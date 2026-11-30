@@ -4,18 +4,18 @@ go 1.26.10
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261128142234-bac19e2753d9
+	github.com/0magnet/audioprism-go v0.0.1-0.20261130170841-2aac6c2f8590
 	github.com/0magnet/calvin v0.0.1-0.20261125222219-4228c77b6748
 	github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
-	github.com/0magnet/desk v0.0.3-0.20261128142903-e09eb76b9708
-	github.com/0magnet/desk/panes v0.0.1-0.20261128142538-b2b6253d6505
+	github.com/0magnet/desk v0.0.3-0.20261130171522-dcd47363e628
+	github.com/0magnet/desk/panes v0.0.1-0.20261130171122-1f1273fd61f2
 	github.com/0magnet/lattice v0.0.0-20261126152811-e7f32a5ac5af
-	github.com/0magnet/pisano v0.0.0-20261128142728-2ac870e4932e
+	github.com/0magnet/pisano v0.0.0-20261130171335-bc40e8ce9ee7
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/tuiwasm v0.0.0-20261128143015-653c0eccf36e
-	github.com/0magnet/websh v0.0.1-0.20261127152643-e0ef78b89e16
+	github.com/0magnet/tuiwasm v0.0.0-20261130171555-829fd7a14f23
+	github.com/0magnet/websh v0.0.1-0.20261128195057-47d4c20aba7c
 	github.com/0magnet/winbox-go v0.0.1-0.20261126152900-d5f76c817f58
 	github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7
 	github.com/creack/pty v1.1.24
@@ -25,7 +25,7 @@ require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/quic-go/quic-go v0.66.0
-	github.com/quic-go/webtransport-go v0.13.0
+	github.com/quic-go/webtransport-go v0.14.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/yuin/goldmark v1.8.7
@@ -37,7 +37,7 @@ require (
 
 require (
 	charm.land/lipgloss/v2 v2.1.1 // indirect
-	github.com/0magnet/bottle v0.0.1-0.20261127013808-02b522ecff04 // indirect
+	github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b // indirect
 	github.com/0magnet/coloredcobra v1.0.4-0.20261012213101-faa6bd8f94c5 // indirect
 	github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5 // indirect
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb // indirect
@@ -54,7 +54,7 @@ require (
 	github.com/bytedance/sonic v1.15.5 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834 // indirect
+	github.com/charmbracelet/lipgloss v1.1.1 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261125122737-8ed499892fb4 // indirect
 	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
@@ -66,7 +66,7 @@ require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
 	github.com/coder/websocket v1.8.15 // indirect
-	github.com/dlclark/regexp2/v2 v2.13.3 // indirect
+	github.com/dlclark/regexp2/v2 v2.14.0 // indirect
 	github.com/dunglas/httpsfv v1.1.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
