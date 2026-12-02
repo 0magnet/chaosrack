@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"syscall/js"
 
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/shell"
+	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/tuiwasm/demos"
 	"github.com/0magnet/tuiwasm/play"

@@ -8,10 +8,10 @@ import (
 	"io"
 	"sync"
 
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/web"
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/tty"
+	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/racktui"

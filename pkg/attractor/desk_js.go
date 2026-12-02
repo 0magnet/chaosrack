@@ -5,19 +5,20 @@ package attractor
 import (
 	"context"
 	"fmt"
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"strings"
 	"syscall/js"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
 
 	"github.com/0magnet/desk"
 	"github.com/0magnet/desk/panes/files"
 	"github.com/0magnet/desk/panes/hostterm"
 	"github.com/0magnet/desk/panes/term"
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/shell"
 	"github.com/0magnet/websh/web"
 	xterm "github.com/0magnet/xterm-go"
+	"mvdan.cc/sh/v3/interp"
 )
 
 // hostAppletTerminal finds the terminal an applet is running in. websh

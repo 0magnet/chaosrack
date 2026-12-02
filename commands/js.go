@@ -8,9 +8,9 @@ import (
 	"os"
 	"syscall/js"
 
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/shell"
 	"github.com/spf13/cobra"
+	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/chaosrack/internal/rackcable"
 	"github.com/0magnet/chaosrack/pkg/attractor"

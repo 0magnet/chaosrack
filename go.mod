@@ -8,14 +8,13 @@ require (
 	github.com/0magnet/calvin v0.0.1-0.20261125222219-4228c77b6748
 	github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
 	github.com/0magnet/desk v0.0.3-0.20261202000910-0cecb0a15c97
-	github.com/0magnet/desk/panes v0.0.1-0.20261202000556-9373a1d15584
+	github.com/0magnet/desk/panes v0.0.1-0.20261202200843-f6e155edf515
 	github.com/0magnet/lattice v0.0.0-20261126152811-e7f32a5ac5af
 	github.com/0magnet/pisano v0.0.0-20261202000807-6094079ab811
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/tuiwasm v0.0.0-20261202001119-862cb3e9718f
-	github.com/0magnet/websh v0.0.1-0.20261128195057-47d4c20aba7c
+	github.com/0magnet/tuiwasm v0.0.0-20261202202957-0664ac7a3b2c
+	github.com/0magnet/websh v0.0.1-0.20261202193304-984105f67b56
 	github.com/0magnet/winbox-go v0.0.1-0.20261126152900-d5f76c817f58
 	github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7
 	github.com/creack/pty v1.1.24
@@ -33,6 +32,7 @@ require (
 	golang.org/x/image v0.48.0
 	golang.org/x/net v0.63.0
 	golang.org/x/sys v0.50.0
+	mvdan.cc/sh/v3 v3.15.0
 )
 
 require (

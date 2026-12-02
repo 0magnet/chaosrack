@@ -10,12 +10,13 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/gdamore/tcell/v3"
+	"mvdan.cc/sh/v3/interp"
+
+	"github.com/0magnet/tuiwasm/demos"
 
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
-	"github.com/0magnet/tuiwasm/demos"
 )
 
 // The Desk model, natively: windows that are terminals, as the page's desk

@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/0magnet/bottle/proc"
-	"github.com/0magnet/sh/v3/expand"
-	"github.com/0magnet/sh/v3/interp"
+	"mvdan.cc/sh/v3/expand"
+	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/websh/widget"
 )

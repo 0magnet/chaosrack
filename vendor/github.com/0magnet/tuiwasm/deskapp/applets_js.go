@@ -6,8 +6,8 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/shell"
+	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/lolcat-go/lol"
 	"github.com/0magnet/toilet-go/toilet"
