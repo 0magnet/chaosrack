@@ -4,17 +4,17 @@ go 1.26.10
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261130170841-2aac6c2f8590
+	github.com/0magnet/audioprism-go v0.0.1-0.20261202000301-d53f49067741
 	github.com/0magnet/calvin v0.0.1-0.20261125222219-4228c77b6748
 	github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
-	github.com/0magnet/desk v0.0.3-0.20261130171522-dcd47363e628
-	github.com/0magnet/desk/panes v0.0.1-0.20261130171122-1f1273fd61f2
+	github.com/0magnet/desk v0.0.3-0.20261202000910-0cecb0a15c97
+	github.com/0magnet/desk/panes v0.0.1-0.20261202000556-9373a1d15584
 	github.com/0magnet/lattice v0.0.0-20261126152811-e7f32a5ac5af
-	github.com/0magnet/pisano v0.0.0-20261130171335-bc40e8ce9ee7
+	github.com/0magnet/pisano v0.0.0-20261202000807-6094079ab811
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/tuiwasm v0.0.0-20261130171555-829fd7a14f23
+	github.com/0magnet/tuiwasm v0.0.0-20261202001119-862cb3e9718f
 	github.com/0magnet/websh v0.0.1-0.20261128195057-47d4c20aba7c
 	github.com/0magnet/winbox-go v0.0.1-0.20261126152900-d5f76c817f58
 	github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7
@@ -82,7 +82,7 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/itchyny/gojq v0.12.20 // indirect
 	github.com/itchyny/timefmt-go v0.1.9 // indirect
-	github.com/jedib0t/go-pretty/v6 v6.9.3 // indirect
+	github.com/jedib0t/go-pretty/v6 v6.9.4 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect
