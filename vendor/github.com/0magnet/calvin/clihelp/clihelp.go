@@ -22,7 +22,7 @@ import (
 	"runtime/debug"
 	"strings"
 
-	cc "github.com/0magnet/coloredcobra"
+	cc "github.com/ivanpirog/coloredcobra"
 	"github.com/spf13/cobra"
 
 	"github.com/0magnet/calvin"

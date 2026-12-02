@@ -169,7 +169,7 @@ type errWriter struct {
 	err error
 }
 
-func (e *errWriter) printf(format string, a ...any) {
+func (e *errWriter) printf(format string, a ...interface{}) {
 	if e.err == nil {
 		_, e.err = fmt.Fprintf(e.w, format, a...)
 	}
