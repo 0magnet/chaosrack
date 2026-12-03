@@ -80,3 +80,37 @@ jobs:
       - id: deploy-retry
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
+  # The same site for itch.io, pushed with butler. Skipped without the
+  # BUTLER_API_KEY secret.
+  itch:
+    needs: deploy
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: itch
+      cancel-in-progress: false
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - if: env.BUTLER_API_KEY != ''
+        uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: build the itch bundle
+        if: env.BUTLER_API_KEY != ''
+        run: |
+          set -euo pipefail
+          mine="chaosrack-wasm-$(git rev-parse --short=12 HEAD).tar.gz"
+          gh release download wasm --repo "$GITHUB_REPOSITORY" -p "$mine" -O wasm.tar.gz \
+            || gh release download wasm --repo "$GITHUB_REPOSITORY" -p chaosrack-wasm.tar.gz -O wasm.tar.gz
+          scripts/itch.sh "$RUNNER_TEMP/itch" wasm.tar.gz
+      - name: install butler
+        if: env.BUTLER_API_KEY != ''
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -o "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+      - name: push to itch
+        if: env.BUTLER_API_KEY != ''
+        run: '"$RUNNER_TEMP/butler/butler" push "$RUNNER_TEMP/itch" magnetosphere/chaosrack:html --userversion "$(git rev-parse --short HEAD)"'
