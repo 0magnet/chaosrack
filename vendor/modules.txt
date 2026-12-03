@@ -7,7 +7,7 @@ charm.land/lipgloss/v2/table
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/audioprism-go v0.0.1-0.20261202210145-971ebbb72811
+# github.com/0magnet/audioprism-go v0.0.1-0.20261203051730-f3dfdffc504e
 ## explicit; go 1.26.10
 github.com/0magnet/audioprism-go/pkg/spectrogram
 github.com/0magnet/audioprism-go/pkg/wsaudio
@@ -21,11 +21,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261202000910-0cecb0a15c97
+# github.com/0magnet/desk v0.0.3-0.20261203052418-4eeafd08f6f0
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261202211005-06b6a62c963f
+# github.com/0magnet/desk/panes v0.0.1-0.20261203052101-0a4a809ade9c
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -56,7 +56,7 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261202210200-1a0465eeaf1c
+# github.com/0magnet/pisano v0.0.0-20261203052339-fe5071222c57
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
 # github.com/0magnet/proxima5 v0.0.0-20261014235132-1143d38a91d3
@@ -69,7 +69,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261202205825-8dba2fb13e91
+# github.com/0magnet/termanim v0.0.1-0.20261202220219-8ff7a5b6e5c0
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -114,7 +114,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261202211312-1308e2b95655
+# github.com/0magnet/tuiwasm v0.0.0-20261203052646-aa4212af3795
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -131,7 +131,7 @@ github.com/0magnet/tuiwasm/play
 github.com/0magnet/tuiwasm/xtcell
 github.com/0magnet/tuiwasm/xtcell2
 github.com/0magnet/tuiwasm/xwrite
-# github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45
+# github.com/0magnet/websh v0.0.1-0.20261203051759-8a41f7cb1952
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -139,7 +139,7 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261202205821-e268184cfc65
+# github.com/0magnet/winbox-go v0.0.1-0.20261202205908-4ad732ca8e93
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 # github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7

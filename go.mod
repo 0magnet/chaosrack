@@ -4,18 +4,18 @@ go 1.27.0
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261202210145-971ebbb72811
+	github.com/0magnet/audioprism-go v0.0.1-0.20261203051730-f3dfdffc504e
 	github.com/0magnet/calvin v0.0.1-0.20261202204712-d5f13fc85265
 	github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
-	github.com/0magnet/desk v0.0.3-0.20261202000910-0cecb0a15c97
-	github.com/0magnet/desk/panes v0.0.1-0.20261202211005-06b6a62c963f
+	github.com/0magnet/desk v0.0.3-0.20261203052418-4eeafd08f6f0
+	github.com/0magnet/desk/panes v0.0.1-0.20261203052101-0a4a809ade9c
 	github.com/0magnet/lattice v0.0.0-20261202205833-29a6face7816
-	github.com/0magnet/pisano v0.0.0-20261202210200-1a0465eeaf1c
+	github.com/0magnet/pisano v0.0.0-20261203052339-fe5071222c57
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261202211312-1308e2b95655
-	github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45
-	github.com/0magnet/winbox-go v0.0.1-0.20261202205821-e268184cfc65
+	github.com/0magnet/tuiwasm v0.0.0-20261203052646-aa4212af3795
+	github.com/0magnet/websh v0.0.1-0.20261203051759-8a41f7cb1952
+	github.com/0magnet/winbox-go v0.0.1-0.20261202205908-4ad732ca8e93
 	github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7
 	github.com/creack/pty v1.1.24
 	github.com/gdamore/tcell/v2 v2.13.10
@@ -43,7 +43,7 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261125222217-cb06518f5b4d // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261014235132-1143d38a91d3 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261202205825-8dba2fb13e91 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261202220219-8ff7a5b6e5c0 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261125222212-f5c49483fe35 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
