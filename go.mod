@@ -7,16 +7,16 @@ require (
 	github.com/0magnet/audioprism-go v0.0.1-0.20261203051730-f3dfdffc504e
 	github.com/0magnet/calvin v0.0.1-0.20261202204712-d5f13fc85265
 	github.com/0magnet/cdp v0.0.0-20261123111429-0df1c167f99e
-	github.com/0magnet/desk v0.0.3-0.20261203052418-4eeafd08f6f0
-	github.com/0magnet/desk/panes v0.0.1-0.20261203052101-0a4a809ade9c
+	github.com/0magnet/desk v0.0.3-0.20261204024912-38b4d678a595
+	github.com/0magnet/desk/panes v0.0.1-0.20261204024412-0ab1f6e72050
 	github.com/0magnet/lattice v0.0.0-20261202205833-29a6face7816
-	github.com/0magnet/pisano v0.0.0-20261203052339-fe5071222c57
+	github.com/0magnet/pisano v0.0.0-20261204024331-b294f9d4887c
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261203052646-aa4212af3795
-	github.com/0magnet/websh v0.0.1-0.20261203051759-8a41f7cb1952
+	github.com/0magnet/tuiwasm v0.0.0-20261204024948-cc989cda993c
+	github.com/0magnet/websh v0.0.1-0.20261204024156-b5605da3906a
 	github.com/0magnet/winbox-go v0.0.1-0.20261202205908-4ad732ca8e93
-	github.com/0magnet/xterm-go v0.0.1-0.20261123110635-ef9c274ca8f7
+	github.com/0magnet/xterm-go v0.0.1-0.20261203195939-e75915bb1d28
 	github.com/creack/pty v1.1.24
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/gdamore/tcell/v3 v3.6.0
@@ -37,13 +37,13 @@ require (
 
 require (
 	charm.land/lipgloss/v2 v2.1.1 // indirect
-	github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b // indirect
+	github.com/0magnet/bottle v0.0.1-0.20261204021256-be1e37790308 // indirect
 	github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5 // indirect
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb // indirect
 	github.com/0magnet/img2txt-go v0.0.1-0.20261125222217-cb06518f5b4d // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
-	github.com/0magnet/proxima5 v0.0.0-20261014235132-1143d38a91d3 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261202220219-8ff7a5b6e5c0 // indirect
+	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261204024842-ce281e7e5543 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261125222212-f5c49483fe35 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
@@ -53,7 +53,7 @@ require (
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/lipgloss v1.1.1 // indirect
-	github.com/charmbracelet/ultraviolet v0.0.0-20261125122737-8ed499892fb4 // indirect
+	github.com/charmbracelet/ultraviolet v0.0.0-20261203123114-9eea7fdaf975 // indirect
 	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/exp/slice v0.1.0 // indirect

@@ -14,6 +14,11 @@
 >
 > Nothing else was touched — the sprites, levels, collision and generated
 > assets are as they were. Changed spots are marked `CHANGED from upstream`.
+>
+> `web/` is the browser port: the game in a websh terminal, built by
+> `web/build.sh` and published to [itch.io](https://magnetosphere.itch.io/proxima5)
+> by the `itch` workflow. It is its own module, so importing the game does not
+> pull in the browser dependencies.
 
 
 ESCAPE FROM PROXIMA 5
