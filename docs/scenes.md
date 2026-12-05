@@ -11,13 +11,18 @@ chaosrack render --scene loop.wasm -o loop.mov
 chaosrack scene info loop.wasm
 ```
 
-Three examples are in `scenes/`.
+Five examples are in `scenes/`.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
   the beat.
 - `nightdrive` plays its own music from `pkg/scenekit/synth` and moves on
   its notes, with three controls.
+- `intervals` and `spectra` are drawn by the models that draw sound itself,
+  not by attractors the sound moves. In `intervals` two sines a just
+  interval apart trace that ratio's Lissajous figure on the XY scope, and in
+  `spectra` a groove builds while the waterfall, the octave bands, the
+  recurrence plot and the spectrogram take turns drawing it.
 
 ## Writing one
 

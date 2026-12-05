@@ -3072,7 +3072,7 @@ time, with one rack per layer. A scene hears the beat, the hits and the bands
 of the sound it is fed, can carry its own music as a recording or as a
 synthesizer and a score, and offers knobs to whoever plays it.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-three examples.
+five examples.
 
 ## Gallery
 
