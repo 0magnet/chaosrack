@@ -3059,6 +3059,13 @@ The **Record** module captures the canvas: **WebM** through `MediaRecorder` or
 dragged region; record, pause, stop and single-frame still. Video bitrate is
 ~0.10 bits per pixel per frame, at least 8 Mbps.
 
+A link with `?panel=none` shows the picture alone, with no panel, button or
+switch on the page, for a stream overlay, a screen capture or a projector.
+`?panel=hidden` hides the rack behind the ▤ button instead.
+
+`chaosrack render --alpha` writes a `.mov` or `.mkv` as ProRes 4444 with the
+black background as transparency, for layering in VJ software.
+
 ## Gallery
 
 ![Attract-mode reel — every model, rainbow gradient, Persist on, rotating](https://chaosrack.magnetosphere.net/docs/img/gif/reel.gif)

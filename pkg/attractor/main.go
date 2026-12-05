@@ -171,14 +171,21 @@ func mountPanel() {
 	// so a shareable URL can invite users to open (or close) the panel.
 	// Hidden state leaves only the ▤ toggle button in the bottom-left;
 	// clicking it restores the panel via the normal show/hide path.
+	// ?panel=none leaves the picture alone, the ▤ button and the rest gone.
 	switch queryParam("panel") {
+	case "none":
+		pictureOnly()
+		panel.Get("style").Set("display", "none")
+		panelStartHidePending = true
 	case "hidden":
 		panel.Get("style").Set("display", "none")
+		panelStartHidePending = true
 	case "shown", "visible":
 		// explicit show — leave alone
 	default:
 		if PanelStartHidden {
 			panel.Get("style").Set("display", "none")
+			panelStartHidePending = true
 		}
 	}
 }

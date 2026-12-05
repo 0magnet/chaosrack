@@ -92,18 +92,18 @@ The scene host is a loop around it.
 it turns a control the way a hand does, and some controls react to being
 turned.
 
-## Changes the rack needs
+## The rack as it is
 
-- `Offline.SetBackground` sets a package variable, `sceneBack`, so every
-  rack in the process shares one background. Layers each need their own,
-  and every layer above the first wants black, so that `add` and `screen`
-  blend cleanly. This becomes a field of the rack.
-- A layer can only be a model the rack draws without a browser. The models
-  that return `ErrBrowserOnly` (WebGL, Web Audio or the DOM) are refused by
-  `scene_init`'s model list, which names only the ones that draw.
-- An alpha output for VJ use. `.mov` with ProRes 4444 or HAP Alpha keeps the
-  black as transparency. Both come from ffmpeg. DXV3, which Resolume uses,
-  has not been checked.
+- `Offline.SetBackground` sets a package variable, `sceneBack`, shared by
+  every rack in the process. That is enough: the host draws every layer on
+  black, which `add` and `screen` need anyway, and paints the scene's
+  background once under the blended frame.
+- Every model `Offline.Models` lists draws on the offline rack. All 93 were
+  drawn for six frames each without an error (2026-12-04), so no layer can
+  pick a model that only the page draws.
+- `render --alpha` writes ProRes 4444 with the black background as
+  transparency, for layering in VJ software. HAP Alpha is also in ffmpeg and
+  could follow. DXV3, which Resolume uses, has not been checked.
 
 ## Live in the page
 

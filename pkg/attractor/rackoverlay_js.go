@@ -195,6 +195,7 @@ func (r termRack) DockCells(edge string) int {
 func (termRack) OnWindow(f func(racktui.WindowAct)) {
 	rackOverlay()
 	windowHand = f
+	panelStartHide(f)
 }
 
 // Overlay lays the scene and the panel over l, or takes them away.

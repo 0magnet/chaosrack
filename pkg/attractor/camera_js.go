@@ -128,6 +128,7 @@ var ExtraNavHTML string
 // The ?panel= URL query parameter overrides this variable at runtime:
 //
 //	?panel=hidden           → start hidden (even if var is false)
+//	?panel=none             → the picture only, the ▤ toggle and the rest gone
 //	?panel=shown | visible  → start shown  (even if var is true)
 //
 // so a link like /?panel=shown can invite users to open the controls
