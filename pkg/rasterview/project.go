@@ -2,6 +2,7 @@ package rasterview
 
 import (
 	"image"
+	"image/color"
 	"math"
 )
 
@@ -58,6 +59,10 @@ type Quad struct {
 	// round: what was at Shift is at the quad's left edge, as the page's
 	// textured shader offsets a scrolling texture.
 	Shift float64
+	// Average makes each pixel of a picture drawn smaller than it is the
+	// average of the texels under it, not the nearest one, so fine detail
+	// that scrolls does not flicker as it crosses the pixel grid.
+	Average bool
 }
 
 // RenderQuad draws q, posed and framed as Render poses and frames a model
@@ -95,6 +100,10 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 	x1 := math.Max(ox, math.Max(ox+ux, math.Max(ox+vx, ox+ux+vx)))
 	y0 := math.Min(oy, math.Min(oy+uy, math.Min(oy+vy, oy+uy+vy)))
 	y1 := math.Max(oy, math.Max(oy+uy, math.Max(oy+vy, oy+uy+vy)))
+	// A pixel's footprint in texels: a parallelogram maps every pixel alike.
+	fu := (math.Abs(vy) + math.Abs(vx)) / math.Abs(det) * float64(tw)
+	fv := (math.Abs(uy) + math.Abs(ux)) / math.Abs(det) * float64(th)
+	average := q.Average && (fu > 1 || fv > 1)
 	for y := max(int(math.Floor(y0)), 0); y < min(int(math.Ceil(y1)), ph); y++ {
 		for x := max(int(math.Floor(x0)), 0); x < min(int(math.Ceil(x1)), pw); x++ {
 			// The pixel's center as s along bl–br and t along bl–tl.
@@ -106,10 +115,45 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 			}
 			u := s + q.Shift
 			u -= math.Floor(u)
+			if average {
+				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, areaAverage(pic, u*float64(tw), (1-t)*float64(th), fu, fv))
+				continue
+			}
 			c := pic.RGBAAt(pic.Rect.Min.X+min(int(u*float64(tw)), tw-1), pic.Rect.Min.Y+th-1-int(t*float64(th)))
 			dst.SetRGBA(b.Min.X+x, b.Min.Y+y, c)
 		}
 	}
+}
+
+// areaAverage is the average of pic over the box fu by fv texels centered on
+// column u and row v from the top, each texel weighted by how much of it the
+// box covers. Columns wrap round, as Shift scrolls them; rows stop at the edges.
+func areaAverage(pic *image.RGBA, u, v, fu, fv float64) color.RGBA {
+	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
+	fu, fv = max(fu, 1), max(fv, 1)
+	u0, u1 := u-fu/2, u+fu/2
+	v0, v1 := max(v-fv/2, 0), min(v+fv/2, float64(th))
+	var r, g, bl, a, sum float64
+	for row := int(math.Floor(v0)); float64(row) < v1; row++ {
+		wv := math.Min(v1, float64(row+1)) - math.Max(v0, float64(row))
+		if wv <= 0 {
+			continue
+		}
+		for col := int(math.Floor(u0)); float64(col) < u1; col++ {
+			w := wv * (math.Min(u1, float64(col+1)) - math.Max(u0, float64(col)))
+			if w <= 0 {
+				continue
+			}
+			cx := ((col % tw) + tw) % tw
+			c := pic.RGBAAt(pic.Rect.Min.X+cx, pic.Rect.Min.Y+min(row, th-1))
+			r, g, bl, a = r+w*float64(c.R), g+w*float64(c.G), bl+w*float64(c.B), a+w*float64(c.A)
+			sum += w
+		}
+	}
+	if sum == 0 {
+		return color.RGBA{}
+	}
+	return color.RGBA{R: uint8(r/sum + 0.5), G: uint8(g/sum + 0.5), B: uint8(bl/sum + 0.5), A: uint8(a/sum + 0.5)}
 }
 
 // Depth is how far model point p comes toward the viewer once posed: of

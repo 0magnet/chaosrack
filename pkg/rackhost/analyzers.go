@@ -441,6 +441,9 @@ func (r *Rack) spectrogram(nowMs float64, wobble bool) *rasterview.Quad {
 		BR:    [3]float64{texHalfW, -texHalf, 0},
 		TL:    [3]float64{-texHalfW, texHalf, 0},
 		Shift: float64(sp.col) / spectroTexW,
+		// 2048 columns are drawn in far fewer pixels, and they scroll: the
+		// nearest of them would flicker as each crossed the pixel grid.
+		Average: true,
 	}
 }
 

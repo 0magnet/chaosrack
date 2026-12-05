@@ -3,6 +3,7 @@ package rasterview
 import (
 	"image"
 	"image/color"
+	"slices"
 	"testing"
 )
 
@@ -60,5 +61,40 @@ func TestTheDefaultMiddleSwatchIsGreen(t *testing.T) {
 	g.Colors = 3
 	if c := g.ColorAt(0, 0, 0.5, [3]float32{}, [3]float32{1, 1, 1}, 0); c != [3]float32{0, 1, 0} {
 		t.Errorf("halfway along a three-color map is %v", c)
+	}
+}
+
+// TestRenderQuadAverageKeepsAScrollingLineSteady: a line one texel wide,
+// drawn four texels to a pixel and scrolled a texel at a time, should be
+// as bright at every step. Taken nearest, it is seen one step in four.
+func TestRenderQuadAverageKeepsAScrollingLineSteady(t *testing.T) {
+	const tw, pw = 64, 16
+	pic := image.NewRGBA(image.Rect(0, 0, tw, 1))
+	pic.SetRGBA(10, 0, color.RGBA{R: 255, G: 255, B: 255, A: 255})
+	brightness := func(average bool, shift int) int {
+		dst := image.NewRGBA(image.Rect(0, 0, pw, pw))
+		q := Quad{BL: [3]float64{-1, -1, 0}, BR: [3]float64{1, -1, 0}, TL: [3]float64{-1, 1, 0}, Pic: pic, Shift: float64(shift) / tw, Average: average}
+		View{Scale: 1}.RenderQuad(dst, q, 1)
+		var sum int
+		for x := range pw {
+			sum += int(dst.RGBAAt(x, pw/2).R)
+		}
+		return sum
+	}
+	var seen []int
+	for s := range 8 {
+		seen = append(seen, brightness(false, s))
+	}
+	if slices.Min(seen) == slices.Max(seen) {
+		t.Fatalf("taken nearest, the line was as bright at every step %v: the test shows nothing", seen)
+	}
+	first := brightness(true, 0)
+	for s := range 8 {
+		if got := brightness(true, s); got < first-2 || got > first+2 {
+			t.Errorf("averaged, the line is %d bright scrolled %d texels and %d unscrolled", got, s, first)
+		}
+	}
+	if first < 60 || first > 70 {
+		t.Errorf("averaged, a white line a quarter of a pixel wide is %d bright, want about 64", first)
 	}
 }
