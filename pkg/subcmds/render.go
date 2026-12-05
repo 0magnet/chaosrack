@@ -285,10 +285,13 @@ brightest channel, so laid over black it is the picture drawn.
 
 --scene draws a scene, a Go program compiled to wasm that picks the models,
 turns their controls and fades between them, one rack per layer. A scene
-that is a loop draws exactly one loop unless --duration says otherwise.
-docs/scenes.md tells how to write one, and scenes/ holds examples.
+can carry its own music, as a recording or a synth, and follow --audio-file
+as well. A loop draws exactly one loop unless --duration says otherwise,
+and --control turns the knobs a scene offers (chaosrack scene info lists
+them). docs/scenes.md tells how to write one, and scenes/ holds examples.
   chaosrack render --scene orbit.wasm -o orbit.mp4
   chaosrack render --scene pulse.wasm --audio-file song.mp3 -o pulse.mp4
+  chaosrack render --scene nightdrive.wasm --control palette=ice -o drive.mp4
 
 --check draws every model that needs no signal and reports any that produce
 nothing: a trajectory that diverges, or one that stays at a single point. It

@@ -87,24 +87,29 @@ func rackModels() ([]string, error) {
 	return o.Models(), nil
 }
 
-// decodeAudio reads a recording through ffmpeg as stereo at the rate render
-// draws at: from --audio-start, for --audio seconds or to its end.
-func decodeAudio(name string) (l, r []float32, err error) {
-	if _, err := os.Stat(name); err != nil {
-		return nil, nil, err
+// ffmpegDecode reads audio through ffmpeg as stereo at the rate render draws
+// at: the file name, or stdin when it is given, from start seconds for secs
+// seconds or to its end.
+func ffmpegDecode(name string, stdin io.Reader, start, secs float64) (l, r []float32, err error) {
+	args := []string{"-hide_banner", "-loglevel", "error"}
+	if stdin == nil {
+		args = append(args, "-nostdin")
 	}
-	args := []string{"-hide_banner", "-loglevel", "error", "-nostdin"}
-	if renderAudioStart > 0 {
-		args = append(args, "-ss", strconv.FormatFloat(renderAudioStart, 'f', -1, 64))
+	if start > 0 {
+		args = append(args, "-ss", strconv.FormatFloat(start, 'f', -1, 64))
 	}
-	args = append(args, "-i", name)
-	if renderAudioSecs > 0 {
-		args = append(args, "-t", strconv.FormatFloat(renderAudioSecs, 'f', -1, 64))
+	in := name
+	if stdin != nil {
+		in = "pipe:0"
+	}
+	args = append(args, "-i", in)
+	if secs > 0 {
+		args = append(args, "-t", strconv.FormatFloat(secs, 'f', -1, 64))
 	}
 	args = append(args, "-vn", "-f", "f32le", "-ac", "2", "-ar", strconv.Itoa(renderSampleRate), "-")
 	cmd := exec.CommandContext(runCtx, ffmpegPath(), args...) //nolint:gosec // the user's own file, to the user's own ffmpeg
 	var out, msg bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &msg
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, &out, &msg
 	if err := cmd.Run(); err != nil {
 		return nil, nil, fmt.Errorf("ffmpeg could not read %s: %w %s", name, err, strings.TrimSpace(msg.String()))
 	}
@@ -115,6 +120,20 @@ func decodeAudio(name string) (l, r []float32, err error) {
 		l[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[8*i:]))
 		r[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[8*i+4:]))
 	}
+	return l, r, nil
+}
+
+// decodeAudio reads a recording through ffmpeg as stereo at the rate render
+// draws at: from --audio-start, for --audio seconds or to its end.
+func decodeAudio(name string) (l, r []float32, err error) {
+	if _, err := os.Stat(name); err != nil {
+		return nil, nil, err
+	}
+	l, r, err = ffmpegDecode(name, nil, renderAudioStart, renderAudioSecs)
+	if err != nil {
+		return nil, nil, err
+	}
+	n := len(l)
 	if n == 0 {
 		return nil, nil, fmt.Errorf("%s: no audio", name)
 	}

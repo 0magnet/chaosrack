@@ -35,3 +35,7 @@ func rackModels() ([]string, error) { return nil, nil }
 func sceneFlags(*cobra.Command) {}
 
 func renderSceneFile(*cobra.Command) error { return errNoVideo }
+
+func sceneInfo(string) error { return errNoVideo }
+
+func scenePack(string) error { return errNoVideo }

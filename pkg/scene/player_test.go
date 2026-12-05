@@ -3,7 +3,10 @@
 package scene
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,8 +50,9 @@ func TestControlValueIsWhatSetTakes(t *testing.T) {
 	}
 }
 
-// TestPlayerDrawsTheOrbitScene builds scenes/orbit with Go and draws it.
-func TestPlayerDrawsTheOrbitScene(t *testing.T) {
+// sceneBuilt builds the scene in dir with Go for wasip1 and loads it.
+func sceneBuilt(t *testing.T, dir string) *Module {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("builds a wasm module")
 	}
@@ -56,25 +60,36 @@ func TestPlayerDrawsTheOrbitScene(t *testing.T) {
 	if err != nil {
 		t.Skip("no go to build the scene with")
 	}
-	out := filepath.Join(t.TempDir(), "orbit.wasm")
-	build := exec.Command(gobin, "build", "-buildmode=c-shared", "-o", out, ".") //nolint:gosec // the go on PATH building the example scene
-	build.Dir = "../../scenes/orbit"
+	out := filepath.Join(t.TempDir(), "scene.wasm")
+	build := exec.Command(gobin, "build", "-buildmode=c-shared", "-o", out, ".") //nolint:gosec // the go on PATH building a test scene
+	build.Dir = dir
 	build.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm")
 	if b, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("building the scene: %v\n%s", err, b)
+		t.Fatalf("building %s: %v\n%s", dir, err, b)
 	}
 	wasm, err := os.ReadFile(out) //nolint:gosec // a file this test just built
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	mod, err := Load(ctx, "orbit.wasm", wasm)
+	mod, err := Load(ctx, filepath.Base(dir), wasm)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer mod.Close(ctx) //nolint:errcheck // a test
+	t.Cleanup(func() {
+		if err := mod.Close(ctx); err != nil {
+			t.Log(err)
+		}
+	})
+	return mod
+}
+
+// TestPlayerDrawsTheOrbitScene builds scenes/orbit with Go and draws it.
+func TestPlayerDrawsTheOrbitScene(t *testing.T) {
+	mod := sceneBuilt(t, "../../scenes/orbit")
+	ctx := context.Background()
 	const fps, w, h = 20, 64, 36
-	p, err := NewPlayer(ctx, mod, fps, w, h, 0)
+	p, err := NewPlayer(ctx, mod, Options{FPS: fps, Width: w, Height: h})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,5 +117,64 @@ func TestPlayerDrawsTheOrbitScene(t *testing.T) {
 	}
 	if len(p.layers) != 2 {
 		t.Errorf("%d racks for a two layer scene", len(p.layers))
+	}
+}
+
+// loudness is the root mean square of s.
+func loudness(s []float32) float64 {
+	var sq float64
+	for _, v := range s {
+		sq += float64(v) * float64(v)
+	}
+	return math.Sqrt(sq / float64(max(len(s), 1)))
+}
+
+// TestPlayerPlaysAnEmbeddedTrack plays testdata/track, which carries a
+// looping second of tone, through ffmpeg.
+func TestPlayerPlaysAnEmbeddedTrack(t *testing.T) {
+	ff, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("no ffmpeg to decode the track")
+	}
+	mod := sceneBuilt(t, "testdata/track")
+	ctx := context.Background()
+	decode := func(b []byte) (l, r []float32, err error) {
+		cmd := exec.Command(ff, "-loglevel", "error", "-i", "pipe:0", "-f", "f32le", "-ac", "2", "-ar", "48000", "-") //nolint:gosec // the ffmpeg on PATH
+		cmd.Stdin = bytes.NewReader(b)
+		out, err := cmd.Output()
+		if err != nil {
+			return nil, nil, err
+		}
+		n := len(out) / 8
+		l, r = make([]float32, n), make([]float32, n)
+		for i := range n {
+			l[i] = math.Float32frombits(binary.LittleEndian.Uint32(out[i*8:]))
+			r[i] = math.Float32frombits(binary.LittleEndian.Uint32(out[i*8+4:]))
+		}
+		return l, r, nil
+	}
+	if _, err := NewPlayer(ctx, mod, Options{FPS: 20, Width: 32, Height: 18}); err == nil {
+		t.Error("a scene with a track played with nothing to decode it")
+	}
+	p, err := NewPlayer(ctx, mod, Options{FPS: 20, Width: 32, Height: 18, DecodeTrack: decode})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tl, _ := p.Track(); math.Abs(float64(len(tl))-48000) > 1000 {
+		t.Errorf("the track decoded to %d samples, want about a second", len(tl))
+	}
+	// Three seconds: the one second track loops.
+	var late []float32
+	for f := range 60 {
+		_, sl, _, err := p.Frame(ctx, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if f >= 40 {
+			late = append(late, sl...)
+		}
+	}
+	if rms := loudness(late); rms < 0.05 {
+		t.Errorf("the track's third second is %.3f rms: it did not loop", rms)
 	}
 }

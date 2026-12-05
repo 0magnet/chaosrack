@@ -3,22 +3,45 @@
 package subcmds
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"image"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/0magnet/chaosrack/pkg/scene"
+	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
-// sceneFlags adds --scene.
+// renderControls are --control's name=value pairs.
+var renderControls []string
+
+// sceneFlags adds --scene and --control.
 func sceneFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringVar(&renderScene, "scene", "", "draw a scene, a Go program compiled to wasm with pkg/scenekit, that directs one rack per layer (docs/scenes.md)")
+	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them)")
+}
+
+// loadScene reads and starts the scene in file.
+func loadScene(ctx context.Context, file string) (*scene.Module, error) {
+	wasm, err := os.ReadFile(file) //nolint:gosec // the user's own scene
+	if err != nil {
+		return nil, err
+	}
+	return scene.Load(ctx, filepath.Base(file), wasm)
+}
+
+// decodeTrack decodes a scene's track through ffmpeg.
+func decodeTrack(b []byte) (l, r []float32, err error) {
+	return ffmpegDecode("the track", bytes.NewReader(b), 0, 0)
 }
 
 // renderSceneFile draws the scene --scene names.
@@ -28,11 +51,11 @@ func renderSceneFile(cmd *cobra.Command) error {
 			return fmt.Errorf("--%s is the scene's to say, not a flag's, with --scene", f)
 		}
 	}
-	wasm, err := os.ReadFile(renderScene)
-	if err != nil {
-		return err
+	if cmd.Flags().Changed("audio") && renderAudioFile == "" && renderSignal == "" {
+		return errors.New("--scene does not record what is playing yet: give it --audio-file or --signal")
 	}
 	var l, r []float32
+	var err error
 	if renderAudioFile != "" || renderSignal != "" {
 		if l, r, err = audioSignal(); err != nil {
 			return err
@@ -40,33 +63,61 @@ func renderSceneFile(cmd *cobra.Command) error {
 	}
 	frames := rackLength(cmd, false, len(l))
 	ctx := context.Background()
-	mod, err := scene.Load(ctx, filepath.Base(renderScene), wasm)
+	mod, err := loadScene(ctx, renderScene)
 	if err != nil {
 		return err
 	}
 	defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
-	p, err := scene.NewPlayer(ctx, mod, renderFPS, renderW, renderH, float64(frames)/float64(renderFPS))
+	p, err := scene.NewPlayer(ctx, mod, scene.Options{
+		FPS: renderFPS, Width: renderW, Height: renderH,
+		Seconds: float64(frames) / float64(renderFPS), DecodeTrack: decodeTrack,
+	})
 	if err != nil {
 		return err
 	}
+	for _, s := range renderControls {
+		if err := setSceneControl(p, s); err != nil {
+			return err
+		}
+	}
+	plan := p.Plan()
 	if frames <= 0 {
-		frames = p.LoopFrames()
-		// A loop is drawn once unrecorded first, so its trails and afterglow
-		// are as full where it starts as where it ends, and it has no seam.
-		for range frames {
-			n := p.Samples()
-			if _, _, _, err := p.Frame(ctx, make([]float32, n), make([]float32, n)); err != nil {
+		if frames = p.LoopFrames(); frames > 0 {
+			if err := p.Preroll(ctx); err != nil {
 				return err
 			}
+		} else if tl, _ := p.Track(); len(tl) > 0 {
+			frames = rackLength(cmd, false, len(tl))
 		}
 	}
 	if frames <= 0 {
-		return errors.New("how long? the scene is not a loop: --duration SECONDS, --frames N or a signal to run the length of")
+		return errors.New("how long? the scene is not a loop and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
 	}
-	if renderAlpha && p.Plan().Background != "" && !strings.EqualFold(p.Plan().Background, "#000000") {
-		return fmt.Errorf("--alpha keys out a black background, and the scene's is %s", p.Plan().Background)
+	if renderAlpha && plan.Background != "" && !strings.EqualFold(plan.Background, "#000000") {
+		return fmt.Errorf("--alpha keys out a black background, and the scene's is %s", plan.Background)
 	}
 	return drawScene(ctx, p, frames, l, r)
+}
+
+// setSceneControl turns a scene control from --control's name=value.
+func setSceneControl(p *scene.Player, s string) error {
+	name, val, ok := strings.Cut(s, "=")
+	if !ok {
+		return fmt.Errorf("--control %q is not name=value", s)
+	}
+	name, val = strings.TrimSpace(name), strings.TrimSpace(val)
+	for _, c := range p.Plan().Controls {
+		if c.Name == name && c.Type == scenekit.ControlChoice {
+			if i := slices.Index(c.Options, val); i >= 0 {
+				return p.SetControl(name, float64(i))
+			}
+		}
+	}
+	v, err := strconv.ParseFloat(val, 64)
+	if err != nil {
+		return fmt.Errorf("--control %s: %q is not a number or one of its choices", name, val)
+	}
+	return p.SetControl(name, v)
 }
 
 // drawScene writes frames of the scene, fed l and r, to --out.
@@ -117,4 +168,123 @@ func drawScene(ctx context.Context, p *scene.Player, frames int, l, r []float32)
 		return writeGIFFrames(renderOut, gifFrames)
 	}
 	return writePNG(renderOut, rgbaOf(last, w, h))
+}
+
+// sceneInfo prints what the scene in file is.
+func sceneInfo(file string) error {
+	ctx := context.Background()
+	mod, err := loadScene(ctx, file)
+	if err != nil {
+		return err
+	}
+	defer mod.Close(ctx) //nolint:errcheck // nothing is written
+	p, err := mod.Init(ctx, scenekit.Setup{ABI: scenekit.ABI, FPS: 30, Width: 1920, Height: 1080, SampleRate: renderSampleRate})
+	if err != nil {
+		return err
+	}
+	row := func(k, v string) {
+		if v != "" {
+			outf("%-12s %s\n", k, v)
+		}
+	}
+	title := p.Title
+	if title == "" {
+		title = filepath.Base(file)
+	}
+	row("title", title)
+	row("credit", p.Credit)
+	row("license", p.License)
+	row("categories", strings.Join(p.Categories, ", "))
+	row("abi", strconv.Itoa(p.ABI))
+	if p.LoopSeconds > 0 {
+		row("loop", strconv.FormatFloat(p.LoopSeconds, 'f', -1, 64)+" s")
+	}
+	if p.BPM > 0 {
+		row("tempo", strconv.FormatFloat(p.BPM, 'f', -1, 64)+" BPM")
+	}
+	row("background", p.Background)
+	if p.Track != nil {
+		b, err := mod.Asset(ctx, p.Track.Asset)
+		if err != nil {
+			return err
+		}
+		loop := ""
+		if p.Track.Loop {
+			loop = ", looping"
+		}
+		row("track", fmt.Sprintf("%s, %d KB%s", p.Track.Asset, (len(b)+1023)/1024, loop))
+	}
+	if p.Synth {
+		row("synth", "makes its own sound")
+	}
+	if p.Description != "" {
+		outf("\n%s\n", p.Description)
+	}
+	if len(p.Controls) > 0 {
+		outln("\ncontrols (render --control name=value):")
+		for _, c := range p.Controls {
+			var rng string
+			switch c.Type {
+			case scenekit.ControlChoice:
+				rng = strings.Join(c.Options, " | ")
+			case scenekit.ControlToggle:
+				rng = "0 or 1"
+			default:
+				rng = fmt.Sprintf("%g to %g", c.Min, c.Max)
+			}
+			label := c.Label
+			if label == "" {
+				label = c.Name
+			}
+			outf("  %-14s %-8s %s, default %g  (%s)\n", c.Name, c.Type, rng, c.Default, label)
+		}
+	}
+	if sceneThumbnailOut != "" {
+		if p.Thumbnail == "" {
+			return errors.New("the scene has no thumbnail")
+		}
+		b, err := mod.Asset(ctx, p.Thumbnail)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(sceneThumbnailOut, b, 0o600)
+	}
+	return nil
+}
+
+// scenePack cuts and encodes a recording for a scene to embed.
+func scenePack(in string) error {
+	ext := strings.ToLower(filepath.Ext(scenePackOut))
+	if ext != ".opus" && ext != ".ogg" {
+		return errors.New("pack writes Opus: -o NAME.opus or NAME.ogg")
+	}
+	if _, err := os.Stat(in); err != nil {
+		return err
+	}
+	args := []string{"-hide_banner", "-loglevel", "error", "-nostdin", "-y"}
+	if scenePackStart > 0 {
+		args = append(args, "-ss", strconv.FormatFloat(scenePackStart, 'f', -1, 64))
+	}
+	args = append(args, "-i", in)
+	if scenePackLength > 0 {
+		args = append(args, "-t", strconv.FormatFloat(scenePackLength, 'f', -1, 64))
+	}
+	args = append(args, "-vn", "-map_metadata", "-1", "-ac", "2", "-ar", "48000",
+		"-c:a", "libopus", "-b:a", scenePackBitrate, scenePackOut)
+	cmd := exec.CommandContext(runCtx, ffmpegPath(), args...) //nolint:gosec // the user's own files, to the user's own ffmpeg
+	var msg bytes.Buffer
+	cmd.Stderr = &msg
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("ffmpeg: %w %s", err, strings.TrimSpace(msg.String()))
+	}
+	st, err := os.Stat(scenePackOut)
+	if err != nil {
+		return err
+	}
+	l, _, err := ffmpegDecode(scenePackOut, nil, 0, 0)
+	if err != nil {
+		return err
+	}
+	errf("chaosrack: wrote %s: %.2f s, %d KB\n", scenePackOut, float64(len(l))/renderSampleRate, (st.Size()+1023)/1024)
+	return nil
 }

@@ -1,11 +1,11 @@
 //go:build !js
 
-// Package scene runs a chaosrack scene, a wasm module written with
-// pkg/scenekit, and draws its layers with the rack off the clock.
 package scene
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -31,6 +31,8 @@ type Module struct {
 	alloc  api.Function
 	start  api.Function
 	frame  api.Function
+	audio  api.Function
+	asset  api.Function
 	source string
 }
 
@@ -66,6 +68,8 @@ func Load(ctx context.Context, source string, wasm []byte) (*Module, error) {
 	m.alloc = m.mod.ExportedFunction("alloc")
 	m.start = m.mod.ExportedFunction("scene_init")
 	m.frame = m.mod.ExportedFunction("scene_frame")
+	m.audio = m.mod.ExportedFunction("scene_audio")
+	m.asset = m.mod.ExportedFunction("scene_asset")
 	if m.alloc == nil || m.frame == nil {
 		return fail(errors.New("exports no alloc or scene_frame: is it built with pkg/scenekit, as -buildmode=c-shared?"))
 	}
@@ -82,8 +86,13 @@ func (m *Module) Init(ctx context.Context, setup scenekit.Setup) (scenekit.Plan,
 	if m.start == nil {
 		return p, nil
 	}
-	err := m.call(ctx, m.start, "scene_init", setup, &p)
-	return p, err
+	if err := m.call(ctx, m.start, "scene_init", setup, &p); err != nil {
+		return p, err
+	}
+	if p.ABI > scenekit.ABI {
+		return p, fmt.Errorf("scene %s is built for scene ABI %d, and this chaosrack knows up to %d: update chaosrack", m.source, p.ABI, scenekit.ABI)
+	}
+	return p, nil
 }
 
 // Frame is the scene's answer for one frame.
@@ -91,6 +100,49 @@ func (m *Module) Frame(ctx context.Context, in scenekit.In) (scenekit.Out, error
 	var out scenekit.Out
 	err := m.call(ctx, m.frame, "scene_frame", in, &out)
 	return out, err
+}
+
+// Audio is n samples of the scene's own sound from sample at.
+func (m *Module) Audio(ctx context.Context, at int64, n int) (l, r []float32, err error) {
+	l, r = make([]float32, n), make([]float32, n)
+	if m.audio == nil || n == 0 {
+		return l, r, nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, CallTimeout)
+	defer cancel()
+	b, err := m.answer(ctx, m.audio, "scene_audio", uint64(at), uint64(n)) //nolint:gosec // the guest takes at as the i64 it is
+	if err != nil || b == nil {
+		return l, r, err
+	}
+	if len(b) != n*8 {
+		return nil, nil, fmt.Errorf("scene %s: scene_audio gave %d bytes for %d samples", m.source, len(b), n)
+	}
+	for i := range n {
+		l[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[i*8:]))
+		r[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[i*8+4:]))
+	}
+	return l, r, nil
+}
+
+// Asset is the file the scene carries by name.
+func (m *Module) Asset(ctx context.Context, name string) ([]byte, error) {
+	if m.asset == nil {
+		return nil, fmt.Errorf("scene %s carries no assets", m.source)
+	}
+	ctx, cancel := context.WithTimeout(ctx, CallTimeout)
+	defer cancel()
+	ptr, err := m.write(ctx, []byte(name))
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.answer(ctx, m.asset, "scene_asset", uint64(ptr), uint64(len(name)))
+	if err != nil {
+		return nil, err
+	}
+	if b == nil {
+		return nil, fmt.Errorf("scene %s carries no asset %q", m.source, name)
+	}
+	return bytes.Clone(b), nil
 }
 
 // call writes in as JSON into the module, calls fn with it and reads its
@@ -102,33 +154,56 @@ func (m *Module) call(ctx context.Context, fn api.Function, name string, in, out
 	}
 	ctx, cancel := context.WithTimeout(ctx, CallTimeout)
 	defer cancel()
-	r, err := m.alloc.Call(ctx, uint64(len(b)))
+	ptr, err := m.write(ctx, b)
 	if err != nil {
-		return fmt.Errorf("scene %s: alloc: %w", m.source, err)
+		return err
 	}
-	ptr, ok := wasmPointer(r[0])
-	if !ok || !m.mod.Memory().Write(ptr, b) {
-		return fmt.Errorf("scene %s: alloc gave %#x, outside its memory", m.source, r[0])
-	}
-	r, err = fn.Call(ctx, uint64(ptr), uint64(len(b)))
+	ans, err := m.answer(ctx, fn, name, uint64(ptr), uint64(len(b)))
 	if err != nil {
-		if ctx.Err() != nil {
-			return fmt.Errorf("scene %s: %s ran longer than %v", m.source, name, CallTimeout)
-		}
-		return fmt.Errorf("scene %s: %s: %w", m.source, name, err)
+		return err
 	}
-	at, size := r[0]&math.MaxUint32, r[0]>>32
-	if r[0] == 0 {
+	if ans == nil {
 		return fmt.Errorf("scene %s: %s could not read what it was given", m.source, name)
-	}
-	ans, ok := m.mod.Memory().Read(uint32(at), uint32(size)) //nolint:gosec // each half of the packed answer is 32 bits wide
-	if !ok {
-		return fmt.Errorf("scene %s: %s answered outside its memory", m.source, name)
 	}
 	if err := json.Unmarshal(ans, out); err != nil {
 		return fmt.Errorf("scene %s: %s answered %w", m.source, name, err)
 	}
 	return nil
+}
+
+// write puts b in the module's memory, where alloc makes room.
+func (m *Module) write(ctx context.Context, b []byte) (uint32, error) {
+	r, err := m.alloc.Call(ctx, uint64(len(b)))
+	if err != nil {
+		return 0, fmt.Errorf("scene %s: alloc: %w", m.source, err)
+	}
+	ptr, ok := wasmPointer(r[0])
+	if !ok || !m.mod.Memory().Write(ptr, b) {
+		return 0, fmt.Errorf("scene %s: alloc gave %#x, outside its memory", m.source, r[0])
+	}
+	return ptr, nil
+}
+
+// answer calls fn and reads the bytes its packed ptr | len<<32 points at:
+// nil for an answer of 0. They are the module's memory, good until the
+// next call.
+func (m *Module) answer(ctx context.Context, fn api.Function, name string, args ...uint64) ([]byte, error) {
+	r, err := fn.Call(ctx, args...)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, fmt.Errorf("scene %s: %s ran longer than %v", m.source, name, CallTimeout)
+		}
+		return nil, fmt.Errorf("scene %s: %s: %w", m.source, name, err)
+	}
+	if r[0] == 0 {
+		return nil, nil
+	}
+	at, size := r[0]&math.MaxUint32, r[0]>>32
+	ans, ok := m.mod.Memory().Read(uint32(at), uint32(size)) //nolint:gosec // each half of the packed answer is 32 bits wide
+	if !ok {
+		return nil, fmt.Errorf("scene %s: %s answered outside its memory", m.source, name)
+	}
+	return ans, nil
 }
 
 // wasmPointer is an exported function's result as the 32-bit address it is.

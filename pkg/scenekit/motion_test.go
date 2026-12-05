@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+
 func TestMotionClosesItsLoop(t *testing.T) {
-	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 	for name, f := range map[string]func(float64) float64{
 		"Swing": Swing,
 		"Tri":   Tri,
@@ -24,22 +25,58 @@ func TestMotionClosesItsLoop(t *testing.T) {
 	}
 }
 
-func TestKeysEasesBetweenKeyframes(t *testing.T) {
-	ks := []Key{{At: 4, V: 10}, {At: 0, V: 0}}
-	for _, c := range []struct{ t, want float64 }{{-1, 0}, {0, 0}, {2, 5}, {4, 10}, {9, 10}} {
-		if got := Keys(c.t, ks...); math.Abs(got-c.want) > 1e-9 {
-			t.Errorf("Keys(%v) = %v, want %v", c.t, got, c.want)
+func TestKeysFollowTheirCurves(t *testing.T) {
+	for _, c := range []struct {
+		curve Curve
+		at    float64
+		want  float64
+	}{
+		{CurveSmooth, 1, 2.5}, {CurveSmooth, 0.5, 0.78125}, // smoothstep(0.25) = 0.15625
+		{CurveLinear, 0.5, 1.25},
+		{CurveStep, 1.9, 0},
+		{CurveRamp, 1, 1.25},
+	} {
+		ks := []Key{{At: 2, V: 5}, {At: 0, V: 0, Curve: c.curve}}
+		if got := Keys(c.at, ks...); !near(got, c.want) {
+			t.Errorf("curve %d at %v = %v, want %v", c.curve, c.at, got, c.want)
 		}
+	}
+	if Keys(-1, Key{At: 0, V: 3}, Key{At: 1, V: 4}) != 3 || Keys(9, Key{At: 0, V: 3}, Key{At: 1, V: 4}) != 4 {
+		t.Error("Keys does not hold the first and last values outside them")
 	}
 }
 
-func TestLevelAveragesBands(t *testing.T) {
-	in := In{Audio: map[string][]float32{"mono": {1, 0.5, 0, 0, 0, 0, 0, 0}}}
-	if got := in.Level("mono", 0, 1); got != 0.75 {
-		t.Errorf("Level = %v, want 0.75", got)
+// TestEnvelopeIsTheSameAtAnyFrameRate follows a step for a second at 20
+// and at 60 frames a second.
+func TestEnvelopeIsTheSameAtAnyFrameRate(t *testing.T) {
+	var got []float64
+	for _, fps := range []int{20, 60} {
+		e := Envelope{Rise: 0.1, Fall: 0.5}
+		var v float64
+		for range fps / 4 {
+			v = e.Next(1, 1/float64(fps))
+		}
+		got = append(got, v)
 	}
-	if got := in.Level("L", 0, 1); got != 0 {
-		t.Errorf("Level of a channel not heard = %v, want 0", got)
+	if math.Abs(got[0]-got[1]) > 1e-9 || math.Abs(got[0]-(1-math.Exp(-2.5))) > 1e-9 {
+		t.Errorf("a quarter second at 20 and 60 fps: %v, want both %v", got, 1-math.Exp(-2.5))
+	}
+}
+
+func TestSoundBandsGroup(t *testing.T) {
+	s := Sound{Bands: []float64{1, 0.5, 0, 0, 0.3, 0.9, 0.9, 0.9}}
+	if !near(s.Bass(), 0.75) || !near(s.Mid(), 0.1) || !near(s.High(), 0.9) {
+		t.Errorf("Bass %v Mid %v High %v", s.Bass(), s.Mid(), s.High())
+	}
+	if s.Band(nil, 0, 1) != 0 {
+		t.Error("a band of nothing is not 0")
+	}
+}
+
+func TestBeatHelpers(t *testing.T) {
+	b := Beat{Count: 6}
+	if !near(b.Sine(4), -1) || !near(b.Of(4), 0.5) || b.Sine(0) != 0 {
+		t.Errorf("Sine(4) %v Of(4) %v", b.Sine(4), b.Of(4))
 	}
 }
 
@@ -47,5 +84,9 @@ func TestUseRegistersTheScene(t *testing.T) {
 	Use(Scene{Frame: func(In) Out { return Out{Layers: []Layer{{Model: "lorenz"}}} }})
 	if out := Registered().Frame(In{}); len(out.Layers) != 1 || out.Layers[0].Model != "lorenz" {
 		t.Errorf("Registered().Frame gave %+v", out)
+	}
+	in := In{Controls: map[string]float64{"speed": 2}}
+	if in.Control("speed", 1) != 2 || in.Control("size", 1) != 1 {
+		t.Error("Control does not give the value, or the default without one")
 	}
 }
