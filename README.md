@@ -3066,6 +3066,12 @@ switch on the page, for a stream overlay, a screen capture or a projector.
 `chaosrack render --alpha` writes a `.mov` or `.mkv` as ProRes 4444 with the
 black background as transparency, for layering in VJ software.
 
+`chaosrack render --scene loop.wasm` draws a scene, a Go program compiled to
+wasm that picks the models, turns their controls and fades between them over
+time, with one rack per layer. A scene can be a seamless loop or follow a
+recording's sound. [docs/scenes.md](docs/scenes.md) tells how to write one,
+and `scenes/` holds two examples.
+
 ## Gallery
 
 ![Attract-mode reel — every model, rainbow gradient, Persist on, rotating](https://chaosrack.magnetosphere.net/docs/img/gif/reel.gif)

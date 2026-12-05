@@ -27,6 +27,7 @@ require (
 	github.com/quic-go/webtransport-go v0.14.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
+	github.com/tetratelabs/wazero v1.12.0
 	github.com/yuin/goldmark v1.8.7
 	gitlab.com/russoj88/stl v1.0.2
 	golang.org/x/image v0.48.0

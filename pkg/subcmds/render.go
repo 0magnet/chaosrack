@@ -38,6 +38,7 @@ import (
 
 var (
 	renderModel  string
+	renderScene  string // a scene module to draw (scene_host.go)
 	renderOut    string
 	renderW      int
 	renderH      int
@@ -282,6 +283,13 @@ transparency, for layering in VJ software. Each pixel's alpha is its
 brightest channel, so laid over black it is the picture drawn.
   chaosrack render --model lorenz --duration 8 --alpha -o lorenz.mov
 
+--scene draws a scene, a Go program compiled to wasm that picks the models,
+turns their controls and fades between them, one rack per layer. A scene
+that is a loop draws exactly one loop unless --duration says otherwise.
+docs/scenes.md tells how to write one, and scenes/ holds examples.
+  chaosrack render --scene orbit.wasm -o orbit.mp4
+  chaosrack render --scene pulse.wasm --audio-file song.mp3 -o pulse.mp4
+
 --check draws every model that needs no signal and reports any that produce
 nothing: a trajectory that diverges, or one that stays at a single point. It
 exits with an error if any fail.`,
@@ -297,6 +305,9 @@ exits with an error if any fail.`,
 				return err
 			}
 			dynamics.SetIntegrator(intg)
+			if renderScene != "" {
+				return renderSceneFile(cmd)
+			}
 			if rack, err := useRack(); err != nil || rack {
 				if err != nil {
 					return err
@@ -358,6 +369,7 @@ exits with an error if any fail.`,
 	audioFlags(renderCmd)
 	recordFlags(renderCmd)
 	videoFlags(renderCmd)
+	sceneFlags(renderCmd)
 	return renderCmd
 }
 
