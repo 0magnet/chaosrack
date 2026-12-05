@@ -1,5 +1,5 @@
 // Command spectra is a scene of the rack's measuring instruments, each
-// drawing the scene's own music as it builds: the waterfall's spectral decay
+// drawing the scene's own music as it builds: the waterfall of its spectrum
 // while only the kick and bass play, the octave bands as the hats and snare
 // come in, the recurrence plot, where a repeating rhythm is a checkerboard,
 // under the arpeggio, and the spectrogram once the pad fills it out. It cuts
@@ -83,7 +83,7 @@ func frame(in scenekit.In) scenekit.Out {
 		{
 			Model:  "waterfall",
 			Listen: scenekit.SoundSynth,
-			Set:    map[string]any{"wfall-lines": 40, "wfall-range": 50, "wfall-depth": 1.6, "camera-zoom": 22, "ck-color-base-hue": hue, "ck-color-top-hue": hue + 100},
+			Set:    map[string]any{"wfall-src": 1, "wfall-range": 50, "wfall-depth": 1.6, "camera-zoom": 22, "ck-color-base-hue": hue, "ck-color-top-hue": hue + 100},
 			Fade:   fade("waterfall"),
 		},
 		{
@@ -103,7 +103,7 @@ func frame(in scenekit.In) scenekit.Out {
 		{
 			Model:  "spectrogram",
 			Listen: scenekit.SoundSynth,
-			Set:    map[string]any{"spect-scale": 1, "spect-min": -40, "spect-max": 15, "camera-zoom": 28},
+			Set:    map[string]any{"spect-dft": 5, "camera-zoom": 28},
 			Fade:   fade("spectrogram"),
 			Blend:  scenekit.BlendOver,
 		},
