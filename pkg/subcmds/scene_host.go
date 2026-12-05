@@ -51,8 +51,10 @@ func renderSceneFile(cmd *cobra.Command) error {
 			return fmt.Errorf("--%s is the scene's to say, not a flag's, with --scene", f)
 		}
 	}
-	if cmd.Flags().Changed("audio") && renderAudioFile == "" && renderSignal == "" {
-		return errors.New("--scene does not record what is playing yet: give it --audio-file or --signal")
+	// As for the rack, a video of what is playing is drawn as it records.
+	live := cmd.Flags().Changed("audio") && renderAudioFile == "" && renderSignal == ""
+	if live && !isVideo(renderOut) {
+		return errors.New("--scene records what is playing only into a video: -o a .mp4, .webm, .mkv or .mov")
 	}
 	var l, r []float32
 	var err error
@@ -61,7 +63,7 @@ func renderSceneFile(cmd *cobra.Command) error {
 			return err
 		}
 	}
-	frames := rackLength(cmd, false, len(l))
+	frames := rackLength(cmd, live, len(l))
 	ctx := context.Background()
 	mod, err := loadScene(ctx, renderScene)
 	if err != nil {
@@ -70,7 +72,7 @@ func renderSceneFile(cmd *cobra.Command) error {
 	defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
 	p, err := scene.NewPlayer(ctx, mod, scene.Options{
 		FPS: renderFPS, Width: renderW, Height: renderH,
-		Seconds: float64(frames) / float64(renderFPS), DecodeTrack: decodeTrack,
+		Seconds: float64(frames) / float64(renderFPS), Live: live, DecodeTrack: decodeTrack,
 	})
 	if err != nil {
 		return err
@@ -81,22 +83,44 @@ func renderSceneFile(cmd *cobra.Command) error {
 		}
 	}
 	plan := p.Plan()
-	if frames <= 0 {
-		if frames = p.LoopFrames(); frames > 0 {
-			if err := p.Preroll(ctx); err != nil {
-				return err
-			}
-		} else if tl, _ := p.Track(); len(tl) > 0 {
-			frames = rackLength(cmd, false, len(tl))
-		}
-	}
-	if frames <= 0 {
-		return errors.New("how long? the scene is not a loop and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
-	}
 	if renderAlpha && plan.Background != "" && !strings.EqualFold(plan.Background, "#000000") {
 		return fmt.Errorf("--alpha keys out a black background, and the scene's is %s", plan.Background)
 	}
-	return drawScene(ctx, p, frames, l, r)
+	// A live render's length is its --audio, 0 being until Ctrl+C. A loop
+	// is still drawn once first, before the recording starts.
+	if frames <= 0 || live {
+		if loop := p.LoopFrames(); loop > 0 {
+			if err := p.Preroll(ctx); err != nil {
+				return err
+			}
+			if !live {
+				frames = loop
+			}
+		} else if tl, _ := p.Track(); len(tl) > 0 && !live {
+			frames = rackLength(cmd, false, len(tl))
+		}
+	}
+	if frames <= 0 && !live {
+		return errors.New("how long? the scene is not a loop and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
+	}
+	at := 0
+	next := func(n int) (fl, fr []float32, ok bool) {
+		fl, fr = clip(l, at, n), clip(r, at, n)
+		at += n
+		return fl, fr, true
+	}
+	var lc *liveCapture
+	if live {
+		if lc, err = startRecording(frames); err != nil {
+			return err
+		}
+		defer lc.end()
+		next = func(n int) (fl, fr []float32, ok bool) {
+			fl, fr = lc.take(n)
+			return fl, fr, len(fl) > 0
+		}
+	}
+	return drawScene(ctx, p, frames, next, lc)
 }
 
 // setSceneControl turns a scene control from --control's name=value.
@@ -120,8 +144,9 @@ func setSceneControl(p *scene.Player, s string) error {
 	return p.SetControl(name, v)
 }
 
-// drawScene writes frames of the scene, fed l and r, to --out.
-func drawScene(ctx context.Context, p *scene.Player, frames int, l, r []float32) error {
+// drawScene writes frames frames of the scene, or, for 0, until next has no
+// more, each fed next's stretch of the capture, to --out.
+func drawScene(ctx context.Context, p *scene.Player, frames int, next func(n int) (l, r []float32, ok bool), lc *liveCapture) error {
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	w, h := renderW, renderH
 	var v *videoOut
@@ -139,14 +164,15 @@ func drawScene(ctx context.Context, p *scene.Player, frames int, l, r []float32)
 	}
 	var gifFrames []*image.RGBA
 	var last []byte
-	at := 0
-	for i := range frames {
-		n := p.Samples()
-		px, sl, sr, err := p.Frame(ctx, clip(l, at, n), clip(r, at, n))
+	for i := 0; frames <= 0 || i < frames; i++ {
+		fl, fr, ok := next(p.Samples())
+		if !ok {
+			break
+		}
+		px, sl, sr, err := p.Frame(ctx, fl, fr)
 		if err != nil {
 			return fail(err)
 		}
-		at += n
 		switch {
 		case v != nil:
 			if err := v.frame(px); err != nil {
@@ -159,7 +185,14 @@ func drawScene(ctx context.Context, p *scene.Player, frames int, l, r []float32)
 			gifFrames = append(gifFrames, rgbaOf(px, w, h))
 		}
 		last = px
-		progress(i+1, frames)
+		if lc != nil {
+			lc.progress(i + 1)
+		} else {
+			progress(i+1, frames)
+		}
+	}
+	if lc != nil {
+		errf("\n")
 	}
 	switch {
 	case v != nil:

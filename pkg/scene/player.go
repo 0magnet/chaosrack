@@ -24,6 +24,8 @@ type Options struct {
 	FPS, Width, Height int
 	// Seconds is the render's length when one was given, 0 otherwise.
 	Seconds float64
+	// Live says the sound comes as it plays, not from a recording.
+	Live bool
 	// Controls are values for the scene's controls by name; the rest take
 	// their defaults.
 	Controls map[string]float64
@@ -76,7 +78,7 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 	p.layers = []*layer{{o: probe, set: map[string]string{}, routes: map[string]string{}}}
 	p.plan, err = mod.Init(ctx, scenekit.Setup{
 		ABI: scenekit.ABI, FPS: opt.FPS, Width: opt.Width, Height: opt.Height,
-		SampleRate: p.rate, Seconds: opt.Seconds, Models: p.models,
+		SampleRate: p.rate, Seconds: opt.Seconds, Live: opt.Live, Models: p.models,
 	})
 	if err != nil {
 		return nil, err

@@ -29,11 +29,11 @@ type Setup struct {
 	Width      int `json:"width"`
 	Height     int `json:"height"`
 	SampleRate int `json:"sample_rate"`
-	// Live is true in the page, playing against the capture, and false in a
-	// render.
+	// Live is true when the scene plays against sound as it comes, in the page
+	// or a render of what is playing, and false when every sample is known.
 	Live bool `json:"live"`
 	// Seconds is how long the render runs when it was given a length, and 0
-	// otherwise. Live it is always 0, so a scene must not need it.
+	// otherwise. Live it is often 0, so a scene must not need it.
 	Seconds float64 `json:"seconds,omitempty"`
 	// Models are the keys a layer's Model may name.
 	Models []string `json:"models"`

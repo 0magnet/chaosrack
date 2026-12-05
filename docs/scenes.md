@@ -88,7 +88,7 @@ A scene hears up to four sounds, by name in `In.Sound`.
 
 | name | what it is |
 |---|---|
-| `in` | what the host feeds: `--audio-file`, `--signal`, or live the capture |
+| `in` | what the host feeds: `--audio-file`, `--signal`, or what is playing with `--audio` |
 | `track` | the scene's own recording |
 | `synth` | what the scene's `Audio` function made |
 | `mix` | the three together |
@@ -96,6 +96,15 @@ A scene hears up to four sounds, by name in `In.Sound`.
 The host measures each one every frame. Nothing about where the sound comes
 from reaches the scene, only what it is doing now, so the same scene follows
 a whole song, a clip of one, or sound not yet played.
+
+```
+chaosrack render --scene pulse.wasm --audio 30 -o set.mp4
+```
+
+draws 30 seconds of what is playing as it plays, and `--audio 0` until
+Ctrl+C. `Setup.Live` is then true and `Setup.Seconds` may be 0. A loop is
+drawn once before the recording starts, and the render runs as long as the
+recording, not the loop.
 
 - `Level`, `Bands`, `L` and `R` are the loudness, overall, in eight bands
   low to high and on each side, each against its own recent peak. They are
@@ -225,8 +234,6 @@ drawn on black and laid on the background in order, up to 8.
 ## Not built yet
 
 - Playing a scene live in the page.
-- `render --scene` recording what is playing, as plain `render --audio`
-  does. A scene takes `--audio-file` or `--signal` for now.
 - Effects on the blended frame: mirror, feedback, bloom.
 - Crossfading from one scene to the next, for a live set.
 - A keyframe editor that seeks the music while keys are moved, as Rocket's
