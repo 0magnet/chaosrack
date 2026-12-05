@@ -8,6 +8,7 @@ import (
 	"io"
 	"path"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"syscall/js"
 	"time"
@@ -62,7 +63,24 @@ func (s *Shell) execExternal(ctx context.Context, args []string) (int, bool) {
 	// file without its execute bit) but said to be what it is.
 	if key, ok := proc.StoreKeyOf(bin); ok {
 		c.Store = key
+	} else if l, ok := s.programLinkRead(bin); ok && l.Path != "" && s.programFileReadable(l.Path) {
+		// install -d kept it as a file, such as on a mounted host disk.
+		pfi, err := s.FS.Stat(l.Path)
+		if err != nil {
+			Printf(hc.Stderr, "%s: %v\n", args[0], err)
+			return 126, true
+		}
+		c.Stamp = fmt.Sprintf("%s:%d:%d", l.Path, pfi.Size(), pfi.ModTime().UnixNano())
+		if !proc.Cached(args[0], c.Stamp) {
+			if c.Program, err = readAll(s, l.Path); err != nil {
+				Printf(hc.Stderr, "%s: %v\n", args[0], err)
+				return 126, true
+			}
+		}
 	} else if l, ok := s.programLinkRead(bin); ok {
+		if stored, _ := proc.StoreHas(l.programLinkStoreKey()); l.Path != "" && !stored { //nolint:errcheck // reads as not stored
+			Printf(hc.Stderr, "%s: %s is missing, using the browser store\n", args[0], l.Path)
+		}
 		if err := s.programStoreEnsure(ctx, bin, l, &hc); err != nil {
 			Printf(hc.Stderr, "%s: %v\n", args[0], err)
 			return 126, true
@@ -100,7 +118,7 @@ func (s *Shell) execExternal(ctx context.Context, args []string) (int, bool) {
 			if s.RawMode != nil {
 				s.RawMode(on)
 			}
-		}}
+		}, StdinPiped: !s.stdinFromShell(hc.Stdin)}
 	}
 	in, err := c.StdinPipe()
 	if err != nil {
@@ -254,4 +272,27 @@ func (s *Shell) execProgram(ctx context.Context, args []string, next interp.Exec
 // as execExternal looks for it, or "" when it is not there.
 func (s *Shell) programLookPath(hc *interp.HandlerContext, arg string) string {
 	return s.lookPath(arg, hc.Dir, envGet(hc.Env, "PATH"))
+}
+
+// stdinFromShell reports whether r is the shell's own input rather than a
+// pipe or file the command line put there. The interpreter hands commands
+// its input wrapped in a struct whose Reader field is what it was given.
+func (s *Shell) stdinFromShell(r io.Reader) bool {
+	if r == nil || s.stdin == nil {
+		return false
+	}
+	v := reflect.ValueOf(r)
+	if v.Kind() == reflect.Struct {
+		if f := v.FieldByName("Reader"); f.IsValid() && f.CanInterface() {
+			inner, _ := f.Interface().(io.Reader)
+			return inner == s.stdin
+		}
+	}
+	return r == s.stdin
+}
+
+// programFileReadable reports whether a program kept as a file is there.
+func (s *Shell) programFileReadable(name string) bool {
+	fi, err := s.FS.Stat(name)
+	return err == nil && fi.Mode().IsRegular()
 }
