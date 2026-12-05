@@ -40,6 +40,7 @@ var (
 	renderEngine     string
 	renderCRF        int
 	renderDuration   float64
+	renderAlpha      bool
 )
 
 // videoFlags adds what writing a video and reading a recording take.
@@ -49,6 +50,7 @@ func videoFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringVar(&renderEngine, "engine", "auto", "what draws: rack (the panel's own scene, every control settable with --set), figure (the gallery's renderer, with --turn, --colors and the rest), or auto (rack for a video, figure otherwise)")
 	renderCmd.Flags().IntVar(&renderCRF, "crf", 0, "a video's quality: lower is better and larger (0 = 18 for H.264, 30 for VP9)")
 	renderCmd.Flags().Float64Var(&renderDuration, "duration", 0, "with the rack, how many seconds of video to draw (instead of --frames; a signal sets it otherwise)")
+	renderCmd.Flags().BoolVar(&renderAlpha, "alpha", false, "with a .mov or .mkv video, write ProRes 4444 with the black background as transparency, for layering in VJ software")
 }
 
 // videoExts are the containers render writes through ffmpeg.
@@ -144,10 +146,36 @@ type videoOut struct {
 	snd        *os.File
 	sndw       *bufio.Writer
 	loud       bool
+	// keyed is, with --alpha, each frame as RGBA keyed from black (keyFromBlack),
+	// which ffmpeg is sent in place of the frame drawn.
+	keyed []byte
+}
+
+// keyFromBlack writes src, pixels of bpp bytes drawn on black, to dst as
+// straight-alpha RGBA. A pixel's alpha is its brightest channel and its color
+// is divided by it, so laid over black it is the picture drawn.
+func keyFromBlack(dst, src []byte, bpp int) {
+	for i, j := 0, 0; i+2 < len(src); i, j = i+bpp, j+4 {
+		r, g, b := int(src[i]), int(src[i+1]), int(src[i+2])
+		a := max(r, g, b)
+		if a == 0 {
+			dst[j], dst[j+1], dst[j+2], dst[j+3] = 0, 0, 0, 0
+			continue
+		}
+		// Each channel is at most a, so each quotient is at most 255.
+		dst[j] = byte((r*255 + a/2) / a)   //nolint:gosec // 0..255 by construction
+		dst[j+1] = byte((g*255 + a/2) / a) //nolint:gosec // 0..255 by construction
+		dst[j+2] = byte((b*255 + a/2) / a) //nolint:gosec // 0..255 by construction
+		dst[j+3] = byte(a)                 //nolint:gosec // the largest of three bytes
+	}
 }
 
 // videoCodec is the picture's and the sound's encoder for a container.
 func videoCodec(ext string) (v, a []string) {
+	if renderAlpha {
+		return []string{"-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le"},
+			[]string{"-c:a", "aac", "-b:a", "192k"}
+	}
 	crf := renderCRF
 	if ext == ".webm" {
 		if crf <= 0 {
@@ -173,6 +201,16 @@ func startVideo(name string, w, h, fps int, pixfmt string) (*videoOut, error) {
 	v := &videoOut{name: name, part: strings.TrimSuffix(name, ext) + ".part" + ext, w: w, h: h, bpp: 3}
 	if pixfmt == "rgba" {
 		v.bpp = 4
+	}
+	if renderAlpha {
+		if ext != ".mov" && ext != ".mkv" {
+			return nil, errors.New("--alpha writes ProRes 4444, which goes in a .mov or .mkv")
+		}
+		if !strings.EqualFold(renderBG, "#000000") {
+			return nil, errors.New("--alpha keys out a black background, so it takes the default --background")
+		}
+		v.keyed = make([]byte, w*h*4)
+		pixfmt = "rgba"
 	}
 	vc, _ := videoCodec(ext)
 	args := []string{
@@ -206,6 +244,10 @@ func startVideo(name string, w, h, fps int, pixfmt string) (*videoOut, error) {
 func (v *videoOut) frame(px []byte) error {
 	if len(px) != v.w*v.h*v.bpp {
 		return fmt.Errorf("a frame of %d bytes, not %d", len(px), v.w*v.h*v.bpp)
+	}
+	if v.keyed != nil {
+		keyFromBlack(v.keyed, px, v.bpp)
+		px = v.keyed
 	}
 	if _, err := v.in.Write(px); err != nil {
 		return v.failed(err)

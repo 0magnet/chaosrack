@@ -277,6 +277,11 @@ seconds, or --frames frames. --crf sets its quality. --engine figure draws a
 video with the stills' renderer instead, with --turn, --colors and the rest;
 --engine rack draws a .gif or .png with the rack.
 
+--alpha writes a .mov or .mkv as ProRes 4444 with the black background as
+transparency, for layering in VJ software. Each pixel's alpha is its
+brightest channel, so laid over black it is the picture drawn.
+  chaosrack render --model lorenz --duration 8 --alpha -o lorenz.mov
+
 --check draws every model that needs no signal and reports any that produce
 nothing: a trajectory that diverges, or one that stays at a single point. It
 exits with an error if any fail.`,
