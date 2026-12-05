@@ -3068,9 +3068,11 @@ black background as transparency, for layering in VJ software.
 
 `chaosrack render --scene loop.wasm` draws a scene, a Go program compiled to
 wasm that picks the models, turns their controls and fades between them over
-time, with one rack per layer. A scene can be a seamless loop or follow a
-recording's sound. [docs/scenes.md](docs/scenes.md) tells how to write one,
-and `scenes/` holds two examples.
+time, with one rack per layer. A scene hears the beat, the hits and the bands
+of the sound it is fed, can carry its own music as a recording or as a
+synthesizer and a score, and offers knobs to whoever plays it.
+[docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
+three examples.
 
 ## Gallery
 

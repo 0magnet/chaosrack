@@ -11,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
 func TestBlendLaysALayerOnWhatIsBelow(t *testing.T) {
@@ -127,6 +129,38 @@ func loudness(s []float32) float64 {
 		sq += float64(v) * float64(v)
 	}
 	return math.Sqrt(sq / float64(max(len(s), 1)))
+}
+
+// TestPlayerPlaysTheSceneSynth plays scenes/nightdrive, whose music is its
+// own, and checks the scene hears it and its controls hold their ranges.
+func TestPlayerPlaysTheSceneSynth(t *testing.T) {
+	mod := sceneBuilt(t, "../../scenes/nightdrive")
+	ctx := context.Background()
+	p, err := NewPlayer(ctx, mod, Options{FPS: 20, Width: 32, Height: 18, Controls: map[string]float64{"drive": 5}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.controls["drive"] != 1 || p.controls["hats"] != 1 {
+		t.Errorf("drive 5 held to %v (want 1); hats defaults to %v (want 1)", p.controls["drive"], p.controls["hats"])
+	}
+	if err := p.SetControl("nope", 1); err == nil {
+		t.Error("a control the scene has not got was taken")
+	}
+	var all []float32
+	for range 40 {
+		_, sl, _, err := p.Frame(ctx, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		all = append(all, sl...)
+	}
+	if rms := loudness(all); rms < 0.05 {
+		t.Errorf("two seconds of the synth are %.3f rms", rms)
+	}
+	mix := p.listen[scenekit.SoundMix]
+	if mix.level <= 0 {
+		t.Error("the mix the scene hears is silent")
+	}
 }
 
 // TestPlayerPlaysAnEmbeddedTrack plays testdata/track, which carries a
