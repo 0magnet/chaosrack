@@ -233,6 +233,24 @@ they cost about 50 ms a frame on 8 cores.
 - `Envelope` jumps on a level and settles, with time constants in seconds.
 - `Lerp`, `Ease`, `Wrap`.
 
+## A set
+
+Several `--scene` play one after another, each fading into the next, as a
+live set does.
+
+```
+chaosrack render --scene orbit.wasm --scene tunnel.wasm --crossfade 3 -o set.mp4
+chaosrack render --scene pulse.wasm --scene tunnel.wasm --each 20 --audio 0 -o live.mp4
+```
+
+Each scene plays for `--each` seconds, or else for its loop or its track,
+with its fades counted in. `--crossfade` is 2 seconds unless it is given.
+The picture crosses by brightness and the sound by equal power, so the
+overlap is neither dimmer nor quieter. A set given a length, by
+`--duration`, `--audio-file` or `--audio`, plays round to the first scene
+again for as long as that. Otherwise it plays once through. A `--control`
+goes to every scene in the set that has it.
+
 ## Playing one in the page
 
 The page plays a scene as render does, in the browser's own WebAssembly.
@@ -292,6 +310,5 @@ drawn on black and laid on the background in order, up to 8.
 
 ## Not built yet
 
-- Crossfading from one scene to the next, for a live set.
 - A keyframe editor that seeks the music while keys are moved, as Rocket's
   does.

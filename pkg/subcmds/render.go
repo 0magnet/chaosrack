@@ -38,7 +38,7 @@ import (
 
 var (
 	renderModel  string
-	renderScene  string // a scene module to draw (scene_host.go)
+	renderScenes []string // the scene modules to draw, one after another (scene_host.go)
 	renderOut    string
 	renderW      int
 	renderH      int
@@ -295,6 +295,12 @@ and scenes/ holds examples.
   chaosrack render --scene nightdrive.wasm --control palette=ice -o drive.mp4
   chaosrack render --scene pulse.wasm --audio 0 -o live.mp4
 
+Several --scene play one after another, each fading into the next over
+--crossfade seconds, for --each seconds or its own loop or track. Given a
+length, by --duration, --audio-file or --audio, the set plays round.
+  chaosrack render --scene orbit.wasm --scene tunnel.wasm --crossfade 3 -o set.mp4
+  chaosrack render --scene pulse.wasm --scene tunnel.wasm --each 20 --audio 0 -o live.mp4
+
 --check draws every model that needs no signal and reports any that produce
 nothing: a trajectory that diverges, or one that stays at a single point. It
 exits with an error if any fail.`,
@@ -310,7 +316,7 @@ exits with an error if any fail.`,
 				return err
 			}
 			dynamics.SetIntegrator(intg)
-			if renderScene != "" {
+			if len(renderScenes) > 0 {
 				return renderSceneFile(cmd)
 			}
 			if rack, err := useRack(); err != nil || rack {

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,10 +25,16 @@ import (
 // renderControls are --control's name=value pairs.
 var renderControls []string
 
-// sceneFlags adds --scene and --control.
+// renderCrossfade and renderEach are --crossfade and --each, for a set of
+// scenes, in seconds.
+var renderCrossfade, renderEach float64
+
+// sceneFlags adds --scene, --control, --crossfade and --each.
 func sceneFlags(renderCmd *cobra.Command) {
-	renderCmd.Flags().StringVar(&renderScene, "scene", "", "draw a scene, a Go program compiled to wasm with pkg/scenekit, that directs one rack per layer (docs/scenes.md)")
-	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them)")
+	renderCmd.Flags().StringArrayVar(&renderScenes, "scene", nil, "draw a scene, a Go program compiled to wasm with pkg/scenekit, that directs one rack per layer (docs/scenes.md); several play one after another, each fading into the next")
+	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a set, every scene with the control takes it")
+	renderCmd.Flags().Float64Var(&renderCrossfade, "crossfade", 2, "with several --scene, the seconds each fades into the next over")
+	renderCmd.Flags().Float64Var(&renderEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
 }
 
 // loadScene reads and starts the scene in file.
@@ -65,7 +72,10 @@ func renderSceneFile(cmd *cobra.Command) error {
 	}
 	frames := rackLength(cmd, live, len(l))
 	ctx := context.Background()
-	mod, err := loadScene(ctx, renderScene)
+	if len(renderScenes) > 1 {
+		return renderSceneSet(ctx, live, frames, l, r)
+	}
+	mod, err := loadScene(ctx, renderScenes[0])
 	if err != nil {
 		return err
 	}
@@ -103,24 +113,117 @@ func renderSceneFile(cmd *cobra.Command) error {
 	if frames <= 0 && !live {
 		return errors.New("how long? the scene is not a loop and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
 	}
+	next, lc, err := sceneFeed(live, frames, l, r)
+	if err != nil {
+		return err
+	}
+	if lc != nil {
+		defer lc.end()
+	}
+	return drawScene(ctx, p, frames, next, lc)
+}
+
+// sceneFeed is where a scene's capture comes from, frame by frame: l and r,
+// or what is playing when live, recorded for frames frames.
+func sceneFeed(live bool, frames int, l, r []float32) (next func(n int) (fl, fr []float32, ok bool), lc *liveCapture, err error) {
 	at := 0
-	next := func(n int) (fl, fr []float32, ok bool) {
+	next = func(n int) (fl, fr []float32, ok bool) {
 		fl, fr = clip(l, at, n), clip(r, at, n)
 		at += n
 		return fl, fr, true
 	}
-	var lc *liveCapture
 	if live {
 		if lc, err = startRecording(frames); err != nil {
-			return err
+			return nil, nil, err
 		}
-		defer lc.end()
 		next = func(n int) (fl, fr []float32, ok bool) {
 			fl, fr = lc.take(n)
 			return fl, fr, len(fl) > 0
 		}
 	}
-	return drawScene(ctx, p, frames, next, lc)
+	return next, lc, nil
+}
+
+// sceneFrames draws a scene, or a set of them, frame by frame.
+type sceneFrames interface {
+	Samples() int
+	Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr []float32, err error)
+}
+
+// renderSceneSet draws several --scene one after another, each fading into
+// the next. Given a length, by --duration, a signal or --audio, the set
+// plays round as long as that; otherwise it plays once through.
+func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) error {
+	if renderCrossfade < 0 {
+		return errors.New("--crossfade cannot be negative")
+	}
+	fps := float64(renderFPS)
+	fade := int(math.Round(renderCrossfade * fps))
+	players := make([]*scene.Player, 0, len(renderScenes))
+	lengths := make([]int, 0, len(renderScenes))
+	for _, file := range renderScenes {
+		mod, err := loadScene(ctx, file)
+		if err != nil {
+			return err
+		}
+		defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
+		p, err := scene.NewPlayer(ctx, mod, scene.Options{
+			FPS: renderFPS, Width: renderW, Height: renderH,
+			Seconds: float64(frames) / fps, Live: live, DecodeTrack: decodeTrack,
+		})
+		if err != nil {
+			return err
+		}
+		if bg := p.Plan().Background; renderAlpha && bg != "" && !strings.EqualFold(bg, "#000000") {
+			return fmt.Errorf("--alpha keys out a black background, and %s's is %s", file, bg)
+		}
+		n := int(math.Round(renderEach * fps))
+		if n <= 0 {
+			if n = p.LoopFrames(); n <= 0 {
+				tl, _ := p.Track()
+				n = int(math.Ceil(float64(len(tl)) * fps / renderSampleRate))
+			}
+		}
+		if n <= 0 {
+			return fmt.Errorf("how long does %s play? it is not a loop and carries no track: --each SECONDS", file)
+		}
+		if p.LoopFrames() > 0 {
+			if err := p.Preroll(ctx); err != nil {
+				return err
+			}
+		}
+		players, lengths = append(players, p), append(lengths, n)
+	}
+	for _, s := range renderControls {
+		name, _, _ := strings.Cut(s, "=")
+		took := false
+		for _, p := range players {
+			if slices.ContainsFunc(p.Plan().Controls, func(c scenekit.Control) bool { return c.Name == strings.TrimSpace(name) }) {
+				if err := setSceneControl(p, s); err != nil {
+					return err
+				}
+				took = true
+			}
+		}
+		if !took {
+			return fmt.Errorf("--control %s: no scene in the set has it", name)
+		}
+	}
+	set, err := scene.NewSet(players, lengths, fade, frames > 0 || live)
+	if err != nil {
+		return err
+	}
+	if frames <= 0 && !live {
+		frames = set.Frames()
+	}
+	next, lc, err := sceneFeed(live, frames, l, r)
+	if err != nil {
+		return err
+	}
+	if lc != nil {
+		defer lc.end()
+	}
+	return drawScene(ctx, set, frames, next, lc)
 }
 
 // setSceneControl turns a scene control from --control's name=value.
@@ -146,7 +249,7 @@ func setSceneControl(p *scene.Player, s string) error {
 
 // drawScene writes frames frames of the scene, or, for 0, until next has no
 // more, each fed next's stretch of the capture, to --out.
-func drawScene(ctx context.Context, p *scene.Player, frames int, next func(n int) (l, r []float32, ok bool), lc *liveCapture) error {
+func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) (l, r []float32, ok bool), lc *liveCapture) error {
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	w, h := renderW, renderH
 	var v *videoOut
