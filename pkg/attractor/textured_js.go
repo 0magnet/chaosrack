@@ -40,11 +40,27 @@ const texFragShaderSrc = `
 	uniform float uOffset;
 	uniform sampler2D uLUT;
 	uniform float uLUTOn;
+	uniform float uAverageW;
 	void main(void) {
 		// uOffset scrolls the time axis so the newest column sits at the
 		// right edge (u=1); wrap keeps the ring-buffer texture seamless.
 		float u = mod(vUV.x + uOffset, 1.0);
 		vec4 c = texture2D(uSampler, vec2(u, vUV.y));
+	#ifdef AVERAGE
+		// A pixel spanning several columns of a scrolling texture is their
+		// average, or the columns it lands on change as they scroll by.
+		float span = (abs(dFdx(vUV.x)) + abs(dFdy(vUV.x))) * uAverageW;
+		if (span > 1.0) {
+			float n = min(ceil(span), 8.0);
+			c = vec4(0.0);
+			for (int i = 0; i < 8; i++) {
+				if (float(i) >= n) { break; }
+				float o = ((float(i) + 0.5) / n - 0.5) * span / uAverageW;
+				c += texture2D(uSampler, vec2(mod(vUV.x + uOffset + o, 1.0), vUV.y));
+			}
+			c /= n;
+		}
+	#endif
 		// A backdrop in a palette of its own: its brightness, through the map.
 		if (uLUTOn > 0.5) {
 			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
@@ -53,6 +69,10 @@ const texFragShaderSrc = `
 		gl_FragColor = c;
 	}
 `
+
+// texFragAverage enables the shader's averaging, where the GPU has the
+// derivatives it measures a pixel's span with.
+const texFragAverage = "#extension GL_OES_standard_derivatives : enable\n#define AVERAGE 1\n"
 
 // texturedPipe is the textured program the spectrogram, recurrence plot and
 // terminals are drawn with: its locations, its planes, and the matrix
@@ -65,6 +85,7 @@ type texturedPipe struct {
 	uOffsetLoc  js.Value
 	uLUTLoc     js.Value
 	uLUTOnLoc   js.Value
+	uAverageLoc js.Value
 	pmatLoc     js.Value
 	vmatLoc     js.Value
 	mmatLoc     js.Value
@@ -122,7 +143,11 @@ func (t *texturedPipe) setupTexShaders() {
 	glctx.GL.Call("shaderSource", vs, texVertShaderSrc)
 	glctx.GL.Call("compileShader", vs)
 	fs := glctx.GL.Call("createShader", glctx.Types.FragmentShader)
-	glctx.GL.Call("shaderSource", fs, texFragShaderSrc)
+	src := texFragShaderSrc
+	if glctx.GL.Call("getExtension", "OES_standard_derivatives").Truthy() {
+		src = texFragAverage + src
+	}
+	glctx.GL.Call("shaderSource", fs, src)
 	glctx.GL.Call("compileShader", fs)
 
 	t.program = glctx.GL.Call("createProgram")
@@ -136,6 +161,7 @@ func (t *texturedPipe) setupTexShaders() {
 	t.uOffsetLoc = glctx.GL.Call("getUniformLocation", t.program, "uOffset")
 	t.uLUTLoc = glctx.GL.Call("getUniformLocation", t.program, "uLUT")
 	t.uLUTOnLoc = glctx.GL.Call("getUniformLocation", t.program, "uLUTOn")
+	t.uAverageLoc = glctx.GL.Call("getUniformLocation", t.program, "uAverageW")
 	t.pmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Pmatrix")
 	t.vmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Vmatrix")
 	t.mmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Mmatrix")
@@ -287,6 +313,7 @@ func (t *texturedPipe) drawTexQuad(buf, texture js.Value, offset float32) {
 	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
 	glctx.GL.Call("uniform1i", t.uSamplerLoc, 0)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
+	t.setAverage(texture)
 	t.setLUT()
 
 	glctx.GL.Call("drawArrays", glctx.GL.Get("TRIANGLE_STRIP"), 0, 4)
@@ -313,6 +340,7 @@ func (t *texturedPipe) drawTexturedMesh(vertBuf, idxBuf js.Value, idxCount int, 
 	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
 	glctx.GL.Call("uniform1i", t.uSamplerLoc, 0)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
+	t.setAverage(texture)
 	t.setLUT()
 
 	glctx.GL.Call("drawElements", glctx.GL.Get("TRIANGLES"), idxCount, glctx.Types.UnsignedShort, 0)
@@ -327,4 +355,15 @@ func (t *texturedPipe) setLUT() {
 	}
 	glctx.GL.Call("uniform1f", t.uLUTOnLoc, 1)
 	glctx.GL.Call("uniform1i", t.uLUTLoc, backLUTUnit)
+}
+
+// setAverage has the shader average across each pixel's span of the
+// spectrogram's texture, the one that scrolls, and sample anything else as
+// it is: the recurrence plot's cells and a terminal's text stay sharp.
+func (t *texturedPipe) setAverage(texture js.Value) {
+	w := 0.0
+	if spect.texture.Truthy() && texture.Equal(spect.texture) {
+		w = spectTexW
+	}
+	glctx.GL.Call("uniform1f", t.uAverageLoc, w)
 }
