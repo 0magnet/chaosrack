@@ -213,3 +213,6 @@ func wasmPointer(v uint64) (uint32, bool) {
 	}
 	return uint32(v), true
 }
+
+// Source names the scene in errors.
+func (m *Module) Source() string { return m.source }

@@ -1,11 +1,8 @@
 package attractor
 
 import (
-	"math"
-	"strconv"
-	"sync/atomic"
-
 	"github.com/0magnet/chaosrack/pkg/led"
+	"github.com/0magnet/chaosrack/pkg/soundfeature"
 )
 
 // Audio modulation's arithmetic, shared by the page (audiomod_js.go and
@@ -58,112 +55,20 @@ func IsModelModSource(name string) bool { return isModelModSource(name) }
 
 // numEQBands is the resolution of the per-parameter graphic-EQ modulation
 // source: the spectrum is split into this many log-spaced bands (low→high).
-const numEQBands = 8
+const numEQBands = soundfeature.BandCount
 
 // ModBandCount is how many bands a route's EQ weighs.
 const ModBandCount = numEQBands
 
 // computeBands sums FFT magnitudes into numEQBands log-spaced frequency bands
 // (≈30 Hz → Nyquist).
-func computeBands(mags []float64, sr int) []float32 {
-	out := make([]float32, numEQBands)
-	for i, b := range bandTable(len(mags), sr) {
-		if b >= 0 {
-			out[b] += float32(mags[i])
-		}
-	}
-	return out
-}
-
-// bandOf is a spectrum's band for each of its bins, −1 below 30 Hz: what
-// computeBands adds each bin into, worked out once for a spectrum's size and
-// rate rather than with a logarithm per bin, twice a channel, every frame.
-type bandOf struct {
-	n, sr int
-	band  []int8
-}
-
-var lastBands atomic.Pointer[bandOf]
-
-func bandTable(n, sr int) []int8 {
-	if t := lastBands.Load(); t != nil && t.n == n && t.sr == sr {
-		return t.band
-	}
-	t := &bandOf{n: n, sr: sr, band: make([]int8, n)}
-	nyq := float64(sr) / 2
-	logMin, logMax := math.Log(30), math.Log(nyq)
-	for i := range t.band {
-		f := float64(i) / float64(n) * nyq
-		if f < 30 || nyq <= 30 {
-			t.band[i] = -1
-			continue
-		}
-		b := int((math.Log(f) - logMin) / (logMax - logMin) * float64(numEQBands))
-		t.band[i] = int8(min(max(b, 0), numEQBands-1)) //nolint:gosec // clamped to [0, numEQBands) here
-	}
-	lastBands.Store(t)
-	return t.band
-}
+func computeBands(mags []float64, sr int) []float32 { return soundfeature.BandEnergies(mags, sr) }
 
 // ComputeBands is computeBands, for a native rack.
 func ComputeBands(mags []float64, sr int) []float32 { return computeBands(mags, sr) }
 
-// ModBands are each channel's band energies as a route weighs them: each
-// band divided by its own recent peak, so it reads the same at any level,
-// and smoothed to rise fast and fall slowly, as the page's features are.
-type ModBands struct {
-	peak map[string]float32
-	band map[string][]float32
-	keys map[string][]string
-}
-
-// Store takes in channel ch's raw band energies, once a frame, k 60 Hz
-// frames after the last (FollowFrames).
-func (m *ModBands) Store(ch string, raw []float32, k float32) {
-	if m.band == nil {
-		m.peak, m.band, m.keys = map[string]float32{}, map[string][]float32{}, map[string][]string{}
-	}
-	cur, keys := m.band[ch], m.keys[ch]
-	if cur == nil {
-		// The peaks' keys made once a channel, not a frame.
-		cur, keys = make([]float32, numEQBands), make([]string, numEQBands)
-		for i := range keys {
-			keys[i] = "eq:" + ch + ":" + strconv.Itoa(i)
-		}
-		m.band[ch], m.keys[ch] = cur, keys
-	}
-	for i := range numEQBands {
-		p := m.peak[keys[i]]
-		cur[i] = FeatureSmooth(cur[i], FeatureNorm(&p, raw[i], k), k)
-		m.peak[keys[i]] = p
-	}
-}
-
-// Value is the modulation signal, 0..1, of channel ch weighed by a route's
-// band weights: their weighted average. With no band painted it follows the
-// loudest band, so a channel and a depth alone give a strong, beat-following
-// drive; averaging all eight diluted quiet music to near nothing.
-func (m *ModBands) Value(ch string, weights []float32) float32 {
-	bands := m.band[ch]
-	if ch == "" || len(bands) == 0 {
-		return 0
-	}
-	var sum, wsum, maxb float32
-	for i := range bands {
-		var w float32
-		if i < len(weights) {
-			w = weights[i]
-		}
-		sum += w * bands[i]
-		wsum += w
-		maxb = max(maxb, bands[i])
-	}
-	v := maxb
-	if wsum > 0 {
-		v = sum / wsum
-	}
-	return min(max(v, 0), 1)
-}
+// ModBands are each channel's band energies as a route weighs them.
+type ModBands = soundfeature.BandFollow
 
 // ModWave is each channel's signal as the wave shape reads it: its newest
 // sample, taken once a frame from the window the bands are measured in.

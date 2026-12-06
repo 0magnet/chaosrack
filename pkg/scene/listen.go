@@ -3,16 +3,16 @@ package scene
 import (
 	"math"
 
-	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/meters"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/soundfeature"
 )
 
 // window is how many samples a sound is measured over, the window the Mod
 // matrix measures over (rackhost's colorFFT).
 const window = 1024
 
-const bands = attractor.ModBandCount
+const bands = soundfeature.BandCount
 
 // The time constants, in seconds, of a sound's measures.
 const (
@@ -33,7 +33,7 @@ type listener struct {
 	spectrum  int
 	wave      int
 	heard     [2][]float32
-	bands     attractor.ModBands
+	bands     soundfeature.BandFollow
 	levelPeak float32
 	level     float32
 	base      [bands]float64
@@ -79,9 +79,9 @@ func (ls *listener) hear(l, r []float32, dt float64) scenekit.Sound {
 	if len(ls.heard[0]) < window || dt <= 0 {
 		return s
 	}
-	k := attractor.FollowFrames(dt)
+	k := soundfeature.FollowFrames(dt)
 	ml, mr := meters.ComputeFFTMagsPair(ls.heard[0], ls.heard[1])
-	bl, br := attractor.ComputeBands(ml, ls.rate), attractor.ComputeBands(mr, ls.rate)
+	bl, br := soundfeature.BandEnergies(ml, ls.rate), soundfeature.BandEnergies(mr, ls.rate)
 	raw := make([]float32, bands)
 	var all float32
 	for i := range raw {
@@ -91,7 +91,7 @@ func (ls *listener) hear(l, r []float32, dt float64) scenekit.Sound {
 	ls.bands.Store("L", bl, k)
 	ls.bands.Store("R", br, k)
 	ls.bands.Store("mono", raw, k)
-	ls.level = attractor.FeatureSmooth(ls.level, attractor.FeatureNorm(&ls.levelPeak, all, k), k)
+	ls.level = soundfeature.Smooth(ls.level, soundfeature.Norm(&ls.levelPeak, all, k), k)
 	s.Level = float64(ls.level)
 	if !ls.primed {
 		// The first full window: rising from silence to it is not an onset,
@@ -232,7 +232,7 @@ func (ls *listener) measureFlux(l, r []float32) {
 	for len(ls.fluxTail) >= window {
 		m, _ := meters.ComputeFFTMagsPair(ls.fluxTail[:window], ls.fluxTail[:window])
 		var flux float64
-		for b, e := range attractor.ComputeBands(m, ls.rate) {
+		for b, e := range soundfeature.BandEnergies(m, ls.rate) {
 			lg := math.Log1p(float64(e) * 1000)
 			if ls.fluxPrimed {
 				flux += max(lg-ls.fluxLog[b], 0)

@@ -39,7 +39,7 @@ func routeMono(t *testing.T, id string) func() {
 	for i := range band {
 		band[i] = testModEnergy
 	}
-	prevBand = af.bands.setBand("mono", band)
+	prevBand = af.bands.SetBand("mono", band)
 	pmod.params[id] = paramMod{channel: "mono", level: testModLevel}
 	audioMod = true
 	delete(pmod.hold, id)
@@ -47,7 +47,7 @@ func routeMono(t *testing.T, id string) func() {
 
 	return func() {
 		audioMod = prevOn
-		af.bands.setBand("mono", prevBand)
+		af.bands.SetBand("mono", prevBand)
 		if hadMod {
 			pmod.params[id] = prevMods
 		} else {
@@ -294,17 +294,6 @@ func TestTheDeadbandKeepsModulationThatIsReallyThere(t *testing.T) {
 	}
 }
 
-// setBand puts channel ch's band energies at band as they stand, and
-// returns what they were.
-func (m *ModBands) setBand(ch string, band []float32) []float32 {
-	if m.band == nil {
-		m.Store(ch, make([]float32, numEQBands), 1)
-	}
-	prev := m.band[ch]
-	m.band[ch] = band
-	return prev
-}
-
 // A route's shape rides in its link, and a push route's link reads as it
 // did before there were shapes.
 func TestARoutesShapeRoundTripsThroughTheLink(t *testing.T) {
@@ -344,13 +333,13 @@ func TestARouteAdvancesOnceAFrame(t *testing.T) {
 		}
 		return b
 	}
-	prevBand := af.bands.setBand("L", flat(0.2))
-	defer af.bands.setBand("L", prevBand)
+	prevBand := af.bands.SetBand("L", flat(0.2))
+	defer af.bands.SetBand("L", prevBand)
 	m := paramMod{channel: "L", level: 1, shape: ModShapeSwing}
 
 	frameNowMs = 1000
 	pmod.signal(id, m) // primed at 0.2
-	af.bands.setBand("L", flat(1))
+	af.bands.SetBand("L", flat(1))
 	frameNowMs = 1016
 	first := pmod.signal(id, m)
 	mean := pmod.shapers[id].mean

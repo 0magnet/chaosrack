@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/meters"
+	"github.com/0magnet/chaosrack/pkg/soundfeature"
 )
 
 // Audio-feature analysis for modulating the attractors. When "Audio mod"
@@ -205,7 +206,7 @@ func (a *audioFeatures) updateAudioFeatures() {
 	if a.normMap("_flux", float32(flux)) > 0.55 && a.feat["beat"] < 0.35 {
 		a.feat["beat"] = 1
 	} else {
-		a.feat["beat"] *= decayFrames(0.86, followK)
+		a.feat["beat"] *= soundfeature.DecayFrames(0.86, followK)
 	}
 
 	a.updateAudioMeters()
