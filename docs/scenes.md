@@ -9,6 +9,7 @@ can follow whatever sound it is fed at the same time.
 ```
 chaosrack render --scene loop.wasm -o loop.mov
 chaosrack scene info loop.wasm
+chaosrack serve --scene loop.wasm
 ```
 
 Five examples are in `scenes/`.
@@ -212,6 +213,36 @@ leaves out keeps what it had, so a scene names only what moves.
 - `Envelope` jumps on a level and settles, with time constants in seconds.
 - `Lerp`, `Ease`, `Wrap`.
 
+## Playing one in the page
+
+The page plays a scene as render does, in the browser's own WebAssembly.
+
+```
+chaosrack serve --scene loop.wasm
+```
+
+serve prints the page link, `/?scene=/scene.wasm`, and reads the file fresh
+on each load, so a rebuilt scene plays on reload. A scene can also be named
+by any URL with `?scene=`, dropped on the page as a `.wasm` file, or started
+from the console with `rackscene("loop.wasm")`. `rackscene("")` stops it.
+
+A bar at the top shows the scene's title, a knob for each of its controls,
+and a stop. `?panel=none` hides it with the rest of the panel.
+
+The page draws one model, so it shows the scene's most visible layer: the
+least faded, and the topmost of ties. That layer's model, controls, routes
+and pose are set on the rack as a hand would set them, and only where they
+changed. Fades and the other layers are not drawn here. Render them with
+render.
+
+A scene's own sound, its synth and its track, plays on the Mixer's SCENE
+columns. A scene pins them to the speakers and to the rack's two sides, and
+one with a sound of its own takes the capture off the rack's sides while it
+plays, so the models draw what is heard. Stopping puts the pins back.
+
+The scene runs a little ahead of the audio clock, its sound scheduled for
+when it is due, and each frame's answer is applied when that sound is heard.
+
 ## The host
 
 `pkg/scene` runs the module under wazero, with the same ABI as skywire's
@@ -220,7 +251,10 @@ wasm routing policies (`pkg/router/policy/wasm` there). JSON crosses for
 module's memory, writes there and calls the export, whose answer comes back
 packed as `ptr | len<<32`. `scene_audio` answers raw float32 samples, and
 `scene_asset` a carried file. A call that runs longer than ten seconds stops
-the render with an error.
+the render with an error. In the page the browser compiles and runs the
+module, with the little of WASI a Go or TinyGo reactor asks for
+(`scene.BrowserModule`), and a scene stuck in a loop holds the page as any
+script would.
 
 Each layer is a `rackhost.Offline` rack, turned only where a value changed,
 drawn on black and laid on the background in order, up to 8.
@@ -238,7 +272,6 @@ drawn on black and laid on the background in order, up to 8.
 
 ## Not built yet
 
-- Playing a scene live in the page.
 - Effects on the blended frame: mirror, feedback, bloom.
 - Crossfading from one scene to the next, for a live set.
 - A keyframe editor that seeks the music while keys are moved, as Rocket's

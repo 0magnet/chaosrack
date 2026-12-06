@@ -1920,3 +1920,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    the title bar shows through the back panel, mirrored, which reads as a
    rendering fault rather than as the back of something. */
 .lg-back{position:absolute;inset:0;z-index:9;transform:rotateY(180deg);backface-visibility:hidden;background:#141821;color:#9fb4c8;border:1px solid #2a3340;box-sizing:border-box;padding:14px 16px;font:12px/1.7 'B612 Mono',ui-monospace,monospace;pointer-events:none;}
+
+/* A scene playing in the page (scene_js.go): its title, its controls, a stop. */
+.scene-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;gap:10px;align-items:center;padding:4px 10px;background:rgba(0,0,0,.75);color:#ddd;font:12px 'B612 Mono',ui-monospace,monospace;border:1px solid #444;border-radius:4px;}
+.scene-bar label{display:flex;gap:4px;align-items:center;}
+.scene-bar input[type=range]{width:80px;}
+.scene-bar button{background:none;border:1px solid #555;color:#ddd;cursor:pointer;font:inherit;}

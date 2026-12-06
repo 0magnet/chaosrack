@@ -63,6 +63,7 @@ func init() {
 	runCmd.Flags().StringVarP(&bindAddr, "bind", "b", "", "address to bind (default 127.0.0.1, this machine only; 0.0.0.0 to serve the LAN)")
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
+	runCmd.Flags().StringVar(&sceneFile, "scene", "", "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at "+sceneURL+" (docs/scenes.md)")
 }
 
 var runCmd = &cobra.Command{
@@ -83,6 +84,7 @@ Optional flags give the page access to this machine:
   --wobbulate  route system audio through the FVF harmonic wobbulator
   --shell      run a real shell in the page's terminal and desk
   --fs         read and write local files, limited to --fs-root if given
+  --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
 page by its name: localhost, 127.0.0.0/8, ::1, or one given with --host.
@@ -276,6 +278,7 @@ panel), ctl and rack reach it.`,
 		mountAudio(r1)
 		mountRackLink(r1)
 		mountPairing()
+		mountScene(r1)
 
 		wg.Go(func() {
 			at := shownAddress()
@@ -283,6 +286,9 @@ panel), ctl and rack reach it.`,
 			fmt.Printf("  Go WASM:     http://%s/index.html\n", at)
 			if hasTinygo {
 				fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
+			}
+			if sceneFile != "" {
+				fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)
 			}
 			if err := r1.RunListener(ln); err != nil {
 				log.Fatalf("chaosrack: serving: %v", err)

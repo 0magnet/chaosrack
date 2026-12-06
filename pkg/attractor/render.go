@@ -732,6 +732,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// long, so latching before this frame's spans land costs nothing.
 		tpanel.tick()
 		jamTick(frameNowMs)
+		scenePlaying.tick() // a scene playing in the page (scene_js.go)
 	}
 
 	// Everything from the tap to the last sequencer clock is the METERS span

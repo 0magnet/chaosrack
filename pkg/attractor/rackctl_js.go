@@ -67,17 +67,14 @@ func exposeRackControl() {
 		if len(a) < 2 {
 			return false
 		}
-		el := dom.Doc.Call("getElementById", a[0].String())
-		if !el.Truthy() {
+		switch p := rackSetControl(a[0].String(), a[1].String()); p {
+		case "":
+			return true
+		case rackNoControl:
 			return false
-		}
-		if p := controlValueProblem(el, a[1].String()); p != "" {
+		default:
 			return p
 		}
-		setControlValue(el, a[1].String())
-		dispatchControlEvents(el)
-		noteColorChoice(a[0].String())
-		return true
 	}))
 
 	// manual(n) → bay n's page of the manual and the model on show, as JSON:
@@ -103,4 +100,24 @@ func exposeRackControl() {
 
 	js.Global().Set("rackctl", o)
 	startRackLink()
+}
+
+// rackNoControl is rackSetControl's answer for an id the rack has no control by.
+const rackNoControl = "no such control"
+
+// rackSetControl drives control id to v the way a hand would: it writes the
+// value and dispatches the events the panel listens for. The answer is ""
+// when it did, rackNoControl, or why v could not be written.
+func rackSetControl(id, v string) string {
+	el := dom.Doc.Call("getElementById", id)
+	if !el.Truthy() {
+		return rackNoControl
+	}
+	if p := controlValueProblem(el, v); p != "" {
+		return p
+	}
+	setControlValue(el, v)
+	dispatchControlEvents(el)
+	noteColorChoice(id)
+	return ""
 }

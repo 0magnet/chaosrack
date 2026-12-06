@@ -57,6 +57,8 @@ var mixSources = []mixSource{
 	{"dr", "inst", "DR", -1, false},
 	{"tm", "inst", "TM", -1, false},
 	{"fx", "inst", "FX", -1, false},
+	{"scl", "scene", "L", -1, false},
+	{"scr", "scene", "R", -1, false},
 }
 
 // mixSrcIndex is the column of source key, or -1.
@@ -114,6 +116,7 @@ func mixDefaults() (m [mixRows][]float32) {
 		s := mixSrcIndex(k)
 		m[mixSpkL][s], m[mixSpkR][s] = 1, 1
 	}
+	m[mixSpkL][mixSrcIndex("scl")], m[mixSpkR][mixSrcIndex("scr")] = 1, 1
 	return m
 }
 

@@ -27,7 +27,7 @@ func panelStartHide(f func(racktui.WindowAct)) {
 
 // pictureOnlyCSS hides what the page shows besides the picture, for a link
 // opened with ?panel=none: in a stream overlay, a recording or a projector.
-const pictureOnlyCSS = `#panel-toggle,#wasm-switch,#build-stamp,.seat-osd{display:none!important}
+const pictureOnlyCSS = `#panel-toggle,#wasm-switch,#build-stamp,.seat-osd,.scene-bar{display:none!important}
 html,body{overflow:hidden!important}
 #instrument .xterm-viewport{scrollbar-width:none}`
 

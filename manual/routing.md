@@ -39,6 +39,7 @@ A dashed pin is one that cannot be made.
 - <!-- key: mix-group=model --> MODEL — Model Out: the running model's x, y and z, its own equations run at audio rate.
   The model's SPD and LVL are at the top of its bank's last column.
 - <!-- key: mix-group=inst --> INST — the instruments, in columns labeled KY (the keys), DR (the drums), TM (the tone matrix) and FX (the sounds a model makes itself: Pong's and Bounce's blips, the FVF wobbulator's Listen).
+- <!-- key: mix-group=scene --> SCENE — a playing scene's own sound, its synth and its track (docs/scenes.md). It starts on both speakers and, while a scene plays, on the rack's two sides, so the models draw it.
 
 - <!-- key: mix-src=cl --> CAP L — the capture's left channel
 - <!-- key: mix-src=cr --> CAP R — the capture's right channel
@@ -53,6 +54,8 @@ A dashed pin is one that cannot be made.
 - <!-- key: mix-src=dr --> DRUMS — the Matrix's rhythm section
 - <!-- key: mix-src=tm --> MATRIX — the tone matrix's pings
 - <!-- key: mix-src=fx --> SOUNDS — the running model's own sounds: Pong, Bounce, the FVF wobbulator
+- <!-- key: mix-src=scl --> SCENE L — the left of a playing scene's own sound, its synth and its track
+- <!-- key: mix-src=scr --> SCENE R — the right of a playing scene's own sound
 
 ### The rows
 

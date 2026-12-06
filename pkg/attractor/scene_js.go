@@ -1,0 +1,527 @@
+//go:build js && wasm
+
+package attractor
+
+// The scene player: a scene (docs/scenes.md) plays in the page as render
+// --scene plays it, through the browser's own WebAssembly
+// (scene.BrowserModule).
+//
+// The page draws one model, so it shows the scene's most visible layer
+// (scene.ShownLayer): that layer's model and its controls are set on the rack
+// as a hand would set them. The scene's own sound, its synth and its track,
+// plays on the Mixer's SCENE columns, which a scene pins to the speakers and
+// the rack's signal, so the models draw what is heard.
+//
+// The scene is run a little ahead of the audio clock (sceneLead), its sound
+// scheduled for when it is due, and each frame's answer kept until then: the
+// rack changes when the sound it was made for is heard, not when it was made.
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"math"
+	"path"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/scene"
+	"github.com/0magnet/chaosrack/pkg/scenekit"
+)
+
+const (
+	// sceneLead is how far ahead of what is heard the scene is run, in
+	// seconds: room for a frame that comes late.
+	sceneLead = 0.15
+	// sceneChunk is the most samples one step of the scene stands for.
+	sceneChunk = 1024
+	// sceneCatchUp is the most a scene catches up on after a stall, in seconds.
+	sceneCatchUp = 3.0
+)
+
+// scenePlayer is the scene playing, if one is.
+type scenePlayer struct {
+	cond   *scene.Conductor
+	ctx    js.Value // the audio context, held through mixAcquire
+	rate   int
+	start  float64 // the context time the scene's first sample plays at
+	made   int64   // samples the scene has been stepped through
+	queue  []sceneMoment
+	split  js.Value // the scene's sound, parted onto the SCENE columns
+	set    map[string]string
+	routes map[string]string
+	pose   [3]float64
+	// capture is the capture's pins on the rack's two sides before a scene
+	// with a sound of its own took them off, to put back when it stops.
+	capture  [2]float32
+	captured bool
+	bar      js.Value
+	note     js.Value
+	funcs    []js.Func
+	booted   bool
+	loads    int // which load is the latest, so an earlier one that finishes late is dropped
+}
+
+// sceneMoment is a frame's answer and the context time its sound is heard at.
+type sceneMoment struct {
+	at  float64
+	out scenekit.Out
+}
+
+var scenePlaying = scenePlayer{set: map[string]string{}, routes: map[string]string{}}
+
+// tick runs the scene up to the audio clock and shows what is heard now.
+// The render loop calls it every frame.
+func (s *scenePlayer) tick() {
+	if !s.booted {
+		s.booted = true
+		s.boot()
+	}
+	if s.cond == nil {
+		return
+	}
+	if s.ctx.Get("state").String() != "running" {
+		s.say("click the page to start the sound")
+		return
+	}
+	now := s.ctx.Get("currentTime").Float()
+	rate := float64(s.rate)
+	// A late frame is caught up on, its sound played from where it has got
+	// to, so the scene keeps the clock's time. After a long stall, a hidden
+	// tab, it carries on from now instead.
+	if behind := now - (s.start + float64(s.made)/rate); behind > sceneCatchUp {
+		s.start += behind
+	}
+	target := int64((now + sceneLead - s.start) * rate)
+	for s.made < target {
+		n := int(min(target-s.made, sceneChunk))
+		at := s.start + float64(s.made)/rate
+		l, r := s.heard(n)
+		m, err := s.cond.Step(context.Background(), l, r, n)
+		if err != nil {
+			s.fail(err)
+			return
+		}
+		s.play(m, n, at, now)
+		s.queue = append(s.queue, sceneMoment{at: at, out: m.Out})
+		s.made += int64(n)
+	}
+	due := -1
+	for i, q := range s.queue {
+		if q.at <= now {
+			due = i
+		}
+	}
+	if due >= 0 {
+		s.show(s.queue[due].out)
+		s.queue = s.queue[due+1:]
+	}
+	s.say("")
+}
+
+// boot reads ?scene=, takes a scene dropped on the page, and gives the tools
+// that drive the rack window.rackscene(url): play the scene at url, or stop
+// with "", answering what plays.
+func (s *scenePlayer) boot() {
+	files := func(e js.Value) bool {
+		dt := e.Get("dataTransfer")
+		return dt.Truthy() && dt.Get("types").Call("includes", "Files").Bool()
+	}
+	dom.Doc.Call("addEventListener", "dragover", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if files(a[0]) {
+			a[0].Call("preventDefault")
+		}
+		return nil
+	}))
+	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if !files(a[0]) {
+			return nil
+		}
+		f := a[0].Get("dataTransfer").Get("files").Index(0)
+		if !f.Truthy() || !strings.HasSuffix(strings.ToLower(f.Get("name").String()), ".wasm") {
+			return nil
+		}
+		a[0].Call("preventDefault")
+		go func() {
+			ab, err := scene.Await(f.Call("arrayBuffer"))
+			if err != nil {
+				s.fail(err)
+				return
+			}
+			s.load(f.Get("name").String(), arrayBytes(ab))
+		}()
+		return nil
+	}))
+	js.Global().Set("rackscene", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) > 0 && a[0].Type() == js.TypeString {
+			if u := a[0].String(); u != "" {
+				go s.loadURL(u)
+			} else {
+				s.stop()
+			}
+		}
+		if s.cond == nil {
+			return ""
+		}
+		return s.cond.Plan().Title
+	}))
+	if u := queryParam("scene"); u != "" {
+		go s.loadURL(u)
+	}
+}
+
+// loadURL fetches the scene at u and plays it.
+func (s *scenePlayer) loadURL(u string) {
+	resp, err := scene.Await(js.Global().Call("fetch", u))
+	if err == nil && !resp.Get("ok").Bool() {
+		err = fmt.Errorf("%s: %s", u, resp.Get("statusText").String())
+	}
+	if err != nil {
+		s.fail(err)
+		return
+	}
+	ab, err := scene.Await(resp.Call("arrayBuffer"))
+	if err != nil {
+		s.fail(err)
+		return
+	}
+	s.load(path.Base(u), arrayBytes(ab))
+}
+
+// load starts the scene in wasm, named name, in place of any playing.
+func (s *scenePlayer) load(name string, wasm []byte) {
+	s.stop()
+	s.loads++
+	mine := s.loads
+	mod, err := scene.LoadInBrowser(name, wasm)
+	if err != nil {
+		s.fail(err)
+		return
+	}
+	ctx := mixAcquire()
+	if !ctx.Truthy() {
+		s.fail(fmt.Errorf("scene %s: no audio context to play it in", name))
+		return
+	}
+	rate := ctx.Get("sampleRate").Int()
+	win := js.Global()
+	cond, err := scene.NewConductor(context.Background(), mod, scene.Options{
+		Width: win.Get("innerWidth").Int(), Height: win.Get("innerHeight").Int(), Live: true,
+		DecodeTrack: decodeSceneTrack(rate),
+	}, rate, pageModels())
+	if err != nil || mine != s.loads {
+		mixRelease()
+		if err != nil {
+			s.fail(err)
+		}
+		return
+	}
+	s.cond, s.ctx, s.rate = cond, ctx, rate
+	s.split = ctx.Call("createChannelSplitter", 2)
+	s.split.Call("connect", mixIn("scl"), 0)
+	s.split.Call("connect", mixIn("scr"), 1)
+	for _, p := range [][2]int{{mixSpkL, mixSrcIndex("scl")}, {mixSpkR, mixSrcIndex("scr")}, {mixRackL, mixSrcIndex("scl")}, {mixRackR, mixSrcIndex("scr")}} {
+		mixSetPin(p[0], p[1], 1)
+	}
+	plan := cond.Plan()
+	if plan.Synth || plan.Track != nil {
+		// A scene with a sound of its own is the rack's signal, as it is in a
+		// render, and the microphone is not opened to hear the speakers.
+		cl, cr := mixSrcIndex("cl"), mixSrcIndex("cr")
+		s.capture, s.captured = [2]float32{mixer.pin[mixRackL][cl], mixer.pin[mixRackR][cr]}, true
+		mixSetPin(mixRackL, cl, 0)
+		mixSetPin(mixRackR, cr, 0)
+	}
+	if plan.Background != "" {
+		rackSetControl("color-bg", plan.Background)
+	}
+	s.start = ctx.Get("currentTime").Float() + 0.05
+	s.showBar(plan)
+}
+
+// stop ends the scene playing, if one is.
+func (s *scenePlayer) stop() {
+	if s.cond != nil {
+		s.split.Call("disconnect")
+		mixSetPin(mixRackL, mixSrcIndex("scl"), 0)
+		mixSetPin(mixRackR, mixSrcIndex("scr"), 0)
+		if s.captured {
+			mixSetPin(mixRackL, mixSrcIndex("cl"), s.capture[0])
+			mixSetPin(mixRackR, mixSrcIndex("cr"), s.capture[1])
+			s.captured = false
+		}
+		mixRelease()
+	}
+	s.cond, s.queue, s.made = nil, nil, 0
+	clear(s.set)
+	clear(s.routes)
+	if s.bar.Truthy() {
+		s.bar.Call("remove")
+		s.bar, s.note = js.Value{}, js.Value{}
+	}
+	for _, f := range s.funcs {
+		f.Release()
+	}
+	s.funcs = nil
+}
+
+// fail stops the scene and says why.
+func (s *scenePlayer) fail(err error) {
+	s.stop()
+	js.Global().Get("console").Call("warn", err.Error())
+	s.showBar(scenekit.Plan{})
+	s.say(err.Error())
+}
+
+// heard is n samples of what the rack captures, the scene's "in", or nil
+// while there is no capture.
+func (s *scenePlayer) heard(n int) (l, r []float32) {
+	src := aud.source
+	if src == nil || !src.Ready() {
+		return nil, nil
+	}
+	l, r = make([]float32, n), make([]float32, n)
+	src.TimeDomainStereo(l, r)
+	return l, r
+}
+
+// play schedules the scene's own sound in m, n samples, to be heard at at;
+// what is already past now is skipped.
+func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
+	t, okT := m.Heard[scenekit.SoundTrack]
+	y, okY := m.Heard[scenekit.SoundSynth]
+	if (!okT && !okY) || at+float64(n)/float64(s.rate) <= now {
+		return
+	}
+	buf := s.ctx.Call("createBuffer", 2, n, s.rate)
+	for ch := range 2 {
+		own := make([]float32, n)
+		for i := range own {
+			var v float32
+			if okT {
+				v += t[ch][i]
+			}
+			if okY {
+				v += y[ch][i]
+			}
+			own[i] = max(-1, min(1, v))
+		}
+		f32 := js.Global().Get("Float32Array").New(n)
+		js.CopyBytesToJS(js.Global().Get("Uint8Array").New(f32.Get("buffer")), glctx.Bytes(own))
+		buf.Call("copyToChannel", f32, ch)
+	}
+	src := s.ctx.Call("createBufferSource")
+	src.Set("buffer", buf)
+	src.Call("connect", s.split)
+	if at < now {
+		src.Call("start", now, now-at)
+		return
+	}
+	src.Call("start", at)
+}
+
+// show puts the rack on the scene's shown layer: its model, then each
+// control the scene has changed since it last said.
+func (s *scenePlayer) show(out scenekit.Out) {
+	i := scene.ShownLayer(out.Layers)
+	if i < 0 {
+		return
+	}
+	ly := out.Layers[i]
+	if ly.Model != "" && ly.Model != run.selectedMode {
+		if p := rackSetControl("mode-select", ly.Model); p != "" {
+			s.say(fmt.Sprintf("model %s: %s", ly.Model, p))
+			return
+		}
+		// A model's controls and routes are its own: what was set for the last
+		// is set again.
+		clear(s.set)
+		clear(s.routes)
+	}
+	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
+		v, err := scene.ControlValue(ly.Set[id])
+		if err != nil || s.set[id] == v {
+			continue
+		}
+		s.set[id] = v
+		if p := rackSetControl(id, v); p != "" && p != rackNoControl {
+			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))
+		}
+	}
+	routed := false
+	for _, id := range slices.Sorted(maps.Keys(ly.Route)) {
+		spec := ly.Route[id]
+		if s.routes[id] == spec {
+			continue
+		}
+		s.routes[id] = spec
+		m, ok := parseModRoute(sceneRouteSpec(spec))
+		if !ok {
+			s.say(fmt.Sprintf("route %s: %q is not source~bands~depth[~shape]", id, spec))
+			continue
+		}
+		pmod.params[id] = m
+		routed = true
+	}
+	if routed {
+		syncAudioMod()
+	}
+	if p := ly.Pose; p != nil && *p != s.pose {
+		s.pose = *p
+		view.angleX, view.angleY, view.angleZ = float32(p[0]), float32(p[1]), float32(p[2])
+		view.rebuildModelMatrix()
+		view.updateModelMatrix()
+		rotKnobs.update()
+	}
+}
+
+// sceneRouteSpec is a scene's route with its source named as a link names
+// it: a scene may name a source by the label on its column, as render does.
+func sceneRouteSpec(spec string) string {
+	src, rest, ok := strings.Cut(spec, "~")
+	if !ok {
+		return spec
+	}
+	for _, c := range ModChannels() {
+		if c.Key == src {
+			return c.Name + "~" + rest
+		}
+	}
+	return spec
+}
+
+// showBar puts up the scene's bar: its title, a knob for each of its
+// controls, and a stop.
+func (s *scenePlayer) showBar(plan scenekit.Plan) {
+	if s.bar.Truthy() {
+		s.bar.Call("remove")
+	}
+	el := func(tag, text string) js.Value {
+		e := dom.Doc.Call("createElement", tag)
+		if text != "" {
+			e.Set("textContent", text)
+		}
+		return e
+	}
+	on := func(e js.Value, kind string, f func(js.Value)) {
+		fn := js.FuncOf(func(this js.Value, _ []js.Value) any { f(this); return nil })
+		s.funcs = append(s.funcs, fn)
+		e.Call("addEventListener", kind, fn)
+	}
+	s.bar = el("div", "")
+	s.bar.Set("className", "scene-bar")
+	title := plan.Title
+	if title == "" && s.cond != nil {
+		title = s.cond.Source()
+	}
+	if title != "" {
+		s.bar.Call("appendChild", el("b", "▶ "+title))
+	}
+	for _, c := range plan.Controls {
+		label := el("label", c.Label)
+		if c.Label == "" {
+			label.Set("textContent", c.Name)
+		}
+		name := c.Name
+		var in js.Value
+		switch c.Type {
+		case scenekit.ControlChoice:
+			in = el("select", "")
+			for i, o := range c.Options {
+				opt := el("option", o)
+				opt.Set("value", strconv.Itoa(i))
+				in.Call("appendChild", opt)
+			}
+			in.Set("value", strconv.Itoa(int(c.Default)))
+		case scenekit.ControlToggle:
+			in = el("input", "")
+			in.Set("type", "checkbox")
+			in.Set("checked", c.Default != 0)
+		default:
+			in = el("input", "")
+			in.Set("type", "range")
+			in.Set("min", c.Min)
+			in.Set("max", c.Max)
+			in.Set("step", math.Max((c.Max-c.Min)/200, 1e-6))
+			in.Set("value", c.Default)
+		}
+		on(in, "input", func(e js.Value) {
+			if s.cond == nil {
+				return
+			}
+			v := e.Get("value").String()
+			if c.Type == scenekit.ControlToggle {
+				v = "0"
+				if e.Get("checked").Bool() {
+					v = "1"
+				}
+			}
+			if f, err := strconv.ParseFloat(v, 64); err == nil {
+				_ = s.cond.SetControl(name, f) //nolint:errcheck // the control is the scene's own, from its plan
+			}
+		})
+		label.Call("appendChild", in)
+		s.bar.Call("appendChild", label)
+	}
+	s.note = el("span", "")
+	s.bar.Call("appendChild", s.note)
+	stop := el("button", "✕")
+	stop.Set("title", "stop the scene")
+	on(stop, "click", func(js.Value) { s.stop() })
+	s.bar.Call("appendChild", stop)
+	dom.Doc.Get("body").Call("appendChild", s.bar)
+}
+
+// say puts msg on the bar, once.
+func (s *scenePlayer) say(msg string) {
+	if s.note.Truthy() && s.note.Get("textContent").String() != msg {
+		s.note.Set("textContent", msg)
+	}
+}
+
+// pageModels are the models the rack can show, as its model select lists them.
+func pageModels() []string {
+	sel := dom.Doc.Call("getElementById", "mode-select")
+	if !sel.Truthy() {
+		return nil
+	}
+	opts := sel.Get("options")
+	out := make([]string, 0, opts.Get("length").Int())
+	for i := range opts.Get("length").Int() {
+		out = append(out, opts.Index(i).Get("value").String())
+	}
+	return out
+}
+
+// decodeSceneTrack decodes a scene's track as the browser decodes audio,
+// at rate.
+func decodeSceneTrack(rate int) func([]byte) (l, r []float32, err error) {
+	return func(b []byte) (l, r []float32, err error) {
+		u8 := js.Global().Get("Uint8Array").New(len(b))
+		js.CopyBytesToJS(u8, b)
+		ac := js.Global().Get("OfflineAudioContext").New(2, 1, rate)
+		buf, err := scene.Await(ac.Call("decodeAudioData", u8.Get("buffer")))
+		if err != nil {
+			return nil, nil, err
+		}
+		channel := func(i int) []float32 {
+			f32 := buf.Call("getChannelData", min(i, buf.Get("numberOfChannels").Int()-1))
+			out := make([]float32, f32.Get("length").Int())
+			js.CopyBytesToGo(glctx.Bytes(out), js.Global().Get("Uint8Array").New(f32.Get("buffer"), f32.Get("byteOffset"), f32.Get("byteLength")))
+			return out
+		}
+		return channel(0), channel(1), nil
+	}
+}
+
+// arrayBytes copies an ArrayBuffer into Go.
+func arrayBytes(ab js.Value) []byte {
+	u8 := js.Global().Get("Uint8Array").New(ab)
+	b := make([]byte, u8.Get("length").Int())
+	js.CopyBytesToGo(b, u8)
+	return b
+}
