@@ -233,6 +233,46 @@ they cost about 50 ms a frame on 8 cores.
 - `Envelope` jumps on a level and settles, with time constants in seconds.
 - `Lerp`, `Ease`, `Wrap`.
 
+## Keys
+
+Keys move a scene's controls over its time, as a sync tracker's tracks do
+(GNU Rocket). A sheet holds a track of keys for each control it moves, and
+a control with keys follows them instead of its knob. A loop's keys play
+again each time round.
+
+```json
+{
+  "tracks": {
+    "drive": [
+      {"at": 0, "v": 0.2},
+      {"at": 8, "v": 1, "curve": "step"},
+      {"at": 12, "v": 0.5, "curve": "linear"}
+    ]
+  }
+}
+```
+
+`at` is in seconds, or in beats with `"beats": true`. A key moves to the
+next along its curve: `smooth` (the default), `linear`, `step` or `ramp`.
+
+The page writes a sheet. Press keys on a playing scene's bar for a lane
+for each control, under a ruler of the scene's time.
+
+- Click the ruler, or drag along it, to seek the scene and its music.
+- Click a lane to add a key, and drag a key to move it.
+- Shift-click a key to change its curve, shown by its color. White is
+  smooth, green linear, yellow step and pink ramp.
+- Right-click or double-click a key to take it away.
+- ▶ and ❚❚ play and pause. While paused, a key moved or a seek shows on
+  the rack at once.
+
+Save downloads the sheet as `keys.json`. Open reads one back, and so does a
+`.json` dropped on the page while a scene plays.
+
+`chaosrack render --scene loop.wasm --keys keys.json` renders with a sheet.
+A scene can carry its own by embedding it and naming it in `Plan.Keys`, as
+it names a track. `--keys` takes its place.
+
 ## A set
 
 Several `--scene` play one after another, each fading into the next, as a
@@ -307,8 +347,3 @@ drawn on black and laid on the background in order, up to 8.
 - GNU Rocket: the music is the clock, and keyframes follow its curves.
 - 4klang and Sointu: music as a synth and a score, with note levels the
   visuals read.
-
-## Not built yet
-
-- A keyframe editor that seeks the music while keys are moved, as Rocket's
-  does.

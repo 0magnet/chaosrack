@@ -64,9 +64,19 @@ type scenePlayer struct {
 	funcs    []js.Func
 	booted   bool
 	loads    int // which load is the latest, so an earlier one that finishes late is dropped
+	paused   bool
+	sounding []sceneSound // the scene's sound scheduled and not yet over
+	keys     *sceneKeys   // the key editor, when it is open
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
+// sceneSound is a stretch of the scene's sound scheduled to play, and when it
+// ends.
+type sceneSound struct {
+	src js.Value
+	end float64
+}
+
 type sceneMoment struct {
 	at  float64
 	out scenekit.Out
@@ -89,6 +99,12 @@ func (s *scenePlayer) tick() {
 		return
 	}
 	now := s.ctx.Get("currentTime").Float()
+	if s.paused {
+		s.keys.draw()
+		s.say("paused")
+		return
+	}
+	s.sounding = slices.DeleteFunc(s.sounding, func(o sceneSound) bool { return o.end < now })
 	rate := float64(s.rate)
 	// A late frame is caught up on, its sound played from where it has got
 	// to, so the scene keeps the clock's time. After a long stall, a hidden
@@ -120,6 +136,7 @@ func (s *scenePlayer) tick() {
 		s.show(s.queue[due].out)
 		s.queue = s.queue[due+1:]
 	}
+	s.keys.draw()
 	s.say("")
 }
 
@@ -142,7 +159,17 @@ func (s *scenePlayer) boot() {
 			return nil
 		}
 		f := a[0].Get("dataTransfer").Get("files").Index(0)
-		if !f.Truthy() || !strings.HasSuffix(strings.ToLower(f.Get("name").String()), ".wasm") {
+		if !f.Truthy() {
+			return nil
+		}
+		name := strings.ToLower(f.Get("name").String())
+		if strings.HasSuffix(name, ".json") && s.cond != nil {
+			// A sheet of keys, for the scene playing.
+			a[0].Call("preventDefault")
+			go s.loadKeys(f)
+			return nil
+		}
+		if !strings.HasSuffix(name, ".wasm") {
 			return nil
 		}
 		a[0].Call("preventDefault")
@@ -256,7 +283,9 @@ func (s *scenePlayer) stop() {
 		}
 		mixRelease()
 	}
-	s.cond, s.queue, s.made = nil, nil, 0
+	s.hush()
+	s.keys.close()
+	s.cond, s.queue, s.made, s.paused, s.keys = nil, nil, 0, false, nil
 	clear(s.set)
 	clear(s.routes)
 	if s.bar.Truthy() {
@@ -319,9 +348,11 @@ func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
 	src.Call("connect", s.split)
 	if at < now {
 		src.Call("start", now, now-at)
+		s.sounding = append(s.sounding, sceneSound{src: src, end: at + float64(n)/float64(s.rate)})
 		return
 	}
 	src.Call("start", at)
+	s.sounding = append(s.sounding, sceneSound{src: src, end: at + float64(n)/float64(s.rate)})
 }
 
 // show puts the rack on the scene's shown layer: its model, then each
@@ -469,6 +500,12 @@ func (s *scenePlayer) showBar(plan scenekit.Plan) {
 	}
 	s.note = el("span", "")
 	s.bar.Call("appendChild", s.note)
+	if s.cond != nil && len(plan.Controls) > 0 {
+		keys := el("button", "keys")
+		keys.Set("title", "the key editor: the scene's controls as keyframes over its time")
+		on(keys, "click", func(js.Value) { s.openKeys() })
+		s.bar.Call("appendChild", keys)
+	}
 	stop := el("button", "✕")
 	stop.Set("title", "stop the scene")
 	on(stop, "click", func(js.Value) { s.stop() })
@@ -524,4 +561,53 @@ func arrayBytes(ab js.Value) []byte {
 	b := make([]byte, u8.Get("length").Int())
 	js.CopyBytesToGo(b, u8)
 	return b
+}
+
+// hush stops the scene's sound that is scheduled and not yet heard.
+func (s *scenePlayer) hush() {
+	for _, o := range s.sounding {
+		o.src.Call("stop")
+	}
+	s.sounding = nil
+}
+
+// restart has the scene's next sample play just after now.
+func (s *scenePlayer) restart() {
+	s.hush()
+	s.queue = nil
+	s.start = s.ctx.Get("currentTime").Float() + 0.05 - float64(s.made)/float64(s.rate)
+}
+
+// seek moves the scene to t seconds. Paused, the rack shows that moment.
+func (s *scenePlayer) seek(t float64) {
+	if s.cond == nil {
+		return
+	}
+	s.cond.Seek(max(t, 0))
+	s.restart()
+	if s.paused {
+		s.preview()
+	}
+}
+
+// pause stops the scene where it is, or with false plays it on from there.
+func (s *scenePlayer) pause(paused bool) {
+	if s.cond == nil || paused == s.paused {
+		return
+	}
+	s.paused = paused
+	s.restart()
+}
+
+// preview shows the rack what the scene draws at its time, without moving
+// on from it: for a paused scene whose time or keys were moved.
+func (s *scenePlayer) preview() {
+	t := s.cond.Time()
+	m, err := s.cond.Step(context.Background(), nil, nil, s.rate/30)
+	s.cond.Seek(t)
+	if err != nil {
+		s.fail(err)
+		return
+	}
+	s.show(m.Out)
 }

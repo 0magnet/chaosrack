@@ -3072,7 +3072,8 @@ time, with one rack per layer. A scene hears the beat, the hits and the bands
 of the sound it is fed, can carry its own music as a recording or as a
 synthesizer and a score, and offers knobs to whoever plays it.
 `chaosrack serve --scene loop.wasm` plays one live in the page, and several
-`--scene` make a set, each fading into the next.
+`--scene` make a set, each fading into the next. The page's key editor
+keyframes a scene's controls against its music, for `render --keys`.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
 six examples.
 
