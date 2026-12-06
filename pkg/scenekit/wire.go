@@ -72,6 +72,9 @@ type Plan struct {
 
 	// Track is a recording the scene carries and plays.
 	Track *Track `json:"track,omitempty"`
+	// Keys names a Sheet the scene carries, as an asset, that moves its
+	// controls over time.
+	Keys string `json:"keys,omitempty"`
 	// Synth is true when the scene makes sound of its own, with Scene.Audio.
 	Synth bool `json:"synth,omitempty"`
 }

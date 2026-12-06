@@ -63,8 +63,9 @@ const (
 // Key is one keyframe: value V at At, in seconds, beats or a phase, moving
 // to the next key along Curve.
 type Key struct {
-	At, V float64
-	Curve Curve
+	At    float64 `json:"at"`
+	V     float64 `json:"v"`
+	Curve Curve   `json:"curve,omitempty"`
 }
 
 // Keys is the value at t between keyframes, held at the first before it and

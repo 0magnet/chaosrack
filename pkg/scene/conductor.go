@@ -2,6 +2,7 @@ package scene
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math"
 	"slices"
@@ -58,6 +59,7 @@ type Conductor struct {
 	track    [2][]float32
 	listen   map[string]*listener
 	beat     beatTracker
+	sheet    *scenekit.Sheet // keys that move the controls, if any
 }
 
 // Moment is one frame of a scene: what it was told, what it answered, and
@@ -95,6 +97,19 @@ func NewConductor(ctx context.Context, prog Program, opt Options, rate int, mode
 	}
 	for name, v := range opt.Controls {
 		if err := c.SetControl(name, v); err != nil {
+			return nil, err
+		}
+	}
+	if c.plan.Keys != "" {
+		b, err := prog.Asset(ctx, c.plan.Keys)
+		if err != nil {
+			return nil, err
+		}
+		var sh scenekit.Sheet
+		if err := json.Unmarshal(b, &sh); err != nil {
+			return nil, fmt.Errorf("scene %s: keys %s: %w", prog.Source(), c.plan.Keys, err)
+		}
+		if err := c.SetSheet(&sh); err != nil {
 			return nil, err
 		}
 	}
@@ -138,19 +153,69 @@ func (c *Conductor) SetControl(name string, v float64) error {
 	if i < 0 {
 		return fmt.Errorf("scene %s has no control %q", c.prog.Source(), name)
 	}
-	ctl := c.plan.Controls[i]
+	c.controls[name] = controlHeld(c.plan.Controls[i], v)
+	return nil
+}
+
+// controlHeld is v as control ctl can be: a toggle 0 or 1, a choice one of
+// its options, a slider within its range.
+func controlHeld(ctl scenekit.Control, v float64) float64 {
 	switch ctl.Type {
 	case scenekit.ControlToggle:
-		v = math.Round(min(max(v, 0), 1))
+		return math.Round(min(max(v, 0), 1))
 	case scenekit.ControlChoice:
-		v = math.Round(min(max(v, 0), float64(max(len(ctl.Options)-1, 0))))
-	default:
-		if ctl.Max > ctl.Min {
-			v = min(max(v, ctl.Min), ctl.Max)
+		return math.Round(min(max(v, 0), float64(max(len(ctl.Options)-1, 0))))
+	}
+	if ctl.Max > ctl.Min {
+		return min(max(v, ctl.Min), ctl.Max)
+	}
+	return v
+}
+
+// SetSheet has the controls follow sh's keys, or their knobs again for nil.
+// Every track must name one of the scene's controls.
+func (c *Conductor) SetSheet(sh *scenekit.Sheet) error {
+	if sh != nil {
+		for name := range sh.Tracks {
+			if _, ok := c.controls[name]; !ok {
+				return fmt.Errorf("scene %s: keys for %q, which is not one of its controls", c.prog.Source(), name)
+			}
 		}
 	}
-	c.controls[name] = v
+	c.sheet = sh
 	return nil
+}
+
+// Sheet is the keys the controls follow, nil for none.
+func (c *Conductor) Sheet() *scenekit.Sheet { return c.sheet }
+
+// Seek moves the scene to t seconds, where its next frame is drawn: its
+// track, its synth and its clock go there with it.
+func (c *Conductor) Seek(t float64) { c.pos = c.zero + int64(math.Round(t*float64(c.rate))) }
+
+// Time is where the next frame is drawn, in seconds.
+func (c *Conductor) Time() float64 { return float64(c.pos-c.zero) / float64(c.rate) }
+
+// keyed is the controls with the sheet's keys laid over the knobs, at t
+// seconds or beat. A loop's keys play again each time round.
+func (c *Conductor) keyed(t, beat float64) map[string]float64 {
+	if c.sheet == nil || len(c.sheet.Tracks) == 0 {
+		return c.controls
+	}
+	switch {
+	case c.sheet.Beats:
+		t = beat
+	case c.loop > 0:
+		t = float64(modInt64(int64(math.Round(t*float64(c.rate))), c.loop)) / float64(c.rate)
+	}
+	out := make(map[string]float64, len(c.controls))
+	for _, ctl := range c.plan.Controls {
+		out[ctl.Name] = c.controls[ctl.Name]
+		if v, ok := c.sheet.Value(ctl.Name, t); ok {
+			out[ctl.Name] = controlHeld(ctl, v)
+		}
+	}
+	return out
 }
 
 // StartAfter makes the frames and samples already played a pass before the
@@ -176,7 +241,7 @@ func (c *Conductor) Sounds() []string {
 func (c *Conductor) Step(ctx context.Context, l, r []float32, n int) (Moment, error) {
 	at := c.pos - c.zero
 	dt := float64(n) / float64(c.rate)
-	in := scenekit.In{Frame: c.frame - c.first, T: float64(at) / float64(c.rate), DT: dt, Controls: c.controls}
+	in := scenekit.In{Frame: c.frame - c.first, T: float64(at) / float64(c.rate), DT: dt}
 	if c.loop > 0 {
 		in.Phase = float64(modInt64(at, c.loop)) / float64(c.loop)
 	}
@@ -205,6 +270,7 @@ func (c *Conductor) Step(ctx context.Context, l, r []float32, n int) (Moment, er
 	} else {
 		in.Beat = c.beat.next(c.listen[scenekit.SoundMix].takeOnsets(), dt)
 	}
+	in.Controls = c.keyed(in.T, in.Beat.Count)
 	out, err := c.prog.Frame(ctx, in)
 	if err != nil {
 		return Moment{}, err

@@ -245,3 +245,38 @@ func TestPlayerAppliesTheSceneEffects(t *testing.T) {
 		t.Error("the frame is black")
 	}
 }
+
+// TestConductorFollowsTheSheet keys scenes/nightdrive's drive control and
+// checks the scene is given the keyed value as the time is sought, again
+// on the next time round its loop.
+func TestConductorFollowsTheSheet(t *testing.T) {
+	mod := sceneBuilt(t, "../../scenes/nightdrive")
+	ctx := context.Background()
+	p, err := NewPlayer(ctx, mod, Options{FPS: 20, Width: 32, Height: 18})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.SetSheet(&scenekit.Sheet{Tracks: map[string][]scenekit.Key{"nope": {{At: 0, V: 1}}}}); err == nil {
+		t.Error("keys for a control the scene has not got were taken")
+	}
+	sh := &scenekit.Sheet{Tracks: map[string][]scenekit.Key{"drive": {{At: 0, V: 0, Curve: scenekit.CurveLinear}, {At: 10, V: 1}}}}
+	if err := p.SetSheet(sh); err != nil {
+		t.Fatal(err)
+	}
+	loop := float64(p.LoopSamples()) / float64(p.rate)
+	// A loop's keys play again each time round.
+	for _, at := range []float64{5, 2.5, loop + 2.5} {
+		p.Seek(at)
+		m, err := p.Step(ctx, nil, nil, 2400)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := math.Mod(at, loop) / 10
+		if got := m.In.Controls["drive"]; math.Abs(m.In.T-at) > 1e-9 || math.Abs(got-want) > 1e-9 {
+			t.Errorf("sought %v: T %v, drive %v, want %v", at, m.In.T, got, want)
+		}
+	}
+	if p.controls["drive"] == 0 {
+		t.Error("the keys moved the knob itself")
+	}
+}

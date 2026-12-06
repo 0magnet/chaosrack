@@ -5,6 +5,7 @@ package subcmds
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"image"
@@ -29,12 +30,16 @@ var renderControls []string
 // scenes, in seconds.
 var renderCrossfade, renderEach float64
 
-// sceneFlags adds --scene, --control, --crossfade and --each.
+// renderKeys is --keys: a sheet of keys for the scene's controls.
+var renderKeys string
+
+// sceneFlags adds --scene, --control, --crossfade, --each and --keys.
 func sceneFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringArrayVar(&renderScenes, "scene", nil, "draw a scene, a Go program compiled to wasm with pkg/scenekit, that directs one rack per layer (docs/scenes.md); several play one after another, each fading into the next")
 	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a set, every scene with the control takes it")
 	renderCmd.Flags().Float64Var(&renderCrossfade, "crossfade", 2, "with several --scene, the seconds each fades into the next over")
 	renderCmd.Flags().Float64Var(&renderEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
+	renderCmd.Flags().StringVar(&renderKeys, "keys", "", "with --scene, move the scene's controls by the keys in this sheet, JSON as the page's key editor saves it (docs/scenes.md), in place of any the scene carries")
 }
 
 // loadScene reads and starts the scene in file.
@@ -89,6 +94,11 @@ func renderSceneFile(cmd *cobra.Command) error {
 	}
 	for _, s := range renderControls {
 		if err := setSceneControl(p, s); err != nil {
+			return err
+		}
+	}
+	if renderKeys != "" {
+		if err := setSceneKeys(p, renderKeys); err != nil {
 			return err
 		}
 	}
@@ -154,6 +164,9 @@ type sceneFrames interface {
 // the next. Given a length, by --duration, a signal or --audio, the set
 // plays round as long as that; otherwise it plays once through.
 func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) error {
+	if renderKeys != "" {
+		return errors.New("--keys moves one scene's controls, not a set's")
+	}
 	if renderCrossfade < 0 {
 		return errors.New("--crossfade cannot be negative")
 	}
@@ -339,6 +352,7 @@ func sceneInfo(file string) error {
 		row("tempo", strconv.FormatFloat(p.BPM, 'f', -1, 64)+" BPM")
 	}
 	row("background", p.Background)
+	row("keys", p.Keys)
 	if p.Track != nil {
 		b, err := mod.Asset(ctx, p.Track.Asset)
 		if err != nil {
@@ -423,4 +437,17 @@ func scenePack(in string) error {
 	}
 	errf("chaosrack: wrote %s: %.2f s, %d KB\n", scenePackOut, float64(len(l))/renderSampleRate, (st.Size()+1023)/1024)
 	return nil
+}
+
+// setSceneKeys has p's controls follow the sheet in file.
+func setSceneKeys(p *scene.Player, file string) error {
+	b, err := os.ReadFile(file) //nolint:gosec // the user's own sheet
+	if err != nil {
+		return err
+	}
+	var sh scenekit.Sheet
+	if err := json.Unmarshal(b, &sh); err != nil {
+		return fmt.Errorf("--keys %s: %w", file, err)
+	}
+	return p.SetSheet(&sh)
 }
