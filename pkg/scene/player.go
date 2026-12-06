@@ -9,7 +9,6 @@ import (
 	"image/color"
 	"math"
 	"slices"
-	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
@@ -163,7 +162,7 @@ func (lr *layer) apply(ly scenekit.Layer) error {
 		clear(lr.routes)
 	}
 	for _, id := range sortedKeys(ly.Set) {
-		v, err := controlValue(ly.Set[id])
+		v, err := ControlValue(ly.Set[id])
 		if err != nil {
 			return fmt.Errorf("set %s: %w", id, err)
 		}
@@ -221,22 +220,6 @@ func blend(dst, src []byte, mode string, a float64) error {
 		return fmt.Errorf("blend %q is not add, screen or over", mode)
 	}
 	return nil
-}
-
-// controlValue is a scene's value for a control as --set takes it.
-func controlValue(v any) (string, error) {
-	switch x := v.(type) {
-	case string:
-		return x, nil
-	case float64:
-		return strconv.FormatFloat(x, 'g', -1, 64), nil
-	case bool:
-		if x {
-			return "1", nil
-		}
-		return "0", nil
-	}
-	return "", fmt.Errorf("%v is not a number, a name or a switch", v)
 }
 
 // parseColor is #rrggbb, black when empty.

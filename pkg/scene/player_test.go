@@ -43,11 +43,11 @@ func TestBlendLaysALayerOnWhatIsBelow(t *testing.T) {
 
 func TestControlValueIsWhatSetTakes(t *testing.T) {
 	for v, want := range map[any]string{28.5: "28.5", "rk4": "rk4", true: "1", false: "0"} {
-		if got, err := controlValue(v); err != nil || got != want {
-			t.Errorf("controlValue(%v) = %q, %v, want %q", v, got, err, want)
+		if got, err := ControlValue(v); err != nil || got != want {
+			t.Errorf("ControlValue(%v) = %q, %v, want %q", v, got, err, want)
 		}
 	}
-	if _, err := controlValue([]any{1}); err == nil {
+	if _, err := ControlValue([]any{1}); err == nil {
 		t.Error("a list was taken as a control's value")
 	}
 }
