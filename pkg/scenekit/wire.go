@@ -178,10 +178,42 @@ type Sound struct {
 	Wave     []float64 `json:"wave,omitempty"`
 }
 
-// Out is what a scene answers each frame: its layers, bottom first.
+// Out is what a scene answers each frame: its layers, bottom first, and the
+// effects on the frame they make.
 type Out struct {
 	Layers []Layer `json:"layers"`
+	// FX works on the whole frame once every layer is laid down. Nil is no
+	// effect. A host from before FX draws the layers without it.
+	FX *Effects `json:"fx,omitempty"`
 }
+
+// Effects work on the blended frame, in the order of the fields.
+type Effects struct {
+	// Feedback keeps the last frame under this one, this much of it, 0 to
+	// 1: trails that last longer the nearer it is to 1. The last frame is
+	// grown by Zoom about the center and turned by Turn radians first, as
+	// MilkDrop warps its frame, so the trails drift outward and spin.
+	Feedback float64 `json:"feedback,omitempty"`
+	// Zoom grows the last frame under Feedback, 1 or 0 not at all. Just
+	// over 1, such as 1.02, is a tunnel.
+	Zoom float64 `json:"zoom,omitempty"`
+	// Turn turns the last frame under Feedback, in radians a frame.
+	Turn float64 `json:"turn,omitempty"`
+	// Mirror folds the frame onto itself: MirrorX puts the left half's
+	// reflection on the right, MirrorY the top's on the bottom, and
+	// MirrorXY both, a four way kaleidoscope.
+	Mirror string `json:"mirror,omitempty"`
+	// Bloom adds a blurred copy of the frame's bright parts, as strong as
+	// this, 0 to about 2, so what is bright glows past its edges.
+	Bloom float64 `json:"bloom,omitempty"`
+}
+
+// The folds Effects.Mirror takes.
+const (
+	MirrorX  = "x"
+	MirrorY  = "y"
+	MirrorXY = "xy"
+)
 
 // Layer is one model drawn by a rack of its own. A field left empty keeps
 // what the layer had, so a scene names only what moves.

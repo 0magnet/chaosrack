@@ -3073,7 +3073,7 @@ of the sound it is fed, can carry its own music as a recording or as a
 synthesizer and a score, and offers knobs to whoever plays it.
 `chaosrack serve --scene loop.wasm` plays one live in the page.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-five examples.
+six examples.
 
 ## Gallery
 

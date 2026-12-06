@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Five examples are in `scenes/`.
+Six examples are in `scenes/`.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -24,6 +24,8 @@ Five examples are in `scenes/`.
   interval apart trace that ratio's Lissajous figure on the XY scope, and in
   `spectra` a groove builds while the waterfall, the octave bands, the
   recurrence plot and the spectrogram take turns drawing it.
+- `tunnel` shows the frame effects: Thomas folded four ways by the mirror,
+  its trails drawn into a turning tunnel by feedback, glowing with bloom.
 
 ## Writing one
 
@@ -204,6 +206,24 @@ leaves out keeps what it had, so a scene names only what moves.
 - `Blend` is `add`, `screen`, or `over`, which keys the layer from its black
   as `render --alpha` does.
 
+## Effects
+
+`Out.FX` works on the whole frame once every layer is laid down, in this
+order.
+
+- `Feedback` keeps this much of the last frame, 0 to 1, under the new one.
+  The last frame is grown by `Zoom` about the center and turned by `Turn`
+  radians first, as MilkDrop warps its frame, so trails drift outward and
+  spin. It is kept by lighten, not add, so it fades and a background never
+  builds up.
+- `Mirror` folds the frame: `x` puts the left half's reflection on the
+  right, `y` the top's on the bottom, and `xy` both.
+- `Bloom` adds a blurred copy of the bright parts, 0 to about 2. It comes
+  after the frame is kept for feedback, so a glow never feeds itself.
+
+Nil `FX` is no effect. `scenes/tunnel` uses all three. At 1920 by 1080
+they cost about 50 ms a frame on 8 cores.
+
 ## scenekit's helpers
 
 - `Swing`, `Tri`, `Sine` and `Turn` are periodic in the phase, so a loop
@@ -232,8 +252,8 @@ and a stop. `?panel=none` hides it with the rest of the panel.
 The page draws one model, so it shows the scene's most visible layer: the
 least faded, and the topmost of ties. That layer's model, controls, routes
 and pose are set on the rack as a hand would set them, and only where they
-changed. Fades and the other layers are not drawn here. Render them with
-render.
+changed. Fades, the other layers and the effects are not drawn here.
+Render them with render.
 
 A scene's own sound, its synth and its track, plays on the Mixer's SCENE
 columns. A scene pins them to the speakers and to the rack's two sides, and
@@ -272,7 +292,6 @@ drawn on black and laid on the background in order, up to 8.
 
 ## Not built yet
 
-- Effects on the blended frame: mirror, feedback, bloom.
 - Crossfading from one scene to the next, for a live set.
 - A keyframe editor that seeks the music while keys are moved, as Rocket's
   does.

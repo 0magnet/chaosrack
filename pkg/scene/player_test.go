@@ -212,3 +212,36 @@ func TestPlayerPlaysAnEmbeddedTrack(t *testing.T) {
 		t.Errorf("the track's third second is %.3f rms: it did not loop", rms)
 	}
 }
+
+// TestPlayerAppliesTheSceneEffects plays scenes/tunnel, whose mirror folds
+// the frame four ways, and checks the frame it draws is folded.
+func TestPlayerAppliesTheSceneEffects(t *testing.T) {
+	mod := sceneBuilt(t, "../../scenes/tunnel")
+	ctx := context.Background()
+	const w, h = 64, 36
+	p, err := NewPlayer(ctx, mod, Options{FPS: 20, Width: w, Height: h})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var px []byte
+	for range 20 {
+		if px, _, _, err = p.Frame(ctx, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var lit int
+	for y := range h {
+		for x := range w {
+			o, m, f := (y*w+x)*3, (y*w+w-1-x)*3, ((h-1-y)*w+x)*3
+			if px[o] != px[m] || px[o] != px[f] {
+				t.Fatalf("pixel %d,%d is %d, its mirrors %d and %d", x, y, px[o], px[m], px[f])
+			}
+			if px[o] > 0 {
+				lit++
+			}
+		}
+	}
+	if lit == 0 {
+		t.Error("the frame is black")
+	}
+}

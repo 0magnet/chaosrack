@@ -24,6 +24,7 @@ type Player struct {
 	loop   int // frames a loop lasts, 0 for a scene that is not one
 	models []string
 	layers []*layer
+	fx     frameEffects
 	frame  int
 }
 
@@ -126,6 +127,9 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 			return fail(err)
 		}
 		sl, sr = mixed(sl, spl, n), mixed(sr, spr, n)
+	}
+	if err := p.fx.apply(px, w, h, m.Out.FX); err != nil {
+		return nil, nil, nil, fmt.Errorf("scene %s: fx: %w", p.Source(), err)
 	}
 	p.frame++
 	return px, sl, sr, nil
