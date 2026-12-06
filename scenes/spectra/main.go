@@ -39,10 +39,10 @@ func from(at, each float64, times int, notes []synth.Note) []synth.Note {
 var song = &synth.Song{
 	BPM: bpm, Beats: beats,
 	Parts: []*synth.Part{
-		{Name: "kick", Patch: synth.Kick(), Notes: from(0, 4, bars, synth.Steps("X...x...X...x.x.", 36, 0.25))},
-		{Name: "bass", Patch: synth.Bass(), Notes: from(0, 8, bars/2, synth.Melody("a1 . a2 a1 . a1 g2 . f1 . f2 f1 . f1 e2 .", 0.5))},
-		{Name: "hats", Patch: synth.Hat(), Notes: from(8, 4, bars-2, synth.Steps("x.xXx.xXx.xXx.xx", 72, 0.25))},
-		{Name: "snare", Patch: synth.Snare(), Notes: from(8, 4, bars-2, synth.Steps("....X.......X...", 50, 0.25))},
+		{Name: "kick", Patch: louder(synth.Kick(), 0.8), Notes: from(0, 4, bars, synth.Steps("X...x...X...x.x.", 36, 0.25))},
+		{Name: "bass", Patch: louder(synth.Bass(), 0.6), Notes: from(0, 8, bars/2, synth.Melody("a1 . a2 a1 . a1 g2 . f1 . f2 f1 . f1 e2 .", 0.5))},
+		{Name: "hats", Patch: louder(synth.Hat(), 2), Notes: from(8, 4, bars-2, synth.Steps("x.xXx.xXx.xXx.xx", 72, 0.25))},
+		{Name: "snare", Patch: louder(synth.Snare(), 2.5), Notes: from(8, 4, bars-2, synth.Steps("....X.......X...", 50, 0.25))},
 		{Name: "pluck", Patch: synth.Pluck(), Notes: from(16, 8, 2, synth.Melody("a4 e5 c5 a5 e5 c5 g5 e5 f4 c5 a4 f5 c5 a4 e5 c5", 0.5))},
 		{Name: "pad", Patch: synth.Pad(), Voices: 4, Notes: append(chord(24, 4, "a3", "c4", "e4"), chord(28, 4, "f3", "a3", "c4")...)},
 	},
@@ -121,4 +121,15 @@ func chord(at, length float64, names ...string) []synth.Note {
 		}
 	}
 	return out
+}
+
+// louder is p with its gain multiplied by by, to balance the parts: the
+// kick and bass come down and the hats and snare up, so each is heard when
+// it comes in.
+func louder(p synth.Patch, by float64) synth.Patch {
+	if p.Gain == 0 {
+		p.Gain = 1
+	}
+	p.Gain *= by
+	return p
 }
