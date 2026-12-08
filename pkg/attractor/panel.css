@@ -1323,6 +1323,28 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    is two cells wide and not five. */
 #preset-module .demo-btn{margin-top:calc(1*var(--mm));}
 
+/* Radio module — a station picker over the Radio Browser directory. The
+   rack lays a module out as columns of three knob cells; the station list is
+   one cell two columns wide and the column's full height, so a station's
+   name can be read, and the name on air is plain text, not an LED, for the
+   same reason. */
+.radio-sel{max-width:calc(26*var(--mm));}
+#radio-module .radio-listcell{width:calc(2*var(--kcol));height:calc(3*var(--krow));justify-content:flex-start;}
+.radio-list{width:calc(2*var(--kcol) - 4*var(--mm));height:calc(3*var(--krow) - 9*var(--mm));
+  margin-top:calc(7*var(--mm));cursor:default;}
+.radio-list option{padding:1px 2px;}
+.radio-list option:checked{background:#1d3a52;color:#e6e9ec;}
+.radio-now{display:block;width:calc(26*var(--mm));max-height:3.6em;overflow:hidden;
+  font-family:'B612 Mono',monospace;font-size:10px;line-height:1.2;color:#e6e9ec;
+  white-space:normal;text-align:center;}
+.radio-status{display:block;width:calc(26*var(--mm));margin-top:calc(1*var(--mm));
+  font-family:'B612 Mono',monospace;font-size:8px;line-height:1.2;color:#9ab;
+  white-space:normal;text-align:center;}
+.radio-status.on{color:#5fd068;}
+.radio-status.fail{color:#e0805a;}
+.radio-tune{display:flex;gap:calc(1.5*var(--mm));}
+#radio-module .demo-btn{margin-top:calc(1*var(--mm));}
+
 /* Patchbay program bank: two columns down the panel rather than a line of
    nine across it. Nine buttons in a row were 270px and made the module two
    slots wide on their own. STO spans both columns, as the odd one out. */

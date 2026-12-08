@@ -3122,6 +3122,7 @@ tuning:
 | generators | synthesized in the page, no buffer |
 | system audio | `chaosrack serve --audio`: the PulseAudio/PipeWire monitor, as float32 over WebSocket, or WebTransport datagrams (`?audio=wt`) on lossy links |
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
+| a radio station | the Radio module, a bay of its own: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so |
 
 `?models=audio` makes it an audio rack: the model knobs offer only the ten
 models drawn from sound (Audio, Embeddings and the XY scope), it starts on

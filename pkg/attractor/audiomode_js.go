@@ -25,10 +25,13 @@ import (
 type audioModes struct {
 	source      audiosrc.Source
 	sourceTried bool
-	modeActive  bool // last frame we rendered an audio mode
-	overlay     js.Value
-	msgLast     string  // last status text shown (so we don't re-show every frame)
-	hideFn      js.Func // cached auto-hide callback (never re-created)
+	// tuned is the stream the Radio module put on in place of the capture,
+	// "" when it has none.
+	tuned      string
+	modeActive bool // last frame we rendered an audio mode
+	overlay    js.Value
+	msgLast    string  // last status text shown (so we don't re-show every frame)
+	hideFn     js.Func // cached auto-hide callback (never re-created)
 
 	// The generators, and the bus that patches them, the capture and the model
 	// to the rack's four channels (bus_js.go): the bus is the source every
@@ -369,4 +372,16 @@ func (au *audioModes) showAudioStatus(msg string) {
 		})
 	}
 	js.Global().Call("setTimeout", au.hideFn, 5000)
+}
+
+// tune puts the stream at u on in place of the capture, closing whatever was
+// there; "" leaves silence rather than reopening the microphone.
+func (au *audioModes) tune(u string) {
+	if au.source != nil {
+		au.source.Close()
+	}
+	au.source, au.sourceTried, au.tuned = nil, true, u
+	if u != "" {
+		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
+	}
 }

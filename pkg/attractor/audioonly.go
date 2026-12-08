@@ -24,7 +24,7 @@ var audioRackModules = map[string]bool{ //nolint:unused // only the js build has
 	"visual": true, "visual · model": true,
 	"monitor": true, "view": true, "grid": true, "display": true, "layers · colors": true,
 	"console": true, "record": true, "presets": true,
-	"loudness": true, "features": true,
+	"loudness": true, "features": true, "radio": true,
 }
 
 // audioRackGroups is modeGroups with only the audio rack's models, and the

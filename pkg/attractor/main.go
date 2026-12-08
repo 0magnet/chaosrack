@@ -1273,6 +1273,7 @@ func wirePanelSwitches() {
 	rec.wireRecordSwitch()
 	wireRegionSwitch()
 	recmod.wireRecordModule()
+	radio.wireRadioModule()
 	wireViewMonitor()
 	wireJamSwitch()
 	wireMIDISwitch()

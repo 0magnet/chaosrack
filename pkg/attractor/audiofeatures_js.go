@@ -255,6 +255,9 @@ func anyModRoute() bool {
 // audioStreamed reports whether the audio is a feed from the server, which
 // opens without asking, rather than the microphone, which asks.
 func audioStreamed() bool {
+	if aud.tuned != "" {
+		return true
+	}
 	if audioStreamURL() != "" {
 		return true
 	}

@@ -35,6 +35,7 @@ const (
 	secDisplay = "display" // how the picture is drawn: pose, color, grid, style
 	secGen     = "gen"     // the signal sources: oscillators, keys, sequencers
 	secUtility = "utility" // where a module nobody has placed lands, to be noticed
+	secRadio   = "radio"   // the Radio module: stations to play into the rack
 )
 
 // The rack opens with the instrument: the model rows, with the running
@@ -57,7 +58,10 @@ const (
 // CONSOLE too: the rack's own controls and its meters open their bay rather
 // than spilling one module into the spare slot at the end of the display
 // modules.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true}
+//
+// RADIO, so the station picker is a bay of its own, under the model it plays
+// into, and not packed into the end of the model row.
+var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true}
 
 // bayLeadModules each start a bay: an instrument wide enough to be one, the
 // keyboard's synthesizer, the keyboard and the tone matrix, rather than two
@@ -82,7 +86,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secGen, secMod, secUtility)
+	return append(out, secModel, secRadio, secDisplay, secConsole, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -109,6 +113,7 @@ var sectionTitle = map[string]string{
 	secDisplay: "DISPLAY",
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
+	secRadio:   "RADIO",
 }
 
 // moduleSections maps a module's key — its header text, lowercased, which is
@@ -149,6 +154,8 @@ var moduleSections = map[string]string{
 	"loudness":      secConsole,
 	"wow & flutter": secConsole,
 	"features":      secConsole,
+
+	"radio": secRadio,
 
 	// The rack-wide patch panel: any audio feature to any knob, on either
 	// side of the line. Global like the Console it sits beside.
