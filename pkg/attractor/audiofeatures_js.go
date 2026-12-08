@@ -255,6 +255,9 @@ func anyModRoute() bool {
 // audioStreamed reports whether the audio is a feed from the server, which
 // opens without asking, rather than the microphone, which asks.
 func audioStreamed() bool {
+	if audioStreamURL() != "" {
+		return true
+	}
 	switch audioBackendKind() {
 	case "ws", "websocket", "wt", "webtransport":
 		return true

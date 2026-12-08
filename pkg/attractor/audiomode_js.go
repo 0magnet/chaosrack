@@ -6,6 +6,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
@@ -54,6 +55,8 @@ var aud audioModes
 //     framing in audioprism-go's wsaudio). It falls back to the WebSocket
 //     by itself when the browser has no WebTransport, the origin is not a
 //     secure context, or the handshake fails.
+//   - an http(s) URL or a path on this site: that stream, played and drawn
+//     (audiosrc.NewStream; serve --stream relays one at /stream);
 //   - anything else / absent: the browser microphone via getUserMedia.
 //
 // This is a query parameter and, since the root server grew a WebTransport
@@ -71,14 +74,14 @@ func (au *audioModes) ensureAudioSource() audiosrc.Source {
 	return b
 }
 
-// ensureCapture is the capture, made on first call: the feed the server
+// ensureCapture makes the capture on first call: the feed the server
 // offers, or the microphone.
-func (au *audioModes) ensureCapture() audiosrc.Source {
+func (au *audioModes) ensureCapture() {
 	if au.source != nil {
-		return au.source
+		return
 	}
 	if au.sourceTried {
-		return nil
+		return
 	}
 	au.sourceTried = true
 	ws := audiosrc.WSOptions{
@@ -88,6 +91,12 @@ func (au *audioModes) ensureCapture() audiosrc.Source {
 		// without them and will not invent them. A server that does not
 		// understand the request answers in mono, which still works.
 		Channels: 2,
+	}
+	if u := audioStreamURL(); u != "" {
+		// A stream plays through the shared context for the session, as the
+		// mic's capture does.
+		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
+		return
 	}
 	switch audioBackendKind() {
 	case "ws", "websocket":
@@ -121,7 +130,6 @@ func (au *audioModes) ensureCapture() audiosrc.Source {
 			Context: acquireAudioCtx("mic"),
 		})
 	}
-	return au.source
 }
 
 // fg returns the function generator, creating it on first use.
@@ -192,6 +200,16 @@ func audioBackendKind() string {
 		return a.String()
 	}
 	return "" // no feed offered: the microphone, as before
+}
+
+// audioStreamURL is the stream ?audio= names, an http(s) URL or a path on
+// this site such as serve --stream's /stream, or "" for a feed or the mic.
+func audioStreamURL() string {
+	q := queryParam("audio")
+	if strings.HasPrefix(q, "http://") || strings.HasPrefix(q, "https://") || strings.HasPrefix(q, "/") {
+		return q
+	}
+	return ""
 }
 
 // wsSampleRate is the rate the WS server records at. The wire format carries

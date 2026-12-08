@@ -64,6 +64,7 @@ func init() {
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
 	runCmd.Flags().StringVar(&sceneFile, "scene", "", "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at "+sceneURL+" (docs/scenes.md)")
+	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
 }
 
 var runCmd = &cobra.Command{
@@ -279,6 +280,7 @@ panel), ctl and rack reach it.`,
 		mountRackLink(r1)
 		mountPairing()
 		mountScene(r1)
+		mountStream(r1)
 
 		wg.Go(func() {
 			at := shownAddress()
@@ -286,6 +288,9 @@ panel), ctl and rack reach it.`,
 			fmt.Printf("  Go WASM:     http://%s/index.html\n", at)
 			if hasTinygo {
 				fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
+			}
+			if streamSource != "" {
+				fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
 			}
 			if sceneFile != "" {
 				fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)

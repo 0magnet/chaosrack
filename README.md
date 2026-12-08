@@ -3121,6 +3121,7 @@ tuning:
 | microphone | the default without `--audio`; `getUserMedia`, 1024-frame buffers (21 ms at 48 kHz) |
 | generators | synthesized in the page, no buffer |
 | system audio | `chaosrack serve --audio`: the PulseAudio/PipeWire monitor, as float32 over WebSocket, or WebTransport datagrams (`?audio=wt`) on lossy links |
+| a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
 
 `?audio=mic` and `?audio=ws` force a source. The wire format and the
 spectrogram engine are [audioprism-go](https://github.com/0magnet/audioprism-go)'s.

@@ -132,6 +132,11 @@ type micSource struct {
 	worklet   js.Value // AudioWorkletNode, when the browser took one
 	batches   *jsQueue // its port's batches, until a reader takes them (jsqueue_js.go)
 
+	// media is the <audio> element NewStream plays, and its callbacks, kept
+	// for the life of the page as the mic's promise callbacks are.
+	media                         js.Value
+	onMedia, onGesture, onRefused js.Func
+
 	ringL *ring
 	ringR *ring // nil when mono
 
@@ -180,6 +185,13 @@ func (m *micSource) onStream(_ js.Value, args []js.Value) any {
 			m.channels = v.Int()
 		}
 	}
+	m.capture()
+	return nil
+}
+
+// capture reads m.src into the rings, through a worklet if the browser takes
+// one. m.src, m.audioCtx and m.channels are set.
+func (m *micSource) capture() {
 	if m.channels == 0 {
 		m.channels = 1
 	}
@@ -203,7 +215,6 @@ func (m *micSource) onStream(_ js.Value, args []js.Value) any {
 		}
 		m.ready = true
 	})
-	return nil
 }
 
 // handleProcess pulls one buffer of input samples per channel into the
@@ -308,6 +319,7 @@ func (m *micSource) Close() {
 	if !m.src.IsUndefined() {
 		m.src.Call("disconnect")
 	}
+	m.closeMedia()
 	if !m.stream.IsUndefined() {
 		stopTracks(m.stream)
 	}

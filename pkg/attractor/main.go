@@ -1273,6 +1273,11 @@ func wirePanelSwitches() {
 	wireJamSwitch()
 	wireMIDISwitch()
 
+	// A stream named by ?audio= plays from the start, whatever model is up.
+	if audioStreamURL() != "" {
+		aud.ensureCapture()
+	}
+
 	// The page's screens: the instrument, a console, the desktop (seat_js.go).
 	wireSeat()
 
