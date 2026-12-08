@@ -294,6 +294,9 @@ panel), ctl and rack reach it.`,
 			}
 			if sceneFile != "" {
 				fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)
+				if streamSource != "" {
+					fmt.Printf("  Both:        http://%s%s&scene=/scene.wasm\n", at, streamURL)
+				}
 			}
 			if err := r1.RunListener(ln); err != nil {
 				log.Fatalf("chaosrack: serving: %v", err)

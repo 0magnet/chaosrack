@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/scenekit"
@@ -278,5 +279,41 @@ func TestConductorFollowsTheSheet(t *testing.T) {
 	}
 	if p.controls["drive"] == 0 {
 		t.Error("the keys moved the knob itself")
+	}
+}
+
+// TestTheRadioSceneTakesTurns plays scenes/radio on the timer alone: it
+// answers the same two layers every frame, so each keeps its rack, and the
+// model shown changes once hold has passed, to the next in turn.
+func TestTheRadioSceneTakesTurns(t *testing.T) {
+	mod := sceneBuilt(t, "../../scenes/radio")
+	ctx := context.Background()
+	p, err := NewPlayer(ctx, mod, Options{FPS: 10, Width: 32, Height: 18})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, v := range map[string]float64{"follow": 0, "hold": 6} {
+		if err := p.SetControl(name, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var shown []string
+	for range 200 {
+		m, err := p.Step(ctx, nil, nil, p.Samples())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := len(m.Out.Layers); n != 2 {
+			t.Fatalf("at %.1f s the scene answered %d layers, want 2", m.In.T, n)
+		}
+		model := m.Out.Layers[ShownLayer(m.Out.Layers)].Model
+		if len(shown) == 0 || shown[len(shown)-1] != model {
+			shown = append(shown, model)
+		}
+	}
+	// 20 s at a 6 s hold, with a 2 s fade the shown layer turns over midway.
+	want := []string{"takens", "spectrogram", "waterfall", "stereo"}
+	if !slices.Equal(shown, want) {
+		t.Errorf("shown in turn %v, want %v", shown, want)
 	}
 }

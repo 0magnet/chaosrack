@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Six examples are in `scenes/`.
+Seven examples are in `scenes/`.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -26,6 +26,10 @@ Six examples are in `scenes/`.
   recurrence plot and the spectrogram take turns drawing it.
 - `tunnel` shows the frame effects: Thomas folded four ways by the mirror,
   its trails drawn into a turning tunnel by feedback, glowing with bloom.
+- `radio` is for a stream it does not make, such as a radio station. It
+  holds one of the models drawn from sound, then moves to the next on a
+  strong beat, and its glow follows the level. Each look waits in a hidden
+  layer, so a spectrogram has its history when it is shown.
 
 ## Writing one
 
@@ -331,6 +335,13 @@ plays, so the models draw what is heard. Stopping puts the pins back.
 
 The scene runs a little ahead of the audio clock, its sound scheduled for
 when it is due, and each frame's answer is applied when that sound is heard.
+
+With `--stream` as well, serve prints a link that plays the stream in the
+audio rack (`?models=audio`) with the scene directing it:
+
+```
+chaosrack serve --stream <url> --scene radio.wasm
+```
 
 ## The host
 
