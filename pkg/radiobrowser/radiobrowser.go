@@ -14,6 +14,14 @@ import (
 	"strings"
 )
 
+// RelayPrefix is where chaosrack serve relays the directory for the page:
+// RelayPrefix+"/json/..." for "https://<mirror>/json/...".
+const RelayPrefix = "/radiobrowser"
+
+// RelayHeader marks each answer from the relay, a 502 included, so the page
+// can tell it from a host that answers every path.
+const RelayHeader = "X-Chaosrack-Radio-Relay"
+
 // Servers are the API's mirrors, tried in turn. all.api resolves to any of
 // them, so it is last, where it is a fallback rather than a repeat.
 var Servers = []string{

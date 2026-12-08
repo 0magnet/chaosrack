@@ -298,9 +298,25 @@ func (r *radioTuner) say(msg, how string) {
 // failed fetch. Measured 2026-12-08: 6 of 20 one-second samples.
 var radioRetries = []time.Duration{2 * time.Second, 3 * time.Second, 5 * time.Second, 8 * time.Second, 12 * time.Second}
 
-// radioFetch is the body at path from the first of the directory's servers
-// that answers, trying them all again after each of radioRetries.
+// radioRelayed is whether this page's own server relays the directory
+// (chaosrack serve does, at radiobrowser.RelayPrefix): 0 until the first
+// request finds out, then 1 or -1. A relay waits out the directory's busy
+// spells and keeps answers for every page it serves; a static copy of the
+// page asks the directory itself.
+var radioRelayed int
+
+// radioFetch is the body at path, from this page's server where it relays
+// the directory, otherwise from the first of the directory's mirrors that
+// answers, trying them all again after each of radioRetries.
 func radioFetch(path string) ([]byte, error) {
+	if radioRelayed >= 0 {
+		b, relayed, err := radioFetchRelayed(path)
+		if relayed {
+			radioRelayed = 1
+			return b, err
+		}
+		radioRelayed = -1
+	}
 	err := fmt.Errorf("no server")
 	for round := 0; round <= len(radioRetries); round++ {
 		if round > 0 {
@@ -328,6 +344,27 @@ func radioFetch(path string) ([]byte, error) {
 		}
 	}
 	return nil, err
+}
+
+// radioFetchRelayed asks this page's own server for path. relayed is false
+// when it does not relay the directory, which an answer without
+// radiobrowser.RelayHeader says.
+func radioFetchRelayed(path string) (b []byte, relayed bool, err error) {
+	resp, err := scene.Await(js.Global().Call("fetch", radiobrowser.RelayPrefix+path))
+	if err != nil {
+		return nil, radioRelayed == 1, err
+	}
+	if !resp.Get("headers").Call("get", radiobrowser.RelayHeader).Truthy() {
+		return nil, false, nil
+	}
+	if !resp.Get("ok").Bool() {
+		return nil, true, fmt.Errorf("the directory did not answer this page's server")
+	}
+	t, err := scene.Await(resp.Call("text"))
+	if err != nil {
+		return nil, true, err
+	}
+	return []byte(t.String()), true, nil
 }
 
 // radioPlacesFor is how long a list of countries or states is kept before

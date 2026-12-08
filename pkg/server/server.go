@@ -281,6 +281,7 @@ panel), ctl and rack reach it.`,
 		mountPairing()
 		mountScene(r1)
 		mountStream(r1)
+		mountRadioDirectory(r1, newRadioDirectory())
 
 		wg.Go(func() {
 			at := shownAddress()

@@ -6,6 +6,7 @@
 Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.
 Pick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air.
 A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.
+Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 
 ### Where
 
