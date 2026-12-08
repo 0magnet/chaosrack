@@ -62,6 +62,7 @@ type scenePlayer struct {
 	bar      js.Value
 	note     js.Value
 	funcs    []js.Func
+	inputs   []js.Value // the bar's knob for each of the scene's controls, in its plan's order
 	booted   bool
 	loads    int // which load is the latest, so an earlier one that finishes late is dropped
 	paused   bool
@@ -291,7 +292,7 @@ func (s *scenePlayer) stop() {
 	clear(s.routes)
 	if s.bar.Truthy() {
 		s.bar.Call("remove")
-		s.bar, s.note = js.Value{}, js.Value{}
+		s.bar, s.note, s.inputs = js.Value{}, js.Value{}, nil
 	}
 	for _, f := range s.funcs {
 		f.Release()
@@ -445,7 +446,7 @@ func (s *scenePlayer) showBar(plan scenekit.Plan) {
 		s.funcs = append(s.funcs, fn)
 		e.Call("addEventListener", kind, fn)
 	}
-	s.bar = el("div", "")
+	s.bar, s.inputs = el("div", ""), nil
 	s.bar.Set("className", "scene-bar")
 	title := plan.Title
 	if title == "" && s.cond != nil {
@@ -494,9 +495,10 @@ func (s *scenePlayer) showBar(plan scenekit.Plan) {
 				}
 			}
 			if f, err := strconv.ParseFloat(v, 64); err == nil {
-				_ = s.cond.SetControl(name, f) //nolint:errcheck // the control is the scene's own, from its plan
+				s.turned(name, f)
 			}
 		})
+		s.inputs = append(s.inputs, in)
 		label.Call("appendChild", in)
 		s.bar.Call("appendChild", label)
 	}
@@ -612,4 +614,50 @@ func (s *scenePlayer) preview() {
 		return
 	}
 	s.show(m.Out)
+}
+
+// turned turns the scene's control name to v from its knob, and has the key
+// editor record it while it records.
+func (s *scenePlayer) turned(name string, v float64) {
+	was := s.cond.Controls()[name]
+	if err := s.cond.SetControl(name, v); err != nil {
+		return
+	}
+	if s.keys != nil && s.keys.recording {
+		s.keys.record(name, s.cond.Controls()[name], was)
+	}
+}
+
+// midiControl turns the scene's control i by a MIDI controller's value, 0
+// to 127, through its knob on the bar. It is false with no such control.
+func (s *scenePlayer) midiControl(i int, v127 float64) bool {
+	if s.cond == nil || i < 0 || i >= len(s.inputs) {
+		return false
+	}
+	c, in := s.cond.Plan().Controls[i], s.inputs[i]
+	share := v127 / 127
+	switch c.Type {
+	case scenekit.ControlToggle:
+		in.Set("checked", v127 >= 64)
+	case scenekit.ControlChoice:
+		in.Set("value", strconv.Itoa(int(math.Round(share*float64(max(len(c.Options)-1, 0))))))
+	default:
+		in.Set("value", c.Min+share*(c.Max-c.Min))
+	}
+	dom.Fire(in, "input")
+	return true
+}
+
+// heardTime is the scene's time at what is heard now, which runs behind
+// the time it has been stepped to. A loop's time goes round within it.
+func (s *scenePlayer) heardTime() float64 {
+	t := s.cond.Time()
+	if !s.paused {
+		ahead := s.start + float64(s.made)/float64(s.rate) - s.ctx.Get("currentTime").Float()
+		t -= max(ahead, 0)
+	}
+	if n := s.cond.LoopSamples(); n > 0 {
+		t = math.Mod(t, float64(n)/float64(s.rate))
+	}
+	return max(t, 0)
 }

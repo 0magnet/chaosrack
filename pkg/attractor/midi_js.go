@@ -5,7 +5,9 @@ package attractor
 // WebMIDI (the Console's MIDI switch): hardware knobs drive the panel. Fixed map, no
 // learn step:
 //   - CC 1..N → the current mode's float parameters, in panel order (a CC's
-//     0–127 spans the parameter's full knob range);
+//     0–127 spans the parameter's full knob range); while a scene with
+//     controls plays, its controls instead, in its plan's order, through
+//     the knobs on its bar, so the key editor can record them;
 //   - CC 21..28 → the view/motion targets (zoom, pan X/Y, spin X/Y/Z,
 //     rainbow, trail) — the classic "knob row two" on compact controllers;
 //   - any note-on → hop to that note's flow mode (pitch mod the catalog).
@@ -54,6 +56,8 @@ func midiHandle(this js.Value, args []js.Value) any {
 		case d1 >= 21 && d1 < 21+len(viewModTargets):
 			vt := viewModTargets[d1-21]
 			midiSetSlider(vt.anchor, vt.min, vt.max, v)
+		case len(scenePlaying.inputs) > 0:
+			scenePlaying.midiControl(d1-1, v)
 		case d1 >= 1:
 			params := attractorParams[run.selectedMode]
 			idx := 0

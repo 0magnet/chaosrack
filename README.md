@@ -2440,7 +2440,7 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <details><summary>Controls</summary>
 
-- **MIDI** — 2.10.1.e · MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note.
+- **MIDI** — 2.10.1.e · MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
 - **Power** — 2.10.2.a · Power — the model. Off stops it and clears the canvas, which is what the GPU costs; the scopes and meters still read what plays, and every setting is still there to read and to change. OFF on the MODEL knob is the same switch.
 - **Rack bay** — 2.10.2.b · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch. The modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame. While it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one; the order is kept in this browser, and the addresses on a moved bay follow it.
 - **Info** — 2.10.2.c · Info — opens the Info window: the model playing, described, or, while the rack is off, the manual's page for the bay last worked at.

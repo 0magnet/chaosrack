@@ -1931,6 +1931,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .scene-keys-top{display:flex;gap:8px;align-items:center;margin-bottom:4px;}
 .scene-keys-top button{background:none;border:1px solid #555;color:#ddd;cursor:pointer;font:inherit;}
 .scene-keys-clock{min-width:70px;}
+.scene-keys-top button.scene-keys-rec{color:#c66;}
+.scene-keys-top button.scene-keys-recording{background:#a22;color:#fff;border-color:#f44;}
 .scene-keys-row{display:flex;align-items:center;gap:6px;margin:2px 0;}
 .scene-keys-name{width:110px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .scene-keys-ruler{flex:1;height:18px;cursor:ew-resize;}

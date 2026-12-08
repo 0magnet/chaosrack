@@ -266,6 +266,15 @@ for each control, under a ruler of the scene's time.
 - Right-click or double-click a key to take it away.
 - ▶ and ❚❚ play and pause. While paused, a key moved or a seek shows on
   the rack at once.
+- ● rec records the knobs. While it is lit, a knob turned on the bar
+  writes keys at the time heard, as a pass of automation does: a turn
+  that goes on replaces the keys it passes over, and keys it does not
+  reach stay. Paused, a turn sets one key at the playhead.
+
+With the console's MIDI switch on, a hardware controller's CC 1 and up turn
+the scene's controls, in the order its plan lists them, through the knobs
+on the bar. So a performance on a controller records into the sheet and
+plays back the same from `render --keys`.
 
 Save downloads the sheet as `keys.json`. Open reads one back, and so does a
 `.json` dropped on the page while a scene plays.

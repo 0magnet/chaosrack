@@ -21,7 +21,7 @@ Where every sound goes is the Mixer's, in the routing bay.
 ### MIDI
 
 <!-- key: midi-sw-cell -->
-MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note.
+MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
 
 ### Solo
 

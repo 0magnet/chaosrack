@@ -40,6 +40,11 @@ type sceneKeys struct {
 	length float64 // seconds the lanes span
 	funcs  []js.Func
 	drag   *scenekit.Key
+	// recording has a knob turned on the bar, or by MIDI, write keys as it
+	// turns. touched is the time of the last key each control wrote.
+	recording bool
+	rec       js.Value
+	touched   map[string]float64
 }
 
 // sceneKeysLane is one control's lane.
@@ -116,6 +121,10 @@ func (k *sceneKeys) build() {
 	k.on(k.play, "click", func(js.Value) { k.s.pause(!k.s.paused) })
 	k.clock = sceneKeysElement("span", "scene-keys-clock", "")
 	top.Call("appendChild", k.play)
+	k.rec = sceneKeysElement("button", "scene-keys-rec", "● rec")
+	k.rec.Set("title", "write keys from the knobs, on the bar or by MIDI, as they turn")
+	k.on(k.rec, "click", func(js.Value) { k.recordSet(!k.recording) })
+	top.Call("appendChild", k.rec)
 	top.Call("appendChild", k.clock)
 	open := sceneKeysElement("input", "", "")
 	open.Set("type", "file")
@@ -313,16 +322,6 @@ func (k *sceneKeys) wireLane(lane sceneKeysLane) {
 	k.on(lane.canvas, "dblclick", remove)
 }
 
-func cmpFloat(a, b float64) int {
-	switch {
-	case a < b:
-		return -1
-	case a > b:
-		return 1
-	}
-	return 0
-}
-
 // changed shows a change to the keys: on the rack at once while paused, and
 // in the lanes.
 func (k *sceneKeys) changed() {
@@ -330,6 +329,33 @@ func (k *sceneKeys) changed() {
 		k.s.preview()
 	}
 	k.draw()
+}
+
+// recordSet starts or stops recording.
+func (k *sceneKeys) recordSet(on bool) {
+	if on && k.sheet.Beats {
+		k.s.say("keys counted in beats are not recorded")
+		on = false
+	}
+	k.recording, k.touched = on, map[string]float64{}
+	class := "scene-keys-rec"
+	if on {
+		class += " scene-keys-recording"
+	}
+	k.rec.Set("className", class)
+}
+
+// record writes control name's turn to v, from was, as a key at the time
+// heard (keysRecorded).
+func (k *sceneKeys) record(name string, v, was float64) {
+	pass := -1.0
+	if last, ok := k.touched[name]; ok && !k.s.paused {
+		pass = last
+	}
+	keys, at := keysRecorded(k.sheet.Tracks[name], k.s.heardTime(), v, was, pass, !k.s.paused)
+	k.sheet.Tracks[name] = keys
+	k.touched[name] = at
+	k.changed()
 }
 
 // save writes the sheet as a file the browser downloads.
@@ -377,10 +403,7 @@ func (k *sceneKeys) draw() {
 	if k == nil || k.s.cond == nil {
 		return
 	}
-	t := k.s.cond.Time()
-	if k.s.cond.LoopSamples() > 0 {
-		t = math.Mod(t, k.length)
-	}
+	t := k.s.heardTime()
 	k.clock.Set("textContent", strconv.FormatFloat(t, 'f', 2, 64)+" s")
 	if k.s.paused {
 		k.play.Set("textContent", "▶")
