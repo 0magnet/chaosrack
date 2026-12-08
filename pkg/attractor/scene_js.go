@@ -65,8 +65,9 @@ type scenePlayer struct {
 	booted   bool
 	loads    int // which load is the latest, so an earlier one that finishes late is dropped
 	paused   bool
-	sounding []sceneSound // the scene's sound scheduled and not yet over
-	keys     *sceneKeys   // the key editor, when it is open
+	sounding []sceneSound      // the scene's sound scheduled and not yet over
+	keys     *sceneKeys        // the key editor, when it is open
+	fx       *scenekit.Effects // the effects the scene last asked for, drawn by sceneFX
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
@@ -285,7 +286,7 @@ func (s *scenePlayer) stop() {
 	}
 	s.hush()
 	s.keys.close()
-	s.cond, s.queue, s.made, s.paused, s.keys = nil, nil, 0, false, nil
+	s.cond, s.queue, s.made, s.paused, s.keys, s.fx = nil, nil, 0, false, nil, nil
 	clear(s.set)
 	clear(s.routes)
 	if s.bar.Truthy() {
@@ -358,6 +359,7 @@ func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
 // show puts the rack on the scene's shown layer: its model, then each
 // control the scene has changed since it last said.
 func (s *scenePlayer) show(out scenekit.Out) {
+	s.fx = out.FX
 	i := scene.ShownLayer(out.Layers)
 	if i < 0 {
 		return

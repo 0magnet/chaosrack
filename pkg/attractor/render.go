@@ -930,6 +930,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 	if waterActive() {
 		water.drawWaterLens()
 	}
+	// A playing scene's effects work on the whole frame, the lens's included,
+	// as a render's do on its blended layers (scenefx_js.go).
+	sceneFX.draw(scenePlaying.fx)
 
 	beamDrawn := gpu.lastDrawn // what was drawn, which is not always all of `steps`
 	sim.steps = realSteps

@@ -222,7 +222,8 @@ order.
   after the frame is kept for feedback, so a glow never feeds itself.
 
 Nil `FX` is no effect. `scenes/tunnel` uses all three. At 1920 by 1080
-they cost about 50 ms a frame on 8 cores.
+they cost about 50 ms a frame on 8 cores in a render. The page draws
+them on the GPU (`pkg/attractor/scenefx_js.go`).
 
 ## scenekit's helpers
 
@@ -310,8 +311,9 @@ and a stop. `?panel=none` hides it with the rest of the panel.
 The page draws one model, so it shows the scene's most visible layer: the
 least faded, and the topmost of ties. That layer's model, controls, routes
 and pose are set on the rack as a hand would set them, and only where they
-changed. Fades, the other layers and the effects are not drawn here.
-Render them with render.
+changed. Fades and the other layers are not drawn here, so render them
+with render. The effects are drawn, over the whole frame, by a pass on
+the GPU.
 
 A scene's own sound, its synth and its track, plays on the Mixer's SCENE
 columns. A scene pins them to the speakers and to the rack's two sides, and
