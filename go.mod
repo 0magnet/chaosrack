@@ -4,17 +4,17 @@ go 1.27.0
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261207171717-2e5c9107f11b
+	github.com/0magnet/audioprism-go v0.0.1-0.20261208165606-524c0a673dcd
 	github.com/0magnet/calvin v0.0.1-0.20261202204712-d5f13fc85265
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
-	github.com/0magnet/desk v0.0.3-0.20261207172614-d9dd50c361d3
-	github.com/0magnet/desk/panes v0.0.1-0.20261207172112-ea6b14daf68b
+	github.com/0magnet/desk v0.0.3-0.20261208170436-e800dbc2e6b9
+	github.com/0magnet/desk/panes v0.0.1-0.20261208165930-ca13d35b795d
 	github.com/0magnet/lattice v0.0.0-20261202205833-29a6face7816
-	github.com/0magnet/pisano v0.0.0-20261207172832-930116015688
+	github.com/0magnet/pisano v0.0.0-20261208170238-f3d40b6c2488
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261207172949-5734e8676714
-	github.com/0magnet/websh v0.0.1-0.20261207171757-eb7d5bfc16e2
+	github.com/0magnet/tuiwasm v0.0.0-20261208170726-53a3d79f5ecb
+	github.com/0magnet/websh v0.0.1-0.20261207172349-7e5bf4611c5a
 	github.com/0magnet/winbox-go v0.0.1-0.20261202205908-4ad732ca8e93
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
@@ -44,13 +44,13 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261125222217-cb06518f5b4d // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261207172714-b87b18085a11 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261208170516-83dcbf27caf4 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261125222212-f5c49483fe35 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/benhoyt/goawk v1.32.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
-	github.com/bytedance/sonic v1.15.5 // indirect
+	github.com/bytedance/sonic v1.16.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/lipgloss v1.1.1 // indirect
