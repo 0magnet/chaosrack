@@ -27,7 +27,7 @@ Search — look for stations where the lists say, matching what Find says
 ### Stations
 
 <!-- key: radio-count -->
-How many stations were found that this page can play. HLS streams, and plain http ones on an https page, are left out
+How many stations were found that this page can play. Plain http streams on an https page are left out, and HLS streams in a browser that does not play them, such as Firefox
 
 <!-- key: radio-list -->
 Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air

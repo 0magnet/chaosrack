@@ -122,19 +122,27 @@ func Places(b []byte, least int) ([]Place, error) {
 	return out, nil
 }
 
-// Unplayable says why the page cannot play s, or "" when it can. securePage
-// is whether the page is https, which cannot load an http stream.
+// Page is what the page playing a station can do.
+type Page struct {
+	// Secure is an https page, which cannot load an http stream.
+	Secure bool
+	// HLS is a browser that plays HLS streams itself: Safari, and Chromium
+	// from late 2025. Firefox does not.
+	HLS bool
+}
+
+// Unplayable says why p cannot play s, or "" when it can.
 //
 // What the page cannot tell from here is whether the station allows other
 // sites to read its sound (CORS). That shows when it is played.
-func Unplayable(s Station, securePage bool) string {
+func Unplayable(s Station, p Page) string {
 	u := strings.ToLower(s.URL)
 	switch {
 	case u == "":
 		return "no stream address"
-	case s.HLS == 1 || strings.Contains(u, ".m3u8"):
-		return "an HLS stream, which this player does not read yet"
-	case securePage && strings.HasPrefix(u, "http://"):
+	case !p.HLS && (s.HLS == 1 || strings.Contains(u, ".m3u8")):
+		return "an HLS stream, which this browser does not play"
+	case p.Secure && strings.HasPrefix(u, "http://"):
 		return "plain http, which an https page may not load"
 	}
 	return ""
@@ -142,11 +150,11 @@ func Unplayable(s Station, securePage bool) string {
 
 // Playable is stations without those Unplayable rules out, in order, each
 // stream once.
-func Playable(stations []Station, securePage bool) []Station {
+func Playable(stations []Station, p Page) []Station {
 	seen := map[string]bool{}
 	var out []Station
 	for _, s := range stations {
-		if Unplayable(s, securePage) == "" && !seen[s.URL] {
+		if Unplayable(s, p) == "" && !seen[s.URL] {
 			seen[s.URL] = true
 			out = append(out, s)
 		}

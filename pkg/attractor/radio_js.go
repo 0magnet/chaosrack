@@ -190,8 +190,11 @@ func (r *radioTuner) searchFor(q radiobrowser.Query, find string, genre bool) ([
 	if err != nil {
 		return nil, err
 	}
-	secure := js.Global().Get("location").Get("protocol").String() == "https:"
-	return radiobrowser.Playable(ss, secure), nil
+	page := radiobrowser.Page{
+		Secure: js.Global().Get("location").Get("protocol").String() == "https:",
+		HLS:    radioPlaysHLS(),
+	}
+	return radiobrowser.Playable(ss, page), nil
 }
 
 // show puts found in the list, keeping the station on air marked if it is
@@ -388,4 +391,12 @@ func radioFetchKept(path string) ([]byte, error) {
 		lsSet(key, strconv.FormatInt(time.Now().Unix(), 10)+"\n"+string(b))
 	}
 	return b, err
+}
+
+// radioPlaysHLS is whether this browser plays an HLS stream in an audio
+// element itself, which Safari does and Chromium does from late 2025. Asked
+// of a scratch element; "maybe" is as sure as a browser says.
+func radioPlaysHLS() bool {
+	a := dom.Doc.Call("createElement", "audio")
+	return a.Call("canPlayType", "application/vnd.apple.mpegurl").String() != ""
 }

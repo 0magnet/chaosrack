@@ -38,20 +38,23 @@ func TestPlacesKeepsTheCommonOnesByName(t *testing.T) {
 }
 
 func TestUnplayable(t *testing.T) {
+	plain, secure, hls := Page{}, Page{Secure: true}, Page{HLS: true}
 	for _, c := range []struct {
-		s      Station
-		secure bool
-		ok     bool
+		s  Station
+		p  Page
+		ok bool
 	}{
-		{Station{URL: "https://a.example/live.mp3"}, true, true},
-		{Station{URL: "http://a.example/live.mp3"}, false, true},
-		{Station{URL: "http://a.example/live.mp3"}, true, false},
-		{Station{URL: "https://a.example/live.m3u8"}, false, false},
-		{Station{URL: "https://a.example/live", HLS: 1}, false, false},
-		{Station{}, false, false},
+		{Station{URL: "https://a.example/live.mp3"}, secure, true},
+		{Station{URL: "http://a.example/live.mp3"}, plain, true},
+		{Station{URL: "http://a.example/live.mp3"}, secure, false},
+		{Station{URL: "https://a.example/live.m3u8"}, plain, false},
+		{Station{URL: "https://a.example/live", HLS: 1}, plain, false},
+		{Station{URL: "https://a.example/live.m3u8"}, hls, true},
+		{Station{URL: "https://a.example/live", HLS: 1}, hls, true},
+		{Station{}, hls, false},
 	} {
-		if got := Unplayable(c.s, c.secure) == ""; got != c.ok {
-			t.Errorf("%+v secure %v: playable %v, want %v", c.s, c.secure, got, c.ok)
+		if got := Unplayable(c.s, c.p) == ""; got != c.ok {
+			t.Errorf("%+v on %+v: playable %v, want %v", c.s, c.p, got, c.ok)
 		}
 	}
 }
@@ -65,7 +68,7 @@ func TestStationsAndPlayable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := Playable(ss, true)
+	got := Playable(ss, Page{Secure: true})
 	if len(got) != 1 || got[0].UUID != "1" {
 		t.Fatalf("playable %+v", got)
 	}
