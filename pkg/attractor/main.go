@@ -46,6 +46,7 @@ func Run() {
 	// A pair link in the address, or a pairing kept from one: before anything
 	// dials, so the audio and the rack link know where their server is.
 	pairing.Boot()
+	setupAudioRack()
 	mountPanel()
 
 	dom.Init() // refresh the handles; the host's document may have changed
@@ -433,6 +434,9 @@ func wireControlsAndRestoreLink() {
 // is read here, and the rest is applied once the controls exist.
 func chooseStartMode() {
 	run.selectedMode = "globe"
+	if audioRack {
+		run.selectedMode = audioRackStartModel
+	}
 	// A link to a model folded into another (#cube, #sphere) is rewritten as
 	// what it is now, before the hash is read by anything.
 	migrateLocationHash()
@@ -440,7 +444,7 @@ func chooseStartMode() {
 		hashMode := hashModeToken()
 		// Validate against the mode registry. (The old params-map + hardcoded
 		// list pair silently rejected several real modes, e.g. sphere and fvf.)
-		if knownMode(hashMode) {
+		if knownMode(hashMode) && audioRackOffers(hashMode) {
 			run.selectedMode = hashMode
 		}
 	}

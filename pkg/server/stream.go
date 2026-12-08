@@ -15,7 +15,7 @@ import (
 var streamSource string
 
 // streamURL is the page that plays --stream.
-const streamURL = "/?audio=/stream"
+const streamURL = "/?audio=/stream&models=audio"
 
 // streamClient waits for a stream's headers but not for its end, which a live
 // stream never reaches.

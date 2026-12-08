@@ -77,6 +77,9 @@ func midiHandle(this js.Value, args []js.Value) any {
 			return nil
 		}
 		keys := ModeKeys(ClassFlow3D, ClassFlow4D)
+		if audioRack {
+			keys = ModeKeys(ClassAudio, ClassParametric)
+		}
 		if len(keys) == 0 {
 			return nil
 		}

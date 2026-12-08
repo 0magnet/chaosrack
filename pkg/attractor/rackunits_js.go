@@ -255,6 +255,7 @@ func relayoutUnits() {
 	// Every module in the frame, in document order — which is the flat
 	// order, because the units are in order and each opening is in order.
 	els := f.Call("querySelectorAll", ".sect")
+	audioRackCut(els)
 	var mods []js.Value
 	var slots []int
 	var items []packItem

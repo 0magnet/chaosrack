@@ -1937,3 +1937,4 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .scene-keys-name{width:110px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .scene-keys-ruler{flex:1;height:18px;cursor:ew-resize;}
 .scene-keys-lane{flex:1;height:34px;cursor:crosshair;}
+.sect.rack-cut{display:none;}
