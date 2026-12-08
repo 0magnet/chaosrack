@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"math"
+	"net/url"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -277,6 +278,10 @@ func (pe *permalinkState) serializeState() string {
 	writePose(&b)
 	writeRoutes(&b)
 	// The backdrop's own palette (backlayer_js.go), when it has been set.
+	// The radio station on air (radio_js.go), by its directory id.
+	if id := radio.linkStation(); id != "" {
+		b.WriteString("&station=" + url.QueryEscape(id))
+	}
 	if s := back.permaString(); s != "" {
 		b.WriteString("&bk=" + s)
 	}
@@ -682,6 +687,10 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		case key == "am":
 			// The Audio mod switch, which is gone: modulation runs when a
 			// route needs it (syncAudioMod, below). Old links still carry it.
+		case key == "station":
+			if id, err := url.QueryUnescape(val); err == nil {
+				radio.tuneLinked(id)
+			}
 		case key == "bk":
 			back.applyPerma(val)
 		case key == "eq":

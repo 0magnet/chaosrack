@@ -93,6 +93,10 @@ func StatesPath(country string) string {
 	return "/json/states/" + url.PathEscape(country) + "/?hidebroken=true"
 }
 
+// ByUUIDPath is the path for the station with directory id uuid, as a list
+// of one.
+func ByUUIDPath(uuid string) string { return "/json/stations/byuuid/" + url.PathEscape(uuid) }
+
 // ClickPath is the path that counts a play of the station, which the
 // directory asks a player to send so its most-listened order stays true.
 func ClickPath(uuid string) string { return "/json/url/" + url.PathEscape(uuid) }

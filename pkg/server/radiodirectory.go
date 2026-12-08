@@ -59,11 +59,12 @@ func newRadioDirectory() *radioDirectory {
 }
 
 // radioKeepFor is how long an answer for path is kept: a day for the lists
-// of countries and states, ten minutes for a search, and 0 for any path the
-// module does not ask for, which is refused.
+// of countries and states and for a station looked up by its id (a link's
+// station), ten minutes for a search, and 0 for any path the module does not
+// ask for, which is refused.
 func radioKeepFor(path string) time.Duration {
 	switch {
-	case path == "/json/countries", strings.HasPrefix(path, "/json/states/"):
+	case path == "/json/countries", strings.HasPrefix(path, "/json/states/"), strings.HasPrefix(path, "/json/stations/byuuid/"):
 		return 24 * time.Hour
 	case path == "/json/stations/search":
 		return 10 * time.Minute

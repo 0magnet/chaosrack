@@ -26,6 +26,10 @@ type radioTuner struct {
 	placed   bool // the countries and states have been asked for
 	busy     bool // a search is out
 	again    bool // the lists changed while it was, so search once more
+	// linked is the station a link named, by directory id, until the module
+	// is wired and can put it on air; wired says it is.
+	linked string
+	wired  bool
 }
 
 var radio = radioTuner{playing: -1}
@@ -79,6 +83,10 @@ func (r *radioTuner) wireRadioModule() {
 	js.Global().Call("setInterval", js.FuncOf(func(js.Value, []js.Value) any { r.watch(); return nil }), 1000)
 	if audioRack {
 		r.places()
+	}
+	r.wired = true
+	if r.linked != "" {
+		go r.tuneLinkedNow(r.linked)
 	}
 }
 
@@ -220,14 +228,19 @@ func (r *radioTuner) show(found []radiobrowser.Station) {
 	}
 }
 
-// play puts station i on air.
+// play puts station i of the list on air.
 func (r *radioTuner) play(i int) {
 	if i < 0 || i >= len(r.stations) {
 		return
 	}
-	s := r.stations[i]
-	r.playing, r.onAir = i, s
+	r.playing = i
 	r.list.Set("value", strconv.Itoa(i))
+	r.tune(r.stations[i])
+}
+
+// tune puts s on air, and counts the play with the directory.
+func (r *radioTuner) tune(s radiobrowser.Station) {
+	r.onAir = s
 	r.now.Set("textContent", strings.Join(strings.Fields(s.Name), " "))
 	r.now.Set("title", s.Homepage)
 	r.say("tuning", "")
@@ -240,6 +253,42 @@ func (r *radioTuner) play(i int) {
 			}
 		}()
 	}
+}
+
+// linkStation is the station on air as a permalink names it, by directory
+// id, "" when none is.
+func (r *radioTuner) linkStation() string {
+	if aud.tuned == "" {
+		return ""
+	}
+	return r.onAir.UUID
+}
+
+// tuneLinked puts on air the station a permalink names, once the module is
+// wired.
+func (r *radioTuner) tuneLinked(uuid string) {
+	r.linked = uuid
+	if r.wired {
+		go r.tuneLinkedNow(uuid)
+	}
+}
+
+// tuneLinkedNow looks the station up and puts it on air. Like any stream,
+// it starts on the first click or key if the browser will not start sound
+// before one.
+func (r *radioTuner) tuneLinkedNow(uuid string) {
+	r.say("looking up the linked station", "")
+	b, err := radioFetch(radiobrowser.ByUUIDPath(uuid))
+	if err != nil {
+		r.say("the directory did not answer: "+err.Error(), "fail")
+		return
+	}
+	ss, err := radiobrowser.Stations(b)
+	if err != nil || len(ss) == 0 {
+		r.say("the linked station is no longer in the directory", "fail")
+		return
+	}
+	r.tune(ss[0])
 }
 
 // step plays the station by from the one on air, round the list.
