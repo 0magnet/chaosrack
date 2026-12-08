@@ -42,7 +42,7 @@ const (
 
 // wireRadioModule finds the module and wires it. Called once from Run. The
 // directory is a donated service, so nothing is asked of it until the module
-// is used, or at once on the audio rack, where the Radio is the point.
+// is in view, or at once on the audio rack, where the Radio is the point.
 func (r *radioTuner) wireRadioModule() {
 	byID := func(id string) js.Value { return dom.Doc.Call("getElementById", id) }
 	mod := byID("radio-module")
@@ -52,7 +52,7 @@ func (r *radioTuner) wireRadioModule() {
 	r.country, r.state, r.find = byID("radio-country"), byID("radio-state"), byID("radio-find")
 	r.search, r.list, r.count = byID("radio-search"), byID("radio-list"), byID("radio-count")
 	r.now, r.status = byID("radio-now"), byID("radio-status")
-	dom.On(mod, "pointerenter", func(js.Value, []js.Value) any { r.places(); return nil })
+	r.placesWhenSeen(mod)
 	dom.On(r.country, "change", func(js.Value, []js.Value) any {
 		lsSet(radioCountryKey, r.country.Get("value").String())
 		lsSet(radioStateKey, "")
@@ -448,4 +448,28 @@ func radioFetchKept(path string) ([]byte, error) {
 func radioPlaysHLS() bool {
 	a := dom.Doc.Call("createElement", "audio")
 	return a.Call("canPlayType", "application/vnd.apple.mpegurl").String() != ""
+}
+
+// placesWhenSeen starts places the first time mod comes into view, or on the
+// first pointer over it where the browser cannot watch for that.
+func (r *radioTuner) placesWhenSeen(mod js.Value) {
+	io := js.Global().Get("IntersectionObserver")
+	if !io.Truthy() {
+		dom.On(mod, "pointerenter", func(js.Value, []js.Value) any { r.places(); return nil })
+		return
+	}
+	var seen js.Func
+	seen = js.FuncOf(func(_ js.Value, a []js.Value) any {
+		es := a[0]
+		for i := range es.Length() {
+			if es.Index(i).Get("isIntersecting").Bool() {
+				a[1].Call("disconnect")
+				seen.Release()
+				r.places()
+				break
+			}
+		}
+		return nil
+	})
+	io.New(seen).Call("observe", mod)
 }

@@ -35,11 +35,17 @@ Stations — the ones found, most listened to first, with their bit rate and cod
 
 ### On air
 
+<!-- key: radio-air -->
+On air — the station playing, and how it is doing
+
 <!-- key: radio-now -->
 The station on air
 
 <!-- key: radio-status -->
 How the station on air is doing: tuning, on air, or why it will not play here
+
+<!-- key: radio-tune -->
+Tune — step through the stations found, or stop
 
 <!-- key: radio-prev -->
 Prev — the station before this one in the list
