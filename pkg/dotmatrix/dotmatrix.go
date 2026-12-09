@@ -138,6 +138,18 @@ func Has(r rune) bool {
 	return ok
 }
 
+// Glyph is r's dots, a row a byte with the leftmost dot the highest of Cols
+// bits; a space is all dark, and a character the font lacks is '?'.
+func Glyph(r rune) [Rows]uint8 {
+	if r == ' ' {
+		return [Rows]uint8{}
+	}
+	if g, ok := font[r]; ok {
+		return g
+	}
+	return font['?']
+}
+
 // Width is how many dots wide a display of n characters is.
 func Width(n int) int {
 	if n < 1 {
