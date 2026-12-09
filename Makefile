@@ -202,7 +202,7 @@ readme-check: ## Report whether README.md's generated regions are up to date
 	@# them, so it had drifted: the app's descriptions had been rewritten and
 	@# trimmed underneath it, and the modules section listed 23 of the rack's
 	@# 35 modules. Both are the kind of drift nobody notices by reading.
-	go run . uitool readme --check
+	CGO_ENABLED=$(CGO) go run . uitool readme --check
 
 site-check: ## Report whether models/ is up to date; change nothing
 	go run . uitool site --site-check
