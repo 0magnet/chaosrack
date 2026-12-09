@@ -3,19 +3,33 @@
 ## Radio
 
 <!-- key: radio -->
-Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.
-Pick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air.
+Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.
+Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.
 A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
 
-### Where
+### Band
+
+<!-- key: radio-band -->
+Band — FM, AM or NET: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there
+
+<!-- key: rst-radio-band -->
+Reset — the first band with stations found. The three buttons beside the knob choose FM, AM or NET; the band shown is lit
+
+### Country
 
 <!-- key: radio-country -->
-Country — where to look. The number beside each is how many stations the directory lists there
+Country — the country to look in. Turn it, or click its display for the list, which says how many stations the directory has in each
+
+<!-- key: rst-radio-country -->
+Reset — the United States, where the directory has the most stations. Of the three buttons, + and − turn to the next country and the one before, and 0 goes to the United States
 
 <!-- key: radio-state -->
-State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
+Area — narrow the country to one state or region, or all of it. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
+
+<!-- key: rst-radio-state -->
+Reset — every area, the whole country. Of the three buttons, + and − turn to the next area and the one before, and 0 goes back to every area
 
 ### Find
 
@@ -23,35 +37,57 @@ State — narrow the country to one state or region, or any state. The directory
 Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
 
 <!-- key: radio-search -->
-Search — look for stations where the lists say, matching what Find says
+Search — look for stations in the country and area, matching what Find says
 
-### Stations
+### Dial
 
-<!-- key: radio-count -->
-How many stations were found that this page can play. Plain http streams on an https page are left out, and HLS streams in a browser that does not play them, such as Firefox
-
-<!-- key: radio-list -->
-Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air
-
-### On air
-
-<!-- key: radio-air -->
-On air — the station playing, and how it is doing
+<!-- key: radio-dial -->
+Dial — the station's name, the dial and how the station is doing, with the preset keys under them
 
 <!-- key: radio-now -->
-The station on air
+The station the needle is on
+
+<!-- key: radio-tuned -->
+Tuned — lit while a station is on air, blinking while it is tuning
+
+<!-- key: radio-count -->
+How many stations are on the dial: those found on the band shown that this page can play. Plain http streams on an https page are left out, and HLS streams in a browser that does not play them, such as Firefox
+
+<!-- key: radio-scale -->
+The dial — the band BAND is on, with a tick for each station. FM and AM are printed in MHz and kHz, with each station at its frequency. NET, for stations with none, is lettered where the names that start with each letter begin.
+Press or drag along it to tune to the nearest station, or turn the wheel over it a station at a time
 
 <!-- key: radio-status -->
-How the station on air is doing: tuning, on air, or why it will not play here
+How the station on air is doing: tuning, on air with its bit rate and codec, or why it will not play here
+
+<!-- key: radio-presets -->
+Presets — six stations kept in this browser, from anywhere in the directory
+
+<!-- key: radio-mem -->
+MEM — press it, then a preset key, to store the station on air there
+
+<!-- key: radio-preset -->
+A preset — puts the station stored here on air. Its tooltip names it
+
+### Tune
 
 <!-- key: radio-tune -->
-Tune — step through the stations found, or stop
+Tune — turn to move the needle along the dial a station at a time; its display reads the frequency, or the name on NET. The station is put on air when the knob rests on it
+
+<!-- key: rst-radio-list -->
+Reset — the first station on the band. Of the three buttons, + and − seek the next station and the one before, and 0 is the power, lit while a station is on air
+
+<!-- key: radio-list -->
+The stations on the dial, in order of name
+
+<!-- key: radio-seek -->
+Seek — the station before or after the one on air
 
 <!-- key: radio-prev -->
-Prev — the station before this one in the list
+Prev — the station before this one on the dial
 
 <!-- key: radio-next -->
-Next — the station after this one in the list
+Next — the station after this one on the dial
 
-<!-- key: radio-stop -->
-Stop — take the station off air, leaving silence
+<!-- key: radio-power -->
+Power — off takes the station off air, leaving silence; on puts the last one back on

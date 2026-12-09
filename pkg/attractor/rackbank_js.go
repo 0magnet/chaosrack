@@ -908,6 +908,18 @@ func ledSelector(sel js.Value) js.Value {
 // on a character display in its cell's top row, where a knob's readout goes.
 // names are what the display says for each option.
 func selectorReadout(holder, sel js.Value, names []string) {
+	selectorReadoutBy(holder, sel, func() string {
+		if i := sel.Get("selectedIndex").Int(); i >= 0 && i < len(names) {
+			return names[i]
+		}
+		return ""
+	})
+}
+
+// selectorReadoutBy is selectorReadout for a selector whose options are not
+// known when it is built, as the Radio's stations are: name says what the
+// display reads for the option the selector is on.
+func selectorReadoutBy(holder, sel js.Value, name func() string) {
 	holder.Set("innerHTML", "")
 	holder.Call("appendChild", ledSelector(sel))
 	cell := holder.Call("closest", ".pcell, .punit")
@@ -918,12 +930,6 @@ func selectorReadout(holder, sel js.Value, names []string) {
 	top := cell.Call("querySelector", ".punit-top")
 	if !top.Truthy() {
 		return
-	}
-	name := func() string {
-		if i := sel.Get("selectedIndex").Int(); i >= 0 && i < len(names) {
-			return names[i]
-		}
-		return ""
 	}
 	win := top.Call("querySelector", ".dmdval")
 	if !win.Truthy() {

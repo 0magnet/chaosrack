@@ -454,7 +454,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* ═══ 5. Cells ═════════════════════════════════════════════════════════════ */
 /* Standard cell template: the reset button sits on the header line (with the
    LED readout), pinned to the cell's top-right — not tucked in the knob corner. */
-.punit-grid .punit>.rst,.vmcell>.rst,.axcol.axrot .rst{position:absolute;top:3px;right:3px;bottom:auto;left:auto;z-index:6;font-size:calc(12px*var(--kscale,1));line-height:1;}
+.punit-grid .punit>.rst,.radio-row>.radio-knob>.rst,.vmcell>.rst,.axcol.axrot .rst{position:absolute;top:3px;right:3px;bottom:auto;left:auto;z-index:6;font-size:calc(12px*var(--kscale,1));line-height:1;}
 /* .rstcell is the same template for a selector cell that is not a .vmcell:
    .pcell is not a positioned ancestor by default, so the cell has to become
    one before its reset button can be pinned to the corner like every other. */
@@ -534,10 +534,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* Label to the LEFT of the LED (like the View module), LED centered over the
    knob: pin the label to the cell's left edge, center the numeric. Uniform
    across params / Position / Display. */
-.punit-grid .punit>.punit-top{flex-direction:row;align-items:center;justify-content:center;gap:0;width:auto;}
-.punit-grid .punit>.punit-top>.u-lbl{position:absolute;left:4px;top:3px;transform:none;}
-.punit-grid .punit>.punit-top>.numin{position:static;}
-.punit-grid .punit>.u-step{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);}
+.punit-grid .punit>.punit-top,.radio-row>.radio-knob>.punit-top{flex-direction:row;align-items:center;justify-content:center;gap:0;width:auto;}
+.punit-grid .punit>.punit-top>.u-lbl,.radio-row>.radio-knob>.punit-top>.u-lbl{position:absolute;left:4px;top:3px;transform:none;}
+.punit-grid .punit>.punit-top>.numin,.radio-row>.radio-knob>.punit-top>.numin{position:static;}
+.punit-grid .punit>.u-step,.radio-row>.radio-knob>.u-step{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);}
 /* Position / Speed / Line / Size: numeric below the knob (label · knob · value),
    spread to fill the module height. */
 .vmrow .vmbay{flex-direction:column;align-items:center;gap:1px;}
@@ -584,7 +584,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 
 /* The step knob on the step readout's left; its reset where the knob was, on
    the right, as the value's reset is on the value's right. */
-.punit-grid .punit>.stepknob{position:absolute;bottom:calc(3px*var(--kscale,1));}
+.punit-grid .punit>.stepknob,.radio-row>.radio-knob>.stepknob{position:absolute;bottom:calc(3px*var(--kscale,1));}
 /* A cell with nothing to do for this model or at these settings (setCellLive):
    on the panel, dark, turning nothing; its title still answers a hover. */
 /* A blank cell (setCellBlank) is bright and turns; only its readouts are
@@ -641,7 +641,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    doing the same, so the fallback is correct rather than something each new
    hand-built card has to remember a wrapper for. .plabel too: a punit should
    carry a .u-lbl, but one that does not still has to line up. */
-.punit-grid .punit>.u-lbl,.punit-grid .punit>.plabel{position:absolute;top:3px;left:calc(5px - var(--kgpad));right:auto;margin:0;z-index:3;transform:none;}
+.punit-grid .punit>.u-lbl,.punit-grid .punit>.plabel,.radio-row>.radio-knob>.plabel{position:absolute;top:3px;left:calc(5px - var(--kgpad));right:auto;margin:0;z-index:3;transform:none;}
 
 /* ═══ 7. Readouts ══════════════════════════════════════════════════════════ */
 /* ── Uniform DSEG7 readout size: every numeric LED (params, View angles,
@@ -1323,26 +1323,59 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    is two cells wide and not five. */
 #preset-module .demo-btn{margin-top:calc(1*var(--mm));}
 
-/* Radio module — a station picker over the Radio Browser directory. The
-   rack lays a module out as columns of three knob cells; the station list is
-   one cell two columns wide and the column's full height, so a station's
-   name can be read, and the name on air is plain text, not an LED, for the
-   same reason. */
-.radio-sel{max-width:calc(26*var(--mm));}
-#radio-module .radio-listcell{width:calc(2*var(--kcol));height:calc(3*var(--krow));justify-content:flex-start;}
-.radio-list{width:calc(2*var(--kcol) - 4*var(--mm));height:calc(3*var(--krow) - 9*var(--mm));
-  margin-top:calc(7*var(--mm));cursor:default;}
-.radio-list option{padding:1px 2px;}
-.radio-list option:checked{background:#1d3a52;color:#e6e9ec;}
-.radio-now{display:block;width:calc(26*var(--mm));max-height:3.6em;overflow:hidden;
-  font-family:'B612 Mono',monospace;font-size:10px;line-height:1.2;color:#e6e9ec;
-  white-space:normal;text-align:center;}
-.radio-status{display:block;width:calc(26*var(--mm));margin-top:calc(1*var(--mm));
-  font-family:'B612 Mono',monospace;font-size:8px;line-height:1.2;color:#9ab;
-  white-space:normal;text-align:center;}
-.radio-status.on{color:#5fd068;}
-.radio-status.fail{color:#e0805a;}
-.radio-tune{display:flex;gap:calc(1.5*var(--mm));}
+/* Radio module, laid out as a rack tuner (TASCAM TU-690, Denon TU-767):
+   BAND, COUNTRY and AREA on the left, then a dial window nine slots wide
+   with the station's name over a slide-rule scale and the preset keys
+   under it, then TUNE in the middle row of its column, then FIND, SEEK
+   and POWER, so the module fills its bay. Each knob is the bank's P-unit
+   (rackbank_js.go bankPosition), part for part. The dial shows one band:
+   FM and AM by frequency, NET by letter. */
+#radio-module .radio-dialcell{grid-row:1 / span 3;grid-column:span 9;width:calc(8*var(--kpitch) + var(--kcol));height:calc(3*var(--krow));
+  background:linear-gradient(#14181d,#0e1115);border:1px solid #232a31;border-radius:4px;box-shadow:inset 0 1px 0 #2a323b;
+  justify-content:flex-start;gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
+.radio-row{grid-auto-flow:column;}
+.radio-row>.radio-knob{position:relative;width:var(--kcol);height:var(--krow);box-sizing:border-box;justify-content:center;}
+.radio-row>.radio-knob>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
+.radio-row>.radio-knob.radio-tunecell{margin:var(--krow) 0;}
+.radio-window{display:flex;flex-direction:column;align-self:stretch;flex:1 1 auto;gap:calc(3*var(--mm));
+  padding:calc(3*var(--mm)) calc(4*var(--mm));background:linear-gradient(#06080a,#0c1014);
+  border:1px solid #05070a;border-top-color:#020304;border-radius:4px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 #2a3138;}
+.radio-head{display:flex;align-items:center;gap:calc(3*var(--mm));}
+#radio-module .radio-name.dmdwin{width:auto;flex:0 0 auto;justify-content:flex-start;}
+.radio-head>.radio-lamps{margin-left:auto;}
+#radio-module #radio-now.dmdwin{--dmd-pitch:calc(3.6px*var(--kscale,1));height:auto;padding:calc(6px*var(--kscale,1)) calc(7px*var(--kscale,1));}
+#radio-module #radio-status.dmdwin{align-self:flex-start;}
+#radio-module .radio-name.fail{--led-col:#e0805a;--led-glow:#a04a2a;}
+.radio-lamps{display:inline-flex;align-items:center;gap:calc(1.5*var(--mm));}
+.radio-lamp{position:relative;width:calc(8px*var(--kscale,1));height:calc(8px*var(--kscale,1));border-radius:50%;
+  background:#06140a;border:1px solid #143a1e;}
+.radio-lamp.lit{background:#4fe07a;box-shadow:0 0 7px #2fd060;}
+.radio-lamp.blink{animation:radio-blink .6s steps(2,start) infinite;}
+@keyframes radio-blink{to{background:#4fe07a;box-shadow:0 0 7px #2fd060;}}
+.radio-lamplbl{font-family:'Chakra Petch',sans-serif;font-size:calc(8px*var(--kscale,1));letter-spacing:1px;
+  text-transform:uppercase;color:#7c93a8;}
+.radio-scale{position:relative;flex:1 1 auto;min-height:calc(30*var(--mm));cursor:ew-resize;touch-action:none;
+  border-top:1px solid #2a3036;border-bottom:1px solid #2a3036;
+  background:linear-gradient(rgba(255,240,210,.035),rgba(255,240,210,.01));}
+.radio-marks{position:absolute;inset:0;}
+.radio-tick{position:absolute;bottom:0;width:1px;height:calc(5*var(--mm));background:#cfc8b6;opacity:.45;transform:translateX(-.5px);}
+.radio-tick-major{height:calc(10*var(--mm));opacity:.85;}
+.radio-span{position:absolute;bottom:0;height:calc(11*var(--mm));border-top:1px solid rgba(207,200,182,.4);
+  background:rgba(207,200,182,.045);pointer-events:none;}
+.radio-band{position:absolute;top:calc(3*var(--mm));font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:1px;
+  font-size:calc(9px*var(--kscale,1));color:#d9a441;opacity:.9;pointer-events:none;white-space:nowrap;}
+.radio-mark{position:absolute;bottom:calc(12*var(--mm));transform:translateX(-50%);font-family:'Chakra Petch',sans-serif;font-weight:600;
+  font-size:calc(10px*var(--kscale,1));color:#cfc8b6;opacity:.85;pointer-events:none;}
+.radio-needle{position:absolute;top:-2px;bottom:-2px;width:2px;transform:translateX(-1px);
+  background:var(--led-col,#ff3b30);opacity:.25;transition:left .12s ease-out;pointer-events:none;}
+.radio-needle.lit{opacity:1;box-shadow:0 0 6px var(--led-glow,#ff2a20);}
+#radio-module .radio-presets{display:grid;grid-template-columns:repeat(7,1fr);align-self:stretch;gap:calc(2*var(--mm));}
+#radio-module .radio-presets .rhythm-tab{padding:calc(11px*var(--kscale,1)) 0 calc(14px*var(--kscale,1));font-size:calc(10px*var(--kscale,1));}
+#radio-module .radio-presets .radio-mem{background:linear-gradient(#e7c9a0,#b98f5c);}
+#radio-module .radio-presets .radio-mem.down{background:linear-gradient(#1b2026,#0c1014);}
+#radio-module .radio-presets .radio-empty{color:#8a8578;}
+.radio-seek{display:flex;gap:calc(3*var(--mm));}
 #radio-module .demo-btn{margin-top:calc(1*var(--mm));}
 
 /* Patchbay program bank: two columns down the panel rather than a line of

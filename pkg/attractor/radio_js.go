@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"strconv"
@@ -15,17 +16,31 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scene"
 )
 
-// radioTuner is the Radio module: stations from the Radio Browser directory,
-// played into the rack in place of the capture.
+// radioTuner is the Radio module, laid out as a rack tuner: BAND and AREA
+// selectors, a dial window with the station's name over a scale and a
+// needle, preset keys under it, and the tuning knob, seek and power beside
+// it. The station on air plays into the rack in place of the capture.
 type radioTuner struct {
 	country, state, find, search, list, count, now, status js.Value
+	scale, marks, needle, lamp, power, presets, bandSel    js.Value
 
-	stations []radiobrowser.Station
-	playing  int // index into stations, -1 for none
+	found    []radiobrowser.Station // every station the search found, in dial order
+	band     radiobrowser.Band      // the band the dial shows
+	stations []radiobrowser.Station // those of found on band: the dial
+	dialAt   []float64              // where each station stands, a fraction of the dial
+	playing  int                    // index into stations, -1 for none
 	onAir    radiobrowser.Station
 	placed   bool // the countries and states have been asked for
 	busy     bool // a search is out
 	again    bool // the lists changed while it was, so search once more
+	// quiet is set while the module moves a selector itself, so the change
+	// that moves the selector's knob and readout is not taken for a hand.
+	quiet bool
+	// dialed counts turns of the dial: a station is put on air only once
+	// the dial has rested on it for radioSettle.
+	dialed int
+	// storing is set by MEM: the next preset key stores the station on air.
+	storing bool
 	// linked is the station a link named, by directory id, until the module
 	// is wired and can put it on air; wired says it is.
 	linked string
@@ -34,11 +49,30 @@ type radioTuner struct {
 
 var radio = radioTuner{playing: -1}
 
-// The storage keys for where the last search looked.
+// The storage keys for where the last search looked, and the preset keys.
 const (
 	radioCountryKey = "wasmstuff-radio-country"
 	radioStateKey   = "wasmstuff-radio-state"
+	radioPresetsKey = "wasmstuff-radio-presets"
+	radioBandKey    = "wasmstuff-radio-band"
 )
+
+// radioBands are the band keys, left to right.
+var radioBands = []radiobrowser.Band{radiobrowser.BandFM, radiobrowser.BandAM, radiobrowser.BandNet}
+
+// radioPresetCount is how many preset keys the tuner has.
+const radioPresetCount = 6
+
+// radioSettle is how long the dial rests on a station before it is put on
+// air, so turning past forty stations does not open forty streams.
+const radioSettle = 400 * time.Millisecond
+
+// radioLabelGap is the least room, as a fraction of the dial, between two
+// letters printed on it.
+const radioLabelGap = 0.035
+
+// radioReadoutChars is the width of the knobs' readouts.
+const radioReadoutChars = bankValChars
 
 // wireRadioModule finds the module and wires it. Called once from Run. The
 // directory is a donated service, so nothing is asked of it until the module
@@ -52,14 +86,62 @@ func (r *radioTuner) wireRadioModule() {
 	r.country, r.state, r.find = byID("radio-country"), byID("radio-state"), byID("radio-find")
 	r.search, r.list, r.count = byID("radio-search"), byID("radio-list"), byID("radio-count")
 	r.now, r.status = byID("radio-now"), byID("radio-status")
+	r.scale, r.marks, r.needle = byID("radio-scale"), byID("radio-marks"), byID("radio-needle")
+	r.lamp, r.power, r.presets = byID("radio-tuned"), byID("radio-power"), byID("radio-presets")
+
+	r.bandSel = byID("radio-band")
+	optionText := func(sel js.Value) func() string {
+		return func() string {
+			if o := sel.Get("selectedOptions"); o.Truthy() && o.Length() > 0 {
+				return displayText(o.Index(0).Get("textContent").String())
+			}
+			return ""
+		}
+	}
+	radioKnob(byID("radio-band-hold"), r.bandSel, optionText(r.bandSel), r.bandTrio(), func() { r.chooseBand(r.firstBand()) })
+	radioKnob(byID("radio-country-hold"), r.country, optionText(r.country),
+		radioStepTrio(r.country, "the next country", "the United States, where the directory has the most stations", "the country before",
+			func() { radioSelect(r.country, "US|") }),
+		func() { radioSelect(r.country, "US|") })
+	radioKnob(byID("radio-state-hold"), r.state, optionText(r.state),
+		radioStepTrio(r.state, "the next area", "every area: the whole country", "the area before",
+			func() { radioSelect(r.state, "") }),
+		func() { radioSelect(r.state, "") })
+	radioKnob(byID("radio-tune-hold"), r.list, r.tuneReadout, r.tuneTrio(), func() { r.turn(-len(r.stations)) })
+	wireTrios()
+	syncTriosIn(mod, ".trio")
+	setDotText(r.now, "")
+	r.say("off", "", "")
+	r.drawScale()
+	if v, ok := lsGet(radioBandKey); ok {
+		for _, b := range radioBands {
+			if b.String() == v {
+				r.band = b
+			}
+		}
+	}
+	r.buildPresets()
+
 	r.placesWhenSeen(mod)
+	dom.On(r.bandSel, "change", func(js.Value, []js.Value) any {
+		if !r.quiet {
+			r.chooseBand(radioBands[max(r.bandSel.Get("selectedIndex").Int(), 0)])
+		}
+		return nil
+	})
 	dom.On(r.country, "change", func(js.Value, []js.Value) any {
+		if r.quiet {
+			return nil
+		}
 		lsSet(radioCountryKey, r.country.Get("value").String())
 		lsSet(radioStateKey, "")
 		go func() { r.loadStates(""); r.lookup() }()
 		return nil
 	})
 	dom.On(r.state, "change", func(js.Value, []js.Value) any {
+		if r.quiet {
+			return nil
+		}
 		lsSet(radioStateKey, r.state.Get("value").String())
 		go r.lookup()
 		return nil
@@ -72,14 +154,25 @@ func (r *radioTuner) wireRadioModule() {
 		return nil
 	})
 	dom.On(r.list, "change", func(js.Value, []js.Value) any {
+		if r.quiet {
+			return nil
+		}
 		if i, err := strconv.Atoi(r.list.Get("value").String()); err == nil {
-			r.play(i)
+			r.dial(i)
 		}
 		return nil
 	})
+	r.wireScale()
 	dom.On(byID("radio-prev"), "click", func(js.Value, []js.Value) any { r.step(-1); return nil })
 	dom.On(byID("radio-next"), "click", func(js.Value, []js.Value) any { r.step(1); return nil })
-	dom.On(byID("radio-stop"), "click", func(js.Value, []js.Value) any { r.stop(); return nil })
+	dom.On(r.power, "change", func(js.Value, []js.Value) any {
+		if r.power.Get("checked").Bool() {
+			r.resume()
+		} else {
+			r.stop()
+		}
+		return nil
+	})
 	js.Global().Call("setInterval", js.FuncOf(func(js.Value, []js.Value) any { r.watch(); return nil }), 1000)
 	if audioRack {
 		r.places()
@@ -88,6 +181,15 @@ func (r *radioTuner) wireRadioModule() {
 	if r.linked != "" {
 		go r.tuneLinkedNow(r.linked)
 	}
+}
+
+// setQuietly sets sel to value and fires its change for the knob and the
+// readout that follow it, without the module taking it for a turn.
+func (r *radioTuner) setQuietly(sel js.Value, value string) {
+	r.quiet = true
+	sel.Set("value", value)
+	dom.Fire(sel, "change")
+	r.quiet = false
 }
 
 // places asks for the countries, then the states of the one chosen, then
@@ -105,11 +207,18 @@ func (r *radioTuner) places() {
 	}()
 }
 
-// loadCountries fills the country list, keeping the one chosen.
+// radioOption is one position of the BAND or AREA selector: short on the
+// readout, the whole name in the list its display opens.
+func radioOption(value, short, long string) string {
+	return `<option value="` + html.EscapeString(value) + `" label="` + html.EscapeString(long) + `">` +
+		html.EscapeString(short) + `</option>`
+}
+
+// loadCountries fills the BAND selector, keeping the one chosen.
 func (r *radioTuner) loadCountries() {
 	b, err := radioFetchKept(radiobrowser.CountriesPath())
 	if err != nil {
-		r.say("the directory did not answer: "+err.Error(), "fail")
+		r.say("no directory", "the directory did not answer: "+err.Error(), "fail")
 		return
 	}
 	cs, err := radiobrowser.Places(b, 20)
@@ -122,35 +231,38 @@ func (r *radioTuner) loadCountries() {
 	}
 	opts := make([]string, 0, len(cs))
 	for _, c := range cs {
-		v := c.Code + "|" + c.Name
-		sel := ""
-		if v == want {
-			sel = " selected"
-		}
-		opts = append(opts, `<option value="`+html.EscapeString(v)+`"`+sel+`>`+html.EscapeString(c.Name)+` (`+strconv.Itoa(c.Stations)+`)</option>`)
+		opts = append(opts, radioOption(c.Code+"|"+c.Name,
+			radiobrowser.ShortName(c.Name, c.Code, radioReadoutChars),
+			c.Name+" ("+strconv.Itoa(c.Stations)+")"))
 	}
 	r.country.Set("innerHTML", strings.Join(opts, ""))
+	r.setQuietly(r.country, want)
+	if r.country.Get("selectedIndex").Int() < 0 {
+		r.setQuietly(r.country, r.country.Get("options").Index(0).Get("value").String())
+	}
 }
 
-// loadStates fills the state list for the country chosen, choosing want.
+// loadStates fills the AREA selector for the country chosen, choosing want.
 func (r *radioTuner) loadStates(want string) {
 	_, name, _ := strings.Cut(r.country.Get("value").String(), "|")
-	opts := []string{`<option value="">any state</option>`}
+	opts := []string{radioOption("", "all", "any state")}
 	if b, err := radioFetchKept(radiobrowser.StatesPath(name)); err == nil {
 		if ps, err := radiobrowser.Places(b, 3); err == nil {
 			for _, p := range ps {
-				sel := ""
-				if p.Name == want {
-					sel = " selected"
-				}
-				opts = append(opts, `<option value="`+html.EscapeString(p.Name)+`"`+sel+`>`+html.EscapeString(p.Name)+` (`+strconv.Itoa(p.Stations)+`)</option>`)
+				opts = append(opts, radioOption(p.Name,
+					radiobrowser.ShortName(p.Name, "", radioReadoutChars),
+					p.Name+" ("+strconv.Itoa(p.Stations)+")"))
 			}
 		}
 	}
 	r.state.Set("innerHTML", strings.Join(opts, ""))
+	r.setQuietly(r.state, want)
+	if r.state.Get("selectedIndex").Int() < 0 {
+		r.setQuietly(r.state, "")
+	}
 }
 
-// lookup searches where the lists say for what the find field says: by name
+// lookup searches where BAND and AREA say for what FIND says: by name
 // first, then, finding none, by genre. One asked for while another is out
 // runs when that one is done, so the last change is what is shown.
 func (r *radioTuner) lookup() {
@@ -170,16 +282,19 @@ func (r *radioTuner) lookup() {
 	q := radiobrowser.Query{CountryCode: code, State: r.state.Get("value").String(), Limit: 200}
 	find := strings.TrimSpace(r.find.Get("value").String())
 	r.count.Set("textContent", "...")
+	if aud.tuned == "" {
+		r.say("searching", "", "")
+	}
 	found, err := r.searchFor(q, find, false)
 	if err == nil && len(found) == 0 && find != "" {
 		found, err = r.searchFor(q, find, true)
 	}
 	if err != nil {
 		r.count.Set("textContent", "---")
-		r.say("the directory did not answer: "+err.Error(), "fail")
+		r.say("no directory", "the directory did not answer: "+err.Error(), "fail")
 		return
 	}
-	r.show(found)
+	r.show(radiobrowser.DialOrder(found))
 }
 
 // searchFor is q narrowed by find, as a name or as a genre, with what this
@@ -205,46 +320,367 @@ func (r *radioTuner) searchFor(q radiobrowser.Query, find string, genre bool) ([
 	return radiobrowser.Playable(ss, page), nil
 }
 
-// show puts found in the list, keeping the station on air marked if it is
-// among them.
+// show keeps found and puts one band of it on the dial: the band of the
+// station on air if it is among them, else the band last chosen if it has
+// stations, else the first band that has.
 func (r *radioTuner) show(found []radiobrowser.Station) {
-	onAir := ""
-	if r.playing >= 0 && r.playing < len(r.stations) {
-		onAir = r.stations[r.playing].URL
+	r.found = found
+	have := func(b radiobrowser.Band) bool { return len(radiobrowser.DialBand(found, b)) > 0 }
+	switch {
+	case aud.tuned != "" && radioHas(found, r.onAir.URL):
+		r.band = radiobrowser.BandOf(r.onAir)
+	case have(r.band):
+	default:
+		r.band = r.firstBand()
 	}
-	r.stations, r.playing = found, -1
-	opts := make([]string, len(found))
-	for i, s := range found {
-		sel := ""
-		if s.URL == onAir && onAir != "" {
-			sel, r.playing = " selected", i
+	r.showBand()
+}
+
+// radioHas reports whether url is the stream of one of stations.
+func radioHas(stations []radiobrowser.Station, url string) bool {
+	for _, s := range stations {
+		if url != "" && s.URL == url {
+			return true
 		}
-		opts[i] = `<option value="` + strconv.Itoa(i) + `"` + sel + `>` + html.EscapeString(radiobrowser.Label(s)) + `</option>`
+	}
+	return false
+}
+
+// chooseBand puts band on the dial, as its key does.
+func (r *radioTuner) chooseBand(b radiobrowser.Band) {
+	r.band = b
+	lsSet(radioBandKey, b.String())
+	r.showBand()
+}
+
+// showBand puts the stations found on r.band on the dial and on the tuning
+// knob, keeping the needle on the station on air if it is among them.
+func (r *radioTuner) showBand() {
+	onAir := ""
+	if aud.tuned != "" {
+		onAir = r.onAir.URL
+	}
+	on := radiobrowser.DialBand(r.found, r.band)
+	r.stations, r.playing = on, -1
+	opts := make([]string, len(on))
+	for i, s := range on {
+		if s.URL == onAir && onAir != "" {
+			r.playing = i
+		}
+		opts[i] = `<option value="` + strconv.Itoa(i) + `" label="` + html.EscapeString(radiobrowser.Label(s)) + `">` +
+			html.EscapeString(strings.Join(strings.Fields(s.Name), " ")) + `</option>`
 	}
 	r.list.Set("innerHTML", strings.Join(opts, ""))
-	r.count.Set("textContent", fmt.Sprintf("%3d", len(found)))
-	if aud.tuned == "" {
-		r.say("off", "")
+	if r.playing >= 0 {
+		r.setQuietly(r.list, strconv.Itoa(r.playing))
+	} else if len(on) > 0 {
+		r.setQuietly(r.list, "0")
+	}
+	r.count.Set("textContent", fmt.Sprintf("%3d", len(on)))
+	r.drawScale()
+	r.lightBands()
+	switch {
+	case aud.tuned != "":
+	case len(r.found) == 0:
+		r.say("no stations", "nothing found here that this page can play", "")
+	case len(on) == 0:
+		r.say("no "+r.band.String()+" stations", "none of the stations found here gives its frequency on this band", "")
+	default:
+		r.say("off", "", "")
 	}
 }
 
-// play puts station i of the list on air.
+// lightBands turns the BAND knob to the band on the dial, and says on each
+// band's place in its list how many stations were found there.
+func (r *radioTuner) lightBands() {
+	if !r.bandSel.Truthy() {
+		return
+	}
+	opts := r.bandSel.Get("options")
+	for i := range opts.Length() {
+		b := radioBands[i]
+		opts.Index(i).Set("label", fmt.Sprintf("%s (%d found)", radioBandTitle[b], len(radiobrowser.DialBand(r.found, b))))
+	}
+	if r.bandSel.Get("value").String() != r.band.String() {
+		r.setQuietly(r.bandSel, r.band.String())
+	}
+}
+
+// radioBandTitle is what each band holds, for its place in the BAND list.
+var radioBandTitle = map[radiobrowser.Band]string{
+	radiobrowser.BandFM:  "FM, the stations whose names give an FM frequency",
+	radiobrowser.BandAM:  "AM, the stations whose names give an AM frequency",
+	radiobrowser.BandNet: "NET, the internet-only stations",
+}
+
+// radioKnob builds sel's cell as the bank's P-unit, part for part: its
+// label on a display down the left, its setting on a display on top, the
+// knob with a ring of LEDs, the reset, the step field, knob and reset
+// (inert, as on every selector), and the three buttons, which prog
+// programs. name says the setting; reset is what the reset button does.
+func radioKnob(holder, sel js.Value, name func() string, prog trioProgram, reset func()) {
+	selectorReadoutBy(holder, sel, name)
+	cell := holder.Call("closest", ".punit")
+	if !cell.Truthy() {
+		return
+	}
+	uniformBankCell(cell)
+	cell.Get("classList").Call("add", "dmdcell")
+	if l := cell.Call("querySelector", ".plabel"); l.Truthy() {
+		l.Get("classList").Call("add", "dmdlbl")
+		l.Get("parentNode").Call("insertBefore", dotDisplayN(l.Get("textContent").String(), true, radioLabelChars), l)
+	}
+	trioPrograms[sel.Get("id").String()] = prog
+	cell.Call("appendChild", trioColumn(prog.legends()))
+	cell.Get("classList").Call("add", "pu")
+	if rst := cell.Call("querySelector", ".rst:not(.steprst)"); rst.Truthy() {
+		dom.On(rst, "click", func(js.Value, []js.Value) any { reset(); return nil })
+	}
+}
+
+// bandTrio is BAND's three buttons: one for each band, the one shown lit.
+func (r *radioTuner) bandTrio() trioProgram {
+	return trioProgram{
+		keys:  []string{"FM", "AM", "NET"},
+		help:  []string{radioBandTitle[radiobrowser.BandFM], radioBandTitle[radiobrowser.BandAM], radioBandTitle[radiobrowser.BandNet]},
+		press: func(i int) { r.chooseBand(radioBands[i]) },
+		lit:   func() int { return int(r.band) },
+	}
+}
+
+// tuneTrio is TUNE's three buttons: the next station, the power, lit while
+// a station is on air, and the station before.
+func (r *radioTuner) tuneTrio() trioProgram {
+	return trioProgram{
+		help: []string{"the next station on the dial", "power: the station on air, or off", "the station before on the dial"},
+		press: func(i int) {
+			switch i {
+			case 0:
+				r.step(1)
+			case 1:
+				r.power.Set("checked", !r.power.Get("checked").Bool())
+				dom.Fire(r.power, "change")
+			default:
+				r.step(-1)
+			}
+		},
+		lit: func() int {
+			if aud.tuned != "" {
+				return 1
+			}
+			return -1
+		},
+	}
+}
+
+// firstBand is the first band with stations found, FM when none has.
+func (r *radioTuner) firstBand() radiobrowser.Band {
+	for _, b := range radioBands {
+		if len(radiobrowser.DialBand(r.found, b)) > 0 {
+			return b
+		}
+	}
+	return radiobrowser.BandFM
+}
+
+// radioStep turns sel by one position, round its list, as a hand would.
+func radioStep(sel js.Value, by int) {
+	n := sel.Get("options").Length()
+	if n == 0 {
+		return
+	}
+	sel.Set("selectedIndex", ((sel.Get("selectedIndex").Int()+by)%n+n)%n)
+	dom.Fire(sel, "change")
+}
+
+// radioSelect sets sel to the first option whose value starts with prefix,
+// as a hand would.
+func radioSelect(sel js.Value, prefix string) {
+	opts := sel.Get("options")
+	for i := range opts.Length() {
+		if strings.HasPrefix(opts.Index(i).Get("value").String(), prefix) {
+			sel.Set("selectedIndex", i)
+			dom.Fire(sel, "change")
+			return
+		}
+	}
+}
+
+// radioStepTrio is the + 0 − program of a selector whose 0 is a setting
+// of its own: + and − step through the list, 0 goes to home.
+func radioStepTrio(sel js.Value, next, home, prev string, toHome func()) trioProgram {
+	return trioProgram{
+		help: []string{next, home, prev},
+		press: func(i int) {
+			switch i {
+			case 0:
+				radioStep(sel, 1)
+			case 1:
+				toHome()
+			default:
+				radioStep(sel, -1)
+			}
+		},
+		lit: func() int { return -1 },
+	}
+}
+
+// radioLabelChars is how long the knobs' label displays are: the longest
+// label, COUNTRY, so the four are one length.
+const radioLabelChars = 7
+
+// tuneReadout is what the TUNE knob's display says for the station the
+// needle is on: its frequency on FM and AM, its name on NET.
+func (r *radioTuner) tuneReadout() string {
+	i := r.list.Get("selectedIndex").Int()
+	if i < 0 || i >= len(r.stations) {
+		return ""
+	}
+	s := r.stations[i]
+	if b, f := radiobrowser.Frequency(s.Name); b != radiobrowser.BandNet {
+		return strconv.FormatFloat(f, 'f', -1, 64)
+	}
+	return displayText(radiobrowser.DialName(s.Name))
+}
+
+// drawScale prints the dial: each band with stations gets its stretch of
+// the scale, named at its left end, with its frequencies (or, on NET, its
+// letters) printed over a tick for every station; and the needle.
+func (r *radioTuner) drawScale() {
+	d := radiobrowser.DialLayout(r.stations, radioLabelGap)
+	r.dialAt = d.At
+	pc := func(x float64) string { return strconv.FormatFloat(100*x, 'f', 2, 64) + "%" }
+	var b strings.Builder
+	for _, sp := range d.Spans {
+		b.WriteString(`<i class="radio-span" style="left:` + pc(sp.From) + `;width:` + pc(sp.To-sp.From) + `"></i>`)
+		b.WriteString(`<b class="radio-band" style="left:` + pc(sp.From) + `">` + sp.Band.String() + radioBandUnit[sp.Band] + `</b>`)
+	}
+	for _, at := range d.At {
+		b.WriteString(`<i class="radio-tick" style="left:` + pc(at) + `"></i>`)
+	}
+	for _, f := range d.Figures {
+		b.WriteString(`<i class="radio-tick radio-tick-major" style="left:` + pc(f.At) + `"></i>`)
+		b.WriteString(`<b class="radio-mark" style="left:` + pc(f.At) + `">` + f.Text + `</b>`)
+	}
+	r.marks.Set("innerHTML", b.String())
+	r.moveNeedle(r.playing)
+}
+
+// radioBandUnit is printed after each band's name, as a dial prints it.
+var radioBandUnit = map[radiobrowser.Band]string{radiobrowser.BandFM: " MHz", radiobrowser.BandAM: " kHz"}
+
+// moveNeedle stands the needle over station i, or parks it at the left end
+// of the scale, unlit, for none.
+func (r *radioTuner) moveNeedle(i int) {
+	lit := i >= 0 && i < len(r.dialAt)
+	left := "0%"
+	if lit {
+		left = strconv.FormatFloat(100*r.dialAt[i], 'f', 2, 64) + "%"
+	}
+	r.needle.Get("style").Set("left", left)
+	r.needle.Get("classList").Call("toggle", "lit", lit)
+}
+
+// wireScale lets a hand tune on the dial itself: press or drag along it to
+// move the needle to the nearest station, or turn the wheel over it a
+// station at a time.
+func (r *radioTuner) wireScale() {
+	down := false
+	at := func(e js.Value) {
+		rc := r.scale.Call("getBoundingClientRect")
+		x := (e.Get("clientX").Float() - rc.Get("left").Float()) / rc.Get("width").Float()
+		i := radiobrowser.DialNearest(r.dialAt, x)
+		if i < 0 {
+			return
+		}
+		if strconv.Itoa(i) != r.list.Get("value").String() {
+			r.setQuietly(r.list, strconv.Itoa(i))
+			r.dial(i)
+		}
+	}
+	dom.On(r.scale, "pointerdown", func(_ js.Value, a []js.Value) any {
+		e := a[0]
+		e.Call("preventDefault")
+		r.scale.Call("setPointerCapture", e.Get("pointerId"))
+		down = true
+		at(e)
+		return nil
+	})
+	dom.On(r.scale, "pointermove", func(_ js.Value, a []js.Value) any {
+		if down {
+			at(a[0])
+		}
+		return nil
+	})
+	for _, ev := range []string{"pointerup", "pointercancel"} {
+		dom.On(r.scale, ev, func(js.Value, []js.Value) any { down = false; return nil })
+	}
+	dom.On(r.scale, "wheel", func(_ js.Value, a []js.Value) any {
+		e := a[0]
+		e.Call("preventDefault")
+		if e.Get("deltaY").Float() < 0 {
+			r.turn(-1)
+		} else {
+			r.turn(1)
+		}
+		return nil
+	})
+}
+
+// turn moves the dial by stations, as the wheel does, stopping at the ends.
+func (r *radioTuner) turn(by int) {
+	n := len(r.stations)
+	if n == 0 {
+		return
+	}
+	i, err := strconv.Atoi(r.list.Get("value").String())
+	if err != nil {
+		i = 0
+	}
+	i = min(max(i+by, 0), n-1)
+	r.setQuietly(r.list, strconv.Itoa(i))
+	r.dial(i)
+}
+
+// dial moves the needle to station i and shows its name, and puts it on air
+// once the dial has rested there for radioSettle.
+func (r *radioTuner) dial(i int) {
+	if i < 0 || i >= len(r.stations) {
+		return
+	}
+	r.moveNeedle(i)
+	setDotText(r.now, displayText(r.stations[i].Name))
+	r.say("tuning", "", "tuning")
+	r.dialed++
+	turn := r.dialed
+	go func() {
+		time.Sleep(radioSettle)
+		if turn == r.dialed {
+			r.play(i)
+		}
+	}()
+}
+
+// play puts station i on air.
 func (r *radioTuner) play(i int) {
 	if i < 0 || i >= len(r.stations) {
 		return
 	}
 	r.playing = i
-	r.list.Set("value", strconv.Itoa(i))
+	r.setQuietly(r.list, strconv.Itoa(i))
+	r.moveNeedle(i)
 	r.tune(r.stations[i])
 }
 
 // tune puts s on air, and counts the play with the directory.
 func (r *radioTuner) tune(s radiobrowser.Station) {
 	r.onAir = s
-	r.now.Set("textContent", strings.Join(strings.Fields(s.Name), " "))
-	r.now.Set("title", s.Homepage)
-	r.say("tuning", "")
+	setDotText(r.now, displayText(s.Name))
+	r.now.Set("title", strings.TrimSpace(s.Name+"\n"+s.Homepage))
+	r.say("tuning", "", "tuning")
 	aud.tune(s.URL)
+	r.power.Set("checked", true)
+	r.lightPresets()
 	if s.UUID != "" {
 		// Counted once, not retried: it is a courtesy to the directory.
 		go func() {
@@ -253,6 +689,24 @@ func (r *radioTuner) tune(s radiobrowser.Station) {
 			}
 		}()
 	}
+}
+
+// tuneStation puts s on air, with the dial on its band and the needle on it
+// if the search found it.
+func (r *radioTuner) tuneStation(s radiobrowser.Station) {
+	if b := radiobrowser.BandOf(s); b != r.band && radioHas(r.found, s.URL) {
+		r.band = b
+		r.showBand()
+	}
+	for i, d := range r.stations {
+		if d.URL == s.URL {
+			r.play(i)
+			return
+		}
+	}
+	r.playing = -1
+	r.moveNeedle(-1)
+	r.tune(s)
 }
 
 // linkStation is the station on air as a permalink names it, by directory
@@ -277,21 +731,21 @@ func (r *radioTuner) tuneLinked(uuid string) {
 // it starts on the first click or key if the browser will not start sound
 // before one.
 func (r *radioTuner) tuneLinkedNow(uuid string) {
-	r.say("looking up the linked station", "")
+	r.say("looking up", "looking up the linked station", "tuning")
 	b, err := radioFetch(radiobrowser.ByUUIDPath(uuid))
 	if err != nil {
-		r.say("the directory did not answer: "+err.Error(), "fail")
+		r.say("no directory", "the directory did not answer: "+err.Error(), "fail")
 		return
 	}
 	ss, err := radiobrowser.Stations(b)
 	if err != nil || len(ss) == 0 {
-		r.say("the linked station is no longer in the directory", "fail")
+		r.say("gone", "the linked station is no longer in the directory", "fail")
 		return
 	}
-	r.tune(ss[0])
+	r.tuneStation(ss[0])
 }
 
-// step plays the station by from the one on air, round the list.
+// step seeks the station by from the one on air, round the dial.
 func (r *radioTuner) step(by int) {
 	n := len(r.stations)
 	if n == 0 {
@@ -309,14 +763,33 @@ func (r *radioTuner) step(by int) {
 	r.play(((i+by)%n + n) % n)
 }
 
+// resume is the power switch turned on: the station last on air, or the
+// one the needle stands on.
+func (r *radioTuner) resume() {
+	switch {
+	case aud.tuned != "":
+	case r.onAir.URL != "":
+		r.tuneStation(r.onAir)
+	default:
+		i, err := strconv.Atoi(r.list.Get("value").String())
+		if err != nil || i < 0 || i >= len(r.stations) {
+			r.power.Set("checked", false)
+			return
+		}
+		r.play(i)
+	}
+}
+
 // stop takes the station off air, leaving silence.
 func (r *radioTuner) stop() {
+	r.dialed++ // a dial still settling is not put on air after the power is off
+	r.power.Set("checked", false)
 	if aud.tuned == "" {
 		return
 	}
 	aud.tune("")
-	r.now.Set("textContent", "-")
-	r.say("off", "")
+	r.say("off", "", "")
+	r.lightPresets()
 }
 
 // watch says how the station on air is doing, once a second.
@@ -326,22 +799,111 @@ func (r *radioTuner) watch() {
 	}
 	switch src := aud.source; {
 	case src.Err() != nil:
-		r.say("will not play here: the station does not let other sites read its sound, or is down", "fail")
+		r.say("will not play here", "the station does not let other sites read its sound, or is down", "fail")
 	case src.Ready():
-		r.say(strings.TrimSpace("on air "+radiobrowser.Format(r.onAir)), "on")
+		r.say(strings.TrimSpace("on air "+radiobrowser.Format(r.onAir)), "", "on")
 	}
 }
 
-// say shows msg under the station's name, colored by how: "on", "fail" or
-// neither.
-func (r *radioTuner) say(msg, how string) {
-	if r.status.Get("textContent").String() == msg {
+// say writes msg on the status line under the dial, with detail as its
+// tooltip, and lights the TUNED lamp by how: "on" lit, "tuning" blinking,
+// "fail" or "" dark.
+func (r *radioTuner) say(msg, detail, how string) {
+	if !r.status.Truthy() {
 		return
 	}
-	r.status.Set("textContent", msg)
-	cl := r.status.Get("classList")
-	cl.Call("toggle", "on", how == "on")
-	cl.Call("toggle", "fail", how == "fail")
+	setDotText(r.status, displayText(msg))
+	lightTrios("radio-list") // TUNE's 0 is the power, lit while on air
+	if detail == "" {
+		detail = msg
+	}
+	r.status.Set("title", detail)
+	cl := r.lamp.Get("classList")
+	cl.Call("toggle", "lit", how == "on")
+	cl.Call("toggle", "blink", how == "tuning")
+	r.status.Get("classList").Call("toggle", "fail", how == "fail")
+}
+
+// buildPresets puts the preset keys under the dial: MEM, then one key for
+// each preset. MEM then a key stores the station on air there; a key alone
+// puts its station on air.
+func (r *radioTuner) buildPresets() {
+	key := func(text, doc string) js.Value {
+		k := dom.Doc.Call("createElement", "div")
+		k.Set("className", "rhythm-tab")
+		k.Set("textContent", text)
+		k.Call("setAttribute", "data-doc", doc)
+		r.presets.Call("appendChild", k)
+		return k
+	}
+	mem := key("mem", "radio-mem")
+	mem.Get("classList").Call("add", "radio-mem")
+	dom.On(mem, "click", func(js.Value, []js.Value) any {
+		r.storing = !r.storing && aud.tuned != ""
+		mem.Get("classList").Call("toggle", "down", r.storing)
+		return nil
+	})
+	for i := range radioPresetCount {
+		k := key(strconv.Itoa(i+1), "radio-preset")
+		k.Call("setAttribute", "data-rp", strconv.Itoa(i))
+		dom.On(k, "click", func(js.Value, []js.Value) any {
+			ps := radioPresetsLoad()
+			if r.storing {
+				r.storing = false
+				mem.Get("classList").Call("remove", "down")
+				ps[i] = r.onAir
+				radioPresetsSave(ps)
+				r.lightPresets()
+				return nil
+			}
+			if ps[i].URL != "" {
+				r.tuneStation(ps[i])
+			}
+			return nil
+		})
+	}
+	r.lightPresets()
+	r.lightBands()
+}
+
+// lightPresets holds down the key of the station on air, and names each
+// key's station in its tooltip.
+func (r *radioTuner) lightPresets() {
+	if !r.presets.Truthy() {
+		return
+	}
+	ps := radioPresetsLoad()
+	keys := r.presets.Call("querySelectorAll", "[data-rp]")
+	for i := range keys.Length() {
+		k := keys.Index(i)
+		s := ps[i]
+		title := "empty: MEM, then this key, stores the station on air here"
+		if s.URL != "" {
+			title = radiobrowser.Label(s)
+		}
+		k.Set("title", title)
+		k.Get("classList").Call("toggle", "down", s.URL != "" && aud.tuned != "" && s.URL == r.onAir.URL)
+		k.Get("classList").Call("toggle", "radio-empty", s.URL == "")
+	}
+}
+
+// radioPresetsLoad is the stations stored on the preset keys.
+func radioPresetsLoad() []radiobrowser.Station {
+	ps := make([]radiobrowser.Station, radioPresetCount)
+	if v, ok := lsGet(radioPresetsKey); ok {
+		var kept []radiobrowser.Station
+		if json.Unmarshal([]byte(v), &kept) == nil {
+			copy(ps, kept)
+		}
+	}
+	return ps
+}
+
+// radioPresetsSave keeps the stations on the preset keys.
+func radioPresetsSave(ps []radiobrowser.Station) {
+	if b, err := json.Marshal(ps); err == nil {
+		lsSet(radioPresetsKey, string(b))
+	}
 }
 
 // radioRetries are the pauses before each try after the first. The directory
@@ -373,7 +935,7 @@ func radioFetch(path string) ([]byte, error) {
 	for round := 0; round <= len(radioRetries); round++ {
 		if round > 0 {
 			if aud.tuned == "" {
-				radio.say("the directory is busy, trying again", "")
+				radio.say("directory busy", "the directory is busy, trying again", "tuning")
 			}
 			time.Sleep(radioRetries[round-1])
 		}

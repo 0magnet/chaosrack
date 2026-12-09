@@ -59,8 +59,8 @@ const (
 // than spilling one module into the spare slot at the end of the display
 // modules.
 //
-// RADIO, so the station picker is a bay of its own, under the model it plays
-// into, and not packed into the end of the model row.
+// RADIO, so the tuner is a bay of its own at the head of the auditory half:
+// a station is a signal source, like the generators under it.
 var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true}
 
 // bayLeadModules each start a bay: an instrument wide enough to be one, the
@@ -74,6 +74,7 @@ var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true
 //	the model rows, then the running model's own panels: the instrument first
 //	DISPLAY: the capture monitor and what places and colors the picture
 //	the console
+//	RADIO, the tuner: the first source of sound
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
 //	UTILITY
 //
@@ -86,7 +87,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secRadio, secDisplay, secConsole, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secRadio, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
