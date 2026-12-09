@@ -18,6 +18,7 @@ import (
 func platform(root *cobra.Command) {
 	server.PanelFlags(root.Flags())
 	root.AddCommand(server.Serve(), audiows.Command(), uitool.Command())
+	gioCommandAdd(root)
 }
 
 // rackDialer reaches the rack in a browser tab, for ctl and rack.

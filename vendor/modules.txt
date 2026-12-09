@@ -2,6 +2,10 @@
 ## explicit; go 1.26.0
 charm.land/lipgloss/v2
 charm.land/lipgloss/v2/table
+# gioui.org/shader v1.0.9
+## explicit; go 1.16
+gioui.org/shader
+gioui.org/shader/gio
 # github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
 ## explicit; go 1.26.0
 github.com/0magnet/afero
@@ -35,6 +39,52 @@ github.com/0magnet/desk/panes/hostproto
 github.com/0magnet/desk/panes/hostterm
 github.com/0magnet/desk/panes/term
 github.com/0magnet/desk/panes/viewer
+# github.com/0magnet/gio v0.10.4-0.20261209181235-8b8315401e74
+## explicit; go 1.24.0
+github.com/0magnet/gio/app
+github.com/0magnet/gio/app/internal/ibus
+github.com/0magnet/gio/app/internal/windows
+github.com/0magnet/gio/app/internal/xkb
+github.com/0magnet/gio/f32
+github.com/0magnet/gio/font
+github.com/0magnet/gio/font/gofont
+github.com/0magnet/gio/font/opentype
+github.com/0magnet/gio/gesture
+github.com/0magnet/gio/gpu
+github.com/0magnet/gio/gpu/internal/d3d11
+github.com/0magnet/gio/gpu/internal/driver
+github.com/0magnet/gio/gpu/internal/metal
+github.com/0magnet/gio/gpu/internal/opengl
+github.com/0magnet/gio/gpu/internal/vulkan
+github.com/0magnet/gio/internal/byteslice
+github.com/0magnet/gio/internal/cocoainit
+github.com/0magnet/gio/internal/d3d11
+github.com/0magnet/gio/internal/debug
+github.com/0magnet/gio/internal/egl
+github.com/0magnet/gio/internal/f32
+github.com/0magnet/gio/internal/f32color
+github.com/0magnet/gio/internal/fling
+github.com/0magnet/gio/internal/gl
+github.com/0magnet/gio/internal/ops
+github.com/0magnet/gio/internal/scene
+github.com/0magnet/gio/internal/stroke
+github.com/0magnet/gio/internal/vk
+github.com/0magnet/gio/io/clipboard
+github.com/0magnet/gio/io/event
+github.com/0magnet/gio/io/input
+github.com/0magnet/gio/io/key
+github.com/0magnet/gio/io/pointer
+github.com/0magnet/gio/io/semantic
+github.com/0magnet/gio/io/system
+github.com/0magnet/gio/io/transfer
+github.com/0magnet/gio/layout
+github.com/0magnet/gio/op
+github.com/0magnet/gio/op/clip
+github.com/0magnet/gio/op/paint
+github.com/0magnet/gio/text
+github.com/0magnet/gio/unit
+github.com/0magnet/gio/widget
+github.com/0magnet/gio/widget/material
 # github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5
 ## explicit; go 1.26.7
 github.com/0magnet/glamour
@@ -357,6 +407,21 @@ github.com/go-playground/universal-translator
 # github.com/go-playground/validator/v10 v10.30.6
 ## explicit; go 1.26.0
 github.com/go-playground/validator/v10
+# github.com/go-text/typesetting v0.3.5
+## explicit; go 1.19
+github.com/go-text/typesetting/bidi
+github.com/go-text/typesetting/di
+github.com/go-text/typesetting/font
+github.com/go-text/typesetting/font/cff
+github.com/go-text/typesetting/font/cff/interpreter
+github.com/go-text/typesetting/font/opentype
+github.com/go-text/typesetting/font/opentype/tables
+github.com/go-text/typesetting/fontscan
+github.com/go-text/typesetting/harfbuzz
+github.com/go-text/typesetting/internal/unicodedata
+github.com/go-text/typesetting/language
+github.com/go-text/typesetting/segmenter
+github.com/go-text/typesetting/shaping
 # github.com/goccy/go-json v0.12.0
 ## explicit; go 1.23
 github.com/goccy/go-json
@@ -389,6 +454,9 @@ github.com/goccy/go-yaml/parser
 github.com/goccy/go-yaml/printer
 github.com/goccy/go-yaml/scanner
 github.com/goccy/go-yaml/token
+# github.com/godbus/dbus/v5 v5.2.4
+## explicit; go 1.20
+github.com/godbus/dbus/v5
 # github.com/guptarohit/asciigraph v0.10.0
 ## explicit; go 1.11
 github.com/guptarohit/asciigraph
@@ -589,17 +657,37 @@ golang.org/x/crypto/chacha20poly1305
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
 golang.org/x/crypto/sha3
+# golang.org/x/exp/shiny v0.0.0-20261206190424-7640f1e0f9bf
+## explicit; go 1.26.0
+golang.org/x/exp/shiny/iconvg
+golang.org/x/exp/shiny/iconvg/internal/gradient
+golang.org/x/exp/shiny/materialdesign/icons
 # golang.org/x/image v0.49.0
 ## explicit; go 1.26.0
 golang.org/x/image/bmp
 golang.org/x/image/ccitt
 golang.org/x/image/font
 golang.org/x/image/font/basicfont
+golang.org/x/image/font/gofont/gobold
+golang.org/x/image/font/gofont/gobolditalic
+golang.org/x/image/font/gofont/goitalic
+golang.org/x/image/font/gofont/gomedium
+golang.org/x/image/font/gofont/gomediumitalic
+golang.org/x/image/font/gofont/gomono
+golang.org/x/image/font/gofont/gomonobold
+golang.org/x/image/font/gofont/gomonobolditalic
+golang.org/x/image/font/gofont/gomonoitalic
+golang.org/x/image/font/gofont/goregular
+golang.org/x/image/font/gofont/gosmallcaps
+golang.org/x/image/font/gofont/gosmallcapsitalic
 golang.org/x/image/internal/safemath
+golang.org/x/image/math/f32
+golang.org/x/image/math/f64
 golang.org/x/image/math/fixed
 golang.org/x/image/riff
 golang.org/x/image/tiff
 golang.org/x/image/tiff/lzw
+golang.org/x/image/vector
 golang.org/x/image/vp8
 golang.org/x/image/vp8l
 golang.org/x/image/webp
@@ -629,6 +717,7 @@ golang.org/x/sys/cpu
 golang.org/x/sys/plan9
 golang.org/x/sys/unix
 golang.org/x/sys/windows
+golang.org/x/sys/windows/registry
 # golang.org/x/term v0.49.0
 ## explicit; go 1.26.0
 golang.org/x/term

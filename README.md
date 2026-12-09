@@ -121,6 +121,14 @@ chaosrack serve --audio    # also stream this machine's audio to the page
 
 Or without installing: `go run github.com/0magnet/chaosrack@main serve --audio`.
 
+`chaosrack gio` opens an experimental preview of the panel drawn natively
+with [Gio](https://github.com/0magnet/gio) instead of in a page: the rack's
+dials from the committed catalog, each with its legend, LED ring and readout,
+sweeping on their own. It is not wired to a rack yet. Close the window or
+press Q to quit. It needs cgo, so the release binaries (built with
+`CGO_ENABLED=0`) do not have it; `go install` with a C compiler and the Gio
+libraries for X11 or Wayland does.
+
 Open [127.0.0.1:8080/](http://127.0.0.1:8080/) (Go build) or
 [127.0.0.1:8080/tinygo/](http://127.0.0.1:8080/tinygo/) (TinyGo build).
 
