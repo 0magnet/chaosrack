@@ -375,13 +375,17 @@ func (au *audioModes) showAudioStatus(msg string) {
 }
 
 // tune puts the stream at u on in place of the capture, closing whatever was
-// there; "" leaves silence rather than reopening the microphone.
+// there; "" leaves silence rather than reopening the microphone. Silence is a
+// ready source, so the views draw a quiet signal instead of holding the
+// stream's last frame as they do for a capture still starting.
 func (au *audioModes) tune(u string) {
 	if au.source != nil {
 		au.source.Close()
 	}
-	au.source, au.sourceTried, au.tuned = nil, true, u
-	if u != "" {
-		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
+	au.sourceTried, au.tuned = true, u
+	if u == "" {
+		au.source = &audiosrc.Silence{}
+		return
 	}
+	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
 }
