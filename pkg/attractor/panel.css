@@ -1863,6 +1863,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* The other knobs with a pointer the layer draws: cap and pointer at
    opacity 0, the cap still taking the pointer and its :hover. */
 .panelgl .knob[data-gl]{opacity:0;}
+/* A step knob it draws is at opacity 0 too. The bar of a step knob or a mini
+   turns by a transform and is not displayed at all, so a turn paints nothing. */
+.panelgl .stepknob[data-gl]{opacity:0;}
+.panelgl .stepknob[data-gl]>i,.panelgl .miniknob>.knob[data-gl]>.knob-ptr{display:none;}
 
 /* ═══ 22. Equation and model readouts ═══════════════════════════════════════ */
 /* The Equation module's lines, the running model's system. */

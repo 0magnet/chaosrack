@@ -38,3 +38,26 @@ func TestTheGLLayerPaintsTheRingAsTheStylesheetDoes(t *testing.T) {
 		}
 	}
 }
+
+// The layer draws a step knob's or a mini's bar where the bar's transform
+// turns it about its bottom middle by --a (barLook), and hides the bar it
+// draws so that a turn paints nothing.
+func TestTheGLLayerDrawsTheBarsTheStylesheetTurns(t *testing.T) {
+	css, err := os.ReadFile("panel.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rule := range []string{
+		"transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--a,-135deg));}",
+		"transform:translate(-50%,-100%) rotate(var(--a));transform-origin:50% 100%;",
+		".panelgl .stepknob[data-gl]{opacity:0;}",
+		".panelgl .stepknob[data-gl]>i,.panelgl .miniknob>.knob[data-gl]>.knob-ptr{display:none;}",
+	} {
+		if !strings.Contains(string(css), rule) {
+			t.Errorf("panel.css no longer has %q", rule)
+		}
+	}
+	if !strings.Contains(panelGLSource, `box.querySelectorAll(".stepknob, .miniknob > .knob")`) {
+		t.Error("the layer no longer looks for the step knobs and minis")
+	}
+}

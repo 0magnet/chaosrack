@@ -17,7 +17,7 @@ const panelGLSource = `(function (sheet) {
   // What the layer has done, for a test or a person at the console: frameMs
   // is the time spent in it, and layoutCause the last change that had it
   // measure the panel again.
-  var stats = {measures: 0, draws: 0, sheetUploads: 0, sheetHeight: 0, knobs: 0, turns: 0, displays: 0, texts: 0, sprites: 0, frameMs: 0, layoutCause: ""};
+  var stats = {measures: 0, draws: 0, sheetUploads: 0, sheetHeight: 0, knobs: 0, turns: 0, bars: 0, displays: 0, texts: 0, sprites: 0, frameMs: 0, layoutCause: ""};
   var box = null, canvas = null, gl = null, prog = null, buf = null, tex = null;
   var lost = false, failed = false;
   var entries = [], byDial = new Map(), byKnob = new Map();
@@ -29,9 +29,16 @@ const panelGLSource = `(function (sheet) {
   var hoverKnob = null, hoverFine = null;
   var sprites = new Map(), sheetDirty = true, sheetScale = 0;
   var view = {left: 0, top: 0, w: 0, h: 0, dpr: 1}, extent = {w: 0, h: 0};
-  // A vertex: its place, its place on the sheet, two colors, and four
-  // numbers and a length a pointer is drawn from (quadPointer).
-  var FLOATS = 11, STRIDE = FLOATS * 4;
+  // A vertex: its place, its place on the sheet, two colors, four numbers
+  // and a length a pointer or a bar is drawn from, and what the quad is:
+  // QUAD_SPRITE (a sprite, or a pointer where the length is set), QUAD_BAR
+  // or QUAD_LEGEND.
+  var FLOATS = 12, STRIDE = FLOATS * 4;
+  var QUAD_SPRITE = 0, QUAD_BAR = 1, QUAD_LEGEND = 2;
+  // The mini knobs' legends (legendQuad): a texture of cells, one a knob,
+  // each written when its legend turns, and the canvas it is drawn on.
+  var legendTex = null, legendsMade = "", legendCell = 0, legendCols = 1, legendW = 1, legendH = 1;
+  var legendKeys = [], legendPaper = null;
   var verts = new ArrayBuffer(1 << 16), vf = new Float32Array(verts), vb = new Uint8Array(verts), nverts = 0;
   var probe = null, colorCache = new Map();
 
@@ -213,19 +220,27 @@ const panelGLSource = `(function (sheet) {
     }
     prog = gl.createProgram();
     gl.attachShader(prog, shader(gl.VERTEX_SHADER,
-      "attribute vec2 p; attribute vec2 uv; attribute vec4 c; attribute vec4 g; attribute vec4 q; attribute float l;" +
-      "uniform vec2 view; uniform vec2 sheet;" +
-      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl;" +
+      "attribute vec2 p; attribute vec2 uv; attribute vec4 c; attribute vec4 g; attribute vec4 q; attribute float l; attribute float k;" +
+      "uniform vec2 view; uniform vec2 sheet; uniform vec2 legends;" +
+      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl; varying float vk;" +
       "void main(){ gl_Position = vec4(p.x / view.x * 2.0 - 1.0, 1.0 - p.y / view.y * 2.0, 0.0, 1.0);" +
-      " vuv = uv / sheet; vc = c; vg = g; vq = q; vl = l; }"));
+      " vuv = uv / (k > 1.5 ? legends : sheet); vc = c; vg = g; vq = q; vl = l; vk = k; }"));
     // A quad with a length is a pointer, painted as panel.css paints
     // .knob-ptr, at each pixel's center: vq is the pixel across and along
     // the pointer from the knob's middle, half the bar's width and the
     // glow's, vc the bar's color and vg the glow's at the bar's edge.
+    // A bar is a rounded rectangle: vq is the pixel across and along from
+    // its middle and its half width and length, vl the corners' radius, and
+    // a pixel is covered as far as its center is inside, plus half a pixel.
+    // A legend is a cell of the legends' texture, drawn already turned.
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
-      "precision highp float; uniform sampler2D t;" +
-      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl;" +
+      "precision highp float; uniform sampler2D t; uniform sampler2D legend;" +
+      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl; varying float vk;" +
       "void main(){" +
+      " if (vk > 1.5) { gl_FragColor = texture2D(legend, vuv) * vc; return; }" +
+      " if (vk > 0.5) { vec2 e = abs(vq.xy) - vq.zw + vl;" +
+      "  float sd = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - vl;" +
+      "  gl_FragColor = vc * clamp(0.5 - sd, 0.0, 1.0); return; }" +
       " if (vl <= 0.0) { gl_FragColor = texture2D(t, vuv) * vc; return; }" +
       " if (vq.y < 0.0) discard;" +
       " float r = length(vq.xy), d = abs(vq.x);" +
@@ -250,6 +265,19 @@ const panelGLSource = `(function (sheet) {
     gl.vertexAttribPointer(at("q"), 4, gl.FLOAT, false, STRIDE, 24);
     gl.enableVertexAttribArray(at("l"));
     gl.vertexAttribPointer(at("l"), 1, gl.FLOAT, false, STRIDE, 40);
+    gl.enableVertexAttribArray(at("k"));
+    gl.vertexAttribPointer(at("k"), 1, gl.FLOAT, false, STRIDE, 44);
+    gl.uniform1i(gl.getUniformLocation(prog, "t"), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, "legend"), 1);
+    gl.activeTexture(gl.TEXTURE1);
+    legendTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, legendTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    legendsMade = "";
     tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -339,15 +367,22 @@ const panelGLSource = `(function (sheet) {
       if (!keep.has(entries[n].wrap)) entries[n].wrap.removeAttribute("data-gl");
     entries = out;
     stats.knobs = out.length;
+    // The rest is read with the box's panelgl class taken off, so their
+    // computed style is the page's own and not panel.css's hidden one.
+    box.classList.remove("panelgl");
     turnsMeasure(ox, oy, skin);
+    legendsPlace();
     showsMeasure(ox, oy);
+    box.classList.add("panelgl");
+    var mine = observer.takeRecords().filter(function (r) { return r.target !== box || r.attributeName !== "class"; });
+    if (mine.length) noticed(mine);
     allStateDirty = true;
   }
 
   // The other knobs with a pointer (panel.css, "8. Knobs"): a value knob,
   // a selector and the rings and middles of a stack, each a cap and a
-  // pointer painted at --a. Not the minis, whose pointer is a bar of its
-  // own, nor a knob the bank's family has drawn already.
+  // pointer painted at --a, and then the minis and step knobs, whose
+  // pointer is a bar (barsMeasure). Not a knob the bank's family draws.
   function turnsMeasure(ox, oy, skin) {
     var ks = box.getElementsByClassName("knob"), out = [], keep = new Set(), alphas = new Map();
     byTurn.clear();
@@ -381,10 +416,157 @@ const panelGLSource = `(function (sheet) {
       keep.add(k);
       if (!k.hasAttribute("data-gl")) k.setAttribute("data-gl", "");
     }
+    barsMeasure(ox, oy, skin, out, keep, alphas);
     for (var n = 0; n < turns.length; n++)
       if (!keep.has(turns[n].knob)) turns[n].knob.removeAttribute("data-gl");
     turns = out;
     stats.turns = out.length;
+  }
+
+  // The knobs whose pointer is a bar of its own (panel.css): a step knob,
+  // its bar the <i> in it, and a mini, its bar the pointer's ::before and
+  // its legend the .knob-cap in the pointer, turning with it. They go with
+  // the other knobs in turns, each with its bar and legend.
+  function barsMeasure(ox, oy, skin, out, keep, alphas) {
+    var ks = box.querySelectorAll(".stepknob, .miniknob > .knob");
+    stats.bars = 0;
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i], ptr = k.firstElementChild;
+      if (!ptr || ptr.nextElementSibling || byKnob.has(k)) continue;
+      if (k.classList.contains("stepknob") ? ptr.tagName !== "I" : !ptr.classList.contains("knob-ptr")) continue;
+      var r = k.getBoundingClientRect();
+      if (r.width < 1 || !k.offsetWidth || ptr.offsetParent !== k) continue;
+      var p = k.parentElement;
+      if (p.checkVisibility && !p.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
+      var ks2 = win.getComputedStyle(k);
+      if (ks2.visibility !== "visible" || ks2.transform !== "none") continue;
+      var kw = boxWidth(k), bar = barLook(ptr), alpha = chainAlpha(p, alphas);
+      if (!bar || !(alpha > 0)) continue;
+      var legend = null, cap = ptr.firstElementChild;
+      if (cap) {
+        if (cap.nextElementSibling || !cap.classList.contains("knob-cap") || !(legend = legendLook(ptr, cap))) continue;
+      }
+      var s = r.width / kw;
+      var kind = [k.className.replace(/\s*knob-grab\b/, ""), ks2.backgroundImage, ks2.backgroundColor, ks2.borderTopWidth, ks2.borderTopColor, ks2.boxShadow].join("|");
+      var at = pivotSnapped(k, r.left + (parseFloat(ks2.borderLeftWidth) + bar.left) * s, r.top + (parseFloat(ks2.borderTopWidth) + bar.top) * s);
+      if (!at) continue;
+      bar.color = scaled(bar.color, alpha);
+      var e = {knob: k, ptr: ptr, wrap: k, scale: s, skin: skin, kind: kind, tint: scaled(WHITE, alpha),
+        x: r.left + r.width / 2 - ox, y: r.top + r.height / 2 - oy, w: kw, bar: bar, legend: legend, angle: 0,
+        px: at.x - ox, py: at.y - oy};
+      turnAngle(e);
+      out.push(e);
+      byTurn.set(k, e); byTurn.set(ptr, e);
+      keep.add(k);
+      stats.bars++;
+      if (!k.hasAttribute("data-gl")) k.setAttribute("data-gl", "");
+    }
+  }
+
+  // barLook is how a pointer whose box turns by a transform is painted, from
+  // its computed style, or null for one the layer does not draw. The box is
+  // turned about its bottom middle by translate(-50%,-100%) rotate(--a), so
+  // that point stays at its left and top, which are the pivot. Its bar is
+  // the box itself where the box has a background, or its ::before.
+  function barLook(ptr) {
+    var cs = win.getComputedStyle(ptr);
+    if (cs.position !== "absolute" || !plainBox(cs) || cs.backgroundImage !== "none") return null;
+    var w = parseFloat(cs.width), h = parseFloat(cs.height), origin = cs.transformOrigin.split(" ").map(parseFloat);
+    if (!(w > 0) || !(h > 0) || Math.abs(origin[0] - w / 2) > 0.01 || Math.abs(origin[1] - h) > 0.01) return null;
+    var m = /^matrix\(([^)]*)\)$/.exec(cs.transform);
+    if (!m) return null;
+    var n = m[1].split(",").map(Number);
+    if (Math.abs(n[4] + w / 2) > 0.01 || Math.abs(n[5] + h) > 0.01 || Math.abs(n[0] - n[3]) > 1e-4 || Math.abs(n[1] + n[2]) > 1e-4 ||
+        Math.abs(Math.hypot(n[0], n[1]) - 1) > 1e-4) return null;
+    var after = win.getComputedStyle(ptr, "::after").content;
+    if (after !== "none" && after !== "normal") return null;
+    var before = win.getComputedStyle(ptr, "::before"), x0, y0, bw, bh, from;
+    if (rgba(cs.backgroundColor)[3] > 0) {
+      if (before.content !== "none" && before.content !== "normal") return null;
+      x0 = 0; y0 = 0; bw = w; bh = h; from = cs;
+    } else {
+      if (before.content === "none" || before.content === "normal" || before.position !== "absolute" || before.transform !== "none" ||
+          !plainBox(before) || before.backgroundImage !== "none") return null;
+      x0 = parseFloat(before.left); y0 = parseFloat(before.top); bw = parseFloat(before.width); bh = parseFloat(before.height);
+      from = before;
+    }
+    var radius, color = rgba(from.backgroundColor);
+    if (!(bw > 0) || !(bh > 0) || isNaN(x0 + y0) || !(color[3] > 0)) return null;
+    // Blink paints the box with its edges on whole layout pixels, which are
+    // device pixels before any scale: 1.5 by 6.3 is painted 2 by 6.
+    var d = win.devicePixelRatio || 1, snap = function (v) { return Math.round(v * d) / d; };
+    var sx = snap(x0), sy = snap(y0), sw = snap(x0 + bw) - sx, sh = snap(y0 + bh) - sy;
+    radius = cornerRadius(from, sw, sh);
+    if (!(sw > 0) || !(sh > 0) || radius < 0) return null;
+    // In the pointer's own frame: across from the pivot, and out from it.
+    return {left: parseFloat(cs.left), top: parseFloat(cs.top), rest: Math.atan2(n[1], n[0]),
+      u: sx + sw / 2 - w / 2, v: h - sy - sh / 2, hu: sw / 2, hv: sh / 2, radius: radius, color: color};
+  }
+
+  // pivotSnapped is where Blink puts the pivot of a turned box at x, y on
+  // the screen: on a whole layout pixel of the nearest space that is scaled
+  // and not only moved, or of the box's content. A turned box keeps no
+  // fraction of a pixel. Null in a space that is turned or skewed.
+  function pivotSnapped(el, x, y) {
+    var ox, oy, s = 1;
+    for (var a = el.parentElement; a && a !== box; a = a.parentElement) {
+      var m = /^matrix\(([^)]*)\)$/.exec(win.getComputedStyle(a).transform);
+      if (!m) continue;
+      var n = m[1].split(",").map(Number);
+      if (n[0] === 1 && n[1] === 0 && n[2] === 0 && n[3] === 1) continue;
+      if (n[1] !== 0 || n[2] !== 0 || n[0] !== n[3] || !(n[0] > 0)) return null;
+      var r = a.getBoundingClientRect();
+      ox = r.left; oy = r.top; s = r.width / boxWidth(a);
+      break;
+    }
+    if (ox === undefined) {
+      var b = box.getBoundingClientRect();
+      ox = b.left + box.clientLeft - box.scrollLeft; oy = b.top + box.clientTop - box.scrollTop;
+    }
+    var d = win.devicePixelRatio || 1;
+    // Layout is in 64ths of a pixel, and a pivot on a half rounds up.
+    var whole = function (v) { return Math.round(Math.round(v * 64) / 64); };
+    return {x: ox + whole((x - ox) / s * d) / d * s, y: oy + whole((y - oy) / s * d) / d * s};
+  }
+
+  // plainBox is whether a box paints nothing but its background: no
+  // border, shadow, filter, mask, or opacity of its own.
+  function plainBox(cs) {
+    return cs.display !== "none" && cs.visibility === "visible" && cs.opacity === "1" && cs.filter === "none" &&
+      cs.boxShadow === "none" && (cs.maskImage || cs.webkitMaskImage || "none") === "none" &&
+      parseFloat(cs.borderTopWidth) === 0 && parseFloat(cs.borderRightWidth) === 0 &&
+      parseFloat(cs.borderBottomWidth) === 0 && parseFloat(cs.borderLeftWidth) === 0;
+  }
+
+  // cornerRadius is the radius of a w by h box's corners where all four are
+  // the same circle, cut down as CSS cuts radii that do not fit (CSS
+  // Backgrounds 3, 5.5), or -1 for corners the layer does not draw.
+  function cornerRadius(cs, w, h) {
+    var cs4 = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius];
+    for (var i = 1; i < 4; i++) if (cs4[i] !== cs4[0]) return -1;
+    if (!/^[\d.]+px$/.test(cs4[0])) return -1;
+    var r = parseFloat(cs4[0]);
+    return r > 0 ? r * Math.min(1, w / (2 * r), h / (2 * r)) : 0;
+  }
+
+  // legendLook is a mini's legend from its computed style: one line of
+  // text, its box centered on its left and top in the pointer, or null for
+  // one the layer does not draw.
+  function legendLook(ptr, cap) {
+    var cs = win.getComputedStyle(cap), pc = win.getComputedStyle(ptr);
+    if (cs.position !== "absolute" || !plainBox(cs) || cs.backgroundImage !== "none" || rgba(cs.backgroundColor)[3] !== 0 ||
+        cs.textShadow !== "none" || cs.letterSpacing !== "normal" || cs.textTransform !== "none" || cs.fontStretch !== "100%" ||
+        cs.webkitTextStrokeWidth !== "0px" || cap.children.length) return null;
+    var w = parseFloat(cs.width), h = parseFloat(cs.height), lh = parseFloat(cs.lineHeight), size = parseFloat(cs.fontSize);
+    var m = /^matrix\(([^)]*)\)$/.exec(cs.transform);
+    if (!m || !(w > 0) || !(h > 0) || !(lh > 0) || Math.abs(h - lh) > 0.01 || parseFloat(cs.paddingTop) || parseFloat(cs.paddingLeft)) return null;
+    var n = m[1].split(",").map(Number);
+    if (n[0] !== 1 || n[1] !== 0 || n[2] !== 0 || n[3] !== 1 || Math.abs(n[4] + w / 2) > 0.01 || Math.abs(n[5] + h / 2) > 0.01) return null;
+    var text = cap.textContent;
+    if (!text || /\s/.test(text)) return null;
+    var left = parseFloat(cs.left), top = parseFloat(cs.top), pw = parseFloat(pc.width), ph = parseFloat(pc.height);
+    return {text: text, font: [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(" "), color: cs.color,
+      w: w, h: h, lineHeight: lh, size: size, u: left - pw / 2, v: ph - top};
   }
 
   // pointerLook is a pointer's lengths and colors from its computed style:
@@ -400,9 +582,11 @@ const panelGLSource = `(function (sheet) {
     return {length: side / 2 - pg, width: pw, glow: pg, bar: rgba(col), halo: scaled(rgba(glow), 0.55)};
   }
 
-  // turnAngle reads where a pointer points, from the --a its turns set.
+  // turnAngle reads where a pointer points, from the --a its turns set. A
+  // bar never turned points where its transform did when it was measured.
   function turnAngle(e) {
     var a = parseFloat(e.ptr.style.getPropertyValue("--a"));
+    if (isNaN(a) && e.bar) { e.angle = e.bar.rest; return; }
     if (isNaN(a)) a = parseFloat(win.getComputedStyle(e.ptr).getPropertyValue("--a")) || 0;
     e.angle = a * Math.PI / 180;
   }
@@ -420,6 +604,13 @@ const panelGLSource = `(function (sheet) {
       e.dom = true;
       return;
     }
+    var b = e.bar;
+    if (b) {
+      var cs = Math.cos(e.angle), sn = Math.sin(e.angle), px = (e.px - x0) * dpr, py = (e.py - y0) * dpr;
+      quadBar(px, py, cs, sn, b.u * scale, b.v * scale, b.hu * scale, b.hv * scale, b.radius * scale, b.color);
+      if (e.legend) legendQuad(e, px, py, cs, sn, scale);
+      return;
+    }
     var l = e.look;
     if (l.none) return;
     quadPointer(x, y, e.angle, l.length * scale, l.width / 2 * scale, l.glow * scale, l.bar, l.halo);
@@ -434,9 +625,6 @@ const panelGLSource = `(function (sheet) {
     var wins = box.getElementsByClassName("dmdwin"), out = [], keep = new Set(), alphas = new Map();
     var old = byWin;
     byWin = new Map();
-    // The style is read with the box's panelgl class taken off, so the
-    // paths' colors are the page's own and not panel.css's clear ones.
-    box.classList.remove("panelgl");
     for (var i = 0; i < wins.length; i++) {
       var w = wins[i], svg = w.firstElementChild;
       if (!svg || svg.nextElementSibling || !svg.classList.contains("dmd")) continue;
@@ -461,9 +649,6 @@ const panelGLSource = `(function (sheet) {
       keep.add(w);
       if (!w.hasAttribute("data-gl")) w.setAttribute("data-gl", "");
     }
-    box.classList.add("panelgl");
-    var mine = observer.takeRecords().filter(function (r) { return r.target !== box || r.attributeName !== "class"; });
-    if (mine.length) noticed(mine);
     var gone = [];
     for (var k = 0; k < shows.length; k++) if (!keep.has(shows[k].win)) gone.push(shows[k]);
     showsRelease(gone);
@@ -723,8 +908,9 @@ const panelGLSource = `(function (sheet) {
   }
 
   // quadRect adds the w by h rectangle of the sheet at u, v with its top
-  // left at x, y, tinted c.
-  function quadRect(x, y, w, h, u, v, c) {
+  // left at x, y, tinted c, from the legends' texture where kind is
+  // QUAD_LEGEND.
+  function quadRect(x, y, w, h, u, v, c, kind) {
     room();
     var xs = [x, x + w, x, x + w, x, x + w], ys = [y, y, y + h, y, y + h, y + h];
     var us = [u, u + w, u, u + w, u, u + w], vs = [v, v, v + h, v, v + h, v + h];
@@ -733,7 +919,7 @@ const panelGLSource = `(function (sheet) {
       vf[f] = xs[i]; vf[f + 1] = ys[i]; vf[f + 2] = us[i]; vf[f + 3] = vs[i];
       var bi = f * 4 + 16;
       vb[bi] = c[0]; vb[bi + 1] = c[1]; vb[bi + 2] = c[2]; vb[bi + 3] = c[3];
-      vf[f + 10] = 0;
+      vf[f + 10] = 0; vf[f + 11] = kind || QUAD_SPRITE;
       nverts++;
     }
   }
@@ -762,8 +948,95 @@ const panelGLSource = `(function (sheet) {
       vb[bi] = bar[0]; vb[bi + 1] = bar[1]; vb[bi + 2] = bar[2]; vb[bi + 3] = bar[3];
       vb[bi + 4] = halo[0]; vb[bi + 5] = halo[1]; vb[bi + 6] = halo[2]; vb[bi + 7] = halo[3];
       vf[f + 6] = cx[i]; vf[f + 7] = -cy[i]; vf[f + 8] = half; vf[f + 9] = glow; vf[f + 10] = length;
+      vf[f + 11] = QUAD_SPRITE;
       nverts++;
     }
+  }
+
+  // quadBar adds a bar turned about the pivot x, y by the angle whose
+  // cosine and sine are cs and sn, clockwise from straight up. Its middle
+  // is u across and v out from the pivot, it is 2 hu wide and 2 hv long
+  // with corners of radius r, all in device pixels, and colored c.
+  function quadBar(x, y, cs, sn, u, v, hu, hv, r, c) {
+    room();
+    var pu = hu + 1, pv = hv + 1;
+    var lu = [-pu, pu, -pu, pu, -pu, pu], lv = [pv, pv, -pv, pv, -pv, -pv];
+    for (var i = 0; i < 6; i++) {
+      var f = nverts * FLOATS, a = u + lu[i], b = v + lv[i];
+      vf[f] = x + a * cs + b * sn; vf[f + 1] = y + a * sn - b * cs;
+      vf[f + 2] = 0; vf[f + 3] = 0;
+      var bi = f * 4 + 16;
+      vb[bi] = c[0]; vb[bi + 1] = c[1]; vb[bi + 2] = c[2]; vb[bi + 3] = c[3];
+      vb[bi + 4] = vb[bi + 5] = vb[bi + 6] = vb[bi + 7] = 0;
+      vf[f + 6] = lu[i]; vf[f + 7] = lv[i]; vf[f + 8] = hu; vf[f + 9] = hv; vf[f + 10] = r;
+      vf[f + 11] = QUAD_BAR;
+      nverts++;
+    }
+  }
+
+  // legendsPlace sizes the legends' texture for the knobs that have one:
+  // a square cell each, wide enough for its legend at any angle.
+  function legendsPlace() {
+    var n = 0, cell = 0, dpr = win.devicePixelRatio || 1;
+    for (var i = 0; i < turns.length; i++) {
+      var e = turns[i], g = e.legend;
+      if (!g) continue;
+      e.slot = n++;
+      var reach = Math.hypot(Math.max(g.w, g.size), Math.max(g.h, g.size)) / 2;
+      cell = Math.max(cell, 2 * Math.ceil(reach * e.scale * dpr + 2));
+    }
+    legendCell = cell;
+    legendCols = cell ? Math.max(1, Math.floor(2048 / cell)) : 1;
+    legendW = n ? Math.min(n, legendCols) * cell : 1;
+    legendH = n ? Math.ceil(n / legendCols) * cell : 1;
+    legendKeys = [];
+  }
+
+  // legendQuad draws a mini knob's legend, which turns with its pointer
+  // about the pivot x, y. The browser's own text is drawn turned into the
+  // knob's cell, again only when the angle or the pixel phase changes, so
+  // it is copied to the screen pixel for pixel and never resampled.
+  function legendQuad(e, x, y, cs, sn, scale) {
+    var g = e.legend, cell = legendCell;
+    var cx = x + (g.u * cs + g.v * sn) * scale, cy = y + (g.u * sn - g.v * cs) * scale;
+    var bx = Math.floor(cx), by = Math.floor(cy);
+    var fx = Math.round((cx - bx) * 64) / 64, fy = Math.round((cy - by) * 64) / 64;
+    var sx = (e.slot % legendCols) * cell, sy = Math.floor(e.slot / legendCols) * cell;
+    var key = g.text + "|" + g.font + "|" + g.color + "|" + e.angle.toFixed(5) + "|" + fx + "|" + fy + "|" + scale.toFixed(4);
+    if (legendKeys[e.slot] !== key) {
+      legendKeys[e.slot] = key;
+      if (!legendPaper) legendPaper = doc.createElement("canvas");
+      if (legendPaper.width !== cell) { legendPaper.width = cell; legendPaper.height = cell; }
+      var c = legendPaper.getContext("2d");
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, cell, cell);
+      c.setTransform(scale * cs, scale * sn, -scale * sn, scale * cs, cell / 2 + fx, cell / 2 + fy);
+      c.font = g.font; c.fillStyle = g.color; c.textAlign = "left"; c.textBaseline = "alphabetic";
+      // The line box's baseline: half the leading, then the ascent.
+      var m = c.measureText(g.text);
+      var base = (g.lineHeight - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+      c.fillText(g.text, -g.w / 2, -g.h / 2 + base);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, sx, sy, gl.RGBA, gl.UNSIGNED_BYTE, legendPaper);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    quadRect(bx - cell / 2, by - cell / 2, cell, cell, sx, sy, e.tint, QUAD_LEGEND);
+  }
+
+  // legendsMake gives the legends' texture the size legendsPlace asked
+  // for, blank, before the first legend is drawn into it.
+  function legendsMake() {
+    var size = legendW + "x" + legendH;
+    if (legendsMade === size) return;
+    legendsMade = size;
+    legendKeys = [];
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, legendTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, legendW, legendH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform2f(gl.getUniformLocation(prog, "legends"), legendW, legendH);
   }
 
   function place() {
@@ -813,6 +1086,7 @@ const panelGLSource = `(function (sheet) {
       sheet.reset(); sprites.clear(); sheetScale = scale0; sheetDirty = true;
     }
     nverts = 0;
+    legendsMake();
     var x0 = view.left, y0 = view.top, vw = view.w, vh = view.h;
     if (shows.length) {
       var b = box.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
@@ -858,6 +1132,8 @@ const panelGLSource = `(function (sheet) {
   }
 
   win.addEventListener("resize", function () { layoutDirty = true; ask(); });
+  // A legend drawn before its font loaded is drawn again in it.
+  if (doc.fonts) doc.fonts.addEventListener("loadingdone", function () { legendKeys = []; layoutDirty = true; ask(); });
   // A page zoom or a move to another screen changes the ratio and not
   // always the window's size.
   (function watchRatio() {
