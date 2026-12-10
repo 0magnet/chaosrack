@@ -82,13 +82,22 @@ func InRegion(it *rackpic.Item, r [4]float64) bool {
 	return x >= r[0] && x <= r[0]+r[2] && y >= r[1] && y <= r[1]+r[3]
 }
 
-var embedded = sync.OnceValues(func() (*Catalog, error) {
-	return Decode(bytes.NewReader(data))
-})
+// embeddedOnce guards embedded and errEmbedded, decoded on the first Load.
+// A sync.Once and not a package-level sync.OnceValues: the latter is made
+// at init, which kept data in every binary importing this package, used or
+// not (1.4 MB of the page's wasm, which imports it through panelatlas).
+var (
+	embeddedOnce sync.Once
+	embedded     *Catalog
+	errEmbedded  error
+)
 
 // Load is the catalog built into this binary. It is shared: a caller that
 // changes it changes it for every other.
-func Load() (*Catalog, error) { return embedded() }
+func Load() (*Catalog, error) {
+	embeddedOnce.Do(func() { embedded, errEmbedded = Decode(bytes.NewReader(data)) })
+	return embedded, errEmbedded
+}
 
 // Decode reads a catalog written by Encode.
 func Decode(r io.Reader) (*Catalog, error) {
