@@ -5,7 +5,9 @@ package attractor
 // panel.css to each other.
 const panelGLSource = `(function (sheet) {
   var doc = globalThis.document, win = globalThis.window;
-  if (!doc || !win || /[?&]panelgl=off\b/.test(win.location.search)) return null;
+  // The parts catalog (parts_js.go) copies the elements with their computed
+  // style, so its page is left to the browser.
+  if (!doc || !win || /[?&](panelgl=off|parts)\b/.test(win.location.search)) return null;
   var KNOBS = ":is(.dmdcell,.ledsel,.ledring) .knob.knobb";
   // panel.css: the ring's dark rule, the lit and under colors and their
   // fallbacks, the inset band and the glow. panelgl_test.go holds the

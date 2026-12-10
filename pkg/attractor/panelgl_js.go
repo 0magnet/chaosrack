@@ -28,7 +28,8 @@ import (
 // The JavaScript measures and draws, as fastdom_js.go's passes do, and Go
 // draws the sprites. Nothing is drawn until something changes.
 //
-// ?panelgl=off in the page's address leaves the knobs to the browser.
+// ?panelgl=off in the page's address leaves the knobs to the browser, and so
+// does ?parts, the parts catalog.
 
 // panelGLSheet is the sprites the layer draws from, built as it asks.
 var panelGLSheet = panelatlas.SheetNew()
