@@ -127,6 +127,12 @@ function snap(e) {
   return c;
 }
 
+// rackRoot is the rack the catalog reads: since 8620cf6d it is the frame laid
+// over the panel's terminal, and #controls-panel holds none of its parts.
+function rackRoot() {
+  return document.querySelector('.modules.rack-frame') || document.getElementById('controls-panel') || document.body;
+}
+
 // Positions, not parts: every module, cell and switch by a name that does
 // not change with the model (its id, or its module and legend), and the
 // models it is on the panel for. A part the catalog counts once can still
@@ -144,7 +150,7 @@ function posName(e) {
   return t ? mod + ' / ' + t : null;
 }
 function positions(model) {
-  var root = document.getElementById('controls-panel') || document.body;
+  var root = rackRoot();
   [].forEach.call(root.querySelectorAll('.sect, .pcell, .punit, .swline'), function (e) {
     if (e.closest('.catbank, .cathead, .pu, #params, #model-readouts, #parts-cat')) return;
     var n = posName(e);
@@ -154,7 +160,7 @@ function positions(model) {
   });
 }
 function harvest(model) {
-  var root = document.getElementById('controls-panel') || document.body;
+  var root = rackRoot();
   KINDS.forEach(function (k) {
     [].forEach.call(root.querySelectorAll(k[2]), function (e) {
       if (!vis(e)) return;
