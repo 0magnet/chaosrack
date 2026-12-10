@@ -67,8 +67,13 @@ const panelGLSource = `(function (sheet) {
         continue;
       }
       var cl = t.classList;
-      if (r.attributeName === "data-lit" || r.attributeName === "data-under" ||
-          (r.attributeName === "style" && cl && cl.contains("value-dial"))) {
+      if (r.attributeName === "data-lit" || r.attributeName === "data-under") {
+        stateDirty.add(t);
+        continue;
+      }
+      if (r.attributeName === "style" && cl && cl.contains("value-dial")) {
+        var d = byDial.get(t);
+        if (d) d.recolor = true;
         stateDirty.add(t);
         continue;
       }
@@ -78,6 +83,8 @@ const panelGLSource = `(function (sheet) {
         continue;
       }
       if (cl && r.attributeName === "class" && (cl.contains("knob") || cl.contains("knob-fine"))) {
+        var kn = byKnob.get(t);
+        if (kn) kn.recolor = true;
         stateDirty.add(t);
         continue;
       }
@@ -606,9 +613,14 @@ const panelGLSource = `(function (sheet) {
       mark(under, 2);
       mark(lit, 1);
     }
+    e.lit = st;
+    // Reading the colors is most of the cost of a redraw, and only a
+    // change to the dial's or the knob's style or class, or a measure, can
+    // change them: an LED lighting changes data-lit.
+    if (e.colors && !e.recolor) return;
+    e.recolor = false;
     var cs = win.getComputedStyle(e.dial);
     var col = cssVar(cs, "--led-col", DEFAULTS["--led-col"]), glow = cssVar(cs, "--led-glow", DEFAULTS["--led-glow"]);
-    e.lit = st;
     e.colors = {
       bg: rgba(cssVar(cs, "--led-bg", DEFAULTS["--led-bg"])), bd: rgba(cssVar(cs, "--led-bd", DEFAULTS["--led-bd"])),
       col: rgba(cssVar(cs, "--lap-col", col)), glow: rgba(cssVar(cs, "--lap-glow", glow)),
