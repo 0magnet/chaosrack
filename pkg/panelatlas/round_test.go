@@ -206,3 +206,35 @@ func TestASheetKeepsEverySpriteWhereItSaid(t *testing.T) {
 		}
 	}
 }
+
+// A character's masks: its lit dots where the font lights them, its dark
+// dots everywhere else, and the glow only round the lit ones.
+func TestADotGlyphLightsTheFontsDots(t *testing.T) {
+	const pitch = 10
+	m := DotGlyph{Rune: '1', Pitch: pitch, GlowDeviation: 0.1}.Draw(1, 0, 0)
+	if m.Blank {
+		t.Fatal("'1' drawn blank")
+	}
+	at := func(img *image.RGBA, col, row int) uint8 {
+		x, y := m.Margin+col*pitch+pitch/2, m.Margin+row*pitch+pitch/2
+		return img.Pix[img.PixOffset(x, y)+3]
+	}
+	// '1' is 00100 on its first row.
+	if at(m.Lit, 2, 0) != 255 || at(m.Dark, 2, 0) != 0 {
+		t.Errorf("the lit dot: lit %d, dark %d", at(m.Lit, 2, 0), at(m.Dark, 2, 0))
+	}
+	if at(m.Lit, 0, 0) != 0 || at(m.Dark, 0, 0) != 255 {
+		t.Errorf("a dark dot: lit %d, dark %d", at(m.Lit, 0, 0), at(m.Dark, 0, 0))
+	}
+	beside := m.Glow.Pix[m.Glow.PixOffset(m.Margin+2*pitch, m.Margin+pitch/2)+3]
+	if beside == 0 || at(m.Glow, 0, 6) != 0 {
+		t.Errorf("the glow: beside a lit dot %d, far from one %d", beside, at(m.Glow, 0, 6))
+	}
+	// Between two dots, nothing.
+	if v := m.Dark.Pix[m.Dark.PixOffset(m.Margin+pitch, m.Margin+pitch/2)+3]; v != 0 {
+		t.Errorf("the gap between dots is %d", v)
+	}
+	if !(DotGlyph{Rune: ' ', Pitch: pitch}.Draw(1, 0, 0).Blank) {
+		t.Error("a space is not blank")
+	}
+}

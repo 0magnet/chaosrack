@@ -458,6 +458,9 @@ func mirrorReadout(in js.Value) {
 // its dots on the first write, so code that looked it up by id before then
 // still holds the display.
 func setDotText(win js.Value, text string) {
+	if panelGLWrote(win, text) {
+		return
+	}
 	n := bankChars
 	if c, err := strconv.Atoi(win.Call("getAttribute", "data-chars").String()); err == nil && c > 0 {
 		n = c

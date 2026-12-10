@@ -1855,6 +1855,11 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    hidden in this family anyway. */
 .panelgl [data-gl]>.knob.knobb{opacity:0;}
 .panelgl [data-gl]>.value-dial{content-visibility:hidden;}
+/* A dot display the layer draws keeps its window and paints its dots clear,
+   their paths unwritten until the layer hands the display back. Clear and
+   not hidden: with nothing of the SVG painted, Blink drew the window's
+   border off the pixel grid. */
+.panelgl .dmdwin[data-gl]>.dmd>path{fill:transparent;filter:none;}
 
 /* ═══ 22. Equation and model readouts ═══════════════════════════════════════ */
 /* The Equation module's lines, the running model's system. */

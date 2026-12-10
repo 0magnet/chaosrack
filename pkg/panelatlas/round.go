@@ -52,44 +52,7 @@ func (g roundGrid) discCoverage(r, dx, dy float64) []float64 {
 // deviation is half of it (CSS Backgrounds 3 §7.2). Past the grid's edge m
 // is taken to go on as its edge pixels are.
 func (g roundGrid) blurred(m []float64, blurCSS float64) []float64 {
-	sigma := blurCSS / 2 * g.scale
-	if sigma < 0.05 {
-		return m
-	}
-	radius := int(math.Ceil(3 * sigma))
-	kernel := make([]float64, 2*radius+1)
-	var sum float64
-	for i := range kernel {
-		d := float64(i - radius)
-		kernel[i] = math.Exp(-d * d / (2 * sigma * sigma))
-		sum += kernel[i]
-	}
-	for i := range kernel {
-		kernel[i] /= sum
-	}
-	n := g.side
-	clamp := func(v int) int { return max(0, min(n-1, v)) }
-	tmp := make([]float64, n*n)
-	for y := range n {
-		for x := range n {
-			var v float64
-			for k, w := range kernel {
-				v += w * m[y*n+clamp(x+k-radius)]
-			}
-			tmp[y*n+x] = v
-		}
-	}
-	out := make([]float64, n*n)
-	for y := range n {
-		for x := range n {
-			var v float64
-			for k, w := range kernel {
-				v += w * tmp[clamp(y+k-radius)*n+x]
-			}
-			out[y*n+x] = v
-		}
-	}
-	return out
+	return gaussianBlur(m, g.side, g.side, blurCSS/2*g.scale)
 }
 
 // paintLayer lays color, scaled by mask, over dst.

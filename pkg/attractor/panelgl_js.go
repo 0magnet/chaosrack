@@ -65,6 +65,23 @@ func panelGLStart() {
 		}
 		return js.ValueOf(out)
 	}))
+	sheet.Set("glyph", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		r := ' '
+		for _, c := range a[3].String() {
+			r = c
+			break
+		}
+		m := panelatlas.DotGlyph{Rune: r, Pitch: a[4].Float(), GlowDeviation: a[5].Float()}.Draw(a[0].Float(), a[1].Float(), a[2].Float())
+		var out []any
+		for _, img := range []*image.RGBA{m.Lit, m.Glow, m.Dark} {
+			out = panelGLRect(out, panelGLSheet.Add(img))
+		}
+		return js.ValueOf(append(out, m.Margin, m.Blank))
+	}))
+	sheet.Set("dotPaths", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		lit, dark := dotPaths(a[0].String(), a[1].Bool(), a[2].Int())
+		return js.ValueOf([]any{lit, dark})
+	}))
 	sheet.Set("pixels", js.FuncOf(func(js.Value, []js.Value) any {
 		img := panelGLSheet.Image
 		h := max(1, panelGLSheet.Height())
@@ -83,4 +100,17 @@ func panelGLStart() {
 	}))
 	layer := js.Global().Call("eval", panelGLSource).Invoke(sheet)
 	js.Global().Set("chaosrackPanelGL", layer)
+	if layer.Truthy() {
+		panelGLText = layer.Get("text")
+	}
+}
+
+// panelGLText hands a dot display's words to the layer, which answers
+// whether it draws that display. Undefined until the layer starts.
+var panelGLText js.Value
+
+// panelGLWrote is whether the layer took text for display win: one call
+// across, where writing the paths was eight and a restyle.
+func panelGLWrote(win js.Value, text string) bool {
+	return panelGLText.Truthy() && panelGLText.Invoke(win, text).Bool()
 }
