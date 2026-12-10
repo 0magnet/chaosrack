@@ -845,7 +845,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    times finer or coarser per detent. Beside the field rather than under it,
    so a cell is no taller for having one. */
 .stepknob{display:inline-block;vertical-align:middle;width:calc(15px*var(--kscale,1));height:calc(15px*var(--kscale,1));border-radius:50%;background:radial-gradient(circle at 38% 32%,#7a828a,#3a4148 55%,#1c2126);box-shadow:0 1px 2px rgba(0,0,0,0.8),inset 0 0 0 1px rgba(0,0,0,0.6);cursor:ns-resize;touch-action:none;}
-.stepknob>i{position:absolute;left:50%;top:50%;width:calc(1.5px*var(--kscale,1));height:42%;background:#e6e9ec;border-radius:1px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(-135deg);}
+.stepknob>i{position:absolute;left:50%;top:50%;width:calc(1.5px*var(--kscale,1));height:42%;background:#e6e9ec;border-radius:1px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--a,-135deg));}
 
 /* ═══ 9. Switches and buttons ══════════════════════════════════════════════ */
 .ctrl-btn{background:#333;color:#ccc;border:1px solid #555;cursor:pointer;font-family:'B612 Mono',monospace;}
