@@ -133,6 +133,8 @@ type Atlas struct {
 	readoutWindow image.Rectangle
 	legendGlyphs  map[rune]image.Rectangle
 	readoutGlyphs map[rune]image.Rectangle
+	buttons       [2]image.Rectangle // off, on
+	pins          [2]image.Rectangle // off, on
 	shelf         shelf
 }
 
@@ -167,7 +169,8 @@ func (a *Atlas) place(w, h float64, shade shader) image.Rectangle {
 
 // AtlasMake draws every sprite the panel needs at scale: a knob for each
 // whole degree, a ring for each count of LEDs lit, the two windows, and the
-// lit dots of every character the legends and readouts say.
+// lit dots of every character the legends say and of printable ASCII, and
+// the parts.go places: a push button and a pin's lamp, dark and lit.
 func AtlasMake(scale float64, controls []Control) *Atlas {
 	a := &Atlas{
 		Scale:         scale,
@@ -185,15 +188,11 @@ func AtlasMake(scale float64, controls []Control) *Atlas {
 	a.legendWindow = a.place(legendDisplay.width(), legendDisplay.height(), legendDisplay.windowShader())
 	a.readoutWindow = a.place(readoutDisplay.width(), readoutDisplay.height(), readoutDisplay.windowShader())
 	for _, c := range controls {
-		for _, r := range c.Legend {
-			if _, ok := a.legendGlyphs[r]; !ok && r != ' ' {
-				a.legendGlyphs[r] = a.place(legendDisplay.glyphWidth(), dotmatrix.Rows*legendPitch, legendDisplay.glyphShader(r))
-			}
-		}
+		a.glyphsPlace(a.legendGlyphs, legendDisplay, []rune(c.Legend))
 	}
-	for _, r := range "0123456789.-k" {
-		a.readoutGlyphs[r] = a.place(readoutDisplay.glyphWidth(), dotmatrix.Rows*readoutPitch, readoutDisplay.glyphShader(r))
-	}
+	a.glyphsPlace(a.legendGlyphs, legendDisplay, printable())
+	a.glyphsPlace(a.readoutGlyphs, readoutDisplay, printable())
+	a.partsPlace()
 	trimmed := image.NewRGBA(image.Rect(0, 0, atlasWidth, a.shelf.rowBottom))
 	copy(trimmed.Pix, a.Image.Pix)
 	a.Image = trimmed
@@ -297,12 +296,7 @@ func (a *Atlas) dialBounds(i int) image.Rectangle {
 func (p *Panel) dialSprites(out []Sprite, a *Atlas, i int, st dialState) []Sprite {
 	x, y := dialOrigin(i)
 	cx, cy := x+cellWidth/2, y+knobCenterY
-	lx := cx - legendDisplay.width()/2
-	out = append(out, a.spriteAt(a.legendWindow, lx, y+legendTop))
-	out = a.textSprites(out, legendDisplay, a.legendGlyphs, p.controls[i].Legend, lx, y+legendTop)
-	rx := cx - readoutDisplay.width()/2
-	out = append(out, a.spriteAt(a.readoutWindow, rx, y+readoutTop))
-	out = a.textSprites(out, readoutDisplay, a.readoutGlyphs, st.readout, rx, y+readoutTop)
+	out = a.windowsSprites(out, x, y, p.controls[i].Legend, st.readout)
 	out = append(out, a.spriteAt(a.rings[st.ring], cx-ringSpriteSide/2, cy-ringSpriteSide/2))
 	return append(out, a.spriteAt(a.knobs[st.knob], cx-knobSpriteSide/2, cy-knobSpriteSide/2))
 }
