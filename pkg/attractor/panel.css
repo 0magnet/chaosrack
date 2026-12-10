@@ -1846,6 +1846,15 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    over the one before it, so the LEDs it has not reached yet are still lit
    in the last turn's color, named in data-under. */
 :is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="0"]>.vdial-tick:nth-of-type(1),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="1"]>.vdial-tick:nth-of-type(2),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="2"]>.vdial-tick:nth-of-type(3),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="3"]>.vdial-tick:nth-of-type(4),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="4"]>.vdial-tick:nth-of-type(5),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="5"]>.vdial-tick:nth-of-type(6),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="6"]>.vdial-tick:nth-of-type(7),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="7"]>.vdial-tick:nth-of-type(8),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="8"]>.vdial-tick:nth-of-type(9),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="9"]>.vdial-tick:nth-of-type(10),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="10"]>.vdial-tick:nth-of-type(11),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="11"]>.vdial-tick:nth-of-type(12),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="12"]>.vdial-tick:nth-of-type(13),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="13"]>.vdial-tick:nth-of-type(14),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="14"]>.vdial-tick:nth-of-type(15),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="15"]>.vdial-tick:nth-of-type(16),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="16"]>.vdial-tick:nth-of-type(17),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="17"]>.vdial-tick:nth-of-type(18),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="18"]>.vdial-tick:nth-of-type(19),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="19"]>.vdial-tick:nth-of-type(20),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="20"]>.vdial-tick:nth-of-type(21),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="21"]>.vdial-tick:nth-of-type(22),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="22"]>.vdial-tick:nth-of-type(23),:is(.dmdcell,.ledsel,.ledring) .value-dial[data-under~="23"]>.vdial-tick:nth-of-type(24){background:var(--under-col);box-shadow:0 0 4px var(--under-glow);}
+/* THE GL LAYER. Where the page has WebGL, the knobs above are drawn from one
+   sheet of sprites in a canvas laid over the panel (panelgl_js.go), which
+   marks each knob it draws [data-gl]. The elements stay for layout, input
+   and the tests, and paint nothing: a cap at opacity 0 still takes the
+   pointer and its :hover. The dial skips its contents: restyling
+   the LEDs on every data-lit change cost 12 ms a frame, and its labels are
+   hidden in this family anyway. */
+.panelgl [data-gl]>.knob.knobb{opacity:0;}
+.panelgl [data-gl]>.value-dial{content-visibility:hidden;}
 
 /* ═══ 22. Equation and model readouts ═══════════════════════════════════════ */
 /* The Equation module's lines, the running model's system. */
