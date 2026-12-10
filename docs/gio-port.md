@@ -6,10 +6,13 @@ pkg/rackhost is the engine `chaosrack` runs natively, and pkg/racktui is its
 control surface in a terminal. The Gio port is a third front end over
 rackhost, the way racktui is, and not a translation of pkg/attractor.
 
-Gio needs cgo, so the port lives in the nested module `gio/`
-(`github.com/0magnet/chaosrack/gio`). The root module stays pure Go. A root
-change the Gio side needs is pushed to main first, and `gio/go.mod` is then
-bumped to that commit. There are no replace directives.
+Gio needs cgo, so the Gio window lives in the nested module `gio/`
+(`github.com/0magnet/chaosrack/gio`). The window itself is progterm's
+gioterm, a terminal running websh in the process, and the rack is drawn by
+pure Go packages in the root module, so `chaosrack x11` shows the same rack
+over progterm's x11term without cgo. A root change the Gio side needs is
+pushed to main first, and `gio/go.mod` is then bumped to that commit. There
+are no replace directives.
 
 ## How a front end binds to the rack
 
@@ -27,15 +30,22 @@ methods, which `*rackhost.Rack` has.
 | `TextScene`, `TypeKey`, `GameKey`, `Prompt`, `Manual` | the Terminal model's cells, typing into it, the scope games' keys, a text control's prompt, the manual |
 | `Fill`, `SetSpeaker`, `SetAudioSource` | the sound, played by pkg/hostaudio |
 
-gio/controlsurface (pure Go, tested without cgo) lays the rack out with
-pkg/racksurface, puts each control in its module at its page address, and
-binds drags, wheel steps and presses to `Set`. gio/giosurface draws it with
-Gio from one pkg/panelatlas atlas and feeds the pointer and keys back.
+pkg/controlsurface lays the rack out with pkg/racksurface, puts each control
+in its module at its page address, and binds drags, wheel steps and presses
+to `Set`. pkg/rackcanvas draws it on the CPU into an `image.RGBA` from one
+pkg/panelatlas atlas, redrawing only the cells whose control, hover or
+scroll changed, and turns pointer and key events back into `Set`. The
+`chaosrack` command, run at the window's websh prompt, opens a progterm
+TabSurface on its terminal and presents those frames with the rectangles
+that changed, so gioterm and x11term upload only those. Ctrl+C reaches
+websh as in any command: the rack, its sound and the surface stop and the
+prompt comes back.
 
 ## Inventory
 
 "Model" says whether rackhost and racktui already have the part in pure Go.
-Phase 1 is done. Sizes are rough.
+Phase 1 is done. Sizes are rough. "Gio side" means the window, which now
+draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 
 ### The rack (README "The rack")
 
@@ -71,8 +81,26 @@ pkg/rasterview is the software twin of that line renderer: the same pose
 composition and the same gradient shader in Go, drawing into an image.RGBA.
 rackhost's `Scene` uses it, with water and phosphor applied on the CPU.
 Phase 1 shows that image in a pane over the rack at half the pane's
-pixels, scaled up by the GPU. Under Xvfb (llvmpipe) the window runs at
-about 33 fps with the pane and 35 without.
+pixels, scaled up when it is composed, at up to 30 frames a second.
+
+Measured with `chaosrack --frame-stats` while XTest wiggled a knob every
+8 ms for 5 s (median time between presented frames, mean CPU draw time per
+frame, and the whole process's CPU):
+
+| Window | Display | 3D pane | Median | p99 | Draw | CPU |
+|---|---|---|---|---|---|---|
+| `chaosrack x11` | Xvfb | on, idle | 33.2 ms | | 1.6 ms | |
+| `chaosrack x11` | Xvfb | off | 17.3 ms | 35.4 ms | 1.1 ms | 13% |
+| `chaosrack x11` | Xvfb | on | 17.1 ms | 34.9 ms | 1.3 ms | 20% |
+| `chaosrack x11` | X.Org | off | 17.1 ms | 35.3 ms | 1.3 ms | 15% |
+| `chaosrack x11` | X.Org | on | 17.0 ms | 35.2 ms | 1.4 ms | 25% |
+| `chaosrack-gio` | X.Org, GPU | off | 17.4 ms | 37.1 ms | 1.3 ms | 23% |
+| `chaosrack-gio` | X.Org, GPU | on | 17.3 ms | 35.6 ms | 1.2 ms | 27% |
+
+The rack's pacer is 60 Hz, so a turning knob is shown at about 58 frames a
+second, and an idle rack with the pane shows the pane's 30. Under Xvfb Gio
+renders with llvmpipe, which takes 3.5 to 4.5 cores at the same frame
+times, so its CPU there says nothing about a real display.
 
 A GPU path in Gio would take:
 
@@ -97,12 +125,11 @@ That is phase 3 and the biggest single item: about 2k lines in the fork and
 
 ### The terminal
 
-The page runs websh (Bash compiled to wasm) on a quad in the scene, and its
-own terminal runs `chaosrack` commands. Natively, rackhost has the
-Terminal, Host Shell and Terminal Animation models as text (`TextScene`,
-`TypeKey`, hostterm.go with a real shell). The Gio side needs a cell grid
-drawn from a monospace glyph atlas, the way progterm's Gio terminal does,
-with keys sent through `TypeKey`. Phase 3.
+Done. Both windows are progterm terminals running websh in the process,
+with chaosrack's commands, so the rack is a command in a tab and Ctrl+C
+returns to the prompt, as in the page. The Terminal, Host Shell and
+Terminal Animation models are still text in rackhost (`TextScene`,
+`TypeKey`) and show in the model pane only as the CPU renderer draws them.
 
 ### Features (README "Features")
 
@@ -114,7 +141,7 @@ with keys sent through `TypeKey`. Phase 3.
 | Color gradients, CRT phosphor | yes: audiocolor.go, crt | the scene pane | 1 |
 | Water, foam | yes: water.go | the scene pane | 1 |
 | Generators, Model Out, Mixer, Mod matrix | yes: sound.go, modmatrix.go | done as controls | 1 |
-| Terminals and desk | partly: TextScene, desk.go | terminal grid, desk windows | 3 |
+| Terminals and desk | partly: TextScene, desk.go | done: the window is a terminal; desk windows remain | 3 |
 | State: permalinks, presets, layout | page only | see Presets above | 4 |
 | Recording | yes: record.go | done as a control | 2 |
 | Audio transport (WebSocket, WebTransport) | server side only | not needed natively | none |
@@ -132,9 +159,9 @@ touch the page's Go and JS calls.
    the CPU model pane.
 2. The module screens through `Canvases`, meter readouts from the picture,
    the Keys and Matrix pads through `Act`, and text controls. About 2k lines,
-   all in gio/.
-3. The model on the GPU (a fork op plus a line renderer), the terminal
-   grid, skins, and the info pane. About 4 to 5k lines, part of it in the
+   in pkg/rackcanvas.
+3. The model on the GPU (a fork op plus a line renderer), the
+   skins, and the info pane. About 4 to 5k lines, part of it in the
    0magnet/gio fork.
 4. Windowing (docking, floating, module order), presets and permalinks,
    and an Android build with an AAudio backend. About 3k lines.
