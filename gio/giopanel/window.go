@@ -53,6 +53,9 @@ func windowLoop(w *app.Window, p *Panel, opt Options) error {
 	)
 	for {
 		switch e := w.Event().(type) {
+		case *app.ClosingEvent:
+			// The title bar's close button: the fork asks first.
+			return nil
 		case app.DestroyEvent:
 			return nil
 		case app.FrameEvent:
