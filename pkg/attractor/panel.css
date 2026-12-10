@@ -1860,6 +1860,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    not hidden: with nothing of the SVG painted, Blink drew the window's
    border off the pixel grid. */
 .panelgl .dmdwin[data-gl]>.dmd>path{fill:transparent;filter:none;}
+/* The other knobs with a pointer the layer draws: cap and pointer at
+   opacity 0, the cap still taking the pointer and its :hover. */
+.panelgl .knob[data-gl]{opacity:0;}
 
 /* ═══ 22. Equation and model readouts ═══════════════════════════════════════ */
 /* The Equation module's lines, the running model's system. */

@@ -17,16 +17,21 @@ const panelGLSource = `(function (sheet) {
   // What the layer has done, for a test or a person at the console: frameMs
   // is the time spent in it, and layoutCause the last change that had it
   // measure the panel again.
-  var stats = {measures: 0, draws: 0, sheetUploads: 0, sheetHeight: 0, knobs: 0, displays: 0, texts: 0, sprites: 0, frameMs: 0, layoutCause: ""};
+  var stats = {measures: 0, draws: 0, sheetUploads: 0, sheetHeight: 0, knobs: 0, turns: 0, displays: 0, texts: 0, sprites: 0, frameMs: 0, layoutCause: ""};
   var box = null, canvas = null, gl = null, prog = null, buf = null, tex = null;
   var lost = false, failed = false;
   var entries = [], byDial = new Map(), byKnob = new Map();
   // The dot displays drawn here, by their .dmdwin element.
   var shows = [], byWin = new Map(), restyled = new Set();
+  // The other knobs with pointers, by knob and by pointer.
+  var turns = [], byTurn = new Map();
   var layoutDirty = true, stateDirty = new Set(), allStateDirty = true, frameAsked = false;
   var hoverKnob = null, hoverFine = null;
   var sprites = new Map(), sheetDirty = true, sheetScale = 0;
   var view = {left: 0, top: 0, w: 0, h: 0, dpr: 1}, extent = {w: 0, h: 0};
+  // A vertex: its place, its place on the sheet, two colors, and four
+  // numbers and a length a pointer is drawn from (quadPointer).
+  var FLOATS = 11, STRIDE = FLOATS * 4;
   var verts = new ArrayBuffer(1 << 16), vf = new Float32Array(verts), vb = new Uint8Array(verts), nverts = 0;
   var probe = null, colorCache = new Map();
 
@@ -64,6 +69,11 @@ const panelGLSource = `(function (sheet) {
       var cl = t.classList;
       if (r.attributeName === "data-lit" || r.attributeName === "data-under" ||
           (r.attributeName === "style" && cl && cl.contains("value-dial"))) {
+        stateDirty.add(t);
+        continue;
+      }
+      // A turn sets --a on the pointer.
+      if (r.attributeName === "style" && byTurn.has(t)) {
         stateDirty.add(t);
         continue;
       }
@@ -139,6 +149,8 @@ const panelGLSource = `(function (sheet) {
     box.classList.remove("panelgl");
     for (var i = 0; i < entries.length; i++) entries[i].wrap.removeAttribute("data-gl");
     entries = []; byDial.clear(); byKnob.clear();
+    for (var t = 0; t < turns.length; t++) turns[t].knob.removeAttribute("data-gl");
+    turns = []; byTurn.clear();
     showsRelease(shows);
     shows = []; byWin.clear();
     if (canvas && canvas.parentElement) canvas.parentElement.removeChild(canvas);
@@ -155,7 +167,7 @@ const panelGLSource = `(function (sheet) {
   }
 
   function hovered(e) {
-    var t = e.target, k = t.closest ? t.closest(".knob.knobb") : null, f = t.closest ? t.closest(".knob-fine") : null;
+    var t = e.target, k = t.closest ? t.closest(".knob") : null, f = t.closest ? t.closest(".knob-fine") : null;
     if (k !== hoverKnob || f !== hoverFine) {
       if (hoverKnob) stateDirty.add(hoverKnob);
       hoverKnob = k; hoverFine = f;
@@ -194,12 +206,25 @@ const panelGLSource = `(function (sheet) {
     }
     prog = gl.createProgram();
     gl.attachShader(prog, shader(gl.VERTEX_SHADER,
-      "attribute vec2 p; attribute vec2 uv; attribute vec4 c; uniform vec2 view; uniform vec2 sheet;" +
-      "varying vec2 vuv; varying vec4 vc;" +
-      "void main(){ gl_Position = vec4(p.x / view.x * 2.0 - 1.0, 1.0 - p.y / view.y * 2.0, 0.0, 1.0); vuv = uv / sheet; vc = c; }"));
+      "attribute vec2 p; attribute vec2 uv; attribute vec4 c; attribute vec4 g; attribute vec4 q; attribute float l;" +
+      "uniform vec2 view; uniform vec2 sheet;" +
+      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl;" +
+      "void main(){ gl_Position = vec4(p.x / view.x * 2.0 - 1.0, 1.0 - p.y / view.y * 2.0, 0.0, 1.0);" +
+      " vuv = uv / sheet; vc = c; vg = g; vq = q; vl = l; }"));
+    // A quad with a length is a pointer, painted as panel.css paints
+    // .knob-ptr, at each pixel's center: vq is the pixel across and along
+    // the pointer from the knob's middle, half the bar's width and the
+    // glow's, vc the bar's color and vg the glow's at the bar's edge.
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
-      "precision mediump float; uniform sampler2D t; varying vec2 vuv; varying vec4 vc;" +
-      "void main(){ gl_FragColor = texture2D(t, vuv) * vc; }"));
+      "precision highp float; uniform sampler2D t;" +
+      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl;" +
+      "void main(){" +
+      " if (vl <= 0.0) { gl_FragColor = texture2D(t, vuv) * vc; return; }" +
+      " if (vq.y < 0.0) discard;" +
+      " float r = length(vq.xy), d = abs(vq.x);" +
+      " float m = vq.w > 0.0 ? clamp((vl + vq.w - r) / vq.w, 0.0, 1.0) : step(r, vl);" +
+      " vec4 col = d <= vq.z ? vc : (d < vq.z + vq.w ? vg * (1.0 - (d - vq.z) / vq.w) : vec4(0.0));" +
+      " gl_FragColor = col * m; }"));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { failed = true; gl = null; return; }
     gl.useProgram(prog);
@@ -207,11 +232,17 @@ const panelGLSource = `(function (sheet) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     var at = function (n) { return gl.getAttribLocation(prog, n); };
     gl.enableVertexAttribArray(at("p"));
-    gl.vertexAttribPointer(at("p"), 2, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(at("p"), 2, gl.FLOAT, false, STRIDE, 0);
     gl.enableVertexAttribArray(at("uv"));
-    gl.vertexAttribPointer(at("uv"), 2, gl.FLOAT, false, 20, 8);
+    gl.vertexAttribPointer(at("uv"), 2, gl.FLOAT, false, STRIDE, 8);
     gl.enableVertexAttribArray(at("c"));
-    gl.vertexAttribPointer(at("c"), 4, gl.UNSIGNED_BYTE, true, 20, 16);
+    gl.vertexAttribPointer(at("c"), 4, gl.UNSIGNED_BYTE, true, STRIDE, 16);
+    gl.enableVertexAttribArray(at("g"));
+    gl.vertexAttribPointer(at("g"), 4, gl.UNSIGNED_BYTE, true, STRIDE, 20);
+    gl.enableVertexAttribArray(at("q"));
+    gl.vertexAttribPointer(at("q"), 4, gl.FLOAT, false, STRIDE, 24);
+    gl.enableVertexAttribArray(at("l"));
+    gl.vertexAttribPointer(at("l"), 1, gl.FLOAT, false, STRIDE, 40);
     tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -301,8 +332,90 @@ const panelGLSource = `(function (sheet) {
       if (!keep.has(entries[n].wrap)) entries[n].wrap.removeAttribute("data-gl");
     entries = out;
     stats.knobs = out.length;
+    turnsMeasure(ox, oy, skin);
     showsMeasure(ox, oy);
     allStateDirty = true;
+  }
+
+  // The other knobs with a pointer (panel.css, "8. Knobs"): a value knob,
+  // a selector and the rings and middles of a stack, each a cap and a
+  // pointer painted at --a. Not the minis, whose pointer is a bar of its
+  // own, nor a knob the bank's family has drawn already.
+  function turnsMeasure(ox, oy, skin) {
+    var ks = box.getElementsByClassName("knob"), out = [], keep = new Set(), alphas = new Map();
+    byTurn.clear();
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i], ptr = k.querySelector(":scope > .knob-ptr");
+      if (!ptr || byKnob.has(k) || k.closest(".miniknob")) continue;
+      var r = k.getBoundingClientRect();
+      if (r.width < 1 || !k.offsetWidth) continue;
+      // The parent, not the knob: a drawn knob is at opacity 0 (panel.css).
+      var p = k.parentElement;
+      if (p.checkVisibility && !p.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
+      if (win.getComputedStyle(k).visibility !== "visible") continue;
+      var kw = boxWidth(k), look = pointerLook(ptr), alpha = chainAlpha(p, alphas);
+      if (!look || !(alpha > 0)) continue;
+      // The cap's sprites are shared by the knobs that look alike.
+      var ks2 = win.getComputedStyle(k);
+      var kind = [k.className.replace(/\s*knob-grab\b/, ""), ks2.backgroundImage, ks2.backgroundColor, ks2.borderTopWidth, ks2.borderTopColor, ks2.boxShadow].join("|");
+      var e = {knob: k, ptr: ptr, wrap: k, scale: r.width / kw, skin: skin, kind: kind, tint: scaled(WHITE, alpha),
+        x: r.left + r.width / 2 - ox, y: r.top + r.height / 2 - oy, w: kw, look: look, angle: 0};
+      var fine = k.querySelector(":scope > .knob-fine");
+      if (fine) {
+        var fr = fine.getBoundingClientRect();
+        e.fine = fine; e.fw = boxWidth(fine);
+        e.fx = fr.left + fr.width / 2 - ox; e.fy = fr.top + fr.height / 2 - oy;
+        byTurn.set(fine, e);
+      }
+      if (!look.none) { look.bar = scaled(look.bar, alpha); look.halo = scaled(look.halo, alpha); }
+      turnAngle(e);
+      out.push(e);
+      byTurn.set(k, e); byTurn.set(ptr, e);
+      keep.add(k);
+      if (!k.hasAttribute("data-gl")) k.setAttribute("data-gl", "");
+    }
+    for (var n = 0; n < turns.length; n++)
+      if (!keep.has(turns[n].knob)) turns[n].knob.removeAttribute("data-gl");
+    turns = out;
+    stats.turns = out.length;
+  }
+
+  // pointerLook is a pointer's lengths and colors from its computed style:
+  // its box is twice the length and the glow, and its custom properties
+  // hold the rest. Null for a pointer the layer does not draw.
+  function pointerLook(ptr) {
+    var cs = win.getComputedStyle(ptr);
+    if (cs.display === "none" || cs.visibility !== "visible") return {none: true};
+    var side = parseFloat(cs.width), pw = parseFloat(cssVar(cs, "--pw", "")), pg = parseFloat(cssVar(cs, "--pg", ""));
+    if (!(side > 0) || !(pw >= 0) || !(pg >= 0) || Math.abs(parseFloat(cs.height) - side) > 0.01 || cs.opacity !== "1") return null;
+    var col = cssVar(cs, "--pcol", ""), glow = cssVar(cs, "--pglow", "");
+    if (!col || !glow) return null;
+    return {length: side / 2 - pg, width: pw, glow: pg, bar: rgba(col), halo: scaled(rgba(glow), 0.55)};
+  }
+
+  // turnAngle reads where a pointer points, from the --a its turns set.
+  function turnAngle(e) {
+    var a = parseFloat(e.ptr.style.getPropertyValue("--a"));
+    if (isNaN(a)) a = parseFloat(win.getComputedStyle(e.ptr).getPropertyValue("--a")) || 0;
+    e.angle = a * Math.PI / 180;
+  }
+
+  function turnQuads(e, x0, y0, dpr) {
+    var scale = e.scale * dpr, x = (e.x - x0) * dpr, y = (e.y - y0) * dpr;
+    if (!capQuad(e, e.knob, "turn|" + e.kind, scale, x, y, true)) {
+      // A cap the sheet cannot draw, a conic hue ring say, is the browser's.
+      e.knob.removeAttribute("data-gl");
+      e.dom = true;
+      return;
+    }
+    if (e.fine && !capQuad(e, e.fine, "fine|" + e.kind, scale, (e.fx - x0) * dpr, (e.fy - y0) * dpr, true)) {
+      e.knob.removeAttribute("data-gl");
+      e.dom = true;
+      return;
+    }
+    var l = e.look;
+    if (l.none) return;
+    quadPointer(x, y, e.angle, l.length * scale, l.width / 2 * scale, l.glow * scale, l.bar, l.halo);
   }
 
   // The dot displays (rackbank_js.go, dotSVG): an SVG in dot units, the
@@ -519,6 +632,15 @@ const panelGLSource = `(function (sheet) {
     return sp;
   }
 
+  function cachedSoft(key, make) {
+    var sp = sprites.get(key);
+    if (sp !== undefined) return sp;
+    sp = make();
+    sprites.set(key, sp);
+    if (sp) { sheetDirty = true; stats.sprites++; }
+    return sp;
+  }
+
   // Where a sprite centered at x, y goes: its top left corner on a whole
   // device pixel, and the quarter of a pixel past it its center is drawn at,
   // so a part between two pixels is drawn between them as the browser does.
@@ -533,9 +655,13 @@ const panelGLSource = `(function (sheet) {
   // The sprite of a cap in its state, drawn from its computed style. The
   // style is read with the element's [data-gl] taken off, so the cascade is
   // the page's own.
-  function capQuad(e, el, which, scale, x, y) {
-    var hover = which === "fine" ? hoverFine === el : hoverKnob === el;
-    var key = which + "|" + e.skin + "|" + (which === "fine" ? e.fw : e.w) + "|" + hover + "|" + el.classList.contains("knob-grab") + "|" + scale.toFixed(4);
+  // A sprite this layer cannot draw is null in soft, which the caller then
+  // leaves to the browser, and hands every knob back otherwise. capQuad is
+  // whether it drew the cap.
+  function capQuad(e, el, which, scale, x, y, soft) {
+    var fineCap = which.lastIndexOf("fine", 0) === 0, hover = fineCap ? hoverFine === el : hoverKnob === el;
+    var key = which + "|" + e.skin + "|" + (fineCap ? e.fw : e.w) + "|" + hover + "|" + el.classList.contains("knob-grab") + "|" + scale.toFixed(4);
+    var from = soft ? cachedSoft : cached;
     var look = null;
     var make = function (qx, qy) {
       return function () {
@@ -548,11 +674,13 @@ const panelGLSource = `(function (sheet) {
         return sheet.round(scale, qx, qy, look[0], look[1], look[2], look[3], look[4], look[5]);
       };
     };
-    var whole = cached(key + "|0|0", make(0, 0));
-    if (!whole) return;
+    var whole = from(key + "|0|0", make(0, 0));
+    if (!whole) return false;
     var at = phased(x, y, whole[2], whole[3]);
-    var sp = at.qx || at.qy ? cached(key + "|" + at.qx + "|" + at.qy, make(at.qx, at.qy)) : whole;
-    if (sp) quad(at.x, at.y, sp, 0, WHITE);
+    var sp = at.qx || at.qy ? from(key + "|" + at.qx + "|" + at.qy, make(at.qx, at.qy)) : whole;
+    if (!sp) return false;
+    quad(at.x, at.y, sp, 0, e.tint || WHITE);
+    return true;
   }
 
   function ledQuads(e, scale, x, y, st) {
@@ -585,22 +713,46 @@ const panelGLSource = `(function (sheet) {
   // quadRect adds the w by h rectangle of the sheet at u, v with its top
   // left at x, y, tinted c.
   function quadRect(x, y, w, h, u, v, c) {
-    if (nverts * 20 + 120 > verts.byteLength) {
-      var grown = new ArrayBuffer(verts.byteLength * 2);
-      new Uint8Array(grown).set(vb);
-      verts = grown; vf = new Float32Array(verts); vb = new Uint8Array(verts);
-    }
+    room();
     var xs = [x, x + w, x, x + w, x, x + w], ys = [y, y, y + h, y, y + h, y + h];
     var us = [u, u + w, u, u + w, u, u + w], vs = [v, v, v + h, v, v + h, v + h];
     for (var i = 0; i < 6; i++) {
-      var f = nverts * 5;
+      var f = nverts * FLOATS;
       vf[f] = xs[i]; vf[f + 1] = ys[i]; vf[f + 2] = us[i]; vf[f + 3] = vs[i];
       var bi = f * 4 + 16;
       vb[bi] = c[0]; vb[bi + 1] = c[1]; vb[bi + 2] = c[2]; vb[bi + 3] = c[3];
+      vf[f + 10] = 0;
       nverts++;
     }
   }
   var WHITE = [255, 255, 255, 255];
+
+  // room grows the vertex buffer to hold another quad.
+  function room() {
+    if ((nverts + 6) * STRIDE <= verts.byteLength) return;
+    var grown = new ArrayBuffer(verts.byteLength * 2);
+    new Uint8Array(grown).set(vb);
+    verts = grown; vf = new Float32Array(verts); vb = new Uint8Array(verts);
+  }
+
+  // quadPointer adds a pointer centered at x, y and turned rad clockwise
+  // from straight up, its lengths in device pixels: the bar length out,
+  // half wide and colored bar, and a glow glow wide colored halo.
+  function quadPointer(x, y, rad, length, half, glow, bar, halo) {
+    room();
+    var s = length + glow + 1, cs = Math.cos(rad), sn = Math.sin(rad);
+    var cx = [-s, s, -s, s, -s, s], cy = [-s, -s, s, -s, s, s];
+    for (var i = 0; i < 6; i++) {
+      var f = nverts * FLOATS;
+      vf[f] = x + cx[i] * cs - cy[i] * sn; vf[f + 1] = y + cx[i] * sn + cy[i] * cs;
+      vf[f + 2] = 0; vf[f + 3] = 0;
+      var bi = f * 4 + 16;
+      vb[bi] = bar[0]; vb[bi + 1] = bar[1]; vb[bi + 2] = bar[2]; vb[bi + 3] = bar[3];
+      vb[bi + 4] = halo[0]; vb[bi + 5] = halo[1]; vb[bi + 6] = halo[2]; vb[bi + 7] = halo[3];
+      vf[f + 6] = cx[i]; vf[f + 7] = -cy[i]; vf[f + 8] = half; vf[f + 9] = glow; vf[f + 10] = length;
+      nverts++;
+    }
+  }
 
   function place() {
     var dpr = win.devicePixelRatio || 1;
@@ -631,9 +783,16 @@ const panelGLSource = `(function (sheet) {
     place();
     var dpr = view.dpr;
     if (allStateDirty) {
+      // A scroll redraws everything without a measure, and takes the turns
+      // owed in stateDirty with it, so every pointer is read again here.
       for (var i = 0; i < entries.length; i++) readState(entries[i]);
+      for (var m = 0; m < turns.length; m++) turnAngle(turns[m]);
     } else {
-      stateDirty.forEach(function (t) { var e = byDial.get(t) || byKnob.get(t); if (e) readState(e); });
+      stateDirty.forEach(function (t) {
+        var e = byDial.get(t) || byKnob.get(t);
+        if (e) readState(e);
+        else if ((e = byTurn.get(t)) && t === e.ptr) turnAngle(e);
+      });
     }
     allStateDirty = false; stateDirty.clear();
     if (restyled.size) showsRestyle();
@@ -660,6 +819,12 @@ const panelGLSource = `(function (sheet) {
       if (e.fine && !failed) capQuad(e, e.fine, "fine", scale, (e.fx - x0) * dpr, (e.fy - y0) * dpr);
       if (failed) return;
     }
+    for (var m = 0; m < turns.length && !failed; m++) {
+      var t = turns[m], tr = t.w * t.scale;
+      if (t.dom || t.x + tr < x0 || t.x - tr > x0 + vw || t.y + tr < y0 || t.y - tr > y0 + vh) continue;
+      turnQuads(t, x0, y0, dpr);
+    }
+    if (failed) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -675,7 +840,7 @@ const panelGLSource = `(function (sheet) {
       stats.sheetUploads++;
     }
     gl.uniform2f(gl.getUniformLocation(prog, "view"), canvas.width, canvas.height);
-    gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(verts, 0, nverts * 20), gl.STREAM_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(verts, 0, nverts * STRIDE), gl.STREAM_DRAW);
     gl.drawArrays(gl.TRIANGLES, 0, nverts);
     stats.draws++;
   }
@@ -699,6 +864,12 @@ const panelGLSource = `(function (sheet) {
       if (!e.knob.isConnected) return "a knob gone";
       var r = e.knob.getBoundingClientRect();
       if (Math.abs(r.left + r.width / 2 - ox - e.x) > 0.01 || Math.abs(r.top + r.height / 2 - oy - e.y) > 0.01) return "a knob moved";
+    }
+    for (var m = 0; m < turns.length; m++) {
+      var t = turns[m];
+      if (!t.knob.isConnected) return "a knob gone";
+      var tr = t.knob.getBoundingClientRect();
+      if (Math.abs(tr.left + tr.width / 2 - ox - t.x) > 0.01 || Math.abs(tr.top + tr.height / 2 - oy - t.y) > 0.01) return "a knob moved";
     }
     for (var j = 0; j < shows.length; j++) {
       var d = shows[j];
