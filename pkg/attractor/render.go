@@ -903,6 +903,10 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// to have DOM sitting between two parts of one scene.
 	// The MODEL span of the frame budget: the passes that put the instrument
 	// on the canvas, which is what the rack is for.
+	if gradientScanOwed {
+		gradientScanOwed = false
+		refreshGradient()
+	}
 	modelMark := timingStart()
 	switch {
 	case splitDrawing():

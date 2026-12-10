@@ -62,6 +62,11 @@ var (
 	// count it is waiting to see move.
 	gradientRangePending bool
 	gradientRangeSeq     uint64
+
+	// gradientScanOwed says a knob has turned since the last frame. A sweep
+	// sends dozens of inputs a frame and each scanned the same buffer, so
+	// the frame scans it once before it draws, against the same geometry.
+	gradientScanOwed bool
 )
 
 // layout.standalone is true when the controls are our own fixed overlay (not
