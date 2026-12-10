@@ -69,6 +69,12 @@ func fill(img *image.RGBA, r image.Rectangle) {
 	}
 }
 
+// Compose lays sprite s, cut from the atlas, over dst, inside clip: a CPU
+// front end drawing sprites wherever it places them, as Canvas does dials.
+func (a *Atlas) Compose(dst *image.RGBA, s Sprite, clip image.Rectangle) {
+	compose(dst, a.Image, s, clip)
+}
+
 // compose lays sprite s, cut from atlas, over dst, inside clip. Both images
 // are premultiplied, so a pixel is src + dst × (1 − src alpha).
 func compose(dst, atlas *image.RGBA, s Sprite, clip image.Rectangle) {
