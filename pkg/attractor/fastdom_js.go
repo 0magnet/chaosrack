@@ -39,7 +39,40 @@ const fastSource = `(function () {
     if (attr === "title") { el.title = v; return; }
     el.setAttribute(attr, v);
   }
+  // readoutText is rackbank.go's readoutText for a display of n characters,
+  // kept equal to it by TestReadoutTextJSIsGos. The space class is Go's
+  // unicode.IsSpace, which strings.TrimSpace trims.
+  var goSpace = /^[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g;
+  function readoutText(s, n) {
+    s = s.replace("!", "+").replace(goSpace, "");
+    var sign = "";
+    if (s !== "" && (s[0] === "-" || s[0] === "+")) { sign = s[0]; s = s.slice(1); }
+    while (s.length > 1 && s[0] === "0" && s[1] !== ".") s = s.slice(1);
+    s = sign + s;
+    var runes = Array.from(s).length;
+    if (runes < n) s = " ".repeat(n - runes) + s;
+    return s;
+  }
   return {
+    readoutText: readoutText,
+    // readoutMirror redraws display win from input's value on every write
+    // to it, through a setter on the input. Where the GL layer draws win the
+    // text goes straight to it, and only an undrawn display calls show, in
+    // Go. Every knob turn writes its field, and the trip into Go to redraw
+    // it was one of three a turn. See mirrorReadout.
+    readoutMirror: function (input, win, n, show) {
+      var native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      Object.defineProperty(input, "value", {
+        configurable: true,
+        get: native.get,
+        set: function (v) {
+          native.set.call(this, v);
+          var gl = globalThis.chaosrackPanelGL;
+          if (gl && gl.text(win, readoutText(native.get.call(this), n))) return;
+          show();
+        }
+      });
+    },
     // eventsFlag sets flag.dirty on any of the space-separated event types
     // reaching root, on the way down. Go reads the flag on its own schedule,
     // so an input crosses nothing for it. See startPermalinkSync.

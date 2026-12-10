@@ -435,18 +435,10 @@ func mirrorReadout(in js.Value) {
 	win.Get("classList").Call("add", "dmdval", "dmdnum")
 	in.Get("parentNode").Call("insertBefore", win, in)
 	show := func() { setDotText(win, readoutText(in.Get("value").String())) }
-	obj := js.Global().Get("Object")
-	native := obj.Call("getOwnPropertyDescriptor", js.Global().Get("HTMLInputElement").Get("prototype"), "value")
-	set := native.Get("set")
-	desc := obj.New()
-	desc.Set("configurable", true)
-	desc.Set("get", native.Get("get"))
-	desc.Set("set", dom.FuncOf(func(this js.Value, a []js.Value) any {
-		set.Call("call", this, a[0])
+	fastDOM().Call("readoutMirror", in, win, bankValChars, dom.FuncOf(func(js.Value, []js.Value) any {
 		show()
 		return nil
 	}))
-	obj.Call("defineProperty", in, "value", desc)
 	redraw := dom.FuncOf(func(js.Value, []js.Value) any { show(); return nil })
 	in.Call("addEventListener", "input", redraw)
 	in.Call("addEventListener", "blur", redraw)

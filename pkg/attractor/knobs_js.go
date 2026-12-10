@@ -718,13 +718,15 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 		knobRefresh[id] = update
 	}
 	update()
-	upd := dom.FuncOf(func(this js.Value, args []js.Value) any {
+	// Through dom.On, with the slider's other handlers: one trip into Go per
+	// input for all of them, where a listener of its own was one more.
+	upd := func(js.Value, []js.Value) any {
 		update()
 		return nil
-	})
-	slider.Call("addEventListener", "input", upd)
+	}
+	dom.On(slider, "input", upd)
 	if mirror.Truthy() {
-		mirror.Call("addEventListener", "input", upd)
+		dom.On(mirror, "input", upd)
 	}
 	if register {
 		knobSyncers = append(knobSyncers, update)
