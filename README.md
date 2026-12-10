@@ -131,11 +131,19 @@ allows it (`--shm=false` sends them with PutImage). Close the window or press
 Q to quit. `--bench 30` draws for 30 s and prints the frame statistics as one
 JSON line.
 
-`chaosrack-gio` is the same experimental preview drawn on the GPU with
-[Gio](https://github.com/0magnet/gio). Gio's window needs cgo, so it is a
-module of its own under [`gio/`](gio) and the `chaosrack` binary stays pure
-Go. It needs a C compiler and the Gio libraries for X11 or Wayland, and takes
-the same `--bench` flag:
+`chaosrack-gio` is the rack in a native window, drawn on the GPU with
+[Gio](https://github.com/0magnet/gio). It runs the same engine as the page,
+plays through PulseAudio or PipeWire, and lays out every module's knobs,
+switches and Mixer pins with the 3D view above them. Drag a knob up or down
+(Shift for fine), use the wheel to step it, click a legend for the next
+control in its cell and Ctrl+click to reset it. M hides the 3D view, +/-
+zoom, and the arrows, wheel or a drag on empty space scroll. `--mute` runs
+without sound, `--no-scene` without the 3D view, and `chaosrack-gio preview`
+is the older knob-grid preview. Gio's window needs cgo, so it is a module of
+its own under [`gio/`](gio) and the `chaosrack` binary stays pure Go. It
+needs a C compiler and the Gio libraries for X11 or Wayland, and takes the
+same `--bench` flag. [docs/gio-port.md](docs/gio-port.md) lists what the
+page has that the window does not yet.
 
 ```
 go install github.com/0magnet/chaosrack/gio/chaosrack-gio@main

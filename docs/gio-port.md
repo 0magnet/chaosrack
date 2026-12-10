@@ -1,0 +1,140 @@
+# Porting the interface to Gio
+
+chaosrack's main interface is the browser page, pkg/attractor (about 82k
+lines, 191 `_js.go` files). The rack also runs without a browser:
+pkg/rackhost is the engine `chaosrack` runs natively, and pkg/racktui is its
+control surface in a terminal. The Gio port is a third front end over
+rackhost, the way racktui is, and not a translation of pkg/attractor.
+
+Gio needs cgo, so the port lives in the nested module `gio/`
+(`github.com/0magnet/chaosrack/gio`). The root module stays pure Go. A root
+change the Gio side needs is pushed to main first, and `gio/go.mod` is then
+bumped to that commit. There are no replace directives.
+
+## How a front end binds to the rack
+
+racktui and the Gio surface both talk to a rack through the same few
+methods, which `*rackhost.Rack` has.
+
+| Method | What it gives |
+|---|---|
+| `Modules()` | every module with its width in slots and its section, from the catalog |
+| `Controls()` | every control with its value now, its range or options, and its page address (bay.column.row) |
+| `Set(id, value)` | moves a control as a hand would |
+| `Picture()`, `PictureChanges(gen)` | the page's panel as a picture. Its `Ctls` says which controls the page shows now (a bank shows only its model's). `PictureChanges` also ticks the rack's games, meters and Matrix, and a new bank comes back as a full picture |
+| `Scene(w, h, shape)` | the model drawn on the CPU (pkg/rasterview) |
+| `Canvases(gen, want)` | the panel's own screens (scopes, analyzers, monitor) as CPU images |
+| `TextScene`, `TypeKey`, `GameKey`, `Prompt`, `Manual` | the Terminal model's cells, typing into it, the scope games' keys, a text control's prompt, the manual |
+| `Fill`, `SetSpeaker`, `SetAudioSource` | the sound, played by pkg/hostaudio |
+
+gio/controlsurface (pure Go, tested without cgo) lays the rack out with
+pkg/racksurface, puts each control in its module at its page address, and
+binds drags, wheel steps and presses to `Set`. gio/giosurface draws it with
+Gio from one pkg/panelatlas atlas and feeds the pointer and keys back.
+
+## Inventory
+
+"Model" says whether rackhost and racktui already have the part in pure Go.
+Phase 1 is done. Sizes are rough.
+
+### The rack (README "The rack")
+
+| Part | Model in pure Go today | Gio side needs | Phase |
+|---|---|---|---|
+| Bays, sections, module widths | yes: rackcatalog modules, racksurface packing | done: controlsurface.LayoutBuild | 1 |
+| Control placement in a module | yes: page addresses (Loc) in the catalog | done: by address, P-unit cells cycle their members | 1 |
+| Dials, selectors, switches | yes: Control values, Set | done: atlas knob, ring, legend and readout; push buttons | 1 |
+| Lamp columns (Console, Visual) | yes | done: a lamp and label a switch | 1 |
+| Mixer pin matrix | yes: 74 `mix-<row>-<col>` controls, sound.go | done: pin grid, click toggles, wheel sets gain | 1 |
+| Model bank (Visual · Model) | yes: rackhost.useBank, the picture's `Ctls` | done: shows the model's controls, relayout on a new bank | 1 |
+| Scrolling, resizing, zoom | racksurface.View | done | 1 |
+| Module screens (Scope 1 to 4, Monitor, Grid, Mod matrix, analyzers) | yes: `Canvases` CPU images | draw each canvas image in its module's box | 2 |
+| Meter readouts (Loudness, Distortion, Wow & Flutter, Counter, Timing, Features) | yes: meters.go writes them into the picture's text items | read the picture's text items, draw them in segment or dot-matrix sprites | 2 |
+| Keys (Keys module) and Matrix pads | yes: keysPic, matrixPic, `Act` | a keyboard and pad grid hit through `Act` | 2 |
+| Text controls (equation, banner, STL path) | yes: `Prompt`, text.go | a Gio editor over the cell | 2 |
+| Header drag, reorder, hide/show modules | partly: Console's Modules switches; the order is rack-go's in the page | drag a module header, persist the order (racklayout) | 4 |
+| Docking and floating the panel (winbox-go), Desk and Contain modes | no (page only) | a panel window over the scene, docked to an edge | 4 |
+| Info windows, tooltips, manual | yes: `Manual`, catalog titles | an info pane, hover tooltips from the catalog | 3 |
+| Parts catalog | yes: rackcatalog | a picker for which modules show | 4 |
+| Skins: knob style, LED color, phosphor (Style module) | values yes; the looks are CSS in pkg/attractor | rebuild the atlas per style; needs the styles' computed CSS captured into the catalog (panelatlas.Round reads computed style already) | 3 |
+| Presets, permalinks | page only (pkg/attractor permalink, storage) | serialize Controls to the same permalink format | 4 |
+| Record (Record module) | yes: record.go writes a take | done as a control; show the take's state | 2 |
+
+### The model view
+
+The page draws every model with WebGL (pkg/glctx, panelgl and the scene
+files in pkg/attractor, about 7k lines): indexed line lists with a gradient
+fragment shader, points, textured quads for the terminals and the desk, and
+the phosphor afterglow.
+
+pkg/rasterview is the software twin of that line renderer: the same pose
+composition and the same gradient shader in Go, drawing into an image.RGBA.
+rackhost's `Scene` uses it, with water and phosphor applied on the CPU.
+Phase 1 shows that image in a pane over the rack at half the pane's
+pixels, scaled up by the GPU. Under Xvfb (llvmpipe) the window runs at
+about 33 fps with the pane and 35 without.
+
+A GPU path in Gio would take:
+
+- The line lists and colors rackhost already computes, exported from
+  rackhost rather than rasterized.
+- A way to draw them. Gio's public ops are paths, which it stencils, and
+  images, and a per-vertex gradient line list is neither. The 0magnet/gio
+  fork can grow an op that draws a vertex buffer with a small shader, or a
+  GL texture the app renders itself and Gio composites.
+- Then the phosphor, water and terminal quads on the GPU.
+
+That is phase 3 and the biggest single item: about 2k lines in the fork and
+2k here. Until then the CPU pane works for every model rackhost draws.
+
+### Audio
+
+| Platform | Today | Needs | Phase |
+|---|---|---|---|
+| Linux | pkg/hostaudio speaks the PulseAudio protocol in pure Go, so it works under PipeWire's PulseAudio server. Verified: a `chaosrack` sink input appears and the generator's pitch follows its FREQ knob | nothing | 1 |
+| Linux capture | rackhost records the monitor or an input (SetAudioSource) | a source picker | 2 |
+| Android | no backend: there is no PulseAudio server | an AAudio (or OpenSL ES) player behind hostaudio's fill callback, cgo through the NDK, in the gio module; capture needs the microphone permission | 4 |
+
+### The terminal
+
+The page runs websh (Bash compiled to wasm) on a quad in the scene, and its
+own terminal runs `chaosrack` commands. Natively, rackhost has the
+Terminal, Host Shell and Terminal Animation models as text (`TextScene`,
+`TypeKey`, hostterm.go with a real shell). The Gio side needs a cell grid
+drawn from a monospace glyph atlas, the way progterm's Gio terminal does,
+with keys sent through `TypeKey`. Phase 3.
+
+### Features (README "Features")
+
+| Feature | Model in pure Go today | Gio side | Phase |
+|---|---|---|---|
+| Flows, maps, custom equations, Turtle, analysis | yes: rackhost scene and dynamics | the scene pane; knobs on the surface | 1 |
+| Delay embeddings of live audio | yes: bus.go, stereo scope | the scene pane | 1 |
+| Trails, Persist, Points | yes | the scene pane | 1 |
+| Color gradients, CRT phosphor | yes: audiocolor.go, crt | the scene pane | 1 |
+| Water, foam | yes: water.go | the scene pane | 1 |
+| Generators, Model Out, Mixer, Mod matrix | yes: sound.go, modmatrix.go | done as controls | 1 |
+| Terminals and desk | partly: TextScene, desk.go | terminal grid, desk windows | 3 |
+| State: permalinks, presets, layout | page only | see Presets above | 4 |
+| Recording | yes: record.go | done as a control | 2 |
+| Audio transport (WebSocket, WebTransport) | server side only | not needed natively | none |
+
+## What pkg/attractor would need
+
+Nothing for phase 1. Later phases may want the knob style and LED color
+tables (knobstyles, ledcolors) captured into the catalog, so the atlas can
+draw every style the page has. That is a uitool capture change and does not
+touch the page's Go and JS calls.
+
+## Phases
+
+1. Done. The control surface over the real engine, with native audio and
+   the CPU model pane.
+2. The module screens through `Canvases`, meter readouts from the picture,
+   the Keys and Matrix pads through `Act`, and text controls. About 2k lines,
+   all in gio/.
+3. The model on the GPU (a fork op plus a line renderer), the terminal
+   grid, skins, and the info pane. About 4 to 5k lines, part of it in the
+   0magnet/gio fork.
+4. Windowing (docking, floating, module order), presets and permalinks,
+   and an Android build with an AAudio backend. About 3k lines.
