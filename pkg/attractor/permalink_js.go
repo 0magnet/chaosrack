@@ -433,18 +433,18 @@ func (pe *permalinkState) startPermalinkSync() {
 
 	pe.lastPermaHash = pe.serializeState()
 
-	dom.Doc.Call("addEventListener", "input", dom.FuncOf(func(js.Value, []js.Value) any {
-		pe.dirty = true
-		return nil
-	}), true)
-	dom.Doc.Call("addEventListener", "change", dom.FuncOf(func(js.Value, []js.Value) any {
-		pe.dirty = true
-		return nil
-	}), true)
+	// The flag is set in JavaScript: a knob sends dozens of inputs a frame,
+	// and a Go listener made each one a trip into Go to set a bool.
+	changed := js.Global().Get("Object").New()
+	fastDOM().Call("eventsFlag", dom.Doc, "input change", changed)
 
 	ticks := 0
 	js.Global().Call("setInterval", dom.FuncOf(func(js.Value, []js.Value) any {
 		ticks++
+		if changed.Get("dirty").Truthy() {
+			changed.Set("dirty", false)
+			pe.dirty = true
+		}
 		if pe.dirty || ticks%permaFullCheck == 0 {
 			pe.dirty = false
 			pe.syncPermalinkNow()

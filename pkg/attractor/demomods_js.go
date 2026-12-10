@@ -40,15 +40,14 @@ func buildDemoModules() {
 	// Paddle pots: turning one seizes that paddle (same human window as the
 	// keys/touch); while the machine or keys drive the paddle, the pot spins
 	// to track it — pong.syncScoreboard writes it back with the guard up.
-	// On the document, since the pots are bank knobs built after this.
-	dom.Doc.Call("addEventListener", "input", dom.FuncOf(func(this js.Value, a []js.Value) any {
+	// On the document, since the pots are bank knobs built after this, and
+	// filtered by id in JavaScript so no other knob's input crosses for it.
+	pads := js.Global().Get("Set").New([]any{"pong-pad-l", "pong-pad-r"})
+	fastDOM().Call("eventsForIDs", dom.Doc, "input", true, pads, dom.FuncOf(func(this js.Value, a []js.Value) any {
 		if pongKnobGuard || len(a) == 0 {
 			return nil
 		}
-		t := a[0].Get("target")
-		if !t.Truthy() {
-			return nil
-		}
+		t := a[0]
 		switch t.Get("id").String() {
 		case "pong-pad-l":
 			pong.Seize(true, fgFloat(t))
@@ -56,7 +55,7 @@ func buildDemoModules() {
 			pong.Seize(false, fgFloat(t))
 		}
 		return nil
-	}), true)
+	}))
 	if in := dom.Doc.Call("getElementById", "stext-in"); in.Truthy() {
 		registerControl(ControlDesc{ID: "stext-in", Label: "text", IsText: true}, "visual") // the head's readout line, not the bank
 		in.Set("value", ftext.str)

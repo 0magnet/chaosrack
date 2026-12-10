@@ -210,13 +210,17 @@ func lightTrios(param string) {
 	if !ok {
 		return
 	}
-	on := p.lighting()
-	btns := dom.Doc.Call("querySelectorAll", `[data-param="`+param+`"] .trio-btn`)
-	for j := range btns.Length() {
-		b := btns.Index(j)
-		i, _ := strconv.Atoi(b.Call("getAttribute", "data-trio").String()) //nolint:errcheck // set from an int by trioColumn
-		b.Get("classList").Call("toggle", "trio-on", i < len(on) && on[i])
+	// One call: button by button it was four trips into JavaScript each, on
+	// every turn of a knob that has buttons.
+	var lit strings.Builder
+	for _, b := range p.lighting() {
+		if b {
+			lit.WriteByte('1')
+		} else {
+			lit.WriteByte('0')
+		}
 	}
+	fastDOM().Call("trioLight", dom.Doc, param, lit.String())
 }
 
 // syncTrios lights each position's buttons for what its setting is now, and
@@ -233,6 +237,7 @@ func syncTriosIn(root js.Value, sel string) {
 	if !dom.Doc.Truthy() {
 		return
 	}
+	trioRelightIDsRefresh()
 	// Decided here once per parameter, read and applied in JavaScript once
 	// per call (fastDOM trioParams, trioApply): button by button from Go it
 	// was six calls across a button, over every column on the rack.
@@ -319,14 +324,12 @@ func wireTrios() {
 	}), true)
 	// A parameter with buttons changed some other way — its own knob, a reset,
 	// a permalink, MIDI — or one that a position's buttons drive did: relight
-	// those positions. Every other input is two map lookups and nothing more.
-	// A selector says so with change rather than input, so both.
-	relight := js.FuncOf(func(_ js.Value, a []js.Value) any {
-		idv := a[0].Get("target").Get("id")
-		if !idv.Truthy() {
-			return nil
-		}
-		id := idv.String()
+	// those positions. Every other input stops in JavaScript, at the id
+	// filter. A selector says so with change rather than input, so both.
+	trioRelightIDs = js.Global().Get("Set").New()
+	trioRelightIDsRefresh()
+	fastDOM().Call("eventsForIDs", dom.Doc, "input change", false, trioRelightIDs, js.FuncOf(func(_ js.Value, a []js.Value) any {
+		id := a[0].Get("id").String()
 		if _, ok := trioPrograms[id]; ok {
 			lightTrios(id)
 		}
@@ -334,9 +337,27 @@ func wireTrios() {
 			lightTrios(param)
 		}
 		return nil
-	})
-	dom.Doc.Call("addEventListener", "input", relight)
-	dom.Doc.Call("addEventListener", "change", relight)
+	}))
+}
+
+// trioRelightIDs is the JavaScript Set of control ids whose input can
+// relight a trio: every programmed parameter and every control one drives.
+var trioRelightIDs js.Value
+
+// trioRelightIDsRefresh writes trioRelightIDs from trioPrograms as it is now.
+// syncTriosIn calls it, and every place that adds a program syncs after.
+func trioRelightIDsRefresh() {
+	if !trioRelightIDs.Truthy() {
+		return
+	}
+	var ids strings.Builder
+	for param, p := range trioPrograms {
+		ids.WriteString(param + "\n")
+		for _, id := range p.drive {
+			ids.WriteString(id + "\n")
+		}
+	}
+	fastDOM().Call("idsReplace", trioRelightIDs, ids.String())
 }
 
 // trioDrivenBy is, by control, the parameters whose buttons set it: made the

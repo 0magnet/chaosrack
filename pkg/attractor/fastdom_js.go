@@ -40,6 +40,39 @@ const fastSource = `(function () {
     el.setAttribute(attr, v);
   }
   return {
+    // eventsFlag sets flag.dirty on any of the space-separated event types
+    // reaching root, on the way down. Go reads the flag on its own schedule,
+    // so an input crosses nothing for it. See startPermalinkSync.
+    eventsFlag: function (root, types, flag) {
+      types.split(" ").forEach(function (t) {
+        root.addEventListener(t, function () { flag.dirty = true; }, true);
+      });
+    },
+    // eventsForIDs calls fn(target) for an event of the space-separated types
+    // reaching root whose target's id is in ids, a Set the caller keeps. A
+    // knob nothing in Go listens for here then costs no trip into Go.
+    eventsForIDs: function (root, types, capture, ids, fn) {
+      types.split(" ").forEach(function (t) {
+        root.addEventListener(t, function (e) {
+          var el = e.target;
+          if (el && el.id && ids.has(el.id)) fn(el);
+        }, capture);
+      });
+    },
+    // idsReplace makes the Set ids hold the newline-separated list.
+    idsReplace: function (ids, list) {
+      ids.clear();
+      list.split("\n").forEach(function (id) { if (id) ids.add(id); });
+    },
+    // trioLight lights the buttons of param's positions under root: button
+    // i is lit where on has a 1 at i. See lightTrios.
+    trioLight: function (root, param, on) {
+      var bs = root.querySelectorAll('[data-param="' + param + '"] .trio-btn');
+      for (var j = 0; j < bs.length; j++) {
+        var i = parseInt(bs[j].getAttribute("data-trio"), 10) || 0;
+        bs[j].classList.toggle("trio-on", on.charAt(i) === "1");
+      }
+    },
     // scopeStroke walks n floats of the buffer as x,y pairs, the scope's
     // sweep: beginPath through stroke stays on this side, so the whole sweep
     // is one crossing. See scopefast_js.go.
