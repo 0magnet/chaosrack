@@ -133,8 +133,7 @@ type Atlas struct {
 	readoutWindow image.Rectangle
 	legendGlyphs  map[rune]image.Rectangle
 	readoutGlyphs map[rune]image.Rectangle
-	next          image.Point
-	rowBottom     int
+	shelf         shelf
 }
 
 const atlasWidth = 1024
@@ -143,17 +142,8 @@ const atlasWidth = 1024
 // into it.
 func (a *Atlas) place(w, h float64, shade shader) image.Rectangle {
 	size := image.Pt(int(math.Ceil(w*a.Scale)), int(math.Ceil(h*a.Scale)))
-	if a.next.X+size.X > atlasWidth {
-		a.next = image.Pt(0, a.rowBottom)
-	}
-	r := image.Rectangle{Min: a.next, Max: a.next.Add(size)}
-	a.next.X = r.Max.X
-	a.rowBottom = max(a.rowBottom, r.Max.Y)
-	if r.Max.Y > a.Image.Bounds().Max.Y {
-		grown := image.NewRGBA(image.Rect(0, 0, atlasWidth, 2*r.Max.Y))
-		copy(grown.Pix, a.Image.Pix)
-		a.Image = grown
-	}
+	r := a.shelf.alloc(size)
+	a.Image = imageGrownTo(a.Image, r.Max.Y)
 	const n = spriteSamples * spriteSamples
 	for py := range size.Y {
 		for px := range size.X {
@@ -182,6 +172,7 @@ func AtlasMake(scale float64, controls []Control) *Atlas {
 	a := &Atlas{
 		Scale:         scale,
 		Image:         image.NewRGBA(image.Rect(0, 0, atlasWidth, 256)),
+		shelf:         shelf{width: atlasWidth},
 		legendGlyphs:  map[rune]image.Rectangle{},
 		readoutGlyphs: map[rune]image.Rectangle{},
 	}
@@ -203,7 +194,7 @@ func AtlasMake(scale float64, controls []Control) *Atlas {
 	for _, r := range "0123456789.-k" {
 		a.readoutGlyphs[r] = a.place(readoutDisplay.glyphWidth(), dotmatrix.Rows*readoutPitch, readoutDisplay.glyphShader(r))
 	}
-	trimmed := image.NewRGBA(image.Rect(0, 0, atlasWidth, a.rowBottom))
+	trimmed := image.NewRGBA(image.Rect(0, 0, atlasWidth, a.shelf.rowBottom))
 	copy(trimmed.Pix, a.Image.Pix)
 	a.Image = trimmed
 	return a
