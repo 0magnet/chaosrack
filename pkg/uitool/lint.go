@@ -43,6 +43,13 @@ import (
 
 // lintJS measures the panel as it stands and returns its findings.
 const lintJS = `(function(){
+  // The GL layer (pkg/attractor/panelglsource.go) draws knobs and displays
+  // over the panel and hides the elements under it, at opacity 0 or with
+  // their contents skipped. They are measured as the browser lays them
+  // out, with the layer's panelgl class off the box until the lint is done.
+  var drawn=[].slice.call(document.querySelectorAll('.panelgl'));
+  drawn.forEach(function(b){ b.classList.remove('panelgl'); });
+  try {
   var out=[], p=(document.querySelector('.modules.rack-frame')||document.getElementById('controls-panel')); if(!p) return '[]';
   var PREFIX=/^(?:[0-9S]+\.\d+(?:\.\d+(?:\.[a-z])?)? · )+/, LOC=/^[0-9S]+\.\d+\.\d+(?:\.[a-z])?$/;
   function vis(e){
@@ -219,6 +226,9 @@ const lintJS = `(function(){
     if(mr.width-(R-L)>slot) out.push({l:loc,k:'SLACK',m:Math.round(mr.width)+'px wide, holds '+Math.round(R-L)+'px',h:hd});
   });
   return JSON.stringify(out);
+  } finally {
+    drawn.forEach(function(b){ b.classList.add('panelgl'); });
+  }
 })()`
 
 type lintFinding struct {
