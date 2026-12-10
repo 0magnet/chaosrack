@@ -14,8 +14,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: stable
-      # The headers of Gio's X11 and Wayland window (chaosrack gio, cgo only),
-      # so the cgo build below compiles it.
+      # The headers of Gio's X11 and Wayland window, which the gio module
+      # (chaosrack-gio, cgo only) builds against below.
       - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
       # Native tests cover the untagged pure logic (LED formatting, pitch
       # mapping, pose decomposition, splines, equation parser).
@@ -23,6 +23,10 @@ jobs:
       # Compile gate for the js/wasm-tagged app (most of the codebase) — a
       # wasm-only compile error is otherwise invisible until `make wasms`.
       - run: GOOS=js GOARCH=wasm go build -o /dev/null .
+      # The Gio preview is a module of its own, so that the root stays pure Go,
+      # and ./... stops at its go.mod. It is built and tested here with cgo.
+      - run: go vet ./... && go test ./...
+        working-directory: gio
 
   # The js/wasm tests, under Node. The test job above cannot compile a _js.go
   # file, so the 285 tests beside the browser half of the app ran only when
@@ -46,6 +50,7 @@ jobs:
           exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec"
           test -x "$exec"
           CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -timeout 30m -exec="$exec" ./...
+          cd gio && CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -exec="$exec" ./...
 
   lint:
     runs-on: ubuntu-latest
@@ -69,6 +74,10 @@ jobs:
       # Two passes: host config for the tools/server, GOOS=js for the app
       # (the default pass never loads //go:build js && wasm files).
       - run: make lint
+      # make lint takes the gio module too, without cgo, which leaves out its
+      # window. Again with cgo and Gio's headers, so the window is linted.
+      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
+      - run: make -C gio -f "$PWD/Makefile" lint CGO=1 SUBMODULES=
       # The README's generated regions are built from the app's own catalog,
       # model descriptions and module tooltips. Nothing checked they still
       # matched, and they had drifted a long way: the descriptions had been

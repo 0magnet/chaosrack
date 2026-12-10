@@ -141,7 +141,7 @@ test-wasm: ## Run the js/wasm tests under Node
 		echo 'node is not installed; skipping'; \
 	elif [ -n "$(JSPKGS)" ]; then \
 		scenes="$$(mktemp -d)"; \
-		CGO_ENABLED=0 GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o "$$scenes/intervals.wasm" ./scenes/intervals && \
+		{ [ ! -d scenes/intervals ] || CGO_ENABLED=0 GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o "$$scenes/intervals.wasm" ./scenes/intervals; } && \
 		CHAOSRACK_SCENE_WASM="$$scenes/intervals.wasm" CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go test -exec="$(WASMEXEC)" $(JSPKGS); \
 		status=$$?; rm -f "$$scenes/intervals.wasm"; rmdir "$$scenes"; exit $$status; \
 	else \
