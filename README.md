@@ -131,14 +131,6 @@ allows it (`--shm=false` sends them with PutImage). Close the window or press
 Q to quit. `--bench 30` draws for 30 s and prints the frame statistics as one
 JSON line.
 
-`chaosrack gio` opens an experimental preview of the panel drawn natively
-with [Gio](https://github.com/0magnet/gio) instead of in a page: the rack's
-dials from the committed catalog, each with its legend, LED ring and readout,
-sweeping on their own. It is not wired to a rack yet. Close the window or
-press Q to quit. It needs cgo, so the release binaries (built with
-`CGO_ENABLED=0`) do not have it; `go install` with a C compiler and the Gio
-libraries for X11 or Wayland does.
-
 Open [127.0.0.1:8080/](http://127.0.0.1:8080/) (Go build) or
 [127.0.0.1:8080/tinygo/](http://127.0.0.1:8080/tinygo/) (TinyGo build).
 
@@ -1603,7 +1595,6 @@ Its forms, each opening the page with that form up:
 | [![spin](docs/img/model/chestahedron-form-spin.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=8&p.morph=0.5&p.detail=2)<br>[spin](https://chaosrack.magnetosphere.net/#chestahedron&p.form=8&p.morph=0.5&p.detail=2) | [![first](docs/img/model/chestahedron-form-first.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=9&p.morph=1&p.detail=1)<br>[first](https://chaosrack.magnetosphere.net/#chestahedron&p.form=9&p.morph=1&p.detail=1) | [![roll](docs/img/model/chestahedron-form-roll.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=10&p.morph=1&p.detail=6)<br>[roll](https://chaosrack.magnetosphere.net/#chestahedron&p.form=10&p.morph=1&p.detail=6) | [![fire](docs/img/model/chestahedron-form-fire.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=11&p.morph=1&p.detail=2)<br>[fire](https://chaosrack.magnetosphere.net/#chestahedron&p.form=11&p.morph=1&p.detail=2) |
 | [![beat](docs/img/model/chestahedron-form-beat.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=12&p.morph=1&p.detail=2)<br>[beat](https://chaosrack.magnetosphere.net/#chestahedron&p.form=12&p.morph=1&p.detail=2) | [![bubble](docs/img/model/chestahedron-form-bubble.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&p.form=13&p.morph=1&p.detail=2)<br>[bubble](https://chaosrack.magnetosphere.net/#chestahedron&p.form=13&p.morph=1&p.detail=2) |  |  |
 
-
 `#chestahedron` · geometry
 
 #### Sacred Geometry
@@ -1636,7 +1627,6 @@ Its forms, each opening the page with that form up:
 | [![seed-3d](docs/img/model/sacred-form-seed-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=1&p.morph=1&p.detail=0&p.dim=3)<br>[seed-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=1&p.morph=1&p.detail=0&p.dim=3) | [![flower-3d](docs/img/model/sacred-form-flower-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=2&p.morph=1&p.detail=0&p.dim=3)<br>[flower-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=2&p.morph=1&p.detail=0&p.dim=3) | [![fruit-3d](docs/img/model/sacred-form-fruit-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=3&p.morph=1&p.detail=1&p.dim=3)<br>[fruit-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=3&p.morph=1&p.detail=1&p.dim=3) | [![metatron-3d](docs/img/model/sacred-form-metatron-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=4&p.morph=1&p.detail=0&p.dim=3)<br>[metatron-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=4&p.morph=1&p.detail=0&p.dim=3) |
 | [![golden-3d](docs/img/model/sacred-form-golden-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=5&p.morph=1&p.detail=1&p.dim=3)<br>[golden-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=5&p.morph=1&p.detail=1&p.dim=3) | [![sunflower-3d](docs/img/model/sacred-form-sunflower-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=6&p.morph=1&p.detail=3&p.dim=3)<br>[sunflower-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=6&p.morph=1&p.detail=3&p.dim=3) | [![merkaba-3d](docs/img/model/sacred-form-merkaba-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=7&p.morph=1&p.detail=0&p.dim=3)<br>[merkaba-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=7&p.morph=1&p.detail=0&p.dim=3) | [![kepler-3d](docs/img/model/sacred-form-kepler-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=8&p.morph=1&p.detail=0&p.dim=3)<br>[kepler-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=8&p.morph=1&p.detail=0&p.dim=3) |
 | [![penrose-3d](docs/img/model/sacred-form-penrose-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=9&p.morph=1&p.detail=0&p.dim=3)<br>[penrose-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=9&p.morph=1&p.detail=0&p.dim=3) | [![sriyantra-3d](docs/img/model/sacred-form-sriyantra-3d.jpg)](https://chaosrack.magnetosphere.net/#sacred&p.form=10&p.morph=1&p.detail=3&p.dim=3)<br>[sriyantra-3d](https://chaosrack.magnetosphere.net/#sacred&p.form=10&p.morph=1&p.detail=3&p.dim=3) |  |  |
-
 
 `#sacred` · geometry
 

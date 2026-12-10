@@ -18,7 +18,6 @@ import (
 func platform(root *cobra.Command) {
 	server.PanelFlags(root.Flags())
 	root.AddCommand(server.Serve(), audiows.Command(), uitool.Command())
-	gioCommandAdd(root)
 	x11CommandAdd(root)
 }
 
