@@ -121,6 +121,16 @@ chaosrack serve --audio    # also stream this machine's audio to the page
 
 Or without installing: `go run github.com/0magnet/chaosrack@main serve --audio`.
 
+`chaosrack x11` opens an experimental native preview of the panel in an X11
+window, on `$DISPLAY` (an X server or XWayland): the rack's dials from the
+committed catalog, each with its legend, LED ring and readout, sweeping on
+their own. It is not wired to a rack yet. It speaks the X protocol in Go and
+draws on the CPU, so it needs no cgo and is in the release binaries. Only the
+dials that changed are sent, through MIT-SHM shared memory where the server
+allows it (`--shm=false` sends them with PutImage). Close the window or press
+Q to quit. `--bench 30` draws for 30 s and prints the frame statistics as one
+JSON line.
+
 `chaosrack gio` opens an experimental preview of the panel drawn natively
 with [Gio](https://github.com/0magnet/gio) instead of in a page: the rack's
 dials from the committed catalog, each with its legend, LED ring and readout,
@@ -3258,7 +3268,8 @@ page. `commands/` assembles the `chaosrack` command; `assets/` holds the
 embedded wasm and templates; `pkg/` holds about 45 packages, chiefly
 `attractor` (the app and panel), `server`, `dynamics` (the models' math),
 `meters`, `audiosrc`, `scope`, `rackspec`, `racklayout`, `racksurface`,
-`rackhost` (the native rack), `preset`, `equation` and `stlmodels`.
+`rackhost` (the native rack), `panelatlas` and `x11panel` (the native panel
+previews), `preset`, `equation` and `stlmodels`.
 `manual/` is the help text the tooltips and Info window show.
 
 ## Related / prior art
