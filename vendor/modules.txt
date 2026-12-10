@@ -59,6 +59,10 @@ github.com/0magnet/lolcat-go/lol
 # github.com/0magnet/pisano v0.0.0-20261209192637-d7d952bcba2e
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
+# github.com/0magnet/progterm v0.0.0-20261210233614-8c6cba0fb390
+## explicit; go 1.27.1
+github.com/0magnet/progterm/glterm
+github.com/0magnet/progterm/x11term
 # github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355
 ## explicit; go 1.26.0
 github.com/0magnet/proxima5
@@ -599,13 +603,24 @@ golang.org/x/crypto/sha3
 ## explicit; go 1.26.0
 golang.org/x/image/bmp
 golang.org/x/image/ccitt
+golang.org/x/image/draw
 golang.org/x/image/font
 golang.org/x/image/font/basicfont
+golang.org/x/image/font/gofont/gobold
+golang.org/x/image/font/gofont/gomono
+golang.org/x/image/font/gofont/gomonobold
+golang.org/x/image/font/gofont/gomonobolditalic
+golang.org/x/image/font/gofont/gomonoitalic
+golang.org/x/image/font/gofont/goregular
+golang.org/x/image/font/opentype
+golang.org/x/image/font/sfnt
 golang.org/x/image/internal/safemath
+golang.org/x/image/math/f64
 golang.org/x/image/math/fixed
 golang.org/x/image/riff
 golang.org/x/image/tiff
 golang.org/x/image/tiff/lzw
+golang.org/x/image/vector
 golang.org/x/image/vp8
 golang.org/x/image/vp8l
 golang.org/x/image/webp

@@ -1,6 +1,6 @@
 module github.com/0magnet/chaosrack
 
-go 1.27.0
+go 1.27.1
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
@@ -11,6 +11,7 @@ require (
 	github.com/0magnet/desk/panes v0.0.1-0.20261210210926-8c9f06ce7878
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261209192637-d7d952bcba2e
+	github.com/0magnet/progterm v0.0.0-20261210233614-8c6cba0fb390
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261210211524-25c935d3d16c

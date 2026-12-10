@@ -1,0 +1,103 @@
+package rackcanvas
+
+import (
+	"image"
+	"image/color"
+	"image/draw"
+	"math"
+
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/gofont/gobold"
+	"golang.org/x/image/font/gofont/goregular"
+	"golang.org/x/image/font/opentype"
+	"golang.org/x/image/math/fixed"
+)
+
+// textFaceKey is a face of the Go font at a size in pixels.
+type textFaceKey struct {
+	bold bool
+	px   int
+}
+
+// textGlyph is a glyph's mask, its offset from the pen, and the pen's advance.
+type textGlyph struct {
+	mask    *image.Alpha
+	at      image.Point
+	advance fixed.Int26_6
+}
+
+// textFace draws one face, each glyph rasterized once.
+type textFace struct {
+	face   font.Face
+	ascent int
+	glyphs map[rune]textGlyph
+}
+
+// textFaces are the faces drawn so far.
+type textFaces map[textFaceKey]*textFace
+
+var (
+	fontRegular, _ = opentype.Parse(goregular.TTF) //nolint:errcheck // the Go fonts parse
+	fontBold, _    = opentype.Parse(gobold.TTF)    //nolint:errcheck // as above
+)
+
+// faceAt is the face for px pixels a line, made the first time it is asked.
+func (tf textFaces) faceAt(px float64, bold bool) *textFace {
+	k := textFaceKey{bold: bold, px: max(4, int(math.Round(px)))}
+	if f, ok := tf[k]; ok {
+		return f
+	}
+	src := fontRegular
+	if bold {
+		src = fontBold
+	}
+	face, err := opentype.NewFace(src, &opentype.FaceOptions{Size: float64(k.px), DPI: 72, Hinting: font.HintingFull})
+	if err != nil {
+		return nil
+	}
+	f := &textFace{face: face, ascent: face.Metrics().Ascent.Ceil(), glyphs: map[rune]textGlyph{}}
+	tf[k] = f
+	return f
+}
+
+// glyph is r's mask, drawn the first time it is asked.
+func (f *textFace) glyph(r rune) textGlyph {
+	if g, ok := f.glyphs[r]; ok {
+		return g
+	}
+	var g textGlyph
+	dr, mask, mp, adv, ok := f.face.Glyph(fixed.Point26_6{}, r)
+	g.advance = adv
+	if ok && !dr.Empty() {
+		a := image.NewAlpha(image.Rectangle{Max: dr.Size()})
+		draw.Draw(a, a.Bounds(), mask, mp, draw.Src)
+		g.mask, g.at = a, dr.Min
+	}
+	f.glyphs[r] = g
+	return g
+}
+
+// draw writes s in c with its top left at at, inside clip.
+func (f *textFace) draw(dst *image.RGBA, at image.Point, c color.RGBA, s string, clip image.Rectangle) {
+	if f == nil {
+		return
+	}
+	src := &image.Uniform{c}
+	pen := fixed.I(at.X)
+	base := at.Y + f.ascent
+	clip = clip.Intersect(dst.Bounds())
+	for _, r := range s {
+		g := f.glyph(r)
+		if g.mask != nil {
+			o := image.Pt(pen.Round(), base).Add(g.at)
+			box := image.Rectangle{Min: o, Max: o.Add(g.mask.Rect.Size())}
+			if vis := box.Intersect(clip); !vis.Empty() {
+				draw.DrawMask(dst, vis, src, image.Point{}, g.mask, vis.Min.Sub(o), draw.Over)
+			}
+		}
+		pen += g.advance
+		if pen.Round() > clip.Max.X {
+			return
+		}
+	}
+}

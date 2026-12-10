@@ -1,0 +1,217 @@
+//go:build unix
+
+package rackcanvas
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"image"
+	"io"
+	"sync"
+	"time"
+
+	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/controlsurface"
+	"github.com/0magnet/chaosrack/pkg/framestats"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
+)
+
+// Options are what Run needs besides the rack and its terminal.
+type Options struct {
+	// Scene draws the model as w x h square pixels, for the pane over the
+	// rack; nil leaves the pane out.
+	Scene func(w, h int) (*rackpic.Image, error)
+	// RefreshEvery is how often the rack's values are read again.
+	RefreshEvery time.Duration
+	// StatsOutput, when set, is given a line of JSON frame statistics when
+	// the rack stops: the frames presented, and the time drawing them took.
+	StatsOutput io.Writer
+}
+
+// frameGap is the least time between two frames: about 60 a second.
+const frameGap = time.Second / 60
+
+// sceneGap is the least time between two pictures of the model.
+const sceneGap = time.Second / 30
+
+// Run draws the rack on ts, a window's tab taken over (glterm.TabSurfaceOpen),
+// until ctx ends (Ctrl+C at the shell), Q is pressed or the tab goes, and
+// then gives the tab back.
+func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, opt Options) error {
+	defer ts.Close()
+	surf, err := controlsurface.New(rack)
+	if err != nil {
+		return err
+	}
+	if opt.RefreshEvery <= 0 {
+		opt.RefreshEvery = 50 * time.Millisecond
+	}
+	c := New(surf, opt.Scene != nil)
+	scenes := make(chan sceneResult, 1)
+	var want sceneWant
+	stop := make(chan struct{})
+	var drawers sync.WaitGroup
+	defer drawers.Wait()
+	defer close(stop)
+	if opt.Scene != nil {
+		drawers.Add(1)
+		go func() {
+			defer drawers.Done()
+			sceneRun(opt.Scene, &want, scenes, stop)
+		}()
+	}
+
+	refresh := time.NewTicker(opt.RefreshEvery)
+	defer refresh.Stop()
+	next := time.NewTimer(0)
+	defer next.Stop()
+	var (
+		stats    framestats.Recorder
+		drawTime time.Duration
+		frames   int
+		last     time.Time
+		dirty    = true
+		armed    = true
+	)
+	defer func() {
+		if opt.StatsOutput != nil && frames > 0 {
+			b, _ := json.Marshal(tabStats{ //nolint:errcheck // plain fields
+				Report:     stats.Report("rack-tab"),
+				Presented:  frames,
+				DrawMsMean: float64(drawTime.Microseconds()) / 1000 / float64(frames),
+			})
+			_, _ = fmt.Fprintf(opt.StatsOutput, "%s\n", b) //nolint:errcheck // statistics only
+		}
+	}()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ts.Done():
+			return nil
+		case e, ok := <-ts.Events():
+			if !ok {
+				return nil
+			}
+			switch e.Kind {
+			case glterm.TabSurfacePointer:
+				c.Pointer(e.Mouse)
+			case glterm.TabSurfaceKey:
+				if c.Key(e.Key) {
+					return nil
+				}
+			}
+			dirty = true
+		case <-refresh.C:
+			changed, err := surf.Refresh()
+			if err != nil {
+				c.errText = err.Error()
+			}
+			dirty = dirty || changed || err != nil
+		case r := <-scenes:
+			c.SceneTake(r.img, r.err)
+			dirty = true
+		case <-next.C:
+			armed = false
+		}
+		if !dirty || armed {
+			continue
+		}
+		if wait := frameGap - time.Since(last); wait > 0 {
+			next.Reset(wait)
+			armed = true
+			continue
+		}
+		size, scale := ts.Size()
+		start := time.Now()
+		changed := c.Draw(size, float64(scale))
+		if len(changed) > 0 {
+			ts.Present(c.Image, changed)
+			drawTime += time.Since(start)
+			frames++
+			stats.Frame(start)
+		}
+		want.set(c.SceneSize())
+		last, dirty = start, false
+	}
+}
+
+// sceneWant is the size the model is wanted at, which the canvas sets and
+// the scene's goroutine reads.
+type sceneWant struct {
+	mu   sync.Mutex
+	size image.Point
+}
+
+func (w *sceneWant) set(p image.Point) {
+	w.mu.Lock()
+	w.size = p
+	w.mu.Unlock()
+}
+
+func (w *sceneWant) get() image.Point {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.size
+}
+
+// sceneResult is a picture of the model, or why there is none.
+type sceneResult struct {
+	img *image.RGBA
+	err error
+}
+
+// sceneRun draws the model at the size wanted, at most every sceneGap, and
+// hands each picture over, until stop.
+func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out chan sceneResult, stop <-chan struct{}) {
+	t := time.NewTicker(sceneGap)
+	defer t.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+		}
+		size := want.get()
+		if size.X < 8 || size.Y < 8 {
+			continue
+		}
+		m, err := draw(size.X, size.Y)
+		r := sceneResult{err: err}
+		if err == nil && m != nil {
+			r.img = imageOfScene(m)
+		}
+		select {
+		case <-out: // the canvas has not taken the last one: this replaces it
+		default:
+		}
+		select {
+		case out <- r:
+		case <-stop:
+			return
+		}
+	}
+}
+
+// imageOfScene is a rackpic.Image as RGBA, new each time as the canvas may
+// still hold the last.
+func imageOfScene(m *rackpic.Image) *image.RGBA {
+	dst := image.NewRGBA(image.Rect(0, 0, m.W, m.H))
+	n := min(m.W*m.H, len(m.Px)/3)
+	for i := range n {
+		dst.Pix[4*i] = m.Px[3*i]
+		dst.Pix[4*i+1] = m.Px[3*i+1]
+		dst.Pix[4*i+2] = m.Px[3*i+2]
+		dst.Pix[4*i+3] = 255
+	}
+	return dst
+}
+
+// tabStats are the frame statistics StatsOutput is given.
+type tabStats struct {
+	framestats.Report
+	Presented  int     `json:"presented"`
+	DrawMsMean float64 `json:"draw_ms_mean"`
+}

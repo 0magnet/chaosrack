@@ -1,0 +1,235 @@
+package rackcanvas
+
+import (
+	"image"
+
+	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/controlsurface"
+)
+
+// legendBand is the top of a dial's cell, its legend window, which a press
+// on steps to the cell's next control rather than turning the knob.
+const legendBand = 16
+
+// dragTurnSlop is how far, in device pixels squared, a press moves before it
+// is a drag and not a click.
+const dragTurnSlop = 9
+
+// dragState is a press held: on a control, which it turns, or on the panel,
+// which it pans.
+type dragState struct {
+	active   bool
+	pan      bool
+	moved    bool
+	cell     int
+	control  int
+	from     float64 // the knob's turn at the press
+	start    [2]float64
+	startOff [2]float64
+}
+
+// Pointer acts on a pointer event at device pixels of the image.
+func (c *Canvas) Pointer(e glterm.MouseEvent) {
+	x, y := float64(e.X), float64(e.Y)
+	at := c.toSurface(x, y)
+	switch {
+	case e.Button == glterm.WheelUp || e.Button == glterm.WheelDown:
+		notches := 1
+		if e.Button == glterm.WheelDown {
+			notches = -1
+		}
+		c.wheel(e.Mods, x, y, at, notches)
+	case e.Action == glterm.Move:
+		if c.drag.active {
+			c.dragTo(e.Mods, x, y)
+		} else {
+			c.hoverAt(at, x, y)
+		}
+	case e.Action == glterm.Press:
+		c.held[int(e.Button)] = true
+		if image.Pt(int(x), int(y)).In(c.rack) {
+			c.press(e, x, y, at)
+		}
+	case e.Action == glterm.Release:
+		delete(c.held, int(e.Button))
+		if c.drag.active && !c.drag.pan && !c.drag.moved {
+			// A click on a selector steps it on, as a press on the page's
+			// rotary does.
+			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
+				c.set(c.drag.control, controlsurface.Toggled(ctl))
+			}
+		}
+		if len(c.held) == 0 {
+			c.drag = dragState{}
+		}
+		c.hoverAt(at, x, y)
+	}
+}
+
+// hoverAt notes the cell, and the lamp or pin, under at.
+func (c *Canvas) hoverAt(at image.Point, x, y float64) {
+	if !image.Pt(int(x), int(y)).In(c.content) {
+		c.hover, c.hoverControl = -1, -1
+		return
+	}
+	c.hover = c.surf.Layout.CellAt(at)
+	c.hoverControl = c.memberAt(c.hover, at)
+}
+
+// memberAt is the control under at in a cell of lamps or pins, or -1.
+func (c *Canvas) memberAt(cell int, at image.Point) int {
+	if cell < 0 {
+		return -1
+	}
+	cl := c.surf.Layout.Cells[cell]
+	switch cl.Kind {
+	case controlsurface.CellLamps:
+		if k := (at.Y - cl.Rect.Min.Y) / controlsurface.LampPitch; k >= 0 && k < len(cl.Members) {
+			return cl.Members[k]
+		}
+	case controlsurface.CellPins:
+		if row, col, ok := cl.Pins.PinAt(cl.Rect.Min.X, cl.Rect.Min.Y, at.X, at.Y); ok {
+			return cl.Pins.At[row][col]
+		}
+	}
+	return -1
+}
+
+func (c *Canvas) set(i int, value string) {
+	if i < 0 || value == c.surf.Controls[i].Value {
+		return
+	}
+	c.errText = ""
+	if err := c.surf.Set(i, value); err != nil {
+		c.errText = err.Error()
+	}
+}
+
+func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
+	c.hoverAt(at, x, y)
+	cell := c.hover
+	panStart := dragState{active: true, pan: true, start: [2]float64{x, y}, startOff: c.offset}
+	if cell < 0 || e.Button == glterm.ButtonMiddle {
+		c.drag = panStart
+		return
+	}
+	cl := c.surf.Layout.Cells[cell]
+	if cl.Kind != controlsurface.CellDial {
+		if i := c.hoverControl; i >= 0 && e.Button == glterm.ButtonLeft {
+			c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
+		}
+		return
+	}
+	if e.Button == glterm.ButtonRight {
+		c.surf.Cycle(cell, -1)
+		return
+	}
+	if at.Y < cl.Rect.Min.Y+legendBand {
+		c.surf.Cycle(cell, 1)
+		return
+	}
+	i := c.surf.Shown(cell)
+	if i < 0 {
+		return
+	}
+	ctl := &c.surf.Controls[i]
+	switch {
+	case e.Mods&glterm.Ctrl != 0:
+		c.set(i, controlsurface.Default(ctl))
+	case ctl.IsSwitch:
+		c.set(i, controlsurface.Toggled(ctl))
+	case ctl.IsText:
+	default:
+		c.drag = dragState{active: true, cell: cell, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
+	}
+}
+
+func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
+	dx, dy := x-c.drag.start[0], y-c.drag.start[1]
+	if dx*dx+dy*dy > dragTurnSlop {
+		c.drag.moved = true
+	}
+	if c.drag.pan {
+		c.offset = [2]float64{c.drag.startOff[0] - dx, c.drag.startOff[1] - dy}
+		return
+	}
+	ctl := &c.surf.Controls[c.drag.control]
+	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0))
+}
+
+// wheel turns the control under the wheel a step a notch, or scrolls the
+// rack when there is none; with Ctrl held it zooms.
+func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches int) {
+	if mods&glterm.Ctrl != 0 {
+		z := c.zoom * 1.1
+		if notches < 0 {
+			z = c.zoom / 1.1
+		}
+		c.zoomTo(z, x-float64(c.rack.Min.X), y-float64(c.rack.Min.Y))
+		return
+	}
+	c.hoverAt(at, x, y)
+	i := c.hoverControl
+	if c.hover >= 0 && c.surf.Layout.Cells[c.hover].Kind == controlsurface.CellDial {
+		i = c.surf.Shown(c.hover)
+	}
+	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
+		c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
+		return
+	}
+	step := -float64(notches) * 40 * c.scale
+	if mods&glterm.Shift != 0 {
+		c.offset[0] += step
+	} else {
+		c.offset[1] += step
+	}
+}
+
+// zoomTo sets the zoom, keeping the surface's point at x, y of the rack area
+// where it is.
+func (c *Canvas) zoomTo(z, x, y float64) {
+	z = max(0.5, min(3, z))
+	k := z / c.zoom
+	c.offset = [2]float64{(c.offset[0]+x)*k - x, (c.offset[1]+y)*k - y}
+	c.zoom = z
+}
+
+// Key acts on a key, and reports whether it asks the rack to stop (Q).
+func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
+	step := 40 * c.scale
+	page := float64(c.rack.Dy()) * 0.9
+	switch e.Key {
+	case glterm.KeyUp:
+		c.offset[1] -= step
+	case glterm.KeyDown:
+		c.offset[1] += step
+	case glterm.KeyLeft:
+		c.offset[0] -= step
+	case glterm.KeyRight:
+		c.offset[0] += step
+	case glterm.KeyPageUp:
+		c.offset[1] -= page
+	case glterm.KeyPageDown:
+		c.offset[1] += page
+	case glterm.KeyHome:
+		c.offset = [2]float64{}
+	case glterm.KeyNone:
+		if e.Mods&(glterm.Ctrl|glterm.Alt|glterm.Meta) != 0 {
+			return false
+		}
+		switch e.Rune {
+		case 'q', 'Q':
+			return true
+		case 'm', 'M':
+			c.sceneOn = !c.sceneOn && c.sceneAvailable
+		case '+', '=':
+			c.zoomTo(c.zoom*1.25, 0, 0)
+		case '-':
+			c.zoomTo(c.zoom/1.25, 0, 0)
+		case '0':
+			c.zoomTo(1, 0, 0)
+		}
+	}
+	return false
+}
