@@ -89,6 +89,39 @@ func (r *Rack) customControls() {
 	}
 }
 
+// TextInUse is the text controls the model takes now, each with the module
+// a surface shows it in: the page shows them in the model's bank, and its
+// picture places none of them. Custom's fourth equation is there while it
+// has one, as the page builds it only while 4d w is on.
+func (r *Rack) TextInUse() map[string]string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	var ids []string
+	switch r.model() {
+	case "custom":
+		for i := range 4 {
+			id := "custom-eq-" + strconv.Itoa(i)
+			if i < 3 || r.value(id) != "" {
+				ids = append(ids, id)
+			}
+		}
+	case "scopetext":
+		ids = []string{"stext-in"}
+	case "stlfile":
+		ids = []string{stlPath}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(ids))
+	for _, id := range ids {
+		if _, ok := r.byID[id]; ok {
+			out[id] = modelModule
+		}
+	}
+	return out
+}
+
 // Prompt is the text the rack is waiting for, once: the path STL File's
 // load switch asks for.
 func (r *Rack) Prompt() (id, ask string, ok bool) {
