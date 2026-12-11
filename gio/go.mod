@@ -3,7 +3,7 @@ module github.com/0magnet/chaosrack/gio
 go 1.27.1
 
 require (
-	github.com/0magnet/chaosrack v0.0.0-20261210234155-fba91fe24e86
+	github.com/0magnet/chaosrack v0.0.0-20261211165714-a5b2652f062f
 	github.com/0magnet/gio v0.10.4-0.20261209200219-ef9ead51096f
 	github.com/0magnet/progterm v0.0.0-20261210233614-8c6cba0fb390
 )
