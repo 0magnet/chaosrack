@@ -65,6 +65,16 @@ type Canvas struct {
 	held         map[int]bool // buttons held, by glterm.Button
 	errText      string
 
+	// The page's own parts over the cells: screens, displays, keys, pads.
+	parts   []part
+	partOf  map[int]int         // picture item → index into parts
+	screens map[int]*image.RGBA // a screen's last picture, by item
+	damage  []image.Rectangle   // what this frame must draw again, besides cells
+	actor   Actor               // the rack, if it takes clicks on its parts
+	keyDown int                 // the part of the key the pointer holds, or -1
+	edit    *textEdit           // the text control being typed into
+	timing  map[string]string   // what the Timing displays say, by label
+
 	// What Image holds: the view it was drawn for, and each cell's state.
 	drawnView   viewKey
 	drawnCells  []uint64
@@ -85,7 +95,11 @@ type viewKey struct {
 // New is a canvas on surf, with a pane for the model when scene is set.
 func New(surf *controlsurface.Surface, scene bool) *Canvas {
 	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, hover: -1, hoverControl: -1,
-		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{}}
+		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{},
+		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1}
+	if a, ok := surf.Rack().(Actor); ok {
+		c.actor = a
+	}
 	c.legends = make([]panelatlas.Control, 0, len(surf.Controls))
 	for i := range surf.Controls {
 		c.legends = append(c.legends, panelatlas.Control{Legend: controlsurface.Legend(&surf.Controls[i])})
@@ -195,22 +209,37 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		c.Image = image.NewRGBA(image.Rectangle{Max: size})
 		c.drawnView = viewKey{}
 	}
+	if items, whole := c.surf.PictureChangesTake(); whole || c.parts == nil {
+		c.partsBuild()
+		c.drawnView = viewKey{}
+	} else {
+		for _, it := range items {
+			if p, ok := c.partOf[it]; ok {
+				c.damage = append(c.damage, c.partRect(&c.parts[p]))
+			}
+		}
+	}
 	if key != c.drawnView {
 		c.drawWhole()
 		c.drawnView = key
+		c.damage = c.damage[:0]
 		return []image.Rectangle{c.Image.Rect}
 	}
-	var changed []image.Rectangle
+	changed := c.damage
+	c.damage = nil
 	for ci := range l.Cells {
 		r := c.toDevice(l.Cells[ci].Rect).Intersect(c.content)
 		if r.Empty() {
 			continue
 		}
 		if k := c.cellKey(ci); k != c.drawnCells[ci] {
-			c.drawCell(ci)
 			c.drawnCells[ci] = k
 			changed = append(changed, r)
 		}
+	}
+	changed = rectsMerge(changed, c.content)
+	for _, r := range changed {
+		c.repaint(r)
 	}
 	if msg := c.statusText(); msg != c.drawnStatus {
 		c.drawStatus(msg)
@@ -228,32 +257,58 @@ func (c *Canvas) drawWhole() {
 	fill(c.Image, c.Image.Rect, colorBackground)
 	l := &c.surf.Layout
 	c.drawnCells = make([]uint64, len(l.Cells))
-	px := 11 * c.scale
-	for _, s := range l.Sections {
-		r := c.toDevice(s.Rect)
-		if r.Overlaps(c.content) {
-			c.faces.faceAt(px, true).draw(c.Image, r.Min.Add(image.Pt(int(4*c.scale), int(2*c.scale))), colorSilkscreen, s.Name, c.content)
-		}
-	}
-	for _, m := range l.Modules {
-		r := c.toDevice(m.Rect)
-		if !r.Overlaps(c.content) {
-			continue
-		}
-		fill(c.Image, r.Intersect(c.content), colorPlateEdge)
-		fill(c.Image, r.Inset(max(1, int(c.scale))).Intersect(c.content), colorPlate)
-		c.faces.faceAt(px, true).draw(c.Image, r.Min.Add(image.Pt(int(6*c.scale), int(2*c.scale))), colorTitle, strings.ToUpper(m.Title), r.Intersect(c.content))
-	}
 	for ci := range l.Cells {
 		if c.toDevice(l.Cells[ci].Rect).Overlaps(c.content) {
-			c.drawCell(ci)
 			c.drawnCells[ci] = c.cellKey(ci)
 		}
 	}
+	c.repaint(c.content)
 	c.drawScrollbars()
 	c.drawStatus(c.statusText())
 	if c.sceneOn {
 		c.drawScene()
+	}
+}
+
+// repaint draws everything of the rack inside d: the panel, the modules'
+// plates, the cells, the page's parts over them and the text being typed.
+func (c *Canvas) repaint(d image.Rectangle) {
+	d = d.Intersect(c.content)
+	if d.Empty() {
+		return
+	}
+	fill(c.Image, d, colorBackground)
+	l := &c.surf.Layout
+	px := 11 * c.scale
+	for _, s := range l.Sections {
+		r := c.toDevice(s.Rect)
+		if r.Overlaps(d) {
+			c.faces.faceAt(px, true).draw(c.Image, r.Min.Add(image.Pt(int(4*c.scale), int(2*c.scale))), colorSilkscreen, s.Name, d)
+		}
+	}
+	for _, m := range l.Modules {
+		r := c.toDevice(m.Rect)
+		if !r.Overlaps(d) {
+			continue
+		}
+		fill(c.Image, r.Intersect(d), colorPlateEdge)
+		fill(c.Image, r.Inset(max(1, int(c.scale))).Intersect(d), colorPlate)
+		c.faces.faceAt(px, true).draw(c.Image, r.Min.Add(image.Pt(int(6*c.scale), int(2*c.scale))), colorTitle, strings.ToUpper(m.Title), r.Intersect(d))
+	}
+	for ci := range l.Cells {
+		if c.toDevice(l.Cells[ci].Rect).Overlaps(d) {
+			c.drawCell(ci, d)
+		}
+	}
+	for i := range c.parts {
+		if r := c.partRect(&c.parts[i]); r.Overlaps(d) {
+			c.drawPart(&c.parts[i], r, d)
+		}
+	}
+	if c.edit != nil {
+		if r := c.editRect(); r.Overlaps(d) {
+			c.drawEdit(r, d)
+		}
 	}
 }
 
@@ -281,12 +336,12 @@ func (c *Canvas) cellKey(ci int) uint64 {
 	return h.Sum64()
 }
 
-// drawCell draws cell ci over its module's plate.
-func (c *Canvas) drawCell(ci int) {
+// drawCell draws the part of cell ci inside d over its module's plate.
+func (c *Canvas) drawCell(ci int, d image.Rectangle) {
 	l := &c.surf.Layout
 	cell := &l.Cells[ci]
 	r := c.toDevice(cell.Rect)
-	clip := r.Intersect(c.content)
+	clip := r.Intersect(c.content).Intersect(d)
 	if cell.Module >= 0 && cell.Module < len(l.Modules) {
 		clip = clip.Intersect(c.toDevice(l.Modules[cell.Module].Rect).Inset(max(1, int(c.scale))))
 	}
@@ -408,6 +463,9 @@ func barOf(offset, window, total, track int) (pos, length int) {
 // statusText is what the status line says: the control being turned or
 // under the pointer, or how to drive the rack.
 func (c *Canvas) statusText() string {
+	if c.edit != nil {
+		return c.editStatus()
+	}
 	if c.errText != "" {
 		return "rack: " + c.errText
 	}
@@ -457,7 +515,7 @@ func (c *Canvas) drawScene() {
 	if c.scene == nil || c.scene.Rect.Dx() == 0 || c.scene.Rect.Dy() == 0 {
 		fill(c.Image, r, colorScene)
 	} else {
-		scaleNearest(c.Image, r, c.scene)
+		scaleNearest(c.Image, r, c.scene, r)
 	}
 	if c.sceneErr != "" {
 		c.faces.faceAt(12*c.baseScale, false).draw(c.Image, r.Min.Add(image.Pt(8, 8)), colorTitle, "model: "+c.sceneErr, r)

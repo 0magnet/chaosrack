@@ -41,18 +41,38 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		}
 		c.wheel(e.Mods, x, y, at, notches)
 	case e.Action == glterm.Move:
-		if c.drag.active {
+		switch {
+		case c.keyDown >= 0:
+			c.act(&c.parts[c.keyDown], x, y, "drag")
+		case c.drag.active:
 			c.dragTo(e.Mods, x, y)
-		} else {
+		default:
 			c.hoverAt(at, x, y)
 		}
 	case e.Action == glterm.Press:
 		c.held[int(e.Button)] = true
-		if image.Pt(int(x), int(y)).In(c.rack) {
-			c.press(e, x, y, at)
+		if c.edit != nil && !image.Pt(int(x), int(y)).In(c.editRect()) {
+			// A press away from the field leaves the text as it was.
+			c.editClose()
 		}
+		if !image.Pt(int(x), int(y)).In(c.rack) {
+			break
+		}
+		if p := c.partAt(x, y); p >= 0 && e.Button == glterm.ButtonLeft {
+			// The page's own parts: a key, a pad, a button.
+			c.act(&c.parts[p], x, y, "click")
+			if c.parts[p].key {
+				c.keyDown = p
+			}
+			break
+		}
+		c.press(e, x, y, at)
 	case e.Action == glterm.Release:
 		delete(c.held, int(e.Button))
+		if c.keyDown >= 0 {
+			c.act(&c.parts[c.keyDown], x, y, "release")
+			c.keyDown = -1
+		}
 		if c.drag.active && !c.drag.pan && !c.drag.moved {
 			// A click on a selector steps it on, as a press on the page's
 			// rotary does.
@@ -140,6 +160,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 	case ctl.IsSwitch:
 		c.set(i, controlsurface.Toggled(ctl))
 	case ctl.IsText:
+		c.editOpen(i, cell, "")
 	default:
 		c.drag = dragState{active: true, cell: cell, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
 	}
@@ -197,6 +218,10 @@ func (c *Canvas) zoomTo(z, x, y float64) {
 
 // Key acts on a key, and reports whether it asks the rack to stop (Q).
 func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
+	if c.edit != nil {
+		c.editKey(e)
+		return false
+	}
 	step := 40 * c.scale
 	page := float64(c.rack.Dy()) * 0.9
 	switch e.Key {

@@ -77,6 +77,26 @@ func (f *textFace) glyph(r rune) textGlyph {
 	return g
 }
 
+// width is how many pixels s takes across.
+func (f *textFace) width(s string) int {
+	if f == nil {
+		return 0
+	}
+	var w fixed.Int26_6
+	for _, r := range s {
+		w += f.glyph(r).advance
+	}
+	return w.Round()
+}
+
+// height is a line's height down to the baseline and below it.
+func (f *textFace) height() int {
+	if f == nil {
+		return 0
+	}
+	return f.ascent + f.face.Metrics().Descent.Ceil()
+}
+
 // draw writes s in c with its top left at at, inside clip.
 func (f *textFace) draw(dst *image.RGBA, at image.Point, c color.RGBA, s string, clip image.Rectangle) {
 	if f == nil {

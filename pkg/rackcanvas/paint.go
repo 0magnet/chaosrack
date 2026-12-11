@@ -3,6 +3,9 @@ package rackcanvas
 import (
 	"image"
 	"image/color"
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
 // fill paints r of img in c, opaque or blended over what is there.
@@ -51,27 +54,71 @@ func frame(img *image.RGBA, r image.Rectangle, w int, c color.RGBA, clip image.R
 	}
 }
 
-// scaleNearest draws src stretched over r of dst, each pixel the nearest.
-func scaleNearest(dst *image.RGBA, r image.Rectangle, src *image.RGBA) {
-	r = r.Intersect(dst.Rect)
+// scaleNearest draws src stretched over r of dst, each pixel the nearest,
+// only inside clip.
+func scaleNearest(dst *image.RGBA, r image.Rectangle, src *image.RGBA, clip image.Rectangle) {
+	vis := r.Intersect(dst.Rect).Intersect(clip)
 	sw, sh := src.Rect.Dx(), src.Rect.Dy()
-	if r.Empty() || sw == 0 || sh == 0 {
+	if vis.Empty() || sw == 0 || sh == 0 {
 		return
 	}
-	xs := make([]int, r.Dx())
+	xs := make([]int, vis.Dx())
 	for x := range xs {
-		xs[x] = 4 * (x * sw / r.Dx())
+		xs[x] = 4 * ((vis.Min.X - r.Min.X + x) * sw / r.Dx())
 	}
-	for y := range r.Dy() {
-		sy := y * sh / r.Dy()
-		srow := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+sy):]
-		drow := dst.Pix[dst.PixOffset(r.Min.X, r.Min.Y+y):dst.PixOffset(r.Max.X, r.Min.Y+y)]
-		if y > 0 && sy == (y-1)*sh/r.Dy() {
-			copy(drow, dst.Pix[dst.PixOffset(r.Min.X, r.Min.Y+y-1):dst.PixOffset(r.Max.X, r.Min.Y+y-1)])
+	prev := -1
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		sy := (y - r.Min.Y) * sh / r.Dy()
+		drow := dst.Pix[dst.PixOffset(vis.Min.X, y):dst.PixOffset(vis.Max.X, y)]
+		if sy == prev {
+			copy(drow, dst.Pix[dst.PixOffset(vis.Min.X, y-1):dst.PixOffset(vis.Max.X, y-1)])
 			continue
 		}
+		prev = sy
+		srow := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+sy):]
 		for x, sx := range xs {
 			copy(drow[4*x:4*x+4], srow[sx:sx+4])
 		}
 	}
+}
+
+// disc fills the ellipse inscribed in r with c, inside clip, its edge
+// blended by how much of each pixel it covers.
+func disc(img *image.RGBA, r image.Rectangle, c color.RGBA, clip image.Rectangle) {
+	vis := r.Intersect(clip).Intersect(img.Rect)
+	if vis.Empty() {
+		return
+	}
+	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
+	rx, ry := float64(r.Dx())/2, float64(r.Dy())/2
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		dy := (float64(y) + 0.5 - cy) / ry
+		for x := vis.Min.X; x < vis.Max.X; x++ {
+			dx := (float64(x) + 0.5 - cx) / rx
+			// About how far inside the edge, in pixels.
+			in := (1 - math.Sqrt(dx*dx+dy*dy)) * min(rx, ry)
+			if in <= -0.5 {
+				continue
+			}
+			a := c.A
+			if in < 0.5 {
+				a = uint8(float64(a) * (in + 0.5))
+			}
+			blend(img, image.Rect(x, y, x+1, y+1), color.RGBA{c.R, c.G, c.B, a})
+		}
+	}
+}
+
+// imageOfScene is a rackpic.Image as RGBA, new each time as the canvas may
+// still hold the last.
+func imageOfScene(m *rackpic.Image) *image.RGBA {
+	dst := image.NewRGBA(image.Rect(0, 0, m.W, m.H))
+	n := min(m.W*m.H, len(m.Px)/3)
+	for i := range n {
+		dst.Pix[4*i] = m.Px[3*i]
+		dst.Pix[4*i+1] = m.Px[3*i+1]
+		dst.Pix[4*i+2] = m.Px[3*i+2]
+		dst.Pix[4*i+3] = 255
+	}
+	return dst
 }

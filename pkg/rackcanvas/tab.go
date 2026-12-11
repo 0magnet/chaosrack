@@ -9,6 +9,7 @@ import (
 	"image"
 	"io"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/0magnet/progterm/glterm"
@@ -55,13 +56,26 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 	var drawers sync.WaitGroup
 	defer drawers.Wait()
 	defer close(stop)
+	// The time the model and the screens took to draw, for Timing.
+	var sceneSpent, screensSpent atomic.Int64
 	if opt.Scene != nil {
 		drawers.Add(1)
 		go func() {
 			defer drawers.Done()
-			sceneRun(opt.Scene, &want, scenes, stop)
+			sceneRun(opt.Scene, &want, scenes, stop, &sceneSpent)
 		}()
 	}
+	screens := make(chan map[int]*rackpic.Image, 1)
+	var screensWanted screenWant
+	if sc, ok := rack.(Screener); ok {
+		drawers.Add(1)
+		go func() {
+			defer drawers.Done()
+			screensRun(sc, &screensWanted, screens, stop, &screensSpent)
+		}()
+	}
+	var timing timingMeter
+	prompter, _ := rack.(Prompter)
 
 	refresh := time.NewTicker(opt.RefreshEvery)
 	defer refresh.Stop()
@@ -105,13 +119,30 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 			}
 			dirty = true
 		case <-refresh.C:
+			began := time.Now()
 			changed, err := surf.Refresh()
+			timing.meters += time.Since(began)
 			if err != nil {
 				c.errText = err.Error()
 			}
 			dirty = dirty || changed || err != nil
+			timing.model += time.Duration(sceneSpent.Swap(0))
+			timing.scope += time.Duration(screensSpent.Swap(0))
+			if says, ok := timing.read(time.Now()); ok && says != nil {
+				c.TimingTake(says)
+				dirty = true
+			}
+			if prompter != nil {
+				if id, ask, ok := prompter.Prompt(); ok {
+					c.EditOpenID(id, ask)
+					dirty = true
+				}
+			}
 		case r := <-scenes:
 			c.SceneTake(r.img, r.err)
+			dirty = true
+		case imgs := <-screens:
+			c.ScreensTake(imgs)
 			dirty = true
 		case <-next.C:
 			armed = false
@@ -132,9 +163,73 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 			drawTime += time.Since(start)
 			frames++
 			stats.Frame(start)
+			timing.frame(start)
+			// Only a frame presented holds the next one back: a look that
+			// found nothing changed (a screen as it was) does not.
+			last = start
 		}
 		want.set(c.SceneSize())
-		last, dirty = start, false
+		screensWanted.set(surf.Picture.Gen, c.ScreenWants())
+		dirty = false
+	}
+}
+
+// screenWant is the screens wanted and at what sizes, which the canvas sets
+// and the screens' goroutine reads.
+type screenWant struct {
+	mu   sync.Mutex
+	gen  int
+	want []rackpic.CanvasWant
+}
+
+func (w *screenWant) set(gen int, want []rackpic.CanvasWant) {
+	w.mu.Lock()
+	w.gen, w.want = gen, want
+	w.mu.Unlock()
+}
+
+func (w *screenWant) get() (int, []rackpic.CanvasWant) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.gen, w.want
+}
+
+// screensRun draws the screens in view at most every sceneGap, off the
+// panel's turn, and hands the pictures over, until stop. The canvas draws
+// again only the ones that changed.
+func screensRun(sc Screener, want *screenWant, out chan map[int]*rackpic.Image, stop <-chan struct{}, spent *atomic.Int64) {
+	t := time.NewTicker(sceneGap)
+	defer t.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+		}
+		gen, w := want.get()
+		if len(w) == 0 {
+			continue
+		}
+		began := time.Now()
+		imgs, err := sc.Canvases(gen, w)
+		spent.Add(int64(time.Since(began)))
+		if err != nil || len(imgs) == 0 {
+			continue
+		}
+		select {
+		case old := <-out: // the canvas has not taken the last ones: these join them
+			for k, v := range old {
+				if _, ok := imgs[k]; !ok {
+					imgs[k] = v
+				}
+			}
+		default:
+		}
+		select {
+		case out <- imgs:
+		case <-stop:
+			return
+		}
 	}
 }
 
@@ -165,7 +260,7 @@ type sceneResult struct {
 
 // sceneRun draws the model at the size wanted, at most every sceneGap, and
 // hands each picture over, until stop.
-func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out chan sceneResult, stop <-chan struct{}) {
+func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out chan sceneResult, stop <-chan struct{}, spent *atomic.Int64) {
 	t := time.NewTicker(sceneGap)
 	defer t.Stop()
 	for {
@@ -178,7 +273,9 @@ func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out 
 		if size.X < 8 || size.Y < 8 {
 			continue
 		}
+		began := time.Now()
 		m, err := draw(size.X, size.Y)
+		spent.Add(int64(time.Since(began)))
 		r := sceneResult{err: err}
 		if err == nil && m != nil {
 			r.img = imageOfScene(m)
@@ -193,20 +290,6 @@ func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out 
 			return
 		}
 	}
-}
-
-// imageOfScene is a rackpic.Image as RGBA, new each time as the canvas may
-// still hold the last.
-func imageOfScene(m *rackpic.Image) *image.RGBA {
-	dst := image.NewRGBA(image.Rect(0, 0, m.W, m.H))
-	n := min(m.W*m.H, len(m.Px)/3)
-	for i := range n {
-		dst.Pix[4*i] = m.Px[3*i]
-		dst.Pix[4*i+1] = m.Px[3*i+1]
-		dst.Pix[4*i+2] = m.Px[3*i+2]
-		dst.Pix[4*i+3] = 255
-	}
-	return dst
 }
 
 // tabStats are the frame statistics StatsOutput is given.
