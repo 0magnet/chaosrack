@@ -58,6 +58,9 @@ type Module struct {
 	Key, Title string
 	Rect       image.Rectangle
 	Cells      []int // indices into Layout.Cells
+	// Bay is the bay the module is in, counting from 0, and Slot and
+	// Slots the slots it takes there.
+	Bay, Slot, Slots int
 }
 
 // Section is one section's name over the modules it holds in a bay.
@@ -115,8 +118,9 @@ type moduleCells struct {
 // first free cell down each column, a new row under the rest when there is
 // none. boxOf says which controls the page shows now: one it does not
 // show and gives no address is left off, as a bank leaves off the controls
-// of the models it is not set to.
-func moduleCellsBuild(slot, slots int, ctls []racktui.Control, members []int, boxOf BoxOf) moduleCells {
+// of the models it is not set to. Nor is one put in a cell screens says the
+// page fills with a screen, by bay, slot and row.
+func moduleCellsBuild(bay, slot, slots int, ctls []racktui.Control, members []int, boxOf BoxOf, screens map[[3]int]bool) moduleCells {
 	slots = max(slots, 1)
 	mc := moduleCells{at: map[[2]int]int{}, rows: rowsPerBay}
 	cellOf := func(col, row int) int {
@@ -148,7 +152,7 @@ func moduleCellsBuild(slot, slots int, ctls []racktui.Control, members []int, bo
 	free:
 		for c := range slots {
 			for r := range mc.rows {
-				if _, taken := mc.at[[2]int{c, r}]; !taken {
+				if _, taken := mc.at[[2]int{c, r}]; !taken && !screens[[3]int{bay, slot + c, r}] {
 					col, row = c, r
 					break free
 				}
@@ -194,8 +198,14 @@ func cellKindOf(ctls []racktui.Control, members []int, boxOf BoxOf) CellKind {
 
 // LayoutBuild lays the rack out: racksurface packs the modules into bays,
 // each as tall as its cells need, and each module's cells go where the
-// page's addresses put them.
-func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Control, boxOf BoxOf) Layout {
+// page's addresses put them. page, when not nil, is the page's grid: its
+// cells filled with a screen take no control without an address, and a
+// cell of small parts sits as low in its row as the page has them.
+func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Control, boxOf BoxOf, page *PageMap) Layout {
+	var screens map[[3]int]bool
+	if page != nil {
+		screens = page.screens
+	}
 	if slotsPerRow < 1 {
 		slotsPerRow = rackspec.SlotsPerRow()
 	}
@@ -213,11 +223,11 @@ func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Contr
 	orphansAdopt(perModule, items, first, ctls)
 	built := make([]moduleCells, len(items))
 	for i := range items {
-		slot := 0
+		slot, bay := 0, 0
 		if p := first.PanelOf[i]; p >= 0 {
-			slot = first.Panels[p].Slot
+			slot, bay = first.Panels[p].Slot, first.Panels[p].Bay
 		}
-		built[i] = moduleCellsBuild(slot, items[i].Slots, ctls, perModule[fold(items[i].Key)], boxOf)
+		built[i] = moduleCellsBuild(bay, slot, items[i].Slots, ctls, perModule[fold(items[i].Key)], boxOf, screens)
 		pins := false
 		for _, c := range built[i].cells {
 			pins = pins || c.Kind == CellPins
@@ -247,14 +257,37 @@ func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Contr
 		if title == "" {
 			title = it.Key
 		}
-		m := Module{Key: it.Key, Title: title, Rect: image.Rect(pan.X, pan.Y, pan.X+pan.W, pan.Y+pan.H)}
+		m := Module{Key: it.Key, Title: title, Rect: image.Rect(pan.X, pan.Y, pan.X+pan.W, pan.Y+pan.H),
+			Bay: pan.Bay, Slot: pan.Slot, Slots: max(it.Slots, 1)}
 		inner := image.Rect(m.Rect.Min.X+ModulePad, m.Rect.Min.Y+ModuleHead, m.Rect.Max.X-ModulePad, m.Rect.Max.Y-ModulePad)
 		for k, c := range built[i].cells {
 			col, row := built[i].pos[k][0], built[i].pos[k][1]
 			c.Module = len(l.Modules)
 			x := m.Rect.Min.X + col*SlotWidth + (SlotWidth-int(panelatlas.DialWidth))/2
 			y := inner.Min.Y + row*RowHeight
-			c.Rect = image.Rect(x, y, x+int(panelatlas.DialWidth), y+int(panelatlas.DialHeight))
+			if drop, ok := page.cellDrop(pan.Bay, row, ctls, c.Members, boxOf); ok {
+				// Small parts the page puts low in their row, under a screen:
+				// as low here, while the cell stays in its module.
+				h := int(panelatlas.DialHeight)
+				if c.Kind == CellDial && allSwitches(ctls, c.Members) {
+					// A lone switch the page draws small is a lamp here too.
+					c.Kind = CellLamps
+				}
+				if c.Kind == CellLamps {
+					h = len(c.Members) * LampPitch
+				}
+				below := built[i].rows
+				for r := row + 1; r < built[i].rows; r++ {
+					if _, taken := built[i].at[[2]int{col, r}]; taken {
+						below = r
+						break
+					}
+				}
+				y = max(y, min(inner.Min.Y+drop, inner.Min.Y+below*RowHeight-h))
+				c.Rect = image.Rect(x, y, x+int(panelatlas.DialWidth), y+h)
+			} else {
+				c.Rect = image.Rect(x, y, x+int(panelatlas.DialWidth), y+int(panelatlas.DialHeight))
+			}
 			if c.Kind == CellPins {
 				c.Rect = inner
 			}
@@ -264,6 +297,16 @@ func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Contr
 		l.Modules = append(l.Modules, m)
 	}
 	return l
+}
+
+// allSwitches reports whether every one of members is a switch.
+func allSwitches(ctls []racktui.Control, members []int) bool {
+	for _, i := range members {
+		if !ctls[i].IsSwitch {
+			return false
+		}
+	}
+	return len(members) > 0
 }
 
 // moduleHeight is a module holding rows of cells, its name and frame
@@ -295,31 +338,48 @@ func (l *Layout) CellAt(p image.Point) int {
 // module its address is in: bay b of the surface, counting from 1, and the
 // column in it. A control with neither is left off, as the terminal panel
 // leaves it in a spare panel of its own.
+//
+// A control of a module on the surface whose address is in another module
+// goes there too: the page puts the model selector, which the Visual module
+// names, in the model bank's first cell.
 func orphansAdopt(perModule map[string][]int, items []racksurface.Item, s racksurface.Surface, ctls []racktui.Control) {
 	known := map[string]bool{}
 	for _, it := range items {
 		known[fold(it.Key)] = true
 	}
+	moved := map[string][]int{}
 	for k, members := range perModule {
-		if known[k] {
-			continue
-		}
+		kept := members[:0:0]
 		for _, i := range members {
-			bay, ok := bayOfLoc(ctls[i].Loc)
-			a, ok2 := addressParse(ctls[i].Loc)
-			if !ok || !ok2 || bay < 1 || bay > len(s.Bays) {
-				continue
+			key, ok := moduleAtLoc(items, s, ctls[i].Loc)
+			switch {
+			case ok && key != k:
+				moved[key] = append(moved[key], i)
+			case known[k]:
+				kept = append(kept, i)
 			}
-			for _, p := range s.Bays[bay-1].Panels {
-				pan := s.Panels[p]
-				if col := a.column - 1; col >= pan.Slot && col < pan.Slot+max(items[pan.Item].Slots, 1) {
-					key := fold(items[pan.Item].Key)
-					perModule[key] = append(perModule[key], i)
-					break
-				}
-			}
+		}
+		perModule[k] = kept
+	}
+	for k, members := range moved {
+		perModule[k] = append(perModule[k], members...)
+	}
+}
+
+// moduleAtLoc is the module whose slots hold address loc on the surface.
+func moduleAtLoc(items []racksurface.Item, s racksurface.Surface, loc string) (string, bool) {
+	bay, ok := bayOfLoc(loc)
+	a, ok2 := addressParse(loc)
+	if !ok || !ok2 || bay < 1 || bay > len(s.Bays) {
+		return "", false
+	}
+	for _, p := range s.Bays[bay-1].Panels {
+		pan := s.Panels[p]
+		if col := a.column - 1; col >= pan.Slot && col < pan.Slot+max(items[pan.Item].Slots, 1) {
+			return fold(items[pan.Item].Key), true
 		}
 	}
+	return "", false
 }
 
 // bayOfLoc is the bay an address names.

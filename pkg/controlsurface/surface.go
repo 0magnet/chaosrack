@@ -9,6 +9,7 @@ package controlsurface
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -42,6 +43,17 @@ type Surface struct {
 	// chosen is the control a hand put on show in a cell of several, by
 	// the cell's first member's id.
 	chosen map[string]string
+	// Picture is the page's panel as last read, kept up with its changes,
+	// and Page places it on the surface.
+	Picture *rackpic.Picture
+	Page    PageMap
+	// itemsChanged are the picture's items changed since they were last
+	// taken, and pictureNew says the whole picture is new since.
+	itemsChanged map[int]bool
+	pictureNew   bool
+	// textInUse is the text controls the rack's model takes now, by id,
+	// with the module each is shown in.
+	textInUse map[string]string
 }
 
 // New reads the rack and lays it out.
@@ -58,12 +70,36 @@ func New(rack Rack) (*Surface, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Surface{rack: rack, items: items, slots: slots, chosen: map[string]string{}}
+	s := &Surface{rack: rack, items: items, slots: slots, chosen: map[string]string{}, itemsChanged: map[int]bool{}}
 	s.controlsTake(ctls)
 	s.onShowTake(pic)
 	s.gen = pic.Gen
+	s.Picture, s.pictureNew = pic, true
+	s.textInUse = s.textInUseRead()
 	s.relayout()
 	return s, nil
+}
+
+// Rack is the rack the surface is bound to.
+func (s *Surface) Rack() Rack { return s.rack }
+
+// textInUseRead asks the rack which text controls its model takes.
+func (s *Surface) textInUseRead() map[string]string {
+	if tu, ok := s.rack.(TextUser); ok {
+		return tu.TextInUse()
+	}
+	return nil
+}
+
+// PictureChangesTake is the picture's items changed since the last call, and
+// whether the whole picture is new since.
+func (s *Surface) PictureChangesTake() (items []int, whole bool) {
+	for i := range s.itemsChanged {
+		items = append(items, i)
+	}
+	clear(s.itemsChanged)
+	whole, s.pictureNew = s.pictureNew, false
+	return items, whole
 }
 
 func (s *Surface) controlsTake(ctls []racktui.Control) {
@@ -84,13 +120,39 @@ func (s *Surface) onShowTake(pic *rackpic.Picture) {
 }
 
 func (s *Surface) relayout() {
-	s.Layout = LayoutBuild(s.items, s.slots, s.Controls, s.boxOf)
+	ctls := s.Controls
+	if len(s.textInUse) > 0 {
+		// A text control the model takes goes in the first free cell of the
+		// module the rack says.
+		ctls = slices.Clone(ctls)
+		for i := range ctls {
+			if m, ok := s.textInUse[ctls[i].ID]; ok {
+				ctls[i].Module, ctls[i].Loc = m, ""
+			}
+		}
+	}
+	var boxes map[string][4]float64
+	if s.Picture != nil {
+		boxes = s.Picture.Ctls
+	}
+	s.Page = pageMapBuild(s.Controls, boxes, len(s.items))
+	var page *PageMap
+	if s.Picture != nil && len(boxes) > 0 {
+		s.Page.screens = s.Page.screenCells(s.Picture.Items)
+		page = &s.Page
+	}
+	s.Layout = LayoutBuild(s.items, s.slots, ctls, s.boxOf, page)
+	s.Page.layout = &s.Layout
 }
 
 // boxOf is where the page shows control id now. A rack whose picture
-// places no controls shows every one.
+// places no controls shows every one, and a text control the model takes
+// is shown though the picture does not place it.
 func (s *Surface) boxOf(id string) ([4]float64, bool) {
 	if len(s.onShow) == 0 {
+		return [4]float64{}, true
+	}
+	if _, ok := s.textInUse[id]; ok {
 		return [4]float64{}, true
 	}
 	b, ok := s.onShow[id]
@@ -131,8 +193,19 @@ func (s *Surface) Refresh() (bool, error) {
 		if patch.Full != nil {
 			s.onShowTake(patch.Full)
 			relayout, changed = true, true
+			s.Picture, s.pictureNew = patch.Full, true
+			clear(s.itemsChanged)
+		} else if s.Picture != nil && len(patch.Items) > 0 {
+			s.Picture.Apply(patch)
+			for i := range patch.Items {
+				s.itemsChanged[i] = true
+			}
+			changed = true
 		}
 		s.gen = patch.Gen
+	}
+	if text := s.textInUseRead(); !maps.Equal(text, s.textInUse) {
+		s.textInUse, relayout, changed = text, true, true
 	}
 	if relayout {
 		s.relayout()
