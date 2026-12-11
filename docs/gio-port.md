@@ -58,17 +58,17 @@ draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 | Mixer pin matrix | yes: 74 `mix-<row>-<col>` controls, sound.go | done: pin grid, click toggles, wheel sets gain | 1 |
 | Model bank (Visual · Model) | yes: rackhost.useBank, the picture's `Ctls` | done: shows the model's controls, relayout on a new bank | 1 |
 | Scrolling, resizing, zoom | racksurface.View | done | 1 |
-| Module screens (Scope 1 to 4, Monitor, Grid, Mod matrix, analyzers) | yes: `Canvases` CPU images | draw each canvas image in its module's box | 2 |
-| Meter readouts (Loudness, Distortion, Wow & Flutter, Counter, Timing, Features) | yes: meters.go writes them into the picture's text items | read the picture's text items, draw them in segment or dot-matrix sprites | 2 |
-| Keys (Keys module) and Matrix pads | yes: keysPic, matrixPic, `Act` | a keyboard and pad grid hit through `Act` | 2 |
-| Text controls (equation, banner, STL path) | yes: `Prompt`, text.go | a Gio editor over the cell | 2 |
+| Module screens (Scope 1 to 4, Monitor, Grid, Mod matrix, analyzers) | yes: `Canvases` CPU images | done: the seven canvases (three monitors, four scope tubes) are fetched off the UI goroutine at 30 Hz and redrawn only when their pixels change. Grid and the analyzers draw into the scene, not the panel | 2 |
+| Meter readouts (Loudness, Distortion, Wow & Flutter, Counter, Timing, Features) | yes: meters.go writes them into the picture's text items | done: `led` items in seven segments (numbers) or the bold face (words), red on #170000 as on the page. Timing reads the window's own frame loop. Features has nothing to show natively yet | 2 |
+| Keys (Keys module) and Matrix pads | yes: keysPic, matrixPic, `Act` | done: keys, pads, tabs and buttons drawn from the picture and hit through `Act`. A key sounds while it is held | 2 |
+| Text controls (equation, banner, STL path) | yes: `Prompt`, text.go | done: a field over the cell, opened by a click or by `Prompt`. Enter sets and Escape cancels. The model's text controls get cells in Visual · Model | 2 |
 | Header drag, reorder, hide/show modules | partly: Console's Modules switches; the order is rack-go's in the page | drag a module header, persist the order (racklayout) | 4 |
 | Docking and floating the panel (winbox-go), Desk and Contain modes | no (page only) | a panel window over the scene, docked to an edge | 4 |
 | Info windows, tooltips, manual | yes: `Manual`, catalog titles | an info pane, hover tooltips from the catalog | 3 |
 | Parts catalog | yes: rackcatalog | a picker for which modules show | 4 |
 | Skins: knob style, LED color, phosphor (Style module) | values yes; the looks are CSS in pkg/attractor | rebuild the atlas per style; needs the styles' computed CSS captured into the catalog (panelatlas.Round reads computed style already) | 3 |
 | Presets, permalinks | page only (pkg/attractor permalink, storage) | serialize Controls to the same permalink format | 4 |
-| Record (Record module) | yes: record.go writes a take | done as a control; show the take's state | 2 |
+| Record (Record module) | yes: record.go writes a take | done: its monitor, its state (STBY, REC) and its takes, from the picture | 2 |
 
 ### The model view
 
@@ -96,6 +96,10 @@ frame, and the whole process's CPU):
 | `chaosrack x11` | X.Org | on | 17.0 ms | 35.2 ms | 1.4 ms | 25% |
 | `chaosrack-gio` | X.Org, GPU | off | 17.4 ms | 37.1 ms | 1.3 ms | 23% |
 | `chaosrack-gio` | X.Org, GPU | on | 17.3 ms | 35.6 ms | 1.2 ms | 27% |
+
+With the phase 2 screens, meters, keys and text fields drawn, the same run
+at 800x530 on Xvfb gave a 17.1 ms median and 35.0 to 35.6 ms p99, against
+17.4 ms and 36.0 ms for the build before them.
 
 The rack's pacer is 60 Hz, so a turning knob is shown at about 58 frames a
 second, and an idle rack with the pane shows the pane's 30. Under Xvfb Gio
