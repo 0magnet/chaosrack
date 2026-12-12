@@ -33,13 +33,16 @@ const (
 const sceneFXGlowScale = 4
 
 // sceneFXQuadVS draws a full-screen quad.
-const sceneFXQuadVS = `attribute vec2 aPos; varying vec2 vUV;
+const sceneFXQuadVS = `#version 300 es
+in vec2 aPos; out vec2 vUV;
 void main(){ vUV = aPos*0.5 + 0.5; gl_Position = vec4(aPos,0.0,1.0); }`
 
 // sceneFXCompositeFS folds the frame and lays the warped last frame under it
 // by lighten. GL's y runs up, so the top half is above 0.5 and a turn the
 // render makes clockwise is a turn by +uTurn here.
-const sceneFXCompositeFS = `precision highp float;
+const sceneFXCompositeFS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform sampler2D uScene;
 uniform sampler2D uLast;
 uniform vec2 uRes;
@@ -47,57 +50,63 @@ uniform float uKeep;
 uniform float uZoom;
 uniform float uTurn;
 uniform vec2 uFold;
-varying vec2 vUV;
+in vec2 vUV;
 void main(){
   vec2 uv = vUV;
   if (uFold.x > 0.5 && uv.x > 0.5) uv.x = 1.0 - uv.x;
   if (uFold.y > 0.5 && uv.y < 0.5) uv.y = 1.0 - uv.y;
-  vec3 c = texture2D(uScene, uv).rgb;
+  vec3 c = texture(uScene, uv).rgb;
   if (uKeep > 0.0) {
     vec2 p = (uv - 0.5) * uRes;
     float cs = cos(uTurn) / uZoom, sn = sin(uTurn) / uZoom;
     vec2 q = vec2(cs*p.x - sn*p.y, sn*p.x + cs*p.y) / uRes + 0.5;
     if (q.x >= 0.0 && q.y >= 0.0 && q.x <= 1.0 && q.y <= 1.0) {
-      c = max(c, uKeep * texture2D(uLast, q).rgb);
+      c = max(c, uKeep * texture(uLast, q).rgb);
     }
   }
-  gl_FragColor = vec4(c, 1.0);
+  fragColor = vec4(c, 1.0);
 }`
 
 // sceneFXBrightFS is the frame's bright part, four bilinear taps to a glow
 // pixel, so each stands for a 4 by 4 block, as pkg/scene's bloom averages.
-const sceneFXBrightFS = `precision highp float;
+const sceneFXBrightFS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform sampler2D uFrame;
 uniform vec2 uTexel;
-varying vec2 vUV;
+in vec2 vUV;
 vec3 bright(vec2 at){
-  vec3 c = texture2D(uFrame, at).rgb;
+  vec3 c = texture(uFrame, at).rgb;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   return max(l - 0.45, 0.0) / 0.55 * c;
 }
 void main(){
   vec3 s = bright(vUV + uTexel*vec2(-1.0,-1.0)) + bright(vUV + uTexel*vec2(1.0,-1.0))
          + bright(vUV + uTexel*vec2(-1.0, 1.0)) + bright(vUV + uTexel*vec2(1.0, 1.0));
-  gl_FragColor = vec4(s * 0.25, 1.0);
+  fragColor = vec4(s * 0.25, 1.0);
 }`
 
 // sceneFXBlurFS is a box blur three glow pixels either side along uStep.
-const sceneFXBlurFS = `precision highp float;
+const sceneFXBlurFS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform sampler2D uGlow;
 uniform vec2 uStep;
-varying vec2 vUV;
+in vec2 vUV;
 void main(){
   vec3 s = vec3(0.0);
-  for (int i = -3; i <= 3; i++) { s += texture2D(uGlow, vUV + float(i)*uStep).rgb; }
-  gl_FragColor = vec4(s / 7.0, 1.0);
+  for (int i = -3; i <= 3; i++) { s += texture(uGlow, vUV + float(i)*uStep).rgb; }
+  fragColor = vec4(s / 7.0, 1.0);
 }`
 
 // sceneFXAddFS is the glow, to be added over the frame.
-const sceneFXAddFS = `precision highp float;
+const sceneFXAddFS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform sampler2D uGlow;
 uniform float uStrength;
-varying vec2 vUV;
-void main(){ gl_FragColor = vec4(uStrength * texture2D(uGlow, vUV).rgb, 1.0); }`
+in vec2 vUV;
+void main(){ fragColor = vec4(uStrength * texture(uGlow, vUV).rgb, 1.0); }`
 
 // sceneFXProgram is a compiled program and where its quad and uniforms are.
 type sceneFXProgram struct {

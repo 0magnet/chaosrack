@@ -65,8 +65,8 @@ import (
 // over the same kind of window, and two implementations of Pearson's r would be
 // two things to keep in step.
 
-const xyVertShaderSrc = `
-	attribute vec2 aPos;
+const xyVertShaderSrc = `#version 300 es
+	in vec2 aPos;
 	uniform vec2 uOffset;
 	uniform vec4 uStage; // the stage's size and center in clip space (stage_js.go)
 	void main() {
@@ -74,12 +74,13 @@ const xyVertShaderSrc = `
 	}
 `
 
-const xyFragShaderSrc = `
+const xyFragShaderSrc = `#version 300 es
 	precision mediump float;
 	uniform vec3 uColor;
 	uniform float uAlpha;
+	out vec4 fragColor;
 	void main(void) {
-		gl_FragColor = vec4(uColor, uAlpha);
+		fragColor = vec4(uColor, uAlpha);
 	}
 `
 

@@ -205,7 +205,7 @@ func (r *renderer) initWebGL() {
 		// with no context means the browser cannot do it, which the user needs
 		// telling about, because the alternative is a blank rectangle.
 		if glctx.Canvas.Truthy() {
-			js.Global().Call("alert", "browser might not support webgl")
+			js.Global().Call("alert", "This browser has no WebGL 2, which the 3D view needs. Try a current Chrome, Firefox or Safari, or turn on hardware acceleration.")
 		}
 		return
 	}

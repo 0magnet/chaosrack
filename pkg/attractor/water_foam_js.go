@@ -121,8 +121,9 @@ func (wa *waterLens) initFoam() {
 	// capillary length as a K0 Bessel function does, roughly. Height rising
 	// outward bends the reading outward, which shrinks what is seen; falling
 	// outward gathers it in.
-	bvs := `attribute vec4 aB; attribute vec2 aP;
-varying vec2 vP; varying float vRisen; varying float vD;
+	bvs := `#version 300 es
+in vec4 aB; in vec2 aP;
+out vec2 vP; out float vRisen; out float vD;
 void main(){
   gl_Position = vec4(aB.xy*2.0-1.0, 0.0, 1.0);
   gl_PointSize = aB.z;
@@ -130,13 +131,15 @@ void main(){
   vRisen = aB.w;
   vP = aP;
 }`
-	bfs := `precision highp float;
+	bfs := `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform float uGain; // tilt (height per cell) to bend (frame), over the most stored
 uniform float uMax;
 uniform float uAspect; // a cell's width over its height: a frame across is that many more cells
-varying vec2 vP;     // radius, capillary length: in pixels
-varying float vRisen;
-varying float vD;
+in vec2 vP;     // radius, capillary length: in pixels
+in float vRisen;
+in float vD;
 void main(){
   vec2 pc = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y) * 2.0 - 1.0;
   float r = length(pc) * vD * 0.5;
@@ -156,7 +159,7 @@ void main(){
     tilt *= 1.0 - smoothstep(0.8, 1.0, r / (vD * 0.5));
   }
   vec2 b = clamp(dir / vec2(uAspect, 1.0) * tilt * uGain * vRisen / uMax, -1.0, 1.0);
-  gl_FragColor = vec4(max(b.x, 0.0), max(-b.x, 0.0), max(b.y, 0.0), max(-b.y, 0.0));
+  fragColor = vec4(max(b.x, 0.0), max(-b.x, 0.0), max(b.y, 0.0), max(-b.y, 0.0));
 }`
 	fm.bend = compileProgram(bvs, bfs)
 	fm.bB = gl.Call("getAttribLocation", fm.bend, "aB")
@@ -169,23 +172,26 @@ void main(){
 	fm.bendFB = gl.Call("createFramebuffer")
 
 	// The shine: the rim of the film, lit by the model round it.
-	svs := `attribute vec4 aB;
-varying float vRisen;
+	svs := `#version 300 es
+in vec4 aB;
+out float vRisen;
 void main(){
   gl_Position = vec4(aB.xy*2.0-1.0, 0.0, 1.0);
   gl_PointSize = aB.z;
   vRisen = aB.w;
 }`
-	sfs := `precision mediump float;
+	sfs := `#version 300 es
+precision mediump float;
+out vec4 fragColor;
 uniform sampler2D uScene;
 uniform sampler2D uAbove;
 uniform float uHasAbove;
 uniform vec2 uView;
 uniform float uGain;
-varying float vRisen;
+in float vRisen;
 
 vec3 at(vec2 uv){
-  return texture2D(uScene, uv).rgb + texture2D(uAbove, uv).rgb * uHasAbove;
+  return texture(uScene, uv).rgb + texture(uAbove, uv).rgb * uHasAbove;
 }
 
 void main(){
@@ -202,7 +208,7 @@ void main(){
   light /= 3.0;
   // Only edge-on, at the rim, does a film reflect enough to see.
   float rim = smoothstep(0.75, 0.95, d) * (1.0 - smoothstep(0.95, 1.0, d));
-  gl_FragColor = vec4(light * rim * vRisen * uGain, 1.0);
+  fragColor = vec4(light * rim * vRisen * uGain, 1.0);
 }`
 	fm.shine = compileProgram(svs, sfs)
 	fm.sB = gl.Call("getAttribLocation", fm.shine, "aB")

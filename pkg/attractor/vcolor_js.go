@@ -35,24 +35,25 @@ import (
 // "how coherent is this band", and inventing one would be worse than the plain
 // green.
 
-const vcVertShaderSrc = `
-	attribute vec2 aPos;
-	attribute vec3 aCol;
+const vcVertShaderSrc = `#version 300 es
+	in vec2 aPos;
+	in vec3 aCol;
 	uniform vec2 uOffset;
 	uniform vec4 uStage; // the stage's size and center in clip space (stage_js.go)
-	varying vec3 vCol;
+	out vec3 vCol;
 	void main() {
 		vCol = aCol;
 		gl_Position = vec4((aPos + uOffset) * uStage.xy + uStage.zw, 0.0, 1.0);
 	}
 `
 
-const vcFragShaderSrc = `
+const vcFragShaderSrc = `#version 300 es
 	precision mediump float;
-	varying vec3 vCol;
+	in vec3 vCol;
+	out vec4 fragColor;
 	uniform float uAlpha;
 	void main(void) {
-		gl_FragColor = vec4(vCol, uAlpha);
+		fragColor = vec4(vCol, uAlpha);
 	}
 `
 

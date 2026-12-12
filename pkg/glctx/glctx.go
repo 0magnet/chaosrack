@@ -31,13 +31,16 @@ var (
 )
 
 // Init takes the context from a canvas element and reports whether there was
-// one. A page with no canvas, or a browser with no WebGL, is a thing the
+// one. A page with no canvas, or a browser with no WebGL 2, is a thing the
 // caller has to cope with rather than an error to panic on.
+//
+// WebGL 2 only. Every browser that runs Go's wasm has it, and the shaders are
+// GLSL ES 3.00 and the draws use vertex array objects and instancing, so a
+// WebGL 1 context would draw nothing.
 //
 // preserveDrawingBuffer because the frame has to survive being drawn: the PNG
 // and GIF capture read the canvas back, and without it the buffer's contents
-// are undefined by the time anything looks. experimental-webgl is the old
-// spelling, still the only one some drivers answer to.
+// are undefined by the time anything looks.
 //
 // Types is filled here rather than by the caller because the constants come
 // off the context — a GLTypes built against a context that has since been
@@ -48,11 +51,8 @@ func Init(canvas js.Value) bool {
 	}
 	opts := js.Global().Get("Object").New()
 	opts.Set("preserveDrawingBuffer", true)
-	ctx := canvas.Call("getContext", "webgl", opts)
-	if ctx.IsUndefined() {
-		ctx = canvas.Call("getContext", "experimental-webgl", opts)
-	}
-	if ctx.IsUndefined() || !ctx.Truthy() {
+	ctx := canvas.Call("getContext", "webgl2", opts)
+	if !ctx.Truthy() {
 		Canvas = canvas // the surface exists even where the context does not
 		return false
 	}

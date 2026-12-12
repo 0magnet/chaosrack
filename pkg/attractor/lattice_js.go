@@ -571,15 +571,15 @@ func (a *glyphAtlas) upload() {
 	a.dirty = false
 }
 
-const glyphVertSrc = `
-	attribute vec3 aPos;
-	attribute vec2 aUV;
-	attribute vec4 aCol;
+const glyphVertSrc = `#version 300 es
+	in vec3 aPos;
+	in vec2 aUV;
+	in vec4 aCol;
 	uniform mat4 Pmatrix;
 	uniform mat4 Vmatrix;
 	uniform mat4 Mmatrix;
-	varying vec2 vUV;
-	varying vec4 vCol;
+	out vec2 vUV;
+	out vec4 vCol;
 	void main() {
 		vUV = aUV;
 		vCol = aCol;
@@ -587,13 +587,14 @@ const glyphVertSrc = `
 	}
 `
 
-const glyphFragSrc = `
+const glyphFragSrc = `#version 300 es
 	precision mediump float;
 	uniform sampler2D uTex;
-	varying vec2 vUV;
-	varying vec4 vCol;
+	in vec2 vUV;
+	in vec4 vCol;
+	out vec4 fragColor;
 	void main(void) {
-		gl_FragColor = vec4(vCol.rgb, vCol.a * texture2D(uTex, vUV).a);
+		fragColor = vec4(vCol.rgb, vCol.a * texture(uTex, vUV).a);
 	}
 `
 

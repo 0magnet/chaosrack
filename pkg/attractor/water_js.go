@@ -210,11 +210,12 @@ func (wa *waterLens) initWater() {
 	}
 	wa.heightBuf = make([]byte, waterW*waterH*4)
 
-	vs := `attribute vec2 aPos; varying vec2 vUV;
+	vs := `#version 300 es
+in vec2 aPos; out vec2 vUV;
 void main(){ vUV = aPos*0.5 + 0.5; gl_Position = vec4(aPos,0.0,1.0); }`
 
-	// The height field arrives as RGBA bytes because WebGL1 without extensions
-	// cannot sample a float texture. R and G carry the signed height split
+	// The height field arrives as RGBA bytes, from before the context was
+	// WebGL 2 and could sample a float texture. R and G carry the signed height split
 	// across two bytes, which is more precision than the eye needs but keeps
 	// the gradient smooth — quantizing to one byte puts visible stair-steps in
 	// the refraction wherever the surface is nearly flat, which is most of it.
@@ -222,7 +223,9 @@ void main(){ vUV = aPos*0.5 + 0.5; gl_Position = vec4(aPos,0.0,1.0); }`
 	// tilted toward one corner, from a lamp nothing in the scene stood for;
 	// the model is what shines here, so what the surface shows besides the
 	// refraction is the model's own light, reflected.
-	fs := `precision highp float;
+	fs := `#version 300 es
+precision highp float;
+out vec4 fragColor;
 uniform sampler2D uScene;
 uniform sampler2D uHeight;
 uniform sampler2D uAbove;
@@ -234,10 +237,10 @@ uniform vec2 uReflCenter;
 uniform sampler2D uFoam;
 uniform float uFoamScale;
 uniform float uAspect2;
-varying vec2 vUV;
+in vec2 vUV;
 
 float h(vec2 uv){
-  vec4 t = texture2D(uHeight, uv);
+  vec4 t = texture(uHeight, uv);
   return (t.r + t.g/255.0) * 2.0 - 1.0;
 }
 
@@ -251,11 +254,11 @@ void main(){
   vec2 off = vec2(hx / uAspect2, hy) * uAmount * uTexel;
   // The bubbles' menisci, each a small lens on the surface: their bend,
   // drawn already (water_foam_js.go), plus and minus each way.
-  vec4 fo = texture2D(uFoam, vUV);
+  vec4 fo = texture(uFoam, vUV);
   off += vec2(fo.r - fo.g, fo.b - fo.a) * uFoamScale;
   vec2 uv = clamp(vUV + off, vec2(0.0), vec2(1.0));
 
-  vec3 c = texture2D(uScene, uv).rgb;
+  vec3 c = texture(uScene, uv).rgb;
 
   // What stands over the water, mirrored in it. The mirror image is as far
   // below the surface as the thing is above, so it is farther from the eye
@@ -265,10 +268,10 @@ void main(){
   if (uRefl > 0.0) {
     vec2 ruv = uReflCenter + (vUV - uReflCenter) / uReflScale - 2.0 * off;
     if (ruv.x >= 0.0 && ruv.x <= 1.0 && ruv.y >= 0.0 && ruv.y <= 1.0) {
-      c += texture2D(uAbove, ruv).rgb * uRefl;
+      c += texture(uAbove, ruv).rgb * uRefl;
     }
   }
-  gl_FragColor = vec4(c, 1.0);
+  fragColor = vec4(c, 1.0);
 }`
 
 	wa.program = compileProgram(vs, fs)

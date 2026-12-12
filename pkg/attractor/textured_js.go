@@ -20,22 +20,23 @@ import (
 // models (Stage 3). All state lives here so the attractor pipeline in
 // render.go stays untouched.
 
-const texVertShaderSrc = `
-	attribute vec3 aPos;
-	attribute vec2 aUV;
+const texVertShaderSrc = `#version 300 es
+	in vec3 aPos;
+	in vec2 aUV;
 	uniform mat4 Pmatrix;
 	uniform mat4 Vmatrix;
 	uniform mat4 Mmatrix;
-	varying vec2 vUV;
+	out vec2 vUV;
 	void main(void) {
 		gl_Position = Pmatrix * Vmatrix * Mmatrix * vec4(aPos, 1.0);
 		vUV = aUV;
 	}
 `
 
-const texFragShaderSrc = `
+const texFragShaderSrc = `#version 300 es
 	precision mediump float;
-	varying vec2 vUV;
+	in vec2 vUV;
+	out vec4 fragColor;
 	uniform sampler2D uSampler;
 	uniform float uOffset;
 	uniform sampler2D uLUT;
@@ -45,8 +46,7 @@ const texFragShaderSrc = `
 		// uOffset scrolls the time axis so the newest column sits at the
 		// right edge (u=1); wrap keeps the ring-buffer texture seamless.
 		float u = mod(vUV.x + uOffset, 1.0);
-		vec4 c = texture2D(uSampler, vec2(u, vUV.y));
-	#ifdef AVERAGE
+		vec4 c = texture(uSampler, vec2(u, vUV.y));
 		// A pixel spanning several columns of a scrolling texture is their
 		// average, or the columns it lands on change as they scroll by.
 		float span = (abs(dFdx(vUV.x)) + abs(dFdy(vUV.x))) * uAverageW;
@@ -56,23 +56,18 @@ const texFragShaderSrc = `
 			for (int i = 0; i < 8; i++) {
 				if (float(i) >= n) { break; }
 				float o = ((float(i) + 0.5) / n - 0.5) * span / uAverageW;
-				c += texture2D(uSampler, vec2(mod(vUV.x + uOffset + o, 1.0), vUV.y));
+				c += texture(uSampler, vec2(mod(vUV.x + uOffset + o, 1.0), vUV.y));
 			}
 			c /= n;
 		}
-	#endif
 		// A backdrop in a palette of its own: its brightness, through the map.
 		if (uLUTOn > 0.5) {
 			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-			c = vec4(texture2D(uLUT, vec2(l, 0.5)).rgb, c.a);
+			c = vec4(texture(uLUT, vec2(l, 0.5)).rgb, c.a);
 		}
-		gl_FragColor = c;
+		fragColor = c;
 	}
 `
-
-// texFragAverage enables the shader's averaging, where the GPU has the
-// derivatives it measures a pixel's span with.
-const texFragAverage = "#extension GL_OES_standard_derivatives : enable\n#define AVERAGE 1\n"
 
 // texturedPipe is the textured program the spectrogram, recurrence plot and
 // terminals are drawn with: its locations, its planes, and the matrix
@@ -143,11 +138,7 @@ func (t *texturedPipe) setupTexShaders() {
 	glctx.GL.Call("shaderSource", vs, texVertShaderSrc)
 	glctx.GL.Call("compileShader", vs)
 	fs := glctx.GL.Call("createShader", glctx.Types.FragmentShader)
-	src := texFragShaderSrc
-	if glctx.GL.Call("getExtension", "OES_standard_derivatives").Truthy() {
-		src = texFragAverage + src
-	}
-	glctx.GL.Call("shaderSource", fs, src)
+	glctx.GL.Call("shaderSource", fs, texFragShaderSrc)
 	glctx.GL.Call("compileShader", fs)
 
 	t.program = glctx.GL.Call("createProgram")

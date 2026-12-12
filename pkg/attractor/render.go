@@ -215,7 +215,7 @@ func (r *rotationKnobs) update() {
 	}
 }
 
-var fragShaderCode = `
+var fragShaderCode = `#version 300 es
 	precision mediump float;
 	// The colormap, as a 256x1 texture. See palette_js.go for why a texture and
 	// not an array of stops.
@@ -248,11 +248,12 @@ var fragShaderCode = `
 	// keeps what is FARTHER.
 	uniform float uSplitZ;
 	uniform int uSplitSide;
-	varying vec3 vPosition;
-	varying float vAudioT;
-	varying float vTrailT;
-	varying float vDwell;
-	varying float vViewZ;
+	in vec3 vPosition;
+	in float vAudioT;
+	in float vTrailT;
+	in float vDwell;
+	in float vViewZ;
+	out vec4 fragColor;
 
 	vec3 hsv2rgb(vec3 c) {
 		vec4 K = vec4(1.0, 2.0/3.0, 1.0/3.0, 3.0);
@@ -342,7 +343,7 @@ var fragShaderCode = `
 			// pkg/colormap; Fold there is this same expression,
 			// and its test is what holds the two together.
 			pt = abs(pt - 2.0 * floor(pt * 0.5 + 0.5));
-			color = texture2D(uPalette, vec2(pt, 0.5)).rgb;
+			color = texture(uPalette, vec2(pt, 0.5)).rgb;
 		} else if (uGradientColors == 4) {
 			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase, 1.0, 1.0));
 		} else {
@@ -351,14 +352,14 @@ var fragShaderCode = `
 		// Beam-dwell exposure: a real CRT trace is bright where the beam
 		// lingers and dim where it sweeps fast. vDwell is 1.0 at the trail's
 		// mean speed (and for geometry, which disables the attribute).
-		gl_FragColor = vec4(color * vDwell, 1.0);
+		fragColor = vec4(color * vDwell, 1.0);
 	}
 `
 
-var vertShaderCode = `
-	attribute vec3 position;
-	attribute float aTrailT;
-	attribute float aDwell;
+var vertShaderCode = `#version 300 es
+	in vec3 position;
+	in float aTrailT;
+	in float aDwell;
 	uniform mat4 Pmatrix;
 	uniform mat4 Vmatrix;
 	uniform mat4 Mmatrix;
@@ -370,18 +371,15 @@ var vertShaderCode = `
 	// uDepthExtent the figure's half-size, which depth is measured against.
 	uniform float uDepthCue;
 	uniform float uDepthExtent;
-	// The audio gradient table, read HERE rather than in the fragment shader.
-	// GLSL ES 1.0 only requires dynamic indexing of a uniform array in the
-	// vertex stage — a fragment shader may reject an index that is not a
-	// constant expression, and some drivers do. It is also cheaper: one
-	// lookup per vertex instead of one per fragment, and the varying
+	// The audio gradient table, read HERE rather than in the fragment shader:
+	// one lookup per vertex instead of one per fragment, and the varying
 	// interpolates between the stops for free.
 	uniform float uAudioLUT[32];
-	varying vec3 vPosition;
-	varying float vTrailT;
-	varying float vDwell;
-	varying float vViewZ;
-	varying float vAudioT;
+	out vec3 vPosition;
+	out float vTrailT;
+	out float vDwell;
+	out float vViewZ;
+	out float vAudioT;
 	void main(void) {
 		// The view-space position is computed on its own so the fragment stage
 		// can be told how far from the camera it is. Projected depth would not
