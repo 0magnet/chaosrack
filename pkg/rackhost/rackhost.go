@@ -819,7 +819,7 @@ type scene struct {
 	angle    [3]float64
 	last     time.Time
 	turned   bool // a drag has set the angle since the last frame
-	drag     [2]float64
+	ball     trackball
 	dragging bool
 	// trail is the flow running live, and last the frame drawn, which
 	// Display's Persist draws over and Pause draws again.
@@ -1228,8 +1228,10 @@ func figureFree(id string) bool {
 }
 
 // SceneAct turns the model with a drag and zooms it with the wheel, as the
-// page's own canvas does.
-func (r *Rack) SceneAct(w, h int, _ float64, x, y float64, kind string, delta float64) error {
+// page's own canvas does: x and y are in units of a w by h scene, each shape
+// times as tall as wide, and a unit is turned as the page turns a CSS pixel.
+// delta is the wheel's, in the page's pixels, positive down.
+func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delta float64) error {
 	s := &r.scene
 	if kind != "wheel" {
 		s.mu.Lock()
@@ -1244,15 +1246,16 @@ func (r *Rack) SceneAct(w, h int, _ float64, x, y float64, kind string, delta fl
 		}
 		r.mu.Unlock()
 	}
+	if shape <= 0 {
+		shape = 1
+	}
 	switch kind {
 	case "down":
-		s.drag = [2]float64{x, y}
+		s.ball = trackballBegin(float64(w), float64(h), shape, x, y)
 		s.dragging = true
 	case "move":
 		if s.dragging && w > 0 && h > 0 {
-			s.angle[1] += (x - s.drag[0]) / float64(w) * math.Pi
-			s.angle[0] += (y - s.drag[1]) / float64(h) * math.Pi
-			s.drag = [2]float64{x, y}
+			s.angle = s.ball.move(float64(w), float64(h), shape, x, y, s.angle)
 			s.turned = true
 		}
 	case "up":
@@ -1261,11 +1264,9 @@ func (r *Rack) SceneAct(w, h int, _ float64, x, y float64, kind string, delta fl
 		r.mu.Lock()
 		z := r.number("camera-zoom")
 		r.mu.Unlock()
-		step := -2.5
-		if delta < 0 {
-			step = 2.5
-		}
-		return r.Set("camera-zoom", strconv.FormatFloat(z+step, 'f', -1, 64))
+		// The page's: about 2 a notch of a mouse, from its deltaY of 100.
+		z = max(-95, min(95, z-delta*0.02))
+		return r.Set("camera-zoom", strconv.FormatFloat(z, 'f', -1, 64))
 	}
 	return nil
 }
