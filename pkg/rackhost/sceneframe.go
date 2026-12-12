@@ -6,14 +6,16 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/ripple"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // sceneRecord is what drawScene hands over for the GPU instead of a picture.
 type sceneRecord struct {
-	lines    *rasterview.Lines
-	used     bool // the lines were recorded: the GPU draws this model
+	frame    *sceneframe.Frame
+	used     bool // the model was recorded
 	glow     float64
 	persist  bool
 	backdrop *image.RGBA
@@ -43,46 +45,105 @@ func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) 
 }
 
 // SceneFrame is the model w x h, square pixels, for a GPU to draw
-// (pkg/sceneframe): its lines at that size where the GPU can draw them,
-// and otherwise the picture drawn on the CPU at half that size, as Scene
-// draws it.
+// (pkg/sceneframe): its lines and pictures at that size, with what the CPU
+// scene does to a frame after drawing it, as Scene draws it.
 func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
+	if m := r.scene.captured.Swap(nil); m != nil {
+		// The GPU's last picture, for the take.
+		r.mu.Lock()
+		r.recordFrame(picOfRGBA(m))
+		r.mu.Unlock()
+	}
+	f := &sceneframe.Frame{Size: image.Pt(w, h), Background: [3]uint8{sceneBack.R, sceneBack.G, sceneBack.B}}
+	rec := &sceneRecord{frame: f}
+	_, err := r.drawScene(w, h, 1, rec)
+	f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
 	r.mu.Lock()
-	cpu := r.rec.on || r.waterOn()
+	p, on := r.phosphor()
+	if r.waterOn() {
+		d := r.waterSettings()
+		r.water.step(r.sound.now(), r.waterDrive(), d)
+		f.Water = r.water.surface(w, h, d)
+	}
+	if r.rec.due(r.sound.now()) {
+		f.CaptureSize = image.Pt(recSize(w, h, 1))
+		f.Capture = func(m *image.RGBA) { r.scene.captured.Store(m) }
+	}
 	r.mu.Unlock()
+	now := r.sound.now()
 	r.scene.mu.Lock()
-	cpu = cpu || r.scene.cpuNeeded
+	r.scene.crt = crtState{} // the GPU keeps the afterglow
+	if on {
+		frames := 1.0
+		if !r.scene.crtGPUAt.IsZero() {
+			frames = math.Min(now.Sub(r.scene.crtGPUAt).Seconds()*60, 600)
+		}
+		f.Phosphor = &sceneframe.Phosphor{Color: [3]float64{p.TR, p.TG, p.TB}, Keep: [3]float64{p.KR, p.KG, p.KB}, Frames: frames}
+		r.scene.crtGPUAt = now
+	} else {
+		r.scene.crtGPUAt = time.Time{}
+	}
 	r.scene.mu.Unlock()
-	if !cpu {
-		f := &sceneframe.Frame{Background: [3]uint8{sceneBack.R, sceneBack.G, sceneBack.B}}
-		rec := &sceneRecord{lines: &f.Lines}
-		f.Lines.Size = image.Pt(w, h)
-		_, err := r.drawScene(w, h, 1, rec)
-		if rec.used {
-			f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
-			r.mu.Lock()
-			p, on := r.phosphor()
-			r.mu.Unlock()
-			now := r.sound.now()
-			r.scene.mu.Lock()
-			r.scene.crt = crtState{} // the GPU keeps the afterglow
-			if on {
-				frames := 1.0
-				if !r.scene.crtGPUAt.IsZero() {
-					frames = math.Min(now.Sub(r.scene.crtGPUAt).Seconds()*60, 600)
-				}
-				f.Phosphor = &sceneframe.Phosphor{Color: [3]float64{p.TR, p.TG, p.TB}, Keep: [3]float64{p.KR, p.KG, p.KB}, Frames: frames}
-				r.scene.crtGPUAt = now
-			} else {
-				r.scene.crtGPUAt = time.Time{}
-			}
-			r.scene.mu.Unlock()
-			return f, err
+	return f, err
+}
+
+// surface is the tank's heights for a w by h frame to be seen through, as
+// refract reads them. Called with r.mu held.
+func (wa *waterLens) surface(w, h int, d attractor.WaterSettings) *sceneframe.Water {
+	if wa.field == nil || w <= 0 || h <= 0 {
+		return nil
+	}
+	if tk, ok := wa.field.(*ripple.Tank); ok {
+		tk.Aspect = float32(w) / float32(h)
+	}
+	g := attractor.WaterGrid
+	hs := make([]float32, g*g)
+	for y := range g {
+		for x := range g {
+			hs[y*g+x] = min(max(wa.field.Height(x, y), -1), 1)
 		}
 	}
-	r.scene.mu.Lock()
-	r.scene.crtGPUAt = time.Time{}
-	r.scene.mu.Unlock()
-	m, err := r.Scene(max(w/2, 1), max(h/2, 1), 1)
-	return &sceneframe.Frame{Image: m}, err
+	ca := wa.field.CellAspect()
+	return &sceneframe.Water{Grid: g, Heights: hs, Amount: d.Amount / attractor.WaterGridFD, Aspect2: ca * ca}
+}
+
+// picOfRGBA is m as a scene picture.
+func picOfRGBA(m *image.RGBA) *rackpic.Image {
+	w, h := m.Rect.Dx(), m.Rect.Dy()
+	p := &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)}
+	for y := range h {
+		row := m.Pix[m.PixOffset(m.Rect.Min.X, m.Rect.Min.Y+y):]
+		for x := range w {
+			copy(p.Px[3*(y*w+x):3*(y*w+x)+3], row[4*x:4*x+3])
+		}
+	}
+	return p
+}
+
+// recordOne records fig, the model in one cell, in frame for the GPU, as
+// drawScene draws it with draw1. Called with s.mu held and not r.mu.
+func (r *Rack) recordOne(key string, fig attractor.Figure, o attractor.DrawOptions, src int,
+	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, frame *sceneframe.Frame,
+) {
+	c := sceneframe.Cell{At: image.Rect(0, 0, o.Width, o.Height)}
+	c.Lines.Size, c.Lines.Halo = c.At.Size(), key == "xy"
+	o.View.Record = &c.Lines
+	r.mu.Lock()
+	fig = r.audioColored(fig, &o.Gradient, src, 0)
+	r.mu.Unlock()
+	draw1(fig, o)
+	frame.Cells = append(frame.Cells, c)
+}
+
+// flatPicture is a flat model's picture w by h on bg (pictureCells), or,
+// with rec set, the picture recorded in rec for the GPU and no image.
+func flatPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float32, rec *sceneRecord) *rackpic.Image {
+	if rec != nil {
+		recordPictureCells(h, v, g, w, ht, rec.frame)
+		rec.used, rec.tint = true, bg
+		return nil
+	}
+	img := &rackpic.Image{W: w, H: ht, Px: make([]byte, 3*w*ht)}
+	toPixels(img, bg, pictureCells(h, v, g, w, ht))
+	return img
 }

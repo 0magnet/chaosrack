@@ -116,10 +116,14 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 		// Without the scene's lock, which is taken before r.mu and never
 		// under it (scene.mu).
 		shown = r.scene.monitor.Load()
-		if l := r.scene.monitorLines.Load(); shown == nil && l != nil && l.Size.X > 0 && l.Size.Y > 0 {
+		if f := r.scene.monitorLines.Load(); shown == nil && f != nil && f.Size.X > 0 && f.Size.Y > 0 {
 			// The GPU drew the model: its lines, small, here.
-			k := math.Min(float64(w)/float64(l.Size.X), float64(h)/float64(l.Size.Y))
-			l.Raster(m, k, image.Pt((w-int(float64(l.Size.X)*k))/2, (h-int(float64(l.Size.Y)*k))/2))
+			k := math.Min(float64(w)/float64(f.Size.X), float64(h)/float64(f.Size.Y))
+			at := image.Pt((w-int(float64(f.Size.X)*k))/2, (h-int(float64(f.Size.Y)*k))/2)
+			for i := range f.Cells {
+				c := &f.Cells[i]
+				c.Lines.Raster(m, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
+			}
 		}
 	}
 	if shown != nil {

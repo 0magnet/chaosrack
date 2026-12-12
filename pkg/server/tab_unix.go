@@ -13,7 +13,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
-	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
@@ -41,11 +40,8 @@ func panelInTab(ctx context.Context, r *rackhost.Rack) (bool, error) {
 	}
 	if SceneLayerNew != nil {
 		// The window draws the model on the GPU, at the pane's full size.
-		sl := scenelayer.New(ts, SceneLayerNew(), func(w, h int) *sceneframe.Frame {
-			f, _ := r.SceneFrame(w, h) //nolint:errcheck // a model that fails is dark, as on the CPU
-			return f
-		})
-		opt.Scene = sl.CanvasScene
+		sl := scenelayer.New(ts, SceneLayerNew(), r)
+		opt.Scene, opt.ScenePaneSet = sl.CanvasScene, sl.ScenePaneSet
 		return true, sl.RunBeside(ctx, func() error { return rackcanvas.Run(ctx, ts, r, opt) })
 	}
 	return true, rackcanvas.Run(ctx, ts, r, opt)

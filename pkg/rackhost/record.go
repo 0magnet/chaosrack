@@ -47,9 +47,14 @@ func recSize(w, h int, shape float64) (int, int) {
 	return recWidth, max(1, int(float64(recWidth)*float64(h)*shape/float64(w)+0.5))
 }
 
+// due reports whether the take is running and wants a frame at now.
+func (rc *recorder) due(now time.Time) bool {
+	return rc.on && (rc.last.IsZero() || now.Sub(rc.last) >= time.Second/recFPS)
+}
+
 // keep adds frame m to the take, if a frame is due at now.
 func (rc *recorder) keep(m *rackpic.Image, now time.Time) {
-	if !rc.last.IsZero() && now.Sub(rc.last) < time.Second/recFPS {
+	if !rc.due(now) {
 		return
 	}
 	delay := 100 / recFPS

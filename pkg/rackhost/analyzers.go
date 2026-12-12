@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // The analyzers, drawn from the rack's signal as the page draws them from its
@@ -317,6 +318,16 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 func drawQuads(qs []*rasterview.Quad, v rasterview.View, w, h int) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(m, m.Bounds(), &image.Uniform{sceneBack}, image.Point{}, draw.Src)
+	order, reach := quadsOrder(qs, v)
+	for _, i := range order {
+		v.RenderQuad(m, *qs[i], reach)
+	}
+	return m
+}
+
+// quadsOrder is qs's order to draw in, in view v, farthest first, and how
+// far from the origin they reach, which frames them.
+func quadsOrder(qs []*rasterview.Quad, v rasterview.View) ([]int, float64) {
 	reach := 0.0
 	depth := make([]float64, len(qs))
 	for i, q := range qs {
@@ -332,10 +343,7 @@ func drawQuads(qs []*rasterview.Quad, v rasterview.View, w, h int) *image.RGBA {
 		order[i] = i
 	}
 	sort.SliceStable(order, func(a, b int) bool { return depth[order[a]] < depth[order[b]] })
-	for _, i := range order {
-		v.RenderQuad(m, *qs[i], reach)
-	}
-	return m
+	return order, reach
 }
 
 // picture is an analyzer's frame, w by h: its picture posed in view v, or
@@ -578,4 +586,55 @@ func (r *Rack) morphFigure(running bool) (attractor.Figure, [][3]float64) {
 	f := attractor.Figure{Kind: attractor.FigurePath, Points: make([][3]float64, steps)}
 	mv.run.Trail(steps, func(k int, x, y, z float64) { f.Points[k] = [3]float64{x, y, z} })
 	return f, [][3]float64{{-mv.reach, 0, 0}, {mv.reach, 0, 0}}
+}
+
+// pictureRecord is picture recorded for the GPU in cell at of the frame:
+// its pictures as quads, or its lines, a cell for each width they are
+// drawn at.
+func (h heard) pictureRecord(v rasterview.View, at image.Rectangle) []sceneframe.Cell {
+	w, ht := float32(at.Dx()), float32(at.Dy())
+	switch {
+	case h.quad != nil && h.fill:
+		if h.quad.Pic == nil {
+			return nil
+		}
+		return []sceneframe.Cell{{At: at, Quads: []sceneframe.Quad{{
+			Pic: h.quad.Pic, BL: [2]float32{0, ht}, BR: [2]float32{w, ht}, TL: [2]float32{0, 0}, Shift: float32(h.quad.Shift),
+		}}}}
+	case h.quad != nil || len(h.quads) > 0:
+		qs := h.quads
+		if h.quad != nil {
+			qs = []*rasterview.Quad{h.quad}
+		}
+		order, reach := quadsOrder(qs, v)
+		c := sceneframe.Cell{At: at}
+		for _, i := range order {
+			q := qs[i]
+			if q.Pic == nil {
+				continue
+			}
+			bl, br, tl := v.QuadCorners(*q, at.Dx(), at.Dy(), reach)
+			c.Quads = append(c.Quads, sceneframe.Quad{
+				Pic: q.Pic, Shift: float32(q.Shift), Average: q.Average,
+				BL: [2]float32{float32(bl[0]), float32(bl[1])},
+				BR: [2]float32{float32(br[0]), float32(br[1])},
+				TL: [2]float32{float32(tl[0]), float32(tl[1])},
+			})
+		}
+		return []sceneframe.Cell{c}
+	}
+	cells := make([]sceneframe.Cell, 0, len(h.plot))
+	for _, p := range h.plot {
+		c := sceneframe.Cell{At: at}
+		c.Lines.Size, c.Lines.Width = at.Size(), p.width
+		seg := make([]float32, 0, len(p.v)*rasterview.LinesVertex)
+		for _, pv := range p.v[:len(p.v)&^1] {
+			// Clip space's -1..1 spans the cell, y up, as plotLine places it.
+			seg = append(seg, (pv.X+1)/2*w, (1-pv.Y)/2*ht,
+				min(max(pv.C[0], 0), 1), min(max(pv.C[1], 0), 1), min(max(pv.C[2], 0), 1))
+		}
+		c.Lines.Segments = seg
+		cells = append(cells, c)
+	}
+	return cells
 }

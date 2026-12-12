@@ -10,6 +10,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // The Grid, natively: the model drawn in up to sixteen cells, side by side or
@@ -393,13 +394,30 @@ func gridGap(w int) int { return max(1, int(math.Round(2*float64(w)/pageWidth)))
 func gridFrame(g gridSet, w, h int, cell func(i, cw, ch int) *image.RGBA) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(m, m.Bounds(), &image.Uniform{sceneBack}, image.Point{}, draw.Src)
-	if g.overlay {
-		for i := range g.n {
-			if c := cell(i, w, h); c != nil {
-				over(m, c)
-			}
+	for i, at := range gridCells(g, w, h) {
+		c := cell(i, at.Dx(), at.Dy())
+		switch {
+		case c == nil:
+		case g.overlay:
+			over(m, c)
+		default:
+			draw.Draw(m, at, c, image.Point{}, draw.Src)
 		}
-		return m
+	}
+	return m
+}
+
+// gridCells are where g's cells are in a w by h frame, by number: side by
+// side in reading order with gaps between them, each the whole frame when
+// overlaid, or the one cell when the frame is too small to divide.
+func gridCells(g gridSet, w, h int) []image.Rectangle {
+	whole := image.Rect(0, 0, w, h)
+	if g.overlay {
+		cells := make([]image.Rectangle, g.n)
+		for i := range cells {
+			cells[i] = whole
+		}
+		return cells
 	}
 	cols, rows := attractor.GridShape(g.n)
 	gap := gridGap(w)
@@ -407,27 +425,26 @@ func gridFrame(g gridSet, w, h int, cell func(i, cw, ch int) *image.RGBA) *image
 	ys, okY := attractor.GridEdges(h, rows, gap)
 	if !okX || !okY {
 		// Too small to divide: the one view, as the page draws it.
-		if c := cell(0, w, h); c != nil {
-			draw.Draw(m, m.Bounds(), c, image.Point{}, draw.Src)
-		}
-		return m
+		return []image.Rectangle{whole}
 	}
-	for i := range g.n {
+	cells := make([]image.Rectangle, g.n)
+	for i := range cells {
 		x, y := xs[i%cols], ys[i/cols] // numbered from the top left, as a reader starts
-		if c := cell(i, x[1], y[1]); c != nil {
-			draw.Draw(m, image.Rect(x[0], y[0], x[0]+x[1], y[0]+y[1]), c, image.Point{}, draw.Src)
-		}
+		cells[i] = image.Rect(x[0], y[0], x[0]+x[1], y[0]+y[1])
 	}
-	return m
+	return cells
 }
 
 // drawCells draws the frame o describes as g's cells, each by draw1: the
 // model's own figure in its own coloring, or the figure and coloring the
 // cell has of its own (planCells, startFigures, cellShape). Every cell is
 // framed by one camera, fitted to the figure at the knobs' own values, as
-// the page's is. Called with s.mu held and not r.mu.
+// the page's is. With rec set, each cell's lines are recorded in rec's
+// cells for the GPU instead, and the image is nil. Called with s.mu held
+// and not r.mu.
 func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions,
 	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, paused bool, run int, speed float64, dots bool,
+	rec *sceneframe.Frame,
 ) *image.RGBA {
 	if o.Fit == nil {
 		o.Fit = fig.Points
@@ -439,13 +456,14 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	// A model that integrates draws its one trace in every cell, linked:
 	// overlaid, those are the one trace where it already is.
 	replay := g.link && attractor.IsAttractorMode(key) && starts == nil
-	return gridFrame(g, o.Width, o.Height, func(i, cw, ch int) *image.RGBA {
+	cell := func(i, cw, ch int, lines *rasterview.Lines) *image.RGBA {
 		if replay && g.overlay && i > 0 {
 			return nil
 		}
 		p := plans[i]
 		co := o
 		co.Width, co.Height, co.Gradient = cw, ch, p.gradient
+		co.View.Record = lines
 		f := fig
 		switch {
 		case starts != nil:
@@ -462,6 +480,19 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 		f = r.audioColored(f, &co.Gradient, p.src, i)
 		r.mu.Unlock()
 		return draw1(f, co)
+	}
+	if rec != nil {
+		for i, at := range gridCells(g, o.Width, o.Height) {
+			c := sceneframe.Cell{At: at}
+			c.Lines.Halo = key == "xy"
+			c.Lines.Size = at.Size()
+			cell(i, at.Dx(), at.Dy(), &c.Lines)
+			rec.Cells = append(rec.Cells, c)
+		}
+		return nil
+	}
+	return gridFrame(g, o.Width, o.Height, func(i, cw, ch int) *image.RGBA {
+		return cell(i, cw, ch, nil)
 	})
 }
 
@@ -478,6 +509,21 @@ func pictureCells(h heard, v rasterview.View, g gridSet, w, ht int) *image.RGBA 
 		}
 		return h.picture(v, cw, ch)
 	})
+}
+
+// recordPictureCells records a flat model's picture in g's cells of a w by
+// ht frame into rec, for the GPU, as pictureCells draws it.
+func recordPictureCells(h heard, v rasterview.View, g gridSet, w, ht int, rec *sceneframe.Frame) {
+	cells := []image.Rectangle{image.Rect(0, 0, w, ht)}
+	if g.n > 1 {
+		cells = gridCells(g, w, ht)
+		if g.overlay {
+			cells = cells[:1]
+		}
+	}
+	for _, at := range cells {
+		rec.Cells = append(rec.Cells, h.pictureRecord(v, at)...)
+	}
 }
 
 // soundColored reports whether a cell may be colored by the sound though the

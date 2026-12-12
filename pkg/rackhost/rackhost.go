@@ -36,6 +36,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racksurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/lattice"
 )
 
@@ -842,12 +843,11 @@ type scene struct {
 	// monitor is shown again, for the monitor screen, which Canvases reads
 	// holding r.mu and so may not take mu for (setShown).
 	monitor atomic.Pointer[image.RGBA]
-	// monitorLines are the lines the GPU was last given, for the monitor
-	// when no frame was drawn on the CPU (SceneFrame).
-	monitorLines atomic.Pointer[rasterview.Lines]
-	// cpuNeeded says the last model drawn needs the CPU: a grid, an
-	// analyzer or a terminal.
-	cpuNeeded bool
+	// monitorLines is the frame the GPU was last given, whose lines the
+	// monitor shows when no frame was drawn on the CPU (SceneFrame).
+	monitorLines atomic.Pointer[sceneframe.Frame]
+	// captured is the last picture the GPU handed back for a take.
+	captured atomic.Pointer[image.RGBA]
 	// crtGPUAt is when the GPU's tube was last given a frame.
 	crtGPUAt time.Time
 	// crt is the phosphor tube's afterglow (crt.go).
@@ -1017,9 +1017,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 
 	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
-	// The GPU draws the lines of a model in one cell.
-	recording := rec != nil && g.n <= 1
-	s.cpuNeeded = g.n > 1
+	recording := rec != nil
 	if key == "" || !on {
 		s.setShown(nil)
 		if recording {
@@ -1033,8 +1031,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// over its canvas (analyzers.go).
 		s.key, s.err = key, nil
 		s.setShown(nil)
-		s.cpuNeeded = true
-		img := newImage()
 		v := rasterview.View{
 			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
 			Scale:       zoomScale(zoom, 0),
@@ -1042,8 +1038,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
 		}
-		toPixels(img, look.bg, pictureCells(heard, v, g, w, h))
-		return img, nil
+		return flatPicture(heard, v, g, w, h, look.bg, rec), nil
 	}
 	game := isGame(key)
 	var gameFit [][3]float64
@@ -1138,14 +1133,13 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	draw1 := heard.draw
 	if recording {
 		// The lines, for the GPU to draw with what follows them here.
-		o.View.Record = rec.lines
-		rec.lines.Halo = key == "xy"
-		r.mu.Lock()
-		fig = r.audioColored(fig, &o.Gradient, src, 0)
-		r.mu.Unlock()
-		draw1(fig, o)
+		if g.n > 1 {
+			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, rec.frame)
+		} else {
+			r.recordOne(key, fig, o, src, draw1, rec.frame)
+		}
 		s.setShown(nil)
-		s.monitorLines.Store(rec.lines)
+		s.monitorLines.Store(rec.frame)
 		rec.used, rec.glow, rec.persist, rec.backdrop, rec.tint = true, glowKeep(heard.glow, dt), persist, bd, look.bg
 		return nil, nil
 	}
@@ -1156,7 +1150,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.mu.Unlock()
 		m = draw1(fig, o)
 	} else {
-		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots)
+		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, nil)
 	}
 	s.afterglow(m, glowKeep(heard.glow, dt), persist)
 	s.setShown(m)

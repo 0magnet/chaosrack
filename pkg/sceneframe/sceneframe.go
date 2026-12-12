@@ -1,9 +1,9 @@
 // Package sceneframe is a picture of the model as a GPU draws it: the lines
-// pkg/rasterview records at the pane's full size, and what the CPU scene
-// does to each frame after drawing it (the XY's glow, Display's Persist,
-// the backdrop, the Palette's tint and the Style module's phosphor), for
-// the GPU to do instead. A model the GPU cannot draw comes as a picture
-// drawn on the CPU.
+// and textured planes pkg/rackhost records at the pane's full size, and
+// what the CPU scene does to each frame after drawing it (the XY's glow,
+// Display's Persist, the backdrop, the Palette's tint, the water and the
+// Style module's phosphor), for the GPU to do instead. A frame the GPU
+// cannot draw comes as a picture drawn on the CPU.
 package sceneframe
 
 import (
@@ -18,9 +18,12 @@ type Frame struct {
 	// Image, when set, is the whole picture drawn on the CPU, to be shown
 	// stretched over the pane. The other fields are then unused.
 	Image *rackpic.Image
-	// Lines are the model's lines in Lines.Size pixels, over Background.
-	Lines rasterview.Lines
-	// Background is what the lines are drawn on.
+	// Size is the frame's size in pixels.
+	Size image.Point
+	// Cells are what the frame shows, drawn in order over Background: the
+	// one model, or the Grid's cells.
+	Cells []Cell
+	// Background is what the cells are drawn on.
 	Background [3]uint8
 	// Glow is the share of the last frame kept under this one (the XY's
 	// GLOW), 0 for none.
@@ -28,14 +31,58 @@ type Frame struct {
 	// Persist keeps the last frame where this one shows only the
 	// background (Display's Persist).
 	Persist bool
-	// Backdrop, when set, is Lines.Size and shows where the lines leave
-	// only the background.
+	// Backdrop, when set, is Size and shows where the cells leave only the
+	// background.
 	Backdrop *image.RGBA
 	// Tint is added where the picture shows only the background (the
 	// Palette's bg).
 	Tint [3]float32
+	// Water, when set, bends the picture through a water surface.
+	Water *Water
 	// Phosphor, when set, traces the picture on a CRT tube.
 	Phosphor *Phosphor
+	// Capture, when set, is handed the picture as shown, CaptureSize, for
+	// a take (the Record module). It is called on the GPU's goroutine.
+	Capture     func(*image.RGBA)
+	CaptureSize image.Point
+}
+
+// Cell is a part of the frame and what is drawn in it, clipped to it.
+type Cell struct {
+	// At is where the cell is in the frame. Its lines and quads are in its
+	// own pixels, (0, 0) at At.Min.
+	At image.Rectangle
+	// Quads are pictures on flat planes, drawn first, farthest first.
+	Quads []Quad
+	// Lines are drawn over the quads.
+	Lines rasterview.Lines
+}
+
+// Quad is a picture on a plane, as rasterview.View.RenderQuad draws it: its
+// corners in the cell's pixels, the picture's bottom row along BL to BR.
+type Quad struct {
+	Pic        *image.RGBA
+	BL, BR, TL [2]float32
+	// Shift scrolls the picture left by that share of its width, wrapping.
+	Shift float32
+	// Average makes a pixel over several of the picture's columns their
+	// average, so scrolling detail does not flicker.
+	Average bool
+}
+
+// Water is a water surface the picture is seen through (rackhost's
+// waterLens): the picture read from where the surface's slope bends it.
+type Water struct {
+	// Grid is the surface's side in cells, and Heights its heights, Grid
+	// by Grid with row 0 the top.
+	Grid    int
+	Heights []float32
+	// Amount is how far a slope of 1 bends the picture, in the frame's
+	// widths and heights.
+	Amount float32
+	// Aspect2 is the square of a cell's width over its height: a slope
+	// across is that much less steep.
+	Aspect2 float32
 }
 
 // Phosphor is a tube's phosphor (attractor.Phosphor): each channel's color,

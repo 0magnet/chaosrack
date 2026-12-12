@@ -1,9 +1,10 @@
 //go:build unix || js
 
 // Package scenelayer shows the model on the GPU over the rack's pane: it
-// draws a pkg/sceneframe Frame for the pane at its full size about thirty
-// times a second and hands it to the window as an image over the tab
-// (glterm.TabSurface.ImageSet), which the window draws on the GPU.
+// draws a pkg/sceneframe Frame for the pane at its full size each time the
+// rack asks for the model and hands it to the window as an image over the
+// tab (glterm.TabSurface.ImageSet), which the window draws on the GPU.
+// Where the window cannot draw it, the rack gets the CPU picture instead.
 package scenelayer
 
 import (
@@ -23,10 +24,16 @@ import (
 // glimage.Drawer) that takes each new frame.
 type Layer interface {
 	FrameSet(f *sceneframe.Frame)
+	// Unavailable reports whether the window cannot draw the layer: it has
+	// no OpenGL ES 3 or WebGL 2, or the layer's programs did not build.
+	Unavailable() bool
 }
 
-// frameGap is the least time between two frames of the model.
-const frameGap = time.Second / 30
+// Source is the model, drawn for the GPU or on the CPU (rackhost.Rack).
+type Source interface {
+	SceneFrame(w, h int) (*sceneframe.Frame, error)
+	Scene(w, h int, shape float64) (*rackpic.Image, error)
+}
 
 // paneGone is how long the rack goes without asking for the model before
 // its pane is taken as closed.
@@ -36,48 +43,81 @@ const paneGone = 300 * time.Millisecond
 type Scene struct {
 	ts    *glterm.TabSurface
 	layer Layer
-	draw  func(w, h int) *sceneframe.Frame
+	src   Source
 
 	mu     sync.Mutex
-	pane   image.Rectangle
-	panel  image.Rectangle // the panel's window over the pane, if any
-	paneAt time.Time
+	pane   image.Rectangle // the rack's pane, as rackcanvas reports it
+	paneAt time.Time       // when the rack last asked for the model
+	shown  bool
 }
 
-// New is the model drawn by draw, for layer to draw over ts.
-func New(ts *glterm.TabSurface, layer Layer, draw func(w, h int) *sceneframe.Frame) *Scene {
-	return &Scene{ts: ts, layer: layer, draw: draw}
+// New is the model src draws, for layer to draw over ts.
+func New(ts *glterm.TabSurface, layer Layer, src Source) *Scene {
+	return &Scene{ts: ts, layer: layer, src: src}
+}
+
+// ScenePaneSet is for rackcanvas.Options.ScenePaneSet: the rack's pane.
+func (s *Scene) ScenePaneSet(pane image.Rectangle) {
+	s.mu.Lock()
+	s.pane = pane
+	s.mu.Unlock()
 }
 
 // CanvasScene is for rackcanvas.Options.Scene in the CPU picture's place:
-// the rack asks it for the model at half its pane's pixels, from which it
-// learns the pane is open, and gets no picture, so the pane stays black
-// under the image. With windows over the rack (ChromeOpener) the pane and
-// the panel's window are theirs. Without, the pane is the surface's full
-// width at the top, as rackcanvas lays it out, and its height the one
-// rackcanvas would halve to h.
+// the rack asks for the model at half its pane's pixels, and this draws it
+// at the pane's full size on the GPU and gives the rack no picture, so the
+// pane stays black under the image. A model that fails gives the rack its
+// error to show on the black pane, as the page shows it. Where the window
+// cannot draw the layer, the rack gets the CPU picture, w by h.
 func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
+	if s.layer.Unavailable() {
+		s.hide()
+		return s.src.Scene(w, h, 1)
+	}
 	size, _ := s.ts.Size()
-	pane, panel, ok := chromeAreas(s.ts, size)
-	if !ok {
-		ph := 2 * h
-		if guess := size.Y * 35 / 100; guess/2 == h {
-			ph = guess
-		}
-		pane = image.Rect(0, 0, size.X, min(ph, size.Y))
+	s.mu.Lock()
+	pane := s.pane
+	s.paneAt = time.Now()
+	s.mu.Unlock()
+	pane = pane.Intersect(image.Rectangle{Max: size})
+	_, panel, _ := chromeAreas(s.ts, size)
+	if pane.Dx() < 8 || pane.Dy() < 8 {
+		s.hide()
+		return nil, nil
+	}
+	f, err := s.src.SceneFrame(pane.Dx(), pane.Dy())
+	if err != nil || f == nil {
+		s.hide()
+		return nil, err
+	}
+	s.layer.FrameSet(f)
+	img := glterm.TabSurfaceImage{At: pane, Image: s.layer}
+	if !panel.Empty() {
+		img.Covers = []image.Rectangle{panel}
 	}
 	s.mu.Lock()
-	s.pane, s.panel, s.paneAt = pane, panel, time.Now()
+	s.shown = true
+	s.ts.ImageSet(img)
 	s.mu.Unlock()
 	return nil, nil
 }
 
-// Run draws the model until ctx ends or the surface closes.
+// hide takes the image off the tab.
+func (s *Scene) hide() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.shown {
+		s.ts.ImageSet(glterm.TabSurfaceImage{})
+		s.shown = false
+	}
+}
+
+// Run takes the image off the tab once the rack stops asking for the
+// model, until ctx ends or the surface closes.
 func (s *Scene) Run(ctx context.Context) {
-	t := time.NewTicker(frameGap)
+	t := time.NewTicker(paneGone / 3)
 	defer t.Stop()
-	defer s.ts.ImageSet(glterm.TabSurfaceImage{})
-	shown := false
+	defer s.hide()
 	for {
 		eventloop.Yield()
 		select {
@@ -88,31 +128,17 @@ func (s *Scene) Run(ctx context.Context) {
 		case <-t.C:
 		}
 		s.mu.Lock()
-		pane, panel, at := s.pane, s.panel, s.paneAt
+		gone := time.Since(s.paneAt) > paneGone
 		s.mu.Unlock()
-		if pane.Dx() < 8 || pane.Dy() < 8 || time.Since(at) > paneGone {
-			if shown {
-				s.ts.ImageSet(glterm.TabSurfaceImage{})
-				shown = false
-			}
-			continue
+		if gone {
+			s.hide()
 		}
-		f := s.draw(pane.Dx(), pane.Dy())
-		if f == nil {
-			continue
-		}
-		s.layer.FrameSet(f)
-		img := glterm.TabSurfaceImage{At: pane, Image: s.layer}
-		if !panel.Empty() {
-			img.Covers = []image.Rectangle{panel}
-		}
-		s.ts.ImageSet(img)
-		shown = true
 	}
 }
 
 // RunBeside runs the scene while run draws the rack (with its Scene set to
-// CanvasScene), and stops it once run returns.
+// CanvasScene and its ScenePaneSet to ScenePaneSet), and stops it once run
+// returns.
 func (s *Scene) RunBeside(ctx context.Context, run func() error) error {
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})

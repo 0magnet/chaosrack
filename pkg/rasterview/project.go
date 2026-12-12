@@ -65,6 +65,19 @@ type Quad struct {
 	Average bool
 }
 
+// QuadCorners are where q's bottom-left, bottom-right and top-left corners
+// land in a pw by ph frame, as RenderQuad places them, for a GPU to draw q.
+func (v View) QuadCorners(q Quad, pw, ph int, maxLen float64) (bl, br, tl [2]float64) {
+	if maxLen <= 0 {
+		maxLen = 1
+	}
+	p := v.projector(pw, ph, maxLen)
+	bl[0], bl[1], _ = p.at(q.BL[0], q.BL[1], q.BL[2])
+	br[0], br[1], _ = p.at(q.BR[0], q.BR[1], q.BR[2])
+	tl[0], tl[1], _ = p.at(q.TL[0], q.TL[1], q.TL[2])
+	return bl, br, tl
+}
+
 // RenderQuad draws q, posed and framed as Render poses and frames a model
 // reaching maxLen from the origin: the quad's corners land where Render would
 // put them as vertices. Each pixel takes the nearest of pic's, as the page samples a
