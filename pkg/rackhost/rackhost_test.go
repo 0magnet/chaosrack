@@ -405,11 +405,15 @@ func TestThePictureHoldsEachItemOnce(t *testing.T) {
 		if err := r.Set(r.selector, model); err != nil {
 			t.Fatal(err)
 		}
-		// Up to the overlays (placeSweptMarks), which are drawn over the
-		// bank's items rather than being any of them.
+		// Up to the overlays (placeSweptMarks) and the Features ladders'
+		// segments, which are drawn over the bank's items rather than being
+		// any of them.
 		got := len(r.pic.Items)
 		if r.grid.markAt >= 0 {
 			got = r.grid.markAt
+		}
+		for _, segs := range r.ladders.segs {
+			got -= len(segs)
 		}
 		if want := r.outside + len(cat.Banks[model].Items); got != want {
 			t.Errorf("with %s the picture has %d items, want %d", model, got, want)

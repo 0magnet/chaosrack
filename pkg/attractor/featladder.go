@@ -27,3 +27,13 @@ func ladderTint(k int) int {
 	}
 	return 2
 }
+
+// LadderSegments is how many segments a Features ladder has, for a front
+// end that draws the ladders itself.
+const LadderSegments = featSegs
+
+// LadderLit is how many segments a reading of v (0..1) lights.
+func LadderLit(v float32) int { return featLit(v) }
+
+// LadderTint is which color segment k is: 0 green, 1 amber, 2 red.
+func LadderTint(k int) int { return ladderTint(k) }

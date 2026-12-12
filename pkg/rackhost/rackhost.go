@@ -52,6 +52,7 @@ type Rack struct {
 	lamps    map[string]int        // each Mixer pin's lamp, by control id
 	rings    map[string]ledRing    // each knob's LED ring, by control id
 	optRings map[string]optionRing // each selector's ring of option words, by control id
+	ladders  featureLadders        // the Features module's ladders
 	changed  map[int]int           // item index → the generation it last changed in
 	full     int                   // the generation the picture was last rebuilt in
 
@@ -286,6 +287,7 @@ func (r *Rack) useBank(model string) {
 	r.lookKnobs()
 	r.findReadouts()
 	r.findMeters()
+	r.findLadders()
 	r.colorLEDs()
 	r.paintRings()
 	r.pic.Gen++
@@ -691,6 +693,7 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	r.showKeys()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)
+	r.runLadders()
 	// Before the picture is handed over: a hop puts up a new bank, and the
 	// full picture goes with it.
 	r.jamTick(nowMs)
