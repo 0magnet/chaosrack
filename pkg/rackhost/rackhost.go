@@ -858,13 +858,23 @@ type scene struct {
 	cloud cloudState
 }
 
-// start opens the scene on a random pose, as the page opens on one each load
-// (attractor's randomizeOrientation): a model is seen from a new side each time.
+// start opens the scene on openPose.
 func (s *scene) start() {
-	for i := range s.angle {
-		s.angle[i] = (2*rand.Float64() - 1) * math.Pi //nolint:gosec // a view, not a secret
-	}
+	s.angle = openPose()
 	s.last = time.Now()
+}
+
+// openPose is the pose a rack opens on: randomPose, which tests hold still.
+var openPose = randomPose
+
+// randomPose is a random pose, as the page opens on one each load (attractor's
+// randomizeOrientation): a model is seen from a new side each time.
+func randomPose() [3]float64 {
+	var a [3]float64
+	for i := range a {
+		a[i] = (2*rand.Float64() - 1) * math.Pi //nolint:gosec // a view, not a secret
+	}
+	return a
 }
 
 // sceneBack is what the model is drawn on: the panel's own near-black.

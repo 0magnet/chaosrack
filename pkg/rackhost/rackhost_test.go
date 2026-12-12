@@ -543,12 +543,10 @@ func TestASmallModelIsFramedAsThePageFramesIt(t *testing.T) {
 	}
 }
 
-// Each rack opens on a pose of its own, as each page load does.
+// Each pose a rack opens on is a new one, as each page load's is.
 func TestTheSceneOpensOnARandomPose(t *testing.T) {
-	var a, b scene
-	a.start()
-	b.start()
-	if a.angle == b.angle {
-		t.Errorf("two scenes opened on the same pose %v", a.angle)
+	a, b := randomPose(), randomPose()
+	if a == b {
+		t.Errorf("two scenes opened on the same pose %v", a)
 	}
 }
