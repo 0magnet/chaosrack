@@ -337,7 +337,7 @@ func (c *Canvas) pageText(item int, it *rackpic.Item, r, clip image.Rectangle) {
 	}
 	text := trimmed(it.Text)
 	w := f.width(text)
-	x := r.Min.X
+	x := r.Min.X + int(math.Round(it.PadLeft*c.scale))
 	if from, ok := c.page.textFrom[item]; ok {
 		x = c.pageToDevice(from, 0, 0, 0).Min.X
 	}

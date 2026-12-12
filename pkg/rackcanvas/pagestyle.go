@@ -138,7 +138,7 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	if it.Fill != nil || it.Border != nil {
 		pad = int(math.Round(3 * c.scale)) // the displays' padding
 	}
-	x := r.Min.X
+	x := r.Min.X + int(math.Round(it.PadLeft*c.scale))
 	if from, ok := c.page.textFrom[item]; ok {
 		x = c.pageToDevice(from, 0, 0, 0).Min.X
 	}

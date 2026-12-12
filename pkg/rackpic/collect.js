@@ -196,6 +196,9 @@
         if (/^vertical/.test(cs.writingMode) && cs.textOrientation === "upright") it.v = 1;
         if (cs.textAlign === "right" || cs.textAlign === "end") it.al = "r";
         else if (cs.textAlign === "center") it.al = "c";
+        // A left-aligned text sits in by its padding (a module's name, 8px).
+        var pl = parseFloat(cs.paddingLeft);
+        if (!it.al && !it.v && pl >= 1) it.pl = round1(pl * u);
         // The face it is printed in, as a front end has them: the LEDs'
         // seven segments, the panel's Chakra Petch and B612 Mono, and the
         // dot-matrix displays' dots.

@@ -88,6 +88,9 @@ type Item struct {
 	Ink      *int   `json:"f,omitempty"`
 	Align    string `json:"al,omitempty"`
 	Vertical int    `json:"v,omitempty"`
+	// PadLeft is the room the page leaves before a left-aligned text, in
+	// the panel's pixels, as a module's name sits in from its plate.
+	PadLeft float64 `json:"pl,omitempty"`
 	// FontFace is what the text is printed in: "dseg" (the LEDs' seven
 	// segments), "chakra" (Chakra Petch), "b612" (B612 Mono), "dmd" (a
 	// dot-matrix display's dots), or "" for the browser's own. FontSize is

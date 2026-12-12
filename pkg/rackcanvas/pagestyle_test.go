@@ -2,6 +2,7 @@ package rackcanvas
 
 import (
 	"image"
+	"math"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -70,5 +71,30 @@ func TestADotMatrixLightsItsDots(t *testing.T) {
 func TestChakraPetchHasLatinLetters(t *testing.T) {
 	if panelFont("chakra", false) == nil || panelFont("chakra", true) == panelFont("chakra", false) {
 		t.Error("Chakra Petch's Latin faces are not both there")
+	}
+}
+
+// A left-aligned text sits in by the padding the page gave it, as a
+// module's name does from its plate's edge.
+func TestALeftTextSitsInByItsPadding(t *testing.T) {
+	c := canvasLookNew(t, true)
+	leftmost := func(pad float64) int {
+		ink := 0xffffff
+		it := &rackpic.Item{X: 0, Y: 0, W: 200, H: 20, Text: "VISUAL", Ink: &ink, FontFace: "chakra", FontSize: 10, FontBold: 1, PadLeft: pad}
+		r := image.Rect(100, 600, 300, 620)
+		fill(c.Image, r, colorBackground)
+		c.pageTextStyled(-1, it, it.Text, r, r)
+		for x := r.Min.X; x < r.Max.X; x++ {
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				if c.Image.RGBAAt(x, y).R > 128 {
+					return x
+				}
+			}
+		}
+		return -1
+	}
+	want := int(math.Round(8 * c.scale))
+	if a, b := leftmost(0), leftmost(8); a < 0 || b-a < want-1 || b-a > want+1 {
+		t.Errorf("the text starts at %d unpadded and %d padded 8", a, b)
 	}
 }
