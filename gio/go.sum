@@ -15,8 +15,8 @@ github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a h1:PQqmLJhqdNtUoP
 github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a/go.mod h1:14giSX+Gl0QaGAFGuYXOP4OUufbXkW9CDmZdhKei4rI=
 github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28 h1:CK7lla3R4K6Ig3BGD4+lbNjr+YWnZzTeVrBEMf3yxSk=
 github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28/go.mod h1:N9noFzizq0OX99fHInTDge5uRs6pYqk1xOhuVPCyZ4Q=
-github.com/0magnet/chaosrack v0.0.0-20261212044953-dc0bc3db15f1 h1:v3IpbjsxuVowan6G6RPKN6NCPwEqQ7gEQeTRpW4s/Tk=
-github.com/0magnet/chaosrack v0.0.0-20261212044953-dc0bc3db15f1/go.mod h1:ieV+RcuEjZ+RlMmp6TwhuyTzgBDhsrxIYATwMWWAcPU=
+github.com/0magnet/chaosrack v0.0.0-20261212051251-d6bf2688da75 h1:L6bKVf55ckwByUdZ3yYzBYdnH+jNoSF2PNwhw/BSgsA=
+github.com/0magnet/chaosrack v0.0.0-20261212051251-d6bf2688da75/go.mod h1:ieV+RcuEjZ+RlMmp6TwhuyTzgBDhsrxIYATwMWWAcPU=
 github.com/0magnet/desk v0.0.3-0.20261211221839-879d6537866b h1:symJWiUelBxeghkp3EjufuckL/cB4uZAD6935lhsC/Y=
 github.com/0magnet/desk v0.0.3-0.20261211221839-879d6537866b/go.mod h1:79D7AG6U8xqPBB0xgvP2FfuYUzsFp9nKlQ9Zn1V0zMQ=
 github.com/0magnet/desk/panes v0.0.1-0.20261211221523-168d7eb84575 h1:WR61aisuVk1INy+AqEZhhUwPfA68wt0m2oD3OnaD4eQ=
