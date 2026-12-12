@@ -15,6 +15,7 @@ import (
 	"github.com/0magnet/progterm/glterm"
 
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
+	"github.com/0magnet/chaosrack/pkg/eventloop"
 	"github.com/0magnet/chaosrack/pkg/framestats"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -100,6 +101,7 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 		}
 	}()
 	for {
+		eventloop.Yield() // in a browser, the page has its turn between each of these
 		select {
 		case <-ctx.Done():
 			return nil
@@ -201,6 +203,7 @@ func screensRun(sc Screener, want *screenWant, out chan map[int]*rackpic.Image, 
 	t := time.NewTicker(sceneGap)
 	defer t.Stop()
 	for {
+		eventloop.Yield()
 		select {
 		case <-stop:
 			return
@@ -264,6 +267,7 @@ func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out 
 	t := time.NewTicker(sceneGap)
 	defer t.Stop()
 	for {
+		eventloop.Yield()
 		select {
 		case <-stop:
 			return

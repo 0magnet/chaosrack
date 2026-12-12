@@ -11,15 +11,17 @@ import (
 	"syscall/js"
 	"time"
 	"unsafe"
+
+	"github.com/0magnet/chaosrack/pkg/eventloop"
 )
 
 // lead is how far ahead of the audio clock the samples are made: room for a
 // frame the page draws slowly, which holds up the timer that makes them.
-const lead = 0.2
+const lead = 0.4
 
 // queueMost is the most the worklet holds, in seconds; past it the oldest go,
 // so a stall is not heard late for ever after.
-const queueMost = 0.5
+const queueMost = 0.8
 
 // chunkFrames is how many frames each post carries.
 const chunkFrames = 1024
@@ -129,6 +131,9 @@ func (p *Player) Pause() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.pumpStop()
+	if !p.ctx.IsUndefined() {
+		p.ctx.Call("suspend") //nolint:errcheck // a promise; Play resumes it
+	}
 }
 
 // Close stops the sound and lets go of the audio context.
@@ -184,11 +189,12 @@ func (p *Player) contextOpen() error {
 	p.stats.Set("framesSent", 0)
 	js.Global().Set("chaosrackSpeaker", p.stats)
 
-	// Browsers start a context suspended until the page has had a gesture.
+	// Browsers start a context suspended until the page has had a gesture; a
+	// playing one resumes on the first.
 	p.resume = p.funcAdd(func(js.Value, []js.Value) any {
 		p.mu.Lock()
 		defer p.mu.Unlock()
-		if !p.ctx.IsUndefined() && p.ctx.Get("state").String() == "suspended" {
+		if p.stop != nil && !p.ctx.IsUndefined() && p.ctx.Get("state").String() == "suspended" {
 			p.ctx.Call("resume")
 		}
 		return nil
@@ -259,6 +265,7 @@ func (p *Player) pump(stop <-chan struct{}) {
 	b := make([]byte, 4*chunkFrames)
 	sent := -1.0 // frames made, on the audio clock; below zero until the first
 	for {
+		eventloop.Yield()
 		select {
 		case <-stop:
 			return
