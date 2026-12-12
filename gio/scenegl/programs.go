@@ -324,7 +324,11 @@ func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) 
 			continue
 		}
 		f.BufferData(glArrayBuffer, len(batch.data), glStreamDraw, batch.data)
-		for _, pass := range passes {
+		ps := passes
+		if batch.mode == glLines && !c.halo && c.width > 1 {
+			ps = brushPasses(c.width)
+		}
+		for _, pass := range ps {
 			f.Uniform2f(lp.u["uOffset"], pass[0], pass[1])
 			f.Uniform1f(lp.u["uAlpha"], pass[2])
 			f.DrawArrays(batch.mode, 0, batch.n)
@@ -334,4 +338,17 @@ func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) 
 		f.Disable(glBlend)
 	}
 	f.BindVertexArray(glimage.VertexArray{})
+}
+
+// brushPasses draw one pixel lines w times across and down, a square brush
+// w pixels wide as rasterview's, from one upload rather than a quad each.
+func brushPasses(w float32) [][3]float32 {
+	n := int(w)
+	ps := make([][3]float32, 0, n*n)
+	for i := range n {
+		for j := range n {
+			ps = append(ps, [3]float32{float32(i) - float32(n-1)/2, float32(j) - float32(n-1)/2, 1})
+		}
+	}
+	return ps
 }

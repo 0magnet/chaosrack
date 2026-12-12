@@ -111,6 +111,9 @@ type cellGL struct {
 	quads     []quadGL
 }
 
+// brushMax is the widest line drawn as one pixel lines across its brush.
+const brushMax = 4
+
 // quadGL is a quad's picture as RGBA and its two triangles: x, y, u, v.
 type quadGL struct {
 	pic      []byte
@@ -177,7 +180,8 @@ func (g *cellGL) prepare(c *sceneframe.Cell) {
 	l := &c.Lines
 	const n = rasterview.LinesVertex
 	g.halo, g.width = l.Halo, float32(max(l.Width, 1))
-	if l.Width <= 1 {
+	// Up to brushMax wide, one pixel lines drawn across the brush (brushPasses).
+	if l.Width <= 1 || (!l.Halo && l.Width <= brushMax) {
 		g.segments = floatBytes(l.Segments)
 		g.nSeg = len(l.Segments) / n
 	} else {
@@ -186,7 +190,7 @@ func (g *cellGL) prepare(c *sceneframe.Cell) {
 		for i := 0; i+2*n <= len(l.Segments); i += 2 * n {
 			a, b := l.Segments[i:i+n], l.Segments[i+n:i+2*n]
 			dx, dy := b[0]-a[0], b[1]-a[1]
-			d := float32(math.Hypot(float64(dx), float64(dy)))
+			d := float32(math.Sqrt(float64(dx*dx + dy*dy)))
 			if d == 0 {
 				dx, dy, d = 1, 0, 1
 			}
