@@ -2,6 +2,7 @@ package rackcanvas
 
 import (
 	"image"
+	"strconv"
 	"testing"
 
 	"github.com/0magnet/progterm/glterm"
@@ -99,7 +100,9 @@ func TestThePageLookDrawsAndTakesTheHand(t *testing.T) {
 	}
 	dial, at := controlInView(t, c, func(i int) bool {
 		ctl := &c.surf.Controls[i]
-		return !ctl.IsSwitch && !ctl.IsSelect && !ctl.IsText && ctl.Max > ctl.Min
+		// Below its top, so a drag up turns it.
+		v, err := strconv.ParseFloat(ctl.Value, 64)
+		return !ctl.IsSwitch && !ctl.IsSelect && !ctl.IsText && ctl.Max > ctl.Min && err == nil && v < ctl.Max-(ctl.Max-ctl.Min)/10
 	})
 	before := c.surf.Controls[dial].Value
 	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Button: glterm.ButtonLeft, Action: glterm.Press})
