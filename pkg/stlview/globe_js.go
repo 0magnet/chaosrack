@@ -37,12 +37,9 @@ type Globe struct {
 // NewGlobe starts the globe on canvas, at the canvas's own size, and keeps
 // it turning until Stop.
 func NewGlobe(canvas js.Value) (*Globe, error) {
-	gl := canvas.Call("getContext", "webgl")
+	gl := canvas.Call("getContext", "webgl2")
 	if !gl.Truthy() {
-		gl = canvas.Call("getContext", "experimental-webgl")
-	}
-	if !gl.Truthy() {
-		return nil, errors.New("stlview: no webgl")
+		return nil, errors.New("stlview: no WebGL 2")
 	}
 	config := InitialConfig{
 		W:      canvas.Get("width").Int(),

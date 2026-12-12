@@ -140,12 +140,9 @@ func niam() {
 		sBc.Release()
 	}()
 
-	gl = cEl.Call("getContext", "webgl")
-	if gl.IsUndefined() {
-		gl = cEl.Call("getContext", "experimental-webgl")
-	}
-	if gl.IsUndefined() {
-		js.Global().Call("alert", "WASM:  browser might not support webgl")
+	gl = cEl.Call("getContext", "webgl2")
+	if !gl.Truthy() {
+		js.Global().Call("alert", "This browser has no WebGL 2, which the viewer needs. Try a current Chrome, Firefox or Safari, or turn on hardware acceleration.")
 		return
 	}
 

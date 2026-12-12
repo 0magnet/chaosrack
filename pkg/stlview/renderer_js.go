@@ -15,13 +15,13 @@ import (
 
 const gul = "getUniformLocation"
 
-const vertShaderCode = `
-attribute vec3 position;
+const vertShaderCode = `#version 300 es
+in vec3 position;
 uniform mat4 Pmatrix;
 uniform mat4 Vmatrix;
 uniform mat4 Mmatrix;
-attribute vec3 color;
-varying vec3 vColor;
+in vec3 color;
+out vec3 vColor;
 
 void main(void) {
 	gl_Position = Pmatrix*Vmatrix*Mmatrix*vec4(position, 1.);
@@ -29,32 +29,34 @@ void main(void) {
 }
 `
 
-const fragShaderCode = `
+const fragShaderCode = `#version 300 es
 precision mediump float;
-varying vec3 vColor;
+in vec3 vColor;
+out vec4 fragColor;
 void main(void) {
-	gl_FragColor = vec4(vColor, 1.);
+	fragColor = vec4(vColor, 1.);
 }
 `
 
-const fragShaderCode1 = `
+const fragShaderCode1 = `#version 300 es
 precision mediump float;
 uniform vec3 uBaseColor; // Color value at the base
 uniform vec3 uTopColor;  // Color value at the top
-varying vec3 vPosition;  // Interpolated vertex position
+in vec3 vPosition;  // Interpolated vertex position
+out vec4 fragColor;
 void main(void) {
 	float t = (vPosition.y + 1.0) * 0.5; // Normalize the y-coordinate to [0, 1]
 	vec3 rainbowColor = mix(uBaseColor, uTopColor, t);
-	gl_FragColor = vec4(rainbowColor, 1.0);
+	fragColor = vec4(rainbowColor, 1.0);
 }
 `
 
-const vertShaderCode1 = `
-	attribute vec3 position;
+const vertShaderCode1 = `#version 300 es
+	in vec3 position;
 	uniform mat4 Pmatrix;
 	uniform mat4 Vmatrix;
 	uniform mat4 Mmatrix;
-	varying vec3 vPosition;  // Pass vertex position to fragment shader
+	out vec3 vPosition;  // Pass vertex position to fragment shader
 	void main(void) {
 		gl_Position = Pmatrix * Vmatrix * Mmatrix * vec4(position, 1.0);
 		vPosition = position;  // Pass vertex position to fragment shader
@@ -77,33 +79,36 @@ type InitialConfig struct {
 
 // Renderer is the renderer
 type Renderer struct {
-	glContext      js.Value
-	glTypes        GLTypes
-	colors         js.Value
-	v              js.Value
-	i              js.Value
-	colorBuffer    js.Value
-	vertexBuffer   js.Value
-	indexBuffer    js.Value
-	numIndices     int
-	numVertices    int
-	fragShader     js.Value
-	vertShader     js.Value
-	shaderProgram  js.Value
-	tmark          float32
-	rX             float32 //rotation X
-	rY             float32
-	rZ             float32
-	movMatrix      mgl32.Mat4
-	turn           *mgl32.Mat4 // the person's own turning, ahead of the spin (Globe.Turn); nil for none
-	PositionMatrix js.Value
-	ViewMatrix     js.Value
-	ModelMatrix    js.Value
-	height         int
-	width          int
-	sX             float32
-	sY             float32
-	sZ             float32
+	glContext     js.Value
+	glTypes       GLTypes
+	colors        js.Value
+	v             js.Value
+	i             js.Value
+	colorBuffer   js.Value
+	vertexBuffer  js.Value
+	indexBuffer   js.Value
+	numIndices    int
+	numVertices   int
+	fragShader    js.Value
+	vertShader    js.Value
+	shaderProgram js.Value
+	tmark         float32
+	rX            float32 //rotation X
+	rY            float32
+	rZ            float32
+	movMatrix     mgl32.Mat4
+	// modelMatrixFloats is movMatrix as handed to WebGL each frame, and
+	// modelMatrixBytes the same memory as bytes, for copying into.
+	modelMatrixFloats, modelMatrixBytes js.Value
+	turn                                *mgl32.Mat4 // the person's own turning, ahead of the spin (Globe.Turn); nil for none
+	PositionMatrix                      js.Value
+	ViewMatrix                          js.Value
+	ModelMatrix                         js.Value
+	height                              int
+	width                               int
+	sX                                  float32
+	sY                                  float32
+	sZ                                  float32
 }
 
 // NewRenderer returns a new renderer & error
@@ -200,6 +205,8 @@ func (r *Renderer) setContextFlags() {
 	r.glContext.Call("clearColor", 0.0, 0.0, 0.0, 0.0)    // Color the screen is cleared to
 	r.glContext.Call("viewport", 0, 0, r.width, r.height) // Viewport size
 	r.glContext.Call("depthFunc", r.glTypes.LEqual)
+	r.glContext.Call("enable", r.glTypes.DepthTest) // nothing else draws on this context
+
 }
 
 // UpdateFragmentShader Updates the Fragment Shader
@@ -237,9 +244,11 @@ func (r *Renderer) attachShaderProgram() {
 	r.glContext.Call("enableVertexAttribArray", position)
 
 	r.glContext.Call("bindBuffer", r.glTypes.ArrayBuffer, r.colorBuffer)
-	color := r.glContext.Call("getAttribLocation", r.shaderProgram, "color")
-	r.glContext.Call("vertexAttribPointer", color, 3, r.glTypes.Float, false, 0, 0)
-	r.glContext.Call("enableVertexAttribArray", color)
+	// The globe's shaders color by height and have no color attribute.
+	if color := r.glContext.Call("getAttribLocation", r.shaderProgram, "color"); color.Int() >= 0 {
+		r.glContext.Call("vertexAttribPointer", color, 3, r.glTypes.Float, false, 0, 0)
+		r.glContext.Call("enableVertexAttribArray", color)
+	}
 
 	r.glContext.Call("useProgram", r.shaderProgram)
 	if stlFileName == ".stl" || stlFileName == "" {
@@ -308,14 +317,14 @@ func (r *Renderer) advance(now float32) {
 
 // draw draws the model as it is turned now.
 func (r *Renderer) draw() {
-	modelMatrixBuffer := (*[16]float32)(u.Pointer(&r.movMatrix)) // nolint
-	typedModelMatrixBuffer := glctx.SliceToTypedArray((*modelMatrixBuffer)[:])
+	if r.modelMatrixBytes.IsUndefined() {
+		r.modelMatrixFloats = js.Global().Get("Float32Array").New(16)
+		r.modelMatrixBytes = js.Global().Get("Uint8Array").New(r.modelMatrixFloats.Get("buffer"))
+	}
+	js.CopyBytesToJS(r.modelMatrixBytes, glctx.Bytes(r.movMatrix[:]))
+	r.glContext.Call("uniformMatrix4fv", r.ModelMatrix, false, r.modelMatrixFloats)
 
-	r.glContext.Call("uniformMatrix4fv", r.ModelMatrix, false, typedModelMatrixBuffer)
-
-	r.glContext.Call("enable", r.glTypes.DepthTest)
-	r.glContext.Call("clear", r.glTypes.ColorBufferBit)
-	r.glContext.Call("clear", r.glTypes.DepthBufferBit)
+	r.glContext.Call("clear", r.glTypes.ColorDepthBufferBit)
 	usegltype := r.glTypes.Triangles
 	if stlFileName == ".stl" || stlFileName == "" {
 		usegltype = r.glTypes.Line
