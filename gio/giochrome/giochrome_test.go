@@ -14,6 +14,7 @@ import (
 	"github.com/0magnet/gio/unit"
 	"github.com/0magnet/progterm/gioterm"
 
+	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -99,5 +100,28 @@ func TestTheEquationWindowSetsALine(t *testing.T) {
 	s.frame(t, &r, &ops)
 	if c.info == nil || c.info.Title != "Globe" {
 		t.Error("no Info window")
+	}
+}
+
+// With a model on screen Info is its description; switched off it is the
+// bay's manual, titled for the bay, each control by address.
+func TestInfoIsTheModelOrTheBaysManual(t *testing.T) {
+	on := racktui.ManualPage{Model: "Globe", ModelText: "A sphere.\n\nOf points.", Bay: 2, Title: "Bay 2"}
+	if got := infoTitle(on); got != "Globe" {
+		t.Errorf("on: titled %q", got)
+	}
+	if p := infoParas(on); len(p) != 2 || p[0].text != "A sphere." {
+		t.Errorf("on: says %+v", p)
+	}
+	off := racktui.ManualPage{Bay: 2, Title: "Bay 2 · View", Mods: []manual.Module{{
+		Name: "View", Range: "2.1-2.4", About: "Turns the view.",
+		Cells: []manual.Cell{{Loc: "2.1.1", Tip: "X rate."}, {Loc: "2.1.2", Tip: "X rate."}},
+	}}}
+	if got := infoTitle(off); got != "Bay 2 — manual" {
+		t.Errorf("off: titled %q", got)
+	}
+	p := infoParas(off)
+	if len(p) != 7 || !p[0].title || p[1].text != "VIEW  2.1-2.4" || !p[3].address || p[6].text != "As 2.1.1." {
+		t.Errorf("off: says %+v", p)
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -92,6 +93,9 @@ type Chrome struct {
 	// tip is the tooltip the rack asked for, and when.
 	tip      rackcanvas.Tip
 	tipSince time.Time
+	// panelToggle is the page's ▤ button, bottom left, which hides and
+	// shows the panel (pkg/attractor main.go mountPanelToggle).
+	panelToggle widget.Clickable
 }
 
 // Open is the chrome for the rack on ts. Give it to rackcanvas.ChromeOpenerSet.
@@ -227,10 +231,7 @@ func (c *Chrome) later(f func(gtx layout.Context)) {
 func (c *Chrome) InfoShow(page racktui.ManualPage) {
 	c.later(func(gtx layout.Context) {
 		c.infoPage = page
-		title := page.Model
-		if title == "" {
-			title = page.Title
-		}
+		title := infoTitle(page)
 		if c.info != nil && !c.info.Closed() {
 			c.info.SetTitle(title)
 			return
@@ -263,27 +264,67 @@ func (c *Chrome) InfoHide() {
 	})
 }
 
-// infoLayout is the Info window's body: the model's description, then the
-// bay's manual, as the page's .info-body sets them.
+// infoTitle is the Info window's title as the page's (pkg/attractor
+// infowindow_js.go infoTitle): the model on screen, or switched off the
+// bay whose manual it shows.
+func infoTitle(pg racktui.ManualPage) string {
+	switch {
+	case pg.Model != "":
+		return pg.Model
+	case pg.Bay > 0:
+		return "Bay " + strconv.Itoa(pg.Bay) + " — manual"
+	}
+	return "model info"
+}
+
+// infoPara is one paragraph of the Info window, and how it is set.
+type infoPara struct {
+	text                 string
+	title, head, address bool
+}
+
+// infoParas is what the Info window says: the model's description while
+// one is on screen, and switched off the bay's manual, each module by name
+// and range, what it is, then each control by address with its tooltip, as
+// the page's writeInfo and moduleManualHTML (pkg/attractor infomanual_js.go).
+func infoParas(pg racktui.ManualPage) []infoPara {
+	var paras []infoPara
+	if pg.Model != "" {
+		for _, p := range strings.Split(pg.ModelText, "\n") {
+			if strings.TrimSpace(p) != "" {
+				paras = append(paras, infoPara{text: p})
+			}
+		}
+		return paras
+	}
+	paras = append(paras, infoPara{text: pg.Title, title: true})
+	for _, m := range pg.Mods {
+		head := strings.ToUpper(m.Name)
+		if m.Range != "" {
+			head += "  " + m.Range
+		}
+		paras = append(paras, infoPara{text: head, head: true})
+		if m.About != "" {
+			paras = append(paras, infoPara{text: m.About})
+		}
+		said := map[string]string{}
+		for _, cell := range m.Cells {
+			tip := cell.Tip
+			if at, ok := said[cell.Tip]; ok {
+				tip = "As " + at + "."
+			} else {
+				said[cell.Tip] = cell.Loc
+			}
+			paras = append(paras, infoPara{text: cell.Loc, address: true}, infoPara{text: tip})
+		}
+	}
+	return paras
+}
+
+// infoLayout is the Info window's body, as the page's .info-body sets it.
 func (c *Chrome) infoLayout(gtx layout.Context) layout.Dimensions {
 	th := c.desk.Theme
-	type para struct {
-		text string
-		head bool
-	}
-	var paras []para
-	pg := c.infoPage
-	for _, p := range strings.Split(pg.ModelText, "\n") {
-		if strings.TrimSpace(p) != "" {
-			paras = append(paras, para{text: p})
-		}
-	}
-	for _, m := range pg.Mods {
-		paras = append(paras, para{text: strings.ToUpper(m.Name), head: true})
-		if m.About != "" {
-			paras = append(paras, para{text: m.About})
-		}
-	}
+	paras := infoParas(c.infoPage)
 	inset := layout.Inset{Top: 10, Bottom: 10, Left: 14, Right: 14}
 	return inset.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return material.List(th, &c.infoList).Layout(gtx, len(paras), func(gtx layout.Context, i int) layout.Dimensions {
@@ -292,13 +333,21 @@ func (c *Chrome) infoLayout(gtx layout.Context) layout.Dimensions {
 			lbl.Color = colorInfoText
 			lbl.Font = font.Font{Typeface: faceB612}
 			lbl.LineHeightScale = 1.6
-			top := unit.Dp(0)
-			if p.head {
+			top, bottom := unit.Dp(0), unit.Dp(8)
+			switch {
+			case p.title:
+				lbl.TextSize = 15
+				lbl.Font.Weight = font.Bold
+			case p.head:
 				lbl.TextSize = 12
 				lbl.Color = colorInfoHead
 				top = 14
+			case p.address:
+				lbl.TextSize = 12
+				lbl.Color = colorInfoHead
+				bottom = 2
 			}
-			return layout.Inset{Top: top, Bottom: 8}.Layout(gtx, lbl.Layout)
+			return layout.Inset{Top: top, Bottom: bottom}.Layout(gtx, lbl.Layout)
 		})
 	})
 }
@@ -384,6 +433,7 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	dgtx.Constraints = layout.Exact(at.Size())
 	c.desk.Layout(dgtx)
 	shift.Pop()
+	c.panelToggleLayout(gtx)
 	c.tipLayout(gtx)
 
 	// Keys typed into an equation go back to the terminal, and so to the
@@ -572,4 +622,52 @@ func (c *Chrome) dockFollow(winH float64) {
 		p.Dock(e, wm.Px(panelDockSize(winH)))
 		c.dockThick = p.DockThickness()
 	}
+}
+
+// The ▤ button as the page styles it: #222 with a #555 line and #ccc ink,
+// 3px round, all at opacity 0.55, 6px in from the bottom left.
+var (
+	colorToggleBack   = color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 140}
+	colorToggleBorder = color.NRGBA{R: 0x55, G: 0x55, B: 0x55, A: 140}
+	colorToggleInk    = color.NRGBA{R: 0xcc, G: 0xcc, B: 0xcc, A: 140}
+)
+
+// panelToggleLayout draws the ▤ button and hides or shows the panel when
+// it is pressed.
+func (c *Chrome) panelToggleLayout(gtx layout.Context) {
+	if c.panelToggle.Clicked(gtx) && c.panel != nil {
+		c.panel.Hidden = !c.panel.Hidden
+		c.send(rackcanvas.ChromeEvent{})
+	}
+	size := image.Pt(gtx.Dp(35), gtx.Dp(25))
+	at := image.Pt(gtx.Dp(6), gtx.Constraints.Max.Y-gtx.Dp(6)-size.Y)
+	shift := op.Offset(at).Push(gtx.Ops)
+	defer shift.Pop()
+	bgtx := gtx
+	bgtx.Constraints = layout.Exact(size)
+	c.panelToggle.Layout(bgtx, func(gtx layout.Context) layout.Dimensions {
+		r := image.Rectangle{Max: size}
+		rad := gtx.Dp(3)
+		paint.FillShape(gtx.Ops, colorToggleBorder, clip.UniformRRect(r, rad).Op(gtx.Ops))
+		paint.FillShape(gtx.Ops, colorToggleBack, clip.UniformRRect(r.Inset(gtx.Dp(1)), max(0, rad-gtx.Dp(1))).Op(gtx.Ops))
+		// ▤: a square with lines across it, as the browser's fallback face
+		// draws it 14px high.
+		side := gtx.Dp(9)
+		sq := image.Rectangle{Min: image.Pt((size.X-side)/2, (size.Y-side)/2)}
+		sq.Max = sq.Min.Add(image.Pt(side, side))
+		line := max(1, gtx.Dp(1))
+		for _, b := range []image.Rectangle{
+			{Min: sq.Min, Max: image.Pt(sq.Max.X, sq.Min.Y+line)},
+			{Min: image.Pt(sq.Min.X, sq.Max.Y-line), Max: sq.Max},
+			{Min: sq.Min, Max: image.Pt(sq.Min.X+line, sq.Max.Y)},
+			{Min: image.Pt(sq.Max.X-line, sq.Min.Y), Max: sq.Max},
+		} {
+			paint.FillShape(gtx.Ops, colorToggleInk, clip.Rect(b).Op())
+		}
+		for k := 1; k <= 3; k++ {
+			y := sq.Min.Y + k*side/4
+			paint.FillShape(gtx.Ops, colorToggleInk, clip.Rect(image.Rect(sq.Min.X+line, y, sq.Max.X-line, y+line)).Op())
+		}
+		return layout.Dimensions{Size: size}
+	})
 }
