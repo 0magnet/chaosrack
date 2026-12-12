@@ -21,6 +21,9 @@ const panelGLSource = `(function (sheet) {
   // measure the panel again.
   var stats = {measures: 0, draws: 0, sheetUploads: 0, sheetHeight: 0, knobs: 0, turns: 0, bars: 0, displays: 0, texts: 0, sprites: 0, frameMs: 0, layoutCause: ""};
   var box = null, canvas = null, gl = null, prog = null, buf = null, tex = null;
+  // The program's uniforms, and the canvas size the viewport and view were
+  // last set for: a frame of the same size sets neither again.
+  var uView = null, uSheet = null, uLegends = null, viewW = -1, viewH = -1;
   var lost = false, failed = false;
   var entries = [], byDial = new Map(), byKnob = new Map();
   // The dot displays drawn here, by their .dmdwin element.
@@ -212,8 +215,9 @@ const panelGLSource = `(function (sheet) {
   }
 
   function initGL() {
-    gl = canvas.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false});
+    gl = canvas.getContext("webgl2", {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false});
     if (!gl) { failed = true; return; }
+    viewW = viewH = -1;
     function shader(type, src) {
       var s = gl.createShader(type);
       gl.shaderSource(s, src);
@@ -222,9 +226,10 @@ const panelGLSource = `(function (sheet) {
     }
     prog = gl.createProgram();
     gl.attachShader(prog, shader(gl.VERTEX_SHADER,
-      "attribute vec2 p; attribute vec2 uv; attribute vec4 c; attribute vec4 g; attribute vec4 q; attribute float l; attribute float k;" +
+      "#version 300 es\n" +
+      "in vec2 p; in vec2 uv; in vec4 c; in vec4 g; in vec4 q; in float l; in float k;" +
       "uniform vec2 view; uniform vec2 sheet; uniform vec2 legends;" +
-      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl; varying float vk;" +
+      "out vec2 vuv; out vec4 vc; out vec4 vg; out vec4 vq; out float vl; out float vk;" +
       "void main(){ gl_Position = vec4(p.x / view.x * 2.0 - 1.0, 1.0 - p.y / view.y * 2.0, 0.0, 1.0);" +
       " vuv = uv / (k > 1.5 ? legends : sheet); vc = c; vg = g; vq = q; vl = l; vk = k; }"));
     // A quad with a length is a pointer, painted as panel.css paints
@@ -236,19 +241,20 @@ const panelGLSource = `(function (sheet) {
     // a pixel is covered as far as its center is inside, plus half a pixel.
     // A legend is a cell of the legends' texture, drawn already turned.
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
+      "#version 300 es\n" +
       "precision highp float; uniform sampler2D t; uniform sampler2D legend;" +
-      "varying vec2 vuv; varying vec4 vc; varying vec4 vg; varying vec4 vq; varying float vl; varying float vk;" +
+      "in vec2 vuv; in vec4 vc; in vec4 vg; in vec4 vq; in float vl; in float vk; out vec4 fragColor;" +
       "void main(){" +
-      " if (vk > 1.5) { gl_FragColor = texture2D(legend, vuv) * vc; return; }" +
+      " if (vk > 1.5) { fragColor = texture(legend, vuv) * vc; return; }" +
       " if (vk > 0.5) { vec2 e = abs(vq.xy) - vq.zw + vl;" +
       "  float sd = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - vl;" +
-      "  gl_FragColor = vc * clamp(0.5 - sd, 0.0, 1.0); return; }" +
-      " if (vl <= 0.0) { gl_FragColor = texture2D(t, vuv) * vc; return; }" +
+      "  fragColor = vc * clamp(0.5 - sd, 0.0, 1.0); return; }" +
+      " if (vl <= 0.0) { fragColor = texture(t, vuv) * vc; return; }" +
       " if (vq.y < 0.0) discard;" +
       " float r = length(vq.xy), d = abs(vq.x);" +
       " float m = vq.w > 0.0 ? clamp((vl + vq.w - r) / vq.w, 0.0, 1.0) : step(r, vl);" +
       " vec4 col = d <= vq.z ? vc : (d < vq.z + vq.w ? vg * (1.0 - (d - vq.z) / vq.w) : vec4(0.0));" +
-      " gl_FragColor = col * m; }"));
+      " fragColor = col * m; }"));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { failed = true; gl = null; return; }
     gl.useProgram(prog);
@@ -271,6 +277,10 @@ const panelGLSource = `(function (sheet) {
     gl.vertexAttribPointer(at("k"), 1, gl.FLOAT, false, STRIDE, 44);
     gl.uniform1i(gl.getUniformLocation(prog, "t"), 0);
     gl.uniform1i(gl.getUniformLocation(prog, "legend"), 1);
+    uView = gl.getUniformLocation(prog, "view");
+    uSheet = gl.getUniformLocation(prog, "sheet");
+    uLegends = gl.getUniformLocation(prog, "legends");
+    gl.clearColor(0, 0, 0, 0);
     gl.activeTexture(gl.TEXTURE1);
     legendTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, legendTex);
@@ -1038,7 +1048,7 @@ const panelGLSource = `(function (sheet) {
     gl.bindTexture(gl.TEXTURE_2D, legendTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, legendW, legendH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.activeTexture(gl.TEXTURE0);
-    gl.uniform2f(gl.getUniformLocation(prog, "legends"), legendW, legendH);
+    gl.uniform2f(uLegends, legendW, legendH);
   }
 
   function place() {
@@ -1113,8 +1123,11 @@ const panelGLSource = `(function (sheet) {
       turnQuads(t, x0, y0, dpr);
     }
     if (failed) return;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
+    if (viewW !== canvas.width || viewH !== canvas.height) {
+      viewW = canvas.width; viewH = canvas.height;
+      gl.viewport(0, 0, viewW, viewH);
+      gl.uniform2f(uView, viewW, viewH);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (sheetDirty) {
       var px = sheet.pixels();
@@ -1123,11 +1136,10 @@ const panelGLSource = `(function (sheet) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, px.width, px.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, px.pixels);
-      gl.uniform2f(gl.getUniformLocation(prog, "sheet"), px.width, px.height);
+      gl.uniform2f(uSheet, px.width, px.height);
       sheetDirty = false;
       stats.sheetUploads++;
     }
-    gl.uniform2f(gl.getUniformLocation(prog, "view"), canvas.width, canvas.height);
     gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(verts, 0, nverts * STRIDE), gl.STREAM_DRAW);
     gl.drawArrays(gl.TRIANGLES, 0, nverts);
     stats.draws++;
