@@ -186,8 +186,10 @@
     }
     if (t) {
       // As the page prints it: a module's name is in capitals by its style.
-      if (cs.textTransform === "uppercase") t = t.toUpperCase();
-      else if (cs.textTransform === "lowercase") t = t.toLowerCase();
+      // A dot-matrix display draws its own dots, which no text-transform reaches.
+      var tt = e.classList.contains("dmdwin") ? "none" : cs.textTransform;
+      if (tt === "uppercase") t = t.toUpperCase();
+      else if (tt === "lowercase") t = t.toLowerCase();
       var fg = dmdInk >= 0 ? dmdInk : rgb(cs.color);
       if (fg >= 0) {
         it.t = t.slice(0, 40);
