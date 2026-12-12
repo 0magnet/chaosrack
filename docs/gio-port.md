@@ -79,6 +79,8 @@ ones say by what.
 | 18 | Module names sit at the plate's left edge, where the page pads them 8 CSS pixels in | closed: the capture records a left text's padding |
 | 19 | The page's Chakra Petch is its Thai subset, so the page's titles fall back to the browser's sans-serif; here they fall back to the Go font | closed: pkg/panelfonts ships Chakra Petch's Latin 600 and 700, the page loads them and the native rack draws titles in them |
 | 20 | A selector's ring of option words (Style, the scope triggers) had the chosen word written over the first, "gold" where the page lights it in place | closed: rackhost finds the ring and moves the lit ink to the chosen word |
+| 21 | The model opened pole-on and still, filling 85% of the scene, where the page opens on a random pose, turning, with the globe at about half the height; the meters' dot-matrix labels came out in capitals | closed: a random opening pose, the page's near-camera framing (rackhost nearFit), the catalog keeps the values the page opened with (Auto-rot on) and a dot-matrix display's words as drawn |
+| 22 | The native window has a terminal tab strip above the scene and a hint line under the panel, which the page has neither of; the panel sits 11 pixels lower and its bottom row is cut by the hint line | open |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
