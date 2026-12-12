@@ -56,11 +56,10 @@ func (c *Canvas) pageToggleFind() {
 	}
 }
 
-// toggleShaped reports whether an item is as wide and tall as a toggle's
-// track, at the panel's scale.
+// toggleShaped reports whether an item has a toggle's track's shape, 36 by
+// 19, at any size: the Console's switches are drawn at about half of it.
 func toggleShaped(it *rackpic.Item) bool {
-	k := it.W / toggleW
-	return k > 0.85 && k < 1.1 && math.Abs(it.H-toggleH*k) < 1.5
+	return it.W >= 10 && math.Abs(it.H-it.W*toggleH/toggleW) < max(1, 0.06*it.H)
 }
 
 // pageToggleDamage is where the toggles whose switch changed since they
@@ -94,18 +93,24 @@ func (c *Canvas) pageToggle(item int, r, clip image.Rectangle) bool {
 	if on {
 		track, thumbInk, edge, x = toggleTrackOn, toggleThumbOnInk, toggleThumbEdge[1], toggleThumbOn
 	}
+	// A faded switch (rackpic.Item.Opacity) is mixed into the ground under it.
+	faded := func(col color.RGBA) color.RGBA { return col }
+	if op := c.surf.Picture.Items[item].Opacity; op > 0 && op < 1 {
+		ground := c.Image.RGBAAt(r.Min.X, r.Min.Y)
+		faded = func(col color.RGBA) color.RGBA { return mix(ground, col, op) }
+	}
 	rad := 4 * k
-	roundBox(c.Image, r, rad, func(float64) color.RGBA { return toggleBorder }, clip)
+	roundBox(c.Image, r, rad, func(float64) color.RGBA { return faded(toggleBorder) }, clip)
 	line := max(1, int(math.Round(k)))
-	roundBox(c.Image, r.Inset(line), rad-k, func(t float64) color.RGBA { return mix(track[0], track[1], t) }, clip)
+	roundBox(c.Image, r.Inset(line), rad-k, func(t float64) color.RGBA { return faded(mix(track[0], track[1], t)) }, clip)
 	th := image.Rect(r.Min.X+int(math.Round(x*k)), r.Min.Y+int(math.Round(toggleThumbOff*k)),
 		r.Min.X+int(math.Round((x+toggleThumbW)*k)), r.Min.Y+int(math.Round((toggleThumbOff+toggleThumbH)*k)))
-	roundBox(c.Image, th, 3*k, func(float64) color.RGBA { return edge }, clip)
+	roundBox(c.Image, th, 3*k, func(float64) color.RGBA { return faded(edge) }, clip)
 	roundBox(c.Image, th.Inset(line), 3*k-k, func(t float64) color.RGBA {
 		if t < 0.48 {
-			return mix(thumbInk[0], thumbInk[1], t/0.48)
+			return faded(mix(thumbInk[0], thumbInk[1], t/0.48))
 		}
-		return mix(thumbInk[1], thumbInk[2], (t-0.48)/0.52)
+		return faded(mix(thumbInk[1], thumbInk[2], (t-0.48)/0.52))
 	}, clip)
 	return true
 }

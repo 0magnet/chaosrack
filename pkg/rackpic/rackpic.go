@@ -126,6 +126,16 @@ type Item struct {
 	Mark string `json:"m,omitempty"`
 	// Title is the element's title, the tooltip the page shows over it.
 	Title string `json:"ti,omitempty"`
+	// Opacity is how opaque the page draws the item when it is less than
+	// whole, as a model switch the model has no use for (panel.css .modsw-off); 0 is whole.
+	Opacity float64 `json:"op,omitempty"`
+	// Conic is a color dial drawn as a ring (panel.css .ck-hue, .ck-level):
+	// where it starts in degrees, then each stop's color (-1 clear) and degrees.
+	Conic []float64 `json:"cg,omitempty"`
+	// RingIn and RingOut are the ring's inner and outer edge, shares of the
+	// item's radius.
+	RingIn  float64 `json:"ri,omitempty"`
+	RingOut float64 `json:"ro,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.

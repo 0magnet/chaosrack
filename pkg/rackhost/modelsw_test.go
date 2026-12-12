@@ -104,3 +104,30 @@ func TestFVFShowsTheWobbulatedInput(t *testing.T) {
 		t.Errorf("fx down lights %d rows, the spectrogram %d", bypassed, plain)
 	}
 }
+
+// A model switch the model has no use for is faded as the page fades it,
+// and shown whole again when a model takes it.
+func TestAnUnusedModelSwitchIsFaded(t *testing.T) {
+	r := newRack(t)
+	box := r.pic.Ctls["model-sw-2"]
+	opacities := func() (out []float64) {
+		for _, it := range r.pic.Items {
+			if it != nil && inside(it, box) {
+				out = append(out, it.Opacity)
+			}
+		}
+		return out
+	}
+	r.modelSwitchFade("model-sw-2", true)
+	for _, op := range opacities() {
+		if op != modelSwitchFadedOpacity {
+			t.Fatalf("faded: %v", opacities())
+		}
+	}
+	r.modelSwitchFade("model-sw-2", false)
+	for _, op := range opacities() {
+		if op != 0 {
+			t.Fatalf("whole: %v", opacities())
+		}
+	}
+}

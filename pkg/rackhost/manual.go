@@ -23,7 +23,7 @@ func (r *Rack) Manual(bay int) (racktui.ManualPage, error) {
 			mods = m
 		}
 	}
-	pg := racktui.ManualPage{Title: attractor.BayTitle(bay, mods), Mods: mods}
+	pg := racktui.ManualPage{Title: attractor.BayTitle(bay, mods), Bay: bay, Mods: mods}
 	if model != "" && r.value("power-sw") != "0" {
 		pg.Model, pg.ModelText = attractor.ModelLabel(model), attractor.ModelDescription(model)
 	}

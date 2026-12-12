@@ -108,6 +108,9 @@ type Canvas struct {
 	title       string
 	// toggleOn is each toggle as last drawn, on or off (toggles.go).
 	toggleOn map[int]bool
+	// infoBay is the bay the Info window's manual is about, 0 until one is
+	// pressed in (infobay.go).
+	infoBay int
 }
 
 // viewKey is everything a change of which redraws the whole image.

@@ -9,6 +9,7 @@ type ManualPage struct {
 	Model     string          `json:"model,omitempty"`
 	ModelText string          `json:"modelText,omitempty"`
 	Title     string          `json:"title"`
+	Bay       int             `json:"bay,omitempty"`
 	Mods      []manual.Module `json:"mods"`
 }
 

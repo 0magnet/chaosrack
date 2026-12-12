@@ -219,7 +219,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 	if r := c.pageHoverRect(); r.Overlaps(d) {
 		frame(c.Image, r, max(1, int(c.scale)), colorHover, d)
 	}
-	if c.dragTurning() {
+	if c.dragTurning() && c.chrome == nil {
 		if r := c.pageControlRect(c.drag.control); r.Overlaps(d) {
 			frame(c.Image, r, max(1, int(c.scale)), colorActive, d)
 		}
@@ -249,9 +249,10 @@ func (c *Canvas) pageControlRect(i int) image.Rectangle {
 	return c.pageToDevice(b[0], b[1], b[2], b[3]).Inset(-1)
 }
 
-// pageHoverRect is the outline of the control under the pointer.
+// pageHoverRect is the outline of the control under the pointer. In a
+// window, as the page, there is none.
 func (c *Canvas) pageHoverRect() image.Rectangle {
-	if c.drag.active {
+	if c.drag.active || c.chrome != nil {
 		return image.Rectangle{}
 	}
 	return c.pageControlRect(c.hoverControl)
@@ -286,6 +287,10 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 		fill(c.Image, r.Intersect(clip), colorScreenDark)
 		return
 	}
+	if len(it.Conic) >= 5 && it.RingOut > 0 {
+		c.pageConicRing(it, r, clip)
+		return
+	}
 	if c.pageToggle(item, r, clip) {
 		return
 	}
@@ -312,6 +317,10 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 		} else {
 			frame(c.Image, r, 1, rackpic.RGB(*it.Border), clip)
 		}
+	}
+	if (it.Text == "↺" || it.Text == "↻") && it.Ink != nil {
+		c.pageResetArrow(it, r, clip)
+		return
 	}
 	if (it.Text != "" || it.FontFace == "dmd") && it.Ink != nil {
 		c.pageText(item, it, r, clip)
@@ -609,10 +618,13 @@ const pageWheelKnobAtLeast = 12
 
 // pageKnobAt reports whether x, y of the page is on a knob's body, which
 // takes the wheel on the page where the rest of the panel scrolls.
-func (c *Canvas) pageKnobAt(x, y float64) bool {
+func (c *Canvas) pageKnobAt(x, y float64) bool { return c.pageKnobItem(x, y) >= 0 }
+
+// pageKnobItem is the knob body at x, y of the page, or -1.
+func (c *Canvas) pageKnobItem(x, y float64) int {
 	b := int(y / pageBand)
 	if b < 0 || b >= len(c.page.bands) {
-		return false
+		return -1
 	}
 	pic := c.surf.Picture
 	for _, i := range c.page.bands[b] {
@@ -622,10 +634,10 @@ func (c *Canvas) pageKnobAt(x, y float64) bool {
 		}
 		dx, dy := (x-it.X)/it.W-0.5, (y-it.Y)/it.H-0.5
 		if dx*dx+dy*dy <= 0.25 {
-			return true
+			return i
 		}
 	}
-	return false
+	return -1
 }
 
 // pageShadowPad is how far past its box an item may paint, in the image's

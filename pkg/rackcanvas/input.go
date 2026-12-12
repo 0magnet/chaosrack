@@ -1,6 +1,7 @@
 package rackcanvas
 
 import (
+	"github.com/0magnet/chaosrack/pkg/encoder"
 	"image"
 	"strings"
 
@@ -29,10 +30,19 @@ type dragState struct {
 	from     float64 // the knob's turn at the press
 	start    [2]float64
 	startOff [2]float64
+	// rotary is a page knob turned round its middle, at center in device
+	// pixels, the pointer last at angle radians from it (knobDrag).
+	rotary bool
+	center [2]float64
+	angle  float64
+	turned float64         // degrees turned and not yet stepped, for a selector
+	enc    encoder.Encoder // a P-unit knob's detents
 }
 
 // Pointer acts on a pointer event at device pixels of the image.
 func (c *Canvas) Pointer(e glterm.MouseEvent) {
+	// The tooltip follows the pointer at once, not at the next redraw.
+	defer c.tipUpdate()
 	x, y := float64(e.X), float64(e.Y)
 	at := c.toSurface(x, y)
 	c.pointerAt = image.Pt(int(x), int(y))
@@ -215,6 +225,7 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 		return
 	}
 	ctl := &c.surf.Controls[i]
+	c.infoBayFollow(ctl)
 	switch {
 	case e.Button == glterm.ButtonRight:
 		if ctl.IsSelect {
@@ -234,6 +245,7 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 		}
 	default:
 		c.drag = dragState{active: true, cell: -1, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
+		c.knobDragStart(ctl, x, y)
 	}
 }
 
@@ -271,6 +283,10 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 		return
 	}
 	ctl := &c.surf.Controls[c.drag.control]
+	if c.drag.rotary {
+		c.knobDragTo(ctl, x, y, mods&glterm.Shift != 0)
+		return
+	}
 	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0))
 }
 
@@ -321,6 +337,9 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		c.editKey(e)
 		return false
 	}
+	if c.arrowNudge(e) {
+		return false
+	}
 	step := 40 * c.scale
 	page := float64(c.rack.Dy()) * 0.9
 	switch e.Key {
@@ -366,4 +385,30 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		}
 	}
 	return false
+}
+
+// arrowNudge turns the knob under the pointer a wheel's step for an arrow
+// key, up and right up, and reports whether it did: the page's arrows nudge
+// the knob they point at (pkg/attractor knobkeys_js.go), and scroll only
+// off a knob.
+func (c *Canvas) arrowNudge(e glterm.KeyEvent) bool {
+	if e.Mods&(glterm.Ctrl|glterm.Alt|glterm.Meta) != 0 || !c.pageOn() || !c.pointerOver {
+		return false
+	}
+	var notches int
+	switch e.Key {
+	case glterm.KeyUp, glterm.KeyRight:
+		notches = 1
+	case glterm.KeyDown, glterm.KeyLeft:
+		notches = -1
+	default:
+		return false
+	}
+	x, y := float64(c.pointerAt.X), float64(c.pointerAt.Y)
+	i := c.hoverControl
+	if i < 0 || !c.pageKnobAt(c.deviceToPage(x, y)) || c.surf.Controls[i].IsText || c.surf.Controls[i].IsSwitch {
+		return false
+	}
+	c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
+	return true
 }

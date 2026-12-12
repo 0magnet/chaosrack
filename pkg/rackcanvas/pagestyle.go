@@ -273,3 +273,94 @@ func inTriangle(x, y float64, t [3][2]float64) bool {
 	pos := d1 > 0 || d2 > 0 || d3 > 0
 	return !(neg && pos)
 }
+
+// pageResetArrow draws a reset button's ↺ or ↻ as the page shows it. B612
+// Mono has no arrows, so the browser falls back to DejaVu Sans Mono's: an
+// open circle about 0.28 of the font size across its radius, its gap at the
+// top, with a right-angled head at the end it turns to.
+func (c *Canvas) pageResetArrow(it *rackpic.Item, r, clip image.Rectangle) {
+	ink := rackpic.RGB(*it.Ink)
+	fs := it.FontSize * c.scale
+	if fs <= 0 {
+		fs = float64(r.Dy())
+	}
+	rad, w := 0.28*fs, max(1, 0.1*fs)
+	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2+0.05*fs
+	mirror := 1.0 // ↺ turns anticlockwise and ends at the right
+	if it.Text == "↻" {
+		mirror = -1
+	}
+	at := func(deg float64) (x, y float64) {
+		a := deg * math.Pi / 180
+		return cx + mirror*rad*math.Cos(a), cy - rad*math.Sin(a)
+	}
+	const from, to, steps = 120.0, 420.0, 24
+	x0, y0 := at(from)
+	for i := 1; i <= steps; i++ {
+		x1, y1 := at(from + (to-from)*float64(i)/steps)
+		bar(c.Image, x0, y0, x1, y1, w, ink, clip)
+		x0, y0 = x1, y1
+	}
+	head := 0.32 * fs
+	bar(c.Image, x0, y0, x0+mirror*head, y0, w, ink, clip)
+	bar(c.Image, x0, y0, x0, y0+head, w, ink, clip)
+}
+
+// pageConicRing draws a color dial: the item's conic gradient between its
+// ring's inner and outer edge, angles clockwise from the top as CSS turns
+// them, the edges blended over a pixel.
+func (c *Canvas) pageConicRing(it *rackpic.Item, r, clip image.Rectangle) {
+	vis := r.Intersect(clip).Intersect(c.Image.Rect)
+	if vis.Empty() {
+		return
+	}
+	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
+	rad := float64(min(r.Dx(), r.Dy())) / 2
+	in, out := it.RingIn*rad, it.RingOut*rad
+	from := it.Conic[0]
+	stops := it.Conic[1:]
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		for x := vis.Min.X; x < vis.Max.X; x++ {
+			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
+			d := math.Hypot(dx, dy)
+			cover := min(1, max(0, d-in+0.5), max(0, out-d+0.5))
+			if cover <= 0 {
+				continue
+			}
+			deg := math.Mod(math.Atan2(dx, -dy)*180/math.Pi-from+720, 360)
+			col, ok := conicAt(stops, deg)
+			if !ok {
+				continue
+			}
+			blendPixel(c.Image, x, y, col, cover)
+		}
+	}
+}
+
+// conicAt is a conic gradient's color at deg, from stops as [color, deg,
+// ...]; ok is false where it is clear.
+func conicAt(stops []float64, deg float64) (color.RGBA, bool) {
+	n := len(stops) / 2
+	for i := 0; i+1 < n; i++ {
+		a, da, b, db := stops[2*i], stops[2*i+1], stops[2*i+2], stops[2*i+3]
+		if deg < da || deg > db {
+			continue
+		}
+		if a < 0 || b < 0 {
+			return color.RGBA{}, false
+		}
+		t := 0.0
+		if db > da {
+			t = (deg - da) / (db - da)
+		}
+		return mix(rackpic.RGB(int(a)), rackpic.RGB(int(b)), t), true
+	}
+	return color.RGBA{}, false
+}
+
+// blendPixel lays c over the image's pixel at x, y by cover.
+func blendPixel(img *image.RGBA, x, y int, c color.RGBA, cover float64) {
+	o := img.RGBAAt(x, y)
+	f := func(a, b uint8) uint8 { return uint8(float64(a) + (float64(b)-float64(a))*cover + 0.5) }
+	img.SetRGBA(x, y, color.RGBA{f(o.R, c.R), f(o.G, c.G), f(o.B, c.B), 255})
+}

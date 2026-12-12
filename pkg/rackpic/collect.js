@@ -72,6 +72,31 @@
     return rgb(m[Math.min(1, m.length - 1)]);
   }
 
+  // conicStops reads a conic-gradient(from Fdeg, c1 [d1deg], c2 ...) as
+  // [F, c1, d1, c2, d2, ...]: colors as rgb gives them, -1 for clear, and
+  // each stop's degrees, filled in evenly where the page left them out.
+  function conicStops(img) {
+    var body = img.slice(img.indexOf("conic-gradient(") + 15);
+    var from = /^from ([-\d.]+)deg/.exec(body);
+    var re = /(rgba?\([^)]+\))((?: [-\d.]+deg)*)/g, st = [], m;
+    while ((m = re.exec(body))) {
+      var ds = (m[2].match(/[-\d.]+/g) || []).map(Number);
+      if (!ds.length) ds = [NaN];
+      for (var j = 0; j < ds.length; j++) st.push([rgb(m[1]), ds[j]]);
+    }
+    if (st.length < 2) return null;
+    if (isNaN(st[0][1])) st[0][1] = 0;
+    if (isNaN(st[st.length - 1][1])) st[st.length - 1][1] = 360;
+    for (var i = 1; i < st.length; i++) {
+      if (!isNaN(st[i][1])) continue;
+      var k = i; while (isNaN(st[k][1])) k++;
+      for (var q = i; q < k; q++) st[q][1] = st[i - 1][1] + (st[k][1] - st[i - 1][1]) * (q - i + 1) / (k - i + 1);
+    }
+    var out = [from ? parseFloat(from[1]) : 0];
+    for (var n = 0; n < st.length; n++) out.push(st[n][0], round1(st[n][1]));
+    return out;
+  }
+
   // conicTicks reads each repeating-conic-gradient(c 0deg, c Wdeg, transparent
   // Wdeg, transparent Pdeg) as [period P, width W, color].
   function conicTicks(img) {
@@ -117,6 +142,10 @@
     var cs = getComputedStyle(e);
     if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) === 0) return null;
     var it = { x: round1(b[0]), y: round1(b[1]), w: round1(b[2]), h: round1(b[3]) };
+    // How faded the page draws it: its own opacity and its parents'.
+    var op = 1;
+    for (var q = e; q && q !== document.body; q = q.parentElement) op *= parseFloat(getComputedStyle(q).opacity);
+    if (op < 0.99) it.op = Math.round(op * 100) / 100;
     var any = false;
 
     var bg = rgb(cs.backgroundColor);
@@ -129,6 +158,16 @@
         it.k = ticks;
         var mi = /rgba?\(0, 0, 0, 0\) ([\d.]+)%/.exec(mask);
         it.ki = mi ? round1(parseFloat(mi[1]) / 100) : 0.7;
+        any = true;
+      }
+      // A color dial: a whole conic gradient masked to a ring (panel.css
+      // .ck-hue, .ck-level), sent as its stops and the ring's radii.
+      var cg = !ticks.length && img.indexOf("repeating") < 0 ? conicStops(img) : null;
+      var mr = /rgba\(0, 0, 0, 0\) ([\d.]+)%, rgb\(0, 0, 0\) ([\d.]+)%, rgb\(0, 0, 0\) ([\d.]+)%/.exec(mask);
+      if (cg && mr) {
+        it.cg = cg;
+        it.ri = round1(parseFloat(mr[2])) / 100;
+        it.ro = round1(parseFloat(mr[3])) / 100;
         any = true;
       }
     } else if (bg < 0 && img.indexOf("gradient") >= 0 && (mask === "none" || e.classList.contains("knob-ptr"))) {
@@ -230,6 +269,21 @@
       var a = parseFloat(e.style.getPropertyValue("--a"));
       if (!isNaN(a)) { it.a = a; any = true; }
     }
+    // A stepknob's pointer is a bar turned round the knob's middle: sent as
+    // the knob's box and the turn, as a knob's pointer is.
+    var pe = e.parentElement;
+    if (pe && pe.classList.contains("stepknob")) {
+      var mt = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
+      if (mt) {
+        var pb = box(pe, fr, k);
+        it.x = round1(pb[0]); it.y = round1(pb[1]); it.w = round1(pb[2]); it.h = round1(pb[3]);
+        it.a = round1(Math.atan2(parseFloat(mt[2]), parseFloat(mt[1])) * 180 / Math.PI);
+        delete it.rr; delete it.r;
+        any = true;
+      }
+    }
+    // A color input shows its color in a swatch the style does not reach.
+    if (e.tagName === "INPUT" && e.type === "color" && /^#[0-9a-f]{6}$/i.test(e.value)) { it.b = parseInt(e.value.slice(1), 16); any = true; }
     var m = mark(e);
     if (m) { it.m = m; any = true; }
     // The tooltip the browser shows over the element.
@@ -248,6 +302,12 @@
         e.closest(".dmdcell,.ledsel,.ledring")) {
       var ticks = e.parentElement.querySelectorAll(":scope>.vdial-tick");
       return "ring " + Array.prototype.indexOf.call(ticks, e) + " " + e.parentElement.getAttribute("data-ring");
+    }
+    // A color knob's swatch and its Level dial, which follow its knobs.
+    if (e.tagName === "INPUT" && e.type === "color" && e.id) return "swatch " + e.id;
+    if (e.classList.contains("ck-level")) {
+      var hue = e.parentElement && e.parentElement.querySelector("input[id$=\"-hue\"]");
+      if (hue) return "cklevel " + hue.id.replace(/-hue$/, "");
     }
     var m = e.getAttribute("data-midi");
     if (m !== null) return "key " + m;

@@ -120,6 +120,7 @@ func (r *Rack) showModelSwitches(model string) {
 	s.mu.Unlock()
 	for i := range modelSwitchCount {
 		id := "model-sw-" + strconv.Itoa(i)
+		r.modelSwitchFade(id, legends[i] == "")
 		if j, ok := r.legendItem[id]; ok {
 			r.write(j, legends[i])
 		}
@@ -172,4 +173,28 @@ func (s *sound) listenInto(fx []float32, n int) {
 // FVF on show. Called with the sound's lock held.
 func (s *sound) listening() bool {
 	return s.listen.on && s.listen.shown && s.listen.proc != nil
+}
+
+// modelSwitchFadedOpacity is how faded the page draws a model switch the
+// model has no use for (panel.css .modsw-off).
+const modelSwitchFadedOpacity = 0.55
+
+// modelSwitchFade fades the parts of model switch id, or shows them whole.
+func (r *Rack) modelSwitchFade(id string, faded bool) {
+	box, ok := r.pic.Ctls[id]
+	if !ok {
+		return
+	}
+	op := 0.0
+	if faded {
+		op = modelSwitchFadedOpacity
+	}
+	for i, it := range r.pic.Items {
+		if it == nil || it.Opacity == op || !inside(it, box) {
+			continue
+		}
+		c := *it
+		c.Opacity = op
+		r.setItemAlways(i, &c)
+	}
 }

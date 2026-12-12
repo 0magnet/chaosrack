@@ -531,6 +531,7 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 			r.reads[c.ID] = ro
 		}
 		if rg, ok := r.findRing(box, lo, hi); ok {
+			rg.dormant = r.ringDormant(rg, c, v)
 			r.rings[c.ID] = rg
 		}
 		if !isPin(c.ID) {
@@ -614,6 +615,7 @@ func isRotationKnob(id string) bool {
 
 // turn shows a control's new value in the picture.
 func (r *Rack) turn(c *racktui.Control) {
+	r.colorKnobFollow(c)
 	if l, ok := r.lamps[c.ID]; ok {
 		r.light(l, c)
 	}

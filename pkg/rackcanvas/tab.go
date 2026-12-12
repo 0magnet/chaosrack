@@ -359,7 +359,7 @@ func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
 		on = controlsurface.SwitchOn(&c.surf.Controls[i])
 	}
 	if m, ok := rack.(racktui.Manualed); on && ok {
-		if pg, err := m.Manual(1); err == nil {
+		if pg, err := m.Manual(c.infoBayNow()); err == nil {
 			if key := pg.Title + "\x00" + pg.Model + "\x00" + pg.ModelText; !s.info || key != s.infoPage {
 				c.chrome.InfoShow(pg)
 				s.infoPage = key

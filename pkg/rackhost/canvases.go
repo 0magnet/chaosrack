@@ -6,9 +6,12 @@ import (
 	"image/draw"
 	"math"
 	"strings"
+	"sync"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/font/gofont/gomono"
+	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -146,11 +149,9 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 		}
 	}
 	if name != "" {
-		// The caption, on a dark band at the bottom left, as the page's.
-		tw := font.MeasureString(basicfont.Face7x13, name).Ceil()
-		band := image.Rect(0, h-14, tw+10, h)
-		draw.Draw(m, band, &image.Uniform{color.RGBA{0, 0, 0, 140}}, image.Point{}, draw.Over)
-		drawText(m, 5, h-13, name, color.RGBA{143, 227, 176, 255}, 1)
+		// The caption, on a dark band at the bottom left, as the page's: 9px
+		// monospace on 13px of black at 0.55 (pkg/attractor rowmonitor_js.go rowMonID).
+		monitorCaption(m, name)
 	}
 	if tally != "" {
 		tw := font.MeasureString(basicfont.Face7x13, tally).Ceil()
@@ -208,4 +209,33 @@ func (r *Rack) modelName(key string) string {
 	}
 	name, _, _ := strings.Cut(labelOf(&r.ctls[i], key), "\u00a0")
 	return strings.TrimSpace(name)
+}
+
+// monitorCaptionFace is the monitor caption's face: Go Mono at 9px, as wide
+// a character as the browser's monospace at that size.
+var monitorCaptionFace = sync.OnceValue(func() font.Face {
+	f, err := opentype.Parse(gomono.TTF)
+	if err != nil {
+		return basicfont.Face7x13
+	}
+	face, err := opentype.NewFace(f, &opentype.FaceOptions{Size: 9, DPI: 72, Hinting: font.HintingFull})
+	if err != nil {
+		return basicfont.Face7x13
+	}
+	return face
+})
+
+// monitorCaptionMu guards the face, which is not safe to share.
+var monitorCaptionMu sync.Mutex
+
+// monitorCaption writes a monitor's caption at its bottom left.
+func monitorCaption(m *image.RGBA, name string) {
+	monitorCaptionMu.Lock()
+	defer monitorCaptionMu.Unlock()
+	face := monitorCaptionFace()
+	h := m.Rect.Dy()
+	tw := font.MeasureString(face, name).Ceil()
+	draw.Draw(m, image.Rect(0, h-13, tw+10, h), &image.Uniform{color.RGBA{0, 0, 0, 140}}, image.Point{}, draw.Over)
+	d := font.Drawer{Dst: m, Src: image.NewUniform(color.RGBA{143, 227, 176, 255}), Face: face, Dot: fixed.P(5, h-4)}
+	d.DrawString(name)
 }
