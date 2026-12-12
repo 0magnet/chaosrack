@@ -292,6 +292,19 @@ func (s *Surface) Set(i int, value string) error {
 	return nil
 }
 
+// TextInUse is the text controls the rack's model takes now, as indices
+// into Controls, in the order of their ids.
+func (s *Surface) TextInUse() []int {
+	var out []int
+	for id := range s.textInUse {
+		if i, ok := s.byID[id]; ok {
+			out = append(out, i)
+		}
+	}
+	slices.SortFunc(out, func(a, b int) int { return cmp.Compare(s.Controls[a].ID, s.Controls[b].ID) })
+	return out
+}
+
 // Index is control id's index in Controls.
 func (s *Surface) Index(id string) (int, bool) {
 	i, ok := s.byID[id]
