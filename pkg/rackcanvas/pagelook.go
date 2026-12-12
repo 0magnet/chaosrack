@@ -29,7 +29,17 @@ type pageIndex struct {
 	pic   *rackpic.Picture
 	count int
 	bands [][]int
+	// textFrom is where on the page a word starts that the page prints
+	// after a part its element holds first (a switch before its label).
+	textFrom map[int]float64
 }
+
+// pageTextAfter is how many items on a word's element's own parts are
+// looked through, and the gap the page leaves after them.
+const (
+	pageTextAfter = 12
+	pageTextGap   = 5
+)
 
 // pageKnobKey is a shaded disc's sprite: its size and colors.
 type pageKnobKey struct {
@@ -75,10 +85,37 @@ func (c *Canvas) pageIndexBuild() {
 		return
 	}
 	n := int(math.Ceil(pic.H/pageBand)) + 1
-	c.page = pageIndex{pic: pic, count: len(pic.Items), bands: make([][]int, n)}
+	c.page = pageIndex{pic: pic, count: len(pic.Items), bands: make([][]int, n), textFrom: map[int]float64{}}
 	for i, it := range pic.Items {
 		c.pageIndexAdd(i, it)
+		if x, ok := textStart(pic.Items, i); ok {
+			c.page.textFrom[i] = x
+		}
 	}
+}
+
+// textStart is where a left-aligned word of item i starts when the items
+// after it, inside its box, start at its left edge: the page prints an
+// element's own text after the parts it holds first.
+func textStart(items []*rackpic.Item, i int) (float64, bool) {
+	it := items[i]
+	if it == nil || it.Text == "" || it.Align != "" || it.Vertical != 0 {
+		return 0, false
+	}
+	x, moved := it.X, false
+	for j := i + 1; j < min(len(items), i+1+pageTextAfter); j++ {
+		in := items[j]
+		if in == nil {
+			continue
+		}
+		if in.X < it.X-1 || in.X+in.W > it.X+it.W+1 || in.Y < it.Y-1 || in.Y+in.H > it.Y+it.H+1 {
+			break
+		}
+		if in.X <= x+2 {
+			x, moved = in.X+in.W+pageTextGap, true
+		}
+	}
+	return x, moved
 }
 
 // pageIndexAdd files item i in the bands it covers.
@@ -146,7 +183,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			continue
 		}
 		if r := c.pageItemRect(it); r.Overlaps(d) {
-			c.pageItemDraw(it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
+			c.pageItemDraw(i, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
 		}
 	}
 	if r := c.pageHoverRect(); r.Overlaps(d) {
@@ -200,7 +237,7 @@ func (c *Canvas) pageControlAt(x, y float64) int {
 }
 
 // pageItemDraw paints one item at r of the image, inside clip.
-func (c *Canvas) pageItemDraw(it *rackpic.Item, r, clip image.Rectangle) {
+func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangle) {
 	if it.Pointer() {
 		col := pointerInk
 		if it.Fill != nil {
@@ -234,14 +271,14 @@ func (c *Canvas) pageItemDraw(it *rackpic.Item, r, clip image.Rectangle) {
 		}
 	}
 	if it.Text != "" && it.Ink != nil {
-		c.pageText(it, r, clip)
+		c.pageText(item, it, r, clip)
 	}
 }
 
 // pageText writes an item's words: a display's in its segments, a legend
 // printed down the P-unit one letter under another, the rest in the
 // panel's font, aligned as the page aligns them.
-func (c *Canvas) pageText(it *rackpic.Item, r, clip image.Rectangle) {
+func (c *Canvas) pageText(item int, it *rackpic.Item, r, clip image.Rectangle) {
 	ink := rackpic.RGB(*it.Ink)
 	runes := []rune(it.Text)
 	if it.Vertical != 0 {
@@ -271,6 +308,9 @@ func (c *Canvas) pageText(it *rackpic.Item, r, clip image.Rectangle) {
 	text := trimmed(it.Text)
 	w := f.width(text)
 	x := r.Min.X
+	if from, ok := c.page.textFrom[item]; ok {
+		x = c.pageToDevice(from, 0, 0, 0).Min.X
+	}
 	switch it.Align {
 	case "c":
 		x = r.Min.X + (r.Dx()-w)/2

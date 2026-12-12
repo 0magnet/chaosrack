@@ -5,7 +5,24 @@ import (
 	"testing"
 
 	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
+
+// A label whose element holds its switch first is printed after the switch,
+// and one with nothing before it where its box starts.
+func TestALabelStartsAfterItsSwitch(t *testing.T) {
+	label := &rackpic.Item{X: 10, Y: 0, W: 100, H: 18, Text: "Power"}
+	sw := &rackpic.Item{X: 10, Y: 1, W: 29, H: 15}
+	next := &rackpic.Item{X: 10, Y: 20, W: 100, H: 18, Text: "Rack bay"}
+	items := []*rackpic.Item{label, sw, next}
+	if x, ok := textStart(items, 0); !ok || x != 10+29+pageTextGap {
+		t.Errorf("Power starts at %v, %v", x, ok)
+	}
+	if _, ok := textStart(items, 2); ok {
+		t.Error("Rack bay, with nothing in its box, was moved")
+	}
+}
 
 // controlInView is a control the page shows in view that test says is
 // wanted, and the middle of its box in the image.
