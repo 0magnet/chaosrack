@@ -7,16 +7,16 @@ require (
 	github.com/0magnet/audioprism-go v0.0.1-0.20261211221127-c55a7a2aab31
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
-	github.com/0magnet/desk v0.0.3-0.20261211221839-879d6537866b
-	github.com/0magnet/desk/panes v0.0.1-0.20261211221523-168d7eb84575
+	github.com/0magnet/desk v0.0.3-0.20261212210734-297cbf01bb51
+	github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261211221246-8ce06899f56d
-	github.com/0magnet/progterm v0.0.0-20261212203157-7bf326131589
+	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
+	github.com/0magnet/progterm v0.0.0-20261212210557-dd37e366353f
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261211222114-55ae17277922
-	github.com/0magnet/websh v0.0.1-0.20261211221204-fb130dd51198
-	github.com/0magnet/winbox-go v0.0.1-0.20261212040147-786d0da88bb2
+	github.com/0magnet/tuiwasm v0.0.0-20261212210834-e1b972574f56
+	github.com/0magnet/websh v0.0.1-0.20261212205740-d6f8a3b33137
+	github.com/0magnet/winbox-go v0.0.1-0.20261212205422-d0e02034f264
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
 	github.com/gdamore/tcell/v2 v2.13.10
@@ -47,10 +47,10 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261211221915-1add523ad11f // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261212210730-ae1376e5bd91 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
-	github.com/andybalholm/brotli v1.2.2 // indirect
+	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/benhoyt/goawk v1.33.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
@@ -102,7 +102,7 @@ require (
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
-	github.com/tdewolff/parse/v2 v2.8.16 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
 	github.com/ugorji/go/codec v1.3.2 // indirect

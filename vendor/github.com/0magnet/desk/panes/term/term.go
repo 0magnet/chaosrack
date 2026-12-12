@@ -35,15 +35,30 @@ var (
 // swapping the variable here would reach none of them, and under --auth the
 // filesystem is not known until somebody types a token into a terminal. One
 // pointer indirection turns "restart the page" into "carry on".
+//
+// On a page that loaded bottle's jsfs it is that tree, which os reaches under
+// js/wasm and jsfs.persist saves. The page sets deskFSRestored when it
+// restored a saved tree, which is then not seeded again.
 func FS() afero.Fs {
 	fsOnce.Do(func() {
-		m := afero.NewMemMapFs()
-		if err := shell.Seed(m); err != nil {
-			js.Global().Get("console").Call("warn", "term: seed failed: "+err.Error())
+		f, restored := pageFS()
+		if !restored {
+			if err := shell.Seed(f); err != nil {
+				js.Global().Get("console").Call("warn", "term: seed failed: "+err.Error())
+			}
 		}
-		sharedFS.swap(m)
+		sharedFS.swap(f)
 	})
 	return sharedFS
+}
+
+// pageFS returns the page's jsfs when it has one, and whether the page
+// restored a saved tree into it; otherwise a new in-memory filesystem.
+func pageFS() (afero.Fs, bool) {
+	if js.Global().Get("jsfs").Truthy() {
+		return afero.NewOsFs(), js.Global().Get("deskFSRestored").Truthy()
+	}
+	return afero.NewMemMapFs(), false
 }
 
 // SetFS replaces the shared filesystem, before anything has asked for one.
