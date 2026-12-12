@@ -67,14 +67,15 @@ type Canvas struct {
 	errText      string
 
 	// The page's own parts over the cells: screens, displays, keys, pads.
-	parts   []part
-	partOf  map[int]int         // picture item → index into parts
-	screens map[int]*image.RGBA // a screen's last picture, by item
-	damage  []image.Rectangle   // what this frame must draw again, besides cells
-	actor   Actor               // the rack, if it takes clicks on its parts
-	keyDown int                 // the part of the key the pointer holds, or -1
-	edit    *textEdit           // the text control being typed into
-	timing  map[string]string   // what the Timing displays say, by label
+	parts      []part
+	partOf     map[int]int         // picture item → index into parts
+	screens    map[int]*image.RGBA // a screen's last picture, by item
+	damage     []image.Rectangle   // what this frame must draw again, besides cells
+	actor      Actor               // the rack, if it takes clicks on its parts
+	sceneActor SceneActor          // the rack, if a hand turns its model
+	keyDown    int                 // the part of the key the pointer holds, or -1
+	edit       *textEdit           // the text control being typed into
+	timing     map[string]string   // what the Timing displays say, by label
 
 	// The page look (pagelook.go): the picture drawn as the page draws it,
 	// rather than the cells. partsPage says which look the parts were
@@ -110,6 +111,9 @@ func New(surf *controlsurface.Surface, scene bool) *Canvas {
 	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, zoomFit: true, pageLook: true, textLast: -1, hover: -1, hoverControl: -1,
 		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{},
 		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1}
+	if a, ok := surf.Rack().(SceneActor); ok {
+		c.sceneActor = a
+	}
 	if a, ok := surf.Rack().(Actor); ok {
 		c.actor = a
 	}
@@ -261,11 +265,15 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 			}
 		}
 	}
+	var shifted []image.Rectangle
 	if key != c.drawnView {
-		c.drawWhole()
-		c.drawnView = key
-		c.damage = c.damage[:0]
-		return []image.Rectangle{c.Image.Rect}
+		var ok bool
+		if shifted, ok = c.scrollShift(key); !ok {
+			c.drawWhole()
+			c.drawnView = key
+			c.damage = c.damage[:0]
+			return []image.Rectangle{c.Image.Rect}
+		}
 	}
 	changed := c.damage
 	c.damage = nil
@@ -275,7 +283,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 			c.drawnHover = r
 		}
 		var active image.Rectangle
-		if c.drag.active && !c.drag.pan {
+		if c.dragTurning() {
 			active = c.pageControlRect(c.drag.control)
 		}
 		if active != c.drawnActive {
@@ -302,6 +310,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 			c.repaint(r)
 		}
 	}
+	changed = append(changed, shifted...)
 	if msg := c.statusText(); msg != c.drawnStatus {
 		c.drawStatus(msg)
 		changed = append(changed, c.status)
@@ -319,7 +328,7 @@ func (c *Canvas) drawWhole() {
 	if c.pageOn() {
 		c.drawnHover = c.pageHoverRect()
 		c.drawnActive = image.Rectangle{}
-		if c.drag.active && !c.drag.pan {
+		if c.dragTurning() {
 			c.drawnActive = c.pageControlRect(c.drag.control)
 		}
 		c.pageRepaint(c.content)
@@ -401,7 +410,7 @@ func (c *Canvas) cellKey(ci int) uint64 {
 		}
 	}
 	hover := ci == c.hover && !c.drag.active
-	active := c.drag.active && !c.drag.pan && ci == c.drag.cell
+	active := c.dragTurning() && ci == c.drag.cell
 	fmt.Fprintf(h, "\x00%d %d %t %t", n, at, hover, active) //nolint:errcheck // a hash.Hash write never fails
 	return h.Sum64()
 }
@@ -481,7 +490,7 @@ func (c *Canvas) drawCell(ci int, d image.Rectangle) {
 	if ci == c.hover && !c.drag.active {
 		frame(c.Image, r, w, colorHover, clip)
 	}
-	if c.drag.active && !c.drag.pan && ci == c.drag.cell {
+	if c.dragTurning() && ci == c.drag.cell {
 		frame(c.Image, r, w, colorActive, clip)
 	}
 }
@@ -560,7 +569,7 @@ func (c *Canvas) statusText() string {
 // statusControl is the control the status line is about: the one being
 // turned, or the one under the pointer.
 func (c *Canvas) statusControl() int {
-	if c.drag.active && !c.drag.pan {
+	if c.dragTurning() {
 		return c.drag.control
 	}
 	if c.hover < 0 || c.hover >= len(c.surf.Layout.Cells) {

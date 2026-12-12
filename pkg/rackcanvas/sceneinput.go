@@ -1,0 +1,41 @@
+package rackcanvas
+
+import "image"
+
+// SceneActor is a rack whose model a hand turns and zooms, as the page's
+// canvas is: a drag turns it, the wheel zooms it. *rackhost.Rack is one.
+type SceneActor interface {
+	// SceneAct does kind ("down", "move", "up" or "wheel") at x, y of a w by
+	// h scene, in CSS pixels; delta is the wheel's, positive down.
+	SceneAct(w, h int, shape, x, y float64, kind string, delta float64) error
+}
+
+// wheelNotch is a notch of the wheel in the page's pixels, as a browser
+// reports a mouse's.
+const wheelNotch = 100
+
+// dragTurning reports whether a press holds a control and turns it.
+func (c *Canvas) dragTurning() bool {
+	return c.drag.active && !c.drag.pan && !c.drag.scene
+}
+
+// onScene reports whether x, y of the image is on the model's pane.
+func (c *Canvas) onScene(x, y float64) bool {
+	return c.sceneOn && c.sceneActor != nil && image.Pt(int(x), int(y)).In(c.scenePane)
+}
+
+// sceneAct passes a hand on the pane to the rack, in the pane's CSS pixels.
+func (c *Canvas) sceneAct(x, y float64, kind string, delta float64) {
+	if c.sceneActor == nil {
+		return
+	}
+	k := c.baseScale
+	if k <= 0 {
+		k = 1
+	}
+	r := c.scenePane
+	w, h := int(float64(r.Dx())/k), int(float64(r.Dy())/k)
+	if err := c.sceneActor.SceneAct(w, h, 1, (x-float64(r.Min.X))/k, (y-float64(r.Min.Y))/k, kind, delta); err != nil {
+		c.errText = err.Error()
+	}
+}

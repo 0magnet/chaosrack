@@ -21,6 +21,7 @@ const dragTurnSlop = 9
 type dragState struct {
 	active   bool
 	pan      bool
+	scene    bool // the model is being turned
 	moved    bool
 	cell     int
 	control  int
@@ -39,9 +40,15 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if e.Button == glterm.WheelDown {
 			notches = -1
 		}
+		if c.onScene(x, y) {
+			c.sceneAct(x, y, "wheel", -float64(notches)*wheelNotch)
+			break
+		}
 		c.wheel(e.Mods, x, y, at, notches)
 	case e.Action == glterm.Move:
 		switch {
+		case c.drag.scene:
+			c.sceneAct(x, y, "move", 0)
 		case c.keyDown >= 0:
 			c.act(&c.parts[c.keyDown], x, y, "drag")
 		case c.drag.active:
@@ -54,6 +61,11 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if c.edit != nil && !image.Pt(int(x), int(y)).In(c.editRect()) {
 			// A press away from the field leaves the text as it was.
 			c.editClose()
+		}
+		if e.Button == glterm.ButtonLeft && c.onScene(x, y) {
+			c.drag = dragState{active: true, scene: true}
+			c.sceneAct(x, y, "down", 0)
+			break
 		}
 		if !image.Pt(int(x), int(y)).In(c.rack) {
 			break
@@ -69,11 +81,14 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		c.press(e, x, y, at)
 	case e.Action == glterm.Release:
 		delete(c.held, int(e.Button))
+		if c.drag.scene {
+			c.sceneAct(x, y, "up", 0)
+		}
 		if c.keyDown >= 0 {
 			c.act(&c.parts[c.keyDown], x, y, "release")
 			c.keyDown = -1
 		}
-		if c.drag.active && !c.drag.pan && !c.drag.moved {
+		if c.dragTurning() && !c.drag.moved {
 			// A click on a selector steps it on, as a press on the page's
 			// rotary does.
 			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
@@ -251,6 +266,10 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 	i := c.hoverControl
 	if c.hover >= 0 && c.surf.Layout.Cells[c.hover].Kind == controlsurface.CellDial {
 		i = c.surf.Shown(c.hover)
+	}
+	if c.pageOn() && !c.pageKnobAt(c.deviceToPage(x, y)) {
+		// The page's knobs take the wheel; the rest of the panel scrolls.
+		i = -1
 	}
 	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
 		c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))

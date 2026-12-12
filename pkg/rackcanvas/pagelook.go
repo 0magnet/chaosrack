@@ -188,7 +188,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			}
 			continue
 		}
-		if r := c.pageItemRect(it); r.Overlaps(d) {
+		if r := c.pageItemRect(it); r.Inset(-c.pageShadowPad()).Overlaps(d) {
 			if bareWord(it) {
 				words = append(words, i)
 				continue
@@ -203,7 +203,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 	if r := c.pageHoverRect(); r.Overlaps(d) {
 		frame(c.Image, r, max(1, int(c.scale)), colorHover, d)
 	}
-	if c.drag.active && !c.drag.pan {
+	if c.dragTurning() {
 		if r := c.pageControlRect(c.drag.control); r.Overlaps(d) {
 			frame(c.Image, r, max(1, int(c.scale)), colorActive, d)
 		}
@@ -411,7 +411,7 @@ func (c *Canvas) pageKnob(it *rackpic.Item, r, clip image.Rectangle) {
 		c.knobs[k] = s
 	}
 	// The sprite is centered on the knob, with its shadow round it.
-	at := image.Pt((r.Min.X+r.Max.X-s.Rect.Dx())/2, (r.Min.Y+r.Max.Y-s.Rect.Dy())/2)
+	at := image.Pt(floorHalf(r.Min.X+r.Max.X-s.Rect.Dx()), floorHalf(r.Min.Y+r.Max.Y-s.Rect.Dy()))
 	vis := s.Rect.Add(at).Intersect(clip).Intersect(c.Image.Rect)
 	if vis.Empty() {
 		return
@@ -543,3 +543,37 @@ func bar(img *image.RGBA, x0, y0, x1, y1, w float64, c color.RGBA, clip image.Re
 
 // pointerInk is a pointer drawn without a color of its own.
 var pointerInk = color.RGBA{R: 230, G: 233, B: 236, A: 255}
+
+// pageWheelKnobAtLeast is how wide, in the page's pixels, a disc is before
+// the wheel over it turns a knob: the fine knobs beside the readouts too,
+// not the LEDs of a ring.
+const pageWheelKnobAtLeast = 12
+
+// pageKnobAt reports whether x, y of the page is on a knob's body, which
+// takes the wheel on the page where the rest of the panel scrolls.
+func (c *Canvas) pageKnobAt(x, y float64) bool {
+	b := int(y / pageBand)
+	if b < 0 || b >= len(c.page.bands) {
+		return false
+	}
+	pic := c.surf.Picture
+	for _, i := range c.page.bands[b] {
+		it := pic.Items[i]
+		if it == nil || it.Round == 0 || it.Fill == nil || it.W < pageWheelKnobAtLeast || it.Pointer() {
+			continue
+		}
+		dx, dy := (x-it.X)/it.W-0.5, (y-it.Y)/it.H-0.5
+		if dx*dx+dy*dy <= 0.25 {
+			return true
+		}
+	}
+	return false
+}
+
+// pageShadowPad is how far past its box an item may paint, in the image's
+// pixels: a knob's shadow and the blended edge of a ring.
+func (c *Canvas) pageShadowPad() int { return int(math.Ceil(4*c.scale)) + 1 }
+
+// floorHalf is v/2 rounded down, so a sprite half off the top of the image
+// is placed as it is with all of it in view.
+func floorHalf(v int) int { return v >> 1 }
