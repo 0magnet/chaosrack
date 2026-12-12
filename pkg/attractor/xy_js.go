@@ -65,22 +65,26 @@ import (
 // over the same kind of window, and two implementations of Pearson's r would be
 // two things to keep in step.
 
+// aPass is per instance: one pass of the beam (xyPasses), its offset in
+// clip space and its alpha.
 const xyVertShaderSrc = `#version 300 es
 	in vec2 aPos;
-	uniform vec2 uOffset;
+	in vec3 aPass;
 	uniform vec4 uStage; // the stage's size and center in clip space (stage_js.go)
+	out float vAlpha;
 	void main() {
-		gl_Position = vec4((aPos + uOffset) * uStage.xy + uStage.zw, 0.0, 1.0);
+		gl_Position = vec4((aPos + aPass.xy) * uStage.xy + uStage.zw, 0.0, 1.0);
+		vAlpha = aPass.z;
 	}
 `
 
 const xyFragShaderSrc = `#version 300 es
 	precision mediump float;
 	uniform vec3 uColor;
-	uniform float uAlpha;
+	in float vAlpha;
 	out vec4 fragColor;
 	void main(void) {
-		fragColor = vec4(uColor, uAlpha);
+		fragColor = vec4(uColor, vAlpha);
 	}
 `
 
@@ -123,17 +127,19 @@ type xyScope struct {
 	buf     js.Value
 	array   js.Value // the vertex array drawing buf
 	aPos    js.Value
-	uColor  js.Value
-	uAlpha  js.Value
-	uOffset js.Value
-	uStage  js.Value
-	ready   bool
-	window  int // current window, in samples; derived from the WIN knob
-	bufL    []float32
-	bufR    []float32
-	line    []float32 // interleaved x,y pairs for GL upload (smoothing per sample)
-	jsUint8 js.Value  // persistent upload scratch (byte view)
-	jsFloat js.Value  // persistent upload scratch (float32 view)
+	aPass   js.Value
+	// passBuf holds xyPasses for a passW by passH canvas, one instance each.
+	passBuf      js.Value
+	passW, passH int
+	uColor       js.Value
+	uStage       js.Value
+	ready        bool
+	window       int // current window, in samples; derived from the WIN knob
+	bufL         []float32
+	bufR         []float32
+	line         []float32 // interleaved x,y pairs for GL upload (smoothing per sample)
+	jsUint8      js.Value  // persistent upload scratch (byte view)
+	jsFloat      js.Value  // persistent upload scratch (float32 view)
 
 	// The knobs. xy.winMS and xy.lagMS are durations rather than sample counts for
 	// takens.TauSamples' reason: a sample is not a fixed amount of time, and the same
@@ -244,8 +250,7 @@ func (x *xyScope) initXY() {
 
 	x.aPos = glctx.GL.Call("getAttribLocation", x.program, "aPos")
 	x.uColor = glctx.GL.Call("getUniformLocation", x.program, "uColor")
-	x.uAlpha = glctx.GL.Call("getUniformLocation", x.program, "uAlpha")
-	x.uOffset = glctx.GL.Call("getUniformLocation", x.program, "uOffset")
+	x.aPass = glctx.GL.Call("getAttribLocation", x.program, "aPass")
 	x.uStage = glctx.GL.Call("getUniformLocation", x.program, "uStage")
 
 	x.array = glctx.VertexArrayCreate()
@@ -253,6 +258,8 @@ func (x *xyScope) initXY() {
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
 	glctx.GL.Call("enableVertexAttribArray", x.aPos)
 	glctx.GL.Call("vertexAttribPointer", x.aPos, 2, glctx.Types.Float, false, 0, 0)
+	x.passBuf = glctx.GL.Call("createBuffer")
+	x.pointPass(x.passBuf)
 	x.ready = true
 	x.fitBuffers(x.window, x.smoothSel())
 }
@@ -434,22 +441,41 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	// Drawn in the part the panel leaves, as the models are.
 	kx, ky, ox, oy := stageClip()
 	glctx.GL.Call("uniform4f", x.uStage, kx, ky, ox, oy)
-	dx := float32(1.4) / float32(gpu.width)
-	dy := float32(1.4) / float32(gpu.height)
-	halo := [][3]float32{ // x-offset, y-offset, alpha
-		{dx, 0, 0.35}, {-dx, 0, 0.35}, {0, dy, 0.35}, {0, -dy, 0.35},
-		{dx, dy, 0.22}, {-dx, -dy, 0.22}, {dx, -dy, 0.22}, {-dx, dy, 0.22},
+	if x.passW != gpu.width || x.passH != gpu.height {
+		x.passW, x.passH = gpu.width, gpu.height
+		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.passBuf)
+		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(xyPasses(gpu.width, gpu.height)), glctx.Types.StaticDraw)
 	}
-	for _, h := range halo {
-		glctx.GL.Call("uniform2f", x.uOffset, h[0], h[1])
-		glctx.GL.Call("uniform1f", x.uAlpha, h[2])
-		glctx.GL.Call("drawArrays", glctx.Types.LineStrip, 0, drawn)
-	}
-	// Bright center pass last so it sits on top of the halo.
-	glctx.GL.Call("uniform2f", x.uOffset, 0, 0)
-	glctx.GL.Call("uniform1f", x.uAlpha, 1.0)
-	glctx.GL.Call("drawArrays", glctx.Types.LineStrip, 0, drawn)
+	// Every pass in one draw, one instance each, in order: instances are
+	// drawn as separate draws in sequence would be, so the blend adds up the
+	// same.
+	glctx.GL.Call("drawArraysInstanced", glctx.Types.LineStrip, 0, drawn, xyPassCount)
 	glctx.GL.Call("disable", glctx.Types.Blend)
+}
+
+// xyPassCount is how many passes xyPasses draws.
+const xyPassCount = 9
+
+// xyPasses is the beam's passes on a w by h canvas, as x offset, y offset
+// and alpha: the halo of dim copies 1.4 pixels round the line, then the
+// bright center last, so it sits on top of the halo.
+func xyPasses(w, h int) []float32 {
+	dx := float32(1.4) / float32(w)
+	dy := float32(1.4) / float32(h)
+	return []float32{
+		dx, 0, 0.35, -dx, 0, 0.35, 0, dy, 0.35, 0, -dy, 0.35,
+		dx, dy, 0.22, -dx, -dy, 0.22, dx, -dy, 0.22, -dx, dy, 0.22,
+		0, 0, 1,
+	}
+}
+
+// pointPass points aPass at buf, one value per instance, in whichever vertex
+// array is bound.
+func (x *xyScope) pointPass(buf js.Value) {
+	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, buf)
+	glctx.GL.Call("enableVertexAttribArray", x.aPass)
+	glctx.GL.Call("vertexAttribPointer", x.aPass, 3, glctx.Types.Float, false, 0, 0)
+	glctx.GL.Call("vertexAttribDivisor", x.aPass, 1)
 }
 
 // ── PERSIST, and the correlation meter ───────────────────────────────────

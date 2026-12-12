@@ -246,6 +246,11 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
 		glctx.GL.Call("enableVertexAttribArray", xy.aPos)
 		glctx.GL.Call("vertexAttribPointer", xy.aPos, 2, glctx.Types.Float, false, 0, 0)
+		// One pass, not offset, at full alpha.
+		pass := glctx.GL.Call("createBuffer")
+		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, pass)
+		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray([]float32{0, 0, 1}), glctx.Types.StaticDraw)
+		xy.pointPass(pass)
 		ph.quadReady = true
 	}
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
@@ -255,8 +260,6 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 	glctx.GL.Call("useProgram", xy.program)
 	glctx.VertexArrayBind(ph.quadArray)
 	glctx.GL.Call("uniform3f", xy.uColor, kr, kg, kb) // per-channel retention
-	glctx.GL.Call("uniform1f", xy.uAlpha, 1)
-	glctx.GL.Call("uniform2f", xy.uOffset, 0, 0)
 	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
 	glctx.GL.Call("disable", glctx.Types.Blend)
