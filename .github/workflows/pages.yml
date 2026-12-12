@@ -66,6 +66,13 @@ jobs:
           tar -xzf wasm.tar.gz -C assets
           rm wasm.tar.gz
           ls -l assets/gowasm/chaosrack.wasm assets/tinywasm/chaosrack-tiny.wasm assets/metersworker/meters.wasm
+      # chaosrack-gio built for a browser, served at /gio/ (docs/gio-wasm.md).
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: gio/go.sum
+      - name: add the Gio window
+        run: make gio-wasm GIOWASM=gio
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -3,9 +3,10 @@ module github.com/0magnet/chaosrack/gio
 go 1.27.1
 
 require (
-	github.com/0magnet/chaosrack v0.0.0-20261212020032-a1f68d473ea6
+	github.com/0magnet/chaosrack v0.0.0-20261212030317-596bbbb2277f
 	github.com/0magnet/gio v0.10.4-0.20261209200219-ef9ead51096f
-	github.com/0magnet/progterm v0.0.0-20261211221829-b58a044a84af
+	github.com/0magnet/progterm v0.0.0-20261212025321-02354dabf79b
+	github.com/spf13/cobra v1.10.2
 )
 
 require (
@@ -95,7 +96,6 @@ require (
 	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/quic-go/webtransport-go v0.14.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
-	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect

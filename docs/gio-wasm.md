@@ -1,0 +1,67 @@
+# chaosrack-gio in a browser
+
+chaosrack-gio built for js/wasm is the native window in a browser tab. Gio
+draws it on a WebGL canvas (Gio's js backend), progterm's terminal (gioterm)
+runs websh at the prompt, and `chaosrack` there takes the tab over with the
+rack, as it does natively: every module in its bay, the model in the pane
+above, the knobs turning on a drag. Ctrl+C stops the rack and the prompt
+comes back. The rack is heard through Web Audio.
+
+It is not the page (`make wasm`, pkg/attractor). That one draws the panel in
+the DOM. This one is the window, the same code as `chaosrack-gio` on a desktop.
+
+The site serves it at <https://chaosrack.magnetosphere.net/gio/>.
+
+## Build and serve
+
+```bash
+make gio-wasm                                   # into build/gio-wasm
+make gio-wasm GIOWASM=/some/dir                 # anywhere else
+skywire cli util serve -a 127.0.0.1:8080 build/gio-wasm
+```
+
+Any static file server works. The directory holds `index.html`,
+`wasm_exec.js` from the Go toolchain that built the module, and
+`chaosrack-gio.wasm` (about 45 MB). Serve it from `localhost` or over https.
+The AudioWorklet that plays the rack needs a secure context.
+
+## How it runs
+
+A browser has no ptys. Each tab runs websh in the page's own process on a
+`glterm.TabStream` (progterm's `glterm.StartStream`), and `tabshell` does what
+a pty's line discipline would: echo, line editing, raw mode for full screen
+programs, and Ctrl+C ending the running command. Its files are in memory and
+go with the page.
+
+`chaosrack` at the prompt runs the same command as natively, with its panel
+drawn by `rackInTab` (gio/chaosrack-gio/main_js.go): `rackhost` runs the rack,
+`rackcanvas` draws it on the tab's `TabSurface`, and `hostaudio`'s js Player
+plays `Fill` through an AudioWorklet. The samples are made on a timer 400 ms
+ahead of the audio clock and posted to the worklet. The audio context starts
+on the first key or click, as browsers require.
+
+`window.chaosrackSpeaker` shows the audio context and how many frames were
+sent, played and missed, for a look from the console.
+
+## What works
+
+- The websh prompt, line editing, history, and websh's own commands.
+- `chaosrack` (or `rack`) taking the tab over, knobs on a drag, the wheel and
+  keys scrolling, the Keys module playing notes.
+- Sound, once a module is heard.
+- Ctrl+C ending the rack and bringing the prompt back, and running it again.
+- Tabs (the `+` in the strip), copy and paste with Ctrl+Shift+C and
+  Ctrl+Shift+V.
+
+## Limits
+
+- Everything runs on the page's one thread. The rack, its sound and Gio's
+  drawing share it, so the frame rate is lower than natively and a slow frame
+  can be heard as a gap. Go gives the thread back to the browser only when
+  every goroutine waits, so the rack's loops call `eventloop.Yield` once a
+  turn; a new loop that runs on a ticker should too, or the page can freeze.
+- Browser shortcuts come first. Ctrl+W, Ctrl+T, Ctrl+N and Ctrl+Shift+W act
+  on the browser and never reach the window, so close tabs with their x.
+- There is no capture of the machine's sound (the Mixer's CAP pins), as there
+  is natively.
+- Paste asks the browser for the clipboard, which may prompt for permission.

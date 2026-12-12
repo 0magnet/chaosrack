@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>chaosrack</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#giowindow { position: fixed; inset: 0; }
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #9a9a9a; font: 14px monospace; }
+</style>
+</head>
+<body>
+<div id="loading">loading chaosrack…</div>
+<div id="giowindow"></div>
+<script src="wasm_exec.js"></script>
+<script>
+(async () => {
+  const loading = document.getElementById("loading");
+  try {
+    const go = new Go();
+    const res = fetch("chaosrack-gio.wasm");
+    const { instance } = WebAssembly.instantiateStreaming
+      ? await WebAssembly.instantiateStreaming(res, go.importObject)
+      : await WebAssembly.instantiate(await (await res).arrayBuffer(), go.importObject);
+    loading.remove();
+    await go.run(instance);
+  } catch (e) {
+    loading.textContent = "chaosrack: " + e;
+  }
+})();
+</script>
+</body>
+</html>

@@ -13,4 +13,8 @@
 // It is a module of its own so that chaosrack's default build stays pure
 // Go: Gio's window needs cgo on Linux. `chaosrack x11` is the same window
 // over the X protocol in Go, with no cgo.
+//
+// Built for js/wasm (make gio-wasm) it is the same window in a browser, on
+// Gio's WebGL canvas, with the rack heard through Web Audio. See
+// docs/gio-wasm.md.
 package main

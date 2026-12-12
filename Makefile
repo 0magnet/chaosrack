@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -206,6 +206,16 @@ readme-check: ## Report whether README.md's generated regions are up to date
 
 site-check: ## Report whether models/ is up to date; change nothing
 	go run . uitool site --site-check
+
+# Where gio-wasm puts the browser build of chaosrack-gio.
+GIOWASM ?= build/gio-wasm
+
+gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md)
+	@mkdir -p "$(GIOWASM)"
+	cd gio && CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o "$(abspath $(GIOWASM))/chaosrack-gio.wasm" ./chaosrack-gio
+	cp gio/chaosrack-gio/index.html "$(GIOWASM)/"
+	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(GIOWASM)/"
+	@ls -l "$(GIOWASM)"
 
 wasm: ## Rebuild the embedded Go wasm (assets/gowasm/chaosrack.wasm)
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o assets/gowasm/chaosrack.wasm .

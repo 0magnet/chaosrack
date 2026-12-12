@@ -53,3 +53,6 @@
 /assets/tinywasm/chaosrack-tiny.wasm
 /assets/tinywasm/built-from.txt
 /assets/metersworker/meters.wasm
+
+# make gio-wasm writes the browser build of chaosrack-gio here.
+/build/
