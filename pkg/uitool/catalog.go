@@ -65,8 +65,20 @@ func runCatalog() {
 	// knobs the first time it is chosen, so only after all of them have been
 	// is every knob in the registry.
 	cat.Banks, cat.BankRegion = captureBanks(c, ctls, cat.Manual)
+	// Each control keeps the value the page opened with: going through the
+	// models moves some (a flat scope turns Auto-rot off), and a rack opens
+	// as the page does.
+	opened := make(map[string]string, len(ctls))
+	for _, ctl := range ctls {
+		opened[ctl.ID] = ctl.Value
+	}
 	if ctls, err = c.Controls(); err != nil {
 		fail("catalog: controls: %v", err)
+	}
+	for i := range ctls {
+		if v, ok := opened[ctls[i].ID]; ok {
+			ctls[i].Value = v
+		}
 	}
 	cat.Controls = ctls
 	if err := os.MkdirAll(filepath.Dir(*catalogOut), 0o750); err != nil {
