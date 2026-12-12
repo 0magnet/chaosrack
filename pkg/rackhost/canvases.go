@@ -124,9 +124,15 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 		k := math.Min(float64(w)/sw, float64(h)/sh)
 		dw, dh := int(sw*k), int(sh*k)
 		ox, oy := (w-dw)/2, (h-dh)/2
+		cols := make([]int, dw)
+		for x := range cols {
+			cols[x] = shown.PixOffset(shown.Rect.Min.X+min(int(float64(x)/k), shown.Rect.Dx()-1), shown.Rect.Min.Y)
+		}
 		for y := range dh {
-			for x := range dw {
-				m.SetRGBA(ox+x, oy+y, shown.RGBAAt(int(float64(x)/k), int(float64(y)/k)))
+			src := shown.Pix[(min(int(float64(y)/k), shown.Rect.Dy()-1))*shown.Stride:]
+			dst := m.Pix[m.PixOffset(ox, oy+y):]
+			for x, c := range cols {
+				copy(dst[4*x:4*x+4], src[c:c+4])
 			}
 		}
 	}

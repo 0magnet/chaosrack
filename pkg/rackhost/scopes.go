@@ -280,8 +280,20 @@ func drawGraticule(m *image.RGBA, lit float64) {
 
 // fillRGBA lays c over the whole of m at alpha a.
 func fillRGBA(m *image.RGBA, c color.RGBA, a float64) {
+	if a >= 1 {
+		// Opaque: every pixel is c, without a blend each.
+		for i := 0; i+3 < len(m.Pix); i += 4 {
+			m.Pix[i], m.Pix[i+1], m.Pix[i+2], m.Pix[i+3] = c.R, c.G, c.B, 255
+		}
+		return
+	}
+	k := max(0, a)
 	for i := 0; i+3 < len(m.Pix); i += 4 {
-		blendPix(m.Pix[i:i+4], c, a)
+		p := m.Pix[i : i+4 : i+4]
+		p[0] = uint8(float64(p[0])*(1-k) + float64(c.R)*k) //nolint:gosec // a blend of two bytes is a byte
+		p[1] = uint8(float64(p[1])*(1-k) + float64(c.G)*k) //nolint:gosec // a blend of two bytes is a byte
+		p[2] = uint8(float64(p[2])*(1-k) + float64(c.B)*k) //nolint:gosec // a blend of two bytes is a byte
+		p[3] = 255
 	}
 }
 

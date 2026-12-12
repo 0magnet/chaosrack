@@ -125,9 +125,13 @@ func (f *FuncGen) Amp(i int) float64 { return f.osc[i].amp }
 func (f *FuncGen) SampleRate() int { return f.sr }
 
 func waveform(kind int, ph float64) float64 {
-	ph = math.Mod(ph, 2*math.Pi)
-	if ph < 0 {
-		ph += 2 * math.Pi
+	if ph < 0 || ph >= 2*math.Pi {
+		// The oscillators keep their phase in a turn; math.Mod is slow in a
+		// browser, where it is no instruction, and is only for the rest.
+		ph = math.Mod(ph, 2*math.Pi)
+		if ph < 0 {
+			ph += 2 * math.Pi
+		}
 	}
 	switch kind {
 	case WaveTriangle:

@@ -33,6 +33,12 @@ const busRing = 2 * sampleRate
 // idle: a panel that looked away does not come back to seconds of work.
 const maxIdleMake = sampleRate / 2
 
+// speakersIdleAfter is how long after the speakers last made samples a look
+// makes them instead. A browser's speakers make 0.4 s ahead in chunks
+// (pkg/hostaudio), and a busy page holds them up past a tenth of a second;
+// making the same stretch twice then only made the page busier.
+const speakersIdleAfter = 750 * time.Millisecond
+
 // rackBus is the rack's signal: its gains and the recent stretch of it.
 type rackBus struct {
 	gain [2][nSources]float64 // each column's gain on RACK L and R
@@ -211,7 +217,7 @@ func (s *sound) busLook() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.now()
-	if !s.rack.on() && !s.mod.on() || now.Sub(s.filled) < 100*time.Millisecond {
+	if !s.rack.on() && !s.mod.on() || now.Sub(s.filled) < speakersIdleAfter {
 		s.made = now
 		return
 	}
