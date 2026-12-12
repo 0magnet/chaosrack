@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 
@@ -202,6 +203,18 @@ func (r *Rack) modelName(key string) string {
 	i, ok := r.byID[r.selector]
 	if !ok {
 		return key
+	}
+	// A family's member (fam-sprott's sprottj) is its first member's name with
+	// the member's letter, as the page names it: Sprott A, Sprott J.
+	for fi := range r.ctls {
+		fam := &r.ctls[fi]
+		if !strings.HasPrefix(fam.ID, "fam-") || len(fam.Options) == 0 || len(fam.Labels) != len(fam.Options) || !slices.Contains(fam.Options, key) {
+			continue
+		}
+		first, _, _ := strings.Cut(labelOf(&r.ctls[i], fam.Options[0]), "\u00a0")
+		if base, ok := strings.CutSuffix(strings.TrimSpace(first), " "+fam.Labels[0]); ok {
+			return base + " " + labelOf(fam, key)
+		}
 	}
 	name, _, _ := strings.Cut(labelOf(&r.ctls[i], key), "\u00a0")
 	return strings.TrimSpace(name)

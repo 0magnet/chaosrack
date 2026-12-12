@@ -67,10 +67,6 @@ const radioPresetCount = 6
 // air, so turning past forty stations does not open forty streams.
 const radioSettle = 400 * time.Millisecond
 
-// radioLabelGap is the least room, as a fraction of the dial, between two
-// letters printed on it.
-const radioLabelGap = 0.035
-
 // radioReadoutChars is the width of the knobs' readouts.
 const radioReadoutChars = bankValChars
 
@@ -547,7 +543,7 @@ func (r *radioTuner) tuneReadout() string {
 // the scale, named at its left end, with its frequencies (or, on NET, its
 // letters) printed over a tick for every station; and the needle.
 func (r *radioTuner) drawScale() {
-	d := radiobrowser.DialLayout(r.stations, radioLabelGap)
+	d := radiobrowser.DialLayout(r.stations, radiobrowser.DialLabelGap)
 	r.dialAt = d.At
 	pc := func(x float64) string { return strconv.FormatFloat(100*x, 'f', 2, 64) + "%" }
 	var b strings.Builder

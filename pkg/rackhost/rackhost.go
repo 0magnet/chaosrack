@@ -80,8 +80,9 @@ type Rack struct {
 	refigure atomic.Bool
 
 	sound *sound
-	mx    matrixPic // the Matrix's parts in the picture
-	keys  keysPic   // the keys in the picture, and the one the pointer holds
+	mx    matrixPic  // the Matrix's parts in the picture
+	keys  keysPic    // the keys in the picture, and the one the pointer holds
+	radio radioShown // the Radio's stations and its dial (RadioLookup)
 	// audioSource is what the capture records: "monitor" (what is playing),
 	// "default" (the input), or a source's ID.
 	audioSource string

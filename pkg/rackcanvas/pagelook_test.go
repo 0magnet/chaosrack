@@ -126,16 +126,16 @@ func TestThePageLookDrawsAndTakesTheHand(t *testing.T) {
 		t.Fatalf("a click on %s left it at %s", c.surf.Controls[sw].ID, was)
 	}
 
-	c.Key(glterm.KeyEvent{Rune: 'l'})
+	c.Key(glterm.KeyEvent{Rune: 'l', Mods: glterm.Alt})
 	if c.pageOn() {
-		t.Fatal("L left the page look on")
+		t.Fatal("Alt+L left the page look on")
 	}
 	if got := c.Draw(image.Pt(900, 700), 1); len(got) != 1 || got[0] != c.Image.Rect {
 		t.Fatalf("changing the look redrew %v", got)
 	}
 }
 
-// T opens the model's text controls in turn on the status line, which the
+// Alt+T opens the model's text controls in turn on the status line, which the
 // page types in a window of its own.
 func TestThePageLookTypesIntoATextControl(t *testing.T) {
 	c := canvasLookNew(t, true)
@@ -148,9 +148,14 @@ func TestThePageLookTypesIntoATextControl(t *testing.T) {
 	}
 	c.Draw(image.Pt(900, 700), 1)
 	c.Key(glterm.KeyEvent{Rune: 't'})
+	if c.edit != nil {
+		t.Fatal("plain T opened a text control, not a note as on the page")
+	}
+	c.KeyRelease(glterm.KeyEvent{Rune: 't'})
+	c.Key(glterm.KeyEvent{Rune: 't', Mods: glterm.Alt})
 	eq, _ := c.surf.Index("custom-eq-0")
 	if c.edit == nil || c.edit.control != eq {
-		t.Fatalf("T opened %+v, want custom-eq-0", c.edit)
+		t.Fatalf("Alt+T opened %+v, want custom-eq-0", c.edit)
 	}
 	was := c.surf.Controls[eq].Value
 	c.Key(glterm.KeyEvent{Key: glterm.KeyEnd})

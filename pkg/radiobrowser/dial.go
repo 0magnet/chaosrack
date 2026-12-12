@@ -187,6 +187,10 @@ type Dial struct {
 	Figures []DialFigure
 }
 
+// DialLabelGap is the least room, as a fraction of the dial, between two
+// figures printed on it.
+const DialLabelGap = 0.035
+
 // dialBandShare is the least of the dial a band with stations is given,
 // so one FM station among two hundred streams still has a band to stand on.
 const dialBandShare = 0.2

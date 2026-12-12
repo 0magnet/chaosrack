@@ -68,6 +68,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    .grid-container > div{padding:20px 0}) would otherwise reach them. Pin the
    box model of everything we position with our own math. */
 #crt-overlay{padding:0;margin:0;box-sizing:border-box;}
+#gocanvas~#crt-overlay{position:absolute;} /* in the canvas's box: over it, under the panel beside it */
 
 /* Embed hardening: host clearfix pseudo-elements (::before/::after with
    content, e.g. display:table clearfixes) become real GRID/FLEX ITEMS inside
@@ -131,6 +132,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    the order it is in and how wide it is, and a window too narrow for a
    rack scrolls a rack. */
 .rack-frame{box-sizing:border-box;display:block;}
+/* Its own formatting context, so the scaled frame's negative bottom margin
+   (fitFrameToWidth) shortens the scroll instead of collapsing through it. */
+.cp-ctx{display:flow-root;}
 /* GEOMETRY is unconditional; only the paint hangs off .with-bay. A
    switch that rearranges the panel is one you have to undo to find what
    you were looking at. */

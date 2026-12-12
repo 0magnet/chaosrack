@@ -219,3 +219,24 @@ func TestADragOffTheKeysTurnsNothing(t *testing.T) {
 		}
 	}
 }
+
+// The computer keyboard plays the Keys as the page's does: Z holds middle C
+// until it is let go, and a key off the tracker rows plays nothing.
+func TestTheComputerKeyboardHoldsANote(t *testing.T) {
+	r := newRack(t)
+	lit := func() map[int]bool {
+		r.sound.mu.Lock()
+		defer r.sound.mu.Unlock()
+		return r.sound.keys.lit()
+	}
+	if !r.KeyPlay("z", true) || !lit()[60] {
+		t.Fatalf("z down: played nothing, lit %v", lit())
+	}
+	r.KeyPlay("z", false)
+	if lit()[60] {
+		t.Error("middle C held after z was let go")
+	}
+	if r.KeyPlay("a", true) {
+		t.Error("a played")
+	}
+}

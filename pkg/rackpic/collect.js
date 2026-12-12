@@ -38,6 +38,11 @@
   function cssScale() {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kscale")) || 1;
   }
+  // turned reports whether e is drawn rotated by its own transform.
+  function turned(e) {
+    var m = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(getComputedStyle(e).transform || "");
+    return !!m && Math.abs(parseFloat(m[2])) > 1e-6;
+  }
   function ownScale(f) {
     var m = /^matrix\(([-\d.e]+)/.exec(getComputedStyle(f).transform || "");
     return m ? parseFloat(m[1]) || 1 : 1;
@@ -158,6 +163,12 @@
         it.k = ticks;
         var mi = /rgba?\(0, 0, 0, 0\) ([\d.]+)%/.exec(mask);
         it.ki = mi ? round1(parseFloat(mi[1]) / 100) : 0.7;
+        // The ring they are masked to, its edges halfway along each ramp.
+        var tr = /rgba\(0, 0, 0, 0\) ([\d.]+)%, rgb\(0, 0, 0\) ([\d.]+)%, rgb\(0, 0, 0\) ([\d.]+)%, rgba\(0, 0, 0, 0\) ([\d.]+)%/.exec(mask);
+        if (tr) {
+          it.ri = Math.round((parseFloat(tr[1]) + parseFloat(tr[2])) * 5) / 1000;
+          it.ro = Math.round((parseFloat(tr[3]) + parseFloat(tr[4])) * 5) / 1000;
+        }
         any = true;
       }
       // A color dial: a whole conic gradient masked to a ring (panel.css
@@ -182,7 +193,11 @@
     // The rest of a box's look, in the picture's pixels (u of them a CSS
     // pixel of the element): a background shaded top to bottom, rounded
     // corners, a rule along the bottom only, and a lit top edge inside.
-    var u = e.offsetWidth ? b[2] / e.offsetWidth : 1 / cssScale();
+    // A narrow or turned element measures its scale badly (offsetWidth is
+    // whole pixels, a turn widens the box): its nearest wide upright parent's.
+    var ue = e;
+    while (ue.parentElement && (ue.offsetWidth < 20 || turned(ue))) ue = ue.parentElement;
+    var u = ue.offsetWidth ? ue.getBoundingClientRect().width / k / ue.offsetWidth : 1 / cssScale();
     var lg = /^linear-gradient\((rgba?\([^)]+\)), (rgba?\([^)]+\))\)$/.exec(img);
     if (lg && rgb(lg[1]) >= 0 && rgb(lg[2]) >= 0) { it.g = [rgb(lg[1]), rgb(lg[2])]; any = true; }
     var rad = parseFloat(cs.borderTopLeftRadius);
@@ -268,6 +283,19 @@
     if (e.classList.contains("knob-ptr")) {
       var a = parseFloat(e.style.getPropertyValue("--a"));
       if (!isNaN(a)) { it.a = a; any = true; }
+      // A mini knob's pointer is a dash near the rim (panel.css .miniknob
+      // .knob-ptr::before): the knob's box, the dash's color, and where it runs
+      // as fractions of the knob's radius.
+      var mk = e.parentElement;
+      if (mk && e.closest(".miniknob") && mk.offsetWidth > 0) {
+        var pb4 = getComputedStyle(e, "::before"), mb = box(mk, fr, k), mr = mk.offsetWidth / 2;
+        var plen = parseFloat(cs.height), bt = parseFloat(pb4.top), bh = parseFloat(pb4.height);
+        it.x = round1(mb[0]); it.y = round1(mb[1]); it.w = round1(mb[2]); it.h = round1(mb[3]);
+        if (rgb(pb4.backgroundColor) >= 0) it.b = rgb(pb4.backgroundColor);
+        it.ri = Math.round((plen - bt - bh) / mr * 1000) / 1000;
+        it.ro = Math.round((plen - bt) / mr * 1000) / 1000;
+        delete it.rr; delete it.r;
+      }
     }
     // A stepknob's pointer is a bar turned round the knob's middle: sent as
     // the knob's box and the turn, as a knob's pointer is.
@@ -286,6 +314,21 @@
     if (e.tagName === "INPUT" && e.type === "color" && /^#[0-9a-f]{6}$/i.test(e.value)) { it.b = parseInt(e.value.slice(1), 16); any = true; }
     var m = mark(e);
     if (m) { it.m = m; any = true; }
+    // A dial's tick is a short bar turned round the dial's middle: sent as
+    // its own size about its middle, and the turn (rackpic.Item.Turn).
+    if (!m && e.classList.contains("vdial-tick") && e.parentElement) {
+      var tm = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
+      var dp = e.parentElement, dw = dp.offsetWidth;
+      if (tm && dw > 0) {
+        var sc = dp.getBoundingClientRect().width / dw / k;
+        var tw = parseFloat(cs.width) * sc, th = parseFloat(cs.height) * sc;
+        var cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+        it.x = round1(cx - tw / 2); it.y = round1(cy - th / 2); it.w = round1(tw); it.h = round1(th);
+        it.tn = round1(Math.atan2(parseFloat(tm[2]), parseFloat(tm[1])) * 180 / Math.PI);
+        it.rr = round1(parseFloat(cs.borderTopLeftRadius) * sc) || it.rr;
+        delete it.r;
+      }
+    }
     // The tooltip the browser shows over the element.
     if (e.title) { it.ti = e.title.slice(0, 1200); any = true; }
     return any ? it : null;

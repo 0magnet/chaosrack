@@ -117,6 +117,9 @@ type Item struct {
 	// Angle marks a knob's pointer, in degrees clockwise from straight up.
 	// The box is the knob's; Fill is the pointer's color, not a fill.
 	Angle *float64 `json:"a,omitempty"`
+	// Turn turns the box about its middle, in degrees clockwise, as a dial's
+	// tick is turned round the dial (CSS rotate).
+	Turn float64 `json:"tn,omitempty"`
 	// Mark names a part a rack without a page lights and presses itself,
 	// which no control's box describes: "pad C R" is the Matrix's pad of
 	// step C and row R (rows past the pitches are the drum lanes), "tab P"

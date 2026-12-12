@@ -78,6 +78,7 @@ type Canvas struct {
 	damage     []image.Rectangle   // what this frame must draw again, besides cells
 	actor      Actor               // the rack, if it takes clicks on its parts
 	sceneActor SceneActor          // the rack, if a hand turns its model
+	keyPlayer  KeyPlayer           // the rack, if the keyboard plays it
 	keyDown    int                 // the part of the key the pointer holds, or -1
 	edit       *textEdit           // the text control being typed into
 	timing     map[string]string   // what the Timing displays say, by label
@@ -133,6 +134,9 @@ func New(surf *controlsurface.Surface, scene bool) *Canvas {
 		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1}
 	if a, ok := surf.Rack().(SceneActor); ok {
 		c.sceneActor = a
+	}
+	if p, ok := surf.Rack().(KeyPlayer); ok {
+		c.keyPlayer = p
 	}
 	if a, ok := surf.Rack().(Actor); ok {
 		c.actor = a

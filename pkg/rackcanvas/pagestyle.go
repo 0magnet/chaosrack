@@ -107,7 +107,7 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	}
 	ink := rackpic.RGB(*it.Ink)
 	if t := trimmed(text); t == "↺" || t == "↻" {
-		c.pageTurnArrow(r, ink, t == "↻", clip)
+		c.pageResetArrow(it, r, clip)
 		return true
 	}
 	if it.FontFace == "dmd" {
@@ -150,11 +150,7 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	}
 	at := image.Pt(x, r.Min.Y+(r.Dy()-f.height())/2)
 	if it.TextGlow != nil {
-		g := rackpic.RGB(*it.TextGlow)
-		g.A = 70
-		for _, d := range []image.Point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			f.drawSpaced(c.Image, at.Add(d), g, text, clip, spacing)
-		}
+		c.textGlow(f, at, rackpic.RGB(*it.TextGlow), text, clip, spacing)
 	}
 	f.drawSpaced(c.Image, at, ink, text, clip, spacing)
 	return true
@@ -205,61 +201,6 @@ func (c *Canvas) dotMatrix(it *rackpic.Item, text string, ink color.RGBA, r, cli
 				} else {
 					fillCover(c.Image, px, py, px+size, py+size, dark, clip)
 				}
-			}
-		}
-	}
-}
-
-// pageTurnArrow draws ↺ (or ↻ when clockwise), which no face here has and
-// the browser takes from a symbol font: an open circle with a head at the
-// open end, centered in r.
-func (c *Canvas) pageTurnArrow(r image.Rectangle, ink color.RGBA, clockwise bool, clip image.Rectangle) {
-	rad := 0.32 * float64(min(r.Dx(), r.Dy()))
-	if rad < 2 {
-		return
-	}
-	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
-	w := max(1, rad/3.5)
-	// The gap is at the top right; the head points along the circle into it.
-	gapFrom, gapTo := -math.Pi/2, -math.Pi/2+math.Pi/2.6
-	box := image.Rect(int(cx-rad-w-1), int(cy-rad-w-1), int(cx+rad+w+2), int(cy+rad+w+2)).Intersect(clip).Intersect(c.Image.Rect)
-	for y := box.Min.Y; y < box.Max.Y; y++ {
-		for x := box.Min.X; x < box.Max.X; x++ {
-			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
-			if clockwise {
-				dx = -dx
-			}
-			a := math.Atan2(dy, dx)
-			if a > gapFrom && a < gapTo {
-				continue
-			}
-			cover := max(0, min(1, w/2-math.Abs(math.Hypot(dx, dy)-rad)+0.5))
-			if cover > 0 {
-				blend(c.Image, image.Rect(x, y, x+1, y+1), color.RGBA{ink.R, ink.G, ink.B, uint8(255 * cover)})
-			}
-		}
-	}
-	// The head: a triangle at the gap's far end, pointing back along the
-	// circle (counterclockwise on screen).
-	tip := gapTo
-	px, py := cx+rad*math.Cos(tip), cy+rad*math.Sin(tip)
-	size := w * 1.8
-	ux, uy := -math.Sin(tip), math.Cos(tip) // along the circle, increasing angle
-	nx, ny := math.Cos(tip), math.Sin(tip)  // outward
-	if clockwise {
-		px = 2*cx - px
-		ux, nx = -ux, -nx
-	}
-	head := [3][2]float64{
-		{px - ux*size, py - uy*size},
-		{px + nx*size + ux*size*0.3, py + ny*size + uy*size*0.3},
-		{px - nx*size + ux*size*0.3, py - ny*size + uy*size*0.3},
-	}
-	hb := image.Rect(int(px-2*size), int(py-2*size), int(px+2*size)+1, int(py+2*size)+1).Intersect(clip).Intersect(c.Image.Rect)
-	for y := hb.Min.Y; y < hb.Max.Y; y++ {
-		for x := hb.Min.X; x < hb.Max.X; x++ {
-			if inTriangle(float64(x)+0.5, float64(y)+0.5, head) {
-				fill(c.Image, image.Rect(x, y, x+1, y+1), ink)
 			}
 		}
 	}
@@ -363,4 +304,64 @@ func blendPixel(img *image.RGBA, x, y int, c color.RGBA, cover float64) {
 	o := img.RGBAAt(x, y)
 	f := func(a, b uint8) uint8 { return uint8(float64(a) + (float64(b)-float64(a))*cover + 0.5) }
 	img.SetRGBA(x, y, color.RGBA{f(o.R, c.R), f(o.G, c.G), f(o.B, c.B), 255})
+}
+
+// textGlowBlur is the LED readouts' glow (panel.css .numin text-shadow 0 0
+// 4px): a blur of 4 CSS pixels, a Gaussian of about 2 pixels' deviation.
+const textGlowBlur = 2.0
+
+// textGlow lays text's glow under where it is drawn: its shape blurred, in
+// glow's color, as the browser draws a text-shadow.
+func (c *Canvas) textGlow(f *textFace, at image.Point, glow color.RGBA, text string, clip image.Rectangle, spacing float64) {
+	rad := max(1, int(math.Round(textGlowBlur*c.scale)))
+	w := f.widthSpaced(text, spacing)
+	box := image.Rect(at.X-3*rad, at.Y-3*rad, at.X+w+3*rad, at.Y+f.height()+3*rad)
+	mask := image.NewRGBA(box)
+	f.drawSpaced(mask, at, color.RGBA{A: 255, R: 255, G: 255, B: 255}, text, box, spacing)
+	a := make([]float64, box.Dx()*box.Dy())
+	for y := range box.Dy() {
+		for x := range box.Dx() {
+			a[y*box.Dx()+x] = float64(mask.Pix[y*mask.Stride+4*x+3]) / 255
+		}
+	}
+	// Three box blurs of radius rad come close to a Gaussian of that deviation.
+	for range 3 {
+		boxBlur(a, box.Dx(), box.Dy(), rad)
+	}
+	vis := box.Intersect(clip).Intersect(c.Image.Rect)
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		for x := vis.Min.X; x < vis.Max.X; x++ {
+			if v := a[(y-box.Min.Y)*box.Dx()+x-box.Min.X]; v > 0.004 {
+				blendPixel(c.Image, x, y, glow, min(1, v*1.5))
+			}
+		}
+	}
+}
+
+// boxBlur averages a, w by h, over rad each way, along rows then columns.
+func boxBlur(a []float64, w, h, rad int) {
+	tmp := make([]float64, max(w, h))
+	pass := func(n int, at func(i int) int) {
+		for i := range n {
+			tmp[i] = a[at(i)]
+		}
+		sum := 0.0
+		for i := -rad; i < n; i++ {
+			if j := i + rad; j < n {
+				sum += tmp[j]
+			}
+			if j := i - rad - 1; j >= 0 {
+				sum -= tmp[j]
+			}
+			if i >= 0 {
+				a[at(i)] = sum / float64(2*rad+1)
+			}
+		}
+	}
+	for y := range h {
+		pass(w, func(i int) int { return y*w + i })
+	}
+	for x := range w {
+		pass(h, func(i int) int { return i*w + x })
+	}
 }

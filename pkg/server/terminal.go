@@ -115,6 +115,7 @@ func Panel(ctx context.Context) error {
 			return err
 		}
 		r.SetAudioSource(audioSource)
+		go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
 		// The rack is heard on this machine's speakers once a generator is
 		// switched on, and is silent again when the panel goes.
 		sp := hostaudio.New(r.Fill, r.SampleRate())

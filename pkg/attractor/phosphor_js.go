@@ -198,13 +198,16 @@ func (ph *phosphorState) applyPhosphorColor() {
 	gpu.u.baseColor.set3f(float32(p.tr), float32(p.tg), float32(p.tb))
 }
 
-// updateCRTOverlay shows the scanline+vignette CRT overlay for scope modes and
-// hides it otherwise. Called on every mode change (from buildParamPanel).
+// updateCRTOverlay shows the CRT overlay for scope modes, just over the model's
+// canvas so the panel over it stays on top (panel.css z-scale).
 func (ph *phosphorState) updateCRTOverlay() {
 	if !ph.crtOverlay.Truthy() {
 		ph.crtOverlay = dom.Doc.Call("createElement", "div")
 		ph.crtOverlay.Set("id", "crt-overlay")
 		dom.Body.Call("appendChild", ph.crtOverlay)
+	}
+	if c := dom.Doc.Call("getElementById", "gocanvas"); c.Truthy() && !c.Get("nextElementSibling").Equal(ph.crtOverlay) {
+		c.Call("after", ph.crtOverlay)
 	}
 	if ph.crtLook() {
 		ph.crtOverlay.Get("classList").Call("add", "on")

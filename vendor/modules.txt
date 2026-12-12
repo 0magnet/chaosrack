@@ -59,7 +59,7 @@ github.com/0magnet/lolcat-go/lol
 # github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261212210557-dd37e366353f
+# github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/glterm
 github.com/0magnet/progterm/x11term

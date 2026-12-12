@@ -53,7 +53,7 @@ var chromeOpener func(ts *glterm.TabSurface) Chrome
 func ChromeOpenerSet(open func(ts *glterm.TabSurface) Chrome) { chromeOpener = open }
 
 // Run draws the rack on ts, a window's tab taken over (glterm.TabSurfaceOpen),
-// until ctx ends (Ctrl+C at the shell), Q is pressed or the tab goes, and
+// until ctx ends (Ctrl+C at the shell), Alt+Q is pressed or the tab goes, and
 // then gives the tab back.
 func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, opt Options) error {
 	defer ts.Close()
@@ -65,6 +65,9 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 		opt.RefreshEvery = 50 * time.Millisecond
 	}
 	c := New(surf, opt.Scene != nil)
+	if c.keyPlayer != nil {
+		ts.KeyReleasesSet(true) // a note sounds while its key is down
+	}
 	var chromeEvents <-chan ChromeEvent
 	var chromeSync chromeState
 	if chromeOpener != nil {
@@ -139,6 +142,8 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 			switch e.Kind {
 			case glterm.TabSurfacePointer:
 				c.Pointer(e.Mouse)
+			case glterm.TabSurfaceKeyRelease:
+				c.KeyRelease(e.Key)
 			case glterm.TabSurfaceKey:
 				if c.Key(e.Key) {
 					return nil

@@ -331,10 +331,13 @@ func (c *Canvas) zoomTo(z, x, y float64) {
 	c.zoom, c.zoomFit = z, false
 }
 
-// Key acts on a key, and reports whether it asks the rack to stop (Q).
+// Key acts on a key, and reports whether it asks the rack to stop (Alt+Q).
 func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 	if c.edit != nil {
 		c.editKey(e)
+		return false
+	}
+	if c.keyPlay(e, true) {
 		return false
 	}
 	if c.arrowNudge(e) {
@@ -358,7 +361,9 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 	case glterm.KeyHome:
 		c.offset = [2]float64{}
 	case glterm.KeyNone:
-		if e.Mods&(glterm.Ctrl|glterm.Alt|glterm.Meta) != 0 {
+		// Plain letters the rack plays are its notes, as on the page; Alt reaches
+		// these shortcuts under them.
+		if e.Mods&(glterm.Ctrl|glterm.Meta) != 0 {
 			return false
 		}
 		switch e.Rune {

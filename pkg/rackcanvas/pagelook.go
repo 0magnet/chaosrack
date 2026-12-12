@@ -193,10 +193,23 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 	fill(c.Image, d, ground)
 	pic := c.surf.Picture
 	var words []int
+	// A pointer is drawn over the cap at its middle (panel.css .knob-ptr
+	// z-index 3 over .knob-fine 2): held until an item that is not its cap comes.
+	var pointers []int
+	pointersDraw := func() {
+		for _, p := range pointers {
+			it := pic.Items[p]
+			c.pageItemDraw(p, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
+		}
+		pointers = pointers[:0]
+	}
 	for _, i := range c.pageItemsIn(d) {
 		it := pic.Items[i]
 		if it == nil {
 			continue
+		}
+		if len(pointers) > 0 && !pageItemCap(it, pic.Items[pointers[0]]) {
+			pointersDraw()
 		}
 		if p, ok := c.partOf[i]; ok {
 			if r := c.partRect(&c.parts[p]); r.Overlaps(d) {
@@ -205,6 +218,10 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			continue
 		}
 		if r := c.pageItemRect(it); r.Inset(-c.pageShadowPad()).Overlaps(d) {
+			if it.Pointer() {
+				pointers = append(pointers, i)
+				continue
+			}
 			if bareWord(it) {
 				words = append(words, i)
 				continue
@@ -212,6 +229,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			c.pageItemDraw(i, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
 		}
 	}
+	pointersDraw()
 	for _, i := range words {
 		it := pic.Items[i]
 		c.pageItemDraw(i, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
@@ -273,14 +291,46 @@ func (c *Canvas) pageControlAt(x, y float64) int {
 	return best
 }
 
-// pageItemDraw paints one item at r of the image, inside clip.
+// pageItemDraw paints one item at r of the image, inside clip, faded by its
+// opacity into what is under it as the page fades it (rackpic.Item.Opacity).
 func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangle) {
+	op := it.Opacity
+	if op <= 0 || op >= 1 {
+		c.pageItemDrawOpaque(item, it, r, clip)
+		return
+	}
+	area := r.Inset(-c.pageShadowPad() - 1).Intersect(clip).Intersect(c.Image.Rect)
+	if area.Empty() {
+		return
+	}
+	under := image.NewRGBA(area)
+	draw.Draw(under, area, c.Image, area.Min, draw.Src)
+	c.pageItemDrawOpaque(item, it, r, clip)
+	for y := area.Min.Y; y < area.Max.Y; y++ {
+		for x := area.Min.X; x < area.Max.X; x++ {
+			c.Image.SetRGBA(x, y, mix(under.RGBAAt(x, y), c.Image.RGBAAt(x, y), op))
+		}
+	}
+}
+
+// pageItemDrawOpaque paints one item at r of the image, inside clip.
+func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Rectangle) {
 	if it.Pointer() {
 		col := pointerInk
 		if it.Fill != nil {
 			col = rackpic.RGB(*it.Fill)
 		}
 		c.pagePointer(it, r, col, clip)
+		return
+	}
+	if it.Turn != 0 && it.Fill != nil && it.Round == 0 {
+		// A dial's tick: its bar, round-ended, turned about its middle.
+		t := it.Turn * math.Pi / 180
+		cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
+		w, h := it.W*c.scale, it.H*c.scale
+		hl := max(0, h-w) / 2
+		sx, sy := math.Sin(t), -math.Cos(t)
+		bar(c.Image, cx-sx*hl, cy-sy*hl, cx+sx*hl, cy+sy*hl, max(1, w), rackpic.RGB(*it.Fill), clip)
 		return
 	}
 	if it.Canvas != 0 {
@@ -390,35 +440,98 @@ func trimmed(s string) string {
 	return s[a:b]
 }
 
-// pagePointer draws a knob's pointer: a bar from near its middle out
-// toward the rim, at the item's angle.
+// pagePointer draws a knob's pointer as panel.css .knob-ptr does: a bar of
+// --pw from the middle out to --plen, its box less --pg, at the item's angle,
+// with a glow of --pg each side at 55% and its end faded over --pg.
 func (c *Canvas) pagePointer(it *rackpic.Item, r image.Rectangle, col color.RGBA, clip image.Rectangle) {
 	a := *it.Angle * math.Pi / 180
 	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
 	rad := float64(min(r.Dx(), r.Dy())) / 2
-	w := max(1.5, rad*0.09)
 	sx, sy := math.Sin(a), -math.Cos(a)
-	bar(c.Image, cx+sx*rad*0.12, cy+sy*rad*0.12, cx+sx*rad*0.9, cy+sy*rad*0.9, w, col, clip)
+	if it.RingOut > 0 {
+		// A mini knob's dash (panel.css .miniknob .knob-ptr::before): 1.5px from
+		// RingIn to RingOut of the radius.
+		bar(c.Image, cx+sx*rad*it.RingIn, cy+sy*rad*it.RingIn, cx+sx*rad*it.RingOut, cy+sy*rad*it.RingOut, max(1, 1.5*c.scale), col, clip)
+		return
+	}
+	if it.W < pointerStepKnobUnder {
+		// A stepknob's bar (panel.css .stepknob>i): 1.5px from the middle to
+		// 42% of the knob's height, no glow.
+		bar(c.Image, cx, cy, cx+sx*rad*0.84, cy+sy*rad*0.84, max(1, 1.5*c.scale), col, clip)
+		return
+	}
+	pw, pg := max(1, pointerWidth*c.scale), max(1, pointerGlow*c.scale)
+	box := r.Intersect(clip).Intersect(c.Image.Rect)
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		for x := box.Min.X; x < box.Max.X; x++ {
+			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
+			along, across := dx*sx+dy*sy, math.Abs(dx*sy-dy*sx)
+			if along < 0 {
+				continue
+			}
+			end := max(0, min(1, (rad-math.Hypot(dx, dy))/pg))
+			core := max(0, min(1, pw/2-across+0.5))
+			glow := 0.55 * max(0, min(1, 1-(across-pw/2)/pg))
+			if v := max(core, glow) * end; v > 0 {
+				blendPixel(c.Image, x, y, col, v)
+			}
+		}
+	}
 }
 
-// pageTicks draws the marks round a dial.
+// The pointer's bar and glow widths in CSS pixels (panel.css .knob-ptr --pw, --pg).
+const (
+	pointerWidth = 2
+	pointerGlow  = 3
+)
+
+// pointerStepKnobUnder is the widest a stepknob's pointer box is, in the
+// picture's pixels: a stepknob is 15 CSS pixels, a .knob-ptr box at least 36.
+const pointerStepKnobUnder = 25
+
+// pageTicks draws the marks round a dial as the page's repeating conic
+// gradients do (panel.css .angle-dial-ticks): a wedge Ticks[k][1] degrees
+// wide every Ticks[k][0], the first layer on top, masked to the ring from
+// RingIn to RingOut of the radius (Inner to the rim in an older catalog).
 func (c *Canvas) pageTicks(it *rackpic.Item, r, clip image.Rectangle) {
 	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
 	rad := float64(min(r.Dx(), r.Dy())) / 2
-	in := it.Inner
-	if in <= 0 || in >= 1 {
-		in = 0.7
-	}
-	for k := len(it.Ticks) - 1; k >= 0; k-- {
-		period, width, col := it.Ticks[k][0], it.Ticks[k][1], rackpic.RGB(int(it.Ticks[k][2]))
-		if period <= 0 {
-			continue
+	in, out := it.RingIn, it.RingOut
+	if out <= 0 {
+		in, out = it.Inner, 1
+		if in <= 0 || in >= 1 {
+			in = 0.7
 		}
-		w := max(1, width*c.scale)
-		for deg := 0.0; deg < 360-1e-9; deg += period {
-			a := deg * math.Pi / 180
-			sx, sy := math.Sin(a), -math.Cos(a)
-			bar(c.Image, cx+sx*rad*in, cy+sy*rad*in, cx+sx*rad, cy+sy*rad, w, col, clip)
+	}
+	in, out = in*rad, out*rad
+	box := image.Rect(int(cx-out-1), int(cy-out-1), int(cx+out+2), int(cy+out+2)).Intersect(r).Intersect(clip).Intersect(c.Image.Rect)
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		for x := box.Min.X; x < box.Max.X; x++ {
+			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
+			rho := math.Hypot(dx, dy)
+			ring := max(0, min(1, min(rho-in, out-rho)+0.5))
+			if ring <= 0 {
+				continue
+			}
+			deg := math.Atan2(dx, -dy) * 180 / math.Pi
+			pxPerDeg := rho * math.Pi / 180
+			for _, t := range it.Ticks {
+				period, width := t[0], t[1]
+				if period <= 0 {
+					continue
+				}
+				m := math.Mod(deg+360, period)
+				var cover float64
+				if m < width {
+					cover = min(1, min(m, width-m)*pxPerDeg+0.5)
+				} else {
+					cover = max(0, 0.5-min(m-width, period-m)*pxPerDeg)
+				}
+				if cover > 0 {
+					blendPixel(c.Image, x, y, rackpic.RGB(int(t[2])), cover*ring)
+					break
+				}
+			}
 		}
 	}
 }
@@ -647,3 +760,12 @@ func (c *Canvas) pageShadowPad() int { return int(math.Ceil(4*c.scale)) + 1 }
 // floorHalf is v/2 rounded down, so a sprite half off the top of the image
 // is placed as it is with all of it in view.
 func floorHalf(v int) int { return v >> 1 }
+
+// pageItemCap reports whether item it is the cap at the middle of pointer
+// p: a disc inside its box and well under its size, as .knob-fine is, and
+// not a stack's inner knob, which the page puts over the ring's pointer.
+func pageItemCap(it, p *rackpic.Item) bool {
+	const slack = 0.5
+	return it.Round != 0 && it.W <= 0.6*p.W &&
+		it.X >= p.X-slack && it.Y >= p.Y-slack && it.X+it.W <= p.X+p.W+slack && it.Y+it.H <= p.Y+p.H+slack
+}

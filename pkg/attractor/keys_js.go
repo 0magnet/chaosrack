@@ -27,24 +27,6 @@ import (
 // (off / L / R / L+R) as the Gen oscillators, so the module reads as one of
 // them.
 
-// Two-row computer-keyboard map, offsets in semitones from the anchor C
-// (the C nearest the middle of the displayed range). The low row's tail
-// (, l .) overlaps the high row's first notes, as on every tracker.
-var (
-	kbLowKeys  = []string{"z", "s", "x", "d", "c", "v", "g", "b", "h", "n", "j", "m", ",", "l", "."}
-	kbHighKeys = []string{"q", "2", "w", "3", "e", "4", "r", "5", "t", "6", "y", "7", "u", "i", "9", "o", "0", "p"}
-	kbOffset   = func() map[string]int {
-		m := map[string]int{}
-		for i, k := range kbLowKeys {
-			m[k] = i
-		}
-		for i, k := range kbHighKeys {
-			m[k] = 12 + i
-		}
-		return m
-	}()
-)
-
 // noteNames spells midi pitch classes for tooltips (shared with the
 // Tonematrix module's row labels).
 var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
@@ -79,7 +61,7 @@ var keys = keyboard{
 // a range knob, from 13 keys up; with a bay to itself the bed has room for
 // all of them, and a knob that took keys away was only a way to have fewer.
 func keysRange() (lo, hi int) {
-	return 21, 108
+	return keysynth.RangeLow, keysynth.RangeHigh
 }
 
 // rowRestWidth is the CSS width of what fills a module's row beside its knob
@@ -115,17 +97,7 @@ func (k *keyboard) buildKeysBed() {
 	k.keyEls = map[int]js.Value{}
 	lo, hi := keysRange()
 
-	// Anchor the Z row on the C nearest the middle so both mapped octaves
-	// sit in the played range; slide down an octave if the Q row would
-	// spill off the top, but never below the low end.
-	mid := (lo + hi) / 2
-	k.anchor = mid - mid%12
-	if k.anchor+24 > hi && k.anchor-12 >= lo {
-		k.anchor -= 12
-	}
-	if k.anchor < lo {
-		k.anchor = lo + (12-lo%12)%12
-	}
+	k.anchor = keysynth.TrackerAnchor(lo, hi)
 
 	whitesTotal := 0
 	for m := lo; m <= hi; m++ {
@@ -162,10 +134,10 @@ func (k *keyboard) buildKeysBed() {
 		// overlap so every label is a distinct physical key).
 		if off := midi - k.anchor; off >= 0 {
 			lab := ""
-			if off >= 12 && off-12 < len(kbHighKeys) {
-				lab = kbHighKeys[off-12]
+			if off >= 12 && off-12 < len(keysynth.TrackerKeysHigh) {
+				lab = keysynth.TrackerKeysHigh[off-12]
 			} else if off < 12 {
-				lab = kbLowKeys[off]
+				lab = keysynth.TrackerKeysLow[off]
 			}
 			if lab != "" {
 				sp := dom.Doc.Call("createElement", "span")
@@ -432,12 +404,8 @@ func (k *keyboard) wireKeysModule() {
 			}
 		}
 		key := strings.ToLower(e.Get("key").String())
-		off, ok := kbOffset[key]
+		midi, ok := keysynth.TrackerNote(key)
 		if !ok || pongTakesKey(key) {
-			return nil
-		}
-		midi := k.anchor + off
-		if lo, hi := keysRange(); midi < lo || midi > hi {
 			return nil
 		}
 		e.Call("preventDefault")
@@ -445,8 +413,8 @@ func (k *keyboard) wireKeysModule() {
 		return nil
 	})
 	dom.On(dom.Doc, "keyup", func(this js.Value, a []js.Value) any {
-		if off, ok := kbOffset[strings.ToLower(a[0].Get("key").String())]; ok {
-			k.noteOff(k.anchor + off)
+		if midi, ok := keysynth.TrackerNote(strings.ToLower(a[0].Get("key").String())); ok {
+			k.noteOff(midi)
 		}
 		return nil
 	})

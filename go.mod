@@ -11,7 +11,7 @@ require (
 	github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
-	github.com/0magnet/progterm v0.0.0-20261212210557-dd37e366353f
+	github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261212210834-e1b972574f56

@@ -225,8 +225,9 @@ var (
 
 // drawPart draws part p at r of the image, inside clip.
 func (c *Canvas) drawPart(p *part, r, clip image.Rectangle) {
-	if it := c.surf.Picture.Items[p.item]; it != nil && c.partsPage && p.kind != partScreen && it.FontFace != "" {
-		// In the page look a display is printed in the page's face for it:
+	if it := c.surf.Picture.Items[p.item]; it != nil && c.partsPage && (p.kind == partFace || p.kind != partScreen && it.FontFace != "") {
+		// In the page look a part is drawn as the page draws it: a key or a
+		// button shaded as its box, a display printed in the page's face for it:
 		// the dot matrix's dots or DSEG7, aligned as the page has it, and a
 		// word may run past its box as the page lets it.
 		if p.timing != "" {

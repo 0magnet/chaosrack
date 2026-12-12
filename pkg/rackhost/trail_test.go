@@ -185,9 +185,10 @@ func TestTBCTurnsByTimeOrByFrame(t *testing.T) {
 	}
 }
 
-// BEHIND puts a picture behind an ordinary model: Lorenz over the animation
-// lights far more of the frame than Lorenz alone. A model that fills the
-// scene itself has none.
+// BEHIND puts a picture behind an ordinary model: the animation lights most
+// of what Lorenz alone leaves dark. How much Lorenz lights alone depends on
+// how far it turned in real time, so the test counts the dark it leaves, not
+// a multiple of what it lights. A model that fills the scene itself has none.
 func TestABackdropIsBehindTheModel(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
 	watch(t, r, c, 0.2)
@@ -197,7 +198,7 @@ func TestABackdropIsBehindTheModel(t *testing.T) {
 	for {
 		watch(t, r, c, 0.05)
 		time.Sleep(20 * time.Millisecond)
-		if n, _ := lit(frame(t, r)); n > 3*alone {
+		if n, _ := lit(frame(t, r)); n-alone > (frameW*60-alone)/2 {
 			break
 		}
 		if time.Now().After(deadline) {

@@ -116,13 +116,16 @@ func TestCanvasViewAndKeys(t *testing.T) {
 	if c.zoomFit {
 		t.Fatal("+ left the zoom following the window")
 	}
-	c.Key(glterm.KeyEvent{Rune: '0'})
+	c.Key(glterm.KeyEvent{Rune: '0', Mods: glterm.Alt})
 	c.Draw(image.Pt(1000, 700), 1)
 	if w, _ := c.contentSize(); !c.zoomFit || w < 990 || w > 1000 {
-		t.Fatalf("0 fits the rack %d pixels wide in a window of 1000", w)
+		t.Fatalf("Alt+0 fits the rack %d pixels wide in a window of 1000", w)
 	}
-	if !c.Key(glterm.KeyEvent{Rune: 'q'}) {
-		t.Fatal("q did not stop the rack")
+	if c.Key(glterm.KeyEvent{Rune: 'q'}) {
+		t.Fatal("q, a note on the page, stopped the rack")
+	}
+	if !c.Key(glterm.KeyEvent{Rune: 'q', Mods: glterm.Alt}) {
+		t.Fatal("Alt+Q did not stop the rack")
 	}
 	if c.Key(glterm.KeyEvent{Rune: 'q', Mods: glterm.Ctrl}) {
 		t.Fatal("Ctrl+Q stopped the rack")

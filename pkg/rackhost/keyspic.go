@@ -93,7 +93,7 @@ func (r *Rack) showKeys() {
 			if isBlack(midi) {
 				c = heldBlack
 			}
-			it.Fill = &c
+			it.Fill, it.Gradient = &c, nil // held, the key is lit flat
 			kp.shown[midi] = true
 		} else {
 			delete(kp.shown, midi)
@@ -168,4 +168,27 @@ func (r *Rack) glide(x, y float64) {
 	}
 	kp.mouse = path[len(path)-1]
 	k.down(kp.mouse, len(passing)*per)
+}
+
+// KeyPlay plays the rack from the computer keyboard as the page does: a
+// game's keys first (GameKey), then the Keys' two tracker rows, a note held
+// from key down to key up (pkg/attractor keys_js.go). It reports whether
+// the key played anything.
+func (r *Rack) KeyPlay(key string, down bool) bool {
+	if r.GameKey(key, down) {
+		return true
+	}
+	midi, ok := keysynth.TrackerNote(key)
+	if !ok {
+		return false
+	}
+	s := r.sound
+	s.mu.Lock()
+	if down {
+		s.keys.down(midi, 0)
+	} else {
+		s.keys.up(midi)
+	}
+	s.mu.Unlock()
+	return true
 }

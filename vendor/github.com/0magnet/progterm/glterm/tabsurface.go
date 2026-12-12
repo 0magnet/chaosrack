@@ -33,6 +33,8 @@ type TabSurface struct {
 	image TabSurfaceImage
 	// stripHidden gives the tab the strip's room too (StripHiddenSet).
 	stripHidden bool
+	// keyReleases sends it TabSurfaceKeyRelease events (KeyReleasesSet).
+	keyReleases bool
 	// frames is the surfaceFrames count at its last frame presented.
 	frames uint64
 }
@@ -50,6 +52,9 @@ const (
 	TabSurfaceKey
 	// TabSurfaceResize is a new size in Size and Scale.
 	TabSurfaceResize
+	// TabSurfaceKeyRelease is a key let go, in Key, for a surface that asked
+	// for releases (KeyReleasesSet). A window that cannot tell sends none.
+	TabSurfaceKeyRelease
 )
 
 // TabSurfaceEvent is input for a surface, or news of its size.
@@ -387,4 +392,33 @@ func (t *Terminal) SurfaceStripHidden() bool {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
 	return ts.stripHidden
+}
+
+// KeyReleasesSet asks the window to send TabSurfaceKeyRelease events, for a
+// surface that holds something down while a key is, as a keyboard's notes.
+func (ts *TabSurface) KeyReleasesSet(on bool) {
+	ts.mu.Lock()
+	ts.keyReleases = on
+	ts.mu.Unlock()
+	ts.sess.changed()
+}
+
+// SurfaceKeyReleases reports whether the surface in the tab asked for key
+// releases (TabSurface.KeyReleasesSet).
+func (t *Terminal) SurfaceKeyReleases() bool {
+	ts := t.surface()
+	if ts == nil {
+		return false
+	}
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	return ts.keyReleases
+}
+
+// KeyRelease sends the surface in the tab a key let go, if it asked for
+// releases.
+func (t *Terminal) KeyRelease(e KeyEvent) {
+	if ts := t.surface(); ts != nil && t.SurfaceKeyReleases() {
+		ts.send(TabSurfaceEvent{Kind: TabSurfaceKeyRelease, Key: e})
+	}
 }
