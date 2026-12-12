@@ -117,8 +117,8 @@ func (t *transferMode) drawTransfer() {
 	for i, p := range lines {
 		vc.put(i, p.X, p.Y, p.C)
 	}
-	glctx.GL.Call("enable", glctx.GL.Get("BLEND"))
-	glctx.GL.Call("blendFunc", glctx.GL.Get("SRC_ALPHA"), glctx.GL.Get("ONE"))
+	glctx.GL.Call("enable", glctx.Types.Blend)
+	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One)
 	vc.upload(len(lines))
 	dx := float32(1.2) / float32(gpu.width)
 	dy := float32(1.2) / float32(gpu.height)
@@ -126,7 +126,7 @@ func (t *transferMode) drawTransfer() {
 		vc.span(glctx.Types.Lines, 0, len(lines), h[2], h[0], h[1])
 	}
 	vc.span(glctx.Types.Lines, 0, len(lines), 1, 0, 0)
-	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
+	glctx.GL.Call("disable", glctx.Types.Blend)
 
 	t.showTransferDelay()
 }

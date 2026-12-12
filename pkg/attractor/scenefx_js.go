@@ -171,14 +171,14 @@ func (e *sceneEffects) resize(w, h int) {
 	gl := glctx.GL
 	e.w, e.h, e.frameKept = w, h, false
 	e.gw, e.gh = max((w+sceneFXGlowScale-1)/sceneFXGlowScale, 1), max((h+sceneFXGlowScale-1)/sceneFXGlowScale, 1)
-	tex2D := gl.Get("TEXTURE_2D")
+	tex2D := glctx.Types.Texture2D
 	for i := range e.glowTex {
 		gl.Call("bindTexture", tex2D, e.glowTex[i])
-		gl.Call("texImage2D", tex2D, 0, gl.Get("RGBA"), e.gw, e.gh, 0, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), nil)
-		gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), e.glowFB[i])
-		gl.Call("framebufferTexture2D", gl.Get("FRAMEBUFFER"), gl.Get("COLOR_ATTACHMENT0"), tex2D, e.glowTex[i], 0)
+		gl.Call("texImage2D", tex2D, 0, glctx.Types.RGBA, e.gw, e.gh, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, nil)
+		gl.Call("bindFramebuffer", glctx.Types.Framebuffer, e.glowFB[i])
+		gl.Call("framebufferTexture2D", glctx.Types.Framebuffer, glctx.Types.ColorAttachment0, tex2D, e.glowTex[i], 0)
 	}
-	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), nil)
+	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, nil)
 }
 
 // use makes p the program, its quad bound.
@@ -191,19 +191,19 @@ func (e *sceneEffects) use(p sceneFXProgram) {
 // bindTexture binds t on texture unit unit.
 func bindTexture(unit int, t js.Value) {
 	gl := glctx.GL
-	gl.Call("activeTexture", gl.Get("TEXTURE0").Int()+unit)
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), t)
+	gl.Call("activeTexture", glctx.Types.Texture0.Int()+unit)
+	gl.Call("bindTexture", glctx.Types.Texture2D, t)
 }
 
 // copyFrame copies the drawn frame into t.
 func (e *sceneEffects) copyFrame(unit int, t js.Value) {
 	gl := glctx.GL
 	bindTexture(unit, t)
-	gl.Call("copyTexImage2D", gl.Get("TEXTURE_2D"), 0, gl.Get("RGBA"), 0, 0, e.w, e.h, 0)
+	gl.Call("copyTexImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, 0, 0, e.w, e.h, 0)
 }
 
 func (e *sceneEffects) quadDraw() {
-	glctx.GL.Call("drawArrays", glctx.GL.Get("TRIANGLE_STRIP"), 0, 4)
+	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 }
 
 // draw works fx on the frame on the canvas. Nil, or effects that do
@@ -216,10 +216,10 @@ func (e *sceneEffects) draw(fx *scenekit.Effects) {
 	gl := glctx.GL
 	e.init()
 	e.resize(gpu.width, gpu.height)
-	viewport := gl.Call("getParameter", gl.Get("VIEWPORT"))
-	blending := gl.Call("isEnabled", gl.Get("BLEND")).Bool()
+	viewport := gl.Call("getParameter", glctx.Types.Viewport)
+	blending := gl.Call("isEnabled", glctx.Types.Blend).Bool()
 	gl.Call("disable", glctx.Types.DepthTest)
-	gl.Call("disable", gl.Get("BLEND"))
+	gl.Call("disable", glctx.Types.Blend)
 	gl.Call("viewport", 0, 0, e.w, e.h)
 
 	if fx.Feedback > 0 || fx.Mirror != "" {
@@ -263,15 +263,15 @@ func (e *sceneEffects) draw(fx *scenekit.Effects) {
 
 	gl.Call("viewport", viewport.Index(0), viewport.Index(1), viewport.Index(2), viewport.Index(3))
 	if blending {
-		gl.Call("enable", gl.Get("BLEND"))
+		gl.Call("enable", glctx.Types.Blend)
 	}
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
+	gl.Call("activeTexture", glctx.Types.Texture0)
 }
 
 // drawGlow adds the blurred bright part of frameTex over the canvas.
 func (e *sceneEffects) drawGlow(strength float64) {
 	gl := glctx.GL
-	fb := gl.Get("FRAMEBUFFER")
+	fb := glctx.Types.Framebuffer
 	gl.Call("viewport", 0, 0, e.gw, e.gh)
 	gl.Call("bindFramebuffer", fb, e.glowFB[0])
 	bindTexture(sceneFXFrameUnit, e.frameTex)
@@ -291,17 +291,17 @@ func (e *sceneEffects) drawGlow(strength float64) {
 	}
 	gl.Call("bindFramebuffer", fb, nil)
 	gl.Call("viewport", 0, 0, e.w, e.h)
-	gl.Call("enable", gl.Get("BLEND"))
+	gl.Call("enable", glctx.Types.Blend)
 	var was [4]js.Value
 	for i, p := range []string{"BLEND_SRC_RGB", "BLEND_DST_RGB", "BLEND_SRC_ALPHA", "BLEND_DST_ALPHA"} {
 		was[i] = gl.Call("getParameter", gl.Get(p))
 	}
-	gl.Call("blendFunc", gl.Get("ONE"), gl.Get("ONE"))
+	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One)
 	bindTexture(sceneFXGlowUnit, e.glowTex[0])
 	e.use(e.glow)
 	gl.Call("uniform1i", e.glow.u["uGlow"], sceneFXGlowUnit)
 	gl.Call("uniform1f", e.glow.u["uStrength"], strength)
 	e.quadDraw()
 	gl.Call("blendFuncSeparate", was[0], was[1], was[2], was[3])
-	gl.Call("disable", gl.Get("BLEND"))
+	gl.Call("disable", glctx.Types.Blend)
 }

@@ -555,19 +555,19 @@ func (a *glyphAtlas) upload() {
 			return
 		}
 		a.tex = gl.Call("createTexture")
-		gl.Call("bindTexture", gl.Get("TEXTURE_2D"), a.tex)
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_MIN_FILTER"), gl.Get("LINEAR"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_MAG_FILTER"), gl.Get("LINEAR"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_WRAP_S"), gl.Get("CLAMP_TO_EDGE"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_WRAP_T"), gl.Get("CLAMP_TO_EDGE"))
+		gl.Call("bindTexture", glctx.Types.Texture2D, a.tex)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 		a.dirty = true
 	}
 	if !a.dirty {
 		return
 	}
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), a.tex)
-	gl.Call("pixelStorei", gl.Get("UNPACK_FLIP_Y_WEBGL"), false)
-	gl.Call("texImage2D", gl.Get("TEXTURE_2D"), 0, gl.Get("RGBA"), gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), a.canvas)
+	gl.Call("bindTexture", glctx.Types.Texture2D, a.tex)
+	gl.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, false)
+	gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, glctx.Types.RGBA, glctx.Types.UnsignedByte, a.canvas)
 	a.dirty = false
 }
 
@@ -685,20 +685,20 @@ func (p *glyphPipe) redraw(tex js.Value, light bool) {
 		model = p.model
 	}
 	gl.Call("uniformMatrix4fv", p.mmat, false, texp.mat4ToTyped(model))
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), tex)
+	gl.Call("activeTexture", glctx.Types.Texture0)
+	gl.Call("bindTexture", glctx.Types.Texture2D, tex)
 	gl.Call("uniform1i", p.sample, 0)
 	glctx.VertexArrayBind(p.array)
 	gl.Call("disable", glctx.Types.DepthTest)
-	gl.Call("enable", gl.Get("BLEND"))
+	gl.Call("enable", glctx.Types.Blend)
 	if light {
-		gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE"))
+		gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One)
 	} else {
-		gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
+		gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
 	}
-	gl.Call("drawArrays", gl.Get("TRIANGLES"), 0, n)
-	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
-	gl.Call("disable", gl.Get("BLEND"))
+	gl.Call("drawArrays", glctx.Types.Triangles, 0, n)
+	gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
+	gl.Call("disable", glctx.Types.Blend)
 	gl.Call("enable", glctx.Types.DepthTest)
 	// The attractor program, which the next model's draw expects to find
 	// current.

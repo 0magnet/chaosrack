@@ -157,7 +157,7 @@ func drawViewPasses(mode string) {
 	gpu.lastTrace.ok = false
 	// And every cell at the frame's rainbow, which moves on once a frame.
 	phase := style.gradientPhase
-	glctx.GL.Call("enable", glctx.GL.Get("SCISSOR_TEST"))
+	glctx.GL.Call("enable", glctx.Types.ScissorTest)
 	for i, r := range rects {
 		// Overlaid, replayed cells are the one trace drawn again where it
 		// already is: the first is the whole picture.
@@ -198,7 +198,7 @@ func drawViewPasses(mode string) {
 	stereo = grid.focusedInst()
 	fc := grid.colorFor(grid.focusedColorIdx())
 	style.gradientSource, style.gradientColors = fc.src, fc.cols
-	glctx.GL.Call("disable", glctx.GL.Get("SCISSOR_TEST"))
+	glctx.GL.Call("disable", glctx.Types.ScissorTest)
 	// Back to the whole canvas, so everything drawn after these passes —
 	// the Poincaré overlay, the lens, the next frame's clear — sees the
 	// state it has always seen.

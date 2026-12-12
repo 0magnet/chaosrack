@@ -137,16 +137,16 @@ func densityTone() {
 	gl := glctx.GL
 	if density.tex.IsUndefined() {
 		density.tex = gl.Call("createTexture")
-		gl.Call("bindTexture", gl.Get("TEXTURE_2D"), density.tex)
+		gl.Call("bindTexture", glctx.Types.Texture2D, density.tex)
 		// Not a power of two: WebGL 1 needs clamping and no mipmaps for it.
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_MIN_FILTER"), gl.Get("LINEAR"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_MAG_FILTER"), gl.Get("LINEAR"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_WRAP_S"), gl.Get("CLAMP_TO_EDGE"))
-		gl.Call("texParameteri", gl.Get("TEXTURE_2D"), gl.Get("TEXTURE_WRAP_T"), gl.Get("CLAMP_TO_EDGE"))
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+		gl.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 	}
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), density.tex)
-	gl.Call("texImage2D", gl.Get("TEXTURE_2D"), 0, gl.Get("RGBA"), d.W, d.H, 0, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), density.pixJS)
+	gl.Call("activeTexture", glctx.Types.Texture0)
+	gl.Call("bindTexture", glctx.Types.Texture2D, density.tex)
+	gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, d.W, d.H, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, density.pixJS)
 }
 
 // densityLUT fills the level-to-color table from the trace's colors: a named
@@ -233,16 +233,16 @@ func drawDensityQuad() {
 	t.useTexProgram()
 	glctx.VertexArrayBind(density.quadArray)
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, density.quad)
-	gl.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(density.quadV[:]), gl.Get("DYNAMIC_DRAW"))
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), density.tex)
+	gl.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(density.quadV[:]), glctx.Types.DynamicDraw)
+	gl.Call("activeTexture", glctx.Types.Texture0)
+	gl.Call("bindTexture", glctx.Types.Texture2D, density.tex)
 	gl.Call("uniform1f", t.uOffsetLoc, 0)
 	gl.Call("uniform1f", t.uLUTOnLoc, 0)
-	gl.Call("enable", gl.Get("BLEND"))
-	gl.Call("blendFunc", gl.Get("ONE"), gl.Get("ONE"))
-	gl.Call("drawArrays", gl.Get("TRIANGLE_STRIP"), 0, 4)
-	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
-	gl.Call("disable", gl.Get("BLEND"))
+	gl.Call("enable", glctx.Types.Blend)
+	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One)
+	gl.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
+	gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
+	gl.Call("disable", glctx.Types.Blend)
 	// Back to the trace's program, which everything after this assumes.
 	gl.Call("useProgram", gpu.program)
 }

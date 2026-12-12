@@ -62,28 +62,28 @@ func (p *paletteTex) ensurePaletteTexture(gradientColors int) bool {
 	if p.built != idx {
 		colormap.Fill(paletteBytes, idx)
 		js.CopyBytesToJS(p.js, paletteBytes)
-		glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+paletteUnit)
-		glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), p.texture)
-		glctx.GL.Call("texImage2D", glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"),
-			colormap.Texels, 1, 0, glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), p.js)
+		glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+paletteUnit)
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, p.texture)
+		glctx.GL.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA,
+			colormap.Texels, 1, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, p.js)
 		// CLAMP_TO_EDGE and LINEAR: the ends of a colormap are the ends, so a
 		// value at 0 or 1 must take the first or last color rather than wrap
 		// to the other end of the ramp, and the interpolation between texels
 		// is what makes 256 entries look continuous on a wide figure.
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MIN_FILTER"), glctx.GL.Get("LINEAR"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MAG_FILTER"), glctx.GL.Get("LINEAR"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_S"), glctx.GL.Get("CLAMP_TO_EDGE"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_T"), glctx.GL.Get("CLAMP_TO_EDGE"))
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 		p.built = idx
-		glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+		glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 		return true
 	}
 	// Re-bind every frame it is used. Another draw may have left a different
 	// texture on this unit, and a colormap that is only bound once is a
 	// colormap that works until something else touches the unit.
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+paletteUnit)
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), p.texture)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+paletteUnit)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, p.texture)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	return true
 }
 

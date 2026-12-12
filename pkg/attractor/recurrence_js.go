@@ -173,14 +173,14 @@ func (r *recurrencePlot) initRecurrencePlot() {
 		return
 	}
 	r.texture = glctx.GL.Call("createTexture")
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), r.texture)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, r.texture)
 	// NEAREST, not LINEAR: the cells are a yes/no answer, and interpolating
 	// between them invents half-recurrences that are not in the signal — at
 	// this size it also smears the single-pixel diagonals into a haze.
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MIN_FILTER"), glctx.GL.Get("NEAREST"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MAG_FILTER"), glctx.GL.Get("NEAREST"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_S"), glctx.GL.Get("CLAMP_TO_EDGE"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_T"), glctx.GL.Get("CLAMP_TO_EDGE"))
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Nearest)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Nearest)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 
 	// LUMINANCE rather than RGBA: a binary matrix needs one byte per cell, not
 	// four, and the shared textured shader reads the single channel into all
@@ -188,9 +188,9 @@ func (r *recurrencePlot) initRecurrencePlot() {
 	r.alloc()
 	r.u8 = js.Global().Get("Uint8Array").New(rpN * rpN)
 	glctx.GL.Call("texImage2D",
-		glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("LUMINANCE"),
+		glctx.Types.Texture2D, 0, glctx.Types.Luminance,
 		rpN, rpN, 0,
-		glctx.GL.Get("LUMINANCE"), glctx.GL.Get("UNSIGNED_BYTE"), r.u8)
+		glctx.Types.Luminance, glctx.Types.UnsignedByte, r.u8)
 
 	r.scratch = make([]float32, 8192)
 	r.ready = true
@@ -215,10 +215,10 @@ func (r *recurrencePlot) generateRecurrence() {
 	if fresh {
 		r.matDirty = true
 		js.CopyBytesToJS(r.u8, r.mat)
-		glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), r.texture)
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, r.texture)
 		glctx.GL.Call("texSubImage2D",
-			glctx.GL.Get("TEXTURE_2D"), 0, 0, 0, rpN, rpN,
-			glctx.GL.Get("LUMINANCE"), glctx.GL.Get("UNSIGNED_BYTE"), r.u8)
+			glctx.Types.Texture2D, 0, 0, 0, rpN, rpN,
+			glctx.Types.Luminance, glctx.Types.UnsignedByte, r.u8)
 	}
 	// Outside the fresh branch, and that is not a tidy-up. The strip chart's
 	// axis is TIME, so it needs a slot per interval whether or not the matrix

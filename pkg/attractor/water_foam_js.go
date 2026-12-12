@@ -170,7 +170,7 @@ void main(){
 	fm.uBendMax = gl.Call("getUniformLocation", fm.bend, "uMax")
 	fm.uBendAsp = gl.Call("getUniformLocation", fm.bend, "uAspect")
 	fm.bendTex = newClampedTexture()
-	gl.Call("texImage2D", gl.Get("TEXTURE_2D"), 0, gl.Get("RGBA"), 1, 1, 0, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), js.Global().Get("Uint8Array").New(4))
+	gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, 1, 1, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, js.Global().Get("Uint8Array").New(4))
 	fm.bendFB = gl.Call("createFramebuffer")
 
 	// The shine: the rim of the film, lit by the model round it.
@@ -222,7 +222,7 @@ void main(){
 
 	fm.buf = gl.Call("createBuffer")
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, fm.buf)
-	gl.Call("bufferData", glctx.Types.ArrayBuffer, len(fm.verts[:cap(fm.verts)])*4, gl.Get("DYNAMIC_DRAW"))
+	gl.Call("bufferData", glctx.Types.ArrayBuffer, len(fm.verts[:cap(fm.verts)])*4, glctx.Types.DynamicDraw)
 	fm.bendArray = glctx.VertexArrayCreate()
 	gl.Call("enableVertexAttribArray", fm.bB)
 	gl.Call("enableVertexAttribArray", fm.bP)
@@ -304,10 +304,10 @@ func (wa *waterLens) bendFoam() float32 {
 	w, h := gpu.width, gpu.height
 	if w != fm.bendW || h != fm.bendH {
 		fm.bendW, fm.bendH = w, h
-		gl.Call("bindTexture", gl.Get("TEXTURE_2D"), fm.bendTex)
-		gl.Call("texImage2D", gl.Get("TEXTURE_2D"), 0, gl.Get("RGBA"), w, h, 0, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), js.Null())
-		gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), fm.bendFB)
-		gl.Call("framebufferTexture2D", gl.Get("FRAMEBUFFER"), gl.Get("COLOR_ATTACHMENT0"), gl.Get("TEXTURE_2D"), fm.bendTex, 0)
+		gl.Call("bindTexture", glctx.Types.Texture2D, fm.bendTex)
+		gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, w, h, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, js.Null())
+		gl.Call("bindFramebuffer", glctx.Types.Framebuffer, fm.bendFB)
+		gl.Call("framebufferTexture2D", glctx.Types.Framebuffer, glctx.Types.ColorAttachment0, glctx.Types.Texture2D, fm.bendTex, 0)
 	}
 	n := fm.fillFoam(true)
 
@@ -315,9 +315,9 @@ func (wa *waterLens) bendFoam() float32 {
 	// back after, and the clear color the page keeps (clearScreen). Asking
 	// the context what was bound instead made the page wait on the card
 	// each frame: getParameter was a third of the frame.
-	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), fm.bendFB)
+	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, fm.bendFB)
 	gl.Call("clearColor", 0, 0, 0, 0)
-	gl.Call("clear", gl.Get("COLOR_BUFFER_BIT"))
+	gl.Call("clear", glctx.Types.ColorBufferBit)
 	gl.Call("disable", glctx.Types.DepthTest)
 	gl.Call("useProgram", fm.bend)
 	glctx.VertexArrayBind(fm.bendArray)
@@ -326,12 +326,12 @@ func (wa *waterLens) bendFoam() float32 {
 	gl.Call("uniform1f", fm.uBendGain, 2*wa.lensAmount()/float32(waterH))
 	gl.Call("uniform1f", fm.uBendMax, waterBendMax)
 	gl.Call("uniform1f", fm.uBendAsp, wa.field.CellAspect())
-	gl.Call("enable", gl.Get("BLEND"))
-	gl.Call("blendFunc", gl.Get("ONE"), gl.Get("ONE")) // touching bubbles' bends add
+	gl.Call("enable", glctx.Types.Blend)
+	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One) // touching bubbles' bends add
 	gl.Call("drawArrays", glctx.Types.Points, 0, n)
-	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
-	gl.Call("disable", gl.Get("BLEND"))
-	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), js.Null())
+	gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
+	gl.Call("disable", glctx.Types.Blend)
+	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, js.Null())
 	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
 	return waterBendMax
 }
@@ -349,24 +349,24 @@ func (wa *waterLens) drawFoam() {
 	gl.Call("useProgram", fm.shine)
 	glctx.VertexArrayBind(fm.shineArray)
 
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), wa.sceneTex)
+	gl.Call("activeTexture", glctx.Types.Texture0)
+	gl.Call("bindTexture", glctx.Types.Texture2D, wa.sceneTex)
 	gl.Call("uniform1i", fm.uScene, 0)
 	has := float32(0)
 	if wa.above {
 		has = 1
 	}
-	gl.Call("activeTexture", gl.Get("TEXTURE0").Int()+waterAboveUnit)
-	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), wa.aboveTex)
-	gl.Call("activeTexture", gl.Get("TEXTURE0"))
+	gl.Call("activeTexture", glctx.Types.Texture0.Int()+waterAboveUnit)
+	gl.Call("bindTexture", glctx.Types.Texture2D, wa.aboveTex)
+	gl.Call("activeTexture", glctx.Types.Texture0)
 	gl.Call("uniform1i", fm.uAbove, waterAboveUnit)
 	gl.Call("uniform1f", fm.uHasAb, has)
 	gl.Call("uniform2f", fm.uView, gpu.width, gpu.height)
 	gl.Call("uniform1f", fm.uGain, waterShine)
 
-	gl.Call("enable", gl.Get("BLEND"))
-	gl.Call("blendFunc", gl.Get("ONE"), gl.Get("ONE")) // a film adds light
+	gl.Call("enable", glctx.Types.Blend)
+	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One) // a film adds light
 	gl.Call("drawArrays", glctx.Types.Points, 0, n)
-	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
-	gl.Call("disable", gl.Get("BLEND"))
+	gl.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
+	gl.Call("disable", glctx.Types.Blend)
 }

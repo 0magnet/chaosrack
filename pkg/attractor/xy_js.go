@@ -429,8 +429,8 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	// offset copies around it, so the 1px GL line reads as a thicker, soft-edged
 	// (antialiased) glowing trace like the attractor's lines — WebGL can't set
 	// lineWidth reliably, so we fake width + AA with offset passes.
-	glctx.GL.Call("enable", glctx.GL.Get("BLEND"))
-	glctx.GL.Call("blendFunc", glctx.GL.Get("SRC_ALPHA"), glctx.GL.Get("ONE")) // additive glow
+	glctx.GL.Call("enable", glctx.Types.Blend)
+	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One) // additive glow
 	// Drawn in the part the panel leaves, as the models are.
 	kx, ky, ox, oy := stageClip()
 	glctx.GL.Call("uniform4f", x.uStage, kx, ky, ox, oy)
@@ -449,7 +449,7 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	glctx.GL.Call("uniform2f", x.uOffset, 0, 0)
 	glctx.GL.Call("uniform1f", x.uAlpha, 1.0)
 	glctx.GL.Call("drawArrays", glctx.Types.LineStrip, 0, drawn)
-	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
+	glctx.GL.Call("disable", glctx.Types.Blend)
 }
 
 // ── PERSIST, and the correlation meter ───────────────────────────────────

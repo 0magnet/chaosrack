@@ -102,12 +102,10 @@ func nearShown() bool { return splitDrawing() || frontByCopy() }
 // (frontByCopy): drawn as it always is, lifted whole above the panel, and the
 // backdrop alone left below it.
 func drawAllInFront(mode string, bgOn bool) {
-	glctx.GL.Call("clear", glctx.Types.ColorBufferBit)
-	glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
+	glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 	drawViewPasses(mode)
 	near.copyNearPassToFront()
-	glctx.GL.Call("clear", glctx.Types.ColorBufferBit)
-	glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
+	glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 	if bgOn {
 		paintBackdrop()
 	}
@@ -224,8 +222,7 @@ func splitExtent() float32 {
 func drawSplitPasses(mode string, bgOn bool) {
 	z := splitPlaneZ()
 
-	glctx.GL.Call("clear", glctx.Types.ColorBufferBit)
-	glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
+	glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 	setSplitPlane(splitNear, z)
 	generateForMode(mode)
 	drawn := gpu.lastDrawn
@@ -239,8 +236,7 @@ func drawSplitPasses(mode string, bgOn bool) {
 		water.traceWaterline(z)
 	}
 
-	glctx.GL.Call("clear", glctx.Types.ColorBufferBit)
-	glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
+	glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 	if bgOn {
 		paintBackdrop()
 	}

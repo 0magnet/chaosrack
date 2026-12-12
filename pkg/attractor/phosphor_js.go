@@ -249,15 +249,15 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 		ph.quadReady = true
 	}
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
-	glctx.GL.Call("enable", glctx.GL.Get("BLEND"))
+	glctx.GL.Call("enable", glctx.Types.Blend)
 	// dst_rgb = dst_rgb * src_rgb → multiply the frame by the retention color.
-	glctx.GL.Call("blendFunc", glctx.GL.Get("ZERO"), glctx.GL.Get("SRC_COLOR"))
+	glctx.GL.Call("blendFunc", glctx.Types.Zero, glctx.Types.SrcColor)
 	glctx.GL.Call("useProgram", xy.program)
 	glctx.VertexArrayBind(ph.quadArray)
 	glctx.GL.Call("uniform3f", xy.uColor, kr, kg, kb) // per-channel retention
 	glctx.GL.Call("uniform1f", xy.uAlpha, 1)
 	glctx.GL.Call("uniform2f", xy.uOffset, 0, 0)
-	glctx.GL.Call("drawArrays", glctx.GL.Get("TRIANGLE_STRIP"), 0, 4)
-	glctx.GL.Call("blendFunc", glctx.GL.Get("SRC_ALPHA"), glctx.GL.Get("ONE_MINUS_SRC_ALPHA"))
-	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
+	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
+	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
+	glctx.GL.Call("disable", glctx.Types.Blend)
 }

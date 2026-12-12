@@ -817,8 +817,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// A background visualizer repaints the whole backdrop each frame, so
 		// the color buffer must be cleared first even if Persist is on (a
 		// persisted trail can't coexist with a live scrolling backdrop).
-		glctx.GL.Call("clear", glctx.Types.ColorBufferBit)
-		glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
+		glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 	} else {
 		// Only clear depth so new draws appear on top, but keep color buffer (old trails)
 		glctx.GL.Call("clear", glctx.Types.DepthBufferBit)

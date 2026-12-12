@@ -312,13 +312,13 @@ func canvasAspect(cv js.Value) float32 {
 // uploaded.
 func (t *texturedPipe) drawTexQuad(quad, texture js.Value, offset float32) {
 	glctx.VertexArrayBind(quad)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, texture)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
 	t.setAverage(texture)
 	t.setLUT()
 
-	glctx.GL.Call("drawArrays", glctx.GL.Get("TRIANGLE_STRIP"), 0, 4)
+	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 }
 
 // drawTexturedMesh draws an indexed triangle mesh (interleaved pos+uv,
@@ -332,13 +332,13 @@ func (t *texturedPipe) drawTexturedMesh(mesh js.Value, idxCount int, texture js.
 	}
 	t.useTexProgram()
 	glctx.VertexArrayBind(mesh)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, texture)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
 	t.setAverage(texture)
 	t.setLUT()
 
-	glctx.GL.Call("drawElements", glctx.GL.Get("TRIANGLES"), idxCount, glctx.Types.UnsignedShort, 0)
+	glctx.GL.Call("drawElements", glctx.Types.Triangles, idxCount, glctx.Types.UnsignedShort, 0)
 }
 
 // setLUT tells the shader whether this draw is a backdrop recolored by its

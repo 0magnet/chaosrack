@@ -26,15 +26,15 @@ func uploadCanvasTexture(tex *js.Value, src js.Value) {
 	}
 	if !tex.Truthy() {
 		*tex = glctx.GL.Call("createTexture")
-		glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), *tex)
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MIN_FILTER"), glctx.GL.Get("LINEAR"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MAG_FILTER"), glctx.GL.Get("LINEAR"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_S"), glctx.GL.Get("CLAMP_TO_EDGE"))
-		glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_T"), glctx.GL.Get("CLAMP_TO_EDGE"))
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, *tex)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 	}
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), *tex)
-	glctx.GL.Call("pixelStorei", glctx.GL.Get("UNPACK_FLIP_Y_WEBGL"), true)
-	glctx.GL.Call("texImage2D", glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"),
-		glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), src)
-	glctx.GL.Call("pixelStorei", glctx.GL.Get("UNPACK_FLIP_Y_WEBGL"), false)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, *tex)
+	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, true)
+	glctx.GL.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA,
+		glctx.Types.RGBA, glctx.Types.UnsignedByte, src)
+	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, false)
 }

@@ -61,14 +61,16 @@ type waterLens struct {
 	program   js.Value
 	quadBuf   js.Value
 	quadArray js.Value // the vertex array drawing quadBuf
-	aPos      js.Value
-	uScene    js.Value
-	uHeight   js.Value
-	uAmount   js.Value
-	uTexel    js.Value
-	sceneTex  js.Value
-	heightTex js.Value
-	heightBuf []byte // the field, quantized for upload
+	// constantsSet: the program has been told its samplers and mirror center.
+	constantsSet bool
+	aPos         js.Value
+	uScene       js.Value
+	uHeight      js.Value
+	uAmount      js.Value
+	uTexel       js.Value
+	sceneTex     js.Value
+	heightTex    js.Value
+	heightBuf    []byte // the field, quantized for upload
 
 	// What stands out of the water: the near pass, copied off before the far
 	// one overwrites it, for the surface to reflect. above says this frame
@@ -318,7 +320,7 @@ func compileProgram(vs, fs string) js.Value {
 		s := gl.Call("createShader", kind)
 		gl.Call("shaderSource", s, src)
 		gl.Call("compileShader", s)
-		if !gl.Call("getShaderParameter", s, gl.Get("COMPILE_STATUS")).Bool() {
+		if !gl.Call("getShaderParameter", s, glctx.Types.CompileStatus).Bool() {
 			js.Global().Get("console").Call("error", "shader:", gl.Call("getShaderInfoLog", s))
 		}
 		return s
@@ -327,7 +329,7 @@ func compileProgram(vs, fs string) js.Value {
 	gl.Call("attachShader", p, shader(glctx.Types.VertexShader, vs))
 	gl.Call("attachShader", p, shader(glctx.Types.FragmentShader, fs))
 	gl.Call("linkProgram", p)
-	if !gl.Call("getProgramParameter", p, gl.Get("LINK_STATUS")).Bool() {
+	if !gl.Call("getProgramParameter", p, glctx.Types.LinkStatus).Bool() {
 		js.Global().Get("console").Call("error", "program:", gl.Call("getProgramInfoLog", p))
 	}
 	return p
@@ -338,11 +340,11 @@ func compileProgram(vs, fs string) js.Value {
 // show the opposite side of the screen smeared along the border.
 func newClampedTexture() js.Value {
 	t := glctx.GL.Call("createTexture")
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), t)
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MIN_FILTER"), glctx.GL.Get("LINEAR"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MAG_FILTER"), glctx.GL.Get("LINEAR"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_S"), glctx.GL.Get("CLAMP_TO_EDGE"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_T"), glctx.GL.Get("CLAMP_TO_EDGE"))
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, t)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 	return t
 }
 
@@ -488,8 +490,8 @@ func (wa *waterLens) drawWaterLens() {
 	wa.froth.Step(wa.field)
 
 	// The scene as it stands, into a texture.
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.sceneTex)
-	glctx.GL.Call("copyTexImage2D", glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"), 0, 0, gpu.width, gpu.height, 0)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.sceneTex)
+	glctx.GL.Call("copyTexImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, 0, 0, gpu.width, gpu.height, 0)
 
 	if wa.fresh {
 		// Only a surface that has moved: on the frame a tank's step is
@@ -502,14 +504,22 @@ func (wa *waterLens) drawWaterLens() {
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
 	glctx.GL.Call("useProgram", wa.program)
 	glctx.VertexArrayBind(wa.quadArray)
+	if !wa.constantsSet {
+		// The texture units and the mirror's center never change, and a
+		// program keeps its uniforms, so they are told once.
+		glctx.GL.Call("uniform1i", wa.uScene, 0)
+		glctx.GL.Call("uniform1i", wa.uHeight, 1)
+		glctx.GL.Call("uniform1i", wa.uAbove, waterAboveUnit)
+		glctx.GL.Call("uniform1i", wa.uFoam, waterFoamUnit)
+		glctx.GL.Call("uniform2f", wa.uReflCenter, 0.5, 0.5)
+		wa.constantsSet = true
+	}
 
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.sceneTex)
-	glctx.GL.Call("uniform1i", wa.uScene, 0)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE1"))
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.heightTex)
-	glctx.GL.Call("uniform1i", wa.uHeight, 1)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.sceneTex)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture1)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.heightTex)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 
 	glctx.GL.Call("uniform1f", wa.uAmount, wa.lensAmount())
 	glctx.GL.Call("uniform2f", wa.uTexel, 1/float32(waterW), 1/float32(waterH))
@@ -517,22 +527,19 @@ func (wa *waterLens) drawWaterLens() {
 	refl, scale := float32(0), float32(1)
 	if wa.above {
 		refl, scale = waterReflectance, waterMirrorScale()
-		glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+waterAboveUnit)
-		glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.aboveTex)
-		glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+		glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+waterAboveUnit)
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.aboveTex)
+		glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	}
-	glctx.GL.Call("uniform1i", wa.uAbove, waterAboveUnit)
 	glctx.GL.Call("uniform1f", wa.uRefl, refl)
 	glctx.GL.Call("uniform1f", wa.uReflScale, scale)
-	glctx.GL.Call("uniform2f", wa.uReflCenter, 0.5, 0.5)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+waterFoamUnit)
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.froth.bendTex)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
-	glctx.GL.Call("uniform1i", wa.uFoam, waterFoamUnit)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+waterFoamUnit)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.froth.bendTex)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	glctx.GL.Call("uniform1f", wa.uFoamScale, foamScale)
 	asp := wa.field.CellAspect()
 	glctx.GL.Call("uniform1f", wa.uAspect2, asp*asp)
-	glctx.GL.Call("drawArrays", glctx.GL.Get("TRIANGLE_STRIP"), 0, 4)
+	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 	wa.drawFoam()    // the films' faint shine, on the surface
 	wa.above = false // the next frame's near pass says again
 	if !wa.lined {
@@ -577,10 +584,10 @@ func (wa *waterLens) captureAboveWater() {
 	if !wa.ready {
 		wa.initWater()
 	}
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+waterAboveUnit)
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.aboveTex)
-	glctx.GL.Call("copyTexImage2D", glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"), 0, 0, gpu.width, gpu.height, 0)
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+waterAboveUnit)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.aboveTex)
+	glctx.GL.Call("copyTexImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, 0, 0, gpu.width, gpu.height, 0)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	wa.above = true
 }
 
@@ -787,10 +794,10 @@ func (wa *waterLens) uploadWaterHeight() {
 		wa.heightBuf[j+2] = 0
 		wa.heightBuf[j+3] = 255
 	}
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.heightTex)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.heightTex)
 	js.CopyBytesToJS(wa.heightJS(), wa.heightBuf)
-	glctx.GL.Call("texImage2D", glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"),
-		waterW, waterH, 0, glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), wa.heightJS())
+	glctx.GL.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA,
+		waterW, waterH, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, wa.heightJS())
 }
 
 func (wa *waterLens) heightJS() js.Value {

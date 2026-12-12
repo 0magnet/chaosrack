@@ -107,8 +107,8 @@ func (r *rtaMode) drawRTA() {
 
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
 	clearScreen()
-	glctx.GL.Call("enable", glctx.GL.Get("BLEND"))
-	glctx.GL.Call("blendFunc", glctx.GL.Get("SRC_ALPHA"), glctx.GL.Get("ONE"))
+	glctx.GL.Call("enable", glctx.Types.Blend)
+	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One)
 
 	// The bars, widened the way the scope's trace is: WebGL cannot be relied on
 	// for lineWidth, so each is drawn several times at sub-pixel offsets.
@@ -120,5 +120,5 @@ func (r *rtaMode) drawRTA() {
 	// The peak marks once and brighter: they are a held maximum rather than a
 	// level, and widening them would make them read as bars of their own.
 	vc.span(glctx.Types.Lines, len(bars), len(marks), 0.9, 0, 0)
-	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
+	glctx.GL.Call("disable", glctx.Types.Blend)
 }

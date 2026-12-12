@@ -154,8 +154,8 @@ func (b *backLayer) bindLUT() bool {
 		b.lutJS = js.Global().Get("Uint8Array").New(colormap.Texels * 4)
 		b.lutOf.cols = -1
 	}
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0").Int()+backLUTUnit)
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), b.lut)
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+backLUTUnit)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, b.lut)
 	if p != b.lutOf {
 		px := make([]byte, colormap.Texels*4)
 		for i := range colormap.Texels {
@@ -163,14 +163,14 @@ func (b *backLayer) bindLUT() bool {
 			px[4*i], px[4*i+1], px[4*i+2], px[4*i+3] = byte(c[0]*255), byte(c[1]*255), byte(c[2]*255), 255
 		}
 		js.CopyBytesToJS(b.lutJS, px)
-		t2d := glctx.GL.Get("TEXTURE_2D")
-		glctx.GL.Call("texImage2D", t2d, 0, glctx.GL.Get("RGBA"), colormap.Texels, 1, 0, glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), b.lutJS)
+		t2d := glctx.Types.Texture2D
+		glctx.GL.Call("texImage2D", t2d, 0, glctx.Types.RGBA, colormap.Texels, 1, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, b.lutJS)
 		for _, kv := range [][2]string{{"TEXTURE_MIN_FILTER", "LINEAR"}, {"TEXTURE_MAG_FILTER", "LINEAR"}, {"TEXTURE_WRAP_S", "CLAMP_TO_EDGE"}, {"TEXTURE_WRAP_T", "CLAMP_TO_EDGE"}} {
 			glctx.GL.Call("texParameteri", t2d, glctx.GL.Get(kv[0]), glctx.GL.Get(kv[1]))
 		}
 		b.lutOf = p
 	}
-	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
+	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	return true
 }
 

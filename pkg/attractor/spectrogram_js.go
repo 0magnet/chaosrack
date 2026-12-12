@@ -81,16 +81,16 @@ func (s *spectrogram) initSpectrogram() {
 		return
 	}
 	s.texture = glctx.GL.Call("createTexture")
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), s.texture)
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MIN_FILTER"), glctx.GL.Get("LINEAR"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_MAG_FILTER"), glctx.GL.Get("LINEAR"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_S"), glctx.GL.Get("CLAMP_TO_EDGE"))
-	glctx.GL.Call("texParameteri", glctx.GL.Get("TEXTURE_2D"), glctx.GL.Get("TEXTURE_WRAP_T"), glctx.GL.Get("CLAMP_TO_EDGE"))
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, s.texture)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMinFilter, glctx.Types.Linear)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureMagFilter, glctx.Types.Linear)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapS, glctx.Types.ClampToEdge)
+	glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 	zeroU8 := js.Global().Get("Uint8Array").New(spectTexW * s.texH * 4)
 	glctx.GL.Call("texImage2D",
-		glctx.GL.Get("TEXTURE_2D"), 0, glctx.GL.Get("RGBA"),
+		glctx.Types.Texture2D, 0, glctx.Types.RGBA,
 		spectTexW, s.texH, 0,
-		glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), zeroU8)
+		glctx.Types.RGBA, glctx.Types.UnsignedByte, zeroU8)
 
 	s.colUint8 = js.Global().Get("Uint8Array").New(s.texH * 4)
 
@@ -213,11 +213,11 @@ func (s *spectrogram) flushSpectColumns(nowMs float64) {
 // position and advances the scroll cursor.
 func (s *spectrogram) uploadSpectColumn(col []byte) {
 	js.CopyBytesToJS(s.colUint8, col)
-	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), s.texture)
+	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, s.texture)
 	glctx.GL.Call("texSubImage2D",
-		glctx.GL.Get("TEXTURE_2D"), 0,
+		glctx.Types.Texture2D, 0,
 		s.texCol, 0, 1, s.texH,
-		glctx.GL.Get("RGBA"), glctx.GL.Get("UNSIGNED_BYTE"), s.colUint8)
+		glctx.Types.RGBA, glctx.Types.UnsignedByte, s.colUint8)
 	s.texCol = (s.texCol + 1) % spectTexW
 }
 
