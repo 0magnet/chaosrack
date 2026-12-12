@@ -64,7 +64,7 @@ ones say by what.
 | 3 | Labels: raw control ids on the Visual module's switches, no "scrn", LYAP and HZ, the Console's names covered by their switches, Timing's labels missing, Loudness's displays over the lufs dial | closed: the page look, labels printed after the switch their element holds |
 | 4 | No Radio bay: the catalog was captured on 2026-11-24 | closed: captured again |
 | 5 | A bank's dormant cells (the page leaves them dark) showed the spectrogram's and water's controls, live | closed: the capture skips controls in a dormant cell and unlit dot-matrix words |
-| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | partly: the native window and chaosrack-gio in the browser draw the scene on black (`rackhost.SceneBackgroundSet`) and stretch it smoothly; the lines are still half the pane's pixels until the GPU model view |
+| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | closed: the scene is on black and its lines are drawn on the GPU at the pane's full size (see The model view); the CPU fallbacks are still half size |
 | 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | open: panel chrome and windows: winbox-go Gio port |
 | 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | closed: the page's own WOFF2 (pkg/panelfonts) read with tdewolff/font; DSEG7 with its glow, B612 Mono with the page's letter spacing, dot-matrix displays dot by dot with the unlit dots faint |
 | 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | open: panel chrome and windows: winbox-go Gio port |
@@ -79,8 +79,8 @@ ones say by what.
 | 18 | Module names sit at the plate's left edge, where the page pads them 8 CSS pixels in | open: the capture does not record padding |
 | 19 | The page's Chakra Petch is its Thai subset, so the page's titles fall back to the browser's sans-serif; here they fall back to the Go font | open: a page fix (ship Chakra Petch's Latin subset) |
 
-Next is the GPU model view (phase 3 below), which closes the rest of gap 6
-and frees the browser's thread for gap 15. Gaps 7 and 9 wait on the
+The GPU model view (phase 3 below) closed the rest of gap 6
+and freed much of the browser's thread for gap 15. Gaps 7 and 9 wait on the
 winbox-go Gio port.
 
 ## Inventory
@@ -148,18 +148,23 @@ second, and an idle rack with the pane shows the pane's 30. Under Xvfb Gio
 renders with llvmpipe, which takes 3.5 to 4.5 cores at the same frame
 times, so its CPU there says nothing about a real display.
 
-A GPU path in Gio would take:
+chaosrack-gio now draws the model on the GPU, native and in the browser:
 
-- The line lists and colors rackhost already computes, exported from
-  rackhost rather than rasterized.
-- A way to draw them. Gio's public ops are paths, which it stencils, and
-  images, and a per-vertex gradient line list is neither. The 0magnet/gio
-  fork can grow an op that draws a vertex buffer with a small shader, or a
-  GL texture the app renders itself and Gio composites.
-- Then the phosphor, water and terminal quads on the GPU.
+- rasterview records the projected lines and their colors instead of
+  rasterizing them (`View.Record`), and `rackhost.SceneFrame` returns them
+  at the pane's full size with the glow, persistence, backdrop and CRT
+  phosphor settings.
+- The Gio fork's `gpu/glimage` lets an app draw into a texture with GL in
+  Gio's frame (OpenGL and WebGL 2). progterm's `TabSurface.ImageSet` puts
+  such an image over the surface, leaving given parts (the panel's window)
+  to the frames.
+- pkg/scenelayer draws frames at 30 Hz and gio/scenegl runs the page's
+  passes: lines with the xy halo, afterglow, persistence, backdrop, CRT.
 
-That is phase 3 and the biggest single item: about 2k lines in the fork and
-2k here. Until then the CPU pane works for every model rackhost draws.
+Recording, water, the grid, the analyzers and the terminals still use the
+CPU picture at half the pane's pixels. In a browser at 1920x1080 (Intel HD
+4000) the window went from a median 14 to 33 frames a second. Vulkan, D3D
+and Metal Gio backends paint no model, and WebGL 1 shows it black.
 
 ### Audio
 
@@ -206,7 +211,7 @@ touch the page's Go and JS calls.
 2. The module screens through `Canvases`, meter readouts from the picture,
    the Keys and Matrix pads through `Act`, and text controls. About 2k lines,
    in pkg/rackcanvas.
-3. The model on the GPU (a fork op plus a line renderer), the
+3. The model on the GPU (done: gpu/glimage in the fork, pkg/scenelayer, gio/scenegl), the
    skins, and the info pane. About 4 to 5k lines, part of it in the
    0magnet/gio fork.
 4. Windowing (docking, floating, module order), presets and permalinks,
