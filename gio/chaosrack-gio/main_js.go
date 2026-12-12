@@ -60,6 +60,7 @@ func rackInTab(ctx context.Context, t *glterm.TabStream) error {
 	if err != nil {
 		return err
 	}
+	go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
 	r.SetSpeaker(sp)
