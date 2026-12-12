@@ -21,7 +21,14 @@ var B612Regular []byte
 var B612Bold []byte
 
 // ChakraPetch is Chakra Petch SemiBold, the modules' titles and the cells'
-// labels.
+// labels: Google Fonts' Latin subset (U+0000-00FF, the arrows and the
+// general punctuation), which holds every letter the panel prints.
 //
 //go:embed chakra-600.woff2
 var ChakraPetch []byte
+
+// ChakraPetchBold is Chakra Petch Bold, the knobs' caps and the trio
+// lamps, in the same subset.
+//
+//go:embed chakra-700.woff2
+var ChakraPetchBold []byte

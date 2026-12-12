@@ -65,10 +65,10 @@ func TestADotMatrixLightsItsDots(t *testing.T) {
 	}
 }
 
-// The page's Chakra Petch has only Thai letters, so its titles fall back to
-// the browser's sans-serif, and here to the Go font.
-func TestAFaceWithoutLatinLettersFallsBack(t *testing.T) {
-	if panelFont("chakra", true) != nil {
-		t.Error("Chakra Petch's Thai subset is used for Latin titles")
+// The page's Chakra Petch is its Latin subset, so the titles are drawn in
+// it, in both weights.
+func TestChakraPetchHasLatinLetters(t *testing.T) {
+	if panelFont("chakra", false) == nil || panelFont("chakra", true) == panelFont("chakra", false) {
+		t.Error("Chakra Petch's Latin faces are not both there")
 	}
 }

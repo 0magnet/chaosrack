@@ -25,6 +25,7 @@ func injectFonts() {
 	b.WriteString(fontFace("B612 Mono", "400", panelfonts.B612Regular))
 	b.WriteString(fontFace("B612 Mono", "700", panelfonts.B612Bold))
 	b.WriteString(fontFace("Chakra Petch", "600", panelfonts.ChakraPetch))
+	b.WriteString(fontFace("Chakra Petch", "700", panelfonts.ChakraPetchBold))
 	st := dom.Doc.Call("createElement", "style")
 	st.Set("textContent", b.String())
 	dom.Doc.Get("head").Call("appendChild", st)

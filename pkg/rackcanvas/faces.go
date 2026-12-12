@@ -24,7 +24,7 @@ func panelFont(face string, bold bool) *opentype.Font {
 		panelFonts = map[string]*opentype.Font{}
 		var buf sfnt.Buffer
 		for name, woff := range map[string][]byte{
-			"dseg": panelfonts.DSEG7, "chakra": panelfonts.ChakraPetch,
+			"dseg": panelfonts.DSEG7, "chakra": panelfonts.ChakraPetch, "chakra bold": panelfonts.ChakraPetchBold,
 			"b612": panelfonts.B612Regular, "b612 bold": panelfonts.B612Bold,
 		} {
 			ttf, err := font.ParseWOFF2(woff)
@@ -32,7 +32,7 @@ func panelFont(face string, bold bool) *opentype.Font {
 				continue
 			}
 			// A face without Latin letters is left out, as the browser falls
-			// back past it: the page's Chakra Petch is its Thai subset.
+			// back past it.
 			f, err := opentype.Parse(ttf)
 			if err != nil {
 				continue
