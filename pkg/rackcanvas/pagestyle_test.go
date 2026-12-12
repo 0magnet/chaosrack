@@ -24,6 +24,7 @@ func TestThePagesFacesLoad(t *testing.T) {
 // its corners cut round.
 func TestAPlateIsShadedAndRounded(t *testing.T) {
 	c := canvasLookNew(t, true)
+	c.scale = 1 // the radius in pixels, not as the catalog's width fits the window
 	border, top, bottom := 0x2a333c, 0x15191e, 0x0d1013
 	it := &rackpic.Item{W: 100, H: 60, Border: &border, Gradient: []int{top, bottom}, CornerRadius: 6}
 	r := image.Rect(10, 10, 110, 70)
