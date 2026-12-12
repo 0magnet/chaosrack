@@ -225,6 +225,18 @@ var (
 
 // drawPart draws part p at r of the image, inside clip.
 func (c *Canvas) drawPart(p *part, r, clip image.Rectangle) {
+	if it := c.surf.Picture.Items[p.item]; it != nil && c.partsPage && p.kind != partScreen && it.FontFace != "" {
+		// In the page look a display is printed in the page's face for it:
+		// the dot matrix's dots or DSEG7, aligned as the page has it, and a
+		// word may run past its box as the page lets it.
+		if p.timing != "" {
+			shown := *it
+			shown.Text = c.timingText(p.timing)
+			it = &shown
+		}
+		c.pageItemDraw(p.item, it, r, clip.Intersect(c.content))
+		return
+	}
 	clip = clip.Intersect(r).Intersect(c.content)
 	if p.module >= 0 && p.module < len(c.surf.Layout.Modules) {
 		clip = clip.Intersect(c.toDevice(c.surf.Layout.Modules[p.module].Rect).Inset(max(1, int(c.scale))))

@@ -47,8 +47,8 @@ func TestAPlateIsShadedAndRounded(t *testing.T) {
 func TestADotMatrixLightsItsDots(t *testing.T) {
 	c := canvasLookNew(t, true)
 	ink := 0xff3b30
-	it := &rackpic.Item{W: 40, H: 12, Ink: &ink, FontFace: "dmd", DotPitch: 2, DotChars: 3, Text: "I"}
-	r := image.Rect(0, 0, int(40*c.scale), int(12*c.scale))
+	it := &rackpic.Item{W: 80, H: 24, Ink: &ink, FontFace: "dmd", DotPitch: 4, DotChars: 3, Text: "I"}
+	r := image.Rect(0, 0, int(80*c.scale), int(24*c.scale))
 	fill(c.Image, r, rackpic.RGB(0))
 	c.dotMatrix(it, it.Text, rackpic.RGB(ink), r, r)
 	lit, faint := 0, 0

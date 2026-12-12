@@ -186,7 +186,7 @@ func (c *Canvas) dotMatrix(it *rackpic.Item, text string, ink color.RGBA, r, cli
 	x0 := float64(r.Min.X+r.Max.X)/2 - cols*pitch/2
 	y0 := float64(r.Min.Y+r.Max.Y)/2 - rows*pitch/2
 	dark := color.RGBA{ink.R, ink.G, ink.B, uint8(math.Round(255 * dotMatrixDark))}
-	size := max(1, int(math.Round(pitch*0.8)))
+	size := pitch * 0.8
 	for i := range n {
 		var g [dotmatrix.Rows]uint8
 		if i < len(runes) {
@@ -198,13 +198,12 @@ func (c *Canvas) dotMatrix(it *rackpic.Item, text string, ink color.RGBA, r, cli
 		}
 		for row := range dotmatrix.Rows {
 			for col := range dotmatrix.Cols {
-				px := int(math.Round(x0 + (cx+float64(col)+0.1)*pitch))
-				py := int(math.Round(y0 + (cy+float64(row)+0.1)*pitch))
-				dot := image.Rect(px, py, px+size, py+size).Intersect(clip)
+				px := x0 + (cx+float64(col)+0.1)*pitch
+				py := y0 + (cy+float64(row)+0.1)*pitch
 				if g[row]&(1<<(dotmatrix.Cols-1-col)) != 0 {
-					fill(c.Image, dot, ink)
+					fillCover(c.Image, px, py, px+size, py+size, ink, clip)
 				} else {
-					fill(c.Image, dot, dark)
+					fillCover(c.Image, px, py, px+size, py+size, dark, clip)
 				}
 			}
 		}

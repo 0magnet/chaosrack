@@ -35,6 +35,8 @@ type dragState struct {
 func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	x, y := float64(e.X), float64(e.Y)
 	at := c.toSurface(x, y)
+	c.pointerAt = image.Pt(int(x), int(y))
+	c.pointerOver = c.pointerAt.In(c.content)
 	switch {
 	case e.Button == glterm.WheelUp || e.Button == glterm.WheelDown:
 		notches := 1

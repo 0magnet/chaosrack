@@ -67,6 +67,8 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 		if ch := chromeOpener(ts); ch != nil {
 			defer ch.Close()
 			c.chrome, chromeEvents = ch, ch.Events()
+			// The page has no tab strip over its rack.
+			ts.StripHiddenSet(true)
 		}
 	}
 	scenes := make(chan sceneResult, 1)

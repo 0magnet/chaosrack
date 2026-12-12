@@ -67,7 +67,7 @@ ones say by what.
 | 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | closed: the scene is on black and its lines are drawn on the GPU at the pane's full size (see The model view); the CPU fallbacks are still half size |
 | 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | closed: the panel is a winbox-go window (gio/giochrome) docked at the bottom with DOCK, the arrows, float, minimize and maximize; it floats and docks as the page's does |
 | 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | closed: the page's own WOFF2 (pkg/panelfonts) read with tdewolff/font; DSEG7 with its glow, B612 Mono with the page's letter spacing, dot-matrix displays dot by dot with the unlit dots faint |
-| 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | partly: I (or the show-info switch) opens the Info window, a winbox-go window in the page's colors; tooltips and the manual window are still open |
+| 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | mostly closed: I (or the show-info switch) opens the Info window, a winbox-go window in the page's colors, and a control's title from the catalog shows as a tooltip after the pointer rests, as the browser shows the page's; the Info window still lists every bay where the page shows the last bay pressed |
 | 10 | Features meter blank: no native data | closed: rackhost lights twenty segments a ladder from the rack's sound, followed as the page's Audio mod follows it |
 | 11 | Custom equations: the page types them in a window of its own | closed: T or a click on an equation opens the Equation window, a winbox-go window with a field a line |
 | 12 | Knob faces: the page's radial gradient, border and shadows | closed: drawn from the page's `.knob` style by panelatlas.Round, in each knob's body color |
@@ -80,11 +80,11 @@ ones say by what.
 | 19 | The page's Chakra Petch is its Thai subset, so the page's titles fall back to the browser's sans-serif; here they fall back to the Go font | closed: pkg/panelfonts ships Chakra Petch's Latin 600 and 700, the page loads them and the native rack draws titles in them |
 | 20 | A selector's ring of option words (Style, the scope triggers) had the chosen word written over the first, "gold" where the page lights it in place | closed: rackhost finds the ring and moves the lit ink to the chosen word |
 | 21 | The model opened pole-on and still, filling 85% of the scene, where the page opens on a random pose, turning, with the globe at about half the height; the meters' dot-matrix labels came out in capitals | closed: a random opening pose, the page's near-camera framing (rackhost nearFit), the catalog keeps the values the page opened with (Auto-rot on) and a dot-matrix display's words as drawn |
-| 22 | The native window has a terminal tab strip above the scene and a hint line under the panel, which the page has neither of; the panel sits 11 pixels lower and its bottom row is cut by the hint line | open |
+| 22 | The native window has a terminal tab strip above the scene and a hint line under the panel, which the page has neither of; the panel sits 11 pixels lower and its bottom row is cut by the hint line | closed: the rack hides the tab strip while it is the current tab, hints and errors show as tooltips, and the panel docks 580 pixels deep in the page's terminal frame (2 pixels in, whole cells, a 15 pixel scrollbar), so it lines up with the page at 1920x1080 |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
-closed gap 7 and most of 9; tooltips and the manual window remain.
+closed gap 7 and most of 9.
 
 ## Inventory
 

@@ -31,6 +31,8 @@ type TabSurface struct {
 	layer  any // drawn by the window over the frames (LayerSet)
 	// image is drawn by the window over the frames (ImageSet).
 	image TabSurfaceImage
+	// stripHidden gives the tab the strip's room too (StripHiddenSet).
+	stripHidden bool
 	// frames is the surfaceFrames count at its last frame presented.
 	frames uint64
 }
@@ -363,3 +365,26 @@ func (t *Terminal) SurfaceFrame() (n uint64, ok bool) {
 // surfaceFrames counts the frames presented on every surface, and the
 // surfaces opened.
 var surfaceFrames atomic.Uint64
+
+// StripHiddenSet has the window leave its tab strip out while the surface
+// shows in the current tab, so the surface has the whole window, as a page
+// with no tabs has. The tabs' shortcuts still work. The strip comes back
+// when the surface closes.
+func (ts *TabSurface) StripHiddenSet(hidden bool) {
+	ts.mu.Lock()
+	ts.stripHidden = hidden
+	ts.mu.Unlock()
+	ts.sess.changed()
+}
+
+// SurfaceStripHidden reports whether the surface in the tab asked for the
+// window's tab strip to be left out (TabSurface.StripHiddenSet).
+func (t *Terminal) SurfaceStripHidden() bool {
+	ts := t.surface()
+	if ts == nil {
+		return false
+	}
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	return ts.stripHidden
+}

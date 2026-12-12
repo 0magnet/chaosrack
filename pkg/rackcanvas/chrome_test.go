@@ -20,6 +20,7 @@ func (f *chromeFixed) InfoShow(racktui.ManualPage)                          {}
 func (f *chromeFixed) InfoHide()                                            {}
 func (f *chromeFixed) EquationShow(l []EquationLine)                        { f.equations = append(f.equations, l) }
 func (f *chromeFixed) EquationHide()                                        {}
+func (f *chromeFixed) TipShow(Tip)                                          {}
 func (f *chromeFixed) Close()                                               {}
 
 // The chrome's panel area holds the rack, fitted to its width, and the

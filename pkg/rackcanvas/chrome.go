@@ -24,6 +24,8 @@ type Chrome interface {
 	// EquationShow opens the equation window on lines, or brings it up
 	// to date.
 	EquationShow(lines []EquationLine)
+	// TipShow shows t's tooltip, or hides it when it says nothing.
+	TipShow(t Tip)
 	// EquationHide closes the equation window.
 	EquationHide()
 	// Close takes the windows away.

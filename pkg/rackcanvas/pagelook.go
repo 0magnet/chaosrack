@@ -25,6 +25,11 @@ const pageBand = 64
 // drawn as a knob, shaded, rather than flat as a lamp or a ring's dot.
 const pageKnobAtLeast = 30
 
+// pageCapAtLeast is how wide a disc is before it is shaded as a small knob's
+// body or a knob's fine cap (panel.css .stepknob, .knob-fine), lit from the
+// top left, where a smaller one is a lamp or a pin.
+const pageCapAtLeast = 14
+
 // pageIndex is the picture's items by band of the page, so a frame draws
 // only the items over what it redraws.
 type pageIndex struct {
@@ -34,6 +39,9 @@ type pageIndex struct {
 	// textFrom is where on the page a word starts that the page prints
 	// after a part its element holds first (a switch before its label).
 	textFrom map[int]float64
+	// toggles are the switches' tracks, by item, and their controls
+	// (pageToggleFind): the page slides a thumb along one and lights it.
+	toggles map[int]int
 }
 
 // pageTextAfter is how many items on a word's element's own parts are
@@ -48,6 +56,7 @@ type pageKnobKey struct {
 	w, h         int
 	scale        float64
 	fill, border int
+	cap          bool // a small disc, shaded as a cap (capRound)
 }
 
 // pageOn reports whether the canvas draws the page's picture.
@@ -89,6 +98,7 @@ func (c *Canvas) pageIndexBuild() {
 	}
 	n := int(math.Ceil(pic.H/pageBand)) + 1
 	c.page = pageIndex{pic: pic, count: len(pic.Items), bands: make([][]int, n), textFrom: map[int]float64{}}
+	defer c.pageToggleFind()
 	for i, it := range pic.Items {
 		c.pageIndexAdd(i, it)
 		if x, ok := textStart(pic.Items, i); ok {
@@ -108,7 +118,7 @@ func textStart(items []*rackpic.Item, i int) (float64, bool) {
 	x, moved := it.X, false
 	for j := i + 1; j < min(len(items), i+1+pageTextAfter); j++ {
 		in := items[j]
-		if in == nil {
+		if in == nil || in.TitleOnly() {
 			continue
 		}
 		if in.X < it.X-1 || in.X+in.W > it.X+it.W+1 || in.Y < it.Y-1 || in.Y+in.H > it.Y+it.H+1 {
@@ -174,7 +184,13 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 	if d.Empty() {
 		return
 	}
-	fill(c.Image, d, colorBackground)
+	// In a window the panel is see-through, as the page's: black where no
+	// module is.
+	ground := colorBackground
+	if c.chrome != nil {
+		ground = colorScene
+	}
+	fill(c.Image, d, ground)
 	pic := c.surf.Picture
 	var words []int
 	for _, i := range c.pageItemsIn(d) {
@@ -270,13 +286,16 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 		fill(c.Image, r.Intersect(clip), colorScreenDark)
 		return
 	}
+	if c.pageToggle(item, r, clip) {
+		return
+	}
 	styled := pageBoxStyled(it)
 	if styled {
 		c.pageBox(it, r, clip)
 	}
 	if it.Fill != nil && !styled {
 		switch {
-		case it.Round != 0 && it.W >= pageKnobAtLeast:
+		case it.Round != 0 && it.W >= pageCapAtLeast:
 			c.pageKnob(it, r, clip)
 		case it.Round != 0:
 			disc(c.Image, r, rackpic.RGB(*it.Fill), clip)
@@ -287,14 +306,14 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 	if len(it.Ticks) > 0 {
 		c.pageTicks(it, r, clip)
 	}
-	if it.Border != nil && !styled && !(it.Round != 0 && it.Fill != nil && it.W >= pageKnobAtLeast) {
+	if it.Border != nil && !styled && !(it.Round != 0 && it.Fill != nil && it.W >= pageCapAtLeast) {
 		if it.Round != 0 {
 			ring(c.Image, r, rackpic.RGB(*it.Border), clip)
 		} else {
 			frame(c.Image, r, 1, rackpic.RGB(*it.Border), clip)
 		}
 	}
-	if it.Text != "" && it.Ink != nil {
+	if (it.Text != "" || it.FontFace == "dmd") && it.Ink != nil {
 		c.pageText(item, it, r, clip)
 	}
 }
@@ -406,10 +425,17 @@ func (c *Canvas) pageKnob(it *rackpic.Item, r, clip image.Rectangle) {
 		return
 	}
 	k.scale = c.scale
+	// A small disc that is not a knob's body color is a cap: a stepknob's
+	// body or a knob's fine disc.
+	k.cap = it.W < pageKnobAtLeast && k.fill != pageKnobBody
 	s, ok := c.knobs[k]
 	if !ok {
 		var err error
-		if s, err = knobRound(k, it.W, c.scale); err != nil {
+		round := knobRound
+		if k.cap {
+			round = capRound
+		}
+		if s, err = round(k, it.W, c.scale); err != nil {
 			s = knobSprite(k)
 		}
 		if c.knobs == nil {
@@ -446,6 +472,31 @@ func knobRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
 			lit(body.R), lit(body.G), lit(body.B), body.R, body.G, body.B, dark(body.R), dark(body.G), dark(body.B)),
 		BoxShadow: "rgb(0, 0, 0) 0px 1px 2px 0px, rgb(154, 154, 154) 0px 1px 1px 0px inset, rgb(0, 0, 0) 0px -2px 3px 0px inset",
 	}.Draw(scale, 0, 0)
+}
+
+// pageKnobBody is the page's knob body color (panel.css .knob), which a
+// small knob shares.
+const pageKnobBody = 0x3a3a3a
+
+// capRound is a small disc as the page shades its stepknobs and fine
+// caps (panel.css .stepknob, .knob-fine): a radial gradient lit from the
+// top left into the body's color, a hairline border when it has one, and
+// a lit inner edge, d page pixels across.
+func capRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
+	body := rackpic.RGB(k.fill)
+	lit := func(v uint8) int { return int(v) + (255-int(v))*45/100 }
+	dark := func(v uint8) int { return int(v) * 50 / 100 }
+	round := panelatlas.Round{
+		Diameter: d,
+		BackgroundImage: fmt.Sprintf("radial-gradient(circle at 36%% 30%%, rgb(%d, %d, %d), rgb(%d, %d, %d) 62%%, rgb(%d, %d, %d))",
+			lit(body.R), lit(body.G), lit(body.B), body.R, body.G, body.B, dark(body.R), dark(body.G), dark(body.B)),
+		BoxShadow: "rgb(184, 184, 184) 0px 1px 1px 0px inset, rgb(0, 0, 0) 0px 1px 1px 0px",
+	}
+	if k.border >= 0 {
+		b := rackpic.RGB(k.border)
+		round.Border, round.BorderColor = 1, fmt.Sprintf("rgb(%d, %d, %d)", b.R, b.G, b.B)
+	}
+	return round.Draw(scale, 0, 0)
 }
 
 // knobSprite is a shaded disc filling k.w by k.h, its edge blended.

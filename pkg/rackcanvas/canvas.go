@@ -97,6 +97,17 @@ type Canvas struct {
 	drawnView   viewKey
 	drawnCells  []uint64
 	drawnStatus string
+
+	// The tooltip (tips.go): where the pointer is, whether it is over the
+	// panel, what the chrome was last told, and the title last looked up.
+	pointerAt   image.Point
+	pointerOver bool
+	tipShown    Tip
+	titleAt     image.Point
+	titleGen    int
+	title       string
+	// toggleOn is each toggle as last drawn, on or off (toggles.go).
+	toggleOn map[int]bool
 }
 
 // viewKey is everything a change of which redraws the whole image.
@@ -166,16 +177,16 @@ func (c *Canvas) layout(size image.Point) {
 		if c.sceneOn {
 			c.scenePane = scene
 		}
-		if panel.Dy() < 3*statusH {
-			statusH = 0
-		}
+		// The page has no status line under its panel: what it said is in
+		// the tooltips (tipUpdate).
+		statusH = 0
 		c.rack = image.Rect(panel.Min.X, panel.Min.Y, panel.Max.X, max(panel.Min.Y, panel.Max.Y-statusH))
 		c.status = image.Rect(panel.Min.X, c.rack.Max.Y, panel.Max.X, panel.Max.Y)
 	}
 	c.panelCover = c.rack.Union(c.status)
 	c.clampOffset()
 	c.content = c.rack
-	bar := max(1, int(4*c.baseScale))
+	bar := c.scrollbarWidth()
 	cw, ch := c.contentSize()
 	if ch > c.rack.Dy() {
 		c.content.Max.X -= bar
@@ -195,7 +206,7 @@ func (c *Canvas) zoomFitting(size image.Point) float64 {
 	if w <= 0 {
 		return 1
 	}
-	return zoomClamp(float64(size.X-max(1, int(4*c.baseScale))) / w)
+	return zoomClamp(float64(size.X-c.scrollbarWidth()) / w)
 }
 
 func zoomClamp(z float64) float64 { return max(0.25, min(3, z)) }
@@ -217,8 +228,13 @@ func (c *Canvas) clampOffset() {
 	maxX := max(0, float64(cw-c.rack.Dx()))
 	maxY := max(0, float64(ch-c.rack.Dy()))
 	c.offset[0] = max(0, min(maxX, c.offset[0]))
-	if cw < c.rack.Dx() {
-		c.offset[0] = float64(cw-c.rack.Dx()) / 2
+	// The page's panel keeps its scrollbar's room at the right always.
+	view := c.rack.Dx()
+	if c.chrome != nil {
+		view -= c.scrollbarWidth()
+	}
+	if cw < view {
+		c.offset[0] = float64(cw-view) / 2
 	}
 	c.offset[1] = max(0, min(maxY, c.offset[1]))
 }
@@ -290,6 +306,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 			}
 		}
 	}
+	c.tipUpdate()
 	var shifted []image.Rectangle
 	if key != c.drawnView {
 		var ok bool
@@ -303,6 +320,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	changed := c.damage
 	c.damage = nil
 	if page {
+		changed = append(changed, c.pageToggleDamage()...)
 		if r := c.pageHoverRect(); r != c.drawnHover {
 			changed = append(changed, c.drawnHover, r)
 			c.drawnHover = r
@@ -336,7 +354,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		}
 	}
 	changed = append(changed, shifted...)
-	if msg := c.statusText(); msg != c.drawnStatus {
+	if msg := c.statusText(); msg != c.drawnStatus && !c.status.Empty() {
 		c.drawStatus(msg)
 		changed = append(changed, c.status)
 	}
@@ -349,7 +367,12 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 
 // drawWhole draws every part in view.
 func (c *Canvas) drawWhole() {
-	fill(c.Image, c.Image.Rect, colorBackground)
+	// Round the page's windows is its black ground.
+	ground := colorBackground
+	if c.chrome != nil {
+		ground = colorScene
+	}
+	fill(c.Image, c.Image.Rect, ground)
 	if c.pageOn() {
 		c.drawnHover = c.pageHoverRect()
 		c.drawnActive = image.Rectangle{}
@@ -368,7 +391,9 @@ func (c *Canvas) drawWhole() {
 		c.repaint(c.content)
 	}
 	c.drawScrollbars()
-	c.drawStatus(c.statusText())
+	if !c.status.Empty() {
+		c.drawStatus(c.statusText())
+	}
 	if c.sceneOn {
 		c.drawScene()
 	}
@@ -543,7 +568,13 @@ func (c *Canvas) dialSprites(out []panelatlas.Sprite, cell int, x, y float64) []
 func (c *Canvas) drawScrollbars() {
 	cw, ch := c.contentSize()
 	view := c.rack.Size()
-	w := max(1, int(4*c.baseScale))
+	if c.chrome != nil {
+		if ch > view.Y {
+			c.drawPageScrollbar(ch)
+		}
+		return
+	}
+	w := c.scrollbarWidth()
 	if ch > view.Y {
 		pos, length := barOf(int(c.offset[1]), view.Y, ch, view.Y)
 		fill(c.Image, image.Rect(c.rack.Max.X-w, c.rack.Min.Y+pos, c.rack.Max.X, c.rack.Min.Y+pos+length), colorScrollbar)
@@ -552,6 +583,60 @@ func (c *Canvas) drawScrollbars() {
 		pos, length := barOf(int(c.offset[0]), view.X, cw, view.X)
 		fill(c.Image, image.Rect(c.rack.Min.X+pos, c.rack.Max.Y-w, c.rack.Min.X+pos+length, c.rack.Max.Y), colorScrollbar)
 	}
+}
+
+// The page's panel scrollbar, as Brave draws its own: a light track, an
+// arrow at each end and a round-ended grey thumb.
+var (
+	colorPageScrollTrack = color.RGBA{R: 0xfc, G: 0xfc, B: 0xfc, A: 0xff}
+	colorPageScrollThumb = color.RGBA{R: 0x8b, G: 0x8b, B: 0x8b, A: 0xff}
+)
+
+// pageScrollbar is the page's panel scrollbar's width in CSS pixels.
+const pageScrollbar = 15
+
+// scrollbarWidth is the panel scrollbar's width in device pixels: the
+// page's beside a panel in a window, a thin bar over a rack on its own.
+func (c *Canvas) scrollbarWidth() int {
+	if c.chrome != nil {
+		return max(1, int(math.Round(pageScrollbar*c.baseScale)))
+	}
+	return max(1, int(4*c.baseScale))
+}
+
+// pageScrollbarRect is the page's scrollbar's place at the panel's right.
+func (c *Canvas) pageScrollbarRect() image.Rectangle {
+	return image.Rect(c.rack.Max.X-c.scrollbarWidth(), c.rack.Min.Y, c.rack.Max.X, c.rack.Max.Y)
+}
+
+// drawPageScrollbar draws the page's scrollbar over content ch pixels tall.
+func (c *Canvas) drawPageScrollbar(ch int) {
+	r := c.pageScrollbarRect()
+	fill(c.Image, r, colorPageScrollTrack)
+	k := c.baseScale
+	btn := r.Dx() // the arrows' squares
+	cx := float64(r.Min.X+r.Max.X) / 2
+	arrow := func(tipY, baseY float64) {
+		tri := [3][2]float64{{cx, tipY}, {cx - 4.5*k, baseY}, {cx + 4.5*k, baseY}}
+		box := image.Rect(int(cx-5*k), int(min(tipY, baseY))-1, int(cx+5*k)+1, int(max(tipY, baseY))+1)
+		for y := box.Min.Y; y < box.Max.Y; y++ {
+			for x := box.Min.X; x < box.Max.X; x++ {
+				if inTriangle(float64(x)+0.5, float64(y)+0.5, tri) {
+					fill(c.Image, image.Rect(x, y, x+1, y+1), colorPageScrollThumb)
+				}
+			}
+		}
+	}
+	arrow(float64(r.Min.Y)+5.5*k, float64(r.Min.Y)+10.5*k)
+	arrow(float64(r.Max.Y)-5.5*k, float64(r.Max.Y)-10.5*k)
+	track := image.Rect(r.Min.X, r.Min.Y+btn, r.Max.X, r.Max.Y-btn)
+	if track.Dy() <= 0 {
+		return
+	}
+	pos, length := barOf(int(c.offset[1]), c.rack.Dy(), ch, track.Dy())
+	in := int(math.Round(3 * k))
+	thumb := image.Rect(r.Min.X+in, track.Min.Y+pos+in, r.Max.X-in, track.Min.Y+pos+length-in)
+	roundBox(c.Image, thumb, float64(thumb.Dx())/2, func(float64) color.RGBA { return colorPageScrollThumb }, r)
 }
 
 // barOf is a scrollbar's thumb: where in a track of track pixels, and how

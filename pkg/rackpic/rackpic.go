@@ -124,6 +124,8 @@ type Item struct {
 	// Clear, "led ID" a model readout's display, "mro" the rest of its
 	// readout line, and "btn ID" the ↻ beside a readout that measures again.
 	Mark string `json:"m,omitempty"`
+	// Title is the element's title, the tooltip the page shows over it.
+	Title string `json:"ti,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.
@@ -294,4 +296,12 @@ func ParseCanvases(s string) (*Canvases, error) {
 		return nil, errors.New(c.Err)
 	}
 	return &c, nil
+}
+
+// TitleOnly reports whether the item shows nothing and is there only for
+// the tooltip over its box.
+func (it *Item) TitleOnly() bool {
+	return it != nil && it.Title != "" && it.Fill == nil && it.Border == nil && it.Round == 0 &&
+		it.Gradient == nil && it.CornerRadius == 0 && it.BorderBottom == nil && it.Highlight == nil &&
+		it.Text == "" && it.FontFace == "" && len(it.Ticks) == 0 && it.Canvas == 0 && it.Angle == nil && it.Mark == ""
 }

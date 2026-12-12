@@ -171,6 +171,8 @@
       t = t.replace(/\u00a0/g, " ").replace(/\s+$/, "");
       var on = e.querySelector(".dmd-on");
       if (on) dmdInk = rgb(getComputedStyle(on).fill);
+      var off = e.querySelector(".dmd-off");
+      if (dmdInk < 0 && off) dmdInk = rgb(getComputedStyle(off).fill);
       // A dormant cell's display dims its lit dots to nothing (panel.css
       // .dormant .dmd .dmd-on): it shows no words.
       if (on && parseFloat(getComputedStyle(on).opacity) < 0.5) t = "";
@@ -217,6 +219,9 @@
       }
     }
 
+    // A dot-matrix display that says nothing still shows its unlit dots.
+    if (!it.t && it.dn > 0 && dmdInk >= 0) { it.ff = "dmd"; it.f = dmdInk; any = true; }
+
     // A canvas is a picture of its own: the item says where it is, and
     // R.canvases samples it at the size a front end asks for.
     if (e.tagName === "CANVAS") { it.cv = 1; any = true; }
@@ -227,6 +232,8 @@
     }
     var m = mark(e);
     if (m) { it.m = m; any = true; }
+    // The tooltip the browser shows over the element.
+    if (e.title) { it.ti = e.title.slice(0, 1200); any = true; }
     return any ? it : null;
   }
 

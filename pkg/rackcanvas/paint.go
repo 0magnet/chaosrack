@@ -243,3 +243,20 @@ func imageOfScene(m *rackpic.Image) *image.RGBA {
 	}
 	return dst
 }
+
+// fillCover lays c over the box from x0, y0 to x1, y1 in fractions of a
+// pixel, each pixel in the share of it the box covers, as a browser draws
+// a small square off the pixel grid.
+func fillCover(img *image.RGBA, x0, y0, x1, y1 float64, c color.RGBA, clip image.Rectangle) {
+	box := image.Rect(int(math.Floor(x0)), int(math.Floor(y0)), int(math.Ceil(x1)), int(math.Ceil(y1))).Intersect(clip).Intersect(img.Rect)
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		cy := min(y1, float64(y+1)) - max(y0, float64(y))
+		for x := box.Min.X; x < box.Max.X; x++ {
+			cover := cy * (min(x1, float64(x+1)) - max(x0, float64(x)))
+			if cover <= 0 {
+				continue
+			}
+			blend(img, image.Rect(x, y, x+1, y+1), color.RGBA{c.R, c.G, c.B, uint8(math.Round(float64(c.A) * min(1, cover)))})
+		}
+	}
+}
