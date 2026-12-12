@@ -64,18 +64,24 @@ ones say by what.
 | 3 | Labels: raw control ids on the Visual module's switches, no "scrn", LYAP and HZ, the Console's names covered by their switches, Timing's labels missing, Loudness's displays over the lufs dial | closed: the page look, labels printed after the switch their element holds |
 | 4 | No Radio bay: the catalog was captured on 2026-11-24 | closed: captured again |
 | 5 | A bank's dormant cells (the page leaves them dark) showed the spectrogram's and water's controls, live | closed: the capture skips controls in a dormant cell and unlit dot-matrix words |
-| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | partly: a window's tab draws the scene on black (`rackhost.SceneBackgroundSet`) and stretches it smoothly; the lines are still half the pane's pixels until the GPU model view |
-| 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | open: phase 4 (docking and floating) |
-| 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | open |
-| 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | open: phase 3 |
+| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | partly: the native window and chaosrack-gio in the browser draw the scene on black (`rackhost.SceneBackgroundSet`) and stretch it smoothly; the lines are still half the pane's pixels until the GPU model view |
+| 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | open: panel chrome and windows: winbox-go Gio port |
+| 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | closed: the page's own WOFF2 (pkg/panelfonts) read with tdewolff/font; DSEG7 with its glow, B612 Mono with the page's letter spacing, dot-matrix displays dot by dot with the unlit dots faint |
+| 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | open: panel chrome and windows: winbox-go Gio port |
 | 10 | Features meter blank: no native data | open |
 | 11 | Custom equations: the page types them in a window of its own | partly: T opens them in turn on the status line |
 | 12 | Knob faces: the page's radial gradient, border and shadows | closed: drawn from the page's `.knob` style by panelatlas.Round, in each knob's body color |
 | 13 | Module names and labels in lower case where the page prints capitals; cell labels (Knob, LED, gate, the Features band names) printed across where the page writes them down, letter under letter; a bank's name under its plate | closed: the capture applies text-transform and records upright vertical writing, a word in a tall box is written down it, bare words go over the boxes |
+| 14 | The model could not be turned or zoomed: a drag on the model pane did nothing | closed: rackhost's `SceneAct` turns it as the page's trackball does (0.01 rad a pixel about the screen's axes, a roll from the rim) and the View knobs follow; the wheel zooms |
+| 15 | Scrolling the panel felt stuck: the wheel stepped whichever knob was under it, every scroll redrew the whole panel (41 to 80 ms in the browser), and one notch moved a fixed step | closed: the wheel steps a knob only when over one, as the page does, and otherwise scrolls by the distance the browser reports; a scroll moves the drawn pixels and paints only the strip uncovered. The browser's one thread is still busy with the scene's CPU raster, which the GPU model view removes |
+| 16 | Plates: flat fills and frames where the page shades each module top to bottom with rounded corners, a lit top edge and a rule under its name | closed: the capture records the gradient, radius, highlight and rule (rackpic.Item) |
+| 17 | The ↺ reset marks beside each display missing (no face here has the glyph) | closed: drawn as an arc and a head |
+| 18 | Module names sit at the plate's left edge, where the page pads them 8 CSS pixels in | open: the capture does not record padding |
+| 19 | The page's Chakra Petch is its Thai subset, so the page's titles fall back to the browser's sans-serif; here they fall back to the Go font | open: a page fix (ship Chakra Petch's Latin subset) |
 
 Next is the GPU model view (phase 3 below), which closes the rest of gap 6
-and is the largest item. Gap 8 needs the page's woff2 faces turned into
-something Go's opentype reads (TTF or OTF), and gap 9 an info pane.
+and frees the browser's thread for gap 15. Gaps 7 and 9 wait on the
+winbox-go Gio port.
 
 ## Inventory
 
