@@ -72,12 +72,37 @@ type Item struct {
 	Border *int `json:"o,omitempty"`
 	// Round is a box with fully rounded corners: a disc.
 	Round int `json:"r,omitempty"`
+	// Gradient is a background shaded from its first color at the top to
+	// its second at the bottom, which Fill stands in for where it is not
+	// drawn.
+	Gradient []int `json:"g,omitempty"`
+	// CornerRadius rounds the corners of a box that is not a disc.
+	CornerRadius float64 `json:"rr,omitempty"`
+	// BorderBottom is a rule along the bottom of a box with no other border.
+	BorderBottom *int `json:"ob,omitempty"`
+	// Highlight is a line a pixel high lit inside the box's top edge.
+	Highlight *int `json:"hi,omitempty"`
 	// Text, in Ink, aligned "" (left), "r" or "c"; Vertical stacks it one
 	// letter under another, as the P-unit's legend is printed.
 	Text     string `json:"t,omitempty"`
 	Ink      *int   `json:"f,omitempty"`
 	Align    string `json:"al,omitempty"`
 	Vertical int    `json:"v,omitempty"`
+	// FontFace is what the text is printed in: "dseg" (the LEDs' seven
+	// segments), "chakra" (Chakra Petch), "b612" (B612 Mono), "dmd" (a
+	// dot-matrix display's dots), or "" for the browser's own. FontSize is
+	// its size and LetterSpacing the space after each letter, in the
+	// panel's pixels; FontBold marks a weight of 600 or more, and TextGlow
+	// the color of a glow round the letters.
+	FontFace      string  `json:"ff,omitempty"`
+	FontSize      float64 `json:"fs,omitempty"`
+	FontBold      int     `json:"fw,omitempty"`
+	LetterSpacing float64 `json:"ls,omitempty"`
+	TextGlow      *int    `json:"tg,omitempty"`
+	// DotPitch is a dot-matrix display's dot pitch in the panel's pixels,
+	// and DotChars how many characters it holds, lit or not.
+	DotPitch float64 `json:"dp,omitempty"`
+	DotChars int     `json:"dn,omitempty"`
 	// Ticks are marks round a dial: [period, width, color] each, a mark
 	// every period degrees clockwise from straight up, running in from the
 	// rim to Inner of the radius.

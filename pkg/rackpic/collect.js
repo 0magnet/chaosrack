@@ -140,6 +140,20 @@
       var bo = rgb(cs.borderTopColor);
       if (bo >= 0 && bo !== bg) { it.o = bo; any = true; }
     }
+    // The rest of a box's look, in the picture's pixels (u of them a CSS
+    // pixel of the element): a background shaded top to bottom, rounded
+    // corners, a rule along the bottom only, and a lit top edge inside.
+    var u = e.offsetWidth ? b[2] / e.offsetWidth : 1 / cssScale();
+    var lg = /^linear-gradient\((rgba?\([^)]+\)), (rgba?\([^)]+\))\)$/.exec(img);
+    if (lg && rgb(lg[1]) >= 0 && rgb(lg[2]) >= 0) { it.g = [rgb(lg[1]), rgb(lg[2])]; any = true; }
+    var rad = parseFloat(cs.borderTopLeftRadius);
+    if (!it.r && rad >= 1) it.rr = round1(rad * u);
+    if (parseFloat(cs.borderBottomWidth) >= 1 && cs.borderBottomStyle !== "none" && !(parseFloat(cs.borderTopWidth) >= 1)) {
+      var ob = rgb(cs.borderBottomColor);
+      if (ob >= 0) { it.ob = ob; any = true; }
+    }
+    var hi = /(rgba?\([^)]+\)) 0px 1px 0px 0px inset/.exec(cs.boxShadow || "");
+    if (hi && rgb(hi[1]) >= 0) { it.hi = rgb(hi[1]); any = true; }
 
     var t = textOf(e);
     // DSEG7, the LED displays' face, spells an unlit digit "!".
@@ -161,6 +175,14 @@
       // .dormant .dmd .dmd-on): it shows no words.
       if (on && parseFloat(getComputedStyle(on).opacity) < 0.5) t = "";
       if (e.classList.contains("dmdv")) it.v = 1;
+      // The display's size: its dots' pitch in the picture's pixels, and
+      // how many characters it holds.
+      if (svg) {
+        var sb = svg.getBoundingClientRect();
+        var dp = it.v ? sb.width / k / 5 : sb.height / k / 7;
+        if (dp > 0) it.dp = Math.round(dp * 100) / 100;
+        it.dn = nch > 0 ? nch : t.length;
+      }
     }
     if (t) {
       // As the page prints it: a module's name is in capitals by its style.
@@ -174,6 +196,18 @@
         if (/^vertical/.test(cs.writingMode) && cs.textOrientation === "upright") it.v = 1;
         if (cs.textAlign === "right" || cs.textAlign === "end") it.al = "r";
         else if (cs.textAlign === "center") it.al = "c";
+        // The face it is printed in, as a front end has them: the LEDs'
+        // seven segments, the panel's Chakra Petch and B612 Mono, and the
+        // dot-matrix displays' dots.
+        var fam = cs.fontFamily;
+        var ff = dmdInk >= 0 || e.classList.contains("dmdwin") ? "dmd" : /DSEG/.test(fam) ? "dseg" : /Chakra/.test(fam) ? "chakra" : /B612/.test(fam) ? "b612" : "";
+        if (ff) it.ff = ff;
+        it.fs = round1(parseFloat(cs.fontSize) * u);
+        if (parseInt(cs.fontWeight, 10) >= 600) it.fw = 1;
+        var ls = parseFloat(cs.letterSpacing);
+        if (ls > 0) it.ls = round1(ls * u);
+        var tg = /(rgba?\([^)]+\)) 0px 0px ([\d.]+)px/.exec(cs.textShadow || "");
+        if (tg && parseFloat(tg[2]) > 0 && rgb(tg[1]) >= 0) it.tg = rgb(tg[1]);
         any = true;
       }
     }
