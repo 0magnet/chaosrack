@@ -21,6 +21,7 @@ import (
 var (
 	catalogServer = fs.String("catalog-server", "http://127.0.0.1:8080", "catalog: the chaosrack server whose page to capture")
 	catalogOut    = fs.String("catalog-out", "pkg/rackcatalog/catalog.json.gz", "catalog: where to write the capture")
+	catalogWait   = fs.Duration("catalog-call-timeout", 2*time.Minute, "catalog: how long one call waits for the page, which builds a heavy model's bank slowly")
 )
 
 // runCatalog captures the rack from a page — its modules, its controls and
@@ -40,6 +41,7 @@ func runCatalog() {
 		fail("catalog: reaching the rack at %s: %v (is its page open?)", *catalogServer, err)
 	}
 	defer c.Close() //nolint:errcheck // on the way out
+	c.CallTimeout = *catalogWait
 	mods, perRow, err := c.Modules()
 	if err != nil {
 		fail("catalog: modules: %v", err)

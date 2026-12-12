@@ -20,6 +20,9 @@ type Client struct {
 	next    int64
 	waiting map[int64]chan Response
 	err     error // why the line went, once it has
+	// CallTimeout is how long a call waits for the page, callTimeout when
+	// zero. A capture that makes the page build a heavy model waits longer.
+	CallTimeout time.Duration
 	// Via names the transport, for the panel to say which it is on.
 	Via string
 }
@@ -82,6 +85,10 @@ func (cl *Client) call(op string, args, out any) error {
 	id := cl.next
 	cl.waiting[id] = ch
 	cl.mu.Unlock()
+	wait := cl.CallTimeout
+	if wait <= 0 {
+		wait = callTimeout
+	}
 	if err := cl.c.Write(encode(Request{ID: id, Op: op, Args: raw})); err != nil {
 		cl.mu.Lock()
 		delete(cl.waiting, id)
@@ -97,11 +104,11 @@ func (cl *Client) call(op string, args, out any) error {
 			return nil
 		}
 		return json.Unmarshal(r.OK, out)
-	case <-time.After(callTimeout):
+	case <-time.After(wait):
 		cl.mu.Lock()
 		delete(cl.waiting, id)
 		cl.mu.Unlock()
-		return fmt.Errorf("the page did not answer %s in %s", op, callTimeout)
+		return fmt.Errorf("the page did not answer %s in %s", op, wait)
 	}
 }
 

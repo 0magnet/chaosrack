@@ -236,3 +236,27 @@ func TestASceneActCrossesTheLink(t *testing.T) {
 		t.Fatalf("scene act: %v, the page saw %v", err, f.acts)
 	}
 }
+
+// A call waits CallTimeout for a page that does not answer, and says so.
+func TestACallWaitsItsTimeout(t *testing.T) {
+	a, b := net.Pipe()
+	go func() {
+		c := LineConn(a)
+		for {
+			if _, err := c.Read(); err != nil {
+				return
+			}
+		}
+	}()
+	cl := NewClient(LineConn(b), "pipe")
+	defer cl.Close() //nolint:errcheck // teardown
+	cl.CallTimeout = 50 * time.Millisecond
+	start := time.Now()
+	_, err := cl.Controls()
+	if err == nil || !strings.Contains(err.Error(), "50ms") {
+		t.Fatalf("a silent page answered %v", err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Errorf("the call waited %v", took)
+	}
+}
