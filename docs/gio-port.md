@@ -41,6 +41,42 @@ that changed, so gioterm and x11term upload only those. Ctrl+C reaches
 websh as in any command: the rack, its sound and the surface stop and the
 prompt comes back.
 
+pkg/rackcanvas has two looks. The page look, the default, paints the
+page's own picture (`Picture`) item by item where the page has it: boxes,
+discs, shaded knob bodies, ticks, pointers, vertical legends, displays, the
+screens, keys and pads, scaled so the rack is as wide as the window, as the
+page scales its panel. Items are indexed by band, so a frame repaints only
+the items over what changed. A press finds the control under it from the
+picture's boxes. The cell look (L) is the controlsurface layout drawn from
+the atlas. The picture comes from the catalog, so the native rack looks
+like the page the catalog was captured from (`make catalog`).
+
+## Parity gaps
+
+Found by running the page (headless Brave) and `chaosrack x11` (Xvfb) side
+by side at 1564x863 on 2026-12-11, ranked by how visible each is. Closed
+ones say by what.
+
+| # | Gap | State |
+|---|---|---|
+| 1 | The rack drew its own layout of atlas dials at a small fixed scale, centered, where the page fills the window | closed: the page look, zoom fitted to the window (0 fits again) |
+| 2 | A cell's anatomy: no vertical legends, readouts over the knobs, ↺ resets, + 0 − step buttons, mod knob and readout under each P-unit, knob ticks; the model selector a plain knob, not the category ring | closed: the page look draws the page's own items |
+| 3 | Labels: raw control ids on the Visual module's switches, no "scrn", LYAP and HZ, the Console's names covered by their switches, Timing's labels missing, Loudness's displays over the lufs dial | closed: the page look, labels printed after the switch their element holds |
+| 4 | No Radio bay: the catalog was captured on 2026-11-24 | closed: captured again |
+| 5 | A bank's dormant cells (the page leaves them dark) showed the spectrogram's and water's controls, live | closed: the capture skips controls in a dormant cell and unlit dot-matrix words |
+| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | partly: a window's tab draws the scene on black (`rackhost.SceneBackgroundSet`) and stretches it smoothly; the lines are still half the pane's pixels until the GPU model view |
+| 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | open: phase 4 (docking and floating) |
+| 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | open |
+| 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | open: phase 3 |
+| 10 | Features meter blank: no native data | open |
+| 11 | Custom equations: the page types them in a window of its own | partly: T opens them in turn on the status line |
+| 12 | Knob faces: the page's radial gradient, border and shadows | closed: drawn from the page's `.knob` style by panelatlas.Round, in each knob's body color |
+| 13 | Module names and labels in lower case where the page prints capitals; cell labels (Knob, LED, gate, the Features band names) printed across where the page writes them down, letter under letter; a bank's name under its plate | closed: the capture applies text-transform and records upright vertical writing, a word in a tall box is written down it, bare words go over the boxes |
+
+Next is the GPU model view (phase 3 below), which closes the rest of gap 6
+and is the largest item. Gap 8 needs the page's woff2 faces turned into
+something Go's opentype reads (TTF or OTF), and gap 9 an info pane.
+
 ## Inventory
 
 "Model" says whether rackhost and racktui already have the part in pure Go.
