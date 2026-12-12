@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/0magnet/chaosrack/commands"
+	"github.com/0magnet/chaosrack/gio/giochrome"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
@@ -26,6 +27,8 @@ const windowGreeting = "Type chaosrack to run the rack in this tab. Ctrl+C stops
 // main is the window in a browser: Gio draws it on a WebGL canvas, and each
 // tab runs websh in this process with no pty (tabshell).
 func main() {
+	// The rack's panel, Info and equations in windows, as the page has them.
+	rackcanvas.ChromeOpenerSet(giochrome.Open)
 	err := gioterm.Run(glterm.Options{
 		Title: "chaosrack",
 		RunStream: func(t *glterm.TabStream, sig <-chan os.Signal) int {

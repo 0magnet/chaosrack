@@ -1,0 +1,448 @@
+//go:build (cgo && unix) || js
+
+// Package giochrome is the rack's windows in the Gio window, drawn with
+// winbox-go's Gio renderer over the rack pkg/rackcanvas draws on the CPU:
+// the "chaosrack controls" window the panel sits in, docked to the bottom
+// as the page opens it, and the Info and equation windows the page opens
+// with winbox. The panel's window has a see-through body, so the rack
+// drawn under it shows and takes the pointer there.
+package giochrome
+
+import (
+	"image"
+	"image/color"
+	"strings"
+	"sync"
+
+	"github.com/0magnet/gio/font"
+	"github.com/0magnet/gio/io/event"
+	"github.com/0magnet/gio/io/key"
+	"github.com/0magnet/gio/layout"
+	"github.com/0magnet/gio/op"
+	"github.com/0magnet/gio/op/clip"
+	"github.com/0magnet/gio/op/paint"
+	"github.com/0magnet/gio/unit"
+	"github.com/0magnet/gio/widget"
+	"github.com/0magnet/gio/widget/material"
+	"github.com/0magnet/progterm/gioterm"
+	"github.com/0magnet/progterm/glterm"
+	winboxgio "github.com/0magnet/winbox-go/gio"
+	"github.com/0magnet/winbox-go/wm"
+
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
+	"github.com/0magnet/chaosrack/pkg/racktui"
+)
+
+// The page's colors for these windows (pkg/attractor rackoverlay_js.go and
+// panel.css .info-body, .eqview).
+var (
+	colorPanelBar   = color.NRGBA{R: 0x00, G: 0x66, B: 0xff, A: 0xff}
+	colorInfoBody   = color.NRGBA{R: 0x0d, G: 0x10, B: 0x13, A: 0xff}
+	colorInfoText   = color.NRGBA{R: 0xcf, G: 0xd6, B: 0xdd, A: 0xff}
+	colorInfoHead   = color.NRGBA{R: 0x9f, G: 0xd0, B: 0xff, A: 0xff}
+	colorEqLabel    = color.NRGBA{R: 0x88, G: 0xcc, B: 0xff, A: 0xff}
+	colorEqField    = color.NRGBA{R: 0x0a, G: 0x14, B: 0x20, A: 0xff}
+	colorEqBorder   = color.NRGBA{R: 0x33, G: 0x44, B: 0x55, A: 0xff}
+	colorEqText     = color.NRGBA{R: 0xcc, G: 0xdd, B: 0xee, A: 0xff}
+	colorEqSelected = color.NRGBA{R: 0x33, G: 0x55, B: 0x88, A: 0xff}
+)
+
+// The panel's window: its bar as tall as the page's, and the share of the
+// window it takes docked at the bottom, as the page opens.
+const (
+	panelHeader    = 20.0
+	panelDockShare = 53.5
+)
+
+// Chrome is the windows over one tab's rack.
+type Chrome struct {
+	ts     tabSurface
+	events chan rackcanvas.ChromeEvent
+
+	mu    sync.Mutex
+	desk  *winboxgio.Desktop
+	panel *winboxgio.Window
+	scale float64 // device pixels a Dp, at the last frame
+	// What the rack was last told the areas are, in device pixels.
+	scene, body image.Rectangle
+	// Work from the rack's goroutine for the next frame.
+	pending []func(gtx layout.Context)
+
+	info     *winboxgio.Window
+	infoPage racktui.ManualPage
+	infoList widget.List
+
+	equation *winboxgio.Window
+	eqLines  []rackcanvas.EquationLine
+	eqEdits  []*widget.Editor
+	eqList   widget.List
+	keysBack bool // an editor had the keys: give them back to the terminal
+}
+
+// Open is the chrome for the rack on ts. Give it to rackcanvas.ChromeOpenerSet.
+func Open(ts *glterm.TabSurface) rackcanvas.Chrome { return open(ts) }
+
+// tabSurface is what the chrome needs of a glterm.TabSurface.
+type tabSurface interface {
+	Size() (image.Point, float32)
+	LayerSet(layer any)
+	Redraw()
+}
+
+// open is Open on any tab surface.
+func open(ts tabSurface) *Chrome {
+	size, scale := ts.Size()
+	if scale <= 0 {
+		scale = 1
+	}
+	c := &Chrome{ts: ts, events: make(chan rackcanvas.ChromeEvent, 16), scale: float64(scale)}
+	c.desk = winboxgio.NewDesktop(float64(size.X)/c.scale, float64(size.Y)/c.scale)
+	c.desk.Theme.Shaper = shaper()
+	c.panelOpen()
+	ts.LayerSet(gioterm.SurfaceLayer(c.layout))
+	return c
+}
+
+// panelOpen opens the controls' window, docked to the bottom, with the
+// page's bar: its title, then DOCK and the edges, float, hide and full.
+func (c *Chrome) panelOpen() {
+	var w *winboxgio.Window
+	dockTo := func(e wm.Edge) func() {
+		return func() {
+			if e == wm.EdgeNone {
+				w.Undock()
+				return
+			}
+			w.Dock(e, wm.Unit{})
+		}
+	}
+	lit := func(e wm.Edge) func() bool { return func() bool { return w.Docked() == e && !w.Min } }
+	w = c.desk.Open(&winboxgio.Options{
+		Options: wm.Options{
+			Title:     "chaosrack controls",
+			Header:    panelHeader,
+			Border:    0,
+			Dock:      wm.EdgeBottom,
+			DockSize:  wm.Pct(panelDockShare),
+			X:         wm.Pct(10),
+			Y:         wm.Pct(30),
+			Width:     wm.Pct(80),
+			Height:    wm.Pct(60),
+			MinWidth:  wm.Px(240),
+			MinHeight: wm.Px(120),
+			Class:     []string{"no-min", "no-max", "no-full", "no-close", "no-dock"},
+		},
+		Background:     colorPanelBar,
+		BodySeeThrough: true,
+		TitleSize:      13,
+		HeaderButtons: []winboxgio.HeaderButton{
+			{Label: "DOCK", Size: 10, Spacing: 1, Faint: true},
+			{Label: "↑", OnPress: dockTo(wm.EdgeTop), Lit: lit(wm.EdgeTop)},
+			{Label: "↓", OnPress: dockTo(wm.EdgeBottom), Lit: lit(wm.EdgeBottom)},
+			{Label: "←", OnPress: dockTo(wm.EdgeLeft), Lit: lit(wm.EdgeLeft)},
+			{Label: "→", OnPress: dockTo(wm.EdgeRight), Lit: lit(wm.EdgeRight)},
+			{Icon: wm.PartMax, OnPress: dockTo(wm.EdgeNone), Lit: lit(wm.EdgeNone)},
+			{Label: "–", Size: 15, OnPress: func() { panelHide(w) }},
+			{Label: "□", Size: 15, OnPress: func() { panelFull(w) }},
+		},
+	})
+	c.panel = w
+}
+
+// panelHide minimizes the panel to its bar, or brings it back.
+func panelHide(w *winboxgio.Window) {
+	if w.Min {
+		w.Restore()
+		return
+	}
+	w.Minimize()
+}
+
+// panelFull gives the panel the whole tab, or puts it back.
+func panelFull(w *winboxgio.Window) {
+	if w.Max {
+		w.Restore()
+		return
+	}
+	w.Maximize()
+}
+
+// Areas is rackcanvas.Chrome's: the model in the room the docked panel
+// leaves, the panel in its window's body.
+func (c *Chrome) Areas(image.Point) (scene, panel image.Rectangle) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.areasNow()
+}
+
+// areasNow are the areas as the windows are now. Called with mu held.
+func (c *Chrome) areasNow() (scene, panel image.Rectangle) {
+	m := c.desk.Manager
+	scene = pxRect(m.ContentBox(), c.scale)
+	if p := c.panel; p != nil && !p.Min && !p.Hidden {
+		panel = pxRect(p.Body(), c.scale)
+	}
+	return scene, panel
+}
+
+// Events is rackcanvas.Chrome's.
+func (c *Chrome) Events() <-chan rackcanvas.ChromeEvent { return c.events }
+
+// send gives the rack e, or drops it when the rack is behind; a later frame
+// says the same.
+func (c *Chrome) send(e rackcanvas.ChromeEvent) {
+	select {
+	case c.events <- e:
+	default:
+	}
+}
+
+// later queues f for the next frame and asks for one.
+func (c *Chrome) later(f func(gtx layout.Context)) {
+	c.mu.Lock()
+	c.pending = append(c.pending, f)
+	c.mu.Unlock()
+	c.ts.Redraw()
+}
+
+// InfoShow is rackcanvas.Chrome's.
+func (c *Chrome) InfoShow(page racktui.ManualPage) {
+	c.later(func(gtx layout.Context) {
+		c.infoPage = page
+		title := page.Model
+		if title == "" {
+			title = page.Title
+		}
+		if c.info != nil && !c.info.Closed() {
+			c.info.SetTitle(title)
+			return
+		}
+		c.infoList.Axis = layout.Vertical
+		c.info = c.desk.Open(&winboxgio.Options{
+			Options: wm.Options{
+				Title: title, X: wm.Px(20), Y: wm.Px(70), Width: wm.Px(520), Height: wm.Px(460),
+				MinWidth: wm.Px(260), MinHeight: wm.Px(140),
+				Class: []string{"no-dock"},
+				OnClose: func(*wm.Window, bool) bool {
+					c.send(rackcanvas.ChromeEvent{ID: "show-info", Value: "0"})
+					return false
+				},
+			},
+			BodyColor: colorInfoBody,
+			Content:   c.infoLayout,
+		})
+	})
+}
+
+// InfoHide is rackcanvas.Chrome's.
+func (c *Chrome) InfoHide() {
+	c.later(func(gtx layout.Context) {
+		if w := c.info; w != nil {
+			c.info = nil
+			w.OnClose = nil
+			w.Close(true)
+		}
+	})
+}
+
+// infoLayout is the Info window's body: the model's description, then the
+// bay's manual, as the page's .info-body sets them.
+func (c *Chrome) infoLayout(gtx layout.Context) layout.Dimensions {
+	th := c.desk.Theme
+	type para struct {
+		text string
+		head bool
+	}
+	var paras []para
+	pg := c.infoPage
+	for _, p := range strings.Split(pg.ModelText, "\n") {
+		if strings.TrimSpace(p) != "" {
+			paras = append(paras, para{text: p})
+		}
+	}
+	for _, m := range pg.Mods {
+		paras = append(paras, para{text: strings.ToUpper(m.Name), head: true})
+		if m.About != "" {
+			paras = append(paras, para{text: m.About})
+		}
+	}
+	inset := layout.Inset{Top: 10, Bottom: 10, Left: 14, Right: 14}
+	return inset.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return material.List(th, &c.infoList).Layout(gtx, len(paras), func(gtx layout.Context, i int) layout.Dimensions {
+			p := paras[i]
+			lbl := material.Label(th, unit.Sp(13), p.text)
+			lbl.Color = colorInfoText
+			lbl.Font = font.Font{Typeface: faceB612}
+			lbl.LineHeightScale = 1.6
+			top := unit.Dp(0)
+			if p.head {
+				lbl.TextSize = 12
+				lbl.Color = colorInfoHead
+				top = 14
+			}
+			return layout.Inset{Top: top, Bottom: 8}.Layout(gtx, lbl.Layout)
+		})
+	})
+}
+
+// EquationShow is rackcanvas.Chrome's.
+func (c *Chrome) EquationShow(lines []rackcanvas.EquationLine) {
+	c.later(func(gtx layout.Context) {
+		c.equationSet(gtx, lines)
+		if c.equation != nil && !c.equation.Closed() {
+			return
+		}
+		c.eqList.Axis = layout.Vertical
+		c.equation = c.desk.Open(&winboxgio.Options{
+			Options: wm.Options{
+				Title: "Equation", X: wm.Px(24), Y: wm.Px(24), Width: wm.Px(330), Height: wm.Px(180),
+				MinWidth: wm.Px(220), MinHeight: wm.Px(110),
+				Class: []string{"no-full", "no-dock"},
+			},
+			BodyColor: colorInfoBody,
+			Content:   c.equationLayout,
+		})
+	})
+}
+
+// EquationHide is rackcanvas.Chrome's.
+func (c *Chrome) EquationHide() {
+	c.later(func(gtx layout.Context) {
+		if w := c.equation; w != nil {
+			c.equation = nil
+			w.Close(true)
+			c.keysBack = true
+		}
+	})
+}
+
+// equationSet takes the lines the rack has now. A line being typed in keeps
+// what was typed.
+func (c *Chrome) equationSet(gtx layout.Context, lines []rackcanvas.EquationLine) {
+	edits := make([]*widget.Editor, len(lines))
+	for i, l := range lines {
+		var e *widget.Editor
+		for j, old := range c.eqLines {
+			if old.ID == l.ID {
+				e = c.eqEdits[j]
+			}
+		}
+		if e == nil {
+			e = &widget.Editor{SingleLine: true, Submit: true}
+		}
+		if e.Text() != l.Text && !gtx.Focused(e) {
+			e.SetText(l.Text)
+		}
+		edits[i] = e
+	}
+	c.eqLines, c.eqEdits = lines, edits
+}
+
+// layout is the layer gioterm draws over the tab each frame: the windows,
+// and the news for the rack when the panel's area moved.
+func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if s := float64(gtx.Metric.PxPerDp); s > 0 {
+		c.scale = s
+	}
+	pending := c.pending
+	c.pending = nil
+	for _, f := range pending {
+		f(gtx)
+	}
+	if c.info != nil && c.info.Closed() {
+		c.info = nil
+	}
+	if c.equation != nil && c.equation.Closed() {
+		c.equation, c.keysBack = nil, true
+	}
+	c.desk.Layout(gtx)
+
+	// Keys typed into an equation go back to the terminal, and so to the
+	// rack, once its window is left.
+	typing := false
+	for _, e := range c.eqEdits {
+		typing = typing || gtx.Focused(e)
+	}
+	if (typing && (c.equation == nil || !c.equation.Focused)) || (c.keysBack && !typing) {
+		gtx.Execute(key.FocusCmd{Tag: keys})
+	}
+	c.keysBack = false
+
+	if scene, body := c.areasNow(); scene != c.scene || body != c.body {
+		c.scene, c.body = scene, body
+		c.send(rackcanvas.ChromeEvent{})
+	}
+}
+
+// equationLayout is the equation window's body: a line a row, its name in
+// the page's blue and its text in a field. Enter sets the line.
+func (c *Chrome) equationLayout(gtx layout.Context) layout.Dimensions {
+	th := c.desk.Theme
+	for i, e := range c.eqEdits {
+		for {
+			ev, ok := e.Update(gtx)
+			if !ok {
+				break
+			}
+			if _, ok := ev.(widget.SubmitEvent); ok && i < len(c.eqLines) {
+				c.send(rackcanvas.ChromeEvent{ID: c.eqLines[i].ID, Value: e.Text()})
+			}
+		}
+	}
+	inset := layout.UniformInset(8)
+	return inset.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return material.List(th, &c.eqList).Layout(gtx, len(c.eqLines), func(gtx layout.Context, i int) layout.Dimensions {
+			return layout.Inset{Bottom: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return c.equationRow(gtx, i)
+			})
+		})
+	})
+}
+
+// equationRow is line i: its label, then its field.
+func (c *Chrome) equationRow(gtx layout.Context, i int) layout.Dimensions {
+	th := c.desk.Theme
+	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Dp(56)
+			lbl := material.Label(th, unit.Sp(12), c.eqLines[i].Label)
+			lbl.Color = colorEqLabel
+			lbl.Font = font.Font{Typeface: faceB612}
+			return lbl.Layout(gtx)
+		}),
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			return fieldLayout(gtx, func(gtx layout.Context) layout.Dimensions {
+				ed := material.Editor(th, c.eqEdits[i], "")
+				ed.Color = colorEqText
+				ed.SelectionColor = colorEqSelected
+				ed.TextSize = 12
+				ed.Font = font.Font{Typeface: faceB612}
+				return ed.Layout(gtx)
+			})
+		}),
+	)
+}
+
+// fieldLayout draws w in a field as the page's .eqview: a dark ground, a
+// one pixel border and a little padding.
+func fieldLayout(gtx layout.Context, w layout.Widget) layout.Dimensions {
+	pad := layout.Inset{Top: 3, Bottom: 3, Left: 5, Right: 5}
+	m := op.Record(gtx.Ops)
+	d := pad.Layout(gtx, w)
+	call := m.Stop()
+	r := image.Rectangle{Max: d.Size}
+	paint.FillShape(gtx.Ops, colorEqBorder, clip.Rect(r).Op())
+	paint.FillShape(gtx.Ops, colorEqField, clip.Rect(r.Inset(1)).Op())
+	call.Add(gtx.Ops)
+	return d
+}
+
+// Close is rackcanvas.Chrome's: the layer leaves the tab.
+func (c *Chrome) Close() { c.ts.LayerSet(nil) }
+
+// pxRect is r, in Dp, in device pixels at scale.
+func pxRect(r wm.Rect, scale float64) image.Rectangle {
+	return image.Rect(int(r.X*scale+0.5), int(r.Y*scale+0.5), int((r.X+r.W)*scale+0.5), int((r.Y+r.H)*scale+0.5))
+}

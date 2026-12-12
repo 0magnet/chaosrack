@@ -10,8 +10,10 @@ import (
 	"github.com/0magnet/progterm/gioterm"
 
 	"github.com/0magnet/chaosrack/commands"
+	"github.com/0magnet/chaosrack/gio/giochrome"
 	"github.com/0magnet/chaosrack/gio/giopanel"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 )
 
 func main() {
@@ -26,6 +28,8 @@ func main() {
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+	// The rack's panel, Info and equations in windows, as the page has them.
+	rackcanvas.ChromeOpenerSet(giochrome.Open)
 	opt := commands.WindowOptions()
 	opt.Font = font
 	if err := gioterm.Run(opt); err != nil {
