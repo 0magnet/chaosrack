@@ -32,6 +32,10 @@ type Options struct {
 	// StatsOutput, when set, is given a line of JSON frame statistics when
 	// the rack stops: the frames presented, and the time drawing them took.
 	StatsOutput io.Writer
+	// ScenePaneSet, when set, is told the model's pane in the tab's pixels
+	// each time it moves or resizes, for a front end drawing the model
+	// itself over it.
+	ScenePaneSet func(pane image.Rectangle)
 }
 
 // frameGap is the least time between two frames: about 60 a second.
@@ -109,6 +113,7 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 		last     time.Time
 		dirty    = true
 		armed    = true
+		paneTold image.Rectangle
 	)
 	defer func() {
 		if opt.StatsOutput != nil && frames > 0 {
@@ -199,6 +204,10 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 			last = start
 		}
 		want.set(c.SceneSize())
+		if opt.ScenePaneSet != nil && c.scenePane != paneTold {
+			paneTold = c.scenePane
+			opt.ScenePaneSet(paneTold)
+		}
 		screensWanted.set(surf.Picture.Gen, c.ScreenWants())
 		dirty = false
 	}
