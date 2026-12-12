@@ -15,10 +15,12 @@ import (
 
 	"github.com/0magnet/chaosrack/commands"
 	"github.com/0magnet/chaosrack/gio/giochrome"
+	"github.com/0magnet/chaosrack/gio/scenegl"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
-	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
 // windowGreeting is written above a tab's first prompt.
@@ -28,7 +30,7 @@ const windowGreeting = "Type chaosrack to run the rack in this tab. Ctrl+C stops
 // tab runs websh in this process with no pty (tabshell).
 func main() {
 	// The rack's panel, Info and equations in windows, as the page has them.
-	rackcanvas.ChromeOpenerSet(giochrome.Open)
+	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
 	err := gioterm.Run(glterm.Options{
 		Title: "chaosrack",
 		RunStream: func(t *glterm.TabStream, sig <-chan os.Signal) int {
@@ -68,8 +70,15 @@ func rackInTab(ctx context.Context, t *glterm.TabStream) error {
 	}
 	// The page draws its model on black, as the native window does.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
-	return rackcanvas.Run(ctx, ts, r, rackcanvas.Options{
-		Scene:        func(w, h int) (*rackpic.Image, error) { return r.Scene(w, h, 1) },
-		RefreshEvery: r.RefreshEvery(),
+	// The model is drawn on the GPU over the pane, at its full size.
+	sl := scenelayer.New(ts, scenegl.New(), func(w, h int) *sceneframe.Frame {
+		f, _ := r.SceneFrame(w, h) //nolint:errcheck // a model that fails is dark, as on the CPU
+		return f
+	})
+	return sl.RunBeside(ctx, func() error {
+		return rackcanvas.Run(ctx, ts, r, rackcanvas.Options{
+			Scene:        sl.CanvasScene,
+			RefreshEvery: r.RefreshEvery(),
+		})
 	})
 }

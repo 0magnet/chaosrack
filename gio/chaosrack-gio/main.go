@@ -12,8 +12,11 @@ import (
 	"github.com/0magnet/chaosrack/commands"
 	"github.com/0magnet/chaosrack/gio/giochrome"
 	"github.com/0magnet/chaosrack/gio/giopanel"
+	"github.com/0magnet/chaosrack/gio/scenegl"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
+	"github.com/0magnet/chaosrack/pkg/scenelayer"
+	"github.com/0magnet/chaosrack/pkg/server"
 )
 
 func main() {
@@ -29,7 +32,9 @@ func main() {
 	}
 	flag.Parse()
 	// The rack's panel, Info and equations in windows, as the page has them.
-	rackcanvas.ChromeOpenerSet(giochrome.Open)
+	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
+	// The model is drawn on the GPU, over the rack's pane.
+	server.SceneLayerNew = func() scenelayer.Layer { return scenegl.New() }
 	opt := commands.WindowOptions()
 	opt.Font = font
 	if err := gioterm.Run(opt); err != nil {
