@@ -1,3 +1,5 @@
+//go:build (cgo && unix) || js
+
 // Package scenegl draws the model on the GPU with GL ES 3 or WebGL 2, as a
 // layer gioterm paints over the rack's pane (gpu/glimage in the 0magnet
 // Gio fork): the lines pkg/rackhost records at the pane's full size, then
