@@ -9,6 +9,47 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
+// A knob's body is the page's style: lit at its top left, darker at its
+// bottom right, and as round as its box.
+func TestAKnobBodyIsLitFromTheTopLeft(t *testing.T) {
+	k := pageKnobKey{w: 64, h: 64, fill: 0x3a3a3a, border: 0x111111}
+	s, err := knobRound(k, 76.6, 64/76.6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mid := s.Rect.Dx() / 2
+	lit, dark := s.RGBAAt(mid-10, mid-12), s.RGBAAt(mid+14, mid+14)
+	if lit.R <= dark.R+30 {
+		t.Errorf("top left %v, bottom right %v", lit, dark)
+	}
+	if corner := s.RGBAAt(1, 1); corner.A > 40 {
+		t.Errorf("the sprite's corner is %v", corner)
+	}
+}
+
+// A word in a tall narrow box is written down it, one letter under another,
+// as the page writes a cell's label, though the catalog does not mark it
+// vertical.
+func TestATallWordIsWrittenDown(t *testing.T) {
+	c := canvasLookNew(t, true)
+	img := image.NewRGBA(image.Rect(0, 0, 60, 80))
+	c.Image, c.scale = img, 1
+	white := 0xffffff
+	box := image.Rect(20, 10, 30, 70)
+	c.pageText(-1, &rackpic.Item{W: 10, H: 60, Text: "KNOB", Ink: &white}, box, img.Rect)
+	ink := image.Rectangle{}
+	for y := range 80 {
+		for x := range 60 {
+			if img.RGBAAt(x, y).R != 0 {
+				ink = ink.Union(image.Rect(x, y, x+1, y+1))
+			}
+		}
+	}
+	if ink.Empty() || ink.Dy() < 3*ink.Dx() || !ink.In(box.Inset(-2)) {
+		t.Fatalf("the word's ink is %v in the box %v", ink, box)
+	}
+}
+
 // A label whose element holds its switch first is printed after the switch,
 // and one with nothing before it where its box starts.
 func TestALabelStartsAfterItsSwitch(t *testing.T) {

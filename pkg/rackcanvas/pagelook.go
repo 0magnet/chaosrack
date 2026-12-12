@@ -1,20 +1,22 @@
 package rackcanvas
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
 	"math"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/panelatlas"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
 // The page look: the panel drawn as the page draws it. The page's picture
 // (pkg/rackpic) says where every box, disc, word, tick and pointer of the
 // panel is, and they are painted where it says, scaled to the window as the
-// page scales its panel. The cell look (cells.go's layout and the atlas
-// dials) stays a key away, L.
+// page scales its panel. The cell look (controlsurface's layout and the
+// atlas dials) stays a key away, L.
 
 // pageBand is how tall, in the page's pixels, a band of the item index is.
 const pageBand = 64
@@ -44,6 +46,7 @@ const (
 // pageKnobKey is a shaded disc's sprite: its size and colors.
 type pageKnobKey struct {
 	w, h         int
+	scale        float64
 	fill, border int
 }
 
@@ -162,8 +165,10 @@ func (c *Canvas) pageChangedRects(items []int) []image.Rectangle {
 }
 
 // pageRepaint draws everything of the page inside d, in the page's order:
-// the items, the parts among them, the control under the pointer and the
-// text being typed.
+// the items, the parts among them, then the bare words over them all, the
+// control under the pointer and the text being typed. The words go last
+// because rackhost puts a bank's items after the rest, its plate after the
+// module's name over it, where the page has the name on top.
 func (c *Canvas) pageRepaint(d image.Rectangle) {
 	d = d.Intersect(c.content)
 	if d.Empty() {
@@ -171,6 +176,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 	}
 	fill(c.Image, d, colorBackground)
 	pic := c.surf.Picture
+	var words []int
 	for _, i := range c.pageItemsIn(d) {
 		it := pic.Items[i]
 		if it == nil {
@@ -183,8 +189,16 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			continue
 		}
 		if r := c.pageItemRect(it); r.Overlaps(d) {
+			if bareWord(it) {
+				words = append(words, i)
+				continue
+			}
 			c.pageItemDraw(i, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
 		}
+	}
+	for _, i := range words {
+		it := pic.Items[i]
+		c.pageItemDraw(i, it, c.pageToDevice(it.X, it.Y, it.W, it.H), d)
 	}
 	if r := c.pageHoverRect(); r.Overlaps(d) {
 		frame(c.Image, r, max(1, int(c.scale)), colorHover, d)
@@ -199,6 +213,12 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			c.drawEdit(r, d)
 		}
 	}
+}
+
+// bareWord reports whether an item is only words: no box, border, ticks or
+// pointer of its own.
+func bareWord(it *rackpic.Item) bool {
+	return it.Text != "" && it.Ink != nil && it.Fill == nil && it.Border == nil && len(it.Ticks) == 0 && !it.Pointer() && it.Canvas == 0
 }
 
 // pageControlRect is control i's box in the image, outset a pixel, or empty.
@@ -281,7 +301,10 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 func (c *Canvas) pageText(item int, it *rackpic.Item, r, clip image.Rectangle) {
 	ink := rackpic.RGB(*it.Ink)
 	runes := []rune(it.Text)
-	if it.Vertical != 0 {
+	// A word in a box much taller than wide is one the page writes down,
+	// upright (panel.css .plabel, .lad-lbl). Older catalogs mark only the
+	// dot-matrix legends Vertical.
+	if it.Vertical != 0 || (len(runes) > 1 && it.H > 2.5*it.W) {
 		pitch := float64(r.Dy()) / float64(max(1, len(runes)))
 		px := min(float64(r.Dx())*1.1, pitch*1.15, 13*c.scale)
 		f := c.faces.faceAt(px, true)
@@ -375,19 +398,47 @@ func (c *Canvas) pageKnob(it *rackpic.Item, r, clip image.Rectangle) {
 	if k.w <= 0 || k.h <= 0 {
 		return
 	}
+	k.scale = c.scale
 	s, ok := c.knobs[k]
 	if !ok {
-		s = knobSprite(k)
+		var err error
+		if s, err = knobRound(k, it.W, c.scale); err != nil {
+			s = knobSprite(k)
+		}
 		if c.knobs == nil {
 			c.knobs = map[pageKnobKey]*image.RGBA{}
 		}
 		c.knobs[k] = s
 	}
-	vis := r.Intersect(clip).Intersect(c.Image.Rect)
+	// The sprite is centered on the knob, with its shadow round it.
+	at := image.Pt((r.Min.X+r.Max.X-s.Rect.Dx())/2, (r.Min.Y+r.Max.Y-s.Rect.Dy())/2)
+	vis := s.Rect.Add(at).Intersect(clip).Intersect(c.Image.Rect)
 	if vis.Empty() {
 		return
 	}
-	draw.Draw(c.Image, vis, s, vis.Min.Sub(r.Min), draw.Over)
+	draw.Draw(c.Image, vis, s, vis.Min.Sub(at), draw.Over)
+}
+
+// knobRound is a knob's body as the page's style paints it (panel.css
+// .knob): a radial gradient lit from the top left, through the body's
+// color at 68%, a 2px border and its shadows, d page pixels across.
+func knobRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
+	body := rackpic.RGB(k.fill)
+	lit := func(v uint8) int { return int(v) + (255-int(v))*39/100 }
+	dark := func(v uint8) int { return int(v) * 59 / 100 }
+	border := "rgb(17, 17, 17)"
+	if k.border >= 0 {
+		b := rackpic.RGB(k.border)
+		border = fmt.Sprintf("rgb(%d, %d, %d)", b.R, b.G, b.B)
+	}
+	return panelatlas.Round{
+		Diameter:    d,
+		Border:      2,
+		BorderColor: border,
+		BackgroundImage: fmt.Sprintf("radial-gradient(circle at 35%% 28%%, rgb(%d, %d, %d), rgb(%d, %d, %d) 68%%, rgb(%d, %d, %d))",
+			lit(body.R), lit(body.G), lit(body.B), body.R, body.G, body.B, dark(body.R), dark(body.G), dark(body.B)),
+		BoxShadow: "rgb(0, 0, 0) 0px 1px 2px 0px, rgb(154, 154, 154) 0px 1px 1px 0px inset, rgb(0, 0, 0) 0px -2px 3px 0px inset",
+	}.Draw(scale, 0, 0)
 }
 
 // knobSprite is a shaded disc filling k.w by k.h, its edge blended.
