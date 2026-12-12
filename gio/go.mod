@@ -3,9 +3,9 @@ module github.com/0magnet/chaosrack/gio
 go 1.27.1
 
 require (
-	github.com/0magnet/chaosrack v0.0.0-20261212030317-596bbbb2277f
+	github.com/0magnet/chaosrack v0.0.0-20261212044953-dc0bc3db15f1
 	github.com/0magnet/gio v0.10.4-0.20261209200219-ef9ead51096f
-	github.com/0magnet/progterm v0.0.0-20261212025321-02354dabf79b
+	github.com/0magnet/progterm v0.0.0-20261212040244-4c634c4afeb2
 	github.com/spf13/cobra v1.10.2
 )
 
@@ -35,6 +35,7 @@ require (
 	github.com/0magnet/winbox-go v0.0.1-0.20261209190905-4d4320174f0a // indirect
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
+	github.com/andybalholm/brotli v1.2.2 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/benhoyt/goawk v1.33.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
@@ -72,6 +73,7 @@ require (
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
+	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/guptarohit/asciigraph v0.10.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/itchyny/gojq v0.12.20 // indirect
@@ -97,6 +99,8 @@ require (
 	github.com/quic-go/webtransport-go v0.14.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
+	github.com/tdewolff/font v0.0.0-20261010204837-88a7f6b56918 // indirect
+	github.com/tdewolff/parse/v2 v2.8.16 // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect

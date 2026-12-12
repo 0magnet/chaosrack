@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"image/color"
 	"os"
 
 	"github.com/0magnet/progterm/gioterm"
@@ -62,6 +63,8 @@ func rackInTab(ctx context.Context, t *glterm.TabStream) error {
 	if err != nil {
 		return err
 	}
+	// The page draws its model on black, as the native window does.
+	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
 	return rackcanvas.Run(ctx, ts, r, rackcanvas.Options{
 		Scene:        func(w, h int) (*rackpic.Image, error) { return r.Scene(w, h, 1) },
 		RefreshEvery: r.RefreshEvery(),
