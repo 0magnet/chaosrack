@@ -46,13 +46,14 @@ type Rack struct {
 	ctls []racktui.Control // the catalog's, with this rack's values
 	byID map[string]int
 
-	pic     *rackpic.Picture
-	ptrs    map[string]pointer // each dial's pointer, by control id
-	reads   map[string]readout // each control's display, by control id
-	lamps   map[string]int     // each Mixer pin's lamp, by control id
-	rings   map[string]ledRing // each knob's LED ring, by control id
-	changed map[int]int        // item index → the generation it last changed in
-	full    int                // the generation the picture was last rebuilt in
+	pic      *rackpic.Picture
+	ptrs     map[string]pointer    // each dial's pointer, by control id
+	reads    map[string]readout    // each control's display, by control id
+	lamps    map[string]int        // each Mixer pin's lamp, by control id
+	rings    map[string]ledRing    // each knob's LED ring, by control id
+	optRings map[string]optionRing // each selector's ring of option words, by control id
+	changed  map[int]int           // item index → the generation it last changed in
+	full     int                   // the generation the picture was last rebuilt in
 
 	// The model bank. The picture's items are those outside the bank region
 	// (the first outside of them, in the catalog's order, never moved) and
@@ -157,6 +158,7 @@ func New() (*Rack, error) {
 		reads:       map[string]readout{},
 		lamps:       map[string]int{},
 		rings:       map[string]ledRing{},
+		optRings:    map[string]optionRing{},
 		changed:     map[int]int{},
 		audioSource: "monitor",
 		stereo:      stereoView{scope: attractor.NewStereoScope()},
@@ -516,7 +518,9 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 		if p, ok := r.findPointer(c, v, box, lo, hi); ok {
 			r.ptrs[c.ID] = p
 		}
-		if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
+		if or, ok := r.findOptionRing(c, v, box, lo, hi); ok {
+			r.optRings[c.ID] = or
+		} else if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
 			r.reads[c.ID] = ro
 		}
 		if rg, ok := r.findRing(box, lo, hi); ok {
@@ -608,6 +612,9 @@ func (r *Rack) turn(c *racktui.Control) {
 	}
 	if ro, ok := r.reads[c.ID]; ok {
 		r.write(ro.item, ro.show(c))
+	}
+	if or, ok := r.optRings[c.ID]; ok {
+		r.lightOptions(or, c)
 	}
 	if rg, ok := r.rings[c.ID]; ok {
 		r.paintRing(rg, c)
