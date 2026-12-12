@@ -93,6 +93,11 @@ func (c *Canvas) hoverAt(at image.Point, x, y float64) {
 		c.hover, c.hoverControl = -1, -1
 		return
 	}
+	if c.pageOn() {
+		c.hover = -1
+		c.hoverControl = c.pageControlAt(c.deviceToPage(x, y))
+		return
+	}
 	c.hover = c.surf.Layout.CellAt(at)
 	c.hoverControl = c.memberAt(c.hover, at)
 }
@@ -130,6 +135,10 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 	c.hoverAt(at, x, y)
 	cell := c.hover
 	panStart := dragState{active: true, pan: true, start: [2]float64{x, y}, startOff: c.offset}
+	if c.pageOn() {
+		c.pagePress(e, x, y, panStart)
+		return
+	}
 	if cell < 0 || e.Button == glterm.ButtonMiddle {
 		c.drag = panStart
 		return
@@ -164,6 +173,54 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 	default:
 		c.drag = dragState{active: true, cell: cell, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
 	}
+}
+
+// pagePress is a press in the page look, on the control under it: a switch
+// is thrown, a text control opened, a selector stepped when let go without
+// a turn, and anything else turned by a drag. A press on no control pans.
+func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
+	i := c.hoverControl
+	if i < 0 || e.Button == glterm.ButtonMiddle {
+		c.drag = panStart
+		return
+	}
+	ctl := &c.surf.Controls[i]
+	switch {
+	case e.Button == glterm.ButtonRight:
+		if ctl.IsSelect {
+			c.set(i, controlsurface.Stepped(ctl, -1))
+		}
+	case e.Mods&glterm.Ctrl != 0:
+		c.set(i, controlsurface.Default(ctl))
+	case ctl.IsSwitch:
+		c.set(i, controlsurface.Toggled(ctl))
+	case ctl.IsText:
+		c.editOpen(i, -1, "")
+		if b, ok := c.surf.Picture.Ctls[ctl.ID]; ok {
+			c.edit.page, c.edit.onPage = b, true
+			c.editDamage()
+		}
+	default:
+		c.drag = dragState{active: true, cell: -1, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
+	}
+}
+
+// textNext opens the model's next text control after the last one opened
+// (an equation, a banner) on the status line. The page types them in a
+// window of its own, which the page look has no place for.
+func (c *Canvas) textNext() {
+	in := c.surf.TextInUse()
+	if len(in) == 0 {
+		return
+	}
+	next := in[0]
+	for k, i := range in {
+		if i == c.textLast && k+1 < len(in) {
+			next = in[k+1]
+		}
+	}
+	c.textLast = next
+	c.editOpen(next, -1, "")
 }
 
 func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
@@ -210,10 +267,10 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 // zoomTo sets the zoom, keeping the surface's point at x, y of the rack area
 // where it is.
 func (c *Canvas) zoomTo(z, x, y float64) {
-	z = max(0.5, min(3, z))
+	z = zoomClamp(z)
 	k := z / c.zoom
 	c.offset = [2]float64{(c.offset[0]+x)*k - x, (c.offset[1]+y)*k - y}
-	c.zoom = z
+	c.zoom, c.zoomFit = z, false
 }
 
 // Key acts on a key, and reports whether it asks the rack to stop (Q).
@@ -248,12 +305,18 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 			return true
 		case 'm', 'M':
 			c.sceneOn = !c.sceneOn && c.sceneAvailable
+		case 'l', 'L':
+			c.pageLook = !c.pageLook
+			c.hover, c.hoverControl = -1, -1
+		case 't', 'T':
+			c.textNext()
 		case '+', '=':
 			c.zoomTo(c.zoom*1.25, 0, 0)
 		case '-':
 			c.zoomTo(c.zoom/1.25, 0, 0)
 		case '0':
 			c.zoomTo(1, 0, 0)
+			c.zoomFit = true
 		}
 	}
 	return false

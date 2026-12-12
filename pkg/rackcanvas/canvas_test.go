@@ -10,8 +10,12 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 )
 
-// canvasNew is a canvas on a rack of its own, drawn once at 900 by 700.
-func canvasNew(t *testing.T) *Canvas {
+// canvasNew is a canvas on a rack of its own in the cell look, drawn once
+// at 900 by 700.
+func canvasNew(t *testing.T) *Canvas { return canvasLookNew(t, false) }
+
+// canvasLookNew is canvasNew in the page look when page is set.
+func canvasLookNew(t *testing.T, page bool) *Canvas {
 	t.Helper()
 	r, err := rackhost.New()
 	if err != nil {
@@ -22,6 +26,7 @@ func canvasNew(t *testing.T) *Canvas {
 		t.Fatal(err)
 	}
 	c := New(surf, false)
+	c.pageLook = page
 	if got := c.Draw(image.Pt(900, 700), 1); len(got) != 1 || got[0] != image.Rect(0, 0, 900, 700) {
 		t.Fatalf("the first frame redrew %v, want the whole image", got)
 	}
@@ -106,6 +111,14 @@ func TestCanvasViewAndKeys(t *testing.T) {
 	}
 	if got := c.Draw(image.Pt(1000, 700), 1); len(got) != 1 || got[0] != c.Image.Rect {
 		t.Fatalf("a zoom redrew %v", got)
+	}
+	if c.zoomFit {
+		t.Fatal("+ left the zoom following the window")
+	}
+	c.Key(glterm.KeyEvent{Rune: '0'})
+	c.Draw(image.Pt(1000, 700), 1)
+	if w, _ := c.contentSize(); !c.zoomFit || w < 990 || w > 1000 {
+		t.Fatalf("0 fits the rack %d pixels wide in a window of 1000", w)
 	}
 	if !c.Key(glterm.KeyEvent{Rune: 'q'}) {
 		t.Fatal("q did not stop the rack")

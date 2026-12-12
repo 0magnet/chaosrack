@@ -27,7 +27,11 @@ func partMarked(t *testing.T, c *Canvas, mark string) *part {
 // scrollTo brings surface point y into view and draws, and gives the middle
 // of part p in the image.
 func scrollTo(c *Canvas, p *part) image.Point {
-	c.offset[1] = (p.box[1]+margin)*c.scale - 150
+	if c.partsPage {
+		c.offset[1] = p.box[1]*c.scale - 150
+	} else {
+		c.offset[1] = (p.box[1]+margin)*c.scale - 150
+	}
 	c.clampOffset()
 	c.Draw(image.Pt(900, 700), 1)
 	r := c.partRect(p)
@@ -49,18 +53,34 @@ func fillOf(it *rackpic.Item) int {
 // The panel's screens are parts in their modules; a new picture of one is
 // drawn, and the same picture again is not.
 func TestTheScreensAreDrawnWhenTheyChange(t *testing.T) {
-	c := canvasNew(t)
+	for _, page := range []bool{false, true} {
+		t.Run(lookName(page), func(t *testing.T) { screensDrawnWhenTheyChange(t, page) })
+	}
+}
+
+// lookName names a look for a subtest.
+func lookName(page bool) string {
+	if page {
+		return "page"
+	}
+	return "cells"
+}
+
+func screensDrawnWhenTheyChange(t *testing.T, page bool) {
+	c := canvasLookNew(t, page)
 	var scope *part
 	screens := 0
 	for i := range c.parts {
 		if c.parts[i].kind == partScreen {
 			screens++
-			if strings.HasPrefix(c.surf.Layout.Modules[c.parts[i].module].Key, "scope") && scope == nil {
+			it := c.surf.Picture.Items[c.parts[i].item]
+			m := c.surf.Page.ModuleAt(it.X+it.W/2, it.Y+it.H/2)
+			if m >= 0 && strings.HasPrefix(c.surf.Layout.Modules[m].Key, "scope") && scope == nil {
 				scope = &c.parts[i]
 			}
 		}
 	}
-	if screens != 7 || scope == nil {
+	if screens < 7 || scope == nil {
 		t.Fatalf("%d screens, a scope's %v", screens, scope)
 	}
 	scrollTo(c, scope)
@@ -96,7 +116,13 @@ func TestTheScreensAreDrawnWhenTheyChange(t *testing.T) {
 // A click on a Matrix pad lights it through the rack, and a key held by the
 // pointer is lit until it is let go.
 func TestThePadsAndKeysTakeTheHand(t *testing.T) {
-	c := canvasNew(t)
+	for _, page := range []bool{false, true} {
+		t.Run(lookName(page), func(t *testing.T) { padsAndKeysTakeTheHand(t, page) })
+	}
+}
+
+func padsAndKeysTakeTheHand(t *testing.T, page bool) {
+	c := canvasLookNew(t, page)
 	pad := partMarked(t, c, "pad 3 2")
 	before := fillOf(c.surf.Picture.Items[pad.item])
 	click(c, scrollTo(c, pad))

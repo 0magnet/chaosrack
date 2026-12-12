@@ -68,7 +68,7 @@ func (c *Canvas) timingFind() {
 			continue
 		}
 		it := pic.Items[faces[k].item]
-		box, mod, ok := c.surf.Page.BoxToSurface([4]float64{it.X, it.Y, it.W, it.H})
+		box, mod, ok := c.partBox(it)
 		if !ok {
 			continue
 		}

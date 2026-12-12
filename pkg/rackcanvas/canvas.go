@@ -47,6 +47,7 @@ type Canvas struct {
 	sprites []panelatlas.Sprite
 
 	zoom      float64
+	zoomFit   bool       // the zoom follows the window, the rack as wide as it, as the page's panel is
 	offset    [2]float64 // the surface's point at the rack area's top left, in device pixels
 	baseScale float64    // the window's device pixels a logical pixel
 	scale     float64    // baseScale times zoom
@@ -75,6 +76,17 @@ type Canvas struct {
 	edit    *textEdit           // the text control being typed into
 	timing  map[string]string   // what the Timing displays say, by label
 
+	// The page look (pagelook.go): the picture drawn as the page draws it,
+	// rather than the cells. partsPage says which look the parts were
+	// placed for.
+	pageLook    bool
+	partsPage   bool
+	page        pageIndex
+	knobs       map[pageKnobKey]*image.RGBA
+	textLast    int // the text control T opened last
+	drawnHover  image.Rectangle
+	drawnActive image.Rectangle
+
 	// What Image holds: the view it was drawn for, and each cell's state.
 	drawnView   viewKey
 	drawnCells  []uint64
@@ -87,6 +99,7 @@ type viewKey struct {
 	scale      float64
 	offset     [2]int
 	sceneOn    bool
+	pageLook   bool
 	cells      int
 	firstCell  *controlsurface.Cell
 	layoutSize image.Point
@@ -94,7 +107,7 @@ type viewKey struct {
 
 // New is a canvas on surf, with a pane for the model when scene is set.
 func New(surf *controlsurface.Surface, scene bool) *Canvas {
-	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, hover: -1, hoverControl: -1,
+	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, zoomFit: true, pageLook: true, textLast: -1, hover: -1, hoverControl: -1,
 		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{},
 		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1}
 	if a, ok := surf.Rack().(Actor); ok {
@@ -150,8 +163,27 @@ func (c *Canvas) layout(size image.Point) {
 	}
 }
 
+// zoomFitting is the zoom that makes the rack as wide as a window of size,
+// less a scrollbar, as the page scales its panel to the window.
+func (c *Canvas) zoomFitting(size image.Point) float64 {
+	w := float64(c.surf.Layout.Size.X+2*margin) * c.baseScale
+	if c.pageOn() {
+		w = c.surf.Picture.W * c.baseScale
+	}
+	if w <= 0 {
+		return 1
+	}
+	return zoomClamp(float64(size.X-max(1, int(4*c.baseScale))) / w)
+}
+
+func zoomClamp(z float64) float64 { return max(0.25, min(3, z)) }
+
 // contentSize is the surface's size with its margin, in device pixels.
 func (c *Canvas) contentSize() (int, int) {
+	if c.pageOn() {
+		p := c.surf.Picture
+		return int(math.Ceil(p.W * c.scale)), int(math.Ceil(p.H * c.scale))
+	}
 	s := c.surf.Layout.Size
 	return int(float64(s.X+2*margin) * c.scale), int(float64(s.Y+2*margin) * c.scale)
 }
@@ -194,14 +226,19 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	if scale <= 0 {
 		scale = 1
 	}
-	c.baseScale, c.scale = scale, scale*c.zoom
+	c.baseScale = scale
+	if c.zoomFit {
+		c.zoom = c.zoomFitting(size)
+	}
+	c.scale = scale * c.zoom
 	if c.atlas == nil || c.atlas.Scale != c.scale {
 		c.atlas = panelatlas.AtlasMake(c.scale, c.legends)
 	}
 	c.layout(size)
 	l := &c.surf.Layout
+	page := c.pageOn()
 	key := viewKey{size: size, scale: c.scale, offset: [2]int{int(math.Round(c.offset[0])), int(math.Round(c.offset[1]))},
-		sceneOn: c.sceneOn, cells: len(l.Cells), layoutSize: l.Size}
+		sceneOn: c.sceneOn, pageLook: page, cells: len(l.Cells), layoutSize: l.Size}
 	if len(l.Cells) > 0 {
 		key.firstCell = &l.Cells[0]
 	}
@@ -209,9 +246,14 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		c.Image = image.NewRGBA(image.Rectangle{Max: size})
 		c.drawnView = viewKey{}
 	}
-	if items, whole := c.surf.PictureChangesTake(); whole || c.parts == nil {
+	if page {
+		c.pageIndexBuild()
+	}
+	if items, whole := c.surf.PictureChangesTake(); whole || c.parts == nil || c.partsPage != page {
 		c.partsBuild()
 		c.drawnView = viewKey{}
+	} else if page {
+		c.damage = append(c.damage, c.pageChangedRects(items)...)
 	} else {
 		for _, it := range items {
 			if p, ok := c.partOf[it]; ok {
@@ -227,19 +269,38 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	}
 	changed := c.damage
 	c.damage = nil
-	for ci := range l.Cells {
-		r := c.toDevice(l.Cells[ci].Rect).Intersect(c.content)
-		if r.Empty() {
-			continue
+	if page {
+		if r := c.pageHoverRect(); r != c.drawnHover {
+			changed = append(changed, c.drawnHover, r)
+			c.drawnHover = r
 		}
-		if k := c.cellKey(ci); k != c.drawnCells[ci] {
-			c.drawnCells[ci] = k
-			changed = append(changed, r)
+		var active image.Rectangle
+		if c.drag.active && !c.drag.pan {
+			active = c.pageControlRect(c.drag.control)
+		}
+		if active != c.drawnActive {
+			changed = append(changed, c.drawnActive, active)
+			c.drawnActive = active
+		}
+	} else {
+		for ci := range l.Cells {
+			r := c.toDevice(l.Cells[ci].Rect).Intersect(c.content)
+			if r.Empty() {
+				continue
+			}
+			if k := c.cellKey(ci); k != c.drawnCells[ci] {
+				c.drawnCells[ci] = k
+				changed = append(changed, r)
+			}
 		}
 	}
 	changed = rectsMerge(changed, c.content)
 	for _, r := range changed {
-		c.repaint(r)
+		if page {
+			c.pageRepaint(r)
+		} else {
+			c.repaint(r)
+		}
 	}
 	if msg := c.statusText(); msg != c.drawnStatus {
 		c.drawStatus(msg)
@@ -255,14 +316,23 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 // drawWhole draws every part in view.
 func (c *Canvas) drawWhole() {
 	fill(c.Image, c.Image.Rect, colorBackground)
-	l := &c.surf.Layout
-	c.drawnCells = make([]uint64, len(l.Cells))
-	for ci := range l.Cells {
-		if c.toDevice(l.Cells[ci].Rect).Overlaps(c.content) {
-			c.drawnCells[ci] = c.cellKey(ci)
+	if c.pageOn() {
+		c.drawnHover = c.pageHoverRect()
+		c.drawnActive = image.Rectangle{}
+		if c.drag.active && !c.drag.pan {
+			c.drawnActive = c.pageControlRect(c.drag.control)
 		}
+		c.pageRepaint(c.content)
+	} else {
+		l := &c.surf.Layout
+		c.drawnCells = make([]uint64, len(l.Cells))
+		for ci := range l.Cells {
+			if c.toDevice(l.Cells[ci].Rect).Overlaps(c.content) {
+				c.drawnCells[ci] = c.cellKey(ci)
+			}
+		}
+		c.repaint(c.content)
 	}
-	c.repaint(c.content)
 	c.drawScrollbars()
 	c.drawStatus(c.statusText())
 	if c.sceneOn {
@@ -471,7 +541,7 @@ func (c *Canvas) statusText() string {
 	}
 	i := c.statusControl()
 	if i < 0 {
-		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset · M model · +/- zoom · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
+		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset · M model · L look · T text · +/- zoom, 0 fit · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
 	}
 	ctl := &c.surf.Controls[i]
 	msg := fmt.Sprintf("%s · %s = %s", ctl.Module, ctl.Label, ctl.Value)

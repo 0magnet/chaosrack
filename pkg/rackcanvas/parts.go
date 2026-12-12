@@ -88,7 +88,7 @@ func (c *Canvas) partsBuild() {
 		default:
 			p.press, p.key = press, kind == "key"
 		}
-		box, mod, ok := c.surf.Page.BoxToSurface([4]float64{it.X, it.Y, it.W, it.H})
+		box, mod, ok := c.partBox(it)
 		if !ok {
 			continue
 		}
@@ -96,6 +96,7 @@ func (c *Canvas) partsBuild() {
 		c.partOf[i] = len(c.parts)
 		c.parts = append(c.parts, p)
 	}
+	c.partsPage = c.pageOn()
 	c.timingFind()
 	for item := range c.screens {
 		if _, ok := c.partOf[item]; !ok {
@@ -104,8 +105,21 @@ func (c *Canvas) partsBuild() {
 	}
 }
 
+// partBox is where an item is as a part: on the page in the page look,
+// where the page has it, with no module; on the surface in its module in the
+// cell look.
+func (c *Canvas) partBox(it *rackpic.Item) ([4]float64, int, bool) {
+	if c.pageOn() {
+		return [4]float64{it.X, it.Y, it.W, it.H}, -1, true
+	}
+	return c.surf.Page.BoxToSurface([4]float64{it.X, it.Y, it.W, it.H})
+}
+
 // partRect is a part's place in the image.
 func (c *Canvas) partRect(p *part) image.Rectangle {
+	if c.partsPage {
+		return c.pageToDevice(p.box[0], p.box[1], p.box[2], p.box[3])
+	}
 	f := func(v, o float64, at int) int { return at + int(math.Round((v+margin)*c.scale-o)) }
 	return image.Rect(f(p.box[0], c.offset[0], c.rack.Min.X), f(p.box[1], c.offset[1], c.rack.Min.Y),
 		f(p.box[0]+p.box[2], c.offset[0], c.rack.Min.X), f(p.box[1]+p.box[3], c.offset[1], c.rack.Min.Y))
@@ -134,6 +148,9 @@ func (c *Canvas) partAt(x, y float64) int {
 
 // pagePoint is the image's point x, y on the page, in part p's module.
 func (c *Canvas) pagePoint(p *part, x, y float64) (float64, float64) {
+	if c.partsPage {
+		return c.deviceToPage(x, y)
+	}
 	sx := (x-float64(c.rack.Min.X)+c.offset[0])/c.scale - margin
 	sy := (y-float64(c.rack.Min.Y)+c.offset[1])/c.scale - margin
 	return c.surf.Page.ToPage(p.module, sx, sy)

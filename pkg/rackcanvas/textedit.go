@@ -23,6 +23,10 @@ type textEdit struct {
 	buf     []rune
 	caret   int
 	drawn   image.Rectangle // where the field was drawn last
+	// page is the control's box on the page, where onPage says the field
+	// is over it, in the page look.
+	page   [4]float64
+	onPage bool
 }
 
 // The field's colors: the page's text inputs (panel.css .numin).
@@ -51,6 +55,12 @@ func (c *Canvas) editOpen(i, cell int, ask string) {
 func (c *Canvas) EditOpenID(id, ask string) {
 	i, ok := c.surf.Index(id)
 	if !ok {
+		return
+	}
+	if b, on := c.surf.Picture.Ctls[id]; on && c.pageOn() {
+		c.editOpen(i, -1, ask)
+		c.edit.page, c.edit.onPage = b, true
+		c.editDamage()
 		return
 	}
 	cell := -1
@@ -84,6 +94,17 @@ func (c *Canvas) editDamage() {
 // typed on the status line, which is drawn whole.
 func (c *Canvas) editRect() image.Rectangle {
 	e := c.edit
+	if e != nil && e.onPage {
+		// Over the control's box, as tall as a readout, as wide as the text
+		// needs and at least the box.
+		b := e.page
+		h := min(b[3], 22)
+		r := c.pageToDevice(b[0], b[1]+(b[3]-h)/2, b[2], h)
+		f := c.faces.faceAt(12*c.scale, false)
+		want := f.width(string(e.buf)) + int(10*c.scale)
+		r.Max.X = max(r.Max.X, r.Min.X+min(want, c.content.Dx()/2))
+		return r
+	}
 	if e == nil || e.cell < 0 || e.cell >= len(c.surf.Layout.Cells) {
 		return image.Rectangle{}
 	}
@@ -164,7 +185,7 @@ func (c *Canvas) editStatus() string {
 	if ask == "" {
 		ask = ctl.Module + " · " + ctl.Label
 	}
-	if e.cell < 0 {
+	if e.cell < 0 && !e.onPage {
 		text := string(e.buf)
 		return ask + ": " + text[:len(string(e.buf[:e.caret]))] + "_" + text[len(string(e.buf[:e.caret])):] + "   Enter sets it, Escape leaves it"
 	}
