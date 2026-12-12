@@ -219,7 +219,7 @@ func (ph *phosphorState) updateCRTOverlay() {
 // per-channel, a two-layer phosphor like P7 loses its blue flash quickly while
 // its green afterglow lingers, so the trail shifts color as it fades. Reuses
 // the xy scope's solid-color program with a fullscreen quad; the multiply is
-// done with blendFunc(ZERO, SRC_COLOR). Leaves depth-test disabled; the caller
+// done in the blend (drawFadeQuad). Leaves depth-test disabled; the caller
 // re-enables it.
 func (ph *phosphorState) drawPhosphorFade() {
 	p := phosphors[ph.index]
@@ -255,12 +255,18 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 	}
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
 	glctx.GL.Call("enable", glctx.Types.Blend)
-	// dst_rgb = dst_rgb * src_rgb → multiply the frame by the retention color.
-	glctx.GL.Call("blendFunc", glctx.Types.Zero, glctx.Types.SrcColor)
+	// dst_rgb = dst_rgb * retention - half a byte. The frame is 8 bits, which
+	// rounds a plain multiply back up and leaves a haze that never fades; less
+	// half a byte, it rounds down to black as the native scene's does.
+	glctx.GL.Call("blendEquation", glctx.Types.FuncReverseSubtract)
+	glctx.GL.Call("blendColor", kr, kg, kb, 1)
+	glctx.GL.Call("blendFuncSeparate", glctx.Types.One, glctx.Types.ConstantColor, glctx.Types.Zero, glctx.Types.One)
 	glctx.GL.Call("useProgram", xy.program)
 	glctx.VertexArrayBind(ph.quadArray)
-	glctx.GL.Call("uniform3f", xy.uColor, kr, kg, kb) // per-channel retention
+	const halfByte = 0.5 / 255
+	glctx.GL.Call("uniform3f", xy.uColor, halfByte, halfByte, halfByte)
 	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
+	glctx.GL.Call("blendEquation", glctx.Types.FuncAdd)
 	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)
 	glctx.GL.Call("disable", glctx.Types.Blend)
 }

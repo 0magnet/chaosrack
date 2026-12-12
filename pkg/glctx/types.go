@@ -30,14 +30,17 @@ type GLTypes struct {
 	Points              js.Value
 	DynamicDraw         js.Value
 
-	TriangleStrip    js.Value
-	Blend            js.Value
-	ScissorTest      js.Value
-	Zero             js.Value
-	One              js.Value
-	SrcAlpha         js.Value
-	OneMinusSrcAlpha js.Value
-	SrcColor         js.Value
+	TriangleStrip       js.Value
+	Blend               js.Value
+	ScissorTest         js.Value
+	Zero                js.Value
+	One                 js.Value
+	SrcAlpha            js.Value
+	OneMinusSrcAlpha    js.Value
+	SrcColor            js.Value
+	ConstantColor       js.Value
+	FuncAdd             js.Value
+	FuncReverseSubtract js.Value
 
 	Texture2D        js.Value
 	Texture0         js.Value
@@ -91,6 +94,9 @@ func (types *GLTypes) New(gl js.Value) {
 	types.SrcAlpha = gl.Get("SRC_ALPHA")
 	types.OneMinusSrcAlpha = gl.Get("ONE_MINUS_SRC_ALPHA")
 	types.SrcColor = gl.Get("SRC_COLOR")
+	types.ConstantColor = gl.Get("CONSTANT_COLOR")
+	types.FuncAdd = gl.Get("FUNC_ADD")
+	types.FuncReverseSubtract = gl.Get("FUNC_REVERSE_SUBTRACT")
 
 	types.Texture2D = gl.Get("TEXTURE_2D")
 	types.Texture0 = gl.Get("TEXTURE0")
