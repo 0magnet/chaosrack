@@ -2,6 +2,7 @@ package rackcanvas
 
 import (
 	"image"
+	"strings"
 
 	"github.com/0magnet/progterm/glterm"
 
@@ -193,6 +194,8 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 		c.set(i, controlsurface.Default(ctl))
 	case ctl.IsSwitch:
 		c.set(i, controlsurface.Toggled(ctl))
+	case ctl.IsText && c.chrome != nil && strings.HasPrefix(ctl.ID, equationPrefix):
+		c.chrome.EquationShow(c.equationLines())
 	case ctl.IsText:
 		c.editOpen(i, cell, "")
 	default:
@@ -219,6 +222,8 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 		c.set(i, controlsurface.Default(ctl))
 	case ctl.IsSwitch:
 		c.set(i, controlsurface.Toggled(ctl))
+	case ctl.IsText && c.chrome != nil && strings.HasPrefix(ctl.ID, equationPrefix):
+		c.chrome.EquationShow(c.equationLines())
 	case ctl.IsText:
 		c.editOpen(i, -1, "")
 		if b, ok := c.surf.Picture.Ctls[ctl.ID]; ok {
@@ -234,6 +239,12 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 // (an equation, a banner) on the status line. The page types them in a
 // window of its own, which the page look has no place for.
 func (c *Canvas) textNext() {
+	if c.chrome != nil {
+		if lines := c.equationLines(); len(lines) > 0 {
+			c.chrome.EquationShow(lines)
+			return
+		}
+	}
 	in := c.surf.TextInUse()
 	if len(in) == 0 {
 		return
@@ -337,6 +348,10 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		case 'l', 'L':
 			c.pageLook = !c.pageLook
 			c.hover, c.hoverControl = -1, -1
+		case 'i', 'I':
+			if i, ok := c.surf.Index(infoSwitch); ok && c.chrome != nil {
+				c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
+			}
 		case 't', 'T':
 			c.textNext()
 		case '+', '=':

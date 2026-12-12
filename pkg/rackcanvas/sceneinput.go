@@ -21,7 +21,8 @@ func (c *Canvas) dragTurning() bool {
 
 // onScene reports whether x, y of the image is on the model's pane.
 func (c *Canvas) onScene(x, y float64) bool {
-	return c.sceneOn && c.sceneActor != nil && image.Pt(int(x), int(y)).In(c.scenePane)
+	p := image.Pt(int(x), int(y))
+	return c.sceneOn && c.sceneActor != nil && p.In(c.scenePane) && !p.In(c.panelCover)
 }
 
 // sceneAct passes a hand on the pane to the rack, in the pane's CSS pixels.

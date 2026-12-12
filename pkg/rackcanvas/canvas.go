@@ -53,6 +53,11 @@ type Canvas struct {
 	scale     float64    // baseScale times zoom
 
 	rack, content, status, scenePane image.Rectangle
+	// panelCover is the rack and its status line, which the model is not
+	// drawn under.
+	panelCover image.Rectangle
+	chrome     Chrome             // the windows over the rack, or nil
+	chromeAt   [2]image.Rectangle // the model's and the panel's areas it gave this frame
 
 	sceneOn        bool
 	sceneAvailable bool // the rack can draw its model
@@ -104,6 +109,7 @@ type viewKey struct {
 	cells      int
 	firstCell  *controlsurface.Cell
 	layoutSize image.Point
+	areas      [2]image.Rectangle
 }
 
 // New is a canvas on surf, with a pane for the model when scene is set.
@@ -155,6 +161,18 @@ func (c *Canvas) layout(size image.Point) {
 	}
 	c.rack = image.Rect(0, top, size.X, max(top, size.Y-statusH))
 	c.status = image.Rect(0, c.rack.Max.Y, size.X, size.Y)
+	if scene, panel, ok := c.chromeAreas(size); ok {
+		c.scenePane = image.Rectangle{}
+		if c.sceneOn {
+			c.scenePane = scene
+		}
+		if panel.Dy() < 3*statusH {
+			statusH = 0
+		}
+		c.rack = image.Rect(panel.Min.X, panel.Min.Y, panel.Max.X, max(panel.Min.Y, panel.Max.Y-statusH))
+		c.status = image.Rect(panel.Min.X, c.rack.Max.Y, panel.Max.X, panel.Max.Y)
+	}
+	c.panelCover = c.rack.Union(c.status)
 	c.clampOffset()
 	c.content = c.rack
 	bar := max(1, int(4*c.baseScale))
@@ -231,8 +249,15 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		scale = 1
 	}
 	c.baseScale = scale
+	c.chromeRead(size)
 	if c.zoomFit {
-		c.zoom = c.zoomFitting(size)
+		fit := size
+		if _, panel, ok := c.chromeAreas(size); ok {
+			fit = panel.Size()
+		}
+		if fit.X > 0 {
+			c.zoom = c.zoomFitting(fit)
+		}
 	}
 	c.scale = scale * c.zoom
 	if c.atlas == nil || c.atlas.Scale != c.scale {
@@ -242,7 +267,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	l := &c.surf.Layout
 	page := c.pageOn()
 	key := viewKey{size: size, scale: c.scale, offset: [2]int{int(math.Round(c.offset[0])), int(math.Round(c.offset[1]))},
-		sceneOn: c.sceneOn, pageLook: page, cells: len(l.Cells), layoutSize: l.Size}
+		sceneOn: c.sceneOn, pageLook: page, cells: len(l.Cells), layoutSize: l.Size, areas: c.chromeAt}
 	if len(l.Cells) > 0 {
 		key.firstCell = &l.Cells[0]
 	}
@@ -591,10 +616,13 @@ func (c *Canvas) drawStatus(msg string) {
 func (c *Canvas) drawScene() {
 	r := c.scenePane
 	c.sceneFresh = false
-	if c.scene == nil || c.scene.Rect.Dx() == 0 || c.scene.Rect.Dy() == 0 {
-		fill(c.Image, r, colorScene)
-	} else {
-		scaleBilinear(c.Image, r, c.scene, r)
+	// A floating panel's window sits over the model, which goes round it.
+	for _, part := range rectRing(r, c.panelCover) {
+		if c.scene == nil || c.scene.Rect.Dx() == 0 || c.scene.Rect.Dy() == 0 {
+			fill(c.Image, part, colorScene)
+		} else {
+			scaleBilinear(c.Image, r, c.scene, part)
+		}
 	}
 	if c.sceneErr != "" {
 		c.faces.faceAt(12*c.baseScale, false).draw(c.Image, r.Min.Add(image.Pt(8, 8)), colorTitle, "model: "+c.sceneErr, r)

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -18,6 +19,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/eventloop"
 	"github.com/0magnet/chaosrack/pkg/framestats"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
 // Options are what Run needs besides the rack and its terminal.
@@ -38,6 +40,14 @@ const frameGap = time.Second / 60
 // sceneGap is the least time between two pictures of the model.
 const sceneGap = time.Second / 30
 
+// chromeOpener makes the windows over a tab's rack, for a front end that
+// has them (ChromeOpenerSet).
+var chromeOpener func(ts *glterm.TabSurface) Chrome
+
+// ChromeOpenerSet is how a front end with windows, the Gio window, gives
+// every rack Run draws its chrome. Call it from main before the rack runs.
+func ChromeOpenerSet(open func(ts *glterm.TabSurface) Chrome) { chromeOpener = open }
+
 // Run draws the rack on ts, a window's tab taken over (glterm.TabSurfaceOpen),
 // until ctx ends (Ctrl+C at the shell), Q is pressed or the tab goes, and
 // then gives the tab back.
@@ -51,6 +61,14 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 		opt.RefreshEvery = 50 * time.Millisecond
 	}
 	c := New(surf, opt.Scene != nil)
+	var chromeEvents <-chan ChromeEvent
+	var chromeSync chromeState
+	if chromeOpener != nil {
+		if ch := chromeOpener(ts); ch != nil {
+			defer ch.Close()
+			c.chrome, chromeEvents = ch, ch.Events()
+		}
+	}
 	scenes := make(chan sceneResult, 1)
 	var want sceneWant
 	stop := make(chan struct{})
@@ -134,12 +152,20 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 				c.TimingTake(says)
 				dirty = true
 			}
+			chromeSync.sync(c, rack)
 			if prompter != nil {
 				if id, ask, ok := prompter.Prompt(); ok {
 					c.EditOpenID(id, ask)
 					dirty = true
 				}
 			}
+		case e, ok := <-chromeEvents:
+			if ok && e.ID != "" {
+				if i, found := surf.Index(e.ID); found {
+					c.set(i, e.Value)
+				}
+			}
+			dirty = true
 		case r := <-scenes:
 			c.SceneTake(r.img, r.err)
 			dirty = true
@@ -301,4 +327,48 @@ type tabStats struct {
 	framestats.Report
 	Presented  int     `json:"presented"`
 	DrawMsMean float64 `json:"draw_ms_mean"`
+}
+
+// chromeState is what the chrome's windows were last told.
+type chromeState struct {
+	info      bool
+	infoPage  string
+	equations string
+}
+
+// sync opens, updates and closes the chrome's windows as the rack's values
+// say: Info while Console's Info switch is on, the equations while the model
+// takes any.
+func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
+	if c.chrome == nil {
+		return
+	}
+	on := false
+	if i, ok := c.surf.Index(infoSwitch); ok {
+		on = controlsurface.SwitchOn(&c.surf.Controls[i])
+	}
+	if m, ok := rack.(racktui.Manualed); on && ok {
+		if pg, err := m.Manual(1); err == nil {
+			if key := pg.Title + "\x00" + pg.Model + "\x00" + pg.ModelText; !s.info || key != s.infoPage {
+				c.chrome.InfoShow(pg)
+				s.infoPage = key
+			}
+		}
+	} else if s.info {
+		c.chrome.InfoHide()
+	}
+	s.info = on
+	lines := c.equationLines()
+	var key strings.Builder
+	for _, l := range lines {
+		key.WriteString(l.ID + "=" + l.Text + "\x00")
+	}
+	switch {
+	case key.String() == s.equations:
+	case len(lines) == 0:
+		c.chrome.EquationHide()
+	default:
+		c.chrome.EquationShow(lines)
+	}
+	s.equations = key.String()
 }
