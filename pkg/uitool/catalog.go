@@ -29,7 +29,9 @@ var (
 // Capture from a FRESH page: one in an origin that has never run chaosrack
 // (http://127.0.0.2:8080/ beside a usual 127.0.0.1), with no #hash, since
 // what the page opens with becomes every control's default, and a page
-// carries its last session's settings in its origin's storage.
+// carries its last session's settings in its origin's storage. Open it with
+// ?panelgl=off: a panel drawn in WebGL leaves the page's knobs transparent,
+// and the capture finds no knob bodies.
 func runCatalog() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()

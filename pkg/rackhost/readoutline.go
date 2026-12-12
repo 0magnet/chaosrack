@@ -62,7 +62,8 @@ func (r *Rack) findReadouts() {
 			continue
 		}
 		if it.Fill == nil {
-			label = it.Text
+			// The page prints some labels in capitals by their style.
+			label = strings.ToLower(it.Text)
 			continue
 		}
 		if label != "" {

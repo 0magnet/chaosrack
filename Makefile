@@ -306,10 +306,12 @@ metersworker: ## Rebuild the analyzers' worker wasm (assets/metersworker/meters.
 wasms: wasm tinywasm metersworker ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
-catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/ fresh, then run this
+catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this
 	@# A fresh page, in an origin that has never run chaosrack (127.0.0.2 beside
 	@# the usual 127.0.0.1): what it opens with is every control's default in
 	@# the native rack, and an origin keeps its last session's settings.
+	@# ?panelgl=off, because with the panel drawn in WebGL the page's own knobs
+	@# are transparent and the capture finds no knob bodies.
 	go run . uitool catalog --catalog-server $(CATALOG_PAGE)
 
 pages: ## Regenerate the deployed index.html / go/index.html / tinygo/index.html

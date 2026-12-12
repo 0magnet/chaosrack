@@ -11,7 +11,7 @@ func TestTheCatalogIsAWholeRack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const modules, bays = 35, 8
+	const modules, bays = 36, 9
 	if len(c.Modules) != modules {
 		t.Errorf("%d modules, want %d", len(c.Modules), modules)
 	}
@@ -25,7 +25,9 @@ func TestTheCatalogIsAWholeRack(t *testing.T) {
 		t.Errorf("only %d models' banks", len(c.Banks))
 	}
 	for model, b := range c.Banks {
-		if len(b.Ctls) < 4 || len(b.Items) == 0 {
+		// The model selector and the measure and touch switches at the least;
+		// a terminal model leaves every cell of its bank dormant.
+		if len(b.Ctls) < 3 || len(b.Items) == 0 {
 			t.Errorf("%s: a bank of %d controls and %d items", model, len(b.Ctls), len(b.Items))
 		}
 	}

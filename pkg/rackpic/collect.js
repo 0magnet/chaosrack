@@ -157,13 +157,21 @@
       t = t.replace(/\u00a0/g, " ").replace(/\s+$/, "");
       var on = e.querySelector(".dmd-on");
       if (on) dmdInk = rgb(getComputedStyle(on).fill);
+      // A dormant cell's display dims its lit dots to nothing (panel.css
+      // .dormant .dmd .dmd-on): it shows no words.
+      if (on && parseFloat(getComputedStyle(on).opacity) < 0.5) t = "";
       if (e.classList.contains("dmdv")) it.v = 1;
     }
     if (t) {
+      // As the page prints it: a module's name is in capitals by its style.
+      if (cs.textTransform === "uppercase") t = t.toUpperCase();
+      else if (cs.textTransform === "lowercase") t = t.toLowerCase();
       var fg = dmdInk >= 0 ? dmdInk : rgb(cs.color);
       if (fg >= 0) {
         it.t = t.slice(0, 40);
         it.f = fg;
+        // A cell's label is written down it, upright (panel.css .plabel).
+        if (/^vertical/.test(cs.writingMode) && cs.textOrientation === "upright") it.v = 1;
         if (cs.textAlign === "right" || cs.textAlign === "end") it.al = "r";
         else if (cs.textAlign === "center") it.al = "c";
         any = true;
@@ -280,7 +288,9 @@
     l = Array.from(l || []);
     for (var i = 0; i < l.length; i++) {
       var id = l[i].id || l[i].ID, el = id && document.getElementById(id);
-      if (!el) continue;
+      // A control in a dormant cell is not on show: the page dims it and
+      // takes no hand on it (panel.css .dormant).
+      if (!el || el.closest(".dormant")) continue;
       var part = el.closest("[data-ctl-part]") || el.closest("[data-loc]") || el;
       var b = hit(part, fr, k);
       // A switch hidden in its module is where the button that sets it is,
