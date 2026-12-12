@@ -21,6 +21,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -857,8 +858,12 @@ type scene struct {
 	cloud cloudState
 }
 
+// start opens the scene on a random pose, as the page opens on one each load
+// (attractor's randomizeOrientation): a model is seen from a new side each time.
 func (s *scene) start() {
-	s.angle = [3]float64{0.35, 0, 0}
+	for i := range s.angle {
+		s.angle[i] = (2*rand.Float64() - 1) * math.Pi //nolint:gosec // a view, not a secret
+	}
 	s.last = time.Now()
 }
 
@@ -1110,6 +1115,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	r.mu.Lock()
 	r.modFollow(fig.Points, o.Fit)
+	if o.Fit != nil {
+		o.View.Scale *= nearFit(o.Fit)
+	} else {
+		o.View.Scale *= nearFit(fig.Points)
+	}
 	r.mu.Unlock()
 	draw1 := heard.draw
 	if recording {
@@ -1444,4 +1454,19 @@ func (s *scene) setShown(m *image.RGBA) {
 	s.shown = m
 	s.monitor.Store(m)
 	s.monitorLines.Store(nil)
+}
+
+// nearFit is how much smaller than zoomScale the page draws a model that
+// reaches less than 5/3 of a unit: its camera stands three times the model's
+// reach off, but never nearer than 5 (attractor's fitDistFor), so the
+// globe, a unit ball, fills about half the height and not 85%.
+func nearFit(pts [][3]float64) float64 {
+	reach := 0.0
+	for _, p := range pts {
+		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	if reach <= 0 {
+		return 1
+	}
+	return min(1, 3*reach/5)
 }
