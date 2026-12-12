@@ -535,10 +535,10 @@ func TestEveryDialTurnsItsOwnPointer(t *testing.T) {
 // A model under 5/3 of a unit is drawn smaller, as the page's camera stands
 // no nearer than 5 to it; a larger one fills what zoomScale says.
 func TestASmallModelIsFramedAsThePageFramesIt(t *testing.T) {
-	if got := nearFit([][3]float64{{0, 0, 1}, {0, 0, -1}}); math.Abs(got-0.6) > 1e-9 {
+	if got := nearFit(reachOf([][3]float64{{0, 0, 1}, {0, 0, -1}})); math.Abs(got-0.6) > 1e-9 {
 		t.Errorf("a unit ball is drawn at %v of the usual fill, want 0.6", got)
 	}
-	if got := nearFit([][3]float64{{30, -20, 50}}); got != 1 {
+	if got := nearFit(reachOf([][3]float64{{30, -20, 50}})); got != 1 {
 		t.Errorf("Lorenz is drawn at %v of the usual fill, want all of it", got)
 	}
 }

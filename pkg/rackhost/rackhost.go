@@ -43,6 +43,9 @@ import (
 type Rack struct {
 	mu  sync.Mutex
 	cat *rackcatalog.Catalog
+	// zoomCarry is what the wheel has moved the zoom that has not yet come
+	// to a step of it (zoomWheel).
+	zoomCarry float64
 
 	ctls []racktui.Control // the catalog's, with this rack's values
 	byID map[string]int
@@ -1034,7 +1037,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		img := newImage()
 		v := rasterview.View{
 			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
-			Scale:       zoomScale(zoom),
+			Scale:       zoomScale(zoom, 0),
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
@@ -1083,7 +1086,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		Width: w, Height: h,
 		View: rasterview.View{
 			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
-			Scale:       zoomScale(zoom),
+			Scale:       0.85,
 			BackDim:     0.5,
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
@@ -1125,11 +1128,12 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	r.mu.Lock()
 	r.modFollow(fig.Points, o.Fit)
+	framed := fig.Points
 	if o.Fit != nil {
-		o.View.Scale *= nearFit(o.Fit)
-	} else {
-		o.View.Scale *= nearFit(fig.Points)
+		framed = o.Fit
 	}
+	reach := reachOf(framed)
+	o.View.Scale *= nearFit(reach) * zoomGrow(zoom, reach)
 	r.mu.Unlock()
 	draw1 := heard.draw
 	if recording {
@@ -1238,12 +1242,23 @@ func toPixels(img *rackpic.Image, bg [3]float32, m *image.RGBA) {
 	}
 }
 
-// zoomScale is the fraction of the frame the model fills at the View
-// module's Zoom: 0.85 at zero, and twice or half that a third of the way to
-// either end. The page zooms its camera; this is the same direction and a
-// similar reach, not its exact curve.
-func zoomScale(zoom float64) float64 {
-	return 0.85 * math.Pow(2, zoom/31.7)
+// zoomScale is the fraction of the frame a model reaching reach fills at the
+// View module's Zoom: 0.85 at zero, grown as the page's camera grows it by
+// coming nearer (zoomGrow).
+func zoomScale(zoom, reach float64) float64 {
+	return 0.85 * zoomGrow(zoom, reach)
+}
+
+// zoomGrow is how much larger the model's middle shows at zoom than at
+// zero. The page stands its camera fitDist off and zoom brings it nearer,
+// in units from a fit of 100 or more and as a share of a nearer fit
+// (pkg/attractor zoomedDist), so a model shows fit/distance times larger.
+func zoomGrow(zoom, reach float64) float64 {
+	fit := min(1000, max(5, 3*reach)) // attractor's fitDistFor
+	if fit < 100 {
+		zoom *= fit / 100
+	}
+	return fit / (fit - zoom)
 }
 
 // figureFor is a model's geometry, as `chaosrack render` builds it, with the
@@ -1332,13 +1347,31 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		s.dragging = false
 	case "wheel":
 		r.mu.Lock()
-		z := r.number("camera-zoom")
+		z, moved := zoomWheel(r.number("camera-zoom"), &r.zoomCarry, delta)
 		r.mu.Unlock()
-		// The page's: about 2 a notch of a mouse, from its deltaY of 100.
-		z = max(-95, min(95, z-delta*0.02))
+		if !moved {
+			return nil
+		}
 		return r.Set("camera-zoom", strconv.FormatFloat(z, 'f', -1, 64))
 	}
 	return nil
+}
+
+// zoomStep is the zoom control's step, which the page's slider snaps to.
+const zoomStep = 0.25
+
+// zoomWheel is the zoom after a wheel's delta, in the page's pixels, as the
+// page's applyZoomDelta moves it (pkg/attractor/input_js.go): 0.02 a pixel,
+// so 2 a notch of 100, in whole steps, carrying what is left to the next.
+// moved is false when the zoom stays.
+func zoomWheel(zoom float64, carry *float64, delta float64) (z float64, moved bool) {
+	*carry += delta * 0.02
+	steps := math.Trunc(*carry / zoomStep)
+	if steps == 0 {
+		return zoom, false
+	}
+	*carry -= steps * zoomStep
+	return max(-95, min(95, zoom-steps*zoomStep)), true
 }
 
 // glowKeep is how much of the last frame the XY's GLOW knob keeps after dt
@@ -1470,13 +1503,19 @@ func (s *scene) setShown(m *image.RGBA) {
 // reaches less than 5/3 of a unit: its camera stands three times the model's
 // reach off, but never nearer than 5 (attractor's fitDistFor), so the
 // globe, a unit ball, fills about half the height and not 85%.
-func nearFit(pts [][3]float64) float64 {
-	reach := 0.0
-	for _, p := range pts {
-		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
-	}
+func nearFit(reach float64) float64 {
 	if reach <= 0 {
 		return 1
 	}
 	return min(1, 3*reach/5)
+}
+
+// reachOf is how far from the origin a model reaches along any axis, as
+// the page measures it to fit its camera (attractor's autoFitCamera).
+func reachOf(pts [][3]float64) float64 {
+	reach := 0.0
+	for _, p := range pts {
+		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	return reach
 }

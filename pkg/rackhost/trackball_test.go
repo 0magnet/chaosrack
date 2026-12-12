@@ -68,3 +68,54 @@ func TestADragOnTheSceneTurnsTheModel(t *testing.T) {
 		t.Errorf("a 60 pixel drag turned the model from %v to %v", before, r.scene.angle)
 	}
 }
+
+// The wheel zooms as the page's does: 2 a notch of 100 pixels, in steps of
+// a quarter, a trackpad's small deltas carried until they make one. The
+// values are what the page's camera-zoom read after the same wheel events.
+func TestTheWheelZoomsAsThePageDoes(t *testing.T) {
+	r, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		delta float64
+		want  string
+	}{
+		{100, "-2"},
+		{-100, "0"},
+		{120, "-2.25"},
+		{120, "-4.75"}, // the 0.15 carried makes a step more
+		{-240, "0"},
+		{5, "0"},
+		{5, "0"},
+		{5, "-0.25"},
+	} {
+		if err := r.SceneAct(400, 200, 1, 200, 100, "wheel", c.delta); err != nil {
+			t.Fatal(err)
+		}
+		r.mu.Lock()
+		got := r.value("camera-zoom")
+		r.mu.Unlock()
+		if got != c.want {
+			t.Errorf("after a wheel of %v the zoom is %s, want %s", c.delta, got, c.want)
+		}
+	}
+}
+
+// The zoom grows the model as the page's camera does coming nearer: a
+// near fit by a share of its distance, a far one by units of it.
+func TestTheZoomGrowsTheModelAsThePageCamera(t *testing.T) {
+	for _, c := range []struct {
+		zoom, reach, want float64
+	}{
+		{0, 1, 1},
+		{50, 1, 2},            // the globe: fit 5, half way in
+		{-50, 1, 1 / 1.5},     // and half as far again out
+		{50, 50, 150.0 / 100}, // Lorenz: fit 150, 50 units nearer
+		{-95, 50, 150.0 / 245},
+	} {
+		if got := zoomGrow(c.zoom, c.reach); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("zoom %v on a reach of %v grows the model %v times, want %v", c.zoom, c.reach, got, c.want)
+		}
+	}
+}
