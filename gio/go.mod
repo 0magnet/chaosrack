@@ -3,9 +3,9 @@ module github.com/0magnet/chaosrack/gio
 go 1.27.1
 
 require (
-	github.com/0magnet/chaosrack v0.0.0-20261212192410-f95f7f3b5452
+	github.com/0magnet/chaosrack v0.0.0-20261212204930-df4dd79c2292
 	github.com/0magnet/gio v0.10.4-0.20261212181245-989c41febdb3
-	github.com/0magnet/progterm v0.0.0-20261212182208-923a27404871
+	github.com/0magnet/progterm v0.0.0-20261212203157-7bf326131589
 	github.com/0magnet/winbox-go v0.0.1-0.20261212040147-786d0da88bb2
 	github.com/0magnet/winbox-go/gio v0.0.0-20261212180703-017ae24736fb
 	github.com/spf13/cobra v1.10.2

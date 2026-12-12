@@ -11,8 +11,10 @@ package giochrome
 import (
 	"image"
 	"image/color"
+	"math"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/0magnet/gio/font"
 	"github.com/0magnet/gio/io/event"
@@ -47,12 +49,16 @@ var (
 	colorEqSelected = color.NRGBA{R: 0x33, G: 0x55, B: 0x88, A: 0xff}
 )
 
-// The panel's window: its bar as tall as the page's, and the share of the
-// window it takes docked at the bottom, as the page opens.
-const (
-	panelHeader    = 20.0
-	panelDockShare = 53.5
-)
+// panelHeader is the panel's bar, as tall as the page's.
+const panelHeader = 20.0
+
+// panelDockSize is how deep the page docks its panel across the top or
+// the bottom of a window h tall: 560 CSS pixels, or 90% of a short window,
+// in whole rows of its terminal and one more for the title (pkg/attractor
+// layout_js.go dockSizeH, rackoverlay_js.go DockCells).
+func panelDockSize(h float64) float64 {
+	return (math.Round(min(560, 0.9*h)/pageTermCellH) + 1) * pageTermCellH
+}
 
 // Chrome is the windows over one tab's rack.
 type Chrome struct {
@@ -77,6 +83,15 @@ type Chrome struct {
 	eqEdits  []*widget.Editor
 	eqList   widget.List
 	keysBack bool // an editor had the keys: give them back to the terminal
+
+	// frame is the part of the tab the page's rack takes (pageFrame), in Dp.
+	frame wm.Rect
+	// winH is the tab's height in Dp, and dockThick the panel's depth docked
+	// as the chrome last set it, which a hand that resized it changed.
+	winH, dockThick float64
+	// tip is the tooltip the rack asked for, and when.
+	tip      rackcanvas.Tip
+	tipSince time.Time
 }
 
 // Open is the chrome for the rack on ts. Give it to rackcanvas.ChromeOpenerSet.
@@ -96,7 +111,9 @@ func open(ts tabSurface) *Chrome {
 		scale = 1
 	}
 	c := &Chrome{ts: ts, events: make(chan rackcanvas.ChromeEvent, 16), scale: float64(scale)}
-	c.desk = winboxgio.NewDesktop(float64(size.X)/c.scale, float64(size.Y)/c.scale)
+	c.winH = float64(size.Y) / c.scale
+	c.frame = pageFrame(float64(size.X)/c.scale, c.winH)
+	c.desk = winboxgio.NewDesktop(c.frame.W, c.frame.H)
 	c.desk.Theme.Shaper = shaper()
 	c.panelOpen()
 	ts.LayerSet(gioterm.SurfaceLayer(c.layout))
@@ -123,7 +140,7 @@ func (c *Chrome) panelOpen() {
 			Header:    panelHeader,
 			Border:    0,
 			Dock:      wm.EdgeBottom,
-			DockSize:  wm.Pct(panelDockShare),
+			DockSize:  wm.Px(panelDockSize(c.winH)),
 			X:         wm.Pct(10),
 			Y:         wm.Pct(30),
 			Width:     wm.Pct(80),
@@ -147,6 +164,7 @@ func (c *Chrome) panelOpen() {
 		},
 	})
 	c.panel = w
+	c.dockThick = w.DockThickness()
 }
 
 // panelHide minimizes the panel to its bar, or brings it back.
@@ -178,9 +196,9 @@ func (c *Chrome) Areas(image.Point) (scene, panel image.Rectangle) {
 // areasNow are the areas as the windows are now. Called with mu held.
 func (c *Chrome) areasNow() (scene, panel image.Rectangle) {
 	m := c.desk.Manager
-	scene = pxRect(m.ContentBox(), c.scale)
+	scene = pxRect(c.inFrame(m.ContentBox()), c.scale)
 	if p := c.panel; p != nil && !p.Min && !p.Hidden {
-		panel = pxRect(p.Body(), c.scale)
+		panel = pxRect(c.inFrame(p.Body()), c.scale)
 	}
 	return scene, panel
 }
@@ -357,7 +375,16 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	if c.equation != nil && c.equation.Closed() {
 		c.equation, c.keysBack = nil, true
 	}
-	c.desk.Layout(gtx)
+	size := gtx.Constraints.Max
+	c.frame = pageFrame(float64(size.X)/c.scale, float64(size.Y)/c.scale)
+	c.dockFollow(float64(size.Y) / c.scale)
+	at := pxRect(c.frame, c.scale)
+	shift := op.Offset(at.Min).Push(gtx.Ops)
+	dgtx := gtx
+	dgtx.Constraints = layout.Exact(at.Size())
+	c.desk.Layout(dgtx)
+	shift.Pop()
+	c.tipLayout(gtx)
 
 	// Keys typed into an equation go back to the terminal, and so to the
 	// rack, once its window is left.
@@ -445,4 +472,104 @@ func (c *Chrome) Close() { c.ts.LayerSet(nil) }
 // pxRect is r, in Dp, in device pixels at scale.
 func pxRect(r wm.Rect, scale float64) image.Rectangle {
 	return image.Rect(int(r.X*scale+0.5), int(r.Y*scale+0.5), int((r.X+r.W)*scale+0.5), int((r.Y+r.H)*scale+0.5))
+}
+
+// The page's rack lives in its terminal's screen (xterm.js in a 2px
+// padding, fitted by its FitAddon, which leaves a scrollbar's room at the
+// right): whole cells of 15px monospace, 9.0433 by 20 CSS pixels as Brave
+// measures them. Its windows dock to that screen, not to the window.
+const (
+	pageTermPad       = 2.0
+	pageTermScrollbar = 15.0
+	pageTermCellW     = 9.0433
+	pageTermCellH     = 20.0
+)
+
+// pageFrame is the page terminal's screen in a tab w by h Dp.
+func pageFrame(w, h float64) wm.Rect {
+	cols := math.Floor((w - 2*pageTermPad - pageTermScrollbar) / pageTermCellW)
+	rows := math.Floor(h / pageTermCellH)
+	return wm.Rect{X: pageTermPad, Y: pageTermPad, W: max(pageTermCellW, cols*pageTermCellW), H: max(pageTermCellH, rows*pageTermCellH)}
+}
+
+// inFrame is r, a rectangle of the windows, in the tab.
+func (c *Chrome) inFrame(r wm.Rect) wm.Rect {
+	r.X += c.frame.X
+	r.Y += c.frame.Y
+	return r
+}
+
+// The browser's tooltip, as Brave draws a title: dark words on white in a
+// grey line, under the pointer, after a moment still.
+var (
+	colorTipBack   = color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+	colorTipBorder = color.NRGBA{R: 0x76, G: 0x76, B: 0x76, A: 0xff}
+	colorTipText   = color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 0xff}
+)
+
+// tipWait is how long the pointer rests before a title shows.
+const tipWait = 600 * time.Millisecond
+
+// TipShow is rackcanvas.Chrome's.
+func (c *Chrome) TipShow(t rackcanvas.Tip) {
+	c.later(func(gtx layout.Context) {
+		if t != c.tip {
+			c.tip, c.tipSince = t, gtx.Now
+		}
+	})
+}
+
+// tipLayout draws the tooltip, once the pointer has rested, below and right
+// of where it hangs from, kept inside the tab.
+func (c *Chrome) tipLayout(gtx layout.Context) {
+	t := c.tip
+	if t.Text == "" {
+		return
+	}
+	if !t.Now {
+		if at := c.tipSince.Add(tipWait); gtx.Now.Before(at) {
+			gtx.Execute(op.InvalidateCmd{At: at})
+			return
+		}
+	}
+	th := c.desk.Theme
+	m := op.Record(gtx.Ops)
+	tgtx := gtx
+	tgtx.Constraints = layout.Constraints{Max: image.Pt(min(gtx.Dp(420), gtx.Constraints.Max.X), gtx.Constraints.Max.Y)}
+	d := layout.Inset{Top: 3, Bottom: 3, Left: 6, Right: 6}.Layout(tgtx, func(gtx layout.Context) layout.Dimensions {
+		lbl := material.Label(th, unit.Sp(12), t.Text)
+		lbl.Color = colorTipText
+		return lbl.Layout(gtx)
+	})
+	call := m.Stop()
+	size := gtx.Constraints.Max
+	at := t.At.Add(image.Pt(gtx.Dp(2), gtx.Dp(20)))
+	if t.Now {
+		at = t.At.Add(image.Pt(0, gtx.Dp(2)))
+	}
+	at.X = max(0, min(at.X, size.X-d.Size.X-1))
+	if at.Y+d.Size.Y > size.Y {
+		at.Y = max(0, t.At.Y-d.Size.Y-gtx.Dp(4))
+	}
+	shift := op.Offset(at).Push(gtx.Ops)
+	r := image.Rectangle{Max: d.Size}
+	paint.FillShape(gtx.Ops, colorTipBorder, clip.Rect(r).Op())
+	paint.FillShape(gtx.Ops, colorTipBack, clip.Rect(r.Inset(1)).Op())
+	call.Add(gtx.Ops)
+	shift.Pop()
+}
+
+// dockFollow docks the panel as deep as the page would in a tab winH Dp
+// tall, when the tab's height changed and no hand has resized the dock.
+func (c *Chrome) dockFollow(winH float64) {
+	p := c.panel
+	if winH == c.winH || p == nil {
+		return
+	}
+	c.winH = winH
+	if e := p.Docked(); e.Vertical() && p.DockThickness() == c.dockThick {
+		c.desk.Manager.SetViewport(c.frame.W, c.frame.H)
+		p.Dock(e, wm.Px(panelDockSize(winH)))
+		c.dockThick = p.DockThickness()
+	}
 }

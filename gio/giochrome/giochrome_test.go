@@ -4,6 +4,7 @@ package giochrome
 
 import (
 	"image"
+	"math"
 	"testing"
 
 	"github.com/0magnet/gio/io/input"
@@ -37,27 +38,31 @@ func (s *surfaceFake) frame(t *testing.T, r *input.Router, ops *op.Ops) {
 	r.Frame(ops)
 }
 
-// The panel opens docked to the bottom, its body is the rack's area, and
-// its DOCK buttons float and dock it.
+// The panel opens docked to the bottom of the page's frame, its body is the
+// rack's area, and its DOCK buttons float and dock it. The frame is the
+// page's terminal screen: 2px in, whole cells, 2px past the bottom.
 func TestThePanelDocksAndFloats(t *testing.T) {
 	s := &surfaceFake{}
 	c := open(s)
 	var r input.Router
 	var ops op.Ops
 	s.frame(t, &r, &ops)
+	f := pageFrame(1000, 800)
+	left, bottom := int(f.X), int(f.Y+f.H)
+	whole := image.Rect(left, int(f.Y), int(math.Round(f.X+f.W)), bottom)
 	scene, panel := c.Areas(image.Pt(1000, 800))
-	if panel.Max.Y != 800 || panel.Min.Y < 300 || scene.Max.Y > panel.Min.Y {
+	if panel.Max.Y != bottom || panel.Min.Y < 200 || scene.Max.Y > panel.Min.Y {
 		t.Fatalf("scene %v panel %v", scene, panel)
 	}
 	c.panel.HeaderButtons[5].OnPress() // float
 	s.frame(t, &r, &ops)
 	scene, panel = c.Areas(image.Pt(1000, 800))
-	if scene != image.Rect(0, 0, 1000, 800) || panel.Max.Y == 800 || panel.Empty() {
+	if scene != whole || panel.Max.Y == bottom || panel.Empty() {
 		t.Errorf("floating: scene %v panel %v", scene, panel)
 	}
 	c.panel.HeaderButtons[3].OnPress() // left
 	s.frame(t, &r, &ops)
-	if _, panel = c.Areas(image.Pt(1000, 800)); panel.Min.X != 0 || panel.Max.Y != 800 {
+	if _, panel = c.Areas(image.Pt(1000, 800)); panel.Min.X != left || panel.Max.Y != bottom {
 		t.Errorf("docked left: panel %v", panel)
 	}
 }
