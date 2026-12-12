@@ -141,8 +141,8 @@ func (p *poincareSection) tick(mode string) {
 	// Restoring gradientColors alone was enough to hide it from the two- and
 	// three-color schemes, where the start color is one end of a mix and reads
 	// as a palette choice rather than as a bug.
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1)
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, 1.0, 0.8, 0.15)
+	gpu.u.gradientColors.set1i(1)
+	gpu.u.baseColor.set3f(1.0, 0.8, 0.15)
 	gpu.uploadVerticesOnly(v, glctx.Types.Points, n)
 	restoreTraceColor()
 }

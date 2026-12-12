@@ -388,8 +388,8 @@ func (s *stereoInst) drawGraticule() {
 	s.gratLines(line)
 	n := len(v) / 4
 
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1)
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, GraticuleColor[0], GraticuleColor[1], GraticuleColor[2])
+	gpu.u.gradientColors.set1i(1)
+	gpu.u.baseColor.set3f(float32(GraticuleColor[0]), float32(GraticuleColor[1]), float32(GraticuleColor[2]))
 	gpu.uploadVerticesOnly(v, glctx.Types.Lines, n)
 	if phos.active() {
 		// The phosphor owns these two while it is on; handing them to the
@@ -398,6 +398,6 @@ func (s *stereoInst) drawGraticule() {
 		phos.applyPhosphorColor()
 		return
 	}
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, gradientColorsUniform())
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	gpu.u.gradientColors.set1i(gradientColorsUniform())
+	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 }

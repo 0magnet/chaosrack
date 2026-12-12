@@ -194,8 +194,8 @@ func (ph *phosphorState) active() bool {
 // color. Called after the gradient uniforms are set in generateForMode.
 func (ph *phosphorState) applyPhosphorColor() {
 	p := phosphors[ph.index]
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1) // monochrome
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, p.tr, p.tg, p.tb)
+	gpu.u.gradientColors.set1i(1) // monochrome
+	gpu.u.baseColor.set3f(float32(p.tr), float32(p.tg), float32(p.tb))
 }
 
 // updateCRTOverlay shows the scanline+vignette CRT overlay for scope modes and

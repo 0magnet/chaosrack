@@ -86,8 +86,8 @@ func drawScopeGraticule(halfH float32) {
 			continue
 		}
 		s := gratShade[w]
-		glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1)
-		glctx.GL.Call("uniform3f", gpu.u.baseColor, gratBase[0]*s, gratBase[1]*s, gratBase[2]*s)
+		gpu.u.gradientColors.set1i(1)
+		gpu.u.baseColor.set3f(float32(gratBase[0]*s), float32(gratBase[1]*s), float32(gratBase[2]*s))
 		gpu.uploadVerticesOnly(v, glctx.Types.Lines, len(v)/4)
 	}
 
@@ -99,8 +99,8 @@ func drawScopeGraticule(halfH float32) {
 		phos.applyPhosphorColor()
 		return
 	}
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, gradientColorsUniform())
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	gpu.u.gradientColors.set1i(gradientColorsUniform())
+	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 }
 
 // scopeFaceOn reports whether the scope face should be drawn: the CRT look is

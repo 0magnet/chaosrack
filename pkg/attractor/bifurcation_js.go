@@ -188,8 +188,8 @@ func (b *bifurcation) drawCursor(p paramDef) {
 	// set here would tint the next mode's trail until something touched a
 	// color knob — the bug the Poincaré overlay had and the reason its restore
 	// looks like this one.
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1)
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, 1.0, 0.8, 0.15)
+	gpu.u.gradientColors.set1i(1)
+	gpu.u.baseColor.set3f(1.0, 0.8, 0.15)
 	gpu.uploadVerticesOnly(buf, glctx.Types.Points, len(buf)/4)
 	restoreTraceColor()
 }

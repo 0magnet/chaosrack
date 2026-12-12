@@ -606,7 +606,7 @@ func onResetAll(this js.Value, args []js.Value) any {
 	dom.Doc.Call("getElementById", "color-mid").Set("value", "#00ff00")
 	dom.Doc.Call("getElementById", "color-top").Set("value", "#0000ff")
 	dom.Doc.Call("getElementById", "color-bg").Set("value", "#000000")
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 	glctx.GL.Call("uniform3f", gpu.u.midColor, style.midColor[0], style.midColor[1], style.midColor[2])
 	glctx.GL.Call("uniform3f", gpu.u.topColor, style.topColor[0], style.topColor[1], style.topColor[2])
 	// Alpha=0: don't paint over the host page's bg (SVG logo etc).
@@ -1493,7 +1493,7 @@ func wireColorControls() {
 	dom.On(dom.Doc.Call("getElementById", "rst-color-base"), "click", func(this js.Value, args []js.Value) any {
 		style.baseColor = [3]float32{1.0, 0.0, 0.0}
 		dom.Doc.Call("getElementById", "color-base").Set("value", "#ff0000")
-		glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+		gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 		return nil
 	})
 	dom.On(dom.Doc.Call("getElementById", "rst-color-mid"), "click", func(this js.Value, args []js.Value) any {

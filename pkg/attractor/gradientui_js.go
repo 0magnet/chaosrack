@@ -131,7 +131,7 @@ func onColorChange(this js.Value, args []js.Value) any {
 	style.baseColor = colorspace.ParseHex(baseHex)
 	style.midColor = colorspace.ParseHex(midHex)
 	style.topColor = colorspace.ParseHex(topHex)
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 	glctx.GL.Call("uniform3f", gpu.u.midColor, style.midColor[0], style.midColor[1], style.midColor[2])
 	glctx.GL.Call("uniform3f", gpu.u.topColor, style.topColor[0], style.topColor[1], style.topColor[2])
 	return nil

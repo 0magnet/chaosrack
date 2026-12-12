@@ -186,7 +186,7 @@ func (r *ringTrail) uploadAndDraw(start, n int) {
 	// is close enough between primes; exact per-segment mean would flicker).
 	r.updateDwell(start, n)
 
-	glctx.GL.Call("uniform1f", gpu.u.trailHead, float64(r.head)/float64(sim.steps-1))
+	gpu.u.trailHead.set1f(float32(float64(r.head) / float64(sim.steps-1)))
 	// Older stretch: head..end, newer stretch: 0..head. The split prevents a
 	// newest→oldest flyback line across the model.
 	if sim.steps-r.head >= 2 {

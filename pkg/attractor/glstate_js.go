@@ -117,24 +117,65 @@ type renderer struct {
 
 // uniforms are the main program's uniform locations, named for the GLSL
 // uniform each one addresses (Mmatrix and Vmatrix become model and view).
+//
+// The ones written every frame, or by several passes in one, remember what
+// they hold (uniformCached), so a write of the same value is not a call.
 type uniforms struct {
-	baseColor, topColor, midColor js.Value
-	minX, maxX                    js.Value
-	minY, maxY                    js.Value
-	minZ, maxZ                    js.Value
-	gradientSource                js.Value
-	gradientColors                js.Value
-	gradientFreq                  js.Value
-	gradientPhase                 js.Value
-	gradientReverse               js.Value
-	palette, paletteShift         js.Value
-	audioLUT                      js.Value
-	dashDuty, dashCount           js.Value
-	pointSize                     js.Value
-	depthCue, depthExtent         js.Value
-	model, view                   js.Value
-	trailHead                     js.Value
-	splitZ, splitSide             js.Value
+	baseColor           uniformCached
+	topColor, midColor  js.Value
+	minX, maxX          js.Value
+	minY, maxY          js.Value
+	minZ, maxZ          js.Value
+	gradientSource      uniformCached
+	gradientColors      uniformCached
+	gradientFreq        uniformCached
+	gradientPhase       uniformCached
+	gradientReverse     uniformCached
+	palette             js.Value
+	paletteShift        uniformCached
+	audioLUT            js.Value
+	dashDuty, dashCount uniformCached
+	pointSize           js.Value
+	depthCue            js.Value
+	depthExtent         js.Value
+	model, view         js.Value
+	trailHead           uniformCached
+	splitZ, splitSide   js.Value
+}
+
+// uniformCached is a uniform of the trace program and the value last written
+// to it. A write of the value it already holds is skipped: each write is a
+// call into JS, and most frames write what the last one did. Every write to
+// one of these goes through its methods, or the value kept here is wrong.
+type uniformCached struct {
+	loc     js.Value
+	v       [3]float32
+	written bool
+}
+
+func (u *uniformCached) set1i(v int) {
+	f := float32(v)
+	if u.written && u.v[0] == f {
+		return
+	}
+	u.v, u.written = [3]float32{f}, true
+	glctx.GL.Call("uniform1i", u.loc, v)
+}
+
+func (u *uniformCached) set1f(v float32) {
+	if u.written && u.v[0] == v {
+		return
+	}
+	u.v, u.written = [3]float32{v}, true
+	glctx.GL.Call("uniform1f", u.loc, v)
+}
+
+func (u *uniformCached) set3f(a, b, c float32) {
+	if u.written && u.v == [3]float32{a, b, c} {
+		return
+	}
+	u.v, u.written = [3]float32{a, b, c}, true
+	glctx.GL.Call("uniform3f", u.loc, a, b, c)
 }
 
 // dwellAttr is the per-vertex beam-dwell brightness: how long the beam

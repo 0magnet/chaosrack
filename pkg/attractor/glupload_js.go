@@ -167,7 +167,7 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 	runtime.KeepAlive(vertices)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, r.vertF32, glctx.Types.StaticDraw)
 	gpu.uploadDwell(vertices, n)
-	glctx.GL.Call("uniform1f", r.u.trailHead, 0) // scan frames are head-less (ring mode sets its own)
+	r.u.trailHead.set1f(0) // scan frames are head-less (ring mode sets its own)
 	// Audio-modulated trail length: draw only the most-recent frac·count points
 	// (a shorter line-strip tail) — no buffer realloc. frac==1 draws it all.
 	first := 0

@@ -255,7 +255,7 @@ func (r *renderer) drawBeam(v []float32) {
 	r.traceArray = r.vaoBeam
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(v), glctx.Types.DynamicDraw)
-	glctx.GL.Call("uniform1f", r.u.trailHead, 0)
+	r.u.trailHead.set1f(0)
 	r.lastDrawn = n
 	glctx.GL.Call("drawArrays", glctx.Types.Lines, 0, n)
 }

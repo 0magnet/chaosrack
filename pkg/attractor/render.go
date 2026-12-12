@@ -424,7 +424,7 @@ func (r *renderer) setupShaders() {
 	glctx.GL.Call("useProgram", r.program)
 	r.setupVertexArrays()
 
-	r.u.baseColor = glctx.GL.Call("getUniformLocation", r.program, "uBaseColor")
+	r.u.baseColor.loc = glctx.GL.Call("getUniformLocation", r.program, "uBaseColor")
 	r.u.topColor = glctx.GL.Call("getUniformLocation", r.program, "uTopColor")
 	r.u.midColor = glctx.GL.Call("getUniformLocation", r.program, "uMidColor")
 	r.u.minZ = glctx.GL.Call("getUniformLocation", r.program, "uMinZ")
@@ -433,23 +433,23 @@ func (r *renderer) setupShaders() {
 	r.u.maxX = glctx.GL.Call("getUniformLocation", r.program, "uMaxX")
 	r.u.minY = glctx.GL.Call("getUniformLocation", r.program, "uMinY")
 	r.u.maxY = glctx.GL.Call("getUniformLocation", r.program, "uMaxY")
-	r.u.gradientSource = glctx.GL.Call("getUniformLocation", r.program, "uGradientSource")
+	r.u.gradientSource.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientSource")
 	r.u.audioLUT = glctx.GL.Call("getUniformLocation", r.program, "uAudioLUT")
 	r.u.palette = glctx.GL.Call("getUniformLocation", r.program, "uPalette")
-	r.u.dashDuty = glctx.GL.Call("getUniformLocation", r.program, "uDashDuty")
-	r.u.dashCount = glctx.GL.Call("getUniformLocation", r.program, "uDashCount")
+	r.u.dashDuty.loc = glctx.GL.Call("getUniformLocation", r.program, "uDashDuty")
+	r.u.dashCount.loc = glctx.GL.Call("getUniformLocation", r.program, "uDashCount")
 	// The colormap lives on its own texture unit; tell the sampler which.
 	glctx.GL.Call("uniform1i", r.u.palette, paletteUnit)
-	r.u.gradientColors = glctx.GL.Call("getUniformLocation", r.program, "uGradientColors")
-	r.u.gradientFreq = glctx.GL.Call("getUniformLocation", r.program, "uGradientFreq")
-	r.u.gradientPhase = glctx.GL.Call("getUniformLocation", r.program, "uGradientPhase")
-	r.u.paletteShift = glctx.GL.Call("getUniformLocation", r.program, "uPaletteShift")
-	r.u.gradientReverse = glctx.GL.Call("getUniformLocation", r.program, "uGradientReverse")
+	r.u.gradientColors.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientColors")
+	r.u.gradientFreq.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientFreq")
+	r.u.gradientPhase.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientPhase")
+	r.u.paletteShift.loc = glctx.GL.Call("getUniformLocation", r.program, "uPaletteShift")
+	r.u.gradientReverse.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientReverse")
 	r.u.pointSize = glctx.GL.Call("getUniformLocation", r.program, "uPointSize")
 	r.u.model = glctx.GL.Call("getUniformLocation", r.program, "Mmatrix")
 	r.u.view = glctx.GL.Call("getUniformLocation", r.program, "Vmatrix")
-	r.u.trailHead = glctx.GL.Call("getUniformLocation", r.program, "uTrailHead")
-	glctx.GL.Call("uniform1f", r.u.trailHead, 0)
+	r.u.trailHead.loc = glctx.GL.Call("getUniformLocation", r.program, "uTrailHead")
+	r.u.trailHead.set1f(0)
 	r.u.splitZ = glctx.GL.Call("getUniformLocation", r.program, "uSplitZ")
 	r.u.splitSide = glctx.GL.Call("getUniformLocation", r.program, "uSplitSide")
 	setSplitPlane(splitNone, 0)
@@ -458,7 +458,7 @@ func (r *renderer) setupShaders() {
 	r.u.depthExtent = glctx.GL.Call("getUniformLocation", r.program, "uDepthExtent")
 	glctx.GL.Call("uniform1f", r.u.depthCue, 0)
 	glctx.GL.Call("uniform1f", r.u.depthExtent, 1)
-	glctx.GL.Call("uniform3f", r.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	r.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 	glctx.GL.Call("uniform3f", r.u.topColor, style.topColor[0], style.topColor[1], style.topColor[2])
 	glctx.GL.Call("uniform3f", r.u.midColor, style.midColor[0], style.midColor[1], style.midColor[2])
 	glctx.GL.Call("uniform1f", r.u.minZ, float64(-1))
@@ -467,9 +467,9 @@ func (r *renderer) setupShaders() {
 	glctx.GL.Call("uniform1f", r.u.maxX, float64(1))
 	glctx.GL.Call("uniform1f", r.u.minY, float64(-1))
 	glctx.GL.Call("uniform1f", r.u.maxY, float64(1))
-	glctx.GL.Call("uniform1i", r.u.gradientSource, 2) // Z
-	glctx.GL.Call("uniform1i", r.u.gradientColors, 2) // two-color
-	glctx.GL.Call("uniform1i", r.u.gradientReverse, 0)
+	r.u.gradientSource.set1i(2) // Z
+	r.u.gradientColors.set1i(2) // two-color
+	r.u.gradientReverse.set1i(0)
 	r.ready = true
 
 	glctx.GL.Call("clearColor", 0, 0, 0, 0)
@@ -1013,25 +1013,25 @@ func renderLoop(this js.Value, args []js.Value) any {
 // frame another cell drew (drawViewPasses) sets its own colors and leaves
 // the rainbow where it is.
 func setTraceUniforms(advance bool) {
-	glctx.GL.Call("uniform1i", gpu.u.gradientSource, style.gradientSource)
+	gpu.u.gradientSource.set1i(style.gradientSource)
 	// Only when it is being used: the fill runs a short FFT per table slot,
 	// which is not work to do for a figure colored by Z.
 	if gradientSourceIsAudio(style.gradientSource) {
 		acolor.updateAudioColorLUT(run.selectedMode)
 		glctx.GL.Call("uniform1fv", gpu.u.audioLUT, acolor.lutToTyped())
 	}
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, gradientColorsUniform())
+	gpu.u.gradientColors.set1i(gradientColorsUniform())
 	// Uploaded before the draw that reads it, and only when a colormap is
 	// actually selected — the upload is skipped on the palettes that do not
 	// sample it, and a failed build falls back to the two-color mix rather
 	// than sampling a texture that is not there.
 	if !pal.ensurePaletteTexture(style.gradientColors) && gradientColorsUniform() >= colormap.First {
-		glctx.GL.Call("uniform1i", gpu.u.gradientColors, 2)
+		gpu.u.gradientColors.set1i(2)
 	}
 	updateDashFromPointCount(gpu.lastDrawn)
-	glctx.GL.Call("uniform1f", gpu.u.dashDuty, dashDuty)
-	glctx.GL.Call("uniform1f", gpu.u.dashCount, dashCount)
-	glctx.GL.Call("uniform1f", gpu.u.gradientFreq, style.gradientFreq)
+	gpu.u.dashDuty.set1f(float32(dashDuty))
+	gpu.u.dashCount.set1f(float32(dashCount))
+	gpu.u.gradientFreq.set1f(float32(style.gradientFreq))
 	// The colormap window's other half. Uploaded beside the period it pairs
 	// with rather than under a "is this a colormap" test: the branch that
 	// reads it is in the shader already, and a second copy of that
@@ -1039,7 +1039,7 @@ func setTraceUniforms(advance bool) {
 	// Read AFTER applyViewModulation (which runs before generateForMode
 	// gets here), so a shift routed from audio lands on this frame rather
 	// than the next one — the same ordering the rainbow period depends on.
-	glctx.GL.Call("uniform1f", gpu.u.paletteShift, gradientShift)
+	gpu.u.paletteShift.set1f(float32(gradientShift))
 	// Animate the rainbow: advance the hue offset each frame so the
 	// spectrum flows. At a low period only a slice is visible at once,
 	// and it cycles gradually through all colors over time rather than
@@ -1065,11 +1065,11 @@ func setTraceUniforms(advance bool) {
 			style.gradientPhase--
 		}
 	}
-	glctx.GL.Call("uniform1f", gpu.u.gradientPhase, style.gradientPhase)
+	gpu.u.gradientPhase.set1f(float32(style.gradientPhase))
 	if style.gradientReverse {
-		glctx.GL.Call("uniform1i", gpu.u.gradientReverse, 1)
+		gpu.u.gradientReverse.set1i(1)
 	} else {
-		glctx.GL.Call("uniform1i", gpu.u.gradientReverse, 0)
+		gpu.u.gradientReverse.set1i(0)
 	}
 	// Scope phosphor: override the gradient with the phosphor's mono color.
 	if phos.active() {
@@ -1079,8 +1079,8 @@ func setTraceUniforms(advance bool) {
 	// own, so the cells can be told apart (overlayTint): after the
 	// phosphor, or under it every cell would be its one color.
 	if passTint != nil {
-		glctx.GL.Call("uniform1i", gpu.u.gradientColors, 1)
-		glctx.GL.Call("uniform3f", gpu.u.baseColor, passTint[0], passTint[1], passTint[2])
+		gpu.u.gradientColors.set1i(1)
+		gpu.u.baseColor.set3f(float32(passTint[0]), float32(passTint[1]), float32(passTint[2]))
 	}
 }
 
@@ -1095,6 +1095,6 @@ func restoreTraceColor() {
 		phos.applyPhosphorColor()
 		return
 	}
-	glctx.GL.Call("uniform1i", gpu.u.gradientColors, gradientColorsUniform())
-	glctx.GL.Call("uniform3f", gpu.u.baseColor, style.baseColor[0], style.baseColor[1], style.baseColor[2])
+	gpu.u.gradientColors.set1i(gradientColorsUniform())
+	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 }
