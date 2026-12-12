@@ -40,11 +40,21 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if e.Button == glterm.WheelDown {
 			notches = -1
 		}
+		// How far, in device pixels down: what the window says, or a notch.
+		dist := float64(e.Scroll)
+		switch {
+		case dist > 0:
+			notches = -1
+		case dist < 0:
+			notches = 1
+		default:
+			dist = -float64(notches) * wheelNotch * c.baseScale
+		}
 		if c.onScene(x, y) {
-			c.sceneAct(x, y, "wheel", -float64(notches)*wheelNotch)
+			c.sceneAct(x, y, "wheel", dist/max(c.baseScale, 1e-6))
 			break
 		}
-		c.wheel(e.Mods, x, y, at, notches)
+		c.wheel(e.Mods, x, y, at, notches, dist)
 	case e.Action == glterm.Move:
 		switch {
 		case c.drag.scene:
@@ -253,7 +263,7 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 
 // wheel turns the control under the wheel a step a notch, or scrolls the
 // rack when there is none; with Ctrl held it zooms.
-func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches int) {
+func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches int, dist float64) {
 	if mods&glterm.Ctrl != 0 {
 		z := c.zoom * 1.1
 		if notches < 0 {
@@ -275,7 +285,7 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
 		return
 	}
-	step := -float64(notches) * 40 * c.scale
+	step := dist
 	if mods&glterm.Shift != 0 {
 		c.offset[0] += step
 	} else {

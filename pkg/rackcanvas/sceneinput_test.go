@@ -64,3 +64,18 @@ func TestTheWheelOffAKnobScrolls(t *testing.T) {
 	}
 	t.Fatal("no place off a knob")
 }
+
+// A wheel step that says how far it went, as a trackpad's does, scrolls
+// that far and not a notch.
+func TestTheWheelScrollsAsFarAsItWent(t *testing.T) {
+	c := canvasLookNew(t, true)
+	x, y := float32(c.content.Max.X-3), float32(c.content.Min.Y+40)
+	if c.pageKnobAt(c.deviceToPage(float64(x), float64(y))) {
+		t.Fatal("a knob at the panel's right edge")
+	}
+	before := c.offset[1]
+	c.Pointer(glterm.MouseEvent{X: x, Y: y, Button: glterm.WheelDown, Action: glterm.Press, Scroll: 7})
+	if got := c.offset[1] - before; got != 7 {
+		t.Errorf("a step of 7 pixels scrolled %v", got)
+	}
+}
