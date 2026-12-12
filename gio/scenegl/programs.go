@@ -17,9 +17,9 @@ type program struct {
 
 // programs are the layer's GL objects, made once on Gio's context.
 type programs struct {
-	lines, compose, display, show program
-	linesArray, emptyArray        glimage.VertexArray
-	buf                           glimage.Buffer
+	lines, quad, compose, display, show program
+	linesArray, quadArray, emptyArray   glimage.VertexArray
+	buf                                 glimage.Buffer
 }
 
 // The vertex shader of the passes over the whole frame: one triangle
@@ -31,7 +31,7 @@ void main() {
 }
 `
 
-// Lines in the frame's pixels, row 0 the top, as Gio samples a texture.
+// Lines in the cell's pixels, row 0 the top, as Gio samples a texture.
 const linesVertex = `#version 300 es
 in vec2 aPos;
 in vec3 aColor;
@@ -56,6 +56,46 @@ void main() {
 }
 `
 
+// A picture on a plane, its corners in the cell's pixels.
+const quadVertex = `#version 300 es
+in vec2 aPos;
+in vec2 aUV;
+uniform vec2 uSize;
+out vec2 vUV;
+void main() {
+	gl_Position = vec4(aPos / uSize * 2.0 - 1.0, 0.0, 1.0);
+	vUV = aUV;
+}
+`
+
+// The page's textured shader (pkg/attractor textured_js.go): uShift
+// scrolls the picture round, and a pixel over several of its columns is
+// their average, so scrolling detail does not flicker.
+const quadFragment = `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uPic;
+uniform float uShift;
+uniform float uAverageW;
+out vec4 fragColor;
+void main() {
+	float u = mod(vUV.x + uShift, 1.0);
+	vec4 c = texture(uPic, vec2(u, vUV.y));
+	float span = (abs(dFdx(vUV.x)) + abs(dFdy(vUV.x))) * uAverageW;
+	if (span > 1.0) {
+		float n = min(ceil(span), 8.0);
+		c = vec4(0.0);
+		for (int i = 0; i < 8; i++) {
+			if (float(i) >= n) { break; }
+			float o = ((float(i) + 0.5) / n - 0.5) * span / uAverageW;
+			c += texture(uPic, vec2(mod(vUV.x + uShift + o, 1.0), vUV.y));
+		}
+		c /= n;
+	}
+	fragColor = vec4(c.rgb, 1.0);
+}
+`
+
 // The CPU scene's afterglow (rackhost.scene.afterglow): the last frame
 // faded by uKeep added over the background, and with Persist kept where
 // this one shows only the background.
@@ -70,6 +110,9 @@ uniform int uOldOK;
 uniform int uAdd;
 out vec4 fragColor;
 bool isBack(vec3 c) { return all(lessThan(abs(c - uBack), vec3(0.5 / 255.0))); }
+// down is c in whole bytes, rounded down as the CPU scene stores a fading
+// pixel: a texture would round it up and leave a glow that never fades.
+vec3 down(vec3 c) { return floor(c * 255.0 + 1e-3) / 255.0; }
 void main() {
 	ivec2 p = ivec2(gl_FragCoord.xy);
 	vec4 l = texelFetch(uLines, p, 0);
@@ -80,7 +123,7 @@ void main() {
 	if (uOldOK == 1) {
 		vec3 old = texelFetch(uOld, p, 0).rgb;
 		if (uKeep > 0.0) {
-			m = clamp(m + uKeep * (old - uBack), 0.0, 1.0);
+			m = clamp(m + down(uKeep * (old - uBack)), 0.0, 1.0);
 		}
 		if (uPersist == 1 && isBack(m)) {
 			m = old;
@@ -90,28 +133,41 @@ void main() {
 }
 `
 
-// The CPU scene's backdrop and tint (rackhost's withBackdrop and toPixels)
-// and its tube (rackhost.crtState.crt).
+// The CPU scene's backdrop and tint (rackhost's withBackdrop and toPixels),
+// its water (rackhost's refract, as the page's water_js.go bends its frame:
+// the height packed in R and G, sampled smoothly) and its tube
+// (rackhost.crtState.crt).
 const displayFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uM;
 uniform sampler2D uBackdrop;
 uniform sampler2D uCrtOld;
+uniform sampler2D uHeight;
 uniform int uBackdropOK;
 uniform vec3 uBack;
 uniform vec3 uTint;
 uniform vec2 uSize;
+uniform int uWater;
+uniform float uAmount;
+uniform float uAspect2;
+uniform float uTexel;
 uniform int uCrt;
 uniform int uCrtOldOK;
 uniform vec3 uPhColor;
 uniform vec3 uPhKeep;
 out vec4 fragColor;
 bool isBack(vec3 c) { return all(lessThan(abs(c - uBack), vec3(0.5 / 255.0))); }
-void main() {
-	ivec2 p = ivec2(gl_FragCoord.xy);
-	vec3 c = texelFetch(uM, p, 0).rgb;
+// down is c in whole bytes, rounded down as the CPU scene stores a fading
+// pixel: a texture would round it up and leave a glow that never fades.
+vec3 down(vec3 c) { return floor(c * 255.0 + 1e-3) / 255.0; }
+float h(vec2 uv) {
+	vec4 t = texture(uHeight, uv);
+	return (t.r + t.g / 255.0) * 2.0 - 1.0;
+}
+vec3 shown(ivec2 q) {
+	vec3 c = texelFetch(uM, q, 0).rgb;
 	if (uBackdropOK == 1 && isBack(c)) {
-		vec3 b = texelFetch(uBackdrop, p, 0).rgb;
+		vec3 b = texelFetch(uBackdrop, q, 0).rgb;
 		if (!isBack(b)) {
 			c = b;
 		}
@@ -119,13 +175,27 @@ void main() {
 	if (isBack(c)) {
 		c += min(uTint, 1.0 - c);
 	}
+	return c;
+}
+void main() {
+	ivec2 p = ivec2(gl_FragCoord.xy);
+	ivec2 q = p;
+	if (uWater == 1) {
+		// Central differences: the slope, which is what bends light.
+		vec2 uv = gl_FragCoord.xy / uSize;
+		float hx = h(uv + vec2(uTexel, 0.0)) - h(uv - vec2(uTexel, 0.0));
+		float hy = h(uv + vec2(0.0, uTexel)) - h(uv - vec2(0.0, uTexel));
+		vec2 off = vec2(hx / uAspect2, hy) * uAmount * uSize;
+		q = clamp(ivec2(floor(gl_FragCoord.xy + off)), ivec2(0), ivec2(uSize) - 1);
+	}
+	vec3 c = shown(q);
 	if (uCrt == 1) {
 		float lum = isBack(c) ? 0.0 : max(c.r, max(c.g, c.b));
 		vec2 d = (floor(gl_FragCoord.xy) - uSize * 0.5) / (uSize * 0.5);
 		float vignette = 1.0 - 0.35 * min(dot(d, d), 1.0);
 		vec3 v = uPhColor * lum * vignette;
 		if (uCrtOldOK == 1) {
-			v = max(v, texelFetch(uCrtOld, p, 0).rgb * uPhKeep);
+			v = max(v, down(texelFetch(uCrtOld, p, 0).rgb * uPhKeep));
 		}
 		c = max(v, uBack * vignette);
 	}
@@ -133,20 +203,21 @@ void main() {
 }
 `
 
-// The picture into Gio's sRGB texture, stretched to it. Its colors are
-// the page's, sRGB-encoded bytes, so they are decoded for the texture to
-// encode them back.
+// The picture stretched over the target. Its colors are the page's,
+// sRGB-encoded bytes, so for Gio's sRGB texture (uLinear) they are decoded
+// for the texture to encode them back.
 const showFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uPic;
 uniform vec2 uDst;
+uniform int uLinear;
 out vec4 fragColor;
 vec3 linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
 void main() {
 	vec3 c = texture(uPic, gl_FragCoord.xy / uDst).rgb;
-	fragColor = vec4(linear(c), 1.0);
+	fragColor = vec4(uLinear == 1 ? linear(c) : c, 1.0);
 }
 `
 
@@ -168,9 +239,11 @@ func programsNew(f *glimage.Functions) (*programs, error) {
 		}
 	}
 	link(&p.lines, linesVertex, linesFragment, []string{"aPos", "aColor"}, "uSize", "uOffset", "uPointSize", "uAlpha")
+	link(&p.quad, quadVertex, quadFragment, []string{"aPos", "aUV"}, "uSize", "uPic", "uShift", "uAverageW")
 	link(&p.compose, fullscreenVertex, composeFragment, nil, "uLines", "uOld", "uBack", "uKeep", "uPersist", "uOldOK", "uAdd")
-	link(&p.display, fullscreenVertex, displayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uBackdropOK", "uBack", "uTint", "uSize", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
-	link(&p.show, fullscreenVertex, showFragment, nil, "uPic", "uDst")
+	link(&p.display, fullscreenVertex, displayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uHeight", "uBackdropOK", "uBack", "uTint", "uSize",
+		"uWater", "uAmount", "uAspect2", "uTexel", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
+	link(&p.show, fullscreenVertex, showFragment, nil, "uPic", "uDst", "uLinear")
 	if err != nil {
 		return nil, err
 	}
@@ -182,6 +255,13 @@ func programsNew(f *glimage.Functions) (*programs, error) {
 	f.EnableVertexAttribArray(1)
 	f.VertexAttribPointer(0, 2, glFloat, false, 20, 0)
 	f.VertexAttribPointer(1, 3, glFloat, false, 20, 8)
+	p.quadArray = f.CreateVertexArray()
+	f.BindVertexArray(p.quadArray)
+	f.BindBuffer(glArrayBuffer, p.buf)
+	f.EnableVertexAttribArray(0)
+	f.EnableVertexAttribArray(1)
+	f.VertexAttribPointer(0, 2, glFloat, false, 16, 0)
+	f.VertexAttribPointer(1, 2, glFloat, false, 16, 8)
 	p.emptyArray = f.CreateVertexArray()
 	f.BindVertexArray(glimage.VertexArray{})
 	return p, nil
@@ -194,6 +274,19 @@ func (p *programs) fullscreen(f *glimage.Functions) {
 	f.BindVertexArray(glimage.VertexArray{})
 }
 
+// showDraw draws src stretched over the bound framebuffer, size pixels:
+// decoded for an sRGB target when linear is set.
+func (p *programs) showDraw(f *glimage.Functions, src target, size image.Point, linear bool) {
+	s := p.show
+	f.UseProgram(s.prog)
+	f.ActiveTexture(glTexture0)
+	f.BindTexture(glTexture2D, src.tex)
+	f.Uniform1i(s.u["uPic"], 0)
+	f.Uniform2f(s.u["uDst"], float32(size.X), float32(size.Y))
+	f.Uniform1i(s.u["uLinear"], boolInt(linear))
+	p.fullscreen(f)
+}
+
 // haloPasses are the page's XY beam passes (pkg/attractor xyPasses): dim
 // copies 1.4 pixels round the line, then the line itself.
 var haloPasses = [][3]float32{
@@ -202,18 +295,22 @@ var haloPasses = [][3]float32{
 	{0, 0, 1},
 }
 
-// linesDraw draws g's lines and points into the bound framebuffer, size
-// pixels: each overwriting what is under it as rasterview's brush does, or
-// with a halo added up as the page's XY scope adds its passes.
-func (p *programs) linesDraw(f *glimage.Functions, g *frameGL, size image.Point, halo bool, width float32) {
+// linesDraw draws c's lines and points into the bound framebuffer, whose
+// viewport is the cell, size pixels: each overwriting what is under it as
+// rasterview's brush does, or with a halo added up as the page's XY scope
+// adds its passes.
+func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) {
+	if c.nSeg == 0 && c.nTri == 0 && c.nPoints == 0 {
+		return
+	}
 	lp := p.lines
 	f.UseProgram(lp.prog)
 	f.Uniform2f(lp.u["uSize"], float32(size.X), float32(size.Y))
-	f.Uniform1f(lp.u["uPointSize"], max(width, 1))
+	f.Uniform1f(lp.u["uPointSize"], c.width)
 	f.BindVertexArray(p.linesArray)
 	f.BindBuffer(glArrayBuffer, p.buf)
 	passes := haloPasses[len(haloPasses)-1:]
-	if halo {
+	if c.halo {
 		passes = haloPasses
 		f.Enable(glBlend)
 		f.BlendFuncSeparate(glOne, glOne, glOne, glOne)
@@ -222,7 +319,7 @@ func (p *programs) linesDraw(f *glimage.Functions, g *frameGL, size image.Point,
 		data []byte
 		n    int
 		mode glimage.Enum
-	}{{g.segments, g.nSeg, glLines}, {g.triangles, g.nTri, glTriangles}, {g.points, g.nPoints, glPoints}} {
+	}{{c.segments, c.nSeg, glLines}, {c.triangles, c.nTri, glTriangles}, {c.points, c.nPoints, glPoints}} {
 		if batch.n == 0 {
 			continue
 		}
@@ -233,7 +330,7 @@ func (p *programs) linesDraw(f *glimage.Functions, g *frameGL, size image.Point,
 			f.DrawArrays(batch.mode, 0, batch.n)
 		}
 	}
-	if halo {
+	if c.halo {
 		f.Disable(glBlend)
 	}
 	f.BindVertexArray(glimage.VertexArray{})

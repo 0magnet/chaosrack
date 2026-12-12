@@ -2,16 +2,19 @@
 
 // Package scenegl draws the model on the GPU with GL ES 3 or WebGL 2, as a
 // layer gioterm paints over the rack's pane (gpu/glimage in the 0magnet
-// Gio fork): the lines pkg/rackhost records at the pane's full size, then
-// the XY's glow, Display's Persist, the backdrop, the Palette's tint and the
-// phosphor tube, each the pixel pass the CPU scene does (rackhost's
-// afterglow, toPixels and crt), here a shader pass.
+// Gio fork): the lines and pictures pkg/rackhost records at the pane's full
+// size, in the Grid's cells, then the XY's glow, Display's Persist, the
+// backdrop, the Palette's tint, the water and the phosphor tube, each the
+// pixel pass the CPU scene does (rackhost's afterglow, toPixels, refract
+// and crt), here a shader pass. The page's WebGL view is the look each
+// pass follows (pkg/attractor: textured_js.go, water_js.go, xy_js.go).
 package scenegl
 
 import (
 	"image"
 	"math"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/0magnet/gio/gpu/glimage"
@@ -31,10 +34,12 @@ const (
 	glFramebuffer      glimage.Enum = 0x8D40
 	glLinear                        = 0x2601
 	glLines            glimage.Enum = 0x0001
+	glNearest                       = 0x2600
 	glOne              glimage.Enum = 0x0001
 	glPoints           glimage.Enum = 0x0000
 	glRGBA             glimage.Enum = 0x1908
 	glRGBA8            glimage.Enum = 0x8058
+	glScissorTest      glimage.Enum = 0x0C11
 	glStreamDraw       glimage.Enum = 0x88E0
 	glTexture0         glimage.Enum = 0x84C0
 	glTexture2D        glimage.Enum = 0x0DE1
@@ -54,34 +59,65 @@ type Layer struct {
 	pending *frameGL
 	gen     uint64
 
-	drawn  uint64
-	err    error
-	gl     *programs
-	shown  *frameGL
-	lines  target // the lines alone
-	hist   [2]target
-	out    [2]target // the picture as shown, and the tube's last
-	cur    int
-	histOK bool
-	outOK  bool
-	pic    target // a picture drawn on the CPU, or the backdrop
+	// unavailable is set once the window cannot draw the layer.
+	unavailable atomic.Bool
+
+	drawn   uint64
+	err     error
+	gl      *programs
+	shown   *frameGL
+	lines   target // the cells alone
+	hist    [2]target
+	out     [2]target // the picture as shown, and the tube's last
+	cur     int
+	histOK  bool
+	outOK   bool
+	pic     target   // a picture drawn on the CPU, or the backdrop
+	water   target   // the water's heights
+	capture target   // a take's frame
+	quadTex []target // the quads' pictures
 }
 
 // New is a layer with nothing to draw yet.
 func New() *Layer { return &Layer{} }
 
+// Unavailable implements scenelayer.Layer.
+func (l *Layer) Unavailable() bool { return l.unavailable.Load() }
+
+// DrawGLUnavailable implements glimage.Fallback: the window has no GL ES 3
+// or WebGL 2, so the rack shows the CPU picture instead.
+
 // frameGL is a frame made ready for GL off Gio's frame: its vertices as
 // bytes, and its pictures as RGBA.
 type frameGL struct {
 	f         *sceneframe.Frame
+	cells     []cellGL
+	picture   []byte // f.Image or f.Backdrop, RGBA
+	pictureSz image.Point
+	heights   []byte // f.Water's, two bytes of each in R and G
+}
+
+// cellGL is a cell's lines and quads made ready for GL.
+type cellGL struct {
+	at        image.Rectangle
 	segments  []byte // x, y, r, g, b
 	triangles []byte // wide lines as two triangles each
 	points    []byte
 	nSeg      int
 	nTri      int
 	nPoints   int
-	picture   []byte // f.Image or f.Backdrop, RGBA
-	pictureSz image.Point
+	halo      bool
+	width     float32
+	quads     []quadGL
+}
+
+// quadGL is a quad's picture as RGBA and its two triangles: x, y, u, v.
+type quadGL struct {
+	pic      []byte
+	size     image.Point
+	vertices []byte
+	shift    float32
+	averageW float32
 }
 
 // FrameSet hands the layer a new frame, which it draws at Gio's next frame.
@@ -96,13 +132,23 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 			g.picture[4*i+3] = 255
 		}
 	default:
-		g.prepareLines(&f.Lines)
-		if b := f.Backdrop; b != nil && b.Bounds().Size() == f.Lines.Size {
-			g.pictureSz = b.Bounds().Size()
-			g.picture = make([]byte, 4*g.pictureSz.X*g.pictureSz.Y)
-			for y := range g.pictureSz.Y {
-				o := b.PixOffset(b.Rect.Min.X, b.Rect.Min.Y+y)
-				copy(g.picture[4*g.pictureSz.X*y:4*g.pictureSz.X*(y+1)], b.Pix[o:o+4*g.pictureSz.X])
+		g.cells = make([]cellGL, len(f.Cells))
+		for i := range f.Cells {
+			g.cells[i].prepare(&f.Cells[i])
+		}
+		if b := f.Backdrop; b != nil && b.Bounds().Size() == f.Size {
+			g.picture, g.pictureSz = rgbaBytes(b), f.Size
+		}
+		if w := f.Water; w != nil && w.Grid > 0 && len(w.Heights) == w.Grid*w.Grid {
+			// As the page packs them: the height from 0 to 1 in R, and
+			// what R's byte leaves of it in G.
+			g.heights = make([]byte, 4*len(w.Heights))
+			for i, h := range w.Heights {
+				v := float64(min(max(h, -1), 1)+1) / 2 * 255
+				hi := math.Floor(v)
+				g.heights[4*i] = byte(hi)
+				g.heights[4*i+1] = byte(math.Min((v-hi)*255, 255))
+				g.heights[4*i+3] = 255
 			}
 		}
 	}
@@ -112,10 +158,25 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 	l.mu.Unlock()
 }
 
-// prepareLines turns l's vertices into bytes for GL: one pixel lines as
-// they are, wider ones as quads as wide as rasterview's square brush.
-func (g *frameGL) prepareLines(l *rasterview.Lines) {
+// rgbaBytes is m's pixels, row 0 the top, rows packed.
+func rgbaBytes(m *image.RGBA) []byte {
+	sz := m.Bounds().Size()
+	px := make([]byte, 4*sz.X*sz.Y)
+	for y := range sz.Y {
+		o := m.PixOffset(m.Rect.Min.X, m.Rect.Min.Y+y)
+		copy(px[4*sz.X*y:4*sz.X*(y+1)], m.Pix[o:o+4*sz.X])
+	}
+	return px
+}
+
+// prepare turns c's vertices into bytes for GL: one pixel lines as they
+// are, wider ones as quads as wide as rasterview's square brush, and its
+// quads' pictures and corners.
+func (g *cellGL) prepare(c *sceneframe.Cell) {
+	g.at = c.At
+	l := &c.Lines
 	const n = rasterview.LinesVertex
+	g.halo, g.width = l.Halo, float32(max(l.Width, 1))
 	if l.Width <= 1 {
 		g.segments = floatBytes(l.Segments)
 		g.nSeg = len(l.Segments) / n
@@ -145,12 +206,36 @@ func (g *frameGL) prepareLines(l *rasterview.Lines) {
 	}
 	g.points = floatBytes(l.Points)
 	g.nPoints = len(l.Points) / n
+	for _, q := range c.Quads {
+		if q.Pic == nil || q.Pic.Rect.Empty() {
+			continue
+		}
+		// The picture's top row is texture row 0, so its bottom edge,
+		// along BL to BR, is v = 1.
+		tr := [2]float32{q.BR[0] + q.TL[0] - q.BL[0], q.BR[1] + q.TL[1] - q.BL[1]}
+		v := []float32{
+			q.BL[0], q.BL[1], 0, 1,
+			q.BR[0], q.BR[1], 1, 1,
+			q.TL[0], q.TL[1], 0, 0,
+			q.TL[0], q.TL[1], 0, 0,
+			q.BR[0], q.BR[1], 1, 1,
+			tr[0], tr[1], 1, 0,
+		}
+		qg := quadGL{pic: rgbaBytes(q.Pic), size: q.Pic.Rect.Size(), vertices: floatBytes(v), shift: q.Shift}
+		if q.Average {
+			qg.averageW = float32(qg.size.X)
+		}
+		g.quads = append(g.quads, qg)
+	}
 }
 
 // DrawGL implements glimage.Drawer.
 func (l *Layer) DrawGL(f *glimage.Functions, fbo glimage.Framebuffer, size image.Point) {
 	if l.gl == nil && l.err == nil {
 		l.gl, l.err = programsNew(f)
+		if l.err != nil {
+			l.unavailable.Store(true)
+		}
 	}
 	f.Disable(glBlend)
 	if l.err != nil {
@@ -168,22 +253,16 @@ func (l *Layer) DrawGL(f *glimage.Functions, fbo glimage.Framebuffer, size image
 	}
 	f.BindFramebuffer(glFramebuffer, fbo)
 	f.Viewport(0, 0, size.X, size.Y)
-	src := l.out[l.cur]
 	if l.shown == nil {
 		f.ClearColor(0, 0, 0, 1)
 		f.Clear(glColorBufferBit)
 		return
 	}
+	src := l.out[l.cur]
 	if l.shown.f.Image != nil {
 		src = l.pic
 	}
-	p := l.gl.show
-	f.UseProgram(p.prog)
-	f.ActiveTexture(glTexture0)
-	f.BindTexture(glTexture2D, src.tex)
-	f.Uniform1i(p.u["uPic"], 0)
-	f.Uniform2f(p.u["uDst"], float32(size.X), float32(size.Y))
-	l.gl.fullscreen(f)
+	l.gl.showDraw(f, src, size, true)
 }
 
 // frameDraw draws a new frame into the layer's own textures.
@@ -195,7 +274,7 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 		l.histOK, l.outOK = false, false
 		return
 	}
-	sz := fr.Lines.Size
+	sz := fr.Size
 	if sz.X <= 0 || sz.Y <= 0 {
 		return
 	}
@@ -209,12 +288,28 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	next := 1 - l.cur
 	back := [3]float32{float32(fr.Background[0]) / 255, float32(fr.Background[1]) / 255, float32(fr.Background[2]) / 255}
 
-	// The lines, on nothing.
+	// The cells, on nothing.
 	f.BindFramebuffer(glFramebuffer, l.lines.fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
 	f.ClearColor(0, 0, 0, 0)
 	f.Clear(glColorBufferBit)
-	l.gl.linesDraw(f, g, sz, fr.Lines.Halo, float32(fr.Lines.Width))
+	halo := false
+	f.Enable(glScissorTest)
+	for i := range g.cells {
+		c := &g.cells[i]
+		at := c.at.Intersect(image.Rectangle{Max: sz})
+		if at.Empty() {
+			continue
+		}
+		// Texture row 0 is the frame's top, and so is the viewport's y 0.
+		f.Viewport(c.at.Min.X, c.at.Min.Y, c.at.Dx(), c.at.Dy())
+		f.Scissor(int32(at.Min.X), int32(at.Min.Y), int32(at.Dx()), int32(at.Dy())) //nolint:gosec // within the frame, a texture's size
+		l.quadsDraw(f, c.quads, c.at.Size())
+		l.gl.linesDraw(f, c, c.at.Size())
+		halo = halo || c.halo
+	}
+	f.Disable(glScissorTest)
+	f.Viewport(0, 0, sz.X, sz.Y)
 
 	// The XY's glow and Display's Persist, over the last frame.
 	c := l.gl.compose
@@ -226,14 +321,20 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	f.Uniform1f(c.u["uKeep"], float32(fr.Glow))
 	f.Uniform1i(c.u["uPersist"], boolInt(fr.Persist))
 	f.Uniform1i(c.u["uOldOK"], boolInt(l.histOK))
-	f.Uniform1i(c.u["uAdd"], boolInt(fr.Lines.Halo))
+	f.Uniform1i(c.u["uAdd"], boolInt(halo))
 	l.gl.fullscreen(f)
 
-	// The backdrop, the tint and the tube.
+	// The backdrop, the tint, the water and the tube.
 	backdrop := g.picture != nil
 	if backdrop {
 		l.pic.ensure(f, g.pictureSz)
 		upload(f, l.pic, g.picture, g.pictureSz)
+	}
+	water := g.heights != nil
+	if water {
+		n := fr.Water.Grid
+		l.water.ensureTexture(f, image.Pt(n, n), glLinear)
+		upload(f, l.water, g.heights, image.Pt(n, n))
 	}
 	d := l.gl.display
 	f.BindFramebuffer(glFramebuffer, l.out[next].fbo)
@@ -246,6 +347,16 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	} else {
 		bindTex(f, 2, l.lines, d.u["uBackdrop"])
 	}
+	if water {
+		bindTex(f, 3, l.water, d.u["uHeight"])
+		w := fr.Water
+		f.Uniform1f(d.u["uAmount"], w.Amount)
+		f.Uniform1f(d.u["uAspect2"], max(w.Aspect2, 1e-6))
+		f.Uniform1f(d.u["uTexel"], 1/float32(w.Grid))
+	} else {
+		bindTex(f, 3, l.lines, d.u["uHeight"])
+	}
+	f.Uniform1i(d.u["uWater"], boolInt(water))
 	f.Uniform1i(d.u["uBackdropOK"], boolInt(backdrop))
 	f.Uniform3f(d.u["uBack"], back[0], back[1], back[2])
 	f.Uniform3f(d.u["uTint"], max(fr.Tint[0], 0), max(fr.Tint[1], 0), max(fr.Tint[2], 0))
@@ -261,6 +372,48 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	l.gl.fullscreen(f)
 	f.ActiveTexture(glTexture0)
 	l.cur, l.histOK, l.outOK = next, true, fr.Phosphor != nil
+	if fr.Capture != nil && fr.CaptureSize.X > 0 && fr.CaptureSize.Y > 0 {
+		l.captureRead(f, fr)
+	}
+}
+
+// quadsDraw draws qs into the bound framebuffer, whose viewport is size.
+func (l *Layer) quadsDraw(f *glimage.Functions, qs []quadGL, size image.Point) {
+	if len(qs) == 0 {
+		return
+	}
+	for len(l.quadTex) < len(qs) {
+		l.quadTex = append(l.quadTex, target{})
+	}
+	p := l.gl.quad
+	f.UseProgram(p.prog)
+	f.Uniform2f(p.u["uSize"], float32(size.X), float32(size.Y))
+	f.Uniform1i(p.u["uPic"], 0)
+	f.BindVertexArray(l.gl.quadArray)
+	f.BindBuffer(glArrayBuffer, l.gl.buf)
+	for i := range qs {
+		q := &qs[i]
+		t := &l.quadTex[i]
+		t.ensureTexture(f, q.size, glNearest)
+		upload(f, *t, q.pic, q.size)
+		f.Uniform1f(p.u["uShift"], q.shift)
+		f.Uniform1f(p.u["uAverageW"], q.averageW)
+		f.BufferData(glArrayBuffer, len(q.vertices), glStreamDraw, q.vertices)
+		f.DrawArrays(glTriangles, 0, 6)
+	}
+	f.BindVertexArray(glimage.VertexArray{})
+}
+
+// captureRead hands fr's Capture the picture just drawn, at its size.
+func (l *Layer) captureRead(f *glimage.Functions, fr *sceneframe.Frame) {
+	sz := fr.CaptureSize
+	l.capture.ensure(f, sz)
+	f.BindFramebuffer(glFramebuffer, l.capture.fbo)
+	f.Viewport(0, 0, sz.X, sz.Y)
+	l.gl.showDraw(f, l.out[l.cur], sz, false)
+	m := image.NewRGBA(image.Rectangle{Max: sz})
+	f.ReadPixels(0, 0, sz.X, sz.Y, glRGBA, glUnsignedByte, m.Pix)
+	fr.Capture(m)
 }
 
 func boolInt(b bool) int {
@@ -275,28 +428,43 @@ type target struct {
 	tex  glimage.Texture
 	fbo  glimage.Framebuffer
 	size image.Point
+	made bool // fbo was made
 }
 
-// ensure makes t size, and reports whether it was made anew.
+// ensure makes t size with a framebuffer, filtered linearly, and reports
+// whether it was made anew.
 func (t *target) ensure(f *glimage.Functions, size image.Point) bool {
+	if !t.ensureTexture(f, size, glLinear) && t.made {
+		return false
+	}
+	if t.made {
+		f.DeleteFramebuffer(t.fbo)
+	}
+	t.fbo = f.CreateFramebuffer()
+	t.made = true
+	f.BindFramebuffer(glFramebuffer, t.fbo)
+	f.FramebufferTexture2D(glFramebuffer, glColorAttachment0, glTexture2D, t.tex, 0)
+	return true
+}
+
+// ensureTexture makes t's texture size, and reports whether it was made
+// anew.
+func (t *target) ensureTexture(f *glimage.Functions, size image.Point, filter int) bool {
 	if t.size == size {
 		return false
 	}
 	if t.size != (image.Point{}) {
-		f.DeleteFramebuffer(t.fbo)
 		f.DeleteTexture(t.tex)
 	}
 	t.size = size
 	t.tex = f.CreateTexture()
+	f.ActiveTexture(glTexture0)
 	f.BindTexture(glTexture2D, t.tex)
 	f.TexImage2D(glTexture2D, 0, glRGBA8, size.X, size.Y, glRGBA, glUnsignedByte)
-	f.TexParameteri(glTexture2D, glTextureMinFilter, glLinear)
-	f.TexParameteri(glTexture2D, glTextureMagFilter, glLinear)
+	f.TexParameteri(glTexture2D, glTextureMinFilter, filter)
+	f.TexParameteri(glTexture2D, glTextureMagFilter, filter)
 	f.TexParameteri(glTexture2D, glTextureWrapS, glClampToEdge)
 	f.TexParameteri(glTexture2D, glTextureWrapT, glClampToEdge)
-	t.fbo = f.CreateFramebuffer()
-	f.BindFramebuffer(glFramebuffer, t.fbo)
-	f.FramebufferTexture2D(glFramebuffer, glColorAttachment0, glTexture2D, t.tex, 0)
 	return true
 }
 
@@ -320,5 +488,5 @@ func floatBytes(v []float32) []byte {
 	if len(v) == 0 {
 		return nil
 	}
-	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), 4*len(v)) //nolint:gosec // a view of floats for the GPU upload, not kept
+	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), 4*len(v)) //nolint:gosec // a view of floats for the GPU upload
 }

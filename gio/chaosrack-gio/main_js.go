@@ -19,7 +19,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
-	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
@@ -71,13 +70,11 @@ func rackInTab(ctx context.Context, t *glterm.TabStream) error {
 	// The page draws its model on black, as the native window does.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
 	// The model is drawn on the GPU over the pane, at its full size.
-	sl := scenelayer.New(ts, scenegl.New(), func(w, h int) *sceneframe.Frame {
-		f, _ := r.SceneFrame(w, h) //nolint:errcheck // a model that fails is dark, as on the CPU
-		return f
-	})
+	sl := scenelayer.New(ts, scenegl.New(), r)
 	return sl.RunBeside(ctx, func() error {
 		return rackcanvas.Run(ctx, ts, r, rackcanvas.Options{
 			Scene:        sl.CanvasScene,
+			ScenePaneSet: sl.ScenePaneSet,
 			RefreshEvery: r.RefreshEvery(),
 		})
 	})

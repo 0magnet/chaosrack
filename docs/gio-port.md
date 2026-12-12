@@ -64,7 +64,7 @@ ones say by what.
 | 3 | Labels: raw control ids on the Visual module's switches, no "scrn", LYAP and HZ, the Console's names covered by their switches, Timing's labels missing, Loudness's displays over the lufs dial | closed: the page look, labels printed after the switch their element holds |
 | 4 | No Radio bay: the catalog was captured on 2026-11-24 | closed: captured again |
 | 5 | A bank's dormant cells (the page leaves them dark) showed the spectrogram's and water's controls, live | closed: the capture skips controls in a dormant cell and unlit dot-matrix words |
-| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | closed: the scene is on black and its lines are drawn on the GPU at the pane's full size (see The model view); the CPU fallbacks are still half size |
+| 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | closed: the scene is on black and drawn on the GPU at the pane's full size in every mode (see The model view); only the CPU fallback is half size |
 | 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | closed: the panel is a winbox-go window (gio/giochrome) docked at the bottom with DOCK, the arrows, float, minimize and maximize; it floats and docks as the page's does |
 | 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | closed: the page's own WOFF2 (pkg/panelfonts) read with tdewolff/font; DSEG7 with its glow, B612 Mono with the page's letter spacing, dot-matrix displays dot by dot with the unlit dots faint |
 | 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | mostly closed: I (or the show-info switch) opens the Info window, a winbox-go window in the page's colors, and a control's title from the catalog shows as a tooltip after the pointer rests, as the browser shows the page's; the Info window still lists every bay where the page shows the last bay pressed |
@@ -161,13 +161,24 @@ chaosrack-gio now draws the model on the GPU, native and in the browser:
   Gio's frame (OpenGL and WebGL 2). progterm's `TabSurface.ImageSet` puts
   such an image over the surface, leaving given parts (the panel's window)
   to the frames.
-- pkg/scenelayer draws frames at 30 Hz and gio/scenegl runs the page's
-  passes: lines with the xy halo, afterglow, persistence, backdrop, CRT.
+- pkg/scenelayer draws a frame each time rackcanvas asks for the scene, so
+  the Timing meter counts it and a scene error shows on the pane.
+  gio/scenegl runs the page's passes: the analyzers' and terminals'
+  textured quads, lines with the xy halo, afterglow, persistence,
+  backdrop, water refraction and CRT. The grid's cells are drawn each in
+  its own viewport, and recording reads the GPU's picture back.
 
-Recording, water, the grid, the analyzers and the terminals still use the
-CPU picture at half the pane's pixels. In a browser at 1920x1080 (Intel HD
-4000) the window went from a median 14 to 33 frames a second. Vulkan, D3D
-and Metal Gio backends paint no model, and WebGL 1 shows it black.
+Without GL ES 3 or WebGL 2, and on the Vulkan, D3D and Metal backends,
+the Gio fork tells the drawer (`glimage.Fallback`) and the pane shows the
+CPU picture at half the pane's pixels. On WebGL 1 the whole Gio window is
+still black, the panel too, which is a Gio problem and not the model's.
+
+In a browser at 1920x1080 (Intel HD 4000, medians of three alternating
+runs, frames a second before and after): globe 36 and 37, lorenz 15 and
+16, analyzer 23 and 40, water 6.5 and 12, CRT 13 and 14, terminal
+animation 11 and 16. A 3x3 grid went from 4.7 to 3.5, as its nine cells
+are now drawn at full size. Natively on Xvfb the median frame stayed at
+17.6 ms.
 
 ### Audio
 
@@ -183,7 +194,7 @@ Done. Both windows are progterm terminals running websh in the process,
 with chaosrack's commands, so the rack is a command in a tab and Ctrl+C
 returns to the prompt, as in the page. The Terminal, Host Shell and
 Terminal Animation models are still text in rackhost (`TextScene`,
-`TypeKey`) and show in the model pane only as the CPU renderer draws them.
+`TypeKey`), drawn into the model pane as the page draws its pictures.
 
 ### Features (README "Features")
 
