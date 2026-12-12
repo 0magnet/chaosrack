@@ -270,7 +270,11 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 		fill(c.Image, r.Intersect(clip), colorScreenDark)
 		return
 	}
-	if it.Fill != nil {
+	styled := pageBoxStyled(it)
+	if styled {
+		c.pageBox(it, r, clip)
+	}
+	if it.Fill != nil && !styled {
 		switch {
 		case it.Round != 0 && it.W >= pageKnobAtLeast:
 			c.pageKnob(it, r, clip)
@@ -283,7 +287,7 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 	if len(it.Ticks) > 0 {
 		c.pageTicks(it, r, clip)
 	}
-	if it.Border != nil && !(it.Round != 0 && it.Fill != nil && it.W >= pageKnobAtLeast) {
+	if it.Border != nil && !styled && !(it.Round != 0 && it.Fill != nil && it.W >= pageKnobAtLeast) {
 		if it.Round != 0 {
 			ring(c.Image, r, rackpic.RGB(*it.Border), clip)
 		} else {
@@ -299,6 +303,9 @@ func (c *Canvas) pageItemDraw(item int, it *rackpic.Item, r, clip image.Rectangl
 // printed down the P-unit one letter under another, the rest in the
 // panel's font, aligned as the page aligns them.
 func (c *Canvas) pageText(item int, it *rackpic.Item, r, clip image.Rectangle) {
+	if c.pageTextStyled(item, it, it.Text, r, clip) {
+		return
+	}
 	ink := rackpic.RGB(*it.Ink)
 	runes := []rune(it.Text)
 	// A word in a box much taller than wide is one the page writes down,

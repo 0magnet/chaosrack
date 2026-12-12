@@ -13,10 +13,12 @@ import (
 	"golang.org/x/image/math/fixed"
 )
 
-// textFaceKey is a face of the Go font at a size in pixels.
+// textFaceKey is a face of a typeface (panelFont, or the Go font for "") at
+// a size in pixels.
 type textFaceKey struct {
-	bold bool
-	px   int
+	family string
+	bold   bool
+	px     int
 }
 
 // textGlyph is a glyph's mask, its offset from the pen, and the pen's advance.
@@ -41,15 +43,27 @@ var (
 	fontBold, _    = opentype.Parse(gobold.TTF)    //nolint:errcheck // as above
 )
 
-// faceAt is the face for px pixels a line, made the first time it is asked.
+// faceAt is the Go font's face for px pixels a line, made the first time it
+// is asked.
 func (tf textFaces) faceAt(px float64, bold bool) *textFace {
-	k := textFaceKey{bold: bold, px: max(4, int(math.Round(px)))}
+	return tf.faceOf("", px, bold)
+}
+
+// faceOf is typeface family's face for px pixels a line (panelFont), or the
+// Go font's for a family this package does not have.
+func (tf textFaces) faceOf(family string, px float64, bold bool) *textFace {
+	k := textFaceKey{family: family, bold: bold, px: max(4, int(math.Round(px)))}
 	if f, ok := tf[k]; ok {
 		return f
 	}
 	src := fontRegular
 	if bold {
 		src = fontBold
+	}
+	if family != "" {
+		if pf := panelFont(family, bold); pf != nil {
+			src = pf
+		}
 	}
 	face, err := opentype.NewFace(src, &opentype.FaceOptions{Size: float64(k.px), DPI: 72, Hinting: font.HintingFull})
 	if err != nil {
@@ -78,13 +92,17 @@ func (f *textFace) glyph(r rune) textGlyph {
 }
 
 // width is how many pixels s takes across.
-func (f *textFace) width(s string) int {
+func (f *textFace) width(s string) int { return f.widthSpaced(s, 0) }
+
+// widthSpaced is width with spacing pixels after each letter, as CSS's
+// letter-spacing puts them.
+func (f *textFace) widthSpaced(s string, spacing float64) int {
 	if f == nil {
 		return 0
 	}
 	var w fixed.Int26_6
 	for _, r := range s {
-		w += f.glyph(r).advance
+		w += f.glyph(r).advance + fixed.Int26_6(spacing*64)
 	}
 	return w.Round()
 }
@@ -99,6 +117,11 @@ func (f *textFace) height() int {
 
 // draw writes s in c with its top left at at, inside clip.
 func (f *textFace) draw(dst *image.RGBA, at image.Point, c color.RGBA, s string, clip image.Rectangle) {
+	f.drawSpaced(dst, at, c, s, clip, 0)
+}
+
+// drawSpaced is draw with spacing pixels after each letter.
+func (f *textFace) drawSpaced(dst *image.RGBA, at image.Point, c color.RGBA, s string, clip image.Rectangle, spacing float64) {
 	if f == nil {
 		return
 	}
@@ -115,7 +138,7 @@ func (f *textFace) draw(dst *image.RGBA, at image.Point, c color.RGBA, s string,
 				draw.DrawMask(dst, vis, src, image.Point{}, g.mask, vis.Min.Sub(o), draw.Over)
 			}
 		}
-		pen += g.advance
+		pen += g.advance + fixed.Int26_6(spacing*64)
 		if pen.Round() > clip.Max.X {
 			return
 		}
