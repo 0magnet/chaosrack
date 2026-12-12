@@ -1,9 +1,12 @@
 package rackcanvas
 
 import (
+	"encoding/binary"
 	"image"
 	"image/color"
 	"math"
+	"runtime"
+	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -79,6 +82,124 @@ func scaleNearest(dst *image.RGBA, r image.Rectangle, src *image.RGBA, clip imag
 		for x, sx := range xs {
 			copy(drow[4*x:4*x+4], srow[sx:sx+4])
 		}
+	}
+}
+
+// scaleBilinear draws src stretched over r of dst, each pixel a blend of the
+// four nearest, only inside clip: a picture drawn at half the pixels comes
+// up soft rather than in blocks.
+func scaleBilinear(dst *image.RGBA, r image.Rectangle, src *image.RGBA, clip image.Rectangle) {
+	vis := r.Intersect(dst.Rect).Intersect(clip)
+	sw, sh := src.Rect.Dx(), src.Rect.Dy()
+	if vis.Empty() || sw < 2 || sh < 2 {
+		scaleNearest(dst, r, src, clip)
+		return
+	}
+	if dx, dy := r.Dx()-2*sw, r.Dy()-2*sh; dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1 {
+		scaleDouble(dst, r, src, vis)
+		return
+	}
+	bilinearAnySize(dst, r, src, vis)
+}
+
+// bilinearAnySize is scaleBilinear for any sizes, inside vis.
+func bilinearAnySize(dst *image.RGBA, r image.Rectangle, src *image.RGBA, vis image.Rectangle) {
+	sw, sh := src.Rect.Dx(), src.Rect.Dy()
+	// Each destination column's source column, as an index into a row of
+	// three channels, and its weight in 1/256ths.
+	cols, weights := make([]int, vis.Dx()), make([]int32, vis.Dx())
+	for x := range cols {
+		f := (float64(vis.Min.X-r.Min.X+x)+0.5)*float64(sw)/float64(r.Dx()) - 0.5
+		fx := int(max(0, min(float64(sw-1)-1.0/256, f)) * 256)
+		cols[x], weights[x] = 3*(fx>>8), int32(fx&0xff) //nolint:gosec // under 256
+	}
+	// A row blended between two source rows, then across.
+	row := make([]int32, 3*sw)
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		f := (float64(y-r.Min.Y)+0.5)*float64(sh)/float64(r.Dy()) - 0.5
+		fy := int(max(0, min(float64(sh-1)-1.0/256, f)) * 256)
+		sy, wy := fy>>8, int32(fy&0xff) //nolint:gosec // under 256
+		row0 := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+sy):][:4*sw]
+		row1 := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+sy+1):][:4*sw]
+		for i := range sw {
+			a, b := row0[4*i:4*i+3:4*i+3], row1[4*i:4*i+3:4*i+3]
+			o := row[3*i : 3*i+3 : 3*i+3]
+			o[0] = int32(a[0])*(256-wy) + int32(b[0])*wy
+			o[1] = int32(a[1])*(256-wy) + int32(b[1])*wy
+			o[2] = int32(a[2])*(256-wy) + int32(b[2])*wy
+		}
+		drow := dst.Pix[dst.PixOffset(vis.Min.X, y):dst.PixOffset(vis.Max.X, y)]
+		for x, c := range cols {
+			wx := weights[x]
+			p := row[c : c+6 : c+6]
+			d := drow[4*x : 4*x+4 : 4*x+4]
+			d[0] = uint8((p[0]*(256-wx) + p[3]*wx) >> 16) //nolint:gosec // a blend of bytes is a byte
+			d[1] = uint8((p[1]*(256-wx) + p[4]*wx) >> 16) //nolint:gosec // a blend of bytes is a byte
+			d[2] = uint8((p[2]*(256-wx) + p[5]*wx) >> 16) //nolint:gosec // a blend of bytes is a byte
+			d[3] = 0xff
+		}
+	}
+}
+
+// scaleDouble is scaleBilinear for a src half of r, r perhaps a pixel more
+// (that column or row repeats its neighbor), inside vis. The weights are
+// fixed quarters, so a pixel's red and blue, and its green and alpha, are
+// blended a pair at a time in one word: the model's scene every frame. Bands
+// of rows go to goroutines of their own.
+func scaleDouble(dst *image.RGBA, r image.Rectangle, src *image.RGBA, vis image.Rectangle) {
+	const bandRows = 48
+	bands := min(runtime.GOMAXPROCS(0), max(1, vis.Dy()/bandRows))
+	if bands == 1 {
+		scaleDoubleRows(dst, r, src, vis)
+		return
+	}
+	var wg sync.WaitGroup
+	for b := range bands {
+		band := vis
+		band.Min.Y = vis.Min.Y + vis.Dy()*b/bands
+		band.Max.Y = vis.Min.Y + vis.Dy()*(b+1)/bands
+		wg.Go(func() { scaleDoubleRows(dst, r, src, band) })
+	}
+	wg.Wait()
+}
+
+// scaleDoubleRows is scaleDouble for the rows of vis, on this goroutine.
+func scaleDoubleRows(dst *image.RGBA, r image.Rectangle, src *image.RGBA, vis image.Rectangle) {
+	sw, sh := src.Rect.Dx(), src.Rect.Dy()
+	const lanes = 0x00ff00ff
+	// Each source row's pixels as two lane words, three of one row and one
+	// of its neighbor's, with the edge pixel repeated on each side so pixel
+	// i's neighbors are always i-1 and i+1 of the padded row.
+	rb, ga := make([]uint32, sw+2), make([]uint32, sw+2)
+	// The whole doubled row, r's width, of which vis's columns are copied.
+	line := make([]byte, 4*r.Dx())
+	for y := vis.Min.Y; y < vis.Max.Y; y++ {
+		v := min(y-r.Min.Y, 2*sh-1)
+		sy, near := v/2, v/2-1
+		if v%2 == 1 {
+			near = sy + 1
+		}
+		near = max(0, min(sh-1, near))
+		row := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+sy):][:4*sw]
+		other := src.Pix[src.PixOffset(src.Rect.Min.X, src.Rect.Min.Y+near):][:4*sw]
+		for i := range sw {
+			a := binary.LittleEndian.Uint32(row[4*i:])
+			b := binary.LittleEndian.Uint32(other[4*i:])
+			rb[i+1] = 3*(a&lanes) + b&lanes
+			ga[i+1] = 3*(a>>8&lanes) + b>>8&lanes
+		}
+		rb[0], ga[0], rb[sw+1], ga[sw+1] = rb[1], ga[1], rb[sw], ga[sw]
+		for i := range sw {
+			r3, g3 := 3*rb[i+1], 3*ga[i+1]
+			left := (r3+rb[i])>>4&lanes | ((g3+ga[i])>>4&lanes)<<8 | 0xff000000
+			right := (r3+rb[i+2])>>4&lanes | ((g3+ga[i+2])>>4&lanes)<<8 | 0xff000000
+			binary.LittleEndian.PutUint32(line[8*i:], left)
+			binary.LittleEndian.PutUint32(line[8*i+4:], right)
+		}
+		if r.Dx() > 2*sw {
+			copy(line[8*sw:], line[8*sw-4:8*sw])
+		}
+		copy(dst.Pix[dst.PixOffset(vis.Min.X, y):dst.PixOffset(vis.Max.X, y)], line[4*(vis.Min.X-r.Min.X):])
 	}
 }
 

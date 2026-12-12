@@ -2,6 +2,7 @@ package rackcanvas
 
 import (
 	"image"
+	"image/color"
 	"testing"
 
 	"github.com/0magnet/progterm/glterm"
@@ -125,5 +126,46 @@ func TestCanvasViewAndKeys(t *testing.T) {
 	}
 	if c.Key(glterm.KeyEvent{Rune: 'q', Mods: glterm.Ctrl}) {
 		t.Fatal("Ctrl+Q stopped the rack")
+	}
+}
+
+// A picture stretched to twice its size keeps its corners and blends
+// between them.
+func TestAStretchedPictureBlends(t *testing.T) {
+	src := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	for y := range 2 {
+		src.SetRGBA(0, y, color.RGBA{0, 0, 0, 255})
+		src.SetRGBA(1, y, color.RGBA{200, 200, 200, 255})
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, 8, 4))
+	scaleBilinear(dst, dst.Rect, src, dst.Rect)
+	left, right, mid := dst.RGBAAt(0, 0).R, dst.RGBAAt(7, 1).R, dst.RGBAAt(4, 0).R
+	if left > 5 || right < 195 || mid < 60 || mid > 160 {
+		t.Fatalf("left %d, middle %d, right %d", left, mid, right)
+	}
+}
+
+// Doubling a picture, a pixel over or not, blends as the general stretch
+// does.
+func TestADoubledPictureBlendsAsAnyStretch(t *testing.T) {
+	src := image.NewRGBA(image.Rect(0, 0, 13, 7))
+	for i := range src.Pix {
+		src.Pix[i] = uint8(i * 37 % 251) //nolint:gosec // a test pattern
+	}
+	for _, size := range []image.Point{{26, 14}, {27, 15}} {
+		r := image.Rectangle{Max: size}
+		double := image.NewRGBA(r)
+		scaleBilinear(double, r, src, r)
+		// The general stretch, over exactly twice, for the same pixels.
+		general := image.NewRGBA(image.Rect(0, 0, 26, 14))
+		bilinearAnySize(general, general.Rect, src, general.Rect)
+		for y := range 14 {
+			for x := range 26 {
+				a, b := double.RGBAAt(x, y), general.RGBAAt(x, y)
+				if d := int(a.R) - int(b.R); d < -1 || d > 1 || a.A != 255 {
+					t.Fatalf("%v at %d,%d: %v, the general stretch %v", size, x, y, a, b)
+				}
+			}
+		}
 	}
 }

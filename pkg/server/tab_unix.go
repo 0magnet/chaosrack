@@ -4,6 +4,7 @@ package server
 
 import (
 	"context"
+	"image/color"
 	"os"
 
 	"github.com/0magnet/progterm/glterm"
@@ -26,6 +27,9 @@ func panelInTab(ctx context.Context, r *rackhost.Rack) (bool, error) {
 	if err != nil {
 		return false, nil //nolint:nilerr // not a window's tab: the terminal panel draws instead
 	}
+	// The page draws its model on black; the terminal panel's near-black
+	// is for a terminal's cells.
+	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
 	opt := rackcanvas.Options{
 		Scene:        func(w, h int) (*rackpic.Image, error) { return r.Scene(w, h, 1) },
 		RefreshEvery: r.RefreshEvery(),

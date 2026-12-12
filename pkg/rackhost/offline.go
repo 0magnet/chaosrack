@@ -177,7 +177,12 @@ func (o *Offline) SetPose(a [3]float64) {
 // SetBackground draws the scene on c rather than on the panel's near-black,
 // as a video of the page wants its canvas's black. It is the whole
 // process's: a render draws one rack.
-func (o *Offline) SetBackground(c color.RGBA) { sceneBack = c }
+func (o *Offline) SetBackground(c color.RGBA) { SceneBackgroundSet(c) }
+
+// SceneBackgroundSet draws every rack's scene on c rather than on the
+// panel's near-black, as a window drawing the page's panel wants the page's
+// black. It is the whole process's.
+func SceneBackgroundSet(c color.RGBA) { sceneBack = c }
 
 // Route routes control id as a page link's m. or vm. key does, from spec in
 // the link's own form: source~bands~depth[~shape], such as

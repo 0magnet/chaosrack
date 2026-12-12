@@ -585,7 +585,7 @@ func (c *Canvas) drawScene() {
 	if c.scene == nil || c.scene.Rect.Dx() == 0 || c.scene.Rect.Dy() == 0 {
 		fill(c.Image, r, colorScene)
 	} else {
-		scaleNearest(c.Image, r, c.scene, r)
+		scaleBilinear(c.Image, r, c.scene, r)
 	}
 	if c.sceneErr != "" {
 		c.faces.faceAt(12*c.baseScale, false).draw(c.Image, r.Min.Add(image.Pt(8, 8)), colorTitle, "model: "+c.sceneErr, r)
