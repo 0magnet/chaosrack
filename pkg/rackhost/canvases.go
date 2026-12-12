@@ -16,6 +16,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // The panel's screens, natively: what the page draws into the canvases set
@@ -121,12 +122,7 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 		shown = r.scene.monitor.Load()
 		if f := r.scene.monitorLines.Load(); shown == nil && f != nil && f.Size.X > 0 && f.Size.Y > 0 {
 			// The GPU drew the model: its lines, small, here.
-			k := math.Min(float64(w)/float64(f.Size.X), float64(h)/float64(f.Size.Y))
-			at := image.Pt((w-int(float64(f.Size.X)*k))/2, (h-int(float64(f.Size.Y)*k))/2)
-			for i := range f.Cells {
-				c := &f.Cells[i]
-				c.Lines.Raster(m, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
-			}
+			r.scene.monitorRaster.draw(m, f)
 		}
 	}
 	if shown != nil {
@@ -238,4 +234,33 @@ func monitorCaption(m *image.RGBA, name string) {
 	draw.Draw(m, image.Rect(0, h-13, tw+10, h), &image.Uniform{color.RGBA{0, 0, 0, 140}}, image.Point{}, draw.Over)
 	d := font.Drawer{Dst: m, Src: image.NewUniform(color.RGBA{143, 227, 176, 255}), Face: face, Dot: fixed.P(5, h-4)}
 	d.DrawString(name)
+}
+
+// monitorRaster keeps a frame's lines drawn small for each monitor size,
+// so monitors redrawn before the next frame do not draw them again.
+type monitorRaster struct {
+	mu  sync.Mutex
+	f   *sceneframe.Frame
+	pix map[image.Point][]byte
+}
+
+// draw draws f's cells' lines into m, fitted and centered, over m as it is.
+func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame) {
+	mr.mu.Lock()
+	defer mr.mu.Unlock()
+	if mr.f != f {
+		mr.f, mr.pix = f, map[image.Point][]byte{}
+	}
+	w, h := m.Rect.Dx(), m.Rect.Dy()
+	if px, ok := mr.pix[image.Pt(w, h)]; ok {
+		copy(m.Pix, px)
+		return
+	}
+	k := math.Min(float64(w)/float64(f.Size.X), float64(h)/float64(f.Size.Y))
+	at := image.Pt((w-int(float64(f.Size.X)*k))/2, (h-int(float64(f.Size.Y)*k))/2)
+	for i := range f.Cells {
+		c := &f.Cells[i]
+		c.Lines.Raster(m, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
+	}
+	mr.pix[image.Pt(w, h)] = append([]byte(nil), m.Pix...)
 }

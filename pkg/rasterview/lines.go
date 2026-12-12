@@ -3,6 +3,7 @@ package rasterview
 import (
 	"image"
 	"math"
+	"slices"
 )
 
 // Lines are the segments and points a View records instead of drawing them
@@ -40,6 +41,8 @@ func (v View) record(size image.Point, px, py []float64, cr [][3]float32, indice
 	l.Width = max(l.Width, v.LineWidth, 1)
 	n := len(px)
 	brush := float64(max(v.LineWidth, 1))
+	// Room for every segment, so appending never copies what is recorded.
+	l.Segments = slices.Grow(l.Segments, len(indices)/2*2*LinesVertex)
 	vertex := func(dst []float32, x, y float64, c [3]float32) []float32 {
 		return append(dst, float32(x), float32(y), clamp01(c[0]), clamp01(c[1]), clamp01(c[2]))
 	}
@@ -49,6 +52,11 @@ func (v View) record(size image.Point, px, py []float64, cr [][3]float32, indice
 			continue
 		}
 		dx, dy := px[b]-px[a], py[b]-py[a]
+		if within(px[a], py[a], brush, size) && within(px[b], py[b], brush, size) {
+			l.Segments = vertex(l.Segments, px[a], py[a], cr[a])
+			l.Segments = vertex(l.Segments, px[b], py[b], cr[b])
+			continue
+		}
 		t0, t1, ok := clipSegment(px[a], py[a], dx, dy, -brush, -brush, float64(size.X)+brush, float64(size.Y)+brush)
 		if !ok {
 			continue
@@ -87,9 +95,26 @@ func (l *Lines) Raster(dst *image.RGBA, k float64, at image.Point) {
 	for i := 0; i+2*n <= len(l.Segments); i += 2 * n {
 		a, e := l.Segments[i:i+n], l.Segments[i+n:i+2*n]
 		dx, dy := float64(e[0]-a[0]), float64(e[1]-a[1])
-		steps := int(math.Max(math.Abs(dx), math.Abs(dy))*k) + 1
+		// Comparisons, not math.Max or max: calls per segment under wasm.
+		ax, ay := dx, dy
+		if ax < 0 {
+			ax = -ax
+		}
+		if ay < 0 {
+			ay = -ay
+		}
+		longest := ax
+		if ay > ax {
+			longest = ay
+		}
+		steps := int(longest*k) + 1
+		// A strip's segment starts where the last one ended: that pixel is set.
+		from := 0
+		if i > 0 && [n]float32(a) == [n]float32(l.Segments[i-n:i]) {
+			from = 1
+		}
 		var c [3]float32
-		for s := 0; s <= steps; s++ {
+		for s := from; s <= steps; s++ {
 			t := float32(s) / float32(steps)
 			for j := range 3 {
 				c[j] = a[2+j] + t*(e[2+j]-a[2+j])
@@ -101,4 +126,10 @@ func (l *Lines) Raster(dst *image.RGBA, k float64, at image.Point) {
 		p := l.Points[i : i+n]
 		set(float64(p[0]), float64(p[1]), p[2:5])
 	}
+}
+
+// within reports whether x, y is in a frame size pixels, widened by brush on
+// every side; never for NaN.
+func within(x, y, brush float64, size image.Point) bool {
+	return x >= -brush && y >= -brush && x <= float64(size.X)+brush && y <= float64(size.Y)+brush
 }

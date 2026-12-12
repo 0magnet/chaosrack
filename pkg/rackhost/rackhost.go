@@ -848,6 +848,9 @@ type scene struct {
 	// monitorLines is the frame the GPU was last given, whose lines the
 	// monitor shows when no frame was drawn on the CPU (SceneFrame).
 	monitorLines atomic.Pointer[sceneframe.Frame]
+	// monitorRaster is monitorLines drawn small for the monitor, kept
+	// until another frame comes or the monitor resizes.
+	monitorRaster monitorRaster
 	// captured is the last picture the GPU handed back for a take.
 	captured atomic.Pointer[image.RGBA]
 	// crtGPUAt is when the GPU's tube was last given a frame.
