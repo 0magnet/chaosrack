@@ -22,7 +22,11 @@ import (
 
 // New is the chaosrack command, built fresh: in the page it runs once per
 // time it is typed, and flags must not carry over from the last time.
-func New() *cobra.Command {
+func New() *cobra.Command { return NewWithPanel(panel) }
+
+// NewWithPanel is New with the panel drawn by draw in place of this
+// target's own: chaosrack-gio in a browser draws the rack on its window's tab.
+func NewWithPanel(draw func(cmd *cobra.Command) error) *cobra.Command {
 	var (
 		look  string
 		plain bool
@@ -39,7 +43,7 @@ func New() *cobra.Command {
 			}
 			racktui.SetLook(l)
 			racktui.SetPlain(plain)
-			return panel(cmd)
+			return draw(cmd)
 		},
 	}
 	root.Flags().StringVar(&look, "look", "page", "how the panel is drawn: page (as the page draws it, at a fixed scale), dial, or punit")

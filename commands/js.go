@@ -50,7 +50,10 @@ func rackDialer() subcmds.Dialer {
 // Shell runs chaosrack as typed in one of the page's terminals: args is the
 // command line, ctx the shell's, whose stdio, files and working directory it
 // uses.
-func Shell(ctx context.Context, args []string) int {
+func Shell(ctx context.Context, args []string) int { return ShellWithPanel(ctx, args, panel) }
+
+// ShellWithPanel is Shell with the panel drawn by draw (NewWithPanel).
+func ShellWithPanel(ctx context.Context, args []string, draw func(cmd *cobra.Command) error) int {
 	hc := interp.HandlerCtx(ctx)
 	// The process has no environment of its own; coloredcobra looks at TERM
 	// and NO_COLOR to decide whether the help is colored.
@@ -64,7 +67,7 @@ func Shell(ctx context.Context, args []string) int {
 	if sh := shell.FromContext(ctx); sh != nil && sh.FS != nil {
 		ctx = cmdfs.With(ctx, sh.FS, hc.Dir)
 	}
-	root := New()
+	root := NewWithPanel(draw)
 	root.SetArgs(args[1:])
 	root.SetIn(hc.Stdin)
 	root.SetOut(hc.Stdout)
