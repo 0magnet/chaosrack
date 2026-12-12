@@ -62,6 +62,7 @@ const vcFragShaderSrc = `#version 300 es
 type vcolorPipe struct {
 	program js.Value
 	buf     js.Value
+	array   js.Value // the vertex array drawing buf
 	aPos    js.Value
 	aCol    js.Value
 	uAlpha  js.Value
@@ -97,7 +98,13 @@ func (v *vcolorPipe) initVColor() {
 	v.uAlpha = glctx.GL.Call("getUniformLocation", v.program, "uAlpha")
 	v.uOffset = glctx.GL.Call("getUniformLocation", v.program, "uOffset")
 	v.uStage = glctx.GL.Call("getUniformLocation", v.program, "uStage")
+	v.array = glctx.VertexArrayCreate()
 	v.buf = glctx.GL.Call("createBuffer")
+	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, v.buf)
+	glctx.GL.Call("enableVertexAttribArray", v.aPos)
+	glctx.GL.Call("vertexAttribPointer", v.aPos, 2, glctx.Types.Float, false, vcStride*4, 0)
+	glctx.GL.Call("enableVertexAttribArray", v.aCol)
+	glctx.GL.Call("vertexAttribPointer", v.aCol, 3, glctx.Types.Float, false, vcStride*4, 2*4)
 	v.ready = true
 }
 
@@ -127,13 +134,10 @@ func (v *vcolorPipe) upload(n int) {
 		return
 	}
 	glctx.GL.Call("useProgram", v.program)
+	glctx.VertexArrayBind(v.array)
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, v.buf)
 	js.CopyBytesToJS(v.u8, glctx.Bytes(v.data))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, v.f32, glctx.Types.DynamicDraw)
-	glctx.GL.Call("enableVertexAttribArray", v.aPos)
-	glctx.GL.Call("vertexAttribPointer", v.aPos, 2, glctx.Types.Float, false, vcStride*4, 0)
-	glctx.GL.Call("enableVertexAttribArray", v.aCol)
-	glctx.GL.Call("vertexAttribPointer", v.aCol, 3, glctx.Types.Float, false, vcStride*4, 2*4)
 	// Drawn in the part the panel leaves, as the models are.
 	sx, sy, cx, cy := stageClip()
 	glctx.GL.Call("uniform4f", v.uStage, sx, sy, cx, cy)
@@ -155,10 +159,6 @@ func (v *vcolorPipe) span(mode js.Value, first, count int, alpha, dx, dy float32
 	glctx.GL.Call("uniform2f", v.uOffset, dx, dy)
 	glctx.GL.Call("drawArrays", mode, first, count)
 }
-
-// done releases the color attribute, which the other programs do not have
-// and would otherwise inherit as a stale binding.
-func (v *vcolorPipe) done() { glctx.GL.Call("disableVertexAttribArray", v.aCol) }
 
 // analyzerPalette reports the colormap the Colors module currently names, if it
 // names one at all.

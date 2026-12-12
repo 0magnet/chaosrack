@@ -160,12 +160,9 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 	// and back redrew "the cached surface" out of a buffer the trail had since
 	// overwritten, and nothing came back.
 	r.staticDirty = true
-	// Set stride-4 attribute pointers for interleaved data
+	glctx.VertexArrayBind(r.vaoTrail)
+	r.traceArray = r.vaoTrail
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
-	glctx.GL.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 16, 0)
-	glctx.GL.Call("enableVertexAttribArray", r.aPosition)
-	glctx.GL.Call("vertexAttribPointer", r.aTrailT, 1, glctx.Types.Float, false, 16, 12)
-	glctx.GL.Call("enableVertexAttribArray", r.aTrailT)
 	js.CopyBytesToJS(r.vertU8, glctx.Bytes(vertices))
 	runtime.KeepAlive(vertices)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, r.vertF32, glctx.Types.StaticDraw)
@@ -192,9 +189,6 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		r.dwell.buf = make([]float32, n)
 		r.dwell.u8 = js.Global().Get("Uint8Array").New(n * 4)
 		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, n)
-	}
-	if r.dwell.gl.IsUndefined() {
-		r.dwell.gl = glctx.GL.Call("createBuffer")
 	}
 	// mean step distance (squared math avoided: one sqrt per point)
 	var total float32
@@ -224,16 +218,12 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.dwell.gl)
 	js.CopyBytesToJS(r.dwell.u8, glctx.Bytes(r.dwell.buf))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, r.dwell.f32, glctx.Types.DynamicDraw)
-	glctx.GL.Call("vertexAttribPointer", r.aDwell, 1, glctx.Types.Float, false, 0, 0)
-	glctx.GL.Call("enableVertexAttribArray", r.aDwell)
-	// leave ARRAY_BUFFER bound to the vertex buffer for any later subdata
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
 }
 
 // uploadBuffersIndexed uploads and draws with drawElements.
-// Uses packed stride-0 (xyz only), disabling the trail attribute.
+// Uses packed stride-0 (xyz only), with the trail attribute off.
 //
-// Only does the full upload (bind, attribute setup, bufferData with
+// Only does the full upload (bufferData with
 // fresh SliceToTypedArray allocations) when gpu.staticDirty is set
 // — i.e. on mode change, param change, or Reset. For all other
 // frames we go straight to drawElements with the still-bound
@@ -253,6 +243,7 @@ func (r *renderer) uploadBuffersIndexed(vertices []float32, indices []uint16, dr
 		r.uploadSeq++
 		r.stride = 3
 		r.bindStatic()
+		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
 		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(r.verts), glctx.Types.StaticDraw)
 		glctx.GL.Call("bufferData", glctx.Types.ElementArrayBuffer, glctx.SliceToTypedArray(r.indices), glctx.Types.StaticDraw)
 		r.staticDirty = false
@@ -292,20 +283,12 @@ func (r *renderer) staticGeomCached(drawMode js.Value) bool {
 	return true
 }
 
-// bindStatic points the trace program at the static mesh: packed xyz, the
-// trail and dwell attributes constant. Again on every draw rather than once
-// an upload: a pass drawn between can point attribute 0 elsewhere — the
-// water lens points it at a quad — and the mesh's indices then ran off its
-// four vertices, failing every draw of the model from then on.
+// bindStatic points the trace program at the static mesh: packed xyz with
+// its indices, the trail and dwell attributes constant. Again on every draw
+// rather than once an upload, because the passes drawn between bind arrays
+// of their own.
 func (r *renderer) bindStatic() {
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
-	glctx.GL.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 0, 0)
-	glctx.GL.Call("enableVertexAttribArray", r.aPosition)
-	glctx.GL.Call("disableVertexAttribArray", r.aTrailT)
-	glctx.GL.Call("disableVertexAttribArray", r.aDwell)
-	glctx.GL.Call("vertexAttrib1f", r.aDwell, 1.0)
-	glctx.GL.Call("vertexAttrib1f", r.aTrailT, 0.0)
-	glctx.GL.Call("bindBuffer", glctx.Types.ElementArrayBuffer, r.ibuf)
+	glctx.VertexArrayBind(r.vaoStatic)
 }
 
 // setGradientRange sets the gradient's normalizing extents directly, for

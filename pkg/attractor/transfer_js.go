@@ -126,7 +126,6 @@ func (t *transferMode) drawTransfer() {
 		vc.span(glctx.Types.Lines, 0, len(lines), h[2], h[0], h[1])
 	}
 	vc.span(glctx.Types.Lines, 0, len(lines), 1, 0, 0)
-	vc.done()
 	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
 
 	t.showTransferDelay()

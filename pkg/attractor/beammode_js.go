@@ -251,13 +251,9 @@ func (r *renderer) drawBeam(v []float32) {
 	if n < 2 {
 		return
 	}
+	glctx.VertexArrayBind(r.vaoBeam)
+	r.traceArray = r.vaoBeam
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
-	glctx.GL.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 16, 0)
-	glctx.GL.Call("enableVertexAttribArray", r.aPosition)
-	glctx.GL.Call("vertexAttribPointer", r.aTrailT, 1, glctx.Types.Float, false, 16, 12)
-	glctx.GL.Call("enableVertexAttribArray", r.aTrailT)
-	glctx.GL.Call("disableVertexAttribArray", r.aDwell)
-	glctx.GL.Call("vertexAttrib1f", r.aDwell, 1.0)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(v), glctx.Types.DynamicDraw)
 	glctx.GL.Call("uniform1f", r.u.trailHead, 0)
 	r.lastDrawn = n

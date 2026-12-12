@@ -34,6 +34,7 @@ type skinSurface struct {
 	dirty    bool
 	vBuf     js.Value
 	iBuf     js.Value
+	mesh     js.Value // the vertex array drawing vBuf by iBuf
 	idxCount int
 }
 
@@ -56,7 +57,7 @@ func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
 		s.buildSkinMesh(mode)
 		s.dirty = false
 	}
-	texp.drawTexturedMesh(s.vBuf, s.iBuf, s.idxCount, tex, offset)
+	texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
 }
 
 // texture is the picture to paint and how far it has scrolled.
@@ -109,11 +110,15 @@ func (s *skinSurface) buildSkinMesh(mode string) {
 		verts, idx = sphereSkinMesh(1.0, 30, 30)
 	}
 	if s.vBuf.IsUndefined() {
+		s.mesh = glctx.VertexArrayCreate()
 		s.vBuf = glctx.GL.Call("createBuffer")
-	}
-	if s.iBuf.IsUndefined() {
 		s.iBuf = glctx.GL.Call("createBuffer")
+		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, s.vBuf)
+		texp.pointAttributes()
 	}
+	// The index buffer's binding is the vertex array's, so it is bound with
+	// the mesh's own array current.
+	glctx.VertexArrayBind(s.mesh)
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, s.vBuf)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
 	glctx.GL.Call("bindBuffer", glctx.Types.ElementArrayBuffer, s.iBuf)

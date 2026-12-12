@@ -121,6 +121,7 @@ func xyDeflection() (sx, sy float32) {
 type xyScope struct {
 	program js.Value
 	buf     js.Value
+	array   js.Value // the vertex array drawing buf
 	aPos    js.Value
 	uColor  js.Value
 	uAlpha  js.Value
@@ -247,7 +248,11 @@ func (x *xyScope) initXY() {
 	x.uOffset = glctx.GL.Call("getUniformLocation", x.program, "uOffset")
 	x.uStage = glctx.GL.Call("getUniformLocation", x.program, "uStage")
 
+	x.array = glctx.VertexArrayCreate()
 	x.buf = glctx.GL.Call("createBuffer")
+	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
+	glctx.GL.Call("enableVertexAttribArray", x.aPos)
+	glctx.GL.Call("vertexAttribPointer", x.aPos, 2, glctx.Types.Float, false, 0, 0)
 	x.ready = true
 	x.fitBuffers(x.window, x.smoothSel())
 }
@@ -405,11 +410,10 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	}
 
 	glctx.GL.Call("useProgram", x.program)
+	glctx.VertexArrayBind(x.array)
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
 	js.CopyBytesToJS(x.jsUint8, glctx.Bytes(x.line))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, x.jsFloat, glctx.Types.DynamicDraw)
-	glctx.GL.Call("enableVertexAttribArray", x.aPos)
-	glctx.GL.Call("vertexAttribPointer", x.aPos, 2, glctx.Types.Float, false, 0, 0)
 
 	col := [3]float32{0.4, 1.0, 0.45}
 	if phos.active() { // scope mode → trace in the selected phosphor color

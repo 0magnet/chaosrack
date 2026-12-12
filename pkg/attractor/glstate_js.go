@@ -103,6 +103,14 @@ type renderer struct {
 	aPosition, aTrailT, aDwell js.Value // attribute locations
 	u                          uniforms
 
+	// The trace program's vertex arrays (setupVertexArrays): the trail, its
+	// x,y,z,t with the dwell beside it; the beam, the same without the dwell;
+	// and a static mesh, packed x,y,z with its index buffer. traceArray is
+	// the one the last trail or beam draw used, which a pass drawing that
+	// frame again binds.
+	vaoTrail, vaoBeam, vaoStatic js.Value
+	traceArray                   js.Value
+
 	// ready is set once the shaders are linked and the uniforms located.
 	ready bool
 }
@@ -195,6 +203,48 @@ func (r *renderer) sizeCanvasToViewport() bool {
 	// scale nobody asked for.
 	near.size()
 	return true
+}
+
+// setupVertexArrays records the trace program's three vertex layouts, once.
+// A draw then binds one instead of pointing each attribute again.
+func (r *renderer) setupVertexArrays() {
+	gl := glctx.GL
+	r.dwell.gl = gl.Call("createBuffer")
+
+	r.vaoTrail = glctx.VertexArrayCreate()
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
+	gl.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 16, 0)
+	gl.Call("enableVertexAttribArray", r.aPosition)
+	gl.Call("vertexAttribPointer", r.aTrailT, 1, glctx.Types.Float, false, 16, 12)
+	gl.Call("enableVertexAttribArray", r.aTrailT)
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, r.dwell.gl)
+	gl.Call("vertexAttribPointer", r.aDwell, 1, glctx.Types.Float, false, 0, 0)
+	gl.Call("enableVertexAttribArray", r.aDwell)
+
+	r.vaoBeam = glctx.VertexArrayCreate()
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
+	gl.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 16, 0)
+	gl.Call("enableVertexAttribArray", r.aPosition)
+	gl.Call("vertexAttribPointer", r.aTrailT, 1, glctx.Types.Float, false, 16, 12)
+	gl.Call("enableVertexAttribArray", r.aTrailT)
+
+	r.vaoStatic = glctx.VertexArrayCreate()
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
+	gl.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 0, 0)
+	gl.Call("enableVertexAttribArray", r.aPosition)
+	gl.Call("bindBuffer", glctx.Types.ElementArrayBuffer, r.ibuf)
+
+	glctx.VertexArrayBind(r.vaoTrail)
+	r.traceArray = r.vaoTrail
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
+}
+
+// bindTraceArray binds the vertex array the last trail or beam draw used,
+// for a pass that draws that frame again.
+func (r *renderer) bindTraceArray() {
+	if r.traceArray.Truthy() {
+		glctx.VertexArrayBind(r.traceArray)
+	}
 }
 
 func (r *renderer) initWebGL() {

@@ -89,7 +89,7 @@ type texturedPipe struct {
 	// Unit plane (two triangles, TRIANGLE_STRIP) with interleaved
 	// pos(x,y,z) + uv(u,v). Half-extents give a ~5:3 landscape rectangle;
 	// v=0 is the bottom edge so it lines up with the spectrogram's 0 Hz.
-	planeBuf   js.Value
+	planeArray js.Value
 	planeReady bool
 
 	// The same plane at 1:1. A spectrogram is time against frequency and the
@@ -97,7 +97,7 @@ type texturedPipe struct {
 	// SAME time, and on a stretched quad its 45° diagonal — the one line that
 	// is always lit, and the reference every other feature is read against —
 	// would not come out at 45°.
-	sqBuf   js.Value
+	sqArray js.Value
 	sqReady bool
 
 	// Persistent 64-byte scratch for matrix uniform uploads — created once, so
@@ -108,7 +108,7 @@ type texturedPipe struct {
 	matU8  js.Value
 	matF32 js.Value
 
-	// aspectQuads holds one quad buffer per shape, keyed by aspect × 1000.
+	// aspectQuads holds one quad (newTexQuad) per shape, keyed by aspect × 1000.
 	//
 	// Cached because a quad is a GL buffer, and building one per frame would leak
 	// a buffer per frame. There are only ever a handful of distinct shapes: one per
@@ -156,6 +156,10 @@ func (t *texturedPipe) setupTexShaders() {
 	t.pmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Pmatrix")
 	t.vmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Vmatrix")
 	t.mmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Mmatrix")
+	// Every draw samples unit 0, so the sampler is told once.
+	glctx.GL.Call("useProgram", t.program)
+	glctx.GL.Call("uniform1i", t.uSamplerLoc, 0)
+	glctx.GL.Call("useProgram", gpu.program)
 	t.ready = true
 }
 
@@ -163,7 +167,7 @@ func (t *texturedPipe) initTexPlane() {
 	if t.planeReady {
 		return
 	}
-	t.planeBuf = newTexQuad(planeHalfW, planeHalfH)
+	t.planeArray = newTexQuad(planeHalfW, planeHalfH)
 	t.planeReady = true
 }
 
@@ -174,12 +178,13 @@ func (t *texturedPipe) initTexSquare() {
 	// Half-extent matched to the plane's height, so switching between the
 	// spectrogram and the recurrence plot does not change how much of the
 	// viewport the picture fills.
-	t.sqBuf = newTexQuad(planeHalfH, planeHalfH)
+	t.sqArray = newTexQuad(planeHalfH, planeHalfH)
 	t.sqReady = true
 }
 
 // newTexQuad builds one TRIANGLE_STRIP quad (BL, BR, TL, TR) of interleaved
-// x,y,z,u,v. v=0 is the bottom edge so it lines up with the spectrogram's 0 Hz.
+// x,y,z,u,v, and returns the vertex array that draws it through texp.program.
+// v=0 is the bottom edge so it lines up with the spectrogram's 0 Hz.
 func newTexQuad(hw, hh float32) js.Value {
 	verts := []float32{
 		-hw, -hh, 0, 0, 0,
@@ -187,10 +192,22 @@ func newTexQuad(hw, hh float32) js.Value {
 		-hw, hh, 0, 0, 1,
 		hw, hh, 0, 1, 1,
 	}
+	vao := glctx.VertexArrayCreate()
 	buf := glctx.GL.Call("createBuffer")
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, buf)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
-	return buf
+	texp.pointAttributes()
+	return vao
+}
+
+// pointAttributes points texp.program's attributes at the bound buffer, laid
+// out as newTexQuad lays it: 20 bytes a vertex, 3 floats of position and 2
+// of texture coordinate. It is recorded in whichever vertex array is bound.
+func (t *texturedPipe) pointAttributes() {
+	glctx.GL.Call("vertexAttribPointer", t.posLoc, 3, glctx.Types.Float, false, 20, 0)
+	glctx.GL.Call("enableVertexAttribArray", t.posLoc)
+	glctx.GL.Call("vertexAttribPointer", t.uvLoc, 2, glctx.Types.Float, false, 20, 12)
+	glctx.GL.Call("enableVertexAttribArray", t.uvLoc)
 }
 
 // mat4ToTyped returns a JS Float32Array holding the matrix for uniform
@@ -235,7 +252,7 @@ func (t *texturedPipe) drawTexturedPlane(texture js.Value, offset float32) {
 		glctx.GL.Call("uniformMatrix4fv", t.mmatLoc, false, t.mat4ToTyped(&id))
 	}
 
-	t.drawTexQuad(t.planeBuf, texture, offset)
+	t.drawTexQuad(t.planeArray, texture, offset)
 }
 
 // drawTexturedSquare draws the 1:1 quad with the given texture and no scroll
@@ -246,7 +263,7 @@ func (t *texturedPipe) drawTexturedSquare(texture js.Value) {
 	}
 	t.initTexSquare()
 	t.useTexProgram()
-	t.drawTexQuad(t.sqBuf, texture, 0)
+	t.drawTexQuad(t.sqArray, texture, 0)
 }
 
 // drawTexturedAspect draws a texture on a quad of ITS OWN SHAPE.
@@ -268,13 +285,13 @@ func (t *texturedPipe) drawTexturedAspect(texture js.Value, aspect float32) {
 		return
 	}
 	key := int(aspect*1000 + 0.5)
-	buf, ok := t.aspectQuads[key]
+	quad, ok := t.aspectQuads[key]
 	if !ok {
-		buf = newTexQuad(planeHalfH*aspect, planeHalfH)
-		t.aspectQuads[key] = buf
+		quad = newTexQuad(planeHalfH*aspect, planeHalfH)
+		t.aspectQuads[key] = quad
 	}
 	t.useTexProgram()
-	t.drawTexQuad(buf, texture, 0)
+	t.drawTexQuad(quad, texture, 0)
 }
 
 // canvasAspect is a canvas's width over its height, or zero if it has neither.
@@ -290,19 +307,13 @@ func canvasAspect(cv js.Value) float32 {
 	return float32(w / h)
 }
 
-// drawTexQuad binds one quad buffer and the texture and draws it. Assumes
-// texp.program is current and its matrices are already uploaded.
-func (t *texturedPipe) drawTexQuad(buf, texture js.Value, offset float32) {
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, buf)
-	// stride 20 bytes: 3 floats pos + 2 floats uv
-	glctx.GL.Call("vertexAttribPointer", t.posLoc, 3, glctx.Types.Float, false, 20, 0)
-	glctx.GL.Call("enableVertexAttribArray", t.posLoc)
-	glctx.GL.Call("vertexAttribPointer", t.uvLoc, 2, glctx.Types.Float, false, 20, 12)
-	glctx.GL.Call("enableVertexAttribArray", t.uvLoc)
-
+// drawTexQuad binds one quad's vertex array (newTexQuad) and the texture and
+// draws it. Assumes texp.program is current and its matrices are already
+// uploaded.
+func (t *texturedPipe) drawTexQuad(quad, texture js.Value, offset float32) {
+	glctx.VertexArrayBind(quad)
 	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
 	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
-	glctx.GL.Call("uniform1i", t.uSamplerLoc, 0)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
 	t.setAverage(texture)
 	t.setLUT()
@@ -313,23 +324,16 @@ func (t *texturedPipe) drawTexQuad(buf, texture js.Value, offset float32) {
 // drawTexturedMesh draws an indexed triangle mesh (interleaved pos+uv,
 // stride 20) with the given texture and scroll offset through texp.program,
 // so it shares the camera/rotation state. Used for the spectrogram skin
-// on surface models.
-func (t *texturedPipe) drawTexturedMesh(vertBuf, idxBuf js.Value, idxCount int, texture js.Value, offset float32) {
+// on surface models. mesh is a vertex array holding the mesh's buffer, its
+// attribute pointers (pointAttributes) and its index buffer.
+func (t *texturedPipe) drawTexturedMesh(mesh js.Value, idxCount int, texture js.Value, offset float32) {
 	if !t.ready || idxCount == 0 {
 		return
 	}
 	t.useTexProgram()
-
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, vertBuf)
-	glctx.GL.Call("vertexAttribPointer", t.posLoc, 3, glctx.Types.Float, false, 20, 0)
-	glctx.GL.Call("enableVertexAttribArray", t.posLoc)
-	glctx.GL.Call("vertexAttribPointer", t.uvLoc, 2, glctx.Types.Float, false, 20, 12)
-	glctx.GL.Call("enableVertexAttribArray", t.uvLoc)
-	glctx.GL.Call("bindBuffer", glctx.Types.ElementArrayBuffer, idxBuf)
-
+	glctx.VertexArrayBind(mesh)
 	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
 	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), texture)
-	glctx.GL.Call("uniform1i", t.uSamplerLoc, 0)
 	glctx.GL.Call("uniform1f", t.uOffsetLoc, float64(offset))
 	t.setAverage(texture)
 	t.setLUT()

@@ -120,6 +120,5 @@ func (r *rtaMode) drawRTA() {
 	// The peak marks once and brighter: they are a held maximum rather than a
 	// level, and widening them would make them read as bars of their own.
 	vc.span(glctx.Types.Lines, len(bars), len(marks), 0.9, 0, 0)
-	vc.done()
 	glctx.GL.Call("disable", glctx.GL.Get("BLEND"))
 }

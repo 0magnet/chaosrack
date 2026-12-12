@@ -62,16 +62,18 @@ type waterFoam struct {
 	uBendAsp  js.Value
 
 	// The shine: the films' rims.
-	shine   js.Value
-	sB      js.Value // x, y, diameter, risen
-	uScene  js.Value
-	uAbove  js.Value
-	uHasAb  js.Value
-	uView   js.Value
-	uGain   js.Value
-	buf     js.Value
-	verts   []float32
-	vertsJS js.Value
+	shine  js.Value
+	sB     js.Value // x, y, diameter, risen
+	uScene js.Value
+	uAbove js.Value
+	uHasAb js.Value
+	uView  js.Value
+	uGain  js.Value
+	buf    js.Value
+	// The vertex arrays drawing buf through the bend and the shine programs.
+	bendArray, shineArray js.Value
+	verts                 []float32
+	vertsJS               js.Value
 }
 
 // waterFoamMax is the most bubbles on the surface at once. A surface carrying
@@ -221,6 +223,14 @@ void main(){
 	fm.buf = gl.Call("createBuffer")
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, fm.buf)
 	gl.Call("bufferData", glctx.Types.ArrayBuffer, len(fm.verts[:cap(fm.verts)])*4, gl.Get("DYNAMIC_DRAW"))
+	fm.bendArray = glctx.VertexArrayCreate()
+	gl.Call("enableVertexAttribArray", fm.bB)
+	gl.Call("enableVertexAttribArray", fm.bP)
+	gl.Call("vertexAttribPointer", fm.bB, 4, glctx.Types.Float, false, waterFoamStride*4, 0)
+	gl.Call("vertexAttribPointer", fm.bP, 2, glctx.Types.Float, false, waterFoamStride*4, 16)
+	fm.shineArray = glctx.VertexArrayCreate()
+	gl.Call("enableVertexAttribArray", fm.sB)
+	gl.Call("vertexAttribPointer", fm.sB, 4, glctx.Types.Float, false, waterFoamStride*4, 0)
 }
 
 // glFloat writes v as a GLSL float literal.
@@ -310,10 +320,7 @@ func (wa *waterLens) bendFoam() float32 {
 	gl.Call("clear", gl.Get("COLOR_BUFFER_BIT"))
 	gl.Call("disable", glctx.Types.DepthTest)
 	gl.Call("useProgram", fm.bend)
-	gl.Call("enableVertexAttribArray", fm.bB)
-	gl.Call("enableVertexAttribArray", fm.bP)
-	gl.Call("vertexAttribPointer", fm.bB, 4, glctx.Types.Float, false, waterFoamStride*4, 0)
-	gl.Call("vertexAttribPointer", fm.bP, 2, glctx.Types.Float, false, waterFoamStride*4, 16)
+	glctx.VertexArrayBind(fm.bendArray)
 	// A tilt of one cell a cell bends the lens's reading by twice the lens's
 	// amount in texels, as its two-cell difference does (water_js.go).
 	gl.Call("uniform1f", fm.uBendGain, 2*wa.lensAmount()/float32(waterH))
@@ -324,8 +331,6 @@ func (wa *waterLens) bendFoam() float32 {
 	gl.Call("drawArrays", glctx.Types.Points, 0, n)
 	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
 	gl.Call("disable", gl.Get("BLEND"))
-	gl.Call("disableVertexAttribArray", fm.bB)
-	gl.Call("disableVertexAttribArray", fm.bP)
 	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), js.Null())
 	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
 	return waterBendMax
@@ -342,8 +347,7 @@ func (wa *waterLens) drawFoam() {
 	n := fm.fillFoam(false)
 	gl := glctx.GL
 	gl.Call("useProgram", fm.shine)
-	gl.Call("enableVertexAttribArray", fm.sB)
-	gl.Call("vertexAttribPointer", fm.sB, 4, glctx.Types.Float, false, waterFoamStride*4, 0)
+	glctx.VertexArrayBind(fm.shineArray)
 
 	gl.Call("activeTexture", gl.Get("TEXTURE0"))
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), wa.sceneTex)
@@ -365,5 +369,4 @@ func (wa *waterLens) drawFoam() {
 	gl.Call("drawArrays", glctx.Types.Points, 0, n)
 	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
 	gl.Call("disable", gl.Get("BLEND"))
-	gl.Call("disableVertexAttribArray", fm.sB)
 }

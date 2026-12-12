@@ -117,6 +117,7 @@ type phosphorState struct {
 	// turns it off. (There is no separate CRT gradient source anymore.)
 	crtMode    bool
 	quadBuf    js.Value
+	quadArray  js.Value // the vertex array drawing quadBuf through the xy program
 	quadReady  bool
 	crtOverlay js.Value
 }
@@ -221,16 +222,6 @@ func (ph *phosphorState) updateCRTOverlay() {
 // done with blendFunc(ZERO, SRC_COLOR). Leaves depth-test disabled; the caller
 // re-enables it.
 func (ph *phosphorState) drawPhosphorFade() {
-	if !xy.ready {
-		xy.initXY()
-	}
-	if !ph.quadReady {
-		verts := []float32{-1, -1, 1, -1, -1, 1, 1, 1}
-		ph.quadBuf = glctx.GL.Call("createBuffer")
-		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, ph.quadBuf)
-		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
-		ph.quadReady = true
-	}
 	p := phosphors[ph.index]
 	ph.drawFadeQuad(float32(p.kr), float32(p.kg), float32(p.kb))
 }
@@ -249,9 +240,12 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 	}
 	if !ph.quadReady {
 		verts := []float32{-1, -1, 1, -1, -1, 1, 1, 1}
+		ph.quadArray = glctx.VertexArrayCreate()
 		ph.quadBuf = glctx.GL.Call("createBuffer")
 		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, ph.quadBuf)
 		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
+		glctx.GL.Call("enableVertexAttribArray", xy.aPos)
+		glctx.GL.Call("vertexAttribPointer", xy.aPos, 2, glctx.Types.Float, false, 0, 0)
 		ph.quadReady = true
 	}
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
@@ -259,9 +253,7 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 	// dst_rgb = dst_rgb * src_rgb → multiply the frame by the retention color.
 	glctx.GL.Call("blendFunc", glctx.GL.Get("ZERO"), glctx.GL.Get("SRC_COLOR"))
 	glctx.GL.Call("useProgram", xy.program)
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, ph.quadBuf)
-	glctx.GL.Call("enableVertexAttribArray", xy.aPos)
-	glctx.GL.Call("vertexAttribPointer", xy.aPos, 2, glctx.Types.Float, false, 0, 0)
+	glctx.VertexArrayBind(ph.quadArray)
 	glctx.GL.Call("uniform3f", xy.uColor, kr, kg, kb) // per-channel retention
 	glctx.GL.Call("uniform1f", xy.uAlpha, 1)
 	glctx.GL.Call("uniform2f", xy.uOffset, 0, 0)

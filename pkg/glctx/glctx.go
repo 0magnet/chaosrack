@@ -63,3 +63,18 @@ func Init(canvas js.Value) bool {
 
 // Ready reports whether there is a context to draw with.
 func Ready() bool { return GL.Truthy() }
+
+// VertexArrayCreate makes a vertex array object and binds it, so that the
+// attribute setup which follows is recorded in it.
+//
+// Each program's draws keep their buffer bindings and attribute pointers in
+// one of these, set up once, and a draw binds it in a single call. Code that
+// changes attribute state binds its own first, so it never rewrites another's.
+func VertexArrayCreate() js.Value {
+	v := GL.Call("createVertexArray")
+	GL.Call("bindVertexArray", v)
+	return v
+}
+
+// VertexArrayBind binds a vertex array object made by VertexArrayCreate.
+func VertexArrayBind(v js.Value) { GL.Call("bindVertexArray", v) }

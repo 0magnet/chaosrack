@@ -60,6 +60,7 @@ type waterLens struct {
 	ready     bool
 	program   js.Value
 	quadBuf   js.Value
+	quadArray js.Value // the vertex array drawing quadBuf
 	aPos      js.Value
 	uScene    js.Value
 	uHeight   js.Value
@@ -289,9 +290,12 @@ void main(){
 	wa.uAspect2 = glctx.GL.Call("getUniformLocation", wa.program, "uAspect2")
 
 	verts := []float32{-1, -1, 1, -1, -1, 1, 1, 1}
+	wa.quadArray = glctx.VertexArrayCreate()
 	wa.quadBuf = glctx.GL.Call("createBuffer")
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, wa.quadBuf)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
+	glctx.GL.Call("enableVertexAttribArray", wa.aPos)
+	glctx.GL.Call("vertexAttribPointer", wa.aPos, 2, glctx.Types.Float, false, 0, 0)
 
 	wa.sceneTex = newClampedTexture()
 	wa.heightTex = newClampedTexture()
@@ -497,9 +501,7 @@ func (wa *waterLens) drawWaterLens() {
 
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
 	glctx.GL.Call("useProgram", wa.program)
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, wa.quadBuf)
-	glctx.GL.Call("enableVertexAttribArray", wa.aPos)
-	glctx.GL.Call("vertexAttribPointer", wa.aPos, 2, glctx.Types.Float, false, 0, 0)
+	glctx.VertexArrayBind(wa.quadArray)
 
 	glctx.GL.Call("activeTexture", glctx.GL.Get("TEXTURE0"))
 	glctx.GL.Call("bindTexture", glctx.GL.Get("TEXTURE_2D"), wa.sceneTex)

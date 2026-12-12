@@ -162,11 +162,9 @@ func (r *ringTrail) primeAfterScan(mode string) {
 // uploadAndDraw pushes the newly written slots to the GPU (wrap-aware)
 // and draws the trail as two strips split at the head.
 func (r *ringTrail) uploadAndDraw(start, n int) {
+	glctx.VertexArrayBind(gpu.vaoTrail)
+	gpu.traceArray = gpu.vaoTrail
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, gpu.vbuf)
-	glctx.GL.Call("vertexAttribPointer", gpu.aPosition, 3, glctx.Types.Float, false, 16, 0)
-	glctx.GL.Call("enableVertexAttribArray", gpu.aPosition)
-	glctx.GL.Call("vertexAttribPointer", gpu.aTrailT, 1, glctx.Types.Float, false, 16, 12)
-	glctx.GL.Call("enableVertexAttribArray", gpu.aTrailT)
 
 	upload := func(from, count int) {
 		if count <= 0 {
@@ -250,7 +248,4 @@ func (r *ringTrail) updateDwell(start, n int) {
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, gpu.dwell.gl)
 	js.CopyBytesToJS(gpu.dwell.u8, glctx.Bytes(gpu.dwell.buf))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, gpu.dwell.f32, glctx.Types.DynamicDraw)
-	glctx.GL.Call("vertexAttribPointer", gpu.aDwell, 1, glctx.Types.Float, false, 0, 0)
-	glctx.GL.Call("enableVertexAttribArray", gpu.aDwell)
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, gpu.vbuf)
 }

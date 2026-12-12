@@ -110,9 +110,10 @@ void main(){ fragColor = vec4(uStrength * texture(uGlow, vUV).rgb, 1.0); }`
 
 // sceneFXProgram is a compiled program and where its quad and uniforms are.
 type sceneFXProgram struct {
-	p    js.Value
-	aPos js.Value
-	u    map[string]js.Value
+	p     js.Value
+	aPos  js.Value
+	array js.Value // the vertex array drawing the quad through p
+	u     map[string]js.Value
 }
 
 // sceneEffects is the effects pass and what it keeps between frames.
@@ -128,9 +129,14 @@ type sceneEffects struct {
 
 var sceneFX sceneEffects
 
-func newSceneFXProgram(fs string, uniforms ...string) sceneFXProgram {
+func newSceneFXProgram(quad js.Value, fs string, uniforms ...string) sceneFXProgram {
+	gl := glctx.GL
 	p := compileProgram(sceneFXQuadVS, fs)
-	out := sceneFXProgram{p: p, aPos: glctx.GL.Call("getAttribLocation", p, "aPos"), u: map[string]js.Value{}}
+	out := sceneFXProgram{p: p, aPos: gl.Call("getAttribLocation", p, "aPos"), u: map[string]js.Value{}}
+	out.array = glctx.VertexArrayCreate()
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, quad)
+	gl.Call("enableVertexAttribArray", out.aPos)
+	gl.Call("vertexAttribPointer", out.aPos, 2, glctx.Types.Float, false, 0, 0)
 	for _, name := range uniforms {
 		out.u[name] = glctx.GL.Call("getUniformLocation", p, name)
 	}
@@ -145,10 +151,10 @@ func (e *sceneEffects) init() {
 	e.quad = gl.Call("createBuffer")
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, e.quad)
 	gl.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray([]float32{-1, -1, 1, -1, -1, 1, 1, 1}), glctx.Types.StaticDraw)
-	e.composite = newSceneFXProgram(sceneFXCompositeFS, "uScene", "uLast", "uRes", "uKeep", "uZoom", "uTurn", "uFold")
-	e.bright = newSceneFXProgram(sceneFXBrightFS, "uFrame", "uTexel")
-	e.blur = newSceneFXProgram(sceneFXBlurFS, "uGlow", "uStep")
-	e.glow = newSceneFXProgram(sceneFXAddFS, "uGlow", "uStrength")
+	e.composite = newSceneFXProgram(e.quad, sceneFXCompositeFS, "uScene", "uLast", "uRes", "uKeep", "uZoom", "uTurn", "uFold")
+	e.bright = newSceneFXProgram(e.quad, sceneFXBrightFS, "uFrame", "uTexel")
+	e.blur = newSceneFXProgram(e.quad, sceneFXBlurFS, "uGlow", "uStep")
+	e.glow = newSceneFXProgram(e.quad, sceneFXAddFS, "uGlow", "uStrength")
 	e.sceneTex, e.frameTex = newClampedTexture(), newClampedTexture()
 	for i := range e.glowTex {
 		e.glowTex[i] = newClampedTexture()
@@ -179,9 +185,7 @@ func (e *sceneEffects) resize(w, h int) {
 func (e *sceneEffects) use(p sceneFXProgram) {
 	gl := glctx.GL
 	gl.Call("useProgram", p.p)
-	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, e.quad)
-	gl.Call("enableVertexAttribArray", p.aPos)
-	gl.Call("vertexAttribPointer", p.aPos, 2, glctx.Types.Float, false, 0, 0)
+	glctx.VertexArrayBind(p.array)
 }
 
 // bindTexture binds t on texture unit unit.

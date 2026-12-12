@@ -30,10 +30,11 @@ var density struct {
 	levels []byte
 	// refit asks for the camera to be fitted again on the next frame drawn,
 	// to the box (density on) or to the points (density off).
-	refit bool
-	pixJS js.Value
-	quad  js.Value
-	quadV [20]float32
+	refit     bool
+	pixJS     js.Value
+	quad      js.Value
+	quadArray js.Value // the vertex array drawing quad through texp.program
+	quadV     [20]float32
 	// corners are the box's corners, uploaded as the frame's vertices so the
 	// camera fits and centers on the box. Drawn as none of them.
 	corners [16]float32
@@ -224,18 +225,17 @@ func drawDensityQuad() {
 		x1, y1, z, 1, 1,
 	}
 	if density.quad.IsUndefined() {
+		density.quadArray = glctx.VertexArrayCreate()
 		density.quad = gl.Call("createBuffer")
+		gl.Call("bindBuffer", glctx.Types.ArrayBuffer, density.quad)
+		t.pointAttributes()
 	}
 	t.useTexProgram()
+	glctx.VertexArrayBind(density.quadArray)
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, density.quad)
 	gl.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(density.quadV[:]), gl.Get("DYNAMIC_DRAW"))
-	gl.Call("vertexAttribPointer", t.posLoc, 3, glctx.Types.Float, false, 20, 0)
-	gl.Call("enableVertexAttribArray", t.posLoc)
-	gl.Call("vertexAttribPointer", t.uvLoc, 2, glctx.Types.Float, false, 20, 12)
-	gl.Call("enableVertexAttribArray", t.uvLoc)
 	gl.Call("activeTexture", gl.Get("TEXTURE0"))
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), density.tex)
-	gl.Call("uniform1i", t.uSamplerLoc, 0)
 	gl.Call("uniform1f", t.uOffsetLoc, 0)
 	gl.Call("uniform1f", t.uLUTOnLoc, 0)
 	gl.Call("enable", gl.Get("BLEND"))
@@ -244,10 +244,6 @@ func drawDensityQuad() {
 	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
 	gl.Call("disable", gl.Get("BLEND"))
 	// Back to the trace's program, which everything after this assumes.
-	// Both of its arrays off: left on, the quad's four-vertex buffer stayed
-	// bound to an attribute the next model's first draw could read past.
-	gl.Call("disableVertexAttribArray", t.posLoc)
-	gl.Call("disableVertexAttribArray", t.uvLoc)
 	gl.Call("useProgram", gpu.program)
 }
 

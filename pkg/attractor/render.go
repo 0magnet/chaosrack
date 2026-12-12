@@ -416,16 +416,13 @@ func (r *renderer) setupShaders() {
 	r.aPosition = glctx.GL.Call("getAttribLocation", r.program, "position")
 	r.aTrailT = glctx.GL.Call("getAttribLocation", r.program, "aTrailT")
 	r.aDwell = glctx.GL.Call("getAttribLocation", r.program, "aDwell")
-	// Geometry / indexed paths leave the dwell attribute array disabled and
-	// use this constant instead (uniform brightness).
+	// What a draw reads for an attribute whose array is off: full brightness,
+	// and the head of the trail. The static mesh has neither array and the
+	// beam has no dwell. No other program sets these.
 	glctx.GL.Call("vertexAttrib1f", r.aDwell, 1.0)
+	glctx.GL.Call("vertexAttrib1f", r.aTrailT, 0.0)
 	glctx.GL.Call("useProgram", r.program)
-
-	// Set stride-4 attribute pointers (16 bytes per vertex: x,y,z,t)
-	glctx.GL.Call("vertexAttribPointer", r.aPosition, 3, glctx.Types.Float, false, 16, 0)
-	glctx.GL.Call("enableVertexAttribArray", r.aPosition)
-	glctx.GL.Call("vertexAttribPointer", r.aTrailT, 1, glctx.Types.Float, false, 16, 12)
-	glctx.GL.Call("enableVertexAttribArray", r.aTrailT)
+	r.setupVertexArrays()
 
 	r.u.baseColor = glctx.GL.Call("getUniformLocation", r.program, "uBaseColor")
 	r.u.topColor = glctx.GL.Call("getUniformLocation", r.program, "uTopColor")
@@ -856,6 +853,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 			// density image, drawn again as it stands.
 			drawDensityQuad()
 		case isAttractorMode(run.selectedMode):
+			gpu.bindTraceArray()
 			glctx.GL.Call("drawArrays", mapDrawMode(run.selectedMode), 0, run.pausedCount)
 		default:
 			generateForMode(run.selectedMode)

@@ -1204,5 +1204,6 @@ func redrawTrace() {
 	if gpu.ready {
 		setTraceUniforms(false)
 	}
+	gpu.bindTraceArray()
 	glctx.GL.Call("drawArrays", t.mode, t.first, t.n)
 }

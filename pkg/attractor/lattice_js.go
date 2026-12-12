@@ -602,6 +602,7 @@ const glyphFragSrc = `#version 300 es
 // is already on screen like light.
 type glyphPipe struct {
 	program, buf             js.Value
+	array                    js.Value // the vertex array drawing buf
 	aPos, aUV, aCol          js.Value
 	pmat, vmat, mmat, sample js.Value
 	ready                    bool
@@ -632,7 +633,16 @@ func (p *glyphPipe) init() {
 	p.vmat = gl.Call("getUniformLocation", p.program, "Vmatrix")
 	p.mmat = gl.Call("getUniformLocation", p.program, "Mmatrix")
 	p.sample = gl.Call("getUniformLocation", p.program, "uTex")
+	p.array = glctx.VertexArrayCreate()
 	p.buf = gl.Call("createBuffer")
+	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, p.buf)
+	for _, a := range []struct {
+		loc       js.Value
+		size, off int
+	}{{p.aPos, 3, 0}, {p.aUV, 2, 3}, {p.aCol, 4, 5}} {
+		gl.Call("enableVertexAttribArray", a.loc)
+		gl.Call("vertexAttribPointer", a.loc, a.size, glctx.Types.Float, false, glyphStride*4, a.off*4)
+	}
 	p.ready = true
 }
 
@@ -678,14 +688,7 @@ func (p *glyphPipe) redraw(tex js.Value, light bool) {
 	gl.Call("activeTexture", gl.Get("TEXTURE0"))
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), tex)
 	gl.Call("uniform1i", p.sample, 0)
-	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, p.buf)
-	for _, a := range []struct {
-		loc       js.Value
-		size, off int
-	}{{p.aPos, 3, 0}, {p.aUV, 2, 3}, {p.aCol, 4, 5}} {
-		gl.Call("enableVertexAttribArray", a.loc)
-		gl.Call("vertexAttribPointer", a.loc, a.size, glctx.Types.Float, false, glyphStride*4, a.off*4)
-	}
+	glctx.VertexArrayBind(p.array)
 	gl.Call("disable", glctx.Types.DepthTest)
 	gl.Call("enable", gl.Get("BLEND"))
 	if light {
@@ -697,11 +700,8 @@ func (p *glyphPipe) redraw(tex js.Value, light bool) {
 	gl.Call("blendFunc", gl.Get("SRC_ALPHA"), gl.Get("ONE_MINUS_SRC_ALPHA"))
 	gl.Call("disable", gl.Get("BLEND"))
 	gl.Call("enable", glctx.Types.DepthTest)
-	gl.Call("disableVertexAttribArray", p.aUV)
-	gl.Call("disableVertexAttribArray", p.aCol)
-	// The attractor program's own state: its buffer and its program, which
-	// the next model's draw expects to find bound.
-	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, gpu.vbuf)
+	// The attractor program, which the next model's draw expects to find
+	// current.
 	gl.Call("useProgram", gpu.program)
 	gpu.staticDirty = true
 }
