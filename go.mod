@@ -11,12 +11,12 @@ require (
 	github.com/0magnet/desk/panes v0.0.1-0.20261211221523-168d7eb84575
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211221246-8ce06899f56d
-	github.com/0magnet/progterm v0.0.0-20261212040244-4c634c4afeb2
+	github.com/0magnet/progterm v0.0.0-20261212175114-e9df9805191f
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261211222114-55ae17277922
 	github.com/0magnet/websh v0.0.1-0.20261211221204-fb130dd51198
-	github.com/0magnet/winbox-go v0.0.1-0.20261209190905-4d4320174f0a
+	github.com/0magnet/winbox-go v0.0.1-0.20261212040147-786d0da88bb2
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
 	github.com/gdamore/tcell/v2 v2.13.10

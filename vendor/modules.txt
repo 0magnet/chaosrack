@@ -59,7 +59,7 @@ github.com/0magnet/lolcat-go/lol
 # github.com/0magnet/pisano v0.0.0-20261211221246-8ce06899f56d
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261212040244-4c634c4afeb2
+# github.com/0magnet/progterm v0.0.0-20261212175114-e9df9805191f
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/glterm
 github.com/0magnet/progterm/x11term
@@ -143,9 +143,10 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261209190905-4d4320174f0a
+# github.com/0magnet/winbox-go v0.0.1-0.20261212040147-786d0da88bb2
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
+github.com/0magnet/winbox-go/wm
 # github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 ## explicit; go 1.24
 github.com/0magnet/xterm-go

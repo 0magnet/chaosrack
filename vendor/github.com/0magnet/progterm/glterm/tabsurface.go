@@ -27,6 +27,7 @@ type TabSurface struct {
 	shown  *image.RGBA // what the tab shows, the program's frames copied in
 	size   image.Point // the tab's area, in device pixels
 	scale  float32
+	layer  any // drawn by the window over the frames (LayerSet)
 }
 
 // TabSurfaceEventKind says which of a TabSurfaceEvent's fields is set.
@@ -268,4 +269,35 @@ func (t *Terminal) surface() *TabSurface {
 		return nil
 	}
 	return t.Sess.surfaceShown()
+}
+
+// LayerSet gives the window something to draw over the surface's frames
+// with its own toolkit each time it paints the tab, such as windows around
+// parts of the frame. gioterm takes a gioterm.SurfaceLayer; a window that
+// has no toolkit, as x11term, ignores it. Nil takes it away.
+func (ts *TabSurface) LayerSet(l any) {
+	ts.mu.Lock()
+	ts.layer = l
+	ts.mu.Unlock()
+	ts.sess.changed()
+}
+
+// Layer is what LayerSet gave, or nil.
+func (ts *TabSurface) Layer() any {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	return ts.layer
+}
+
+// Redraw asks the window to paint the tab again, for a layer that changed
+// with no new frame.
+func (ts *TabSurface) Redraw() { ts.sess.changed() }
+
+// SurfaceLayer is what the program showing a TabSurface in the tab gave
+// LayerSet, or nil.
+func (t *Terminal) SurfaceLayer() any {
+	if ts := t.surface(); ts != nil {
+		return ts.Layer()
+	}
+	return nil
 }
