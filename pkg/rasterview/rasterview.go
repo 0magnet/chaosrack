@@ -76,6 +76,9 @@ type View struct {
 	// as a single point. Indices are uint16, so a point figure drawn as
 	// zero-length segments stopped at 65536 points; this has no such limit.
 	Points [2]int
+	// Record, when set, takes the lines and points instead of dst, which
+	// is then only the frame's size and is not drawn in.
+	Record *Lines
 }
 
 // Render draws an indexed line list (xyz triples + endpoint pairs, as
@@ -163,6 +166,10 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			c[2] *= dim
 		}
 		cr[i] = c
+	}
+	if v.Record != nil {
+		v.record(image.Pt(pw, ph), px, py, cr, indices)
+		return
 	}
 
 	// A line LineWidth across is a square brush that wide, centered on it.

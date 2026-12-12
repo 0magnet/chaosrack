@@ -13,6 +13,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
 // panelInTab draws the rack on the tab of a progterm window the command was
@@ -37,5 +39,18 @@ func panelInTab(ctx context.Context, r *rackhost.Rack) (bool, error) {
 	if frameStats {
 		opt.StatsOutput = os.Stderr
 	}
+	if SceneLayerNew != nil {
+		// The window draws the model on the GPU, at the pane's full size.
+		sl := scenelayer.New(ts, SceneLayerNew(), func(w, h int) *sceneframe.Frame {
+			f, _ := r.SceneFrame(w, h) //nolint:errcheck // a model that fails is dark, as on the CPU
+			return f
+		})
+		opt.Scene = sl.CanvasScene
+		return true, sl.RunBeside(ctx, func() error { return rackcanvas.Run(ctx, ts, r, opt) })
+	}
 	return true, rackcanvas.Run(ctx, ts, r, opt)
 }
+
+// SceneLayerNew makes, when set, a GPU layer for the window to draw the model
+// on in place of the CPU picture. chaosrack-gio sets it.
+var SceneLayerNew func() scenelayer.Layer

@@ -1,0 +1,52 @@
+//go:build unix || js
+
+package scenelayer
+
+import (
+	"image"
+	"sync"
+
+	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
+)
+
+// chromes are the windows open over each tab's rack, by tab surface.
+var chromes sync.Map
+
+// ChromeOpener wraps a front end's rackcanvas chrome opener so a Scene on
+// the same tab takes the model's pane from its windows and leaves the
+// panel's window over the model.
+func ChromeOpener(open func(ts *glterm.TabSurface) rackcanvas.Chrome) func(ts *glterm.TabSurface) rackcanvas.Chrome {
+	return func(ts *glterm.TabSurface) rackcanvas.Chrome {
+		ch := open(ts)
+		if ch == nil {
+			return nil
+		}
+		chromes.Store(ts, ch)
+		return chromeClosing{Chrome: ch, ts: ts}
+	}
+}
+
+// chromeClosing forgets its chrome when it closes.
+type chromeClosing struct {
+	rackcanvas.Chrome
+	ts *glterm.TabSurface
+}
+
+func (c chromeClosing) Close() {
+	chromes.CompareAndDelete(c.ts, c.Chrome)
+	c.Chrome.Close()
+}
+
+// chromeAreas are the model's pane and the panel's window over it on ts,
+// in a surface of size, if a chrome is open there.
+func chromeAreas(ts *glterm.TabSurface, size image.Point) (scene, panel image.Rectangle, ok bool) {
+	v, ok := chromes.Load(ts)
+	if !ok {
+		return image.Rectangle{}, image.Rectangle{}, false
+	}
+	scene, panel = v.(rackcanvas.Chrome).Areas(size)
+	b := image.Rectangle{Max: size}
+	return scene.Intersect(b), panel.Intersect(b), true
+}

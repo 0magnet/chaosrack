@@ -835,6 +835,14 @@ type scene struct {
 	// monitor is shown again, for the monitor screen, which Canvases reads
 	// holding r.mu and so may not take mu for (setShown).
 	monitor atomic.Pointer[image.RGBA]
+	// monitorLines are the lines the GPU was last given, for the monitor
+	// when no frame was drawn on the CPU (SceneFrame).
+	monitorLines atomic.Pointer[rasterview.Lines]
+	// cpuNeeded says the last model drawn needs the CPU: a grid, an
+	// analyzer or a terminal.
+	cpuNeeded bool
+	// crtGPUAt is when the GPU's tube was last given a frame.
+	crtGPUAt time.Time
 	// crt is the phosphor tube's afterglow (crt.go).
 	crt crtState
 	// roll is the torus tube's phase, which its ROLL knob turns.
@@ -882,7 +890,7 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 		dw, dh = recSize(w, h, shape)
 		dshape = 1
 	}
-	m, err := r.drawScene(dw, dh, dshape)
+	m, err := r.drawScene(dw, dh, dshape, nil)
 	r.mu.Lock()
 	p, on := r.phosphor()
 	if r.waterOn() && m != nil {
@@ -911,7 +919,9 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 }
 
 // drawScene is the model as w x h pixels, each shape times as tall as wide.
-func (r *Rack) drawScene(w, h int, shape float64) (*rackpic.Image, error) {
+// With rec set, a model the GPU can draw has its lines recorded in rec
+// instead (SceneFrame), and the image is nil.
+func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Image, error) {
 	r.mu.Lock()
 	key := "globe"
 	if r.selector != "" {
@@ -985,16 +995,25 @@ func (r *Rack) drawScene(w, h int, shape float64) (*rackpic.Image, error) {
 	r.showAngles(angle)
 	r.mu.Unlock()
 
-	img := &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)}
+	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
+	// The GPU draws the lines of a model in one cell.
+	recording := rec != nil && g.n <= 1
+	s.cpuNeeded = g.n > 1
 	if key == "" || !on {
 		s.setShown(nil)
-		return img, nil
+		if recording {
+			rec.used = true
+			return nil, nil
+		}
+		return newImage(), nil
 	}
 	if isAnalyzer(key) || isTerminalModel(key) {
 		// A flat analyzer, or a terminal animation's screen, drawn over the whole scene as the page draws it
 		// over its canvas (analyzers.go).
 		s.key, s.err = key, nil
 		s.setShown(nil)
+		s.cpuNeeded = true
+		img := newImage()
 		v := rasterview.View{
 			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
 			Scale:       zoomScale(zoom),
@@ -1036,7 +1055,11 @@ func (r *Rack) drawScene(w, h int, shape float64) (*rackpic.Image, error) {
 	if s.err != nil {
 		// Dark, and why: the panel shows the reason on its status line.
 		s.setShown(nil)
-		return img, s.err
+		if recording {
+			rec.used = true
+			return nil, s.err
+		}
+		return newImage(), s.err
 	}
 	o := attractor.DrawOptions{
 		Width: w, Height: h,
@@ -1086,6 +1109,19 @@ func (r *Rack) drawScene(w, h int, shape float64) (*rackpic.Image, error) {
 	r.modFollow(fig.Points, o.Fit)
 	r.mu.Unlock()
 	draw1 := heard.draw
+	if recording {
+		// The lines, for the GPU to draw with what follows them here.
+		o.View.Record = rec.lines
+		rec.lines.Halo = key == "xy"
+		r.mu.Lock()
+		fig = r.audioColored(fig, &o.Gradient, src, 0)
+		r.mu.Unlock()
+		draw1(fig, o)
+		s.setShown(nil)
+		s.monitorLines.Store(rec.lines)
+		rec.used, rec.glow, rec.persist, rec.backdrop, rec.tint = true, glowKeep(heard.glow, dt), persist, bd, look.bg
+		return nil, nil
+	}
 	var m *image.RGBA
 	if g.n <= 1 {
 		r.mu.Lock()
@@ -1097,6 +1133,7 @@ func (r *Rack) drawScene(w, h int, shape float64) (*rackpic.Image, error) {
 	}
 	s.afterglow(m, glowKeep(heard.glow, dt), persist)
 	s.setShown(m)
+	img := newImage()
 	toPixels(img, look.bg, withBackdrop(m, bd))
 	return img, nil
 }
@@ -1107,6 +1144,9 @@ func (heard heard) draw(fig attractor.Figure, o attractor.DrawOptions) *image.RG
 	n := len(fig.Points)
 	if fig.Kind == attractor.FigureLines {
 		n = len(fig.Edges)
+	}
+	if o.View.Record != nil {
+		return heard.record(fig, n, o)
 	}
 	m := attractor.DrawFigure(fig, 0, n, o)
 	if len(heard.overlay.Points) > 0 {
@@ -1400,4 +1440,5 @@ func over(dst, src *image.RGBA) {
 func (s *scene) setShown(m *image.RGBA) {
 	s.shown = m
 	s.monitor.Store(m)
+	s.monitorLines.Store(nil)
 }

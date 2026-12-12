@@ -122,8 +122,7 @@ func Draw(pts [][3]float64, o DrawOptions) *image.RGBA {
 // the run's.
 func DrawSpan(pts [][3]float64, lo, hi int, o DrawOptions) *image.RGBA {
 	o = o.withDefaults()
-	img := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
-	draw.Draw(img, img.Bounds(), &image.Uniform{o.Background}, image.Point{}, draw.Src)
+	img := frameImage(o)
 	v, view := o.place(pts)
 	view.Render(img, v, SpanIndices(len(v)/3, lo, hi), o.Gradient)
 	return img
@@ -272,4 +271,15 @@ func Centered(pts [][3]float64) [][3]float64 {
 		out[i] = [3]float64{p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]}
 	}
 	return out
+}
+
+// frameImage is a new frame of o's size filled with its background, or
+// only the size when o's view records its lines rather than drawing them.
+func frameImage(o DrawOptions) *image.RGBA {
+	if o.View.Record != nil {
+		return &image.RGBA{Rect: image.Rect(0, 0, o.Width, o.Height)}
+	}
+	img := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
+	draw.Draw(img, img.Bounds(), &image.Uniform{o.Background}, image.Point{}, draw.Src)
+	return img
 }

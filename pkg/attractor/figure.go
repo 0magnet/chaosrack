@@ -2,7 +2,6 @@ package attractor
 
 import (
 	"image"
-	"image/draw"
 	"math"
 
 	"github.com/0magnet/chaosrack/pkg/chester"
@@ -172,8 +171,7 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 		return DrawSpan(f.Points, lo, hi, o)
 	}
 	o = o.withDefaults()
-	img := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
-	draw.Draw(img, img.Bounds(), &image.Uniform{o.Background}, image.Point{}, draw.Src)
+	img := frameImage(o)
 	v, view := o.place(f.Points)
 	idx := f.Edges
 	if f.Kind == FigurePoints {
