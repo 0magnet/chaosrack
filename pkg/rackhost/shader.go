@@ -29,6 +29,7 @@ type shaderView struct {
 	last    time.Time
 	loaded  *shader.Program
 	bundled map[string]*shader.Program
+	shown   *shader.Program // the program the knobs were last put at the defaults of
 
 	mu     sync.Mutex // failed is set on the GPU's goroutine
 	failed error
@@ -91,6 +92,17 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 		return nil, errors.New("no shader file loaded: start the Gio window with --shader FILE")
 	}
 
+	if p != v.shown {
+		// A shader newly picked: its knobs at its defaults, as the page puts them.
+		v.shown = p
+		v.clock, v.frame.Index = 0, 0
+		defs, _ := attractor.ShaderKnobDefaults(p)
+		for i, id := range attractor.ShaderKnobs {
+			if _, ok := r.byID[id]; ok {
+				_ = r.set(id, strconv.FormatFloat(defs[i], 'f', -1, 64)) //nolint:errcheck // within the knob's range
+			}
+		}
+	}
 	now := r.sound.now()
 	dt := 1.0 / 60
 	if !v.last.IsZero() {

@@ -271,8 +271,9 @@ var isfRewrites = []struct {
 // versionLine is a #version directive, which the prelude has its own of.
 var versionLine = regexp.MustCompile(`(?m)^[ \t]*#version[^\n]*`)
 
-// varyingDecl is a varying, which ISF's own vertex shaders write.
-var varyingDecl = regexp.MustCompile(`(?m)^([ \t]*)varying\b`)
+// varyingDecl is a varying, or its ES 3.00 form, an in: what ISF's own
+// vertex shaders write.
+var varyingDecl = regexp.MustCompile(`(?m)^([ \t]*)(?:varying|in)\b`)
 
 // parseISF reads an ISF file.
 func parseISF(name string, h *isfHeader, body string) *Program {

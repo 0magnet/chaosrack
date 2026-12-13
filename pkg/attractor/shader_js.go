@@ -51,7 +51,7 @@ type shaderModel struct {
 	overlayS string
 }
 
-var shd = shaderModel{mixF: 1, speedF: 1, picked: -1, cursorL: tapUnjoined, cursorR: tapUnjoined}
+var shd = shaderModel{mixF: 1, speedF: 1, knobF: [8]float32{0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}, picked: -1, cursorL: tapUnjoined, cursorR: tapUnjoined}
 
 // shaderModelRegister puts the Shader model's generator and knobs in the
 // registries, before the panel is built (Run).
@@ -146,7 +146,11 @@ func (m *shaderModel) loadURL(u string) {
 		m.fail(err)
 		return
 	}
-	m.load(path.Base(u), []byte(txt.String()))
+	name := path.Base(u)
+	if strings.HasPrefix(u, "data:") {
+		name = "link.fs" // a data: link has no name of its own
+	}
+	m.load(name, []byte(txt.String()))
 }
 
 // load reads a shader file and shows it, as the model unless it is the
@@ -235,6 +239,7 @@ func shaderKnobLabel(id, label, letter string) {
 	if !lbl.Truthy() {
 		return
 	}
+	label = strings.TrimSpace(label)
 	if label == "" {
 		label = letter
 	}
@@ -242,6 +247,10 @@ func shaderKnobLabel(id, label, letter string) {
 		label = label[:6]
 	}
 	lbl.Set("textContent", label)
+	// The bank shows it on the dot display before it (programLegends).
+	if d := lbl.Get("previousElementSibling"); d.Truthy() && d.Get("classList").Call("contains", "dmdwin").Bool() {
+		setDotText(d, label)
+	}
 }
 
 // hear takes in the sound since the last frame, once a frame.
