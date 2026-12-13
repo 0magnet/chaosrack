@@ -1,4 +1,4 @@
-//go:build !js
+//go:build !js && !(android && cgo)
 
 // Package hostaudio plays a stereo source on the machine's speakers through
 // PulseAudio (or PipeWire's PulseAudio server), with no cgo: the native
