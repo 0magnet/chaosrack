@@ -1016,9 +1016,13 @@ func wireColorAndViewControls() {
 		glctx.GL.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
 		return nil
 	})
+	resetsNote(dom.Doc.Call("getElementById", "rst-color-bg"), "ck-color-bg-hue", "ck-color-bg-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-bg"), "click", func(this js.Value, args []js.Value) any {
 		style.bgColor = [3]float32{0, 0, 0}
-		dom.Doc.Call("getElementById", "color-bg").Set("value", "#000000")
+		swatch := dom.Doc.Call("getElementById", "color-bg")
+		swatch.Set("value", "#000000")
+		// Its hue and level knobs follow the swatch (colorknob_js.go).
+		dom.Fire(swatch, "input")
 		glctx.GL.Call("clearColor", 0, 0, 0, 0)
 		return nil
 	})
@@ -1490,21 +1494,33 @@ func wireColorControls() {
 	attachColorKnobs() // Hue/Sat/Val knob under each color swatch
 
 	// Event: per-control reset buttons for colors
+	resetsNote(dom.Doc.Call("getElementById", "rst-color-base"), "ck-color-base-hue", "ck-color-base-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-base"), "click", func(this js.Value, args []js.Value) any {
 		style.baseColor = [3]float32{1.0, 0.0, 0.0}
-		dom.Doc.Call("getElementById", "color-base").Set("value", "#ff0000")
+		swatch := dom.Doc.Call("getElementById", "color-base")
+		swatch.Set("value", "#ff0000")
+		// Its hue and level knobs follow the swatch (colorknob_js.go).
+		dom.Fire(swatch, "input")
 		gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
 		return nil
 	})
+	resetsNote(dom.Doc.Call("getElementById", "rst-color-mid"), "ck-color-mid-hue", "ck-color-mid-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-mid"), "click", func(this js.Value, args []js.Value) any {
 		style.midColor = [3]float32{0.0, 1.0, 0.0}
-		dom.Doc.Call("getElementById", "color-mid").Set("value", "#00ff00")
+		swatch := dom.Doc.Call("getElementById", "color-mid")
+		swatch.Set("value", "#00ff00")
+		// Its hue and level knobs follow the swatch (colorknob_js.go).
+		dom.Fire(swatch, "input")
 		glctx.GL.Call("uniform3f", gpu.u.midColor, style.midColor[0], style.midColor[1], style.midColor[2])
 		return nil
 	})
+	resetsNote(dom.Doc.Call("getElementById", "rst-color-top"), "ck-color-top-hue", "ck-color-top-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-top"), "click", func(this js.Value, args []js.Value) any {
 		style.topColor = [3]float32{0.0, 0.0, 1.0}
-		dom.Doc.Call("getElementById", "color-top").Set("value", "#0000ff")
+		swatch := dom.Doc.Call("getElementById", "color-top")
+		swatch.Set("value", "#0000ff")
+		// Its hue and level knobs follow the swatch (colorknob_js.go).
+		dom.Fire(swatch, "input")
 		glctx.GL.Call("uniform3f", gpu.u.topColor, style.topColor[0], style.topColor[1], style.topColor[2])
 		return nil
 	})

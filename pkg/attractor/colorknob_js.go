@@ -220,6 +220,7 @@ func attachColorKnobs() {
 		if cell := holder.Get("parentNode"); cell.Truthy() {
 			hex := dom.Doc.Call("createElement", "span")
 			hex.Set("className", "led pal-hex")
+			hex.Get("dataset").Set("hex", ci.Get("id").String()) // its swatch, for rackhost
 			ci := ci
 			upd := dom.FuncOf(func(this js.Value, a []js.Value) any {
 				v := ci.Get("value").String()

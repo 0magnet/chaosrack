@@ -263,6 +263,7 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 
 	rst := dom.Doc.Call("createElement", "button")
 	rst.Set("className", "rst")
+	resetsNote(rst, slider.Get("id").String())
 	rst.Set("title", docf("reset", "label", p.Label))
 	rst.Set("textContent", "↺")
 	dom.On(rst, "click", func(this js.Value, args []js.Value) any {

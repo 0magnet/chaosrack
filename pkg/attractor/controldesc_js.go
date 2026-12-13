@@ -6,6 +6,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"strconv"
+	"strings"
 	"syscall/js"
 )
 
@@ -61,6 +62,8 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 
 	led := dom.Doc.Call("getElementById", d.LEDID)
 	if led.Truthy() {
+		// Which control it shows, for a front end without this page (rackhost).
+		led.Get("dataset").Set("shows", d.ID)
 		// A readout is free-form text so +/- and trailing zeros stick. The
 		// markup declares it type=number with min/max/step, which is valid
 		// there and invalid the moment the type changes — 105 of the
@@ -104,6 +107,7 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 		wheelNudge(led, slider, d.Step, d.Min, d.Max)
 	}
 	if rb := dom.Doc.Call("getElementById", d.ResetID); rb.Truthy() {
+		resetsNote(rb, d.ID)
 		// Keyed by the control: one reset button can reset several (Zoom's
 		// resets Fore too), one listener each.
 		dom.OnAs(rb, "click", "reset:"+d.ID, func(this js.Value, a []js.Value) any {
@@ -149,6 +153,7 @@ func adoptSelectControl(d ControlDesc) *Control {
 		})
 	}
 	if rb := dom.Doc.Call("getElementById", d.ResetID); rb.Truthy() {
+		resetsNote(rb, d.ID)
 		dom.OnAs(rb, "click", "reset:"+d.ID, func(js.Value, []js.Value) any {
 			ctl.resetToDefault()
 			return nil
@@ -174,4 +179,16 @@ func moduleOfControl(id string) string {
 		return ""
 	}
 	return moduleKeyOf(sect)
+}
+
+// resetsNote writes on a reset button the controls it resets, as
+// data-resets, so a front end without the page's listeners can press it
+// (rackpic collect.js, rackhost step.go). A button can reset several.
+func resetsNote(rb js.Value, ids ...string) {
+	ds := rb.Get("dataset")
+	s := ""
+	if old := ds.Get("resets"); old.Truthy() {
+		s = old.String() + " "
+	}
+	ds.Set("resets", s+strings.Join(ids, " "))
 }
