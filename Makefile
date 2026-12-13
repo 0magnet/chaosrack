@@ -227,11 +227,21 @@ gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md
 # the 0magnet fork. Needs ANDROID_HOME and ANDROID_NDK_ROOT. ANDROID_KEYSTORE
 # signs it, with its password in GOGIO_SIGNPASS; without one gogio signs it
 # with a debug key. ANDROID_VERSION is major.minor.patch.versioncode.
+#
+# The page's wasm builds in assets/ (scripts/release-wasm.sh or make wasm)
+# are not embedded in the Android build, which would store them once per
+# architecture. They go into the APK once, as a stored gzipped tar that
+# pkg/wasmfetch reads, and the APK is aligned and signed again after.
 GOGIO_VERSION ?= e394405
 ANDROID_APK ?= chaosrack-android.apk
 ANDROID_ARCH ?= arm64,arm,amd64
 ANDROID_KEYSTORE ?=
 ANDROID_VERSION ?=
+ANDROID_BUILD_TOOLS ?= $(lastword $(sort $(wildcard $(ANDROID_HOME)/build-tools/*)))
+ANDROID_WASM := gowasm/chaosrack.wasm gowasm/wasm_exec.js gowasm/built-from.txt \
+	tinywasm/chaosrack-tiny.wasm tinywasm/tinygo_wasm_exec.js tinywasm/built-from.txt \
+	metersworker/meters.wasm metersworker/worker.js
+ANDROID_WASMDIR := build/apkwasm
 
 android-apk: ## Build the Android app into $(ANDROID_APK) (needs the Android SDK and NDK)
 	GOBIN=$(CURDIR)/build/gogio GOFLAGS= go install github.com/0magnet/gio-cmd/gogio@$(GOGIO_VERSION)
@@ -240,6 +250,19 @@ android-apk: ## Build the Android app into $(ANDROID_APK) (needs the Android SDK
 		$(if $(ANDROID_VERSION),-version $(ANDROID_VERSION)) \
 		$(if $(ANDROID_KEYSTORE),-signkey $(ANDROID_KEYSTORE)) \
 		. gio start
+	@set -e; \
+	if [ ! -f assets/gowasm/chaosrack.wasm ]; then \
+		echo "android-apk: no wasm builds in assets/, so the app fetches them when it serves the page"; exit 0; \
+	fi; \
+	rm -rf $(ANDROID_WASMDIR); mkdir -p $(ANDROID_WASMDIR)/assets; \
+	files=$$(cd assets && for f in $(ANDROID_WASM); do if [ -f $$f ]; then echo $$f; fi; done); \
+	tar -cf - -C assets $$files | gzip -9 > $(ANDROID_WASMDIR)/assets/chaosrack-wasm.tar.gz; \
+	(cd $(ANDROID_WASMDIR) && zip -0 -q $(abspath $(ANDROID_APK)) assets/chaosrack-wasm.tar.gz); \
+	$(ANDROID_BUILD_TOOLS)/zipalign -f 4 $(ANDROID_APK) $(ANDROID_WASMDIR)/aligned.apk; \
+	$(ANDROID_BUILD_TOOLS)/apksigner sign \
+		$(if $(ANDROID_KEYSTORE),--ks $(ANDROID_KEYSTORE) --ks-pass env:GOGIO_SIGNPASS,--ks $(HOME)/.android/debug.keystore --ks-pass pass:android) \
+		--out $(ANDROID_APK) $(ANDROID_WASMDIR)/aligned.apk; \
+	rm -r $(ANDROID_WASMDIR); ls -l $(ANDROID_APK)
 
 wasm: ## Rebuild the embedded Go wasm (assets/gowasm/chaosrack.wasm)
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o assets/gowasm/chaosrack.wasm .

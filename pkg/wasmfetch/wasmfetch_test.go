@@ -4,6 +4,7 @@ package wasmfetch
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"errors"
@@ -232,5 +233,41 @@ func TestFillLeavesABuildTheBinaryHasAlone(t *testing.T) {
 	Fill(b)
 	if tinywasm.Has() {
 		t.Error("a TinyGo runtime was made from a bundle with no TinyGo build")
+	}
+}
+
+// An app finds its APK among its mappings and reads the bundle stored in it.
+func TestAnAppReadsTheBundleInItsAPK(t *testing.T) {
+	maps := "7f00-7f10 r--p 00000000 fd:05 123 /system/lib64/libc.so\n" +
+		"7f20-7f30 r--p 00001000 fd:05 456 /data/app/~~x==/net.magnetosphere.chaosrack-y==/base.apk\n"
+	if got := apkPath(strings.NewReader(maps)); got != "/data/app/~~x==/net.magnetosphere.chaosrack-y==/base.apk" {
+		t.Errorf("apkPath = %q", got)
+	}
+	if got := apkPath(strings.NewReader("7f00-7f10 rw-p 00000000 00:00 0 [heap]\n")); got != "" {
+		t.Errorf("apkPath with no APK = %q", got)
+	}
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	w, err := zw.CreateHeader(&zip.FileHeader{Name: AppAsset, Method: zip.Store})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write(pack(t, whole("apk"))); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	apk := filepath.Join(t.TempDir(), "base.apk")
+	if err := os.WriteFile(apk, buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	b, err := zipBundle(apk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b["gowasm/chaosrack.wasm"]) != "apk:gowasm/chaosrack.wasm" || string(b["metersworker/worker.js"]) != "apk:metersworker/worker.js" {
+		t.Errorf("the APK's bundle read as %v", b)
 	}
 }

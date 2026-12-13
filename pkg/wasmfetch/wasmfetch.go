@@ -249,6 +249,12 @@ func Ensure(logf func(format string, a ...any)) error {
 	if gowasm.Has() && tinywasm.Has() && len(metersworker.Wasm) > 0 {
 		return nil
 	}
+	if b, err := appBundle(); err == nil {
+		Fill(b)
+		return nil
+	} else if !errors.Is(err, errNoApp) {
+		logf("wasm: the app's own bundle: %v", err)
+	}
 	b, err := DefaultSource(logf).Bundle(Commit())
 	if err != nil {
 		if gowasm.Has() {

@@ -7,14 +7,6 @@
 // which pkg/wasmfetch fills from the build CI publishes.
 package gowasm
 
-import "embed"
-
-// Everything here, because an embed pattern that matches no file does not
-// compile and the build is not always here to be matched.
-//
-//go:embed *
-var files embed.FS
-
 func read(name string) []byte {
 	b, _ := files.ReadFile(name) //nolint:errcheck // absent is empty, which is what callers test for
 	return b
