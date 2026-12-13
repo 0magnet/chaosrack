@@ -201,13 +201,13 @@ func Parse(name string, src []byte) (*Program, error) {
 func controlUniform(c Control) string {
 	switch c.Kind {
 	case ControlBool, ControlEvent:
-		return "uniform bool " + c.Name + ";"
+		return "uniform bool " + UniformName(c.Name) + ";"
 	case ControlChoice:
-		return "uniform int " + c.Name + ";"
+		return "uniform int " + UniformName(c.Name) + ";"
 	case ControlColor:
-		return "uniform vec4 " + c.Name + ";"
+		return "uniform vec4 " + UniformName(c.Name) + ";"
 	case ControlPoint:
-		return "uniform vec2 " + c.Name + ";"
+		return "uniform vec2 " + UniformName(c.Name) + ";"
 	}
-	return "uniform float " + c.Name + ";"
+	return "uniform float " + UniformName(c.Name) + ";"
 }

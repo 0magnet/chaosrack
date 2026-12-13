@@ -184,14 +184,14 @@ func headerControls(h *isfHeader, notes *[]string) ([]Control, []Binding) {
 			numbers(in.Max, c.PointMax[:])
 			numbers(in.Default, c.Point[:])
 		case "image":
-			bs = append(bs, Binding{Uniform: in.Name, Texture: TextureHistory, Channel: -1})
+			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureHistory, Channel: -1})
 			*notes = append(*notes, fmt.Sprintf("image input %q shows the rack's spectrum history", in.Name))
 			continue
 		case "audio":
-			bs = append(bs, Binding{Uniform: in.Name, Texture: TextureWave, Channel: -1})
+			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureWave, Channel: -1})
 			continue
 		case "audiofft":
-			bs = append(bs, Binding{Uniform: in.Name, Texture: TextureSpectrum, Channel: -1})
+			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureSpectrum, Channel: -1})
 			continue
 		default:
 			*notes = append(*notes, fmt.Sprintf("input %q has type %q, which the rack does not have: left out", in.Name, in.Type))
@@ -208,7 +208,7 @@ func headerControls(h *isfHeader, notes *[]string) ([]Control, []Binding) {
 			}
 			sort.Strings(names)
 			for _, n := range names {
-				bs = append(bs, Binding{Uniform: n, Texture: TextureHistory, Channel: -1})
+				bs = append(bs, Binding{Uniform: UniformName(n), Texture: TextureHistory, Channel: -1})
 				*notes = append(*notes, fmt.Sprintf("imported image %q is not loaded: it shows the rack's spectrum history", n))
 			}
 		}
@@ -281,6 +281,11 @@ func parseISF(name string, h *isfHeader, body string) *Program {
 	p.Controls = controls
 	p.Buffers, p.Passes = headerBuffers(h)
 	body = versionLine.ReplaceAllString(body, "")
+	var inputs []string
+	for _, in := range h.Inputs {
+		inputs = append(inputs, in.Name)
+	}
+	body = glsl1Globals(glsl1Names(body, inputs))
 	for _, r := range isfRewrites {
 		body = r.from.ReplaceAllString(body, r.to)
 	}

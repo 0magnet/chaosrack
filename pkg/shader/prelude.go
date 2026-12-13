@@ -112,6 +112,10 @@ func prelude(f Format, controls []Control, samplers []string) string {
 	}
 	for _, s := range samplers {
 		fmt.Fprintf(&b, "uniform sampler2D %s;\n", s)
+		if f == FormatISF {
+			// What ISF hosts give each image (VDMX's _NAME_imgRect and _imgSize).
+			fmt.Fprintf(&b, "#define _%s_imgSize vec2(textureSize(%s, 0))\n#define _%s_imgRect vec4(0.0, 0.0, _%s_imgSize)\n", s, s, s, s)
+		}
 	}
 	return b.String()
 }
