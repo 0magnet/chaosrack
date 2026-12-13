@@ -128,6 +128,12 @@ Prebuilt binaries are in the [rolling release](https://github.com/0magnet/chaosr
 `chaosrack-<os>-<arch>` is the pure Go build, and `chaosrack-gio-<os>-<arch>`
 (Linux and macOS) is built with the `gio` tag. The macOS gio builds are untested.
 
+`chaosrack-android.apk` is the Android app (arm64, arm and x86_64, Android
+8 and newer): the same window with `chaosrack gio start` running in its
+first tab, playing through AAudio. Back or Volume Down+C stops the rack and
+brings the prompt back, and `chaosrack gio start` runs it again. Build it with
+`make android-apk` (needs the Android SDK and NDK).
+
 `chaosrack x11 start` and `chaosrack gio start` open the rack in a native
 window. Each window is a terminal running
 [websh](https://github.com/0magnet/websh) in the process, the shell the page

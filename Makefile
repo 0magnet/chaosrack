@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -222,6 +222,24 @@ gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md
 	cp gio/chaosrack-gio/index.html "$(GIOWASM)/"
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(GIOWASM)/"
 	@ls -l "$(GIOWASM)"
+
+# The Android app: chaosrack gio start in a Gio window, built by gogio from
+# the 0magnet fork. Needs ANDROID_HOME and ANDROID_NDK_ROOT. ANDROID_KEYSTORE
+# signs it, with its password in GOGIO_SIGNPASS; without one gogio signs it
+# with a debug key. ANDROID_VERSION is major.minor.patch.versioncode.
+GOGIO_VERSION ?= e394405
+ANDROID_APK ?= chaosrack-android.apk
+ANDROID_ARCH ?= arm64,arm,amd64
+ANDROID_KEYSTORE ?=
+ANDROID_VERSION ?=
+
+android-apk: ## Build the Android app into $(ANDROID_APK) (needs the Android SDK and NDK)
+	GOBIN=$(CURDIR)/build/gogio GOFLAGS= go install github.com/0magnet/gio-cmd/gogio@$(GOGIO_VERSION)
+	GOFLAGS=-mod=vendor $(CURDIR)/build/gogio/gogio -target android -arch $(ANDROID_ARCH) -minsdk 26 -tags gio \
+		-appid net.magnetosphere.chaosrack -name chaosrack -icon assets/appicon.png -o $(ANDROID_APK) \
+		$(if $(ANDROID_VERSION),-version $(ANDROID_VERSION)) \
+		$(if $(ANDROID_KEYSTORE),-signkey $(ANDROID_KEYSTORE)) \
+		. gio start
 
 wasm: ## Rebuild the embedded Go wasm (assets/gowasm/chaosrack.wasm)
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o assets/gowasm/chaosrack.wasm .

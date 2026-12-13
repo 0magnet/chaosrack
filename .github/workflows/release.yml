@@ -105,8 +105,63 @@ jobs:
           name: dist-gio-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/
 
+  # The Android app, universal (arm64, arm, x86_64), signed with the release
+  # key kept in the repository's secrets.
+  android:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: install the newest Android platform and build tools
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          list=$("$sdk" --list 2>/dev/null)
+          platform=$(grep -oE 'platforms[;/]android-[0-9]+(\.[0-9]+)? ' <<<"$list" | tr -d ' ' | tr / ';' | sort -u -t- -k2 -V | tail -1)
+          tools=$(grep -oE 'build-tools[;/][0-9]+\.[0-9]+\.[0-9]+ ' <<<"$list" | tr -d ' ' | tr / ';' | sort -u -t';' -k2 -V | tail -1)
+          echo "installing $platform $tools"
+          # yes dies of SIGPIPE once the install is done, which pipefail counts.
+          (yes || true) | "$sdk" --install "$platform" "$tools" >/dev/null
+      - name: add the wasm builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/release-wasm.sh
+      - name: decode the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set; the APK must be signed with the release key"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/chaosrack-android.jks"
+      - name: build
+        env:
+          GOGIO_SIGNPASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          mkdir -p dist
+          make android-apk ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME" ANDROID_APK=dist/chaosrack-android.apk \
+            ANDROID_KEYSTORE="$RUNNER_TEMP/chaosrack-android.jks" ANDROID_VERSION="0.0.${{ github.run_number }}.${{ github.run_number }}"
+          rm -f "$RUNNER_TEMP/chaosrack-android.jks"
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-android
+          path: dist/
+
   publish:
-    needs: [pure, gio]
+    needs: [pure, gio, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -130,7 +185,9 @@ jobs:
 
           chaosrack-<os>-<arch> is the pure Go build. chaosrack-gio-<os>-<arch> is built with the gio tag and cgo: the same program plus chaosrack gio, the window drawn with Gio. Each archive holds one binary named chaosrack.
 
-          The macOS gio builds are built here but untested. There is no Windows gio build yet: the Gio terminal (progterm's gioterm) is unix only."
+          The macOS gio builds are built here but untested. There is no Windows gio build yet: the Gio terminal (progterm's gioterm) is unix only.
+
+          chaosrack-android.apk is the Android app (arm64, arm and x86_64, Android 8 and newer): chaosrack gio start in a window, with audio through AAudio. It was tried in the x86_64 emulator; phones are untested."
           notes=$(printf '%s\n' "$notes" | sed 's/^ *//')
           if gh release view rolling >/dev/null 2>&1; then
             gh release edit rolling --notes "$notes" --latest
