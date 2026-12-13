@@ -3,11 +3,14 @@ package rackhost
 import (
 	"image"
 	"image/gif"
+	"math"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
@@ -130,5 +133,36 @@ func TestRecordTakesTheGPUsPictures(t *testing.T) {
 	}
 	if len(g.Image) != asked || g.Config.Width != recWidth {
 		t.Errorf("the take is %d frames %d wide, want %d at %d", len(g.Image), g.Config.Width, asked, recWidth)
+	}
+}
+
+// The page colors a model's lines by where they are on it, never by how
+// far back they lie, so turning the torus round keeps every line's color.
+// Its back half was drawn at half brightness.
+func TestSceneFrameTorusBackIsAsBrightAsItsFront(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "auto-rotate", "0", "pause-sw", "1", r.selector, "torus")
+	colors := func(angle [3]float64) []float32 {
+		r.scene.angle = angle
+		f := gpuFrame(t, r, 320, 200)
+		if len(f.Cells) != 1 {
+			t.Fatalf("%d cells recorded", len(f.Cells))
+		}
+		seg := f.Cells[0].Lines.Segments
+		var cs []float32
+		for i := 0; i+rasterview.LinesVertex <= len(seg); i += rasterview.LinesVertex {
+			cs = append(cs, seg[i+2]+seg[i+3]+seg[i+4])
+		}
+		slices.Sort(cs)
+		return cs
+	}
+	front, back := colors([3]float64{0.6, 0, 0}), colors([3]float64{0.6 + math.Pi, 0, 0})
+	if len(front) == 0 || len(front) != len(back) {
+		t.Fatalf("%d and %d vertices recorded", len(front), len(back))
+	}
+	for i := range front {
+		if math.Abs(float64(front[i]-back[i])) > 1e-4 {
+			t.Fatalf("turned over, the torus's colors changed: %v became %v", front[i], back[i])
+		}
 	}
 }

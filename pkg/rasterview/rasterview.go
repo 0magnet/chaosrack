@@ -60,7 +60,7 @@ type View struct {
 	AngleX, AngleY, AngleZ float64
 	Dist                   float64 // camera distance in model units; 0 = orthographic
 	Scale                  float64 // model fills Scale of the half-frame; 0 = 0.85
-	BackDim                float64 // 0..1: dim the far hemisphere (WebGL draws it undimmed; a raster benefits from ~0.5)
+	BackDim                float64 // 0..1: dim the far hemisphere; the page does this only for the swarm
 	// PixelAspect is a pixel's width over its height; 0 = 1 (square). A
 	// frame of half terminal cells stretched over a page is not square — a
 	// half cell of a 9×19.7 font is 0.91 as wide as it is tall — and drawn

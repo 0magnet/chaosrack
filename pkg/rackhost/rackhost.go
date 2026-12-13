@@ -1113,7 +1113,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		View: rasterview.View{
 			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
 			Scale:       0.85,
-			BackDim:     0.5,
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
@@ -1140,6 +1139,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		case swarmed:
 			o.Fit = fig.Points // framed to the attractor, not to where the ball is
 			fig = attractor.Figure{Kind: attractor.FigurePoints, Points: pts}
+			// The page's depth cue is the swarm's alone (swarm_js.go setDepthCue).
+			o.View.BackDim = 0.5
 		case dense:
 			fig, o.Fit = dfig, dfit
 		default:
@@ -1209,7 +1210,6 @@ func (heard heard) draw(fig attractor.Figure, o attractor.DrawOptions) *image.RG
 		// the trail, framed as the flow is.
 		ov := o
 		ov.Gradient = rasterview.Gradient{Colors: 1, Base: sectGold}
-		ov.View.BackDim = 0
 		if ov.Fit == nil {
 			ov.Fit = fig.Points
 		}
@@ -1219,7 +1219,6 @@ func (heard heard) draw(fig attractor.Figure, o attractor.DrawOptions) *image.RG
 		// The Stereo Embedding's graticule, flat gray behind the trace.
 		og := o
 		og.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.GraticuleColor}
-		og.View.BackDim = 0 // flat, as the page draws it
 		under(m, attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), og))
 	}
 	return m

@@ -28,14 +28,12 @@ func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) 
 	if len(heard.grat.Edges) > 0 {
 		og := o
 		og.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.GraticuleColor}
-		og.View.BackDim = 0
 		attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), og)
 	}
 	m := attractor.DrawFigure(fig, 0, n, o)
 	if len(heard.overlay.Points) > 0 {
 		ov := o
 		ov.Gradient = rasterview.Gradient{Colors: 1, Base: sectGold}
-		ov.View.BackDim = 0
 		if ov.Fit == nil {
 			ov.Fit = fig.Points
 		}
