@@ -13,18 +13,23 @@ import (
 	"github.com/0magnet/chaosrack/pkg/uitool"
 )
 
-// platform adds what only a host has: where the rack is, and the commands
-// that need this machine — the server, its audio, a browser to drive.
+// platform adds what only a host has: the commands that need this machine —
+// the server, its audio, a browser to drive, a window on X11.
 func platform(root *cobra.Command) {
-	server.PanelFlags(root.Flags())
 	root.AddCommand(server.Serve(), audiows.Command(), uitool.Command())
 	x11CommandAdd(root)
+}
+
+// platformTUI gives chaosrack tui the flags that say where the rack is.
+func platformTUI(cmd *cobra.Command) {
+	cmd.Long = server.PanelHelp
+	server.PanelFlags(cmd.Flags())
 }
 
 // rackDialer reaches the rack in a browser tab, for ctl and rack.
 func rackDialer() subcmds.Dialer { return server.RackDialer() }
 
-// panel drives a rack in a browser from this terminal.
+// panel runs the text panel: the rack here, or one in a page.
 func panel(cmd *cobra.Command) error { return server.Panel(cmd.Context()) }
 
 // Execute runs chaosrack. Both the repo-root main and cmd/chaosrack call it.

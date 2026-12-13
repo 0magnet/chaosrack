@@ -21,7 +21,10 @@ import (
 // platform adds nothing the shared tree lacks.
 func platform(*cobra.Command) {}
 
-// panel runs the panel on the terminal the command was typed in.
+// platformTUI adds nothing: in the page the rack is this process.
+func platformTUI(*cobra.Command) {}
+
+// panel runs the text panel on the terminal the command was typed in.
 func panel(cmd *cobra.Command) error { return attractor.Panel(cmd.Context()) }
 
 // pageEval evaluates in this page: the rack ctl and rack reach is the one
@@ -50,10 +53,10 @@ func rackDialer() subcmds.Dialer {
 // Shell runs chaosrack as typed in one of the page's terminals: args is the
 // command line, ctx the shell's, whose stdio, files and working directory it
 // uses.
-func Shell(ctx context.Context, args []string) int { return ShellWithPanel(ctx, args, panel) }
+func Shell(ctx context.Context, args []string) int { return ShellWithRunners(ctx, args, RackRunners{}) }
 
-// ShellWithPanel is Shell with the panel drawn by draw (NewWithPanel).
-func ShellWithPanel(ctx context.Context, args []string, draw func(cmd *cobra.Command) error) int {
+// ShellWithRunners is Shell with the rack run as r says (NewWithRunners).
+func ShellWithRunners(ctx context.Context, args []string, r RackRunners) int {
 	hc := interp.HandlerCtx(ctx)
 	// The process has no environment of its own; coloredcobra looks at TERM
 	// and NO_COLOR to decide whether the help is colored.
@@ -67,7 +70,7 @@ func ShellWithPanel(ctx context.Context, args []string, draw func(cmd *cobra.Com
 	if sh := shell.FromContext(ctx); sh != nil && sh.FS != nil {
 		ctx = cmdfs.With(ctx, sh.FS, hc.Dir)
 	}
-	root := NewWithPanel(draw)
+	root := NewWithRunners(r)
 	root.SetArgs(args[1:])
 	root.SetIn(hc.Stdin)
 	root.SetOut(hc.Stdout)

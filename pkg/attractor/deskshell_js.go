@@ -216,7 +216,7 @@ func relaunchRack() {
 		if instrumentRunning {
 			presentRack()
 		} else if instrumentPane != nil && instrumentPane.Session() != nil {
-			instrumentPane.Session().Submit("chaosrack")
+			instrumentPane.Session().Submit("chaosrack tui")
 		}
 		return
 	}

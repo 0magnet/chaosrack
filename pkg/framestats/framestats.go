@@ -1,6 +1,6 @@
 // Package framestats records when a front end drew its frames and reports
 // the intervals between them, the same way for every front end, so the
-// native panel previews can be compared with each other and with
+// native front ends can be compared with each other and with
 // audioprism-go's knob grid, whose pkg/framestats this measures like.
 package framestats
 

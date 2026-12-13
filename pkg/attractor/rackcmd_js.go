@@ -17,7 +17,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
-// `chaosrack`, or `rack` — the control surface, typed at a prompt. Type it and
+// `chaosrack tui`, or `rack tui` — the control surface, typed at a prompt. Type it and
 // the panel takes that terminal until you quit it; the prompt comes back after.
 //
 // THE PANEL IS NOT A MODULE, and the distinction is the whole design. A module
@@ -79,7 +79,7 @@ func instrumentCommand(ctx context.Context, args []string) (int, bool) {
 }
 
 // Panel runs the panel on the terminal ctx's command was typed in: chaosrack
-// with no subcommand, in the page. In the instrument's terminal it also owns
+// tui, in the page. In the instrument's terminal it also owns
 // the model's lifetime: powered while the panel runs, and powered down when
 // it quits, panel and model being one program.
 func Panel(ctx context.Context) error {

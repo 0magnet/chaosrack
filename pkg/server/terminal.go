@@ -74,20 +74,31 @@ func RackDialer() subcmds.Dialer {
 	}
 }
 
-// PanelFlags puts the flags that say where the rack is on the panel's
-// command, which is chaosrack itself.
+// PanelFlags puts the flags of the text panel, chaosrack tui: where the rack
+// is, and how it runs when it runs here.
 func PanelFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&tuiVia, "via", "", "drive a rack in a page instead of running one: auto (WebTransport, else a WebSocket), wt, ws, or cdp (a browser debugging port)")
 	fs.StringVar(&tuiServer, "server", "", "the chaosrack server whose page to drive (default: http://127.0.0.1:8080)")
 	fs.IntVar(&cdpPort, "cdp", 9222, "with --via cdp: the browser's remote-debugging port")
 	fs.StringVar(&attachTo, "attach", "", "with --via cdp: substring of the tab's URL (default: 127.0.0.1:8080)")
 	fs.IntVar(&bayMon, "monitor", 0, "draw the bays with a chassis monitor this many slots wide")
-	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the panel runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
-	fs.BoolVar(&frameStats, "frame-stats", false, "in a window's tab (chaosrack-gio, chaosrack x11), print the frames drawn and their timing as JSON on stderr when the rack stops")
+	rackFlags(fs)
+}
+
+// TabRackFlags puts the flags of the rack in a window's tab, gio start and
+// x11 start.
+func TabRackFlags(fs *pflag.FlagSet) {
+	fs.BoolVar(&frameStats, "frame-stats", false, "print the frames drawn and their timing as JSON on stderr when the rack stops")
+	rackFlags(fs)
+}
+
+// rackFlags are the flags of a rack run here, in a terminal or a tab.
+func rackFlags(fs *pflag.FlagSet) {
+	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
 }
 
-// PanelHelp is how the panel reaches the rack on a host, for its help.
+// PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
 const PanelHelp = `On this machine chaosrack runs the rack itself: the panel as the page draws
 it, its values held here, and the model drawn in the terminal. No browser is
 needed.
@@ -99,15 +110,17 @@ port). --server alone means auto, and --attach alone cdp.
 
   chaosrack serve &
   xdg-open http://127.0.0.1:8080/
-  chaosrack --via auto`
+  chaosrack tui --via auto`
 
 // remote reports whether the panel is to drive a page rather than run the
 // rack itself: any of the flags that say where a page is.
 func remote() bool { return tuiVia != "" || tuiServer != "" || attachTo != "" }
 
-// Panel runs the panel on this terminal: the rack itself, or with --via, a
-// rack running in a page.
+// Panel runs the text panel on this terminal (chaosrack tui): the rack
+// itself, or with --via, a rack running in a page.
 func Panel(ctx context.Context) error {
+	// Typed in a window's tab, the panel draws on that tab's shell.
+	ctx, _ = racktui.WithShellScreen(ctx)
 	servePprof()
 	if !remote() {
 		r, err := rackhost.New()
@@ -121,11 +134,6 @@ func Panel(ctx context.Context) error {
 		sp := hostaudio.New(r.Fill, r.SampleRate())
 		defer sp.Close()
 		r.SetSpeaker(sp)
-		// In a window's tab the rack takes the tab over, and Ctrl+C at the
-		// shell gives it back; anywhere else it is the terminal panel.
-		if inTab, err := panelInTab(ctx, r); inTab {
-			return err
-		}
 		return racktui.Run(ctx, r)
 	}
 	if tuiVia == "" {

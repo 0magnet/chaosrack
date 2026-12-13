@@ -33,7 +33,7 @@ A dashed pin is one that cannot be made.
 
 ### The columns
 
-- <!-- key: mix-group=cap --> CAP — the capture: what the system is playing (with chaosrack --audio), or the microphone.
+- <!-- key: mix-group=cap --> CAP — the capture: what the system is playing (with chaosrack serve --audio), or the microphone.
   Measured, never played: it has no speaker pins.
 - <!-- key: mix-group=gen --> GEN — the four generators, as their knobs set them.
 - <!-- key: mix-group=model --> MODEL — Model Out: the running model's x, y and z, its own equations run at audio rate.

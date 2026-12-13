@@ -1,14 +1,17 @@
-# chaosrack-gio in a browser
+# chaosrack's Gio window in a browser
 
-chaosrack-gio built for js/wasm is the native window in a browser tab. Gio
+`chaosrack gio` built for js/wasm is the native window in a browser tab. Gio
 draws it on a WebGL canvas (Gio's js backend), progterm's terminal (gioterm)
-runs websh at the prompt, and `chaosrack` there takes the tab over with the
-rack, as it does natively: every module in its bay, the model in the pane
-above, the knobs turning on a drag. Ctrl+C stops the rack and the prompt
-comes back. The rack is heard through Web Audio.
+runs websh, and the first tab runs `chaosrack gio start` as the page loads:
+the rack takes the tab over, as it does natively, with every module in its
+bay, the model in the pane above and the knobs turning on a drag. Ctrl+C
+stops the rack and the prompt comes back, where `chaosrack gio start` runs it
+again and `chaosrack tui` runs the text panel. The rack is heard through Web
+Audio.
 
 It is not the page (`make wasm`, pkg/attractor). That one draws the panel in
-the DOM. This one is the window, the same code as `chaosrack-gio` on a desktop.
+the DOM. This one is the window, the same code as `chaosrack gio start` on a
+desktop.
 
 The site serves it at <https://chaosrack.magnetosphere.net/gio/>.
 
@@ -33,7 +36,7 @@ a pty's line discipline would: echo, line editing, raw mode for full screen
 programs, and Ctrl+C ending the running command. Its files are in memory and
 go with the page.
 
-`chaosrack` at the prompt runs the same command as natively, with its panel
+`chaosrack gio start` runs the same command as natively, with its rack
 drawn by `rackInTab` (gio/chaosrack-gio/main_js.go): `rackhost` runs the rack,
 `rackcanvas` draws it on the tab's `TabSurface`, and `hostaudio`'s js Player
 plays `Fill` through an AudioWorklet. The samples are made on a timer 400 ms
@@ -46,7 +49,7 @@ sent, played and missed, for a look from the console.
 ## What works
 
 - The websh prompt, line editing, history, and websh's own commands.
-- `chaosrack` (or `rack`) taking the tab over, knobs on a drag, the wheel and
+- `chaosrack gio start` taking the tab over, knobs on a drag, the wheel and
   keys scrolling, the Keys module playing notes.
 - Sound, once a module is heard.
 - Ctrl+C ending the rack and bringing the prompt back, and running it again.

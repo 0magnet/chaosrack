@@ -2,11 +2,7 @@
 
 package server
 
-import (
-	"context"
+import "context"
 
-	"github.com/0magnet/chaosrack/pkg/rackhost"
-)
-
-// panelInTab reports false: there is no progterm window here.
-func panelInTab(context.Context, *rackhost.Rack) (bool, error) { return false, nil }
+// TabRack reports false: there is no progterm window here.
+func TabRack(context.Context) (bool, error) { return false, nil }

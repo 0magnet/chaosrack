@@ -12,7 +12,7 @@ require (
 	github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
-	github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46
+	github.com/0magnet/progterm v0.0.0-20261213195844-0addcc544a56
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261212210834-e1b972574f56
@@ -25,7 +25,6 @@ require (
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-gl/mathgl v1.2.0
-	github.com/jezek/xgb v1.3.1
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/quic-go/quic-go v0.66.0
 	github.com/quic-go/webtransport-go v0.14.0
@@ -93,6 +92,7 @@ require (
 	github.com/itchyny/timefmt-go v0.1.9 // indirect
 	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67 // indirect
 	github.com/jedib0t/go-pretty/v6 v6.9.6 // indirect
+	github.com/jezek/xgb v1.3.1 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect

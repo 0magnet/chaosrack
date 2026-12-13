@@ -1,6 +1,6 @@
 // Package panelatlas draws chaosrack's panel natively, outside a page, for
-// any front end: a GPU one (the Gio preview in the gio module) or one that
-// only has a CPU and a frame buffer (chaosrack x11). It imports no GUI.
+// any front end: the Gio window, or one that only has a CPU and a frame
+// buffer (chaosrack x11). It imports no GUI.
 //
 // The panel is a grid of the rack's dials, each a knob with its pointer, a
 // ring of LEDs lit up to its value, a dot-matrix legend naming it and a

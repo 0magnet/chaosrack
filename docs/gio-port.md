@@ -7,11 +7,11 @@ control surface in a terminal. The Gio port is a third front end over
 rackhost, the way racktui is, and not a translation of pkg/attractor.
 
 Gio needs cgo, so the Gio window (`gio/`) builds only with the `gio` build
-tag: `go build -tags gio ./gio/chaosrack-gio` with cgo. The default build and the `CGO_ENABLED=0`
-cross builds stay pure Go and do not link Gio. The window itself is progterm's
-gioterm, a terminal running websh in the process, and the rack is drawn by
-pure Go packages, so `chaosrack x11` shows the same rack over progterm's
-x11term without cgo.
+tag: `go build -tags gio .` with cgo gives the `gio` command. The default
+build and the `CGO_ENABLED=0` cross builds stay pure Go and do not link
+Gio. The window itself is progterm's gioterm, a terminal running websh in
+the process, and the rack is drawn by pure Go packages, so `chaosrack x11`
+shows the same rack over progterm's x11term without cgo.
 
 ## How a front end binds to the rack
 
@@ -134,7 +134,7 @@ rackhost's `Scene` uses it, with water and phosphor applied on the CPU.
 Phase 1 shows that image in a pane over the rack at half the pane's
 pixels, scaled up when it is composed, at up to 30 frames a second.
 
-Measured with `chaosrack --frame-stats` while XTest wiggled a knob every
+Measured with `--frame-stats` (`chaosrack x11 start`, `chaosrack gio start`) while XTest wiggled a knob every
 8 ms for 5 s (median time between presented frames, mean CPU draw time per
 frame, and the whole process's CPU):
 
@@ -145,8 +145,8 @@ frame, and the whole process's CPU):
 | `chaosrack x11` | Xvfb | on | 17.1 ms | 34.9 ms | 1.3 ms | 20% |
 | `chaosrack x11` | X.Org | off | 17.1 ms | 35.3 ms | 1.3 ms | 15% |
 | `chaosrack x11` | X.Org | on | 17.0 ms | 35.2 ms | 1.4 ms | 25% |
-| `chaosrack-gio` | X.Org, GPU | off | 17.4 ms | 37.1 ms | 1.3 ms | 23% |
-| `chaosrack-gio` | X.Org, GPU | on | 17.3 ms | 35.6 ms | 1.2 ms | 27% |
+| `chaosrack gio` | X.Org, GPU | off | 17.4 ms | 37.1 ms | 1.3 ms | 23% |
+| `chaosrack gio` | X.Org, GPU | on | 17.3 ms | 35.6 ms | 1.2 ms | 27% |
 
 With the phase 2 screens, meters, keys and text fields drawn, the same run
 at 800x530 on Xvfb gave a 17.1 ms median and 35.0 to 35.6 ms p99, against
@@ -157,7 +157,7 @@ second, and an idle rack with the pane shows the pane's 30. Under Xvfb Gio
 renders with llvmpipe, which takes 3.5 to 4.5 cores at the same frame
 times, so its CPU there says nothing about a real display.
 
-chaosrack-gio now draws the model on the GPU, native and in the browser:
+chaosrack gio now draws the model on the GPU, native and in the browser:
 
 - rasterview records the projected lines and their colors instead of
   rasterizing them (`View.Record`), and `rackhost.SceneFrame` returns them

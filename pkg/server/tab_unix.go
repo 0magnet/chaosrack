@@ -10,24 +10,38 @@ import (
 	"github.com/0magnet/progterm/glterm"
 	"github.com/0magnet/websh/shell"
 
+	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
-// panelInTab draws the rack on the tab of a progterm window the command was
-// typed in (chaosrack-gio, chaosrack x11), and reports false, having drawn
+// TabRack runs the rack on the tab of a progterm window the command was typed
+// in (gio start, x11 start) until ctx ends, and reports false, having run
 // nothing, where it was typed in any other terminal.
-func panelInTab(ctx context.Context, r *rackhost.Rack) (bool, error) {
+func TabRack(ctx context.Context) (bool, error) {
 	tty := os.Stdin
 	if sh := shell.FromContext(ctx); sh != nil && sh.TTY != nil {
 		tty = sh.TTY
 	}
 	ts, err := glterm.TabSurfaceOpen(tty)
 	if err != nil {
-		return false, nil //nolint:nilerr // not a window's tab: the terminal panel draws instead
+		return false, nil //nolint:nilerr // not a window's tab
 	}
+	servePprof()
+	r, err := rackhost.New()
+	if err != nil {
+		ts.Close()
+		return true, err
+	}
+	r.SetAudioSource(audioSource)
+	go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
+	// The rack is heard on this machine's speakers once a generator is
+	// switched on, and is silent again when it stops.
+	sp := hostaudio.New(r.Fill, r.SampleRate())
+	defer sp.Close()
+	r.SetSpeaker(sp)
 	// The page draws its model on black; the terminal panel's near-black
 	// is for a terminal's cells.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
@@ -48,5 +62,5 @@ func panelInTab(ctx context.Context, r *rackhost.Rack) (bool, error) {
 }
 
 // SceneLayerNew makes, when set, a GPU layer for the window to draw the model
-// on in place of the CPU picture. chaosrack-gio sets it.
+// on in place of the CPU picture. The Gio window (chaosrack gio) sets it.
 var SceneLayerNew func() scenelayer.Layer

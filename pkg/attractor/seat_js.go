@@ -17,7 +17,7 @@ import (
 // The page's screens (0magnet/seat), switched as a machine switches between
 // its consoles and its desktop, with Ctrl+Alt and a digit:
 //
-//	1 instrument  a terminal at the bottom of the page running `chaosrack`:
+//	1 instrument  a terminal at the bottom of the page running `chaosrack tui`:
 //	              the model and its panel, laid over the terminal's cells at
 //	              the page's own size, so it looks as the page always has
 //	2 desktop     the desk over the model, the rack a window on it (what the
@@ -25,8 +25,8 @@ import (
 //	3, 4          terminals, and nothing else
 //
 // The instrument is a program in a terminal because that is what it is: the
-// model and the panel are one process, started by `chaosrack` and stopped
-// with it (Ctrl+C), and `chaosrack --plain` draws it in the cells alone. Its
+// model and the panel are one process, started by `chaosrack tui` and stopped
+// with it (Ctrl+C), and `chaosrack tui --plain` draws it in the cells alone. Its
 // terminal is the page's bottom layer, under everything else the page floats.
 
 var pageSeat *seat.Seat
@@ -100,14 +100,14 @@ func wireSeat() {
 
 // WHO PRESENTS THE PANEL. Without an instrument the page does, as it always
 // has: docked to an edge or floating in its own window. With one, the panel is
-// its program's, and nothing else puts it on the screen: `chaosrack` shows it
+// its program's, and nothing else puts it on the screen: `chaosrack tui` shows it
 // in its terminal's window on the instrument, and as a window on the desk on
 // the desktop, made when it is wanted and closed when it is not. While no
 // program runs there is no panel anywhere — its shell waits in a store that is
 // not a window and is not on the screen, as a stopped program's state is not.
 var (
 	instrumentOn      bool // the page has an instrument's terminal
-	instrumentRunning bool // `chaosrack` is running in it
+	instrumentRunning bool // `chaosrack tui` is running in it
 	desktopFront      bool
 	rackStore         js.Value
 	// instrumentPane is the instrument's terminal, the program's.
@@ -161,7 +161,7 @@ func presentRack() {
 	rackStore.Call("appendChild", shell)
 }
 
-// instrumentProgram is `chaosrack` starting (true) and stopping in the
+// instrumentProgram is `chaosrack tui` starting (true) and stopping in the
 // instrument's terminal: the model and its panel with it.
 func instrumentProgram(running bool) {
 	instrumentRunning = running
@@ -171,7 +171,7 @@ func instrumentProgram(running bool) {
 }
 
 // mountInstrument puts the instrument's terminal at the bottom of the page and
-// starts `chaosrack` in it; zero where the page has no panel to run.
+// starts `chaosrack tui` in it; zero where the page has no panel to run.
 func mountInstrument() js.Value {
 	if !dom.Doc.Call("getElementById", "panel-shell").Truthy() {
 		return js.Value{}
@@ -187,7 +187,7 @@ func mountInstrument() js.Value {
 	} else {
 		dom.Body.Call("appendChild", el)
 	}
-	p := term.New("", "chaosrack").Exec(instrumentCommand).Run("chaosrack")
+	p := term.New("", "chaosrack").Exec(instrumentCommand).Run("chaosrack tui")
 	if err := p.Mount(el); err != nil {
 		el.Call("remove")
 		js.Global().Get("console").Call("error", "chaosrack: the instrument's terminal: "+err.Error())

@@ -117,29 +117,29 @@ The WebAssembly is embedded in the binary; there is no build step.
 go install github.com/0magnet/chaosrack@main
 chaosrack serve            # serve the rack at http://127.0.0.1:8080/
 chaosrack serve --audio    # also stream this machine's audio to the page
+chaosrack tui              # the rack's text panel in this terminal
+chaosrack x11 start        # the rack in a native window on X11
 ```
 
 Or without installing: `go run github.com/0magnet/chaosrack@main serve --audio`.
+`chaosrack` with no command prints its help.
 
-`chaosrack-gio` and `chaosrack x11` open the rack in a native window. Each
-window is a terminal running [websh](https://github.com/0magnet/websh) in
-the process, the shell the page runs. At its prompt type
-
-```
-chaosrack
-```
-
-and the rack takes over the tab. It runs the same engine as the page, plays
-through PulseAudio or PipeWire, and lays out every module's knobs, switches
-and Mixer pins with the 3D view above them. Drag a knob up or down (Shift
-for fine), use the wheel to step it, click a legend for the next control in
-its cell and Ctrl+click to reset it. The letter rows play the Keys as on the
-page (Z and Q are C), Alt+M hides the 3D view, +/- zoom, and the
-arrows, wheel or a drag on empty space scroll. Ctrl+C or Alt+Q stops the rack
-and its sound and brings the prompt back, as Ctrl+C does in the page.
-`chaosrack --mute` runs without sound and `--frame-stats` prints the frame
-statistics as one JSON line when the rack stops. Closing the window while
-the rack runs asks first.
+`chaosrack x11 start` and `chaosrack gio start` open the rack in a native
+window. Each window is a terminal running
+[websh](https://github.com/0magnet/websh) in the process, the shell the page
+runs, and its first tab starts the rack. It runs the same engine as the
+page, plays through PulseAudio or PipeWire, and lays out every module's
+knobs, switches and Mixer pins with the 3D view above them. Drag a knob up
+or down (Shift for fine), use the wheel to step it, click a legend for the
+next control in its cell and Ctrl+click to reset it. The letter rows play
+the Keys as on the page (Z and Q are C), Alt+M hides the 3D view, +/- zoom,
+and the arrows, wheel or a drag on empty space scroll. Ctrl+C or Alt+Q stops
+the rack and its sound and brings the prompt back, as Ctrl+C does in the
+page. At the prompt `chaosrack gio start` (or `x11 start`) runs the rack in
+that tab again and `chaosrack tui` runs the text panel there.
+`--frame-stats` prints the frame statistics as one JSON line when the rack
+stops. Closing the window while the rack runs asks first. `x11 term` and
+`gio term` open the window at the prompt instead.
 
 The rack draws on the CPU into the tab through progterm's
 [TabSurface](https://github.com/0magnet/progterm#drawing-on-a-tab-gltermtabsurface),
@@ -147,22 +147,21 @@ and the window uploads only the cells that changed.
 
 `chaosrack x11` is pure Go: it speaks the X protocol itself, needs no cgo
 and is in the release binaries. It needs `$DISPLAY` (an X server or
-XWayland). `chaosrack x11 preview` is the older knob-grid preview, sending
-only the dials that changed through MIT-SHM (`--shm=false` for PutImage,
-`--bench 30` for frame statistics).
+XWayland).
 
-`chaosrack-gio` is the same window in [Gio](https://github.com/0magnet/gio),
-which also runs on Wayland and Android. Gio needs cgo, so its code under
-[`gio/`](gio) builds only with the `gio` build tag and the default
-`chaosrack` binary stays pure Go. It needs a C compiler and the Gio
-libraries for X11 or Wayland.
-`chaosrack-gio preview` is the knob-grid preview on the GPU.
+`chaosrack gio` is the same window in [Gio](https://github.com/0magnet/gio),
+which also runs on Wayland and Android and draws the model on the GPU. Gio
+needs cgo, so its code under [`gio/`](gio) builds only with the `gio` build
+tag, and the default `chaosrack` binary stays pure Go. The build with the
+tag needs a C compiler and the Gio libraries for X11 or Wayland, and is the
+default build plus the `gio` command.
 [docs/gio-port.md](docs/gio-port.md) lists what the page has that the
 window does not yet.
 
 ```
-go install -tags gio github.com/0magnet/chaosrack/gio/chaosrack-gio@main
-go run -tags gio ./gio/chaosrack-gio    # from a checkout
+go install -tags gio github.com/0magnet/chaosrack@main
+chaosrack gio start
+go run -tags gio . gio start    # from a checkout
 ```
 
 Open [127.0.0.1:8080/](http://127.0.0.1:8080/) (Go build) or
@@ -208,7 +207,7 @@ Other commands, which also run in the page's own terminal:
 
 | command | |
 |---|---|
-| `chaosrack` | the rack's panel in this terminal |
+| `chaosrack tui` | the rack's text panel in this terminal |
 | `chaosrack ctl [id[=value] …]` | list, read or set any control of a running page |
 | `chaosrack mem [--watch 10s]` | what a running page's memory goes on: the wasm heap and module, the JavaScript heap, elements, canvases, and the JS values Go holds; from a host (`--attach`), also the tab's footprint as Brave counts it and what it is made of. `--watch` prints rates over time; a page opened with `?diag` also counts calls by name |
 | `chaosrack render --model lorenz -o lorenz.png` | draw a model to PNG, SVG or GIF without a browser, or a video with sound (`--audio-file song.flac -o song.mp4`) |
@@ -3295,8 +3294,8 @@ embedded wasm and templates; `pkg/` holds about 45 packages, chiefly
 `attractor` (the app and panel), `server`, `dynamics` (the models' math),
 `meters`, `audiosrc`, `scope`, `rackspec`, `racklayout`, `racksurface`,
 `rackhost` (the native rack), `controlsurface` and `rackcanvas` (the rack
-in a native window), `panelatlas` and `x11panel` (the native panel
-previews), `preset`, `equation` and `stlmodels`.
+in a native window), `panelatlas` (the panel's parts drawn natively),
+`preset`, `equation` and `stlmodels`.
 `manual/` is the help text the tooltips and Info window show. `gio/` is
 the Gio window, built only with the `gio` tag because it needs cgo.
 

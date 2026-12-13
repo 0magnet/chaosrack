@@ -393,6 +393,7 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 		// input method also send.
 		key.Filter{Focus: tag, Name: key.NameTab, Optional: key.ModShift | key.ModCtrl},
 		// Back is taken so it never closes the terminal and the shell in it.
+		// While a program shows its surface it stops the program instead.
 		key.Filter{Focus: tag, Name: key.NameBack},
 		key.Filter{Focus: tag, Name: "", Required: key.ModCtrl, Optional: key.ModShift | key.ModAlt},
 		key.Filter{Focus: tag, Name: "", Required: key.ModAlt, Optional: key.ModShift},
@@ -486,6 +487,10 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 				continue
 			}
 			if ev.Name == key.NameBack {
+				// While a program shows its surface, Back stops it as Ctrl+C does.
+				if ts.Active().Term.SurfaceShown() {
+					press(glterm.KeyEvent{Rune: 'c', Mods: glterm.Ctrl})
+				}
 				continue
 			}
 			if ev.Name == key.NameDeleteBackward {

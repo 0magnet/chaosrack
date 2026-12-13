@@ -1,0 +1,33 @@
+//go:build gio && cgo && unix && !js
+
+package commands
+
+import (
+	"github.com/0magnet/progterm/gioterm"
+	"github.com/0magnet/progterm/glterm"
+	"github.com/spf13/cobra"
+
+	"github.com/0magnet/chaosrack/gio/giochrome"
+	"github.com/0magnet/chaosrack/gio/scenegl"
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
+	"github.com/0magnet/chaosrack/pkg/scenelayer"
+	"github.com/0magnet/chaosrack/pkg/server"
+)
+
+// gioCommandAdd adds chaosrack gio, the window drawn with Gio.
+func gioCommandAdd(root *cobra.Command, _ func(cmd *cobra.Command) error) {
+	root.AddCommand(windowCommand("gio",
+		"a native window drawn with Gio: websh with chaosrack's commands, and the rack in its tab",
+		"gio opens a window drawn with Gio (X11, Wayland, macOS or Android) with websh in its tabs,\n"+
+			"as in the page's terminals. gio start runs the rack in its first tab, its model drawn on\n"+
+			"the GPU; Ctrl+C stops it and brings the prompt back. Ctrl+Shift+T opens another tab.",
+		gioOpen))
+}
+
+// gioOpen opens the Gio window, with the rack's windows and its model drawn
+// by Gio in its tabs.
+func gioOpen(opt glterm.Options) error {
+	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
+	server.SceneLayerNew = func() scenelayer.Layer { return scenegl.New() }
+	return gioterm.Run(opt)
+}

@@ -4,9 +4,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"image/color"
 	"os"
+	"sync"
 
 	"github.com/0magnet/progterm/gioterm"
 	"github.com/0magnet/progterm/glterm"
@@ -19,21 +21,25 @@ import (
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/scenelayer"
 )
 
 // windowGreeting is written above a tab's first prompt.
-const windowGreeting = "Type chaosrack to run the rack in this tab. Ctrl+C stops it and brings the prompt back.\n"
+const windowGreeting = "Type chaosrack gio start to run the rack in this tab, or chaosrack tui for its text panel.\n" +
+	"Ctrl+C stops it and brings the prompt back.\n"
 
 // main is the window in a browser: Gio draws it on a WebGL canvas, and each
-// tab runs websh in this process with no pty (tabshell).
+// tab runs websh in this process with no pty (tabshell). The first tab starts
+// the rack, as chaosrack gio start does on a desktop.
 func main() {
 	// The rack's panel, Info and equations in windows, as the page has them.
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
+	var opened sync.Once
 	err := gioterm.Run(glterm.Options{
 		Title: "chaosrack",
 		RunStream: func(t *glterm.TabStream, sig <-chan os.Signal) int {
-			return tabshell.Run(t, sig, tabshell.Options{
+			opt := tabshell.Options{
 				Host:     "chaosrack",
 				Greeting: windowGreeting,
 				Env:      []string{"TERM=xterm-256color", "COLORTERM=truecolor"},
@@ -41,29 +47,41 @@ func main() {
 					if len(args) == 0 || (args[0] != "chaosrack" && args[0] != "rack") {
 						return 0, false
 					}
-					return commands.ShellWithPanel(ctx, args, func(cmd *cobra.Command) error {
-						return rackInTab(cmd.Context(), t)
+					return commands.ShellWithRunners(ctx, args, commands.RackRunners{
+						TUI:     func(cmd *cobra.Command) error { return tuiInTab(cmd.Context()) },
+						TabRack: func(cmd *cobra.Command) error { return rackInTab(cmd.Context(), t) },
 					}), true
 				},
-			})
+			}
+			opened.Do(func() { opt.Run = "chaosrack gio start" })
+			return tabshell.Run(t, sig, opt)
 		},
 	})
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "chaosrack-gio:", err)
+		fmt.Fprintln(os.Stderr, "chaosrack:", err)
 	}
 }
 
-// rackInTab runs the rack on the tab t until ctx ends (Ctrl+C at the shell),
-// heard through Web Audio, as the native window runs it (server.Panel).
-func rackInTab(ctx context.Context, t *glterm.TabStream) error {
-	r, err := rackhost.New()
+// rackStart is the rack with its sound, heard through Web Audio until stop.
+func rackStart(ctx context.Context) (r *rackhost.Rack, stop func(), err error) {
+	r, err = rackhost.New()
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
 	sp := hostaudio.New(r.Fill, r.SampleRate())
-	defer sp.Close()
 	r.SetSpeaker(sp)
+	return r, sp.Close, nil
+}
+
+// rackInTab runs the rack on the tab t until ctx ends (Ctrl+C at the shell),
+// as the native window runs it (server.TabRack).
+func rackInTab(ctx context.Context, t *glterm.TabStream) error {
+	r, stop, err := rackStart(ctx)
+	if err != nil {
+		return err
+	}
+	defer stop()
 	ts, err := t.SurfaceOpen()
 	if err != nil {
 		return err
@@ -79,4 +97,19 @@ func rackInTab(ctx context.Context, t *glterm.TabStream) error {
 			RefreshEvery: r.RefreshEvery(),
 		})
 	})
+}
+
+// tuiInTab runs the rack's text panel on the shell's own stdio until it is
+// quit.
+func tuiInTab(ctx context.Context) error {
+	tctx, ok := racktui.WithShellScreen(ctx)
+	if !ok {
+		return errors.New("no terminal")
+	}
+	r, stop, err := rackStart(ctx)
+	if err != nil {
+		return err
+	}
+	defer stop()
+	return racktui.Run(tctx, r)
 }

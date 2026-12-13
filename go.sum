@@ -33,8 +33,8 @@ github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 h1:WGqO08c3Ey7
 github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3/go.mod h1:DbbClVrvQ558CvwGWU78xx0k03aEY/uS9qf5Wtw+n3o=
 github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837 h1:ESdTBKCq0Bc1CHB18fWODSMwQReVevtbDTA2u1bbd0g=
 github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837/go.mod h1:Up/O0st5YhoZw5VWnOqOOkLdAjAiybbBgq2Q10q+6ys=
-github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46 h1:S4k/BZYAnH/gcyyLRIlWrl874YPUy75L4J4W296BdpQ=
-github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46/go.mod h1:a09FbA1XwyxXL1BXKp5+Cd0tZMn3RkQH4CpNxzeJRf4=
+github.com/0magnet/progterm v0.0.0-20261213195844-0addcc544a56 h1:A58xuHJdOS+OBJGPo2JjdxljYGytqowjRYIA2yBFPNA=
+github.com/0magnet/progterm v0.0.0-20261213195844-0addcc544a56/go.mod h1:a09FbA1XwyxXL1BXKp5+Cd0tZMn3RkQH4CpNxzeJRf4=
 github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 h1:0Jo4tDQTYm5Zis59ApjNh1HNJiz1f/oik6/LbQo8FPs=
 github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355/go.mod h1:tZ3EqtPbE2DQAzgP2iBdVgvPANj/EJBfGs/hAZRdBNo=
 github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de h1:aGOBJzh50y5QF3iwuw1Xh/qoQcQuH4mM5BDrX10nROM=

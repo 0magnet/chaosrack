@@ -36,6 +36,9 @@ type Options struct {
 	// Exec is the embedder's own commands, run in this process; see
 	// shell.Shell.Exec. Its context carries the shell (shell.FromContext).
 	Exec func(ctx context.Context, args []string) (code int, handled bool)
+	// Run is a command line run first, shown at the first prompt as if typed,
+	// as websh's console.Options.Run is.
+	Run string
 }
 
 // Run is websh in the tab t until the shell exits or the tab is closed (a
@@ -95,6 +98,13 @@ func Run(t *glterm.TabStream, sig <-chan os.Signal, opt Options) int {
 	defer sh.StopJobs()
 
 	c.rcSource()
+	if opt.Run != "" {
+		c.write(opt.Run + "\r\n")
+		c.mu.Lock()
+		c.running = true
+		c.mu.Unlock()
+		c.lines <- opt.Run
+	}
 	for {
 		select {
 		case <-ended:

@@ -2,11 +2,11 @@
 // every target: on a host it is this binary, and in the page it is what the
 // page's terminals run when chaosrack is typed there.
 //
-// chaosrack itself is the panel. Where it finds the rack is the only thing
-// that differs: in the page the rack is the process the command runs in, and
-// on a host it is a page in a browser, reached over a cable (host.go). The
-// subcommands that need a host — serve, audiows, uitool — are only in the host
-// build.
+// chaosrack tui is the rack's text panel. Where it finds the rack is the only
+// thing that differs: in the page the rack is the process the command runs
+// in, and on a host it runs here or in a page reached over a cable (host.go).
+// The subcommands that need a host — serve, audiows, uitool, x11 — are only
+// in the host build, and gio only in the build with the gio tag.
 package commands
 
 import (
@@ -20,22 +20,51 @@ import (
 	"github.com/0magnet/chaosrack/pkg/subcmds"
 )
 
+// RackRunners are how a build runs the rack for the commands that run it,
+// where they differ from the build's own.
+type RackRunners struct {
+	// TUI draws the text panel for chaosrack tui. Nil is the build's own.
+	TUI func(cmd *cobra.Command) error
+	// TabRack runs the rack on the tab for chaosrack gio start, in a build
+	// whose tabs are not ptys (the Gio window in a browser).
+	TabRack func(cmd *cobra.Command) error
+}
+
 // New is the chaosrack command, built fresh: in the page it runs once per
 // time it is typed, and flags must not carry over from the last time.
-func New() *cobra.Command { return NewWithPanel(panel) }
+func New() *cobra.Command { return NewWithRunners(RackRunners{}) }
 
-// NewWithPanel is New with the panel drawn by draw in place of this
-// target's own: chaosrack-gio in a browser draws the rack on its window's tab.
-func NewWithPanel(draw func(cmd *cobra.Command) error) *cobra.Command {
+// NewWithRunners is New with the rack run as r says in place of this
+// target's own way.
+func NewWithRunners(r RackRunners) *cobra.Command {
+	if r.TUI == nil {
+		r.TUI = panel
+	}
+	root := &cobra.Command{
+		Use:          "chaosrack",
+		Short:        "an analog computer: a rack of instruments for dynamical systems and audio signals",
+		Args:         cobra.NoArgs,
+		SilenceUsage: true,
+	}
+	root.AddCommand(tuiCommand(r.TUI))
+	root.AddCommand(subcmds.Commands(rackDialer())...)
+	root.AddCommand(stlgen.Command())
+	platform(root)
+	gioCommandAdd(root, r.TabRack)
+	clihelp.Init(root, "chaosrack")
+	return root
+}
+
+// tuiCommand is chaosrack tui, the rack's text panel in this terminal.
+func tuiCommand(draw func(cmd *cobra.Command) error) *cobra.Command {
 	var (
 		look  string
 		plain bool
 	)
-	root := &cobra.Command{
-		Use:          "chaosrack",
-		Short:        "the rack's panel, in this terminal",
-		Args:         cobra.NoArgs,
-		SilenceUsage: true,
+	cmd := &cobra.Command{
+		Use:   "tui",
+		Short: "the rack's text panel, in this terminal",
+		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			l, ok := racktui.ParseLook(look)
 			if !ok {
@@ -46,11 +75,8 @@ func NewWithPanel(draw func(cmd *cobra.Command) error) *cobra.Command {
 			return draw(cmd)
 		},
 	}
-	root.Flags().StringVar(&look, "look", "page", "how the panel is drawn: page (as the page draws it, at a fixed scale), dial, or punit")
-	root.Flags().BoolVar(&plain, "plain", false, "cells only: lay none of the page's own parts over them (w switches it while the panel runs)")
-	root.AddCommand(subcmds.Commands(rackDialer())...)
-	root.AddCommand(stlgen.Command())
-	platform(root)
-	clihelp.Init(root, "chaosrack")
-	return root
+	cmd.Flags().StringVar(&look, "look", "page", "how the panel is drawn: page (as the page draws it, at a fixed scale), dial, or punit")
+	cmd.Flags().BoolVar(&plain, "plain", false, "cells only: lay none of the page's own parts over them (w switches it while the panel runs)")
+	platformTUI(cmd)
+	return cmd
 }
