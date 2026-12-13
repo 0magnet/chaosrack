@@ -2018,7 +2018,7 @@ Audio is the rack's own signal: whatever the Mixer pins to RACK L and R, which a
 
 ### Audio
 
-[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay)
+[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Shader](#shader)
 
 #### Spectrogram
 
@@ -2171,6 +2171,21 @@ RT60 is the room's reverberation time from the same impulse, by Schroeder backwa
 Blank on the live surface and blank through a wire, neither of which has a decay to measure.
 
 `#waterfall` · parametric
+
+#### Shader
+
+Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
+The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs) and Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers).
+Every shader is given the rack's time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.
+
+SHDR picks one of the four the rack carries, or the file last dropped on the page or named with ?shader=.
+MIX fades it and SPD runs its time faster or slower.
+Knobs A to H are the shader's own controls, in its order, each named when the shader loads.
+The same shader can be drawn behind any other model: BEHIND's shader position.
+It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message instead.
+docs/shaders.md has the format, the uniforms and what the importers take in.
+
+`#shader` · audio
 
 <!-- END MODELS -->
 
@@ -3165,7 +3180,18 @@ synthesizer and a score, and offers knobs to whoever plays it.
 `--scene` make a set, each fading into the next. The page's key editor
 keyframes a scene's controls against its music, for `render --keys`.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-six examples.
+eight examples.
+
+The **Shader** model draws a full-screen GLSL fragment shader on the GPU,
+moved by the sound as Synesthesia measures it: four bands each with a
+level, hits, presence and a clock, the beat counted, and the spectrum and
+waveform as textures. It reads the rack's own shaders, ISF files and
+Shadertoy's, and draws one as the model or behind any other (BEHIND's
+shader). Drop a `.fs`, `.glsl`, `.frag` or Shadertoy `.json` on the page,
+link one with `?shader=URL`, or start with `chaosrack serve --shader FILE`
+or `chaosrack gio start --shader FILE`. `chaosrack shader info FILE` lists
+what a shader takes and what the importer left out.
+[docs/shaders.md](docs/shaders.md) has the format and every uniform.
 
 ## Gallery
 

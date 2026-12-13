@@ -21,6 +21,8 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/shader"
+	"github.com/0magnet/chaosrack/pkg/shaderdraw"
 )
 
 // The GL enums used here, from the GL ES 3.0 headers.
@@ -76,6 +78,10 @@ type Layer struct {
 	water   target   // the water's heights
 	capture target   // a take's frame
 	quadTex []target // the quads' pictures
+	// shader draws a frame's Shader into pic, on sgl.
+	shader *shaderdraw.Drawer
+	sgl    *shaderGL
+	tried  *shader.Program // the program last given to shader
 }
 
 // New is a layer with nothing to draw yet.
@@ -334,6 +340,9 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 		l.pic.ensure(f, g.pictureSz)
 		upload(f, l.pic, g.picture, g.pictureSz)
 	}
+	if fr.Shader != nil {
+		backdrop = l.shaderDraw(f, fr.Shader, sz)
+	}
 	water := g.heights != nil
 	if water {
 		n := fr.Water.Grid
@@ -493,4 +502,37 @@ func floatBytes(v []float32) []byte {
 		return nil
 	}
 	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), 4*len(v)) //nolint:gosec // a view of floats for the GPU upload
+}
+
+// shaderDraw draws s into l.pic, sz, and reports whether it drew.
+func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, sz image.Point) bool {
+	if l.sgl == nil {
+		l.sgl = &shaderGL{empty: l.gl.emptyArray}
+		l.shader = shaderdraw.New(l.sgl)
+		l.shader.Flip = true // texture row 0 is the top here, and a shader's bottom
+	}
+	l.sgl.f = f
+	l.pic.ensure(f, sz)
+	l.sgl.out = l.pic
+	tell := func(err error) {
+		if s.Failed != nil {
+			s.Failed(err)
+		}
+	}
+	if s.Program != l.tried {
+		l.tried = s.Program
+		if err := l.shader.ProgramSet(s.Program); err != nil {
+			tell(err)
+			return false
+		}
+		tell(nil)
+	}
+	if l.shader.Program() != s.Program {
+		return false
+	}
+	if err := l.shader.Draw(&s.Frame, nil, sz.X, sz.Y, s.Fade); err != nil {
+		tell(err)
+		return false
+	}
+	return true
 }

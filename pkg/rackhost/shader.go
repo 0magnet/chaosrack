@@ -1,0 +1,166 @@
+package rackhost
+
+import (
+	"errors"
+	"math"
+	"slices"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/hearing"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/shader"
+)
+
+// errShaderNeedsGPU is the Shader model's word on a picture drawn on the
+// CPU: x11, the terminal and render.
+var errShaderNeedsGPU = errors.New("the Shader model draws on the GPU: it needs GL ES 3 (the Gio window) or WebGL 2 (the page)")
+
+// shaderView is the Shader model's state (attractor/shadermodel.go): the
+// sound it hears, its clock, and the shader loaded from a file.
+type shaderView struct {
+	hearing *hearing.Shader
+	read    int
+	frame   shader.Frame
+	clock   float64
+	last    time.Time
+	loaded  *shader.Program
+	bundled map[string]*shader.Program
+
+	mu     sync.Mutex // failed is set on the GPU's goroutine
+	failed error
+}
+
+// ShaderLoad reads a shader file (pkg/shader) and puts the Shader model up
+// with it on SHDR's FILE position.
+func (r *Rack) ShaderLoad(name string, src []byte) error {
+	p, err := shader.Parse(name, src)
+	if err != nil {
+		return err
+	}
+	r.mu.Lock()
+	r.shaders.loaded = p
+	r.mu.Unlock()
+	if r.selector != "" {
+		if err := r.Set(r.selector, "shader"); err != nil {
+			return err
+		}
+	}
+	return r.Set("shader-pick", strconv.Itoa(len(shader.BundledNames)))
+}
+
+// shaderKnob is a Shader knob's value, def where the rack has no such
+// control (a catalog from before the model). Called with r.mu held.
+func (r *Rack) shaderKnob(id string, def float64) float64 {
+	if _, ok := r.byID[id]; !ok {
+		return def
+	}
+	return r.number(id)
+}
+
+// shaderFrame is the Shader model's frame, for the model key or BEHIND,
+// or nil where neither shows it. Called with r.mu held.
+func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
+	behind := r.value("bg-visual") == "shader" && on && !listens(key) && !isTerminalModel(key)
+	if key != "shader" && !behind {
+		return nil, nil
+	}
+	v := &r.shaders
+	pick := int(r.shaderKnob("shader-pick", 0) + 0.5)
+	var p *shader.Program
+	if pick < len(shader.BundledNames) && pick >= 0 {
+		name := shader.BundledNames[pick]
+		if v.bundled[name] == nil {
+			b, err := shader.Bundled(name)
+			if err != nil {
+				return nil, err
+			}
+			if v.bundled == nil {
+				v.bundled = map[string]*shader.Program{}
+			}
+			v.bundled[name] = b
+		}
+		p = v.bundled[name]
+	} else {
+		p = v.loaded
+	}
+	if p == nil {
+		return nil, errors.New("no shader file loaded: start the Gio window with --shader FILE")
+	}
+
+	now := r.sound.now()
+	dt := 1.0 / 60
+	if !v.last.IsZero() {
+		dt = min(max(now.Sub(v.last).Seconds(), 0), 0.25)
+	}
+	v.last = now
+	if v.hearing == nil {
+		v.hearing = hearing.NewShader(sampleRate)
+		_, _, v.read = r.sound.since(math.MaxInt) // from now on
+	}
+	l, rt, next := r.sound.since(v.read)
+	v.read = next
+	snd := *v.hearing.Hear(l, rt, dt)
+	// The GPU reads the rows after this returns; the hearing writes its own.
+	snd.Raw, snd.Juiced, snd.Smooth, snd.Wave = slices.Clone(snd.Raw), slices.Clone(snd.Juiced), slices.Clone(snd.Smooth), slices.Clone(snd.Wave)
+	speed := r.shaderKnob("shader-speed", 1)
+	v.clock += dt * speed
+	f := v.frame
+	f.Time, f.TimeDelta, f.Index, f.SampleRate, f.Sound = v.clock, dt*speed, f.Index+1, sampleRate, &snd
+	t := time.Now()
+	y, mo, d := t.Date()
+	f.Date = [4]float64{float64(y), float64(mo - 1), float64(d), float64(t.Hour()*3600+t.Minute()*60+t.Second()) + float64(t.Nanosecond())/1e9}
+	knobs := make([]float64, len(attractor.ShaderKnobs))
+	for i, id := range attractor.ShaderKnobs {
+		knobs[i] = r.shaderKnob(id, 0.5)
+	}
+	f.Values = attractor.ShaderKnobValues(p, knobs)
+	v.frame = f
+	v.mu.Lock()
+	err := v.failed
+	v.mu.Unlock()
+	return &sceneframe.Shader{
+		Program: p, Frame: f, Fade: r.shaderKnob("shader-mix", 1),
+		Failed: func(err error) {
+			v.mu.Lock()
+			v.failed = err
+			v.mu.Unlock()
+		},
+	}, err
+}
+
+// shaderScene is the pane when it is drawn whole: nothing with the rack off
+// or no model, or the Shader model, which on the CPU is black and
+// errShaderNeedsGPU. It hands the GPU's record shd, the Shader model's
+// frame or BEHIND's. Called with r.scene.mu held.
+func (r *Rack) shaderScene(key string, on bool, shd *sceneframe.Shader, err error, rec *sceneRecord, tint [3]float32, w, h int) (img *rackpic.Image, shown bool, _ error) {
+	s := &r.scene
+	black := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
+	if key == "" || !on {
+		s.setShown(nil)
+		if rec != nil {
+			rec.used = true
+			return nil, true, nil
+		}
+		return black(), true, nil
+	}
+	if rec != nil {
+		rec.frame.Shader = shd
+	}
+	if key != "shader" {
+		return nil, false, nil
+	}
+	s.key, s.err = key, nil
+	s.setShown(nil)
+	if rec != nil {
+		rec.used, rec.tint = true, tint
+		return nil, true, err
+	}
+	if err == nil {
+		err = errShaderNeedsGPU
+	}
+	return black(), true, err
+}

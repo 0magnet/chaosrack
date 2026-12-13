@@ -1,0 +1,370 @@
+//go:build js && wasm
+
+package attractor
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"path"
+	"strings"
+	"syscall/js"
+	"time"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/hearing"
+	"github.com/0magnet/chaosrack/pkg/scene"
+	"github.com/0magnet/chaosrack/pkg/shader"
+	"github.com/0magnet/chaosrack/pkg/shaderdraw"
+)
+
+// The Shader model on the page (shadermodel.go): drawn by pkg/shaderdraw on
+// the page's WebGL 2 context, as the model or as the backdrop (BEHIND).
+
+// shaderModel is the Shader model's knobs and what draws them.
+type shaderModel struct {
+	pickF, mixF, speedF float32
+	knobF               [8]float32
+
+	booted bool
+	gl     *shaderdraw.WebGL
+	drawer *shaderdraw.Drawer
+	picked int // the picker position the drawer holds, -1 for none
+
+	loaded     *shader.Program // the shader last loaded from a file or link
+	loadedSeen bool            // the drawer has it
+
+	sceneShader string             // the scene layer's Shader, as it last named it
+	sceneSet    map[string]float64 // the scene layer's ShaderSet
+
+	hearing          *hearing.Shader
+	cursorL, cursorR int
+	bufL, bufR       []float32
+	heardAt          float64 // the frame the sound was last heard for
+	frame            shader.Frame
+	clock            float64
+
+	err      string
+	drawnAt  float64 // the frame it last drew in
+	overlay  js.Value
+	overlayS string
+}
+
+var shd = shaderModel{mixF: 1, speedF: 1, picked: -1, cursorL: tapUnjoined, cursorR: tapUnjoined}
+
+// shaderModelRegister puts the Shader model's generator and knobs in the
+// registries, before the panel is built (Run).
+func shaderModelRegister() {
+	registerGenerate("shader", func() { shd.draw() })
+	quietParams["shader-pick"] = true
+	quietParams["shader-mix"] = true
+	quietParams["shader-speed"] = true
+	defs := []paramDef{
+		{"shader-pick", "shdr", &shd.pickF, 0, 0, float32(len(shader.BundledNames)), 1},
+		{"shader-mix", "mix", &shd.mixF, 1, 0, 1, 0.01},
+		{"shader-speed", "spd", &shd.speedF, 1, 0, 4, 0.05},
+	}
+	for i, id := range ShaderKnobs {
+		quietParams[id] = true
+		defs = append(defs, paramDef{id, string(rune('a' + i)), &shd.knobF[i], 0.5, 0, 1, 0.005})
+	}
+	attractorParams["shader"] = defs
+	paramLabels["shader-pick"] = ShaderPickNames()
+}
+
+// tick is the render loop's, every frame: the first time it takes shader
+// files dropped on the page, ?shader= and window.rackshader, and after it
+// takes the message down once nothing draws a shader.
+func (m *shaderModel) tick() {
+	if !m.booted {
+		m.booted = true
+		m.boot()
+	}
+	if m.overlayS != "" && frameNowMs-m.drawnAt > 500 {
+		m.say("")
+	}
+}
+
+// boot takes shader files dropped on the page, ?shader=<url>, and gives
+// window.rackshader(url or carried name).
+func (m *shaderModel) boot() {
+	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		dt := a[0].Get("dataTransfer")
+		if !dt.Truthy() || dt.Get("files").Get("length").Int() == 0 {
+			return nil
+		}
+		f := dt.Get("files").Index(0)
+		name := f.Get("name").String()
+		if !shader.Known(name) || (strings.HasSuffix(strings.ToLower(name), ".json") && scenePlaying.cond != nil) {
+			return nil
+		}
+		a[0].Call("preventDefault")
+		go func() {
+			txt, err := scene.Await(f.Call("text"))
+			if err != nil {
+				m.fail(err)
+				return
+			}
+			m.load(name, []byte(txt.String()))
+		}()
+		return nil
+	}))
+	js.Global().Set("rackshader", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) > 0 && a[0].Type() == js.TypeString {
+			go m.loadURL(a[0].String())
+		}
+		if p := m.drawer; p != nil && p.Program() != nil {
+			return p.Program().Name
+		}
+		return ""
+	}))
+	if u := queryParam("shader"); u != "" {
+		go m.loadURL(u)
+	}
+}
+
+// loadURL loads the shader at u, or a carried one by its name.
+func (m *shaderModel) loadURL(u string) {
+	for i, n := range shader.BundledNames {
+		if u == n {
+			m.show()
+			setParamSlider("shader-pick", float64(i))
+			return
+		}
+	}
+	resp, err := scene.Await(js.Global().Call("fetch", u))
+	if err == nil && !resp.Get("ok").Bool() {
+		err = fmt.Errorf("%s: %s", u, resp.Get("statusText").String())
+	}
+	if err != nil {
+		m.fail(err)
+		return
+	}
+	txt, err := scene.Await(resp.Call("text"))
+	if err != nil {
+		m.fail(err)
+		return
+	}
+	m.load(path.Base(u), []byte(txt.String()))
+}
+
+// load reads a shader file and shows it, as the model unless it is the
+// backdrop already.
+func (m *shaderModel) load(name string, src []byte) {
+	p, err := shader.Parse(name, src)
+	if err != nil {
+		m.fail(err)
+		return
+	}
+	m.loaded, m.loadedSeen = p, false
+	for _, n := range p.Notes {
+		js.Global().Get("console").Call("info", "shader "+name+": "+n)
+	}
+	m.show()
+	setParamSlider("shader-pick", float64(len(shader.BundledNames)))
+}
+
+// show puts the Shader model up, unless a shader is the backdrop.
+func (m *shaderModel) show() {
+	if bgVisual != "shader" && run.selectedMode != "shader" {
+		rackSetControl("mode-select", "shader")
+	}
+}
+
+// fail says why a shader did not load.
+func (m *shaderModel) fail(err error) {
+	js.Global().Get("console").Call("warn", err.Error())
+	m.err = err.Error()
+	m.say(m.err)
+}
+
+// program is the program the picker is on: a carried one, or the loaded.
+func (m *shaderModel) program(pick int) (*shader.Program, error) {
+	if pick < len(shader.BundledNames) {
+		return shader.Bundled(shader.BundledNames[pick])
+	}
+	if m.loaded == nil {
+		return nil, fmt.Errorf("no shader file loaded: drop a .fs, .glsl, .frag or Shadertoy .json on the page")
+	}
+	return m.loaded, nil
+}
+
+// sync gives the drawer the program the picker is on, and puts the knobs
+// at its defaults with its controls' names.
+func (m *shaderModel) sync() {
+	pick := clampIndex(int(m.pickF+0.5), len(shader.BundledNames)+1)
+	fileNew := pick == len(shader.BundledNames) && !m.loadedSeen
+	if pick == m.picked && !fileNew {
+		return
+	}
+	m.picked = pick
+	if pick == len(shader.BundledNames) {
+		m.loadedSeen = true
+	}
+	p, err := m.program(pick)
+	if err == nil {
+		err = m.drawer.ProgramSet(p)
+	}
+	if err != nil {
+		m.err = err.Error()
+		js.Global().Get("console").Call("warn", m.err)
+		return
+	}
+	m.err = ""
+	m.clock, m.frame.Index = 0, 0
+	defs, labels := ShaderKnobDefaults(p)
+	for i, id := range ShaderKnobs {
+		setParamSlider(id, defs[i])
+		shaderKnobLabel(id, labels[i], string(rune('a'+i)))
+	}
+}
+
+// shaderKnobLabel writes a knob's label: its control's name, or its own
+// letter where no control has it.
+func shaderKnobLabel(id, label, letter string) {
+	el := dom.Doc.Call("getElementById", id)
+	if !el.Truthy() {
+		return
+	}
+	cell := el.Get("parentElement")
+	if !cell.Truthy() {
+		return
+	}
+	lbl := cell.Call("querySelector", ".u-lbl")
+	if !lbl.Truthy() {
+		return
+	}
+	if label == "" {
+		label = letter
+	}
+	if len(label) > 6 {
+		label = label[:6]
+	}
+	lbl.Set("textContent", label)
+}
+
+// hear takes in the sound since the last frame, once a frame.
+func (m *shaderModel) hear() {
+	if m.heardAt == frameNowMs {
+		return
+	}
+	dt := 1.0 / 60
+	if m.heardAt > 0 {
+		dt = min(max((frameNowMs-m.heardAt)/1000, 0), 0.25)
+	}
+	m.heardAt = frameNowMs
+	aud.ensureAudioSource()
+	rate := 48000
+	if r := aud.activeAudioSource().SampleRate(); r > 0 {
+		rate = r
+	}
+	if m.hearing == nil || m.frame.SampleRate != float64(rate) {
+		m.hearing = hearing.NewShader(rate)
+		m.bufL, m.bufR = make([]float32, 8192), make([]float32, 8192)
+	}
+	nl := tap.readChan(&m.cursorL, m.bufL, tapLeft)
+	nr := tap.readChan(&m.cursorR, m.bufR, tapRight)
+	n := min(nl, nr)
+	m.frame.Sound = m.hearing.Hear(m.bufL[:n], m.bufR[:n], dt)
+	m.frame.SampleRate = float64(rate)
+	m.clock += dt * float64(m.speedF)
+	m.frame.Time, m.frame.TimeDelta = m.clock, dt*float64(m.speedF)
+	m.frame.Index++
+	now := time.Now()
+	y, mo, d := now.Date()
+	secs := float64(now.Hour()*3600+now.Minute()*60+now.Second()) + float64(now.Nanosecond())/1e9
+	m.frame.Date = [4]float64{float64(y), float64(mo - 1), float64(d), secs}
+}
+
+// draw draws the shader over the viewport the page has bound: the whole
+// model, or the backdrop behind it.
+func (m *shaderModel) draw() {
+	if m.gl == nil {
+		m.gl = shaderdraw.NewWebGL(glctx.GL)
+		m.drawer = shaderdraw.New(m.gl)
+	}
+	m.drawnAt = frameNowMs
+	m.gl.Begin()
+	defer m.gl.End()
+	m.sync()
+	m.hear()
+	p := m.drawer.Program()
+	if p == nil {
+		m.say(m.err)
+		return
+	}
+	knobs := make([]float64, len(m.knobF))
+	for i, v := range m.knobF {
+		knobs[i] = float64(v)
+	}
+	m.frame.Values = ShaderKnobValues(p, knobs)
+	ShaderValuesSet(p, m.frame.Values, m.sceneSet)
+	w, h := m.gl.Size()
+	if err := m.drawer.Draw(&m.frame, nil, w, h, math.Max(float64(m.mixF), 0)); err != nil {
+		m.err = err.Error()
+	}
+	m.say(m.err)
+}
+
+// say shows msg over the canvas, or takes it down for "".
+func (m *shaderModel) say(msg string) {
+	if msg == m.overlayS {
+		return
+	}
+	m.overlayS = msg
+	if !m.overlay.Truthy() {
+		if msg == "" {
+			return
+		}
+		o := dom.Doc.Call("createElement", "pre")
+		o.Set("id", "shader-status")
+		st := o.Get("style")
+		for k, v := range map[string]string{
+			"position": "fixed", "top": "60px", "left": "50%", "transform": "translateX(-50%)",
+			"max-width": "80vw", "max-height": "50vh", "overflow": "auto", "margin": "0",
+			"padding": "8px 14px", "background": "rgba(0,0,0,0.8)", "color": "#f88",
+			"font-family": "monospace", "font-size": "12px", "white-space": "pre-wrap",
+			"border": "1px solid #844", "border-radius": "4px", "z-index": "var(--z-status)",
+		} {
+			st.Set(k, v)
+		}
+		dom.Body.Call("appendChild", o)
+		m.overlay = o
+	}
+	m.overlay.Set("textContent", msg)
+	if msg == "" {
+		m.overlay.Get("style").Set("display", "none")
+	} else {
+		m.overlay.Get("style").Set("display", "block")
+	}
+}
+
+// sceneLayer takes a scene layer's Shader and ShaderSet (scenekit.Layer):
+// a carried shader by name, or one in the scene's assets, put on SHDR
+// without changing the model, so "bg-visual" can hold it behind another.
+func (m *shaderModel) sceneLayer(name string, set map[string]float64, cond *scene.Conductor) {
+	m.sceneSet = set
+	if name == "" || name == m.sceneShader {
+		return
+	}
+	m.sceneShader = name
+	for i, n := range shader.BundledNames {
+		if name == n {
+			setParamSlider("shader-pick", float64(i))
+			return
+		}
+	}
+	go func() {
+		src, err := cond.Asset(context.Background(), name)
+		if err == nil {
+			var p *shader.Program
+			if p, err = shader.Parse(name, src); err == nil {
+				m.loaded, m.loadedSeen = p, false
+				setParamSlider("shader-pick", float64(len(shader.BundledNames)))
+				return
+			}
+		}
+		m.fail(fmt.Errorf("scene shader %s: %w", name, err))
+	}()
+}

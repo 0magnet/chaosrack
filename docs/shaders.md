@@ -1,0 +1,220 @@
+# Shaders
+
+The **Shader** model draws a full-screen fragment shader on the GPU, as the
+model or behind any other (BEHIND's `shader` position). Every shader is given
+the rack's time and the sound, measured once in Go (`pkg/hearing`) so the page
+and the Gio window draw it alike.
+
+## Playing one
+
+- **SHDR** picks one of the four the rack carries (plasma, tunnel, scope,
+  kaleido) or FILE, the one last loaded.
+- **MIX** fades it, **SPD** runs its time from stopped to four times as fast.
+- Knobs **A** to **H** are the shader's own controls, in the order it lists
+  them, each named on the page when the shader loads. A point takes two
+  knobs, a color knob turns its hue, a switch is on past the middle, and a
+  long steps through its values. Controls past the eighth keep their
+  defaults (`chaosrack shader info` says which). The Gio window's knobs keep
+  the letters a to h.
+
+To load a shader:
+
+- drop a `.fs`, `.frag`, `.glsl`, `.isf` or a Shadertoy `.json` export on the
+  page (a `.json` is taken as a key sheet while a scene plays);
+- link one: `?shader=https://…/thing.fs`, or `?shader=plasma` for a carried one;
+- `chaosrack serve --shader thing.fs` serves it and prints the link;
+- `chaosrack gio start --shader thing.fs` opens the Gio window on it, and
+  typed in a tab of the window it runs the rack there;
+- in the page's console, `rackshader("https://…/thing.fs")`.
+
+`chaosrack shader info FILE` (or a carried name) lists its controls, which
+knob each is on, its passes and buffers, what the importer left out, and,
+with `glslangValidator` installed, whether every pass compiles.
+`chaosrack shader list` names the carried ones.
+
+A shader that does not compile leaves the last one drawing and shows the
+compiler's errors, each at the line of the file it came from, over the page
+(on the Gio window's status line).
+
+### Where it draws
+
+It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on
+the CPU, in `chaosrack x11`, `chaosrack tui` or a Gio window without GL ES 3,
+says so in the pane instead, and BEHIND's shader is left out there.
+`chaosrack render` does not draw shaders yet: a scene's shader layer renders
+black. Drawing them offline needs a headless GL context, and is future work.
+
+## The format
+
+A chaosrack shader is a GLSL ES 3.00 fragment shader with an ISF style JSON
+header. The header has `"CHAOSRACK": "1"`; the body writes `fragColor` and
+reads the uniforms below, which the rack declares (do not write `#version`,
+precision lines or the uniforms yourself).
+
+```glsl
+/*{
+	"CHAOSRACK": "1",
+	"TITLE": "Rings",
+	"DESCRIPTION": "Rings that ride out on the bass.",
+	"CREDIT": "you, MIT license",
+	"INPUTS": [
+		{"NAME": "rings", "TYPE": "float", "DEFAULT": 8.0, "MIN": 2.0, "MAX": 24.0}
+	]
+}*/
+void main() {
+	vec2 p = (gl_FragCoord.xy - 0.5 * rackResolution) / rackResolution.y;
+	float ring = sin(length(p) * rings * 6.2831 - soundBassTime * 4.0);
+	fragColor = vec4(vec3(smoothstep(0.6, 1.0, ring) * soundBassLevel), 1.0);
+}
+```
+
+INPUTS take ISF's types: `float`, `bool`, `long` (with `VALUES` and
+`LABELS`), `color`, `point2D` and `event`, each a uniform of its name. PASSES
+and PERSISTENT_BUFFERS work as in ISF: a pass with a `TARGET` draws into a
+buffer of that name, which later passes and the next frame read as a
+`sampler2D`; `PERSISTENT` keeps it from frame to frame, `FLOAT` makes it 16
+bit float where the GPU can draw into one, and `WIDTH` and `HEIGHT` take
+expressions of `$WIDTH`, `$HEIGHT` and the float inputs. `IMG_PIXEL`,
+`IMG_NORM_PIXEL`, `IMG_THIS_PIXEL`, `IMG_SIZE` and `isf_FragNormCoord` are
+there too.
+
+The four carried shaders are in `pkg/shader/bundled/`, and
+`scenes/glowfield` carries one of its own.
+
+## Uniforms
+
+Every shader, of any format, is given these. The last column is what
+Synesthesia's SSF calls the same thing, for the SSF importer to come: each
+maps to one uniform here or a short expression of one.
+
+| uniform | type | what it is | Synesthesia |
+|---|---|---|---|
+| `rackTime` | float | seconds since the shader started, times the speed knob | `TIME` |
+| `rackTimeDelta` | float | seconds since the last frame | — |
+| `rackFrame` | int | frames since the shader started | `FRAMECOUNT` |
+| `rackResolution` | vec2 | the pass's size in pixels | `RENDERSIZE` |
+| `rackPassIndex` | int | which pass this is, from 0 | `PASSINDEX` |
+| `rackDate` | vec4 | year, month (0 to 11), day, seconds into the day | — |
+| `rackMouse` | vec4 | Shadertoy's iMouse: the pointer while pressed, in pixels | — |
+| `rackSampleRate` | float | the sound's sample rate | — |
+| `soundLevel` | float | loudness of the whole sound against its recent peak, 0 to 1 | `syn_Level` |
+| `soundHits` | float | jumps toward 1 on a sudden rise of the whole sound and falls quickly | `syn_Hits` |
+| `soundPresence` | float | slow, high while the sound has been strong for a few seconds | `syn_Presence` |
+| `soundTime` | float | seconds that pass faster the louder the sound, and stop in silence | `syn_Time` |
+| `soundBassLevel` | float | level of 30 to 160 Hz | `syn_BassLevel` |
+| `soundBassHits` | float | hits of 30 to 160 Hz: a kick | `syn_BassHits` |
+| `soundBassPresence` | float | presence of 30 to 160 Hz | `syn_BassPresence` |
+| `soundBassTime` | float | a clock driven by 30 to 160 Hz | `syn_BassTime` |
+| `soundMidLevel` | float | level of 160 to 840 Hz | `syn_MidLevel` |
+| `soundMidHits` | float | hits of 160 to 840 Hz | `syn_MidHits` |
+| `soundMidPresence` | float | presence of 160 to 840 Hz | `syn_MidPresence` |
+| `soundMidTime` | float | a clock driven by 160 to 840 Hz | `syn_MidTime` |
+| `soundMidHighLevel` | float | level of 840 Hz to 4.4 kHz | `syn_MidHighLevel` |
+| `soundMidHighHits` | float | hits of 840 Hz to 4.4 kHz: a snare, a voice | `syn_MidHighHits` |
+| `soundMidHighPresence` | float | presence of 840 Hz to 4.4 kHz | `syn_MidHighPresence` |
+| `soundMidHighTime` | float | a clock driven by 840 Hz to 4.4 kHz | `syn_MidHighTime` |
+| `soundHighLevel` | float | level above 4.4 kHz | `syn_HighLevel` |
+| `soundHighHits` | float | hits above 4.4 kHz: a hat | `syn_HighHits` |
+| `soundHighPresence` | float | presence above 4.4 kHz | `syn_HighPresence` |
+| `soundHighTime` | float | a clock driven above 4.4 kHz | `syn_HighTime` |
+| `beatTime` | float | beats counted, with the fraction: 1 more each beat | `syn_BeatTime` |
+| `beatPhase` | float | how far into the beat, 0 up to 1 | `fract(syn_BeatTime)` |
+| `beatBar` | float | how far into a bar of four beats, 0 up to 1 | `fract(syn_BeatTime / 4.0)` |
+| `beatTwitch` | float | beats counted, easing from one whole beat to the next just after each beat | `syn_BPMTwitcher` |
+| `beatSin` | vec4 | 0 to 1 sines over 1, 2, 4 and 8 beats, 1 on the beat | `syn_BPMSin, syn_BPMSin2, syn_BPMSin4, syn_BPMSin8` |
+| `beatTri` | vec4 | 0 to 1 triangles over 1, 2, 4 and 8 beats, 1 on the beat | `syn_BPMTri, syn_BPMTri2, syn_BPMTri4, syn_BPMTri8` |
+| `beatBPM` | float | the tempo, 0 until one is found | `syn_BPM` |
+| `beatConfidence` | float | how sure the tempo is, 0 to 1 | `syn_BPMConfidence` |
+| `beatOn` | float | 1 on a beat, falling quickly to 0 | `syn_OnBeat` |
+| `beatToggle` | float | 0 and 1 in turn on each beat, eased | `syn_ToggleOnBeat` |
+| `beatRandom` | float | a new random 0 to 1 on each beat, eased | `syn_RandomOnBeat` |
+| `soundCurvedTime` | float | like soundTime, much faster as the sound grows louder | `syn_CurvedTime` |
+| `soundFade` | float | rises over seconds while there is sound and falls in silence | `syn_FadeInOut` |
+| `soundIntensity` | float | builds toward 1 while the sound stays loud and busy, slowly | `syn_Intensity` |
+| `soundTexture` | sampler2D | 512 by 2: the spectrum in row 0 (y 0.25), the waveform in row 1 (y 0.75), in red, as Shadertoy's audio | — |
+| `soundSpectrum` | sampler2D | 512 by 1: red the raw spectrum, green juiced (log frequency, smoothed, highs lifted), blue smooth, alpha the waveform | `syn_Spectrum` |
+| `soundLevelTrail` | sampler2D | 256 by 1, the last 256 frames, newest at x 0: red the level, green bass, blue mid, alpha high | `syn_LevelTrail` |
+| `soundHistory` | sampler2D | 256 by 128: the juiced spectrum over the last 128 frames, newest at the top (y 1) | — |
+| `rackLastFrame` | sampler2D | the last frame this shader drew, for feedback | `syn_FinalPass` |
+
+The four bands are the listener's eight grouped in pairs. Each band's level
+is measured against its own recent peak, so a quiet band still swings from 0
+to 1. `soundSpectrum`'s green is what Synesthesia calls juiced: log
+frequency from 30 Hz, smoothed, with the highs lifted so a mix reads level
+across. Not given yet: Synesthesia's `syn_Media` (a picture or video the user
+picks) and the coordinate helpers `_xy`, `_uv`, `_uvc`, `_mouse`, `_click`,
+`_muv` and `_muvc`, which the SSF importer will define from `gl_FragCoord`,
+`rackResolution` and `rackMouse`. `rackMouse` is 0 for now: neither front end
+feeds the pointer to it yet.
+
+## ISF files
+
+An ISF file (`.fs`) loads as it is. The importer:
+
+- turns GLSL 1.x into ES 3.00: `gl_FragColor` and `gl_FragData[0]` write the
+  output, `texture2D`, `texture2DRect`, `texture2DProj` and their `Lod` forms
+  become `texture`, `sampler2DRect` becomes `sampler2D`, and `#version` lines
+  are dropped;
+- gives `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `PASSINDEX`, `DATE`
+  and `isf_FragNormCoord` (and `vv_FragNormCoord`);
+- maps inputs: `audio` to the waveform, a 512 by 1 texture,
+  `audioFFT` to `soundSpectrum`, and `image` inputs
+  and `IMPORTED` images to `soundHistory`, as the rack has no pictures to
+  load yet.
+- renames what the shader calls by a name GLSL ES 3.00 takes: its own
+  `round`, `texture` or `sign(a, b, c)` (only at the calls with its own
+  count of arguments, so the built-in `sign(x)` stays), and an input or a
+  variable called `length` or `inverse`, whose uniform is then
+  `rack_length`;
+- moves a value given to a global from a uniform, which ES 3.00 forbids
+  outside a function, to the first line of `main`;
+- gives `_NAME_imgRect` and `_NAME_imgSize` for each image, as VDMX does.
+
+Of the 327 shaders in Vidvox's ISF-Files, 318 compile this way. The other
+nine lean on GLSL 1.20's implicit conversion of an int to a float
+(`x > 0` with a float `x`), which ES 3.00 does not have and the importer
+does not add; write `0.0`.
+
+It cannot run an ISF vertex shader (`.vs`): varyings it would set read 0,
+and `info` says so. Only `gl_FragData[0]` is drawn. ISF 1's
+`PERSISTENT_BUFFERS` list and ISF 2's `PERSISTENT` flag both work.
+
+## Shadertoy
+
+A file with a `mainImage(out vec4, in vec2)` and no header is taken as
+Shadertoy's. `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate`, `iResolution`,
+`iMouse`, `iDate`, `iSampleRate`, `iChannelTime` and `iChannelResolution`
+are given. In a single file all four `iChannel`s are the rack's sound as
+Shadertoy's audio input: 512 by 2, the spectrum in row 0 and the waveform in
+row 1.
+
+Shadertoy's JSON export (the API's `Shader` object, or an array of them)
+brings the passes too: Common, Buffer A to D and Image. Buffers are
+persistent and float, as on Shadertoy, and each `iChannel` reads what the
+export names: a buffer, the music or microphone (the rack's sound), or, for
+pictures the rack does not load, the spectrum history. The keyboard, cube
+maps, volumes, video and webcam read black. Cube A and Sound passes are not
+drawn. `info` lists each of these.
+
+Files written for the VS Code Shadertoy extension load too: its
+`#iChannel0 "file://…"` lines are dropped (the channel hears the rack's
+sound) and `#include` lines are named as not read, as `info` lists. A
+`void main()` writing `gl_FragColor`, Shadertoy's form from before
+mainImage, is taken, and so is `texture2D`. Of the extension's 28 demos,
+18 compile; the rest use its own additions: includes, the keyboard,
+cube maps, volumes and a camera matrix.
+
+## Errors
+
+The rack compiles each pass with its own lines numbered as in the file, so
+an error says `thing.fs line 12:` rather than a line of the assembled
+source. One in the rack's own declarations says `prelude line N:`, usually
+a uniform the shader declares again.
+
+## Tests
+
+`pkg/shader` tests the parsers, the translators and the knob mapping, and,
+where `glslangValidator` is installed (CI installs `glslang-tools`),
+compiles every carried shader and the test samples. `pkg/hearing` tests the
+uniforms on made signals: a kick lands in the bass, hats in the highs, a
+steady beat gives its tempo.

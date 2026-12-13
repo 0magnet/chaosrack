@@ -603,6 +603,13 @@ func generateForMode(mode string) {
 		spect.renderSpectrogramMode(frameNowMs)
 		return
 	}
+	// The Shader model draws itself over the whole view with its own
+	// programs (shader_js.go), so it leaves before the scope face and the
+	// vertex pipeline as the textured planes do.
+	if mode == "shader" {
+		shd.draw()
+		return
+	}
 	// The recurrence plot is a texture on a plane too — its own square one
 	// rather than the spectrogram's landscape one — so it takes the same early
 	// exit. Its generator is in the registry like every other mode's; it is
@@ -728,6 +735,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		tpanel.tick()
 		jamTick(frameNowMs)
 		scenePlaying.tick() // a scene playing in the page (scene_js.go)
+		shd.tick()          // a shader file dropped or linked, and its message (shader_js.go)
 	}
 
 	// Everything from the tap to the last sequencer clock is the METERS span

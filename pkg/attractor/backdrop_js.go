@@ -35,7 +35,7 @@ func bgVisualActive() bool {
 	if bgVisual == "water" {
 		return false
 	}
-	if isSpectroSurface(run.selectedMode) || isAudioMode(run.selectedMode) {
+	if isSpectroSurface(run.selectedMode) || isAudioMode(run.selectedMode) || run.selectedMode == "shader" {
 		return false
 	}
 	return true
@@ -69,6 +69,8 @@ func renderBackgroundVisual(nowMs float64) {
 		drawTerminalBackground()
 	case "termanim":
 		drawTermAnimBackground()
+	case "shader":
+		shd.draw()
 	}
 }
 

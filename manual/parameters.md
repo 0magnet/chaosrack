@@ -562,6 +562,61 @@ avg — the meter's averaging: 0 shows each analysis as it lands, for watching a
 hold — how fast the held peaks fall, in dB per second; 0 holds nothing.
 Held peaks are what make the display readable on music, which excites part of the band at a time.
 
+### shader
+
+<!-- key: p.shader-pick -->
+shdr — which shader is drawn: one of the four the rack carries, or FILE, the last one dropped on the page or named by ?shader=.
+
+### mix
+
+<!-- key: p.shader-mix -->
+mix — how bright the shader is drawn, from black to full: a fade, for the shader as the model or behind it.
+
+### speed
+
+<!-- key: p.shader-speed -->
+spd — how fast the shader's own time runs, 0 to four times; it stops at 0. The sound's clocks are not slowed.
+
+### knob a
+
+<!-- key: p.shader-a -->
+a — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob b
+
+<!-- key: p.shader-b -->
+b — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob c
+
+<!-- key: p.shader-c -->
+c — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob d
+
+<!-- key: p.shader-d -->
+d — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob e
+
+<!-- key: p.shader-e -->
+e — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob f
+
+<!-- key: p.shader-f -->
+f — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob g
+
+<!-- key: p.shader-g -->
+g — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
+### knob h
+
+<!-- key: p.shader-h -->
+h — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+
 ### source
 
 <!-- key: p.wfall-src -->

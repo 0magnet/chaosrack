@@ -46,6 +46,7 @@ func Run() {
 	// A pair link in the address, or a pairing kept from one: before anything
 	// dials, so the audio and the rack link know where their server is.
 	pairing.Boot()
+	shaderModelRegister()
 	setupAudioRack()
 	mountPanel()
 

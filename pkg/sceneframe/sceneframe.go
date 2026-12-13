@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
 // Frame is one picture of the model.
@@ -34,6 +35,9 @@ type Frame struct {
 	// Backdrop, when set, is Size and shows where the cells leave only the
 	// background.
 	Backdrop *image.RGBA
+	// Shader, when set, is drawn where Backdrop would be, in its place:
+	// the Shader model, or BEHIND's shader.
+	Shader *Shader
 	// Tint is added where the picture shows only the background (the
 	// Palette's bg).
 	Tint [3]float32
@@ -93,4 +97,15 @@ type Phosphor struct {
 	// Frames is how many sixtieths of a second have passed since the last
 	// frame, for the retention.
 	Frames float64
+}
+
+// Shader is a fragment shader's frame (pkg/shader), drawn on the GPU.
+type Shader struct {
+	Program *shader.Program
+	Frame   shader.Frame
+	// Fade is how bright it is drawn, 0 to 1.
+	Fade float64
+	// Failed is told why Program cannot be drawn, or nil once it is, on the
+	// GPU's goroutine.
+	Failed func(error)
 }

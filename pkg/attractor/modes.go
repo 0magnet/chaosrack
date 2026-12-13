@@ -165,6 +165,10 @@ var modeInfo = map[string]ModeInfo{
 	// Not a picture on a plane but terminals in depth: 0magnet/lattice drawn
 	// across 3N transparent sheets (lattice_js.go). Geometry, so it turns.
 	"lattice": {"Lattice", ClassGeometry, false},
+	// A full-screen fragment shader, its own format, ISF or Shadertoy's
+	// (shader_js.go). A picture drawn over the screen from the sound, as the
+	// RTA is, with no trail, so Audio.
+	"shader": {"Shader", ClassAudio, false},
 }
 
 // modeLabel is a model's display name, or its key when it has none.
@@ -271,7 +275,7 @@ var modeGroups = []struct {
 	// row's bank showed blanks for it, and its bay played a model none of
 	// whose knobs were in front of it.
 	{"Embeddings", []string{"takens", "stereo", "polar"}},
-	{"Audio", []string{"spectrogram", "fvf", "recurrence", "rta", "xfer", "waterfall"}},
+	{"Audio", []string{"spectrogram", "fvf", "recurrence", "rta", "xfer", "waterfall", "shader"}},
 }
 
 // defaultMode is the <select>'s initially-selected entry.

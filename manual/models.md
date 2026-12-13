@@ -691,6 +691,20 @@ LAG is how far a mono source is delayed against itself and SMTH how hard the bea
 CORR is the correlation meter: +1.00 means the channels are identical and the figure is the diagonal line, 0 means unrelated and a round cloud, −1.00 means one is the other's polarity inverted — which is exactly the content that disappears when the mix is summed to mono, and the reason this display is a mono-compatibility check.
 It reads L against R whatever AXES is set to, because it is a property of the channels rather than of the way they are drawn.
 
+### Shader
+
+<!-- key: model.shader -->
+Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
+The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs) and Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers).
+Every shader is given the rack's time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.
+
+SHDR picks one of the four the rack carries, or the file last dropped on the page or named with ?shader=.
+MIX fades it and SPD runs its time faster or slower.
+Knobs A to H are the shader's own controls, in its order, each named when the shader loads.
+The same shader can be drawn behind any other model: BEHIND's shader position.
+It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message instead.
+docs/shaders.md has the format, the uniforms and what the importers take in.
+
 ### Waterfall
 
 <!-- key: model.waterfall -->

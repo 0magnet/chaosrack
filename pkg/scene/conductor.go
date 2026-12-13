@@ -139,6 +139,11 @@ func (c *Conductor) Plan() scenekit.Plan { return c.plan }
 // Source names the scene.
 func (c *Conductor) Source() string { return c.prog.Source() }
 
+// Asset is the scene's asset name.
+func (c *Conductor) Asset(ctx context.Context, name string) ([]byte, error) {
+	return c.prog.Asset(ctx, name)
+}
+
 // Track is the scene's track decoded, nil without one.
 func (c *Conductor) Track() (l, r []float32) { return c.track[0], c.track[1] }
 

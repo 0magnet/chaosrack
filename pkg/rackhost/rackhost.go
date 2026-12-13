@@ -136,6 +136,8 @@ type Rack struct {
 	// it (water.go).
 	water    waterLens
 	waterEnv envFollower
+	// shaders is the Shader model's sound, clock and loaded file (shader.go).
+	shaders shaderView
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim
@@ -1011,6 +1013,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	src := r.gradientSource(g)
 	bd := r.backdrop(key, on, w, h)
+	shd, shdErr := r.shaderFrame(key, on)
 	poseTo := r.poseTo
 	r.poseTo = nil
 	var consts map[*float32]float32
@@ -1049,13 +1052,10 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 
 	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
 	recording := rec != nil
-	if key == "" || !on {
-		s.setShown(nil)
-		if recording {
-			rec.used = true
-			return nil, nil
-		}
-		return newImage(), nil
+	// Nothing drawn with the rack off, and the Shader model drawn on the GPU
+	// alone (shader.go).
+	if img, shown, err := r.shaderScene(key, on, shd, shdErr, rec, look.bg, w, h); shown {
+		return img, err
 	}
 	if isAnalyzer(key) || isTerminalModel(key) {
 		// A flat analyzer, or a terminal animation's screen, drawn over the whole scene as the page draws it
