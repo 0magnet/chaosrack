@@ -1,4 +1,4 @@
-//go:build cgo && !js
+//go:build gio && cgo && !js
 
 package giopanel
 

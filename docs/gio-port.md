@@ -6,13 +6,12 @@ pkg/rackhost is the engine `chaosrack` runs natively, and pkg/racktui is its
 control surface in a terminal. The Gio port is a third front end over
 rackhost, the way racktui is, and not a translation of pkg/attractor.
 
-Gio needs cgo, so the Gio window lives in the nested module `gio/`
-(`github.com/0magnet/chaosrack/gio`). The window itself is progterm's
+Gio needs cgo, so the Gio window (`gio/`) builds only with the `gio` build
+tag: `go build -tags gio ./gio/chaosrack-gio` with cgo. The default build and the `CGO_ENABLED=0`
+cross builds stay pure Go and do not link Gio. The window itself is progterm's
 gioterm, a terminal running websh in the process, and the rack is drawn by
-pure Go packages in the root module, so `chaosrack x11` shows the same rack
-over progterm's x11term without cgo. A root change the Gio side needs is
-pushed to main first, and `gio/go.mod` is then bumped to that commit. There
-are no replace directives.
+pure Go packages, so `chaosrack x11` shows the same rack over progterm's
+x11term without cgo.
 
 ## How a front end binds to the rack
 

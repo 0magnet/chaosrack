@@ -152,16 +152,17 @@ only the dials that changed through MIT-SHM (`--shm=false` for PutImage,
 `--bench 30` for frame statistics).
 
 `chaosrack-gio` is the same window in [Gio](https://github.com/0magnet/gio),
-which also runs on Wayland and Android. Gio needs cgo, so it is a module of
-its own under [`gio/`](gio) and the `chaosrack` binary stays pure Go. It
-needs a C compiler and the Gio libraries for X11 or Wayland.
+which also runs on Wayland and Android. Gio needs cgo, so its code under
+[`gio/`](gio) builds only with the `gio` build tag and the default
+`chaosrack` binary stays pure Go. It needs a C compiler and the Gio
+libraries for X11 or Wayland.
 `chaosrack-gio preview` is the knob-grid preview on the GPU.
 [docs/gio-port.md](docs/gio-port.md) lists what the page has that the
 window does not yet.
 
 ```
-go install github.com/0magnet/chaosrack/gio/chaosrack-gio@main
-cd gio && go run ./chaosrack-gio    # from a checkout
+go install -tags gio github.com/0magnet/chaosrack/gio/chaosrack-gio@main
+go run -tags gio ./gio/chaosrack-gio    # from a checkout
 ```
 
 Open [127.0.0.1:8080/](http://127.0.0.1:8080/) (Go build) or
@@ -3296,8 +3297,8 @@ embedded wasm and templates; `pkg/` holds about 45 packages, chiefly
 `rackhost` (the native rack), `controlsurface` and `rackcanvas` (the rack
 in a native window), `panelatlas` and `x11panel` (the native panel
 previews), `preset`, `equation` and `stlmodels`.
-`manual/` is the help text the tooltips and Info window show. `gio/` is a
-module of its own, the Gio window, kept apart because it needs cgo.
+`manual/` is the help text the tooltips and Info window show. `gio/` is
+the Gio window, built only with the `gio` tag because it needs cgo.
 
 ## Related / prior art
 

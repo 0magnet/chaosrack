@@ -1,4 +1,4 @@
-//go:build (cgo && unix) || js
+//go:build gio && ((cgo && unix) || js)
 
 // Package giochrome is the rack's windows in the Gio window, drawn with
 // winbox-go's Gio renderer over the rack pkg/rackcanvas draws on the CPU:

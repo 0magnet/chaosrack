@@ -1,4 +1,4 @@
-//go:build (cgo && unix) || js
+//go:build gio && ((cgo && unix) || js)
 
 package giochrome
 

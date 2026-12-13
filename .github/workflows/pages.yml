@@ -70,7 +70,6 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: stable
-          cache-dependency-path: gio/go.sum
       - name: add the Gio window
         run: make gio-wasm GIOWASM=gio
       - uses: actions/configure-pages@v6

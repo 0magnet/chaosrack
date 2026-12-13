@@ -1,3 +1,5 @@
+//go:build gio
+
 // Package giopanel is an experimental preview of chaosrack's panel drawn
 // natively with Gio (the 0magnet/gio fork progterm uses), not in a page.
 //

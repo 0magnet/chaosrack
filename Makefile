@@ -19,6 +19,12 @@ CGO ?= 0
 # is the better answer whenever it is available. Empty in most repos.
 SKIP ?=
 
+# Build tags for the checks. TAGS=gio takes in the Gio window (gio/), which
+# builds only with the gio tag, natively with cgo (CGO=1) and for js/wasm.
+TAGS ?=
+TAGFLAG = $(if $(TAGS),-tags $(TAGS))
+LINTTAGS = $(if $(TAGS),--build-tags $(TAGS))
+
 # Directories rather than import paths, because golangci-lint resolves a bare
 # import path against the working directory and then cannot find it.
 #
@@ -60,8 +66,8 @@ define recurse
 	done
 endef
 
-PKGS = $(shell CGO_ENABLED=$(CGO) go list -e -f '{{.Dir}}' ./... 2>/dev/null $(if $(SKIP),| grep -vE '$(SKIP)'))
-JSPKGS = $(shell CGO_ENABLED=0 GOOS=js GOARCH=wasm go list -e -f '{{.Dir}}' ./... 2>/dev/null $(if $(SKIP),| grep -vE '$(SKIP)'))
+PKGS = $(shell CGO_ENABLED=$(CGO) go list $(TAGFLAG) -e -f '{{.Dir}}' ./... 2>/dev/null $(if $(SKIP),| grep -vE '$(SKIP)'))
+JSPKGS = $(shell CGO_ENABLED=0 GOOS=js GOARCH=wasm go list $(TAGFLAG) -e -f '{{.Dir}}' ./... 2>/dev/null $(if $(SKIP),| grep -vE '$(SKIP)'))
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -90,7 +96,7 @@ lint: ## Run golangci-lint. Needs it installed (make install-linters)
 	@# Some of these repos are entirely js/wasm-tagged, so the host context has
 	@# nothing in it and linting it is an error rather than a pass.
 	@if [ -n "$(PKGS)" ]; then \
-		CGO_ENABLED=$(CGO) ${OPTS} golangci-lint run --modules-download-mode=$(MODMODE) -c $(LINTCFG) $(PKGS); \
+		CGO_ENABLED=$(CGO) ${OPTS} golangci-lint run $(LINTTAGS) --modules-download-mode=$(MODMODE) -c $(LINTCFG) $(PKGS); \
 	else \
 		echo '--- nothing builds for this host; skipping the host pass'; \
 	fi
@@ -98,22 +104,22 @@ lint: ## Run golangci-lint. Needs it installed (make install-linters)
 	@# reads as dead — and anything wrong inside them is never checked at all.
 	@if grep -rlq '^//go:build js' --include='*.go' --exclude-dir=vendor . 2>/dev/null; then \
 		echo '--- again in the js/wasm build context'; \
-		CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} golangci-lint run --modules-download-mode=$(MODMODE) -c $(LINTCFG) $(JSPKGS); \
+		CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} golangci-lint run $(LINTTAGS) --modules-download-mode=$(MODMODE) -c $(LINTCFG) $(JSPKGS); \
 	fi
 	$(recurse)
 
 vet: ## Run go vet
 	@if [ -n "$(PKGS)" ]; then \
-		CGO_ENABLED=$(CGO) ${OPTS} go vet $(PKGS); \
+		CGO_ENABLED=$(CGO) ${OPTS} go vet $(TAGFLAG) $(PKGS); \
 	fi
 	@if grep -rlq '^//go:build js' --include='*.go' --exclude-dir=vendor . 2>/dev/null; then \
-		CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go vet $(JSPKGS); \
+		CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go vet $(TAGFLAG) $(JSPKGS); \
 	fi
 	$(recurse)
 
 test: ## Run tests. Falls back to the js/wasm ones where nothing builds here
 	@if [ -n "$(PKGS)" ]; then \
-		${OPTS} go test $(PKGS); \
+		${OPTS} go test $(TAGFLAG) $(PKGS); \
 	else \
 		echo '--- nothing builds for this host; running the js/wasm tests instead'; \
 		$(MAKE) --no-print-directory -f $(THIS) test-wasm; \
@@ -142,7 +148,7 @@ test-wasm: ## Run the js/wasm tests under Node
 	elif [ -n "$(JSPKGS)" ]; then \
 		scenes="$$(mktemp -d)"; \
 		{ [ ! -d scenes/intervals ] || CGO_ENABLED=0 GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o "$$scenes/intervals.wasm" ./scenes/intervals; } && \
-		CHAOSRACK_SCENE_WASM="$$scenes/intervals.wasm" CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go test -exec="$(WASMEXEC)" $(JSPKGS); \
+		CHAOSRACK_SCENE_WASM="$$scenes/intervals.wasm" CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go test $(TAGFLAG) -exec="$(WASMEXEC)" $(JSPKGS); \
 		status=$$?; rm -f "$$scenes/intervals.wasm"; rmdir "$$scenes"; exit $$status; \
 	else \
 		echo 'no js/wasm packages'; \
@@ -175,7 +181,7 @@ test-browser: ## Run the js/wasm tests in a headless browser (needs wasmbrowsert
 
 cover: ## Report test coverage per package
 	@if [ -n "$(PKGS)" ]; then \
-		CGO_ENABLED=$(CGO) ${OPTS} go test -cover $(PKGS) 2>&1 | grep -v '^ok.*no test files'; \
+		CGO_ENABLED=$(CGO) ${OPTS} go test $(TAGFLAG) -cover $(PKGS) 2>&1 | grep -v '^ok.*no test files'; \
 	fi
 	$(recurse)
 
@@ -212,7 +218,7 @@ GIOWASM ?= build/gio-wasm
 
 gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md)
 	@mkdir -p "$(GIOWASM)"
-	cd gio && CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o "$(abspath $(GIOWASM))/chaosrack-gio.wasm" ./chaosrack-gio
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -tags gio -o "$(abspath $(GIOWASM))/chaosrack-gio.wasm" ./gio/chaosrack-gio
 	cp gio/chaosrack-gio/index.html "$(GIOWASM)/"
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(GIOWASM)/"
 	@ls -l "$(GIOWASM)"

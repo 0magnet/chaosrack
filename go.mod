@@ -9,6 +9,7 @@ require (
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
 	github.com/0magnet/desk v0.0.3-0.20261212210734-297cbf01bb51
 	github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c
+	github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
 	github.com/0magnet/progterm v0.0.0-20261212232747-402e5b73ab46
@@ -17,6 +18,7 @@ require (
 	github.com/0magnet/tuiwasm v0.0.0-20261212210834-e1b972574f56
 	github.com/0magnet/websh v0.0.1-0.20261212205740-d6f8a3b33137
 	github.com/0magnet/winbox-go v0.0.1-0.20261212205422-d0e02034f264
+	github.com/0magnet/winbox-go/gio v0.0.0-20261212205422-d0e02034f264
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
 	github.com/gdamore/tcell/v2 v2.13.10
@@ -41,6 +43,7 @@ require (
 
 require (
 	charm.land/lipgloss/v2 v2.1.1 // indirect
+	gioui.org/shader v1.0.9 // indirect
 	github.com/0magnet/bottle v0.0.1-0.20261210171325-9462206cff50 // indirect
 	github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5 // indirect
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb // indirect
@@ -79,8 +82,10 @@ require (
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
+	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/guptarohit/asciigraph v0.10.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
@@ -111,6 +116,7 @@ require (
 	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/exp/shiny v0.0.0-20261211212107-2c960c75c82f // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
