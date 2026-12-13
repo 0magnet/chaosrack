@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Seven examples are in `scenes/`.
+Eight examples are in `scenes/`.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -209,6 +209,12 @@ leaves out keeps what it had, so a scene names only what moves.
 - `Fade` is 0 for a layer shown fully and 1 for one hidden.
 - `Blend` is `add`, `screen`, or `over`, which keys the layer from its black
   as `render --alpha` does.
+- `Shader` names the shader the layer's Shader model draws: a carried one
+  (`plasma`) or a shader file in the scene's `Assets`. It is the model with
+  `Model: "shader"`, and behind another with `Set: {"bg-visual": "shader"}`.
+  `ShaderSet` turns the shader's own controls by name. Shaders draw on the
+  GPU, in the page, and `render` leaves them out; docs/shaders.md has the
+  format. `scenes/glowfield` puts one behind Lorenz.
 
 ## Effects
 

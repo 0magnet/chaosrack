@@ -239,6 +239,16 @@ type Layer struct {
 	// Blend is how the layer lies on those below: add (the default),
 	// screen, or over.
 	Blend string `json:"blend,omitempty"`
+	// Shader is the shader the layer's Shader model draws: one the rack
+	// carries by name (plasma, tunnel, scope, kaleido) or a shader file in
+	// the scene's Assets (docs/shaders.md). It is drawn as the model when
+	// Model is "shader", and behind another model with Set's "bg-visual"
+	// at "shader". On the GPU only: chaosrack render leaves it out.
+	Shader string `json:"shader,omitempty"`
+	// ShaderSet turns the shader's own controls by their names, each in the
+	// control's own range: a switch at 0 or 1, a long at its value, a point
+	// as NAME.x and NAME.y, a color as NAME.r, NAME.g, NAME.b and NAME.a.
+	ShaderSet map[string]float64 `json:"shader_set,omitempty"`
 }
 
 // Blends a layer may name.

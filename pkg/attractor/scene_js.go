@@ -274,6 +274,7 @@ func (s *scenePlayer) load(name string, wasm []byte) {
 
 // stop ends the scene playing, if one is.
 func (s *scenePlayer) stop() {
+	shd.sceneShader, shd.sceneSet = "", nil
 	if s.cond != nil {
 		s.split.Call("disconnect")
 		mixSetPin(mixRackL, mixSrcIndex("scl"), 0)
@@ -386,6 +387,7 @@ func (s *scenePlayer) show(out scenekit.Out) {
 			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))
 		}
 	}
+	shd.sceneLayer(ly.Shader, ly.ShaderSet, s.cond)
 	routed := false
 	for _, id := range slices.Sorted(maps.Keys(ly.Route)) {
 		spec := ly.Route[id]
