@@ -188,5 +188,6 @@ func TestSpectrogramWindowsAreUnchanged(t *testing.T) {
 				t.Fatalf("window %d coefficient %d is %.15f, was %.15f", wk, i, s.win[i], f(i))
 			}
 		}
+		s.done()
 	}
 }

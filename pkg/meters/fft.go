@@ -5,7 +5,7 @@ package meters
 // copy, FFT output, magnitudes) and recomputes the Hann window every time —
 // per-frame garbage under audio modulation (audiofeatures runs it twice a
 // frame, the spectrogram once per scrolled column). This path caches everything
-// per FFT size and window and reuses one scratch set.
+// per FFT size and window, and takes work buffers from a pool per call.
 //
 // All four of audioprism's window functions are here, because the spectrogram
 // offers the choice and a choice that is not applied is not a choice. Everything
@@ -16,20 +16,19 @@ package meters
 
 import (
 	"math"
+	"sync"
 
 	sg "github.com/0magnet/audioprism-go/pkg/spectrogram"
 )
 
+// fftScratch is a size's tables and one caller's work buffers.
 type fftScratch struct {
-	n    int
-	win  []float64 // Hann window
+	*fftTables
 	re   []float64
 	im   []float64
-	rev  []int     // bit-reversal permutation
-	cosT []float64 // twiddle tables, quarter-resolution per stage reuse
-	sinT []float64
-	mags []float64 // n/2+1 output magnitudes (reused — copy if you keep it)
+	mags []float64 // n/2+1 output magnitudes
 	mag2 []float64 // the second window's, for ComputeFFTMagsPair
+	pool *sync.Pool
 }
 
 // The scratch is keyed on the window as well as the size. audioprism offers
@@ -171,15 +170,16 @@ type WinMetrics struct {
 	ENBW         float64 // n·Σw² / (Σw)² — bins
 }
 
-var winMetricsCache = map[fftKey]WinMetrics{}
+var winMetricsCache sync.Map // fftKey to WinMetrics
 
 // WindowMetrics returns the metrics for the window an FFT size is using.
 func WindowMetrics(n int, wk WinKind) WinMetrics {
 	k := fftKey{n, wk}
-	if m, ok := winMetricsCache[k]; ok {
-		return m
+	if m, ok := winMetricsCache.Load(k); ok {
+		return m.(WinMetrics) //nolint:errcheck // only these are stored
 	}
 	s := fftScratchFor(n, wk)
+	defer s.done()
 	var sum, sum2 float64
 	for _, w := range s.win {
 		sum += w
@@ -189,7 +189,7 @@ func WindowMetrics(n int, wk WinKind) WinMetrics {
 	if sum != 0 {
 		m.ENBW = float64(n) * sum2 / (sum * sum)
 	}
-	winMetricsCache[k] = m
+	winMetricsCache.Store(k, m)
 	return m
 }
 
@@ -198,21 +198,59 @@ type fftKey struct {
 	wf WinKind
 }
 
-var fftCache = map[fftKey]*fftScratch{}
+// fftTables are a size and window's tables, made once and only read.
+type fftTables struct {
+	n    int
+	win  []float64
+	rev  []int     // bit-reversal permutation
+	cosT []float64 // twiddle tables, quarter-resolution per stage reuse
+	sinT []float64
+}
 
+// fftCache holds the tables and a pool of work buffers for each size and
+// window. The rack's meters and its picture measure on goroutines of their
+// own, so the map is locked and each call takes buffers of its own.
+var fftCache = struct {
+	sync.Mutex
+	tables map[fftKey]*fftTables
+	pools  map[fftKey]*sync.Pool
+}{tables: map[fftKey]*fftTables{}, pools: map[fftKey]*sync.Pool{}}
+
+// fftScratchFor is a scratch for n and wf that the caller has to itself
+// until it hands it back with done.
 func fftScratchFor(n int, wf WinKind) *fftScratch {
-	if s, ok := fftCache[fftKey{n, wf}]; ok {
-		return s
+	k := fftKey{n, wf}
+	fftCache.Lock()
+	p := fftCache.pools[k]
+	if p == nil {
+		t := fftTablesNew(n, wf)
+		fftCache.tables[k] = t
+		p = &sync.Pool{New: func() any {
+			return &fftScratch{
+				fftTables: t,
+				re:        make([]float64, n),
+				im:        make([]float64, n),
+				mags:      make([]float64, n/2+1),
+			}
+		}}
+		fftCache.pools[k] = p
 	}
-	s := &fftScratch{
+	fftCache.Unlock()
+	s := p.Get().(*fftScratch) //nolint:errcheck // the pool makes only these
+	s.pool = p
+	return s
+}
+
+// done hands s back for another call.
+func (s *fftScratch) done() { s.pool.Put(s) }
+
+func fftTablesNew(n int, wf WinKind) *fftTables {
+	s := &fftTables{
 		n:    n,
 		win:  make([]float64, n),
-		re:   make([]float64, n),
-		im:   make([]float64, n),
 		rev:  make([]int, n),
 		cosT: make([]float64, n/2),
 		sinT: make([]float64, n/2),
-		mags: make([]float64, n/2+1),
 	}
 	fillWindow(s.win, wf)
 	bits := 0
@@ -231,13 +269,14 @@ func fftScratchFor(n int, wf WinKind) *fftScratch {
 		s.cosT[i] = math.Cos(ang)
 		s.sinT[i] = math.Sin(ang)
 	}
-	fftCache[fftKey{n, wf}] = s
 	return s
 }
 
 // ComputeFFTMags windows the input (Hann), runs an in-place radix-2 FFT and
 // returns its n/2+1 magnitudes. The returned slice is the scratch's —
-// valid until the next call with the same size. n must be a power of two.
+// valid until the next call with the same size on the page, and the caller's
+// own copy natively, where the meters run on goroutines of their own. n must
+// be a power of two.
 func ComputeFFTMags(input []float32) []float64 {
 	return ComputeFFTMagsWindow(input, sg.WindowHann)
 }
@@ -259,6 +298,14 @@ func ComputeFFTMagsKind(input []float32, wf WinKind) []float64 {
 		return nil
 	}
 	s := fftScratchFor(n, wf)
+	defer s.done()
+	s.magsOf(input)
+	return fftResult(s.mags)
+}
+
+// magsOf transforms input into s and leaves its magnitudes in s.mags.
+func (s *fftScratch) magsOf(input []float32) {
+	n := s.n
 	for i := range n {
 		s.re[s.rev[i]] = float64(input[i]) * s.win[i]
 		s.im[s.rev[i]] = 0
@@ -272,15 +319,14 @@ func ComputeFFTMagsKind(input []float32, wf WinKind) []float64 {
 	for i := 0; i <= n/2; i++ {
 		s.mags[i] = math.Sqrt(s.re[i]*s.re[i] + s.im[i]*s.im[i])
 	}
-	return s.mags
 }
 
 // ComputeFFTMagsPair is ComputeFFTMags of two windows of one length, a and b,
 // in one complex transform rather than two: a goes in as the real part and b
 // as the imaginary, and each one's spectrum comes back out of the result's
 // symmetry, A[k] = (Z[k] + conj Z[n−k])/2 and B[k] = (Z[k] − conj Z[n−k])/2i.
-// Both returned slices are the scratch's, valid until the next call with the
-// same size. A stereo source wants both channels' spectra every frame, and
+// Both returned slices last as ComputeFFTMags's does: on the page until the
+// next call of the same size, natively for good. A stereo source wants both channels' spectra every frame, and
 // asked for them one at a time they cost two transforms; ComputeFFTMags twice
 // also hands back the SAME slice twice, so the first is overwritten by the
 // second unless copied out in between.
@@ -290,6 +336,7 @@ func ComputeFFTMagsPair(a, b []float32) (ma, mb []float64) {
 		return nil, nil
 	}
 	s := fftScratchFor(n, WinHann)
+	defer s.done()
 	if s.mag2 == nil {
 		s.mag2 = make([]float64, n/2+1)
 	}
@@ -306,7 +353,7 @@ func ComputeFFTMagsPair(a, b []float32) (ma, mb []float64) {
 		s.mags[k] = math.Sqrt(ar*ar+ai*ai) / 2
 		s.mag2[k] = math.Sqrt(br*br+bi*bi) / 2
 	}
-	return s.mags, s.mag2
+	return fftResult(s.mags), fftResult(s.mag2)
 }
 
 // transform is the in-place radix-2 butterfly over re and im, which hold the
@@ -353,7 +400,8 @@ func ComputeFFTComplex(input []float32, wf WinKind, re, im []float64) bool {
 	// result in the scratch — so this runs the same one rather than repeating
 	// the butterflies here, where the two copies would drift apart.
 	s := fftScratchFor(n, wf)
-	ComputeFFTMagsKind(input, wf)
+	defer s.done()
+	s.magsOf(input)
 	copy(re, s.re[:n/2+1])
 	copy(im, s.im[:n/2+1])
 	return true
@@ -378,6 +426,7 @@ func InverseFFTReal(re, im []float64, n int, dst []float64) bool {
 		return false
 	}
 	s := fftScratchFor(n, WinRectangular)
+	defer s.done()
 	// conj(X), mirrored to full length, bit-reversed into place.
 	for i := range n {
 		var xr, xi float64
