@@ -1,0 +1,213 @@
+// Package shader reads the full-screen fragment shaders the rack draws as
+// a model: its own format, ISF (https://github.com/mrRay/ISF_Spec) and
+// Shadertoy's. Each is turned into GLSL ES 3.00 passes with one set of
+// uniforms (Prelude), and pkg/shaderdraw draws them on WebGL 2 or GL ES 3.
+package shader
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"path"
+	"strings"
+)
+
+// Format is the dialect a shader was written in.
+type Format int
+
+// The formats.
+const (
+	FormatNative    Format = iota // chaosrack's own, GLSL ES 3.00 with an ISF style header
+	FormatISF                     // ISF, a JSON header and GLSL 1.x or 3.x
+	FormatShadertoy               // mainImage, alone or as Shadertoy's JSON export
+)
+
+func (f Format) String() string {
+	switch f {
+	case FormatISF:
+		return "ISF"
+	case FormatShadertoy:
+		return "Shadertoy"
+	}
+	return "chaosrack"
+}
+
+// ControlKind is what a control's value is.
+type ControlKind int
+
+// The kinds of control.
+const (
+	ControlFloat  ControlKind = iota
+	ControlBool               // on or off
+	ControlChoice             // one of Choices, its value the matching Values entry
+	ControlColor              // an RGBA color
+	ControlPoint              // a 2-D point, which takes two knobs
+	ControlEvent              // true for one frame
+)
+
+func (k ControlKind) String() string {
+	return [...]string{"float", "bool", "choice", "color", "point", "event"}[k]
+}
+
+// Control is one of a shader's controls: a uniform the rack sets from a knob.
+type Control struct {
+	Name    string // the uniform
+	Label   string
+	Kind    ControlKind
+	Min     float64
+	Max     float64
+	Default float64
+	// Choices and Values are a choice's names and the ints its uniform
+	// takes for them.
+	Choices []string
+	Values  []int
+	// Color is a color's default, Point a point's, with PointMin and
+	// PointMax its range.
+	Color              [4]float64
+	Point              [2]float64
+	PointMin, PointMax [2]float64
+}
+
+// Texture is what a sampler a shader reads is bound to.
+type Texture int
+
+// The textures the rack can bind to a sampler.
+const (
+	TextureNone       Texture = iota // black
+	TextureBuffer                    // a pass's target, by Binding.Buffer
+	TextureSound                     // 512 by 2: the spectrum in row 0, the waveform in row 1
+	TextureWave                      // 512 by 1, the waveform in red
+	TextureSpectrum                  // 512 by 1: raw, juiced and smooth spectrum and the waveform
+	TextureHistory                   // 256 by 128, the spectrum over the last frames, newest at the top
+	TextureLevelTrail                // 256 by 1, the levels over the last frames, newest at x 0
+	TextureLastFrame                 // the last frame the shader drew
+)
+
+func (t Texture) String() string {
+	return [...]string{"black", "buffer", "sound", "wave", "spectrum", "history", "level trail", "last frame"}[t]
+}
+
+// FixedBindings are the samplers Prelude declares for every shader and
+// what they are bound to.
+var FixedBindings = []Binding{
+	{Uniform: "soundTexture", Texture: TextureSound, Channel: -1},
+	{Uniform: "soundSpectrum", Texture: TextureSpectrum, Channel: -1},
+	{Uniform: "soundLevelTrail", Texture: TextureLevelTrail, Channel: -1},
+	{Uniform: "soundHistory", Texture: TextureHistory, Channel: -1},
+	{Uniform: "rackLastFrame", Texture: TextureLastFrame, Channel: -1},
+}
+
+// Binding binds a sampler uniform to a texture.
+type Binding struct {
+	Uniform string
+	Texture Texture
+	Buffer  string // the buffer, for TextureBuffer
+	// Channel, 0 to 3, is the iChannelResolution entry a Shadertoy
+	// channel reports its size in, and -1 for any other sampler.
+	Channel int
+}
+
+// Buffer is a pass's target: a texture the passes after it, or the next
+// frame's, read.
+type Buffer struct {
+	Name       string
+	Persistent bool // kept from frame to frame, not cleared
+	Float      bool // 16 bit float channels where the GPU has them
+	// Width and Height are ISF size expressions over $WIDTH and $HEIGHT
+	// and the float controls, "" for the frame's size.
+	Width, Height string
+}
+
+// Pass is one draw of a full-screen fragment shader.
+type Pass struct {
+	Name     string
+	Fragment string // GLSL ES 3.00
+	Target   string // the buffer drawn into, "" for none
+	Index    int    // ISF's PASSINDEX
+	Bindings []Binding
+	// Sources names each source string number the compiler reports an
+	// error at (the n in "ERROR: n:line"), for ErrorLines.
+	Sources map[int]string
+}
+
+// Program is a shader made ready to draw: its passes in order, the last
+// one drawn to the frame.
+type Program struct {
+	Name        string
+	Format      Format
+	Description string
+	Credit      string
+	Controls    []Control
+	Buffers     []Buffer
+	Passes      []Pass
+	// Notes say what was not taken in as written: a feature the rack does
+	// not have, and what it does instead.
+	Notes []string
+}
+
+// ErrNotShader is a file none of the formats reads.
+var ErrNotShader = errors.New("not a shader: no ISF or chaosrack header, no mainImage and no Shadertoy export")
+
+// Extensions are the file extensions Parse reads.
+var Extensions = []string{".fs", ".frag", ".glsl", ".isf", ".json"}
+
+// Known reports whether name has one of Extensions.
+func Known(name string) bool {
+	ext := strings.ToLower(path.Ext(name))
+	for _, e := range Extensions {
+		if e == ext {
+			return true
+		}
+	}
+	return false
+}
+
+// Parse reads a shader, whose file is called name, in whichever format it
+// is written in.
+func Parse(name string, src []byte) (*Program, error) {
+	src = bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n"))
+	text := string(src)
+	base := strings.TrimSuffix(path.Base(name), path.Ext(name))
+	var p *Program
+	var err error
+	switch {
+	case strings.HasPrefix(strings.TrimSpace(text), "{"):
+		p, err = parseShadertoyJSON(name, src)
+	default:
+		hdr, body, ok, herr := splitHeader(text)
+		switch {
+		case herr != nil:
+			return nil, fmt.Errorf("%s: %w", name, herr)
+		case ok && hdr.native():
+			p = parseNative(name, hdr, body)
+		case ok:
+			p = parseISF(name, hdr, body)
+		case strings.Contains(text, "mainImage"):
+			p = parseShadertoy(name, text)
+		default:
+			return nil, fmt.Errorf("%s: %w", name, ErrNotShader)
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	if p.Name == "" {
+		p.Name = base
+	}
+	return p, nil
+}
+
+// controlUniform is the declaration of a control's uniform.
+func controlUniform(c Control) string {
+	switch c.Kind {
+	case ControlBool, ControlEvent:
+		return "uniform bool " + c.Name + ";"
+	case ControlChoice:
+		return "uniform int " + c.Name + ";"
+	case ControlColor:
+		return "uniform vec4 " + c.Name + ";"
+	case ControlPoint:
+		return "uniform vec2 " + c.Name + ";"
+	}
+	return "uniform float " + c.Name + ";"
+}

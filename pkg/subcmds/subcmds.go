@@ -40,7 +40,7 @@ type Dialer struct {
 
 // Commands are ctl, rack, render, models, scene, manual and mem, built fresh.
 func Commands(d Dialer) []*cobra.Command {
-	cmds := []*cobra.Command{newCtlCmd(d), newRackCmd(d), newRenderCmd(), newModelsCmd(), newSceneCmd(), newManualCmd(d), newMemCmd(d)}
+	cmds := []*cobra.Command{newCtlCmd(d), newRackCmd(d), newRenderCmd(), newModelsCmd(), newSceneCmd(), newShaderCmd(), newManualCmd(d), newMemCmd(d)}
 	for _, c := range cmds {
 		run := c.RunE
 		c.RunE = func(cmd *cobra.Command, args []string) error {

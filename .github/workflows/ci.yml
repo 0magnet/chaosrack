@@ -16,7 +16,7 @@ jobs:
           go-version: stable
       # The headers of Gio's X11 and Wayland window, which the gio module
       # (chaosrack-gio, cgo only) builds against below.
-      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
+      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols glslang-tools
       # Native tests cover the untagged pure logic (LED formatting, pitch
       # mapping, pose decomposition, splines, equation parser).
       - run: go test ./...
@@ -75,7 +75,7 @@ jobs:
       - run: make lint
       # make lint leaves out the Gio window, which needs the gio tag. Again
       # with the tag, natively with cgo and Gio's headers, and for js/wasm.
-      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
+      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols glslang-tools
       - run: make lint CGO=1 TAGS=gio
       # The README's generated regions are built from the app's own catalog,
       # model descriptions and module tooltips. Nothing checked they still
