@@ -19,6 +19,8 @@ package server
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -96,6 +98,7 @@ func TabRackFlags(fs *pflag.FlagSet) {
 func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
+	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json) for the Shader model to start on; docs/shaders.md")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -128,6 +131,9 @@ func Panel(ctx context.Context) error {
 			return err
 		}
 		r.SetAudioSource(audioSource)
+		if err := shaderStart(r); err != nil {
+			return err
+		}
 		go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
 		// The rack is heard on this machine's speakers once a generator is
 		// switched on, and is silent again when the panel goes.
@@ -170,3 +176,31 @@ func Panel(ctx context.Context) error {
 
 // Serve is `chaosrack serve`.
 func Serve() *cobra.Command { return runCmd }
+
+// rackShader is --shader: a shader file the rack starts on, its path made
+// absolute so a new window's tab finds it from wherever it starts.
+var rackShader shaderPath
+
+type shaderPath string
+
+func (p *shaderPath) String() string { return string(*p) }
+
+func (p *shaderPath) Set(s string) error {
+	abs, err := filepath.Abs(s)
+	*p = shaderPath(abs)
+	return err
+}
+
+func (p *shaderPath) Type() string { return "file" }
+
+// shaderStart puts --shader's file up on r's Shader model.
+func shaderStart(r *rackhost.Rack) error {
+	if rackShader == "" {
+		return nil
+	}
+	src, err := os.ReadFile(string(rackShader))
+	if err != nil {
+		return err
+	}
+	return r.ShaderLoad(filepath.Base(string(rackShader)), src)
+}

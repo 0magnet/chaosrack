@@ -65,6 +65,7 @@ func init() {
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
 	runCmd.Flags().StringVar(&sceneFile, "scene", "", "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at "+sceneURL+" (docs/scenes.md)")
+	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
 }
 
@@ -87,6 +88,7 @@ Optional flags give the page access to this machine:
   --shell      run a real shell in the page's terminal and desk
   --fs         read and write local files, limited to --fs-root if given
   --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm
+  --shader     start the Shader model on a shader file (docs/shaders.md)
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
 page by its name: localhost, 127.0.0.0/8, ::1, or one given with --host.
@@ -285,6 +287,7 @@ panel), ctl and rack reach it.`,
 		mountRackLink(r1)
 		mountPairing(ctx)
 		mountScene(r1)
+		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
 
@@ -296,6 +299,9 @@ panel), ctl and rack reach it.`,
 		}
 		if streamSource != "" {
 			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
+		}
+		if shaderFile != "" {
+			fmt.Printf("  Shader:      http://%s%s\n", at, shaderURL())
 		}
 		if sceneFile != "" {
 			fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)

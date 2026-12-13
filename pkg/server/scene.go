@@ -4,7 +4,9 @@ package server
 
 import (
 	"net/http"
+	"net/url"
 	"os"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
@@ -29,5 +31,28 @@ func mountScene(r *gin.Engine) {
 		}
 		c.Header("Cache-Control", "no-store")
 		c.Data(http.StatusOK, "application/wasm", b)
+	})
+}
+
+// shaderFile is --shader: a shader the page's Shader model starts on,
+// served at /shader/ under its own name, read fresh each time.
+var shaderFile string
+
+// shaderURL is the page that plays --shader.
+func shaderURL() string { return "/?shader=/shader/" + url.PathEscape(filepath.Base(shaderFile)) }
+
+// mountShader serves --shader at /shader/NAME.
+func mountShader(r *gin.Engine) {
+	if shaderFile == "" {
+		return
+	}
+	r.GET("/shader/:name", func(c *gin.Context) {
+		b, err := os.ReadFile(shaderFile) //nolint:gosec // the file the operator named with --shader
+		if err != nil {
+			c.String(http.StatusNotFound, err.Error())
+			return
+		}
+		c.Header("Cache-Control", "no-store")
+		c.Data(http.StatusOK, "text/plain; charset=utf-8", b)
 	})
 }
