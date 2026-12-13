@@ -21,6 +21,28 @@ const shadertoyWrapper = `void main() {
 // them, so the line goes.
 var shadertoyUniformDecl = regexp.MustCompile(`(?m)^[ \t]*uniform\s+\w+\s+(iResolution|iTime|iGlobalTime|iTimeDelta|iFrame|iFrameRate|iMouse|iDate|iSampleRate|iChannelTime|iChannelResolution|iChannel[0-3])\b[^;]*;`)
 
+// vscodeDirective is a line of the VS Code Shadertoy extension's own, such
+// as #iChannel0 "file://song.mp3" or #include, which GLSL does not take.
+var vscodeDirective = regexp.MustCompile(`(?m)^[ \t]*#(iChannel\d|iKeyboard|iUniform|iVertex|iFirstPersonControls|StrictCompatibility|include)\b[^\n]*`)
+
+// shadertoyLegacy is a Shadertoy shader from before mainImage: a main that
+// writes gl_FragColor.
+var shadertoyLegacy = regexp.MustCompile(`\b(iResolution|iGlobalTime|iTime|iMouse)\b`)
+
+// vscodeDirectives blanks the VS Code extension's lines, keeping line
+// numbers, and notes what each asked for.
+func vscodeDirectives(code string, notes *[]string) string {
+	return vscodeDirective.ReplaceAllStringFunc(code, func(line string) string {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#include") {
+			*notes = append(*notes, line+" is not read: paste the file in")
+		} else if strings.HasPrefix(line, "#iChannel") {
+			*notes = append(*notes, line+" is not loaded: the channel hears the rack's sound")
+		}
+		return ""
+	})
+}
+
 // shadertoyChannels are the four channel samplers.
 var shadertoyChannels = []string{"iChannel0", "iChannel1", "iChannel2", "iChannel3"}
 
@@ -42,6 +64,12 @@ func parseShadertoy(name, code string) *Program {
 		bs = append(bs, Binding{Uniform: ch, Texture: TextureSound, Channel: i})
 	}
 	p.Notes = append(p.Notes, "iChannel0 to 3 are the rack's sound, as Shadertoy's audio input")
+	code = vscodeDirectives(code, &p.Notes)
+	// GLSL 1.x names: a main of its own, as Shadertoy once took, or
+	// texture2D, which the VS Code extension takes.
+	for _, r := range isfRewrites {
+		code = r.from.ReplaceAllString(code, r.to)
+	}
 	p.Passes = []Pass{{Name: "image", Fragment: shadertoyClean(code), Bindings: bs}}
 	shadertoyFinish(p, name, nil)
 	return p
@@ -62,7 +90,10 @@ func shadertoyFinish(p *Program, name string, common *string) {
 			parts = append(parts, linePart{sourceCommon, *common})
 			ps.Sources[sourceCommon] = name + " common"
 		}
-		parts = append(parts, linePart{sourceBody, ps.Fragment}, linePart{sourceWrapper, shadertoyWrapper})
+		parts = append(parts, linePart{sourceBody, ps.Fragment})
+		if strings.Contains(ps.Fragment, "mainImage") {
+			parts = append(parts, linePart{sourceWrapper, shadertoyWrapper})
+		}
 		ps.Fragment = assemble(pre, parts...)
 	}
 }

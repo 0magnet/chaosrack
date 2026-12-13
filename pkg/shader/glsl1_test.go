@@ -38,3 +38,38 @@ func TestGLSL1GlobalsMoveIntoMainKeepingLines(t *testing.T) {
 		t.Errorf("the value stayed where it was:\n%s", got)
 	}
 }
+
+func TestShadertoyTakesTheVSCodeExtensionsFiles(t *testing.T) {
+	src := "#iChannel0 \"file://song.mp3\"\nuniform vec2 iResolution;\nvoid main() {\n\tgl_FragColor = texture2D(iChannel0, gl_FragCoord.xy / iResolution.xy);\n}\n"
+	p, err := Parse("old.glsl", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Format != FormatShadertoy || len(p.Passes) != 1 {
+		t.Fatalf("read as %v with %d passes", p.Format, len(p.Passes))
+	}
+	f := p.Passes[0].Fragment
+	if strings.Contains(f, "#iChannel0") || strings.Contains(f, "mainImage(c") || !strings.Contains(f, "rackFragColor = texture(iChannel0") {
+		t.Errorf("not turned into a main of its own:\n%s", f)
+	}
+	if !strings.Contains(strings.Join(p.Notes, "\n"), `#iChannel0 "file://song.mp3" is not loaded`) {
+		t.Errorf("notes %q", p.Notes)
+	}
+	checkCompiles(t, p)
+}
+
+// checkCompiles compiles p's passes where glslangValidator is installed.
+func checkCompiles(t *testing.T, p *Program) {
+	t.Helper()
+	g := Validator()
+	if g == "" {
+		return
+	}
+	errs, err := Check(p, g)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range errs {
+		t.Error(e)
+	}
+}

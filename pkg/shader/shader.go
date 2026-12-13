@@ -182,7 +182,7 @@ func Parse(name string, src []byte) (*Program, error) {
 			p = parseNative(name, hdr, body)
 		case ok:
 			p = parseISF(name, hdr, body)
-		case strings.Contains(text, "mainImage"):
+		case strings.Contains(text, "mainImage") || (strings.Contains(text, "void main") && shadertoyLegacy.MatchString(text)):
 			p = parseShadertoy(name, text)
 		default:
 			return nil, fmt.Errorf("%s: %w", name, ErrNotShader)
