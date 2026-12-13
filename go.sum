@@ -19,8 +19,8 @@ github.com/0magnet/desk v0.0.3-0.20261212210734-297cbf01bb51 h1:OJQZokBsehKkChCe
 github.com/0magnet/desk v0.0.3-0.20261212210734-297cbf01bb51/go.mod h1:79D7AG6U8xqPBB0xgvP2FfuYUzsFp9nKlQ9Zn1V0zMQ=
 github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c h1:U5r0H9dicuh/ZinJsb6iZ/b7Dpy+5logPNBhLMsFqtI=
 github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c/go.mod h1:GdPo3BMhqlZ9iSnamcRn7YLtDjhyqJS5rXIciXrJyYg=
-github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8 h1:AnlYdvfgwb36i6qDaUtHIazQdFvplVg+Bxz8N3mfoLY=
-github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8/go.mod h1:s6Jv+G7IJtoOBtTnLLxtwyECQne5UPUCgu194IcM9L4=
+github.com/0magnet/gio v0.10.4-0.20261213233912-5fc821c97a10 h1:tuDzF7S5NvR1+0rgvd2TChls/CSQ0nsyCT5A5q5qVHo=
+github.com/0magnet/gio v0.10.4-0.20261213233912-5fc821c97a10/go.mod h1:s6Jv+G7IJtoOBtTnLLxtwyECQne5UPUCgu194IcM9L4=
 github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5 h1:THiA0zoa+4TaVmUEzDdUX2hkRiNSR6OYwwXE5k1LwcA=
 github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5/go.mod h1:sQptvwbxHyRamiowc3QuNleMRWr3HlKepEKUOCcha6M=
 github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb h1:JAp38Yr7DXoyTVko9hDhBIJDpNZWRiVkp66vGLbYHCI=

@@ -9,7 +9,7 @@ require (
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
 	github.com/0magnet/desk v0.0.3-0.20261212210734-297cbf01bb51
 	github.com/0magnet/desk/panes v0.0.1-0.20261212210300-2f4c2ce86b1c
-	github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8
+	github.com/0magnet/gio v0.10.4-0.20261213233912-5fc821c97a10
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
 	github.com/0magnet/progterm v0.0.0-20261213202118-f450de6f234f

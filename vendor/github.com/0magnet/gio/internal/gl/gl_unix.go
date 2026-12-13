@@ -1239,7 +1239,10 @@ func (f *Functions) RenderbufferStorage(target, internalformat Enum, width, heig
 
 func (f *Functions) ShaderSource(s Shader, src string) {
 	strlen := C.GLint(len(src))
-	pstr := unsafe.StringData(src)
+	// A copy in C memory: &pstr would be a Go pointer to a Go pointer,
+	// which cgo refuses for a source built at run time.
+	pstr := C.CString(src)
+	defer C.free(unsafe.Pointer(pstr))
 	C.glShaderSource(f.glShaderSource, C.GLuint(s.V), 1, (**C.GLchar)(unsafe.Pointer(&pstr)), &strlen)
 }
 
