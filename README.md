@@ -124,6 +124,10 @@ chaosrack x11 start        # the rack in a native window on X11
 Or without installing: `go run github.com/0magnet/chaosrack@main serve --audio`.
 `chaosrack` with no command prints its help.
 
+Prebuilt binaries are in the [rolling release](https://github.com/0magnet/chaosrack/releases/latest):
+`chaosrack-<os>-<arch>` is the pure Go build, and `chaosrack-gio-<os>-<arch>`
+(Linux and macOS) is built with the `gio` tag. The macOS gio builds are untested.
+
 `chaosrack x11 start` and `chaosrack gio start` open the rack in a native
 window. Each window is a terminal running
 [websh](https://github.com/0magnet/websh) in the process, the shell the page

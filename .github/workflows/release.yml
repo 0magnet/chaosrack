@@ -17,30 +17,26 @@ concurrency:
   group: release
   cancel-in-progress: true
 
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
-  release:
+  # The pure Go build, cross compiled for every platform: one binary each.
+  pure:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ env.SHA }}
       - uses: actions/setup-go@v6
         with:
           go-version: stable
       - name: add the wasm builds
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          mine="chaosrack-wasm-$(git rev-parse --short=12 HEAD).tar.gz"
-          gh release download wasm -p "$mine" -O wasm.tar.gz || gh release download wasm -p chaosrack-wasm.tar.gz -O wasm.tar.gz
-          tar -xzf wasm.tar.gz -C assets
-          rm wasm.tar.gz
+        run: sh scripts/release-wasm.sh
       - name: build
-        env:
-          NAME: chaosrack
-          PKG: .
         run: |
           set -eu
           mkdir -p dist stage
@@ -49,25 +45,93 @@ jobs:
             os=${t%/*} arch=${t#*/} ext=
             [ "$os" = windows ] && ext=.exe
             rm -rf stage/*
-            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "stage/$NAME$ext" "$PKG"
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "stage/chaosrack$ext" .
             [ -n "$extra" ] && cp $extra stage/
             if [ "$os" = windows ]; then
-              (cd stage && zip -q -r "../dist/$NAME-$os-$arch.zip" .)
+              (cd stage && zip -q -r "../dist/chaosrack-$os-$arch.zip" .)
             else
-              tar -czf "dist/$NAME-$os-$arch.tar.gz" -C stage .
+              tar -czf "dist/chaosrack-$os-$arch.tar.gz" -C stage .
             fi
           done
-          (cd dist && sha256sum * > checksums.txt)
           ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-pure
+          path: dist/
+
+  # The build with the gio tag and cgo: the pure build plus chaosrack gio,
+  # built natively on each platform. gioterm is unix only, so there is no
+  # Windows one.
+  gio:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: amd64, runner: ubuntu-latest }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: darwin, arch: arm64, runner: macos-latest }
+          - { os: darwin, arch: amd64, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
+      - name: add the wasm builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/release-wasm.sh
+      - name: build
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          set -eu
+          test "$(go env GOOS)/$(go env GOARCH)" = "${{ matrix.os }}/${{ matrix.arch }}"
+          mkdir -p dist stage
+          go build -tags gio -trimpath -ldflags="-s -w" -o stage/chaosrack .
+          file stage/chaosrack
+          ./stage/chaosrack gio --help
+          extra=$(ls README.md LICENSE* 2>/dev/null || true)
+          [ -n "$extra" ] && cp $extra stage/
+          tar -czf "dist/chaosrack-gio-${{ matrix.os }}-${{ matrix.arch }}.tar.gz" -C stage .
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-gio-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+
+  publish:
+    needs: [pure, gio]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          sha=$(git rev-parse HEAD)
-          git tag -f rolling "$sha"
+          (cd dist && sha256sum * > checksums.txt)
+          ls -l dist
+          git tag -f rolling "$SHA"
           git push -f origin refs/tags/rolling
-          notes="Built from main at $sha. Each push to main replaces these binaries."
+          notes="Built from main at $SHA. Each push to main replaces these files.
+
+          chaosrack-<os>-<arch> is the pure Go build. chaosrack-gio-<os>-<arch> is built with the gio tag and cgo: the same program plus chaosrack gio, the window drawn with Gio. Each archive holds one binary named chaosrack.
+
+          The macOS gio builds are built here but untested. There is no Windows gio build yet: the Gio terminal (progterm's gioterm) is unix only."
+          notes=$(printf '%s\n' "$notes" | sed 's/^ *//')
           if gh release view rolling >/dev/null 2>&1; then
             gh release edit rolling --notes "$notes" --latest
           else
