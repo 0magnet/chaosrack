@@ -99,3 +99,31 @@ func TestTheLyapunovReadout(t *testing.T) {
 		t.Errorf("a globe's verdict is %q", got)
 	}
 }
+
+// Fore's display is in Zoom's cell, outside the box of Fore's own knob: the
+// page names it, and it follows Fore.
+func TestForesDisplayFollowsFore(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "model-fore", "-0.985")
+	ro, ok := r.reads["model-fore"]
+	if !ok {
+		t.Fatal("Fore has no display")
+	}
+	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "-0.985" {
+		t.Errorf("Fore's display says %q", got)
+	}
+}
+
+// A selector caught on its empty option ("off") still has its display: it
+// reads the option's label, and follows the selector.
+func TestASelectorOffStillHasItsDisplay(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "bg-visual", "spectrogram")
+	ro, ok := r.reads["bg-visual"]
+	if !ok {
+		t.Fatal("Behind has no display")
+	}
+	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "spectrogram" {
+		t.Errorf("Behind's display says %q", got)
+	}
+}

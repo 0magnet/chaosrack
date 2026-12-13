@@ -11,14 +11,15 @@ import (
 
 // A switch on the page is a checkbox drawn as a toggle (panel.css .sw): a
 // track 36 by 19 CSS pixels, dark when off and green when on, and a thumb
-// 16 by 15 in its ::before that sits at its left or slides to its right.
+// 16 by 15 in its ::before, 18 by 17 with its border, placed 1 or 18 in from
+// the track's padding edge and so 2 or 19 from its outer edge, 2 down.
 // The capture sees the track as it was and no thumb, so the native rack
 // draws both from the switch's value.
 const (
 	toggleW, toggleH           = 36.0, 19.0
-	toggleThumbW, toggleThumbH = 16.0, 15.0
-	toggleThumbOff             = 1.0
-	toggleThumbOn              = 18.0
+	toggleThumbW, toggleThumbH = 18.0, 17.0
+	toggleThumbOff             = 2.0
+	toggleThumbOn              = 19.0
 )
 
 // The toggle's colors as panel.css paints them, top to bottom, off and on.

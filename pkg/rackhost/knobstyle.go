@@ -1,6 +1,10 @@
 package rackhost
 
-import "github.com/0magnet/chaosrack/pkg/attractor"
+import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
 
 // The Style module's KNOB, natively: the knobs' bodies, borders and pointers
 // in the setting's colors (attractor.KnobStyles), as the page restyles its
@@ -75,4 +79,30 @@ func (r *Rack) recolor(i, fill, border int) {
 	r.pic.Gen++
 	r.pic.Items[i] = &it
 	r.changed[i] = r.pic.Gen
+}
+
+// findCaps ties each letter on a knob's cap (rackpic.Item.TextTurn) to the
+// pointer it turns with, the one whose middle is the letter's, so point
+// turns them both. Called with r.mu held, once a bank is put up.
+func (r *Rack) findCaps() {
+	r.caps = map[int][]int{}
+	var ptrs []int
+	for i, it := range r.pic.Items {
+		if it.Pointer() {
+			ptrs = append(ptrs, i)
+		}
+	}
+	for i, it := range r.pic.Items {
+		if it == nil || it.TextTurn == nil {
+			continue
+		}
+		cx, cy := it.X+it.W/2, it.Y+it.H/2
+		for _, p := range ptrs {
+			pt := r.pic.Items[p]
+			if math.Abs(pt.X+pt.W/2-cx) < 1.5 && math.Abs(pt.Y+pt.H/2-cy) < 1.5 {
+				r.caps[p] = append(r.caps[p], i)
+				break
+			}
+		}
+	}
 }

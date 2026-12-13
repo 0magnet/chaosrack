@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -25,6 +26,7 @@ func (r *Rack) colorKnobFollow(c *racktui.Control) {
 	hue, level := r.number(base+"-hue"), r.number(base+"-lvl")
 	dialed, pure := knobRGB(attractor.KnobColor(hue, level)), knobRGB(attractor.KnobColor(hue, 50))
 	swatch, dial := "swatch "+strings.TrimPrefix(base, "ck-"), "cklevel "+base
+	hex, hexText := "hex "+strings.TrimPrefix(base, "ck-"), fmt.Sprintf("%06X", dialed)
 	for i, it := range r.pic.Items {
 		if it == nil {
 			continue
@@ -34,6 +36,8 @@ func (r *Rack) colorKnobFollow(c *racktui.Control) {
 			n := *it
 			n.Fill = &dialed
 			r.setItemAlways(i, &n)
+		case it.Mark == hex && it.Text != hexText:
+			r.write(i, hexText)
 		case it.Mark == dial && len(it.Conic) >= 5 && it.Conic[3] != float64(pure):
 			n := *it
 			n.Conic = slices.Clone(it.Conic)

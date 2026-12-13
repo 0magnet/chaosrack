@@ -7,6 +7,7 @@ import (
 	"image/draw"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -57,6 +58,10 @@ type pageKnobKey struct {
 	scale        float64
 	fill, border int
 	cap          bool // a small disc, shaded as a cap (capRound)
+	step         bool // a cell's step knob (stepKnobRound)
+	// phaseX, phaseY are how far right and down of the sprite's middle the
+	// disc's middle is, under a pixel (panelatlas.Round.Draw).
+	phaseX, phaseY float64
 }
 
 // pageOn reports whether the canvas draws the page's picture.
@@ -81,6 +86,13 @@ func (c *Canvas) deviceToPage(x, y float64) (float64, float64) {
 // past its box, as the page lets a word overflow.
 func (c *Canvas) pageItemRect(it *rackpic.Item) image.Rectangle {
 	r := c.pageToDevice(it.X, it.Y, it.W, it.H)
+	if pad := c.pageGlowPad(it); pad > 0 {
+		r = r.Inset(-pad)
+	}
+	if it.TextTurn != nil {
+		// A turning letter reaches past its box at other angles.
+		r = r.Inset(-int(math.Ceil(0.3*max(it.W, it.H)*c.scale)) - 1)
+	}
 	if it.Text != "" && it.Vertical == 0 {
 		slack := int(float64(len(it.Text)) * 4 * c.scale)
 		r.Min.X -= slack
@@ -344,6 +356,10 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 	if c.pageToggle(item, r, clip) {
 		return
 	}
+	if strings.HasPrefix(it.Mark, "swatch ") && it.Fill != nil {
+		c.pageColorInput(it, r, clip)
+		return
+	}
 	styled := pageBoxStyled(it)
 	if styled {
 		c.pageBox(it, r, clip)
@@ -353,10 +369,13 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 		case it.Round != 0 && it.W >= pageCapAtLeast:
 			c.pageKnob(it, r, clip)
 		case it.Round != 0:
-			disc(c.Image, r, rackpic.RGB(*it.Fill), clip)
+			c.pageDisc(it, clip)
 		default:
 			fill(c.Image, r.Intersect(clip), rackpic.RGB(*it.Fill))
 		}
+	}
+	if len(it.Stripes) > 0 {
+		c.pageStripes(it, r, clip)
 	}
 	if len(it.Ticks) > 0 {
 		c.pageTicks(it, r, clip)
@@ -550,28 +569,41 @@ func (c *Canvas) pageKnob(it *rackpic.Item, r, clip image.Rectangle) {
 	// A small disc that is not a knob's body color is a cap: a stepknob's
 	// body or a knob's fine disc.
 	k.cap = it.W < pageKnobAtLeast && k.fill != pageKnobBody
-	s, ok := c.knobs[k]
-	if !ok {
-		var err error
-		round := knobRound
-		if k.cap {
-			round = capRound
-		}
-		if s, err = round(k, it.W, c.scale); err != nil {
-			s = knobSprite(k)
-		}
-		if c.knobs == nil {
-			c.knobs = map[pageKnobKey]*image.RGBA{}
-		}
-		c.knobs[k] = s
+	k.step = it.Mark == "stepknob"
+	// The sprite is centered on the knob, with its shadow round it, to an
+	// eighth of a pixel: rounded to whole pixels, a knob stood half a pixel
+	// left of the LEDs round it and covered them on that side.
+	cx, cy := c.pageCenter(it)
+	s := c.knobSpriteAt(k, it.W)
+	at, px, py := spritePlace(cx, cy, s.Rect.Dx())
+	if px != 0 || py != 0 {
+		k.phaseX, k.phaseY = px, py
+		s = c.knobSpriteAt(k, it.W)
 	}
-	// The sprite is centered on the knob, with its shadow round it.
-	at := image.Pt(floorHalf(r.Min.X+r.Max.X-s.Rect.Dx()), floorHalf(r.Min.Y+r.Max.Y-s.Rect.Dy()))
-	vis := s.Rect.Add(at).Intersect(clip).Intersect(c.Image.Rect)
-	if vis.Empty() {
-		return
+	c.spriteDraw(s, at, clip)
+}
+
+// knobSpriteAt is k's sprite, d page pixels across, drawn once and kept.
+func (c *Canvas) knobSpriteAt(k pageKnobKey, d float64) *image.RGBA {
+	if s, ok := c.knobs[k]; ok {
+		return s
 	}
-	draw.Draw(c.Image, vis, s, vis.Min.Sub(at), draw.Over)
+	round := knobRound
+	switch {
+	case k.step:
+		round = stepKnobRound
+	case k.cap:
+		round = capRound
+	}
+	s, err := round(k, d, c.scale)
+	if err != nil {
+		s = knobSprite(k)
+	}
+	if c.knobs == nil {
+		c.knobs = map[pageKnobKey]*image.RGBA{}
+	}
+	c.knobs[k] = s
+	return s
 }
 
 // knobRound is a knob's body as the page's style paints it (panel.css
@@ -593,7 +625,7 @@ func knobRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
 		BackgroundImage: fmt.Sprintf("radial-gradient(circle at 35%% 28%%, rgb(%d, %d, %d), rgb(%d, %d, %d) 68%%, rgb(%d, %d, %d))",
 			lit(body.R), lit(body.G), lit(body.B), body.R, body.G, body.B, dark(body.R), dark(body.G), dark(body.B)),
 		BoxShadow: "rgb(0, 0, 0) 0px 1px 2px 0px, rgb(154, 154, 154) 0px 1px 1px 0px inset, rgb(0, 0, 0) 0px -2px 3px 0px inset",
-	}.Draw(scale, 0, 0)
+	}.Draw(scale, k.phaseX, k.phaseY)
 }
 
 // pageKnobBody is the page's knob body color (panel.css .knob), which a
@@ -618,7 +650,7 @@ func capRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
 		b := rackpic.RGB(k.border)
 		round.Border, round.BorderColor = 1, fmt.Sprintf("rgb(%d, %d, %d)", b.R, b.G, b.B)
 	}
-	return round.Draw(scale, 0, 0)
+	return round.Draw(scale, k.phaseX, k.phaseY)
 }
 
 // knobSprite is a shaded disc filling k.w by k.h, its edge blended.
@@ -757,15 +789,41 @@ func (c *Canvas) pageKnobItem(x, y float64) int {
 // pixels: a knob's shadow and the blended edge of a ring.
 func (c *Canvas) pageShadowPad() int { return int(math.Ceil(4*c.scale)) + 1 }
 
-// floorHalf is v/2 rounded down, so a sprite half off the top of the image
-// is placed as it is with all of it in view.
-func floorHalf(v int) int { return v >> 1 }
-
 // pageItemCap reports whether item it is the cap at the middle of pointer
-// p: a disc inside its box and well under its size, as .knob-fine is, and
-// not a stack's inner knob, which the page puts over the ring's pointer.
+// p: a knob's fine cap (the capture marks .knob-fine "fine" or "finenone")
+// inside its box, never a stack's inner knob, which the page puts over
+// the ring's pointer and is about the same size.
 func pageItemCap(it, p *rackpic.Item) bool {
 	const slack = 0.5
-	return it.Round != 0 && it.W <= 0.6*p.W &&
+	return (it.Mark == "fine" || it.Mark == "finenone") && it.Round != 0 && it.W <= 0.6*p.W &&
 		it.X >= p.X-slack && it.Y >= p.Y-slack && it.X+it.W <= p.X+p.W+slack && it.Y+it.H <= p.Y+p.H+slack
+}
+
+// stepKnobRound is a cell's step knob as the page draws it (panel.css
+// .stepknob), its shadows scaled from its 15 CSS pixels to d.
+func stepKnobRound(k pageKnobKey, d, scale float64) (*image.RGBA, error) {
+	u := d / 15
+	round := panelatlas.Round{
+		Diameter:        d,
+		BackgroundImage: "radial-gradient(circle at 38% 32%, rgb(122, 130, 138), rgb(58, 65, 72) 55%, rgb(28, 33, 38))",
+		BoxShadow: fmt.Sprintf("rgba(0, 0, 0, 0.8) 0px %gpx %gpx 0px, rgba(0, 0, 0, 0.6) 0px 0px 0px %gpx inset",
+			u, 2*u, u),
+	}
+	return round.Draw(scale, k.phaseX, k.phaseY)
+}
+
+// pageColorInput draws a color input as Chrome does (html.css): its box,
+// the color in its swatch inside the wrapper's padding of 4px by 2px, with
+// a 1px #777 border round it.
+func (c *Canvas) pageColorInput(it *rackpic.Item, r, clip image.Rectangle) {
+	box := *it
+	ground := 0x111111
+	box.Fill = &ground
+	c.pageBox(&box, r, clip)
+	u := it.W / 34 * c.scale // the input is 34 CSS pixels wide (panel.css .pal-cell)
+	x0, y0 := float64(r.Min.X)+3*u, float64(r.Min.Y)+5*u
+	x1, y1 := float64(r.Max.X)-3*u, float64(r.Max.Y)-5*u
+	edge := color.RGBA{0x77, 0x77, 0x77, 255}
+	fillCover(c.Image, x0, y0, x1, y1, edge, clip)
+	fillCover(c.Image, x0+u, y0+u, x1-u, y1-u, rackpic.RGB(*it.Fill), clip)
 }

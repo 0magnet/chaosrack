@@ -169,7 +169,8 @@ func (r *Rack) setItem(i int, it *rackpic.Item) {
 // sameLook reports whether two items draw the same.
 func sameLook(a, b *rackpic.Item) bool {
 	return a.X == b.X && a.W == b.W && a.Y == b.Y && a.H == b.H &&
-		eqInt(a.Fill, b.Fill) && eqInt(a.Border, b.Border) && eqInt(a.Ink, b.Ink)
+		eqInt(a.Fill, b.Fill) && eqInt(a.Border, b.Border) && eqInt(a.Ink, b.Ink) &&
+		eqInt(a.TextGlow, b.TextGlow) && eqInt(a.Glow, b.Glow) && eqInt(a.Rim, b.Rim)
 }
 
 func eqInt(a, b *int) bool { return a == nil && b == nil || a != nil && b != nil && *a == *b }

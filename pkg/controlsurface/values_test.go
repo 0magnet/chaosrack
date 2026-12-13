@@ -119,3 +119,27 @@ func TestReadoutsAndLegendsSayWhatThePageSays(t *testing.T) {
 		t.Errorf("a selector's default is %q", got)
 	}
 }
+
+// The page's wheel moves a knob a step a notch however fine the step, and a
+// hue ring six degrees, round past 360.
+func TestSteppedPageMovesAsThePagesWheel(t *testing.T) {
+	fore := racktui.Control{ID: "model-fore", Min: -1, Max: 1, Step: 0.005, Value: "-1"}
+	if got := SteppedPage(&fore, 3); got != "-0.985" {
+		t.Errorf("three fine notches on Fore make %s", got)
+	}
+	hue := racktui.Control{ID: "ck-color-base-hue", Max: 360, Step: 1, Value: "357"}
+	if got := SteppedPage(&hue, 1); got != "3" {
+		t.Errorf("a notch past 357 makes %s", got)
+	}
+}
+
+// The page's wheel steps a selector up toward its earlier options.
+func TestSteppedPageStepsASelectorUpTowardItsFirst(t *testing.T) {
+	sel := racktui.Control{ID: "bg-visual", IsSelect: true, Options: []string{"", "spectrogram", "xy"}, Value: ""}
+	if got := SteppedPage(&sel, 1); got != "" {
+		t.Errorf("up from the first makes %q", got)
+	}
+	if got := SteppedPage(&sel, -1); got != "spectrogram" {
+		t.Errorf("down from the first makes %q", got)
+	}
+}

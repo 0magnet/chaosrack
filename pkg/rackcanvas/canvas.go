@@ -90,6 +90,7 @@ type Canvas struct {
 	partsPage   bool
 	page        pageIndex
 	knobs       map[pageKnobKey]*image.RGBA
+	discs       map[pageDiscKey]*image.RGBA
 	textLast    int // the text control T opened last
 	drawnHover  image.Rectangle
 	drawnActive image.Rectangle

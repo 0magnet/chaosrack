@@ -1,0 +1,184 @@
+package rackhost
+
+import (
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/racktui"
+)
+
+// A cell's step and its resets, as the page's (pkg/attractor
+// panelbuild_js.go buildStepField). The small knob under a quantity's knob
+// sets how far one detent of it moves the value, ten times finer or coarser
+// a notch of the wheel or twelve pixels of a drag, its display says the
+// step, and the ↺ beside it puts the step back. The ↺ by the value's
+// display puts the value back. The catalog marks them "stepknob", "ustep",
+// "steprst" and "rst", a reset with the controls it resets after it where
+// the page noted them (rackpic collect.js); otherwise the control is the
+// cell's.
+
+// handMarks are the marks a click or the wheel acts on here, by their first
+// word.
+var handMarks = map[string]bool{"rst": true, "steprst": true, "stepknob": true}
+
+// handAt is the mark of the smallest part at x, y that a hand acts on
+// (handMarks), or "". Called with r.mu held.
+func (r *Rack) handAt(x, y float64) string {
+	best, area := "", math.Inf(1)
+	for _, it := range r.pic.Items {
+		if it == nil || x < it.X || x > it.X+it.W || y < it.Y || y > it.Y+it.H {
+			continue
+		}
+		if word, _, _ := strings.Cut(it.Mark, " "); !handMarks[word] {
+			continue
+		}
+		if a := it.W * it.H; a < area {
+			best, area = it.Mark, a
+		}
+	}
+	return best
+}
+
+// hand does what a click or a wheel notch on a cell's reset or step knob
+// does to the cell's control, and reports whether there was one. delta is
+// the wheel's, below zero turning up. Called with r.mu held.
+func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool, error) {
+	word, rest, _ := strings.Cut(mark, " ")
+	if word == "rst" && rest != "" && kind == "click" {
+		return r.resetAll(strings.Fields(rest))
+	}
+	id := r.controlAt(x, y)
+	i, ok := r.byID[id]
+	if !ok {
+		return false, nil
+	}
+	c := &r.ctls[i]
+	switch {
+	case word == "rst" && kind == "click":
+		return true, r.set(id, defaultOf(c))
+	case word == "steprst" && kind == "click":
+		if base, ok := r.stepBase(id); ok && stepped(c) {
+			r.stepTo(c, base)
+		}
+		return true, nil
+	case word == "stepknob" && kind == "wheel" && stepped(c):
+		k := 10.0
+		if delta > 0 {
+			k = 0.1
+		}
+		r.stepTo(c, c.Step*k)
+		return true, nil
+	}
+	return false, nil
+}
+
+// resetAll puts each of the controls ids back to its default, as one
+// reset button does several (Zoom's resets Fore too), and reports whether
+// any was this rack's.
+func (r *Rack) resetAll(ids []string) (bool, error) {
+	found := false
+	for _, id := range ids {
+		i, ok := r.byID[id]
+		if !ok {
+			continue
+		}
+		found = true
+		if err := r.set(id, defaultOf(&r.ctls[i])); err != nil {
+			return true, err
+		}
+	}
+	return found, nil
+}
+
+// stepped reports whether c has a step to set: a quantity, not a setting.
+func stepped(c *racktui.Control) bool {
+	return !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0
+}
+
+// stepBase is the step control id was built with.
+func (r *Rack) stepBase(id string) (float64, bool) {
+	for i := range r.cat.Controls {
+		if c := &r.cat.Controls[i]; c.ID == id {
+			return c.Step, c.Step > 0
+		}
+	}
+	return 0, false
+}
+
+// stepRange is how far a step can go: from the whole range in one step
+// down to a ten-millionth of it.
+func stepRange(c *racktui.Control) (lo, hi float64) {
+	span := c.Max - c.Min
+	if !(span > 0) {
+		return 1e-7, 1
+	}
+	return span * 1e-7, span
+}
+
+// stepTo sets c's step to v, held to its range, and shows it.
+func (r *Rack) stepTo(c *racktui.Control, v float64) {
+	lo, hi := stepRange(c)
+	v = max(lo, min(hi, v))
+	// As the page's field writes it, to three figures.
+	v, _ = strconv.ParseFloat(strconv.FormatFloat(v, 'g', 3, 64), 64) //nolint:errcheck // it was just formatted
+	c.Step = v
+	if box, ok := r.pic.Ctls[c.ID]; ok {
+		r.stepShow(c, box, 0, len(r.pic.Items))
+	}
+}
+
+// stepShow writes c's step on its display and turns its step knob to it,
+// among items lo to hi in its box. A step the page was captured with is
+// already drawn.
+func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
+	base, ok := r.stepBase(c.ID)
+	if !ok || !stepped(c) {
+		return
+	}
+	text := strconv.FormatFloat(c.Step, 'g', 3, 64)
+	if c.Step == base {
+		text = strconv.FormatFloat(base, 'f', -1, 64)
+	}
+	lo2, hi2 := stepRange(c)
+	t := (math.Log10(c.Step) - math.Log10(lo2)) / (math.Log10(hi2) - math.Log10(lo2))
+	angle := -135 + 270*max(0, min(1, t))
+	for i := lo; i < hi; i++ {
+		it := r.pic.Items[i]
+		if it == nil || !inside(it, box) {
+			continue
+		}
+		switch {
+		case it.Mark == "ustep" && strings.TrimSpace(it.Text) != text:
+			r.write(i, text)
+		case it.Pointer() && it.W < stepKnobUnder && it.RingOut == 0:
+			r.point(i, angle)
+		}
+	}
+}
+
+// stepKnobUnder is the widest a step knob's pointer box is, in the
+// picture's pixels: a step knob is 15 CSS pixels, a knob's at least 36.
+const stepKnobUnder = 25
+
+// defaultOf is the value a control's reset puts back: its default.
+func defaultOf(c *racktui.Control) string {
+	switch {
+	case c.IsSelect:
+		if c.SelectDef != "" {
+			return c.SelectDef
+		}
+		if len(c.Options) > 0 {
+			return c.Options[0]
+		}
+		return c.Value
+	case c.IsSwitch:
+		if c.Def != 0 {
+			return "1"
+		}
+		return "0"
+	case c.IsText || !(c.Max > c.Min):
+		return c.Value
+	}
+	return strconv.FormatFloat(c.Def, 'f', -1, 64)
+}

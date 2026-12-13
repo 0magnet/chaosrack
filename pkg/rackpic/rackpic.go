@@ -91,6 +91,9 @@ type Item struct {
 	// PadLeft is the room the page leaves before a left-aligned text, in
 	// the panel's pixels, as a module's name sits in from its plate.
 	PadLeft float64 `json:"pl,omitempty"`
+	// PadRight is the room the page leaves after a right-aligned text, its
+	// padding and border, in the picture's pixels.
+	PadRight float64 `json:"pr,omitempty"`
 	// FontFace is what the text is printed in: "dseg" (the LEDs' seven
 	// segments), "chakra" (Chakra Petch), "b612" (B612 Mono), "dmd" (a
 	// dot-matrix display's dots), or "" for the browser's own. FontSize is
@@ -120,6 +123,9 @@ type Item struct {
 	// Angle marks a knob's pointer, in degrees clockwise from straight up.
 	// The box is the knob's; Fill is the pointer's color, not a fill.
 	Angle *float64 `json:"a,omitempty"`
+	// TextTurn turns the text about the box's middle, in degrees clockwise:
+	// a letter on a knob's cap, which turns with its pointer.
+	TextTurn *float64 `json:"tt,omitempty"`
 	// Turn turns the box about its middle, in degrees clockwise, as a dial's
 	// tick is turned round the dial (CSS rotate).
 	Turn float64 `json:"tn,omitempty"`
@@ -142,6 +148,18 @@ type Item struct {
 	// item's radius.
 	RingIn  float64 `json:"ri,omitempty"`
 	RingOut float64 `json:"ro,omitempty"`
+	// Glow is a disc's glow round it, blurred GlowBlur of the panel's
+	// pixels (box-shadow 0 0 GlowBlur), and Rim the color of a line
+	// RimWidth wide inside its edge (inset 0 0 0 RimWidth): a ring's LED
+	// lit and dark (panel.css .vdial-tick).
+	Glow     *int    `json:"sg,omitempty"`
+	GlowBlur float64 `json:"sb,omitempty"`
+	Rim      *int    `json:"ir,omitempty"`
+	RimWidth float64 `json:"iw,omitempty"`
+	// Stripes are rules across the box, as a repeating gradient to the
+	// right draws them (panel.css .punit-grid): the period, then from, to
+	// and color of each band, from the box's left edge.
+	Stripes []float64 `json:"st,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.

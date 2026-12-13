@@ -133,7 +133,8 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			continue
 		}
 		if c.IsSelect {
-			if t := strings.TrimSpace(it.Text); value != "" && (strings.EqualFold(t, value) || strings.EqualFold(t, labelOf(c, value))) {
+			// An empty value reads as its label ("off" for none), not as nothing.
+			if t := strings.TrimSpace(it.Text); t != "" && (value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, labelOf(c, value))) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}
 			continue
@@ -169,4 +170,25 @@ func labelOf(c *racktui.Control, v string) string {
 		}
 	}
 	return optionName(v)
+}
+
+// markedReadout is the display the page says shows c (rackpic collect.js
+// "read" marks), among items lo to hi: Fore's, which is in Zoom's cell, not
+// in the box of Fore's own knob.
+func (r *Rack) markedReadout(c *racktui.Control, lo, hi int) (readout, bool) {
+	if c.IsSelect || c.IsSwitch {
+		return readout{}, false
+	}
+	mark := "read " + c.ID
+	for i := lo; i < hi; i++ {
+		it := r.pic.Items[i]
+		if it == nil || it.Mark != mark {
+			continue
+		}
+		if _, ro, ok := parseReadout(it.Text); ok {
+			ro.item = i
+			return ro, true
+		}
+	}
+	return readout{}, false
 }

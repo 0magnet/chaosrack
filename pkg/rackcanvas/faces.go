@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"github.com/tdewolff/font"
+	"golang.org/x/image/font/gofont/gomono"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/font/sfnt"
 
@@ -40,6 +41,11 @@ func panelFont(face string, bold bool) *opentype.Font {
 			if i, err := f.GlyphIndex(&buf, 'A'); err == nil && i != 0 {
 				panelFonts[name] = f
 			}
+		}
+		// The page's generic monospace (a .grp label's), a face the system
+		// picks: Go Mono has the 0.6em advance the usual ones have.
+		if f, err := opentype.Parse(gomono.TTF); err == nil {
+			panelFonts["mono"] = f
 		}
 	})
 	if bold {

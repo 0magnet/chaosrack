@@ -35,6 +35,7 @@ func (r *Rack) colorLEDs() {
 		to[hexColor(c.Col)] = hexColor(want.Col)
 		to[hexColor(c.BG)] = hexColor(want.BG)
 		to[hexColor(c.BD)] = hexColor(want.BD)
+		to[hexColor(c.Glow)] = hexColor(want.Glow)
 	}
 	recolor := func(p **int) bool {
 		if *p == nil {
@@ -52,7 +53,9 @@ func (r *Rack) colorLEDs() {
 			continue
 		}
 		c := *it
-		if a, b, d := recolor(&c.Ink), recolor(&c.Fill), recolor(&c.Border); a || b || d {
+		a, b, d := recolor(&c.Ink), recolor(&c.Fill), recolor(&c.Border)
+		g, h, k := recolor(&c.TextGlow), recolor(&c.Glow), recolor(&c.Rim)
+		if a || b || d || g || h || k {
 			r.setItem(i, &c)
 		}
 	}

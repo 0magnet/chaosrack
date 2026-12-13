@@ -37,6 +37,13 @@ type dragState struct {
 	angle  float64
 	turned float64         // degrees turned and not yet stepped, for a selector
 	enc    encoder.Encoder // a P-unit knob's detents
+	// step is a cell's step knob held, at page point stepAt: each
+	// stepDragPx up or down is a notch of it (handAct).
+	step   bool
+	stepAt [2]float64
+	// fine is a knob held by its fine cap (panel.css .knob-fine), which
+	// turns it a tenth as far.
+	fine bool
 }
 
 // Pointer acts on a pointer event at device pixels of the image.
@@ -219,6 +226,9 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 // is thrown, a text control opened, a selector stepped when let go without
 // a turn, and anything else turned by a drag. A press on no control pans.
 func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
+	if e.Button == glterm.ButtonLeft && c.handPress(x, y) {
+		return
+	}
 	i := c.hoverControl
 	if i < 0 || e.Button == glterm.ButtonMiddle {
 		c.drag = panStart
@@ -246,6 +256,8 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 	default:
 		c.drag = dragState{active: true, cell: -1, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
 		c.knobDragStart(ctl, x, y)
+		mark, _ := c.pageHandAt(x, y)
+		c.drag.fine = mark == "fine"
 	}
 }
 
@@ -274,6 +286,10 @@ func (c *Canvas) textNext() {
 }
 
 func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
+	if c.drag.step {
+		c.stepDragTo(y)
+		return
+	}
 	dx, dy := x-c.drag.start[0], y-c.drag.start[1]
 	if dx*dx+dy*dy > dragTurnSlop {
 		c.drag.moved = true
@@ -284,10 +300,10 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 	}
 	ctl := &c.surf.Controls[c.drag.control]
 	if c.drag.rotary {
-		c.knobDragTo(ctl, x, y, mods&glterm.Shift != 0)
+		c.knobDragTo(ctl, x, y, mods&glterm.Shift != 0 || c.drag.fine)
 		return
 	}
-	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0))
+	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0 || c.drag.fine))
 }
 
 // wheel turns the control under the wheel a step a notch, or scrolls the
@@ -301,6 +317,9 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		c.zoomTo(z, x-float64(c.rack.Min.X), y-float64(c.rack.Min.Y))
 		return
 	}
+	if c.handWheel(x, y, notches) {
+		return
+	}
 	c.hoverAt(at, x, y)
 	i := c.hoverControl
 	if c.hover >= 0 && c.surf.Layout.Cells[c.hover].Kind == controlsurface.CellDial {
@@ -311,7 +330,15 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		i = -1
 	}
 	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
-		c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
+		ctl := c.surf.Controls[i]
+		if mark, _ := c.pageHandAt(x, y); mark == "fine" {
+			ctl.Step /= controlsurface.FineFactor // the fine cap's tenth (knobs_js.go fineRatio)
+		}
+		if c.pageOn() {
+			c.set(i, controlsurface.SteppedPage(&ctl, notches))
+		} else {
+			c.set(i, controlsurface.Stepped(&ctl, notches))
+		}
 		return
 	}
 	step := dist

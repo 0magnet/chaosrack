@@ -164,7 +164,9 @@ func Stepped(c *racktui.Control, notches int) string {
 		return c.Value
 	}
 	step := c.Step
-	if step <= 0 || (c.Max-c.Min)/step > 200 {
+	// A P-unit moves a step a detent whatever its step, as the page's
+	// encoder does: its step knob can make it as fine as it likes.
+	if step <= 0 || !c.PUnit && (c.Max-c.Min)/step > 200 {
 		step = (c.Max - c.Min) / 100
 	}
 	return numberFormat(c, number(c)+float64(notches)*step)
@@ -213,4 +215,31 @@ func Default(c *racktui.Control) string {
 		return c.Value
 	}
 	return numberFormat(c, c.Def)
+}
+
+// pageHueNotch is how far the page's hue ring turns a notch, in degrees
+// (pkg/attractor colorknob_js.go makeHueKnob).
+const pageHueNotch = 6
+
+// SteppedPage is c's value after notches of the wheel over the page's knob
+// for it: a step a notch whatever the range, as the page's nudge moves it,
+// a color's hue ring pageHueNotch degrees round, wrapping, and a selector
+// up toward its earlier options.
+func SteppedPage(c *racktui.Control, notches int) string {
+	if c.IsSelect {
+		// Up toward the earlier option, as the page's selector knob steps
+		// (knobs_js.go makeSelectorKnob).
+		return Stepped(c, -notches)
+	}
+	if c.IsSwitch || c.IsText || !(c.Max > c.Min) || c.Step <= 0 {
+		return Stepped(c, notches)
+	}
+	if strings.HasPrefix(c.ID, "ck-") && strings.HasSuffix(c.ID, "-hue") {
+		h := math.Mod(number(c)+float64(notches*pageHueNotch), 360)
+		if h < 0 {
+			h += 360
+		}
+		return strconv.FormatFloat(math.Round(h), 'f', 0, 64)
+	}
+	return numberFormat(c, number(c)+float64(notches)*c.Step)
 }

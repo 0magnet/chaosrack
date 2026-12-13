@@ -121,6 +121,9 @@
     return [(r.left - fr.left) / k, (r.top - fr.top) / k, r.width / k, r.height / k];
   }
   function round1(v) { return Math.round(v * 10) / 10; }
+  function round2(v) { return Math.round(v * 100) / 100; }
+  // shadowsOf splits a computed box-shadow into its shadows.
+  function shadowsOf(s) { return !s || s === "none" ? [] : s.split(/,(?![^(]*\))/); }
 
   // textOf is what an element shows as text of its own: an input's value, a
   // select's choice, or the text directly inside it (not its children's).
@@ -128,7 +131,7 @@
     var tag = e.tagName;
     if (tag === "INPUT") {
       var ty = e.type;
-      return ty === "checkbox" || ty === "radio" || ty === "range" || ty === "hidden" ? "" : e.value;
+      return ty === "checkbox" || ty === "radio" || ty === "range" || ty === "hidden" || ty === "color" ? "" : e.value;
     }
     if (tag === "SELECT") {
       var o = e.selectedOptions && e.selectedOptions[0];
@@ -208,6 +211,39 @@
     }
     var hi = /(rgba?\([^)]+\)) 0px 1px 0px 0px inset/.exec(cs.boxShadow || "");
     if (hi && rgb(hi[1]) >= 0) { it.hi = rgb(hi[1]); any = true; }
+    // A disc's glow round it and its rim inside (a ring's LED lit and dark):
+    // box-shadow 0 0 B and inset 0 0 0 S.
+    if (it.r) {
+      var shs = shadowsOf(cs.boxShadow);
+      for (var si = 0; si < shs.length; si++) {
+        var sg = /^\s*(rgba?\([^)]+\)) 0px 0px ([\d.]+)px(?: 0px)?\s*$/.exec(shs[si]);
+        var ir = /^\s*(rgba?\([^)]+\)) 0px 0px 0px ([\d.]+)px inset\s*$/.exec(shs[si]);
+        if (sg && parseFloat(sg[2]) > 0 && rgb(sg[1]) >= 0) { it.sg = rgb(sg[1]); it.sb = round2(parseFloat(sg[2]) * u); any = true; }
+        if (ir && rgb(ir[1]) >= 0) { it.ir = rgb(ir[1]); it.iw = round2(parseFloat(ir[2]) * u); any = true; }
+      }
+    }
+    // Rules across a box (panel.css .punit-grid): a repeating gradient to
+    // the right, sent as its period and its colored bands from the box's
+    // left edge, the padding box being where it starts.
+    var rl = /^repeating-linear-gradient\(to right, (.*)\)$/.exec(img);
+    if (rl) {
+      var stops = rl[1].split(/,(?![^(]*\))/), pos = [], st = [];
+      for (var q2 = 0; q2 < stops.length; q2++) {
+        var sm = /^\s*(rgba?\([^)]+\)) ([\d.]+)px\s*$/.exec(stops[q2]);
+        if (!sm) { pos = null; break; }
+        pos.push([rgb(sm[1]), parseFloat(sm[2])]);
+      }
+      if (pos && pos.length > 1) {
+        var bl = parseFloat(cs.borderLeftWidth) || 0;
+        st.push(round2(pos[pos.length - 1][1] * u));
+        for (var q3 = 0; q3 + 1 < pos.length; q3++) {
+          if (pos[q3][0] >= 0 && pos[q3][0] === pos[q3 + 1][0] && pos[q3 + 1][1] > pos[q3][1]) {
+            st.push(round2((bl + pos[q3][1]) * u), round2((bl + pos[q3 + 1][1]) * u), pos[q3][0]);
+          }
+        }
+        if (st.length > 1 && st[0] > 0) { it.st = st; any = true; }
+      }
+    }
 
     var t = textOf(e);
     // DSEG7, the LED displays' face, spells an unlit digit "!".
@@ -225,6 +261,9 @@
       t = t.replace(/\u00a0/g, " ").replace(/\s+$/, "");
       var on = e.querySelector(".dmd-on");
       if (on) dmdInk = rgb(getComputedStyle(on).fill);
+      // The lit dots' glow (panel.css .dmd-on drop-shadow).
+      var dsh = on && /drop-shadow\((rgba?\([^)]+\))/.exec(getComputedStyle(on).filter || "");
+      if (dsh && rgb(dsh[1]) >= 0) it.tg = rgb(dsh[1]);
       var off = e.querySelector(".dmd-off");
       if (dmdInk < 0 && off) dmdInk = rgb(getComputedStyle(off).fill);
       // A dormant cell's display dims its lit dots to nothing (panel.css
@@ -257,11 +296,15 @@
         // A left-aligned text sits in by its padding (a module's name, 8px).
         var pl = parseFloat(cs.paddingLeft);
         if (!it.al && !it.v && pl >= 1) it.pl = round1(pl * u);
+        // A right-aligned one stops short by its padding and border (a
+        // readout's 5px and 1px).
+        var pr = parseFloat(cs.paddingRight) + (parseFloat(cs.borderRightWidth) || 0);
+        if (it.al === "r" && pr >= 1) it.pr = round1(pr * u);
         // The face it is printed in, as a front end has them: the LEDs'
         // seven segments, the panel's Chakra Petch and B612 Mono, and the
         // dot-matrix displays' dots.
         var fam = cs.fontFamily;
-        var ff = dmdInk >= 0 || e.classList.contains("dmdwin") ? "dmd" : /DSEG/.test(fam) ? "dseg" : /Chakra/.test(fam) ? "chakra" : /B612/.test(fam) ? "b612" : "";
+        var ff = dmdInk >= 0 || e.classList.contains("dmdwin") ? "dmd" : /DSEG/.test(fam) ? "dseg" : /Chakra/.test(fam) ? "chakra" : /B612/.test(fam) ? "b612" : /^\s*monospace\s*$/.test(fam) ? "mono" : "";
         if (ff) it.ff = ff;
         it.fs = round1(parseFloat(cs.fontSize) * u);
         if (parseInt(cs.fontWeight, 10) >= 600) it.fw = 1;
@@ -271,6 +314,13 @@
         if (tg && parseFloat(tg[2]) > 0 && rgb(tg[1]) >= 0) it.tg = rgb(tg[1]);
         var tk = parseFloat(cs.webkitTextStrokeWidth);
         if (tk > 0) it.tk = Math.round(tk * u * 100) / 100;
+        // A letter on a knob's cap turns with its pointer (.knob-ptr>.knob-cap).
+        var kp = e.closest && e.closest(".knob-ptr");
+        var kt = kp && getComputedStyle(kp).transform;
+        if (kt && kt !== "none") {
+          var km = new DOMMatrix(kt);
+          it.tt = Math.round(Math.atan2(km.b, km.a) * 1800 / Math.PI) / 10;
+        }
         any = true;
       }
     }
@@ -317,18 +367,22 @@
     var m = mark(e);
     if (m) { it.m = m; any = true; }
     // A dial's tick is a short bar turned round the dial's middle: sent as
-    // its own size about its middle, and the turn (rackpic.Item.Turn).
-    if (!m && e.classList.contains("vdial-tick") && e.parentElement) {
+    // its own size about its middle, and the turn (rackpic.Item.Turn). A
+    // ring's LED is round, so only its size: the box of a turned disc is
+    // its square's, up to 1.4 times as wide.
+    if (e.classList.contains("vdial-tick") && e.parentElement) {
       var tm = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
       var dp = e.parentElement, dw = dp.offsetWidth;
       if (tm && dw > 0) {
         var sc = dp.getBoundingClientRect().width / dw / k;
         var tw = parseFloat(cs.width) * sc, th = parseFloat(cs.height) * sc;
         var cx = it.x + it.w / 2, cy = it.y + it.h / 2;
-        it.x = round1(cx - tw / 2); it.y = round1(cy - th / 2); it.w = round1(tw); it.h = round1(th);
-        it.tn = round1(Math.atan2(parseFloat(tm[2]), parseFloat(tm[1])) * 180 / Math.PI);
-        it.rr = round1(parseFloat(cs.borderTopLeftRadius) * sc) || it.rr;
-        delete it.r;
+        it.x = round2(cx - tw / 2); it.y = round2(cy - th / 2); it.w = round2(tw); it.h = round2(th);
+        if (cs.borderRadius.indexOf("50%") < 0) {
+          it.tn = round1(Math.atan2(parseFloat(tm[2]), parseFloat(tm[1])) * 180 / Math.PI);
+          it.rr = round1(parseFloat(cs.borderTopLeftRadius) * sc) || it.rr;
+          delete it.r;
+        }
       }
     }
     // The tooltip the browser shows over the element.
@@ -362,6 +416,25 @@
     if (e.hasAttribute("data-sets")) return "set " + e.getAttribute("data-sets");
     if (e.classList.contains("rst") && e.id && e.closest && e.closest(".mro")) return "btn " + e.id;
     if (e.closest && e.closest(".mro")) return "mro";
+    // A display that shows a control outside the control's own box, and a
+    // color's hex, by its swatch (controldesc_js.go, colorknob_js.go).
+    if (e.dataset && e.dataset.shows) return "read " + e.dataset.shows;
+    if (e.dataset && e.dataset.hex) return "hex " + e.dataset.hex;
+    // A cell's resets, its step knob and its step's display, whose control
+    // is the cell's (rackhost, step.go).
+    if (e.classList.contains("steprst")) return "steprst";
+    if (e.classList.contains("rst")) {
+      // With the controls it resets, as the page noted them (resetsNote),
+      // or its cell's.
+      var rs = e.getAttribute("data-resets");
+      var cell = !rs && e.closest && e.closest("[data-param]");
+      if (cell) rs = cell.getAttribute("data-param");
+      return rs ? "rst " + rs : "rst";
+    }
+    if (e.classList.contains("stepknob")) return "stepknob";
+    if (e.classList.contains("u-step")) return "ustep";
+    // A knob's fine cap, and one that turns nothing for this model.
+    if (e.classList.contains("knob-fine")) return e.classList.contains("finenone") ? "finenone" : "fine";
     var c = e.getAttribute("data-tmc");
     if (c !== null) return "pad " + c + " " + e.getAttribute("data-tmr");
     var p = e.getAttribute("data-rp");

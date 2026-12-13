@@ -134,9 +134,21 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	}
 	text = trimmed(text)
 	w := f.widthSpaced(text, spacing)
+	if it.TextTurn != nil && math.Abs(*it.TextTurn) > 0.05 {
+		cx, cy := c.pageCenter(it)
+		textTurned(c.Image, f, text, ink, cx, cy, *it.TextTurn, spacing, clip)
+		return true
+	}
 	pad := 0
 	if it.Fill != nil || it.Border != nil {
 		pad = int(math.Round(3 * c.scale)) // the displays' padding
+	}
+	// Where the box is to a fraction of a pixel, so a centered word is
+	// rounded once, not with its box.
+	cx, cy := c.pageCenter(it)
+	hw := it.W * c.scale / 2
+	if r != c.pageToDevice(it.X, it.Y, it.W, it.H) {
+		cx, cy, hw = float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2, float64(r.Dx())/2
 	}
 	x := r.Min.X + int(math.Round(it.PadLeft*c.scale))
 	if from, ok := c.page.textFrom[item]; ok {
@@ -144,11 +156,15 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	}
 	switch it.Align {
 	case "c":
-		x = r.Min.X + (r.Dx()-w)/2
+		x = int(math.Round(cx - float64(w)/2))
 	case "r":
-		x = r.Max.X - w - pad
+		right := 3 * c.scale * float64(min(pad, 1))
+		if it.PadRight > 0 {
+			right = it.PadRight * c.scale
+		}
+		x = int(math.Round(cx + hw - float64(w) - right))
 	}
-	at := image.Pt(x, r.Min.Y+(r.Dy()-f.height())/2)
+	at := image.Pt(x, int(math.Round(cy-float64(f.height())/2)))
 	if it.TextGlow != nil {
 		c.textGlow(f, at, rackpic.RGB(*it.TextGlow), text, clip, spacing)
 	}
@@ -182,28 +198,74 @@ func (c *Canvas) dotMatrix(it *rackpic.Item, text string, ink color.RGBA, r, cli
 	if vertical {
 		cols, rows = dotmatrix.Cols, float64(dotmatrix.Height(n))
 	}
-	x0 := float64(r.Min.X+r.Max.X)/2 - cols*pitch/2
-	y0 := float64(r.Min.Y+r.Max.Y)/2 - rows*pitch/2
+	// Centered where the box is to a fraction of a pixel, as the page's SVG is.
+	mx, my := c.pageCenter(it)
+	if r != c.pageToDevice(it.X, it.Y, it.W, it.H) {
+		mx, my = float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
+	}
+	x0 := mx - cols*pitch/2
+	y0 := my - rows*pitch/2
 	dark := color.RGBA{ink.R, ink.G, ink.B, uint8(math.Round(255 * dotMatrixDark))}
 	size := pitch * 0.8
-	for i := range n {
-		var g [dotmatrix.Rows]uint8
-		if i < len(runes) {
-			g = dotmatrix.Glyph(runes[i])
+	// The lit dots' glow (panel.css .dmd-on drop-shadow 0 0 0.6px), in the
+	// SVG's dot units.
+	glow, glowOn := color.RGBA{}, it.TextGlow != nil
+	if glowOn {
+		glow = rackpic.RGB(*it.TextGlow)
+	}
+	sigma := dotMatrixGlow * pitch
+	for pass := range 2 {
+		if pass == 0 && !glowOn {
+			continue
 		}
-		cx, cy := float64(i*(dotmatrix.Cols+dotmatrix.Gap)), 0.0
-		if vertical {
-			cx, cy = 0, float64(i*(dotmatrix.Rows+dotmatrix.Gap))
-		}
-		for row := range dotmatrix.Rows {
-			for col := range dotmatrix.Cols {
-				px := x0 + (cx+float64(col)+0.1)*pitch
-				py := y0 + (cy+float64(row)+0.1)*pitch
-				if g[row]&(1<<(dotmatrix.Cols-1-col)) != 0 {
-					fillCover(c.Image, px, py, px+size, py+size, ink, clip)
-				} else {
-					fillCover(c.Image, px, py, px+size, py+size, dark, clip)
+		for i := range n {
+			var g [dotmatrix.Rows]uint8
+			if i < len(runes) {
+				g = dotmatrix.Glyph(runes[i])
+			}
+			cx, cy := float64(i*(dotmatrix.Cols+dotmatrix.Gap)), 0.0
+			if vertical {
+				cx, cy = 0, float64(i*(dotmatrix.Rows+dotmatrix.Gap))
+			}
+			for row := range dotmatrix.Rows {
+				for col := range dotmatrix.Cols {
+					px := x0 + (cx+float64(col)+0.1)*pitch
+					py := y0 + (cy+float64(row)+0.1)*pitch
+					lit := g[row]&(1<<(dotmatrix.Cols-1-col)) != 0
+					switch {
+					case pass == 0 && lit:
+						glowSquare(c.Image, px, py, px+size, py+size, sigma, glow, clip)
+					case pass == 1 && lit:
+						fillCover(c.Image, px, py, px+size, py+size, ink, clip)
+					case pass == 1:
+						fillCover(c.Image, px, py, px+size, py+size, dark, clip)
+					}
 				}
+			}
+		}
+	}
+}
+
+// dotMatrixGlow is the lit dots' glow's deviation, in dots.
+const dotMatrixGlow = 0.3
+
+// glowSquare lays c over the square x0..x1, y0..y1 blurred by a Gaussian of
+// deviation sigma, as a drop shadow under it.
+func glowSquare(img *image.RGBA, x0, y0, x1, y1, sigma float64, c color.RGBA, clip image.Rectangle) {
+	if sigma <= 0 {
+		return
+	}
+	reach := 3 * sigma
+	box := image.Rect(int(math.Floor(x0-reach)), int(math.Floor(y0-reach)), int(math.Ceil(x1+reach)), int(math.Ceil(y1+reach))).Intersect(clip).Intersect(img.Rect)
+	cover := func(a, b, v float64) float64 {
+		k := 1 / (sigma * math.Sqrt2)
+		return 0.5 * (math.Erf((b-v)*k) - math.Erf((a-v)*k))
+	}
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		cy := cover(y0, y1, float64(y)+0.5)
+		for x := box.Min.X; x < box.Max.X; x++ {
+			if v := cy * cover(x0, x1, float64(x)+0.5); v > 0.004 {
+				blendPixel(img, x, y, c, min(1, v))
 			}
 		}
 	}
@@ -310,15 +372,17 @@ func blendPixel(img *image.RGBA, x, y int, c color.RGBA, cover float64) {
 }
 
 // textGlowBlur is the LED readouts' glow (panel.css .numin text-shadow 0 0
-// 4px): a blur of 4 CSS pixels, a Gaussian of about 2 pixels' deviation.
+// 4px): a blur of 4 CSS pixels, a Gaussian of 2 pixels' deviation (CSS
+// Backgrounds 3 §7.2), its color laid on at the blurred shape's coverage.
 const textGlowBlur = 2.0
 
 // textGlow lays text's glow under where it is drawn: its shape blurred, in
 // glow's color, as the browser draws a text-shadow.
 func (c *Canvas) textGlow(f *textFace, at image.Point, glow color.RGBA, text string, clip image.Rectangle, spacing float64) {
-	rad := max(1, int(math.Round(textGlowBlur*c.scale)))
+	sigma := textGlowBlur * c.scale
+	rad := int(math.Ceil(3 * sigma))
 	w := f.widthSpaced(text, spacing)
-	box := image.Rect(at.X-3*rad, at.Y-3*rad, at.X+w+3*rad, at.Y+f.height()+3*rad)
+	box := image.Rect(at.X-rad, at.Y-rad, at.X+w+rad, at.Y+f.height()+rad)
 	mask := image.NewRGBA(box)
 	f.drawSpaced(mask, at, color.RGBA{A: 255, R: 255, G: 255, B: 255}, text, box, spacing)
 	a := make([]float64, box.Dx()*box.Dy())
@@ -327,38 +391,47 @@ func (c *Canvas) textGlow(f *textFace, at image.Point, glow color.RGBA, text str
 			a[y*box.Dx()+x] = float64(mask.Pix[y*mask.Stride+4*x+3]) / 255
 		}
 	}
-	// Three box blurs of radius rad come close to a Gaussian of that deviation.
-	for range 3 {
-		boxBlur(a, box.Dx(), box.Dy(), rad)
-	}
+	gaussBlur(a, box.Dx(), box.Dy(), sigma)
 	vis := box.Intersect(clip).Intersect(c.Image.Rect)
 	for y := vis.Min.Y; y < vis.Max.Y; y++ {
 		for x := vis.Min.X; x < vis.Max.X; x++ {
 			if v := a[(y-box.Min.Y)*box.Dx()+x-box.Min.X]; v > 0.004 {
-				blendPixel(c.Image, x, y, glow, min(1, v*1.5))
+				blendPixel(c.Image, x, y, glow, min(1, v))
 			}
 		}
 	}
 }
 
-// boxBlur averages a, w by h, over rad each way, along rows then columns.
-func boxBlur(a []float64, w, h, rad int) {
+// gaussBlur blurs a, w by h, by a Gaussian of deviation sigma pixels, along
+// rows then columns.
+func gaussBlur(a []float64, w, h int, sigma float64) {
+	if sigma <= 0 {
+		return
+	}
+	rad := int(math.Ceil(3 * sigma))
+	kernel := make([]float64, 2*rad+1)
+	sum := 0.0
+	for i := range kernel {
+		d := float64(i - rad)
+		kernel[i] = math.Exp(-d * d / (2 * sigma * sigma))
+		sum += kernel[i]
+	}
+	for i := range kernel {
+		kernel[i] /= sum
+	}
 	tmp := make([]float64, max(w, h))
 	pass := func(n int, at func(i int) int) {
 		for i := range n {
 			tmp[i] = a[at(i)]
 		}
-		sum := 0.0
-		for i := -rad; i < n; i++ {
-			if j := i + rad; j < n {
-				sum += tmp[j]
+		for i := range n {
+			v := 0.0
+			for k, kv := range kernel {
+				if j := i + k - rad; j >= 0 && j < n {
+					v += tmp[j] * kv
+				}
 			}
-			if j := i - rad - 1; j >= 0 {
-				sum -= tmp[j]
-			}
-			if i >= 0 {
-				a[at(i)] = sum / float64(2*rad+1)
-			}
+			a[at(i)] = v
 		}
 	}
 	for y := range h {
@@ -376,5 +449,49 @@ func textStroke(dst *image.RGBA, f *textFace, at image.Point, ink color.RGBA, te
 	faint := color.RGBA{uint8(float64(ink.R) * a), uint8(float64(ink.G) * a), uint8(float64(ink.B) * a), uint8(float64(ink.A) * a)}
 	for _, d := range []image.Point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
 		f.drawSpaced(dst, at.Add(d), faint, text, clip, spacing)
+	}
+}
+
+// textTurned writes text centered on cx, cy and turned deg degrees
+// clockwise about there, as the page turns a letter on a knob's cap with
+// its pointer: drawn upright, then sampled turned.
+func textTurned(dst *image.RGBA, f *textFace, text string, ink color.RGBA, cx, cy, deg, spacing float64, clip image.Rectangle) {
+	tw, th := f.widthSpaced(text, spacing), f.height()
+	if tw <= 0 || th <= 0 {
+		return
+	}
+	src := image.NewRGBA(image.Rect(0, 0, tw, th))
+	f.drawSpaced(src, image.Point{}, ink, text, src.Rect, spacing)
+	sin, cos := math.Sincos(deg * math.Pi / 180)
+	reach := math.Hypot(float64(tw), float64(th))/2 + 1
+	box := image.Rect(int(math.Floor(cx-reach)), int(math.Floor(cy-reach)), int(math.Ceil(cx+reach)), int(math.Ceil(cy+reach))).Intersect(clip).Intersect(dst.Rect)
+	at := func(x, y int) [4]float64 {
+		if x < 0 || y < 0 || x >= tw || y >= th {
+			return [4]float64{}
+		}
+		p := src.Pix[y*src.Stride+4*x:]
+		return [4]float64{float64(p[0]), float64(p[1]), float64(p[2]), float64(p[3])}
+	}
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		for x := box.Min.X; x < box.Max.X; x++ {
+			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
+			sx := cos*dx + sin*dy + float64(tw)/2 - 0.5
+			sy := -sin*dx + cos*dy + float64(th)/2 - 0.5
+			x0, y0 := int(math.Floor(sx)), int(math.Floor(sy))
+			fx, fy := sx-float64(x0), sy-float64(y0)
+			a, b, c, d := at(x0, y0), at(x0+1, y0), at(x0, y0+1), at(x0+1, y0+1)
+			var s [4]float64
+			for k := range s {
+				s[k] = (a[k]*(1-fx)+b[k]*fx)*(1-fy) + (c[k]*(1-fx)+d[k]*fx)*fy
+			}
+			if s[3] < 0.5 {
+				continue
+			}
+			p := dst.Pix[(y-dst.Rect.Min.Y)*dst.Stride+4*(x-dst.Rect.Min.X):]
+			keep := 1 - s[3]/255
+			for k := range 4 {
+				p[k] = uint8(min(255, s[k]+float64(p[k])*keep+0.5))
+			}
+		}
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -93,23 +94,42 @@ func (r *Rack) paintRing(rg ledRing, c *racktui.Control) {
 			lights[i] = -1
 		}
 	}
+	rim := hexColor(attractor.LEDColors[base].BD)
 	for i, col := range lights {
 		item := rg.leds[i]
 		if item < 0 {
 			continue
 		}
-		fill := dark
-		if col >= 0 {
-			fill = hexColor(attractor.LEDColors[col].Col)
-		}
-		if f := r.pic.Items[item].Fill; f != nil && *f == fill {
+		it := *r.pic.Items[item]
+		ledLight(&it, col, dark, rim)
+		if old := r.pic.Items[item]; eqInt(old.Fill, it.Fill) && eqInt(old.Glow, it.Glow) && eqInt(old.Rim, it.Rim) {
 			continue
 		}
 		r.pic.Gen++
-		it := *r.pic.Items[item]
-		it.Fill = &fill
 		r.pic.Items[item] = &it
 		r.changed[item] = r.pic.Gen
+	}
+}
+
+// ledLight sets a ring's LED as the page styles it (panel.css .vdial-tick):
+// lit in LED color col with its glow round it, or dark, a rim inside its
+// edge, for col -1. The glow is blurred as far as the LED is wide and the
+// rim is a quarter of that (4px, 0 0 4px and inset 0 0 0 1px), where the
+// catalog caught the LED in the other state.
+func ledLight(it *rackpic.Item, col, dark, rim int) {
+	if col < 0 {
+		it.Fill, it.Glow, it.GlowBlur = &dark, nil, 0
+		it.Rim = &rim
+		if it.RimWidth <= 0 {
+			it.RimWidth = min(it.W, it.H) / 4
+		}
+		return
+	}
+	fill, glow := hexColor(attractor.LEDColors[col].Col), hexColor(attractor.LEDColors[col].Glow)
+	it.Fill, it.Rim = &fill, nil
+	it.Glow = &glow
+	if it.GlowBlur <= 0 {
+		it.GlowBlur = min(it.W, it.H)
 	}
 }
 

@@ -99,6 +99,9 @@ type Rack struct {
 	mod modView
 	// knobParts are the picture's knobs, which KNOB restyles (knobstyle.go).
 	knobParts knobParts
+	// caps are the letters on knobs' caps that turn with each pointer
+	// item (findCaps).
+	caps map[int][]int
 	// analyzers are the flat analyzers, which keep their meters and averages
 	// from frame to frame (analyzers.go).
 	analyzers analyzers
@@ -213,6 +216,7 @@ func New() (*Rack, error) {
 		}
 	}
 	p.Ctls = r.outsideBox
+	r.findCaps()
 	r.calibrate(0, r.outside, func(string) bool { return true }, nil)
 	r.custom.Compile()
 	r.seedCustomKnobs()
@@ -273,6 +277,7 @@ func (r *Rack) useBank(model string) {
 		}
 		return r.calib[c.ID]
 	}
+	r.findCaps()
 	r.calibrate(r.outside, len(r.pic.Items), func(id string) bool { return r.inBank[id] }, captured)
 	for id := range r.inBank {
 		i, ok := r.byID[id]
@@ -528,9 +533,12 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 		}
 		if or, ok := r.findOptionRing(c, v, box, lo, hi); ok {
 			r.optRings[c.ID] = or
+		} else if ro, ok := r.markedReadout(c, lo, hi); ok {
+			r.reads[c.ID] = ro
 		} else if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
 			r.reads[c.ID] = ro
 		}
+		r.stepShow(c, box, lo, hi)
 		if rg, ok := r.findRing(box, lo, hi); ok {
 			rg.dormant = r.ringDormant(rg, c, v)
 			r.rings[c.ID] = rg
@@ -662,6 +670,13 @@ func (r *Rack) point(item int, a float64) {
 	it.Angle = &a
 	r.pic.Items[item] = &it
 	r.changed[item] = r.pic.Gen
+	// The letter on its cap turns with it (findCaps).
+	for _, c := range r.caps[item] {
+		t := *r.pic.Items[c]
+		t.TextTurn = &a
+		r.pic.Items[c] = &t
+		r.changed[c] = r.pic.Gen
+	}
 }
 
 // showAngles turns the rotation knobs' pointers to the model's angles.
@@ -735,6 +750,16 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		r.mu.Unlock()
 		r.sound.tell()
 		return nil
+	}
+	if kind == "click" || kind == "wheel" {
+		// A cell's resets and its step knob (step.go).
+		if m := r.handAt(x, y); m != "" {
+			if ok, err := r.hand(m, x, y, kind, delta); ok {
+				r.mu.Unlock()
+				r.sound.tell()
+				return err
+			}
+		}
 	}
 	if kind != "click" && kind != "wheel" {
 		// A drag or a release that was not on the keys.
@@ -1138,6 +1163,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 	draw1 := heard.draw
 	if recording {
+		// The GPU draws in the page's own pixels, and the page asks WebGL
+		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.
+		o.View.LineWidth = max(1, int(math.Round(look.line)))
 		// The lines, for the GPU to draw with what follows them here.
 		if g.n > 1 {
 			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, rec.frame)

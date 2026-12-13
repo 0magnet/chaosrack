@@ -22,3 +22,19 @@ func TestAColorKnobRecolorsItsSwatchAndDial(t *testing.T) {
 		t.Errorf("green: swatch %v, dial %v", swatch, dial)
 	}
 }
+
+// A color's hex display follows its knobs, as the page's follows its
+// swatch: the start color's hue at 18 is FF4D00.
+func TestAColorsHexFollowsItsKnobs(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "ck-color-base-hue", "18")
+	for _, it := range r.pic.Items {
+		if it != nil && it.Mark == "hex color-base" {
+			if it.Text != "FF4D00" {
+				t.Errorf("the hex says %q", it.Text)
+			}
+			return
+		}
+	}
+	t.Fatal("no hex display for the start color")
+}
