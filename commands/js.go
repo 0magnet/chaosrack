@@ -76,6 +76,7 @@ func ShellWithRunners(ctx context.Context, args []string, r RackRunners) int {
 	root.SetOut(hc.Stdout)
 	root.SetErr(hc.Stderr)
 	root.SilenceErrors = true
+	contextSetAll(ctx, root)
 	if err := root.ExecuteContext(ctx); err != nil {
 		_, _ = fmt.Fprintln(hc.Stderr, "chaosrack:", err) //nolint:errcheck // a closed stderr is not a reason to do anything else
 		return 1

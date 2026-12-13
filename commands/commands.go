@@ -10,6 +10,7 @@
 package commands
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/0magnet/calvin/clihelp"
@@ -79,4 +80,15 @@ func tuiCommand(draw func(cmd *cobra.Command) error) *cobra.Command {
 	cmd.Flags().BoolVar(&plain, "plain", false, "cells only: lay none of the page's own parts over them (w switches it while the panel runs)")
 	platformTUI(cmd)
 	return cmd
+}
+
+// contextSetAll gives every command under root ctx, before root runs again
+// in the same process. Cobra hands the context down only to a command that
+// has none, and a package-level command such as serve keeps the one from its
+// first run, already canceled, so the next run in a tab stopped at once.
+func contextSetAll(ctx context.Context, root *cobra.Command) {
+	root.SetContext(ctx)
+	for _, c := range root.Commands() {
+		contextSetAll(ctx, c)
+	}
 }
