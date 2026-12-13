@@ -304,7 +304,7 @@ func pagesRequest(r *http.Request) *http.Request {
 
 // mountPairing serves the hello and says how to pair, once the
 // WebTransport listener is up; nothing at all while pairing is off.
-func mountPairing() {
+func mountPairing(ctx context.Context) {
 	if pairs == nil {
 		return
 	}
@@ -313,7 +313,7 @@ func mountPairing() {
 		return
 	}
 	wtSrv.Handle(pairing.PathHello, serveHello)
-	go keepCertsFresh()
+	go keepCertsFresh(ctx, pairs, wtSrv)
 	printPairLinks()
 }
 
@@ -341,21 +341,27 @@ func serveHello(sess *webtransport.Session, r *http.Request) {
 	<-ctx.Done()                       // the page closes the session when it has read the stream
 }
 
-// keepCertsFresh replaces the certificate as it nears its end, for as long
-// as the server runs.
-func keepCertsFresh() {
+// keepCertsFresh replaces the certificate as it nears its end, until ctx,
+// the serve command's, is done.
+func keepCertsFresh(ctx context.Context, ps *pairState, srv *wtaudio.Server) {
 	t := time.NewTicker(certCheckEv)
 	defer t.Stop()
-	for now := range t.C {
-		pairs.mu.Lock()
-		changed, err := pairs.rotate(now)
-		cur := pairs.cur
-		pairs.mu.Unlock()
+	for {
+		var now time.Time
+		select {
+		case <-ctx.Done():
+			return
+		case now = <-t.C:
+		}
+		ps.mu.Lock()
+		changed, err := ps.rotate(now)
+		cur := ps.cur
+		ps.mu.Unlock()
 		if err != nil {
 			log.Printf("chaosrack: renewing the WebTransport certificate: %v", err)
 		}
 		if changed {
-			wtSrv.SetCert(cur)
+			srv.SetCert(cur)
 			log.Printf("chaosrack: WebTransport certificate now %s (until %s)", cur.Base64(), cur.NotAfter.Format(time.RFC3339))
 		}
 	}

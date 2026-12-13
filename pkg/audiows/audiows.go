@@ -39,6 +39,7 @@
 package audiows
 
 import (
+	"context"
 	"fmt"
 	htmpl "html/template"
 	"log"
@@ -47,6 +48,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -84,10 +86,11 @@ func Command() *cobra.Command {
 		Use:   "audiows",
 		Short: "stream system audio to the rack over WebSocket and WebTransport (test harness)",
 		Args:  cobra.NoArgs,
-		Run: func(_ *cobra.Command, _ []string) {
-			if err := run(); err != nil {
-				log.Fatalf("audiows: %v", err)
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := run(cmd.Context()); err != nil {
+				return fmt.Errorf("audiows: %w", err)
 			}
+			return nil
 		},
 	}
 	f := cmd.Flags()
@@ -123,7 +126,10 @@ func Command() *cobra.Command {
 // run is the program. It is apart from main so that an error returns through
 // the deferred routing revert rather than exiting past it, which would leave
 // the system's default sink pointed at a null sink.
-func run() error {
+func run(ctx context.Context) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	// Before the audio is rerouted: a binary built without the wasm takes the
 	// published builds (pkg/wasmfetch), and there is no page without them.
 	if err := wasmfetch.Ensure(log.Printf); err != nil {
@@ -141,6 +147,7 @@ func run() error {
 		// system's default sink pointed at a null sink after we exit.
 		sigc := make(chan os.Signal, 1)
 		signal.Notify(sigc, os.Interrupt, syscall.SIGTERM)
+		defer signal.Stop(sigc)
 		go func() {
 			<-sigc
 			log.Printf("audiows: reverting audio routing…")
@@ -192,6 +199,13 @@ func run() error {
 	r.GET("/chaosrack.wasm", func(c *gin.Context) {
 		c.Render(http.StatusOK, render.Data{ContentType: "application/wasm", Data: gowasm.Wasm})
 	})
+	// The captures, closed when the server stops: the server does not track
+	// a connection once the socket has taken it over.
+	var live sync.Map
+	defer live.Range(func(c, _ any) bool {
+		_ = c.(*websocket.Conn).Close() //nolint:errcheck,forcetypeassert // only conns are stored; a closed one is the outcome asked for
+		return true
+	})
 	// This machine's pages and programs only (pkg/pairing): a bare
 	// websocket.Handler takes any Origin that parses, which let any site open
 	// in the browser listen to what the machine was playing.
@@ -202,7 +216,11 @@ func run() error {
 			}
 			return nil
 		},
-		Handler: capOpts().Serve,
+		Handler: func(c *websocket.Conn) {
+			live.Store(c, struct{}{})
+			defer live.Delete(c)
+			capOpts().Serve(c)
+		},
 	}
 	r.GET("/ws", gin.WrapH(ws))
 
@@ -227,7 +245,14 @@ func run() error {
 	addr := net.JoinHostPort(bindHost, strconv.Itoa(webPort))
 	log.Printf("audiows: serving http://127.0.0.1:%d/ (audio via PulseAudio @ %d Hz)", webPort, sampleRate)
 	log.Printf("audiows: streaming binary float32 over ws://127.0.0.1:%d/ws", webPort)
-	return r.Run(addr)
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	if wt != nil {
+		defer wt.Close() //nolint:errcheck // stopping; nothing is left to tell
+	}
+	return server.ServeUntilDone(ctx, ln, r.Handler())
 }
 
 // wtCapture is the WebTransport half of the /ws handler: same capture, same

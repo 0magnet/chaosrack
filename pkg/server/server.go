@@ -7,6 +7,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	htmpl "html/template"
@@ -100,8 +101,11 @@ machine, so the page has to ask for the token.
 
 The page offers its rack back to this server, which is where chaosrack (the
 panel), ctl and rack reach it.`,
-	Run: func(_ *cobra.Command, _ []string) {
-		wg := new(sync.WaitGroup)
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		ctx := cmd.Context()
+		if ctx == nil {
+			ctx = context.Background()
+		}
 		r1 := gin.New()
 		r1.Use(gin.Recovery())
 		r1.Use(loggingMiddleware())
@@ -109,7 +113,7 @@ panel), ctl and rack reach it.`,
 		// A binary built without the wasm takes the published builds, once
 		// (pkg/wasmfetch).
 		if err := wasmfetch.Ensure(log.Printf); err != nil {
-			log.Fatal(err)
+			return err
 		}
 		hasTinygo := tinywasm.Has()
 
@@ -270,40 +274,40 @@ panel), ctl and rack reach it.`,
 		// origins a page it served can legitimately come from.
 		ln, err := net.Listen("tcp", listenAddress())
 		if err != nil {
-			log.Fatalf("chaosrack: %v", err)
+			return err
 		}
 		if err := preparePairing(); err != nil {
-			log.Fatalf("chaosrack: pairing: %v", err)
+			_ = ln.Close() //nolint:errcheck // not served yet
+			return fmt.Errorf("pairing: %w", err)
 		}
 		mountHostAgent(r1, ln)
 		mountAudio(r1)
 		mountRackLink(r1)
-		mountPairing()
+		mountPairing(ctx)
 		mountScene(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
 
-		wg.Go(func() {
-			at := shownAddress()
-			fmt.Printf("listening on http://%s using gin router\n", at)
-			fmt.Printf("  Go WASM:     http://%s/index.html\n", at)
-			if hasTinygo {
-				fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
-			}
+		at := shownAddress()
+		fmt.Printf("listening on http://%s using gin router\n", at)
+		fmt.Printf("  Go WASM:     http://%s/index.html\n", at)
+		if hasTinygo {
+			fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
+		}
+		if streamSource != "" {
+			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
+		}
+		if sceneFile != "" {
+			fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)
 			if streamSource != "" {
-				fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
+				fmt.Printf("  Both:        http://%s%s&scene=/scene.wasm\n", at, streamURL)
 			}
-			if sceneFile != "" {
-				fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)
-				if streamSource != "" {
-					fmt.Printf("  Both:        http://%s%s&scene=/scene.wasm\n", at, streamURL)
-				}
-			}
-			if err := r1.RunListener(ln); err != nil {
-				log.Fatalf("chaosrack: serving: %v", err)
-			}
-		})
-		wg.Wait()
+		}
+		defer serveStopped()
+		if err := ServeUntilDone(ctx, ln, r1.Handler()); err != nil {
+			return fmt.Errorf("serving: %w", err)
+		}
+		return nil
 	},
 }
 

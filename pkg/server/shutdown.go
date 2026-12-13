@@ -5,7 +5,6 @@ package server
 import (
 	"os"
 	"os/signal"
-	"slices"
 	"sync"
 	"syscall"
 )
@@ -21,7 +20,8 @@ var shutdown struct {
 	once  sync.Once
 }
 
-// onShutdown runs f when the server is stopped by a signal.
+// onShutdown runs f when the server is stopped by a signal, or by its
+// command's context (shutdownHooksRun).
 func onShutdown(f func()) {
 	shutdown.Lock()
 	shutdown.hooks = append(shutdown.hooks, f)
@@ -31,13 +31,20 @@ func onShutdown(f func()) {
 		signal.Notify(ch, os.Interrupt, syscall.SIGTERM)
 		go func() {
 			<-ch
-			shutdown.Lock()
-			hooks := slices.Clone(shutdown.hooks)
-			shutdown.Unlock()
-			for _, h := range hooks {
-				h()
-			}
+			shutdownHooksRun()
 			os.Exit(0)
 		}()
 	})
+}
+
+// shutdownHooksRun runs the cleanups asked for so far, in order, and forgets
+// them.
+func shutdownHooksRun() {
+	shutdown.Lock()
+	hooks := shutdown.hooks
+	shutdown.hooks = nil
+	shutdown.Unlock()
+	for _, h := range hooks {
+		h()
+	}
 }

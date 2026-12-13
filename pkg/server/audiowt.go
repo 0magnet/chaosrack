@@ -3,6 +3,8 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"log"
 	"net"
 	"net/http"
@@ -54,6 +56,7 @@ var (
 	wtSrv     *wtaudio.Server
 	wtAudio   bool
 	wtStarted bool
+	wtConn    net.PacketConn // the listener's socket, closed when serve stops
 )
 
 // mountWebTransport brings up the QUIC listener beside /ws and publishes what a
@@ -102,11 +105,11 @@ func mountWebTransport(r *gin.Engine, withAudio bool) *wtaudio.Server {
 		return nil
 	}
 	go func() {
-		if err := srv.Serve(pc); err != nil {
+		if err := srv.Serve(pc); err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, net.ErrClosed) {
 			log.Printf("chaosrack: WebTransport listener stopped: %v (pages fall back to /ws)", err)
 		}
 	}()
-	wtSrv, wtAudio = srv, withAudio
+	wtSrv, wtConn, wtAudio = srv, pc, withAudio
 
 	r.GET("/wt-info", func(c *gin.Context) {
 		// The hostname comes from the page's own Host header, so a browser on
