@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/hearing"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
@@ -57,8 +58,8 @@ type Conductor struct {
 	first    int // the frame In.Frame is 0 at
 	controls map[string]float64
 	track    [2][]float32
-	listen   map[string]*listener
-	beat     beatTracker
+	listen   map[string]*hearing.Listener
+	beat     hearing.BeatTracker
 	sheet    *scenekit.Sheet // keys that move the controls, if any
 }
 
@@ -125,9 +126,9 @@ func NewConductor(ctx context.Context, prog Program, opt Options, rate int, mode
 			return nil, fmt.Errorf("scene %s: track %s: %w", prog.Source(), t.Asset, err)
 		}
 	}
-	c.listen = map[string]*listener{}
+	c.listen = map[string]*hearing.Listener{}
 	for _, name := range c.Sounds() {
-		c.listen[name] = newListener(rate, c.plan.Spectrum, c.plan.Wave)
+		c.listen[name] = hearing.NewListener(rate, c.plan.Spectrum, c.plan.Wave)
 	}
 	return c, nil
 }
@@ -263,12 +264,12 @@ func (c *Conductor) Step(ctx context.Context, l, r []float32, n int) (Moment, er
 	heard[scenekit.SoundMix] = [2][]float32{mixL, mixR}
 	in.Sound = map[string]scenekit.Sound{}
 	for name, s := range heard {
-		in.Sound[name] = c.listen[name].hear(s[0], s[1], dt)
+		in.Sound[name] = c.listen[name].Hear(s[0], s[1], dt)
 	}
 	if c.plan.BPM > 0 {
-		in.Beat = gridBeat(c.plan.BPM, c.plan.BeatOffset, in.T, dt)
+		in.Beat = hearing.GridBeat(c.plan.BPM, c.plan.BeatOffset, in.T, dt)
 	} else {
-		in.Beat = c.beat.next(c.listen[scenekit.SoundMix].takeOnsets(), dt)
+		in.Beat = c.beat.Next(c.listen[scenekit.SoundMix].TakeOnsets(), dt)
 	}
 	in.Controls = c.keyed(in.T, in.Beat.Count)
 	out, err := c.prog.Frame(ctx, in)

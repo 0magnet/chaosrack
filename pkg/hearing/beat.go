@@ -1,4 +1,4 @@
-package scene
+package hearing
 
 import (
 	"math"
@@ -18,8 +18,8 @@ const (
 	beatPull    = 0.3 // how much of a phase error is corrected per estimate
 )
 
-// beatTracker finds the tempo and the beat in a sound's onset strength.
-type beatTracker struct {
+// BeatTracker finds the tempo and the beat in a sound's onset strength.
+type BeatTracker struct {
 	onsets  []float64 // on the beatRate grid, oldest first
 	since   float64   // seconds since the last estimate
 	bpm     float64
@@ -31,9 +31,9 @@ type beatTracker struct {
 	elapsed float64 // seconds heard, to count the beats before the first estimate
 }
 
-// gridBeat is the beat of a fixed tempo counted from offset seconds: a
+// GridBeat is the beat of a fixed tempo counted from offset seconds: a
 // scene's Plan.BPM.
-func gridBeat(bpm, offset, t, dt float64) scenekit.Beat {
+func GridBeat(bpm, offset, t, dt float64) scenekit.Beat {
 	count := (t - offset) * bpm / 60
 	prev := (t - dt - offset) * bpm / 60
 	b := scenekit.Beat{BPM: bpm, Confidence: 1, Count: count}
@@ -46,11 +46,11 @@ func gridBeat(bpm, offset, t, dt float64) scenekit.Beat {
 	return b
 }
 
-// next takes in the onset strengths measured over a frame of dt seconds and
+// Next takes in the onset strengths measured over a frame of dt seconds and
 // returns the beat.
-func (bt *beatTracker) next(onsets []float64, dt float64) scenekit.Beat {
+func (bt *BeatTracker) Next(onsets []float64, dt float64) scenekit.Beat {
 	if dt <= 0 {
-		return bt.beat()
+		return bt.Beat()
 	}
 	bt.onsets = append(bt.onsets, onsets...)
 	if over := len(bt.onsets) - beatHistory*beatRate; over > 0 {
@@ -70,17 +70,18 @@ func (bt *beatTracker) next(onsets []float64, dt float64) scenekit.Beat {
 	if math.Floor(bt.count) != math.Floor(prev) {
 		bt.on = 1
 	}
-	return bt.beat()
+	return bt.Beat()
 }
 
-func (bt *beatTracker) beat() scenekit.Beat {
+// Beat is the beat as last counted.
+func (bt *BeatTracker) Beat() scenekit.Beat {
 	return scenekit.Beat{BPM: bt.bpm, Confidence: bt.conf, Count: bt.count, On: bt.on}
 }
 
 // estimate finds the tempo by the onsets' autocorrelation and the beat's
 // phase by the comb of that period that sums the most onset, then pulls
 // the count toward it.
-func (bt *beatTracker) estimate() {
+func (bt *BeatTracker) estimate() {
 	x := bt.onsets
 	var mean float64
 	for _, v := range x {

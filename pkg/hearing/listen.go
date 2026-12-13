@@ -1,4 +1,4 @@
-package scene
+package hearing
 
 import (
 	"math"
@@ -27,8 +27,8 @@ const (
 	spectrumPk  = 30.0
 )
 
-// listener measures one sound, frame by frame.
-type listener struct {
+// Listener measures one sound, frame by frame.
+type Listener struct {
 	rate      int
 	spectrum  int
 	wave      int
@@ -59,13 +59,15 @@ type listener struct {
 	onsets     []float64
 }
 
-func newListener(rate, spectrum, wave int) *listener {
-	return &listener{rate: rate, spectrum: spectrum, wave: wave}
+// NewListener is a Listener for sound at rate that measures the spectrum
+// and the waveform at spectrum and wave values, none at 0.
+func NewListener(rate, spectrum, wave int) *Listener {
+	return &Listener{rate: rate, spectrum: spectrum, wave: wave}
 }
 
-// hear takes in the newest dt seconds of the sound, l and r, and returns
+// Hear takes in the newest dt seconds of the sound, l and r, and returns
 // what it is doing now.
-func (ls *listener) hear(l, r []float32, dt float64) scenekit.Sound {
+func (ls *Listener) Hear(l, r []float32, dt float64) scenekit.Sound {
 	for i, s := range [][]float32{l, r} {
 		ls.heard[i] = append(ls.heard[i], s...)
 		ls.heard[i] = ls.heard[i][max(len(ls.heard[i])-window, 0):]
@@ -138,12 +140,12 @@ func (ls *listener) hear(l, r []float32, dt float64) scenekit.Sound {
 
 // hitBand follows band b's onsets, x its energy now: how far its log
 // energy rose above its recent level.
-func (ls *listener) hitBand(b int, x, dt float64) {
+func (ls *Listener) hitBand(b int, x, dt float64) {
 	o := onsetOf(&ls.base[b], x, dt)
 	ls.hits[b], ls.hitPk[b], ls.rest[b] = hitFrom(ls.hits[b], ls.hitPk[b], ls.rest[b], o, dt)
 }
 
-func (ls *listener) hitWhole(x, dt float64) float64 {
+func (ls *Listener) hitWhole(x, dt float64) float64 {
 	o := onsetOf(&ls.baseAll, x, dt)
 	ls.hitAll, ls.hitPkAll, ls.restAll = hitFrom(ls.hitAll, ls.hitPkAll, ls.restAll, o, dt)
 	return ls.hitAll
@@ -184,7 +186,7 @@ func follow(v, x, dt, up, down float64) float64 {
 
 // spectrumOf is the spectrum in n log spaced bins from 30 Hz, each its
 // loudest bin, against the recent peak.
-func (ls *listener) spectrumOf(ml, mr []float64, dt float64) []float64 {
+func (ls *Listener) spectrumOf(ml, mr []float64, dt float64) []float64 {
 	n := ls.spectrum
 	out := make([]float64, n)
 	nyq := float64(ls.rate) / 2
@@ -224,7 +226,7 @@ func waveOf(l, r []float32, n int) []float64 {
 // strength every fluxHop samples, whatever the frame rate: the rise of each
 // band's log energy since the last hop, summed. A frame rate's 33 ms or a
 // live page's uneven frames would otherwise blur where each onset is.
-func (ls *listener) measureFlux(l, r []float32) {
+func (ls *Listener) measureFlux(l, r []float32) {
 	for i := range l {
 		ls.fluxTail = append(ls.fluxTail, (l[i]+r[i])/2)
 	}
@@ -245,9 +247,12 @@ func (ls *listener) measureFlux(l, r []float32) {
 	}
 }
 
-// takeOnsets are the onset strengths measured since the last take.
-func (ls *listener) takeOnsets() []float64 {
+// TakeOnsets are the onset strengths measured since the last take.
+func (ls *Listener) TakeOnsets() []float64 {
 	o := ls.onsets
 	ls.onsets = nil
 	return o
 }
+
+// Level is the whole sound's level as last heard, 0 to 1.
+func (ls *Listener) Level() float64 { return float64(ls.level) }

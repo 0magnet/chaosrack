@@ -1,4 +1,4 @@
-package scene
+package hearing
 
 import (
 	"math"
@@ -26,15 +26,15 @@ const (
 	rawRange     = 70.0 // dB below the recent peak a bin reads 0 at
 )
 
-// ShaderHearing measures a sound for a shader's uniforms: a scene's
-// measures (listener, beatTracker) grouped in Synesthesia's four bands,
+// Shader measures a sound for a shader's uniforms: a scene's
+// measures (Listener, BeatTracker) grouped in Synesthesia's four bands,
 // with the beat's and the song's slower measures and the spectrum and
 // waveform as rows. The page and a native rack both hear through it, so
 // a shader moves the same on both.
-type ShaderHearing struct {
+type Shader struct {
 	rate   int
-	ls     *listener
-	bt     beatTracker
+	ls     *Listener
+	bt     BeatTracker
 	mono   []float32
 	snd    shader.Sound
 	slow   float64
@@ -44,10 +44,10 @@ type ShaderHearing struct {
 	last   float64 // the beat count last frame
 }
 
-// NewShaderHearing is a ShaderHearing for sound at rate.
-func NewShaderHearing(rate int) *ShaderHearing {
-	return &ShaderHearing{
-		rate: rate, ls: newListener(rate, 0, 0), peakDB: -60,
+// NewShader is a Shader for sound at rate.
+func NewShader(rate int) *Shader {
+	return &Shader{
+		rate: rate, ls: NewListener(rate, 0, 0), peakDB: -60,
 		snd: shader.Sound{
 			Raw: make([]float32, shader.SoundBins), Juiced: make([]float32, shader.SoundBins),
 			Smooth: make([]float32, shader.SoundBins), Wave: make([]float32, shader.SoundBins),
@@ -58,9 +58,9 @@ func NewShaderHearing(rate int) *ShaderHearing {
 // Hear takes in the newest dt seconds of the sound, l and r, and returns
 // what the uniforms read. The Sound is the hearing's own, changed by the
 // next call.
-func (h *ShaderHearing) Hear(l, r []float32, dt float64) *shader.Sound {
-	s := h.ls.hear(l, r, dt)
-	b := h.bt.next(h.ls.takeOnsets(), dt)
+func (h *Shader) Hear(l, r []float32, dt float64) *shader.Sound {
+	s := h.ls.Hear(l, r, dt)
+	b := h.bt.Next(h.ls.TakeOnsets(), dt)
 	for i := range l {
 		h.mono = append(h.mono, (l[i]+r[i])/2)
 	}
@@ -109,7 +109,7 @@ func smoothstep(a, b, x float64) float64 {
 }
 
 // rows measures the spectrum and waveform rows.
-func (h *ShaderHearing) rows(dt float64) {
+func (h *Shader) rows(dt float64) {
 	o := &h.snd
 	n := shader.SoundBins
 	if len(h.mono) < shaderWindow {

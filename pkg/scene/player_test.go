@@ -159,7 +159,7 @@ func TestPlayerPlaysTheSceneSynth(t *testing.T) {
 		t.Errorf("two seconds of the synth are %.3f rms", rms)
 	}
 	mix := p.listen[scenekit.SoundMix]
-	if mix.level <= 0 {
+	if mix.Level() <= 0 {
 		t.Error("the mix the scene hears is silent")
 	}
 }

@@ -1,4 +1,4 @@
-package scene
+package hearing
 
 import (
 	"math"
@@ -11,7 +11,7 @@ import (
 // hearShader hears sig a frame at a time at fps and returns each frame's
 // measures, copied.
 func hearShader(sig []float32, rate, fps int) []shader.Sound {
-	h := NewShaderHearing(rate)
+	h := NewShader(rate)
 	n := rate / fps
 	var out []shader.Sound
 	for at := 0; at+n <= len(sig); at += n {

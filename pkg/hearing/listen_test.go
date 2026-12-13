@@ -1,4 +1,4 @@
-package scene
+package hearing
 
 import (
 	"math"
@@ -19,14 +19,14 @@ func clicks(bpm, secs float64, rate int) []float32 {
 
 // feed hears sig a frame at a time at fps, and returns the beat tracker and
 // each frame's bass hits.
-func feed(sig []float32, fps int) (*beatTracker, []float64) {
+func feed(sig []float32, fps int) (*BeatTracker, []float64) {
 	const rate = 48000
-	ls, bt := newListener(rate, 0, 0), &beatTracker{}
+	ls, bt := NewListener(rate, 0, 0), &BeatTracker{}
 	var hits []float64
 	n := rate / fps
 	for at := 0; at+n <= len(sig); at += n {
-		s := ls.hear(sig[at:at+n], sig[at:at+n], float64(n)/float64(rate))
-		bt.next(ls.takeOnsets(), float64(n)/float64(rate))
+		s := ls.Hear(sig[at:at+n], sig[at:at+n], float64(n)/float64(rate))
+		bt.Next(ls.TakeOnsets(), float64(n)/float64(rate))
 		hits = append(hits, s.Band(s.Hits, 0, 1))
 	}
 	return bt, hits
@@ -35,7 +35,7 @@ func feed(sig []float32, fps int) (*beatTracker, []float64) {
 func TestBeatTrackerFindsTheTempo(t *testing.T) {
 	for _, bpm := range []float64{90, 128, 174} {
 		bt, _ := feed(clicks(bpm, 10, 48000), 30)
-		b := bt.beat()
+		b := bt.Beat()
 		if math.Abs(b.BPM-bpm) > 2 || b.Confidence < 0.5 {
 			t.Errorf("%v BPM: found %.1f at confidence %.2f", bpm, b.BPM, b.Confidence)
 		}
@@ -49,7 +49,7 @@ func TestBeatTrackerFindsTheTempo(t *testing.T) {
 
 func TestBeatTrackerIsSureOfNothingInSilence(t *testing.T) {
 	bt, _ := feed(make([]float32, 48000*6), 30)
-	if b := bt.beat(); b.Confidence != 0 || b.BPM != 0 {
+	if b := bt.Beat(); b.Confidence != 0 || b.BPM != 0 {
 		t.Errorf("silence gave %.1f BPM at confidence %.2f", b.BPM, b.Confidence)
 	}
 }
@@ -72,11 +72,11 @@ func TestHitsComeOnTheThumpsOnly(t *testing.T) {
 }
 
 func TestGridBeatCountsFromTheOffset(t *testing.T) {
-	b := gridBeat(120, 0.25, 1.25, 0.05)
+	b := GridBeat(120, 0.25, 1.25, 0.05)
 	if b.Count != 2 || b.On != 1 || b.Confidence != 1 {
 		t.Errorf("120 BPM from 0.25 s, at 1.25 s: %+v", b)
 	}
-	if b := gridBeat(120, 0, 1.1, 0.05); b.On >= 1 || b.On <= 0 {
+	if b := GridBeat(120, 0, 1.1, 0.05); b.On >= 1 || b.On <= 0 {
 		t.Errorf("a tenth of a second after a beat, On = %v", b.On)
 	}
 }
@@ -88,7 +88,7 @@ func TestBeatIsTheSameAtAnyFrameRate(t *testing.T) {
 	var bpms []float64
 	for _, fps := range []int{20, 60} {
 		bt, _ := feed(sig, fps)
-		bpms = append(bpms, bt.beat().BPM)
+		bpms = append(bpms, bt.Beat().BPM)
 	}
 	if math.Abs(bpms[0]-bpms[1]) > 0.5 || math.Abs(bpms[0]-140) > 1 {
 		t.Errorf("140 BPM at 20 and 60 fps: %.2f and %.2f", bpms[0], bpms[1])
