@@ -153,7 +153,7 @@ jobs:
           mkdir -p dist
           make android-apk ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME" ANDROID_APK=dist/chaosrack-android.apk \
             ANDROID_KEYSTORE="$RUNNER_TEMP/chaosrack-android.jks" ANDROID_VERSION="0.0.${{ github.run_number }}.${{ github.run_number }}"
-          rm -f "$RUNNER_TEMP/chaosrack-android.jks"
+          rm -f "$RUNNER_TEMP/chaosrack-android.jks" dist/*.idsig
           ls -l dist
       - uses: actions/upload-artifact@v4
         with:
