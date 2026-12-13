@@ -98,16 +98,25 @@ func TestThePageLookDrawsAndTakesTheHand(t *testing.T) {
 	if got := c.Draw(image.Pt(900, 700), 1); len(got) != 0 {
 		t.Fatalf("a still frame redrew %v", got)
 	}
-	dial, at := controlInView(t, c, func(i int) bool {
+	paths := map[int][]image.Point{}
+	dial, _ := controlInView(t, c, func(i int) bool {
 		ctl := &c.surf.Controls[i]
 		// Below its top, so a drag up turns it.
 		v, err := strconv.ParseFloat(ctl.Value, 64)
-		return !ctl.IsSwitch && !ctl.IsSelect && !ctl.IsText && ctl.Max > ctl.Min && err == nil && v < ctl.Max-(ctl.Max-ctl.Min)/10
+		if ctl.IsSwitch || ctl.IsSelect || ctl.IsText || ctl.Max <= ctl.Min || err != nil || v >= ctl.Max-(ctl.Max-ctl.Min)/10 {
+			return false
+		}
+		paths[i] = knobTurnPath(c, i)
+		return paths[i] != nil
 	})
-	before := c.surf.Controls[dial].Value
-	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Button: glterm.ButtonLeft, Action: glterm.Press})
-	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y - 30), Action: glterm.Move})
-	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y - 30), Button: glterm.ButtonLeft, Action: glterm.Release})
+	before, path := c.surf.Controls[dial].Value, paths[dial]
+	c.Pointer(glterm.MouseEvent{X: float32(path[0].X), Y: float32(path[0].Y), Action: glterm.Move})
+	c.Pointer(glterm.MouseEvent{X: float32(path[0].X), Y: float32(path[0].Y), Button: glterm.ButtonLeft, Action: glterm.Press})
+	for _, p := range path[1:] {
+		c.Pointer(glterm.MouseEvent{X: float32(p.X), Y: float32(p.Y), Action: glterm.Move})
+	}
+	end := path[len(path)-1]
+	c.Pointer(glterm.MouseEvent{X: float32(end.X), Y: float32(end.Y), Button: glterm.ButtonLeft, Action: glterm.Release})
 	if c.surf.Controls[dial].Value == before {
 		t.Fatalf("dragging %s up left it at %s", c.surf.Controls[dial].ID, before)
 	}
@@ -164,4 +173,33 @@ func TestThePageLookTypesIntoATextControl(t *testing.T) {
 	if c.surf.Controls[eq].Value != was+"1" {
 		t.Fatalf("Enter set %q, was %q", c.surf.Controls[eq].Value, was)
 	}
+}
+
+// knobTurnPath is a quarter turn clockwise round control i's knob, from its
+// left over its top, as a hand turns the page's knobs, or nil where the knob
+// is not drawn or a point of the turn is not on it.
+func knobTurnPath(c *Canvas, i int) []image.Point {
+	b, ok := c.surf.Picture.Ctls[c.surf.Controls[i].ID]
+	if !ok {
+		return nil
+	}
+	box := c.pageToDevice(b[0], b[1], b[2], b[3])
+	k := c.pageKnobItem(c.deviceToPage(float64(box.Min.X+box.Max.X)/2, float64(box.Min.Y+box.Max.Y)/2))
+	if k < 0 {
+		return nil
+	}
+	it := c.surf.Picture.Items[k]
+	r := c.pageToDevice(it.X, it.Y, it.W, it.H)
+	ctr, rad := image.Pt((r.Min.X+r.Max.X)/2, (r.Min.Y+r.Max.Y)/2), r.Dx()/4
+	path := []image.Point{ctr.Sub(image.Pt(rad, 0)), ctr.Sub(image.Pt(0, rad)), ctr.Add(image.Pt(rad, 0))}
+	for _, p := range path {
+		x, y := float64(p.X), float64(p.Y)
+		if !p.In(c.content) || c.pageControlAt(c.deviceToPage(x, y)) != i || c.pageKnobItem(c.deviceToPage(x, y)) != k {
+			return nil
+		}
+		if mark, _ := c.pageHandAt(x, y); mark != "" {
+			return nil
+		}
+	}
+	return path
 }
