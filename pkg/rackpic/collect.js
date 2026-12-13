@@ -269,6 +269,8 @@
         if (ls > 0) it.ls = round1(ls * u);
         var tg = /(rgba?\([^)]+\)) 0px 0px ([\d.]+)px/.exec(cs.textShadow || "");
         if (tg && parseFloat(tg[2]) > 0 && rgb(tg[1]) >= 0) it.tg = rgb(tg[1]);
+        var tk = parseFloat(cs.webkitTextStrokeWidth);
+        if (tk > 0) it.tk = Math.round(tk * u * 100) / 100;
         any = true;
       }
     }

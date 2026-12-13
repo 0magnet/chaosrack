@@ -99,3 +99,26 @@ func TestALeftTextSitsInByItsPadding(t *testing.T) {
 		t.Errorf("the text starts at %d unpadded and %d padded 8", a, b)
 	}
 }
+
+// A text with the page's -webkit-text-stroke is heavier than without, as
+// the lit word on a selector's ring is.
+func TestAStrokedTextIsHeavier(t *testing.T) {
+	c := canvasLookNew(t, true)
+	ink := func(stroke float64) int {
+		white := 0xffffff
+		it := &rackpic.Item{W: 60, H: 12, Text: "attr", Ink: &white, FontFace: "b612", FontSize: 8, TextStroke: stroke}
+		r := image.Rect(100, 600, 160, 612)
+		fill(c.Image, r, colorBackground)
+		c.pageTextStyled(-1, it, it.Text, r, r)
+		sum := 0
+		for x := r.Min.X; x < r.Max.X; x++ {
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				sum += int(c.Image.RGBAAt(x, y).G)
+			}
+		}
+		return sum
+	}
+	if a, b := ink(0), ink(0.35); b <= a {
+		t.Errorf("stroked text has %d ink, plain %d", b, a)
+	}
+}

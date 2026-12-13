@@ -253,3 +253,22 @@ func fillOf(it *rackpic.Item) int {
 	}
 	return *it.Fill
 }
+
+// A rhythm tab that is not down keeps the page's dark letters. The memory
+// slots' tabs came first and lent the rhythm tabs their grey.
+func TestARhythmTabUpKeepsItsInk(t *testing.T) {
+	r := newRack(t)
+	p, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range p.Items {
+		if it != nil && it.Mark == "tab waltz" {
+			if *it.Ink != 0x20262c {
+				t.Errorf("WALTZ ink %06x, want 20262c", *it.Ink)
+			}
+			return
+		}
+	}
+	t.Fatal("no waltz tab")
+}

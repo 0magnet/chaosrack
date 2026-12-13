@@ -102,6 +102,9 @@ type Item struct {
 	FontBold      int     `json:"fw,omitempty"`
 	LetterSpacing float64 `json:"ls,omitempty"`
 	TextGlow      *int    `json:"tg,omitempty"`
+	// TextStroke is the width of an outline round the letters in the panel's
+	// pixels, as -webkit-text-stroke, which thickens them.
+	TextStroke float64 `json:"tk,omitempty"`
 	// DotPitch is a dot-matrix display's dot pitch in the panel's pixels,
 	// and DotChars how many characters it holds, lit or not.
 	DotPitch float64 `json:"dp,omitempty"`

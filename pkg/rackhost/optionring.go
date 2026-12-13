@@ -13,6 +13,10 @@ type optionRing struct {
 	items []int // the words, by option
 	lit   int   // the chosen word's ink
 	unlit int   // the others'
+	// litGlow and litStroke are the chosen word's glow and outline, which
+	// the page moves with the choice (.knob-dial-lab.lab-active).
+	litGlow   *int
+	litStroke float64
 }
 
 // findOptionRing is the ring of c's options among items lo to hi in its box,
@@ -49,6 +53,7 @@ func (r *Rack) findOptionRing(c *racktui.Control, value string, box [4]float64, 
 		for k, i := range run {
 			if c.Options[k] == value {
 				ring.lit = *r.pic.Items[i].Ink
+				ring.litGlow, ring.litStroke = r.pic.Items[i].TextGlow, r.pic.Items[i].TextStroke
 			} else if ring.unlit < 0 {
 				ring.unlit = *r.pic.Items[i].Ink
 			}
@@ -64,16 +69,22 @@ func (r *Rack) findOptionRing(c *racktui.Control, value string, box [4]float64, 
 // lightOptions lights the word of c's value in the ring and dims the rest.
 func (r *Rack) lightOptions(rg optionRing, c *racktui.Control) {
 	for k, item := range rg.items {
-		ink := rg.unlit
+		ink, glow, stroke := rg.unlit, (*int)(nil), 0.0
 		if k < len(c.Options) && c.Options[k] == c.Value {
-			ink = rg.lit
+			ink, glow, stroke = rg.lit, rg.litGlow, rg.litStroke
 		}
-		if it := r.pic.Items[item]; it.Ink == nil || *it.Ink != ink {
-			r.pic.Gen++
-			cp := *it
-			cp.Ink = &ink
-			r.pic.Items[item] = &cp
-			r.changed[item] = r.pic.Gen
+		it := r.pic.Items[item]
+		if it.Ink != nil && *it.Ink == ink && sameGlow(it.TextGlow, glow) && it.TextStroke == stroke {
+			continue
 		}
+		r.pic.Gen++
+		cp := *it
+		cp.Ink, cp.TextGlow, cp.TextStroke = &ink, glow, stroke
+		r.pic.Items[item] = &cp
+		r.changed[item] = r.pic.Gen
 	}
+}
+
+func sameGlow(a, b *int) bool {
+	return (a == nil) == (b == nil) && (a == nil || *a == *b)
 }

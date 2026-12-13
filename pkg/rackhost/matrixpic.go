@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -63,6 +64,10 @@ func (r *Rack) findMatrix() {
 	if down == "" {
 		down = rhythm.DefaultPreset
 	}
+	var presets []string
+	if c, ok := r.byID["rhythm-preset"]; ok {
+		presets = r.ctls[c].Options
+	}
 	for i, it := range r.pic.Items[:r.outside] {
 		if it == nil || it.Mark == "" {
 			continue
@@ -77,7 +82,8 @@ func (r *Rack) findMatrix() {
 				mp.pad[c][row] = i + 1
 			}
 		case "tab":
-			if len(f) < 2 {
+			// The memory slots are tabs too, in their own look.
+			if len(f) < 2 || !slices.Contains(presets, f[1]) {
 				continue
 			}
 			mp.tabs[f[1]] = i

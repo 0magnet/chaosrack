@@ -152,6 +152,9 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	if it.TextGlow != nil {
 		c.textGlow(f, at, rackpic.RGB(*it.TextGlow), text, clip, spacing)
 	}
+	if it.TextStroke > 0 {
+		textStroke(c.Image, f, at, ink, text, clip, spacing, it.TextStroke*c.scale)
+	}
 	f.drawSpaced(c.Image, at, ink, text, clip, spacing)
 	return true
 }
@@ -363,5 +366,15 @@ func boxBlur(a []float64, w, h, rad int) {
 	}
 	for x := range w {
 		pass(h, func(i int) int { return i*w + x })
+	}
+}
+
+// textStroke thickens text by w device pixels as -webkit-text-stroke does,
+// with faint copies a pixel to each side, half of w on each.
+func textStroke(dst *image.RGBA, f *textFace, at image.Point, ink color.RGBA, text string, clip image.Rectangle, spacing, w float64) {
+	a := min(1, w/2)
+	faint := color.RGBA{uint8(float64(ink.R) * a), uint8(float64(ink.G) * a), uint8(float64(ink.B) * a), uint8(float64(ink.A) * a)}
+	for _, d := range []image.Point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+		f.drawSpaced(dst, at.Add(d), faint, text, clip, spacing)
 	}
 }
