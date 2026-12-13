@@ -3,6 +3,9 @@
 package commands
 
 import (
+	"os"
+	"runtime"
+
 	"github.com/0magnet/progterm/gioterm"
 	"github.com/0magnet/progterm/glterm"
 	"github.com/spf13/cobra"
@@ -27,6 +30,13 @@ func gioCommandAdd(root *cobra.Command, _ func(cmd *cobra.Command) error) {
 // gioOpen opens the Gio window, with the rack's windows and its model drawn
 // by Gio in its tabs.
 func gioOpen(opt glterm.Options) error {
+	// An Android app starts in /, where nothing can be written; websh's
+	// files are in its home, the app's files directory.
+	if runtime.GOOS == "android" {
+		if home, err := os.UserHomeDir(); err == nil {
+			_ = os.Chdir(home) //nolint:errcheck // the shell starts in / as before
+		}
+	}
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
 	server.SceneLayerNew = func() scenelayer.Layer { return scenegl.New() }
 	return gioterm.Run(opt)

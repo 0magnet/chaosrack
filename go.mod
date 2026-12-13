@@ -12,12 +12,12 @@ require (
 	github.com/0magnet/gio v0.10.4-0.20261212200536-6fd8007d05d8
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261211222415-4622d92f2837
-	github.com/0magnet/progterm v0.0.0-20261213195844-0addcc544a56
+	github.com/0magnet/progterm v0.0.0-20261213202118-f450de6f234f
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261212210834-e1b972574f56
-	github.com/0magnet/websh v0.0.1-0.20261212205740-d6f8a3b33137
-	github.com/0magnet/winbox-go v0.0.1-0.20261212205422-d0e02034f264
+	github.com/0magnet/websh v0.0.1-0.20261213200722-b63c4a3a1e39
+	github.com/0magnet/winbox-go v0.0.1-0.20261213200427-0b1d68202964
 	github.com/0magnet/winbox-go/gio v0.0.0-20261212205422-d0e02034f264
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24

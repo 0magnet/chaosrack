@@ -129,6 +129,7 @@ func (s *Session) surfaceOpen() (*TabSurface, error) {
 	ts.shown = image.NewRGBA(image.Rectangle{Max: ts.size})
 	ts.frames = surfaceFrames.Add(1)
 	s.surface = ts
+	s.surfaceEarly = !s.commandRunning.Load()
 	s.changed()
 	return ts, nil
 }
@@ -259,6 +260,30 @@ func (s *Session) surfaceResize(size image.Point, scale float32) {
 // the session has.
 func (s *Session) surfaceClose() {
 	if ts := s.surfaceShown(); ts != nil {
+		ts.Close()
+	}
+}
+
+// surfaceMarkCommand notes that the session has read the C mark of the
+// command that opened the surface.
+func (s *Session) surfaceMarkCommand() {
+	s.surfaceMu.Lock()
+	s.surfaceEarly = false
+	s.surfaceMu.Unlock()
+}
+
+// surfaceCloseEnded closes the open surface on an A, B or D mark: its command
+// has ended. A surface opened before the session read its command's C mark
+// stays open, since the marks before that C are a prompt's that the session
+// had not read yet, such as a first command run as the shell starts.
+func (s *Session) surfaceCloseEnded() {
+	s.surfaceMu.Lock()
+	ts := s.surface
+	if s.surfaceEarly {
+		ts = nil
+	}
+	s.surfaceMu.Unlock()
+	if ts != nil {
 		ts.Close()
 	}
 }
