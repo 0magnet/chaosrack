@@ -175,3 +175,39 @@ jobs:
           gh release view wasm --json assets \
             --jq '[.assets[] | select(.name | test("^chaosrack-wasm-[0-9a-f]{12}\\.tar\\.gz$"))] | sort_by(.createdAt) | reverse | .[20:] | .[].name' |
             while read -r old; do gh release delete-asset wasm "$old" --yes; done
+
+  # The page's panel against the native rack's, control by control
+  # (chaosrack uitool parity, docs/gio-port.md "The parity check"): the page
+  # in headless Chrome, the Gio binary on Xvfb with Mesa, both on one pose
+  # with the live readouts left out. It fails on a control that differs from
+  # the page more than pkg/uitool/testdata/parity.tsv allows, and the
+  # artifact then holds the ranked list, the worst controls side by side and
+  # the baseline the run would write.
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      # Its own build cache, the newest kept: the wasm and the cgo Gio build
+      # are not what the shared one holds.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/go-build
+          key: parity-gobuild-${{ hashFiles('go.sum') }}-${{ github.run_id }}
+          restore-keys: parity-gobuild-
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols xvfb libegl-mesa0 libgl1-mesa-dri fonts-noto-core fonts-liberation
+      - run: make wasm metersworker
+      - run: go build -tags gio -o "$RUNNER_TEMP/chaosrack-gio" .
+      # The page's terminal sizes the panel's dock from the monospace font,
+      # so the families are the catalog machine's Noto.
+      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool parity --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome --parity-out parity-out'
+        env:
+          FONTCONFIG_FILE: ${{ github.workspace }}/pkg/uitool/testdata/parity-fonts.conf
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: parity
+          path: parity-out
