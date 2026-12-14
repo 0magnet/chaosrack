@@ -1,7 +1,7 @@
 /*{
 	"CHAOSRACK": "1",
 	"DESCRIPTION": "Rings that ride out from the middle on the bass, for the glowfield scene.",
-	"CREDIT": "chaosrack examples, MIT license",
+	"CREDIT": "chaosrack examples",
 	"INPUTS": [
 		{"NAME": "rings", "TYPE": "float", "DEFAULT": 8.0, "MIN": 2.0, "MAX": 24.0},
 		{"NAME": "hue", "TYPE": "float", "DEFAULT": 0.6, "MIN": 0.0, "MAX": 1.0}

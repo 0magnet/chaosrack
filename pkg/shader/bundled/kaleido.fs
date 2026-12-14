@@ -2,7 +2,7 @@
 	"CHAOSRACK": "1",
 	"TITLE": "Kaleidoscope Feedback",
 	"DESCRIPTION": "The last frame zoomed, turned and folded into a kaleidoscope, fed by sparks on each hit. A buffer kept from frame to frame does the feedback.",
-	"CREDIT": "chaosrack, MIT license",
+	"CREDIT": "chaosrack",
 	"INPUTS": [
 		{"NAME": "folds", "LABEL": "folds", "TYPE": "float", "MIN": 2.0, "MAX": 12.0, "DEFAULT": 6.0},
 		{"NAME": "zoom", "LABEL": "zoom", "TYPE": "float", "MIN": 0.9, "MAX": 1.1, "DEFAULT": 1.02},

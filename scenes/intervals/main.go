@@ -69,7 +69,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Intervals",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "Just intervals between two sines, drawn by the XY scope as Lissajous figures over the polar embedding of the two.",
 		Categories:  []string{"loop", "audio models", "synth"},
 		LoopSeconds: loopSecond,

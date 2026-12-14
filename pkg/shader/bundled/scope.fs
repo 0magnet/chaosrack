@@ -2,7 +2,7 @@
 	"CHAOSRACK": "1",
 	"TITLE": "Ring Scope",
 	"DESCRIPTION": "The waveform drawn round a ring and the spectrum as rays out of it, with the level trail as a halo.",
-	"CREDIT": "chaosrack, MIT license",
+	"CREDIT": "chaosrack",
 	"INPUTS": [
 		{"NAME": "radius", "LABEL": "radius", "TYPE": "float", "MIN": 0.1, "MAX": 0.45, "DEFAULT": 0.25},
 		{"NAME": "gain", "LABEL": "gain", "TYPE": "float", "MIN": 0.0, "MAX": 3.0, "DEFAULT": 1.0},

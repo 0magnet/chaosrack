@@ -56,7 +56,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Spectra",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "A groove that builds over eight bars, drawn by the waterfall, the octave bands, the recurrence plot and the spectrogram in turn.",
 		Categories:  []string{"loop", "audio models", "synth"},
 		LoopSeconds: beats * 60 / bpm,

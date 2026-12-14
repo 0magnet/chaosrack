@@ -56,7 +56,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Radio",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "The models drawn from sound in turn, changing on a strong beat, for a stream or a recording the host plays.",
 		Categories:  []string{"audio models", "live"},
 		Controls: []scenekit.Control{

@@ -9,7 +9,7 @@ import (
 var bundledFiles embed.FS
 
 // BundledNames are the shaders the rack carries, in the order its picker
-// lists them. Each is chaosrack's own, under the MIT license.
+// lists them. Each is chaosrack's own.
 var BundledNames = []string{"plasma", "tunnel", "scope", "kaleido"}
 
 // BundledSource is a carried shader's text.

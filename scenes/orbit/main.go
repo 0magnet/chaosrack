@@ -15,7 +15,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Orbit",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "Lorenz turning once in 12 seconds, its rho swinging from 26 to 34 and back, Aizawa fading in over it.",
 		Categories:  []string{"loop"},
 		LoopSeconds: 12,

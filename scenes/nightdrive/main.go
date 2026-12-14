@@ -41,7 +41,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Night Drive",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "An 8 bar loop that plays its own music. Lorenz pumps on the kick and Aizawa swells with the pad.",
 		Categories:  []string{"loop", "synth"},
 		LoopSeconds: bars * 4 * 60 / bpm,

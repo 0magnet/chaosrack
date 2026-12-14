@@ -2,7 +2,7 @@
 	"CHAOSRACK": "1",
 	"TITLE": "Plasma",
 	"DESCRIPTION": "A plasma whose folds swell on the kick and whose colors turn with the bar.",
-	"CREDIT": "chaosrack, MIT license",
+	"CREDIT": "chaosrack",
 	"INPUTS": [
 		{"NAME": "scale", "LABEL": "scale", "TYPE": "float", "MIN": 1.0, "MAX": 12.0, "DEFAULT": 4.0},
 		{"NAME": "swell", "LABEL": "swell", "TYPE": "float", "MIN": 0.0, "MAX": 2.0, "DEFAULT": 0.8},

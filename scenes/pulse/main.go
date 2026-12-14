@@ -25,7 +25,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Pulse",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "Follows the sound it is fed: rho jumps on bass hits, the turn runs on the bass's clock, Aizawa swells with the highs.",
 		Categories:  []string{"reactive"},
 		Controls: []scenekit.Control{

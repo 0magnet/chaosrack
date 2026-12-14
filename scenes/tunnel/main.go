@@ -16,7 +16,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Tunnel",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "Thomas folded four ways, its trails drawn out into a turning tunnel, glowing.",
 		Categories:  []string{"loop", "effects"},
 		LoopSeconds: 16,

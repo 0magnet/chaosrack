@@ -2,7 +2,7 @@
 	"CHAOSRACK": "1",
 	"TITLE": "Spectrum Tunnel",
 	"DESCRIPTION": "A tunnel whose rings are the spectrum, flying faster as the sound grows louder.",
-	"CREDIT": "chaosrack, MIT license",
+	"CREDIT": "chaosrack",
 	"INPUTS": [
 		{"NAME": "speed", "LABEL": "speed", "TYPE": "float", "MIN": 0.0, "MAX": 4.0, "DEFAULT": 1.0},
 		{"NAME": "twist", "LABEL": "twist", "TYPE": "float", "MIN": -2.0, "MAX": 2.0, "DEFAULT": 0.5},

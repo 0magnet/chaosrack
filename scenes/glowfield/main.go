@@ -25,7 +25,6 @@ func setup(scenekit.Setup) scenekit.Plan {
 	return scenekit.Plan{ //nolint:gosec // Credit is the author's credit, not a credential
 		Title:       "Glowfield",
 		Credit:      "chaosrack examples",
-		License:     "MIT",
 		Description: "Rings of a shader ride out behind Lorenz on the bass; then the plasma shader takes the screen.",
 		Categories:  []string{"reactive", "shader"},
 		LoopSeconds: 60,
