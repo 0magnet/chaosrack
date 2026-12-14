@@ -11,11 +11,11 @@ import (
 // BufferSize is a buffer's size for a frame of w by h, its expressions
 // read with vars, the float controls by name.
 func BufferSize(b Buffer, w, h int, vars map[string]float64) (int, int, error) {
-	bw, err := sizeEval(b.Width, w, h, vars)
+	bw, err := sizeEval(b.Width, w, w, h, vars)
 	if err != nil {
 		return 0, 0, fmt.Errorf("buffer %s WIDTH %q: %w", b.Name, b.Width, err)
 	}
-	bh, err := sizeEval(b.Height, w, h, vars)
+	bh, err := sizeEval(b.Height, h, w, h, vars)
 	if err != nil {
 		return 0, 0, fmt.Errorf("buffer %s HEIGHT %q: %w", b.Name, b.Height, err)
 	}
@@ -24,9 +24,8 @@ func BufferSize(b Buffer, w, h int, vars map[string]float64) (int, int, error) {
 
 // sizeEval reads an ISF size expression: numbers, $WIDTH, $HEIGHT and
 // $control, + - * / and parentheses, max, min, floor, ceil and round.
-// "" is def.
-func sizeEval(expr string, w, h int, vars map[string]float64) (int, error) {
-	def := w
+// "" is def, the frame's width or height.
+func sizeEval(expr string, def, w, h int, vars map[string]float64) (int, error) {
 	if strings.TrimSpace(expr) == "" {
 		return def, nil
 	}

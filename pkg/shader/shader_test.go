@@ -92,6 +92,9 @@ func TestParseISF(t *testing.T) {
 		t.Errorf("buffer %+v is not persistent and float", b)
 	}
 	w, h, err := BufferSize(b, 640, 361, nil)
+	if fw, fh, err := BufferSize(Buffer{Name: "whole"}, 640, 361, nil); err != nil || fw != 640 || fh != 361 {
+		t.Errorf("a buffer with no size is %dx%d of a 640x361 frame", fw, fh)
+	}
 	if err != nil || w != 320 || h != 180 {
 		t.Errorf("half of 640x361 is %dx%d (%v)", w, h, err)
 	}
@@ -191,13 +194,13 @@ func TestSizeExpressions(t *testing.T) {
 		"": 640, "128": 128, "$WIDTH/4": 160, "$HEIGHT * 2": 960, "max($WIDTH, $HEIGHT) / 2": 320,
 		"floor($WIDTH / 3.0)": 213, "($WIDTH + $HEIGHT) / $amount": 560, "-5": 1,
 	} {
-		got, err := sizeEval(expr, 640, 480, map[string]float64{"amount": 2})
+		got, err := sizeEval(expr, 640, 640, 480, map[string]float64{"amount": 2})
 		if err != nil || got != want {
 			t.Errorf("%q is %d (%v), want %d", expr, got, err, want)
 		}
 	}
 	for _, bad := range []string{"$NOPE", "2 +", "foo(2)", "(1"} {
-		if _, err := sizeEval(bad, 640, 480, nil); err == nil {
+		if _, err := sizeEval(bad, 640, 640, 480, nil); err == nil {
 			t.Errorf("%q was read", bad)
 		}
 	}
