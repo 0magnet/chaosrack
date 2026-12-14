@@ -24,7 +24,10 @@ To load a shader:
 - link one: `?shader=https://…/thing.fs`, or `?shader=plasma` for a carried one;
 - `chaosrack serve --shader thing.fs` serves it and prints the link;
 - `chaosrack gio start --shader thing.fs` opens the Gio window on it, and
-  typed in a tab of the window it runs the rack there;
+  typed in a tab of the window it runs the rack there. `--set id=value`,
+  again for more, starts a control where `chaosrack ctl` would set it in a
+  page, as `--set mode-select=shader --set shader-pick=2`; the Gio window in
+  a browser takes `--set` too;
 - in the page's console, `rackshader("https://…/thing.fs")`.
 
 `chaosrack shader info FILE` (or a carried name) lists its controls, which
@@ -56,7 +59,7 @@ precision lines or the uniforms yourself).
 	"CHAOSRACK": "1",
 	"TITLE": "Rings",
 	"DESCRIPTION": "Rings that ride out on the bass.",
-	"CREDIT": "you, MIT license",
+	"CREDIT": "you",
 	"INPUTS": [
 		{"NAME": "rings", "TYPE": "float", "DEFAULT": 8.0, "MIN": 2.0, "MAX": 24.0}
 	]
@@ -72,9 +75,11 @@ INPUTS take ISF's types: `float`, `bool`, `long` (with `VALUES` and
 `LABELS`), `color`, `point2D` and `event`, each a uniform of its name. PASSES
 and PERSISTENT_BUFFERS work as in ISF: a pass with a `TARGET` draws into a
 buffer of that name, which later passes and the next frame read as a
-`sampler2D`; `PERSISTENT` keeps it from frame to frame, `FLOAT` makes it 16
+`sampler2D`; `PERSISTENT` keeps it from frame to frame, and through a
+resize, stretched to the new size; `FLOAT` makes it 16
 bit float where the GPU can draw into one, and `WIDTH` and `HEIGHT` take
-expressions of `$WIDTH`, `$HEIGHT` and the float inputs. `IMG_PIXEL`,
+expressions of `$WIDTH`, `$HEIGHT` and the float inputs, the frame's own size
+where left out. `IMG_PIXEL`,
 `IMG_NORM_PIXEL`, `IMG_THIS_PIXEL`, `IMG_SIZE` and `isf_FragNormCoord` are
 there too.
 
@@ -144,8 +149,19 @@ frequency from 30 Hz, smoothed, with the highs lifted so a mix reads level
 across. Not given yet: Synesthesia's `syn_Media` (a picture or video the user
 picks) and the coordinate helpers `_xy`, `_uv`, `_uvc`, `_mouse`, `_click`,
 `_muv` and `_muvc`, which the SSF importer will define from `gl_FragCoord`,
-`rackResolution` and `rackMouse`. `rackMouse` is 0 for now: neither front end
-feeds the pointer to it yet.
+`rackResolution` and `rackMouse`.
+
+### The mouse
+
+While the shader is the model, a press and drag on it is the shader's
+mouse, on the page and in the Gio window: `rackMouse` (Shadertoy's
+`iMouse`) follows it, and the shader's first `point2D`, if it is on two
+knobs, goes where the pointer is, its range spread across the frame, so its
+knobs move with it. Behind another model (BEHIND's `shader`) a drag turns
+that model as it always has, and the shader's mouse stays where it was
+left. `iMouse.xy` is where the pointer was last while pressed, `zw` where
+it was pressed, `z` turning negative once it is let go and `w` positive
+only on the frame of the press, as on Shadertoy.
 
 ## ISF files
 
@@ -170,13 +186,25 @@ An ISF file (`.fs`) loads as it is. The importer:
   outside a function, to the first line of `main`;
 - gives `_NAME_imgRect` and `_NAME_imgSize` for each image, as VDMX does.
 
-Of the 327 shaders in Vidvox's ISF-Files, 318 compile this way. The other
-nine lean on GLSL 1.20's implicit conversion of an int to a float
-(`x > 0` with a float `x`), which ES 3.00 does not have and the importer
-does not add; write `0.0`.
+- writes the conversions of an int to a float that GLSL 1.20 makes itself
+  and ES 3.00 does not, where the text makes them certain: an int literal
+  that is a whole operand beside a name only ever declared `float` (`x > 0`
+  becomes `x > 0.0`), given to a `float`, or returned from a function that
+  returns one, and an `int(…)` compared with such a name;
+- runs an ISF vertex shader, the `.vs` beside the file, as a function the
+  fragment shader calls first, so its varyings are worked out at each pixel
+  rather than at the corners. That is the same for what ISF's vertex
+  shaders compute, offsets linear in the position. One that moves the
+  corners (`gl_Position`) is drawn flat, as `info` says.
 
-It cannot run an ISF vertex shader (`.vs`): varyings it would set read 0,
-and `info` says so. Only `gl_FragData[0]` is drawn. ISF 1's
+Of the 327 shaders in Vidvox's ISF-Files, 325 compile this way. The other
+two use GLSL 1.30's `uint`, mixed with ints in ways only a type checker
+could sort out.
+
+A dropped `.fs` brings its `.vs` if both are dropped together; a link
+fetches the `.vs` beside it, `chaosrack serve --shader` serves it, and the
+Gio window and `info` read it from beside the file. Without it, its
+varyings read 0, and `info` says so. Only `gl_FragData[0]` is drawn. ISF 1's
 `PERSISTENT_BUFFERS` list and ISF 2's `PERSISTENT` flag both work.
 
 ## Shadertoy
@@ -198,7 +226,7 @@ drawn. `info` lists each of these.
 
 Files written for the VS Code Shadertoy extension load too: its
 `#iChannel0 "file://…"` lines are dropped (the channel hears the rack's
-sound) and `#include` lines are named as not read, as `info` lists. A
+sound), a channel it names `"self"` reads the shader's own last frame, and `#include` lines are named as not read, as `info` lists. A
 `void main()` writing `gl_FragColor`, Shadertoy's form from before
 mainImage, is taken, and so is `texture2D`. Of the extension's 28 demos,
 18 compile; the rest use its own additions: includes, the keyboard,
