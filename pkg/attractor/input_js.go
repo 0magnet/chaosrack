@@ -99,6 +99,9 @@ func wireModelInput() {
 			pong.pointerPaddle(e.Get("clientX").Float(), e.Get("clientY").Float())
 			return nil
 		}
+		if shd.pointerPress(e.Get("clientX").Float(), e.Get("clientY").Float()) {
+			return nil
+		}
 		if pressTakesFigure(e.Get("clientX").Float(), e.Get("clientY").Float()) {
 			return nil
 		}
@@ -114,6 +117,9 @@ func wireModelInput() {
 				return nil
 			}
 			pong.pointerPaddle(e.Get("clientX").Float(), e.Get("clientY").Float())
+			return nil
+		}
+		if shd.pointerDrag(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("buttons").Float() != 0) {
 			return nil
 		}
 		if grab.grabState.held {
@@ -140,22 +146,13 @@ func wireModelInput() {
 	dom.On(js.Global(), "mouseup", func(this js.Value, args []js.Value) any {
 		dragging = false
 		pongPointer = false
+		shd.pointerRelease()
 		grab.grabEnd()
 		grab.spinEnd()
 		grab.tiltEnd()
 		return nil
 	})
-	// While rotating, kill the browser's native behaviors that hijack the
-	// gesture on host pages: dragging an <img>/SVG (magnetosphere.net's logo
-	// lifts "in hand" and eats every event until release) and text selection.
-	for _, ev := range []string{"dragstart", "selectstart"} {
-		dom.On(dom.Doc, ev, func(this js.Value, args []js.Value) any {
-			if dragging {
-				args[0].Call("preventDefault")
-			}
-			return nil
-		})
-	}
+	wireModelDragNative()
 
 	// Event: touch drag rotation + two-finger pinch zoom. Same doc-binding
 	// rationale as mouse. Do NOT preventDefault here unconditionally — that
@@ -192,6 +189,9 @@ func wireModelInput() {
 			return nil
 		}
 		t := touches.Index(0)
+		if shd.pointerPress(t.Get("clientX").Float(), t.Get("clientY").Float()) {
+			return nil
+		}
 		// One finger on the figure moves the figure, off it turns the view —
 		// the same rule the mouse follows, so the two read the same way.
 		if pressTakesFigure(t.Get("clientX").Float(), t.Get("clientY").Float()) {
@@ -232,6 +232,10 @@ func wireModelInput() {
 			grab.grabMove(t.Get("clientX").Float(), t.Get("clientY").Float())
 			return nil
 		}
+		if shd.pointerDragTouch(touches) {
+			e.Call("preventDefault")
+			return nil
+		}
 		if !dragging {
 			return nil
 		}
@@ -246,11 +250,17 @@ func wireModelInput() {
 		}
 		if args[0].Get("touches").Get("length").Int() == 0 {
 			grab.grabEnd() // last finger up: let go of the figure
+			shd.pointerRelease()
 		}
 		dragging = false
 		return nil
 	})
 
+	wireModelWheel()
+}
+
+// wireModelWheel zooms the camera with the wheel over the canvas.
+func wireModelWheel() {
 	// Event: scroll wheel zoom.
 	//
 	// A host that names ZoomTargetSelector gets a document-level binding instead
@@ -271,6 +281,22 @@ func wireModelInput() {
 		applyZoomDelta(float32(e.Get("deltaY").Float()) * 0.02)
 		return nil
 	})
+}
+
+// wireModelDragNative stops the browser dragging or selecting what is under
+// a drag that turns the model.
+func wireModelDragNative() {
+	// While rotating, kill the browser's native behaviors that hijack the
+	// gesture on host pages: dragging an <img>/SVG (magnetosphere.net's logo
+	// lifts "in hand" and eats every event until release) and text selection.
+	for _, ev := range []string{"dragstart", "selectstart"} {
+		dom.On(dom.Doc, ev, func(this js.Value, args []js.Value) any {
+			if dragging {
+				args[0].Call("preventDefault")
+			}
+			return nil
+		})
+	}
 }
 
 // applyZoomDelta nudges the camera-zoom control by -delta (wheel notches

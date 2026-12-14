@@ -30,6 +30,7 @@ type shaderView struct {
 	loaded  *shader.Program
 	bundled map[string]*shader.Program
 	shown   *shader.Program // the program the knobs were last put at the defaults of
+	pointer shader.Pointer  // the mouse on the scene while the shader is the model
 
 	mu     sync.Mutex // failed is set on the GPU's goroutine
 	failed error
@@ -130,6 +131,7 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	for i, id := range attractor.ShaderKnobs {
 		knobs[i] = r.shaderKnob(id, 0.5)
 	}
+	f.Mouse = v.pointer.Mouse()
 	f.Values = attractor.ShaderKnobValues(p, knobs)
 	v.frame = f
 	v.mu.Lock()
@@ -176,4 +178,43 @@ func (r *Rack) shaderScene(key string, on bool, shd *sceneframe.Shader, err erro
 		err = errShaderNeedsGPU
 	}
 	return black(), true, err
+}
+
+// shaderPointer gives a hand on the scene, w by h with x, y from its top
+// left, to the Shader model while it is the model, reporting whether it
+// took it. Behind another model the hand turns that model.
+func (r *Rack) shaderPointer(w, h int, x, y float64, kind string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	pt := &r.shaders.pointer
+	if kind == "up" && pt.Pressed() {
+		pt.Release()
+		return true
+	}
+	if r.selector == "" || r.model() != "shader" || w <= 0 || h <= 0 {
+		return false
+	}
+	switch kind {
+	case "down":
+		pt.Press(x, float64(h)-y, float64(w), float64(h))
+	case "move":
+		if !pt.Pressed() {
+			return false
+		}
+		pt.Move(x, float64(h)-y, float64(w), float64(h))
+	default:
+		return false
+	}
+	p := r.shaders.shown
+	if p == nil {
+		return true
+	}
+	if kx, ky, fx, fy, ok := pt.PointKnobs(p.Controls); ok {
+		ids := attractor.ShaderKnobs
+		if _, has := r.byID[ids[kx]]; has {
+			_ = r.set(ids[kx], strconv.FormatFloat(fx, 'f', -1, 64)) //nolint:errcheck // 0 to 1, within the knob's range
+			_ = r.set(ids[ky], strconv.FormatFloat(fy, 'f', -1, 64)) //nolint:errcheck // 0 to 1, within the knob's range
+		}
+	}
+	return true
 }

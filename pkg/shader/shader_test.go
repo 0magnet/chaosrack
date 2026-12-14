@@ -290,3 +290,30 @@ func glslang(t *testing.T) string {
 	}
 	return g
 }
+
+func TestPointerIsShadertoysMouse(t *testing.T) {
+	var p Pointer
+	if m := p.Mouse(); m != [4]float64{} {
+		t.Errorf("before a press %v", m)
+	}
+	p.Press(10, 20, 100, 50)
+	if m := p.Mouse(); m != [4]float64{10, 20, 10, 20} {
+		t.Errorf("on the press %v", m)
+	}
+	p.Move(30, 40, 100, 50)
+	if m := p.Mouse(); m != [4]float64{30, 40, 10, -20} {
+		t.Errorf("held %v", m)
+	}
+	cs := []Control{{Name: "amt"}, {Name: "center", Kind: ControlPoint}}
+	if kx, ky, x, y, ok := p.PointKnobs(cs); !ok || kx != 1 || ky != 2 || x != 0.3 || y != 0.8 {
+		t.Errorf("point knobs %d %d at %g %g, %v", kx, ky, x, y, ok)
+	}
+	p.Release()
+	p.Move(90, 90, 100, 50)
+	if m := p.Mouse(); m != [4]float64{30, 40, -10, -20} {
+		t.Errorf("let go %v", m)
+	}
+	if _, _, _, _, ok := p.PointKnobs(cs); ok {
+		t.Error("let go, it still moves the point")
+	}
+}

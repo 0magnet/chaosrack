@@ -45,6 +45,8 @@ type shaderModel struct {
 	frame            shader.Frame
 	clock            float64
 
+	pointer shader.Pointer // fed while the shader is the model
+
 	err      string
 	drawnAt  float64 // the frame it last drew in
 	overlay  js.Value
@@ -340,6 +342,7 @@ func (m *shaderModel) draw() {
 	for i, v := range m.knobF {
 		knobs[i] = float64(v)
 	}
+	m.frame.Mouse = m.pointer.Mouse()
 	m.frame.Values = ShaderKnobValues(p, knobs)
 	ShaderValuesSet(p, m.frame.Values, m.sceneSet)
 	w, h := m.gl.Size()
@@ -410,4 +413,72 @@ func (m *shaderModel) sceneLayer(name string, set map[string]float64, cond *scen
 		}
 		m.fail(fmt.Errorf("scene shader %s: %w", name, err))
 	}()
+}
+
+// pointerAt is the pointer at clientX, clientY in the pixels of the
+// viewport the shader last drew in, from its bottom left, and that size.
+func (m *shaderModel) pointerAt(clientX, clientY float64) (x, y, w, h float64) {
+	cv := glctx.GL.Get("canvas")
+	if m.gl == nil || !cv.Truthy() {
+		return 0, 0, 0, 0
+	}
+	r := cv.Call("getBoundingClientRect")
+	rw, rh := r.Get("width").Float(), r.Get("height").Float()
+	if rw <= 0 || rh <= 0 {
+		return 0, 0, 0, 0
+	}
+	vx, vy, vw, vh := m.gl.Viewport()
+	px := (clientX - r.Get("left").Float()) * cv.Get("width").Float() / rw
+	py := (r.Get("bottom").Float() - clientY) * cv.Get("height").Float() / rh
+	return px - float64(vx), py - float64(vy), float64(vw), float64(vh)
+}
+
+// pointerPress takes a press on the model while the shader is the model,
+// reporting whether it did; behind another model the press turns that.
+func (m *shaderModel) pointerPress(clientX, clientY float64) bool {
+	if run.selectedMode != "shader" {
+		return false
+	}
+	m.pointer.Press(m.pointerAt(clientX, clientY))
+	m.pointerKnobs()
+	return true
+}
+
+// pointerDrag follows a pointer the shader took the press of, letting it
+// go once no button is held, and reports whether it was the shader's.
+func (m *shaderModel) pointerDrag(clientX, clientY float64, held bool) bool {
+	if !m.pointer.Pressed() {
+		return false
+	}
+	if !held {
+		m.pointer.Release()
+		return true
+	}
+	m.pointer.Move(m.pointerAt(clientX, clientY))
+	m.pointerKnobs()
+	return true
+}
+
+// pointerDragTouch is pointerDrag for the first of touches.
+func (m *shaderModel) pointerDragTouch(touches js.Value) bool {
+	if touches.Get("length").Int() == 0 {
+		return false
+	}
+	t := touches.Index(0)
+	return m.pointerDrag(t.Get("clientX").Float(), t.Get("clientY").Float(), true)
+}
+
+// pointerRelease lets the press go.
+func (m *shaderModel) pointerRelease() { m.pointer.Release() }
+
+// pointerKnobs puts the knobs of the shader's first point where the
+// pointer is.
+func (m *shaderModel) pointerKnobs() {
+	if m.drawer == nil || m.drawer.Program() == nil {
+		return
+	}
+	if kx, ky, x, y, ok := m.pointer.PointKnobs(m.drawer.Program().Controls); ok {
+		setParamSlider(ShaderKnobs[kx], x)
+		setParamSlider(ShaderKnobs[ky], y)
+	}
 }

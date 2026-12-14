@@ -1361,6 +1361,9 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		}
 		r.mu.Unlock()
 	}
+	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {
+		return nil
+	}
 	if shape <= 0 {
 		shape = 1
 	}

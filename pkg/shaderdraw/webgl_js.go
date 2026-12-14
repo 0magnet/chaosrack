@@ -104,6 +104,12 @@ func (w *WebGL) Begin() {
 // Size is the output's size: the viewport bound at Begin.
 func (w *WebGL) Size() (int, int) { return w.saved.viewport[2], w.saved.viewport[3] }
 
+// Viewport is the viewport bound at the last Begin: its corner and size.
+func (w *WebGL) Viewport() (x, y, width, height int) {
+	v := w.saved.viewport
+	return v[0], v[1], v[2], v[3]
+}
+
 // End puts back the state Begin kept.
 func (w *WebGL) End() {
 	gl, s := w.gl, &w.saved
