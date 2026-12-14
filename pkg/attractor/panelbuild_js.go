@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/racklayout"
@@ -86,18 +87,7 @@ func wheelNudge(readout, slider js.Value, step, mn, mx float64) {
 		e := args[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		v := dom.Num(slider)
-		if e.Get("deltaY").Float() < 0 {
-			v += step
-		} else {
-			v -= step
-		}
-		if v < mn {
-			v = mn
-		}
-		if v > mx {
-			v = mx
-		}
+		v := controlhand.Clamp(controlhand.Nudged(dom.Num(slider), step, e.Get("deltaY").Float() < 0), mn, mx)
 		slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 		dom.Fire(slider, "input")
 		return nil

@@ -11,6 +11,7 @@ import (
 	"sync"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/encoder"
 	"github.com/0magnet/chaosrack/pkg/skirt"
@@ -53,10 +54,8 @@ var kb struct {
 }
 
 // fineRatio is the fine disc's step and drag sensitivity as a fraction of
-// the knob's coarse step: fine moves in tenths. It used to be a rack-wide
-// setting (Display's Fine ×, with a Step × beside it that scaled every coarse
-// step); a bank position has a step of its own, which that fought with.
-const fineRatio = 0.1
+// the knob's coarse step (controlhand, shared with the native rack).
+const fineRatio = controlhand.FineRatio
 
 // knobDetents are the knobs outside a bank that are encoders, by slider id,
 // and how many detents a turn each has: a click is one step of its value. A
@@ -66,19 +65,8 @@ var knobDetents = map[string]int{}
 // switchPots are the knobs that are switch-pots (switchpot.go), by slider id.
 var switchPots = map[string]switchPot{}
 
-// oneTurn are the knobs that sweep a whole turn rather than the standard
-// 270°: the View module's position knobs, which sit beside the angle knobs
-// and wear the same degree dial. One turn, not endless: the middle is the
-// default, and either end is half a turn away, at the bottom.
-var oneTurn = map[string]bool{"pan-x": true, "pan-y": true, "camera-zoom": true}
-
 // knobSweep is how many degrees the knob for slider id turns across its range.
-func knobSweep(id string) float64 {
-	if oneTurn[id] {
-		return 360
-	}
-	return skirt.SweepDeg
-}
+func knobSweep(id string) float64 { return controlhand.SweepDeg(id) }
 
 // turnPtr points a knob's pointer deg degrees clockwise from straight up.
 // It sets --a and nothing else: the pointer is painted at that angle
@@ -119,13 +107,7 @@ func initKnobDrag() {
 			return
 		}
 		cur := math.Atan2(e.Get("clientY").Float()-kb.cy, e.Get("clientX").Float()-kb.cx)
-		d := cur - kb.prevAng
-		for d > math.Pi {
-			d -= 2 * math.Pi
-		}
-		for d < -math.Pi {
-			d += 2 * math.Pi
-		}
+		d := controlhand.AngleStep(kb.prevAng, cur)
 		kb.prevAng = cur
 		v := dom.Num(kb.slider)
 		scale := 1.0
@@ -139,14 +121,14 @@ func initKnobDrag() {
 			}
 			v += float64(n) * kb.step * scale
 		} else {
-			v += (d / (kb.sweep * math.Pi / 180)) * (kb.max - kb.min) * scale
+			v = controlhand.DialTurned(v, kb.min, kb.max, kb.sweep, d, scale)
 		}
 		// An encoder with laps goes where its laps go (turns.go); anything
 		// else stops at the ends of its range.
 		if spec, endless := turnSpecs[kb.slider.Get("id").String()]; endless && kb.encoder {
 			v = spec.clamp(v)
 		} else {
-			v = math.Max(kb.min, math.Min(kb.max, v))
+			v = controlhand.Clamp(v, kb.min, kb.max)
 		}
 		kb.slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 		dom.Fire(kb.slider, "input")
@@ -187,10 +169,11 @@ type selectorKnob struct {
 	// ── Multi-position selector knobs (rotary encoder over a <select>) ───────────
 	// Shared drag state + one-time document listeners, so per-parameter selector
 	// knobs rebuilt with the panel don't accumulate listeners.
-	active            bool
-	sel, knob         js.Value
-	cx, cy, prev, acc float64
-	dragInit          bool
+	active       bool
+	sel, knob    js.Value
+	cx, cy, prev float64
+	turn         controlhand.SelectorTurn
+	dragInit     bool
 	// parked: the drag landed on no position (a merged bay's model ring at
 	// OFF) and turns nothing more until it is let go.
 	parked bool
@@ -224,43 +207,25 @@ func (s *selectorKnob) initSelKnobDrag() {
 			s.cx, s.cy, s.prev = cx, cy, cur
 			return
 		}
-		d := cur - s.prev
-		for d > math.Pi {
-			d -= 2 * math.Pi
-		}
-		for d < -math.Pi {
-			d += 2 * math.Pi
-		}
+		d := controlhand.AngleStep(s.prev, cur)
 		s.prev = cur
-		dDeg := d * 180 / math.Pi
 		// The pointer isn't turned freely here — it snaps to the selected slot
 		// via the select's 'change' handler each time a detent steps it.
-		// One full turn = one pass through the options: detent = 360°/N.
-		detent := 24.0
+		// One full turn = one pass through the options (controlhand).
+		n := 0
 		if s.sel.Truthy() {
-			if n := s.sel.Get("options").Get("length").Int(); n > 0 {
-				detent = 360.0 / float64(n)
-			}
+			n = s.sel.Get("options").Get("length").Int()
 		}
 		// No position — a merged bay's model ring at OFF, between its last
 		// model and its first — is a stop: a drag that lands on it stays there
 		// until it is let go, as a switch-pot's OFF holds the hand, so OFF can
 		// be reached by turning and not only passed through.
-		land := func() bool {
+		s.turn.Add(d * 180 / math.Pi)
+		for dir := s.turn.Step(n); dir != 0; dir = s.turn.Step(n) {
+			s.step(dir)
 			if s.sel.Get("selectedIndex").Int() < 0 {
-				s.parked, s.acc = true, 0
-			}
-			return s.parked
-		}
-		for s.acc += dDeg; s.acc >= detent; s.acc -= detent {
-			s.step(1)
-			if land() {
-				return
-			}
-		}
-		for ; s.acc <= -detent; s.acc += detent {
-			s.step(-1)
-			if land() {
+				s.parked = true
+				s.turn.Reset()
 				return
 			}
 		}
@@ -327,18 +292,14 @@ func (s *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		s.cy = r.Get("top").Float() + r.Get("height").Float()/2
 		s.prev = math.Atan2(e.Get("clientY").Float()-s.cy, e.Get("clientX").Float()-s.cx)
 		s.sel, s.knob = sel, knob
-		s.acc = 0
+		s.turn.Reset()
 		s.active = true
 		return nil
 	})
 	// One step of the selection, shared by the wheel and the arrow keys, for
 	// the same reason the value knobs share theirs.
 	step := func(up bool) {
-		dir := 1
-		if up {
-			dir = -1
-		}
-		selStep(sel, dir, false)
+		selStep(sel, controlhand.SelectorWheelStep(up), false)
 	}
 	// Scroll wheel over the knob steps the selection (like scrolling the
 	// select itself), firing change so the bound handler reacts.
@@ -771,19 +732,14 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			if fineMode {
 				stepv = cs.step * fineRatio
 			}
-			v := dom.Num(slider)
-			old := v
-			if up {
-				v += stepv
-			} else {
-				v -= stepv
-			}
+			old := dom.Num(slider)
+			v := controlhand.Nudged(old, stepv, up)
 			if spec, endless := turnSpecs[id]; endless {
 				v = spec.clamp(v)
 			} else if sp, ok := switchPots[id]; ok {
-				v = math.Max(lo, math.Min(hi, sp.step(old, v)))
+				v = controlhand.Clamp(sp.step(old, v), lo, hi)
 			} else {
-				v = math.Max(lo, math.Min(hi, v))
+				v = controlhand.Clamp(v, lo, hi)
 			}
 			slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 			dom.Fire(slider, "input")
@@ -1021,23 +977,12 @@ func selStep(sel js.Value, dir int, wrap bool) {
 	if n == 0 {
 		return
 	}
-	at := sel.Get("selectedIndex").Int()
-	idx := at + dir
+	idx, past := controlhand.SelectorStepped(sel.Get("selectedIndex").Int(), dir, n, wrap || selEndless(sel))
 	// On no position (the bay's model ring while the bay is OFF) is past
 	// both ends at once: where it goes from there is its overflow's to say.
-	if idx < 0 || idx >= n || at < 0 {
-		if f := selOverflow[sel.Get("id").String()]; f != nil {
-			f(dir)
-			return
-		}
-		switch {
-		case wrap || selEndless(sel):
-			idx = ((idx % n) + n) % n
-		case idx < 0:
-			idx = 0
-		default:
-			idx = n - 1
-		}
+	if f := selOverflow[sel.Get("id").String()]; past && f != nil {
+		f(dir)
+		return
 	}
 	sel.Set("selectedIndex", idx)
 	dom.Fire(sel, "change")

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -14,7 +15,7 @@ import (
 // stop to the other. FineFactor slows it, with Shift held.
 const (
 	DragTravel = 200.0
-	FineFactor = 10.0
+	FineFactor = 1 / controlhand.FineRatio
 )
 
 // number is c's value as a number, or its default when it says none.
@@ -217,29 +218,52 @@ func Default(c *racktui.Control) string {
 	return numberFormat(c, c.Def)
 }
 
-// pageHueNotch is how far the page's hue ring turns a notch, in degrees
-// (pkg/attractor colorknob_js.go makeHueKnob).
-const pageHueNotch = 6
-
 // SteppedPage is c's value after notches of the wheel over the page's knob
-// for it: a step a notch whatever the range, as the page's nudge moves it,
-// a color's hue ring pageHueNotch degrees round, wrapping, and a selector
-// up toward its earlier options.
+// for it, as controlhand moves the page's: a step a notch whatever the
+// range, a color's hue ring round and round, and a selector up toward its
+// earlier options, held at the ends.
 func SteppedPage(c *racktui.Control, notches int) string {
 	if c.IsSelect {
-		// Up toward the earlier option, as the page's selector knob steps
-		// (knobs_js.go makeSelectorKnob).
-		return Stepped(c, -notches)
+		v := c.Value
+		up := notches > 0
+		for range max(notches, -notches) {
+			step := *c
+			step.Value = v
+			v = OptionStepped(&step, controlhand.SelectorWheelStep(up), false)
+		}
+		return v
 	}
 	if c.IsSwitch || c.IsText || !(c.Max > c.Min) || c.Step <= 0 {
 		return Stepped(c, notches)
 	}
-	if strings.HasPrefix(c.ID, "ck-") && strings.HasSuffix(c.ID, "-hue") {
-		h := math.Mod(number(c)+float64(notches*pageHueNotch), 360)
-		if h < 0 {
-			h += 360
-		}
-		return strconv.FormatFloat(math.Round(h), 'f', 0, 64)
+	if HueRing(c) {
+		return strconv.FormatFloat(controlhand.HueNudged(number(c), notches), 'f', 0, 64)
 	}
-	return numberFormat(c, number(c)+float64(notches)*c.Step)
+	v := number(c)
+	for range max(notches, -notches) {
+		v = controlhand.Nudged(v, c.Step, notches > 0)
+	}
+	return numberFormat(c, v)
+}
+
+// HueRing reports whether c is turned by a color's hue ring, which goes
+// round and round (pkg/attractor colorknob_js.go makeHueKnob).
+func HueRing(c *racktui.Control) bool {
+	return strings.HasPrefix(c.ID, "ck-") && strings.HasSuffix(c.ID, "-hue")
+}
+
+// HueAt is the hue c's ring takes from a press or drag at dx, dy from its
+// middle.
+func HueAt(c *racktui.Control, dx, dy float64) string {
+	return strconv.FormatFloat(controlhand.HueAt(dx, dy), 'f', 0, 64)
+}
+
+// OptionStepped is selector c moved one option by dir: round if wrap (a
+// drag), otherwise held at the ends (the wheel).
+func OptionStepped(c *racktui.Control, dir int, wrap bool) string {
+	if len(c.Options) == 0 {
+		return c.Value
+	}
+	i, _ := controlhand.SelectorStepped(optionIndex(c), dir, len(c.Options), wrap)
+	return c.Options[i]
 }

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
@@ -48,11 +49,7 @@ func makeHueKnob(slider js.Value) js.Value {
 		r := knob.Call("getBoundingClientRect")
 		cx := r.Get("left").Float() + r.Get("width").Float()/2
 		cy := r.Get("top").Float() + r.Get("height").Float()/2
-		ang := math.Atan2(e.Get("clientY").Float()-cy, e.Get("clientX").Float()-cx)*180/math.Pi + 90
-		for ang < 0 {
-			ang += 360
-		}
-		ang = math.Mod(ang, 360)
+		ang := controlhand.HueAt(e.Get("clientX").Float()-cx, e.Get("clientY").Float()-cy)
 		slider.Set("value", strconv.FormatFloat(ang, 'f', 0, 64))
 		dom.Fire(slider, "input")
 	}
@@ -78,16 +75,11 @@ func makeHueKnob(slider js.Value) js.Value {
 		e := a[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		h := dom.Num(slider)
+		notches := -1
 		if e.Get("deltaY").Float() < 0 {
-			h += 6
-		} else {
-			h -= 6
+			notches = 1
 		}
-		for h < 0 {
-			h += 360
-		}
-		h = math.Mod(h, 360)
+		h := controlhand.HueNudged(dom.Num(slider), notches)
 		slider.Set("value", strconv.FormatFloat(h, 'f', 0, 64))
 		dom.Fire(slider, "input")
 		return nil

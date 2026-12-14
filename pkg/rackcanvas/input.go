@@ -7,6 +7,7 @@ import (
 
 	"github.com/0magnet/progterm/glterm"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 )
 
@@ -35,8 +36,8 @@ type dragState struct {
 	rotary bool
 	center [2]float64
 	angle  float64
-	turned float64         // degrees turned and not yet stepped, for a selector
-	enc    encoder.Encoder // a P-unit knob's detents
+	turned controlhand.SelectorTurn // a selector's turn not yet stepped
+	enc    encoder.Encoder          // a P-unit knob's detents
 	// step is a cell's step knob held, at page point stepAt: each
 	// stepDragPx up or down is a notch of it (handAct).
 	step   bool
@@ -332,7 +333,7 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
 		ctl := c.surf.Controls[i]
 		if mark, _ := c.pageHandAt(x, y); mark == "fine" {
-			ctl.Step /= controlsurface.FineFactor // the fine cap's tenth (knobs_js.go fineRatio)
+			ctl.Step *= controlhand.FineRatio // the fine cap's tenth, as the page's
 		}
 		if c.pageOn() {
 			c.set(i, controlsurface.SteppedPage(&ctl, notches))

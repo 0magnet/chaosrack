@@ -123,6 +123,17 @@ on the right half was 2 pixels off.
 Locally, with a GPU: `go build -tags gio -o /tmp/cr . && /tmp/cr uitool
 parity --serve /tmp/cr --browser brave --parity-angle gl-egl`.
 
+## Control behavior
+
+What a hand does to a control is pkg/controlhand, called by the page's
+knobs (pkg/attractor) and by the native rack (pkg/rackcanvas,
+pkg/controlsurface): a knob's sweep and its turn by the angle the pointer
+goes round its middle, the fine cap's tenth, a wheel notch or arrow key, a
+color's hue ring (it points where the pointer is and a notch turns it 6
+degrees), and a selector's detents and its step at the ends (round on a
+drag, held on the wheel). A reset puts back the controls the page noted on
+its button (data-resets).
+
 ## Inventory
 
 "Model" says whether rackhost and racktui already have the part in pure Go.

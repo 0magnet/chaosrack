@@ -10,10 +10,3 @@ func TestAnAddressSaysItsBay(t *testing.T) {
 		}
 	}
 }
-
-// The View module's position knobs turn a whole way round; the rest 270°.
-func TestAKnobSweepsAsThePagesDoes(t *testing.T) {
-	if knobSweepDeg("pan-x") != 360 || knobSweepDeg("globe-lat") != 270 {
-		t.Error("the sweeps are not the page's")
-	}
-}
