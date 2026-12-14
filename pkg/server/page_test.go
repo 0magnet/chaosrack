@@ -25,8 +25,6 @@ func TestRenderPageExecutesTheTemplate(t *testing.T) {
 		Wasm:          []byte("\x00asm\x01\x00\x00\x00"), // a wasm header is enough
 		WasmExecJs:    "/* wasm_exec */",
 		Title:         "Go",
-		OtherLink:     "index.html",
-		OtherLabel:    "go",
 		CanonicalPath: "index.html",
 	})
 	if err != nil {

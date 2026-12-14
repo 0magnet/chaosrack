@@ -90,7 +90,7 @@ const modelsJS = `(function(){
 // after the rebuild its own click may cause.
 const switchesJS = `(function(){
   var p=(document.querySelector('.modules.rack-frame')||document.getElementById('controls-panel')),out=[];
-  if(p)[].forEach.call(p.querySelectorAll('.sw:not(#fullscreen-sw)'),function(e){
+  if(p)[].forEach.call(p.querySelectorAll('.sw:not(#fullscreen-sw):not([data-page-only])'),function(e){
     if(!e.offsetParent)return;
     var input=e.querySelector('input[id]'), id=e.id||(input&&input.id);
     if(id)out.push(id);

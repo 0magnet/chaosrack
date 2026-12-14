@@ -145,6 +145,8 @@
 
   // item is what one element contributes to the picture, or null.
   function item(e, fr, k) {
+    // The page's own controls, as the TinyGo switch: no other front end has them.
+    if (e.closest && e.closest("[data-page-only]")) return null;
     var b = box(e, fr, k);
     if (b[2] < 0.5 || b[3] < 0.5) return null;
     var cs = getComputedStyle(e);

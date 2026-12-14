@@ -2,7 +2,7 @@
 
 // Package giochrome is the rack's windows in the Gio window, drawn with
 // winbox-go's Gio renderer over the rack pkg/rackcanvas draws on the CPU:
-// the "chaosrack controls" window the panel sits in, docked to the bottom
+// the window the panel sits in, titled with the build, docked to the bottom
 // as the page opens it, and the Info and equation windows the page opens
 // with winbox. The panel's window has a see-through body, so the rack
 // drawn under it shows and takes the pointer there.
@@ -32,6 +32,7 @@ import (
 	winboxgio "github.com/0magnet/winbox-go/gio"
 	"github.com/0magnet/winbox-go/wm"
 
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -96,6 +97,10 @@ type Chrome struct {
 	// panelToggle is the page's ▤ button, bottom left, which hides and
 	// shows the panel (pkg/attractor main.go mountPanelToggle).
 	panelToggle widget.Clickable
+	// toggleAlpha is the ▤ button's opacity now, and toggleAt the frame
+	// that last moved it in a fade, zero when it is not fading.
+	toggleAlpha float64
+	toggleAt    time.Time
 }
 
 // Open is the chrome for the rack on ts. Give it to rackcanvas.ChromeOpenerSet.
@@ -140,7 +145,7 @@ func (c *Chrome) panelOpen() {
 	lit := func(e wm.Edge) func() bool { return func() bool { return w.Docked() == e && !w.Min } }
 	w = c.desk.Open(&winboxgio.Options{
 		Options: wm.Options{
-			Title:     "chaosrack controls",
+			Title:     buildstamp.Title(""),
 			Header:    panelHeader,
 			Border:    0,
 			Dock:      wm.EdgeBottom,
@@ -627,31 +632,62 @@ func (c *Chrome) dockFollow(winH float64) {
 // The ▤ button as the page styles it: #222 with a #555 line and #ccc ink,
 // 3px round, all at opacity 0.55, 6px in from the bottom left.
 var (
-	colorToggleBack   = color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 140}
-	colorToggleBorder = color.NRGBA{R: 0x55, G: 0x55, B: 0x55, A: 140}
-	colorToggleInk    = color.NRGBA{R: 0xcc, G: 0xcc, B: 0xcc, A: 140}
+	colorToggleBack   = color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 255}
+	colorToggleBorder = color.NRGBA{R: 0x55, G: 0x55, B: 0x55, A: 255}
+	colorToggleInk    = color.NRGBA{R: 0xcc, G: 0xcc, B: 0xcc, A: 255}
 )
 
+// toggleOpacity is the ▤ button's opacity while it shows, and toggleFade
+// how long it takes to fade in or out (pkg/attractor panel.css).
+const (
+	toggleOpacity = 0.55
+	toggleFade    = 250 * time.Millisecond
+)
+
+// toggleZone is the corner, in Dp, that shows the ▤ button while the panel
+// is hidden, and that a tap in brings the panel back.
+var toggleZone = image.Pt(72, 56)
+
 // panelToggleLayout draws the ▤ button and hides or shows the panel when
-// it is pressed.
+// it is pressed. While the panel is hidden the button is invisible until
+// the pointer is over its corner, so nothing but the picture is left.
 func (c *Chrome) panelToggleLayout(gtx layout.Context) {
 	if c.panelToggle.Clicked(gtx) && c.panel != nil {
 		c.panel.Hidden = !c.panel.Hidden
 		c.send(rackcanvas.ChromeEvent{})
 	}
+	hidden := c.panel == nil || c.panel.Hidden
+	want := toggleOpacity
+	if hidden && !c.panelToggle.Hovered() {
+		want = 0
+	}
+	c.toggleFadeStep(gtx, want)
 	size := image.Pt(gtx.Dp(35), gtx.Dp(25))
-	at := image.Pt(gtx.Dp(6), gtx.Constraints.Max.Y-gtx.Dp(6)-size.Y)
-	shift := op.Offset(at).Push(gtx.Ops)
+	pad := gtx.Dp(6)
+	// Hidden, the button takes the whole corner, so a finger with no
+	// pointer to hover finds it too.
+	zone := size.Add(image.Pt(2*pad, 2*pad))
+	if hidden {
+		zone = image.Pt(max(zone.X, gtx.Dp(unit.Dp(toggleZone.X))), max(zone.Y, gtx.Dp(unit.Dp(toggleZone.Y))))
+	}
+	shift := op.Offset(image.Pt(0, gtx.Constraints.Max.Y-zone.Y)).Push(gtx.Ops)
 	defer shift.Pop()
 	bgtx := gtx
-	bgtx.Constraints = layout.Exact(size)
+	bgtx.Constraints = layout.Exact(zone)
+	alpha := uint8(255 * c.toggleAlpha)
 	c.panelToggle.Layout(bgtx, func(gtx layout.Context) layout.Dimensions {
+		if alpha == 0 {
+			return layout.Dimensions{Size: zone}
+		}
+		face := op.Offset(image.Pt(pad, zone.Y-pad-size.Y)).Push(gtx.Ops)
+		defer face.Pop()
 		r := image.Rectangle{Max: size}
 		rad := gtx.Dp(3)
-		paint.FillShape(gtx.Ops, colorToggleBorder, clip.UniformRRect(r, rad).Op(gtx.Ops))
-		paint.FillShape(gtx.Ops, colorToggleBack, clip.UniformRRect(r.Inset(gtx.Dp(1)), max(0, rad-gtx.Dp(1))).Op(gtx.Ops))
+		paint.FillShape(gtx.Ops, withAlpha(colorToggleBorder, alpha), clip.UniformRRect(r, rad).Op(gtx.Ops))
+		paint.FillShape(gtx.Ops, withAlpha(colorToggleBack, alpha), clip.UniformRRect(r.Inset(gtx.Dp(1)), max(0, rad-gtx.Dp(1))).Op(gtx.Ops))
 		// ▤: a square with lines across it, as the browser's fallback face
 		// draws it 14px high.
+		ink := withAlpha(colorToggleInk, alpha)
 		side := gtx.Dp(9)
 		sq := image.Rectangle{Min: image.Pt((size.X-side)/2, (size.Y-side)/2)}
 		sq.Max = sq.Min.Add(image.Pt(side, side))
@@ -662,12 +698,38 @@ func (c *Chrome) panelToggleLayout(gtx layout.Context) {
 			{Min: sq.Min, Max: image.Pt(sq.Min.X+line, sq.Max.Y)},
 			{Min: image.Pt(sq.Max.X-line, sq.Min.Y), Max: sq.Max},
 		} {
-			paint.FillShape(gtx.Ops, colorToggleInk, clip.Rect(b).Op())
+			paint.FillShape(gtx.Ops, ink, clip.Rect(b).Op())
 		}
 		for k := 1; k <= 3; k++ {
 			y := sq.Min.Y + k*side/4
-			paint.FillShape(gtx.Ops, colorToggleInk, clip.Rect(image.Rect(sq.Min.X+line, y, sq.Max.X-line, y+line)).Op())
+			paint.FillShape(gtx.Ops, ink, clip.Rect(image.Rect(sq.Min.X+line, y, sq.Max.X-line, y+line)).Op())
 		}
-		return layout.Dimensions{Size: size}
+		return layout.Dimensions{Size: zone}
 	})
+}
+
+// toggleFadeStep moves the ▤ button's opacity toward want, at a rate that
+// takes toggleFade end to end, and asks for frames until it gets there.
+func (c *Chrome) toggleFadeStep(gtx layout.Context, want float64) {
+	if c.toggleAlpha == want {
+		c.toggleAt = time.Time{}
+		return
+	}
+	step := 0.0
+	if !c.toggleAt.IsZero() {
+		step = toggleOpacity * float64(gtx.Now.Sub(c.toggleAt)) / float64(toggleFade)
+	}
+	c.toggleAt = gtx.Now
+	if want > c.toggleAlpha {
+		c.toggleAlpha = min(want, c.toggleAlpha+step)
+	} else {
+		c.toggleAlpha = max(want, c.toggleAlpha-step)
+	}
+	gtx.Execute(op.InvalidateCmd{})
+}
+
+// withAlpha is col at alpha.
+func withAlpha(col color.NRGBA, alpha uint8) color.NRGBA {
+	col.A = alpha
+	return col
 }

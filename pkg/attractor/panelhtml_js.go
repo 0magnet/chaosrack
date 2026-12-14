@@ -46,6 +46,10 @@ const controlsBody = `
     <label class="grp" style="cursor:pointer;" data-doc="pause-sw-cell"><input type="checkbox" class="sw" id="pause-sw"> Pause</label>
     <label class="grp" style="cursor:pointer;" data-doc="jam-sw-cell"><input type="checkbox" class="sw" id="jam-sw"> Jam</label>
   </div>
+  <!-- The other wasm build, on a page that has one (pagechrome_js.go). Last, so the Gio panel, which leaves it out, has no gap. No id on the switch: nothing outside the page may flip it, as it reloads. -->
+  <div class="swsec" id="wasm-switch-sec" style="display:none;" data-page-only><div class="swsec-hdr" data-doc="console.build">Build</div>
+    <label class="grp" style="cursor:pointer;" data-doc="wasm-switch-cell"><input type="checkbox" class="sw" data-page-only> TinyGo</label>
+  </div>
 </div>
 </div>
 <div id="params-module" hidden><div id="params" class="row"></div></div>

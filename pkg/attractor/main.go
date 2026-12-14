@@ -163,6 +163,8 @@ func mountPanel() {
 		}
 	}
 	dom.Body.Call("appendChild", shell)
+	wireWasmSwitch()
+	panelTitlePublish()
 	layout.wireDockButtons()
 	layout.initDockResize()
 	if layout.hostFooter.Truthy() && !ForceStandalonePanel {
@@ -172,7 +174,8 @@ func mountPanel() {
 	}
 	// Initial panel visibility: ?panel= query param wins over the Go var
 	// so a shareable URL can invite users to open (or close) the panel.
-	// Hidden state leaves only the ▤ toggle button in the bottom-left;
+	// Hidden state leaves the picture, with the ▤ toggle invisible in the
+	// bottom-left until the pointer is over it (panel.css);
 	// clicking it restores the panel via the normal show/hide path.
 	// ?panel=none leaves the picture alone, the ▤ button and the rest gone.
 	switch queryParam("panel") {
@@ -201,7 +204,7 @@ func mountPanelToggle() {
 	panelToggle.Set("id", "panel-toggle")
 	panelToggle.Set("textContent", "▤")
 	panelToggle.Set("title", doc("panel-toggle"))
-	panelToggle.Set("style", "position:fixed;bottom:6px;left:6px;z-index:var(--z-toggle);background:#222;color:#ccc;border:1px solid #555;border-radius:3px;font-family:'B612 Mono',monospace;font-size:14px;cursor:pointer;padding:2px 8px;opacity:0.55;")
+	panelToggle.Set("style", "position:fixed;bottom:6px;left:6px;z-index:var(--z-toggle);background:#222;color:#ccc;border:1px solid #555;border-radius:3px;font-family:'B612 Mono',monospace;font-size:14px;cursor:pointer;padding:2px 8px;")
 	dom.On(panelToggle, "click", togglePanel)
 	dom.Body.Call("appendChild", panelToggle)
 }

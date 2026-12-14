@@ -47,7 +47,7 @@ func floatPanelWindow() {
 
 	panelWindow = winbox.New(&winbox.Options{
 		ID:        "panel-window",
-		Title:     "chaosrack controls",
+		Title:     panelTitle(),
 		Class:     []string{"panel-window"},
 		Mount:     shell,
 		X:         winbox.Px(layout.floatX),

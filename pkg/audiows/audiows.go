@@ -167,8 +167,6 @@ func run(ctx context.Context) error {
 		Wasm:          gowasm.Wasm,
 		WasmExecJs:    htmpl.JS(gowasm.WasmExec), //nolint:gosec // embedded asset
 		Title:         "Go",
-		OtherLink:     "index.html",
-		OtherLabel:    "go",
 		CanonicalPath: "",
 	})
 	if err != nil {

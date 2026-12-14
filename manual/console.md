@@ -92,6 +92,16 @@ press beside it to turn the view as usual.
 Jam / attract mode — the app performs itself: hops to a random attractor every 12–20 s with fresh gentle spin and occasional persist paint.
 Never touches speaker outputs.
 
+### Build
+
+<!-- key: console.build -->
+Build — which of the page's two WebAssembly builds runs it. Only on a page that has both; the native app has neither, so its Console has no Build section.
+
+### TinyGo
+
+<!-- key: wasm-switch-cell -->
+TinyGo — run the page on its TinyGo build instead of the Go one. Flipping it reloads the page on the other build and keeps the rack's settings.
+
 ### Lyapunov
 
 <!-- key: mro-* -->
@@ -433,7 +443,7 @@ DOCK — drag this label to resize the panel; the arrow buttons choose the dock 
 ### Show / hide
 
 <!-- key: panel-toggle -->
-Show / hide controls (brings them back if the model's 'Front' overlay is hiding them)
+Show / hide controls (brings them back if the model's 'Front' overlay is hiding them). While the controls are hidden the button is invisible until the pointer is over the bottom-left corner; on a touch screen, tap that corner.
 
 ## The manual page
 

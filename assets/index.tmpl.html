@@ -129,21 +129,7 @@ window.addEventListener('error', function (e) {
 <p><a href="models/">Every model, one page each</a> — the equations, the figure and what the knobs do, for all of them. This link is also the only path a crawler has to those pages: nothing else on this page is a link, because everything else on it is drawn.</p>
 <p>Source code: <a href="https://github.com/0magnet/chaosrack">github.com/0magnet/chaosrack</a>. More Go and WebAssembly projects: <a href="https://magnetosphere.net/software">magnetosphere.net/software</a>.</p>
 </div>
-{{if .Page.Dual}}
-<div id="wasm-switch" style="position:fixed;top:10px;right:10px;z-index:20;font-family:monospace;font-size:12px;color:#556;letter-spacing:1px;user-select:none;" title="Switch WebAssembly runtime (reloads)">
-<span id="ws-go" style="cursor:pointer;">go</span><span style="opacity:.4;"> · </span><span id="ws-tiny" style="cursor:pointer;">tinygo</span></div>
-<script>
-(function(){
-  var w = ((new URLSearchParams(location.search)).get('wasm')||'go').toLowerCase()==='tinygo' ? 'tinygo':'go';
-  var g=document.getElementById('ws-go'), t=document.getElementById('ws-tiny');
-  var act=(w==='tinygo')?t:g; act.style.color='#8cf'; act.style.textShadow='0 0 5px #2a6a9a';
-  g.onclick=function(){ if(w!=='go'){ location.search='?wasm=go'; } };
-  t.onclick=function(){ if(w!=='tinygo'){ location.search='?wasm=tinygo'; } };
-})();
-</script>
-{{else}}
-<a href="{{.Page.OtherLink}}" style="position:fixed;top:10px;right:10px;z-index:20;color:#555;font-family:monospace;font-size:13px;text-decoration:none;">{{.Page.OtherLabel}}</a>
-{{end}}
+{{if .Page.WasmSwitch}}<script>window.__crWasmSwitch={{.Page.WasmSwitch}};</script>{{end}}
 <div id='gocanvas-container' style="position: absolute; width: 100%; height: 100%; z-index: 3;">
 <canvas id='gocanvas' style="max-width: 100%; max-height: 100%; z-index: 3; touch-action: none;"></canvas></div>
 {{if .Page.Dual}}

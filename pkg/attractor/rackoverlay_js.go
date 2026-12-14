@@ -200,6 +200,9 @@ func (termRack) OnWindow(f func(racktui.WindowAct)) {
 
 // Overlay lays the scene and the panel over l, or takes them away.
 func (inPageRack) Overlay(l *racktui.Layout) string {
+	// The program's window hidden is the panel hidden, which fades the ▤
+	// button out (panel.css).
+	dom.Body.Get("classList").Call("toggle", "rack-window-hidden", l != nil && (l.Window.W <= 0 || l.Window.H <= 0))
 	if l == nil {
 		rackOverlay().Call("view", "null")
 		return progressive.Remove(overlayPanelID) + progressive.Remove(overlaySceneID)
@@ -379,7 +382,7 @@ return {
     bar.style.cssText = 'flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;' +
       'background:#0066ff;color:#fff;font:13px/1 system-ui,sans-serif;cursor:move;user-select:none;white-space:nowrap;overflow:hidden';
     var title = doc.createElement('span');
-    title.textContent = 'chaosrack controls';
+    title.textContent = window.__crPanelTitle || 'chaosrack';
     title.style.flex = '1';
     bar.appendChild(title);
     // The page's DOCK buttons, which are the shell's and stay with it: here
@@ -474,23 +477,8 @@ return {
     // A window docked or floated is a new width, which the frame fits.
     var ro = new ResizeObserver(function () { fit(); refit(); });
     ro.observe(el);
-    // The page's go · tinygo switch is fixed in the top right corner, over
-    // everything: a window docked at the top or the right would have its
-    // buttons under it. Where the window is, the switch steps aside.
-    var sw = doc.getElementById('wasm-switch');
-    function clear() {
-      if (!sw) return;
-      var a = el.getBoundingClientRect(), b = sw.getBoundingClientRect();
-      var over = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      sw.style.visibility = over ? 'hidden' : '';
-    }
-    var mo = new MutationObserver(clear);
-    mo.observe(el, { attributes: true, attributeFilter: ['style'] });
-    clear();
     return function () {
       ro.disconnect();
-      mo.disconnect();
-      if (sw) sw.style.visibility = '';
       home(p.frame);
       if (P === p) P = null;
     };

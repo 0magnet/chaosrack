@@ -29,9 +29,10 @@ import (
 type PageOptions struct {
 	Wasm       []byte   // the WebAssembly binary to inline
 	WasmExecJs htmpl.JS // its matching wasm_exec.js
-	Title      string   // shown in the page's runtime switch
-	OtherLink  string   // href of the other runtime's page
-	OtherLabel string   // its label
+	Title      string   // the runtime, as Go or TinyGo
+	// WasmSwitch is where the Console's TinyGo switch goes, with go or
+	// tinygo added, or "" for a page with no other runtime to switch to.
+	WasmSwitch string
 
 	// WasmURL makes the page FETCH the binary from that URL instead of carrying
 	// it. Empty inlines it, which is the single-file build. Wasm is then unused
@@ -88,8 +89,7 @@ func RenderPage(o PageOptions) ([]byte, error) {
 		}(),
 		WasmURL:       o.WasmURL,
 		Title:         o.Title,
-		OtherLink:     o.OtherLink,
-		OtherLabel:    o.OtherLabel,
+		WasmSwitch:    o.WasmSwitch,
 		CanonicalPath: o.CanonicalPath,
 		Debug:         o.Debug,
 		HostConfig:    o.HostConfig,

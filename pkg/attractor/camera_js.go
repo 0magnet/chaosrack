@@ -120,7 +120,8 @@ var rebindParamWheel func()
 var ExtraNavHTML string
 
 // PanelStartHidden makes the controls panel start with display:none so
-// only the small ▤ toggle button (bottom-left) is visible; clicking it
+// only the picture shows; the ▤ toggle (bottom-left) fades in under the
+// pointer or a tap in that corner, and clicking it
 // reveals the panel. Set BEFORE calling Run(). Intended for host pages
 // that want the visualizer to render unobstructed by default (e.g.
 // magnetosphere.net's front page where a logo sits over the canvas).

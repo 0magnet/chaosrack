@@ -197,7 +197,7 @@ func ensureDesk() {
 	// bargain that makes closing safe to mean closing.
 	desk.Register(desk.App{
 		Name:  "chaosrack",
-		Title: "chaosrack controls",
+		Title: panelTitle(),
 		Help:  "the rack's control panel",
 		Run: func([]string) error {
 			relaunchRack()

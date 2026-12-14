@@ -64,7 +64,7 @@ ones say by what.
 | 4 | No Radio bay: the catalog was captured on 2026-11-24 | closed: captured again |
 | 5 | A bank's dormant cells (the page leaves them dark) showed the spectrogram's and water's controls, live | closed: the capture skips controls in a dormant cell and unlit dot-matrix words |
 | 6 | The model pane: a navy ground where the page's is black, and lines drawn at half the pane's pixels, stretched in blocks | closed: the scene is on black and drawn on the GPU at the pane's full size in every mode (see The model view); only the CPU fallback is half size |
-| 7 | The panel's chrome: the "chaosrack controls" title bar with DOCK, the arrows, minimize and maximize, and the terminal button | closed: the panel is a winbox-go window (gio/giochrome) docked at the bottom with DOCK, the arrows, float, minimize and maximize; it floats and docks as the page's does |
+| 7 | The panel's chrome: the title bar with DOCK, the arrows, minimize and maximize, and the terminal button | closed: the panel is a winbox-go window (gio/giochrome) docked at the bottom with DOCK, the arrows, float, minimize and maximize; it floats and docks as the page's does |
 | 8 | Faces: the page's dot-matrix readouts, DSEG7 displays and letter-spaced small-caps module titles; here the Go font and drawn segments | closed: the page's own WOFF2 (pkg/panelfonts) read with tdewolff/font; DSEG7 with its glow, B612 Mono with the page's letter spacing, dot-matrix displays dot by dot with the unlit dots faint |
 | 9 | Info windows, tooltips and the manual: the page opens them from its buttons; here the status line names the control under the pointer | closed: Alt+I (or the show-info switch) opens the Info window, a winbox-go window in the page's colors. With a model on it is the model's description; switched off it is the manual for the bay last pressed in (or most in view), titled "Bay N — manual", as the page's. A control's title from the catalog shows as a tooltip after the pointer rests |
 | 10 | Features meter blank: no native data | closed: rackhost lights twenty segments a ladder from the rack's sound, followed as the page's Audio mod follows it |
@@ -216,6 +216,19 @@ Terminal Animation models are still text in rackhost (`TextScene`,
 | State: permalinks, presets, layout | page only | see Presets above | 4 |
 | Recording | yes: record.go | done as a control | 2 |
 | Audio transport (WebSocket, WebTransport) | server side only | not needed natively | none |
+
+## Page-only controls
+
+The Console's Build section (the TinyGo switch) is the page's alone: it
+reloads the page on its other wasm build, and the native app has no wasm
+build to switch to. It is marked `data-page-only`, which the capture
+(pkg/rackpic collect.js) leaves out, and it is the last section of the
+Console, so the native panel has no gap where it was. The switch has no id,
+so nothing outside the page can name or flip it.
+
+The ▤ button fades out while the panel is hidden, on the page and here,
+and comes back while the pointer is over its corner. A tap in that corner
+presses it, for a touch screen with no pointer to hover.
 
 ## What pkg/attractor would need
 

@@ -118,6 +118,12 @@ panel), ctl and rack reach it.`,
 			return err
 		}
 		hasTinygo := tinywasm.Has()
+		// Where the Console's TinyGo switch goes: on the dual page the same
+		// page, on a single runtime page the dual one. None without a TinyGo build.
+		dualSwitch, otherRuntime := "", ""
+		if hasTinygo {
+			dualSwitch, otherRuntime = "?wasm=", "../index.html?wasm="
+		}
 
 		// Default page at / and /index.html: DUAL — embeds both runtimes, boots
 		// the Go build by default, switches to TinyGo via ?wasm=tinygo (the same
@@ -132,6 +138,7 @@ panel), ctl and rack reach it.`,
 				CanonicalPath: "",
 				Debug:         debugMode,
 				Dual:          hasTinygo,
+				WasmSwitch:    dualSwitch,
 				GoWasmExecJs:  htmpl.JS(gowasm.WasmExec), //nolint:gosec // wasm_exec.js, compiled into this binary by go:embed — not request data
 			}
 			// Inlined, the dual page carries BOTH runtimes — 9.5 MB transferred
@@ -205,8 +212,7 @@ panel), ctl and rack reach it.`,
 				WasmGzB64:     inlineOnly(gowasm.Wasm),
 				WasmURL:       fetchedFrom(goWasmURL),
 				Title:         "Go",
-				OtherLink:     "../index.html",
-				OtherLabel:    "dual",
+				WasmSwitch:    otherRuntime,
 				CanonicalPath: "",
 				Debug:         debugMode,
 				AudioFeed:     pageAudioFeed(c.Request),
@@ -223,8 +229,7 @@ panel), ctl and rack reach it.`,
 					WasmGzB64:     inlineOnly(tinywasm.Wasm),
 					WasmURL:       fetchedFrom(tinyWasmURL),
 					Title:         "TinyGo",
-					OtherLink:     "../index.html",
-					OtherLabel:    "dual",
+					WasmSwitch:    otherRuntime,
 					CanonicalPath: "",
 					Debug:         debugMode,
 					AudioFeed:     pageAudioFeed(c.Request),
@@ -420,8 +425,7 @@ type htmlTemplateData struct {
 	WasmGzB64     htmpl.HTML // gzipped, then base64 — see wasmgz.go
 	WasmURL       string     // fetched instead, when not inlined; see inlineOnly/fetchedFrom
 	Title         string
-	OtherLink     string
-	OtherLabel    string
+	WasmSwitch    string // the Console's TinyGo switch's address, less go or tinygo; "" for none
 	CanonicalPath string // see PageOptions.CanonicalPath — empty means the site root
 	Debug         bool
 	HostConfig    htmpl.JS

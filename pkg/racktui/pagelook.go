@@ -6,6 +6,7 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
 )
@@ -496,7 +497,7 @@ func (p *panel) drawPage(sc tcell.Screen, w, h int) {
 	}
 	if p.winMode == winHalf {
 		x0, x1, y := p.winR.X, p.winR.X+p.winR.W, p.winR.Y
-		title := clip(" chaosrack controls", maxi(x1-x0, 0))
+		title := clip(" "+buildstamp.Title(""), maxi(x1-x0, 0))
 		st := styleOf(cellAt{Art: true, Top: [3]uint8{255, 255, 255}, Bottom: rgb3(winInk)})
 		for x := x0; x < x1; x++ {
 			sc.SetContent(x, y, ' ', nil, st)

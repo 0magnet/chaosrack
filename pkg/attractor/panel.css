@@ -26,6 +26,15 @@
   --dmd-read:1.5px;    /* a dot-matrix readout's dot pitch */
 }
 #controls-panel{z-index:var(--z-panel);}
+/* ▤ fades out while the panel is hidden, so only the picture is left, and
+   back in while the pointer is over its corner. ::before widens the corner
+   it answers to, and a tap there presses it, which is how a touch screen
+   with no hover gets the panel back (giochrome.go does the same). */
+#panel-toggle{opacity:.55;transition:opacity .25s;}
+#panel-toggle::before{content:"";position:absolute;left:-7px;bottom:-7px;width:72px;height:56px;}
+body:has(#controls-panel[style*="display: none"]) #panel-toggle:not(:hover),
+body:has(#panel-shell[style*="display: none"]) #panel-toggle:not(:hover),
+body.rack-window-hidden #panel-toggle:not(:hover){opacity:0;}
 
 /* ═══ 2. Panel shell and dock ══════════════════════════════════════════════ */
 /* Recovery-raise: ▤ (or the Front handler) toggles ONE bit — body.panel-raised —
