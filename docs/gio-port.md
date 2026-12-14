@@ -92,6 +92,37 @@ The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
 closed gap 7 and most of 9.
 
+## The parity check
+
+`chaosrack uitool parity` compares the page's panel with the native rack's,
+control by control, and CI runs it as the parity job. It opens the page in a
+private headless browser at 1920x1080 and one device pixel a CSS pixel, with
+`?panelgl=off` as the catalog is captured, and `chaosrack gio start` on an
+Xvfb of its own at the same size, drawn by Mesa. Both start on the same
+pose (`#rot=` on the page, `--pose` natively), with Auto-rot and the
+monitors off. Each panel is scrolled through twice and stitched; pixels that
+change between a front end's two passes (meter readouts, the Timing meter)
+are left out. Every control's box from the page's own picture is then
+scored by the mean difference of its pixels, 0 to 255, against its limit in
+`pkg/uitool/testdata/parity.tsv`.
+
+The baseline holds the differences known and accepted, each with a note
+where one is known: the switch thumb's drop shadow, the Monitor labels'
+proportional face, the mini knobs' ring LEDs and letters, the mixer pins a
+pixel low. A run passes as things are and fails on anything new. On a
+failure the job's artifact has `rank.tsv` (worst first), the worst controls
+side by side (page, native, their difference) and `parity.tsv`, the
+baseline the run would write, to commit when a difference is meant.
+
+The page's terminal sizes its cells, and with them the panel's dock, from
+the system's monospace font, so the job pins the generic families to the
+catalog machine's Noto (`testdata/parity-fonts.conf`). Without that the
+panel docked 4 pixels lower and 3 narrower on the runner, and every control
+on the right half was 2 pixels off.
+
+Locally, with a GPU: `go build -tags gio -o /tmp/cr . && /tmp/cr uitool
+parity --serve /tmp/cr --browser brave --parity-angle gl-egl`.
+
 ## Inventory
 
 "Model" says whether rackhost and racktui already have the part in pure Go.

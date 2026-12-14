@@ -38,9 +38,10 @@ import (
 )
 
 var (
-	headless = fs.Bool("headless", false, "run in a private headless browser instead of attaching to one (nothing on screen, fresh storage)")
-	serveBin = fs.String("serve", "", "start this chaosrack binary on a free port and test it, rather than a server already running at --target")
-	browser  = fs.String("browser", "", "browser for --headless (default: $CHROME, then brave, chromium, google-chrome)")
+	headless    = fs.Bool("headless", false, "run in a private headless browser instead of attaching to one (nothing on screen, fresh storage)")
+	serveBin    = fs.String("serve", "", "start this chaosrack binary on a free port and test it, rather than a server already running at --target")
+	browser     = fs.String("browser", "", "browser for --headless (default: $CHROME, then brave, chromium, google-chrome)")
+	browserPort = fs.Int("browser-port", 0, "--headless: the browser's debugging port (default a free one)")
 )
 
 // atExit runs, last first, when the subcommand ends — through exit, which the
@@ -81,7 +82,11 @@ func freePort() (int, error) {
 // child starts a process that is stopped when this one exits — and, on
 // Linux, even when this one is killed instead (see proc_linux.go).
 func child(name string, args ...string) error {
-	cmd := exec.Command(name, args...) //nolint:gosec // the harness's own server and browser
+	return childStart(exec.Command(name, args...)) //nolint:gosec // the harness's own server and browser
+}
+
+// childStart starts cmd as child starts a process.
+func childStart(cmd *exec.Cmd) error {
 	ownGroup(cmd)
 	if err := cmd.Start(); err != nil {
 		return err
@@ -131,34 +136,43 @@ func findBrowser() (string, error) {
 	return "", errors.New("--headless: no Chromium-family browser found (set --browser or $CHROME)")
 }
 
+// browserLook is how --headless opens its browser. The harnesses measure
+// layout, so the default draws on the CPU at half the device pixels; parity
+// compares pixels and wants the page as a 1920x1080 screen shows it.
+var browserLook = struct {
+	window, scale, angle, query string
+}{"1600,1000", "0.5", "swiftshader", "?arenacheck"}
+
 func startBrowser() error {
 	bin, err := findBrowser()
 	if err != nil {
 		return err
 	}
-	port, err := freePort()
-	if err != nil {
-		return err
+	port := *browserPort
+	if port == 0 {
+		if port, err = freePort(); err != nil {
+			return err
+		}
 	}
 	profile, err := os.MkdirTemp("", "uitool-profile-")
 	if err != nil {
 		return err
 	}
 	atExit = append(atExit, func() { _ = os.RemoveAll(profile) }) //nolint:errcheck // a temp dir
-	url := "http://" + *target + "/?arenacheck"
+	url := "http://" + *target + "/" + browserLook.query
 	if err := child(bin,
 		"--headless=new",
 		"--remote-debugging-port="+strconv.Itoa(port),
 		"--user-data-dir="+profile,
-		"--window-size=1600,1000",
+		"--window-size="+browserLook.window,
 		// Half the device pixels: the layout is the same in CSS pixels, which
 		// is all the harnesses measure, and SwiftShader draws a quarter of
 		// the canvas — a full-size one held five cores for a whole sweep.
-		"--force-device-scale-factor=0.5",
+		"--force-device-scale-factor="+browserLook.scale,
 		"--no-first-run", "--no-default-browser-check",
 		"--disable-background-networking",
 		"--mute-audio", "--autoplay-policy=no-user-gesture-required",
-		"--enable-unsafe-swiftshader", "--use-angle=swiftshader",
+		"--enable-unsafe-swiftshader", "--use-angle="+browserLook.angle, "--ignore-gpu-blocklist",
 		url,
 	); err != nil {
 		return fmt.Errorf("--headless: %w", err)

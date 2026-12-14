@@ -1,0 +1,294 @@
+# The page's panel against the native rack's, control by control: chaosrack
+# uitool parity. A control's limit is the mean difference of its pixels
+# (0 to 255) allowed, written by --parity-update from a run on CI. "live"
+# leaves a control out. A note says why a difference is accepted.
+auto-rotate	20.1	switch thumb drop shadow
+bay-visual-0-mon-on	7.3	switch thumb drop shadow
+bay-visual-0-sel-all	4.8	
+bg-visual	3.1	
+camera-zoom	5.2	
+ck-color-base-hue	7.4	
+ck-color-base-lvl	5.7	
+ck-color-bg-hue	6.1	
+ck-color-bg-lvl	4.8	
+ck-color-mid-hue	7.0	
+ck-color-mid-lvl	5.6	
+ck-color-top-hue	7.3	
+ck-color-top-lvl	5.8	
+color-key-sw	8.0	switch thumb drop shadow
+color-lock-sw	7.7	switch thumb drop shadow
+counter-gatesel	3.2	
+counter-trig	3.9	
+dash-duty	3.5	
+desk-contain	11.7	switch thumb drop shadow
+edit-back	3.3	
+focus-n	3.0	
+fullscreen-sw	19.9	switch thumb drop shadow
+gen-v-atk	10.8	mini knob: ring LEDs and letter
+gen-v-dcy	11.5	mini knob: ring LEDs and letter
+gen-v-env	5.2	
+gen-v-freq	9.7	
+gen-v-lvl	5.2	
+gen-v-out	8.9	mini knob: ring LEDs and letter
+gen-v-wave	5.4	
+gen-x-atk	10.1	mini knob: ring LEDs and letter
+gen-x-dcy	10.7	mini knob: ring LEDs and letter
+gen-x-env	4.6	
+gen-x-freq	8.9	
+gen-x-lvl	4.6	
+gen-x-out	7.5	mini knob: ring LEDs and letter
+gen-x-wave	5.0	
+gen-y-atk	9.9	mini knob: ring LEDs and letter
+gen-y-dcy	10.3	mini knob: ring LEDs and letter
+gen-y-env	4.7	
+gen-y-freq	8.8	
+gen-y-lvl	4.7	
+gen-y-out	7.7	mini knob: ring LEDs and letter
+gen-y-wave	4.7	
+gen-z-atk	9.8	mini knob: ring LEDs and letter
+gen-z-dcy	11.1	mini knob: ring LEDs and letter
+gen-z-env	5.0	
+gen-z-freq	8.8	
+gen-z-lvl	5.0	
+gen-z-out	8.3	mini knob: ring LEDs and letter
+gen-z-wave	4.8	
+globe-dim	3.2	
+globe-lat	3.3	
+globe-lon	3.0	
+globe-twist	3.5	
+gradient-colors	3.9	
+gradient-reverse	6.4	
+gradient-source	3.4	
+grid-ovl	3.0	
+handles-on	17.6	switch thumb drop shadow
+jam-sw	10.4	switch thumb drop shadow
+keys-lvl	3.7	
+knob-style	4.2	
+led-color	5.1	
+line-width	3.3	
+link-sw	3.0	switch thumb drop shadow
+lufs-rate	5.1	
+lufs-target	3.6	
+measure-mode	3.0	
+midi-sw	19.0	switch thumb drop shadow
+mix-ma-cl	13.9	mixer pin drawn a pixel lower natively
+mix-ma-cr	12.3	mixer pin drawn a pixel lower natively
+mix-ma-dr	11.4	mixer pin drawn a pixel lower natively
+mix-ma-fx	11.4	mixer pin drawn a pixel lower natively
+mix-ma-g1	12.5	mixer pin drawn a pixel lower natively
+mix-ma-g2	12.0	mixer pin drawn a pixel lower natively
+mix-ma-g3	11.1	mixer pin drawn a pixel lower natively
+mix-ma-g4	11.6	mixer pin drawn a pixel lower natively
+mix-ma-ky	11.7	mixer pin drawn a pixel lower natively
+mix-ma-mx	13.0	mixer pin drawn a pixel lower natively
+mix-ma-my	12.5	mixer pin drawn a pixel lower natively
+mix-ma-mz	12.2	mixer pin drawn a pixel lower natively
+mix-ma-scl	12.0	mixer pin drawn a pixel lower natively
+mix-ma-scr	12.7	mixer pin drawn a pixel lower natively
+mix-ma-tm	11.6	mixer pin drawn a pixel lower natively
+mix-mb-cl	11.6	mixer pin drawn a pixel lower natively
+mix-mb-cr	11.1	mixer pin drawn a pixel lower natively
+mix-mb-dr	8.2	mixer pin drawn a pixel lower natively
+mix-mb-fx	8.3	mixer pin drawn a pixel lower natively
+mix-mb-g1	10.9	mixer pin drawn a pixel lower natively
+mix-mb-g2	9.1	mixer pin drawn a pixel lower natively
+mix-mb-g3	7.9	mixer pin drawn a pixel lower natively
+mix-mb-g4	10.5	mixer pin drawn a pixel lower natively
+mix-mb-ky	8.7	mixer pin drawn a pixel lower natively
+mix-mb-mx	11.4	mixer pin drawn a pixel lower natively
+mix-mb-my	11.3	mixer pin drawn a pixel lower natively
+mix-mb-mz	10.7	mixer pin drawn a pixel lower natively
+mix-mb-scl	10.7	mixer pin drawn a pixel lower natively
+mix-mb-scr	11.4	mixer pin drawn a pixel lower natively
+mix-mb-tm	8.6	mixer pin drawn a pixel lower natively
+mix-rl-cl	23.2	mixer pin drawn a pixel lower natively
+mix-rl-cr	11.0	mixer pin drawn a pixel lower natively
+mix-rl-dr	8.3	mixer pin drawn a pixel lower natively
+mix-rl-fx	8.3	mixer pin drawn a pixel lower natively
+mix-rl-g1	10.8	mixer pin drawn a pixel lower natively
+mix-rl-g2	9.1	mixer pin drawn a pixel lower natively
+mix-rl-g3	8.0	mixer pin drawn a pixel lower natively
+mix-rl-g4	10.4	mixer pin drawn a pixel lower natively
+mix-rl-ky	8.7	mixer pin drawn a pixel lower natively
+mix-rl-mx	11.3	mixer pin drawn a pixel lower natively
+mix-rl-my	11.2	mixer pin drawn a pixel lower natively
+mix-rl-mz	10.6	mixer pin drawn a pixel lower natively
+mix-rl-scl	10.5	mixer pin drawn a pixel lower natively
+mix-rl-scr	11.3	mixer pin drawn a pixel lower natively
+mix-rl-tm	8.6	mixer pin drawn a pixel lower natively
+mix-rr-cl	13.5	mixer pin drawn a pixel lower natively
+mix-rr-cr	25.3	mixer pin drawn a pixel lower natively
+mix-rr-dr	9.9	mixer pin drawn a pixel lower natively
+mix-rr-fx	9.9	mixer pin drawn a pixel lower natively
+mix-rr-g1	11.8	mixer pin drawn a pixel lower natively
+mix-rr-g2	10.8	mixer pin drawn a pixel lower natively
+mix-rr-g3	9.5	mixer pin drawn a pixel lower natively
+mix-rr-g4	10.9	mixer pin drawn a pixel lower natively
+mix-rr-ky	10.3	mixer pin drawn a pixel lower natively
+mix-rr-mx	12.2	mixer pin drawn a pixel lower natively
+mix-rr-my	11.8	mixer pin drawn a pixel lower natively
+mix-rr-mz	11.5	mixer pin drawn a pixel lower natively
+mix-rr-scl	11.3	mixer pin drawn a pixel lower natively
+mix-rr-scr	12.0	mixer pin drawn a pixel lower natively
+mix-rr-tm	10.2	mixer pin drawn a pixel lower natively
+mix-sl-dr	22.6	mixer pin drawn a pixel lower natively
+mix-sl-fx	22.7	mixer pin drawn a pixel lower natively
+mix-sl-g1	11.7	mixer pin drawn a pixel lower natively
+mix-sl-g2	10.8	mixer pin drawn a pixel lower natively
+mix-sl-g3	9.7	mixer pin drawn a pixel lower natively
+mix-sl-g4	10.9	mixer pin drawn a pixel lower natively
+mix-sl-ky	22.9	mixer pin drawn a pixel lower natively
+mix-sl-mx	12.2	mixer pin drawn a pixel lower natively
+mix-sl-my	11.8	mixer pin drawn a pixel lower natively
+mix-sl-mz	11.5	mixer pin drawn a pixel lower natively
+mix-sl-scl	25.0	mixer pin drawn a pixel lower natively
+mix-sl-scr	12.0	mixer pin drawn a pixel lower natively
+mix-sl-tm	22.8	mixer pin drawn a pixel lower natively
+mix-sr-dr	18.7	mixer pin drawn a pixel lower natively
+mix-sr-fx	18.8	mixer pin drawn a pixel lower natively
+mix-sr-g1	11.4	mixer pin drawn a pixel lower natively
+mix-sr-g2	10.0	mixer pin drawn a pixel lower natively
+mix-sr-g3	9.2	mixer pin drawn a pixel lower natively
+mix-sr-g4	10.5	mixer pin drawn a pixel lower natively
+mix-sr-ky	18.8	mixer pin drawn a pixel lower natively
+mix-sr-mx	11.8	mixer pin drawn a pixel lower natively
+mix-sr-my	11.4	mixer pin drawn a pixel lower natively
+mix-sr-mz	11.1	mixer pin drawn a pixel lower natively
+mix-sr-scl	11.0	mixer pin drawn a pixel lower natively
+mix-sr-scr	22.3	mixer pin drawn a pixel lower natively
+mix-sr-tm	18.7	mixer pin drawn a pixel lower natively
+mo-beam	5.2	
+mo-cam	7.9	
+mo-lvl	3.3	
+mo-spd	3.2	
+model-fore	7.4	
+model-sw-0	4.0	
+model-sw-1	3.0	
+model-sw-2	3.2	
+modmx-depth	4.1	
+modmx-dest	3.1	
+modmx-shape	3.5	
+palette-shift	3.0	
+pan-x	3.5	
+pan-y	3.4	
+pause-sw	13.8	switch thumb drop shadow
+persist-trail	4.6	
+phosphor	9.0	
+power-sw	13.1	switch thumb drop shadow
+radio-power	3.0	
+rainbow-freq	3.1	
+rec-gif-sw	13.5	switch thumb drop shadow
+rec-mon-on	22.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
+rec-region-sw	11.7	switch thumb drop shadow
+rhythm-lvl	4.6	
+ring-sw	5.3	switch thumb drop shadow
+rotation-controls-x	4.8	
+rotation-controls-y	4.9	
+rotation-controls-z	4.7	
+scope-chan	8.7	
+scope-focus	10.9	mini knob: ring LEDs and letter
+scope-grat	5.5	
+scope-hpos	5.8	mini knob: ring LEDs and letter
+scope-illum	8.5	mini knob: ring LEDs and letter
+scope-in1	5.9	
+scope-in2	6.1	
+scope-intens	4.1	
+scope-slope	3.9	
+scope-time	6.3	
+scope-tmode	3.9	
+scope-trig	3.9	
+scope-volts	6.0	
+scope-vpos	12.0	mini knob: ring LEDs and letter
+scope2-chan	9.2	
+scope2-focus	10.4	mini knob: ring LEDs and letter
+scope2-hpos	6.3	mini knob: ring LEDs and letter
+scope2-illum	8.1	mini knob: ring LEDs and letter
+scope2-in1	5.8	
+scope2-in2	7.1	
+scope2-intens	4.0	
+scope2-slope	4.1	
+scope2-time	6.3	
+scope2-tmode	4.1	
+scope2-trig	4.1	
+scope2-volts	5.9	
+scope2-vpos	12.2	mini knob: ring LEDs and letter
+scope3-chan	9.2	
+scope3-focus	12.1	mini knob: ring LEDs and letter
+scope3-hpos	7.1	mini knob: ring LEDs and letter
+scope3-illum	8.8	mini knob: ring LEDs and letter
+scope3-in1	5.6	
+scope3-in2	8.1	
+scope3-intens	4.2	
+scope3-slope	4.2	
+scope3-time	6.4	
+scope3-tmode	4.2	
+scope3-trig	4.2	
+scope3-volts	5.8	
+scope3-vpos	12.3	mini knob: ring LEDs and letter
+scope4-chan	8.6	
+scope4-focus	12.8	mini knob: ring LEDs and letter
+scope4-hpos	5.7	mini knob: ring LEDs and letter
+scope4-illum	9.8	mini knob: ring LEDs and letter
+scope4-in1	5.9	
+scope4-in2	6.9	
+scope4-intens	4.7	
+scope4-slope	3.9	
+scope4-time	6.2	
+scope4-tmode	3.9	
+scope4-trig	3.9	
+scope4-volts	5.9	
+scope4-vpos	11.5	mini knob: ring LEDs and letter
+sect-sw	8.0	switch thumb drop shadow
+show-info	11.1	
+skin-visual	3.0	
+spect-fill	4.0	
+swarm-sw	4.3	switch thumb drop shadow
+sweep-hi	3.0	
+sweep-lo	3.0	
+sweep-p	3.2	
+sweep2-p	3.2	
+syn-atk	4.3	
+syn-brgt	3.9	
+syn-damp	3.9	
+syn-dark	4.0	
+syn-dec	4.2	
+syn-fdec	3.8	
+syn-fm	3.2	
+syn-idec	3.8	
+syn-indx	3.5	
+syn-inhm	3.8	
+syn-ktrk	3.9	
+syn-ndec	4.3	
+syn-nse	3.5	
+syn-part	3.3	
+syn-preset	3.0	
+syn-rato	3.4	
+syn-rel	3.8	
+syn-reso	4.0	
+syn-shape	3.3	
+syn-str	3.5	
+syn-strk	4.0	
+syn-sus	3.9	
+syn-tilt	3.1	
+syn-tone	3.7	
+syn-uni	3.4	
+syn-wave	3.8	
+tbc-sw	8.0	switch thumb drop shadow
+thd-chan	3.1	
+thd-harm	3.8	
+thd-rate	3.4	
+tm-lvl	4.2	
+tm-root	5.1	
+tm-run	4.4	
+tm-steps	5.1	
+tm-tempo	4.4	
+tm-wave	3.5	
+trail-slider	3.0	
+use-points	5.5	
+view-mon-on	25.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
+view-n	3.0	
+water-foam	3.0	
+water-touch	5.4	
+wf-nom	4.1	
+wf-rate	3.6	
+wf-win	3.8	
