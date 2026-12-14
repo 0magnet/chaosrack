@@ -198,9 +198,13 @@ func shaderStart(r *rackhost.Rack) error {
 	if rackShader == "" {
 		return nil
 	}
-	src, err := os.ReadFile(string(rackShader))
+	file := string(rackShader)
+	src, err := os.ReadFile(file) //nolint:gosec // the file the operator named
 	if err != nil {
 		return err
 	}
-	return r.ShaderLoad(filepath.Base(string(rackShader)), src)
+	beside := func(name string) ([]byte, error) {
+		return os.ReadFile(filepath.Join(filepath.Dir(file), name)) //nolint:gosec // beside the file the operator named
+	}
+	return r.ShaderLoad(filepath.Base(file), src, beside)
 }

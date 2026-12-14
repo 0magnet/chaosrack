@@ -69,7 +69,7 @@ func shaderInfo(file string) error {
 	if err != nil {
 		return err
 	}
-	p, err := shader.Parse(file, src)
+	p, err := shader.ParseReadingVertex(file, src, os.ReadFile)
 	if err != nil {
 		return err
 	}

@@ -94,9 +94,20 @@ func (m *shaderModel) boot() {
 		if !dt.Truthy() || dt.Get("files").Get("length").Int() == 0 {
 			return nil
 		}
-		f := dt.Get("files").Index(0)
+		files := map[string]js.Value{}
+		var f js.Value
+		for i := range dt.Get("files").Get("length").Int() {
+			fi := dt.Get("files").Index(i)
+			files[fi.Get("name").String()] = fi
+			if !f.Truthy() && shader.Known(fi.Get("name").String()) {
+				f = fi
+			}
+		}
+		if !f.Truthy() {
+			return nil
+		}
 		name := f.Get("name").String()
-		if !shader.Known(name) || (strings.HasSuffix(strings.ToLower(name), ".json") && scenePlaying.cond != nil) {
+		if strings.HasSuffix(strings.ToLower(name), ".json") && scenePlaying.cond != nil {
 			return nil
 		}
 		a[0].Call("preventDefault")
@@ -106,7 +117,18 @@ func (m *shaderModel) boot() {
 				m.fail(err)
 				return
 			}
-			m.load(name, []byte(txt.String()))
+			beside := func(n string) ([]byte, error) {
+				fi, ok := files[n]
+				if !ok {
+					return nil, fmt.Errorf("%s was not dropped with it", n)
+				}
+				t, err := scene.Await(fi.Call("text"))
+				if err != nil {
+					return nil, err
+				}
+				return []byte(t.String()), nil
+			}
+			m.load(name, []byte(txt.String()), beside)
 		}()
 		return nil
 	}))
@@ -124,7 +146,24 @@ func (m *shaderModel) boot() {
 	}
 }
 
-// loadURL loads the shader at u, or a carried one by its name.
+// fetchText is the text at u.
+func fetchText(u string) ([]byte, error) {
+	resp, err := scene.Await(js.Global().Call("fetch", u))
+	if err == nil && !resp.Get("ok").Bool() {
+		err = fmt.Errorf("%s: %s", u, resp.Get("statusText").String())
+	}
+	if err != nil {
+		return nil, err
+	}
+	txt, err := scene.Await(resp.Call("text"))
+	if err != nil {
+		return nil, err
+	}
+	return []byte(txt.String()), nil
+}
+
+// loadURL loads the shader at u, or a carried one by its name, and an
+// ISF file's vertex shader from beside it.
 func (m *shaderModel) loadURL(u string) {
 	for i, n := range shader.BundledNames {
 		if u == n {
@@ -133,30 +172,24 @@ func (m *shaderModel) loadURL(u string) {
 			return
 		}
 	}
-	resp, err := scene.Await(js.Global().Call("fetch", u))
-	if err == nil && !resp.Get("ok").Bool() {
-		err = fmt.Errorf("%s: %s", u, resp.Get("statusText").String())
-	}
-	if err != nil {
-		m.fail(err)
-		return
-	}
-	txt, err := scene.Await(resp.Call("text"))
+	src, err := fetchText(u)
 	if err != nil {
 		m.fail(err)
 		return
 	}
 	name := path.Base(u)
+	beside := func(string) ([]byte, error) { return fetchText(shader.VertexName(u)) }
 	if strings.HasPrefix(u, "data:") {
 		name = "link.fs" // a data: link has no name of its own
+		beside = func(string) ([]byte, error) { return nil, fmt.Errorf("a data: link has nothing beside it") }
 	}
-	m.load(name, []byte(txt.String()))
+	m.load(name, src, beside)
 }
 
-// load reads a shader file and shows it, as the model unless it is the
-// backdrop already.
-func (m *shaderModel) load(name string, src []byte) {
-	p, err := shader.Parse(name, src)
+// load reads a shader file, with read giving the files beside it, and
+// shows it, as the model unless it is the backdrop already.
+func (m *shaderModel) load(name string, src []byte, read func(string) ([]byte, error)) {
+	p, err := shader.ParseReadingVertex(name, src, read)
 	if err != nil {
 		m.fail(err)
 		return
@@ -368,7 +401,8 @@ func (m *shaderModel) sceneLayer(name string, set map[string]float64, cond *scen
 		src, err := cond.Asset(context.Background(), name)
 		if err == nil {
 			var p *shader.Program
-			if p, err = shader.Parse(name, src); err == nil {
+			beside := func(n string) ([]byte, error) { return cond.Asset(context.Background(), n) }
+			if p, err = shader.ParseReadingVertex(name, src, beside); err == nil {
 				m.loaded, m.loadedSeen = p, false
 				setParamSlider("shader-pick", float64(len(shader.BundledNames)))
 				return

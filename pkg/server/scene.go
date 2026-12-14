@@ -7,8 +7,11 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
 // sceneFile is --scene: a scene the page plays, served at /scene.wasm.
@@ -41,13 +44,18 @@ var shaderFile string
 // shaderURL is the page that plays --shader.
 func shaderURL() string { return "/?shader=/shader/" + url.PathEscape(filepath.Base(shaderFile)) }
 
-// mountShader serves --shader at /shader/NAME.
+// mountShader serves --shader at /shader/NAME, and the ISF vertex shader
+// beside it at /shader/NAME.vs.
 func mountShader(r *gin.Engine) {
 	if shaderFile == "" {
 		return
 	}
 	r.GET("/shader/:name", func(c *gin.Context) {
-		b, err := os.ReadFile(shaderFile) //nolint:gosec // the file the operator named with --shader
+		file := shaderFile
+		if strings.HasSuffix(c.Param("name"), ".vs") {
+			file = shader.VertexName(shaderFile)
+		}
+		b, err := os.ReadFile(file) //nolint:gosec // the file the operator named with --shader, or its .vs
 		if err != nil {
 			c.String(http.StatusNotFound, err.Error())
 			return

@@ -36,9 +36,10 @@ type shaderView struct {
 }
 
 // ShaderLoad reads a shader file (pkg/shader) and puts the Shader model up
-// with it on SHDR's FILE position.
-func (r *Rack) ShaderLoad(name string, src []byte) error {
-	p, err := shader.Parse(name, src)
+// with it on SHDR's FILE position. read gives the files beside it, such as
+// an ISF file's vertex shader.
+func (r *Rack) ShaderLoad(name string, src []byte, read func(name string) ([]byte, error)) error {
+	p, err := shader.ParseReadingVertex(name, src, read)
 	if err != nil {
 		return err
 	}

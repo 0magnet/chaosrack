@@ -52,8 +52,13 @@ func shadertoyClean(code string) string {
 	return shadertoyUniformDecl.ReplaceAllStringFunc(code, func(string) string { return "" })
 }
 
+// vscodeSelf is the VS Code extension's line giving a channel the pass's
+// own last frame, for feedback.
+var vscodeSelf = regexp.MustCompile(`(?m)^[ \t]*#iChannel([0-3])[ \t]+"(?:file://)?self"`)
+
 // parseShadertoy reads a single pass written for Shadertoy: a mainImage.
-// Each channel hears the rack's sound, as Shadertoy's audio input.
+// Each channel hears the rack's sound, as Shadertoy's audio input, but a
+// channel the VS Code extension names "self", which reads the last frame.
 func parseShadertoy(name, code string) *Program {
 	p := &Program{Format: FormatShadertoy}
 	if strings.Contains(code, "mainSound") {
@@ -63,7 +68,19 @@ func parseShadertoy(name, code string) *Program {
 	for i, ch := range shadertoyChannels {
 		bs = append(bs, Binding{Uniform: ch, Texture: TextureSound, Channel: i})
 	}
-	p.Notes = append(p.Notes, "iChannel0 to 3 are the rack's sound, as Shadertoy's audio input")
+	for _, m := range vscodeSelf.FindAllStringSubmatch(code, -1) {
+		bs[m[1][0]-'0'].Texture = TextureLastFrame
+	}
+	var sound []string
+	for _, b := range bs {
+		if b.Texture == TextureSound {
+			sound = append(sound, b.Uniform)
+		}
+	}
+	if len(sound) > 0 {
+		p.Notes = append(p.Notes, strings.Join(sound, ", ")+" hear the rack's sound, as Shadertoy's audio input")
+	}
+	code = vscodeSelf.ReplaceAllString(code, "")
 	code = vscodeDirectives(code, &p.Notes)
 	// GLSL 1.x names: a main of its own, as Shadertoy once took, or
 	// texture2D, which the VS Code extension takes.

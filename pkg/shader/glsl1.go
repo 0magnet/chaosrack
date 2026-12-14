@@ -238,3 +238,233 @@ func hasConstBefore(b []byte, i int) bool {
 	}
 	return false
 }
+
+// GLSL 1.20 turns an int into a float where an expression needs one
+// (GLSL 1.20 spec, section 4.1.10), and GLSL ES 3.00 does not. glsl1Casts
+// writes the float itself where that is certain from the text: an int
+// literal beside a name only ever declared float, given to a float, or
+// returned from a function that returns one, and an int(...) compared with
+// such a name.
+
+var (
+	// typedName is a declaration: its type, its name, and whether a "("
+	// follows it.
+	typedName = regexp.MustCompile(`\b(` + glslType + `)\s+(?:(?:highp|mediump|lowp)\s+)?([A-Za-z_]\w*)\s*(\()?`)
+	// nameIntOp is a name, an operator and an int literal.
+	nameIntOp = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*([<>]=?|[=!]=|[-+*/])\s*(\d+)\b`)
+	// intNameOp is an int literal, an operator and a name.
+	intNameOp = regexp.MustCompile(`\b(\d+)\s*([<>]=?|[=!]=|[-+*/])\s*([A-Za-z_]\w*)\b`)
+	// floatInit is a float given an int literal.
+	floatInit = regexp.MustCompile(`(\bfloat\s+[A-Za-z_]\w*\s*=\s*-?\s*)(\d+)(\s*;)`)
+	// floatFunc is the start of a function returning a float.
+	floatFunc = regexp.MustCompile(`\bfloat\s+[A-Za-z_]\w*\s*\([^)]*\)\s*\{`)
+	// intReturn is a return of an int literal.
+	intReturn = regexp.MustCompile(`\breturn(\s+-?\s*)(\d+)(\s*;)`)
+	// intCallOp is int(, ending a comparison with a name after it.
+	intCallOp = regexp.MustCompile(`\bint\s*\(`)
+)
+
+// glsl1Casts writes the conversions GLSL 1.20 makes of itself. floatInputs
+// are the inputs of type float, which are float uniforms.
+func glsl1Casts(body string, floatInputs []string) string {
+	floats := map[string]bool{}
+	others := map[string]bool{}
+	for _, n := range floatInputs {
+		floats[n] = true
+	}
+	for _, m := range typedName.FindAllStringSubmatch(body, -1) {
+		if m[3] != "" {
+			continue
+		}
+		if m[1] == "float" {
+			floats[m[2]] = true
+		} else {
+			others[m[2]] = true
+		}
+	}
+	for n := range others {
+		delete(floats, n)
+	}
+	body = floatInit.ReplaceAllString(body, "${1}${2}.0${3}")
+	body = floatReturns(body)
+	body = literalCasts(body, floats)
+	return intCallCasts(body, floats)
+}
+
+// floatReturns gives a float function's int returns their ".0".
+func floatReturns(body string) string {
+	var b strings.Builder
+	last := 0
+	for _, m := range floatFunc.FindAllStringIndex(body, -1) {
+		if m[0] < last {
+			continue
+		}
+		end := blockEnd(body, m[1]-1)
+		b.WriteString(body[last:m[1]])
+		b.WriteString(intReturn.ReplaceAllString(body[m[1]:end], "return${1}${2}.0${3}"))
+		last = end
+	}
+	b.WriteString(body[last:])
+	return b.String()
+}
+
+// blockEnd is where the block whose "{" is at open ends, after its "}".
+func blockEnd(s string, open int) int {
+	depth := 0
+	for i := open; i < len(s); i++ {
+		switch s[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		}
+	}
+	return len(s)
+}
+
+// literalCasts writes ".0" after an int literal that is a whole operand
+// of an operator whose other operand is a float name.
+func literalCasts(body string, floats map[string]bool) string {
+	at := map[int]bool{} // the ends of the literals to cast
+	for _, m := range nameIntOp.FindAllStringSubmatchIndex(body, -1) {
+		name, op := body[m[2]:m[3]], body[m[4]:m[5]]
+		if floats[name] && nameAlone(body, m[2], m[3]) && intAlone(body, m[6], m[7]) && operandEnds(body, m[7], op) {
+			at[m[7]] = true
+		}
+	}
+	for _, m := range intNameOp.FindAllStringSubmatchIndex(body, -1) {
+		name := body[m[6]:m[7]]
+		if floats[name] && nameAlone(body, m[6], m[7]) && intAlone(body, m[2], m[3]) && operandStarts(body, m[2]) {
+			at[m[3]] = true
+		}
+	}
+	if len(at) == 0 {
+		return body
+	}
+	var b strings.Builder
+	for i := range len(body) {
+		if at[i] {
+			b.WriteString(".0")
+		}
+		b.WriteByte(body[i])
+	}
+	if at[len(body)] {
+		b.WriteString(".0")
+	}
+	return b.String()
+}
+
+// nameAlone reports whether the name at s[i:j] is a whole value: not a
+// field, a call or an element.
+func nameAlone(s string, i, j int) bool {
+	if i > 0 && s[i-1] == '.' {
+		return false
+	}
+	k := skipSpace(s, j)
+	return k == len(s) || (s[k] != '.' && s[k] != '(' && s[k] != '[')
+}
+
+// intAlone reports whether s[i:j] is a whole int literal, not part of a
+// float, a hex number or a uint.
+func intAlone(s string, i, j int) bool {
+	if i > 0 && (s[i-1] == '.' || isWord(s[i-1])) {
+		return false
+	}
+	return j == len(s) || (s[j] != '.' && !isWord(s[j]))
+}
+
+// operandEnds reports whether what follows position i ends the operand of
+// op: nothing binding tighter comes after the literal.
+func operandEnds(s string, i int, op string) bool {
+	k := skipSpace(s, i)
+	if k == len(s) {
+		return false
+	}
+	c := s[k]
+	if strings.IndexByte(");,?:&|]", c) >= 0 {
+		return true
+	}
+	switch op {
+	case "+", "-":
+		return strings.IndexByte("<>=!+-", c) >= 0
+	case "*", "/":
+		return strings.IndexByte("<>=!+-*/", c) >= 0
+	}
+	return false
+}
+
+// operandStarts reports whether the literal at i starts an expression.
+func operandStarts(s string, i int) bool {
+	k := i
+	for k > 0 && (s[k-1] == ' ' || s[k-1] == '\t') {
+		k--
+	}
+	if k == 0 {
+		return false
+	}
+	if strings.IndexByte("(,=?:&|!", s[k-1]) >= 0 {
+		return true
+	}
+	return strings.HasSuffix(s[:k], "return")
+}
+
+func skipSpace(s string, i int) int {
+	for i < len(s) && (s[i] == ' ' || s[i] == '\t') {
+		i++
+	}
+	return i
+}
+
+// intCallCasts makes int(...) a float where it is compared with a float
+// name: int(x) == name becomes float(int(x)) == name.
+func intCallCasts(body string, floats map[string]bool) string {
+	var b strings.Builder
+	last := 0
+	for _, m := range intCallOp.FindAllStringIndex(body, -1) {
+		if m[0] < last || (m[0] > 0 && body[m[0]-1] == '.') {
+			continue
+		}
+		end := parenEnd(body, m[1]-1)
+		k := skipSpace(body, end)
+		op := ""
+		for _, o := range []string{"==", "!=", "<=", ">=", "<", ">"} {
+			if strings.HasPrefix(body[k:], o) {
+				op = o
+				break
+			}
+		}
+		if op == "" {
+			continue
+		}
+		n := skipSpace(body, k+len(op))
+		w := wordRE.FindStringIndex(body[n:])
+		if len(w) == 0 || w[0] != 0 || !floats[body[n:n+w[1]]] || !nameAlone(body, n, n+w[1]) {
+			continue
+		}
+		b.WriteString(body[last:m[0]])
+		b.WriteString("float(" + body[m[0]:end] + ")")
+		last = end
+	}
+	b.WriteString(body[last:])
+	return b.String()
+}
+
+// parenEnd is where the parenthesis at open closes, after the ")".
+func parenEnd(s string, open int) int {
+	depth := 0
+	for i := open; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		}
+	}
+	return len(s)
+}

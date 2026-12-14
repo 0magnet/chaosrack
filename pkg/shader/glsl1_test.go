@@ -73,3 +73,90 @@ func checkCompiles(t *testing.T, p *Program) {
 		t.Error(e)
 	}
 }
+
+func TestGLSL1CastsWriteTheFloatsGLSL120Implies(t *testing.T) {
+	body := `float f(float x) { if (x > 1.0) return 0; return 1.0; }
+int g(int n) { return 0; }
+void main() {
+	int n = 3;
+	float k = 2;
+	bool a = bars > 0 && 1 < bars && bars - 1 > 0.5 && n > 0;
+	bool b = int(floor(k)) == endx;
+	float c = bars * 2 + v.x * 2 + bars > 2 * n;
+}`
+	got := glsl1Casts(body, []string{"bars", "endx"})
+	for _, want := range []string{
+		"return 0.0;", "int g(int n) { return 0; }", "float k = 2.0;",
+		"bars > 0.0 &&", "1.0 < bars", "bars - 1.0 > 0.5", "n > 0;",
+		"float(int(floor(k))) == endx",
+		"bars * 2.0 + v.x * 2 +", "2 * n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in\n%s", want, got)
+		}
+	}
+}
+
+func TestISFVertexShaderRunsAtEachPixel(t *testing.T) {
+	fs := `/*{"ISFVSN": "2", "INPUTS": [{"NAME": "amt", "TYPE": "float"}], "PASSES": [{"TARGET": "last", "PERSISTENT": true}, {}]}*/
+#if __VERSION__ <= 120
+varying vec2 left_coord;
+#else
+in vec2 left_coord;
+#endif
+void main() {
+	gl_FragColor = IMG_NORM_PIXEL(last, left_coord) * amt;
+}
+`
+	vs := `out vec2 left_coord;
+out vec2 spare;
+void main() {
+	isf_vertShaderInit();
+	left_coord = isf_FragNormCoord - vec2(1.0 / RENDERSIZE.x, 0.0);
+	spare = left_coord;
+}
+`
+	p, err := Parse("life.fs", []byte(fs))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.VertexWanted {
+		t.Error("read alone, it does not ask for its vertex shader")
+	}
+	p, err = ParseWithVertex("life.fs", []byte(fs), []byte(vs))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.VertexWanted || len(p.Notes) != 0 {
+		t.Errorf("wanted %v, notes %q", p.VertexWanted, p.Notes)
+	}
+	f := p.Passes[0].Fragment
+	for _, want := range []string{"void main() { rack_vertexMain();", "void rack_vertexMain() {", "vec2 spare;", "life.vs"} {
+		if !strings.Contains(f+p.Passes[0].Sources[sourceVertex], want) {
+			t.Errorf("no %q in\n%s", want, f)
+		}
+	}
+	if strings.Contains(f, "isf_vertShaderInit") {
+		t.Errorf("isf_vertShaderInit left in:\n%s", f)
+	}
+	checkCompiles(t, p)
+}
+
+func TestShadertoySelfChannelIsTheLastFrame(t *testing.T) {
+	src := "#iChannel0 \"self\"\nvoid mainImage(out vec4 c, in vec2 p) {\n\tc = texture(iChannel0, p / iResolution.xy) * 0.9 + texture(iChannel1, vec2(0.0));\n}\n"
+	p, err := Parse("swirl.glsl", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]Texture{}
+	for _, b := range p.Passes[0].Bindings {
+		got[b.Uniform] = b.Texture
+	}
+	if got["iChannel0"] != TextureLastFrame || got["iChannel1"] != TextureSound {
+		t.Errorf("bindings %v", got)
+	}
+	if strings.Contains(p.Passes[0].Fragment, "#iChannel0") {
+		t.Errorf("the line is left in:\n%s", p.Passes[0].Fragment)
+	}
+	checkCompiles(t, p)
+}

@@ -77,6 +77,7 @@ const (
 	sourcePrelude = 0
 	sourceCommon  = 1
 	sourceBody    = 2
+	sourceVertex  = 3
 	sourceWrapper = 9
 )
 

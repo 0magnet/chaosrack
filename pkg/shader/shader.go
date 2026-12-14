@@ -143,6 +143,10 @@ type Program struct {
 	// Notes say what was not taken in as written: a feature the rack does
 	// not have, and what it does instead.
 	Notes []string
+	// VertexWanted is set for an ISF file whose varyings a vertex shader
+	// writes and which was read without one: ParseWithVertex takes the
+	// .vs beside it (VertexName).
+	VertexWanted bool
 }
 
 // ErrNotShader is a file none of the formats reads.
@@ -165,7 +169,35 @@ func Known(name string) bool {
 // Parse reads a shader, whose file is called name, in whichever format it
 // is written in.
 func Parse(name string, src []byte) (*Program, error) {
+	return ParseWithVertex(name, src, nil)
+}
+
+// VertexName is the ISF vertex shader that goes with the file name: the
+// same name ending in .vs.
+func VertexName(name string) string {
+	return strings.TrimSuffix(name, path.Ext(name)) + ".vs"
+}
+
+// ParseReadingVertex is Parse, and for an ISF file that wants its vertex
+// shader, ParseWithVertex with what read gives for VertexName(name). A file
+// read cannot give is drawn without it, as Parse does.
+func ParseReadingVertex(name string, src []byte, read func(name string) ([]byte, error)) (*Program, error) {
+	p, err := Parse(name, src)
+	if err != nil || !p.VertexWanted {
+		return p, err
+	}
+	vertex, rerr := read(VertexName(name))
+	if rerr != nil {
+		return p, nil //nolint:nilerr // without its vertex shader it still draws
+	}
+	return ParseWithVertex(name, src, vertex)
+}
+
+// ParseWithVertex is Parse for an ISF file and vertex, the vertex shader
+// beside it (VertexName), nil for none. Other formats leave vertex out.
+func ParseWithVertex(name string, src, vertex []byte) (*Program, error) {
 	src = bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n"))
+	vertex = bytes.ReplaceAll(vertex, []byte("\r\n"), []byte("\n"))
 	text := string(src)
 	base := strings.TrimSuffix(path.Base(name), path.Ext(name))
 	var p *Program
@@ -181,7 +213,7 @@ func Parse(name string, src []byte) (*Program, error) {
 		case ok && hdr.native():
 			p = parseNative(name, hdr, body)
 		case ok:
-			p = parseISF(name, hdr, body)
+			p = parseISF(name, hdr, body, string(vertex))
 		case strings.Contains(text, "mainImage") || (strings.Contains(text, "void main") && shadertoyLegacy.MatchString(text)):
 			p = parseShadertoy(name, text)
 		default:

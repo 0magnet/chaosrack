@@ -275,30 +275,89 @@ var versionLine = regexp.MustCompile(`(?m)^[ \t]*#version[^\n]*`)
 // vertex shaders write.
 var varyingDecl = regexp.MustCompile(`(?m)^([ \t]*)(?:varying|in)\b`)
 
-// parseISF reads an ISF file.
-func parseISF(name string, h *isfHeader, body string) *Program {
+// parseISF reads an ISF file, and vertex, the vertex shader beside it, ""
+// for none.
+func parseISF(name string, h *isfHeader, body, vertex string) *Program {
 	p := &Program{Format: FormatISF, Name: h.Title, Description: h.Description, Credit: h.Credit}
 	controls, bindings := headerControls(h, &p.Notes)
 	p.Controls = controls
 	p.Buffers, p.Passes = headerBuffers(h)
 	body = versionLine.ReplaceAllString(body, "")
-	var inputs []string
+	var inputs, floatInputs []string
 	for _, in := range h.Inputs {
 		inputs = append(inputs, in.Name)
+		if strings.EqualFold(in.Type, "float") {
+			floatInputs = append(floatInputs, in.Name)
+		}
 	}
-	body = glsl1Globals(glsl1Names(body, inputs))
-	for _, r := range isfRewrites {
-		body = r.from.ReplaceAllString(body, r.to)
+	varyings := map[string]bool{}
+	for _, m := range varyingName.FindAllStringSubmatch(body, -1) {
+		varyings[m[1]] = true
 	}
-	if varyingDecl.MatchString(body) {
+	if vertex != "" && len(varyings) > 0 {
+		vertex = isfVertex(vertex, inputs, floatInputs, varyings, &p.Notes)
+		if m := mainOpen.FindStringIndex(body); m != nil {
+			body = body[:m[1]] + " rack_vertexMain();" + body[m[1]:]
+		}
+	} else {
+		vertex = ""
+	}
+	body = isfGLSL1(body, inputs, floatInputs)
+	if len(varyings) > 0 {
 		body = varyingDecl.ReplaceAllString(body, "$1")
-		p.Notes = append(p.Notes, "its varyings come from a vertex shader (.vs) the rack does not run: they read as 0")
+		if vertex == "" {
+			p.VertexWanted = true
+			p.Notes = append(p.Notes, "its varyings come from a vertex shader (.vs) the rack was not given: they read as 0")
+		}
 	}
 	if strings.Contains(body, "gl_FragData") {
 		p.Notes = append(p.Notes, "writes gl_FragData beyond [0], which has one output here")
 	}
-	finish(p, name, body, bindings, nil)
+	finish(p, name, body, bindings, vertex)
 	return p
+}
+
+// isfGLSL1 turns an ISF file's GLSL 1.x into ES 3.00.
+func isfGLSL1(body string, inputs, floatInputs []string) string {
+	body = glsl1Casts(body, floatInputs)
+	body = glsl1Globals(glsl1Names(body, inputs))
+	for _, r := range isfRewrites {
+		body = r.from.ReplaceAllString(body, r.to)
+	}
+	return body
+}
+
+var (
+	// varyingName is a varying the fragment shader reads, by its name.
+	varyingName = regexp.MustCompile(`(?m)^[ \t]*(?:varying|in)\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+([A-Za-z_]\w*)`)
+	// vertexVarying is a varying a vertex shader writes.
+	vertexVarying = regexp.MustCompile(`(?m)^([ \t]*)(?:varying|out)\s+((?:(?:highp|mediump|lowp)\s+)?\w+\s+([A-Za-z_]\w*)[^;\n]*;)`)
+	vertexInit    = regexp.MustCompile(`\bisf_vertShaderInit\s*\(\s*\)\s*;`)
+	vertexMain    = regexp.MustCompile(`\bvoid\s+main\s*\(`)
+	vertexMoves   = regexp.MustCompile(`\bgl_Position\s*=[^=]`)
+	vertexPos     = regexp.MustCompile(`\bgl_Position\b`)
+)
+
+// isfVertex makes an ISF vertex shader a function the fragment shader
+// calls first, rack_vertexMain. A varying is then worked out at each pixel
+// rather than at the corners, which is the same for the offsets ISF's
+// vertex shaders compute, as they are linear in the position.
+func isfVertex(vertex string, inputs, floatInputs []string, varyings map[string]bool, notes *[]string) string {
+	vertex = versionLine.ReplaceAllString(vertex, "")
+	vertex = vertexVarying.ReplaceAllStringFunc(vertex, func(decl string) string {
+		m := vertexVarying.FindStringSubmatch(decl)
+		if varyings[m[3]] {
+			return m[1]
+		}
+		return m[1] + m[2]
+	})
+	vertex = vertexInit.ReplaceAllString(vertex, "")
+	if vertexMoves.MatchString(vertex) {
+		*notes = append(*notes, "its vertex shader moves the corners (gl_Position), which the rack does not: drawn flat")
+	}
+	vertex = vertexPos.ReplaceAllString(vertex, "rack_vertexPosition")
+	vertex = isfGLSL1(vertex, inputs, floatInputs)
+	return vertexMain.ReplaceAllString(vertex, "void rack_vertexMain(")
 }
 
 // parseNative reads a chaosrack shader: GLSL ES 3.00 with an ISF style
@@ -309,13 +368,18 @@ func parseNative(name string, h *isfHeader, body string) *Program {
 	p.Controls = controls
 	p.Buffers, p.Passes = headerBuffers(h)
 	body = versionLine.ReplaceAllString(body, "")
-	finish(p, name, body, bindings, nil)
+	finish(p, name, body, bindings, "")
 	return p
 }
 
+// vertexPrelude goes before an ISF file whose vertex shader is run as
+// rack_vertexMain.
+const vertexPrelude = "void rack_vertexMain();\nvec4 rack_vertexPosition;\n"
+
 // finish gives each of p's passes its text and its samplers: the controls
-// and the image inputs in bindings, and every buffer.
-func finish(p *Program, name, body string, bindings []Binding, common *string) {
+// and the image inputs in bindings, and every buffer. vertex is an ISF
+// vertex shader made a function (isfVertex), "" for none.
+func finish(p *Program, name, body string, bindings []Binding, vertex string) {
 	var samplers []string
 	for _, b := range bindings {
 		samplers = append(samplers, b.Uniform)
@@ -325,15 +389,17 @@ func finish(p *Program, name, body string, bindings []Binding, common *string) {
 		bindings = append(bindings, Binding{Uniform: b.Name, Texture: TextureBuffer, Buffer: b.Name, Channel: -1})
 	}
 	pre := prelude(p.Format, p.Controls, samplers)
+	if vertex != "" {
+		pre += vertexPrelude
+	}
 	for i := range p.Passes {
 		ps := &p.Passes[i]
-		var parts []linePart
 		ps.Sources = map[int]string{sourcePrelude: "prelude", sourceBody: name}
-		if common != nil {
-			parts = append(parts, linePart{sourceCommon, *common})
-			ps.Sources[sourceCommon] = "common"
+		parts := []linePart{{sourceBody, body}}
+		if vertex != "" {
+			parts = append(parts, linePart{sourceVertex, vertex})
+			ps.Sources[sourceVertex] = VertexName(name)
 		}
-		parts = append(parts, linePart{sourceBody, body})
 		ps.Fragment = assemble(pre, parts...)
 		ps.Bindings = bindings
 	}
