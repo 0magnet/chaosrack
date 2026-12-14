@@ -58,20 +58,22 @@ void main() {
 }
 `
 
-// copyFragment shows the frame faded: rows flipped when flip is set.
+// copyFragment shows the frame faded: rows flipped when flip is set, and
+// its alpha kept when alpha is, for a buffer copied into another.
 const copyFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uFrame;
 uniform vec2 uSize;
 uniform float uFade;
 uniform int uFlip;
+uniform int uAlpha;
 in vec2 vUV;
 out vec4 fragColor;
 void main() {
 	vec2 uv = vUV;
 	if (uFlip == 1) uv.y = 1.0 - uv.y;
 	vec4 c = texture(uFrame, uv);
-	fragColor = vec4(c.rgb * uFade, 1.0);
+	fragColor = vec4(c.rgb * uFade, uAlpha == 1 ? c.a : 1.0);
 }
 `
 
@@ -251,15 +253,8 @@ func (d *Drawer) Draw(f *shader.Frame, out any, w, h int, fade float64) error {
 		if err != nil {
 			return err
 		}
-		for i := range b.t {
-			fresh, err := d.targetEnsure(&b.t[i], image.Pt(bw, bh), b.float)
-			if err != nil {
-				return err
-			}
-			if fresh {
-				gl.DrawInto(b.t[i].fb, bw, bh)
-				gl.Clear()
-			}
+		if err := d.bufferEnsure(b, image.Pt(bw, bh)); err != nil {
+			return err
 		}
 	}
 	next := 1 - d.cur
@@ -289,18 +284,18 @@ func (d *Drawer) Draw(f *shader.Frame, out any, w, h int, fade float64) error {
 		if b != nil {
 			b.cur = 1 - b.cur
 			if last {
-				d.copyDraw(b.t[b.cur].tex, d.final[next].fb, size, 1, false)
+				d.copyDraw(b.t[b.cur].tex, d.final[next].fb, size, 1, false, false)
 			}
 		}
 	}
 	d.cur = next
 	gl.DrawInto(out, w, h)
-	d.copyDraw(d.final[d.cur].tex, out, size, fade, d.Flip)
+	d.copyDraw(d.final[d.cur].tex, out, size, fade, d.Flip, false)
 	return nil
 }
 
-// copyDraw draws tex into fb, faded.
-func (d *Drawer) copyDraw(tex, fb any, size image.Point, fade float64, flip bool) {
+// copyDraw draws tex into fb, faded, with its alpha where alpha is set.
+func (d *Drawer) copyDraw(tex, fb any, size image.Point, fade float64, flip, alpha bool) {
 	gl := d.gl
 	gl.DrawInto(fb, size.X, size.Y)
 	gl.ProgramUse(d.copy)
@@ -318,6 +313,11 @@ func (d *Drawer) copyDraw(tex, fb any, size image.Point, fade float64, flip bool
 		flipI = 1
 	}
 	set("uFlip", func(l any) { gl.Uniform1i(l, flipI) })
+	alphaI := 0
+	if alpha {
+		alphaI = 1
+	}
+	set("uAlpha", func(l any) { gl.Uniform1i(l, alphaI) })
 	gl.Fullscreen()
 }
 
@@ -442,4 +442,34 @@ func (d *Drawer) textureOf(b shader.Binding) (any, image.Point) {
 		}
 	}
 	return d.black, image.Pt(1, 1)
+}
+
+// bufferEnsure makes b's targets size. A persistent buffer that had
+// another size, as when the window is resized, keeps what it held,
+// stretched to the new size, so a feedback or a scrolling history goes on.
+func (d *Drawer) bufferEnsure(b *buffer, size image.Point) error {
+	old := b.t[b.cur]
+	keep := b.spec.Persistent && old.tex != nil && old.size != size
+	if keep {
+		b.t[b.cur] = target{} // kept until it is copied
+	}
+	for i := range b.t {
+		fresh, err := d.targetEnsure(&b.t[i], size, b.float)
+		if err != nil {
+			return err
+		}
+		if !fresh {
+			continue
+		}
+		if keep {
+			d.copyDraw(old.tex, b.t[i].fb, size, 1, false, true)
+		} else {
+			d.gl.DrawInto(b.t[i].fb, size.X, size.Y)
+			d.gl.Clear()
+		}
+	}
+	if keep {
+		d.targetDelete(&old)
+	}
+	return nil
 }

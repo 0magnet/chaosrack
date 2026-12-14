@@ -118,3 +118,29 @@ func TestProgramSetKeepsTheLastWhenOneFails(t *testing.T) {
 		t.Error("a program that failed replaced the one drawing")
 	}
 }
+
+func TestAResizeKeepsAPersistentBuffer(t *testing.T) {
+	gl := &recordGL{fbTex: map[string]string{}}
+	d := New(gl)
+	p, err := shader.Parse("two.fs", []byte(twoPasses))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ProgramSet(p); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Draw(&shader.Frame{}, nil, 64, 32, 1); err != nil {
+		t.Fatal(err)
+	}
+	gl.draws = nil
+	if err := d.Draw(&shader.Frame{}, nil, 128, 64, 1); err != nil {
+		t.Fatal(err)
+	}
+	// The old buffer copied into both new ones, then the passes and the copy out.
+	if len(gl.draws) != 5 || !strings.HasPrefix(gl.draws[0], d.copy.(string)+">") || !strings.HasPrefix(gl.draws[1], d.copy.(string)+">") {
+		t.Errorf("draws %v: want the buffer copied into its two new targets first", gl.draws)
+	}
+	if b := d.bufs["trail"]; b.t[0].size.X != 128 || b.t[1].size.X != 128 {
+		t.Errorf("buffer sizes %v %v", b.t[0].size, b.t[1].size)
+	}
+}
