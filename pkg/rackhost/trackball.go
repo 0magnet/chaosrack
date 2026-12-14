@@ -101,3 +101,12 @@ func wrapTurn(a float64) float64 {
 	}
 	return a
 }
+
+// PoseSet turns the model to x, y and z degrees, as the page's rot= link
+// does (attractor applyRot), from the next scene on.
+func (r *Rack) PoseSet(deg [3]float64) {
+	a := [3]float64{deg[0] * math.Pi / 180, deg[1] * math.Pi / 180, deg[2] * math.Pi / 180}
+	r.mu.Lock()
+	r.poseTo = &a
+	r.mu.Unlock()
+}

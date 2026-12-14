@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -101,6 +102,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
 	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json) for the Shader model to start on; docs/shaders.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
+	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -214,11 +216,29 @@ func shaderStart(r *rackhost.Rack) error {
 	return r.ShaderLoad(filepath.Base(file), src, beside)
 }
 
+// rackPose is --pose: the model's X, Y and Z to start on, in degrees.
+var rackPose string
+
 // rackSets is --set: the controls the rack starts on, each id=value.
 var rackSets []string
 
 // controlsStart puts r's controls at --set's values.
 func controlsStart(r *rackhost.Rack) error {
+	if rackPose != "" {
+		var deg [3]float64
+		parts := strings.Split(rackPose, ",")
+		if len(parts) != 3 {
+			return fmt.Errorf("--pose %s: want X,Y,Z in degrees", rackPose)
+		}
+		for i, p := range parts {
+			v, err := strconv.ParseFloat(strings.TrimSpace(p), 64)
+			if err != nil {
+				return fmt.Errorf("--pose %s: %w", rackPose, err)
+			}
+			deg[i] = v
+		}
+		r.PoseSet(deg)
+	}
 	for _, s := range rackSets {
 		id, value, ok := strings.Cut(s, "=")
 		if !ok {
