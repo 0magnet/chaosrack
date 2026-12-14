@@ -40,6 +40,10 @@ func TabRack(ctx context.Context) (bool, error) {
 		ts.Close()
 		return true, err
 	}
+	if err := controlsStart(r); err != nil {
+		ts.Close()
+		return true, err
+	}
 	go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
 	// The rack is heard on this machine's speakers once a generator is
 	// switched on, and is silent again when it stops.

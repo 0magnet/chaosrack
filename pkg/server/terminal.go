@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -99,6 +100,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
 	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json) for the Shader model to start on; docs/shaders.md")
+	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -132,6 +134,9 @@ func Panel(ctx context.Context) error {
 		}
 		r.SetAudioSource(audioSource)
 		if err := shaderStart(r); err != nil {
+			return err
+		}
+		if err := controlsStart(r); err != nil {
 			return err
 		}
 		go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
@@ -207,4 +212,21 @@ func shaderStart(r *rackhost.Rack) error {
 		return os.ReadFile(filepath.Join(filepath.Dir(file), name)) //nolint:gosec // beside the file the operator named
 	}
 	return r.ShaderLoad(filepath.Base(file), src, beside)
+}
+
+// rackSets is --set: the controls the rack starts on, each id=value.
+var rackSets []string
+
+// controlsStart puts r's controls at --set's values.
+func controlsStart(r *rackhost.Rack) error {
+	for _, s := range rackSets {
+		id, value, ok := strings.Cut(s, "=")
+		if !ok {
+			return fmt.Errorf("--set %s: want id=value", s)
+		}
+		if err := r.Set(id, value); err != nil {
+			return fmt.Errorf("--set %s: %w", s, err)
+		}
+	}
+	return nil
 }

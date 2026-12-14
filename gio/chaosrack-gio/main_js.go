@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"strings"
 	"sync"
 
 	"github.com/0magnet/progterm/gioterm"
@@ -48,8 +49,11 @@ func main() {
 						return 0, false
 					}
 					return commands.ShellWithRunners(ctx, args, commands.RackRunners{
-						TUI:     func(cmd *cobra.Command) error { return tuiInTab(cmd.Context()) },
-						TabRack: func(cmd *cobra.Command) error { return rackInTab(cmd.Context(), t) },
+						TUI: func(cmd *cobra.Command) error { return tuiInTab(cmd.Context()) },
+						TabRack: func(cmd *cobra.Command) error {
+							sets, _ := cmd.Flags().GetStringArray("set") //nolint:errcheck // gio start always has --set
+							return rackInTab(cmd.Context(), t, sets)
+						},
 					}), true
 				},
 			}
@@ -75,13 +79,23 @@ func rackStart(ctx context.Context) (r *rackhost.Rack, stop func(), err error) {
 }
 
 // rackInTab runs the rack on the tab t until ctx ends (Ctrl+C at the shell),
-// as the native window runs it (server.TabRack).
-func rackInTab(ctx context.Context, t *glterm.TabStream) error {
+// as the native window runs it (server.TabRack), its controls first set as
+// sets say (id=value).
+func rackInTab(ctx context.Context, t *glterm.TabStream, sets []string) error {
 	r, stop, err := rackStart(ctx)
 	if err != nil {
 		return err
 	}
 	defer stop()
+	for _, s := range sets {
+		id, value, ok := strings.Cut(s, "=")
+		if !ok {
+			return fmt.Errorf("--set %s: want id=value", s)
+		}
+		if err := r.Set(id, value); err != nil {
+			return fmt.Errorf("--set %s: %w", s, err)
+		}
+	}
 	ts, err := t.SurfaceOpen()
 	if err != nil {
 		return err

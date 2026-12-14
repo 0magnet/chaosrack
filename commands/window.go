@@ -117,8 +117,15 @@ func windowCommand(name, short, long string, open func(opt glterm.Options) error
 func startLine(name string, fs *pflag.FlagSet) string {
 	line := "chaosrack " + name + " start"
 	fs.Visit(func(f *pflag.Flag) {
-		if f.Name != "font" {
-			line += " --" + f.Name + "=" + shellQuote(f.Value.String())
+		if f.Name == "font" {
+			return
+		}
+		values := []string{f.Value.String()}
+		if s, ok := f.Value.(pflag.SliceValue); ok {
+			values = s.GetSlice() // a repeated flag, such as --set, again for each
+		}
+		for _, v := range values {
+			line += " --" + f.Name + "=" + shellQuote(v)
 		}
 	})
 	return line

@@ -356,6 +356,9 @@ func (r *Rack) Set(id, value string) error {
 
 // set is Set with r.mu held.
 func (r *Rack) set(id, value string) error {
+	if id == "mode-select" && r.selector != "" {
+		id = r.selector // the page's model select, which this rack keeps in a bay
+	}
 	i, ok := r.byID[id]
 	if !ok {
 		return fmt.Errorf("the rack has no control %q", id)
