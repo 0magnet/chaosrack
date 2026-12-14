@@ -347,31 +347,22 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	knob.Call("setAttribute", "data-no-drag", "")
 	knob.Set("title", docf("param-step-knob", "label", label))
 
-	// The step's travel: from the whole range in one step down to a
-	// ten-millionth of it, which is finer than a float32 parameter resolves.
-	// min and max are attributes, so strings: Float on one panics.
+	// The step's travel and its knob (controlhand, shared with the native
+	// rack): from the whole range in one step down to a ten-millionth of it,
+	// which is finer than a float32 parameter resolves.
 	cs := specOf(slider)
-	span := cs.hi - cs.lo
-	lo, hi := span*1e-7, span
-	if !(span > 0) {
-		lo, hi = 1e-7, 1
-	}
-	show := func(v float64) {
-		t := (math.Log10(v) - math.Log10(lo)) / (math.Log10(hi) - math.Log10(lo))
-		t = math.Max(0, math.Min(1, t))
-		turnPtr(ptr, -135+270*t)
-	}
-	set := func(v float64) {
-		v = math.Max(lo, math.Min(hi, v))
-		stepInput.Set("value", strconv.FormatFloat(v, 'g', 3, 64))
-		dom.Fire(stepInput, "input")
-	}
+	lo, _ := controlhand.StepRange(cs.lo, cs.hi)
+	show := func(v float64) { turnPtr(ptr, controlhand.StepKnobDeg(v, cs.lo, cs.hi)) }
 	cur := func() float64 {
 		v, err := strconv.ParseFloat(stepInput.Get("value").String(), 64)
 		if err != nil || !(v > 0) {
 			return lo
 		}
 		return v
+	}
+	decade := func(up bool) {
+		stepInput.Set("value", strconv.FormatFloat(controlhand.StepDecade(cur(), up, cs.lo, cs.hi), 'g', 3, 64))
+		dom.Fire(stepInput, "input")
 	}
 	show(cur())
 
@@ -386,11 +377,7 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 		e := a[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		if e.Get("deltaY").Float() < 0 {
-			set(cur() * 10)
-		} else {
-			set(cur() / 10)
-		}
+		decade(e.Get("deltaY").Float() < 0)
 		return nil
 	}), map[string]any{"passive": false})
 	// Dragged: one decade per twelve pixels, up for coarser.
@@ -409,12 +396,8 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 			return nil
 		}
 		dy := startY - a[0].Get("clientY").Float()
-		if math.Abs(dy) >= 12 {
-			if dy > 0 {
-				set(cur() * 10)
-			} else {
-				set(cur() / 10)
-			}
+		if math.Abs(dy) >= controlhand.StepDragPx {
+			decade(dy > 0)
 			startY = a[0].Get("clientY").Float()
 		}
 		return nil

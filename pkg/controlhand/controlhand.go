@@ -1,8 +1,9 @@
 // Package controlhand is what a hand does to a control: a knob turned by a
 // drag round its middle or by the wheel, a fine cap, a color's hue ring and a
-// selector stepped through its options. The page's knobs (pkg/attractor) and
-// the native rack (pkg/rackcanvas, pkg/controlsurface) both move their
-// controls through it, so the two cannot drift apart.
+// selector stepped through its options, and a quantity's step knob. The
+// page's knobs (pkg/attractor) and the native rack (pkg/rackcanvas,
+// pkg/controlsurface, pkg/rackhost) all move their controls through it, so
+// the two cannot drift apart.
 package controlhand
 
 import (

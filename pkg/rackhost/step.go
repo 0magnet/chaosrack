@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -63,11 +64,7 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		}
 		return true, nil
 	case word == "stepknob" && kind == "wheel" && stepped(c):
-		k := 10.0
-		if delta > 0 {
-			k = 0.1
-		}
-		r.stepTo(c, c.Step*k)
+		r.stepTo(c, controlhand.StepDecade(c.Step, delta < 0, c.Min, c.Max))
 		return true, nil
 	}
 	return false, nil
@@ -106,23 +103,10 @@ func (r *Rack) stepBase(id string) (float64, bool) {
 	return 0, false
 }
 
-// stepRange is how far a step can go: from the whole range in one step
-// down to a ten-millionth of it.
-func stepRange(c *racktui.Control) (lo, hi float64) {
-	span := c.Max - c.Min
-	if !(span > 0) {
-		return 1e-7, 1
-	}
-	return span * 1e-7, span
-}
-
-// stepTo sets c's step to v, held to its range, and shows it.
+// stepTo sets c's step to v, held to its range as the page's field takes
+// it (controlhand), and shows it.
 func (r *Rack) stepTo(c *racktui.Control, v float64) {
-	lo, hi := stepRange(c)
-	v = max(lo, min(hi, v))
-	// As the page's field writes it, to three figures.
-	v, _ = strconv.ParseFloat(strconv.FormatFloat(v, 'g', 3, 64), 64) //nolint:errcheck // it was just formatted
-	c.Step = v
+	c.Step = controlhand.StepHeld(v, c.Min, c.Max)
 	if box, ok := r.pic.Ctls[c.ID]; ok {
 		r.stepShow(c, box, 0, len(r.pic.Items))
 	}
@@ -140,9 +124,7 @@ func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
 	if c.Step == base {
 		text = strconv.FormatFloat(base, 'f', -1, 64)
 	}
-	lo2, hi2 := stepRange(c)
-	t := (math.Log10(c.Step) - math.Log10(lo2)) / (math.Log10(hi2) - math.Log10(lo2))
-	angle := -135 + 270*max(0, min(1, t))
+	angle := controlhand.StepKnobDeg(c.Step, c.Min, c.Max)
 	for i := lo; i < hi; i++ {
 		it := r.pic.Items[i]
 		if it == nil || !inside(it, box) {

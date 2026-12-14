@@ -39,7 +39,7 @@ type dragState struct {
 	turned controlhand.SelectorTurn // a selector's turn not yet stepped
 	enc    encoder.Encoder          // a P-unit knob's detents
 	// step is a cell's step knob held, at page point stepAt: each
-	// stepDragPx up or down is a notch of it (handAct).
+	// controlhand.StepDragPx up or down is a notch of it (handAct).
 	step   bool
 	stepAt [2]float64
 	// fine is a knob held by its fine cap (panel.css .knob-fine), which

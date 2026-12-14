@@ -4,16 +4,14 @@ import (
 	"image"
 	"math"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
 // A cell's resets and its step knob (rackhost step.go): a click on a ↺
 // puts the value or the step back, and the step knob turns ten times finer
-// or coarser a notch of the wheel or stepDragPx of a drag, up for coarser,
-// as the page's (pkg/attractor panelbuild_js.go buildStepField).
-
-// stepDragPx is how far a drag on a step knob goes for a notch, in CSS
-// pixels.
-const stepDragPx = 12
+// or coarser a notch of the wheel or controlhand.StepDragPx of a drag, up
+// for coarser, as the page's (pkg/attractor panelbuild_js.go buildStepField).
 
 // pageHandAt is the mark of the smallest reset, step knob or fine cap at
 // x, y of the image, and its middle on the page, or "".
@@ -68,11 +66,11 @@ func (c *Canvas) handPress(x, y float64) bool {
 }
 
 // stepDragTo turns the held step knob a notch once the pointer has gone
-// stepDragPx up or down, and counts the next from there, as the page does
-// a pointer move at a time.
+// controlhand.StepDragPx up or down, and counts the next from there, as the
+// page does a pointer move at a time.
 func (c *Canvas) stepDragTo(y float64) {
 	dy := c.drag.start[1] - y
-	if math.Abs(dy) < stepDragPx*c.baseScale {
+	if math.Abs(dy) < controlhand.StepDragPx*c.baseScale {
 		return
 	}
 	delta := 1.0
