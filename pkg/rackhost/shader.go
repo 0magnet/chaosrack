@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -29,8 +30,13 @@ type shaderView struct {
 	last    time.Time
 	loaded  *shader.Program
 	bundled map[string]*shader.Program
-	shown   *shader.Program // the program the knobs were last put at the defaults of
-	pointer shader.Pointer  // the mouse on the scene while the shader is the model
+	shown   *shader.Program      // the program the knobs were last put at the defaults of
+	pointer shader.Pointer       // the mouse on the scene while the shader is the model
+	live    attractor.ShaderLive // its controls' motion and its script.js
+	// notice says once what a newly loaded shader does without, on the
+	// status line until noticeUntil.
+	notice      string
+	noticeUntil time.Time
 
 	mu     sync.Mutex // failed is set on the GPU's goroutine
 	failed error
@@ -46,6 +52,9 @@ func (r *Rack) ShaderLoad(name string, src []byte, read func(name string) ([]byt
 	}
 	r.mu.Lock()
 	r.shaders.loaded = p
+	if len(p.Notes) > 0 {
+		r.shaders.noticeSet(p.Name + ": " + strings.Join(p.Notes, "; "))
+	}
 	r.mu.Unlock()
 	if r.selector != "" {
 		if err := r.Set(r.selector, "shader"); err != nil {
@@ -133,10 +142,21 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	}
 	f.Mouse = v.pointer.Mouse()
 	f.Values = attractor.ShaderKnobValues(p, knobs)
+	turned, _ := v.live.ShaderStep(p, &f, dt*speed)
+	for k, x := range turned {
+		if id := attractor.ShaderKnobs[k]; r.hasControl(id) {
+			_ = r.set(id, strconv.FormatFloat(x, 'f', -1, 64)) //nolint:errcheck // 0 to 1, within the knob's range
+		}
+	}
 	v.frame = f
 	v.mu.Lock()
 	err := v.failed
 	v.mu.Unlock()
+	if msg := v.live.Failed(); err == nil && msg != "" {
+		err = errors.New(msg) // the shader draws on without its script
+	} else if err == nil && v.notice != "" && time.Now().Before(v.noticeUntil) {
+		err = errors.New(v.notice)
+	}
 	return &sceneframe.Shader{
 		Program: p, Frame: f, Fade: r.shaderKnob("shader-mix", 1),
 		Failed: func(err error) {
@@ -217,4 +237,17 @@ func (r *Rack) shaderPointer(w, h int, x, y float64, kind string) bool {
 		}
 	}
 	return true
+}
+
+// noticeSet shows msg on the status line for a few seconds. Called with
+// the rack's mu held.
+func (v *shaderView) noticeSet(msg string) {
+	v.notice, v.noticeUntil = msg, time.Now().Add(8*time.Second)
+}
+
+// hasControl reports whether the rack has the control id. Called with
+// r.mu held.
+func (r *Rack) hasControl(id string) bool {
+	_, ok := r.byID[id]
+	return ok
 }
