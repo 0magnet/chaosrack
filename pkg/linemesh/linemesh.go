@@ -469,7 +469,9 @@ func Revolve(lines [][2]V3, axis V3, sides, levels int) Mesh {
 	if len(segs) == 0 || hmax <= hmin {
 		return Mesh{}
 	}
-	tiny := 1e-9 * math.Max(rmax, hmax-hmin)
+	// Kept positions are float32: nearer than a few of its steps is the same
+	// place, so an apex on the axis stays one vertex and not a hair-thin ring.
+	tiny := 1e-6 * math.Max(rmax, hmax-hmin)
 	for i := range levels + 1 {
 		hs = append(hs, hmin+(hmax-hmin)*float64(i)/float64(levels))
 	}

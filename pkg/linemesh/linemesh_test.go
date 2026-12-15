@@ -310,3 +310,87 @@ func TestFilesAreMillimetersAndModelUnits(t *testing.T) {
 		t.Error("the OBJ lacks its mesh or its lines")
 	}
 }
+
+// pyramidEdges is a square pyramid, its apex at y = 1 on the Y axis and
+// its base, half a side wide, at y = -1.
+func pyramidEdges(half float64) [][2]V3 {
+	apex := V3{0, 1, 0}
+	base := []V3{{-half, -1, -half}, {half, -1, -half}, {half, -1, half}, {-half, -1, half}}
+	var out [][2]V3
+	for i, b := range base {
+		out = append(out, [2]V3{apex, b}, [2]V3{b, base[(i+1)%4]})
+	}
+	return out
+}
+
+// tipRadius is how far from the axis the export's highest vertices are,
+// and how far below the highest the next ones are.
+func tipRadius(ex Export) (r, below, top float64) {
+	top = math.Inf(-1)
+	for _, v := range ex.Mesh.Vertices {
+		top = math.Max(top, v.Dot(ex.Axis))
+	}
+	below = math.Inf(1)
+	for _, v := range ex.Mesh.Vertices {
+		h := v.Dot(ex.Axis)
+		if top-h < 1e-9 {
+			r = math.Max(r, v.Sub(ex.Axis.Mul(h)).Len())
+		} else {
+			below = math.Min(below, top-h)
+		}
+	}
+	return r, below, top
+}
+
+// A pyramid turning about its own axis is a cone: its apex stays one point
+// on the axis, so the export keeps the sharp tip the swept lines show.
+func TestRevolvedPyramidKeepsItsTip(t *testing.T) {
+	const half = 1.0
+	ex, err := Build(linedraw.Lines, swept(pyramidEdges(half), 72, aboutY()), OptionsDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.Method != "revolution" || ex.Mesh.EdgesOpen() != 0 {
+		t.Fatalf("method %q with %d open edges", ex.Method, ex.Mesh.EdgesOpen())
+	}
+	r, below, top := tipRadius(ex)
+	if r != 0 {
+		t.Errorf("the top is %v from the axis, want the apex on it", r)
+	}
+	// The cone widens from the apex by the base corner's distance over the
+	// height: the next ring down is no wider than that.
+	slope := half * math.Sqrt2 / 2
+	ring := math.Inf(1)
+	for _, v := range ex.Mesh.Vertices {
+		h := v.Dot(ex.Axis)
+		if d := v.Sub(ex.Axis.Mul(h)).Len(); d > 0 && math.Abs(h-(top-below)) < 1e-9 {
+			ring = math.Min(ring, d)
+		}
+	}
+	if ring > slope*below*1.01 {
+		t.Errorf("the ring %v below the tip is %v wide, want at most %v", below, ring, slope*below)
+	}
+	want := math.Pi * 2 * half * half * 2 / 3
+	if got := ex.Mesh.Volume(); math.Abs(got-want)/want > 0.01 {
+		t.Errorf("volume %v, want a cone's %v", got, want)
+	}
+}
+
+// The same pyramid turned about Z before the spin turns about an axis that
+// misses its apex: the swept lines and the export both end in a flat top.
+func TestRevolvedPyramidOffItsAxisIsBlunt(t *testing.T) {
+	turn := func(k int) [16]float32 {
+		return linedraw.Rotation(0.4, 2*math.Pi*float64(k)/72, 0.3)
+	}
+	ex, err := Build(linedraw.Lines, swept(pyramidEdges(1), 72, turn), OptionsDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.Method != "revolution" || ex.Mesh.EdgesOpen() != 0 {
+		t.Fatalf("method %q with %d open edges", ex.Method, ex.Mesh.EdgesOpen())
+	}
+	// The apex circles at sin(0.3) from the axis.
+	if r, _, _ := tipRadius(ex); math.Abs(r-math.Sin(0.3)) > 1e-3 {
+		t.Errorf("the top is %v from the axis, want the apex's circle %v", r, math.Sin(0.3))
+	}
+}
