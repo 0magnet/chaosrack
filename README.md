@@ -96,6 +96,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
 - [Physical dimensions](#physical-dimensions)
 - [Solid models (STL)](#solid-models-stl)
 - [Recording](#recording)
+- [Synesthesia scenes](#synesthesia-scenes)
 - [Gallery](#gallery)
 - [Audio](#audio-1)
 - [FVF — Harmonic Wobbulator](#fvf--harmonic-wobbulator)
@@ -2175,12 +2176,13 @@ Blank on the live surface and blank through a wire, neither of which has a decay
 #### Shader
 
 Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
-The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs) and Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers).
+The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs), Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers) and Synesthesia scenes (a folder or .zip with main.glsl, scene.json and script.js).
 Every shader is given the rack's time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.
 
 SHDR picks one of the four the rack carries, or the file last dropped on the page or named with ?shader=.
 MIX fades it and SPD runs its time faster or slower.
 Knobs A to H are the shader's own controls, in its order, each named when the shader loads.
+A Synesthesia scene's controls go on knobs A to H with their smooth, speed and counter motions, and its script.js runs each frame: in the browser's own JavaScript on the page, and in goja, a JavaScript engine in Go, in the Gio window.
 The same shader can be drawn behind any other model: BEHIND's shader position.
 It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message instead.
 docs/shaders.md has the format, the uniforms and what the importers take in.
@@ -3187,11 +3189,43 @@ moved by the sound as Synesthesia measures it: four bands each with a
 level, hits, presence and a clock, the beat counted, and the spectrum and
 waveform as textures. It reads the rack's own shaders, ISF files and
 Shadertoy's, and draws one as the model or behind any other (BEHIND's
-shader). Drop a `.fs`, `.glsl`, `.frag` or Shadertoy `.json` on the page,
-link one with `?shader=URL`, or start with `chaosrack serve --shader FILE`
+shader), and plays Synesthesia scenes (below). Drop a `.fs`, `.glsl`,
+`.frag` or Shadertoy `.json` on the page, link one with `?shader=URL`, or
+start with `chaosrack serve --shader FILE`
 or `chaosrack gio start --shader FILE`. `chaosrack shader info FILE` lists
 what a shader takes and what the importer left out.
 [docs/shaders.md](docs/shaders.md) has the format and every uniform.
+
+## Synesthesia scenes
+
+The Shader model plays Synesthesia scenes (SSF): a folder holding
+`main.glsl`, `scene.json` and, if it has one, `script.js`. Drop the folder
+or a `.zip` of it on the page, or start with
+`chaosrack serve --shader NAME.synScene` or
+`chaosrack gio start --shader NAME.synScene`.
+`chaosrack shader info NAME.synScene` lists its controls, passes and what
+was left out. `scenes/ssf/` holds two examples.
+
+What works:
+
+- `renderMain()`, `PASSINDEX` and `PASSES`, drawn into buffers kept from
+  frame to frame, float unless the scene says not;
+- every `syn_` audio uniform, measured from the rack's sound, with
+  `syn_Spectrum`, `syn_LevelTrail` and `syn_FinalPass` as textures;
+- `_uv`, `_uvc`, `_mouse` and the other coordinates, and SSF's library of
+  `_` functions, written again from its documentation;
+- the controls on knobs A to H: sliders, knobs, toggles, bangs, xy pads,
+  colors and dropdowns, with the `smooth`, `speed` and `counter` modifiers;
+- `script.js`, in the browser's own JavaScript on the page (in a Worker,
+  with no DOM or network) and in goja, a JavaScript engine in Go, in the
+  native window.
+
+Not supported: `syn_Media` and the media functions, which read black, as
+the rack loads no picture or video; `IMAGES` and `CUBEMAPS`; `#include` of
+lygia or hg_sdf; song transitions; a function returning a `sampler2D`.
+Desktop GLSL's quiet int to float conversions are written in, so most
+scenes compile as they are. [docs/shaders.md](docs/shaders.md#synesthesia-scenes)
+maps every SSF uniform and function to the rack's.
 
 ## Gallery
 

@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shader — audio, drawn live in the browser · chaosrack</title>
-<meta name="description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
+<meta name="description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
 <meta name="author" content="0magnet">
 <link rel="canonical" href="https://chaosrack.magnetosphere.net/models/shader.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="magnetosphere">
 <meta property="og:title" content="Shader — audio, drawn live in the browser · chaosrack">
-<meta property="og:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
+<meta property="og:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
 <meta property="og:url" content="https://chaosrack.magnetosphere.net/models/shader.html">
 <meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Shader — audio, drawn live in the browser · chaosrack">
-<meta name="twitter:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
+<meta name="twitter:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
 <meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/hero.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Shader — audio, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/shader.html",
-"description":"Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/hero.jpg",
+"description":"Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/hero.jpg",
 "isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
 </script>
 <style>
@@ -68,11 +68,12 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <div class="class">audio · <code>#shader</code></div>
 
 <p>Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
-The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs) and Shadertoy&#39;s (a mainImage in a .glsl or .frag, or Shadertoy&#39;s JSON export with its buffers).
+The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs), Shadertoy&#39;s (a mainImage in a .glsl or .frag, or Shadertoy&#39;s JSON export with its buffers) and Synesthesia scenes (a folder or .zip with main.glsl, scene.json and script.js).
 Every shader is given the rack&#39;s time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.</p>
 <p>SHDR picks one of the four the rack carries, or the file last dropped on the page or named with ?shader=.
 MIX fades it and SPD runs its time faster or slower.
 Knobs A to H are the shader&#39;s own controls, in its order, each named when the shader loads.
+A Synesthesia scene&#39;s controls go on knobs A to H with their smooth, speed and counter motions, and its script.js runs each frame: in the browser&#39;s own JavaScript on the page, and in goja, a JavaScript engine in Go, in the Gio window.
 The same shader can be drawn behind any other model: BEHIND&#39;s shader position.
 It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message instead.
 docs/shaders.md has the format, the uniforms and what the importers take in.</p>

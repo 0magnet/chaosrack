@@ -19,8 +19,9 @@ and the Gio window draw it alike.
 
 To load a shader:
 
-- drop a `.fs`, `.frag`, `.glsl`, `.isf` or a Shadertoy `.json` export on the
-  page (a `.json` is taken as a key sheet while a scene plays);
+- drop a `.fs`, `.frag`, `.glsl`, `.isf`, a Shadertoy `.json` export or a
+  Synesthesia scene (below) on the page (a `.json` is taken as a key sheet while a
+  scene plays);
 - link one: `?shader=https://…/thing.fs`, or `?shader=plasma` for a carried one;
 - `chaosrack serve --shader thing.fs` serves it and prints the link;
 - `chaosrack gio start --shader thing.fs` opens the Gio window on it, and
@@ -89,7 +90,7 @@ The four carried shaders are in `pkg/shader/bundled/`, and
 ## Uniforms
 
 Every shader, of any format, is given these. The last column is what
-Synesthesia's SSF calls the same thing, for the SSF importer to come: each
+Synesthesia's SSF calls the same thing, which a Synesthesia scene reads: each
 maps to one uniform here or a short expression of one.
 
 | uniform | type | what it is | Synesthesia |
@@ -146,10 +147,10 @@ The four bands are the listener's eight grouped in pairs. Each band's level
 is measured against its own recent peak, so a quiet band still swings from 0
 to 1. `soundSpectrum`'s green is what Synesthesia calls juiced: log
 frequency from 30 Hz, smoothed, with the highs lifted so a mix reads level
-across. Not given yet: Synesthesia's `syn_Media` (a picture or video the user
-picks) and the coordinate helpers `_xy`, `_uv`, `_uvc`, `_mouse`, `_click`,
-`_muv` and `_muvc`, which the SSF importer will define from `gl_FragCoord`,
-`rackResolution` and `rackMouse`.
+across. Synesthesia's `syn_Media`, a picture or video the user picks, is not
+given; a scene's coordinate helpers (`_uv`, `_uvc`, `_mouse` and the rest)
+come from `gl_FragCoord`, `rackResolution` and `rackMouse`, as
+[Synesthesia scenes](#synesthesia-scenes) shows.
 
 ### The mouse
 
@@ -231,6 +232,130 @@ sound), a channel it names `"self"` reads the shader's own last frame, and `#inc
 mainImage, is taken, and so is `texture2D`. Of the extension's 28 demos,
 18 compile; the rest use its own additions: includes, the keyboard,
 cube maps, volumes and a camera matrix.
+
+## Synesthesia scenes
+
+A Synesthesia scene (SSF) is a folder, usually named `NAME.synScene`,
+holding `main.glsl`, `scene.json` and an optional `script.js`. The rack
+reads it from the public SSF documentation
+(<https://app.synesthesia.live/docs/ssf/ssf.html>), not from the app.
+
+To load one:
+
+- drop the folder, or a `.zip` of it, on the page, or drop its `main.glsl`
+  together with `scene.json` (and `script.js`);
+- `chaosrack serve --shader NAME.synScene` serves the folder and prints the
+  link, which ends in `/main.glsl`; `?shader=https://…/NAME.synScene/`
+  fetches `main.glsl` and the files beside it;
+- `chaosrack gio start --shader NAME.synScene` (or the `.zip`);
+- `chaosrack shader info NAME.synScene` lists the controls, their knobs and
+  motions, the passes, the script's uniforms and what is left out.
+
+`scenes/ssf/` holds two of the rack's own: `rings.synScene` (every kind of
+control, the spectrum) and `trails.synScene` (a feedback pass and a
+`script.js`).
+
+### main.glsl
+
+`renderMain()` is called once a pass, with `PASSINDEX` saying which; the
+last pass, the frame, has `PASSINDEX` equal to the number of `PASSES`.
+Every `syn_` uniform maps to the rack's own (the table above), and:
+
+| SSF | the rack |
+|---|---|
+| `TIME`, `FRAMECOUNT`, `RENDERSIZE`, `PASSINDEX` | `rackTime`, `float(rackFrame)`, `rackResolution`, `rackPassIndex` |
+| `_xy`, `_uv`, `_uvc` | `gl_FragCoord.xy`, that over `RENDERSIZE`, and centered on 0 with y from -0.5 to 0.5 |
+| `_mouse`, `_click`, `_muv`, `_muvc` | `rackMouse` (Shadertoy's iMouse), whether it is pressed, and both in `_uv` and `_uvc` terms |
+| `syn_FinalPass` | `rackLastFrame` |
+| `syn_Spectrum`, `syn_LevelTrail` | `soundSpectrum`, `soundLevelTrail`; `texture(syn_Spectrum, x)` with a float reads row 0 |
+| `syn_BPMSin`…`syn_BPMTri8` | `beatSin` and `beatTri`, one component each |
+| `syn_Media`, `syn_MediaType` | black, and 0: the rack loads no picture or video |
+
+Every function of SSF's library (`_rotate`, `_palette`, `_noise`, `_fbm`,
+the `_hash` family, `_hsv2rgb`, `_edgeDetect` and the rest) is written
+again from its description in `pkg/shader/ssflib.glsl`. Those for the media
+read black and `_isMediaActive()` is false. Older names some scenes still
+use (`syn_UserImage`, `_loadUserImage`, `_invertImage`, `_exists`) are given
+too.
+
+Synesthesia compiles desktop GLSL, which turns an int into a float where
+one is wanted; ES 3.00 does not. The importer writes those conversions
+(`2` becomes `2.0`, an `int i` beside a float becomes `float(i)`, a
+`1.5f` loses its `f`) with a small type pass over the scene: names by
+where they are declared, the types of the scene's and SSF's functions'
+parameters, and the precedence of the operators around each int.
+
+### Controls
+
+`scene.json`'s `CONTROLS` go on knobs A to H in order, as an ISF file's
+inputs do, and are named on the page:
+
+| SSF type | on the rack |
+|---|---|
+| `slider`, `knob` | a knob from MIN to MAX |
+| `toggle` | a switch: on past the middle |
+| `bang` | an event: MAX for one frame as the knob passes the middle |
+| `xy` | two knobs, x and y |
+| `color` | a knob turning the hue of `DEF_COLOR` |
+| `dropdown` | a knob stepping through `LABELS`, giving its `VALUES` |
+
+The modifiers work as SSF describes them: `smooth` eases toward the knob,
+by `PARAMS` a frame at 60 frames a second; `speed` runs the knob's value
+as a rate, so the uniform is its integral over time; `counter` counts the
+presses of a bang or a toggle; `bang smooth` gives an envelope that jumps
+to 1 and falls back. Controls past the eighth hold their defaults.
+
+`PASSES` become buffers, kept from frame to frame and float unless
+`"FLOAT": false`, as ISF's persistent buffers are; `WIDTH` and `HEIGHT`
+work. They are read clamped at the edges where SSF repeats them by
+default; a scene reading only 0 to 1, as most do, draws the same, and one
+that asks for `repeat` or `mirror` gets a notice. `DOUBLE_BUFFER` and
+`FILTER` are taken as the rack always draws: double buffered, linear.
+
+### script.js
+
+`script.js` runs once a frame before the frame is drawn, with SSF's API:
+`setup()` and `update(dt)`, every `syn_` value, `TIME` and the controls as
+globals, `setUniform`, `setControl` and `setControlNormalized`,
+`randomize` and `default` (of a control or a `UI_GROUP`), `onChange`,
+`onOffToOn`, `onOnToOff`, `whileOn` and `whileOff`, `print` and
+`console.log`, and the older `inputs` and `uniforms` objects. A uniform
+the script sets is declared from what the script and `main.glsl` show of
+it: its count of numbers in `setUniform`, or the widest swizzle of it. A
+control the script sets turns its knob.
+
+- On the page the script runs in the browser's own JavaScript, in a Web
+  Worker of its own: no DOM, and no `fetch`, `XMLHttpRequest`, `WebSocket`,
+  `importScripts` or more workers. Its answers arrive a frame late. One
+  that runs for more than 2 seconds is stopped.
+- In the Gio window and the native rack it runs in
+  [goja](https://github.com/dop251/goja), a JavaScript engine written in
+  Go, so it needs no cgo and builds for every release target. A frame that
+  takes more than 250 ms stops the script. The js/wasm builds (the page,
+  TinyGo's page and the Gio window in a browser) do not carry goja; they
+  use the browser's.
+
+What `print` writes goes to the browser's console (the Gio window prints
+nothing of it). An error stops the script and is shown over the page, or
+on the Gio window's status line; the shader keeps drawing.
+
+### What is not supported
+
+- `syn_Media` and the media functions: black. `IMAGES` read the spectrum
+  history, as ISF's images do, and `CUBEMAPS` are not loaded, so a scene
+  reading one does not compile.
+- `#include` of lygia, hg_sdf or the user's library: not read, and named.
+- `HARD_TRANSITIONS` and `SMOOTH_TRANSITIONS`: the uniforms hold their first
+  values, as the rack hears no song change.
+- `textureFinalPass` in a script gives black.
+- A function returning a `sampler2D`, which desktop GLSL allows and
+  ES 3.00 does not.
+- Synesthesia's meta controls (`bank: "meta"`), which are the app's own.
+
+Of 28 public scenes tried (MIT and unlicensed, kept off the repository),
+18 compile. Five return a `sampler2D` from a function, four use the old
+`_Media_Contrast` helper, which the documentation no longer names, and one
+uses `_invertYAxisVideo`.
 
 ## Errors
 

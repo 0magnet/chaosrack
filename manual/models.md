@@ -695,12 +695,13 @@ It reads L against R whatever AXES is set to, because it is a property of the ch
 
 <!-- key: model.shader -->
 Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
-The rack reads three kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs) and Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers).
+The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs), Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers) and Synesthesia scenes (a folder or .zip with main.glsl, scene.json and script.js).
 Every shader is given the rack's time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.
 
 SHDR picks one of the four the rack carries, or the file last dropped on the page or named with ?shader=.
 MIX fades it and SPD runs its time faster or slower.
 Knobs A to H are the shader's own controls, in its order, each named when the shader loads.
+A Synesthesia scene's controls go on knobs A to H with their smooth, speed and counter motions, and its script.js runs each frame: in the browser's own JavaScript on the page, and in goja, a JavaScript engine in Go, in the Gio window.
 The same shader can be drawn behind any other model: BEHIND's shader position.
 It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message instead.
 docs/shaders.md has the format, the uniforms and what the importers take in.
