@@ -131,6 +131,8 @@ type Rack struct {
 	// written (record.go).
 	rec      recorder
 	recSaved string
+	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
+	persistSaved string
 	// jamNext is when Jam next hops, 0 for at once (jam.go).
 	jamNext float64
 	// water is BEHIND's water lens, and waterEnv the loudness that drives
@@ -395,6 +397,11 @@ func (r *Rack) set(id, value string) error {
 	switch id {
 	case "persist-model", "persist-trail":
 		r.persistModeSync(id, v)
+	case "persist-export":
+		if v != "0" {
+			r.persistExportPress(v)
+			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
+		}
 	case "view-n":
 		r.gridCells()
 		r.placeSweptMarks()

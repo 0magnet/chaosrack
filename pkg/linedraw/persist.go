@@ -14,6 +14,20 @@ type Persistence struct {
 	sweep   [16]float32
 	pushed  bool
 	staging []float32
+	// kept are the pushes the ring holds, for Kept: keptN vertices in all,
+	// at most the ring's size.
+	kept  []KeptPush
+	keptN int
+	mode  Mode
+}
+
+// KeptPush is one push a Ring holds: when it was traced, the sweep it was
+// put through, and its positions in the kept frame, x, y and z a vertex,
+// two vertices a line or one a point.
+type KeptPush struct {
+	Birth     float32
+	Sweep     [16]float32
+	Positions []float32
 }
 
 // PersistGain is how strongly a kept line is added to what is under it.
@@ -37,7 +51,46 @@ func (p *Persistence) Next(m *Mesh, sweep [16]float32, now float32, ringCap int,
 	p.key, p.sweep, p.pushed = key, sweep, true
 	budget := PushBudget(ringCap, life, frame)
 	p.staging, p.cursor = SegmentsAppend(p.staging[:0], m, sweep, now, p.cursor, budget)
+	p.keep(mode, sweep, now, ringCap)
 	return p.staging, mode
+}
+
+// keep notes the push just staged for Kept, dropping the oldest pushes
+// past what a ring of ringCap vertices holds.
+func (p *Persistence) keep(mode Mode, sweep [16]float32, now float32, ringCap int) {
+	if mode != p.mode {
+		p.kept, p.keptN, p.mode = p.kept[:0], 0, mode
+	}
+	n := len(p.staging) / MeshVertex
+	if n == 0 {
+		return
+	}
+	xyz := make([]float32, 0, 3*n)
+	for i := range n {
+		xyz = append(xyz, p.staging[i*MeshVertex:i*MeshVertex+3]...)
+	}
+	p.kept = append(p.kept, KeptPush{Birth: now, Sweep: sweep, Positions: xyz})
+	p.keptN += n
+	drop := 0
+	for drop < len(p.kept)-1 && p.keptN > max(ringCap, 1) {
+		p.keptN -= len(p.kept[drop].Positions) / 3
+		drop++
+	}
+	if drop > 0 {
+		p.kept = append(p.kept[:0], p.kept[drop:]...)
+	}
+}
+
+// Kept is what was pushed after since (seconds, as Next's now), oldest
+// first, and whether those are lines or points: the lines a front end's
+// Ring draws, for an export (pkg/linemesh). The pushes are the
+// Persistence's own until the next Next or Reset.
+func (p *Persistence) Kept(since float32) (Mode, []KeptPush) {
+	i := len(p.kept)
+	for i > 0 && p.kept[i-1].Birth > since {
+		i--
+	}
+	return p.mode, p.kept[i:]
 }
 
 // meshKey tells figures apart cheaply: their size and a sample of their

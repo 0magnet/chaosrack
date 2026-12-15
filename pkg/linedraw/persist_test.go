@@ -49,3 +49,35 @@ func TestPersistencePushesWhatIsNew(t *testing.T) {
 		t.Fatal("points pushed as lines")
 	}
 }
+
+// Kept is what the pushes held, sweep and positions, newest last, no more
+// than a ring of the cap holds.
+func TestPersistenceKeepsWhatItPushed(t *testing.T) {
+	var p Persistence
+	m := &Mesh{Vertices: []float32{1, 0, 0, 0, 1, 0, 0, 0, 1}, Indices: []uint16{0, 1, 1, 2}}
+	for k := range 5 {
+		p.Next(m, Rotation(0, float64(k)*0.1, 0), float32(k), 8, 10, 1.0/60)
+	}
+	mode, kept := p.Kept(-1)
+	if mode != Lines {
+		t.Fatalf("mode %v, want lines", mode)
+	}
+	if len(kept) != 2 {
+		t.Fatalf("%d pushes kept, want the 2 a ring of 8 holds", len(kept))
+	}
+	last := kept[len(kept)-1]
+	if last.Birth != 4 || last.Sweep != Rotation(0, 0.4, 0) || len(last.Positions) != 12 {
+		t.Fatalf("last push %+v", last)
+	}
+	x, y, z := Apply(last.Sweep, 1, 0, 0)
+	if last.Positions[0] != x || last.Positions[1] != y || last.Positions[2] != z {
+		t.Errorf("first vertex %v, want the sweep's %v %v %v", last.Positions[:3], x, y, z)
+	}
+	if _, since := p.Kept(3.5); len(since) != 1 {
+		t.Errorf("%d pushes after 3.5, want 1", len(since))
+	}
+	p.Reset()
+	if _, kept := p.Kept(-1); len(kept) != 0 {
+		t.Error("Reset kept pushes")
+	}
+}

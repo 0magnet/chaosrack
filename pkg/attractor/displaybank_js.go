@@ -62,17 +62,20 @@ func init() {
 	// PERSIST: the knob is how many seconds a kept line lasts. M keeps the
 	// lines in the model's coordinates (TRAIL's + keeps the screen; one or
 	// the other); S is the sweep, the rotation turning the model inside
-	// what is kept while a drag turns the view of it (modelpersist_js.go).
+	// what is kept while a drag turns the view of it; E exports what is
+	// kept as an STL and an OBJ (modelpersist_js.go).
 	trioPrograms["persist-fade"] = trioProgram{
-		keys:     []string{"M", "S", ""},
-		switches: []string{"persist-model", "persist-sweep"},
-		help:     []string{doc("trio.persist-fade=0"), doc("trio.persist-fade=1")},
+		keys:     []string{"M", "S", "E"},
+		switches: []string{"persist-model", "persist-sweep", "persist-export"},
+		help:     []string{doc("trio.persist-fade=0"), doc("trio.persist-fade=1"), doc("trio.persist-fade=2")},
 		press: func(i int) {
 			switch i {
 			case 0:
 				setSwitch("persist-model", !checkedOn("persist-model"))
 			case 1:
 				setSwitch("persist-sweep", !checkedOn("persist-sweep"))
+			case 2:
+				setSwitch("persist-export", true)
 			}
 		},
 		lits:  func() []bool { return []bool{checkedOn("persist-model"), checkedOn("persist-sweep"), false} },

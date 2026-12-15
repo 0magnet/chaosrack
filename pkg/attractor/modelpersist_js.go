@@ -16,6 +16,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/linemesh"
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -56,6 +57,15 @@ func wirePersistControls() {
 		dom.On(screen, "change", func(js.Value, []js.Value) any {
 			if screen.Get("checked").Bool() && model.Get("checked").Bool() {
 				setSwitch("persist-model", false)
+			}
+			return nil
+		})
+	}
+	if ex := dom.Doc.Call("getElementById", "persist-export"); ex.Truthy() {
+		dom.On(ex, "change", func(js.Value, []js.Value) any {
+			if ex.Get("checked").Bool() {
+				persistExport()
+				setSwitch("persist-export", false)
 			}
 			return nil
 		})
@@ -151,4 +161,30 @@ func persistFrame(push bool) {
 // eulerOf is the knobs' pose, Rx·Ry·Rz, as rebuildModelMatrix makes it.
 func eulerOf(x, y, z float32) mgl32.Mat4 {
 	return mgl32.HomogRotate3DX(x).Mul4(mgl32.HomogRotate3DY(y)).Mul4(mgl32.HomogRotate3DZ(z))
+}
+
+// persistExport is PERSIST's E: what is kept, built into a mesh
+// (pkg/linemesh) and downloaded as an STL fitted to linemesh.FitMMDefault
+// millimeters for printing and an OBJ of the mesh and the lines in the
+// model's units. Its line goes to the Record module's log.
+func persistExport() {
+	p := &mpersist
+	now := float32((frameNowMs - p.epoch) / 1000)
+	mode, kept := p.core.Kept(now - float32(p.life))
+	if !p.on {
+		kept = nil
+	}
+	ex, err := linemesh.Build(mode, kept, linemesh.OptionsDefault())
+	if err == nil {
+		var stl, obj []byte
+		if stl, obj, err = ex.Files(linemesh.FitMMDefault); err == nil {
+			downloadBytes(stl, "model/stl", "stl")
+			downloadBytes(obj, "model/obj", "obj")
+			js.Global().Get("console").Call("log", "persist export: "+ex.Note)
+			return
+		}
+	}
+	if el := dom.Doc.Call("getElementById", "rec-log"); el.Truthy() {
+		el.Set("textContent", "not exported: "+err.Error())
+	}
 }
