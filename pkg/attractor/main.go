@@ -633,6 +633,7 @@ func onResetAll(this js.Value, args []js.Value) any {
 		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false},
 		{"jam-sw", false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
+		{"persist-sweep", false},
 		// Through their change, as a press would: their P-unit buttons light
 		// from it (POINTS +, TRAIL +, MAP I).
 		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
@@ -988,7 +989,8 @@ func wireColorAndViewControls() {
 	wireBeamSwitches()
 	grid.wireViewGridDial()
 	grid.wireViewLinkSwitches()
-	wireBackLayer() // the Back switch: the panel on the model behind (backlayer_js.go)
+	wireBackLayer()       // the Back switch: the panel on the model behind (backlayer_js.go)
+	wirePersistControls() // Display's PERSIST and FADE (modelpersist_js.go)
 	grid.wireSweepDial()
 
 	// Event: persist trail checkbox
@@ -1387,6 +1389,10 @@ func wireViewGridStack() {
 	// The Grid's P-units, before its dials are filled (gridbank_js.go).
 	buildGridBank()
 	buildPUnitModule("display-bank")
+	// PERSIST's dial (modelpersist_js.go).
+	if sel, h := dom.Doc.Call("getElementById", "persist-mode"), dom.Doc.Call("getElementById", "persist-mode-stack"); sel.Truthy() && h.Truthy() {
+		selectorReadout(h, sel, []string{"OFF", "SCREEN", "MODEL"})
+	}
 	buildPUnitModule("layers-bank")
 	// The sweep dial: what varies across the grid. Its options are the
 	// current mode's own parameters, so building it is a function the
@@ -1671,6 +1677,7 @@ func buildPanelKnobs() {
 	knobifyFixed("line-width", "slider-value-line", true)
 	knobifyFixed("dash-duty", "slider-value-dash", true)
 	knobifyFixed("trail-slider", "slider-value-trail", true)
+	knobifyFixed("persist-fade", "slider-value-fade", true)
 	knobifyFixed("rainbow-freq", "slider-value-rfreq", true)
 	knobifyFixed("sweep-lo", "slider-value-swlo", true)
 	knobifyFixed("sweep-hi", "slider-value-swhi", true)

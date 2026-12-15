@@ -59,6 +59,35 @@ func init() {
 		},
 		drive: []string{"persist-trail", "ring-sw"},
 	}
+	// PERSIST: S is the sweep, model persistence's rotation turning the
+	// model inside the kept frame while a drag turns the view of it.
+	trioPrograms["persist-mode"] = trioProgram{
+		keys:     []string{"S", "", ""},
+		switches: []string{"persist-sweep"},
+		help:     []string{doc("trio.persist-mode=0")},
+		press: func(i int) {
+			if i == 0 {
+				setSwitch("persist-sweep", !checkedOn("persist-sweep"))
+			}
+		},
+		lits:  func() []bool { return []bool{checkedOn("persist-sweep"), false, false} },
+		drive: []string{"persist-sweep"},
+	}
+	// FADE: + twice as long, 0 the default, − half as long.
+	trioPrograms["persist-fade"] = trioProgram{
+		help: []string{doc("trio.persist-fade=0"), doc("trio.persist-fade=1"), doc("trio.persist-fade=2")},
+		press: func(i int) {
+			v := paramSliderValue("persist-fade")
+			setParamSlider("persist-fade", []float64{min(2*v, 60), persistFadeDefault, max(v/2, 1)}[i])
+		},
+		lit: func() int {
+			if paramSliderValue("persist-fade") == persistFadeDefault {
+				return 1
+			}
+			return -1
+		},
+		drive: []string{"persist-fade"},
+	}
 	// LINE: what is drawn over the trace, each a switch of its own: S the
 	// Poincaré section, G the graticule behind a scope trace.
 	over := []string{"sect-sw", "scope-grat"}

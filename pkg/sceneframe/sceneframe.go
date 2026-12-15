@@ -9,6 +9,7 @@ package sceneframe
 import (
 	"image"
 
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/shader"
@@ -49,6 +50,8 @@ type Frame struct {
 	// a take (the Record module). It is called on the GPU's goroutine.
 	Capture     func(*image.RGBA)
 	CaptureSize image.Point
+	// ModelPersist, when set, is drawn over the first cell.
+	ModelPersist *ModelPersist
 }
 
 // Cell is a part of the frame and what is drawn in it, clipped to it.
@@ -108,4 +111,19 @@ type Shader struct {
 	// Failed is told why Program cannot be drawn, or nil once it is, on the
 	// GPU's goroutine.
 	Failed func(error)
+}
+
+// ModelPersist is model persistence (pkg/linedraw Ring): lines kept in the
+// model's own coordinates, drawn over the first cell with the view they
+// are seen through, faded by age and added to what is there.
+type ModelPersist struct {
+	// Push is what this frame adds, linedraw.MeshVertex floats a vertex,
+	// in Mode.
+	Push []float32
+	Mode linedraw.Mode
+	// Clear empties what was kept before Push is added.
+	Clear bool
+	// Uniforms pose and color the kept lines: the figure's, with M the
+	// view and Now, Life and Gain set.
+	Uniforms linedraw.Uniforms
 }

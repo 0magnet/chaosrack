@@ -392,6 +392,8 @@ func (r *Rack) set(id, value string) error {
 		r.lookKnobs()
 	}
 	switch id {
+	case "persist-mode", "persist-trail":
+		r.persistModeSync(id, v)
 	case "view-n":
 		r.gridCells()
 		r.placeSweptMarks()
@@ -895,6 +897,8 @@ type scene struct {
 	// cloud is the swarm and the density view, Display's POINTS S and D
 	// (cloud.go).
 	cloud cloudState
+	// persist is model persistence (modelpersist.go).
+	persist modelPersist
 }
 
 // start opens the scene on openPose.
@@ -994,6 +998,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	look := r.look()
 	paused := r.value("pause-sw") == "1"
 	persist := r.value("persist-trail") == "1"
+	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
 	inLat := (r.value("lat-on") == "1" || r.value(r.selector) == "lattice") && key != "lattice"
 	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
@@ -1048,6 +1053,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if poseTo != nil {
 		s.angle = *poseTo
 	}
+	drawn := s.drawnAngle(pl.model && pl.sweep)
 	angle := s.angle
 	r.mu.Lock()
 	r.showAngles(angle)
@@ -1066,7 +1072,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		s.key, s.err = key, nil
 		s.setShown(nil)
 		v := rasterview.View{
-			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
+			AngleX: drawn[0], AngleY: drawn[1], AngleZ: drawn[2],
 			Scale:       zoomScale(zoom, 0),
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
@@ -1114,7 +1120,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	o := attractor.DrawOptions{
 		Width: w, Height: h,
 		View: rasterview.View{
-			AngleX: s.angle[0], AngleY: s.angle[1], AngleZ: s.angle[2],
+			AngleX: drawn[0], AngleY: drawn[1], AngleZ: drawn[2],
 			Scale:       0.85,
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
@@ -1175,6 +1181,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, rec.frame)
 		} else {
 			r.recordOne(key, fig, o, src, draw1, rec.frame)
+			s.persistFrame(rec.frame, key, pl, time.Now())
 		}
 		s.setShown(nil)
 		s.monitorLines.Store(rec.frame)
@@ -1373,7 +1380,12 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		s.dragging = true
 	case "move":
 		if s.dragging && w > 0 && h > 0 {
-			s.angle = s.ball.move(float64(w), float64(h), shape, x, y, s.angle)
+			if s.persist.sweep {
+				// MODEL with the sweep on: a hand turns the view, the knobs the model.
+				s.persist.viewTurn(s.ball.step(float64(w), float64(h), shape, x, y))
+			} else {
+				s.angle = s.ball.move(float64(w), float64(h), shape, x, y, s.angle)
+			}
 			s.turned = true
 		}
 	case "up":

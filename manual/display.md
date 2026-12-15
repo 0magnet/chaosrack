@@ -778,6 +778,47 @@ Ring — beam mode: only the advancing head is integrated each frame and the tra
 Parameter and audio changes bend the path from the head forward instead of reshaping the whole curve, and long trails cost little.
 TRAIL's − button.
 
+### PERSIST
+
+<!-- key: persist-mode-cell -->
+PERSIST — what stays of the trace after it is drawn.
+Off clears every frame. Screen keeps the frame, as TRAIL's + does: a picture that moves with nothing.
+Model keeps the lines themselves, in the model's own coordinates, so a turned view still shows them where they were traced and nothing smears.
+Each kept line fades out over FADE's seconds and is added to what is under it, so where the trace passed often it glows brighter.
+The page and the native rack keep the same lines. The terminal, X11 and render front ends draw only the live trace.
+
+- <!-- key: persist-mode=0 --> off — nothing kept
+- <!-- key: persist-mode=1 --> screen — the frame is not cleared (TRAIL's +)
+- <!-- key: persist-mode=2 --> model — the traced lines kept in the model's coordinates, fading over FADE
+
+### PERSIST buttons
+
+- <!-- key: trio.persist-mode=0 --> S: sweep — with PERSIST on model, the rotation knobs and auto-rotate turn the model inside the kept frame, so the kept lines are what it swept through: a torus turning about one axis becomes a solid. A drag turns the view of all of it. Off, the rotation turns the view as always.
+
+<!-- key: persist-sweep -->
+Sweep — PERSIST's S.
+
+### FADE
+
+<!-- key: fade-cell -->
+FADE — how many seconds a line kept by PERSIST on model lasts, 1 to 60.
+The kept lines are held in a ring of about half a million vertices on the GPU; a long FADE on a fast model keeps fewer lines per frame so the ring always covers FADE's seconds.
+
+<!-- key: slider-value-fade -->
+Fade seconds
+
+<!-- key: persist-fade -->
+Fade seconds
+
+<!-- key: rst-fade -->
+Reset fade
+
+### FADE buttons
+
+- <!-- key: trio.persist-fade=0 --> +: twice as long
+- <!-- key: trio.persist-fade=1 --> 0: ten seconds, the default (lit there)
+- <!-- key: trio.persist-fade=2 --> −: half as long
+
 ### Poincaré section
 
 <!-- key: sect-sw-cell -->

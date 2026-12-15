@@ -89,6 +89,11 @@ type Layer struct {
 	// modelsOff is set once the line shaders cannot be drawn with: the
 	// segments are drawn instead.
 	modelsOff atomic.Bool
+	// ring keeps model persistence's lines (persist.go); persistQ is what
+	// FrameSet queued for it, and persistPush that taken to push.
+	ring        linedraw.Ring
+	persistQ    persistQueue
+	persistPush []float32
 }
 
 // New is a layer with nothing to draw yet.
@@ -173,6 +178,7 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 	}
 	l.mu.Lock()
 	l.pending = g
+	l.persistQueueAdd(f)
 	l.gen++
 	l.mu.Unlock()
 }
@@ -332,6 +338,9 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 		l.quadsDraw(f, c.quads, c.at.Size())
 		l.gl.linesDraw(f, c, c.at.Size())
 		l.modelsDraw(f, c, c.at.Size())
+		if i == 0 {
+			l.persistDraw(f)
+		}
 		halo = halo || c.halo
 	}
 	f.Disable(glScissorTest)

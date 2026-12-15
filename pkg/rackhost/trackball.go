@@ -33,6 +33,14 @@ func trackballBegin(w, h, shape, x, y float64) trackball {
 
 // move turns angle, the X, Y and Z pose, by the drag's step to x, y.
 func (t *trackball) move(w, h, shape, x, y float64, angle [3]float64) [3]float64 {
+	pose := rotX(angle[0]).mul(rotY(angle[1])).mul(rotZ(angle[2]))
+	ax, ay, az := t.step(w, h, shape, x, y).mul(pose).eulerXYZ()
+	return [3]float64{wrapTurn(ax), wrapTurn(ay), wrapTurn(az)}
+}
+
+// step is the drag's turn from where it was to x, y, about the screen's
+// axes.
+func (t *trackball) step(w, h, shape, x, y float64) mat3 {
 	y *= shape
 	var inc mat3
 	if t.roll {
@@ -44,9 +52,7 @@ func (t *trackball) move(w, h, shape, x, y float64, angle [3]float64) [3]float64
 		inc = rotX((y - t.lastY) * trackballPerUnit).mul(rotY((x - t.lastX) * trackballPerUnit))
 	}
 	t.lastX, t.lastY = x, y
-	pose := rotX(angle[0]).mul(rotY(angle[1])).mul(rotZ(angle[2]))
-	ax, ay, az := inc.mul(pose).eulerXYZ()
-	return [3]float64{wrapTurn(ax), wrapTurn(ay), wrapTurn(az)}
+	return inc
 }
 
 // mat3 is a rotation, rows of columns, applied to column vectors.

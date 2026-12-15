@@ -124,6 +124,14 @@ func dragMove(cx, cy float64) {
 		day := float32((cx - float64(view.ball.lastX)) * 0.01) // horizontal drag → yaw about camera Y
 		inc = mgl32.HomogRotate3DX(dax).Mul4(mgl32.HomogRotate3DY(day))
 	}
+	if persistSweeping() {
+		// PERSIST on model with the sweep: a hand turns the view of what
+		// is kept, and the knobs keep turning the model inside it.
+		view.ball.orient = inc.Mul4(view.ball.orient)
+		view.ball.lastX, view.ball.lastY = float32(cx), float32(cy)
+		view.rebuildModelMatrix()
+		return
+	}
 	x, y, z := decomposeXYZ(inc.Mul4(view.modelMat)) // apply in the camera frame, re-extract euler
 	view.angleX, view.angleY, view.angleZ = wrapTwoPi(x), wrapTwoPi(y), wrapTwoPi(z)
 	view.ball.orient = mgl32.Ident4() // pose now fully in the euler angles
@@ -688,6 +696,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		default:
 			generateForMode(run.selectedMode)
 		}
+		persistFrame(false)
 		// Still allow camera interaction while paused (zoom read
 		// from the Go-side cache instead of parseFloat per frame).
 		zoomVal := view.ctl.zoom
@@ -746,6 +755,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	default:
 		// One view or two, side by side. See views_js.go.
 		drawViewPasses(run.selectedMode)
+		persistFrame(true) // Display's PERSIST on model (modelpersist_js.go)
 	}
 	tpanel.budget.Model += modelMark.ms()
 	// The gradient extents, if the mode change could not take them: an audio
