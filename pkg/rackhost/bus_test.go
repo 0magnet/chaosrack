@@ -235,6 +235,7 @@ func TestMicRefusedGoesBackOff(t *testing.T) {
 	set(t, r, micSwitch, "1")
 	for end := time.Now().Add(5 * time.Second); micValue(r) != "0" && time.Now().Before(end); {
 		looks(t, r, c, 0.05)
+		time.Sleep(time.Millisecond) // js/wasm runs the asking goroutine only while this one waits
 	}
 	if v := micValue(r); v != "0" {
 		t.Fatalf("MIC reads %q after a refusal, want 0", v)
@@ -258,6 +259,7 @@ func TestMicGrantedRecordsTheMicrophone(t *testing.T) {
 	set(t, r, micSwitch, "1")
 	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); {
 		looks(t, r, c, 0.05)
+		time.Sleep(time.Millisecond) // js/wasm runs the asking goroutine only while this one waits
 		select {
 		case src := <-opened:
 			if src == captureMic {
