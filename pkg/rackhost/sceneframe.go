@@ -2,10 +2,10 @@ package rackhost
 
 import (
 	"image"
-	"math"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/ripple"
@@ -74,9 +74,9 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	if on {
 		frames := 1.0
 		if !r.scene.crtGPUAt.IsZero() {
-			frames = math.Min(now.Sub(r.scene.crtGPUAt).Seconds()*60, 600)
+			frames = linedraw.FramesSince(now.Sub(r.scene.crtGPUAt).Seconds())
 		}
-		f.Phosphor = &sceneframe.Phosphor{Color: [3]float64{p.TR, p.TG, p.TB}, Keep: [3]float64{p.KR, p.KG, p.KB}, Frames: frames}
+		f.Phosphor = &sceneframe.Phosphor{Tube: p, Frames: frames}
 		r.scene.crtGPUAt = now
 	} else {
 		r.scene.crtGPUAt = time.Time{}

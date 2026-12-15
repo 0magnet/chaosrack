@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/skirt"
 )
 
@@ -50,8 +51,8 @@ func addPhosphorTraces(stack, sel js.Value) {
 		deg := -skirt.SweepDeg/2 + skirt.SweepDeg*float64(i)/float64(n-1)
 		rad := deg * math.Pi / 180
 		l, t := dialLabelPos(deg, off)
-		col := phColorCSS(p.tr, p.tg, p.tb)
-		persist := (p.kr + p.kg + p.kb) / 3 // 0..1, higher = longer afterglow
+		col := phColorCSS(p.TR, p.TG, p.TB)
+		persist := (p.KR + p.KG + p.KB) / 3 // 0..1, higher = longer afterglow
 		length := 8 + persist*9             // px (kept short so it stays outside the knob)
 		hold := 15 + persist*55             // % of streak that stays bright before fading
 		phi := math.Atan2(math.Cos(rad), -math.Sin(rad)) * 180 / math.Pi
@@ -85,23 +86,17 @@ func addPhosphorTraces(stack, sel js.Value) {
 // use a per-channel decay so the trace changes color as it fades (blue flash
 // → long green afterglow).
 type phosphorSpec struct {
-	name       string
-	tr, tg, tb float64 // fresh-trace color (the excitation glow)
-	// Per-channel retention per frame (0..1): the frame buffer is MULTIPLIED by
-	// (kr,kg,kb) each frame, so higher = longer persistence. Different channels
-	// let a two-layer phosphor decay through colors — e.g. P7's blue flash
-	// dies fast while its green afterglow lingers.
-	kr, kg, kb float64
+	// The color and retention, from linedraw.Phosphors, the table a native
+	// rack draws from too.
+	linedraw.Phosphor
 	// desc is what this phosphor IS, and it is what the knob's readout and each
-	// streak round the dial carry as their tooltip. It used to be the trailing
-	// comment on each row — the right words, in the one place a user could never
-	// see them.
+	// streak round the dial carry as their tooltip.
 	desc string
 }
 
 var phosphors = func() (out []phosphorSpec) {
-	for i, p := range Phosphors { // phosphors.go, which a native rack draws from too
-		out = append(out, phosphorSpec{p.Name, p.TR, p.TG, p.TB, p.KR, p.KG, p.KB, doc("phosphor=" + strconv.Itoa(i))})
+	for i, p := range linedraw.Phosphors {
+		out = append(out, phosphorSpec{p, doc("phosphor=" + strconv.Itoa(i))})
 	}
 	return out
 }()
@@ -110,6 +105,8 @@ var phosphors = func() (out []phosphorSpec) {
 // quad and the overlay.
 type phosphorState struct {
 	index int // 0 = off
+	// fadeAt is when the afterglow last faded, in frameNowMs's milliseconds.
+	fadeAt float64
 
 	// crtMode: the selected phosphor paints ANY model (attractors too) as though
 	// traced on that phosphor tube — its color + afterglow, plus scanline/vignette.
@@ -193,9 +190,10 @@ func (ph *phosphorState) active() bool {
 // applyPhosphorColor overrides the gradient with the selected phosphor's mono
 // color. Called after the gradient uniforms are set in generateForMode.
 func (ph *phosphorState) applyPhosphorColor() {
-	p := phosphors[ph.index]
-	gpu.u.gradientColors.set1i(1) // monochrome
-	gpu.u.baseColor.set3f(float32(p.tr), float32(p.tg), float32(p.tb))
+	var u linedraw.Uniforms
+	u.PhosphorLook(phosphors[ph.index].Phosphor)
+	gpu.u.gradientColors.set1i(u.Colors)
+	gpu.u.baseColor.set3f(u.Base[0], u.Base[1], u.Base[2])
 }
 
 // updateCRTOverlay shows the CRT overlay for scope modes, just over the model's
@@ -217,7 +215,8 @@ func (ph *phosphorState) updateCRTOverlay() {
 }
 
 // drawPhosphorFade multiplies the whole frame by the selected phosphor's
-// per-channel retention (kr,kg,kb) each frame — an exponential decay instead of
+// per-channel retention for the time since the last frame (linedraw.Phosphor
+// Keep) — an exponential decay instead of
 // a hard clear, which is the phosphor afterglow. Because the decay is
 // per-channel, a two-layer phosphor like P7 loses its blue flash quickly while
 // its green afterglow lingers, so the trail shifts color as it fades. Reuses
@@ -225,8 +224,13 @@ func (ph *phosphorState) updateCRTOverlay() {
 // done in the blend (drawFadeQuad). Leaves depth-test disabled; the caller
 // re-enables it.
 func (ph *phosphorState) drawPhosphorFade() {
-	p := phosphors[ph.index]
-	ph.drawFadeQuad(float32(p.kr), float32(p.kg), float32(p.kb))
+	frames := 1.0
+	if ph.fadeAt > 0 && frameNowMs > ph.fadeAt {
+		frames = linedraw.FramesSince((frameNowMs - ph.fadeAt) / 1000)
+	}
+	ph.fadeAt = frameNowMs
+	k := phosphors[ph.index].Keep(frames)
+	ph.drawFadeQuad(k[0], k[1], k[2])
 }
 
 // drawFadeQuad multiplies the whole frame by a per-channel retention, which is

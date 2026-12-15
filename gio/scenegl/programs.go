@@ -7,6 +7,8 @@ import (
 	"image"
 
 	"github.com/0magnet/gio/gpu/glimage"
+
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
 // program is a linked program and its uniforms by name.
@@ -287,14 +289,6 @@ func (p *programs) showDraw(f *glimage.Functions, src target, size image.Point, 
 	p.fullscreen(f)
 }
 
-// haloPasses are the page's XY beam passes (pkg/attractor xyPasses): dim
-// copies 1.4 pixels round the line, then the line itself.
-var haloPasses = [][3]float32{
-	{1.4, 0, 0.35}, {-1.4, 0, 0.35}, {0, 1.4, 0.35}, {0, -1.4, 0.35},
-	{1.4, 1.4, 0.22}, {-1.4, -1.4, 0.22}, {1.4, -1.4, 0.22}, {-1.4, 1.4, 0.22},
-	{0, 0, 1},
-}
-
 // linesDraw draws c's lines and points into the bound framebuffer, whose
 // viewport is the cell, size pixels: each overwriting what is under it as
 // rasterview's brush does, or with a halo added up as the page's XY scope
@@ -309,9 +303,9 @@ func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) 
 	f.Uniform1f(lp.u["uPointSize"], c.width)
 	f.BindVertexArray(p.linesArray)
 	f.BindBuffer(glArrayBuffer, p.buf)
-	passes := haloPasses[len(haloPasses)-1:]
+	passes := linedraw.HaloPasses[len(linedraw.HaloPasses)-1:]
 	if c.halo {
-		passes = haloPasses
+		passes = linedraw.HaloPasses
 		f.Enable(glBlend)
 		f.BlendFuncSeparate(glOne, glOne, glOne, glOne)
 	}
@@ -326,11 +320,11 @@ func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) 
 		f.BufferData(glArrayBuffer, len(batch.data), glStreamDraw, batch.data)
 		ps := passes
 		if batch.mode == glLines && !c.halo && c.width > 1 {
-			ps = brushPasses(c.width)
+			ps = linedraw.WidthPasses(int(c.width))
 		}
 		for _, pass := range ps {
-			f.Uniform2f(lp.u["uOffset"], pass[0], pass[1])
-			f.Uniform1f(lp.u["uAlpha"], pass[2])
+			f.Uniform2f(lp.u["uOffset"], pass.X, pass.Y)
+			f.Uniform1f(lp.u["uAlpha"], pass.Alpha)
 			f.DrawArrays(batch.mode, 0, batch.n)
 		}
 	}
@@ -338,17 +332,4 @@ func (p *programs) linesDraw(f *glimage.Functions, c *cellGL, size image.Point) 
 		f.Disable(glBlend)
 	}
 	f.BindVertexArray(glimage.VertexArray{})
-}
-
-// brushPasses draw one pixel lines w times across and down, a square brush
-// w pixels wide as rasterview's, from one upload rather than a quad each.
-func brushPasses(w float32) [][3]float32 {
-	n := int(w)
-	ps := make([][3]float32, 0, n*n)
-	for i := range n {
-		for j := range n {
-			ps = append(ps, [3]float32{float32(i) - float32(n-1)/2, float32(j) - float32(n-1)/2, 1})
-		}
-	}
-	return ps
 }

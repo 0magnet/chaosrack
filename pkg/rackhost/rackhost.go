@@ -31,6 +31,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
@@ -1420,12 +1421,12 @@ func zoomWheel(zoom float64, carry *float64, delta float64) (z float64, moved bo
 }
 
 // glowKeep is how much of the last frame the XY's GLOW knob keeps after dt
-// seconds: the page keeps up to 0.98 of it a frame at 60 frames a second.
+// seconds: up to linedraw.GlowMax of it a frame, as the page keeps.
 func glowKeep(glow, dt float64) float64 {
 	if !(glow > 0) || !(dt > 0) {
 		return 0
 	}
-	return math.Pow(min(glow, 0.98), min(dt, 1)*60)
+	return linedraw.GlowKeep(glow, min(dt, 1)*60)
 }
 
 // under puts src's pixels where dst shows only the background.

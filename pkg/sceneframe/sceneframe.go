@@ -92,13 +92,11 @@ type Water struct {
 	Aspect2 float32
 }
 
-// Phosphor is a tube's phosphor (attractor.Phosphor): each channel's color,
-// and the share of it left after a sixtieth of a second.
+// Phosphor is the tube the model is traced on.
 type Phosphor struct {
-	Color [3]float64
-	Keep  [3]float64
+	Tube linedraw.Phosphor
 	// Frames is how many sixtieths of a second have passed since the last
-	// frame, for the retention.
+	// frame, for the retention (linedraw.Phosphor.Keep).
 	Frames float64
 }
 

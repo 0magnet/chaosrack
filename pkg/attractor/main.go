@@ -959,17 +959,12 @@ func registerViewControls() {
 		},
 		LEDMin: 0.01, LEDMax: 100, LEDStep: 0.1,
 		ResetExtra: syncKnobs})
-	// Line width: WebGL's gl.lineWidth() is capped at 1.0 on most modern
-	// browsers/drivers (Chrome enforces it; many ANGLE / Mesa stacks too) —
-	// the call still runs, but the visual effect is implementation-dependent.
+	// Line width: WebGL draws a line one pixel wide whatever gl.lineWidth
+	// asks, so the trace is drawn once a pixel across, as the Gio window
+	// draws it (linedraw.WidthPasses).
 	adoptDescControl(ControlDesc{ID: "line-width", Label: "Line", Min: 1, Max: 10, Step: 1, Def: 1,
 		PermaKey: "lw", LEDID: "slider-value-line", ResetID: "rst-line",
-		Apply: func(v float64) {
-			if v < 1 {
-				v = 1
-			}
-			glctx.GL.Call("lineWidth", v)
-		}})
+		Apply: func(v float64) { gpu.lineWidthSet(int(math.Round(v))) }})
 	// The points/line continuum. Def 1 is the solid trace this has always
 	// drawn, so an existing view is unchanged until the knob is turned.
 	adoptDescControl(ControlDesc{ID: "dash-duty", Label: "Points", Min: 0, Max: 4000, Step: 10, Def: 0,
@@ -1179,7 +1174,7 @@ func wirePanelSwitches() {
 		for i, p := range phosphors {
 			opt := dom.Doc.Call("createElement", "option")
 			opt.Set("value", strconv.Itoa(i))
-			opt.Set("textContent", p.name)
+			opt.Set("textContent", p.Name)
 			opt.Set("title", p.desc)
 			ph.Call("appendChild", opt)
 		}

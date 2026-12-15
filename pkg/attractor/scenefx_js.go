@@ -13,10 +13,10 @@ package attractor
 // size, blurred three times each way and added back.
 
 import (
-	"math"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
@@ -27,86 +27,6 @@ const (
 	sceneFXFrameUnit = 5
 	sceneFXGlowUnit  = 6
 )
-
-// sceneFXGlowScale is how much smaller than the frame the glow is worked at,
-// as pkg/scene's bloomScale.
-const sceneFXGlowScale = 4
-
-// sceneFXQuadVS draws a full-screen quad.
-const sceneFXQuadVS = `#version 300 es
-in vec2 aPos; out vec2 vUV;
-void main(){ vUV = aPos*0.5 + 0.5; gl_Position = vec4(aPos,0.0,1.0); }`
-
-// sceneFXCompositeFS folds the frame and lays the warped last frame under it
-// by lighten. GL's y runs up, so the top half is above 0.5 and a turn the
-// render makes clockwise is a turn by +uTurn here.
-const sceneFXCompositeFS = `#version 300 es
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uScene;
-uniform sampler2D uLast;
-uniform vec2 uRes;
-uniform float uKeep;
-uniform float uZoom;
-uniform float uTurn;
-uniform vec2 uFold;
-in vec2 vUV;
-void main(){
-  vec2 uv = vUV;
-  if (uFold.x > 0.5 && uv.x > 0.5) uv.x = 1.0 - uv.x;
-  if (uFold.y > 0.5 && uv.y < 0.5) uv.y = 1.0 - uv.y;
-  vec3 c = texture(uScene, uv).rgb;
-  if (uKeep > 0.0) {
-    vec2 p = (uv - 0.5) * uRes;
-    float cs = cos(uTurn) / uZoom, sn = sin(uTurn) / uZoom;
-    vec2 q = vec2(cs*p.x - sn*p.y, sn*p.x + cs*p.y) / uRes + 0.5;
-    if (q.x >= 0.0 && q.y >= 0.0 && q.x <= 1.0 && q.y <= 1.0) {
-      c = max(c, uKeep * texture(uLast, q).rgb);
-    }
-  }
-  fragColor = vec4(c, 1.0);
-}`
-
-// sceneFXBrightFS is the frame's bright part, four bilinear taps to a glow
-// pixel, so each stands for a 4 by 4 block, as pkg/scene's bloom averages.
-const sceneFXBrightFS = `#version 300 es
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uFrame;
-uniform vec2 uTexel;
-in vec2 vUV;
-vec3 bright(vec2 at){
-  vec3 c = texture(uFrame, at).rgb;
-  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return max(l - 0.45, 0.0) / 0.55 * c;
-}
-void main(){
-  vec3 s = bright(vUV + uTexel*vec2(-1.0,-1.0)) + bright(vUV + uTexel*vec2(1.0,-1.0))
-         + bright(vUV + uTexel*vec2(-1.0, 1.0)) + bright(vUV + uTexel*vec2(1.0, 1.0));
-  fragColor = vec4(s * 0.25, 1.0);
-}`
-
-// sceneFXBlurFS is a box blur three glow pixels either side along uStep.
-const sceneFXBlurFS = `#version 300 es
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uGlow;
-uniform vec2 uStep;
-in vec2 vUV;
-void main(){
-  vec3 s = vec3(0.0);
-  for (int i = -3; i <= 3; i++) { s += texture(uGlow, vUV + float(i)*uStep).rgb; }
-  fragColor = vec4(s / 7.0, 1.0);
-}`
-
-// sceneFXAddFS is the glow, to be added over the frame.
-const sceneFXAddFS = `#version 300 es
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uGlow;
-uniform float uStrength;
-in vec2 vUV;
-void main(){ fragColor = vec4(uStrength * texture(uGlow, vUV).rgb, 1.0); }`
 
 // sceneFXProgram is a compiled program and where its quad and uniforms are.
 type sceneFXProgram struct {
@@ -131,7 +51,7 @@ var sceneFX sceneEffects
 
 func newSceneFXProgram(quad js.Value, fs string, uniforms ...string) sceneFXProgram {
 	gl := glctx.GL
-	p := compileProgram(sceneFXQuadVS, fs)
+	p := compileProgram(linedraw.EffectsQuadVertex, fs)
 	out := sceneFXProgram{p: p, aPos: gl.Call("getAttribLocation", p, "aPos"), u: map[string]js.Value{}}
 	out.array = glctx.VertexArrayCreate()
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, quad)
@@ -151,10 +71,10 @@ func (e *sceneEffects) init() {
 	e.quad = gl.Call("createBuffer")
 	gl.Call("bindBuffer", glctx.Types.ArrayBuffer, e.quad)
 	gl.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray([]float32{-1, -1, 1, -1, -1, 1, 1, 1}), glctx.Types.StaticDraw)
-	e.composite = newSceneFXProgram(e.quad, sceneFXCompositeFS, "uScene", "uLast", "uRes", "uKeep", "uZoom", "uTurn", "uFold")
-	e.bright = newSceneFXProgram(e.quad, sceneFXBrightFS, "uFrame", "uTexel")
-	e.blur = newSceneFXProgram(e.quad, sceneFXBlurFS, "uGlow", "uStep")
-	e.glow = newSceneFXProgram(e.quad, sceneFXAddFS, "uGlow", "uStrength")
+	e.composite = newSceneFXProgram(e.quad, linedraw.EffectsCompositeFragment, "uScene", "uLast", "uRes", "uKeep", "uZoom", "uTurn", "uFold")
+	e.bright = newSceneFXProgram(e.quad, linedraw.EffectsBrightFragment, "uFrame", "uTexel")
+	e.blur = newSceneFXProgram(e.quad, linedraw.EffectsBlurFragment, "uGlow", "uStep")
+	e.glow = newSceneFXProgram(e.quad, linedraw.EffectsAddFragment, "uGlow", "uStrength")
 	e.sceneTex, e.frameTex = newClampedTexture(), newClampedTexture()
 	for i := range e.glowTex {
 		e.glowTex[i] = newClampedTexture()
@@ -170,7 +90,7 @@ func (e *sceneEffects) resize(w, h int) {
 	}
 	gl := glctx.GL
 	e.w, e.h, e.frameKept = w, h, false
-	e.gw, e.gh = max((w+sceneFXGlowScale-1)/sceneFXGlowScale, 1), max((h+sceneFXGlowScale-1)/sceneFXGlowScale, 1)
+	e.gw, e.gh = linedraw.EffectsGlowSize(w, h)
 	tex2D := glctx.Types.Texture2D
 	for i := range e.glowTex {
 		gl.Call("bindTexture", tex2D, e.glowTex[i])
@@ -229,28 +149,14 @@ func (e *sceneEffects) draw(fx *scenekit.Effects) {
 		e.use(c)
 		gl.Call("uniform1i", c.u["uScene"], sceneFXSceneUnit)
 		gl.Call("uniform1i", c.u["uLast"], sceneFXFrameUnit)
+		m := fx.Mirror
+		cu := linedraw.EffectsCompositeOf(fx.Feedback, fx.Zoom, fx.Turn,
+			m == scenekit.MirrorX || m == scenekit.MirrorXY, m == scenekit.MirrorY || m == scenekit.MirrorXY, e.frameKept)
+		gl.Call("uniform1f", c.u["uKeep"], cu.Keep)
+		gl.Call("uniform1f", c.u["uZoom"], cu.Zoom)
+		gl.Call("uniform1f", c.u["uTurn"], cu.Turn)
+		gl.Call("uniform2f", c.u["uFold"], cu.Fold[0], cu.Fold[1])
 		gl.Call("uniform2f", c.u["uRes"], e.w, e.h)
-		keep := 0.0
-		if fx.Feedback > 0 && e.frameKept {
-			keep = math.Min(fx.Feedback, 1)
-		}
-		zoom := fx.Zoom
-		if zoom <= 0 {
-			zoom = 1
-		}
-		gl.Call("uniform1f", c.u["uKeep"], keep)
-		gl.Call("uniform1f", c.u["uZoom"], zoom)
-		gl.Call("uniform1f", c.u["uTurn"], fx.Turn)
-		fold := [2]float64{}
-		switch fx.Mirror {
-		case scenekit.MirrorX:
-			fold[0] = 1
-		case scenekit.MirrorY:
-			fold[1] = 1
-		case scenekit.MirrorXY:
-			fold = [2]float64{1, 1}
-		}
-		gl.Call("uniform2f", c.u["uFold"], fold[0], fold[1])
 		e.quadDraw()
 	}
 	if fx.Feedback > 0 || fx.Bloom > 0 {
@@ -281,7 +187,7 @@ func (e *sceneEffects) drawGlow(strength float64) {
 	e.quadDraw()
 	e.use(e.blur)
 	gl.Call("uniform1i", e.blur.u["uGlow"], sceneFXGlowUnit)
-	for range 3 {
+	for range linedraw.EffectsBlurRounds {
 		for i, step := range [2][2]float64{{1 / float64(e.gw), 0}, {0, 1 / float64(e.gh)}} {
 			gl.Call("bindFramebuffer", fb, e.glowFB[1-i])
 			bindTexture(sceneFXGlowUnit, e.glowTex[i])

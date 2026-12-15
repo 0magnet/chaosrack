@@ -224,25 +224,22 @@ func (r *rotationKnobs) update() {
 	}
 }
 
-// The trace program is pkg/linedraw's, the source every front end draws a
-// line with.
-var (
-	fragShaderCode = linedraw.FragmentShader
-	vertShaderCode = linedraw.VertexShader
-)
-
 func (r *renderer) setupShaders() {
-	vertShader := glctx.GL.Call("createShader", glctx.Types.VertexShader)
-	glctx.GL.Call("shaderSource", vertShader, vertShaderCode)
-	glctx.GL.Call("compileShader", vertShader)
-
-	fragShader := glctx.GL.Call("createShader", glctx.Types.FragmentShader)
-	glctx.GL.Call("shaderSource", fragShader, fragShaderCode)
-	glctx.GL.Call("compileShader", fragShader)
-
-	glctx.GL.Call("attachShader", r.program, vertShader)
-	glctx.GL.Call("attachShader", r.program, fragShader)
-	glctx.GL.Call("linkProgram", r.program)
+	r.lgl = linedraw.NewWebGL(glctx.GL)
+	r.lines = linedraw.New(r.lgl)
+	if err := r.lines.Init(); err != nil {
+		js.Global().Get("console").Call("error", err.Error())
+		return
+	}
+	r.program = r.lines.Program().(js.Value)
+	r.lineWidth = 1
+	r.vpW, r.vpH = r.width, r.height
+	at := func(name string) js.Value {
+		if l, ok := r.lines.UniformLocation(name); ok {
+			return l.(js.Value)
+		}
+		return js.Null()
+	}
 
 	r.aPosition = glctx.GL.Call("getAttribLocation", r.program, "position")
 	r.aTrailT = glctx.GL.Call("getAttribLocation", r.program, "aTrailT")
@@ -255,38 +252,39 @@ func (r *renderer) setupShaders() {
 	glctx.GL.Call("useProgram", r.program)
 	r.setupVertexArrays()
 
-	r.u.baseColor.loc = glctx.GL.Call("getUniformLocation", r.program, "uBaseColor")
-	r.u.topColor = glctx.GL.Call("getUniformLocation", r.program, "uTopColor")
-	r.u.midColor = glctx.GL.Call("getUniformLocation", r.program, "uMidColor")
-	r.u.minZ = glctx.GL.Call("getUniformLocation", r.program, "uMinZ")
-	r.u.maxZ = glctx.GL.Call("getUniformLocation", r.program, "uMaxZ")
-	r.u.minX = glctx.GL.Call("getUniformLocation", r.program, "uMinX")
-	r.u.maxX = glctx.GL.Call("getUniformLocation", r.program, "uMaxX")
-	r.u.minY = glctx.GL.Call("getUniformLocation", r.program, "uMinY")
-	r.u.maxY = glctx.GL.Call("getUniformLocation", r.program, "uMaxY")
-	r.u.gradientSource.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientSource")
-	r.u.audioLUT = glctx.GL.Call("getUniformLocation", r.program, "uAudioLUT")
-	r.u.palette = glctx.GL.Call("getUniformLocation", r.program, "uPalette")
-	r.u.dashDuty.loc = glctx.GL.Call("getUniformLocation", r.program, "uDashDuty")
-	r.u.dashCount.loc = glctx.GL.Call("getUniformLocation", r.program, "uDashCount")
+	r.u.baseColor.loc = at("uBaseColor")
+	r.u.topColor = at("uTopColor")
+	r.u.midColor = at("uMidColor")
+	r.u.minZ = at("uMinZ")
+	r.u.maxZ = at("uMaxZ")
+	r.u.minX = at("uMinX")
+	r.u.maxX = at("uMaxX")
+	r.u.minY = at("uMinY")
+	r.u.maxY = at("uMaxY")
+	r.u.gradientSource.loc = at("uGradientSource")
+	r.u.audioLUT = at("uAudioLUT")
+	r.u.palette = at("uPalette")
+	r.u.dashDuty.loc = at("uDashDuty")
+	r.u.dashCount.loc = at("uDashCount")
 	// The colormap lives on its own texture unit; tell the sampler which.
 	glctx.GL.Call("uniform1i", r.u.palette, paletteUnit)
-	r.u.gradientColors.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientColors")
-	r.u.gradientFreq.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientFreq")
-	r.u.gradientPhase.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientPhase")
-	r.u.paletteShift.loc = glctx.GL.Call("getUniformLocation", r.program, "uPaletteShift")
-	r.u.gradientReverse.loc = glctx.GL.Call("getUniformLocation", r.program, "uGradientReverse")
-	r.u.pointSize = glctx.GL.Call("getUniformLocation", r.program, "uPointSize")
-	r.u.model = glctx.GL.Call("getUniformLocation", r.program, "Mmatrix")
-	r.u.view = glctx.GL.Call("getUniformLocation", r.program, "Vmatrix")
-	r.u.trailHead.loc = glctx.GL.Call("getUniformLocation", r.program, "uTrailHead")
+	r.u.gradientColors.loc = at("uGradientColors")
+	r.u.gradientFreq.loc = at("uGradientFreq")
+	r.u.gradientPhase.loc = at("uGradientPhase")
+	r.u.paletteShift.loc = at("uPaletteShift")
+	r.u.gradientReverse.loc = at("uGradientReverse")
+	r.u.pointSize = at("uPointSize")
+	r.u.model = at("Mmatrix")
+	r.u.view = at("Vmatrix")
+	r.u.proj = at("Pmatrix")
+	r.u.trailHead.loc = at("uTrailHead")
 	r.u.trailHead.set1f(0)
-	r.u.splitZ = glctx.GL.Call("getUniformLocation", r.program, "uSplitZ")
-	r.u.splitSide = glctx.GL.Call("getUniformLocation", r.program, "uSplitSide")
+	r.u.splitZ = at("uSplitZ")
+	r.u.splitSide = at("uSplitSide")
 	setSplitPlane(splitNone, 0)
-	glctx.GL.Call("uniform1f", r.u.pointSize, 2.0)
-	r.u.depthCue = glctx.GL.Call("getUniformLocation", r.program, "uDepthCue")
-	r.u.depthExtent = glctx.GL.Call("getUniformLocation", r.program, "uDepthExtent")
+	glctx.GL.Call("uniform1f", r.u.pointSize, linedraw.PointSize(r.lineWidth))
+	r.u.depthCue = at("uDepthCue")
+	r.u.depthExtent = at("uDepthExtent")
 	glctx.GL.Call("uniform1f", r.u.depthCue, 0)
 	glctx.GL.Call("uniform1f", r.u.depthExtent, 1)
 	r.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
@@ -317,8 +315,9 @@ func setupMatrices() {
 	// clipped ("cutting through the black background"). 1500 covers the worst
 	// case with margin.
 	gpu.proj = stageProjection(gpu.width, gpu.height) // the part the panel leaves (stage_js.go)
+	gpu.vpW, gpu.vpH = gpu.width, gpu.height
 	glctx.GL.Call("useProgram", gpu.program)
-	glctx.GL.Call("uniformMatrix4fv", glctx.GL.Call("getUniformLocation", gpu.program, "Pmatrix"), false, texp.mat4ToTyped(&gpu.proj))
+	glctx.GL.Call("uniformMatrix4fv", gpu.u.proj, false, texp.mat4ToTyped(&gpu.proj))
 
 	view.modelMat = mgl32.Ident4()
 	view.updateViewMatrix()
@@ -692,7 +691,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 			drawDensityQuad()
 		case isAttractorMode(run.selectedMode):
 			gpu.bindTraceArray()
-			glctx.GL.Call("drawArrays", mapDrawMode(run.selectedMode), 0, run.pausedCount)
+			gpu.traceDraw(mapDrawMode(run.selectedMode), 0, run.pausedCount)
 		default:
 			generateForMode(run.selectedMode)
 		}
@@ -938,4 +937,52 @@ func restoreTraceColor() {
 	}
 	gpu.u.gradientColors.set1i(gradientColorsUniform())
 	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
+}
+
+// traceDraw draws n vertices of the bound trace array from first in mode,
+// a pass for each pixel across the Line knob's width.
+func (r *renderer) traceDraw(mode js.Value, first, n int) {
+	r.tracePasses(mode, false, first, n)
+}
+
+// traceDrawElements draws n indices of the bound index buffer in mode, as
+// traceDraw does.
+func (r *renderer) traceDrawElements(mode js.Value, n int) {
+	r.tracePasses(mode, true, 0, n)
+}
+
+// tracePasses draws the trace once, or once a linedraw.WidthPasses pass
+// with the projection moved by it, as the Gio window draws a wide line.
+func (r *renderer) tracePasses(mode js.Value, elements bool, first, n int) {
+	gl := glctx.GL
+	draw := func() {
+		if elements {
+			gl.Call("drawElements", mode, n, glctx.Types.UnsignedShort, 0)
+			return
+		}
+		gl.Call("drawArrays", mode, first, n)
+	}
+	lines := mode.Equal(glctx.Types.Line) || mode.Equal(glctx.Types.LineStrip)
+	if r.lineWidth <= 1 || r.vpW <= 0 || r.vpH <= 0 || !lines {
+		draw()
+		return
+	}
+	p := [16]float32(r.proj)
+	for _, ps := range linedraw.WidthPasses(r.lineWidth) {
+		m := mgl32.Mat4(linedraw.ClipShift(p, 2*ps.X/float32(r.vpW), 2*ps.Y/float32(r.vpH)))
+		gl.Call("uniformMatrix4fv", r.u.proj, false, texp.mat4ToTyped(&m))
+		draw()
+	}
+	gl.Call("uniformMatrix4fv", r.u.proj, false, texp.mat4ToTyped(&r.proj))
+}
+
+// lineWidthSet is the Line knob: how many pixels across the trace is, and
+// its points as big (linedraw.PointSize).
+func (r *renderer) lineWidthSet(w int) {
+	r.lineWidth = max(w, 1)
+	if !r.ready {
+		return
+	}
+	glctx.GL.Call("useProgram", r.program)
+	glctx.GL.Call("uniform1f", r.u.pointSize, linedraw.PointSize(r.lineWidth))
 }

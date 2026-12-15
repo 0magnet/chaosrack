@@ -119,6 +119,7 @@ func gridEdges(total, n int) ([][2]int, bool) { return GridEdges(total, n, viewG
 // rect last.
 func setViewport(r [4]int) {
 	glctx.GL.Call("viewport", r[0], r[1], r[2], r[3])
+	gpu.vpW, gpu.vpH = r[2], r[3]
 	h := max(r[3], 1)
 	if r == [4]int{0, 0, gpu.width, gpu.height} {
 		gpu.proj = stageProjection(gpu.width, gpu.height)
@@ -127,7 +128,7 @@ func setViewport(r [4]int) {
 	}
 	glctx.GL.Call("useProgram", gpu.program)
 	glctx.GL.Call("uniformMatrix4fv",
-		glctx.GL.Call("getUniformLocation", gpu.program, "Pmatrix"), false, texp.mat4ToTyped(&gpu.proj))
+		gpu.u.proj, false, texp.mat4ToTyped(&gpu.proj))
 }
 
 // drawViewPasses draws the mode once per view.
@@ -1205,5 +1206,5 @@ func redrawTrace() {
 		setTraceUniforms(false)
 	}
 	gpu.bindTraceArray()
-	glctx.GL.Call("drawArrays", t.mode, t.first, t.n)
+	gpu.traceDraw(t.mode, t.first, t.n)
 }

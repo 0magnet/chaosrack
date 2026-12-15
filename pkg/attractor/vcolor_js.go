@@ -176,7 +176,7 @@ func analyzerPalette() (int, bool) { return colormap.Index(style.gradientColors)
 func analyzerTraceColor() [3]float32 {
 	if phos.active() {
 		p := phosphors[phos.index]
-		return [3]float32{float32(p.tr), float32(p.tg), float32(p.tb)}
+		return p.Color()
 	}
 	return ScopeGreen
 }

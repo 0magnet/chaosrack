@@ -163,7 +163,7 @@ func pageTraceColoring() traceColoring {
 	}
 	if phos.active() {
 		p := phosphors[phos.index]
-		c.cols, c.base = 1, [3]float32{float32(p.tr), float32(p.tg), float32(p.tb)}
+		c.cols, c.base = 1, p.Color()
 	}
 	return c
 }

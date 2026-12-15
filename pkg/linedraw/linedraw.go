@@ -1,8 +1,11 @@
 // Package linedraw draws the model's lines with WebGL 2 or GL ES 3: the
 // page's trace shader (VertexShader, FragmentShader), its uniforms as Go
 // data (Uniforms), and a ring of lines kept in the model's own coordinates
-// that fade with age (Ring, model persistence). The page and the Gio window
-// each give it a GL, so the two pose and color a line the same way.
+// that fade with age (Ring, model persistence). The passes a line is drawn
+// in are here too (passes.go): its width, the XY beam's halo, the
+// phosphor's color and afterglow, the XY's GLOW, and a scene's frame
+// effects (effects.go). The page and the Gio window each give it a GL, so
+// the two pose, color, widen and fade a line the same way.
 package linedraw
 
 import (
@@ -324,4 +327,17 @@ func boolInt(b bool) int {
 		return 1
 	}
 	return 0
+}
+
+// UniformLocation is the program's uniform called name, false where it
+// has none: for a front end that sets one of its own uniforms the
+// Drawer's program also reads, such as the page's audio table.
+func (d *Drawer) UniformLocation(name string) (any, bool) {
+	if l, ok := d.locs[name]; ok {
+		return l, true
+	}
+	if d.prog == nil {
+		return nil, false
+	}
+	return d.gl.UniformLocation(d.prog, name)
 }

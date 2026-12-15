@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -22,26 +22,27 @@ type crtState struct {
 
 // phosphor is the phosphor chosen, and whether one is. Called with r.mu
 // held.
-func (r *Rack) phosphor() (attractor.Phosphor, bool) {
+func (r *Rack) phosphor() (linedraw.Phosphor, bool) {
 	i, err := strconv.Atoi(r.value("phosphor"))
-	if err != nil || i <= 0 || i >= len(attractor.Phosphors) {
-		return attractor.Phosphor{}, false
+	if err != nil || i <= 0 || i >= len(linedraw.Phosphors) {
+		return linedraw.Phosphor{}, false
 	}
-	return attractor.Phosphors[i], true
+	return linedraw.Phosphors[i], true
 }
 
 // crt traces frame m on phosphor p: each pixel's brightness in the
 // phosphor's color, over what is left of the last frame after its
 // retention, which the page applies sixty times a second and so is applied
 // here as often as that for the time since the last.
-func (c *crtState) crt(m *rackpic.Image, p attractor.Phosphor, now time.Time) {
+func (c *crtState) crt(m *rackpic.Image, p linedraw.Phosphor, now time.Time) {
 	frames := 1.0
 	if c.last != nil && c.last.W == m.W && c.last.H == m.H && !c.at.IsZero() {
-		frames = math.Min(now.Sub(c.at).Seconds()*60, 600)
+		frames = linedraw.FramesSince(now.Sub(c.at).Seconds())
 	} else {
 		c.last = nil
 	}
-	keep := [3]float64{math.Pow(p.KR, frames), math.Pow(p.KG, frames), math.Pow(p.KB, frames)}
+	k32 := p.Keep(frames)
+	keep := [3]float64{float64(k32[0]), float64(k32[1]), float64(k32[2])}
 	tint := [3]float64{p.TR, p.TG, p.TB}
 	back := [3]float64{float64(sceneBack.R), float64(sceneBack.G), float64(sceneBack.B)}
 	cx, cy := float64(m.W)/2, float64(m.H)/2

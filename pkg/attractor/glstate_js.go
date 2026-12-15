@@ -5,6 +5,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/go-gl/mathgl/mgl32"
 	"strconv"
 	"syscall/js"
@@ -29,8 +30,15 @@ type renderer struct {
 	width, height int
 
 	program js.Value
-	vbuf    js.Value // vertex buffer
-	ibuf    js.Value // index buffer, for the indexed geometry path
+	// lines is pkg/linedraw on the page's GL: the trace program, and the
+	// passes a wide line is drawn in. lineWidth is the Line knob, and vpW and
+	// vpH the viewport the trace draws in, which a pass is moved across.
+	lines     *linedraw.Drawer
+	lgl       *linedraw.WebGL
+	lineWidth int
+	vpW, vpH  int
+	vbuf      js.Value // vertex buffer
+	ibuf      js.Value // index buffer, for the indexed geometry path
 
 	// verts and indices are the geometry last uploaded, kept for the
 	// gradient-range scan and for anything that re-reads the frame.
@@ -138,7 +146,7 @@ type uniforms struct {
 	pointSize           js.Value
 	depthCue            js.Value
 	depthExtent         js.Value
-	model, view         js.Value
+	model, view, proj   js.Value
 	trailHead           uniformCached
 	splitZ, splitSide   js.Value
 }
@@ -301,7 +309,7 @@ func (r *renderer) initWebGL() {
 		return
 	}
 	r.sizeCanvasToViewport()
-	r.program = glctx.GL.Call("createProgram")
+
 	r.vbuf = glctx.GL.Call("createBuffer")
 	r.ibuf = glctx.GL.Call("createBuffer")
 }

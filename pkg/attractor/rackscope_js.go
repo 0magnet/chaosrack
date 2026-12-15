@@ -800,12 +800,12 @@ func (ra *rackScope) feed(in int, dst []float32) bool {
 func scopeBeamColor() string {
 	if phos.index > 0 && phos.index < len(phosphors) {
 		p := phosphors[phos.index]
-		return phColorCSS(p.tr, p.tg, p.tb)
+		return phColorCSS(p.TR, p.TG, p.TB)
 	}
 	// P31, the Tektronix standard, when nothing else is chosen: this tube
 	// has a phosphor whether or not the rack's CRT look is switched on.
 	p := phosphors[1]
-	return phColorCSS(p.tr, p.tg, p.tb)
+	return phColorCSS(p.TR, p.TG, p.TB)
 }
 
 // scopeGratWeights is the order the face is drawn in: ticks first, so the

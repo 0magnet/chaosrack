@@ -190,10 +190,10 @@ func (r *ringTrail) uploadAndDraw(start, n int) {
 	// Older stretch: head..end, newer stretch: 0..head. The split prevents a
 	// newest→oldest flyback line across the model.
 	if sim.steps-r.head >= 2 {
-		glctx.GL.Call("drawArrays", gpu.drawMode, r.head, sim.steps-r.head)
+		gpu.traceDraw(gpu.drawMode, r.head, sim.steps-r.head)
 	}
 	if r.head >= 2 {
-		glctx.GL.Call("drawArrays", gpu.drawMode, 0, r.head)
+		gpu.traceDraw(gpu.drawMode, 0, r.head)
 	}
 }
 

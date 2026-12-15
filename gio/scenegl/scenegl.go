@@ -207,7 +207,7 @@ func (g *cellGL) prepare(c *sceneframe.Cell, models bool) {
 		g.models = l.Models
 		segs, pts = uncovered(l.Segments, l.Models, true), uncovered(l.Points, l.Models, false)
 	}
-	// Up to brushMax wide, one pixel lines drawn across the brush (brushPasses).
+	// Up to brushMax wide, one pixel lines drawn across the brush (linedraw.WidthPasses).
 	if l.Width <= 1 || (!l.Halo && l.Width <= brushMax) {
 		g.segments = floatBytes(segs)
 		g.nSeg = len(segs) / n
@@ -402,8 +402,9 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	if p := fr.Phosphor; p != nil {
 		f.Uniform1i(d.u["uCrt"], 1)
 		f.Uniform1i(d.u["uCrtOldOK"], boolInt(l.outOK))
-		f.Uniform3f(d.u["uPhColor"], float32(p.Color[0]), float32(p.Color[1]), float32(p.Color[2]))
-		f.Uniform3f(d.u["uPhKeep"], float32(math.Pow(p.Keep[0], p.Frames)), float32(math.Pow(p.Keep[1], p.Frames)), float32(math.Pow(p.Keep[2], p.Frames)))
+		c, k := p.Tube.Color(), p.Tube.Keep(p.Frames)
+		f.Uniform3f(d.u["uPhColor"], c[0], c[1], c[2])
+		f.Uniform3f(d.u["uPhKeep"], k[0], k[1], k[2])
 	} else {
 		f.Uniform1i(d.u["uCrt"], 0)
 	}
@@ -607,27 +608,6 @@ func (l *Layer) modelsDraw(f *glimage.Functions, c *cellGL, size image.Point) {
 	}
 	for i := range c.models {
 		m := &c.models[i]
-		u := m.Uniforms
-		passes := [][3]float32{{0, 0, 1}}
-		if m.Width > 1 && len(m.Mesh.Indices) > 0 {
-			passes = brushPasses(float32(m.Width))
-		}
-		for _, p := range passes {
-			u.P = clipShift(m.Uniforms.P, 2*p[0]/float32(size.X), 2*p[1]/float32(size.Y))
-			l.lines3D.UniformsSet(&u)
-			l.lines3D.MeshDraw(&m.Mesh)
-		}
+		l.lines3D.MeshDrawWide(&m.Mesh, m.Uniforms, m.Width, size.X, size.Y)
 	}
-}
-
-// clipShift is p moved dx, dy in clip space after the divide.
-func clipShift(p [16]float32, dx, dy float32) [16]float32 {
-	if dx == 0 && dy == 0 {
-		return p
-	}
-	for c := range 4 {
-		p[4*c] += dx * p[4*c+3]
-		p[4*c+1] += dy * p[4*c+3]
-	}
-	return p
 }

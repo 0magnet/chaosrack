@@ -84,7 +84,7 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 	u.Base, u.Mid, u.Top = g.Base, g.Mid, g.Top
 	u.Freq, u.Phase = g.Freq, g.Phase
 	u.Min, u.Max = lo, hi
-	u.PointSize = float32(width)
+	u.PointSize = linedraw.PointSize(width)
 	m.Uniforms = u
 	l.Models = append(l.Models, m)
 }

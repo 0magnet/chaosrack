@@ -178,7 +178,7 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 	}
 	r.lastDrawn = drawN
 	r.lastTrace.mode, r.lastTrace.first, r.lastTrace.n, r.lastTrace.ok = drawMode, first, drawN, true
-	glctx.GL.Call("drawArrays", drawMode, first, drawN)
+	r.traceDraw(drawMode, first, drawN)
 }
 
 func (r *renderer) uploadDwell(vertices []float32, n int) {
@@ -251,7 +251,7 @@ func (r *renderer) uploadBuffersIndexed(vertices []float32, indices []uint16, dr
 		r.bindStatic()
 	}
 	r.indexMode = drawMode
-	glctx.GL.Call("drawElements", drawMode, len(r.indices), glctx.Types.UnsignedShort, 0)
+	r.traceDrawElements(drawMode, len(r.indices))
 }
 
 // staticGeomCached reports that the geometry already on the GPU is still what
@@ -279,7 +279,7 @@ func (r *renderer) staticGeomCached(drawMode js.Value) bool {
 	}
 	r.bindStatic()
 	r.indexMode = drawMode
-	glctx.GL.Call("drawElements", drawMode, len(r.indices), glctx.Types.UnsignedShort, 0)
+	r.traceDrawElements(drawMode, len(r.indices))
 	return true
 }
 

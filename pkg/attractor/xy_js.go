@@ -6,6 +6,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
 // The xy scope mode draws (L[i], R[i]) as a line strip on the shared
@@ -425,7 +426,7 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	col := [3]float32{0.4, 1.0, 0.45}
 	if phos.active() { // scope mode → trace in the selected phosphor color
 		p := phosphors[phos.index]
-		col = [3]float32{float32(p.tr), float32(p.tg), float32(p.tb)}
+		col = p.Color()
 	}
 	if c, ok := back.xyColor(); ok { // a backdrop in its own palette
 		col = c
@@ -454,19 +455,17 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 }
 
 // xyPassCount is how many passes xyPasses draws.
-const xyPassCount = 9
+var xyPassCount = len(linedraw.HaloPasses)
 
 // xyPasses is the beam's passes on a w by h canvas, as x offset, y offset
-// and alpha: the halo of dim copies 1.4 pixels round the line, then the
-// bright center last, so it sits on top of the halo.
+// and alpha in clip space: linedraw.HaloPasses, the halo the Gio window
+// draws too.
 func xyPasses(w, h int) []float32 {
-	dx := float32(1.4) / float32(w)
-	dy := float32(1.4) / float32(h)
-	return []float32{
-		dx, 0, 0.35, -dx, 0, 0.35, 0, dy, 0.35, 0, -dy, 0.35,
-		dx, dy, 0.22, -dx, -dy, 0.22, dx, -dy, 0.22, -dx, dy, 0.22,
-		0, 0, 1,
+	out := make([]float32, 0, 3*xyPassCount)
+	for _, p := range linedraw.HaloPasses {
+		out = append(out, 2*p.X/float32(w), 2*p.Y/float32(h), p.Alpha)
 	}
+	return out
 }
 
 // pointPass points aPass at buf, one value per instance, in whichever vertex
@@ -490,14 +489,7 @@ func (x *xyScope) pointPass(buf js.Value) {
 // which is longer than the longest phosphor in the Style module (P33 at 0.985
 // there is a decay per frame of the same kind), and it still goes away.
 func (x *xyScope) persistK() float32 {
-	v := x.persist
-	if !(v > 0) { // false for NaN too
-		return 0
-	}
-	if v > 0.98 {
-		return 0.98
-	}
-	return v
+	return float32(linedraw.GlowKeep(float64(x.persist), 1))
 }
 
 // noteState records this frame's measurement and updates the readout.

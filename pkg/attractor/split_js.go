@@ -249,7 +249,7 @@ func drawSplitPasses(mode string, bgOn bool) {
 		generateForMode(mode)
 	case drawn > 0:
 		gpu.bindTraceArray()
-		glctx.GL.Call("drawArrays", mapDrawMode(mode), 0, drawn)
+		gpu.traceDraw(mapDrawMode(mode), 0, drawn)
 	}
 
 	setSplitPlane(splitNone, 0)
