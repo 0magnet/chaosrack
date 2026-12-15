@@ -54,6 +54,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [Scope](#scope)
   - [Embeddings](#embeddings)
   - [Audio](#audio)
+  - [Video](#video)
 - [Controls and measurement](#controls-and-measurement)
 - [Remote access](#remote-access)
 - [The rack](#the-rack)
@@ -2189,6 +2190,21 @@ It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message 
 docs/shaders.md has the format, the uniforms and what the importers take in.
 
 `#shader` · audio
+
+### Video
+
+[Rutt-Etra](#rutt-etra)
+
+#### Rutt-Etra
+
+Rutt-Etra — the camera scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
+It reads the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).
+With CAM off it scans a test picture, color bars under a disc going round, and says how to turn the camera on.
+LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, CONT the contrast the brightness is read with, and COL colors the lines by the rack's gradient or by the picture itself.
+The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
+docs/camera.md has the camera.
+
+`#ruttetra` · geometry
 
 <!-- END MODELS -->
 

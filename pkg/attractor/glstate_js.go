@@ -149,6 +149,9 @@ type uniforms struct {
 	model, view, proj   js.Value
 	trailHead           uniformCached
 	splitZ, splitSide   js.Value
+	// camera and cameraMap are the trace's camera source (linedraw
+	// CameraSource): its sampler and how a point finds its place in it.
+	camera, cameraMap, cameraShift js.Value
 }
 
 // uniformCached is a uniform of the trace program and the value last written

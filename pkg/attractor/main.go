@@ -47,6 +47,7 @@ func Run() {
 	// dials, so the audio and the rack link know where their server is.
 	pairing.Boot()
 	shaderModelRegister()
+	ruttModelRegister()
 	setupAudioRack()
 	mountPanel()
 

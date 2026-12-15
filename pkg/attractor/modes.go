@@ -169,6 +169,10 @@ var modeInfo = map[string]ModeInfo{
 	// (shader_js.go). A picture drawn over the screen from the sound, as the
 	// RTA is, with no trail, so Audio.
 	"shader": {"Shader", ClassAudio, false},
+	// The camera scanned into lines pushed out by its brightness, after the
+	// Rutt/Etra Scan Processor (ruttetra.go). Lines remade each frame from
+	// the picture, drawn as a wireframe is, so Geometry.
+	"ruttetra": {"Rutt-Etra", ClassGeometry, false},
 }
 
 // modeLabel is a model's display name, or its key when it has none.
@@ -276,6 +280,8 @@ var modeGroups = []struct {
 	// whose knobs were in front of it.
 	{"Embeddings", []string{"takens", "stereo", "polar"}},
 	{"Audio", []string{"spectrogram", "fvf", "recurrence", "rta", "xfer", "waterfall", "shader"}},
+	// What the camera shows (docs/camera.md).
+	{"Video", []string{"ruttetra"}},
 }
 
 // defaultMode is the <select>'s initially-selected entry.

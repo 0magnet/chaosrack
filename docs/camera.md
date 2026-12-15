@@ -42,6 +42,15 @@ the page, the error line natively.
   and its media functions read the camera, and `_isMediaActive()` is true
   while CAM is on. A Shadertoy channel of kind video or webcam reads it too.
   [shaders.md](shaders.md) lists the uniforms.
+- **Rutt-Etra**, in the MODEL selector's Video category, scans the camera
+  line by line and pushes each line toward the viewer as far as the picture
+  is bright under it, after the Rutt/Etra Scan Processor. LINE is the
+  number of lines (4 to 240), DISP how far the brightest point stands out,
+  THR the darkness below which a line is left out, CONT the contrast the
+  brightness is read with, and COL colors the lines by the rack's gradient
+  or by the picture. With CAM off it scans a test picture. The lines are a
+  wireframe like the globe's, so they turn, persist (PERSIST's model
+  position) and export to STL as its do.
 
 ## Testing without a camera
 

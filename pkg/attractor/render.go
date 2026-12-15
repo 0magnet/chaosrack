@@ -268,6 +268,10 @@ func (r *renderer) setupShaders() {
 	r.u.dashCount.loc = at("uDashCount")
 	// The colormap lives on its own texture unit; tell the sampler which.
 	glctx.GL.Call("uniform1i", r.u.palette, paletteUnit)
+	r.u.camera = at("uCamera")
+	r.u.cameraMap = at("uCameraMap")
+	r.u.cameraShift = at("uCameraShift")
+	glctx.GL.Call("uniform1i", r.u.camera, camUnit)
 	r.u.gradientColors.loc = at("uGradientColors")
 	r.u.gradientFreq.loc = at("uGradientFreq")
 	r.u.gradientPhase.loc = at("uGradientPhase")

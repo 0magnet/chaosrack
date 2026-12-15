@@ -101,4 +101,5 @@ var catTooltips = map[string]string{
 	"Sequences":  doc("cat.Sequences"),
 	"Solids":     doc("cat.Solids"),
 	"Audio":      doc("cat.Audio"),
+	"Video":      doc("cat.Video"),
 }

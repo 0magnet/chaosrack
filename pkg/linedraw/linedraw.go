@@ -72,6 +72,14 @@ type GL interface {
 // PaletteUnit is the texture unit the colormap is bound to, as the page's.
 const PaletteUnit = 1
 
+// CameraUnit is the texture unit the camera is bound to for CameraSource,
+// as the page's.
+const CameraUnit = 3
+
+// CameraSource is the gradient source that colors a line by the camera
+// (docs/camera.md): Uniforms.CameraMap says where each point reads it.
+const CameraSource = 14
+
 // Uniforms are what the shaders are told for a draw: the pose, the
 // gradient, the dashes and points, the split plane, and persistence.
 type Uniforms struct {
@@ -94,6 +102,11 @@ type Uniforms struct {
 	// Now, Life and Gain fade a persisted line (Ring): Life 0 draws it
 	// at full strength.
 	Now, Life, Gain float32
+	// CameraMap and CameraShift are where CameraSource reads the camera:
+	// at p times CameraMap's x and y plus CameraShift's, p the place on
+	// the screen in pixels while CameraMap's z is 0, or the point's own x
+	// and y while it is 1.
+	CameraMap, CameraShift [3]float32
 }
 
 // UniformsDefault are the page's own at setup: a two-color gradient along
@@ -118,7 +131,7 @@ var uniformNames = []string{
 	"uGradientFreq", "uGradientPhase", "uPaletteShift", "uTrailHead",
 	"uDashDuty", "uDashCount", "uSplitZ", "uSplitSide",
 	"uPointSize", "uDepthCue", "uDepthExtent",
-	"uNow", "uLife", "uGain", "uPalette",
+	"uNow", "uLife", "uGain", "uPalette", "uCamera", "uCameraMap", "uCameraShift",
 }
 
 // Drawer draws lines with the page's shaders. Make one on the GL context
@@ -234,6 +247,9 @@ func (d *Drawer) UniformsSet(u *Uniforms) {
 	set1f("uLife", u.Life)
 	set1f("uGain", u.Gain)
 	set1i("uPalette", PaletteUnit)
+	set1i("uCamera", CameraUnit)
+	set3f("uCameraMap", u.CameraMap)
+	set3f("uCameraShift", u.CameraShift)
 }
 
 // paletteBind binds the colormap for gradientColors, building its texture

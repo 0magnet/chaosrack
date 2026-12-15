@@ -46,6 +46,12 @@ const FragmentShader = `#version 300 es
 	// keeps what is FARTHER.
 	uniform float uSplitZ;
 	uniform int uSplitSide;
+	// The camera, for source 14 (CameraSource), read at uv = p * uCameraMap.xy
+	// + uCameraShift.xy: p the fragment's place on the screen while
+	// uCameraMap.z is 0, or the model's own x and y while it is 1.
+	uniform sampler2D uCamera;
+	uniform vec3 uCameraMap;
+	uniform vec3 uCameraShift;
 	in vec3 vPosition;
 	in float vAudioT;
 	in float vTrailT;
@@ -83,6 +89,12 @@ const FragmentShader = `#version 300 es
 		// everywhere else).
 		// uGradientColors picks the palette: 1=monochrome, 2=two-color,
 		// 3=three-color, 4=rainbow (HSV, animated via uGradientPhase).
+		if (uGradientSource == 14) {
+			vec2 cp = uCameraMap.z > 0.5 ? vPosition.xy : gl_FragCoord.xy;
+			vec2 cuv = cp * uCameraMap.xy + uCameraShift.xy;
+			fragColor = vec4(texture(uCamera, cuv).rgb * vDwell, 1.0);
+			return;
+		}
 		float t;
 		if (uGradientSource == 0) {
 			t = clamp((vPosition.x - uMinX) / max(uMaxX - uMinX, 0.001), 0.0, 1.0);

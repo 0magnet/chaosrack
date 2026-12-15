@@ -76,9 +76,10 @@ func listens(key string) bool {
 
 // figureEachFrame reports whether model key is a figure made anew each
 // frame and framed to its full scale: an audio model and the waterfall's
-// surface, from the rack's signal, and the Sprott Morph, from its run.
+// surface, from the rack's signal, the Sprott Morph, from its run, and
+// the Rutt-Etra model, from the camera.
 func figureEachFrame(key string) bool {
-	return attractor.IsAudioModel(key) || key == "waterfall" || key == "sprottmorph" || isScopeModel(key) || key == "bifurcation" || key == "poincare" || key == "lattice"
+	return attractor.IsAudioModel(key) || key == "waterfall" || key == "sprottmorph" || isScopeModel(key) || key == "bifurcation" || key == "poincare" || key == "lattice" || key == "ruttetra"
 }
 
 // plotPass is lines drawn at one width.
@@ -232,6 +233,8 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 	case key == "bifurcation":
 		h.fig, h.fit = r.bifFigure(on && r.value("pause-sw") != "1")
 		h.overlay, r.analyzers.bif.cur = r.bifCursor()
+	case key == "ruttetra":
+		h.fig, h.fit = r.ruttFigure()
 	case key == "sprottmorph":
 		h.fig, h.fit = r.morphFigure(on && r.value("pause-sw") != "1")
 	case key == "waterfall":

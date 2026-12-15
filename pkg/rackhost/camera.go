@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"sync"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -28,6 +29,10 @@ type camFeed struct {
 	// are the same.
 	behind    *image.RGBA
 	behindSeq uint64
+	// test is the picture the Rutt-Etra model scans while CAM is off, and
+	// lines its last scan.
+	test  *videoin.Frame
+	lines videoin.RuttEtraLines
 }
 
 // errCamAndroid is CAM's answer on Android, which this round leaves out.
@@ -134,4 +139,19 @@ func (r *Rack) CameraClose() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.closeLocked()
+}
+
+// ruttFigure is the Rutt-Etra model's lines from the camera's newest
+// frame, or the test picture while CAM is off, and the box they fit in.
+// Called with r.mu held.
+func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
+	c := &r.cam
+	f := r.camFrame()
+	if f == nil {
+		c.test = videoin.TestPicture(float64(r.sound.now().UnixNano())/1e9, 160, 120, c.test)
+		f = c.test
+	}
+	scan := attractor.RuttEtraOf(r.number)
+	c.lines = *scan.Scan(f, &c.lines)
+	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), r.number(attractor.RuttColor) >= attractor.RuttColorImage-0.5)
 }

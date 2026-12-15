@@ -617,6 +617,31 @@ g — one of the shader's own controls, in the order it lists them, named on the
 <!-- key: p.shader-h -->
 h — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
+### lines
+
+<!-- key: p.rutt-lines -->
+line — how many lines the picture is scanned into, top to bottom; each is sampled across at about one and a half times as many points as there are lines, for the picture's shape.
+
+### displacement
+
+<!-- key: p.rutt-disp -->
+disp — how far toward you the brightest point of a line stands, against the darkest: 0 is the flat picture, drawn as lines.
+
+### threshold
+
+<!-- key: p.rutt-thresh -->
+thr — the brightness below which a line is not drawn, so the dark of the picture is left out and its bright parts float.
+
+### contrast
+
+<!-- key: p.rutt-contrast -->
+cont — the contrast the brightness is read with, about the middle gray: above 1 the bright parts stand further out and the dark ones fall back.
+
+### color
+
+<!-- key: p.rutt-color -->
+col — what colors the lines: grad, the rack's gradient as every model has it, or image, each point the color of the picture under it.
+
 ### source
 
 <!-- key: p.wfall-src -->
@@ -1200,6 +1225,11 @@ Step size for {label} — how much one knob step changes the value
 
 <!-- key: param-step-knob -->
 Step size for {label} — turn for ten times finer or coarser
+
+### Rutt-Etra COL positions
+
+- <!-- key: p.rutt-color=0 --> grad — the rack's gradient colors the lines
+- <!-- key: p.rutt-color=1 --> image — each point the color of the picture under it
 
 ### Globe LAT positions
 

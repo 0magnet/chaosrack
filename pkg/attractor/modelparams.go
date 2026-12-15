@@ -27,6 +27,7 @@ var modelParams = map[string][]ModelParam{
 	"polar":         {{"polar-chan", "src"}, {"polar-map", "map"}, {"polar-drive", "drv"}, {"takens-tau", "τ"}, {"polar-win", "win"}, {"polar-gain", "gain"}, {"takens-smooth", "smth"}},
 	"polyhedron":    {{"polyhedron-p", "sides"}, {"polyhedron-q", "meet"}, {"polyhedron-morph", "morph"}, {"polyhedron-op", "op"}, {"polyhedron-kis", "kis"}, {"polyhedron-dim", "dim"}},
 	"chestahedron":  {{"chestahedron-form", "form"}, {"chestahedron-morph", "morph"}, {"chestahedron-detail", "detail"}},
+	"ruttetra":      {{"rutt-lines", "line"}, {"rutt-disp", "disp"}, {"rutt-thresh", "thr"}, {"rutt-contrast", "cont"}, {"rutt-color", "col"}},
 	"shader":        {{"shader-pick", "shdr"}, {"shader-mix", "mix"}, {"shader-speed", "spd"}, {"shader-a", "a"}, {"shader-b", "b"}, {"shader-c", "c"}, {"shader-d", "d"}, {"shader-e", "e"}, {"shader-f", "f"}, {"shader-g", "g"}, {"shader-h", "h"}},
 	"sacred":        {{"sacred-form", "form"}, {"sacred-morph", "morph"}, {"sacred-detail", "detail"}, {"sacred-dim", "dim"}},
 	"pong":          {{"pong-speed", "speed"}, {"pong-paddle", "paddle"}, {"pong-skill", "skill"}, {"pong-pad-l", "left"}, {"pong-pad-r", "right"}},

@@ -20,6 +20,15 @@ import (
 // camSwitch is CAM's id.
 const camSwitch = "cam-sw"
 
+// camUnit is the texture unit the camera is bound to for the trace.
+const camUnit = 3
+
+// The size the camera's pixels are read at, for the scan and the measures.
+const (
+	camReadW = 256
+	camReadH = 192
+)
+
 // webcam is CAM's state.
 type webcam struct {
 	on      bool
@@ -31,6 +40,15 @@ type webcam struct {
 
 	tex   js.Value
 	texAt float64 // the frame the texture was last filled in
+
+	read     js.Value // a 2D canvas the pixels are read from
+	readCtx  js.Value
+	readAt   float64
+	frame    *videoin.Frame
+	frameSeq uint64
+
+	test   *videoin.Frame // the test picture, with no camera
+	testAt float64
 
 	bg webcamBackdrop
 }
@@ -216,7 +234,7 @@ func (c *webcam) release() {
 		c.media.Call("removeAttribute", "src")
 	}
 	c.stream, c.media = js.Undefined(), js.Undefined()
-	c.texAt = 0
+	c.frame, c.texAt, c.readAt = nil, 0, 0
 }
 
 func camStreamStop(s js.Value) {

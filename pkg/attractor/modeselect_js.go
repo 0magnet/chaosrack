@@ -210,6 +210,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		emb.armAutoMeasure()
 		wfall.armFit()
 		lat.armFit()
+		rutt.armFit()
 		resetAttractorState()
 		// The panel rebuild and the four mode-dependent visibility passes, as
 		// one layout.
