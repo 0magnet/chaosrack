@@ -11,7 +11,7 @@ func (c *Canvas) scrollShift(key viewKey) ([]image.Rectangle, bool) {
 	old := c.drawnView
 	moved := old
 	moved.offset = key.offset
-	if moved != key || !key.pageLook || old.size == (image.Point{}) {
+	if moved != key || !key.pageLook || old.size == (image.Point{}) || c.phone.on {
 		return nil, false
 	}
 	d := image.Pt(key.offset[0]-old.offset[0], key.offset[1]-old.offset[1])

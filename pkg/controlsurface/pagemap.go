@@ -288,3 +288,17 @@ func (m *PageMap) ToPage(i int, x, y float64) (float64, float64) {
 type TextUser interface {
 	TextInUse() map[string]string
 }
+
+// ModuleBox is module i's box on the page (x, y, w, h): its slots across,
+// and down from its header to the bottom of its rows. False before the
+// map has a layout.
+func (m *PageMap) ModuleBox(i int) (box [4]float64, ok bool) {
+	if m.layout == nil || i < 0 || i >= len(m.layout.Modules) || len(m.bayTop) == 0 {
+		return box, false
+	}
+	mod := &m.layout.Modules[i]
+	px, py, _, _ := m.origin(i)
+	head := 0.3 * m.rowPitch
+	rows := max(1, int(math.Round(float64(mod.Rect.Dy()-ModuleHead)/float64(RowHeight))))
+	return [4]float64{px - (m.slotPitch-m.unitWidth)/2, py - head, float64(mod.Slots) * m.slotPitch, head + float64(rows)*m.rowPitch}, true
+}

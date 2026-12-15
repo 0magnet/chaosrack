@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
+	"github.com/0magnet/chaosrack/pkg/rackphone"
 )
 
 // legendBand is the top of a dial's cell, its legend window, which a press
@@ -100,6 +101,18 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.sceneAct(x, y, "down", 0)
 			break
 		}
+		c.phone.scrollAt = c.phone.scroll
+		if c.phone.offer && image.Pt(int(x), int(y)).In(c.phone.back) {
+			c.phone.choice = rackphone.ChoiceAuto
+			c.drawnView = viewKey{}
+			break
+		}
+		if c.phone.on && image.Pt(int(x), int(y)).In(c.phone.tabs) {
+			if e.Button == glterm.ButtonLeft {
+				c.phoneTabPress(x)
+			}
+			break
+		}
 		if !image.Pt(int(x), int(y)).In(c.rack) {
 			break
 		}
@@ -128,6 +141,12 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			// rotary does.
 			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
 				c.set(c.drag.control, controlsurface.Toggled(ctl))
+			}
+		}
+		if c.phone.on && c.drag.pan {
+			bs := max(c.baseScale, 1e-6)
+			if step := rackphone.Swipe((x-c.drag.start[0])/bs, (y-c.drag.start[1])/bs); step != 0 {
+				c.phoneStep(step)
 			}
 		}
 		if len(c.held) == 0 {
@@ -298,6 +317,12 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 	dx, dy := x-c.drag.start[0], y-c.drag.start[1]
 	if dx*dx+dy*dy > dragTurnSlop {
 		c.drag.moved = true
+	}
+	if c.drag.pan && c.phone.on {
+		if dy*dy > dx*dx {
+			c.phone.scroll = c.phone.scrollAt - dy
+		}
+		return
 	}
 	if c.drag.pan {
 		c.offset = [2]float64{c.drag.startOff[0] - dx, c.drag.startOff[1] - dy}

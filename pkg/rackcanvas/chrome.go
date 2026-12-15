@@ -28,6 +28,9 @@ type Chrome interface {
 	TipShow(t Tip)
 	// EquationHide closes the equation window.
 	EquationHide()
+	// PhoneSet docks the panel along the bottom with depth Dp under its
+	// bar, for the phone layout (pkg/rackphone); 0 docks it as before.
+	PhoneSet(depth float64)
 	// Close takes the windows away.
 	Close()
 }

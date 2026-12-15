@@ -117,6 +117,8 @@ type Canvas struct {
 	// infoBay is the bay the Info window's manual is about, 0 until one is
 	// pressed in (infobay.go).
 	infoBay int
+	// phone is the layout for a phone (phone.go).
+	phone phoneState
 }
 
 // viewKey is everything a change of which redraws the whole image.
@@ -130,13 +132,14 @@ type viewKey struct {
 	firstCell  *controlsurface.Cell
 	layoutSize image.Point
 	areas      [2]image.Rectangle
+	phone      [2]int // on, the module shown
 }
 
 // New is a canvas on surf, with a pane for the model when scene is set.
 func New(surf *controlsurface.Surface, scene bool) *Canvas {
 	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, zoomFit: true, pageLook: true, textLast: -1, hover: -1, hoverControl: -1,
 		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{},
-		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1}
+		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1, phone: phoneStateNew()}
 	if a, ok := surf.Rack().(SceneActor); ok {
 		c.sceneActor = a
 	}
@@ -196,6 +199,10 @@ func (c *Canvas) layout(size image.Point) {
 		c.status = image.Rect(panel.Min.X, c.rack.Max.Y, panel.Max.X, panel.Max.Y)
 	}
 	c.panelCover = c.rack.Union(c.status)
+	if c.phone.on {
+		c.phoneLayout(size)
+		return
+	}
 	c.clampOffset()
 	c.content = c.rack
 	bar := c.scrollbarWidth()
@@ -205,6 +212,21 @@ func (c *Canvas) layout(size image.Point) {
 	}
 	if cw > c.rack.Dx() {
 		c.content.Max.Y -= bar
+	}
+}
+
+// zoomSet sets the zoom for a window of size: the phone's, or the one that
+// fits the rack to the panel when the zoom follows the window.
+func (c *Canvas) zoomSet(size image.Point) {
+	fit := size
+	if _, panel, ok := c.chromeAreas(size); ok {
+		fit = panel.Size()
+	}
+	switch {
+	case c.phone.on:
+		c.zoom = c.phoneZoom(fit.X)
+	case c.zoomFit && fit.X > 0:
+		c.zoom = c.zoomFitting(fit)
 	}
 }
 
@@ -282,15 +304,8 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	}
 	c.baseScale = scale
 	c.chromeRead(size)
-	if c.zoomFit {
-		fit := size
-		if _, panel, ok := c.chromeAreas(size); ok {
-			fit = panel.Size()
-		}
-		if fit.X > 0 {
-			c.zoom = c.zoomFitting(fit)
-		}
-	}
+	c.phoneDecide(size)
+	c.zoomSet(size)
 	c.scale = scale * c.zoom
 	if c.atlas == nil || c.atlas.Scale != c.scale {
 		c.atlas = panelatlas.AtlasMake(c.scale, c.legends)
@@ -300,6 +315,9 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	page := c.pageOn()
 	key := viewKey{size: size, scale: c.scale, offset: [2]int{int(math.Round(c.offset[0])), int(math.Round(c.offset[1]))},
 		sceneOn: c.sceneOn, pageLook: page, cells: len(l.Cells), layoutSize: l.Size, areas: c.chromeAt}
+	if c.phone.on {
+		key.phone = [2]int{1, c.phone.cur}
+	}
 	if len(l.Cells) > 0 {
 		key.firstCell = &l.Cells[0]
 	}
@@ -328,6 +346,10 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		var ok bool
 		if shifted, ok = c.scrollShift(key); !ok {
 			c.drawWhole()
+			if c.phone.on {
+				c.phoneDraw()
+			}
+			c.phoneOfferDraw()
 			c.drawnView = key
 			c.damage = c.damage[:0]
 			return []image.Rectangle{c.Image.Rect}
@@ -362,6 +384,9 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		}
 	}
 	changed = rectsMerge(changed, c.content)
+	if c.phone.on {
+		changed = phoneClip(changed, c.phone.module)
+	}
 	for _, r := range changed {
 		if page {
 			c.pageRepaint(r)
@@ -370,6 +395,9 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 		}
 	}
 	changed = append(changed, shifted...)
+	if c.phone.offer && rectsTouch(changed, c.phone.back) {
+		changed = append(changed, c.phoneOfferDraw()...)
+	}
 	if msg := c.statusText(); msg != c.drawnStatus && !c.status.Empty() {
 		c.drawStatus(msg)
 		changed = append(changed, c.status)

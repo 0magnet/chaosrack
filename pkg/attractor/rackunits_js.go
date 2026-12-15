@@ -387,6 +387,7 @@ func relayoutUnits() {
 	hideEmptyUnits(f)
 	numberUnits(f)
 	scheduleDesignate()
+	phonePlace() // the module shown may have moved
 }
 
 // numberUnits numbers every unit in the frame that is showing, top to bottom,
@@ -563,6 +564,9 @@ func unitOpeningWidthPx() float64 {
 // Never larger than 1: a rack in a wide window stays its own size and sits
 // in the middle, the way it does on a bench.
 func fitFrameToWidth(f js.Value) {
+	if phone.on {
+		return // phonePlace scales the frame to one module
+	}
 	st := f.Get("style")
 	avail := frameAvailWidthPx(f)
 	want := unitFrameWidthPx()

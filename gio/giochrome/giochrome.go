@@ -113,6 +113,9 @@ type Chrome struct {
 	// that last moved it in a fade, zero when it is not fading.
 	toggleAlpha float64
 	toggleAt    time.Time
+	// phoneDepth is the panel's body depth, in Dp, the phone layout asked
+	// for (PhoneSet), 0 when it is not on.
+	phoneDepth float64
 }
 
 // Open is the chrome for the rack on ts. Give it to rackcanvas.ChromeOpenerSet.
@@ -647,7 +650,7 @@ func (c *Chrome) tipLayout(gtx layout.Context) {
 // tall, when the tab's height changed and no hand has resized the dock.
 func (c *Chrome) dockFollow(winH float64) {
 	p := c.panel
-	if winH == c.winH || p == nil {
+	if winH == c.winH || p == nil || c.phoneDepth > 0 {
 		return
 	}
 	c.winH = winH
@@ -761,4 +764,29 @@ func (c *Chrome) toggleFadeStep(gtx layout.Context, want float64) {
 func withAlpha(col color.NRGBA, alpha uint8) color.NRGBA {
 	col.A = alpha
 	return col
+}
+
+// PhoneSet is rackcanvas.Chrome's: the panel docked along the bottom,
+// depth Dp of it under its bar, for the phone layout; 0 docks it as the
+// page would again.
+func (c *Chrome) PhoneSet(depth float64) {
+	c.later(func(layout.Context) {
+		p := c.panel
+		if p == nil || depth == c.phoneDepth {
+			return
+		}
+		c.phoneDepth = depth
+		thick := panelDockSize(c.winH)
+		if depth > 0 {
+			bar := panelHeader
+			if touchFirst() {
+				bar = panelHeaderTouch
+			}
+			thick = min(depth+bar, c.winH)
+		}
+		c.desk.Manager.SetViewport(c.frame.W, c.frame.H)
+		p.Min, p.Hidden = false, false
+		p.Dock(wm.EdgeBottom, wm.Px(thick))
+		c.dockThick = p.DockThickness()
+	})
 }

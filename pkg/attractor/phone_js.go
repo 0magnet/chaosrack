@@ -1,0 +1,364 @@
+//go:build js && wasm
+
+package attractor
+
+import (
+	"strconv"
+	"strings"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/rackphone"
+)
+
+// phoneView is the rack laid out for a phone (pkg/rackphone): the panel
+// docked under the model, a strip of tabs, and one module filling the
+// width. The rack is laid out as ever; the frame is scaled and moved so the
+// current module fills the area, and clipped to it.
+type phoneView struct {
+	wired  bool
+	on     bool
+	choice rackphone.Choice
+	cur    int // the module shown, among those switched in
+	scroll float64
+	// prevEdge and prevH are the dock as it was before the phone layout.
+	prevEdge string
+	prevH    float64
+
+	strip, back, rackBtn js.Value
+	tabs                 []js.Value
+
+	touchX, touchY, touchScroll float64
+	touchFree                   bool // the touch began off every control
+	touchSwipe                  bool // the touch began off what takes a drag across
+	touchIn                     bool // the touch began in the rack
+}
+
+var phone = phoneView{choice: rackphone.ChoiceAuto}
+
+// phoneButtonCSS is a strip button's look, as the dock cluster's.
+const phoneButtonCSS = "position:absolute;top:4px;height:32px;box-sizing:border-box;border:1px solid #444;border-radius:4px;" +
+	"background:#1b1f24;color:#ccc;font:12px 'B612 Mono',monospace;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+
+// phoneInit reads the choice and lays the page out for it, and again on
+// every resize.
+func phoneInit() {
+	if v, ok := lsGet(rackphone.ChoiceKey); ok {
+		phone.choice = rackphone.ChoiceOf(v)
+	}
+	if q := js.Global().Get("location").Get("search").String(); strings.Contains(q, "phone=") {
+		switch v := js.Global().Get("URLSearchParams").New(q).Call("get", "phone").String(); v {
+		case "1":
+			phone.choice = rackphone.ChoicePhone
+		case "0":
+			phone.choice = rackphone.ChoiceRack
+		default:
+			phone.choice = rackphone.ChoiceOf(v)
+		}
+	}
+	dom.On(js.Global(), "resize", func(js.Value, []js.Value) any {
+		phoneSync()
+		return nil
+	})
+	phoneSync()
+}
+
+// phoneSync enters or leaves the phone layout as the screen and the choice
+// say, and places everything.
+func phoneSync() {
+	w, h := winW(), winH()
+	want := rackphone.On(phone.choice, w, h)
+	phoneRackButton(!want && rackphone.On(rackphone.ChoiceAuto, w, h))
+	if want != phone.on {
+		if want {
+			phone.prevEdge, phone.prevH = layout.dockEdge, layout.dockSizeH
+		}
+		phone.on = want
+		if !want {
+			phoneLeave()
+			return
+		}
+	}
+	if !phone.on {
+		return
+	}
+	a := rackphone.AreasOf(w, h)
+	layout.dockSizeH = a.PanelHeight()
+	if layout.dockEdge != "bottom" || layout.dockSizeH != a.PanelHeight() || !phone.wired {
+		layout.applyDock("bottom")
+	}
+	phoneStrip(a)
+	phonePlace()
+}
+
+// phoneLeave puts the rack back as it was.
+func phoneLeave() {
+	if phone.strip.Truthy() {
+		phone.strip.Get("style").Set("display", "none")
+	}
+	if f := rackFrame(); f.Truthy() {
+		st := f.Get("style")
+		for _, p := range []string{"position", "left", "top", "transform", "transformOrigin", "clipPath", "width", "touchAction"} {
+			st.Set(p, "")
+		}
+		frameFit.sig = ""
+		fitFrameToWidth(f)
+	}
+	if phone.prevEdge != "" {
+		layout.dockSizeH = phone.prevH
+		layout.applyDock(phone.prevEdge)
+	}
+	dom.Body.Get("classList").Call("remove", "rack-phone")
+	for _, o := range phoneModules() {
+		o.Get("style").Set("visibility", "")
+	}
+}
+
+// phoneChoose keeps a choice and lays the page out for it.
+func phoneChoose(c rackphone.Choice) {
+	phone.choice = c
+	lsSet(rackphone.ChoiceKey, string(c))
+	phoneSync()
+}
+
+// phoneRackButton shows a ▯ button at the bottom right, as the ▤ button
+// is at the bottom left, that brings the phone layout back, on a screen
+// auto would lay out as a phone.
+func phoneRackButton(show bool) {
+	if !phone.rackBtn.Truthy() {
+		if !show {
+			return
+		}
+		b := phoneButton("▯", "one module at a time, for a phone", func() { phoneChoose(rackphone.ChoiceAuto) })
+		b.Set("id", "phone-on")
+		b.Get("style").Set("cssText", "position:fixed;right:6px;bottom:6px;z-index:calc(var(--z-panel) + 1);width:32px;height:32px;"+
+			"background:#222;border:1px solid #555;border-radius:3px;color:#ccc;opacity:0.55;font-size:16px;padding:0;")
+		dom.Body.Call("appendChild", b)
+		phone.rackBtn = b
+	}
+	d := "none"
+	if show {
+		d = ""
+	}
+	phone.rackBtn.Get("style").Set("display", d)
+}
+
+// phoneModules are the modules switched in, in the rack's order.
+func phoneModules() []js.Value {
+	f := rackFrame()
+	if !f.Truthy() {
+		return nil
+	}
+	els := f.Call("querySelectorAll", ".sect")
+	var out []js.Value
+	for i := range els.Get("length").Int() {
+		m := els.Index(i)
+		if m.Get("offsetWidth").Float() > 0 && moduleKeyOf(m) != "" {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// phoneStrip builds the tab strip, or brings it up to date, in a's tabs.
+func phoneStrip(a rackphone.Areas) {
+	shell := dom.Doc.Call("getElementById", "panel-shell")
+	if !shell.Truthy() {
+		return
+	}
+	dom.Body.Get("classList").Call("add", "rack-phone")
+	if !phone.strip.Truthy() {
+		css := dom.Doc.Call("createElement", "style")
+		css.Set("textContent", ".rack-phone .runit-ear,.rack-phone .runit-blank{visibility:hidden}")
+		dom.Doc.Get("head").Call("appendChild", css)
+		s := dom.Doc.Call("createElement", "div")
+		s.Set("id", "phone-tabs")
+		phone.strip = s
+		phone.back = phoneButton("▦", "the whole rack", func() { phoneChoose(rackphone.ChoiceRack) })
+		s.Call("appendChild", phone.back)
+		// On the document, in the capture phase: the rack is not always
+		// inside the panel, and a control under the finger stops the
+		// touch going further.
+		for name, fn := range map[string]func(js.Value, []js.Value) any{
+			"touchstart": phoneTouchStart, "touchmove": phoneTouchMove, "touchend": phoneTouchEnd,
+		} {
+			dom.Doc.Call("addEventListener", name, js.FuncOf(fn), map[string]any{"capture": true, "passive": true})
+		}
+		dom.On(dom.Doc, "wheel", func(_ js.Value, args []js.Value) any {
+			if phone.on && args[0].Get("target").Call("closest", rackFrameSel).Truthy() {
+				phone.scroll += args[0].Get("deltaY").Float()
+				phonePlace()
+			}
+			return nil
+		})
+		phone.wired = true
+	}
+	if !phone.strip.Get("parentNode").Equal(dom.Body) {
+		dom.Body.Call("appendChild", phone.strip)
+	}
+	phone.strip.Get("style").Set("cssText", "position:fixed;left:0;overflow:hidden;background:#111;border-top:1px solid #333;"+
+		"z-index:calc(var(--z-panel) + 1);top:"+pxStr(a.Tabs.Y)+";width:"+pxStr(a.Tabs.W)+";height:"+pxStr(a.Tabs.H)+";")
+	phone.back.Get("style").Set("cssText", phoneButtonCSS+"right:4px;width:32px;")
+}
+
+// phoneButton is a strip button showing label that calls do.
+func phoneButton(label, title string, do func()) js.Value {
+	b := dom.Doc.Call("createElement", "button")
+	b.Set("textContent", label)
+	b.Set("title", title)
+	dom.On(b, "click", func(js.Value, []js.Value) any {
+		do()
+		return nil
+	})
+	return b
+}
+
+// phoneTabsLeft and phoneTabsRight are the room either side of the tabs:
+// a margin, and the ▦ button.
+const (
+	phoneTabsLeft  = 4
+	phoneTabsRight = 40
+)
+
+// phonePlace shows the current module: the frame scaled to make it as wide
+// as the screen, moved under the tabs and clipped to it, and the tabs
+// scrolled to it.
+func phonePlace() {
+	if !phone.on || !phone.strip.Truthy() {
+		return
+	}
+	f := rackFrame()
+	mods := phoneModules()
+	if !f.Truthy() || len(mods) == 0 {
+		return
+	}
+	phone.cur = rackphone.Step(phone.cur, len(mods), 0)
+	m := mods[phone.cur]
+	// The others hidden, not only clipped: the panel drawn in WebGL
+	// (panelgl) draws what is visible and knows nothing of the clip.
+	for i, o := range mods {
+		v := "hidden"
+		if i == phone.cur {
+			v = ""
+		}
+		if o.Get("style").Get("visibility").String() != v {
+			o.Get("style").Set("visibility", v)
+		}
+	}
+	a := rackphone.AreasOf(winW(), winH())
+	mx, my := offsetIn(m, f)
+	mw, mh := m.Get("offsetWidth").Float(), m.Get("offsetHeight").Float()
+	k := rackphone.Fit(mw, a.Module.W)
+	phone.scroll = max(0, min(phone.scroll, mh*k-a.Module.H))
+	fw, fh := f.Get("offsetWidth").Float(), f.Get("offsetHeight").Float()
+	top := my + phone.scroll/k
+	bottom := min(my+mh, top+a.Module.H/k)
+	st := f.Get("style")
+	st.Set("position", "fixed")
+	st.Set("touchAction", "none")
+	st.Set("left", "0")
+	st.Set("top", pxStr(a.Module.Y))
+	st.Set("width", pxStr(fw))
+	st.Set("transformOrigin", "0 0")
+	st.Set("transform", "translate("+fmtPx(-k*mx)+","+fmtPx(-k*top)+") scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
+	st.Set("clipPath", "inset("+fmtPx(top)+" "+fmtPx(fw-mx-mw)+" "+fmtPx(max(0, fh-bottom))+" "+fmtPx(mx)+")")
+	phoneTabs(mods, a)
+}
+
+// phoneTabs names the modules in the strip, the current one lit.
+func phoneTabs(mods []js.Value, a rackphone.Areas) {
+	for len(phone.tabs) < len(mods) {
+		i := len(phone.tabs)
+		b := phoneButton("", "", func() {
+			phone.cur, phone.scroll = i, 0
+			phonePlace()
+		})
+		phone.strip.Call("insertBefore", b, phone.back)
+		phone.tabs = append(phone.tabs, b)
+	}
+	w := a.Tabs.W - phoneTabsLeft - phoneTabsRight
+	for i, b := range phone.tabs {
+		if i >= len(mods) {
+			b.Get("style").Set("display", "none")
+			continue
+		}
+		x, tw := rackphone.TabsSpan(i, len(mods), phone.cur, w)
+		look := "background:#1b1f24;color:#ccc;"
+		if i == phone.cur {
+			look = "background:#2a3a4a;color:#fff;border-color:#6af;"
+		}
+		vis := ""
+		if x+tw <= 0 || x >= w {
+			vis = "display:none;"
+		}
+		// A tab part out of the strip is cut at its end.
+		x, tw = max(0, x), min(x+tw, w)-max(0, x)
+		title := strings.TrimSpace(mods[i].Call("querySelector", ".sect-hdr").Get("textContent").String())
+		if b.Get("textContent").String() != title {
+			b.Set("textContent", title)
+		}
+		b.Get("style").Set("cssText", phoneButtonCSS+look+vis+"left:"+pxStr(phoneTabsLeft+x+2)+";width:"+pxStr(tw-4)+";")
+	}
+}
+
+// offsetIn is where el's box is in frame f's, before f's transform: both
+// boxes as drawn, taken back through f's scale.
+func offsetIn(el, f js.Value) (x, y float64) {
+	fr, er := f.Call("getBoundingClientRect"), el.Call("getBoundingClientRect")
+	s := fr.Get("width").Float() / max(1, f.Get("offsetWidth").Float())
+	if s <= 0 {
+		s = 1
+	}
+	return (er.Get("left").Float() - fr.Get("left").Float()) / s, (er.Get("top").Float() - fr.Get("top").Float()) / s
+}
+
+func fmtPx(v float64) string { return strconv.FormatFloat(v, 'f', 2, 64) + "px" }
+
+// phoneControlSel is what a touch on is a control's, not the module's to
+// scroll.
+const phoneControlSel = "input,select,button,textarea,canvas,svg,[id$='stack'],.knob"
+
+// phoneSwipeNotSel is what takes a drag across itself: a touch that began
+// on one is no swipe.
+const phoneSwipeNotSel = "canvas,input,select,textarea"
+
+func phoneTouchStart(_ js.Value, args []js.Value) any {
+	if !phone.on {
+		return nil
+	}
+	t := args[0].Get("touches").Index(0)
+	phone.touchX, phone.touchY, phone.touchScroll = t.Get("clientX").Float(), t.Get("clientY").Float(), phone.scroll
+	target := args[0].Get("target")
+	if phone.touchIn = target.Call("closest", rackFrameSel).Truthy(); !phone.touchIn {
+		return nil
+	}
+	phone.touchFree = !target.Call("closest", phoneControlSel).Truthy()
+	phone.touchSwipe = !target.Call("closest", phoneSwipeNotSel).Truthy()
+	return nil
+}
+
+func phoneTouchMove(_ js.Value, args []js.Value) any {
+	if !phone.on || !phone.touchIn || !phone.touchFree {
+		return nil
+	}
+	t := args[0].Get("touches").Index(0)
+	dx, dy := t.Get("clientX").Float()-phone.touchX, t.Get("clientY").Float()-phone.touchY
+	if dy*dy > dx*dx {
+		phone.scroll = phone.touchScroll - dy
+		phonePlace()
+	}
+	return nil
+}
+
+func phoneTouchEnd(_ js.Value, args []js.Value) any {
+	if !phone.on || !phone.touchIn {
+		return nil
+	}
+	t := args[0].Get("changedTouches").Index(0)
+	dx, dy := t.Get("clientX").Float()-phone.touchX, t.Get("clientY").Float()-phone.touchY
+	if step := rackphone.Swipe(dx, dy); step != 0 && phone.touchSwipe {
+		phone.cur, phone.scroll = phone.cur+step, 0
+		phonePlace()
+	}
+	return nil
+}

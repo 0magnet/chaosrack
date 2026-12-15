@@ -172,6 +172,7 @@ func mountPanel() {
 	} else {
 		layout.applyDock(layout.readDockPref())
 	}
+	phoneInit()
 	// Initial panel visibility: ?panel= query param wins over the Go var
 	// so a shareable URL can invite users to open (or close) the panel.
 	// Hidden state leaves the picture, with the ▤ toggle invisible in the

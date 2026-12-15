@@ -20,6 +20,7 @@ func (f *chromeFixed) InfoShow(racktui.ManualPage)                          {}
 func (f *chromeFixed) InfoHide()                                            {}
 func (f *chromeFixed) EquationShow(l []EquationLine)                        { f.equations = append(f.equations, l) }
 func (f *chromeFixed) EquationHide()                                        {}
+func (f *chromeFixed) PhoneSet(float64)                                     {}
 func (f *chromeFixed) TipShow(Tip)                                          {}
 func (f *chromeFixed) Close()                                               {}
 
