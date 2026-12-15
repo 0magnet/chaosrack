@@ -6,6 +6,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"math"
 	"strconv"
 	"syscall/js"
@@ -215,190 +216,12 @@ func (r *rotationKnobs) update() {
 	}
 }
 
-var fragShaderCode = `#version 300 es
-	precision mediump float;
-	// The colormap, as a 256x1 texture. See palette_js.go for why a texture and
-	// not an array of stops.
-	uniform sampler2D uPalette;
-	uniform vec3 uBaseColor;
-	uniform vec3 uTopColor;
-	uniform vec3 uMidColor;
-	uniform float uMinZ;
-	uniform float uMaxZ;
-	uniform float uMinX;
-	uniform float uMaxX;
-	uniform float uMinY;
-	uniform float uMaxY;
-	uniform int uGradientSource;
-	uniform int uGradientColors;
-	uniform int uGradientReverse;
-	uniform float uDashDuty;
-	uniform float uDashCount;
-	uniform float uGradientFreq;
-	uniform float uGradientPhase;
-	// Where the colormap window starts. One more float against a fragment
-	// uniform budget palette_js.go already admits is over the guaranteed
-	// minimum — which is exactly why it is one float and not a second copy of
-	// uGradientFreq: the period this pairs with is the rainbow's, reused.
-	uniform float uPaletteShift;
-	uniform float uTrailHead;
-	// The depth partition. uSplitSide is 0 when there is none, which is the
-	// only state the rest of the app has ever produced, so nothing is discarded
-	// unless something asks for it: +1 keeps what is NEARER than the plane, -1
-	// keeps what is FARTHER.
-	uniform float uSplitZ;
-	uniform int uSplitSide;
-	in vec3 vPosition;
-	in float vAudioT;
-	in float vTrailT;
-	in float vDwell;
-	in float vViewZ;
-	out vec4 fragColor;
-
-	vec3 hsv2rgb(vec3 c) {
-		vec4 K = vec4(1.0, 2.0/3.0, 1.0/3.0, 3.0);
-		vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-		return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
-	}
-
-	void main(void) {
-		// The camera looks down -Z, so a point nearer the eye has the LARGER
-		// (less negative) view z. Discarding here rather than clipping keeps
-		// the two passes pixel-exact against each other: every fragment is
-		// evaluated by exactly one of them, so the seam is where the plane is
-		// and not where a triangle happened to be cut.
-		if (uSplitSide > 0 && vViewZ < uSplitZ) { discard; }
-		if (uSplitSide < 0 && vViewZ >= uSplitZ) { discard; }
-		// Points and a continuous line as two ends of one knob, rather than a
-		// switch between two draw modes. The trail parameter is already a ramp
-		// along the curve, so cutting it into uDashCount cycles and keeping
-		// uDashDuty of each gives a dashed line: duty 1 is the solid line
-		// unchanged, and as duty falls the dashes shorten toward the beads a
-		// POINTS draw would put at the same places. Everything in between —
-		// long dashes, short dashes, a dotted line — is a position on the way,
-		// which is the thing a mode switch cannot express.
-		//
-		// It is a discard rather than a second draw call so the dashes inherit
-		// the gradient, the dwell exposure and the split plane exactly as the
-		// solid line does; drawing points separately would mean a second set of
-		// answers to all three.
-		if (uDashDuty < 0.999) {
-			if (fract(vTrailT * uDashCount) > uDashDuty) { discard; }
-		}
-		// Coloring is a source × scheme product. uGradientSource picks what the
-		// gradient parameter t follows: 0=X, 1=Y, 2=Z (spatial), 3=trail age,
-		// 4=audio (the table above, filled per frame — a short-time spectrum
-		// along the trail where the trail is a time axis, one flat value
-		// everywhere else).
-		// uGradientColors picks the palette: 1=monochrome, 2=two-color,
-		// 3=three-color, 4=rainbow (HSV, animated via uGradientPhase).
-		float t;
-		if (uGradientSource == 0) {
-			t = clamp((vPosition.x - uMinX) / max(uMaxX - uMinX, 0.001), 0.0, 1.0);
-		} else if (uGradientSource == 1) {
-			t = clamp((vPosition.y - uMinY) / max(uMaxY - uMinY, 0.001), 0.0, 1.0);
-		} else if (uGradientSource == 2) {
-			t = clamp((vPosition.z - uMinZ) / max(uMaxZ - uMinZ, 0.001), 0.0, 1.0);
-		} else if (uGradientSource >= 4 && uGradientSource != 5) {
-			// Both audio sources arrive through the same trail table; which
-			// quantity filled it was decided on the CPU side.
-			t = vAudioT;
-		} else {
-			// Ring-trail mode: age relative to the beam head (uTrailHead=0 in
-			// scan mode makes this exactly t = vTrailT). Left as the else so an
-			// unexpected source still lands on a sensible one.
-			t = vTrailT - uTrailHead;
-			if (t < 0.0) { t += 1.0; }
-		}
-		if (uGradientReverse == 1) t = 1.0 - t;
-		vec3 color;
-		if (uGradientColors == 1) {
-			color = uBaseColor;
-		} else if (uGradientColors == 3) {
-			if (t < 0.5) {
-				color = mix(uBaseColor, uMidColor, t * 2.0);
-			} else {
-				color = mix(uMidColor, uTopColor, (t - 0.5) * 2.0);
-			}
-		} else if (uGradientColors >= 5) {
-			// A spectrogram colormap, sampled at the same t every other palette
-			// uses — so switching between them changes the color language and
-			// not what the color is saying — but through a WINDOW onto the map.
-			// uGradientFreq (the period knob, shared with the rainbow) is how
-			// many times the map is crossed across the figure; uPaletteShift is
-			// where that crossing starts. At their defaults, 1 and 0, pt is t
-			// and the fold below is the identity on it, so an untouched view is
-			// the picture it was.
-			float pt = t * uGradientFreq + uPaletteShift;
-			// The fold, and it is a REFLECTION rather than a wrap. Hue is a
-			// circle so fract() joins its ends invisibly; a colormap is a line
-			// whose ends are different colors, and joining them draws a hard
-			// seam across the figure — one that MOVES once the shift is
-			// modulated, which is the most conspicuous thing on the screen and
-			// hides the sweep it is supposed to be showing. Clamping has no
-			// seam and no sweep either: the audio features are non-negative, so
-			// a routed shift spends most of its travel pinned at an end with
-			// every fragment the same color. Turning back at each end keeps the
-			// color field continuous and the sweep alive at any depth. See
-			// pkg/colormap; Fold there is this same expression,
-			// and its test is what holds the two together.
-			pt = abs(pt - 2.0 * floor(pt * 0.5 + 0.5));
-			color = texture(uPalette, vec2(pt, 0.5)).rgb;
-		} else if (uGradientColors == 4) {
-			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase, 1.0, 1.0));
-		} else {
-			color = mix(uBaseColor, uTopColor, t);
-		}
-		// Beam-dwell exposure: a real CRT trace is bright where the beam
-		// lingers and dim where it sweeps fast. vDwell is 1.0 at the trail's
-		// mean speed (and for geometry, which disables the attribute).
-		fragColor = vec4(color * vDwell, 1.0);
-	}
-`
-
-var vertShaderCode = `#version 300 es
-	in vec3 position;
-	in float aTrailT;
-	in float aDwell;
-	uniform mat4 Pmatrix;
-	uniform mat4 Vmatrix;
-	uniform mat4 Mmatrix;
-	uniform float uPointSize;
-	// Depth cueing, for a swarm of points: with tens of thousands of dots, a
-	// flat projection smears a 3-D figure into one cloud, and making the
-	// nearer points larger and brighter is enough to separate front from
-	// back. uDepthCue is how much (0, the default, changes nothing), and
-	// uDepthExtent the figure's half-size, which depth is measured against.
-	uniform float uDepthCue;
-	uniform float uDepthExtent;
-	// The audio gradient table, read HERE rather than in the fragment shader:
-	// one lookup per vertex instead of one per fragment, and the varying
-	// interpolates between the stops for free.
-	uniform float uAudioLUT[32];
-	out vec3 vPosition;
-	out float vTrailT;
-	out float vDwell;
-	out float vViewZ;
-	out float vAudioT;
-	void main(void) {
-		// The view-space position is computed on its own so the fragment stage
-		// can be told how far from the camera it is. Projected depth would not
-		// do: it is non-linear and clip-space, and the partition has to be a
-		// plane at a stated distance in front of the eye.
-		vec4 viewPos = Vmatrix * Mmatrix * vec4(position, 1.0);
-		vViewZ = viewPos.z;
-		gl_Position = Pmatrix * viewPos;
-		// 1 at the figure's nearest, 0 at its farthest. The vertices are
-		// centered, so the figure's center is the model origin.
-		vec4 center = Vmatrix * Mmatrix * vec4(0.0, 0.0, 0.0, 1.0);
-		float nearness = clamp((viewPos.z - center.z) / max(uDepthExtent, 1e-6), -1.0, 1.0) * 0.5 + 0.5;
-		gl_PointSize = uPointSize * mix(1.0, 0.5 + nearness, uDepthCue);
-		vPosition = position;
-		vTrailT = aTrailT;
-		vDwell = aDwell * mix(1.0, 0.25 + 0.75 * nearness, uDepthCue);
-		vAudioT = uAudioLUT[int(clamp(aTrailT, 0.0, 1.0) * 31.0 + 0.5)];
-	}
-`
+// The trace program is pkg/linedraw's, the source every front end draws a
+// line with.
+var (
+	fragShaderCode = linedraw.FragmentShader
+	vertShaderCode = linedraw.VertexShader
+)
 
 func (r *renderer) setupShaders() {
 	vertShader := glctx.GL.Call("createShader", glctx.Types.VertexShader)
