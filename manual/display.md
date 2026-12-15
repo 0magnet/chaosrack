@@ -272,7 +272,12 @@ The module's switches are buttons on the P-units they concern.
 
 - <!-- key: trio.persist-fade=0 --> M (PERSIST): model — keep the traced lines in the model's coordinates, fading over the knob's seconds. Turns TRAIL's + off.
 - <!-- key: trio.persist-fade=1 --> S (PERSIST): sweep — with M on, the rotation knobs and auto-rotate turn the model inside what is kept, so the kept lines are what it swept through: a torus turning about one axis becomes a solid. A drag turns the view of all of it. Off, the rotation turns the view as always.
-- <!-- key: trio.persist-fade=2 --> E (PERSIST): export — what is kept, as an STL to print and an OBJ. When the sweep turned the model a full turn about one axis (S on, auto-rotate or one rotation knob), the export is that surface of revolution, closed so it prints: the figure's profile against the axis, revolved, so a chestahedron turning becomes a bell. Anything else, an attractor or a sweep about more than one axis, is the kept lines as thin six-sided prisms (at most 10000 lines, radius 0.4% of the figure's size), or its points as small octahedra. The STL is fitted to 100 mm across; the OBJ is in the model's own units and holds the kept lines too. The page downloads both; a native rack saves them in its working directory, beside its recordings, and the Record module's log says where.
+- <!-- key: trio.persist-fade=2 --> E (PERSIST): export — what is kept, as an STL to print and an OBJ.
+  When the sweep turned the model a full turn about one axis (S on, auto-rotate or one rotation knob), the export is that surface of revolution, closed so it prints.
+  It is the figure's profile against the axis, revolved, so a chestahedron turning becomes a bell.
+  Anything else, an attractor or a sweep about more than one axis, is the kept lines as thin six-sided prisms (at most 10000 lines, radius 0.4% of the figure's size), or its points as small octahedra.
+  The STL is fitted to 100 mm across; the OBJ is in the model's own units and holds the kept lines too.
+  The page downloads both; a native rack saves them in its working directory, beside its recordings, and the Record module's log says where.
 - <!-- key: trio.bg-visual=0 --> F (BEHIND): fill — the Spectrogram or FVF model drawn as the whole screen, face-on, instead of on a plane that turns.
   Only those two models;
   a spectrogram behind another model always fills.
