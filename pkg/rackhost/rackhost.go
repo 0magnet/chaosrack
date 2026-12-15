@@ -143,6 +143,8 @@ type Rack struct {
 	waterEnv envFollower
 	// shaders is the Shader model's sound, clock and loaded file (shader.go).
 	shaders shaderView
+	// cam is CAM's camera (camera.go).
+	cam camFeed
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim
@@ -1008,6 +1010,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	// The routed knobs' values this frame, before anything reads them.
 	r.modulate(key)
+	r.camSync()
 	on := r.value("power-sw") != "0"
 	auto := r.value("auto-rotate") != "0"
 	tbc := r.value("tbc-sw") != "0"

@@ -214,7 +214,7 @@ func (r *Rack) needCapture() {
 		case source == captureMic:
 			// Refused, or no microphone: MIC goes back off and says why.
 			s.mic.on, s.mic.err = false, fmt.Errorf("the microphone: %w", err)
-			r.valueQuiet(micSwitch, "0")
+			r.switchOffQuiet(micSwitch)
 		default:
 			c.stop, c.loopback = func() {}, true
 		}

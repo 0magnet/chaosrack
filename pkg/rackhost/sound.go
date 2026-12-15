@@ -345,11 +345,15 @@ func (r *Rack) SetSpeaker(sp Speaker) {
 	s.tell()
 }
 
-// SoundErr is why the rack cannot be heard, when it cannot.
+// SoundErr is why the rack cannot be heard, when it cannot, or why its
+// camera or microphone went back off.
 func (r *Rack) SoundErr() error {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := r.camErr(); s.err == nil && err != nil {
+		return err
+	}
 	if s.err == nil && s.mic.err != nil {
 		return s.mic.err
 	}

@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/shader"
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // Frame is one picture of the model.
@@ -109,6 +110,8 @@ type Shader struct {
 	// Failed is told why Program cannot be drawn, or nil once it is, on the
 	// GPU's goroutine.
 	Failed func(error)
+	// Camera is the camera's newest frame, nil while CAM is off.
+	Camera *videoin.Frame
 }
 
 // ModelPersist is model persistence (pkg/linedraw Ring): lines kept in the

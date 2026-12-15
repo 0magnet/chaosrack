@@ -5,6 +5,7 @@ package attractor
 import (
 	"context"
 	"fmt"
+	"image"
 	"math"
 	"path"
 	"sort"
@@ -450,7 +451,16 @@ func (m *shaderModel) draw() {
 	if m.gl == nil {
 		m.gl = shaderdraw.NewWebGL(glctx.GL)
 		m.drawer = shaderdraw.New(m.gl)
+		m.drawer.Camera = func() (any, image.Point, bool) {
+			if !cam.tex.Truthy() || cam.texAt != frameNowMs {
+				return nil, image.Point{}, false
+			}
+			w, h := cam.size()
+			return cam.tex, image.Pt(w, h), true
+		}
 	}
+	// Filled before the drawer binds anything, as filling binds it.
+	cam.texture()
 	m.drawnAt = frameNowMs
 	m.gl.Begin()
 	defer m.gl.End()

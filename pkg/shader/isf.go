@@ -184,8 +184,8 @@ func headerControls(h *isfHeader, notes *[]string) ([]Control, []Binding) {
 			numbers(in.Max, c.PointMax[:])
 			numbers(in.Default, c.Point[:])
 		case "image":
-			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureHistory, Channel: -1})
-			*notes = append(*notes, fmt.Sprintf("image input %q shows the rack's spectrum history", in.Name))
+			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureCamera, Fallback: TextureHistory, Channel: -1})
+			*notes = append(*notes, fmt.Sprintf("image input %q shows the camera while CAM is on, and the rack's spectrum history while it is off", in.Name))
 			continue
 		case "audio":
 			bs = append(bs, Binding{Uniform: UniformName(in.Name), Texture: TextureWave, Channel: -1})

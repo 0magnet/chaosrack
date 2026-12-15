@@ -182,7 +182,8 @@ vec3 _dichrome(vec3 c, vec3 dark, vec3 light) { return mix(dark, light, _luminan
 vec4 _dichrome(vec4 c, vec3 dark, vec3 light) { return vec4(_dichrome(c.rgb, dark, light), c.a); }
 #define _diChrome _dichrome
 
-// Media: the rack loads none, so syn_Media is black and these give black.
+// Media: syn_Media is the camera while CAM is on (rackCamera), and black
+// while it is off.
 
 vec2 _correctMediaCoords(vec2 uv) {
 	vec2 ms = vec2(textureSize(syn_Media, 0));
@@ -199,7 +200,7 @@ vec4 _loadMedia() { return _loadMedia(vec2(0.0)); }
 vec4 _textureMediaAsMask(vec2 uv) { return vec4(step(0.5, _luminance(_textureMedia(uv)))); }
 vec4 _loadMediaAsMask(vec2 off) { return _textureMediaAsMask(gl_FragCoord.xy / rackResolution + off); }
 vec4 _loadMediaAsMask() { return _loadMediaAsMask(vec2(0.0)); }
-bool _isMediaActive() { return false; }
+bool _isMediaActive() { return rackCameraOn > 0.5; }
 
 // Multipass
 

@@ -96,6 +96,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
 - [Physical dimensions](#physical-dimensions)
 - [Solid models (STL)](#solid-models-stl)
 - [Recording](#recording)
+- [Camera](#camera)
 - [Synesthesia scenes](#synesthesia-scenes)
 - [Gallery](#gallery)
 - [Audio](#audio-1)
@@ -3203,6 +3204,14 @@ GPU with no window, in the Gio build on Linux.
 straight to a v4l2loopback camera on Linux. The page cannot.
 [docs/video-out.md](docs/video-out.md) has the setup.
 
+## Camera
+
+CAM, on the Console, reads a camera: the browser's on the page, a V4L2
+device or a video file natively (`--camera`). It is off until turned on.
+BEHIND = camera draws it behind the model, and shaders read it as
+`syn_Media`, ISF image inputs and Shadertoy's webcam. Android does not read
+a camera yet. [docs/camera.md](docs/camera.md) has the details.
+
 ## Synesthesia scenes
 
 The Shader model plays Synesthesia scenes (SSF): a folder holding
@@ -3227,8 +3236,10 @@ What works:
   with no DOM or network) and in goja, a JavaScript engine in Go, in the
   native window.
 
-Not supported: `syn_Media` and the media functions, which read black, as
-the rack loads no picture or video; `IMAGES` and `CUBEMAPS`; `#include` of
+`syn_Media` and the media functions read the camera while CAM is on
+([docs/camera.md](docs/camera.md)), and black while it is off.
+
+Not supported: `IMAGES` and `CUBEMAPS`; `#include` of
 lygia or hg_sdf; song transitions; a function returning a `sampler2D`.
 Desktop GLSL's quiet int to float conversions are written in, so most
 scenes compile as they are. [docs/shaders.md](docs/shaders.md#synesthesia-scenes)

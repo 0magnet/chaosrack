@@ -155,13 +155,16 @@ maps to one uniform here or a short expression of one.
 | `soundLevelTrail` | sampler2D | 256 by 1, the last 256 frames, newest at x 0: red the level, green bass, blue mid, alpha high | `syn_LevelTrail` |
 | `soundHistory` | sampler2D | 256 by 128: the juiced spectrum over the last 128 frames, newest at the top (y 1) | — |
 | `rackLastFrame` | sampler2D | the last frame this shader drew, for feedback | `syn_FinalPass` |
+| `rackCamera` | sampler2D | the camera while CAM is on ([camera.md](camera.md)), row 0 its bottom; black while it is off | `syn_Media` |
+| `rackCameraOn` | float | 1 while CAM shows the camera, 0 while it is off | `syn_MediaType` |
 
 The four bands are the listener's eight grouped in pairs. Each band's level
 is measured against its own recent peak, so a quiet band still swings from 0
 to 1. `soundSpectrum`'s green is what Synesthesia calls juiced: log
 frequency from 30 Hz, smoothed, with the highs lifted so a mix reads level
-across. Synesthesia's `syn_Media`, a picture or video the user picks, is not
-given; a scene's coordinate helpers (`_uv`, `_uvc`, `_mouse` and the rest)
+across. Synesthesia's `syn_Media`, a picture or video the user picks, is the
+camera while CAM is on. A scene's coordinate helpers (`_uv`, `_uvc`,
+`_mouse` and the rest)
 come from `gl_FragCoord`, `rackResolution` and `rackMouse`, as
 [Synesthesia scenes](#synesthesia-scenes) shows.
 
@@ -188,9 +191,9 @@ An ISF file (`.fs`) loads as it is. The importer:
 - gives `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `PASSINDEX`, `DATE`
   and `isf_FragNormCoord` (and `vv_FragNormCoord`);
 - maps inputs: `audio` to the waveform, a 512 by 1 texture,
-  `audioFFT` to `soundSpectrum`, and `image` inputs
-  and `IMPORTED` images to `soundHistory`, as the rack has no pictures to
-  load yet.
+  `audioFFT` to `soundSpectrum`, `image` inputs to the camera while CAM is
+  on ([camera.md](camera.md)) and to `soundHistory` while it is off, and
+  `IMPORTED` images to `soundHistory`, as the rack loads no pictures.
 - renames what the shader calls by a name GLSL ES 3.00 takes: its own
   `round`, `texture` or `sign(a, b, c)` (only at the calls with its own
   count of arguments, so the built-in `sign(x)` stays), and an input or a
@@ -234,8 +237,9 @@ Shadertoy's JSON export (the API's `Shader` object, or an array of them)
 brings the passes too: Common, Buffer A to D and Image. Buffers are
 persistent and float, as on Shadertoy, and each `iChannel` reads what the
 export names: a buffer, the music or microphone (the rack's sound), or, for
-pictures the rack does not load, the spectrum history. The keyboard, cube
-maps, volumes, video and webcam read black. Cube A and Sound passes are not
+pictures the rack does not load, the spectrum history. Video and webcam
+read the camera while CAM is on and black while it is off. The keyboard,
+cube maps and volumes read black. Cube A and Sound passes are not
 drawn. `info` lists each of these.
 
 Files written for the VS Code Shadertoy extension load too: its
@@ -282,13 +286,13 @@ Every `syn_` uniform maps to the rack's own (the table above), and:
 | `syn_FinalPass` | `rackLastFrame` |
 | `syn_Spectrum`, `syn_LevelTrail` | `soundSpectrum`, `soundLevelTrail`; `texture(syn_Spectrum, x)` with a float reads row 0 |
 | `syn_BPMSin`…`syn_BPMTri8` | `beatSin` and `beatTri`, one component each |
-| `syn_Media`, `syn_MediaType` | black, and 0: the rack loads no picture or video |
+| `syn_Media`, `syn_MediaType` | `rackCamera` and `rackCameraOn`: the camera while CAM is on, black and 0 while it is off |
 
 Every function of SSF's library (`_rotate`, `_palette`, `_noise`, `_fbm`,
 the `_hash` family, `_hsv2rgb`, `_edgeDetect` and the rest) is written
 again from its description in `pkg/shader/ssflib.glsl`. Those for the media
-read black and `_isMediaActive()` is false. Older names some scenes still
-use (`syn_UserImage`, `_loadUserImage`, `_invertImage`, `_exists`) are given
+read the camera, and `_isMediaActive()` is true while CAM is on. Older
+names some scenes still use (`syn_UserImage`, `_loadUserImage`, `_invertImage`, `_exists`) are given
 too.
 
 Synesthesia compiles desktop GLSL, which turns an int into a float where
@@ -354,9 +358,10 @@ on the Gio window's status line; the shader keeps drawing.
 
 ### What is not supported
 
-- `syn_Media` and the media functions: black. `IMAGES` read the spectrum
-  history, as ISF's images do, and `CUBEMAPS` are not loaded, so a scene
-  reading one does not compile.
+- `syn_Media` is only ever the camera: the rack loads no picture or video
+  file for it.
+- `IMAGES` read the spectrum history, and `CUBEMAPS` are not loaded, so a
+  scene reading one does not compile.
 - `#include` of lygia, hg_sdf or the user's library: not read, and named.
 - `HARD_TRANSITIONS` and `SMOOTH_TRANSITIONS`: the uniforms hold their first
   values, as the rack hears no song change.

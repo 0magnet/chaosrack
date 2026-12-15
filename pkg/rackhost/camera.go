@@ -1,0 +1,137 @@
+package rackhost
+
+import (
+	"errors"
+	"fmt"
+	"image"
+	"runtime"
+	"sync"
+
+	"github.com/0magnet/chaosrack/pkg/videoin"
+)
+
+// The camera natively (docs/camera.md): CAM opens the device or the file
+// CameraSet named (pkg/videoin), and the rack reads its newest frame as a
+// picture, behind the model and in a shader, as the page reads its video.
+
+// CameraSwitch is CAM, on the Console.
+const CameraSwitch = "cam-sw"
+
+// camFeed is CAM's camera and what was last read off it.
+type camFeed struct {
+	mu   sync.Mutex
+	spec string // the camera CAM opens: a device or a file, "" the default
+	src  videoin.Source
+	on   bool
+	err  error
+	// behind is BEHIND's last picture, kept while the frame and the size
+	// are the same.
+	behind    *image.RGBA
+	behindSeq uint64
+}
+
+// errCamAndroid is CAM's answer on Android, which this round leaves out.
+var errCamAndroid = errors.New("the camera: not read on Android yet; CAM is off again")
+
+// CameraSet names the camera CAM opens: a V4L2 device (/dev/videoN), a
+// y4m file, a picture, or another video file through ffmpeg. "" is the
+// default device. A camera open already is opened again on the new one.
+func (r *Rack) CameraSet(spec string) {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if spec == c.spec {
+		return
+	}
+	c.spec = spec
+	c.closeLocked()
+}
+
+// closeLocked lets the camera go. Called with c.mu held.
+func (c *camFeed) closeLocked() {
+	if c.src != nil {
+		c.src.Close() //nolint:errcheck,gosec // let go; nothing to say about it
+	}
+	c.src, c.on, c.behind = nil, false, nil
+}
+
+// camSync opens or closes the camera as CAM says, and puts CAM back off
+// with the reason when it cannot open or it stops. Called with r.mu held,
+// once a frame.
+func (r *Rack) camSync() {
+	want := r.number(CameraSwitch) > 0.5
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !want {
+		if c.on {
+			c.closeLocked()
+		}
+		return
+	}
+	if c.on {
+		if err := c.src.Err(); err != nil {
+			c.closeLocked()
+			c.err = fmt.Errorf("the camera stopped: %w; CAM is off again", err)
+			r.switchOffQuiet(CameraSwitch)
+		}
+		return
+	}
+	if runtime.GOOS == "android" {
+		c.err = errCamAndroid
+		r.switchOffQuiet(CameraSwitch)
+		return
+	}
+	src, err := videoin.Open(c.spec)
+	if err != nil {
+		c.err = fmt.Errorf("the camera: %w; CAM is off again", err)
+		r.switchOffQuiet(CameraSwitch)
+		return
+	}
+	c.src, c.on, c.err = src, true, nil
+}
+
+// camErr is why CAM went back off, nil while it has not.
+func (r *Rack) camErr() error {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.err
+}
+
+// camFrame is the camera's newest frame, nil while CAM is off or before
+// the first.
+func (r *Rack) camFrame() *videoin.Frame {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.on {
+		return nil
+	}
+	return c.src.Frame()
+}
+
+// camBehind is BEHIND's camera: the newest frame cut to w by h's shape and
+// filling it, nil while there is none.
+func (r *Rack) camBehind(w, h int) *image.RGBA {
+	f := r.camFrame()
+	if f == nil || w <= 0 || h <= 0 {
+		return nil
+	}
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.behind != nil && c.behindSeq == f.Seq && c.behind.Rect.Dx() == w && c.behind.Rect.Dy() == h {
+		return c.behind
+	}
+	c.behind, c.behindSeq = videoin.Cover(f, w, h), f.Seq
+	return c.behind
+}
+
+// CameraClose lets the camera go, for a front end closing the rack.
+func (r *Rack) CameraClose() {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.closeLocked()
+}

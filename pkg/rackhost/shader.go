@@ -164,6 +164,7 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	}
 	return &sceneframe.Shader{
 		Program: p, Frame: f, Fade: r.shaderKnob("shader-mix", 1),
+		Camera: r.camFrame(),
 		Failed: func(err error) {
 			v.mu.Lock()
 			v.failed = err

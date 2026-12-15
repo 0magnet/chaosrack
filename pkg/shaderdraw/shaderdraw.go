@@ -118,6 +118,12 @@ type Drawer struct {
 	black any
 
 	snd sound
+	cam cameraTexture
+
+	// Camera, when set, is the camera as a texture of the front end's own
+	// and its size, false while there is none: the page's video. Without
+	// it, the frame given to CameraSet.
+	Camera func() (tex any, size image.Point, ok bool)
 
 	// Flip shows the frame upside down: for a front end whose texture
 	// rows start at the top, as Gio's do.
@@ -197,6 +203,7 @@ func (d *Drawer) Close() {
 		d.copy = nil
 	}
 	d.snd.release(d.gl)
+	d.cam.release(d.gl)
 }
 
 func (d *Drawer) targetDelete(t *target) {
@@ -232,6 +239,7 @@ func (d *Drawer) Draw(f *shader.Frame, out any, w, h int, fade float64) error {
 	}
 	gl := d.gl
 	d.snd.upload(gl, f.Sound)
+	_, _, f.CameraOn = d.cameraOf()
 	size := image.Pt(w, h)
 	for i := range d.final {
 		if fresh, err := d.targetEnsure(&d.final[i], size, false); err != nil {
@@ -456,6 +464,13 @@ func (d *Drawer) textureOf(b shader.Binding) (any, image.Point) {
 	case shader.TextureLastFrame:
 		if t := d.final[d.cur]; t.tex != nil {
 			return t.tex, t.size
+		}
+	case shader.TextureCamera:
+		if t, sz, ok := d.cameraOf(); ok {
+			return t, sz
+		}
+		if b.Fallback != shader.TextureCamera {
+			return d.textureOf(shader.Binding{Texture: b.Fallback})
 		}
 	default:
 		if t, sz := d.snd.texture(b.Texture); t != nil {

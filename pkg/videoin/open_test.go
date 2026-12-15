@@ -1,0 +1,58 @@
+//go:build !js
+
+package videoin
+
+import (
+	"image"
+	"image/png"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestOpenPlaysAY4MFileAndLoops(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "two.y4m")
+	if err := os.WriteFile(path, y4mBytes(16, 8, 2), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	src, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer src.Close() //nolint:errcheck // a test
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if f := src.Frame(); f != nil && f.Seq >= 4 {
+			return // past the end and round again
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("frames %v, err %v", src.Frame(), src.Err())
+}
+
+func TestOpenReadsAStill(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "still.png")
+	m := image.NewRGBA(image.Rect(0, 0, 1280, 960))
+	f, err := os.Create(path) //nolint:gosec // the test's own temporary file
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(f, m); err != nil {
+		t.Fatal(err)
+	}
+	f.Close() //nolint:errcheck,gosec // written
+	src, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fr := src.Frame(); fr == nil || fr.W != 640 || fr.H != 480 {
+		t.Fatalf("frame %+v", fr)
+	}
+}
+
+func TestOpenAMissingDevice(t *testing.T) {
+	if _, err := Open("/dev/video-none"); err == nil {
+		t.Fatal("no error for a device that is not there")
+	}
+}

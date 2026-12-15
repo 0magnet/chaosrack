@@ -71,6 +71,8 @@ func renderBackgroundVisual(nowMs float64) {
 		drawTermAnimBackground()
 	case "shader":
 		shd.draw()
+	case "camera":
+		cam.drawBehind()
 	}
 }
 

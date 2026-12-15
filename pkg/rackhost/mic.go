@@ -74,16 +74,16 @@ func (r *Rack) micAnswer(granted bool) {
 	s.mic.asking = false
 	if !granted {
 		s.mic = micState{err: errMicRefused}
-		r.valueQuiet(micSwitch, "0")
+		r.switchOffQuiet(micSwitch)
 	}
 	s.capt.close()
 	s.capt.err = nil
 }
 
-// valueQuiet sets control id's value with none of what a hand setting it
+// switchOffQuiet puts switch id off with none of what a hand setting it
 // does: for the rack putting a switch back. Called with r.mu held.
-func (r *Rack) valueQuiet(id, v string) {
+func (r *Rack) switchOffQuiet(id string) {
 	if i, ok := r.byID[id]; ok {
-		r.ctls[i].Value = v
+		r.ctls[i].Value = "0"
 	}
 }

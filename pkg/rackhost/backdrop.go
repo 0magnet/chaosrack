@@ -9,9 +9,10 @@ import (
 
 // The Layers module's BEHIND, natively: a second picture filling the scene
 // behind an ordinary model — the spectrogram, the XY scope, the Terminal,
-// the animation or the desk — so the model floats over it, as the page
-// paints its backdrop before the model (backdrop_js.go). Water, which the
-// page draws through the finished frame rather than behind it, is not here.
+// the animation, the desk or the camera — so the model floats over it, as
+// the page paints its backdrop before the model (backdrop_js.go). Water,
+// which the page draws through the finished frame rather than behind it, is
+// not here.
 
 // backdrop is the picture behind model key, w by h, or nil: none chosen, the
 // rack off, or a model that fills the scene itself. Called with r.mu held.
@@ -43,6 +44,8 @@ func (r *Rack) backdrop(key string, on bool, w, h int) *image.RGBA {
 		if qs := r.desk.quads("flat"); len(qs) > 0 {
 			return drawQuads(qs, rasterview.View{Scale: 0.85, PixelAspect: 1}, w, h)
 		}
+	case "camera":
+		return r.camBehind(w, h)
 	}
 	return nil
 }

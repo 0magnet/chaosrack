@@ -44,6 +44,10 @@ func TabRack(ctx context.Context) (bool, error) {
 		ts.Close()
 		return true, err
 	}
+	if err := cameraStart(r); err != nil {
+		ts.Close()
+		return true, err
+	}
 	if err := controlsStart(r); err != nil {
 		ts.Close()
 		return true, err
@@ -53,6 +57,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	// switched on, and is silent again when it stops.
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
+	defer r.CameraClose()
 	r.SetSpeaker(sp)
 	// The page draws its model on black; the terminal panel's near-black
 	// is for a terminal's cells.

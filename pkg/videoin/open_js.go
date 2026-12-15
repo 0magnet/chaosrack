@@ -1,0 +1,11 @@
+//go:build js
+
+package videoin
+
+import "errors"
+
+// Open has no camera to open in the browser's Gio rack: the page reads its
+// camera itself (pkg/attractor).
+func Open(string) (Source, error) {
+	return nil, errors.New("not read by the Gio rack in a browser; the page's own rack reads it")
+}

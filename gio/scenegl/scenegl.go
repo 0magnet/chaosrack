@@ -540,6 +540,7 @@ func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, sz image.
 	l.sgl.f = f
 	l.pic.ensure(f, sz)
 	l.sgl.out = l.pic
+	l.shader.CameraSet(s.Camera)
 	tell := func(err error) {
 		if s.Failed != nil {
 			s.Failed(err)

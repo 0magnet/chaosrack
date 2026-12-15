@@ -119,10 +119,11 @@ const (
 	TextureHistory                   // 256 by 128, the spectrum over the last frames, newest at the top
 	TextureLevelTrail                // 256 by 1, the levels over the last frames, newest at x 0
 	TextureLastFrame                 // the last frame the shader drew
+	TextureCamera                    // the camera, Binding.Fallback while there is none
 )
 
 func (t Texture) String() string {
-	return [...]string{"black", "buffer", "sound", "wave", "spectrum", "history", "level trail", "last frame"}[t]
+	return [...]string{"black", "buffer", "sound", "wave", "spectrum", "history", "level trail", "last frame", "camera"}[t]
 }
 
 // FixedBindings are the samplers Prelude declares for every shader and
@@ -133,6 +134,7 @@ var FixedBindings = []Binding{
 	{Uniform: "soundLevelTrail", Texture: TextureLevelTrail, Channel: -1},
 	{Uniform: "soundHistory", Texture: TextureHistory, Channel: -1},
 	{Uniform: "rackLastFrame", Texture: TextureLastFrame, Channel: -1},
+	{Uniform: "rackCamera", Texture: TextureCamera, Channel: -1},
 }
 
 // Binding binds a sampler uniform to a texture.
@@ -140,6 +142,8 @@ type Binding struct {
 	Uniform string
 	Texture Texture
 	Buffer  string // the buffer, for TextureBuffer
+	// Fallback is what TextureCamera reads while there is no camera.
+	Fallback Texture
 	// Channel, 0 to 3, is the iChannelResolution entry a Shadertoy
 	// channel reports its size in, and -1 for any other sampler.
 	Channel int

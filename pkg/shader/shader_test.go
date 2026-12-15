@@ -113,7 +113,7 @@ func TestParseISF(t *testing.T) {
 	for _, bd := range p.Passes[0].Bindings {
 		tex[bd.Uniform] = bd.Texture
 	}
-	if tex["inputImage"] != TextureHistory || tex["wave"] != TextureWave || tex["fft"] != TextureSpectrum || tex["small"] != TextureBuffer {
+	if tex["inputImage"] != TextureCamera || tex["wave"] != TextureWave || tex["fft"] != TextureSpectrum || tex["small"] != TextureBuffer {
 		t.Errorf("bindings %v", tex)
 	}
 	if len(p.Notes) == 0 {

@@ -88,6 +88,7 @@ func (c *Canvas) paint(s *sceneframe.Shader, w, h int) (*image.RGBA, error) {
 	}
 	defer gl.outDelete(tex, fb)
 	gl.out = fb
+	c.draw.CameraSet(s.Camera)
 	if err := c.draw.Draw(&s.Frame, nil, w, h, s.Fade); err != nil {
 		return nil, err
 	}

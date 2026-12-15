@@ -49,6 +49,8 @@ type Frame struct {
 	Sound           *Sound
 	// Values are the controls' values, by the program's Controls.
 	Values []Value
+	// CameraOn is whether the camera is there to read (rackCamera).
+	CameraOn bool
 	// Extras are the extras' values, by the program's Extras; one past
 	// its end keeps its default.
 	Extras [][4]float32
@@ -125,6 +127,11 @@ func (f *Frame) FloatUniforms(each func(name string, v float64)) {
 	each("beatOn", s.BeatOn)
 	each("beatToggle", s.BeatToggle)
 	each("beatRandom", s.BeatRandom)
+	if f.CameraOn {
+		each("rackCameraOn", 1)
+	} else {
+		each("rackCameraOn", 0)
+	}
 }
 
 func floor(x float64) float64 {

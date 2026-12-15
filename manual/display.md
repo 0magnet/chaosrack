@@ -31,6 +31,7 @@ Backdrop — what is drawn behind the model
 - <!-- key: bg-visual=termanim --> animation — a terminal animation plays behind the model
 - <!-- key: bg-visual=desk --> desk — the whole 3-D desktop, windows and all, behind the model
 - <!-- key: bg-visual=shader --> shader — the Shader model's shader, on its own knobs, behind the model
+- <!-- key: bg-visual=camera --> camera — the camera (Console, Video, CAM), cut to the canvas's shape and filling it, behind the model
 - <!-- key: bg-visual=water --> water (lens) — the exception: water is drawn THROUGH the finished frame rather than behind it; drag on the canvas to make waves
 
 ### Skin

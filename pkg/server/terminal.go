@@ -102,6 +102,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
 	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json), or a Synesthesia scene's folder or .zip, for the Shader model to start on; docs/shaders.md")
+	fs.Var(&rackCamera, "camera", "the camera CAM opens, and CAM on: a V4L2 device such as /dev/video0 (Linux), a y4m file, a picture, or another video file through ffmpeg; docs/camera.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
 	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), or a V4L2 loopback device such as /dev/video10 on Linux (docs/video-out.md)")
@@ -145,6 +146,9 @@ func Panel(ctx context.Context) error {
 		if err := videoOutStart(r); err != nil {
 			return err
 		}
+		if err := cameraStart(r); err != nil {
+			return err
+		}
 		if err := controlsStart(r); err != nil {
 			return err
 		}
@@ -154,6 +158,7 @@ func Panel(ctx context.Context) error {
 		sp := hostaudio.New(r.Fill, r.SampleRate())
 		defer sp.Close()
 		r.SetSpeaker(sp)
+		defer r.CameraClose()
 		return racktui.Run(ctx, r)
 	}
 	if tuiVia == "" {
@@ -256,4 +261,33 @@ func controlsStart(r *rackhost.Rack) error {
 		}
 	}
 	return nil
+}
+
+// rackCamera is --camera: the camera CAM opens, a device or a file, its
+// path made absolute as --shader's is.
+var rackCamera cameraPath
+
+type cameraPath string
+
+func (p *cameraPath) String() string { return string(*p) }
+
+func (p *cameraPath) Set(s string) error {
+	if strings.HasPrefix(s, "/dev/") {
+		*p = cameraPath(s)
+		return nil
+	}
+	abs, err := filepath.Abs(s)
+	*p = cameraPath(abs)
+	return err
+}
+
+func (p *cameraPath) Type() string { return "device|file" }
+
+// cameraStart names --camera's camera to r and turns CAM on.
+func cameraStart(r *rackhost.Rack) error {
+	if rackCamera == "" {
+		return nil
+	}
+	r.CameraSet(string(rackCamera))
+	return r.Set(rackhost.CameraSwitch, "1")
 }

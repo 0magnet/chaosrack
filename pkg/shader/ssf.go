@@ -222,9 +222,8 @@ func parseSSF(name string, src []byte, read func(string) ([]byte, error)) (*Prog
 		}
 	}
 	var bindings []Binding
-	bindings = append(bindings, Binding{Uniform: "syn_Media", Texture: TextureNone, Channel: -1})
 	if strings.Contains(body, "syn_Media") || strings.Contains(body, "Media(") || len(sc.Media) > 0 {
-		p.Notes = append(p.Notes, "syn_Media, the picture or video the user picks, is black: the rack loads none")
+		p.Notes = append(p.Notes, "syn_Media, the picture or video the user picks, is the camera while CAM is on, and black while it is off")
 	}
 	for _, im := range sc.Images {
 		if im.Name == "" {
@@ -573,7 +572,7 @@ func ssfRedefines(body string) string {
 // ssfFloatNames are the float names SSF gives every scene, for the casts
 // GLSL ES 3.00 wants written.
 func ssfFloatNames() []string {
-	names := []string{"TIME", "FRAMECOUNT", "PI", "syn_MediaType"}
+	names := []string{"TIME", "FRAMECOUNT", "PI"}
 	for _, u := range Uniforms {
 		if u.Type == "float" && strings.HasPrefix(u.Synesthesia, "syn_") && !strings.ContainsAny(u.Synesthesia, ", ") {
 			names = append(names, u.Synesthesia)
@@ -605,7 +604,7 @@ func ssfMacros(withPI bool) string {
 #define syn_FinalPass rackLastFrame
 #define syn_Spectrum soundSpectrum
 #define syn_LevelTrail soundLevelTrail
-#define syn_MediaType 0.0
+#define syn_Media rackCamera
 #define syn_BPMSin beatSin.x
 #define syn_BPMSin2 beatSin.y
 #define syn_BPMSin4 beatSin.z

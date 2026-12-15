@@ -274,6 +274,9 @@ func shadertoyBinding(in shadertoyInput, ids map[string]string, notes *[]string,
 	case "texture":
 		b.Texture = TextureHistory
 		*notes = append(*notes, fmt.Sprintf("%s iChannel%d is a picture (%s) the rack does not load: it shows the spectrum history", pass, in.Channel, in.Src))
+	case "webcam", "video":
+		b.Texture = TextureCamera
+		*notes = append(*notes, fmt.Sprintf("%s iChannel%d is a %s: the camera while CAM is on, black while it is off", pass, in.Channel, kind))
 	case "keyboard":
 		*notes = append(*notes, fmt.Sprintf("%s iChannel%d is the keyboard: black", pass, in.Channel))
 	default:

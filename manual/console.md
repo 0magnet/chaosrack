@@ -3,7 +3,7 @@
 ## Console
 
 <!-- key: console -->
-Console — Reset All, MIDI, and the switches for the rack itself and for motion.
+Console — Reset All, MIDI, the camera, and the switches for the rack itself and for motion.
 The model is chosen with the MODEL knob in bay 1.
 
 <!-- key: console.equation -->
@@ -22,6 +22,19 @@ Where every sound goes is the Mixer's, in the routing bay.
 
 <!-- key: midi-sw-cell -->
 MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
+
+### Video
+
+<!-- key: console.video -->
+Video — the camera, which the rack reads as a picture: behind the model, on its surface, as a shader's image, and as modulation.
+
+### Cam
+
+<!-- key: cam-sw-cell -->
+CAM — the camera. Off as the rack opens, so nothing watches the room until asked;
+on, the page asks the browser for it, and the native rack opens /dev/video0 on Linux or the file its --camera flag names.
+A video or a picture dropped on the page, or named with ?camera=, plays as the camera instead.
+A refusal or no camera puts CAM back off and says why. Not on Android yet.
 
 ### Solo
 

@@ -66,6 +66,8 @@ var Uniforms = []Uniform{
 	{"soundLevelTrail", "sampler2D", "256 by 1, the last 256 frames, newest at x 0: red the level, green bass, blue mid, alpha high", "syn_LevelTrail"},
 	{"soundHistory", "sampler2D", "256 by 128: the juiced spectrum over the last 128 frames, newest at the top (y 1)", ""},
 	{"rackLastFrame", "sampler2D", "the last frame this shader drew, for feedback", "syn_FinalPass"},
+	{"rackCamera", "sampler2D", "the camera while CAM is on (docs/camera.md), row 0 its bottom; black while it is off", "syn_Media"},
+	{"rackCameraOn", "float", "1 while CAM shows the camera, 0 while it is off", "syn_MediaType"},
 }
 
 // soundBands are the four bands the sound uniforms are named for, in order.
