@@ -16,7 +16,7 @@ vec4 renderMain() {
 	if (look == 2) rings = pow(rings, 8.0) * 2;
 
 	float spec = texture(syn_Spectrum, a).g;
-	float edge = smoothstep(0.02, 0.0, abs(r - 0.3 - spec * 0.15));
+	float edge = 1.0 - smoothstep(0.0, 0.02, abs(r - 0.3 - spec * 0.15));
 
 	vec3 col = tint * rings * (0.3 + syn_BassLevel);
 	col += _palette(a + TIME * 0.05, vec3(0.5), vec3(0.5), vec3(1.0), vec3(0.0, 0.33, 0.67)) * edge;

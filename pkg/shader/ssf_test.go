@@ -81,7 +81,7 @@ func TestSSFPassesAndScript(t *testing.T) {
 	for _, e := range p.Extras {
 		got[e.Name] = e.Size
 	}
-	if got["dot_pos"] != 2 || got["dot_hue"] != 1 || len(got) != 2 {
+	if got["dot_pos"] != 2 || got["dot_hue"] != 1 || got["trail_fade"] != 1 || len(got) != 3 {
 		t.Errorf("the script's uniforms read as %v", got)
 	}
 }

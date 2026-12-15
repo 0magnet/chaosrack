@@ -18,6 +18,7 @@ function setup() {
   onOffToOn("syn_OnBeat", "onScatter");
   setUniform("dot_pos", 0, 0);
   setUniform("dot_hue", 0);
+  setUniform("trail_fade", fade);
 }
 
 function update(dt) {
@@ -27,4 +28,6 @@ function update(dt) {
   var r = orbit * (0.8 + 0.4 * syn_BassLevel);
   setUniform("dot_pos", [Math.cos(angle) * r, Math.sin(angle) * r]);
   setUniform("dot_hue", hue);
+  // fade is what a frame keeps at 60 a second.
+  setUniform("trail_fade", Math.pow(fade, dt * 60));
 }
