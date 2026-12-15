@@ -25,7 +25,7 @@ edit-back	3.3
 focus-n	3.0	
 fullscreen-sw	19.9	switch thumb drop shadow
 gen-v-atk	10.8	mini knob: ring LEDs and letter
-gen-v-dcy	11.5	mini knob: ring LEDs and letter
+gen-v-dcy	12.7	mini knob: ring LEDs and letter
 gen-v-env	5.2	
 gen-v-freq	9.7	
 gen-v-lvl	5.2	
@@ -43,7 +43,7 @@ gen-y-dcy	10.3	mini knob: ring LEDs and letter
 gen-y-env	4.7	
 gen-y-freq	8.8	
 gen-y-lvl	4.7	
-gen-y-out	7.7	mini knob: ring LEDs and letter
+gen-y-out	8.4	mini knob: ring LEDs and letter
 gen-y-wave	4.7	
 gen-z-atk	9.8	mini knob: ring LEDs and letter
 gen-z-dcy	11.1	mini knob: ring LEDs and letter
@@ -177,7 +177,7 @@ phosphor	9.0
 power-sw	13.1	switch thumb drop shadow
 radio-power	3.0	
 rainbow-freq	3.1	
-rec-gif-sw	13.5	switch thumb drop shadow
+rec-gif-sw	14.9	switch thumb drop shadow
 rec-mon-on	22.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
 rec-region-sw	11.7	switch thumb drop shadow
 rhythm-lvl	4.6	
@@ -185,7 +185,7 @@ ring-sw	5.3	switch thumb drop shadow
 rotation-controls-x	4.8	
 rotation-controls-y	4.9	
 rotation-controls-z	4.7	
-scope-chan	8.7	
+scope-chan	10.1	
 scope-focus	10.9	mini knob: ring LEDs and letter
 scope-grat	5.5	
 scope-hpos	5.8	mini knob: ring LEDs and letter
@@ -217,7 +217,7 @@ scope3-focus	12.1	mini knob: ring LEDs and letter
 scope3-hpos	7.1	mini knob: ring LEDs and letter
 scope3-illum	8.8	mini knob: ring LEDs and letter
 scope3-in1	5.6	
-scope3-in2	8.1	
+scope3-in2	9.4	
 scope3-intens	4.2	
 scope3-slope	4.2	
 scope3-time	6.4	
@@ -229,8 +229,8 @@ scope4-chan	8.6
 scope4-focus	12.8	mini knob: ring LEDs and letter
 scope4-hpos	5.7	mini knob: ring LEDs and letter
 scope4-illum	9.8	mini knob: ring LEDs and letter
-scope4-in1	5.9	
-scope4-in2	6.9	
+scope4-in1	7.2	
+scope4-in2	7.8	
 scope4-intens	4.7	
 scope4-slope	3.9	
 scope4-time	6.2	
@@ -292,3 +292,6 @@ water-touch	5.4
 wf-nom	4.1	
 wf-rate	3.6	
 wf-win	3.8	
+persist-sweep	8.1	
+persist-model	6.6	
+persist-fade	3.8	
