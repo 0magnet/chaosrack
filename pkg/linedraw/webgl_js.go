@@ -37,10 +37,8 @@ const (
 	wglUnsignedByte       = 0x1401
 	wglUnpackFlipY        = 0x9240
 	wglBlend              = 0x0BE2
-	wglBlendSrcRGB        = 0x80C9
-	wglBlendDstRGB        = 0x80C8
-	wglBlendSrcAlpha      = 0x80CB
-	wglBlendDstAlpha      = 0x80CA
+	wglSrcAlpha           = 0x0302
+	wglOneMinusSrcAlpha   = 0x0303
 	wglOne                = 1
 )
 
@@ -54,10 +52,6 @@ type WebGL struct {
 	saved struct {
 		prog, vao, buf, tex js.Value
 		active              int
-	}
-	blend struct {
-		on                   bool
-		src, dst, srcA, dstA int
 	}
 }
 
@@ -257,23 +251,17 @@ func (w *WebGL) TextureBind(unit int, t any) {
 	w.gl.Call("activeTexture", wglTexture0)
 }
 
-// BlendAdd implements GL: on keeps the page's blending, off puts it back.
+// BlendAdd implements GL. Off leaves blending as the page does after any
+// pass that blends: off, with SRC_ALPHA, ONE_MINUS_SRC_ALPHA. It asks GL
+// nothing, since a getParameter of blend state waits on the GPU process.
 func (w *WebGL) BlendAdd(on bool) {
-	gl, b := w.gl, &w.blend
 	if on {
-		b.on = gl.Call("isEnabled", wglBlend).Bool()
-		b.src = gl.Call("getParameter", wglBlendSrcRGB).Int()
-		b.dst = gl.Call("getParameter", wglBlendDstRGB).Int()
-		b.srcA = gl.Call("getParameter", wglBlendSrcAlpha).Int()
-		b.dstA = gl.Call("getParameter", wglBlendDstAlpha).Int()
-		gl.Call("enable", wglBlend)
-		gl.Call("blendFuncSeparate", wglOne, wglOne, wglOne, wglOne)
+		w.gl.Call("enable", wglBlend)
+		w.gl.Call("blendFunc", wglOne, wglOne)
 		return
 	}
-	gl.Call("blendFuncSeparate", b.src, b.dst, b.srcA, b.dstA)
-	if !b.on {
-		gl.Call("disable", wglBlend)
-	}
+	w.gl.Call("blendFunc", wglSrcAlpha, wglOneMinusSrcAlpha)
+	w.gl.Call("disable", wglBlend)
 }
 
 // floatBytes is v's bytes, little-endian as wasm is.
