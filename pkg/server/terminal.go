@@ -32,6 +32,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/racktui"
+	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
 )
 
@@ -100,7 +101,7 @@ func TabRackFlags(fs *pflag.FlagSet) {
 func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
-	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json) for the Shader model to start on; docs/shaders.md")
+	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json), or a Synesthesia scene's folder or .zip, for the Shader model to start on; docs/shaders.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
 }
@@ -205,7 +206,7 @@ func shaderStart(r *rackhost.Rack) error {
 	if rackShader == "" {
 		return nil
 	}
-	file := string(rackShader)
+	file := shader.SSFFolderMain(string(rackShader))
 	src, err := os.ReadFile(file) //nolint:gosec // the file the operator named
 	if err != nil {
 		return err

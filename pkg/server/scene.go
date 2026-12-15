@@ -38,24 +38,47 @@ func mountScene(r *gin.Engine) {
 }
 
 // shaderFile is --shader: a shader the page's Shader model starts on,
-// served at /shader/ under its own name, read fresh each time.
+// served at /shader/ under its own name, read fresh each time. A folder,
+// a Synesthesia scene's, is served whole under its name.
 var shaderFile string
 
+// shaderFolder reports whether --shader names a folder.
+func shaderFolder() bool {
+	fi, err := os.Stat(shaderFile)
+	return err == nil && fi.IsDir()
+}
+
 // shaderURL is the page that plays --shader.
-func shaderURL() string { return "/?shader=/shader/" + url.PathEscape(filepath.Base(shaderFile)) }
+func shaderURL() string {
+	u := "/?shader=/shader/" + url.PathEscape(filepath.Base(shaderFile))
+	if shaderFolder() {
+		u += "/main.glsl"
+	}
+	return u
+}
 
 // mountShader serves --shader at /shader/NAME, and the ISF vertex shader
-// beside it at /shader/NAME.vs.
+// beside it at /shader/NAME.vs; a folder's files at /shader/NAME/FILE.
 func mountShader(r *gin.Engine) {
 	if shaderFile == "" {
 		return
 	}
-	r.GET("/shader/:name", func(c *gin.Context) {
+	r.GET("/shader/*rest", func(c *gin.Context) {
+		rest := strings.TrimPrefix(c.Param("rest"), "/")
 		file := shaderFile
-		if strings.HasSuffix(c.Param("name"), ".vs") {
+		switch {
+		case shaderFolder():
+			inside := strings.TrimPrefix(rest, filepath.Base(shaderFile)+"/")
+			clean := filepath.Clean("/" + inside)
+			if inside == rest || clean == "/" {
+				c.String(http.StatusNotFound, "not in the scene's folder")
+				return
+			}
+			file = filepath.Join(shaderFile, clean)
+		case strings.HasSuffix(rest, ".vs"):
 			file = shader.VertexName(shaderFile)
 		}
-		b, err := os.ReadFile(file) //nolint:gosec // the file the operator named with --shader, or its .vs
+		b, err := os.ReadFile(file) //nolint:gosec // the file or folder the operator named with --shader, or its .vs
 		if err != nil {
 			c.String(http.StatusNotFound, err.Error())
 			return

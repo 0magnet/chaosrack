@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"path"
+	"sort"
 	"strings"
 	"syscall/js"
 	"time"
@@ -46,6 +47,11 @@ type shaderModel struct {
 	clock            float64
 
 	pointer shader.Pointer // fed while the shader is the model
+	live    ShaderLive     // its controls' motion and its script.js
+	// notice says once what a newly loaded shader does without, over the
+	// canvas until noticeUntil (ms).
+	notice      string
+	noticeUntil float64
 
 	err      string
 	drawnAt  float64 // the frame it last drew in
@@ -96,25 +102,45 @@ func (m *shaderModel) boot() {
 		if !dt.Truthy() || dt.Get("files").Get("length").Int() == 0 {
 			return nil
 		}
+		// A dropped folder, an SSF scene, comes as an entry to read; the
+		// items are gone once the event returns, so take them now.
+		var folders []js.Value
+		if items := dt.Get("items"); items.Truthy() {
+			for i := range items.Get("length").Int() {
+				it := items.Index(i)
+				if it.Get("webkitGetAsEntry").Truthy() {
+					if e := it.Call("webkitGetAsEntry"); e.Truthy() && e.Get("isDirectory").Bool() {
+						folders = append(folders, e)
+					}
+				}
+			}
+		}
 		files := map[string]js.Value{}
-		var f js.Value
 		for i := range dt.Get("files").Get("length").Int() {
 			fi := dt.Get("files").Index(i)
 			files[fi.Get("name").String()] = fi
-			if !f.Truthy() && shader.Known(fi.Get("name").String()) {
-				f = fi
-			}
 		}
-		if !f.Truthy() {
+		name := shaderDropPick(files)
+		if name == "" && len(folders) == 0 {
 			return nil
 		}
-		name := f.Get("name").String()
-		if strings.HasSuffix(strings.ToLower(name), ".json") && scenePlaying.cond != nil {
+		if len(folders) == 0 && strings.HasSuffix(strings.ToLower(name), ".json") && name != "scene.json" && scenePlaying.cond != nil {
 			return nil
 		}
 		a[0].Call("preventDefault")
 		go func() {
-			txt, err := scene.Await(f.Call("text"))
+			if len(folders) > 0 {
+				files = map[string]js.Value{}
+				if err := folderFiles(folders[0], "", files); err != nil {
+					m.fail(err)
+					return
+				}
+				if name = shaderDropPick(files); name == "" {
+					m.fail(fmt.Errorf("%s: no shader in it", folders[0].Get("name").String()))
+					return
+				}
+			}
+			src, err := fileBytes(files[name])
 			if err != nil {
 				m.fail(err)
 				return
@@ -124,13 +150,9 @@ func (m *shaderModel) boot() {
 				if !ok {
 					return nil, fmt.Errorf("%s was not dropped with it", n)
 				}
-				t, err := scene.Await(fi.Call("text"))
-				if err != nil {
-					return nil, err
-				}
-				return []byte(t.String()), nil
+				return fileBytes(fi)
 			}
-			m.load(name, []byte(txt.String()), beside)
+			m.load(name, src, beside)
 		}()
 		return nil
 	}))
@@ -148,8 +170,97 @@ func (m *shaderModel) boot() {
 	}
 }
 
-// fetchText is the text at u.
-func fetchText(u string) ([]byte, error) {
+// shaderDropPick is which of the dropped files to load: an SSF scene's
+// main.glsl or scene.json first, then any file the rack reads as a shader.
+func shaderDropPick(files map[string]js.Value) string {
+	for _, n := range []string{"main.glsl", "scene.json"} {
+		if _, ok := files[n]; ok {
+			return n
+		}
+	}
+	var names []string
+	for n := range files {
+		if shader.Known(n) {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		return ""
+	}
+	return names[0]
+}
+
+// folderFiles puts the files of a dropped folder entry, and of the
+// folders in it, in files by their paths inside it.
+func folderFiles(dir js.Value, prefix string, files map[string]js.Value) error {
+	reader := dir.Call("createReader")
+	for {
+		entries, err := entryCall(reader, "readEntries")
+		if err != nil {
+			return err
+		}
+		if entries.Get("length").Int() == 0 {
+			return nil
+		}
+		for i := range entries.Get("length").Int() {
+			e := entries.Index(i)
+			n := prefix + e.Get("name").String()
+			if e.Get("isDirectory").Bool() {
+				if len(files) < 256 {
+					if err := folderFiles(e, n+"/", files); err != nil {
+						return err
+					}
+				}
+				continue
+			}
+			f, err := entryCall(e, "file")
+			if err != nil {
+				return err
+			}
+			files[n] = f
+		}
+	}
+}
+
+// entryCall calls a file system entry's method that answers through a
+// callback, and waits for it.
+func entryCall(v js.Value, method string) (js.Value, error) {
+	type answer struct {
+		v   js.Value
+		err error
+	}
+	ch := make(chan answer, 1)
+	var ok, fail js.Func
+	ok = js.FuncOf(func(_ js.Value, a []js.Value) any {
+		ch <- answer{v: a[0]}
+		return nil
+	})
+	fail = js.FuncOf(func(_ js.Value, a []js.Value) any {
+		ch <- answer{err: fmt.Errorf("%s: %s", method, a[0].Get("message").String())}
+		return nil
+	})
+	v.Call(method, ok, fail)
+	r := <-ch
+	ok.Release()
+	fail.Release()
+	return r.v, r.err
+}
+
+// fileBytes is a dropped file's bytes.
+func fileBytes(f js.Value) ([]byte, error) {
+	buf, err := scene.Await(f.Call("arrayBuffer"))
+	if err != nil {
+		return nil, err
+	}
+	u8 := js.Global().Get("Uint8Array").New(buf)
+	b := make([]byte, u8.Get("length").Int())
+	js.CopyBytesToGo(b, u8)
+	return b, nil
+}
+
+// fetchBytes is what is at u.
+func fetchBytes(u string) ([]byte, error) {
 	resp, err := scene.Await(js.Global().Call("fetch", u))
 	if err == nil && !resp.Get("ok").Bool() {
 		err = fmt.Errorf("%s: %s", u, resp.Get("statusText").String())
@@ -157,15 +268,20 @@ func fetchText(u string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	txt, err := scene.Await(resp.Call("text"))
+	buf, err := scene.Await(resp.Call("arrayBuffer"))
 	if err != nil {
 		return nil, err
 	}
-	return []byte(txt.String()), nil
+	u8 := js.Global().Get("Uint8Array").New(buf)
+	b := make([]byte, u8.Get("length").Int())
+	js.CopyBytesToGo(b, u8)
+	return b, nil
 }
 
-// loadURL loads the shader at u, or a carried one by its name, and an
-// ISF file's vertex shader from beside it.
+// loadURL loads the shader at u, or a carried one by its name, and the
+// files beside it: an ISF file's vertex shader, an SSF scene's others. A
+// link to an SSF scene's folder (ending in / or .synScene) loads its
+// main.glsl.
 func (m *shaderModel) loadURL(u string) {
 	for i, n := range shader.BundledNames {
 		if u == n {
@@ -174,13 +290,17 @@ func (m *shaderModel) loadURL(u string) {
 			return
 		}
 	}
-	src, err := fetchText(u)
+	if strings.HasSuffix(u, "/") || strings.HasSuffix(u, ".synScene") {
+		u = strings.TrimSuffix(u, "/") + "/main.glsl"
+	}
+	src, err := fetchBytes(u)
 	if err != nil {
 		m.fail(err)
 		return
 	}
 	name := path.Base(u)
-	beside := func(string) ([]byte, error) { return fetchText(shader.VertexName(u)) }
+	dir := u[:strings.LastIndex(u, "/")+1]
+	beside := func(n string) ([]byte, error) { return fetchBytes(dir + n) }
 	if strings.HasPrefix(u, "data:") {
 		name = "link.fs" // a data: link has no name of its own
 		beside = func(string) ([]byte, error) { return nil, fmt.Errorf("a data: link has nothing beside it") }
@@ -199,6 +319,9 @@ func (m *shaderModel) load(name string, src []byte, read func(string) ([]byte, e
 	m.loaded, m.loadedSeen = p, false
 	for _, n := range p.Notes {
 		js.Global().Get("console").Call("info", "shader "+name+": "+n)
+	}
+	if len(p.Notes) > 0 {
+		m.notice, m.noticeUntil = p.Name+": "+strings.Join(p.Notes, "; "), frameNowMs+8000
 	}
 	m.show()
 	setParamSlider("shader-pick", float64(len(shader.BundledNames)))
@@ -224,7 +347,7 @@ func (m *shaderModel) program(pick int) (*shader.Program, error) {
 		return shader.Bundled(shader.BundledNames[pick])
 	}
 	if m.loaded == nil {
-		return nil, fmt.Errorf("no shader file loaded: drop a .fs, .glsl, .frag or Shadertoy .json on the page")
+		return nil, fmt.Errorf("no shader file loaded: drop a .fs, .glsl, .frag, a Shadertoy .json or a Synesthesia scene (its folder or a .zip) on the page")
 	}
 	return m.loaded, nil
 }
@@ -345,11 +468,25 @@ func (m *shaderModel) draw() {
 	m.frame.Mouse = m.pointer.Mouse()
 	m.frame.Values = ShaderKnobValues(p, knobs)
 	ShaderValuesSet(p, m.frame.Values, m.sceneSet)
+	turned, says := m.live.ShaderStep(p, &m.frame, m.frame.TimeDelta)
+	for k, v := range turned {
+		setParamSlider(ShaderKnobs[k], v)
+	}
+	for _, s := range says {
+		js.Global().Get("console").Call("info", "shader "+p.Name+": "+s)
+	}
+	if m.live.Failed() != "" {
+		m.err = m.live.Failed()
+	}
 	w, h := m.gl.Size()
 	if err := m.drawer.Draw(&m.frame, nil, w, h, math.Max(float64(m.mixF), 0)); err != nil {
 		m.err = err.Error()
 	}
-	m.say(m.err)
+	msg := m.err
+	if msg == "" && frameNowMs < m.noticeUntil {
+		msg = m.notice
+	}
+	m.say(msg)
 }
 
 // say shows msg over the canvas, or takes it down for "".
