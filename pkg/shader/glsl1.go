@@ -151,7 +151,11 @@ var mainOpen = regexp.MustCompile(`\bvoid\s+main\s*\(\s*(?:void\s*)?\)\s*\{`)
 // glsl1Globals moves the values given to globals outside main to main's
 // first line, where a uniform may be read. Lines keep their numbers: each
 // value is blanked where it was, and the assignments join main's first line.
-func glsl1Globals(body string) string {
+func glsl1Globals(body string) string { return glsl1GlobalsIn(body, mainOpen) }
+
+// glsl1GlobalsIn is glsl1Globals moving the values to the first line of
+// the function open finds the brace of.
+func glsl1GlobalsIn(body string, open *regexp.Regexp) string {
 	src := []byte(body)
 	var moved []string
 	depth, i := 0, 0
@@ -208,7 +212,7 @@ func glsl1Globals(body string) string {
 		return body
 	}
 	out := string(src)
-	m := mainOpen.FindStringIndex(out)
+	m := open.FindStringIndex(out)
 	if m == nil {
 		return body
 	}

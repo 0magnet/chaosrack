@@ -1,0 +1,14 @@
+{
+  "TITLE": "Rings",
+  "CREDIT": "chaosrack",
+  "DESCRIPTION": "Rings that ride out on the bass, a spectrum around them.",
+  "CONTROLS": [
+    {"NAME": "ring_count", "TYPE": "slider smooth", "MIN": 2, "MAX": 24, "DEFAULT": 8, "PARAMS": 0.05},
+    {"NAME": "tint", "TYPE": "color", "DEF_COLOR": [0.2, 0.7, 1.0]},
+    {"NAME": "center", "TYPE": "xy", "MIN": [-0.5, -0.5], "MAX": [0.5, 0.5], "DEFAULT": [0.0, 0.0]},
+    {"NAME": "spin", "TYPE": "knob speed", "MIN": -2, "MAX": 2, "DEFAULT": 0.3},
+    {"NAME": "flash", "TYPE": "bang smooth", "PARAMS": 0.1},
+    {"NAME": "look", "TYPE": "dropdown", "LABELS": ["soft", "hard", "neon"], "VALUES": [0, 1, 2], "DEFAULT": 0},
+    {"NAME": "mirror", "TYPE": "toggle", "DEFAULT": 0}
+  ]
+}

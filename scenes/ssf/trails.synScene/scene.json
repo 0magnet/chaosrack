@@ -1,0 +1,15 @@
+{
+  "TITLE": "Trails",
+  "CREDIT": "chaosrack",
+  "DESCRIPTION": "A point that script.js flies on the beat, leaving trails that fade in a feedback pass.",
+  "CONTROLS": [
+    {"NAME": "fade", "TYPE": "slider", "MIN": 0.8, "MAX": 0.995, "DEFAULT": 0.96},
+    {"NAME": "size", "TYPE": "slider smooth", "MIN": 0.005, "MAX": 0.08, "DEFAULT": 0.03},
+    {"NAME": "orbit", "TYPE": "slider", "MIN": 0.05, "MAX": 0.45, "DEFAULT": 0.3},
+    {"NAME": "scatter", "TYPE": "bang"},
+    {"NAME": "hue_speed", "TYPE": "slider", "MIN": 0, "MAX": 1, "DEFAULT": 0.2}
+  ],
+  "PASSES": [
+    {"TARGET": "trail", "FLOAT": true}
+  ]
+}

@@ -1,5 +1,10 @@
 package shader
 
+import (
+	"math"
+	"strings"
+)
+
 // The sizes of the sound textures.
 const (
 	SoundBins     = 512 // soundTexture's and soundSpectrum's width
@@ -44,6 +49,49 @@ type Frame struct {
 	Sound           *Sound
 	// Values are the controls' values, by the program's Controls.
 	Values []Value
+	// Extras are the extras' values, by the program's Extras; one past
+	// its end keeps its default.
+	Extras [][4]float32
+}
+
+// BeatWaves are beatSin and beatTri: 0 to 1 sines and triangles over 1,
+// 2, 4 and 8 beats, 1 on the beat.
+func (f *Frame) BeatWaves() (sn, tr [4]float32) {
+	bt := 0.0
+	if f.Sound != nil {
+		bt = f.Sound.BeatTime
+	}
+	for i, n := range []float64{1, 2, 4, 8} {
+		ph := bt/n - math.Floor(bt/n)
+		sn[i] = float32(0.5 + 0.5*math.Cos(2*math.Pi*ph))
+		tr[i] = float32(math.Abs(2*ph - 1))
+	}
+	return sn, tr
+}
+
+// SSFGlobals are the frame's numbers by the names SSF's script.js reads
+// them by (https://app.synesthesia.live/docs/ssf/script.html): TIME,
+// FRAMECOUNT and the audio uniforms.
+func (f *Frame) SSFGlobals(each func(name string, v float64)) {
+	each("TIME", f.Time)
+	each("FRAMECOUNT", float64(f.Index))
+	syn := map[string]string{}
+	for _, u := range Uniforms {
+		if u.Type == "float" && strings.HasPrefix(u.Synesthesia, "syn_") && !strings.ContainsAny(u.Synesthesia, ", ") {
+			syn[u.Name] = u.Synesthesia
+		}
+	}
+	f.FloatUniforms(func(name string, v float64) {
+		if s, ok := syn[name]; ok {
+			each(s, v)
+		}
+	})
+	sn, tr := f.BeatWaves()
+	for i, s := range []string{"", "2", "4", "8"} {
+		each("syn_BPMSin"+s, float64(sn[i]))
+		each("syn_BPMTri"+s, float64(tr[i]))
+	}
+	each("syn_MediaType", 0)
 }
 
 // FloatUniforms are the frame's float uniforms by name.

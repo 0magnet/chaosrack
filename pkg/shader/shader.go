@@ -20,6 +20,7 @@ const (
 	FormatNative    Format = iota // chaosrack's own, GLSL ES 3.00 with an ISF style header
 	FormatISF                     // ISF, a JSON header and GLSL 1.x or 3.x
 	FormatShadertoy               // mainImage, alone or as Shadertoy's JSON export
+	FormatSSF                     // Synesthesia's scene: main.glsl, scene.json and script.js
 )
 
 func (f Format) String() string {
@@ -28,6 +29,8 @@ func (f Format) String() string {
 		return "ISF"
 	case FormatShadertoy:
 		return "Shadertoy"
+	case FormatSSF:
+		return "Synesthesia"
 	}
 	return "chaosrack"
 }
@@ -66,6 +69,41 @@ type Control struct {
 	Color              [4]float64
 	Point              [2]float64
 	PointMin, PointMax [2]float64
+	// Type is the GLSL type of the uniform where it is not the kind's
+	// own, as an SSF control's float, vec2 or vec3.
+	Type string
+	// Levels are the floats an SSF dropdown gives for its Choices.
+	Levels []float64
+	// Motion is how an SSF control's value follows its knob, and Rate
+	// its PARAMS, the share of the way it moves each frame.
+	Motion Motion
+	Rate   float64
+	// Group is an SSF control's UI_GROUP, which a script.js can set whole.
+	Group string
+}
+
+// Motion is how a control's value follows its knob from frame to frame
+// (ControlMotion), as SSF's control variants do.
+type Motion int
+
+// The motions, after SSF's control types
+// (https://app.synesthesia.live/docs/ssf/json.html, Control Types).
+const (
+	MotionNone          Motion = iota
+	MotionSmooth               // eases toward the knob
+	MotionSpeed                // the knob is a speed, the value what it has run
+	MotionBang                 // Max for the one frame the knob turns on
+	MotionBangSmooth           // rises to Max and falls back when the knob turns on
+	MotionCounter              // counts each time the knob turns on
+	MotionCounterSmooth        // the count, eased
+)
+
+// Extra is a uniform an SSF scene reads that no control has: one its
+// script.js sets, or a transition.
+type Extra struct {
+	Name    string
+	Size    int // 1 to 4 floats
+	Default [4]float32
 }
 
 // Texture is what a sampler a shader reads is bound to.
@@ -147,13 +185,17 @@ type Program struct {
 	// writes and which was read without one: ParseWithVertex takes the
 	// .vs beside it (VertexName).
 	VertexWanted bool
+	// Extras are the uniforms an SSF scene reads that its script.js sets
+	// or its transitions hold, and Script is its script.js, "" for none.
+	Extras []Extra
+	Script string
 }
 
 // ErrNotShader is a file none of the formats reads.
 var ErrNotShader = errors.New("not a shader: no ISF or chaosrack header, no mainImage and no Shadertoy export")
 
 // Extensions are the file extensions Parse reads.
-var Extensions = []string{".fs", ".frag", ".glsl", ".isf", ".json"}
+var Extensions = []string{".fs", ".frag", ".glsl", ".isf", ".json", ".zip", ".synscene"}
 
 // Known reports whether name has one of Extensions.
 func Known(name string) bool {
@@ -182,6 +224,18 @@ func VertexName(name string) string {
 // shader, ParseWithVertex with what read gives for VertexName(name). A file
 // read cannot give is drawn without it, as Parse does.
 func ParseReadingVertex(name string, src []byte, read func(name string) ([]byte, error)) (*Program, error) {
+	switch {
+	case ssfArchive(name, src):
+		return ParseSSFArchive(name, src)
+	case path.Base(name) == ssfSceneFile:
+		main, err := read(ssfBeside(name, ssfMainFile))
+		if err != nil {
+			return nil, fmt.Errorf("%s: an SSF scene needs its %s beside it: %w", name, ssfMainFile, err)
+		}
+		return parseSSF(ssfBeside(name, ssfMainFile), main, read)
+	case ssfMain(src):
+		return parseSSF(name, src, read)
+	}
 	p, err := Parse(name, src)
 	if err != nil || !p.VertexWanted {
 		return p, err
@@ -203,6 +257,12 @@ func ParseWithVertex(name string, src, vertex []byte) (*Program, error) {
 	var p *Program
 	var err error
 	switch {
+	case ssfArchive(name, src):
+		return ParseSSFArchive(name, src)
+	case path.Base(name) == ssfSceneFile:
+		return nil, fmt.Errorf("%s: an SSF scene loads from its folder, a .zip of it, or its %s", name, ssfMainFile)
+	case ssfMain(src):
+		return parseSSF(name, src, nil)
 	case strings.HasPrefix(strings.TrimSpace(text), "{"):
 		p, err = parseShadertoyJSON(name, src)
 	default:
@@ -231,6 +291,9 @@ func ParseWithVertex(name string, src, vertex []byte) (*Program, error) {
 
 // controlUniform is the declaration of a control's uniform.
 func controlUniform(c Control) string {
+	if c.Type != "" {
+		return "uniform " + c.Type + " " + UniformName(c.Name) + ";"
+	}
 	switch c.Kind {
 	case ControlBool, ControlEvent:
 		return "uniform bool " + UniformName(c.Name) + ";"

@@ -19,13 +19,15 @@ var shaderCheck bool
 func newShaderCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "shader",
-		Short: "Look into a shader the rack draws: chaosrack's own, ISF or Shadertoy",
+		Short: "Look into a shader the rack draws: chaosrack's own, ISF, Shadertoy or a Synesthesia scene",
 		Long: `The rack draws a full-screen fragment shader as the Shader model. It reads
 its own format, ISF (.fs) and Shadertoy's (.glsl or .frag with a mainImage, or
-the JSON Shadertoy exports). docs/shaders.md tells how to write one.`,
+the JSON Shadertoy exports) and Synesthesia's scenes (SSF: a folder with
+main.glsl and scene.json, or a .zip of it). docs/shaders.md tells how to
+write one.`,
 	}
 	info := &cobra.Command{
-		Use:   "info FILE",
+		Use:   "info FILE|FOLDER",
 		Short: "What a shader is: its format, controls, knobs, passes, buffers and what the rack does not take in",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
@@ -65,6 +67,7 @@ func shaderRead(file string) ([]byte, error) {
 }
 
 func shaderInfo(file string) error {
+	file = shader.SSFFolderMain(file)
 	src, err := shaderRead(file)
 	if err != nil {
 		return err
@@ -85,7 +88,7 @@ func shaderInfo(file string) error {
 	if len(p.Controls) > 0 {
 		fmt.Println("controls")
 		for _, ct := range p.Controls {
-			fmt.Printf("  %-14s %-7s %s\n", ct.Name, ct.Kind, controlRange(ct))
+			fmt.Printf("  %-14s %-7s %s%s\n", ct.Name, ct.Kind, controlRange(ct), controlMotion(ct.Motion))
 		}
 		slots, left := shader.KnobSlots(p.Controls)
 		var knobs []string
@@ -124,6 +127,12 @@ func shaderInfo(file string) error {
 			ins = append(ins, in)
 		}
 		row("pass", fmt.Sprintf("%s into %s, reading %s", ps.Name, to, orNone(ins)))
+	}
+	for _, e := range p.Extras {
+		row("uniform", fmt.Sprintf("%s, %d float(s), set by script.js or a transition", e.Name, e.Size))
+	}
+	if p.Script != "" {
+		row("script", "script.js, run every frame before the shader")
 	}
 	for _, n := range p.Notes {
 		row("note", n)
@@ -175,4 +184,9 @@ func orNone(s []string) string {
 		return "nothing of its own"
 	}
 	return strings.Join(s, ", ")
+}
+
+// controlMotion says how an SSF control follows its knob.
+func controlMotion(m shader.Motion) string {
+	return [...]string{"", ", eased", ", a speed", ", one frame on", ", a smooth bang", ", a counter", ", a counter, eased"}[m]
 }

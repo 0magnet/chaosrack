@@ -7,7 +7,6 @@ package shaderdraw
 import (
 	"fmt"
 	"image"
-	"math"
 
 	"github.com/0magnet/chaosrack/pkg/shader"
 )
@@ -359,16 +358,7 @@ func (d *Drawer) uniforms(p *pass, f *shader.Frame, size image.Point) {
 	if l, ok := at("rackMouse"); ok {
 		gl.Uniform4f(l, float32(f.Mouse[0]), float32(f.Mouse[1]), float32(f.Mouse[2]), float32(f.Mouse[3]))
 	}
-	bt := 0.0
-	if f.Sound != nil {
-		bt = f.Sound.BeatTime
-	}
-	var sn, tr [4]float32
-	for i, n := range []float64{1, 2, 4, 8} {
-		ph := bt/n - math.Floor(bt/n)
-		sn[i] = float32(0.5 + 0.5*math.Cos(2*math.Pi*ph))
-		tr[i] = float32(math.Abs(2*ph - 1))
-	}
+	sn, tr := f.BeatWaves()
 	if l, ok := at("beatSin"); ok {
 		gl.Uniform4f(l, sn[0], sn[1], sn[2], sn[3])
 	}
@@ -383,6 +373,17 @@ func (d *Drawer) uniforms(p *pass, f *shader.Frame, size image.Point) {
 		v := c.DefaultValue()
 		if i < len(f.Values) {
 			v = f.Values[i]
+		}
+		switch c.Type {
+		case "float":
+			gl.Uniform1f(l, v.F[0])
+			continue
+		case "vec2":
+			gl.Uniform2f(l, v.F[0], v.F[1])
+			continue
+		case "vec3":
+			gl.Uniform3f(l, v.F[0], v.F[1], v.F[2])
+			continue
 		}
 		switch c.Kind {
 		case shader.ControlBool, shader.ControlEvent:
@@ -399,6 +400,26 @@ func (d *Drawer) uniforms(p *pass, f *shader.Frame, size image.Point) {
 			gl.Uniform2f(l, v.F[0], v.F[1])
 		default:
 			gl.Uniform1f(l, v.F[0])
+		}
+	}
+	for i, e := range d.prog.Extras {
+		l, ok := at(shader.UniformName(e.Name))
+		if !ok {
+			continue
+		}
+		v := e.Default
+		if i < len(f.Extras) {
+			v = f.Extras[i]
+		}
+		switch e.Size {
+		case 2:
+			gl.Uniform2f(l, v[0], v[1])
+		case 3:
+			gl.Uniform3f(l, v[0], v[1], v[2])
+		case 4:
+			gl.Uniform4f(l, v[0], v[1], v[2], v[3])
+		default:
+			gl.Uniform1f(l, v[0])
 		}
 	}
 	unit := 0

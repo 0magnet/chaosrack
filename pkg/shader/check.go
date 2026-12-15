@@ -39,3 +39,12 @@ func Check(p *Program, validator string) ([]error, error) {
 	}
 	return errs, nil
 }
+
+// SSFFolderMain is the file to read for the path p: the main.glsl of an
+// SSF scene's folder, or p itself where it is not a folder.
+func SSFFolderMain(p string) string {
+	if fi, err := os.Stat(p); err == nil && fi.IsDir() {
+		return filepath.Join(p, ssfMainFile)
+	}
+	return p
+}
