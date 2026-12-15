@@ -33,6 +33,9 @@ func (c *Canvas) tipUpdate() {
 // an error says what went wrong, and otherwise the part under the pointer
 // says what the page's title over it says.
 func (c *Canvas) tipNow() Tip {
+	if t, ok := c.touchHintTip(); ok {
+		return t
+	}
 	switch {
 	case c.edit != nil:
 		r := c.editRect()

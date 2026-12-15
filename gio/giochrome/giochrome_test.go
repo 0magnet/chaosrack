@@ -25,6 +25,7 @@ type surfaceFake struct{ layer any }
 func (s *surfaceFake) Size() (image.Point, float32) { return image.Pt(1000, 800), 1 }
 func (s *surfaceFake) LayerSet(l any)               { s.layer = l }
 func (s *surfaceFake) Redraw()                      {}
+func (s *surfaceFake) Interrupt()                   {}
 
 // frame lays the layer out once through the router, as gioterm does.
 func (s *surfaceFake) frame(t *testing.T, r *input.Router, ops *op.Ops) {

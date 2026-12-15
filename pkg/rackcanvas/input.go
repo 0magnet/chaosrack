@@ -88,6 +88,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.hoverAt(at, x, y)
 		}
 	case e.Action == glterm.Press:
+		c.touched = true
 		c.held[int(e.Button)] = true
 		if c.edit != nil && !image.Pt(int(x), int(y)).In(c.editRect()) {
 			// A press away from the field leaves the text as it was.

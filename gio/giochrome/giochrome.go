@@ -12,6 +12,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -54,6 +55,14 @@ var (
 // panelHeader is the panel's bar, as tall as the page's.
 const panelHeader = 20.0
 
+// panelHeaderTouch is the panel's bar on a phone: tall enough to tap its
+// buttons with a finger.
+const panelHeaderTouch = 30.0
+
+// touchFirst reports whether the chrome is on a phone or tablet, where touch
+// is the pointer and there is no keyboard until one is asked for.
+func touchFirst() bool { return runtime.GOOS == "android" || runtime.GOOS == "ios" }
+
 // panelDockSize is how deep the page docks its panel across the top or
 // the bottom of a window h tall: 560 CSS pixels, or 90% of a short window,
 // in whole rows of its terminal and one more for the title (pkg/attractor
@@ -85,6 +94,9 @@ type Chrome struct {
 	eqEdits  []*widget.Editor
 	eqList   widget.List
 	keysBack bool // an editor had the keys: give them back to the terminal
+	// keyboardWanted is the KBD button pressed: bring up the on-screen
+	// keyboard for the terminal at the next frame.
+	keyboardWanted bool
 
 	// frame is the part of the tab the page's rack takes (pageFrame), in Dp.
 	frame wm.Rect
@@ -111,6 +123,7 @@ type tabSurface interface {
 	Size() (image.Point, float32)
 	LayerSet(layer any)
 	Redraw()
+	Interrupt()
 }
 
 // open is Open on any tab surface.
@@ -143,10 +156,20 @@ func (c *Chrome) panelOpen() {
 		}
 	}
 	lit := func(e wm.Edge) func() bool { return func() bool { return w.Docked() == e && !w.Min } }
+	header, buttons := panelHeader, []winboxgio.HeaderButton(nil)
+	if touchFirst() {
+		// A phone has no keys for Ctrl+C or the shortcuts: the bar brings up
+		// the on-screen keyboard and stops the rack, and is tall enough to tap.
+		header = panelHeaderTouch
+		buttons = []winboxgio.HeaderButton{
+			{Label: "KBD", Size: 11, Spacing: 1, OnPress: func() { c.keyboardWanted = true }},
+			{Label: "■", Size: 15, OnPress: c.ts.Interrupt},
+		}
+	}
 	w = c.desk.Open(&winboxgio.Options{
 		Options: wm.Options{
 			Title:     buildstamp.Title(""),
-			Header:    panelHeader,
+			Header:    header,
 			Border:    0,
 			Dock:      wm.EdgeBottom,
 			DockSize:  wm.Px(panelDockSize(c.winH)),
@@ -161,7 +184,7 @@ func (c *Chrome) panelOpen() {
 		Background:     colorPanelBar,
 		BodySeeThrough: true,
 		TitleSize:      13,
-		HeaderButtons: []winboxgio.HeaderButton{
+		HeaderButtons: append(buttons, []winboxgio.HeaderButton{
 			{Label: "DOCK", Size: 10, Spacing: 1, Faint: true},
 			{Label: "↑", OnPress: dockTo(wm.EdgeTop), Lit: lit(wm.EdgeTop)},
 			{Label: "↓", OnPress: dockTo(wm.EdgeBottom), Lit: lit(wm.EdgeBottom)},
@@ -170,7 +193,7 @@ func (c *Chrome) panelOpen() {
 			{Icon: wm.PartMax, OnPress: dockTo(wm.EdgeNone), Lit: lit(wm.EdgeNone)},
 			{Label: "–", Size: 15, OnPress: func() { panelHide(w) }},
 			{Label: "□", Size: 15, OnPress: func() { panelFull(w) }},
-		},
+		}...),
 	})
 	c.panel = w
 	c.dockThick = w.DockThickness()
@@ -451,6 +474,12 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 		gtx.Execute(key.FocusCmd{Tag: keys})
 	}
 	c.keysBack = false
+	if c.keyboardWanted {
+		// The terminal takes the keys, so Ctrl+C and the rack's keys reach it.
+		gtx.Execute(key.FocusCmd{Tag: keys})
+		gtx.Execute(key.SoftKeyboardCmd{Show: true})
+		c.keyboardWanted = false
+	}
 
 	if scene, body := c.areasNow(); scene != c.scene || body != c.body {
 		c.scene, c.body = scene, body

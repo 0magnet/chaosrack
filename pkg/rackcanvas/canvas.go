@@ -68,6 +68,8 @@ type Canvas struct {
 	hover        int // the cell under the pointer, or -1
 	hoverControl int // the lamp or pin under the pointer, or -1
 	drag         dragState
+	pinch        pinchState   // two fingers on the panel
+	touched      bool         // a hand has been on the panel, which ends the touch hint
 	held         map[int]bool // buttons held, by glterm.Button
 	errText      string
 
@@ -205,7 +207,8 @@ func (c *Canvas) layout(size image.Point) {
 }
 
 // zoomFitting is the zoom that makes the rack as wide as a window of size,
-// less a scrollbar, as the page scales its panel to the window.
+// less a scrollbar, as the page scales its panel to the window. A narrow
+// window driven by touch keeps the knobs big enough for a finger instead.
 func (c *Canvas) zoomFitting(size image.Point) float64 {
 	w := float64(c.surf.Layout.Size.X+2*margin) * c.baseScale
 	if c.pageOn() {
@@ -214,7 +217,7 @@ func (c *Canvas) zoomFitting(size image.Point) float64 {
 	if w <= 0 {
 		return 1
 	}
-	return zoomClamp(float64(size.X-c.scrollbarWidth()) / w)
+	return zoomClamp(max(float64(size.X-c.scrollbarWidth())/w, c.touchZoomFloor(size.X)))
 }
 
 func zoomClamp(z float64) float64 { return max(0.25, min(3, z)) }
@@ -268,6 +271,9 @@ func (c *Canvas) toSurface(x, y float64) image.Point {
 // Draw brings Image up to the surface in a window of size device pixels,
 // scale of them to a logical pixel, and returns the rectangles it redrew.
 func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
+	if touchFirst && !c.touched {
+		defer c.tipUpdate() // the touch hint, until the panel is touched
+	}
 	size = image.Pt(max(1, size.X), max(1, size.Y))
 	if scale <= 0 {
 		scale = 1
@@ -668,6 +674,9 @@ func (c *Canvas) statusText() string {
 	}
 	i := c.statusControl()
 	if i < 0 {
+		if touchFirst {
+			return touchHint
+		}
 		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset · M model · L look · T text · +/- zoom, 0 fit · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
 	}
 	ctl := &c.surf.Controls[i]

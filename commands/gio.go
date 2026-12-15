@@ -37,6 +37,7 @@ func gioOpen(opt glterm.Options) error {
 			_ = os.Chdir(home) //nolint:errcheck // the shell starts in / as before
 		}
 	}
+	rackcanvas.TouchFirstSet(runtime.GOOS == "android" || runtime.GOOS == "ios")
 	micPermissionAskSet()
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
 	server.SceneLayerNew = func() scenelayer.Layer { return scenegl.New() }

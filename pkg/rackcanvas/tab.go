@@ -139,15 +139,8 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 			if !ok {
 				return nil
 			}
-			switch e.Kind {
-			case glterm.TabSurfacePointer:
-				c.Pointer(e.Mouse)
-			case glterm.TabSurfaceKeyRelease:
-				c.KeyRelease(e.Key)
-			case glterm.TabSurfaceKey:
-				if c.Key(e.Key) {
-					return nil
-				}
+			if c.tabEvent(e) {
+				return nil
 			}
 			dirty = true
 		case <-refresh.C:
@@ -387,4 +380,20 @@ func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
 		c.chrome.EquationShow(lines)
 	}
 	s.equations = key.String()
+}
+
+// tabEvent hands one event from the tab to the panel and reports whether it
+// asked to quit.
+func (c *Canvas) tabEvent(e glterm.TabSurfaceEvent) bool {
+	switch e.Kind {
+	case glterm.TabSurfacePointer:
+		c.Pointer(e.Mouse)
+	case glterm.TabSurfacePinch:
+		c.Pinch(e.Pinch)
+	case glterm.TabSurfaceKeyRelease:
+		c.KeyRelease(e.Key)
+	case glterm.TabSurfaceKey:
+		return c.Key(e.Key)
+	}
+	return false
 }
