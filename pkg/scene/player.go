@@ -45,6 +45,7 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 		return nil, err
 	}
 	p.models = probe.Models()
+	p.shaderPaintSet(probe)
 	// Every layer is drawn on black, which add and screen need; the scene's
 	// background goes under them all as they are laid down.
 	probe.SetBackground(color.RGBA{A: 255})
@@ -142,6 +143,7 @@ func (p *Player) layer(i int) (*layer, error) {
 		if err != nil {
 			return nil, err
 		}
+		p.shaderPaintSet(o)
 		// A new layer joins on the frame the others are on.
 		for range p.frame {
 			if _, _, _, err := o.Frame(1, 1, nil, nil); err != nil {
@@ -250,4 +252,15 @@ func sortedKeys[V any](m map[string]V) []string {
 	}
 	slices.Sort(keys)
 	return keys
+}
+
+// shaderPaintSet gives o a painter for its Shader model where the host
+// has one.
+func (p *Player) shaderPaintSet(o *rackhost.Offline) {
+	if p.opt.ShaderPaint == nil {
+		return
+	}
+	if paint := p.opt.ShaderPaint(); paint != nil {
+		o.ShaderPaintSet(paint)
+	}
 }

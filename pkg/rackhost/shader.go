@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"errors"
+	"image"
 	"math"
 	"slices"
 	"strconv"
@@ -37,6 +38,10 @@ type shaderView struct {
 	// status line until noticeUntil.
 	notice      string
 	noticeUntil time.Time
+
+	// paint draws a frame on a GPU with no window, for chaosrack render;
+	// nil where there is none.
+	paint func(s *sceneframe.Shader, w, h int) (*image.RGBA, error)
 
 	mu     sync.Mutex // failed is set on the GPU's goroutine
 	failed error
@@ -194,6 +199,13 @@ func (r *Rack) shaderScene(key string, on bool, shd *sceneframe.Shader, err erro
 		rec.used, rec.tint = true, tint
 		return nil, true, err
 	}
+	if v := &r.shaders; v.paint != nil && shd != nil {
+		m, perr := v.paint(shd, w, h)
+		if perr == nil {
+			return toRackImage(m), true, err
+		}
+		err = perr
+	}
 	if err == nil {
 		err = errShaderNeedsGPU
 	}
@@ -250,4 +262,18 @@ func (v *shaderView) noticeSet(msg string) {
 func (r *Rack) hasControl(id string) bool {
 	_, ok := r.byID[id]
 	return ok
+}
+
+// shaderBehind is bd, or where there is none, BEHIND's shader drawn by
+// paint, for the picture drawn without a GPU window (rec nil). Called with
+// r.mu held.
+func (r *Rack) shaderBehind(bd *image.RGBA, key string, shd *sceneframe.Shader, rec *sceneRecord, w, h int) *image.RGBA {
+	if bd != nil || rec != nil || r.shaders.paint == nil || shd == nil || key == "shader" {
+		return bd
+	}
+	m, err := r.shaders.paint(shd, w, h)
+	if err != nil {
+		return nil
+	}
+	return m
 }

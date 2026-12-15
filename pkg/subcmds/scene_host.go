@@ -87,7 +87,7 @@ func renderSceneFile(cmd *cobra.Command) error {
 	defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
 	p, err := scene.NewPlayer(ctx, mod, scene.Options{
 		FPS: renderFPS, Width: renderW, Height: renderH,
-		Seconds: float64(frames) / float64(renderFPS), Live: live, DecodeTrack: decodeTrack,
+		Seconds: float64(frames) / float64(renderFPS), Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint,
 	})
 	if err != nil {
 		return err
@@ -182,7 +182,7 @@ func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) 
 		defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
 		p, err := scene.NewPlayer(ctx, mod, scene.Options{
 			FPS: renderFPS, Width: renderW, Height: renderH,
-			Seconds: float64(frames) / fps, Live: live, DecodeTrack: decodeTrack,
+			Seconds: float64(frames) / fps, Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint,
 		})
 		if err != nil {
 			return err

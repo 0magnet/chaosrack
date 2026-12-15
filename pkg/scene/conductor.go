@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"image"
 	"math"
 	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/hearing"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
@@ -41,6 +43,9 @@ type Options struct {
 	// DecodeTrack turns the scene's Track asset into samples at the rack's
 	// rate. A scene with a track is refused without it.
 	DecodeTrack func([]byte) (l, r []float32, err error)
+	// ShaderPaint, where set, gives each rack a painter for its Shader
+	// model on a GPU with no window (Offline.ShaderPaintSet), or nil.
+	ShaderPaint func() func(s *sceneframe.Shader, w, h int) (*image.RGBA, error)
 }
 
 // Conductor runs a scene: it keeps its time and its controls, hears its

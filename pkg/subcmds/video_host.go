@@ -51,6 +51,7 @@ func videoFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().IntVar(&renderCRF, "crf", 0, "a video's quality: lower is better and larger (0 = 18 for H.264, 30 for VP9)")
 	renderCmd.Flags().Float64Var(&renderDuration, "duration", 0, "with the rack, how many seconds of video to draw (instead of --frames; a signal sets it otherwise)")
 	renderCmd.Flags().BoolVar(&renderAlpha, "alpha", false, "with a .mov or .mkv video, write ProRes 4444 with the black background as transparency, for layering in VJ software")
+	renderCmd.Flags().StringVar(&renderShader, "shader", "", "draw this shader file (.fs, .glsl, .frag, Shadertoy .json) or Synesthesia scene (folder or .zip) with the Shader model, on the GPU with no window; with --model, the model is drawn over it where --set bg-visual=shader (docs/shaders.md)")
 }
 
 // videoExts are the containers render writes through ffmpeg.
@@ -65,6 +66,9 @@ func isVideo(name string) bool { return videoExts[strings.ToLower(filepath.Ext(n
 
 // useRack reports whether the rack draws this render.
 func useRack() (bool, error) {
+	if renderShader != "" && renderModel == "" {
+		renderModel = "shader"
+	}
 	switch renderEngine {
 	case "rack":
 		return true, nil
@@ -543,6 +547,11 @@ func rackFlagsOK(cmd *cobra.Command) error {
 func setUpRack() (*rackhost.Offline, error) {
 	o, err := rackhost.NewOffline(renderFPS)
 	if err != nil {
+		return nil, err
+	}
+	// Loaded first: loading puts the Shader model up, and --model, if it
+	// is another, then draws over the shader as BEHIND's.
+	if err := renderShaderSetUp(o); err != nil {
 		return nil, err
 	}
 	if err := o.SelectModel(renderModel); err != nil {

@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"fmt"
+	"image"
 	"image/color"
 	"slices"
 	"strconv"
@@ -11,6 +12,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // The rack off the clock, for `chaosrack render` to make a video of: every
@@ -279,4 +281,17 @@ func (c *capture) feed(l, r []float32, n int) {
 		c.fifo[0] = append(c.fifo[0][:0], c.fifo[0][over:]...)
 		c.fifo[1] = append(c.fifo[1][:0], c.fifo[1][over:]...)
 	}
+}
+
+// ShaderPaintSet has the Shader model, and BEHIND's shader, drawn by
+// paint: a GPU with no window (pkg/shaderegl).
+func (o *Offline) ShaderPaintSet(paint func(s *sceneframe.Shader, w, h int) (*image.RGBA, error)) {
+	o.r.mu.Lock()
+	o.r.shaders.paint = paint
+	o.r.mu.Unlock()
+}
+
+// ShaderLoad reads a shader file for the Shader model, as Rack.ShaderLoad.
+func (o *Offline) ShaderLoad(name string, src []byte, read func(name string) ([]byte, error)) error {
+	return o.r.ShaderLoad(name, src, read)
 }

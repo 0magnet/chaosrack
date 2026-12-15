@@ -45,8 +45,21 @@ compiler's errors, each at the line of the file it came from, over the page
 It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on
 the CPU, in `chaosrack x11`, `chaosrack tui` or a Gio window without GL ES 3,
 says so in the pane instead, and BEHIND's shader is left out there.
-`chaosrack render` does not draw shaders yet: a scene's shader layer renders
-black. Drawing them offline needs a headless GL context, and is future work.
+
+`chaosrack render` draws shaders on the GPU with no window, through an EGL
+context with no surface (`pkg/shaderegl`), in the Gio build on Linux
+(`go build -tags gio`, which already loads EGL). It needs no display, only
+`libEGL.so.1` and a GL ES 3 driver, such as Mesa's. The Shader model,
+BEHIND's shader and a scene's shader layers are drawn this way, scripts
+and control motions included:
+
+    chaosrack render --shader thing.fs -o thing.png
+    chaosrack render --shader trails.synScene --duration 10 -o trails.mp4
+    chaosrack render --shader rings.synScene --audio-file song.flac -o rings.mp4
+    chaosrack render --engine rack --model lorenz --set bg-visual=shader --shader rings.synScene -o behind.png
+
+`--shader` alone draws the Shader model. Another build, or a machine where
+EGL cannot start, says why once and draws the shader black.
 
 ## The format
 

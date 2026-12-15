@@ -3195,6 +3195,8 @@ start with `chaosrack serve --shader FILE`
 or `chaosrack gio start --shader FILE`. `chaosrack shader info FILE` lists
 what a shader takes and what the importer left out.
 [docs/shaders.md](docs/shaders.md) has the format and every uniform.
+`chaosrack render --shader FILE` draws one to a picture or a video, on the
+GPU with no window, in the Gio build on Linux.
 
 ## Synesthesia scenes
 

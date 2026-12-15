@@ -1030,6 +1030,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	src := r.gradientSource(g)
 	bd := r.backdrop(key, on, w, h)
 	shd, shdErr := r.shaderFrame(key, on)
+	bd = r.shaderBehind(bd, key, shd, rec, w, h)
 	poseTo := r.poseTo
 	r.poseTo = nil
 	var consts map[*float32]float32

@@ -301,6 +301,16 @@ length, by --duration, --audio-file or --audio, the set plays round.
   chaosrack render --scene orbit.wasm --scene tunnel.wasm --crossfade 3 -o set.mp4
   chaosrack render --scene pulse.wasm --scene tunnel.wasm --each 20 --audio 0 -o live.mp4
 
+SHADERS
+
+--shader draws a shader file or a Synesthesia scene (its folder or a .zip)
+with the Shader model, and the Shader model, BEHIND's shader and a scene's
+shader layers are drawn on the GPU with no window, through EGL. Only the
+Gio build on Linux (go build -tags gio) has it; another says so and draws
+them black. docs/shaders.md has more.
+  chaosrack render --shader rings.synScene --audio-file song.flac -o rings.mp4
+  chaosrack render --engine rack --model lorenz --set bg-visual=shader --shader rings.synScene -o behind.png
+
 --check draws every model that needs no signal and reports any that produce
 nothing: a trajectory that diverges, or one that stays at a single point. It
 exits with an error if any fail.`,
