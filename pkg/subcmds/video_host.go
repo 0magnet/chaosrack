@@ -51,6 +51,7 @@ func videoFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().IntVar(&renderCRF, "crf", 0, "a video's quality: lower is better and larger (0 = 18 for H.264, 30 for VP9)")
 	renderCmd.Flags().Float64Var(&renderDuration, "duration", 0, "with the rack, how many seconds of video to draw (instead of --frames; a signal sets it otherwise)")
 	renderCmd.Flags().BoolVar(&renderAlpha, "alpha", false, "with a .mov or .mkv video, write ProRes 4444 with the black background as transparency, for layering in VJ software")
+	renderCmd.Flags().StringVar(&renderVideoOut, "video-out", "", "also write the frames as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), or a V4L2 loopback device such as /dev/video10 on Linux; without -o it runs until Ctrl+C at the video's pace (docs/video-out.md)")
 	renderCmd.Flags().StringVar(&renderShader, "shader", "", "draw this shader file (.fs, .glsl, .frag, Shadertoy .json) or Synesthesia scene (folder or .zip) with the Shader model, on the GPU with no window; with --model, the model is drawn over it where --set bg-visual=shader (docs/shaders.md)")
 }
 
@@ -68,6 +69,9 @@ func isVideo(name string) bool { return videoExts[strings.ToLower(filepath.Ext(n
 func useRack() (bool, error) {
 	if renderShader != "" && renderModel == "" {
 		renderModel = "shader"
+	}
+	if renderVideoOut != "" {
+		return true, nil // only the rack writes live video
 	}
 	switch renderEngine {
 	case "rack":
@@ -482,7 +486,7 @@ func renderRack(cmd *cobra.Command) error {
 	//
 	// A video of what is playing is drawn as it is recorded (live), rather
 	// than recorded first and drawn after.
-	live := isVideo(renderOut) && renderAudioFile == "" && renderSignal == "" && cmd.Flags().Changed("audio")
+	live := (isVideo(renderOut) || renderVideoOut != "") && renderAudioFile == "" && renderSignal == "" && cmd.Flags().Changed("audio")
 	var l, r []float32
 	if !live && (renderAudioFile != "" || renderSignal != "" || renderAudioSecs > 0) {
 		if l, r, err = audioSignal(); err != nil {
@@ -493,7 +497,10 @@ func renderRack(cmd *cobra.Command) error {
 	if frames <= 0 && !live && !isVideo(renderOut) && strings.EqualFold(filepath.Ext(renderOut), ".png") {
 		frames = rackStillSeconds * renderFPS // a still is the scene once it has filled in
 	}
-	if frames <= 0 && !live {
+	if frames <= 0 && !live && renderVideoOut != "" && renderOut == "" {
+		frames = -1 // streamed until Ctrl+C
+	}
+	if frames == 0 && !live {
 		if isAudioInput(renderModel) {
 			return fmt.Errorf("%s is drawn from the rack's signal: %s, or --duration SECONDS draws what the rack's generators make", renderModel, audioHint)
 		}
@@ -524,8 +531,9 @@ func renderRack(cmd *cobra.Command) error {
 // rackFlagsOK refuses what the rack cannot draw.
 func rackFlagsOK(cmd *cobra.Command) error {
 	ext := strings.ToLower(filepath.Ext(renderOut))
-	if renderOut == "" || !(isVideo(renderOut) || ext == ".gif" || ext == ".png") {
-		return errors.New("the rack draws to -o a .mp4, .webm, .mkv, .mov, .gif or .png")
+	onlyVideoOut := renderOut == "" && renderVideoOut != ""
+	if !onlyVideoOut && (renderOut == "" || !(isVideo(renderOut) || ext == ".gif" || ext == ".png")) {
+		return errors.New("the rack draws to -o a .mp4, .webm, .mkv, .mov, .gif or .png, or to --video-out")
 	}
 	for name, hint := range figureOnly {
 		if cmd.Flags().Changed(name) {
@@ -606,6 +614,11 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 			return err
 		}
 	}
+	vo, err := liveVideoOpen(w, h, lc != nil)
+	if err != nil {
+		return err
+	}
+	defer vo.close()
 	fail := func(err error) error {
 		if v != nil {
 			v.abort()
@@ -620,6 +633,9 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 		}
 		img, sl, sr, err := o.Frame(w, h, fl, fr)
 		if err != nil && img == nil {
+			return fail(err)
+		}
+		if err := vo.frame(i, img.Px, w, h); err != nil {
 			return fail(err)
 		}
 		switch {
@@ -648,6 +664,9 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 		return v.finish(renderFPS)
 	case ext == ".gif":
 		return writeGIFFrames(renderOut, gifFrames)
+	}
+	if renderOut == "" {
+		return nil // only --video-out
 	}
 	return writePNG(renderOut, rgbaOf(last, w, h))
 }

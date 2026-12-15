@@ -65,8 +65,8 @@ func renderSceneFile(cmd *cobra.Command) error {
 	}
 	// As for the rack, a video of what is playing is drawn as it records.
 	live := cmd.Flags().Changed("audio") && renderAudioFile == "" && renderSignal == ""
-	if live && !isVideo(renderOut) {
-		return errors.New("--scene records what is playing only into a video: -o a .mp4, .webm, .mkv or .mov")
+	if live && !isVideo(renderOut) && renderVideoOut == "" {
+		return errors.New("--scene records what is playing only into a video: -o a .mp4, .webm, .mkv or .mov, or --video-out")
 	}
 	var l, r []float32
 	var err error
@@ -272,6 +272,11 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 			return err
 		}
 	}
+	vo, err := liveVideoOpen(w, h, lc != nil)
+	if err != nil {
+		return err
+	}
+	defer vo.close()
 	fail := func(err error) error {
 		if v != nil {
 			v.abort()
@@ -287,6 +292,9 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 		}
 		px, sl, sr, err := p.Frame(ctx, fl, fr)
 		if err != nil {
+			return fail(err)
+		}
+		if err := vo.frame(i, px, w, h); err != nil {
 			return fail(err)
 		}
 		switch {
@@ -315,6 +323,9 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 		return v.finish(renderFPS)
 	case ext == ".gif":
 		return writeGIFFrames(renderOut, gifFrames)
+	}
+	if renderOut == "" {
+		return nil // only --video-out
 	}
 	return writePNG(renderOut, rgbaOf(last, w, h))
 }

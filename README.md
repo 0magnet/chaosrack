@@ -3198,6 +3198,11 @@ what a shader takes and what the importer left out.
 `chaosrack render --shader FILE` draws one to a picture or a video, on the
 GPU with no window, in the Gio build on Linux.
 
+`--video-out` sends the picture out as live video while it is drawn, from
+`chaosrack render` or the native rack: y4m on a pipe for ffmpeg or OBS, or
+straight to a v4l2loopback camera on Linux. The page cannot.
+[docs/video-out.md](docs/video-out.md) has the setup.
+
 ## Synesthesia scenes
 
 The Shader model plays Synesthesia scenes (SSF): a folder holding

@@ -104,6 +104,9 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json), or a Synesthesia scene's folder or .zip, for the Shader model to start on; docs/shaders.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
+	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), or a V4L2 loopback device such as /dev/video10 on Linux (docs/video-out.md)")
+	fs.StringVar(&rackVideoSize, "video-size", "1280x720", "--video-out's frame size, WIDTHxHEIGHT; the scene is stretched to it")
+	fs.IntVar(&rackVideoFPS, "video-fps", 30, "--video-out's frames a second")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -137,6 +140,9 @@ func Panel(ctx context.Context) error {
 		}
 		r.SetAudioSource(audioSource)
 		if err := shaderStart(r); err != nil {
+			return err
+		}
+		if err := videoOutStart(r); err != nil {
 			return err
 		}
 		if err := controlsStart(r); err != nil {

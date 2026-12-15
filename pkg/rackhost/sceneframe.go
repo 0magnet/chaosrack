@@ -49,7 +49,11 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	if m := r.scene.captured.Swap(nil); m != nil {
 		// The GPU's last picture, for the take.
 		r.mu.Lock()
-		r.recordFrame(picOfRGBA(m))
+		pic := picOfRGBA(m)
+		if rw, rh := recSize(w, h, 1); pic.W != rw || pic.H != rh {
+			pic = shrink(pic, rw, rh) // taken at the video's size (videoout.go)
+		}
+		r.recordFrame(pic)
 		r.mu.Unlock()
 	}
 	f := &sceneframe.Frame{Size: image.Pt(w, h), Background: [3]uint8{sceneBack.R, sceneBack.G, sceneBack.B}}
@@ -63,9 +67,21 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		r.water.step(r.sound.now(), r.waterDrive(), d)
 		f.Water = r.water.surface(w, h, d)
 	}
-	if r.rec.due(r.sound.now()) {
+	at := r.sound.now()
+	recDue, vid := r.rec.due(at), r.video
+	if vidDue := vid.due(at); recDue || vidDue {
 		f.CaptureSize = image.Pt(recSize(w, h, 1))
-		f.Capture = func(m *image.RGBA) { r.scene.captured.Store(m) }
+		if vidDue {
+			f.CaptureSize = image.Pt(fitSize(w, h, vid.w, vid.h)) // its shape kept, letterboxed after
+		}
+		f.Capture = func(m *image.RGBA) {
+			if recDue {
+				r.scene.captured.Store(m)
+			}
+			if vidDue {
+				vid.keepRGBA(m, at)
+			}
+		}
 	}
 	r.mu.Unlock()
 	now := r.sound.now()

@@ -133,6 +133,8 @@ type Rack struct {
 	recSaved string
 	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
 	persistSaved string
+	// video is the scene as live video, nil without --video-out (videoout.go).
+	video *videoLive
 	// jamNext is when Jam next hops, 0 for at once (jam.go).
 	jamNext float64
 	// water is BEHIND's water lens, and waterEnv the loudness that drives
@@ -977,6 +979,14 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 		r.scene.mu.Lock()
 		r.scene.crt = crtState{} // a tube switched off keeps no afterglow
 		r.scene.mu.Unlock()
+	}
+	if m != nil {
+		r.mu.Lock()
+		v := r.video
+		r.mu.Unlock()
+		if now := r.sound.now(); v.due(now) {
+			v.keep(m, now)
+		}
 	}
 	if rec && m != nil {
 		r.mu.Lock()
