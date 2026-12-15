@@ -73,6 +73,7 @@ type Canvas struct {
 	touchDown    touchPress   // what the finger now down began, with touch first
 	held         map[int]bool // buttons held, by glterm.Button
 	errText      string
+	soundErrText string // why the rack's sound is off (SoundErrer)
 
 	// The page's own parts over the cells: screens, displays, keys, pads.
 	parts      []part
@@ -670,8 +671,8 @@ func (c *Canvas) statusText() string {
 	if c.edit != nil {
 		return c.editStatus()
 	}
-	if c.errText != "" {
-		return "rack: " + c.errText
+	if c.rackErr() != "" {
+		return "rack: " + c.rackErr()
 	}
 	i := c.statusControl()
 	if i < 0 {

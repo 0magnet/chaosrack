@@ -43,8 +43,8 @@ func (c *Canvas) tipNow() Tip {
 			r = image.Rectangle{Min: c.pointerAt, Max: c.pointerAt}
 		}
 		return Tip{Text: c.editStatus(), At: image.Pt(r.Min.X, r.Max.Y), Now: true}
-	case c.errText != "":
-		return Tip{Text: "rack: " + c.errText, At: c.pointerAt, Now: true}
+	case c.rackErr() != "":
+		return Tip{Text: "rack: " + c.rackErr(), At: c.pointerAt, Now: true}
 	case c.drag.active || !c.pointerOver:
 		return Tip{}
 	}

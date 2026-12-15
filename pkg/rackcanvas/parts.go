@@ -7,6 +7,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -360,4 +361,35 @@ func rectsMerge(rs []image.Rectangle, bounds image.Rectangle) []image.Rectangle 
 		}
 	}
 	return out
+}
+
+// SoundErrer is a rack that says why its sound or its capture is off, as
+// MIC does when the microphone is refused. *rackhost.Rack is one.
+type SoundErrer interface {
+	SoundErr() error
+}
+
+// soundErrTake reads why the rack's sound is off, and reports whether that
+// changed.
+func (c *Canvas) soundErrTake(rack controlsurface.Rack) bool {
+	s, ok := rack.(SoundErrer)
+	if !ok {
+		return false
+	}
+	text := ""
+	if err := s.SoundErr(); err != nil {
+		text = err.Error()
+	}
+	changed := text != c.soundErrText
+	c.soundErrText = text
+	return changed
+}
+
+// rackErr is what the rack last said went wrong: a refused set, or why its
+// sound is off.
+func (c *Canvas) rackErr() string {
+	if c.errText != "" {
+		return c.errText
+	}
+	return c.soundErrText
 }
