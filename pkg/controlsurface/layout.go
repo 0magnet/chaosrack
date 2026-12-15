@@ -289,7 +289,14 @@ func LayoutBuild(items []racksurface.Item, slotsPerRow int, ctls []racktui.Contr
 				c.Rect = image.Rect(x, y, x+int(panelatlas.DialWidth), y+int(panelatlas.DialHeight))
 			}
 			if c.Kind == CellPins {
+				// The pins fill the module down to the first row holding
+				// another cell, as the Mixer's edit row sits under its pins.
 				c.Rect = inner
+				for _, p := range built[i].pos {
+					if p[1] > row {
+						c.Rect.Max.Y = min(c.Rect.Max.Y, inner.Min.Y+p[1]*RowHeight)
+					}
+				}
 			}
 			m.Cells = append(m.Cells, len(l.Cells))
 			l.Cells = append(l.Cells, c)
