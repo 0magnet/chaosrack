@@ -3355,6 +3355,56 @@ Browser attractor visualizers and audio tools:
 - [Reconfigurable Analog Computers](https://arxiv.org/abs/2510.25942) — digitally reconfigured analog computers as co-processors
 - [GitHub `strange-attractors` topic](https://github.com/topics/strange-attractors)
 
+Audio-reactive visuals and VJ tools:
+
+- [Synesthesia](https://synesthesia.live/) — audio-reactive shader scenes (SSF);
+  chaosrack's shader sound inputs follow its measures
+- [ISF](https://isf.video/) and [Shadertoy](https://www.shadertoy.com/) — the
+  shader formats chaosrack reads
+- [modV](https://github.com/vcync/modV) — modules of ISF and GLSL shaders,
+  any parameter bound to an audio feature
+- [OpenVJ](https://github.com/openwave-studio/openvj) and
+  [Fosfora](https://github.com/kevinraymond/fosfora) — open-source VJ engines
+  in Rust with audio-reactive shaders
+- [CaYaDev SoundVisualizer](https://github.com/CaYatur/SoundVisualizer) — a
+  desktop visualizer whose modes include audio-reactive strange attractors
+- [projectM](https://github.com/projectM-visualizer/projectm),
+  [Butterchurn](https://github.com/jberg/butterchurn) and
+  [MangoWave](https://github.com/Louis-Mascari/MangoWave) — MilkDrop presets,
+  natively and in the browser
+- [TouchDesigner](https://derivative.ca/) and [cables.gl](https://cables.gl/)
+  — node-based real-time visuals, desktop and browser
+- [pmiloslavsky/strange_attractor_visualizer](https://github.com/pmiloslavsky/strange_attractor_visualizer)
+  — attractors with GPU trails and bloom in the browser
+
+Oscilloscope graphics:
+
+- [osci-render](https://github.com/jameshball/osci-render) — 3D objects, text
+  and scripts drawn as XY oscilloscope audio
+- [Oscilloscope Music](https://oscilloscopemusic.com/) — Jerobeam Fenderson's
+  music that draws pictures on an XY scope
+
+Video synthesis and cameras:
+
+- [Hydra](https://hydra.ojack.xyz/) ([source](https://github.com/hydra-synth/hydra))
+  — a live-coded video synth in the browser, with camera input
+- [ImWeb](https://github.com/imweb-project/ImWeb) — a browser video synth with
+  a Rutt-Etra generator
+- [Rutt/Etra Video Synthesizer](https://en.wikipedia.org/wiki/Rutt/Etra_Video_Synthesizer)
+  — scan lines displaced by brightness
+- [LZX Industries](https://lzxindustries.net/) — modular analog video synthesis
+
+Delay embedding of sound:
+
+- [TISEAN](https://arxiv.org/abs/chao-dyn/9810005) — the nonlinear time series
+  package: delay embedding, Lyapunov exponents
+- [Audio Visualization via Delay Embedding & Subspace Learning](https://dafx.de/paper-archive/2024/papers/DAFx24_paper_66.pdf)
+  (DAFx24) — a delay-embedded display that follows the music
+- [Topology in Sound Synthesis and Digital Signal Processing](https://arxiv.org/abs/2211.05821)
+  — delay embedding of audio, and the delays that fold a signal flat
+- [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/home)
+  — embedding dimension and lag explored in 3D
+
 Instrument panels and controls in the browser:
 
 - [webaudio-controls](https://github.com/webmusicdevelopersjp/webaudio-controls)
