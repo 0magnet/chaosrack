@@ -82,6 +82,12 @@ type GridParam struct {
 // is not a function of its value alone. A rotary of names is not offered:
 // its cells would be unrelated pictures, not a range.
 var GridSweepParams = map[string][]GridParam{
+	"ruttetra": {
+		{"rutt-lines", "line", 4, 240},
+		{"rutt-disp", "disp", 0, 2},
+		{"rutt-thresh", "thr", 0, 1},
+		{"rutt-contrast", "cont", 0.2, 4},
+	},
 	"globe": {
 		{"globe-lat", "lat", 0, 90},
 		{"globe-lon", "lon", 0, 180},
