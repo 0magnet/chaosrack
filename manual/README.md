@@ -27,6 +27,31 @@ switch does.
 Each control carries an address tag. Pointing at an entry in the text
 highlights the tag of the control it describes.
 
+## On a phone
+
+A narrow upright screen, 600 pixels wide or less, shows the rack one
+module at a time: the model on top, a strip of tabs naming the modules,
+and the module under it as wide as the screen. The page and the native
+rack (Gio, and the Android app) lay it out the same way.
+
+- **Swipe** left or right to go to the next module or back. A drag down
+  scrolls a module taller than the screen.
+- **A tab** goes straight to its module.
+- **Wide modules** keep their knobs big enough for a finger. A module
+  wider than about three slots on a phone is shown a few whole slots at a
+  time, in pages, and its tab says which page shows, as in
+  **Visual · Model 2/4**. A swipe goes through its pages before moving to
+  the next module.
+- **◐** at the strip's right end hides the model and gives the whole
+  screen to the module. Pressed again, it brings the model back.
+- **▦** goes back to the whole rack. A **▯** button then brings the phone
+  layout back.
+
+The page remembers the choice of layout. Adding `?phone=1` to the address
+asks for the phone layout on any screen and `?phone=0` for the whole rack.
+A native rack takes the same choice from `CHAOSRACK_PHONE`: `auto`,
+`phone` or `rack`.
+
 ## Addresses
 
 Every control has an address of the form **bay.column.row**. The address

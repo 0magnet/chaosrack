@@ -132,7 +132,7 @@ type viewKey struct {
 	firstCell  *controlsurface.Cell
 	layoutSize image.Point
 	areas      [2]image.Rectangle
-	phone      [2]int // on, the module shown
+	phone      [3]int // on, the module shown and its page
 }
 
 // New is a canvas on surf, with a pane for the model when scene is set.
@@ -316,7 +316,7 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	key := viewKey{size: size, scale: c.scale, offset: [2]int{int(math.Round(c.offset[0])), int(math.Round(c.offset[1]))},
 		sceneOn: c.sceneOn, pageLook: page, cells: len(l.Cells), layoutSize: l.Size, areas: c.chromeAt}
 	if c.phone.on {
-		key.phone = [2]int{1, c.phone.cur}
+		key.phone = [3]int{1, c.phone.spot.Module, c.phone.spot.Page}
 	}
 	if len(l.Cells) > 0 {
 		key.firstCell = &l.Cells[0]

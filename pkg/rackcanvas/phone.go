@@ -15,8 +15,10 @@ import (
 type phoneState struct {
 	choice rackphone.Choice
 	on     bool
-	cur    int     // the module shown
-	scroll float64 // device pixels down the module
+	spot   rackphone.Spot // the module shown, and its page
+	scroll float64        // device pixels down the module
+	// modelHidden gives the model's room to the module.
+	modelHidden bool
 	// scrollAt is scroll when the press now held began.
 	scrollAt float64
 	// depth is the panel's depth, in Dp, the chrome was last asked for.
@@ -47,7 +49,7 @@ func (c *Canvas) phoneDecide(size image.Point) {
 	}
 	depth := 0.0
 	if c.phone.on {
-		depth = rackphone.AreasOf(w, h).PanelHeight()
+		depth = rackphone.AreasOf(w, h, !c.phone.modelHidden).PanelHeight()
 	}
 	if depth != c.phone.depth {
 		c.phone.depth = depth
@@ -55,36 +57,65 @@ func (c *Canvas) phoneDecide(size image.Point) {
 	}
 }
 
-// phoneBox is the module shown, in the content's own units: the page's
+// phoneModuleBox is module i, in the content's own units: the page's
 // pixels in the page look, the surface's with its margin otherwise.
-func (c *Canvas) phoneBox() (x, y, w, h float64) {
-	mods := c.surf.Layout.Modules
-	c.phone.cur = rackphone.Step(c.phone.cur, len(mods), 0)
+func (c *Canvas) phoneModuleBox(i int) (x, y, w, h float64) {
 	if c.pageOn() {
-		if b, ok := c.surf.Page.ModuleBox(c.phone.cur); ok {
+		if b, ok := c.surf.Page.ModuleBox(i); ok {
 			return b[0], b[1], b[2], b[3]
 		}
 	}
-	r := mods[c.phone.cur].Rect
+	r := c.surf.Layout.Modules[i].Rect
 	return float64(r.Min.X + margin), float64(r.Min.Y + margin), float64(r.Dx()), float64(r.Dy())
 }
 
-// phoneZoom is the zoom that makes the module shown as wide as a panel w
+// phonePages is how module i is shown in a panel w device pixels wide
+// (rackphone.PagesOf), in the content's own units.
+func (c *Canvas) phonePages(i, w int) rackphone.Pages {
+	_, _, bw, _ := c.phoneModuleBox(i)
+	return rackphone.PagesOf(bw, c.surf.Layout.Modules[i].Slots, float64(w)/c.baseScale)
+}
+
+// phonePanelWidth is how wide, in device pixels, the module is shown.
+func (c *Canvas) phonePanelWidth() int {
+	if c.rack.Dx() > 0 {
+		return c.rack.Dx()
+	}
+	return c.phone.tabs.Dx()
+}
+
+// phoneSpot holds the spot shown inside the modules and their pages, for
+// a panel w device pixels wide, moved step pages on.
+func (c *Canvas) phoneSpot(w, step int) {
+	n := len(c.surf.Layout.Modules)
+	c.phone.spot = rackphone.Step(c.phone.spot, n, func(i int) int { return len(c.phonePages(i, w).Starts) }, step)
+}
+
+// phoneBox is the page of the module shown, in the content's own units.
+func (c *Canvas) phoneBox(w int) (x, y, pw, h float64) {
+	c.phoneSpot(w, 0)
+	x, y, _, h = c.phoneModuleBox(c.phone.spot.Module)
+	p := c.phonePages(c.phone.spot.Module, w)
+	return x + p.Starts[c.phone.spot.Page], y, p.Width, h
+}
+
+// phoneZoom is the zoom that makes the page shown as wide as a panel w
 // device pixels.
 func (c *Canvas) phoneZoom(w int) float64 {
-	_, _, bw, _ := c.phoneBox()
-	return rackphone.Fit(bw*c.baseScale, float64(w))
+	c.phoneSpot(w, 0)
+	return c.phonePages(c.phone.spot.Module, w).Scale
 }
 
 // phoneLayout lays the panel out for a phone, once layout has placed it:
-// the tabs on top, the module under them, its view moved onto the module.
+// the tabs on top, the module under them, its view moved onto the page
+// shown.
 func (c *Canvas) phoneLayout(size image.Point) {
 	bs := c.baseScale
 	panel := c.rack.Union(c.status)
 	if c.chrome == nil {
-		a := rackphone.AreasOf(float64(size.X)/bs, float64(size.Y)/bs)
+		a := rackphone.AreasOf(float64(size.X)/bs, float64(size.Y)/bs, !c.phone.modelHidden)
 		c.scenePane = image.Rectangle{}
-		if c.sceneOn {
+		if c.sceneOn && a.Model.H > 0 {
 			c.scenePane = image.Rect(0, 0, size.X, int(math.Round(a.Model.H*bs)))
 		}
 		panel = image.Rect(0, int(math.Round(a.Tabs.Y*bs)), size.X, size.Y)
@@ -95,39 +126,39 @@ func (c *Canvas) phoneLayout(size image.Point) {
 	c.status = image.Rectangle{}
 	c.panelCover = panel
 	c.content = c.rack
-	x, y, _, h := c.phoneBox()
+	x, y, pw, h := c.phoneBox(c.rack.Dx())
 	c.phone.scroll = max(0, min(c.phone.scroll, h*c.scale-float64(c.rack.Dy())))
 	c.offset = [2]float64{x * c.scale, y*c.scale + c.phone.scroll}
-	c.phone.module = image.Rect(c.rack.Min.X, c.rack.Min.Y, c.rack.Max.X,
+	c.phone.module = image.Rect(c.rack.Min.X, c.rack.Min.Y, c.rack.Min.X+int(math.Round(pw*c.scale)),
 		c.rack.Min.Y+int(math.Round(h*c.scale-c.phone.scroll))).Intersect(c.rack)
 }
 
-// phoneStep shows the module step on from the one shown.
+// phoneStep shows the page step on from the one shown, through the
+// modules' pages in turn.
 func (c *Canvas) phoneStep(step int) {
-	c.phone.cur = rackphone.Step(c.phone.cur, len(c.surf.Layout.Modules), step)
+	c.phoneSpot(c.phonePanelWidth(), step)
 	c.phone.scroll = 0
 }
 
-// phoneButtonW is the width, in Dp, of the ▦ button at the strip's right
-// end, which goes back to the rack, and phoneMargin the room at its left.
-const (
-	phoneButtonW = 40
-	phoneMargin  = 4
-)
+// phoneMargin is the room, in Dp, at the strip's left; its two buttons
+// take rackphone.ButtonsWidth at its right, the model's then the ▦.
+const phoneMargin = 4
 
 // phoneTabPress acts on a press at x in the strip.
 func (c *Canvas) phoneTabPress(x float64) {
-	bw := phoneButtonW * c.baseScale
+	bw := rackphone.ButtonsWidth * c.baseScale
 	t := c.phone.tabs
 	left := phoneMargin * c.baseScale
 	switch {
-	case x >= float64(t.Max.X)-bw:
+	case x >= float64(t.Max.X)-bw/2:
 		c.phone.choice = rackphone.ChoiceRack
+	case x >= float64(t.Max.X)-bw:
+		c.phone.modelHidden = !c.phone.modelHidden
 	default:
 		n := len(c.surf.Layout.Modules)
 		w := (float64(t.Dx())-bw)/c.baseScale - phoneMargin
-		if i := rackphone.TabAt((x-float64(t.Min.X)-left)/c.baseScale, n, c.phone.cur, w); i >= 0 {
-			c.phone.cur, c.phone.scroll = i, 0
+		if i := rackphone.TabAt((x-float64(t.Min.X)-left)/c.baseScale, n, c.phone.spot.Module, w); i >= 0 {
+			c.phone.spot, c.phone.scroll = rackphone.Spot{Module: i}, 0
 		}
 	}
 	c.drawnView = viewKey{}
@@ -151,7 +182,7 @@ func (c *Canvas) phoneDraw() []image.Rectangle {
 	t := c.phone.tabs
 	fill(img, t, colorPhoneStrip)
 	bs := c.baseScale
-	bw := int(math.Round(phoneButtonW * bs))
+	bw := int(math.Round(rackphone.ButtonsWidth * bs))
 	pad := int(math.Round(4 * bs))
 	button := func(r image.Rectangle, back color.RGBA, label string) {
 		r = r.Inset(pad / 2)
@@ -161,22 +192,29 @@ func (c *Canvas) phoneDraw() []image.Rectangle {
 		at := image.Pt(r.Min.X+pad, r.Min.Y+(r.Dy()-int(12*bs))/2)
 		face.draw(img, at, colorPhoneInk, label, r)
 	}
-	button(image.Rect(t.Max.X-bw, t.Min.Y, t.Max.X, t.Max.Y), colorPhoneTab, "▦")
+	modelBtn := image.Rect(t.Max.X-bw, t.Min.Y, t.Max.X-bw/2, t.Max.Y)
+	rackBtn := image.Rect(t.Max.X-bw/2, t.Min.Y, t.Max.X, t.Max.Y)
+	button(modelBtn, colorPhoneTab, "")
+	button(rackBtn, colorPhoneTab, "")
+	phoneIconHalf(img, modelBtn.Inset(pad*2), colorPhoneInk)
+	phoneIconGrid(img, rackBtn.Inset(pad*2), colorPhoneInk)
 	mods := c.surf.Layout.Modules
 	left := int(math.Round(phoneMargin * bs))
 	w := float64(t.Dx()-bw-left) / bs
 	strip := image.Rect(t.Min.X+left, t.Min.Y, t.Max.X-bw, t.Max.Y)
+	cur := c.phone.spot.Module
 	for i := range mods {
-		x, tw := rackphone.TabsSpan(i, len(mods), c.phone.cur, w)
+		x, tw := rackphone.TabsSpan(i, len(mods), cur, w)
 		r := image.Rect(strip.Min.X+int(math.Round(x*bs)), t.Min.Y, strip.Min.X+int(math.Round((x+tw)*bs)), t.Max.Y).Intersect(strip)
 		if r.Empty() {
 			continue
 		}
-		back := colorPhoneTab
-		if i == c.phone.cur {
+		back, title := colorPhoneTab, mods[i].Title
+		if i == cur {
 			back = colorPhoneCur
+			title = rackphone.TabTitle(title, c.phone.spot.Page, len(c.phonePages(i, c.phonePanelWidth()).Starts))
 		}
-		button(r, back, mods[i].Title)
+		button(r, back, title)
 	}
 	return []image.Rectangle{c.rack, t}
 }
@@ -200,13 +238,14 @@ func (c *Canvas) phoneOfferDraw() []image.Rectangle {
 		c.phone.back = image.Rectangle{}
 		return nil
 	}
-	s := int(math.Round(phoneButtonW * c.baseScale))
+	s := int(math.Round(rackphone.ButtonsWidth / 2 * c.baseScale))
 	r := c.rack
 	c.phone.back = image.Rect(r.Max.X-s-c.scrollbarWidth(), r.Min.Y, r.Max.X-c.scrollbarWidth(), r.Min.Y+s)
 	b := c.phone.back.Inset(int(math.Round(4 * c.baseScale)))
 	fill(c.Image, b, colorPhoneLine)
 	fill(c.Image, b.Inset(max(1, int(c.baseScale))), colorPhoneTab)
-	c.faces.faceAt(14*c.baseScale, false).draw(c.Image, image.Pt(b.Min.X+b.Dx()/4, b.Min.Y+b.Dy()/5), colorPhoneInk, "▯", b)
+	in := b.Inset(b.Dx() / 4)
+	phoneIconFrame(c.Image, image.Rect(in.Min.X+in.Dx()/5, in.Min.Y, in.Max.X-in.Dx()/5, in.Max.Y), colorPhoneInk, max(1, int(c.baseScale)))
 	return []image.Rectangle{c.phone.back}
 }
 
@@ -218,4 +257,49 @@ func rectsTouch(rs []image.Rectangle, r image.Rectangle) bool {
 		}
 	}
 	return false
+}
+
+// The strip's icons are drawn, not set in type: the panel's faces have no
+// ◐, ▦ or ▯. Each is centered in r, as square as r allows.
+
+// phoneIconSquare is the largest square centered in r.
+func phoneIconSquare(r image.Rectangle) image.Rectangle {
+	s := min(r.Dx(), r.Dy())
+	x, y := r.Min.X+(r.Dx()-s)/2, r.Min.Y+(r.Dy()-s)/2
+	return image.Rect(x, y, x+s, y+s)
+}
+
+// phoneIconHalf is ◐: a ring with its left half filled.
+func phoneIconHalf(img *image.RGBA, r image.Rectangle, ink color.RGBA) {
+	sq := phoneIconSquare(r)
+	c := float64(sq.Dx()) / 2
+	line := max(1, c/6)
+	for y := sq.Min.Y; y < sq.Max.Y; y++ {
+		for x := sq.Min.X; x < sq.Max.X; x++ {
+			dx, dy := float64(x-sq.Min.X)+0.5-c, float64(y-sq.Min.Y)+0.5-c
+			d := math.Hypot(dx, dy)
+			if d <= c && (d >= c-line || dx < 0) {
+				img.SetRGBA(x, y, ink)
+			}
+		}
+	}
+}
+
+// phoneIconGrid is ▦: a square of three by three cells.
+func phoneIconGrid(img *image.RGBA, r image.Rectangle, ink color.RGBA) {
+	sq := phoneIconSquare(r)
+	cell := sq.Dx() / 3
+	gap := max(1, cell/4)
+	for i := range 3 {
+		for j := range 3 {
+			x, y := sq.Min.X+i*cell, sq.Min.Y+j*cell
+			fill(img, image.Rect(x, y, x+cell-gap, y+cell-gap), ink)
+		}
+	}
+}
+
+// phoneIconFrame is ▯: r's outline, line pixels wide.
+func phoneIconFrame(img *image.RGBA, r image.Rectangle, ink color.RGBA, line int) {
+	fill(img, r, ink)
+	fill(img, r.Inset(line), colorPhoneTab)
 }

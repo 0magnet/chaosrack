@@ -5,7 +5,10 @@
 // (pkg/rackcanvas phone.go, gio/giochrome) both lay themselves out from it.
 package rackphone
 
-import "math"
+import (
+	"math"
+	"strconv"
+)
 
 // Choice is how the layout is chosen: by the screen's shape, or always
 // one or the other.
@@ -65,10 +68,14 @@ const (
 	TabsHeight = 40
 )
 
-// AreasOf lays out a screen w by h.
-func AreasOf(w, h float64) Areas {
+// AreasOf lays out a screen w by h, the model on top when model is true,
+// or the tabs and the module filling the screen when it is hidden.
+func AreasOf(w, h float64, model bool) Areas {
 	var a Areas
-	top := math.Round(min(h-TabsHeight, max(ModelMin, h*ModelShare)))
+	top := 0.0
+	if model {
+		top = math.Round(min(h-TabsHeight, max(ModelMin, h*ModelShare)))
+	}
 	a.Model = Rect{0, 0, w, top}
 	a.Tabs = Rect{0, top, w, TabsHeight}
 	a.Module = Rect{0, top + TabsHeight, w, max(0, h-top-TabsHeight)}
@@ -82,12 +89,83 @@ func (a Areas) PanelHeight() float64 { return a.Tabs.H + a.Module.H }
 // ScaleMax is the most a module is magnified to fill the width.
 const ScaleMax = 3
 
-// Fit is the scale that makes a module mw wide fill a width aw.
-func Fit(mw, aw float64) float64 {
+// SlotMin is the least width, in CSS pixels or Dp, a module's slot is
+// shown at: its knobs then stay about 44 wide, big enough for a finger.
+// A module too wide for that is shown a few slots at a time, in pages.
+const SlotMin = 110
+
+// Pages is how a module is shown in a width: at Scale, one page of Width
+// (the module's own units) at a time, page p starting Starts[p] in.
+type Pages struct {
+	Scale  float64
+	Width  float64
+	Starts []float64
+}
+
+// PagesOf shows a module mw wide of slots slots in a width aw: the whole
+// module made as wide as aw when its slots are no narrower than SlotMin
+// so, else as many whole slots a page as fit at SlotMin. The last page
+// ends at the module's end, overlapping the one before.
+func PagesOf(mw float64, slots int, aw float64) Pages {
 	if mw <= 0 || aw <= 0 {
-		return 1
+		return Pages{Scale: 1, Width: max(mw, 0), Starts: []float64{0}}
 	}
-	return min(ScaleMax, aw/mw)
+	slots = max(slots, 1)
+	per := max(1, int(aw/SlotMin))
+	if slots <= per {
+		return Pages{Scale: min(ScaleMax, aw/mw), Width: mw, Starts: []float64{0}}
+	}
+	pitch := mw / float64(slots)
+	p := Pages{Scale: aw / (float64(per) * pitch), Width: float64(per) * pitch}
+	for s := 0; ; s += per {
+		if s+per >= slots {
+			p.Starts = append(p.Starts, mw-p.Width)
+			break
+		}
+		p.Starts = append(p.Starts, float64(s)*pitch)
+	}
+	return p
+}
+
+// Spot is the page of a module shown.
+type Spot struct{ Module, Page int }
+
+// Step is the spot step pages on from s among n modules, pages(i) of them
+// in module i: past a module's last page to the next one's first, and
+// back from a first page to the one before's last; held at the ends.
+func Step(s Spot, n int, pages func(int) int, step int) Spot {
+	if n <= 0 {
+		return Spot{}
+	}
+	s.Module = max(0, min(n-1, s.Module))
+	s.Page = max(0, min(pages(s.Module)-1, s.Page))
+	for ; step > 0; step-- {
+		switch {
+		case s.Page+1 < pages(s.Module):
+			s.Page++
+		case s.Module+1 < n:
+			s.Module, s.Page = s.Module+1, 0
+		}
+	}
+	for ; step < 0; step++ {
+		switch {
+		case s.Page > 0:
+			s.Page--
+		case s.Module > 0:
+			s.Module--
+			s.Page = max(0, pages(s.Module)-1)
+		}
+	}
+	return s
+}
+
+// TabTitle is module title's tab, with the page shown, 1 of pages, when
+// it has more than one.
+func TabTitle(title string, page, pages int) string {
+	if pages <= 1 {
+		return title
+	}
+	return title + " " + strconv.Itoa(page+1) + "/" + strconv.Itoa(pages)
 }
 
 // SwipeMin is how far, in CSS pixels or Dp, a finger moves across for a
@@ -107,14 +185,6 @@ func Swipe(dx, dy float64) int {
 		return 1
 	}
 	return -1
-}
-
-// Step is module i moved by step among n, held at the ends.
-func Step(i, n, step int) int {
-	if n <= 0 {
-		return 0
-	}
-	return max(0, min(n-1, i+step))
 }
 
 // TabsSpan is where tab i of n is in a strip w wide, scrolled so the
@@ -145,3 +215,19 @@ func TabAt(x float64, n, cur int, w float64) int {
 	}
 	return -1
 }
+
+// ModelButton is the label of the strip's button that hides the model and
+// shows it again, beside the ▦ button.
+const ModelButton = "◐"
+
+// ModelButtonTitle is that button's tip, the model shown or not.
+func ModelButtonTitle(shown bool) string {
+	if shown {
+		return "hide the model: the module takes the whole screen"
+	}
+	return "show the model again"
+}
+
+// ButtonsWidth is the room, in CSS pixels or Dp, the strip's two buttons
+// take at its right end.
+const ButtonsWidth = 80

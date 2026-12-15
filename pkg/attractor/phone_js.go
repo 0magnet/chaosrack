@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/rackphone"
+	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
 // phoneView is the rack laid out for a phone (pkg/rackphone): the panel
@@ -19,14 +20,18 @@ type phoneView struct {
 	wired  bool
 	on     bool
 	choice rackphone.Choice
-	cur    int // the module shown, among those switched in
+	spot   rackphone.Spot // the module shown, among those switched in, and its page
+	// modelHidden gives the model's room to the module.
+	modelHidden bool
+	// depth is the panel's depth last asked for.
+	depth  float64
 	scroll float64
 	// prevEdge and prevH are the dock as it was before the phone layout.
 	prevEdge string
 	prevH    float64
 
-	strip, back, rackBtn js.Value
-	tabs                 []js.Value
+	strip, back, modelBtn, rackBtn js.Value
+	tabs                           []js.Value
 
 	touchX, touchY, touchScroll float64
 	touchFree                   bool // the touch began off every control
@@ -82,10 +87,24 @@ func phoneSync() {
 	if !phone.on {
 		return
 	}
-	a := rackphone.AreasOf(w, h)
+	a := rackphone.AreasOf(w, h, !phone.modelHidden)
 	layout.dockSizeH = a.PanelHeight()
-	if layout.dockEdge != "bottom" || layout.dockSizeH != a.PanelHeight() || !phone.wired {
+	// The panel's own height, not dockSizeH, says whether it is docked as
+	// deep as this layout wants: other code keeps dockSizeH too.
+	deep := false
+	if p := dom.Doc.Call("getElementById", "controls-panel"); p.Truthy() {
+		deep = p.Get("style").Get("height").String() == strconv.FormatFloat(a.PanelHeight(), 'f', 0, 64)+"px"
+	}
+	if layout.dockEdge != "bottom" || !deep || !phone.wired {
 		layout.applyDock("bottom")
+	}
+	// In a terminal the panel is a window the terminal docks by dockSizeH
+	// (termRack.DockCells): it is told when the depth changes.
+	if d := a.PanelHeight(); d != phone.depth {
+		phone.depth = d
+		if windowHand != nil {
+			windowHand(racktui.WindowAct{Kind: "resize", Y: int(d), Edge: "bottom"})
+		}
 	}
 	phoneStrip(a)
 	phonePlace()
@@ -104,9 +123,13 @@ func phoneLeave() {
 		frameFit.sig = ""
 		fitFrameToWidth(f)
 	}
+	phone.depth = 0
 	if phone.prevEdge != "" {
 		layout.dockSizeH = phone.prevH
 		layout.applyDock(phone.prevEdge)
+		if windowHand != nil && (phone.prevEdge == "top" || phone.prevEdge == "bottom") {
+			windowHand(racktui.WindowAct{Kind: "resize", Y: int(phone.prevH), Edge: phone.prevEdge})
+		}
 	}
 	dom.Body.Get("classList").Call("remove", "rack-phone")
 	for _, o := range phoneModules() {
@@ -176,6 +199,12 @@ func phoneStrip(a rackphone.Areas) {
 		phone.strip = s
 		phone.back = phoneButton("▦", "the whole rack", func() { phoneChoose(rackphone.ChoiceRack) })
 		s.Call("appendChild", phone.back)
+		phone.modelBtn = phoneButton(rackphone.ModelButton, "", func() {
+			phone.modelHidden = !phone.modelHidden
+			phoneSync()
+		})
+		phone.modelBtn.Set("id", "phone-model")
+		s.Call("appendChild", phone.modelBtn)
 		// On the document, in the capture phase: the rack is not always
 		// inside the panel, and a control under the finger stops the
 		// touch going further.
@@ -199,6 +228,14 @@ func phoneStrip(a rackphone.Areas) {
 	phone.strip.Get("style").Set("cssText", "position:fixed;left:0;overflow:hidden;background:#111;border-top:1px solid #333;"+
 		"z-index:calc(var(--z-panel) + 1);top:"+pxStr(a.Tabs.Y)+";width:"+pxStr(a.Tabs.W)+";height:"+pxStr(a.Tabs.H)+";")
 	phone.back.Get("style").Set("cssText", phoneButtonCSS+"right:4px;width:32px;")
+	phone.modelBtn.Get("style").Set("cssText", phoneButtonCSS+"right:40px;width:32px;")
+	phone.modelBtn.Set("title", rackphone.ModelButtonTitle(!phone.modelHidden))
+	// The panel is see-through over the model: with the model hidden,
+	// nothing of it shows round the module. Showing it again docks the
+	// panel anew (phoneSync), which gives the panel its own look back.
+	if p := dom.Doc.Call("getElementById", "controls-panel"); p.Truthy() && phone.modelHidden {
+		p.Get("style").Set("background", "#000")
+	}
 }
 
 // phoneButton is a strip button showing label that calls do.
@@ -213,16 +250,28 @@ func phoneButton(label, title string, do func()) js.Value {
 	return b
 }
 
-// phoneTabsLeft and phoneTabsRight are the room either side of the tabs:
-// a margin, and the ▦ button.
-const (
-	phoneTabsLeft  = 4
-	phoneTabsRight = 40
-)
+// phoneTabsLeft is the margin left of the tabs; the strip's buttons take
+// rackphone.ButtonsWidth at its right.
+const phoneTabsLeft = 4
 
-// phonePlace shows the current module: the frame scaled to make it as wide
-// as the screen, moved under the tabs and clipped to it, and the tabs
-// scrolled to it.
+// phonePagesOf is how module m is shown in a width aw (rackphone.PagesOf).
+func phonePagesOf(m js.Value, aw float64) rackphone.Pages {
+	return rackphone.PagesOf(m.Get("offsetWidth").Float(), moduleSlots(m), aw)
+}
+
+// phoneStep moves the module shown step pages on, through the modules'
+// pages in turn.
+func phoneStep(step int) {
+	mods := phoneModules()
+	aw := rackphone.AreasOf(winW(), winH(), !phone.modelHidden).Module.W
+	phone.spot = rackphone.Step(phone.spot, len(mods), func(i int) int { return len(phonePagesOf(mods[i], aw).Starts) }, step)
+	phone.scroll = 0
+	phonePlace()
+}
+
+// phonePlace shows the current page of the current module: the frame
+// scaled so the page is as wide as the screen, moved under the tabs and
+// clipped to it, and the tabs scrolled to it.
 func phonePlace() {
 	if !phone.on || !phone.strip.Truthy() {
 		return
@@ -232,23 +281,26 @@ func phonePlace() {
 	if !f.Truthy() || len(mods) == 0 {
 		return
 	}
-	phone.cur = rackphone.Step(phone.cur, len(mods), 0)
-	m := mods[phone.cur]
+	a := rackphone.AreasOf(winW(), winH(), !phone.modelHidden)
+	pagesOf := func(i int) int { return len(phonePagesOf(mods[i], a.Module.W).Starts) }
+	phone.spot = rackphone.Step(phone.spot, len(mods), pagesOf, 0)
+	m := mods[phone.spot.Module]
 	// The others hidden, not only clipped: the panel drawn in WebGL
 	// (panelgl) draws what is visible and knows nothing of the clip.
 	for i, o := range mods {
 		v := "hidden"
-		if i == phone.cur {
+		if i == phone.spot.Module {
 			v = ""
 		}
 		if o.Get("style").Get("visibility").String() != v {
 			o.Get("style").Set("visibility", v)
 		}
 	}
-	a := rackphone.AreasOf(winW(), winH())
 	mx, my := offsetIn(m, f)
-	mw, mh := m.Get("offsetWidth").Float(), m.Get("offsetHeight").Float()
-	k := rackphone.Fit(mw, a.Module.W)
+	mh := m.Get("offsetHeight").Float()
+	p := phonePagesOf(m, a.Module.W)
+	k := p.Scale
+	left := mx + p.Starts[phone.spot.Page]
 	phone.scroll = max(0, min(phone.scroll, mh*k-a.Module.H))
 	fw, fh := f.Get("offsetWidth").Float(), f.Get("offsetHeight").Float()
 	top := my + phone.scroll/k
@@ -260,31 +312,33 @@ func phonePlace() {
 	st.Set("top", pxStr(a.Module.Y))
 	st.Set("width", pxStr(fw))
 	st.Set("transformOrigin", "0 0")
-	st.Set("transform", "translate("+fmtPx(-k*mx)+","+fmtPx(-k*top)+") scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
-	st.Set("clipPath", "inset("+fmtPx(top)+" "+fmtPx(fw-mx-mw)+" "+fmtPx(max(0, fh-bottom))+" "+fmtPx(mx)+")")
-	phoneTabs(mods, a)
+	st.Set("transform", "translate("+fmtPx(-k*left)+","+fmtPx(-k*top)+") scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
+	st.Set("clipPath", "inset("+fmtPx(top)+" "+fmtPx(max(0, fw-left-p.Width))+" "+fmtPx(max(0, fh-bottom))+" "+fmtPx(left)+")")
+	phoneTabs(mods, a, len(p.Starts))
 }
 
-// phoneTabs names the modules in the strip, the current one lit.
-func phoneTabs(mods []js.Value, a rackphone.Areas) {
+// phoneTabs names the modules in the strip, the current one lit and
+// saying which of its pages shows.
+func phoneTabs(mods []js.Value, a rackphone.Areas, pages int) {
 	for len(phone.tabs) < len(mods) {
 		i := len(phone.tabs)
 		b := phoneButton("", "", func() {
-			phone.cur, phone.scroll = i, 0
+			phone.spot, phone.scroll = rackphone.Spot{Module: i}, 0
 			phonePlace()
 		})
-		phone.strip.Call("insertBefore", b, phone.back)
+		phone.strip.Call("insertBefore", b, phone.modelBtn)
 		phone.tabs = append(phone.tabs, b)
 	}
-	w := a.Tabs.W - phoneTabsLeft - phoneTabsRight
+	cur := phone.spot.Module
+	w := a.Tabs.W - phoneTabsLeft - rackphone.ButtonsWidth
 	for i, b := range phone.tabs {
 		if i >= len(mods) {
 			b.Get("style").Set("display", "none")
 			continue
 		}
-		x, tw := rackphone.TabsSpan(i, len(mods), phone.cur, w)
+		x, tw := rackphone.TabsSpan(i, len(mods), cur, w)
 		look := "background:#1b1f24;color:#ccc;"
-		if i == phone.cur {
+		if i == cur {
 			look = "background:#2a3a4a;color:#fff;border-color:#6af;"
 		}
 		vis := ""
@@ -294,6 +348,9 @@ func phoneTabs(mods []js.Value, a rackphone.Areas) {
 		// A tab part out of the strip is cut at its end.
 		x, tw = max(0, x), min(x+tw, w)-max(0, x)
 		title := strings.TrimSpace(mods[i].Call("querySelector", ".sect-hdr").Get("textContent").String())
+		if i == cur {
+			title = rackphone.TabTitle(title, phone.spot.Page, pages)
+		}
 		if b.Get("textContent").String() != title {
 			b.Set("textContent", title)
 		}
@@ -357,8 +414,7 @@ func phoneTouchEnd(_ js.Value, args []js.Value) any {
 	t := args[0].Get("changedTouches").Index(0)
 	dx, dy := t.Get("clientX").Float()-phone.touchX, t.Get("clientY").Float()-phone.touchY
 	if step := rackphone.Swipe(dx, dy); step != 0 && phone.touchSwipe {
-		phone.cur, phone.scroll = phone.cur+step, 0
-		phonePlace()
+		phoneStep(step)
 	}
 	return nil
 }
