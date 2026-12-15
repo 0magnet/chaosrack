@@ -1,0 +1,70 @@
+package rasterview
+
+import (
+	"image"
+	"math"
+)
+
+// RenderMesh draws triangles with a picture on them, as the page's skins
+// are drawn (skin_js.go): verts are x, y, z, u, v each, v 0 the picture's
+// bottom row, and idx three a triangle. The nearest triangle wins each
+// pixel. The picture is mapped across a triangle as it lands on the
+// screen, which is exact for an orthographic view and close for a distant
+// camera.
+func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *image.RGBA, maxLen float64) {
+	b := dst.Bounds()
+	pw, ph := b.Dx(), b.Dy()
+	if pic == nil || pw == 0 || ph == 0 || pic.Rect.Empty() {
+		return
+	}
+	if maxLen <= 0 {
+		maxLen = 1
+	}
+	p := v.projector(pw, ph, maxLen)
+	n := len(verts) / 5
+	sx, sy, sz := make([]float64, n), make([]float64, n), make([]float64, n)
+	for i := range n {
+		sx[i], sy[i], sz[i] = p.at(float64(verts[5*i]), float64(verts[5*i+1]), float64(verts[5*i+2]))
+	}
+	depth := make([]float64, pw*ph)
+	for i := range depth {
+		depth[i] = math.Inf(-1)
+	}
+	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
+	for t := 0; t+2 < len(idx); t += 3 {
+		a, c, e := int(idx[t]), int(idx[t+1]), int(idx[t+2])
+		if a >= n || c >= n || e >= n {
+			continue
+		}
+		det := (sx[c]-sx[a])*(sy[e]-sy[a]) - (sx[e]-sx[a])*(sy[c]-sy[a])
+		if math.Abs(det) < 1e-9 {
+			continue
+		}
+		x0 := max(int(math.Floor(min(sx[a], sx[c], sx[e]))), 0)
+		x1 := min(int(math.Ceil(max(sx[a], sx[c], sx[e]))), pw)
+		y0 := max(int(math.Floor(min(sy[a], sy[c], sy[e]))), 0)
+		y1 := min(int(math.Ceil(max(sy[a], sy[c], sy[e]))), ph)
+		for y := y0; y < y1; y++ {
+			for x := x0; x < x1; x++ {
+				px, py := float64(x)+0.5, float64(y)+0.5
+				// Barycentric weights of c and e; a takes the rest.
+				wc := ((px-sx[a])*(sy[e]-sy[a]) - (sx[e]-sx[a])*(py-sy[a])) / det
+				we := ((sx[c]-sx[a])*(py-sy[a]) - (px-sx[a])*(sy[c]-sy[a])) / det
+				wa := 1 - wc - we
+				if wa < 0 || wc < 0 || we < 0 {
+					continue
+				}
+				z := wa*sz[a] + wc*sz[c] + we*sz[e]
+				if z <= depth[y*pw+x] {
+					continue
+				}
+				depth[y*pw+x] = z
+				u := wa*float64(verts[5*a+3]) + wc*float64(verts[5*c+3]) + we*float64(verts[5*e+3])
+				vv := wa*float64(verts[5*a+4]) + wc*float64(verts[5*c+4]) + we*float64(verts[5*e+4])
+				col := min(max(int(u*float64(tw)), 0), tw-1)
+				row := min(max(int((1-vv)*float64(th)), 0), th-1)
+				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row))
+			}
+		}
+	}
+}

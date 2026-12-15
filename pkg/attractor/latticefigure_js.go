@@ -3,8 +3,6 @@
 package attractor
 
 import (
-	"math"
-
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/lattice"
 )
@@ -146,8 +144,6 @@ func (l *latticeModel) takeFigure() {
 	}
 	l.fig.SetColored(l.figLines, l.figColors)
 }
-
-func abs32(x float32) float32 { return float32(math.Abs(float64(x))) }
 
 // byte255 is a 0..1 channel as a byte.
 func byte255(x float32) byte { return byte(clamp01(x)*255 + 0.5) }

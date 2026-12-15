@@ -76,3 +76,27 @@ func (c *webcam) traceBind() bool {
 	gl.Call("activeTexture", glctx.Types.Texture0)
 	return ok
 }
+
+// traceScreen gives the trace the camera for SRC's cam position: each
+// fragment reads it where it lands on the stage, the picture cut to the
+// stage's shape as BEHIND's is. With no camera the trace is colored by Z
+// and the page says how to turn the camera on.
+func (c *webcam) traceScreen() {
+	if !c.traceBind() {
+		c.offSay("SRC cam")
+		gpu.u.gradientSource.set1i(2)
+		return
+	}
+	cw, ch := c.size()
+	w, h := float64(gpu.width), float64(gpu.height)
+	ox, oy := stage.x0*w, (1-stage.y1)*h
+	sw, sh := (stage.x1-stage.x0)*w, (stage.y1-stage.y0)*h
+	if cw == 0 || ch == 0 || sw <= 0 || sh <= 0 {
+		return
+	}
+	sx, sy := videoin.CoverScale(float32(cw)/float32(ch), float32(sw/sh))
+	ax, ay := float64(sx)/sw, float64(sy)/sh
+	gl := glctx.GL
+	gl.Call("uniform3f", gpu.u.cameraMap, ax, ay, 0)
+	gl.Call("uniform3f", gpu.u.cameraShift, 0.5-0.5*float64(sx)-ox*ax, 0.5-0.5*float64(sy)-oy*ay, 0)
+}

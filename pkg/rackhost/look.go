@@ -30,6 +30,9 @@ type sceneLook struct {
 func (r *Rack) look() sceneLook {
 	g := rasterview.DefaultGradient()
 	setSource(&g, int(r.number("gradient-source")))
+	if cf := r.camFrame(); g.Source == rasterview.SourceCamera && cf != nil {
+		g.Camera = cf.RGBA()
+	}
 	if g.Colors != 1 {
 		if cols := int(r.number("gradient-colors")); cols >= 2 {
 			g.Colors = cols
@@ -104,7 +107,7 @@ func (r *Rack) swatches() (base, mid, top, bg [3]float32) {
 // and the trail are the renderer's sources too, and "off" is one color.
 func setSource(g *rasterview.Gradient, src int) {
 	switch src {
-	case 0, 1, 2, 3:
+	case 0, 1, 2, 3, rasterview.SourceCamera:
 		g.Source = src
 	case 5:
 		g.Colors = 1

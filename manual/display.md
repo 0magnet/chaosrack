@@ -55,6 +55,7 @@ Skin — what is painted on the model's surface
 - <!-- key: skin-visual=terminal --> terminal — a live terminal is wrapped round the model's surface
 - <!-- key: skin-visual=termanim --> animation — a terminal animation (the Program picker's, matrix rain by default) is wrapped round the model's surface
 - <!-- key: skin-visual=desk --> desk — the whole 3-D desktop is wrapped round the model's surface
+- <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles
 
 ### Background color behind the model
 
@@ -141,6 +142,7 @@ Source — what the color follows.
   Steady tones go flat and transients flash: onsets painted onto the trace
 - <!-- key: gradient-source=12 --> PITCH — the centroid folded into one octave, so the same note is the same color in any register.
   Fixed, and least like the others on a hue palette: a melody becomes a sequence of hues that repeats when it does
+- <!-- key: gradient-source=14 --> CAM — the camera (CAM, on the Console): each line takes the color of the camera where it lands on the screen, the picture cut to the stage as BEHIND's camera is. With CAM off the lines are colored by Z.
 
 Each model comes up on its own colors: Z through 2-color for a figure in space, AUDIO through turbo for Takens and polar, which draw one channel, and CORRELATION through diverge for stereo, which draws two and is a goniometer: there Z is a delayed channel or the time sweep, an axis already drawn, while the correlation is the reading the drawing can lose (WIDE squeezes it out of the figure, and side-on the L/R plane is edge on). Correlation is on a fixed scale — red agreeing, gray unrelated, blue out of phase — so a color always means the same thing; audio is auto-ranged, so it says which parts of the trail were brighter than which. Neither map reaches black, where heat would lose quiet passages and draw out-of-phase material invisibly, and heat for the spectrogram and FVF. The rings follow the model only until you turn a knob in this module — from then on a change of model leaves them where you put them, until Reset All. A ring's reset button returns it to the running model's position.
 

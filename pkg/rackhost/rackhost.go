@@ -1018,6 +1018,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	zoom := r.number("camera-zoom")
 	look := r.look()
 	paused := r.value("pause-sw") == "1"
+	skinCam := r.value("skin-visual") == "camera"
 	persist := r.value("persist-trail") == "1"
 	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
@@ -1193,6 +1194,10 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	reach := reachOf(framed)
 	o.View.Scale *= nearFit(reach) * zoomGrow(zoom, reach)
 	r.mu.Unlock()
+	if skinCam {
+		// SKIN's camera, on the surface under the wireframe.
+		bd = r.camSkin(key, fig, o, bd, w, h, s.roll)
+	}
 	draw1 := heard.draw
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL

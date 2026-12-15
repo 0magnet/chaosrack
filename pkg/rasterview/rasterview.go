@@ -26,6 +26,10 @@ import (
 // trajectory and needs a run per segment.
 const SourceTrail = 3
 
+// SourceCamera is the source that colors a point by the camera (Camera),
+// linedraw.CameraSource.
+const SourceCamera = 14
+
 // Gradient is the coloring model of pkg/attractor's fragment shader: a
 // source axis the gradient parameter t follows, and a palette applied to
 // it. The zero value is invisible — start from DefaultGradient.
@@ -38,6 +42,10 @@ type Gradient struct {
 	Freq    float32 // rainbow cycles over the range
 	Phase   float32 // rainbow hue offset
 	Reverse bool
+	// Camera, with Source SourceCamera, is the picture each point takes
+	// its color from where it lands on the screen, the picture cut to the
+	// frame's shape; nil, and Z colors it.
+	Camera *image.RGBA
 }
 
 // DefaultGradient is the look the attractor starts with on the web: a
@@ -142,6 +150,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	px := make([]float64, n)
 	py := make([]float64, n)
 	cr := make([][3]float32, n)
+	camera := g.Source == SourceCamera && g.Camera != nil && !g.Camera.Rect.Empty()
 	if len(colors) != n {
 		colors = nil // the gradient colors every vertex
 	}
@@ -157,7 +166,9 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			age = float32(i) / float32(n-1)
 		}
 		var c [3]float32
-		if i < len(colors) {
+		if camera {
+			c = cameraAt(g.Camera, px[i], py[i], pw, ph)
+		} else if i < len(colors) {
 			c = colors[i]
 		} else {
 			c = g.colorAt(vertices[i*3], vertices[i*3+1], vertices[i*3+2], lo, hi, age)
@@ -173,7 +184,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	if v.Record != nil {
 		segFrom, ptFrom := len(v.Record.Segments), len(v.Record.Points)
 		v.record(image.Pt(pw, ph), px, py, cr, indices)
-		if colors == nil {
+		if colors == nil && !camera {
 			v.modelRecord(p, vertices, indices, g, ages, lo, hi, segFrom, ptFrom)
 		}
 		return
@@ -361,4 +372,19 @@ func clipSegment(x, y, dx, dy, xmin, ymin, xmax, ymax float64) (t0, t1 float64, 
 		}
 	}
 	return t0, t1, true
+}
+
+// cameraAt is pic's color at x, y of a pw by ph frame, pic cut to the
+// frame's shape and filling it, as BEHIND's camera is drawn.
+func cameraAt(pic *image.RGBA, x, y float64, pw, ph int) [3]float32 {
+	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
+	fa, pa := float64(pw)/float64(ph), float64(tw)/float64(th)
+	sx, sy := 1.0, pa/fa
+	if fa < pa {
+		sx, sy = fa/pa, 1
+	}
+	u := 0.5 + (x/float64(pw)-0.5)*sx
+	v := 0.5 + (y/float64(ph)-0.5)*sy
+	c := pic.RGBAAt(pic.Rect.Min.X+min(max(int(u*float64(tw)), 0), tw-1), pic.Rect.Min.Y+min(max(int(v*float64(th)), 0), th-1))
+	return [3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255}
 }

@@ -51,6 +51,14 @@ the page, the error line natively.
   or by the picture. With CAM off it scans a test picture. The lines are a
   wireframe like the globe's, so they turn, persist (PERSIST's model
   position) and export to STL as its do.
+- **SKIN = camera** (Layers module) wraps the camera round a solid model:
+  the globe by longitude and latitude, the whole picture on each face of
+  the cube, the torus by its two angles. Natively the rack paints it on the
+  CPU, so it shows in the Gio rack, the X11 window and the terminal alike.
+- **SRC = cam** (the gradient's source, Layers module) colors any line
+  model by the camera: each point takes the camera's color where it lands
+  on the screen, the picture cut to the stage as BEHIND's is. With CAM off
+  the lines are colored by Z.
 
 ## Testing without a camera
 
