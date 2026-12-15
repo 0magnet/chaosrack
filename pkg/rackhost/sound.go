@@ -92,6 +92,7 @@ type sound struct {
 	// rack's signal is (modmatrix.go reads them).
 	mod        rackBus
 	capt       capture
+	mic        micState // the Mixer's MIC switch (mic.go)
 	capL, capR []float32
 	// now is the clock; filled is when the speaker last asked for samples,
 	// made when the rack's signal was last made up to; idle is where a look
@@ -166,6 +167,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.modelSwitchSet(id)
 	case strings.HasPrefix(id, "fvf-"):
 		s.wob.Set(id, float32(r.number(id)))
+	case id == micSwitch:
+		r.micSet()
 	case id == "gen-solo":
 		solo := -1
 		for j, p := range genIDs {
@@ -347,6 +350,9 @@ func (r *Rack) SoundErr() error {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.err == nil && s.mic.err != nil {
+		return s.mic.err
+	}
 	if s.err == nil && s.capt.err != nil {
 		return fmt.Errorf("the capture: %w", s.capt.err)
 	}
@@ -454,6 +460,10 @@ func (s *sound) render(left, right []float32) {
 		if modOn {
 			s.mod.push(&v, s.capL[j], s.capR[j])
 		}
+	}
+	if s.capt.loopback {
+		// The rack hears its own speakers, as a monitor hears the machine's.
+		s.capt.feed(left, right, n)
 	}
 }
 

@@ -712,7 +712,61 @@ func mixEditRow() js.Value {
 		return nil
 	})
 	mixer.lvl, mixer.lvlRO = rng, ro
+	row.Call("appendChild", mixMicCell())
 	return row
+}
+
+// mixMicCell is MIC, the capture's source: off, what the machine plays (the
+// server's feed) or, with none, the rack's own speakers; on, the microphone.
+// Off as the page opens, so nothing listens to the room until asked.
+func mixMicCell() js.Value {
+	c := dom.Doc.Call("createElement", "span")
+	c.Set("className", "pcell axcol vmcell")
+	lab := dom.Doc.Call("createElement", "label")
+	lab.Set("className", "grp")
+	lab.Get("style").Set("cursor", "pointer")
+	lab.Call("setAttribute", "data-doc", "mixer-mic")
+	lab.Set("title", doc("mixer-mic"))
+	sw := dom.Doc.Call("createElement", "input")
+	sw.Set("type", "checkbox")
+	sw.Set("className", "sw")
+	sw.Set("id", "mixer-mic")
+	lab.Call("appendChild", sw)
+	lab.Call("appendChild", dom.Doc.Call("createTextNode", " Mic"))
+	c.Call("appendChild", lab)
+	dom.On(sw, "change", func(js.Value, []js.Value) any {
+		aud.micSet(sw.Get("checked").Bool())
+		return nil
+	})
+	return c
+}
+
+// micWatch watches the microphone src until it starts or fails. A refusal
+// puts MIC back off and says why.
+func micWatch(src audiosrc.Source) {
+	if src == nil {
+		return
+	}
+	var tick js.Func
+	tries := 0
+	tick = js.FuncOf(func(js.Value, []js.Value) any {
+		tries++
+		switch err := src.Err(); {
+		case err != nil:
+			aud.showAudioStatus("Microphone unavailable: " + err.Error() + ". MIC is off again.")
+			if sw := dom.Doc.Call("getElementById", "mixer-mic"); sw.Truthy() {
+				sw.Set("checked", false)
+			}
+			aud.micSet(false)
+		case src.Ready() || tries > 600 || aud.source != src:
+		default:
+			js.Global().Call("setTimeout", tick, 250)
+			return nil
+		}
+		tick.Release()
+		return nil
+	})
+	js.Global().Call("setTimeout", tick, 250)
 }
 
 // mixRowShort is each row as the selected pin's display names it: eight

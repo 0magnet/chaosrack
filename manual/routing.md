@@ -33,7 +33,7 @@ A dashed pin is one that cannot be made.
 
 ### The columns
 
-- <!-- key: mix-group=cap --> CAP — the capture: what the system is playing (with chaosrack serve --audio), or the microphone.
+- <!-- key: mix-group=cap --> CAP — the capture: what the system is playing (with chaosrack serve --audio), the rack's own speakers where that cannot be had, or the microphone with MIC on.
   Measured, never played: it has no speaker pins.
 - <!-- key: mix-group=gen --> GEN — the four generators, as their knobs set them.
 - <!-- key: mix-group=model --> MODEL — Model Out: the running model's x, y and z, its own equations run at audio rate.
@@ -85,6 +85,11 @@ PIN — the pin LVL is setting: the last one pressed or turned, as source>row
 
 <!-- key: mixer-lvl -->
 LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+
+### MIC
+
+<!-- key: mixer-mic -->
+MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
 
 ### Generators on the Mixer
 

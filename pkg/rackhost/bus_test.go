@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"errors"
 	"math"
 	"testing"
 	"time"
@@ -187,4 +188,83 @@ func TestTheCaptureReachesTheBusUnbroken(t *testing.T) {
 	if _, p := pitch(l); p < 0.45 {
 		t.Errorf("the capture reaches the bus at %.3f, want 0.5", p)
 	}
+}
+
+// Where the machine's audio cannot be had, as on a phone, the capture is the
+// rack's own speakers: a generator only heard still reaches the audio models
+// through CAP.
+func TestTheCaptureIsTheRacksOwnSpeakersWithNoMonitor(t *testing.T) {
+	old := startCapture
+	startCapture = func(string, func([]float32) error) (func(), error) {
+		return nil, errors.New("no monitor here")
+	}
+	t.Cleanup(func() { startCapture = old })
+	r, c := idleRack(t, "xy")
+	set(t, r, "gen-x-wave", "0", "gen-x-lvl", "60", "mix-sl-g1", "1", "mix-sr-g1", "1")
+	looks(t, r, c, 0.5)
+	if err := r.SoundErr(); err != nil {
+		t.Errorf("the rack says %v; its own speakers stand in for the monitor", err)
+	}
+	l, rt := r.sound.rack.window(sampleRate / 10)
+	if _, p := pitch(l); p < 0.3 {
+		t.Errorf("RACK L peaks at %.3f; GEN 1 on the speakers should reach it through CAP L", p)
+	}
+	if _, p := pitch(rt); p < 0.3 {
+		t.Errorf("RACK R peaks at %.3f; GEN 1 on the speakers should reach it through CAP R", p)
+	}
+}
+
+// micAsked sets MIC's asking for one test, answering granted.
+func micAsked(t *testing.T, granted bool) {
+	t.Helper()
+	MicPermissionAskSet(func(done func(bool)) { done(granted) })
+	t.Cleanup(func() { MicPermissionAskSet(nil) })
+}
+
+// micValue is MIC's switch as the panel shows it.
+func micValue(r *Rack) string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.ctls[r.byID[micSwitch]].Value
+}
+
+// A refused microphone turns MIC back off and says why.
+func TestMicRefusedGoesBackOff(t *testing.T) {
+	micAsked(t, false)
+	r, c := idleRack(t, "xy")
+	set(t, r, micSwitch, "1")
+	for end := time.Now().Add(5 * time.Second); micValue(r) != "0" && time.Now().Before(end); {
+		looks(t, r, c, 0.05)
+	}
+	if v := micValue(r); v != "0" {
+		t.Fatalf("MIC reads %q after a refusal, want 0", v)
+	}
+	if err := r.SoundErr(); !errors.Is(err, errMicRefused) {
+		t.Errorf("the rack says %v, want %v", err, errMicRefused)
+	}
+}
+
+// A granted microphone is what the capture records.
+func TestMicGrantedRecordsTheMicrophone(t *testing.T) {
+	micAsked(t, true)
+	opened := make(chan string, 4)
+	old := startCapture
+	startCapture = func(source string, _ func([]float32) error) (func(), error) {
+		opened <- source
+		return func() {}, nil
+	}
+	t.Cleanup(func() { startCapture = old })
+	r, c := idleRack(t, "xy")
+	set(t, r, micSwitch, "1")
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); {
+		looks(t, r, c, 0.05)
+		select {
+		case src := <-opened:
+			if src == captureMic {
+				return
+			}
+		default:
+		}
+	}
+	t.Fatal("MIC on and granted, but the capture never opened the microphone")
 }

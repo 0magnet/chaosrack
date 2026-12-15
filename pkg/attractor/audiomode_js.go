@@ -27,7 +27,10 @@ type audioModes struct {
 	sourceTried bool
 	// tuned is the stream the Radio module put on in place of the capture,
 	// "" when it has none.
-	tuned      string
+	tuned string
+	// micOn is the Mixer's MIC switch: the capture is the microphone
+	// (mic_js.go). Off, it is the server's feed or the page's own speakers.
+	micOn      bool
 	modeActive bool // last frame we rendered an audio mode
 	overlay    js.Value
 	msgLast    string  // last status text shown (so we don't re-show every frame)
@@ -77,8 +80,9 @@ func (au *audioModes) ensureAudioSource() audiosrc.Source {
 	return b
 }
 
-// ensureCapture makes the capture on first call: the feed the server
-// offers, or the microphone.
+// ensureCapture makes the capture on first call: the microphone while the
+// Mixer's MIC is on, else the feed the server offers, or with none the
+// page's own speakers, as a monitor of them.
 func (au *audioModes) ensureCapture() {
 	if au.source != nil {
 		return
@@ -87,6 +91,11 @@ func (au *audioModes) ensureCapture() {
 		return
 	}
 	au.sourceTried = true
+	if au.micOn {
+		au.source = micNew()
+		micWatch(au.source)
+		return
+	}
 	ws := audiosrc.WSOptions{
 		URL:        queryParam("wsurl"),
 		SampleRate: wsSampleRate(),
@@ -124,14 +133,50 @@ func (au *audioModes) ensureCapture() {
 			opts.Remote = t
 		}
 		au.source = audiosrc.NewWebTransport(opts)
+	case "mic":
+		// Asked for by name (?audio=mic), as MIC asks.
+		au.source = micNew()
 	default:
-		// The capture graph rides the shared context. The mic lease is held
-		// for the session — the source is kept alive across mode switches, so
-		// suspending its context out from under it would stall the rings.
-		au.source = audiosrc.NewMic(audiosrc.MicOptions{
-			Stereo:  true,
-			Context: acquireAudioCtx("mic"),
-		})
+		// No feed: what the page plays, tapped off its speakers. The
+		// Mixer's lease on the context is held for the session, as the
+		// mic's is.
+		ctx := mixAcquire()
+		if !ctx.Truthy() {
+			au.source = &audiosrc.Silence{}
+			return
+		}
+		au.source = audiosrc.NewTap(ctx, mixOut.spk)
+	}
+}
+
+// micNew is the microphone, through getUserMedia. The capture graph rides
+// the shared context, and the mic lease is held for the session: the source
+// is kept alive across mode switches, so suspending its context out from
+// under it would stall the rings.
+func micNew() audiosrc.Source {
+	return audiosrc.NewMic(audiosrc.MicOptions{
+		Stereo:  true,
+		Context: acquireAudioCtx("mic"),
+	})
+}
+
+// micSet is the Mixer's MIC switched: the capture opens again on the
+// microphone or off it. A station the Radio module tuned stays on.
+func (au *audioModes) micSet(on bool) {
+	if on == au.micOn {
+		return
+	}
+	au.micOn = on
+	if au.tuned != "" {
+		return
+	}
+	if au.source != nil {
+		au.source.Close()
+		au.source = nil
+	}
+	au.sourceTried = false
+	if mixCarriesCapture() {
+		au.ensureCapture()
 	}
 }
 
@@ -317,7 +362,10 @@ func (au *audioModes) maybeShowAudioStatus() {
 		au.msgLast = "" // source recovered; a future error will re-show
 		return
 	}
-	msg := "Requesting microphone access…"
+	msg := "Starting the capture…"
+	if au.micOn {
+		msg = "Requesting microphone access…"
+	}
 	if err := src.Err(); err != nil {
 		msg = "Audio unavailable: " + err.Error()
 	}

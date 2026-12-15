@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"fmt"
 	"sync"
 	"time"
 
@@ -129,7 +130,10 @@ type capture struct {
 	mu   sync.Mutex
 	fifo [2][]float32
 	stop func()
-	err  error
+	// loopback is the capture being the rack's own speakers, fed as it
+	// renders them, where the machine's audio cannot be had.
+	loopback bool
+	err      error
 }
 
 // captureDepth is how much of the capture waits to be mixed.
@@ -174,7 +178,7 @@ func (c *capture) running() bool { return c.stop != nil }
 func (c *capture) close() {
 	if c.stop != nil {
 		c.stop()
-		c.stop = nil
+		c.stop, c.loopback = nil, false
 	}
 	c.mu.Lock()
 	c.fifo = [2][]float32{}
@@ -183,7 +187,10 @@ func (c *capture) close() {
 
 // needCapture opens the capture while an audio model draws a mix it is in,
 // and closes it otherwise: the machine's audio is listened to only while
-// something shows it. Called with r.mu held.
+// something shows it. The Mixer's MIC switch records the microphone; off, the
+// capture is what the machine plays, and where the rack cannot hear that
+// (Android, or no sound server) it is the rack's own sound, as a monitor of
+// its speakers. Called with r.mu held.
 func (r *Rack) needCapture() {
 	s := r.sound
 	// Held throughout: opening or closing a record waits on nothing that
@@ -196,13 +203,21 @@ func (r *Rack) needCapture() {
 	case want && r.fed:
 		// Handed its samples (offline.go): nothing to open.
 	case want && !c.running() && c.err == nil:
-		stop, err := startCapture(r.audioSource, c.write)
-		if err != nil {
-			// Reported once on the status line, and not retried every look.
-			c.err = err
-			return
+		source := r.audioSource
+		if s.mic.on && !s.mic.asking {
+			source = captureMic
 		}
-		c.stop = stop
+		stop, err := startCapture(source, c.write)
+		switch {
+		case err == nil:
+			c.stop = stop
+		case source == captureMic:
+			// Refused, or no microphone: MIC goes back off and says why.
+			s.mic.on, s.mic.err = false, fmt.Errorf("the microphone: %w", err)
+			r.valueQuiet(micSwitch, "0")
+		default:
+			c.stop, c.loopback = func() {}, true
+		}
 	case !want && c.running():
 		c.close()
 	case !want:
