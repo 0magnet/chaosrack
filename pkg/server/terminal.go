@@ -105,7 +105,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.Var(&rackCamera, "camera", "the camera CAM opens, and CAM on: a V4L2 device such as /dev/video0 (Linux), a y4m file, a picture, or another video file through ffmpeg; docs/camera.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
-	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), or a V4L2 loopback device such as /dev/video10 on Linux (docs/video-out.md)")
+	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), a V4L2 loopback device such as /dev/video10 on Linux, or pipewire[:NAME] for a PipeWire video source (docs/video-out.md)")
 	fs.StringVar(&rackVideoSize, "video-size", "1280x720", "--video-out's frame size, WIDTHxHEIGHT; the scene is stretched to it")
 	fs.IntVar(&rackVideoFPS, "video-fps", 30, "--video-out's frames a second")
 }

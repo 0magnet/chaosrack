@@ -1,6 +1,7 @@
 // Package videoout writes the rack's frames as live video: YUV4MPEG2 (y4m)
 // or raw RGB to a pipe or a file, for ffmpeg or OBS to take, or straight
-// to a V4L2 output device such as v4l2loopback's /dev/videoN on Linux.
+// to a V4L2 output device such as v4l2loopback's /dev/videoN on Linux, or
+// as a PipeWire video source node (pipewire_linux.go).
 //
 //	chaosrack render ... --video-out - | ffmpeg -i - -f v4l2 /dev/video0
 package videoout
@@ -20,13 +21,21 @@ type Format int
 
 // The formats.
 const (
-	FormatY4M   Format = iota // YUV4MPEG2, 4:2:0, which ffmpeg reads from a pipe as it is
-	FormatRGB24               // raw RGB, three bytes a pixel, which needs -f rawvideo -pix_fmt rgb24 -s WxH
-	FormatV4L2                // YUYV 4:2:2 to a V4L2 output device
+	FormatY4M      Format = iota // YUV4MPEG2, 4:2:0, which ffmpeg reads from a pipe as it is
+	FormatRGB24                  // raw RGB, three bytes a pixel, which needs -f rawvideo -pix_fmt rgb24 -s WxH
+	FormatV4L2                   // YUYV 4:2:2 to a V4L2 output device
+	FormatPipeWire               // a PipeWire video source node, in the layout its consumer asks for
 )
+
+// frameSink takes whole frames, three bytes a pixel, w by h.
+type frameSink interface {
+	frame(rgb []byte, w, h int) error
+	Close() error
+}
 
 // Writer writes w by h frames at fps.
 type Writer struct {
+	sink   frameSink // a PipeWire stream; out and buf are nil
 	out    io.WriteCloser
 	buf    *bufio.Writer
 	format Format
@@ -37,14 +46,23 @@ type Writer struct {
 }
 
 // Open writes to target: "-" for standard output, a path under /dev/ named
-// video for a V4L2 device, or a file, raw RGB if it ends in .rgb or .raw
-// and y4m otherwise.
+// video for a V4L2 device, pipewire or pipewire:NAME for a PipeWire video
+// source node, or a file, raw RGB if it ends in .rgb or .raw and y4m
+// otherwise.
 func Open(target string, w, h, fps int) (*Writer, error) {
 	if w < 2 || h < 2 || fps < 1 {
 		return nil, fmt.Errorf("video out: %dx%d at %d fps", w, h, fps)
 	}
 	w, h = w&^1, h&^1 // 4:2:0 and 4:2:2 take whole pairs of pixels
 	v := &Writer{w: w, h: h, fps: fps}
+	if name, ok := pipewireTarget(target); ok {
+		s, err := pipewireOpen(name, w, h, fps)
+		if err != nil {
+			return nil, err
+		}
+		v.sink, v.format = s, FormatPipeWire
+		return v, nil
+	}
 	switch {
 	case target == "-":
 		v.out = nopCloser{os.Stdout}
@@ -81,6 +99,8 @@ func (v *Writer) Frame(rgb []byte, sw, sh int) error {
 		rgb = scale(rgb, sw, sh, v.w, v.h)
 	}
 	switch v.format {
+	case FormatPipeWire:
+		return v.sink.frame(rgb, v.w, v.h)
 	case FormatRGB24:
 		_, err := v.buf.Write(rgb[:3*v.w*v.h])
 		return err
@@ -107,6 +127,9 @@ func (v *Writer) Frame(rgb []byte, sw, sh int) error {
 
 // Close flushes and closes the output.
 func (v *Writer) Close() error {
+	if v.sink != nil {
+		return v.sink.Close()
+	}
 	err := v.buf.Flush()
 	if cerr := v.out.Close(); err == nil {
 		err = cerr

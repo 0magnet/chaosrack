@@ -51,7 +51,7 @@ func videoFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().IntVar(&renderCRF, "crf", 0, "a video's quality: lower is better and larger (0 = 18 for H.264, 30 for VP9)")
 	renderCmd.Flags().Float64Var(&renderDuration, "duration", 0, "with the rack, how many seconds of video to draw (instead of --frames; a signal sets it otherwise)")
 	renderCmd.Flags().BoolVar(&renderAlpha, "alpha", false, "with a .mov or .mkv video, write ProRes 4444 with the black background as transparency, for layering in VJ software")
-	renderCmd.Flags().StringVar(&renderVideoOut, "video-out", "", "also write the frames as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), or a V4L2 loopback device such as /dev/video10 on Linux; without -o it runs until Ctrl+C at the video's pace (docs/video-out.md)")
+	renderCmd.Flags().StringVar(&renderVideoOut, "video-out", "", "also write the frames as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), a V4L2 loopback device such as /dev/video10 on Linux, or pipewire[:NAME] for a PipeWire video source; without -o it runs until Ctrl+C at the video's pace (docs/video-out.md)")
 	renderCmd.Flags().StringVar(&renderShader, "shader", "", "draw this shader file (.fs, .glsl, .frag, Shadertoy .json) or Synesthesia scene (folder or .zip) with the Shader model, on the GPU with no window; with --model, the model is drawn over it where --set bg-visual=shader (docs/shaders.md)")
 }
 

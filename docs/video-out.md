@@ -15,6 +15,10 @@ browser tab has no way to write a pipe or a device.
   A named pipe made with `mkfifo` works the same way.
 - `/dev/videoN` writes straight to a V4L2 output device, YUYV, with no
   ffmpeg between. This is for v4l2loopback, and Linux only.
+- `pipewire` or `pipewire:NAME` publishes a PipeWire video source node,
+  `chaosrack` unless NAME is given, which OBS and other PipeWire programs
+  take without a kernel module (below). Linux, in a build with the
+  `pipewire` tag.
 
 ## In chaosrack render
 
@@ -63,3 +67,39 @@ Writing to `/dev/videoN` directly was not: the machine it was written on
 has no v4l2loopback. It sets the format with `VIDIOC_S_FMT` and writes a
 frame a `write`, which is what v4l2loopback takes, but if it fails, pipe
 through ffmpeg instead and please report what it said.
+
+## PipeWire
+
+`--video-out pipewire` makes a PipeWire video source node and sends the
+picture to whoever takes it. Nothing needs root and no kernel module is
+loaded, unlike v4l2loopback. `pipewire:NAME` names the node; the default
+is `chaosrack`.
+
+    chaosrack gio start --video-out pipewire
+    chaosrack render --model lorenz --video-out pipewire:lorenz --width 1280 --height 720 --fps 30
+
+The node offers the frame size and rate it was opened at, in BGRx, RGBx,
+RGB or YUY2, and sends each frame in the one its consumer picks. With
+nobody taking it, frames are dropped. In OBS, add a PipeWire video source
+(or a Video Capture Device, on builds that list PipeWire nodes) and pick
+chaosrack. GStreamer takes it as
+
+    gst-launch-1.0 pipewiresrc target-object=chaosrack ! videoconvert ! autovideosink
+
+PipeWire needs cgo and its headers to build, so it is behind a build tag:
+
+    sudo apt install libpipewire-0.3-dev     # Debian, Ubuntu; Arch ships them with pipewire
+    go build -tags gio,pipewire .
+
+The library itself is opened when a stream is asked for, so a build with
+the tag still starts on a machine without PipeWire and says so only then.
+The release's Linux Gio builds have the tag. A build without it says how
+to get one.
+
+This was tested end to end against a private PipeWire 1.6 daemon (its own
+`XDG_RUNTIME_DIR` and config, no session manager): `chaosrack render
+--video-out pipewire:crtest`, linked with `pw-link` to `gst-launch-1.0
+pipewiresrc`, gave 45 distinct frames in a second and a half at 30 fps,
+with the colors right in each of the four layouts. OBS itself was not
+tried. With a session manager such as WirePlumber the link is made for
+you when a program asks for the node.

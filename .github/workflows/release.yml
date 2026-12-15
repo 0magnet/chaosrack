@@ -81,7 +81,7 @@ jobs:
         with:
           go-version: stable
       - if: matrix.os == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols
+        run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols libpipewire-0.3-dev
       - name: add the wasm builds
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,7 +93,7 @@ jobs:
           set -eu
           test "$(go env GOOS)/$(go env GOARCH)" = "${{ matrix.os }}/${{ matrix.arch }}"
           mkdir -p dist stage
-          go build -tags gio -trimpath -ldflags="-s -w" -o stage/chaosrack .
+          go build -tags gio,pipewire -trimpath -ldflags="-s -w" -o stage/chaosrack .
           file stage/chaosrack
           ./stage/chaosrack gio --help
           extra=$(ls README.md LICENSE* 2>/dev/null || true)
