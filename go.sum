@@ -47,8 +47,8 @@ github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a h1:GR7uCgEVkzMDO
 github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a/go.mod h1:LLLY60kEOiiMTmMBkEoR0ITvNAcHF8d5L7dozHuJxUY=
 github.com/0magnet/tuiwasm v0.0.0-20261214230809-bc547e206ac6 h1:zviK9RB7vq5GeY4+8pA6p5qPUum4Wolz8GZALopDSzc=
 github.com/0magnet/tuiwasm v0.0.0-20261214230809-bc547e206ac6/go.mod h1:Gp7tEATSCn5BFhG6w7q1GWWahcfkBVnW4oRgY/5lK98=
-github.com/0magnet/websh v0.0.1-0.20261214225938-a0cac2c52995 h1:ZF/xt/mnZru94H2QtORjxPLTeP4jUJRZ4qg4l/1udK8=
-github.com/0magnet/websh v0.0.1-0.20261214225938-a0cac2c52995/go.mod h1:oMFFPLgV+O/rF/UN+LaQgpkFYqu/NPZSclBqsMHOW8U=
+github.com/0magnet/websh v0.0.1-0.20261215044748-fd23b0c42e77 h1:R7XoKN2EAzBLf4nCA5Cff20psf2g4XRpGyAL0ryD85U=
+github.com/0magnet/websh v0.0.1-0.20261215044748-fd23b0c42e77/go.mod h1:oMFFPLgV+O/rF/UN+LaQgpkFYqu/NPZSclBqsMHOW8U=
 github.com/0magnet/winbox-go v0.0.1-0.20261214225638-9c95b10f1c59 h1:PHuFNx7y4KkrrZjTkW3ZAeC8WVYSUZVkB+0H/JaTjMY=
 github.com/0magnet/winbox-go v0.0.1-0.20261214225638-9c95b10f1c59/go.mod h1:uS344BNX1O+Q584I39btush42PpbwgKrP2NA/yfUX3A=
 github.com/0magnet/winbox-go/gio v0.0.0-20261214225638-9c95b10f1c59 h1:a3+m3bfJxbnpoVcg7ZuBmvHjEQfNkekjge19bjOG4vU=

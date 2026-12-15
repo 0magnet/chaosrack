@@ -16,7 +16,7 @@ require (
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261214230809-bc547e206ac6
-	github.com/0magnet/websh v0.0.1-0.20261214225938-a0cac2c52995
+	github.com/0magnet/websh v0.0.1-0.20261215044748-fd23b0c42e77
 	github.com/0magnet/winbox-go v0.0.1-0.20261214225638-9c95b10f1c59
 	github.com/0magnet/winbox-go/gio v0.0.0-20261214225638-9c95b10f1c59
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
