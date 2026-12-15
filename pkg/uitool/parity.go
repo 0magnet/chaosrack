@@ -408,20 +408,6 @@ func rowsFilled(rows []bool, r image.Rectangle) bool {
 	return true
 }
 
-// meanDiff is the mean difference, over the three channels, of r in a and
-// r+d in b.
-func meanDiff(a, b *image.RGBA, r image.Rectangle, d image.Point) float64 {
-	var s int
-	for y := r.Min.Y; y < r.Max.Y; y++ {
-		pa := a.Pix[y*a.Stride+r.Min.X*4:]
-		pb := b.Pix[(y+d.Y)*b.Stride+(r.Min.X+d.X)*4:]
-		for i := 0; i < r.Dx()*4; i += 4 {
-			s += absInt(int(pa[i])-int(pb[i])) + absInt(int(pa[i+1])-int(pb[i+1])) + absInt(int(pa[i+2])-int(pb[i+2]))
-		}
-	}
-	return float64(s) / float64(3*r.Dx()*r.Dy())
-}
-
 // parityLimitLive marks a control the baseline leaves out: one whose pixels
 // move by themselves, run to run.
 const parityLimitLive = -1
