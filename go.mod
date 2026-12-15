@@ -9,10 +9,10 @@ require (
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
 	github.com/0magnet/desk v0.0.3-0.20261214230802-5484647e5af0
 	github.com/0magnet/desk/panes v0.0.1-0.20261214230256-6ab6c3622d8a
-	github.com/0magnet/gio v0.10.4-0.20261215040748-7850391f1e3d
+	github.com/0magnet/gio v0.10.4-0.20261215054203-1376e5de6fcc
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261214230529-d1d04ab0c343
-	github.com/0magnet/progterm v0.0.0-20261214230600-3be0538b7853
+	github.com/0magnet/progterm v0.0.0-20261215054156-bc598c7d83ea
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261214230809-bc547e206ac6

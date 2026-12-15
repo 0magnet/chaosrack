@@ -39,12 +39,13 @@ github.com/0magnet/desk/panes/hostproto
 github.com/0magnet/desk/panes/hostterm
 github.com/0magnet/desk/panes/term
 github.com/0magnet/desk/panes/viewer
-# github.com/0magnet/gio v0.10.4-0.20261215040748-7850391f1e3d
+# github.com/0magnet/gio v0.10.4-0.20261215054203-1376e5de6fcc
 ## explicit; go 1.24.0
 github.com/0magnet/gio/app
 github.com/0magnet/gio/app/internal/ibus
 github.com/0magnet/gio/app/internal/windows
 github.com/0magnet/gio/app/internal/xkb
+github.com/0magnet/gio/app/permission/microphone
 github.com/0magnet/gio/f32
 github.com/0magnet/gio/font
 github.com/0magnet/gio/font/gofont
@@ -110,7 +111,7 @@ github.com/0magnet/lolcat-go/lol
 # github.com/0magnet/pisano v0.0.0-20261214230529-d1d04ab0c343
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261214230600-3be0538b7853
+# github.com/0magnet/progterm v0.0.0-20261215054156-bc598c7d83ea
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
