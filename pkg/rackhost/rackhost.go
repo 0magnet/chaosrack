@@ -1191,8 +1191,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if o.Fit != nil {
 		framed = o.Fit
 	}
-	reach := reachOf(framed)
-	o.View.Scale *= nearFit(reach) * zoomGrow(zoom, reach)
+	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
 	if skinCam {
 		// SKIN's camera, on the surface under the wireframe.
@@ -1323,6 +1322,15 @@ func zoomGrow(zoom, reach float64) float64 {
 		zoom *= fit / 100
 	}
 	return fit / (fit - zoom)
+}
+
+// sceneScale is model key's View.Scale from scale, framed to reach at zoom.
+// The XY, unless the Lattice draws it, is flat at XYScale (xy_js.go xyDeflection).
+func sceneScale(scale float64, key string, inLat bool, zoom, reach float64) float64 {
+	if key == "xy" && !inLat {
+		return attractor.XYScale
+	}
+	return scale * nearFit(reach) * zoomGrow(zoom, reach)
 }
 
 // figureFor is a model's geometry, as `chaosrack render` builds it, with the

@@ -31,7 +31,7 @@ func (r *Rack) backdrop(key string, on bool, w, h int) *image.RGBA {
 		fig, _, fit := r.audioFigure("xy")
 		return attractor.DrawFigure(fig, 0, len(fig.Points), attractor.DrawOptions{
 			Width: w, Height: h, Fit: fit, Background: sceneBack,
-			View: rasterview.View{Scale: 0.85, PixelAspect: 1},
+			View: rasterview.View{Scale: attractor.XYScale, PixelAspect: 1},
 		})
 	case "terminal":
 		return drawFlat(r.shellOf("terminal").figure(), w, h)

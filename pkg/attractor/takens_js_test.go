@@ -78,7 +78,7 @@ func TestTakensWindowSurvivesAnUnknownSampleRate(t *testing.T) {
 // the worst a delay vector can reach is the corner of that cube.
 func TestTakensFitCoversFullScale(t *testing.T) {
 	for _, gain := range []float32{0.5, 1, 10, 50} {
-		fit := takensFitExtent(gain)
+		fit := TakensFitExtent(gain)
 		// The corner of the cube a full-scale signal can draw.
 		corner := gain * 1.7320508
 		if fit < corner {
@@ -120,7 +120,7 @@ func TestTakensScaleIsFixed(t *testing.T) {
 		t.Errorf("quiet %v is not smaller than loud %v", quiet, loud)
 	}
 	// And the loudest possible input still sits inside the fit.
-	if full := 1.0 * emb.gain; full*1.7320508 > takensFitExtent(emb.gain) {
-		t.Errorf("full scale (%v) exceeds the fitted extent %v", full, takensFitExtent(emb.gain))
+	if full := 1.0 * emb.gain; full*1.7320508 > TakensFitExtent(emb.gain) {
+		t.Errorf("full scale (%v) exceeds the fitted extent %v", full, TakensFitExtent(emb.gain))
 	}
 }

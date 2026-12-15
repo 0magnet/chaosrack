@@ -109,16 +109,16 @@ const xyFragShaderSrc = `#version 300 es
 // aspect ratio — so this is the one display that had to be told.
 func xyDeflection() (sx, sy float32) {
 	if gpu.width <= 0 || gpu.height <= 0 {
-		return xyScale, xyScale
+		return XYScale, XYScale
 	}
 	// Squared against the stage, the part the panel leaves, which is what the
 	// trace is drawn in (stage_js.go).
 	r := stageRect(gpu.width, gpu.height)
 	w, h := r[2], r[3]
 	if w > h {
-		return xyScale * float32(h) / float32(w), xyScale
+		return XYScale * float32(h) / float32(w), XYScale
 	}
-	return xyScale, xyScale * float32(w) / float32(h)
+	return XYScale, XYScale * float32(w) / float32(h)
 }
 
 // xyScope is the XY scope mode: its program, the stereo window it draws, and
@@ -166,10 +166,6 @@ var xy = xyScope{
 	lagMS:   2.67,
 	smoothF: 4,
 }
-
-var (
-	xyScale float32 = 0.9
-)
 
 // xyBasisNames are the dial's positions by name, and xyBasisRing what fits
 // around it — the same arrangement as the Stereo Embedding's axes knob, and
@@ -423,7 +419,7 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	js.CopyBytesToJS(x.jsUint8, glctx.Bytes(x.line))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, x.jsFloat, glctx.Types.DynamicDraw)
 
-	col := [3]float32{0.4, 1.0, 0.45}
+	col := XYTraceColor
 	if phos.active() { // scope mode → trace in the selected phosphor color
 		p := phosphors[phos.index]
 		col = p.Color()

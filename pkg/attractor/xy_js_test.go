@@ -44,17 +44,17 @@ func TestXYDeflectionIsSquareOnEveryAspect(t *testing.T) {
 }
 
 // Squaring must not crop: the full ±1 range has to stay on screen in both
-// directions, so the shorter side is the one that keeps xyScale.
+// directions, so the shorter side is the one that keeps XYScale.
 func TestXYDeflectionNeverLeavesTheViewport(t *testing.T) {
 	for _, c := range []struct{ w, h int }{{1916, 998}, {998, 1916}, {1000, 1000}} {
 		setCanvas(t, c.w, c.h)
 		sx, sy := xyDeflection()
-		if sx > xyScale || sy > xyScale {
-			t.Errorf("%dx%d: deflection (%.4f, %.4f) exceeds xyScale %.4f", c.w, c.h, sx, sy, xyScale)
+		if sx > XYScale || sy > XYScale {
+			t.Errorf("%dx%d: deflection (%.4f, %.4f) exceeds XYScale %.4f", c.w, c.h, sx, sy, XYScale)
 		}
-		if max(sx, sy) != xyScale {
+		if max(sx, sy) != XYScale {
 			t.Errorf("%dx%d: neither axis uses the full %.4f — the figure is smaller than it need be",
-				c.w, c.h, xyScale)
+				c.w, c.h, XYScale)
 		}
 	}
 }

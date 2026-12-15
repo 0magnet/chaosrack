@@ -249,9 +249,8 @@ func (s *sound) busLook() {
 
 // audioFigure is audio model key drawn from the newest of the rack's signal
 // at the panel's knobs, as the page draws its newest window, the frame it is
-// drawn in, and the lines it is read against: the full-scale cube for an
-// embedding, and the scope's screen, at its gain, for the XY. Called with r.mu
-// held.
+// drawn in, and the lines it is read against: the page's camera fit for an
+// embedding, and full scale for the XY. Called with r.mu held.
 func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]float64) {
 	if key == "stereo" {
 		return r.stereoFigure()
@@ -285,14 +284,35 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	if !ok {
 		fig = attractor.Figure{Kind: attractor.FigurePath}
 	}
-	if key == "xy" {
-		e := 1.0
-		if g := r.number("xy-gain"); g > 0 {
-			e = 1 / g
-		}
-		return fig, grat, [][3]float64{{-e, -e, 0}, {e, e, 0}}
+	// At GAIN, as the page uploads it, so the camera's fit and a grid cell's
+	// own gain move the figure as they move the page's.
+	gain := r.number(key + "-gain")
+	if gain <= 0 {
+		gain = 1
 	}
-	return fig, grat, cube(1)
+	for i, p := range fig.Points {
+		fig.Points[i] = [3]float64{p[0] * gain, p[1] * gain, p[2] * gain}
+	}
+	switch key {
+	case "xy":
+		// One beam color, as the page draws it, and full scale at XYScale
+		// (drawScene).
+		fig.Colors = make([][3]float32, len(fig.Points))
+		for i := range fig.Colors {
+			fig.Colors[i] = attractor.XYTraceColor
+		}
+		return fig, grat, axes(1)
+	case "polar":
+		return fig, grat, axes(float64(attractor.PolarFitExtent(float32(gain))))
+	}
+	return fig, grat, axes(float64(attractor.TakensFitExtent(float32(gain))))
+}
+
+// axes is a fit reaching e from the origin along each axis: e is both the
+// largest coordinate, as the page's camera fits, and the distance, as the
+// renderer fits.
+func axes(e float64) [][3]float64 {
+	return [][3]float64{{-e, 0, 0}, {e, 0, 0}, {0, -e, 0}, {0, e, 0}, {0, 0, -e}, {0, 0, e}}
 }
 
 // stereoView is the native Stereo Embedding: the page's scope, and the frame

@@ -120,9 +120,10 @@ func TestTheXYDrawsTheRacksSignal(t *testing.T) {
 			lo[a], hi[a] = math.Min(lo[a], p[a]), math.Max(hi[a], p[a])
 		}
 	}
+	full := reachOf(fit)
 	for a := range 2 {
-		if hi[a]-lo[a] < 0.8 || hi[a] > fit[1][a] || lo[a] < fit[0][a] {
-			t.Errorf("axis %d spans %.2f..%.2f; two generators at 0.6 should fill most of ±%.1f", a, lo[a], hi[a], fit[1][a])
+		if hi[a]-lo[a] < 0.8 || hi[a] > full || lo[a] < -full {
+			t.Errorf("axis %d spans %.2f..%.2f; two generators at 0.6 should fill most of ±%.1f", a, lo[a], hi[a], full)
 		}
 	}
 	img, err := r.Scene(120, 80, 1)

@@ -85,7 +85,7 @@ type takensMode struct {
 	// fitGain is the GAIN the camera was last fitted to, or 0 for "not
 	// fitted since audio arrived". It is a gain rather than a bool because the
 	// bound the fit is made against IS a function of the gain — see
-	// takensFitExtent — so a fit made at one gain is simply not a fit at
+	// TakensFitExtent — so a fit made at one gain is simply not a fit at
 	// another. Held as a bool, raising GAIN grew the figure against a camera
 	// that never moved and pushed it off the top of the screen, with only Zoom
 	// to get it back: two controls on one axis, one of which could put the
@@ -109,14 +109,6 @@ var emb = takensMode{
 	cursor: tapUnjoined,
 }
 
-// takensCubeDiag is √3: a delay vector reaches this multiple of its largest
-// single coordinate when all three coordinates peak together, which they do on
-// anything with strong low-frequency content. autoFitCamera measures extent as
-// max|coordinate|, so fitting it the raw bound left the figure exactly filling
-// the viewport and clipping top and bottom at the rotations that swing that
-// corner toward the camera.
-const takensCubeDiag = 1.7320508
-
 func init() {
 	registerGenerate("takens", emb.generateTakens)
 	attractorParams["takens"] = []paramDef{
@@ -138,11 +130,6 @@ func armAudioFits() {
 		s.fitGain = 0
 	}
 }
-
-// takensFitExtent is the extent the camera is fitted to: the worst case a fixed
-// scale can produce. Samples are bounded to ±1, so no coordinate exceeds gain,
-// and the cube's corner is √3 of that.
-func takensFitExtent(gain float32) float32 { return gain * takensCubeDiag }
 
 // generateTakens drains the audio source into a persistent ring and draws the
 // newest window of delay vectors. When there's no (or not yet enough) audio
@@ -238,7 +225,7 @@ func (t *takensMode) generateTakens() {
 		// zoom and never moves with the signal. It fires again only when GAIN
 		// moves, because GAIN is what the bound is made of.
 		t.fitGain = t.gain
-		view.fitOverride = takensFitExtent(t.gain)
+		view.fitOverride = TakensFitExtent(t.gain)
 		view.autoFitCamera()
 	}
 }

@@ -158,7 +158,7 @@ func TestMidSideIsARotationOfLR(t *testing.T) {
 			t.Errorf("L=%v R=%v: mid−side = %v, want R", c.l, c.r, got)
 		}
 		// Every coordinate stays inside ±1 for inputs inside ±1, which is what
-		// lets takensFitExtent's fixed camera fit apply to this mode unchanged.
+		// lets TakensFitExtent's fixed camera fit apply to this mode unchanged.
 		for _, v := range []float32{m, s} {
 			if math.Abs(float64(v)) > 1 {
 				t.Errorf("L=%v R=%v: a coordinate reached %v; the fixed camera fit assumes ±1",
@@ -373,7 +373,7 @@ func TestStereoFitBoundHoldsForEveryPlan(t *testing.T) {
 		}
 	}
 	// And the fit itself covers the corner of that cube, as it does for takens.
-	if got, want := takensFitExtent(gain), gain*1.7320508; got < want {
+	if got, want := TakensFitExtent(gain), gain*1.7320508; got < want {
 		t.Errorf("fitted to %v but a corner reaches %v", got, want)
 	}
 }

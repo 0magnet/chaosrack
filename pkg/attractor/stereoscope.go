@@ -132,7 +132,7 @@ const stereoSpanMax = audiosrc.DefaultRingSize
 // mid and side carry the ½ so that a mono signal draws mid at exactly the size
 // L would have drawn: switching basis must not resize the figure, or the
 // switch reads as a zoom. Both stay bounded by 1 for inputs bounded by 1,
-// which is what lets takensFitExtent's fixed camera fit apply unchanged.
+// which is what lets TakensFitExtent's fixed camera fit apply unchanged.
 //
 // chTime returns 0 and is never called in anger: a time axis is a function of
 // where you are in the window, not of the sample there, so stereoInst.generate

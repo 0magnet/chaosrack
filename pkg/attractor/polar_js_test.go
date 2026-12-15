@@ -34,7 +34,7 @@ var _ audiosrc.Source = stubSource{}
 const polarMaxLen = 1.7320508
 
 // THE WHOLE MODE RESTS ON THIS. Every map has to return a radius inside the
-// unit sphere for every input the app can produce, because polarFitExtent fits
+// unit sphere for every input the app can produce, because PolarFitExtent fits
 // the camera to exactly the sphere and nothing anywhere clamps afterwards. A
 // map that could exceed 1 would put peaks off the screen with no symptom other
 // than a figure that occasionally leaves the frame.
@@ -201,21 +201,21 @@ func TestPolarDefaultDriveIsVisiblyDoingSomething(t *testing.T) {
 	}
 }
 
-// THE FIT IS THE SPHERE AND NOT THE CUBE. takensFitExtent carries a √3 because
+// THE FIT IS THE SPHERE AND NOT THE CUBE. TakensFitExtent carries a √3 because
 // its three coordinates are three independent samples and the vector reaches
 // the cube's CORNER; here the bound is on the length itself, so the reachable
 // set is the ball of radius gain exactly and the √3 would be empty space the
 // figure can never occupy.
 func TestPolarFitIsTheSphereNotTheCube(t *testing.T) {
 	for _, gain := range []float32{0.5, 1, 10, 50} {
-		fit := polarFitExtent(gain)
+		fit := PolarFitExtent(gain)
 		if fit != gain {
 			t.Errorf("gain %v: fitted to %v, want the sphere's radius %v", gain, fit, gain)
 		}
-		if fit >= takensFitExtent(gain) {
+		if fit >= TakensFitExtent(gain) {
 			t.Errorf("gain %v: the sphere fit %v is not tighter than the cube fit %v; the whole "+
 				"point of bounding the radius is that the corner is not reachable",
-				gain, fit, takensFitExtent(gain))
+				gain, fit, TakensFitExtent(gain))
 		}
 		// Nothing drawn can exceed it, at any map, drive or input.
 		for m := range takens.PolarCount {

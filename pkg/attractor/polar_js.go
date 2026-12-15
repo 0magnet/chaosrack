@@ -146,21 +146,6 @@ func (p *polarMode) mapSel() int {
 	return int(v + 0.5)
 }
 
-// polarFitExtent is the extent the camera is fitted to, and it is GAIN — not
-// gain·√3.
-//
-// The √3 in takensFitExtent is the CUBE'S CORNER: the Takens mode's three
-// coordinates are three independent samples, each bounded by gain, so the
-// vector can reach √3·gain when all three peak together. Here the bound is on
-// the vector's LENGTH rather than on its coordinates, takens.PolarRadius never exceeds
-// 1, and the reachable set is therefore the ball of radius gain exactly. There
-// is no corner to leave room for.
-//
-// That the bound holds for the drawn beam and not merely for the plotted points
-// is a consequence of applying the map AFTER the spline; see generatePolar,
-// where the ordering is argued and the factor it avoids is worked out.
-func polarFitExtent(gain float32) float32 { return gain }
-
 // generatePolar drains the audio source into a persistent ring and draws the
 // newest window of delay vectors, radius-mapped. When there is no (or not yet
 // enough) audio the previous frame is re-uploaded, so the model does not
@@ -275,7 +260,7 @@ func (p *polarMode) generatePolar() {
 		// screen. Here the worst case is the sphere, so the fit is exact and
 		// not merely safe.
 		p.fitGain = p.gain
-		view.fitOverride = polarFitExtent(p.gain)
+		view.fitOverride = PolarFitExtent(p.gain)
 		view.autoFitCamera()
 	}
 }

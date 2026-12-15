@@ -31,7 +31,7 @@ import (
 //
 // Everything else is deliberately the Takens mode's: takensWindow's window /
 // stride / budget arithmetic, takensSmooth's Catmull-Rom beam, takensVerts,
-// takensFitExtent's fixed-scale camera fit, and the same fixed GAIN with
+// TakensFitExtent's fixed-scale camera fit, and the same fixed GAIN with
 // nothing auto-ranging. Those were argued out over there and the arguments do
 // not change because the coordinates came from two channels instead of one;
 // see takens_js.go for why the scale is fixed and why the window is a duration.
@@ -256,7 +256,7 @@ func (s *stereoInst) generate() {
 		// construction; the time ramp by its own mapping), so the Takens
 		// mode's √3 cube-corner extent is the right bound unchanged.
 		s.fitGain = s.gain
-		view.fitOverride = takensFitExtent(s.gain)
+		view.fitOverride = TakensFitExtent(s.gain)
 		view.autoFitCamera()
 	}
 }

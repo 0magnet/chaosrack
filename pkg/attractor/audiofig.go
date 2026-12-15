@@ -26,6 +26,26 @@ func IsAudioModel(key string) bool {
 	return slices.Contains(AudioModels, key)
 }
 
+// XYScale is how far a full-scale sample deflects the XY scope's beam, as a
+// share of half the stage's shorter side. No camera moves it.
+const XYScale = 0.9
+
+// XYTraceColor is the XY scope's beam where no phosphor or backdrop palette
+// colors it.
+var XYTraceColor = [3]float32{0.4, 1.0, 0.45}
+
+// takensCubeDiag is √3, how far a delay vector reaches past its largest
+// coordinate when all three peak together.
+const takensCubeDiag = 1.7320508
+
+// TakensFitExtent is the largest coordinate the camera is fitted to at GAIN
+// gain: the cube's corner, with room for the rotations that swing it near.
+func TakensFitExtent(gain float32) float32 { return gain * takensCubeDiag }
+
+// PolarFitExtent is the polar embedding's fit, GAIN itself: the radius map
+// bounds the vector's length to 1, so the figure stays in the ball of radius gain.
+func PolarFitExtent(gain float32) float32 { return gain }
+
 // AudioOptions are the page's knobs for an embedding. A zero is the knob's
 // default.
 type AudioOptions struct {

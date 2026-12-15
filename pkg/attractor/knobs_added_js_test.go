@@ -182,7 +182,7 @@ func TestStereoWidthSurvivesRubbish(t *testing.T) {
 // ── The Polar mode's logarithmic radius ──────────────────────────────────
 
 // THE WHOLE MODE RESTS ON THIS, and a new map is a new way to break it:
-// polarFitExtent fits the camera to the sphere exactly, so a radius past 1
+// PolarFitExtent fits the camera to the sphere exactly, so a radius past 1
 // draws outside the frame the fit reserved.
 func TestPolarLogMapStaysInsideTheSphere(t *testing.T) {
 	for _, drive := range []float32{0.2, 1, 2, 10, 1e6, infF(), nanF()} {

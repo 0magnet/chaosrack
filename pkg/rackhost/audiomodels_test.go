@@ -3,6 +3,8 @@ package rackhost
 import (
 	"math"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // toneRack is a rack drawing model from generator 1 alone, on both RACK
@@ -77,14 +79,71 @@ func TestTakensEmbedsTheChannelItsSourceKnobPicks(t *testing.T) {
 }
 
 // Polar's MAP knob bends the vector's length: the unit map puts every point
-// on the sphere.
+// on the sphere of radius GAIN.
 func TestPolarsMapKnobBendsTheLength(t *testing.T) {
 	r, _ := toneRack(t, "polar")
 	set(t, r, "polar-map", "3") // unit
 	fig, _, _ := r.audioFigure("polar")
+	g := r.number("polar-gain")
 	for _, p := range fig.Points {
-		if n := math.Sqrt(p[0]*p[0] + p[1]*p[1] + p[2]*p[2]); n > 1e-3 && math.Abs(n-1) > 1e-3 {
-			t.Fatalf("the unit map drew a point %.4f from the center", n)
+		if n := math.Sqrt(p[0]*p[0] + p[1]*p[1] + p[2]*p[2]); n > 1e-3 && math.Abs(n-g) > 1e-3*g {
+			t.Fatalf("the unit map drew a point %.4f from the center; want %v", n, g)
+		}
+	}
+}
+
+// litReach is how far from the middle of a w by h scene the farthest lit
+// pixel is, across and down.
+func litReach(px []byte, w, h int) (x, y float64) {
+	for i := 0; i+2 < len(px); i += 3 {
+		if px[i] != sceneBack.R || px[i+1] != sceneBack.G || px[i+2] != sceneBack.B {
+			x = math.Max(x, math.Abs(float64((i/3)%w)+0.5-float64(w)/2))
+			y = math.Max(y, math.Abs(float64((i/3)/w)+0.5-float64(h)/2))
+		}
+	}
+	return x, y
+}
+
+// The XY deflects a full-scale sample XYScale of half the scene's shorter
+// side, and the polar embedding fills the page's camera fit. Natively both
+// once came out about 2.5 times smaller than on the page.
+func TestTheAudioModelsFillTheSceneAsThePageDoes(t *testing.T) {
+	const w, h = 400, 300
+	for _, c := range []struct {
+		model string
+		scale func(r *Rack) float64 // pixels per unit of the figure
+	}{
+		{"xy", func(*Rack) float64 { return attractor.XYScale * h / 2 }},
+		{"polar", func(r *Rack) float64 { return 0.85 * h / 2 / r.number("polar-gain") }},
+	} {
+		r, cl := toneRack(t, c.model)
+		set(t, r, "auto-rotate", "0", "gen-y-wave", "0", "mix-rr-g1", "0", "mix-rr-g2", "1", "gen-y-lvl", "60")
+		r.scene.angle = [3]float64{}
+		looks(t, r, cl, 0.3)
+		fig, _, _ := r.audioFigure(c.model)
+		s := spans(fig.Points)
+		img, err := r.Scene(w, h, 1)
+		if err != nil {
+			t.Fatalf("%s: %v", c.model, err)
+		}
+		x, y := litReach(img.Px, w, h)
+		k := c.scale(r)
+		if math.Abs(x-s[0]*k) > 6 || math.Abs(y-s[1]*k) > 6 {
+			t.Errorf("%s reaches %.0f by %.0f pixels; the page draws it %.0f by %.0f", c.model, x, y, s[0]*k, s[1]*k)
+		}
+	}
+}
+
+// The XY's beam is the page's one color, whatever the Colors module says.
+func TestTheXYBeamIsThePagesColor(t *testing.T) {
+	r, _ := toneRack(t, "xy")
+	fig, _, _ := r.audioFigure("xy")
+	if len(fig.Colors) != len(fig.Points) || len(fig.Colors) == 0 {
+		t.Fatalf("the XY colors %d of its %d points", len(fig.Colors), len(fig.Points))
+	}
+	for _, c := range fig.Colors {
+		if c != attractor.XYTraceColor {
+			t.Fatalf("the XY beam is %v; the page draws %v", c, attractor.XYTraceColor)
 		}
 	}
 }

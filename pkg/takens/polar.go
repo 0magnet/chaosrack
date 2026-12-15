@@ -18,7 +18,7 @@ const (
 // PolarRadius maps a delay vector's length to the length it is DRAWN at, as a
 // fraction of GAIN. Every map returns a value in [0, 1] for every non-negative
 // r and every positive drive, which is the whole property this mode is built
-// on and what polarFitExtent relies on.
+// on and what PolarFitExtent relies on.
 //
 // A negative or non-finite r is answered with 0 rather than propagated. r comes
 // from a square root of a sum of squares of audio samples, so it can only be
