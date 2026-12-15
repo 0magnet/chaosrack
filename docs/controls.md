@@ -12,7 +12,7 @@ them do nothing on some models and the panel does not say so. This is the map.
 |---|---|---|
 | **Speed** (View) | The integration rate: sub-steps per frame at ×1 and above, a dt multiplier below it | Everything that is not integrated — the maps, all four audio-driven models (XY Scope, Takens, Stereo, Polar), Spectrogram, FVF, Recurrence, Bifurcation, Scope Clock, the polyhedra and the solids |
 | **Trail** (Colors) | The **vertex budget**: how many points a model may draw into. On an integrated model that is also a length; on an audio embedding it is a resolution (below) | Hidden on the modes that are a texture rather than a trail — Spectrogram, XY Scope, FVF, Recurrence |
-| **PERSIST** (Display) | off, screen or model. Screen stops the color buffer being cleared, so successive frames pile up (TRAIL's +); model keeps the traced lines themselves (below) | Forced off while a backdrop visualizer is painting, and while the Fore knob is splitting the draw across two canvases |
+| **Persist** (TRAIL's +, and PERSIST's M in Layers · Colors) | TRAIL's + stops the color buffer being cleared, so successive frames pile up; PERSIST's M keeps the traced lines themselves instead (below). One or the other | Forced off while a backdrop visualizer is painting, and while the Fore knob is splitting the draw across two canvases |
 | **Points** (Trace) | Draws the trail as separated points rather than a joined line | The texture-plane modes |
 | **Line** (Display) | `gl.lineWidth`, which most browsers and drivers cap at 1 — so usually nothing, anywhere | — |
 | **Phosphor** (Style) | Trace color plus per-channel afterglow; on an integrated model, also a short advancing beam instead of the whole curve | The afterglow needs a frame that is not cleared, so the audio modes (Spectrogram, FVF, Recurrence) take the color and not the glow — the XY Scope has its own **glow** knob instead. The beam is skipped on the three audio embeddings, where the budget is a resolution and shortening it would decimate the window rather than the figure |
@@ -21,29 +21,30 @@ them do nothing on some models and the panel does not say so. This is the map.
 
 ### Model persistence
 
-PERSIST on **model** keeps the lines the model traced rather than the pixels it
-left. Each frame's newest lines go into a ring on the GPU, in the model's own
-coordinates and stamped with the time they were traced, and the whole ring is
-drawn every frame through the view as it is now. Turning the view turns the kept
-lines with it, so nothing smears, and each line fades out over **FADE** seconds
-(1 to 60, default 10) and is added to what is under it.
+**PERSIST** (Layers · Colors) keeps the lines the model traced rather than the
+pixels it left. With its **M** button on, each frame's newest lines go into a
+ring on the GPU, in the model's own coordinates and stamped with the time they
+were traced, and the whole ring is drawn every frame through the view as it is
+now. Turning the view turns the kept lines with it, so nothing smears. Each line
+fades out over the knob's seconds (1 to 60, default 10) and is added to what is
+under it. M and TRAIL's + (the screen kept) are one or the other.
 
 PERSIST's **S** button is the **sweep**. With it on, the rotation knobs and
 auto-rotate turn the model inside the kept frame, so what is kept is everything
 the model swept through, and a drag turns the view of all of it. With it off,
 rotation turns the view as it always has.
 
-- [Torus swept into a solid](https://chaosrack.magnetosphere.net/#torus&pm=2&pw=1&pd=30&ar=1)
-- [Chestahedron swept into a solid](https://chaosrack.magnetosphere.net/#chestahedron&pm=2&pw=1&pd=30&ar=1)
-- [Lorenz filling in](https://chaosrack.magnetosphere.net/#lorenz&pm=2&pd=30)
+- [Torus swept into a solid](https://chaosrack.magnetosphere.net/#torus&pm=1&pw=1&pd=30&ar=1)
+- [Chestahedron swept into a solid](https://chaosrack.magnetosphere.net/#chestahedron&pm=1&pw=1&pd=30&ar=1)
+- [Lorenz filling in](https://chaosrack.magnetosphere.net/#lorenz&pm=1&pd=30&ar=1)
 
 The ring holds 524288 vertices (12 MB). Each frame pushes at most enough lines
-for the ring to cover FADE's seconds at 60 frames a second, and a still model
-under a still sweep pushes nothing, so the cost is one draw of the ring a frame.
-The page and the native rack (`chaosrack gio`) keep the same lines with the same
-shaders. The terminal, X11 and render front ends draw on the CPU and show the
-live trace only. With the Grid showing more than one cell, model persistence is
-off.
+for the ring to cover the knob's seconds at 60 frames a second, and a still
+model under a still sweep pushes nothing, so the cost is one draw of the ring a
+frame. The page and the native rack (`chaosrack gio`) keep the same lines with
+the same shaders. The terminal, X11 and render front ends draw on the CPU and
+show the live trace only. With the Grid showing more than one cell, model
+persistence is off.
 
 **Trail is not a duration on the audio embeddings.** On an integrated model it is
 both — more points is more trajectory. On Takens, Stereo and Polar the span comes

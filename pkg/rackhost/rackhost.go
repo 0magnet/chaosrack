@@ -392,7 +392,7 @@ func (r *Rack) set(id, value string) error {
 		r.lookKnobs()
 	}
 	switch id {
-	case "persist-mode", "persist-trail":
+	case "persist-model", "persist-trail":
 		r.persistModeSync(id, v)
 	case "view-n":
 		r.gridCells()

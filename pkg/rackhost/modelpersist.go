@@ -8,43 +8,28 @@ import (
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
-// The Display module's PERSIST selector, as the page has it: off, screen
-// (fading copies of past frames, TRAIL's +) and model (the lines kept in
-// the model's own coordinates, pkg/linedraw Ring).
-const (
-	persistOff    = "0"
-	persistScreen = "1"
-	persistModel  = "2"
-)
-
-// persistFadeDefault is FADE's default: how many seconds a kept line lasts.
+// persistFadeDefault is PERSIST's default: how many seconds a kept line
+// lasts.
 const persistFadeDefault = 10
 
-// persistModeSync keeps PERSIST and TRAIL's + saying the same thing, as
-// the page does: screen is the + switch. Called with r.mu held.
+// persistModeSync keeps PERSIST's M (the lines kept in the model's
+// coordinates) and TRAIL's + (the screen kept) one or the other, as the
+// page does. Called with r.mu held.
 func (r *Rack) persistModeSync(id, v string) {
-	set := func(id, v string) {
-		if _, ok := r.byID[id]; ok {
-			_ = r.set(id, v) //nolint:errcheck // a selector's and a switch's own values
-		}
+	if v != "1" {
+		return
 	}
-	switch id {
-	case "persist-mode":
-		set("persist-trail", map[bool]string{true: "1", false: "0"}[v == persistScreen])
-	case "persist-trail":
-		if v == "1" {
-			set("persist-mode", persistScreen)
-		} else if r.value("persist-mode") == persistScreen {
-			set("persist-mode", persistOff)
-		}
+	other := map[string]string{"persist-model": "persist-trail", "persist-trail": "persist-model"}[id]
+	if _, ok := r.byID[other]; ok && r.value(other) == "1" {
+		_ = r.set(other, "0") //nolint:errcheck // a switch's own value
 	}
 }
 
 // persistLook is how the model persists this frame.
 type persistLook struct {
-	model bool    // PERSIST is on model
+	model bool    // PERSIST's M
 	sweep bool    // the rotation turns the model inside the kept frame
-	life  float64 // FADE: seconds a kept line lasts
+	life  float64 // PERSIST's knob: seconds a kept line lasts
 }
 
 // persistLook reads the persistence controls. Called with r.mu held.
@@ -53,7 +38,7 @@ func (r *Rack) persistLook() persistLook {
 	if life <= 0 {
 		life = persistFadeDefault
 	}
-	return persistLook{model: r.value("persist-mode") == persistModel, sweep: r.value("persist-sweep") == "1", life: life}
+	return persistLook{model: r.value("persist-model") == "1", sweep: r.value("persist-sweep") == "1", life: life}
 }
 
 // modelPersist is the scene's model persistence: what decides the pushes,

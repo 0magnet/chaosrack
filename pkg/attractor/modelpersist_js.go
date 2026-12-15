@@ -2,7 +2,7 @@
 
 package attractor
 
-// Model persistence, Display's PERSIST on model: the lines the model
+// Model persistence, PERSIST's M (Layers · Colors): the lines the model
 // traced are kept in its own coordinates in a ring on the GPU
 // (pkg/linedraw Ring), each with the time it was traced, and drawn every
 // frame through the view as it is now, faded by age and added to what is
@@ -19,18 +19,11 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 )
 
-// PERSIST's positions.
-const (
-	persistOff    = 0
-	persistScreen = 1
-	persistModel  = 2
-)
-
-// persistFadeDefault is FADE's default, the seconds a kept line lasts.
+// persistFadeDefault is PERSIST's default, the seconds a kept line lasts.
 const persistFadeDefault = 10
 
 var mpersist struct {
-	mode  int
+	model bool
 	sweep bool
 	life  float64
 
@@ -45,32 +38,24 @@ var mpersist struct {
 }
 
 // persistSweeping is whether a drag turns the view rather than the model.
-func persistSweeping() bool { return mpersist.mode == persistModel && mpersist.sweep }
+func persistSweeping() bool { return mpersist.model && mpersist.sweep }
 
-// wirePersistControls wires PERSIST, its sweep and FADE.
+// wirePersistControls wires PERSIST: its knob, M and S. M and TRAIL's +
+// (the screen kept) are one or the other.
 func wirePersistControls() {
 	mpersist.life = persistFadeDefault
-	sel := dom.Doc.Call("getElementById", "persist-mode")
-	if sel.Truthy() {
-		dom.On(sel, "change", func(js.Value, []js.Value) any {
-			mpersist.mode = sel.Get("selectedIndex").Int()
-			// Screen is TRAIL's + switch, the one control it always was.
-			if checkedOn("persist-trail") != (mpersist.mode == persistScreen) {
-				setSwitch("persist-trail", mpersist.mode == persistScreen)
+	model, screen := dom.Doc.Call("getElementById", "persist-model"), dom.Doc.Call("getElementById", "persist-trail")
+	if model.Truthy() && screen.Truthy() {
+		dom.On(model, "change", func(js.Value, []js.Value) any {
+			mpersist.model = model.Get("checked").Bool()
+			if mpersist.model && screen.Get("checked").Bool() {
+				setSwitch("persist-trail", false)
 			}
 			return nil
 		})
-	}
-	if pt := dom.Doc.Call("getElementById", "persist-trail"); pt.Truthy() && sel.Truthy() {
-		dom.On(pt, "change", func(js.Value, []js.Value) any {
-			on := pt.Get("checked").Bool()
-			switch {
-			case on && mpersist.mode != persistScreen:
-				sel.Set("selectedIndex", persistScreen)
-				dom.Fire(sel, "change")
-			case !on && mpersist.mode == persistScreen:
-				sel.Set("selectedIndex", persistOff)
-				dom.Fire(sel, "change")
+		dom.On(screen, "change", func(js.Value, []js.Value) any {
+			if screen.Get("checked").Bool() && model.Get("checked").Bool() {
+				setSwitch("persist-model", false)
 			}
 			return nil
 		})
@@ -81,8 +66,7 @@ func wirePersistControls() {
 			return nil
 		})
 	}
-	registerControl(ControlDesc{ID: "persist-mode", Label: "persist", IsSelect: true, SelectDef: "0"}, moduleOfControl("persist-mode"))
-	adoptDescControl(ControlDesc{ID: "persist-fade", Label: "Fade", Min: 1, Max: 60, Step: 1, Def: persistFadeDefault,
+	adoptDescControl(ControlDesc{ID: "persist-fade", Label: "Persist", Min: 1, Max: 60, Step: 1, Def: persistFadeDefault,
 		PermaKey: "pd", LEDID: "slider-value-fade", ResetID: "rst-fade",
 		Apply: func(v float64) { mpersist.life = max(v, 1) }})
 }
@@ -112,7 +96,7 @@ func persistMesh() (*linedraw.Mesh, bool) {
 // one view just drawn. push is false when nothing moved (a paused frame).
 func persistFrame(push bool) {
 	p := &mpersist
-	if p.mode != persistModel || !gpu.ready || len(viewRects()) != 1 {
+	if !p.model || !gpu.ready || len(viewRects()) != 1 {
 		if p.on {
 			p.ring.Clear()
 			p.on = false

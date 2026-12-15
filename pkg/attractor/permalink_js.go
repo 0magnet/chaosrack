@@ -55,7 +55,7 @@ var permaCtls = []permaCtl{
 	{"dn", "density-sw", true},
 	{"ps", "persist-trail", true},
 	{"rb", "ring-sw", true},
-	{"pm", "persist-mode", false},
+	{"pm", "persist-model", true},
 	{"pw", "persist-sweep", true},
 	{"vo", "grid-ovl", true},
 	{"vw", "view-n", false},

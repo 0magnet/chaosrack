@@ -1,3 +1,5 @@
+//go:build gio && ((cgo && unix) || js)
+
 package scenegl
 
 import (

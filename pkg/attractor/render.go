@@ -755,7 +755,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	default:
 		// One view or two, side by side. See views_js.go.
 		drawViewPasses(run.selectedMode)
-		persistFrame(true) // Display's PERSIST on model (modelpersist_js.go)
+		persistFrame(true) // PERSIST's M (modelpersist_js.go)
 	}
 	tpanel.budget.Model += modelMark.ms()
 	// The gradient extents, if the mode change could not take them: an audio
