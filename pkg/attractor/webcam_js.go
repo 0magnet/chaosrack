@@ -47,6 +47,10 @@ type webcam struct {
 	frame    *videoin.Frame
 	frameSeq uint64
 
+	meter  videoin.Meter
+	meas   videoin.Measures
+	measAt float64
+
 	test   *videoin.Frame // the test picture, with no camera
 	testAt float64
 

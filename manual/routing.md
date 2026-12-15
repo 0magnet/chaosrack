@@ -122,6 +122,7 @@ the wheel over a lit pin sets its depth.
 - <!-- key: mod-group=send --> SEND — the Mixer's MOD A and B rows: whatever is pinned there, and nowhere else need it be
 - <!-- key: mod-group=head --> HEAD — the head of the model's trail, where it is drawn now: the model steering itself.
   Not Model Out, which is the model as sound, on the Mixer.
+- <!-- key: mod-group=cam --> CAM — what the camera sees (CAM, on the Console), measured on a small copy of each frame. At rest while CAM is off: dark, still, and the middle.
 
 - <!-- key: mod-src=st --> st — both sides of the rack's signal summed drive the control
 - <!-- key: mod-src=L --> L — RACK L alone drives the control
@@ -137,6 +138,10 @@ the wheel over a lit pin sets its depth.
   The classic one to try: a Lorenz whose rho follows its own z, at a DPTH of about 0.05.
   At the 0.4 a new route starts at, rho swings far enough below 24.7 that the chaos stops and the figure settles into one wing.
 - <!-- key: mod-src=r --> head r — the attractor's distance from the origin drives the control: a source that does not care which way the orbit went, only how far out it is
+- <!-- key: mod-src=br --> cam br — how bright the picture is, its mean, from black to white
+- <!-- key: mod-src=mv --> cam mv — how much of the picture changed since the last frame: still is 0, and a hand waved across a quarter of it reaches about 1
+- <!-- key: mod-src=cx --> cam cx — where the picture changed, across from its left edge to its right; the middle while nothing moves
+- <!-- key: mod-src=cy --> cam cy — where the picture changed, up from its bottom edge to its top; the middle while nothing moves
 
 ### A row
 

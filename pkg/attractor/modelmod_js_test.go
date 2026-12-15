@@ -8,7 +8,7 @@ import "testing"
 // row of pins does nothing and says nothing about why.
 func TestEveryOfferedSourceIsOneTheRouterCanResolve(t *testing.T) {
 	for _, c := range modChannels {
-		known := isModelModSource(c.name)
+		known := isModelModSource(c.name) || isCameraModSource(c.name)
 		switch c.name {
 		case "mono", "L", "R", modSrcSendA, modSrcSendB:
 			known = true

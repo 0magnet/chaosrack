@@ -33,6 +33,8 @@ type camFeed struct {
 	// lines its last scan.
 	test  *videoin.Frame
 	lines videoin.RuttEtraLines
+	// meter measures the frames for the camera's modulation sources.
+	meter videoin.Meter
 }
 
 // errCamAndroid is CAM's answer on Android, which this round leaves out.
@@ -178,4 +180,17 @@ func (r *Rack) camSkin(key string, fig attractor.Figure, o attractor.DrawOptions
 	}
 	attractor.SkinDraw(dst, fig, o, verts, idx, f.RGBA())
 	return dst
+}
+
+// camMeasures are the camera's modulation sources this frame
+// (attractor.CameraModValue), at rest while there is no frame.
+func (r *Rack) camMeasures() videoin.Measures {
+	f := r.camFrame()
+	if f == nil {
+		return videoin.Measures{X: 0.5, Y: 0.5}
+	}
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.meter.Measure(f)
 }

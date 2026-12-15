@@ -61,6 +61,22 @@ func (c *webcam) picture() (f *videoin.Frame, live bool) {
 	return c.test, false
 }
 
+// measures are the camera's modulation sources this frame, all at rest
+// while there is no picture.
+func (c *webcam) measures() videoin.Measures {
+	if c.measAt == frameNowMs {
+		return c.meas
+	}
+	c.measAt = frameNowMs
+	f := c.pixels()
+	if f == nil {
+		c.meas = videoin.Measures{X: 0.5, Y: 0.5}
+		return c.meas
+	}
+	c.meas = c.meter.Measure(f)
+	return c.meas
+}
+
 // traceBind binds the camera to camUnit for the trace's cam source and
 // reports whether there is one.
 func (c *webcam) traceBind() bool {

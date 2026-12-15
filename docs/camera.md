@@ -60,6 +60,18 @@ the page, the error line natively.
   on the screen, the picture cut to the stage as BEHIND's is. With CAM off
   the lines are colored by Z.
 
+## The camera as a modulation source
+
+The Mod matrix has a CAM group of four sources, routed as the sound's are:
+
+- **br**, how bright the picture is;
+- **mv**, how much of it changed since the last frame;
+- **cx** and **cy**, where it changed, across and up.
+
+They are measured once a frame on a copy of the picture about 64 pixels
+across, so they cost little. With CAM off they rest: dark, still, and the
+middle.
+
 ## Testing without a camera
 
 The native V4L2 path has not been run against a real camera: the machine

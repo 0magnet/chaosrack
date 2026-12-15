@@ -455,6 +455,8 @@ func (r *Rack) modulate(model string) {
 				heads[m.channel] = h
 			}
 			f = h
+		} else if attractor.IsCameraModSource(m.channel) {
+			f = attractor.CameraModValue(m.channel, r.camMeasures())
 		} else if m.shape == attractor.ModShapeWave {
 			f = mv.wave.Value(m.channel)
 		} else {

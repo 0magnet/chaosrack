@@ -34,6 +34,11 @@ var modChannels = []struct{ key, name, group string }{
 	{"y", modSrcModelY, "head"},
 	{"z", modSrcModelZ, "head"},
 	{"r", modSrcModelR, "head"},
+	// The camera (cameramod.go): what it sees moving the knobs.
+	{"br", modSrcCamBrightness, "cam"},
+	{"mv", modSrcCamMotion, "cam"},
+	{"cx", modSrcCamX, "cam"},
+	{"cy", modSrcCamY, "cam"},
 }
 
 // ModChannel is a modulation source: the key its matrix column is marked

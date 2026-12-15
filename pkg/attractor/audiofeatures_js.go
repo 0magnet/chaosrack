@@ -98,6 +98,9 @@ func (a *audioFeatures) eqModValue(channel string, weights []float32) float32 {
 	if isModelModSource(channel) {
 		return modelModValue(channel)
 	}
+	if isCameraModSource(channel) {
+		return CameraModValue(channel, cam.measures())
+	}
 	return a.bands.Value(channel, weights)
 }
 
@@ -235,7 +238,7 @@ func modHearsSound() bool {
 		return true
 	}
 	for _, m := range pmod.params {
-		if m.channel != "" && m.level != 0 && !isModelModSource(m.channel) {
+		if m.channel != "" && m.level != 0 && !isModelModSource(m.channel) && !isCameraModSource(m.channel) {
 			return true
 		}
 	}
