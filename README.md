@@ -3221,6 +3221,9 @@ straight to a v4l2loopback camera or as a PipeWire video source on Linux.
 The page cannot.
 [docs/video-out.md](docs/video-out.md) has the setup.
 
+`--osc` plays the native rack over Open Sound Control, and sends what it hears
+and sees: [docs/osc.md](docs/osc.md).
+
 ## Camera
 
 CAM, on the Console, reads a camera: the browser's on the page, a V4L2

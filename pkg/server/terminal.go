@@ -108,6 +108,8 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), a V4L2 loopback device such as /dev/video10 on Linux, or pipewire[:NAME] for a PipeWire video source (docs/video-out.md)")
 	fs.StringVar(&rackVideoSize, "video-size", "1280x720", "--video-out's frame size, WIDTHxHEIGHT; the scene is stretched to it")
 	fs.IntVar(&rackVideoFPS, "video-fps", 30, "--video-out's frames a second")
+	fs.StringVar(&rackOSC, "osc", "", "serve the rack's controls over OSC on this UDP address: 9000 or :9000 is loopback, 0.0.0.0:9000 the LAN (docs/osc.md)")
+	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -150,6 +152,11 @@ func Panel(ctx context.Context) error {
 			return err
 		}
 		if err := controlsStart(r); err != nil {
+			return err
+		}
+		ctx, stop := context.WithCancel(ctx)
+		defer stop()
+		if err := oscStart(ctx, r); err != nil {
 			return err
 		}
 		go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer
