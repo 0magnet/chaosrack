@@ -484,7 +484,7 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	if rec != nil {
 		for i, at := range gridCells(g, o.Width, o.Height) {
 			c := sceneframe.Cell{At: at}
-			c.Lines.Halo = key == "xy"
+			c.Lines.Halo, c.Lines.ModelsWanted = key == "xy", true
 			c.Lines.Size = at.Size()
 			cell(i, at.Dx(), at.Dy(), &c.Lines)
 			rec.Cells = append(rec.Cells, c)

@@ -124,7 +124,7 @@ func (r *Rack) recordOne(key string, fig attractor.Figure, o attractor.DrawOptio
 	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, frame *sceneframe.Frame,
 ) {
 	c := sceneframe.Cell{At: image.Rect(0, 0, o.Width, o.Height)}
-	c.Lines.Size, c.Lines.Halo = c.At.Size(), key == "xy"
+	c.Lines.Size, c.Lines.Halo, c.Lines.ModelsWanted = c.At.Size(), key == "xy", true
 	o.View.Record = &c.Lines
 	r.mu.Lock()
 	fig = r.audioColored(fig, &o.Gradient, src, 0)

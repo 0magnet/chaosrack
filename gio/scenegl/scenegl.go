@@ -19,6 +19,7 @@ import (
 
 	"github.com/0magnet/gio/gpu/glimage"
 
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/shader"
@@ -82,6 +83,12 @@ type Layer struct {
 	shader *shaderdraw.Drawer
 	sgl    *shaderGL
 	tried  *shader.Program // the program last given to shader
+	// lines draws the cells' models with the page's shaders, on lgl.
+	lines3D *linedraw.Drawer
+	lgl     *lineGL
+	// modelsOff is set once the line shaders cannot be drawn with: the
+	// segments are drawn instead.
+	modelsOff atomic.Bool
 }
 
 // New is a layer with nothing to draw yet.
@@ -115,6 +122,9 @@ type cellGL struct {
 	halo      bool
 	width     float32
 	quads     []quadGL
+	// models are drawn with the page's shaders (pkg/linedraw), in place
+	// of the segments and points they stand for.
+	models []rasterview.Model
 }
 
 // brushMax is the widest line drawn as one pixel lines across its brush.
@@ -143,7 +153,7 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 	default:
 		g.cells = make([]cellGL, len(f.Cells))
 		for i := range f.Cells {
-			g.cells[i].prepare(&f.Cells[i])
+			g.cells[i].prepare(&f.Cells[i], !l.modelsOff.Load())
 		}
 		if b := f.Backdrop; b != nil && b.Bounds().Size() == f.Size {
 			g.picture, g.pictureSz = rgbaBytes(b), f.Size
@@ -181,20 +191,25 @@ func rgbaBytes(m *image.RGBA) []byte {
 // prepare turns c's vertices into bytes for GL: one pixel lines as they
 // are, wider ones as quads as wide as rasterview's square brush, and its
 // quads' pictures and corners.
-func (g *cellGL) prepare(c *sceneframe.Cell) {
+func (g *cellGL) prepare(c *sceneframe.Cell, models bool) {
 	g.at = c.At
 	l := &c.Lines
 	const n = rasterview.LinesVertex
 	g.halo, g.width = l.Halo, float32(max(l.Width, 1))
+	segs, pts := l.Segments, l.Points
+	if models && len(l.Models) > 0 {
+		g.models = l.Models
+		segs, pts = uncovered(l.Segments, l.Models, true), uncovered(l.Points, l.Models, false)
+	}
 	// Up to brushMax wide, one pixel lines drawn across the brush (brushPasses).
 	if l.Width <= 1 || (!l.Halo && l.Width <= brushMax) {
-		g.segments = floatBytes(l.Segments)
-		g.nSeg = len(l.Segments) / n
+		g.segments = floatBytes(segs)
+		g.nSeg = len(segs) / n
 	} else {
 		half := float32(l.Width) / 2
-		tri := make([]float32, 0, len(l.Segments)*3)
-		for i := 0; i+2*n <= len(l.Segments); i += 2 * n {
-			a, b := l.Segments[i:i+n], l.Segments[i+n:i+2*n]
+		tri := make([]float32, 0, len(segs)*3)
+		for i := 0; i+2*n <= len(segs); i += 2 * n {
+			a, b := segs[i:i+n], segs[i+n:i+2*n]
 			dx, dy := b[0]-a[0], b[1]-a[1]
 			d := float32(math.Sqrt(float64(dx*dx + dy*dy)))
 			if d == 0 {
@@ -214,8 +229,8 @@ func (g *cellGL) prepare(c *sceneframe.Cell) {
 		g.triangles = floatBytes(tri)
 		g.nTri = len(tri) / n
 	}
-	g.points = floatBytes(l.Points)
-	g.nPoints = len(l.Points) / n
+	g.points = floatBytes(pts)
+	g.nPoints = len(pts) / n
 	for _, q := range c.Quads {
 		if q.Pic == nil || q.Pic.Rect.Empty() {
 			continue
@@ -316,6 +331,7 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 		f.Scissor(int32(at.Min.X), int32(at.Min.Y), int32(at.Dx()), int32(at.Dy())) //nolint:gosec // within the frame, a texture's size
 		l.quadsDraw(f, c.quads, c.at.Size())
 		l.gl.linesDraw(f, c, c.at.Size())
+		l.modelsDraw(f, c, c.at.Size())
 		halo = halo || c.halo
 	}
 	f.Disable(glScissorTest)
@@ -535,4 +551,74 @@ func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, sz image.
 		return false
 	}
 	return true
+}
+
+// uncovered is all, segments or points, without the floats the models
+// stand for.
+func uncovered(all []float32, models []rasterview.Model, segments bool) []float32 {
+	var out []float32
+	at := 0
+	for _, m := range models {
+		r := m.Points
+		if segments {
+			r = m.Segments
+		}
+		if r[0] < at || r[1] > len(all) || r[0] > r[1] {
+			return all // not what was recorded: draw it all as it was
+		}
+		out = append(out, all[at:r[0]]...)
+		at = r[1]
+	}
+	return append(out, all[at:]...)
+}
+
+// uint16Bytes is v's memory as bytes, in the host's byte order.
+func uint16Bytes(v []uint16) []byte {
+	if len(v) == 0 {
+		return nil
+	}
+	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), 2*len(v)) //nolint:gosec // a view of indices for the GPU upload
+}
+
+// modelsDraw draws c's models with the page's shaders into the bound
+// framebuffer, whose viewport is size: a line up to brushMax wide as one
+// pixel lines across its brush, as the segments are.
+func (l *Layer) modelsDraw(f *glimage.Functions, c *cellGL, size image.Point) {
+	if len(c.models) == 0 {
+		return
+	}
+	if l.lines3D == nil {
+		l.lgl = &lineGL{}
+		l.lines3D = linedraw.New(l.lgl)
+	}
+	l.lgl.f = f
+	if err := l.lines3D.Init(); err != nil {
+		l.modelsOff.Store(true)
+		return
+	}
+	for i := range c.models {
+		m := &c.models[i]
+		u := m.Uniforms
+		passes := [][3]float32{{0, 0, 1}}
+		if m.Width > 1 && len(m.Mesh.Indices) > 0 {
+			passes = brushPasses(float32(m.Width))
+		}
+		for _, p := range passes {
+			u.P = clipShift(m.Uniforms.P, 2*p[0]/float32(size.X), 2*p[1]/float32(size.Y))
+			l.lines3D.UniformsSet(&u)
+			l.lines3D.MeshDraw(&m.Mesh)
+		}
+	}
+}
+
+// clipShift is p moved dx, dy in clip space after the divide.
+func clipShift(p [16]float32, dx, dy float32) [16]float32 {
+	if dx == 0 && dy == 0 {
+		return p
+	}
+	for c := range 4 {
+		p[4*c] += dx * p[4*c+3]
+		p[4*c+1] += dy * p[4*c+3]
+	}
+	return p
 }

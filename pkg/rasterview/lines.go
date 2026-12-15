@@ -4,6 +4,8 @@ import (
 	"image"
 	"math"
 	"slices"
+
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
 // Lines are the segments and points a View records instead of drawing them
@@ -22,6 +24,69 @@ type Lines struct {
 	// Halo draws each line with a dim glow round it, as the page's XY scope
 	// draws its beam.
 	Halo bool
+	// ModelsWanted asks for Models as well as the segments and points.
+	ModelsWanted bool
+	// Models are what was drawn in the model's own coordinates, with the
+	// pose, projection and gradient to draw it with pkg/linedraw, the
+	// page's shaders: one for each draw that can go that way, in order.
+	Models []Model
+}
+
+// Model is one draw's figure for pkg/linedraw, and the part of the
+// segments and points it stands for.
+type Model struct {
+	Mesh linedraw.Mesh
+	// Uniforms pose and color the mesh. P places it in the frame's
+	// pixels with row 0 at clip y -1, as the segments are placed.
+	Uniforms linedraw.Uniforms
+	// Segments and Points are the floats of Lines.Segments and
+	// Lines.Points the model was also recorded as, [from, to).
+	Segments, Points [2]int
+	// Width is how many pixels across its lines are.
+	Width int
+}
+
+// modelWidthMax is the widest line a Model is drawn with: wider ones are
+// the segments' quads.
+const modelWidthMax = 4
+
+// modelRecord appends the draw to l.Models when it can be drawn that way:
+// colored by the gradient, nothing dimmed, no halo, no wider than
+// modelWidthMax. segFrom and ptFrom are where the draw's segments and
+// points start.
+func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g Gradient, ages []float32, lo, hi [3]float32, segFrom, ptFrom int) {
+	l := v.Record
+	width := max(v.LineWidth, 1)
+	if !l.ModelsWanted || l.Halo || v.BackDim > 0 || width > modelWidthMax {
+		return
+	}
+	n := len(vertices) / 3
+	m := Model{Width: width, Segments: [2]int{segFrom, len(l.Segments)}, Points: [2]int{ptFrom, len(l.Points)}}
+	m.Mesh.Vertices = vertices
+	if len(ages) == n {
+		m.Mesh.Ages = slices.Clone(ages)
+	}
+	if indices != nil {
+		m.Mesh.Indices = indices
+	} else {
+		m.Mesh.Points = v.Points
+	}
+	u := linedraw.UniformsDefault()
+	u.P = linedraw.Projection(linedraw.Frame{
+		W: l.Size.X, H: l.Size.Y, Scale: p.r, Aspect: p.aspect, Dist: v.Dist,
+		PanX: v.PanX, PanY: v.PanY, Down: true,
+	})
+	u.M = linedraw.Rotation(v.AngleX, v.AngleY, v.AngleZ)
+	u.Source, u.Colors, u.Reverse = g.Source, g.Colors, g.Reverse
+	if u.Source > SourceTrail || u.Source < 0 {
+		u.Source = 2 // colorAt's default: Z
+	}
+	u.Base, u.Mid, u.Top = g.Base, g.Mid, g.Top
+	u.Freq, u.Phase = g.Freq, g.Phase
+	u.Min, u.Max = lo, hi
+	u.PointSize = float32(width)
+	m.Uniforms = u
+	l.Models = append(l.Models, m)
 }
 
 // LinesVertex is how many numbers a vertex of Lines takes.
@@ -29,7 +94,7 @@ const LinesVertex = 5
 
 // Reset empties l for another frame, keeping its storage.
 func (l *Lines) Reset() {
-	*l = Lines{Segments: l.Segments[:0], Points: l.Points[:0]}
+	*l = Lines{Segments: l.Segments[:0], Points: l.Points[:0], ModelsWanted: l.ModelsWanted, Models: l.Models[:0]}
 }
 
 // record adds the segments of indices, and points Points[0] up to

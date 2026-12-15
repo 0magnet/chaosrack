@@ -142,6 +142,9 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	px := make([]float64, n)
 	py := make([]float64, n)
 	cr := make([][3]float32, n)
+	if len(colors) != n {
+		colors = nil // the gradient colors every vertex
+	}
 	for i := range n {
 		var z3 float64
 		px[i], py[i], z3 = p.at(float64(vertices[i*3]), float64(vertices[i*3+1]), float64(vertices[i*3+2]))
@@ -154,7 +157,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			age = float32(i) / float32(n-1)
 		}
 		var c [3]float32
-		if len(colors) == n {
+		if i < len(colors) {
 			c = colors[i]
 		} else {
 			c = g.colorAt(vertices[i*3], vertices[i*3+1], vertices[i*3+2], lo, hi, age)
@@ -168,7 +171,11 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		cr[i] = c
 	}
 	if v.Record != nil {
+		segFrom, ptFrom := len(v.Record.Segments), len(v.Record.Points)
 		v.record(image.Pt(pw, ph), px, py, cr, indices)
+		if colors == nil {
+			v.modelRecord(p, vertices, indices, g, ages, lo, hi, segFrom, ptFrom)
+		}
 		return
 	}
 
