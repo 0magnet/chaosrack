@@ -1,0 +1,62 @@
+package linedraw
+
+import "math"
+
+// Persistence decides what a frame adds to a Ring: the model's lines put
+// through the sweep (the model's turn inside the persistence frame), at
+// most a budget of them a frame, taken in turn round the figure. A frame
+// whose figure and sweep are the ones last pushed adds nothing, so a still
+// model is not stacked on itself. It runs on the CPU: the page and the
+// native rack both decide with it, and push what it gives to their Ring.
+type Persistence struct {
+	cursor  int
+	key     uint64
+	sweep   [16]float32
+	pushed  bool
+	staging []float32
+}
+
+// PersistGain is how strongly a kept line is added to what is under it.
+const PersistGain = 0.55
+
+// Reset forgets what was pushed: the next frame is pushed whole.
+func (p *Persistence) Reset() { *p = Persistence{staging: p.staging[:0]} }
+
+// Next is what to push for m posed by sweep at now (seconds), for a ring
+// of ringCap vertices whose lines live life seconds at frame seconds a
+// frame; nil when nothing is new. The mode is Points for a mesh of points.
+func (p *Persistence) Next(m *Mesh, sweep [16]float32, now float32, ringCap int, life, frame float64) ([]float32, Mode) {
+	mode := Lines
+	if m.Indices == nil && !m.Strip {
+		mode = Points
+	}
+	key := meshKey(m)
+	if p.pushed && key == p.key && sweep == p.sweep {
+		return nil, mode
+	}
+	p.key, p.sweep, p.pushed = key, sweep, true
+	budget := PushBudget(ringCap, life, frame)
+	p.staging, p.cursor = SegmentsAppend(p.staging[:0], m, sweep, now, p.cursor, budget)
+	return p.staging, mode
+}
+
+// meshKey tells figures apart cheaply: their size and a sample of their
+// vertices.
+func meshKey(m *Mesh) uint64 {
+	h := uint64(14695981039346656037)
+	mix := func(v uint64) {
+		h ^= v
+		h *= 1099511628211
+	}
+	mix(uint64(len(m.Vertices)))
+	mix(uint64(len(m.Indices)))
+	mix(uint64(m.Points[0])<<32 | uint64(uint32(m.Points[1]))) //nolint:gosec // a hash, wrapping is fine
+	n := len(m.Vertices)
+	if n == 0 {
+		return h
+	}
+	for _, i := range [...]int{0, 1, 2, n / 3, n / 2, 2 * n / 3, n - 3, n - 2, n - 1} {
+		mix(uint64(math.Float32bits(m.Vertices[min(max(i, 0), n-1)])))
+	}
+	return h
+}

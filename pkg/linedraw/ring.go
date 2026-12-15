@@ -162,13 +162,16 @@ func (r *Ring) Close(gl GL) {
 // and wrapping round: each position put through xf, traced at birth. It
 // returns dst and where the next call should start.
 func SegmentsAppend(dst []float32, m *Mesh, xf [16]float32, birth float32, from, most int) ([]float32, int) {
-	n := len(m.Vertices) / 3
+	st := m.stride()
+	n := len(m.Vertices) / st
 	vertex := func(i int) {
-		x, y, z := Apply(xf, m.Vertices[3*i], m.Vertices[3*i+1], m.Vertices[3*i+2])
+		x, y, z := Apply(xf, m.Vertices[st*i], m.Vertices[st*i+1], m.Vertices[st*i+2])
 		age := float32(0)
 		switch {
 		case len(m.Ages) == n:
 			age = m.Ages[i]
+		case st >= 4:
+			age = m.Vertices[st*i+3]
 		case n > 1:
 			age = float32(i) / float32(n-1)
 		}
@@ -193,6 +196,21 @@ func SegmentsAppend(dst []float32, m *Mesh, xf [16]float32, birth float32, from,
 	}
 	lo, hi := max(m.Points[0], 0), min(m.Points[1], n)
 	count := hi - lo
+	if m.Strip {
+		// count-1 lines, each a vertex and the next. A run is contiguous,
+		// so the wrap back to the strip's start is not a line.
+		lines := count - 1
+		if lines <= 0 {
+			return dst, 0
+		}
+		from %= lines
+		k := min(most, lines-from)
+		for j := from; j < from+k; j++ {
+			vertex(lo + j)
+			vertex(lo + j + 1)
+		}
+		return dst, (from + k) % lines
+	}
 	if count <= 0 {
 		return dst, 0
 	}

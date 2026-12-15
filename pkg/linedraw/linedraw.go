@@ -256,15 +256,26 @@ func (d *Drawer) paletteBind(gradientColors int) bool {
 // Mesh is a figure to draw: vertices in the model's coordinates, each with
 // its place along the trail, joined in pairs by Indices, or each a point.
 type Mesh struct {
-	// Vertices are x, y, z triples.
+	// Vertices are x, y, z, Stride floats a vertex (3 when 0); with 4 or
+	// more and no Ages, the fourth is the place along the trail.
 	Vertices []float32
 	// Ages are each vertex's place along the trail, 0 to 1; none, and a
 	// vertex's place is its order.
 	Ages []float32
 	// Indices are pairs of vertices, a line each. With none, vertices
-	// Points[0] up to Points[1] are each drawn as a point.
+	// Points[0] up to Points[1] are each drawn as a point, or joined in
+	// order when Strip is set.
 	Indices []uint16
 	Points  [2]int
+	Strip   bool
+	Stride  int
+}
+
+func (m *Mesh) stride() int {
+	if m.Stride < 3 {
+		return 3
+	}
+	return m.Stride
 }
 
 // MeshVertex is how many floats a vertex of a mesh takes on the GPU:
@@ -273,21 +284,11 @@ const MeshVertex = 6
 
 // MeshDraw draws m with the uniforms last set.
 func (d *Drawer) MeshDraw(m *Mesh) {
-	n := len(m.Vertices) / 3
-	if n == 0 {
+	d.staging, _ = SegmentsAppend(d.staging[:0], &Mesh{Vertices: m.Vertices, Ages: m.Ages, Stride: m.Stride, Points: [2]int{0, len(m.Vertices) / m.stride()}}, Identity(), 0, 0, len(m.Vertices))
+	if len(d.staging) == 0 {
 		return
 	}
-	d.staging = d.staging[:0]
-	for i := range n {
-		age := float32(0)
-		switch {
-		case len(m.Ages) == n:
-			age = m.Ages[i]
-		case n > 1:
-			age = float32(i) / float32(n-1)
-		}
-		d.staging = append(d.staging, m.Vertices[3*i], m.Vertices[3*i+1], m.Vertices[3*i+2], age, 1, 0)
-	}
+	n := len(d.staging) / MeshVertex
 	g := d.gl
 	g.VertexArrayBind(d.va)
 	g.ArrayData(d.vbuf, d.staging)
@@ -296,6 +297,11 @@ func (d *Drawer) MeshDraw(m *Mesh) {
 	case len(m.Indices) >= 2:
 		g.IndexData(d.ibuf, m.Indices)
 		g.DrawElements(Lines, len(m.Indices)/2*2)
+	case m.Indices == nil && m.Strip:
+		lo, hi := max(m.Points[0], 0), min(m.Points[1], n)
+		if hi-lo >= 2 {
+			g.DrawArrays(LineStrip, lo, hi-lo)
+		}
 	case m.Indices == nil:
 		lo, hi := max(m.Points[0], 0), min(m.Points[1], n)
 		if hi > lo {
