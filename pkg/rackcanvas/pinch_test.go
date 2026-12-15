@@ -53,3 +53,54 @@ func TestPinchDropsTheFirstFingersPress(t *testing.T) {
 func (c *Canvas) pagePointAt(p [2]float64) [2]float64 {
 	return [2]float64{(p[0] - float64(c.rack.Min.X) + c.offset[0]) / c.scale, (p[1] - float64(c.rack.Min.Y) + c.offset[1]) / c.scale}
 }
+
+// touchFirstFor sets touch first for one test.
+func touchFirstFor(t *testing.T) {
+	t.Helper()
+	TouchFirstSet(true)
+	t.Cleanup(func() { TouchFirstSet(false) })
+}
+
+// With touch first a switch is thrown when the finger lifts, and not at all
+// when a second finger turns the touch into a pinch.
+func TestATouchedSwitchWaitsForTheFingerToLift(t *testing.T) {
+	touchFirstFor(t)
+	c := canvasLookNew(t, true)
+	i, at := controlInView(t, c, func(i int) bool { return c.surf.Controls[i].IsSwitch })
+	v := c.surf.Controls[i].Value
+	press := glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Button: glterm.ButtonLeft, Action: glterm.Press}
+	c.Pointer(press)
+	if c.surf.Controls[i].Value != v {
+		t.Fatal("the switch was thrown before the finger lifted")
+	}
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchStart, X: float32(at.X), Y: float32(at.Y), Dist: 80})
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchEnd})
+	if c.surf.Controls[i].Value != v {
+		t.Fatal("a pinch that began on the switch threw it")
+	}
+	c.Pointer(press)
+	release := press
+	release.Action = glterm.Release
+	c.Pointer(release)
+	if c.surf.Controls[i].Value == v {
+		t.Error("a tap did not throw the switch")
+	}
+}
+
+// With touch first a knob the first finger began to turn goes back when a
+// second finger lands.
+func TestAPinchPutsBackTheKnobItsFirstFingerTurned(t *testing.T) {
+	touchFirstFor(t)
+	c := canvasNew(t)
+	i, at := dialInView(t, c)
+	v := c.surf.Controls[i].Value
+	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Button: glterm.ButtonLeft, Action: glterm.Press})
+	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y - 60), Action: glterm.Move})
+	if c.surf.Controls[i].Value == v {
+		t.Fatal("the drag did not turn the knob")
+	}
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchStart, X: float32(at.X), Y: float32(at.Y - 60), Dist: 80})
+	if c.surf.Controls[i].Value != v {
+		t.Errorf("the knob is at %s after the pinch began, want %s", c.surf.Controls[i].Value, v)
+	}
+}

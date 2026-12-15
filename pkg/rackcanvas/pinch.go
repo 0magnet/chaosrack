@@ -1,6 +1,9 @@
 package rackcanvas
 
 import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/progterm/glterm"
 )
 
@@ -45,6 +48,7 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 		if c.drag.scene {
 			c.sceneAct(x, y, "up", 0)
 		}
+		c.touchUndo()
 		c.drag = dragState{}
 		clear(c.held)
 		c.pinch = pinchState{on: true, d0: float64(e.Dist), z0: c.zoom, at: [2]float64{x, y}}
@@ -63,6 +67,62 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 	case glterm.PinchEnd:
 		c.pinch = pinchState{}
 	}
+}
+
+// touchSlop is how far, in device pixels, a finger on a switch may move and
+// still throw it when let go.
+const touchSlop = 12
+
+// touchPress is what a finger's press began, kept so a second finger can
+// take it back: a switch waits to be thrown until the finger lifts, and a
+// knob remembers its value at the press.
+type touchPress struct {
+	tap     bool // control is a switch thrown when the finger lifts
+	knob    bool // control is a knob that was at value
+	control int
+	value   string
+	at      [2]float64
+}
+
+// switchThrow throws switch i, at once with a mouse and when the finger
+// lifts with touch first, so a pinch that begins on a switch leaves it.
+func (c *Canvas) switchThrow(i int, x, y float64) {
+	if !touchFirst {
+		c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
+		return
+	}
+	c.touchDown = touchPress{tap: true, control: i, at: [2]float64{x, y}}
+}
+
+// touchPressNote remembers the knob a press began to turn, with touch first.
+func (c *Canvas) touchPressNote() {
+	if touchFirst && c.dragTurning() && c.drag.control >= 0 {
+		c.touchDown = touchPress{knob: true, control: c.drag.control, value: c.surf.Controls[c.drag.control].Value}
+	}
+}
+
+// touchMove drops a switch's throw once the finger slides off it.
+func (c *Canvas) touchMove(x, y float64) {
+	if c.touchDown.tap && math.Hypot(x-c.touchDown.at[0], y-c.touchDown.at[1]) > touchSlop {
+		c.touchDown = touchPress{}
+	}
+}
+
+// touchLift throws the switch a finger tapped.
+func (c *Canvas) touchLift() {
+	if c.touchDown.tap {
+		c.set(c.touchDown.control, controlsurface.Toggled(&c.surf.Controls[c.touchDown.control]))
+	}
+	c.touchDown = touchPress{}
+}
+
+// touchUndo takes back what the first finger of a pinch did: no switch is
+// thrown, and a knob it began to turn goes back.
+func (c *Canvas) touchUndo() {
+	if t := c.touchDown; t.knob && c.surf.Controls[t.control].Value != t.value {
+		c.set(t.control, t.value)
+	}
+	c.touchDown = touchPress{}
 }
 
 // touchZoomFloor is the least zoom fitting the panel may give a window w

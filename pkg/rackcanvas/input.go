@@ -77,6 +77,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		}
 		c.wheel(e.Mods, x, y, at, notches, dist)
 	case e.Action == glterm.Move:
+		c.touchMove(x, y)
 		switch {
 		case c.drag.scene:
 			c.sceneAct(x, y, "move", 0)
@@ -111,8 +112,10 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			break
 		}
 		c.press(e, x, y, at)
+		c.touchPressNote()
 	case e.Action == glterm.Release:
 		delete(c.held, int(e.Button))
+		c.touchLift()
 		if c.drag.scene {
 			c.sceneAct(x, y, "up", 0)
 		}
@@ -193,7 +196,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 	cl := c.surf.Layout.Cells[cell]
 	if cl.Kind != controlsurface.CellDial {
 		if i := c.hoverControl; i >= 0 && e.Button == glterm.ButtonLeft {
-			c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
+			c.switchThrow(i, x, y)
 		}
 		return
 	}
@@ -214,7 +217,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 	case e.Mods&glterm.Ctrl != 0:
 		c.set(i, controlsurface.Default(ctl))
 	case ctl.IsSwitch:
-		c.set(i, controlsurface.Toggled(ctl))
+		c.switchThrow(i, x, y)
 	case ctl.IsText && c.chrome != nil && strings.HasPrefix(ctl.ID, equationPrefix):
 		c.chrome.EquationShow(c.equationLines())
 	case ctl.IsText:
@@ -246,7 +249,7 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 	case e.Mods&glterm.Ctrl != 0:
 		c.set(i, controlsurface.Default(ctl))
 	case ctl.IsSwitch:
-		c.set(i, controlsurface.Toggled(ctl))
+		c.switchThrow(i, x, y)
 	case ctl.IsText && c.chrome != nil && strings.HasPrefix(ctl.ID, equationPrefix):
 		c.chrome.EquationShow(c.equationLines())
 	case ctl.IsText:

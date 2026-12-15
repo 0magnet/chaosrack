@@ -70,6 +70,7 @@ type Canvas struct {
 	drag         dragState
 	pinch        pinchState   // two fingers on the panel
 	touched      bool         // a hand has been on the panel, which ends the touch hint
+	touchDown    touchPress   // what the finger now down began, with touch first
 	held         map[int]bool // buttons held, by glterm.Button
 	errText      string
 
