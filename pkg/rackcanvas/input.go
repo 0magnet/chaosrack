@@ -394,7 +394,7 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		c.editKey(e)
 		return false
 	}
-	if c.keyPlay(e, true) {
+	if c.keypadPlay(e, true) || c.keyPlay(e, true) {
 		return false
 	}
 	if c.arrowNudge(e) {

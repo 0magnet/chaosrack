@@ -13,6 +13,9 @@ const (
 	Ctrl
 	Alt
 	Meta
+	// Keypad marks a key on the numeric keypad. A window that can tell sets it
+	// only while a surface shows, and the surface gets the key instead of text.
+	Keypad
 )
 
 // Key is a key that is not a character.

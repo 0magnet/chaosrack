@@ -420,6 +420,12 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 			filters = append(filters, key.Filter{Focus: tag, Name: n, Optional: key.ModShift})
 		}
 	}
+	surface := ts.Active().Term.SurfaceShown()
+	if surface {
+		for _, n := range keypadTypingNames {
+			filters = append(filters, key.Filter{Focus: tag, Name: n, Optional: key.ModShift})
+		}
+	}
 	for _, me := range tch.expire(now, rowH, 2*selHandleRadiusDp*max(ts.Scale, 1)) {
 		ts.Active().Term.Mouse(me)
 	}
@@ -432,6 +438,12 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 		switch ev := ev.(type) {
 		case key.EditEvent:
 			erase, typed := ime.edit(ev)
+			if ime.keypadTyped(erase, typed) {
+				// The surface already had this as the keypad key.
+				ime.newLine()
+				ime.report(src.Execute, tag)
+				continue
+			}
 			if ts.Confirm != nil {
 				for _, r := range typed {
 					press(glterm.KeyEvent{Rune: r})
@@ -473,6 +485,23 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 			if phone.volume(ev) {
 				continue
 			}
+			if surface && keypadTypingName(ev.Name) && ev.Modifiers&^key.ModShift == 0 {
+				if ev.Keypad {
+					// The surface gets the key, marked, and not the text it types.
+					ke := glterm.KeyEvent{Rune: rune(ev.Name[0]), Mods: mods(ev.Modifiers) | glterm.Keypad}
+					if ev.State == key.Press {
+						ime.keypadPressed(string(ev.Name))
+						press(ke)
+					} else {
+						ime.keypadPressed("")
+						t.Term.KeyRelease(ke)
+					}
+					continue
+				}
+				if !releases || !typingKey(ev.Name) {
+					continue // taken only for the keypad; its text comes as an EditEvent
+				}
+			}
 			if releases && ev.State == key.Release {
 				if typingKey(ev.Name) {
 					t.Term.KeyRelease(glterm.KeyEvent{Rune: []rune(strings.ToLower(string(ev.Name)))[0]})
@@ -501,6 +530,9 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 			}
 			ime.report(src.Execute, tag)
 			if ke, ok := termKey(ev); ok {
+				if surface && ev.Keypad {
+					ke.Mods |= glterm.Keypad // the keypad's Enter
+				}
 				press(phone.key(ke))
 			}
 		case pointer.Event:
@@ -724,4 +756,21 @@ var typingKeyNames = func() []key.Name {
 // typingKey reports whether n is one of typingKeyNames.
 func typingKey(n key.Name) bool {
 	return len(n) == 1 && strings.ContainsAny(string(n), "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.")
+}
+
+// keypadTypingNames are the keys on the numeric keypad that type a
+// character, as Gio names them and their twins on the main keyboard.
+var keypadTypingNames = func() []key.Name {
+	var ns []key.Name
+	for _, r := range keypadTypingChars {
+		ns = append(ns, key.Name(string(r)))
+	}
+	return ns
+}()
+
+const keypadTypingChars = "0123456789.+-*/"
+
+// keypadTypingName reports whether n is one of keypadTypingNames.
+func keypadTypingName(n key.Name) bool {
+	return len(n) == 1 && strings.ContainsAny(string(n), keypadTypingChars)
 }

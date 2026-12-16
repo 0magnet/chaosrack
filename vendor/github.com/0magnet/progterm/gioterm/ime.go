@@ -25,6 +25,9 @@ type imeMirror struct {
 	// erased runes before erasedEnd were erased by Backspace keys but are
 	// still reported. A restart would end a held Backspace's repeat.
 	erased, erasedEnd int
+	// keypad is the text a keypad key is about to type, which a surface already
+	// had as the key (glterm.Keypad), so it is not typed again.
+	keypad string
 }
 
 // edit applies e, and returns how many runes to erase from the end of what
@@ -103,4 +106,16 @@ func (m *imeMirror) report(exec func(input.Command), tag *int) {
 	n := len(m.text)
 	exec(key.SnippetCmd{Tag: tag, Snippet: key.Snippet{Range: key.Range{End: n}, Text: string(m.text)}})
 	exec(key.SelectionCmd{Tag: tag, Range: key.Range{Start: n, End: n}})
+}
+
+// keypadPressed notes the text a keypad key is about to type, or "" when
+// the key is let go.
+func (m *imeMirror) keypadPressed(text string) { m.keypad = text }
+
+// keypadTyped reports whether an edit that erases nothing and types typed
+// is the text of the keypad key just pressed, and forgets that key.
+func (m *imeMirror) keypadTyped(erase int, typed string) bool {
+	k := m.keypad
+	m.keypad = ""
+	return erase == 0 && typed != "" && typed == k
 }
