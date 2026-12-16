@@ -3,11 +3,14 @@ package rackosc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
+	"slices"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -78,7 +81,7 @@ func TestAnswerMatchesAddresses(t *testing.T) {
 		{Message{"/chaosrack/auto-rotate", []any{false}}, "auto-rotate", "0"},
 		{Message{"/chaosrack/auto-rotate", []any{float32(1)}}, "auto-rotate", "1"},
 		{Message{"/chaosrack/model", []any{"aizawa"}}, "bay-1-sel-all", "aizawa"},
-		{Message{"/chaosrack/model", []any{int32(1)}}, "bay-1-sel-all", "rossler"},
+		{Message{"/chaosrack/model", []any{int32(1)}}, "bay-1-sel-all", "lorenz"}, // the catalog's order
 		{Message{"/chaosrack/model/next", nil}, "bay-1-sel-all", "aizawa"},
 		{Message{"/chaosrack/bay-1-sel-all/norm", []any{float32(0)}}, "bay-1-sel-all", "lorenz"},
 	} {
@@ -213,5 +216,31 @@ func TestSetTheRackOverUDP(t *testing.T) {
 	c.send(Message{Address: "/chaosrack/measures"})
 	if m := c.read(); m.Address != "/chaosrack/camera/brightness" {
 		t.Errorf("the first measure is %v", m)
+	}
+}
+
+// Every model of the catalog is listed and chosen, a Sprott system the
+// model bay's selector does not hold among them.
+func TestEveryModelOverUDP(t *testing.T) {
+	r, err := rackhost.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := dialServer(t, serve(t, r))
+	c.send(Message{Address: "/chaosrack/models"})
+	m := c.read()
+	var names []string
+	for _, a := range m.Args {
+		names = append(names, fmt.Sprint(a))
+	}
+	if want := attractor.CatalogKeys(); !slices.Equal(names, want) {
+		t.Fatalf("models lists %d models, want the catalog's %d: %v", len(names), len(want), names)
+	}
+	for _, model := range []string{"sprottq", "lissajou", "sprotta"} {
+		c.send(Message{Address: "/chaosrack/model", Args: []any{model}})
+		c.send(Message{Address: "/chaosrack/model"})
+		if m := c.read(); m.Args[0] != model {
+			t.Errorf("chose %s, and the model reads %v", model, m)
+		}
 	}
 }

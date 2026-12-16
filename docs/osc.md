@@ -33,7 +33,7 @@ back to the address and port the message came from.
 | `/chaosrack/<id>/next`, `/prev` | none | a selector's next or last option, a dial one step |
 | `/chaosrack/model` | a name, or none | chooses the model, or replies with it; `model/next`, `model/prev` and `model/norm` work too |
 | `/chaosrack/get` | an id | replies as `/chaosrack/<id>` with no arguments does |
-| `/chaosrack/models` | none | replies `/chaosrack/models` with every model's name |
+| `/chaosrack/models` | none | replies `/chaosrack/models` with every model's name, in the catalog's order |
 | `/chaosrack/list` | optional text | replies `/chaosrack/control id label kind min max value` for each control whose id or module holds the text, then `/chaosrack/list/end count` |
 | `/chaosrack/measures` | none | replies with each measure once (below) |
 | `/chaosrack/follow`, `/unfollow` | none | starts or stops sending the sender the measures |

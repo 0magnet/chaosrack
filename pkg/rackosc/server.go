@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
+	"github.com/0magnet/chaosrack/pkg/rackmodel"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -190,13 +192,13 @@ func (s *Server) answer(m Message, from *net.UDPAddr) ([]Message, error) {
 	case "list":
 		return s.list(m.Args)
 	case "models":
-		c, err := s.control(s.rack.ModelControl())
+		ctls, err := s.rack.Controls()
 		if err != nil {
 			return nil, err
 		}
-		args := make([]any, len(c.Options))
-		for i, o := range c.Options {
-			args[i] = o
+		var args []any
+		for _, md := range rackmodel.List(ctls, s.rack.ModelControl()) {
+			args = append(args, md.Key)
 		}
 		return []Message{{Address: Prefix + "/models", Args: args}}, nil
 	case "get":
@@ -229,7 +231,7 @@ func (s *Server) answer(m Message, from *net.UDPAddr) ([]Message, error) {
 	}
 	address := Prefix + "/" + id
 	if id == "model" {
-		id = s.rack.ModelControl()
+		return s.model(address, op, m.Args)
 	}
 	c, err := s.control(id)
 	if err != nil {
@@ -243,6 +245,38 @@ func (s *Server) answer(m Message, from *net.UDPAddr) ([]Message, error) {
 		return nil, err
 	}
 	return nil, s.rack.Set(id, v)
+}
+
+// model is /chaosrack/model, the selector of every model in the catalog,
+// whichever of the rack's selectors holds it (rackmodel): its value, or a
+// setting of it as any select's.
+func (s *Server) model(address, op string, args []any) ([]Message, error) {
+	ctls, err := s.rack.Controls()
+	if err != nil {
+		return nil, err
+	}
+	sel := s.rack.ModelControl()
+	c := racktui.Control{ControlInfo: controlspec.ControlInfo{ID: "model", IsSelect: true}, Value: rackmodel.Chosen(ctls, sel)}
+	for _, m := range rackmodel.List(ctls, sel) {
+		c.Options = append(c.Options, m.Key)
+	}
+	if op == "" && len(args) == 0 {
+		return []Message{{Address: address, Args: []any{c.Value}}}, nil
+	}
+	v, err := settingOf(c, op, args)
+	if err != nil {
+		return nil, err
+	}
+	sets, err := rackmodel.Choice(ctls, sel, v)
+	if err != nil {
+		return nil, err
+	}
+	for _, st := range sets {
+		if err := s.rack.Set(st.ID, st.Value); err != nil {
+			return nil, err
+		}
+	}
+	return nil, nil
 }
 
 // list is every control, or those whose id or module holds the first

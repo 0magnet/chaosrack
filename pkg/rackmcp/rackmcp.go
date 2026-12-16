@@ -25,6 +25,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/0magnet/chaosrack/manual"
+	"github.com/0magnet/chaosrack/pkg/rackmodel"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -60,7 +61,7 @@ func ServerNew(r Rack) *mcp.Server {
 			"model_set chooses what is drawn; scene_screenshot shows it.",
 	})
 	p := player{r: r}
-	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List the models the rack can draw, with their labels and the one chosen now."}, p.modelsList)
+	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List every model the rack can draw, with its label and group, and the one chosen now."}, p.modelsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "model_set", Description: "Choose the model the rack draws, by its name from models_list."}, p.modelSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it."}, p.controlsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
@@ -96,10 +97,12 @@ type player struct{ r Rack }
 // None is a tool's input that takes nothing.
 type None struct{}
 
-// Model is one model: its name, as model_set takes it, and its label.
+// Model is one model: its name, as model_set takes it, its label and its
+// group, as the model selector's knobs group them.
 type Model struct {
 	Name  string `json:"name"`
 	Label string `json:"label,omitempty"`
+	Group string `json:"group"`
 }
 
 // ModelsList is models_list's answer.
@@ -113,17 +116,17 @@ func (p player) modelsList(context.Context, *mcp.CallToolRequest, None) (*mcp.Ca
 	if err != nil {
 		return nil, ModelsList{}, err
 	}
-	c, err := p.control(id)
+	ctls, err := p.r.Controls()
 	if err != nil {
 		return nil, ModelsList{}, err
 	}
-	out := ModelsList{Chosen: c.Value}
-	for i, o := range c.Options {
-		m := Model{Name: o}
-		if i < len(c.Labels) && c.Labels[i] != o {
-			m.Label = c.Labels[i]
+	out := ModelsList{Chosen: rackmodel.Chosen(ctls, id)}
+	for _, m := range rackmodel.List(ctls, id) {
+		mo := Model{Name: m.Key, Group: m.Group}
+		if m.Label != m.Key {
+			mo.Label = m.Label
 		}
-		out.Models = append(out.Models, m)
+		out.Models = append(out.Models, mo)
 	}
 	return nil, out, nil
 }
@@ -138,11 +141,23 @@ func (p player) modelSet(_ context.Context, _ *mcp.CallToolRequest, in ModelChoi
 	if err != nil {
 		return nil, ModelChoice{}, err
 	}
-	if err := p.r.Set(id, in.Model); err != nil {
+	ctls, err := p.r.Controls()
+	if err != nil {
 		return nil, ModelChoice{}, err
 	}
-	c, err := p.control(id)
-	return nil, ModelChoice{Model: c.Value}, err
+	sets, err := rackmodel.Choice(ctls, id, in.Model)
+	if err != nil {
+		return nil, ModelChoice{}, err
+	}
+	for _, s := range sets {
+		if err := p.r.Set(s.ID, s.Value); err != nil {
+			return nil, ModelChoice{}, err
+		}
+	}
+	if ctls, err = p.r.Controls(); err != nil {
+		return nil, ModelChoice{}, err
+	}
+	return nil, ModelChoice{Model: rackmodel.Chosen(ctls, id)}, nil
 }
 
 // ControlFilter is controls_list's input.

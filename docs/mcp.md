@@ -73,8 +73,8 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 
 | Tool | Takes | Does |
 |---|---|---|
-| `models_list` | | every model's name and label, and the one chosen |
-| `model_set` | `model` | chooses the model |
+| `models_list` | | every model's name, label and group, in the catalog's order, and the one chosen |
+| `model_set` | `model` | chooses any model `models_list` names, a Sprott system through its family's selector |
 | `controls_list` | `filter` (optional) | each control's id, label, module, kind (dial, switch, select, text), range, step, options and value |
 | `control_get` | `id` | one control's value |
 | `control_set` | `id`, `value` | sets a control and says the value it took |
