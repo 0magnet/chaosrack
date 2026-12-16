@@ -81,6 +81,7 @@ type Rack struct {
 	refigure atomic.Bool
 
 	sound    *sound
+	chance   *chance    // what it picks at random draws from (random.go)
 	mx       matrixPic  // the Matrix's parts in the picture
 	keys     keysPic    // the keys in the picture, and the one the pointer holds
 	drumPads drumsPic   // the Drums bay's pads in the picture
@@ -175,7 +176,9 @@ func New() (*Rack, error) {
 	if err != nil {
 		return nil, err
 	}
+	c := newChance()
 	r := &Rack{
+		chance:      c,
 		cat:         cat,
 		ctls:        append([]racktui.Control(nil), cat.Controls...),
 		byID:        map[string]int{},
@@ -187,7 +190,7 @@ func New() (*Rack, error) {
 		changed:     map[int]int{},
 		audioSource: "monitor",
 		stereo:      stereoView{scope: attractor.NewStereoScope()},
-		analyzers:   newAnalyzers(),
+		analyzers:   newAnalyzers(c),
 		custom:      attractor.NewCustomSystem(),
 		lattice:     attractor.NewLatticeStack(),
 		desk:        newDesk(),
@@ -240,7 +243,7 @@ func New() (*Rack, error) {
 	r.findLegends()
 	r.useBank(r.model())
 	r.scene.start()
-	r.sound = newSound()
+	r.sound = newSound(c)
 	r.soundStart()
 	r.followMode(r.model())
 	r.showModelSwitches(r.model())
@@ -980,7 +983,7 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 	if r.waterOn() && m != nil {
 		// The finished frame, seen through the water (water.go).
 		d := r.waterSettings()
-		r.water.step(r.sound.now(), r.waterDrive(), d)
+		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
 		r.water.refract(m, d)
 	}
 	r.mu.Unlock()

@@ -4,7 +4,6 @@ import (
 	"image"
 	"image/draw"
 	"math"
-	"math/rand/v2"
 	"sort"
 	"strconv"
 	"time"
@@ -49,14 +48,14 @@ type analyzers struct {
 	last     time.Time
 }
 
-func newAnalyzers() analyzers {
+func newAnalyzers(c *chance) analyzers {
 	return analyzers{
 		rta:      attractor.NewRTA(),
 		xfer:     attractor.NewTransfer(),
 		rec:      attractor.NewRecurrence(),
 		spect:    spectroView{ctl: attractor.NewSpectroControls()},
 		wfall:    waterfallView{w: attractor.NewWaterfall()},
-		morph:    morphView{run: attractor.NewSprottMorph(rand.Float64)},
+		morph:    morphView{run: attractor.NewSprottMorph(c.Float64)},
 		scope:    newScopeModels(),
 		sect:     sectView{sect: attractor.NewPoincareSection()},
 		lastFlow: "lorenz",

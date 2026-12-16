@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
@@ -188,10 +189,13 @@ func (o *Offline) SetBackground(c color.RGBA) { SceneBackgroundSet(c) }
 // black. It is the whole process's.
 func SceneBackgroundSet(c color.RGBA) { sceneBack = c }
 
+// Route routes control id on the offline rack, as Rack.Route does.
+func (o *Offline) Route(id, spec string) error { return o.r.Route(id, spec) }
+
 // Route routes control id as a page link's m. or vm. key does, from spec in
 // the link's own form: source~bands~depth[~shape], such as
 // st~0,0,0,0,0,0,0,0~0.4~swing. The bands may be fewer than the EQ's.
-func (o *Offline) Route(id, spec string) error {
+func (r *Rack) Route(id, spec string) error {
 	f := strings.Split(spec, "~")
 	if len(f) != 3 && len(f) != 4 {
 		return fmt.Errorf("%s: a route is source~bands~depth[~shape], not %q", id, spec)
@@ -226,7 +230,6 @@ func (o *Offline) Route(id, spec string) error {
 		}
 		m.shape = f[3]
 	}
-	r := o.r
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.modRow(id) < 0 {
@@ -294,4 +297,32 @@ func (o *Offline) ShaderPaintSet(paint func(s *sceneframe.Shader, w, h int) (*im
 // ShaderLoad reads a shader file for the Shader model, as Rack.ShaderLoad.
 func (o *Offline) ShaderLoad(name string, src []byte, read func(name string) ([]byte, error)) error {
 	return o.r.ShaderLoad(name, src, read)
+}
+
+// SeedSet starts what the rack picks at random again from seed, so a render
+// given the same seed and the same input is the same.
+func (o *Offline) SeedSet(seed uint64) { o.r.chance.seedSet(seed) }
+
+// NotesPlay plays notes, their times in seconds from the frame drawn next.
+func (o *Offline) NotesPlay(notes []notesched.Note) error { return o.r.NotesPlay(notes) }
+
+// MIDILoad loads a Standard MIDI File into the Player, as Rack.MIDILoad.
+func (o *Offline) MIDILoad(name string, data []byte) (float64, error) {
+	return o.r.MIDILoad(name, data)
+}
+
+// LinkLoad sets the rack as a permalink says, as Rack.LinkLoad.
+func (o *Offline) LinkLoad(link string) (applied, skipped []string, err error) {
+	return o.r.LinkLoad(link)
+}
+
+// Measures is what the rack hears and sees now, as Rack.Measures.
+func (o *Offline) Measures() map[string]float64 { return o.r.Measures() }
+
+// ModelControl is the control that chooses the model.
+func (o *Offline) ModelControl() string { return o.r.ModelControl() }
+
+// FrameTime is the clock time of the frame drawn next, in seconds.
+func (o *Offline) FrameTime() float64 {
+	return float64(o.frame) / float64(o.fps)
 }

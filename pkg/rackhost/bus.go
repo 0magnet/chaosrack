@@ -226,13 +226,14 @@ func (r *Rack) needCapture() {
 }
 
 // busLook makes the rack's signal up to now when the speakers are idle, as
-// the page's bus is drained each frame whatever is heard. Called without the
+// the page's bus is drained each frame whatever is heard, but not while an
+// agent observes, whose clock only the speakers move. Called without the
 // sound's lock.
 func (s *sound) busLook() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.now()
-	if !s.rack.on() && !s.mod.on() || now.Sub(s.filled) < speakersIdleAfter {
+	if s.held || !s.rack.on() && !s.mod.on() || now.Sub(s.filled) < speakersIdleAfter {
 		s.made = now
 		return
 	}

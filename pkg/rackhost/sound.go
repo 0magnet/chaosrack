@@ -108,16 +108,20 @@ type sound struct {
 	idle         [2][]float32
 	// told is whether the speaker was last told there is something to hear.
 	told bool
+	// observed is what the speakers play while an agent observes the rack,
+	// and held keeps them playing then (observe.go).
+	observed observedSound
+	held     bool
 }
 
-func newSound() *sound {
+func newSound(c *chance) *sound {
 	fg := audiosrc.NewFuncGen()
 	fg.SetSampleRate(sampleRate)
 	for i := range audiosrc.OscCount {
 		// The level is applied here, where it can glide.
 		fg.SetAmp(i, 1)
 	}
-	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(), wob: attractor.NewWobbulator(), now: time.Now}
+	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), wob: attractor.NewWobbulator(), now: time.Now}
 	s.wireGames()
 	return s
 }
@@ -284,8 +288,12 @@ func (s *sound) pinned(src int) bool { return s.spk[0][src] != 0 || s.spk[1][src
 // heard reports whether anything reaches a speaker: a generator switched
 // on, let through by the solo and pinned to one, a model with equations to
 // play whose output is pinned, a Matrix running with pads or drum steps
-// lit and pinned, or a key sounding, while the Keys are pinned. Called with the sound's lock held.
+// lit and pinned, a key sounding while the Keys are pinned, or an agent
+// observing the rack. Called with the sound's lock held.
 func (s *sound) heard() bool {
+	if s.held {
+		return true
+	}
 	for i := range genIDs {
 		if s.on[i] && s.fg.Audible(i) && s.pinned(i) {
 			return true
@@ -396,6 +404,7 @@ func (r *Rack) Fill(left, right []float32) {
 	s.render(left, right)
 	s.filled = s.now()
 	s.made = s.filled
+	s.observed.add(left, right, s.player.clock)
 	if s.tap != nil {
 		s.tap(left, right)
 	}

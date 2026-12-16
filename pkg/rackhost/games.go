@@ -1,7 +1,6 @@
 package rackhost
 
 import (
-	"math/rand/v2"
 	"strconv"
 	"strings"
 	"time"
@@ -81,8 +80,8 @@ type games struct {
 func isGame(model string) bool { return model == "bounceball" || model == "pong" }
 
 // newGames is the games at their knobs' defaults.
-func newGames() games {
-	return games{ball: scopegames.NewBall(rand.Float64), pong: scopegames.NewPong(rand.Float64), now: time.Now}
+func newGames(c *chance) games {
+	return games{ball: scopegames.NewBall(c.Float64), pong: scopegames.NewPong(c.Float64), now: time.Now}
 }
 
 // wire points the games' blips at s's FX column. Called once, when the

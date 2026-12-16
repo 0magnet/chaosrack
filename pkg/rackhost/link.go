@@ -14,8 +14,8 @@ import (
 // alone: the controls a link can carry go back to their defaults, the
 // model is chosen, and each key=value is set on the control whose
 // permalink key it is (p.KEY on the model's own KEY, rot on the pose).
-// What the native rack cannot take, such as the Mixer's pins and the Mod
-// matrix's routes, is skipped and said.
+// An m. key routes the model's control on the Mod matrix. What the native
+// rack cannot take, such as the Mixer's pins, is skipped and said.
 func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
 	if i := strings.IndexByte(link, '#'); i >= 0 {
 		link = link[i+1:]
@@ -57,6 +57,15 @@ func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
+		case strings.HasPrefix(k, "m."):
+			r.mu.Lock()
+			row := r.model() + "-" + strings.TrimPrefix(k, "m.")
+			r.mu.Unlock()
+			if rerr := r.Route(row, v); rerr != nil {
+				skipped = append(skipped, p+" ("+rerr.Error()+")")
+				continue
+			}
+			applied = append(applied, p)
 		case !ok:
 			skipped = append(skipped, p+" (no native control has this key)")
 		default:

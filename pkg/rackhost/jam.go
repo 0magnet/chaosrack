@@ -1,7 +1,6 @@
 package rackhost
 
 import (
-	"math/rand/v2"
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -21,8 +20,8 @@ func (r *Rack) jamTick(nowMs float64) {
 	if r.jamNext != 0 && nowMs < r.jamNext {
 		return
 	}
-	r.jamNext = nowMs + attractor.JamInterval(rand.Float64)              //nolint:gosec // a show, not a secret
-	next, persist, y, x, ok := attractor.JamHop(rand.Float64, r.model()) //nolint:gosec // a show, not a secret
+	r.jamNext = nowMs + attractor.JamInterval(r.chance.Float64)
+	next, persist, y, x, ok := attractor.JamHop(r.chance.Float64, r.model())
 	if !ok || r.playModel(next) != nil {
 		// A hop that did not happen is not one: try again at the next look,
 		// rather than a whole interval on the model it was leaving.

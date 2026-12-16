@@ -30,6 +30,15 @@ func TestLinkLoadSetsWhatTheLinkCarries(t *testing.T) {
 	if !slices.Contains(applied, "z=12") || !slices.Contains(applied, "rot=10,20,30") || len(skipped) != 1 {
 		t.Errorf("applied %q, skipped %q", applied, skipped)
 	}
+	if _, skipped, err := r.LinkLoad("#lorenz&m.r=st~1,1,1,1,1,1,1,1~0.5&m.nope=st~1~0.5"); err != nil || len(skipped) != 1 {
+		t.Errorf("a link's routes: skipped %q: %v", skipped, err)
+	}
+	r.mu.Lock()
+	route := r.mod.routes["lorenz-r"]
+	r.mu.Unlock()
+	if route.channel == "" || route.level != 0.5 {
+		t.Errorf("m.r routed lorenz-r as %+v", route)
+	}
 	if _, _, err := r.LinkLoad("#no-such-model"); err == nil {
 		t.Error("a link to no model loaded")
 	}

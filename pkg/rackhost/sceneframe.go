@@ -64,7 +64,7 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	p, on := r.phosphor()
 	if r.waterOn() {
 		d := r.waterSettings()
-		r.water.step(r.sound.now(), r.waterDrive(), d)
+		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
 		f.Water = r.water.surface(w, h, d)
 	}
 	at := r.sound.now()

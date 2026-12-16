@@ -2,7 +2,6 @@ package rackhost
 
 import (
 	"math"
-	"math/rand/v2"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -31,7 +30,7 @@ func (r *Rack) waterOn() bool { return r.value("bg-visual") == "water" }
 
 // step runs the tank on by the page's frames since the last, with its
 // weather. Called with r.mu held.
-func (wa *waterLens) step(now time.Time, env float32, d attractor.WaterSettings) {
+func (wa *waterLens) step(now time.Time, env float32, d attractor.WaterSettings, c *chance) {
 	g := attractor.WaterGrid
 	if wa.field == nil {
 		wa.field = ripple.NewTank(g, g)
@@ -52,8 +51,8 @@ func (wa *waterLens) step(now time.Time, env float32, d attractor.WaterSettings)
 				f.Drop(x, y, wcells(5), env*d.Drive/100)
 			}
 		}
-		if d.Rain > 0 && rand.Float64() < float64(d.Rain)/60 { //nolint:gosec // decorative
-			f.Drop(rand.Float32()*float32(g), rand.Float32()*float32(g), wcells(3), 0.5) //nolint:gosec // decorative
+		if d.Rain > 0 && c.Float64() < float64(d.Rain)/60 {
+			f.Drop(c.Float32()*float32(g), c.Float32()*float32(g), wcells(3), 0.5)
 		}
 		f.Step()
 	}
