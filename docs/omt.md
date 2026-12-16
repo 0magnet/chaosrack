@@ -94,14 +94,15 @@ or libomt itself.
 ### Speed
 
 The port is about ten times slower than libvmx's SSE path, as Go has no
-SIMD here. On an i7-3770K with two threads each, OMT_SQ:
+SIMD here. On an i7-3770K with two threads each, OMT_SQ, the median of
+five runs:
 
 | | Go | libvmx (SSE) |
 |---|---|---|
-| encode 1280x720 | 16 ms | 1.5 ms |
-| encode 1920x1080 | 36 ms | 3.2 ms |
-| decode 1280x720 | 8 ms | 0.9 ms |
-| decode 1920x1080 | 16 ms | 1.9 ms |
+| encode 1280x720 | 16.7 ms | 1.48 ms |
+| encode 1920x1080 | 37.9 ms | 3.29 ms |
+| decode 1280x720 | 8.3 ms | 0.91 ms |
+| decode 1920x1080 | 16.6 ms | 2.00 ms |
 
 The sender encodes with every core. With all eight threads of the same
 machine a 1920x1080 frame encodes in 19 ms and decodes in 8 ms, so 1080p
