@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -29,6 +30,7 @@ type PageLink interface {
 	ObserveClock() (float64, error)
 	ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]float64, error)
 	ObserveStop() (listen.Capture, error)
+	Reactions(since float64) (racklink.Reactions, error)
 }
 
 // pageSceneMax is the largest side a page reads its scene back at

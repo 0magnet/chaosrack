@@ -241,3 +241,30 @@ func TestCompactJSONKeepsFourPlaces(t *testing.T) {
 		t.Errorf("compact JSON %s", got)
 	}
 }
+
+func (f *playPage) Reactions(since float64) (racklink.Reactions, error) {
+	out := racklink.Reactions{Now: f.clockNow()}
+	for _, r := range []racklink.Reaction{{At: -1, Kind: "up"}, {At: 101, Kind: "more", Note: "the hats"}} {
+		if r.At >= since {
+			out.Reactions = append(out.Reactions, r)
+		}
+	}
+	return out, nil
+}
+
+func TestReactionsAreThePagesStrip(t *testing.T) {
+	cs := connectPage(t, &playPage{born: time.Now()})
+	all := structured(t, call(t, cs, "reactions_read", nil))
+	if rs := all["reactions"].([]any); len(rs) != 2 || num(all["now"]) < 100 {
+		t.Errorf("every reaction: %v", all)
+	}
+	since := structured(t, call(t, cs, "reactions_read", map[string]any{"since": 100}))
+	rs := since["reactions"].([]any)
+	if len(rs) != 1 || rs[0].(map[string]any)["note"] != "the hats" {
+		t.Errorf("since 100: %v", since)
+	}
+	native, _ := connect(t)
+	if got := toolErr(t, native, "reactions_read", nil); !strings.Contains(got, "page") {
+		t.Errorf("a native rack's reactions: %q", got)
+	}
+}

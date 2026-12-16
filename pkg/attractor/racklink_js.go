@@ -36,9 +36,14 @@ func startRackLink() {
 		if len(a) == 0 {
 			return ""
 		}
-		return string(racklink.Answer(inPageRack{}, []byte(a[0].String())))
+		req := []byte(a[0].String())
+		if racklink.AgentCall(req) {
+			reactionsAgentCalled()
+		}
+		return string(racklink.Answer(inPageRack{}, req))
 	})
 	link.Call("start", answer)
+	reactionsBoot()
 }
 
 // The picture as the script writes it, for the link to pass on as it is.

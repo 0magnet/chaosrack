@@ -471,3 +471,10 @@ This bay is in a window.
 
 <!-- key: manual-model -->
 The model, in a window of its own: opening it switches the rack on, and closing it switches the rack off, as the Console's Power switch does
+
+## The reaction strip
+
+<!-- key: agent-reactions -->
+Reactions — while an AI agent plays the page over MCP, this strip lets you tell it what you think: 👍, 👎, more of this, and a short note sent with Enter.
+Each is kept with the time on the page's audio clock, so the agent can match it to what it played (reactions_read, docs/mcp.md).
+The strip shows while an agent has called in the last ten minutes, or always with ?reactions in the page's address.
