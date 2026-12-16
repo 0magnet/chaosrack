@@ -3,7 +3,9 @@ package rackmcp
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -75,6 +77,9 @@ func TestSceneWriteSaysWhatIsWrongByLine(t *testing.T) {
 func TestScenesAreWrittenListedAndRun(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds a scene with the go toolchain")
+	}
+	if _, err := exec.LookPath("go"); err != nil || runtime.GOOS == "js" {
+		t.Skip("no go toolchain to build a scene with")
 	}
 	f := scenesForTest(t)
 	cs, _ := connect(t)
