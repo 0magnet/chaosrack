@@ -14,6 +14,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/0magnet/chaosrack/pkg/controlspec"
+	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
@@ -80,6 +81,9 @@ type playPage struct {
 	oldPage
 	link      string
 	recording bool
+	notes     []notesched.Note
+	played    []string
+	drums     [][2]int
 }
 
 func (f *playPage) Measures() map[string]float64 {

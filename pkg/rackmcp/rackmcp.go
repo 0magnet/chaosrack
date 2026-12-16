@@ -58,7 +58,8 @@ func ServerNew(r Rack) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "chaosrack", Title: "chaosrack", Version: Version}, &mcp.ServerOptions{
 		Instructions: "chaosrack is a rack of instruments for dynamical systems and sound. " +
 			"controls_list says what can be turned; control_set turns it by its id. " +
-			"model_set chooses what is drawn; scene_screenshot shows it.",
+			"model_set chooses what is drawn; scene_screenshot shows it. " +
+			"notes_play, midi_play and drum_hit play music on the Keys and the Drums.",
 	})
 	p := player{r: r}
 	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List every model the rack can draw, with its label and group, and the one chosen now."}, p.modelsList)
@@ -71,6 +72,7 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, and the camera's brightness, motion and where it moved."}, p.measuresRead)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take. A native rack writes it as a GIF in its recordings directory, a page tab downloads it. Says where it went."}, p.recordingStop)
+	musicTools(s, p)
 	for _, name := range manual.Files() {
 		s.AddResource(&mcp.Resource{
 			URI:         "chaosrack://manual/" + name,

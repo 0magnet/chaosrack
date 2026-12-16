@@ -3,6 +3,7 @@ package rackmcp
 import (
 	"context"
 
+	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -18,6 +19,11 @@ type PageLink interface {
 	LinkLoad(link string) (applied, skipped []string, err error)
 	RecordStart() error
 	RecordStop(ctx context.Context) (string, error)
+	NotesPlay(notes []notesched.Note) error
+	NotesStop() error
+	MIDIPlay(name string, data []byte) (float64, error)
+	MIDIStop() error
+	DrumHit(note, vel int) error
 }
 
 // pageSceneMax is the largest side a page reads its scene back at

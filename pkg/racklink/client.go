@@ -233,6 +233,9 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 	if ok, played, err := answerPlayer(rack, r); played {
 		return ok, err
 	}
+	if ok, played, err := answerMusician(rack, r); played {
+		return ok, err
+	}
 	switch r.Op {
 	case OpModules:
 		mods, slots, err := rack.Modules()
