@@ -37,6 +37,10 @@ back to the address and port the message came from.
 | `/chaosrack/list` | optional text | replies `/chaosrack/control id label kind min max value` for each control whose id or module holds the text, then `/chaosrack/list/end count` |
 | `/chaosrack/measures` | none | replies with each measure once (below) |
 | `/chaosrack/follow`, `/unfollow` | none | starts or stops sending the sender the measures |
+| `/chaosrack/note` | note, velocity, seconds (optional, 0.5) | plays a note on the Keys ([midi.md](midi.md)) |
+| `/chaosrack/drum` | note, velocity | strikes a General MIDI drum on the Drums |
+| `/chaosrack/midi/play` | a blob, or none | plays a Standard MIDI File in the Player and replies `/chaosrack/midi/length` in seconds, or with none plays the one loaded |
+| `/chaosrack/midi/stop` | none | stops the Player |
 
 A value is a float, an int, a string or true/false. A switch takes 1 or 0,
 true or false, or any number, on from 0.5. A selector takes its option's
@@ -71,5 +75,6 @@ patched in. It is not smoothed; a receiver smooths as it likes.
 `go test ./pkg/rackosc` encodes and decodes messages and bundles (the
 specification's own example among them), matches every address above
 against a test rack, sets a knob over UDP and follows the measures, and
-sets the real rack's zoom and model over UDP. A control surface app was not
+sets the real rack's zoom and model over UDP, and plays a note, a drum
+and a MIDI file on it over UDP and hears them. A control surface app was not
 tried.

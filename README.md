@@ -3226,6 +3226,9 @@ The page cannot.
 `--osc` plays the native rack over Open Sound Control, and sends what it hears
 and sees: [docs/osc.md](docs/osc.md).
 
+The Player plays MIDI files, channel 10 on the Drums and the rest on the
+Keys, and the numeric keypad plays the Drums: [docs/midi.md](docs/midi.md).
+
 `chaosrack mcp` lets an AI agent play the rack over the Model Context Protocol:
 [docs/mcp.md](docs/mcp.md).
 

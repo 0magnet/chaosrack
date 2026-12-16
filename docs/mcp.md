@@ -83,6 +83,11 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `measures_read` | | the sound's level, bands and brightness, and the camera's brightness, motion and where it moved |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
 | `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
+| `notes_play` | `notes`, `tempo` (optional) | plays notes from now: each a `note`, `velocity`, `start_beats` or `start_ms`, `duration` (beats) or `duration_ms`, and `channel`, 10 for the Drums ([midi.md](midi.md)) |
+| `notes_stop` | | stops the notes sent that have not sounded |
+| `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
+| `midi_stop` | | stops the Player and the notes sent |
+| `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
 
 The controls are the ones `--set`, `chaosrack ctl` and OSC reach by id
 ([osc.md](osc.md)). The measures are the ones OSC sends. The manual's
@@ -114,6 +119,8 @@ lists the tools, sets and reads a control, chooses a model, loads a link,
 reads the measures, takes a screenshot and decodes the PNG, records a take
 and reads a manual page. It sets and reads a control over HTTP through the
 `--attach` proxy, and checks that `--mcp` takes loopback addresses only.
+It plays notes, a MIDI file and a drum on the rack and hears them, and
+sends the same to a fake page over the rack link.
 
 The binary was also driven end to end over standard input: a rack started
 by `chaosrack mcp --mcp 127.0.0.1:7499 --video-out pipewire:mcprack` chose
