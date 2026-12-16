@@ -19,7 +19,7 @@ import (
 // The Record module, natively: RECORD starts a take of the scene and pressed
 // again, or STOP, ends it, written as a GIF in the directory SaveDirSet
 // names (the working directory by default). The page downloads its takes, and the host has no video encoder, so a take is
-// a GIF whatever FORMAT says. The counter runs while it records and the log
+// a GIF whatever FORMAT says, and has no sound. The counter runs while it records and the log
 // line says what the take came out as, as the page's do (recordtext.go).
 
 // recFPS is how many frames a second a take keeps, and recMaxSecs how long

@@ -360,13 +360,14 @@ Off, the glass goes dark and the module costs nothing.
 ### Format
 
 <!-- key: rec-format -->
-Format — WebM video (MediaRecorder; small, and plays anywhere a browser does) or animated GIF (256 colors, larger per second, plays anywhere at all).
+Format — WebM video with the rack's sound (MediaRecorder; small, and plays anywhere a browser does) or animated GIF (256 colors, larger per second, plays anywhere at all, and silent: a GIF has no sound).
+The sound is what the speakers play, from the Mixer's speaker pair: the Keys, the Drums, the Matrix, the generators, the Player, and the mic or line where the Mixer puts them on the speakers.
 The GIF's palette is built from the clip itself, so gradients do not band.
 
 ### Format
 
 <!-- key: rec-gif-sw -->
-Format — webm records video; gif records an animated GIF, bigger and with fewer colors, but it plays anywhere an image does.
+Format — webm records video with the sound the speakers play; gif records an animated GIF, bigger, with fewer colors and no sound, but it plays anywhere an image does.
 
 ### Area
 

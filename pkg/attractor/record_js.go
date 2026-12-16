@@ -2,10 +2,10 @@
 
 package attractor
 
-// In-app recorder (Setup > Record): canvas.captureStream → MediaRecorder →
-// a .webm download when the switch flips off. Pure browser plumbing, no
-// server. VP9 when the browser offers it, otherwise whatever default WebM
-// flavor MediaRecorder picks.
+// In-app recorder (Setup > Record): canvas.captureStream plus the speakers'
+// sound → MediaRecorder → a .webm download when the switch flips off. Pure
+// browser plumbing, no server. VP9 and Opus when the browser offers them,
+// otherwise whatever default WebM flavor MediaRecorder picks.
 
 import (
 	"syscall/js"
@@ -21,6 +21,7 @@ type canvasRecorder struct {
 	chunks   js.Value
 	stopFn   js.Func
 	dataFn   js.Func
+	audio    js.Value // the MediaStreamAudioDestinationNode the take's sound comes from
 
 	// The feed: what the video stream is captured from.
 	//
@@ -59,9 +60,13 @@ func (c *canvasRecorder) startRecording() {
 	const fps = 60
 	src := c.streamSource(canvas)
 	stream := src.Call("captureStream", fps)
+	c.audioAttach(stream)
 	opts := js.Global().Get("Object").New()
-	if mr.Call("isTypeSupported", "video/webm;codecs=vp9").Truthy() {
-		opts.Set("mimeType", "video/webm;codecs=vp9")
+	for _, mime := range []string{"video/webm;codecs=vp9,opus", "video/webm;codecs=vp9"} {
+		if mr.Call("isTypeSupported", mime).Truthy() {
+			opts.Set("mimeType", mime)
+			break
+		}
 	}
 	opts.Set("videoBitsPerSecond", recBitrate(src, fps))
 	c.recorder = mr.New(stream, opts)
@@ -91,6 +96,41 @@ func (c *canvasRecorder) stopRecording() {
 		c.recorder.Call("stop") // onstop finalizes + downloads
 	}
 	c.recorder = js.Undefined()
+	c.audioDetach()
+}
+
+// audioAttach adds the rack's sound to stream: what the speakers play, from
+// the Mixer's speaker pair, which keeps its own path to them. The canvas's
+// stream has video only, so without this a take was silent.
+func (c *canvasRecorder) audioAttach(stream js.Value) {
+	c.audioDetach()
+	ctx := mixAcquire()
+	if !ctx.Truthy() || !mixOut.spk.Truthy() {
+		if ctx.Truthy() {
+			mixRelease()
+		}
+		return
+	}
+	if !ctx.Get("createMediaStreamDestination").Truthy() {
+		mixRelease()
+		return
+	}
+	c.audio = ctx.Call("createMediaStreamDestination")
+	mixOut.spk.Call("connect", c.audio)
+	tracks := c.audio.Get("stream").Call("getAudioTracks")
+	for i := range tracks.Length() {
+		stream.Call("addTrack", tracks.Index(i))
+	}
+}
+
+// audioDetach lets the speakers' tap and the Mixer's context go after a take.
+func (c *canvasRecorder) audioDetach() {
+	if !c.audio.Truthy() {
+		return
+	}
+	mixOut.spk.Call("disconnect", c.audio)
+	c.audio = js.Undefined()
+	mixRelease()
 }
 
 func (c *canvasRecorder) wireRecordSwitch() {
