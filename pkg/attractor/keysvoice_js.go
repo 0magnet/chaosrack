@@ -42,6 +42,10 @@ type keyVoice struct {
 	srcs []js.Value // every source it started, stopped together
 	rel  float64    // how long letting go takes, in seconds
 	osc  js.Value   // a plain waveform's oscillator, which the shape knob retypes live
+	// released is whether it has been let go, and end when it stops sounding,
+	// on the audio clock: what admit steals by.
+	released bool
+	end      float64
 }
 
 // release lets the note go at audio time t: its output falls away over rel,
@@ -53,6 +57,7 @@ func (v *keyVoice) release(t float64, now bool) {
 		g.Call("setValueAtTime", g.Get("value"), t)
 	}
 	g.Call("setTargetAtTime", 0, t, v.rel/4)
+	v.released, v.end = true, t+v.rel+0.05
 	for _, s := range v.srcs {
 		s.Call("stop", t+v.rel+0.05)
 	}
@@ -71,7 +76,8 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 	s := &synth
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
-	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel}
+	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1)}
+	k.admit(v, ctx.Get("currentTime").Float())
 	v.g.Call("connect", k.master)
 
 	lp := ctx.Call("createBiquadFilter")
@@ -202,4 +208,48 @@ func (k *keyboard) hammerNoise(ctx js.Value) js.Value {
 	}
 	k.hammerBuf = buf
 	return buf
+}
+
+// keysSounding is every note sounding or set to, held or not, oldest first.
+var keysSounding []*keyVoice
+
+// admit counts v among the notes sounding, and past keysynth.MaxVoices
+// stops the one keysynth.StealIndex gives up, as the native rack's Keys do.
+func (k *keyboard) admit(v *keyVoice, now float64) {
+	live := keysSounding[:0]
+	for _, o := range keysSounding {
+		if o.end > now {
+			live = append(live, o)
+		}
+	}
+	clear(keysSounding[len(live):])
+	keysSounding = live
+	if len(keysSounding) >= keysynth.MaxVoices {
+		i := keysynth.StealIndex(len(keysSounding), func(i int) bool { return keysSounding[i].released })
+		o := keysSounding[i]
+		for m, h := range k.voices {
+			if h == o {
+				delete(k.voices, m)
+				if el, ok := k.keyEls[m]; ok {
+					el.Get("classList").Call("remove", "held")
+				}
+			}
+		}
+		o.steal(now)
+		keysSounding = append(keysSounding[:i], keysSounding[i+1:]...)
+	}
+	keysSounding = append(keysSounding, v)
+}
+
+// steal silences the note in five milliseconds from audio time t, quick
+// enough to make room and slow enough not to click.
+func (v *keyVoice) steal(t float64) {
+	g := v.g.Get("gain")
+	g.Call("cancelScheduledValues", t)
+	g.Call("setValueAtTime", g.Get("value"), t)
+	g.Call("linearRampToValueAtTime", 0, t+0.005)
+	for _, s := range v.srcs {
+		s.Call("stop", t+0.01)
+	}
+	v.released, v.end = true, t+0.01
 }

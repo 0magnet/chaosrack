@@ -19,10 +19,6 @@ import (
 // keysHeadroom is the master gain under the level knob: room for chords.
 const keysHeadroom = 0.25
 
-// maxKeyVoices is as many notes as sound at once; a glissando's passing
-// notes past it take the place of the oldest let go.
-const maxKeyVoices = 64
-
 // cutEvery is how many samples the filter's cutoff holds between moves.
 const cutEvery = 16
 
@@ -116,9 +112,10 @@ type keyVoice struct {
 	cutTo, cutD float64 // where the cutoff falls to, how far above it
 	cutK        float64 // its fall, a cutEvery block
 	gain, relK  float64
-	releaseAt   int // n at which it is let go, or -1
-	releasedAt  int // n at which it was, or -1
-	stopAfter   int // samples after the release that it stops
+	vel         float64 // the velocity's gain, one for a key pressed by hand
+	releaseAt   int     // n at which it is let go, or -1
+	releasedAt  int     // n at which it was, or -1
+	stopAfter   int     // samples after the release that it stops
 }
 
 // plainWave is a plain shape's wave, or -1 for the organ and the noise.
@@ -141,7 +138,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	const nyq = sampleRate / 2
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
-	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso}
+	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso}
 	from, to := p.Cutoffs(hz, nyq)
 	v.cutTo, v.cutD = to, from-to
 	v.cutK = math.Exp(-cutEvery / (math.Max(p.Fdec, 1e-4) * sampleRate))
@@ -253,7 +250,7 @@ func (v *keyVoice) next() (float64, bool) {
 		v.cutD *= v.cutK
 		v.lp.lowpass(v.cutTo+v.cutD, v.reso)
 	}
-	return v.gain * v.lp.next(x), true
+	return v.gain * v.vel * v.lp.next(x), true
 }
 
 func frac(x float64) float64 { return x - math.Floor(x) }
@@ -271,14 +268,13 @@ type keyBank struct {
 func newKeyBank() keyBank { return keyBank{held: map[int]*keyVoice{}} }
 
 // add sounds v, in the place of the oldest note let go if there are too
-// many.
+// many (keysynth.StealIndex), as the page's Keys steal.
 func (k *keyBank) add(v *keyVoice) {
-	if len(k.voices) >= maxKeyVoices {
-		at := 0
-		for i, o := range k.voices {
-			if o.releaseAt >= 0 {
-				at = i
-				break
+	if len(k.voices) >= keysynth.MaxVoices {
+		at := keysynth.StealIndex(len(k.voices), func(i int) bool { return k.voices[i].releaseAt >= 0 })
+		for m, h := range k.held {
+			if h == k.voices[at] {
+				delete(k.held, m)
 			}
 		}
 		k.voices = append(k.voices[:at], k.voices[at+1:]...)
@@ -321,7 +317,7 @@ func (k *keyBank) pass(midi, wait, dur int) {
 func (k *keyBank) lit() map[int]bool {
 	out := map[int]bool{}
 	for _, v := range k.voices {
-		if v.releasedAt < 0 && (v.releaseAt < 0 || v.n < v.releaseAt) {
+		if v.wait == 0 && v.releasedAt < 0 && (v.releaseAt < 0 || v.n < v.releaseAt) {
 			out[v.midi] = true
 		}
 	}
