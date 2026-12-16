@@ -62,13 +62,15 @@ jobs:
   # The build with the gio tag and cgo: the pure build plus chaosrack gio,
   # built natively on each platform. gioterm is unix only, so there is no
   # Windows one.
+  # The linux amd64 build stays on Ubuntu 24.04. The crt1.o in Ubuntu 26.04
+  # libc6-dev is marked x86-64-v3, and the linker copies that onto the binary.
   gio:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: linux, arch: amd64, runner: ubuntu-latest }
+          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
           - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
           - { os: darwin, arch: arm64, runner: macos-latest }
           - { os: darwin, arch: amd64, runner: macos-15-intel }
@@ -172,6 +174,19 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
+      - name: check the x86 ISA level
+        run: |
+          set -eu
+          # glibc refuses to start a binary whose ISA note needs more than the CPU has.
+          for a in dist/*linux-amd64.tar.gz; do
+            d=$(mktemp -d)
+            tar -xzf "$a" -C "$d"
+            isa=$(readelf -n "$d/chaosrack" | sed -n "s/.*x86 ISA needed: //p")
+            echo "$a: ${isa:-no ISA note}"
+            case "$isa" in
+            *v3*|*v4*) echo "::error::$a needs more than x86-64-v2: $isa"; exit 1 ;;
+            esac
+          done
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
