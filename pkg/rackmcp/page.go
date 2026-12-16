@@ -3,6 +3,7 @@ package rackmcp
 import (
 	"context"
 
+	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -24,6 +25,10 @@ type PageLink interface {
 	MIDIPlay(name string, data []byte) (float64, error)
 	MIDIStop() error
 	DrumHit(note, vel int) error
+	ObserveStart(notes []notesched.Note) (float64, error)
+	ObserveClock() (float64, error)
+	ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]float64, error)
+	ObserveStop() (listen.Capture, error)
 }
 
 // pageSceneMax is the largest side a page reads its scene back at
@@ -89,3 +94,21 @@ type (
 		MeasuresRead() (map[string]float64, error)
 	}
 )
+
+// ObserveStart starts keeping what the page's speakers play and plays
+// notes, on its audio clock.
+func (p PageRack) ObserveStart(notes []notesched.Note) (float64, error) {
+	return p.Link.ObserveStart(notes)
+}
+
+// ObserveClock is the page's audio clock.
+func (p PageRack) ObserveClock() (float64, error) { return p.Link.ObserveClock() }
+
+// ObserveFrame is the page's scene now, the audio clock time it was read
+// at, and the measures then.
+func (p PageRack) ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]float64, error) {
+	return p.Link.ObserveFrame(w, h)
+}
+
+// ObserveStop stops keeping the page's sound and answers it.
+func (p PageRack) ObserveStop() (listen.Capture, error) { return p.Link.ObserveStop() }

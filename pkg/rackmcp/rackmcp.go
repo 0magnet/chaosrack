@@ -73,6 +73,8 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take. A native rack writes it as a GIF in its recordings directory, a page tab downloads it. Says where it went."}, p.recordingStop)
 	musicTools(s, p)
+	observeTools(s, p)
+	renderTools(s, p)
 	for _, name := range manual.Files() {
 		s.AddResource(&mcp.Resource{
 			URI:         "chaosrack://manual/" + name,

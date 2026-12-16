@@ -53,6 +53,7 @@ func mcpStart(ctx context.Context, r *rackhost.Rack) error {
 	if rackMCP == "" {
 		return nil
 	}
+	rackmcp.OfflineNew = offlineNew
 	return mcpServe(ctx, r)
 }
 
@@ -147,6 +148,7 @@ func mcpStdio(ctx context.Context, attach string) error {
 	if attach != "" {
 		return rackmcp.Proxy(ctx, rackmcp.AttachURL(attach), &mcp.StdioTransport{})
 	}
+	rackmcp.OfflineNew = offlineNew
 	if rackVideoOut == "-" {
 		return errors.New("--video-out - would write into the MCP messages on standard output: name a file, a device or pipewire")
 	}
@@ -171,7 +173,9 @@ func mcpStdio(ctx context.Context, attach string) error {
 	}
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
-	r.SetSpeaker(speakerFor(r, sp))
+	// Paced when there is no speaker to play on, so an agent can still hear
+	// the rack (perform_observe, listen) on a machine with no sound.
+	r.SetSpeaker(&speakerPaced{host: sp, fill: r.Fill, rate: r.SampleRate()})
 	go func() {
 		t := time.NewTicker(mcpSceneEvery)
 		defer t.Stop()
@@ -197,4 +201,14 @@ func remoteControlStart(ctx context.Context, r *rackhost.Rack) error {
 		return err
 	}
 	return mcpStart(ctx, r)
+}
+
+// offlineNew is a rack to render a passage on, for render_passage and
+// compare_passages.
+func offlineNew(fps int) (rackmcp.OfflineRack, error) {
+	o, err := rackhost.NewOffline(fps)
+	if err != nil {
+		return nil, err
+	}
+	return o, nil
 }

@@ -84,6 +84,9 @@ type playPage struct {
 	notes     []notesched.Note
 	played    []string
 	drums     [][2]int
+	born      time.Time
+	anchor    float64
+	observed  []notesched.Note
 }
 
 func (f *playPage) Measures() map[string]float64 {
