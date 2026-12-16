@@ -10,6 +10,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -18,6 +19,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackmcp"
 )
 
@@ -51,6 +53,28 @@ func mcpStart(ctx context.Context, r *rackhost.Rack) error {
 	if rackMCP == "" {
 		return nil
 	}
+	return mcpServe(ctx, r)
+}
+
+// pageMCPStart serves, when serve's --mcp asks, the page newest linked to
+// hub over MCP's streamable HTTP while ctx lasts: a tab of this server's,
+// or of the --pair-page site paired with it.
+func pageMCPStart(ctx context.Context, hub *racklink.Hub) error {
+	if rackMCP == "" {
+		return nil
+	}
+	if hub == nil {
+		return errors.New("--mcp plays a page over the rack link, which --rack-link=false turns off")
+	}
+	a, b := net.Pipe()
+	go hub.ServeTerminal(racklink.LineConn(a))
+	cl := racklink.NewClient(racklink.LineConn(b), "in-process")
+	context.AfterFunc(ctx, func() { _ = cl.Close() }) //nolint:errcheck // on the way out
+	return mcpServe(ctx, rackmcp.PageRack{Link: cl})
+}
+
+// mcpServe serves r at --mcp while ctx lasts, and says where on stderr.
+func mcpServe(ctx context.Context, r rackmcp.Rack) error {
 	rackmcp.Version = buildstamp.Version()
 	s := rackmcp.ServerNew(r)
 	ready, failed := make(chan net.Addr, 1), make(chan error, 1)
@@ -69,7 +93,7 @@ func mcpStart(ctx context.Context, r *rackhost.Rack) error {
 // MCPCommand is chaosrack mcp: the rack as an MCP server on standard input
 // and output, for an AI agent to play.
 func MCPCommand() *cobra.Command {
-	var attach string
+	var attach, page string
 	cmd := &cobra.Command{
 		Use:   "mcp",
 		Short: "an MCP server on standard input and output, for an AI agent to play the rack",
@@ -77,16 +101,40 @@ func MCPCommand() *cobra.Command {
 AI agent can play the rack: list and set its controls, choose a model, load
 a permalink, take a screenshot, read the sound and camera measures, and
 record. It runs a rack of its own, with no window, unless --attach names a
-rack already running with --mcp. docs/mcp.md has the tools.
+rack already running with --mcp, or --page a chaosrack serve whose page (or
+paired tab) is to be played. docs/mcp.md has the tools.
 
   claude mcp add chaosrack -- chaosrack mcp
-  chaosrack gio start --mcp 7400 & claude mcp add chaosrack -- chaosrack mcp --attach 7400`,
+  chaosrack gio start --mcp 7400 & claude mcp add chaosrack -- chaosrack mcp --attach 7400
+  chaosrack serve --audio --pair & claude mcp add chaosrack -- chaosrack mcp --page`,
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error { return mcpStdio(cmd.Context(), attach) },
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if page != "" {
+				return pageMCPStdio(cmd.Context(), page)
+			}
+			return mcpStdio(cmd.Context(), attach)
+		},
 	}
 	cmd.Flags().StringVar(&attach, "attach", "", "pass the tools on to a rack running with --mcp, at this port, host:port or URL, rather than run one")
+	cmd.Flags().StringVar(&page, "page", "", "play the newest page linked to the chaosrack serve at --page=PORT, host:port or URL (--page alone: 127.0.0.1:8080), rather than run a rack")
+	cmd.Flags().Lookup("page").NoOptDefVal = "127.0.0.1:8080"
 	rackFlags(cmd.Flags())
 	return cmd
+}
+
+// pageMCPStdio plays the newest page linked to the chaosrack serve at addr,
+// over the rack link, for the agent on standard input and output.
+func pageMCPStdio(ctx context.Context, addr string) error {
+	rackmcp.Version = buildstamp.Version()
+	if _, err := strconv.Atoi(addr); err == nil {
+		addr = "127.0.0.1:" + addr
+	}
+	cl, err := racklink.Dial(ctx, addr, racklink.ViaAuto)
+	if err != nil {
+		return fmt.Errorf("--page: %w", err)
+	}
+	defer cl.Close() //nolint:errcheck // on the way out
+	return rackmcp.ServerNew(rackmcp.PageRack{Link: cl}).Run(ctx, &mcp.StdioTransport{})
 }
 
 // mcpSceneEvery is how often the rack mcp runs draws its scene, which keeps

@@ -289,12 +289,18 @@ panel), ctl and rack reach it.`,
 		}
 		mountHostAgent(r1, ln)
 		mountAudio(r1)
-		mountRackLink(r1)
+		hub := mountRackLink(r1)
 		mountPairing(ctx)
 		mountScene(r1)
 		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
+		ctx, stop := context.WithCancel(ctx)
+		defer stop()
+		if err := pageMCPStart(ctx, hub); err != nil {
+			_ = ln.Close() //nolint:errcheck // not served yet
+			return err
+		}
 
 		at := shownAddress()
 		fmt.Printf("listening on http://%s using gin router\n", at)

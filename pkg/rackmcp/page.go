@@ -1,0 +1,85 @@
+package rackmcp
+
+import (
+	"context"
+
+	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/racktui"
+)
+
+// PageLink is a page's rack as a terminal reaches it over the rack link:
+// *racklink.Client is one.
+type PageLink interface {
+	Controls() ([]racktui.Control, error)
+	Set(id, value string) error
+	ModelControl() (string, error)
+	Measures() (map[string]float64, error)
+	SceneFresh(w, h int, shape float64) (*rackpic.Image, error)
+	LinkLoad(link string) (applied, skipped []string, err error)
+	RecordStart() error
+	RecordStop(ctx context.Context) (string, error)
+}
+
+// pageSceneMax is the largest side a page reads its scene back at
+// (pkg/rackpic's collect.js).
+const pageSceneMax = 2048
+
+// PageRack is a Rack played in a page: a tab of chaosrack's site or of
+// chaosrack serve's, through the server it is linked to (pkg/racklink).
+type PageRack struct{ Link PageLink }
+
+// Controls is the page's controls.
+func (p PageRack) Controls() ([]racktui.Control, error) { return p.Link.Controls() }
+
+// Set moves one of the page's controls.
+func (p PageRack) Set(id, value string) error { return p.Link.Set(id, value) }
+
+// ModelControl is the page's model selector, or nothing when the page
+// cannot say; ModelControlRead says why.
+func (p PageRack) ModelControl() string {
+	id, _ := p.ModelControlRead() //nolint:errcheck // the tools ask ModelControlRead
+	return id
+}
+
+// ModelControlRead is the page's model selector.
+func (p PageRack) ModelControlRead() (string, error) { return p.Link.ModelControl() }
+
+// Measures is what the page hears and sees, or nothing when it cannot say;
+// MeasuresRead says why.
+func (p PageRack) Measures() map[string]float64 {
+	m, _ := p.MeasuresRead() //nolint:errcheck // the tools ask MeasuresRead
+	return m
+}
+
+// MeasuresRead is what the page hears and sees.
+func (p PageRack) MeasuresRead() (map[string]float64, error) { return p.Link.Measures() }
+
+// Scene is the page's own picture of the scene, read back from its canvas
+// now. A side over what the page reads back is brought down to it, and the
+// other with it, so the picture keeps the shape asked for.
+func (p PageRack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
+	if m := max(w, h); m > pageSceneMax {
+		w, h = max(1, w*pageSceneMax/m), max(1, h*pageSceneMax/m)
+	}
+	return p.Link.SceneFresh(w, h, shape)
+}
+
+// LinkLoad sets the page as a permalink says.
+func (p PageRack) LinkLoad(link string) (applied, skipped []string, err error) {
+	return p.Link.LinkLoad(link)
+}
+
+// RecordStart presses the page's RECORD.
+func (p PageRack) RecordStart() error { return p.Link.RecordStart() }
+
+// RecordStop presses the page's STOP. The tab downloads the take.
+func (p PageRack) RecordStop(ctx context.Context) (string, error) { return p.Link.RecordStop(ctx) }
+
+// What a rack whose reading can fail offers, which the tools prefer to the
+// Rack's own, so a page that cannot answer says why rather than nothing.
+type (
+	modelControlReader interface{ ModelControlRead() (string, error) }
+	measuresReader     interface {
+		MeasuresRead() (map[string]float64, error)
+	}
+)

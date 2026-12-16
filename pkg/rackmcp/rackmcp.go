@@ -69,7 +69,7 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given)."}, p.sceneScreenshot)
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, and the camera's brightness, motion and where it moved."}, p.measuresRead)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
-	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take and write it as a GIF in the rack's recordings directory. Says the file."}, p.recordingStop)
+	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take. A native rack writes it as a GIF in its recordings directory, a page tab downloads it. Says where it went."}, p.recordingStop)
 	for _, name := range manual.Files() {
 		s.AddResource(&mcp.Resource{
 			URI:         "chaosrack://manual/" + name,
@@ -109,7 +109,11 @@ type ModelsList struct {
 }
 
 func (p player) modelsList(context.Context, *mcp.CallToolRequest, None) (*mcp.CallToolResult, ModelsList, error) {
-	c, err := p.control(p.r.ModelControl())
+	id, err := p.modelControl()
+	if err != nil {
+		return nil, ModelsList{}, err
+	}
+	c, err := p.control(id)
 	if err != nil {
 		return nil, ModelsList{}, err
 	}
@@ -130,7 +134,10 @@ type ModelChoice struct {
 }
 
 func (p player) modelSet(_ context.Context, _ *mcp.CallToolRequest, in ModelChoice) (*mcp.CallToolResult, ModelChoice, error) {
-	id := p.r.ModelControl()
+	id, err := p.modelControl()
+	if err != nil {
+		return nil, ModelChoice{}, err
+	}
 	if err := p.r.Set(id, in.Model); err != nil {
 		return nil, ModelChoice{}, err
 	}
@@ -314,7 +321,22 @@ type Measures struct {
 }
 
 func (p player) measuresRead(context.Context, *mcp.CallToolRequest, None) (*mcp.CallToolResult, Measures, error) {
+	if mr, ok := p.r.(measuresReader); ok {
+		m, err := mr.MeasuresRead()
+		return nil, Measures{Measures: m}, err
+	}
 	return nil, Measures{Measures: p.r.Measures()}, nil
+}
+
+// modelControl is the id of the control that chooses the model.
+func (p player) modelControl() (string, error) {
+	if mr, ok := p.r.(modelControlReader); ok {
+		return mr.ModelControlRead()
+	}
+	if id := p.r.ModelControl(); id != "" {
+		return id, nil
+	}
+	return "", errors.New("the rack has no model selector")
 }
 
 // Recording is what the recording tools answer.

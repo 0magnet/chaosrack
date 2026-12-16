@@ -37,12 +37,14 @@ var (
 func init() {
 	runCmd.Flags().BoolVar(&rackLinkOn, "rack-link", true, "let chaosrack, the panel, reach the pages this server serves, over WebTransport or a WebSocket")
 	runCmd.Flags().BoolVar(&rackLinkRemote, "rack-link-remote", false, "let terminals on other machines use the rack link (default: this machine only)")
+	runCmd.Flags().StringVar(&rackMCP, "mcp", "", "serve the newest page linked to this server to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
 }
 
-// mountRackLink serves both ends of the link and where to find them.
-func mountRackLink(r *gin.Engine) {
+// mountRackLink serves both ends of the link and where to find them, and
+// returns its hub, or nil with --rack-link=false.
+func mountRackLink(r *gin.Engine) *racklink.Hub {
 	if !rackLinkOn {
-		return
+		return nil
 	}
 	hub := racklink.NewHub()
 	wt := mountWebTransport(r, false)
@@ -67,6 +69,7 @@ func mountRackLink(r *gin.Engine) {
 		wt.Handle(racklink.PathTerminal, wtLink(term))
 	}
 	log.Printf("chaosrack: rack link on %s (WebTransport %v, WebSocket); the panel (chaosrack) uses it", racklink.PathInfo, wt != nil)
+	return hub
 }
 
 // wsLink is one end of the link on a WebSocket.
