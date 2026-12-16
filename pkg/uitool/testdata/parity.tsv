@@ -298,3 +298,17 @@ persist-sweep	8.1
 persist-model	6.6	
 persist-export	7.9	
 persist-fade	3.8	
+mp-play	3.9	
+mp-loop	3.9	
+mp-rate	4.1	
+drm-lvl	3.5	
+drm-kick-tune	4.0	
+drm-kick-dec	4.0	
+drm-snr-tune	3.8	
+drm-snr-dec	3.9	
+drm-tom-tune	3.8	
+drm-tom-dec	3.8	
+drm-hat-tune	3.9	
+drm-hat-dec	4.1	
+drm-cym-tune	3.8	
+drm-cym-dec	4.0	
