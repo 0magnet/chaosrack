@@ -368,6 +368,61 @@ func (k *keyboard) allOff() {
 	k.mouseNote = -1
 }
 
+// keyNote is the note a keydown plays, and whether it plays one: a tracker
+// key, not a repeat, with no Ctrl, Alt or Meta, not one Pong is playing
+// with, and not typed into text (keyTargetTakesText).
+func (k *keyboard) keyNote(e js.Value) (int, bool) {
+	if !k.on || e.Get("repeat").Bool() ||
+		e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() ||
+		keyTargetTakesText(e.Get("target")) {
+		return 0, false
+	}
+	key := strings.ToLower(e.Get("key").String())
+	if pongTakesKey(key) {
+		return 0, false
+	}
+	return keysynth.TrackerNote(key)
+}
+
+// keyTargetTakesText reports whether a key sent to t is text: t is an input,
+// a select, a textarea or editable. The instrument's terminal is the
+// exception while its panel runs and takes no text (instrumentPlays).
+func keyTargetTakesText(t js.Value) bool {
+	if !t.Truthy() {
+		return false
+	}
+	switch strings.ToLower(t.Get("tagName").String()) {
+	case "input", "select":
+		return true
+	case "textarea":
+		return !instrumentPlays(t)
+	}
+	return t.Get("isContentEditable").Truthy()
+}
+
+// instrumentPlays reports whether t is the instrument's terminal with its
+// panel running and taking no text. Its letters are the rack's to play
+// then, as on the native rack (rackcanvas Key), and Alt reaches the panel's.
+func instrumentPlays(t js.Value) bool {
+	return instrumentRunning && !instrumentTextTaking &&
+		t.Get("classList").Truthy() && t.Get("classList").Call("contains", "xterm-helper-textarea").Bool() &&
+		t.Call("closest", "#instrument").Truthy()
+}
+
+// keyCapture hears keydown and keyup on the document in the capture phase,
+// for the life of the page.
+func keyCapture(down, up func(e js.Value)) {
+	capture := map[string]any{"capture": true}
+	dom.Doc.Call("addEventListener", "keydown", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		down(a[0])
+		return nil
+	}), capture)
+	dom.Doc.Call("addEventListener", "keyup", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		up(a[0])
+		return nil
+	}), capture)
+}
+
 // ── Wiring ───────────────────────────────────────────────────────────────
 
 // wireKeysModule builds the Synth bay, renders the keybed, and installs the
@@ -386,37 +441,20 @@ func (k *keyboard) wireKeysModule() {
 	k.on = true
 
 	// Computer keyboard: two tracker rows anchored near the range's middle
-	// C. Anywhere on the page but a text field, and not the keys a running
-	// game plays with (pongTakesKey).
-	dom.On(dom.Doc, "keydown", func(this js.Value, a []js.Value) any {
-		e := a[0]
-		if !k.on || e.Get("repeat").Bool() ||
-			e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
-			return nil
-		}
-		if t := e.Get("target"); t.Truthy() {
-			switch strings.ToLower(t.Get("tagName").String()) {
-			case "input", "select", "textarea":
-				return nil
+	// C (keyNote). In the capture phase, ahead of the instrument's terminal,
+	// which takes the keyboard at boot and stops every key it is sent.
+	keyCapture(func(e js.Value) {
+		if midi, ok := k.keyNote(e); ok {
+			e.Call("preventDefault")
+			if instrumentPlays(e.Get("target")) {
+				e.Call("stopPropagation") // or the panel reads it as a command
 			}
-			if t.Get("isContentEditable").Truthy() && t.Get("isContentEditable").Bool() {
-				return nil
-			}
+			k.noteOn(midi)
 		}
-		key := strings.ToLower(e.Get("key").String())
-		midi, ok := keysynth.TrackerNote(key)
-		if !ok || pongTakesKey(key) {
-			return nil
-		}
-		e.Call("preventDefault")
-		k.noteOn(midi)
-		return nil
-	})
-	dom.On(dom.Doc, "keyup", func(this js.Value, a []js.Value) any {
-		if midi, ok := keysynth.TrackerNote(strings.ToLower(a[0].Get("key").String())); ok {
+	}, func(e js.Value) {
+		if midi, ok := keysynth.TrackerNote(strings.ToLower(e.Get("key").String())); ok {
 			k.noteOff(midi)
 		}
-		return nil
 	})
 	// Release the mouse-drag note anywhere; silence everything on tab blur
 	// so no note can stick when focus leaves.

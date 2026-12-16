@@ -124,6 +124,16 @@ type termRack struct {
 // one started (racktui.Sharer).
 func (r termRack) PartsTaken() bool { return r.taken }
 
+var _ racktui.TextTaker = termRack{}
+
+// TextTakingSet is told when the panel takes typed text: in the
+// instrument's terminal, the Keys leave its letters alone while it does.
+func (r termRack) TextTakingSet(taking bool) {
+	if instrumentPane != nil && instrumentPane.Session() != nil && r.term == instrumentPane.Session().Term {
+		instrumentTextTaking = taking
+	}
+}
+
 // partsHeld counts the panels holding the page's parts: its one canvas and
 // its one panel can be laid over one terminal at a time.
 var (

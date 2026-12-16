@@ -108,8 +108,11 @@ func wireSeat() {
 var (
 	instrumentOn      bool // the page has an instrument's terminal
 	instrumentRunning bool // `chaosrack tui` is running in it
-	desktopFront      bool
-	rackStore         js.Value
+	// instrumentTextTaking is the instrument's panel taking typed text: a
+	// filter, or a text control being typed into (termRack.TextTakingSet).
+	instrumentTextTaking bool
+	desktopFront         bool
+	rackStore            js.Value
 	// instrumentPane is the instrument's terminal, the program's.
 	instrumentPane *term.Pane
 )

@@ -39,9 +39,11 @@ type panel struct {
 	// typing is set by /: the next letter starts a filter even where it is
 	// also a command (p, q, r, w, 0), so a filter can begin with one.
 	typing bool
-	list   bool   // show the table instead of the rack
-	msg    string // the last thing that happened
-	err    string
+	// textTook is what a TextTaker source was last told (texttaker.go).
+	textTook bool
+	list     bool   // show the table instead of the rack
+	msg      string // the last thing that happened
+	err      string
 
 	// The rack, laid out once, and the window onto it.
 	//
@@ -151,6 +153,7 @@ func RunOn(sc tcell.Screen, src Source) error {
 		p.overlay, p.shared, p.msg = false, true, partsTakenMsg
 	}
 	defer p.clearOverlay(sc) // before Fini, which is deferred first
+	defer p.textTakingEnd()
 	if nv, ok := src.(Native); ok && !p.shared {
 		// What is done to the window in the page comes back as events, so
 		// it is done on this loop and nowhere else.
@@ -225,6 +228,7 @@ func RunOn(sc tcell.Screen, src Source) error {
 			}
 		}
 		dirty = dirty || changed
+		p.textTakingTell()
 	}
 }
 

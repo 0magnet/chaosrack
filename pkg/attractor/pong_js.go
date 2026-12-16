@@ -141,28 +141,22 @@ func (p *pongGame) wireInput() {
 		}
 		return true
 	}
-	dom.On(dom.Doc, "keydown", func(this js.Value, a []js.Value) any {
-		e := a[0]
-		if run.selectedMode != "pong" {
-			return nil
-		}
-		if t := e.Get("target"); t.Truthy() {
-			switch strings.ToLower(t.Get("tagName").String()) {
-			case "input", "select", "textarea":
-				return nil
-			}
+	// In the capture phase, as the Keys' are (keyCapture).
+	keyCapture(func(e js.Value) {
+		if run.selectedMode != "pong" || keyTargetTakesText(e.Get("target")) {
+			return
 		}
 		if set(strings.ToLower(e.Get("key").String()), true) {
 			e.Call("preventDefault") // arrows must not scroll the page
+			if instrumentPlays(e.Get("target")) {
+				e.Call("stopPropagation") // or the panel moves its cursor too
+			}
 			if !p.ctxHeld {
 				p.ctxHeld = acquireAudioCtx("pong").Truthy()
 			}
 		}
-		return nil
-	})
-	dom.On(dom.Doc, "keyup", func(this js.Value, a []js.Value) any {
-		set(strings.ToLower(a[0].Get("key").String()), false)
-		return nil
+	}, func(e js.Value) {
+		set(strings.ToLower(e.Get("key").String()), false)
 	})
 }
 
