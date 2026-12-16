@@ -163,6 +163,53 @@ func padsAndKeysTakeTheHand(t *testing.T, page bool) {
 	}
 }
 
+// keysHeard is a KeyPlayer that plays every key and remembers them.
+type keysHeard struct{ keys []string }
+
+func (k *keysHeard) KeyPlay(key string, down bool) bool {
+	if down {
+		k.keys = append(k.keys, key)
+	}
+	return true
+}
+
+// The rack plays the computer keyboard as the page does, but not while a
+// text control is typed into: its letters are the text.
+func TestTheKeysPlayButNotIntoATextControl(t *testing.T) {
+	c := canvasNew(t)
+	heard := &keysHeard{}
+	c.keyPlayer = heard
+	c.Key(glterm.KeyEvent{Rune: 'z'})
+	c.KeyRelease(glterm.KeyEvent{Rune: 'z'})
+	if len(heard.keys) != 1 || heard.keys[0] != "z" {
+		t.Fatalf("z played %v, want [z]", heard.keys)
+	}
+	sel, _ := c.surf.Index("bay-visual-0-sel-all")
+	if err := c.surf.Set(sel, "custom"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.surf.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	c.Draw(image.Pt(900, 700), 1)
+	eq, _ := c.surf.Index("custom-eq-0")
+	for ci := range c.surf.Layout.Cells {
+		if c.surf.Shown(ci) == eq {
+			cr := c.toDevice(c.surf.Layout.Cells[ci].Rect)
+			click(c, image.Pt((cr.Min.X+cr.Max.X)/2, cr.Min.Y+int(30*c.scale)))
+		}
+	}
+	if c.edit == nil {
+		t.Fatal("a click on the equation opened no field")
+	}
+	for _, r := range "zxq" {
+		c.Key(glterm.KeyEvent{Rune: r})
+	}
+	if len(heard.keys) != 1 {
+		t.Errorf("typing into the equation played %v", heard.keys[1:])
+	}
+}
+
 // A click on a text control opens a field over it; what is typed is set by
 // Enter, and Escape leaves the text as it was.
 func TestATextControlIsTypedInto(t *testing.T) {
