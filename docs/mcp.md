@@ -88,6 +88,16 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
 | `midi_stop` | | stops the Player and the notes sent |
 | `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
+| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report (below) |
+| `listen` | `duration_ms`, `notes` or `midi` (optional) | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with no pictures |
+| `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
+| `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
+| `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |
+| `reactions_read` | `since` (optional) | what the person watching the page pressed on its reaction strip, on the page's audio clock |
+| `scene_write` | `name`, `source` | checks and builds a scene from Go source, plays a second of it, and keeps it; says what is wrong by line |
+| `scene_run` | `name` | plays a kept scene |
+| `scene_stop` | | stops it |
+| `scene_list` | | the scenes kept, by name and title |
 
 The controls are the ones `--set`, `chaosrack ctl` and OSC reach by id
 ([osc.md](osc.md)). The measures are the ones OSC sends. The manual's
@@ -96,8 +106,97 @@ pages are resources, `chaosrack://manual/models` and the rest.
 A native rack's screenshot is drawn by its CPU renderer, as `chaosrack tui` and
 `chaosrack render` draw, so in the Gio window it can differ in detail from
 what the GPU shows. `link_load` sets the controls a link carries and the
-model's own parameters; what the native rack does not have, such as the
-Mixer's pins and the Mod matrix's routes, is skipped and listed.
+model's own parameters and the Mod matrix's routes (`m.` keys); what the
+native rack does not have, such as the Mixer's pins, is skipped and listed.
+
+## Seeing and hearing a passage
+
+`perform_observe` is the tool to play with. It plays notes (each as
+`notes_play` takes them) or a base64 Standard MIDI File, turns controls at
+given times (`controls`: each an `id`, a `value` and `at_ms` or `at_beats`), and runs for
+`duration_ms` (up to 16 seconds). It takes 8 to 16 frames at `width` by
+`height` along the way, and answers once, with:
+
+- a filmstrip PNG, the frames in a grid, each labeled with its time in ms
+  and in beats;
+- a spectrogram PNG of the same span, up to 1600 by 300, with green lines
+  where the frames were taken, blue ticks below where notes were sent and
+  white ticks above where onsets were heard;
+- a JSON report: each frame's time, its sound (level, bands) and picture
+  measures, the controls as they were applied, and what was heard.
+
+What was heard (`listen` gives the same for a span of the rack playing on
+its own) is the onsets with their strengths, the pitches with names, the
+chroma and a guess at the chord, the tempo, the RMS and peak every 50 ms,
+where it clipped and where it was silent, and, when notes were sent, which
+were heard and how late, which went missing and what was heard that was not
+sent. All times are on one clock: the sample clock natively, the
+AudioContext's clock on a page, where the Mixer's speaker pair is tapped with
+an AudioWorklet. A tab of a page must have been clicked once, or the browser
+keeps its audio stopped and the tool says so.
+
+The picture measures (`picture_measures` gives them for the scene now) are
+`lit`, the share of pixels lit; `change`, how much changed since the last
+frame; `hue_entropy`, how many colors there are, 0 for one; `clipped`, the
+share burnt to white; `x`, `y` and `spread`, where the light sits and how
+far it spreads; and `detail`, how much edge there is. Numbers are given to 4
+places.
+
+A drum and bass phrase on Lorenz, with `lorenz-r` routed to the sound by
+`m.r=st~1,1,1,1,1,1,1,1~0.5` and `camera-zoom` turned at 1500 ms, observed
+natively: [the filmstrip](img/mcp/observe-filmstrip.png),
+[the spectrogram](img/mcp/observe-spectrogram.png) and
+[the report](img/mcp/observe-report.json).
+
+![perform_observe's spectrogram](img/mcp/observe-spectrogram.png)
+
+`render_passage` draws a passage offline, frame by frame, on a fresh rack
+of its own with `seed` for everything random on it, so the same passage and
+seed give the same PNGs and report, byte for byte. It starts from `link`, a
+permalink, and `model`, `set` and `routes` (Mod matrix routes,
+`id=source~bands~depth[~shape]`). `compare_passages` renders 2 or 3 of them
+(A, B, C) into one filmstrip, a row each, and stacked spectrograms, to choose
+between. Both need the native rack, `chaosrack mcp`: a page tab answers that
+they are native only.
+
+## The reaction strip
+
+While an agent plays a page, the page shows a small strip on the edge of
+its panel: 👍, 👎, "more of this" and a short note. The person watching
+presses them, and `reactions_read` gives each with its time on the page's
+audio clock, the clock perform_observe reports on, so the agent can tell
+which passage it was about. The strip shows for ten minutes after the
+agent's last call, or always with `?reactions` in the page's address. It
+is on the page only, not in the Gio window.
+
+## Scenes
+
+`scene_write` takes the Go source of a scene ([scenes.md](scenes.md)) and a
+name. It checks the source, builds it for wasip1 with the Go toolchain on
+this machine, offline, against the scenekit chaosrack carries, starts it,
+and plays a second of it. What is wrong comes back by line; what it names
+that the rack does not have comes back as warnings. A scene that builds is
+kept in `NAME/` under the scenes directory, `scenes` inside `--recordings`
+or `--scenes`, with its source. A name is lower case letters, digits and
+dashes, so it cannot leave that directory. `scene_run` plays a kept scene:
+a page plays it as a scene dropped on it; natively the rack is set to the
+scene's most visible layer each frame (its model and controls; poses, fades,
+blends and shaders are the page's). `scene_list` lists them.
+
+## How an agent should play
+
+1. Observe. Play a short phrase with `perform_observe`, 4 to 8 seconds,
+   and look at the filmstrip and spectrogram together: the frames show what
+   the picture did at each beat, the spectrogram shows whether the notes
+   sounded when sent.
+2. Adjust. Change one thing, a control, a route or the phrase, and observe
+   again. `controls` with `at_ms` tries a change inside the passage.
+3. Compare. When two ideas are close, `compare_passages` with the same seed
+   shows them side by side with nothing else different.
+4. Listen to the person. On a page, read `reactions_read` after each
+   passage and do more of what they liked.
+5. Save. Keep what works as a permalink, or write it as a scene with
+   `scene_write` so it plays again with `scene_run`.
 
 ## Safety
 
@@ -106,7 +205,9 @@ program that started it. `--mcp` listens on loopback only: an address that
 is not loopback is refused, and the SDK's DNS rebinding protection refuses
 a request whose Host is not local. No tool takes a path. The only files the
 tools write are takes, in `--recordings` (the working directory unless
-given), and the rack's own PERSIST exports go there too. Anything else that
+given), and scenes written by `scene_write`, under the scenes directory; the
+rack's own PERSIST exports go there too. Building a scene runs the Go
+toolchain on the source the agent wrote, offline. Anything else that
 can reach the HTTP port can play the rack. Playing a tab, the tools write
 nothing on this machine, and `chaosrack mcp --page` reaches the server's
 rack link as the panel does, from this machine only unless the server was
@@ -149,3 +250,28 @@ and recorded a 3 second WEBM take, which the Record module logged; headless
 Brave does not save downloads, so the file itself was not checked. `chaosrack
 mcp --page=PORT` chose a model, read a control and took a screenshot over
 standard input. A paired chaosrack.magnetosphere.net tab was not tested.
+
+The seeing and hearing tools are tested with signals made in the tests:
+`go test ./pkg/listen` finds onsets within 2 ms, names notes and chords,
+tempos from 90 to 174, levels, clipping and silence, and matches sent notes
+to heard ones; `./pkg/picturemeasure` and `./pkg/observepic` measure and
+draw made pictures. `./pkg/rackmcp` observes a phrase on a native rack and
+on a fake page, renders the same passage twice and compares the bytes,
+compares passages, reads a fake page's reactions, and writes, lists, runs
+and stops scenes; `./pkg/scenebuild` builds a scene with the Go toolchain
+and reads its errors by line, and `./pkg/server` plays the orbit example
+scene on a native rack. The page's capture and its reaction strip have
+js/wasm tests in pkg/attractor (observe_js_test.go, reactions_js_test.go).
+
+End to end on a Linux machine with an Intel GPU, `chaosrack mcp` over
+standard input observed the phrase above: all 14 notes were heard, each
+1 ms before the time it was sent, which is the onset finder's resolution,
+with none missing and none extra. render_passage of the same passage twice
+with seed 7 gave the same PNGs and JSON, byte for byte. A tab of
+`chaosrack serve --mcp` in headless Brave (ANGLE on EGL), clicked once,
+observed the same phrase on the audio clock: 14 of 14 heard, 1.0 to 1.3 ms
+early, none missing or extra. The reaction strip appeared once the agent
+called, and two clicks on 👍 injected over CDP came back from
+`reactions_read` with their audio clock times. A paired
+chaosrack.magnetosphere.net tab and the scene tools on a page were not
+tested end to end.
