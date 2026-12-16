@@ -3217,7 +3217,9 @@ GPU with no window, in the Gio build on Linux.
 
 `--video-out` sends the picture out as live video while it is drawn, from
 `chaosrack render` or the native rack: y4m on a pipe for ffmpeg or OBS, or
-straight to a v4l2loopback camera or as a PipeWire video source on Linux.
+straight to a v4l2loopback camera or as a PipeWire video source on Linux,
+or as an Open Media Transport source with the rack's sound
+([docs/omt.md](docs/omt.md)).
 The page cannot.
 [docs/video-out.md](docs/video-out.md) has the setup.
 

@@ -19,6 +19,8 @@ never turned on by itself, as MIC is not.
   - a `.y4m` file, read in Go, looping;
   - a picture (PNG, JPEG, GIF);
   - any other video file, through `ffmpeg` if it is installed, looping.
+  - `omt:HOST:PORT` or `omt:MACHINE (Name)`, an Open Media Transport
+    source on the network ([omt.md](omt.md)).
 
   `--camera` also turns CAM on as the rack starts:
 

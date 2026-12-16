@@ -19,6 +19,9 @@ browser tab has no way to write a pipe or a device.
   `chaosrack` unless NAME is given, which OBS and other PipeWire programs
   take without a kernel module (below). Linux, in a build with the
   `pipewire` tag.
+- `omt` or `omt:NAME` publishes an Open Media Transport source, which OBS
+  with the OMT plugin, vMix and other OMT receivers find on the network,
+  with the rack's sound from the native rack ([omt.md](omt.md)).
 
 ## In chaosrack render
 
@@ -105,3 +108,16 @@ was tested the same way through `chaosrack mcp --video-out pipewire:mcprack`,
 which runs the rack with no window. OBS itself was not
 tried. With a session manager such as WirePlumber the link is made for
 you when a program asks for the node.
+
+## Open Media Transport
+
+`--video-out omt` publishes an Open Media Transport source named
+`HOST (chaosrack)`, or `HOST (NAME)` with `omt:NAME`, found by DNS-SD on
+the local network. It needs no build tag, library or daemon. The native
+rack sends its sound with the picture.
+
+    chaosrack gio start --video-out omt
+    chaosrack render --model lorenz --video-out omt:lorenz --width 1280 --height 720 --fps 30
+
+[omt.md](omt.md) has the details, what was verified and how to try it in
+OBS or vMix.
