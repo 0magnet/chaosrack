@@ -1241,6 +1241,7 @@ func wirePanelSwitches() {
 	keys.wireKeysModule()
 	tm.wireTonematrixModule()
 	rhy.wireRhythmModule()
+	drums.wireDrumsModule() // the Player and the Drums, after the Matrix
 	wirePresetModule()
 	buildDemoModules()
 

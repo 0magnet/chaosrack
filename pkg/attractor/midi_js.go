@@ -10,7 +10,8 @@ package attractor
 //     the knobs on its bar, so the key editor can record them;
 //   - CC 21..28 → the view/motion targets (zoom, pan X/Y, spin X/Y/Z,
 //     rainbow, trail) — the classic "knob row two" on compact controllers;
-//   - any note-on → hop to that note's flow mode (pitch mod the catalog).
+//   - a note-on on channel 10 → that drum on the Drums (drums_js.go);
+//   - any other note-on → hop to that note's flow mode (pitch mod the catalog).
 // Everything goes through the real sliders (input events), so LEDs, knobs,
 // permalink and modulation stay truthful.
 
@@ -73,6 +74,11 @@ func midiHandle(this js.Value, args []js.Value) any {
 			}
 		}
 	case 0x90: // note on
+		if status&0x0F == 9 && d2 > 0 {
+			// Channel 10 is General MIDI's percussion: the Drums.
+			drums.hit(d1, d2, 0)
+			return nil
+		}
 		if d2 == 0 {
 			return nil
 		}

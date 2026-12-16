@@ -1652,6 +1652,12 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .tm-col.ph .tm-cell.tm-drum.on{filter:brightness(1.6);}
 .tm-body .rhythm-tabs{display:grid;grid-template-columns:repeat(5,1fr);align-self:stretch;max-width:none;margin:calc(8px*var(--kscale,1)) 4px 4px calc(8px*var(--kscale,1));}
 .tm-body .rhythm-tab{min-width:0;padding-left:0;padding-right:0;font-size:calc(8px*var(--kscale,1));letter-spacing:0;}
+/* Drums bay: the pads, General MIDI's percussion four rows of six beside
+   the knobs, each printed with its drum and the keypad key that plays it
+   (drums_js.go). Lit amber while a hit sounds, by the Web Animations API. */
+.drm-pads{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(5px*var(--kscale,1));align-self:stretch;margin:calc(10px*var(--kscale,1)) 4px 4px calc(8px*var(--kscale,1));}
+.drm-pad{display:flex;align-items:center;justify-content:center;min-height:calc(30px*var(--kscale,1));box-sizing:border-box;background:linear-gradient(#2a3038,#151a20);border:1px solid #3a3226;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.6);font-family:'B612 Mono',monospace;font-size:calc(8px*var(--kscale,1));letter-spacing:0;text-transform:uppercase;color:#c9b48a;cursor:pointer;user-select:none;touch-action:none;}
+.drm-pad:active{filter:brightness(1.4);}
 /* Rhythm module: the row of preset tabs, and the beat lamps beside Run.
    Drawn as the rocker tabs on a home organ were — ivory faces tilted toward
    you, going dark and sinking a pixel when pressed, with only one down at a

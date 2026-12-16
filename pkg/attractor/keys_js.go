@@ -369,12 +369,13 @@ func (k *keyboard) allOff() {
 }
 
 // keyNote is the note a keydown plays, and whether it plays one: a tracker
-// key, not a repeat, with no Ctrl, Alt or Meta, not one Pong is playing
-// with, and not typed into text (keyTargetTakesText).
+// key, not a repeat, with no Ctrl, Alt or Meta, not on the numeric keypad
+// (the Drums'), not one Pong is playing with, and not typed into text
+// (keyTargetTakesText).
 func (k *keyboard) keyNote(e js.Value) (int, bool) {
 	if !k.on || e.Get("repeat").Bool() ||
 		e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() ||
-		keyTargetTakesText(e.Get("target")) {
+		keypadCode(e) || keyTargetTakesText(e.Get("target")) {
 		return 0, false
 	}
 	key := strings.ToLower(e.Get("key").String())
@@ -452,7 +453,7 @@ func (k *keyboard) wireKeysModule() {
 			k.noteOn(midi)
 		}
 	}, func(e js.Value) {
-		if midi, ok := keysynth.TrackerNote(strings.ToLower(e.Get("key").String())); ok {
+		if midi, ok := keysynth.TrackerNote(strings.ToLower(e.Get("key").String())); ok && !keypadCode(e) {
 			k.noteOff(midi)
 		}
 	})
