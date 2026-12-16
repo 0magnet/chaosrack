@@ -82,6 +82,9 @@ site's page gets nothing: it holds no key the server knows and no secret to
 pair one with. A loopback address is not proxied, so this works behind
 `--proxy-server` too.
 
+Add `--mcp 7400` and an AI agent can play that tab as well ([mcp.md](mcp.md),
+"Playing a page tab").
+
 ## On a machine with other people on it
 
 Add `--auth`. The default injects the token into the served page, which is

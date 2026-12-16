@@ -30,6 +30,45 @@ mcp` itself. An agent that speaks HTTP can use that address directly:
 
     claude mcp add --transport http chaosrack http://127.0.0.1:7400/mcp
 
+## Playing a page tab
+
+The agent can also play a page: a tab of chaosrack.magnetosphere.net paired
+with this machine, or a tab of `chaosrack serve`'s own. The page offers its
+rack to the server over the rack link, as it does for the panel, and the
+server passes the agent's calls to it.
+
+1. Start the server with pairing and an MCP port:
+
+       chaosrack serve --audio --pair --mcp 7400
+
+2. Open the pair link it prints (`https://chaosrack.magnetosphere.net/#pair=…`)
+   and allow the site to reach this device when the browser asks. A tab of
+   the server itself, `http://127.0.0.1:8080/`, is played the same way, with
+   no pairing.
+
+3. Add the server to Claude Code:
+
+       claude mcp add --transport http chaosrack http://127.0.0.1:7400/mcp
+
+   or, over standard input and output, without `--mcp` on the server:
+
+       claude mcp add chaosrack -- chaosrack mcp --page
+
+   `--page` alone means the server at `127.0.0.1:8080`; `--page=PORT`,
+   host:port or a URL names another. `chaosrack mcp --attach 7400` reaches a
+   server started with `--mcp` as well.
+
+The tools are the same. With several tabs open, the newest plays (the one
+opened or reloaded last), and an older one takes over when it closes. The
+screenshot is the page's own picture, read back from its canvas when asked,
+so it is what the GPU drew; a side over 2048 pixels is brought down with
+the other, keeping the shape. `link_load` sets the page as the Presets module
+recalls a view, without reloading the tab, and lists the keys the page does
+not read as skipped. `recording_stop` ends the take in the page's Record
+module and the tab downloads it, as clicking STOP does; nothing is written
+on this machine. A tab of an older chaosrack answers the newer tools with
+"reload it".
+
 ## Tools
 
 | Tool | Takes | Does |
@@ -43,13 +82,13 @@ mcp` itself. An agent that speaks HTTP can use that address directly:
 | `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given |
 | `measures_read` | | the sound's level, bands and brightness, and the camera's brightness, motion and where it moved |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
-| `recording_stop` | | ends the take, writes it as a GIF and says the file |
+| `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
 
 The controls are the ones `--set`, `chaosrack ctl` and OSC reach by id
 ([osc.md](osc.md)). The measures are the ones OSC sends. The manual's
 pages are resources, `chaosrack://manual/models` and the rest.
 
-A screenshot is drawn by the rack's CPU renderer, as `chaosrack tui` and
+A native rack's screenshot is drawn by its CPU renderer, as `chaosrack tui` and
 `chaosrack render` draw, so in the Gio window it can differ in detail from
 what the GPU shows. `link_load` sets the controls a link carries and the
 model's own parameters; what the native rack does not have, such as the
@@ -63,7 +102,10 @@ is not loopback is refused, and the SDK's DNS rebinding protection refuses
 a request whose Host is not local. No tool takes a path. The only files the
 tools write are takes, in `--recordings` (the working directory unless
 given), and the rack's own PERSIST exports go there too. Anything else that
-can reach the HTTP port can play the rack.
+can reach the HTTP port can play the rack. Playing a tab, the tools write
+nothing on this machine, and `chaosrack mcp --page` reaches the server's
+rack link as the panel does, from this machine only unless the server was
+started with `--rack-link-remote`.
 
 ## Tested
 
@@ -79,3 +121,24 @@ a model, recorded a 14 second take into `--recordings` and returned a
 screenshot, while a second `chaosrack mcp --attach 7499` set and read a
 control and chose another model through it. Claude Code itself was not
 connected.
+
+`go test ./pkg/rackmcp` also plays a fake page through a rack link hub, as
+`serve --mcp` does: it chooses a model, sets a control, reads the
+measures, loads a link, records, and takes screenshots at 320 by 180 and at
+3840 by 2160, which comes back as 2048 by 1152. A page without the new
+calls still sets controls and says "reload it" for the rest. The page's
+side of the calls has js/wasm tests in pkg/attractor (rackplay_js_test.go).
+
+A page tab was driven end to end on a Linux machine with an Intel GPU:
+`chaosrack serve --mcp` and headless Brave (ANGLE on EGL, the real GPU)
+on the server's own page, so served rather than paired, as the deployed
+Pages build does not have the new calls until it is published. Over HTTP
+with curl, an MCP client initialized, listed the tools, chose Lorenz, set
+`camera-zoom` to 30, read the measures, took a 960 by 540 screenshot that
+shows the zoomed Lorenz attractor, loaded
+`https://chaosrack.magnetosphere.net/#thomas&z=-10&rot=20,30,0&bogus=1`
+(model, z and rot applied, bogus skipped, the tab on Thomas at zoom -10),
+and recorded a 3 second WEBM take, which the Record module logged; headless
+Brave does not save downloads, so the file itself was not checked. `chaosrack
+mcp --page=PORT` chose a model, read a control and took a screenshot over
+standard input. A paired chaosrack.magnetosphere.net tab was not tested.
