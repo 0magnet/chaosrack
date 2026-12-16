@@ -222,6 +222,9 @@ func (s *Server) answer(m Message, from *net.UDPAddr) ([]Message, error) {
 		s.mu.Unlock()
 		return nil, nil
 	}
+	if out, ok, err := s.music(path, m.Args); ok {
+		return out, err
+	}
 	id, op := path, ""
 	if i := strings.LastIndexByte(path, '/'); i > 0 {
 		switch path[i+1:] {
