@@ -76,13 +76,18 @@ type sound struct {
 		on, shown bool
 		proc      *attractor.FVFProcessor
 	}
-	vals  [audiosrc.OscCount]float64
-	mo    [3][]float32
-	bus   [2][]float32 // the Matrix's pads and drums, a buffer's worth
-	keys  keyBank
-	ky    []float32 // the Keys, a buffer's worth
-	games games
-	fx    []float32 // the games' blips, a buffer's worth
+	vals [audiosrc.OscCount]float64
+	mo   [3][]float32
+	bus  [2][]float32 // the Matrix's pads and drums, a buffer's worth
+	keys keyBank
+	ky   []float32 // the Keys, a buffer's worth
+	// drums is the Drums bay (drums.go), dr a buffer's worth of it, and player
+	// the MIDI file player that plays it and the Keys (player.go).
+	drums  drumBank
+	dr     []float32
+	player player
+	games  games
+	fx     []float32 // the games' blips, a buffer's worth
 	// touched is a hand having been on the rack, which lets the ball's
 	// blips be heard, as a gesture lets the page's audio start.
 	touched bool
@@ -112,7 +117,7 @@ func newSound() *sound {
 		// The level is applied here, where it can glide.
 		fg.SetAmp(i, 1)
 	}
-	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), games: newGames(), wob: attractor.NewWobbulator(), now: time.Now}
+	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(), wob: attractor.NewWobbulator(), now: time.Now}
 	s.wireGames()
 	return s
 }
@@ -160,6 +165,10 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 			// Run switched on is a hand on the Matrix, which starts it.
 			s.mat.armed = true
 		}
+	case isDrumControl(id):
+		r.drumSet(id)
+	case isPlayerControl(id):
+		more = r.playerSet(id)
 	case isKeysControl(id):
 		more = r.keysSet(id)
 	case isGameControl(id):
@@ -301,6 +310,9 @@ func (s *sound) heard() bool {
 	if s.listening() && s.pinned(srcFX) {
 		return true
 	}
+	if s.player.playing() || len(s.drums.hits) > 0 && s.drums.p.Level > 0 && s.pinned(srcDR) {
+		return true
+	}
 	return len(s.keys.voices) > 0 && s.keys.lvl > 0 && s.pinned(srcKY)
 }
 
@@ -414,6 +426,7 @@ func (s *sound) render(left, right []float32) {
 	if modelOn {
 		s.model.render(&s.mo, n)
 	}
+	s.due(n)
 	matOn := s.mat.playing() || len(s.mat.voices) > 0
 	if matOn {
 		for b := range s.bus {
@@ -425,6 +438,11 @@ func (s *sound) render(left, right []float32) {
 	if keysOn {
 		s.ky = grown(s.ky, n)
 		s.keys.render(s.ky, n)
+	}
+	drumsOn := len(s.drums.hits) > 0
+	if drumsOn {
+		s.dr = grown(s.dr, n)
+		s.drums.render(s.dr, n)
 	}
 	busOn, modOn := s.rack.on(), s.mod.on()
 	listening := s.listening()
@@ -458,6 +476,9 @@ func (s *sound) render(left, right []float32) {
 		}
 		if matOn {
 			v[srcTM], v[srcDR] = float64(s.bus[busTM][j]), float64(s.bus[busDR][j])
+		}
+		if drumsOn {
+			v[srcDR] += float64(s.dr[j])
 		}
 		if keysOn {
 			v[srcKY] = float64(s.ky[j])

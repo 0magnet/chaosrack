@@ -401,3 +401,13 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 	}
 	return more
 }
+
+// play sounds midi at MIDI velocity vel from wait samples on, for dur
+// samples: a note of a song or one an agent sent, not a key held.
+func (k *keyBank) play(midi, vel, wait, dur int) {
+	v := startKey(&k.p, midi, wait)
+	v.vel = keysynth.VelocityGain(vel)
+	v.releaseAt = max(dur, 1)
+	k.add(v)
+	k.edits++
+}

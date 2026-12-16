@@ -112,6 +112,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackOSC, "osc", "", "serve the rack's controls over OSC on this UDP address: 9000 or :9000 is loopback, 0.0.0.0:9000 the LAN (docs/osc.md)")
 	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
 	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
+	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 }
 
@@ -241,6 +242,10 @@ func shaderStart(r *rackhost.Rack) error {
 // rackPose is --pose: the model's X, Y and Z to start on, in degrees.
 var rackPose string
 
+// rackMIDI is --midi: a MIDI file the Player starts on, made absolute as
+// --shader's path is.
+var rackMIDI shaderPath
+
 // rackSets is --set: the controls the rack starts on, each id=value.
 var rackSets []string
 
@@ -260,6 +265,15 @@ func controlsStart(r *rackhost.Rack) error {
 			deg[i] = v
 		}
 		r.PoseSet(deg)
+	}
+	if rackMIDI != "" {
+		b, err := os.ReadFile(string(rackMIDI))
+		if err != nil {
+			return fmt.Errorf("--midi: %w", err)
+		}
+		if _, err := r.MIDIPlay(filepath.Base(string(rackMIDI)), b); err != nil {
+			return fmt.Errorf("--midi %s: %w", rackMIDI, err)
+		}
 	}
 	for _, s := range rackSets {
 		id, value, ok := strings.Cut(s, "=")

@@ -390,7 +390,13 @@ func (r *Rack) press(mark string) bool {
 		s.mat.clear()
 		s.mu.Unlock()
 		return true
+	case "drum":
+		return r.drumPress(f)
 	case "btn":
+		if len(f) > 1 && f[1] == playerStop {
+			r.playerHalt()
+			return true
+		}
 		return len(f) > 1 && r.remeasure(f[1])
 	case "set":
 		// A button that is the face of several controls: each to its value.

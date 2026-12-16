@@ -80,10 +80,11 @@ type Rack struct {
 	flow     map[string]dynamics.Param
 	refigure atomic.Bool
 
-	sound *sound
-	mx    matrixPic  // the Matrix's parts in the picture
-	keys  keysPic    // the keys in the picture, and the one the pointer holds
-	radio radioShown // the Radio's stations and its dial (RadioLookup)
+	sound    *sound
+	mx       matrixPic  // the Matrix's parts in the picture
+	keys     keysPic    // the keys in the picture, and the one the pointer holds
+	drumPads drumsPic   // the Drums bay's pads in the picture
+	radio    radioShown // the Radio's stations and its dial (RadioLookup)
 	// audioSource is what the capture records: "monitor" (what is playing),
 	// "default" (the input), or a source's ID.
 	audioSource string
@@ -247,6 +248,7 @@ func New() (*Rack, error) {
 	r.gridCells()
 	r.findMatrix()
 	r.findKeys()
+	r.findDrums()
 	return r, nil
 }
 
@@ -720,6 +722,8 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.playGames()
 	r.showMatrix()
 	r.showKeys()
+	r.showDrums()
+	r.showPlayer()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
 	p := *r.pic
 	p.Items = append([]*rackpic.Item(nil), r.pic.Items...)
@@ -738,6 +742,8 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	r.sound.busLook()
 	r.showMatrix()
 	r.showKeys()
+	r.showDrums()
+	r.showPlayer()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)
 	r.runLadders()
