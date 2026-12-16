@@ -34,6 +34,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 var (
@@ -102,10 +103,10 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&pprofAddr, "pprof", "", "serve Go's profiler at this address while the rack runs (e.g. 127.0.0.1:6061; go tool pprof http://ADDR/debug/pprof/profile)")
 	fs.StringVar(&audioSource, "audio-source", "monitor", "what the rack's capture records, once the Mixer's CAP pins put it in an audio model: monitor (what is playing), default (the input), or a source ID")
 	fs.Var(&rackShader, "shader", "a shader file (.fs, .glsl, .frag, or Shadertoy's .json), or a Synesthesia scene's folder or .zip, for the Shader model to start on; docs/shaders.md")
-	fs.Var(&rackCamera, "camera", "the camera CAM opens, and CAM on: a V4L2 device such as /dev/video0 (Linux), a y4m file, a picture, or another video file through ffmpeg; docs/camera.md")
+	fs.Var(&rackCamera, "camera", "the camera CAM opens, and CAM on: a V4L2 device such as /dev/video0 (Linux), a y4m file, a picture, another video file through ffmpeg, or an Open Media Transport source as omt:HOST:PORT or omt:MACHINE (Name); docs/camera.md, docs/omt.md")
 	fs.StringArrayVar(&rackSets, "set", nil, "a control to start on, id=value, as chaosrack ctl sets one in a page; again for more")
 	fs.StringVar(&rackPose, "pose", "", "the model's pose to start on, X,Y,Z in degrees, as a page's link sets it with rot=X,Y,Z")
-	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), a V4L2 loopback device such as /dev/video10 on Linux, or pipewire[:NAME] for a PipeWire video source (docs/video-out.md)")
+	fs.StringVar(&rackVideoOut, "video-out", "", "also write the scene as live video: - for standard output or a file, as YUV4MPEG2 (.rgb or .raw for raw RGB), a V4L2 loopback device such as /dev/video10 on Linux, pipewire[:NAME] for a PipeWire video source, or omt[:NAME] for an Open Media Transport source with the rack's sound (docs/video-out.md, docs/omt.md)")
 	fs.StringVar(&rackVideoSize, "video-size", "1280x720", "--video-out's frame size, WIDTHxHEIGHT; the scene is stretched to it")
 	fs.IntVar(&rackVideoFPS, "video-fps", 30, "--video-out's frames a second")
 	fs.StringVar(&rackOSC, "osc", "", "serve the rack's controls over OSC on this UDP address: 9000 or :9000 is loopback, 0.0.0.0:9000 the LAN (docs/osc.md)")
@@ -166,7 +167,7 @@ func Panel(ctx context.Context) error {
 		// switched on, and is silent again when the panel goes.
 		sp := hostaudio.New(r.Fill, r.SampleRate())
 		defer sp.Close()
-		r.SetSpeaker(sp)
+		r.SetSpeaker(speakerFor(r, sp))
 		defer r.CameraClose()
 		return racktui.Run(ctx, r)
 	}
@@ -281,7 +282,7 @@ type cameraPath string
 func (p *cameraPath) String() string { return string(*p) }
 
 func (p *cameraPath) Set(s string) error {
-	if strings.HasPrefix(s, "/dev/") {
+	if strings.HasPrefix(s, "/dev/") || strings.HasPrefix(s, videoin.OMTPrefix) {
 		*p = cameraPath(s)
 		return nil
 	}

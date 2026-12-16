@@ -1,7 +1,8 @@
 // Package videoout writes the rack's frames as live video: YUV4MPEG2 (y4m)
 // or raw RGB to a pipe or a file, for ffmpeg or OBS to take, or straight
 // to a V4L2 output device such as v4l2loopback's /dev/videoN on Linux, or
-// as a PipeWire video source node (pipewire_linux.go).
+// as a PipeWire video source node (pipewire_linux.go), or as an Open Media
+// Transport source (omt.go).
 //
 //	chaosrack render ... --video-out - | ffmpeg -i - -f v4l2 /dev/video0
 package videoout
@@ -25,6 +26,7 @@ const (
 	FormatRGB24                  // raw RGB, three bytes a pixel, which needs -f rawvideo -pix_fmt rgb24 -s WxH
 	FormatV4L2                   // YUYV 4:2:2 to a V4L2 output device
 	FormatPipeWire               // a PipeWire video source node, in the layout its consumer asks for
+	FormatOMT                    // an Open Media Transport source, VMX1 video and the rack's sound
 )
 
 // frameSink takes whole frames, three bytes a pixel, w by h.
@@ -47,14 +49,22 @@ type Writer struct {
 
 // Open writes to target: "-" for standard output, a path under /dev/ named
 // video for a V4L2 device, pipewire or pipewire:NAME for a PipeWire video
-// source node, or a file, raw RGB if it ends in .rgb or .raw and y4m
-// otherwise.
+// source node, omt or omt:NAME for an Open Media Transport source, or a
+// file, raw RGB if it ends in .rgb or .raw and y4m otherwise.
 func Open(target string, w, h, fps int) (*Writer, error) {
 	if w < 2 || h < 2 || fps < 1 {
 		return nil, fmt.Errorf("video out: %dx%d at %d fps", w, h, fps)
 	}
 	w, h = w&^1, h&^1 // 4:2:0 and 4:2:2 take whole pairs of pixels
 	v := &Writer{w: w, h: h, fps: fps}
+	if name, ok := omtTarget(target); ok {
+		s, err := omtOpen(name, fps)
+		if err != nil {
+			return nil, err
+		}
+		v.sink, v.format = s, FormatOMT
+		return v, nil
+	}
 	if name, ok := pipewireTarget(target); ok {
 		s, err := pipewireOpen(name, w, h, fps)
 		if err != nil {
@@ -99,7 +109,7 @@ func (v *Writer) Frame(rgb []byte, sw, sh int) error {
 		rgb = scale(rgb, sw, sh, v.w, v.h)
 	}
 	switch v.format {
-	case FormatPipeWire:
+	case FormatPipeWire, FormatOMT:
 		return v.sink.frame(rgb, v.w, v.h)
 	case FormatRGB24:
 		_, err := v.buf.Write(rgb[:3*v.w*v.h])
@@ -202,4 +212,16 @@ func scale(rgb []byte, sw, sh, w, h int) []byte {
 		}
 	}
 	return out
+}
+
+// Sound reports whether the output carries sound, which goes to Audio.
+func (v *Writer) Sound() bool { return v.format == FormatOMT }
+
+// Audio sends stereo samples at rate with the video, where it carries
+// sound; elsewhere it does nothing.
+func (v *Writer) Audio(left, right []float32, rate int) error {
+	if o, ok := v.sink.(*omtSink); ok {
+		return o.audioSend(left, right, rate)
+	}
+	return nil
 }

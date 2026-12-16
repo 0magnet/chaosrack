@@ -64,7 +64,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
 	defer r.CameraClose()
-	r.SetSpeaker(sp)
+	r.SetSpeaker(speakerFor(r, sp))
 	// The page draws its model on black; the terminal panel's near-black
 	// is for a terminal's cells.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})

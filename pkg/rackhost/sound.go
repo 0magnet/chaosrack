@@ -66,7 +66,8 @@ type sound struct {
 	spk     [2][nSources]float64
 	model   modelVoice
 	speaker Speaker
-	err     error // why the speaker could not play
+	tap     func(left, right []float32) // takes what the speakers play as well
+	err     error                       // why the speaker could not play
 	mat     matrix
 	// wob is the FVF wobbulator, and listen whether its Listen switch plays
 	// the capture through it into the FX column (modelsw.go).
@@ -363,6 +364,15 @@ func (r *Rack) SoundErr() error {
 	return s.err
 }
 
+// AudioTapSet has tap take every sample the speakers are given as well,
+// from the speaker's goroutine, as a sound-carrying video out wants them.
+func (r *Rack) AudioTapSet(tap func(left, right []float32)) {
+	s := r.sound
+	s.mu.Lock()
+	s.tap = tap
+	s.mu.Unlock()
+}
+
 // SampleRate is the rate Fill makes samples at.
 func (r *Rack) SampleRate() int { return sampleRate }
 
@@ -374,6 +384,9 @@ func (r *Rack) Fill(left, right []float32) {
 	s.render(left, right)
 	s.filled = s.now()
 	s.made = s.filled
+	if s.tap != nil {
+		s.tap(left, right)
+	}
 }
 
 // uses reports whether column src is heard or in the rack's signal.

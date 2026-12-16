@@ -123,7 +123,7 @@ func mcpStdio(ctx context.Context, attach string) error {
 	}
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
-	r.SetSpeaker(sp)
+	r.SetSpeaker(speakerFor(r, sp))
 	go func() {
 		t := time.NewTicker(mcpSceneEvery)
 		defer t.Stop()

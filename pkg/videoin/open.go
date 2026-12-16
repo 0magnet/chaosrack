@@ -24,11 +24,15 @@ const DeviceDefault = "/dev/video0"
 
 // Open starts the camera spec names: a V4L2 device (/dev/videoN, Linux
 // only), a y4m file, a still image (.png, .jpg, .gif), or any other video
-// file through ffmpeg, which must be on the PATH. A file plays at its own
-// frame rate, over again from the start at its end.
+// file through ffmpeg, which must be on the PATH, or an Open Media
+// Transport source, omt:ADDRESS (omt.go). A file plays at its own frame
+// rate, over again from the start at its end.
 func Open(spec string) (Source, error) {
 	if spec == "" {
 		spec = DeviceDefault
+	}
+	if address, ok := omtSpec(spec); ok {
+		return omtOpen(address)
 	}
 	if strings.HasPrefix(spec, "/dev/") {
 		return deviceOpen(spec)

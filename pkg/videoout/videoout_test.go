@@ -66,3 +66,11 @@ func TestRGBAndScale(t *testing.T) {
 		t.Errorf("got %v", b)
 	}
 }
+
+func TestOMTTarget(t *testing.T) {
+	for target, want := range map[string]string{"omt": "chaosrack", "omt:": "chaosrack", "omt:Stage A": "Stage A", "omtx": "", "pipewire": ""} {
+		if got, ok := omtTarget(target); got != want || ok != (want != "") {
+			t.Errorf("%q: %q %v", target, got, ok)
+		}
+	}
+}
