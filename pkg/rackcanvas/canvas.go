@@ -83,6 +83,7 @@ type Canvas struct {
 	actor      Actor               // the rack, if it takes clicks on its parts
 	sceneActor SceneActor          // the rack, if a hand turns its model
 	keyPlayer  KeyPlayer           // the rack, if the keyboard plays it
+	keysHeld   map[string]bool     // the keys played and not yet let go (keyPlay)
 	keyDown    int                 // the part of the key the pointer holds, or -1
 	edit       *textEdit           // the text control being typed into
 	timing     map[string]string   // what the Timing displays say, by label

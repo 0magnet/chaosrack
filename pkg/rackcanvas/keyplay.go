@@ -33,13 +33,34 @@ func keyPlayName(e glterm.KeyEvent) string {
 	return ""
 }
 
-// keyPlay offers a key to the rack to play, and reports whether it did.
-func (c *Canvas) keyPlay(e glterm.KeyEvent, down bool) bool {
-	name := keyPlayName(e)
-	return name != "" && c.keyPlayer != nil && c.keyPlayer.KeyPlay(name, down)
-}
-
 // KeyRelease lets go of a key the rack plays.
 func (c *Canvas) KeyRelease(e glterm.KeyEvent) {
 	c.keyPlay(e, false)
+}
+
+// keyPlay offers a key to the rack to play, and reports whether it did. A
+// press of a key already held is the keyboard's auto-repeat, which X11 sends
+// without a release between (Gio cannot ask for X's detectable auto-repeat):
+// it is taken and plays nothing, or a held note would sound again 25 times a
+// second.
+func (c *Canvas) keyPlay(e glterm.KeyEvent, down bool) bool {
+	name := keyPlayName(e)
+	if name == "" || c.keyPlayer == nil {
+		return false
+	}
+	if !down {
+		delete(c.keysHeld, name)
+		return c.keyPlayer.KeyPlay(name, false)
+	}
+	if c.keysHeld[name] {
+		return true
+	}
+	if !c.keyPlayer.KeyPlay(name, true) {
+		return false
+	}
+	if c.keysHeld == nil {
+		c.keysHeld = map[string]bool{}
+	}
+	c.keysHeld[name] = true
+	return true
 }

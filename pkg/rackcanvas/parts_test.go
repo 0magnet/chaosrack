@@ -310,3 +310,23 @@ func TestTimingReadsASecondOfFrames(t *testing.T) {
 		t.Errorf("late %q, want one frame in 59", says["late"])
 	}
 }
+
+// A key held down plays once: X11's auto-repeat presses it again with no
+// release between, and those presses play nothing. Let go, it plays again.
+func TestAHeldKeyPlaysOnce(t *testing.T) {
+	c := canvasNew(t)
+	heard := &keysHeard{}
+	c.keyPlayer = heard
+	for range 25 {
+		c.Key(glterm.KeyEvent{Rune: 'z'})
+	}
+	if len(heard.keys) != 1 {
+		t.Fatalf("a held z played %d times, want once", len(heard.keys))
+	}
+	c.Key(glterm.KeyEvent{Rune: 'x'})
+	c.KeyRelease(glterm.KeyEvent{Rune: 'z'})
+	c.Key(glterm.KeyEvent{Rune: 'z'})
+	if got := strings.Join(heard.keys, ""); got != "zxz" {
+		t.Fatalf("played %q, want zxz", got)
+	}
+}
