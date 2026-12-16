@@ -13,8 +13,9 @@ import (
 
 // PERSIST's E, natively: what model persistence keeps, built into a mesh
 // (pkg/linemesh) and written beside the Record module's takes, in the
-// working directory, as an STL fitted to millimeters for printing and an
-// OBJ in the model's units. The Record module's log and stderr say where.
+// directory SaveDirSet named (the working directory by default), as an STL
+// fitted to millimeters for printing and an OBJ in the model's units. The
+// Record module's log and stderr say where.
 
 // persistExportPress starts the export of what is kept; v is the
 // switch's value, "1", or a size in millimeters for the STL. Called with
@@ -29,12 +30,12 @@ func (r *Rack) persistExportPress(v string) {
 	}
 	life := r.persistLook().life
 	r.showMeter([]attractor.Readout{{ID: "rec-log", Text: "exporting…"}})
-	go r.persistExport(life, fit)
+	go r.persistExport(life, fit, r.saveDir)
 }
 
 // persistExport builds and writes the export of the lines kept in the last
-// life seconds, the STL fitted to fit millimeters.
-func (r *Rack) persistExport(life, fit float64) {
+// life seconds, the STL fitted to fit millimeters, into the directory dir.
+func (r *Rack) persistExport(life, fit float64, dir string) {
 	s := &r.scene
 	s.mu.Lock()
 	p := &s.persist
@@ -50,7 +51,7 @@ func (r *Rack) persistExport(life, fit float64) {
 	if err == nil {
 		var stl, obj []byte
 		if stl, obj, err = ex.Files(fit); err == nil {
-			base := "chaosrack-" + time.Now().Format("20060102-150405")
+			base := filepath.Join(dir, "chaosrack-"+time.Now().Format("20060102-150405"))
 			if err = os.WriteFile(base+".stl", stl, 0o644); err == nil { //nolint:gosec // an export, for the user to open
 				err = os.WriteFile(base+".obj", obj, 0o644) //nolint:gosec // an export, for the user to open
 			}

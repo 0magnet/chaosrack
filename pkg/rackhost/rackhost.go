@@ -131,6 +131,11 @@ type Rack struct {
 	// written (record.go).
 	rec      recorder
 	recSaved string
+	// recDone, when set, is told where the take being ended went (RecordStop).
+	recDone chan recordResult
+	// saveDir is where takes and exports are written, "" for the working
+	// directory (SaveDirSet).
+	saveDir string
 	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
 	persistSaved string
 	// video is the scene as live video, nil without --video-out (videoout.go).

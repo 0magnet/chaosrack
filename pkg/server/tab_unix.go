@@ -54,7 +54,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	}
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
-	if err := oscStart(ctx, r); err != nil {
+	if err := remoteControlStart(ctx, r); err != nil {
 		ts.Close()
 		return true, err
 	}

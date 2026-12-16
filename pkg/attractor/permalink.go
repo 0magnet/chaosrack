@@ -102,3 +102,6 @@ func migrateHash(h string) string {
 	}
 	return res
 }
+
+// LinkMigrate is migrateHash, for a native rack loading a page's link.
+func LinkMigrate(h string) string { return migrateHash(h) }

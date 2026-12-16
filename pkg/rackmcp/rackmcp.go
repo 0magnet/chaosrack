@@ -1,0 +1,444 @@
+// Package rackmcp is the rack as a Model Context Protocol server, so an AI
+// agent can play it: list and turn its controls, choose a model, load a
+// permalink, look at the scene, read what it hears and sees, and record
+// (docs/mcp.md). It is built on the official Go SDK,
+// github.com/modelcontextprotocol/go-sdk.
+//
+// No tool takes a path. The only files a tool writes are the Record
+// module's takes, in the directory the rack was given (rackhost.SaveDirSet).
+package rackmcp
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"image"
+	"image/png"
+	"net"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/0magnet/chaosrack/manual"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/racktui"
+)
+
+// Rack is the rack as the server plays it. *rackhost.Rack is one.
+type Rack interface {
+	Controls() ([]racktui.Control, error)
+	Set(id, value string) error
+	ModelControl() string
+	Measures() map[string]float64
+	Scene(w, h int, shape float64) (*rackpic.Image, error)
+	LinkLoad(link string) (applied, skipped []string, err error)
+	RecordStart() error
+	RecordStop(ctx context.Context) (string, error)
+}
+
+// Version is what the server calls its version.
+var Version = "dev"
+
+// The screenshot's default and largest sizes.
+const (
+	shotWidthDefault  = 960
+	shotHeightDefault = 540
+	shotWidthMax      = 3840
+	shotHeightMax     = 2160
+)
+
+// ServerNew is an MCP server playing r.
+func ServerNew(r Rack) *mcp.Server {
+	s := mcp.NewServer(&mcp.Implementation{Name: "chaosrack", Title: "chaosrack", Version: Version}, &mcp.ServerOptions{
+		Instructions: "chaosrack is a rack of instruments for dynamical systems and sound. " +
+			"controls_list says what can be turned; control_set turns it by its id. " +
+			"model_set chooses what is drawn; scene_screenshot shows it.",
+	})
+	p := player{r: r}
+	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List the models the rack can draw, with their labels and the one chosen now."}, p.modelsList)
+	mcp.AddTool(s, &mcp.Tool{Name: "model_set", Description: "Choose the model the rack draws, by its name from models_list."}, p.modelSet)
+	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it."}, p.controlsList)
+	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
+	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
+	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Says which keys were taken and which were skipped."}, p.linkLoad)
+	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given)."}, p.sceneScreenshot)
+	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, and the camera's brightness, motion and where it moved."}, p.measuresRead)
+	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
+	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take and write it as a GIF in the rack's recordings directory. Says the file."}, p.recordingStop)
+	for _, name := range manual.Files() {
+		s.AddResource(&mcp.Resource{
+			URI:         "chaosrack://manual/" + name,
+			Name:        "manual/" + name,
+			Description: "The chaosrack manual's " + name + " page",
+			MIMEType:    "text/markdown",
+		}, manualPage)
+	}
+	return s
+}
+
+func manualPage(_ context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+	name := strings.TrimPrefix(req.Params.URI, "chaosrack://manual/")
+	src, ok := manual.Sources()[name]
+	if !ok {
+		return nil, mcp.ResourceNotFoundError(req.Params.URI)
+	}
+	return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{URI: req.Params.URI, MIMEType: "text/markdown", Text: src}}}, nil
+}
+
+// player carries out the tools on a rack.
+type player struct{ r Rack }
+
+// None is a tool's input that takes nothing.
+type None struct{}
+
+// Model is one model: its name, as model_set takes it, and its label.
+type Model struct {
+	Name  string `json:"name"`
+	Label string `json:"label,omitempty"`
+}
+
+// ModelsList is models_list's answer.
+type ModelsList struct {
+	Models []Model `json:"models"`
+	Chosen string  `json:"chosen"`
+}
+
+func (p player) modelsList(context.Context, *mcp.CallToolRequest, None) (*mcp.CallToolResult, ModelsList, error) {
+	c, err := p.control(p.r.ModelControl())
+	if err != nil {
+		return nil, ModelsList{}, err
+	}
+	out := ModelsList{Chosen: c.Value}
+	for i, o := range c.Options {
+		m := Model{Name: o}
+		if i < len(c.Labels) && c.Labels[i] != o {
+			m.Label = c.Labels[i]
+		}
+		out.Models = append(out.Models, m)
+	}
+	return nil, out, nil
+}
+
+// ModelChoice is model_set's input.
+type ModelChoice struct {
+	Model string `json:"model" jsonschema:"the model's name, from models_list"`
+}
+
+func (p player) modelSet(_ context.Context, _ *mcp.CallToolRequest, in ModelChoice) (*mcp.CallToolResult, ModelChoice, error) {
+	id := p.r.ModelControl()
+	if err := p.r.Set(id, in.Model); err != nil {
+		return nil, ModelChoice{}, err
+	}
+	c, err := p.control(id)
+	return nil, ModelChoice{Model: c.Value}, err
+}
+
+// ControlFilter is controls_list's input.
+type ControlFilter struct {
+	Filter string `json:"filter,omitempty" jsonschema:"keep only the controls whose id, label or module holds this text"`
+}
+
+// Control is one control as the tools describe it.
+type Control struct {
+	ID      string   `json:"id"`
+	Label   string   `json:"label,omitempty"`
+	Module  string   `json:"module,omitempty"`
+	Kind    string   `json:"kind"`
+	Min     float64  `json:"min,omitempty"`
+	Max     float64  `json:"max,omitempty"`
+	Step    float64  `json:"step,omitempty"`
+	Options []string `json:"options,omitempty"`
+	Value   string   `json:"value"`
+}
+
+// ControlsList is controls_list's answer.
+type ControlsList struct {
+	Controls []Control `json:"controls"`
+}
+
+func (p player) controlsList(_ context.Context, _ *mcp.CallToolRequest, in ControlFilter) (*mcp.CallToolResult, ControlsList, error) {
+	ctls, err := p.r.Controls()
+	if err != nil {
+		return nil, ControlsList{}, err
+	}
+	f := strings.ToLower(in.Filter)
+	out := ControlsList{Controls: []Control{}}
+	for _, c := range ctls {
+		if f != "" && !strings.Contains(strings.ToLower(c.ID+"\x00"+c.Label+"\x00"+c.Module), f) {
+			continue
+		}
+		out.Controls = append(out.Controls, controlOf(c))
+	}
+	return nil, out, nil
+}
+
+func controlOf(c racktui.Control) Control {
+	k := "dial"
+	switch {
+	case c.IsSelect:
+		k = "select"
+	case c.IsSwitch:
+		k = "switch"
+	case c.IsText:
+		k = "text"
+	}
+	out := Control{ID: c.ID, Label: c.Label, Module: c.Module, Kind: k, Value: c.Value, Options: c.Options}
+	if k == "dial" {
+		out.Min, out.Max, out.Step = c.Min, c.Max, c.Step
+	}
+	return out
+}
+
+// ControlID is control_get's input.
+type ControlID struct {
+	ID string `json:"id" jsonschema:"the control's id, from controls_list"`
+}
+
+// ControlValue is a control and its value.
+type ControlValue struct {
+	ID    string `json:"id"`
+	Value string `json:"value"`
+}
+
+func (p player) controlGet(_ context.Context, _ *mcp.CallToolRequest, in ControlID) (*mcp.CallToolResult, ControlValue, error) {
+	c, err := p.control(in.ID)
+	return nil, ControlValue{ID: c.ID, Value: c.Value}, err
+}
+
+// ControlSetting is control_set's input.
+type ControlSetting struct {
+	ID    string `json:"id" jsonschema:"the control's id, from controls_list"`
+	Value any    `json:"value" jsonschema:"a number for a dial, 1 or 0 (or true or false) for a switch, an option's text for a select"`
+}
+
+func (p player) controlSet(_ context.Context, _ *mcp.CallToolRequest, in ControlSetting) (*mcp.CallToolResult, ControlValue, error) {
+	v, err := valueText(in.Value)
+	if err != nil {
+		return nil, ControlValue{}, err
+	}
+	if err := p.r.Set(in.ID, v); err != nil {
+		return nil, ControlValue{}, err
+	}
+	c, err := p.control(in.ID)
+	return nil, ControlValue{ID: c.ID, Value: c.Value}, err
+}
+
+func valueText(v any) (string, error) {
+	switch x := v.(type) {
+	case string:
+		return x, nil
+	case float64:
+		return strconv.FormatFloat(x, 'f', -1, 64), nil
+	case bool:
+		if x {
+			return "1", nil
+		}
+		return "0", nil
+	case nil:
+		return "", errors.New("a value is wanted")
+	}
+	return fmt.Sprint(v), nil
+}
+
+// Link is link_load's input.
+type Link struct {
+	Link string `json:"link" jsonschema:"a chaosrack permalink, the whole URL or its #fragment"`
+}
+
+// LinkLoaded is link_load's answer.
+type LinkLoaded struct {
+	Applied []string `json:"applied"`
+	Skipped []string `json:"skipped"`
+}
+
+func (p player) linkLoad(_ context.Context, _ *mcp.CallToolRequest, in Link) (*mcp.CallToolResult, LinkLoaded, error) {
+	applied, skipped, err := p.r.LinkLoad(in.Link)
+	if applied == nil {
+		applied = []string{}
+	}
+	if skipped == nil {
+		skipped = []string{}
+	}
+	return nil, LinkLoaded{Applied: applied, Skipped: skipped}, err
+}
+
+// ShotSize is scene_screenshot's input.
+type ShotSize struct {
+	Width  int `json:"width,omitempty" jsonschema:"pixels across, 960 unless given, at most 3840"`
+	Height int `json:"height,omitempty" jsonschema:"pixels down, 540 unless given, at most 2160"`
+}
+
+func (p player) sceneScreenshot(_ context.Context, _ *mcp.CallToolRequest, in ShotSize) (*mcp.CallToolResult, any, error) {
+	w, h := in.Width, in.Height
+	if w <= 0 {
+		w = shotWidthDefault
+	}
+	if h <= 0 {
+		h = shotHeightDefault
+	}
+	w, h = min(w, shotWidthMax), min(h, shotHeightMax)
+	m, err := p.r.Scene(w, h, 1)
+	if err != nil {
+		return nil, nil, err
+	}
+	if m == nil {
+		return nil, nil, errors.New("the scene drew nothing")
+	}
+	b, err := pngOf(m)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.ImageContent{Data: b, MIMEType: "image/png"}}}, nil, nil
+}
+
+// pngOf is m, three bytes a pixel, as a PNG.
+func pngOf(m *rackpic.Image) ([]byte, error) {
+	img := image.NewNRGBA(image.Rect(0, 0, m.W, m.H))
+	for i := range m.W * m.H {
+		copy(img.Pix[4*i:4*i+3], m.Px[3*i:3*i+3])
+		img.Pix[4*i+3] = 255
+	}
+	var b bytes.Buffer
+	err := png.Encode(&b, img)
+	return b.Bytes(), err
+}
+
+// Measures is measures_read's answer.
+type Measures struct {
+	Measures map[string]float64 `json:"measures"`
+}
+
+func (p player) measuresRead(context.Context, *mcp.CallToolRequest, None) (*mcp.CallToolResult, Measures, error) {
+	return nil, Measures{Measures: p.r.Measures()}, nil
+}
+
+// Recording is what the recording tools answer.
+type Recording struct {
+	Recording bool   `json:"recording"`
+	File      string `json:"file,omitempty"`
+}
+
+func (p player) recordingStart(context.Context, *mcp.CallToolRequest, None) (*mcp.CallToolResult, Recording, error) {
+	return nil, Recording{Recording: true}, p.r.RecordStart()
+}
+
+func (p player) recordingStop(ctx context.Context, _ *mcp.CallToolRequest, _ None) (*mcp.CallToolResult, Recording, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Minute)
+	defer cancel()
+	file, err := p.r.RecordStop(ctx)
+	return nil, Recording{File: file}, err
+}
+
+func (p player) control(id string) (racktui.Control, error) {
+	ctls, err := p.r.Controls()
+	if err != nil {
+		return racktui.Control{}, err
+	}
+	if i := slices.IndexFunc(ctls, func(c racktui.Control) bool { return c.ID == id }); i >= 0 {
+		return ctls[i], nil
+	}
+	return racktui.Control{}, fmt.Errorf("the rack has no control %q", id)
+}
+
+// ListenAddr is where --mcp listens: a bare port or :port on loopback. It
+// refuses any address that is not loopback: the tools play the rack and
+// write takes, and HTTP here has no authentication.
+func ListenAddr(addr string) (string, error) {
+	if _, err := strconv.Atoi(addr); err == nil {
+		addr = ":" + addr
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", err
+	}
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	if host != "localhost" {
+		ip := net.ParseIP(host)
+		if ip == nil || !ip.IsLoopback() {
+			return "", fmt.Errorf("%s is not a loopback address: the MCP server serves this machine only", host)
+		}
+	}
+	return net.JoinHostPort(host, port), nil
+}
+
+// HTTPServe serves s over MCP's streamable HTTP at http://addr/mcp until
+// ctx ends. ready, when not nil, is told the address it listens on.
+func HTTPServe(ctx context.Context, addr string, s *mcp.Server, ready func(net.Addr)) error {
+	addr, err := ListenAddr(addr)
+	if err != nil {
+		return err
+	}
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", addr)
+	if err != nil {
+		return err
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, nil))
+	hs := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go func() {
+		<-ctx.Done()
+		sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		defer cancel()
+		_ = hs.Shutdown(sctx) //nolint:errcheck // the server is going either way
+	}()
+	if ready != nil {
+		ready(ln.Addr())
+	}
+	if err := hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+// Proxy serves, on t, the tools and resources of the MCP server at url,
+// passing each call on: chaosrack mcp --attach, for a rack that runs
+// with --mcp.
+func Proxy(ctx context.Context, url string, t mcp.Transport) error {
+	client := mcp.NewClient(&mcp.Implementation{Name: "chaosrack-mcp-attach", Version: Version}, nil)
+	cs, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: url}, nil)
+	if err != nil {
+		return fmt.Errorf("reaching the rack's MCP server at %s: %w (is the rack running with --mcp?)", url, err)
+	}
+	defer cs.Close() //nolint:errcheck // on the way out
+	hello := cs.InitializeResult()
+	s := mcp.NewServer(&mcp.Implementation{Name: "chaosrack", Title: "chaosrack", Version: Version}, &mcp.ServerOptions{Instructions: hello.Instructions})
+	for tool, err := range cs.Tools(ctx, nil) {
+		if err != nil {
+			return err
+		}
+		s.AddTool(tool, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return cs.CallTool(ctx, &mcp.CallToolParams{Name: req.Params.Name, Arguments: req.Params.Arguments})
+		})
+	}
+	for res, err := range cs.Resources(ctx, nil) {
+		if err != nil {
+			return err
+		}
+		s.AddResource(res, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+			return cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: req.Params.URI})
+		})
+	}
+	return s.Run(ctx, t)
+}
+
+// AttachURL is --attach's rack as an MCP endpoint: a bare port, host:port
+// or a whole URL.
+func AttachURL(attach string) string {
+	if strings.Contains(attach, "://") {
+		return attach
+	}
+	if _, err := strconv.Atoi(attach); err == nil {
+		attach = "127.0.0.1:" + attach
+	}
+	if strings.HasPrefix(attach, ":") {
+		attach = "127.0.0.1" + attach
+	}
+	return "http://" + attach + "/mcp"
+}

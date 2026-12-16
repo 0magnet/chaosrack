@@ -3224,6 +3224,9 @@ The page cannot.
 `--osc` plays the native rack over Open Sound Control, and sends what it hears
 and sees: [docs/osc.md](docs/osc.md).
 
+`chaosrack mcp` lets an AI agent play the rack over the Model Context Protocol:
+[docs/mcp.md](docs/mcp.md).
+
 ## Camera
 
 CAM, on the Console, reads a camera: the browser's on the page, a V4L2

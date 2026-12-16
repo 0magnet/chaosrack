@@ -100,6 +100,8 @@ This was tested end to end against a private PipeWire 1.6 daemon (its own
 `XDG_RUNTIME_DIR` and config, no session manager): `chaosrack render
 --video-out pipewire:crtest`, linked with `pw-link` to `gst-launch-1.0
 pipewiresrc`, gave 45 distinct frames in a second and a half at 30 fps,
-with the colors right in each of the four layouts. OBS itself was not
+with the colors right in each of the four layouts. The native rack's path
+was tested the same way through `chaosrack mcp --video-out pipewire:mcprack`,
+which runs the rack with no window. OBS itself was not
 tried. With a session manager such as WirePlumber the link is made for
 you when a program asks for the node.

@@ -1,0 +1,106 @@
+package rackhost
+
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
+
+// LinkLoad sets the rack as a page's permalink says, such as
+// https://chaosrack.magnetosphere.net/#lorenz&pm=1&pd=30 or its fragment
+// alone: the controls a link can carry go back to their defaults, the
+// model is chosen, and each key=value is set on the control whose
+// permalink key it is (p.KEY on the model's own KEY, rot on the pose).
+// What the native rack cannot take, such as the Mixer's pins and the Mod
+// matrix's routes, is skipped and said.
+func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
+	if i := strings.IndexByte(link, '#'); i >= 0 {
+		link = link[i+1:]
+	}
+	link = attractor.LinkMigrate(link)
+	parts := strings.Split(link, "&")
+	if len(parts) == 0 || parts[0] == "" {
+		return nil, nil, fmt.Errorf("%q is not a chaosrack link", link)
+	}
+	byKey, defaults := r.linkKeys()
+	for id, v := range defaults {
+		_ = r.Set(id, v) //nolint:errcheck // the catalog's own value
+	}
+	model := ""
+	if !strings.Contains(parts[0], "=") {
+		model, parts = parts[0], parts[1:]
+		if err := r.Set(r.selector, model); err != nil {
+			return nil, nil, fmt.Errorf("the model: %w", err)
+		}
+		applied = append(applied, "model="+model)
+	}
+	for _, p := range parts {
+		if p == "" {
+			continue
+		}
+		k, v, _ := strings.Cut(p, "=")
+		if uv, uerr := url.QueryUnescape(v); uerr == nil {
+			v = uv
+		}
+		id, ok := byKey[k]
+		if name, param := strings.CutPrefix(k, "p."); param && model != "" {
+			id, ok = model+"-"+name, true
+		}
+		switch {
+		case k == "rot":
+			if deg, ok := linkPose(v); ok {
+				r.PoseSet(deg)
+				applied = append(applied, p)
+				continue
+			}
+			skipped = append(skipped, p+" (not X,Y,Z)")
+		case !ok:
+			skipped = append(skipped, p+" (no native control has this key)")
+		default:
+			if serr := r.Set(id, v); serr != nil {
+				skipped = append(skipped, p+" ("+serr.Error()+")")
+				continue
+			}
+			applied = append(applied, p)
+		}
+	}
+	return applied, skipped, nil
+}
+
+// linkKeys is the controls a link can carry, by their permalink key, and
+// the value each of them starts at where it is not there now.
+func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	byKey, defaults = map[string]string{}, map[string]string{}
+	for _, c := range r.ctls {
+		if c.PermaKey == "" {
+			continue
+		}
+		byKey[c.PermaKey] = c.ID
+		if d, ok := r.calib[c.ID]; ok && d != c.Value {
+			defaults[c.ID] = d
+		}
+	}
+	return byKey, defaults
+}
+
+// linkPose is a link's rot=X,Y,Z in degrees.
+func linkPose(v string) ([3]float64, bool) {
+	var deg [3]float64
+	f := strings.Split(v, ",")
+	if len(f) != 3 {
+		return deg, false
+	}
+	for i, s := range f {
+		x, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+		if err != nil {
+			return deg, false
+		}
+		deg[i] = x
+	}
+	return deg, true
+}

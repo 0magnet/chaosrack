@@ -2,6 +2,8 @@ package rackhost
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"image"
 	"image/color/palette"
 	"image/draw"
@@ -15,8 +17,8 @@ import (
 )
 
 // The Record module, natively: RECORD starts a take of the scene and pressed
-// again, or STOP, ends it, written as a GIF in the working directory — the
-// page downloads its takes, and the host has no video encoder, so a take is
+// again, or STOP, ends it, written as a GIF in the directory SaveDirSet
+// names (the working directory by default). The page downloads its takes, and the host has no video encoder, so a take is
 // a GIF whatever FORMAT says. The counter runs while it records and the log
 // line says what the take came out as, as the page's do (recordtext.go).
 
@@ -92,18 +94,25 @@ func (r *Rack) recordPress(id string) bool {
 func (r *Rack) endTake() {
 	rc := r.rec
 	r.rec = recorder{}
+	done := r.recDone
+	r.recDone = nil
 	if len(rc.frames) == 0 {
+		if done != nil {
+			done <- recordResult{err: errors.New("the take has no frames: nothing drew the scene while it ran")}
+		}
 		return
 	}
 	secs := int(rc.last.Sub(rc.start).Seconds())
+	dir := r.saveDir
 	r.showMeter([]attractor.Readout{{ID: "rec-log", Text: "saving…"}})
 	go func() {
 		var b bytes.Buffer
 		line, saved := "", ""
 		err := gif.EncodeAll(&b, &gif.GIF{Image: rc.frames, Delay: rc.delays})
 		if err == nil {
-			name := "chaosrack-" + rc.start.Format("20060102-150405") + ".gif"
+			name := filepath.Join(dir, "chaosrack-"+rc.start.Format("20060102-150405")+".gif")
 			err = os.WriteFile(name, b.Bytes(), 0o644) //nolint:gosec // a take, for the user to open
+			saved = name
 			if abs, aerr := filepath.Abs(name); aerr == nil {
 				saved = abs
 			}
@@ -112,6 +121,9 @@ func (r *Rack) endTake() {
 		if err != nil {
 			line = "not saved: " + err.Error()
 		}
+		if done != nil {
+			done <- recordResult{file: saved, err: err}
+		}
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		if err == nil {
@@ -119,6 +131,52 @@ func (r *Rack) endTake() {
 		}
 		r.showMeter([]attractor.Readout{{ID: "rec-log", Text: line}})
 	}()
+}
+
+// recordResult is where an ended take went, or why it went nowhere.
+type recordResult struct {
+	file string
+	err  error
+}
+
+// SaveDirSet names the directory takes and exports are written to; "" is
+// the working directory.
+func (r *Rack) SaveDirSet(dir string) {
+	r.mu.Lock()
+	r.saveDir = dir
+	r.mu.Unlock()
+}
+
+// RecordStart starts a take of the scene, as RECORD does. The scene must be
+// drawn for the take to keep frames.
+func (r *Rack) RecordStart() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.rec.on {
+		return errors.New("a take is already running")
+	}
+	r.recordPress("rec-btn")
+	return nil
+}
+
+// RecordStop ends the take, as STOP does, and reports the file it was
+// written to once it has been.
+func (r *Rack) RecordStop(ctx context.Context) (string, error) {
+	r.mu.Lock()
+	if !r.rec.on {
+		r.mu.Unlock()
+		return "", errors.New("no take is running")
+	}
+	done := make(chan recordResult, 1)
+	r.recDone = done
+	r.recordPress("rec-stop-btn")
+	r.mu.Unlock()
+	select {
+	case res := <-done:
+		return res.file, res.err
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
 }
 
 // recordFrame keeps scene frame m for the take, runs its counter, and ends a

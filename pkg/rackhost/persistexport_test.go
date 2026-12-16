@@ -26,7 +26,7 @@ func TestPersistExportWritesARevolution(t *testing.T) {
 		p.core.Next(fig, linedraw.Rotation(0, 2*math.Pi*float64(k)/72, 0), float32(k)/60, linedraw.RingCapDefault, 10, 1.0/60)
 	}
 	s.mu.Unlock()
-	r.persistExport(10, 100)
+	r.persistExport(10, 100, "")
 	r.mu.Lock()
 	saved := r.persistSaved
 	r.mu.Unlock()

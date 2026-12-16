@@ -110,6 +110,8 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.IntVar(&rackVideoFPS, "video-fps", 30, "--video-out's frames a second")
 	fs.StringVar(&rackOSC, "osc", "", "serve the rack's controls over OSC on this UDP address: 9000 or :9000 is loopback, 0.0.0.0:9000 the LAN (docs/osc.md)")
 	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
+	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
+	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 }
 
 // PanelHelp is how chaosrack tui reaches the rack on a host, for its help.
@@ -156,7 +158,7 @@ func Panel(ctx context.Context) error {
 		}
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
-		if err := oscStart(ctx, r); err != nil {
+		if err := remoteControlStart(ctx, r); err != nil {
 			return err
 		}
 		go r.RadioLookup(ctx) //nolint:errcheck // the dial stays empty, as the page's does, if the directory does not answer

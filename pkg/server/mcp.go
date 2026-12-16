@@ -1,0 +1,152 @@
+//go:build !js
+
+package server
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"image/color"
+	"net"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/spf13/cobra"
+
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
+	"github.com/0magnet/chaosrack/pkg/hostaudio"
+	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/rackmcp"
+)
+
+// rackMCP is --mcp, where the rack's MCP server listens over HTTP, and
+// rackRecordings --recordings, where its takes and exports are written
+// (pkg/rackmcp, docs/mcp.md).
+var (
+	rackMCP        string
+	rackRecordings string
+)
+
+// savesStart points r's takes and exports at --recordings.
+func savesStart(r *rackhost.Rack) error {
+	if rackRecordings == "" {
+		return nil
+	}
+	dir, err := filepath.Abs(rackRecordings)
+	if err != nil {
+		return fmt.Errorf("--recordings: %w", err)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // a directory for the user's takes
+		return fmt.Errorf("--recordings: %w", err)
+	}
+	r.SaveDirSet(dir)
+	return nil
+}
+
+// mcpStart serves r over MCP's streamable HTTP while ctx lasts, when --mcp
+// asks, and says where on stderr.
+func mcpStart(ctx context.Context, r *rackhost.Rack) error {
+	if rackMCP == "" {
+		return nil
+	}
+	rackmcp.Version = buildstamp.Version()
+	s := rackmcp.ServerNew(r)
+	ready, failed := make(chan net.Addr, 1), make(chan error, 1)
+	go func() {
+		failed <- rackmcp.HTTPServe(ctx, rackMCP, s, func(a net.Addr) { ready <- a })
+	}()
+	select {
+	case a := <-ready:
+		fmt.Fprintf(os.Stderr, "chaosrack: MCP at http://%s/mcp\n", a) //nolint:errcheck // stderr
+		return nil
+	case err := <-failed:
+		return fmt.Errorf("--mcp: %w", err)
+	}
+}
+
+// MCPCommand is chaosrack mcp: the rack as an MCP server on standard input
+// and output, for an AI agent to play.
+func MCPCommand() *cobra.Command {
+	var attach string
+	cmd := &cobra.Command{
+		Use:   "mcp",
+		Short: "an MCP server on standard input and output, for an AI agent to play the rack",
+		Long: `mcp serves the Model Context Protocol on standard input and output, so an
+AI agent can play the rack: list and set its controls, choose a model, load
+a permalink, take a screenshot, read the sound and camera measures, and
+record. It runs a rack of its own, with no window, unless --attach names a
+rack already running with --mcp. docs/mcp.md has the tools.
+
+  claude mcp add chaosrack -- chaosrack mcp
+  chaosrack gio start --mcp 7400 & claude mcp add chaosrack -- chaosrack mcp --attach 7400`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error { return mcpStdio(cmd.Context(), attach) },
+	}
+	cmd.Flags().StringVar(&attach, "attach", "", "pass the tools on to a rack running with --mcp, at this port, host:port or URL, rather than run one")
+	rackFlags(cmd.Flags())
+	return cmd
+}
+
+// mcpSceneEvery is how often the rack mcp runs draws its scene, which keeps
+// the model moving, the Mod matrix routing and a take recording with no
+// window to draw it.
+const mcpSceneEvery = time.Second / 15
+
+func mcpStdio(ctx context.Context, attach string) error {
+	rackmcp.Version = buildstamp.Version()
+	if attach != "" {
+		return rackmcp.Proxy(ctx, rackmcp.AttachURL(attach), &mcp.StdioTransport{})
+	}
+	if rackVideoOut == "-" {
+		return errors.New("--video-out - would write into the MCP messages on standard output: name a file, a device or pipewire")
+	}
+	servePprof()
+	r, err := rackhost.New()
+	if err != nil {
+		return err
+	}
+	r.SetAudioSource(audioSource)
+	// The page draws its model on black, as the window does (TabRack).
+	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
+	for _, start := range []func(*rackhost.Rack) error{shaderStart, videoOutStart, cameraStart, controlsStart} {
+		if err := start(r); err != nil {
+			return err
+		}
+	}
+	defer r.CameraClose()
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	if err := remoteControlStart(ctx, r); err != nil {
+		return err
+	}
+	sp := hostaudio.New(r.Fill, r.SampleRate())
+	defer sp.Close()
+	r.SetSpeaker(sp)
+	go func() {
+		t := time.NewTicker(mcpSceneEvery)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				_, _ = r.Scene(640, 360, 1) //nolint:errcheck // a model only a browser draws draws nothing here
+			}
+		}
+	}()
+	return rackmcp.ServerNew(r).Run(ctx, &mcp.StdioTransport{})
+}
+
+// remoteControlStart puts r's takes where --recordings says and serves it
+// over OSC and MCP as --osc and --mcp ask, while ctx lasts.
+func remoteControlStart(ctx context.Context, r *rackhost.Rack) error {
+	if err := savesStart(r); err != nil {
+		return err
+	}
+	if err := oscStart(ctx, r); err != nil {
+		return err
+	}
+	return mcpStart(ctx, r)
+}
