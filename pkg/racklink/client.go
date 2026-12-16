@@ -71,6 +71,12 @@ func (cl *Client) Close() error { return cl.c.Close() }
 
 // call sends op and waits for its answer, decoded into out (when not nil).
 func (cl *Client) call(op string, args, out any) error {
+	return cl.callWaiting(op, args, out, 0)
+}
+
+// callWaiting is call, waiting for the page up to wait, or as call does when
+// wait is zero.
+func (cl *Client) callWaiting(op string, args, out any, wait time.Duration) error {
 	var raw json.RawMessage
 	if args != nil {
 		raw = encode(args)
@@ -85,7 +91,9 @@ func (cl *Client) call(op string, args, out any) error {
 	id := cl.next
 	cl.waiting[id] = ch
 	cl.mu.Unlock()
-	wait := cl.CallTimeout
+	if wait <= 0 {
+		wait = cl.CallTimeout
+	}
 	if wait <= 0 {
 		wait = callTimeout
 	}
@@ -222,6 +230,9 @@ func Answer(rack PageRack, req []byte) []byte {
 }
 
 func answer(rack PageRack, r Request) (json.RawMessage, error) {
+	if ok, played, err := answerPlayer(rack, r); played {
+		return ok, err
+	}
 	switch r.Op {
 	case OpModules:
 		mods, slots, err := rack.Modules()

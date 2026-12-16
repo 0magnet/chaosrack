@@ -1,0 +1,135 @@
+//go:build js && wasm
+
+package attractor
+
+import (
+	"errors"
+	"slices"
+	"strings"
+
+	sg "github.com/0magnet/audioprism-go/pkg/spectrogram"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/racklink"
+)
+
+// What the page offers an agent over the rack link (racklink.PagePlayer,
+// pkg/rackmcp): the measures, the model's control, a permalink, a take.
+var _ racklink.PagePlayer = inPageRack{}
+
+// Measures is what the page hears and sees now, by the names a native
+// rack's have (attractor.SoundMeasuresAdd). The sound is the rack's bus,
+// left out while it has nothing.
+func (inPageRack) Measures() map[string]float64 {
+	out := map[string]float64{}
+	if src := aud.activeAudioSource(); src.Ready() {
+		l, r := make([]float32, sg.FFTSize), make([]float32, sg.FFTSize)
+		src.TimeDomainStereo(l, r)
+		sr := 24000
+		if src.SampleRate() > 0 {
+			sr = src.SampleRate()
+		}
+		SoundMeasuresAdd(out, l, r, sr)
+	}
+	CameraMeasuresAdd(out, cam.measures())
+	return out
+}
+
+// ModelControl is the control that chooses the model: the model bay's
+// selector, as a native rack has it, else the page's own mode-select.
+func (inPageRack) ModelControl() string {
+	for _, c := range rackControls() {
+		if c.IsSelect && strings.HasPrefix(c.ID, "bay-") && strings.HasSuffix(c.ID, "-sel-all") {
+			return c.ID
+		}
+	}
+	return "mode-select"
+}
+
+// LinkLoad sets the page as a permalink says, the way the patch bank and
+// the Presets put a stored view back (recallSerializedState), without the
+// reload a link pasted into the address bar makes. A key the page reads is
+// applied and one it does not is skipped.
+func (inPageRack) LinkLoad(link string) (applied, skipped []string, err error) {
+	if i := strings.IndexByte(link, '#'); i >= 0 {
+		link = link[i+1:]
+	}
+	link = strings.TrimPrefix(migrateHash("#"+link), "#")
+	parts := strings.Split(link, "&")
+	if parts[0] == "" || strings.Contains(parts[0], "=") {
+		// No model: the keys are for the one on show.
+		link = run.selectedMode + "&" + link
+		parts = append([]string{run.selectedMode}, parts...)
+	}
+	if gone, refused := recallRefusedMode(link, knownMode); refused {
+		return nil, nil, errors.New("the page has no model \"" + gone + "\"; nothing was changed")
+	}
+	recallSerializedState(link)
+	applied = append(applied, "model="+parts[0])
+	for _, p := range parts[1:] {
+		if p == "" {
+			continue
+		}
+		k, _, _ := strings.Cut(p, "=")
+		if linkKeyTaken(k) {
+			applied = append(applied, p)
+		} else {
+			skipped = append(skipped, p+" (the page does not read this key)")
+		}
+	}
+	return applied, skipped, nil
+}
+
+// linkKeyTaken reports whether applyStateFrom does something with a key.
+func linkKeyTaken(key string) bool {
+	switch key {
+	case "rot", "drag", "pl", "station", "bk", "eq", "ar", "fr", "sk", mixLinkKey:
+		return true
+	case "q", "am":
+		return false // read and ignored, from links of before
+	}
+	if isCustomLinkKey(key) || strings.HasPrefix(key, "vm.") || strings.HasPrefix(key, "m.") || slices.Contains(modelOutKeys, key) {
+		return true
+	}
+	if suffix, ok := strings.CutPrefix(key, "p."); ok {
+		return dom.Doc.Call("getElementById", run.selectedMode+"-"+suffix).Truthy() ||
+			dom.Doc.Call("getElementById", suffix).Truthy()
+	}
+	for _, c := range builtControls {
+		if c.permaKey == key {
+			return true
+		}
+	}
+	for _, c := range permaCtls {
+		if c.key == key {
+			return dom.Doc.Call("getElementById", c.id).Truthy()
+		}
+	}
+	return false
+}
+
+// RecordStart presses the Record module's RECORD.
+func (inPageRack) RecordStart() error {
+	if !dom.Doc.Call("getElementById", "rec-sw").Truthy() {
+		return errors.New("the page has no Record module")
+	}
+	if checkedOn("rec-sw") {
+		return errors.New("a take is already running")
+	}
+	setSwitch("rec-sw", true)
+	return nil
+}
+
+// RecordStop presses STOP. The page's recorder finishes the take and the
+// tab downloads it, as it does when STOP is clicked; nothing is sent back.
+func (inPageRack) RecordStop() (string, error) {
+	if !checkedOn("rec-sw") {
+		return "", errors.New("no take is running")
+	}
+	ext := "webm"
+	if recWantsGIF() {
+		ext = "gif"
+	}
+	setSwitch("rec-sw", false)
+	return "downloaded by the tab as chaosrack_<date>_<time>." + ext, nil
+}
