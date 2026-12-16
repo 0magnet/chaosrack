@@ -76,6 +76,7 @@ func ServerNew(r Rack) *mcp.Server {
 	observeTools(s, p)
 	renderTools(s, p)
 	reactionTools(s, p)
+	sceneTools(s, p)
 	for _, name := range manual.Files() {
 		s.AddResource(&mcp.Resource{
 			URI:         "chaosrack://manual/" + name,

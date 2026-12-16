@@ -31,6 +31,8 @@ type PageLink interface {
 	ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]float64, error)
 	ObserveStop() (listen.Capture, error)
 	Reactions(since float64) (racklink.Reactions, error)
+	SceneRun(name string, wasm []byte) error
+	SceneStop() error
 }
 
 // pageSceneMax is the largest side a page reads its scene back at

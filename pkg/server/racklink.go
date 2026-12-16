@@ -38,6 +38,7 @@ func init() {
 	runCmd.Flags().BoolVar(&rackLinkOn, "rack-link", true, "let chaosrack, the panel, reach the pages this server serves, over WebTransport or a WebSocket")
 	runCmd.Flags().BoolVar(&rackLinkRemote, "rack-link-remote", false, "let terminals on other machines use the rack link (default: this machine only)")
 	runCmd.Flags().StringVar(&rackMCP, "mcp", "", "serve the newest page linked to this server to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
+	runCmd.Flags().StringVar(&rackScenes, "scenes", "", "with --mcp, the directory the MCP tool scene_write keeps scenes in")
 }
 
 // mountRackLink serves both ends of the link and where to find them, and

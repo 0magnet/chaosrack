@@ -76,6 +76,9 @@ func pageMCPStart(ctx context.Context, hub *racklink.Hub) error {
 
 // mcpServe serves r at --mcp while ctx lasts, and says where on stderr.
 func mcpServe(ctx context.Context, r rackmcp.Rack) error {
+	if err := scenesStart(); err != nil {
+		return err
+	}
 	rackmcp.Version = buildstamp.Version()
 	s := rackmcp.ServerNew(r)
 	ready, failed := make(chan net.Addr, 1), make(chan error, 1)
@@ -135,6 +138,9 @@ func pageMCPStdio(ctx context.Context, addr string) error {
 		return fmt.Errorf("--page: %w", err)
 	}
 	defer cl.Close() //nolint:errcheck // on the way out
+	if err := scenesStart(); err != nil {
+		return err
+	}
 	return rackmcp.ServerNew(rackmcp.PageRack{Link: cl}).Run(ctx, &mcp.StdioTransport{})
 }
 
@@ -188,6 +194,9 @@ func mcpStdio(ctx context.Context, attach string) error {
 			}
 		}
 	}()
+	if err := scenesStart(); err != nil {
+		return err
+	}
 	return rackmcp.ServerNew(r).Run(ctx, &mcp.StdioTransport{})
 }
 

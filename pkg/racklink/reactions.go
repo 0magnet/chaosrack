@@ -44,6 +44,7 @@ var agentOps = map[string]bool{
 	OpMeasures: true, OpModelControl: true, OpLinkLoad: true, OpRecordStart: true, OpRecordStop: true,
 	OpNotesPlay: true, OpNotesStop: true, OpMIDIPlay: true, OpMIDIStop: true, OpDrumHit: true,
 	OpObserveStart: true, OpObserveClock: true, OpObserveFrame: true, OpObserveStop: true, OpReactions: true,
+	OpSceneRun: true, OpSceneStop: true,
 }
 
 // AgentCall reports whether the request req is a call only an agent makes,

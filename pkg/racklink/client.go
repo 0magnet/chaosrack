@@ -242,6 +242,9 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 	if ok, played, err := answerReactor(rack, r); played {
 		return ok, err
 	}
+	if played, err := answerScenePlayer(rack, r); played {
+		return nil, err
+	}
 	switch r.Op {
 	case OpModules:
 		mods, slots, err := rack.Modules()

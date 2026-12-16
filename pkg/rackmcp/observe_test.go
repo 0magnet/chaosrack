@@ -268,3 +268,10 @@ func TestReactionsAreThePagesStrip(t *testing.T) {
 		t.Errorf("a native rack's reactions: %q", got)
 	}
 }
+
+func (f *playPage) SceneRun(name string, wasm []byte) error {
+	f.played = append(f.played, "scene "+name+" "+string(wasm[:4]))
+	return nil
+}
+
+func (f *playPage) SceneStop() error { f.played = append(f.played, "scenestop"); return nil }
