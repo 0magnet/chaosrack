@@ -93,6 +93,27 @@ func duffingDeriv(px, py, pz float64) (float64, float64, float64) {
 	return v*c - w*pz, acc, v*s + w*px
 }
 
+// duffingSignals is the Duffing ring's state as the signals of the beam it
+// models: the displacement x, the velocity x′ and the drive cos θ.
+func duffingSignals(px, py, pz float64) [3]float64 {
+	r := math.Hypot(px, pz)
+	if r < 1e-9 {
+		return [3]float64{-DuffingRing, py, 1}
+	}
+	return [3]float64{r - DuffingRing, py, px / r}
+}
+
+// SignalsFor is how Model Out reads a flow drawn in coordinates other than
+// its own state, and false for a flow whose drawn x, y and z are its state.
+// Read off the drawing, the Duffing ring would play the drive's tone
+// modulated by x rather than the oscillator.
+func SignalsFor(mode string) (func(x, y, z float64) [3]float64, bool) {
+	if mode == "duffing" {
+		return duffingSignals, true
+	}
+	return nil, false
+}
+
 // SectionThroughOrigin reports whether a flow's natural Poincaré section is
 // through the origin, as the Duffing ring's θ = 0 is the plane z = 0.
 func SectionThroughOrigin(mode string) bool { return mode == "duffing" }

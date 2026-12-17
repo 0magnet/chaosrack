@@ -15,7 +15,8 @@ import (
 //
 // SPD is integrator steps a sample, in semitones: 0 is one step a sample and
 // every 12 up twice as fast. LVL is the level. Each output is centered and
-// scaled to its own swing (audiosrc.ModelScale).
+// scaled to its own swing (audiosrc.ModelScale). A flow drawn in other
+// coordinates than its state plays its state (dynamics.SignalsFor).
 type modelVoice struct {
 	want         string  // the model chosen
 	speed, level float64 // SPD as steps a sample, LVL as 0..1
@@ -70,6 +71,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 		reseed()
 		v.scale.Reset()
 	}
+	signals, mapped := dynamics.SignalsFor(v.mode)
 	dt := sys.Dt()
 	const lim = 1e5
 	for i := range n {
@@ -88,6 +90,10 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 		}
 		t := v.acc // between the previous state and this one
 		x, y, z := v.px+(v.x-v.px)*t, v.py+(v.y-v.py)*t, v.pz+(v.z-v.pz)*t
+		if mapped {
+			s := signals(x, y, z)
+			x, y, z = s[0], s[1], s[2]
+		}
 		out[0][i], out[1][i], out[2][i] = float32(x), float32(y), float32(z)
 	}
 }

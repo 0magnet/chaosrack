@@ -892,6 +892,7 @@ Duffing Oscillator — Georg Duffing's 1918 oscillator with a cubic spring, driv
 With α < 0 and β > 0 it is a ball in two wells, the steel beam between two magnets of Moon and Holmes (1979), and at δ = 0.3, γ = 0.5, ω = 1.2 the forcing throws it from well to well with no pattern.
 The forcing phase θ = ωt is an angle, so the state (x, x′, θ) lives in a solid torus, and that is how it is drawn: around a ring of radius 4, at distance x from it, with height x′ and θ the way round.
 The plane through the ring's axis at θ = 0 is the textbook picture, the stroboscopic map: one point per forcing period, and the Poincaré Section model, run after this one, draws exactly that on its defaults: a folded fractal set.
+Model Out plays the oscillator, not the ring: its X, Y and Z are the displacement x, the velocity x′ and the drive cos θ.
 
 ```
 dx/dt = y

@@ -920,6 +920,10 @@ are three signals the Mixer can put on the speakers and the rack's signal.
 These two sit at the top of the bank's last column for every model that has a
 sound.
 
+Each signal is centered and scaled to its own swing, sample by sample. A flow
+drawn in coordinates other than its state plays its state: the Duffing ring
+plays the displacement x, the velocity x′ and the drive cos θ.
+
 A solid or a drawn figure has no equations to run. What it has is a path, and
 its sound is a beam going round it, as on an XY display: the period is the time
 round the circuit, so at the same speed a longer figure is a lower note. A

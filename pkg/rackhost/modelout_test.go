@@ -46,3 +46,23 @@ func TestModelOutIsTheSameInAnyBuffers(t *testing.T) {
 	}
 }
 
+// Model Out plays the Duffing oscillator's displacement, not the ring it is
+// drawn on: x crosses zero as the beam goes from well to well, about the
+// wells at ±1, and does not carry the drive's tone.
+func TestModelOutPlaysTheDuffingOscillator(t *testing.T) {
+	defer func(g float32) { dynamics.DuffingGamma = g }(dynamics.DuffingGamma)
+	dynamics.DuffingGamma = 0.37
+	out := modelOutIn("duffing", sampleRate*4, 2048)
+	x := out[0][sampleRate:]
+	var pos, neg int
+	for _, s := range x {
+		if s > 0.1 {
+			pos++
+		} else if s < -0.1 {
+			neg++
+		}
+	}
+	if pos < len(x)/10 || neg < len(x)/10 {
+		t.Errorf("x is above for %d and below for %d of %d samples: not both wells", pos, neg, len(x))
+	}
+}

@@ -124,6 +124,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 		reseed()
 		v.scale.Reset()
 	}
+	signals, mapped := dynamics.SignalsFor(mode)
 	dt := sys.Dt()
 	rate := modelSpeed()
 	const lim = 1e5
@@ -143,6 +144,10 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 		}
 		t := v.acc // between the previous state and this one
 		x, y, z := v.px+(v.x-v.px)*t, v.py+(v.y-v.py)*t, v.pz+(v.z-v.pz)*t
+		if mapped {
+			s := signals(x, y, z)
+			x, y, z = s[0], s[1], s[2]
+		}
 		out[0][i], out[1][i], out[2][i] = float32(x), float32(y), float32(z)
 	}
 }
