@@ -9,7 +9,6 @@ package listen
 
 import (
 	"math"
-	"sort"
 )
 
 // Capture is a stretch of stereo sound: Rate samples a second, sample 0 at
@@ -18,6 +17,12 @@ type Capture struct {
 	Rate  int
 	Start float64
 	L, R  []float32
+	// Sources is each source's own sound before the Mixer sums them, by
+	// name ("keys", "drums"), as long as L, when the rack taps them.
+	Sources map[string][]float32
+	// Played is the voices the rack started while it kept the sound, its
+	// times on the same clock; nil when the rack keeps no such log.
+	Played []Played
 }
 
 // Seconds is how long c lasts.
@@ -46,6 +51,9 @@ func (c Capture) mono() []float64 {
 type Onset struct {
 	At       float64 `json:"at"`
 	Strength float64 `json:"strength"`
+	// Bands is where in the spectrum it was heard: "low", "mid" or
+	// "high".
+	Bands []string `json:"bands,omitempty"`
 }
 
 // Note is a pitch heard: its MIDI key, its name, its frequency, when it was
@@ -104,16 +112,16 @@ type Sent struct {
 
 // The analysis's settings.
 const (
-	envelopeStep   = 0.05  // seconds
-	clipLevel      = 0.999 // full scale
-	clipJoin       = 0.01  // seconds between clips joined into one span
-	silenceLevel   = 0.001 // -60 dBFS
-	silenceMin     = 0.1   // seconds
-	silenceWindow  = 0.01  // seconds
-	onsetGap       = 0.03  // seconds between onsets at least
-	onsetFloor     = 0.05  // of the strongest flux, below which no onset
-	onsetRise      = 2     // times the energy before, at least, of an onset
-	matchWindow    = 0.06  // seconds a heard onset may be from a sent note
+	envelopeStep  = 0.05  // seconds
+	clipLevel     = 0.999 // full scale
+	clipJoin      = 0.01  // seconds between clips joined into one span
+	silenceLevel  = 0.001 // -60 dBFS
+	silenceMin    = 0.1   // seconds
+	silenceWindow = 0.01  // seconds
+	onsetGap      = 0.03  // seconds between onsets at least
+
+	onsetRise      = 2    // times the energy before, at least, of an onset
+	matchWindow    = 0.06 // seconds a heard onset may be from a sent note
 	pitchMinHz     = 40
 	pitchMaxHz     = 2000
 	pitchesMax     = 4
@@ -132,8 +140,8 @@ func Hear(c Capture, sent []Sent) Report {
 	rep.Envelope = envelopeOf(c)
 	rep.Clipping = clipping(c)
 	rep.Silence = silence(x, c.Rate, c.Start)
-	odf, hop := onsetStrength(x, c.Rate)
-	rep.Onsets = onsetsPicked(odf, hop, x, c.Rate, c.Start)
+	onsets, odf, hop := onsetsPicked(x, c.Rate, c.Start)
+	rep.Onsets = onsets
 	rep.TempoBPM = tempo(odf, float64(c.Rate)/float64(hop), len(rep.Onsets))
 	rep.Notes, rep.Chroma = pitches(x, c.Rate, c.Start, rep.Onsets)
 	rep.Chord = ChordName(rep.Chroma)
@@ -218,104 +226,6 @@ func silence(x []float64, rate int, start float64) []Span {
 		}
 	}
 	flush(len(x))
-	return out
-}
-
-// The onset detector's transform.
-const (
-	onsetFrame = 1024
-	onsetHop   = 128
-)
-
-// onsetStrength is the spectral flux of x, its rise in log magnitude summed
-// over the bins, one value a hop, and the hop. Value i is the change into
-// the frame starting at sample i*hop.
-func onsetStrength(x []float64, rate int) ([]float64, int) {
-	n, hop := onsetFrame, onsetHop
-	if rate < 32000 {
-		n, hop = n/2, hop/2
-	}
-	win := hann(n)
-	frames := (len(x)-n)/hop + 1
-	if frames < 2 {
-		return nil, hop
-	}
-	out := make([]float64, frames)
-	prev := make([]float64, n/2)
-	cur := make([]float64, n/2)
-	re, im := make([]float64, n), make([]float64, n)
-	for f := range frames {
-		for i := range n {
-			re[i], im[i] = x[f*hop+i]*win[i], 0
-		}
-		fft(re, im)
-		var flux float64
-		for k := 1; k < n/2; k++ {
-			cur[k] = math.Log1p(1000 * math.Hypot(re[k], im[k]))
-			if f > 0 {
-				flux += max(cur[k]-prev[k], 0)
-			}
-		}
-		out[f] = flux
-		prev, cur = cur, prev
-	}
-	return out, hop
-}
-
-// onsetsPicked finds the peaks of the flux odf: each over an adaptive
-// threshold, the largest within onsetGap. Each is then placed on the sample
-// where x's energy rises fastest near it.
-func onsetsPicked(odf []float64, hop int, x []float64, rate int, start float64) []Onset {
-	out := []Onset{}
-	if len(odf) < 3 {
-		return out
-	}
-	top := 0.0
-	for _, v := range odf {
-		top = max(top, v)
-	}
-	if top <= 0 {
-		return out
-	}
-	w := max(int(0.1*float64(rate)/float64(hop)), 3)
-	var cands []Onset
-	for i := 1; i < len(odf)-1; i++ {
-		v := odf[i]
-		if v < onsetFloor*top || v < odf[i-1] || v < odf[i+1] {
-			continue
-		}
-		lo, hi := max(i-w, 0), min(i+w, len(odf)-1)
-		local := append([]float64(nil), odf[lo:hi+1]...)
-		sort.Float64s(local)
-		if v < local[len(local)/2]*1.5+0.02*top {
-			continue
-		}
-		s, rise := onsetRefined(x, i*hop, hop, onsetFrame, rate)
-		if rise < onsetRise {
-			continue
-		}
-		// A sound cut off splashes the spectrum as an onset does, but
-		// leaves less behind it than before it.
-		if energyAround(x, s, rate/50, true) < 1.1*energyAround(x, s, rate/50, false) {
-			continue
-		}
-		cands = append(cands, Onset{At: start + float64(s)/float64(rate), Strength: v / top})
-	}
-	// The strongest first, each keeping those within onsetGap of it away.
-	sort.SliceStable(cands, func(a, b int) bool { return cands[a].Strength > cands[b].Strength })
-	for _, c := range cands {
-		near := false
-		for _, o := range out {
-			if math.Abs(o.At-c.At) < onsetGap {
-				near = true
-				break
-			}
-		}
-		if !near {
-			out = append(out, c)
-		}
-	}
-	sort.Slice(out, func(a, b int) bool { return out[a].At < out[b].At })
 	return out
 }
 
