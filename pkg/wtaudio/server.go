@@ -163,7 +163,9 @@ func New(cfg Config) (*Server, error) {
 		TLSConfig: http3.ConfigureTLSConfig(tlsConf),
 		// Without this the session negotiates no datagram support and
 		// every SendDatagram fails — the audio path IS the datagrams.
-		QUICConfig: &quic.Config{EnableDatagrams: true},
+		// The keep-alive holds a quiet rack link open: a 52 s smoothness_probe
+		// sends nothing until it ends, and QUIC closed the link at 30 s.
+		QUICConfig: &quic.Config{EnableDatagrams: true, KeepAlivePeriod: 10 * time.Second},
 	}
 	mux := http.NewServeMux()
 	h3.Handler = mux
