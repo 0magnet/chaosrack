@@ -65,6 +65,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 		v.w = sys.W()
 		v.px, v.py, v.pz = v.x, v.y, v.z
 		v.acc = 0
+		v.scale.Reset() // an escaped orbit's swing is not the new one's
 	}
 	if v.mode != v.want {
 		v.mode = v.want

@@ -11,6 +11,10 @@ import "math"
 type ModelScale struct {
 	center, swing [3]float64
 	primed        [3]bool
+	// The stretch since the last check: its lowest and highest sample, and
+	// how many samples it holds (modelScaleCheckSeconds).
+	lo, hi [3]float64
+	seen   [3]int
 }
 
 // The time constants of the center and of the swing, in seconds. The swing
@@ -18,7 +22,16 @@ type ModelScale struct {
 // shrinks over seconds, so a quiet stretch is not pumped up.
 const (
 	modelScaleCenterSeconds  = 1
-	modelScaleReleaseSeconds = 4
+	modelScaleReleaseSeconds = 1.5
+	// modelScaleHuge is past any model's own coordinates: a sample beyond it, or
+	// not a number, is an orbit escaping, heard as silence and not followed.
+	modelScaleHuge = 1e4
+	// Every modelScaleCheckSeconds the stretch just heard is compared with the
+	// scale: a signal modelScaleFar times (30 dB) smaller than the swing, or
+	// that far off its center, starts the scale again from that stretch, as an orbit
+	// that escaped and came back would otherwise stay quiet for seconds.
+	modelScaleCheckSeconds = 0.25
+	modelScaleFar          = 32
 )
 
 // Reset forgets the signals' center and swing, as for a new model.
@@ -36,6 +49,9 @@ func (m *ModelScale) Scale(out *[3][]float32, n int, level, rate float64) {
 			// not scaled by nothing.
 			lo, hi := math.Inf(1), math.Inf(-1)
 			for _, v := range s {
+				if !modelScaleSane(v) {
+					continue
+				}
 				lo, hi = math.Min(lo, float64(v)), math.Max(hi, float64(v))
 			}
 			if !(hi > lo) {
@@ -45,8 +61,24 @@ func (m *ModelScale) Scale(out *[3][]float32, n int, level, rate float64) {
 			m.center[c], m.swing[c], m.primed[c] = (hi+lo)/2, (hi-lo)/2, true
 		}
 		center, swing := m.center[c], m.swing[c]
+		check := int(modelScaleCheckSeconds * rate)
 		for i, v := range s {
+			if !modelScaleSane(v) {
+				s[i] = 0
+				continue
+			}
 			x := float64(v)
+			if m.seen[c] == 0 {
+				m.lo[c], m.hi[c] = x, x
+			}
+			m.lo[c], m.hi[c] = math.Min(m.lo[c], x), math.Max(m.hi[c], x)
+			m.seen[c]++
+			if m.seen[c] >= check {
+				m.seen[c] = 0
+				if half := (m.hi[c] - m.lo[c]) / 2; half > 0 && (half*modelScaleFar < swing || math.Abs(center-(m.hi[c]+m.lo[c])/2) > modelScaleFar*half) {
+					center, swing = (m.hi[c]+m.lo[c])/2, half
+				}
+			}
 			center += (x - center) * kc
 			if d := math.Abs(x - center); d > swing {
 				swing = d
@@ -57,4 +89,10 @@ func (m *ModelScale) Scale(out *[3][]float32, n int, level, rate float64) {
 		}
 		m.center[c], m.swing[c] = center, swing
 	}
+}
+
+// modelScaleSane reports whether v is a model's coordinate and not an
+// escaping orbit's.
+func modelScaleSane(v float32) bool {
+	return math.Abs(float64(v)) < modelScaleHuge // false for NaN too
 }
