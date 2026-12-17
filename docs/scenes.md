@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Eight examples are in `scenes/`.
+Ten examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -30,6 +30,10 @@ Eight examples are in `scenes/`.
   holds one of the models drawn from sound, then moves to the next on a
   strong beat, and its glow follows the level. Each look waits in a hidden
   layer, so a spectrogram has its history when it is shown.
+- `chaos-tour` is a 48 second loop in four parts: Lorenz with ρ swinging
+  across the onset of chaos at 24.74, Duffing with its forcing climbing
+  through period doubling, three Clifford sets drawn as density, and chords
+  drawn as Lissajous knots.
 
 ## Writing one
 

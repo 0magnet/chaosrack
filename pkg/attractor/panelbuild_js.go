@@ -224,7 +224,7 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 				return nil // a pot the model turns itself: nothing to rebuild
 			}
 			gpu.staticDirty = true
-			resetAttractorState()
+			paramChanged()
 			gradientScanOwed = true
 			if isIntegratorParam(p.ID) {
 				syncIntegratorCells() // every flow's INTG turns the one integrator
@@ -241,7 +241,7 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 					return nil // a pot the model turns itself, or a sound: nothing to rebuild
 				}
 				gpu.staticDirty = true
-				resetAttractorState()
+				paramChanged()
 				gradientScanOwed = true
 			}
 			return nil
@@ -832,4 +832,21 @@ func newPunitCard(label string) (card, top js.Value) {
 	top.Call("appendChild", lbl)
 	card.Call("appendChild", top)
 	return card, top
+}
+
+// paramGlide is set while a scene moves a parameter, which it does a little
+// every frame.
+var paramGlide bool
+
+// paramChanged restarts the model for a parameter's new value. A scene's
+// glide does not restart a flow, which runs on into the new value: Lorenz
+// with ρ swept every frame was reseeded every frame, and never drew more
+// than its first few steps. A map's cloud follows on its own, and only the
+// density's counts, of the old values, start again.
+func paramChanged() {
+	if paramGlide && isAttractorMode(run.selectedMode) {
+		densityInvalidate()
+		return
+	}
+	resetAttractorState()
 }

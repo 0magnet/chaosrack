@@ -123,6 +123,9 @@ func rackSetControl(id, v string) string {
 	if p := controlValueProblem(el, v); p != "" {
 		return p
 	}
+	if controlHolds(el, v) {
+		return ""
+	}
 	if id != "mode-select" && frameProbe.On() {
 		defer frameProbeTimed(perfNowMS(), frametrace.KindControl, id)
 	}

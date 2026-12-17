@@ -386,9 +386,11 @@ func (s *scenePlayer) show(out scenekit.Out) {
 			continue
 		}
 		s.set[id] = v
+		paramGlide = true
 		if p := rackSetControl(id, v); p != "" && p != rackNoControl {
 			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))
 		}
+		paramGlide = false
 	}
 	shd.sceneLayer(ly.Shader, ly.ShaderSet, s.cond)
 	routed := false

@@ -279,3 +279,25 @@ func checkedOn(id string) bool {
 	sw := dom.Doc.Call("getElementById", id)
 	return sw.Truthy() && sw.Get("checked").Bool()
 }
+
+// controlHolds reports whether el already stands at v, so setting it would
+// change nothing. A scene that sets every control each frame re-ran each
+// one's change handler, a model rebuild or a reseed, for nothing.
+func controlHolds(el js.Value, v string) bool {
+	if isSwitchEl(el) {
+		return el.Get("checked").Bool() == switchOn(v)
+	}
+	switch strings.ToLower(el.Get("tagName").String()) {
+	case "select", "textarea":
+	case "input":
+		now := el.Get("value").String()
+		if t := el.Get("type").String(); t == "range" || t == "number" {
+			a, err1 := strconv.ParseFloat(strings.TrimSpace(now), 64)
+			b, err2 := strconv.ParseFloat(strings.TrimSpace(v), 64)
+			return err1 == nil && err2 == nil && a == b
+		}
+	default:
+		return false // a button presses whatever it holds
+	}
+	return el.Get("value").String() == v
+}
