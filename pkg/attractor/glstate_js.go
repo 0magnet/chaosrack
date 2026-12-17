@@ -141,6 +141,7 @@ type uniforms struct {
 	gradientReverse     uniformCached
 	palette             js.Value
 	paletteShift        uniformCached
+	paletteDrift        uniformCached
 	audioLUT            js.Value
 	dashDuty, dashCount uniformCached
 	pointSize           js.Value

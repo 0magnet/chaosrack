@@ -3,8 +3,10 @@ package rackhost
 import (
 	"math"
 	"strconv"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -43,6 +45,7 @@ func (r *Rack) look() sceneLook {
 		g.Freq = float32(f)
 	}
 	g.Phase = float32(r.number("palette-shift"))
+	g.Drift = r.drift.turn(r.number("palette-drift"), r.sound.now())
 	var bg [3]float32
 	g.Base, g.Mid, g.Top, bg = r.swatches()
 	return sceneLook{
@@ -114,4 +117,21 @@ func setSource(g *rasterview.Gradient, src int) {
 	default:
 		g.Source = 2
 	}
+}
+
+// paletteDriftClock is how far DRIFT has turned the palette, as the page's
+// paletteDriftState keeps it.
+type paletteDriftClock struct {
+	phase float64
+	at    time.Time
+}
+
+// turn moves the palette on at rate crossings a second to now, a quarter
+// second at most, and is how far it has turned.
+func (d *paletteDriftClock) turn(rate float64, now time.Time) float32 {
+	if !d.at.IsZero() && now.After(d.at) {
+		d.phase = colormap.DriftStep(d.phase, rate, min(now.Sub(d.at).Seconds(), 0.25))
+	}
+	d.at = now
+	return float32(d.phase)
 }

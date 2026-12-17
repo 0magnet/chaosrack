@@ -933,6 +933,11 @@ func registerViewControls() {
 	adoptDescControl(ControlDesc{ID: "palette-shift", Label: "shift", Min: -1, Max: 1, Step: 0.01, Def: 0,
 		Signed: true, PermaKey: "gh", LEDID: "slider-value-pshift", ResetID: "rst-pshift",
 		Apply: func(v float64) { gradientShift = float32(v) }})
+	// The palette turned with time, signed: a negative drift runs the bands
+	// back against the beam (palettemod_js.go paletteDriftState).
+	adoptDescControl(ControlDesc{ID: "palette-drift", Label: "drift", Min: -4, Max: 4, Step: 0.05, Def: 0,
+		Signed: true, PermaKey: "gd", LEDID: "slider-value-pdrift", ResetID: "rst-pdrift",
+		Apply: func(v float64) { paletteDrift.rate = float32(v) }})
 	// Foam: the water layer's, so it stands with BEHIND rather than in the
 	// Water group of the model bank, whose positions are spoken for — a ninth
 	// there pushed the spectrogram's out of every flow's bank.
@@ -1678,6 +1683,7 @@ func buildPanelKnobs() {
 	knobifyFixed("sweep-lo", "slider-value-swlo", true)
 	knobifyFixed("sweep-hi", "slider-value-swhi", true)
 	knobifyFixed("palette-shift", "slider-value-pshift", true)
+	knobifyFixed("palette-drift", "slider-value-pdrift", true)
 	knobifyFixed("water-foam", "slider-value-foam", true)
 	knobifyFixed("lattice-n", "slider-value-latrows", true)
 	knobifyFixed("lattice-opac", "slider-value-latopac", true)

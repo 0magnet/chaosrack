@@ -46,6 +46,9 @@ type Gradient struct {
 	// its color from where it lands on the screen, the picture cut to the
 	// frame's shape; nil, and Z colors it.
 	Camera *image.RGBA
+	// Drift is how far the palette has turned with time, in crossings
+	// (colormap.DriftStep): taken from every map's index but mono's.
+	Drift float32
 }
 
 // DefaultGradient is the look the attractor starts with on the web: a
@@ -268,6 +271,18 @@ func (g Gradient) colorAt(x, y, z float32, minV, maxV [3]float32, age float32) [
 	if g.Reverse {
 		t = 1 - t
 	}
+	// The palette's turn with time: kept going one way along the figure
+	// whichever way the map runs, and folded at the ends (pkg/colormap).
+	if g.Colors == 4 {
+		drift := g.Drift
+		if g.Reverse {
+			drift = -drift
+		}
+		return colorspace.FromHSV(t*g.Freq+g.Phase+drift, 1, 1)
+	}
+	if g.Drift != 0 {
+		t = colormap.DriftIndex(t, g.Drift, g.Reverse)
+	}
 	switch g.Colors {
 	case 1:
 		return g.Base
@@ -276,8 +291,6 @@ func (g Gradient) colorAt(x, y, z float32, minV, maxV [3]float32, age float32) [
 			return mix(g.Base, g.Mid, t*2)
 		}
 		return mix(g.Mid, g.Top, (t-0.5)*2)
-	case 4:
-		return colorspace.FromHSV(t*g.Freq+g.Phase, 1, 1)
 	}
 	// The named colormaps the page's MAP offers past the first four: heat,
 	// blue, gray, turbo, viridis and magma, from the one table both the trace

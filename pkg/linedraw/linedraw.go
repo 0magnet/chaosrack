@@ -88,11 +88,14 @@ type Uniforms struct {
 	P, V, M [16]float32
 	// The gradient (rasterview.Gradient, the page's style): what t
 	// follows, the palette, its colors and the extents t is measured over.
-	Source, Colors       int
-	Reverse              bool
-	Base, Mid, Top       [3]float32
-	Min, Max             [3]float32
-	Freq, Phase, Shift   float32
+	Source, Colors     int
+	Reverse            bool
+	Base, Mid, Top     [3]float32
+	Min, Max           [3]float32
+	Freq, Phase, Shift float32
+	// Drift is how far the palette has turned with time, in crossings
+	// (colormap.DriftStep).
+	Drift                float32
 	TrailHead            float32
 	DashDuty, DashCount  float32
 	SplitZ               float32
@@ -128,7 +131,7 @@ var uniformNames = []string{
 	"uGradientSource", "uGradientColors", "uGradientReverse",
 	"uBaseColor", "uMidColor", "uTopColor",
 	"uMinX", "uMaxX", "uMinY", "uMaxY", "uMinZ", "uMaxZ",
-	"uGradientFreq", "uGradientPhase", "uPaletteShift", "uTrailHead",
+	"uGradientFreq", "uGradientPhase", "uPaletteShift", "uPaletteDrift", "uTrailHead",
 	"uDashDuty", "uDashCount", "uSplitZ", "uSplitSide",
 	"uPointSize", "uDepthCue", "uDepthExtent",
 	"uNow", "uLife", "uGain", "uPalette", "uCamera", "uCameraMap", "uCameraShift",
@@ -235,6 +238,7 @@ func (d *Drawer) UniformsSet(u *Uniforms) {
 	set1f("uGradientFreq", u.Freq)
 	set1f("uGradientPhase", u.Phase)
 	set1f("uPaletteShift", u.Shift)
+	set1f("uPaletteDrift", u.Drift)
 	set1f("uTrailHead", u.TrailHead)
 	set1f("uDashDuty", u.DashDuty)
 	set1f("uDashCount", u.DashCount)

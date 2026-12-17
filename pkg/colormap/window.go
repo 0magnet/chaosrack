@@ -80,3 +80,22 @@ func Fold(x float32) float32 {
 func Coord(t, span, shift float32) float32 {
 	return Fold(t*span + shift)
 }
+
+// DriftStep is a palette turned at rate crossings a second, dt seconds on
+// from phase, kept within one fold period so it never grows. The fold and
+// the hue circle both repeat over it, so the color is unchanged by that.
+func DriftStep(phase, rate, dt float64) float64 {
+	return math.Mod(phase+rate*dt, FoldPeriod)
+}
+
+// DriftIndex is the color index t takes with the palette drifted by phase
+// (DriftStep), for the two- and three-color mixes and the colormaps:
+// folded back at each end as Coord folds a colormap's window. With reverse
+// set the map runs the other way and the drift with it, so its sign keeps
+// its way along the figure.
+func DriftIndex(t, phase float32, reverse bool) float32 {
+	if reverse {
+		phase = -phase
+	}
+	return Fold(t + phase)
+}

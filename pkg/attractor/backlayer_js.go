@@ -273,6 +273,7 @@ func onLayerChoice() {
 		syncCategoryRotaries()
 		syncBankCells()
 	}
+	syncLayerPosition()
 	// Water and Spectro come into play, or go out, with what is behind.
 	syncHomedModules(run.selectedMode)
 	// Back is BEHIND's B button: the button dims.
@@ -342,4 +343,17 @@ func (b *backLayer) frontValue(id string) (string, bool) {
 		return f(p.shift), true
 	}
 	return "", false
+}
+
+// syncLayerPosition gives the Layers position under SHIFT to the water's
+// FOAM while BEHIND is the water, and to DRIFT the rest of the time: the
+// module's twelve places are all taken, and the rack's row has no slot
+// left to widen it into.
+func syncLayerPosition() {
+	water := bgVisual == "water"
+	for id, out := range map[string]bool{"grp-foam": !water, "grp-pdrift": water} {
+		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
+			el.Get("classList").Call("toggle", "layer-swapped", out)
+		}
+	}
 }

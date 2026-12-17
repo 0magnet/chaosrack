@@ -195,6 +195,27 @@ Palette period — palette crossings across the trail
 <!-- key: rst-rfreq -->
 Reset palette period
 
+### Palette drift
+
+<!-- key: grp-pdrift -->
+Palette drift — the palette turned with time, in palette crossings a second, for every source and every map but mono.
+The color index is the source's value times the period, plus the drift's turn: on TRAIL the bands ride with the beam, and a negative drift sends them back against it, which the period and MAP's I cannot.
+0 leaves the picture as it was. Past either end of the palette the colors turn back rather than wrapping, as with SHIFT, so no seam crosses the figure.
+It shares its place with FOAM, which takes it while BEHIND is the water.
+
+### Palette drift value
+
+<!-- key: slider-value-pdrift -->
+Palette drift value — signed: negative runs against the beam
+
+### Palette drift
+
+<!-- key: palette-drift -->
+Palette drift — palette crossings a second, −4 to +4
+
+<!-- key: rst-pdrift -->
+Reset palette drift to 0
+
 ### Palette shift
 
 <!-- key: grp-pshift -->

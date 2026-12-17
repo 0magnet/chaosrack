@@ -544,6 +544,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    LED centers over the knob exactly like the View / Position cells, instead of
    collapsing to content width (which crowded the label against the LED). */
 .punit-grid .punit{position:relative;height:calc(160px*var(--kscale,1));width:calc(116px*var(--kscale,1));justify-content:center;box-sizing:border-box;}
+/* Two controls on one Layers position (syncLayerPosition): the one out of play is not shown. */
+.punit-grid .punit.layer-swapped{display:none;}
 .punit-grid .punit>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
 /* params: label stacked above the numeric LED, both centered over the knob's axis
    (full width so centering is on the cell, not collapsed to content width). */

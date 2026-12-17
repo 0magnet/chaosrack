@@ -2,6 +2,8 @@
 
 package attractor
 
+import "github.com/0magnet/chaosrack/pkg/colormap"
+
 // Moving the figure THROUGH a colormap.
 //
 // The colormaps arrived alongside a gradient source that can already be driven
@@ -60,3 +62,25 @@ package attractor
 // entry, which is what earns it audio routing, a patchbay column, a MIDI CC
 // and a permalink without any of those four needing to know it exists.
 var gradientShift float32
+
+// paletteDriftState turns the palette with time: rate is DRIFT, in palette
+// crossings a second, and phase how far it has turned (colormap.DriftStep).
+// The color index is the source's t times the period plus the phase, so a
+// positive drift carries the bands with the beam and a negative one sends
+// them back against it, which the period and the I button cannot.
+type paletteDriftState struct {
+	rate  float32
+	phase float64
+	at    float64 // the frame it last turned in, ms
+}
+
+var paletteDrift paletteDriftState
+
+// step turns the palette on to the frame at nowMs, a quarter second at
+// most, so a tab left in the background does not leap.
+func (d *paletteDriftState) step(nowMs float64) {
+	if d.at > 0 && nowMs > d.at {
+		d.phase = colormap.DriftStep(d.phase, float64(d.rate), min((nowMs-d.at)/1000, 0.25))
+	}
+	d.at = nowMs
+}

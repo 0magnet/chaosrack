@@ -276,6 +276,7 @@ func (r *renderer) setupShaders() {
 	r.u.gradientFreq.loc = at("uGradientFreq")
 	r.u.gradientPhase.loc = at("uGradientPhase")
 	r.u.paletteShift.loc = at("uPaletteShift")
+	r.u.paletteDrift.loc = at("uPaletteDrift")
 	r.u.gradientReverse.loc = at("uGradientReverse")
 	r.u.pointSize = at("uPointSize")
 	r.u.model = at("Mmatrix")
@@ -890,6 +891,11 @@ func setTraceUniforms(advance bool) {
 	// gets here), so a shift routed from audio lands on this frame rather
 	// than the next one — the same ordering the rainbow period depends on.
 	gpu.u.paletteShift.set1f(float32(gradientShift))
+	// The palette turned with time at DRIFT's rate (palettemod_js.go).
+	if advance {
+		paletteDrift.step(frameNowMs)
+	}
+	gpu.u.paletteDrift.set1f(float32(paletteDrift.phase))
 	// Animate the rainbow: advance the hue offset each frame so the
 	// spectrum flows. At a low period only a slice is visible at once,
 	// and it cycles gradually through all colors over time rather than

@@ -39,6 +39,9 @@ const FragmentShader = `#version 300 es
 	// minimum — which is exactly why it is one float and not a second copy of
 	// uGradientFreq: the period this pairs with is the rainbow's, reused.
 	uniform float uPaletteShift;
+	// The palette turned with time (palette-drift), in palette crossings,
+	// added to the index: positive runs with the beam, negative against it.
+	uniform float uPaletteDrift;
 	uniform float uTrailHead;
 	// The depth partition. uSplitSide is 0 when there is none, which is the
 	// only state the rest of the app has ever produced, so nothing is discarded
@@ -113,27 +116,33 @@ const FragmentShader = `#version 300 es
 			t = vTrailT - uTrailHead;
 			if (t < 0.0) { t += 1.0; }
 		}
+		// The drift keeps its way along the figure whichever way the map runs.
+		float drift = uGradientReverse == 1 ? -uPaletteDrift : uPaletteDrift;
 		if (uGradientReverse == 1) t = 1.0 - t;
+		// The two- and three-color mixes turned by the drift, folded back at
+		// each end as the colormaps are, so no seam crosses the figure.
+		float td = t + drift;
+		td = abs(td - 2.0 * floor(td * 0.5 + 0.5));
 		vec3 color;
 		if (uGradientColors == 1) {
 			color = uBaseColor;
 		} else if (uGradientColors == 3) {
-			if (t < 0.5) {
-				color = mix(uBaseColor, uMidColor, t * 2.0);
+			if (td < 0.5) {
+				color = mix(uBaseColor, uMidColor, td * 2.0);
 			} else {
-				color = mix(uMidColor, uTopColor, (t - 0.5) * 2.0);
+				color = mix(uMidColor, uTopColor, (td - 0.5) * 2.0);
 			}
 		} else if (uGradientColors >= 5) {
 			// A colormap through a window: uGradientFreq crossings of it
 			// across the figure starting at uPaletteShift, folded back at each
 			// end (pkg/colormap Fold) so the color field has no seam.
-			float pt = t * uGradientFreq + uPaletteShift;
+			float pt = t * uGradientFreq + uPaletteShift + drift;
 			pt = abs(pt - 2.0 * floor(pt * 0.5 + 0.5));
 			color = texture(uPalette, vec2(pt, 0.5)).rgb;
 		} else if (uGradientColors == 4) {
-			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase, 1.0, 1.0));
+			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase + drift, 1.0, 1.0));
 		} else {
-			color = mix(uBaseColor, uTopColor, t);
+			color = mix(uBaseColor, uTopColor, td);
 		}
 		// Beam-dwell exposure: a real CRT trace is bright where the beam
 		// lingers and dim where it sweeps fast. vDwell is 1.0 at the trail's

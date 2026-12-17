@@ -144,3 +144,24 @@ func TestANarrowWindowSlidesWithoutResizing(t *testing.T) {
 		}
 	}
 }
+
+func TestDriftLeavesTheIndexAtRestAndNeverSeams(t *testing.T) {
+	for _, x := range []float32{0, 0.25, 0.5, 1} {
+		if got := DriftIndex(x, 0, false); got != x {
+			t.Errorf("no drift moved %v to %v", x, got)
+		}
+	}
+	// As the drift turns, a point's index moves by small steps only: the
+	// fold turns back at the ends rather than jumping.
+	prev := DriftIndex(0.3, 0, false)
+	for i := 1; i <= 400; i++ {
+		got := DriftIndex(0.3, float32(DriftStep(0, -2, float64(i)/100)), false)
+		if d := got - prev; d > 0.05 || d < -0.05 {
+			t.Fatalf("step %d jumped from %v to %v", i, prev, got)
+		}
+		prev = got
+	}
+	if p := DriftStep(1.9, 1, 0.5); p < 0 || p >= FoldPeriod {
+		t.Errorf("phase %v outside one period", p)
+	}
+}

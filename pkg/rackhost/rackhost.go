@@ -152,6 +152,8 @@ type Rack struct {
 	waterEnv envFollower
 	// shaders is the Shader model's sound, clock and loaded file (shader.go).
 	shaders shaderView
+	// drift is the palette's turn with time (look.go).
+	drift paletteDriftClock
 	// cam is CAM's camera (camera.go).
 	cam camFeed
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
