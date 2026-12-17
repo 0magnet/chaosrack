@@ -215,9 +215,16 @@ func (t *takensMode) generateTakens() {
 		// was playing at that moment became the whole viewport. Fitting the
 		// bound instead is correct for good, so this never fights a manual
 		// zoom and never moves with the signal. It is made at AudioGainFit,
-		// not at GAIN, so GAIN sizes the figure.
+		// not at GAIN, so GAIN sizes the figure, and to AudioFitLevel of the
+		// first window's peak, so a key at -30 dBFS is not a dot.
+		peak := float32(0)
+		for m := range nv {
+			for c := range 3 {
+				peak = max(peak, abs32(vertices[m*4+c]))
+			}
+		}
 		t.fitGain = AudioGainFit
-		view.fitOverride = TakensFitExtent(AudioGainFit)
+		view.fitOverride = TakensFitExtent(AudioGainFit) * AudioFitLevel(peak/g)
 		view.autoFitCamera()
 	}
 }

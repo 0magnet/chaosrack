@@ -738,7 +738,7 @@ window — how much recent audio is on screen, in milliseconds. The length of th
 
 <!-- key: p.takens-gain -->
 gain — how large the figure is drawn, in world units a full-scale sample maps to.
-The camera is fitted at 10 when audio first arrives and stays there, so more gain brings a quiet signal up to fill the screen and Zoom frames it by hand.
+On the page the camera is fitted once, when audio first arrives, to three times that window's peak at gain 10, and then stays: more gain grows the figure, and Zoom frames it by hand.
 
 ### smooth
 

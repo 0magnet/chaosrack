@@ -275,3 +275,11 @@ func MeasureTau(l, r []float32, sr int) (float32, bool) {
 // knobs' default. GAIN past it magnifies Takens and Polar rather than
 // moving the camera, so a quiet signal can be brought up to fill the screen.
 const AudioGainFit = 10
+
+// AudioFitLevel is the share of full scale the audio figures' camera is
+// fitted to, for a first window peaking at peak (0 to 1): three times the
+// peak, so passages up to three times louder stay on screen, and never
+// less than a sixteenth or more than all of it.
+func AudioFitLevel(peak float32) float32 {
+	return min(max(3*peak, 1.0/16), 1)
+}
