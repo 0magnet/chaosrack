@@ -30,8 +30,11 @@ type skinSurface struct {
 	// as it — and the other two already take any of the sources. There was no
 	// reason for this one to take only the audio: the mesh does not care what is on
 	// it, and each of these already keeps a canvas that is a texture.
-	source   string
-	dirty    bool
+	source string
+	dirty  bool
+	// built is what the mesh on the GPU was built from: the model and its
+	// knobs (skinMeshInputs), so turning one rebuilds it.
+	built    skinMeshKey
 	vBuf     js.Value
 	iBuf     js.Value
 	mesh     js.Value // the vertex array drawing vBuf by iBuf
@@ -53,11 +56,35 @@ func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
 	if !ok {
 		return // the source has nothing to give yet; it says why itself
 	}
-	if s.dirty || s.vBuf.IsUndefined() {
+	if want := skinMeshInputs(mode); s.dirty || s.vBuf.IsUndefined() || want != s.built {
 		s.buildSkinMesh(mode)
-		s.dirty = false
+		s.dirty, s.built = false, want
 	}
 	texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
+}
+
+// skinMeshKey is a skinned model and the knobs its mesh is built from.
+type skinMeshKey struct {
+	mode  string
+	knobs [6]float32
+}
+
+// skinMeshInputs is what model mode's skin mesh is built from. The skinned
+// path skips the wireframe's generator, whose own checks were the only ones
+// that saw a knob turn.
+func skinMeshInputs(mode string) skinMeshKey {
+	k := skinMeshKey{mode: mode}
+	switch mode {
+	case "torus":
+		k.knobs = [6]float32{torus.major, torus.minor, torus.stacksF, torus.slicesF, torus.rollPhi}
+	case "globe":
+		k.knobs = [6]float32{globe.latF, globe.lonF}
+	case "polyhedron":
+		k.knobs = [6]float32{poly.pF, poly.qF, poly.morphF, polyOpF, poly.kisF, poly.dimF}
+	case "chestahedron":
+		k.knobs = [6]float32{chest.formF, chest.morphF}
+	}
+	return k
 }
 
 // texture is the picture to paint and how far it has scrolled.
