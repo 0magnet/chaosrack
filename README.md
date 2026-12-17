@@ -20,7 +20,7 @@ to the analog computers at [glensstuff.com](https://glensstuff.com).
 the second drop of NumberNin6's "Four", a model a bar, audio-modulated and
 drawn by `chaosrack render` ([script](docs/video/four.sh)).
 
-- **92 models.** Flows (Lorenz, Rössler, Chua, Sprott A–S, 4-D hyper-Rössler, …),
+- **96 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
   maps (Hénon, Ikeda, Clifford, de Jong, Gumowski–Mira, Tinkerbell, Hopalong, Chirikov),
   parametric figures, an integer-sequence turtle with rigid-body physics,
   geometry and STL solids, terminals and a desktop drawn into the scene, delay
@@ -313,7 +313,7 @@ its equations. Images are captured by `uitool portraits`.
 
 ### Attractors
 
-[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation)
+[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Duffing Oscillator](#duffing-oscillator) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation)
 
 #### Rossler
 
@@ -881,6 +881,25 @@ dz/dt = −Az + y² − x
 ```
 
 `#sprottjerk` · 3-D flow
+
+#### Duffing Oscillator
+
+| Duffing Oscillator | animated |
+| --- | --- |
+| [![Duffing Oscillator](docs/img/model/duffing.jpg)](https://chaosrack.magnetosphere.net/#duffing) | [![Duffing Oscillator, animated](https://chaosrack.magnetosphere.net/docs/img/model/duffing.gif)](https://chaosrack.magnetosphere.net/#duffing) |
+
+Duffing Oscillator — Georg Duffing's 1918 oscillator with a cubic spring, driven by a periodic force: x″ + δx′ + αx + βx³ = γ cos ωt.
+With α < 0 and β > 0 it is a ball in two wells, the steel beam between two magnets of Moon and Holmes (1979), and at δ = 0.3, γ = 0.5, ω = 1.2 the forcing throws it from well to well with no pattern.
+The forcing phase θ = ωt is an angle, so the state (x, x′, θ) lives in a solid torus, and that is how it is drawn: around a ring of radius 4, at distance x from it, with height x′ and θ the way round.
+The plane through the ring's axis at θ = 0 is the textbook picture, the stroboscopic map: one point per forcing period, and the Poincaré Section model, run after this one, draws exactly that on its defaults: a folded fractal set.
+
+```
+dx/dt = y
+dy/dt = −δ·y − α·x − β·x³ + γ·cos θ
+dθ/dt = ω
+```
+
+`#duffing` · 3-D flow
 
 #### Hyper-Rössler (4D)
 
@@ -1471,6 +1490,7 @@ what is left is the cross-section of the attractor, and the sheets that are invi
 
 AXIS and POS place the plane (POS is a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size);
 DIR chooses which way through it counts.
+On the Duffing ring POS 0 is not the middle but θ = 0 itself, so the default section there is its stroboscopic map.
 One way is the default, and it is not a preference: a bounded flow that goes up through a plane has to come back down through it, so keeping both superimposes two different sections and the return map stops being a function.
 
 VIEW picks the picture — PLANE draws the crossings where they physically are, FLAT lays the section out face on in the plane's own coordinates, and MAP is the FIRST-RETURN MAP: each crossing plotted against the next one.

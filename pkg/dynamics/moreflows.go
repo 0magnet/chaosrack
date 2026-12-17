@@ -1,5 +1,7 @@
 package dynamics
 
+import "math"
+
 // More chaotic flows, from the physics, engineering, biology and economics
 // literature: each a published system at its published constants, checked to
 // be chaotic there (TestEveryDynamicalModeMeasuresChaotic), integrated by the
@@ -64,7 +66,36 @@ var (
 	WeiA        float32 = 0.35
 	JerkDT      float32 = 0.005
 	JerkA       float32 = 2.017
+
+	DuffingDT    float32 = 0.01
+	DuffingDelta float32 = 0.3
+	DuffingAlpha float32 = -1
+	DuffingBeta  float32 = 1
+	DuffingGamma float32 = 0.5
+	DuffingOmega float32 = 1.2
 )
+
+// DuffingRing is the radius of the ring the Duffing oscillator is drawn
+// around, larger than any x its knobs reach so the ring never folds.
+const DuffingRing = 4
+
+// duffingDeriv is x″ + δx′ + αx + βx³ = γ cos θ, θ′ = ω, with (x, x′, θ)
+// placed at ((R+x) cos θ, x′, (R+x) sin θ) in the solid torus it lives in.
+func duffingDeriv(px, py, pz float64) (float64, float64, float64) {
+	r := math.Hypot(px, pz)
+	if r < 1e-9 {
+		return 0, 0, 0
+	}
+	c, s := px/r, pz/r
+	x, v, w := r-DuffingRing, py, float64(DuffingOmega)
+	acc := -float64(DuffingDelta)*v - float64(DuffingAlpha)*x -
+		float64(DuffingBeta)*x*x*x + float64(DuffingGamma)*c
+	return v*c - w*pz, acc, v*s + w*px
+}
+
+// SectionThroughOrigin reports whether a flow's natural Poincaré section is
+// through the origin, as the Duffing ring's θ = 0 is the plane z = 0.
+func SectionThroughOrigin(mode string) bool { return mode == "duffing" }
 
 // MoreFlows are the systems, in the order the MODEL knob turns through them.
 var MoreFlows = []MoreFlow{
@@ -181,6 +212,16 @@ var MoreFlows = []MoreFlow{
 	}, [3]float32{-1, 0, 0}, []Param{
 		{"jerk-dt", "dt", &JerkDT, 0.005, 0.001, 0.02, 0.001},
 		{"jerk-a", "A", &JerkA, 2.017, 1.9, 2.1, 0.001},
+	}},
+	// Duffing (1918), two-welled as Moon and Holmes (1979) built it: a steel
+	// beam between two magnets, shaken, hopping from well to well.
+	{"duffing", &DuffingDT, duffingDeriv, [3]float32{DuffingRing + 1, 0, 0}, []Param{
+		{"duffing-dt", "dt", &DuffingDT, 0.01, 0.002, 0.05, 0.001},
+		{"duffing-delta", "δ", &DuffingDelta, 0.3, 0, 1, 0.01},
+		{"duffing-alpha", "α", &DuffingAlpha, -1, -2, 2, 0.01},
+		{"duffing-beta", "β", &DuffingBeta, 1, 0.1, 2, 0.01},
+		{"duffing-gamma", "γ", &DuffingGamma, 0.5, 0, 1, 0.005},
+		{"duffing-omega", "ω", &DuffingOmega, 1.2, 0.2, 2.5, 0.01},
 	}},
 }
 

@@ -535,6 +535,20 @@ dy/dt = z
 dz/dt = −Az + y² − x
 ```
 
+### Duffing Oscillator
+
+<!-- key: model.duffing -->
+Duffing Oscillator — Georg Duffing's 1918 oscillator with a cubic spring, driven by a periodic force: x″ + δx′ + αx + βx³ = γ cos ωt.
+With α < 0 and β > 0 it is a ball in two wells, the steel beam between two magnets of Moon and Holmes (1979), and at δ = 0.3, γ = 0.5, ω = 1.2 the forcing throws it from well to well with no pattern.
+The forcing phase θ = ωt is an angle, so the state (x, x′, θ) lives in a solid torus, and that is how it is drawn: around a ring of radius 4, at distance x from it, with height x′ and θ the way round.
+The plane through the ring's axis at θ = 0 is the textbook picture, the stroboscopic map: one point per forcing period, and the Poincaré Section model, run after this one, draws exactly that on its defaults: a folded fractal set.
+
+```text
+dx/dt = y
+dy/dt = −δ·y − α·x − β·x³ + γ·cos θ
+dθ/dt = ω
+```
+
 
 ### Sprott A (Nosé–Hoover oscillator)
 
@@ -854,6 +868,7 @@ what is left is the cross-section of the attractor, and the sheets that are invi
 
 AXIS and POS place the plane (POS is a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size);
 DIR chooses which way through it counts.
+On the Duffing ring POS 0 is not the middle but θ = 0 itself, so the default section there is its stroboscopic map.
 One way is the default, and it is not a preference: a bounded flow that goes up through a plane has to come back down through it, so keeping both superimposes two different sections and the return map stops being a function.
 
 VIEW picks the picture — PLANE draws the crossings where they physically are, FLAT lays the section out face on in the plane's own coordinates, and MAP is the FIRST-RETURN MAP: each crossing plotted against the next one.

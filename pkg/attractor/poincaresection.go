@@ -199,6 +199,9 @@ func (p *PoincareSection) seed(mode string, sys dynamics.FlowSys4, dt float64) {
 		}
 	}
 	mid, half := (lo+hi)/2, (hi-lo)/2
+	if dynamics.SectionThroughOrigin(mode) {
+		mid, half = 0, max(hi, -lo)
+	}
 	p.plane = analysis.NewPoincarePlane(p.normal(), mid+float64(p.posF)*half)
 	p.log.Reset(sectCap)
 }
