@@ -309,3 +309,7 @@ func float32Array(s []float32, b []byte) js.Value {
 func clip(v float32) float32 {
 	return max(-1, min(1, v))
 }
+
+// Latency is how far ahead of the audio clock the samples are made, which
+// is how much newer the rack's newest sample is than the one heard.
+func (p *Player) Latency() time.Duration { return time.Duration(lead * float64(time.Second)) }

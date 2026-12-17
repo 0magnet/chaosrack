@@ -249,3 +249,22 @@ func (f *FuncGen) SweepPosition(feeds func(i int) bool) float64 {
 	}
 	return 0
 }
+
+// Seek puts oscillator i where it would be e samples after its speaker's
+// node started: a stimulus at that point of its loop (StimLoop), a periodic
+// wave at that phase at its frequency now. The noises have no place to be
+// put and carry on. The bus seeks a generator when its node starts, so the
+// rack's signal is the one heard (Bus.Restart).
+func (f *FuncGen) Seek(i int, e int64) {
+	o := &f.osc[i]
+	sr := float64(f.sr)
+	e = max(e, 0)
+	if sig, ok := WaveStim(o.wave); ok {
+		o.stim.seek(sig, e, sr)
+		return
+	}
+	if o.wave == WaveLFSR {
+		return
+	}
+	o.phase = math.Mod(2*math.Pi*o.freq*float64(e)/sr, 2*math.Pi)
+}

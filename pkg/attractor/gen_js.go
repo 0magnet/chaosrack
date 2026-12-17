@@ -620,6 +620,9 @@ func (g *generator) ensureNode(i, w int) {
 	node.Call("connect", g.gain[i])
 	node.Call("start", at)
 	g.startedAt[i] = at
+	// The rack's signal plays it from its start on the same sample.
+	b := aud.rackBus()
+	b.Restart(i, int64(math.Round(at*float64(b.SampleRate()))))
 	g.osc[i], g.kind[i] = node, k
 }
 

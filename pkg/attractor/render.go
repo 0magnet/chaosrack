@@ -550,21 +550,11 @@ var tmark float32
 
 func renderLoop(this js.Value, args []js.Value) any {
 	if len(args) > 0 {
-		latProbe.frameBegin(args[0].Float()) // latencyprobe_js.go
-	}
-	// The rack scope is its own instrument on its own canvas: it draws
-	// every frame regardless of what the model is doing, and before the
-	// early exits below, because a scope that goes dark when the MODEL
-	// knob moves to a polyhedron is not an instrument in the rack.
-	scopeMark := timingStart()
-	drawRackScopes()
-	tpanel.budget.Scope += scopeMark.ms()
-
-	if len(args) > 0 {
 		frameNowMs = args[0].Float() // rAF timestamp (ms), used by spectrogram scroll
 		followFrame(frameNowMs)      // what the audio followers advance by
 		tpanel.frame(frameNowMs)     // the rack's own frame meter; see timing.go
 		pclock.advance(frameNowMs)   // whether the panel's readouts are written this frame
+		latProbe.frameBegin(frameNowMs)
 		// Latched here rather than at the end of the frame because renderLoop
 		// has four exits and a meter that misses the paused one would go blank
 		// exactly when someone stopped to read it. The window is thirty frames
@@ -582,9 +572,10 @@ func renderLoop(this js.Value, args []js.Value) any {
 	metersMark := timingStart()
 
 	// Fan the audio stream out for this frame BEFORE anything reads it. Every
-	// consumer below (the counter here, the backdrop and the model later) takes
-	// its own copy from the tap; draining the source twice would split it.
-	// This sits ahead of the audio-mode return below, which is a live frame too.
+	// consumer below (the scopes, the counter here, the backdrop and the model
+	// later) takes its own copy from the tap; draining the source twice would
+	// split it. This sits ahead of the audio-mode return below, which is a
+	// live frame too.
 	tap.pump()
 
 	// Refresh audio features (no-op unless audio-reactive is on); Phase 2
@@ -603,6 +594,15 @@ func renderLoop(this js.Value, args []js.Value) any {
 	genEnvTick() // Envelope module shaper (no-op unless the gen audio runs)
 	tm.tick()    // Tonematrix sequencer clock (no-op unless the module runs)
 	tpanel.budget.Meters += metersMark.ms()
+
+	// The rack scope is its own instrument on its own canvas: it draws
+	// every frame regardless of what the model is doing, and before the
+	// early exits below, because a scope that goes dark when the MODEL
+	// knob moves to a polyhedron is not an instrument in the rack. After the
+	// tap, so it draws the moment the frame shows, as the model does.
+	scopeMark := timingStart()
+	drawRackScopes()
+	tpanel.budget.Scope += scopeMark.ms()
 
 	// Powered down (the Power switch, or the manual, which draws no model):
 	// no model, but the loop goes on, because everything above is the rack's

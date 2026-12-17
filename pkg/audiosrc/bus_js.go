@@ -55,6 +55,12 @@ type Bus struct {
 	winL, winR []float32
 	modA, modB []float32
 	mrtL, mrtR []float32
+
+	// pace and hist keep the displays on the audio clock (buspace_js.go),
+	// and genRaw is each generator as made, before the solo.
+	pace   busPace
+	hist   busHistory
+	genRaw [OscCount][]float32
 }
 
 // In is a source the bus mixes.
@@ -118,15 +124,18 @@ func uses(mix *mixGains, in In) bool { return mix[0][in] != 0 || mix[1][in] != 0
 // render fills l and r, n samples of the mix, with the capture's half
 // already in b.capL and b.capR and the return's in b.retL and b.retR. The
 // generators and the model move on n samples when advance is set and only
-// if the mix has them in it: nothing else listens to that clock.
-func (b *Bus) render(l, r []float32, n int, advance bool) {
-	b.prepare(&b.Mix, n, advance)
+// if the mix has them in it: nothing else listens to that clock. It reports
+// whether the generators were made.
+func (b *Bus) render(l, r []float32, n int, advance bool) bool {
+	gens := b.prepare(&b.Mix, n, advance)
 	b.mixInto(l, r, n, &b.Mix, b.retL, b.retR, b.ReturnOn)
+	return gens
 }
 
 // prepare makes n samples of each generator and of the model, as far as mix
 // uses them: the next n when advance is set, the latest window otherwise.
-func (b *Bus) prepare(mix *mixGains, n int, advance bool) {
+// It reports whether the generators were made.
+func (b *Bus) prepare(mix *mixGains, n int, advance bool) bool {
 	gens, model := false, false
 	for i := range OscCount {
 		gens = gens || uses(mix, InGen+In(i))
@@ -140,9 +149,17 @@ func (b *Bus) prepare(mix *mixGains, n int, advance bool) {
 		}
 		if advance {
 			sr := float64(b.Gen.sr)
+			watch := b.restartPending()
+			for i := range OscCount {
+				b.genRaw[i] = grow(b.genRaw[i], n)
+			}
 			for k := range n {
+				if watch {
+					b.restartDue(b.pace.made + int64(k))
+				}
 				for i := range OscCount {
 					v := b.Gen.osc[i].step(sr)
+					b.genRaw[i][k] = float32(v)
 					if !b.Gen.Audible(i) {
 						v = 0
 					}
@@ -160,6 +177,7 @@ func (b *Bus) prepare(mix *mixGains, n int, advance bool) {
 	if model {
 		b.renderModel(n, advance)
 	}
+	return gens
 }
 
 // mixInto fills l and r with n samples of mix over the prepared sources, and
@@ -282,7 +300,8 @@ func resample(dst, src []float32, want int) {
 
 // DrainStereo is the mix since the last call: what the capture delivered,
 // the return resampled to match, and the generators and the model made to
-// match.
+// match. With neither delivering, the generators and the model are the
+// clock, made up to the sample PaceTo set once it has been called.
 func (b *Bus) DrainStereo(l, r []float32) int {
 	if len(l) != len(r) {
 		panic("audiosrc: DrainStereo requires len(l) == len(r)")
@@ -294,11 +313,14 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	if b.ReturnOn {
 		ret = ready(b.Return)
 	}
+	own := true
 	switch s := ready(b.Capture); {
 	case capOn && s != nil:
 		n = s.DrainStereo(b.capL, b.capR)
 		b.capL, b.capR = b.capL[:n], b.capR[:n]
+		own = false
 	case capOn:
+		n = b.paced(n)
 		clear(b.capL)
 		clear(b.capR)
 	case ret != nil:
@@ -307,8 +329,12 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		b.retL, b.retR = grow(b.retL, n), grow(b.retR, n)
 		n = ret.DrainStereo(b.retL, b.retR)
 		b.retL, b.retR = b.retL[:n], b.retR[:n]
-		b.render(l, r, n, true)
+		gens := b.render(l, r, n, true)
+		b.pacedMade(n, false)
+		b.keep(l, r, n, gens)
 		return n
+	default:
+		n = b.paced(n)
 	}
 	if ret != nil {
 		b.fillReturn(ret, n, true)
@@ -317,12 +343,15 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		clear(b.retL)
 		clear(b.retR)
 	}
-	b.render(l, r, n, true)
+	gens := b.render(l, r, n, true)
+	b.pacedMade(n, own)
+	b.keep(l, r, n, gens)
 	return n
 }
 
-// TimeDomainStereo is the mix's latest window: the capture's and the
-// return's, and the generators and the model made fresh.
+// TimeDomainStereo is the mix's latest window: what was drained, up to the
+// sample the frame shows, or before anything was, the capture's and the
+// return's latest and the generators and the model made fresh.
 func (b *Bus) TimeDomainStereo(l, r []float32) {
 	b.window(l, r, len(l))
 }
@@ -330,6 +359,9 @@ func (b *Bus) TimeDomainStereo(l, r []float32) {
 // window fills l and r with the latest n samples of the mix, moving nothing
 // on.
 func (b *Bus) window(l, r []float32, n int) {
+	if b.hist.newest(l[:n], r[:n]) {
+		return
+	}
 	b.capL, b.capR = grow(b.capL, n), grow(b.capR, n)
 	if s := ready(b.Capture); s != nil && b.captureOn() {
 		s.TimeDomainStereo(b.capL, b.capR)
@@ -377,7 +409,9 @@ type BusWindow struct {
 }
 
 // Window is the latest n samples of the mix and of the capture, moving
-// nothing on: the capture's and the return's latest windows, each generator
+// nothing on: what was drained up to the sample the frame shows, as
+// TimeDomainStereo has it, and the capture's latest window. Before anything
+// was drained, the return's latest window, each generator
 // drawn from its shadow (FuncGen.RenderOsc) and the model's latest stretch.
 // The slices are the bus's own, rewritten by the next call.
 func (b *Bus) Window(n int) BusWindow {
@@ -385,8 +419,12 @@ func (b *Bus) Window(n int) BusWindow {
 	b.window(b.winL, b.winR, n)
 	// The capture is drawn even when the mix leaves it out: a scope on CAP
 	// L is a probe on the input, wherever the Mixer sends it.
-	if s := ready(b.Capture); s != nil && !b.captureOn() {
+	b.capL, b.capR = grow(b.capL, n), grow(b.capR, n)
+	if s := ready(b.Capture); s != nil {
 		s.TimeDomainStereo(b.capL, b.capR)
+	} else {
+		clear(b.capL)
+		clear(b.capR)
 	}
 	return BusWindow{L: b.winL, R: b.winR, CapL: b.capL, CapR: b.capR}
 }

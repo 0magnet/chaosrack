@@ -402,3 +402,17 @@ func (t *TestSource) FillMono(dst []float32) {
 
 // SweepPosition reports how far through one pass of the log sweep it is, 0..1.
 func (t *TestSource) SweepPosition() float64 { return t.g.SweepPosition() }
+
+// seek puts the stimulus sig e samples into its loop at rate sr, as a fresh
+// generator would be after e samples: the sweep and the pulse, which loop on
+// their own period. The noises carry on.
+func (g *testGen) seek(sig TestSignal, e int64, sr float64) {
+	switch sig {
+	case TestSweep:
+		n := math.Round(sweepSeconds * sr)
+		g.sweep = math.Mod(float64(e), n) / n
+	case TestPolarity:
+		n := math.Round(sr / polarityHz)
+		g.pol = math.Mod(float64(e), n) / n
+	}
+}

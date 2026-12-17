@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/jfreymuth/pulse"
 )
@@ -138,3 +139,7 @@ func (p *Player) reader() func(buf []float32) (int, error) {
 func clip(v float32) float32 {
 	return max(-1, min(1, v))
 }
+
+// Latency is how far ahead of the speakers the stream is filled, which is
+// how much newer the rack's newest sample is than the one heard.
+func (p *Player) Latency() time.Duration { return time.Duration(latency * float64(time.Second)) }

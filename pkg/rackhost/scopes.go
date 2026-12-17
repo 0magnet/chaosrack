@@ -119,6 +119,7 @@ func (r *Rack) scopeUIOf(n int) scopeUI {
 // scopeFeed fills dst with what input in carries, newest sample last: as much
 // of it as there is, the rest silence. Called with the sound's lock held.
 func (s *sound) scopeFeed(t *scopeTube, in int, dst []float32) {
+	s.leadSet()
 	clear(dst)
 	right := func(src []float32) { copy(dst[len(dst)-min(len(src), len(dst)):], src[max(len(src)-len(dst), 0):]) }
 	switch {

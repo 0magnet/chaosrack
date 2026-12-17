@@ -53,6 +53,9 @@ type rackBus struct {
 	// made counts every sample the bus has made, so a reader can take only
 	// what is new since it last read (since).
 	made int
+	// lead is how many of the newest samples the speakers have not played
+	// yet (sound.leadSet): what is read ends at the one heard now.
+	lead int
 }
 
 // on reports whether anything is in the mix.
@@ -94,30 +97,33 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 	b.made++
 }
 
-// since is the samples made after the first from of them, oldest first, or
-// the newest the ring still holds, and the count to read from next time.
+// since is the samples made after the first from of them, up to the one
+// heard now, oldest first, or the newest the ring still holds, and the
+// count to read from next time.
 func (b *rackBus) since(from int) (l, r []float32, next int) {
-	l, r = b.window(max(b.made-from, 0))
-	return l, r, b.made
+	end := b.made - b.lead
+	l, r = b.window(max(end-from, 0))
+	return l, r, end
 }
 
-// window is the newest n samples of each side, oldest first, or as many as
-// there are.
+// window is the n samples of each side up to the one heard now, oldest
+// first, or as many as there are.
 func (b *rackBus) window(n int) (l, r []float32) {
-	return newestOf(b.ring, b.at, min(n, b.n))
+	return newestOf(b.ring, b.at-b.lead, min(n, b.n-b.lead))
 }
 
-// capWindow is the newest n samples of the capture as it came in, or as
-// many as there are.
+// capWindow is the n samples of the capture as it came in up to the one
+// heard now, or as many as there are.
 func (b *rackBus) capWindow(n int) (l, r []float32) {
-	return newestOf(b.capRing, b.at, min(n, b.n))
+	return newestOf(b.capRing, b.at-b.lead, min(n, b.n-b.lead))
 }
 
 // newestOf is the n samples before at in ring, oldest first.
 func newestOf(ring [2][]float32, at, n int) (l, r []float32) {
+	n = max(n, 0)
 	l, r = make([]float32, n), make([]float32, n)
 	for k := range n {
-		i := (at - n + k + busRing) % busRing
+		i := ((at-n+k)%busRing + busRing) % busRing
 		l[k], r[k] = ring[0][i], ring[1][i]
 	}
 	return l, r
@@ -374,6 +380,7 @@ func cube(e float64) [][3]float64 {
 func (s *sound) window(n int) (l, r []float32) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.leadSet()
 	return s.rack.window(n)
 }
 
@@ -381,6 +388,7 @@ func (s *sound) window(n int) (l, r []float32) {
 func (s *sound) since(from int) (l, r []float32, next int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.leadSet()
 	return s.rack.since(from)
 }
 
@@ -429,4 +437,21 @@ func (s *sound) sweepPos() float64 {
 	return s.fg.SweepPosition(func(i int) bool {
 		return s.level[i] > 0 && (s.rack.gain[0][i] != 0 || s.rack.gain[1][i] != 0)
 	})
+}
+
+// leadSet works out how many of the rack's newest samples the speakers have
+// not played yet, while they play: what their player keeps ahead of them,
+// less what it has played since it last asked for more. A display then
+// reads up to the sample heard, not the newest made. Called with s.mu held.
+func (s *sound) leadSet() {
+	s.rack.lead = 0
+	sp, ok := s.speaker.(interface{ Latency() time.Duration })
+	if !ok || !s.told {
+		return
+	}
+	played := s.now().Sub(s.filled)
+	if played > speakersIdleAfter {
+		return
+	}
+	s.rack.lead = min(max(int((sp.Latency()-played).Seconds()*sampleRate), 0), busRing/4)
 }

@@ -2,7 +2,11 @@
 
 package attractor
 
-import "github.com/0magnet/chaosrack/pkg/audiosrc"
+import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
+)
 
 // audioTap is the audio fan-out: the ring every consumer reads from and the
 // source that fills it.
@@ -51,6 +55,9 @@ type audioTap struct {
 	scratchR []float32
 	src      audiosrc.Source // source the cursors below are relative to
 	upstream tapUpstreamKind
+	// back is how many of the newest samples the frame does not show yet: the
+	// capture's or the return's lead over the sound heard (pace).
+	back int
 }
 
 var tap audioTap
@@ -130,6 +137,9 @@ func (a *audioTap) pump() {
 		// taking the stream over — arrives at this comparison.
 		emb.armAutoMeasure()
 	}
+	if b, ok := src.(*audiosrc.Bus); ok {
+		a.pace(b)
+	}
 	if !src.Ready() {
 		return
 	}
@@ -166,7 +176,8 @@ func (a *audioTap) pump() {
 	}
 }
 
-// tapRead copies the samples written since *cursor into dst (oldest first),
+// tapRead copies the samples written since *cursor, up to the one the frame
+// shows (head), into dst (oldest first),
 // advances *cursor by the number copied, and returns that count. A cursor that
 // has fallen further behind than the ring holds is fast-forwarded to the oldest
 // sample still present, matching what ring.drain does with a stale reader.
@@ -198,7 +209,7 @@ func (a *audioTap) readChan(cursor *int, dst []float32, c tapChan) int {
 	if a.w-*cursor > size {
 		*cursor = a.w - size
 	}
-	n := min(a.w-*cursor, len(dst))
+	n := min(max(a.head()-*cursor, 0), len(dst))
 	for i := range n {
 		j := (*cursor + i) % size
 		dst[i] = tapFold(c, a.ringL[j], a.ringR[j])
@@ -223,7 +234,7 @@ func (a *audioTap) readStereo(cursor *int, l, r []float32) int {
 	if a.w-*cursor > size {
 		*cursor = a.w - size
 	}
-	n := min(a.w-*cursor, len(l))
+	n := min(max(a.head()-*cursor, 0), len(l))
 	for i := range n {
 		j := (*cursor + i) % size
 		l[i] = a.ringL[j]
@@ -248,3 +259,26 @@ var (
 	counterCursor = tapUnjoined
 	rpCursor      = tapUnjoined
 )
+
+// pace puts the bus on the clock of the sound heard as this frame shows
+// (frameAudioAt, audiosrc.Bus.PaceTo): with nothing in the mix bringing a
+// clock, the generators and the model are made up to that sample; with the
+// capture or the return bringing one, its samples newer than that one are
+// held back, here and in the bus's window. With no audio running there is
+// nothing heard, and the page's own clock paces the generators.
+func (a *audioTap) pace(b *audiosrc.Bus) {
+	sr := float64(b.SampleRate())
+	at, now, heard := frameAudioAt(frameNowMs)
+	if !heard {
+		at = (frameNowMs + tpanel.recent.Vsync()) / 1000
+	}
+	b.PaceTo(int64(math.Round(at * sr)))
+	a.back = 0
+	if heard && !b.OwnClock() {
+		a.back = min(max(int(math.Round((now-at)*sr)), 0), tapRingSize/4)
+	}
+	b.ShownBack(a.back)
+}
+
+// head is the newest sample the frame shows.
+func (a *audioTap) head() int { return a.w - a.back }

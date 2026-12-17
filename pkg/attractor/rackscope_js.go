@@ -534,6 +534,7 @@ func wireScopeRange(id string, set func(float64)) {
 // source draw the same signal, and reading it does not move the rack's
 // signal on.
 var scopeBus struct {
+	bus   *audiosrc.Bus
 	win   audiosrc.BusWindow
 	sr    int          // the rate the scopes sweep at
 	model [3][]float32 // the model's outputs, for a scope probing one
@@ -545,6 +546,7 @@ func drawRackScopes() {
 	// plain visit asked for the microphone on its first frame. A scope reads
 	// the capture once something asked for it, its own CAP input among them.
 	b := aud.activeAudioSource().(*audiosrc.Bus)
+	scopeBus.bus = b
 	scopeBus.sr = b.SampleRate()
 	need := 0
 	for _, ra := range rscopes {
@@ -663,7 +665,11 @@ func (ra *rackScope) drawScopeTrace(w, h float64) {
 	if start < 0 {
 		start = 0
 	}
-	latProbe.saw(scopeProbeNames[ra.n], vert[start:start+span], sr)
+	// Timed on what the scope holds, newest last: which span it then draws
+	// is its trigger's choice, or a free run's strobe.
+	if in := ra.ui.in[0]; in <= scopeInRackR || in == scopeInGen1 { // where the probe's pulse is
+		latProbe.saw(scopeProbeNames[ra.n], vert, sr)
+	}
 
 	px := w / float64(scope.DivX)
 	py := h / float64(scope.DivY)
@@ -783,8 +789,11 @@ func (ra *rackScope) feed(in int, dst []float32) bool {
 		copy(dst, w[len(w)-len(dst):])
 	case in >= scopeInGen1 && in < scopeInGen1+audiosrc.OscCount:
 		// A probe on the generator's own output: nothing while its knob
-		// is at OFF, whatever it was last playing.
-		aud.fg().RenderOsc(in-scopeInGen1, dst)
+		// is at OFF, whatever it was last playing. As it went into the
+		// rack's signal, up to the moment the frame shows, while it does.
+		if !scopeBus.bus.GenWindow(in-scopeInGen1, dst) {
+			aud.fg().RenderOsc(in-scopeInGen1, dst)
+		}
 	default:
 		// A probe on Model Out's output, as on a generator's: the scopes'
 		// copy of the model, the same window every scope on it draws.
