@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"math"
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/recurrence"
@@ -190,6 +191,10 @@ func (r *Recurrence) embedDim() int {
 // rpWindow converts the WIN knob into a sample count and the stride that fits
 // it into rpN columns. Split out so it can be tested on its own, as
 // takensWindow is: it decides what the picture is OF.
+// rpSilence is the peak below which the audio window counts as silence, about
+// -80 dBFS.
+const rpSilence = 1e-4
+
 func rpWindow(winMS float32, sampleRate int) (span, stride int) {
 	if sampleRate <= 0 {
 		sampleRate = 24000
@@ -271,6 +276,16 @@ func (r *Recurrence) FromAudio(ring []float32, w, sr int, tauKnob float32) bool 
 			}
 			r.vec[i*dim+c] = float64(sum) * inv
 		}
+	}
+	// Silence recurs everywhere, and drew as a solid white square: no signal
+	// is drawn as no recurrence at all.
+	peak := 0.0
+	for _, v := range r.vec[:rpN*dim] {
+		peak = max(peak, math.Abs(v))
+	}
+	if peak < rpSilence {
+		clear(r.mat)
+		return true
 	}
 	recurrence.MatrixVec(r.vec[:rpN*dim], dim, float64(r.eps)*recurrence.VectorScale(dim), r.mat)
 	return true
