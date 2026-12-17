@@ -88,6 +88,9 @@ func (b *BifSweep) Fill(flow string, pidx int, value *float32, lo, hi float32, c
 // frame the diagram by.
 func (b *BifSweep) Started() bool { return b.nextCol >= bifCols/4 }
 
+// Done reports whether the whole sweep is done.
+func (b *BifSweep) Done() bool { return b.nextCol >= bifCols }
+
 // Points hands put the diagram's points, at most n of them, on the page's
 // plane: the parameter across ±20, the maxima up ±12 over the range found so
 // far, and the fraction across, which the gradient follows. It reports how

@@ -33,6 +33,7 @@ type bifurcation struct {
 	lastFlowMode string // most recent mode with a registered flow
 	paramIdx     int    // index into attractorParams[lastFlowMode]; -1 = auto
 	fitDone      bool
+	fitWhole     bool // framed again once the sweep is whole
 
 	// DRIVE: false sweeps the parameter, true points a cursor at it from the
 	// live audio envelope. Not a paramDef because it is not a quantity — it
@@ -99,7 +100,7 @@ func (b *bifurcation) generateBifurcation() {
 		return
 	}
 	if b.sig != b.lastFlowMode+"|"+strconv.Itoa(pidx) {
-		b.fitDone = false // a new diagram is framed anew
+		b.fitDone, b.fitWhole = false, false // a new diagram is framed anew
 	}
 	if !b.Fill(b.lastFlowMode, pidx, p.Value, p.Min, p.Max, 3) {
 		return
@@ -124,6 +125,12 @@ func (b *bifurcation) generateBifurcation() {
 	b.drawCursor(p)
 	if !b.fitDone && b.Started() {
 		b.fitDone = true
+		view.autoFitCamera()
+	}
+	// Framed on its first quarter, the diagram ran off to the right as it grew:
+	// the whole sweep is framed again when it is done.
+	if !b.fitWhole && b.Done() {
+		b.fitWhole = true
 		view.autoFitCamera()
 	}
 }
