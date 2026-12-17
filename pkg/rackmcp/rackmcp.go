@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"math"
 	"net"
 	"net/http"
 	"slices"
@@ -221,7 +222,7 @@ func controlOf(c racktui.Control) Control {
 	case c.IsText:
 		k = "text"
 	}
-	out := Control{ID: c.ID, Label: c.Label, Module: c.Module, Kind: k, Value: c.Value, Options: c.Options}
+	out := Control{ID: c.ID, Label: c.Label, Module: c.Module, Kind: k, Value: valueAtStep(c), Options: c.Options}
 	if k == "dial" {
 		out.Min, out.Max, out.Step = c.Min, c.Max, c.Step
 	}
@@ -241,7 +242,7 @@ type ControlValue struct {
 
 func (p player) controlGet(_ context.Context, _ *mcp.CallToolRequest, in ControlID) (*mcp.CallToolResult, ControlValue, error) {
 	c, err := p.control(in.ID)
-	return nil, ControlValue{ID: c.ID, Value: c.Value}, err
+	return nil, ControlValue{ID: c.ID, Value: valueAtStep(c)}, err
 }
 
 // ControlSetting is control_set's input.
@@ -259,7 +260,7 @@ func (p player) controlSet(_ context.Context, _ *mcp.CallToolRequest, in Control
 		return nil, ControlValue{}, err
 	}
 	c, err := p.control(in.ID)
-	return nil, ControlValue{ID: c.ID, Value: c.Value}, err
+	return nil, ControlValue{ID: c.ID, Value: valueAtStep(c)}, err
 }
 
 func valueText(v any) (string, error) {
@@ -499,4 +500,30 @@ func AttachURL(attach string) string {
 		attach = "127.0.0.1" + attach
 	}
 	return "http://" + attach + "/mcp"
+}
+
+// valueAtStep is a dial's value to its step's decimals, so float noise in how
+// it was written (turtle-spin read 0.999999999999996) does not reach the
+// answer: as many decimals as the step has, trailing zeros dropped. Any
+// other control's value, or one that is not a number, is as it is.
+func valueAtStep(c racktui.Control) string {
+	if c.IsSelect || c.IsSwitch || c.IsText || c.Step <= 0 {
+		return c.Value
+	}
+	v, err := strconv.ParseFloat(c.Value, 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+		return c.Value
+	}
+	dec := 0
+	for s := c.Step; dec < 9 && math.Abs(s-math.Round(s)) > 1e-9*math.Max(1, s); s *= 10 {
+		dec++
+	}
+	out := strconv.FormatFloat(v, 'f', dec, 64)
+	if dec > 0 {
+		out = strings.TrimRight(strings.TrimRight(out, "0"), ".")
+	}
+	if out == "-0" {
+		out = "0"
+	}
+	return out
 }
