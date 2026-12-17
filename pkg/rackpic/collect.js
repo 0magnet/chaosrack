@@ -604,14 +604,29 @@
   }
 
   // crop is the part of the scene a w x h window of pixels shape times as
-  // tall as wide shows: the middle of it, cut to the window's shape.
+  // tall as wide shows: the middle of the stage, the part of the window the
+  // docked panel leaves uncovered and the model is fitted to (the page's
+  // stage_js.go, globalThis.__chaosStage), cut to the window's shape. The
+  // whole canvas when there is no stage.
   function crop(c, w, h, shape) {
-    var want = (w / (h * (shape || 1))), have = c.width / c.height;
-    var sx = 0, sy = 0, sw = c.width, sh = c.height;
-    if (have > want) { sw = c.height * want; sx = (c.width - sw) / 2; }
-    else { sh = c.width / want; sy = (c.height - sh) / 2; }
+    var st = globalThis.__chaosStage || [0, 0, 1, 1];
+    var ax = st[0] * c.width, ay = st[1] * c.height;
+    var aw = (st[2] - st[0]) * c.width, ah = (st[3] - st[1]) * c.height;
+    if (!(aw > 1 && ah > 1)) { ax = 0; ay = 0; aw = c.width; ah = c.height; }
+    var want = (w / (h * (shape || 1))), have = aw / ah;
+    var sx = ax, sy = ay, sw = aw, sh = ah;
+    if (have > want) { sw = ah * want; sx = ax + (aw - sw) / 2; }
+    else { sh = aw / want; sy = ay + (ah - sh) / 2; }
     return [sx, sy, sw, sh];
   }
+
+  // sceneBox is crop's box for the scene now, as four numbers, for a snap
+  // taken on the GPU (the page's observe_js.go).
+  R.sceneBox = function (w, h, shape) {
+    var c = document.getElementById("gocanvas");
+    if (!c || !c.width || !c.height) return "";
+    return crop(c, w, h, shape).join(" ");
+  };
 
   // The scene is read back off the page's thread. getImageData on a canvas
   // WebGL draws waits for the GPU to finish the frame — 10 to 17 ms of the
@@ -660,7 +675,7 @@
     var c = document.getElementById("gocanvas");
     if (!c || !c.width || !c.height) return JSON.stringify({ err: "the page has no scene" });
     w = Math.max(1, Math.min(2048, w | 0)); h = Math.max(1, Math.min(2048, h | 0));
-    var k = crop(c, w, h, shape), key = [w, h, shape, c.width, c.height].join(" ");
+    var k = crop(c, w, h, shape), key = [w, h, shape, c.width, c.height].concat(k).join(" ");
     if (fresh) return JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" });
     var had = later.key === key ? later.json : "";
     laterStart(c, k, w, h, key);

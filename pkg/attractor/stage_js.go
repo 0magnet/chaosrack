@@ -53,6 +53,8 @@ func measureStage() {
 		return
 	}
 	stage.x0, stage.y0, stage.x1, stage.y1 = x0, y0, x1, y1
+	// For the picture script's screenshots and snaps (pkg/rackpic collect.js).
+	js.Global().Set("__chaosStage", []any{x0, y0, x1, y1})
 	if gpu.ready {
 		setupMatrices()
 	}
