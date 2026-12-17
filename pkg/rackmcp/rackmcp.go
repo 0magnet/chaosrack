@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -67,7 +68,7 @@ func ServerNew(r Rack) *mcp.Server {
 	p := player{r: r, heard: &noteHeard{}}
 	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List every model the rack can draw, with its label and group, and the one chosen now."}, p.modelsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "model_set", Description: "Choose the model the rack draws, by its name from models_list."}, p.modelSet)
-	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it. Of the model bank, only the chosen model's parameters are listed unless all is true."}, p.controlsList)
+	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it, or the name of the model a parameter belongs to. Of the model bank, only the chosen model's parameters are listed unless all is true."}, p.controlsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Like opening the link, every control the link does not carry goes back to its default, such as the Mixer's pins on the page; merge sets only the link's keys. Says which keys were taken, which were skipped and which controls were reset."}, p.linkLoad)
@@ -214,7 +215,7 @@ func (p player) controlsList(_ context.Context, _ *mcp.CallToolRequest, in Contr
 		if others[c.ID] {
 			continue
 		}
-		if f != "" && !strings.Contains(strings.ToLower(c.ID+"\x00"+c.Label+"\x00"+c.Module), f) {
+		if f != "" && !strings.Contains(strings.ToLower(c.ID+"\x00"+c.Label+"\x00"+c.Module+"\x00"+paramOwners()[c.ID]), f) {
 			continue
 		}
 		out.Controls = append(out.Controls, controlOf(c))
@@ -597,3 +598,18 @@ func valueAtStep(c racktui.Control) string {
 	}
 	return out
 }
+
+// paramOwners is, by parameter id, the keys and names of the models it
+// belongs to, so a filter on a model's name lists all of its knobs:
+// rabinovich's are rab-alpha, rab-gamma and rab-dt.
+var paramOwners = sync.OnceValue(func() map[string]string {
+	out := map[string]string{}
+	for _, g := range attractor.Catalog() {
+		for _, m := range g.Models {
+			for _, pr := range attractor.ModelParams(m.Key) {
+				out[pr.ID] += "\x00" + m.Key + "\x00" + m.Label
+			}
+		}
+	}
+	return out
+})

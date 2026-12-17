@@ -86,3 +86,13 @@ func TestControlsListIsTheChosenModelsKnobs(t *testing.T) {
 		t.Error("all does not list the Rössler's dt")
 	}
 }
+
+// A filter on a model's name lists its knobs, whatever their ids begin with.
+func TestControlsListFiltersByTheModelsName(t *testing.T) {
+	ids := controlIDs(t, map[string]any{"filter": "rabinovich", "all": true})
+	for _, id := range []string{"rab-alpha", "rab-gamma"} {
+		if _, ok := ids[id]; !ok {
+			t.Errorf("filter rabinovich leaves out %s", id)
+		}
+	}
+}
