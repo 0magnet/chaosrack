@@ -34,6 +34,7 @@ type shaderView struct {
 	bundled map[string]*shader.Program
 	shown   *shader.Program      // the program the knobs were last put at the defaults of
 	pointer shader.Pointer       // the mouse on the scene while the shader is the model
+	model   string               // the model the feedback was drawn under (FeedbackClear)
 	live    attractor.ShaderLive // its controls' motion and its script.js
 	// notice says once what a newly loaded shader does without, on the
 	// status line until noticeUntil.
@@ -157,6 +158,8 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 		}
 	}
 	v.frame = f
+	fresh := v.model != "" && v.model != key
+	v.model = key
 	v.mu.Lock()
 	err := v.failed
 	v.mu.Unlock()
@@ -167,8 +170,9 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	}
 	return &sceneframe.Shader{
 		Program: p, Frame: f, Fade: r.shaderKnob("shader-mix", 1),
-		Camera:   r.camFrame(),
-		SkinOnly: key != "shader" && !behind,
+		Camera:        r.camFrame(),
+		SkinOnly:      key != "shader" && !behind,
+		FeedbackClear: fresh,
 		Failed: func(err error) {
 			v.mu.Lock()
 			v.failed = err

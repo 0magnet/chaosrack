@@ -606,6 +606,9 @@ func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, out *targ
 	if l.shader.Program() != s.Program {
 		return false
 	}
+	if s.FeedbackClear {
+		l.shader.FeedbackClear()
+	}
 	if err := l.shader.Draw(&s.Frame, nil, sz.X, sz.Y, s.Fade); err != nil {
 		tell(err)
 		return false

@@ -120,6 +120,9 @@ type Shader struct {
 	// SkinOnly is set where the shader is only SKIN's, on the cells' Skin, and
 	// not drawn behind them.
 	SkinOnly bool
+	// FeedbackClear blackens what the shader kept from earlier frames before
+	// this one: the model changed, and its picture is not the new one's.
+	FeedbackClear bool
 }
 
 // ModelPersist is model persistence (pkg/linedraw Ring): lines kept in the

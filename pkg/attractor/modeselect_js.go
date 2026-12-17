@@ -183,6 +183,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 	// re-measured. Following the mode's colormap alone (now followModelColors) asked
 	// before the batch began, and paid a full pass on every change to the
 	// spectrogram.
+	modelSwitchClear()
 	owed.modelChange = true
 	owed.withDeferredLayout(run.selectedMode, func() {
 		// Which row is the instrument, before anything rebuilds: the readouts
@@ -274,4 +275,18 @@ func onModeChange(this js.Value, args []js.Value) any {
 	// mode's generate has not drawn yet, which is every audio mode.
 	perma.syncPermalinkNow() // reflect the new mode in the URL immediately
 	return nil
+}
+
+// modelSwitchClear blackens what a model leaves behind it: the kept lines
+// of PERSIST M, the screen PERSIST + keeps, and the shader's feedback that
+// SKIN or the backdrop draws from. Each kept the last model's picture, so
+// Fourier Text's letters stayed on a shader-skinned cube.
+func modelSwitchClear() {
+	mpersist.ring.Clear()
+	mpersist.core.Reset()
+	mpersist.on = false
+	if gpu.ready {
+		glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
+	}
+	shd.feedbackClear()
 }

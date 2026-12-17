@@ -692,3 +692,17 @@ func (m *shaderModel) pointerKnobs() {
 		setParamSlider(ShaderKnobs[ky], y)
 	}
 }
+
+// feedbackClear blackens the shader's kept frames and its SKIN picture.
+func (m *shaderModel) feedbackClear() {
+	if m.drawer == nil {
+		return
+	}
+	m.gl.Begin()
+	defer m.gl.End()
+	m.drawer.FeedbackClear()
+	if m.skinFB != nil {
+		m.gl.DrawInto(m.skinFB, m.skinSide, m.skinSide)
+		m.gl.Clear()
+	}
+}

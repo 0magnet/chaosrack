@@ -524,3 +524,23 @@ func (d *Drawer) bufferEnsure(b *buffer, size image.Point) error {
 // its short side, kept between 256 and 1024 pixels, so a cube's face shows
 // the whole frame unstretched.
 func SkinSide(w, h int) int { return min(max(min(w, h), 256), 1024) }
+
+// FeedbackClear blackens every buffer the Drawer keeps from frame to frame,
+// its persistent passes and the frames it fades from, so a new picture does
+// not start on the last one's.
+func (d *Drawer) FeedbackClear() {
+	for _, b := range d.bufs {
+		for i := range b.t {
+			if b.t[i].fb != nil {
+				d.gl.DrawInto(b.t[i].fb, b.t[i].size.X, b.t[i].size.Y)
+				d.gl.Clear()
+			}
+		}
+	}
+	for i := range d.final {
+		if d.final[i].fb != nil {
+			d.gl.DrawInto(d.final[i].fb, d.final[i].size.X, d.final[i].size.Y)
+			d.gl.Clear()
+		}
+	}
+}
