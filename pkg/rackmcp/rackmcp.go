@@ -62,14 +62,14 @@ func ServerNew(r Rack) *mcp.Server {
 			"model_set chooses what is drawn; scene_screenshot shows it. " +
 			"notes_play, midi_play and drum_hit play music on the Keys and the Drums.",
 	})
-	p := player{r: r}
+	p := player{r: r, heard: &noteHeard{}}
 	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List every model the rack can draw, with its label and group, and the one chosen now."}, p.modelsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "model_set", Description: "Choose the model the rack draws, by its name from models_list."}, p.modelSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it."}, p.controlsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Like opening the link, every control the link does not carry goes back to its default, such as the Mixer's pins on the page; merge sets only the link's keys. Says which keys were taken, which were skipped and which controls were reset."}, p.linkLoad)
-	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given)."}, p.sceneScreenshot)
+	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given). Right after notes_play it waits, up to 2 s, until the first note sent is heard."}, p.sceneScreenshot)
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, the camera's brightness, motion and where it moved, " +
 		"and its recent frames: frame/ms_mean and frame/ms_max in ms, and frame/dropped, the vsyncs they missed."}, p.measuresRead)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
@@ -101,7 +101,10 @@ func manualPage(_ context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResou
 }
 
 // player carries out the tools on a rack.
-type player struct{ r Rack }
+type player struct {
+	r     Rack
+	heard *noteHeard
+}
 
 // None is a tool's input that takes nothing.
 type None struct{}
@@ -308,7 +311,8 @@ type ShotSize struct {
 	Height int `json:"height,omitempty" jsonschema:"pixels down, 540 unless given, at most 2160"`
 }
 
-func (p player) sceneScreenshot(_ context.Context, _ *mcp.CallToolRequest, in ShotSize) (*mcp.CallToolResult, any, error) {
+func (p player) sceneScreenshot(ctx context.Context, _ *mcp.CallToolRequest, in ShotSize) (*mcp.CallToolResult, any, error) {
+	p.heard.wait(ctx)
 	w, h := in.Width, in.Height
 	if w <= 0 {
 		w = shotWidthDefault

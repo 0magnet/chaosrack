@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"sync"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -148,9 +150,11 @@ func (p player) notesPlay(_ context.Context, _ *mcp.CallToolRequest, a NotesPlay
 	if err != nil {
 		return nil, NotesPlayed{}, err
 	}
+	sent := time.Now()
 	if err := m.NotesPlay(notes); err != nil {
 		return nil, NotesPlayed{}, err
 	}
+	p.heard.set(sent, notes)
 	return nil, NotesPlayed{Notes: len(notes), Seconds: end}, nil
 }
 
@@ -248,3 +252,46 @@ func (p PageRack) MIDIStop() error { return p.Link.MIDIStop() }
 
 // DrumHit strikes a drum on the page's Drums.
 func (p PageRack) DrumHit(note, vel int) error { return p.Link.DrumHit(note, vel) }
+
+// noteHeardAfter is how long after its start a note sent is on screen: the
+// page's lead on the audio clock (playerStartAhead), its output latency and
+// a frame or two.
+const noteHeardAfter = 150 * time.Millisecond
+
+// noteHeardWaitMost is the longest a screenshot waits for a note.
+const noteHeardWaitMost = 2 * time.Second
+
+// noteHeard is when the first of the notes sent last is heard, so that a
+// screenshot taken right after notes_play shows it rather than the frame
+// before it.
+type noteHeard struct {
+	mu sync.Mutex
+	at time.Time
+}
+
+func (h *noteHeard) set(sent time.Time, notes []notesched.Note) {
+	first := notes[0].Start
+	for _, n := range notes {
+		first = min(first, n.Start)
+	}
+	h.mu.Lock()
+	h.at = sent.Add(time.Duration(first*float64(time.Second)) + noteHeardAfter)
+	h.mu.Unlock()
+}
+
+// wait waits until that note is heard, at most noteHeardWaitMost.
+func (h *noteHeard) wait(ctx context.Context) {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	d := min(time.Until(h.at), noteHeardWaitMost)
+	h.mu.Unlock()
+	if d <= 0 {
+		return
+	}
+	select {
+	case <-time.After(d):
+	case <-ctx.Done():
+	}
+}
