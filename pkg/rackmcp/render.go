@@ -22,7 +22,7 @@ import (
 type OfflineRack interface {
 	Set(id, value string) error
 	SelectModel(key string) error
-	LinkLoad(link string) (applied, skipped []string, err error)
+	LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error)
 	Route(id, spec string) error
 	SeedSet(seed uint64)
 	NotesPlay(notes []notesched.Note) error
@@ -123,7 +123,7 @@ func Render(ctx context.Context, a PassageArgs, framesDef int) (Rendered, error)
 	}
 	o.SeedSet(a.Seed)
 	if a.Link != "" {
-		if _, _, err := o.LinkLoad(a.Link); err != nil {
+		if _, _, _, err := o.LinkLoad(a.Link, false); err != nil {
 			return Rendered{}, fmt.Errorf("link: %w", err)
 		}
 	}

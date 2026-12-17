@@ -14,7 +14,7 @@ import (
 func TestLinkLoadSetsWhatTheLinkCarries(t *testing.T) {
 	r := newRack(t)
 	set(t, r, "persist-fade", "45")
-	applied, skipped, err := r.LinkLoad("https://chaosrack.magnetosphere.net/#torus&z=12&zz=3&rot=10,20,30")
+	applied, skipped, _, err := r.LinkLoad("https://chaosrack.magnetosphere.net/#torus&z=12&zz=3&rot=10,20,30", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestLinkLoadSetsWhatTheLinkCarries(t *testing.T) {
 	if !slices.Contains(applied, "z=12") || !slices.Contains(applied, "rot=10,20,30") || len(skipped) != 1 {
 		t.Errorf("applied %q, skipped %q", applied, skipped)
 	}
-	if _, skipped, err := r.LinkLoad("#lorenz&m.r=st~1,1,1,1,1,1,1,1~0.5&m.nope=st~1~0.5"); err != nil || len(skipped) != 1 {
+	if _, skipped, _, err := r.LinkLoad("#lorenz&m.r=st~1,1,1,1,1,1,1,1~0.5&m.nope=st~1~0.5", false); err != nil || len(skipped) != 1 {
 		t.Errorf("a link's routes: skipped %q: %v", skipped, err)
 	}
 	r.mu.Lock()
@@ -39,7 +39,7 @@ func TestLinkLoadSetsWhatTheLinkCarries(t *testing.T) {
 	if route.channel == "" || route.level != 0.5 {
 		t.Errorf("m.r routed lorenz-r as %+v", route)
 	}
-	if _, _, err := r.LinkLoad("#no-such-model"); err == nil {
+	if _, _, _, err := r.LinkLoad("#no-such-model", false); err == nil {
 		t.Error("a link to no model loaded")
 	}
 }
@@ -71,5 +71,24 @@ func TestRecordStopReportsTheFile(t *testing.T) {
 	}
 	if _, err := r.RecordStop(ctx); err == nil {
 		t.Error("a take stopped with none running")
+	}
+}
+
+// Without merge the load says what it put back; with it, the rest stays.
+func TestLinkLoadMergeKeepsWhatTheLinkDoesNotCarry(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "persist-fade", "45")
+	_, _, reset, err := r.LinkLoad("#torus&z=12", true)
+	if err != nil || len(reset) != 0 {
+		t.Fatalf("merge reset %q: %v", reset, err)
+	}
+	if v := r.value("persist-fade"); v != "45" {
+		t.Errorf("merge moved persist-fade to %q", v)
+	}
+	if v := r.value("camera-zoom"); v != "12" {
+		t.Errorf("merge left camera-zoom at %q", v)
+	}
+	if _, _, reset, err = r.LinkLoad("#torus&z=10", false); err != nil || !slices.Contains(reset, "persist-fade") || slices.Contains(reset, "camera-zoom") {
+		t.Errorf("reset %q: %v", reset, err)
 	}
 }

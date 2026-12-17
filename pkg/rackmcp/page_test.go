@@ -96,11 +96,11 @@ func (f *playPage) Measures() map[string]float64 {
 
 func (f *playPage) ModelControl() string { return "bay-1-sel-all" }
 
-func (f *playPage) LinkLoad(link string) (applied, skipped []string, err error) {
+func (f *playPage) LinkLoad(link string, _ bool) (applied, skipped, reset []string, err error) {
 	f.mu.Lock()
 	f.link = link
 	f.mu.Unlock()
-	return []string{"model=thomas", "z=12"}, []string{"zz=1 (the page does not read this key)"}, nil
+	return []string{"model=thomas", "z=12"}, []string{"zz=1 (the page does not read this key)"}, []string{"mix-lvl"}, nil
 }
 
 func (f *playPage) RecordStart() error { f.recording = true; return nil }

@@ -20,7 +20,7 @@ type PageLink interface {
 	ModelControl() (string, error)
 	Measures() (map[string]float64, error)
 	SceneFresh(w, h int, shape float64) (*rackpic.Image, error)
-	LinkLoad(link string) (applied, skipped []string, err error)
+	LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error)
 	RecordStart() error
 	RecordStop(ctx context.Context) (string, error)
 	NotesPlay(notes []notesched.Note) error
@@ -84,8 +84,8 @@ func (p PageRack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 }
 
 // LinkLoad sets the page as a permalink says.
-func (p PageRack) LinkLoad(link string) (applied, skipped []string, err error) {
-	return p.Link.LinkLoad(link)
+func (p PageRack) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
+	return p.Link.LinkLoad(link, merge)
 }
 
 // RecordStart presses the page's RECORD.

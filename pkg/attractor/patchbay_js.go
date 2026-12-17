@@ -69,8 +69,16 @@ func recallSerializedState(snapshot string) {
 			"\", which this build does not have — nothing was changed")
 		return
 	}
+	recallLink(snapshot, true)
+}
+
+// recallLink puts a link's state on the page, from every control's default
+// when reset is set, else over what the page has now.
+func recallLink(snapshot string, reset bool) {
 	mode := hashModeOf(snapshot)
-	onResetAll(js.Undefined(), nil)
+	if reset {
+		onResetAll(js.Undefined(), nil)
+	}
 	if knownMode(mode) && mode != run.selectedMode {
 		if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
 			sel.Set("value", mode)

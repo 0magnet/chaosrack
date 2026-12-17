@@ -26,18 +26,20 @@ const (
 type PagePlayer interface {
 	Measures() map[string]float64
 	ModelControl() string
-	LinkLoad(link string) (applied, skipped []string, err error)
+	LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error)
 	RecordStart() error
 	RecordStop() (string, error)
 }
 
 type linkArgs struct {
-	Link string `json:"link"`
+	Link  string `json:"link"`
+	Merge bool   `json:"merge,omitempty"`
 }
 
 type linkAnswer struct {
 	Applied []string `json:"applied"`
 	Skipped []string `json:"skipped"`
+	Reset   []string `json:"reset"`
 }
 
 type recordAnswer struct {
@@ -73,11 +75,11 @@ func answerPlayer(rack PageRack, r Request) (json.RawMessage, bool, error) {
 		if err := json.Unmarshal(r.Args, &a); err != nil {
 			return nil, true, err
 		}
-		applied, skipped, err := p.LinkLoad(a.Link)
+		applied, skipped, reset, err := p.LinkLoad(a.Link, a.Merge)
 		if err != nil {
 			return nil, true, err
 		}
-		b, err := json.Marshal(linkAnswer{Applied: applied, Skipped: skipped})
+		b, err := json.Marshal(linkAnswer{Applied: applied, Skipped: skipped, Reset: reset})
 		return b, true, err
 	case OpRecordStart:
 		return nil, true, p.RecordStart()
@@ -120,11 +122,12 @@ func (cl *Client) ModelControl() (string, error) {
 }
 
 // LinkLoad sets the page as permalink link says, and says which of its keys
-// were taken and which were skipped.
-func (cl *Client) LinkLoad(link string) (applied, skipped []string, err error) {
+// were taken, which were skipped and which controls went back to their
+// defaults. With merge only the link's keys are set.
+func (cl *Client) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
 	var a linkAnswer
-	err = cl.play(OpLinkLoad, linkArgs{Link: link}, &a)
-	return a.Applied, a.Skipped, err
+	err = cl.play(OpLinkLoad, linkArgs{Link: link, Merge: merge}, &a)
+	return a.Applied, a.Skipped, a.Reset, err
 }
 
 // RecordStart presses the page's RECORD.

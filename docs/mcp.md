@@ -64,7 +64,9 @@ screenshot is the page's own picture, read back from its canvas when asked,
 so it is what the GPU drew; a side over 2048 pixels is brought down with
 the other, keeping the shape. `link_load` sets the page as the Presets module
 recalls a view, without reloading the tab, and lists the keys the page does
-not read as skipped. `recording_stop` ends the take in the page's Record
+not read as skipped. Like opening the link, it puts every control the link
+does not carry back to its default, the Mixer's pins and the Keys among them,
+and lists those as reset; `merge` keeps them. `recording_stop` ends the take in the page's Record
 module and the tab downloads it, as clicking STOP does; nothing is written
 on this machine. A tab of an older chaosrack answers the newer tools with
 "reload it".
@@ -78,7 +80,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `controls_list` | `filter` (optional) | each control's id, label, module, kind (dial, switch, select, text), range, step, options and value |
 | `control_get` | `id` | one control's value |
 | `control_set` | `id`, `value` | sets a control and says the value it took |
-| `link_load` | `link` | sets the rack as a permalink says, and says which keys it took and which it skipped |
+| `link_load` | `link`, `merge` | sets the rack as a permalink says, every other control back to its default as opening the link does, or with `merge` only the link's keys; says which keys it took, which it skipped and which controls it reset |
 | `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given |
 | `measures_read` | | the sound's level, bands and brightness, the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
 | `recording_start` | | starts a take, as the Record module's RECORD does |

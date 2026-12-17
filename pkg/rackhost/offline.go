@@ -312,8 +312,8 @@ func (o *Offline) MIDILoad(name string, data []byte) (float64, error) {
 }
 
 // LinkLoad sets the rack as a permalink says, as Rack.LinkLoad.
-func (o *Offline) LinkLoad(link string) (applied, skipped []string, err error) {
-	return o.r.LinkLoad(link)
+func (o *Offline) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
+	return o.r.LinkLoad(link, merge)
 }
 
 // Measures is what the rack hears and sees now, as Rack.Measures, without

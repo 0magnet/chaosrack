@@ -49,9 +49,11 @@ func (inPageRack) ModelControl() string {
 
 // LinkLoad sets the page as a permalink says, the way the patch bank and
 // the Presets put a stored view back (recallSerializedState), without the
-// reload a link pasted into the address bar makes. A key the page reads is
-// applied and one it does not is skipped.
-func (inPageRack) LinkLoad(link string) (applied, skipped []string, err error) {
+// reload a link pasted into the address bar makes. Like that reload, every
+// control the link does not carry goes back to its default, and reset names
+// each one that moved. With merge only the link's keys are set. A key the
+// page reads is applied and one it does not is skipped.
+func (inPageRack) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
 	if i := strings.IndexByte(link, '#'); i >= 0 {
 		link = link[i+1:]
 	}
@@ -63,22 +65,65 @@ func (inPageRack) LinkLoad(link string) (applied, skipped []string, err error) {
 		parts = append([]string{run.selectedMode}, parts...)
 	}
 	if gone, refused := recallRefusedMode(link, knownMode); refused {
-		return nil, nil, errors.New("the page has no model \"" + gone + "\"; nothing was changed")
+		return nil, nil, nil, errors.New("the page has no model \"" + gone + "\"; nothing was changed")
 	}
-	recallSerializedState(link)
+	before, mixBefore := controlValuesNow(), mixLinkValue()
+	recallLink(link, !merge)
 	applied = append(applied, "model="+parts[0])
+	carried := map[string]bool{}
 	for _, p := range parts[1:] {
 		if p == "" {
 			continue
 		}
 		k, _, _ := strings.Cut(p, "=")
+		carried[k] = true
 		if linkKeyTaken(k) {
 			applied = append(applied, p)
 		} else {
 			skipped = append(skipped, p+" (the page does not read this key)")
 		}
 	}
-	return applied, skipped, nil
+	if merge {
+		return applied, skipped, []string{}, nil // what moved, moved with the model
+	}
+	return applied, skipped, linkResetOf(before, mixBefore, carried, parts[0]), nil
+}
+
+// controlValuesNow is every rack control's value by its id.
+func controlValuesNow() map[string]string {
+	out := map[string]string{}
+	for _, c := range rackControls() {
+		if el := dom.Doc.Call("getElementById", c.ID); el.Truthy() {
+			out[c.ID] = controlValueOf(el)
+		}
+	}
+	return out
+}
+
+// linkResetOf names the controls that moved from before without the link
+// carrying them, sorted, and the Mixer's pins when they moved so.
+func linkResetOf(before map[string]string, mixBefore string, carried map[string]bool, model string) []string {
+	reset := []string{}
+	keyOf := map[string]string{}
+	for _, c := range rackControls() {
+		keyOf[c.ID] = c.PermaKey
+	}
+	after, sel := controlValuesNow(), (inPageRack{}).ModelControl()
+	for id, v := range after {
+		was, ok := before[id]
+		if !ok || was == v {
+			continue
+		}
+		if k := keyOf[id]; (k != "" && carried[k]) || carried["p."+strings.TrimPrefix(id, model+"-")] || id == "mode-select" || id == sel {
+			continue
+		}
+		reset = append(reset, id)
+	}
+	slices.Sort(reset)
+	if mixLinkValue() != mixBefore && !carried[mixLinkKey] {
+		reset = append(reset, "the Mixer's pins")
+	}
+	return reset
 }
 
 // linkKeyTaken reports whether applyStateFrom does something with a key.

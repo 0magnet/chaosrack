@@ -3,6 +3,7 @@ package rackhost
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -15,17 +16,22 @@ import (
 // model is chosen, and each key=value is set on the control whose
 // permalink key it is (p.KEY on the model's own KEY, rot on the pose).
 // An m. key routes the model's control on the Mod matrix. What the native
-// rack cannot take, such as the Mixer's pins, is skipped and said.
-func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
+// rack cannot take, such as the Mixer's pins, is skipped and said. With merge
+// the rest stay as they are. reset is the controls put back to their
+// defaults that the link does not then set.
+func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
 	if i := strings.IndexByte(link, '#'); i >= 0 {
 		link = link[i+1:]
 	}
 	link = attractor.LinkMigrate(link)
 	parts := strings.Split(link, "&")
 	if len(parts) == 0 || parts[0] == "" {
-		return nil, nil, fmt.Errorf("%q is not a chaosrack link", link)
+		return nil, nil, nil, fmt.Errorf("%q is not a chaosrack link", link)
 	}
 	byKey, defaults := r.linkKeys()
+	if merge {
+		defaults = nil
+	}
 	for id, v := range defaults {
 		_ = r.Set(id, v) //nolint:errcheck // the catalog's own value
 	}
@@ -33,7 +39,7 @@ func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
 		if err := r.Set(r.selector, model); err != nil {
-			return nil, nil, fmt.Errorf("the model: %w", err)
+			return nil, nil, nil, fmt.Errorf("the model: %w", err)
 		}
 		applied = append(applied, "model="+model)
 	}
@@ -49,6 +55,7 @@ func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
 		if name, param := strings.CutPrefix(k, "p."); param && model != "" {
 			id, ok = model+"-"+name, true
 		}
+		delete(defaults, id)
 		switch {
 		case k == "rot":
 			if deg, ok := linkPose(v); ok {
@@ -76,7 +83,11 @@ func (r *Rack) LinkLoad(link string) (applied, skipped []string, err error) {
 			applied = append(applied, p)
 		}
 	}
-	return applied, skipped, nil
+	for id := range defaults {
+		reset = append(reset, id)
+	}
+	slices.Sort(reset)
+	return applied, skipped, reset, nil
 }
 
 // linkKeys is the controls a link can carry, by their permalink key, and

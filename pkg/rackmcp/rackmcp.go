@@ -38,7 +38,7 @@ type Rack interface {
 	ModelControl() string
 	Measures() map[string]float64
 	Scene(w, h int, shape float64) (*rackpic.Image, error)
-	LinkLoad(link string) (applied, skipped []string, err error)
+	LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error)
 	RecordStart() error
 	RecordStop(ctx context.Context) (string, error)
 }
@@ -68,7 +68,7 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it."}, p.controlsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
-	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Says which keys were taken and which were skipped."}, p.linkLoad)
+	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Like opening the link, every control the link does not carry goes back to its default, such as the Mixer's pins on the page; merge sets only the link's keys. Says which keys were taken, which were skipped and which controls were reset."}, p.linkLoad)
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given)."}, p.sceneScreenshot)
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, the camera's brightness, motion and where it moved, " +
 		"and its recent frames: frame/ms_mean and frame/ms_max in ms, and frame/dropped, the vsyncs they missed."}, p.measuresRead)
@@ -278,24 +278,28 @@ func valueText(v any) (string, error) {
 
 // Link is link_load's input.
 type Link struct {
-	Link string `json:"link" jsonschema:"a chaosrack permalink, the whole URL or its #fragment"`
+	Link  string `json:"link" jsonschema:"a chaosrack permalink, the whole URL or its #fragment"`
+	Merge bool   `json:"merge,omitempty" jsonschema:"set only the link's keys and leave the rest of the rack as it is; without it every control the link does not carry goes back to its default, as opening the link does"`
 }
 
 // LinkLoaded is link_load's answer.
 type LinkLoaded struct {
 	Applied []string `json:"applied"`
 	Skipped []string `json:"skipped"`
+	// Reset is the controls the load put back to their defaults because the
+	// link does not carry them.
+	Reset []string `json:"reset"`
 }
 
 func (p player) linkLoad(_ context.Context, _ *mcp.CallToolRequest, in Link) (*mcp.CallToolResult, LinkLoaded, error) {
-	applied, skipped, err := p.r.LinkLoad(in.Link)
-	if applied == nil {
-		applied = []string{}
+	applied, skipped, reset, err := p.r.LinkLoad(in.Link, in.Merge)
+	orEmpty := func(s []string) []string {
+		if s == nil {
+			return []string{}
+		}
+		return s
 	}
-	if skipped == nil {
-		skipped = []string{}
-	}
-	return nil, LinkLoaded{Applied: applied, Skipped: skipped}, err
+	return nil, LinkLoaded{Applied: orEmpty(applied), Skipped: orEmpty(skipped), Reset: orEmpty(reset)}, err
 }
 
 // ShotSize is scene_screenshot's input.
