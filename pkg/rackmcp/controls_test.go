@@ -51,3 +51,38 @@ func TestADialReadsToItsStep(t *testing.T) {
 		t.Errorf("a select's value was rounded to %q", got)
 	}
 }
+
+// controlIDs are the ids controls_list answers with args.
+func controlIDs(t *testing.T, args map[string]any) map[string]string {
+	t.Helper()
+	cs, _ := connect(t)
+	call(t, cs, "model_set", map[string]any{"model": "lorenz"})
+	out := map[string]string{}
+	for _, c := range structured(t, call(t, cs, "controls_list", args))["controls"].([]any) {
+		m := c.(map[string]any)
+		out[m["id"].(string)] = m["value"].(string)
+	}
+	return out
+}
+
+// The model bank holds every model's knobs, and only the chosen model's
+// mean anything: the others are left out unless all of them are asked for.
+func TestControlsListIsTheChosenModelsKnobs(t *testing.T) {
+	ids := controlIDs(t, nil)
+	if _, ok := ids["lorenz-s"]; !ok {
+		t.Error("the Lorenz model's own σ is not listed")
+	}
+	if _, ok := ids["rossler-intg"]; ok {
+		t.Error("the Rössler's integrator is listed under the Lorenz model")
+	}
+	if _, ok := ids["rossler-dt"]; ok {
+		t.Error("the Rössler's dt is listed under the Lorenz model")
+	}
+	if _, ok := ids["rotation-controls-x"]; !ok {
+		t.Error("a control that is no model's is left out")
+	}
+	all := controlIDs(t, map[string]any{"all": true})
+	if _, ok := all["rossler-dt"]; !ok {
+		t.Error("all does not list the Rössler's dt")
+	}
+}

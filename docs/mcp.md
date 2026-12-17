@@ -77,7 +77,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 |---|---|---|
 | `models_list` | | every model's name, label and group, in the catalog's order, and the one chosen |
 | `model_set` | `model` | chooses any model `models_list` names, a Sprott system through its family's selector |
-| `controls_list` | `filter` (optional) | each control's id, label, module, kind (dial, switch, select, text), range, step, options and value |
+| `controls_list` | `filter`, `all` (optional) | each control's id, label, module, kind (dial, switch, select, text), range, step, options and value, a dial's to its step; of the model bank only the chosen model's parameters (and the Shader's while it is behind or the skin) unless `all` |
 | `control_get` | `id` | one control's value |
 | `control_set` | `id`, `value` | sets a control and says the value it took |
 | `link_load` | `link`, `merge` | sets the rack as a permalink says, every other control back to its default as opening the link does, or with `merge` only the link's keys; says which keys it took, which it skipped and which controls it reset |

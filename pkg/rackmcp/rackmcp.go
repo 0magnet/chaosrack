@@ -27,6 +27,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/0magnet/chaosrack/manual"
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackmodel"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -66,7 +67,7 @@ func ServerNew(r Rack) *mcp.Server {
 	p := player{r: r, heard: &noteHeard{}}
 	mcp.AddTool(s, &mcp.Tool{Name: "models_list", Description: "List every model the rack can draw, with its label and group, and the one chosen now."}, p.modelsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "model_set", Description: "Choose the model the rack draws, by its name from models_list."}, p.modelSet)
-	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it."}, p.controlsList)
+	mcp.AddTool(s, &mcp.Tool{Name: "controls_list", Description: "List the rack's controls: id, label, module, kind (dial, switch, select, text), range, step, options and value now. filter keeps those whose id, label or module holds it. Of the model bank, only the chosen model's parameters are listed unless all is true."}, p.controlsList)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Like opening the link, every control the link does not carry goes back to its default, such as the Mixer's pins on the page; merge sets only the link's keys. Says which keys were taken, which were skipped and which controls were reset."}, p.linkLoad)
@@ -176,6 +177,7 @@ func (p player) modelSet(_ context.Context, _ *mcp.CallToolRequest, in ModelChoi
 // ControlFilter is controls_list's input.
 type ControlFilter struct {
 	Filter string `json:"filter,omitempty" jsonschema:"keep only the controls whose id, label or module holds this text"`
+	All    bool   `json:"all,omitempty" jsonschema:"list every model's parameters, not only the chosen model's"`
 }
 
 // Control is one control as the tools describe it.
@@ -201,15 +203,82 @@ func (p player) controlsList(_ context.Context, _ *mcp.CallToolRequest, in Contr
 	if err != nil {
 		return nil, ControlsList{}, err
 	}
+	var others map[string]bool
+	if !in.All {
+		others = p.otherModelsParams(ctls)
+	}
 	f := strings.ToLower(in.Filter)
 	out := ControlsList{Controls: []Control{}}
 	for _, c := range ctls {
+		if others[c.ID] {
+			continue
+		}
 		if f != "" && !strings.Contains(strings.ToLower(c.ID+"\x00"+c.Label+"\x00"+c.Module), f) {
 			continue
 		}
 		out.Controls = append(out.Controls, controlOf(c))
 	}
 	return nil, out, nil
+}
+
+// otherModelsParams are the ids of the parameters of every model but the
+// chosen one, which a list of the rack's controls leaves out unless all are
+// asked for: the model bank holds every model's knobs (rossler-dt,
+// lorenz-dt and the rest) and only the chosen model's do anything. A knob
+// two models share stays, and so do the knobs of the model drawn behind or
+// as the skin. Nothing is left out when the rack cannot say
+// which model is chosen.
+func (p player) otherModelsParams(ctls []racktui.Control) map[string]bool {
+	sel, err := p.modelControl()
+	if err != nil {
+		return nil
+	}
+	chosen := rackmodel.Chosen(ctls, sel)
+	if chosen == "" {
+		return nil
+	}
+	// The models drawn behind and as the skin are in use too: the Shader's
+	// knobs set the shader BEHIND draws.
+	shown := []string{chosen}
+	for _, c := range ctls {
+		if (c.ID == "bg-visual" || c.ID == "skin-visual") && c.Value != "" {
+			shown = append(shown, c.Value)
+		}
+	}
+	own := map[string]bool{}
+	for _, m := range shown {
+		for _, pr := range attractor.ModelParams(m) {
+			own[pr.ID] = true
+		}
+	}
+	out := map[string]bool{}
+	for _, m := range rackmodel.List(ctls, sel) {
+		for _, pr := range attractor.ModelParams(m.Key) {
+			if !own[pr.ID] {
+				out[pr.ID] = true
+			}
+		}
+	}
+	// And another model's knobs named for it that are not among its
+	// parameters: rossler-intg, stlfile-builtin, turtle-grav.
+	var prefixes []string
+	for _, m := range rackmodel.List(ctls, sel) {
+		if !slices.Contains(shown, m.Key) {
+			prefixes = append(prefixes, m.Key+"-")
+		}
+	}
+	for _, c := range ctls {
+		if own[c.ID] {
+			continue
+		}
+		for _, pre := range prefixes {
+			if strings.HasPrefix(c.ID, pre) {
+				out[c.ID] = true
+				break
+			}
+		}
+	}
+	return out
 }
 
 func controlOf(c racktui.Control) Control {
