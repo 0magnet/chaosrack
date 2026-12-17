@@ -118,3 +118,15 @@ func (m *BandFollow) SetBand(ch string, band []float32) []float32 {
 	m.band[ch] = band
 	return prev
 }
+
+// BandPowers sums the squared FFT magnitudes into the same BandCount bands
+// as BandEnergies: each band's share of the spectrum's power.
+func BandPowers(mags []float64, sr int) []float64 {
+	out := make([]float64, BandCount)
+	for i, b := range bandTable(len(mags), sr) {
+		if b >= 0 {
+			out[b] += mags[i] * mags[i]
+		}
+	}
+	return out
+}

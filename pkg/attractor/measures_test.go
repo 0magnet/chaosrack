@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"strconv"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/videoin"
@@ -36,5 +37,36 @@ func TestSoundMeasuresHearATone(t *testing.T) {
 	}
 	if _, ok := out["sound/band0"]; !ok {
 		t.Error("no sound/band0")
+	}
+}
+
+// The bands are on the level's scale: a sine's band reads its RMS, the
+// others next to nothing, and the bands' powers add up to the level's.
+func TestSoundMeasuresBandsAreLevels(t *testing.T) {
+	const sr, n, amp = 24000, 1024, 0.5
+	l, r := make([]float32, n), make([]float32, n)
+	for i := range l {
+		l[i] = float32(amp * math.Sin(2*math.Pi*1000*float64(i)/sr))
+		r[i] = l[i]
+	}
+	out := map[string]float64{}
+	SoundMeasuresAdd(out, l, r, sr)
+	rms := amp / math.Sqrt2
+	if m := out["sound/mid"]; math.Abs(m-rms) > 0.03 {
+		t.Errorf("a 1 kHz sine of %v has mid %v, want its RMS %.3f", amp, m, rms)
+	}
+	if b := out["sound/bass"]; b > 0.02 {
+		t.Errorf("a 1 kHz sine has bass %v, want about 0", b)
+	}
+	sum := 0.0
+	for i := range 8 {
+		v := out["sound/band"+strconv.Itoa(i)]
+		if v < 0 || v > 1 {
+			t.Errorf("band%d = %v, outside 0 to 1", i, v)
+		}
+		sum += v * v
+	}
+	if math.Abs(math.Sqrt(sum)-out["sound/level"]) > 0.03 {
+		t.Errorf("the bands add up to %v, the level is %v", math.Sqrt(sum), out["sound/level"])
 	}
 }

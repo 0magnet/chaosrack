@@ -60,10 +60,10 @@ measures 30 times a second, one message each:
 
 | Address | |
 |---|---|
-| `/chaosrack/sound/level`, `/left`, `/right` | RMS level of the rack's signal |
-| `/chaosrack/sound/bass`, `/mid`, `/treble` | band energies |
+| `/chaosrack/sound/level`, `/left`, `/right` | RMS level of the rack's signal, 0 to 1 |
+| `/chaosrack/sound/bass`, `/mid`, `/treble` | RMS level of the signal under 250 Hz, from 250 Hz to 2 kHz, and above, on the level's scale |
 | `/chaosrack/sound/centroid` | spectral brightness, 0 to 1 |
-| `/chaosrack/sound/band0` … `band7` | the eight bands the Mod matrix's EQ weighs |
+| `/chaosrack/sound/band0` … `band7` | RMS level in each of the eight log-spaced bands from 30 Hz the Mod matrix's EQ weighs, on the level's scale |
 | `/chaosrack/camera/brightness`, `/motion`, `/x`, `/y` | the camera's Mod sources, at rest with no camera |
 
 The sound is measured on the newest 1024 samples of the rack's signal, so it

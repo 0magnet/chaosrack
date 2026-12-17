@@ -82,7 +82,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `control_set` | `id`, `value` | sets a control and says the value it took |
 | `link_load` | `link`, `merge` | sets the rack as a permalink says, every other control back to its default as opening the link does, or with `merge` only the link's keys; says which keys it took, which it skipped and which controls it reset |
 | `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given. A page that has not drawn for over half a second (a hidden tab or a background window) adds a note that the picture is its last frame and how old it is |
-| `measures_read` | | the sound's level, bands and brightness, the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
+| `measures_read` | | the sound's level, bass, mid, treble and eight bands, each an RMS level 0 to 1 on the samples' scale (a sine of amplitude A reads A/√2 in its band), and its centroid, 0 to 1; the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
 | `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
 | `notes_play` | `notes`, `tempo` (optional) | plays notes from now: each a `note`, `velocity`, `start_beats` or `start_ms`, `duration` (beats) or `duration_ms`, and `channel`, 10 for the Drums ([midi.md](midi.md)) |
