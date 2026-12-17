@@ -171,6 +171,7 @@ modmx-depth	4.1
 modmx-dest	3.1	
 modmx-shape	3.5	
 palette-shift	3.0	
+palette-drift	5.0	
 pan-x	3.5	
 pan-y	3.4	
 pause-sw	13.8	switch thumb drop shadow
