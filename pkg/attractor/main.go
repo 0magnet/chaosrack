@@ -1952,6 +1952,7 @@ func wireFullscreenSwitch() {
 	dom.Doc.Call("addEventListener", "webkitfullscreenchange", syncFsSwitch)
 
 	wireModelInput()
+	wirePageTextPress()
 
 }
 

@@ -5,6 +5,7 @@ package attractor
 import (
 	"math"
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -454,4 +455,67 @@ func hoverFigure(clientX, clientY float64) {
 		return
 	}
 	grab.grabHover(clientX, clientY)
+}
+
+// wirePageTextPress lets a press on a text field in the rack's panel focus
+// it and select in it. The panel's parts are laid over the terminal's cells
+// as websh placements, and those mark every mousedown handled
+// (preventDefault) so the terminal leaves it alone (websh web/place.go
+// takeInput). That cancels the press's own default too, which is what
+// focuses a field and starts a selection, so TEXT, the presets' name, the
+// radio's search, the equations and the typed-in readouts took no clicks.
+// The press is stopped on its way down instead, before the placement sees
+// it: the field still gets it as its default, and the terminal never does.
+// Nothing around a text field has a use for a press on it, in a placement
+// or on a page without the terminal.
+// A touch is stopped the same way, as websh marks a touchstart handled too,
+// and so are the moves and the release of a press held to select.
+func wirePageTextPress() {
+	// selecting is a press that began in a text field and is still held:
+	// its moves and its release are the field's too, extending the
+	// selection, and websh marks those handled as well.
+	selecting := false
+	stop := dom.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) == 0 {
+			return nil
+		}
+		e := a[0]
+		switch e.Get("type").String() {
+		case "mousedown", "touchstart":
+			selecting = pressTakesText(e.Get("target"))
+		case "mousemove":
+			selecting = selecting && e.Get("buttons").Int()&1 != 0
+		}
+		if selecting {
+			e.Call("stopPropagation")
+		}
+		if e.Get("type").String() == "mouseup" {
+			selecting = false
+		}
+		return nil
+	})
+	for _, name := range []string{"mousedown", "touchstart", "mousemove", "mouseup"} {
+		dom.Doc.Call("addEventListener", name, stop, map[string]any{"capture": true})
+	}
+}
+
+// pressTakesText is whether t is a field a press puts a caret in: a text
+// input of any kind, a textarea or editable text, but not the hidden one a
+// terminal takes its keys through. A range or a checkbox is
+// a control the panel's own handlers work.
+func pressTakesText(t js.Value) bool {
+	if !t.Truthy() || t.Get("tagName").Type() != js.TypeString {
+		return false
+	}
+	switch strings.ToLower(t.Get("tagName").String()) {
+	case "textarea":
+		return !t.Get("classList").Call("contains", "xterm-helper-textarea").Bool() // a terminal's own keys
+	case "input":
+		switch strings.ToLower(t.Get("type").String()) {
+		case "text", "search", "number", "email", "url", "tel", "password":
+			return true
+		}
+		return false
+	}
+	return t.Get("isContentEditable").Truthy()
 }
