@@ -46,7 +46,11 @@ type Advertisement struct {
 	host     dnsName
 	port     uint16
 	done     chan struct{}
-	wg       sync.WaitGroup
+	// sendMu orders every packet against the goodbye: once said, nothing
+	// else goes out, or a late answer puts the source back in caches.
+	sendMu sync.Mutex
+	gone   bool
+	wg     sync.WaitGroup
 }
 
 // Advertise announces a source, named by its full name "HOST (Name)", on
@@ -107,7 +111,18 @@ func (a *Advertisement) records(ttl uint32) (answers, extra []dnsRecord) {
 func (a *Advertisement) announce(ttl uint32) {
 	ans, extra := a.records(ttl)
 	m := dnsMessage{flags: dnsFlagResponse, answers: append(ans, extra...)}
-	_ = a.t.WriteTo(m.pack(), nil) //nolint:errcheck // mDNS is best effort, and a lost announcement is asked for again
+	a.send(m.pack(), nil, ttl == 0)
+}
+
+// send writes a packet unless the goodbye has gone, and the goodbye once.
+func (a *Advertisement) send(b []byte, to net.Addr, goodbye bool) {
+	a.sendMu.Lock()
+	defer a.sendMu.Unlock()
+	if a.gone {
+		return
+	}
+	a.gone = goodbye
+	_ = a.t.WriteTo(b, to) //nolint:errcheck // mDNS is best effort, and a lost packet is asked for again
 }
 
 // Close sends the goodbye, TTL 0 (RFC 6762 section 10.1), and stops.
@@ -171,7 +186,7 @@ func (a *Advertisement) serve() {
 		if u, ok := from.(*net.UDPAddr); ok && u.Port != mdnsPort {
 			reply.id, reply.questions, to = m.id, m.questions, from
 		}
-		_ = a.t.WriteTo(reply.pack(), to) //nolint:errcheck // the querier asks again
+		a.send(reply.pack(), to, false)
 	}
 }
 

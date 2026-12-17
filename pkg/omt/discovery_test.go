@@ -163,3 +163,29 @@ func TestDiscoveryServer(t *testing.T) {
 		t.Errorf("address XML %s", x)
 	}
 }
+
+// Nothing the advertisement had in hand when it closed goes out after its
+// goodbye: an answer or announcement then would put the source back.
+func TestMDNSNothingAfterGoodbye(t *testing.T) {
+	hub := &memHub{}
+	ear := hub.join()
+	ad := advertiseOn(hub.join(), "HOST (Late)", 6402)
+	ad.Close()
+	ad.announce(mdnsTTLShared)
+	var last dnsMessage
+	for {
+		select {
+		case p := <-ear.in:
+			m, err := dnsUnpack(p.b)
+			if err == nil && m.flags&0x8000 != 0 {
+				last = *m
+			}
+			continue
+		default:
+		}
+		break
+	}
+	if len(last.answers) == 0 || last.answers[0].ttl != 0 {
+		t.Errorf("the last packet out was not the goodbye: %+v", last.answers)
+	}
+}
