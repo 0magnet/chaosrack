@@ -683,9 +683,26 @@
   // pixels of the given shape (a pixel's height over its width): the middle
   // of it, cropped to that shape, as a window of another shape shows it.
   // fresh reads it now rather than answering the sample before (a screenshot).
+  // withNear is c with the canvas above the panel drawn over it, while FORE
+  // puts some of the model there: read alone, c held half a model at FORE 0
+  // and none at 1.
+  var nearCopy = null;
+  function withNear(c) {
+    var f = document.getElementById("gocanvas-front");
+    if (!f || !f.width || !f.height || getComputedStyle(f).display === "none" || f.style.visibility === "hidden") return c;
+    if (!nearCopy) nearCopy = document.createElement("canvas");
+    if (nearCopy.width !== c.width || nearCopy.height !== c.height) { nearCopy.width = c.width; nearCopy.height = c.height; }
+    var g = nearCopy.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    g.drawImage(c, 0, 0);
+    g.drawImage(f, 0, 0, c.width, c.height);
+    return nearCopy;
+  }
+
   R.scene = function (w, h, shape, fresh) {
     var c = document.getElementById("gocanvas");
     if (!c || !c.width || !c.height) return JSON.stringify({ err: "the page has no scene" });
+    c = withNear(c);
     w = Math.max(1, Math.min(2048, w | 0)); h = Math.max(1, Math.min(2048, h | 0));
     var k = crop(c, w, h, shape), key = [w, h, shape, c.width, c.height].concat(k).join(" ");
     if (fresh) return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
