@@ -50,37 +50,44 @@ func generateMap(mode string) {
 	orbits := m.Count()
 	mapOrbits.Ensure(mode, m)
 
+	// The cloud is a ring of iterates: each frame adds what the budget allows
+	// in place of the oldest, so a parameter a route moves every frame is
+	// followed at once, and a long trail is built over a few frames rather
+	// than iterated whole every frame, which a long trail on Clifford with two
+	// routes and the keys playing had brought to 4 frames a second.
 	n := max(sim.steps, 2)
-	// Split the point budget across the ensemble; every orbit gets the same
-	// share so no orbit is drawn denser than another.
-	per := max(n/orbits, 1)
-	total := per * orbits
-
-	vertices := sim.vertBuf[:total*4]
-	invN := float32(1) / float32(total-1)
-	idx := 0
-	for o := range orbits {
-		p := mapOrbits.At(o)
-		for range per {
-			nx, ny, nz := m.Step(p[0], p[1], p[2])
-			if !dynamics.Bounded(nx, ny, nz) {
-				// A parameter edit can push a map out of its bounded regime;
-				// restart this orbit rather than uploading NaNs, which would
-				// blank the whole figure.
-				p = m.Start(o, orbits)
-				nx, ny, nz = p[0], p[1], p[2]
-			}
-			p = [3]float64{nx, ny, nz}
-			j := idx * 4
-			vertices[j] = float32(nx)
-			vertices[j+1] = float32(ny)
-			vertices[j+2] = float32(nz)
-			vertices[j+3] = float32(idx) * invN
-			idx++
-		}
-		mapOrbits.Set(o, p)
+	r := &mapCloudNow
+	if r.key != mode || r.n != n || r.seededFor != mapOrbits.Seeds() {
+		*r = mapCloud{key: mode, n: n, seededFor: mapOrbits.Seeds()}
 	}
-	gpu.uploadVerticesOnly(vertices, glctx.Types.Points, total)
+	vertices := sim.vertBuf[:n*4]
+	invN := float32(1) / float32(n-1)
+	start := perfNowMS()
+	for added := range n {
+		if added%mapBudgetCheck == 0 && added > 0 && r.filled == n && perfNowMS()-start > mapBudgetMS {
+			break
+		}
+		o := r.orbit
+		r.orbit = (r.orbit + 1) % orbits
+		p := mapOrbits.At(o)
+		nx, ny, nz := m.Step(p[0], p[1], p[2])
+		if !dynamics.Bounded(nx, ny, nz) {
+			// A parameter edit can push a map out of its bounded regime;
+			// restart this orbit rather than uploading NaNs, which would
+			// blank the whole figure.
+			p = m.Start(o, orbits)
+			nx, ny, nz = p[0], p[1], p[2]
+		}
+		mapOrbits.Set(o, [3]float64{nx, ny, nz})
+		j := r.at * 4
+		vertices[j] = float32(nx)
+		vertices[j+1] = float32(ny)
+		vertices[j+2] = float32(nz)
+		vertices[j+3] = float32(r.at) * invN
+		r.at = (r.at + 1) % n
+		r.filled = min(r.filled+1, n)
+	}
+	gpu.uploadVerticesOnly(vertices[:r.filled*4], glctx.Types.Points, r.filled)
 	// Density just switched off: back to the points' own fit.
 	if density.refit && !centerWarm.on {
 		density.refit = false
@@ -147,3 +154,24 @@ func syncMapExtras(mode string) {
 		normalizeOrientation()
 	}
 }
+
+// mapCloud is where the map's ring of iterates has got to: the slot written
+// next, how many hold a point, and the orbit stepped next.
+type mapCloud struct {
+	key       string
+	n         int
+	seededFor int // the Orbits seeding the ring's points came from
+	at        int
+	filled    int
+	orbit     int
+}
+
+// mapCloudNow is the map on screen's cloud.
+var mapCloudNow mapCloud
+
+// The time a frame gives a map's new iterates once its cloud is full, and
+// how many iterates go between looks at the clock.
+const (
+	mapBudgetMS    = 6
+	mapBudgetCheck = 1024
+)

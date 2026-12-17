@@ -32,6 +32,7 @@ type Orbits struct {
 	seeded string       // which mode p was seeded for
 	n      int          // how many orbits p was seeded with
 	gen    int          // which revision of a typed system p was seeded from
+	seeds  int          // counts the seedings, so a cloud drawn from them knows it is stale
 }
 
 // mapTransient is how many iterates to discard after seeding, so the drawn
@@ -83,6 +84,7 @@ func (o *Orbits) seed(mode string, m MapSys, n int) {
 		}
 	}
 	o.seeded, o.n, o.gen = mode, n, m.gen
+	o.seeds++
 }
 
 // Bounded reports whether an iterate is still a number and still on the
@@ -193,3 +195,7 @@ func MapPoints(key string, n int) [][3]float64 {
 	}
 	return out
 }
+
+// Seeds counts the times the orbits were seeded: a cloud of their iterates
+// kept from before the last is of parameters no longer set.
+func (o *Orbits) Seeds() int { return o.seeds }

@@ -66,10 +66,14 @@ func generateDensity(mode string, m dynamics.MapSys) {
 		density.key, density.frame = mode, 0
 	}
 	n := max(sim.steps, 2) * densityItersPerFrame
+	start := perfNowMS() // the counts gather within mapBudgetMS a frame, the rest next frame
 	per := max(n/orbits, 1)
 	for o := range orbits {
 		p := mapOrbits.At(o)
-		for range per {
+		for k := range per {
+			if k%mapBudgetCheck == mapBudgetCheck-1 && perfNowMS()-start > mapBudgetMS {
+				break
+			}
 			x, y, z := m.Step(p[0], p[1], p[2])
 			if !dynamics.Bounded(x, y, z) {
 				p = m.Start(o, orbits)
