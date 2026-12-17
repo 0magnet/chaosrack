@@ -43,8 +43,10 @@ import (
 
 // Rack is a rack held in this process.
 type Rack struct {
-	mu  sync.Mutex
-	cat *rackcatalog.Catalog
+	mu sync.Mutex
+	// frames is when the scene was drawn, for the measures (measures.go).
+	frames frameClock
+	cat    *rackcatalog.Catalog
 	// zoomCarry is what the wheel has moved the zoom that has not yet come
 	// to a step of it (zoomWheel).
 	zoomCarry float64
@@ -1017,6 +1019,7 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 // With rec set, a model the GPU can draw has its lines recorded in rec
 // instead (SceneFrame), and the image is nil.
 func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Image, error) {
+	r.frames.drawn(time.Now())
 	r.mu.Lock()
 	key := "globe"
 	if r.selector != "" {

@@ -315,6 +315,7 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	if src.Ready() {
 		l, r := x.bufL[:x.window], x.bufR[:x.window]
 		src.TimeDomainStereo(l, r)
+		latProbe.saw("xy", l, sr)
 		// If the source only has one channel, fall back to a lagged
 		// pseudo-stereo so the trace isn't a straight diagonal.
 		mono := src.Channels() < 2

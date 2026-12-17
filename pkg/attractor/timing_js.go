@@ -27,7 +27,8 @@ const timingTicks = 2 // 500 ms
 type timingPanel struct {
 	stats                        frameStats
 	budget                       sectionBudget
-	lastMs                       float64 // rAF timestamp of the previous frame
+	recent                       FrameRecent // the measures' frame times (rackplay_js.go)
+	lastMs                       float64     // rAF timestamp of the previous frame
 	fpsEl, frameEl, minEl, maxEl js.Value
 	lateEl, modelEl, metersEl    js.Value
 	scopeEl, restEl              js.Value
@@ -57,6 +58,7 @@ func (m timingMark) ms() float32 {
 func (t *timingPanel) frame(nowMs float64) {
 	if t.lastMs > 0 {
 		t.stats.add(float32(nowMs - t.lastMs))
+		t.recent.Add(nowMs - t.lastMs)
 		t.budget.Frames++
 	}
 	t.lastMs = nowMs

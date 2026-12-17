@@ -508,7 +508,11 @@ type generator struct {
 	env      [audiosrc.OscCount]js.Value // each one's envelope (genEnvTick), level → env → the Mixer
 	noiseBuf js.Value                    // shared 2-s LFSR noise loop
 	stimBufs map[int]js.Value            // one loop per stimulus wave, made on first use
-	running  bool
+	// startedAt is when each node started on the audio clock: a stimulus
+	// loop is at its start then, and the latency probe times its pulses
+	// from it.
+	startedAt [audiosrc.OscCount]float64
+	running   bool
 }
 
 var gen generator
@@ -592,9 +596,12 @@ func (g *generator) ensureNode(i, w int) {
 	if g.kind[i] == k && g.osc[i].Truthy() {
 		return
 	}
+	// Started a moment ahead, so it starts on the sample asked for and the
+	// time is known, and the node it replaces stops on that sample. A
+	// stopped node no one holds is let go of, connected or not.
+	at := g.ctx.Get("currentTime").Float() + genStartLead
 	if g.osc[i].Truthy() {
-		g.osc[i].Call("stop")
-		g.osc[i].Call("disconnect")
+		g.osc[i].Call("stop", at)
 	}
 	var node js.Value
 	_, stim := audiosrc.WaveStim(w)
@@ -611,7 +618,8 @@ func (g *generator) ensureNode(i, w int) {
 		node = g.ctx.Call("createOscillator")
 	}
 	node.Call("connect", g.gain[i])
-	node.Call("start")
+	node.Call("start", at)
+	g.startedAt[i] = at
 	g.osc[i], g.kind[i] = node, k
 }
 
@@ -701,3 +709,8 @@ func (g *generator) audioUpdate(i int) {
 	}
 	g.gain[i].Get("gain").Set("value", level)
 }
+
+// genStartLead is how far ahead of the audio clock a generator's node is
+// started: more than a render quantum (128 samples), so the start is not
+// already past when the audio thread reads it.
+const genStartLead = 0.02

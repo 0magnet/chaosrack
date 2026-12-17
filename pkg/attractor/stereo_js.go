@@ -232,6 +232,7 @@ func (s *stereoInst) generate() {
 	// cannot cause a false report: the collapse notice wants a solid second.
 	l, r := s.l[:snap], s.r[:snap]
 	src.TimeDomainStereo(l, r)
+	latProbe.saw("stereo", l, sr)
 	if !s.Frame(l, r, sr, sim.steps, smooth, vertices) {
 		// The trigger holds the last frame: re-upload it as it was.
 		gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)

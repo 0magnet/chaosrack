@@ -184,6 +184,7 @@ func (t *takensMode) generateTakens() {
 	// comment below for why this is allowed to be reached from here at all, and
 	// why it does nothing on every frame but one.
 	t.autoMeasure()
+	latProbe.sawRing("takens", t.ring, t.w, span+1, sr)
 	rn := len(t.ring)
 	base := t.w - 1 - span // oldest sample the window needs
 	g := t.gain

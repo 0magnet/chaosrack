@@ -32,6 +32,7 @@ func (inPageRack) Measures() map[string]float64 {
 		SoundMeasuresAdd(out, l, r, sr)
 	}
 	CameraMeasuresAdd(out, cam.measures())
+	tpanel.recent.MeasuresAdd(out)
 	return out
 }
 

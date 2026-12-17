@@ -80,7 +80,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `control_set` | `id`, `value` | sets a control and says the value it took |
 | `link_load` | `link` | sets the rack as a permalink says, and says which keys it took and which it skipped |
 | `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given |
-| `measures_read` | | the sound's level, bands and brightness, and the camera's brightness, motion and where it moved |
+| `measures_read` | | the sound's level, bands and brightness, the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
 | `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
 | `notes_play` | `notes`, `tempo` (optional) | plays notes from now: each a `note`, `velocity`, `start_beats` or `start_ms`, `duration` (beats) or `duration_ms`, and `channel`, 10 for the Drums ([midi.md](midi.md)) |
@@ -91,6 +91,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below) |
 | `listen` | `duration_ms`, `notes` or `midi` (optional), `detail` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
 | `audio_capture` | as `listen`, and `stereo`, `source` (master, keys, drums) | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
+| `latency_probe` | `seconds`, `keep` (optional) | plays the pulse on Gen 1 and says how many ms each display (the scopes, takens, stereo, polar, xy) trails the sound heard, and the frame times; page only |
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
 | `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |

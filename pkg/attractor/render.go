@@ -549,6 +549,9 @@ func generateForMode(mode string) {
 var tmark float32
 
 func renderLoop(this js.Value, args []js.Value) any {
+	if len(args) > 0 {
+		latProbe.frameBegin(args[0].Float()) // latencyprobe_js.go
+	}
 	// The rack scope is its own instrument on its own canvas: it draws
 	// every frame regardless of what the model is doing, and before the
 	// early exits below, because a scope that goes dark when the MODEL

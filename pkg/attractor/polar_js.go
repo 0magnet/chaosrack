@@ -193,6 +193,7 @@ func (p *polarMode) generatePolar() {
 		gpu.uploadVerticesOnly(sim.vertBuf[:nv*4], gpu.drawMode, nv)
 		return
 	}
+	latProbe.sawRing("polar", p.ring, p.w, span+1, sr)
 	rn := len(p.ring)
 	base := p.w - 1 - span
 	g := p.gain

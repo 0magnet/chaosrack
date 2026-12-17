@@ -316,8 +316,18 @@ func (o *Offline) LinkLoad(link string) (applied, skipped []string, err error) {
 	return o.r.LinkLoad(link)
 }
 
-// Measures is what the rack hears and sees now, as Rack.Measures.
-func (o *Offline) Measures() map[string]float64 { return o.r.Measures() }
+// Measures is what the rack hears and sees now, as Rack.Measures, without
+// the frame times: an offline rack draws as fast as it can, and its render
+// is the same each time.
+func (o *Offline) Measures() map[string]float64 {
+	m := o.r.Measures()
+	for k := range m {
+		if strings.HasPrefix(k, "frame/") {
+			delete(m, k)
+		}
+	}
+	return m
+}
 
 // ModelControl is the control that chooses the model.
 func (o *Offline) ModelControl() string { return o.r.ModelControl() }

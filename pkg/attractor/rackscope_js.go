@@ -663,6 +663,7 @@ func (ra *rackScope) drawScopeTrace(w, h float64) {
 	if start < 0 {
 		start = 0
 	}
+	latProbe.saw(scopeProbeNames[ra.n], vert[start:start+span], sr)
 
 	px := w / float64(scope.DivX)
 	py := h / float64(scope.DivY)
@@ -928,3 +929,6 @@ func (ra *rackScope) blankFace() bool {
 	ra.drawScopeFaceGrat(w, h, scopeGratUnlit)
 	return true
 }
+
+// scopeProbeNames are the scopes as the latency probe names them.
+var scopeProbeNames = [rackScopeCount]string{"scope1", "scope2", "scope3", "scope4"}

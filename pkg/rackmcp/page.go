@@ -2,6 +2,8 @@ package rackmcp
 
 import (
 	"context"
+	"errors"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -126,3 +128,41 @@ func (p PageRack) ObserveSnap(w, h int) (float64, map[string]float64, error) {
 
 // ObserveSnapsRead reads back the page's snaps.
 func (p PageRack) ObserveSnapsRead() ([]*rackpic.Image, error) { return p.Link.ObserveSnapsRead() }
+
+// latencyLink is a page link that can probe the page's latency: a
+// *racklink.Client is one.
+type latencyLink interface {
+	LatencyStart(seconds float64) error
+	LatencyRead() (racklink.LatencyFrames, error)
+}
+
+// latencyPoll is how often a probe running in the page is asked whether it
+// is done.
+const latencyPoll = 100 * time.Millisecond
+
+// LatencyProbe runs a latency probe of seconds in the page and answers its
+// record.
+func (p PageRack) LatencyProbe(ctx context.Context, seconds float64) (racklink.LatencyFrames, error) {
+	l, ok := p.Link.(latencyLink)
+	if !ok {
+		return racklink.LatencyFrames{}, errors.New("this link cannot probe the page")
+	}
+	if err := l.LatencyStart(seconds); err != nil {
+		return racklink.LatencyFrames{}, err
+	}
+	stall := time.Now().Add(time.Duration(seconds*float64(time.Second)) + 10*time.Second)
+	for {
+		select {
+		case <-ctx.Done():
+			return racklink.LatencyFrames{}, ctx.Err()
+		case <-time.After(latencyPoll):
+		}
+		rec, err := l.LatencyRead()
+		if err == nil && rec.Done {
+			return rec, nil
+		}
+		if time.Now().After(stall) {
+			return rec, errors.New("the page's probe did not finish: is the tab hidden, so it draws no frames?")
+		}
+	}
+}

@@ -282,15 +282,21 @@ type Report struct {
 // what the rack played, the 43 ms before the frame) and the picture's lit
 // share and change. Full detail adds every measure.
 type FrameReport struct {
-	N          int                      `json:"n"`
-	At         float64                  `json:"at"`
-	Beats      float64                  `json:"beats"`
-	LevelDB    float64                  `json:"level_db"`
-	BassDB     float64                  `json:"bass_db"`
-	TrebleDB   float64                  `json:"treble_db"`
-	CentroidHz float64                  `json:"centroid_hz"`
-	Lit        float64                  `json:"lit"`
-	Change     float64                  `json:"change"`
+	N          int     `json:"n"`
+	At         float64 `json:"at"`
+	Beats      float64 `json:"beats"`
+	LevelDB    float64 `json:"level_db"`
+	BassDB     float64 `json:"bass_db"`
+	TrebleDB   float64 `json:"treble_db"`
+	CentroidHz float64 `json:"centroid_hz"`
+	Lit        float64 `json:"lit"`
+	Change     float64 `json:"change"`
+	// FrameMS and FrameMSMax are the mean and longest of the page's or the
+	// native rack's recent frame times, and Dropped the vsyncs they missed
+	// (the measures' frame/ms_mean, frame/ms_max and frame/dropped).
+	FrameMS    float64                  `json:"frame_ms,omitempty"`
+	FrameMSMax float64                  `json:"frame_ms_max,omitempty"`
+	Dropped    int                      `json:"dropped,omitempty"`
 	Sound      map[string]float64       `json:"sound,omitempty"`
 	Picture    *picturemeasure.Measures `json:"picture,omitempty"`
 }
@@ -561,6 +567,7 @@ func reportOf(clock string, anchor float64, ps passage, shots []shot, applied []
 		}
 		m := listen.MomentAt(c, s.at)
 		fr := FrameReport{N: i + 1, At: s.at, Beats: s.at / beat, LevelDB: m.LevelDB, BassDB: m.BassDB, TrebleDB: m.TrebleDB, CentroidHz: m.CentroidHz, Lit: pm.Lit, Change: pm.Change}
+		fr.FrameMS, fr.FrameMSMax, fr.Dropped = s.measures["frame/ms_mean"], s.measures["frame/ms_max"], int(s.measures["frame/dropped"])
 		if ps.detail == detailFull {
 			fr.Sound, fr.Picture = s.measures, &pm
 		}
