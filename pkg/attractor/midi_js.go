@@ -76,7 +76,7 @@ func midiHandle(this js.Value, args []js.Value) any {
 	case 0x90: // note on
 		if status&0x0F == 9 && d2 > 0 {
 			// Channel 10 is General MIDI's percussion: the Drums.
-			drums.hit(d1, d2, 0)
+			drums.hit(d1, d2)
 			return nil
 		}
 		if d2 == 0 {

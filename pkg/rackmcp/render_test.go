@@ -65,8 +65,8 @@ func TestRenderPassageIsTheSameEachTime(t *testing.T) {
 	if rep.rep["clock"] != "render" || len(rep.rep["frames"].([]any)) != 8 || len(rep.pics) != 2 {
 		t.Fatalf("report %v pictures %v", rep.rep, rep.pics)
 	}
-	cmp := rep.rep["heard"].(map[string]any)["compared"].(map[string]any)
-	if len(cmp["missing"].([]any)) != 0 || abs(num(cmp["late_max_ms"])) > 5 {
+	cmp := rep.rep["critic"].(map[string]any)["agreement"].(map[string]any)
+	if num(cmp["missing"]) != 0 || abs(num(cmp["heard_late_max_ms"])) > 5 {
 		t.Errorf("sent against heard in a render: %v", cmp)
 	}
 	if c := rep.rep["controls"].([]any)[0].(map[string]any); c["err"] != nil || num(c["at"]) < 0.5 || num(c["at"]) > 0.54 {

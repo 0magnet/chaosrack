@@ -12,6 +12,8 @@ package attractor
 
 import (
 	"encoding/base64"
+	"math"
+	"strconv"
 	"strings"
 	"syscall/js"
 
@@ -46,6 +48,8 @@ type midiPlayer struct {
 	tickFn      js.Func
 	pos         js.Value // the position display
 	picker      js.Value // LOAD's file picker
+	// whole is the voices of the phrase of notes handed out whole.
+	whole []playerVoice
 }
 
 var player midiPlayer
@@ -119,6 +123,9 @@ func (p *midiPlayer) halt() {
 	if p.notes != nil {
 		p.notes.Stop()
 	}
+	if sharedAudioCtx.Truthy() {
+		p.wholeCancel(sharedAudioCtx.Get("currentTime").Float())
+	}
 	setSwitch("mp-play", false)
 	p.show(0)
 }
@@ -130,11 +137,83 @@ func (p *midiPlayer) playNotes(ns []notesched.Note) bool {
 	if !ok {
 		return false
 	}
+	p.notesStart(ns, now+playerStartAhead)
+	return true
+}
+
+// playerWholeMax is the longest a phrase of notes sent is that is handed to
+// the audio clock whole, every note at once with its own start and stop:
+// then nothing the page's thread does can make a note late. Longer, the
+// notes are handed out a lookahead at a time, as a song's are.
+const playerWholeMax = 20.0
+
+// notesStart plays notes from audio clock time at, in place of the notes
+// sent before that have not yet started.
+func (p *midiPlayer) notesStart(ns []notesched.Note, at float64) {
+	now := sharedAudioCtx.Get("currentTime").Float()
+	p.wholeCancel(now)
 	p.notes = notesched.New(ns, 0)
-	p.notes.Play(now + playerStartAhead)
+	p.notes.Play(at)
+	if p.notes.Length() <= playerWholeMax {
+		for _, d := range p.notes.Due(math.Inf(1)) {
+			if v := p.dueStart(d, now); v.Truthy() {
+				p.whole = append(p.whole, playerVoice{start: max(d.At, now), keys: v.keys, drum: v.drum})
+			}
+		}
+		return
+	}
 	p.run()
 	p.tick() // the first of them now, not a tick from now
-	return true
+}
+
+// playerVoice is a voice started by a phrase handed out whole: the Keys'
+// voice or the Drums' source, and when it starts.
+type playerVoice struct {
+	start float64
+	keys  *keyVoice
+	drum  js.Value
+}
+
+// Truthy reports whether a voice was started.
+func (v playerVoice) Truthy() bool { return v.keys != nil || v.drum.Truthy() }
+
+// wholeCancel silences the voices of the phrase handed out whole that have
+// not started by audio time now; those sounding ring on.
+func (p *midiPlayer) wholeCancel(now float64) {
+	for _, v := range p.whole {
+		if v.start <= now {
+			continue
+		}
+		if v.keys != nil {
+			v.keys.steal(now)
+		}
+		if v.drum.Truthy() {
+			v.drum.Call("stop", now)
+		}
+	}
+	p.whole = nil
+}
+
+// dueStart starts the note d, due at d.At, at that time or now if that has
+// passed, on the Keys or the Drums, and logs the voice for an observation.
+func (p *midiPlayer) dueStart(d notesched.Due, now float64) playerVoice {
+	t := max(d.At, now)
+	if d.Channel == notesched.DrumChannel {
+		src, ok := drums.strike(d.Key, d.Velocity, t)
+		why := ""
+		if !ok {
+			why = "the kit has no sound for note " + strconv.Itoa(d.Key)
+		}
+		observeVoiceLogged(d, t, ok, why)
+		return playerVoice{start: t, drum: src}
+	}
+	v := keys.playNote(d.Key, d.Velocity, t, d.Dur)
+	why := ""
+	if v == nil {
+		why = "out of the keys' range"
+	}
+	observeVoiceLogged(d, t, v != nil, why)
+	return playerVoice{start: t, keys: v}
 }
 
 // run starts the timer, if it is not running.
@@ -164,11 +243,7 @@ func (p *midiPlayer) tick() {
 			continue
 		}
 		for _, d := range t.Due(now + playerLookahead) {
-			if d.Channel == notesched.DrumChannel {
-				drums.hit(d.Key, d.Velocity, d.At)
-				continue
-			}
-			keys.playNote(d.Key, d.Velocity, max(d.At, now), d.Dur)
+			p.dueStart(d, now)
 		}
 	}
 	if p.song != nil {
@@ -191,11 +266,12 @@ func (p *midiPlayer) show(sec float64) {
 }
 
 // playNote sounds midi at MIDI velocity vel from audio time t0 for dur
-// seconds, its key lit as long: a note of a song or of an agent's.
-func (k *keyboard) playNote(midi, vel int, t0, dur float64) {
+// seconds, its key lit as long: a note of a song or of an agent's. It
+// answers the voice, or nil when the Keys cannot sound the note.
+func (k *keyboard) playNote(midi, vel int, t0, dur float64) *keyVoice {
 	ctx := k.ensureGraph()
 	if !ctx.Truthy() || midi < keysynth.RangeLow || midi > keysynth.RangeHigh {
-		return
+		return nil
 	}
 	v := k.startVoice(ctx, midi, t0)
 	v.g.Get("gain").Call("setValueAtTime", keysynth.VelocityGain(vel), t0)
@@ -210,6 +286,7 @@ func (k *keyboard) playNote(midi, vel int, t0, dur float64) {
 			"delay": max(lead, 0), "duration": max(dur*1000, 60),
 		}))
 	}
+	return v
 }
 
 // linkValue is the file for a link, when it is small enough to carry.

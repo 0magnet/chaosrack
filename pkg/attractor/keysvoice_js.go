@@ -46,6 +46,9 @@ type keyVoice struct {
 	// on the audio clock: what admit steals by.
 	released bool
 	end      float64
+	// start is when it starts on the audio clock, and midi its note.
+	start float64
+	midi  int
 }
 
 // release lets the note go at audio time t: its output falls away over rel,
@@ -76,7 +79,7 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 	s := &synth
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
-	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1)}
+	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi}
 	k.admit(v, ctx.Get("currentTime").Float())
 	v.g.Call("connect", k.master)
 
@@ -213,8 +216,10 @@ func (k *keyboard) hammerNoise(ctx js.Value) js.Value {
 // keysSounding is every note sounding or set to, held or not, oldest first.
 var keysSounding []*keyVoice
 
-// admit counts v among the notes sounding, and past keysynth.MaxVoices
-// stops the one keysynth.StealIndex gives up, as the native rack's Keys do.
+// admit counts v, starting at audio time v.start, among the notes sounding,
+// and when keysynth.MaxVoices sound then stops the one keysynth.StealIndex
+// gives up of those, at v's start, as the native rack's Keys do. Notes set to
+// start later, as a phrase scheduled whole is, do not count before they do.
 func (k *keyboard) admit(v *keyVoice, now float64) {
 	live := keysSounding[:0]
 	for _, o := range keysSounding {
@@ -224,8 +229,14 @@ func (k *keyboard) admit(v *keyVoice, now float64) {
 	}
 	clear(keysSounding[len(live):])
 	keysSounding = live
-	if len(keysSounding) >= keysynth.MaxVoices {
-		i := keysynth.StealIndex(len(keysSounding), func(i int) bool { return keysSounding[i].released })
+	var then []int // the notes sounding at v's start
+	for i, o := range keysSounding {
+		if o.start <= v.start && o.end > v.start {
+			then = append(then, i)
+		}
+	}
+	if len(then) >= keysynth.MaxVoices {
+		i := then[keysynth.StealIndex(len(then), func(j int) bool { return keysSounding[then[j]].released })]
 		o := keysSounding[i]
 		for m, h := range k.voices {
 			if h == o {
@@ -235,7 +246,9 @@ func (k *keyboard) admit(v *keyVoice, now float64) {
 				}
 			}
 		}
-		o.steal(now)
+		at := max(v.start, now)
+		o.steal(at)
+		observeVoiceStolen(o.midi, at)
 		keysSounding = append(keysSounding[:i], keysSounding[i+1:]...)
 	}
 	keysSounding = append(keysSounding, v)

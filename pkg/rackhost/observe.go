@@ -2,6 +2,8 @@ package rackhost
 
 import (
 	"errors"
+	"math"
+	"strconv"
 
 	listened "github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -11,7 +13,9 @@ import (
 // An agent observing the rack (pkg/rackmcp's perform_observe and listen):
 // what the speakers play is kept, on the player's clock, the samples made
 // since the rack started, and the speakers are kept playing so that clock
-// runs. The notes, the frames and the sound all count time on it.
+// runs. The notes, the frames and the sound all count time on it. The Keys
+// and the Drums are kept apart as well, as the speakers hear each, and every
+// voice the player starts is logged.
 
 // observeLead is how far after the clock now an observation starts, so its
 // first notes are heard whole, with what was before them.
@@ -20,15 +24,20 @@ const observeLead = 0.05
 // observedMax is the most an observation keeps, in samples.
 const observedMax = 60 * sampleRate
 
-// observedSound is what the speakers played while an observation runs.
+// observedSound is what the speakers played while an observation runs:
+// both speakers, the Keys and the Drums each as the speakers hear it, and
+// the voices started.
 type observedSound struct {
-	on    bool
-	start int64 // the player's clock at l[0]
-	l, r  []float32
+	on     bool
+	start  int64 // the player's clock at l[0]
+	l, r   []float32
+	ky, dr []float32
+	played []listened.Played
 }
 
-// add keeps what the speakers were just given, which ends at clock.
-func (o *observedSound) add(l, r []float32, clock int64) {
+// add keeps what the speakers were just given, which ends at clock, and
+// the Keys and the Drums in them.
+func (o *observedSound) add(l, r, ky, dr []float32, clock int64) {
 	if !o.on || len(o.l) >= observedMax {
 		return
 	}
@@ -38,6 +47,41 @@ func (o *observedSound) add(l, r []float32, clock int64) {
 	n := min(len(l), observedMax-len(o.l))
 	o.l = append(o.l, l[:n]...)
 	o.r = append(o.r, r[:n]...)
+	o.ky = append(o.ky, ky[:n]...)
+	o.dr = append(o.dr, dr[:n]...)
+}
+
+// voiceLogged logs a voice the player started, or could not, at clock
+// sample at for a note due at due seconds. Called with the sound's lock
+// held.
+func (o *observedSound) voiceLogged(d notesched.Due, at int64, started bool, why string) {
+	if !o.on {
+		return
+	}
+	src := "keys"
+	if d.Channel == notesched.DrumChannel {
+		src = "drums"
+	}
+	t := float64(at) / sampleRate
+	o.played = append(o.played, listened.Played{Source: src, Key: d.Key, Velocity: d.Velocity, Channel: d.Channel + 1,
+		Due: d.At, At: t, LateMS: math.Round((t-d.At)*1e6) / 1e3, Started: started, Why: why})
+}
+
+// voiceStolen marks the latest logged voice of midi on the Keys as stolen
+// at clock sample at.
+func (o *observedSound) voiceStolen(midi int, at int64) {
+	if !o.on {
+		return
+	}
+	for i := len(o.played) - 1; i >= 0; i-- {
+		p := &o.played[i]
+		if p.Source == "keys" && p.Key == midi && p.Started && p.StolenAt == nil {
+			t := float64(at) / sampleRate
+			p.StolenAt = &t
+			p.Why = "stolen for another note at " + strconv.FormatFloat(t, 'f', 3, 64) + " s"
+			return
+		}
+	}
 }
 
 // ObserveStart starts keeping what the speakers play, keeps them playing,
@@ -92,5 +136,10 @@ func (r *Rack) ObserveStop() (listened.Capture, error) {
 	s.held = false
 	s.mu.Unlock()
 	s.tell()
-	return listened.Capture{Rate: sampleRate, Start: float64(o.start) / sampleRate, L: o.l, R: o.r}, nil
+	played := o.played
+	if played == nil {
+		played = []listened.Played{}
+	}
+	return listened.Capture{Rate: sampleRate, Start: float64(o.start) / sampleRate, L: o.l, R: o.r,
+		Sources: map[string][]float32{"keys": o.ky, "drums": o.dr}, Played: played}, nil
 }

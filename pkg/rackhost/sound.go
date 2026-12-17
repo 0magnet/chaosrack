@@ -111,7 +111,10 @@ type sound struct {
 	// observed is what the speakers play while an agent observes the rack,
 	// and held keeps them playing then (observe.go).
 	observed observedSound
-	held     bool
+	// heardKY and heardDR are a buffer's worth of the Keys and the Drums
+	// as the speakers hear them, while an observation runs.
+	heardKY, heardDR []float32
+	held             bool
 }
 
 func newSound(c *chance) *sound {
@@ -404,7 +407,7 @@ func (r *Rack) Fill(left, right []float32) {
 	s.render(left, right)
 	s.filled = s.now()
 	s.made = s.filled
-	s.observed.add(left, right, s.player.clock)
+	s.observed.add(left, right, s.heardKY, s.heardDR, s.player.clock)
 	if s.tap != nil {
 		s.tap(left, right)
 	}
@@ -470,6 +473,12 @@ func (s *sound) render(left, right []float32) {
 			s.listenInto(s.fx, n)
 		}
 	}
+	observing := s.observed.on
+	if observing {
+		s.heardKY, s.heardDR = grown(s.heardKY, n), grown(s.heardDR, n)
+	}
+	kyPin := (s.spk[0][srcKY] + s.spk[1][srcKY]) / 2
+	drPin := (s.spk[0][srcDR] + s.spk[1][srcDR]) / 2
 	k := 1 - math.Exp(-1/(levelGlide*sampleRate))
 	for j := range n {
 		var v [nSources]float64
@@ -501,6 +510,9 @@ func (s *sound) render(left, right []float32) {
 			rt += x * s.spk[1][i]
 		}
 		left[j], right[j] = float32(l), float32(rt)
+		if observing {
+			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
+		}
 		if busOn {
 			s.rack.push(&v, s.capL[j], s.capR[j])
 		}

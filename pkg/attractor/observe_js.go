@@ -5,8 +5,11 @@ package attractor
 import (
 	"errors"
 	"fmt"
+	"math"
+	"strconv"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 )
@@ -14,19 +17,25 @@ import (
 // What the page offers an agent observing it over the rack link
 // (racklink.PageObserver, pkg/rackmcp's perform_observe and listen): what
 // the speakers play, tapped from the Mixer's speaker pair as a take's sound
-// is (record_js.go), kept by an AudioWorklet with the audio clock's frame
-// of each block, so the sound, the notes and the frames all count time on
-// AudioContext.currentTime.
+// is (record_js.go), and the Keys and the Drums each as the speakers hear
+// it, kept by an AudioWorklet with the audio clock's frame of each block, so
+// the sound, the notes and the frames all count time on
+// AudioContext.currentTime. Every voice the notes start is logged. A frame
+// is snapped on the GPU (createImageBitmap) and read back only once the
+// window is over, so watching does not hold up the page.
 var _ racklink.PageObserver = inPageRack{}
 
 // observeLead is how far after the audio clock now an observation starts:
 // time for the worklet to be running before the first note.
 const observeLead = 0.2
 
-// observeScript defines globalThis.__chaosObserve: start taps a node into a
-// worklet that posts each block with its frame, stop takes it out, and
-// assemble lays the blocks on one line of 16-bit stereo from the first
-// block's frame, silence where a block is missing.
+// observeScript defines globalThis.__chaosObserve: start taps the speakers,
+// and the Keys and the Drums when given, into a worklet that posts each
+// block with its frame; stop takes them out; assemble lays the blocks on
+// one line of 16-bit stereo from the first block's frame, each source on
+// its own line of 16-bit mono, silence where a block is missing. snap takes
+// a frame on the GPU and snapsRead reads them back. stall is a test hook
+// that blocks the page's thread.
 const observeScript = `(function () {
 if (globalThis.__chaosObserve) return;
 const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
@@ -35,37 +44,48 @@ const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
   "const n = inp && inp.length ? inp[0].length : 128;" +
   "const l = inp && inp.length ? inp[0].slice() : new Float32Array(n);" +
   "const r = inp && inp.length > 1 ? inp[1].slice() : l;" +
-  "this.port.postMessage({f: currentFrame, l: l, r: r}); return true; } }" +
+  "const k = inputs[1] && inputs[1].length ? inputs[1][0].slice() : null;" +
+  "const d = inputs[2] && inputs[2].length ? inputs[2][0].slice() : null;" +
+  "this.port.postMessage({f: currentFrame, l: l, r: r, k: k, d: d}); return true; } }" +
   "registerProcessor('chaosrack-observe', ChaosrackObserve);";
-const O = { chunks: [], node: null, src: null, ctx: null, loaded: null, err: "" };
-O.start = function (ctx, node) {
+const O = { chunks: [], node: null, src: null, taps: [], ctx: null, loaded: null, err: "", snaps: [] };
+O.start = function (ctx, node, keys, drums) {
   O.stop();
-  O.chunks = []; O.ctx = ctx; O.src = node; O.err = ""; O.on = true;
+  O.chunks = []; O.ctx = ctx; O.src = node; O.err = ""; O.on = true; O.taps = [];
+  O.snapsClear();
   if (!O.loaded) {
     const url = URL.createObjectURL(new Blob([src], { type: "application/javascript" }));
     O.loaded = ctx.audioWorklet.addModule(url);
   }
   O.loaded.then(function () {
     if (!O.on) return;
-    O.node = new AudioWorkletNode(ctx, "chaosrack-observe", { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 2, channelCountMode: "explicit" });
+    O.node = new AudioWorkletNode(ctx, "chaosrack-observe", { numberOfInputs: 3, numberOfOutputs: 0, channelCount: 2, channelCountMode: "explicit" });
     O.node.port.onmessage = function (e) { O.chunks.push(e.data); };
-    node.connect(O.node);
+    node.connect(O.node, 0, 0);
+    [keys, drums].forEach(function (t, i) {
+      if (!t) return;
+      t.connect(O.node, 0, i + 1);
+      O.taps.push(t);
+    });
   }, function (e) { O.err = String(e); });
 };
 O.stop = function () {
   O.on = false;
   if (O.node) {
     try { O.node.port.postMessage("stop"); O.src.disconnect(O.node); } catch (e) {}
+    O.taps.forEach(function (t) { try { t.disconnect(); } catch (e) {} });
     O.node = null;
   }
+  O.taps = [];
   const ch = O.chunks; O.chunks = [];
   return O.assemble(ch, O.ctx ? O.ctx.sampleRate : 48000);
 };
 O.assemble = function (ch, rate) {
-  if (!ch.length) return { rate: rate, start: 0, pcm: new Uint8Array(0), err: O.err || "no sound was captured" };
+  if (!ch.length) return { rate: rate, start: 0, pcm: new Uint8Array(0), keys: null, drums: null, err: O.err || "no sound was captured" };
   const f0 = ch[0].f, last = ch[ch.length - 1];
   const n = Math.max(last.f + last.l.length - f0, 0);
   const pcm = new Int16Array(2 * n);
+  let keys = null, drums = null;
   const s16 = function (v) { v = Math.max(-1, Math.min(1, v)); return v < 0 ? Math.round(v * 32768) : Math.round(v * 32767); };
   for (const c of ch) {
     const off = c.f - f0;
@@ -73,9 +93,51 @@ O.assemble = function (ch, rate) {
       pcm[2 * (off + i)] = s16(c.l[i]);
       pcm[2 * (off + i) + 1] = s16(c.r[i]);
     }
+    if (c.k) {
+      if (!keys) keys = new Int16Array(n);
+      for (let i = 0; i < c.k.length && off + i < n; i++) keys[off + i] = s16(c.k[i]);
+    }
+    if (c.d) {
+      if (!drums) drums = new Int16Array(n);
+      for (let i = 0; i < c.d.length && off + i < n; i++) drums[off + i] = s16(c.d[i]);
+    }
   }
-  return { rate: rate, start: f0 / rate, pcm: new Uint8Array(pcm.buffer), err: "" };
+  const u8 = function (a) { return a ? new Uint8Array(a.buffer) : null; };
+  return { rate: rate, start: f0 / rate, pcm: u8(pcm), keys: u8(keys), drums: u8(drums), err: "" };
 };
+// snap takes the part sx, sy, sw, sh of canvas c as w x h on the GPU, read
+// back by snapsRead.
+O.snap = function (c, sx, sy, sw, sh, w, h) {
+  const i = O.snaps.length;
+  O.snaps.push(null);
+  try {
+    createImageBitmap(c, sx, sy, sw, sh, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }).then(
+      function (b) { O.snaps[i] = b; }, function (e) { O.snaps[i] = { err: String(e) }; });
+  } catch (e) { O.snaps[i] = { err: String(e) }; }
+};
+O.snapsClear = function () {
+  O.snaps.forEach(function (b) { if (b && b.close) b.close(); });
+  O.snaps = [];
+};
+O.snapsRead = function () {
+  const out = [];
+  for (const b of O.snaps) {
+    if (!b) { out.push(JSON.stringify({ err: "the frame was not taken in time" })); continue; }
+    if (b.err) { out.push(JSON.stringify({ err: b.err })); continue; }
+    const w = b.width, h = b.height;
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const g = cv.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.drawImage(b, 0, 0);
+    const d = g.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
+    let s = "";
+    for (let k = 0; k < rgb.length; k += 0x8000) s += String.fromCharCode.apply(null, rgb.subarray(k, k + 0x8000));
+    out.push(JSON.stringify({ w: w, h: h, px: btoa(s) }));
+  }
+  O.snapsClear();
+  return out;
+};
+O.stall = function (ms) { const end = performance.now() + ms; while (performance.now() < end) {} return ms; };
 globalThis.__chaosObserve = O;
 })();`
 
@@ -83,13 +145,55 @@ globalThis.__chaosObserve = O;
 // observation.
 var observeHeld bool
 
-// observeObject is globalThis.__chaosObserve, defined on first use.
+// observeVoices is the voice log of the observation running, and
+// observeLogging whether one runs.
+var (
+	observeVoices  []listen.Played
+	observeLogging bool
+)
+
+// observeObject is globalThis.__chaosObserve, defined on first use, with
+// its mute test hook: mute(ms) cuts the Keys and the Drums for ms from now,
+// a dropout a test can ask the critic to hear.
 func observeObject() js.Value {
 	if o := js.Global().Get("__chaosObserve"); o.Truthy() {
 		return o
 	}
 	js.Global().Call("eval", observeScript)
-	return js.Global().Get("__chaosObserve")
+	o := js.Global().Get("__chaosObserve")
+	o.Set("mute", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) == 0 || !sharedAudioCtx.Truthy() {
+			return false
+		}
+		now := sharedAudioCtx.Get("currentTime").Float()
+		ms := a[0].Float()
+		for _, m := range []js.Value{keys.master, drums.master} {
+			if !m.Truthy() {
+				continue
+			}
+			g := m.Get("gain")
+			v := g.Get("value").Float()
+			g.Call("setValueAtTime", 0, now)
+			g.Call("setValueAtTime", v, now+ms/1000)
+		}
+		return true
+	}))
+	return o
+}
+
+// observeSourceTap is a gain from the Mixer's column key at the level the
+// speakers hear it, for the worklet; undefined when the column is not
+// built.
+func observeSourceTap(ctx js.Value, key string) js.Value {
+	s := mixSrcIndex(key)
+	in := mixIn(key)
+	if !in.Truthy() || s < 0 {
+		return js.Undefined()
+	}
+	g := ctx.Call("createGain")
+	g.Get("gain").Set("value", (float64(mixer.pin[0][s])+float64(mixer.pin[1][s]))/2)
+	in.Call("connect", g)
+	return g
 }
 
 // ObserveStart taps the speakers and plays notes from observeLead on.
@@ -111,7 +215,8 @@ func (inPageRack) ObserveStart(notes []notesched.Note) (float64, error) {
 		return 0, errors.New("this browser has no AudioWorklet to hear the page with")
 	}
 	observeHeld = true
-	observeObject().Call("start", ctx, mixOut.spk)
+	observeVoices, observeLogging = []listen.Played{}, true
+	observeObject().Call("start", ctx, mixOut.spk, observeSourceTap(ctx, "ky"), observeSourceTap(ctx, "dr"))
 	anchor := ctx.Get("currentTime").Float() + observeLead
 	if len(notes) > 0 && !player.playNotesAt(notes, anchor) {
 		return 0, errNoAudio
@@ -138,21 +243,92 @@ func (p inPageRack) ObserveFrameJSON(w, h int) (string, float64, map[string]floa
 	return scene, at, p.Measures(), nil
 }
 
+// ObserveSnap snaps the scene as the person sees it, w by h, on the GPU,
+// with the audio clock time and the measures.
+func (p inPageRack) ObserveSnap(w, h int) (float64, map[string]float64, error) {
+	at, err := p.ObserveClock()
+	if err != nil {
+		return 0, nil, err
+	}
+	box := picCall(fmt.Sprintf("window.__rackpic.sceneBox(%d, %d, 1)", w, h))
+	var k [4]float64
+	if _, err := fmt.Sscanf(box, "%g %g %g %g", &k[0], &k[1], &k[2], &k[3]); err != nil {
+		return 0, nil, errors.New("the page has no scene to snap")
+	}
+	c := js.Global().Get("document").Call("getElementById", "gocanvas")
+	observeObject().Call("snap", c, k[0], k[1], k[2], k[3], w, h)
+	return at, p.Measures(), nil
+}
+
+// ObserveSnapsJSON reads back the snaps since the start.
+func (inPageRack) ObserveSnapsJSON() ([]string, error) {
+	a := observeObject().Call("snapsRead")
+	out := make([]string, a.Length())
+	for i := range out {
+		out[i] = a.Index(i).String()
+	}
+	return out, nil
+}
+
 // ObserveStop takes the tap out and answers what it heard.
-func (inPageRack) ObserveStop() (int, float64, []byte, error) {
+func (inPageRack) ObserveStop() (racklink.PageSound, error) {
 	if !observeHeld {
-		return 0, 0, nil, errors.New("no observation is running")
+		return racklink.PageSound{}, errors.New("no observation is running")
 	}
 	observeHeld = false
 	defer mixRelease()
+	played := observeVoices
+	observeVoices, observeLogging = nil, false
 	a := observeObject().Call("stop")
 	if e := a.Get("err").String(); e != "" {
-		return 0, 0, nil, errors.New("the page heard nothing: " + e)
+		return racklink.PageSound{}, errors.New("the page heard nothing: " + e)
 	}
-	u8 := a.Get("pcm")
-	pcm := make([]byte, u8.Get("length").Int())
-	js.CopyBytesToGo(pcm, u8)
-	return a.Get("rate").Int(), a.Get("start").Float(), pcm, nil
+	bytesOf := func(u8 js.Value) []byte {
+		b := make([]byte, u8.Get("length").Int())
+		js.CopyBytesToGo(b, u8)
+		return b
+	}
+	snd := racklink.PageSound{Rate: a.Get("rate").Int(), Start: a.Get("start").Float(), PCM: bytesOf(a.Get("pcm")), Played: played}
+	for _, name := range []string{"keys", "drums"} {
+		if u8 := a.Get(name); u8.Truthy() {
+			if snd.Sources == nil {
+				snd.Sources = map[string][]byte{}
+			}
+			snd.Sources[name] = bytesOf(u8)
+		}
+	}
+	return snd, nil
+}
+
+// observeVoiceLogged logs a voice the notes started at audio time at, or
+// could not start, while an observation runs.
+func observeVoiceLogged(d notesched.Due, at float64, started bool, why string) {
+	if !observeLogging {
+		return
+	}
+	src := "keys"
+	if d.Channel == notesched.DrumChannel {
+		src = "drums"
+	}
+	observeVoices = append(observeVoices, listen.Played{Source: src, Key: d.Key, Velocity: d.Velocity, Channel: d.Channel + 1,
+		Due: d.At, At: at, LateMS: math.Round((at-d.At)*1e6) / 1e3, Started: started, Why: why})
+}
+
+// observeVoiceStolen marks the latest voice of midi on the Keys, started
+// by audio time at, as stolen then.
+func observeVoiceStolen(midi int, at float64) {
+	if !observeLogging {
+		return
+	}
+	for i := len(observeVoices) - 1; i >= 0; i-- {
+		p := &observeVoices[i]
+		if p.Source == "keys" && p.Key == midi && p.Started && p.StolenAt == nil && p.At <= at {
+			t := at
+			p.StolenAt = &t
+			p.Why = "stolen for another note at " + strconv.FormatFloat(at, 'f', 3, 64) + " s"
+			return
+		}
+	}
 }
 
 // playNotesAt plays notes from audio clock time at, over the song, and
@@ -161,9 +337,6 @@ func (p *midiPlayer) playNotesAt(ns []notesched.Note, at float64) bool {
 	if _, ok := p.clock(); !ok {
 		return false
 	}
-	p.notes = notesched.New(ns, 0)
-	p.notes.Play(at)
-	p.run()
-	p.tick()
+	p.notesStart(ns, at)
 	return true
 }

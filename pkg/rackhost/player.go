@@ -3,6 +3,7 @@ package rackhost
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -52,11 +53,22 @@ func (s *sound) due(n int) {
 		}
 		for _, d := range t.Due(until) {
 			wait := max(int(math.Round((d.At-now)*sampleRate)), 0)
+			at := p.clock + int64(wait)
 			if d.Channel == notesched.DrumChannel {
-				s.drums.hit(d.Key, d.Velocity, wait)
+				ok := s.drums.hit(d.Key, d.Velocity, wait)
+				why := ""
+				if !ok {
+					why = "the kit has no sound for note " + strconv.Itoa(d.Key)
+				}
+				s.observed.voiceLogged(d, at, ok, why)
 				continue
 			}
+			s.keys.stolen = s.keys.stolen[:0]
 			s.keys.play(d.Key, d.Velocity, wait, int(math.Round(d.Dur*sampleRate)))
+			for _, m := range s.keys.stolen {
+				s.observed.voiceStolen(m, at)
+			}
+			s.observed.voiceLogged(d, at, true, "")
 		}
 	}
 	p.clock += int64(n)

@@ -49,6 +49,11 @@ func scenesStart() error {
 		return fmt.Errorf("--scenes: %w", err)
 	}
 	rackmcp.ScenesDir = abs
+	if rackRecordings != "" {
+		if rec, err := filepath.Abs(rackRecordings); err == nil {
+			rackmcp.CapturesDir = rec
+		}
+	}
 	return nil
 }
 

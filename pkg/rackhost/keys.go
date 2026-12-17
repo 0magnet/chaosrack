@@ -263,6 +263,9 @@ type keyBank struct {
 	voices []*keyVoice
 	held   map[int]*keyVoice // the notes whose keys are down
 	edits  int               // counts the keys going down and up, for the picture
+	// stolen is the notes add took a voice from, since the player last
+	// looked.
+	stolen []int
 }
 
 func newKeyBank() keyBank { return keyBank{held: map[int]*keyVoice{}} }
@@ -272,6 +275,9 @@ func newKeyBank() keyBank { return keyBank{held: map[int]*keyVoice{}} }
 func (k *keyBank) add(v *keyVoice) {
 	if len(k.voices) >= keysynth.MaxVoices {
 		at := keysynth.StealIndex(len(k.voices), func(i int) bool { return k.voices[i].releaseAt >= 0 })
+		if len(k.stolen) < keysynth.MaxVoices {
+			k.stolen = append(k.stolen, k.voices[at].midi)
+		}
 		for m, h := range k.held {
 			if h == k.voices[at] {
 				delete(k.held, m)

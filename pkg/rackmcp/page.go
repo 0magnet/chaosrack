@@ -30,6 +30,8 @@ type PageLink interface {
 	ObserveClock() (float64, error)
 	ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]float64, error)
 	ObserveStop() (listen.Capture, error)
+	ObserveSnap(w, h int) (float64, map[string]float64, error)
+	ObserveSnapsRead() ([]*rackpic.Image, error)
 	Reactions(since float64) (racklink.Reactions, error)
 	SceneRun(name string, wasm []byte) error
 	SceneStop() error
@@ -116,3 +118,11 @@ func (p PageRack) ObserveFrame(w, h int) (*rackpic.Image, float64, map[string]fl
 
 // ObserveStop stops keeping the page's sound and answers it.
 func (p PageRack) ObserveStop() (listen.Capture, error) { return p.Link.ObserveStop() }
+
+// ObserveSnap snaps the page's scene now, read back after the window.
+func (p PageRack) ObserveSnap(w, h int) (float64, map[string]float64, error) {
+	return p.Link.ObserveSnap(w, h)
+}
+
+// ObserveSnapsRead reads back the page's snaps.
+func (p PageRack) ObserveSnapsRead() ([]*rackpic.Image, error) { return p.Link.ObserveSnapsRead() }

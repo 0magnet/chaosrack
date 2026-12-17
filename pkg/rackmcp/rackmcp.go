@@ -5,7 +5,8 @@
 // github.com/modelcontextprotocol/go-sdk.
 //
 // No tool takes a path. The only files a tool writes are the Record
-// module's takes, in the directory the rack was given (rackhost.SaveDirSet).
+// module's takes, in the directory the rack was given (rackhost.SaveDirSet),
+// audio_capture's WAV files (CapturesDir) and scene_write's scenes.
 package rackmcp
 
 import (

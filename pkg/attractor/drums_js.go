@@ -78,16 +78,23 @@ func (d *drumKit) buffer(ctx js.Value, note int) js.Value {
 	return buf
 }
 
-// hit strikes note at MIDI velocity vel at audio time t (now if earlier),
+// hit strikes note at MIDI velocity vel now,
 // lights its pad, and reports whether the kit has the note.
-func (d *drumKit) hit(note, vel int, t float64) bool {
+func (d *drumKit) hit(note, vel int) bool {
+	_, ok := d.strike(note, vel, 0)
+	return ok
+}
+
+// strike is hit, answering the hit's source too, to stop it before it
+// sounds; an undefined value when the kit has not the note.
+func (d *drumKit) strike(note, vel int, t float64) (js.Value, bool) {
 	ctx := d.ensureGraph()
 	if !ctx.Truthy() {
-		return false
+		return js.Undefined(), false
 	}
 	buf := d.buffer(ctx, note)
 	if !buf.Truthy() {
-		return false
+		return js.Undefined(), false
 	}
 	now := ctx.Get("currentTime").Float()
 	t = max(t, now)
@@ -113,7 +120,7 @@ func (d *drumKit) hit(note, vel int, t float64) bool {
 		d.open = append(d.open, drumSounding{note: note, src: src, g: g, from: t, to: end})
 	}
 	d.light(note, t-now, 0.12)
-	return true
+	return src, true
 }
 
 // choke cuts every sounding hit of note at audio time t, over the native
@@ -235,7 +242,7 @@ func (d *drumKit) buildDrumPads(host js.Value) {
 			return
 		}
 		e.Call("preventDefault")
-		d.hit(n, vel, 0)
+		d.hit(n, vel)
 	}
 	// Velocity by where the pad is struck: the top edge hardest.
 	dom.On(host, "mousedown", func(_ js.Value, a []js.Value) any {
@@ -313,7 +320,7 @@ func (d *drumKit) wireDrumsModule() {
 		if n, ok := keypadHit(e); ok {
 			e.Call("preventDefault")
 			e.Call("stopPropagation") // nor the panel's, in the instrument's terminal
-			d.hit(n, drumkit.KeypadVelocity, 0)
+			d.hit(n, drumkit.KeypadVelocity)
 		}
 	}, func(js.Value) {})
 }

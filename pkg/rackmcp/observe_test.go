@@ -12,6 +12,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/racklink"
@@ -112,7 +113,7 @@ func TestPerformObserveNative(t *testing.T) {
 	r.SetSpeaker(sp)
 	t.Cleanup(sp.Pause)
 	rep := reportRead(t, call(t, cs, "perform_observe", map[string]any{
-		"tempo": 174, "notes": drumPhrase(), "frames": 8, "duration_ms": 1600,
+		"tempo": 174, "notes": drumPhrase(), "frames": 8, "duration_ms": 1600, "detail": "full",
 		"controls": []any{map[string]any{"id": "camera-zoom", "value": 12, "at_beats": 2}},
 	}))
 	if len(rep.pics) != 2 || rep.pics[0][0] != 1600 || rep.pics[1] != [2]int{1600, 300} {
@@ -131,12 +132,35 @@ func TestPerformObserveNative(t *testing.T) {
 	if ctl["id"] != "camera-zoom" || math.Abs(num(ctl["at"])-2*60.0/174) > 0.05 {
 		t.Errorf("control %v", ctl)
 	}
-	cmp := rep.rep["heard"].(map[string]any)["compared"].(map[string]any)
+	cmp := rep.rep["heard_full"].(map[string]any)["compared"].(map[string]any)
 	if len(cmp["missing"].([]any)) != 0 || len(cmp["matched"].([]any)) != 7 {
 		t.Errorf("sent against heard: %v", cmp)
 	}
 	if late := num(cmp["late_max_ms"]); math.Abs(late) > 10 {
 		t.Errorf("a note was heard %.1f ms off", late)
+	}
+	// Every voice the rack started, on its sample.
+	played := rep.rep["played"].([]any)
+	if len(played) != 7 {
+		t.Fatalf("played %v", played)
+	}
+	for _, p := range played {
+		p := p.(map[string]any)
+		if p["started"] != true || p["source"] != "drums" || math.Abs(num(p["late_ms"])) > 0.05 {
+			t.Errorf("voice %v", p)
+		}
+	}
+	srcs := map[string]float64{}
+	for _, s := range rep.rep["sources_full"].([]any) {
+		s := s.(map[string]any)
+		srcs[s["name"].(string)] = float64(len(s["onsets"].([]any)))
+	}
+	if srcs["drums"] != 7 {
+		t.Errorf("the drums heard on their own: %v", rep.rep["sources_full"])
+	}
+	critic := rep.rep["critic"].(map[string]any)
+	if said := critic["said"].([]any); !strings.HasPrefix(said[0].(string), "Clean") {
+		t.Errorf("the critic said %v", said)
 	}
 }
 
@@ -158,20 +182,40 @@ func (f *playPage) ObserveFrameJSON(w, h int) (string, float64, map[string]float
 	return f.SceneJSON(w, h, 1), f.clockNow(), f.Measures(), nil
 }
 
-func (f *playPage) ObserveStop() (int, float64, []byte, error) {
+func (f *playPage) ObserveSnap(w, h int) (float64, map[string]float64, error) {
+	scene := f.SceneJSON(w, h, 1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.snaps = append(f.snaps, scene)
+	return f.clockNow(), f.Measures(), nil
+}
+
+func (f *playPage) ObserveSnapsJSON() ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	s := f.snaps
+	f.snaps = nil
+	return s, nil
+}
+
+func (f *playPage) ObserveStop() (racklink.PageSound, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	const rate = 48000
 	start := f.anchor - 0.06
 	n := int((f.clockNow() - start) * rate)
 	l := make([]float32, n)
+	var played []listen.Played
 	for _, note := range f.observed {
 		at := int((f.anchor + note.Start - start) * rate)
 		for i := 0; i < rate/20 && at+i < n; i++ {
 			l[at+i] = float32(0.5 * math.Sin(float64(i)*0.3) * math.Exp(-float64(i)/400))
 		}
+		due := f.anchor + note.Start
+		played = append(played, listen.Played{Source: "drums", Key: note.Key, Velocity: note.Velocity, Channel: note.Channel + 1, Due: due, At: due, Started: true})
 	}
-	return rate, start, racklink.PCMOfCapture(l, l), nil
+	return racklink.PageSound{Rate: rate, Start: start, PCM: racklink.PCMOfCapture(l, l),
+		Sources: map[string][]byte{"drums": racklink.PCMOfMono(l)}, Played: played}, nil
 }
 
 func TestPerformObserveOnAPage(t *testing.T) {
@@ -181,8 +225,8 @@ func TestPerformObserveOnAPage(t *testing.T) {
 	if rep.rep["clock"] != "audio" || len(rep.rep["frames"].([]any)) != 8 || len(rep.pics) != 2 {
 		t.Fatalf("report %v, pictures %v", rep.rep, rep.pics)
 	}
-	cmp := rep.rep["heard"].(map[string]any)["compared"].(map[string]any)
-	if len(cmp["missing"].([]any)) != 0 || math.Abs(num(cmp["late_max_ms"])) > 3 {
+	cmp := rep.rep["critic"].(map[string]any)["agreement"].(map[string]any)
+	if num(cmp["missing"]) != 0 || math.Abs(num(cmp["heard_late_max_ms"])) > 3 {
 		t.Errorf("sent against heard: %v", cmp)
 	}
 	// The page heard the notes it was sent, on its own clock.
@@ -192,6 +236,20 @@ func TestPerformObserveOnAPage(t *testing.T) {
 	lr := reportRead(t, call(t, cs, "listen", map[string]any{"duration_ms": 300}))
 	if len(lr.pics) != 1 || lr.rep["frames"] != nil {
 		t.Errorf("listen answered %v pictures and %v", lr.pics, lr.rep)
+	}
+	if num(cmp["played"]) != 7 || len(rep.rep["sources"].([]any)) != 1 {
+		t.Errorf("voices %v, sources %v", cmp, rep.rep["sources"])
+	}
+	res := call(t, cs, "audio_capture", map[string]any{"duration_ms": 300, "source": "drums"})
+	if res.IsError || len(res.Content) != 2 {
+		t.Fatalf("audio_capture answered %v", res.Content)
+	}
+	wav := res.Content[1].(*mcp.EmbeddedResource).Resource
+	if wav.MIMEType != "audio/wav" || !bytes.HasPrefix(wav.Blob, []byte("RIFF")) || wav.Blob[22] != 1 {
+		t.Errorf("the capture is %s, %d bytes", wav.MIMEType, len(wav.Blob))
+	}
+	if got := toolErr(t, cs, "audio_capture", map[string]any{"duration_ms": 300, "source": "bass"}); !strings.Contains(got, "taps") {
+		t.Errorf("an unknown source: %q", got)
 	}
 }
 

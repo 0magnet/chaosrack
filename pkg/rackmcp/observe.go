@@ -10,8 +10,11 @@ import (
 	"image"
 	"image/png"
 	"math"
+	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -20,6 +23,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/observepic"
 	"github.com/0magnet/chaosrack/pkg/picturemeasure"
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/smf"
 )
@@ -58,13 +62,17 @@ const (
 // observeTools adds the tools that watch and hear the rack.
 func observeTools(s *mcp.Server, p player) {
 	mcp.AddTool(s, &mcp.Tool{Name: "perform_observe", Description: "Play and watch: plays notes (the notes_play format) or a MIDI file (base64), turns controls at given times, " +
-		"and over that window answers one report: a filmstrip PNG of the frames (8 to 16, 12 unless given), each labeled with its time in ms and beats; " +
+		"and over that window answers one report: a filmstrip PNG of the frames (8 to 16, 12 unless given), each labeled with its time in ms and beats (fit: true crops them to the lit part of the picture); " +
 		"a spectrogram PNG of what the rack played, its time along the bottom in ms, the frames marked as numbered green lines, the notes sent as blue ticks under it and the onsets heard as white ticks over it; " +
-		"and JSON with each frame's sound, camera and picture measures and what was heard (onsets, notes, chord, tempo, level every 50 ms, clipping, silence, and the notes sent against those heard). " +
+		"and JSON. Its critic says in plain words and numbers what a listener would notice: dropouts, clicks, lumps and late notes, clipping, timing and swing against the notes sent, " +
+		"the chord of each bar, the keys against the drums in dB, low end, harshness and roughness, loudness and dynamic range; and the notes sent, the voices the rack started for them, and the notes heard, counted. " +
+		"Each frame has its sound level, bass, treble and centroid and the picture's lit share and change; each source (keys, drums) its level, loudness and onsets, heard on its own. " +
+		"detail: full adds every measure, onset, note and voice. " +
 		"Times are seconds from the window's start. duration_ms is the window, up to 16000; unless given it ends half a second after the last note."}, p.performObserve)
 	mcp.AddTool(s, &mcp.Tool{Name: "listen", Description: "Hear the rack for duration_ms (up to 16000, 2000 unless given), playing notes or a MIDI file as perform_observe does if given, " +
-		"and answer a spectrogram PNG and JSON of what was heard: onsets with times and strengths, notes and a chord name, tempo, the RMS and peak every 50 ms, clipping and silence spans, " +
-		"and, for notes sent, which were missing, which onsets were extra, and how late each was in ms."}, p.listen)
+		"and answer a spectrogram PNG and the JSON perform_observe answers, without frames: the critic, the sources heard on their own, and the notes sent, played and heard."}, p.listen)
+	mcp.AddTool(s, &mcp.Tool{Name: "audio_capture", Description: "Hear the rack as listen does and answer the sound itself, as a WAV file (16-bit PCM, mono unless stereo, at the rack's rate) in an embedded resource, " +
+		"for an agent's own analysis: the speakers, or one source (keys, drums) as they hear it. A rack given --recordings keeps the file there too and says where."}, p.audioCapture)
 	mcp.AddTool(s, &mcp.Tool{Name: "picture_measures", Description: "Measure the scene now: the lit fraction, the change over the last 100 ms, color diversity (hue entropy), the clipped-white fraction, " +
 		"the centroid and spread of the light, and an edge or detail measure, each 0 to 1."}, p.pictureMeasures)
 }
@@ -87,6 +95,8 @@ type ObserveArgs struct {
 	Frames     int         `json:"frames,omitempty" jsonschema:"how many frames, 8 to 16, 12 unless given"`
 	Width      int         `json:"width,omitempty" jsonschema:"each frame's width, 320 unless given, at most 640"`
 	Height     int         `json:"height,omitempty" jsonschema:"each frame's height, 180 unless given, at most 360"`
+	Detail     string      `json:"detail,omitempty" jsonschema:"summary (the default): the critic, a few numbers a frame, the sources and notes counted; full: every measure, onset, note and voice"`
+	Fit        bool        `json:"fit,omitempty" jsonschema:"crop every frame to the lit part of the picture, so the model's detail shows"`
 }
 
 // ListenArgs is listen's input.
@@ -95,6 +105,7 @@ type ListenArgs struct {
 	Notes      []NoteSent `json:"notes,omitempty" jsonschema:"notes to play, as notes_play takes them"`
 	MIDI       string     `json:"midi,omitempty" jsonschema:"a Standard MIDI File to play instead, base64"`
 	DurationMS float64    `json:"duration_ms,omitempty" jsonschema:"how long to listen in milliseconds, up to 16000, 2000 unless given"`
+	Detail     string     `json:"detail,omitempty" jsonschema:"summary (the default) or full, as perform_observe takes it"`
 }
 
 // passage is what an observation plays and how it is watched, in seconds
@@ -105,6 +116,8 @@ type passage struct {
 	controls []timedControl
 	seconds  float64
 	frames   int
+	detail   string // summary or full
+	fit      bool   // frames cropped to what is lit
 	w, h     int
 }
 
@@ -237,26 +250,70 @@ type shot struct {
 }
 
 // Report is what perform_observe, listen and render_passage answer as JSON.
+// Its detail is "summary" unless "full" was asked for: a summary keeps the
+// critic, a few numbers a frame, and the sources, voices and notes heard
+// counted; full adds every measure, onset, note and voice.
 type Report struct {
 	// Clock is the clock every time was read from: "audio" in a page,
 	// "samples" in a native rack, "render" off the clock.
 	Clock string `json:"clock"`
 	// Anchor is that clock's time at the window's start, in seconds.
-	Anchor   float64          `json:"anchor"`
-	Seconds  float64          `json:"seconds"`
-	Tempo    float64          `json:"tempo"`
+	Anchor  float64 `json:"anchor"`
+	Seconds float64 `json:"seconds"`
+	Tempo   float64 `json:"tempo"`
+	Detail  string  `json:"detail"`
+	// Critic is what a listener would notice, in plain words and numbers.
+	Critic   listen.Critique  `json:"critic"`
 	Frames   []FrameReport    `json:"frames,omitempty"`
 	Controls []ControlApplied `json:"controls,omitempty"`
-	Heard    listen.Report    `json:"heard"`
+	Sources  []SourceBrief    `json:"sources,omitempty"`
+	// Heard is what the ear heard of the whole mix; HeardFull only with
+	// full detail.
+	Heard     HeardBrief     `json:"heard"`
+	HeardFull *listen.Report `json:"heard_full,omitempty"`
+	// SourcesFull and Played (the voice log) only with full detail.
+	SourcesFull []listen.Source `json:"sources_full,omitempty"`
+	Played      []listen.Played `json:"played,omitempty"`
+	// onsets are the heard onsets, for the spectrogram's marks.
+	onsets []float64
 }
 
-// FrameReport is one frame's time and measures.
+// FrameReport is one frame's time and a few numbers: the sound then (from
+// what the rack played, the 43 ms before the frame) and the picture's lit
+// share and change. Full detail adds every measure.
 type FrameReport struct {
-	N       int                     `json:"n"`
-	At      float64                 `json:"at"`
-	Beats   float64                 `json:"beats"`
-	Sound   map[string]float64      `json:"sound,omitempty"`
-	Picture picturemeasure.Measures `json:"picture"`
+	N          int                      `json:"n"`
+	At         float64                  `json:"at"`
+	Beats      float64                  `json:"beats"`
+	LevelDB    float64                  `json:"level_db"`
+	BassDB     float64                  `json:"bass_db"`
+	TrebleDB   float64                  `json:"treble_db"`
+	CentroidHz float64                  `json:"centroid_hz"`
+	Lit        float64                  `json:"lit"`
+	Change     float64                  `json:"change"`
+	Sound      map[string]float64       `json:"sound,omitempty"`
+	Picture    *picturemeasure.Measures `json:"picture,omitempty"`
+}
+
+// SourceBrief is a source heard on its own, in brief.
+type SourceBrief struct {
+	Name   string  `json:"name"`
+	RMSDB  float64 `json:"rms_db"`
+	PeakDB float64 `json:"peak_db"`
+	LUFS   float64 `json:"lufs"`
+	Onsets int     `json:"onsets"`
+	Chord  string  `json:"chord,omitempty"`
+}
+
+// HeardBrief is what was heard of the whole mix, in brief: how many onsets,
+// the chord and tempo, and the notes sent that were not heard.
+type HeardBrief struct {
+	Onsets   int           `json:"onsets"`
+	Chord    string        `json:"chord,omitempty"`
+	TempoBPM float64       `json:"tempo_bpm"`
+	Missing  []listen.Sent `json:"missing,omitempty"`
+	// Extra is the times of onsets no note was sent for.
+	Extra []float64 `json:"extra,omitempty"`
 }
 
 // ControlApplied is a control turned in the window, and when.
@@ -265,6 +322,34 @@ type ControlApplied struct {
 	Value string  `json:"value"`
 	At    float64 `json:"at"`
 	Err   string  `json:"err,omitempty"`
+}
+
+// The details a report may be given in.
+const (
+	detailSummary = "summary"
+	detailFull    = "full"
+)
+
+// detailOf is the detail asked for, summary unless full.
+func detailOf(d string) (string, error) {
+	switch d {
+	case "", detailSummary:
+		return detailSummary, nil
+	case detailFull:
+		return detailFull, nil
+	}
+	return "", fmt.Errorf("detail %q is not summary or full", d)
+}
+
+// SnapObserver is an Observer that can snap a frame without reading it back
+// during the window, so the reading does not hold up the rack: a page's
+// GPU snapshot, read back once the window is over.
+type SnapObserver interface {
+	// ObserveSnap snaps the scene now, w by h, and says the clock time and
+	// the measures then.
+	ObserveSnap(w, h int) (float64, map[string]float64, error)
+	// ObserveSnapsRead reads back every snap since ObserveStart, in order.
+	ObserveSnapsRead() ([]*rackpic.Image, error)
 }
 
 // observation runs an observation of ps on o, turning controls with set.
@@ -293,6 +378,13 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 	}
 	events = append(events, event{at: ps.seconds})
 	sort.SliceStable(events, func(i, j int) bool { return events[i].at < events[j].at })
+	fw, fh := ps.w, ps.h
+	if ps.fit {
+		// Read larger, so the crop keeps detail.
+		fw, fh = min(2*ps.w, observeFrameWMax), min(2*ps.h, observeFrameHMax)
+	}
+	snapper, snapping := o.(SnapObserver)
+	snaps := 0
 	last, lastMoved := anchor, time.Now()
 	for _, ev := range events {
 		for {
@@ -315,8 +407,24 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 			}
 		}
 		switch {
+		case ev.frame && snapping:
+			at, m, err := snapper.ObserveSnap(fw, fh)
+			if errors.Is(err, racklink.ErrPageOld) {
+				snapping = false
+				img, at, m, err := o.ObserveFrame(fw, fh)
+				if err != nil {
+					return nil, nil, c, anchor, err
+				}
+				shots = append(shots, shot{img: img, at: at - anchor, measures: m})
+				continue
+			}
+			if err != nil {
+				return nil, nil, c, anchor, err
+			}
+			snaps++
+			shots = append(shots, shot{at: at - anchor, measures: m})
 		case ev.frame:
-			img, at, m, err := o.ObserveFrame(ps.w, ps.h)
+			img, at, m, err := o.ObserveFrame(fw, fh)
 			if err != nil {
 				return nil, nil, c, anchor, err
 			}
@@ -332,7 +440,26 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 	}
 	stopped = true
 	c, err = o.ObserveStop()
-	return shots, applied, c, anchor, err
+	if err != nil {
+		return shots, applied, c, anchor, err
+	}
+	if snaps > 0 {
+		imgs, err := snapper.ObserveSnapsRead()
+		if err != nil {
+			return shots, applied, c, anchor, err
+		}
+		k := 0
+		for i := range shots {
+			if shots[i].img == nil && k < len(imgs) {
+				shots[i].img = imgs[k]
+				k++
+			}
+		}
+	}
+	if ps.fit {
+		shotsFitted(shots, ps.w, ps.h)
+	}
+	return shots, applied, c, anchor, nil
 }
 
 // observePreroll is how much of the sound before the window's start is
@@ -341,35 +468,84 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 const observePreroll = 0.05
 
 // window is c from a moment before the start to seconds, on the window's
-// own time.
+// own time, its sources and voices with it.
 func window(c listen.Capture, anchor, seconds float64) listen.Capture {
 	c.Start -= anchor
+	if c.Played != nil {
+		played := make([]listen.Played, len(c.Played))
+		for i, p := range c.Played {
+			p.Due -= anchor
+			p.At -= anchor
+			if p.StolenAt != nil {
+				t := *p.StolenAt - anchor
+				p.StolenAt = &t
+			}
+			played[i] = p
+		}
+		c.Played = played
+	}
 	if c.Rate <= 0 {
 		return c
 	}
+	cut := func(from, to int) {
+		c.L, c.R = c.L[from:to], c.R[min(from, len(c.R)):min(to, len(c.R))]
+		srcs := map[string][]float32{}
+		for k, s := range c.Sources {
+			if len(s) >= to {
+				srcs[k] = s[from:to]
+			}
+		}
+		c.Sources = srcs
+	}
 	if skip := int(math.Round((-observePreroll - c.Start) * float64(c.Rate))); skip > 0 {
 		skip = min(skip, len(c.L))
-		c.L, c.R = c.L[skip:], c.R[min(skip, len(c.R)):]
+		cut(skip, len(c.L))
 		c.Start += float64(skip) / float64(c.Rate)
 	}
 	if keep := int(math.Round((seconds - c.Start) * float64(c.Rate))); keep >= 0 && keep < len(c.L) {
-		c.L, c.R = c.L[:keep], c.R[:min(keep, len(c.R))]
+		cut(0, keep)
 	}
 	return c
+}
+
+// sourcesHeard is each of c's sources heard on its own, in name order.
+func sourcesHeard(c listen.Capture) []listen.Source {
+	var out []listen.Source
+	for _, name := range sortedKeys(c.Sources) {
+		out = append(out, listen.HearSource(name, c.Sources[name], c.Rate, c.Start))
+	}
+	return out
 }
 
 // reportOf assembles the report and its two pictures. A passage with no
 // frames has no filmstrip.
 func reportOf(clock string, anchor float64, ps passage, shots []shot, applied []ControlApplied, c listen.Capture) (Report, []byte, []byte, error) {
-	rep := Report{Clock: clock, Anchor: anchor, Seconds: ps.seconds, Tempo: ps.tempo, Controls: applied}
-	rep.Heard = listen.Hear(c, ps.sent())
+	rep := Report{Clock: clock, Anchor: anchor, Seconds: ps.seconds, Tempo: ps.tempo, Controls: applied, Detail: ps.detail}
+	sent := ps.sent()
+	heard := listen.Hear(c, sent)
+	srcs := sourcesHeard(c)
+	rep.Critic = listen.Critic(listen.CriticArgs{Capture: c, Heard: heard, Sources: srcs, Sent: sent, Played: c.Played, Tempo: ps.tempo})
+	rep.Heard = HeardBrief{Onsets: len(heard.Onsets), Chord: heard.Chord, TempoBPM: heard.TempoBPM}
+	if heard.Compared != nil {
+		rep.Heard.Missing = heard.Compared.Missing
+		for _, e := range heard.Compared.Extra {
+			rep.Heard.Extra = append(rep.Heard.Extra, e.At)
+		}
+	}
+	for _, s := range srcs {
+		rep.Sources = append(rep.Sources, SourceBrief{Name: s.Name, RMSDB: s.RMSDB, PeakDB: s.PeakDB, LUFS: s.LUFS, Onsets: len(s.Onsets), Chord: s.Chord})
+	}
+	if ps.detail == detailFull {
+		rep.HeardFull, rep.SourcesFull, rep.Played = &heard, srcs, c.Played
+	}
 	beat := 60 / ps.tempo
 	var frames []observepic.Frame
 	var prev []byte
-	marks := observepic.Marks{Heard: make([]float64, len(rep.Heard.Onsets))}
-	for i, o := range rep.Heard.Onsets {
-		marks.Heard[i] = o.At
+	marks := observepic.Marks{}
+	for _, o := range heard.Onsets {
+		rep.onsets = append(rep.onsets, o.At)
 	}
+	marks.Heard = rep.onsets
 	for _, n := range ps.notes {
 		marks.Sent = append(marks.Sent, n.Start)
 	}
@@ -383,7 +559,12 @@ func reportOf(clock string, anchor float64, ps passage, shots []shot, applied []
 			prev = s.img.Px
 			frames = append(frames, observepic.Frame{Px: s.img.Px, W: s.img.W, H: s.img.H, Label: frameLabel(i, s.at, beat)})
 		}
-		rep.Frames = append(rep.Frames, FrameReport{N: i + 1, At: s.at, Beats: s.at / beat, Sound: s.measures, Picture: pm})
+		m := listen.MomentAt(c, s.at)
+		fr := FrameReport{N: i + 1, At: s.at, Beats: s.at / beat, LevelDB: m.LevelDB, BassDB: m.BassDB, TrebleDB: m.TrebleDB, CentroidHz: m.CentroidHz, Lit: pm.Lit, Change: pm.Change}
+		if ps.detail == detailFull {
+			fr.Sound, fr.Picture = s.measures, &pm
+		}
+		rep.Frames = append(rep.Frames, fr)
 		marks.Frames = append(marks.Frames, s.at)
 	}
 	var strip []byte
@@ -495,6 +676,10 @@ func (p player) performObserve(ctx context.Context, _ *mcp.CallToolRequest, a Ob
 	if err := ps.framesSized(a.Frames, a.Width, a.Height); err != nil {
 		return nil, nil, err
 	}
+	if ps.detail, err = detailOf(a.Detail); err != nil {
+		return nil, nil, err
+	}
+	ps.fit = a.Fit
 	shots, applied, c, anchor, err := observation(ctx, o, p.r.Set, ps)
 	if err != nil {
 		return nil, nil, err
@@ -507,16 +692,24 @@ func (p player) performObserve(ctx context.Context, _ *mcp.CallToolRequest, a Ob
 	return res, nil, err
 }
 
+// listenPassage is the passage listen and audio_capture hear.
+func listenPassage(tempo float64, notes []NoteSent, midi string, durMS float64) (passage, error) {
+	if durMS == 0 && len(notes) == 0 && midi == "" {
+		durMS = 2000
+	}
+	return passageOf(tempo, notes, midi, nil, durMS, observeSecondsMax)
+}
+
 func (p player) listen(ctx context.Context, _ *mcp.CallToolRequest, a ListenArgs) (*mcp.CallToolResult, any, error) {
 	o, err := p.observer()
 	if err != nil {
 		return nil, nil, err
 	}
-	if a.DurationMS == 0 && len(a.Notes) == 0 && a.MIDI == "" {
-		a.DurationMS = 2000
-	}
-	ps, err := passageOf(a.Tempo, a.Notes, a.MIDI, nil, a.DurationMS, observeSecondsMax)
+	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS)
 	if err != nil {
+		return nil, nil, err
+	}
+	if ps.detail, err = detailOf(a.Detail); err != nil {
 		return nil, nil, err
 	}
 	_, _, c, anchor, err := observation(ctx, o, p.r.Set, ps)
@@ -529,6 +722,87 @@ func (p player) listen(ctx context.Context, _ *mcp.CallToolRequest, a ListenArgs
 	}
 	res, err := reportResult(rep, spec)
 	return res, nil, err
+}
+
+// CapturesDir is where audio_capture keeps its WAV files: the directory
+// given as --recordings. Empty, a capture is only answered.
+var CapturesDir string
+
+// CaptureArgs is audio_capture's input.
+type CaptureArgs struct {
+	Tempo      float64    `json:"tempo,omitempty" jsonschema:"beats per minute for the notes, 120 unless given"`
+	Notes      []NoteSent `json:"notes,omitempty" jsonschema:"notes to play, as notes_play takes them"`
+	MIDI       string     `json:"midi,omitempty" jsonschema:"a Standard MIDI File to play instead, base64"`
+	DurationMS float64    `json:"duration_ms,omitempty" jsonschema:"how long to listen in milliseconds, up to 16000, 2000 unless given"`
+	Stereo     bool       `json:"stereo,omitempty" jsonschema:"two channels; one, the two averaged, unless given"`
+	Source     string     `json:"source,omitempty" jsonschema:"master (the default), keys or drums: the speakers, or one source as they hear it"`
+}
+
+// Captured is audio_capture's JSON.
+type Captured struct {
+	URI      string  `json:"uri"`
+	File     string  `json:"file,omitempty"`
+	Source   string  `json:"source"`
+	Rate     int     `json:"rate"`
+	Channels int     `json:"channels"`
+	Seconds  float64 `json:"seconds"`
+	Bytes    int     `json:"bytes"`
+	// Start is the clock time of the first sample, in seconds from the
+	// window's start (a moment before it).
+	Start float64 `json:"start"`
+}
+
+// captureSeq numbers the captures a server answers.
+var captureSeq atomic.Int64
+
+func (p player) audioCapture(ctx context.Context, _ *mcp.CallToolRequest, a CaptureArgs) (*mcp.CallToolResult, any, error) {
+	o, err := p.observer()
+	if err != nil {
+		return nil, nil, err
+	}
+	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS)
+	if err != nil {
+		return nil, nil, err
+	}
+	src := a.Source
+	if src == "" {
+		src = "master"
+	}
+	_, _, c, anchor, err := observation(ctx, o, p.r.Set, ps)
+	if err != nil {
+		return nil, nil, err
+	}
+	c = window(c, anchor, ps.seconds)
+	if src != "master" {
+		s, ok := c.Sources[src]
+		if !ok {
+			return nil, nil, fmt.Errorf("source %q: this rack taps %v", src, sortedKeys(c.Sources))
+		}
+		c.L, c.R = s, s
+	}
+	wav := listen.WAV(c, !a.Stereo)
+	out := Captured{Source: src, Rate: c.Rate, Channels: 2, Seconds: c.Seconds(), Bytes: len(wav), Start: c.Start}
+	if !a.Stereo {
+		out.Channels = 1
+	}
+	name := fmt.Sprintf("capture-%s-%d-%s.wav", time.Now().Format("20060102-150405"), captureSeq.Add(1), src)
+	out.URI = "chaosrack://captures/" + name
+	if CapturesDir != "" {
+		f := filepath.Join(CapturesDir, name)
+		if err := os.WriteFile(f, wav, 0o644); err != nil { //nolint:gosec // the user's recordings
+			return nil, nil, err
+		}
+		out.File = f
+	}
+	b, err := compactJSON(out)
+	if err != nil {
+		return nil, nil, err
+	}
+	res := &mcp.CallToolResult{Content: []mcp.Content{
+		&mcp.TextContent{Text: string(b)},
+		&mcp.EmbeddedResource{Resource: &mcp.ResourceContents{URI: out.URI, MIMEType: "audio/wav", Blob: wav}},
+	}}
+	return res, nil, nil
 }
 
 // PictureArgs is picture_measures's input.

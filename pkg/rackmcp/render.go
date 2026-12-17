@@ -76,6 +76,7 @@ type PassageArgs struct {
 	Width      int               `json:"width,omitempty" jsonschema:"each frame's width, 320 unless given, at most 640"`
 	Height     int               `json:"height,omitempty" jsonschema:"each frame's height, 180 unless given, at most 360"`
 	FPS        int               `json:"fps,omitempty" jsonschema:"frames a second the rack is drawn at, 30 unless given, at most 60"`
+	Detail     string            `json:"detail,omitempty" jsonschema:"summary (the default) or full, as perform_observe takes it"`
 }
 
 // CompareArgs is compare_passages's input.
@@ -104,6 +105,9 @@ func Render(ctx context.Context, a PassageArgs, framesDef int) (Rendered, error)
 		a.Frames = framesDef
 	}
 	if err := ps.framesSized(a.Frames, a.Width, a.Height); err != nil {
+		return Rendered{}, err
+	}
+	if ps.detail, err = detailOf(a.Detail); err != nil {
 		return Rendered{}, err
 	}
 	fps := a.FPS
@@ -247,10 +251,7 @@ func (rd Rendered) pictures() (strip, spec []byte, err error) {
 
 // spectrogram is a rendered passage's spectrogram, marked.
 func (rd Rendered) spectrogram() *image.NRGBA {
-	marks := observepic.Marks{}
-	for _, o := range rd.Report.Heard.Onsets {
-		marks.Heard = append(marks.Heard, o.At)
-	}
+	marks := observepic.Marks{Heard: append([]float64(nil), rd.Report.onsets...)}
 	for _, n := range rd.ps.notes {
 		marks.Sent = append(marks.Sent, n.Start)
 	}

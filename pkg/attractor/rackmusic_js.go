@@ -32,6 +32,9 @@ func (inPageRack) NotesStop() error {
 	if player.notes != nil {
 		player.notes.Stop()
 	}
+	if sharedAudioCtx.Truthy() {
+		player.wholeCancel(sharedAudioCtx.Get("currentTime").Float())
+	}
 	return nil
 }
 
@@ -51,7 +54,7 @@ func (inPageRack) DrumHit(note, vel int) error {
 	if _, ok := drumkit.HitOf(note); !ok {
 		return fmt.Errorf("no drum on note %d", note)
 	}
-	if !drums.hit(note, min(max(vel, 1), 127), 0) {
+	if !drums.hit(note, min(max(vel, 1), 127)) {
 		return errNoAudio
 	}
 	return nil

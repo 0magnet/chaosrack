@@ -68,7 +68,8 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	post(600000, []any{0.5, -0.5}, []any{1, -1})
 	post(600004, []any{0.25, 0}, []any{0, 0.25}) // two frames missing between
 
-	rate, start, pcm, err := inPageRack{}.ObserveStop()
+	snd, err := inPageRack{}.ObserveStop()
+	rate, start, pcm := snd.Rate, snd.Start, snd.PCM
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,10 +85,13 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 			t.Errorf("sample %d is %d, want %d", i, got, w)
 		}
 	}
+	if snd.Sources != nil || len(snd.Played) != 0 {
+		t.Errorf("with no Keys or Drums columns, sources %v and voices %v", snd.Sources, snd.Played)
+	}
 	if mixOut.spk.Get("out").Length() != 0 || mixOut.users != 0 {
 		t.Errorf("after the observation the tap is still in (%d) or the Mixer held (%d)", mixOut.spk.Get("out").Length(), mixOut.users)
 	}
-	if _, _, _, err := (inPageRack{}).ObserveStop(); err == nil {
+	if _, err := (inPageRack{}).ObserveStop(); err == nil {
 		t.Error("a second stop did not say no observation runs")
 	}
 }
