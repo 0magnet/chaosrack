@@ -270,3 +270,8 @@ func MeasureTau(l, r []float32, sr int) (float32, bool) {
 	}
 	return float32(int(ref + 0.5)), true
 }
+
+// AudioGainFit is the GAIN the audio figures' camera is fitted at, the
+// knobs' default. GAIN past it magnifies Takens and Polar rather than
+// moving the camera, so a quiet signal can be brought up to fill the screen.
+const AudioGainFit = 10

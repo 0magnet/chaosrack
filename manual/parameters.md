@@ -737,8 +737,8 @@ window — how much recent audio is on screen, in milliseconds. The length of th
 ### gain
 
 <!-- key: p.takens-gain -->
-gain — world units a full-scale sample maps to.
-The camera fit tracks this, so the figure stays the same size on screen; it sets the scale the geometry is built at, not how big it looks.
+gain — how large the figure is drawn, in world units a full-scale sample maps to.
+The camera is fitted at 10 when audio first arrives and stays there, so more gain brings a quiet signal up to fill the screen and Zoom frames it by hand.
 
 ### smooth
 
@@ -889,7 +889,7 @@ window — how much recent audio is on screen, in milliseconds.
 ### gain
 
 <!-- key: p.polar-gain -->
-gain — the scale the geometry is built at; the camera fit tracks it.
+gain — how large the figure is drawn; the camera is fitted at 10, so more gain brings a quiet signal up to fill the screen.
 
 ### source
 

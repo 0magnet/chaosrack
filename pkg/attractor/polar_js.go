@@ -93,10 +93,8 @@ type polarMode struct {
 	// mode could not offer while the tap carried only the mix.
 	chanF float32
 
-	// fitGain is the GAIN the camera was last fitted to, 0 for not yet.
-	// A gain rather than a bool for emb.fitGain's reason: the bound the fit
-	// is made against is a function of the gain — here the sphere's radius IS
-	// the gain — so a fit made at one gain is not a fit at another.
+	// fitGain is the GAIN the camera was fitted at, AudioGainFit, or 0 for
+	// not yet: GAIN past it sizes the figure, as emb.fitGain says.
 	fitGain float32
 }
 
@@ -254,14 +252,14 @@ func (p *polarMode) generatePolar() {
 		vertices[j+3] = float32(m) * invN
 	}
 	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
-	if p.fitGain != p.gain && !pmod.paramIsModulated("polar-gain") {
+	if p.fitGain == 0 {
 		// Fitted to the fixed scale's worst case rather than to this window's
 		// extent, and only when GAIN moves that case — see generateTakens for
 		// why fitting the instantaneous figure put loud passages off the
 		// screen. Here the worst case is the sphere, so the fit is exact and
 		// not merely safe.
-		p.fitGain = p.gain
-		view.fitOverride = PolarFitExtent(p.gain)
+		p.fitGain = AudioGainFit
+		view.fitOverride = PolarFitExtent(AudioGainFit)
 		view.autoFitCamera()
 	}
 }

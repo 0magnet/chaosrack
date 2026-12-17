@@ -82,20 +82,11 @@ type takensMode struct {
 	// it reconstructs a different manifold from the same recording.
 	chanF float32
 
-	// fitGain is the GAIN the camera was last fitted to, or 0 for "not
-	// fitted since audio arrived". It is a gain rather than a bool because the
-	// bound the fit is made against IS a function of the gain — see
-	// TakensFitExtent — so a fit made at one gain is simply not a fit at
-	// another. Held as a bool, raising GAIN grew the figure against a camera
-	// that never moved and pushed it off the top of the screen, with only Zoom
-	// to get it back: two controls on one axis, one of which could put the
-	// model somewhere the other had to rescue it from.
-	//
-	// This does not weaken the once-only rule that the comment in
-	// generateTakens argues for. That rule is about not re-fitting to the
-	// signal, which is what makes the view move in time with the music; the
-	// gain is a knob somebody turned, and a knob that moves the bound should
-	// move the frame with it.
+	// fitGain is the GAIN the camera was fitted at, AudioGainFit, or 0 for
+	// "not fitted since audio arrived". The fit is to the bound at
+	// AudioGainFit, never at GAIN: fitted to GAIN, a turn of GAIN moved the
+	// camera by just as much and the figure kept its size, so the knob only
+	// changed how bright the trace was. Zoom still frames it by hand.
 	fitGain  float32
 	measEl   js.Value // the readout beside the button
 	TauMeter          // the one-shot measurement of τ (taumeter.go)
@@ -216,17 +207,17 @@ func (t *takensMode) generateTakens() {
 		vertices[j+3] = float32(m) * invN
 	}
 	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
-	if t.fitGain != t.gain && !pmod.paramIsModulated("takens-gain") {
+	if t.fitGain == 0 {
 		// The mode-entry auto-fit saw silence (a dot), so fit when the first
 		// full window of real audio arrives — and fit to the FIXED scale's
 		// worst case, not to this window's extent. Fitting the instantaneous
 		// figure is what used to put louder passages off the screen: whatever
 		// was playing at that moment became the whole viewport. Fitting the
 		// bound instead is correct for good, so this never fights a manual
-		// zoom and never moves with the signal. It fires again only when GAIN
-		// moves, because GAIN is what the bound is made of.
-		t.fitGain = t.gain
-		view.fitOverride = TakensFitExtent(t.gain)
+		// zoom and never moves with the signal. It is made at AudioGainFit,
+		// not at GAIN, so GAIN sizes the figure.
+		t.fitGain = AudioGainFit
+		view.fitOverride = TakensFitExtent(AudioGainFit)
 		view.autoFitCamera()
 	}
 }

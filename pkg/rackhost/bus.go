@@ -315,9 +315,9 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 		}
 		return fig, grat, axes(1)
 	case "polar":
-		return fig, grat, axes(float64(attractor.PolarFitExtent(float32(gain))))
+		return fig, grat, axes(float64(attractor.PolarFitExtent(attractor.AudioGainFit)))
 	}
-	return fig, grat, axes(float64(attractor.TakensFitExtent(float32(gain))))
+	return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit)))
 }
 
 // axes is a fit reaching e from the origin along each axis: e is both the
