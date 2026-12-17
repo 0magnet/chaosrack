@@ -212,21 +212,100 @@ func busModel(dst *[3][]float32, n int, advance bool) {
 	}
 }
 
-// sonifier is Model Out's speaker path: a ScriptProcessor running the
-// speakers' copy of the model, its three outputs into the Mixer's MODEL X, Y
-// and Z, which put them on the speakers their pins say.
+// sonifier is Model Out's speaker path: the speakers' copy of the model, its
+// three outputs into the Mixer's MODEL X, Y and Z, which put them on the
+// speakers their pins say. An AudioWorklet plays it from a queue the page
+// keeps modelOutLead seconds ahead of the audio clock. A ScriptProcessor,
+// the path for a browser with no worklet, is filled on the page's thread,
+// and when a frame holds that thread past its buffer Chrome plays the
+// buffer's old contents, 4096 samples back, heard as a snap.
 type sonifier struct {
-	node   js.Value
-	split  js.Value
-	fn     js.Func
-	active bool
-	scr    [3][]float32
+	node    js.Value
+	split   js.Value
+	fn      js.Func
+	active  bool
+	worklet bool
+	starts  int     // counts the starts, so a worklet loaded after a stop is not used
+	sent    float64 // the audio clock's frame the queue reaches, below zero before the first
+	stats   js.Value
+	scr     [3][]float32
 }
 
 var son sonifier
 
 // modelOutKeysMix are the Mixer's columns for the model's x, y and z.
 var modelOutKeysMix = [3]string{"mx", "my", "mz"}
+
+// The worklet's queue: how far ahead of the audio clock it is kept, the most
+// it holds before the oldest go, and the samples a post carries, which is
+// also how often the worklet asks for more.
+const (
+	modelOutLead      = 0.2
+	modelOutQueueMost = 0.6
+	modelOutChunk     = 512
+)
+
+// modelOutWorkletName is the registered processor's name.
+const modelOutWorkletName = "chaosrack-model-out"
+
+// modelOutWorkletSource is the processor: the posted chunks played in order
+// on three channels, silence when the queue runs dry, and every chunk's
+// worth played a message back saying how much is queued, which is what
+// makes the page post more.
+const modelOutWorkletSource = `
+class ChaosrackModelOut extends AudioWorkletProcessor {
+  constructor(opts) {
+    super();
+    const o = (opts && opts.processorOptions) || {};
+    this.most = o.most || 24000; this.every = o.every || 512;
+    this.q = []; this.off = 0; this.queued = 0; this.since = 0; this.dry = 0;
+    this.port.onmessage = (e) => {
+      const d = e.data;
+      if (d === 'clear') { this.q = []; this.off = 0; this.queued = 0; return; }
+      this.q.push(d); this.queued += d.x.length;
+      while (this.queued > this.most && this.q.length > 1) {
+        this.queued -= this.q[0].x.length - this.off;
+        this.q.shift(); this.off = 0;
+      }
+    };
+  }
+  process(inputs, outputs) {
+    const out = outputs[0], n = out[0].length;
+    for (let k = 0; k < n; k++) {
+      if (this.q.length === 0) {
+        for (let c = 0; c < out.length; c++) out[c][k] = 0;
+        this.dry++;
+        continue;
+      }
+      const f = this.q[0], ch = [f.x, f.y, f.z];
+      for (let c = 0; c < out.length && c < 3; c++) out[c][k] = ch[c][this.off];
+      this.off++; this.queued--;
+      if (this.off === f.x.length) { this.q.shift(); this.off = 0; }
+    }
+    this.since += n;
+    if (this.since >= this.every) {
+      this.since = 0;
+      this.port.postMessage({queued: this.queued, dry: this.dry});
+    }
+    return true;
+  }
+}
+registerProcessor('` + modelOutWorkletName + `', ChaosrackModelOut);
+`
+
+// modelOutModule is the worklet's module, loading or loaded, and the context
+// it was added to: a context takes a processor's name only once.
+var modelOutModule struct{ ctx, loaded js.Value }
+
+// modelOutModuleOn is the promise of the worklet's module on ctx.
+func modelOutModuleOn(ctx js.Value) js.Value {
+	if !modelOutModule.ctx.Equal(ctx) || !modelOutModule.loaded.Truthy() {
+		blob := js.Global().Get("Blob").New([]any{modelOutWorkletSource}, map[string]any{"type": "application/javascript"})
+		url := js.Global().Get("URL").Call("createObjectURL", blob)
+		modelOutModule.ctx, modelOutModule.loaded = ctx, ctx.Get("audioWorklet").Call("addModule", url)
+	}
+	return modelOutModule.loaded
+}
 
 // modelIsHeard reports whether any of the model's outputs reaches a speaker:
 // pinned to one on the Mixer, on a model that has a signal.
@@ -279,27 +358,119 @@ func (so *sonifier) start() {
 	if !ctx.Truthy() {
 		return
 	}
-	so.node = ctx.Call("createScriptProcessor", 2048, 0, 3)
+	so.active = true
+	so.starts++
 	so.split = ctx.Call("createChannelSplitter", 3)
-	so.node.Call("connect", so.split)
 	for c, k := range modelOutKeysMix {
 		so.split.Call("connect", mixIn(k), c)
 	}
+	if !ctx.Get("audioWorklet").Truthy() || !js.Global().Get("AudioWorkletNode").Truthy() {
+		so.scriptStart(ctx)
+		return
+	}
+	starts := so.starts
+	var ok, fail js.Func
+	settled := func() bool {
+		ok.Release()
+		fail.Release()
+		return so.active && so.starts == starts
+	}
+	ok = js.FuncOf(func(js.Value, []js.Value) any {
+		if settled() {
+			so.workletStart(ctx)
+		}
+		return nil
+	})
+	fail = js.FuncOf(func(js.Value, []js.Value) any {
+		if settled() {
+			so.scriptStart(ctx)
+		}
+		return nil
+	})
+	modelOutModuleOn(ctx).Call("then", ok, fail)
+}
+
+// scriptStart plays Model Out through a ScriptProcessor.
+func (so *sonifier) scriptStart(ctx js.Value) {
+	so.node = ctx.Call("createScriptProcessor", 2048, 0, 3)
+	so.node.Call("connect", so.split)
 	so.fn = dom.FuncOf(so.process)
 	so.node.Set("onaudioprocess", so.fn)
-	so.active = true
+}
+
+// workletStart plays Model Out through the worklet, its queue filled at once.
+func (so *sonifier) workletStart(ctx js.Value) {
+	rate := ctx.Get("sampleRate").Float()
+	so.node = js.Global().Get("AudioWorkletNode").New(ctx, modelOutWorkletName, map[string]any{
+		"numberOfInputs":     0,
+		"numberOfOutputs":    1,
+		"outputChannelCount": []any{3},
+		"processorOptions":   map[string]any{"most": int(modelOutQueueMost * rate), "every": modelOutChunk},
+	})
+	so.node.Call("connect", so.split)
+	so.worklet, so.sent = true, -1
+	so.stats = js.Global().Get("Object").New()
+	js.Global().Set("chaosrackModelOut", so.stats)
+	so.fn = dom.FuncOf(func(_ js.Value, args []js.Value) any {
+		d := args[0].Get("data")
+		so.stats.Set("queued", d.Get("queued"))
+		so.stats.Set("dry", d.Get("dry"))
+		so.pump()
+		return nil
+	})
+	so.node.Get("port").Set("onmessage", so.fn)
+	so.pump()
+}
+
+// pump posts the worklet the samples that keep its queue modelOutLead
+// seconds ahead of the audio clock. What a stall left unplayed is gone: the
+// queue starts again at the clock, and the model carries on from where it
+// was, with no step.
+func (so *sonifier) pump() {
+	if !so.worklet || !so.node.Truthy() {
+		return
+	}
+	ctx := so.node.Get("context")
+	rate := ctx.Get("sampleRate").Float()
+	now := ctx.Get("currentTime").Float() * rate
+	so.sent = max(so.sent, now)
+	port := so.node.Get("port")
+	for so.sent < now+modelOutLead*rate {
+		modelHeard.render(&so.scr, modelOutChunk, rate)
+		msg := js.Global().Get("Object").New()
+		bufs := make([]any, 0, 3)
+		for c, k := range []string{"x", "y", "z"} {
+			a := js.Global().Get("Float32Array").New(modelOutChunk)
+			sonifyWrite(a, so.scr[c])
+			msg.Set(k, a)
+			bufs = append(bufs, a.Get("buffer"))
+		}
+		port.Call("postMessage", msg, bufs)
+		so.sent += modelOutChunk
+	}
+	so.stats.Set("sent", so.sent)
 }
 
 func (so *sonifier) stop() {
 	if !so.active {
 		return
 	}
-	so.node.Set("onaudioprocess", js.Null())
-	so.node.Call("disconnect")
+	if so.node.Truthy() {
+		if so.worklet {
+			so.node.Get("port").Set("onmessage", js.Null())
+			so.node.Get("port").Call("postMessage", "clear")
+		} else {
+			so.node.Set("onaudioprocess", js.Null())
+		}
+		so.node.Call("disconnect")
+	}
 	so.split.Call("disconnect")
 	so.node, so.split = js.Undefined(), js.Undefined()
-	so.fn.Release()
-	so.active = false
+	if so.fn.Truthy() {
+		so.fn.Release()
+		so.fn = js.Func{}
+	}
+	so.active, so.worklet = false, false
 	mixRelease()
 }
 
