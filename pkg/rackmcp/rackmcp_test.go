@@ -71,7 +71,7 @@ func TestToolsPlayTheRack(t *testing.T) {
 		}
 		names = append(names, tool.Name)
 	}
-	for _, want := range []string{"models_list", "model_set", "controls_list", "control_get", "control_set", "link_load", "scene_screenshot", "measures_read", "recording_start", "recording_stop"} {
+	for _, want := range []string{"models_list", "model_set", "controls_list", "control_get", "control_set", "link_load", "scene_screenshot", "caption_set", "measures_read", "recording_start", "recording_stop"} {
 		if !slices.Contains(names, want) {
 			t.Errorf("no tool %s in %v", want, names)
 		}

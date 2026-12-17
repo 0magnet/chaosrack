@@ -75,6 +75,8 @@ type Rack struct {
 	selector   string
 
 	scene scene
+	// caption is narration over the scene (caption.go).
+	caption captionState
 
 	// flow is each flow constant the rack can set, by id: the value the
 	// integrator reads (dynamics.Params). refigure says one has changed
@@ -1021,6 +1023,8 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 			v.keep(m, now)
 		}
 	}
+	// After the video monitor keeps the frame, so narration is not fed back.
+	r.captionDraw(m)
 	if rec && m != nil {
 		r.mu.Lock()
 		r.recordFrame(m)

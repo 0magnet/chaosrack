@@ -679,26 +679,76 @@
   }
   R.stamp = stamp;
 
-  // scene is the model's canvas, the page's whole background, as w x h
-  // pixels of the given shape (a pixel's height over its width): the middle
-  // of it, cropped to that shape, as a window of another shape shows it.
-  // fresh reads it now rather than answering the sample before (a screenshot).
-  // withNear is c with the canvas above the panel drawn over it, while FORE
-  // puts some of the model there: read alone, c held half a model at FORE 0
-  // and none at 1.
+  // withNear is c with the canvas above the panel and the caption
+  // (__chaosCaption, the page's caption_js.go) drawn over it: read alone, c
+  // held half a model at FORE 0, none at 1, and no caption.
   var nearCopy = null;
   function withNear(c) {
     var f = document.getElementById("gocanvas-front");
-    if (!f || !f.width || !f.height || getComputedStyle(f).display === "none" || f.style.visibility === "hidden") return c;
+    var near = f && f.width && f.height && getComputedStyle(f).display !== "none" && f.style.visibility !== "hidden";
+    var cap = captionNow();
+    if (!near && !cap) return c;
     if (!nearCopy) nearCopy = document.createElement("canvas");
     if (nearCopy.width !== c.width || nearCopy.height !== c.height) { nearCopy.width = c.width; nearCopy.height = c.height; }
     var g = nearCopy.getContext("2d");
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(c, 0, 0);
-    g.drawImage(f, 0, 0, c.width, c.height);
+    if (near) g.drawImage(f, 0, 0, c.width, c.height);
+    if (cap) captionDraw(g, c.width, c.height, cap);
     return nearCopy;
   }
 
+  // captionNow is the caption showing and how opaque it is, or null.
+  function captionNow() {
+    var k = globalThis.__chaosCaption;
+    if (!k || !k.text) return null;
+    var a = 1;
+    if (k.until > 0) {
+      var past = performance.now() - k.until;
+      if (past >= k.fade) return null;
+      if (past > 0) a = 1 - past / k.fade;
+    }
+    return { text: k.text, pos: k.pos, size: k.size || 1, alpha: a };
+  }
+
+  // captionDraw paints the caption as the page's band shows it: plain
+  // letters on a soft dark band, wrapped to the stage.
+  function captionDraw(g, cw, ch, k) {
+    var st = globalThis.__chaosStage || [0, 0, 1, 1];
+    var sx = st[0] * cw, sy = st[1] * ch, sw = (st[2] - st[0]) * cw, sh = (st[3] - st[1]) * ch;
+    var fs = Math.max(8, sh * 0.055 * k.size), lh = fs * 1.25, pad = fs * 0.5;
+    g.save();
+    g.globalAlpha = k.alpha;
+    g.font = "600 " + fs + "px system-ui, sans-serif";
+    var lines = [], most = sw * 0.9 - 2 * pad;
+    k.text.split("\n").forEach(function (para) {
+      var line = "";
+      para.split(" ").forEach(function (word) {
+        var next = line ? line + " " + word : word;
+        if (line && g.measureText(next).width > most) { lines.push(line); line = word; } else line = next;
+      });
+      lines.push(line);
+    });
+    var bw = 0;
+    lines.forEach(function (l) { bw = Math.max(bw, g.measureText(l).width); });
+    bw += 2 * pad;
+    var bh = lines.length * lh + pad, cx = sx + sw / 2, top;
+    if (k.pos === "top") top = sy + sh * 0.06;
+    else if (k.pos === "middle") top = sy + (sh - bh) / 2;
+    else top = sy + sh * 0.94 - bh;
+    g.fillStyle = "rgba(0,0,0,0.55)";
+    g.fillRect(cx - bw / 2, top, bw, bh);
+    g.fillStyle = "#fff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    lines.forEach(function (l, i) { g.fillText(l, cx, top + pad / 2 + lh * (i + 0.5)); });
+    g.restore();
+  }
+
+  // scene is the model's canvas, the page's whole background, as w x h
+  // pixels of the given shape (a pixel's height over its width): the middle
+  // of it, cropped to that shape, as a window of another shape shows it.
+  // fresh reads it now rather than answering the sample before (a screenshot).
   R.scene = function (w, h, shape, fresh) {
     var c = document.getElementById("gocanvas");
     if (!c || !c.width || !c.height) return JSON.stringify({ err: "the page has no scene" });
