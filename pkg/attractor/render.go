@@ -552,9 +552,12 @@ var tmark float32
 func renderLoop(this js.Value, args []js.Value) any {
 	if len(args) > 0 {
 		frameNowMs = args[0].Float() // rAF timestamp (ms), used by spectrogram scroll
-		followFrame(frameNowMs)      // what the audio followers advance by
-		tpanel.frame(frameNowMs)     // the rack's own frame meter; see timing.go
-		pclock.advance(frameNowMs)   // whether the panel's readouts are written this frame
+		// When the page last drew, for a picture to say it is stale
+		// (pkg/rackpic collect.js, stamp).
+		js.Global().Set("__chaosFrameAt", args[0])
+		followFrame(frameNowMs)    // what the audio followers advance by
+		tpanel.frame(frameNowMs)   // the rack's own frame meter; see timing.go
+		pclock.advance(frameNowMs) // whether the panel's readouts are written this frame
 		latProbe.frameBegin(frameNowMs)
 		// Latched here rather than at the end of the frame because renderLoop
 		// has four exits and a meter that misses the paused one would go blank

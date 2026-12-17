@@ -81,7 +81,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `control_get` | `id` | one control's value |
 | `control_set` | `id`, `value` | sets a control and says the value it took |
 | `link_load` | `link`, `merge` | sets the rack as a permalink says, every other control back to its default as opening the link does, or with `merge` only the link's keys; says which keys it took, which it skipped and which controls it reset |
-| `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given |
+| `scene_screenshot` | `width`, `height` (optional) | a PNG of the scene, 960 by 540 unless given. A page that has not drawn for over half a second (a hidden tab or a background window) adds a note that the picture is its last frame and how old it is |
 | `measures_read` | | the sound's level, bands and brightness, the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
 | `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
@@ -90,7 +90,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
 | `midi_stop` | | stops the Player and the notes sent |
 | `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
-| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below) |
+| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below), and `stale` when the page was not drawing as a frame was taken |
 | `listen` | `duration_ms`, `notes` or `midi` (optional), `detail` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
 | `audio_capture` | as `listen`, and `stereo`, `source` (master, keys, drums) | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
 | `latency_probe` | `seconds`, `keep` (optional) | plays the pulse on Gen 1 and says how many ms each display (the scopes, takens, stereo, polar, xy) trails the sound heard, and the frame times; page only |

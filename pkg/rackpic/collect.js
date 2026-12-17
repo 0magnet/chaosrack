@@ -667,6 +667,18 @@
     }
   }
 
+  // stamp adds to a picture's JSON how long ago the page last drew, in
+  // seconds (age, from the render loop's __chaosFrameAt), and whether its tab
+  // is shown (vis). A hidden tab or a background window gets no animation
+  // frames, so its canvas holds an old frame (rackpic.Image.Stale).
+  function stamp(json) {
+    if (json.charAt(json.length - 1) !== "}") return json;
+    var at = globalThis.__chaosFrameAt, extra = ',"vis":' + JSON.stringify(document.visibilityState || "");
+    if (typeof at === "number") extra += ',"age":' + Math.max(0, (performance.now() - at) / 1000).toFixed(3);
+    return json.slice(0, -1) + extra + "}";
+  }
+  R.stamp = stamp;
+
   // scene is the model's canvas, the page's whole background, as w x h
   // pixels of the given shape (a pixel's height over its width): the middle
   // of it, cropped to that shape, as a window of another shape shows it.
@@ -676,11 +688,11 @@
     if (!c || !c.width || !c.height) return JSON.stringify({ err: "the page has no scene" });
     w = Math.max(1, Math.min(2048, w | 0)); h = Math.max(1, Math.min(2048, h | 0));
     var k = crop(c, w, h, shape), key = [w, h, shape, c.width, c.height].concat(k).join(" ");
-    if (fresh) return JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" });
+    if (fresh) return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
     var had = later.key === key ? later.json : "";
     laterStart(c, k, w, h, key);
-    if (had) return had;
-    return JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" });
+    if (had) return stamp(had);
+    return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
   };
 
   // sceneAct does to the model what the pointer did at x, y of the scene as

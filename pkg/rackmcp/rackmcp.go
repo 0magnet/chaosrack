@@ -69,7 +69,7 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "control_get", Description: "Read one control's value by its id."}, p.controlGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "control_set", Description: "Set one control by its id: a number within a dial's range, 1 or 0 for a switch, an option's text for a select. Says the value it took."}, p.controlSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "link_load", Description: "Set the rack as a chaosrack permalink says, such as https://chaosrack.magnetosphere.net/#lorenz&z=12. Like opening the link, every control the link does not carry goes back to its default, such as the Mixer's pins on the page; merge sets only the link's keys. Says which keys were taken, which were skipped and which controls were reset."}, p.linkLoad)
-	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given). Right after notes_play it waits, up to 2 s, until the first note sent is heard."}, p.sceneScreenshot)
+	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given). Right after notes_play it waits, up to 2 s, until the first note sent is heard. A page that has not drawn for over half a second (a hidden tab or a background window, where the browser stops drawing) answers its last frame with a note saying so and how old it is."}, p.sceneScreenshot)
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound's level, bands and brightness, the camera's brightness, motion and where it moved, " +
 		"and its recent frames: frame/ms_mean and frame/ms_max in ms, and frame/dropped, the vsyncs they missed."}, p.measuresRead)
 	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
@@ -332,7 +332,11 @@ func (p player) sceneScreenshot(ctx context.Context, _ *mcp.CallToolRequest, in 
 	if err != nil {
 		return nil, nil, err
 	}
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.ImageContent{Data: b, MIMEType: "image/png"}}}, nil, nil
+	content := []mcp.Content{&mcp.ImageContent{Data: b, MIMEType: "image/png"}}
+	if note := m.Stale(); note != "" {
+		content = append(content, &mcp.TextContent{Text: note})
+	}
+	return &mcp.CallToolResult{Content: content}, nil, nil
 }
 
 // pngOf is m, three bytes a pixel, as a PNG.

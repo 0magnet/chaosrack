@@ -1,6 +1,7 @@
 package rackpic
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -58,5 +59,29 @@ func TestThePageSaysWhatWentWrong(t *testing.T) {
 func TestTheScriptCarriesItsVersion(t *testing.T) {
 	if strings.Contains(Script, "__RACKPIC_VERSION__") || !strings.Contains(Script, `var V = "`+version(script)+`"`) {
 		t.Error("the script was not stamped")
+	}
+}
+
+// A page that stopped drawing says so, and a fresh one says nothing.
+func TestAPictureOfAPageThatStoppedDrawingSaysItIsStale(t *testing.T) {
+	cases := []struct {
+		json  string
+		stale bool
+		says  string
+	}{
+		{`{"w":1,"h":1,"px":"AAAA","vis":"visible","age":0.016}`, false, ""},
+		{`{"w":1,"h":1,"px":"AAAA"}`, false, ""},
+		{`{"w":1,"h":1,"px":"AAAA","vis":"visible","age":4.2}`, true, "4.2 s ago"},
+		{`{"w":1,"h":1,"px":"AAAA","vis":"hidden","age":12}`, true, "tab is hidden"},
+	}
+	for _, c := range cases {
+		var m Image
+		if err := json.Unmarshal([]byte(c.json), &m); err != nil {
+			t.Fatal(err)
+		}
+		got := m.Stale()
+		if (got != "") != c.stale || !strings.Contains(got, c.says) {
+			t.Errorf("%s: Stale() = %q, want stale %v saying %q", c.json, got, c.stale, c.says)
+		}
 	}
 }

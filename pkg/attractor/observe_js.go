@@ -48,7 +48,7 @@ const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
   "const d = inputs[2] && inputs[2].length ? inputs[2][0].slice() : null;" +
   "this.port.postMessage({f: currentFrame, l: l, r: r, k: k, d: d}); return true; } }" +
   "registerProcessor('chaosrack-observe', ChaosrackObserve);";
-const O = { chunks: [], node: null, src: null, taps: [], ctx: null, loaded: null, err: "", snaps: [] };
+const O = { chunks: [], node: null, src: null, taps: [], ctx: null, loaded: null, err: "", snaps: [], snapAges: [] };
 O.start = function (ctx, node, keys, drums) {
   O.stop();
   O.chunks = []; O.ctx = ctx; O.src = node; O.err = ""; O.on = true; O.taps = [];
@@ -110,6 +110,11 @@ O.assemble = function (ch, rate) {
 O.snap = function (c, sx, sy, sw, sh, w, h) {
   const i = O.snaps.length;
   O.snaps.push(null);
+  // How long ago the page last drew, and whether its tab is shown, as the
+  // frame is taken (pkg/rackpic collect.js, stamp).
+  const at = globalThis.__chaosFrameAt;
+  O.snapAges.push(',"vis":' + JSON.stringify(document.visibilityState || "") +
+    (typeof at === "number" ? ',"age":' + Math.max(0, (performance.now() - at) / 1000).toFixed(3) : ""));
   try {
     createImageBitmap(c, sx, sy, sw, sh, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }).then(
       function (b) { O.snaps[i] = b; }, function (e) { O.snaps[i] = { err: String(e) }; });
@@ -118,10 +123,11 @@ O.snap = function (c, sx, sy, sw, sh, w, h) {
 O.snapsClear = function () {
   O.snaps.forEach(function (b) { if (b && b.close) b.close(); });
   O.snaps = [];
+  O.snapAges = [];
 };
 O.snapsRead = function () {
   const out = [];
-  for (const b of O.snaps) {
+  for (const [n, b] of O.snaps.entries()) {
     if (!b) { out.push(JSON.stringify({ err: "the frame was not taken in time" })); continue; }
     if (b.err) { out.push(JSON.stringify({ err: b.err })); continue; }
     const w = b.width, h = b.height;
@@ -132,7 +138,8 @@ O.snapsRead = function () {
     for (let i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
     let s = "";
     for (let k = 0; k < rgb.length; k += 0x8000) s += String.fromCharCode.apply(null, rgb.subarray(k, k + 0x8000));
-    out.push(JSON.stringify({ w: w, h: h, px: btoa(s) }));
+    const pic = JSON.stringify({ w: w, h: h, px: btoa(s) });
+    out.push(pic.slice(0, -1) + (O.snapAges[n] || "") + "}");
   }
   O.snapsClear();
   return out;

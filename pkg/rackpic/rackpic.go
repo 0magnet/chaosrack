@@ -254,11 +254,37 @@ func RGB(v int) color.RGBA {
 
 // Image is pixels sampled from a canvas: W x H, RGB, row by row from the
 // top. JSON carries Px as base64, which is what the page writes.
+//
+// A page also says how long ago it last drew (FrameAge, seconds) and whether
+// its tab is shown (Visibility, document.visibilityState). A browser stops a
+// hidden tab's or a background window's animation frames, so its canvas still
+// holds the last frame drawn and a picture of it is stale.
 type Image struct {
-	W   int    `json:"w"`
-	H   int    `json:"h"`
-	Px  []byte `json:"px"`
-	Err string `json:"err,omitempty"`
+	W          int     `json:"w"`
+	H          int     `json:"h"`
+	Px         []byte  `json:"px"`
+	Err        string  `json:"err,omitempty"`
+	FrameAge   float64 `json:"age,omitempty"`
+	Visibility string  `json:"vis,omitempty"`
+}
+
+// frameStaleAge is how long a page may go without drawing before a picture
+// of it is called stale: thirty frames at sixty a second.
+const frameStaleAge = 0.5
+
+// Stale says, in a sentence, why the picture may not be what the page shows
+// now, or nothing when it is fresh or the page did not say.
+func (m *Image) Stale() string {
+	if m == nil || (m.FrameAge <= frameStaleAge && m.Visibility != "hidden") {
+		return ""
+	}
+	s := fmt.Sprintf("The page is not drawing: its last frame was %.1f s ago", m.FrameAge)
+	if m.Visibility == "hidden" {
+		s += " and its tab is hidden"
+	} else {
+		s += " (its window may be in the background or covered)"
+	}
+	return s + ". The browser pauses drawing there, so this picture is that old frame. Bring the tab to the front for a live one."
 }
 
 // At is the pixel at x, y.

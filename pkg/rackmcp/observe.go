@@ -263,7 +263,10 @@ type Report struct {
 	Tempo   float64 `json:"tempo"`
 	Detail  string  `json:"detail"`
 	// Critic is what a listener would notice, in plain words and numbers.
-	Critic   listen.Critique  `json:"critic"`
+	Critic listen.Critique `json:"critic"`
+	// Stale says the page was not drawing while a frame was taken, so the
+	// frames show an old picture (rackpic.Image.Stale).
+	Stale    string           `json:"stale,omitempty"`
 	Frames   []FrameReport    `json:"frames,omitempty"`
 	Controls []ControlApplied `json:"controls,omitempty"`
 	Sources  []SourceBrief    `json:"sources,omitempty"`
@@ -560,6 +563,9 @@ func reportOf(clock string, anchor float64, ps passage, shots []shot, applied []
 		if s.img != nil {
 			if prev != nil && len(prev) != len(s.img.Px) {
 				prev = nil
+			}
+			if note := s.img.Stale(); note != "" && rep.Stale == "" {
+				rep.Stale = "Frame " + strconv.Itoa(i+1) + ": " + note
 			}
 			pm = picturemeasure.Of(s.img.Px, s.img.W, s.img.H, prev)
 			prev = s.img.Px
