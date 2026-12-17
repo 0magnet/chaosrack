@@ -88,8 +88,9 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
 | `midi_stop` | | stops the Player and the notes sent |
 | `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
-| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report (below) |
-| `listen` | `duration_ms`, `notes` or `midi` (optional) | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with no pictures |
+| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below) |
+| `listen` | `duration_ms`, `notes` or `midi` (optional), `detail` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
+| `audio_capture` | as `listen`, and `stereo`, `source` (master, keys, drums) | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
 | `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |
@@ -118,22 +119,56 @@ given times (`controls`: each an `id`, a `value` and `at_ms` or `at_beats`), and
 `height` along the way, and answers once, with:
 
 - a filmstrip PNG, the frames in a grid, each labeled with its time in ms
-  and in beats;
+  and in beats. The frames show what the person sees: the part of the
+  window the docked panel leaves uncovered, where the model is drawn.
+  `fit: true` crops every frame to the lit part of the picture, so the
+  model's detail shows;
 - a spectrogram PNG of the same span, up to 1600 by 300, with green lines
   where the frames were taken, blue ticks below where notes were sent and
   white ticks above where onsets were heard;
-- a JSON report: each frame's time, its sound (level, bands) and picture
-  measures, the controls as they were applied, and what was heard.
+- a JSON report, small unless `detail: "full"` is asked for.
 
-What was heard (`listen` gives the same for a span of the rack playing on
-its own) is the onsets with their strengths, the pitches with names, the
-chroma and a guess at the chord, the tempo, the RMS and peak every 50 ms,
-where it clipped and where it was silent, and, when notes were sent, which
-were heard and how late, which went missing and what was heard that was not
-sent. All times are on one clock: the sample clock natively, the
-AudioContext's clock on a page, where the Mixer's speaker pair is tapped with
-an AudioWorklet. A tab of a page must have been clicked once, or the browser
-keeps its audio stopped and the tool says so.
+The report leads with the critic: what a listener would notice, in plain
+sentences (`said`, the verdict first) and in numbers. It hears the sound
+itself for dropouts (`gap`, the sound cutting out and coming back),
+`click`s and clipping, and reads the voice log for notes that started late
+or were lumped together (`lump`, notes due apart that sounded at once). It
+gives the timing against the notes sent (mean, spread, the tempo heard and
+the swing of the off-beat eighths), the chord heard in each bar and the
+chord the voices played in it (`bars`, `bars_played`), the keys against
+the drums in dB, the share of the energy under 120 Hz and from 2 to 5 kHz,
+a roughness from 0 to 1, the loudness in LUFS (ITU-R BS.1770-4), the peak,
+the loudness range and the crest factor. Its `agreement` counts the notes
+sent, the voices the rack started for them (`played`) and the notes heard,
+with the latest start and the furthest onset in ms, and lists any note that
+never started a voice and why.
+
+Each frame has its time, the sound in the 43 ms before it (level, bass and
+treble share in dB, centroid), and the picture's `lit` share and `change`.
+Each source the rack taps, the Keys and the Drums as the speakers hear
+them, is heard on its own, so a hat is not lost under a held chord: its
+level, peak, loudness, onsets and chord. `heard` gives the whole mix's
+onset count, chord and tempo and the notes sent that were not heard.
+`detail: "full"` adds every frame's sound and picture measures, every onset
+and note heard in the mix and in each source, and the voice log (`played`):
+each voice's note, velocity, channel, when it was due and when it started,
+and whether it was stolen.
+
+The onsets are found in three bands, low (under 200 Hz), middle and high
+(over 5 kHz), each with its own threshold, and joined when they are within
+30 ms. All times are on one clock: the sample clock natively, the
+AudioContext's clock on a page, where the Mixer's speaker pair and the
+Keys and Drums columns are tapped with an AudioWorklet. On a page the notes
+of a phrase up to 20 seconds long are handed to the audio clock all at
+once, each with its start and stop time, so nothing the page does while it
+is watched can make one late; a frame is snapped on the GPU and read back
+after the window. A tab of a page must have been clicked once, or the
+browser keeps its audio stopped and the tool says so.
+
+`audio_capture` hears the rack as `listen` does and answers the sound
+itself, a 16-bit WAV, mono unless `stereo`, of the speakers or of one
+`source`, so an agent can run its own analysis. Natively with
+`--recordings`, the file is kept there too.
 
 The picture measures (`picture_measures` gives them for the scene now) are
 `lit`, the share of pixels lit; `change`, how much changed since the last
@@ -188,7 +223,8 @@ blends and shaders are the page's). `scene_list` lists them.
 1. Observe. Play a short phrase with `perform_observe`, 4 to 8 seconds,
    and look at the filmstrip and spectrogram together: the frames show what
    the picture did at each beat, the spectrogram shows whether the notes
-   sounded when sent.
+   sounded when sent, and the critic says in words what a listener would
+   notice: read its first sentence before anything else.
 2. Adjust. Change one thing, a control, a route or the phrase, and observe
    again. `controls` with `at_ms` tries a change inside the passage.
 3. Compare. When two ideas are close, `compare_passages` with the same seed
@@ -205,7 +241,8 @@ program that started it. `--mcp` listens on loopback only: an address that
 is not loopback is refused, and the SDK's DNS rebinding protection refuses
 a request whose Host is not local. No tool takes a path. The only files the
 tools write are takes, in `--recordings` (the working directory unless
-given), and scenes written by `scene_write`, under the scenes directory; the
+given), `audio_capture`'s WAV files, in `--recordings` when it is given, and
+scenes written by `scene_write`, under the scenes directory; the
 rack's own PERSIST exports go there too. Building a scene runs the Go
 toolchain on the source the agent wrote, offline. Anything else that
 can reach the HTTP port can play the rack. Playing a tab, the tools write
@@ -275,3 +312,19 @@ called, and two clicks on 👍 injected over CDP came back from
 `reactions_read` with their audio clock times. A paired
 chaosrack.magnetosphere.net tab and the scene tools on a page were not
 tested end to end.
+
+The ears were checked on the same machine with a 2 bar phrase at 90 BPM:
+a C chord then Am, a bass note on each half bar, kick and snare on the
+beats and a closed hat on every eighth, 34 notes, observed with 12 frames.
+Before, both natively and on a page, every hat and snare under the held
+chord went unheard (16 of 34 missing). Now all 34 are heard natively and on
+the page, each voice started on time by the voice log, and the Drums tap
+hears 16 hits, one for each time a drum was struck. With the panel docked
+at the bottom of the page, the frames showed a thin slice of the model at
+the top of each frame (1% lit); now they frame it where the person sees
+it (7% lit, 6 to 12% with `fit`). A 1.5 second stall of the page's main
+thread during the phrase made no note late, though the frames due in it
+were taken after it. Muting the Keys and the Drums for 120 ms during the
+phrase was reported as "the sound cut out for 120 ms at 2.30 s", with the
+hat in the gap not heard. The summary report is 3 kB where the old one was
+7 kB.
