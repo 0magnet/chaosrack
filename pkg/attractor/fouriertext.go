@@ -18,7 +18,10 @@ type FourierText struct {
 }
 
 // NewFourierText is the banner at the page's defaults.
-func NewFourierText() *FourierText { return &FourierText{str: "CHAOSRACK", harm: 24} }
+func NewFourierText() *FourierText { return &FourierText{str: FourierTextDefault, harm: 24} }
+
+// FourierTextDefault is the text Fourier Text writes until it is given one.
+const FourierTextDefault = "CHAOSRACK"
 
 // scopeTextRes is the reconstruction samples per glyph.
 var scopeTextRes = 1024

@@ -92,3 +92,14 @@ func TestLinkLoadMergeKeepsWhatTheLinkDoesNotCarry(t *testing.T) {
 		t.Errorf("reset %q: %v", reset, err)
 	}
 }
+
+// A link keeps Fourier Text's words, as the page writes them (tx).
+func TestLinkKeepsTheBanner(t *testing.T) {
+	r := newRack(t)
+	if _, skipped, _, err := r.LinkLoad("#scopetext&tx=HELLO%20WORLD", false); err != nil || len(skipped) != 0 {
+		t.Fatalf("err %v, skipped %v", err, skipped)
+	}
+	if got := r.value("stext-in"); got != "HELLO WORLD" {
+		t.Errorf("TEXT reads %q", got)
+	}
+}

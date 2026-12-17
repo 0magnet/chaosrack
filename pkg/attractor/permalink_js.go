@@ -288,6 +288,11 @@ func (pe *permalinkState) serializeState() string {
 	if s := player.linkValue(); s != "" {
 		b.WriteString("&midi=" + s)
 	}
+	// Fourier Text's words (demomods_js.go), whatever the model, as the
+	// field keeps them across models.
+	if ftext.str != FourierTextDefault {
+		b.WriteString("&tx=" + url.QueryEscape(ftext.str))
+	}
 	if s := back.permaString(); s != "" {
 		b.WriteString("&bk=" + s)
 	}
@@ -699,6 +704,10 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			}
 		case key == "midi":
 			player.loadLinked(val)
+		case key == "tx":
+			if s, err := url.QueryUnescape(val); err == nil {
+				ftext.textSet(s)
+			}
 		case key == "bk":
 			back.applyPerma(val)
 		case key == "eq":

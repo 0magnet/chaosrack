@@ -2,6 +2,12 @@
 
 package attractor
 
+import (
+	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+)
+
 // Mode wiring for Fourier Text: the banner is FourierText (fouriertext.go),
 // which a native rack draws too, and the harmonic character generator lives
 // in pkg/scope/text.go. The beam sweeps the reconstructed curve continuously
@@ -49,5 +55,14 @@ func (f *fourierText) syncScopeTextExtras(mode string) {
 	if !f.active {
 		f.active = true
 		normalizeOrientation()
+	}
+}
+
+// textSet gives the banner s, as a link carries it, and shows it in the
+// TEXT field when the field is built.
+func (f *fourierText) textSet(s string) {
+	f.str = strings.ToUpper(s)
+	if in := dom.Doc.Call("getElementById", "stext-in"); in.Truthy() {
+		in.Set("value", f.str)
 	}
 }
