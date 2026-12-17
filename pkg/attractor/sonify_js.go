@@ -6,6 +6,7 @@ import (
 	"math"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
@@ -64,13 +65,13 @@ func modelSpeed() float64 { return math.Pow(2, float64(modelOut.speed)/12) }
 // time, as the generators have their speaker copy and their analysis copy:
 // the speakers', the rack signal's, and the scopes'.
 type modelVoice struct {
-	mode           string     // the model it was seeded for
-	x, y, z, w     float64    // the state
-	px, py, pz     float64    // the state a step ago, to interpolate between
-	acc            float64    // fractional steps owed
-	phase          float64    // scan: where along the trail, 0..1
-	bw             beamWalker // the beam: where on the figure (beammode_js.go)
-	cen, span      [3]float64 // each output's center and half-swing
+	mode           string              // the model it was seeded for
+	x, y, z, w     float64             // the state
+	px, py, pz     float64             // the state a step ago, to interpolate between
+	acc            float64             // fractional steps owed
+	phase          float64             // scan: where along the trail, 0..1
+	bw             beamWalker          // the beam: where on the figure (beammode_js.go)
+	scale          audiosrc.ModelScale // each output centered and scaled to its swing
 	scr            [3][]float32
 	renderedAt, rn float64 // the frame and length a window was last made for
 }
@@ -103,7 +104,7 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 		}
 		return
 	}
-	v.normalize(out, n)
+	v.scale.Scale(out, n, float64(modelOut.level)/100, sr)
 }
 
 // flow integrates the model's own equations, SPD steps a sample.
@@ -121,6 +122,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 	if v.mode != mode {
 		v.mode = mode
 		reseed()
+		v.scale.Reset()
 	}
 	dt := sys.Dt()
 	rate := modelSpeed()
@@ -140,9 +142,8 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 			}
 		}
 		t := v.acc // between the previous state and this one
-		out[0][i] = float32(v.px + (v.x-v.px)*t)
-		out[1][i] = float32(v.py + (v.y-v.py)*t)
-		out[2][i] = float32(v.pz + (v.z-v.pz)*t)
+		x, y, z := v.px+(v.x-v.px)*t, v.py+(v.y-v.py)*t, v.pz+(v.z-v.pz)*t
+		out[0][i], out[1][i], out[2][i] = float32(x), float32(y), float32(z)
 	}
 }
 
@@ -184,32 +185,6 @@ func (v *modelVoice) beamOut(out *[3][]float32, n int, sr float64) {
 		at := v.bw.at(p, f)
 		for c := range out {
 			out[c][i] = float32(math.Max(-1, math.Min(1, at[c]*g)))
-		}
-	}
-}
-
-// normalize centers each output on its swing and scales it to LVL, the
-// swing tracked fast when it grows and slowly when it shrinks, so a
-// suddenly larger orbit does not clip and a quiet one is not pumped.
-func (v *modelVoice) normalize(out *[3][]float32, n int) {
-	g := float64(modelOut.level) / 100
-	for c := range out {
-		lo, hi := math.Inf(1), math.Inf(-1)
-		for _, s := range out[c][:n] {
-			lo, hi = math.Min(lo, float64(s)), math.Max(hi, float64(s))
-		}
-		if hi > lo {
-			mid, half := (hi+lo)/2, (hi-lo)/2
-			v.cen[c] += (mid - v.cen[c]) * 0.05
-			if half > v.span[c] {
-				v.span[c] = half
-			} else {
-				v.span[c] += (half - v.span[c]) * 0.01
-			}
-		}
-		span := math.Max(v.span[c], 1e-6)
-		for i, s := range out[c][:n] {
-			out[c][i] = float32(math.Max(-1, math.Min(1, (float64(s)-v.cen[c])*g/span)))
 		}
 	}
 }

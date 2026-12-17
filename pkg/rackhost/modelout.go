@@ -3,6 +3,7 @@ package rackhost
 import (
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
@@ -14,8 +15,7 @@ import (
 //
 // SPD is integrator steps a sample, in semitones: 0 is one step a sample and
 // every 12 up twice as fast. LVL is the level. Each output is centered and
-// scaled to its own swing, because an attractor's coordinates are arbitrary
-// in offset and size: Lorenz's z lives around 25.
+// scaled to its own swing (audiosrc.ModelScale).
 type modelVoice struct {
 	want         string  // the model chosen
 	speed, level float64 // SPD as steps a sample, LVL as 0..1
@@ -24,7 +24,7 @@ type modelVoice struct {
 	x, y, z, w float64
 	px, py, pz float64 // the state a step ago, to interpolate between
 	acc        float64 // fractional steps owed
-	cen, span  [3]float64
+	scale      audiosrc.ModelScale
 }
 
 // plays reports whether the chosen model has equations to play.
@@ -50,7 +50,7 @@ func (v *modelVoice) render(out *[3][]float32, n int) {
 		return
 	}
 	v.flow(out, n, sys)
-	v.normalize(out, n)
+	v.scale.Scale(out, n, v.level, sampleRate)
 }
 
 // flow integrates the model's own equations, speed steps a sample.
@@ -68,6 +68,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 	if v.mode != v.want {
 		v.mode = v.want
 		reseed()
+		v.scale.Reset()
 	}
 	dt := sys.Dt()
 	const lim = 1e5
@@ -86,33 +87,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 			}
 		}
 		t := v.acc // between the previous state and this one
-		out[0][i] = float32(v.px + (v.x-v.px)*t)
-		out[1][i] = float32(v.py + (v.y-v.py)*t)
-		out[2][i] = float32(v.pz + (v.z-v.pz)*t)
-	}
-}
-
-// normalize centers each output on its swing and scales it to the level,
-// the swing tracked fast when it grows and slowly when it shrinks, so a
-// suddenly larger orbit does not clip and a quiet one is not pumped.
-func (v *modelVoice) normalize(out *[3][]float32, n int) {
-	for c := range out {
-		lo, hi := math.Inf(1), math.Inf(-1)
-		for _, s := range out[c][:n] {
-			lo, hi = math.Min(lo, float64(s)), math.Max(hi, float64(s))
-		}
-		if hi > lo {
-			mid, half := (hi+lo)/2, (hi-lo)/2
-			v.cen[c] += (mid - v.cen[c]) * 0.05
-			if half > v.span[c] {
-				v.span[c] = half
-			} else {
-				v.span[c] += (half - v.span[c]) * 0.01
-			}
-		}
-		span := math.Max(v.span[c], 1e-6)
-		for i, s := range out[c][:n] {
-			out[c][i] = float32(math.Max(-1, math.Min(1, (float64(s)-v.cen[c])*v.level/span)))
-		}
+		x, y, z := v.px+(v.x-v.px)*t, v.py+(v.y-v.py)*t, v.pz+(v.z-v.pz)*t
+		out[0][i], out[1][i], out[2][i] = float32(x), float32(y), float32(z)
 	}
 }
