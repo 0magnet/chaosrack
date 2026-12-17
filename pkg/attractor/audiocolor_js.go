@@ -161,7 +161,7 @@ func (a *audioColor) window(mode string) ([]float32, int) {
 	for k := range n {
 		out[k] = emb.ring[(base+2*tau+k*stride)%rn]
 	}
-	return out, sr
+	return out, sr / stride // one sample in stride of the ring: the rate the slots are at
 }
 
 // stereoColorWindow is acolor.window for the Stereo Embedding.
@@ -210,7 +210,7 @@ func (a *audioColor) stereoColorWindow() ([]float32, int) {
 	for k := range n {
 		out[k] = stereo.l[baseL+tau+k*stride]
 	}
-	return out, sr
+	return out, sr / stride
 }
 
 // stereoColorWindowPair is stereoColorWindow's walk, keeping BOTH channels.
@@ -259,7 +259,7 @@ func (a *audioColor) stereoColorWindowPair(mode string) ([]float32, []float32, i
 		l[k] = stereo.l[baseL+tau+k*stride]
 		r[k] = stereo.r[baseR+tau+k*stride]
 	}
-	return l, r, sr
+	return l, r, sr / stride
 }
 
 // colorRangeLock freezes the auto-range at whatever it currently spans.

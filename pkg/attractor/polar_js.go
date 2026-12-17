@@ -312,5 +312,5 @@ func (p *polarMode) colorWindow() ([]float32, int) {
 	for k := range n {
 		out[k] = p.ring[(base+2*tau+k*stride)%rn]
 	}
-	return out, sr
+	return out, sr / stride
 }
