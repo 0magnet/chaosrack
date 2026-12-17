@@ -293,6 +293,7 @@ dim 2 is the annulus, the band a segment sweeps around a point, with the torus's
 
 <!-- key: model.magnetosphere -->
 Magnetosphere — A visualization of magnetic field lines surrounding a dipole, similar to Earth's magnetosphere that shields the planet from solar wind.
+It takes the gradient like any model, by height (Z) unless SRC says otherwise. Seen from a pole the default two-color map can look like one color: a many-color map such as magma, on Layers · Colors, shows it plainly.
 
 ### STL File
 
@@ -735,6 +736,7 @@ That is what this is for: a frequency response cannot tell a resonance from a br
 
 Feed it a generator's log sweep (its swp wave), with the sweep in one channel as the reference and what came back in the other.
 The impulse response is recovered by deconvolution and the surface rebuilt each time a sweep pass completes — so unlike every other audio mode the picture HOLDS STILL between passes, which is what makes it something to rotate and look at rather than something to freeze first.
+The decay surface stays black until a whole four-second log sweep has passed, and nothing on the screen says it is waiting.
 
 LINE is how many slices the surface has and STEP how far apart they are in milliseconds, so the two are how deep it reaches in TIME: sixteen at 5 ms is the 80 ms a loudspeaker's resonances live in, thirty-two at 40 ms the 1.3 seconds a bar of music takes.
 FFT is the transform each slice is taken through, and it is a genuine trade — 1k resolves time best and the bass worst, 8k the other way, and a window longer than STEP means consecutive slices see the same audio.
