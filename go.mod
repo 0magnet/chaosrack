@@ -7,21 +7,21 @@ require (
 	github.com/0magnet/audioprism-go v0.0.1-0.20261216161106-d953f01e07cb
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
-	github.com/0magnet/desk v0.0.3-0.20261216161838-91580d24a964
-	github.com/0magnet/desk/panes v0.0.1-0.20261216161519-c0175d4390a0
+	github.com/0magnet/desk v0.0.3-0.20261217115946-ff734bbd1b0c
+	github.com/0magnet/desk/panes v0.0.1-0.20261217115445-3e60b468ff49
 	github.com/0magnet/gio v0.10.4-0.20261216200904-fd43ab0aa2af
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261216161213-261f6f0791bc
-	github.com/0magnet/progterm v0.0.0-20261216201656-f4aa95cb06e0
+	github.com/0magnet/pisano v0.0.0-20261217115816-1e2a68fbc020
+	github.com/0magnet/progterm v0.0.0-20261217115838-e409e0da15a7
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261216162226-1201823ce744
-	github.com/0magnet/websh v0.0.1-0.20261216161147-24ac7646353f
-	github.com/0magnet/winbox-go v0.0.1-0.20261216160759-cd941b4263a3
-	github.com/0magnet/winbox-go/gio v0.0.0-20261216160759-cd941b4263a3
+	github.com/0magnet/tuiwasm v0.0.0-20261217120038-4dcfb96e93df
+	github.com/0magnet/websh v0.0.1-0.20261217115053-19e4c1a652ae
+	github.com/0magnet/winbox-go v0.0.1-0.20261217114849-75a6d55537b7
+	github.com/0magnet/winbox-go/gio v0.0.0-20261217114849-75a6d55537b7
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
-	github.com/dop251/goja v0.0.0-20261213222414-9017140e7b25
+	github.com/dop251/goja v0.0.0-20261216232457-32574441cf84
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/gin-gonic/gin v1.12.0
@@ -52,7 +52,7 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261216161926-ed642b3adc0b // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261217115927-8412891900dc // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
