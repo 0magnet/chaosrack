@@ -88,6 +88,7 @@ type playPage struct {
 	anchor    float64
 	observed  []notesched.Note
 	snaps     []string
+	tap       string
 }
 
 func (f *playPage) Measures() map[string]float64 {

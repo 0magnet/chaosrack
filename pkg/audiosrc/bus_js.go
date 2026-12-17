@@ -61,6 +61,9 @@ type Bus struct {
 	pace   busPace
 	hist   busHistory
 	genRaw [OscCount][]float32
+
+	// rec is a point kept for an observation (busrecord_js.go).
+	rec busRecord
 }
 
 // In is a source the bus mixes.
@@ -94,7 +97,9 @@ func NewBus(f *FuncGen) *Bus { return &Bus{Gen: f} }
 func (b *Bus) on(in In) bool { return uses(&b.Mix, in) }
 
 // captureOn reports whether the capture is in the mix.
-func (b *Bus) captureOn() bool { return b.on(InCaptureL) || b.on(InCaptureR) }
+func (b *Bus) captureOn() bool {
+	return b.on(InCaptureL) || b.on(InCaptureR) || b.recordingCapture()
+}
 
 // ready is s if it is delivering, else nil.
 func ready(f func() Source) Source {
@@ -127,7 +132,7 @@ func uses(mix *mixGains, in In) bool { return mix[0][in] != 0 || mix[1][in] != 0
 // if the mix has them in it: nothing else listens to that clock. It reports
 // whether the generators were made.
 func (b *Bus) render(l, r []float32, n int, advance bool) bool {
-	gens := b.prepare(&b.Mix, n, advance)
+	gens := b.prepare(b.preparedMix(), n, advance)
 	b.mixInto(l, r, n, &b.Mix, b.retL, b.retR, b.ReturnOn)
 	return gens
 }
@@ -332,6 +337,7 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		gens := b.render(l, r, n, true)
 		b.pacedMade(n, false)
 		b.keep(l, r, n, gens)
+		b.recordKeep(l, r, n)
 		return n
 	default:
 		n = b.paced(n)
@@ -346,6 +352,7 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	gens := b.render(l, r, n, true)
 	b.pacedMade(n, own)
 	b.keep(l, r, n, gens)
+	b.recordKeep(l, r, n)
 	return n
 }
 

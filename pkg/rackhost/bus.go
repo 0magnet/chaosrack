@@ -84,17 +84,22 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 	}
 	b.capRing[0][b.at], b.capRing[1][b.at] = cl, cr
 	for side := range b.ring {
-		x := b.cap[side][0]*float64(cl) + b.cap[side][1]*float64(cr)
-		for i, g := range b.gain[side] {
-			if g != 0 {
-				x += g * v[i]
-			}
-		}
-		b.ring[side][b.at] = float32(x)
+		b.ring[side][b.at] = float32(b.side(v, cl, cr, side))
 	}
 	b.at = (b.at + 1) % busRing
 	b.n = min(b.n+1, busRing)
 	b.made++
+}
+
+// side is one side of the mix of v and the capture's cl and cr.
+func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
+	x := b.cap[side][0]*float64(cl) + b.cap[side][1]*float64(cr)
+	for i, g := range b.gain[side] {
+		if g != 0 {
+			x += g * v[i]
+		}
+	}
+	return x
 }
 
 // since is the samples made after the first from of them, up to the one
@@ -203,7 +208,7 @@ func (r *Rack) needCapture() {
 	// takes it, since the capture's writer takes only its own lock.
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	want := s.rack.capOn() && listens(r.model()) || s.mod.capOn() && r.modRouted() || s.listening()
+	want := s.rack.capOn() && listens(r.model()) || s.mod.capOn() && r.modRouted() || s.listening() || s.observedCapture()
 	c := &s.capt
 	switch {
 	case want && r.fed:

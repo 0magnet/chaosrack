@@ -176,6 +176,13 @@ func (f *playPage) ObserveStart(notes []notesched.Note) (float64, error) {
 	return f.anchor, nil
 }
 
+func (f *playPage) ObserveTap(tap string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.tap = tap
+	return nil
+}
+
 func (f *playPage) ObserveClock() (float64, error) { return f.clockNow(), nil }
 
 func (f *playPage) ObserveFrameJSON(w, h int) (string, float64, map[string]float64, error) {
@@ -244,11 +251,14 @@ func TestPerformObserveOnAPage(t *testing.T) {
 	if res.IsError || len(res.Content) != 2 {
 		t.Fatalf("audio_capture answered %v", res.Content)
 	}
+	if page.tap != "drums" {
+		t.Errorf("the page was asked to hear %q", page.tap)
+	}
 	wav := res.Content[1].(*mcp.EmbeddedResource).Resource
 	if wav.MIMEType != "audio/wav" || !bytes.HasPrefix(wav.Blob, []byte("RIFF")) || wav.Blob[22] != 1 {
 		t.Errorf("the capture is %s, %d bytes", wav.MIMEType, len(wav.Blob))
 	}
-	if got := toolErr(t, cs, "audio_capture", map[string]any{"duration_ms": 300, "source": "bass"}); !strings.Contains(got, "taps") {
+	if got := toolErr(t, cs, "audio_capture", map[string]any{"duration_ms": 300, "source": "bass"}); !strings.Contains(got, "not one of") {
 		t.Errorf("an unknown source: %q", got)
 	}
 }

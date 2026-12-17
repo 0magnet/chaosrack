@@ -43,6 +43,14 @@ type Observer interface {
 	ObserveStop() (listen.Capture, error)
 }
 
+// TapObserver is an Observer that can hear a point inside the rack instead
+// of the speakers. *rackhost.Rack and PageRack are.
+type TapObserver interface {
+	// ObserveTap has the next observation hear tap, one of listen.Taps,
+	// until its ObserveStop.
+	ObserveTap(tap string) error
+}
+
 // What an observation may ask for.
 const (
 	observeSecondsMax   = 16
@@ -68,11 +76,13 @@ func observeTools(s *mcp.Server, p player) {
 		"the chord of each bar, the keys against the drums in dB, low end, harshness and roughness, loudness and dynamic range; and the notes sent, the voices the rack started for them, and the notes heard, counted. " +
 		"Each frame has its sound level, bass, treble and centroid and the picture's lit share and change; each source (keys, drums) its level, loudness and onsets, heard on its own. " +
 		"detail: full adds every measure, onset, note and voice. " +
-		"Times are seconds from the window's start. duration_ms is the window, up to 16000; unless given it ends half a second after the last note."}, p.performObserve)
+		"Times are seconds from the window's start. duration_ms is the window, up to 16000; unless given it ends half a second after the last note. " +
+		"source is the point heard, the speakers unless given: " + listen.TapsSaid() + "."}, p.performObserve)
 	mcp.AddTool(s, &mcp.Tool{Name: "listen", Description: "Hear the rack for duration_ms (up to 16000, 2000 unless given), playing notes or a MIDI file as perform_observe does if given, " +
-		"and answer a spectrogram PNG and the JSON perform_observe answers, without frames: the critic, the sources heard on their own, and the notes sent, played and heard."}, p.listen)
+		"and answer a spectrogram PNG and the JSON perform_observe answers, without frames: the critic, the sources heard on their own, and the notes sent, played and heard. " +
+		"source is the point heard, as perform_observe takes it: any signal inside the rack, whether or not it reaches the speakers."}, p.listen)
 	mcp.AddTool(s, &mcp.Tool{Name: "audio_capture", Description: "Hear the rack as listen does and answer the sound itself, as a WAV file (16-bit PCM, mono unless stereo, at the rack's rate) in an embedded resource, " +
-		"for an agent's own analysis: the speakers, or one source (keys, drums) as they hear it. A rack given --recordings keeps the file there too and says where."}, p.audioCapture)
+		"for an agent's own analysis: the speakers, or any point inside the rack named by source as perform_observe takes it. A rack given --recordings keeps the file there too and says where."}, p.audioCapture)
 	mcp.AddTool(s, &mcp.Tool{Name: "picture_measures", Description: "Measure the scene now: the lit fraction, the change over the last 100 ms, color diversity (hue entropy), the clipped-white fraction, " +
 		"the centroid and spread of the light, and an edge or detail measure, each 0 to 1."}, p.pictureMeasures)
 }
@@ -97,6 +107,7 @@ type ObserveArgs struct {
 	Height     int         `json:"height,omitempty" jsonschema:"each frame's height, 180 unless given, at most 360"`
 	Detail     string      `json:"detail,omitempty" jsonschema:"summary (the default): the critic, a few numbers a frame, the sources and notes counted; full: every measure, onset, note and voice"`
 	Fit        bool        `json:"fit,omitempty" jsonschema:"crop every frame to the lit part of the picture, so the model's detail shows"`
+	Source     string      `json:"source,omitempty" jsonschema:"the point heard: speakers (the default), rack, mod, capture, gen1 to gen4, model-x, model-y, model-z, keys, drums, matrix, sounds or scene"`
 }
 
 // ListenArgs is listen's input.
@@ -106,6 +117,7 @@ type ListenArgs struct {
 	MIDI       string     `json:"midi,omitempty" jsonschema:"a Standard MIDI File to play instead, base64"`
 	DurationMS float64    `json:"duration_ms,omitempty" jsonschema:"how long to listen in milliseconds, up to 16000, 2000 unless given"`
 	Detail     string     `json:"detail,omitempty" jsonschema:"summary (the default) or full, as perform_observe takes it"`
+	Source     string     `json:"source,omitempty" jsonschema:"the point heard, as perform_observe takes it: speakers (the default), rack, mod, capture, gen1 to gen4, model-x, model-y, model-z, keys, drums, matrix, sounds or scene"`
 }
 
 // passage is what an observation plays and how it is watched, in seconds
@@ -118,6 +130,7 @@ type passage struct {
 	frames   int
 	detail   string // summary or full
 	fit      bool   // frames cropped to what is lit
+	tap      string // the point heard (listen.Taps)
 	w, h     int
 }
 
@@ -262,6 +275,8 @@ type Report struct {
 	Seconds float64 `json:"seconds"`
 	Tempo   float64 `json:"tempo"`
 	Detail  string  `json:"detail"`
+	// Source is the point heard, when it is not the speakers (listen.Taps).
+	Source string `json:"source,omitempty"`
 	// Critic is what a listener would notice, in plain words and numbers.
 	Critic listen.Critique `json:"critic"`
 	// Stale says the page was not drawing while a frame was taken, so the
@@ -363,6 +378,9 @@ type SnapObserver interface {
 
 // observation runs an observation of ps on o, turning controls with set.
 func observation(ctx context.Context, o Observer, set func(id, value string) error, ps passage) (shots []shot, applied []ControlApplied, c listen.Capture, anchor float64, err error) {
+	if err := observeTapSet(o, ps.tap); err != nil {
+		return nil, nil, c, 0, err
+	}
 	anchor, err = o.ObserveStart(ps.notes)
 	if err != nil {
 		return nil, nil, c, 0, err
@@ -471,6 +489,26 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 	return shots, applied, c, anchor, nil
 }
 
+// observeTapSet has o hear tap. A rack that hears only its speakers, or a
+// page built before taps, may still be observed on the speakers.
+func observeTapSet(o Observer, tap string) error {
+	if tap == "" {
+		tap = listen.TapSpeakers
+	}
+	t, ok := o.(TapObserver)
+	if !ok {
+		if tap != listen.TapSpeakers {
+			return fmt.Errorf("source %q: this rack hears only its speakers", tap)
+		}
+		return nil
+	}
+	err := t.ObserveTap(tap)
+	if err != nil && tap == listen.TapSpeakers && errors.Is(err, racklink.ErrPageOld) {
+		return nil
+	}
+	return err
+}
+
 // observePreroll is how much of the sound before the window's start is
 // heard with it, so a note at its very start has silence before it to be
 // heard against.
@@ -530,6 +568,9 @@ func sourcesHeard(c listen.Capture) []listen.Source {
 // frames has no filmstrip.
 func reportOf(clock string, anchor float64, ps passage, shots []shot, applied []ControlApplied, c listen.Capture) (Report, []byte, []byte, error) {
 	rep := Report{Clock: clock, Anchor: anchor, Seconds: ps.seconds, Tempo: ps.tempo, Controls: applied, Detail: ps.detail}
+	if ps.tap != "" && ps.tap != listen.TapSpeakers {
+		rep.Source = ps.tap
+	}
 	sent := ps.sent()
 	heard := listen.Hear(c, sent)
 	srcs := sourcesHeard(c)
@@ -693,6 +734,9 @@ func (p player) performObserve(ctx context.Context, _ *mcp.CallToolRequest, a Ob
 		return nil, nil, err
 	}
 	ps.fit = a.Fit
+	if ps.tap, err = listen.TapNamed(a.Source); err != nil {
+		return nil, nil, err
+	}
 	shots, applied, c, anchor, err := observation(ctx, o, p.r.Set, ps)
 	if err != nil {
 		return nil, nil, err
@@ -706,11 +750,16 @@ func (p player) performObserve(ctx context.Context, _ *mcp.CallToolRequest, a Ob
 }
 
 // listenPassage is the passage listen and audio_capture hear.
-func listenPassage(tempo float64, notes []NoteSent, midi string, durMS float64) (passage, error) {
+func listenPassage(tempo float64, notes []NoteSent, midi string, durMS float64, source string) (passage, error) {
 	if durMS == 0 && len(notes) == 0 && midi == "" {
 		durMS = 2000
 	}
-	return passageOf(tempo, notes, midi, nil, durMS, observeSecondsMax)
+	ps, err := passageOf(tempo, notes, midi, nil, durMS, observeSecondsMax)
+	if err != nil {
+		return ps, err
+	}
+	ps.tap, err = listen.TapNamed(source)
+	return ps, err
 }
 
 func (p player) listen(ctx context.Context, _ *mcp.CallToolRequest, a ListenArgs) (*mcp.CallToolResult, any, error) {
@@ -718,7 +767,7 @@ func (p player) listen(ctx context.Context, _ *mcp.CallToolRequest, a ListenArgs
 	if err != nil {
 		return nil, nil, err
 	}
-	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS)
+	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS, a.Source)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -748,7 +797,7 @@ type CaptureArgs struct {
 	MIDI       string     `json:"midi,omitempty" jsonschema:"a Standard MIDI File to play instead, base64"`
 	DurationMS float64    `json:"duration_ms,omitempty" jsonschema:"how long to listen in milliseconds, up to 16000, 2000 unless given"`
 	Stereo     bool       `json:"stereo,omitempty" jsonschema:"two channels; one, the two averaged, unless given"`
-	Source     string     `json:"source,omitempty" jsonschema:"master (the default), keys or drums: the speakers, or one source as they hear it"`
+	Source     string     `json:"source,omitempty" jsonschema:"the point heard, as perform_observe takes it: speakers (the default, also called master), rack, mod, capture, gen1 to gen4, model-x, model-y, model-z, keys, drums, matrix, sounds or scene"`
 }
 
 // Captured is audio_capture's JSON.
@@ -773,26 +822,16 @@ func (p player) audioCapture(ctx context.Context, _ *mcp.CallToolRequest, a Capt
 	if err != nil {
 		return nil, nil, err
 	}
-	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS)
+	ps, err := listenPassage(a.Tempo, a.Notes, a.MIDI, a.DurationMS, a.Source)
 	if err != nil {
 		return nil, nil, err
 	}
-	src := a.Source
-	if src == "" {
-		src = "master"
-	}
+	src := ps.tap
 	_, _, c, anchor, err := observation(ctx, o, p.r.Set, ps)
 	if err != nil {
 		return nil, nil, err
 	}
 	c = window(c, anchor, ps.seconds)
-	if src != "master" {
-		s, ok := c.Sources[src]
-		if !ok {
-			return nil, nil, fmt.Errorf("source %q: this rack taps %v", src, sortedKeys(c.Sources))
-		}
-		c.L, c.R = s, s
-	}
 	wav := listen.WAV(c, !a.Stereo)
 	out := Captured{Source: src, Rate: c.Rate, Channels: 2, Seconds: c.Seconds(), Bytes: len(wav), Start: c.Start}
 	if !a.Stereo {

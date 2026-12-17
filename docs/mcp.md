@@ -90,9 +90,9 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
 | `midi_stop` | | stops the Player and the notes sent |
 | `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
-| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below), and `stale` when the page was not drawing as a frame was taken |
-| `listen` | `duration_ms`, `notes` or `midi` (optional), `detail` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
-| `audio_capture` | as `listen`, and `stereo`, `source` (master, keys, drums) | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
+| `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail`, `source` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below), and `stale` when the page was not drawing as a frame was taken |
+| `listen` | `duration_ms`, `notes` or `midi` (optional), `detail`, `source` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
+| `audio_capture` | as `listen`, and `stereo`, `source` | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
 | `latency_probe` | `seconds`, `keep` (optional) | plays the pulse on Gen 1 and says how many ms each display (the scopes, takens, stereo, polar, xy) trails the sound heard, and the frame times; page only |
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
@@ -168,9 +168,32 @@ is watched can make one late; a frame is snapped on the GPU and read back
 after the window. A tab of a page must have been clicked once, or the
 browser keeps its audio stopped and the tool says so.
 
+`source` picks what those three hear. Unless it is given they hear the
+speakers. Any other point inside the rack can be heard whether or not the
+Mixer sends it to the speakers, so a generator pinned only to the rack's
+signal no longer reads as silence:
+
+| source | what is heard |
+|---|---|
+| `speakers` | what the speakers play (the default, also `master`) |
+| `rack` | RACK L and R, the signal the meters, the audio models and the scopes read |
+| `mod` | MOD A and B, the sends to modulation |
+| `capture` | CAP L and R, the audio coming in, opened if it is not |
+| `gen1` to `gen4` | one generator alone, at its level |
+| `model-x`, `model-y`, `model-z` | the model's out |
+| `keys`, `drums`, `matrix`, `sounds` | one instrument's column (the Matrix's drum steps are in `drums`) |
+| `scene` | a playing scene's sound, L and R (in the page only) |
+
+In the page, the speakers and the instruments' columns are heard in Web
+Audio, as before. The rack, the sends, the capture, the generators and
+the model are kept by the rack's bus as each frame drains it, so they are
+heard only while the tab draws, and their times are the frames' to within
+a frame. Natively every point is kept sample by sample with the speakers.
+The report says `source` when it is not the speakers.
+
 `audio_capture` hears the rack as `listen` does and answers the sound
-itself, a 16-bit WAV, mono unless `stereo`, of the speakers or of one
-`source`, so an agent can run its own analysis. Natively with
+itself, a 16-bit WAV, mono unless `stereo`, of the `source` asked for,
+so an agent can run its own analysis. Natively with
 `--recordings`, the file is kept there too.
 
 The picture measures (`picture_measures` gives them for the scene now) are

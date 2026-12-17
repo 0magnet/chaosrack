@@ -26,7 +26,16 @@ const (
 	OpObserveStop  = "observestop"
 	OpObserveSnap  = "observesnap"
 	OpObserveSnaps = "observesnaps"
+	OpObserveTap   = "observetap"
 )
+
+// PageTapObserver is a page that can hear a point inside the rack instead
+// of its speakers (listen.Taps). A page built before taps answers "no
+// operation".
+type PageTapObserver interface {
+	// ObserveTap has the next observation hear tap, until its stop.
+	ObserveTap(tap string) error
+}
 
 // PageSound is what a page heard over an observation: its rate, the clock
 // time of its first sample, and its samples as 16-bit stereo,
@@ -111,6 +120,16 @@ func finiteOnly(m map[string]float64) map[string]float64 {
 func answerObserver(rack PageRack, r Request) (json.RawMessage, bool, error) {
 	switch r.Op {
 	case OpObserveStart, OpObserveClock, OpObserveFrame, OpObserveStop, OpObserveSnap, OpObserveSnaps:
+	case OpObserveTap:
+		t, ok := rack.(PageTapObserver)
+		if !ok {
+			return nil, true, fmt.Errorf("racklink: no operation %q", r.Op)
+		}
+		var tap string
+		if err := json.Unmarshal(r.Args, &tap); err != nil {
+			return nil, true, err
+		}
+		return json.RawMessage("true"), true, t.ObserveTap(tap)
 	default:
 		return nil, false, nil
 	}
@@ -210,6 +229,11 @@ func (cl *Client) ObserveStart(notes []notesched.Note) (float64, error) {
 	var a observeStartAnswer
 	err := cl.play(OpObserveStart, notes, &a)
 	return a.Anchor, err
+}
+
+// ObserveTap has the page's next observation hear tap (listen.Taps).
+func (cl *Client) ObserveTap(tap string) error {
+	return cl.playWaiting(OpObserveTap, tap, nil, shotWait)
 }
 
 // ObserveClock is the page's audio clock now.

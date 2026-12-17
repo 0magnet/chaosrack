@@ -3,12 +3,14 @@
 package attractor
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math"
 	"strconv"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/racklink"
@@ -23,7 +25,10 @@ import (
 // AudioContext.currentTime. Every voice the notes start is logged. A frame
 // is snapped on the GPU (createImageBitmap) and read back only once the
 // window is over, so watching does not hold up the page.
-var _ racklink.PageObserver = inPageRack{}
+var (
+	_ racklink.PageObserver    = inPageRack{}
+	_ racklink.PageTapObserver = inPageRack{}
+)
 
 // observeLead is how far after the audio clock now an observation starts:
 // time for the worklet to be running before the first note.
@@ -203,10 +208,96 @@ func observeSourceTap(ctx js.Value, key string) js.Value {
 	return g
 }
 
-// ObserveStart taps the speakers and plays notes from observeLead on.
+// observeTap is the point the next observation hears (listen.Taps), and
+// observeTapAt the bus's point while one hears it.
+var (
+	observeTap   = listen.TapSpeakers
+	observeTapAt audiosrc.BusPoint
+	// observeSceneJoin joins the scene's two columns into one stereo node
+	// while an observation hears the scene.
+	observeSceneJoin js.Value
+)
+
+// observeTapColumns are the points that are a Mixer column made in Web
+// Audio, heard straight from the column's input.
+var observeTapColumns = map[string]string{"keys": "ky", "drums": "dr", "matrix": "tm", "sounds": "fx"}
+
+// observeTapPoints are the points the bus makes, kept as it drains them.
+var observeTapPoints = map[string]audiosrc.BusPoint{
+	"rack": audiosrc.BusPointRack, "mod": audiosrc.BusPointMod, "capture": audiosrc.BusPointCapture,
+	"gen1": audiosrc.BusPointGen, "gen2": audiosrc.BusPointGen + 1, "gen3": audiosrc.BusPointGen + 2, "gen4": audiosrc.BusPointGen + 3,
+	"model-x": audiosrc.BusPointModel, "model-y": audiosrc.BusPointModel + 1, "model-z": audiosrc.BusPointModel + 2,
+}
+
+// ObserveTap has the next observation hear tap, until its stop.
+func (inPageRack) ObserveTap(tap string) error {
+	t, err := listen.TapNamed(tap)
+	if err != nil {
+		return err
+	}
+	observeTap = t
+	return nil
+}
+
+// observeTapNode is the node the worklet hears for the point asked for,
+// the speakers for a point the bus keeps, which it starts keeping.
+func observeTapNode(ctx js.Value) js.Value {
+	if col, ok := observeTapColumns[observeTap]; ok && mixIn(col).Truthy() {
+		return mixIn(col)
+	}
+	switch p, ok := observeTapPoints[observeTap]; {
+	case observeTap == "scene" && mixIn("scl").Truthy():
+		observeSceneJoin = ctx.Call("createChannelMerger", 2)
+		mixIn("scl").Call("connect", observeSceneJoin, 0, 0)
+		mixIn("scr").Call("connect", observeSceneJoin, 0, 1)
+		return observeSceneJoin
+	case ok:
+		if p == audiosrc.BusPointCapture || p == audiosrc.BusPointMod && mixCarriesCaptureToMod() {
+			aud.ensureAudioSource()
+		}
+		observeTapAt = p
+		aud.rackBus().RecordStart(p)
+	}
+	return mixOut.spk
+}
+
+// mixCarriesCaptureToMod reports whether the capture is on a send to
+// modulation.
+func mixCarriesCaptureToMod() bool {
+	for _, k := range []string{"cl", "cr"} {
+		s := mixSrcIndex(k)
+		if mixer.pin[mixModA][s] != 0 || mixer.pin[mixModB][s] != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// observeTapUndo lets go of what hearing the point took, and asks for the
+// speakers again. It answers what the bus kept, if it kept a point.
+func observeTapUndo() (l, r []float32, start int64, rate int) {
+	if observeSceneJoin.Truthy() {
+		for _, k := range []string{"scl", "scr"} {
+			mixIn(k).Call("disconnect", observeSceneJoin)
+		}
+		observeSceneJoin = js.Undefined()
+	}
+	if observeTapAt != audiosrc.BusPointNone {
+		l, r, start, rate = aud.rackBus().RecordStop()
+		observeTapAt = audiosrc.BusPointNone
+	}
+	observeTap = listen.TapSpeakers
+	return l, r, start, rate
+}
+
+// ObserveStart taps the point asked for, the speakers unless another was,
+// and plays notes from observeLead on.
 func (inPageRack) ObserveStart(notes []notesched.Note) (float64, error) {
 	if observeHeld {
+		tap := observeTap
 		observeObject().Call("stop")
+		observeTapUndo()
+		observeTap = tap
 		mixRelease()
 		observeHeld = false
 	}
@@ -223,7 +314,7 @@ func (inPageRack) ObserveStart(notes []notesched.Note) (float64, error) {
 	}
 	observeHeld = true
 	observeVoices, observeLogging = []listen.Played{}, true
-	observeObject().Call("start", ctx, mixOut.spk, observeSourceTap(ctx, "ky"), observeSourceTap(ctx, "dr"))
+	observeObject().Call("start", ctx, observeTapNode(ctx), observeSourceTap(ctx, "ky"), observeSourceTap(ctx, "dr"))
 	anchor := ctx.Get("currentTime").Float() + observeLead
 	if len(notes) > 0 && !player.playNotesAt(notes, anchor) {
 		return 0, errNoAudio
@@ -287,6 +378,8 @@ func (inPageRack) ObserveStop() (racklink.PageSound, error) {
 	played := observeVoices
 	observeVoices, observeLogging = nil, false
 	a := observeObject().Call("stop")
+	point := observeTapAt
+	kl, kr, kStart, kRate := observeTapUndo()
 	if e := a.Get("err").String(); e != "" {
 		return racklink.PageSound{}, errors.New("the page heard nothing: " + e)
 	}
@@ -304,7 +397,59 @@ func (inPageRack) ObserveStop() (racklink.PageSound, error) {
 			snd.Sources[name] = bytesOf(u8)
 		}
 	}
+	if point != audiosrc.BusPointNone {
+		if len(kl) == 0 {
+			return racklink.PageSound{}, errors.New("the page kept nothing of " + observeTapName(point) + ": it drew no frame while it listened (a hidden tab draws none)")
+		}
+		snd = observeKeptSound(snd, kl, kr, kStart, kRate)
+	}
 	return snd, nil
+}
+
+// observeTapName is point's name as listen.Taps has it.
+func observeTapName(p audiosrc.BusPoint) string {
+	for name, q := range observeTapPoints {
+		if q == p {
+			return name
+		}
+	}
+	return "the point"
+}
+
+// observeKeptSound is snd with what the bus kept, l and r from the clock's
+// sample start at rate, in place of the speakers, and the sources the
+// worklet heard laid on the same samples. Sources at another rate are left
+// out.
+func observeKeptSound(snd racklink.PageSound, l, r []float32, start int64, rate int) racklink.PageSound {
+	out := racklink.PageSound{Rate: rate, Start: float64(start) / float64(rate), PCM: make([]byte, 4*len(l)), Played: snd.Played}
+	for i := range l {
+		binary.LittleEndian.PutUint16(out.PCM[4*i:], uint16(pcm16(l[i])))   //nolint:gosec // two's complement
+		binary.LittleEndian.PutUint16(out.PCM[4*i+2:], uint16(pcm16(r[i]))) //nolint:gosec // two's complement
+	}
+	if rate != snd.Rate || len(snd.Sources) == 0 {
+		return out
+	}
+	off := int(math.Round((out.Start - snd.Start) * float64(rate)))
+	out.Sources = map[string][]byte{}
+	for name, src := range snd.Sources {
+		b := make([]byte, 2*len(l))
+		for i := range l {
+			if j := i + off; j >= 0 && 2*j+1 < len(src) {
+				b[2*i], b[2*i+1] = src[2*j], src[2*j+1]
+			}
+		}
+		out.Sources[name] = b
+	}
+	return out
+}
+
+// pcm16 is v as a 16-bit sample, clipped.
+func pcm16(v float32) int16 {
+	v = max(-1, min(1, v))
+	if v < 0 {
+		return int16(math.Round(float64(v) * 32768))
+	}
+	return int16(math.Round(float64(v) * 32767))
 }
 
 // observeVoiceLogged logs a voice the notes started at audio time at, or

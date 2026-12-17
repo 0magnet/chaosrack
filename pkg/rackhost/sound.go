@@ -115,6 +115,10 @@ type sound struct {
 	// as the speakers hear them, while an observation runs.
 	heardKY, heardDR []float32
 	held             bool
+	// observeTap is the point the next observation hears (ObserveTap), and
+	// tapL, tapR a buffer's worth of the point while one hears it.
+	observeTap string
+	tapL, tapR []float32
 }
 
 func newSound(c *chance) *sound {
@@ -407,7 +411,11 @@ func (r *Rack) Fill(left, right []float32) {
 	s.render(left, right)
 	s.filled = s.now()
 	s.made = s.filled
-	s.observed.add(left, right, s.heardKY, s.heardDR, s.player.clock)
+	if s.observed.tapping() {
+		s.observed.add(s.tapL[:len(left)], s.tapR[:len(left)], s.heardKY, s.heardDR, s.player.clock)
+	} else {
+		s.observed.add(left, right, s.heardKY, s.heardDR, s.player.clock)
+	}
 	if s.tap != nil {
 		s.tap(left, right)
 	}
@@ -431,7 +439,8 @@ func grown(b []float32, n int) []float32 {
 // the sound's lock held.
 func (s *sound) render(left, right []float32) {
 	n := len(left)
-	modelOn := false
+	tapping := s.observed.tapping()
+	modelOn := strings.HasPrefix(s.observed.tap, "model-") && tapping
 	for c := range 3 {
 		modelOn = modelOn || s.uses(srcModel+c)
 	}
@@ -459,7 +468,7 @@ func (s *sound) render(left, right []float32) {
 	busOn, modOn := s.rack.on(), s.mod.on()
 	listening := s.listening()
 	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
-	if busOn && s.rack.capOn() || modOn && s.mod.capOn() || listening {
+	if busOn && s.rack.capOn() || modOn && s.mod.capOn() || listening || s.observedCapture() {
 		s.capt.take(s.capL, s.capR, n)
 	} else {
 		clear(s.capL)
@@ -476,6 +485,7 @@ func (s *sound) render(left, right []float32) {
 	observing := s.observed.on
 	if observing {
 		s.heardKY, s.heardDR = grown(s.heardKY, n), grown(s.heardDR, n)
+		s.tapL, s.tapR = grown(s.tapL, n), grown(s.tapR, n)
 	}
 	kyPin := (s.spk[0][srcKY] + s.spk[1][srcKY]) / 2
 	drPin := (s.spk[0][srcDR] + s.spk[1][srcDR]) / 2
@@ -512,6 +522,9 @@ func (s *sound) render(left, right []float32) {
 		left[j], right[j] = float32(l), float32(rt)
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
+			if tapping {
+				s.tapL[j], s.tapR[j] = s.tapSample(&v, s.capL[j], s.capR[j])
+			}
 		}
 		if busOn {
 			s.rack.push(&v, s.capL[j], s.capR[j])

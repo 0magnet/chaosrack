@@ -29,7 +29,8 @@ const observedMax = 60 * sampleRate
 // the voices started.
 type observedSound struct {
 	on     bool
-	start  int64 // the player's clock at l[0]
+	tap    string // the point heard, listen.TapSpeakers for the speakers
+	start  int64  // the player's clock at l[0]
 	l, r   []float32
 	ky, dr []float32
 	played []listened.Played
@@ -84,12 +85,65 @@ func (o *observedSound) voiceStolen(midi int, at int64) {
 	}
 }
 
+// observeTapColumns are the points that are one of the Mixer's columns.
+var observeTapColumns = map[string]int{
+	"gen1": 0, "gen2": 1, "gen3": 2, "gen4": 3,
+	"model-x": srcModel, "model-y": srcModel + 1, "model-z": srcModel + 2,
+	"keys": srcKY, "drums": srcDR, "matrix": srcTM, "sounds": srcFX,
+}
+
+// ObserveTap has the next observation hear tap (listen.Taps), until its
+// stop.
+func (r *Rack) ObserveTap(tap string) error {
+	t, err := listened.TapNamed(tap)
+	if err != nil {
+		return err
+	}
+	if t == "scene" {
+		return errors.New(`source "scene": a native rack plays no scene sound`)
+	}
+	s := r.sound
+	s.mu.Lock()
+	s.observeTap = t
+	s.mu.Unlock()
+	return nil
+}
+
+// tapping reports whether an observation hears a point other than the
+// speakers.
+func (o *observedSound) tapping() bool {
+	return o.on && o.tap != "" && o.tap != listened.TapSpeakers
+}
+
+// observedCapture reports whether an observation hears a point the
+// capture is in. Called with the sound's lock held.
+func (s *sound) observedCapture() bool {
+	o := &s.observed
+	return o.on && (o.tap == "capture" || o.tap == "rack" && s.rack.capOn() || o.tap == "mod" && s.mod.capOn())
+}
+
+// tapSample is the point an observation hears, left and right, at one
+// sample of the columns v and the capture's cl and cr.
+func (s *sound) tapSample(v *[nSources]float64, cl, cr float32) (float32, float32) {
+	switch t := s.observed.tap; t {
+	case "rack":
+		return float32(s.rack.side(v, cl, cr, 0)), float32(s.rack.side(v, cl, cr, 1))
+	case "mod":
+		return float32(s.mod.side(v, cl, cr, 0)), float32(s.mod.side(v, cl, cr, 1))
+	case "capture":
+		return cl, cr
+	default:
+		x := float32(v[observeTapColumns[t]])
+		return x, x
+	}
+}
+
 // ObserveStart starts keeping what the speakers play, keeps them playing,
 // and plays notes, their times from the clock time it answers.
 func (r *Rack) ObserveStart(notes []notesched.Note) (float64, error) {
 	s := r.sound
 	s.mu.Lock()
-	s.observed = observedSound{on: true}
+	s.observed = observedSound{on: true, tap: s.observeTap}
 	s.held = true
 	anchor := s.player.now() + observeLead
 	if len(notes) > 0 {
@@ -100,6 +154,9 @@ func (r *Rack) ObserveStart(notes []notesched.Note) (float64, error) {
 	}
 	s.mu.Unlock()
 	s.tell()
+	r.mu.Lock()
+	r.needCapture()
+	r.mu.Unlock()
 	return anchor, nil
 }
 
@@ -133,9 +190,13 @@ func (r *Rack) ObserveStop() (listened.Capture, error) {
 	s.mu.Lock()
 	o := s.observed
 	s.observed = observedSound{}
+	s.observeTap = listened.TapSpeakers
 	s.held = false
 	s.mu.Unlock()
 	s.tell()
+	r.mu.Lock()
+	r.needCapture()
+	r.mu.Unlock()
 	played := o.played
 	if played == nil {
 		played = []listened.Played{}

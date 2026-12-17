@@ -34,6 +34,7 @@ type PageLink interface {
 	ObserveStop() (listen.Capture, error)
 	ObserveSnap(w, h int) (float64, map[string]float64, error)
 	ObserveSnapsRead() ([]*rackpic.Image, error)
+	ObserveTap(tap string) error
 	Reactions(since float64) (racklink.Reactions, error)
 	SceneRun(name string, wasm []byte) error
 	SceneStop() error
@@ -108,6 +109,9 @@ type (
 func (p PageRack) ObserveStart(notes []notesched.Note) (float64, error) {
 	return p.Link.ObserveStart(notes)
 }
+
+// ObserveTap has the page's next observation hear tap (listen.Taps).
+func (p PageRack) ObserveTap(tap string) error { return p.Link.ObserveTap(tap) }
 
 // ObserveClock is the page's audio clock.
 func (p PageRack) ObserveClock() (float64, error) { return p.Link.ObserveClock() }
