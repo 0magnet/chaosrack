@@ -41,6 +41,9 @@ func (inPageRack) Controls() ([]racktui.Control, error) {
 	out := make([]racktui.Control, 0, len(reg))
 	for _, in := range reg {
 		c := racktui.Control{ControlInfo: in}
+		if v, ok := viewControlValue(in.ID); ok {
+			c.Value = v
+		}
 		if el := dom.Doc.Call("getElementById", in.ID); el.Truthy() {
 			c.Value = controlValueOf(el)
 			at := el
@@ -67,6 +70,12 @@ func (inPageRack) Controls() ([]racktui.Control, error) {
 // Set moves a control the way rackctl.set does, so the panel in the page and
 // the cable from a host take exactly the same path into the rack.
 func (inPageRack) Set(id, value string) error {
+	if handled, p := viewControlSet(id, value); handled {
+		if p != "" {
+			return errors.New(id + ": " + p)
+		}
+		return nil
+	}
 	el := dom.Doc.Call("getElementById", id)
 	if !el.Truthy() {
 		return noControlError{id}

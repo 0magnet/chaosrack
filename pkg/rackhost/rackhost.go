@@ -204,6 +204,7 @@ func New() (*Rack, error) {
 		r.byID[c.ID] = i
 	}
 	r.addFlowParams()
+	r.addViewControls()
 	r.calib = map[string]string{}
 	for _, c := range r.ctls {
 		r.calib[c.ID] = c.Value
@@ -353,7 +354,9 @@ func (r *Rack) Modules() ([]racksurface.Item, int, error) {
 func (r *Rack) Controls() ([]racktui.Control, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return append([]racktui.Control(nil), r.ctls...), nil
+	ctls := append([]racktui.Control(nil), r.ctls...)
+	r.viewControlsShow(ctls)
+	return ctls, nil
 }
 
 // Set moves one control, as a hand would. A value the control cannot take is
@@ -379,6 +382,9 @@ func (r *Rack) Set(id, value string) error {
 func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
+	}
+	if handled, err := r.viewControlSet(id, value); handled {
+		return err
 	}
 	i, ok := r.byID[id]
 	if !ok {

@@ -50,6 +50,9 @@ func exposeRackControl() {
 		if len(a) == 0 {
 			return nil
 		}
+		if v, ok := viewControlValue(a[0].String()); ok {
+			return v
+		}
 		el := dom.Doc.Call("getElementById", a[0].String())
 		if !el.Truthy() {
 			return nil
@@ -109,6 +112,9 @@ const rackNoControl = "no such control"
 // value and dispatches the events the panel listens for. The answer is ""
 // when it did, rackNoControl, or why v could not be written.
 func rackSetControl(id, v string) string {
+	if handled, p := viewControlSet(id, v); handled {
+		return p
+	}
 	el := dom.Doc.Call("getElementById", id)
 	if !el.Truthy() {
 		return rackNoControl

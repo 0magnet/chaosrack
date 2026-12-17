@@ -34,6 +34,12 @@ purpose afterwards, and a permalink with `rot=` keeps the pose it saved. The
 texture-plane models (Spectrogram, FVF, Recurrence) have their own fixed
 face-on camera.
 
+The pose is also a set of controls for agents and scenes, though not on the
+panel: `view-angle-x`, `view-angle-y` and `view-angle-z` read and set the
+X, Y and Z angles in degrees (0 to 360, wrapping), and `view-face-on` set to
+1 puts the model face-on and still. `chaosrack ctl`, the MCP tools and the
+native rack all take them.
+
 ### Model persistence
 
 **PERSIST** (Layers · Colors) keeps the lines the model traced rather than the

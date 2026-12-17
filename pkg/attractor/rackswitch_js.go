@@ -227,6 +227,12 @@ func rackControls() []controlspec.ControlInfo {
 			out = append(out, c)
 		}
 	}
+	// And the view's pose, which has no input on the panel (viewcontrols.go).
+	for _, c := range ViewControlsOf(ViewControlModuleOf(reg)) {
+		if !have[c.ID] {
+			out = append(out, c)
+		}
+	}
 	return out
 }
 
