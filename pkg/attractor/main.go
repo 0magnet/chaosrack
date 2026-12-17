@@ -632,7 +632,7 @@ func onResetAll(this js.Value, args []js.Value) any {
 		def bool
 	}{
 		{"spect-fill", false},
-		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false},
+		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
 		{"jam-sw", false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
 		{"persist-model", false}, {"persist-sweep", false},
@@ -1308,6 +1308,14 @@ func wirePanelSwitches() {
 	if dc := dom.Doc.Call("getElementById", "desk-contain"); dc.Truthy() {
 		dom.On(dc, "change", func(js.Value, []js.Value) any {
 			showDesktop(dc.Get("checked").Bool())
+			return nil
+		})
+	}
+
+	// Event: Lissajous's KEYS, the chord the keys hold drawn as its ratio.
+	if lk := dom.Doc.Call("getElementById", LissajousKeysID); lk.Truthy() {
+		dom.On(lk, "change", func(js.Value, []js.Value) any {
+			lissKeysOn = lk.Get("checked").Bool()
 			return nil
 		})
 	}

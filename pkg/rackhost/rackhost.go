@@ -205,6 +205,7 @@ func New() (*Rack, error) {
 	}
 	r.addFlowParams()
 	r.addViewControls()
+	r.addLissajousKeys()
 	r.calib = map[string]string{}
 	for _, c := range r.ctls {
 		r.calib[c.ID] = c.Value
@@ -1208,7 +1209,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		case dense:
 			fig, o.Fit = dfig, dfit
 		default:
-			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, paused, run, speed, look.dots)
+			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, look.dots)
 		}
 	}
 	if inLat {

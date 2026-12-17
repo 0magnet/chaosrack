@@ -68,6 +68,7 @@ dz/dt = x − x² − y²
 <!-- key: model.lissajou -->
 Lissajous Curve — Named after Jules Antoine Lissajous (1822–1880), these are parametric curves formed by combining sinusoidal motions along each axis.
 Not a chaotic system — the curves are periodic and their shape depends on the frequency ratios and phase relationships between the three oscillations.
+The KEYS switch under the monitor draws the chord the Keys hold as the ratio a:b:c, so a major triad is the 4:5:6 knot.
 
 ```text
 x(t) = sin(at)

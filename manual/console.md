@@ -284,6 +284,14 @@ Built-in solid — or a file loaded from disk
 
 - <!-- key: stlfile-builtin=off --> file — the STL loaded with the load switch (a stand-in cube until one is)
 
+### Lissajous keys
+
+<!-- key: lissajou-keys -->
+Keys — take a, b and c from the notes the Keys sound, the nearest small whole-number ratio within 20 cents, none over 20: a major triad draws 4:5:6 and a minor one 10:12:15.
+The lowest three notes count. One note draws 1:1:2, and two draw their ratio with c the lower note an octave up.
+The figure redraws as the chord changes and keeps the last chord while no key sounds. Off, the knobs come back.
+A link carries it as ljk=1, and an agent throws it with control_set lissajou-keys.
+
 ### Pass-through
 
 <!-- key: desk-pass -->

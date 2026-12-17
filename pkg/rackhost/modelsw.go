@@ -3,6 +3,8 @@ package rackhost
 import (
 	"strconv"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // The Visual head's programmable switches, model-sw-0..2 beside Screen:
@@ -37,6 +39,10 @@ func (r *Rack) modelSwitches(model string) []modelSwitch {
 	case "recurrence":
 		a := &r.analyzers
 		return []modelSwitch{{legend: "trnd", on: func() bool { return !a.trendOff }, set: func(v bool) { a.trendOff = !v }}}
+	case "lissajou":
+		return []modelSwitch{{legend: "keys", on: func() bool { return r.value(attractor.LissajousKeysID) == "1" }, set: func(v bool) {
+			r.lissajousKeysSet(v)
+		}}}
 	case "stlfile":
 		return []modelSwitch{{legend: "load", press: func() { r.prompt = stlPath }}}
 	case "fvf":

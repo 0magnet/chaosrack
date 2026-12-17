@@ -57,6 +57,7 @@ var permaCtls = []permaCtl{
 	{"rb", "ring-sw", true},
 	{"pm", "persist-model", true},
 	{"pw", "persist-sweep", true},
+	{LissajousKeysLink, LissajousKeysID, true},
 	{"vo", "grid-ovl", true},
 	{"vw", "view-n", false},
 	{"wp", "sweep-p", false},

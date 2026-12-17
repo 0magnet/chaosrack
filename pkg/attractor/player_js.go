@@ -276,6 +276,7 @@ func (k *keyboard) playNote(midi, vel int, t0, dur float64) *keyVoice {
 	v := k.startVoice(ctx, midi, t0)
 	v.g.Get("gain").Call("setValueAtTime", keysynth.VelocityGain(vel), t0)
 	v.release(t0+dur, false)
+	k.timedAdd(midi, t0, dur)
 	if el, ok := k.keyEls[midi]; ok {
 		lit := passLitWhite
 		if keysIsBlack(midi) {

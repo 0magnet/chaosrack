@@ -48,6 +48,9 @@ type keyboard struct {
 	// Made once and shared by every note: the organ's waveform, and the
 	// burst of noise that is the piano's hammer.
 	organWave, hammerBuf js.Value
+	// timed are the notes a song, an agent or a glissando sounds, each from
+	// and to an audio time, for what the keys hold (sounding).
+	timed []keyTimed
 }
 
 var keys = keyboard{
@@ -269,6 +272,7 @@ func (k *keyboard) passNote(midi int, t0, dur float64) {
 		return
 	}
 	k.startVoice(ctx, midi, t0).release(t0+dur, false)
+	k.timedAdd(midi, t0, dur)
 	// Lit by the Web Animations API, on the note's own schedule, rather than
 	// by a timer per key: nothing on the Go side to call back and free.
 	if el, ok := k.keyEls[midi]; ok {
@@ -472,4 +476,44 @@ func (k *keyboard) wireKeysModule() {
 	})
 
 	k.buildKeysBed()
+}
+
+// keyTimed is a note sounding from one audio time to another.
+type keyTimed struct {
+	midi     int
+	from, to float64
+}
+
+// timedAdd keeps a note sounded for a time, and lets go of the ones over.
+func (k *keyboard) timedAdd(midi int, t0, dur float64) {
+	now := t0
+	if k.ctx.Truthy() {
+		now = k.ctx.Get("currentTime").Float()
+	}
+	kept := k.timed[:0]
+	for _, n := range k.timed {
+		if n.to > now {
+			kept = append(kept, n)
+		}
+	}
+	kept = append(kept, keyTimed{midi, t0, t0 + dur})
+	k.timed = kept
+}
+
+// sounding is every key sounding now as if pressed: held, or a note of a
+// song or an agent's between its start and its end.
+func (k *keyboard) sounding() []int {
+	var out []int
+	for m := range k.voices {
+		out = append(out, m)
+	}
+	if len(k.timed) > 0 && k.ctx.Truthy() {
+		now := k.ctx.Get("currentTime").Float()
+		for _, n := range k.timed {
+			if n.from <= now && now < n.to {
+				out = append(out, n.midi)
+			}
+		}
+	}
+	return out
 }

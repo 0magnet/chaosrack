@@ -112,6 +112,8 @@ func modelSwitchesFor(mode string) []modelSwitch {
 		return []modelSwitch{{legend: "trnd", tip: rqaTrendTip,
 			on:  func() bool { return rqaTrendOn },
 			set: func(v bool) { rqaTrendOn = v; rqa.paint() }}}
+	case "lissajou":
+		return lissajouSwitches()
 	case "stlfile":
 		return []modelSwitch{{legend: "load", tip: doc("sw.stlfile.load"), press: clickPart("stlfile-load")}}
 	}

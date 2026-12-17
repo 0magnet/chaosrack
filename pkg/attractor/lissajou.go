@@ -19,6 +19,9 @@ type LissajousBeam struct {
 	a, b, c float32
 	t       float64
 	phase   float32
+	// chord is a:b:c from the held notes while chordOn (Follow).
+	chord   [3]float32
+	chordOn bool
 }
 
 // NewLissajousBeam is the beam at the page's 3:2:5.
@@ -43,6 +46,30 @@ func (l *LissajousBeam) At(i, steps int) (x, y, z float32) {
 	delta := 2 * math.Pi * cycles / float64(steps)
 	ph := float64(l.phase)
 	a, b, c := float64(l.a), float64(l.b), float64(l.c)
+	if l.chordOn {
+		a, b, c = float64(l.chord[0]), float64(l.chord[1]), float64(l.chord[2])
+	}
 	t := l.t - float64(steps-1-i)*delta
 	return float32(math.Sin(a*t + ph)), float32(math.Sin(b * t)), float32(math.Sin(c*t + ph*0.5))
+}
+
+// Follow is the beam's KEYS switch. On, a:b:c are the notes' chord
+// (LissajousChord), and the last chord stays while no key sounds; off, or
+// before the first chord, they are the knobs'.
+func (l *LissajousBeam) Follow(on bool, notes []int) {
+	if !on {
+		l.chordOn = false
+		return
+	}
+	if a, b, c, ok := LissajousChord(notes); ok {
+		l.chord, l.chordOn = [3]float32{float32(a), float32(b), float32(c)}, true
+	}
+}
+
+// Ratios is the a:b:c the beam draws now.
+func (l *LissajousBeam) Ratios() (a, b, c float32) {
+	if l.chordOn {
+		return l.chord[0], l.chord[1], l.chord[2]
+	}
+	return l.a, l.b, l.c
 }

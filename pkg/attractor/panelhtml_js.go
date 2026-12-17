@@ -115,6 +115,7 @@ const controlsBody = `
 <div class="punit" id="lattice-turn-cell" data-bank-of="lattice" data-param="lattice-turn" data-doc="lattice-turn-cell"><span class="punit-top"><span class="plabel">turn</span></span><select id="lattice-turn" data-doc="lattice-turn" style="display:none"><option value="0" selected data-doc="lattice-turn=0">both</option><option value="1" data-doc="lattice-turn=1">lattice</option><option value="2" data-doc="lattice-turn=2">solid</option></select><button class="rst" id="rst-lattice-turn" data-doc="rst-lattice-turn">↺</button></div>
 <span hidden><input type="checkbox" class="sw" id="lat-on" data-doc="lat-on"></span>
 <input type="checkbox" class="sw" id="desk-pass" data-doc="desk-pass">
+<input type="checkbox" class="sw" id="lissajou-keys" data-doc="lissajou-keys">
 <button class="pushbtn" id="pong-restart" data-doc="pong-restart"></button>
 <button class="pushbtn" id="bounce-drop" data-doc="bounce-drop"></button>
 <button class="pushbtn" id="stlfile-load" data-doc="stlfile-load"></button>
