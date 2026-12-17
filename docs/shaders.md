@@ -1,7 +1,8 @@
 # Shaders
 
 The **Shader** model draws a full-screen fragment shader on the GPU, as the
-model or behind any other (BEHIND's `shader` position). Every shader is given
+model, behind any other (BEHIND's `shader` position) or on its surface
+(SKIN's `shader` position). Every shader is given
 the rack's time and the sound, measured once in Go (`pkg/hearing`) so the page
 and the Gio window draw it alike.
 
@@ -44,7 +45,8 @@ compiler's errors, each at the line of the file it came from, over the page
 
 It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on
 the CPU, in `chaosrack x11`, `chaosrack tui` or a Gio window without GL ES 3,
-says so in the pane instead, and BEHIND's shader is left out there.
+says so in the pane instead. BEHIND's shader is left out there, and SKIN's
+says on the status line that it needs the GPU.
 
 `chaosrack render` draws shaders on the GPU with no window, through an EGL
 context with no surface (`pkg/shaderegl`), in the Gio build on Linux
@@ -60,6 +62,23 @@ and control motions included:
 
 `--shader` alone draws the Shader model. Another build, or a machine where
 EGL cannot start, says why once and draws the shader black.
+
+### On the model
+
+SKIN's `shader` position wraps the shader round the model's surface as the
+camera is wrapped: round the sphere by longitude and latitude, the whole
+picture on each face of the cube (Nested Cube), and round the torus by its
+two angles. The page also skins the Polyhedron and the Chestahedron. It is
+the one shader BEHIND and the Shader model draw, on the same knobs, carried
+and imported shaders alike (ISF, Shadertoy, Synesthesia scenes). Where
+BEHIND draws it too, SKIN wears that frame; on its own it is drawn as a
+square, the frame's short side between 256 and 1024 pixels, so a cube's
+face is not stretched.
+
+With another model chosen, BEHIND's B button points the bank at the
+shader: SHDR, MIX, SPD and the knobs A to H, while BEHIND or SKIN is on
+`shader`. They are controls of the rack either way, for `chaosrack ctl`,
+MIDI and an agent's `controls_list`.
 
 ## The format
 

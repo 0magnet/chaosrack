@@ -57,3 +57,26 @@ func TestCameraSourceColorsByScreenPlace(t *testing.T) {
 		t.Fatalf("left %v right %v", l, r)
 	}
 }
+
+func TestMeshTrianglesFarthestFirst(t *testing.T) {
+	// The square at z -0.5 is behind the one at 0.5, so its two triangles
+	// come first, and every point keeps its u and v.
+	square := func(z float32) []float32 {
+		return []float32{-1, -1, z, 0, 0, 1, -1, z, 1, 0, 1, 1, z, 1, 1, -1, 1, z, 0, 1}
+	}
+	verts := append(square(0.5), square(-0.5)...)
+	idx := []uint16{0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7}
+	tris := View{}.MeshTriangles(verts, idx, 40, 40, 2)
+	if len(tris) != 4*3*4 {
+		t.Fatalf("%d floats", len(tris))
+	}
+	// The first triangle is points 4, 5 and 6: u, v of point 5 is 1, 0.
+	if u, v := tris[4+2], tris[4+3]; u != 1 || v != 0 {
+		t.Fatalf("second point's u, v %v, %v", u, v)
+	}
+	// The near square is drawn last, over the far one, at the same place.
+	far, near := tris[:24], tris[24:]
+	if far[0] != near[0] || far[1] != near[1] {
+		t.Fatalf("far %v near %v", far[:2], near[:2])
+	}
+}

@@ -37,7 +37,7 @@ Backdrop — what is drawn behind the model
 ### Skin
 
 <!-- key: skin-cell -->
-Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, or the whole desk.
+Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, the whole desk, the shader or the camera.
 Off leaves the wireframe.
 The same pictures the Behind knob draws in the background;
 this puts one on the object instead.
@@ -55,6 +55,7 @@ Skin — what is painted on the model's surface
 - <!-- key: skin-visual=terminal --> terminal — a live terminal is wrapped round the model's surface
 - <!-- key: skin-visual=termanim --> animation — a terminal animation (the Program picker's, matrix rain by default) is wrapped round the model's surface
 - <!-- key: skin-visual=desk --> desk — the whole 3-D desktop is wrapped round the model's surface
+- <!-- key: skin-visual=shader --> shader — the shader that BEHIND and the Shader model draw, square, wrapped round the surface as the camera is. It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on the CPU says so on its status line. BEHIND's B button shows the shader's knobs in the bank
 - <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles
 
 ### Background color behind the model
@@ -284,8 +285,8 @@ The module's switches are buttons on the P-units they concern.
 - <!-- key: trio.bg-visual=0 --> F (BEHIND): fill — the Spectrogram or FVF model drawn as the whole screen, face-on, instead of on a plane that turns.
   Only those two models;
   a spectrogram behind another model always fills.
-- <!-- key: trio.bg-visual=1 --> B (BEHIND): back — Layers · Colors edits the backdrop's colors instead of the model's.
-  Applies only to a flat backdrop.
+- <!-- key: trio.bg-visual=1 --> B (BEHIND): back — Layers · Colors edits the backdrop's colors instead of the model's, and the bank shows the backdrop's controls.
+  Applies to a flat backdrop, and to the shader BEHIND or on SKIN.
 - <!-- key: trio.gradient-colors=0 --> I (MAP): invert — reverse the palette direction (start and end swapped)
 - <!-- key: trio.gradient-colors=1 --> K (MAP): key — the color key at the top left of the model: what the color follows, and what the bottom, middle and top of the ramp mean now; dark until pressed
 - <!-- key: trio.gradient-source=0 --> H (SRC): held — the color range stops refitting to the source
@@ -319,8 +320,9 @@ Back — point Layers · Colors at the BACKDROP instead of the model: its map, i
 The MODEL knob and the bank show the backdrop's own controls while it is on, and choose among the backdrops.
 With src OFF a terminal, animation, desk or scope keeps its own colors;
 any other src redraws it through the map by brightness.
+The shader, BEHIND or on SKIN, puts its picker, MIX, SPD and knobs A to H in the bank and keeps its own colors.
 Off, the panel is on the model again.
-Dimmed while nothing is BEHIND.
+Dimmed while nothing behind or on the model has controls of its own.
 
 ### Color range
 

@@ -1035,7 +1035,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	zoom := r.number("camera-zoom")
 	look := r.look()
 	paused := r.value("pause-sw") == "1"
-	skinCam := r.value("skin-visual") == "camera"
+	skin := r.value("skin-visual")
 	persist := r.value("persist-trail") == "1"
 	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
@@ -1210,10 +1210,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
-	if skinCam {
-		// SKIN's camera, on the surface under the wireframe.
-		bd = r.camSkin(key, fig, o, bd, w, h, s.roll)
-	}
+	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
+	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
 	draw1 := heard.draw
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
@@ -1224,6 +1222,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, rec.frame)
 		} else {
 			r.recordOne(key, fig, o, src, draw1, rec.frame)
+			if len(skinTris) > 0 {
+				rec.frame.Cells[len(rec.frame.Cells)-1].Skin = skinTris
+			}
 			s.persistFrame(rec.frame, key, pl, time.Now())
 		}
 		s.setShown(nil)
@@ -1244,7 +1245,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	s.setShown(m)
 	img := newImage()
 	toPixels(img, look.bg, withBackdrop(m, bd))
-	return img, nil
+	return img, skinErr
 }
 
 // draw is fig drawn as o describes, with what was heard laid on it: LINE S's

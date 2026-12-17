@@ -3,6 +3,7 @@ package rasterview
 import (
 	"image"
 	"math"
+	"sort"
 )
 
 // RenderMesh draws triangles with a picture on them, as the page's skins
@@ -67,4 +68,44 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 			}
 		}
 	}
+}
+
+// MeshTriangles is the mesh verts and idx, as RenderMesh takes them, where
+// it lands in a pw by ph frame: x and y in pixels from the top left, then u
+// and v, three points a triangle, the farthest triangle first, for a GPU
+// to paint over one another with no depth buffer.
+func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen float64) []float32 {
+	if pw <= 0 || ph <= 0 {
+		return nil
+	}
+	if maxLen <= 0 {
+		maxLen = 1
+	}
+	p := v.projector(pw, ph, maxLen)
+	n := len(verts) / 5
+	sx, sy, sz := make([]float64, n), make([]float64, n), make([]float64, n)
+	for i := range n {
+		sx[i], sy[i], sz[i] = p.at(float64(verts[5*i]), float64(verts[5*i+1]), float64(verts[5*i+2]))
+	}
+	type tri struct {
+		at    int
+		depth float64
+	}
+	tris := make([]tri, 0, len(idx)/3)
+	for t := 0; t+2 < len(idx); t += 3 {
+		a, c, e := int(idx[t]), int(idx[t+1]), int(idx[t+2])
+		if a >= n || c >= n || e >= n {
+			continue
+		}
+		tris = append(tris, tri{t, sz[a] + sz[c] + sz[e]})
+	}
+	// A larger z is nearer the viewer (RenderMesh).
+	sort.SliceStable(tris, func(i, j int) bool { return tris[i].depth < tris[j].depth })
+	out := make([]float32, 0, len(tris)*12)
+	for _, tr := range tris {
+		for _, k := range idx[tr.at : tr.at+3] {
+			out = append(out, float32(sx[k]), float32(sy[k]), verts[5*int(k)+3], verts[5*int(k)+4])
+		}
+	}
+	return out
 }

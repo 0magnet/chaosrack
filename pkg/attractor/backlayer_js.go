@@ -174,21 +174,47 @@ func (b *backLayer) bindLUT() bool {
 	return true
 }
 
-// editMode is the model the panel shows: the backdrop while Back is on, the
-// running model otherwise. Every backdrop with colors is also a model, so the
-// MODEL knob and the bank show its own controls.
+// editMode is the model the panel shows: the layer's while Back is on
+// (backLayerModel), the running model otherwise. Every backdrop with colors
+// is also a model, and so is the shader, so the MODEL knob and the bank
+// show its own controls.
 func editMode() string {
 	if back.editing {
-		return bgVisual
+		if m := backLayerModel(); m != "" {
+			return m
+		}
 	}
 	return run.selectedMode
+}
+
+// backLayerModel is the model Back points the bank at: BEHIND's, where it
+// is a flat backdrop or the shader, else the shader where SKIN wears it,
+// else "". The shader is one, wherever it shows, so its knobs are reached
+// from here whichever layer has it.
+func backLayerModel() string {
+	switch {
+	case flatBackdrop(bgVisual) || bgVisual == "shader":
+		return bgVisual
+	case skin.source == "shader":
+		return "shader"
+	}
+	return ""
+}
+
+// shaderBankBuild builds the Shader model's cells while BEHIND or SKIN
+// shows the shader, so its knobs are controls of the rack (ctl, MIDI, an
+// agent) before a hand ever brings the bank to them.
+func shaderBankBuild() {
+	if bgVisual == "shader" || skin.source == "shader" {
+		bankMaterialize("shader")
+	}
 }
 
 // setEditing points the Colors module (and the MODEL knob and the bank) at
 // the backdrop, or back at the model. One panel, two layers.
 func (b *backLayer) setEditing(on bool) {
-	if on && !flatBackdrop(bgVisual) {
-		on = false // nothing behind with colors of its own
+	if on && backLayerModel() == "" {
+		on = false // nothing behind or on the model with controls of its own
 	}
 	if sw := dom.Doc.Call("getElementById", "edit-back"); sw.Truthy() {
 		sw.Set("checked", on)
@@ -220,7 +246,7 @@ func (b *backLayer) setEditing(on bool) {
 // chooseBackdrop is the MODEL knob while the panel is on the backdrop: a
 // backdrop it can be becomes the backdrop, and anything else is refused.
 func chooseBackdrop(mode string) {
-	if flatBackdrop(mode) && mode != bgVisual {
+	if (flatBackdrop(mode) || mode == "shader") && mode != bgVisual {
 		if bv := dom.Doc.Call("getElementById", "bg-visual"); bv.Truthy() {
 			bv.Set("value", mode)
 			dom.Fire(bv, "change")
@@ -233,19 +259,24 @@ func chooseBackdrop(mode string) {
 	syncBankCells()
 }
 
-// onBackdropChoice follows the BEHIND knob: the Back switch dims where there
-// is nothing behind with colors, and turns off there.
-func onBackdropChoice(kind string) {
-	if !flatBackdrop(kind) {
+// onLayerChoice follows the BEHIND and SKIN knobs: the Back switch dims
+// where nothing behind or on the model has controls of its own, and turns
+// off there.
+func onLayerChoice() {
+	shaderBankBuild()
+	if backLayerModel() == "" {
 		back.setEditing(false)
 	} else if back.editing {
+		if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
+			ms.Set("value", editMode())
+		}
 		syncCategoryRotaries()
 		syncBankCells()
 	}
 	// Water and Spectro come into play, or go out, with what is behind.
 	syncHomedModules(run.selectedMode)
 	// Back is BEHIND's B button: the button dims.
-	dimTrioButton("bg-visual", 1, !flatBackdrop(kind))
+	dimTrioButton("bg-visual", 1, backLayerModel() == "")
 }
 
 // wireBackLayer hooks up the Back switch.
@@ -258,7 +289,7 @@ func wireBackLayer() {
 		back.setEditing(sw.Get("checked").Bool())
 		return nil
 	})
-	onBackdropChoice(bgVisual)
+	onLayerChoice()
 }
 
 // permaString is the backdrop's palette for a link, or "" at its default.

@@ -78,11 +78,12 @@ func (r *Rack) shaderKnob(id string, def float64) float64 {
 	return r.number(id)
 }
 
-// shaderFrame is the Shader model's frame, for the model key or BEHIND,
-// or nil where neither shows it. Called with r.mu held.
+// shaderFrame is the Shader model's frame, for the model key, BEHIND or
+// SKIN, or nil where none shows it. Called with r.mu held.
 func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	behind := r.value("bg-visual") == "shader" && on && !listens(key) && !isTerminalModel(key)
-	if key != "shader" && !behind {
+	skin := r.value("skin-visual") == "shader" && on && attractor.SkinMeshKnown(key)
+	if key != "shader" && !behind && !skin {
 		return nil, nil
 	}
 	v := &r.shaders
@@ -164,7 +165,8 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	}
 	return &sceneframe.Shader{
 		Program: p, Frame: f, Fade: r.shaderKnob("shader-mix", 1),
-		Camera: r.camFrame(),
+		Camera:   r.camFrame(),
+		SkinOnly: key != "shader" && !behind,
 		Failed: func(err error) {
 			v.mu.Lock()
 			v.failed = err
@@ -269,7 +271,7 @@ func (r *Rack) hasControl(id string) bool {
 // paint, for the picture drawn without a GPU window (rec nil). Called with
 // r.mu held.
 func (r *Rack) shaderBehind(bd *image.RGBA, key string, shd *sceneframe.Shader, rec *sceneRecord, w, h int) *image.RGBA {
-	if bd != nil || rec != nil || r.shaders.paint == nil || shd == nil || key == "shader" {
+	if bd != nil || rec != nil || r.shaders.paint == nil || shd == nil || key == "shader" || shd.SkinOnly {
 		return bd
 	}
 	m, err := r.shaders.paint(shd, w, h)

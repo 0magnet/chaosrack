@@ -301,6 +301,16 @@ func (d *Drawer) Draw(f *shader.Frame, out any, w, h int, fade float64) error {
 	return nil
 }
 
+// FrameCopy draws the frame Draw drew last into out, w by h, its colors
+// times fade, without drawing a new one: a second place for the same
+// frame, as a buffer that keeps its last frame must not be run twice.
+func (d *Drawer) FrameCopy(out any, w, h int, fade float64) {
+	if d.prog == nil || w <= 0 || h <= 0 || d.final[d.cur].tex == nil {
+		return
+	}
+	d.copyDraw(d.final[d.cur].tex, out, image.Pt(w, h), fade, d.Flip, false)
+}
+
 // copyDraw draws tex into fb, faded, with its alpha where alpha is set.
 func (d *Drawer) copyDraw(tex, fb any, size image.Point, fade float64, flip, alpha bool) {
 	gl := d.gl
@@ -509,3 +519,8 @@ func (d *Drawer) bufferEnsure(b *buffer, size image.Point) error {
 	}
 	return nil
 }
+
+// SkinSide is the side of the square frame SKIN wears for a view w by h:
+// its short side, kept between 256 and 1024 pixels, so a cube's face shows
+// the whole frame unstretched.
+func SkinSide(w, h int) int { return min(max(min(w, h), 256), 1024) }

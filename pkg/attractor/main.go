@@ -1134,6 +1134,7 @@ func wirePanelSwitches() {
 			skin.dirty = true
 			generateForMode(run.selectedMode)
 			buildParamPanel(run.selectedMode) // the desk's and the terminal's extras follow the skin
+			onLayerChoice()                   // Back reaches the shader SKIN wears
 			return nil
 		})
 		// No PermaKey: "sk" already carries it in permaCtls.
@@ -1159,7 +1160,7 @@ func wirePanelSwitches() {
 			setBackgroundVisual(bv.Get("value").String())
 			syncSplitCanvas()  // water splits the model at Fore's near end too
 			updateGradientUI() // FOAM lights with the water
-			onBackdropChoice(bgVisual)
+			onLayerChoice()
 			buildParamPanel(run.selectedMode) // the spectrogram's module follows it here
 			return nil
 		})

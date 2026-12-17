@@ -158,6 +158,27 @@ func SkinMesh(key string, knob func(id string) float64, roll float64) ([]float32
 func SkinDraw(dst *image.RGBA, f Figure, o DrawOptions, verts []float32, idx []uint16, pic *image.RGBA) {
 	o = o.withDefaults()
 	v, view := o.place(f.Points)
+	view.RenderMesh(dst, skinShifted(f, o, verts), idx, pic, reach(v))
+}
+
+// SkinMeshKnown reports whether the native rack skins model key (SkinMesh).
+func SkinMeshKnown(key string) bool {
+	return key == "globe" || key == "torus" || key == "nestedcube"
+}
+
+// SkinTriangles is the mesh verts and idx (SkinMesh) posed and framed as
+// DrawFigure draws f under o, as a GPU paints it with a picture: x and y in
+// o's pixels, u and v, the farthest triangle first
+// (rasterview.View.MeshTriangles).
+func SkinTriangles(f Figure, o DrawOptions, verts []float32, idx []uint16) []float32 {
+	o = o.withDefaults()
+	v, view := o.place(f.Points)
+	return view.MeshTriangles(skinShifted(f, o, verts), idx, o.Width, o.Height, reach(v))
+}
+
+// skinShifted is verts moved as o.place moves f's points, so the skin lies
+// on the wireframe.
+func skinShifted(f Figure, o DrawOptions, verts []float32) []float32 {
 	mid := BoundsMid(f.Points)
 	if o.Fit != nil {
 		mid = BoundsMid(o.Fit)
@@ -169,5 +190,5 @@ func SkinDraw(dst *image.RGBA, f Figure, o DrawOptions, verts []float32, idx []u
 			shifted[i+a] -= float32(mid[a])
 		}
 	}
-	view.RenderMesh(dst, shifted, idx, pic, reach(v))
+	return shifted
 }

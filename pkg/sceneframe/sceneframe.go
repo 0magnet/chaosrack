@@ -38,7 +38,7 @@ type Frame struct {
 	// background.
 	Backdrop *image.RGBA
 	// Shader, when set, is drawn where Backdrop would be, in its place:
-	// the Shader model, or BEHIND's shader.
+	// the Shader model, or BEHIND's shader, and on the cells' Skin.
 	Shader *Shader
 	// Tint is added where the picture shows only the background (the
 	// Palette's bg).
@@ -62,6 +62,11 @@ type Cell struct {
 	At image.Rectangle
 	// Quads are pictures on flat planes, drawn first, farthest first.
 	Quads []Quad
+	// Skin is SKIN's shader on the model's surface, drawn before the quads:
+	// x and y in the cell's pixels, u and v as attractor.SkinMesh's (v 0
+	// the picture's bottom), three points a triangle, the farthest first.
+	// Drawn only with the frame's Shader.
+	Skin []float32
 	// Lines are drawn over the quads.
 	Lines rasterview.Lines
 }
@@ -112,6 +117,9 @@ type Shader struct {
 	Failed func(error)
 	// Camera is the camera's newest frame, nil while CAM is off.
 	Camera *videoin.Frame
+	// SkinOnly is set where the shader is only SKIN's, on the cells' Skin, and
+	// not drawn behind them.
+	SkinOnly bool
 }
 
 // ModelPersist is model persistence (pkg/linedraw Ring): lines kept in the

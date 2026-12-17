@@ -623,6 +623,7 @@ func syncBankCells() {
 		// An unassigned position still answers a hover: with what it is not.
 		h.Call("bankShow", parts, model, "Unassigned — "+modeLabel(model)+" has no control in this position.")
 	}
+	shaderBankBuild() // the shader BEHIND or on SKIN: its knobs are the rack's
 	// The head's switches and readouts follow the same model.
 	syncModelParts(editMode())
 	// What is showing in each position changed, so what each address is,

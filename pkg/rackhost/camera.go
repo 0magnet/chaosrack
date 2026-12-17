@@ -163,23 +163,10 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 // under o. bd as it was while there is no frame or no surface.
 func (r *Rack) camSkin(key string, fig attractor.Figure, o attractor.DrawOptions, bd *image.RGBA, w, h int, roll float64) *image.RGBA {
 	f := r.camFrame()
-	if f == nil || w <= 0 || h <= 0 {
+	if f == nil {
 		return bd
 	}
-	verts, idx, ok := attractor.SkinMesh(key, r.knobs(), roll)
-	if !ok {
-		return bd
-	}
-	dst := image.NewRGBA(image.Rect(0, 0, w, h))
-	if bd != nil && bd.Bounds() == dst.Bounds() {
-		copy(dst.Pix, bd.Pix)
-	} else {
-		for i := 0; i < len(dst.Pix); i += 4 {
-			dst.Pix[i], dst.Pix[i+1], dst.Pix[i+2], dst.Pix[i+3] = sceneBack.R, sceneBack.G, sceneBack.B, 255
-		}
-	}
-	attractor.SkinDraw(dst, fig, o, verts, idx, f.RGBA())
-	return dst
+	return r.skinPaint(key, fig, o, bd, f.RGBA(), w, h, roll)
 }
 
 // camMeasures are the camera's modulation sources this frame

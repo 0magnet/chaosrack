@@ -76,6 +76,7 @@ type Layer struct {
 	histOK  bool
 	outOK   bool
 	pic     target   // a picture drawn on the CPU, or the backdrop
+	skinPic target   // SKIN's shader where it is not also the backdrop
 	water   target   // the water's heights
 	capture target   // a take's frame
 	quadTex []target // the quads' pictures
@@ -127,6 +128,10 @@ type cellGL struct {
 	halo      bool
 	width     float32
 	quads     []quadGL
+	// skin is the cell's Skin as x, y, u, v with v from the picture's top
+	// row, as the shader's texture holds it.
+	skin  []byte
+	nSkin int
 	// models are drawn with the page's shaders (pkg/linedraw), in place
 	// of the segments and points they stand for.
 	models []rasterview.Model
@@ -237,6 +242,14 @@ func (g *cellGL) prepare(c *sceneframe.Cell, models bool) {
 	}
 	g.points = floatBytes(pts)
 	g.nPoints = len(pts) / n
+	if len(c.Skin) >= 12 {
+		sk := make([]float32, len(c.Skin)/12*12) // whole triangles
+		copy(sk, c.Skin)
+		for i := 3; i < len(sk); i += 4 {
+			sk[i] = 1 - sk[i]
+		}
+		g.skin, g.nSkin = floatBytes(sk), len(sk)/4
+	}
 	for _, q := range c.Quads {
 		if q.Pic == nil || q.Pic.Rect.Empty() {
 			continue
@@ -319,6 +332,20 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	next := 1 - l.cur
 	back := [3]float32{float32(fr.Background[0]) / 255, float32(fr.Background[1]) / 255, float32(fr.Background[2]) / 255}
 
+	// The shader first, so SKIN can wear it: into the backdrop, or into a
+	// square of its own where it is SKIN's alone.
+	shaderOK, skinTex := false, target{}
+	if s := fr.Shader; s != nil {
+		if s.SkinOnly {
+			n := shaderdraw.SkinSide(sz.X, sz.Y)
+			shaderOK = l.shaderDraw(f, s, &l.skinPic, image.Pt(n, n))
+			skinTex = l.skinPic
+		} else {
+			shaderOK = l.shaderDraw(f, s, &l.pic, sz)
+			skinTex = l.pic
+		}
+	}
+
 	// The cells, on nothing.
 	f.BindFramebuffer(glFramebuffer, l.lines.fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
@@ -335,6 +362,9 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 		// Texture row 0 is the frame's top, and so is the viewport's y 0.
 		f.Viewport(c.at.Min.X, c.at.Min.Y, c.at.Dx(), c.at.Dy())
 		f.Scissor(int32(at.Min.X), int32(at.Min.Y), int32(at.Dx()), int32(at.Dy())) //nolint:gosec // within the frame, a texture's size
+		if shaderOK {
+			l.skinDraw(f, c, skinTex, c.at.Size())
+		}
 		l.quadsDraw(f, c.quads, c.at.Size())
 		l.gl.linesDraw(f, c, c.at.Size())
 		l.modelsDraw(f, c, c.at.Size())
@@ -361,12 +391,11 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 
 	// The backdrop, the tint, the water and the tube.
 	backdrop := g.picture != nil
-	if backdrop {
+	if fr.Shader != nil && !fr.Shader.SkinOnly {
+		backdrop = shaderOK
+	} else if backdrop {
 		l.pic.ensure(f, g.pictureSz)
 		upload(f, l.pic, g.picture, g.pictureSz)
-	}
-	if fr.Shader != nil {
-		backdrop = l.shaderDraw(f, fr.Shader, sz)
 	}
 	water := g.heights != nil
 	if water {
@@ -440,6 +469,26 @@ func (l *Layer) quadsDraw(f *glimage.Functions, qs []quadGL, size image.Point) {
 		f.BufferData(glArrayBuffer, len(q.vertices), glStreamDraw, q.vertices)
 		f.DrawArrays(glTriangles, 0, 6)
 	}
+	f.BindVertexArray(glimage.VertexArray{})
+}
+
+// skinDraw paints c's skin with pic into the bound framebuffer, whose
+// viewport is size, through the quads' program: its triangles come
+// farthest first, so the nearest is left on top.
+func (l *Layer) skinDraw(f *glimage.Functions, c *cellGL, pic target, size image.Point) {
+	if c.nSkin == 0 {
+		return
+	}
+	p := l.gl.quad
+	f.UseProgram(p.prog)
+	f.Uniform2f(p.u["uSize"], float32(size.X), float32(size.Y))
+	f.Uniform1f(p.u["uShift"], 0)
+	f.Uniform1f(p.u["uAverageW"], 0)
+	bindTex(f, 0, pic, p.u["uPic"])
+	f.BindVertexArray(l.gl.quadArray)
+	f.BindBuffer(glArrayBuffer, l.gl.buf)
+	f.BufferData(glArrayBuffer, len(c.skin), glStreamDraw, c.skin)
+	f.DrawArrays(glTriangles, 0, c.nSkin)
 	f.BindVertexArray(glimage.VertexArray{})
 }
 
@@ -530,16 +579,16 @@ func floatBytes(v []float32) []byte {
 	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), 4*len(v)) //nolint:gosec // a view of floats for the GPU upload
 }
 
-// shaderDraw draws s into l.pic, sz, and reports whether it drew.
-func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, sz image.Point) bool {
+// shaderDraw draws s into out, sz, and reports whether it drew.
+func (l *Layer) shaderDraw(f *glimage.Functions, s *sceneframe.Shader, out *target, sz image.Point) bool {
 	if l.sgl == nil {
 		l.sgl = &shaderGL{empty: l.gl.emptyArray}
 		l.shader = shaderdraw.New(l.sgl)
 		l.shader.Flip = true // texture row 0 is the top here, and a shader's bottom
 	}
 	l.sgl.f = f
-	l.pic.ensure(f, sz)
-	l.sgl.out = l.pic
+	out.ensure(f, sz)
+	l.sgl.out = *out
 	l.shader.CameraSet(s.Camera)
 	tell := func(err error) {
 		if s.Failed != nil {

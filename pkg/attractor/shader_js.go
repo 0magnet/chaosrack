@@ -54,10 +54,15 @@ type shaderModel struct {
 	notice      string
 	noticeUntil float64
 
-	err      string
-	drawnAt  float64 // the frame it last drew in
-	overlay  js.Value
-	overlayS string
+	err     string
+	drawnAt float64 // the frame it last drew in
+
+	// skinTex is the square picture SKIN wears (skinTexture), skinSide on a
+	// side, drawn by skinFB.
+	skinTex, skinFB any
+	skinSide        int
+	overlay         js.Value
+	overlayS        string
 }
 
 var shd = shaderModel{mixF: 1, speedF: 1, knobF: [8]float32{0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}, picked: -1, cursorL: tapUnjoined, cursorR: tapUnjoined}
@@ -328,9 +333,10 @@ func (m *shaderModel) load(name string, src []byte, read func(string) ([]byte, e
 	setParamSlider("shader-pick", float64(len(shader.BundledNames)))
 }
 
-// show puts the Shader model up, unless a shader is the backdrop.
+// show puts the Shader model up, unless a shader is the backdrop or the
+// skin.
 func (m *shaderModel) show() {
-	if bgVisual != "shader" && run.selectedMode != "shader" {
+	if bgVisual != "shader" && skin.source != "shader" && run.selectedMode != "shader" {
 		rackSetControl("mode-select", "shader")
 	}
 }
@@ -448,28 +454,41 @@ func (m *shaderModel) hear() {
 // draw draws the shader over the viewport the page has bound: the whole
 // model, or the backdrop behind it.
 func (m *shaderModel) draw() {
-	if m.gl == nil {
-		m.gl = shaderdraw.NewWebGL(glctx.GL)
-		m.drawer = shaderdraw.New(m.gl)
-		m.drawer.Camera = func() (any, image.Point, bool) {
-			if !cam.tex.Truthy() || cam.texAt != frameNowMs {
-				return nil, image.Point{}, false
-			}
-			w, h := cam.size()
-			return cam.tex, image.Pt(w, h), true
-		}
-	}
+	m.drawerMake()
 	// Filled before the drawer binds anything, as filling binds it.
 	cam.texture()
-	m.drawnAt = frameNowMs
 	m.gl.Begin()
 	defer m.gl.End()
+	w, h := m.gl.Size()
+	m.frameDraw(nil, w, h)
+}
+
+// drawerMake makes the drawer on the page's context, the first time.
+func (m *shaderModel) drawerMake() {
+	if m.gl != nil {
+		return
+	}
+	m.gl = shaderdraw.NewWebGL(glctx.GL)
+	m.drawer = shaderdraw.New(m.gl)
+	m.drawer.Camera = func() (any, image.Point, bool) {
+		if !cam.tex.Truthy() || cam.texAt != frameNowMs {
+			return nil, image.Point{}, false
+		}
+		w, h := cam.size()
+		return cam.tex, image.Pt(w, h), true
+	}
+}
+
+// frameDraw draws a new frame into out, w by h, nil for the viewport Begin
+// kept, and reports whether it drew.
+func (m *shaderModel) frameDraw(out any, w, h int) bool {
+	m.drawnAt = frameNowMs
 	m.sync()
 	m.hear()
 	p := m.drawer.Program()
 	if p == nil {
 		m.say(m.err)
-		return
+		return false
 	}
 	knobs := make([]float64, len(m.knobF))
 	for i, v := range m.knobF {
@@ -488,15 +507,47 @@ func (m *shaderModel) draw() {
 	if m.live.Failed() != "" {
 		m.err = m.live.Failed()
 	}
-	w, h := m.gl.Size()
-	if err := m.drawer.Draw(&m.frame, nil, w, h, math.Max(float64(m.mixF), 0)); err != nil {
-		m.err = err.Error()
+	drew := true
+	if err := m.drawer.Draw(&m.frame, out, w, h, math.Max(float64(m.mixF), 0)); err != nil {
+		m.err, drew = err.Error(), false
 	}
 	msg := m.err
 	if msg == "" && frameNowMs < m.noticeUntil {
 		msg = m.notice
 	}
 	m.say(msg)
+	return drew
+}
+
+// skinTexture is the shader's newest frame as a square picture for SKIN,
+// so a cube's face takes it whole: drawn now, or copied from the frame
+// BEHIND drew this frame, as a shader that keeps its last frame runs once.
+func (m *shaderModel) skinTexture() (js.Value, bool) {
+	m.drawerMake()
+	cam.texture()
+	m.gl.Begin()
+	defer m.gl.End()
+	n := shaderdraw.SkinSide(m.gl.Size())
+	if m.skinSide != n {
+		if m.skinFB != nil {
+			m.gl.FramebufferDelete(m.skinFB)
+		}
+		if m.skinTex != nil {
+			m.gl.TextureDelete(m.skinTex)
+		}
+		m.skinTex = m.gl.TextureNew(n, n, false)
+		m.skinFB = m.gl.FramebufferNew(m.skinTex)
+		m.skinSide = n
+	}
+	if m.skinFB == nil {
+		return js.Undefined(), false
+	}
+	if m.drawnAt == frameNowMs && m.drawer.Program() != nil {
+		m.drawer.FrameCopy(m.skinFB, n, n, math.Max(float64(m.mixF), 0))
+	} else if !m.frameDraw(m.skinFB, n, n) {
+		return js.Undefined(), false
+	}
+	return m.skinTex.(js.Value), true
 }
 
 // say shows msg over the canvas, or takes it down for "".

@@ -23,7 +23,7 @@ import (
 // skinSurface is the surface the spectrogram skin is painted on.
 type skinSurface struct {
 	// skin.source is WHICH picture is painted on the surface: "" for none, or
-	// "spectrogram", "terminal", "termanim" or "desk".
+	// "spectrogram", "terminal", "termanim", "desk", "shader" or "camera".
 	//
 	// It was a switch, and a switch could only mean the spectrogram. But the skin
 	// is one of three places a second picture can go — behind the model, ON it, or
@@ -111,6 +111,9 @@ func (s *skinSurface) texture(nowMs float64) (js.Value, float32, bool) {
 		if !ok {
 			cam.offSay("SKIN")
 		}
+		return t, 0, ok
+	case "shader":
+		t, ok := shd.skinTexture()
 		return t, 0, ok
 	default:
 		if !spect.ready {
