@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/hearing"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
@@ -51,6 +52,7 @@ type shaderView struct {
 // with it on SHDR's FILE position. read gives the files beside it, such as
 // an ISF file's vertex shader.
 func (r *Rack) ShaderLoad(name string, src []byte, read func(name string) ([]byte, error)) error {
+	defer func(start time.Time) { r.frames.probeEvent(start, time.Now(), frametrace.KindShader, "load "+name) }(time.Now())
 	p, err := shader.ParseReadingVertex(name, src, read)
 	if err != nil {
 		return err

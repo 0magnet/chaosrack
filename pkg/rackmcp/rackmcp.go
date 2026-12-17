@@ -79,6 +79,7 @@ func ServerNew(r Rack) *mcp.Server {
 	musicTools(s, p)
 	observeTools(s, p)
 	latencyTools(s, p)
+	smoothnessTools(s, p)
 	renderTools(s, p)
 	reactionTools(s, p)
 	sceneTools(s, p)

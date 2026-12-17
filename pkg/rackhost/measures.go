@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 )
 
 // Measures is what the rack hears and sees now, by name, for a program
@@ -34,6 +35,7 @@ type frameClock struct {
 	mu     sync.Mutex
 	last   time.Time
 	recent attractor.FrameRecent
+	probe  frametrace.Recorder // smoothness_probe's timeline (frameprobe.go)
 }
 
 // drawn records a frame drawn at now.
@@ -43,6 +45,7 @@ func (f *frameClock) drawn(now time.Time) {
 	if !f.last.IsZero() {
 		f.recent.Add(float64(now.Sub(f.last)) / float64(time.Millisecond))
 	}
+	f.probeFrame(now)
 	f.last = now
 }
 

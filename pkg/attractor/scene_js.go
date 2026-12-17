@@ -28,6 +28,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
@@ -368,10 +369,12 @@ func (s *scenePlayer) show(out scenekit.Out) {
 	}
 	ly := out.Layers[i]
 	if ly.Model != "" && ly.Model != run.selectedMode {
+		switchedAt := perfNowMS()
 		if p := rackSetControl("mode-select", ly.Model); p != "" {
 			s.say(fmt.Sprintf("model %s: %s", ly.Model, p))
 			return
 		}
+		frameProbeTimed(switchedAt, frametrace.KindLayer, fmt.Sprintf("layer %d: %s at %.2f s", i, ly.Model, s.heardTime()))
 		// A model's controls and routes are its own: what was set for the last
 		// is set again.
 		clear(s.set)

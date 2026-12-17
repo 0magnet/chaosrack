@@ -43,7 +43,7 @@ type reactionsArgs struct {
 var agentOps = map[string]bool{
 	OpMeasures: true, OpModelControl: true, OpLinkLoad: true, OpRecordStart: true, OpRecordStop: true,
 	OpNotesPlay: true, OpNotesStop: true, OpMIDIPlay: true, OpMIDIStop: true, OpDrumHit: true,
-	OpObserveStart: true, OpObserveClock: true, OpObserveFrame: true, OpObserveStop: true, OpObserveTap: true, OpReactions: true,
+	OpObserveStart: true, OpObserveClock: true, OpObserveFrame: true, OpObserveStop: true, OpObserveTap: true, OpFrameProbeStart: true, OpFrameProbeStop: true, OpReactions: true,
 	OpSceneRun: true, OpSceneStop: true,
 }
 

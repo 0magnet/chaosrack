@@ -6,6 +6,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -175,6 +176,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 			return nil
 		}
 		run.selectedMode = sel.Get("value").String()
+		defer frameProbeTimed(perfNowMS(), frametrace.KindModel, run.selectedMode)
 	}
 	// The whole change as one layout (withDeferredLayout, below): the rack is
 	// not read between any two of these, and several of them ask for it to be

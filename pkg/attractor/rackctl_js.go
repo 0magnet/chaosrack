@@ -5,6 +5,7 @@ package attractor
 import (
 	"encoding/json"
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/memreport"
 	"syscall/js"
 )
@@ -121,6 +122,9 @@ func rackSetControl(id, v string) string {
 	}
 	if p := controlValueProblem(el, v); p != "" {
 		return p
+	}
+	if id != "mode-select" && frameProbe.On() {
+		defer frameProbeTimed(perfNowMS(), frametrace.KindControl, id)
 	}
 	setControlValue(el, v)
 	dispatchControlEvents(el)

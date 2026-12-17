@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/listen"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/racklink"
@@ -35,6 +36,8 @@ type PageLink interface {
 	ObserveSnap(w, h int) (float64, map[string]float64, error)
 	ObserveSnapsRead() ([]*rackpic.Image, error)
 	ObserveTap(tap string) error
+	FrameProbeStart() error
+	FrameProbeStop() (frametrace.Timeline, error)
 	Reactions(since float64) (racklink.Reactions, error)
 	SceneRun(name string, wasm []byte) error
 	SceneStop() error
@@ -170,3 +173,9 @@ func (p PageRack) LatencyProbe(ctx context.Context, seconds float64) (racklink.L
 		}
 	}
 }
+
+// FrameProbeStart starts the page recording its frames.
+func (p PageRack) FrameProbeStart() error { return p.Link.FrameProbeStart() }
+
+// FrameProbeStop ends the page's recording and answers it.
+func (p PageRack) FrameProbeStop() (frametrace.Timeline, error) { return p.Link.FrameProbeStop() }

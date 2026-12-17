@@ -242,6 +242,9 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 	if ok, played, err := answerLatencyProber(rack, r); played {
 		return ok, err
 	}
+	if ok, played, err := answerFrameProber(rack, r); played {
+		return ok, err
+	}
 	if ok, played, err := answerReactor(rack, r); played {
 		return ok, err
 	}

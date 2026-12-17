@@ -363,6 +363,11 @@ func (r *Rack) Controls() ([]racktui.Control, error) {
 // refused, as the page refuses it: a select takes one of its options, a
 // switch 1 or 0, and a dial a number, held to its travel.
 func (r *Rack) Set(id, value string) error {
+	return r.setProbed(id, func() error { return r.setHeld(id, value) })
+}
+
+// setHeld is Set's work, which takes the rack's locks itself.
+func (r *Rack) setHeld(id, value string) error {
 	r.sound.hand()
 	r.mu.Lock()
 	err := r.set(id, value)

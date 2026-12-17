@@ -94,6 +94,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `listen` | `duration_ms`, `notes` or `midi` (optional), `detail`, `source` | hears the rack for a while, playing the notes if given, and reports what it heard as perform_observe does, with the spectrogram and no frames |
 | `audio_capture` | as `listen`, and `stereo`, `source` | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
 | `latency_probe` | `seconds`, `keep` (optional) | plays the pulse on Gen 1 and says how many ms each display (the scopes, takens, stereo, polar, xy) trails the sound heard, and the frame times; page only |
+| `smoothness_probe` | `seconds`, `detail` (optional) | records every frame for a while with what happened between frames (a model switch, a scene layer's change, a control set, a shader loaded or compiled), and says which frames stuttered and what came before them |
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
 | `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |
@@ -195,6 +196,19 @@ The report says `source` when it is not the speakers.
 itself, a 16-bit WAV, mono unless `stereo`, of the `source` asked for,
 so an agent can run its own analysis. Natively with
 `--recordings`, the file is kept there too.
+
+`smoothness_probe` is for stutter. It records every frame the rack draws
+for `seconds` (10 unless given, up to 60) and what happened between
+frames: a `model` switch, a scene's `layer` changing its model or shader,
+a `control` set to a new value and a `shader` loaded or compiled, each
+with how long its own work took. It answers the frame times and how many
+frames took over 2 and over 4 of the display's intervals: overall, in the
+500 ms after each kind of event, after each event but a control set, after
+each control, and in the quiet frames away from any of them. It names the
+longest frames, each with the event before it. Time the page was hidden or
+in the background is left out of every count and said, and `detail: full`
+adds the whole timeline. Play a scene with `scene_run` first to find
+where its transitions stutter.
 
 The picture measures (`picture_measures` gives them for the scene now) are
 `lit`, the share of pixels lit; `change`, how much changed since the last

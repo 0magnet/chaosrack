@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/hearing"
 	"github.com/0magnet/chaosrack/pkg/scene"
@@ -317,6 +318,7 @@ func (m *shaderModel) loadURL(u string) {
 // load reads a shader file, with read giving the files beside it, and
 // shows it, as the model unless it is the backdrop already.
 func (m *shaderModel) load(name string, src []byte, read func(string) ([]byte, error)) {
+	frameProbeEvent(frametrace.KindShader, "load "+name)
 	p, err := shader.ParseReadingVertex(name, src, read)
 	if err != nil {
 		m.fail(err)
@@ -463,13 +465,22 @@ func (m *shaderModel) draw() {
 	m.frameDraw(nil, w, h)
 }
 
+// webglTimed is the page's WebGL with each program it makes recorded in
+// smoothness_probe's timeline, with how long it took to compile.
+type webglTimed struct{ *shaderdraw.WebGL }
+
+func (w webglTimed) ProgramNew(fragment string) (any, string, bool) {
+	defer frameProbeTimed(perfNowMS(), frametrace.KindShader, "compile")
+	return w.WebGL.ProgramNew(fragment)
+}
+
 // drawerMake makes the drawer on the page's context, the first time.
 func (m *shaderModel) drawerMake() {
 	if m.gl != nil {
 		return
 	}
 	m.gl = shaderdraw.NewWebGL(glctx.GL)
-	m.drawer = shaderdraw.New(m.gl)
+	m.drawer = shaderdraw.New(webglTimed{m.gl})
 	m.drawer.Camera = func() (any, image.Point, bool) {
 		if !cam.tex.Truthy() || cam.texAt != frameNowMs {
 			return nil, image.Point{}, false
@@ -592,6 +603,7 @@ func (m *shaderModel) sceneLayer(name string, set map[string]float64, cond *scen
 		return
 	}
 	m.sceneShader = name
+	frameProbeEvent(frametrace.KindLayer, "shader "+name)
 	for i, n := range shader.BundledNames {
 		if name == n {
 			setParamSlider("shader-pick", float64(i))
