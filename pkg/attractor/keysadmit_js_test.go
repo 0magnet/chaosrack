@@ -50,3 +50,39 @@ func TestVoicesCountOnlyWhileTheySound(t *testing.T) {
 		t.Errorf("%d of the notes sounding then let go, the later one let go %v, %d sounding", stolen, later.released, len(keysSounding))
 	}
 }
+
+// Voices that run many sources give way before MaxVoices sound: their
+// sources together stay within keysSourcesMost, the let-go ones first.
+func TestVoicesGiveWayByTheirSources(t *testing.T) {
+	old := keysSounding
+	defer func() { keysSounding = old }()
+	keysSounding = nil
+	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}}
+	const cost = 14
+	var all []*keyVoice
+	for i := range 20 {
+		v := fakeVoice(1, 9)
+		v.cost = cost
+		v.released = i%2 == 0
+		all = append(all, v)
+		k.admit(v, 1)
+	}
+	total, heldStolen := 0, 0
+	for _, v := range keysSounding {
+		total += v.cost
+	}
+	for i, v := range all {
+		if i%2 == 1 && v.end < 9 {
+			heldStolen++
+		}
+	}
+	if total > keysSourcesMost {
+		t.Errorf("%d sources sounding, more than %d", total, keysSourcesMost)
+	}
+	if n := len(keysSounding); n != keysSourcesMost/cost {
+		t.Errorf("%d voices sounding, want %d", n, keysSourcesMost/cost)
+	}
+	if heldStolen > 0 && heldStolen > 20/2-keysSourcesMost/cost {
+		t.Errorf("%d held voices gave way while let-go ones still sounded", heldStolen)
+	}
+}

@@ -49,6 +49,8 @@ type keyVoice struct {
 	// start is when it starts on the audio clock, and midi its note.
 	start float64
 	midi  int
+	// cost is how many sources it runs, what keysSourcesMost counts.
+	cost int
 }
 
 // release lets the note go at audio time t: its output falls away over rel,
@@ -80,6 +82,7 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi}
+	v.cost = len(s.Partials(midi, nyq)) + 2 // the partials, FM or a waveform
 	k.admit(v, ctx.Get("currentTime").Float())
 	v.g.Call("connect", k.master)
 
@@ -213,13 +216,20 @@ func (k *keyboard) hammerNoise(ctx js.Value) js.Value {
 	return buf
 }
 
+// keysSourcesMost is how many sources the notes sounding at once may run.
+// Strain B of the Maple Leaf Rag on the piano preset (12 partials, 3.2 s
+// decay) stacked enough tails to starve the audio thread: 108 ms dropouts
+// and notes up to 485 ms late. A tail let go is the first to give way.
+const keysSourcesMost = 120
+
 // keysSounding is every note sounding or set to, held or not, oldest first.
 var keysSounding []*keyVoice
 
 // admit counts v, starting at audio time v.start, among the notes sounding,
-// and when keysynth.MaxVoices sound then stops the one keysynth.StealIndex
-// gives up of those, at v's start, as the native rack's Keys do. Notes set to
-// start later, as a phrase scheduled whole is, do not count before they do.
+// and while keysynth.MaxVoices sound then, or their sources pass
+// keysSourcesMost, stops the one keysynth.StealIndex gives up of those, at
+// v's start, as the native rack's Keys do. Notes set to start later, as a
+// phrase scheduled whole is, do not count before they do.
 func (k *keyboard) admit(v *keyVoice, now float64) {
 	live := keysSounding[:0]
 	for _, o := range keysSounding {
@@ -229,13 +239,18 @@ func (k *keyboard) admit(v *keyVoice, now float64) {
 	}
 	clear(keysSounding[len(live):])
 	keysSounding = live
-	var then []int // the notes sounding at v's start
-	for i, o := range keysSounding {
-		if o.start <= v.start && o.end > v.start {
-			then = append(then, i)
+	for {
+		var then []int // the notes sounding at v's start
+		cost := max(v.cost, 1)
+		for i, o := range keysSounding {
+			if o.start <= v.start && o.end > v.start {
+				then = append(then, i)
+				cost += max(o.cost, 1)
+			}
 		}
-	}
-	if len(then) >= keysynth.MaxVoices {
+		if len(then) == 0 || (len(then) < keysynth.MaxVoices && cost <= keysSourcesMost) {
+			break
+		}
 		i := then[keysynth.StealIndex(len(then), func(j int) bool { return keysSounding[then[j]].released })]
 		o := keysSounding[i]
 		for m, h := range k.voices {
