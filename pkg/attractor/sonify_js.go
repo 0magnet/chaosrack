@@ -232,6 +232,8 @@ type sonifier struct {
 	worklet bool
 	starts  int     // counts the starts, so a worklet loaded after a stop is not used
 	sent    float64 // the audio clock's frame the queue reaches, below zero before the first
+	pumped  float64 // when the page last filled the queue, in ms
+	gapMS   float64 // the longest the page went without filling it lately, in ms
 	stats   js.Value
 	scr     [3][]float32
 }
@@ -246,7 +248,8 @@ var modelOutKeysMix = [3]string{"mx", "my", "mz"}
 // also how often the worklet asks for more.
 const (
 	modelOutLead      = 0.2
-	modelOutQueueMost = 0.6
+	modelOutLeadMost  = 1.0
+	modelOutQueueMost = modelOutLeadMost + 0.4
 	modelOutChunk     = 512
 )
 
@@ -413,7 +416,7 @@ func (so *sonifier) workletStart(ctx js.Value) {
 		"processorOptions":   map[string]any{"most": int(modelOutQueueMost * rate), "every": modelOutChunk},
 	})
 	so.node.Call("connect", so.split)
-	so.worklet, so.sent = true, -1
+	so.worklet, so.sent, so.pumped, so.gapMS = true, -1, 0, 0
 	so.stats = js.Global().Get("Object").New()
 	js.Global().Set("chaosrackModelOut", so.stats)
 	so.fn = dom.FuncOf(func(_ js.Value, args []js.Value) any {
@@ -440,7 +443,8 @@ func (so *sonifier) pump() {
 	now := ctx.Get("currentTime").Float() * rate
 	so.sent = max(so.sent, now)
 	port := so.node.Get("port")
-	for so.sent < now+modelOutLead*rate {
+	lead := so.lead()
+	for so.sent < now+lead*rate {
 		modelHeard.render(&so.scr, modelOutChunk, rate)
 		msg := js.Global().Get("Object").New()
 		bufs := make([]any, 0, 3)
@@ -454,6 +458,7 @@ func (so *sonifier) pump() {
 		so.sent += modelOutChunk
 	}
 	so.stats.Set("sent", so.sent)
+	so.stats.Set("lead", lead)
 }
 
 func (so *sonifier) stop() {
@@ -515,4 +520,18 @@ func applyModelOutKey(key, val string) bool {
 		return true
 	}
 	return false
+}
+
+// lead is how far ahead of the audio clock the queue is kept: modelOutLead,
+// or more when the page has lately gone longer than that without filling
+// it. The page fills it on its own thread, and a frame of 250 ms emptied a
+// 0.2 s queue, heard as regular gaps. The longest gap counts down 50 ms a
+// second, so the lead comes back once the frames are light.
+func (so *sonifier) lead() float64 {
+	now := perfNowMS()
+	if so.pumped > 0 {
+		so.gapMS = max(now-so.pumped, so.gapMS-0.05*(now-so.pumped))
+	}
+	so.pumped = now
+	return min(max(modelOutLead, 1.5*so.gapMS/1000+0.05), modelOutLeadMost)
 }

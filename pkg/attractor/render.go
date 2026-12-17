@@ -605,6 +605,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// early exits below, because a scope that goes dark when the MODEL
 	// knob moves to a polyhedron is not an instrument in the rack. After the
 	// tap, so it draws the moment the frame shows, as the model does.
+	// Model Out's queue, filled every frame too: a busy page runs its
+	// frames ahead of the worklet's messages asking for more.
+	son.pump()
 	scopeMark := timingStart()
 	drawRackScopes()
 	tpanel.budget.Scope += scopeMark.ms()
