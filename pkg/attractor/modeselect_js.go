@@ -244,6 +244,9 @@ func onModeChange(this js.Value, args []js.Value) any {
 		spect.setSpectrogramCamera()
 	} else {
 		spect.restoreAutoRotateAfterSpectrogram()
+		// After that: leaving the spectrogram puts its auto-rotate back, and
+		// a plane figure must not keep it (faceFlatModel).
+		faceFlatModel(run.selectedMode)
 		view.autoFitCamera()
 	}
 	// After that fit, which was made to one frame: the next frame of an

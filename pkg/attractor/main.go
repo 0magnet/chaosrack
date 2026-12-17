@@ -771,9 +771,11 @@ func applyHostPageTweaks() {
 	// restored faithfully. Must run AFTER the rotation-controls-x/y/z elements
 	// are created and queried.
 	if !perma.hashPinnedPose {
-		// Flat scope modes (Pong, Fourier Text) boot face-on (their mode-entry
-		// sync normalized the pose) rather than in a random pose.
-		if !isFlatScope(run.selectedMode) {
+		// Plane figures boot face-on and still rather than in a random pose
+		// (faceFlatModel); the Scope Clock booted spinning.
+		if isFlatScope(run.selectedMode) {
+			faceFlatModel(run.selectedMode)
+		} else {
 			randomizeOrientation()
 		}
 		// randomizeOrientation zeroed the rate sliders — put back any spin

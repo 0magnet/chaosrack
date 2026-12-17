@@ -91,3 +91,14 @@ func viewSquare() bool {
 		view.ball.orient == mgl32.Ident4() &&
 		view.ctl.spinX == 0 && view.ctl.spinY == 0 && view.ctl.spinZ == 0 && !view.ctl.autoRotate
 }
+
+// faceFlatModel puts a plane figure (isFlatScope) face-on and still as it is
+// chosen. Edge-on a plane is a line, and turned past edge-on it is seen from
+// behind: the Scope Clock read a quarter turn off and then ran backwards
+// while the view rotation another model left kept spinning it. Only on
+// entry, so a hand, the angle knobs or the rate knobs may turn it after.
+func faceFlatModel(mode string) {
+	if isFlatScope(mode) {
+		normalizeOrientation()
+	}
+}
