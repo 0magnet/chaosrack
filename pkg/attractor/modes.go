@@ -316,16 +316,22 @@ func isTexturePlane(mode string) bool { //nolint:unused // only the js build dra
 		mode == "termanim" || mode == "hostterm" || mode == "desk"
 }
 
-// isFlatScope: flat scope-screen modes (games, text banners, demos) that
-// must boot face-on and still instead of in a random pose.
+// isFlatScope: the plane figures, which come up face-on and still when
+// chosen and at boot rather than in a random pose or another model's
+// (faceFlatModel, and the native rack's pose). docs/controls.md says which.
 func isFlatScope(mode string) bool {
 	// The maps are 2-D — the third coordinate is only there because the
 	// pipeline is 3-D — so they boot face-on for the same reason the scope
-	// screens do: edge-on, a plane figure is a line.
+	// screens do: edge-on, a plane figure is a line. The bifurcation diagram
+	// is a plot, parameter against value, and unreadable at an angle.
 	if modeInfo[mode].Class == ClassMap {
 		return true
 	}
-	return mode == "pong" || mode == "scopetext" || mode == "scopeclock" || mode == "bounceball"
+	switch mode {
+	case "pong", "scopetext", "scopeclock", "bounceball", "bifurcation":
+		return true
+	}
+	return false
 }
 
 // ModeKeys returns every registered key whose class is in the given set, in

@@ -677,7 +677,7 @@ func onResetAll(this js.Value, args []js.Value) any {
 	// fresh viewing angle. randomizeOrientation zeroes the spin rates;
 	// re-enable the gentle auto-spin afterward (so its Y-rate shows).
 	// Flat scope modes stay face-on and still — screens, not models.
-	if isFlatScope(run.selectedMode) {
+	if flatNow(run.selectedMode) {
 		normalizeOrientation()
 	} else {
 		randomizeOrientation()
@@ -773,7 +773,7 @@ func applyHostPageTweaks() {
 	if !perma.hashPinnedPose {
 		// Plane figures boot face-on and still rather than in a random pose
 		// (faceFlatModel); the Scope Clock booted spinning.
-		if isFlatScope(run.selectedMode) {
+		if flatNow(run.selectedMode) {
 			faceFlatModel(run.selectedMode)
 		} else {
 			randomizeOrientation()

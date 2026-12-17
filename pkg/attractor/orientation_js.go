@@ -92,13 +92,19 @@ func viewSquare() bool {
 		view.ctl.spinX == 0 && view.ctl.spinY == 0 && view.ctl.spinZ == 0 && !view.ctl.autoRotate
 }
 
-// faceFlatModel puts a plane figure (isFlatScope) face-on and still as it is
-// chosen. Edge-on a plane is a line, and turned past edge-on it is seen from
-// behind: the Scope Clock read a quarter turn off and then ran backwards
-// while the view rotation another model left kept spinning it. Only on
-// entry, so a hand, the angle knobs or the rate knobs may turn it after.
+// faceFlatModel puts a plane figure (isFlatScope, and the Poincaré section
+// in its flat and map views) face-on and still as it is chosen. Edge-on a
+// plane is a line, and turned past edge-on it is seen from behind: the Scope
+// Clock read a quarter turn off and then ran backwards while the spin another
+// model left kept turning it. Only on entry, so a drag, the angle knobs or
+// the rate knobs may turn it after (docs/controls.md).
 func faceFlatModel(mode string) {
-	if isFlatScope(mode) {
+	if flatNow(mode) {
 		normalizeOrientation()
 	}
+}
+
+// flatNow reports whether mode draws a plane figure as its knobs stand.
+func flatNow(mode string) bool {
+	return isFlatScope(mode) || (mode == "poincare" && sect.View() != sectViewPlane)
 }

@@ -894,6 +894,7 @@ type scene struct {
 	// drawScene and SceneAct hold it and then take the rack's.
 	mu       sync.Mutex
 	key      string
+	posed    string // the figure pose last put face-on: its key, and for the section its view
 	fig      attractor.Figure
 	err      error
 	angle    [3]float64
@@ -1091,7 +1092,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	// A picture on a plane comes up face-on and holds still, as the page sets
 	// its textured planes up: a hand or the rate knobs still turn it.
-	s.pose(key, heard.quad != nil || len(heard.quads) > 0 || attractor.IsFlatScope(key), on && !paused, auto, rate, dt)
+	posed, flat := r.poseKey(key)
+	s.pose(posed, heard.quad != nil || len(heard.quads) > 0 || flat, on && !paused, auto, rate, dt)
 	if poseTo != nil {
 		s.angle = *poseTo
 	}
@@ -1538,11 +1540,13 @@ func isFamily(id string) bool { return strings.HasPrefix(id, "fam-") }
 // page's speed (attractor.SpinPerUnit), with auto-rotate's share added to
 // the Y rate whatever they say, unless it is flat, which comes up face-on
 // when it is chosen and holds still. Paused, it holds still and a hand still
-// turns it, as the page's does. Called with s.mu held.
+// turns it, as the page's does. key is the figure as posed: the model,
+// and for the Poincaré section its view too. Called with s.mu held.
 func (s *scene) pose(key string, flat, running, auto bool, rate [3]float64, dt float64) {
-	if flat && key != s.key {
+	if flat && key != s.posed {
 		s.angle = [3]float64{}
 	}
+	s.posed = key
 	if running && !s.turned {
 		if auto && !flat {
 			rate[1] += attractor.AutoRotY
@@ -1618,4 +1622,14 @@ func reachOf(pts [][3]float64) float64 {
 		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
 	}
 	return reach
+}
+
+// poseKey is model key as posed and whether it is a plane figure. The
+// section is one in its flat and map views, and the turn of its view knob
+// is posed as a choosing (docs/controls.md).
+func (r *Rack) poseKey(key string) (posed string, flat bool) {
+	if key != "poincare" {
+		return key, attractor.IsFlatScope(key)
+	}
+	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5
 }

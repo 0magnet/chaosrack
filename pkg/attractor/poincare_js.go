@@ -47,6 +47,9 @@ type poincareSection struct {
 	on   bool      // the LINE S (Display) switch
 	draw []float32 // per-frame vertex scratch
 	fit  bool      // the model has fitted its camera to a section worth fitting
+	// posedView is the view knob's position the camera was last posed
+	// for, plus one; 0 before any.
+	posedView int
 }
 
 var sect = poincareSection{PoincareSection: *NewPoincareSection()}
@@ -168,6 +171,15 @@ func (p *poincareSection) wireSectSwitch() {
 // the section in the attractor's own coordinates, so the shape learned while
 // watching the overlay is the shape here.
 func (p *poincareSection) generatePoincare() {
+	// Turned to the flat view or the map, the camera faces the plane: a
+	// plane figure edge-on is a line (faceFlatModel). On the turn only, so a
+	// hand may tilt it after.
+	if v := p.View(); v+1 != p.posedView {
+		if p.posedView != 0 && v != sectViewPlane {
+			normalizeOrientation()
+		}
+		p.posedView = v + 1
+	}
 	if !p.run(bif.lastFlowMode) {
 		gpu.uploadVerticesOnly(sim.vertBuf[:0], glctx.Types.Points, 0)
 		return
