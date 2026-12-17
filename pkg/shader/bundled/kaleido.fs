@@ -17,7 +17,7 @@
 }*/
 
 vec2 fold(vec2 p, float n) {
-	float a = atan(p.y, p.x);
+	float a = length(p) > 1e-6 ? atan(p.y, p.x) : 0.0;
 	float r = length(p);
 	float k = 6.28318 / n;
 	a = abs(mod(a, k) - 0.5 * k);
@@ -32,6 +32,9 @@ void main() {
 		vec2 q = mat2(c, -s, s, c) * uv / (zoom + 0.03 * soundBassHits);
 		vec2 st = q * res.y / res + 0.5;
 		vec3 old = texture(trail, st).rgb * keep;
+		// A NaN kept here would spread through the feedback as black specks: any
+		// value not in range, NaN included since it fails every test, starts black.
+		if (!(all(greaterThanEqual(old, vec3(0.0))) && all(lessThanEqual(old, vec3(4.0))))) old = vec3(0.0);
 		float spark = 0.0;
 		for (int i = 0; i < 5; i++) {
 			float fi = float(i);
