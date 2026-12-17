@@ -77,6 +77,38 @@ func TestTheCriticHearsADropout(t *testing.T) {
 	}
 }
 
+// A slow wave crossing zero, and one dipping thirtyfold for a few
+// milliseconds as a chaotic flow passing its origin does, are not cuts;
+// ten milliseconds of silence in it is.
+func TestTheCriticHearsNoDropoutInASlowWave(t *testing.T) {
+	c := silent(2, 0)
+	for i := range c.L {
+		s := float64(i) / testRate
+		q := (s - 1.53) / 0.004
+		dip := 1 - 0.97*math.Exp(-q*q)
+		v := float32(0.5 * dip * (math.Sin(2*math.Pi*8*s) + 0.3*math.Sin(2*math.Pi*21*s)))
+		c.L[i], c.R[i] = v, v
+	}
+	gapsIn := func() int {
+		n := 0
+		for _, g := range gaps(c.mono(), c.Rate, c.Start) {
+			if g.Kind == "gap" {
+				n++
+			}
+		}
+		return n
+	}
+	if n := gapsIn(); n != 0 {
+		t.Fatalf("%d gaps in a slow wave", n)
+	}
+	for i := 49440; i < 49920; i++ { // at 1.03 s, on a crest
+		c.L[i], c.R[i] = 0, 0
+	}
+	if n := gapsIn(); n != 1 {
+		t.Errorf("%d gaps for one 10 ms cut", n)
+	}
+}
+
 // Voices due apart that the rack started together are a lump; on time,
 // nothing.
 func TestTheCriticHearsALump(t *testing.T) {

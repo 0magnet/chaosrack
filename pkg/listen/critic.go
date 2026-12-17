@@ -154,6 +154,7 @@ const (
 	gapFrame      = 0.002
 	gapFall       = 0.05  // the level in a gap, of the level before it: -26 dB
 	gapLoud       = 0.005 // the least level before a gap that is heard cut: -46 dBFS
+	gapSilent     = 0.001 // the most level in a gap: -60 dBFS, below a slow wave passing zero
 	gapMax        = 2.0   // seconds
 	clickJump     = 10    // a click's second difference, times the local
 	clickLevel    = 0.05
@@ -473,21 +474,28 @@ func roughness(x []float64, rate int) float64 {
 
 // gaps finds where the sound cut out: its level falling by gapFall or more
 // within two gapFrames, one of which the cut may fall inside, from a level
-// that is heard, and coming back.
+// that is heard, to near silence, and coming back. The slope has to fall as
+// well. A slow wave crossing zero is quiet for a few milliseconds but not
+// silent, and it is moving fastest there, where a cut stops it.
 func gaps(x []float64, rate int, start float64) []Glitch {
 	fr := max(int(gapFrame*float64(rate)), 1)
-	var lv []float64
+	var lv, sl []float64
 	for i := 0; i+fr <= len(x); i += fr {
-		var s float64
-		for _, v := range x[i : i+fr] {
+		var s, d float64
+		for k, v := range x[i : i+fr] {
 			s += v * v
+			if k > 0 {
+				d += (v - x[i+k-1]) * (v - x[i+k-1])
+			}
 		}
 		lv = append(lv, math.Sqrt(s/float64(fr)))
+		sl = append(sl, math.Sqrt(d/float64(max(fr-1, 1))))
 	}
 	out := []Glitch{}
 	for i := 4; i < len(lv); i++ {
 		ref := max(lv[i-4], lv[i-3], lv[i-2])
-		if ref < gapLoud || lv[i] >= gapFall*ref || lv[i-2] < 0.5*ref {
+		if ref < gapLoud || lv[i] >= gapFall*ref || lv[i] >= gapSilent || lv[i-2] < 0.5*ref ||
+			sl[i] >= gapFall*max(sl[i-4], sl[i-3], sl[i-2]) {
 			continue
 		}
 		j := i
