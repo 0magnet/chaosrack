@@ -85,3 +85,24 @@ func TestAPictureOfAPageThatStoppedDrawingSaysItIsStale(t *testing.T) {
 		}
 	}
 }
+
+// A page that is drawing, only slowly, is not called paused; one whose last
+// frame is far older than its recent frames are long still is.
+func TestAPictureOfASlowPageSaysItIsSlowNotPaused(t *testing.T) {
+	cases := []struct {
+		age, ms float64
+		says    string
+	}{
+		{0.6, 255, "drawing slowly"},
+		{0.9, 300, "drawing slowly"},
+		{4.2, 255, "not drawing"},
+		{0.8, 17, "not drawing"},
+		{0.8, 0, "not drawing"},
+	}
+	for _, c := range cases {
+		m := Image{Visibility: "visible", FrameAge: c.age, FrameMS: c.ms}
+		if got := m.Stale(); !strings.Contains(got, c.says) {
+			t.Errorf("age %g, frames %g ms: Stale() = %q, want it saying %q", c.age, c.ms, got, c.says)
+		}
+	}
+}

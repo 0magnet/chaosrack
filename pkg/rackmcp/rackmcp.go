@@ -406,7 +406,13 @@ func (p player) sceneScreenshot(ctx context.Context, _ *mcp.CallToolRequest, in 
 		return nil, nil, err
 	}
 	content := []mcp.Content{&mcp.ImageContent{Data: b, MIMEType: "image/png"}}
-	if note := m.Stale(); note != "" {
+	note := m.Stale()
+	if note != "" {
+		// Only a stale picture asks why, so a fresh one costs no measures.
+		m.FrameMS = p.frameMSMean()
+		note = m.Stale()
+	}
+	if note != "" {
 		content = append(content, &mcp.TextContent{Text: note})
 	}
 	return &mcp.CallToolResult{Content: content}, nil, nil
@@ -435,6 +441,18 @@ func (p player) measuresRead(context.Context, *mcp.CallToolRequest, None) (*mcp.
 		return nil, Measures{Measures: m}, err
 	}
 	return nil, Measures{Measures: p.r.Measures()}, nil
+}
+
+// frameMSMean is the page's recent mean frame interval (frame/ms_mean), or
+// 0 when it cannot be read.
+func (p player) frameMSMean() float64 {
+	var m map[string]float64
+	if mr, ok := p.r.(measuresReader); ok {
+		m, _ = mr.MeasuresRead() //nolint:errcheck // unknown is 0, which keeps the paused note
+	} else {
+		m = p.r.Measures()
+	}
+	return m["frame/ms_mean"]
 }
 
 // modelControl is the id of the control that chooses the model.

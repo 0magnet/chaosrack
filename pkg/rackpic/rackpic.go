@@ -266,17 +266,32 @@ type Image struct {
 	Err        string  `json:"err,omitempty"`
 	FrameAge   float64 `json:"age,omitempty"`
 	Visibility string  `json:"vis,omitempty"`
+	// FrameMS is the page's recent mean frame interval in ms (the measure
+	// frame/ms_mean), set by the caller; 0 for not known.
+	FrameMS float64 `json:"-"`
 }
 
 // frameStaleAge is how long a page may go without drawing before a picture
 // of it is called stale: thirty frames at sixty a second.
 const frameStaleAge = 0.5
 
+// frameSlowMS is a mean frame interval past which a page is drawing slowly
+// rather than smoothly: under 20 frames a second.
+const frameSlowMS = 50
+
 // Stale says, in a sentence, why the picture may not be what the page shows
 // now, or nothing when it is fresh or the page did not say.
+//
+// A page that is still drawing, only slowly (a busy machine), has a last
+// frame about as old as its recent frames are long; one the browser paused
+// has a last frame far older than that.
 func (m *Image) Stale() string {
 	if m == nil || (m.FrameAge <= frameStaleAge && m.Visibility != "hidden") {
 		return ""
+	}
+	if m.Visibility != "hidden" && m.FrameMS > frameSlowMS && m.FrameAge*1000 <= 3*m.FrameMS+500 {
+		return fmt.Sprintf("The page is drawing slowly: its recent frames took %.0f ms on average and its last was %.1f s ago, "+
+			"so the machine may be busy. This picture is that frame.", m.FrameMS, m.FrameAge)
 	}
 	s := fmt.Sprintf("The page is not drawing: its last frame was %.1f s ago", m.FrameAge)
 	if m.Visibility == "hidden" {
