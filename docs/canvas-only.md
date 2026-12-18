@@ -1,10 +1,17 @@
 # The canvas-only rack
 
 The canvas-only rack is chaosrack drawn on one WebGL 2 canvas and nothing else
-of the page. It is the subset a CX port can match, since CX in a browser owns
-one canvas and has WebGL 2, a requestAnimationFrame loop, keyboard and mouse
-input and localStorage, and no DOM, Web Audio, camera, microphone, URL hash or
-reading pixels back. It is the reference such a port is checked against.
+of the page. It is the reference a CX port is checked against
+([0magnet/chaosrack-cx](https://github.com/0magnet/chaosrack-cx)).
+
+Its boundary is a deliberate choice, not a limit of CX. When this mode was
+proposed CX had no JavaScript library, and the subset was what a CX program
+could reach: one canvas, WebGL 2, a requestAnimationFrame loop, keyboard and
+mouse input and localStorage. CX has since gained a `sys/js` library, which
+chaosrack-cx already uses for getUserMedia. The boundary stays as it is so the
+port has a small, fixed surface to match: one canvas, no DOM, no URL hash, and
+sound only through narrow functions the page calls. A port may do more than
+this mode, and this mode does not say it cannot.
 
 It is not the page (pkg/attractor), which builds its panel in the DOM, and not
 the Gio window (docs/gio-wasm.md), which runs a terminal with websh. It draws
