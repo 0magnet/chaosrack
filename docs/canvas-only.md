@@ -1,0 +1,140 @@
+# The canvas-only rack
+
+The canvas-only rack is chaosrack drawn on one WebGL 2 canvas and nothing else
+of the page. It is the subset a CX port can match, since CX in a browser owns
+one canvas and has WebGL 2, a requestAnimationFrame loop, keyboard and mouse
+input and localStorage, and no DOM, Web Audio, camera, microphone, URL hash or
+reading pixels back. It is the reference such a port is checked against.
+
+It is not the page (pkg/attractor), which builds its panel in the DOM, and not
+the Gio window (docs/gio-wasm.md), which runs a terminal with websh. It draws
+the same panel as the Gio window, with the same code.
+
+## Build and serve
+
+```bash
+make canvas-wasm                          # into build/canvas-wasm
+make canvas-wasm CANVASWASM=/some/dir     # anywhere else
+skywire cli util serve -a 127.0.0.1:8090 build/canvas-wasm
+```
+
+Any static file server works. The directory holds `index.html`,
+`wasm_exec.js` and `chaosrack-canvas.wasm` (about 57 MB).
+
+## The opt in is a build tag
+
+The mode is the `canvasonly` build tag, and the command
+`cmd/chaosrack-canvas` builds only with it. A link key such as `?canvas`
+would choose the mode at run time, but the module would still carry the whole
+DOM page, so nothing could check that the mode does not reach it. With the tag
+the page's browser files are not compiled at all, and `go list` can show it.
+
+The tag leaves out every js file of pkg/attractor, pkg/audiosrc, pkg/led,
+pkg/ssfscript and pkg/videoin, and uses their native halves instead.
+pkg/rackhost needs attractor's pure Go figures, and without the tag those
+brought the whole page with them. A new js file in those packages needs
+`!canvasonly` in its build line; the boundary test below fails if it is
+missing and the file reaches the DOM.
+
+## What it is made of
+
+| Part | Package | Browser |
+|---|---|---|
+| The rack: models, sound, controls, the model's lines for the GPU | pkg/rackhost, with pkg/attractor's pure Go half | none |
+| The panel, knobs and displays drawn into an image, input to controls | pkg/rackcanvas (its Run loop on a Surface), pkg/controlsurface, pkg/panelatlas | none |
+| The canvas: the panel's image as a texture, the model's lines over its pane, settings, audio in | pkg/canvasrack | none |
+| The binding | pkg/canvasweb | the canvas, WebGL 2, pointer, wheel and key events on the canvas, requestAnimationFrame, localStorage, one audio function |
+| The command | cmd/chaosrack-canvas | none |
+
+pkg/canvasrack asks a front end for four things, and these are the whole of
+what a port supplies.
+
+- `canvasrack.GL`: pkg/linedraw's GL interface (programs, uniforms,
+  buffers, vertex arrays, textures, draws) and `Viewport`, `Clear`,
+  `TextureAlloc` and `TextureSubUpload`. All of it is WebGL 2.
+- `canvasrack.Store`: `Load` and `Save` of strings, which is localStorage.
+- `Rack.Event`: pointer, wheel and key events in device pixels, as glterm's
+  event types. `Rack.Resize` gives the canvas's size.
+- `Rack.AudioIn([]float32)`: interleaved stereo frames at `SampleRate()`.
+  This is the one way sound comes in. pkg/canvasweb gives the page
+  `chaosrackAudioIn(Float32Array)` and `chaosrackSampleRate` for it, and the
+  page decides where the samples come from. The rack calls the samples its
+  capture (`rackhost.CaptureStartSet`), so the Mixer's CAP pins send them to
+  the audio models. While nothing is handed in, the capture is silence.
+
+Each display frame the binding calls `Rack.Frame`, which draws the canvas
+again only if the panel or the model changed.
+
+Settings are the controls a permalink carries, the model and the Mixer's
+pins. They are kept in the store under `chaosrack.canvas.controls` every two
+seconds when they change, and set again when the page loads. Nothing is read
+from or written to the URL.
+
+### Sound out
+
+Sound output is left out of this mode. Its seam is already narrow: a host
+that can play sets a `rackhost.Speaker` (Play and Pause) and pulls samples
+with `Rack.Fill(left, right []float32)`. pkg/hostaudio is that host for Web
+Audio and PulseAudio. A port with sound would give the same two calls.
+
+## The boundary, checked
+
+pkg/canvasrack's boundary_test.go lists the canvasonly js build of
+cmd/chaosrack-canvas with `go list` and fails on any of these.
+
+- A package of the DOM page is linked: pkg/dom, pkg/glctx, pkg/wtaudio,
+  pkg/audioroute, pkg/wasmfetch, desk, winbox-go, rack-go, websh/web.
+- A package outside the standard library imports `syscall/js` without being
+  on its list. The list has pkg/canvasweb, pkg/linedraw and pkg/shaderdraw
+  (WebGL 2 only), pkg/eventloop (setTimeout, the Go runtime's turn to the
+  browser), and the third-party packages reached through rackhost's terminal
+  models and racktui (websh, tcell, xterm-go), which are linked and never
+  called by the canvas page. The list only shrinks: an entry no longer
+  needed fails too.
+- A chaosrack file in the build that imports `syscall/js` names `document`,
+  `window`, `location`, `hash`, `AudioContext`, `AudioWorkletNode`,
+  `getUserMedia`, `mediaDevices`, `readPixels`, `createElement`,
+  `getElementById`, `querySelector`, `innerHTML` or `style`.
+
+A CX porter can take the code in scope to be the chaosrack packages that
+`go list -deps -tags canvasonly ./cmd/chaosrack-canvas` names with
+GOOS=js GOARCH=wasm, less pkg/canvasweb, whose part CX's own runtime plays.
+
+## What it draws
+
+Measured on 2026-12-18 in headless Brave on the GPU (Intel HD 4000 through
+ANGLE on GL ES 3.0, `--use-angle=gl-egl`), window 1600x900, one device pixel
+a CSS pixel. The frame statistics are from `chaosrackFrameStats()`: the time
+between drawn frames, which counts only frames where something changed.
+
+| Model | Drawn frames a second | Median | CPU per draw |
+|---|---|---|---|
+| Globe (the opening model, turning) | 34 to 45 | 17 to 24 ms | 0.3 to 0.6 ms |
+| Lorenz | 23 to 27 | 31 to 32 ms | 0.5 to 0.7 ms |
+| Henon (a map) | 21 to 32 | 27 to 33 ms | 0.4 to 0.6 ms |
+| Takens, fed a 220 Hz test signal through chaosrackAudioIn | 11 to 22 | 37 to 64 ms | 0.4 to 0.6 ms |
+| Polar, the same signal | 14 to 20 | 42 to 49 ms | 0.6 to 0.7 ms |
+
+The ranges are over two to four runs on one machine. The model is
+recorded at most 30 times a second (rackcanvas's sceneGap); a drawn frame
+also counts a change of the panel, such as a meter, so the Globe passes 30.
+The draw itself is under a millisecond; the time goes to the rack's work on
+the page's one thread.
+
+## Left out
+
+- Sound out (see Sound out above), the camera and Rutt-Etra's picture, and
+  the microphone. The page hands in whatever audio it wants.
+- The model's passes past plain lines and points: the XY glow, Persist,
+  the backdrop and shaders, SKIN, water, the CRT phosphor, and textured
+  quads (terminals, the analyzers' pictures). Lines drawn with linedraw's
+  own shaders (rasterview's Models) are drawn as their plain segments. A
+  model that rackhost draws only on the CPU is shown as that picture.
+- The chrome's windows: Info, the manual and the equation editor. Text
+  controls are still typed in their fields on the panel.
+- Docking, floating, the desk, websh and the terminals.
+- Recording (the Record module reads the GPU's picture back) and permalinks.
+- Touch pinch: pointer events from a touch screen arrive as a pointer, but
+  two fingers are not turned into glterm's pinch.
+- Tooltips and status text over the model's pane are under the model's
+  lines, since the lines are drawn over the panel's image.
