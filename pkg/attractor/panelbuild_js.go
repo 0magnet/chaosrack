@@ -844,6 +844,7 @@ var paramGlide bool
 // than its first few steps. A map's cloud follows on its own, and only the
 // density's counts, of the old values, start again.
 func paramChanged() {
+	fitRecheckArm() // the new value may draw a much bigger figure
 	if paramGlide && isAttractorMode(run.selectedMode) {
 		densityInvalidate()
 		return

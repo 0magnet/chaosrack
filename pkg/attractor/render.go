@@ -370,16 +370,7 @@ func (vs *viewState) autoFitCamera() {
 	} else if len(gpu.verts) < 3 {
 		return
 	}
-	maxAbs := float32(0)
-	for i := range len(gpu.verts) {
-		v := gpu.verts[i]
-		if v < 0 {
-			v = -v
-		}
-		if v > maxAbs {
-			maxAbs = v
-		}
-	}
+	maxAbs := vertsExtent()
 	if vs.fitOverride > 0 {
 		maxAbs = vs.fitOverride
 		vs.fitOverride = 0
