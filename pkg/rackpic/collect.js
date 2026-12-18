@@ -681,9 +681,10 @@
 
   // withNear is c with the canvas above the panel and the caption
   // (__chaosCaption, the page's caption_js.go) drawn over it: read alone, c
-  // held half a model at FORE 0, none at 1, and no caption.
+  // held half a model at FORE 0, none at 1, and no caption. view is the part
+  // of c the picture keeps (crop's x, y, w, h), which the caption fits into.
   var nearCopy = null;
-  function withNear(c) {
+  function withNear(c, view) {
     var f = document.getElementById("gocanvas-front");
     var near = f && f.width && f.height && getComputedStyle(f).display !== "none" && f.style.visibility !== "hidden";
     var cap = captionNow();
@@ -694,7 +695,7 @@
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(c, 0, 0);
     if (near) g.drawImage(f, 0, 0, c.width, c.height);
-    if (cap) captionDraw(g, c.width, c.height, cap);
+    if (cap) captionDraw(g, c.width, c.height, cap, view);
     return nearCopy;
   }
 
@@ -712,10 +713,18 @@
   }
 
   // captionDraw paints the caption as the page's band shows it: plain
-  // letters on a soft dark band, wrapped to the stage.
-  function captionDraw(g, cw, ch, k) {
+  // letters on a soft dark band, wrapped to the part of the stage the
+  // picture keeps. Wrapped to the whole stage, a window wider than the
+  // picture cut the ends of a long caption off.
+  function captionDraw(g, cw, ch, k, view) {
     var st = globalThis.__chaosStage || [0, 0, 1, 1];
-    var sx = st[0] * cw, sy = st[1] * ch, sw = (st[2] - st[0]) * cw, sh = (st[3] - st[1]) * ch;
+    var x0 = st[0] * cw, y0 = st[1] * ch, x1 = st[2] * cw, y1 = st[3] * ch;
+    if (view) {
+      x0 = Math.max(x0, view[0]); y0 = Math.max(y0, view[1]);
+      x1 = Math.min(x1, view[0] + view[2]); y1 = Math.min(y1, view[1] + view[3]);
+      if (x1 <= x0 || y1 <= y0) { x0 = view[0]; y0 = view[1]; x1 = view[0] + view[2]; y1 = view[1] + view[3]; }
+    }
+    var sx = x0, sy = y0, sw = x1 - x0, sh = y1 - y0;
     var fs = Math.max(8, sh * 0.055 * k.size), lh = fs * 1.25, pad = fs * 0.5;
     g.save();
     g.globalAlpha = k.alpha;
@@ -752,9 +761,10 @@
   R.scene = function (w, h, shape, fresh) {
     var c = document.getElementById("gocanvas");
     if (!c || !c.width || !c.height) return JSON.stringify({ err: "the page has no scene" });
-    c = withNear(c);
     w = Math.max(1, Math.min(2048, w | 0)); h = Math.max(1, Math.min(2048, h | 0));
-    var k = crop(c, w, h, shape), key = [w, h, shape, c.width, c.height].concat(k).join(" ");
+    var k = crop(c, w, h, shape);
+    c = withNear(c, k);
+    var key = [w, h, shape, c.width, c.height].concat(k).join(" ");
     if (fresh) return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
     var had = later.key === key ? later.json : "";
     laterStart(c, k, w, h, key);
