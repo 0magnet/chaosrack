@@ -17,3 +17,16 @@ func TestCaptionOfChecksAndFillsIn(t *testing.T) {
 		}
 	}
 }
+
+func TestCaptionQuotesCurl(t *testing.T) {
+	for in, want := range map[string]string{
+		"it's Thomas' knot":    "it’s Thomas’ knot",
+		"the '80s rock'n'roll": "the ‘80s rock’n’roll",
+		"a ' alone":            "a ' alone",
+		"no quotes":            "no quotes",
+	} {
+		if got := captionQuotesCurl(in); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+}

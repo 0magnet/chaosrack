@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -81,7 +82,32 @@ func captionOf(a CaptionSetArgs) (racklink.Caption, error) {
 	if size < captionSizeLeast || size > captionSizeMost {
 		return racklink.Caption{}, fmt.Errorf("size %g is outside %g to %g", size, captionSizeLeast, float64(captionSizeMost))
 	}
-	return racklink.Caption{Text: text, Seconds: a.Seconds, Position: pos, Size: size}, nil
+	return racklink.Caption{Text: captionQuotesCurl(text), Seconds: a.Seconds, Position: pos, Size: size}, nil
+}
+
+// captionQuotesCurl turns each straight apostrophe into a curly one: ’ after
+// a letter or digit (it’s, Thomas’) and ‘ before one. The page's system-ui
+// font drew the straight one with a wide gap on each side ("it ' s").
+func captionQuotesCurl(text string) string {
+	if !strings.Contains(text, "'") {
+		return text
+	}
+	rs := []rune(text)
+	word := func(i int) bool {
+		return i >= 0 && i < len(rs) && (unicode.IsLetter(rs[i]) || unicode.IsDigit(rs[i]))
+	}
+	for i, r := range rs {
+		if r != '\'' {
+			continue
+		}
+		switch {
+		case word(i - 1):
+			rs[i] = '’'
+		case word(i + 1):
+			rs[i] = '‘'
+		}
+	}
+	return string(rs)
 }
 
 // CaptionSet shows c over the page's scene.
