@@ -153,7 +153,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			if !ok {
 				return nil
 			}
-			if c.tabEvent(e) {
+			if c.tabEvent(e) || c.tabEventsQueuedTake(ts.Events()) {
 				return nil
 			}
 			dirty = true
@@ -409,6 +409,31 @@ func (c *Canvas) tabEvent(e glterm.TabSurfaceEvent) bool {
 		c.KeyRelease(e.Key)
 	case glterm.TabSurfaceKey:
 		return c.Key(e.Key)
+	}
+	return false
+}
+
+// tabEventsTakeMost is how many queued events one turn of the panel's loop
+// takes after the first.
+const tabEventsTakeMost = 64
+
+// tabEventsQueuedTake acts on the events already queued, without waiting,
+// and reports whether one stops the rack. In a browser each turn of the
+// loop gives the page a turn first (eventloop.Yield), so taking one event a
+// turn left typing seconds behind the keys on a busy page.
+func (c *Canvas) tabEventsQueuedTake(events <-chan glterm.TabSurfaceEvent) bool {
+	for range tabEventsTakeMost {
+		select {
+		case e, ok := <-events:
+			if !ok {
+				return false
+			}
+			if c.tabEvent(e) {
+				return true
+			}
+		default:
+			return false
+		}
 	}
 	return false
 }
