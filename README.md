@@ -145,7 +145,8 @@ runs, and its first tab starts the rack. It runs the same engine as the
 page, plays through PulseAudio or PipeWire, and lays out every module's
 knobs, switches and Mixer pins with the 3D view above them. Drag a knob up
 or down (Shift for fine), use the wheel to step it, click a legend for the
-next control in its cell and Ctrl+click to reset it. The letter rows play
+next control in its cell and Ctrl+click to reset it, or point at a knob and
+press Enter to type its value. The letter rows play
 the Keys as on the page (Z and Q are C), Alt+M hides the 3D view, +/- zoom,
 and the arrows, wheel or a drag on empty space scroll. Ctrl+C or Alt+Q stops
 the rack and its sound and brings the prompt back, as Ctrl+C does in the

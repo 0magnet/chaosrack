@@ -160,7 +160,8 @@ the page's one thread.
   own shaders (rasterview's Models) are drawn as their plain segments. A
   model that rackhost draws only on the CPU is shown as that picture.
 - The chrome's windows: Info, the manual and the equation editor. Text
-  controls are still typed in their fields on the panel.
+  controls are still typed in their fields on the panel, and Enter with
+  the pointer over a knob opens a field to type its value.
 - Docking, floating, the desk, websh and the terminals.
 - Recording (the Record module reads the GPU's picture back) and permalinks.
 - Touch pinch: pointer events from a touch screen arrive as a pointer, but

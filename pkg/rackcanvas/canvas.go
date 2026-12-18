@@ -712,7 +712,7 @@ func (c *Canvas) statusText() string {
 		if touchFirst {
 			return touchHint
 		}
-		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset · M model · L look · T text · +/- zoom, 0 fit · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
+		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset, Enter to type a value · M model · L look · T text · +/- zoom, 0 fit · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
 	}
 	ctl := &c.surf.Controls[i]
 	msg := fmt.Sprintf("%s · %s = %s", ctl.Module, ctl.Label, ctl.Value)

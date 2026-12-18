@@ -203,3 +203,45 @@ func knobTurnPath(c *Canvas, i int) []image.Point {
 	}
 	return path
 }
+
+// Enter over a knob opens a field with its value, as the page's readout
+// takes a typed number, and Enter again sets what was typed.
+func TestEnterTypesAValueIntoTheKnobUnderThePointer(t *testing.T) {
+	c := canvasLookNew(t, true)
+	c.Draw(image.Pt(900, 700), 1)
+	knob, path := -1, []image.Point(nil)
+	for i := range c.surf.Controls {
+		ctl := &c.surf.Controls[i]
+		if ctl.IsSwitch || ctl.IsSelect || ctl.IsText || ctl.Max <= ctl.Min {
+			continue
+		}
+		if path = knobTurnPath(c, i); path != nil {
+			knob = i
+			break
+		}
+	}
+	if knob < 0 {
+		t.Fatal("no knob in view")
+	}
+	ctl := &c.surf.Controls[knob]
+	at := path[1]
+	c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Action: glterm.Move})
+	c.Key(glterm.KeyEvent{Key: glterm.KeyEnter})
+	if c.edit == nil || c.edit.control != knob {
+		t.Fatalf("Enter over %s opened %+v", ctl.ID, c.edit)
+	}
+	if string(c.edit.buf) != ctl.Value {
+		t.Errorf("the field holds %q, %s is at %q", string(c.edit.buf), ctl.ID, ctl.Value)
+	}
+	for range c.edit.buf {
+		c.Key(glterm.KeyEvent{Key: glterm.KeyBackspace})
+	}
+	want := strconv.FormatFloat((ctl.Min+ctl.Max)/2, 'g', -1, 64)
+	for _, r := range want {
+		c.Key(glterm.KeyEvent{Rune: r})
+	}
+	c.Key(glterm.KeyEvent{Key: glterm.KeyEnter})
+	if c.edit != nil || ctl.Value != want {
+		t.Fatalf("Enter set %s to %q, want %q (field %+v)", ctl.ID, ctl.Value, want, c.edit)
+	}
+}

@@ -415,6 +415,8 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		c.offset[1] -= page
 	case glterm.KeyPageDown:
 		c.offset[1] += page
+	case glterm.KeyEnter:
+		c.editOpenHovered()
 	case glterm.KeyHome:
 		c.offset = [2]float64{}
 	case glterm.KeyNone:

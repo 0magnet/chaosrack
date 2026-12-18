@@ -191,3 +191,24 @@ func (c *Canvas) editStatus() string {
 	}
 	return ask + ": Enter sets it, Escape leaves it as it was   " + ctl.ID
 }
+
+// editOpenHovered opens the field on the control under the pointer, with
+// its value, so a number can be typed into a knob as into the page's
+// readout (its .numin input). A switch has no value to type.
+func (c *Canvas) editOpenHovered() {
+	if !c.pointerOver {
+		return
+	}
+	i, cell := c.hoverControl, -1
+	if !c.pageOn() && i < 0 && c.hover >= 0 && c.surf.Layout.Cells[c.hover].Kind == controlsurface.CellDial {
+		i, cell = c.surf.Shown(c.hover), c.hover
+	}
+	if i < 0 || i >= len(c.surf.Controls) || c.surf.Controls[i].IsSwitch {
+		return
+	}
+	c.editOpen(i, cell, "")
+	if b, ok := c.surf.Picture.Ctls[c.surf.Controls[i].ID]; ok && c.pageOn() {
+		c.edit.page, c.edit.onPage = b, true
+		c.editDamage()
+	}
+}
