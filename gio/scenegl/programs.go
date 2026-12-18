@@ -24,15 +24,6 @@ type programs struct {
 	buf                                 glimage.Buffer
 }
 
-// The vertex shader of the passes over the whole frame: one triangle
-// covering it, from gl_VertexID alone.
-const fullscreenVertex = `#version 300 es
-void main() {
-	vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-	gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}
-`
-
 // Lines in the cell's pixels, row 0 the top, as Gio samples a texture.
 const linesVertex = `#version 300 es
 in vec2 aPos;
@@ -98,113 +89,6 @@ void main() {
 }
 `
 
-// The CPU scene's afterglow (rackhost.scene.afterglow): the last frame
-// faded by uKeep added over the background, and with Persist kept where
-// this one shows only the background.
-const composeFragment = `#version 300 es
-precision highp float;
-uniform sampler2D uLines;
-uniform sampler2D uOld;
-uniform vec3 uBack;
-uniform float uKeep;
-uniform int uPersist;
-uniform int uOldOK;
-uniform int uAdd;
-out vec4 fragColor;
-bool isBack(vec3 c) { return all(lessThan(abs(c - uBack), vec3(0.5 / 255.0))); }
-// down is c in whole bytes, rounded down as the CPU scene stores a fading
-// pixel: a texture would round it up and leave a glow that never fades.
-vec3 down(vec3 c) { return floor(c * 255.0 + 1e-3) / 255.0; }
-void main() {
-	ivec2 p = ivec2(gl_FragCoord.xy);
-	vec4 l = texelFetch(uLines, p, 0);
-	vec3 m = uBack;
-	if (l.a > 0.0) {
-		m = uAdd == 1 ? min(uBack + l.rgb, 1.0) : l.rgb;
-	}
-	if (uOldOK == 1) {
-		vec3 old = texelFetch(uOld, p, 0).rgb;
-		if (uKeep > 0.0) {
-			m = clamp(m + down(uKeep * (old - uBack)), 0.0, 1.0);
-		}
-		if (uPersist == 1 && isBack(m)) {
-			m = old;
-		}
-	}
-	fragColor = vec4(m, 1.0);
-}
-`
-
-// The CPU scene's backdrop and tint (rackhost's withBackdrop and toPixels),
-// its water (rackhost's refract, as the page's water_js.go bends its frame:
-// the height packed in R and G, sampled smoothly) and its tube
-// (rackhost.crtState.crt).
-const displayFragment = `#version 300 es
-precision highp float;
-uniform sampler2D uM;
-uniform sampler2D uBackdrop;
-uniform sampler2D uCrtOld;
-uniform sampler2D uHeight;
-uniform int uBackdropOK;
-uniform vec3 uBack;
-uniform vec3 uTint;
-uniform vec2 uSize;
-uniform int uWater;
-uniform float uAmount;
-uniform float uAspect2;
-uniform float uTexel;
-uniform int uCrt;
-uniform int uCrtOldOK;
-uniform vec3 uPhColor;
-uniform vec3 uPhKeep;
-out vec4 fragColor;
-bool isBack(vec3 c) { return all(lessThan(abs(c - uBack), vec3(0.5 / 255.0))); }
-// down is c in whole bytes, rounded down as the CPU scene stores a fading
-// pixel: a texture would round it up and leave a glow that never fades.
-vec3 down(vec3 c) { return floor(c * 255.0 + 1e-3) / 255.0; }
-float h(vec2 uv) {
-	vec4 t = texture(uHeight, uv);
-	return (t.r + t.g / 255.0) * 2.0 - 1.0;
-}
-vec3 shown(ivec2 q) {
-	vec3 c = texelFetch(uM, q, 0).rgb;
-	if (uBackdropOK == 1 && isBack(c)) {
-		vec3 b = texelFetch(uBackdrop, q, 0).rgb;
-		if (!isBack(b)) {
-			c = b;
-		}
-	}
-	if (isBack(c)) {
-		c += min(uTint, 1.0 - c);
-	}
-	return c;
-}
-void main() {
-	ivec2 p = ivec2(gl_FragCoord.xy);
-	ivec2 q = p;
-	if (uWater == 1) {
-		// Central differences: the slope, which is what bends light.
-		vec2 uv = gl_FragCoord.xy / uSize;
-		float hx = h(uv + vec2(uTexel, 0.0)) - h(uv - vec2(uTexel, 0.0));
-		float hy = h(uv + vec2(0.0, uTexel)) - h(uv - vec2(0.0, uTexel));
-		vec2 off = vec2(hx / uAspect2, hy) * uAmount * uSize;
-		q = clamp(ivec2(floor(gl_FragCoord.xy + off)), ivec2(0), ivec2(uSize) - 1);
-	}
-	vec3 c = shown(q);
-	if (uCrt == 1) {
-		float lum = isBack(c) ? 0.0 : max(c.r, max(c.g, c.b));
-		vec2 d = (floor(gl_FragCoord.xy) - uSize * 0.5) / (uSize * 0.5);
-		float vignette = 1.0 - 0.35 * min(dot(d, d), 1.0);
-		vec3 v = uPhColor * lum * vignette;
-		if (uCrtOldOK == 1) {
-			v = max(v, down(texelFetch(uCrtOld, p, 0).rgb * uPhKeep));
-		}
-		c = max(v, uBack * vignette);
-	}
-	fragColor = vec4(c, 1.0);
-}
-`
-
 // The picture stretched over the target. Its colors are the page's,
 // sRGB-encoded bytes, so for Gio's sRGB texture (uLinear) they are decoded
 // for the texture to encode them back.
@@ -242,10 +126,10 @@ func programsNew(f *glimage.Functions) (*programs, error) {
 	}
 	link(&p.lines, linesVertex, linesFragment, []string{"aPos", "aColor"}, "uSize", "uOffset", "uPointSize", "uAlpha")
 	link(&p.quad, quadVertex, quadFragment, []string{"aPos", "aUV"}, "uSize", "uPic", "uShift", "uAverageW")
-	link(&p.compose, fullscreenVertex, composeFragment, nil, "uLines", "uOld", "uBack", "uKeep", "uPersist", "uOldOK", "uAdd")
-	link(&p.display, fullscreenVertex, displayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uHeight", "uBackdropOK", "uBack", "uTint", "uSize",
+	link(&p.compose, linedraw.FrameVertex, linedraw.FrameComposeFragment, nil, "uLines", "uOld", "uBack", "uKeep", "uPersist", "uOldOK", "uAdd")
+	link(&p.display, linedraw.FrameVertex, linedraw.FrameDisplayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uHeight", "uBackdropOK", "uBack", "uTint", "uSize",
 		"uWater", "uAmount", "uAspect2", "uTexel", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
-	link(&p.show, fullscreenVertex, showFragment, nil, "uPic", "uDst", "uLinear")
+	link(&p.show, linedraw.FrameVertex, showFragment, nil, "uPic", "uDst", "uLinear")
 	if err != nil {
 		return nil, err
 	}
