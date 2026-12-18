@@ -236,7 +236,7 @@ func (r *Rack) Frame() bool {
 		return false
 	}
 	began := time.Now()
-	r.draw.compose(size, pane, r.scene)
+	r.draw.compose(size, pane, r.scene, r.sceneNew)
 	r.panelNew, r.sceneNew = false, false
 	r.drawSpent += time.Since(began)
 	r.composites.Frame(began)

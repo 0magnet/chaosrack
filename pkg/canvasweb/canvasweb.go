@@ -177,12 +177,14 @@ const (
 	wglTextureWrapS     = 0x2802
 	wglTextureWrapT     = 0x2803
 	wglUnpackAlignment  = 0x0CF5
+	wglFramebuffer      = 0x8D40
+	wglColorAttachment0 = 0x8CE0
 )
 
 func (w *webGL) Viewport(x, y, width, height int) { w.gl.Call("viewport", x, y, width, height) }
 
-func (w *webGL) Clear(r, g, b float32) {
-	w.gl.Call("clearColor", r, g, b, 1)
+func (w *webGL) Clear(r, g, b, a float32) {
+	w.gl.Call("clearColor", r, g, b, a)
 	w.gl.Call("clear", wglColorBufferBit)
 }
 
@@ -409,3 +411,20 @@ func audioOutBind(r *canvasrack.Rack) {
 		return out
 	}))
 }
+
+func (w *webGL) FramebufferNew(t any) any {
+	fb := w.gl.Call("createFramebuffer")
+	w.gl.Call("bindFramebuffer", wglFramebuffer, fb)
+	w.gl.Call("framebufferTexture2D", wglFramebuffer, wglColorAttachment0, wglTexture2D, t.(js.Value), 0)
+	return fb
+}
+
+func (w *webGL) FramebufferBind(fb any) {
+	if fb == nil {
+		w.gl.Call("bindFramebuffer", wglFramebuffer, js.Null())
+		return
+	}
+	w.gl.Call("bindFramebuffer", wglFramebuffer, fb.(js.Value))
+}
+
+func (w *webGL) Uniform2f(l any, a, b float32) { w.gl.Call("uniform2f", l.(js.Value), a, b) }

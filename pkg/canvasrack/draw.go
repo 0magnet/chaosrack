@@ -10,30 +10,30 @@ import (
 )
 
 // GL is the WebGL 2 the canvas is drawn with: pkg/linedraw's, which the page
-// and the Gio window draw the model's lines with, and four calls more. A
+// and the Gio window draw the model's lines with, and the calls below. A
 // port gives these and nothing else of the browser's GL.
 type GL interface {
 	linedraw.GL
-	// Viewport is gl.viewport: x and y from the canvas's bottom left.
+	// Viewport is gl.viewport: x and y from the bottom left of what is
+	// drawn into.
 	Viewport(x, y, w, h int)
-	// Clear clears the whole canvas to the color r, g, b.
-	Clear(r, g, b float32)
+	// Clear clears all of what is drawn into to the color r, g, b, a.
+	Clear(r, g, b, a float32)
 	// TextureAlloc makes t w by h RGBA, empty, sampled nearest and clamped.
 	TextureAlloc(t any, w, h int)
 	// TextureSubUpload writes w by h pixels of rgba, rows packed, at x, y
 	// of t, row 0 at the top.
 	TextureSubUpload(t any, x, y, w, h int, rgba []byte)
+	// FramebufferNew makes a framebuffer that draws into texture t.
+	FramebufferNew(t any) any
+	// FramebufferBind draws into fb from now on, the canvas for nil.
+	FramebufferBind(fb any)
+	// Uniform2f is gl.uniform2f, for a vec2 of the frame's passes.
+	Uniform2f(loc any, a, b float32)
 }
 
 // The panel: one triangle over the canvas showing the panel's texture pixel
 // for pixel, row 0 the top.
-const panelVertex = `#version 300 es
-void main() {
-	vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-	gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}
-`
-
 const panelFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uPanel;
@@ -68,14 +68,17 @@ void main() {
 `
 
 // The model's lines and points, x, y, r, g, b, in the cell's pixels with
-// row 0 the top, as rasterview records them.
+// row 0 the top, as rasterview records them. uFlip is 1 to draw row 0 at
+// the viewport's top, the canvas's way, and -1 at its bottom, the way the
+// frame's textures keep it.
 const linesVertex = `#version 300 es
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec3 aColor;
 uniform vec3 uSize;
+uniform float uFlip;
 out vec3 vColor;
 void main() {
-	gl_Position = vec4(aPos.x / uSize.x * 2.0 - 1.0, 1.0 - aPos.y / uSize.y * 2.0, 0.0, 1.0);
+	gl_Position = vec4(aPos.x / uSize.x * 2.0 - 1.0, uFlip * (1.0 - aPos.y / uSize.y * 2.0), 0.0, 1.0);
 	gl_PointSize = uSize.z;
 	vColor = aColor;
 }
@@ -90,10 +93,10 @@ void main() {
 }
 `
 
-// drawProgram is a linked program and its one uniform besides the texture.
+// drawProgram is a linked program and its uniforms by name.
 type drawProgram struct {
 	prog any
-	size any
+	u    map[string]any
 }
 
 // drawer holds the GL objects the canvas is drawn with.
@@ -105,19 +108,25 @@ type drawer struct {
 	emptyArray, linesArray any
 	linesBuf               any
 	staging                []byte
+	passes                 framePasses
 }
 
 // drawerNew compiles the programs.
 func drawerNew(gl GL) (*drawer, error) {
 	d := &drawer{gl: gl}
 	var err error
-	if d.panel, err = programNew(gl, panelVertex, panelFragment); err != nil {
+	link := func(dst *drawProgram, vertex, fragment string, samplers []string, uniforms ...string) {
+		if err == nil {
+			*dst, err = programNew(gl, vertex, fragment, samplers, uniforms)
+		}
+	}
+	link(&d.panel, linedraw.FrameVertex, panelFragment, []string{"uPanel"}, "uSize")
+	link(&d.picture, pictureVertex, pictureFragment, []string{"uPanel"}, "uSize")
+	link(&d.lines, linesVertex, linesFragment, nil, "uSize", "uFlip")
+	if err != nil {
 		return nil, err
 	}
-	if d.picture, err = programNew(gl, pictureVertex, pictureFragment); err != nil {
-		return nil, err
-	}
-	if d.lines, err = programNew(gl, linesVertex, linesFragment); err != nil {
+	if err := d.passes.programsNew(gl); err != nil {
 		return nil, err
 	}
 	d.panelTex, d.pictureTex = gl.TextureNew(), gl.TextureNew()
@@ -131,17 +140,26 @@ func drawerNew(gl GL) (*drawer, error) {
 	return d, nil
 }
 
-func programNew(gl GL, vertex, fragment string) (drawProgram, error) {
+// programNew links vertex and fragment, gives its samplers texture units
+// 0 up in order, and looks up its uniforms.
+func programNew(gl GL, vertex, fragment string, samplers, uniforms []string) (drawProgram, error) {
 	p, log, ok := gl.ProgramNew(vertex, fragment)
 	if !ok {
 		return drawProgram{}, fmt.Errorf("canvasrack: a program did not build: %s", log)
 	}
-	size, _ := gl.UniformLocation(p, "uSize")
-	if tex, ok := gl.UniformLocation(p, "uPanel"); ok {
-		gl.ProgramUse(p)
-		gl.Uniform1i(tex, 0)
+	gl.ProgramUse(p)
+	for unit, name := range samplers {
+		if loc, ok := gl.UniformLocation(p, name); ok {
+			gl.Uniform1i(loc, unit)
+		}
 	}
-	return drawProgram{prog: p, size: size}, nil
+	u := make(map[string]any, len(uniforms))
+	for _, name := range uniforms {
+		if loc, ok := gl.UniformLocation(p, name); ok {
+			u[name] = loc
+		}
+	}
+	return drawProgram{prog: p, u: u}, nil
 }
 
 // panelUpload copies changed of img to the panel's texture, or all of it
@@ -183,28 +201,34 @@ func (d *drawer) rowsPacked(img *image.RGBA, c image.Rectangle) []byte {
 }
 
 // compose draws the canvas, size device pixels: the panel, then the model
-// over its pane.
-func (d *drawer) compose(size image.Point, pane image.Rectangle, f *sceneframe.Frame) {
+// over its pane. fresh says f was not drawn before: the frame's passes
+// (frame.go) take a step for it, and show an old one as it was.
+func (d *drawer) compose(size image.Point, pane image.Rectangle, f *sceneframe.Frame, fresh bool) {
 	g := d.gl
+	g.FramebufferBind(nil)
 	g.BlendAdd(false)
 	g.Viewport(0, 0, size.X, size.Y)
-	g.Clear(0, 0, 0)
+	g.Clear(0, 0, 0, 1)
 	if d.panelSize == size {
 		g.ProgramUse(d.panel.prog)
-		g.Uniform3f(d.panel.size, float32(size.X), float32(size.Y), 0)
+		g.Uniform3f(d.panel.u["uSize"], float32(size.X), float32(size.Y), 0)
 		g.TextureBind(0, d.panelTex)
 		g.VertexArrayBind(d.emptyArray)
 		g.DrawArrays(glTriangles, 0, 3)
 	}
+	defer g.VertexArrayBind(nil)
 	if f == nil || pane.Empty() {
-		g.VertexArrayBind(nil)
 		return
 	}
 	if f.Image != nil {
 		d.pictureDraw(size, pane, f)
-		g.VertexArrayBind(nil)
 		return
 	}
+	if framePassesWanted(f) {
+		d.passes.draw(d, size, pane, f, fresh)
+		return
+	}
+	d.passes.forget()
 	for i := range f.Cells {
 		c := &f.Cells[i]
 		at := c.At.Add(pane.Min).Intersect(pane)
@@ -214,24 +238,25 @@ func (d *drawer) compose(size image.Point, pane image.Rectangle, f *sceneframe.F
 		// The viewport's y is from the canvas's bottom.
 		cell := c.At.Add(pane.Min)
 		g.Viewport(cell.Min.X, size.Y-cell.Max.Y, cell.Dx(), cell.Dy())
-		d.linesDraw(&c.Lines, cell.Size(), f.Background)
+		d.linesDraw(&c.Lines, cell.Size(), f.Background, 1)
 	}
 	g.Viewport(0, 0, size.X, size.Y)
-	g.VertexArrayBind(nil)
 }
 
 // glTriangles is gl.TRIANGLES, which linedraw.Mode does not name.
 const glTriangles linedraw.Mode = 0x0004
 
 // linesDraw draws l's segments and points into the bound viewport, size
-// pixels: one pixel lines as they are, wider ones as triangles.
-func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8) {
+// pixels: one pixel lines as they are, wider ones as triangles, row 0 at
+// the top for flip 1 and at the bottom for -1.
+func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8, flip float32) {
 	g := d.gl
 	const n = rasterview.LinesVertex
 	g.ProgramUse(d.lines.prog)
 	g.VertexArrayBind(d.linesArray)
 	width := float32(max(l.Width, 1))
-	g.Uniform3f(d.lines.size, float32(size.X), float32(size.Y), width)
+	g.Uniform3f(d.lines.u["uSize"], float32(size.X), float32(size.Y), width)
+	g.Uniform1f(d.lines.u["uFlip"], flip)
 	if back != [3]uint8{} {
 		// The cell's ground, as two triangles over it.
 		w, h := float32(size.X), float32(size.Y)
@@ -284,7 +309,7 @@ func (d *drawer) pictureDraw(size image.Point, pane image.Rectangle, f *scenefra
 	g.TextureSubUpload(d.pictureTex, 0, 0, m.W, m.H, px)
 	g.Viewport(pane.Min.X, size.Y-pane.Max.Y, pane.Dx(), pane.Dy())
 	g.ProgramUse(d.picture.prog)
-	g.Uniform3f(d.picture.size, float32(pane.Dx()), float32(pane.Dy()), 0)
+	g.Uniform3f(d.picture.u["uSize"], float32(pane.Dx()), float32(pane.Dy()), 0)
 	g.TextureBind(0, d.pictureTex)
 	g.VertexArrayBind(d.emptyArray)
 	g.DrawArrays(glTriangles, 0, 3)

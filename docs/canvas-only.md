@@ -58,7 +58,8 @@ what a port supplies.
 
 - `canvasrack.GL`: pkg/linedraw's GL interface (programs, uniforms,
   buffers, vertex arrays, textures, draws) and `Viewport`, `Clear`,
-  `TextureAlloc` and `TextureSubUpload`. All of it is WebGL 2.
+  `TextureAlloc`, `TextureSubUpload`, `FramebufferNew`, `FramebufferBind`
+  and `Uniform2f`. All of it is WebGL 2.
 - `canvasrack.Store`: `Load` and `Save` of strings, which is localStorage.
 - `Rack.Event`: pointer, wheel and key events in device pixels, as glterm's
   event types. `Rack.Resize` gives the canvas's size. `Rack.Touch` takes a
@@ -134,6 +135,17 @@ GOOS=js GOARCH=wasm, less pkg/canvasweb, whose part CX's own runtime plays.
 
 ## What it draws
 
+The model's lines, and past them the passes the Gio window draws with the
+same shaders (linedraw's FrameComposeFragment and FrameDisplayFragment): the
+XY's GLOW and Display's Persist over the last frame, the BEHIND backdrop,
+the Palette's tint, the water and the Style module's phosphor tube. A frame
+that needs none of them is drawn straight onto the pane. One that does is
+drawn into textures through framebuffers and then shown on the pane, and
+the passes take a step only for a new frame of the model, not when the
+panel alone changed. In headless Brave, Lorenz with Persist on kept its
+trails, the animation backdrop showed behind it, P3 amber drew it in amber
+and the XY scope with GLOW 0.9 left fading traces.
+
 Measured on 2026-12-18 in headless Brave on the GPU (Intel HD 4000 through
 ANGLE on GL ES 3.0, `--use-angle=gl-egl`), window 1600x900, one device pixel
 a CSS pixel. The frame statistics are from `chaosrackFrameStats()`: the time
@@ -157,11 +169,12 @@ the page's one thread.
 
 - The camera and Rutt-Etra's picture, and the microphone. The page hands
   in whatever audio it wants.
-- The model's passes past plain lines and points: the XY glow, Persist,
-  the backdrop and shaders, SKIN, water, the CRT phosphor, and textured
-  quads (terminals, the analyzers' pictures). Lines drawn with linedraw's
-  own shaders (rasterview's Models) are drawn as their plain segments. A
-  model that rackhost draws only on the CPU is shown as that picture.
+- The model's shader passes: the Shader model and BEHIND's shader, SKIN,
+  the XY beam's halo, and textured quads (terminals, the analyzers'
+  pictures). Lines drawn with linedraw's own shaders (rasterview's Models)
+  are drawn as their plain segments, and model persistence (linedraw's
+  Ring) is not drawn. A model that rackhost draws only on the CPU is shown
+  as that picture.
 - The chrome's windows: Info, the manual and the equation editor. Text
   controls are still typed in their fields on the panel, and Enter with
   the pointer over a knob opens a field to type its value.
