@@ -63,7 +63,7 @@ var (
 const audioWTPath = "/wt"
 
 func init() {
-	runCmd.Flags().BoolVar(&audioOn, "audio", false, "capture this machine's audio and serve it at /ws (needs PulseAudio/PipeWire)")
+	runCmd.Flags().BoolVar(&audioOn, "audio", false, "capture this machine's audio and serve it at /ws (PulseAudio/PipeWire on Linux, WASAPI on Windows, ScreenCaptureKit on macOS)")
 	runCmd.Flags().IntVar(&audioRate, "audio-rate", 24000, "sample rate for --audio; must match the page's ?wsrate=")
 	runCmd.Flags().StringVar(&audioSource, "audio-source", "monitor", "what --audio records: monitor (what is playing), default (the input), or a source ID")
 	runCmd.Flags().Float64Var(&audioLat, "audio-latency", 0.05, "requested capture latency in seconds for --audio")

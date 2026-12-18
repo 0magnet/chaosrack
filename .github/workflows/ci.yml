@@ -23,6 +23,12 @@ jobs:
       # Compile gate for the js/wasm-tagged app (most of the codebase) — a
       # wasm-only compile error is otherwise invisible until `make wasms`.
       - run: GOOS=js GOARCH=wasm go build -o /dev/null .
+      # The audio capture has a file per platform. WASAPI is pure Go, and
+      # macOS without cgo gets the stub; the cgo half compiles in release.yml.
+      - run: |
+          GOOS=windows GOARCH=amd64 go vet ./pkg/audiocap/
+          GOOS=windows GOARCH=arm64 go vet ./pkg/audiocap/
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet ./pkg/audiocap/
       # The Gio window (gio/) builds only with the gio tag, so ./... above
       # leaves it out. Again with the tag and cgo, against Gio's headers.
       - run: go vet -tags gio,pipewire ./... && go test -tags gio ./gio/...
