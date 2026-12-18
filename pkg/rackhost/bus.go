@@ -153,6 +153,15 @@ const captureDepth = sampleRate
 // startCapture is how a capture starts (hostCapture). Tests replace it.
 var startCapture = hostCapture
 
+// CaptureStartSet replaces how the rack starts its capture, for a front end
+// that has audio of its own to hand in, such as a canvas-only page
+// (pkg/canvasrack). start is given the source wanted and a write that takes
+// interleaved stereo at SampleRate, and returns how to stop. Call it before
+// the rack is made.
+func CaptureStartSet(start func(source string, write func([]float32) error) (stop func(), err error)) {
+	startCapture = start
+}
+
 // write takes a chunk of the capture, interleaved left and right.
 func (c *capture) write(p []float32) error {
 	c.mu.Lock()
