@@ -71,8 +71,13 @@ what a port supplies.
 - `Rack.AudioOut([]float32)`: the rack's sound as interleaved stereo frames
   at `SampleRate()`, pulled by whatever plays it (Sound out below).
 
-Each display frame the binding calls `Rack.Frame`, which draws the canvas
-again only if the panel or the model changed.
+Each display frame the binding sizes the canvas's pixels to its box on the
+screen, calls `Rack.Resize` if that changed and then `Rack.Frame`, which
+draws the canvas again only if the panel or the model changed. A window
+resized while the rack runs lays the panel out again at once: in headless
+Brave, a window taken from 1600x900 to 1000x700, 1900x1000 and 800x1100
+gave a canvas of the same size each time, the panel refit to its width and
+the model's pane above it.
 
 Settings are the controls a permalink carries, the model and the Mixer's
 pins. They are kept in the store under `chaosrack.canvas.controls` every two
