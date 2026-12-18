@@ -16,7 +16,7 @@ import (
 // platform adds what only a host has: the commands that need this machine —
 // the server, its audio, a browser to drive, a window on X11.
 func platform(root *cobra.Command) {
-	root.AddCommand(server.Serve(), audiows.Command(), uitool.Command(), server.MCPCommand())
+	root.AddCommand(server.Serve(), server.StreamCommand(), audiows.Command(), uitool.Command(), server.MCPCommand())
 	x11CommandAdd(root)
 }
 

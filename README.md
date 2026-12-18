@@ -216,6 +216,9 @@ Details, and the threat model: [docs/remote-access.md](docs/remote-access.md).
 | `--shell`, `--fs` | a real shell and filesystem in the page's desk — see [Remote access](#remote-access) |
 | `--wobbulate` | route system audio through the [FVF wobbulator](#fvf--harmonic-wobbulator) |
 
+`chaosrack stream` takes the same flags, and broadcasts the page to Twitch or
+another RTMP server, with chat controls: [docs/stream.md](docs/stream.md).
+
 Other commands, which also run in the page's own terminal:
 
 | command | |
@@ -3255,6 +3258,13 @@ Keys, and the numeric keypad plays the Drums: [docs/midi.md](docs/midi.md).
 
 `chaosrack mcp` lets an AI agent play the rack over the Model Context Protocol:
 [docs/mcp.md](docs/mcp.md).
+
+`chaosrack stream` broadcasts the page, picture and sound, to Twitch or
+another RTMP server, while it serves the page and MCP as `serve` does.
+`--twitch-chat` reads the channel's chat with no account, and
+`--chat-config` lets chat move the controls a file allows, with rate
+limits, votes and Bits. The key comes from a file or the environment,
+never a flag. [docs/stream.md](docs/stream.md) has the setup.
 
 ## Camera
 

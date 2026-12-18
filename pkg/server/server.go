@@ -295,9 +295,14 @@ panel), ctl and rack reach it.`,
 		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
+		bc := broadcastMount(r1)
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
 		if err := pageMCPStart(ctx, hub); err != nil {
+			_ = ln.Close() //nolint:errcheck // not served yet
+			return err
+		}
+		if err := broadcastChatStart(ctx, hub); err != nil {
 			_ = ln.Close() //nolint:errcheck // not served yet
 			return err
 		}
@@ -321,6 +326,7 @@ panel), ctl and rack reach it.`,
 			}
 		}
 		defer serveStopped()
+		defer broadcastStart(ctx, bc, ln)()
 		if err := ServeUntilDone(ctx, ln, r1.Handler()); err != nil {
 			return fmt.Errorf("serving: %w", err)
 		}
