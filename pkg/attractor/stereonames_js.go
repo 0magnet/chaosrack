@@ -1,3 +1,5 @@
+//go:build !canvasonly
+
 package attractor
 
 // The Stereo Embedding's dials as the page shows them: the name of each

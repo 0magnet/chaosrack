@@ -1,4 +1,4 @@
-//go:build js && wasm
+//go:build js && wasm && !canvasonly
 
 // The page: this repo built for js/wasm is the rack, and chaosrack typed in
 // its terminals is the same command the host binary is.

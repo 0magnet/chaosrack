@@ -1,3 +1,5 @@
+//go:build !canvasonly
+
 package attractor
 
 import "github.com/0magnet/chaosrack/pkg/takens"

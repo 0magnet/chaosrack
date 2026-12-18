@@ -1,4 +1,4 @@
-//go:build js && wasm && tuimarkdown
+//go:build js && wasm && !canvasonly && tuimarkdown
 
 package attractor
 

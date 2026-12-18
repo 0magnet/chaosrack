@@ -1,3 +1,5 @@
+//go:build !canvasonly
+
 package attractor
 
 import (
