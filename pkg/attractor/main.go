@@ -1295,6 +1295,7 @@ func wirePanelSwitches() {
 	wireJamSwitch()
 	wireMIDISwitch()
 	camBoot()
+	broadcastBoot()
 
 	// A stream named by ?audio= plays from the start, whatever model is up.
 	if audioStreamURL() != "" {

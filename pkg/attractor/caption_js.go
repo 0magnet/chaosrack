@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -119,3 +120,83 @@ func captionPlace(el js.Value, c racklink.Caption) {
 }
 
 func cssPX(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) + "px" }
+
+// captionPaint paints the caption showing now onto g, a 2D context of a
+// cw x ch copy of the scene, as the band shows it, for a capture that reads
+// the canvas alone (the broadcast). collect.js's captionDraw does the same
+// for screenshots.
+func captionPaint(g js.Value, cw, ch float64) {
+	win := js.Global()
+	k := win.Get("__chaosCaption")
+	if !k.Truthy() || !k.Get("text").Truthy() {
+		return
+	}
+	alpha := 1.0
+	if until := k.Get("until").Float(); until > 0 {
+		past := win.Get("performance").Call("now").Float() - until
+		fade := k.Get("fade").Float()
+		if past >= fade {
+			return
+		}
+		if past > 0 {
+			alpha = 1 - past/fade
+		}
+	}
+	size := 1.0
+	if s := k.Get("size"); s.Truthy() {
+		size = s.Float()
+	}
+	x0, y0, x1, y1 := 0.0, 0.0, 1.0, 1.0
+	if s := win.Get("__chaosStage"); s.Truthy() && s.Length() == 4 {
+		x0, y0, x1, y1 = s.Index(0).Float(), s.Index(1).Float(), s.Index(2).Float(), s.Index(3).Float()
+	}
+	sx, sy, sw, sh := x0*cw, y0*ch, (x1-x0)*cw, (y1-y0)*ch
+	fs := max(8, sh*0.055*size)
+	lh, pad := fs*1.25, fs*0.5
+	g.Call("save")
+	g.Set("globalAlpha", alpha)
+	g.Set("font", "600 "+strconv.FormatFloat(fs, 'f', 1, 64)+"px system-ui, sans-serif")
+	most := sw*0.9 - 2*pad
+	var lines []string
+	for _, para := range strings.Split(k.Get("text").String(), "\n") {
+		line := ""
+		for _, word := range strings.Split(para, " ") {
+			next := word
+			if line != "" {
+				next = line + " " + word
+			}
+			if line != "" && g.Call("measureText", next).Get("width").Float() > most {
+				lines = append(lines, line)
+				line = word
+			} else {
+				line = next
+			}
+		}
+		lines = append(lines, line)
+	}
+	bw := 0.0
+	for _, l := range lines {
+		bw = max(bw, g.Call("measureText", l).Get("width").Float())
+	}
+	bw += 2 * pad
+	bh := float64(len(lines))*lh + pad
+	cx := sx + sw/2
+	var top float64
+	switch k.Get("pos").String() {
+	case "top":
+		top = sy + sh*0.06
+	case "middle":
+		top = sy + (sh-bh)/2
+	default:
+		top = sy + sh*0.94 - bh
+	}
+	g.Set("fillStyle", "rgba(0,0,0,0.55)")
+	g.Call("fillRect", cx-bw/2, top, bw, bh)
+	g.Set("fillStyle", "#fff")
+	g.Set("textAlign", "center")
+	g.Set("textBaseline", "middle")
+	for i, l := range lines {
+		g.Call("fillText", l, cx, top+pad/2+lh*(float64(i)+0.5))
+	}
+	g.Call("restore")
+}
