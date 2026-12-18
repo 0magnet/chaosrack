@@ -11,7 +11,7 @@ gioui.org/shader/gio
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/audioprism-go v0.0.1-0.20261216161106-d953f01e07cb
+# github.com/0magnet/audioprism-go v0.0.1-0.20261218113215-2e843e7faf2c
 ## explicit; go 1.26.10
 github.com/0magnet/audioprism-go/pkg/spectrogram
 github.com/0magnet/audioprism-go/pkg/wsaudio
@@ -22,14 +22,14 @@ github.com/0magnet/bottle/proc
 ## explicit; go 1.26.0
 github.com/0magnet/calvin
 github.com/0magnet/calvin/clihelp
-# github.com/0magnet/cdp v0.0.0-20261207171306-939f330acc28
+# github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261217115946-ff734bbd1b0c
+# github.com/0magnet/desk v0.0.3-0.20261218113820-a58690e36c27
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261217115445-3e60b468ff49
+# github.com/0magnet/desk/panes v0.0.1-0.20261218113513-f13fbc7b8ca6
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -39,7 +39,7 @@ github.com/0magnet/desk/panes/hostproto
 github.com/0magnet/desk/panes/hostterm
 github.com/0magnet/desk/panes/term
 github.com/0magnet/desk/panes/viewer
-# github.com/0magnet/gio v0.10.4-0.20261216200904-fd43ab0aa2af
+# github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
 ## explicit; go 1.24.0
 github.com/0magnet/gio/app
 github.com/0magnet/gio/app/internal/ibus
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261217115816-1e2a68fbc020
+# github.com/0magnet/pisano v0.0.0-20261218113808-280a96e4a3fb
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261217115838-e409e0da15a7
+# github.com/0magnet/progterm v0.0.0-20261218113834-f45a2cc5fcb4
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261217115927-8412891900dc
+# github.com/0magnet/termanim v0.0.1-0.20261218114043-66b5bd8d0d23
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261217120038-4dcfb96e93df
+# github.com/0magnet/tuiwasm v0.0.0-20261218114146-f9e360346f23
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -189,7 +189,7 @@ github.com/0magnet/tuiwasm/play
 github.com/0magnet/tuiwasm/xtcell
 github.com/0magnet/tuiwasm/xtcell2
 github.com/0magnet/tuiwasm/xwrite
-# github.com/0magnet/websh v0.0.1-0.20261217115053-19e4c1a652ae
+# github.com/0magnet/websh v0.0.1-0.20261218113259-5cb99baf06ef
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -197,11 +197,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261217114849-75a6d55537b7
+# github.com/0magnet/winbox-go v0.0.1-0.20261218113006-34bc22a8dde2
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261217114849-75a6d55537b7
+# github.com/0magnet/winbox-go/gio v0.0.0-20261218113006-34bc22a8dde2
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
@@ -319,7 +319,7 @@ github.com/cloudwego/base64x/internal/native
 github.com/cloudwego/base64x/internal/native/avx2
 github.com/cloudwego/base64x/internal/native/sse
 github.com/cloudwego/base64x/internal/rt
-# github.com/coder/websocket v1.8.16
+# github.com/coder/websocket v1.8.17
 ## explicit; go 1.26
 github.com/coder/websocket
 github.com/coder/websocket/internal/bpool
@@ -329,12 +329,12 @@ github.com/coder/websocket/internal/wsjs
 # github.com/creack/pty v1.1.24
 ## explicit; go 1.18
 github.com/creack/pty
-# github.com/dlclark/regexp2/v2 v2.14.0
+# github.com/dlclark/regexp2/v2 v2.15.0
 ## explicit; go 1.25
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
 github.com/dlclark/regexp2/v2/syntax
-# github.com/dop251/goja v0.0.0-20261216232457-32574441cf84
+# github.com/dop251/goja v0.0.0-20261217183848-33019b5bd0fd
 ## explicit; go 1.26.0
 github.com/dop251/goja
 github.com/dop251/goja/ast
@@ -740,7 +740,7 @@ golang.org/x/crypto/chacha20poly1305
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
 golang.org/x/crypto/sha3
-# golang.org/x/exp/shiny v0.0.0-20261216152054-b7a3c825e62f
+# golang.org/x/exp/shiny v0.0.0-20261217223541-e6460879a3b2
 ## explicit; go 1.26.0
 golang.org/x/exp/shiny/iconvg
 golang.org/x/exp/shiny/iconvg/internal/gradient
