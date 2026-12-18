@@ -10,17 +10,18 @@
 // reuse it is to run it.
 //
 // The root server keeps this OPT-IN (its --audio flag) rather than always on,
-// which is the part of the old arrangement that was right. The capture pulls in
-// a PulseAudio client and only means anything on a machine that has one, so a
-// server that nobody asked to capture anything should not open a sound device
-// on start-up.
+// which is the part of the old arrangement that was right. A server that nobody
+// asked to capture anything should not open a sound device on start-up.
+//
+// Start is per platform. Linux and the other unixes record through
+// PulseAudio or PipeWire (capture_pulse.go), Windows through WASAPI
+// (capture_windows.go) and macOS through ScreenCaptureKit and an AudioQueue
+// (capture_darwin.go). Anything else gets an error from Start.
 package audiocap
 
 import (
-	"fmt"
 	"log"
 
-	"github.com/jfreymuth/pulse"
 	"golang.org/x/net/websocket"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
@@ -38,9 +39,10 @@ type Options struct {
 	// responsive and more likely to glitch.
 	Latency float64
 
-	// Source is "" or "default" for PulseAudio's default source, "monitor" for
-	// the monitor of the default sink — which is what "capture what is playing
-	// on this machine" means — or a source ID.
+	// Source is "" or "default" for the default input, "monitor" for what
+	// the default output is playing (PulseAudio's monitor of the default sink,
+	// WASAPI loopback, or ScreenCaptureKit's system audio), or a PulseAudio
+	// source ID. Source IDs are PulseAudio only.
 	Source string
 
 	// Channels is 1 or 2. Two records the source as it is — a monitor of a
@@ -61,69 +63,10 @@ func (o Options) withDefaults() Options {
 	return o
 }
 
-// Start opens the capture and calls write for every chunk. The returned func
-// stops the stream and closes the client.
+// Start opens the capture and calls write for every chunk, interleaved
+// float32 at o's rate and channels. The returned func stops the stream.
 func (o Options) Start(write func([]float32) error) (func(), error) {
-	o = o.withDefaults()
-	client, err := pulse.NewClient()
-	if err != nil {
-		return nil, fmt.Errorf("pulse.NewClient: %w (is PulseAudio/PipeWire running?)", err)
-	}
-
-	opts := []pulse.RecordOption{pulse.RecordSampleRate(o.SampleRate)}
-	if o.Channels == 2 {
-		// Interleaved L,R,L,R… — pulse writes the stream as it is recorded, and
-		// the reader de-interleaves. Nothing here mixes: what the display makes
-		// of two channels is the display's decision, not the capture's.
-		opts = append(opts, pulse.RecordStereo)
-	}
-	if o.Latency > 0 {
-		opts = append(opts, pulse.RecordLatency(o.Latency))
-	}
-	if opt, desc, err := o.sourceOption(client); err != nil {
-		log.Printf("audiocap: source %q: %v — falling back to default source", o.Source, err)
-	} else if opt != nil {
-		opts = append(opts, opt)
-		log.Printf("audiocap: capturing %s", desc)
-	}
-
-	stream, err := client.NewRecord(pulse.Float32Writer(func(p []float32) (int, error) {
-		if len(p) == 0 {
-			return 0, nil
-		}
-		if err := write(p); err != nil {
-			return 0, err // closed connection — unwinds the record stream
-		}
-		return len(p), nil
-	}), opts...)
-	if err != nil {
-		client.Close()
-		return nil, fmt.Errorf("NewRecord: %w", err)
-	}
-	stream.Start()
-	return func() {
-		stream.Stop()
-		client.Close()
-	}, nil
-}
-
-func (o Options) sourceOption(client *pulse.Client) (pulse.RecordOption, string, error) {
-	switch o.Source {
-	case "", "default":
-		return nil, "", nil
-	case "monitor":
-		sink, err := client.DefaultSink()
-		if err != nil {
-			return nil, "", err
-		}
-		return pulse.RecordMonitor(sink), "monitor of default sink " + sink.ID(), nil
-	default:
-		src, err := client.SourceByID(o.Source)
-		if err != nil {
-			return nil, "", err
-		}
-		return pulse.RecordSource(src), "source " + src.ID(), nil
-	}
+	return o.withDefaults().start(write)
 }
 
 // Serve is the WebSocket handler: it forwards every captured chunk as a binary
