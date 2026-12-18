@@ -220,6 +220,9 @@ func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 func (r *Rack) sceneSet(f *sceneframe.Frame) {
 	r.glMu.Lock()
 	r.scene, r.sceneNew = f, true
+	if f != nil && f.Image == nil && r.draw != nil {
+		r.draw.passes.persistQ.add(f)
+	}
 	r.glMu.Unlock()
 }
 

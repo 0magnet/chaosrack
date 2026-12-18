@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
@@ -33,7 +34,7 @@ void main() {
 // framePassesWanted reports whether f needs a pass past its lines.
 func framePassesWanted(f *sceneframe.Frame) bool {
 	return f.Glow > 0 || f.Persist || f.Backdrop != nil || f.Tint != [3]float32{} ||
-		f.Water != nil || f.Phosphor != nil
+		f.Water != nil || f.Phosphor != nil || frameModels(f)
 }
 
 // drawTarget is a texture drawn into through its framebuffer.
@@ -73,6 +74,16 @@ type framePasses struct {
 	backdropSize         image.Point
 	waterTex             any
 	waterBytes           []byte
+	// blankTex is bound to every unit while lines are drawn into a
+	// texture, so no sampler reads the one being drawn into.
+	blankTex any
+	// The models' line drawer, made at the first model, and model
+	// persistence's ring and what waits to be pushed to it.
+	models    *linedraw.Drawer
+	modelsOff bool
+	ring      linedraw.Ring
+	persistQ  persistQueue
+	segs, pts []float32
 }
 
 // programsNew compiles the passes' programs.
@@ -92,7 +103,8 @@ func (p *framePasses) programsNew(gl GL) error {
 	if err != nil {
 		return err
 	}
-	p.backdropTex, p.waterTex = gl.TextureNew(), gl.TextureNew()
+	p.backdropTex, p.waterTex, p.blankTex = gl.TextureNew(), gl.TextureNew(), gl.TextureNew()
+	gl.TextureAlloc(p.blankTex, 1, 1)
 	return nil
 }
 
@@ -140,6 +152,9 @@ func (p *framePasses) step(d *drawer, f *sceneframe.Frame) {
 
 	// The cells, on nothing.
 	g.FramebufferBind(p.lines.fb)
+	for unit := range 4 {
+		g.TextureBind(unit, p.blankTex)
+	}
 	g.Viewport(0, 0, sz.X, sz.Y)
 	g.Clear(0, 0, 0, 0)
 	halo := false
@@ -150,7 +165,10 @@ func (p *framePasses) step(d *drawer, f *sceneframe.Frame) {
 		}
 		// Texture row 0 is the frame's top, and so is the viewport's y 0.
 		g.Viewport(c.At.Min.X, c.At.Min.Y, c.At.Dx(), c.At.Dy())
-		d.linesDraw(&c.Lines, c.At.Size(), [3]uint8{}, -1)
+		p.cellDraw(d, c)
+		if i == 0 {
+			p.persistDraw(g)
+		}
 		halo = halo || c.Lines.Halo
 	}
 	g.Viewport(0, 0, sz.X, sz.Y)
@@ -240,4 +258,125 @@ func intOf(b bool) int {
 		return 1
 	}
 	return 0
+}
+
+// frameModels reports whether a cell of f has models to draw with
+// linedraw's shaders, or f has model persistence.
+func frameModels(f *sceneframe.Frame) bool {
+	if f.ModelPersist != nil {
+		return true
+	}
+	for i := range f.Cells {
+		if len(f.Cells[i].Lines.Models) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// persistQueue is model persistence's pushes since the last step: the
+// page may skip a frame the rack made, and its lines are kept all the same.
+type persistQueue struct {
+	push  []float32
+	mode  linedraw.Mode
+	clear bool
+	look  *linedraw.Uniforms
+}
+
+// add queues f's model persistence.
+func (q *persistQueue) add(f *sceneframe.Frame) {
+	p := f.ModelPersist
+	if p == nil {
+		q.look = nil
+		return
+	}
+	if p.Clear || p.Mode != q.mode {
+		q.push, q.clear = q.push[:0], true
+	}
+	q.push, q.mode = append(q.push, p.Push...), p.Mode
+	// No more than the ring holds, should no frame be drawn for a while.
+	if most := linedraw.RingCapDefault * linedraw.MeshVertex; len(q.push) > most {
+		q.push = append(q.push[:0], q.push[len(q.push)-most:]...)
+	}
+	u := p.Uniforms
+	q.look = &u
+}
+
+// modelsReady makes the line drawer, and reports whether the models can be
+// drawn with it.
+func (p *framePasses) modelsReady(gl GL) bool {
+	if p.modelsOff {
+		return false
+	}
+	if p.models == nil {
+		p.models = linedraw.New(gl)
+	}
+	if err := p.models.Init(); err != nil {
+		p.modelsOff = true
+		return false
+	}
+	return true
+}
+
+// cellDraw draws cell c into the bound viewport, row 0 at its bottom: its
+// segments and points, and its models with linedraw's shaders where they
+// can be, without the segments they were also recorded as.
+func (p *framePasses) cellDraw(d *drawer, c *sceneframe.Cell) {
+	size := c.At.Size()
+	if len(c.Lines.Models) == 0 || !p.modelsReady(d.gl) {
+		d.linesDraw(&c.Lines, size, [3]uint8{}, -1)
+		return
+	}
+	l := c.Lines
+	p.segs = uncovered(p.segs[:0], l.Segments, l.Models, true)
+	p.pts = uncovered(p.pts[:0], l.Points, l.Models, false)
+	l.Segments, l.Points = p.segs, p.pts
+	d.linesDraw(&l, size, [3]uint8{}, -1)
+	for i := range l.Models {
+		m := &l.Models[i]
+		p.models.MeshDrawWide(&m.Mesh, m.Uniforms, m.Width, size.X, size.Y)
+	}
+}
+
+// persistDraw adds what model persistence keeps to the bound framebuffer,
+// whose viewport is the first cell's.
+func (p *framePasses) persistDraw(gl GL) {
+	q := &p.persistQ
+	look := q.look
+	if look == nil || !p.modelsReady(gl) {
+		if look == nil && p.ring.Len() > 0 {
+			p.ring.Clear()
+		}
+		q.push, q.clear = q.push[:0], false
+		return
+	}
+	if q.clear {
+		p.ring.Clear()
+	}
+	if len(q.push) > 0 {
+		p.ring.Push(gl, q.mode, q.push)
+	}
+	q.push, q.clear = q.push[:0], false
+	p.models.UniformsSet(look)
+	gl.BlendAdd(true)
+	p.ring.Draw(gl, look.Now-look.Life)
+	gl.BlendAdd(false)
+}
+
+// uncovered appends to dst all, segments or points, without the floats
+// the models stand for.
+func uncovered(dst, all []float32, models []rasterview.Model, segments bool) []float32 {
+	at := 0
+	for _, m := range models {
+		r := m.Points
+		if segments {
+			r = m.Segments
+		}
+		if r[0] < at || r[1] > len(all) || r[0] > r[1] {
+			return append(dst[:0], all...) // not what was recorded: draw it all as it was
+		}
+		dst = append(dst, all[at:r[0]]...)
+		at = r[1]
+	}
+	return append(dst, all[at:]...)
 }
