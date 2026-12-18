@@ -3,9 +3,10 @@
 // Package canvasweb is the browser half of the canvas-only rack
 // (pkg/canvasrack, docs/canvas-only.md): the one canvas the page hands over,
 // its WebGL 2 context, its pointer and key events, requestAnimationFrame,
-// localStorage, and one function the page may call with audio. It is the
-// only code of the canvas-only build that calls the browser, and it touches
-// nothing of the page but the canvas: no document, no URL, no Web Audio.
+// localStorage, one function the page may call with audio and one it calls
+// for the rack's sound. It is the only code of the canvas-only build that
+// calls the browser, and it touches nothing of the page but the canvas: no
+// document, no URL, no Web Audio.
 package canvasweb
 
 import (
@@ -32,6 +33,10 @@ const (
 	// of interleaved stereo frames at audioRateGlobal.
 	audioInGlobal   = "chaosrackAudioIn"
 	audioRateGlobal = "chaosrackSampleRate"
+	// audioOutGlobal is the function the page calls with a frame count n
+	// for the rack's sound: a Float32Array of n interleaved stereo frames
+	// at audioRateGlobal, silence while nothing plays.
+	audioOutGlobal = "chaosrackAudioOut"
 	// statsGlobal gives the canvas's frame statistics as JSON.
 	statsGlobal = "chaosrackFrameStats"
 )
@@ -61,6 +66,7 @@ func Run(ctx context.Context) error {
 	}
 	inputBind(canvas, r)
 	audioBind(r)
+	audioOutBind(r)
 	g.Set(statsGlobal, js.FuncOf(func(js.Value, []js.Value) any {
 		rep, drawMs := r.FrameStats()
 		b, _ := json.Marshal(struct { //nolint:errcheck // plain fields
@@ -351,4 +357,34 @@ func keyOf(e js.Value) (glterm.KeyEvent, bool) {
 		}
 	}
 	return glterm.KeyEvent{Rune: ch, Mods: mods}, true
+}
+
+// audioOutMax is the most frames one call of audioOutGlobal gives, a
+// second at 48 kHz.
+const audioOutMax = 48000
+
+// audioOutBind gives the page chaosrackAudioOut: n frames of the rack's
+// sound out, as a Float32Array of interleaved stereo frames. The page plays
+// them; this package never touches Web Audio.
+func audioOutBind(r *canvasrack.Rack) {
+	g := js.Global()
+	var frames []float32
+	g.Set(audioOutGlobal, js.FuncOf(func(_ js.Value, args []js.Value) any {
+		n := 0
+		if len(args) > 0 && args[0].Type() == js.TypeNumber {
+			n = min(max(args[0].Int(), 0), audioOutMax)
+		}
+		out := g.Get("Float32Array").New(2 * n)
+		if n == 0 {
+			return out
+		}
+		if cap(frames) < 2*n {
+			frames = make([]float32, 2*n)
+		}
+		frames = frames[:2*n]
+		r.AudioOut(frames)
+		view := g.Get("Uint8Array").New(out.Get("buffer"), 0, 8*n)
+		js.CopyBytesToJS(view, unsafe.Slice((*byte)(unsafe.Pointer(&frames[0])), 8*n)) //nolint:gosec // frames' own bytes, little-endian as wasm is
+		return out
+	}))
 }

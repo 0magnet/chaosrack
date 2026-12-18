@@ -49,11 +49,11 @@ missing and the file reaches the DOM.
 |---|---|---|
 | The rack: models, sound, controls, the model's lines for the GPU | pkg/rackhost, with pkg/attractor's pure Go half | none |
 | The panel, knobs and displays drawn into an image, input to controls | pkg/rackcanvas (its Run loop on a Surface), pkg/controlsurface, pkg/panelatlas | none |
-| The canvas: the panel's image as a texture, the model's lines over its pane, settings, audio in | pkg/canvasrack | none |
-| The binding | pkg/canvasweb | the canvas, WebGL 2, pointer, wheel and key events on the canvas, requestAnimationFrame, localStorage, one audio function |
+| The canvas: the panel's image as a texture, the model's lines over its pane, settings, audio in and out | pkg/canvasrack | none |
+| The binding | pkg/canvasweb | the canvas, WebGL 2, pointer, wheel and key events on the canvas, requestAnimationFrame, localStorage, one audio function in and one out |
 | The command | cmd/chaosrack-canvas | none |
 
-pkg/canvasrack asks a front end for four things, and these are the whole of
+pkg/canvasrack asks a front end for five things, and these are the whole of
 what a port supplies.
 
 - `canvasrack.GL`: pkg/linedraw's GL interface (programs, uniforms,
@@ -68,6 +68,8 @@ what a port supplies.
   page decides where the samples come from. The rack calls the samples its
   capture (`rackhost.CaptureStartSet`), so the Mixer's CAP pins send them to
   the audio models. While nothing is handed in, the capture is silence.
+- `Rack.AudioOut([]float32)`: the rack's sound as interleaved stereo frames
+  at `SampleRate()`, pulled by whatever plays it (Sound out below).
 
 Each display frame the binding calls `Rack.Frame`, which draws the canvas
 again only if the panel or the model changed.
@@ -79,10 +81,25 @@ from or written to the URL.
 
 ### Sound out
 
-Sound output is left out of this mode. Its seam is already narrow: a host
-that can play sets a `rackhost.Speaker` (Play and Pause) and pulls samples
-with `Rack.Fill(left, right []float32)`. pkg/hostaudio is that host for Web
-Audio and PulseAudio. A port with sound would give the same two calls.
+The rack's sound comes out through one function, the mirror of the one it
+comes in by. The rack is its own `rackhost.Speaker`: Play and Pause only
+record whether anything is heard, and a goroutine keeps 50 ms of
+`Rack.Fill` made ahead while it is. `Rack.AudioOut(frames []float32)` takes
+interleaved stereo frames from that and gives silence for the rest, so it
+never waits on the rack. pkg/canvasweb gives the page
+`chaosrackAudioOut(n)`, which returns a Float32Array of n frames at
+`chaosrackSampleRate`.
+
+The page plays them. cmd/chaosrack-canvas/index.html starts an AudioContext
+at the rack's rate on the first press or key on the canvas, as browsers
+require, and an AudioWorklet plays what the page pulls every 10 ms, keeping
+80 ms queued. Where there is no AudioWorklet (an origin that is not secure)
+it uses a ScriptProcessor. The Go side never touches Web Audio, and a port
+plays the same frames however its runtime can.
+
+Holding Z plays middle C on the Keys. In headless Brave, the frames the page
+pulled while Z was held peaked at 0.42, and were all zero before it and a
+few seconds after it was let go.
 
 ## The boundary, checked
 
@@ -130,8 +147,8 @@ the page's one thread.
 
 ## Left out
 
-- Sound out (see Sound out above), the camera and Rutt-Etra's picture, and
-  the microphone. The page hands in whatever audio it wants.
+- The camera and Rutt-Etra's picture, and the microphone. The page hands
+  in whatever audio it wants.
 - The model's passes past plain lines and points: the XY glow, Persist,
   the backdrop and shaders, SKIN, water, the CRT phosphor, and textured
   quads (terminals, the analyzers' pictures). Lines drawn with linedraw's

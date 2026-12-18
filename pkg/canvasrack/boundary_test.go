@@ -34,7 +34,7 @@ var canvasDenied = []string{
 // import syscall/js in the canvas-only build, and why. Only shrinks.
 var canvasJSImporters = map[string]string{
 	// The binding: the canvas, WebGL 2, input, rAF, localStorage and the
-	// audio function.
+	// audio functions in and out.
 	"github.com/0magnet/chaosrack/pkg/canvasweb": "the browser binding",
 	// WebGL 2 calls only, behind interfaces a port gives its own.
 	"github.com/0magnet/chaosrack/pkg/linedraw":   "linedraw.GL on WebGL 2",

@@ -4,10 +4,11 @@
 // The rack is pkg/rackhost, its panel is drawn by pkg/rackcanvas, as the Gio
 // window draws it, and the model is the lines rackhost records for the GPU
 // (pkg/sceneframe). This package composes the two with GL and asks a front
-// end for four things only: a WebGL 2 context (GL), a place to keep settings
+// end for five things only: a WebGL 2 context (GL), a place to keep settings
 // (Store), pointer and key events on the canvas (Event), and, where there is
-// any, audio as sample frames (AudioIn). It uses no syscall/js; the browser
-// half is pkg/canvasweb.
+// any, audio in as sample frames (AudioIn) and a player that pulls the
+// rack's sound out as sample frames (AudioOut). It uses no syscall/js;
+// the browser half is pkg/canvasweb.
 package canvasrack
 
 import (
@@ -58,6 +59,12 @@ type Rack struct {
 	audio      chan []float32
 	audioMu    sync.Mutex
 	audioWrite func([]float32) error
+
+	// Sound out (audioout.go), under outMu.
+	outMu      sync.Mutex
+	outPlaying bool
+	outQueued  []float32
+	outPoke    chan struct{}
 }
 
 // New makes the rack, drawing with gl and keeping its settings in store,
@@ -65,11 +72,12 @@ type Rack struct {
 // make one Rack a process.
 func New(gl GL, store Store) (*Rack, error) {
 	r := &Rack{
-		gl:     gl,
-		store:  store,
-		events: make(chan glterm.TabSurfaceEvent, eventsQueued),
-		audio:  make(chan []float32, audioQueued),
-		scale:  1,
+		gl:      gl,
+		store:   store,
+		events:  make(chan glterm.TabSurfaceEvent, eventsQueued),
+		audio:   make(chan []float32, audioQueued),
+		outPoke: make(chan struct{}, 1),
+		scale:   1,
 	}
 	rackhost.CaptureStartSet(r.captureStart)
 	// The page draws its model on black.
@@ -79,6 +87,7 @@ func New(gl GL, store Store) (*Rack, error) {
 		return nil, err
 	}
 	r.rack = rr
+	rr.SetSpeaker(speaker{r})
 	r.settingsLoad()
 	return r, nil
 }
@@ -95,6 +104,7 @@ func (r *Rack) Run(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	go r.audioRun(ctx)
+	go r.outRun(ctx)
 	go r.settingsRun(ctx)
 	// The panel stops on its quit keys (Q, Ctrl+C), which on a page with
 	// nothing else to go back to start it again.
