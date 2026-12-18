@@ -33,6 +33,7 @@ func (inPageRack) Measures() map[string]float64 {
 	}
 	CameraMeasuresAdd(out, cam.measures())
 	tpanel.recent.MeasuresAdd(out)
+	son.measuresAdd(out)
 	return out
 }
 

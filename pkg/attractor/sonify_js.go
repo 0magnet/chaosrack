@@ -248,7 +248,7 @@ var modelOutKeysMix = [3]string{"mx", "my", "mz"}
 // it holds before the oldest go, and the samples a post carries, which is
 // also how often the worklet asks for more.
 const (
-	modelOutLead      = 0.2
+	modelOutLead      = 0.05
 	modelOutLeadMost  = 1.0
 	modelOutQueueMost = modelOutLeadMost + 0.4
 	modelOutChunk     = 512
@@ -258,7 +258,8 @@ const (
 const modelOutWorkletName = "chaosrack-model-out"
 
 // modelOutWorkletSource is the processor: the posted chunks played in order
-// on three channels, silence when the queue runs dry, and every chunk's
+// on three channels, faded out over 64 samples when the queue runs dry and
+// back in when it fills, so a late chunk is a dip and not a click; every chunk's
 // worth played a message back saying how much is queued, which is what
 // makes the page post more.
 const modelOutWorkletSource = `
@@ -268,6 +269,7 @@ class ChaosrackModelOut extends AudioWorkletProcessor {
     const o = (opts && opts.processorOptions) || {};
     this.most = o.most || 24000; this.every = o.every || 512;
     this.q = []; this.off = 0; this.queued = 0; this.since = 0; this.dry = 0;
+    this.last = [0, 0, 0]; this.fade = 0;
     this.port.onmessage = (e) => {
       const d = e.data;
       if (d === 'clear') { this.q = []; this.off = 0; this.queued = 0; return; }
@@ -279,15 +281,17 @@ class ChaosrackModelOut extends AudioWorkletProcessor {
     };
   }
   process(inputs, outputs) {
-    const out = outputs[0], n = out[0].length;
+    const out = outputs[0], n = out[0].length, step = 1 / 64;
     for (let k = 0; k < n; k++) {
       if (this.q.length === 0) {
-        for (let c = 0; c < out.length; c++) out[c][k] = 0;
+        this.fade = Math.max(0, this.fade - step);
+        for (let c = 0; c < out.length; c++) out[c][k] = c < 3 ? this.last[c] * this.fade : 0;
         this.dry++;
         continue;
       }
+      this.fade = Math.min(1, this.fade + step);
       const f = this.q[0], ch = [f.x, f.y, f.z];
-      for (let c = 0; c < out.length && c < 3; c++) out[c][k] = ch[c][this.off];
+      for (let c = 0; c < out.length && c < 3; c++) { this.last[c] = ch[c][this.off]; out[c][k] = this.last[c] * this.fade; }
       this.off++; this.queued--;
       if (this.off === f.x.length) { this.q.shift(); this.off = 0; }
     }
@@ -534,5 +538,17 @@ func (so *sonifier) lead() float64 {
 		so.gapMS = max(now-so.pumped, so.gapMS-0.05*(now-so.pumped))
 	}
 	so.pumped = now
-	return min(max(modelOutLead, 1.5*so.gapMS/1000+0.05), modelOutLeadMost)
+	return min(max(modelOutLead, 1.5*so.gapMS/1000+0.02), modelOutLeadMost)
+}
+
+// measuresAdd adds modelout/lead_ms, how far the queue reaches past the
+// audio clock now: what Model Out trails the model by, before the
+// context's own output latency.
+func (so *sonifier) measuresAdd(out map[string]float64) {
+	if !so.worklet || !so.node.Truthy() || so.sent < 0 {
+		return
+	}
+	ctx := so.node.Get("context")
+	rate := ctx.Get("sampleRate").Float()
+	out["modelout/lead_ms"] = max(0, so.sent-ctx.Get("currentTime").Float()*rate) / rate * 1000
 }
