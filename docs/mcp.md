@@ -88,7 +88,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
 | `notes_play` | `notes`, `tempo` (optional) | plays notes from now: each a `note`, `velocity`, `start_beats` or `start_ms`, `duration` (beats) or `duration_ms`, and `channel`, 10 for the Drums ([midi.md](midi.md)) |
 | `notes_stop` | | stops the notes sent that have not sounded |
-| `midi_play` | `data`, `name` (optional) | plays a Standard MIDI File, base64, in the Player from its start, and says how long it is |
+| `midi_play` | one of `data`, `path` or `url`, and `name` (optional) | plays a Standard MIDI File of up to 1 MiB in the Player from its start, and says how long it is. `data` is the file in base64, `path` a file on the machine the MCP server runs on, and `url` an http or https address |
 | `midi_stop` | | stops the Player and the notes sent |
 | `drum_hit` | `note`, `velocity` (optional) | strikes a General MIDI drum on the Drums |
 | `perform_observe` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `fit`, `detail`, `source` | plays a passage and watches and hears it: a filmstrip PNG, a spectrogram PNG and a JSON report with a critic (below), and `stale` when the page was not drawing as a frame was taken |

@@ -5,6 +5,12 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -42,7 +48,7 @@ func musicTools(s *mcp.Server, p player) {
 		"Channel 10 plays the Drums on General MIDI's drum map (36 kick, 38 snare, 42 closed hat, 46 open hat, 49 crash, 51 ride), the rest the Keys. " +
 		"tempo is beats per minute, 120 unless given. Notes sent replace those sent before that have not sounded yet."}, p.notesPlay)
 	mcp.AddTool(s, &mcp.Tool{Name: "notes_stop", Description: "Stop the notes sent by notes_play that have not sounded yet."}, p.notesStop)
-	mcp.AddTool(s, &mcp.Tool{Name: "midi_play", Description: "Play a Standard MIDI File (format 0 or 1, base64 in data) in the rack's Player from its start: channel 10 on the Drums, the rest on the Keys. Says how long it is."}, p.midiPlay)
+	mcp.AddTool(s, &mcp.Tool{Name: "midi_play", Description: "Play a Standard MIDI File (format 0 or 1, up to 1 MiB) in the rack's Player from its start, given as one of: base64 in data, a path on the machine the MCP server runs on, or an http or https url: channel 10 on the Drums, the rest on the Keys. Says how long it is."}, p.midiPlay)
 	mcp.AddTool(s, &mcp.Tool{Name: "midi_stop", Description: "Stop the Player and put it back at the file's start, and stop the notes sent."}, p.midiStop)
 	mcp.AddTool(s, &mcp.Tool{Name: "drum_hit", Description: "Strike one drum now: a General MIDI percussion note (35 to 81: 36 kick, 38 snare, 42 closed hat, 49 crash) at a velocity 1 to 127 (100 unless given)."}, p.drumHit)
 }
@@ -166,10 +172,76 @@ func (p player) notesStop(context.Context, *mcp.CallToolRequest, None) (*mcp.Cal
 	return nil, Done{Done: true}, m.NotesStop()
 }
 
-// MIDIPlayArgs is midi_play's input.
+// MIDIPlayArgs is midi_play's input: exactly one of data, path and url.
 type MIDIPlayArgs struct {
-	Data string `json:"data" jsonschema:"the Standard MIDI File, base64"`
-	Name string `json:"name,omitempty" jsonschema:"what to call it on the Player"`
+	Data string `json:"data,omitempty" jsonschema:"the Standard MIDI File, base64"`
+	Path string `json:"path,omitempty" jsonschema:"a Standard MIDI File on the machine the MCP server runs on"`
+	URL  string `json:"url,omitempty" jsonschema:"an http or https address of a Standard MIDI File, up to 1 MiB"`
+	Name string `json:"name,omitempty" jsonschema:"what to call it on the Player; the file's own name for a path or url"`
+}
+
+// midiFetchTimeout is how long midi_play waits for a url.
+const midiFetchTimeout = 20 * time.Second
+
+// midiBytes is the file a's data, path or url names, and the name it goes by.
+func midiBytes(ctx context.Context, a MIDIPlayArgs) ([]byte, string, error) {
+	given := 0
+	for _, s := range []string{a.Data, a.Path, a.URL} {
+		if s != "" {
+			given++
+		}
+	}
+	if given != 1 {
+		return nil, "", errors.New("give exactly one of data, path and url")
+	}
+	switch {
+	case a.Path != "":
+		f, err := os.Open(a.Path)
+		if err != nil {
+			return nil, "", err
+		}
+		defer f.Close() //nolint:errcheck // read only
+		b, err := readMost(f)
+		return b, filepath.Base(a.Path), err
+	case a.URL != "":
+		u, err := url.Parse(a.URL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			return nil, "", fmt.Errorf("url %q is not http or https", a.URL)
+		}
+		ctx, cancel := context.WithTimeout(ctx, midiFetchTimeout)
+		defer cancel()
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), http.NoBody)
+		if err != nil {
+			return nil, "", err
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return nil, "", err
+		}
+		defer resp.Body.Close() //nolint:errcheck // read only
+		if resp.StatusCode != http.StatusOK {
+			return nil, "", fmt.Errorf("%s answered %s", u.Host, resp.Status)
+		}
+		b, err := readMost(resp.Body)
+		return b, path.Base(u.Path), err
+	}
+	if base64.StdEncoding.DecodedLen(len(a.Data)) > midiBytesMax {
+		return nil, "", fmt.Errorf("the file is over %d bytes", midiBytesMax)
+	}
+	b, err := base64.StdEncoding.DecodeString(a.Data)
+	if err != nil {
+		return nil, "", fmt.Errorf("data is not base64: %w", err)
+	}
+	return b, "agent.mid", nil
+}
+
+// readMost reads r whole, failing past midiBytesMax.
+func readMost(r io.Reader) ([]byte, error) {
+	b, err := io.ReadAll(io.LimitReader(r, midiBytesMax+1))
+	if err == nil && len(b) > midiBytesMax {
+		err = fmt.Errorf("the file is over %d bytes", midiBytesMax)
+	}
+	return b, err
 }
 
 // MIDIPlayed is midi_play's answer.
@@ -177,21 +249,17 @@ type MIDIPlayed struct {
 	Seconds float64 `json:"seconds"`
 }
 
-func (p player) midiPlay(_ context.Context, _ *mcp.CallToolRequest, a MIDIPlayArgs) (*mcp.CallToolResult, MIDIPlayed, error) {
+func (p player) midiPlay(ctx context.Context, _ *mcp.CallToolRequest, a MIDIPlayArgs) (*mcp.CallToolResult, MIDIPlayed, error) {
 	m, err := p.music()
 	if err != nil {
 		return nil, MIDIPlayed{}, err
 	}
-	if base64.StdEncoding.DecodedLen(len(a.Data)) > midiBytesMax {
-		return nil, MIDIPlayed{}, fmt.Errorf("the file is over %d bytes", midiBytesMax)
-	}
-	data, err := base64.StdEncoding.DecodeString(a.Data)
+	data, name, err := midiBytes(ctx, a)
 	if err != nil {
-		return nil, MIDIPlayed{}, fmt.Errorf("data is not base64: %w", err)
+		return nil, MIDIPlayed{}, err
 	}
-	name := a.Name
-	if name == "" {
-		name = "agent.mid"
+	if a.Name != "" {
+		name = a.Name
 	}
 	length, err := m.MIDIPlay(name, data)
 	if err != nil {
