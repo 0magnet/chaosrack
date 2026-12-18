@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>chaosrack canvas</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+</style>
+</head>
+<body>
+<!-- The canvas-only rack (docs/canvas-only.md). The module is handed this
+     canvas and touches nothing else of the page. The page may call
+     chaosrackAudioIn(Float32Array) with interleaved stereo frames at
+     chaosrackSampleRate; this one does not. -->
+<canvas id="rack"></canvas>
+<script src="wasm_exec.js"></script>
+<script>
+(async () => {
+  globalThis.chaosrackCanvas = document.getElementById("rack");
+  const go = new Go();
+  const res = fetch("chaosrack-canvas.wasm");
+  const { instance } = WebAssembly.instantiateStreaming
+    ? await WebAssembly.instantiateStreaming(res, go.importObject)
+    : await WebAssembly.instantiate(await (await res).arrayBuffer(), go.importObject);
+  await go.run(instance);
+})();
+</script>
+</body>
+</html>

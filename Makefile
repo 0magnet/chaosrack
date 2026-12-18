@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -222,6 +222,16 @@ gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md
 	cp gio/chaosrack-gio/index.html "$(GIOWASM)/"
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(GIOWASM)/"
 	@ls -l "$(GIOWASM)"
+
+# Where canvas-wasm puts the canvas-only page.
+CANVASWASM ?= build/canvas-wasm
+
+canvas-wasm: ## Build the canvas-only rack for a browser into $(CANVASWASM) (docs/canvas-only.md)
+	@mkdir -p "$(CANVASWASM)"
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -tags canvasonly -o "$(abspath $(CANVASWASM))/chaosrack-canvas.wasm" ./cmd/chaosrack-canvas
+	cp cmd/chaosrack-canvas/index.html "$(CANVASWASM)/"
+	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(CANVASWASM)/"
+	@ls -l "$(CANVASWASM)"
 
 # The Android app: chaosrack gio start in a Gio window, built by gogio from
 # the 0magnet fork. Needs ANDROID_HOME and ANDROID_NDK_ROOT. ANDROID_KEYSTORE

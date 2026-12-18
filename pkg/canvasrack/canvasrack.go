@@ -1,0 +1,281 @@
+// Package canvasrack is chaosrack drawn on one WebGL 2 canvas and nothing
+// else: the reference a CX port is checked against (docs/canvas-only.md).
+//
+// The rack is pkg/rackhost, its panel is drawn by pkg/rackcanvas, as the Gio
+// window draws it, and the model is the lines rackhost records for the GPU
+// (pkg/sceneframe). This package composes the two with GL and asks a front
+// end for four things only: a WebGL 2 context (GL), a place to keep settings
+// (Store), pointer and key events on the canvas (Event), and, where there is
+// any, audio as sample frames (AudioIn). It uses no syscall/js; the browser
+// half is pkg/canvasweb.
+package canvasrack
+
+import (
+	"context"
+	"image"
+	"image/color"
+	"sync"
+	"time"
+
+	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/framestats"
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
+	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
+)
+
+// eventsQueued is how many events wait for a rack that is busy. More are
+// dropped rather than stall the page.
+const eventsQueued = 256
+
+// audioQueued is how many chunks of audio wait to be handed to the rack.
+const audioQueued = 64
+
+// Rack is the rack on a canvas.
+type Rack struct {
+	rack  *rackhost.Rack
+	store Store
+
+	events chan glterm.TabSurfaceEvent
+
+	mu    sync.Mutex
+	size  image.Point
+	scale float32
+	pane  image.Rectangle // the model's pane in the panel, device pixels
+
+	// The GL side, under glMu: what Present and Frame share.
+	glMu       sync.Mutex
+	gl         GL
+	draw       *drawer
+	panelNew   bool
+	scene      *sceneframe.Frame
+	sceneNew   bool
+	composites framestats.Recorder
+	drawSpent  time.Duration
+
+	audio      chan []float32
+	audioMu    sync.Mutex
+	audioWrite func([]float32) error
+}
+
+// New makes the rack, drawing with gl and keeping its settings in store,
+// which may be nil. It sets the rack's capture (rackhost.CaptureStartSet), so
+// make one Rack a process.
+func New(gl GL, store Store) (*Rack, error) {
+	r := &Rack{
+		gl:     gl,
+		store:  store,
+		events: make(chan glterm.TabSurfaceEvent, eventsQueued),
+		audio:  make(chan []float32, audioQueued),
+		scale:  1,
+	}
+	rackhost.CaptureStartSet(r.captureStart)
+	// The page draws its model on black.
+	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
+	rr, err := rackhost.New()
+	if err != nil {
+		return nil, err
+	}
+	r.rack = rr
+	r.settingsLoad()
+	return r, nil
+}
+
+// Rack is the rack itself.
+func (r *Rack) Rack() *rackhost.Rack { return r.rack }
+
+// SampleRate is the rate AudioIn's frames are taken at.
+func (r *Rack) SampleRate() int { return r.rack.SampleRate() }
+
+// Run runs the panel and the model until ctx ends, saving the settings as
+// they change.
+func (r *Rack) Run(ctx context.Context) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go r.audioRun(ctx)
+	go r.settingsRun(ctx)
+	// The panel stops on its quit keys (Q, Ctrl+C), which on a page with
+	// nothing else to go back to start it again.
+	for {
+		s := &surface{r: r, done: make(chan struct{})}
+		err := rackcanvas.Run(ctx, s, r.rack, rackcanvas.Options{
+			Scene:        r.sceneDraw,
+			ScenePaneSet: r.panePlace,
+			RefreshEvery: r.rack.RefreshEvery(),
+		})
+		if err != nil || ctx.Err() != nil {
+			return err
+		}
+	}
+}
+
+// Event hands the panel a pointer or key event on the canvas, in device
+// pixels. It does not wait, so it may be called from a browser's callback.
+func (r *Rack) Event(e glterm.TabSurfaceEvent) {
+	select {
+	case r.events <- e:
+	default:
+	}
+}
+
+// Resize tells the rack the canvas is size device pixels, scale of them a
+// CSS pixel.
+func (r *Rack) Resize(size image.Point, scale float32) {
+	r.mu.Lock()
+	same := r.size == size && r.scale == scale
+	r.size, r.scale = size, scale
+	r.mu.Unlock()
+	if !same {
+		r.Event(glterm.TabSurfaceEvent{Kind: glterm.TabSurfaceResize, Size: size, Scale: scale})
+	}
+}
+
+// AudioIn hands the rack a chunk of audio: interleaved left and right
+// frames at SampleRate. It is the canvas rack's one way in for sound and
+// does not wait, so it may be called from a browser's callback. The audio
+// models draw it while the Mixer's CAP pins send it to the rack.
+func (r *Rack) AudioIn(frames []float32) {
+	select {
+	case r.audio <- append([]float32(nil), frames...):
+	default:
+	}
+}
+
+// audioRun hands the audio that comes in to the open capture, until ctx
+// ends.
+func (r *Rack) audioRun(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case p := <-r.audio:
+			r.audioMu.Lock()
+			write := r.audioWrite
+			r.audioMu.Unlock()
+			if write != nil {
+				_ = write(p) //nolint:errcheck // the capture's write never fails
+			}
+		}
+	}
+}
+
+// captureStart is the rack's capture (rackhost.CaptureStartSet): the audio
+// handed to AudioIn, silence while there is none. The source asked for (the
+// machine's sound or the microphone) makes no difference here: the page
+// decides what it hands in.
+func (r *Rack) captureStart(_ string, write func([]float32) error) (func(), error) {
+	r.audioMu.Lock()
+	defer r.audioMu.Unlock()
+	r.audioWrite = write
+	return func() {
+		r.audioMu.Lock()
+		r.audioWrite = nil
+		r.audioMu.Unlock()
+	}, nil
+}
+
+// panePlace is rackcanvas.Options.ScenePaneSet: where the model goes.
+func (r *Rack) panePlace(pane image.Rectangle) {
+	r.mu.Lock()
+	r.pane = pane
+	r.mu.Unlock()
+}
+
+// sceneDraw is rackcanvas.Options.Scene: the model, recorded at its pane's
+// full size for the GPU. The panel gets no picture, so its pane stays black
+// under the lines.
+func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
+	r.mu.Lock()
+	pane := r.pane.Intersect(image.Rectangle{Max: r.size})
+	r.mu.Unlock()
+	if pane.Dx() < 8 || pane.Dy() < 8 {
+		r.sceneSet(nil)
+		return nil, nil
+	}
+	f, err := r.rack.SceneFrame(pane.Dx(), pane.Dy())
+	if err != nil {
+		f = nil
+	}
+	r.sceneSet(f)
+	return nil, err
+}
+
+// sceneSet makes f the model the next Frame draws.
+func (r *Rack) sceneSet(f *sceneframe.Frame) {
+	r.glMu.Lock()
+	r.scene, r.sceneNew = f, true
+	r.glMu.Unlock()
+}
+
+// Frame draws the canvas if the panel or the model changed since the last,
+// and reports whether it drew. Call it once a display frame
+// (requestAnimationFrame), never from a callback that may not wait.
+func (r *Rack) Frame() bool {
+	r.mu.Lock()
+	size, pane := r.size, r.pane
+	r.mu.Unlock()
+	r.glMu.Lock()
+	defer r.glMu.Unlock()
+	if !r.panelNew && !r.sceneNew || r.draw == nil {
+		return false
+	}
+	began := time.Now()
+	r.draw.compose(size, pane, r.scene)
+	r.panelNew, r.sceneNew = false, false
+	r.drawSpent += time.Since(began)
+	r.composites.Frame(began)
+	return true
+}
+
+// FrameStats are the canvas's frames so far: how often it was drawn, and
+// the mean time a draw took on the CPU, in milliseconds.
+func (r *Rack) FrameStats() (framestats.Report, float64) {
+	r.glMu.Lock()
+	defer r.glMu.Unlock()
+	rep := r.composites.Report("canvas")
+	mean := 0.0
+	if rep.Frames > 0 {
+		mean = float64(r.drawSpent.Microseconds()) / 1000 / float64(rep.Frames)
+	}
+	return rep, mean
+}
+
+// surface is the canvas as one run of rackcanvas draws on it.
+type surface struct {
+	r      *Rack
+	done   chan struct{}
+	closed sync.Once
+}
+
+func (s *surface) Events() <-chan glterm.TabSurfaceEvent { return s.r.events }
+
+func (s *surface) Done() <-chan struct{} { return s.done }
+
+func (s *surface) Size() (image.Point, float32) {
+	s.r.mu.Lock()
+	defer s.r.mu.Unlock()
+	return s.r.size, s.r.scale
+}
+
+// Present uploads what changed of the panel to its texture.
+func (s *surface) Present(img *image.RGBA, changed []image.Rectangle) {
+	r := s.r
+	r.glMu.Lock()
+	defer r.glMu.Unlock()
+	if r.draw == nil {
+		d, err := drawerNew(r.gl)
+		if err != nil {
+			return
+		}
+		r.draw = d
+	}
+	r.draw.panelUpload(img, changed)
+	r.panelNew = true
+}
+
+// KeyReleasesSet is a no-op: the canvas always sends releases.
+func (*surface) KeyReleasesSet(bool) {}
+
+func (s *surface) Close() { s.closed.Do(func() { close(s.done) }) }
