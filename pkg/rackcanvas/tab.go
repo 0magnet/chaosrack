@@ -52,10 +52,24 @@ var chromeOpener func(ts *glterm.TabSurface) Chrome
 // every rack Run draws its chrome. Call it from main before the rack runs.
 func ChromeOpenerSet(open func(ts *glterm.TabSurface) Chrome) { chromeOpener = open }
 
-// Run draws the rack on ts, a window's tab taken over (glterm.TabSurfaceOpen),
-// until ctx ends (Ctrl+C at the shell), Alt+Q is pressed or the tab goes, and
-// then gives the tab back.
-func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, opt Options) error {
+// Surface is what Run draws the rack on: a window's tab
+// (glterm.TabSurface) or a canvas of its own (pkg/canvasrack).
+type Surface interface {
+	Events() <-chan glterm.TabSurfaceEvent
+	Done() <-chan struct{}
+	// Size is the surface in pixels and how many pixels a point is.
+	Size() (image.Point, float32)
+	// Present shows img, of which only changed differs from what was shown.
+	Present(img *image.RGBA, changed []image.Rectangle)
+	KeyReleasesSet(on bool)
+	Close()
+}
+
+// Run draws the rack on ts, a window's tab taken over (glterm.TabSurfaceOpen)
+// or another Surface, until ctx ends (Ctrl+C at the shell), Alt+Q is pressed
+// or the surface goes, and then gives the surface back. Only a tab gets the
+// chrome's windows (ChromeOpenerSet).
+func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options) error {
 	defer ts.Close()
 	surf, err := controlsurface.New(rack)
 	if err != nil {
@@ -70,12 +84,12 @@ func Run(ctx context.Context, ts *glterm.TabSurface, rack controlsurface.Rack, o
 	}
 	var chromeEvents <-chan ChromeEvent
 	var chromeSync chromeState
-	if chromeOpener != nil {
-		if ch := chromeOpener(ts); ch != nil {
+	if tab, ok := ts.(*glterm.TabSurface); ok && chromeOpener != nil {
+		if ch := chromeOpener(tab); ch != nil {
 			defer ch.Close()
 			c.chrome, chromeEvents = ch, ch.Events()
 			// The page has no tab strip over its rack.
-			ts.StripHiddenSet(true)
+			tab.StripHiddenSet(true)
 		}
 	}
 	scenes := make(chan sceneResult, 1)
