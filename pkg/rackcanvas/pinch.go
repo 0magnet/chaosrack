@@ -31,11 +31,21 @@ type pinchState struct {
 	on     bool
 	d0, z0 float64
 	at     [2]float64
+	// scene is a pinch begun on the model's pane, which zooms the model;
+	// d is the fingers' last distance apart.
+	scene bool
+	d     float64
 }
 
+// pinchSceneWheel is the wheel, in page pixels, of a pinch on the model's
+// pane spread to twice as wide: the page's 8 zoom units (input_js.go) at
+// rackhost's 0.02 a pixel.
+const pinchSceneWheel = 400
+
 // Pinch acts on two fingers: spreading them zooms the panel about their
-// middle, as a browser zooms a page, and moving them together scrolls it. A
-// press the first finger began is dropped, and a key it held let go.
+// middle, as a browser zooms a page, and moving them together scrolls it.
+// On the model's pane they zoom the model instead, as the page's canvas
+// does. A press the first finger began is dropped, and a key it held let go.
 func (c *Canvas) Pinch(e glterm.PinchEvent) {
 	x, y := float64(e.X), float64(e.Y)
 	switch e.Phase {
@@ -51,9 +61,17 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 		c.touchUndo()
 		c.drag = dragState{}
 		clear(c.held)
-		c.pinch = pinchState{on: true, d0: float64(e.Dist), z0: c.zoom, at: [2]float64{x, y}}
+		c.pinch = pinchState{on: true, d0: float64(e.Dist), z0: c.zoom, at: [2]float64{x, y},
+			scene: c.onScene(x, y), d: float64(e.Dist)}
 	case glterm.PinchMove:
 		if !c.pinch.on {
+			return
+		}
+		if c.pinch.scene {
+			if c.pinch.d > 0 && e.Dist > 0 {
+				c.sceneAct(x, y, "wheel", -pinchSceneWheel*(float64(e.Dist)/c.pinch.d-1))
+			}
+			c.pinch.d = float64(e.Dist)
 			return
 		}
 		c.offset[0] -= x - c.pinch.at[0]

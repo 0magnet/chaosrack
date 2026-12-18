@@ -79,3 +79,35 @@ func TestTheWheelScrollsAsFarAsItWent(t *testing.T) {
 		t.Errorf("a step of 7 pixels scrolled %v", got)
 	}
 }
+
+// sceneWheels records the wheel deltas the pane passes.
+type sceneWheels struct{ deltas []float64 }
+
+func (s *sceneWheels) SceneAct(_, _ int, _, _, _ float64, kind string, delta float64) error {
+	if kind == "wheel" {
+		s.deltas = append(s.deltas, delta)
+	}
+	return nil
+}
+
+// Two fingers spread on the model's pane zoom the model in, as the page's
+// pinch does, and leave the panel's zoom and scroll alone.
+func TestAPinchOnThePaneZoomsTheModel(t *testing.T) {
+	c := canvasLookNew(t, true)
+	wheels := &sceneWheels{}
+	c.sceneOn, c.sceneAvailable, c.sceneActor = true, true, wheels
+	c.Draw(image.Pt(900, 700), 1)
+	p := c.scenePane.Min.Add(c.scenePane.Size().Div(2))
+	x, y := float32(p.X), float32(p.Y)
+	z, off := c.zoom, c.offset
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchStart, X: x, Y: y, Dist: 100})
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchMove, X: x, Y: y, Dist: 150})
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchMove, X: x + 10, Y: y, Dist: 200})
+	c.Pinch(glterm.PinchEvent{Phase: glterm.PinchEnd})
+	if len(wheels.deltas) != 2 || wheels.deltas[0] >= 0 || wheels.deltas[1] >= 0 {
+		t.Fatalf("spreading on the pane passed wheels %v, want two up (negative)", wheels.deltas)
+	}
+	if c.zoom != z || c.offset != off {
+		t.Errorf("the panel zoomed %v to %v or scrolled %v to %v", z, c.zoom, off, c.offset)
+	}
+}

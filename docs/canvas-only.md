@@ -61,7 +61,10 @@ what a port supplies.
   `TextureAlloc` and `TextureSubUpload`. All of it is WebGL 2.
 - `canvasrack.Store`: `Load` and `Save` of strings, which is localStorage.
 - `Rack.Event`: pointer, wheel and key events in device pixels, as glterm's
-  event types. `Rack.Resize` gives the canvas's size.
+  event types. `Rack.Resize` gives the canvas's size. `Rack.Touch` takes a
+  finger's down, move and up instead: one finger is the pointer, and two
+  are a pinch, which zooms the panel, or the model when it begins on the
+  model's pane, as the page's pinch does.
 - `Rack.AudioIn([]float32)`: interleaved stereo frames at `SampleRate()`.
   This is the one way sound comes in. pkg/canvasweb gives the page
   `chaosrackAudioIn(Float32Array)` and `chaosrackSampleRate` for it, and the
@@ -164,7 +167,5 @@ the page's one thread.
   the pointer over a knob opens a field to type its value.
 - Docking, floating, the desk, websh and the terminals.
 - Recording (the Record module reads the GPU's picture back) and permalinks.
-- Touch pinch: pointer events from a touch screen arrive as a pointer, but
-  two fingers are not turned into glterm's pinch.
 - Tooltips and status text over the model's pane are under the model's
   lines, since the lines are drawn over the panel's image.

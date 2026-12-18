@@ -240,18 +240,39 @@ func inputBind(canvas js.Value, r *canvasrack.Rack) {
 			Button: button, Action: action, Mods: modsOf(e),
 		}})
 	}
+	// A finger is the rack's (Rack.Touch), which makes two of them a pinch.
+	touch := func(e js.Value, phase canvasrack.TouchPhase) bool {
+		if e.Get("pointerType").String() != "touch" {
+			return false
+		}
+		s := scale()
+		r.Touch(e.Get("pointerId").Int(), phase, float32(e.Get("offsetX").Float())*s, float32(e.Get("offsetY").Float())*s)
+		return true
+	}
 	on("pointerdown", false, func(e js.Value) {
 		canvas.Call("focus")
 		canvas.Call("setPointerCapture", e.Get("pointerId"))
+		if touch(e, canvasrack.TouchDown) {
+			e.Call("preventDefault")
+			return
+		}
 		held = buttonOf(e.Get("button").Int())
 		pointer(e, glterm.Press, held)
 		e.Call("preventDefault")
 	})
-	on("pointermove", true, func(e js.Value) { pointer(e, glterm.Move, held) })
+	on("pointermove", true, func(e js.Value) {
+		if !touch(e, canvasrack.TouchMove) {
+			pointer(e, glterm.Move, held)
+		}
+	})
 	on("pointerup", true, func(e js.Value) {
+		if touch(e, canvasrack.TouchUp) {
+			return
+		}
 		pointer(e, glterm.Release, buttonOf(e.Get("button").Int()))
 		held = glterm.ButtonNone
 	})
+	on("pointercancel", true, func(e js.Value) { touch(e, canvasrack.TouchUp) })
 	on("contextmenu", false, func(e js.Value) { e.Call("preventDefault") })
 	on("wheel", false, func(e js.Value) {
 		e.Call("preventDefault")

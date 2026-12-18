@@ -65,6 +65,10 @@ type Rack struct {
 	outPlaying bool
 	outQueued  []float32
 	outPoke    chan struct{}
+
+	// Fingers on the canvas (touch.go).
+	touchMu sync.Mutex
+	touch   touches
 }
 
 // New makes the rack, drawing with gl and keeping its settings in store,
