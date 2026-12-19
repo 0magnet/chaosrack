@@ -4,6 +4,7 @@ import (
 	"image"
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/conway"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -89,6 +90,9 @@ func StaticFigure(key string, points int) (Figure, bool) {
 		return Figure{Kind: FigurePath, Points: lissajous(points)}, true
 	case "graphicartist":
 		g := NewGraphicArtist()
+		// The rack's generators at their defaults, for a source set to one: a
+		// still has no rack signal or sends to draw, and reads them as flat.
+		g.FeedsSet(GraphicArtistFeeds{Gen: audiosrc.NewFuncGen().Voice})
 		for _, id := range GraphicArtistKnobs {
 			if v, ok := figureSets[id]; ok {
 				g.Set(id, v)
