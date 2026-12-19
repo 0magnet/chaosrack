@@ -210,7 +210,7 @@ type SceneSetArgs struct {
 	Names      []string `json:"names" jsonschema:"the scenes to play one after another, by their names from scene_list; the set goes round"`
 	Each       float64  `json:"each,omitempty" jsonschema:"seconds each scene plays, its crossfades included; 0 or left out for its own loop or track"`
 	Crossfade  float64  `json:"crossfade,omitempty" jsonschema:"seconds each scene crossfades into the next over, 2 when left out"`
-	Transition string   `json:"transition,omitempty" jsonschema:"how the picture crosses: dissolve (the default), fade or fade:#rrggbb, zoom or zoom:GROWTH, wipe or wipe:DEGREES, or cut"`
+	Transition string   `json:"transition,omitempty" jsonschema:"how the picture crosses: dissolve (the default), fade or fade:#rrggbb, zoom or zoom:GROWTH, wipe or wipe:DEGREES, mask:SHAPE or mask:SHAPE:COUNT (docs/scenes.md lists the shapes), pixelate, ripple, glitch, slitscan, or cut"`
 }
 
 func (p player) sceneSet(_ context.Context, _ *mcp.CallToolRequest, a SceneSetArgs) (*mcp.CallToolResult, Done, error) {

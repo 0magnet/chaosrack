@@ -44,7 +44,7 @@ func sceneFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a set, every scene with the control takes it")
 	renderCmd.Flags().Float64Var(&renderCrossfade, "crossfade", 2, "with several --scene, the seconds each fades into the next over")
 	renderCmd.Flags().Float64Var(&renderEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
-	renderCmd.Flags().StringVar(&renderTransition, "transition", "dissolve", "with several --scene, how each gives way to the next over --crossfade: dissolve, fade (fade:#rrggbb for a color other than black), zoom (zoom:GROWTH), wipe (wipe:DEGREES, 0 from the left), or cut (docs/scenes.md)")
+	renderCmd.Flags().StringVar(&renderTransition, "transition", "dissolve", "with several --scene, how each gives way to the next over --crossfade: dissolve, fade (fade:#rrggbb for a color other than black), zoom (zoom:GROWTH), wipe (wipe:DEGREES, 0 from the left), mask (mask:SHAPE or mask:SHAPE:COUNT, as mask:hex:12), pixelate, ripple, glitch, slitscan, or cut (docs/scenes.md)")
 	renderCmd.Flags().StringVar(&renderKeys, "keys", "", "with --scene, move the scene's controls by the keys in this sheet, JSON as the page's key editor saves it (docs/scenes.md), in place of any the scene carries")
 }
 
