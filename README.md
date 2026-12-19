@@ -3259,8 +3259,10 @@ wasm that picks the models, turns their controls and fades between them over
 time, with one rack per layer. A scene hears the beat, the hits and the bands
 of the sound it is fed, can carry its own music as a recording or as a
 synthesizer and a score, and offers knobs to whoever plays it. When its
-model changes it can dissolve, fade through a color, zoom through, wipe or
-morph its parameters, drawn alike in a render and live.
+model changes it can dissolve, fade through a color, zoom through, wipe,
+reveal through one of sixteen mask shapes, pixelate, ripple, glitch, slit
+scan or morph its parameters, drawn alike in a render and live. A mask on
+a layer holds a split screen.
 `chaosrack serve --scene loop.wasm` plays one live in the page, and several
 `--scene`, in render or live, make a set, each crossfading into the next by
 any of those transitions. The page's key editor
@@ -3269,7 +3271,7 @@ keyframes a scene's controls against its music, for `render --keys`.
 scene, or a playlist of them, full window with its sound and no panel,
 from any static file server with no chaosrack behind it.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-thirteen examples, among them `first-light` and `parameter-space`, two
+fourteen examples, among them `first-light` and `parameter-space`, two
 loops with their own music.
 
 The **Shader** model draws a full-screen GLSL fragment shader on the GPU,

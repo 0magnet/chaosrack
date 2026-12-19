@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Thirteen examples are in `scenes/`, among them these.
+Fourteen examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -50,6 +50,12 @@ Thirteen examples are in `scenes/`, among them these.
   zoom, wipes from the left, on the diagonal and from the top, and a morph
   of Thomas' b on a cue. Each change is asked for a beat early and waits for
   the bar, so it lands on a downbeat with a crash.
+- `masks` is a 77 second loop at 124 BPM that comes into each of its
+  twenty parts another way: through each of the sixteen mask shapes, the
+  last a petal swirl the scene carries as a PNG, and by pixelate, ripple,
+  glitch and slit scan. It ends on three split screens: blinds of Lorenz
+  and Thomas, an iris of Clifford inside Halvorsen, and noise between
+  Dadras and Aizawa.
 
 ## Writing one
 
@@ -273,6 +279,11 @@ return scenekit.Out{Layers: layers, Transition: &scenekit.Transition{Kind: scene
 | `wipe` | an edge sweeps across, the new picture behind it. `Angle` is the way it travels in radians: 0 from the left, π/2 from the top |
 | `morph` | each number the layer sets glides, eased, from its old value to its new one. Between two models it dissolves |
 | `cut` | no transition |
+| `mask` | the new picture shows through `Mask` as its threshold sweeps from 0 to 1: a luma wipe (see Masks below). An iris when `Mask` is nil |
+| `pixelate` | the old picture grows into blocks, up to a twentieth of the longer side, the new one takes their place at the coarsest, and the blocks shrink away. Each block is the brightest of sixteen samples mixed with their mean, so thin lines stay lit |
+| `ripple` | a ring wave pushes both pictures outward and back from the center while the old one dissolves into the new |
+| `glitch` | the colors split apart and bands of the picture slide sideways in a new pattern 14 times over, each of 24 bands flipping to the new picture at its own moment |
+| `slitscan` | a slit sweeps from the left, freezing each column of the new picture as it passes, so its motion is smeared across the frame, and the frozen columns then dissolve into the live picture |
 
 `Seconds` is how long it lasts, 1 when 0.
 
@@ -309,9 +320,10 @@ one into the next.
 can be watched on its own: a cut, a dissolve, fades through black and
 amber, a zoom, three wipes at different angles, and a morph on a cue.
 
-render and the page draw a transition from the same numbers
-(`scene.TransitionUniforms`), the page on the GPU and render on the CPU,
-so they look alike. What differs:
+render, the page and the player draw a transition from the same numbers
+(`scene.TransitionUniforms`), the page and the player on the GPU with one
+shader (`linedraw.TransitionFragment`) and render on the CPU
+(`scene.TransitionCanvas`), so they look alike. What differs:
 
 - The page draws at the screen's size, so a wipe's soft edge, 4% of the
   longer side, is wider in pixels there.
@@ -319,11 +331,86 @@ so they look alike. What differs:
   render with feedback's own warp, a half pixel apart at the center.
 - The page times a transition by its audio clock, frame by frame. render
   times it by the scene's time, which is the same clock counted in frames.
+- A slit scan freezes the columns its slit passed since the last frame
+  drawn, so its strips are as wide as the slit moves in a frame: a page
+  drawing 60 frames a second cuts finer strips than a render at 30.
 
 A shown layer is not a model change when the scene crossfades two layers by
-their `Fade` itself. render draws that crossfade as it is. The page, which
-shows one layer at a time, holds the old layer's last picture and fades it
-by the old layer's `Fade`, so it crossfades there too instead of cutting.
+their `Fade` itself. render and the player draw that crossfade as it is.
+The page, which shows one layer at a time, holds the old layer's last
+picture and fades it by the old layer's `Fade`, so it crossfades there too
+instead of cutting.
+
+## Masks
+
+A `scenekit.Mask` is a grayscale level from 0 to 1 at each pixel, the
+matte a luma wipe uses (SMPTE 258M's bars, iris, clock and matrix wipes;
+OBS and MLT call them luma wipes). A threshold swept over the level is a
+transition, and a threshold held still splits the screen.
+
+```go
+mask := scenekit.Mask{Shape: scenekit.MaskHex, Count: 14, Soft: 0.06}
+out.Transition = &scenekit.Transition{Kind: scenekit.TransitionMask, Seconds: 1.6, Mask: &mask}
+```
+
+| `Shape` | its level | `Count`, and its default |
+|---|---|---|
+| `bars` | rises across each bar along `Angle`, so all wipe at once: one bar is a plain wipe, more are venetian blinds | bars, 1 |
+| `barndoor` | the distance from a line through the middle, so two doors open | |
+| `checker` | half the cells of a checkerboard wipe, then the other half | cells across the longer side, 8 |
+| `matrix-zigzag` | cells one after another, row by row, each row back the way the last came | cells across, 8 |
+| `matrix-spiral` | cells from the top left corner, clockwise round and in to the middle | cells across, 8 |
+| `iris` | the distance from the middle, a circle | |
+| `diamond` | the distance along both axes, a square on its point | |
+| `star` | a star's size | points, 5 |
+| `polygon` | a regular polygon's size | sides, 6 |
+| `clock` | the turn from the top, clockwise | hands, 1 |
+| `fan` | the turn from the middle of each sector, opening both ways | sectors, 1 |
+| `spiral` | the place along a spiral out from the middle | turns, 3 |
+| `hex` | hexagonal cells in an order picked by `Seed`, leaning outward | cells across, 12 |
+| `noise` | smooth value noise by `Seed`, three octaves | features across, 4 |
+| `radial` | the square of the distance from the middle, quick at first; meant with a wide `Soft` | |
+| `image` | the luma of `Image`, a grayscale PNG among the scene's `Assets`, stretched over the frame | |
+
+`Angle` turns a shape, `Center` moves its middle in shares of the frame,
+`Invert` turns the level over and `Soft` widens the edge, in level units
+(0.03 when 0, a hard edge below 0). The round shapes reach a level of 1 at
+the frame's farthest corner, so a sweep covers the whole frame.
+
+![Each mask shape halfway through a wipe from Lorenz to Thomas, in the
+order of the table](img/scene-masks.jpg)
+
+`Layer.Mask` shows a layer only where its mask is lit, above `Phase` (0
+shows it all, 1 none). Two layers with one mask, one of them inverted,
+share the screen, each where the other is not:
+
+```go
+iris := scenekit.Mask{Shape: scenekit.MaskIris, Phase: 0.36, Soft: 0.015}
+inside := iris
+inside.Invert = true
+layers := []scenekit.Layer{
+	{Model: "halvorsen", Mask: &iris},   // outside the circle
+	{Model: "clifford", Mask: &inside, Fade: 0.001}, // inside it
+}
+```
+
+The hair of `Fade` on the second layer keeps the first the shown layer
+(`scene.ShownLayer` picks the least faded), so changing the first one's
+model starts the scene's transition rather than a crossfade of layers.
+
+The level is one pure function of the pixel, `scenemask.Uniforms.Level`
+in Go and `maskLevel` in GLSL, worked out in the same float32 steps.
+`pkg/scenemask`'s browser test draws every shape with WebGL 2 and reads
+it back against the Go level at every pixel: they agree within 0.002, the
+image to within 0.006 since a GPU weighs its linear samples coarsely.
+
+`scenes/masks` uses every shape, each distortion and three split screens.
+render draws a mask on the CPU from levels it works out once per mask, so
+a held split screen costs a smoothstep a pixel a frame. The whole scene,
+2323 frames at 1280 by 720, rendered in 8 minutes 25 seconds on a desktop
+CPU, 4.6 frames a second. In the player the mask is a shader pass: two
+Lorenz layers split by a mask drew 4.1 frames a second on an Intel HD
+4000 against 6.6 for the same two layers unmasked.
 
 ## scenekit's helpers
 
@@ -525,13 +612,18 @@ The binary carries player.wasm as it carries the page's wasm. CI builds it
 (`make sceneplayer`, part of `make wasms`) into the bundle a release
 binary embeds. A binary built without it says so, and how to build one.
 
-What the page does and the player does not:
+Where the player and the page differ:
 
-- The player shows one layer, the most visible, as the page does. render
-  blends them all, one rack each. Blending in the player is feasible
-  later: each layer needs a rack, its frame and a framebuffer, and the
-  rack's frame is already most of a frame's time, so two layers would
-  about halve the frame rate.
+- The player draws every layer as render does: one rack each, drawn into
+  a texture of its own and blended on the GPU by the layer's `Blend`,
+  `Fade` and `Mask`, then the effects and the transition. Every rack
+  hears the one sound the shown layer listens to. On an Intel HD 4000
+  in headless Brave, a Lorenz layer at a time drew 11.3 frames a second,
+  two 4.1 (6.6 without a mask), three 3.1 and four 0.5, with other work
+  running on the machine. Each rack's trail is most of a frame, so a
+  layer costs about what the first did. The page still shows one layer,
+  the most visible, and draws no layer mask, because it has one rack and
+  one picture pipeline shared with the rest of the page.
 - The `in` sound, the microphone or a stream a scene listens to, is left
   out, because a page that opens on a click should not ask for the
   microphone. A scene hears its own synth and track.
