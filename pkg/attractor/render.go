@@ -633,6 +633,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	now := float32(args[0].Float())
 	tdiff := now - tmark
 	tmark = now
+	scan.framesSet(tdiff) // how far a flow runs on this frame (scantrail_js.go)
 
 	// Debug frame timing
 	if debugEnabled && fstats.lastStart > 0 {

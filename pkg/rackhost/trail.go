@@ -3,17 +3,21 @@ package rackhost
 import (
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
-// trail is a flow integrated as the page integrates it: each frame a fresh
-// run of Trail points, continuing from where the last one ended, so the
-// figure is redrawn by the motion along it rather than shown once.
+// trail is a flow integrated as the page integrates it: the last Trail
+// points of its run, run on each frame from where the last frame ended, so
+// the figure is redrawn by the motion along it rather than shown once. It
+// runs on by Trail points a 60 Hz frame (attractor.TrailPace), so it moves
+// along the figure at the same speed at any frame rate.
 type trail struct {
 	key     string
 	intg    dynamics.Integrator // the one the run was started under
 	x, y, z float64
 	pts     [][3]float64
+	pace    attractor.TrailPace
 }
 
 // trailBudget is the most integration steps one frame does. The page's is
@@ -32,15 +36,16 @@ func speedSteps(logVal float64) (sub int, scale float64) {
 	return 1, speed
 }
 
-// advance runs the flow key on for n points of the trail at speed (the Speed
-// knob's setting). It reports false for a flow the rack cannot step, which
-// is drawn from its fixed trajectory instead.
-func (t *trail) advance(key string, n int, speed float64) bool {
-	return t.advanceIn(key, n, speed, trailBudget)
+// advance runs the flow key on, a trail n points long, at speed (the Speed
+// knob's setting), for a frame that stands for frames 60 Hz frames
+// (attractor.FramesElapsed). It reports false for a flow the rack cannot
+// step, which is drawn from its fixed trajectory instead.
+func (t *trail) advance(key string, n int, speed, frames float64) bool {
+	return t.advanceIn(key, n, speed, frames, trailBudget)
 }
 
 // advanceIn is advance within budget integration steps.
-func (t *trail) advanceIn(key string, n int, speed float64, budget int) bool {
+func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) bool {
 	dt, f, ok := dynamics.FlowFor(key)
 	if !ok || dt <= 0 {
 		return false
@@ -48,9 +53,11 @@ func (t *trail) advanceIn(key string, n int, speed float64, budget int) bool {
 	// A different integrator is, for a chaotic flow, a different trajectory:
 	// start it again, as the page does when the INTG cell is turned.
 	euler := dynamics.UsingEuler()
+	fresh := false
 	if key != t.key || t.intg != dynamics.CurrentIntegrator() {
 		t.key, t.intg = key, dynamics.CurrentIntegrator()
 		t.seed()
+		fresh = true
 	}
 	sub, scale := speedSteps(speed)
 	if n < 2 {
@@ -61,11 +68,22 @@ func (t *trail) advanceIn(key string, n int, speed float64, budget int) bool {
 	sub = max(min(sub, budget/n), 1)
 	n = min(n, budget/sub)
 	h := dt * scale
+	// A trail started again, or of another length, has no window to run on
+	// from: it is run a whole Trail.
+	run := n
+	if fresh || len(t.pts) != n {
+		t.pace.Reset()
+	} else {
+		// What a dropped frame catches up on beyond a Trail is in the budget
+		// too: past it the trail loses ground rather than hold the frame up.
+		run = min(t.pace.Points(n, frames), max(n, budget/sub))
+	}
 	if cap(t.pts) < n {
 		t.pts = make([][3]float64, n)
 	}
 	t.pts = t.pts[:n]
-	for i := range n {
+	from, skip := attractor.TrailSlide(t.pts, run)
+	for i := from - skip; i < n; i++ {
 		for range sub {
 			if euler {
 				dx, dy, dz := f(t.x, t.y, t.z)
@@ -79,7 +97,9 @@ func (t *trail) advanceIn(key string, n int, speed float64, budget int) bool {
 			// again, as the page reseeds, rather than draw a line to nowhere.
 			t.seed()
 		}
-		t.pts[i] = [3]float64{t.x, t.y, t.z}
+		if i >= 0 {
+			t.pts[i] = [3]float64{t.x, t.y, t.z}
+		}
 	}
 	return true
 }

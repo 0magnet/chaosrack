@@ -1,6 +1,9 @@
 package attractor
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestFrameScaleIsOneAtSixtyHertz(t *testing.T) {
 	if got := frameScale(1000.0 / 60.0); got < 0.999 || got > 1.001 {
@@ -30,6 +33,20 @@ func TestFrameScaleSurvivesAZeroOrBackwardDelta(t *testing.T) {
 	for _, d := range []float32{0, -1, -1e9} {
 		if got := frameScale(d); got != 1 {
 			t.Fatalf("frameScale(%v) = %v, want 1: a non-advancing clock must not stop or reverse the spin", d, got)
+		}
+	}
+}
+
+func TestFramesElapsedIsOneAtSixtyHertzAndClampsAResume(t *testing.T) {
+	if got := FramesElapsed(1000.0 / 60); math.Abs(got-1) > 1e-12 {
+		t.Errorf("a 60 Hz frame stands for %v frames, want 1", got)
+	}
+	if got := FramesElapsed(30000); got != frameCatchUpMax {
+		t.Errorf("a 30 s gap stands for %v frames, want the clamp's %v", got, frameCatchUpMax)
+	}
+	for _, ms := range []float64{0, -5, math.NaN()} {
+		if got := FramesElapsed(ms); got != 1 {
+			t.Errorf("FramesElapsed(%v) = %v, want 1", ms, got)
 		}
 	}
 }

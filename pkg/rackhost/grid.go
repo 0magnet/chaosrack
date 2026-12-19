@@ -374,7 +374,7 @@ func (gv *gridView) startFigures(key string, g gridSet, paused bool, run int, sp
 	for i := range gv.starts {
 		t := &gv.starts[i]
 		if !paused || len(t.pts) == 0 {
-			t.advanceIn(key, run, speed, trailBudget/g.n)
+			t.advanceIn(key, run, speed, 1, trailBudget/g.n) // a frame a frame, as the page's start sweep runs
 		}
 		out[i] = attractor.Figure{Kind: attractor.FigurePath, Points: append([][3]float64(nil), t.pts...)}
 		if dots {

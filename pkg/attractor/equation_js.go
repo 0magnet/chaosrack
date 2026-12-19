@@ -88,14 +88,12 @@ func (c *customEquation) generateCustom() {
 	}
 	dt := float64(c.dt) * float64(sim.speedScale)
 	stack := c.stack
-	vertices := sim.vertBuf[:sim.steps*4]
-	invN := float32(1) / float32(sim.steps-1)
 	if c.RK4() {
-		c.generateCustomRK4(pv, dt, vertices, invN)
+		c.generateCustomRK4(pv, dt)
 		return
 	}
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetInterpreted)
-	for i := range sim.steps {
+	for i := scan.begin(dynamics.CustomKey, sub, frameBudgetInterpreted); i < sim.steps; i++ {
 		for range sub {
 			vars := [5]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(c.w), c.t}
 			dx := c.expr[0].Eval(vars, pv[0], stack)
@@ -116,10 +114,9 @@ func (c *customEquation) generateCustom() {
 			c.t += dt
 			sim.checkDiverged()
 		}
-		j := i * 4
-		vertices[j], vertices[j+1], vertices[j+2], vertices[j+3] = sim.x, sim.y, sim.z, float32(i)*invN
+		scan.put(i, sim.x, sim.y, sim.z)
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, sim.steps)
+	scan.upload(gpu.drawMode)
 }
 
 // generateCustomRK4 is generateCustom's flow stepped with RK4, in float64:
@@ -127,7 +124,7 @@ func (c *customEquation) generateCustom() {
 // float32 state whenever something else (a drag, the Euler loop) has moved
 // it. A step evaluates the equations four times, so it gets a quarter of the
 // budget.
-func (c *customEquation) generateCustomRK4(pv [4][]float64, dt float64, vertices []float32, invN float32) {
+func (c *customEquation) generateCustomRK4(pv [4][]float64, dt float64) {
 	stack := c.stack
 	useW := c.useW && c.expr[3] != nil
 	eval := func(s [4]float64, t float64) [4]float64 {
@@ -151,7 +148,7 @@ func (c *customEquation) generateCustomRK4(pv [4][]float64, dt float64, vertices
 		s[0], s[1], s[2] = float64(sim.x), float64(sim.y), float64(sim.z)
 	}
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetInterpreted/4)
-	for i := range sim.steps {
+	for i := scan.begin(dynamics.CustomKey, sub, frameBudgetInterpreted/4); i < sim.steps; i++ {
 		for range sub {
 			k1 := eval(s, c.t)
 			k2 := eval(add(s, k1, dt/2), c.t+dt/2)
@@ -167,10 +164,9 @@ func (c *customEquation) generateCustomRK4(pv [4][]float64, dt float64, vertices
 			sim.checkDiverged() // a reseed puts both forms back at the start
 			s = [4]float64{sim.x64, sim.y64, sim.z64, float64(c.w)}
 		}
-		j := i * 4
-		vertices[j], vertices[j+1], vertices[j+2], vertices[j+3] = sim.x, sim.y, sim.z, float32(i)*invN
+		scan.put(i, sim.x, sim.y, sim.z)
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, sim.steps)
+	scan.upload(gpu.drawMode)
 }
 
 // surfaceSlices and surfaceRes are how finely a surface is drawn: planes

@@ -19,7 +19,7 @@ func (l *LissajousBeam) generateLissajou() {
 	} else {
 		l.Follow(false, nil)
 	}
-	l.Advance(sim.speedScale, sim.speedSteps)
+	l.Advance(sim.speedScale*float32(scan.frames), sim.speedSteps) // by time, as scanTrail runs a flow on
 	for i := range sim.steps {
 		j := i * 4
 		vertices[j], vertices[j+1], vertices[j+2] = l.At(i, sim.steps)

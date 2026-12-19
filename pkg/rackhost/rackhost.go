@@ -1213,7 +1213,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		case dense:
 			fig, o.Fit = dfig, dfit
 		default:
-			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, look.dots)
+			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 		}
 	}
 	if inLat {
@@ -1574,11 +1574,12 @@ func (s *scene) pose(key string, flat, running, auto bool, rate [3]float64, dt f
 	s.turned = false
 }
 
-// liveTrail is a flow's figure as it runs on, a fresh stretch of its trail
-// each frame, framed by its whole trajectory so the camera holds still while
-// it moves; with Display's Dots, its points unjoined. Called with s.mu held.
-func (s *scene) liveTrail(fig attractor.Figure, fit [][3]float64, key string, paused bool, run int, speed float64, dots bool) (attractor.Figure, [][3]float64) {
-	if (paused && s.trail.key == key && len(s.trail.pts) > 0) || (!paused && s.trail.advance(key, run, speed)) {
+// liveTrail is a flow's figure as it runs on, its trail run on for frames
+// 60 Hz frames (trail.advance), framed by its whole trajectory so the camera
+// holds still while it moves; with Display's Dots, its points unjoined.
+// Called with s.mu held.
+func (s *scene) liveTrail(fig attractor.Figure, fit [][3]float64, key string, paused bool, run int, speed, frames float64, dots bool) (attractor.Figure, [][3]float64) {
+	if (paused && s.trail.key == key && len(s.trail.pts) > 0) || (!paused && s.trail.advance(key, run, speed, frames)) {
 		fit = fig.Points
 		fig.Points = s.trail.pts
 	}

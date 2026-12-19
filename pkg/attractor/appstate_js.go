@@ -70,6 +70,7 @@ func (s *simulation) reseed() {
 	s.x64, s.y64, s.z64 = float64(s.x), float64(s.y), float64(s.z)
 	integ3DMode = ""    // force integrate3D to re-seed x64 from the IC
 	ring.invalidate()   // ring trail re-primes from the fresh state
+	scan.invalidate()   // and the scan trail runs a whole Trail from it
 	starts.invalidate() // a start sweep re-seeds from the fresh state
 	sect.invalidate()   // section scatter restarts from the fresh state
 	bif.invalidate()    // bifurcation re-sweeps (source params may have changed)

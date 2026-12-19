@@ -24,20 +24,34 @@ package attractor
 // shape besides: a time term ADDED to the step makes a late frame rotate
 // slightly further, where what is needed is the whole step MULTIPLIED.
 func frameScale(tdiffMs float32) float32 {
-	const nominalMs = 1000.0 / 60.0
-	// The first frame after a start, a resume, or a tab coming back from
-	// the background reports everything since the last one — seconds, not
-	// milliseconds. Honoring that would teleport the model a half turn.
-	// Past maxCatchUp the animation has already visibly stopped, so losing
-	// angle is the better failure: the model resumes from where it was
-	// rather than from somewhere else.
-	const maxCatchUp = 6.0 // 100 ms; below ~10 fps there is nothing to keep smooth
 	if tdiffMs <= 0 {
 		return 1
 	}
-	s := tdiffMs / nominalMs
-	if s > maxCatchUp {
-		return maxCatchUp
+	s := tdiffMs / frameNominalMs
+	if s > frameCatchUpMax {
+		return frameCatchUpMax
 	}
 	return s
+}
+
+// frameNominalMs is the 60 Hz frame the per-frame rates were dialed in
+// against.
+const frameNominalMs = 1000.0 / 60.0
+
+// frameCatchUpMax is the most frames one frame catches up on. The first
+// frame after a start, a resume, or a tab coming back from the background
+// reports everything since the last one — seconds, not milliseconds.
+// Honoring that would teleport the model a half turn. Past it the animation
+// has already visibly stopped, so losing angle is the better failure: the
+// model resumes from where it was rather than from somewhere else.
+const frameCatchUpMax = 6.0 // 100 ms; below ~10 fps there is nothing to keep smooth
+
+// FramesElapsed is how many 60 Hz frames a frame that took frameMs stands
+// for, as frameScale counts them: 1 for a frame that reports no time, and
+// at most frameCatchUpMax after a resume.
+func FramesElapsed(frameMs float64) float64 {
+	if !(frameMs > 0) {
+		return 1
+	}
+	return min(frameMs/frameNominalMs, frameCatchUpMax)
 }

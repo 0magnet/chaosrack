@@ -45,8 +45,6 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 		generateSwarm(dt, deriv)
 		return
 	}
-	vertices := sim.vertBuf[:sim.steps*4]
-	invN := float32(1) / float32(sim.steps-1)
 	d := dt * float64(sim.speedScale)
 	ic := dynamics.InitCondFor(run.selectedMode) // with the fallback the Euler loop reseeds to
 	// Seed the double-precision state from the initial condition when this
@@ -60,7 +58,7 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 	const lim = 1e4
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
 	euler := dynamics.UsingEuler()
-	for i := range sim.steps {
+	for i := scan.begin(run.selectedMode, sub, frameBudgetCompiled); i < sim.steps; i++ {
 		for range sub {
 			if euler {
 				dx, dy, dz := deriv(sim.x64, sim.y64, sim.z64)
@@ -81,11 +79,10 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 				sim.x64, sim.y64, sim.z64 = float64(ic[0]), float64(ic[1]), float64(ic[2])
 			}
 		}
-		j := i * 4
-		vertices[j], vertices[j+1], vertices[j+2], vertices[j+3] = float32(sim.x64), float32(sim.y64), float32(sim.z64), float32(i)*invN
+		scan.put(i, float32(sim.x64), float32(sim.y64), float32(sim.z64))
 	}
 	sim.x, sim.y, sim.z = float32(sim.x64), float32(sim.y64), float32(sim.z64)
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, sim.steps)
+	scan.upload(gpu.drawMode)
 }
 
 func generateSprottCase(idx int) {
@@ -182,11 +179,9 @@ func generateHyperRossler() {
 		sim.x, sim.y, sim.z, dynamics.HyperW = ic[0], ic[1], ic[2], dynamics.HyperW0
 		hyperRosslerWarmup() // also centers + fits the camera to the true extent
 	}
-	vertices := sim.vertBuf[:sim.steps*4]
-	invN := float32(1) / float32(sim.steps-1)
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
 	euler := dynamics.UsingEuler()
-	for i := range sim.steps {
+	for i := scan.begin(run.selectedMode, sub, frameBudgetCompiled); i < sim.steps; i++ {
 		dt := float64(dynamics.HyperDT * sim.speedScale)
 		for range sub {
 			if euler {
@@ -198,8 +193,7 @@ func generateHyperRossler() {
 			}
 			sim.checkDiverged()
 		}
-		j := i * 4
-		vertices[j], vertices[j+1], vertices[j+2], vertices[j+3] = sim.x*dynamics.HyperScale, sim.y*dynamics.HyperScale, sim.z*dynamics.HyperScale, float32(i)*invN
+		scan.put(i, sim.x*dynamics.HyperScale, sim.y*dynamics.HyperScale, sim.z*dynamics.HyperScale)
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, sim.steps)
+	scan.upload(gpu.drawMode)
 }

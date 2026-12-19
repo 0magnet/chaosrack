@@ -39,7 +39,7 @@ import (
 //     hyperrossler, custom — ring like everything else). Modes without a
 //     registered field (parametric, geometry) simply stay in scan mode.
 
-const ringPointsPerFrame = 120 // beam advance per frame at speed 1
+const ringPointsPerFrame = 120 // beam advance per 60 Hz frame at speed 1
 
 // ringTrail is the ring trail: the circular vertex buffer the TRAIL − (Display)
 // switch draws from.
@@ -52,7 +52,8 @@ type ringTrail struct {
 	dwellMean float32
 	y         float64
 	z         float64
-	w         float64 // hidden 4th state for 4D flows
+	w         float64   // hidden 4th state for 4D flows
+	pace      TrailPace // how far the beam runs on a frame
 
 	// Persistent scratch for segment uploads (sized to the largest segment seen).
 	segUint8 js.Value
@@ -90,7 +91,7 @@ func (r *ringTrail) tick(mode string) bool {
 	// (interpreted equation systems are ~10× the per-step cost). It steps
 	// with the scan's own integrator (sectAdvancer): stepping an RK4 mode
 	// with Euler is a different system, and some leave their attractor.
-	n := min(ringPointsPerFrame, sim.steps)
+	n := min(r.pace.Points(ringPointsPerFrame, scan.frames), sim.steps) // by time, as scanTrail runs on
 	budget := frameBudgetCompiled
 	if sys.Interpreted {
 		budget = frameBudgetInterpreted

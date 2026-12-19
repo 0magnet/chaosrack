@@ -226,3 +226,46 @@ func TestTheModelSpinsAtThePagesRate(t *testing.T) {
 		}
 	}
 }
+
+// The flow runs along its figure at the same speed at any frame rate: after
+// a second of frames at 30, 60 or 144 Hz the trail is the same Trail long
+// stretch of the same run, its head at the same point of the flow.
+func TestTheTrailRunsOnByTimeNotByFrame(t *testing.T) {
+	const n = 3000
+	second := func(hz float64) trail {
+		var tr trail
+		tr.advance("lorenz", n, 0, 1) // started, a whole Trail
+		for range int(hz) {
+			if !tr.advance("lorenz", n, 0, attractor.FramesElapsed(1000/hz)) {
+				t.Fatal("lorenz did not run")
+			}
+		}
+		return tr
+	}
+	at60 := second(60)
+	for _, hz := range []float64{30, 144} {
+		tr := second(hz)
+		if len(tr.pts) != n {
+			t.Errorf("at %v Hz the trail is %d points long, want %d", hz, len(tr.pts), n)
+		}
+		if tr.x != at60.x || tr.y != at60.y || tr.z != at60.z {
+			t.Errorf("after a second at %v Hz the head is at %.4f %.4f %.4f, at 60 Hz %.4f %.4f %.4f",
+				hz, tr.x, tr.y, tr.z, at60.x, at60.y, at60.z)
+		}
+		if tr.pts[0] != at60.pts[0] {
+			t.Errorf("after a second at %v Hz the trail's tail is at %v, at 60 Hz %v", hz, tr.pts[0], at60.pts[0])
+		}
+	}
+}
+
+// A dropped frame catches up no further than the budget allows.
+func TestADroppedFrameStaysInTheBudget(t *testing.T) {
+	var a, b trail
+	a.advanceIn("lorenz", 1000, 0, 1, 2000)
+	b.advanceIn("lorenz", 1000, 0, 1, 2000)
+	a.advanceIn("lorenz", 1000, 0, 6, 2000) // six frames' run, cut to the budget's two
+	b.advanceIn("lorenz", 1000, 0, 2, 2000)
+	if a.x != b.x || a.y != b.y || a.z != b.z {
+		t.Errorf("a dropped frame ran past the budget: head %.4f %.4f %.4f, budget's %.4f %.4f %.4f", a.x, a.y, a.z, b.x, b.y, b.z)
+	}
+}

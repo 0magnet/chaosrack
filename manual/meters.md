@@ -229,8 +229,8 @@ Like MODEL this is the issuing cost, not the rasterizing one — a canvas stroke
 
 <!-- key: tbc-sw-cell -->
 TBC — timebase correction.
-On, the model turns at its rate per SECOND: each frame advances it by however long that frame took, so a late frame is a longer step and a faster display the same speed.
-Off, every frame advances it the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it more than twice as fast as a 60 Hz one.
+On, the model turns at its rate per SECOND, and a flow runs along its figure at its rate per second: each frame advances them by however long that frame took, so a late frame is a longer step and a faster display the same speed. The trail stays its Trail long either way.
+Off, every frame advances them the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it and runs the flow more than twice as fast as a 60 Hz one.
 On is the steady angular velocity;
 off is every frame advanced alike, which is what to compare frames by.
 

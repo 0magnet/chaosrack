@@ -24,10 +24,8 @@ func generateClassic(mode string) {
 			return
 		}
 	}
-	vertices := sim.vertBuf[:sim.steps*4]
-	invN := float32(1) / float32(sim.steps-1)
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
-	for i := range sim.steps {
+	for i := scan.begin(mode, sub, frameBudgetCompiled); i < sim.steps; i++ {
 		dt := *dtp * sim.speedScale
 		for range sub {
 			dx, dy, dz := deriv(sim.x, sim.y, sim.z)
@@ -36,8 +34,7 @@ func generateClassic(mode string) {
 				sim.reseed()
 			}
 		}
-		j := i * 4
-		vertices[j], vertices[j+1], vertices[j+2], vertices[j+3] = sim.x, sim.y, sim.z, float32(i)*invN
+		scan.put(i, sim.x, sim.y, sim.z)
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, sim.steps)
+	scan.upload(gpu.drawMode)
 }
