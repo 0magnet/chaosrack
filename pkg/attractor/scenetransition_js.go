@@ -13,12 +13,14 @@ package attractor
 // them, so it gives up the picture as it was seen.
 
 import (
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
 
 // The texture units the transition reads from. They are the effects'
@@ -26,6 +28,9 @@ import (
 const (
 	sceneTransitionOldUnit = sceneFXSceneUnit
 	sceneTransitionNewUnit = sceneFXFrameUnit
+	// The slit scan's columns and a mask's image.
+	sceneTransitionScanUnit  = sceneFXGlowUnit
+	sceneTransitionImageUnit = 7
 )
 
 // sceneTransitionPass is the transition playing in the page and what it
@@ -34,8 +39,13 @@ type sceneTransitionPass struct {
 	ready          bool
 	prog           sceneFXProgram
 	oldTex, newTex js.Value
-	held           bool // oldTex holds the picture from before the switch
-	step           scene.TransitionStep
+	// scanTex holds the slit scan's columns, scanned of them from the
+	// left, and imageTex the mask image imageOf was uploaded from.
+	scanTex, imageTex js.Value
+	scanned           int
+	imageOf           *scenemask.Image
+	held              bool // oldTex holds the picture from before the switch
+	step              scene.TransitionStep
 	// startAt is the audio context time a timed transition started at,
 	// and playlist says it is a playlist's crossfade.
 	playlist bool
@@ -49,8 +59,8 @@ func (p *sceneTransitionPass) init() {
 		return
 	}
 	sceneFX.init()
-	p.prog = newSceneFXProgram(sceneFX.quad, linedraw.TransitionFragment, "uOld", "uNew", "uKind", "uMix", "uColor", "uZoom", "uRes", "uDir", "uEdge", "uSoft")
-	p.oldTex, p.newTex = newClampedTexture(), newClampedTexture()
+	p.prog = newSceneFXProgram(sceneFX.quad, linedraw.TransitionFragment, append(slices.Clone(linedraw.TransitionSamplers), linedraw.TransitionUniformNames...)...)
+	p.oldTex, p.newTex, p.scanTex, p.imageTex = newClampedTexture(), newClampedTexture(), newClampedTexture(), newClampedTexture()
 	p.ready = true
 }
 
@@ -99,6 +109,11 @@ func (p *sceneTransitionPass) begin(step scene.TransitionStep, at float64, playl
 	p.init()
 	p.copyCanvas(sceneTransitionOldUnit, p.oldTex)
 	p.held, p.step, p.startAt, p.playlist = true, step, at, playlist
+	p.scanned = 0
+	gl := glctx.GL
+	bindTexture(sceneTransitionScanUnit, p.scanTex)
+	gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, gpu.width, gpu.height, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, nil)
+	gl.Call("activeTexture", glctx.Types.Texture0)
 }
 
 // stop ends the transition playing.
@@ -157,10 +172,48 @@ func (p *sceneTransitionPass) draw(now float64) {
 	gl.Call("uniform2f", p.prog.u["uDir"], u.Dir[0], u.Dir[1])
 	gl.Call("uniform1f", p.prog.u["uEdge"], u.Edge)
 	gl.Call("uniform1f", p.prog.u["uSoft"], u.Soft)
+	gl.Call("uniform1f", p.prog.u["uBlock"], u.Block)
+	gl.Call("uniform1f", p.prog.u["uAmp"], u.Amp)
+	gl.Call("uniform1f", p.prog.u["uWave"], u.Wave)
+	gl.Call("uniform1f", p.prog.u["uPhase"], u.Phase)
+	gl.Call("uniform1i", p.prog.u["uStep"], u.Step)
+	gl.Call("uniform1i", p.prog.u["uScan"], sceneTransitionScanUnit)
+	gl.Call("uniform1i", p.prog.u["uMaskImage"], sceneTransitionImageUnit)
+	u.Mask.Set(scenemask.UniformSetter{
+		Int:    func(name string, v int32) { gl.Call("uniform1i", p.prog.u[name], v) },
+		Float:  func(name string, v float32) { gl.Call("uniform1f", p.prog.u[name], v) },
+		Float2: func(name string, a, b float32) { gl.Call("uniform2f", p.prog.u[name], a, b) },
+	}, u.MaskThreshold)
+	p.extrasBind(u, step.MaskImage)
 	sceneFX.quadDraw()
 	gl.Call("viewport", viewport.Index(0), viewport.Index(1), viewport.Index(2), viewport.Index(3))
 	if blending {
 		gl.Call("enable", glctx.Types.Blend)
+	}
+	gl.Call("activeTexture", glctx.Types.Texture0)
+}
+
+// extrasBind binds what a slit scan and a mask read: the columns the slit
+// passed since the last frame copied from the canvas into the scan, and
+// img, an image mask's picture, uploaded when it changes.
+func (p *sceneTransitionPass) extrasBind(u linedraw.TransitionUniforms, img *scenemask.Image) {
+	gl := glctx.GL
+	if u.Kind == linedraw.TransitionKindSlitscan {
+		upTo := min(int(float64(u.Edge)+0.5), gpu.width)
+		if upTo > p.scanned {
+			fb := gl.Call("getParameter", gl.Get("FRAMEBUFFER_BINDING"))
+			gl.Call("bindFramebuffer", glctx.Types.Framebuffer, nil)
+			bindTexture(sceneTransitionScanUnit, p.scanTex)
+			gl.Call("copyTexSubImage2D", glctx.Types.Texture2D, 0, p.scanned, 0, p.scanned, 0, upTo-p.scanned, gpu.height)
+			gl.Call("bindFramebuffer", glctx.Types.Framebuffer, fb)
+			p.scanned = upTo
+		}
+	}
+	bindTexture(sceneTransitionScanUnit, p.scanTex)
+	bindTexture(sceneTransitionImageUnit, p.imageTex)
+	if img != nil && img != p.imageOf {
+		p.imageOf = img
+		gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, img.W, img.H, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, glctx.SliceToTypedArray(img.RGBA()))
 	}
 	gl.Call("activeTexture", glctx.Types.Texture0)
 }

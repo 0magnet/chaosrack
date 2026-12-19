@@ -71,6 +71,9 @@ type scenePlayer struct {
 	keys     *sceneKeys        // the key editor, when it is open
 	fx       *scenekit.Effects // the effects the scene last asked for, drawn by sceneFX
 	trans    scene.TransitionTracker
+	// images are the mask images of imagesOf, the scene they came from.
+	images   *scene.MaskImages
+	imagesOf *scene.Conductor
 	// fadeIn and fadeOut are the context times the scene's crossfades in a
 	// playlist start at: -Inf and +Inf outside one.
 	fadeIn, fadeOut float64
@@ -447,6 +450,18 @@ func (s *scenePlayer) showMoment(q sceneMoment) {
 	out, step, err := s.trans.Next(q.in, q.out)
 	if err != nil {
 		s.say(err.Error())
+	}
+	if step.Kind == scenekit.TransitionMask && step.Mask.Shape == scenekit.MaskImage {
+		if s.images == nil || s.imagesOf != s.cond {
+			cond := s.cond
+			s.images = scene.MaskImagesNew(func(name string) ([]byte, error) { return cond.Asset(context.Background(), name) })
+			s.imagesOf = cond
+		}
+		img, err := s.images.Image(step.Mask.Image)
+		if err != nil {
+			s.say(err.Error())
+		}
+		step.MaskImage = img
 	}
 	sceneTransition.follow(step, q.at)
 	s.show(out)
