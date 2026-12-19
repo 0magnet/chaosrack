@@ -20,6 +20,7 @@ import (
 
 	"github.com/0magnet/progterm/glterm"
 
+	"github.com/0magnet/chaosrack/pkg/framegl"
 	"github.com/0magnet/chaosrack/pkg/framestats"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
@@ -51,7 +52,7 @@ type Rack struct {
 	// The GL side, under glMu: what Present and Frame share.
 	glMu       sync.Mutex
 	gl         GL
-	draw       *drawer
+	draw       *framegl.Drawer
 	panelNew   bool
 	scene      *sceneframe.Frame
 	sceneNew   bool
@@ -227,7 +228,7 @@ func (r *Rack) sceneSet(f *sceneframe.Frame) {
 	r.glMu.Lock()
 	r.scene, r.sceneNew = f, true
 	if f != nil && f.Image == nil && r.draw != nil {
-		r.draw.passes.persistQ.add(f)
+		r.draw.PersistAdd(f)
 	}
 	r.glMu.Unlock()
 }
@@ -250,7 +251,7 @@ func (r *Rack) Frame() bool {
 		return false
 	}
 	began := time.Now()
-	r.draw.compose(size, pane, r.scene, r.sceneNew)
+	r.draw.Compose(size, pane, r.scene, r.sceneNew)
 	if r.sceneNew && r.scene != nil {
 		r.modelFrames.Frame(began)
 	}
@@ -304,13 +305,13 @@ func (s *surface) Present(img *image.RGBA, changed []image.Rectangle) {
 	r.glMu.Lock()
 	defer r.glMu.Unlock()
 	if r.draw == nil {
-		d, err := drawerNew(r.gl)
+		d, err := framegl.DrawerNew(r.gl)
 		if err != nil {
 			return
 		}
 		r.draw = d
 	}
-	r.draw.panelUpload(img, changed)
+	r.draw.PanelUpload(img, changed)
 	r.panelNew = true
 }
 

@@ -49,14 +49,14 @@ missing and the file reaches the DOM.
 |---|---|---|
 | The rack: models, sound, controls, the model's lines for the GPU | pkg/rackhost, with pkg/attractor's pure Go half | none |
 | The panel, knobs and displays drawn into an image, input to controls | pkg/rackcanvas (its Run loop on a Surface), pkg/controlsurface, pkg/panelatlas | none |
-| The canvas: the panel's image as a texture, the model's lines over its pane, settings, audio in and out | pkg/canvasrack | none |
+| The canvas: the panel's image as a texture, the model's lines over its pane, settings, audio in and out | pkg/canvasrack, drawing with pkg/framegl | none |
 | The binding | pkg/canvasweb | the canvas, WebGL 2, pointer, wheel and key events on the canvas, requestAnimationFrame, localStorage, one audio function in and one out |
 | The command | cmd/chaosrack-canvas | none |
 
 pkg/canvasrack asks a front end for five things, and these are the whole of
 what a port supplies.
 
-- `canvasrack.GL`: pkg/linedraw's GL interface (programs, uniforms,
+- `canvasrack.GL` (pkg/framegl's GL): pkg/linedraw's GL interface (programs, uniforms,
   buffers, vertex arrays, textures, draws) and `Viewport`, `Clear`,
   `TextureAlloc`, `TextureSubUpload`, `FramebufferNew`, `FramebufferBind`
   and `Uniform2f`. All of it is WebGL 2.

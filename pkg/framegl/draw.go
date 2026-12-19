@@ -1,4 +1,4 @@
-package canvasrack
+package framegl
 
 import (
 	"fmt"
@@ -93,31 +93,33 @@ void main() {
 }
 `
 
-// drawProgram is a linked program and its uniforms by name.
-type drawProgram struct {
-	prog any
-	u    map[string]any
+// Program is a linked program and its uniforms by name.
+type Program struct {
+	Prog     any
+	Uniforms map[string]any
 }
 
-// drawer holds the GL objects the canvas is drawn with.
-type drawer struct {
+// Drawer holds the GL objects the canvas is drawn with.
+type Drawer struct {
 	gl                     GL
-	panel, picture, lines  drawProgram
+	panel, picture, lines  Program
 	panelTex, pictureTex   any
 	panelSize, pictureSize image.Point
 	emptyArray, linesArray any
 	linesBuf               any
 	staging                []byte
 	passes                 framePasses
+	// target is the framebuffer Compose draws into, nil for the canvas.
+	target any
 }
 
-// drawerNew compiles the programs.
-func drawerNew(gl GL) (*drawer, error) {
-	d := &drawer{gl: gl}
+// DrawerNew compiles the programs.
+func DrawerNew(gl GL) (*Drawer, error) {
+	d := &Drawer{gl: gl}
 	var err error
-	link := func(dst *drawProgram, vertex, fragment string, samplers []string, uniforms ...string) {
+	link := func(dst *Program, vertex, fragment string, samplers []string, uniforms ...string) {
 		if err == nil {
-			*dst, err = programNew(gl, vertex, fragment, samplers, uniforms)
+			*dst, err = ProgramNew(gl, vertex, fragment, samplers, uniforms)
 		}
 	}
 	link(&d.panel, linedraw.FrameVertex, panelFragment, []string{"uPanel"}, "uSize")
@@ -140,12 +142,12 @@ func drawerNew(gl GL) (*drawer, error) {
 	return d, nil
 }
 
-// programNew links vertex and fragment, gives its samplers texture units
+// ProgramNew links vertex and fragment, gives its samplers texture units
 // 0 up in order, and looks up its uniforms.
-func programNew(gl GL, vertex, fragment string, samplers, uniforms []string) (drawProgram, error) {
+func ProgramNew(gl GL, vertex, fragment string, samplers, uniforms []string) (Program, error) {
 	p, log, ok := gl.ProgramNew(vertex, fragment)
 	if !ok {
-		return drawProgram{}, fmt.Errorf("canvasrack: a program did not build: %s", log)
+		return Program{}, fmt.Errorf("framegl: a program did not build: %s", log)
 	}
 	gl.ProgramUse(p)
 	for unit, name := range samplers {
@@ -159,12 +161,12 @@ func programNew(gl GL, vertex, fragment string, samplers, uniforms []string) (dr
 			u[name] = loc
 		}
 	}
-	return drawProgram{prog: p, u: u}, nil
+	return Program{Prog: p, Uniforms: u}, nil
 }
 
-// panelUpload copies changed of img to the panel's texture, or all of it
+// PanelUpload copies changed of img to the panel's texture, or all of it
 // when changed is nil or img is a new size.
-func (d *drawer) panelUpload(img *image.RGBA, changed []image.Rectangle) {
+func (d *Drawer) PanelUpload(img *image.RGBA, changed []image.Rectangle) {
 	b := img.Bounds()
 	if b.Size() != d.panelSize {
 		d.panelSize = b.Size()
@@ -185,7 +187,7 @@ func (d *drawer) panelUpload(img *image.RGBA, changed []image.Rectangle) {
 
 // rowsPacked is the pixels of img in c, one row straight after another:
 // img's own memory when c is as wide as img, else a copy.
-func (d *drawer) rowsPacked(img *image.RGBA, c image.Rectangle) []byte {
+func (d *Drawer) rowsPacked(img *image.RGBA, c image.Rectangle) []byte {
 	row := 4 * c.Dx()
 	o := img.PixOffset(c.Min.X, c.Min.Y)
 	if row == img.Stride {
@@ -200,21 +202,21 @@ func (d *drawer) rowsPacked(img *image.RGBA, c image.Rectangle) []byte {
 	return px
 }
 
-// compose draws the canvas, size device pixels: the panel, then the model
+// Compose draws the canvas, size device pixels: the panel, then the model
 // over its pane. fresh says f was not drawn before: the frame's passes
 // (frame.go) take a step for it, and show an old one as it was.
-func (d *drawer) compose(size image.Point, pane image.Rectangle, f *sceneframe.Frame, fresh bool) {
+func (d *Drawer) Compose(size image.Point, pane image.Rectangle, f *sceneframe.Frame, fresh bool) {
 	g := d.gl
-	g.FramebufferBind(nil)
+	g.FramebufferBind(d.target)
 	g.BlendAdd(false)
 	g.Viewport(0, 0, size.X, size.Y)
 	g.Clear(0, 0, 0, 1)
 	if d.panelSize == size {
-		g.ProgramUse(d.panel.prog)
-		g.Uniform3f(d.panel.u["uSize"], float32(size.X), float32(size.Y), 0)
+		g.ProgramUse(d.panel.Prog)
+		g.Uniform3f(d.panel.Uniforms["uSize"], float32(size.X), float32(size.Y), 0)
 		g.TextureBind(0, d.panelTex)
 		g.VertexArrayBind(d.emptyArray)
-		g.DrawArrays(glTriangles, 0, 3)
+		g.DrawArrays(Triangles, 0, 3)
 	}
 	defer g.VertexArrayBind(nil)
 	if f == nil || pane.Empty() {
@@ -243,20 +245,20 @@ func (d *drawer) compose(size image.Point, pane image.Rectangle, f *sceneframe.F
 	g.Viewport(0, 0, size.X, size.Y)
 }
 
-// glTriangles is gl.TRIANGLES, which linedraw.Mode does not name.
-const glTriangles linedraw.Mode = 0x0004
+// Triangles is gl.TRIANGLES, which linedraw.Mode does not name.
+const Triangles linedraw.Mode = 0x0004
 
 // linesDraw draws l's segments and points into the bound viewport, size
 // pixels: one pixel lines as they are, wider ones as triangles, row 0 at
 // the top for flip 1 and at the bottom for -1.
-func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8, flip float32) {
+func (d *Drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8, flip float32) {
 	g := d.gl
 	const n = rasterview.LinesVertex
-	g.ProgramUse(d.lines.prog)
+	g.ProgramUse(d.lines.Prog)
 	g.VertexArrayBind(d.linesArray)
 	width := float32(max(l.Width, 1))
-	g.Uniform3f(d.lines.u["uSize"], float32(size.X), float32(size.Y), width)
-	g.Uniform1f(d.lines.u["uFlip"], flip)
+	g.Uniform3f(d.lines.Uniforms["uSize"], float32(size.X), float32(size.Y), width)
+	g.Uniform1f(d.lines.Uniforms["uFlip"], flip)
 	if back != [3]uint8{} {
 		// The cell's ground, as two triangles over it.
 		w, h := float32(size.X), float32(size.Y)
@@ -267,7 +269,7 @@ func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8,
 		})
 		g.AttribFloats(0, 2, n, 0)
 		g.AttribFloats(1, 3, n, 2)
-		g.DrawArrays(glTriangles, 0, 6)
+		g.DrawArrays(Triangles, 0, 6)
 	}
 	if len(l.Segments) >= 2*n {
 		if width <= 1 {
@@ -280,7 +282,7 @@ func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8,
 			g.ArrayData(d.linesBuf, tri)
 			g.AttribFloats(0, 2, n, 0)
 			g.AttribFloats(1, 3, n, 2)
-			g.DrawArrays(glTriangles, 0, len(tri)/n)
+			g.DrawArrays(Triangles, 0, len(tri)/n)
 		}
 	}
 	if len(l.Points) >= n {
@@ -292,7 +294,7 @@ func (d *drawer) linesDraw(l *rasterview.Lines, size image.Point, back [3]uint8,
 }
 
 // pictureDraw stretches the frame's CPU picture over the pane.
-func (d *drawer) pictureDraw(size image.Point, pane image.Rectangle, f *sceneframe.Frame) {
+func (d *Drawer) pictureDraw(size image.Point, pane image.Rectangle, f *sceneframe.Frame) {
 	g, m := d.gl, f.Image
 	if m.W <= 0 || m.H <= 0 || len(m.Px) < 3*m.W*m.H {
 		return
@@ -308,10 +310,23 @@ func (d *drawer) pictureDraw(size image.Point, pane image.Rectangle, f *scenefra
 	}
 	g.TextureSubUpload(d.pictureTex, 0, 0, m.W, m.H, px)
 	g.Viewport(pane.Min.X, size.Y-pane.Max.Y, pane.Dx(), pane.Dy())
-	g.ProgramUse(d.picture.prog)
-	g.Uniform3f(d.picture.u["uSize"], float32(pane.Dx()), float32(pane.Dy()), 0)
+	g.ProgramUse(d.picture.Prog)
+	g.Uniform3f(d.picture.Uniforms["uSize"], float32(pane.Dx()), float32(pane.Dy()), 0)
 	g.TextureBind(0, d.pictureTex)
 	g.VertexArrayBind(d.emptyArray)
-	g.DrawArrays(glTriangles, 0, 3)
+	g.DrawArrays(Triangles, 0, 3)
 	g.Viewport(0, 0, size.X, size.Y)
+}
+
+// TargetSet has Compose draw into framebuffer fb, a texture the size it is
+// given, or onto the canvas for nil.
+func (d *Drawer) TargetSet(fb any) { d.target = fb }
+
+// PersistAdd keeps f's model persistence for the next frame drawn with
+// passes: a frame the rack made and Compose never drew still adds its
+// lines.
+func (d *Drawer) PersistAdd(f *sceneframe.Frame) {
+	if f != nil && f.Image == nil {
+		d.passes.persistQ.add(f)
+	}
 }
