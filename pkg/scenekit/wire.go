@@ -220,6 +220,9 @@ type Transition struct {
 	// of four. Until then the host keeps drawing the layers from before
 	// it. 0, or a tempo of 0, changes at once.
 	Beats float64 `json:"beats,omitempty"`
+	// Mask is the shape TransitionMask reveals the new picture by: where
+	// its level is lowest first. Its Phase is swept from 0 to 1.
+	Mask *Mask `json:"mask,omitempty"`
 }
 
 // TransitionSecondsDefault is how long a Transition lasts that does not
@@ -241,6 +244,79 @@ const (
 	// old value to its new one, eased, for one model. Between two models
 	// it dissolves.
 	TransitionMorph = "morph"
+	// TransitionMask reveals the new picture through Transition.Mask, a
+	// luma wipe: each pixel switches when the swept threshold passes its
+	// level.
+	TransitionMask = "mask"
+	// TransitionPixelate grows the old picture into blocks, swaps to the
+	// new one at the coarsest and shrinks the blocks away.
+	TransitionPixelate = "pixelate"
+	// TransitionRipple ripples both pictures outward from the center while
+	// one dissolves into the other.
+	TransitionRipple = "ripple"
+	// TransitionGlitch splits the colors and slides bands of the picture
+	// sideways, each band flipping to the new picture at its own moment.
+	TransitionGlitch = "glitch"
+	// TransitionSlitscan sweeps a slit from left to right that freezes each
+	// column of the new picture as it passes, so its motion is smeared
+	// across the frame, then lets the columns run again.
+	TransitionSlitscan = "slitscan"
+)
+
+// Mask is a grayscale shape over the frame, a level from 0 to 1 at each
+// pixel, as a luma wipe uses one (SMPTE 258M's wipe families). A layer's
+// mask shows the layer where the level is above Phase, so two layers with
+// one mask, one Inverted, share the screen. A transition's mask reveals
+// the new picture where the level is below the threshold it sweeps.
+type Mask struct {
+	// Shape is one of the Mask shapes below.
+	Shape string `json:"shape"`
+	// Count is how many of the shape's parts there are: bars, checker and
+	// matrix cells across, polygon sides, star points, clock sectors,
+	// spiral turns, hex cells across, or the noise's features across.
+	// Each shape has a default for 0.
+	Count int `json:"count,omitempty"`
+	// Angle turns the shape, in radians.
+	Angle float64 `json:"angle,omitempty"`
+	// Soft is how soft the edge is, in level units, MaskSoftDefault when
+	// 0. A value below 0 is a hard edge.
+	Soft float64 `json:"soft,omitempty"`
+	// Phase is where a layer's mask cuts, 0 showing all of the layer and
+	// 1 none. A transition sweeps it and ignores this.
+	Phase float64 `json:"phase,omitempty"`
+	// Invert turns the level over, so what showed last shows first.
+	Invert bool `json:"invert,omitempty"`
+	// Center moves the middle of the shape from the frame's center, in
+	// shares of the frame's width and height.
+	Center [2]float64 `json:"center,omitempty"`
+	// Seed picks the noise and the hex cells' order.
+	Seed int `json:"seed,omitempty"`
+	// Image names a grayscale PNG among the scene's Assets, stretched over
+	// the frame, its luma the level, for MaskImage.
+	Image string `json:"image,omitempty"`
+}
+
+// MaskSoftDefault is how soft a mask's edge is when it does not say.
+const MaskSoftDefault = 0.03
+
+// The shapes a Mask may be.
+const (
+	MaskBars         = "bars"          // Count bars across, each wiped at once: venetian blinds
+	MaskBarnDoor     = "barndoor"      // two doors opening from a line through the middle
+	MaskChecker      = "checker"       // a checkerboard Count cells across, half the cells first
+	MaskMatrixZigzag = "matrix-zigzag" // Count cells across, row by row, each row turning back
+	MaskMatrixSpiral = "matrix-spiral" // Count cells across, from the corner round to the middle
+	MaskIris         = "iris"          // a circle
+	MaskDiamond      = "diamond"       // a square on its point
+	MaskStar         = "star"          // a star of Count points, 5 by default
+	MaskPolygon      = "polygon"       // a regular polygon of Count sides, 6 by default
+	MaskClock        = "clock"         // Count hands sweeping round from the top
+	MaskFan          = "fan"           // Count sectors, each opening both ways from its middle
+	MaskSpiral       = "spiral"        // a spiral of Count turns from the middle out
+	MaskHex          = "hex"           // hexagonal cells Count across, in an order by Seed
+	MaskNoise        = "noise"         // smooth noise by Seed, Count features across
+	MaskRadial       = "radial"        // a soft radial gradient, quick at the middle
+	MaskImage        = "image"         // the luma of Image
 )
 
 // Effects work on the blended frame, in the order of the fields.
@@ -302,6 +378,9 @@ type Layer struct {
 	// control's own range: a switch at 0 or 1, a long at its value, a point
 	// as NAME.x and NAME.y, a color as NAME.r, NAME.g, NAME.b and NAME.a.
 	ShaderSet map[string]float64 `json:"shader_set,omitempty"`
+	// Mask shows the layer only where the mask is lit, so layers with
+	// masks that fit together share the screen. Nil shows all of it.
+	Mask *Mask `json:"mask,omitempty"`
 }
 
 // Blends a layer may name.
