@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -44,6 +45,35 @@ type gridView struct {
 	// begin at, -1 with none placed (placeSweptMarks).
 	marked string
 	markAt int
+	// offset is how far the drift has carried the sheet, in spans, and
+	// driftAt when it was last moved on (gridDrift).
+	offset  float32
+	driftAt time.Time
+	// press is a press on the scene that has not yet moved, and clicked the
+	// last click on a cell and when, for a second to make a double click
+	// (gridPress).
+	press   gridPress
+	clicked gridLastClick
+	// back is the controls a press on a cell changed, as they were before,
+	// newest last, for BACK to put back (gridBack).
+	back []map[string]string
+	// offline is a render's rack, whose every frame is a recording.
+	offline bool
+}
+
+// gridPress is a press on the scene, and whether it has moved off the
+// point it began at: a click is a press that has not.
+type gridPress struct {
+	x, y  float64
+	held  bool
+	moved bool
+}
+
+// gridLastClick is the last click, on cell at, for a second there to make a
+// double click.
+type gridLastClick struct {
+	cell int
+	at   time.Time
 }
 
 // cellKnobs are the knobs a cell has of its own once the cells are unlinked:
@@ -58,25 +88,57 @@ type gridSet struct {
 	across, down  string // what each sweep varies, "" for nothing
 	lo, hi        float32
 	focus         int
+	// cols is how many cells there are across, for the frame's shape.
+	cols int
+	// sweep is the whole sweep, for a cell's place and label in it.
+	sweep attractor.GridSweep
+	// labels shows each cell's values on the scene, and labelsRec in a
+	// recording too.
+	labels, labelsRec bool
 }
 
-// gridNow is the Grid's settings now. Called with r.mu held.
-func (r *Rack) gridNow() gridSet {
+// gridNow is the Grid's settings now, for a w by h frame. Called with r.mu
+// held.
+func (r *Rack) gridNow(w, h int) gridSet {
 	g := gridSet{
-		n:       attractor.GridCount(float32(r.number("view-n"))),
-		overlay: r.value("grid-ovl") == "1",
-		link:    r.value("link-sw") != "0",
-		lo:      float32(r.number("sweep-lo")),
-		hi:      float32(r.number("sweep-hi")),
-		focus:   r.grid.focus,
+		n:         attractor.GridCount(float32(r.number("view-n"))),
+		overlay:   r.value("grid-ovl") == "1",
+		link:      r.value("link-sw") != "0",
+		lo:        float32(r.number("sweep-lo")),
+		hi:        float32(r.number("sweep-hi")),
+		focus:     r.grid.focus,
+		labels:    r.value("grid-lbl") != "0",
+		labelsRec: r.value("grid-lbl-rec") == "1",
 	}
+	g.cols, _ = attractor.GridShapeFor(g.n, h > w)
 	g.across, g.down = r.sweepTarget("sweep-p"), r.sweepTarget("sweep2-p")
 	if g.down == g.across {
 		// Rows and columns of the same thing say nothing a strip does not:
 		// the down axis yields.
 		g.down = ""
 	}
+	g.sweep = attractor.GridSweep{
+		Model: r.grid.model, Across: g.across, Down: g.down, Lo: g.lo, Hi: g.hi,
+		Log: r.value("grid-log") == "1", Offset: r.grid.offset,
+	}
 	return g
+}
+
+// cellT is where cell i sits on each axis, as a fraction of its target's
+// range.
+func (g gridSet) cellT(i int) (across, down float32) { return g.sweep.CellT(i, g.n, g.cols) }
+
+// gridDrift moves the drift on to now, at DRIFT spans a second; still, it
+// stays where it was left. Called with r.mu held.
+func (r *Rack) gridDrift() {
+	now := r.sound.now()
+	rate := float32(r.number("sweep-drift"))
+	gv := &r.grid
+	if !gv.driftAt.IsZero() && rate != 0 && attractor.GridCount(float32(r.number("view-n"))) > 1 {
+		dt := float32(min(now.Sub(gv.driftAt).Seconds(), 0.25)) // a stall does not jump the sheet
+		gv.offset = attractor.SweepDriftStep(gv.offset, rate, dt)
+	}
+	gv.driftAt = now
 }
 
 // sweepTarget is what sweep dial id is on. Called with r.mu held.
@@ -213,12 +275,12 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 			p.sound = [3][]float32{r.color.w, r.color.l, r.color.r}
 		}
 		r.cellOver = nil
-		across, down := attractor.SweepAxisFracs(i, g.n, g.down != "")
+		across, down := g.cellT(i)
 		for _, ax := range [...]struct {
 			id string
 			t  float32
 		}{{g.across, across}, {g.down, down}} {
-			t := g.lo + (g.hi-g.lo)*ax.t
+			t := ax.t
 			switch ax.id {
 			case attractor.SweepSrc:
 				p.src = attractor.SweepPick(attractor.SweepColorSources, t)
@@ -249,14 +311,13 @@ func (r *Rack) cellValues(key string, i int, g gridSet) map[string]float64 {
 			}
 		}
 	}
-	across, down := attractor.SweepAxisFracs(i, g.n, g.down != "")
+	across, down := g.cellT(i)
 	for _, ax := range [...]struct {
 		id string
 		t  float32
 	}{{g.across, across}, {g.down, down}} {
-		if lo, hi, ok := attractor.SweepRange(key, ax.id); ok {
-			t := g.lo + (g.hi-g.lo)*ax.t
-			over[ax.id] = float64(lo + (hi-lo)*t)
+		if v, ok := attractor.SweepValue(key, ax.id, ax.t, g.sweep.Log); ok {
+			over[ax.id] = float64(v)
 		}
 	}
 	return over
@@ -352,12 +413,12 @@ func (r *Rack) cellShape(key string, p cellPlan, roll float64) (attractor.Figure
 func (gv *gridView) startFigures(key string, g gridSet, paused bool, run int, speed float64, dots bool) []attractor.Figure {
 	eps := make([]float64, g.n)
 	for i := range eps {
-		across, down := attractor.SweepAxisFracs(i, g.n, g.down != "")
+		across, down := g.cellT(i)
 		frac := across
 		if g.across != attractor.SweepStart {
 			frac = down
 		}
-		eps[i] = attractor.StartEps(g.lo + (g.hi-g.lo)*frac)
+		eps[i] = attractor.StartEps(frac)
 	}
 	if len(gv.starts) != g.n || !slices.Equal(eps, gv.eps) || gv.starts[0].key != key {
 		// Started together, so what the cells show apart is the dynamics
@@ -419,7 +480,7 @@ func gridCells(g gridSet, w, h int) []image.Rectangle {
 		}
 		return cells
 	}
-	cols, rows := attractor.GridShape(g.n)
+	cols, rows := attractor.GridShapeFor(g.n, h > w)
 	gap := gridGap(w)
 	xs, okX := attractor.GridEdges(w, cols, gap)
 	ys, okY := attractor.GridEdges(h, rows, gap)
@@ -559,7 +620,7 @@ func sweptControl(target string) string {
 // has to say so. Placed after the bank's items, so a new bank takes them
 // away and they are placed again. Called with r.mu held.
 func (r *Rack) placeSweptMarks() {
-	g := r.gridNow()
+	g := r.gridNow(0, 0)
 	var marks []*rackpic.Item
 	sig := ""
 	if g.n > 1 {

@@ -48,6 +48,7 @@ func NewOffline(fps int) (*Offline, error) {
 		return nil, err
 	}
 	o := &Offline{r: r, fps: fps, epoch: time.Unix(0, 0)}
+	r.grid.offline = true // a render: its labels are a recording's
 	o.now = o.epoch
 	clock := func() time.Time { return o.now }
 	r.sound.mu.Lock()

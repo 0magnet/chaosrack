@@ -5,8 +5,9 @@ import "image"
 // SceneActor is a rack whose model a hand turns and zooms, as the page's
 // canvas is: a drag turns it, the wheel zooms it. *rackhost.Rack is one.
 type SceneActor interface {
-	// SceneAct does kind ("down", "move", "up" or "wheel") at x, y of a w by
-	// h scene, in CSS pixels; delta is the wheel's, positive down.
+	// SceneAct does kind ("down", "move", "up", "up-shift" for a release with
+	// Shift held, or "wheel") at x, y of a w by h scene, in CSS pixels; delta
+	// is the wheel's, positive down.
 	SceneAct(w, h int, shape, x, y float64, kind string, delta float64) error
 }
 

@@ -688,15 +688,34 @@
     var f = document.getElementById("gocanvas-front");
     var near = f && f.width && f.height && getComputedStyle(f).display !== "none" && f.style.visibility !== "hidden";
     var cap = captionNow();
-    if (!near && !cap) return c;
+    var lbl = globalThis.__chaosGridLabels;
+    if (!near && !cap && !lbl) return c;
     if (!nearCopy) nearCopy = document.createElement("canvas");
     if (nearCopy.width !== c.width || nearCopy.height !== c.height) { nearCopy.width = c.width; nearCopy.height = c.height; }
     var g = nearCopy.getContext("2d");
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(c, 0, 0);
     if (near) g.drawImage(f, 0, 0, c.width, c.height);
+    if (lbl) gridLabelsDraw(g, c.width, c.height, lbl);
     if (cap) captionDraw(g, c.width, c.height, cap, view);
     return nearCopy;
+  }
+
+  // gridLabelsDraw paints the Grid's cell labels (__chaosGridLabels, the
+  // page's views_js.go) as the page shows them over the cells: each
+  // [text, x, y, size, color], placed in fractions of the canvas.
+  function gridLabelsDraw(g, cw, ch, lbl) {
+    g.save();
+    g.textBaseline = "top";
+    lbl.forEach(function (l) {
+      var fs = Math.max(9, l[3] * ch), x = l[1] * cw, y = l[2] * ch, pad = fs * 0.25;
+      g.font = "600 " + fs + "px system-ui, sans-serif";
+      g.fillStyle = "rgba(0,0,0,0.55)";
+      g.fillRect(x, y, g.measureText(l[0]).width + 2 * pad, fs * 1.3);
+      g.fillStyle = l[4];
+      g.fillText(l[0], x + pad, y + fs * 0.15);
+    });
+    g.restore();
   }
 
   // captionNow is the caption showing and how opaque it is, or null.
@@ -799,6 +818,11 @@
       case "move":
         o.buttons = 1;
         both("pointermove", "mousemove");
+        break;
+      case "up-shift": // a release with Shift held: a shift click on the Grid
+        o.shiftKey = true;
+        o.buttons = 0;
+        both("pointerup", "mouseup");
         break;
       case "up":
         o.buttons = 0;

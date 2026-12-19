@@ -106,12 +106,14 @@ func wireModelInput() {
 		if pressTakesFigure(e.Get("clientX").Float(), e.Get("clientY").Float()) {
 			return nil
 		}
+		gridPressBegin(e.Get("clientX").Float(), e.Get("clientY").Float()) // a click on a Grid cell (gridpoint_js.go)
 		dragging = true
 		beginDrag(e.Get("clientX").Float(), e.Get("clientY").Float())
 		return nil
 	})
 	dom.On(js.Global(), "mousemove", func(this js.Value, args []js.Value) any {
 		e := args[0]
+		gridPressMove(e.Get("clientX").Float(), e.Get("clientY").Float())
 		if pongPointer {
 			if e.Get("buttons").Float() == 0 {
 				pongPointer = false
@@ -145,6 +147,8 @@ func wireModelInput() {
 		return nil
 	})
 	dom.On(js.Global(), "mouseup", func(this js.Value, args []js.Value) any {
+		e := args[0]
+		gridPressEnd(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("shiftKey").Truthy(), e.Get("detail").Int())
 		dragging = false
 		pongPointer = false
 		shd.pointerRelease()

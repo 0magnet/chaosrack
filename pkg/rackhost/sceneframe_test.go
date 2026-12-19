@@ -33,7 +33,7 @@ func TestSceneFrameRecordsTheGridsCells(t *testing.T) {
 	set(t, r, "auto-rotate", "0", "pause-sw", "1", r.selector, "torus", "view-n", "2")
 	f := gpuFrame(t, r, 320, 200)
 	r.mu.Lock()
-	want := gridCells(r.gridNow(), 320, 200)
+	want := gridCells(r.gridNow(320, 200), 320, 200)
 	r.mu.Unlock()
 	if len(want) < 2 || len(f.Cells) != len(want) {
 		t.Fatalf("%d cells recorded, want %d", len(f.Cells), len(want))

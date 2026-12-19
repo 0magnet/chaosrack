@@ -785,7 +785,14 @@ func TestTwoSweepsBecomeTheColumnsAndTheRows(t *testing.T) {
 	sweepTo(t, "stereo", "stereo-tau")
 	sweep2To(t, "#map")
 
-	const n = 9
+	// Square and oblong sheets alike: 6 is three by two, 12 four by three.
+	for _, n := range []int{6, 9, 12} {
+		twoSweepsCheck(t, n)
+	}
+}
+
+func twoSweepsCheck(t *testing.T, n int) {
+	t.Helper()
 	cols, rows := GridShape(n)
 	for i := range n {
 		across, down := sweepAxisFracs(i, n)

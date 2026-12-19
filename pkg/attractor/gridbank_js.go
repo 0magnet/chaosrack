@@ -117,22 +117,58 @@ func gridTrio(id, key string) trioProgram {
 
 func init() {
 	// GRID: T tiles the cells side by side, O overlays them, one over
-	// another on the whole screen. One at a time.
+	// another on the whole screen, one at a time; L shows each cell's
+	// values in its corner, a switch of its own.
 	trioPrograms["view-n"] = trioProgram{
-		keys: []string{"T", "O", ""},
-		help: []string{doc("trio.view-n=0"), doc("trio.view-n=1")},
+		keys:     []string{"T", "O", "L"},
+		switches: []string{"", "grid-ovl", "grid-lbl"},
+		help:     []string{doc("trio.view-n=0"), doc("trio.view-n=1"), doc("trio.view-n=2")},
 		press: func(i int) {
 			if i < 2 {
 				setSwitch("grid-ovl", i == 1)
+				return
 			}
+			setSwitch("grid-lbl", !checkedOn("grid-lbl"))
 		},
+		lits: func() []bool {
+			ovl := checkedOn("grid-ovl")
+			return []bool{!ovl, ovl, checkedOn("grid-lbl")}
+		},
+		drive: []string{"grid-ovl", "grid-lbl"},
+	}
+	// FROM: B puts back what the last press on a cell changed; G spaces a
+	// parameter's values in equal ratios; R puts the labels in a take of the
+	// native rack and a render.
+	trioPrograms["sweep-lo"] = trioProgram{
+		keys:     []string{"B", "G", "R"},
+		switches: []string{"grid-back", "grid-log", "grid-lbl-rec"},
+		help:     []string{doc("trio.sweep-lo=0"), doc("trio.sweep-lo=1"), doc("trio.sweep-lo=2")},
+		press: func(i int) {
+			if i == 0 {
+				setSwitch("grid-back", true)
+				return
+			}
+			id := []string{"", "grid-log", "grid-lbl-rec"}[i]
+			setSwitch(id, !checkedOn(id))
+		},
+		lits:  func() []bool { return []bool{false, checkedOn("grid-log"), checkedOn("grid-lbl-rec")} },
+		drive: []string{"grid-log", "grid-lbl-rec"},
+	}
+	// TO: the drift. + carries the sheet on through its span, − back, 0
+	// stops it where FROM and TO put it.
+	trioPrograms["sweep-hi"] = trioProgram{
+		sets: [][]string{{"sweep-drift=0.05"}, {"sweep-drift=0"}, {"sweep-drift=-0.05"}},
+		help: []string{doc("trio.sweep-hi=0"), doc("trio.sweep-hi=1"), doc("trio.sweep-hi=2")},
 		lit: func() int {
-			if checkedOn("grid-ovl") {
-				return 1
+			switch d := paramSliderValue("sweep-drift"); {
+			case d > 0:
+				return 0
+			case d < 0:
+				return 2
 			}
-			return 0
+			return 1
 		},
-		drive: []string{"grid-ovl"},
+		drive: []string{"sweep-drift"},
 	}
 	trioPrograms["sweep-p"] = gridTrio("sweep-p", "trio.sweep-p")
 	trioPrograms["sweep2-p"] = gridTrio("sweep2-p", "trio.sweep-p")

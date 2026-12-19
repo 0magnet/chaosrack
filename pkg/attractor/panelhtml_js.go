@@ -199,8 +199,12 @@ const controlsBody = `
   <div class="punit" id="view-n-cell" data-param="view-n" data-doc="view-n-stack-cell" style="grid-row:1;grid-column:1"><span class="punit-top"><span class="plabel">grid</span></span><select id="view-n" style="display:none">
       <option value="0" selected data-doc="view-n=0">1</option>
       <option value="1" data-doc="view-n=1">2</option>
+      <option value="5" data-doc="view-n=5">3</option>
       <option value="2" data-doc="view-n=2">4</option>
+      <option value="6" data-doc="view-n=6">6</option>
+      <option value="7" data-doc="view-n=7">8</option>
       <option value="3" data-doc="view-n=3">9</option>
+      <option value="8" data-doc="view-n=8">12</option>
       <option value="4" data-doc="view-n=4">16</option>
     </select><span class="knobhold" id="view-n-stack"></span><input type="checkbox" id="grid-ovl" hidden data-doc="grid-ovl"></div>
   <div class="punit" id="sweep-p-cell" data-param="sweep-p" data-doc="sweep-p-stack-cell" style="grid-row:2;grid-column:1"><span class="punit-top"><span class="plabel">sweep</span></span><select id="sweep-p" style="display:none">
@@ -218,6 +222,9 @@ const controlsBody = `
       <option value="0" selected data-doc="focus-n=0">A</option>
     </select><span class="knobhold" id="focus-n-stack"></span><input type="checkbox" id="link-sw" checked hidden data-doc="link-sw-cell"></div>
 </div>
+<!-- The switches and the drift the Grid's buttons set, hidden: each is
+     still one control to the permalink and Reset All (gridbank_js.go). -->
+<span hidden><input type="checkbox" class="sw" id="grid-lbl" checked data-doc="grid-lbl"><input type="checkbox" class="sw" id="grid-lbl-rec" data-doc="grid-lbl-rec"><input type="checkbox" class="sw" id="grid-log" data-doc="grid-log"><input type="checkbox" class="sw" id="grid-back" data-doc="grid-back"><input type="range" id="sweep-drift" min="-0.5" max="0.5" value="0" step="0.01" data-doc="sweep-drift"></span>
 </div>
 <div class="sect" id="display-module"><div class="sect-hdr" data-doc="display">Display</div>
 <!-- P-units (rackbank_js.go), made by buildPUnitModule. The switches their

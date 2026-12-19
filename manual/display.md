@@ -633,19 +633,38 @@ It sits beside View, Display and Layers · Colors because it is a question about
 ### Grid
 
 <!-- key: view-n-stack-cell -->
-Grid — how many views of the model are drawn, as a square (2 is side by side).
+Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.
 A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.
+Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.
+A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
 
 - <!-- key: view-n=0 --> 1 — a single view
 - <!-- key: view-n=1 --> 2 — side by side
+- <!-- key: view-n=5 --> 3 — a strip of three
 - <!-- key: view-n=2 --> 4 — two by two
+- <!-- key: view-n=6 --> 6 — three by two
+- <!-- key: view-n=7 --> 8 — four by two
 - <!-- key: view-n=3 --> 9 — three by three
+- <!-- key: view-n=8 --> 12 — four by three
 - <!-- key: view-n=4 --> 16 — four by four
 
 ### Grid buttons
 
 - <!-- key: trio.view-n=0 --> T: tile — the cells side by side, each in its own part of the screen (lit while tiled)
 - <!-- key: trio.view-n=1 --> O: overlay — every cell drawn over the whole screen, one on top of another; each cell after the first in a color of its own, unless the sweep is of the coloring
+- <!-- key: trio.view-n=2 --> L: labels — each cell's swept values in its corner, on the scene and in a screenshot (lit while shown)
+
+### Labels
+
+<!-- key: grid-lbl -->
+Labels — each cell's swept values in its top left corner, in the parameter's own units, or the source's or map's name for a coloring sweep. Overlaid, they stand one under another, each in its cell's color; unlinked, the focused cell's is amber.
+On the scene and in screenshots. A recording of the page leaves them out, as the page records its canvas and the labels are drawn over it. The native rack's takes and chaosrack render carry them only with R on from.
+The L button on GRID.
+
+### Labels in recordings
+
+<!-- key: grid-lbl-rec -->
+Labels in recordings — the cells' labels in the native rack's takes and in chaosrack render's output too. Off by default, so a render is the picture alone. The R button on from.
 
 ### Overlay
 
@@ -689,9 +708,25 @@ The two cannot name the same parameter: rows and columns varying the same thing 
 ### Sweep from
 
 <!-- key: sweep-lo-cell -->
-Sweep from — where in the swept parameter's own range the first cell sits, as a fraction: 0 is the parameter's minimum.
+Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.
 Turn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.
 For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.
+
+### Sweep from buttons
+
+- <!-- key: trio.sweep-lo=0 --> B: back — put back what the last click on a cell changed: a shift click's from and to, or a double click's knobs and grid
+- <!-- key: trio.sweep-lo=1 --> G: geometric — space a parameter's values in equal ratios rather than equal steps, where its range lies above zero (a delay, a gain, a window); lit while on
+- <!-- key: trio.sweep-lo=2 --> R: record labels — the cells' labels in the native rack's takes and in chaosrack render too (lit while on)
+
+### Back
+
+<!-- key: grid-back -->
+Back — puts back what the last click on a cell changed. A press, not a state: it springs back. The B button on from.
+
+### Geometric sweep
+
+<!-- key: grid-log -->
+Geometric sweep — a parameter's values in equal ratios rather than equal steps, so a delay from 1 to 512 spends as many cells below 20 as above it. Only where the range lies above zero; elsewhere the steps stay even. The G button on from.
 
 ### Sweep start value
 
@@ -707,8 +742,20 @@ Reset sweep start
 ### Sweep to
 
 <!-- key: sweep-hi-cell -->
-Sweep to — where in the swept parameter's own range the last cell sits, as a fraction: 1 is the parameter's maximum.
+Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction.
 Below the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.
+
+### Sweep to buttons
+
+- <!-- key: trio.sweep-hi=0 --> +: drift — carry the sheet on through its span, a twentieth of it a second, to the end and back (lit while drifting this way)
+- <!-- key: trio.sweep-hi=1 --> 0: still — stop the drift and put the sheet back where from and to put it (lit while still)
+- <!-- key: trio.sweep-hi=2 --> −: drift back — the drift the other way (lit while drifting this way)
+
+### Drift
+
+<!-- key: sweep-drift -->
+Drift — how fast the sheet moves through its span, in spans a second, −0.5 to 0.5: every cell's place along the sweep is carried on by it and folded back at each end, so the sheet runs to the end of from and to and back with no jump in any cell. The labels follow. 
+A start sweep does not drift. Set by to's buttons, or to any rate by ctl, a link or MCP.
 
 ### Sweep end value
 

@@ -79,7 +79,7 @@ func viewRects() [][4]int {
 		}
 		return out
 	}
-	cols, rows := GridShape(n)
+	cols, rows := grid.shape()
 	xs, okX := gridEdges(st[2], cols)
 	ys, okY := gridEdges(st[3], rows)
 	if !okX || !okY {
@@ -137,9 +137,11 @@ func setViewport(r [4]int) {
 // geometry but not a clear or a full-screen effect, and without it the
 // second pass's background wipes the first pass's figure.
 func drawViewPasses(mode string) {
+	gridDriftStep()
 	rects := viewRects()
 	if len(rects) == 1 {
 		generateForMode(mode)
+		gridLabelsSync()
 		return
 	}
 	n := len(rects)
@@ -209,6 +211,7 @@ func drawViewPasses(mode string) {
 	if tinted {
 		restoreTraceColor()
 	}
+	gridLabelsSync()
 }
 
 var (
@@ -306,6 +309,22 @@ type viewGrid struct {
 	// parameter's minimum and 1 its maximum, whatever those are.
 	sweepLo, sweepHi float32
 
+	// log spaces a parameter's values in equal ratios (FROM's G), where its
+	// range lies above zero.
+	log bool
+
+	// driftRate is DRIFT, in spans a second, and driftOffset how far it has
+	// carried the sheet, at driftAt (performance.now, ms).
+	driftRate, driftOffset float32
+	driftAt                float64
+
+	// labels shows each cell's values in its corner (GRID's L).
+	labels bool
+
+	// point is the pointer on the cells (gridpoint_js.go): a press, the
+	// last click, and what BACK puts back.
+	point gridPointer
+
 	// buildSweepDial fills the sweep select from the current target lists and
 	// puts a fresh labeled rotary around it.
 	//
@@ -338,6 +357,7 @@ var grid = viewGrid{
 	},
 	sweepRing:  []string{"—", "csrc", "cmap"},
 	sweepHi:    1,
+	labels:     true,
 	paramLinks: map[string]bool{},
 }
 
@@ -423,6 +443,25 @@ func (vi *viewGrid) wireViewLinkSwitches() {
 		// Overlaid, a cell is the whole canvas: refitted, as a change of
 		// grid size is (gridFitFactor).
 		view.autoFitCamera()
+	})
+	// GRID's L: each cell's values in its corner (gridpoint_js.go). LBL REC
+	// is the native rack's: the page records its canvas, and the labels are
+	// DOM over it.
+	wireSwitch("grid-lbl", func(on bool) { vi.labels = on })
+	wireSwitch("grid-lbl-rec", func(bool) {})
+	// FROM's G: a parameter's values in equal ratios.
+	wireSwitch("grid-log", func(on bool) {
+		vi.log = on
+		gpu.staticDirty = true
+		queueSweepReadouts()
+	})
+	// FROM's B: what the last press on a cell changed, put back. A press,
+	// not a state: the switch springs back.
+	wireSwitch("grid-back", func(on bool) {
+		if on {
+			gridBack()
+			setSwitch("grid-back", false)
+		}
 	})
 	vi.buildFocusDial() // wires the focus dial too, on the select it builds
 }
@@ -541,8 +580,8 @@ func setSelectQuiet(id string, v int) {
 // which is as many as a figure stays legible in on a normal screen.
 const viewMax = GridMax
 
-// viewCounts are the grid sizes the dial offers: squares, and two, which
-// is the side-by-side comparison that is not a square.
+// viewCounts are the grid sizes the dial offers, by its value: squares, two,
+// the side-by-side comparison, and strips and two- and three-row sheets.
 var viewCounts = GridCounts
 
 var viewCountNames = []string{
@@ -551,6 +590,10 @@ var viewCountNames = []string{
 	"4 — two by two",
 	"9 — three by three",
 	"16 — four by four",
+	"3 — a strip of three",
+	"6 — three by two",
+	"8 — four by two",
+	"12 — four by three",
 }
 
 var viewCountRing = GridCountRing
@@ -693,7 +736,15 @@ var sweepColorMaps = SweepColorMaps
 // own: across for the first, down for the second. So the resolution of a
 // lone sweep is never traded away for an axis nothing is using.
 func sweepAxisFracs(i, n int) (across, down float32) {
-	return SweepAxisFracs(i, n, grid.sweepTarget2() != "")
+	cols, _ := grid.shapeOf(n)
+	return SweepAxisFracs(i, n, cols, grid.sweepTarget2() != "")
+}
+
+// sweepCellT is where cell i of n sits on each axis as a fraction of its
+// target's range: FROM to TO, carried along by the drift (GridSweep.CellT).
+func sweepCellT(i, n int) (across, down float32) {
+	cols, _ := grid.shapeOf(n)
+	return grid.sweepNow().CellT(i, n, cols)
 }
 
 // paramRange finds a parameter's min and max in the mode's own table, so
@@ -723,7 +774,7 @@ func applySweep(mode string, i, n int) func() {
 	if n <= 1 {
 		return func() {}
 	}
-	across, down := sweepAxisFracs(i, n)
+	across, down := sweepCellT(i, n)
 	undoA := grid.applySweepAxis(mode, grid.sweepTarget(), across)
 	undoB := grid.applySweepAxis(mode, grid.sweepTarget2(), down)
 	return func() {
@@ -732,13 +783,11 @@ func applySweep(mode string, i, n int) func() {
 	}
 }
 
-// applySweepAxis applies one axis: target id at position frac along it.
-func (vi *viewGrid) applySweepAxis(mode, id string, frac float32) func() {
+// applySweepAxis applies one axis: target id at t of its range.
+func (vi *viewGrid) applySweepAxis(mode, id string, t float32) func() {
 	if id == "" {
 		return func() {}
 	}
-	t := vi.sweepLo + (vi.sweepHi-vi.sweepLo)*frac
-
 	switch id {
 	case "#src":
 		prev := style.gradientSource
@@ -759,7 +808,7 @@ func (vi *viewGrid) applySweepAxis(mode, id string, frac float32) func() {
 	// one with a per-cell instance: there the table's pointer names the
 	// FOCUSED instance, and writing through it would sweep one cell's
 	// parameter n times instead of each cell's once.
-	lo, hi, ok := paramRange(mode, id)
+	v, ok := SweepValue(mode, id, t, vi.log)
 	if !ok {
 		return func() {}
 	}
@@ -771,7 +820,7 @@ func (vi *viewGrid) applySweepAxis(mode, id string, frac float32) func() {
 		return func() {}
 	}
 	prev := *f
-	*f = lo + (hi-lo)*t
+	*f = v
 	// A cached mesh is a picture of the PREVIOUS cell's value. Geometry is
 	// the one family that keeps its vertices between frames, so a swept
 	// grid of it has to pay for a rebuild per cell — which is what the
@@ -907,6 +956,8 @@ func syncSweepCells() {
 	for _, id := range []string{"sweep-lo-cell", "sweep-hi-cell"} {
 		setCellBlank(dom.Doc.Call("getElementById", id), !on)
 	}
+	// And they read in the swept parameter's units, or as fractions.
+	queueSweepReadouts()
 }
 
 func (vi *viewGrid) buildSweepDial() {

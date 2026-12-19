@@ -51,12 +51,12 @@ func startSweepOn(mode string) bool {
 // startEps is the ε cell i of n starts at: its place on the axis the start
 // is swept along, between FROM and TO.
 func startEps(i, n int) float64 {
-	across, down := sweepAxisFracs(i, n)
-	frac := across
+	across, down := sweepCellT(i, n)
+	t := across
 	if grid.sweepTarget() != "#start" {
-		frac = down
+		t = down
 	}
-	return StartEps(grid.sweepLo + (grid.sweepHi-grid.sweepLo)*frac)
+	return StartEps(t)
 }
 
 // seed starts every cell's trajectory together from the model's initial

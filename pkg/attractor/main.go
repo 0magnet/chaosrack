@@ -635,6 +635,7 @@ func onResetAll(this js.Value, args []js.Value) any {
 		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
 		{"jam-sw", false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
+		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 		{"persist-model", false}, {"persist-sweep", false},
 		// Through their change, as a press would: their P-unit buttons light
 		// from it (POINTS +, TRAIL +, MAP I).
@@ -920,10 +921,16 @@ func registerViewControls() {
 	// deliberate and is why neither clamps against the other.
 	adoptDescControl(ControlDesc{ID: "sweep-lo", Label: "from", Min: 0, Max: 1, Step: 0.01, Def: 0,
 		PermaKey: "wl", LEDID: "slider-value-swlo", ResetID: "rst-swlo",
-		Apply: func(v float64) { grid.sweepLo = float32(v) }})
+		ValToSlider: sweepReadoutToT,
+		Apply:       func(v float64) { grid.sweepLo = float32(v); queueSweepReadouts() }})
 	adoptDescControl(ControlDesc{ID: "sweep-hi", Label: "to", Min: 0, Max: 1, Step: 0.01, Def: 1,
 		PermaKey: "wh", LEDID: "slider-value-swhi", ResetID: "rst-swhi",
-		Apply: func(v float64) { grid.sweepHi = float32(v) }})
+		ValToSlider: sweepReadoutToT,
+		Apply:       func(v float64) { grid.sweepHi = float32(v); queueSweepReadouts() }})
+	// DRIFT: the sheet carried through its span, in spans a second, to the
+	// end and back (GridSweep.CellT). Set by TO's buttons; 0 puts it back.
+	adoptDescControl(ControlDesc{ID: "sweep-drift", Label: "drift", Min: -0.5, Max: 0.5, Step: 0.01, Def: 0,
+		Signed: true, PermaKey: "vd", Apply: gridDriftSet})
 	adoptDescControl(ControlDesc{ID: "rainbow-freq", Label: "period", Min: 0.05, Max: 20, Step: 0.05, Def: 1,
 		PermaKey: "rf", LEDID: "slider-value-rfreq", ResetID: "rst-rfreq",
 		Apply: func(v float64) { style.gradientFreq = float32(v) }})

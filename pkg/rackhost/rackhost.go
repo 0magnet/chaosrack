@@ -439,6 +439,15 @@ func (r *Rack) set(id, value string) error {
 		r.placeSweptMarks()
 	case "sweep-p", "sweep2-p":
 		r.placeSweptMarks()
+	case "grid-back":
+		if v != "0" {
+			r.gridBack()
+			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
+		}
+	case "sweep-drift":
+		if r.number(id) == 0 {
+			r.grid.offset = 0 // stopped, the sheet is back where FROM and TO put it
+		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
 		r.modSet(id)
 	case "focus-n", "link-sw":
@@ -1024,12 +1033,20 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 		}
 	}
 	// After the video monitor keeps the frame, so narration is not fed back.
+	// The Grid's labels under it, in a take only with their own switch.
+	r.gridLabelsDraw(m, rec)
 	r.captionDraw(m)
 	if rec && m != nil {
 		r.mu.Lock()
 		r.recordFrame(m)
 		r.mu.Unlock()
 		m = shrink(m, w, h)
+		r.mu.Lock()
+		again := r.gridLabelsWanted(r.gridNow(w, h), false) && !r.gridLabelsWanted(r.gridNow(w, h), true)
+		r.mu.Unlock()
+		if again {
+			r.gridLabelsDraw(m, false) // on the scene, though not in the take
+		}
 	}
 	return m, err
 }
@@ -1072,7 +1089,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	heard := r.hear(key, on, w)
 	// The Grid's cells, each worked out from what the models were just
 	// fed (grid.go).
-	g := r.gridNow()
+	r.gridDrift()
+	g := r.gridNow(w, h)
 	var plans []cellPlan
 	if g.n > 1 {
 		plans = r.planCells(key, g)
@@ -1426,6 +1444,8 @@ func figureFree(id string) bool {
 // page's own canvas does: x and y are in units of a w by h scene, each shape
 // times as tall as wide, and a unit is turned as the page turns a CSS pixel.
 // delta is the wheel's, in the page's pixels, positive down.
+// A click, a press that comes up where it went down, points at a cell of
+// the Grid; "up-shift" is a release with Shift held.
 func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delta float64) error {
 	s := &r.scene
 	if kind != "wheel" {
@@ -1443,6 +1463,12 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 	}
 	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {
 		return nil
+	}
+	if kind != "wheel" && w > 0 && h > 0 {
+		r.gridPointer(w, h, x, y, kind) // a click on a cell of the Grid (gridlabel.go)
+	}
+	if kind == "up-shift" {
+		kind = "up"
 	}
 	if shape <= 0 {
 		shape = 1
