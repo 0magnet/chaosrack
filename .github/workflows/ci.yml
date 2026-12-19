@@ -105,7 +105,9 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: stable
-      - run: make wasm metersworker
+      # The standalone scene player rides in the bundle too, for scene export
+      # in a release binary (docs/scenes.md "Standalone pages").
+      - run: make wasm metersworker sceneplayer
       # The 0magnet/tinygo toolchain (develop, rebuilt on every push there),
       # not a release: it has the fixes this build depends on — finished
       # goroutine stacks handed back (tinygo-org/tinygo fb9b49d6; before it
@@ -167,7 +169,8 @@ jobs:
           tar -czf chaosrack-wasm.tar.gz -C assets \
             gowasm/chaosrack.wasm gowasm/wasm_exec.js gowasm/built-from.txt \
             tinywasm/chaosrack-tiny.wasm tinywasm/tinygo_wasm_exec.js tinywasm/built-from.txt \
-            metersworker/meters.wasm metersworker/worker.js
+            metersworker/meters.wasm metersworker/worker.js \
+            sceneplayer/player.wasm sceneplayer/wasm_exec.js
           mine="chaosrack-wasm-${GITHUB_SHA::12}.tar.gz"
           cp chaosrack-wasm.tar.gz "$mine"
           gh release view wasm >/dev/null 2>&1 || gh release create wasm --prerelease \

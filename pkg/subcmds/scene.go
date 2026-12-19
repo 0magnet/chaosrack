@@ -1,6 +1,10 @@
 package subcmds
 
-import "github.com/spf13/cobra"
+import (
+	"github.com/spf13/cobra"
+
+	"github.com/0magnet/chaosrack/pkg/scene"
+)
 
 // The scene command's flags.
 var (
@@ -43,6 +47,57 @@ A 16 second track at the default 96k is about 200 KB.`,
 	pack.Flags().Float64Var(&scenePackStart, "start", 0, "seconds into the recording to start")
 	pack.Flags().Float64Var(&scenePackLength, "length", 0, "seconds to keep (default: to the end)")
 	pack.Flags().StringVar(&scenePackBitrate, "bitrate", "96k", "the Opus bitrate")
-	cmd.AddCommand(info, pack)
+	cmd.AddCommand(info, pack, newSceneExportCmd())
+	return cmd
+}
+
+// sceneExportFlags are scene export's flags.
+type sceneExportFlags struct {
+	out        string
+	controls   []string
+	each       float64
+	crossfade  float64
+	transition string
+}
+
+// sceneExport are scene export's flags as given.
+var sceneExport sceneExportFlags
+
+// newSceneExportCmd is scene export: a folder that plays scenes on their
+// own in a browser.
+func newSceneExportCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "export SCENE.wasm... -o DIR",
+		Short: "Write a page that plays a scene on its own, with no chaosrack behind it",
+		Long: `export writes a folder that plays a scene full window in a browser, with no
+panel, no chaosrack server and no iframe: index.html, player.wasm (the
+standalone scene player), wasm_exec.js and the scene. Any static file server
+can serve it. Opened as a file it cannot load its wasm.
+
+  chaosrack scene export loop.wasm -o loop
+  chaosrack scene export a.wasm b.wasm --each 20 --crossfade 4 --transition wipe -o set
+
+Several scenes play as a playlist, each crossfading into the next and round
+again, with --each, --crossfade and --transition as render takes them.
+--control turns a scene's control, as render's does. A link's query does the
+same when the page is opened: ?drive=0.8 turns drive, and each, crossfade and
+transition change the playlist's timing.
+
+The page shows one model at a time, the scene's most visible layer, as the
+chaosrack page does (docs/scenes.md "Standalone pages").`,
+		Args: cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			f := sceneExport
+			if !cmd.Flags().Changed("crossfade") {
+				f.crossfade = -1
+			}
+			return sceneExportWrite(args, f)
+		},
+	}
+	cmd.Flags().StringVarP(&sceneExport.out, "out", "o", "", "the folder to write, made if it is not there")
+	cmd.Flags().StringArrayVar(&sceneExport.controls, "control", nil, "turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a playlist, every scene with the control takes it")
+	cmd.Flags().Float64Var(&sceneExport.each, "each", 0, "with several scenes, the seconds each plays, fades included (default: its loop, or its track)")
+	cmd.Flags().Float64Var(&sceneExport.crossfade, "crossfade", scene.SetCrossfadeDefault, "with several scenes, the seconds each fades into the next over")
+	cmd.Flags().StringVar(&sceneExport.transition, "transition", "", "with several scenes, how each gives way to the next: dissolve (the default), fade (fade:#rrggbb), zoom (zoom:GROWTH), wipe (wipe:DEGREES) or cut")
 	return cmd
 }

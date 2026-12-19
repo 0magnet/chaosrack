@@ -56,3 +56,8 @@
 
 # make gio-wasm writes the browser build of chaosrack-gio here.
 /build/
+# make sceneplayer writes the standalone scene player here, with the
+# wasm_exec.js of the toolchain it was built with; CI publishes both with
+# the page's builds.
+/assets/sceneplayer/player.wasm
+/assets/sceneplayer/wasm_exec.js

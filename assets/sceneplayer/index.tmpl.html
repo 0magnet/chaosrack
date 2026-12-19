@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>{{.Title}}</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; cursor: none; }
+#prompt { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #ddd; font: 16px/1.5 system-ui, sans-serif; text-align: center; cursor: pointer; user-select: none; }
+#prompt h1 { font-weight: 300; font-size: 2.4em; margin: 0 1em 0.3em; letter-spacing: 0.04em; }
+#prompt p { margin: 0.2em; opacity: 0.7; }
+#prompt.hidden { display: none; }
+</style>
+</head>
+<body>
+<!-- A chaosrack scene, played by chaosrack's standalone scene player
+     (docs/scenes.md "Standalone pages"). player.wasm draws on the canvas and
+     touches nothing else of the page. The page hands it its config and the
+     link's query, starts it on the first press or key, as browsers require
+     before sound, and plays its sound by calling chaosrackAudioOut(n). -->
+<canvas id="scene"></canvas>
+<div id="prompt"><h1>{{.Title}}</h1><p id="say">loading</p><p>F for full screen</p></div>
+<script id="config" type="application/json">{{.Config}}</script>
+<script src="wasm_exec.js"></script>
+<script>
+const canvas = document.getElementById("scene");
+const prompt = document.getElementById("prompt");
+const say = (s) => { document.getElementById("say").textContent = s; };
+
+// The player's sound. An AudioWorklet plays what the page pulls every 10 ms,
+// keeping 80 ms queued; without one (an origin that is not secure), a
+// ScriptProcessor.
+const soundLead = 0.08;
+const soundWorklet = `
+class ChaosrackOut extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.chunks = []; this.at = 0; this.queued = 0; this.blocks = 0;
+    this.port.onmessage = (e) => { this.chunks.push(e.data); this.queued += e.data.length / 2; };
+  }
+  process(_, outputs) {
+    const l = outputs[0][0], r = outputs[0][1] || l;
+    for (let i = 0; i < l.length; i++) {
+      const c = this.chunks[0];
+      if (!c) { l[i] = 0; r[i] = 0; continue; }
+      l[i] = c[this.at]; r[i] = c[this.at + 1]; this.at += 2; this.queued--;
+      if (this.at >= c.length) { this.chunks.shift(); this.at = 0; }
+    }
+    if (++this.blocks % 4 === 0) this.port.postMessage(this.queued);
+    return true;
+  }
+}
+registerProcessor("chaosrack-out", ChaosrackOut);`;
+async function soundStart() {
+  const rate = chaosrackSampleRate;
+  const ac = new AudioContext({ sampleRate: rate });
+  if (ac.audioWorklet) {
+    const url = URL.createObjectURL(new Blob([soundWorklet], { type: "text/javascript" }));
+    await ac.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(ac, "chaosrack-out", { numberOfInputs: 0, outputChannelCount: [2] });
+    node.connect(ac.destination);
+    let queued = 0;
+    node.port.onmessage = (e) => { queued = e.data; };
+    setInterval(() => {
+      const want = Math.floor(soundLead * rate) - queued;
+      if (want < 128) return;
+      const f = chaosrackAudioOut(want);
+      queued += want;
+      node.port.postMessage(f, [f.buffer]);
+    }, 10);
+  } else {
+    const node = ac.createScriptProcessor(2048, 0, 2);
+    node.onaudioprocess = (e) => {
+      const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
+      const f = chaosrackAudioOut(l.length);
+      for (let i = 0; i < l.length; i++) { l[i] = f[2 * i]; r[i] = f[2 * i + 1]; }
+    };
+    node.connect(ac.destination);
+  }
+  await ac.resume();
+}
+
+// A scene's track, decoded as the browser decodes audio.
+globalThis.chaosrackTrackDecode = async (bytes, rate) => {
+  const buf = await new OfflineAudioContext(2, 1, rate).decodeAudioData(bytes.buffer);
+  const ch = (i) => buf.getChannelData(Math.min(i, buf.numberOfChannels - 1));
+  return [ch(0), ch(1)];
+};
+
+let ready = false, playing = false;
+async function play() {
+  if (!ready || playing) return;
+  playing = true;
+  prompt.classList.add("hidden");
+  let sound = true;
+  try { await soundStart(); } catch (e) { sound = false; console.warn("no sound:", e); }
+  chaosrackPlayerStart(sound);
+  setInterval(() => {
+    const s = JSON.parse(chaosrackFrameStats());
+    if (s.error) { say(s.error); prompt.classList.remove("hidden"); }
+  }, 1000);
+}
+function fullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+addEventListener("pointerdown", play);
+addEventListener("keydown", (e) => {
+  if (e.key === "f" || e.key === "F") { fullscreen(); return; }
+  play();
+});
+addEventListener("dblclick", fullscreen);
+
+(async () => {
+  globalThis.chaosrackCanvas = canvas;
+  globalThis.chaosrackPlayerConfig = document.getElementById("config").textContent;
+  globalThis.chaosrackPlayerQuery = location.search;
+  const go = new Go();
+  const res = fetch("player.wasm");
+  try {
+    const { instance } = WebAssembly.instantiateStreaming
+      ? await WebAssembly.instantiateStreaming(res, go.importObject)
+      : await WebAssembly.instantiate(await (await res).arrayBuffer(), go.importObject);
+    let stopped = false;
+    go.run(instance).then(() => { stopped = true; say("the player stopped: see the console"); });
+    while (typeof chaosrackPlayerStart !== "function" && !stopped) await new Promise((r) => setTimeout(r, 50));
+    if (stopped) return;
+    ready = true;
+    say("click or press a key to play");
+  } catch (e) {
+    say("the player did not start: " + e);
+  }
+})();
+</script>
+</body>
+</html>

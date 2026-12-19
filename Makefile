@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -370,7 +370,14 @@ metersworker: ## Rebuild the analyzers' worker wasm (assets/metersworker/meters.
 	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o assets/metersworker/meters.wasm ./cmd/wasmmeters
 	@ls -l assets/metersworker/meters.wasm
 
-wasms: wasm tinywasm metersworker ## Rebuild every embedded wasm binary
+sceneplayer: ## Rebuild the standalone scene player scene export writes (assets/sceneplayer/player.wasm)
+	@# The scene player alone, with no panel (cmd/chaosrack-player). The
+	@# canvasonly tag leaves the DOM page's files out, as for canvas-wasm.
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags canvasonly -o assets/sceneplayer/player.wasm ./cmd/chaosrack-player
+	@cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/sceneplayer/wasm_exec.js
+	@ls -l assets/sceneplayer/player.wasm
+
+wasms: wasm tinywasm metersworker sceneplayer ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
 catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this

@@ -65,6 +65,9 @@ jobs:
           fi
           tar -xzf wasm.tar.gz -C assets
           rm wasm.tar.gz
+          # The standalone scene player rides in the bundle for scene export, and
+          # the site does not serve it.
+          rm -f assets/sceneplayer/player.wasm assets/sceneplayer/wasm_exec.js
           ls -l assets/gowasm/chaosrack.wasm assets/tinywasm/chaosrack-tiny.wasm assets/metersworker/meters.wasm
       # chaosrack-gio built for a browser, served at /gio/ (docs/gio-wasm.md).
       - uses: actions/setup-go@v6

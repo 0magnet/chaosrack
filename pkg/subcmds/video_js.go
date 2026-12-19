@@ -39,3 +39,5 @@ func renderSceneFile(*cobra.Command) error { return errNoVideo }
 func sceneInfo(string) error { return errNoVideo }
 
 func scenePack(string) error { return errNoVideo }
+
+func sceneExportWrite([]string, sceneExportFlags) error { return errNoVideo }

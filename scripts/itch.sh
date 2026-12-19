@@ -21,6 +21,9 @@ cp assets/metersworker/worker.js "$out/assets/metersworker/"
 
 if [ -n "$tarball" ]; then
 	tar -xzf "$tarball" -C "$out/assets"
+	# The standalone scene player rides in the bundle for scene export; the
+	# page does not load it.
+	rm -rf "$out/assets/sceneplayer"
 else
 	cp assets/gowasm/chaosrack.wasm assets/gowasm/built-from.txt "$out/assets/gowasm/"
 fi
