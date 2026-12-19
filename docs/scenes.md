@@ -33,7 +33,8 @@ Twelve examples are in `scenes/`, among them these.
 - `chaos-tour` is a 48 second loop in four parts: Lorenz with ρ swinging
   across the onset of chaos at 24.74, Duffing with its forcing climbing
   through period doubling, three Clifford sets drawn as density, and chords
-  drawn as Lissajous knots.
+  drawn as Lissajous knots. It shows every kind of transition: each part
+  comes in its own way, and the Clifford sets and the chords morph.
 - `first-light` is night to dawn and back in 64 seconds, with its own score.
   Thomas' b is the time of day: a lone loop in a window of order at night,
   a knot before dawn, the labyrinth of b 0.08 when E minor turns to E
@@ -256,16 +257,45 @@ changes. The old picture is held as it last was, effects and all, and given
 up over the new one, which plays from the start.
 
 ```go
-return scenekit.Out{Layers: layers, Transition: &scenekit.Transition{Seconds: 1.5}}
+return scenekit.Out{Layers: layers, Transition: &scenekit.Transition{Kind: scenekit.TransitionWipe, Seconds: 1.5}}
 ```
 
-- `Kind` is `dissolve` when empty: the old picture fades out over the new.
-  `cut` is no transition.
-- `Seconds` is how long it lasts, 1 when 0.
+| `Kind` | what it does |
+|---|---|
+| `dissolve` | the old picture fades out over the new. The default |
+| `fade` | the old picture fades to `Color` (black when empty), and `Color` to the new |
+| `zoom` | the old picture grows to `Zoom` times its size (4 when 0) as it fades, laid under the new by lighten, as feedback lays its last frame |
+| `wipe` | an edge sweeps across, the new picture behind it. `Angle` is the way it travels in radians: 0 from the left, π/2 from the top |
+| `morph` | each number the layer sets glides, eased, from its old value to its new one. Between two models it dissolves |
+| `cut` | no transition |
+
+`Seconds` is how long it lasts, 1 when 0.
 
 The transition is read on the frame the model changes, so a scene can give
 the same one every frame. Nil is a cut, as before transitions, and a host
-from before them cuts. `chaos-tour` dissolves from each part to the next.
+from before them cuts.
+
+`Cue` starts the transition when it changes, without a model change: a
+morph between two settings of one model, or a fade through black between
+two parts. Give each part its own cue and keep it the same through the
+part, or a new cue cuts short the transition before it.
+
+`chaos-tour` uses them all. Each part comes in its own way: Lorenz wipes
+in over the last Lissajous knot, Duffing dissolves in, Clifford comes up
+from black and the knots come out of a zoom through Clifford. Within a
+part, Clifford's three parameter sets and the three chords' ratios morph
+one into the next.
+
+render and the page draw a transition from the same numbers
+(`scene.TransitionUniforms`), the page on the GPU and render on the CPU,
+so they look alike. What differs:
+
+- The page draws at the screen's size, so a wipe's soft edge, 4% of the
+  longer side, is wider in pixels there.
+- The page's zoom samples the held picture bilinearly on the GPU, and
+  render with feedback's own warp, a half pixel apart at the center.
+- The page times a transition by its audio clock, frame by frame. render
+  times it by the scene's time, which is the same clock counted in frames.
 
 A shown layer is not a model change when the scene crossfades two layers by
 their `Fade` itself. render draws that crossfade as it is. The page, which
@@ -337,13 +367,19 @@ live set does.
 
 ```
 chaosrack render --scene orbit.wasm --scene tunnel.wasm --crossfade 3 -o set.mp4
+chaosrack render --scene orbit.wasm --scene tunnel.wasm --crossfade 3 --transition wipe -o set.mp4
 chaosrack render --scene pulse.wasm --scene tunnel.wasm --each 20 --audio 0 -o live.mp4
 ```
 
 Each scene plays for `--each` seconds, or else for its loop or its track,
 with its fades counted in. `--crossfade` is 2 seconds unless it is given.
 The picture crosses by brightness and the sound by equal power, so the
-overlap is neither dimmer nor quieter. A set given a length, by
+overlap is neither dimmer nor quieter. `--transition` crosses the picture
+another way, with any kind above: `fade`, `fade:#ffffff` for a color,
+`zoom` or `zoom:6`, `wipe` or `wipe:90` in degrees, or `cut` at the
+middle of the crossfade. Both scenes play on through it, so here the old
+picture moves while it goes, where a transition within a scene holds it.
+A morph between two scenes dissolves. A set given a length, by
 `--duration`, `--audio-file` or `--audio`, plays round to the first scene
 again for as long as that. Otherwise it plays once through. A `--control`
 goes to every scene in the set that has it.

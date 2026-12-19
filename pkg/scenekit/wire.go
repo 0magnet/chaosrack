@@ -189,28 +189,53 @@ type Out struct {
 	// effect. A host from before FX draws the layers without it.
 	FX *Effects `json:"fx,omitempty"`
 	// Transition is how the picture goes when the shown layer's model
-	// changes. Nil is a cut. A host from before it cuts.
+	// changes, or its Cue does. Nil is a cut. A host from before it cuts.
 	Transition *Transition `json:"transition,omitempty"`
 }
 
 // Transition is how one picture gives way to the next. It is read on the
-// frame the shown layer's model changes. The old picture is held as it
-// last was and given up over Seconds while the new one plays.
+// frame the shown layer's model changes, or its Cue does. The old picture
+// is held as it last was and given up while the new one plays.
 type Transition struct {
-	// Kind is TransitionDissolve when empty.
+	// Kind is one of the Transition kinds below, TransitionDissolve when
+	// empty.
 	Kind string `json:"kind,omitempty"`
 	// Seconds is how long it lasts, TransitionSecondsDefault when 0.
 	Seconds float64 `json:"seconds,omitempty"`
+	// Color is what TransitionFade goes through, #rrggbb, black when
+	// empty.
+	Color string `json:"color,omitempty"`
+	// Angle is the way TransitionWipe's edge travels, in radians: 0 from
+	// left to right, π/2 from top to bottom.
+	Angle float64 `json:"angle,omitempty"`
+	// Zoom is how much TransitionZoom grows the old picture by its end,
+	// TransitionZoomDefault when 0.
+	Zoom float64 `json:"zoom,omitempty"`
+	// Cue starts the transition when it changes, as a model change does,
+	// so one model can morph between two settings or fade through black
+	// between two parts. Name each part, as "part 2".
+	Cue string `json:"cue,omitempty"`
 }
 
 // TransitionSecondsDefault is how long a Transition lasts that does not
 // say.
 const TransitionSecondsDefault = 1.0
 
+// TransitionZoomDefault is how much a zoom grows the old picture when it
+// does not say.
+const TransitionZoomDefault = 4.0
+
 // The kinds a Transition may be.
 const (
 	TransitionCut      = "cut"      // no transition
 	TransitionDissolve = "dissolve" // the old picture fades out over the new
+	TransitionFade     = "fade"     // the old picture fades to Color, and Color to the new
+	TransitionZoom     = "zoom"     // the old picture grows and fades, as feedback's Zoom grows a frame
+	TransitionWipe     = "wipe"     // an edge sweeps across at Angle, the new picture behind it
+	// TransitionMorph glides each number the shown layer sets from its
+	// old value to its new one, eased, for one model. Between two models
+	// it dissolves.
+	TransitionMorph = "morph"
 )
 
 // Effects work on the blended frame, in the order of the fields.

@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
 // Set plays scenes one after another, as a live set does, each fading into
@@ -19,6 +21,9 @@ type Set struct {
 	fade    int
 	cycle   bool
 	frame   int
+	// transition is how one scene gives way to the next, a dissolve when
+	// empty: the picture crossed by brightness.
+	transition TransitionStep
 }
 
 // setPart is a scene playing on a frame and its share of it, 0 to 1.
@@ -125,12 +130,14 @@ func (s *Set) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr []fl
 		return px, sl, sr, err
 	}
 	var sum []float32
+	var drawn [][]byte
 	sl, sr = make([]float32, n), make([]float32, n)
 	for _, p := range parts {
 		ppx, psl, psr, err := s.players[p.i].Frame(ctx, l, r)
 		if err != nil {
 			return nil, nil, nil, err
 		}
+		drawn = append(drawn, ppx)
 		if sum == nil {
 			sum = make([]float32, len(ppx))
 		}
@@ -144,13 +151,39 @@ func (s *Set) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr []fl
 			sr[j] += g * psr[j]
 		}
 	}
-	px = make([]byte, len(sum))
-	for j, v := range sum {
-		px[j] = byte(min(v+0.5, 255))
-	}
 	for j := range n {
 		sl[j], sr[j] = max(-1, min(1, sl[j])), max(-1, min(1, sr[j]))
 	}
 	s.frame++
+	switch s.transition.Kind {
+	case "", scenekit.TransitionDissolve, scenekit.TransitionMorph:
+	case scenekit.TransitionCut:
+		if parts[1].share >= 0.5 {
+			return drawn[1], sl, sr, nil
+		}
+		return drawn[0], sl, sr, nil
+	default:
+		step := s.transition
+		step.Progress = parts[1].share
+		opt := s.players[parts[1].i].opt
+		TransitionBlend(drawn[1], drawn[0], opt.Width, opt.Height, step)
+		return drawn[1], sl, sr, nil
+	}
+	px = make([]byte, len(sum))
+	for j, v := range sum {
+		px[j] = byte(min(v+0.5, 255))
+	}
 	return px, sl, sr, nil
+}
+
+// TransitionSet has each scene give way to the next by tr over the
+// crossfade, in place of crossing by brightness. A morph between two
+// scenes dissolves.
+func (s *Set) TransitionSet(tr scenekit.Transition) error {
+	full, err := TransitionOf(&tr)
+	if err != nil {
+		return err
+	}
+	s.transition, err = TransitionStepOf(full)
+	return err
 }

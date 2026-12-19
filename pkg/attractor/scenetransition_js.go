@@ -18,6 +18,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/scene"
+	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
 // The texture units the transition reads from. They are the effects'
@@ -46,7 +47,7 @@ func (p *sceneTransitionPass) init() {
 		return
 	}
 	sceneFX.init()
-	p.prog = newSceneFXProgram(sceneFX.quad, linedraw.TransitionFragment, "uOld", "uNew", "uMix")
+	p.prog = newSceneFXProgram(sceneFX.quad, linedraw.TransitionFragment, "uOld", "uNew", "uKind", "uMix", "uColor", "uZoom", "uRes", "uDir", "uEdge", "uSoft")
 	p.oldTex, p.newTex = newClampedTexture(), newClampedTexture()
 	p.ready = true
 }
@@ -66,7 +67,7 @@ func (p *sceneTransitionPass) copyCanvas(unit int, t js.Value) {
 // context time its sound plays at. A step that starts keeps the canvas,
 // so call it before the rack is switched.
 func (p *sceneTransitionPass) follow(step scene.TransitionStep, at float64) {
-	if step.Kind == "" {
+	if step.Kind == "" || step.Kind == scenekit.TransitionMorph {
 		p.stop()
 		return
 	}
@@ -121,7 +122,18 @@ func (p *sceneTransitionPass) draw(now float64) {
 	sceneFX.use(p.prog)
 	gl.Call("uniform1i", p.prog.u["uOld"], sceneTransitionOldUnit)
 	gl.Call("uniform1i", p.prog.u["uNew"], sceneTransitionNewUnit)
-	gl.Call("uniform1f", p.prog.u["uMix"], max(f, 0))
+	step := p.step
+	step.Progress = f
+	w, h := gpu.width, gpu.height
+	u := scene.TransitionUniforms(step, w, h)
+	gl.Call("uniform1i", p.prog.u["uKind"], u.Kind)
+	gl.Call("uniform1f", p.prog.u["uMix"], u.Mix)
+	gl.Call("uniform3f", p.prog.u["uColor"], u.Color[0], u.Color[1], u.Color[2])
+	gl.Call("uniform1f", p.prog.u["uZoom"], u.Zoom)
+	gl.Call("uniform2f", p.prog.u["uRes"], w, h)
+	gl.Call("uniform2f", p.prog.u["uDir"], u.Dir[0], u.Dir[1])
+	gl.Call("uniform1f", p.prog.u["uEdge"], u.Edge)
+	gl.Call("uniform1f", p.prog.u["uSoft"], u.Soft)
 	sceneFX.quadDraw()
 	gl.Call("viewport", viewport.Index(0), viewport.Index(1), viewport.Index(2), viewport.Index(3))
 	if blending {

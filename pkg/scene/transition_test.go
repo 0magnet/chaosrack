@@ -122,3 +122,141 @@ func TestTransitionBlendDissolves(t *testing.T) {
 		t.Error("no transition changed the frame")
 	}
 }
+
+func TestTransitionParseReadsKindsAndTheirArguments(t *testing.T) {
+	for spec, want := range map[string]scenekit.Transition{
+		"dissolve":     {Kind: "dissolve"},
+		"fade":         {Kind: "fade"},
+		"fade:#ffffff": {Kind: "fade", Color: "#ffffff"},
+		"wipe:90":      {Kind: "wipe", Angle: math.Pi / 2},
+		"zoom:6":       {Kind: "zoom", Zoom: 6},
+		"morph":        {Kind: "morph"},
+		"cut":          {Kind: "cut"},
+	} {
+		got, err := TransitionParse(spec)
+		if err != nil || got.Kind != want.Kind || got.Color != want.Color || math.Abs(got.Angle-want.Angle) > 1e-12 || got.Zoom != want.Zoom {
+			t.Errorf("TransitionParse(%q) = %+v, %v, want %+v", spec, got, err, want)
+		}
+	}
+	for _, bad := range []string{"spin", "fade:white", "wipe:left", "dissolve:3"} {
+		if _, err := TransitionParse(bad); err == nil {
+			t.Errorf("TransitionParse(%q) was taken", bad)
+		}
+	}
+}
+
+func TestTransitionBlendFadesThroughItsColor(t *testing.T) {
+	step := TransitionStep{Kind: scenekit.TransitionFade, Color: [3]byte{200, 0, 100}}
+	for _, c := range []struct {
+		f    float64
+		want []byte
+	}{
+		{0.25, []byte{150, 50, 100}}, // halfway from the old (100) to the color
+		{0.5, []byte{200, 0, 100}},   // the color alone
+		{0.75, []byte{100, 25, 75}},  // halfway from the color to the new (0, 50, 50)
+	} {
+		px := []byte{0, 50, 50}
+		step.Progress = c.f
+		TransitionBlend(px, []byte{100, 100, 100}, 1, 1, step)
+		for i := range px {
+			if math.Abs(float64(px[i])-float64(c.want[i])) > 1 {
+				t.Errorf("a fade at %v is %v, want %v", c.f, px, c.want)
+				break
+			}
+		}
+	}
+}
+
+func TestTransitionBlendWipesFromTheLeft(t *testing.T) {
+	const w, h = 100, 4
+	old := make([]byte, w*h*3)
+	for i := range old {
+		old[i] = 200
+	}
+	px := make([]byte, w*h*3)
+	TransitionBlend(px, old, w, h, TransitionStep{Kind: scenekit.TransitionWipe, Progress: 0.5})
+	at := func(x int) byte { return px[(2*w+x)*3] }
+	if at(5) != 0 || at(94) != 200 {
+		t.Errorf("halfway through a wipe at 0 the left is %d and the right %d, want 0 (new) and 200 (old)", at(5), at(94))
+	}
+	if m := at(50); m < 60 || m > 140 {
+		t.Errorf("the wipe's edge at the middle is %d, want about half way", m)
+	}
+	px = make([]byte, w*h*3)
+	TransitionBlend(px, old, w, h, TransitionStep{Kind: scenekit.TransitionWipe, Progress: 0.5, Angle: math.Pi})
+	if at(5) != 200 || at(94) != 0 {
+		t.Errorf("a wipe at π goes the wrong way: left %d, right %d", at(5), at(94))
+	}
+}
+
+func TestTransitionBlendZoomGrowsTheOldPicture(t *testing.T) {
+	const w, h = 41, 41
+	old := make([]byte, w*h*3)
+	// A lit pixel 10 to the right of the center.
+	old[(20*w+30)*3] = 255
+	px := make([]byte, w*h*3)
+	TransitionBlend(px, old, w, h, TransitionStep{Kind: scenekit.TransitionZoom, Progress: 0.5, Zoom: 4})
+	// Halfway the old picture has grown by 4^0.5 = 2, so the pixel is 20 out.
+	if v := px[(20*w+40)*3]; v < 60 {
+		t.Errorf("the grown pixel at 20 right of center is %d, want it lit at about half", v)
+	}
+	if v := px[(20*w+30)*3]; v > 20 {
+		t.Errorf("the pixel's old place is still lit: %d", v)
+	}
+}
+
+func TestTransitionMorphGlidesTheNumbers(t *testing.T) {
+	morph := func(a float64, cue string) scenekit.Out {
+		return scenekit.Out{
+			Layers:     []scenekit.Layer{{Model: "clifford", Set: map[string]any{"clifford-a": a, "density-sw": "1"}}},
+			Transition: &scenekit.Transition{Kind: scenekit.TransitionMorph, Seconds: 1, Cue: cue},
+		}
+	}
+	tt := &TransitionTracker{}
+	if _, _, err := tt.Next(scenekit.In{T: 0}, morph(-1, "one")); err != nil {
+		t.Fatal(err)
+	}
+	out, s, err := tt.Next(scenekit.In{T: 0.1}, morph(1, "two"))
+	if err != nil || !s.Start || s.Kind != scenekit.TransitionMorph {
+		t.Fatalf("a new cue started %+v, %v, want a morph", s, err)
+	}
+	if a := out.Layers[0].Set["clifford-a"]; a != -1.0 {
+		t.Errorf("a morph starts its glide at %v, want the old -1", a)
+	}
+	if out, _, err = tt.Next(scenekit.In{T: 0.6}, morph(1, "two")); err != nil {
+		t.Fatal(err)
+	}
+	if a := out.Layers[0].Set["clifford-a"].(float64); math.Abs(a) > 1e-9 {
+		t.Errorf("halfway through the morph clifford-a is %v, want 0", a)
+	}
+	if v := out.Layers[0].Set["density-sw"]; v != "1" {
+		t.Errorf("a morph changed a value that is not a number: %v", v)
+	}
+	if out, s, err = tt.Next(scenekit.In{T: 1.2}, morph(1, "two")); err != nil {
+		t.Fatal(err)
+	}
+	if a := out.Layers[0].Set["clifford-a"]; s.Kind != "" || a != 1.0 {
+		t.Errorf("after the morph clifford-a is %v and it plays %+v", a, s)
+	}
+}
+
+func TestTransitionMorphBetweenModelsDissolves(t *testing.T) {
+	m := &scenekit.Transition{Kind: scenekit.TransitionMorph}
+	steps := trackerRun(t, &TransitionTracker{}, []scenekit.Out{oneLayer("lorenz", m), oneLayer("thomas", m)})
+	if steps[1].Kind != scenekit.TransitionDissolve || !steps[1].Start {
+		t.Errorf("a morph between two models is %+v, want a dissolve", steps[1])
+	}
+}
+
+func TestTransitionCueStartsOneWithoutAModelChange(t *testing.T) {
+	fade := func(cue string) scenekit.Out {
+		return oneLayer("lorenz", &scenekit.Transition{Kind: scenekit.TransitionFade, Color: "#ff0000", Cue: cue})
+	}
+	steps := trackerRun(t, &TransitionTracker{}, []scenekit.Out{fade("a"), fade("a"), fade("b")})
+	if steps[1].Kind != "" {
+		t.Errorf("the same cue started %+v", steps[1])
+	}
+	if s := steps[2]; !s.Start || s.Kind != scenekit.TransitionFade || s.Color != [3]byte{255, 0, 0} {
+		t.Errorf("a new cue started %+v, want a red fade", s)
+	}
+}

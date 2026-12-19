@@ -4,6 +4,7 @@ package main
 
 import (
 	"math"
+	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
@@ -30,7 +31,9 @@ func bass(in scenekit.In) float64 {
 }
 
 func frame(in scenekit.In) scenekit.Out {
-	t := math.Mod(in.T, 48)
+	// The phase, not T: T runs below 0 while a render draws the loop once
+	// unrecorded.
+	t := in.Phase * 48
 	part := int(t / 12)
 	f := (t - float64(part)*12) / 12
 	var l scenekit.Layer
@@ -48,7 +51,7 @@ func frame(in scenekit.In) scenekit.Out {
 			"gradient-source": 3, "gradient-colors": 8, "palette-drift": -0.5,
 		}, Pose: scenekit.Turn(f, [3]float64{0.9, 0, 0}, [3]int{0, 1, 0})}
 	case 2:
-		// Clifford: three classic parameter sets, held for four seconds each.
+		// Clifford: three classic parameter sets, four seconds each, morphing from one to the next.
 		sets := [3][4]float64{{-1.4, 1.6, 1, 0.7}, {-1.7, 1.3, -0.1, -1.21}, {1.5, -1.8, 1.6, 0.9}}
 		p := sets[int(f*3)%3]
 		l = scenekit.Layer{Model: "clifford", Set: map[string]any{
@@ -56,15 +59,41 @@ func frame(in scenekit.In) scenekit.Out {
 			"density-sw": 1, "gradient-colors": 10, "palette-drift": 0,
 		}}
 	default:
-		// Chords as Lissajous knots: major 4:5:6, minor 10:12:15, a semitone cluster 15:16:17.
+		// Chords as Lissajous knots: major 4:5:6, minor 10:12:15, a semitone cluster 15:16:17, gliding between.
 		r := [3][3]float64{{4, 5, 6}, {10, 12, 15}, {15, 16, 17}}[int(f*3)%3]
 		l = scenekit.Layer{Model: "lissajou", Set: map[string]any{
 			"lissajou-a": r[0], "lissajou-b": r[1], "lissajou-c": r[2],
 			"density-sw": 0, "gradient-source": 3, "gradient-colors": 8, "palette-drift": 0.3,
 		}, Pose: scenekit.Turn(f, [3]float64{0.3, 0, 0}, [3]int{0, 1, 0})}
 	}
-	// Each part dissolves into the next.
-	return scenekit.Out{Layers: []scenekit.Layer{l}, FX: &scenekit.Effects{Bloom: 0.3}, Transition: &scenekit.Transition{Seconds: 1.5}}
+	return scenekit.Out{Layers: []scenekit.Layer{l}, FX: &scenekit.Effects{Bloom: 0.3}, Transition: transition(part, f)}
+}
+
+// partEntry is how each part comes in: Lorenz wipes in over the
+// Lissajous knot, Duffing dissolves in, Clifford comes up from black and
+// the knots come out of a zoom through Clifford.
+var partEntry = [4]scenekit.Transition{
+	{Kind: scenekit.TransitionWipe, Seconds: 1.5},
+	{Kind: scenekit.TransitionDissolve, Seconds: 1.5},
+	{Kind: scenekit.TransitionFade, Seconds: 2},
+	{Kind: scenekit.TransitionZoom, Seconds: 1.5, Zoom: 5},
+}
+
+// transition is the part's way in for its first second, when its model
+// changes. After that the part's settings morph, Clifford's parameters and
+// the knots' ratios gliding from one to the next, cued by which is held.
+// The cue is the same through the way in, so a morph cannot cut it short.
+func transition(part int, f float64) *scenekit.Transition {
+	cue := strconv.Itoa(part)
+	if part >= 2 {
+		cue += "." + strconv.Itoa(int(f*3)%3)
+	}
+	if f*12 < 1 {
+		tr := partEntry[part]
+		tr.Cue = cue
+		return &tr
+	}
+	return &scenekit.Transition{Kind: scenekit.TransitionMorph, Seconds: 2, Cue: cue}
 }
 
 func main() {}
