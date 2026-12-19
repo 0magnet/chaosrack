@@ -113,10 +113,12 @@ func (o *Offline) Set(id, value string) error {
 	return o.r.Set(id, v)
 }
 
-// Models lists the keys SelectModel takes, in the selector's order with each
-// family's members after it.
-func (o *Offline) Models() []string {
-	r := o.r
+// Models lists the keys SelectModel takes (Rack.Models).
+func (o *Offline) Models() []string { return o.r.Models() }
+
+// Models lists the keys ModelSelect takes, in the selector's order with
+// each family's members after it.
+func (r *Rack) Models() []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	var out []string
@@ -138,10 +140,12 @@ func (o *Offline) Models() []string {
 	return out
 }
 
-// SelectModel puts the model selector on key, or, for a member of a family
+// SelectModel puts the model selector on key, as Rack.ModelSelect does.
+func (o *Offline) SelectModel(key string) error { return o.r.ModelSelect(key) }
+
+// ModelSelect puts the model selector on key, or, for a member of a family
 // (Sprott B–S), on the family's position with its lettered dial on key.
-func (o *Offline) SelectModel(key string) error {
-	r := o.r
+func (r *Rack) ModelSelect(key string) error {
 	r.mu.Lock()
 	sel, famID, famPos := r.selector, "", ""
 	if sel == "" {
@@ -160,12 +164,12 @@ func (o *Offline) SelectModel(key string) error {
 	r.mu.Unlock()
 	switch {
 	case onSel:
-		return o.Set(sel, key)
+		return r.Set(sel, key)
 	case famID != "":
-		if err := o.Set(sel, famPos); err != nil {
+		if err := r.Set(sel, famPos); err != nil {
 			return err
 		}
-		return o.Set(famID, key)
+		return r.Set(famID, key)
 	}
 	return fmt.Errorf("the rack has no model %q", key)
 }
