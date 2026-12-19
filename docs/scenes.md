@@ -249,6 +249,29 @@ Nil `FX` is no effect. `scenes/tunnel` uses all three. At 1920 by 1080
 they cost about 50 ms a frame on 8 cores in a render. The page draws
 them on the GPU (`pkg/attractor/scenefx_js.go`).
 
+## Transitions
+
+`Out.Transition` says how the picture goes when the shown layer's model
+changes. The old picture is held as it last was, effects and all, and given
+up over the new one, which plays from the start.
+
+```go
+return scenekit.Out{Layers: layers, Transition: &scenekit.Transition{Seconds: 1.5}}
+```
+
+- `Kind` is `dissolve` when empty: the old picture fades out over the new.
+  `cut` is no transition.
+- `Seconds` is how long it lasts, 1 when 0.
+
+The transition is read on the frame the model changes, so a scene can give
+the same one every frame. Nil is a cut, as before transitions, and a host
+from before them cuts. `chaos-tour` dissolves from each part to the next.
+
+A shown layer is not a model change when the scene crossfades two layers by
+their `Fade` itself. render draws that crossfade as it is. The page, which
+shows one layer at a time, holds the old layer's last picture and fades it
+by the old layer's `Fade`, so it crossfades there too instead of cutting.
+
 ## scenekit's helpers
 
 - `Swing`, `Tri`, `Sine` and `Turn` are periodic in the phase, so a loop
@@ -344,9 +367,15 @@ and a stop. `?panel=none` hides it with the rest of the panel.
 The page draws one model, so it shows the scene's most visible layer: the
 least faded, and the topmost of ties. That layer's model, controls, routes
 and pose are set on the rack as a hand would set them, and only where they
-changed. Fades and the other layers are not drawn here, so render them
-with render. The effects are drawn, over the whole frame, by a pass on
-the GPU.
+changed. The other layers are not drawn here, so render them with
+render. The effects are drawn, over the whole frame, by a pass on the GPU,
+and a transition over them by one more (`pkg/attractor/scenetransition_js.go`).
+It copies the canvas once when it starts and once a frame while it plays,
+and costs nothing otherwise.
+
+A model chosen by hand from the panel cuts, as it always has. A hand on
+the model select wants the model it picked now, and a picture lingering
+after it would read as lag. A dissolve is the scene's to ask for.
 
 A scene's own sound, its synth and its track, plays on the Mixer's SCENE
 columns. A scene pins them to the speakers and to the rack's two sides, and

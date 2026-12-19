@@ -70,6 +70,7 @@ type scenePlayer struct {
 	sounding []sceneSound      // the scene's sound scheduled and not yet over
 	keys     *sceneKeys        // the key editor, when it is open
 	fx       *scenekit.Effects // the effects the scene last asked for, drawn by sceneFX
+	trans    scene.TransitionTracker
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
@@ -82,6 +83,7 @@ type sceneSound struct {
 
 type sceneMoment struct {
 	at  float64
+	in  scenekit.In
 	out scenekit.Out
 }
 
@@ -126,7 +128,7 @@ func (s *scenePlayer) tick() {
 			return
 		}
 		s.play(m, n, at, now)
-		s.queue = append(s.queue, sceneMoment{at: at, out: m.Out})
+		s.queue = append(s.queue, sceneMoment{at: at, in: m.In, out: m.Out})
 		s.made += int64(n)
 	}
 	due := -1
@@ -136,7 +138,7 @@ func (s *scenePlayer) tick() {
 		}
 	}
 	if due >= 0 {
-		s.show(s.queue[due].out)
+		s.showMoment(s.queue[due])
 		s.queue = s.queue[due+1:]
 	}
 	s.keys.draw()
@@ -290,6 +292,8 @@ func (s *scenePlayer) stop() {
 	s.hush()
 	s.keys.close()
 	s.cond, s.queue, s.made, s.paused, s.keys, s.fx = nil, nil, 0, false, nil, nil
+	s.trans = scene.TransitionTracker{}
+	sceneTransition.stop()
 	clear(s.set)
 	clear(s.routes)
 	if s.bar.Truthy() {
@@ -357,6 +361,27 @@ func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
 	}
 	src.Call("start", at)
 	s.sounding = append(s.sounding, sceneSound{src: src, end: at + float64(n)/float64(s.rate)})
+}
+
+// showMoment shows the moment heard now, with the transition its answer
+// starts or carries on. A transition starting keeps the canvas before the
+// rack switches model.
+func (s *scenePlayer) showMoment(q sceneMoment) {
+	out, step, err := s.trans.Next(q.in, q.out)
+	if err != nil {
+		s.say(err.Error())
+	}
+	sceneTransition.follow(step, q.at)
+	s.show(out)
+}
+
+// drawTransition lays the transition playing over the finished frame.
+// The render loop calls it after the effects.
+func (s *scenePlayer) drawTransition() {
+	if s.cond == nil {
+		return
+	}
+	sceneTransition.draw(s.ctx.Get("currentTime").Float())
 }
 
 // show puts the rack on the scene's shown layer: its model, then each
@@ -584,6 +609,7 @@ func (s *scenePlayer) hush() {
 
 // restart has the scene's next sample play just after now.
 func (s *scenePlayer) restart() {
+	sceneTransition.stop()
 	s.hush()
 	s.queue = nil
 	s.start = s.ctx.Get("currentTime").Float() + 0.05 - float64(s.made)/float64(s.rate)

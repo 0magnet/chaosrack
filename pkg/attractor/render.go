@@ -778,6 +778,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// A playing scene's effects work on the whole frame, the lens's included,
 	// as a render's do on its blended layers (scenefx_js.go).
 	sceneFX.draw(scenePlaying.fx)
+	// Its transition goes over that, as a render lays it over the effects
+	// (scenetransition_js.go).
+	scenePlaying.drawTransition()
 
 	beamDrawn := gpu.lastDrawn // what was drawn, which is not always all of `steps`
 	sim.steps = realSteps

@@ -188,7 +188,30 @@ type Out struct {
 	// FX works on the whole frame once every layer is laid down. Nil is no
 	// effect. A host from before FX draws the layers without it.
 	FX *Effects `json:"fx,omitempty"`
+	// Transition is how the picture goes when the shown layer's model
+	// changes. Nil is a cut. A host from before it cuts.
+	Transition *Transition `json:"transition,omitempty"`
 }
+
+// Transition is how one picture gives way to the next. It is read on the
+// frame the shown layer's model changes. The old picture is held as it
+// last was and given up over Seconds while the new one plays.
+type Transition struct {
+	// Kind is TransitionDissolve when empty.
+	Kind string `json:"kind,omitempty"`
+	// Seconds is how long it lasts, TransitionSecondsDefault when 0.
+	Seconds float64 `json:"seconds,omitempty"`
+}
+
+// TransitionSecondsDefault is how long a Transition lasts that does not
+// say.
+const TransitionSecondsDefault = 1.0
+
+// The kinds a Transition may be.
+const (
+	TransitionCut      = "cut"      // no transition
+	TransitionDissolve = "dissolve" // the old picture fades out over the new
+)
 
 // Effects work on the blended frame, in the order of the fields.
 type Effects struct {

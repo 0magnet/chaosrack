@@ -63,7 +63,8 @@ func frame(in scenekit.In) scenekit.Out {
 			"density-sw": 0, "gradient-source": 3, "gradient-colors": 8, "palette-drift": 0.3,
 		}, Pose: scenekit.Turn(f, [3]float64{0.3, 0, 0}, [3]int{0, 1, 0})}
 	}
-	return scenekit.Out{Layers: []scenekit.Layer{l}, FX: &scenekit.Effects{Bloom: 0.3}}
+	// Each part dissolves into the next.
+	return scenekit.Out{Layers: []scenekit.Layer{l}, FX: &scenekit.Effects{Bloom: 0.3}, Transition: &scenekit.Transition{Seconds: 1.5}}
 }
 
 func main() {}

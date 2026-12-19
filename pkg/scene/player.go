@@ -26,6 +26,9 @@ type Player struct {
 	layers []*layer
 	fx     frameEffects
 	frame  int
+	trans  TransitionTracker
+	shown  []byte // the last frame drawn, which a transition starting holds
+	held   []byte // the picture a transition gives up
 }
 
 // layer is one layer's rack and what it was last told, so a control is only
@@ -95,13 +98,17 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 	if err != nil {
 		return nil, nil, nil, err
 	}
+	out, step, err := p.trans.Next(m.In, m.Out)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("scene %s: %w", p.Source(), err)
+	}
 	w, h := p.opt.Width, p.opt.Height
 	px = make([]byte, w*h*3)
 	for i := range w * h {
 		px[i*3], px[i*3+1], px[i*3+2] = p.back.R, p.back.G, p.back.B
 	}
 	sl, sr = m.Mix[0], m.Mix[1]
-	for i, ly := range m.Out.Layers {
+	for i, ly := range out.Layers {
 		lr, err := p.layer(i)
 		if err != nil {
 			return nil, nil, nil, err
@@ -129,9 +136,16 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		}
 		sl, sr = mixed(sl, spl, n), mixed(sr, spr, n)
 	}
-	if err := p.fx.apply(px, w, h, m.Out.FX); err != nil {
+	if err := p.fx.apply(px, w, h, out.FX); err != nil {
 		return nil, nil, nil, fmt.Errorf("scene %s: fx: %w", p.Source(), err)
 	}
+	if step.Start {
+		p.held = append(p.held[:0], p.shown...)
+	}
+	if !step.LayerFade {
+		TransitionBlend(px, p.held, w, h, step)
+	}
+	p.shown = append(p.shown[:0], px...)
 	p.frame++
 	return px, sl, sr, nil
 }

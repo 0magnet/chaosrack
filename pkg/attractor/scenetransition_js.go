@@ -1,0 +1,131 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+// A playing scene's transition in the page (scene.TransitionTracker), as
+// pkg/scene's TransitionBlend draws it in a render.
+//
+// When the shown model changes, the canvas still holds the last finished
+// frame, as the context preserves its drawing buffer, so that frame is
+// copied into a texture before the rack switches. Each frame until the
+// transition is over, the new frame is copied too, and one quad gives the
+// old picture up over it. It works with no effects on, and it draws after
+// them, so it gives up the picture as it was seen.
+
+import (
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/scene"
+)
+
+// The texture units the transition reads from. They are the effects'
+// units, free again once the effects have drawn.
+const (
+	sceneTransitionOldUnit = sceneFXSceneUnit
+	sceneTransitionNewUnit = sceneFXFrameUnit
+)
+
+// sceneTransitionPass is the transition playing in the page and what it
+// keeps.
+type sceneTransitionPass struct {
+	ready          bool
+	prog           sceneFXProgram
+	oldTex, newTex js.Value
+	held           bool // oldTex holds the picture from before the switch
+	step           scene.TransitionStep
+	// startAt is the audio context time a timed transition started at.
+	startAt float64
+}
+
+var sceneTransition sceneTransitionPass
+
+func (p *sceneTransitionPass) init() {
+	if p.ready {
+		return
+	}
+	sceneFX.init()
+	p.prog = newSceneFXProgram(sceneFX.quad, linedraw.TransitionFragment, "uOld", "uNew", "uMix")
+	p.oldTex, p.newTex = newClampedTexture(), newClampedTexture()
+	p.ready = true
+}
+
+// copyCanvas copies the canvas as it stands into t.
+func (p *sceneTransitionPass) copyCanvas(unit int, t js.Value) {
+	gl := glctx.GL
+	fb := gl.Call("getParameter", gl.Get("FRAMEBUFFER_BINDING"))
+	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, nil)
+	bindTexture(unit, t)
+	gl.Call("copyTexImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, 0, 0, gpu.width, gpu.height, 0)
+	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, fb)
+	gl.Call("activeTexture", glctx.Types.Texture0)
+}
+
+// follow takes the tracker's step for the moment now heard, at is the
+// context time its sound plays at. A step that starts keeps the canvas,
+// so call it before the rack is switched.
+func (p *sceneTransitionPass) follow(step scene.TransitionStep, at float64) {
+	if step.Kind == "" {
+		p.stop()
+		return
+	}
+	if step.Start {
+		if !gpu.ready {
+			return
+		}
+		p.init()
+		p.copyCanvas(sceneTransitionOldUnit, p.oldTex)
+		p.held = true
+		p.startAt = at
+	}
+	if p.held {
+		p.step = step
+	}
+}
+
+// stop ends the transition playing.
+func (p *sceneTransitionPass) stop() {
+	p.step, p.held = scene.TransitionStep{}, false
+}
+
+// progress is how far along the transition is at context time now: by
+// the clock for a timed one, so it moves every frame, and by the old
+// layer's fade for a LayerFade.
+func (p *sceneTransitionPass) progress(now float64) float64 {
+	if p.step.LayerFade || p.step.Seconds <= 0 {
+		return p.step.Progress
+	}
+	return (now - p.startAt) / p.step.Seconds
+}
+
+// draw lays the transition over the frame on the canvas, at context time
+// now.
+func (p *sceneTransitionPass) draw(now float64) {
+	if !p.held || p.step.Kind == "" {
+		return
+	}
+	f := p.progress(now)
+	if f >= 1 {
+		p.stop()
+		return
+	}
+	gl := glctx.GL
+	viewport := gl.Call("getParameter", glctx.Types.Viewport)
+	blending := gl.Call("isEnabled", glctx.Types.Blend).Bool()
+	gl.Call("disable", glctx.Types.DepthTest)
+	gl.Call("disable", glctx.Types.Blend)
+	gl.Call("viewport", 0, 0, gpu.width, gpu.height)
+	p.copyCanvas(sceneTransitionNewUnit, p.newTex)
+	bindTexture(sceneTransitionOldUnit, p.oldTex)
+	sceneFX.use(p.prog)
+	gl.Call("uniform1i", p.prog.u["uOld"], sceneTransitionOldUnit)
+	gl.Call("uniform1i", p.prog.u["uNew"], sceneTransitionNewUnit)
+	gl.Call("uniform1f", p.prog.u["uMix"], max(f, 0))
+	sceneFX.quadDraw()
+	gl.Call("viewport", viewport.Index(0), viewport.Index(1), viewport.Index(2), viewport.Index(3))
+	if blending {
+		gl.Call("enable", glctx.Types.Blend)
+	}
+	gl.Call("activeTexture", glctx.Types.Texture0)
+}
