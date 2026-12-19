@@ -491,6 +491,58 @@ between two scenes dissolves, and a cut cuts at the middle of the
 crossfade, as in render. A pause or a seek lets go of the scene a
 crossfade was leaving.
 
+## Standalone pages
+
+`chaosrack scene export loop.wasm -o loop` writes a folder that plays the
+scene on its own, full window, with its sound and no panel.
+
+```
+loop/index.html     the page: a canvas, the title and a play prompt
+loop/player.wasm    the player (cmd/chaosrack-player)
+loop/wasm_exec.js   Go's loader for it
+loop/scene.wasm     the scene
+```
+
+Serve the folder from any static file server, with no chaosrack behind it.
+A browser starts sound only after a click or a key, so the page shows the
+title until then. F or a double-click toggles full screen.
+
+Several scenes make a playlist, written as scene-1.wasm, scene-2.wasm and
+on. `--each`, `--crossfade` and `--transition` time it as they time
+`serve --scene`. `--control name=value` sets a scene's control, and is
+refused when no scene has it. The page's link sets the same at play time,
+`?each=20&crossfade=4&transition=wipe:90`, and any other key is a
+control, as in `?drive=0.8`.
+
+The player is the page's scene path without the panel. It links
+pkg/scene, rackhost, linedraw's WebGL and pkg/framegl, the model's
+drawing, and calls the browser only from pkg/sceneplayerweb.
+pkg/sceneplayer/boundary_test.go keeps it there. The page's own
+JavaScript is the AudioWorklet that pulls the sound, the track decoder and
+the prompt.
+
+The binary carries player.wasm as it carries the page's wasm. CI builds it
+(`make sceneplayer`, part of `make wasms`) into the bundle a release
+binary embeds. A binary built without it says so, and how to build one.
+
+What the page does and the player does not:
+
+- The player shows one layer, the most visible, as the page does. render
+  blends them all, one rack each. Blending in the player is feasible
+  later: each layer needs a rack, its frame and a framebuffer, and the
+  rack's frame is already most of a frame's time, so two layers would
+  about halve the frame rate.
+- The `in` sound, the microphone or a stream a scene listens to, is left
+  out, because a page that opens on a click should not ask for the
+  microphone. A scene hears its own synth and track.
+- Shader layers, keys (`render --keys`), MIDI, preroll and seeking are the
+  page's only.
+
+The player is built with Go, 53 MB and 13.5 MB gzipped. The scene, its
+synth and the model's trail all run on the page's one thread, so a slow
+machine draws fewer frames while the sound keeps time: the scene's
+moments follow the sound heard, not the frames drawn.
+
 ## The host
 
 `pkg/scene` runs the module under wazero, with the same ABI as skywire's
