@@ -77,7 +77,8 @@ what a port supplies.
 
 Each display frame the binding sizes the canvas's pixels to its box on the
 screen, calls `Rack.Resize` if that changed and then `Rack.Frame`, which
-draws the canvas again only if the panel or the model changed. A window
+draws the canvas again only if the panel or the model changed and asks for
+the model's next frame, so the model moves every display frame. A window
 resized while the rack runs lays the panel out again at once: in headless
 Brave, a window taken from 1600x900 to 1000x700, 1900x1000 and 800x1100
 gave a canvas of the same size each time, the panel refit to its width and
@@ -162,11 +163,21 @@ between drawn frames, which counts only frames where something changed.
 | Takens, fed a 220 Hz test signal through chaosrackAudioIn | 11 to 22 | 37 to 64 ms | 0.4 to 0.6 ms |
 | Polar, the same signal | 14 to 20 | 42 to 49 ms | 0.6 to 0.7 ms |
 
-The ranges are over two to four runs on one machine. The model is
-recorded at most 30 times a second (rackcanvas's sceneGap); a drawn frame
-also counts a change of the panel, such as a meter, so the Globe passes 30.
+The ranges are over two to four runs on one machine. The model was then
+recorded at most 30 times a second (rackcanvas's sceneGap, which the
+terminal tab keeps for its picture drawn on the CPU); a drawn frame also
+counts a change of the panel, such as a meter, so the Globe passes 30.
 The draw itself is under a millisecond; the time goes to the rack's work on
 the page's one thread.
+
+Since 2026-12-19 the model is recorded once a display frame (rackcanvas's
+`Options.SceneTick`, sent by `Rack.Frame`). `chaosrackFrameStats()` also
+reports `model_frames` and `model_fps`, the drawn frames that showed a new
+frame of the model. On the same machine with the opening model, over 10 s
+windows of three runs each, the model went from 27 new frames a second to
+52 to 55, against 52 to 55 requestAnimationFrame callbacks a second, and
+the median time between drawn frames from 18 to 23 ms to 16.6 to 16.7 ms.
+The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
 
 ## Left out
 

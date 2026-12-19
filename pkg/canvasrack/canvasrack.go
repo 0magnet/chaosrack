@@ -40,6 +40,8 @@ type Rack struct {
 	store Store
 
 	events chan glterm.TabSurfaceEvent
+	// sceneTick asks for the model once a display frame (Frame).
+	sceneTick chan struct{}
 
 	mu    sync.Mutex
 	size  image.Point
@@ -54,7 +56,9 @@ type Rack struct {
 	scene      *sceneframe.Frame
 	sceneNew   bool
 	composites framestats.Recorder
-	drawSpent  time.Duration
+	// modelFrames are the composites that showed a new frame of the model.
+	modelFrames framestats.Recorder
+	drawSpent   time.Duration
 
 	audio      chan []float32
 	audioMu    sync.Mutex
@@ -76,12 +80,13 @@ type Rack struct {
 // make one Rack a process.
 func New(gl GL, store Store) (*Rack, error) {
 	r := &Rack{
-		gl:      gl,
-		store:   store,
-		events:  make(chan glterm.TabSurfaceEvent, eventsQueued),
-		audio:   make(chan []float32, audioQueued),
-		outPoke: make(chan struct{}, 1),
-		scale:   1,
+		gl:        gl,
+		store:     store,
+		events:    make(chan glterm.TabSurfaceEvent, eventsQueued),
+		sceneTick: make(chan struct{}, 1),
+		audio:     make(chan []float32, audioQueued),
+		outPoke:   make(chan struct{}, 1),
+		scale:     1,
 	}
 	rackhost.CaptureStartSet(r.captureStart)
 	// The page draws its model on black.
@@ -117,6 +122,7 @@ func (r *Rack) Run(ctx context.Context) error {
 		err := rackcanvas.Run(ctx, s, r.rack, rackcanvas.Options{
 			Scene:        r.sceneDraw,
 			ScenePaneSet: r.panePlace,
+			SceneTick:    r.sceneTick,
 			RefreshEvery: r.rack.RefreshEvery(),
 		})
 		if err != nil || ctx.Err() != nil {
@@ -227,9 +233,14 @@ func (r *Rack) sceneSet(f *sceneframe.Frame) {
 }
 
 // Frame draws the canvas if the panel or the model changed since the last,
-// and reports whether it drew. Call it once a display frame
+// and reports whether it drew, and asks for the model's next frame, so the
+// model moves every display frame. Call it once a display frame
 // (requestAnimationFrame), never from a callback that may not wait.
 func (r *Rack) Frame() bool {
+	select {
+	case r.sceneTick <- struct{}{}:
+	default:
+	}
 	r.mu.Lock()
 	size, pane := r.size, r.pane
 	r.mu.Unlock()
@@ -240,10 +251,21 @@ func (r *Rack) Frame() bool {
 	}
 	began := time.Now()
 	r.draw.compose(size, pane, r.scene, r.sceneNew)
+	if r.sceneNew && r.scene != nil {
+		r.modelFrames.Frame(began)
+	}
 	r.panelNew, r.sceneNew = false, false
 	r.drawSpent += time.Since(began)
 	r.composites.Frame(began)
 	return true
+}
+
+// ModelFrameStats are the canvas's frames so far that showed a new frame of
+// the model, which moves smoothly only when that is every frame.
+func (r *Rack) ModelFrameStats() framestats.Report {
+	r.glMu.Lock()
+	defer r.glMu.Unlock()
+	return r.modelFrames.Report("canvas-model")
 }
 
 // FrameStats are the canvas's frames so far: how often it was drawn, and

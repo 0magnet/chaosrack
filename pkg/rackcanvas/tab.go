@@ -36,12 +36,17 @@ type Options struct {
 	// each time it moves or resizes, for a front end drawing the model
 	// itself over it.
 	ScenePaneSet func(pane image.Rectangle)
+	// SceneTick, when set, has the model drawn once for each value received
+	// in place of every sceneGap: a front end that shows the model on the
+	// GPU sends one each display frame, so the model moves every frame.
+	SceneTick <-chan struct{}
 }
 
 // frameGap is the least time between two frames: about 60 a second.
 const frameGap = time.Second / 60
 
-// sceneGap is the least time between two pictures of the model.
+// sceneGap is the least time between two pictures of the model drawn on the
+// CPU, which costs too much to draw every frame.
 const sceneGap = time.Second / 30
 
 // chromeOpener makes the windows over a tab's rack, for a front end that
@@ -104,7 +109,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 		drawers.Add(1)
 		go func() {
 			defer drawers.Done()
-			sceneRun(opt.Scene, &want, scenes, stop, &sceneSpent)
+			sceneRun(opt.Scene, opt.SceneTick, &want, scenes, stop, &sceneSpent)
 		}()
 	}
 	screens := make(chan map[int]*rackpic.Image, 1)
@@ -311,17 +316,22 @@ type sceneResult struct {
 	err error
 }
 
-// sceneRun draws the model at the size wanted, at most every sceneGap, and
-// hands each picture over, until stop.
-func sceneRun(draw func(w, h int) (*rackpic.Image, error), want *sceneWant, out chan sceneResult, stop <-chan struct{}, spent *atomic.Int64) {
+// sceneRun draws the model at the size wanted, once for each value from
+// tick or, with no tick, at most every sceneGap, and hands each picture
+// over, until stop.
+func sceneRun(draw func(w, h int) (*rackpic.Image, error), tick <-chan struct{}, want *sceneWant, out chan sceneResult, stop <-chan struct{}, spent *atomic.Int64) {
 	t := time.NewTicker(sceneGap)
 	defer t.Stop()
+	if tick != nil {
+		t.Stop() // the front end says when
+	}
 	for {
 		eventloop.Yield()
 		select {
 		case <-stop:
 			return
 		case <-t.C:
+		case <-tick:
 		}
 		size := want.get()
 		if size.X < 8 || size.Y < 8 {

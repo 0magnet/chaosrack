@@ -69,13 +69,17 @@ func Run(ctx context.Context) error {
 	audioOutBind(r)
 	g.Set(statsGlobal, js.FuncOf(func(js.Value, []js.Value) any {
 		rep, drawMs := r.FrameStats()
+		model := r.ModelFrameStats()
 		b, _ := json.Marshal(struct { //nolint:errcheck // plain fields
-			Frames   int     `json:"frames"`
-			FPS      float64 `json:"fps"`
-			MedianMs float64 `json:"median_ms"`
-			P99Ms    float64 `json:"p99_ms"`
-			DrawMs   float64 `json:"draw_ms_mean"`
-		}{rep.Frames, rep.FPS, rep.MedianMs, rep.P99Ms, drawMs})
+			Frames      int     `json:"frames"`
+			FPS         float64 `json:"fps"`
+			MedianMs    float64 `json:"median_ms"`
+			P99Ms       float64 `json:"p99_ms"`
+			DrawMs      float64 `json:"draw_ms_mean"`
+			ModelFrames int     `json:"model_frames"`
+			ModelFPS    float64 `json:"model_fps"`
+			ModelP99Ms  float64 `json:"model_p99_ms"`
+		}{rep.Frames, rep.FPS, rep.MedianMs, rep.P99Ms, drawMs, model.Frames, model.FPS, model.P99Ms})
 		return string(b)
 	}))
 
