@@ -8,10 +8,19 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
-// addLissajousKeys adds the Lissajous model's KEYS switch, which the
-// catalog does not have yet (attractor.LissajousKeysID).
+// addLissajousKeys adds the Lissajous model's KEYS switch when the catalog
+// lacks it, and gives a captured one its link key, which the page keeps
+// outside its link table, and the model bank's module, which the capture
+// gave it none of (attractor.LissajousKeysID).
 func (r *Rack) addLissajousKeys() {
-	if _, have := r.byID[attractor.LissajousKeysID]; have {
+	if i, have := r.byID[attractor.LissajousKeysID]; have {
+		c := &r.ctls[i]
+		if c.PermaKey == "" {
+			c.PermaKey = attractor.LissajousKeysLink
+		}
+		if c.Module == "" {
+			c.Module = modelModule
+		}
 		return
 	}
 	r.byID[attractor.LissajousKeysID] = len(r.ctls)
