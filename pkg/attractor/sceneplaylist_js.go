@@ -16,10 +16,7 @@ package attractor
 import (
 	"context"
 	"fmt"
-	"math"
 	"path"
-	"strconv"
-	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/scene"
@@ -71,7 +68,7 @@ func (s *scenePlayer) playlistLoad(entries []scenePlaylistEntry, each, fade floa
 	if len(entries) == 0 {
 		return
 	}
-	step, err := sceneTransitionStepOf(tr)
+	step, err := scene.SetTransitionStep(tr)
 	if err != nil {
 		s.fail(err)
 		return
@@ -90,19 +87,6 @@ func (s *scenePlayer) playlistLoad(entries []scenePlaylistEntry, each, fade floa
 		return
 	}
 	s.showBar(s.cond.Plan())
-}
-
-// sceneTransitionStepOf is tr's first step, its defaults filled in. Two
-// scenes share no numbers to morph, so a morph dissolves.
-func sceneTransitionStepOf(tr scenekit.Transition) (scene.TransitionStep, error) {
-	if tr.Kind == scenekit.TransitionMorph {
-		tr.Kind = scenekit.TransitionDissolve
-	}
-	full, err := scene.TransitionOf(&tr)
-	if err != nil {
-		return scene.TransitionStep{}, err
-	}
-	return scene.TransitionStepOf(full)
 }
 
 // bytes is the entry's wasm, fetched when it has a URL.
@@ -256,38 +240,17 @@ func (s *scenePlayer) playlistTitle(title string) string {
 	return title
 }
 
-// playlistURLs reads a playlist from a link: scene names a list of URLs
-// separated by commas, each, crossfade and transition its timing.
+// playlistURLs reads a playlist from a link (scene.PlaylistParse): scene
+// names a list of URLs separated by commas, each, crossfade and transition
+// its timing.
 func playlistURLs(scenes, each, crossfade, transition string) ([]scenePlaylistEntry, float64, float64, scenekit.Transition, error) {
-	var entries []scenePlaylistEntry
-	for u := range strings.SplitSeq(scenes, ",") {
-		if u = strings.TrimSpace(u); u != "" {
-			entries = append(entries, scenePlaylistEntry{name: path.Base(u), url: u})
-		}
-	}
-	num := func(name, v string, def float64) (float64, error) {
-		if v == "" {
-			return def, nil
-		}
-		f, err := strconv.ParseFloat(v, 64)
-		if err != nil || f < 0 || math.IsInf(f, 0) {
-			return 0, fmt.Errorf("%s=%q is not a number of seconds", name, v)
-		}
-		return f, nil
-	}
-	e, err := num("each", each, 0)
+	pl, err := scene.PlaylistParse(scenes, each, crossfade, transition)
 	if err != nil {
 		return nil, 0, 0, scenekit.Transition{}, err
 	}
-	c, err := num("crossfade", crossfade, scene.SetCrossfadeDefault)
-	if err != nil {
-		return nil, 0, 0, scenekit.Transition{}, err
+	entries := make([]scenePlaylistEntry, 0, len(pl.URLs))
+	for _, u := range pl.URLs {
+		entries = append(entries, scenePlaylistEntry{name: path.Base(u), url: u})
 	}
-	tr := scenekit.Transition{}
-	if transition != "" {
-		if tr, err = scene.TransitionParse(transition); err != nil {
-			return nil, 0, 0, scenekit.Transition{}, err
-		}
-	}
-	return entries, e, c, tr, nil
+	return entries, pl.Each, pl.Crossfade, pl.Transition, nil
 }

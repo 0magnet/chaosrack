@@ -254,21 +254,9 @@ func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) 
 
 // setSceneControl turns a scene control from --control's name=value.
 func setSceneControl(p *scene.Player, s string) error {
-	name, val, ok := strings.Cut(s, "=")
-	if !ok {
-		return fmt.Errorf("--control %q is not name=value", s)
-	}
-	name, val = strings.TrimSpace(name), strings.TrimSpace(val)
-	for _, c := range p.Plan().Controls {
-		if c.Name == name && c.Type == scenekit.ControlChoice {
-			if i := slices.Index(c.Options, val); i >= 0 {
-				return p.SetControl(name, float64(i))
-			}
-		}
-	}
-	v, err := strconv.ParseFloat(val, 64)
+	name, v, err := scene.ControlParse(p.Plan().Controls, s)
 	if err != nil {
-		return fmt.Errorf("--control %s: %q is not a number or one of its choices", name, val)
+		return fmt.Errorf("--%w", err)
 	}
 	return p.SetControl(name, v)
 }
