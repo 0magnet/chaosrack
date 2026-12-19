@@ -37,6 +37,28 @@ func TestTheGraphicArtistDriftsAndTakesItsKnobs(t *testing.T) {
 	}
 }
 
+// The native rack's Graphic Artist takes its sources and slips, and draws a
+// generator in place of D from the rack's own generators.
+func TestTheGraphicArtistTakesASourceAndSlips(t *testing.T) {
+	r, c := idleRack(t, "graphicartist")
+	set(t, r, "pause-sw", "1")
+	internal := shownFigure(t, r, c, 0.1)
+	set(t, r, "gen-z-wave", "0") // Gen 3 on, a sine
+	set(t, r, "ga-sd", "3")
+	gen := shownFigure(t, r, c, 0.1)
+	if internal[len(internal)/3] == gen[len(gen)/3] {
+		t.Fatal("D from Gen 3 drew the internal D")
+	}
+	set(t, r, "ga-sd", "0")
+	set(t, r, "pause-sw", "0")
+	set(t, r, "ga-sld", "0.5")
+	a := shownFigure(t, r, c, 0.1)
+	b := shownFigure(t, r, c, 0.5)
+	if a[len(a)/3] == b[len(b)/3] {
+		t.Error("SLIP D did not move the figure")
+	}
+}
+
 // The scope clock draws a face, flat on the screen.
 func TestTheScopeClockDrawsAFace(t *testing.T) {
 	r, c := idleRack(t, "scopeclock")
