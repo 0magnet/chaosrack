@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Ten examples are in `scenes/`, among them these.
+Twelve examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -34,6 +34,16 @@ Ten examples are in `scenes/`, among them these.
   across the onset of chaos at 24.74, Duffing with its forcing climbing
   through period doubling, three Clifford sets drawn as density, and chords
   drawn as Lissajous knots.
+- `first-light` is night to dawn and back in 64 seconds, with its own score.
+  Thomas' b is the time of day: a lone loop in a window of order at night,
+  a knot before dawn, the labyrinth of b 0.08 when E minor turns to E
+  major at sunrise, and a pinwheel, another window, at dusk. The bells
+  light the sky and the colors go from night blue through gold and back.
+- `parameter-space` is a 32 second D minor groove that travels a closed
+  path through Clifford's four parameters, so the figure melts from shell
+  to wings to horns and back. The path's one periodic window, where the
+  picture all but vanishes, falls on the break, so picture and music go
+  dark together before a kaleidoscope and a feedback tunnel.
 
 ## Writing one
 

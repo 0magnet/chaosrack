@@ -3259,7 +3259,8 @@ synthesizer and a score, and offers knobs to whoever plays it.
 `--scene` make a set, each fading into the next. The page's key editor
 keyframes a scene's controls against its music, for `render --keys`.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-eight examples.
+twelve examples, among them `first-light` and `parameter-space`, two
+loops with their own music.
 
 The **Shader** model draws a full-screen GLSL fragment shader on the GPU,
 moved by the sound as Synesthesia measures it: four bands each with a
