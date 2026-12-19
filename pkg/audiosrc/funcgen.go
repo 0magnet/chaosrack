@@ -124,7 +124,10 @@ func (f *FuncGen) Amp(i int) float64 { return f.osc[i].amp }
 // SampleRate is the rate the generator synthesizes at.
 func (f *FuncGen) SampleRate() int { return f.sr }
 
-func waveform(kind int, ph float64) float64 {
+// Waveform is a periodic generator wave kind at phase ph in radians, −1..1:
+// the shape the rack's signal is made of, for a reader that evaluates a
+// generator at a time of its own rather than running it (GenVoice).
+func Waveform(kind int, ph float64) float64 {
 	if ph < 0 || ph >= 2*math.Pi {
 		// The oscillators keep their phase in a turn; math.Mod is slow in a
 		// browser, where it is no instruction, and is only for the rest.
@@ -191,7 +194,7 @@ func (o *osc) raw(sr float64) float64 {
 		}
 		return o.nz * o.amp
 	}
-	v := waveform(o.wave, o.phase) * o.amp
+	v := Waveform(o.wave, o.phase) * o.amp
 	o.phase += 2 * math.Pi * o.freq / sr
 	if o.phase > 2*math.Pi {
 		o.phase -= 2 * math.Pi
