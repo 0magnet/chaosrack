@@ -44,12 +44,12 @@ func TestTheGraphicArtistTakesASourceAndSlips(t *testing.T) {
 	set(t, r, "pause-sw", "1")
 	internal := shownFigure(t, r, c, 0.1)
 	set(t, r, "gen-z-wave", "0") // Gen 3 on, a sine
-	set(t, r, "ga-sd", "3")
+	set(t, r, "ga-wd", "4")      // Gen 3 in D's place
 	gen := shownFigure(t, r, c, 0.1)
 	if internal[len(internal)/3] == gen[len(gen)/3] {
 		t.Fatal("D from Gen 3 drew the internal D")
 	}
-	set(t, r, "ga-sd", "0")
+	set(t, r, "ga-wd", "0")
 	set(t, r, "pause-sw", "0")
 	set(t, r, "ga-sld", "0.5")
 	a := shownFigure(t, r, c, 0.1)

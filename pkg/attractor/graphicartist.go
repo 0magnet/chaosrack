@@ -33,29 +33,24 @@ type GraphicArtist struct {
 	// Any oscillator can be replaced, as the article allows: "connect it in
 	// place of one of the oscillators … by disconnecting one waveform switch
 	// input" (Waite 1975, "Operation"). Its source is then a generator, the
-	// rack's signal or a Mixer send (GraphicArtistSources). B, C and D can
-	// also run free of A's sync, and C's split can be the article's RC networks.
+	// rack's signal or a Mixer send, past the wave knob's own waveforms
+	// (GraphicArtistWaves). B, C and D can also run free of A's sync, and
+	// C's split can be the article's RC networks.
 	levelA float32
 	levelB float32
 	levelD float32
 	harmB  float32 // integer harmonics of the master (A)
 	harmC  float32 // carrier — higher = denser wireframe hatching
 	harmD  float32 // D at the fundamental → base rectangle vs A
-	waveA  float32 // 0 = triangle, 1 = square
+	waveA  float32 // 0 triangle, 1 square, else a source (gaSourceOfWave)
 	waveB  float32
 	waveC  float32
 	waveD  float32
 	phase  float32 // advances each frame → the figure slowly drifts/animates
 
-	// srcA to srcD are each oscillator's source, a position of
-	// GraphicArtistSources: 0 is the oscillator itself.
-	srcA, srcB, srcC, srcD float32
 	// syncB to syncD are 1 where the oscillator is synced to A, 0 where it
 	// runs free.
 	syncB, syncC, syncD float32
-	// freeB to freeD are the continuous HARMONIC pots, as multiples of A:
-	// an internal oscillator's frequency while it runs free.
-	freeB, freeC, freeD float32
 	// slipB to slipD are how fast each slips against A, in Hz off lock.
 	slipB, slipC, slipD float32
 	// split is C's phase split: 0 exactly ±45°, 1 the article's RC networks.
@@ -89,10 +84,15 @@ type GraphicArtistFeeds struct {
 	SampleRate float64
 }
 
-// GraphicArtistSources name the positions of an oscillator's source knob.
-var GraphicArtistSources = []string{"int", "gen1", "gen2", "gen3", "gen4", "rack L", "rack R", "rack", "mod A", "mod B"}
+// gaWaveInternal are the internal oscillator's waveforms, the WAVEFORM
+// switches' positions.
+var gaWaveInternal = []string{"tri", "sqr"}
 
-// The source knob's positions.
+// GraphicArtistWaves name the positions of an oscillator's wave knob: its
+// own waveforms, then what can be put in its place.
+var GraphicArtistWaves = []string{"tri", "sqr", "gen1", "gen2", "gen3", "gen4", "rack L", "rack R", "rack", "mod A", "mod B"}
+
+// The sources, an oscillator's wave knob past gaWaveInternal.
 const (
 	gaSrcInternal = 0
 	gaSrcGen1     = 1 // to gaSrcGen1+3, Gen 4
@@ -130,13 +130,13 @@ const gaRCGrid = 8192
 // NewGraphicArtist is the Graphic Artist at the page's defaults.
 func NewGraphicArtist() *GraphicArtist {
 	return &GraphicArtist{levelA: 0.55, levelB: 0.45, levelD: 0.55, harmB: 2, harmC: 12, harmD: 1,
-		syncB: 1, syncC: 1, syncD: 1, freeB: 2, freeC: 12, freeD: 1,
+		syncB: 1, syncC: 1, syncD: 1,
 		slipB: gaSlipB, slipC: gaSlipC, slipD: gaSlipD}
 }
 
 // GraphicArtistKnobs are its knobs, by the page's ids.
 var GraphicArtistKnobs = []string{"ga-la", "ga-lb", "ga-ld", "ga-hb", "ga-hc", "ga-hd", "ga-wa", "ga-wb", "ga-wc", "ga-wd",
-	"ga-sa", "ga-sb", "ga-sc", "ga-sd", "ga-yb", "ga-yc", "ga-yd", "ga-fb", "ga-fc", "ga-fd", "ga-ps", "ga-slb", "ga-slc", "ga-sld"}
+	"ga-yb", "ga-yc", "ga-yd", "ga-ps", "ga-slb", "ga-slc", "ga-sld"}
 
 // knob is the setting knob id holds, or nil.
 func (g *GraphicArtist) knob(id string) *float32 {
@@ -161,26 +161,12 @@ func (g *GraphicArtist) knob(id string) *float32 {
 		return &g.waveC
 	case "ga-wd":
 		return &g.waveD
-	case "ga-sa":
-		return &g.srcA
-	case "ga-sb":
-		return &g.srcB
-	case "ga-sc":
-		return &g.srcC
-	case "ga-sd":
-		return &g.srcD
 	case "ga-yb":
 		return &g.syncB
 	case "ga-yc":
 		return &g.syncC
 	case "ga-yd":
 		return &g.syncD
-	case "ga-fb":
-		return &g.freeB
-	case "ga-fc":
-		return &g.freeC
-	case "ga-fd":
-		return &g.freeD
 	case "ga-slb":
 		return &g.slipB
 	case "ga-slc":
@@ -237,11 +223,14 @@ func gaWave(kind float32, ph float64) float64 {
 	}
 }
 
-// source is oscillator k's (0 A to 3 D) source knob, a position of
-// GraphicArtistSources.
+// source is oscillator k's (0 A to 3 D) source, a position of the sources
+// below: its wave knob past the internal waveforms.
 func (g *GraphicArtist) source(k int) int {
-	v := [4]float32{g.srcA, g.srcB, g.srcC, g.srcD}[k]
-	return min(max(int(math.Round(float64(v))), 0), len(GraphicArtistSources)-1)
+	w := int(math.Round(float64([4]float32{g.waveA, g.waveB, g.waveC, g.waveD}[k])))
+	if w < len(gaWaveInternal) {
+		return gaSrcInternal
+	}
+	return min(w-len(gaWaveInternal)+gaSrcGen1, gaSrcModB)
 }
 
 // synced reports whether oscillator k (1 B to 3 D) is synced to A. A is the
@@ -269,22 +258,19 @@ func (g *GraphicArtist) hzA() float64 {
 	return gaHzA
 }
 
-// ratio is oscillator k's (0 A to 3 D) frequency over A's: its harmonic
-// knob while synced, its continuous HARMONIC while free, or a generator's
-// frequency over A's. An audio source has none and reads 1.
+// ratio is oscillator k's (0 A to 3 D) frequency over A's: its HARMONIC
+// knob, synced or free, or a generator's frequency over A's. An audio source
+// has none and reads 1.
 func (g *GraphicArtist) ratio(k int, hz float64) float64 {
 	if k == 0 {
 		return 1
 	}
-	switch src := g.source(k); {
-	case src == gaSrcInternal && g.synced(k):
+	src := g.source(k)
+	if src == gaSrcInternal {
 		return float64([3]float32{g.harmB, g.harmC, g.harmD}[k-1])
-	case src == gaSrcInternal:
-		return float64([3]float32{g.freeB, g.freeC, g.freeD}[k-1])
-	default:
-		if v, ok := g.voice(src); ok {
-			return v.Freq / hz
-		}
+	}
+	if v, ok := g.voice(src); ok {
+		return v.Freq / hz
 	}
 	return 1
 }
@@ -359,7 +345,7 @@ func (g *GraphicArtist) Trace(steps int, put func(i int, x, y, z float64)) {
 
 // gaOsc is one oscillator as this frame draws it, from whichever source.
 type gaOsc struct {
-	src   int     // a position of GraphicArtistSources
+	src   int     // gaSrcInternal, or what is in the oscillator's place
 	wave  float32 // the internal oscillator's waveform
 	voice audiosrc.GenVoice
 	ratio float64 // its frequency over A's

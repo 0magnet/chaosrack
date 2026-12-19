@@ -1866,9 +1866,9 @@ VERT = levelA·A + levelB·(B · C₊₄₅)
 HORIZ = levelD·D + levelB·(B · C₋₄₅)
 
 B, C and D each slip slowly against A, as the circuit's imperfect sync let them: D tumbles the base, C crawls the coils along the tube and B moves the bulge along it. SLIP sets each one's rate, and 0 holds it still.
-As the article allows, any oscillator can be replaced: SRC puts a generator, the rack's signal or a Mixer send in its place.
+As the article allows, any oscillator can be replaced: past triangle and square, its WAVE knob puts a generator, the rack's signal or a Mixer send in its place.
 A generator is evaluated at the figure's own time points with its wave, frequency, level and envelope, and one in A's place sets the master frequency; the rack's signal and the sends are drawn from their newest A period, triggered at a rising zero crossing and scaled to their recent peak.
-SYNC on resets an oscillator at every A cycle, so the figure closes on itself, and an oscillator off a whole harmonic changes timbre as a hard-synced one does. Off, it runs free at its own frequency (FREE for the internal one, in the article's ranges) and the figure rolls, as unsynced builds did.
+SYNC on resets an oscillator at every A cycle, so the figure closes on itself, and an oscillator off a whole harmonic changes timbre as a hard-synced one does. Off, it runs free at its own frequency (HARMONIC for the internal one, which turns continuously across the article's ranges) and the figure rolls, as unsynced builds did.
 SPLIT can be the article's RC networks, C9-R24 and C10-R25, which give exactly ±45° only at one frequency each, so the split and with it the depth change with C's frequency.
 
 `#graphicartist` · parametric

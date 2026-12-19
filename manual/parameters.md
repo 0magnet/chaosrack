@@ -117,65 +117,46 @@ level D — how much of oscillator D reaches the horizontal deflection.
 ### harmonic B
 
 <!-- key: p.ga-hb -->
-harmonic B — B's frequency as a whole multiple of the master A.
+harmonic B — B's frequency as a multiple of the master A. Whole numbers close the figure; between them a synced B changes timbre as a hard-synced oscillator does, and a free one rolls.
+The article's B pot covers 1 to 4, 60 to 240 Hz.
 
 ### harmonic C
 
 <!-- key: p.ga-hc -->
-harmonic C — the carrier's multiple of A. Higher hatches the wireframe more densely.
+harmonic C — the carrier's multiple of A. Higher hatches the wireframe more densely. The article's C pot covers 5 to 50, 300 to 3000 Hz.
 
 ### harmonic D
 
 <!-- key: p.ga-hd -->
-harmonic D — D's multiple of A. At 1 it sets the base rectangle against A.
+harmonic D — D's multiple of A. At 1 it sets the base rectangle against A. The article's D pot covers 0.5 to 5, 30 to 300 Hz.
 
 ### waveform A
 
 <!-- key: p.ga-wa -->
-waveform A — triangle, or square, which breaks the figure into its hard-edged families.
+waveform A — triangle, or square, which breaks the figure into its hard-edged families, or something in A's place: a generator (gen1 to gen4), the rack's signal (rack L, rack R, or both as rack) or a Mixer send (mod A, mod B).
+The article's "connect it in place of one of the oscillators". A generator here sets the master frequency the others are multiples of; an audio source is drawn from its newest period, triggered at a rising zero crossing and scaled to its recent peak.
 With B, C and D, the article's four switches: sixteen families.
 
 ### waveform B
 
 <!-- key: p.ga-wb -->
-waveform B — triangle, or square, which breaks the figure up.
+waveform B — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A.
 
 ### waveform C
 
 <!-- key: p.ga-wc -->
-waveform C — triangle, or square, which breaks the figure up.
+waveform C — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A. SPLIT applies to whichever it is.
 
 ### waveform D
 
 <!-- key: p.ga-wd -->
-waveform D — triangle, or square, which breaks the figure up.
-
-### source A
-
-<!-- key: p.ga-sa -->
-source A — what drives oscillator A: its own 60 Hz oscillator (int), a generator (gen1 to gen4), the rack's signal (rack L, rack R, or both as rack), or a Mixer send (mod A, mod B).
-The article's "connect it in place of one of the oscillators". A generator here sets the master frequency the others are harmonics of; an audio source is drawn from its newest period, triggered at a rising zero crossing and scaled to its recent peak.
-
-### source B
-
-<!-- key: p.ga-sb -->
-source B — what drives the envelope oscillator B: its own oscillator, a generator, the rack's signal or a Mixer send, as source A.
-
-### source C
-
-<!-- key: p.ga-sc -->
-source C — what drives the carrier C: its own oscillator, a generator, the rack's signal or a Mixer send, as source A. SPLIT applies to whichever it is.
-
-### source D
-
-<!-- key: p.ga-sd -->
-source D — what drives the horizontal oscillator D: its own oscillator, a generator, the rack's signal or a Mixer send, as source A.
+waveform D — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A.
 
 ### sync B
 
 <!-- key: p.ga-yb -->
 sync B — synced to A or running free. Synced, B is reset at the start of every A cycle, so the figure closes on itself and moves only by SLIP B; a generator off a whole harmonic changes timbre as a hard-synced oscillator does.
-Free, B runs at its own frequency (FREE B for the internal one) and the figure rolls, as unsynced builds of the circuit did. An audio source runs untriggered.
+Free, B runs at its own frequency (HARMONIC B for the internal one) and the figure rolls, as unsynced builds of the circuit did. An audio source runs untriggered.
 
 ### sync C
 
@@ -186,22 +167,6 @@ sync C — sync or free for the carrier C, as sync B.
 
 <!-- key: p.ga-yd -->
 sync D — sync or free for oscillator D, as sync B.
-
-### free B
-
-<!-- key: p.ga-fb -->
-free B — the internal B's HARMONIC pot as a continuous multiple of A, read while SYNC B is free: 1 to 4, the article's 60 to 240 Hz.
-Off a whole number the figure rolls, slower the nearer it is.
-
-### free C
-
-<!-- key: p.ga-fc -->
-free C — the internal C's continuous HARMONIC, read while SYNC C is free: 5 to 50 times A, the article's 300 to 3000 Hz.
-
-### free D
-
-<!-- key: p.ga-fd -->
-free D — the internal D's continuous frequency as a multiple of A, read while SYNC D is free: 0.5 to 5, the article's 30 to 300 Hz.
 
 ### split
 

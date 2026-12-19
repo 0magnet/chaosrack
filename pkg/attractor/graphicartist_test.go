@@ -123,17 +123,17 @@ func TestAGeneratorOnAHarmonicIsTheInternalOscillator(t *testing.T) {
 		wave    int
 		ga      float32
 	}{
-		{"ga-hd", "ga-sd", 1, audiosrc.WaveTriangle, 0},
-		{"ga-hb", "ga-sb", 2, audiosrc.WaveTriangle, 0},
-		{"ga-hc", "ga-sc", 12, audiosrc.WaveTriangle, 0},
-		{"ga-hd", "ga-sd", 3, audiosrc.WaveSquare, 1},
+		{"ga-hd", "ga-wd", 1, audiosrc.WaveTriangle, 0},
+		{"ga-hb", "ga-wb", 2, audiosrc.WaveTriangle, 0},
+		{"ga-hc", "ga-wc", 12, audiosrc.WaveTriangle, 0},
+		{"ga-hd", "ga-wd", 3, audiosrc.WaveSquare, 1},
 	} {
 		in := NewGraphicArtist()
 		in.Set(c.id, c.harm)
 		in.Set("ga-w"+c.id[4:], c.ga)
 		gen := NewGraphicArtist()
 		gen.Set(c.id, c.harm)
-		gen.Set(c.src, 2) // Gen 2
+		gen.Set(c.src, gaSourceKnob(gaSrcGen1+1)) // Gen 2
 		gen.FeedsSet(gaGens([4]audiosrc.GenVoice{1: {Wave: c.wave, Freq: gaHzA * float64(c.harm), Amp: 1, On: true}}))
 		in.Drift(3, 1)
 		gen.Drift(3, 1)
@@ -147,7 +147,7 @@ func TestAGeneratorOnAHarmonicIsTheInternalOscillator(t *testing.T) {
 			}
 		}
 		if off > 12 {
-			t.Errorf("%s from a generator at harmonic %g: %d coordinates differ from the internal oscillator's", c.src, c.harm, off)
+			t.Errorf("%s on a generator at harmonic %g: %d coordinates differ from the internal oscillator's", c.src, c.harm, off)
 		}
 	}
 }
@@ -155,8 +155,8 @@ func TestAGeneratorOnAHarmonicIsTheInternalOscillator(t *testing.T) {
 // A generator in A's place sets the frequency the others are harmonics of.
 func TestAGeneratorInAsPlaceSetsTheSpan(t *testing.T) {
 	g := NewGraphicArtist()
-	g.Set("ga-sa", 1)
-	g.Set("ga-sb", 2)
+	g.Set("ga-wa", gaSourceKnob(gaSrcGen1))
+	g.Set("ga-wb", gaSourceKnob(gaSrcGen1+1))
 	g.FeedsSet(gaGens([4]audiosrc.GenVoice{
 		{Wave: audiosrc.WaveTriangle, Freq: 100, Amp: 1, On: true},
 		{Wave: audiosrc.WaveTriangle, Freq: 200, Amp: 1, On: true},
@@ -181,7 +181,7 @@ func TestAFreeOscillatorDriftsContinuously(t *testing.T) {
 	g := NewGraphicArtist()
 	g.Set("ga-yd", 0)
 	gaSlipsOff(g)
-	g.Set("ga-fd", 1.01)
+	g.Set("ga-hd", 1.01)
 	var last float64
 	for f := range 200 {
 		g.Drift(1, 1)
@@ -191,13 +191,13 @@ func TestAFreeOscillatorDriftsContinuously(t *testing.T) {
 		}
 		last = g.drift[2]
 	}
-	g.Set("ga-fd", 1)
+	g.Set("ga-hd", 1)
 	before := gaPoints(g, 500)
 	gaDriftHeld(g, 1) // the global drift held back, so only D could move
 	if after := gaPoints(g, 500); after[100] != before[100] {
 		t.Fatal("D on a whole free harmonic moved")
 	}
-	g.Set("ga-fd", 1.01)
+	g.Set("ga-hd", 1.01)
 	a := gaPoints(g, 500)
 	gaDriftHeld(g, 1)
 	b := gaPoints(g, 500)
@@ -208,7 +208,7 @@ func TestAFreeOscillatorDriftsContinuously(t *testing.T) {
 	// Synced, the same detuned generator holds the figure still.
 	s := NewGraphicArtist()
 	gaSlipsOff(s)
-	s.Set("ga-sd", 1)
+	s.Set("ga-wd", gaSourceKnob(gaSrcGen1))
 	s.FeedsSet(gaGens([4]audiosrc.GenVoice{{Wave: audiosrc.WaveSine, Freq: 60.6, Amp: 1, On: true}}))
 	gaDriftHeld(s, 1)
 	a = gaPoints(s, 500)
@@ -232,7 +232,7 @@ func gaTone(n int, hz, ph float64) []float32 {
 func TestTheAudioTriggerHoldsASteadyTone(t *testing.T) {
 	var ph float64
 	g := NewGraphicArtist()
-	g.Set("ga-sd", float32(gaSrcRackL))
+	g.Set("ga-wd", gaSourceKnob(gaSrcRackL))
 	g.FeedsSet(GraphicArtistFeeds{SampleRate: 48000, Rack: func(n int) (l, r []float32) {
 		x := gaTone(n, 180, ph)
 		return x, x
@@ -346,4 +346,9 @@ func gaDriftHeld(g *GraphicArtist, frames float64) {
 	ph := g.phase
 	g.Drift(frames, 1)
 	g.phase = ph
+}
+
+// gaSourceKnob is where a wave knob puts source src in an oscillator's place.
+func gaSourceKnob(src int) float32 {
+	return float32(src - gaSrcGen1 + len(gaWaveInternal))
 }

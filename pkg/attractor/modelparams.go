@@ -19,7 +19,7 @@ var modelParams = map[string][]ModelParam{
 	"bounceball":    {{"bounce-grav", "grav"}, {"bounce-rest", "bounce"}, {"bounce-drift", "drift"}, {"bounce-height", "height"}},
 	"fvf":           {{"fvf-gain", "gain"}, {"fvf-offset", "offset"}, {"fvf-fmin", "fmin"}, {"fvf-fmax", "fmax"}, {"fvf-duty", "duty"}, {"fvf-mix", "mix"}, {"fvf-glide", "glide"}},
 	"globe":         {{"globe-lat", "lat"}, {"globe-lon", "lon"}, {"globe-par", "par"}, {"globe-rev", "dir"}, {"globe-twist", "twist"}, {"globe-dim", "dim"}},
-	"graphicartist": {{"ga-la", "LvA"}, {"ga-lb", "LvB"}, {"ga-ld", "LvD"}, {"ga-hb", "HmB"}, {"ga-hc", "HmC"}, {"ga-hd", "HmD"}, {"ga-wa", "WvA"}, {"ga-wb", "WvB"}, {"ga-wc", "WvC"}, {"ga-wd", "WvD"}, {"ga-sa", "SrcA"}, {"ga-sb", "SrcB"}, {"ga-sc", "SrcC"}, {"ga-sd", "SrcD"}, {"ga-yb", "SynB"}, {"ga-yc", "SynC"}, {"ga-yd", "SynD"}, {"ga-fb", "FreeB"}, {"ga-fc", "FreeC"}, {"ga-fd", "FreeD"}, {"ga-ps", "Split"}, {"ga-slb", "SlipB"}, {"ga-slc", "SlipC"}, {"ga-sld", "SlipD"}},
+	"graphicartist": {{"ga-la", "LvA"}, {"ga-lb", "LvB"}, {"ga-ld", "LvD"}, {"ga-hb", "HmB"}, {"ga-hc", "HmC"}, {"ga-hd", "HmD"}, {"ga-wa", "WvA"}, {"ga-wb", "WvB"}, {"ga-wc", "WvC"}, {"ga-wd", "WvD"}, {"ga-yb", "SynB"}, {"ga-yc", "SynC"}, {"ga-yd", "SynD"}, {"ga-ps", "Split"}, {"ga-slb", "SlipB"}, {"ga-slc", "SlipC"}, {"ga-sld", "SlipD"}},
 	"lattice":       {{"lattice-shape", "shp"}, {"lattice-spin", "spin"}, {"lattice-tilt", "tilt"}},
 	"nestedcube":    {{"nestedcube-dim", "dim"}},
 	"lissajou":      {{"lissajou-a", "a"}, {"lissajou-b", "b"}, {"lissajou-c", "c"}},
