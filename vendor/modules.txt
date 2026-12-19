@@ -11,7 +11,7 @@ gioui.org/shader/gio
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/audioprism-go v0.0.1-0.20261218113215-2e843e7faf2c
+# github.com/0magnet/audioprism-go v0.0.1-0.20261219105655-f2ce12c1f80f
 ## explicit; go 1.26.10
 github.com/0magnet/audioprism-go/pkg/spectrogram
 github.com/0magnet/audioprism-go/pkg/wsaudio
@@ -25,11 +25,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261218113820-a58690e36c27
+# github.com/0magnet/desk v0.0.3-0.20261219110411-a9e788f8d768
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261218113513-f13fbc7b8ca6
+# github.com/0magnet/desk/panes v0.0.1-0.20261219105931-58e8feb62419
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261218113808-280a96e4a3fb
+# github.com/0magnet/pisano v0.0.0-20261218114424-46bcb742da38
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261218113834-f45a2cc5fcb4
+# github.com/0magnet/progterm v0.0.0-20261219110206-6c021977cc61
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261218114043-66b5bd8d0d23
+# github.com/0magnet/termanim v0.0.1-0.20261219110253-06dad1495338
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261218114146-f9e360346f23
+# github.com/0magnet/tuiwasm v0.0.0-20261219110410-19fc3ba36a85
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -189,7 +189,7 @@ github.com/0magnet/tuiwasm/play
 github.com/0magnet/tuiwasm/xtcell
 github.com/0magnet/tuiwasm/xtcell2
 github.com/0magnet/tuiwasm/xwrite
-# github.com/0magnet/websh v0.0.1-0.20261218113259-5cb99baf06ef
+# github.com/0magnet/websh v0.0.1-0.20261219105729-bf21445980a2
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -197,11 +197,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261218113006-34bc22a8dde2
+# github.com/0magnet/winbox-go v0.0.1-0.20261219105444-92ceb461527b
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261218113006-34bc22a8dde2
+# github.com/0magnet/winbox-go/gio v0.0.0-20261219105444-92ceb461527b
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
@@ -334,7 +334,7 @@ github.com/creack/pty
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
 github.com/dlclark/regexp2/v2/syntax
-# github.com/dop251/goja v0.0.0-20261217183848-33019b5bd0fd
+# github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37
 ## explicit; go 1.26.0
 github.com/dop251/goja
 github.com/dop251/goja/ast
@@ -353,7 +353,7 @@ github.com/dustin/go-humanize
 # github.com/fatih/color v1.19.0
 ## explicit; go 1.25.0
 github.com/fatih/color
-# github.com/gabriel-vasile/mimetype v1.4.16
+# github.com/gabriel-vasile/mimetype v1.4.17
 ## explicit; go 1.24
 github.com/gabriel-vasile/mimetype
 github.com/gabriel-vasile/mimetype/internal/cdf
@@ -740,7 +740,7 @@ golang.org/x/crypto/chacha20poly1305
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
 golang.org/x/crypto/sha3
-# golang.org/x/exp/shiny v0.0.0-20261217223541-e6460879a3b2
+# golang.org/x/exp/shiny v0.0.0-20261218190411-d2ce13eaf1d9
 ## explicit; go 1.26.0
 golang.org/x/exp/shiny/iconvg
 golang.org/x/exp/shiny/iconvg/internal/gradient
