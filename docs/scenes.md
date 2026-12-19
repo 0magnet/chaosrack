@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Twelve examples are in `scenes/`, among them these.
+Thirteen examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -45,6 +45,11 @@ Twelve examples are in `scenes/`, among them these.
   to wings to horns and back. The path's one periodic window, where the
   picture all but vanishes, falls on the break, so picture and music go
   dark together before a kaleidoscope and a feedback tunnel.
+- `transitions` shows every transition, one per part of a 48 second loop
+  at 120 BPM: a cut, a dissolve, fades through black and through amber, a
+  zoom, wipes from the left, on the diagonal and from the top, and a morph
+  of Thomas' b on a cue. Each change is asked for a beat early and waits for
+  the bar, so it lands on a downbeat with a crash.
 
 ## Writing one
 
@@ -299,6 +304,10 @@ in over the last Lissajous knot, Duffing dissolves in, Clifford comes up
 from black and the knots come out of a zoom through Clifford. Within a
 part, Clifford's three parameter sets and the three chords' ratios morph
 one into the next.
+
+`transitions` shows them one at a time, with nothing else changing, so each
+can be watched on its own: a cut, a dissolve, fades through black and
+amber, a zoom, three wipes at different angles, and a morph on a cue.
 
 render and the page draw a transition from the same numbers
 (`scene.TransitionUniforms`), the page on the GPU and render on the CPU,
