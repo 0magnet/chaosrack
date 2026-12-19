@@ -48,6 +48,7 @@ type WebGL struct {
 	gl     js.Value
 	floats js.Value // an upload's floats, grown as needed
 	bytes  js.Value
+	pixels js.Value // a texture upload's bytes (TextureSubUpload), grown as needed
 
 	saved struct {
 		prog, vao, buf, tex js.Value

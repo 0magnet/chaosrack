@@ -60,7 +60,7 @@ func Run(ctx context.Context) error {
 	if ls := g.Get("localStorage"); ls.Truthy() {
 		store = localStore{ls}
 	}
-	r, err := canvasrack.New(&webGL{WebGL: linedraw.NewWebGL(ctxGL), gl: ctxGL}, store)
+	r, err := canvasrack.New(linedraw.NewWebGL(ctxGL), store)
 	if err != nil {
 		return err
 	}
@@ -157,67 +157,6 @@ func audioBind(r *canvasrack.Rack) {
 		r.AudioIn(frames)
 		return nil
 	}))
-}
-
-// webGL is linedraw's WebGL with the calls canvasrack.GL adds.
-type webGL struct {
-	*linedraw.WebGL
-	gl    js.Value
-	bytes js.Value // an upload's bytes, grown as needed
-}
-
-// The WebGL 2 enums used here, from its specification.
-const (
-	wglColorBufferBit   = 0x4000
-	wglTexture2D        = 0x0DE1
-	wglTexture0         = 0x84C0
-	wglRGBA             = 0x1908
-	wglRGBA8            = 0x8058
-	wglUnsignedByte     = 0x1401
-	wglNearest          = 0x2600
-	wglClampToEdge      = 0x812F
-	wglTextureMinFilter = 0x2801
-	wglTextureMagFilter = 0x2800
-	wglTextureWrapS     = 0x2802
-	wglTextureWrapT     = 0x2803
-	wglUnpackAlignment  = 0x0CF5
-	wglFramebuffer      = 0x8D40
-	wglColorAttachment0 = 0x8CE0
-)
-
-func (w *webGL) Viewport(x, y, width, height int) { w.gl.Call("viewport", x, y, width, height) }
-
-func (w *webGL) Clear(r, g, b, a float32) {
-	w.gl.Call("clearColor", r, g, b, a)
-	w.gl.Call("clear", wglColorBufferBit)
-}
-
-func (w *webGL) TextureAlloc(t any, width, height int) {
-	gl := w.gl
-	gl.Call("activeTexture", wglTexture0)
-	gl.Call("bindTexture", wglTexture2D, t.(js.Value))
-	gl.Call("texImage2D", wglTexture2D, 0, wglRGBA8, width, height, 0, wglRGBA, wglUnsignedByte, js.Null())
-	gl.Call("texParameteri", wglTexture2D, wglTextureMinFilter, wglNearest)
-	gl.Call("texParameteri", wglTexture2D, wglTextureMagFilter, wglNearest)
-	gl.Call("texParameteri", wglTexture2D, wglTextureWrapS, wglClampToEdge)
-	gl.Call("texParameteri", wglTexture2D, wglTextureWrapT, wglClampToEdge)
-}
-
-func (w *webGL) TextureSubUpload(t any, x, y, width, height int, rgba []byte) {
-	n := 4 * width * height
-	if n <= 0 || len(rgba) < n {
-		return
-	}
-	if !w.bytes.Truthy() || w.bytes.Get("length").Int() < n {
-		w.bytes = js.Global().Get("Uint8Array").New(max(n, 1<<20))
-	}
-	view := w.bytes.Call("subarray", 0, n)
-	js.CopyBytesToJS(view, rgba[:n])
-	gl := w.gl
-	gl.Call("activeTexture", wglTexture0)
-	gl.Call("bindTexture", wglTexture2D, t.(js.Value))
-	gl.Call("pixelStorei", wglUnpackAlignment, 4)
-	gl.Call("texSubImage2D", wglTexture2D, 0, x, y, width, height, wglRGBA, wglUnsignedByte, view)
 }
 
 // The canvas's input: pointer and key events on the canvas alone, turned
@@ -415,20 +354,3 @@ func audioOutBind(r *canvasrack.Rack) {
 		return out
 	}))
 }
-
-func (w *webGL) FramebufferNew(t any) any {
-	fb := w.gl.Call("createFramebuffer")
-	w.gl.Call("bindFramebuffer", wglFramebuffer, fb)
-	w.gl.Call("framebufferTexture2D", wglFramebuffer, wglColorAttachment0, wglTexture2D, t.(js.Value), 0)
-	return fb
-}
-
-func (w *webGL) FramebufferBind(fb any) {
-	if fb == nil {
-		w.gl.Call("bindFramebuffer", wglFramebuffer, js.Null())
-		return
-	}
-	w.gl.Call("bindFramebuffer", wglFramebuffer, fb.(js.Value))
-}
-
-func (w *webGL) Uniform2f(l any, a, b float32) { w.gl.Call("uniform2f", l.(js.Value), a, b) }
