@@ -64,7 +64,7 @@ func init() {
 	runCmd.Flags().StringVarP(&bindAddr, "bind", "b", "", "address to bind (default 127.0.0.1, this machine only; 0.0.0.0 to serve the LAN)")
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
-	runCmd.Flags().StringVar(&sceneFile, "scene", "", "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at "+sceneURL+" (docs/scenes.md)")
+	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
 }
@@ -87,7 +87,8 @@ Optional flags give the page access to this machine:
   --wobbulate  route system audio through the FVF harmonic wobbulator
   --shell      run a real shell in the page's terminal and desk
   --fs         read and write local files, limited to --fs-root if given
-  --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm
+  --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm;
+               several play as a playlist (--each, --crossfade, --transition)
   --shader     start the Shader model on a shader file (docs/shaders.md)
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
@@ -104,6 +105,9 @@ machine, so the page has to ask for the token.
 The page offers its rack back to this server, which is where chaosrack (the
 panel), ctl and rack reach it.`,
 	RunE: func(cmd *cobra.Command, _ []string) error {
+		if err := sceneCheck(); err != nil {
+			return err
+		}
 		ctx := cmd.Context()
 		if ctx == nil {
 			ctx = context.Background()
@@ -319,10 +323,10 @@ panel), ctl and rack reach it.`,
 		if shaderFile != "" {
 			fmt.Printf("  Shader:      http://%s%s\n", at, shaderURL())
 		}
-		if sceneFile != "" {
-			fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL)
+		if len(sceneFiles) > 0 {
+			fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL())
 			if streamSource != "" {
-				fmt.Printf("  Both:        http://%s%s&scene=/scene.wasm\n", at, streamURL)
+				fmt.Printf("  Both:        http://%s%s&%s\n", at, streamURL, strings.TrimPrefix(sceneURL(), "/?"))
 			}
 		}
 		defer serveStopped()

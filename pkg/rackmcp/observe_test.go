@@ -343,3 +343,8 @@ func (f *playPage) SceneRun(name string, wasm []byte) error {
 }
 
 func (f *playPage) SceneStop() error { f.played = append(f.played, "scenestop"); return nil }
+
+func (f *playPage) SceneSetRun(set racklink.SceneSet) error {
+	f.played = append(f.played, "sceneset "+strings.Join(set.Names, ",")+" "+set.Transition)
+	return nil
+}

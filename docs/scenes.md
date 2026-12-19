@@ -428,6 +428,40 @@ audio rack (`?models=audio`) with the scene directing it:
 chaosrack serve --stream <url> --scene radio.wasm
 ```
 
+## A set in the page
+
+The page plays a set as render does, each scene crossfading into the
+next, and goes round for as long as it plays.
+
+```
+chaosrack serve --scene first-light.wasm --scene parameter-space.wasm --each 20 --crossfade 4 --transition wipe
+```
+
+serve takes the set's `--each`, `--crossfade` and `--transition` as render
+does, and prints its link. The link names the scenes in `?scene=`,
+separated by commas, with `each`, `crossfade` and `transition` as the
+flags have them:
+
+```
+/?scene=/scene/1.wasm,/scene/2.wasm&each=20&crossfade=4&transition=wipe
+```
+
+From the console, `rackscene(["a.wasm", "b.wasm"], {each: 20, crossfade:
+4, transition: "fade:#ffffff"})`, and for an agent, the MCP tool
+`scene_set` ([mcp.md](mcp.md)).
+
+Both scenes play through a crossfade, and their sound crosses by equal
+power on the Mixer's SCENE columns, as render's does. The next scene is
+loaded while one plays, so it starts on time. The bar shows which scene of
+the set plays.
+
+The page draws one model, so the picture crosses as a transition within a
+scene does: the old scene's last picture is held and given up over the new
+one by the set's transition, while render moves both pictures. A morph
+between two scenes dissolves, and a cut cuts at the middle of the
+crossfade, as in render. A pause or a seek lets go of the scene a
+crossfade was leaving.
+
 ## The host
 
 `pkg/scene` runs the module under wazero, with the same ABI as skywire's

@@ -36,8 +36,10 @@ type sceneTransitionPass struct {
 	oldTex, newTex js.Value
 	held           bool // oldTex holds the picture from before the switch
 	step           scene.TransitionStep
-	// startAt is the audio context time a timed transition started at.
-	startAt float64
+	// startAt is the audio context time a timed transition started at,
+	// and playlist says it is a playlist's crossfade.
+	playlist bool
+	startAt  float64
 }
 
 var sceneTransition sceneTransitionPass
@@ -65,29 +67,43 @@ func (p *sceneTransitionPass) copyCanvas(unit int, t js.Value) {
 
 // follow takes the tracker's step for the moment now heard, at is the
 // context time its sound plays at. A step that starts keeps the canvas,
-// so call it before the rack is switched.
+// so call it before the rack is switched. A playlist's crossfade plays on
+// through steps with no transition.
 func (p *sceneTransitionPass) follow(step scene.TransitionStep, at float64) {
 	if step.Kind == "" || step.Kind == scenekit.TransitionMorph {
-		p.stop()
+		if !p.playlist {
+			p.stop()
+		}
 		return
 	}
 	if step.Start {
-		if !gpu.ready {
-			return
-		}
-		p.init()
-		p.copyCanvas(sceneTransitionOldUnit, p.oldTex)
-		p.held = true
-		p.startAt = at
+		p.begin(step, at, false)
 	}
-	if p.held {
+	if p.held && !p.playlist {
 		p.step = step
 	}
 }
 
+// followPlaylist starts the picture of a playlist's crossfade, step, heard
+// from context time at.
+func (p *sceneTransitionPass) followPlaylist(step scene.TransitionStep, at float64) {
+	p.begin(step, at, true)
+}
+
+// begin keeps the canvas as the picture step gives up from context time
+// at.
+func (p *sceneTransitionPass) begin(step scene.TransitionStep, at float64, playlist bool) {
+	if !gpu.ready {
+		return
+	}
+	p.init()
+	p.copyCanvas(sceneTransitionOldUnit, p.oldTex)
+	p.held, p.step, p.startAt, p.playlist = true, step, at, playlist
+}
+
 // stop ends the transition playing.
 func (p *sceneTransitionPass) stop() {
-	p.step, p.held = scene.TransitionStep{}, false
+	p.step, p.held, p.playlist = scene.TransitionStep{}, false, false
 }
 
 // progress is how far along the transition is at context time now: by
@@ -124,6 +140,13 @@ func (p *sceneTransitionPass) draw(now float64) {
 	gl.Call("uniform1i", p.prog.u["uNew"], sceneTransitionNewUnit)
 	step := p.step
 	step.Progress = f
+	if step.Kind == scenekit.TransitionCut {
+		// A playlist cuts at the middle of its crossfade, as render's set does.
+		step.Progress = 0
+		if f >= 0.5 {
+			step.Progress = 1
+		}
+	}
 	w, h := gpu.width, gpu.height
 	u := scene.TransitionUniforms(step, w, h)
 	gl.Call("uniform1i", p.prog.u["uKind"], u.Kind)

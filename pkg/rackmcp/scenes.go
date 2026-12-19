@@ -9,7 +9,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackmodel"
+	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenebuild"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
@@ -38,6 +40,7 @@ func sceneTools(s *mcp.Server, p player) {
 		"var _ = scenekit.Use(scenekit.Scene{Init: ..., Frame: ...}). It is checked, built for wasip1 with the Go toolchain here, started, and played for a second; " +
 		"what is wrong comes back by line (problems), and what it names that the rack lacks as warnings. A scene that builds is kept by its name under the scenes directory, for scene_run and scene_list."}, p.sceneWrite)
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_run", Description: "Play a scene kept by scene_write, by its name: in a page as a scene dropped on it plays; natively its most visible layer's model and controls are set on the rack each frame."}, p.sceneRun)
+	mcp.AddTool(s, &mcp.Tool{Name: "scene_set", Description: "Play several scenes kept by scene_write in a page, one after another as a live set: each crossfades into the next, its sound by equal power and its picture by the transition, and the set goes round. A page only."}, p.sceneSet)
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_stop", Description: "Stop the scene playing."}, p.sceneStop)
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_list", Description: "List the scenes kept by scene_write: each one's name and title, and whether its source is kept."}, p.sceneList)
 }
@@ -200,4 +203,41 @@ func (p player) sceneList(ctx context.Context, _ *mcp.CallToolRequest, _ None) (
 	}
 	sort.Slice(out.Scenes, func(i, j int) bool { return out.Scenes[i].Name < out.Scenes[j].Name })
 	return nil, out, nil
+}
+
+// SceneSetArgs is scene_set's input.
+type SceneSetArgs struct {
+	Names      []string `json:"names" jsonschema:"the scenes to play one after another, by their names from scene_list; the set goes round"`
+	Each       float64  `json:"each,omitempty" jsonschema:"seconds each scene plays, its crossfades included; 0 or left out for its own loop or track"`
+	Crossfade  float64  `json:"crossfade,omitempty" jsonschema:"seconds each scene crossfades into the next over, 2 when left out"`
+	Transition string   `json:"transition,omitempty" jsonschema:"how the picture crosses: dissolve (the default), fade or fade:#rrggbb, zoom or zoom:GROWTH, wipe or wipe:DEGREES, or cut"`
+}
+
+func (p player) sceneSet(_ context.Context, _ *mcp.CallToolRequest, a SceneSetArgs) (*mcp.CallToolResult, Done, error) {
+	if len(a.Names) == 0 {
+		return nil, Done{}, errors.New("a set needs the names of its scenes")
+	}
+	if a.Transition != "" {
+		if _, err := scene.TransitionParse(a.Transition); err != nil {
+			return nil, Done{}, err
+		}
+	}
+	if a.Crossfade <= 0 {
+		a.Crossfade = scene.SetCrossfadeDefault
+	}
+	wasms := make([][]byte, len(a.Names))
+	for i, name := range a.Names {
+		dir, err := sceneDir(name)
+		if err != nil {
+			return nil, Done{}, err
+		}
+		if wasms[i], err = os.ReadFile(filepath.Join(dir, scenebuild.WasmFile)); err != nil { //nolint:gosec // a checked name under the scenes directory
+			return nil, Done{}, errors.New("no scene " + name + ": scene_list has those kept")
+		}
+	}
+	pr, ok := p.r.(PageRack)
+	if !ok {
+		return nil, Done{}, errors.New("a set plays in a page: a native rack plays one scene at a time with scene_run")
+	}
+	return nil, Done{Done: true}, pr.Link.SceneSetRun(racklink.SceneSetOf(a.Names, wasms, a.Each, a.Crossfade, a.Transition))
 }

@@ -251,6 +251,9 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 	if ok, played, err := answerReactor(rack, r); played {
 		return ok, err
 	}
+	if played, err := answerSceneSetPlayer(rack, r); played {
+		return nil, err
+	}
 	if played, err := answerScenePlayer(rack, r); played {
 		return nil, err
 	}

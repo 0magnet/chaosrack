@@ -3,37 +3,101 @@
 package server
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/spf13/cobra"
 
+	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
-// sceneFile is --scene: a scene the page plays, served at /scene.wasm.
-var sceneFile string
+// sceneFiles is --scene: the scenes the page plays, one served at
+// /scene.wasm, several at /scene/1.wasm and on as a playlist.
+var sceneFiles []string
 
-// sceneURL is the page that plays --scene.
-const sceneURL = "/?scene=/scene.wasm"
+// sceneEach, sceneCrossfade and sceneTransition are --each, --crossfade and
+// --transition: how a playlist of several --scene plays.
+var (
+	sceneEach, sceneCrossfade float64
+	sceneTransition           string
+)
 
-// mountScene serves --scene at /scene.wasm, read fresh each time, so a scene
-// rebuilt while the page is open plays as it now is on the next load.
+// sceneFlags adds --scene, --each, --crossfade and --transition to serve.
+func sceneFlags(cmd *cobra.Command) {
+	cmd.Flags().StringArrayVar(&sceneFiles, "scene", nil, "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at /?scene=/scene.wasm (docs/scenes.md); several play one after another as a playlist, each crossfading into the next")
+	cmd.Flags().Float64Var(&sceneEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
+	cmd.Flags().Float64Var(&sceneCrossfade, "crossfade", scene.SetCrossfadeDefault, "with several --scene, the seconds each crossfades into the next over")
+	cmd.Flags().StringVar(&sceneTransition, "transition", "", "with several --scene, how each gives way to the next: dissolve (the default), fade[:#rrggbb], zoom[:GROWTH], wipe[:DEGREES] or cut (docs/scenes.md)")
+}
+
+// sceneCheck refuses a --transition that is not one.
+func sceneCheck() error {
+	if sceneTransition == "" {
+		return nil
+	}
+	if _, err := scene.TransitionParse(sceneTransition); err != nil {
+		return fmt.Errorf("--transition: %w", err)
+	}
+	return nil
+}
+
+// sceneURL is the page that plays --scene, or its playlist.
+func sceneURL() string {
+	if len(sceneFiles) < 2 {
+		return "/?scene=/scene.wasm"
+	}
+	urls := make([]string, len(sceneFiles))
+	for i := range sceneFiles {
+		urls[i] = "/scene/" + strconv.Itoa(i+1) + ".wasm"
+	}
+	q := url.Values{}
+	if sceneEach > 0 {
+		q.Set("each", strconv.FormatFloat(sceneEach, 'g', -1, 64))
+	}
+	if sceneCrossfade != scene.SetCrossfadeDefault {
+		q.Set("crossfade", strconv.FormatFloat(sceneCrossfade, 'g', -1, 64))
+	}
+	if sceneTransition != "" {
+		q.Set("transition", sceneTransition)
+	}
+	u := "/?scene=" + strings.Join(urls, ",")
+	if len(q) > 0 {
+		u += "&" + q.Encode()
+	}
+	return u
+}
+
+// mountScene serves --scene at /scene.wasm, and each of several at
+// /scene/N.wasm, read fresh each time, so a scene rebuilt while the page is
+// open plays as it now is on the next load.
 func mountScene(r *gin.Engine) {
-	if sceneFile == "" {
+	if len(sceneFiles) == 0 {
 		return
 	}
-	r.GET("/scene.wasm", func(c *gin.Context) {
-		b, err := os.ReadFile(sceneFile) //nolint:gosec // the file the operator named with --scene
+	serve := func(c *gin.Context, file string) {
+		b, err := os.ReadFile(file) //nolint:gosec // a file the operator named with --scene
 		if err != nil {
 			c.String(http.StatusNotFound, err.Error())
 			return
 		}
 		c.Header("Cache-Control", "no-store")
 		c.Data(http.StatusOK, "application/wasm", b)
+	}
+	r.GET("/scene.wasm", func(c *gin.Context) { serve(c, sceneFiles[0]) })
+	r.GET("/scene/:file", func(c *gin.Context) {
+		n, err := strconv.Atoi(strings.TrimSuffix(c.Param("file"), ".wasm"))
+		if err != nil || n < 1 || n > len(sceneFiles) {
+			c.String(http.StatusNotFound, "no such scene")
+			return
+		}
+		serve(c, sceneFiles[n-1])
 	})
 }
 

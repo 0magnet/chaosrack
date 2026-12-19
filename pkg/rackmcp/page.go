@@ -40,6 +40,7 @@ type PageLink interface {
 	FrameProbeStop() (frametrace.Timeline, error)
 	Reactions(since float64) (racklink.Reactions, error)
 	SceneRun(name string, wasm []byte) error
+	SceneSetRun(set racklink.SceneSet) error
 	SceneStop() error
 }
 

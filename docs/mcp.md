@@ -103,6 +103,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `reactions_read` | `since` (optional) | what the person watching the page pressed on its reaction strip, on the page's audio clock |
 | `scene_write` | `name`, `source` | checks and builds a scene from Go source, plays a second of it, and keeps it; says what is wrong by line |
 | `scene_run` | `name` | plays a kept scene |
+| `scene_set` | `names`, `each`, `crossfade`, `transition` (all but names optional) | plays kept scenes one after another as a live set in a page, each crossfading into the next, round and round ([scenes.md](scenes.md#a-set-in-the-page)) |
 | `scene_stop` | | stops it |
 | `scene_list` | | the scenes kept, by name and title |
 
@@ -258,7 +259,10 @@ or `--scenes`, with its source. A name is lower case letters, digits and
 dashes, so it cannot leave that directory. `scene_run` plays a kept scene:
 a page plays it as a scene dropped on it; natively the rack is set to the
 scene's most visible layer each frame (its model and controls; poses, fades,
-blends and shaders are the page's). `scene_list` lists them.
+blends and shaders are the page's). `scene_set` plays several kept scenes
+as a set in a page, each crossfading into the next by `transition` over
+`crossfade` seconds; a native rack plays one at a time. `scene_list` lists
+them.
 
 ## How an agent should play
 

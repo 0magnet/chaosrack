@@ -103,7 +103,14 @@ func TestScenesAreWrittenListedAndRun(t *testing.T) {
 	pcs := connectPage(t, page)
 	structured(t, call(t, pcs, "scene_run", map[string]any{"name": "turn"}))
 	structured(t, call(t, pcs, "scene_stop", nil))
-	if len(page.played) != 2 || page.played[0] != "scene turn \x00asm" || page.played[1] != "scenestop" {
+	structured(t, call(t, pcs, "scene_set", map[string]any{"names": []string{"turn", "turn"}, "transition": "wipe:90"}))
+	if got := toolErr(t, pcs, "scene_set", map[string]any{"names": []string{"turn"}, "transition": "spin"}); !strings.Contains(got, "spin") {
+		t.Errorf("a set with no such transition: %q", got)
+	}
+	if got := toolErr(t, cs, "scene_set", map[string]any{"names": []string{"turn"}}); !strings.Contains(got, "page") {
+		t.Errorf("a set on a native rack: %q", got)
+	}
+	if len(page.played) != 3 || page.played[0] != "scene turn \x00asm" || page.played[1] != "scenestop" || page.played[2] != "sceneset turn,turn wipe:90" {
 		t.Errorf("the page was asked %q", page.played)
 	}
 }

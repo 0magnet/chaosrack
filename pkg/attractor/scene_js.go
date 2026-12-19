@@ -71,6 +71,10 @@ type scenePlayer struct {
 	keys     *sceneKeys        // the key editor, when it is open
 	fx       *scenekit.Effects // the effects the scene last asked for, drawn by sceneFX
 	trans    scene.TransitionTracker
+	// fadeIn and fadeOut are the context times the scene's crossfades in a
+	// playlist start at: -Inf and +Inf outside one.
+	fadeIn, fadeOut float64
+	playlist        *scenePlaylist // the playlist playing, nil for one scene
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
@@ -115,7 +119,10 @@ func (s *scenePlayer) tick() {
 	// to, so the scene keeps the clock's time. After a long stall, a hidden
 	// tab, it carries on from now instead.
 	if behind := now - (s.start + float64(s.made)/rate); behind > sceneCatchUp {
-		s.start += behind
+		s.shift(behind)
+	}
+	if !s.playlistTick(now) {
+		return
 	}
 	target := int64((now + sceneLead - s.start) * rate)
 	for s.made < target {
@@ -127,7 +134,7 @@ func (s *scenePlayer) tick() {
 			s.fail(err)
 			return
 		}
-		s.play(m, n, at, now)
+		s.play(m, n, at, now, s.fadeIn, s.fadeOut)
 		s.queue = append(s.queue, sceneMoment{at: at, in: m.In, out: m.Out})
 		s.made += int64(n)
 	}
@@ -145,9 +152,10 @@ func (s *scenePlayer) tick() {
 	s.say("")
 }
 
-// boot reads ?scene=, takes a scene dropped on the page, and gives the tools
-// that drive the rack window.rackscene(url): play the scene at url, or stop
-// with "", answering what plays.
+// boot reads ?scene=, a scene or a playlist of them separated by commas,
+// takes a scene dropped on the page, and gives the tools that drive the
+// rack window.rackscene(url): play the scene at url, or a playlist of the
+// URLs in an array, or stop with "", answering what plays.
 func (s *scenePlayer) boot() {
 	files := func(e js.Value) bool {
 		dt := e.Get("dataTransfer")
@@ -189,7 +197,21 @@ func (s *scenePlayer) boot() {
 		return nil
 	}))
 	js.Global().Set("rackscene", js.FuncOf(func(_ js.Value, a []js.Value) any {
-		if len(a) > 0 && a[0].Type() == js.TypeString {
+		switch {
+		case len(a) > 0 && js.Global().Get("Array").Call("isArray", a[0]).Bool():
+			// A playlist: rackscene(["a.wasm", "b.wasm"], {each, crossfade, transition}).
+			var urls []string
+			for i := range a[0].Length() {
+				urls = append(urls, a[0].Index(i).String())
+			}
+			opt := func(name string) string {
+				if len(a) < 2 || a[1].Type() != js.TypeObject || !a[1].Get(name).Truthy() {
+					return ""
+				}
+				return a[1].Get(name).Call("toString").String()
+			}
+			go s.playlistURLLoad(strings.Join(urls, ","), opt("each"), opt("crossfade"), opt("transition"))
+		case len(a) > 0 && a[0].Type() == js.TypeString:
 			if u := a[0].String(); u != "" {
 				go s.loadURL(u)
 			} else {
@@ -202,8 +224,24 @@ func (s *scenePlayer) boot() {
 		return s.cond.Plan().Title
 	}))
 	if u := queryParam("scene"); u != "" {
-		go s.loadURL(u)
+		if strings.Contains(u, ",") {
+			go s.playlistURLLoad(u, queryParam("each"), queryParam("crossfade"), queryParam("transition"))
+		} else {
+			go s.loadURL(u)
+		}
 	}
+}
+
+// playlistURLLoad plays the scenes at the URLs in urls, separated by
+// commas, as a playlist with each, crossfade and transition as a link
+// gives them.
+func (s *scenePlayer) playlistURLLoad(urls, each, crossfade, transition string) {
+	entries, e, c, tr, err := playlistURLs(urls, each, crossfade, transition)
+	if err != nil {
+		s.fail(err)
+		return
+	}
+	s.playlistLoad(entries, e, c, tr)
 }
 
 // loadURL fetches the scene at u and plays it.
@@ -228,29 +266,26 @@ func (s *scenePlayer) loadURL(u string) {
 func (s *scenePlayer) load(name string, wasm []byte) {
 	s.stop()
 	s.loads++
-	mine := s.loads
-	mod, err := scene.LoadInBrowser(name, wasm)
-	if err != nil {
-		s.fail(err)
-		return
-	}
+	s.loadStart(name, wasm, s.loads)
+}
+
+// loadStart starts the scene in wasm, named name, for load number mine,
+// once whatever played is stopped. It is false when the scene did not
+// start.
+func (s *scenePlayer) loadStart(name string, wasm []byte, mine int) bool {
 	ctx := mixAcquire()
 	if !ctx.Truthy() {
 		s.fail(fmt.Errorf("scene %s: no audio context to play it in", name))
-		return
+		return false
 	}
 	rate := ctx.Get("sampleRate").Int()
-	win := js.Global()
-	cond, err := scene.NewConductor(context.Background(), mod, scene.Options{
-		Width: win.Get("innerWidth").Int(), Height: win.Get("innerHeight").Int(), Live: true,
-		DecodeTrack: decodeSceneTrack(rate),
-	}, rate, pageModels())
+	cond, err := sceneConductorMake(name, wasm, rate)
 	if err != nil || mine != s.loads {
 		mixRelease()
 		if err != nil {
 			s.fail(err)
 		}
-		return
+		return false
 	}
 	s.cond, s.ctx, s.rate = cond, ctx, rate
 	s.split = ctx.Call("createChannelSplitter", 2)
@@ -259,20 +294,57 @@ func (s *scenePlayer) load(name string, wasm []byte) {
 	for _, p := range [][2]int{{mixSpkL, mixSrcIndex("scl")}, {mixSpkR, mixSrcIndex("scr")}, {mixRackL, mixSrcIndex("scl")}, {mixRackR, mixSrcIndex("scr")}} {
 		mixSetPin(p[0], p[1], 1)
 	}
-	plan := cond.Plan()
-	if plan.Synth || plan.Track != nil {
+	s.start = ctx.Get("currentTime").Float() + 0.05
+	s.planApply(cond.Plan())
+	return true
+}
+
+// sceneConductorMake starts the scene in wasm, named name, at rate.
+func sceneConductorMake(name string, wasm []byte, rate int) (*scene.Conductor, error) {
+	mod, err := scene.LoadInBrowser(name, wasm)
+	if err != nil {
+		return nil, err
+	}
+	win := js.Global()
+	return scene.NewConductor(context.Background(), mod, scene.Options{
+		Width: win.Get("innerWidth").Int(), Height: win.Get("innerHeight").Int(), Live: true,
+		DecodeTrack: decodeSceneTrack(rate),
+	}, rate, pageModels())
+}
+
+// planApply sets the rack up for a scene's plan: the capture off the
+// rack's sides while the scene has a sound of its own, its background,
+// and its bar.
+func (s *scenePlayer) planApply(plan scenekit.Plan) {
+	own := plan.Synth || plan.Track != nil
+	cl, cr := mixSrcIndex("cl"), mixSrcIndex("cr")
+	switch {
+	case own && !s.captured:
 		// A scene with a sound of its own is the rack's signal, as it is in a
 		// render, and the microphone is not opened to hear the speakers.
-		cl, cr := mixSrcIndex("cl"), mixSrcIndex("cr")
 		s.capture, s.captured = [2]float32{mixer.pin[mixRackL][cl], mixer.pin[mixRackR][cr]}, true
 		mixSetPin(mixRackL, cl, 0)
 		mixSetPin(mixRackR, cr, 0)
+	case !own && s.captured:
+		mixSetPin(mixRackL, cl, s.capture[0])
+		mixSetPin(mixRackR, cr, s.capture[1])
+		s.captured = false
 	}
 	if plan.Background != "" {
 		rackSetControl("color-bg", plan.Background)
 	}
-	s.start = ctx.Get("currentTime").Float() + 0.05
 	s.showBar(plan)
+}
+
+// shift moves the scene's clock, and the playlist's with it, delta
+// seconds later.
+func (s *scenePlayer) shift(delta float64) {
+	s.start += delta
+	s.fadeIn += delta
+	s.fadeOut += delta
+	if pl := s.playlist; pl != nil {
+		pl.switchAt += delta
+	}
 }
 
 // stop ends the scene playing, if one is.
@@ -292,7 +364,8 @@ func (s *scenePlayer) stop() {
 	s.hush()
 	s.keys.close()
 	s.cond, s.queue, s.made, s.paused, s.keys, s.fx = nil, nil, 0, false, nil, nil
-	s.trans = scene.TransitionTracker{}
+	s.trans, s.playlist = scene.TransitionTracker{}, nil
+	s.fadeIn, s.fadeOut = math.Inf(-1), math.Inf(1)
 	sceneTransition.stop()
 	clear(s.set)
 	clear(s.routes)
@@ -326,9 +399,10 @@ func (s *scenePlayer) heard(n int) (l, r []float32) {
 	return l, r
 }
 
-// play schedules the scene's own sound in m, n samples, to be heard at at;
+// play schedules the scene's own sound in m, n samples, to be heard at at,
+// at its gain in a playlist that fades in at fadeIn and out at fadeOut;
 // what is already past now is skipped.
-func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
+func (s *scenePlayer) play(m scene.Moment, n int, at, now, fadeIn, fadeOut float64) {
 	t, okT := m.Heard[scenekit.SoundTrack]
 	y, okY := m.Heard[scenekit.SoundSynth]
 	if (!okT && !okY) || at+float64(n)/float64(s.rate) <= now {
@@ -344,6 +418,9 @@ func (s *scenePlayer) play(m scene.Moment, n int, at, now float64) {
 			}
 			if okY {
 				v += y[ch][i]
+			}
+			if s.playlist != nil {
+				v *= float32(scene.SetVoiceGain(at+float64(i)/float64(s.rate), fadeIn, fadeOut, s.playlist.fade))
 			}
 			own[i] = max(-1, min(1, v))
 		}
@@ -484,6 +561,7 @@ func (s *scenePlayer) showBar(plan scenekit.Plan) {
 	if title == "" && s.cond != nil {
 		title = s.cond.Source()
 	}
+	title = s.playlistTitle(title)
 	if title != "" {
 		s.bar.Call("appendChild", el("b", "▶ "+title))
 	}
@@ -612,7 +690,8 @@ func (s *scenePlayer) restart() {
 	sceneTransition.stop()
 	s.hush()
 	s.queue = nil
-	s.start = s.ctx.Get("currentTime").Float() + 0.05 - float64(s.made)/float64(s.rate)
+	s.shift(s.ctx.Get("currentTime").Float() + 0.05 - float64(s.made)/float64(s.rate) - s.start)
+	s.playlistTailDrop()
 }
 
 // seek moves the scene to t seconds. Paused, the rack shows that moment.
