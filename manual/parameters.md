@@ -150,6 +150,83 @@ waveform C — triangle, or square, which breaks the figure up.
 <!-- key: p.ga-wd -->
 waveform D — triangle, or square, which breaks the figure up.
 
+### source A
+
+<!-- key: p.ga-sa -->
+source A — what drives oscillator A: its own 60 Hz oscillator (int), a generator (gen1 to gen4), the rack's signal (rack L, rack R, or both as rack), or a Mixer send (mod A, mod B).
+The article's "connect it in place of one of the oscillators". A generator here sets the master frequency the others are harmonics of; an audio source is drawn from its newest period, triggered at a rising zero crossing and scaled to its recent peak.
+
+### source B
+
+<!-- key: p.ga-sb -->
+source B — what drives the envelope oscillator B: its own oscillator, a generator, the rack's signal or a Mixer send, as source A.
+
+### source C
+
+<!-- key: p.ga-sc -->
+source C — what drives the carrier C: its own oscillator, a generator, the rack's signal or a Mixer send, as source A. SPLIT applies to whichever it is.
+
+### source D
+
+<!-- key: p.ga-sd -->
+source D — what drives the horizontal oscillator D: its own oscillator, a generator, the rack's signal or a Mixer send, as source A.
+
+### sync B
+
+<!-- key: p.ga-yb -->
+sync B — synced to A or running free. Synced, B is reset at the start of every A cycle, so the figure closes on itself and moves only by SLIP B; a generator off a whole harmonic changes timbre as a hard-synced oscillator does.
+Free, B runs at its own frequency (FREE B for the internal one) and the figure rolls, as unsynced builds of the circuit did. An audio source runs untriggered.
+
+### sync C
+
+<!-- key: p.ga-yc -->
+sync C — sync or free for the carrier C, as sync B.
+
+### sync D
+
+<!-- key: p.ga-yd -->
+sync D — sync or free for oscillator D, as sync B.
+
+### free B
+
+<!-- key: p.ga-fb -->
+free B — the internal B's HARMONIC pot as a continuous multiple of A, read while SYNC B is free: 1 to 4, the article's 60 to 240 Hz.
+Off a whole number the figure rolls, slower the nearer it is.
+
+### free C
+
+<!-- key: p.ga-fc -->
+free C — the internal C's continuous HARMONIC, read while SYNC C is free: 5 to 50 times A, the article's 300 to 3000 Hz.
+
+### free D
+
+<!-- key: p.ga-fd -->
+free D — the internal D's continuous frequency as a multiple of A, read while SYNC D is free: 0.5 to 5, the article's 30 to 300 Hz.
+
+### split
+
+<!-- key: p.ga-ps -->
+split — how the carrier C is split into its two phases: exactly ±45° at every frequency, or through the article's RC networks, C9-R24 leading 45° at 339 Hz and C10-R25 lagging 45° at 33.9 kHz.
+Through the networks the split, and with it the figure's depth, changes with C's frequency.
+
+### slip B
+
+<!-- key: p.ga-slb -->
+slip B — how fast B slides against A, in hertz off lock, as the circuit's imperfect sync let it: the bulge B makes travels along the tube.
+0 holds it still. It adds to the slip a free-running B already has, and scales with SPEED.
+
+### slip C
+
+<!-- key: p.ga-slc -->
+slip C — how fast the carrier C slides against A, in hertz off lock: the coils crawl along the tube like a barber pole.
+0 holds them still.
+
+### slip D
+
+<!-- key: p.ga-sld -->
+slip D — how fast D slides against A, in hertz off lock: the base path rolls and tumbles, as a Lissajous figure does off a whole ratio.
+0 holds it still.
+
 ### harmonics
 
 <!-- key: p.stext-harm -->

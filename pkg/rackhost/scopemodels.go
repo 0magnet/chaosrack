@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 )
 
 // The scope models the native rack draws a frame at a time, from the page's
@@ -48,8 +49,11 @@ func (r *Rack) scopeFigure(key string, running bool) (attractor.Figure, [][3]flo
 	switch key {
 	case "graphicartist":
 		for _, id := range attractor.GraphicArtistKnobs {
-			sm.ga.Set(id, float32(r.number(id)))
+			if _, ok := r.byID[id]; ok { // a catalog from before a knob keeps its default
+				sm.ga.Set(id, float32(r.number(id)))
+			}
 		}
+		sm.ga.FeedsSet(r.graphicArtistFeeds())
 		sm.ga.Drift(frames, float32(scale))
 		f := attractor.Figure{Kind: attractor.FigurePath, Points: make([][3]float64, steps)}
 		sm.ga.Trace(steps, func(i int, x, y, z float64) { f.Points[i] = [3]float64{x, y, z} })
@@ -162,5 +166,24 @@ func (r *Rack) turtlePhysics(steps int, scale float64) *attractor.TurtlePhysics 
 		Grav: float32(r.number("turtle-grav")), Fric: float32(r.number("turtle-fric")),
 		Bounce: float32(r.number("turtle-bounce")), Spin: float32(r.number("turtle-spin")),
 		Dt: 0.016 * float32(steps) * float32(scale),
+	}
+}
+
+// graphicArtistFeeds are the rack's generators, its signal and the Mixer's
+// sends, for the Graphic Artist's oscillator sources. A generator's level is
+// the rack's, which it applies outside the generator so it can glide.
+func (r *Rack) graphicArtistFeeds() attractor.GraphicArtistFeeds {
+	s := r.sound
+	return attractor.GraphicArtistFeeds{
+		Gen: func(i int) audiosrc.GenVoice {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			v := s.fg.Voice(i)
+			v.Amp, v.On = s.level[i], s.on[i]
+			return v
+		},
+		Rack:       s.window,
+		Sends:      s.modWindow,
+		SampleRate: sampleRate,
 	}
 }

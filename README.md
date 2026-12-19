@@ -1858,14 +1858,18 @@ z(t) = sin(ct)
 | [![Graphic Artist](docs/img/model/graphicartist.jpg)](https://chaosrack.magnetosphere.net/#graphicartist) | [![Graphic Artist, animated](https://chaosrack.magnetosphere.net/docs/img/model/graphicartist.gif)](https://chaosrack.magnetosphere.net/#graphicartist) |
 
 Graphic Artist — a digital re-creation of Mitchell Waite's "Oscilloscope Graphic Artist" (Popular Electronics, November 1975), which drove a scope's X/Y inputs with harmonically related signals to draw 3-D-looking wireframes.
-Four relaxation oscillators A/B/C/D, each square or triangle: A is the fixed master and B/C/D lock to it at integer harmonics — the sync the original circuit was meant to enforce, and which a wiring error on real builds defeated, leaving them drawing an unstable blur.
+Four relaxation oscillators A/B/C/D, each square or triangle: A is the fixed master at about 60 Hz and B/C/D sync to it at integer harmonics — the sync the original circuit was meant to enforce, and which a wiring error on real builds defeated, leaving them drawing an unstable blur.
 Carrier C is split ±45° and the B envelope modulates each phase;
 the two perpendicular components are what create the volume illusion on a flat scope, and here that component is lifted onto a real Z so the figure genuinely has depth.
 
-```
 VERT = levelA·A + levelB·(B · C₊₄₅)
 HORIZ = levelD·D + levelB·(B · C₋₄₅)
-```
+
+B, C and D each slip slowly against A, as the circuit's imperfect sync let them: D tumbles the base, C crawls the coils along the tube and B moves the bulge along it. SLIP sets each one's rate, and 0 holds it still.
+As the article allows, any oscillator can be replaced: SRC puts a generator, the rack's signal or a Mixer send in its place.
+A generator is evaluated at the figure's own time points with its wave, frequency, level and envelope, and one in A's place sets the master frequency; the rack's signal and the sends are drawn from their newest A period, triggered at a rising zero crossing and scaled to their recent peak.
+SYNC on resets an oscillator at every A cycle, so the figure closes on itself, and an oscillator off a whole harmonic changes timbre as a hard-synced one does. Off, it runs free at its own frequency (FREE for the internal one, in the article's ranges) and the figure rolls, as unsynced builds did.
+SPLIT can be the article's RC networks, C9-R24 and C10-R25, which give exactly ±45° only at one frequency each, so the split and with it the depth change with C's frequency.
 
 `#graphicartist` · parametric
 

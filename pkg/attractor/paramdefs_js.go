@@ -52,6 +52,16 @@ var paramLabels = map[string][]string{
 	"ga-wb":             {"tri", "sqr"},
 	"ga-wc":             {"tri", "sqr"},
 	"ga-wd":             {"tri", "sqr"},
+	// Where each oscillator comes from, whether it is synced to A, and how C
+	// is split (graphicartist.go).
+	"ga-sa": GraphicArtistSources,
+	"ga-sb": GraphicArtistSources,
+	"ga-sc": GraphicArtistSources,
+	"ga-sd": GraphicArtistSources,
+	"ga-yb": {"free", "sync"},
+	"ga-yc": {"free", "sync"},
+	"ga-yd": {"free", "sync"},
+	"ga-ps": {"exact ±45°", "RC networks"},
 	// The Poincaré section's settings. dir takes its names from beside the
 	// direction constants themselves rather than repeating them here, so a
 	// direction cannot be added without a name or renamed in only one place.
@@ -190,6 +200,20 @@ var attractorParams = map[string][]paramDef{
 		{"ga-wb", "WvB", &ga.waveB, 0, 0, 1, 1},
 		{"ga-wc", "WvC", &ga.waveC, 0, 0, 1, 1},
 		{"ga-wd", "WvD", &ga.waveD, 0, 0, 1, 1},
+		{"ga-sa", "SrcA", &ga.srcA, 0, 0, 9, 1},
+		{"ga-sb", "SrcB", &ga.srcB, 0, 0, 9, 1},
+		{"ga-sc", "SrcC", &ga.srcC, 0, 0, 9, 1},
+		{"ga-sd", "SrcD", &ga.srcD, 0, 0, 9, 1},
+		{"ga-yb", "SynB", &ga.syncB, 1, 0, 1, 1},
+		{"ga-yc", "SynC", &ga.syncC, 1, 0, 1, 1},
+		{"ga-yd", "SynD", &ga.syncD, 1, 0, 1, 1},
+		{"ga-fb", "FreeB", &ga.freeB, 2, 1, 4, 0.01},
+		{"ga-fc", "FreeC", &ga.freeC, 12, 5, 50, 0.01},
+		{"ga-fd", "FreeD", &ga.freeD, 1, 0.5, 5, 0.01},
+		{"ga-ps", "Split", &ga.split, 0, 0, 1, 1},
+		{"ga-slb", "SlipB", &ga.slipB, gaSlipB, -1, 1, 0.01},
+		{"ga-slc", "SlipC", &ga.slipC, gaSlipC, -1, 1, 0.01},
+		{"ga-sld", "SlipD", &ga.slipD, gaSlipD, -1, 1, 0.01},
 	},
 	// Fourier Text: how many harmonics of the beam tour survive.
 	"scopetext": {
