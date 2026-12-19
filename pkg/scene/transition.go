@@ -10,6 +10,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
 
 // TransitionStep is what a host draws of a scene's transition on one frame.
@@ -29,6 +30,12 @@ type TransitionStep struct {
 	Color [3]byte
 	Angle float64
 	Zoom  float64
+	// Mask is what a mask transition reveals the new picture through.
+	Mask scenekit.Mask
+	// MaskImage is an image mask's picture, which a host that draws on the
+	// GPU looks up (MaskImages) and sets here. TransitionCanvas reads its
+	// own Images.
+	MaskImage *scenemask.Image
 	// LayerFade says it stands for a crossfade between two layers that the
 	// scene draws itself. A host that draws every layer, as render does,
 	// draws nothing for it. One that shows a layer at a time, as the page
@@ -265,10 +272,13 @@ func transitionNumber(v any) (float64, bool) {
 var TransitionKinds = []string{
 	scenekit.TransitionCut, scenekit.TransitionDissolve, scenekit.TransitionFade,
 	scenekit.TransitionZoom, scenekit.TransitionWipe, scenekit.TransitionMorph,
+	scenekit.TransitionMask, scenekit.TransitionPixelate, scenekit.TransitionRipple,
+	scenekit.TransitionGlitch, scenekit.TransitionSlitscan,
 }
 
 // TransitionOf is tr with its defaults filled in: a cut for nil, a
-// dissolve for no kind, TransitionSecondsDefault for no length.
+// dissolve for no kind, TransitionSecondsDefault for no length, and an
+// iris for a mask transition with no mask.
 func TransitionOf(tr *scenekit.Transition) (scenekit.Transition, error) {
 	if tr == nil {
 		return scenekit.Transition{Kind: scenekit.TransitionCut}, nil
@@ -286,6 +296,14 @@ func TransitionOf(tr *scenekit.Transition) (scenekit.Transition, error) {
 	if out.Zoom <= 0 {
 		out.Zoom = scenekit.TransitionZoomDefault
 	}
+	if out.Kind == scenekit.TransitionMask {
+		if out.Mask == nil {
+			out.Mask = &scenekit.Mask{Shape: scenekit.MaskIris}
+		}
+		if err := scenemask.Check(*out.Mask); err != nil {
+			return out, fmt.Errorf("transition: %w", err)
+		}
+	}
 	return out, nil
 }
 
@@ -295,12 +313,17 @@ func TransitionStepOf(tr scenekit.Transition) (TransitionStep, error) {
 	if err != nil {
 		return TransitionStep{}, fmt.Errorf("transition color: %w", err)
 	}
-	return TransitionStep{Kind: tr.Kind, Seconds: tr.Seconds, Color: [3]byte{c.R, c.G, c.B}, Angle: tr.Angle, Zoom: tr.Zoom}, nil
+	step := TransitionStep{Kind: tr.Kind, Seconds: tr.Seconds, Color: [3]byte{c.R, c.G, c.B}, Angle: tr.Angle, Zoom: tr.Zoom}
+	if tr.Mask != nil {
+		step.Mask = *tr.Mask
+	}
+	return step, nil
 }
 
 // TransitionParse reads a transition as a flag or a link gives it: a kind,
 // with a color after a fade (fade:#ffffff), degrees after a wipe
-// (wipe:90) and a growth after a zoom (zoom:6).
+// (wipe:90), a growth after a zoom (zoom:6) and a shape after a mask
+// (mask:hex), with its count after another colon (mask:bars:12).
 func TransitionParse(spec string) (scenekit.Transition, error) {
 	kind, arg, _ := strings.Cut(strings.TrimSpace(spec), ":")
 	tr := scenekit.Transition{Kind: kind}
@@ -317,6 +340,16 @@ func TransitionParse(spec string) (scenekit.Transition, error) {
 				tr.Angle = v * math.Pi / 180
 			} else {
 				tr.Zoom = v
+			}
+		case scenekit.TransitionMask:
+			shape, count, _ := strings.Cut(arg, ":")
+			tr.Mask = &scenekit.Mask{Shape: shape}
+			if count != "" {
+				n, err := strconv.Atoi(count)
+				if err != nil {
+					return tr, fmt.Errorf("transition %q: %q is not a whole number", spec, count)
+				}
+				tr.Mask.Count = n
 			}
 		default:
 			return tr, fmt.Errorf("transition %q: %s takes nothing after a colon", spec, kind)
@@ -341,57 +374,27 @@ func transitionKindIndex(kind string) int32 {
 		return linedraw.TransitionKindZoom
 	case scenekit.TransitionWipe:
 		return linedraw.TransitionKindWipe
+	case scenekit.TransitionMask:
+		return linedraw.TransitionKindMask
+	case scenekit.TransitionPixelate:
+		return linedraw.TransitionKindPixelate
+	case scenekit.TransitionRipple:
+		return linedraw.TransitionKindRipple
+	case scenekit.TransitionGlitch:
+		return linedraw.TransitionKindGlitch
+	case scenekit.TransitionSlitscan:
+		return linedraw.TransitionKindSlitscan
 	}
 	return linedraw.TransitionKindDissolve
 }
 
 // TransitionUniforms is the GPU pass that draws step on a w by h frame,
-// the same that TransitionBlend draws.
+// the same that TransitionCanvas draws.
 func TransitionUniforms(step TransitionStep, w, h int) linedraw.TransitionUniforms {
-	return linedraw.TransitionUniformsOf(transitionKindIndex(step.Kind), step.Progress, w, h, step.Color, step.Angle, step.Zoom)
-}
-
-// TransitionBlend draws step over px, a w by h RGB frame: the new
-// picture, with old, the picture held from before, given up over it. It
-// draws what the page's pass draws from the same TransitionUniforms.
-func TransitionBlend(px, old []byte, w, h int, step TransitionStep) {
-	if step.Kind == "" || step.Kind == scenekit.TransitionMorph || len(old) != len(px) || len(px) < w*h*3 {
-		return
+	u := linedraw.TransitionUniformsOf(transitionKindIndex(step.Kind), step.Progress, w, h, step.Color, step.Angle, step.Zoom)
+	if u.Kind == linedraw.TransitionKindMask {
+		u.Mask = scenemask.UniformsOf(step.Mask, w, h)
+		u.MaskThreshold = scenemask.Threshold(float64(u.Mix), u.Mask.Soft)
 	}
-	u := TransitionUniforms(step, w, h)
-	f := float64(u.Mix)
-	switch u.Kind {
-	case linedraw.TransitionKindFade:
-		for i, n := range px {
-			c := float64(step.Color[i%3])
-			if f < 0.5 {
-				px[i] = byte(float64(old[i])*(1-2*f) + c*2*f + 0.5)
-			} else {
-				px[i] = byte(c*(2-2*f) + float64(n)*(2*f-1) + 0.5)
-			}
-		}
-	case linedraw.TransitionKindZoom:
-		grown := warpFrame(nil, old, w, h, float64(u.Zoom), 0)
-		for i, n := range px {
-			px[i] = max(n, byte((1-f)*float64(grown[i])+0.5))
-		}
-	case linedraw.TransitionKindWipe:
-		dx, dy := float64(u.Dir[0]), float64(u.Dir[1])
-		edge, soft := float64(u.Edge), float64(u.Soft)
-		for y := range h {
-			py := float64(y) + 0.5 - float64(h)/2
-			for x := range w {
-				d := (float64(x)+0.5-float64(w)/2)*dx + py*dy
-				m := linedraw.TransitionSmoothstep(edge-soft, edge+soft, d)
-				o := (y*w + x) * 3
-				for c := range 3 {
-					px[o+c] = byte(float64(px[o+c])*(1-m) + float64(old[o+c])*m + 0.5)
-				}
-			}
-		}
-	default:
-		for i, n := range px {
-			px[i] = byte(float64(old[i])*(1-f) + float64(n)*f + 0.5)
-		}
-	}
+	return u
 }

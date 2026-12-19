@@ -87,3 +87,10 @@ func (w *WebGL) FramebufferBind(fb any) {
 
 // Uniform2f is gl.uniform2f.
 func (w *WebGL) Uniform2f(l any, a, b float32) { w.gl.Call("uniform2f", l.(js.Value), a, b) }
+
+// BlendFactorsSet blends what is drawn by src and what is there by dst,
+// as gl.blendFunc, with blending on. BlendAdd(false) turns it off.
+func (w *WebGL) BlendFactorsSet(src, dst BlendFactor) {
+	w.gl.Call("enable", wglBlend)
+	w.gl.Call("blendFunc", int(src), int(dst))
+}

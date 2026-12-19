@@ -24,6 +24,7 @@ type Set struct {
 	// transition is how one scene gives way to the next, a dissolve when
 	// empty: the picture crossed by brightness.
 	transition TransitionStep
+	canvas     TransitionCanvas
 }
 
 // setPart is a scene playing on a frame and its share of it, 0 to 1.
@@ -166,7 +167,7 @@ func (s *Set) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr []fl
 		step := s.transition
 		step.Progress = parts[1].share
 		opt := s.players[parts[1].i].opt
-		TransitionBlend(drawn[1], drawn[0], opt.Width, opt.Height, step)
+		s.canvas.Blend(drawn[1], drawn[0], opt.Width, opt.Height, step)
 		return drawn[1], sl, sr, nil
 	}
 	px = make([]byte, len(sum))

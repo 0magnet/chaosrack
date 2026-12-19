@@ -30,14 +30,14 @@ func TestBlendLaysALayerOnWhatIsBelow(t *testing.T) {
 		{"add", 0, 100, 100},
 	} {
 		dst := []byte{c.dst, c.dst, c.dst}
-		if err := blend(dst, []byte{150, 150, 150}, c.mode, c.a); err != nil {
+		if err := blend(dst, []byte{150, 150, 150}, c.mode, c.a, nil); err != nil {
 			t.Fatal(err)
 		}
 		if dst[0] != c.want {
 			t.Errorf("%s at %v over %d: %d, want %d", c.mode, c.a, c.dst, dst[0], c.want)
 		}
 	}
-	if err := blend(make([]byte, 3), make([]byte, 3), "multiply", 1); err == nil {
+	if err := blend(make([]byte, 3), make([]byte, 3), "multiply", 1, nil); err == nil {
 		t.Error("an unknown blend was taken")
 	}
 }
@@ -315,5 +315,15 @@ func TestTheRadioSceneTakesTurns(t *testing.T) {
 	want := []string{"takens", "spectrogram", "waterfall", "stereo"}
 	if !slices.Equal(shown, want) {
 		t.Errorf("shown in turn %v, want %v", shown, want)
+	}
+}
+
+func TestBlendShowsAMaskedLayerOnlyWhereLit(t *testing.T) {
+	dst := make([]byte, 6)
+	if err := blend(dst, []byte{100, 100, 100, 100, 100, 100}, scenekit.BlendAdd, 1, []float32{1, 0}); err != nil {
+		t.Fatal(err)
+	}
+	if dst[0] != 100 || dst[3] != 0 {
+		t.Errorf("%v", dst)
 	}
 }

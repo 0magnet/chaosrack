@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
 
 // Player draws a scene: its Conductor asks the scene for each frame's
@@ -28,13 +29,17 @@ type Player struct {
 	trans  TransitionTracker
 	shown  []byte // the last frame drawn, which a transition starting holds
 	held   []byte // the picture a transition gives up
+	canvas TransitionCanvas
+	images *MaskImages
 }
 
 // layer is one layer's rack and what it was last told, so a control is only
 // turned when the scene changes it.
 type layer struct {
-	o      *rackhost.Offline
-	model  string
+	o     *rackhost.Offline
+	model string
+	// masked keeps the layer's mask levels.
+	masked MaskLevels
 	set    map[string]string
 	routes map[string]string
 }
@@ -55,6 +60,8 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 	if p.Conductor, err = NewConductor(ctx, mod, opt, probe.SampleRate(), p.models); err != nil {
 		return nil, err
 	}
+	p.images = MaskImagesNew(func(name string) ([]byte, error) { return mod.Asset(ctx, name) })
+	p.canvas.Images = p.images
 	if p.back, err = parseColor(p.plan.Background); err != nil {
 		return nil, fmt.Errorf("scene %s: background: %w", mod.source, err)
 	}
@@ -130,7 +137,19 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		if err != nil && img == nil {
 			return fail(err)
 		}
-		if err := blend(px, img.Px, ly.Blend, 1-min(max(ly.Fade, 0), 1)); err != nil {
+		var lit []float32
+		if m := ly.Mask; m != nil {
+			if err := scenemask.Check(*m); err != nil {
+				return fail(err)
+			}
+			if m.Shape == scenekit.MaskImage {
+				if _, err := p.images.Image(m.Image); err != nil {
+					return fail(err)
+				}
+			}
+			lit = lr.lit(*m, w, h, p.images)
+		}
+		if err := blend(px, img.Px, ly.Blend, 1-min(max(ly.Fade, 0), 1), lit); err != nil {
 			return fail(err)
 		}
 		sl, sr = mixed(sl, spl, n), mixed(sr, spr, n)
@@ -142,7 +161,7 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		p.held = append(p.held[:0], p.shown...)
 	}
 	if !step.LayerFade {
-		TransitionBlend(px, p.held, w, h, step)
+		p.canvas.Blend(px, p.held, w, h, step)
 	}
 	p.shown = append(p.shown[:0], px...)
 	p.frame++
@@ -209,27 +228,51 @@ func (lr *layer) apply(ly scenekit.Layer) error {
 	return nil
 }
 
-func blend(dst, src []byte, mode string, a float64) error {
+// lit is how lit layer lr's mask m is at each pixel of a w by h frame.
+func (lr *layer) lit(m scenekit.Mask, w, h int, images *MaskImages) []float32 {
+	levels := lr.masked.Of(m, w, h, images)
+	u := scenemask.UniformsOf(m, w, h)
+	th := scenemask.Threshold(m.Phase, u.Soft)
+	out := make([]float32, len(levels))
+	for i, l := range levels {
+		out[i] = scenemask.Lit(l, th, u.Soft)
+	}
+	return out
+}
+
+// blend lays src on dst by mode at strength a, and where lit is given,
+// a pixel's lit share of it, as the player's layer pass does on the GPU.
+func blend(dst, src []byte, mode string, a float64, lit []float32) error {
 	if len(src) != len(dst) {
 		return fmt.Errorf("drew %d bytes for a %d byte frame", len(src), len(dst))
+	}
+	if lit != nil && len(lit)*3 != len(dst) {
+		return fmt.Errorf("a mask of %d pixels for a %d byte frame", len(lit), len(dst))
 	}
 	if a <= 0 {
 		return nil
 	}
+	at := func(i int) float64 {
+		if lit == nil {
+			return a
+		}
+		return a * float64(lit[i/3])
+	}
 	switch mode {
 	case "", scenekit.BlendAdd:
 		for i, s := range src {
-			dst[i] = byte(min(float64(dst[i])+a*float64(s), 255))
+			dst[i] = byte(min(float64(dst[i])+at(i)*float64(s), 255))
 		}
 	case scenekit.BlendScreen:
 		for i, s := range src {
 			d := float64(dst[i])
-			dst[i] = byte(255 - (255-d)*(255-a*float64(s))/255)
+			dst[i] = byte(255 - (255-d)*(255-at(i)*float64(s))/255)
 		}
 	case scenekit.BlendOver:
 		// The layer keyed from its black, as render --alpha keys it: its
 		// alpha is its brightest channel, so its pixels are premultiplied.
 		for i := 0; i+2 < len(src); i += 3 {
+			a := at(i)
 			k := a * float64(max(src[i], src[i+1], src[i+2])) / 255
 			for c := range 3 {
 				dst[i+c] = byte(min(a*float64(src[i+c])+float64(dst[i+c])*(1-k), 255))
