@@ -785,7 +785,7 @@
     "controls": [
       {
         "label": "grid",
-        "title": "3.5.1 · Grid — how many views of the model are drawn, as a square (2 is side by side).\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in."
+        "title": "3.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
       },
       {
         "label": "sweep",
@@ -797,7 +797,7 @@
       },
       {
         "label": "from",
-        "title": "3.6.1 · Sweep from — where in the swept parameter's own range the first cell sits, as a fraction: 0 is the parameter's minimum.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
+        "title": "3.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
         "positions": [
           {
             "label": "0",
@@ -811,7 +811,7 @@
       },
       {
         "label": "to",
-        "title": "3.6.2 · Sweep to — where in the swept parameter's own range the last cell sits, as a fraction: 1 is the parameter's maximum.\nBelow the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.",
+        "title": "3.6.2 · Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction.\nBelow the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.",
         "positions": [
           {
             "label": "0",
