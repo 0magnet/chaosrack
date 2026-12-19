@@ -181,5 +181,8 @@ the page's one thread.
   the pointer over a knob opens a field to type its value.
 - Docking, floating, the desk, websh and the terminals.
 - Recording (the Record module reads the GPU's picture back) and permalinks.
-- Tooltips and status text over the model's pane are under the model's
-  lines, since the lines are drawn over the panel's image.
+- Tooltips as boxes by the pointer. The page and the Gio window on a page
+  show them through their windows (rackcanvas's Chrome), which this mode
+  has none of. The page's title for what is under the pointer goes on the
+  status line below the panel instead, and nothing of the panel is drawn
+  over the model's pane, so no text is under its lines.

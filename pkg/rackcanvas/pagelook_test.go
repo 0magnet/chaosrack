@@ -3,6 +3,7 @@ package rackcanvas
 import (
 	"image"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/0magnet/progterm/glterm"
@@ -244,4 +245,28 @@ func TestEnterTypesAValueIntoTheKnobUnderThePointer(t *testing.T) {
 	if c.edit != nil || ctl.Value != want {
 		t.Fatalf("Enter set %s to %q, want %q (field %+v)", ctl.ID, ctl.Value, want, c.edit)
 	}
+}
+
+// Without a Chrome to show tooltips, the page's title for the knob under
+// the pointer is on the status line.
+func TestTheStatusLineCarriesTheTitleWithoutAChrome(t *testing.T) {
+	c := canvasLookNew(t, true)
+	c.Draw(image.Pt(900, 700), 1)
+	for i := range c.surf.Controls {
+		path := knobTurnPath(c, i)
+		if path == nil {
+			continue
+		}
+		at := path[1]
+		c.Pointer(glterm.MouseEvent{X: float32(at.X), Y: float32(at.Y), Action: glterm.Move})
+		title := c.pageTitleAt(at)
+		if title == "" {
+			continue
+		}
+		if got := c.statusText(); !strings.Contains(got, title) {
+			t.Fatalf("over %s the status line says %q, not its title %q", c.surf.Controls[i].ID, got, title)
+		}
+		return
+	}
+	t.Fatal("no knob in view has a title")
 }

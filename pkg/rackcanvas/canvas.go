@@ -708,7 +708,16 @@ func (c *Canvas) statusText() string {
 		return "rack: " + c.rackErr()
 	}
 	i := c.statusControl()
+	// Without a Chrome there is no tooltip: the page's title for what is
+	// under the pointer goes on the status line instead.
+	title := ""
+	if c.chrome == nil && c.pointerOver {
+		title = c.pageTitleAt(c.pointerAt)
+	}
 	if i < 0 {
+		if title != "" {
+			return title
+		}
 		if touchFirst {
 			return touchHint
 		}
@@ -724,6 +733,9 @@ func (c *Canvas) statusText() string {
 	msg += "   " + ctl.ID
 	if ctl.Loc != "" {
 		msg += " @" + ctl.Loc
+	}
+	if title != "" {
+		msg += "   " + title
 	}
 	return msg
 }
