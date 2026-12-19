@@ -56,8 +56,12 @@ type Curve int
 const (
 	CurveSmooth Curve = iota
 	CurveLinear
-	CurveStep // holds until the next key
-	CurveRamp // starts slowly and speeds up
+	CurveStep    // holds until the next key
+	CurveRamp    // starts slowly and speeds up
+	CurveEaseOut // starts quickly and slows into the next key
+	// CurveExp moves by a constant ratio, so a frequency or a zoom changes
+	// evenly to the eye and ear. Across zero, or to or from it, it is linear.
+	CurveExp
 )
 
 // Key is one keyframe: value V at At, in seconds, beats or a phase, moving
@@ -87,6 +91,12 @@ func Keys(t float64, keys ...Key) float64 {
 			case CurveStep:
 				return a.V
 			case CurveLinear:
+			case CurveEaseOut:
+				f = 1 - (1-f)*(1-f)
+			case CurveExp:
+				if a.V*b.V > 0 {
+					return a.V * math.Pow(b.V/a.V, f)
+				}
 			case CurveRamp:
 				f *= f
 			default:

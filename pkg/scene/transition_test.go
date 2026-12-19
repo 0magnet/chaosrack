@@ -260,3 +260,39 @@ func TestTransitionCueStartsOneWithoutAModelChange(t *testing.T) {
 		t.Errorf("a new cue started %+v, want a red fade", s)
 	}
 }
+
+// A change that waits for the bar keeps drawing the old model until the
+// beat count reaches the next multiple of four, then starts there.
+func TestTransitionBeatsWaitsForTheBar(t *testing.T) {
+	var tt TransitionTracker
+	bar := &scenekit.Transition{Beats: 4}
+	for i, c := range []struct {
+		out   scenekit.Out
+		count float64
+		model string
+		start bool
+	}{
+		{oneLayer("lorenz", bar), 4.5, "lorenz", false},
+		{oneLayer("thomas", bar), 5.0, "lorenz", false},
+		{oneLayer("thomas", bar), 7.9, "lorenz", false},
+		{oneLayer("thomas", bar), 8.1, "thomas", true},
+		{oneLayer("thomas", bar), 8.5, "thomas", false},
+	} {
+		in := scenekit.In{T: float64(i) / 10, Beat: scenekit.Beat{BPM: 120, Count: c.count}}
+		got, s, err := tt.Next(in, c.out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Layers[0].Model != c.model || s.Start != c.start {
+			t.Errorf("at beat %v drew %s, started %v; want %s, %v", c.count, got.Layers[0].Model, s.Start, c.model, c.start)
+		}
+	}
+	// With no tempo there is no beat to wait for.
+	var free TransitionTracker
+	for _, m := range []string{"lorenz", "thomas"} {
+		got, _, err := free.Next(scenekit.In{}, oneLayer(m, bar))
+		if err != nil || got.Layers[0].Model != m {
+			t.Errorf("with no tempo drew %v %v, want %s", got.Layers[0].Model, err, m)
+		}
+	}
+}

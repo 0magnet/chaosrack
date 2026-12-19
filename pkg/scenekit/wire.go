@@ -215,6 +215,11 @@ type Transition struct {
 	// so one model can morph between two settings or fade through black
 	// between two parts. Name each part, as "part 2".
 	Cue string `json:"cue,omitempty"`
+	// Beats waits for the beat: a change shows on the next whole multiple
+	// of Beats in In.Beat.Count, 1 for the next beat or 4 for the next bar
+	// of four. Until then the host keeps drawing the layers from before
+	// it. 0, or a tempo of 0, changes at once.
+	Beats float64 `json:"beats,omitempty"`
 }
 
 // TransitionSecondsDefault is how long a Transition lasts that does not

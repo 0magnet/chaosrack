@@ -26,7 +26,7 @@ func (s *Sheet) Value(name string, t float64) (float64, bool) {
 }
 
 // curveNames are the Curves by name, as a sheet writes them.
-var curveNames = []string{"smooth", "linear", "step", "ramp"}
+var curveNames = []string{"smooth", "linear", "step", "ramp", "easeout", "exp"}
 
 // String is the curve's name.
 func (c Curve) String() string {
@@ -48,7 +48,7 @@ func (c Curve) MarshalText() ([]byte, error) {
 func (c *Curve) UnmarshalText(b []byte) error {
 	i := slices.Index(curveNames, string(b))
 	if i < 0 {
-		return fmt.Errorf("curve %q is not smooth, linear, step or ramp", b)
+		return fmt.Errorf("curve %q is not smooth, linear, step, ramp, easeout or exp", b)
 	}
 	*c = Curve(i)
 	return nil

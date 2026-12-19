@@ -35,6 +35,7 @@ func TestKeysFollowTheirCurves(t *testing.T) {
 		{CurveLinear, 0.5, 1.25},
 		{CurveStep, 1.9, 0},
 		{CurveRamp, 1, 1.25},
+		{CurveEaseOut, 1, 3.75}, // 1-(1-0.5)^2 = 0.75
 	} {
 		ks := []Key{{At: 2, V: 5}, {At: 0, V: 0, Curve: c.curve}}
 		if got := Keys(c.at, ks...); !near(got, c.want) {
@@ -88,5 +89,17 @@ func TestUseRegistersTheScene(t *testing.T) {
 	in := In{Controls: map[string]float64{"speed": 2}}
 	if in.Control("speed", 1) != 2 || in.Control("size", 1) != 1 {
 		t.Error("Control does not give the value, or the default without one")
+	}
+}
+
+func TestExpKeysMoveByAConstantRatio(t *testing.T) {
+	ks := []Key{{At: 0, V: 100, Curve: CurveExp}, {At: 2, V: 400}}
+	for at, want := range map[float64]float64{0.5: 141.4213562, 1: 200, 1.5: 282.8427125} {
+		if got := Keys(at, ks...); math.Abs(got-want) > 1e-6 {
+			t.Errorf("exp at %v = %v, want %v", at, got, want)
+		}
+	}
+	if got := Keys(1, Key{At: 0, V: -1, Curve: CurveExp}, Key{At: 2, V: 3}); !near(got, 1) {
+		t.Errorf("exp across zero = %v, want the linear 1", got)
 	}
 }

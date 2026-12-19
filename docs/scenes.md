@@ -280,6 +280,20 @@ morph between two settings of one model, or a fade through black between
 two parts. Give each part its own cue and keep it the same through the
 part, or a new cue cuts short the transition before it.
 
+`Beats` waits for the beat. A change, of model or of cue, shows on the
+next whole multiple of `Beats` in `In.Beat.Count`, and the host keeps
+drawing the layers from before it until then, so a scene can ask for a new
+model on any frame and have it land on the bar:
+
+```go
+out.Transition = &scenekit.Transition{Kind: scenekit.TransitionWipe, Beats: 4}
+```
+
+With no tempo, a `Plan.BPM` of 0 and no beat heard, it changes at once. A
+detected beat does not know where a bar starts, so a scene that waits for
+the bar gives a BPM. A set's crossfades are timed by its `--each` and do
+not wait for the beat.
+
 `chaos-tour` uses them all. Each part comes in its own way: Lorenz wipes
 in over the last Lissajous knot, Duffing dissolves in, Clifford comes up
 from black and the knots come out of a zoom through Clifford. Within a
@@ -306,7 +320,8 @@ by the old layer's `Fade`, so it crossfades there too instead of cutting.
 
 - `Swing`, `Tri`, `Sine` and `Turn` are periodic in the phase, so a loop
   built from them closes.
-- `Keys` interpolates keyframes along a smooth, linear, step or ramp curve,
+- `Keys` interpolates keyframes along a smooth, linear, step, ramp, ease-out
+  or exponential curve,
   over seconds, beats or the phase, as GNU Rocket's tracks do.
 - `Envelope` jumps on a level and settles, with time constants in seconds.
 - `Lerp`, `Ease`, `Wrap`.
@@ -331,7 +346,11 @@ again each time round.
 ```
 
 `at` is in seconds, or in beats with `"beats": true`. A key moves to the
-next along its curve: `smooth` (the default), `linear`, `step` or `ramp`.
+next along its curve: `smooth` (the default), `linear`, `step`, `ramp`,
+`easeout` or `exp`. `ramp` starts slowly and `easeout` slows into the next
+key. `exp` moves by a constant ratio, so a frequency or a zoom changes
+evenly, and is linear when the two values are not on the same side of
+zero.
 
 The page writes a sheet. Press keys on a playing scene's bar for a lane
 for each control, under a ruler of the scene's time.
@@ -339,7 +358,8 @@ for each control, under a ruler of the scene's time.
 - Click the ruler, or drag along it, to seek the scene and its music.
 - Click a lane to add a key, and drag a key to move it.
 - Shift-click a key to change its curve, shown by its color. White is
-  smooth, green linear, yellow step and pink ramp.
+  smooth, green linear, yellow step, pink ramp, blue ease-out and orange
+  exponential.
 - Right-click or double-click a key to take it away.
 - ▶ and ❚❚ play and pause. While paused, a key moved or a seek shows on
   the rack at once.

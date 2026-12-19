@@ -6,7 +6,7 @@ import (
 )
 
 func TestSheetReadsAndWritesCurvesByName(t *testing.T) {
-	const in = `{"tracks":{"drive":[{"at":0,"v":0},{"at":2,"v":1,"curve":"step"},{"at":4,"v":0.5,"curve":"linear"}]}}`
+	const in = `{"tracks":{"drive":[{"at":0,"v":0},{"at":2,"v":1,"curve":"step"},{"at":4,"v":0.5,"curve":"linear"},{"at":6,"v":0.2,"curve":"easeout"},{"at":8,"v":0.4,"curve":"exp"}]}}`
 	var s Sheet
 	if err := json.Unmarshal([]byte(in), &s); err != nil {
 		t.Fatal(err)

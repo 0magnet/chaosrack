@@ -55,12 +55,25 @@ type TransitionTracker struct {
 	// a morph glides them from.
 	set   map[string]float64
 	glide map[string]float64
+	// last is the answer drawn last frame, which a change waiting for the
+	// beat keeps drawing, and due the beat count it waits for.
+	last    *scenekit.Out
+	waiting bool
+	due     float64
 }
 
 // Next follows the scene's answer out to in. It answers what to draw of
 // out, which a morph changes, and what of a transition to draw on this
 // frame.
 func (tt *TransitionTracker) Next(in scenekit.In, out scenekit.Out) (scenekit.Out, TransitionStep, error) {
+	if tt.started {
+		var holding bool
+		if out, holding = tt.quantise(in, out); holding {
+			tt.step.Start = false
+			tt.advance(in, out)
+			return out, tt.step, nil
+		}
+	}
 	was, wasModel := tt.shown, tt.model(tt.shown)
 	for i, ly := range out.Layers {
 		for len(tt.models) <= i {
@@ -93,7 +106,50 @@ func (tt *TransitionTracker) Next(in scenekit.In, out scenekit.Out) (scenekit.Ou
 	}
 	tt.advance(in, out)
 	out = tt.morph(out, now)
+	kept := out
+	tt.last = &kept
 	return out, tt.step, nil
+}
+
+// quantise holds a change out asks for until the beat its Transition.Beats
+// waits for, answering the layers to draw meanwhile and whether it holds.
+func (tt *TransitionTracker) quantise(in scenekit.In, out scenekit.Out) (scenekit.Out, bool) {
+	held := tt.last
+	tt.last = nil
+	if held == nil || out.Transition == nil || out.Transition.Beats <= 0 || in.Beat.BPM <= 0 || !tt.changes(out) {
+		tt.waiting = false
+		return out, false
+	}
+	beats, count := out.Transition.Beats, in.Beat.Count
+	if !tt.waiting {
+		tt.waiting, tt.due = true, math.Ceil(count/beats-1e-9)*beats
+	}
+	// Due, or the count went back before the wait, as a seek does.
+	if count >= tt.due-1e-9 || count < tt.due-beats {
+		tt.waiting = false
+		return out, false
+	}
+	tt.last = held
+	out.Layers, out.Transition = held.Layers, held.Transition
+	return out, true
+}
+
+// changes is whether out shows a model, or a cue, other than the one shown
+// last.
+func (tt *TransitionTracker) changes(out scenekit.Out) bool {
+	now := ShownLayer(out.Layers)
+	if now < 0 || tt.shown < 0 {
+		return false
+	}
+	model := tt.model(now)
+	if m := out.Layers[now].Model; m != "" {
+		model = m
+	}
+	was := tt.model(tt.shown)
+	if was != "" && model != was {
+		return true
+	}
+	return out.Transition != nil && out.Transition.Cue != tt.cue
 }
 
 // model is the model layer i last named, "" for none.

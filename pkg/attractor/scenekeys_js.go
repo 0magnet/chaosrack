@@ -277,7 +277,7 @@ func (k *sceneKeys) wireLane(lane sceneKeysLane) {
 		i := k.keyNear(lane.canvas, keys, t)
 		switch {
 		case i >= 0 && ev.Get("shiftKey").Bool():
-			keys[i].Curve = (keys[i].Curve + 1) % (scenekit.CurveRamp + 1)
+			keys[i].Curve = (keys[i].Curve + 1) % (scenekit.CurveExp + 1)
 			k.changed()
 			return
 		case i < 0:
@@ -491,12 +491,14 @@ func (k *sceneKeys) drawLane(lane sceneKeysLane, t float64) {
 }
 
 // sceneKeysCurveColor tells a key's curve by its color: smooth, linear,
-// step, ramp.
+// step, ramp, ease-out, exponential.
 var sceneKeysCurveColor = map[scenekit.Curve]string{
-	scenekit.CurveSmooth: "#fff",
-	scenekit.CurveLinear: "#6f6",
-	scenekit.CurveStep:   "#fc4",
-	scenekit.CurveRamp:   "#f6f",
+	scenekit.CurveSmooth:  "#fff",
+	scenekit.CurveLinear:  "#6f6",
+	scenekit.CurveStep:    "#fc4",
+	scenekit.CurveRamp:    "#f6f",
+	scenekit.CurveEaseOut: "#6cf",
+	scenekit.CurveExp:     "#f84",
 }
 
 // awaitText is the text of the file f, read on the calling goroutine.
