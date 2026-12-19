@@ -24,11 +24,13 @@ import (
 	"image/color"
 	"math"
 	"os"
+	"slices"
 	"sync"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/framegl"
 	"github.com/0magnet/chaosrack/pkg/framestats"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
@@ -38,6 +40,9 @@ import (
 // the passes that warp or shrink a picture.
 type GL interface {
 	framegl.GL
+	// BlendFactorsSet blends what is drawn by src and what is there by dst,
+	// as gl.blendFunc, with blending on.
+	BlendFactorsSet(src, dst linedraw.BlendFactor)
 	// TextureLinear samples t linearly.
 	TextureLinear(t any)
 }
@@ -83,15 +88,22 @@ const (
 // Player is a scene, or a playlist of them, playing on a canvas.
 type Player struct {
 	opt    Options
-	rack   *rackhost.Rack
 	rate   int
 	chunk  int
 	models []string
 	poke   chan struct{}
 
-	// capMu guards capWrite, the rack's capture while it has one open.
-	capMu    sync.Mutex
-	capWrite func([]float32) error
+	// racksMu guards racks, a rack for each layer the scenes have drawn,
+	// made as a scene first draws that many. Frame makes them; produce
+	// makes their sound.
+	racksMu sync.Mutex
+	racks   []*layerRack
+
+	// capMu guards capWrites, the racks' captures while they have them
+	// open, by the order they were opened in.
+	capMu     sync.Mutex
+	capWrites map[int]func([]float32) error
+	capNext   int
 
 	// mu guards the clock and what is made ahead of it.
 	mu sync.Mutex
@@ -103,11 +115,14 @@ type Player struct {
 	out       []float32 // interleaved stereo, made and not yet pulled
 	err       error
 	warned    map[string]bool
+	warnMu    sync.Mutex
 
 	// The rest is Frame's alone.
 	draw      *drawer
 	drawErr   bool
-	shown     showState
+	layers    []scenekit.Layer // the layers shown, as last answered
+	back      [3]float32       // the scene's background
+	images    *scene.MaskImages
 	trans     scene.TransitionTracker
 	pass      transitionPass
 	fx        *scenekit.Effects
@@ -133,6 +148,8 @@ type voice struct {
 	listen string
 	// pending is the scene's start, for its next moment to carry.
 	pending *sceneBegin
+	// images are the scene's mask images.
+	images *scene.MaskImages
 }
 
 // moment is one step of the scene: what it was told and answered, and
@@ -143,6 +160,8 @@ type moment struct {
 	out scenekit.Out
 	// begin is set on a scene's first moment.
 	begin *sceneBegin
+	// images are the scene's mask images, loaded for out.
+	images *scene.MaskImages
 }
 
 // sceneBegin is a scene starting: its plan, and in a playlist the
@@ -154,6 +173,13 @@ type sceneBegin struct {
 	crossfade *scene.TransitionStep
 }
 
+// layerRack is the rack one layer is drawn on, and what the scene last
+// set it to.
+type layerRack struct {
+	rack  *rackhost.Rack
+	shown showState
+}
+
 // New makes the player, drawing with gl. It sets the rack's capture
 // (rackhost.CaptureStartSet), so make one Player a process.
 func New(gl GL, opt Options) (*Player, error) {
@@ -163,28 +189,47 @@ func New(gl GL, opt Options) (*Player, error) {
 	if opt.Load == nil {
 		return nil, errors.New("sceneplayer: no way to load a scene")
 	}
-	p := &Player{opt: opt, poke: make(chan struct{}, 1), warned: map[string]bool{}, begun: map[string]int{}}
+	p := &Player{opt: opt, poke: make(chan struct{}, 1), warned: map[string]bool{}, begun: map[string]int{}, capWrites: map[int]func([]float32) error{}}
 	rackhost.CaptureStartSet(p.captureStart)
-	// The model is drawn on black, as the page draws it; a scene's
-	// background is its color-bg.
+	// Every layer's model is drawn on black, as render draws each layer;
+	// the scene's background goes under them all as they are laid down.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
-	rr, err := rackhost.New()
+	lr, err := p.rack(0)
 	if err != nil {
 		return nil, err
 	}
-	p.rack = rr
-	rr.SetSpeaker(speaker{})
-	// The pose a render starts from (rackhost.NewOffline), so a scene
-	// that sets none is drawn alike.
-	rr.PoseSet([3]float64{0.35 * 180 / math.Pi, 0, 0})
-	p.rate = rr.SampleRate()
+	p.rate = lr.rack.SampleRate()
 	p.chunk = max(p.rate/60, 64)
-	p.models = rr.Models()
-	p.shown = showState{set: map[string]string{}, routes: map[string]string{}}
+	p.models = lr.rack.Models()
 	if gl != nil {
 		p.draw = &drawer{gl: gl}
 	}
 	return p, nil
+}
+
+// rack is layer i's rack, made when a scene first draws that many.
+func (p *Player) rack(i int) (*layerRack, error) {
+	p.racksMu.Lock()
+	defer p.racksMu.Unlock()
+	for len(p.racks) <= i {
+		rr, err := rackhost.New()
+		if err != nil {
+			return nil, err
+		}
+		rr.SetSpeaker(speaker{})
+		// The pose a render starts from (rackhost.NewOffline), so a scene
+		// that sets none is drawn alike.
+		rr.PoseSet([3]float64{0.35 * 180 / math.Pi, 0, 0})
+		p.racks = append(p.racks, &layerRack{rack: rr, shown: showState{set: map[string]string{}, routes: map[string]string{}}})
+	}
+	return p.racks[i], nil
+}
+
+// racksAll is every rack made so far.
+func (p *Player) racksAll() []*layerRack {
+	p.racksMu.Lock()
+	defer p.racksMu.Unlock()
+	return slices.Clone(p.racks)
 }
 
 // SampleRate is the rate AudioOut's frames are at.
@@ -197,15 +242,17 @@ type speaker struct{}
 func (speaker) Play() error { return nil }
 func (speaker) Pause()      {}
 
-// captureStart is the rack's capture (rackhost.CaptureStartSet): the
-// scenes' sound, which produce writes as it makes it.
+// captureStart is a rack's capture (rackhost.CaptureStartSet): the
+// scenes' sound, which produce writes to every rack that hears it.
 func (p *Player) captureStart(_ string, write func([]float32) error) (func(), error) {
 	p.capMu.Lock()
-	p.capWrite = write
+	id := p.capNext
+	p.capNext++
+	p.capWrites[id] = write
 	p.capMu.Unlock()
 	return func() {
 		p.capMu.Lock()
-		p.capWrite = nil
+		delete(p.capWrites, id)
 		p.capMu.Unlock()
 	}, nil
 }
@@ -261,6 +308,8 @@ func (p *Player) fail(err error) error {
 
 // warn says msg once.
 func (p *Player) warn(msg string) {
+	p.warnMu.Lock()
+	defer p.warnMu.Unlock()
 	if p.warned[msg] {
 		return
 	}
@@ -306,6 +355,8 @@ func (p *Player) conductorMake(ctx context.Context, url string) (*scene.Conducto
 // first of its scene, with the picture's crossfade into it, if any.
 func (v *voice) begin(crossfade *scene.TransitionStep) {
 	v.listen = scenekit.SoundMix
+	cond := v.cond
+	v.images = scene.MaskImagesNew(func(name string) ([]byte, error) { return cond.Asset(context.Background(), name) })
 	v.pending = &sceneBegin{plan: v.cond.Plan(), title: sceneTitle(v.cond), index: v.index, crossfade: crossfade}
 }
 
@@ -395,25 +446,47 @@ func (p *Player) Frame(size image.Point) bool {
 	if due != nil {
 		p.momentShow(*due)
 	}
-	if a := p.shown.pose; a != nil {
-		// Every frame, as render sets it: a frame without one adds the
-		// rack's own turn, which the scene's pose does not ask for.
-		const deg = 180 / math.Pi
-		p.rack.PoseSet([3]float64{a[0] * deg, a[1] * deg, a[2] * deg})
-	}
 	began := time.Now()
-	f, err := p.rack.SceneFrame(size.X, size.Y)
+	layers := make([]layerFrame, 0, len(p.layers))
+	for i, ly := range p.layers {
+		lr, err := p.rack(i)
+		if err != nil {
+			p.warn(err.Error())
+			break
+		}
+		if a := lr.shown.pose; a != nil {
+			// Every frame, as render sets it: a frame without one adds the
+			// rack's own turn, which the scene's pose does not ask for.
+			const deg = 180 / math.Pi
+			lr.rack.PoseSet([3]float64{a[0] * deg, a[1] * deg, a[2] * deg})
+		}
+		// Every layer is framed, a hidden one too, as render frames it, so
+		// a model's trails are full when it is shown.
+		f, err := lr.rack.SceneFrame(size.X, size.Y)
+		if err != nil {
+			p.warn(err.Error())
+		}
+		lf := layerFrame{f: f, alpha: float32(1 - min(max(ly.Fade, 0), 1)), blend: ly.Blend, mask: ly.Mask}
+		if m := ly.Mask; m != nil && m.Shape == scenekit.MaskImage && p.images != nil {
+			lf.image, _ = p.images.Image(m.Image) //nolint:errcheck // said where produce loads it
+		}
+		layers = append(layers, lf)
+	}
 	p.spentAdd(&p.spent.model, time.Since(began))
 	began = time.Now()
-	if err != nil {
-		p.warn(err.Error())
-	}
-	if f == nil || p.draw == nil || p.drawErr {
+	if p.draw == nil || p.drawErr {
 		return false
 	}
-	p.draw.persistAdd(f)
+	for i, lf := range layers {
+		if lf.f != nil {
+			p.draw.persistAdd(i, lf.f)
+		}
+	}
 	tr := p.pass.now(heardSec)
-	if err := p.draw.frame(size, f, p.fx, tr, p.pass.hold); err != nil {
+	if tr != nil && tr.Kind == scenekit.TransitionMask && tr.Mask.Shape == scenekit.MaskImage && p.images != nil {
+		tr.MaskImage, _ = p.images.Image(tr.Mask.Image) //nolint:errcheck // said where produce loads it
+	}
+	if err := p.draw.frame(size, layers, p.back, p.fx, tr, p.pass.hold); err != nil {
 		p.drawErr = true
 		// Said and kept; the frame is not drawn.
 		return p.fail(err) == nil

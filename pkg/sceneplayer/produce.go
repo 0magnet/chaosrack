@@ -90,18 +90,34 @@ func (p *Player) step(ctx context.Context, n int) error {
 		}
 	}
 	p.capMu.Lock()
-	write := p.capWrite
+	writes := make([]func([]float32) error, 0, len(p.capWrites))
+	for _, w := range p.capWrites {
+		writes = append(writes, w)
+	}
 	p.capMu.Unlock()
-	if write != nil {
+	if len(writes) > 0 {
 		frames := make([]float32, 2*n)
 		for i := range n {
 			frames[2*i], frames[2*i+1] = heardL[i], heardR[i]
 		}
-		_ = write(frames) //nolint:errcheck // the capture's write never fails
+		for _, write := range writes {
+			_ = write(frames) //nolint:errcheck // the capture's write never fails
+		}
 	}
 	spkL, spkR := make([]float32, n), make([]float32, n)
 	filled := time.Now()
-	p.rack.Fill(spkL, spkR)
+	// Each layer's rack plays its models' own sound, mixed as render mixes
+	// them.
+	bufL, bufR := make([]float32, n), make([]float32, n)
+	for _, lr := range p.racksAll() {
+		clear(bufL)
+		clear(bufR)
+		lr.rack.Fill(bufL, bufR)
+		for i := range n {
+			spkL[i] += bufL[i]
+			spkR[i] += bufR[i]
+		}
+	}
 	p.spentAdd(&p.spent.scene, filled.Sub(began))
 	p.spentAdd(&p.spent.fill, time.Since(filled))
 	if p.clock.audio {
@@ -109,7 +125,10 @@ func (p *Player) step(ctx context.Context, n int) error {
 			p.out = append(p.out, clip(l[i]+spkL[i]), clip(r[i]+spkR[i]))
 		}
 	}
-	mo := moment{at: at, in: m.In, out: m.Out, begin: p.cur.pending}
+	if err := p.cur.images.Load(m.Out); err != nil {
+		p.warn(err.Error())
+	}
+	mo := moment{at: at, in: m.In, out: m.Out, begin: p.cur.pending, images: p.cur.images}
 	p.cur.pending = nil
 	p.moments = append(p.moments, mo)
 	p.made += int64(n)

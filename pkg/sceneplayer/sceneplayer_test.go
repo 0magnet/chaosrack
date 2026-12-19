@@ -200,8 +200,8 @@ func TestPlayerPlaysASceneAndItsSound(t *testing.T) {
 	if st.Transitions[scenekit.TransitionWipe] < 1 {
 		t.Errorf("no wipe began: %v", st.Transitions)
 	}
-	if p.shown.model != "thomas" && p.shown.model != "lorenz" {
-		t.Errorf("the rack shows %q", p.shown.model)
+	if p.racks[0].shown.model != "thomas" && p.racks[0].shown.model != "lorenz" {
+		t.Errorf("the rack shows %q", p.racks[0].shown.model)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -225,7 +225,7 @@ func TestPlayerPlaysAPlaylist(t *testing.T) {
 	if st.Transitions[scenekit.TransitionFade] != 1 {
 		t.Errorf("the crossfade's fade: %v", st.Transitions)
 	}
-	if p.shown.model != "thomas" {
-		t.Errorf("the rack shows %q, want b's thomas", p.shown.model)
+	if p.racks[0].shown.model != "thomas" {
+		t.Errorf("the rack shows %q, want b's thomas", p.racks[0].shown.model)
 	}
 }

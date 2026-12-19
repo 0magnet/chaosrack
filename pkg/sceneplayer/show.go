@@ -1,6 +1,7 @@
 package sceneplayer
 
 import (
+	"encoding/hex"
 	"fmt"
 	"maps"
 	"slices"
@@ -9,8 +10,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
-// showState is what the rack was last set to by the scene, so a control
-// is turned only when the scene changes it.
+// showState is what a layer's rack was last set to by the scene, so a
+// control is turned only when the scene changes it.
 type showState struct {
 	model  string
 	set    map[string]string
@@ -22,13 +23,18 @@ type showState struct {
 // background, a fresh tracker for its transitions, and in a playlist the
 // picture's crossfade from the scene before.
 func (p *Player) sceneBeginShow(b *sceneBegin, at float64) {
-	p.trans, p.fx = scene.TransitionTracker{}, nil
-	clear(p.shown.set)
-	clear(p.shown.routes)
+	p.trans, p.fx, p.layers = scene.TransitionTracker{}, nil, nil
+	for _, lr := range p.racksAll() {
+		clear(lr.shown.set)
+		clear(lr.shown.routes)
+	}
+	p.back = [3]float32{}
 	if bg := b.plan.Background; bg != "" {
-		if err := p.rack.Set("color-bg", bg); err != nil {
+		c, err := backgroundParse(bg)
+		if err != nil {
 			p.warn(fmt.Sprintf("background %s: %v", bg, err))
 		}
+		p.back = c
 	}
 	if b.crossfade != nil {
 		p.pass.begin(*b.crossfade, at, true)
@@ -39,6 +45,15 @@ func (p *Player) sceneBeginShow(b *sceneBegin, at float64) {
 	p.statsMu.Unlock()
 }
 
+// backgroundParse is a #rrggbb color, 0 to 1 a channel.
+func backgroundParse(s string) ([3]float32, error) {
+	b, err := hex.DecodeString(s[min(1, len(s)):])
+	if len(s) != 7 || s[0] != '#' || err != nil {
+		return [3]float32{}, fmt.Errorf("%q is not #rrggbb", s)
+	}
+	return [3]float32{float32(b[0]) / 255, float32(b[1]) / 255, float32(b[2]) / 255}, nil
+}
+
 // momentShow shows a moment heard now, with the transition its answer
 // starts or carries on.
 func (p *Player) momentShow(q moment) {
@@ -47,10 +62,11 @@ func (p *Player) momentShow(q moment) {
 		p.warn(err.Error())
 	}
 	at := float64(q.at) / float64(p.rate)
-	if step.Start && step.Kind != "" {
+	if step.Start && step.Kind != "" && !step.LayerFade {
 		p.begunCount(step.Kind)
 	}
 	p.pass.follow(step, at)
+	p.images = q.images
 	p.show(out)
 	p.statsMu.Lock()
 	p.sceneTime = q.in.T
@@ -64,18 +80,32 @@ func (p *Player) begunCount(kind string) {
 	p.statsMu.Unlock()
 }
 
-// show puts the rack on the scene's shown layer, as the page does: its
-// model, then each control, route and pose the scene changed since it
-// last said. The other layers are not drawn here.
+// show sets each layer's rack to what the scene answers of it, as render
+// does: its model, then each control, route and pose the scene changed
+// since it last said. Every layer is drawn, each on its own rack.
 func (p *Player) show(out scenekit.Out) {
 	p.fx = out.FX
-	i := scene.ShownLayer(out.Layers)
-	if i < 0 {
-		return
+	n := min(len(out.Layers), scene.MaxLayers)
+	if len(out.Layers) > n {
+		p.warn(fmt.Sprintf("%d layers: the player draws the first %d", len(out.Layers), n))
 	}
-	ly, s := out.Layers[i], &p.shown
+	p.layers = slices.Clone(out.Layers[:n])
+	for i, ly := range p.layers {
+		lr, err := p.rack(i)
+		if err != nil {
+			p.warn(fmt.Sprintf("layer %d: %v", i, err))
+			p.layers = p.layers[:i]
+			return
+		}
+		p.layerShow(lr, ly)
+	}
+}
+
+// layerShow sets lr to ly.
+func (p *Player) layerShow(lr *layerRack, ly scenekit.Layer) {
+	s := &lr.shown
 	if ly.Model != "" && ly.Model != s.model {
-		if err := p.rack.ModelSelect(ly.Model); err != nil {
+		if err := lr.rack.ModelSelect(ly.Model); err != nil {
 			p.warn(fmt.Sprintf("model %s: %v", ly.Model, err))
 		}
 		s.model = ly.Model
@@ -90,7 +120,7 @@ func (p *Player) show(out scenekit.Out) {
 			continue
 		}
 		s.set[id] = v
-		if err := p.rack.Set(id, v); err != nil {
+		if err := lr.rack.Set(id, v); err != nil {
 			p.warn(fmt.Sprintf("%s=%s: %v", id, v, err))
 		}
 	}
@@ -100,7 +130,7 @@ func (p *Player) show(out scenekit.Out) {
 			continue
 		}
 		s.routes[id] = spec
-		if err := p.rack.Route(id, spec); err != nil {
+		if err := lr.rack.Route(id, spec); err != nil {
 			p.warn(fmt.Sprintf("route %s: %v", id, err))
 		}
 	}
@@ -128,7 +158,9 @@ type transitionPass struct {
 // follow takes the tracker's step for the moment heard from at seconds. A
 // playlist's crossfade plays on through steps with no transition.
 func (t *transitionPass) follow(step scene.TransitionStep, at float64) {
-	if step.Kind == "" || step.Kind == scenekit.TransitionMorph {
+	// A crossfade the scene draws by its layers' Fade is drawn by the layers,
+	// as render draws it.
+	if step.Kind == "" || step.Kind == scenekit.TransitionMorph || step.LayerFade {
 		if !t.playlist {
 			t.stop()
 		}
