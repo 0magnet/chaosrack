@@ -3537,6 +3537,39 @@ Oscilloscope graphics:
   and scripts drawn as XY oscilloscope audio
 - [Oscilloscope Music](https://oscilloscopemusic.com/) — Jerobeam Fenderson's
   music that draws pictures on an XY scope
+- [The Oscilloscope Graphic Artist](https://gammaelectronics.xyz/p-e_elec-exp-hb-1980a_oscope.html)
+  — Mitchell Waite's 1975 Popular Electronics article, as reprinted in 1980;
+  chaosrack's Graphic Artist model follows it
+- [psyingo/OGA](https://github.com/psyingo/OGA) — the Graphic Artist as a
+  PCB, with Gerbers and a bill of materials
+- [Oscilloscope Graphic Artist module](https://modulargrid.com/e/modules/view/49109)
+  — a DIY Eurorack version adapted by Phil Baljeu for his workshops
+- [The Oscilloscope Artist](https://makezine.com/article/technology/the-oscilloscope-artist)
+  — Make: on building one 24 years after reading the article
+- [Rotator](https://modulargrid.com/e/modules/view/39853) — an analog module
+  that rotates an XY image in 3D, spun by quadrature LFOs
+- [Oscilloscope demo at Revision 2025](https://hackaday.com/2025/04/26/amazing-oscilloscope-demo-scores-the-win-at-revision-2025)
+  — the demoparty winner, made partly with osci-render
+
+Analog oscillographics and scan processors:
+
+- [Ben F. Laposky](https://www.wikipedia.org/wiki/Ben_F._Laposky)
+  ([Symmetry gallery](https://www.symmetrymagazine.org/article/april-2007/ben-laposky-visual-music))
+  — Oscillons, photographs of scope figures from analog circuits, 1950–66
+- [Mary Ellen Bute and Ted Nemeth](https://www.centerforvisualmusic.org/ButePhotography.htm)
+  — oscilloscope films such as [Abstronic](https://canyoncinema.com/catalog/film/?i=5183) (1952);
+  [Analog Circuit Palettes, Cathode Ray Canvases](https://muse.jhu.edu/article/479264)
+  places them at the start of analog computer film
+- [Lee Harrison III](https://en.wikipedia.org/wiki/Lee_Harrison_III) —
+  [ANIMAC](https://webarchive.ars.electronica.art/20jahre/archiv/1992102/E1992b_092.html)
+  (1962), stick figures on a CRT driven by a dancer's sensors, and its
+  successor [Scanimate](https://en.wikipedia.org/wiki/Scanimate), which bent
+  a picture's deflection with an analog computer
+- [Scan processors](https://www.videohistoryproject.org/node/7044) and
+  [Rutt/Etra: notes on development](https://www.videohistoryproject.org/node/6910)
+  — the Video History Project on the deflection-bending machines
+- [Dan Sandin](https://www.evl.uic.edu/dan/news01.html) — the Sandin Image
+  Processor, an analog video computer, 1971–74
 
 Video synthesis and cameras:
 
