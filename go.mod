@@ -4,21 +4,21 @@ go 1.27.1
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261219105655-f2ce12c1f80f
+	github.com/0magnet/audioprism-go v0.0.1-0.20261220110047-4bb8ceed0f8a
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
-	github.com/0magnet/desk v0.0.3-0.20261219110411-a9e788f8d768
-	github.com/0magnet/desk/panes v0.0.1-0.20261219105931-58e8feb62419
+	github.com/0magnet/desk v0.0.3-0.20261220110823-6f22e0a08647
+	github.com/0magnet/desk/panes v0.0.1-0.20261220110343-47cef23404a5
 	github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261218114424-46bcb742da38
-	github.com/0magnet/progterm v0.0.0-20261219110206-6c021977cc61
+	github.com/0magnet/pisano v0.0.0-20261220110701-7ad7b884027b
+	github.com/0magnet/progterm v0.0.0-20261220110720-20c17f5fd5c6
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261219110410-19fc3ba36a85
-	github.com/0magnet/websh v0.0.1-0.20261219105729-bf21445980a2
-	github.com/0magnet/winbox-go v0.0.1-0.20261219105444-92ceb461527b
-	github.com/0magnet/winbox-go/gio v0.0.0-20261219105444-92ceb461527b
+	github.com/0magnet/tuiwasm v0.0.0-20261220110904-c8ccb25b7564
+	github.com/0magnet/websh v0.0.1-0.20261220110126-2a0faf16a21c
+	github.com/0magnet/winbox-go v0.0.1-0.20261220105825-0c41a09911c2
+	github.com/0magnet/winbox-go/gio v0.0.0-20261220105825-0c41a09911c2
 	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
 	github.com/creack/pty v1.1.24
 	github.com/dop251/goja v0.0.0-20261218234239-9cb56fad7b37
@@ -29,7 +29,7 @@ require (
 	github.com/jezek/xgb v1.3.1
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/quic-go/quic-go v0.66.0
+	github.com/quic-go/quic-go v0.67.0
 	github.com/quic-go/webtransport-go v0.14.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
@@ -52,7 +52,7 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261219110253-06dad1495338 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261220110806-65689fc9a58b // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
