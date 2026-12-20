@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -340,4 +341,33 @@ func (o *Offline) ModelControl() string { return o.r.ModelControl() }
 // FrameTime is the clock time of the frame drawn next, in seconds.
 func (o *Offline) FrameTime() float64 {
 	return float64(o.frame) / float64(o.fps)
+}
+
+// NotesQueue plays notes on the Keys and (channel 10) the Drums, their
+// times in seconds from the start of the frame drawn next, each on the
+// sample it falls on. Unlike NotesPlay it leaves the notes sent before it
+// alone, so a scene can send each frame's own.
+func (o *Offline) NotesQueue(notes []notesched.Note) {
+	s := o.r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, n := range notes {
+		wait := max(int(math.Round(n.Start*sampleRate)), 0)
+		if n.Channel == notesched.DrumChannel {
+			s.drums.hit(n.Key, n.Velocity, wait)
+			continue
+		}
+		s.keys.play(n.Key, min(max(n.Velocity, 1), 127), wait, int(math.Round(n.Dur*sampleRate)))
+	}
+}
+
+// CaptureSpeakersSet has the capture the rack hears carry what its own
+// speakers play as well as what it is fed, sample for sample, as the
+// page's capture of the machine it plays on does: so an audio model draws
+// the Keys the rack plays.
+func (o *Offline) CaptureSpeakersSet(on bool) {
+	s := o.r.sound
+	s.mu.Lock()
+	s.speakersHeard = on
+	s.mu.Unlock()
 }

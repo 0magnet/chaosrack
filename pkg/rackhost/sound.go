@@ -67,8 +67,11 @@ type sound struct {
 	model   modelVoice
 	speaker Speaker
 	tap     func(left, right []float32) // takes what the speakers play as well
-	err     error                       // why the speaker could not play
-	mat     matrix
+	// speakersHeard has the capture carry what the speakers play, as a
+	// machine's capture of its own sound does (Offline.CaptureSpeakersSet).
+	speakersHeard bool
+	err           error // why the speaker could not play
+	mat           matrix
 	// wob is the FVF wobbulator, and listen whether its Listen switch plays
 	// the capture through it into the FX column (modelsw.go).
 	wob    *attractor.Wobbulator
@@ -520,6 +523,11 @@ func (s *sound) render(left, right []float32) {
 			rt += x * s.spk[1][i]
 		}
 		left[j], right[j] = float32(l), float32(rt)
+		if s.speakersHeard {
+			// The capture carries the speakers too (Offline.CaptureSpeakersSet).
+			s.capL[j] += left[j]
+			s.capR[j] += right[j]
+		}
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {
