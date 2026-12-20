@@ -1,10 +1,6 @@
 package scenekit
 
-import (
-	"math"
-
-	"github.com/0magnet/chaosrack/pkg/keysynth"
-)
+import "math"
 
 // KeySlideEventRate is how many pointer events a second a slide is played
 // as: what a browser sends while a pointer moves on a 60 Hz display.
@@ -90,7 +86,7 @@ func (s KeySlide) Notes() []KeyNote {
 			step = -1
 		}
 		crossed := (idx - held) * step
-		per := keysynth.GlideSpan(dt) / float64(crossed)
+		per := keySlideSpan(dt) / float64(crossed)
 		// GlideSpan can outlast the time between events, so a run starts
 		// no sooner than the key the last one landed on.
 		start := max(t, heldAt)
@@ -118,3 +114,8 @@ func KeyNotesDue(notes []KeyNote, in In) []KeyNote {
 	}
 	return out
 }
+
+// keySlideSpan is keysynth.GlideSpan, copied because scenekit carries no
+// other chaosrack package (scenekit.Source). keyslide_test.go checks they
+// agree.
+func keySlideSpan(dt float64) float64 { return min(max(dt, 0.02), 0.15) }

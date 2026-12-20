@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 func TestKeySlideCrossesEveryKeyInOrder(t *testing.T) {
@@ -78,5 +80,14 @@ func TestOutKeysWire(t *testing.T) {
 	want := `{"layers":[{"listen_speakers":true}],"keys":[{"midi":60,"at":0.01,"len":0.1,"layer":1}]}`
 	if string(b) != want {
 		t.Fatalf("got %s\nwant %s", b, want)
+	}
+}
+
+// scenekit carries its own copy of the page's glide span.
+func TestKeySlideSpanIsKeysynths(t *testing.T) {
+	for _, dt := range []float64{-1, 0, 0.01, 0.02, 0.05, 0.15, 0.4} {
+		if a, b := keySlideSpan(dt), keysynth.GlideSpan(dt); a != b {
+			t.Errorf("at %g s scenekit spreads a run over %g s, keysynth over %g", dt, a, b)
+		}
 	}
 }
