@@ -1,11 +1,12 @@
-//go:build wasip1 || tinygo
+//go:build (wasip1 || tinygo) && !scenelinked
 
 package scenekit
 
 // The module's exports, the same ABI as skywire's wasm routing policies:
 // the host allocs room in the module's memory, writes its input there and
 // calls an export with where it is; the answer comes back as ptr | len<<32,
-// or 0 when there is none.
+// or 0 when there is none. The scenelinked tag leaves them out, for a
+// player built with the scene in it (scene.LoadLinked).
 
 import (
 	"encoding/json"

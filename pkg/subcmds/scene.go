@@ -58,6 +58,7 @@ type sceneExportFlags struct {
 	each       float64
 	crossfade  float64
 	transition string
+	bundle     string
 }
 
 // sceneExport are scene export's flags as given.
@@ -67,7 +68,7 @@ var sceneExport sceneExportFlags
 // own in a browser.
 func newSceneExportCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "export SCENE.wasm... -o DIR",
+		Use:   "export SCENE.wasm... -o DIR | export --bundle SCENEDIR -o DIR",
 		Short: "Write a page that plays a scene on its own, with no chaosrack behind it",
 		Long: `export writes a folder that plays a scene full window in a browser, with no
 panel, no chaosrack server and no iframe: index.html, player.wasm (the
@@ -84,8 +85,15 @@ same when the page is opened: ?drive=0.8 turns drive, and each, crossfade and
 transition change the playlist's timing.
 
 The page shows one model at a time, the scene's most visible layer, as the
-chaosrack page does (docs/scenes.md "Standalone pages").`,
-		Args: cobra.MinimumNArgs(1),
+chaosrack page does (docs/scenes.md "Standalone pages").
+
+--bundle compiles a scene's Go source into the player instead, as one
+player.wasm with no scene.wasm beside it: one Go runtime, and nothing
+encoded between the scene and the player each frame. It takes the scene's
+folder and needs Go on PATH, as building the scene does:
+
+  chaosrack scene export --bundle ./scenes/transitions -o transitions`,
+		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f := sceneExport
 			if !cmd.Flags().Changed("crossfade") {
@@ -99,5 +107,6 @@ chaosrack page does (docs/scenes.md "Standalone pages").`,
 	cmd.Flags().Float64Var(&sceneExport.each, "each", 0, "with several scenes, the seconds each plays, fades included (default: its loop, or its track)")
 	cmd.Flags().Float64Var(&sceneExport.crossfade, "crossfade", scene.SetCrossfadeDefault, "with several scenes, the seconds each fades into the next over")
 	cmd.Flags().StringVar(&sceneExport.transition, "transition", "", "with several scenes, how each gives way to the next: dissolve (the default), fade (fade:#rrggbb), zoom (zoom:GROWTH), wipe (wipe:DEGREES), mask (mask:SHAPE[:COUNT]), pixelate, ripple, glitch, slitscan or cut")
+	cmd.Flags().StringVar(&sceneExport.bundle, "bundle", "", "the folder of a scene's Go source, to compile into the player as one wasm (needs Go on PATH)")
 	return cmd
 }

@@ -651,6 +651,15 @@ refused when no scene has it. The page's link sets the same at play time,
 `?each=20&crossfade=4&transition=wipe:90`, and any other key is a
 control, as in `?drive=0.8`.
 
+`--bundle ./scenes/x` compiles the scene's Go source into the player
+instead: one player.wasm and no scene.wasm, so there is one Go runtime and
+nothing is encoded between the scene and the player each frame. It builds
+the scene's package as it stands with an overlay that renames its `main`
+and adds the player's, tagged `scenelinked`, which leaves pkg/scenekit's
+wasip1 exports out (`scene.LoadLinked` calls the scene in process). It
+needs the scene's folder and Go on PATH, and the scene's module must
+require chaosrack. It plays one scene, not a playlist.
+
 The player is the page's scene path without the panel. It links
 pkg/scene, rackhost, linedraw's WebGL and pkg/framegl, the model's
 drawing, and calls the browser only from pkg/sceneplayerweb.

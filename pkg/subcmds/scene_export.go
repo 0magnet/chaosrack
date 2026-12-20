@@ -30,13 +30,30 @@ type sceneExportIndex struct {
 // player.
 const sceneExportPlayerMissing = "this chaosrack binary carries no scene player: run `make sceneplayer` and build chaosrack again (go build .), or use a release binary, which carries one"
 
-// sceneExportWrite writes the page for files to f.out. A crossfade below 0
-// is the default.
+// sceneExportWrite writes the page for files to f.out, or with f.bundle,
+// for the scene whose source is there compiled into the player. A crossfade
+// below 0 is the default.
 func sceneExportWrite(files []string, f sceneExportFlags) error {
 	if f.out == "" {
 		return errors.New("where to? -o DIR")
 	}
-	if !playerassets.Has() {
+	ctx := context.Background()
+	player, wasmExec := playerassets.Wasm, playerassets.WasmExec
+	var bundled *sceneBundle
+	switch {
+	case f.bundle != "":
+		if len(files) > 0 {
+			return errors.New("--bundle plays the one scene it compiles in: give it no SCENE.wasm")
+		}
+		b, err := sceneBundleBuild(ctx, f.bundle)
+		if err != nil {
+			return err
+		}
+		player, wasmExec, bundled = b.player, b.wasmExec, &b
+		files = []string{b.name + ".wasm"}
+	case len(files) == 0:
+		return errors.New("which scene? SCENE.wasm, or --bundle DIR with its source")
+	case !playerassets.Has():
 		return errors.New(sceneExportPlayerMissing)
 	}
 	several := len(files) > 1
@@ -59,13 +76,15 @@ func sceneExportWrite(files []string, f sceneExportFlags) error {
 			return err
 		}
 	}
-	ctx := context.Background()
 	var titles []string
 	wasms := make([][]byte, len(files))
 	taken := make([]bool, len(f.controls))
 	for i, file := range files {
-		wasm, err := os.ReadFile(file) //nolint:gosec // the user's own scene
-		if err != nil {
+		var wasm []byte
+		var err error
+		if bundled != nil {
+			wasm = bundled.scene
+		} else if wasm, err = os.ReadFile(file); err != nil { //nolint:gosec // the user's own scene
 			return err
 		}
 		plan, err := sceneExportPlan(ctx, file, wasm)
@@ -91,6 +110,11 @@ func sceneExportWrite(files []string, f sceneExportFlags) error {
 			title = strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
 		}
 		titles = append(titles, title)
+		if bundled != nil {
+			// Compiled into the player: the name is only the scene's.
+			cfg.Scenes = append(cfg.Scenes, bundled.name)
+			continue
+		}
 		wasms[i] = wasm
 		cfg.Scenes = append(cfg.Scenes, sceneExportName(i, several))
 	}
@@ -113,11 +137,13 @@ func sceneExportWrite(files []string, f sceneExportFlags) error {
 	}
 	write := map[string][]byte{
 		"index.html":   page.Bytes(),
-		"player.wasm":  playerassets.Wasm,
-		"wasm_exec.js": playerassets.WasmExec,
+		"player.wasm":  player,
+		"wasm_exec.js": wasmExec,
 	}
 	for i, w := range wasms {
-		write[cfg.Scenes[i]] = w
+		if w != nil {
+			write[cfg.Scenes[i]] = w
+		}
 	}
 	for _, name := range slices.Sorted(func(yield func(string) bool) {
 		for k := range write {

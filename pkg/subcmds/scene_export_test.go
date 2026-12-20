@@ -185,3 +185,53 @@ func TestSceneExportRefuses(t *testing.T) {
 		}
 	}
 }
+
+// --bundle compiles the scene's source into the player: one player.wasm
+// and no scene beside it, with the scene's own title and controls.
+func TestSceneExportBundlesTheSceneIntoThePlayer(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds the player")
+	}
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("no go to build the player with")
+	}
+	out := filepath.Join(t.TempDir(), "page")
+	if err := exportArgs(t, "--bundle", "../../scenes/transitions", "--control", "slow=1", "-o", out); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"index.html", "player.wasm", "wasm_exec.js"} {
+		if fi, err := os.Stat(filepath.Join(out, f)); err != nil || fi.Size() == 0 {
+			t.Errorf("%s: %v", f, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(out, "scene.wasm")); err == nil {
+		t.Error("a bundled page carries a scene.wasm too")
+	}
+	b, err := os.ReadFile(filepath.Join(out, "player.wasm")) //nolint:gosec // the test's own output
+	if err != nil || !bytes.HasPrefix(b, []byte("\x00asm")) {
+		t.Errorf("player.wasm is not wasm: %v", err)
+	}
+	if _, c := exportConfig(t, out); c.Title != "Transitions" || strings.Join(c.Scenes, ",") != "transitions" || strings.Join(c.Controls, ",") != "slow=1" {
+		t.Errorf("config %+v", c)
+	}
+}
+
+func TestSceneExportBundleRefuses(t *testing.T) {
+	noSource := t.TempDir()
+	for _, c := range []struct {
+		args []string
+		path string
+		want string
+	}{
+		{[]string{"--bundle", noSource, "-o", t.TempDir()}, os.Getenv("PATH"), "no Go source"},
+		{[]string{"--bundle", "../../scenes/transitions", "-o", t.TempDir()}, "", "no go command"},
+		{[]string{"--bundle", "../../scenes/transitions", "x.wasm", "-o", t.TempDir()}, os.Getenv("PATH"), "no SCENE.wasm"},
+		{[]string{"-o", t.TempDir()}, os.Getenv("PATH"), "which scene"},
+	} {
+		t.Setenv("PATH", c.path)
+		err := exportArgs(t, c.args...)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%q: %v, want an error saying %q", c.args, err, c.want)
+		}
+	}
+}

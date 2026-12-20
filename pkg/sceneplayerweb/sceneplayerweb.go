@@ -54,7 +54,17 @@ const (
 const audioOutMax = 48000
 
 // Run plays the page's config on its canvas until ctx ends or a scene fails.
-func Run(ctx context.Context) error {
+func Run(ctx context.Context) error { return run(ctx, sceneLoad) }
+
+// RunLinked is Run for a player built with its scene compiled in (`scene
+// export --bundle`): the config names that scene, and nothing is fetched.
+func RunLinked(ctx context.Context) error {
+	return run(ctx, func(_ context.Context, u string) (scene.Program, error) {
+		return scene.LoadLinked(path.Base(u))
+	})
+}
+
+func run(ctx context.Context, load func(context.Context, string) (scene.Program, error)) error {
 	g := js.Global()
 	canvas := g.Get(canvasGlobal)
 	if !canvas.Truthy() {
@@ -86,7 +96,7 @@ func Run(ctx context.Context) error {
 	}
 	size := canvasFit(canvas, g)
 	p, err := sceneplayer.New(linedraw.NewWebGL(ctxGL), sceneplayer.Options{
-		Playlist: pl, Controls: cfg.Controls, Load: sceneLoad, DecodeTrack: trackDecode,
+		Playlist: pl, Controls: cfg.Controls, Load: load, DecodeTrack: trackDecode,
 		Width: size.X, Height: size.Y,
 	})
 	if err != nil {
