@@ -10,17 +10,22 @@ import (
 // the sound.
 type clock struct {
 	started bool
-	audio   bool
-	since   time.Time // when Start was called
-	pulls   int64     // frames pulled through AudioOut
-	pullAt  time.Time // when they were last pulled
-	last    int64     // the last time heard gave, which it never goes back from
-	peak    float32   // the loudest sample pulled
+	// wanted is whether Start asked for the sound's clock, and audio
+	// whether it keeps time by it now.
+	wanted, audio bool
+	since         time.Time // when Start was called
+	pulls         int64     // frames pulled through AudioOut
+	pullAt        time.Time // when they were last pulled
+	// skew is where the sound's clock took over from the wall's, in
+	// samples, when the first pull came after audioWait.
+	skew int64
+	last int64   // the last time heard gave, which it never goes back from
+	peak float32 // the loudest sample pulled
 }
 
 // start starts the clock at now, kept by the sound pulled with audio.
 func (c *clock) start(now time.Time, audio bool) {
-	c.started, c.audio, c.since = true, audio, now
+	c.started, c.wanted, c.audio, c.since = true, audio, audio, now
 }
 
 // pulled counts n frames pulled at now.
@@ -36,16 +41,23 @@ func (c *clock) heard(now time.Time, rate int) int64 {
 	if !c.started {
 		return 0
 	}
-	if c.audio && c.pulls == 0 && now.Sub(c.since) > audioWait {
+	r := float64(rate)
+	lat := int64(math.Round(outputLatency * r))
+	switch {
+	case c.audio && c.pulls == 0 && now.Sub(c.since) > audioWait:
 		// Nothing plays the sound: keep time by the wall instead.
 		c.audio = false
+	case c.wanted && !c.audio && c.pulls > 0:
+		// The sound started late, as on a page busy loading: keep time by
+		// it again from where the wall clock got to.
+		c.audio = true
+		c.skew = c.last + lat - c.pulls
 	}
-	r := float64(rate)
 	var h int64
 	if c.audio {
-		lat := int64(math.Round(outputLatency * r))
-		h = c.pulls - lat + int64(now.Sub(c.pullAt).Seconds()*r)
-		h = min(h, c.pulls-lat+int64(0.03*r))
+		pulled := c.pulls + c.skew
+		h = pulled - lat + int64(now.Sub(c.pullAt).Seconds()*r)
+		h = min(h, pulled-lat+int64(0.03*r))
 	} else {
 		h = int64(now.Sub(c.since).Seconds() * r)
 	}
@@ -60,7 +72,7 @@ func (c *clock) heard(now time.Time, rate int) int64 {
 func (c *clock) ahead(now time.Time, rate int) int64 {
 	r := float64(rate)
 	if c.audio {
-		return c.pulls + int64(produceAhead*r)
+		return c.pulls + c.skew + int64(produceAhead*r)
 	}
 	return c.heard(now, rate) + int64((produceAhead+outputLatency)*r)
 }

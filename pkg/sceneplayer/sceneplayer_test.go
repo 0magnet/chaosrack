@@ -86,6 +86,35 @@ func TestClockKeepsWallTimeWhenNothingPulls(t *testing.T) {
 	}
 }
 
+func TestClockGoesBackToTheSoundWhenItStartsLate(t *testing.T) {
+	const rate = 1000
+	var c clock
+	t0 := time.Unix(100, 0)
+	c.start(t0, true)
+	late := audioWait + 2*time.Second
+	wall := c.heard(t0.Add(late), rate)
+	if c.audio {
+		t.Fatal("still on the sound's clock with nothing pulled")
+	}
+	c.pulled(10, t0.Add(late+5*time.Millisecond))
+	h := c.heard(t0.Add(late+5*time.Millisecond), rate)
+	if !c.audio {
+		t.Fatal("a pull came and the clock stayed on the wall")
+	}
+	// It carries on from the wall's time, neither back nor ahead.
+	if h < wall || h > wall+int64(0.03*rate) {
+		t.Errorf("heard %d after the wall's %d", h, wall)
+	}
+	// Then it follows the sound pulled.
+	c.pulled(rate, t0.Add(late+time.Second))
+	if h2 := c.heard(t0.Add(late+time.Second), rate); h2-h < rate-20 || h2-h > rate+20 {
+		t.Errorf("a second pulled moved it %d", h2-h)
+	}
+	if a := c.ahead(t0.Add(late+time.Second), rate); a < c.last {
+		t.Errorf("made up to %d, behind what is heard, %d", a, c.last)
+	}
+}
+
 // fakeScene is a scene for the player: a loop with its own sound that
 // changes model halfway through, as a transition asks.
 type fakeScene struct {

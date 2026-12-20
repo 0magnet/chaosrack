@@ -369,8 +369,8 @@ func sceneTitle(c *scene.Conductor) string {
 }
 
 // Start begins the sound and the picture. With audio the clock is the
-// sound pulled through AudioOut; without, or when nothing pulls it for a
-// while, the wall clock.
+// sound pulled through AudioOut; without, or while nothing pulls it after a
+// wait, the wall clock.
 func (p *Player) Start(audio bool) {
 	p.mu.Lock()
 	if !p.started {
