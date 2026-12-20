@@ -30,6 +30,44 @@ type sceneExportIndex struct {
 // player.
 const sceneExportPlayerMissing = "this chaosrack binary carries no scene player: run `make sceneplayer` and build chaosrack again (go build .), or use a release binary, which carries one"
 
+// sceneExportTinyMissing is what scene export --tinygo says in a binary
+// built without the TinyGo build of the player.
+const sceneExportTinyMissing = "this chaosrack binary carries no TinyGo scene player: run `make tinysceneplayer` (needs TinyGo) and build chaosrack again, use a release binary, or leave --tinygo off"
+
+// sceneExportPlayerChosen is the player scene export writes, and with
+// --bundle the build that holds the scene.
+type sceneExportPlayerChosen struct {
+	player, wasmExec []byte
+	bundled          *sceneBundle
+}
+
+// sceneExportPlayer is the player f asks for: Go's, TinyGo's with
+// --tinygo, or one built with the scene in it with --bundle.
+func sceneExportPlayer(ctx context.Context, files []string, f sceneExportFlags) (sceneExportPlayerChosen, error) {
+	switch {
+	case f.bundle != "" && f.tinygo:
+		return sceneExportPlayerChosen{}, errors.New("--bundle builds the player with Go: leave --tinygo off, or export the scene's .wasm with --tinygo")
+	case f.bundle != "":
+		if len(files) > 0 {
+			return sceneExportPlayerChosen{}, errors.New("--bundle plays the one scene it compiles in: give it no SCENE.wasm")
+		}
+		b, err := sceneBundleBuild(ctx, f.bundle)
+		if err != nil {
+			return sceneExportPlayerChosen{}, err
+		}
+		return sceneExportPlayerChosen{b.player, b.wasmExec, &b}, nil
+	case len(files) == 0:
+		return sceneExportPlayerChosen{}, errors.New("which scene? SCENE.wasm, or --bundle DIR with its source")
+	case f.tinygo && !playerassets.TinyHas():
+		return sceneExportPlayerChosen{}, errors.New(sceneExportTinyMissing)
+	case f.tinygo:
+		return sceneExportPlayerChosen{player: playerassets.TinyWasm, wasmExec: playerassets.TinyWasmExec}, nil
+	case !playerassets.Has():
+		return sceneExportPlayerChosen{}, errors.New(sceneExportPlayerMissing)
+	}
+	return sceneExportPlayerChosen{player: playerassets.Wasm, wasmExec: playerassets.WasmExec}, nil
+}
+
 // sceneExportWrite writes the page for files to f.out, or with f.bundle,
 // for the scene whose source is there compiled into the player. A crossfade
 // below 0 is the default.
@@ -38,23 +76,13 @@ func sceneExportWrite(files []string, f sceneExportFlags) error {
 		return errors.New("where to? -o DIR")
 	}
 	ctx := context.Background()
-	player, wasmExec := playerassets.Wasm, playerassets.WasmExec
-	var bundled *sceneBundle
-	switch {
-	case f.bundle != "":
-		if len(files) > 0 {
-			return errors.New("--bundle plays the one scene it compiles in: give it no SCENE.wasm")
-		}
-		b, err := sceneBundleBuild(ctx, f.bundle)
-		if err != nil {
-			return err
-		}
-		player, wasmExec, bundled = b.player, b.wasmExec, &b
-		files = []string{b.name + ".wasm"}
-	case len(files) == 0:
-		return errors.New("which scene? SCENE.wasm, or --bundle DIR with its source")
-	case !playerassets.Has():
-		return errors.New(sceneExportPlayerMissing)
+	pl, err := sceneExportPlayer(ctx, files, f)
+	if err != nil {
+		return err
+	}
+	player, wasmExec, bundled := pl.player, pl.wasmExec, pl.bundled
+	if bundled != nil {
+		files = []string{bundled.name + ".wasm"}
 	}
 	several := len(files) > 1
 	if !several && (f.each != 0 || f.crossfade >= 0 || f.transition != "") {

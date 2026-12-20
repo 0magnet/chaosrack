@@ -135,6 +135,27 @@ func TestSceneExportWritesAPage(t *testing.T) {
 	}
 }
 
+func TestSceneExportWritesTheTinyGoPlayer(t *testing.T) {
+	exportPlayerFake(t)
+	wasm, exec := playerassets.TinyWasm, playerassets.TinyWasmExec
+	t.Cleanup(func() { playerassets.TinyWasm, playerassets.TinyWasmExec = wasm, exec })
+	playerassets.TinyWasm, playerassets.TinyWasmExec = nil, nil
+	if err := exportArgs(t, "loop.wasm", "--tinygo", "-o", t.TempDir()); err == nil || !strings.Contains(err.Error(), "make tinysceneplayer") {
+		t.Errorf("no TinyGo player: %v", err)
+	}
+	playerassets.TinyWasm, playerassets.TinyWasmExec = []byte("\x00asm tiny"), []byte("// tinygo wasm_exec")
+	scenes := exportScenesBuilt(t)
+	out := filepath.Join(t.TempDir(), "page")
+	if err := exportArgs(t, scenes["transitions"], "--tinygo", "-o", out); err != nil {
+		t.Fatal(err)
+	}
+	for f, want := range map[string]string{"player.wasm": "\x00asm tiny", "wasm_exec.js": "// tinygo wasm_exec"} {
+		if b, err := os.ReadFile(filepath.Join(out, f)); err != nil || string(b) != want { //nolint:gosec // the test's own output
+			t.Errorf("%s: %q, %v", f, b, err)
+		}
+	}
+}
+
 func TestSceneExportWritesAPlaylist(t *testing.T) {
 	exportPlayerFake(t)
 	scenes := exportScenesBuilt(t)
@@ -227,6 +248,7 @@ func TestSceneExportBundleRefuses(t *testing.T) {
 		{[]string{"--bundle", "../../scenes/transitions", "-o", t.TempDir()}, "", "no go command"},
 		{[]string{"--bundle", "../../scenes/transitions", "x.wasm", "-o", t.TempDir()}, os.Getenv("PATH"), "no SCENE.wasm"},
 		{[]string{"-o", t.TempDir()}, os.Getenv("PATH"), "which scene"},
+		{[]string{"--bundle", "../../scenes/transitions", "--tinygo", "-o", t.TempDir()}, os.Getenv("PATH"), "builds the player with Go"},
 	} {
 		t.Setenv("PATH", c.path)
 		err := exportArgs(t, c.args...)

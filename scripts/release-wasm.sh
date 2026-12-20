@@ -10,3 +10,4 @@ rm wasm.tar.gz
 # scene export writes the standalone scene player from the binary, so a
 # release without it would fail there instead of here.
 test -s assets/sceneplayer/player.wasm || { echo "release-wasm: the bundle has no scene player" >&2; exit 1; }
+test -s assets/sceneplayer/player-tiny.wasm || { echo "release-wasm: the bundle has no TinyGo scene player" >&2; exit 1; }

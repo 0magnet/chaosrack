@@ -59,6 +59,7 @@ type sceneExportFlags struct {
 	crossfade  float64
 	transition string
 	bundle     string
+	tinygo     bool
 }
 
 // sceneExport are scene export's flags as given.
@@ -92,7 +93,10 @@ player.wasm with no scene.wasm beside it: one Go runtime, and nothing
 encoded between the scene and the player each frame. It takes the scene's
 folder and needs Go on PATH, as building the scene does:
 
-  chaosrack scene export --bundle ./scenes/transitions -o transitions`,
+  chaosrack scene export --bundle ./scenes/transitions -o transitions
+
+--tinygo writes the player TinyGo built instead of Go's: about half the
+download, with the same scene and page.`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f := sceneExport
@@ -108,5 +112,6 @@ folder and needs Go on PATH, as building the scene does:
 	cmd.Flags().Float64Var(&sceneExport.crossfade, "crossfade", scene.SetCrossfadeDefault, "with several scenes, the seconds each fades into the next over")
 	cmd.Flags().StringVar(&sceneExport.transition, "transition", "", "with several scenes, how each gives way to the next: dissolve (the default), fade (fade:#rrggbb), zoom (zoom:GROWTH), wipe (wipe:DEGREES), mask (mask:SHAPE[:COUNT]), pixelate, ripple, glitch, slitscan or cut")
 	cmd.Flags().StringVar(&sceneExport.bundle, "bundle", "", "the folder of a scene's Go source, to compile into the player as one wasm (needs Go on PATH)")
+	cmd.Flags().BoolVar(&sceneExport.tinygo, "tinygo", false, "write the player TinyGo built, smaller than Go's (make tinysceneplayer, or a release binary)")
 	return cmd
 }

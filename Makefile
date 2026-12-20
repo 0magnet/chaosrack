@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -379,7 +379,16 @@ sceneplayer: ## Rebuild the standalone scene player scene export writes (assets/
 	@cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/sceneplayer/wasm_exec.js
 	@ls -l assets/sceneplayer/player.wasm
 
-wasms: wasm tinywasm metersworker sceneplayer ## Rebuild every embedded wasm binary
+tinysceneplayer: ## Rebuild the TinyGo scene player scene export --tinygo writes (assets/sceneplayer/player-tiny.wasm)
+	@# The same player as sceneplayer, built with TinyGo at -opt=2 as tinywasm
+	@# is: about half the size, built in 3.5 minutes on mainframe.
+	@command -v tinygo >/dev/null || { echo "tinygo not installed"; exit 1; }
+	GOTOOLCHAIN=$$(sh scripts/tinygo-toolchain.sh) tinygo build -o assets/sceneplayer/player-tiny.wasm -target wasm -no-debug -opt=2 -tags canvasonly,sceneplayer ./cmd/chaosrack-player
+	@cp "$$(tinygo env TINYGOROOT)/targets/wasm_exec.js" assets/sceneplayer/tinygo_wasm_exec.js
+	@sh scripts/fix-sleepticks.sh assets/sceneplayer/tinygo_wasm_exec.js
+	@ls -l assets/sceneplayer/player-tiny.wasm
+
+wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
 catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this

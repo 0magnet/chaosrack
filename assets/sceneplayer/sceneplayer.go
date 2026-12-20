@@ -30,3 +30,14 @@ var WasmExec = read("wasm_exec.js")
 
 // Has reports whether the player's build is in this binary.
 func Has() bool { return len(Wasm) > 0 && len(WasmExec) > 0 }
+
+// TinyWasm is the player built with TinyGo (`make tinysceneplayer`), or
+// empty in a binary built without one, and TinyWasmExec the wasm_exec.js it
+// runs with.
+var (
+	TinyWasm     = read("player-tiny.wasm")
+	TinyWasmExec = read("tinygo_wasm_exec.js")
+)
+
+// TinyHas reports whether the TinyGo build of the player is in this binary.
+func TinyHas() bool { return len(TinyWasm) > 0 && len(TinyWasmExec) > 0 }

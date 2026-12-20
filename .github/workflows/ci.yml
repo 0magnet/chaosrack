@@ -151,6 +151,7 @@ jobs:
       # it by hand and the artifact went stale twice.
       #
       - run: make tinywasm
+      - run: make tinysceneplayer
       - name: publish the builds
         # As assets of the rolling "wasm" release, where they were commits on
         # main: 57 MB a push, 1.2 GB of history in seven weeks, and a push
@@ -170,7 +171,8 @@ jobs:
             gowasm/chaosrack.wasm gowasm/wasm_exec.js gowasm/built-from.txt \
             tinywasm/chaosrack-tiny.wasm tinywasm/tinygo_wasm_exec.js tinywasm/built-from.txt \
             metersworker/meters.wasm metersworker/worker.js \
-            sceneplayer/player.wasm sceneplayer/wasm_exec.js
+            sceneplayer/player.wasm sceneplayer/wasm_exec.js \
+            sceneplayer/player-tiny.wasm sceneplayer/tinygo_wasm_exec.js
           mine="chaosrack-wasm-${GITHUB_SHA::12}.tar.gz"
           cp chaosrack-wasm.tar.gz "$mine"
           gh release view wasm >/dev/null 2>&1 || gh release create wasm --prerelease \
