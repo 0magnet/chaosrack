@@ -15,6 +15,10 @@ type Params struct {
 	Nse, Tone, Ndec                        float64 // NOISE
 	Brgt, Dark, Fdec, Reso                 float64 // FILTER
 	Atk, Dec, Ktrk, Sus, Rel               float64 // AMP
+	// Restrike is what a key struck again while it sounds does (RestrikeMode),
+	// and Phas the stack mode's phase, in degrees.
+	Restrike string
+	Phas     float64
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -69,6 +73,8 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Sus
 	case "syn-rel":
 		return &p.Rel
+	case "syn-phas":
+		return &p.Phas
 	}
 	return nil
 }
