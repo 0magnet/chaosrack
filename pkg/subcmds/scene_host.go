@@ -64,7 +64,7 @@ func decodeTrack(b []byte) (l, r []float32, err error) {
 
 // renderSceneFile draws the scene --scene names.
 func renderSceneFile(cmd *cobra.Command) error {
-	for _, f := range []string{"model", "set", "mod", "angle", "engine"} {
+	for _, f := range []string{"model", "mod", "angle", "engine"} {
 		if cmd.Flags().Changed(f) {
 			return fmt.Errorf("--%s is the scene's to say, not a flag's, with --scene", f)
 		}
@@ -82,6 +82,10 @@ func renderSceneFile(cmd *cobra.Command) error {
 		}
 	}
 	frames := rackLength(cmd, live, len(l))
+	sets, err := sceneRackSets()
+	if err != nil {
+		return err
+	}
 	ctx := context.Background()
 	if len(renderScenes) > 1 {
 		return renderSceneSet(ctx, live, frames, l, r)
@@ -93,7 +97,7 @@ func renderSceneFile(cmd *cobra.Command) error {
 	defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
 	p, err := scene.NewPlayer(ctx, mod, scene.Options{
 		FPS: renderFPS, Width: renderW, Height: renderH,
-		Seconds: float64(frames) / float64(renderFPS), Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint,
+		Seconds: float64(frames) / float64(renderFPS), Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint, RackSet: sets,
 	})
 	if err != nil {
 		return err
@@ -170,6 +174,10 @@ type sceneFrames interface {
 // the next. Given a length, by --duration, a signal or --audio, the set
 // plays round as long as that; otherwise it plays once through.
 func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) error {
+	sets, err := sceneRackSets()
+	if err != nil {
+		return err
+	}
 	if renderKeys != "" {
 		return errors.New("--keys moves one scene's controls, not a set's")
 	}
@@ -188,7 +196,7 @@ func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) 
 		defer mod.Close(ctx) //nolint:errcheck // the render's own error is the one reported
 		p, err := scene.NewPlayer(ctx, mod, scene.Options{
 			FPS: renderFPS, Width: renderW, Height: renderH,
-			Seconds: float64(frames) / fps, Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint,
+			Seconds: float64(frames) / fps, Live: live, DecodeTrack: decodeTrack, ShaderPaint: renderShaderPaint, RackSet: sets,
 		})
 		if err != nil {
 			return err
@@ -462,4 +470,18 @@ func setSceneKeys(p *scene.Player, file string) error {
 		return fmt.Errorf("--keys %s: %w", file, err)
 	}
 	return p.SetSheet(&sh)
+}
+
+// sceneRackSets are --set's id=value pairs, which turn every layer's rack
+// before the scene turns anything.
+func sceneRackSets() ([][2]string, error) {
+	out := make([][2]string, 0, len(renderSet))
+	for _, s := range renderSet {
+		id, val, ok := strings.Cut(s, "=")
+		if !ok {
+			return nil, fmt.Errorf("--set %q is not id=value", s)
+		}
+		out = append(out, [2]string{strings.TrimSpace(id), val})
+	}
+	return out, nil
 }

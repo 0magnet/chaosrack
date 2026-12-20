@@ -46,6 +46,10 @@ type Options struct {
 	// ShaderPaint, where set, gives each rack a painter for its Shader
 	// model on a GPU with no window (Offline.ShaderPaintSet), or nil.
 	ShaderPaint func() func(s *sceneframe.Shader, w, h int) (*image.RGBA, error)
+	// RackSet turns each layer's rack, as id and value, when it is made and
+	// before the scene turns anything: render's --set. What the scene sets
+	// wins.
+	RackSet [][2]string
 }
 
 // Conductor runs a scene: it keeps its time and its controls, hears its

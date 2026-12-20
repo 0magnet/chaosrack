@@ -242,6 +242,52 @@ leaves out keeps what it had, so a scene names only what moves.
   GPU, in the page, and `render` leaves them out; docs/shaders.md has the
   format. `scenes/glowfield` puts one behind Lorenz.
 
+## Playing the Keys
+
+`Out.Keys` plays notes on the Keys, the rack's own synthesizer, which the
+page's keyboard plays. Each `KeyNote` is a key (`Midi`), how hard
+(`Vel`, 127 when 0), when it starts in seconds from the start of the
+frame it is sent with (`At`), how long it is held (`Len`) and which
+layer's rack plays it (`Layer`). render plays each on the sample it
+falls on, through the same voices as the native rack.
+
+A layer sets its rack's synth like any other control: `Set` takes
+`syn-preset` and each `syn-*` knob and `keys-lvl`. A preset turns every
+knob, so set it before the knobs it should not override.
+
+`ListenSpeakers` on a layer has its rack hear its own speakers as well as
+the sound named by `Listen`, as the page's rack hears the machine it
+plays on. An audio model, Takens or the XY, then draws the Keys. Unlike
+the other fields of a layer it is read every frame, and false is off.
+
+`scenekit.KeySlide` is a hand dragged along the keyboard, a glissando.
+Its notes are the ones a drag across the page's keyboard sounds: the keys
+crossed since the last pointer event are short notes spread over
+`keysynth.GlideSpan`, and the key landed on is held until the pointer
+leaves it. `White` crosses only the white keys. `KeyNotesDue` hands a
+frame the notes that start in it.
+
+```go
+var notes = scenekit.KeySlide{From: 48, To: 72, Seconds: 1.5, Curve: scenekit.CurveLinear, White: true}.Notes()
+
+func frame(in scenekit.In) scenekit.Out {
+	return scenekit.Out{
+		Layers: []scenekit.Layer{{Model: "takens", Set: map[string]any{"syn-preset": "epiano"}, ListenSpeakers: true}},
+		Keys:   scenekit.KeyNotesDue(notes, in),
+	}
+}
+```
+
+`render --set` turns every layer's rack before the scene turns anything,
+so a scene can be drawn with a tab's settings:
+
+```
+chaosrack render --scene loop.wasm --set takens-tau=72 --set gradient-colors=4 -o loop.mp4
+```
+
+The page and the standalone player do not play `Out.Keys` yet, and do
+not take `ListenSpeakers`. Render the scene to hear them.
+
 ## Effects
 
 `Out.FX` works on the whole frame once every layer is laid down, in this

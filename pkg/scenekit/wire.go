@@ -191,6 +191,26 @@ type Out struct {
 	// Transition is how the picture goes when the shown layer's model
 	// changes, or its Cue does. Nil is a cut. A host from before it cuts.
 	Transition *Transition `json:"transition,omitempty"`
+	// Keys are notes the racks' Keys play, the synthesizer the keyboard
+	// plays, each starting in this frame. A host from before them plays
+	// none.
+	Keys []KeyNote `json:"keys,omitempty"`
+}
+
+// KeyNote is one note on a rack's Keys, as a key pressed and let go.
+type KeyNote struct {
+	// Midi is the key, 60 being middle C.
+	Midi int `json:"midi"`
+	// Vel is how hard it is struck, 1 to 127, 127 when 0.
+	Vel int `json:"vel,omitempty"`
+	// At is when it starts, in seconds from the start of the frame it is
+	// sent with: 0 up to In.DT. KeyNotesDue makes it so.
+	At float64 `json:"at,omitempty"`
+	// Len is how long the key is held, in seconds. The note's release
+	// sounds after it.
+	Len float64 `json:"len"`
+	// Layer is the layer whose rack plays it, 0 for the bottom one.
+	Layer int `json:"layer,omitempty"`
 }
 
 // Transition is how one picture gives way to the next. It is read on the
@@ -381,6 +401,11 @@ type Layer struct {
 	// Mask shows the layer only where the mask is lit, so layers with
 	// masks that fit together share the screen. Nil shows all of it.
 	Mask *Mask `json:"mask,omitempty"`
+	// ListenSpeakers has the layer's rack hear its own speakers as well as
+	// Listen's sound, as the page's rack hears the machine it plays on: so
+	// its audio models draw the Keys it plays. Unlike the fields above it is
+	// read each frame, false being off.
+	ListenSpeakers bool `json:"listen_speakers,omitempty"`
 }
 
 // Blends a layer may name.

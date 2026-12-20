@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 	"github.com/0magnet/chaosrack/pkg/scenemask"
@@ -56,6 +57,9 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 	// Every layer is drawn on black, which add and screen need; the scene's
 	// background goes under them all as they are laid down.
 	probe.SetBackground(color.RGBA{A: 255})
+	if err := rackSet(probe, opt.RackSet); err != nil {
+		return nil, err
+	}
 	p.layers = []*layer{{o: probe, set: map[string]string{}, routes: map[string]string{}}}
 	if p.Conductor, err = NewConductor(ctx, mod, opt, probe.SampleRate(), p.models); err != nil {
 		return nil, err
@@ -133,6 +137,8 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		if !ok {
 			return fail(fmt.Errorf("listens to %q, which is not one of the scene's sounds %v", listen, p.Sounds()))
 		}
+		lr.o.CaptureSpeakersSet(ly.ListenSpeakers)
+		lr.o.NotesQueue(layerNotes(m.Out.Keys, i))
 		img, spl, spr, err := lr.o.Frame(w, h, s[0], s[1])
 		if err != nil && img == nil {
 			return fail(err)
@@ -168,6 +174,32 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 	return px, sl, sr, nil
 }
 
+// layerNotes are the notes of keys that layer i's rack plays.
+func layerNotes(keys []scenekit.KeyNote, i int) []notesched.Note {
+	var out []notesched.Note
+	for _, k := range keys {
+		if k.Layer != i || k.Midi < 0 || k.Midi > 127 {
+			continue
+		}
+		vel := k.Vel
+		if vel <= 0 {
+			vel = 127
+		}
+		out = append(out, notesched.Note{Start: max(k.At, 0), Dur: max(k.Len, 0), Key: k.Midi, Velocity: min(vel, 127)})
+	}
+	return out
+}
+
+// rackSet turns o's controls as sets says, id and value.
+func rackSet(o *rackhost.Offline, sets [][2]string) error {
+	for _, s := range sets {
+		if err := o.Set(s[0], s[1]); err != nil {
+			return fmt.Errorf("--set: %w", err)
+		}
+	}
+	return nil
+}
+
 // layer is layer i's rack, made when a scene first draws that many.
 func (p *Player) layer(i int) (*layer, error) {
 	for len(p.layers) <= i {
@@ -176,6 +208,9 @@ func (p *Player) layer(i int) (*layer, error) {
 			return nil, err
 		}
 		p.shaderPaintSet(o)
+		if err := rackSet(o, p.opt.RackSet); err != nil {
+			return nil, err
+		}
 		// A new layer joins on the frame the others are on.
 		for range p.frame {
 			if _, _, _, err := o.Frame(1, 1, nil, nil); err != nil {
