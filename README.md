@@ -3271,7 +3271,7 @@ keyframes a scene's controls against its music, for `render --keys`.
 scene, or a playlist of them, full window with its sound and no panel,
 from any static file server with no chaosrack behind it.
 [docs/scenes.md](docs/scenes.md) tells how to write one, and `scenes/` holds
-fourteen examples, among them `first-light` and `parameter-space`, two
+fifteen examples, among them `first-light` and `parameter-space`, two
 loops with their own music.
 
 The **Shader** model draws a full-screen GLSL fragment shader on the GPU,

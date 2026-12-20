@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Fourteen examples are in `scenes/`, among them these.
+Fifteen examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -56,6 +56,10 @@ Fourteen examples are in `scenes/`, among them these.
   glitch and slit scan. It ends on three split screens: blinds of Lorenz
   and Thomas, an iris of Clifford inside Halvorsen, and noise between
   Dadras and Aizawa.
+- `keyslides` slides a hand along the rack's Keys through every synth
+  preset, two octaves at 4, 8, 16 and 32 keys a second and a chromatic
+  flurry at 48, while Takens draws the rack's own sound. It is 99 seconds
+  and not a loop, so give it `--duration 99`.
 
 ## Writing one
 
