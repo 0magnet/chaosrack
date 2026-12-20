@@ -4,13 +4,14 @@
 
 <!-- key: synth-synth -->
 Synth — the sound the keyboard plays.
-PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud.
+PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does.
 Where it is heard is the Mixer's: its KY column.
 
 ### Preset
 
 <!-- key: syn-preset -->
 Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.
+RSTK and PHAS are how the keys are played rather than the instrument, and stay as they are.
 
 - <!-- key: syn-preset=piano --> piano — a struck string: slightly sharp overtones fading at their own rates, two strings beating in unison, and a hammer
 - <!-- key: syn-preset=epiano --> electric piano — a tine piano by FM: a bark at the attack fading into a nearly pure tone
@@ -26,6 +27,24 @@ Preset — sets every knob on the bay to an instrument; turn any of them after t
 
 <!-- key: keys-lvl -->
 Level — how loud the keyboard plays (0–100).
+
+### Restrike
+
+<!-- key: syn-rstk -->
+Restrike — what a key struck again while its last note still sounds does.
+
+- <!-- key: syn-rstk=piano --> piano — strikes the sounding note again, as a hammer strikes a string that is still ringing: the same sound however fast or slow the key is tapped
+- <!-- key: syn-rstk=stack --> stack — starts a second note over the ringing one, its fundamental PHAS degrees from the old one's
+- <!-- key: syn-rstk=random --> random — starts a second note over the ringing one wherever the strike lands, so the timbre changes from strike to strike
+- <!-- key: syn-rstk=cut --> cut — fades the ringing note in 5 ms and starts a fresh one, a synthesizer's retrigger
+
+### A key struck again
+
+A key struck again while its last note still rings used to start a second note over the first, its oscillators from phase zero.
+The two copies add with a phase of the time between the strikes times each partial's frequency.
+The string's partials are not quite harmonic, so each lands at a different phase: some reinforce and some cancel.
+A tenth of a millisecond, at middle C half a period, is enough to make the strike 70% louder or not and change which partials it has, so the timbre changed from strike to strike at random, and more when the computer was busy.
+RSTK piano, the default, strikes the note that is sounding instead, as a piano does; stack makes the effect a sound to dial with PHAS; random keeps the old surprise.
 
 ## String
 
@@ -172,7 +191,7 @@ Resonance — the filter's peak at its cutoff.
 
 <!-- key: synth-amp -->
 Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC (at C3), which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass;
-REL is how long letting go takes.
+REL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.
 
 ### Attack
 
@@ -198,3 +217,8 @@ Sustain — the level held while the key is down: 0 dies away like a string, 1 h
 
 <!-- key: syn-rel -->
 Release — how long the note takes to stop once let go, in seconds.
+
+### Phase
+
+<!-- key: syn-phas -->
+Phase — in RSTK stack, where a key struck again starts against the note still ringing, in degrees of its fundamental: 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.

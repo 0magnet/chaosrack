@@ -56,6 +56,9 @@ var synthModules = []synthModule{
 			opts: synthPresetOpts()}, // applied by applySynthPreset, which reads this table
 		synthKnob{id: "keys-lvl", label: "lvl", min: 0, max: 100, step: 1, def: 80, key: "kl",
 			help: doc("keys-lvl")},
+		synthSelect{id: "syn-rstk", label: "rstk", def: keysynth.RestrikePiano, key: "yrs",
+			help: doc("syn-rstk"), opts: synthRestrikeOpts(),
+			apply: func(v string) { synth.Restrike = v }},
 	}},
 	{"String", doc("synth-string"), []any{
 		synthKnob{id: "syn-str", label: "str", min: 0, max: 1, step: 0.01, def: 1, key: "ys", help: doc("syn-str")},
@@ -100,6 +103,7 @@ var synthModules = []synthModule{
 		synthKnob{id: "syn-ktrk", label: "ktrk", min: 0, max: 2, step: 0.05, def: 1, key: "yj", help: doc("syn-ktrk")},
 		synthKnob{id: "syn-sus", label: "sus", min: 0, max: 1, step: 0.01, def: 0, key: "yl", help: doc("syn-sus")},
 		synthKnob{id: "syn-rel", label: "rel", min: 0.01, max: 3, step: 0.01, def: 0.25, key: "ym", help: doc("syn-rel")},
+		synthKnob{id: "syn-phas", label: "phas", min: 0, max: 360, step: 1, def: 0, key: "yph", help: doc("syn-phas")},
 	}},
 }
 
@@ -113,7 +117,7 @@ func applySynthPreset(name string) {
 	for _, m := range synthModules {
 		for _, c := range m.cells {
 			kn, ok := c.(synthKnob)
-			if !ok || synth.Field(kn.id) == nil {
+			if !ok || synth.Field(kn.id) == nil || !keysynth.PresetSets(kn.id) {
 				continue
 			}
 			v, ok := p.Set[kn.id]
@@ -272,6 +276,9 @@ func synthSelectCell(row js.Value, s synthSelect) {
 	if s.id == "syn-shape" {
 		synth.Shape = s.def
 	}
+	if s.id == "syn-rstk" {
+		synth.Restrike = s.def
+	}
 	apply := s.apply
 	if s.id == "syn-preset" {
 		apply = applySynthPreset
@@ -280,4 +287,13 @@ func synthSelectCell(row js.Value, s synthSelect) {
 		ID: s.id, Label: s.label, IsSelect: true, SelectDef: s.def, PermaKey: s.key,
 		ResetID: "rst-" + s.id, SelectApply: apply,
 	})
+}
+
+// synthRestrikeOpts is the restrike selector's positions.
+func synthRestrikeOpts() []synthOpt {
+	out := make([]synthOpt, len(keysynth.RestrikeModes))
+	for i, m := range keysynth.RestrikeModes {
+		out[i] = synthOpt{m, m, doc("syn-rstk=" + m)}
+	}
+	return out
 }

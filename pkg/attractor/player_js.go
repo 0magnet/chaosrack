@@ -273,8 +273,7 @@ func (k *keyboard) playNote(midi, vel int, t0, dur float64) *keyVoice {
 	if !ctx.Truthy() || midi < keysynth.RangeLow || midi > keysynth.RangeHigh {
 		return nil
 	}
-	v := k.startVoice(ctx, midi, t0)
-	v.g.Get("gain").Call("setValueAtTime", keysynth.VelocityGain(vel), t0)
+	v := k.strike(ctx, midi, t0, keysynth.VelocityGain(vel))
 	v.release(t0+dur, false)
 	k.timedAdd(midi, t0, dur)
 	if el, ok := k.keyEls[midi]; ok {

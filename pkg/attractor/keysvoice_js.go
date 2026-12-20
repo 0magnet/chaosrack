@@ -46,11 +46,27 @@ type keyVoice struct {
 	// on the audio clock: what admit steals by.
 	released bool
 	end      float64
-	// start is when it starts on the audio clock, and midi its note.
+	// start is when its oscillators start on the audio clock, and midi its
+	// note.
 	start float64
 	midi  int
 	// cost is how many sources it runs, what keysSourcesMost counts.
 	cost int
+	// What a strike again needs (restrike): every envelope it runs with the
+	// param it drives, its attack, its filter, and its output's level and
+	// when it was let go.
+	layers []keyLayer
+	atk    float64
+	lp     js.Value
+	level  float64
+	relAt  float64
+}
+
+// keyLayer is one param a note runs an envelope on: a layer's gain, the FM
+// index or the filter's cutoff.
+type keyLayer struct {
+	p   js.Value
+	env keysynth.Envelope
 }
 
 // release lets the note go at audio time t: its output falls away over rel,
@@ -62,26 +78,106 @@ func (v *keyVoice) release(t float64, now bool) {
 		g.Call("setValueAtTime", g.Get("value"), t)
 	}
 	g.Call("setTargetAtTime", 0, t, v.rel/4)
-	v.released, v.end = true, t+v.rel+0.05
+	v.released, v.end, v.relAt = true, t+v.rel+0.05, t
 	for _, s := range v.srcs {
 		s.Call("stop", t+v.rel+0.05)
 	}
 }
 
-// envelope gives gain param p the amp envelope at time t0: up to peak over
-// atk, then towards peak·sus with time constant tau.
-func envelope(p js.Value, peak, atk, sus, tau, t0 float64) {
-	p.Call("setValueAtTime", 0, t0)
-	p.Call("linearRampToValueAtTime", peak, t0+atk)
-	p.Call("setTargetAtTime", peak*sus, t0+atk, tau)
+// envelopeSchedule gives param p envelope e from e.At on, dropping what was
+// scheduled from then.
+func envelopeSchedule(p js.Value, e keysynth.Envelope) {
+	p.Call("cancelScheduledValues", e.At)
+	p.Call("setValueAtTime", e.From, e.At)
+	if e.Atk > 0 {
+		p.Call("linearRampToValueAtTime", e.Peak, e.At+e.Atk)
+	} else if e.Peak != e.From {
+		p.Call("setValueAtTime", e.Peak, e.At)
+	}
+	p.Call("setTargetAtTime", e.Peak*e.Sus, e.At+e.Atk, e.Tau)
 }
 
-// startVoice starts one note at audio time t0, as the Synth bay is set.
-func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
+// layer runs envelope e on param p, and keeps it for a strike again.
+func (v *keyVoice) layer(p js.Value, e keysynth.Envelope) {
+	envelopeSchedule(p, e)
+	v.layers = append(v.layers, keyLayer{p, e})
+}
+
+// keysRestrikeHold is how far off a note struck again puts its sources'
+// stop, which only the next release brings back: Web Audio has no way to
+// take a stop back, and the last one given is the one that counts.
+const keysRestrikeHold = 1e6
+
+// strike sounds midi at audio time t0 at level, as the Synth bay's RSTK
+// says when the key's last note still sounds (keysynth.RestrikeMode), and
+// answers the voice that sounds it.
+func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
+	now := ctx.Get("currentTime").Float()
+	old := ringingVoice(midi, t0, now)
+	if old == nil {
+		return k.startVoice(ctx, midi, t0, level)
+	}
+	switch synth.RestrikeMode() {
+	case keysynth.RestrikePiano:
+		k.restrike(ctx, old, t0, level)
+		return old
+	case keysynth.RestrikeStack:
+		t0 = keysynth.RestrikeStackStart(old.start, keysynth.Hz(midi), synth.Phas, t0)
+	case keysynth.RestrikeCut:
+		old.steal(max(t0, now))
+	}
+	return k.startVoice(ctx, midi, t0, level)
+}
+
+// ringingVoice is the latest note of midi that has started by t and sounds
+// long enough after it to be struck again, or nil.
+func ringingVoice(midi int, t, now float64) *keyVoice {
+	for i := len(keysSounding) - 1; i >= 0; i-- {
+		o := keysSounding[i]
+		if o.midi == midi && o.start <= t && keysynth.RestrikeReusable(o.end, t, now) {
+			return o
+		}
+	}
+	return nil
+}
+
+// restrike strikes v again at audio time t0 at level, as a piano strikes the
+// string already sounding: every envelope rises again from where it is, the
+// filter opens, the FM index comes back, a fresh hammer, and the
+// oscillators run on, so there is no second copy of the note to beat with.
+func (k *keyboard) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
+	for i := range v.layers {
+		l := &v.layers[i]
+		l.env = l.env.Restrike(t0, v.atk)
+		envelopeSchedule(l.p, l.env)
+	}
+	g := v.g.Get("gain")
+	g.Call("cancelScheduledValues", t0)
+	g.Call("setValueAtTime", keysynth.ReleaseValue(v.level, v.relAt, v.rel/4, t0), t0)
+	g.Call("linearRampToValueAtTime", level, t0+v.atk)
+	v.level, v.relAt = level, math.Inf(1)
+	v.released, v.end = false, math.Inf(1)
+	for _, s := range v.srcs {
+		s.Call("stop", t0+keysRestrikeHold)
+	}
+	k.hammerStrike(ctx, v, t0)
+	// The newest note again, the last a steal takes.
+	for i, o := range keysSounding {
+		if o == v {
+			keysSounding = append(append(keysSounding[:i:i], keysSounding[i+1:]...), v)
+			break
+		}
+	}
+}
+
+// startVoice starts one note at audio time t0 at level, as the Synth bay is
+// set.
+func (k *keyboard) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	s := &synth
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
-	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi}
+	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,
+		atk: max(s.Atk, 0.002), level: level, relAt: math.Inf(1)}
 	v.cost = len(s.Partials(midi, nyq)) + 2 // the partials, FM or a waveform
 	k.admit(v, ctx.Get("currentTime").Float())
 	v.g.Call("connect", k.master)
@@ -89,17 +185,19 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 	lp := ctx.Call("createBiquadFilter")
 	lp.Set("type", "lowpass")
 	lp.Get("Q").Set("value", s.Reso)
-	lf := lp.Get("frequency")
 	from, to := s.Cutoffs(hz, nyq)
-	lf.Call("setValueAtTime", from, t0)
-	lf.Call("setTargetAtTime", to, t0, s.Fdec)
+	v.layer(lp.Get("frequency"), keysynth.Envelope{From: from, At: t0, Peak: from, Sus: to / from, Tau: s.Fdec})
 	lp.Call("connect", v.g)
+	v.lp = lp
 
 	tau := s.Tau(midi)
 	add := func(o js.Value) { v.srcs = append(v.srcs, o) }
+	amp := func(peak, tau float64) keysynth.Envelope {
+		return keysynth.Envelope{At: t0, Peak: peak, Atk: s.Atk, Sus: s.Sus, Tau: tau}
+	}
 
 	for _, p := range s.Partials(midi, nyq) {
-		add(synthSine(ctx, lp, p.Hz, p.Amp, s.Atk, s.Sus, p.Tau, t0))
+		add(v.synthSine(ctx, lp, p.Hz, amp(p.Amp, p.Tau)))
 	}
 	if s.FM > 0 {
 		car := ctx.Call("createOscillator")
@@ -107,15 +205,14 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 		mod := ctx.Call("createOscillator")
 		mod.Get("frequency").Set("value", hz*s.Rato)
 		idx := ctx.Call("createGain") // deviation, in hertz: index times the modulator
-		ig := idx.Get("gain")
-		ig.Call("setValueAtTime", s.FMDepth(hz), t0)
-		ig.Call("setTargetAtTime", s.FMDepth(hz)*keysynth.FMFloor, t0, s.Idec)
+		d := s.FMDepth(hz)
+		v.layer(idx.Get("gain"), keysynth.Envelope{From: d, At: t0, Peak: d, Sus: keysynth.FMFloor, Tau: s.Idec})
 		mod.Call("connect", idx)
 		idx.Call("connect", car.Get("frequency"))
-		amp := ctx.Call("createGain")
-		envelope(amp.Get("gain"), s.FM*0.9, s.Atk, s.Sus, tau, t0)
-		car.Call("connect", amp)
-		amp.Call("connect", lp)
+		g := ctx.Call("createGain")
+		v.layer(g.Get("gain"), amp(s.FM*0.9, tau))
+		car.Call("connect", g)
+		g.Call("connect", lp)
 		car.Call("start", t0)
 		mod.Call("start", t0)
 		add(car)
@@ -142,45 +239,55 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0 float64) *keyVoice {
 			o.Get("frequency").Set("value", hz)
 			v.osc = o
 		}
-		amp := ctx.Call("createGain")
-		envelope(amp.Get("gain"), peak, s.Atk, s.Sus, tau, t0)
-		o.Call("connect", amp)
-		amp.Call("connect", lp)
+		g := ctx.Call("createGain")
+		v.layer(g.Get("gain"), amp(peak, tau))
+		o.Call("connect", g)
+		g.Call("connect", lp)
 		o.Call("start", t0)
 		add(o)
 	}
-	if s.Nse > 0 {
-		h := ctx.Call("createBufferSource")
-		h.Set("buffer", k.hammerNoise(ctx))
-		bp := ctx.Call("createBiquadFilter")
-		bp.Set("type", "bandpass")
-		bp.Get("frequency").Set("value", math.Min(hz*s.Tone, nyq*0.9))
-		bp.Get("Q").Set("value", 0.8)
-		hg := ctx.Call("createGain")
-		hgg := hg.Get("gain")
-		hgg.Call("setValueAtTime", 0, t0)
-		hgg.Call("linearRampToValueAtTime", s.Nse*0.5, t0+0.001)
-		hgg.Call("setTargetAtTime", 0, t0+0.001, s.Ndec)
-		h.Call("connect", bp)
-		bp.Call("connect", hg)
-		hg.Call("connect", lp)
-		h.Call("start", t0)
-		h.Call("stop", t0+s.NoiseStop()) // it ends itself
-	}
-	v.g.Get("gain").Call("setValueAtTime", 1, t0)
+	k.hammerStrike(ctx, v, t0)
+	v.g.Get("gain").Call("setValueAtTime", level, t0)
 	return v
 }
 
-// synthSine starts a sine at hz into dst at t0 under the amp envelope, peak
-// high, and returns it.
-func synthSine(ctx, dst js.Value, hz, peak, atk, sus, tau, t0 float64) js.Value {
+// hammerStrike sounds the noise layer's burst into v's filter at t0, as the
+// Synth bay is set: the hammer, the quill, the tine's click. It ends itself.
+func (k *keyboard) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
+	s := &synth
+	if s.Nse <= 0 {
+		return
+	}
+	hz := keysynth.Hz(v.midi)
+	nyq := ctx.Get("sampleRate").Float() / 2
+	h := ctx.Call("createBufferSource")
+	h.Set("buffer", k.hammerNoise(ctx))
+	bp := ctx.Call("createBiquadFilter")
+	bp.Set("type", "bandpass")
+	bp.Get("frequency").Set("value", math.Min(hz*s.Tone, nyq*0.9))
+	bp.Get("Q").Set("value", 0.8)
+	hg := ctx.Call("createGain")
+	hgg := hg.Get("gain")
+	hgg.Call("setValueAtTime", 0, t0)
+	hgg.Call("linearRampToValueAtTime", s.Nse*0.5, t0+0.001)
+	hgg.Call("setTargetAtTime", 0, t0+0.001, s.Ndec)
+	h.Call("connect", bp)
+	bp.Call("connect", hg)
+	hg.Call("connect", v.lp)
+	h.Call("start", t0)
+	h.Call("stop", t0+s.NoiseStop())
+}
+
+// synthSine starts a sine at hz into dst under the amp envelope e, and
+// returns it.
+func (v *keyVoice) synthSine(ctx, dst js.Value, hz float64, e keysynth.Envelope) js.Value {
 	o := ctx.Call("createOscillator")
 	o.Get("frequency").Set("value", hz)
 	g := ctx.Call("createGain")
-	envelope(g.Get("gain"), peak, atk, sus, tau, t0)
+	v.layer(g.Get("gain"), e)
 	o.Call("connect", g)
 	g.Call("connect", dst)
-	o.Call("start", t0)
+	o.Call("start", e.At)
 	return o
 }
 

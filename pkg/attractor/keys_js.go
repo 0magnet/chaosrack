@@ -242,7 +242,11 @@ func (k *keyboard) updateRouting() {
 	k.master.Get("gain").Set("value", lvl*0.25) // headroom for chords
 }
 
-func (k *keyboard) noteOn(midi int) {
+func (k *keyboard) noteOn(midi int) { k.noteOnAt(midi, 0) }
+
+// noteOnAt holds midi down from audio time t0, or now if that is earlier,
+// until noteOff.
+func (k *keyboard) noteOnAt(midi int, t0 float64) {
 	if _, held := k.voices[midi]; held {
 		return
 	}
@@ -253,7 +257,7 @@ func (k *keyboard) noteOn(midi int) {
 	if !ctx.Truthy() {
 		return
 	}
-	k.voices[midi] = k.startVoice(ctx, midi, ctx.Get("currentTime").Float())
+	k.voices[midi] = k.strike(ctx, midi, max(t0, ctx.Get("currentTime").Float()), 1)
 }
 
 // passLitWhite and passLitBlack are a held key's look (panel.css .held), for
@@ -271,7 +275,7 @@ func (k *keyboard) passNote(midi int, t0, dur float64) {
 	if !ctx.Truthy() {
 		return
 	}
-	k.startVoice(ctx, midi, t0).release(t0+dur, false)
+	k.strike(ctx, midi, t0, 1).release(t0+dur, false)
 	k.timedAdd(midi, t0, dur)
 	// Lit by the Web Animations API, on the note's own schedule, rather than
 	// by a timer per key: nothing on the Go side to call back and free.
@@ -309,25 +313,20 @@ func (k *keyboard) glide(x, y float64, note *int) {
 		k.noteOff(*note)
 	}
 	*note = last
-	k.noteOn(last)
 	passing := path[:len(path)-1]
-	v, held := k.voices[last]
-	if len(passing) == 0 || !k.ctx.Truthy() || !held {
+	ctx := k.ensureGraph()
+	if len(passing) == 0 || !ctx.Truthy() {
+		k.noteOn(last)
 		return
 	}
 	per := keysynth.GlideSpan(dt) / float64(len(path))
-	t := k.ctx.Get("currentTime").Float()
+	t := ctx.Get("currentTime").Float()
 	for i, m := range passing {
 		k.passNote(m, t+float64(i)*per, per)
 	}
-	// The key it lands on is heard after the run, not under it: its attack
-	// moved to the end of the run, on the audio clock.
-	at := t + float64(len(passing))*per
-	gg := v.g.Get("gain")
-	gg.Call("cancelScheduledValues", t)
-	gg.Call("setValueAtTime", 0, t)
-	gg.Call("setValueAtTime", 0, at)
-	gg.Call("linearRampToValueAtTime", 1, at+0.008)
+	// The key it lands on is heard after the run, not under it: struck at
+	// the end of the run, on the audio clock.
+	k.noteOnAt(last, t+float64(len(passing))*per)
 }
 
 // markDrag records where a drag or touch began, which is where the first
