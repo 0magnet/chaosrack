@@ -59,6 +59,10 @@ type adEnv struct {
 	peak, sus float64
 	atk       float64 // the attack, in samples
 	d, k      float64 // how far the fall has still to go, and its step
+	// from is where the attack rises from, start the n it begins at, and
+	// last what it gave last: a strike again rises from there.
+	from, last float64
+	start      int
 }
 
 func newEnv(peak, atk, sus, tau float64) adEnv {
@@ -67,12 +71,19 @@ func newEnv(peak, atk, sus, tau float64) adEnv {
 
 // at is the envelope n samples into the note, n counting up by one a call.
 func (e *adEnv) at(n int) float64 {
-	if t := float64(n); t < e.atk {
-		return e.peak * t / e.atk
+	if t := float64(n - e.start); t < e.atk {
+		e.last = e.from + (e.peak-e.from)*t/e.atk
+		return e.last
 	}
-	g := e.peak * (e.sus + (1-e.sus)*e.d)
+	e.last = e.peak * (e.sus + (1-e.sus)*e.d)
 	e.d *= e.k
-	return g
+	return e.last
+}
+
+// restrike starts the envelope again at n, rising over atk samples from
+// where it is.
+func (e *adEnv) restrike(n int, atk float64) {
+	e.from, e.start, e.atk, e.d = e.last, n, atk, 1
 }
 
 // partial is one of the string's sines: a phasor turned a step a sample,
@@ -116,6 +127,29 @@ type keyVoice struct {
 	releaseAt   int     // n at which it is let go, or -1
 	releasedAt  int     // n at which it was, or -1
 	stopAfter   int     // samples after the release that it stops
+
+	// begin is the bank's sample it starts at, and strikes what is still to
+	// come to it from keys struck again (keyBank.strike), soonest first.
+	begin   int
+	strikes []keyStrike
+	// What a strike again needs: the attack, the deviation and cutoff to
+	// come back to, the burst's peak and the n it starts at, and the gain's
+	// rise back to one.
+	atkAgain       float64
+	devFull, cutUp float64
+	nseFull        float64
+	nseAt          int
+	rise           float64
+	riseLeft       int
+}
+
+// keyStrike is a key struck again on a note that sounds: at the bank's
+// sample at, at velocity gain vel, let go dur samples later or held for
+// dur -1; or, for cut, faded out then.
+type keyStrike struct {
+	at, dur int
+	vel     float64
+	cut     bool
 }
 
 // plainWave is a plain shape's wave, or -1 for the organ and the noise.
@@ -140,7 +174,8 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	tau := p.Tau(midi)
 	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso}
 	from, to := p.Cutoffs(hz, nyq)
-	v.cutTo, v.cutD = to, from-to
+	v.cutTo, v.cutD, v.cutUp = to, from-to, from-to
+	v.atkAgain = math.Max(p.Atk, 0.002) * sampleRate
 	v.cutK = math.Exp(-cutEvery / (math.Max(p.Fdec, 1e-4) * sampleRate))
 	v.lp.lowpass(from, p.Reso)
 	rel := math.Max(p.Rel, 1e-3)
@@ -157,6 +192,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 		v.fmEnv = newEnv(p.FM*0.9, p.Atk, p.Sus, tau)
 		d := p.FMDepth(hz)
 		v.dev0, v.devD = d*keysynth.FMFloor, d*(1-keysynth.FMFloor)
+		v.devFull = v.devD
 		v.rato = p.Rato
 		v.devK = math.Exp(-1 / (math.Max(p.Idec, 1e-4) * sampleRate))
 	}
@@ -172,6 +208,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	if p.Nse > 0 {
 		v.nse = true
 		v.nseG = p.Nse * 0.5
+		v.nseFull = v.nseG
 		v.nseK = math.Exp(-1 / (math.Max(p.Ndec, 1e-4) * sampleRate))
 		v.nseStop = int(p.NoiseStop() * sampleRate)
 		v.bp = newBandpass(math.Min(hz*p.Tone, nyq*0.9), 0.8)
@@ -194,6 +231,14 @@ func (v *keyVoice) next() (float64, bool) {
 	}
 	n := v.n
 	v.n++
+	for len(v.strikes) > 0 && v.begin+n >= v.strikes[0].at {
+		v.strikeAgain(v.strikes[0], n)
+		v.strikes = v.strikes[1:]
+	}
+	if v.riseLeft > 0 {
+		v.gain += v.rise
+		v.riseLeft--
+	}
 	if v.releasedAt < 0 && v.releaseAt >= 0 && n >= v.releaseAt {
 		v.releasedAt = n
 	}
@@ -235,15 +280,15 @@ func (v *keyVoice) next() (float64, bool) {
 			v.ph = frac(v.ph + dt)
 		}
 	}
-	if v.nse && n < v.nseStop && n < len(hammer) {
+	if m := n - v.nseAt; v.nse && m < v.nseStop && m < len(hammer) {
 		// Up in a millisecond, then falling away over NDEC.
 		const rise = sampleRate / 1000
-		g := v.nseG * float64(n) / rise
-		if n >= rise {
+		g := v.nseG * float64(m) / rise
+		if m >= rise {
 			g = v.nseG
 			v.nseG *= v.nseK
 		}
-		x += g * v.bp.next(float64(hammer[n]))
+		x += g * v.bp.next(float64(hammer[m]))
 	}
 
 	if n%cutEvery == 0 && n > 0 {
@@ -254,6 +299,64 @@ func (v *keyVoice) next() (float64, bool) {
 }
 
 func frac(x float64) float64 { return x - math.Floor(x) }
+
+// restrikeCutFade is how long a cut takes to fade the ringing note, in
+// samples.
+const restrikeCutFade = keysynth.RestrikeCutFade * sampleRate
+
+// strikeAgain is s reaching the note at n: struck again as a piano strikes
+// the string already sounding, every envelope rising from where it is, the
+// filter open and the FM bark back, a fresh hammer and the oscillators
+// running on; or for a cut, faded out in RestrikeCutFade.
+func (v *keyVoice) strikeAgain(s keyStrike, n int) {
+	if s.cut {
+		if v.releasedAt < 0 {
+			v.releasedAt = n
+		}
+		v.relK = math.Exp(-4 / restrikeCutFade)
+		v.stopAfter = n - v.releasedAt + 2*int(restrikeCutFade)
+		v.riseLeft = 0
+		return
+	}
+	for i := range v.parts {
+		v.parts[i].env.restrike(n, v.atkAgain)
+	}
+	v.fmEnv.restrike(n, v.atkAgain)
+	v.waveEnv.restrike(n, v.atkAgain)
+	v.devD, v.cutD = v.devFull, v.cutUp
+	v.nseG, v.nseAt = v.nseFull, n
+	// The same output, at the new velocity, rising to its full gain.
+	v.gain *= v.vel / s.vel
+	v.vel = s.vel
+	v.riseLeft = max(int(v.atkAgain), 1)
+	v.rise = (1 - v.gain) / float64(v.riseLeft)
+	v.releasedAt, v.releaseAt = -1, -1
+	if s.dur >= 0 {
+		v.releaseAt = n + max(s.dur, 1)
+	}
+}
+
+// stopsAt is the bank's sample the note stops at, as far as is known now,
+// or MaxInt while it is held.
+func (v *keyVoice) stopsAt() int {
+	if k := len(v.strikes); k > 0 {
+		s := v.strikes[k-1]
+		switch {
+		case s.cut:
+			return s.at + 2*int(restrikeCutFade)
+		case s.dur < 0:
+			return math.MaxInt
+		}
+		return s.at + max(s.dur, 1) + v.stopAfter
+	}
+	switch {
+	case v.releasedAt >= 0:
+		return v.begin + v.releasedAt + v.stopAfter
+	case v.releaseAt >= 0:
+		return v.begin + v.releaseAt + v.stopAfter
+	}
+	return math.MaxInt
+}
 
 // keyBank is the keyboard's sound: the settings, the level, and every note
 // sounding.
@@ -266,6 +369,61 @@ type keyBank struct {
 	// stolen is the notes add took a voice from, since the player last
 	// looked.
 	stolen []int
+	// clock is how many samples the bank has rendered.
+	clock int
+}
+
+// strike sounds midi from the bank's sample at, at velocity gain vel, for
+// dur samples or held for -1, as RSTK says when the key's last note still
+// sounds (keysynth.RestrikeMode), as the page's Keys do, and answers the
+// note that sounds it.
+func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
+	if old := k.ringing(midi, at); old != nil {
+		switch k.p.RestrikeMode() {
+		case keysynth.RestrikePiano:
+			old.strikes = append(old.strikes, keyStrike{at: at, dur: dur, vel: vel})
+			for i, v := range k.voices {
+				if v == old { // the newest note again, the last a steal takes
+					k.voices = append(append(k.voices[:i:i], k.voices[i+1:]...), old)
+					break
+				}
+			}
+			k.edits++
+			return old
+		case keysynth.RestrikeStack:
+			t := keysynth.RestrikeStackStart(float64(old.begin)/sampleRate, keysynth.Hz(midi), k.p.Phas, float64(at)/sampleRate)
+			at = max(at, int(math.Ceil(t*sampleRate-1e-6)))
+		case keysynth.RestrikeCut:
+			old.strikes = append(old.strikes, keyStrike{at: at, cut: true})
+		}
+	}
+	v := startKey(&k.p, midi, at-k.clock)
+	v.begin, v.vel = at, vel
+	if dur >= 0 {
+		v.releaseAt = max(dur, 1)
+	}
+	k.add(v)
+	k.edits++
+	return v
+}
+
+// ringing is the latest note of midi that has started by the bank's sample
+// at and sounds long enough after it to be struck again, or nil.
+func (k *keyBank) ringing(midi, at int) *keyVoice {
+	for i := len(k.voices) - 1; i >= 0; i-- {
+		v := k.voices[i]
+		if v.midi != midi || v.begin > at {
+			continue
+		}
+		end := float64(v.stopsAt()) / sampleRate
+		if v.stopsAt() == math.MaxInt {
+			end = math.Inf(1)
+		}
+		if keysynth.RestrikeReusable(end, float64(at)/sampleRate, float64(k.clock)/sampleRate) {
+			return v
+		}
+	}
+	return nil
 }
 
 func newKeyBank() keyBank { return keyBank{held: map[int]*keyVoice{}} }
@@ -293,10 +451,7 @@ func (k *keyBank) down(midi, wait int) {
 	if _, ok := k.held[midi]; ok {
 		return
 	}
-	v := startKey(&k.p, midi, wait)
-	k.held[midi] = v
-	k.add(v)
-	k.edits++
+	k.held[midi] = k.strike(midi, k.clock+wait, 1, -1)
 }
 
 // up lets midi go.
@@ -312,10 +467,7 @@ func (k *keyBank) up(midi int) {
 
 // pass sounds midi as a glissando passes it: from wait samples on, for dur.
 func (k *keyBank) pass(midi, wait, dur int) {
-	v := startKey(&k.p, midi, wait)
-	v.releaseAt = dur
-	k.add(v)
-	k.edits++
+	k.strike(midi, k.clock+wait, 1, dur)
 }
 
 // lit is every key sounding as if pressed: held, or passed and not yet let
@@ -364,6 +516,7 @@ func (k *keyBank) render(out []float32, n int) {
 	}
 	clear(k.voices[len(live):])
 	k.voices = live
+	k.clock += n
 }
 
 // isKeysControl reports whether id is one of the Synth bay's.
@@ -380,13 +533,15 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.lvl = r.number(id) / 100
 	case "syn-shape":
 		k.setShape(r.value(id))
+	case "syn-rstk":
+		k.p.Restrike = r.value(id)
 	case "syn-preset":
 		p, ok := keysynth.PresetByName(r.value(id))
 		if !ok {
 			return nil
 		}
 		for _, c := range r.ctls {
-			if k.p.Field(c.ID) == nil {
+			if k.p.Field(c.ID) == nil || !keysynth.PresetSets(c.ID) {
 				continue
 			}
 			v, ok := p.Set[c.ID]
@@ -411,9 +566,5 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 // play sounds midi at MIDI velocity vel from wait samples on, for dur
 // samples: a note of a song or one an agent sent, not a key held.
 func (k *keyBank) play(midi, vel, wait, dur int) {
-	v := startKey(&k.p, midi, wait)
-	v.vel = keysynth.VelocityGain(vel)
-	v.releaseAt = max(dur, 1)
-	k.add(v)
-	k.edits++
+	k.strike(midi, k.clock+wait, keysynth.VelocityGain(vel), max(dur, 1))
 }
