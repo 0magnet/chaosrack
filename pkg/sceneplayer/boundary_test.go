@@ -19,8 +19,10 @@ import (
 
 const playerCommand = "./cmd/chaosrack-player"
 
-// playerDenied are packages that must not be linked: the DOM page's, and
-// the canvas-only rack's panel, which the player has none of.
+// playerDenied are packages that must not be linked: the DOM page's, the
+// canvas-only rack's panel, which the player has none of, and the terminal
+// models' shells and the shader scripts' JavaScript engine, which the
+// sceneplayer tag leaves out (pkg/rackhost/terminal_sceneplayer.go).
 var playerDenied = []string{
 	"github.com/0magnet/chaosrack/pkg/dom",
 	"github.com/0magnet/chaosrack/pkg/glctx",
@@ -36,6 +38,10 @@ var playerDenied = []string{
 	"github.com/0magnet/winbox-go",
 	"github.com/0magnet/rack-go",
 	"github.com/0magnet/websh/web",
+	"github.com/0magnet/websh/shell",
+	"github.com/0magnet/tuiwasm/demos",
+	"mvdan.cc/sh/v3/interp",
+	"github.com/dop251/goja",
 }
 
 // playerJSImporters are the packages outside the standard library allowed
@@ -49,13 +55,8 @@ var playerJSImporters = map[string]string{
 	// WebGL 2 calls only.
 	"github.com/0magnet/chaosrack/pkg/linedraw":   "linedraw.WebGL",
 	"github.com/0magnet/chaosrack/pkg/shaderdraw": "shaderdraw's WebGL 2, linked through rackhost, not called",
-	// Linked through rackhost's terminal models and racktui; none is
-	// called by the player.
-	"github.com/0magnet/bottle/proc":  "through websh",
-	"github.com/0magnet/websh/shell":  "through racktui",
-	"github.com/0magnet/websh/widget": "through websh/shell",
-	"github.com/gdamore/tcell/v2":     "through tuiwasm demos",
-	"github.com/gdamore/tcell/v3":     "through racktui and termanim",
+	// Linked through racktui; not called by the player.
+	"github.com/gdamore/tcell/v3": "through racktui",
 }
 
 // playerBrowserNames are the browser APIs outside the player's subset: the
@@ -77,7 +78,7 @@ func playerPackages(t *testing.T) []playerPackage {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go command")
 	}
-	cmd := exec.Command("go", "list", "-tags", "canvasonly", "-deps",
+	cmd := exec.Command("go", "list", "-tags", "canvasonly,sceneplayer", "-deps",
 		"-f", `{{.ImportPath}}|{{.Dir}}|{{.Standard}}|{{join .Imports ","}}|{{join .GoFiles ","}}`, playerCommand)
 	cmd.Dir = filepath.Join("..", "..")
 	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm", "CGO_ENABLED=0")

@@ -1,3 +1,5 @@
+//go:build !sceneplayer
+
 package racktui
 
 import (

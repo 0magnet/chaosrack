@@ -68,6 +68,12 @@ func isAnalyzer(key string) bool {
 	return key == "rta" || key == "xfer" || key == "recurrence" || key == "spectrogram" || key == "fvf"
 }
 
+// isTerminalModel reports whether model key is a terminal's screen, drawn
+// flat as an analyzer is.
+func isTerminalModel(key string) bool {
+	return key == "termanim" || key == "hostterm" || key == "terminal" || key == "desk"
+}
+
 // listens reports whether model key is drawn from the rack's signal.
 func listens(key string) bool {
 	return attractor.IsAudioModel(key) || isAnalyzer(key) || key == "waterfall"

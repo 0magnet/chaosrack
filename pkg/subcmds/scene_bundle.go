@@ -45,9 +45,9 @@ func main() {
 `
 
 // sceneBundleTags are the player's build tags with the scene compiled in:
-// canvasonly as for cmd/chaosrack-player, and scenelinked, which leaves the
-// scene's wasip1 exports out (pkg/scenekit).
-const sceneBundleTags = "canvasonly,scenelinked"
+// canvasonly and sceneplayer as for cmd/chaosrack-player, and scenelinked,
+// which leaves the scene's wasip1 exports out (pkg/scenekit).
+const sceneBundleTags = "canvasonly,sceneplayer,scenelinked"
 
 // sceneBundle is a player built with its scene in it.
 type sceneBundle struct {

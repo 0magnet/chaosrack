@@ -1,3 +1,5 @@
+//go:build !sceneplayer
+
 package rackhost
 
 import (
@@ -80,12 +82,6 @@ func termQuad(pic *image.RGBA) *rasterview.Quad {
 	h := texHalf
 	w := h * float64(pic.Rect.Dx()) / float64(pic.Rect.Dy())
 	return &rasterview.Quad{Pic: pic, BL: [3]float64{-w, -h, 0}, BR: [3]float64{w, -h, 0}, TL: [3]float64{-w, h, 0}}
-}
-
-// isTerminalModel reports whether model key is a terminal's screen, drawn
-// flat as an analyzer is.
-func isTerminalModel(key string) bool {
-	return key == "termanim" || key == "hostterm" || key == "terminal" || key == "desk"
 }
 
 // start runs demo name in a terminal of its own.

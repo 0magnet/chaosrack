@@ -372,8 +372,10 @@ metersworker: ## Rebuild the analyzers' worker wasm (assets/metersworker/meters.
 
 sceneplayer: ## Rebuild the standalone scene player scene export writes (assets/sceneplayer/player.wasm)
 	@# The scene player alone, with no panel (cmd/chaosrack-player). The
-	@# canvasonly tag leaves the DOM page's files out, as for canvas-wasm.
-	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags canvasonly -o assets/sceneplayer/player.wasm ./cmd/chaosrack-player
+	@# canvasonly tag leaves the DOM page's files out, as for canvas-wasm, and
+	@# sceneplayer the terminal models and the shader scripts' engine, which
+	@# the player never draws (pkg/rackhost/terminal_sceneplayer.go).
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags canvasonly,sceneplayer -o assets/sceneplayer/player.wasm ./cmd/chaosrack-player
 	@cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/sceneplayer/wasm_exec.js
 	@ls -l assets/sceneplayer/player.wasm
 
