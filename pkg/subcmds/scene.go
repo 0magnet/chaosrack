@@ -60,6 +60,7 @@ type sceneExportFlags struct {
 	transition string
 	bundle     string
 	tinygo     bool
+	goPlayer   bool
 }
 
 // sceneExport are scene export's flags as given.
@@ -95,8 +96,9 @@ folder and needs Go on PATH, as building the scene does:
 
   chaosrack scene export --bundle ./scenes/transitions -o transitions
 
---tinygo writes the player TinyGo built instead of Go's: about half the
-download, with the same scene and page.`,
+The player is the one TinyGo built where this binary carries it, as a
+release binary does: about half the download of Go's, and faster. --go
+writes Go's instead, and --tinygo fails rather than fall back to it.`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f := sceneExport
@@ -112,6 +114,7 @@ download, with the same scene and page.`,
 	cmd.Flags().Float64Var(&sceneExport.crossfade, "crossfade", scene.SetCrossfadeDefault, "with several scenes, the seconds each fades into the next over")
 	cmd.Flags().StringVar(&sceneExport.transition, "transition", "", "with several scenes, how each gives way to the next: dissolve (the default), fade (fade:#rrggbb), zoom (zoom:GROWTH), wipe (wipe:DEGREES), mask (mask:SHAPE[:COUNT]), pixelate, ripple, glitch, slitscan or cut")
 	cmd.Flags().StringVar(&sceneExport.bundle, "bundle", "", "the folder of a scene's Go source, to compile into the player as one wasm (needs Go on PATH)")
-	cmd.Flags().BoolVar(&sceneExport.tinygo, "tinygo", false, "write the player TinyGo built, smaller than Go's (make tinysceneplayer, or a release binary)")
+	cmd.Flags().BoolVar(&sceneExport.tinygo, "tinygo", false, "write the player TinyGo built, and fail if this binary has none (make tinysceneplayer, or a release binary)")
+	cmd.Flags().BoolVar(&sceneExport.goPlayer, "go", false, "write the player Go built, rather than TinyGo's")
 	return cmd
 }

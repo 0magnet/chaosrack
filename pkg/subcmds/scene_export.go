@@ -41,10 +41,15 @@ type sceneExportPlayerChosen struct {
 	bundled          *sceneBundle
 }
 
-// sceneExportPlayer is the player f asks for: Go's, TinyGo's with
-// --tinygo, or one built with the scene in it with --bundle.
+// sceneExportPlayer is the player f asks for: TinyGo's where this binary
+// carries it, as it is smaller and faster, else Go's; Go's with --go,
+// TinyGo's or nothing with --tinygo, or one built with the scene in it with
+// --bundle.
 func sceneExportPlayer(ctx context.Context, files []string, f sceneExportFlags) (sceneExportPlayerChosen, error) {
+	tiny := sceneExportPlayerChosen{player: playerassets.TinyWasm, wasmExec: playerassets.TinyWasmExec}
 	switch {
+	case f.goPlayer && f.tinygo:
+		return sceneExportPlayerChosen{}, errors.New("--go or --tinygo: the page has one player")
 	case f.bundle != "" && f.tinygo:
 		return sceneExportPlayerChosen{}, errors.New("--bundle builds the player with Go: leave --tinygo off, or export the scene's .wasm with --tinygo")
 	case f.bundle != "":
@@ -60,8 +65,8 @@ func sceneExportPlayer(ctx context.Context, files []string, f sceneExportFlags) 
 		return sceneExportPlayerChosen{}, errors.New("which scene? SCENE.wasm, or --bundle DIR with its source")
 	case f.tinygo && !playerassets.TinyHas():
 		return sceneExportPlayerChosen{}, errors.New(sceneExportTinyMissing)
-	case f.tinygo:
-		return sceneExportPlayerChosen{player: playerassets.TinyWasm, wasmExec: playerassets.TinyWasmExec}, nil
+	case f.tinygo || !f.goPlayer && playerassets.TinyHas():
+		return tiny, nil
 	case !playerassets.Has():
 		return sceneExportPlayerChosen{}, errors.New(sceneExportPlayerMissing)
 	}
