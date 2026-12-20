@@ -689,10 +689,31 @@ Where the player and the page differ:
 - Shader layers, keys (`render --keys`), MIDI, preroll and seeking are the
   page's only.
 
-The player is built with Go, 53 MB and 13.5 MB gzipped. The scene, its
-synth and the model's trail all run on the page's one thread, so a slow
-machine draws fewer frames while the sound keeps time: the scene's
-moments follow the sound heard, not the frames drawn.
+The player is built with the `sceneplayer` tag, which leaves out what it
+never draws: rackhost's terminal models, the desk and the shells, and
+goja for shader scripts (`pkg/rackhost/terminal_sceneplayer.go` stands in
+with a blank screen). From Go it is 18.9 MB and 6.65 MB gzipped, where it
+was 54.7 MB and 13.9 MB with them. `make tinysceneplayer` builds it with
+TinyGo, 10.2 MB and 5.0 MB gzipped. CI publishes both, and scene export
+writes TinyGo's where the binary carries it, Go's with `--go`.
+
+In headless Brave on the machine above, at a load average of 2 to 8, the
+medians of three runs in frames a second:
+
+| scene           | 54.7 MB player |   Go | `--bundle` | TinyGo |
+|-----------------|---------------:|-----:|-----------:|-------:|
+| first-light     |            4.8 | 10.2 |       11.7 |   17.1 |
+| parameter-space |           17.7 | 16.1 |       20.8 |   37.6 |
+| transitions     |            9.3 | 15.0 |       18.0 |   24.5 |
+
+The scene, its synth and the model's trail all run on the page's one
+thread, so a slow machine draws fewer frames while the sound keeps time:
+the scene's moments follow the sound heard, not the frames drawn. A slow
+frame runs the trail on by at most two windows rather than by every point
+the frames it stood for would have run, since all but the last window are
+dropped anyway. Render runs every point, so its frames do not change. If
+the page's sound starts more than 1.5 s late, the player keeps time by
+the wall clock until it does start.
 
 ## The host
 
