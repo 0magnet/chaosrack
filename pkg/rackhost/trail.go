@@ -18,6 +18,11 @@ type trail struct {
 	x, y, z float64
 	pts     [][3]float64
 	pace    attractor.TrailPace
+	// exact runs on by every point a frame stands for, as a render must to
+	// be the same each time (NewOffline). Live, a frame slower than 30 Hz
+	// runs on at most a Trail past its window: the points between are
+	// integrated only to be dropped, and the window is new either way.
+	exact bool
 }
 
 // trailBudget is the most integration steps one frame does. The page's is
@@ -77,6 +82,9 @@ func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) 
 		// What a dropped frame catches up on beyond a Trail is in the budget
 		// too: past it the trail loses ground rather than hold the frame up.
 		run = min(t.pace.Points(n, frames), max(n, budget/sub))
+		if !t.exact {
+			run = min(run, 2*n)
+		}
 	}
 	if cap(t.pts) < n {
 		t.pts = make([][3]float64, n)

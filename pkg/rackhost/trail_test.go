@@ -269,3 +269,26 @@ func TestADroppedFrameStaysInTheBudget(t *testing.T) {
 		t.Errorf("a dropped frame ran past the budget: head %.4f %.4f %.4f, budget's %.4f %.4f %.4f", a.x, a.y, a.z, b.x, b.y, b.z)
 	}
 }
+
+// A live frame slower than 30 Hz runs on one Trail past its window at most,
+// where a render's runs on by every point the frame stands for.
+func TestASlowLiveFrameRunsOnATrailPastItsWindow(t *testing.T) {
+	const n = 1000
+	var live, at30 trail
+	exact, exactSteps := trail{exact: true}, trail{exact: true}
+	for _, tr := range []*trail{&live, &at30, &exact, &exactSteps} {
+		tr.advance("lorenz", n, 0, 1)
+	}
+	live.advance("lorenz", n, 0, 6)
+	at30.advance("lorenz", n, 0, 2)
+	if live.x != at30.x || live.y != at30.y || live.z != at30.z {
+		t.Errorf("a live frame of six ran on to %.4f %.4f %.4f, one of two to %.4f %.4f %.4f", live.x, live.y, live.z, at30.x, at30.y, at30.z)
+	}
+	exact.advance("lorenz", n, 0, 6)
+	for range 6 {
+		exactSteps.advance("lorenz", n, 0, 1)
+	}
+	if exact.x != exactSteps.x || exact.y != exactSteps.y || exact.z != exactSteps.z {
+		t.Errorf("a render's frame of six ran on to %.4f %.4f %.4f, six of one to %.4f %.4f %.4f", exact.x, exact.y, exact.z, exactSteps.x, exactSteps.y, exactSteps.z)
+	}
+}

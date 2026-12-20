@@ -60,6 +60,7 @@ func NewOffline(fps int) (*Offline, error) {
 	r.scene.last = o.now
 	// A render is the same each time it is made: one pose, not a random one.
 	r.scene.angle = [3]float64{0.35, 0, 0}
+	r.scene.trail.exact = true
 	r.scene.mu.Unlock()
 	r.mu.Lock()
 	r.fed = true
