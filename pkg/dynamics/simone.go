@@ -1,7 +1,5 @@
 package dynamics
 
-import "math"
-
 // The integration step and parameters of the Simone system: a point relaxing
 // toward s·(sin(a·y) + cos(b·z), …), each coordinate driven by the next two —
 // the trigonometric map of the Simone attractor written as a flow, as in
@@ -23,7 +21,7 @@ var (
 func simoneDeriv(x, y, z float32) (float32, float32, float32) {
 	a, b, s := float64(SimoneA), float64(SimoneB), float64(SimoneS)
 	fx, fy, fz := float64(x), float64(y), float64(z)
-	return float32(s*(math.Sin(a*fy)+math.Cos(b*fz)) - fx),
-		float32(s*(math.Sin(a*fz)+math.Cos(b*fx)) - fy),
-		float32(s*(math.Sin(a*fx)+math.Cos(b*fy)) - fz)
+	return float32(s*(sinFast(a*fy)+cosFast(b*fz)) - fx),
+		float32(s*(sinFast(a*fz)+cosFast(b*fx)) - fy),
+		float32(s*(sinFast(a*fx)+cosFast(b*fy)) - fz)
 }
