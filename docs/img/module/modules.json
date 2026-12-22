@@ -590,39 +590,6 @@
     ]
   },
   {
-    "id": "radio",
-    "label": "Radio",
-    "title": "2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.\nPick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.",
-    "image": "docs/img/module/radio.jpg",
-    "mode": "lorenz",
-    "controls": [
-      {
-        "label": "country",
-        "title": "2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there"
-      },
-      {
-        "label": "state",
-        "title": "2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered"
-      },
-      {
-        "label": "find",
-        "title": "2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches"
-      },
-      {
-        "label": "stations",
-        "title": "2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air"
-      },
-      {
-        "label": "on air",
-        "title": "On air — the station playing, and how it is doing"
-      },
-      {
-        "label": "tune",
-        "title": "2.4.2 · Tune — step through the stations found, or stop"
-      }
-    ]
-  },
-  {
     "id": "monitor",
     "label": "Monitor",
     "title": "3.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay.\nTurn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.",
@@ -1316,14 +1283,14 @@
   },
   {
     "id": "wf",
-    "label": "Wow \u0026 Flutter",
-    "title": "4.9 · Wow \u0026 Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W\u0026F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
+    "label": "Wow & Flutter",
+    "title": "4.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
     "image": "docs/img/module/wf.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "--.--------.-\n      --.-",
-        "title": "4.9.1.a · Wow \u0026 flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
+        "title": "4.9.1.a · Wow & flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
       },
       {
         "label": "nom",
@@ -1428,6 +1395,39 @@
       {
         "label": "TBC",
         "title": "4.12.3.c · TBC — timebase correction.\nOn, the model turns at its rate per SECOND: each frame advances it by however long that frame took, so a late frame is a longer step and a faster display the same speed.\nOff, every frame advances it the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it more than twice as fast as a 60 Hz one.\nOn is the steady angular velocity;\noff is every frame advanced alike, which is what to compare frames by."
+      }
+    ]
+  },
+  {
+    "id": "radio",
+    "label": "Radio",
+    "title": "2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.\nPick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.",
+    "image": "docs/img/module/radio.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "country",
+        "title": "2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there"
+      },
+      {
+        "label": "state",
+        "title": "2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered"
+      },
+      {
+        "label": "find",
+        "title": "2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches"
+      },
+      {
+        "label": "stations",
+        "title": "2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air"
+      },
+      {
+        "label": "on air",
+        "title": "On air — the station playing, and how it is doing"
+      },
+      {
+        "label": "tune",
+        "title": "2.4.2 · Tune — step through the stations found, or stop"
       }
     ]
   },
@@ -2434,17 +2434,17 @@
   {
     "id": "synth-synth",
     "label": "Synth",
-    "title": "6.1 · Synth — the sound the keyboard plays.\nPRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud.\nWhere it is heard is the Mixer's: its KY column.",
+    "title": "6.1 · Synth — the sound of the Keys, and of the Matrix with its WAVE on syn.\nPRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does.\nFour layers make a note: String, Wave, FM and Noise, each silent while its level is 0. Filter and Amp shape them together.\nIt is heard on the Mixer's KY column.",
     "image": "docs/img/module/synth-synth.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "prst",
-        "title": "6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there."
+        "title": "6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.\nAll but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised.\nRSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too."
       },
       {
         "label": "lvl",
-        "title": "6.1.2 · Level — how loud the keyboard plays (0–100).",
+        "title": "6.1.2 · Level — how loud the keyboard plays (0–100).\nThe Matrix on syn has its own LVL.",
         "positions": [
           {
             "label": "0",
@@ -2455,19 +2455,41 @@
             "title": "6.1.2 · 100 — the highest this knob goes; turned fully clockwise"
           }
         ]
+      },
+      {
+        "label": "rstk",
+        "title": "6.1.3 · Restrike — what a key struck again while its last note still sounds does.\nHeard only on a note that still rings: raise DEC, or SUS and REL, and tap one key.",
+        "positions": [
+          {
+            "label": "piano",
+            "title": "6.1.3 · piano — strikes the sounding note again, as a hammer strikes a string that is still ringing: the same sound however fast or slow the key is tapped"
+          },
+          {
+            "label": "stack",
+            "title": "6.1.3 · stack — starts a second note over the ringing one, its fundamental PHAS degrees from the old one's"
+          },
+          {
+            "label": "random",
+            "title": "6.1.3 · random — starts a second note over the ringing one wherever the strike lands, so the timbre changes from strike to strike"
+          },
+          {
+            "label": "cut",
+            "title": "6.1.3 · cut — fades the ringing note in 5 ms and starts a fresh one, a synthesizer's retrigger"
+          }
+        ]
       }
     ]
   },
   {
     "id": "synth-string",
     "label": "String",
-    "title": "6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate.\nSTR its level;\nPART how many partials;\nTILT how fast they fall away up the series;\nINHM the string's stiffness, which sharpens the upper partials (×10⁻⁴);\nSTRK where along the string it is struck, which silences the partials with a node there;\nUNI the detune between the two strings of each low partial, in cents;\nDAMP how much faster each higher partial dies.",
+    "title": "6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate.\nEvery knob here is silent while STR is 0, where most presets put it.\nPART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.",
     "image": "docs/img/module/synth-string.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "str",
-        "title": "6.2.1 · String level — the additive layer's share of the sound.",
+        "title": "6.2.1 · String level — how much of the string is in the sound.\nAt 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.",
         "positions": [
           {
             "label": "0",
@@ -2481,7 +2503,7 @@
       },
       {
         "label": "part",
-        "title": "6.2.2 · Partials — how many of the string's overtones sound.",
+        "title": "6.2.2 · Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest.\nNeeds STR up. A high TILT makes the upper ones too quiet to tell.",
         "positions": [
           {
             "label": "1",
@@ -2495,7 +2517,7 @@
       },
       {
         "label": "tilt",
-        "title": "6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow.",
+        "title": "6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow.\nNeeds STR up and PART above 1.",
         "positions": [
           {
             "label": "0.3",
@@ -2509,7 +2531,7 @@
       },
       {
         "label": "inhm",
-        "title": "6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: none is an organ pipe's series, a piano's is about 2.5.",
+        "title": "6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's.\nNeeds STR up and several partials; it moves the high ones most.",
         "positions": [
           {
             "label": "0",
@@ -2523,7 +2545,7 @@
       },
       {
         "label": "strk",
-        "title": "6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned.\nA piano's hammer is at about an eighth; 0 is off.",
+        "title": "6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned.\nA piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.\nNeeds STR up and several partials.",
         "positions": [
           {
             "label": "0",
@@ -2537,7 +2559,7 @@
       },
       {
         "label": "uni",
-        "title": "6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents: their slow beating is a piano's shimmer.",
+        "title": "6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents.\nListen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.",
         "positions": [
           {
             "label": "0",
@@ -2551,7 +2573,7 @@
       },
       {
         "label": "damp",
-        "title": "6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.",
+        "title": "6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.\nNeeds STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.",
         "positions": [
           {
             "label": "0",
@@ -2566,160 +2588,188 @@
     ]
   },
   {
-    "id": "synth-fm",
-    "label": "FM",
-    "title": "6.5 · FM — a sine modulated by another: the electric piano.\nFM its level;\nRATO the modulator's frequency over the note's;\nINDX how deep the modulation starts;\nIDEC how fast it fades, which is how fast the bark becomes a pure tone.",
-    "image": "docs/img/module/synth-fm.jpg",
+    "id": "synth-wave",
+    "label": "Wave · FM",
+    "title": "6.5 · Wave · FM — two layers.\nWAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away.\nFM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades.\nEach is silent while its level is 0.",
+    "image": "docs/img/module/synth-wave.jpg",
     "mode": "lorenz",
     "controls": [
       {
-        "label": "fm",
-        "title": "6.5.1 · FM level — the FM layer's share of the sound.",
+        "label": "shp",
+        "title": "6.5.1 · Wave shape — what both oscillators play. Silent while WAVE and WAV2 are 0.\nThe filter shapes it: with DARK and BRGT low the bright ones lose their edge.",
+        "positions": [
+          {
+            "label": "sine",
+            "title": "6.5.1 · sine — one pure frequency"
+          },
+          {
+            "label": "tri",
+            "title": "6.5.1 · triangle — soft and hollow"
+          },
+          {
+            "label": "sqr",
+            "title": "6.5.1 · square — hollow and reedy"
+          },
+          {
+            "label": "saw",
+            "title": "6.5.1 · saw — every harmonic, the brightest"
+          },
+          {
+            "label": "org",
+            "title": "6.5.1 · organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′"
+          },
+          {
+            "label": "nse",
+            "title": "6.5.1 · noise — a 15-bit shift register, tuned to the key"
+          }
+        ]
+      },
+      {
+        "label": "wave",
+        "title": "6.5.2 · Wave level — how much of the first oscillator is in the sound. SHP is its shape.",
         "positions": [
           {
             "label": "0",
-            "title": "6.5.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "6.5.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "1",
-            "title": "6.5.1 · 1 — the highest this knob goes; turned fully clockwise"
+            "title": "6.5.2 · 1 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
-        "label": "rato",
-        "title": "6.5.2 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, others bell-like.",
-        "positions": [
-          {
-            "label": "0.5",
-            "title": "6.5.2 · 0.5 — the lowest this knob goes; turned fully counter-clockwise"
-          },
-          {
-            "label": "16",
-            "title": "6.5.2 · 16 — the highest this knob goes; turned fully clockwise"
-          }
-        ]
-      },
-      {
-        "label": "indx",
-        "title": "6.5.3 · Index — how deep the modulation starts: higher is brighter and harsher.",
+        "label": "wav2",
+        "title": "6.5.3 · Second wave level — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key.\nIt needs no WAVE to sound, but the two together are what beats and thickens.",
         "positions": [
           {
             "label": "0",
             "title": "6.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
+            "label": "1",
+            "title": "6.5.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "det2",
+        "title": "6.6.1 · Second wave detune — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth.\nSilent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.",
+        "positions": [
+          {
+            "label": "-1.2k",
+            "title": "6.6.1 · -1.2k — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1.2k",
+            "title": "6.6.1 · 1.2k — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fm",
+        "title": "6.6.2 · FM level — how much of the FM voice is in the sound.\nAt 0 RATO, INDX and IDEC do nothing.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.6.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "6.6.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "rato",
+        "title": "6.6.3 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like.\nNeeds FM and INDX up.",
+        "positions": [
+          {
+            "label": "0.5",
+            "title": "6.6.3 · 0.5 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "16",
+            "title": "6.6.3 · 16 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "indx",
+        "title": "6.7.1 · Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher.\nNeeds FM up. It fades over IDEC, so listen at the start of the note.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.7.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
             "label": "10",
-            "title": "6.5.3 · 10 — the highest this knob goes; turned fully clockwise"
+            "title": "6.7.1 · 10 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "idec",
-        "title": "6.6.1 · Index decay — how fast the modulation fades, in seconds.",
+        "title": "6.7.2 · Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark.\nNeeds FM and INDX up.",
         "positions": [
           {
             "label": "0.01",
-            "title": "6.6.1 · 0.01 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "6.7.2 · 0.01 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "3",
-            "title": "6.6.1 · 3 — the highest this knob goes; turned fully clockwise"
+            "title": "6.7.2 · 3 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }
     ]
   },
   {
-    "id": "synth-wave",
-    "label": "Wave · Noise",
-    "title": "6.7 · Wave · Noise — WAVE is one oscillator, a generator waveform, the organ's drawbars or tuned noise, at a level;\nNOISE is a burst of filtered noise at the start of each note — a hammer, a quill, a tine's click — at TONE times the note, dying over NDEC.",
-    "image": "docs/img/module/synth-wave.jpg",
+    "id": "synth-noise",
+    "label": "Noise",
+    "title": "6.8 · Noise — a burst of filtered noise at the start of each note: a hammer, a quill, a tine's click.\nNSE is its level, TONE its pitch and NDEC its length. All silent while NSE is 0.",
+    "image": "docs/img/module/synth-noise.jpg",
     "mode": "lorenz",
     "controls": [
       {
-        "label": "shp",
-        "title": "6.7.1 · Wave shape — the oscillator: sine, triangle, square, saw, the organ's drawbars (16′ 8′ 5⅓′ 4′ 2⅔′) or tuned shift-register noise.",
-        "positions": [
-          {
-            "label": "sine",
-            "title": "6.7.1 · sine — one pure frequency"
-          },
-          {
-            "label": "tri",
-            "title": "6.7.1 · triangle — soft and hollow"
-          },
-          {
-            "label": "sqr",
-            "title": "6.7.1 · square — hollow and reedy"
-          },
-          {
-            "label": "saw",
-            "title": "6.7.1 · saw — every harmonic, the brightest"
-          },
-          {
-            "label": "org",
-            "title": "6.7.1 · organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′"
-          },
-          {
-            "label": "nse",
-            "title": "6.7.1 · noise — a 15-bit shift register, tuned to the key"
-          }
-        ]
-      },
-      {
-        "label": "wave",
-        "title": "6.7.2 · Wave level — the oscillator layer's share of the sound.",
-        "positions": [
-          {
-            "label": "0",
-            "title": "6.7.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
-          },
-          {
-            "label": "1",
-            "title": "6.7.2 · 1 — the highest this knob goes; turned fully clockwise"
-          }
-        ]
-      },
-      {
         "label": "nse",
-        "title": "6.7.3 · Noise level — the burst at the start of each note.",
+        "title": "6.8.1 · Noise level — how loud the burst at the start of each note is.\nAt 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up.",
         "positions": [
           {
             "label": "0",
-            "title": "6.7.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "6.8.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "1",
-            "title": "6.7.3 · 1 — the highest this knob goes; turned fully clockwise"
+            "title": "6.8.1 · 1 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "tone",
-        "title": "6.8.1 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click.",
+        "title": "6.8.2 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click.\nNeeds NSE up, and is easiest to tell with a long NDEC.",
         "positions": [
           {
             "label": "1",
-            "title": "6.8.1 · 1 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "6.8.2 · 1 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "16",
-            "title": "6.8.1 · 16 — the highest this knob goes; turned fully clockwise"
+            "title": "6.8.2 · 16 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "ndec",
-        "title": "6.8.2 · Noise decay — how fast the burst dies, in seconds.",
+        "title": "6.8.3 · Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top.\nNeeds NSE up.",
         "positions": [
           {
             "label": "0.002",
-            "title": "6.8.2 · 0.002 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "6.8.3 · 0.002 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "0.2",
-            "title": "6.8.2 · 0.2 — the highest this knob goes; turned fully clockwise"
+            "title": "6.8.3 · 0.2 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }
@@ -2728,13 +2778,13 @@
   {
     "id": "synth-filter",
     "label": "Filter",
-    "title": "6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck.\nRESO is its resonance.",
+    "title": "6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck.\nRESO is its resonance.\nAt 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first.",
     "image": "docs/img/module/synth-filter.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "brgt",
-        "title": "6.9.1 · Bright — where the filter opens, in multiples of the note.",
+        "title": "6.9.1 · Bright — where the filter opens at the strike, in multiples of the note.\nWith DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.",
         "positions": [
           {
             "label": "1",
@@ -2748,7 +2798,7 @@
       },
       {
         "label": "dark",
-        "title": "6.9.2 · Dark — where the filter settles, in multiples of the note: the same as bright is no sweep at all.",
+        "title": "6.9.2 · Dark — where the filter settles, in multiples of the note: low is muffled.\nThe same as BRGT is no sweep at all, and FDEC then does nothing.",
         "positions": [
           {
             "label": "1",
@@ -2762,7 +2812,7 @@
       },
       {
         "label": "fdec",
-        "title": "6.9.3 · Filter decay — how long the filter takes to close, in seconds.",
+        "title": "6.9.3 · Filter decay — how long the filter takes from BRGT to DARK, in seconds.\nDoes nothing while the two are the same, as they are on every preset but harpsichord.",
         "positions": [
           {
             "label": "0.01",
@@ -2776,7 +2826,7 @@
       },
       {
         "label": "reso",
-        "title": "6.10.1 · Resonance — the filter's peak at its cutoff.",
+        "title": "6.10.1 · Resonance — the filter's peak at its cutoff: a whistle that follows the sweep.\nHardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.",
         "positions": [
           {
             "label": "0.1",
@@ -2793,13 +2843,13 @@
   {
     "id": "synth-amp",
     "label": "Amp",
-    "title": "6.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC (at C3), which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass;\nREL is how long letting go takes.",
+    "title": "6.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC, which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass.\nREL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.",
     "image": "docs/img/module/synth-amp.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "atk",
-        "title": "6.11.1 · Attack — how long the note takes to rise, in seconds.",
+        "title": "6.11.1 · Attack — how long the note takes to rise, in seconds: short is a strike, long a swell.\nA long one hides the Noise burst and FM's bark, which are over before it is up.",
         "positions": [
           {
             "label": "0.001",
@@ -2813,7 +2863,7 @@
       },
       {
         "label": "dec",
-        "title": "6.11.2 · Decay — the time constant of the fall towards sustain, in seconds, at C3.",
+        "title": "6.11.2 · Decay — the time constant of the fall towards SUS, in seconds, at C3.\nAt SUS 1 there is no fall and it does nothing.",
         "positions": [
           {
             "label": "0.05",
@@ -2827,7 +2877,7 @@
       },
       {
         "label": "ktrk",
-        "title": "6.11.3 · Key tracking — how much shorter the decay is up the keyboard: 1 halves the decay every eighteen semitones up from C3, a piano's; 0 is the same everywhere.",
+        "title": "6.11.3 · Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere.\nCompare a low key and a high one. Does nothing at SUS 1.",
         "positions": [
           {
             "label": "0",
@@ -2841,7 +2891,7 @@
       },
       {
         "label": "sus",
-        "title": "6.12.1 · Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ.",
+        "title": "6.12.1 · Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ.\nBelow 1, DEC is how long it takes to get there.",
         "positions": [
           {
             "label": "0",
@@ -2855,7 +2905,7 @@
       },
       {
         "label": "rel",
-        "title": "6.12.2 · Release — how long the note takes to stop once let go, in seconds.",
+        "title": "6.12.2 · Release — how long the note takes to stop once let go, in seconds.\nRaise it to let notes run into each other. With SUS and DEC low the note may be gone before you let go.",
         "positions": [
           {
             "label": "0.01",
@@ -2866,20 +2916,248 @@
             "title": "6.12.2 · 3 — the highest this knob goes; turned fully clockwise"
           }
         ]
+      },
+      {
+        "label": "phas",
+        "title": "6.12.3 · Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental.\nWorks only with RSTK on stack, and on a note that still rings.\n0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.12.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "360",
+            "title": "6.12.3 · 360 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
       }
     ]
   },
   {
     "id": "keys",
     "label": "Keys",
-    "title": "7.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper).\nThe bed is the whole piano, A0 to C8, across the whole bay;\nwhat it sounds like, how loud and on which speakers is the Synth bay above it.",
+    "title": "7.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper).\nThe bed is the whole piano, A0 to C8.\nWhat it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once:\nan arpeggiator, an LFO, an echo and a reverb, all off to begin with.\nThe LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.",
     "image": "docs/img/module/keys.jpg",
-    "mode": "lorenz"
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "arp",
+        "title": "7.1.1 · Arpeggiator — plays the held keys one at a time, round and round, for as long as they are held.\nHold two keys or more, or one with OCT above 1. DIV is how fast, at the Matrix's TEMPO.\nWhile the Matrix runs the notes fall on its beat. The Player's notes and an agent's are not arpeggiated.",
+        "positions": [
+          {
+            "label": "off",
+            "title": "7.1.1 · off — held keys sound together"
+          },
+          {
+            "label": "up",
+            "title": "7.1.1 · up — lowest to highest, over the octaves"
+          },
+          {
+            "label": "down",
+            "title": "7.1.1 · down — highest to lowest"
+          },
+          {
+            "label": "updn",
+            "title": "7.1.1 · up and down — up, then back, the ends played once"
+          }
+        ]
+      },
+      {
+        "label": "div",
+        "title": "7.2.1 · Arpeggiator division — how long each of its notes is, as a part of a bar of four at the Matrix's TEMPO.\nSilent while ARP is off. Sixteenths follow the Matrix's SWING.",
+        "positions": [
+          {
+            "label": "4",
+            "title": "7.2.1 · quarter notes — one to the beat"
+          },
+          {
+            "label": "8",
+            "title": "7.2.1 · eighths — two to the beat"
+          },
+          {
+            "label": "8t",
+            "title": "7.2.1 · eighth triplets — three to the beat"
+          },
+          {
+            "label": "16",
+            "title": "7.2.1 · sixteenths — four to the beat, the Matrix's own step"
+          },
+          {
+            "label": "16t",
+            "title": "7.2.1 · sixteenth triplets — six to the beat"
+          },
+          {
+            "label": "32",
+            "title": "7.2.1 · thirty-seconds — eight to the beat"
+          }
+        ]
+      },
+      {
+        "label": "oct",
+        "title": "7.3.1 · Arpeggiator octaves — over how many octaves the held keys are repeated. Silent while ARP is off.",
+        "positions": [
+          {
+            "label": "1",
+            "title": "7.3.1 · 1 — the keys as held"
+          },
+          {
+            "label": "2",
+            "title": "7.3.1 · 2 — then the same an octave up"
+          },
+          {
+            "label": "3",
+            "title": "7.3.1 · 3 — over three octaves"
+          },
+          {
+            "label": "4",
+            "title": "7.3.1 · 4 — over four octaves"
+          }
+        ]
+      },
+      {
+        "label": "lfo",
+        "title": "7.4.1 · LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift.\nDoes nothing while DPTH is 0.",
+        "positions": [
+          {
+            "label": "0.05",
+            "title": "7.4.1 · 0.05 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "20",
+            "title": "7.4.1 · 20 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "dpth",
+        "title": "7.5.1 · LFO depth — how far the LFO moves what DEST says; 0 is off.\nAt 1 that is a whole tone either way, two octaves of the filter, or the level all the way down.\nRaised from 0, it is heard from the next note on.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "7.5.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "7.5.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "lwav",
+        "title": "7.6.1 · LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.",
+        "positions": [
+          {
+            "label": "sine",
+            "title": "7.6.1 · sine — smoothly back and forth"
+          },
+          {
+            "label": "tri",
+            "title": "7.6.1 · triangle — back and forth at an even speed"
+          },
+          {
+            "label": "sqr",
+            "title": "7.6.1 · square — jumps between two places: a trill, or on and off"
+          },
+          {
+            "label": "saw",
+            "title": "7.6.1 · saw — climbs and drops back"
+          }
+        ]
+      },
+      {
+        "label": "dest",
+        "title": "7.7.1 · LFO destination — what it moves. Does nothing while DPTH is 0.",
+        "positions": [
+          {
+            "label": "ptch",
+            "title": "7.7.1 · pitch — vibrato"
+          },
+          {
+            "label": "filt",
+            "title": "7.7.1 · filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move"
+          },
+          {
+            "label": "lvl",
+            "title": "7.7.1 · level — tremolo"
+          }
+        ]
+      },
+      {
+        "label": "time",
+        "title": "7.8.1 · Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.",
+        "positions": [
+          {
+            "label": "0.02",
+            "title": "7.8.1 · 0.02 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1.5",
+            "title": "7.8.1 · 1.5 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fbk",
+        "title": "7.9.1 · Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "7.9.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "0.95",
+            "title": "7.9.1 · 0.95 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "echo",
+        "title": "7.10.1 · Echo level — how loud the echoes are beside the notes; 0 is off.\nTIME is how far apart they come and FBK how many. Short notes show them best.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "7.10.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "7.10.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "size",
+        "title": "7.11.1 · Reverb size — how long the room takes to fall silent, in seconds: 0.3 a small room, 6 a cathedral. Silent while VERB is 0.",
+        "positions": [
+          {
+            "label": "0.3",
+            "title": "7.11.1 · 0.3 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "6",
+            "title": "7.11.1 · 6 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "verb",
+        "title": "7.12.1 · Reverb level — how much of the room is heard beside the notes; 0 is off. SIZE is how long it rings.\nThe echoes go into it too.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "7.12.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "7.12.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "tm",
     "label": "Matrix",
-    "title": "8.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them as pings at the tempo, over as many columns as the steps knob says.\nThe four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat;\nthey count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune.\nA preset tab loads a pattern into them to play or to edit.\nThe pentatonic rows mean any pattern is consonant.",
+    "title": "8.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says.\nThe four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat;\nthey count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune.\nA preset tab loads a pattern into them to play or to edit.\nThe pentatonic rows mean any pattern is consonant.",
     "image": "docs/img/module/tm.jpg",
     "mode": "lorenz",
     "controls": [
@@ -2980,19 +3258,29 @@
           {
             "label": "",
             "title": "8.2.1 · noise — a 15-bit shift register; the pad's pitch sets its playback rate"
+          },
+          {
+            "label": "syn",
+            "title": "8.2.1 · synth — each pad is a note of the Synth bay: its preset and every knob on it, but this module's LVL and the Mixer's TM column. Held for DECAY, then it rings on for the bay's REL"
           }
         ]
       },
       {
-        "label": "RunClear",
-        "title": "8.2.2"
+        "label": "decay",
+        "title": "8.2.2",
+        "positions": [
+          {
+            "label": "0.1",
+            "title": "8.2.2 · 0.1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "8",
+            "title": "8.2.2 · 8 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
       },
       {
-        "label": "Run",
-        "title": "8.2.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way).\nPressing a preset tab starts it too."
-      },
-      {
-        "label": "drums",
+        "label": "accnt",
         "title": "8.2.3",
         "positions": [
           {
@@ -3000,8 +3288,246 @@
             "title": "8.2.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
+            "label": "1",
+            "title": "8.2.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "swing",
+        "title": "8.3.1",
+        "positions": [
+          {
+            "label": "50",
+            "title": "8.3.1 · 50 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "75",
+            "title": "8.3.1 · 75 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "RunClear",
+        "title": "8.3.2"
+      },
+      {
+        "label": "Run",
+        "title": "8.3.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way).\nPressing a preset tab starts it too."
+      },
+      {
+        "label": "drums",
+        "title": "8.3.3",
+        "positions": [
+          {
+            "label": "0",
+            "title": "8.3.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
             "label": "100",
-            "title": "8.2.3 · 100 — the highest this knob goes; turned fully clockwise"
+            "title": "8.3.3 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mp",
+    "label": "Player",
+    "title": "9.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys.\nDrop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE.\nAgents send one over MCP (midi_play) or OSC (/chaosrack/midi/play).\nWhere it is heard is the Mixer's: the KY and DR columns.",
+    "image": "docs/img/module/mp.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "Play Loop",
+        "title": "9.1.1"
+      },
+      {
+        "label": "Play",
+        "title": "9.1.1 · Play — plays the file loaded from where it stands; off pauses it there"
+      },
+      {
+        "label": "Loop",
+        "title": "9.1.1 · Loop — at the end of the file, start it again"
+      },
+      {
+        "label": "rate",
+        "title": "9.1.2 · Rate — the tempo as a percentage of the file's own: 50 is half speed, 200 twice (25–400)",
+        "positions": [
+          {
+            "label": "25",
+            "title": "9.1.2 · 25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "400",
+            "title": "9.1.2 · 400 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "pos0:00.0StopLoad",
+        "title": "9.1.3"
+      }
+    ]
+  },
+  {
+    "id": "drums",
+    "label": "Drums",
+    "title": "9.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other.\nStrike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent.\nWhere it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.",
+    "image": "docs/img/module/drums.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "lvl",
+        "title": "9.2.1 · Level — how loud the Drums play (0–100)",
+        "positions": [
+          {
+            "label": "0",
+            "title": "9.2.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "9.2.1 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "kick",
+        "title": "9.2.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "9.2.2 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "9.2.2 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "kdec",
+        "title": "9.2.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals",
+        "positions": [
+          {
+            "label": "0.25",
+            "title": "9.2.3 · 0.25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "9.2.3 · 4 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "snr",
+        "title": "9.3.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "9.3.1 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "9.3.1 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "sdec",
+        "title": "9.3.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals",
+        "positions": [
+          {
+            "label": "0.25",
+            "title": "9.3.2 · 0.25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "9.3.2 · 4 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "tom",
+        "title": "9.3.3 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "9.3.3 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "9.3.3 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "tdec",
+        "title": "9.4.1 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals",
+        "positions": [
+          {
+            "label": "0.25",
+            "title": "9.4.1 · 0.25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "9.4.1 · 4 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "hat",
+        "title": "9.4.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "9.4.2 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "9.4.2 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "hdec",
+        "title": "9.4.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals",
+        "positions": [
+          {
+            "label": "0.25",
+            "title": "9.4.3 · 0.25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "9.4.3 · 4 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "cym",
+        "title": "9.5.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "9.5.1 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "9.5.1 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "cdec",
+        "title": "9.5.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals",
+        "positions": [
+          {
+            "label": "0.25",
+            "title": "9.5.2 · 0.25 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "9.5.2 · 4 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }
@@ -3016,7 +3542,7 @@
     "controls": [
       {
         "label": "pin",
-        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source\u003erow"
+        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source>row"
       },
       {
         "label": "lvl",

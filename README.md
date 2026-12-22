@@ -61,7 +61,6 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
 - [The rack](#the-rack)
   - [Visual](#visual)
   - [Visual · Model](#visual--model)
-  - [Radio](#radio)
   - [Monitor](#monitor)
   - [View](#view)
   - [Grid](#grid)
@@ -77,6 +76,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [Wow & Flutter](#wow--flutter)
   - [Features](#features-1)
   - [Timing](#timing)
+  - [Radio](#radio)
   - [Scope 1](#scope-1)
   - [Gen 1](#gen-1)
   - [Scope 2](#scope-2)
@@ -87,12 +87,14 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [Gen 4](#gen-4)
   - [Synth](#synth)
   - [String](#string)
-  - [FM](#fm)
-  - [Wave · Noise](#wave--noise)
+  - [Wave · FM](#wave--fm)
+  - [Noise](#noise)
   - [Filter](#filter)
   - [Amp](#amp)
   - [Keys](#keys)
   - [Matrix](#matrix)
+  - [Player](#player)
+  - [Drums](#drums)
   - [Mixer](#mixer)
   - [Mod](#mod)
 - [Physical dimensions](#physical-dimensions)
@@ -2489,23 +2491,6 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 </details>
 
-### Radio
-
-![The Radio module](docs/img/module/radio.jpg)
-
-2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them. Pick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
-
-<details><summary>Controls</summary>
-
-- **country** — 2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there
-- **state** — 2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
-- **find** — 2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
-- **stations** — 2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air
-- **on air** — On air — the station playing, and how it is doing
-- **tune** — 2.4.2 · Tune — step through the stations found, or stop
-
-</details>
-
 ### Monitor
 
 <img src="docs/img/module/monitor.jpg" alt="The Monitor module" width="288" height="513" align="right">
@@ -2839,6 +2824,23 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <br clear="all">
 
+### Radio
+
+![The Radio module](docs/img/module/radio.jpg)
+
+2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them. Pick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
+
+<details><summary>Controls</summary>
+
+- **country** — 2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there
+- **state** — 2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
+- **find** — 2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
+- **stations** — 2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air
+- **on air** — On air — the station playing, and how it is doing
+- **tune** — 2.4.2 · Tune — step through the stations found, or stop
+
+</details>
+
 ### Scope 1
 
 <img src="docs/img/module/scope.jpg" alt="The Scope 1 module" width="288" height="513" align="right">
@@ -3021,14 +3023,19 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Synth
 
-<img src="docs/img/module/synth-synth.jpg" alt="The Synth module" width="150" height="513" align="right">
+<img src="docs/img/module/synth-synth.jpg" alt="The Synth module" width="147" height="504" align="right">
 
-6.1 · Synth — the sound the keyboard plays. PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud. Where it is heard is the Mixer's: its KY column.
+6.1 · Synth — the sound of the Keys, and of the Matrix with its WAVE on syn. PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does. Four layers make a note: String, Wave, FM and Noise, each silent while its level is 0. Filter and Amp shape them together. It is heard on the Mixer's KY column.
 
 <details><summary>Controls</summary>
 
-- **prst** — 6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.
-- **lvl** — 6.1.2 · Level — how loud the keyboard plays (0–100).
+- **prst** — 6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there. All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised. RSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
+- **lvl** — 6.1.2 · Level — how loud the keyboard plays (0–100). The Matrix on syn has its own LVL.
+- **rstk** — 6.1.3 · Restrike — what a key struck again while its last note still sounds does. Heard only on a note that still rings: raise DEC, or SUS and REL, and tap one key.
+  - `piano` — piano — strikes the sounding note again, as a hammer strikes a string that is still ringing: the same sound however fast or slow the key is tapped
+  - `stack` — stack — starts a second note over the ringing one, its fundamental PHAS degrees from the old one's
+  - `random` — random — starts a second note over the ringing one wherever the strike lands, so the timbre changes from strike to strike
+  - `cut` — cut — fades the ringing note in 5 ms and starts a fresh one, a synthesizer's retrigger
 
 </details>
 
@@ -3036,60 +3043,62 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### String
 
-<img src="docs/img/module/synth-string.jpg" alt="The String module" width="426" height="513" align="left">
+<img src="docs/img/module/synth-string.jpg" alt="The String module" width="419" height="504" align="left">
 
-6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. STR its level; PART how many partials; TILT how fast they fall away up the series; INHM the string's stiffness, which sharpens the upper partials (×10⁻⁴); STRK where along the string it is struck, which silences the partials with a node there; UNI the detune between the two strings of each low partial, in cents; DAMP how much faster each higher partial dies.
+6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob here is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.
 
 <details><summary>Controls</summary>
 
-- **str** — 6.2.1 · String level — the additive layer's share of the sound.
-- **part** — 6.2.2 · Partials — how many of the string's overtones sound.
-- **tilt** — 6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow.
-- **inhm** — 6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: none is an organ pipe's series, a piano's is about 2.5.
-- **strk** — 6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; 0 is off.
-- **uni** — 6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents: their slow beating is a piano's shimmer.
-- **damp** — 6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.
+- **str** — 6.2.1 · String level — how much of the string is in the sound. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
+- **part** — 6.2.2 · Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest. Needs STR up. A high TILT makes the upper ones too quiet to tell.
+- **tilt** — 6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow. Needs STR up and PART above 1.
+- **inhm** — 6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's. Needs STR up and several partials; it moves the high ones most.
+- **strk** — 6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
+- **uni** — 6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
+- **damp** — 6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 
 </details>
 
 <br clear="all">
 
-### FM
+### Wave · FM
 
-<img src="docs/img/module/synth-fm.jpg" alt="The FM module" width="288" height="513" align="right">
+<img src="docs/img/module/synth-wave.jpg" alt="The Wave · FM module" width="419" height="504" align="right">
 
-6.5 · FM — a sine modulated by another: the electric piano. FM its level; RATO the modulator's frequency over the note's; INDX how deep the modulation starts; IDEC how fast it fades, which is how fast the bark becomes a pure tone.
-
-<details><summary>Controls</summary>
-
-- **fm** — 6.5.1 · FM level — the FM layer's share of the sound.
-- **rato** — 6.5.2 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, others bell-like.
-- **indx** — 6.5.3 · Index — how deep the modulation starts: higher is brighter and harsher.
-- **idec** — 6.6.1 · Index decay — how fast the modulation fades, in seconds.
-
-</details>
-
-<br clear="all">
-
-### Wave · Noise
-
-<img src="docs/img/module/synth-wave.jpg" alt="The Wave · Noise module" width="288" height="513" align="left">
-
-6.7 · Wave · Noise — WAVE is one oscillator, a generator waveform, the organ's drawbars or tuned noise, at a level; NOISE is a burst of filtered noise at the start of each note — a hammer, a quill, a tine's click — at TONE times the note, dying over NDEC.
+6.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0.
 
 <details><summary>Controls</summary>
 
-- **shp** — 6.7.1 · Wave shape — the oscillator: sine, triangle, square, saw, the organ's drawbars (16′ 8′ 5⅓′ 4′ 2⅔′) or tuned shift-register noise.
+- **shp** — 6.5.1 · Wave shape — what both oscillators play. Silent while WAVE and WAV2 are 0. The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
   - `sine` — sine — one pure frequency
   - `tri` — triangle — soft and hollow
   - `sqr` — square — hollow and reedy
   - `saw` — saw — every harmonic, the brightest
   - `org` — organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
   - `nse` — noise — a 15-bit shift register, tuned to the key
-- **wave** — 6.7.2 · Wave level — the oscillator layer's share of the sound.
-- **nse** — 6.7.3 · Noise level — the burst at the start of each note.
-- **tone** — 6.8.1 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click.
-- **ndec** — 6.8.2 · Noise decay — how fast the burst dies, in seconds.
+- **wave** — 6.5.2 · Wave level — how much of the first oscillator is in the sound. SHP is its shape.
+- **wav2** — 6.5.3 · Second wave level — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
+- **det2** — 6.6.1 · Second wave detune — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
+- **fm** — 6.6.2 · FM level — how much of the FM voice is in the sound. At 0 RATO, INDX and IDEC do nothing.
+- **rato** — 6.6.3 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like. Needs FM and INDX up.
+- **indx** — 6.7.1 · Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher. Needs FM up. It fades over IDEC, so listen at the start of the note.
+- **idec** — 6.7.2 · Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark. Needs FM and INDX up.
+
+</details>
+
+<br clear="all">
+
+### Noise
+
+<img src="docs/img/module/synth-noise.jpg" alt="The Noise module" width="147" height="504" align="left">
+
+6.8 · Noise — a burst of filtered noise at the start of each note: a hammer, a quill, a tine's click. NSE is its level, TONE its pitch and NDEC its length. All silent while NSE is 0.
+
+<details><summary>Controls</summary>
+
+- **nse** — 6.8.1 · Noise level — how loud the burst at the start of each note is. At 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up.
+- **tone** — 6.8.2 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click. Needs NSE up, and is easiest to tell with a long NDEC.
+- **ndec** — 6.8.3 · Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top. Needs NSE up.
 
 </details>
 
@@ -3097,16 +3106,16 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Filter
 
-<img src="docs/img/module/synth-filter.jpg" alt="The Filter module" width="288" height="513" align="right">
+<img src="docs/img/module/synth-filter.jpg" alt="The Filter module" width="282" height="504" align="right">
 
-6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance.
+6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first.
 
 <details><summary>Controls</summary>
 
-- **brgt** — 6.9.1 · Bright — where the filter opens, in multiples of the note.
-- **dark** — 6.9.2 · Dark — where the filter settles, in multiples of the note: the same as bright is no sweep at all.
-- **fdec** — 6.9.3 · Filter decay — how long the filter takes to close, in seconds.
-- **reso** — 6.10.1 · Resonance — the filter's peak at its cutoff.
+- **brgt** — 6.9.1 · Bright — where the filter opens at the strike, in multiples of the note. With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
+- **dark** — 6.9.2 · Dark — where the filter settles, in multiples of the note: low is muffled. The same as BRGT is no sweep at all, and FDEC then does nothing.
+- **fdec** — 6.9.3 · Filter decay — how long the filter takes from BRGT to DARK, in seconds. Does nothing while the two are the same, as they are on every preset but harpsichord.
+- **reso** — 6.10.1 · Resonance — the filter's peak at its cutoff: a whistle that follows the sweep. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
 
 </details>
 
@@ -3114,17 +3123,18 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Amp
 
-<img src="docs/img/module/synth-amp.jpg" alt="The Amp module" width="288" height="513" align="left">
+<img src="docs/img/module/synth-amp.jpg" alt="The Amp module" width="282" height="504" align="left">
 
-6.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC (at C3), which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass; REL is how long letting go takes.
+6.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC, which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass. REL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.
 
 <details><summary>Controls</summary>
 
-- **atk** — 6.11.1 · Attack — how long the note takes to rise, in seconds.
-- **dec** — 6.11.2 · Decay — the time constant of the fall towards sustain, in seconds, at C3.
-- **ktrk** — 6.11.3 · Key tracking — how much shorter the decay is up the keyboard: 1 halves the decay every eighteen semitones up from C3, a piano's; 0 is the same everywhere.
-- **sus** — 6.12.1 · Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ.
-- **rel** — 6.12.2 · Release — how long the note takes to stop once let go, in seconds.
+- **atk** — 6.11.1 · Attack — how long the note takes to rise, in seconds: short is a strike, long a swell. A long one hides the Noise burst and FM's bark, which are over before it is up.
+- **dec** — 6.11.2 · Decay — the time constant of the fall towards SUS, in seconds, at C3. At SUS 1 there is no fall and it does nothing.
+- **ktrk** — 6.11.3 · Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere. Compare a low key and a high one. Does nothing at SUS 1.
+- **sus** — 6.12.1 · Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ. Below 1, DEC is how long it takes to get there.
+- **rel** — 6.12.2 · Release — how long the note takes to stop once let go, in seconds. Raise it to let notes run into each other. With SUS and DEC low the note may be gone before you let go.
+- **phas** — 6.12.3 · Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental. Works only with RSTK on stack, and on a note that still rings. 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
 
 </details>
 
@@ -3134,13 +3144,51 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ![The Keys module](docs/img/module/keys.jpg)
 
-7.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8, across the whole bay; what it sounds like, how loud and on which speakers is the Synth bay above it.
+7.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
+
+<details><summary>Controls</summary>
+
+- **arp** — 7.1.1 · Arpeggiator — plays the held keys one at a time, round and round, for as long as they are held. Hold two keys or more, or one with OCT above 1. DIV is how fast, at the Matrix's TEMPO. While the Matrix runs the notes fall on its beat. The Player's notes and an agent's are not arpeggiated.
+  - `off` — off — held keys sound together
+  - `up` — up — lowest to highest, over the octaves
+  - `down` — down — highest to lowest
+  - `updn` — up and down — up, then back, the ends played once
+- **div** — 7.2.1 · Arpeggiator division — how long each of its notes is, as a part of a bar of four at the Matrix's TEMPO. Silent while ARP is off. Sixteenths follow the Matrix's SWING.
+  - `4` — quarter notes — one to the beat
+  - `8` — eighths — two to the beat
+  - `8t` — eighth triplets — three to the beat
+  - `16` — sixteenths — four to the beat, the Matrix's own step
+  - `16t` — sixteenth triplets — six to the beat
+  - `32` — thirty-seconds — eight to the beat
+- **oct** — 7.3.1 · Arpeggiator octaves — over how many octaves the held keys are repeated. Silent while ARP is off.
+  - `1` — 1 — the keys as held
+  - `2` — 2 — then the same an octave up
+  - `3` — 3 — over three octaves
+  - `4` — 4 — over four octaves
+- **lfo** — 7.4.1 · LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift. Does nothing while DPTH is 0.
+- **dpth** — 7.5.1 · LFO depth — how far the LFO moves what DEST says; 0 is off. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
+- **lwav** — 7.6.1 · LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
+  - `sine` — sine — smoothly back and forth
+  - `tri` — triangle — back and forth at an even speed
+  - `sqr` — square — jumps between two places: a trill, or on and off
+  - `saw` — saw — climbs and drops back
+- **dest** — 7.7.1 · LFO destination — what it moves. Does nothing while DPTH is 0.
+  - `ptch` — pitch — vibrato
+  - `filt` — filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
+  - `lvl` — level — tremolo
+- **time** — 7.8.1 · Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
+- **fbk** — 7.9.1 · Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
+- **echo** — 7.10.1 · Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.
+- **size** — 7.11.1 · Reverb size — how long the room takes to fall silent, in seconds: 0.3 a small room, 6 a cathedral. Silent while VERB is 0.
+- **verb** — 7.12.1 · Reverb level — how much of the room is heard beside the notes; 0 is off. SIZE is how long it rings. The echoes go into it too.
+
+</details>
 
 ### Matrix
 
 ![The Matrix module](docs/img/module/tm.jpg)
 
-8.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them as pings at the tempo, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
+8.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
 
 <details><summary>Controls</summary>
 
@@ -3163,15 +3211,59 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
   - square — odd harmonics falling away slowly: hollow and reedy
   - sawtooth — every harmonic, the brightest of the four
   - noise — a 15-bit shift register; the pad's pitch sets its playback rate
-- **RunClear** — 8.2.2
-- **Run** — 8.2.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way). Pressing a preset tab starts it too.
-- **drums** — 8.2.3
+  - `syn` — synth — each pad is a note of the Synth bay: its preset and every knob on it, but this module's LVL and the Mixer's TM column. Held for DECAY, then it rings on for the bay's REL
+- **decay** — 8.2.2
+- **accnt** — 8.2.3
+- **swing** — 8.3.1
+- **RunClear** — 8.3.2
+- **Run** — 8.3.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way). Pressing a preset tab starts it too.
+- **drums** — 8.3.3
+
+</details>
+
+### Player
+
+<img src="docs/img/module/mp.jpg" alt="The Player module" width="147" height="504" align="right">
+
+9.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
+
+<details><summary>Controls</summary>
+
+- **Play Loop** — 9.1.1
+- **Play** — 9.1.1 · Play — plays the file loaded from where it stands; off pauses it there
+- **Loop** — 9.1.1 · Loop — at the end of the file, start it again
+- **rate** — 9.1.2 · Rate — the tempo as a percentage of the file's own: 50 is half speed, 200 twice (25–400)
+- **pos0:00.0StopLoad** — 9.1.3
+
+</details>
+
+<br clear="all">
+
+### Drums
+
+![The Drums module](docs/img/module/drums.jpg)
+
+9.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
+
+<details><summary>Controls</summary>
+
+- **lvl** — 9.2.1 · Level — how loud the Drums play (0–100)
+- **kick** — 9.2.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **kdec** — 9.2.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **snr** — 9.3.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **sdec** — 9.3.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **tom** — 9.3.3 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **tdec** — 9.4.1 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **hat** — 9.4.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **hdec** — 9.4.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **cym** — 9.5.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **cdec** — 9.5.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
 
 </details>
 
 ### Mixer
 
-<img src="docs/img/module/mixer.jpg" alt="The Mixer module" width="426" height="513" align="right">
+<img src="docs/img/module/mixer.jpg" alt="The Mixer module" width="426" height="513" align="left">
 
 9.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL below, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
 
