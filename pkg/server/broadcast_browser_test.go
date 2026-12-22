@@ -4,6 +4,7 @@ package server
 
 import (
 	"context"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -67,5 +68,32 @@ func TestIdleCountsFromWhenASessionCouldBegin(t *testing.T) {
 		if got := c.b.idle(c.since); got != c.want {
 			t.Errorf("%s: idle is %v", c.name, got)
 		}
+	}
+}
+
+// A signal stops the stream's browser and removes its profile,
+// which is in the temporary directory and grows with the stream.
+func TestASignalRemovesTheStreamsProfile(t *testing.T) {
+	bin, starts := browserFake(t)
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	was := broadcastRun
+	t.Cleanup(func() { broadcastRun = was })
+	broadcastRun.browser, broadcastRun.q = bin, streamQuality{640, 360, 30}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close() //nolint:errcheck // test cleanup
+	stop := broadcastStart(t.Context(), &broadcaster{log: t.Logf}, ln)
+	defer stop()
+	for deadline := time.Now().Add(5 * time.Second); browserStarts(starts) == 0; time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the browser was not started")
+		}
+	}
+	shutdownHooksRun()                                                                     // what a signal runs before the process exits
+	if left, _ := filepath.Glob(filepath.Join(tmp, "chaosrack-stream-*")); len(left) > 0 { //nolint:errcheck // the pattern is good
+		t.Errorf("left behind: %v", left)
 	}
 }

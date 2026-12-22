@@ -596,8 +596,10 @@ func broadcastStart(ctx context.Context, b *broadcaster, ln net.Listener) (stop 
 		defer close(done)
 		browserKeep(ctx, broadcastRun.browser, b.broadcastPageURL(addr), broadcastRun.q, b.idle, b.log)
 	}()
-	return func() {
+	stop = sync.OnceFunc(func() {
 		cancel()
 		<-done
-	}
+	})
+	onShutdown(stop) // a signal ends the process with no defer run
+	return stop
 }
