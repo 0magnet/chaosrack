@@ -593,7 +593,7 @@ func broadcastStart(ctx context.Context, b *broadcaster, ln net.Listener) (stop 
 		map[bool]string{true: " (Twitch bandwidth test)"}[streamFlags.bandwidthTest])
 	go func() {
 		defer close(done)
-		browserKeep(ctx, broadcastRun.browser, b.broadcastPageURL(addr), broadcastRun.q, b.log)
+		browserKeep(ctx, broadcastRun.browser, b.broadcastPageURL(addr), broadcastRun.q, b.idle, b.log)
 	}()
 	return func() {
 		cancel()

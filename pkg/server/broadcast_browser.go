@@ -59,15 +59,23 @@ func browserArgs(profile, url string, q streamQuality) []string {
 const (
 	browserWaitFirst = 2 * time.Second
 	browserWaitMost  = time.Minute
+
+	// browserIdleMost is how long the page may go without broadcasting once
+	// the server would take it, a slow first load included.
+	browserIdleMost = 2 * time.Minute
+	browserIdleLook = time.Second
 )
 
+// errBrowserIdle is why a browser that still ran was stopped.
+var errBrowserIdle = errors.New("its page stopped broadcasting")
+
 // browserKeep runs the browser on url while ctx lasts, starting it again
-// if it dies.
-func browserKeep(ctx context.Context, bin, url string, q streamQuality, log func(string, ...any)) {
+// if it dies or sits idle.
+func browserKeep(ctx context.Context, bin, url string, q streamQuality, idle func(since time.Time) bool, log func(string, ...any)) {
 	wait := browserWaitFirst
 	for ctx.Err() == nil {
 		start := time.Now()
-		err := browserRun(ctx, bin, url, q)
+		err := browserRun(ctx, bin, url, q, idle)
 		if ctx.Err() != nil {
 			return
 		}
@@ -85,8 +93,8 @@ func browserKeep(ctx context.Context, bin, url string, q streamQuality, log func
 }
 
 // browserRun runs the browser once, with a profile of its own, until it
-// exits or ctx ends.
-func browserRun(ctx context.Context, bin, url string, q streamQuality) error {
+// exits, ctx ends or idle says its page has stopped broadcasting.
+func browserRun(ctx context.Context, bin, url string, q streamQuality, idle func(since time.Time) bool) error {
 	profile, err := os.MkdirTemp("", "chaosrack-stream-")
 	if err != nil {
 		return err
@@ -99,18 +107,44 @@ func browserRun(ctx context.Context, bin, url string, q streamQuality) error {
 	}
 	exited := make(chan error, 1)
 	go func() { exited <- cmd.Wait() }()
+	start := time.Now()
+	look := time.NewTicker(browserIdleLook)
+	defer look.Stop()
+	for {
+		select {
+		case err := <-exited:
+			return err
+		case <-ctx.Done():
+			return errors.Join(ctx.Err(), browserEnd(cmd, exited))
+		case <-look.C:
+			if idle(start) {
+				_ = browserEnd(cmd, exited) //nolint:errcheck // stopped on purpose
+				return errBrowserIdle
+			}
+		}
+	}
+}
+
+// browserEnd stops the browser cmd runs, and gives how it exited.
+func browserEnd(cmd *exec.Cmd, exited <-chan error) error {
+	browserGroupStop(cmd)
 	select {
 	case err := <-exited:
 		return err
-	case <-ctx.Done():
-		browserGroupStop(cmd)
-		var err error
-		select {
-		case err = <-exited:
-		case <-time.After(5 * time.Second):
-			browserGroupKill(cmd)
-			err = <-exited
-		}
-		return errors.Join(ctx.Err(), err)
+	case <-time.After(5 * time.Second):
+		browserGroupKill(cmd)
+		return <-exited
 	}
+}
+
+// idle reports whether the page of a browser started at since has gone
+// browserIdleMost with no session it could have begun: hung, or crashed
+// while the browser lives.
+func (b *broadcaster) idle(since time.Time) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.next.After(since) {
+		since = b.next
+	}
+	return !b.busy && time.Since(since) > browserIdleMost
 }

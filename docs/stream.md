@@ -47,7 +47,8 @@ and `--audio` does not record it again.
 When the RTMP connection drops, ffmpeg stops and the page starts a new
 recording. The server lets it try after 2 s, then 4, 8 and so on up to a
 minute, and back to 2 s after a session that lasted a minute. If the
-browser dies it is started again the same way.
+browser dies, or its page has sent nothing for two minutes when it could
+have, the browser is started again the same way.
 
 | flag | |
 |---|---|
