@@ -67,11 +67,11 @@ func TestNewSTLRejectsWhatIsNotAnSTL(t *testing.T) {
 
 // binarySTL builds a valid binary STL with n identical triangles.
 func binarySTL(n uint32) []byte {
-	b := make([]byte, stlHeaderBytes)
+	b := make([]byte, 80)
 	copy(b, "a binary header")
 	b = binary.LittleEndian.AppendUint32(b, n)
 	for range n {
-		tri := make([]byte, 0, stlTriangleBytes)
+		tri := make([]byte, 0, 50)
 		for j := range 12 { // normal + three vertices, three floats each
 			tri = binary.LittleEndian.AppendUint32(tri, math.Float32bits(float32(j)))
 		}
@@ -104,7 +104,7 @@ func TestNewSTLReadsABinaryFile(t *testing.T) {
 // to take the process out with an out-of-memory kill rather than an error.
 func TestNewSTLRefusesAnImpossibleTriangleCount(t *testing.T) {
 	b := binarySTL(1)
-	binary.LittleEndian.PutUint32(b[stlHeaderBytes:], 0xFFFFFFFF)
+	binary.LittleEndian.PutUint32(b[80:], 0xFFFFFFFF)
 
 	_, err := NewSTL(b)
 	if err == nil {
@@ -119,7 +119,7 @@ func TestNewSTLRefusesAnImpossibleTriangleCount(t *testing.T) {
 // and is refused the same way rather than read past the end.
 func TestNewSTLRefusesATruncatedFile(t *testing.T) {
 	b := binarySTL(4)
-	if _, err := NewSTL(b[:len(b)-stlTriangleBytes]); err == nil {
+	if _, err := NewSTL(b[:len(b)-50]); err == nil {
 		t.Error("a truncated binary STL was accepted")
 	}
 }
@@ -137,20 +137,7 @@ facet normal 0 0 1
 endfacet
 endsolid test
 `
-	if !looksASCII([]byte(ascii)) {
-		t.Fatal("an ASCII STL was not recognized as one")
-	}
 	if _, err := NewSTL([]byte(ascii)); err != nil {
 		t.Errorf("an ASCII STL was refused: %v", err)
-	}
-}
-
-// A binary header often begins with the word solid, which is why the keyword
-// alone cannot decide the format.
-func TestLooksASCIINeedsMoreThanTheKeyword(t *testing.T) {
-	b := binarySTL(1)
-	copy(b, "solid a binary file whose header happens to say solid")
-	if looksASCII(b) {
-		t.Error("a binary file with solid in its header was taken for ASCII")
 	}
 }

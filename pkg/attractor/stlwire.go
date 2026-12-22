@@ -26,6 +26,9 @@ type STLWire struct {
 
 // STLFileWire parses STL bytes, binary or ASCII, into their wireframe.
 func STLFileWire(data []byte) (STLWire, error) {
+	if err := meshstl.CountCheck(data); err != nil {
+		return STLWire{}, err
+	}
 	solid, err := stl.From(bytes.NewReader(data))
 	if err != nil {
 		return STLWire{}, err

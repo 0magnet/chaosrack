@@ -7,13 +7,13 @@ package stlview
 import (
 	"bytes"
 	"encoding/base64"
-	"encoding/binary"
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/go-gl/mathgl/mgl32"
 	"gitlab.com/russoj88/stl/stl"
+
+	"github.com/0magnet/chaosrack/pkg/meshstl"
 )
 
 // STL is a stereolithograph
@@ -33,42 +33,10 @@ func (s STL) GetModel() ([]float32, []float32, []uint32) {
 	return s.v, s.c, s.i
 }
 
-// Binary STL is an 80-byte header, a uint32 triangle count, then that many
-// 50-byte triangles.
-const (
-	stlHeaderBytes   = 80
-	stlCountBytes    = 4
-	stlTriangleBytes = 50
-)
-
-// looksASCII reports whether the buffer is an ASCII STL rather than a binary
-// one. A binary header is arbitrary and often starts with "solid" too, so the
-// keyword alone does not decide it; an ASCII file also has facet records.
-func looksASCII(buffer []byte) bool {
-	head := buffer
-	if len(head) > 1024 {
-		head = head[:1024]
-	}
-	lower := strings.ToLower(string(head))
-	return strings.HasPrefix(strings.TrimLeft(lower, " \t\r\n"), "solid") &&
-		strings.Contains(lower, "facet")
-}
-
 // NewSTL parses STL data (binary or ASCII) into renderer-ready buffers.
 func NewSTL(buffer []byte) (o STL, err error) {
-	// The triangle count is read from the file and used to size an allocation,
-	// so a file that declares more triangles than it could possibly contain is
-	// a request to allocate that much memory. Two hundred bytes of anything
-	// declares about two billion triangles, which is a hundred gigabytes and
-	// an out-of-memory kill rather than a parse error — and this parses what a
-	// browser file input hands over.
-	if len(buffer) >= stlHeaderBytes+stlCountBytes && !looksASCII(buffer) {
-		count := binary.LittleEndian.Uint32(buffer[stlHeaderBytes : stlHeaderBytes+stlCountBytes])
-		need := uint64(stlHeaderBytes+stlCountBytes) + uint64(count)*stlTriangleBytes
-		if need > uint64(len(buffer)) {
-			return o, fmt.Errorf("stl: declares %d triangles, which needs %d bytes but the file is %d",
-				count, need, len(buffer))
-		}
+	if err := meshstl.CountCheck(buffer); err != nil {
+		return o, err
 	}
 
 	bufferReader := bytes.NewReader(buffer)
