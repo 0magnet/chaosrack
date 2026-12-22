@@ -113,6 +113,7 @@ LEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram
 AUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it.
 Only the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint.
 The spectrogram, the RTA and the transfer function color a value of their own, so with one of those as the model this knob changes nothing; MAP still does.
+A phosphor chosen on Style (Display) draws in its own color, and then this, MAP and the three swatches change nothing.
 
 <!-- key: rst-gradient-source -->
 Reset the color source
@@ -163,6 +164,7 @@ HUE is a raw hue sweep;
 heat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.
 Turbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.
 With SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then.
+A phosphor chosen on Style (Display) takes over the colors, and then this changes nothing.
 
 <!-- key: rst-gradient-colors -->
 Reset the color map
@@ -717,6 +719,7 @@ The two cannot name the same parameter: rows and columns varying the same thing 
 
 <!-- key: sweep-lo-cell -->
 Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.
+It needs a grid of more than one cell and something chosen on a Sweep dial.
 Turn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.
 For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.
 
@@ -751,6 +754,7 @@ Reset sweep start
 
 <!-- key: sweep-hi-cell -->
 Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction.
+It needs a grid of more than one cell and something chosen on a Sweep dial.
 Below the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.
 
 ### Sweep to buttons
@@ -780,6 +784,7 @@ Reset sweep end
 
 <!-- key: focus-n-cell -->
 Focus — which cell of the grid the knobs drive while Link is off.
+It needs a grid of more than one cell.
 Its positions follow the grid, so a sixteen-cell sheet has sixteen of them.
 Moving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it.
 
