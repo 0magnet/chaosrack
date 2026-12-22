@@ -46,13 +46,15 @@ func TestDensityFigureFillsTheMapsBox(t *testing.T) {
 // counts of two maps in one box are a picture of neither.
 func TestDensityStartsAgainWhenAConstantTurns(t *testing.T) {
 	r, c := idleRack(t, "clifford")
-	defer dynamics.ResetParams()
 	set(t, r, "density-sw", "1")
 	watch(t, r, c, 0.5)
 	set(t, r, "clifford-a", "2.5")
 	watch(t, r, c, 0.05)
-	m, _ := dynamics.MapFor("clifford")
-	lo, hi := dynamics.DensityBox(m, 100000)
+	var lo, hi [2]float64
+	r.params.Use(func() {
+		m, _ := dynamics.MapFor("clifford")
+		lo, hi = dynamics.DensityBox(m, 100000)
+	})
 	d := &r.scene.cloud.dens
 	if d.Lo != lo || d.Hi != hi {
 		t.Errorf("after the turn the box is %v..%v, the map fills %v..%v", d.Lo, d.Hi, lo, hi)

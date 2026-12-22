@@ -48,7 +48,7 @@ func (r *Rack) textSet(id, v string) {
 			return
 		}
 		r.custom.SetEquation(i, v)
-		r.custom.Compile()
+		r.params.Use(r.custom.Compile)
 		r.customControls()
 		r.refigure.Store(true)
 	case id == stlPath:

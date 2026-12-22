@@ -35,7 +35,8 @@ func (r *Rack) runSection(flow string, running bool) {
 	sv.last = now
 	_, scale := speedSteps(r.number("speed-slider"))
 	if frames > 0 || sv.sect.Crossings() == 0 {
-		sv.sect.Run(flow, float32(scale), max(frames, 1))
+		sv.sect.Pause = r.params.Yield
+		r.params.Use(func() { sv.sect.Run(flow, float32(scale), max(frames, 1)) })
 	}
 }
 

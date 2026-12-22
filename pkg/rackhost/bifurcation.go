@@ -57,17 +57,10 @@ func (r *Rack) bifFigure(running bool) (attractor.Figure, [][3]float64) {
 			// swept at the constants the scene is about to be given.
 			b.consts = at
 			b.sweep.Restart()
-			r.sound.mu.Lock()
-			for v, x := range r.flowValues() {
-				*v = x
-			}
-			r.sound.mu.Unlock()
+			r.params.ValuesSet(r.flowValues())
 		}
-		// The sweep turns the constant while it integrates, and Model Out
-		// reads it on the speaker's goroutine.
-		r.sound.mu.Lock()
-		b.sweep.Fill(flow, idx, p.Value, p.Min, p.Max, cols)
-		r.sound.mu.Unlock()
+		b.sweep.Pause = r.params.Yield
+		r.params.Use(func() { b.sweep.Fill(flow, idx, p.Value, p.Min, p.Max, cols) })
 	}
 	var f attractor.Figure
 	f.Kind = attractor.FigurePoints
@@ -145,9 +138,7 @@ func (r *Rack) bifCursor() (attractor.Figure, string) {
 	p := ps[idx]
 	l, rt := r.sound.window(envWindow)
 	env := b.env.follow((rms(l)+rms(rt))/2, r.sound.now())
-	r.sound.mu.Lock() // the sweep turns the constant under it while it fills
-	center := *p.Value
-	r.sound.mu.Unlock()
+	center := r.params.Value(p.Value)
 	v := attractor.BifAudioValue(env, float32(r.number("bif-depth")), center, p.Min, p.Max)
 	f := attractor.Figure{Kind: attractor.FigurePoints}
 	b.sweep.Cursor(v, p.Min, p.Max, func(x, y, _ float32) {

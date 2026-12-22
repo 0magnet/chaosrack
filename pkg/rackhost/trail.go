@@ -24,7 +24,13 @@ type trail struct {
 	// runs on at most a Trail past its window: the points between are
 	// integrated only to be dropped, and the window is new either way.
 	exact bool
+	// params is the rack's constants, which the flow is run at.
+	params *dynamics.ParamSet
 }
+
+// trailYieldSteps is how many steps a trail runs between two chances for
+// another rack, or this one's speaker, to have the constants.
+const trailYieldSteps = 256
 
 // trailBudget is the most integration steps one frame does. The page's is
 // 4,000,000 steps on a GPU's schedule; this one runs on the CPU between
@@ -51,7 +57,13 @@ func (t *trail) advance(key string, n int, speed, frames float64) bool {
 }
 
 // advanceIn is advance within budget integration steps.
-func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) bool {
+func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) (ran bool) {
+	t.params.Use(func() { ran = t.run(key, n, speed, frames, budget) })
+	return ran
+}
+
+// run is advanceIn with the rack's constants in force.
+func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 	dt, f, ok := dynamics.FlowFor(key)
 	if !ok || dt <= 0 {
 		return false
@@ -92,7 +104,12 @@ func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) 
 	}
 	t.pts = t.pts[:n]
 	from, skip := attractor.TrailSlide(t.pts, run)
+	steps := 0
 	for i := from - skip; i < n; i++ {
+		if steps += sub; steps >= trailYieldSteps {
+			steps = 0
+			t.params.Yield()
+		}
 		for range sub {
 			if euler {
 				dx, dy, dz := f(t.x, t.y, t.z)

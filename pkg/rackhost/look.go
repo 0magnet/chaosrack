@@ -91,7 +91,7 @@ func (r *Rack) flowValues() map[*float32]float32 {
 // with r.mu held.
 func (r *Rack) constantsAt(key, except string) string {
 	var b strings.Builder
-	b.WriteString(key + "|" + strconv.Itoa(int(dynamics.CurrentIntegrator())))
+	b.WriteString(key + "|" + strconv.Itoa(int(r.params.Integrator())))
 	for _, p := range dynamics.Constants(key) {
 		if p.ID != except {
 			b.WriteString("|" + r.value(p.ID))

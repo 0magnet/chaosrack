@@ -34,8 +34,8 @@ func (r *Rack) mirrorIntegrator(id, v string) {
 		}
 	}
 	if euler {
-		dynamics.SetIntegrator(dynamics.EulerIntegrator)
+		r.params.IntegratorSet(dynamics.EulerIntegrator)
 	} else {
-		dynamics.SetIntegrator(dynamics.RK4Integrator)
+		r.params.IntegratorSet(dynamics.RK4Integrator)
 	}
 }

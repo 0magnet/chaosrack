@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
@@ -22,6 +23,8 @@ import (
 
 // gridView is the cells' own state.
 type gridView struct {
+	// params is the rack's constants, which a start sweep's trails run at.
+	params *dynamics.ParamSet
 	// model and ids are what the sweep dials were filled for, and what they
 	// offer, by position.
 	model string
@@ -95,6 +98,8 @@ type gridSet struct {
 	// labels shows each cell's values on the scene, and labelsRec in a
 	// recording too.
 	labels, labelsRec bool
+	// startable is whether the model can have a start sweep.
+	startable bool
 }
 
 // gridNow is the Grid's settings now, for a w by h frame. Called with r.mu
@@ -117,6 +122,7 @@ func (r *Rack) gridNow(w, h int) gridSet {
 		// the down axis yields.
 		g.down = ""
 	}
+	g.startable = r.startSweepable(r.grid.model)
 	g.sweep = attractor.GridSweep{
 		Model: r.grid.model, Across: g.across, Down: g.down, Lo: g.lo, Hi: g.hi,
 		Log: r.value("grid-log") == "1", Offset: r.grid.offset,
@@ -150,16 +156,22 @@ func (r *Rack) sweepTarget(id string) string {
 	return r.grid.ids[min(max(i, 0), len(r.grid.ids)-1)]
 }
 
-// starting reports whether the cells are a start sweep of model.
-func (g gridSet) starting(model string) bool {
-	return g.n > 1 && (g.across == attractor.SweepStart || g.down == attractor.SweepStart) && attractor.StartSweepable(model)
+// starting reports whether the cells are a start sweep.
+func (g gridSet) starting() bool {
+	return g.n > 1 && (g.across == attractor.SweepStart || g.down == attractor.SweepStart) && g.startable
+}
+
+// startSweepable is attractor.StartSweepable, of Custom as this rack has it.
+func (r *Rack) startSweepable(model string) (sweepable bool) {
+	r.params.Use(func() { sweepable = attractor.StartSweepable(model) })
+	return sweepable
 }
 
 // gridTargets fills the sweep dials with what model may sweep, from none,
 // when that is not what they offer already: a position of one model's list
 // is another parameter in another's. Called with r.mu held.
 func (r *Rack) gridTargets(model string) {
-	ids, ring := attractor.GridSweepTargets(model, attractor.StartSweepable(model))
+	ids, ring := attractor.GridSweepTargets(model, r.startSweepable(model))
 	if slices.Equal(ids, r.grid.ids) {
 		r.grid.model = model
 		return
@@ -408,7 +420,7 @@ func (r *Rack) cellShape(key string, p cellPlan, roll float64) (attractor.Figure
 	if f, ok := gv.shapes[sig]; ok {
 		return f, true
 	}
-	f, err := figureFor(key, knob, roll)
+	f, err := figureFor(r.params, key, knob, roll)
 	if err != nil {
 		return attractor.Figure{}, false
 	}
@@ -437,7 +449,7 @@ func (gv *gridView) startFigures(key string, g gridSet, paused bool, run int, sp
 		// and not when each began.
 		gv.eps, gv.starts = eps, make([]trail, g.n)
 		for i := range gv.starts {
-			gv.starts[i].off = eps[i]
+			gv.starts[i].off, gv.starts[i].params = eps[i], gv.params
 		}
 	}
 	out := make([]attractor.Figure, g.n)
@@ -520,7 +532,7 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 		o.Fit = fig.Points
 	}
 	var starts []attractor.Figure
-	if g.starting(key) {
+	if g.starting() {
 		starts = r.grid.startFigures(key, g, paused, run, speed, dots)
 	}
 	// A model that integrates draws its one trace in every cell, linked:

@@ -15,13 +15,13 @@ import (
 
 // customKnobs writes the knobs into the system: its constants, custom-NAME,
 // and its step, custom-dt. A knob the panel has no value for keeps the
-// system's. Called with r.mu held; the constants are written under the
-// sound's lock, as Model Out reads them on the speaker's goroutine.
-func (r *Rack) customKnobs() {
+// system's. Called with r.mu held.
+func (r *Rack) customKnobs() { r.params.Use(r.customKnobsPut) }
+
+// customKnobsPut is customKnobs with the rack's constants in force, as Model
+// Out reads the system on the speaker's goroutine.
+func (r *Rack) customKnobsPut() {
 	c := r.custom
-	s := r.sound
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	for _, name := range c.Params() {
 		if v, ok := r.knobValue("custom-" + name); ok {
 			c.SetParam(name, float32(v))
@@ -61,7 +61,7 @@ func (r *Rack) customFigure() (attractor.Figure, error) {
 		f.Points = append(f.Points, [3]float64{-e, -e, -e}, [3]float64{e, e, e})
 		return f, nil
 	}
-	return figureFor("custom", nil, 0)
+	return figureFor(r.params, "custom", nil, 0)
 }
 
 // The surface flavor's detail, the page's settled drawing.
@@ -76,7 +76,7 @@ func (r *Rack) customSwitches() []modelSwitch {
 		return func(bool) {
 			i, s, w := c.Flavor()
 			set(&i, &s, &w)
-			c.SetFlavor(i, s, w)
+			r.params.Use(func() { c.SetFlavor(i, s, w) })
 			r.refigure.Store(true)
 		}
 	}

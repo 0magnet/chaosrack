@@ -18,6 +18,8 @@ import (
 // scaled to its own swing (audiosrc.ModelScale). A flow drawn in other
 // coordinates than its state plays its state (dynamics.SignalsFor).
 type modelVoice struct {
+	params *dynamics.ParamSet // the rack's constants, which it runs at
+
 	want         string  // the model chosen
 	speed, level float64 // SPD as steps a sample, LVL as 0..1
 
@@ -30,9 +32,9 @@ type modelVoice struct {
 }
 
 // plays reports whether the chosen model has equations to play.
-func (v *modelVoice) plays() bool {
-	_, ok := dynamics.FlowFor4(v.want)
-	return ok
+func (v *modelVoice) plays() (known bool) {
+	v.params.Use(func() { _, known = dynamics.FlowFor4(v.want) })
+	return known
 }
 
 // render fills out[c][:n] with n samples of x, y and z: silence for a model
@@ -44,16 +46,25 @@ func (v *modelVoice) render(out *[3][]float32, n int) {
 		}
 		out[c] = out[c][:n]
 	}
-	sys, ok := dynamics.FlowFor4(v.want)
-	if !ok {
+	played := false
+	v.params.Use(func() {
+		var sys dynamics.FlowSys4
+		if sys, played = dynamics.FlowFor4(v.want); played {
+			v.flow(out, n, sys)
+		}
+	})
+	if !played {
 		for c := range out {
 			clear(out[c])
 		}
 		return
 	}
-	v.flow(out, n, sys)
 	v.scale.Scale(out, n, v.level, sampleRate)
 }
+
+// modelYieldSamples is how many samples are made between two chances for
+// another rack, or this one's scene, to have the constants.
+const modelYieldSamples = 64
 
 // flow integrates the model's own equations, speed steps a sample.
 func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
@@ -78,6 +89,9 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 	dt := sys.Dt()
 	const lim = 1e5
 	for i := range n {
+		if i%modelYieldSamples == modelYieldSamples-1 {
+			v.params.Yield()
+		}
 		v.acc += v.speed
 		for v.acc >= 1 {
 			v.acc--

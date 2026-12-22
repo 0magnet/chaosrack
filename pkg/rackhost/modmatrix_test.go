@@ -322,7 +322,6 @@ func TestModPagesShowTheRestOfTheParameters(t *testing.T) {
 // A route taken away gives the constant back to its knob.
 func TestARouteTakenAwayGivesTheConstantBack(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
-	defer dynamics.ResetParams()
 	if err := r.Route("lorenz-r", "mono~1~1"); err != nil {
 		t.Fatal(err)
 	}
@@ -336,15 +335,15 @@ func TestARouteTakenAwayGivesTheConstantBack(t *testing.T) {
 	if _, err := r.Scene(120, 90, 1); err != nil {
 		t.Fatal(err)
 	}
-	if dynamics.LorenzR == 28 {
+	if r.params.Value(&dynamics.LorenzR) == 28 {
 		t.Fatal("the route did not move rho")
 	}
 	r.mu.Lock()
 	delete(r.mod.routes, "lorenz-r")
 	r.mu.Unlock()
 	watch(t, r, c, 0.2)
-	if knob := r.value("lorenz-r"); knob != "28" || dynamics.LorenzR != 28 {
-		t.Errorf("with the route gone the knob reads %s and rho is %v", knob, dynamics.LorenzR)
+	if knob, rho := r.value("lorenz-r"), r.params.Value(&dynamics.LorenzR); knob != "28" || rho != 28 {
+		t.Errorf("with the route gone the knob reads %s and rho is %v", knob, rho)
 	}
 }
 

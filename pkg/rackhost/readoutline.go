@@ -170,7 +170,9 @@ func (r *Rack) showLyapunov(key string, nowMs float64, put func(label, s string)
 		lp.have = lp.want
 		t, ok := lp.cache[lp.want]
 		if !ok {
-			t[0], t[1] = attractor.LyapunovTexts(analysis.LyapunovFor(key))
+			var res analysis.LyapunovResult
+			r.params.Use(func() { res = analysis.LyapunovPausing(key, r.params.Yield) })
+			t[0], t[1] = attractor.LyapunovTexts(res)
 			// Not the two whose system is more than their knobs: Custom's is
 			// the equations typed into it, and the morph reprograms itself as
 			// it runs.

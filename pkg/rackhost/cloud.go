@@ -27,6 +27,24 @@ type cloudState struct {
 	densOn  bool
 	orbits  dynamics.Orbits
 	levels  []byte
+	// params is the rack's constants, which both are run at.
+	params *dynamics.ParamSet
+}
+
+// cloudYieldSteps is how many evaluations go by between two chances for
+// another rack, or this one's speaker, to have the constants.
+const cloudYieldSteps = 1024
+
+// flowYielding is f, giving way now and then.
+func (c *cloudState) flowYielding(f dynamics.Deriv) dynamics.Deriv {
+	n := 0
+	return func(x, y, z float64) (float64, float64, float64) {
+		n++
+		if n%cloudYieldSteps == 0 {
+			c.params.Yield()
+		}
+		return f(x, y, z)
+	}
 }
 
 // swarmStepsPerFrame is the page's: four steps of the model's dt a frame at
@@ -38,15 +56,22 @@ const densityItersPerFrame = 10
 
 // swarmFigure advances the swarm on key and returns it as points, or false
 // for a model the swarm cannot carry. Called with s.mu held.
-func (c *cloudState) swarmFigure(key string, on, paused bool, run int, speed, frameDt float64) ([][3]float64, bool) {
+func (c *cloudState) swarmFigure(key string, on, paused bool, run int, speed, frameDt float64) (pts [][3]float64, ok bool) {
 	if !on {
 		c.swarmOn = false
 		return nil, false
 	}
+	c.params.Use(func() { pts, ok = c.swarmRun(key, paused, run, speed, frameDt) })
+	return pts, ok
+}
+
+// swarmRun is swarmFigure, on, with the rack's constants in force.
+func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt float64) ([][3]float64, bool) {
 	dt, f, ok := dynamics.FlowFor(key)
 	if !ok || dt <= 0 {
 		return nil, false
 	}
+	f = c.flowYielding(f)
 	if !c.swarmOn {
 		c.swarmOn = true
 		c.swarm.Reseed()
@@ -73,10 +98,24 @@ func (c *cloudState) densityFigure(key, consts string, on, paused bool, run int,
 		c.densOn = false
 		return attractor.Figure{}, nil, false
 	}
-	m, ok := dynamics.MapFor(key)
+	ok := false
+	c.params.Use(func() { ok = c.densityRun(key, consts, paused, run) })
 	if !ok {
 		return attractor.Figure{}, nil, false
 	}
+	fig, fit := c.densityPoints(g)
+	return fig, fit, true
+}
+
+// densityRun counts this frame's iterates, with the rack's constants in
+// force, or reports false for a model that is not a map.
+func (c *cloudState) densityRun(key, consts string, paused bool, run int) bool {
+	m, ok := dynamics.MapFor(key)
+	if !ok {
+		return false
+	}
+	step := m.Step
+	m.Step = dynamics.MapStep(c.flowYielding(dynamics.Deriv(step)))
 	if at := key + "|" + consts; !c.densOn || c.densKey != at {
 		c.densOn, c.densKey = true, at
 		lo, hi := dynamics.DensityBox(m, 100000)
@@ -101,6 +140,12 @@ func (c *cloudState) densityFigure(key, consts string, on, paused bool, run int,
 			c.orbits.Set(o, p)
 		}
 	}
+	return true
+}
+
+// densityPoints is what has been counted, colored through g, and the corners
+// of its box.
+func (c *cloudState) densityPoints(g rasterview.Gradient) (attractor.Figure, [][3]float64) {
 	d := &c.dens
 	if len(c.levels) != d.W*d.H {
 		c.levels = make([]byte, d.W*d.H)
@@ -127,5 +172,5 @@ func (c *cloudState) densityFigure(key, consts string, on, paused bool, run int,
 		fig.Colors = append(fig.Colors, lut[lv])
 	}
 	fit := [][3]float64{{d.Lo[0], d.Lo[1], 0}, {d.Hi[0], d.Lo[1], 0}, {d.Lo[0], d.Hi[1], 0}, {d.Hi[0], d.Hi[1], 0}}
-	return fig, fit, true
+	return fig, fit
 }

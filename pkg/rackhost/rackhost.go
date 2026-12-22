@@ -86,6 +86,9 @@ type Rack struct {
 	// caption is narration over the scene (caption.go).
 	caption captionState
 
+	// params is this rack's own values of the constants, its integrator and
+	// Custom's equations. Whatever runs a flow or a map does it in Use.
+	params *dynamics.ParamSet
 	// flow is each flow constant the rack can set, by id: the value the
 	// integrator reads (dynamics.Params). refigure says one has changed
 	// since the figure was built.
@@ -211,7 +214,9 @@ func New() (*Rack, error) {
 		lattice:     attractor.NewLatticeStack(),
 		desk:        newDesk(),
 		meters:      newMeterBank(),
+		params:      dynamics.NewParamSet(),
 	}
+	r.scene.trail.params, r.scene.cloud.params, r.grid.params = r.params, r.params, r.params
 	for i, c := range r.ctls {
 		r.byID[c.ID] = i
 	}
@@ -254,7 +259,7 @@ func New() (*Rack, error) {
 	p.Ctls = r.outsideBox
 	r.findCaps()
 	r.calibrate(0, r.outside, func(string) bool { return true }, nil)
-	r.custom.Compile()
+	r.params.Use(r.custom.Compile)
 	r.seedCustomKnobs()
 	r.addTextControls()
 	r.addModControls()
@@ -262,6 +267,7 @@ func New() (*Rack, error) {
 	r.useBank(r.model())
 	r.scene.start()
 	r.sound = newSound(c)
+	r.sound.model.params = r.params
 	r.soundStart()
 	r.followMode(r.model())
 	r.showModelSwitches(r.model())
@@ -470,8 +476,8 @@ func (r *Rack) set(id, value string) error {
 		r.textSet(id, v)
 	}
 	if _, ok := r.flow[id]; ok {
-		// The integrator reads the constant under the scene's lock, so the
-		// scene writes it there, before its next step (flowValues).
+		// The scene puts it in the rack's constants before its next step
+		// (flowValues).
 		r.refigure.Store(true)
 	}
 	if id == "lattice-src" {
@@ -1123,12 +1129,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(consts) > 0 {
-		// Model Out reads them too, on the speaker's goroutine.
-		r.sound.mu.Lock()
-		for p, v := range consts {
-			*p = v
-		}
-		r.sound.mu.Unlock()
+		r.params.ValuesSet(consts)
 	}
 	dt := s.frameTime(r.sound.now(), tbc)
 	if rollRate != 0 {
@@ -1195,7 +1196,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			s.fig, s.err = r.stlFigure()
 			r.mu.Unlock()
 		default:
-			s.fig, s.err = figureFor(key, r.knobs(), s.roll)
+			s.fig, s.err = figureFor(r.params, key, r.knobs(), s.roll)
 		}
 	}
 	if s.err != nil {
@@ -1403,10 +1404,23 @@ func sceneScale(scale float64, key string, inLat bool, zoom, reach float64) floa
 
 // figureFor is a model's geometry, as `chaosrack render` builds it, with the
 // model's own knobs where the rack carries them out (knob is a control's
-// value, 0 when the rack has none), and roll the torus tube's phase.
-func figureFor(key string, knob func(id string) float64, roll float64) (attractor.Figure, error) {
-	if dynamics.HasFlow(key) {
-		return attractor.Figure{Kind: attractor.FigurePath, Points: dynamics.Trajectory(key, dynamics.DefaultTrajectory())}, nil
+// value, 0 when the rack has none), and roll the torus tube's phase. A flow
+// or a map is run at params.
+func figureFor(params *dynamics.ParamSet, key string, knob func(id string) float64, roll float64) (attractor.Figure, error) {
+	var run attractor.Figure
+	known := false
+	params.Use(func() {
+		switch {
+		case dynamics.HasFlow(key):
+			o := dynamics.DefaultTrajectory()
+			o.Pause = params.Yield
+			run, known = attractor.Figure{Kind: attractor.FigurePath, Points: dynamics.Trajectory(key, o)}, true
+		case dynamics.IsMap(key):
+			run, known = attractor.StaticFigure(key, 20000)
+		}
+	})
+	if known {
+		return run, nil
 	}
 	if knob != nil {
 		// A shape as its knobs make it: the globe's rings and twist, the

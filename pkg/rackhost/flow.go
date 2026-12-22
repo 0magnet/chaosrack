@@ -8,6 +8,12 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
+// flowKnown reports whether key is a flow, Custom's as this rack has it.
+func (r *Rack) flowKnown(key string) (known bool) {
+	r.params.Use(func() { known = dynamics.HasFlow(key) })
+	return known
+}
+
 // addFlowParams adds the flows' constants to the rack's controls: σ, ρ and β
 // of the Lorenz system and the rest, the values the integrator reads. The
 // page builds a model's knobs only when the model is first chosen, so the
@@ -30,7 +36,7 @@ func (r *Rack) addFlowParams() {
 					ID: p.ID, Label: p.Label, Module: modelModule,
 					Min: float64(p.Min), Max: float64(p.Max), Step: float64(p.Step), Def: float64(p.Def),
 				},
-				Value: strconv.FormatFloat(float64(*p.Value), 'g', -1, 32),
+				Value: strconv.FormatFloat(float64(r.params.Value(p.Value)), 'g', -1, 32),
 			})
 		}
 	}

@@ -3,20 +3,16 @@ package rackhost
 import (
 	"slices"
 	"testing"
-
-	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // The diagram is of the constants on the panel: turned after it is drawn,
 // it is swept again, and is the one a rack opened at that value draws.
 func TestTheBifurcationFollowsTheConstants(t *testing.T) {
-	defer dynamics.ResetParams()
 	diagram := func(r *Rack) (out [][2]float32) {
 		r.analyzers.bif.sweep.Points(1<<30, func(_ int, x, y, _ float32) { out = append(out, [2]float32{x, y}) })
 		return out
 	}
 	drawn := func(sigma string) (*Rack, *clock) {
-		dynamics.ResetParams()
 		r, c := idleRack(t, "lorenz")
 		set(t, r, "lorenz-s", sigma)
 		watch(t, r, c, 0.05)

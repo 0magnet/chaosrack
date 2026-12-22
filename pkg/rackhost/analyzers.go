@@ -222,7 +222,7 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 	if (key != "termanim" && r.value("bg-visual") != "termanim") || !on {
 		r.anim.close() // a demo runs only while it is on show, or behind
 	}
-	if dynamics.HasFlow(key) {
+	if r.flowKnown(key) {
 		r.analyzers.lastFlow = key
 		h.overlay = r.sectionOverlay(key, on && r.value("pause-sw") != "1")
 	}
@@ -284,10 +284,11 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 		var vals []float32
 		for _, p := range dynamics.Params(a.lastFlow) {
 			if p.Value != nil {
-				vals = append(vals, *p.Value)
+				vals = append(vals, r.params.Value(p.Value))
 			}
 		}
-		fresh = m.FromTrajectory(a.lastFlow, vals, nowMs)
+		m.Pause = r.params.Yield
+		r.params.Use(func() { fresh = m.FromTrajectory(a.lastFlow, vals, nowMs) })
 	} else {
 		tau := float32(r.number("takens-tau"))
 		l, rt := r.sound.window(m.AudioNeed(sampleRate, tau))
