@@ -156,7 +156,7 @@ func isAudioEmbedding(mode string) bool {
 	return mode == "takens" || mode == "stereo" || mode == "polar" || mode == "waterfall" || mode == "pitchspiral"
 }
 
-// updateCRTDim dims the Controls a selected phosphor overrides (their color /
+// updateCRTDim blanks the Controls a selected phosphor overrides (their color /
 // trail is taken over by the phosphor). Which controls those are is a property
 // of each Control (crtOverride), so this just iterates the model.
 func (ph *phosphorState) updateCRTDim() {

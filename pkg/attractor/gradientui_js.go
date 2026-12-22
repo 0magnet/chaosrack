@@ -74,7 +74,7 @@ var (
 
 func updateGradientUI() {
 	// All the color knobs stay visible; the ones that do not apply to the
-	// current SRC and MAP setting are just dimmed, with no populate/depopulate
+	// current SRC and MAP setting go blank (.pal-dim), with no populate/depopulate
 	// reflow when either moves. bg always applies.
 	dim := func(id string, inactive bool) {
 		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
@@ -94,13 +94,13 @@ func updateGradientUI() {
 	dim("grp-rainbow", style.gradientColors != 4 && style.gradientColors < colormap.First)
 	dim("grp-pshift", style.gradientColors < colormap.First)
 	dim("grp-foam", !waterActive()) // foam floats on the water, and only there
-	// The two rings, dimmed when the model on screen cannot use them.
+	// The two rings, blank when the model on screen cannot use them.
 	//
 	// Both rules now fall out of what the knobs MEAN rather than being special
-	// cases bolted on. SRC is dimmed where there is no source to choose: the
+	// cases bolted on. SRC is blank where there is no source to choose: the
 	// spectrogram, the RTA and the transfer function are each built from one
 	// quantity, so nothing about them is a choice of what the color follows,
-	// and the knob sat there looking live in those modes. MAP is dimmed where
+	// and the knob sat there looking live in those modes. MAP is blank where
 	// the source is OFF and the model reads the source at all — a trace that
 	// follows nothing has no value to map — but NOT in those same three modes,
 	// which keep mapping their own quantity whatever the src ring says.

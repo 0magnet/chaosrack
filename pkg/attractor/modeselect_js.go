@@ -235,7 +235,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		updateInfoOverlay()
 		updateTrailVisibility()
 		// Which rings apply depends on the model: a display built from one
-		// quantity has no source to choose, so the src knob dims in those
+		// quantity has no source to choose, so the src knob is blank in those
 		// modes.
 		updateGradientUI()
 	})

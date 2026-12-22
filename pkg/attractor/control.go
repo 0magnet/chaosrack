@@ -20,7 +20,7 @@ import (
 //
 // Historically this hierarchy existed only implicitly in the DOM (identified by
 // header text / classes / ids) and every cross-cutting concern (tooltips, CRT
-// dimming, …) re-derived it independently. These types make it explicit: the
+// blanking, …) re-derived it independently. These types make it explicit: the
 // registry is (re)built from the panel once per rebuild, and each concern
 // iterates typed values instead of re-walking the DOM. Builders will construct
 // Controls directly in a later pass; for now the model is derived from the DOM,
@@ -42,7 +42,7 @@ type Control struct {
 	module      string      // owning module name ("View")
 	kind        controlKind // element layout
 	cell        js.Value    // the .pcell / .punit element
-	crtOverride bool        // dimmed while a phosphor (CRT mode) overrides it
+	crtOverride bool        // blank while a phosphor (CRT mode) overrides it
 	tipIdx      int         // position in buildControlModel's cell enumeration, for the batched tooltip pass
 
 	// Element references and value metadata — populated when a builder
@@ -122,7 +122,7 @@ var panelModules []*Module
 var paramControls []*Control
 
 // crtOverriddenIDs are the cells a selected phosphor overrides (their color /
-// trail is taken over by the phosphor), so they dim in CRT mode.
+// trail is taken over by the phosphor), so they go blank in CRT mode.
 var crtOverriddenIDs = map[string]bool{
 	"src-cell": true, "map-cell": true, "grp-cstart": true, "grp-cmid": true, "grp-cend": true, "trail-controls": true,
 }
@@ -314,7 +314,7 @@ func (c *Control) annotate() {
 	}
 }
 
-// applyCRTDim dims (or restores) this control if a phosphor overrides it.
+// applyCRTDim blanks this control's readouts while a phosphor overrides it.
 func (c *Control) applyCRTDim(crt bool) {
 	c.cell.Get("classList").Call("toggle", "crt-dim", c.crtOverride && crt)
 }

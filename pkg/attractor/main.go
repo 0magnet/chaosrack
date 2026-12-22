@@ -605,7 +605,7 @@ func resetAll() {
 	info.hideInfoWindow()
 	style.persistTrail = false
 	// The source and map rings are registry-owned, so the loop above has already
-	// put them back — including gradientSource / gradientColors and the dimming,
+	// put them back — including gradientSource / gradientColors and the blanking,
 	// because resetting a Control dispatches the change its own handler listens
 	// for. Only the Reverse switch, which is a checkbox and not a Control, is
 	// still this function's to set, and swDefaults below turns it off.
@@ -1069,7 +1069,7 @@ func wireColorAndViewControls() {
 				grid.noteGradientSource(n)
 			}
 			// The source decides whether the map ring and the swatches apply at
-			// all — OFF leaves nothing to map — so this has to refresh the dimming
+			// all — OFF leaves nothing to map — so this has to refresh the blanking
 			// the way the map ring's own handler does.
 			updateGradientUI()
 		},
@@ -1208,7 +1208,7 @@ func wirePanelSwitches() {
 			}
 			// Selecting a phosphor IS how you enter CRT mode now: the trace is
 			// drawn monochrome on that phosphor, so the gradient source + palette
-			// colors are overridden (and dimmed).
+			// colors are overridden (and blank).
 			phos.crtMode = phos.index > 0
 			phos.updateCRTOverlay()
 			phos.updateCRTDim()
@@ -1372,14 +1372,6 @@ func wireExtraNav() {
 	// (line / trail / speed typed entry is owned by their ControlDesc
 	// registrations — speed's log10 mapping lives in its ValToSlider.)
 
-	// Line-width slider. WebGL's gl.lineWidth() is capped at 1.0
-	// on most modern browsers/drivers (Chrome enforces it; many
-	// platforms' ANGLE / Mesa drivers do too) — the call still
-	// runs but visual effect is implementation-dependent. If the
-	// stack honors it, the slider gives thicker line strokes; if
-	// not, this is a harmless no-op for values >1. Wheel-binding
-	// for "line-width" is registered in the bindWheelToInput loop
-	// further down.
 	// (Line width's input/reset wiring is owned by its ControlDesc registration.)
 
 	// Optional host-injected nav snippet (e.g. m2 links to /attractors).

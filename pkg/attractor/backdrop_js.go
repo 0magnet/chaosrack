@@ -95,20 +95,10 @@ func drawSpectrogramBackground(nowMs float64) {
 	spect.fill = savedFill
 }
 
-// syncLayersModule dims the two layer controls the current model cannot take.
-//
-// The Layers module answers one question three ways — where a second picture
-// goes relative to the model: BEHIND it (the backdrop), ON it (the spectrogram
-// skin), or AS it (Fill, which turns the spectrogram/FVF plane into the whole
-// screen). Backdrop applies to any ordinary model; the other two do not.
-//
-// Skin needs a surface to paint on, which is what ModeInfo.Skin records, and
-// Fill only means anything when the spectrogram or FVF IS the model. Left
-// undimmed they were two switches that did nothing, with no way to tell that
-// apart from a feature that was broken — the same complaint the Persist switch
-// had against the Fore knob, answered the same way and with the same class.
+// syncLayersModule marks the layer controls the current model cannot take: SKIN
+// goes blank with no surface to paint on, and Fill's button dims off a spectrogram.
 func syncLayersModule(mode string) {
-	// The skin selector is a P-unit, so it dims by the cell.
+	// The skin selector is a P-unit, so its cell takes the mark.
 	dimIn := func(id, wrapper string, applies bool) {
 		el := dom.Doc.Call("getElementById", id)
 		if !el.Truthy() {

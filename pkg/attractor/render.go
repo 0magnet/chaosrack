@@ -735,7 +735,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// whole curve every frame, draw only a short advancing beam and let the
 	// phosphor persistence (the non-cleared, fading framebuffer) leave the trail
 	// behind it. The trail length then comes from the phosphor's afterglow, not
-	// the geometric point count — so the Trail control is dimmed in this mode.
+	// the geometric point count — so the Trail control is blank in this mode.
 	// Implemented by shrinking `steps` (which the generators use for both the
 	// integrate-count and the draw-count) just around generateForMode.
 	realSteps := sim.steps
