@@ -242,7 +242,24 @@ func FalseNearestFraction(x []float64, tau, m, theiler int) float64 {
 		step = n / maxRefs
 	}
 
-	var checked, false0 int
+	checked, false0 := falseNearest(x, tau, m, theiler, step, sigma, false)
+	if checked == 0 {
+		// Every point has a copy of itself, one period on at no distance: a
+		// signal that repeats exactly. Its neighbors are the nearest others.
+		checked, false0 = falseNearest(x, tau, m, theiler, step, sigma, true)
+	}
+	if checked == 0 {
+		return 1
+	}
+	return float64(false0) / float64(checked)
+}
+
+// falseNearest checks every step-th point's nearest neighbor in m dimensions
+// against the next coordinate, and counts those checked and those false. A
+// point whose nearest is a copy of it says nothing and is not counted, or
+// with pastCopies is checked against the nearest that is not one.
+func falseNearest(x []float64, tau, m, theiler, step int, sigma float64, pastCopies bool) (checked, false0 int) {
+	n := len(x) - m*tau
 	for i := 0; i < n; i += step {
 		best, bestJ := math.Inf(1), -1
 		for j := range n {
@@ -257,7 +274,7 @@ func FalseNearestFraction(x []float64, tau, m, theiler int) float64 {
 					break
 				}
 			}
-			if d2 < best {
+			if d2 < best && (d2 > 0 || !pastCopies) {
 				best, bestJ = d2, j
 			}
 		}
@@ -271,10 +288,7 @@ func FalseNearestFraction(x []float64, tau, m, theiler int) float64 {
 			false0++
 		}
 	}
-	if checked == 0 {
-		return 1
-	}
-	return float64(false0) / float64(checked)
+	return checked, false0
 }
 
 // EmbeddingDimension is the smallest m at which the false-neighbor fraction

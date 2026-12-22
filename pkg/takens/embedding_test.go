@@ -204,3 +204,16 @@ func TestShortSignalsAreRefused(t *testing.T) {
 		}
 	}
 }
+
+// A signal that repeats exactly has a copy of every point one period on, at
+// no distance. A tone still unfolds in two dimensions.
+func TestAnExactlyRepeatingToneHasADimension(t *testing.T) {
+	x := make([]float64, 8000)
+	for i := range x {
+		x[i] = math.Sin(2 * math.Pi * float64(i%100) / 100)
+	}
+	r := EstimateEmbedding(x, 200, 8)
+	if !r.OK || r.Dim != 2 {
+		t.Errorf("a tone repeating every 100 samples: %+v, want dimension 2", r)
+	}
+}
