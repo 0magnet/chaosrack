@@ -606,6 +606,11 @@ func (r *Rack) modOverlays() []*rackpic.Item {
 // Called with r.mu held, once a frame.
 func (r *Rack) modulate(model string) {
 	mv := &r.mod
+	if len(mv.over) > 0 {
+		// Drawn again even when no route is left: a constant goes back to
+		// its knob.
+		r.refigure.Store(true)
+	}
 	mv.over = nil
 	if !r.modRouted() {
 		return
