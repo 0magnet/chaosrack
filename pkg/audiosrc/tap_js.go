@@ -19,6 +19,7 @@ func NewTap(ctx, node js.Value) Source {
 	m.channels = 2
 	m.src = ctx.Call("createGain")
 	node.Call("connect", m.src)
+	m.unpatch = func() { node.Call("disconnect", m.src) }
 	m.byteScratch = make([]byte, opts.BufferSize*4)
 	m.startWorklet(func(ok bool) {
 		if m.closed {

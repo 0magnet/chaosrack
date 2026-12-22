@@ -423,17 +423,20 @@ func (au *audioModes) showAudioStatus(msg string) {
 }
 
 // tune puts the stream at u on in place of the capture, closing whatever was
-// there; "" leaves silence rather than reopening the microphone. Silence is a
-// ready source, so the views draw a quiet signal instead of holding the
-// stream's last frame as they do for a capture still starting.
+// there. What the rack plays is captured with it, so the models still draw
+// the instruments. "" puts the capture back as it was.
 func (au *audioModes) tune(u string) {
 	if au.source != nil {
 		au.source.Close()
 	}
-	au.sourceTried, au.tuned = true, u
+	au.source, au.sourceTried, au.tuned = nil, u != "", u
 	if u == "" {
-		au.source = &audiosrc.Silence{}
+		if mixCarriesCapture() {
+			au.ensureCapture()
+		}
 		return
 	}
-	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
+	ctx := acquireAudioCtx("stream")
+	mixEnsure(ctx)
+	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk})
 }

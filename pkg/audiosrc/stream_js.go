@@ -53,6 +53,16 @@ func NewStream(url string, opts MicOptions) Source {
 	// The element's own output goes into the graph and nowhere else, so it is
 	// heard only through this.
 	m.src.Call("connect", m.audioCtx.Get("destination"))
+	if opts.Also.Truthy() {
+		media := m.src
+		m.src = m.audioCtx.Call("createGain")
+		media.Call("connect", m.src)
+		opts.Also.Call("connect", m.src)
+		m.unpatch = func() {
+			media.Call("disconnect")
+			opts.Also.Call("disconnect", m.src)
+		}
+	}
 	m.channels = 2
 	m.capture()
 	m.play()

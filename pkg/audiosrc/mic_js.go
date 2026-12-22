@@ -28,6 +28,9 @@ type MicOptions struct {
 	// When set, the mic shares it (and Close leaves it open — the caller
 	// owns it); when undefined, the mic creates and owns a private one.
 	Context js.Value
+
+	// Also is a node of Context that NewStream captures with the stream.
+	Also js.Value
 }
 
 // DefaultMicBufferSize is the ScriptProcessorNode buffer, in sample frames.
@@ -127,6 +130,7 @@ type micSource struct {
 	audioCtx  js.Value
 	ownsCtx   bool     // false when opts.Context supplied it — never close then
 	src       js.Value // MediaStreamAudioSourceNode
+	unpatch   func()   // lets go of the nodes feeding src, nil when none do
 	processor js.Value // ScriptProcessorNode
 	onProcess js.Func
 	worklet   js.Value // AudioWorkletNode, when the browser took one
@@ -318,6 +322,9 @@ func (m *micSource) Close() {
 	}
 	if !m.src.IsUndefined() {
 		m.src.Call("disconnect")
+	}
+	if m.unpatch != nil {
+		m.unpatch()
 	}
 	m.closeMedia()
 	if !m.stream.IsUndefined() {

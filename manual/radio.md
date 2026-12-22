@@ -3,7 +3,7 @@
 ## Radio
 
 <!-- key: radio -->
-Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.
+Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.
 Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.
 A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
@@ -90,4 +90,4 @@ Prev — the station before this one on the dial
 Next — the station after this one on the dial
 
 <!-- key: radio-power -->
-Power — off takes the station off air, leaving silence; on puts the last one back on
+Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on
