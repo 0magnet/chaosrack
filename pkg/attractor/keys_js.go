@@ -265,8 +265,8 @@ func (k *keyboard) noteOnAt(midi int, t0 float64) {
 // passLitWhite and passLitBlack are a held key's look (panel.css .held), for
 // the moment a passing note sounds.
 var (
-	passLitWhite = map[string]any{"background": "linear-gradient(#c8ffe2,#5fd894)", "boxShadow": "0 0 8px rgba(70,240,140,.55)"}
-	passLitBlack = map[string]any{"background": "linear-gradient(#2f9a5e,#0b3a20)", "boxShadow": "0 0 8px rgba(70,240,140,.55)"}
+	passLitWhite = map[string]any{"background": "linear-gradient(#c8ffe2,#5fd894)", "boxShadow": "inset 0 -4px 6px #2a9a5c,inset 0 0 5px #e8fff2"}
+	passLitBlack = map[string]any{"background": "linear-gradient(#2f9a5e,#0b3a20)", "boxShadow": "0 2px 3px #000,inset 0 0 5px #4be08c"}
 )
 
 // passNote sounds a key the drag went over on its way to the one it is on:

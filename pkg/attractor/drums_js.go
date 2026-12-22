@@ -144,7 +144,7 @@ func (d *drumKit) light(note int, lead, dur float64) {
 	if !ok {
 		return
 	}
-	lit := map[string]any{"background": "linear-gradient(#ffe2a0,#e0a030)", "boxShadow": "0 0 8px rgba(255,190,70,.7)"}
+	lit := map[string]any{"background": "linear-gradient(#ffe2a0,#e0a030)", "boxShadow": "inset 0 0 6px #fff2d0"}
 	el.Call("animate", js.ValueOf([]any{lit, lit}), js.ValueOf(map[string]any{
 		"delay": max(lead*1000, 0), "duration": dur * 1000,
 	}))
