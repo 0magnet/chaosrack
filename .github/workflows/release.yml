@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read # how the macOS builds stand (scripts/release-macos.sh)
 
 concurrency:
   group: release
@@ -72,6 +73,50 @@ jobs:
         include:
           - { os: linux, arch: amd64, runner: ubuntu-24.04 }
           - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols libpipewire-0.3-dev
+      - name: add the wasm builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/release-wasm.sh
+      - name: build
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          set -eu
+          test "$(go env GOOS)/$(go env GOARCH)" = "${{ matrix.os }}/${{ matrix.arch }}"
+          mkdir -p dist stage
+          go build -tags gio,pipewire -trimpath -ldflags="-s -w" -o stage/chaosrack .
+          file stage/chaosrack
+          ./stage/chaosrack gio --help
+          extra=$(ls README.md LICENSE* 2>/dev/null || true)
+          [ -n "$extra" ] && cp $extra stage/
+          tar -czf "dist/chaosrack-gio-${{ matrix.os }}-${{ matrix.arch }}.tar.gz" -C stage .
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-gio-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+
+  # The same on macOS, apart because GitHub may have no such machine free, and
+  # gives up on the job after a quarter of an hour. publish goes ahead without
+  # it then. A build that fails fails publish instead (scripts/release-macos.sh
+  # tells the two apart, by the job's name), so it is not this job that does.
+  gio-macos:
+    name: macos ${{ matrix.arch }}
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - { os: darwin, arch: arm64, runner: macos-latest }
           - { os: darwin, arch: amd64, runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
@@ -82,8 +127,6 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: stable
-      - if: matrix.os == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols libpipewire-0.3-dev
       - name: add the wasm builds
         env:
           GH_TOKEN: ${{ github.token }}
@@ -162,13 +205,26 @@ jobs:
           name: dist-android
           path: dist/
 
+  # Everything but macOS is done by now. A macOS build a runner is at work on is
+  # waited for; one no runner has taken is left for publish-macos, and the
+  # release keeps the file it has.
   publish:
     needs: [pure, gio, android]
     runs-on: ubuntu-latest
+    outputs:
+      missing: ${{ steps.macos.outputs.missing }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ env.SHA }}
+      - name: see how the macOS builds stand
+        id: macos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          missing=$(sh scripts/release-macos.sh "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           pattern: dist-*
@@ -190,27 +246,35 @@ jobs:
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
+          MISSING: ${{ steps.macos.outputs.missing }}
+        run: sh scripts/release-publish.sh "$GITHUB_REPOSITORY" "$SHA" $MISSING
+
+  # The macOS builds that got a machine only after the rest was published.
+  publish-macos:
+    needs: [publish, gio-macos]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.publish.outputs.missing != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - name: see how the macOS builds stand
+        id: macos
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          (cd dist && sha256sum * > checksums.txt)
-          ls -l dist
-          git tag -f rolling "$SHA"
-          git push -f origin refs/tags/rolling
-          notes="Built from main at $SHA. Each push to main replaces these files.
-
-          chaosrack-<os>-<arch> is the pure Go build. chaosrack-gio-<os>-<arch> is built with the gio tag and cgo: the same program plus chaosrack gio, the window drawn with Gio. Each archive holds one binary named chaosrack.
-
-          The macOS gio builds are built here but untested. There is no Windows gio build yet: the Gio terminal (progterm's gioterm) is unix only.
-
-          chaosrack-android.apk is the Android app (arm64, arm and x86_64, Android 8 and newer): chaosrack gio start in a window, with audio through AAudio. It was tried in the x86_64 emulator; phones are untested."
-          notes=$(printf '%s\n' "$notes" | sed 's/^ *//')
-          if gh release view rolling >/dev/null 2>&1; then
-            gh release edit rolling --notes "$notes" --latest
-          else
-            gh release create rolling --title "Latest build of main" --notes "$notes" --latest
-          fi
-          # Drop assets from a previous build that this one did not make.
-          for a in $(gh release view rolling --json assets --jq '.assets[].name'); do
-            [ -e "dist/$a" ] || gh release delete-asset rolling "$a" --yes
-          done
-          gh release upload rolling dist/* --clobber
+          missing=$(sh scripts/release-macos.sh "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+      - if: steps.macos.outputs.missing != needs.publish.outputs.missing
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - if: steps.macos.outputs.missing != needs.publish.outputs.missing
+        name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISSING: ${{ steps.macos.outputs.missing }}
+        run: sh scripts/release-publish.sh "$GITHUB_REPOSITORY" "$SHA" $MISSING
