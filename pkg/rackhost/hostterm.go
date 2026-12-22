@@ -258,3 +258,15 @@ func (p *ptyFile) close() {
 		_ = p.f.Close() //nolint:errcheck // the shell is over either way
 	}
 }
+
+// KeysType types text into the shell, or the desk, on show, a newline as
+// Enter.
+func (o *Offline) KeysType(text string) {
+	for _, c := range text {
+		ev := tcell.NewEventKey(tcell.KeyRune, string(c), tcell.ModNone)
+		if c == '\n' {
+			ev = tcell.NewEventKey(tcell.KeyEnter, "", tcell.ModNone)
+		}
+		o.r.TypeKey(ev)
+	}
+}
