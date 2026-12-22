@@ -11,7 +11,7 @@
 //
 // It is not a loop, so a render gives its length: 11 seconds a preset.
 // --set turns the rack as a tab was turned (the model, Takens' knobs, the
-// colors); only syn-preset is the scene's.
+// colors); syn-preset, takens-gain and camera-zoom are the scene's.
 package main
 
 import (
@@ -28,6 +28,22 @@ const section = 11.0
 // runs, many notes ringing at once, stay under -1 dBFS at keys-lvl
 // 80.
 const vel = 72
+
+// peaks is about the loudest each preset gets in its section, of full scale.
+// The picture is as big as the sound is loud, so each preset's Takens gain is
+// set from its own, and a quiet organ is drawn as large as a loud harpsichord.
+var peaks = map[string]float64{
+	"piano": 0.7, "epiano": 0.5, "hpschd": 0.8, "organ": 0.20, "sine": 0.29,
+	"tri": 0.28, "sqr": 0.36, "saw": 0.29, "noise": 0.20,
+}
+
+// size is how far from the center the loudest note is drawn, and zoom how
+// close the camera is, so that nearly fills the picture. At 10 the
+// quietest presets are at the most Takens' gain gives, 50.
+const (
+	size = 10.0
+	zoom = 66
+)
 
 // The keys slid across: C3 to C5.
 const (
@@ -88,10 +104,11 @@ func setup(scenekit.Setup) scenekit.Plan {
 
 func frame(in scenekit.In) scenekit.Out {
 	p := min(max(int(in.T/section), 0), len(keysynth.Presets)-1)
+	name := keysynth.Presets[p].Name
 	return scenekit.Out{
 		Layers: []scenekit.Layer{{
 			Model:          "takens",
-			Set:            map[string]any{"syn-preset": keysynth.Presets[p].Name},
+			Set:            map[string]any{"syn-preset": name, "takens-gain": size / peaks[name], "camera-zoom": zoom},
 			ListenSpeakers: true,
 		}},
 		Keys: scenekit.KeyNotesDue(notes, in),
