@@ -62,6 +62,28 @@ type TrajectoryOptions struct {
 	// the app's own STL loader indexes with 16-bit indices, so a model wants
 	// to stay under 65535 vertices: 4000 rings of 8 is 32000 of them.
 	MaxPoints int
+
+	// Pause, when set, is called now and then between two steps, for a
+	// caller that shares the constants with another (ParamSet.Yield).
+	Pause func()
+}
+
+// trajectoryPauseSteps is how many steps go by between two calls of Pause.
+const trajectoryPauseSteps = 256
+
+// pausing is step, with Pause called between its runs of steps.
+func (o TrajectoryOptions) pausing(step func()) func() {
+	if o.Pause == nil {
+		return step
+	}
+	n := 0
+	return func() {
+		n++
+		if n%trajectoryPauseSteps == 0 {
+			o.Pause()
+		}
+		step()
+	}
 }
 
 // DefaultTrajectory is a reasonable trace of any registered flow: past the
@@ -69,6 +91,13 @@ type TrajectoryOptions struct {
 // carry.
 func DefaultTrajectory() TrajectoryOptions {
 	return TrajectoryOptions{Transient: 20, Duration: 220, MaxPoints: 4000}
+}
+
+// trajectoryDefaulted is the default trace, paused as o is.
+func trajectoryDefaulted(o TrajectoryOptions) TrajectoryOptions {
+	d := DefaultTrajectory()
+	d.Pause = o.Pause
+	return d
 }
 
 // Trajectory integrates a registered flow from its own initial condition and
@@ -88,7 +117,7 @@ func Trajectory(mode string, o TrajectoryOptions) [][3]float64 {
 		return nil
 	}
 	if o.Duration <= 0 {
-		o = DefaultTrajectory()
+		o = trajectoryDefaulted(o)
 	}
 	if o.MaxPoints < 2 {
 		o.MaxPoints = 2
@@ -118,6 +147,7 @@ func Trajectory(mode string, o TrajectoryOptions) [][3]float64 {
 			}
 		}
 	}
+	step = o.pausing(step)
 	for t := 0.0; t < o.Transient; t += dt {
 		step()
 		if diverged(x, y, z) {
@@ -173,7 +203,7 @@ func trajectory4(s FlowSys4, mode string, o TrajectoryOptions) [][3]float64 {
 		return nil
 	}
 	if o.Duration <= 0 {
-		o = DefaultTrajectory()
+		o = trajectoryDefaulted(o)
 	}
 	if o.MaxPoints < 2 {
 		o.MaxPoints = 2
@@ -181,10 +211,10 @@ func trajectory4(s FlowSys4, mode string, o TrajectoryOptions) [][3]float64 {
 	ic := InitCondFor(mode)
 	st := [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), s.W0}
 	now := 0.0
-	step := func() {
+	step := o.pausing(func() {
 		st = s.StepAt(st, now, dt)
 		now += dt
-	}
+	})
 	for t := 0.0; t < o.Transient; t += dt {
 		step()
 		if diverged(st[0], st[1], st[2]) {

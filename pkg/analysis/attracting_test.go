@@ -83,7 +83,7 @@ func TestEverySprottMorphSystemIsChaotic(t *testing.T) {
 		f := func(x, y, z float64) (float64, float64, float64) { return dynamics.EvalQuad(&c, x, y, z) }
 		adv := func(dst, v []float64) { dst[0], dst[1], dst[2] = dynamics.RK4(f, dt, v[0], v[1], v[2]) }
 		n := max(int(1.0/dt+0.5), 1)
-		lam := lyapunovStep(adv, []float64{float64(s.IC[0]), float64(s.IC[1]), float64(s.IC[2])}, int(200.0/dt), n, 1500)
+		lam := lyapunovStep(adv, []float64{float64(s.IC[0]), float64(s.IC[1]), float64(s.IC[2])}, int(200.0/dt), n, 1500, nil)
 		t.Logf("%s λ ≈ %+.4f", s.Letter, lam)
 		if Classify(lam) != "chaotic" {
 			t.Errorf("morph system %s: λ %.4f reads %q", s.Letter, lam, Classify(lam))

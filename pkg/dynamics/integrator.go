@@ -42,8 +42,11 @@ var IntegratorKnob float32
 func SetIntegrator(i Integrator) { IntegratorKnob = float32(i) }
 
 // CurrentIntegrator is the integrator in force.
-func CurrentIntegrator() Integrator {
-	if IntegratorKnob >= 0.5 {
+func CurrentIntegrator() Integrator { return integratorAt(IntegratorKnob) }
+
+// integratorAt is the integrator a knob's value stands for.
+func integratorAt(knob float32) Integrator {
+	if knob >= 0.5 {
 		return EulerIntegrator
 	}
 	return RK4Integrator

@@ -408,7 +408,10 @@ func Span(mode string, want float64, n int) float64 {
 // It integrates at 4n points and selects n of them, so that the curve handed to
 // the selection is dense — rather than selecting out of a series Trajectory has
 // already thinned to n by its own rule.
-func TrajectorySeries(mode string, n int, span float64) []float64 {
+//
+// pause, when not nil, is called now and then between two steps
+// (dynamics.TrajectoryOptions.Pause).
+func TrajectorySeries(mode string, n int, span float64, pause func()) []float64 {
 	sys, ok := dynamics.FlowFor4(mode)
 	if !ok || n < 2 || span <= 0 {
 		return nil
@@ -417,6 +420,7 @@ func TrajectorySeries(mode string, n int, span float64) []float64 {
 		Transient: runIn(sys.Dt()),
 		Duration:  span,
 		MaxPoints: 4 * n,
+		Pause:     pause,
 	})
 	m := len(pts)
 	if m < n {

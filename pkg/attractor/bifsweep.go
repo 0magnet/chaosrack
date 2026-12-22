@@ -25,7 +25,15 @@ type BifSweep struct {
 	colOf    []int32   // column index per stored point
 	valOf    []float64 // z-maximum per stored point
 	min, max float64
+
+	// Pause, when set, is called now and then between two steps, with the
+	// parameter swept back at its own value (dynamics.ParamSet.Yield).
+	Pause func()
 }
+
+// flowPauseSteps is how many steps of a flow go by between two calls of a
+// Pause.
+const flowPauseSteps = 256
 
 // Fill sweeps up to cols more columns of flow's parameter number pidx, which
 // points at value and runs lo..hi. A different flow or parameter starts the
@@ -55,9 +63,20 @@ func (b *BifSweep) Fill(flow string, pidx int, value *float32, lo, hi float32, c
 		saved := *value
 		*value = pv
 		s := [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W()}
+		steps := 0
+		step := func() {
+			steps++
+			if steps%flowPauseSteps == 0 && b.Pause != nil {
+				*value = saved
+				b.Pause()
+				saved = *value // it may have been turned meanwhile
+				*value = pv
+			}
+			flowStep(sys, &s, dt)
+		}
 		const transient = 1500
 		for range transient {
-			flowStep(sys, &s, dt)
+			step()
 			if flowDiverged(s) {
 				break
 			}
@@ -65,7 +84,7 @@ func (b *BifSweep) Fill(flow string, pidx int, value *float32, lo, hi float32, c
 		z2, z1 := s[2], s[2]
 		got := 0
 		for i := 0; i < 6000 && got < bifPerCol; i++ {
-			flowStep(sys, &s, dt)
+			step()
 			if flowDiverged(s) {
 				break
 			}

@@ -29,6 +29,9 @@ import (
 // regime rather than folding around the attractor before it is measured.
 const lyapDefaultD0 = 1e-4
 
+// lyapunovPauseSteps is how many advances go by between two calls of pause.
+const lyapunovPauseSteps = 256
+
 // LyapunovResult carries the estimate with enough context to say what it
 // means. Verdict is the plain-language reading — the point of showing this at
 // all is that "0.906" means nothing to most people and "chaotic" does.
@@ -72,9 +75,22 @@ func Classify(lam float64) string {
 // thousand allocations for an answer that is one float64. Measured in the
 // browser, the readout took 296ms and blocked the main thread for all of it,
 // a quarter of a second after every model change.
-func lyapunovStep(step func(dst, src []float64), ic []float64, transient, n, intervals int) float64 {
+//
+// pause, when not nil, is called now and then between two advances, for a
+// caller that shares the constants with another (dynamics.ParamSet).
+func lyapunovStep(step func(dst, src []float64), ic []float64, transient, n, intervals int, pause func()) float64 {
 	if n < 1 || intervals < 1 || len(ic) == 0 {
 		return math.NaN()
+	}
+	if pause != nil {
+		advance, done := step, 0
+		step = func(dst, src []float64) {
+			done++
+			if done%lyapunovPauseSteps == 0 {
+				pause()
+			}
+			advance(dst, src)
+		}
 	}
 	s := append([]float64(nil), ic...)
 	next := make([]float64, len(ic))
@@ -145,7 +161,9 @@ func finiteSlice(v []float64) bool {
 
 // LyapunovForMap estimates the exponent of a registered discrete map, per
 // ITERATE — a map has no dt, so per-time would be meaningless.
-func LyapunovForMap(key string) LyapunovResult {
+func LyapunovForMap(key string) LyapunovResult { return lyapunovMap(key, nil) }
+
+func lyapunovMap(key string, pause func()) LyapunovResult {
 	m, ok := dynamics.MapFor(key)
 	if !ok {
 		return LyapunovResult{Verdict: "unknown", PerStep: true}
@@ -158,7 +176,7 @@ func LyapunovForMap(key string) LyapunovResult {
 	// renormalizing every step keeps the separation firmly in the linear
 	// regime, where a chaotic map would otherwise saturate across the whole
 	// attractor within a few dozen steps and report a floor instead of a rate.
-	lam := lyapunovStep(adv, []float64{ic[0], ic[1], ic[2]}, 20000, 1, 20000)
+	lam := lyapunovStep(adv, []float64{ic[0], ic[1], ic[2]}, 20000, 1, 20000, pause)
 	return LyapunovResult{
 		Lambda:  lam,
 		Verdict: Classify(lam),
@@ -169,7 +187,9 @@ func LyapunovForMap(key string) LyapunovResult {
 
 // LyapunovForFlow estimates the exponent of a registered flow, per unit time,
 // integrating the way the flow registry does.
-func LyapunovForFlow(key string) LyapunovResult {
+func LyapunovForFlow(key string) LyapunovResult { return lyapunovFlow(key, nil) }
+
+func lyapunovFlow(key string, pause func()) LyapunovResult {
 	dt, f, ok := dynamics.FlowFor(key)
 	if !ok {
 		return LyapunovResult{Verdict: "unknown"}
@@ -195,7 +215,7 @@ func LyapunovForFlow(key string) LyapunovResult {
 	// One time unit per renormalization, as the guard test uses.
 	n := max(int(1.0/dt+0.5), 1)
 	lam := lyapunovStep(adv, []float64{float64(ic[0]), float64(ic[1]), float64(ic[2])},
-		int(200.0/dt), n, 2000)
+		int(200.0/dt), n, 2000, pause)
 	return LyapunovResult{
 		Lambda:  lam,
 		Verdict: Classify(lam),
@@ -211,7 +231,9 @@ func LyapunovForFlow(key string) LyapunovResult {
 // object. The seed is w0, the on-attractor value — not the running renderer's
 // w, which outside a browser is zero, and the hyper-Rössler diverges from
 // there.
-func LyapunovForFlow4(key string) LyapunovResult {
+func LyapunovForFlow4(key string) LyapunovResult { return lyapunovFlow4(key, nil) }
+
+func lyapunovFlow4(key string, pause func()) LyapunovResult {
 	s, ok := dynamics.FlowFor4(key)
 	if !ok {
 		return LyapunovResult{Verdict: "unknown"}
@@ -229,7 +251,7 @@ func LyapunovForFlow4(key string) LyapunovResult {
 	n := max(int(1.0/dt+0.5), 1)
 	lam := lyapunovStep(adv,
 		[]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), s.W0, 0},
-		int(200.0/dt), n, 2000)
+		int(200.0/dt), n, 2000, pause)
 	return LyapunovResult{
 		Lambda:  lam,
 		Verdict: Classify(lam),
@@ -240,18 +262,23 @@ func LyapunovForFlow4(key string) LyapunovResult {
 // LyapunovFor measures whichever kind the mode is, or reports that the mode is
 // not a dynamical system at all — a polyhedron has no exponent, and saying so
 // is better than printing a number for it.
-func LyapunovFor(mode string) LyapunovResult {
+func LyapunovFor(mode string) LyapunovResult { return LyapunovPausing(mode, nil) }
+
+// LyapunovPausing is LyapunovFor, with pause called now and then between two
+// steps: a measurement runs up to half a second, and holds up whoever else
+// wants the constants meanwhile.
+func LyapunovPausing(mode string, pause func()) LyapunovResult {
 	// 4-D before 3-D: a native 4-D system is also reachable through the 3-D
 	// lookup (the registry lifts and projects), and measuring the projection
 	// would measure a system that does not exist.
 	if dynamics.Registered4(mode) {
-		return LyapunovForFlow4(mode)
+		return lyapunovFlow4(mode, pause)
 	}
 	switch {
 	case dynamics.IsMap(mode):
-		return LyapunovForMap(mode)
+		return lyapunovMap(mode, pause)
 	case dynamics.HasFlow(mode):
-		return LyapunovForFlow(mode)
+		return lyapunovFlow(mode, pause)
 	}
 	return LyapunovResult{Verdict: "n/a"}
 }

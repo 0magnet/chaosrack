@@ -72,6 +72,11 @@ type PoincareSection struct {
 	at    float64 // the time at state
 	plane analysis.PoincarePlane
 	log   analysis.PoincareLog
+
+	// Pause, when set, is called now and then between two steps
+	// (dynamics.ParamSet.Yield).
+	Pause func()
+	steps int // counts them
 }
 
 // ── State ────────────────────────────────────────────────────────────────
@@ -137,6 +142,10 @@ func (p *PoincareSection) normal() [3]float64 {
 // the Sprott catalog while it stepped one integrator and the page drew with
 // another.
 func (p *PoincareSection) step(sys dynamics.FlowSys4, dt float64) {
+	p.steps++
+	if p.steps%flowPauseSteps == 0 && p.Pause != nil {
+		p.Pause()
+	}
 	p.state = sys.StepAt(p.state, p.at, dt)
 	p.at += dt
 }

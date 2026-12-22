@@ -120,6 +120,10 @@ type Recurrence struct {
 	trajEps     float32 // the ε the matrix was built with
 	trajBuilt   bool    // a matrix has been built from the current series
 	trajGen     int     // bumped on every re-integration; see rqaConfigNow
+
+	// Pause, when set, is called now and then while a trajectory is
+	// integrated (dynamics.TrajectoryOptions.Pause).
+	Pause func()
 }
 
 // NewRecurrence is a recurrence plot at the page's defaults.
@@ -332,7 +336,7 @@ func (r *Recurrence) FromTrajectory(flow string, vals []float32, nowMs float64) 
 		}
 		r.trajStale = false
 		span := recurrence.Span(flow, float64(r.win)/rpTrajWinDiv, rpN)
-		r.trajSeries = recurrence.TrajectorySeries(flow, rpN, span)
+		r.trajSeries = recurrence.TrajectorySeries(flow, rpN, span, r.Pause)
 		r.trajDiam = recurrence.Diameter(r.trajSeries, 3)
 		r.trajBuilt = false
 		// A different curve, so the RQA read off it is an answer about a

@@ -370,7 +370,7 @@ func TestTrajectorySeriesIsExactlyTheLengthAsked(t *testing.T) {
 			t.Errorf("%s: no span at all", mode)
 			continue
 		}
-		s := TrajectorySeries(mode, 256, span)
+		s := TrajectorySeries(mode, 256, span, nil)
 		if len(s) != 256*3 {
 			t.Errorf("%s: %d floats for 256 points of 3 coordinates", mode, len(s))
 			continue
@@ -443,7 +443,7 @@ func TestTheDefaultEpsilonIsReadableOnEveryRegisteredSystem(t *testing.T) {
 	worstLo, worstHi := "", ""
 	lo, hi := 1.0, 0.0
 	for _, mode := range dynamics.Keys() {
-		s := TrajectorySeries(mode, n, Span(mode, 10, n))
+		s := TrajectorySeries(mode, n, Span(mode, 10, n), nil)
 		if s == nil {
 			t.Errorf("%s: no trajectory", mode)
 			continue
@@ -487,7 +487,7 @@ func TestEveryFlowHasASpanAtItsSmallestStep(t *testing.T) {
 			t.Fatal(err)
 		}
 		span := Span(mode, 200, 256)
-		if s := TrajectorySeries(mode, 256, span); len(s) != 3*256 {
+		if s := TrajectorySeries(mode, 256, span, nil); len(s) != 3*256 {
 			t.Errorf("%s at dt %v: a span of %v and %d numbers", mode, ps[0].Min, span, len(s))
 		}
 	}
