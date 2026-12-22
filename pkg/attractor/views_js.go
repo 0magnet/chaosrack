@@ -615,28 +615,6 @@ func gridFitFactor(n int) int { return GridFitFactor(n, grid.overlay) }
 
 // ── the sweep: what varies across the grid ──────────────────────────────
 
-// sweepNumericOK reports whether a numeric sweep of this mode would be
-// TRUE — whether cell i's picture is a function of cell i's value alone.
-//
-// It is, for the audio EMBEDDINGS, whose trail is a window of the live
-// audio rather than an integrated trajectory — isAudioEmbedding is the
-// package's existing name for exactly that property — and for the static
-// shapes, which rebuild from their parameters on demand.
-//
-// It is NOT for a flow, a map or a traced curve: those integrate, so one
-// pass continues where the last left off and a swept grid of them would
-// show one trajectory smeared across sixteen parameter values rather than
-// sixteen trajectories. That is a picture of nothing, so the dial does
-// not offer it — the two color sweeps stay, because a coloring IS
-// recomputed per pass in every mode.
-//
-// Nor for the Lattice, though it is a shape: its sheets are programs
-// started with its SPIN and TILT, one stack of them, so a cell of another
-// value restarted every program in the stack — each cell, each frame.
-func sweepNumericOK(mode string) bool {
-	return (isAudioEmbedding(mode) || modeInfo[mode].Class == ClassGeometry) && mode != "lattice"
-}
-
 // setSweepTargets rebuilds the three lists for a mode and reports whether
 // anything changed.
 //
@@ -726,36 +704,11 @@ var sweepColorSrcs = SweepColorSources
 // colormaps were chosen to match the spectrogram's own list.
 var sweepColorMaps = SweepColorMaps
 
-// sweepAxisFracs is where cell i sits on each axis, 0..1.
-//
-// With only one sweep set, it runs over ALL n cells in reading order, which
-// is what a strip should do and what the single-axis sweep has always done:
-// nine cells are nine values, not three values drawn three times. The
-// moment a second sweep is set that stops being possible — two independent
-// values cannot both be read off one index — and the axes become the grid's
-// own: across for the first, down for the second. So the resolution of a
-// lone sweep is never traded away for an axis nothing is using.
-func sweepAxisFracs(i, n int) (across, down float32) {
-	cols, _ := grid.shapeOf(n)
-	return SweepAxisFracs(i, n, cols, grid.sweepTarget2() != "")
-}
-
 // sweepCellT is where cell i of n sits on each axis as a fraction of its
 // target's range: FROM to TO, carried along by the drift (GridSweep.CellT).
 func sweepCellT(i, n int) (across, down float32) {
 	cols, _ := grid.shapeOf(n)
 	return grid.sweepNow().CellT(i, n, cols)
-}
-
-// paramRange finds a parameter's min and max in the mode's own table, so
-// the sweep covers what the knob covers and nothing outside it.
-func paramRange(mode, id string) (lo, hi float32, ok bool) {
-	for _, pd := range attractorParams[mode] {
-		if pd.ID == id {
-			return pd.Min, pd.Max, true
-		}
-	}
-	return 0, 0, false
 }
 
 // applySweep sets cell i's swept values — both axes — and returns a

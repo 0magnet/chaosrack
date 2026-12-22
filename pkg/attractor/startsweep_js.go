@@ -10,7 +10,7 @@ package attractor
 // away, coming apart.
 //
 // A flow integrates, so a sweep of one of its PARAMETERS is not offered
-// (sweepNumericOK): one integrator would be smeared across the cells. The
+// (GridSweepParams): one integrator would be smeared across the cells. The
 // start is the sweep a flow can have, because each cell here integrates its
 // own state. All of them use the SAME generic stepper (dynamics.FlowFor4), so
 // their separation reflects the dynamics, never an integrator mismatch.

@@ -143,19 +143,19 @@ func TestSourceClassification(t *testing.T) {
 // Held means held: the same input must map the same way twice, even after
 // the window's own extremes move.
 func TestRangeLockFreezesTheScale(t *testing.T) {
-	saved := colorRangeLock
+	saved := acolor.locked
 	savedLo, savedHi := acolor.lo, acolor.hi
 	defer func() {
-		colorRangeLock = saved
+		acolor.locked = saved
 		acolor.lo, acolor.hi = savedLo, savedHi
 	}()
 
-	colorRangeLock = false
+	acolor.locked = false
 	quiet := []float32{0, 0.1, 0.2}
 	acolor.stretchAudioColorLUT(quiet)
 	lo, hi := acolor.lo, acolor.hi
 
-	colorRangeLock = true
+	acolor.locked = true
 	loud := []float32{0, 5, 10}
 	acolor.stretchAudioColorLUT(loud)
 	if acolor.lo != lo || acolor.hi != hi {

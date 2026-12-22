@@ -56,12 +56,6 @@ type audioColor struct {
 
 var acolor = audioColor{AudioColor: NewAudioColor()}
 
-// stretchAudioColorLUT is the table's stretch under the page's range lock.
-func (a *audioColor) stretchAudioColorLUT(lut []float32) {
-	a.locked = colorRangeLock
-	a.AudioColor.stretchAudioColorLUT(lut)
-}
-
 var (
 
 	// audioColorFeature names the global feature used to fill the table flat

@@ -200,13 +200,3 @@ func buildSTLBuiltInPicker() {
 		return nil
 	})
 }
-
-// setSTLFileTris is stlWire into the mode's buffers.
-func setSTLFileTris(n int, at func(int) [3]meshstl.V3) error {
-	w, err := stlWire(n, at)
-	if err != nil {
-		return err
-	}
-	stlFileVerts, stlFileIdx, stlFileTris = w.Verts, w.Idx, w.Tris
-	return nil
-}

@@ -18,15 +18,9 @@ func TestTheFrameIsAWholeNineteenInchPanel(t *testing.T) {
 	t.Cleanup(func() { layout.scale = saved })
 	layout.scale = 1
 
-	opening := rackspec.RowHP * rackspec.HP * rackspec.PxPerMM
 	got := unitFrameWidthPx()
 	if want := rackspec.PanelWidth19 * rackspec.PxPerMM; math.Abs(got-want) > 0.01 {
 		t.Errorf("the frame is %v px, want a whole 19-inch panel at %v", got, want)
-	}
-	// Two ears plus the opening is the panel, exactly. A rounding error
-	// here is a gap at the end of every row.
-	if sum := 2*unitEarWidthPx() + opening; math.Abs(sum-got) > 0.01 {
-		t.Errorf("two ears plus an 84 HP opening is %v, want the panel's %v", sum, got)
 	}
 	// And it scales with the interface, or the frame stops matching the
 	// modules in it the moment the Size ring moves.

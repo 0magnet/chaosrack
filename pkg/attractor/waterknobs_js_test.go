@@ -30,11 +30,11 @@ func resetWfallKnobs(t *testing.T) {
 
 func TestWaterfallDefaultsFollowTheSource(t *testing.T) {
 	resetWfallKnobs(t)
-	wfall.applyDefaults(wfallLiveDefaults)
+	wfall.useDefaults(wfallLiveDefaults, setWfallKnob)
 	if wfall.linesF != 32 || wfall.stepF != 40 || wfall.fftF != 2 {
 		t.Fatalf("live: line=%v step=%v fft=%v, want 32/40/2", wfall.linesF, wfall.stepF, wfall.fftF)
 	}
-	wfall.applyDefaults(wfallDecayDefaults)
+	wfall.useDefaults(wfallDecayDefaults, setWfallKnob)
 	if wfall.linesF != 16 || wfall.stepF != 5 || wfall.fftF != 1 {
 		t.Fatalf("decay: line=%v step=%v fft=%v, want 16/5/1", wfall.linesF, wfall.stepF, wfall.fftF)
 	}
@@ -49,10 +49,10 @@ func TestWaterfallDefaultsFollowTheSource(t *testing.T) {
 // automation permanently, not for one switch.
 func TestWaterfallDefaultsDeferForGood(t *testing.T) {
 	resetWfallKnobs(t)
-	wfall.applyDefaults(wfallLiveDefaults)
+	wfall.useDefaults(wfallLiveDefaults, setWfallKnob)
 	wfall.linesF = 48 // as if somebody turned it
 	for i, d := range []wfallDefaults{wfallDecayDefaults, wfallLiveDefaults, wfallDecayDefaults} {
-		wfall.applyDefaults(d)
+		wfall.useDefaults(d, setWfallKnob)
 		if wfall.linesF != 48 {
 			t.Fatalf("switch %d: line=%v, want the chosen 48", i, wfall.linesF)
 		}

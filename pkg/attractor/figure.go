@@ -199,23 +199,6 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 	return img
 }
 
-// PointIndices draws points lo..hi of n each as a zero-length segment, which
-// the renderer plots as a single pixel.
-func PointIndices(n, lo, hi int) []uint16 {
-	if hi > n {
-		hi = n
-	}
-	if hi > 65536 {
-		hi = 65536
-	}
-	lo = max(lo, 0)
-	out := make([]uint16, 0, max(hi-lo, 0)*2)
-	for i := lo; i < hi; i++ {
-		out = append(out, uint16(i), uint16(i)) //nolint:gosec // clamped to 65536 above
-	}
-	return out
-}
-
 // turtleFigure is the Turtle Path at its defaults, walked far enough to be the
 // figure the page shows: the page extends the walk at the Speed knob's rate
 // forever; this walks it five seconds of the page's frames, about as long as

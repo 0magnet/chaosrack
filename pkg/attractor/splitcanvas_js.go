@@ -5,7 +5,6 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
-	"strconv"
 	"syscall/js"
 )
 
@@ -122,17 +121,6 @@ func (n *nearCanvas) copyNearPassToFront() {
 	}
 	n.frontCtx.Call("clearRect", 0, 0, gpu.width, gpu.height)
 	n.frontCtx.Call("drawImage", glctx.Canvas, 0, 0)
-}
-
-// frontCanvasPx reports the CSS size the near canvas is showing at, for tests
-// that want to prove it tracks the main one.
-func (n *nearCanvas) frontCanvasPx() string {
-	if !n.front.Truthy() {
-		return ""
-	}
-	return n.front.Get("style").Get("width").String() + "x" +
-		n.front.Get("style").Get("height").String() +
-		" @" + strconv.Itoa(gpu.width) + "x" + strconv.Itoa(gpu.height)
 }
 
 func (n *nearCanvas) captureCanvas(main js.Value) js.Value {

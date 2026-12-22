@@ -50,3 +50,10 @@ func TestSweepColorSourcesAreTheAudioSources(t *testing.T) {
 		t.Errorf("SweepColorSources = %v, want %v", SweepColorSources, want)
 	}
 }
+
+// sweepNumericOK reports whether cell i's picture of mode depends on cell i's
+// value alone: so for an audio embedding and a shape. A flow, a map or a
+// traced curve goes on from the cell before, and a Lattice restarts its sheets.
+func sweepNumericOK(mode string) bool {
+	return (isAudioEmbedding(mode) || modeInfo[mode].Class == ClassGeometry) && mode != "lattice"
+}

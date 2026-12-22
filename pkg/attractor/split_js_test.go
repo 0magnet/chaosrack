@@ -74,17 +74,6 @@ func TestThePlaneCopesBeforeTheCameraHasBeenFitted(t *testing.T) {
 	}
 }
 
-// frontCanvasPx is what a browser test reads to prove the near canvas tracks
-// the main one; with no canvas built it must answer rather than panic.
-func TestFrontCanvasSizeIsReadableBeforeItExists(t *testing.T) {
-	if near.front.Truthy() {
-		t.Skip("a canvas already exists in this run")
-	}
-	if got := near.frontCanvasPx(); got != "" {
-		t.Errorf("frontCanvasPx = %q with no canvas, want empty", got)
-	}
-}
-
 // The knob being mid-range is not enough to put anything on the near canvas:
 // the MODE has to be one that draws twice. They were the same question for
 // about ten minutes and the gap was a bug — an attractor's near half stayed

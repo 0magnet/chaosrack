@@ -766,7 +766,7 @@ func TestALoneSweepSpendsEveryCellOnItself(t *testing.T) {
 
 	seen := map[float32]bool{}
 	for i := range 9 {
-		across, down := sweepAxisFracs(i, 9)
+		across, down := sweepCellT(i, 9)
 		seen[across] = true
 		if down != 0 {
 			t.Errorf("cell %d: down axis is %v with nothing on it, want 0", i, down)
@@ -795,7 +795,7 @@ func twoSweepsCheck(t *testing.T, n int) {
 	t.Helper()
 	cols, rows := GridShape(n)
 	for i := range n {
-		across, down := sweepAxisFracs(i, n)
+		across, down := sweepCellT(i, n)
 		wantAcross := SweepFrac(i%cols, cols)
 		wantDown := SweepFrac(i/cols, rows)
 		if across != wantAcross || down != wantDown {
@@ -808,7 +808,7 @@ func twoSweepsCheck(t *testing.T, n int) {
 	pairs := map[[2]float32]bool{}
 	for i := range n {
 		p := [2]float32{}
-		p[0], p[1] = sweepAxisFracs(i, n)
+		p[0], p[1] = sweepCellT(i, n)
 		if pairs[p] {
 			t.Errorf("cell %d repeats the pair %v — a cell of the sheet says nothing new", i, p)
 		}
@@ -831,7 +831,7 @@ func TestTheTwoAxesRefuseToShareATarget(t *testing.T) {
 	// And with it off, the across axis gets the whole grid back.
 	seen := map[float32]bool{}
 	for i := range 9 {
-		a, _ := sweepAxisFracs(i, 9)
+		a, _ := sweepCellT(i, 9)
 		seen[a] = true
 	}
 	if len(seen) != 9 {
@@ -978,4 +978,14 @@ func TestThePinnedSetRoundTripsThroughALink(t *testing.T) {
 	if !grid.paramLinks["stereo-tau"] || !grid.paramLinks["stereo-win"] || len(grid.paramLinks) != 2 {
 		t.Errorf("round trip gave %v, want exactly the two that went in", grid.paramLinks)
 	}
+}
+
+// paramRange is a parameter's range in the model's own table.
+func paramRange(mode, id string) (lo, hi float32, ok bool) {
+	for _, pd := range attractorParams[mode] {
+		if pd.ID == id {
+			return pd.Min, pd.Max, true
+		}
+	}
+	return 0, 0, false
 }

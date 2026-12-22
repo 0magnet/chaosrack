@@ -516,17 +516,6 @@ func layoutRackHandles() {
 	fitFrameToWidth(f) // and its margins: centered, or taken back when scaled
 }
 
-// unitEarWidthPx is the frame either side of the opening, in pixels at the
-// current interface scale.
-//
-// (PanelWidth19 − RowHP×HP)/2: a 19-inch panel is 482.6 mm and the opening
-// is 84 HP of it, and what is left is the two ears. Derived rather than
-// chosen, so the frame drawn on screen is the frame rackspec describes.
-func unitEarWidthPx() float64 {
-	ear := (rackspec.PanelWidth19 - rackspec.RowHP*rackspec.HP) / 2
-	return ear * rackspec.PxPerMM * layout.scale
-}
-
 // unitOpeningWidthPx is how wide a unit's opening is: exactly the capacity
 // it claims.
 //

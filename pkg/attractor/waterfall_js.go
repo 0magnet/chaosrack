@@ -84,10 +84,6 @@ func init() {
 	}
 }
 
-// applyDefaults moves LINE, STEP and FFT to what d wants, where nobody chose
-// otherwise (Waterfall.useDefaults), turning the panel's knobs.
-func (w *waterfall) applyDefaults(d wfallDefaults) { w.useDefaults(d, setWfallKnob) }
-
 // setWfallKnob writes a value into a knob, rather than only into the variable
 // behind it: the hidden range input is the value, and its input event is what
 // repaints the dial and the LED. Writing the variable alone would draw the new
