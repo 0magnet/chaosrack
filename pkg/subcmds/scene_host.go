@@ -281,17 +281,17 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 			return err
 		}
 	}
-	vo, err := liveVideoOpen(w, h, lc != nil)
-	if err != nil {
-		return err
-	}
-	defer vo.close()
 	fail := func(err error) error {
 		if v != nil {
 			v.abort()
 		}
 		return err
 	}
+	vo, err := liveVideoOpen(w, h, lc != nil)
+	if err != nil {
+		return fail(err)
+	}
+	defer vo.close()
 	var gifFrames []*image.RGBA
 	var last []byte
 	for i := 0; frames <= 0 || i < frames; i++ {

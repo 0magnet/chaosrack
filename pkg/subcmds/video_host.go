@@ -614,17 +614,17 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 			return err
 		}
 	}
-	vo, err := liveVideoOpen(w, h, lc != nil)
-	if err != nil {
-		return err
-	}
-	defer vo.close()
 	fail := func(err error) error {
 		if v != nil {
 			v.abort()
 		}
 		return err
 	}
+	vo, err := liveVideoOpen(w, h, lc != nil)
+	if err != nil {
+		return fail(err)
+	}
+	defer vo.close()
 	var last []byte
 	for i := 0; frames <= 0 || i < frames; i++ {
 		fl, fr, ok := next(o.Samples(i))
