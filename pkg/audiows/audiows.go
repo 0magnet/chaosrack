@@ -204,23 +204,11 @@ func run(ctx context.Context) error {
 		_ = c.(*websocket.Conn).Close() //nolint:errcheck,forcetypeassert // only conns are stored; a closed one is the outcome asked for
 		return true
 	})
-	// This machine's pages and programs only (pkg/pairing): a bare
-	// websocket.Handler takes any Origin that parses, which let any site open
-	// in the browser listen to what the machine was playing.
-	ws := websocket.Server{
-		Handshake: func(_ *websocket.Config, r *http.Request) error {
-			if !pairing.Browser(r, nil) {
-				return fmt.Errorf("audiows: /ws refused for origin %q", r.Header.Get("Origin"))
-			}
-			return nil
-		},
-		Handler: func(c *websocket.Conn) {
-			live.Store(c, struct{}{})
-			defer live.Delete(c)
-			capOpts().Serve(c)
-		},
-	}
-	r.GET("/ws", gin.WrapH(ws))
+	r.GET("/ws", gin.WrapH(wsServer(func(o audiocap.Options, c *websocket.Conn) {
+		live.Store(c, struct{}{})
+		defer live.Delete(c)
+		o.Serve(c)
+	})))
 
 	// The optional WebTransport listener. Everything about it is
 	// additive: it fails soft, it is on a different socket (UDP), and no
@@ -253,19 +241,41 @@ func run(ctx context.Context) error {
 	return server.ServeUntilDone(ctx, ln, r.Handler())
 }
 
-// wtCapture is the WebTransport half of the /ws handler: same capture, same
-// reading of ?ch=2. It is a function rather than capOpts().Start because the
-// channel count is a property of the SESSION and not of the flags — one tab
-// asking for stereo must not change what another tab is already receiving.
+// wsServer is the /ws endpoint: serve gets each connection and the capture it
+// asked for.
+//
+// This machine's pages and programs only (pkg/pairing): a bare
+// websocket.Handler takes any Origin that parses, which let any site open in
+// the browser listen to what the machine was playing.
+func wsServer(serve func(audiocap.Options, *websocket.Conn)) websocket.Server {
+	return websocket.Server{
+		Handshake: func(_ *websocket.Config, r *http.Request) error {
+			if !pairing.Browser(r, nil) {
+				return fmt.Errorf("audiows: /ws refused for origin %q", r.Header.Get("Origin"))
+			}
+			return nil
+		},
+		Handler: func(c *websocket.Conn) { serve(capOptsFor(c.Request()), c) },
+	}
+}
+
+// wtCapture is the WebTransport half of /ws: the same capture, asked for the
+// same way.
 func wtCapture(r *http.Request, write func([]float32) error) (func(), error) {
+	return capOptsFor(r).Start(write)
+}
+
+// capOptsFor is the capture request r asks for: ?ch=2 is the source as
+// recorded, interleaved, and anything else is mono.
+func capOptsFor(r *http.Request) audiocap.Options {
 	o := capOpts()
 	if r != nil && r.URL != nil && r.URL.Query().Get("ch") == "2" {
 		o.Channels = 2
 	}
-	return o.Start(write)
+	return o
 }
 
-// capOpts is this command.s capture configuration, from its flags. The capture
+// capOpts is this command's capture configuration, from its flags. The capture
 // itself lives in pkg/audiocap so the root server can serve the same feed from
 // the same process that serves the page -- see its --audio flag.
 func capOpts() audiocap.Options {

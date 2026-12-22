@@ -100,8 +100,8 @@ func (au *audioModes) ensureCapture() {
 		URL:        queryParam("wsurl"),
 		SampleRate: wsSampleRate(),
 		// Two channels, because the Stereo Embedding has nothing to show
-		// without them and will not invent them. A server that does not
-		// understand the request answers in mono, which still works.
+		// without them and will not invent them. The server must understand
+		// the request: mono would be split into left and right all the same.
 		Channels: 2,
 	}
 	if u := audioStreamURL(); u != "" {

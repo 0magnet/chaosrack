@@ -96,11 +96,8 @@ func deinterleaveInto(l, r, mono, src []float32, mode MonoMode) ([]float32, []fl
 	return l, r, mono
 }
 
-// withChannels adds the ?ch= the server reads to an endpoint URL.
-//
-// A server that does not know the parameter ignores it and sends mono, which
-// every reader here still decodes — the page degrades to one channel rather
-// than to nothing. That is why it is a query parameter and not a handshake.
+// withChannels adds the ?ch= the server reads to an endpoint URL. The server
+// must know it: what comes back is taken to be interleaved.
 func withChannels(url string, channels int) string {
 	if channels != 2 {
 		return url
