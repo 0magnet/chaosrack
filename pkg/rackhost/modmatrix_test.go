@@ -347,3 +347,13 @@ func TestARouteTakenAwayGivesTheConstantBack(t *testing.T) {
 		t.Errorf("with the route gone the knob reads %s and rho is %v", knob, dynamics.LorenzR)
 	}
 }
+
+// A route's numbers are finite, or it is refused.
+func TestARouteRefusesNumbersThatAreNot(t *testing.T) {
+	r, _ := idleRack(t, "lorenz")
+	for _, spec := range []string{"mono~0~NaN", "mono~0~Inf", "mono~NaN~0.5", "mono~0,-Inf~0.5"} {
+		if err := r.Route("lorenz-r", spec); err == nil {
+			t.Errorf("the route %q was taken", spec)
+		}
+	}
+}

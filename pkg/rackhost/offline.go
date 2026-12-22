@@ -220,13 +220,13 @@ func (r *Rack) Route(id, spec string) error {
 		if i >= len(m.bands) {
 			break
 		}
-		v, err := strconv.ParseFloat(strings.TrimSpace(b), 32)
+		v, err := finiteParse(b, 32)
 		if err != nil {
 			return fmt.Errorf("%s: band %q: %w", id, b, err)
 		}
 		m.bands[i] = float32(v)
 	}
-	lvl, err := strconv.ParseFloat(f[2], 32)
+	lvl, err := finiteParse(f[2], 32)
 	if err != nil {
 		return fmt.Errorf("%s: depth %q: %w", id, f[2], err)
 	}

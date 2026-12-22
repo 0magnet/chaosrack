@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"fmt"
+	"math"
 	"net/url"
 	"slices"
 	"strconv"
@@ -120,6 +121,16 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 	return byKey, defaults
 }
 
+// finiteParse is s as a number of so many bits. NaN and the infinities, which
+// strconv takes, are refused: one in a pose or a route stays in all it feeds.
+func finiteParse(s string, bits int) (float64, error) {
+	x, err := strconv.ParseFloat(strings.TrimSpace(s), bits)
+	if err == nil && (math.IsNaN(x) || math.IsInf(x, 0)) {
+		err = fmt.Errorf("%q is not a finite number", s)
+	}
+	return x, err
+}
+
 // linkPose is a link's rot=X,Y,Z in degrees.
 func linkPose(v string) ([3]float64, bool) {
 	var deg [3]float64
@@ -128,7 +139,7 @@ func linkPose(v string) ([3]float64, bool) {
 		return deg, false
 	}
 	for i, s := range f {
-		x, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+		x, err := finiteParse(s, 64)
 		if err != nil {
 			return deg, false
 		}

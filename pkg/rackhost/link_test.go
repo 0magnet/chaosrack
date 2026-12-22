@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"context"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -101,5 +102,24 @@ func TestLinkKeepsTheBanner(t *testing.T) {
 	}
 	if got := r.value("stext-in"); got != "HELLO WORLD" {
 		t.Errorf("TEXT reads %q", got)
+	}
+}
+
+// A pose that is not three finite numbers is skipped: a NaN angle drew
+// nothing, and no drag brought the model back.
+func TestLinkLoadSkipsAPoseThatIsNotFinite(t *testing.T) {
+	r, c := idleRack(t, "lorenz")
+	for _, pose := range []string{"NaN,0,0", "0,Inf,0", "0,0,-Inf"} {
+		_, skipped, _, err := r.LinkLoad("#lorenz&rot="+pose, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(skipped) != 1 {
+			t.Errorf("rot=%s: skipped %v", pose, skipped)
+		}
+		watch(t, r, c, 0.1)
+		if a := r.scene.angle; math.IsNaN(a[0]+a[1]+a[2]) || math.IsInf(a[0]+a[1]+a[2], 0) {
+			t.Errorf("rot=%s left the model at %v", pose, a)
+		}
 	}
 }
