@@ -22,8 +22,6 @@ package attractor
 // runs too.
 
 import (
-	"strconv"
-
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 )
 
@@ -39,43 +37,6 @@ var spectCtl = *NewSpectroControls()
 // library's tables and ours, so it is named here where the library is
 // imported.
 var spectColNames = []string{"heat", "blue", "grayscale", "turbo", "viridis", "magma"}
-
-func spectDFTNames() []string {
-	out := make([]string, len(spectDFTSizes))
-	for i, n := range spectDFTSizes {
-		out[i] = strconv.Itoa(n) + "-point"
-	}
-	return out
-}
-
-// spectParams are the controls as the Parameters module builds them.
-//
-// WFN, not "win". The three delay embeddings label a window LENGTH in
-// milliseconds "win", and this is a window FUNCTION — and the two can be on
-// screen at once, because the Spectro group keeps these controls while the
-// spectrogram is being used as a backdrop behind another model. One label
-// meaning two things three inches apart is a label doing harm.
-//
-// The knob's id stays spect-win, so permalinks and patch routings written
-// before the rename still land on it: the id is the wire and the label is what
-// is painted on the panel beside it.
-//
-// The magnitude pair runs over the logarithmic limits, -80 to 80, because that
-// is the scale the spectrogram is in unless it is told otherwise. In linear
-// mode the original allows up to 1000, but its own scale toggle lands at 0..50
-// and 1000 is only reachable by holding a key; a knob that could reach it would
-// give up all its useful resolution to do so. Negative values are clamped away
-// in linear mode, where a magnitude cannot be one.
-var spectParams = []paramDef{
-	{"spect-dft", "dft", &spectCtl.dftf, 4, 0, float32(len(spectDFTSizes) - 1), 1},
-	{"spect-ovl", "ovlp", &spectCtl.ovlF, 50, 5, 95, 5},
-	{"spect-win", "wfn", &spectCtl.winF, 0, 0, float32(len(spectWinNames) - 1), 1},
-	{"spect-chan", "chan", &spectCtl.chanF, 0, 0, float32(len(spectChanNames) - 1), 1},
-	{"spect-scale", "scale", &spectCtl.scaleF, 0, 0, float32(len(spectScaleNames) - 1), 1},
-	{"spect-min", "min", &spectCtl.minF, 0, -80, 80, 1},
-	{"spect-max", "max", &spectCtl.maxF, 45, -80, 80, 1},
-	{"spect-axis", "axis", &spectCtl.axisF, 0, 0, float32(len(spectAxisNames) - 1), 1},
-}
 
 // applySpectSettings applies the knobs (SpectroControls.Apply), and rebuilds
 // the texture when the transform size has changed.

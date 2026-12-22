@@ -9,9 +9,34 @@ import (
 // surface those make. The page, the native rack and `chaosrack render` all
 // draw from here.
 
-var modelGyroid = Model{Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Solid: true}
+var modelGyroid = Model{
+	Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Solid: true,
+	// The gyroid alone, a period and a half across the cube.
+	Knobs: []ModelKnob{
+		modelDial("gyroid-form", "form", implicit.Gyroid, implicit.PeriodicNames, []string{"gyr", "P", "D", "neo", "iwp", "S", "lid"}),
+		modelKnob("gyroid-morph", "morph", 0, 0, 1, 0.01),
+		modelKnob("gyroid-level", "level", 0, -1, 1, 0.01),
+		modelKnob("gyroid-wall", "wall", 0, 0, 1, 0.01),
+		modelKnob("gyroid-cells", "cells", 1.5, 0.5, 4, 0.25),
+		modelKnob("gyroid-lines", "lines", 18, 4, 40, 1),
+		modelDial("gyroid-cut", "cut", implicit.CutCube, implicit.CutNames, implicitCutRing),
+	},
+}
 
-var modelAlgebraic = Model{Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Solid: true}
+var modelAlgebraic = Model{
+	Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Solid: true,
+	// The tanglecube, whole.
+	Knobs: []ModelKnob{
+		modelDial("algebraic-form", "form", implicit.Tanglecube, implicit.AlgebraicNames, []string{"tang", "cleb", "cayl", "kumm", "brth"}),
+		modelKnob("algebraic-level", "level", 0, -1, 1, 0.01),
+		modelKnob("algebraic-size", "size", 1, 0.3, 2, 0.05),
+		modelKnob("algebraic-lines", "lines", 24, 4, 40, 1),
+		modelDial("algebraic-cut", "cut", implicit.CutBall, implicit.CutNames, implicitCutRing),
+	},
+}
+
+// implicitCutRing is what fits around a CUT dial.
+var implicitCutRing = []string{"cube", "ball", "blok", "sbal"}
 
 // ImplicitKnobs are each model's knobs, and ImplicitDefaults their defaults:
 // the gyroid alone, a period and a half across the cube, and the tanglecube whole.

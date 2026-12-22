@@ -53,18 +53,6 @@ var fvf = wobbulator{
 	vis:        newFVFRing(48000),
 }
 
-func init() {
-	attractorParams["fvf"] = []paramDef{
-		{"fvf-gain", "gain", &fvf.gain, 1, 0.01, 20, 0.01},
-		{"fvf-offset", "offset", &fvf.offset, 0, 0, 4000, 10},
-		{"fvf-fmin", "fmin", &fvf.fMin, 30, 10, 2000, 10},
-		{"fvf-fmax", "fmax", &fvf.fMax, 6000, 500, 12000, 50},
-		{"fvf-duty", "duty", &fvf.duty, 0.12, 0.01, 0.5, 0.01},
-		{"fvf-mix", "mix", &fvf.mix, 1, 0, 1, 0.01},
-		{"fvf-glide", "glide", &fvf.glide, 0.25, 0.01, 1, 0.01},
-	}
-}
-
 // ensureFVFProc keeps the spectrogram's stream through the wobbulator at the
 // source's rate.
 func (w *wobbulator) ensureFVFProc() {

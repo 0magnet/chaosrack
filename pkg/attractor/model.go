@@ -23,6 +23,9 @@ type Model struct {
 	Sound   bool // its picture is the sound, so the audio rack offers it
 	Window  bool // its trail is a window of the live audio (isAudioEmbedding)
 
+	// Knobs are its parameters, in the panel's order. A flow's and a map's are
+	// pkg/dynamics's, and Custom's whatever its equations name.
+	Knobs []ModelKnob
 	// Colors are the colors it comes up on, the rack's own when unset.
 	Colors ModelColors
 	// Equations are a flow's, in the form the Custom model parses.

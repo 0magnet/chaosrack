@@ -245,3 +245,9 @@ func (t *Transfer) Lines(col AnalyzerColors) []PlotVertex {
 	}
 	return t.lines
 }
+
+// xfShowNames are the display's layouts, and xfShowRing what fits on the dial.
+var (
+	xfShowNames = []string{"mag + phase + coh", "magnitude only", "phase only", "coherence only"}
+	xfShowRing  = []string{"all", "mag", "phz", "coh"}
+)

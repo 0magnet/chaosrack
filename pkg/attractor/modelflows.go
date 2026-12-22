@@ -1,5 +1,7 @@
 package attractor
 
+import "github.com/0magnet/chaosrack/pkg/analysis"
+
 // The dynamical systems' descriptors (Model), in the order the MODEL knob
 // turns through them. A system's constants, its field and its step are
 // pkg/dynamics's (params.go, moreflows.go, mapdata.go). Its equations here are
@@ -59,7 +61,11 @@ var modelFlows = []Model{
 	{Key: "sprottjerk", Label: "Sprott Jerk", Class: ClassFlow3D, Equations: builtinEq{[4]string{"y", "z", "-A*z + y^2 - x", ""}, map[string]float32{"A": 2.017}, false, 0.005}},
 	{Key: "duffing", Label: "Duffing Oscillator", Class: ClassFlow3D},
 	{Key: "hyperrossler", Label: "Hyper-Rössler (4D)", Class: ClassFlow4D, Equations: builtinEq{[4]string{"-y - z", "x + a*y + w", "b + x*z", "-c*z + d*w"}, map[string]float32{"a": 0.25, "b": 3, "c": 0.5, "d": 0.05}, true, 0.001}},
-	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D},
+	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D, Knobs: []ModelKnob{
+		// Position in the A…S catalog cycle + self-step rate.
+		modelKnob("smorph-sys", "sys", 3, 0, 19, 0.01),
+		modelKnob("smorph-rate", "rate", 3, 0, 10, 0.1),
+	}},
 	{Key: "sprotta", Label: "Sprott A", Class: ClassFlow3D, Equations: builtinEq{[4]string{"y", "-x + y*z", "1 - y^2", ""}, nil, false, 0.01}},
 	{Key: "sprottb", Label: "Sprott B", Class: ClassFlow3D, Equations: builtinEq{[4]string{"y*z", "x - y", "1 - x*y", ""}, nil, false, 0.01}},
 	{Key: "sprottc", Label: "Sprott C", Class: ClassFlow3D, Equations: builtinEq{[4]string{"y*z", "x - y", "1 - x^2", ""}, nil, false, 0.01}},
@@ -117,7 +123,12 @@ var modelMaps = []Model{
 // modelBifurcation renders a progressive 2D scatter through the trail
 // pipeline; Parametric so persist/gradient/points sizing apply. It is a plot,
 // parameter against value, and unreadable at an angle.
-var modelBifurcation = Model{Key: "bifurcation", Label: "Bifurcation", Class: ClassParametric, FaceOn: true}
+var modelBifurcation = Model{
+	Key: "bifurcation", Label: "Bifurcation", Class: ClassParametric, FaceOn: true,
+	Knobs: []ModelKnob{
+		modelKnob("bif-depth", "depth", 0.33, 0, 1, 0.01),
+	},
+}
 
 // modelPoincare is the same kind of thing for the same reason: a scatter that
 // accumulates through the trail pipeline. Parametric and not Flow3D even
@@ -125,4 +136,13 @@ var modelBifurcation = Model{Key: "bifurcation", Label: "Bifurcation", Class: Cl
 // and filing it as a flow would offer it to every consumer that reaches
 // for dynamics.FlowFor4 (Model Out FLOW, the ring beam, the section overlay itself)
 // as a system to integrate, which it is not.
-var modelPoincare = Model{Key: "poincare", Label: "Poincaré Section", Class: ClassParametric}
+var modelPoincare = Model{
+	Key: "poincare", Label: "Poincaré Section", Class: ClassParametric,
+	Knobs: []ModelKnob{
+		// All three are short enough to ring a dial as they stand.
+		modelDial("sect-axis", "axis", sectAxisZ, sectAxisNames, nil),
+		modelKnob("sect-pos", "pos", 0, -1, 1, 0.01),
+		modelDial("sect-dir", "dir", analysis.CrossRising, analysis.PoincareDirNames, nil),
+		modelDial("sect-view", "view", sectViewPlane, sectViewNames, nil),
+	},
+}

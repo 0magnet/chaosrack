@@ -421,3 +421,10 @@ func (p *PoincareSection) Set(id string, v float32) bool {
 
 // Crossings is how many crossings the section holds.
 func (p *PoincareSection) Crossings() int { return p.log.Len() }
+
+// sectAxisNames / sectViewNames are the panel's names for those positions.
+// They and poincareDirNames are what paramLabels turns into rotary switches.
+var (
+	sectAxisNames = []string{"x", "y", "z"}
+	sectViewNames = []string{"plane", "flat", "map"}
+)

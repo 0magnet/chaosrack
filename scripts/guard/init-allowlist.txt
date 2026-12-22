@@ -5,7 +5,6 @@ pkg/attractor/colorkey_js.go
 pkg/attractor/descriptions.go
 pkg/attractor/deskmodel_js.go
 pkg/attractor/displaybank_js.go
-pkg/attractor/fvf_js.go
 pkg/attractor/gen_js.go
 pkg/attractor/genenv_js.go
 pkg/attractor/gridbank_js.go
@@ -34,7 +33,6 @@ pkg/attractor/terminal_js.go
 pkg/attractor/transfer_js.go
 pkg/attractor/water_js.go
 pkg/attractor/waterfall_js.go
-pkg/attractor/xy_js.go
 pkg/dynamics/flowdata.go
 pkg/dynamics/flowregistry.go
 pkg/dynamics/mapdata.go

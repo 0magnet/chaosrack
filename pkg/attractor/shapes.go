@@ -281,3 +281,12 @@ func sacredDim(v int) int {
 	}
 	return 2
 }
+
+// polyOpNames is the operator knob's positions, for the labeled rotary.
+func polyOpNames() []string {
+	out := make([]string, len(conway.Ops))
+	for i, o := range conway.Ops {
+		out[i] = o.Name
+	}
+	return out
+}

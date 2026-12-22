@@ -22,10 +22,6 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 )
 
-func turtleViewNames() []string {
-	return turtleNames(len(turtleViews), func(i int) string { return turtleViews[i].name })
-}
-
 // turtleViewApplied remembers what the pose was last set for, so that the view
 // is imposed when it changes and not on every frame. Overwriting the pose every
 // frame would take the drag away: the figure would snap back the instant it was

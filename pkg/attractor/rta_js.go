@@ -3,8 +3,6 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/acoustics"
-
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -40,14 +38,6 @@ var rta = rtaMode{cursor: tapUnjoined, RTA: *NewRTA()}
 
 func init() {
 	registerGenerate("rta", generateRTA)
-	attractorParams["rta"] = []paramDef{
-		{"rta-frac", "band", &rta.fracF, 1, 0, float32(len(acoustics.RTAFractions) - 1), 1},
-		{"rta-chan", "src", &rta.chanF, 0, 0, float32(len(tapChanNames) - 1), 1},
-		{"rta-top", "top", &rta.topF, 0, -60, 20, 1},
-		{"rta-range", "rnge", &rta.rangeF, 70, 20, 120, 5},
-		{"rta-avg", "avg", &rta.avgF, 3, 0, 10, 1},
-		{"rta-hold", "hold", &rta.holdF, 1, 0, 40, 1},
-	}
 }
 
 // analyze drains the tap and runs the FFT when its period is up.

@@ -3,10 +3,10 @@
 package attractor
 
 import (
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/recurrence"
-	"github.com/0magnet/chaosrack/pkg/takens"
-	"syscall/js"
 )
 
 // The recurrence plot — R[i][j] lit when the state at t_i is within ε of the
@@ -155,17 +155,6 @@ var rp = recurrencePlot{Recurrence: *NewRecurrence()}
 
 func init() {
 	registerGenerate("recurrence", rp.generateRecurrence)
-	attractorParams["recurrence"] = []paramDef{
-		{"rec-src", "src", &rp.src, rpSrcAudio, rpSrcAudio, rpSrcTraj, 1},
-		{"rec-win", "win", &rp.win, 100, 20, 2000, 20},
-		{"rec-eps", "ε", &rp.eps, 0.05, 0.005, 0.5, 0.005},
-		{"rec-dim", "m", &rp.dim, 3, 1, rpMaxDim, 1},
-		// The Takens mode's τ, under the same DOM id on purpose — see the SRC
-		// note in the file comment. Def/Min/Max/Step must stay identical to the
-		// row in takens_js.go, or Reset All resets one knob to two different
-		// numbers depending on which of the two maps it walks last.
-		{"takens-tau", "τ", &emb.tau, takens.TauDef, 1, takens.TauMax, 1},
-	}
 }
 
 func (r *recurrencePlot) initRecurrencePlot() {

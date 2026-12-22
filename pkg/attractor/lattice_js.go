@@ -9,11 +9,12 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/lattice"
 	"github.com/0magnet/xterm-go/vt"
 	"github.com/go-gl/mathgl/mgl32"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // The Lattice: a solid drawn in depth by terminals.
@@ -108,15 +109,6 @@ var lat = latticeModel{LatticeStack: *NewLatticeStack()}
 
 func init() {
 	registerGenerate("lattice", lat.generate)
-	// The model's own knobs are its solid's, and SHP is set from SRC rather
-	// than a position of its own (bankHidden). How the lattice draws, and what
-	// it draws, are the cells it brings into the bank (latticebank_js.go).
-	attractorParams["lattice"] = []paramDef{
-		{"lattice-shape", "shp", &lat.shapeF, latticeSphere, 0, float32(len(lattice.ShapeNames()) - 1), 1},
-		{"lattice-spin", "spin", &lat.spinF, 20, -90, 90, 1},
-		{"lattice-tilt", "tilt", &lat.tiltF, 20, -90, 90, 1},
-	}
-	paramLabels["lattice-shape"] = lattice.ShapeNames()
 }
 
 // wireLatticeModule wires the lattice's display controls, which stand in

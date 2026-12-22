@@ -18,16 +18,6 @@ type pitchSpiral struct {
 
 var pspiral = pitchSpiral{PitchSpiral: *NewPitchSpiral(), cursor: tapUnjoined}
 
-// pitchSpiralParams are the knobs as the Parameters module lists them.
-var pitchSpiralParams = []paramDef{
-	{"pitchspiral-chan", "src", &pspiral.chanF, 0, 0, float32(len(tapChanNames) - 1), 1},
-	{"pitchspiral-top", "top", &pspiral.topF, -10, -60, 20, 1},
-	{"pitchspiral-range", "rnge", &pspiral.rangeF, 40, 10, 100, 5},
-	{"pitchspiral-avg", "avg", &pspiral.avgF, 2, 0, 10, 1},
-	{"pitchspiral-link", "link", &pspiral.linkF, 4, 0, SpiralLinkMax, 1},
-	{"pitchspiral-rise", "rise", &pspiral.riseF, 0.22, 0, 0.5, 0.01},
-}
-
 // generate is the model's frame.
 func (p *pitchSpiral) generate() {
 	if p.buf == nil {

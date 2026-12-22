@@ -3,10 +3,11 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/takens"
 	"strconv"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/takens"
 )
 
 // Takens delay embedding — the mode that turns LIVE AUDIO into an attractor.
@@ -112,16 +113,6 @@ var emb = takensMode{
 
 func init() {
 	registerGenerate("takens", emb.generateTakens)
-	attractorParams["takens"] = []paramDef{
-		{"takens-chan", "src", &emb.chanF, 0, 0, float32(len(tapChanNames) - 1), 1},
-		{"takens-tau", "τ", &emb.tau, takens.TauDef, 1, takens.TauMax, 1},
-		{"takens-win", "win", &emb.win, 85, 5, 500, 5},
-		{"takens-gain", "gain", &emb.gain, 10, 0.5, 50, 0.5},
-		{"takens-smooth", "smth", &takensSmoothF, 4, 1, 16, 1},
-		{"takens-dim", "dim", &emb.dimF, 3, 3, takens.DimMax, 1},
-		{"takens-axes", "axes", &emb.axesF, 0, 0, float32(len(takens.Axes) - 1), 1},
-		{"takens-turn", "turn", &emb.turnF, 0, -90, 90, 1},
-	}
 }
 
 // armAudioFits forgets the audio embeddings' camera fits after a model

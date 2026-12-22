@@ -113,99 +113,20 @@ type GridParam struct {
 // rebuild from their knobs) — a flow integrates, so a cell's picture there
 // is not a function of its value alone. A rotary of names is not offered:
 // its cells would be unrelated pictures, not a range.
-var GridSweepParams = map[string][]GridParam{
-	"ruttetra": {
-		{"rutt-lines", "line", 4, 240},
-		{"rutt-disp", "disp", 0, 2},
-		{"rutt-thresh", "thr", 0, 1},
-		{"rutt-contrast", "cont", 0.2, 4},
-	},
-	"globe": {
-		{"globe-lat", "lat", 0, 90},
-		{"globe-lon", "lon", 0, 180},
-		{"globe-twist", "twist", -8, 8},
-		{"globe-dim", "dim", 2, 3},
-	},
-	"torus": {
-		{"torus-R", "R", 0.1, 5},
-		{"torus-r", "r", 0.1, 3},
-		{"torus-stacks", "stacks", 3, 100},
-		{"torus-slices", "slices", 3, 100},
-		{"torus-roll", "roll", -8, 8},
-		{"torus-dim", "dim", 2, 3},
-	},
-	"polyhedron": {
-		{"polyhedron-p", "sides", 3, 6},
-		{"polyhedron-q", "meet", 3, 6},
-		{"polyhedron-morph", "morph", 0, 2},
-		{"polyhedron-kis", "kis", -0.9, 1},
-		{"polyhedron-dim", "dim", 2, 3},
-	},
-	"nestedcube": {
-		{"nestedcube-dim", "dim", 2, 3},
-	},
-	"chestahedron": {
-		{"chestahedron-morph", "morph", 0, 2},
-		{"chestahedron-detail", "detail", 0, 8},
-	},
-	"sacred": {
-		{"sacred-morph", "morph", 0, 2},
-		{"sacred-detail", "detail", 0, 10},
-		{"sacred-dim", "dim", 2, 3},
-	},
-	"gyroid": {
-		{"gyroid-morph", "morph", 0, 1},
-		{"gyroid-level", "level", -1, 1},
-		{"gyroid-wall", "wall", 0, 1},
-		{"gyroid-cells", "cells", 0.5, 4},
-		{"gyroid-lines", "lines", 4, 40},
-	},
-	"algebraic": {
-		{"algebraic-level", "level", -1, 1},
-		{"algebraic-size", "size", 0.3, 2},
-		{"algebraic-lines", "lines", 4, 40},
-	},
-	"takens": {
-		{"takens-tau", "τ", 1, 512},
-		{"takens-win", "win", 5, 500},
-		{"takens-gain", "gain", 0.5, 50},
-		{"takens-smooth", "smth", 1, 16},
-	},
-	"polar": {
-		{"polar-drive", "drv", 0.2, 10},
-		{"takens-tau", "τ", 1, 512},
-		{"polar-win", "win", 5, 500},
-		{"polar-gain", "gain", 0.5, 50},
-		{"takens-smooth", "smth", 1, 16},
-	},
-	"stereo": {
-		{"stereo-tau", "τ", 1, 512},
-		{"stereo-win", "win", 5, 250},
-		{"stereo-gain", "gain", 0.5, 50},
-		{"stereo-align", "algn", -96, 96},
-		{"stereo-width", "wide", 0, 3},
-		{"stereo-vg", "vg", 0.1, 8},
-		{"stereo-span", "span", 0.25, 8},
-		{"stereo-lvl", "lvl", -1, 1},
-		{"stereo-hyst", "hyst", 0, 0.5},
-		{"stereo-hold", "hold", 0, 500},
-		{"stereo-tpos", "tpos", 0, 1},
-		{"takens-smooth", "smth", 1, 16},
-	},
-	"pitchspiral": {
-		{"pitchspiral-top", "top", -60, 20},
-		{"pitchspiral-range", "rnge", 10, 100},
-		{"pitchspiral-link", "link", 0, 8},
-		{"pitchspiral-rise", "rise", 0, 0.5},
-	},
-	"waterfall": {
-		{"wfall-lines", "line", 4, 64},
-		{"wfall-step", "step", 1, 100},
-		{"wfall-top", "top", -60, 20},
-		{"wfall-range", "rnge", 10, 80},
-		{"wfall-depth", "dpth", 0.2, 3},
-	},
-}
+var GridSweepParams = func() map[string][]GridParam {
+	out := map[string][]GridParam{}
+	for key, m := range modelsByKey {
+		if !m.Window && m.Class != ClassGeometry {
+			continue
+		}
+		for _, k := range m.Knobs {
+			if k.Names == nil && !k.Unswept && k.Max > k.Min {
+				out[key] = append(out[key], GridParam{k.ID, k.Label, k.Min, k.Max})
+			}
+		}
+	}
+	return out
+}()
 
 // The sweeps that are not parameters: the coloring's source and map, which
 // every model has, and a flow's start.

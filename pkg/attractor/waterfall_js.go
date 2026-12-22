@@ -3,10 +3,11 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/glctx"
 	"strconv"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // The Waterfall mode — cumulative spectral decay, as a surface in the 3-D
@@ -40,9 +41,6 @@ import (
 // (waterfallsurface.go), which a native rack draws too. This is the page's
 // side: reading the tap, the vertices, the camera, and the RT60 readout.
 
-// wfallFFTRing labels the FFT knob's positions, wfallFFTSizes.
-var wfallFFTRing = []string{"1k", "2k", "4k", "8k"}
-
 // waterfall is the Waterfall mode: the surface, the sweep it captures, the
 // live surface's window of the tap, and the readout.
 type waterfall struct {
@@ -71,17 +69,6 @@ var wfall = waterfall{
 
 func init() {
 	registerGenerate("waterfall", wfall.generate)
-	attractorParams["waterfall"] = []paramDef{
-		{"wfall-src", "src", &wfall.srcF, 0, 0, 1, 1},
-		{"wfall-chan", "chan", &wfall.chanF, 0, 0, float32(len(tapChanNames) - 1), 1},
-		{"wfall-lines", "line", &wfall.linesF, 16, 4, 64, 1},
-		{"wfall-step", "step", &wfall.stepF, 5, 1, 100, 1},
-		{"wfall-fft", "fft", &wfall.fftF, 1, 0, float32(len(wfallFFTSizes) - 1), 1},
-		{"wfall-top", "top", &wfall.topF, 0, -60, 20, 1},
-		{"wfall-range", "rnge", &wfall.rangeF, 40, 10, 80, 5},
-		{"wfall-depth", "dpth", &wfall.depthF, 1, 0.2, 3, 0.1},
-		{"wfall-swap", "ref", &wfall.swapF, 0, 0, 1, 1},
-	}
 }
 
 // setWfallKnob writes a value into a knob, rather than only into the variable
@@ -292,15 +279,6 @@ func (w *waterfall) showRT() {
 func (w *waterfall) appendReadout(host js.Value) {
 	w.rtTx = ""
 	w.rtEl = liveReadout(host, "rt60", dispFullChars, "--- s", doc("ro.rt60"))
-}
-
-// wfallFFTLabels is the FFT knob's per-position tooltip: the size and what it
-// buys, because the number alone does not say which way the trade runs.
-var wfallFFTLabels = []string{
-	doc("p.wfall-fft=0"),
-	doc("p.wfall-fft=1"),
-	doc("p.wfall-fft=2"),
-	doc("p.wfall-fft=3"),
 }
 
 // channel is the channel the live surface analyses. The decay surface does

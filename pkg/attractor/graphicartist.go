@@ -92,6 +92,9 @@ var gaWaveInternal = []string{"tri", "sqr"}
 // own waveforms, then what can be put in its place.
 var GraphicArtistWaves = []string{"tri", "sqr", "gen1", "gen2", "gen3", "gen4", "rack L", "rack R", "rack", "mod A", "mod B"}
 
+// graphicArtistSyncNames are the positions of an oscillator's sync to A.
+var graphicArtistSyncNames = []string{"free", "sync"}
+
 // The sources, an oscillator's wave knob past gaWaveInternal.
 const (
 	gaSrcInternal = 0

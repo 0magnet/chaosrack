@@ -3,9 +3,9 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/glctx"
-	"github.com/0magnet/chaosrack/pkg/takens"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // Stereo embedding — the same 3-D trail as the Takens mode next door, built
@@ -175,26 +175,6 @@ var stereo = viewInsts[0]
 
 func init() {
 	registerGenerate("stereo", stereo.generate)
-	attractorParams["stereo"] = []paramDef{
-		{"stereo-axes", "axes", &stereo.axesF, 0, 0, float32(len(stereoPlans) - 1), 1},
-		{"stereo-tau", "τ", &stereo.tau, takens.TauDef, 1, takens.TauMax, 1},
-		{"stereo-win", "win", &stereo.win, 85, 5, stereoWinMax, 5},
-		{"stereo-gain", "gain", &stereo.gain, 10, 0.5, 50, 0.5},
-		{"stereo-align", "algn", &stereo.align, 0, -stereoAlignMax, stereoAlignMax, 1},
-		{"stereo-width", "wide", &stereo.width, 1, 0, 3, 0.05},
-		{"stereo-vg", "vg", &stereo.vgain, 1, 0.1, 8, 0.1},
-		{"stereo-span", "span", &stereo.span, 1, 0.25, 8, 0.25},
-		{"stereo-trig", "trig", &stereo.trig, stereoTrigOff, stereoTrigOff, stereoTrigLock, 1},
-		{"stereo-lvl", "lvl", &stereo.lvl, 0, -1, 1, 0.01},
-		{"stereo-tsrc", "tsrc", &stereo.tsrc, trigSrcMid, trigSrcMid, trigSrcR, 1},
-		{"stereo-tcpl", "tcpl", &stereo.tcpl, trigCplDC, trigCplDC, trigCplHFRej, 1},
-		{"stereo-hyst", "hyst", &stereo.hyst, 0.02, 0, 0.5, 0.01},
-		{"stereo-trun", "run", &stereo.trun, trigRunAuto, trigRunAuto, trigRunSingle, 1},
-		{"stereo-hold", "hold", &stereo.hold, 0, 0, 500, 5},
-		{"stereo-tpos", "tpos", &stereo.tpos, 0, 0, 1, 0.05},
-		{"stereo-grat", "grid", &stereo.grat, gratOff, gratOff, gratFull, 1},
-		{"takens-smooth", "smth", &takensSmoothF, 4, 1, 16, 1},
-	}
 }
 
 // generate snapshots both channels and draws the newest window as a

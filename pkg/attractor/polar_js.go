@@ -67,15 +67,6 @@ import (
 // budget arithmetic, takensSmooth's Catmull-Rom beam, takensVerts, the fixed
 // scale with nothing auto-ranging, and the one-shot camera fit.
 
-// polarMapNames are the dial's positions by name — the tooltip on each detent.
-var polarMapNames = []string{"tanh", "algebraic", "logarithmic (dB)", "direction only"}
-
-// polarMapRing is what fits AROUND the dial: five runes at most, and for a
-// named setting the ring IS the readout (the LED is hidden), so these have to
-// be told apart at a glance. "unit" for the direction-only map because that is
-// what it draws — the unit sphere — and "sphr" would describe all three.
-var polarMapRing = []string{"tanh", "soft", "dB", "unit"}
-
 // polarMode is the polar embedding mode: the window of audio it embeds and
 // its knobs.
 type polarMode struct {
@@ -107,19 +98,6 @@ var polar = polarMode{
 
 func init() {
 	registerGenerate("polar", polar.generatePolar)
-	attractorParams["polar"] = []paramDef{
-		{"polar-chan", "src", &polar.chanF, 0, 0, float32(len(tapChanNames) - 1), 1},
-		{"polar-map", "map", &polar.mapF, 0, 0, float32(takens.PolarCount - 1), 1},
-		{"polar-drive", "drv", &polar.drive, 2, 0.2, 10, 0.1},
-		// τ is takens-tau, not a polar copy of it: the polar figure IS the takens
-		// delay embedding with the delay wrapped onto an angle, so a τ that
-		// differed between them would be two names for one quantity — and the
-		// recurrence plot and takens-smooth above already share this way.
-		{"takens-tau", "τ", &emb.tau, takens.TauDef, 1, takens.TauMax, 1},
-		{"polar-win", "win", &polar.win, 85, 5, 500, 5},
-		{"polar-gain", "gain", &polar.gain, 10, 0.5, 50, 0.5},
-		{"takens-smooth", "smth", &takensSmoothF, 4, 1, 16, 1},
-	}
 }
 
 // mapSel is the map knob as an index, clamped.

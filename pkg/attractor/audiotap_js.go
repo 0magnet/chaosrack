@@ -62,9 +62,6 @@ type audioTap struct {
 
 var tap audioTap
 
-// tapChanRing is what fits around a dial that selects a channel.
-var tapChanRing = []string{"mix", "L", "R", "M", "S"}
-
 // tapChanDescs say what each channel IS, one per position, and are what a
 // channel knob's dial label carries as its tooltip. Three parallel slices, so a
 // channel cannot acquire a detent without a sentence explaining it.

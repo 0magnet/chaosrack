@@ -59,3 +59,11 @@ func ruttEtraBox(aspect, displace float64) [][3]float64 {
 	z := max(displace/2, 0.05)
 	return [][3]float64{{-aspect, -1, -z}, {aspect, 1, z}}
 }
+
+// The knobs' starting values.
+const (
+	ruttLinesDef    = 60
+	ruttDispDef     = 0.6
+	ruttThreshDef   = 0.05
+	ruttContrastDef = 1
+)

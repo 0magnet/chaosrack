@@ -63,3 +63,6 @@ func FoldChan(v float32, l, r []float32) []float32 {
 	}
 	return out
 }
+
+// tapChanRing is what fits around a dial that selects a channel.
+var tapChanRing = []string{"mix", "L", "R", "M", "S"}

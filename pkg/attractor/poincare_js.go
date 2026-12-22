@@ -3,7 +3,6 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/analysis"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -54,14 +53,7 @@ type poincareSection struct {
 
 var sect = poincareSection{PoincareSection: *NewPoincareSection()}
 
-// sectAxisNames / sectViewNames are the panel's names for those positions.
-// They and poincareDirNames are what paramLabels turns into rotary switches.
-var (
-	sectAxisNames = []string{"x", "y", "z"}
-	sectViewNames = []string{"plane", "flat", "map"}
-)
-
-// sectPlaneParams are the three controls that define the section itself, and
+// sectPlaneParams are the first three of the model's, the controls that define the section itself, and
 // they are the ones the OVERLAY gets.
 //
 // The view knob is not among them. On a flow mode the section is drawn where
@@ -70,16 +62,7 @@ var (
 // one frame and neither is readable. A knob that appeared there and did
 // nothing would be worse than no knob, so it appears only on the model, where
 // it means something.
-var sectPlaneParams = []paramDef{
-	{"sect-axis", "axis", &sect.axisF, sectAxisZ, 0, 2, 1},
-	{"sect-pos", "pos", &sect.posF, 0, -1, 1, 0.01},
-	{"sect-dir", "dir", &sect.dirF, analysis.CrossRising, 0, 2, 1},
-}
-
-// sectViewParams is the model's extra control, appended to the three above.
-var sectViewParams = []paramDef{
-	{"sect-view", "view", &sect.viewF, sectViewPlane, 0, 2, 1},
-}
+func sectPlaneParams() []paramDef { return attractorParams["poincare"][:3] }
 
 // buf returns the vertex scratch, grown on demand and bounded by the
 // vertex budget the trail knob set. vertBuf is sized from the trail length, so
@@ -202,7 +185,6 @@ func (p *poincareSection) generatePoincare() {
 
 func init() {
 	registerGenerate("poincare", sect.generatePoincare)
-	attractorParams["poincare"] = append(append([]paramDef{}, sectPlaneParams...), sectViewParams...)
 }
 
 // invalidate throws the accumulated section away. Called from

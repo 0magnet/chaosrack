@@ -1,5 +1,3 @@
-//go:build !canvasonly
-
 package attractor
 
 // The Stereo Embedding's dials as the page shows them: the name of each
@@ -7,7 +5,7 @@ package attractor
 
 // stereoAxisNames are the dial's positions by name — the tooltip on each
 // detent. paramLabels turns a numeric knob into a labeled rotary switch given
-// these; paramdefs_js.go is where both tables are indexed.
+// these (modelStereo, modelsounds.go).
 // The two TIME positions are goniometers in the instrument sense — a two
 // channel vector display — with the third axis sweeping like a scope
 // timebase. The two DELAY positions are not: a delayed copy on the third

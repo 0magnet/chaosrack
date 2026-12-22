@@ -68,25 +68,9 @@ type shaderModel struct {
 
 var shd = shaderModel{mixF: 1, speedF: 1, knobF: [8]float32{0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}, picked: -1, cursorL: tapUnjoined, cursorR: tapUnjoined}
 
-// shaderModelRegister puts the Shader model's generator and knobs in the
-// registries, before the panel is built (Run).
-func shaderModelRegister() {
-	registerGenerate("shader", func() { shd.draw() })
-	quietParams["shader-pick"] = true
-	quietParams["shader-mix"] = true
-	quietParams["shader-speed"] = true
-	defs := []paramDef{
-		{"shader-pick", "shdr", &shd.pickF, 0, 0, float32(len(shader.BundledNames)), 1},
-		{"shader-mix", "mix", &shd.mixF, 1, 0, 1, 0.01},
-		{"shader-speed", "spd", &shd.speedF, 1, 0, 4, 0.05},
-	}
-	for i, id := range ShaderKnobs {
-		quietParams[id] = true
-		defs = append(defs, paramDef{id, string(rune('a' + i)), &shd.knobF[i], 0.5, 0, 1, 0.005})
-	}
-	attractorParams["shader"] = defs
-	paramLabels["shader-pick"] = ShaderPickNames()
-}
+// shaderModelRegister puts the Shader model's generator in the
+// registry, before the panel is built (Run).
+func shaderModelRegister() { registerGenerate("shader", func() { shd.draw() }) }
 
 // tick is the render loop's, every frame: the first time it takes shader
 // files dropped on the page, ?shader= and window.rackshader, and after it

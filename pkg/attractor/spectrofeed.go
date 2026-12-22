@@ -3,6 +3,7 @@ package attractor
 import (
 	"image/color"
 	"math"
+	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/colormap"
@@ -339,3 +340,11 @@ func (f *SpectroFeed) Flush(nowMs float64, sr int, put func(col []byte)) {
 
 // SpectroSize is the transform size the knobs have set.
 func SpectroSize() int { return sg.S.GetDFTSize() }
+
+func spectDFTNames() []string {
+	out := make([]string, len(spectDFTSizes))
+	for i, n := range spectDFTSizes {
+		out[i] = strconv.Itoa(n) + "-point"
+	}
+	return out
+}

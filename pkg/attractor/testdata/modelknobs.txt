@@ -1,0 +1,106 @@
+# model: its parameters. model~ its Grid sweeps. Read by model_test.go.
+aizawa: aizawa-dt aizawa-a aizawa-b aizawa-c aizawa-d aizawa-e aizawa-f
+algebraic: algebraic-form algebraic-level algebraic-size algebraic-lines algebraic-cut
+algebraic~ algebraic-level algebraic-size algebraic-lines
+arneodo: arneodo-dt arneodo-a arneodo-b arneodo-d
+bifurcation: bif-depth
+bouali: bouali-dt bouali-a bouali-b bouali-c bouali-s bouali-alpha bouali-beta
+bounceball: bounce-grav bounce-rest bounce-drift bounce-height
+burkeshaw: burke-dt burke-s burke-v
+chen: chen-dt chen-a chen-b chen-c
+chenlee: chenlee-dt chenlee-a chenlee-b chenlee-c chenlee-d
+chestahedron: chestahedron-form chestahedron-morph chestahedron-detail
+chestahedron~ chestahedron-morph chestahedron-detail
+chua: chua-dt chua-alpha chua-beta chua-m0 chua-m1
+clifford: clifford-a clifford-b clifford-c clifford-d
+dadras: dadras-dt dadras-p dadras-q dadras-r dadras-s dadras-e
+dejong: dejong-a dejong-b dejong-c dejong-d
+dequanli: dequan-dt dequan-a dequan-b dequan-c dequan-d dequan-e dequan-f
+duffing: duffing-dt duffing-delta duffing-alpha duffing-beta duffing-gamma duffing-omega
+finance: finance-dt finance-a finance-b finance-c
+fvf: fvf-gain fvf-offset fvf-fmin fvf-fmax fvf-duty fvf-mix fvf-glide
+genesiotesi: genesio-dt genesio-a genesio-b genesio-c
+globe: globe-lat globe-lon globe-par globe-rev globe-twist globe-dim
+globe~ globe-lat globe-lon globe-twist globe-dim
+graphicartist: ga-la ga-lb ga-ld ga-hb ga-hc ga-hd ga-wa ga-wb ga-wc ga-wd ga-yb ga-yc ga-yd ga-ps ga-slb ga-slc ga-sld
+gyroid: gyroid-form gyroid-morph gyroid-level gyroid-wall gyroid-cells gyroid-lines gyroid-cut
+gyroid~ gyroid-morph gyroid-level gyroid-wall gyroid-cells gyroid-lines
+halvorsen: halvorsen-dt halvorsen-a
+henon: henon-a henon-b
+hindmarshrose: hindmarsh-dt hindmarsh-i hindmarsh-r hindmarsh-s
+hopalong: hopalong-a hopalong-b hopalong-c
+hyperrossler: hyperrossler-dt hyperrossler-a hyperrossler-b hyperrossler-c hyperrossler-d
+ikeda: ikeda-u
+lattice: lattice-shape lattice-spin lattice-tilt
+lissajou: lissajou-a lissajou-b lissajou-c
+lorenz: lorenz-dt lorenz-s lorenz-r lorenz-b
+lorenz84: lorenz84-dt lorenz84-a lorenz84-b lorenz84-f lorenz84-g
+lorenzmod2: lmod2-dt lmod2-a lmod2-b lmod2-c lmod2-d
+lu: lu-dt lu-a lu-b lu-c
+mira: mira-mu mira-a mira-b
+moorespiegel: moore-dt moore-t moore-r
+nestedcube: nestedcube-dim
+nestedcube~ nestedcube-dim
+newtonleipnik: nl-dt nl-a nl-b
+pitchspiral: pitchspiral-chan pitchspiral-top pitchspiral-range pitchspiral-avg pitchspiral-link pitchspiral-rise
+pitchspiral~ pitchspiral-top pitchspiral-range pitchspiral-link pitchspiral-rise
+poincare: sect-axis sect-pos sect-dir sect-view
+polar: polar-chan polar-map polar-drive takens-tau polar-win polar-gain takens-smooth
+polar~ polar-drive takens-tau polar-win polar-gain takens-smooth
+polyhedron: polyhedron-p polyhedron-q polyhedron-morph polyhedron-op polyhedron-kis polyhedron-dim
+polyhedron~ polyhedron-p polyhedron-q polyhedron-morph polyhedron-kis polyhedron-dim
+pong: pong-speed pong-paddle pong-skill pong-pad-l pong-pad-r
+rabinovich: rab-dt rab-alpha rab-gamma
+recurrence: rec-src rec-win rec-eps rec-dim takens-tau
+rikitake: rikitake-dt rikitake-mu rikitake-a
+rossler: rossler-dt rossler-a rossler-b rossler-c
+rta: rta-frac rta-chan rta-top rta-range rta-avg rta-hold
+rucklidge: rucklidge-dt rucklidge-k rucklidge-l
+ruttetra: rutt-lines rutt-disp rutt-thresh rutt-contrast rutt-color
+ruttetra~ rutt-lines rutt-disp rutt-thresh rutt-contrast
+sacred: sacred-form sacred-morph sacred-detail sacred-dim
+sacred~ sacred-morph sacred-detail sacred-dim
+scopetext: stext-harm
+shader: shader-pick shader-mix shader-speed shader-a shader-b shader-c shader-d shader-e shader-f shader-g shader-h
+shimizumorioka: shimizu-dt shimizu-a shimizu-l
+simone: simone-dt simone-a simone-b simone-s
+spectrogram: spect-dft spect-ovl spect-win spect-chan spect-scale spect-min spect-max spect-axis
+sprott: sprott-dt sprott-a sprott-b
+sprotta: sprotta-dt
+sprottb: sprottb-dt
+sprottc: sprottc-dt
+sprottd: sprottd-dt
+sprotte: sprotte-dt
+sprottf: sprottf-dt
+sprottg: sprottg-dt
+sprotth: sprotth-dt
+sprotti: sprotti-dt
+sprottj: sprottj-dt
+sprottjerk: jerk-dt jerk-a
+sprottk: sprottk-dt
+sprottl: sprottl-dt
+sprottm: sprottm-dt
+sprottmorph: smorph-sys smorph-rate
+sprottn: sprottn-dt
+sprotto: sprotto-dt
+sprottp: sprottp-dt
+sprottq: sprottq-dt
+sprottr: sprottr-dt
+sprotts: sprotts-dt
+standardmap: standardmap-k
+stereo: stereo-axes stereo-tau stereo-win stereo-gain stereo-align stereo-width stereo-vg stereo-span stereo-trig stereo-lvl stereo-tsrc stereo-tcpl stereo-hyst stereo-trun stereo-hold stereo-tpos stereo-grat takens-smooth
+stereo~ stereo-tau stereo-win stereo-gain stereo-align stereo-width stereo-vg stereo-span stereo-lvl stereo-hyst stereo-hold stereo-tpos takens-smooth
+takens: takens-chan takens-tau takens-win takens-gain takens-smooth takens-dim takens-axes takens-turn
+takens~ takens-tau takens-win takens-gain takens-smooth
+thomas: thomas-dt thomas-b
+threescroll: tscroll-dt tscroll-a tscroll-b tscroll-c tscroll-d tscroll-e
+tinkerbell: tinkerbell-a tinkerbell-b tinkerbell-c tinkerbell-d
+torus: torus-R torus-r torus-stacks torus-slices torus-roll torus-dim
+torus~ torus-R torus-r torus-stacks torus-slices torus-roll torus-dim
+turtle: turtle-mod turtle-seq turtle-mul turtle-cap turtle-dim turtle-tint turtle-trail turtle-cam turtle-view turtle-cycle turtle-turn
+wangsun: wangsun-dt wangsun-a wangsun-b wangsun-c wangsun-d wangsun-e wangsun-f
+waterfall: wfall-src wfall-chan wfall-lines wfall-step wfall-fft wfall-top wfall-range wfall-depth wfall-swap
+waterfall~ wfall-lines wfall-step wfall-top wfall-range wfall-depth
+wei: wei-dt wei-a
+xfer: xf-swap xf-frac xf-avg xf-range xf-coh xf-show
+xy: xy-basis xy-gain xy-win xy-persist xy-lag xy-smooth

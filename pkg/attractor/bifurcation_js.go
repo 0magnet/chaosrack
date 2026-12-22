@@ -20,10 +20,11 @@ package attractor
 // does not.
 
 import (
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/glctx"
 	"strconv"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // bifurcation is the bifurcation explorer: the sweep, the columns drawn so
@@ -61,14 +62,6 @@ var bif = bifurcation{
 	lastFlowMode: "lorenz",
 	paramIdx:     -1,
 	depth:        0.33,
-}
-
-// DEPTH is bifurcation's one parameter: a knob in the Visual bank like any
-// model's constant, which is what a parameter gets.
-func init() {
-	attractorParams["bifurcation"] = []paramDef{
-		{"bif-depth", "depth", &bif.depth, 0.33, 0, 1, 0.01},
-	}
 }
 
 func (b *bifurcation) invalidate() { b.sig = "" }

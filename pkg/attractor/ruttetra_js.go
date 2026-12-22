@@ -27,26 +27,10 @@ type ruttModel struct {
 
 var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThreshDef, contrastF: ruttContrastDef}
 
-// The knobs' starting values.
-const (
-	ruttLinesDef    = 60
-	ruttDispDef     = 0.6
-	ruttThreshDef   = 0.05
-	ruttContrastDef = 1
-)
-
 // ruttModelRegister puts the model and its knobs in the registry, as Run
 // does before the panel is built.
 func ruttModelRegister() {
 	registerGenerate("ruttetra", rutt.generate)
-	attractorParams["ruttetra"] = []paramDef{
-		{RuttLines, "line", &rutt.linesF, ruttLinesDef, videoin.RuttEtraLinesMin, videoin.RuttEtraLinesMax, 1},
-		{RuttDisplace, "disp", &rutt.dispF, ruttDispDef, 0, 2, 0.05},
-		{RuttThresh, "thr", &rutt.threshF, ruttThreshDef, 0, 1, 0.01},
-		{RuttContrast, "cont", &rutt.contrastF, ruttContrastDef, 0.2, 4, 0.05},
-		{RuttColor, "col", &rutt.colorF, 0, 0, float32(len(RuttColorNames) - 1), 1},
-	}
-	paramLabels[RuttColor] = RuttColorNames
 }
 
 // knob is a Rutt-Etra knob's value, for RuttEtraOf.

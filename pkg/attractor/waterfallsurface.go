@@ -490,3 +490,15 @@ func (w *Waterfall) Figure() Figure {
 	f.Ages = append(f.Ages, 0, 0)
 	return f
 }
+
+// wfallFFTRing labels the FFT knob's positions, wfallFFTSizes.
+var wfallFFTRing = []string{"1k", "2k", "4k", "8k"}
+
+// wfallFFTLabels is the FFT knob's per-position tooltip: the size and what it
+// buys, because the number alone does not say which way the trade runs.
+var wfallFFTLabels = []string{
+	doc("p.wfall-fft=0"),
+	doc("p.wfall-fft=1"),
+	doc("p.wfall-fft=2"),
+	doc("p.wfall-fft=3"),
+}

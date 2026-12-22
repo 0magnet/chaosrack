@@ -69,15 +69,6 @@ func generatePolyhedron() {
 	gpu.uploadBuffersIndexed(verts, idx, glctx.Types.Line)
 }
 
-// polyOpNames is the operator knob's positions, for the labeled rotary.
-func polyOpNames() []string {
-	out := make([]string, len(conway.Ops))
-	for i, o := range conway.Ops {
-		out[i] = o.Name
-	}
-	return out
-}
-
 // polyEquationLines are the Equation module's four lines for the Polyhedron,
 // as label and text, and whether the second is an equation Custom can run.
 //

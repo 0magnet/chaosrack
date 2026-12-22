@@ -3,28 +3,28 @@
 package attractor
 
 import (
-	"slices"
+	"strings"
 	"testing"
 )
 
-// ModelParams is the page's own tables, model by model: a native rack's Mod
-// rows would otherwise name one parameter and drive another.
-func TestModelParamsAreThePagesTables(t *testing.T) {
+// Every parameter has the variable its control writes, at the default its
+// descriptor gives, and no variable is listed for a parameter there is not.
+func TestModelKnobsHaveTheirVariables(t *testing.T) {
+	listed := map[string]bool{}
 	for mode, ps := range attractorParams {
-		if mode == "custom" || mode == "water" {
-			continue // Custom's are its equations'; the lens is no model
-		}
-		var want []ModelParam
-		for _, p := range withoutIntegrator(ps) { // what modulation routes to, as ModelParams is for
-			want = append(want, ModelParam{p.ID, p.Label})
-		}
-		if got := ModelParams(mode); !slices.Equal(got, want) {
-			t.Errorf("%s: ModelParams has\n%v\nthe page's table is\n%v", mode, got, want)
+		for _, p := range ps {
+			listed[p.ID] = true
+			switch {
+			case p.Value == nil:
+				t.Errorf("%s: %s has no variable (paramValues)", mode, p.ID)
+			case *p.Value != p.Def && !strings.HasSuffix(p.ID, "-intg"):
+				t.Errorf("%s: %s is at %v, its default is %v", mode, p.ID, *p.Value, p.Def)
+			}
 		}
 	}
-	for mode := range modelParams {
-		if _, ok := attractorParams[mode]; !ok {
-			t.Errorf("modelParams names %q, which has no table", mode)
+	for id := range paramValues {
+		if !listed[id] {
+			t.Errorf("paramValues has %s, which is no model's parameter", id)
 		}
 	}
 }

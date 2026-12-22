@@ -228,10 +228,6 @@ func (tu *turtleMode) cycle() {
 	dom.Fire(knob, "input")
 }
 
-// turtleModMax is the MOD knob's top, kept beside the knob definition it has to
-// agree with so cycling wraps where the dial does.
-const turtleModMax float32 = 300
-
 func (tu *turtleMode) keyNow() turtleKey {
 	return turtleKeyOf(tu.modF, tu.seqF, tu.mulF, tu.capF, tu.dimF, tu.tintF)
 }
@@ -253,28 +249,4 @@ func (tu *turtleMode) shapeLabel() string {
 	walked := t.dropped + len(t.pts)
 	return fmt.Sprintf("%s\ntint %v, trail %s (%d of %d points walked), cam %s",
 		t.label, tint, trail, len(t.pts), walked, cam)
-}
-
-// The dials' names, for the page's panel.
-
-func turtleCamNames() []string {
-	return turtleNames(len(turtleCams), func(i int) string { return turtleCams[i].name })
-}
-func turtleTrailNames() []string {
-	return turtleNames(len(turtleTrails), func(i int) string { return turtleTrails[i].name })
-}
-func turtleSeqNames() []string {
-	return turtleNames(len(turtleSequences), func(i int) string { return turtleSequences[i].name })
-}
-func turtleTintNames() []string {
-	m := pisano.TintModes()
-	return turtleNames(len(m), func(i int) string { return m[i].String() })
-}
-
-func turtleNames(n int, at func(int) string) []string {
-	out := make([]string, n)
-	for i := range out {
-		out[i] = at(i)
-	}
-	return out
 }

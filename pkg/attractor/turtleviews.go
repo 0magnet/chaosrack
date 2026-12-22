@@ -34,3 +34,7 @@ func (r *TurtleRun) Axis() ([3]float64, bool) {
 	d := r.walk.axisDir
 	return [3]float64{float64(d[0]), -float64(d[1]), float64(d[2])}, true
 }
+
+func turtleViewNames() []string {
+	return turtleNames(len(turtleViews), func(i int) string { return turtleViews[i].name })
+}

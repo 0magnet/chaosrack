@@ -43,7 +43,7 @@ type homedModule struct {
 }
 
 var homedModules = []homedModule{
-	{"section", "sect-module", func() []paramDef { return sectPlaneParams }, func(own []string) []string {
+	{"section", "sect-module", sectPlaneParams, func(own []string) []string {
 		var out []string
 		for _, m := range own {
 			if _, flow := dynamics.FlowFor4(m); flow || m == "poincare" {
@@ -59,7 +59,7 @@ var homedModules = []homedModule{
 		false, func(string) bool { return physOn() }},
 	{"water", "water-module", func() []paramDef { return attractorParams["water"] }, func(own []string) []string { return own },
 		true, func(string) bool { return waterActive() }},
-	{"spectro", "spectro", func() []paramDef { return spectParams }, func(own []string) []string { return own },
+	{"spectro", "spectro", func() []paramDef { return attractorParams["spectrogram"] }, func(own []string) []string { return own },
 		true, func(mode string) bool {
 			return isSpectroSurface(mode) || (skin.source == "spectrogram" && isSkinnable(mode)) || bgVisual == "spectrogram"
 		}},

@@ -167,35 +167,6 @@ var xy = xyScope{
 	smoothF: 4,
 }
 
-// xyBasisNames are the dial's positions by name, and xyBasisRing what fits
-// around it — the same arrangement as the Stereo Embedding's axes knob, and
-// the same reason: for a named setting the ring IS the readout, because seven
-// segments cannot spell a word.
-var (
-	xyBasisNames = []string{"L, R", "mid, side"}
-	xyBasisRing  = []string{"LR", "MS"}
-)
-
-// xyWinMax is the WIN knob's ceiling, in milliseconds. The window is a SNAPSHOT
-// — TimeDomainStereo fills it from the source's ring — so it cannot exceed what
-// the ring holds without coming back silently wrapped, which is the trap
-// audiosrc.DefaultRingSize is named and exported to describe. 250 ms is 12000
-// samples at 48 kHz, comfortably inside the 16384-sample ring, and it is also
-// past the point where a phase display is a filled blob whatever the source is
-// doing — the Stereo Embedding's WIN tops out here for both of the same reasons.
-const xyWinMax = 250
-
-func init() {
-	attractorParams["xy"] = []paramDef{
-		{"xy-basis", "axes", &xy.basisF, 0, 0, float32(len(xyBasisNames) - 1), 1},
-		{"xy-gain", "gain", &xy.gain, 1, 0.1, 8, 0.1},
-		{"xy-win", "win", &xy.winMS, 43, 2, xyWinMax, 1},
-		{"xy-persist", "glow", &xy.persist, 0, 0, 0.98, 0.02},
-		{"xy-lag", "lag", &xy.lagMS, 2.67, 0.1, 25, 0.1},
-		{"xy-smooth", "smth", &xy.smoothF, 4, 1, 16, 1},
-	}
-}
-
 // smoothSel is the SMOOTH knob as a step count, clamped. Audio modulation can
 // drive any registered parameter, so the value arriving here is not necessarily
 // on the dial — and a modulator riding a feature that has gone to zero or to

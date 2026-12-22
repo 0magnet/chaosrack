@@ -3,9 +3,9 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/acoustics"
-	"github.com/0magnet/chaosrack/pkg/glctx"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // The Transfer mode — magnitude, phase and coherence between two channels.
@@ -41,22 +41,8 @@ type transferMode struct {
 
 var xf = transferMode{cursor: tapUnjoined, Transfer: *NewTransfer()}
 
-// xfShowNames are the display's layouts, and xfShowRing what fits on the dial.
-var (
-	xfShowNames = []string{"mag + phase + coh", "magnitude only", "phase only", "coherence only"}
-	xfShowRing  = []string{"all", "mag", "phz", "coh"}
-)
-
 func init() {
 	registerGenerate("xfer", generateTransfer)
-	attractorParams["xfer"] = []paramDef{
-		{"xf-swap", "ref", &xf.swapF, 0, 0, 1, 1},
-		{"xf-frac", "band", &xf.fracF, 2, 0, float32(len(acoustics.RTAFractions) - 1), 1},
-		{"xf-avg", "avg", &xf.avgF, 24, float32(acoustics.TransferMinAvg), 128, 1},
-		{"xf-range", "rnge", &xf.rangeF, 40, 6, 60, 2},
-		{"xf-coh", "coh", &xf.cohF, 5, 0, 10, 1},
-		{"xf-show", "show", &xf.showF, 0, 0, float32(len(xfShowNames) - 1), 1},
-	}
 }
 
 // generateTransfer is the mode's frame.
