@@ -21,15 +21,9 @@ import (
 // view turns as TURN says: BOTH the stack with the model in it, LATTICE the
 // stack round a model held still, SOLID the model inside a stack held square.
 
-// latticeNoFigure are the models that draw no figure a lattice could take:
-// pictures and terminals, which are flat already.
-var latticeNoFigure = map[string]bool{
-	"terminal": true, "termanim": true, "hostterm": true, "desk": true,
-}
-
 // latticeDraws: this frame the model is drawn by the lattice.
 func latticeDraws(mode string) bool {
-	return lat.figOn && mode != "lattice" && !isTexturePlane(mode) && !latticeNoFigure[mode]
+	return lat.figOn && mode != "lattice" && !isTexturePlane(mode)
 }
 
 // latticeGenerate runs the model's generator with its uploads recorded, gives

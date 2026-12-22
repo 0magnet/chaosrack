@@ -152,9 +152,7 @@ func crtBeam() bool {
 // rather than an integrated trajectory: the vertex budget is a resolution for
 // them and a length for everything else, so anything that reaches for `steps`
 // as a length has to ask.
-func isAudioEmbedding(mode string) bool {
-	return mode == "takens" || mode == "stereo" || mode == "polar" || mode == "waterfall" || mode == "pitchspiral"
-}
+func isAudioEmbedding(mode string) bool { return ModelOf(mode).Window }
 
 // updateCRTDim blanks the Controls a selected phosphor overrides (their color /
 // trail is taken over by the phosphor). Which controls those are is a property

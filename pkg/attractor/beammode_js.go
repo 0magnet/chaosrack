@@ -48,27 +48,12 @@ const beamBase = 16000
 func beamSpeed() float64 { return beamBase * math.Pow(2, float64(modelOut.speed)/12) }
 
 // beamGeometry are the solids: a mesh of lines, and no other sound.
-func beamGeometry(mode string) bool {
-	switch mode {
-	case "polyhedron", "chestahedron", "sacred", "gyroid", "algebraic", "nestedcube", "globe", "torus", "magnetosphere", "stlfile":
-		return true
-	}
-	return false
-}
+func beamGeometry(mode string) bool { return ModelOf(mode).Solid }
 
 // hasBeam: the model is a figure a beam can trace — the solids, and the
 // parametric figures drawn as lines. Not the flows, which run on (their
 // sound is their equations), nor the maps, which are dots.
-func hasBeam(mode string) bool {
-	if beamGeometry(mode) {
-		return true
-	}
-	switch mode {
-	case "lissajou", "turtle", "graphicartist", "pong", "scopetext", "scopeclock", "bounceball":
-		return true
-	}
-	return false
-}
+func hasBeam(mode string) bool { return beamGeometry(mode) || ModelOf(mode).Traced }
 
 // hasModelOut: Model Out has a signal for the model — its equations, its
 // trail, or its beam.

@@ -25,7 +25,7 @@ func setupAudioRack() {
 }
 
 // audioRackOffers reports whether the rack offers model mode.
-func audioRackOffers(mode string) bool { return !audioRack || audioRackModels[mode] }
+func audioRackOffers(mode string) bool { return !audioRack || audioRackModel(mode) }
 
 // audioRackCut marks the modules in els that the audio rack does not keep.
 func audioRackCut(els js.Value) {

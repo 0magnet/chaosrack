@@ -4,13 +4,9 @@ package attractor
 // modules they use. For a page that plays a stream (?audio=<url>) and offers
 // nothing that does not draw it.
 
-// audioRackModels are the models the audio rack offers: the ones whose
+// audioRackModel reports whether the audio rack offers mode: the models whose
 // picture is the sound itself.
-var audioRackModels = map[string]bool{
-	"spectrogram": true, "fvf": true, "recurrence": true, "rta": true, "xfer": true, "waterfall": true, "pitchspiral": true, "shader": true,
-	"takens": true, "stereo": true, "polar": true,
-	"xy": true,
-}
+func audioRackModel(mode string) bool { return ModelOf(mode).Sound }
 
 // audioRackStartModel is the model the audio rack starts on.
 const audioRackStartModel = "spectrogram"
@@ -29,26 +25,16 @@ var audioRackModules = map[string]bool{ //nolint:unused // only the js build has
 
 // audioRackGroups is modeGroups with only the audio rack's models, and the
 // groups left empty dropped.
-func audioRackGroups() []struct {
-	Label string
-	Keys  []string
-} {
-	var out []struct {
-		Label string
-		Keys  []string
-	}
+func audioRackGroups() (out []modeGroup) {
 	for _, g := range modeGroups {
 		var keys []string
 		for _, k := range g.Keys {
-			if audioRackModels[k] {
+			if audioRackModel(k) {
 				keys = append(keys, k)
 			}
 		}
 		if len(keys) > 0 {
-			out = append(out, struct {
-				Label string
-				Keys  []string
-			}{g.Label, keys})
+			out = append(out, modeGroup{g.Label, keys})
 		}
 	}
 	return out

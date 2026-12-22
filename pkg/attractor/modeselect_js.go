@@ -171,7 +171,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 	if sel.Truthy() {
 		// A model the audio rack does not offer, asked for by a scene or a
 		// preset, has no option, and is refused.
-		if v := sel.Get("value").String(); audioRack && !audioRackModels[v] {
+		if v := sel.Get("value").String(); audioRack && !audioRackModel(v) {
 			sel.Set("value", run.selectedMode)
 			return nil
 		}

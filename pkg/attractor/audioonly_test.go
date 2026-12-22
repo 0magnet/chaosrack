@@ -9,26 +9,26 @@ func TestTheAudioRackOffersEveryAudioModelAndNothingElse(t *testing.T) {
 			t.Errorf("group %s is empty", g.Label)
 		}
 		for _, k := range g.Keys {
-			if !audioRackModels[k] {
+			if !audioRackModel(k) {
 				t.Errorf("the audio rack offers %s, which is not drawn from sound", k)
 			}
 			seen[k] = true
 		}
 	}
-	for k := range audioRackModels {
-		if !knownMode(k) {
-			t.Errorf("audioRackModels names %s, which is not a model", k)
+	for k, m := range modelsByKey {
+		if !m.Sound {
+			continue
 		}
 		if !seen[k] {
 			t.Errorf("the audio rack leaves out %s", k)
 		}
 	}
 	for k, info := range modeInfo {
-		if info.Class == ClassAudio && !audioRackModels[k] {
+		if info.Class == ClassAudio && !audioRackModel(k) {
 			t.Errorf("%s is an audio model the audio rack leaves out", k)
 		}
 	}
-	if !audioRackModels[audioRackStartModel] {
+	if !audioRackModel(audioRackStartModel) {
 		t.Errorf("the audio rack starts on %s, which it does not offer", audioRackStartModel)
 	}
 }

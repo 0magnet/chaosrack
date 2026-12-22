@@ -9,6 +9,10 @@ import (
 // surface those make. The page, the native rack and `chaosrack render` all
 // draw from here.
 
+var modelGyroid = Model{Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Solid: true}
+
+var modelAlgebraic = Model{Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Solid: true}
+
 // ImplicitKnobs are each model's knobs, and ImplicitDefaults their defaults:
 // the gyroid alone, a period and a half across the cube, and the tanglecube whole.
 var (

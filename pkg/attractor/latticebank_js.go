@@ -71,7 +71,7 @@ func latticeSources() []string {
 	var out []string
 	for _, g := range modeGroups {
 		for _, m := range g.Keys {
-			if m != "lattice" && !isTexturePlane(m) && !latticeNoFigure[m] && modeGenerate[m] != nil && !slices.Contains(out, m) {
+			if m != "lattice" && !isTexturePlane(m) && modeGenerate[m] != nil && !slices.Contains(out, m) {
 				out = append(out, m)
 			}
 		}

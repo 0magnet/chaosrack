@@ -1,12 +1,5 @@
 package attractor
 
-import (
-	"slices"
-	"strconv"
-
-	"github.com/0magnet/chaosrack/pkg/colormap"
-)
-
 // ModelColors are a model's colors: the SRC and MAP ring positions it comes
 // up on, until someone turns a knob in the Layers · Colors module.
 //
@@ -60,27 +53,10 @@ const ColorsModule = "layers · colors"
 
 // ModelColorDefault is the src and map model comes up on.
 func ModelColorDefault(model string) ModelColors {
-	switch {
-	case model == "stereo":
-		return ModelColors{Src: strconv.Itoa(gradientSourceCorr), Map: strconv.Itoa(colormap.Diverging)}
-	case inModeGroup("Embeddings", model):
-		return ModelColors{Src: strconv.Itoa(gradientSourceAudio), Map: strconv.Itoa(colormap.First + 3)} // turbo
-	case model == "pitchspiral":
-		return ModelColors{Src: strconv.Itoa(gradientSourceNote), Map: "4"} // the hue sweep
-	case isSpectroSurface(model):
-		return ModelColors{Src: rackColors.Src, Map: strconv.Itoa(colormap.First)} // heat
+	if c := ModelOf(model).Colors; c != (ModelColors{}) {
+		return c
 	}
 	return rackColors
-}
-
-// inModeGroup reports whether model is filed under the mode list's heading.
-func inModeGroup(label, model string) bool {
-	for _, g := range modeGroups {
-		if g.Label == label {
-			return slices.Contains(g.Keys, model)
-		}
-	}
-	return false
 }
 
 // ColorFollow is the rule for when a model's colors are put on the rings: on
