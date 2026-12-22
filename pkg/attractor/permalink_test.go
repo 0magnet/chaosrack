@@ -88,3 +88,16 @@ func TestLinkFloatRefusesWhatIsNotAFiniteNumber(t *testing.T) {
 		}
 	}
 }
+
+// A link's text is what was escaped, a plus among it, and a link cut inside
+// an escape is read as it is written.
+func TestLinkTextUnescape(t *testing.T) {
+	for in, want := range map[string]string{
+		"10*(y-x)": "10*(y-x)", "a+b": "a+b", "a%2Bb%3Bc": "a+b;c", "My%20Pad": "My Pad",
+		"y%2": "y%2", "50%": "50%", "%zz": "%zz",
+	} {
+		if got := linkTextUnescape(in); got != want {
+			t.Errorf("%q read as %q, want %q", in, got, want)
+		}
+	}
+}

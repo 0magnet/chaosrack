@@ -428,7 +428,7 @@ func (c *customEquation) applyCustomEq(val string) {
 	c.useW = len(parts) >= 4
 	for i := range 4 {
 		if i < len(parts) {
-			c.eq[i] = jsDecodeURI(parts[i])
+			c.eq[i] = linkTextUnescape(parts[i])
 		}
 	}
 	c.parseCustom()
@@ -443,9 +443,6 @@ func (c *customEquation) applyCustomParam(name, val string) {
 
 func jsEncodeURI(s string) string {
 	return js.Global().Call("encodeURIComponent", s).String()
-}
-func jsDecodeURI(s string) string {
-	return js.Global().Call("decodeURIComponent", s).String()
 }
 
 // ── The Equation module in a bank bay ─────────────────────────────────────

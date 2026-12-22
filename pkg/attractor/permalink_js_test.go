@@ -113,3 +113,14 @@ func TestModRouteKeysReadBack(t *testing.T) {
 		}
 	}
 }
+
+// A Custom link cut inside an escape loads what is left of it. It ended the
+// program, and a reload read the same link again.
+func TestACutCustomLinkDoesNotEndThePage(t *testing.T) {
+	was := custom
+	defer func() { custom = was }()
+	custom.applyCustomEq("10*(y-x);x*(28-z)-y%2")
+	if custom.eq[0] != "10*(y-x)" || custom.eq[1] != "x*(28-z)-y%2" {
+		t.Errorf("the equations are %q", custom.eq)
+	}
+}
