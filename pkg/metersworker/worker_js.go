@@ -120,14 +120,6 @@ func onAudio(data js.Value) {
 
 	if st.cfg.Want&metersproto.WantLufs != 0 && st.lufs != nil {
 		st.lufs.Add(l, r)
-		// The true peak on the raw buffers, oversampled: it needs the samples
-		// either side of each point and the meter is a per-sample loop.
-		if p := meters.TruePeak(l); p > 0 {
-			st.lufs.SetTruePeak(p)
-		}
-		if p := meters.TruePeak(r); p > 0 {
-			st.lufs.SetTruePeak(p)
-		}
 	}
 	if st.cfg.Want&(metersproto.WantThd|metersproto.WantWf) != 0 {
 		m := midOf(l, r)

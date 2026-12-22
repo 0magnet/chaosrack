@@ -25,9 +25,7 @@ import (
 // frame and folds whatever arrived into the meter, which is cheap — two biquads
 // a sample — and the readouts are what happen on a timer.
 //
-// The true peak is measured on the raw buffers as they pass, with the
-// oversampling TruePeak does; the meter's own peak is the sample peak, and the
-// higher of the two is what is shown.
+// The true peak is the meter's too, oversampled across the buffers' edges.
 
 // loudness is the Loudness module: the meter, its refresh clock and its LEDs.
 type loudness struct {
@@ -75,15 +73,6 @@ func (l *loudness) tick(nowMs float64) {
 			break
 		}
 		l.meter.Add(sl[:n], sr2[:n])
-		// The true peak on the raw buffer, oversampled. Done here rather than
-		// inside the meter because it needs the samples either side of each
-		// point and the meter is a per-sample loop.
-		if p := meters.TruePeak(sl[:n]); p > 0 {
-			l.meter.SetTruePeak(p)
-		}
-		if p := meters.TruePeak(sr2[:n]); p > 0 {
-			l.meter.SetTruePeak(p)
-		}
 		if n < len(sl) {
 			break
 		}

@@ -110,11 +110,6 @@ func (l *LoudnessReadout) Add(left, right []float32, sr int) {
 		l.meter.Reset(sr)
 	}
 	l.meter.Add(left, right)
-	for _, ch := range [2][]float32{left, right} {
-		if p := meters.TruePeak(ch); p > 0 {
-			l.meter.SetTruePeak(p)
-		}
-	}
 }
 
 // Measure takes a reading at nowMs if one is due, and reports whether it

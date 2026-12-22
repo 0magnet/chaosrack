@@ -180,6 +180,9 @@ type LoudnessMeter struct {
 
 	blocks   []float64 // mean square per 100 ms block, summed over channels
 	truePeak float64
+	// peakTail is the end of each channel, which the next buffer's first
+	// positions between samples are reconstructed with.
+	peakTail [2][]float32
 }
 
 // NewLoudnessMeter returns a meter for a sample rate.
@@ -206,6 +209,9 @@ func (m *LoudnessMeter) Reset(sampleRate int) {
 	m.blockLen = max(sampleRate*stepMS/1000, 1)
 	m.blocks = m.blocks[:0]
 	m.truePeak = 0
+	for c := range m.peakTail {
+		m.peakTail[c] = m.peakTail[c][:0]
+	}
 }
 
 // SampleRate is the rate the meter is currently tuned for.
@@ -217,16 +223,16 @@ func (m *LoudnessMeter) Add(l, r []float32) {
 	if len(l) != len(r) {
 		return
 	}
+	// Peak BEFORE the weighting: a peak ceiling is about what the converter has
+	// to reproduce, not about what the ear weighs.
+	for c, x := range [2][]float32{l, r} {
+		m.peakTail[c] = append(m.peakTail[c], x...)
+		b := m.peakTail[c]
+		m.truePeak = truePeakAbove(b, m.truePeak)
+		m.peakTail[c] = b[:copy(b, b[max(len(b)-2*truePeakTaps, 0):])]
+	}
 	for i := range l {
 		lv, rv := float64(l[i]), float64(r[i])
-		// Peak BEFORE the weighting: a peak ceiling is about what the converter
-		// has to reproduce, not about what the ear weighs.
-		if a := math.Abs(lv); a > m.truePeak {
-			m.truePeak = a
-		}
-		if a := math.Abs(rv); a > m.truePeak {
-			m.truePeak = a
-		}
 		lw := m.stHP[0].step(m.hp, m.stL[0].step(m.shelf, lv))
 		rw := m.stHP[1].step(m.hp, m.stL[1].step(m.shelf, rv))
 		m.acc[0] += lw * lw
@@ -240,15 +246,6 @@ func (m *LoudnessMeter) Add(l, r []float32) {
 			m.acc = [2]float64{}
 			m.accN = 0
 		}
-	}
-}
-
-// SetTruePeak records an externally measured true peak — the oversampled one,
-// which Add cannot compute because it sees the samples and not what lies
-// between them.
-func (m *LoudnessMeter) SetTruePeak(v float64) {
-	if v > m.truePeak {
-		m.truePeak = v
 	}
 }
 
@@ -437,11 +434,10 @@ const truePeakOversample = 4
 // tone measured a true peak of 0.534: a 0.6 dB overshoot invented by the
 // meter, on a signal with no intersample peak at all. A peak meter that reads
 // high on everything fails every delivery spec it is consulted about.
-func TruePeak(x []float32) float64 {
-	if len(x) == 0 {
-		return 0
-	}
-	peak := 0.0
+func TruePeak(x []float32) float64 { return truePeakAbove(x, 0) }
+
+// truePeakAbove is the larger of x's true peak and peak.
+func truePeakAbove(x []float32, peak float64) float64 {
 	for _, v := range x {
 		if a := math.Abs(float64(v)); a > peak {
 			peak = a
@@ -454,8 +450,8 @@ func TruePeak(x []float32) float64 {
 	// detect. Measured that way, a plain 0.5-amplitude tone with no intersample
 	// peak at all read 0.534: the meter was reporting the edge of its own
 	// buffer. The interior is the part that can be reconstructed, so it is the
-	// part that is measured; a caller wanting the peak of a continuous stream
-	// hands over overlapping buffers, as the meter does.
+	// part that is measured; the peak of a continuous stream needs buffers that
+	// overlap by twice truePeakTaps, as LoudnessMeter.Add makes them.
 	if len(x) <= 2*truePeakTaps {
 		return peak // too short to reconstruct anything: the sample peak is the answer
 	}

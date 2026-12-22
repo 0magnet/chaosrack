@@ -133,3 +133,30 @@ func BenchmarkTruePeakFullPassQuiet(b *testing.B) {
 		_ = truePeakFull(x)
 	}
 }
+
+// A peak between samples is found wherever the blocks it arrives in divide.
+func TestTheMeterFindsAPeakAcrossBlocks(t *testing.T) {
+	x := make([]float32, 9600)
+	for i := range x {
+		d := float64(i - 4800)
+		x[i] = float32(math.Exp(-d*d/60) * math.Sin(math.Pi/2*float64(i)+math.Pi/4))
+	}
+	want := 20 * math.Log10(TruePeak(x))
+	for _, n := range []int{len(x), 4096, 800, 128, 30} {
+		m := NewLoudnessMeter(48000)
+		for at := 0; at < len(x); at += n {
+			b := x[at:min(at+n, len(x))]
+			m.Add(make([]float32, len(b)), b)
+		}
+		if got := m.Result().TruePeak; math.Abs(got-want) > 1e-9 {
+			t.Errorf("in blocks of %d the true peak is %.2f dBTP, want %.2f", n, got, want)
+		}
+	}
+	m := NewLoudnessMeter(48000)
+	m.Add(x, x)
+	m.Reset(48000)
+	m.Add(make([]float32, 4800), make([]float32, 4800))
+	if got := m.Result().TruePeak; got != LoudnessFloor {
+		t.Errorf("silence after a reset reads %.2f dBTP", got)
+	}
+}
