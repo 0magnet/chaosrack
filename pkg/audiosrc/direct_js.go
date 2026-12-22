@@ -2,6 +2,8 @@
 
 package audiosrc
 
+import "time"
+
 // direct is a feed of the system's sound with the page's own read past it.
 //
 // A note played on the page is in the feed too, but late: out of the
@@ -14,14 +16,31 @@ type direct struct {
 	page             Source        // that, once open
 	choice           directChoice
 	rate             rateStep
-	l, r             []float32 // a block of the page as it comes
-	atRateL, atRateR []float32 // the page at the feed's rate, not yet read
+	now              func() time.Time // the clock, for a test to replace
+	last             time.Time        // when it was last read
+	l, r             []float32        // a block of the page as it comes
+	atRateL, atRateR []float32        // the page at the feed's rate, not yet read
 }
 
 // NewDirect is feed with the page's own sound read past it. pageOpen opens
 // that, and gives nil until it can.
 func NewDirect(feed Source, pageOpen func() Source) Source {
-	return &direct{Source: feed, pageOpen: pageOpen, choice: newDirectChoice()}
+	return &direct{Source: feed, pageOpen: pageOpen, choice: newDirectChoice(), now: time.Now}
+}
+
+// directStepMost is the longest a read counts for, so that a page back from
+// being hidden does not decide on one block.
+const directStepMost = 0.25
+
+// elapsed is the seconds since it was last asked. Neither stream can say:
+// the page's stops when its context suspends, and a feed's when it drops.
+func (d *direct) elapsed() float64 {
+	was := d.last
+	d.last = d.now()
+	if was.IsZero() {
+		return 0
+	}
+	return min(d.last.Sub(was).Seconds(), directStepMost)
 }
 
 // directBlock is the most samples of the page read a call, a third of a
@@ -47,16 +66,15 @@ func (d *direct) DrainStereo(l, r []float32) int {
 	if page == nil {
 		// The feed is heard before there is a page to read, so that the page's
 		// first note is known to start in quiet.
-		d.choice.step(peakOf(l[:n], r[:n]), 0, float64(n)/float64(max(d.SampleRate(), 1)))
+		d.choice.step(peakOf(l[:n], r[:n]), 0, d.elapsed())
 		return n
 	}
 	if d.l == nil {
 		d.l, d.r = make([]float32, directBlock), make([]float32, directBlock)
 	}
 	m := page.DrainStereo(d.l, d.r)
-	from := page.SampleRate()
-	d.atRateL, d.atRateR = d.rate.step(d.atRateL, d.atRateR, d.l[:m], d.r[:m], from, d.SampleRate())
-	if !d.choice.step(peakOf(l[:n], r[:n]), peakOf(d.l[:m], d.r[:m]), float64(m)/float64(max(from, 1))) {
+	d.atRateL, d.atRateR = d.rate.step(d.atRateL, d.atRateR, d.l[:m], d.r[:m], page.SampleRate(), d.SampleRate())
+	if !d.choice.step(peakOf(l[:n], r[:n]), peakOf(d.l[:m], d.r[:m]), d.elapsed()) {
 		d.atRateL, d.atRateR = d.atRateL[:0], d.atRateR[:0]
 		return n
 	}

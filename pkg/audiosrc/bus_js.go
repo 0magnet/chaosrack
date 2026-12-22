@@ -62,6 +62,8 @@ type Bus struct {
 	hist   busHistory
 	genRaw [OscCount][]float32
 
+	// capAt is the pace when the capture last delivered (captureStalled).
+	capAt int64
 	// rec is a point kept for an observation (busrecord_js.go).
 	rec busRecord
 }
@@ -322,8 +324,16 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	switch s := ready(b.Capture); {
 	case capOn && s != nil:
 		n = s.DrainStereo(b.capL, b.capR)
+		if own = n == 0 && b.captureStalled(); own {
+			n = b.paced(len(l))
+		} else if n > 0 {
+			b.capAt = b.pace.target
+		}
 		b.capL, b.capR = b.capL[:n], b.capR[:n]
-		own = false
+		if own {
+			clear(b.capL)
+			clear(b.capR)
+		}
 	case capOn:
 		n = b.paced(n)
 		clear(b.capL)
@@ -436,10 +446,13 @@ func (b *Bus) Window(n int) BusWindow {
 	return BusWindow{L: b.winL, R: b.winR, CapL: b.capL, CapR: b.capR}
 }
 
-// SampleRate is the capture's while it is in the mix and delivering, and
-// the generators', which follow it, otherwise.
+// SampleRate is the capture's while it is in the mix and delivering, the
+// return's while that is the clock (DrainStereo), and the generators', which
+// follow either, otherwise.
 func (b *Bus) SampleRate() int {
 	if s := ready(b.Capture); s != nil && b.captureOn() && s.SampleRate() > 0 {
+		b.Gen.sr = s.SampleRate()
+	} else if s := ready(b.Return); s != nil && b.ReturnOn && !b.captureOn() && s.SampleRate() > 0 {
 		b.Gen.sr = s.SampleRate()
 	} else if b.Gen.sr <= 0 {
 		b.Gen.sr = 48000
@@ -465,8 +478,10 @@ func (b *Bus) captureOnly() bool {
 
 // Ready is false only while the mix is the capture alone and the capture is
 // not yet delivering: anything else in it is made here, and ready now.
+// While a point of it is recorded it is ready whatever the capture does, and
+// what is missing is silence.
 func (b *Bus) Ready() bool {
-	if b.captureOnly() {
+	if b.captureOnly() && b.rec.point == BusPointNone {
 		return ready(b.Capture) != nil
 	}
 	return true

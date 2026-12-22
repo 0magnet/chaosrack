@@ -133,12 +133,22 @@ func (b *Bus) restartPending() bool {
 	return false
 }
 
+// captureStallMax is how long, in seconds, a capture that says it is ready may
+// give nothing before the bus goes on without it: a feed that dropped, or a
+// context that suspended, would otherwise stop everything else in the mix.
+const captureStallMax = 0.5
+
+// captureStalled reports whether the capture has given nothing for that long.
+func (b *Bus) captureStalled() bool {
+	return b.pace.on && b.pace.target-b.capAt > int64(captureStallMax*float64(b.SampleRate()))
+}
+
 // OwnClock reports whether the bus is its own clock: neither the capture
 // nor the return is in the mix and delivering, so what it makes is made on
 // PaceTo's clock, its newest sample the one the frame shows.
 func (b *Bus) OwnClock() bool {
 	if b.captureOn() {
-		return ready(b.Capture) == nil
+		return ready(b.Capture) == nil || b.captureStalled()
 	}
 	return !b.ReturnOn || ready(b.Return) == nil
 }

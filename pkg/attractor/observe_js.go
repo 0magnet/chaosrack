@@ -252,25 +252,11 @@ func observeTapNode(ctx js.Value) js.Value {
 		mixIn("scr").Call("connect", observeSceneJoin, 0, 1)
 		return observeSceneJoin
 	case ok:
-		if p == audiosrc.BusPointCapture || p == audiosrc.BusPointMod && mixCarriesCaptureToMod() {
-			aud.ensureAudioSource()
-		}
+		aud.ensureAudioSource()
 		observeTapAt = p
 		aud.rackBus().RecordStart(p)
 	}
 	return mixOut.spk
-}
-
-// mixCarriesCaptureToMod reports whether the capture is on a send to
-// modulation.
-func mixCarriesCaptureToMod() bool {
-	for _, k := range []string{"cl", "cr"} {
-		s := mixSrcIndex(k)
-		if mixer.pin[mixModA][s] != 0 || mixer.pin[mixModB][s] != 0 {
-			return true
-		}
-	}
-	return false
 }
 
 // observeTapUndo lets go of what hearing the point took, and asks for the
