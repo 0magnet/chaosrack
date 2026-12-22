@@ -88,3 +88,39 @@ big machine or CI.
 `make check-names` enforces the Naming section, and `make check-inits` fails on
 a `func init()` outside package main. Today's violations are listed in
 `scripts/guard/`, and those allowlists only shrink.
+
+## Adding a model
+
+A model is described once, by a `Model` value in pkg/attractor (model.go says
+what each field means). The selector, the panel, the Mod matrix, the Grid's
+sweeps, the native rack, `chaosrack render` and the README's portraits read it
+from there.
+
+For a model drawn as lines, such as the Gyroid (implicitsurface.go):
+
+1. Write one new file in pkg/attractor with a `Model`: its key, label, class
+   and flags, its `Knobs`, and `Lines`, a function from the knobs' values to a
+   wireframe. `Equation` gives the Equation module's four lines. Mathematics of
+   any size goes in a package of its own, as pkg/implicit is. Knob ids start
+   with the model's key and are never changed later, because links hold them.
+2. Add the value to `modelGroups` in modes.go, in its group. That line is its
+   place in the selector.
+3. Write its entry in manual/models.md (`model.KEY`) and one for each knob in
+   manual/parameters.md (`p.ID`). Tests fail until they are there.
+4. Say in `Picture` which knob its loop in the README swings. A picture that
+   needs a sound, a link's settings or more than one knob goes in uitool's
+   portraittable.go instead.
+5. Run `make catalog`, which captures the panel for the native rack, and
+   `chaosrack uitool portraits` for the README's pictures.
+
+A flow or a map needs no `Lines`. Its equations and constants go in
+pkg/dynamics, and a one line `Model` with them as text goes in modelflows.go.
+
+A model drawn from the sound, the camera or its own running state also needs a
+generator on the page (`registerGenerate`), the variables its controls write
+(`paramValues` in paramdefs_js.go), and drawing code in pkg/rackhost for the
+`Native` way it names. A model that the spectrogram skin can cover needs a
+mesh in `buildSkinMesh`.
+
+Knobs added to a model later go at the end of its list, with `Unswept` set, so
+that the positions links hold stay where they are.

@@ -25,7 +25,7 @@ func TestCatalogIsComplete(t *testing.T) {
 				t.Errorf("%s/%s: no label — missing from modeInfo?", g.Label, m.Key)
 			}
 			if strings.TrimSpace(m.Description) == "" {
-				t.Errorf("%s/%s: no description — add one to descriptions.go", g.Label, m.Key)
+				t.Errorf("%s/%s: no description — write model.%s in manual/models.md", g.Label, m.Key, m.Key)
 			}
 		}
 	}
