@@ -70,3 +70,28 @@ func TestWTCaptureReadsTheChannelQuery(t *testing.T) {
 		t.Error("no request at all asked for two channels")
 	}
 }
+
+// A page served at --bind's own port opens its sessions there and is let
+// in, whatever --port says.
+func TestABoundPortIsWebTransportsToo(t *testing.T) {
+	bind, port, wt := bindAddr, webPort, audioWTPort
+	t.Cleanup(func() { bindAddr, webPort, audioWTPort = bind, port, wt })
+	webPort, audioWTPort = 8080, 0
+	for _, c := range []struct {
+		bind string
+		want int
+	}{{"127.0.0.1:19320", 19320}, {"127.0.0.1", 8080}, {"", 8080}, {"::1", 8080}, {"[::1]:19321", 19321}} {
+		bindAddr = c.bind
+		if got := wtPort(); got != c.want {
+			t.Errorf("--bind %q: WebTransport on port %d, want %d", c.bind, got, c.want)
+		}
+	}
+	bindAddr = "127.0.0.1:19320"
+	r := httptest.NewRequest(http.MethodConnect, "https://127.0.0.1:19320/wt", http.NoBody)
+	r.Host = "127.0.0.1:19320" // httptest reads a CONNECT target its own way
+	r.RemoteAddr = "127.0.0.1:5000"
+	r.Header.Set("Origin", "http://127.0.0.1:19320")
+	if !browserOK(pagesRequest(r)) {
+		t.Errorf("the server's own page was refused, as one of %s", pagesRequest(r).Host)
+	}
+}

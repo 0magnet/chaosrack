@@ -75,7 +75,7 @@ func mountWebTransport(r *gin.Engine, withAudio bool) *wtaudio.Server {
 	wtStarted = true
 	port := audioWTPort
 	if port == 0 {
-		port = webPort
+		port = pagePort()
 	}
 	// The socket is bound HERE rather than inside ListenAndServe, because the
 	// answer decides what the page is told. audioFeed() is read when a page is

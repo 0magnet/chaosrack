@@ -97,6 +97,17 @@ func listenAddress() string {
 	return net.JoinHostPort("127.0.0.1", strconv.Itoa(webPort))
 }
 
+// pagePort is the port the page is served on: --bind's own where it names
+// one, --port otherwise.
+func pagePort() int {
+	if _, p, err := net.SplitHostPort(bindAddr); err == nil {
+		if n, err := net.LookupPort("tcp", p); err == nil {
+			return n
+		}
+	}
+	return webPort
+}
+
 // listenHost is listenAddress's host, "" for every interface: where the
 // server's other sockets (WebTransport's UDP) bind, so they are no more
 // reachable than the page that offers them.

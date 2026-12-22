@@ -298,7 +298,7 @@ func allowWT(r *http.Request) bool {
 // the UDP port, which may be another number (--audio-wt-port).
 func pagesRequest(r *http.Request) *http.Request {
 	c := r.Clone(r.Context())
-	c.Host = net.JoinHostPort(hostOf(r.Host), strconv.Itoa(webPort))
+	c.Host = net.JoinHostPort(hostOf(r.Host), strconv.Itoa(pagePort()))
 	return c
 }
 
@@ -404,7 +404,7 @@ func wtPort() int {
 	if audioWTPort != 0 {
 		return audioWTPort
 	}
-	return webPort
+	return pagePort()
 }
 
 // reachableAddrs are the addresses another machine reaches this server at:
