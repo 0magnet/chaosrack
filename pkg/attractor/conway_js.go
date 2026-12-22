@@ -5,7 +5,6 @@ package attractor
 import (
 	"strconv"
 
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 
 	"github.com/0magnet/chaosrack/pkg/conway"
@@ -55,7 +54,7 @@ func generatePolyhedron() {
 		return
 	}
 	polyBuilt = want
-	refreshPolyEquation() // the Equation module says what is being drawn
+	equationLinesRefresh("polyhedron") // the Equation module says what is being drawn
 	s, _ := polySolid()
 	verts := make([]float32, 0, len(s.Verts)*3)
 	for _, v := range s.Verts {
@@ -113,22 +112,4 @@ func polyEquationLines() (lines [4][2]string, runnable bool) {
 		" · op " + polyOpNames()[max(0, min(len(polyOpNames())-1, int(polyOpF+0.5)))] +
 		" · kis " + strconv.FormatFloat(float64(poly.kisF), 'f', 2, 64)}
 	return lines, runnable
-}
-
-// refreshPolyEquation rewrites the Equation module's lines when the solid
-// changes, if the module is showing the Polyhedron's.
-func refreshPolyEquation() {
-	lines, runnable := polyEquationLines()
-	for i, l := range lines {
-		inp := dom.Doc.Call("getElementById", "eqv-"+strconv.Itoa(i))
-		if !inp.Truthy() || inp.Call("getAttribute", "data-model").String() != "polyhedron" {
-			return
-		}
-		if inp.Get("value").String() != l[1] {
-			inp.Set("value", l[1])
-		}
-		if i == 1 {
-			inp.Set("disabled", !runnable)
-		}
-	}
 }

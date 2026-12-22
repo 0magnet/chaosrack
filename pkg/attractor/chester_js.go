@@ -3,10 +3,7 @@
 package attractor
 
 import (
-	"strconv"
-
 	"github.com/0magnet/chaosrack/pkg/chester"
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -32,7 +29,7 @@ func generateChestahedron() {
 		return
 	}
 	chestBuilt = want
-	refreshChestEquation()
+	equationLinesRefresh("chestahedron")
 	g := chester.Form(chestKnobs()).Geom()
 	gpu.uploadBuffersIndexed(g.Vertices, g.Indices, glctx.Types.Line)
 }
@@ -47,22 +44,4 @@ func chestahedronSkinMesh() ([]float32, []uint16) {
 		verts = append(verts, float32(v[0]), float32(v[1]), float32(v[2]))
 	}
 	return faceSkinMesh(verts, p.F, false)
-}
-
-// refreshChestEquation rewrites the Equation module's lines when the form
-// changes, if the module is showing the Chestahedron's.
-func refreshChestEquation() {
-	lines := chester.Info(chestKnobs())
-	for i, l := range lines {
-		inp := dom.Doc.Call("getElementById", "eqv-"+strconv.Itoa(i))
-		if !inp.Truthy() || inp.Call("getAttribute", "data-model").String() != "chestahedron" {
-			return
-		}
-		if lbl := inp.Get("previousSibling"); lbl.Truthy() && lbl.Get("textContent").String() != l[0] {
-			lbl.Set("textContent", l[0])
-		}
-		if inp.Get("value").String() != l[1] {
-			inp.Set("value", l[1])
-		}
-	}
 }

@@ -3,14 +3,11 @@ package attractor
 import (
 	"image"
 	"math"
-	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
-	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/conway"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/geom"
-	"github.com/0magnet/chaosrack/pkg/sacred"
 )
 
 // The models that can be drawn with no browser, beyond the flows.
@@ -56,36 +53,14 @@ func StaticFigure(key string, points int) (Figure, bool) {
 	if pts := dynamics.MapPoints(key, points); pts != nil {
 		return Figure{Kind: FigurePoints, Points: pts}, true
 	}
+	if m := ModelOf(key); m.Lines != nil {
+		// At its defaults, or as --set has it.
+		return ShapeFigure(key, m.figureKnob, 0)
+	}
 	switch key {
 	case "polyhedron":
 		// At its defaults, {3,3}: the tetrahedron. See conway_js.go.
 		return polyFigure(conway.Regular(3, 3)), true
-	case "chestahedron":
-		// At its defaults the solid itself (chester_js.go); --set turns it.
-		k := chestDefaults
-		for i, id := range ChestKnobs {
-			if v, ok := figureSets[id]; ok {
-				k[i] = v
-			}
-		}
-		return linesFigure(chester.Form(int(k[0]+0.5), float64(k[1]), float64(k[2])).Geom()), true
-	case "sacred":
-		// At its defaults the Flower of Life; --set turns it.
-		k := SacredDefaults
-		for i, id := range SacredKnobs {
-			if v, ok := figureSets[id]; ok {
-				k[i] = float64(v)
-			}
-		}
-		return linesFigure(sacred.Form(int(k[0]+0.5), k[1], k[2], sacredDim(int(k[3]+0.5))).Geom()), true
-	case "gyroid", "algebraic":
-		def := ImplicitDefaults[key]
-		return ImplicitFigure(key, func(id string) float64 {
-			if v, ok := figureSets[id]; ok {
-				return float64(v)
-			}
-			return float64(def[slices.Index(ImplicitKnobs[key], id)])
-		}), true
 	case "nestedcube":
 		return linesFigure(geom.Lines{Vertices: verticesCube, Indices: indicesCube}), true
 	case "torus":
@@ -176,6 +151,14 @@ func lissajousOf(a, b, c float64, n int) [][3]float64 {
 	return out
 }
 
+func figureLissajous(knob func(id string) float64, _ float64) (Figure, bool) {
+	a, b, c := knob("lissajou-a"), knob("lissajou-b"), knob("lissajou-c")
+	if a <= 0 || b <= 0 || c <= 0 {
+		return Figure{}, false
+	}
+	return Figure{Kind: FigurePath, Points: lissajousOf(a, b, c, 20000)}, true
+}
+
 // DrawFigure renders a figure into a new image. For FigurePoints and
 // FigurePath only points lo..hi are drawn, so an animation
 // can reveal a figure while the frame stays fitted to all of it.
@@ -224,7 +207,7 @@ var figureSets = map[string]float32{}
 
 // FigureKnobs are the knobs of the models StaticFigure draws from the page's
 // own state rather than a parameter registry — the Turtle Path, the Graphic
-// Artist and the Sprott Morph — each with its default.
+// Artist, the Sprott Morph and the models with Lines — each with its default.
 func FigureKnobs() []struct {
 	ID  string
 	Def float32
@@ -247,15 +230,14 @@ func FigureKnobs() []struct {
 		add(id, g.value(id))
 	}
 	add("smorph-sys", 3)
-	for i, id := range ChestKnobs {
-		add(id, chestDefaults[i])
-	}
-	for i, id := range SacredKnobs {
-		add(id, float32(SacredDefaults[i]))
-	}
-	for _, model := range []string{"gyroid", "algebraic"} {
-		for i, id := range ImplicitKnobs[model] {
-			add(id, ImplicitDefaults[model][i])
+	for _, g := range modelGroups {
+		for i := range g.Models {
+			if g.Models[i].Lines == nil {
+				continue
+			}
+			for _, k := range g.Models[i].Knobs {
+				add(k.ID, k.Def)
+			}
 		}
 	}
 	return out
@@ -282,4 +264,17 @@ func figureTurtleKnobs() [9]float32 {
 		}
 	}
 	return k
+}
+
+// figureKnob is the model's knob id as --set has it, or its default.
+func (m *Model) figureKnob(id string) float64 {
+	if v, ok := figureSets[id]; ok {
+		return float64(v)
+	}
+	for _, k := range m.Knobs {
+		if k.ID == id {
+			return float64(k.Def)
+		}
+	}
+	return 0
 }

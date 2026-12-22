@@ -189,21 +189,6 @@ func PolyShape(p, q int, morph float64, op int, kis float64, dim int) (conway.So
 	return PolySolid(p, q, morph, op, kis)
 }
 
-// SacredKnobs are the Sacred Geometry's knobs, and SacredDefaults their
-// defaults: the Flower of Life, drawn whole, at its usual two rings, flat.
-var (
-	SacredKnobs    = [4]string{"sacred-form", "sacred-morph", "sacred-detail", "sacred-dim"}
-	SacredDefaults = [4]float64{sacred.Flower, 1, 1, 2}
-)
-
-// ChestKnobs are the Chestahedron's knobs, and chestDefaults their
-// defaults: the solid, as Chester shows it, with the first of what is
-// inside or around it (chester_js.go).
-var (
-	ChestKnobs    = [3]string{"chestahedron-form", "chestahedron-morph", "chestahedron-detail"}
-	chestDefaults = [3]float32{0, 1, 1}
-)
-
 // PolySolid is the Polyhedron's solid, or the tiling {p,q} is, and whether
 // it is a solid: morph, op and kis act only on a solid (conway_js.go).
 func PolySolid(p, q int, morph float64, op int, kis float64) (conway.Solid, bool) {
@@ -222,55 +207,67 @@ func PolySolid(p, q int, morph float64, op int, kis float64) (conway.Solid, bool
 // value) rather than at its defaults, and whether key is one that has them.
 // roll is the torus tube's phase, which its ROLL knob turns over time.
 func ShapeFigure(key string, knob func(id string) float64, roll float64) (Figure, bool) {
-	round := func(id string) int { return int(knob(id) + 0.5) }
-	// DIM 2 only when the knob says 2: a rack whose catalog predates the
-	// knob reads it as 0, and keeps the solid.
-	flat := func(model string) bool { return round(model+"-dim") == 2 }
-	switch key {
-	case "globe":
-		mesh := GlobeMesh
-		if flat(key) {
-			mesh = GlobeFlatMesh
-		}
-		v, i := mesh(int(knob("globe-lat")), int(knob("globe-lon")),
-			knob("globe-par") >= 0.5, knob("globe-rev") >= 0.5, knob("globe-twist"), nil, nil)
-		return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
-	case "torus":
-		stacks, slices := int(knob("torus-stacks")), int(knob("torus-slices"))
-		if stacks < 1 || slices < 1 {
-			return Figure{}, false
-		}
-		mesh := TorusMesh
-		if flat(key) {
-			mesh = TorusFlatMesh
-		}
-		v, i := mesh(float32(knob("torus-R")), float32(knob("torus-r")), stacks, slices, float32(roll))
-		return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
-	case "nestedcube":
-		if flat(key) {
-			v, i := SquaresMesh()
-			return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
-		}
-		return linesFigure(geom.Lines{Vertices: verticesCube, Indices: indicesCube}), true
-	case "polyhedron":
-		s, _ := PolyShape(round("polyhedron-p"), round("polyhedron-q"),
-			knob("polyhedron-morph"), round("polyhedron-op"), knob("polyhedron-kis"), round("polyhedron-dim"))
-		return polyFigure(s), true
-	case "chestahedron":
-		return linesFigure(chester.Form(round("chestahedron-form"),
-			knob("chestahedron-morph"), knob("chestahedron-detail")).Geom()), true
-	case "sacred":
-		return linesFigure(sacred.Form(round("sacred-form"), knob("sacred-morph"), knob("sacred-detail"), sacredDim(round("sacred-dim"))).Geom()), true
-	case "gyroid", "algebraic":
-		return ImplicitFigure(key, knob), true
-	case "lissajou":
-		a, b, c := knob("lissajou-a"), knob("lissajou-b"), knob("lissajou-c")
-		if a <= 0 || b <= 0 || c <= 0 {
-			return Figure{}, false
-		}
-		return Figure{Kind: FigurePath, Points: lissajousOf(a, b, c, 20000)}, true
+	m := ModelOf(key)
+	switch {
+	case m.Lines != nil:
+		return linesFigure(m.Lines(m.knobValues(knob), false)), true
+	case m.Figure != nil:
+		return m.Figure(knob, roll)
 	}
 	return Figure{}, false
+}
+
+// knobFlat reports whether a DIM knob asks for the model one dimension down:
+// only when it says 2, so a rack whose catalog predates the knob, which reads
+// it as 0, keeps the solid.
+func knobFlat(dim float64) bool { return knobInt(dim) == 2 }
+
+// knobInt is the position a knob stands at.
+func knobInt(v float64) int { return int(v + 0.5) }
+
+func figureGlobe(knob func(id string) float64, _ float64) (Figure, bool) {
+	mesh := GlobeMesh
+	if knobFlat(knob("globe-dim")) {
+		mesh = GlobeFlatMesh
+	}
+	v, i := mesh(int(knob("globe-lat")), int(knob("globe-lon")),
+		knob("globe-par") >= 0.5, knob("globe-rev") >= 0.5, knob("globe-twist"), nil, nil)
+	return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
+}
+
+func figureTorus(knob func(id string) float64, roll float64) (Figure, bool) {
+	stacks, slices := int(knob("torus-stacks")), int(knob("torus-slices"))
+	if stacks < 1 || slices < 1 {
+		return Figure{}, false
+	}
+	mesh := TorusMesh
+	if knobFlat(knob("torus-dim")) {
+		mesh = TorusFlatMesh
+	}
+	v, i := mesh(float32(knob("torus-R")), float32(knob("torus-r")), stacks, slices, float32(roll))
+	return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
+}
+
+func figureNestedCube(knob func(id string) float64, _ float64) (Figure, bool) {
+	if knobFlat(knob("nestedcube-dim")) {
+		v, i := SquaresMesh()
+		return linesFigure(geom.Lines{Vertices: v, Indices: i}), true
+	}
+	return linesFigure(geom.Lines{Vertices: verticesCube, Indices: indicesCube}), true
+}
+
+func figurePolyhedron(knob func(id string) float64, _ float64) (Figure, bool) {
+	s, _ := PolyShape(knobInt(knob("polyhedron-p")), knobInt(knob("polyhedron-q")),
+		knob("polyhedron-morph"), knobInt(knob("polyhedron-op")), knob("polyhedron-kis"), knobInt(knob("polyhedron-dim")))
+	return polyFigure(s), true
+}
+
+func linesChestahedron(k []float64, _ bool) geom.Lines {
+	return chester.Form(knobInt(k[0]), k[1], k[2]).Geom()
+}
+
+func linesSacred(k []float64, _ bool) geom.Lines {
+	return sacred.Form(knobInt(k[0]), k[1], k[2], sacredDim(knobInt(k[3]))).Geom()
 }
 
 // sacredDim is the Sacred Geometry's DIM as its knob reads: 3 only when it

@@ -127,8 +127,12 @@ var (
 func init() {
 	for mode, m := range modelsByKey {
 		var rows []paramDef
-		for _, k := range m.Knobs {
-			rows = append(rows, paramDef{k.ID, k.Label, paramValues[k.ID], k.Def, k.Min, k.Max, k.Step})
+		for i, k := range m.Knobs {
+			value := paramValues[k.ID]
+			if lm := lineModels[mode]; lm != nil {
+				value = &lm.knobs[i]
+			}
+			rows = append(rows, paramDef{k.ID, k.Label, value, k.Def, k.Min, k.Max, k.Step})
 			if k.Names != nil {
 				paramLabels[k.ID] = k.Names
 			}

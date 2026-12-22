@@ -7,11 +7,9 @@ import (
 	"strings"
 	"syscall/js"
 
-	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
-	"github.com/0magnet/chaosrack/pkg/sacred"
 )
 
 // Custom mode: user-editable attractor equations. The three (optionally four)
@@ -466,23 +464,10 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 	be, known := builtinEquations[mode]
 	// The Polyhedron's lines are its symbol, its surface as F(x,y,z) = 0,
 	// its counts and what has been done to it (polyEquationLines), and they
-	// follow its knobs (refreshPolyEquation, by the ids below).
+	// follow its knobs (equationLinesRefresh, by the ids below).
 	// The Chestahedron's are four read-only lines the same way: its form,
 	// its exact numbers and the near misses (chester.Info).
-	var polyLines [4][2]string
-	polyRun := false
-	surface := implicitModels[mode]
-	lined := mode == "polyhedron" || mode == "chestahedron" || mode == "sacred" || surface != nil
-	switch mode {
-	case "polyhedron":
-		polyLines, polyRun = polyEquationLines()
-	case "chestahedron":
-		polyLines = chester.Info(chestKnobs())
-	case "sacred":
-		polyLines = sacred.EquationLines(sacredKnobs())
-	case "gyroid", "algebraic":
-		polyLines, polyRun = implicitEquationLines(mode, surface.knobs), true
-	}
+	polyLines, polyRun, lined := equationLines(mode)
 	col := dom.Doc.Call("createElement", "span")
 	col.Set("className", "pcell")
 	col.Set("style", "gap:2px;")
@@ -507,8 +492,8 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 			} else {
 				inp.Set("title", doc("equation.solid"))
 				dom.On(inp, "change", func(js.Value, []js.Value) any {
-					if surface != nil { // framed as it is here
-						c.extent = float32(min(implicitExtent(mode, surface.knobs), 10))
+					if extent := ModelOf(mode).Extent; extent != nil { // framed as it is here
+						c.extent = float32(min(extent(panelKnobValues(mode)), 10))
 					}
 					c.seedCustomSurface(inp.Get("value").String())
 					if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {

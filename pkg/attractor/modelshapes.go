@@ -42,6 +42,7 @@ var modelLattice = Model{
 
 var modelPolyhedron = Model{
 	Key: "polyhedron", Label: "Polyhedron", Class: ClassGeometry, Skin: true, Solid: true,
+	Figure: figurePolyhedron,
 	Knobs: []ModelKnob{
 		// {p,q} on two knobs, then what is done to the solid. See conway_js.go.
 		// The operator keeps the id the five seeds shared.
@@ -56,6 +57,8 @@ var modelPolyhedron = Model{
 
 var modelChestahedron = Model{
 	Key: "chestahedron", Label: "Chestahedron", Class: ClassGeometry, Skin: true, Solid: true,
+	Lines:    linesChestahedron,
+	Equation: func(k []float64) [4][2]string { return chester.Info(knobInt(k[0]), k[1], k[2]) },
 	Knobs: []ModelKnob{
 		// Which of Frank Chester's forms, how far through its transformation
 		// (1 is the form as he shows it), and how much of what is inside or
@@ -68,6 +71,10 @@ var modelChestahedron = Model{
 
 var modelSacred = Model{
 	Key: "sacred", Label: "Sacred Geometry", Class: ClassGeometry, Solid: true,
+	Lines: linesSacred,
+	Equation: func(k []float64) [4][2]string {
+		return sacred.EquationLines(knobInt(k[0]), k[1], k[2], sacredDim(knobInt(k[3])))
+	},
 	Knobs: []ModelKnob{
 		// Which figure, how far its construction is drawn (1 the figure as
 		// usually shown, past it a vortex), and how much of it. It starts on
@@ -81,6 +88,7 @@ var modelSacred = Model{
 
 var modelNestedCube = Model{
 	Key: "nestedcube", Label: "Nested Cube", Class: ClassGeometry, Skin: true, Solid: true,
+	Figure: figureNestedCube,
 	Knobs: []ModelKnob{
 		modelKnob("nestedcube-dim", "dim", 3, 2, 3, 1),
 	},
@@ -88,6 +96,7 @@ var modelNestedCube = Model{
 
 var modelGlobe = Model{
 	Key: "globe", Label: "Globe", Class: ClassGeometry, Skin: true, Solid: true,
+	Figure: figureGlobe,
 	Knobs: []ModelKnob{
 		modelKnob("globe-lat", "lat", 18, 0, 90, 1),
 		modelKnob("globe-lon", "lon", 36, 0, 180, 1),
@@ -100,6 +109,7 @@ var modelGlobe = Model{
 
 var modelTorus = Model{
 	Key: "torus", Label: "Torus", Class: ClassGeometry, Skin: true, Solid: true,
+	Figure: figureTorus,
 	Knobs: []ModelKnob{
 		modelKnob("torus-R", "R", 1.5, 0.1, 5, 0.1),
 		modelKnob("torus-r", "r", 0.5, 0.1, 3, 0.1),

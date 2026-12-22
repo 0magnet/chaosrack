@@ -43,8 +43,8 @@ func init() {
 	registerGenerate("polyhedron", generatePolyhedron)
 	registerGenerate("chestahedron", generateChestahedron)
 	registerGenerate("sacred", generateSacred)
-	for model, m := range implicitModels {
-		registerGenerate(model, m.generate)
+	for key, m := range lineModels {
+		registerGenerate(key, m.generate)
 	}
 	registerGenerate("pitchspiral", pspiral.generate)
 	registerGenerate("nestedcube", generateNestedCube)

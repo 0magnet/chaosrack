@@ -3,9 +3,6 @@
 package attractor
 
 import (
-	"strconv"
-
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/sacred"
 )
@@ -17,12 +14,7 @@ import (
 
 var sacredK = struct {
 	formF, morphF, detailF, dimF float32
-}{
-	formF:   float32(SacredDefaults[0]),
-	morphF:  float32(SacredDefaults[1]),
-	detailF: float32(SacredDefaults[2]),
-	dimF:    float32(SacredDefaults[3]),
-}
+}{formF: sacred.Flower, morphF: 1, detailF: 1, dimF: 2}
 
 // sacredBuilt is the knob settings the mesh on the GPU was built from.
 var sacredBuilt [4]float32
@@ -38,25 +30,7 @@ func generateSacred() {
 		return
 	}
 	sacredBuilt = want
-	refreshSacredEquation()
+	equationLinesRefresh("sacred")
 	g := sacred.Form(sacredKnobs()).Geom()
 	gpu.uploadBuffersIndexed(g.Vertices, g.Indices, glctx.Types.Line)
-}
-
-// refreshSacredEquation rewrites the Equation module's lines when the figure
-// changes, if the module is showing the Sacred Geometry's.
-func refreshSacredEquation() {
-	lines := sacred.EquationLines(sacredKnobs())
-	for i, l := range lines {
-		inp := dom.Doc.Call("getElementById", "eqv-"+strconv.Itoa(i))
-		if !inp.Truthy() || inp.Call("getAttribute", "data-model").String() != "sacred" {
-			return
-		}
-		if lbl := inp.Get("previousSibling"); lbl.Truthy() && lbl.Get("textContent").String() != l[0] {
-			lbl.Set("textContent", l[0])
-		}
-		if inp.Get("value").String() != l[1] {
-			inp.Set("value", l[1])
-		}
-	}
 }

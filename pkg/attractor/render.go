@@ -371,7 +371,7 @@ func (vs *viewState) autoFitCamera() {
 		return
 	}
 	maxAbs := vertsExtent()
-	if m := implicitModels[run.selectedMode]; m != nil {
+	if m := lineModels[run.selectedMode]; m != nil {
 		maxAbs = m.reach()
 	}
 	if vs.fitOverride > 0 {
