@@ -17,6 +17,8 @@ jobs:
       # The headers of Gio's X11 and Wayland window, which the gio module
       # (chaosrack-gio, cgo only) builds against below.
       - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols glslang-tools libpipewire-0.3-dev
+      # go install refuses a module whose go.mod has either.
+      - run: "! grep -E '^(replace|exclude)' go.mod"
       # Native tests cover the untagged pure logic (LED formatting, pitch
       # mapping, pose decomposition, splines, equation parser).
       - run: go test ./...

@@ -132,9 +132,3 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
-
-// webtransport-go v0.13.0 does not build against quic-go v0.65.0 (http3's
-// HTTPStream returns an error now); quic-go/webtransport-go#377 fixes it.
-// Excluded rather than pinned so a go get -u leaves it alone. Remove this once
-// a webtransport-go release requires quic-go v0.65 or newer.
-exclude github.com/quic-go/quic-go v0.65.0
