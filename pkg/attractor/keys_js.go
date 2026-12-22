@@ -156,6 +156,7 @@ func (k *keyboard) buildKeysBed() {
 			e := a[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
+			keyboardTake()
 			k.mouseNote = midi
 			k.markDrag(e)
 			k.noteOn(midi)
@@ -163,6 +164,7 @@ func (k *keyboard) buildKeysBed() {
 		})
 		dom.On(el, "touchstart", func(this js.Value, a []js.Value) any {
 			a[0].Call("preventDefault")
+			keyboardTake()
 			k.touchNote = midi
 			k.markDrag(a[0].Get("touches").Index(0))
 			k.noteOn(midi)
@@ -402,6 +404,23 @@ func keyTargetTakesText(t js.Value) bool {
 		return !instrumentPlays(t)
 	}
 	return t.Get("isContentEditable").Truthy()
+}
+
+// keyboardTake gives the computer keyboard to the Keys as a piano key is
+// pressed. The press keeps the focus where it was, so a text field clicked
+// earlier went on taking the letters.
+func keyboardTake() {
+	el := dom.Doc.Get("activeElement")
+	if !keyTargetTakesText(el) {
+		return
+	}
+	el.Call("blur")
+	if !instrumentRunning || instrumentTextTaking {
+		return
+	}
+	if ta := dom.Doc.Call("querySelector", "#instrument textarea.xterm-helper-textarea"); ta.Truthy() {
+		ta.Call("focus", map[string]any{"preventScroll": true})
+	}
 }
 
 // instrumentPlays reports whether t is the instrument's terminal with its

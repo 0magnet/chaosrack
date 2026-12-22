@@ -150,3 +150,41 @@ func TestTheKeysListenInTheCapturePhase(t *testing.T) {
 		t.Errorf("heard downs %v and ups %v, want one each", downs, ups)
 	}
 }
+
+// A piano key pressed takes the keyboard from a text field, which kept it:
+// the press does not move the focus itself.
+func TestAPianoKeyTakesTheKeyboardFromAField(t *testing.T) {
+	for _, c := range []struct {
+		name            string
+		tag             string
+		running         bool
+		blurs, instGets bool
+	}{
+		{"a field, no instrument", "INPUT", false, true, false},
+		{"a field, the instrument running", "INPUT", true, true, true},
+		{"the page", "BODY", true, false, false},
+	} {
+		keysState(t)
+		instrumentRunning = c.running
+		blurred, focused := false, false
+		el := keyTarget(t, c.tag, "", false, false)
+		blur := js.FuncOf(func(js.Value, []js.Value) any { blurred = true; return nil })
+		focus := js.FuncOf(func(js.Value, []js.Value) any { focused = true; return nil })
+		inst := js.Global().Get("Object").New()
+		inst.Set("focus", focus)
+		query := js.FuncOf(func(js.Value, []js.Value) any { return inst })
+		el.Set("blur", blur)
+		d := js.Global().Get("Object").New()
+		d.Set("activeElement", el)
+		d.Set("querySelector", query)
+		old := dom.Swap(d)
+		keyboardTake()
+		dom.Swap(old)
+		blur.Release()
+		focus.Release()
+		query.Release()
+		if blurred != c.blurs || focused != c.instGets {
+			t.Errorf("%s: blurred %v, instrument focused %v; want %v, %v", c.name, blurred, focused, c.blurs, c.instGets)
+		}
+	}
+}
