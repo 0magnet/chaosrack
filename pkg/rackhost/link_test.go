@@ -123,3 +123,18 @@ func TestLinkLoadSkipsAPoseThatIsNotFinite(t *testing.T) {
 		}
 	}
 }
+
+// Water is no model's, and a link writes its knobs by their whole names.
+func TestLinkLoadSetsTheWaterKnobs(t *testing.T) {
+	r := newRack(t)
+	_, skipped, _, err := r.LinkLoad("#lorenz&p.water-speed=0.3&p.r=40", false)
+	if err != nil || len(skipped) != 0 {
+		t.Fatalf("err %v, skipped %v", err, skipped)
+	}
+	if v := r.value("water-speed"); v != "0.3" {
+		t.Errorf("water-speed is %q, want 0.3", v)
+	}
+	if v := r.value("lorenz-r"); v != "40" {
+		t.Errorf("lorenz-r is %q, want 40", v)
+	}
+}

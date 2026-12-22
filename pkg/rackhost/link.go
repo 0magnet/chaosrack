@@ -10,6 +10,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
 // LinkLoad sets the rack as a page's permalink says, such as
@@ -55,7 +56,10 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		}
 		id, ok := byKey[k]
 		if name, param := strings.CutPrefix(k, "p."); param && model != "" {
-			id, ok = model+"-"+name, true
+			// A knob of the panel, as Water's, has its whole id for a name.
+			if id, ok = model+"-"+name, true; !r.controlOn(id) && r.controlOn(name) {
+				id = name
+			}
 		}
 		delete(defaults, id)
 		switch {
@@ -146,4 +150,11 @@ func linkPose(v string) ([3]float64, bool) {
 		deg[i] = x
 	}
 	return deg, true
+}
+
+// controlOn reports whether the panel has a control of that id.
+func (r *Rack) controlOn(id string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.ContainsFunc(r.ctls, func(c racktui.Control) bool { return c.ID == id })
 }
