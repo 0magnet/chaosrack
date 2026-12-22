@@ -132,6 +132,43 @@ func TestADelayIsRecoveredFromThePhaseSlope(t *testing.T) {
 	}
 }
 
+// A delay turns the phase by more than half a turn from one band to the next
+// long before it is long for the window: it reads right or not at all, at any
+// band width and polarity.
+func TestALongDelayIsRightOrRefused(t *testing.T) {
+	const n, windows = 4096, 24
+	src := audiosrc.NewTestSource(audiosrc.TestPink, xfSR)
+	src.SetLevel(0.8)
+	stream := make([]float32, (windows+1)*n)
+	src.FillMono(stream)
+	inverted := make([]float32, len(stream))
+	for i, v := range stream {
+		inverted[i] = -v
+	}
+	read := 0
+	for _, frac := range []int{1, 3, 6, 12} {
+		for _, samples := range []int{-120, 0, 48, 120, 240, 480} {
+			for _, out := range [][]float32{stream, inverted} {
+				var a TransferAccum
+				for at := n; at+n+120 <= len(stream); at += n {
+					a.Add(stream[at:at+n], out[at-samples:at-samples+n], TransferWindowKind)
+				}
+				got, ok := TransferDelayMS(a.Result(xfSR, frac), 0.9)
+				if !ok {
+					continue
+				}
+				read++
+				if want := float64(samples) / xfSR * 1000; math.Abs(got-want) > 0.1 {
+					t.Errorf("1/%d octave: %.3f ms, want %.3f", frac, got, want)
+				}
+			}
+		}
+	}
+	if read < 34 {
+		t.Errorf("%d of 48 delays read", read)
+	}
+}
+
 // COHERENCE IS THE NUMBER THAT SAYS WHETHER TO BELIEVE THE OTHERS. Two
 // independent signals have no relationship, so it has to fall to near zero —
 // and if it does not, a response invented out of noise will be reported with

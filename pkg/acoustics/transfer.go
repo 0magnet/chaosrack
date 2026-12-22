@@ -81,6 +81,11 @@ type TransferResult struct {
 	// spectrum wearing the system's name, which is why an analyzer's display
 	// greys out the bands the signal did not reach.
 	RefDB []float64
+
+	// re and im are H at each bin of the transform, binHz apart, which the
+	// delay is read from: the bands are too far apart to follow its phase.
+	re, im []float64
+	binHz  float64
 }
 
 // TransferAccum accumulates the three spectra a transfer function needs.
@@ -181,24 +186,18 @@ func (a *TransferAccum) Result(sampleRate, frac int) TransferResult {
 	r.RefDB = make([]float64, len(r.Bands))
 	refPow := make([]float64, len(r.Bands))
 	binHz := float64(sampleRate) / float64(a.n)
+	r.binHz = binHz
+	r.re, r.im = make([]float64, len(a.sxx)), make([]float64, len(a.sxx))
+	for k, p := range a.sxx {
+		if p > 0 {
+			r.re[k], r.im[k] = a.sxyRe[k]/p, a.sxyIm[k]/p
+		}
+	}
 	for i, b := range r.Bands {
-		lo := int(math.Ceil(b.Lo / binHz))
-		hi := int(math.Floor(b.Hi / binHz))
-		if lo < 1 {
-			lo = 1
-		}
-		if hi >= len(a.sxx) {
-			hi = len(a.sxx) - 1
-		}
+		lo, hi := transferBins(b, binHz, len(a.sxx))
 		if lo > hi {
-			// A band narrower than a bin: read the nearest one rather than
-			// reporting nothing, as the RTA does.
-			k := int(math.Round(b.Center / binHz))
-			if k < 1 || k >= len(a.sxx) {
-				r.MagDB[i], r.PhaseDeg[i], r.Coherence[i] = transferFloorDB, 0, 0
-				continue
-			}
-			lo, hi = k, k
+			r.MagDB[i], r.PhaseDeg[i], r.Coherence[i] = transferFloorDB, 0, 0
+			continue
 		}
 		var sxx, syy, re, im float64
 		for k := lo; k <= hi; k++ {
@@ -258,6 +257,21 @@ func (a *TransferAccum) Result(sampleRate, frac int) TransferResult {
 // reads here rather than at negative infinity, which is not a curve.
 const transferFloorDB = -80.0
 
+// transferBins is the first and last of n bins in band b. A band narrower
+// than a bin reads the nearest one, as the RTA does; lo > hi is no bin.
+func transferBins(b RTABand, binHz float64, n int) (lo, hi int) {
+	lo = max(int(math.Ceil(b.Lo/binHz)), 1)
+	hi = min(int(math.Floor(b.Hi/binHz)), n-1)
+	if lo > hi {
+		k := int(math.Round(b.Center / binHz))
+		if k < 1 || k >= n {
+			return 1, 0
+		}
+		lo, hi = k, k
+	}
+	return lo, hi
+}
+
 // TransferDelayMS estimates the bulk delay between the two channels from the
 // slope of the phase, in milliseconds, and reports whether the estimate is
 // worth anything.
@@ -267,10 +281,10 @@ const transferFloorDB = -80.0
 // speaker and a microphone, and it is the measurement that turns "the phase
 // curve is a slope" into a number to dial into a delay line.
 //
-// Fitted only over bands where the coherence says the phase means something.
-// The fit is on the UNWRAPPED phase: arg() returns ±180, so a real delay of any
-// size wraps many times across the band, and a slope fitted to the wrapped
-// curve is a slope fitted to a sawtooth.
+// Read only from the bands where the coherence says the phase means something,
+// but from their bins: neighbors 11.7 Hz apart, at 4096 samples and 48 kHz,
+// turn less than half a turn for any delay up to 42 ms, where neighboring
+// bands can turn many times and look as if they had not.
 func TransferDelayMS(r TransferResult, minCoherence float64) (float64, bool) {
 	if !r.OK {
 		return 0, false
@@ -279,52 +293,59 @@ func TransferDelayMS(r TransferResult, minCoherence float64) (float64, bool) {
 	// says: see RefDB, where a perfect wire reports coherence 1 in bands nothing
 	// excited, and a delay fitted through them is fitted through the stimulus.
 	const minRefDB = -40
-	var fs, ps []float64
-	prev, turns := 0.0, 0.0
-	first := true
-	for i := range r.Bands {
+	bands := 0
+	used := make([]bool, len(r.re))
+	for i, b := range r.Bands {
 		if r.Coherence[i] < minCoherence || r.RefDB[i] < minRefDB {
-			// A gap in the usable bands breaks the unwrapping: the phase may
-			// have turned any number of times while nobody was watching, so
-			// the run has to start again rather than carry a wrong offset.
-			first = true
 			continue
 		}
-		p := r.PhaseDeg[i]
-		if first {
-			turns, first = 0, false
-		} else {
-			d := p - prev
-			for d > 180 {
-				d -= 360
-				turns--
-			}
-			for d < -180 {
-				d += 360
-				turns++
-			}
+		bands++
+		lo, hi := transferBins(b, r.binHz, len(r.re))
+		for k := lo; k <= hi; k++ {
+			used[k] = true
 		}
-		prev = p
-		fs = append(fs, r.Bands[i].Center)
-		ps = append(ps, p+turns*360)
 	}
-	if len(fs) < 4 {
+	if bands < 4 {
 		return 0, false
 	}
-	// Least squares through the unwrapped phase against frequency. The slope is
-	// degrees per hertz; a delay of τ seconds is −360·τ degrees per hertz.
-	var sf, sp, sff, sfp float64
-	n := float64(len(fs))
-	for i := range fs {
-		sf += fs[i]
-		sp += ps[i]
-		sff += fs[i] * fs[i]
-		sfp += fs[i] * ps[i]
+	// The turn from each bin to the next, averaged as vectors.
+	var re, im float64
+	for k := 1; k < len(used); k++ {
+		if used[k-1] && used[k] {
+			re += r.re[k]*r.re[k-1] + r.im[k]*r.im[k-1]
+			im += r.im[k]*r.re[k-1] - r.re[k]*r.im[k-1]
+		}
+	}
+	if re == 0 && im == 0 {
+		return 0, false
+	}
+	turn := math.Atan2(im, re)
+	// With that taken out, what is left is within half a turn of its mean, and
+	// a line through it is the rest of the slope.
+	left := func(k int) (x, y float64) {
+		s, c := math.Sincos(-turn * float64(k))
+		return r.re[k]*c - r.im[k]*s, r.re[k]*s + r.im[k]*c
+	}
+	re, im = 0, 0
+	for k := range used {
+		if used[k] {
+			x, y := left(k)
+			re, im = re+x, im+y
+		}
+	}
+	ms, mc := math.Sincos(-math.Atan2(im, re))
+	var n, sf, sp, sff, sfp float64
+	for k := range used {
+		if used[k] {
+			x, y := left(k)
+			f, p := float64(k), math.Atan2(x*ms+y*mc, x*mc-y*ms)
+			n, sf, sp, sff, sfp = n+1, sf+f, sp+p, sff+f*f, sfp+f*p
+		}
 	}
 	den := n*sff - sf*sf
 	if den == 0 {
 		return 0, false
 	}
-	slope := (n*sfp - sf*sp) / den
-	return -slope / 360 * 1000, true
+	turn += (n*sfp - sf*sp) / den
+	return -turn / (2 * math.Pi * r.binHz) * 1000, true
 }
