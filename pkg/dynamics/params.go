@@ -55,7 +55,7 @@ var params = map[string][]Param{
 		{"hyperrossler-d", "d", &HyperD, 0.05, 0.01, 0.5, 0.01},
 	},
 	"sprotta": {
-		{"sprotta-dt", "dt", &SprottADT, 0.0005, 0.0001, 0.02, 0.0001},
+		{"sprotta-dt", "dt", &SprottADT, 0.01, 0.0001, 0.02, 0.0001},
 	},
 	// Every map reseeds on a parameter edit: an orbit is only meaningful for
 	// the parameters that produced it.

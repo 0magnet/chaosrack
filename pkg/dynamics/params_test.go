@@ -174,3 +174,29 @@ func TestParameterIDsAreUnique(t *testing.T) {
 		}
 	}
 }
+
+// A constant's default is the value it starts at, or a reset is a different
+// system from the one the model opens as.
+func TestEveryConstantStartsAtItsDefault(t *testing.T) {
+	for _, mode := range ParamModes() {
+		for _, p := range Params(mode) {
+			if start, ok := paramStarts[p.ID]; ok && start != p.Def {
+				t.Errorf("%s starts at %v and resets to %v", p.ID, start, p.Def)
+			}
+		}
+	}
+}
+
+// paramStarts is every constant as the package sets it, before any test
+// turns one.
+var paramStarts = func() map[string]float32 {
+	out := map[string]float32{}
+	for _, mode := range ParamModes() {
+		for _, p := range Params(mode) {
+			if p.Value != nil {
+				out[p.ID] = *p.Value
+			}
+		}
+	}
+	return out
+}()
