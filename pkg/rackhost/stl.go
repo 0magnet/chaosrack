@@ -14,7 +14,8 @@ import (
 type stlView struct {
 	wire  attractor.STLWire
 	label string
-	built string // the built-in the wireframe is of, or "" for a file
+	built string            // the built-in the wireframe is of, or "" for a file
+	read  attractor.STLWire // a file just read, until its path is set (stlFileSet)
 }
 
 // stlFigure is the STL File model's figure: the built-in the picker names,

@@ -382,6 +382,9 @@ func (r *Rack) Set(id, value string) error {
 // setHeld is Set's work, which takes the rack's locks itself.
 func (r *Rack) setHeld(id, value string) error {
 	r.sound.hand()
+	if id == stlPath {
+		return r.stlFileSet(value)
+	}
 	r.mu.Lock()
 	err := r.set(id, value)
 	// A knob in the Colors module turned: the rings are the
@@ -464,9 +467,7 @@ func (r *Rack) set(id, value string) error {
 		r.refocus()
 	}
 	if c.IsText {
-		if err := r.textSet(id, v); err != nil {
-			return fmt.Errorf("%s: %w", id, err)
-		}
+		r.textSet(id, v)
 	}
 	if _, ok := r.flow[id]; ok {
 		// The integrator reads the constant under the scene's lock, so the

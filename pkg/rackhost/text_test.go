@@ -3,6 +3,7 @@ package rackhost
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -59,5 +60,27 @@ func TestSTLFileLoads(t *testing.T) {
 	}
 	if r.value("stlfile-builtin") != "" {
 		t.Error("the picker stayed on the built-in after a file was loaded")
+	}
+}
+
+// Only a regular file is opened, and one too large is refused; the path the
+// control held stays.
+func TestSTLFileTakesOnlyRegularFilesOfASaneSize(t *testing.T) {
+	r, _ := idleRack(t, "stlfile")
+	large := filepath.Join(t.TempDir(), "large.stl")
+	if err := os.WriteFile(large, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(large, stlFileMax+1); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{t.TempDir(), large, os.DevNull} {
+		err := r.Set(stlPath, path)
+		if err == nil || !strings.Contains(err.Error(), "regular file") && !strings.Contains(err.Error(), "larger than") {
+			t.Errorf("%s: %v", path, err)
+		}
+		if v := r.value(stlPath); v != "" {
+			t.Errorf("a refused file left the control at %q", v)
+		}
 	}
 }

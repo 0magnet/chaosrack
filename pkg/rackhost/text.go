@@ -1,6 +1,8 @@
 package rackhost
 
 import (
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -38,12 +40,12 @@ func (r *Rack) addControl(c racktui.Control) {
 }
 
 // textSet acts on a text control just typed. Called with r.mu held.
-func (r *Rack) textSet(id, v string) error {
+func (r *Rack) textSet(id, v string) {
 	switch {
 	case strings.HasPrefix(id, "custom-eq-"):
 		i, err := strconv.Atoi(strings.TrimPrefix(id, "custom-eq-"))
 		if err != nil {
-			return nil
+			return
 		}
 		r.custom.SetEquation(i, v)
 		r.custom.Compile()
@@ -51,18 +53,11 @@ func (r *Rack) textSet(id, v string) error {
 		r.refigure.Store(true)
 	case id == stlPath:
 		if v == "" {
-			return nil
-		}
-		data, err := os.ReadFile(v) //nolint:gosec // a file the person at the panel named
-		if err != nil {
-			return err
-		}
-		w, err := attractor.STLFileWire(data)
-		if err != nil {
-			return err
+			return
 		}
 		name := strings.TrimSuffix(strings.TrimSuffix(filepath.Base(v), ".stl"), ".STL")
-		r.stl.wire, r.stl.label, r.stl.built = w, name, ""
+		r.stl.wire, r.stl.label, r.stl.built = r.stl.read, name, ""
+		r.stl.read = attractor.STLWire{}
 		// The picker back on the file, so it is what is shown.
 		if i, ok := r.byID["stlfile-builtin"]; ok && r.ctls[i].Value != "" {
 			r.ctls[i].Value = ""
@@ -70,7 +65,57 @@ func (r *Rack) textSet(id, v string) error {
 		}
 		r.refigure.Store(true)
 	}
-	return nil
+}
+
+// stlFileMax is the largest STL file read: five million triangles, and the
+// model draws some twenty thousand of them.
+const stlFileMax = 256 << 20
+
+// stlFileRead reads and parses the STL file at path. Only a regular file is
+// opened: a pipe or a device can hold a read for good.
+func stlFileRead(path string) (attractor.STLWire, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return attractor.STLWire{}, err
+	}
+	if !info.Mode().IsRegular() {
+		return attractor.STLWire{}, fmt.Errorf("%s is not a regular file", path)
+	}
+	f, err := os.Open(path) //nolint:gosec // a file the person at the panel named
+	if err != nil {
+		return attractor.STLWire{}, err
+	}
+	defer f.Close() //nolint:errcheck // only read
+	data, err := io.ReadAll(io.LimitReader(f, stlFileMax+1))
+	if err != nil {
+		return attractor.STLWire{}, err
+	}
+	if len(data) > stlFileMax {
+		return attractor.STLWire{}, fmt.Errorf("%s is larger than %d MB", path, stlFileMax>>20)
+	}
+	return attractor.STLFileWire(data)
+}
+
+// stlFileSet is Set for stlPath: the file is read with no lock held, so the
+// rack goes on meanwhile, and a file refused leaves the control as it was.
+func (r *Rack) stlFileSet(path string) error {
+	r.mu.Lock()
+	same := path == r.value(stlPath)
+	r.mu.Unlock()
+	if same {
+		return nil
+	}
+	var w attractor.STLWire
+	if path != "" {
+		var err error
+		if w, err = stlFileRead(path); err != nil {
+			return fmt.Errorf("%s: %w", stlPath, err)
+		}
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.stl.read = w
+	return r.set(stlPath, path)
 }
 
 // customControls gives each constant the equations name a knob, as the
