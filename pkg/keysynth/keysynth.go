@@ -12,6 +12,7 @@ type Params struct {
 	FM, Rato, Indx, Idec                   float64 // FM
 	Wave                                   float64 // WAVE level
 	Shape                                  string  // WAVE shape: an OscillatorNode type, "organ" or "noise"
+	Wav2, Det2                             float64 // the second oscillator's level, and its detune in cents
 	Nse, Tone, Ndec                        float64 // NOISE
 	Brgt, Dark, Fdec, Reso                 float64 // FILTER
 	Atk, Dec, Ktrk, Sus, Rel               float64 // AMP
@@ -19,6 +20,9 @@ type Params struct {
 	// and Phas the stack mode's phase, in degrees.
 	Restrike string
 	Phas     float64
+	LFO      LFO
+	Room     Room
+	Arp      Arp
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -49,6 +53,10 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Idec
 	case "syn-wave":
 		return &p.Wave
+	case "syn-wav2":
+		return &p.Wav2
+	case "syn-det2":
+		return &p.Det2
 	case "syn-nse":
 		return &p.Nse
 	case "syn-tone":
@@ -75,9 +83,40 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Rel
 	case "syn-phas":
 		return &p.Phas
+	case "syn-lfor":
+		return &p.LFO.Rate
+	case "syn-lfod":
+		return &p.LFO.Depth
+	case "syn-echo":
+		return &p.Room.Echo
+	case "syn-etim":
+		return &p.Room.Time
+	case "syn-efbk":
+		return &p.Room.Feedback
+	case "syn-verb":
+		return &p.Room.Verb
+	case "syn-vsiz":
+		return &p.Room.Size
 	}
 	return nil
 }
+
+// WaveOsc is one oscillator of the wave layer: its pitch, and its peak, 0
+// when it is off.
+type WaveOsc struct{ Hz, Peak float64 }
+
+// Waves is the wave layer of a note at hz: the first oscillator, and the
+// second Det2 cents from it.
+func (p *Params) Waves(hz float64) [2]WaveOsc {
+	full := 0.8
+	if p.Shape == "noise" {
+		full *= 0.6
+	}
+	return [2]WaveOsc{{hz, p.Wave * full}, {hz * CentsRatio(p.Det2), p.Wav2 * full}}
+}
+
+// CentsRatio is how much higher a pitch is for cents, 1200 to the octave.
+func CentsRatio(cents float64) float64 { return math.Pow(2, cents/1200) }
 
 // Hz is midi note's pitch, A4 at 440.
 func Hz(midi int) float64 { return 440 * math.Pow(2, float64(midi-69)/12) }

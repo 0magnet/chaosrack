@@ -112,7 +112,14 @@ func ReleaseValue(level, relAt, tau, t float64) float64 {
 	return level * math.Exp(-(t-relAt)/tau)
 }
 
-// PresetSets reports whether a preset sets the knob id: every knob of the
-// engine but PHAS, which, like RSTK, is how the keys are played rather than
-// the instrument, and stays as it is when the instrument changes.
-func PresetSets(id string) bool { return id != "syn-phas" }
+// PresetSets reports whether a built-in preset sets the knob id: every knob
+// of the engine but PHAS, which, like RSTK, is how the keys are played
+// rather than the instrument, and the echo and the reverb, which are the
+// room it is played in. Those stay as they are when the instrument changes.
+func PresetSets(id string) bool {
+	switch id {
+	case "syn-phas", "syn-echo", "syn-etim", "syn-efbk", "syn-verb", "syn-vsiz":
+		return false
+	}
+	return true
+}
