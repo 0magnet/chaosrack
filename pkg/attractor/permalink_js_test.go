@@ -97,3 +97,19 @@ func TestAnOldLinksKeysAreReadAsTheyAreSpelledNow(t *testing.T) {
 		}
 	}
 }
+
+// A route's key in a link reads back as the parameter it was written for,
+// for every model: the graphic artist's parameters are not named for their
+// model, and their routes were lost on loading.
+func TestModRouteKeysReadBack(t *testing.T) {
+	was := run.selectedMode
+	defer func() { run.selectedMode = was }()
+	for mode := range attractorParams {
+		run.selectedMode = mode
+		for _, p := range modParams(mode) {
+			if got := modRouteParamID(mode, paramKey(p.ID)); got != p.ID {
+				t.Errorf("%s: %s is read back as %s", mode, p.ID, got)
+			}
+		}
+	}
+}

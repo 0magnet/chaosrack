@@ -394,6 +394,18 @@ func writePose(b *strings.Builder) {
 
 }
 
+// modRouteParamID is the parameter of mode that link key k is for: the
+// model's own by the key without its prefix, or by its whole id where the
+// model's parameters are not named for it (the graphic artist's ga-).
+func modRouteParamID(mode, k string) string {
+	for _, p := range modParams(mode) {
+		if p.ID == k {
+			return k
+		}
+	}
+	return mode + "-" + k
+}
+
 // writeRoutes appends the modulation routes: each parameter's, the set of
 // controls pinned to view A, and the view knobs'.
 func writeRoutes(b *strings.Builder) {
@@ -738,7 +750,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			}
 		case strings.HasPrefix(key, "m."):
 			if m, ok := parseModRoute(val); ok {
-				pmod.params[run.selectedMode+"-"+strings.TrimPrefix(key, "m.")] = m
+				pmod.params[modRouteParamID(run.selectedMode, strings.TrimPrefix(key, "m."))] = m
 			}
 		default:
 			if key == "rx" || key == "ry" || key == "rz" {
