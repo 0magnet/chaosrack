@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -252,5 +253,25 @@ func TestSweptKnobsAreMarked(t *testing.T) {
 	set(t, r, "view-n", "2", r.selector, "globe")
 	if m := marks(); len(m) != 0 {
 		t.Errorf("a new model starts its sweeps at none, but the marks stay: %v", m)
+	}
+}
+
+// A start sweep's cells begin apart under either integrator, and stay apart
+// when the integrator is turned while they run.
+func TestStartSweepCellsBeginApartUnderEuler(t *testing.T) {
+	defer dynamics.SetIntegrator(dynamics.RK4Integrator)
+	var gv gridView
+	g := gridSet{n: 4, cols: 4, across: attractor.SweepStart, hi: 1}
+	g.sweep = attractor.GridSweep{Model: "lorenz", Across: attractor.SweepStart, Hi: 1}
+	for _, in := range []dynamics.Integrator{dynamics.EulerIntegrator, dynamics.RK4Integrator} {
+		dynamics.SetIntegrator(in)
+		var f []attractor.Figure
+		for range 40 {
+			f = gv.startFigures("lorenz", g, false, 2000, 0, false)
+		}
+		first, last := f[0].Points, f[3].Points
+		if slices.Equal(first, last) {
+			t.Errorf("integrator %v: the last cell runs the first's trajectory", in)
+		}
 	}
 }

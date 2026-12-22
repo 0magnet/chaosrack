@@ -437,10 +437,7 @@ func (gv *gridView) startFigures(key string, g gridSet, paused bool, run int, sp
 		// and not when each began.
 		gv.eps, gv.starts = eps, make([]trail, g.n)
 		for i := range gv.starts {
-			t := &gv.starts[i]
-			t.key = key
-			t.seed()
-			t.x += eps[i]
+			gv.starts[i].off = eps[i]
 		}
 	}
 	out := make([]attractor.Figure, g.n)

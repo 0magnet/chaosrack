@@ -16,6 +16,7 @@ type trail struct {
 	key     string
 	intg    dynamics.Integrator // the one the run was started under
 	x, y, z float64
+	off     float64 // how far along x from the model's start this one begins
 	pts     [][3]float64
 	pace    attractor.TrailPace
 	// exact runs on by every point a frame stands for, as a render must to
@@ -114,7 +115,7 @@ func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) 
 
 func (t *trail) seed() {
 	ic := dynamics.InitCondFor(t.key)
-	t.x, t.y, t.z = float64(ic[0]), float64(ic[1]), float64(ic[2])
+	t.x, t.y, t.z = float64(ic[0])+t.off, float64(ic[1]), float64(ic[2])
 }
 
 // gone is the page's test for a flow that has left: not a number, or past
