@@ -93,9 +93,9 @@ func (b *Bus) recordKeep(l, r []float32, n int) {
 		return
 	}
 	if !rc.started {
-		// The newest sample drained is the one the frame shows, or the
+		// The newest sample drained is the last made (pacedMade), or the
 		// newest heard when a clock of the mix's own runs ahead of it.
-		rc.start = b.pace.target + int64(b.hist.back) - int64(n)
+		rc.start = b.pace.made + int64(b.hist.back) - int64(n)
 		rc.started = true
 	}
 	var sl, sr []float32

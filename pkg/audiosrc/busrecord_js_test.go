@@ -56,3 +56,24 @@ func TestTheModSendIsKept(t *testing.T) {
 		t.Error("the bus kept on after the stop")
 	}
 }
+
+// A frame that takes more than one drain to make starts the recording at its
+// first sample, not at the start of the last block.
+func TestARecordingStartsAtItsFirstSample(t *testing.T) {
+	b := mixed(OscX, WaveSine, 1, 0)
+	b.PaceTo(4800)
+	b.RecordStart(BusPointRack)
+	b.PaceTo(14800)
+	l, r := make([]float32, 4096), make([]float32, 4096)
+	made := 0
+	for n := 1; n > 0; made += n {
+		n = b.DrainStereo(l, r)
+	}
+	kl, _, start, _ := b.RecordStop()
+	if len(kl) != made || made != 10000 {
+		t.Fatalf("kept %d of %d samples, want 10000", len(kl), made)
+	}
+	if start != 4800 {
+		t.Errorf("the first sample kept is at %d, want 4800", start)
+	}
+}
