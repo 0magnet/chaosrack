@@ -89,7 +89,9 @@ func (r Reader) session(ctx context.Context, heard func(Chat)) error {
 	if err != nil {
 		return err
 	}
-	defer ws.Close()                                          //nolint:errcheck // on the way out
+	defer ws.Close()                    //nolint:errcheck // on the way out
+	ctx, end := context.WithCancel(ctx) // ends the pings with the session
+	defer end()
 	stop := context.AfterFunc(ctx, func() { _ = ws.Close() }) //nolint:errcheck // to end the read
 	defer stop()
 

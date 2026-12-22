@@ -3,6 +3,7 @@ package twitchchat
 import (
 	"context"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -155,4 +156,26 @@ func TestReaderConnectsAgainAfterADrop(t *testing.T) {
 			t.Fatalf("heard %d sessions, want 2", n)
 		}
 	}
+}
+
+// Each dropped connection takes its pings with it, so a reader that has
+// connected again all day holds one goroutine for them and not hundreds.
+func TestADroppedSessionLeavesNoGoroutine(t *testing.T) {
+	f := &fakeTwitch{}
+	srv := httptest.NewServer(f.serve(nil, true))
+	defer srv.Close()
+	r := Reader{Channel: "chan", URL: "ws" + strings.TrimPrefix(srv.URL, "http")}
+	before := runtime.NumGoroutine()
+	for range 10 {
+		if err := r.session(t.Context(), func(Chat) {}); err == nil {
+			t.Fatal("a session the server closed ended with no error")
+		}
+	}
+	left := 0
+	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+		if left = runtime.NumGoroutine() - before; left < 5 {
+			return
+		}
+	}
+	t.Errorf("%d goroutines more after 10 dropped sessions", left)
 }
