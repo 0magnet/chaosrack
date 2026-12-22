@@ -288,3 +288,23 @@ func kickOnsets() *File {
 func kickOnsetTimes() []float64 {
 	return []float64{0, 0.5, 1, 1.5, 2, 2.6, 3.2, 3.8}
 }
+
+// A note of no length ends where it starts, and the notes of its key after it
+// keep their own ends; a note struck again where the last one ends still does.
+func TestANoteOfNoLengthEndsAtOnce(t *testing.T) {
+	on := func(tick int64) Event { return Event{Tick: tick, Kind: NoteOn, Data1: 60, Data2: 100} }
+	off := func(tick int64) Event { return Event{Tick: tick, Kind: NoteOff, Data1: 60} }
+	f := &File{Division: Division{TicksPerQuarter: 480}, Tracks: []Track{{Events: []Event{
+		on(0), off(0), on(480), on(960), off(960), off(1440), on(9600), off(10080),
+	}}}}
+	want := [][2]float64{{0, 0}, {0.5, 0.5}, {1, 0.5}, {10, 0.5}}
+	notes := f.Song().Notes
+	if len(notes) != len(want) {
+		t.Fatalf("%d notes, want %d", len(notes), len(want))
+	}
+	for i, n := range notes {
+		if n.Start != want[i][0] || n.Dur != want[i][1] {
+			t.Errorf("note %d is %g s at %g s, want %g at %g", i, n.Dur, n.Start, want[i][1], want[i][0])
+		}
+	}
+}

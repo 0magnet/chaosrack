@@ -109,6 +109,7 @@ const sustainPedal = 64
 type timed struct {
 	sec   float64
 	track int
+	first bool // sorts before the rest of its instant
 	e     Event
 }
 
@@ -121,8 +122,9 @@ func (f *File) Song() Song {
 	clk := f.Clock()
 	var all []timed
 	for ti, t := range f.Tracks {
-		for _, e := range t.Events {
-			all = append(all, timed{sec: clk.Seconds(e.Tick), track: ti, e: e})
+		first := offsFirst(t.Events)
+		for i, e := range t.Events {
+			all = append(all, timed{sec: clk.Seconds(e.Tick), track: ti, first: first[i], e: e})
 		}
 	}
 	sort.SliceStable(all, func(i, j int) bool {
@@ -131,7 +133,7 @@ func (f *File) Song() Song {
 		}
 		// At one instant, offs before ons, so a repeated note is struck
 		// again rather than cut by its own end.
-		return offFirst(all[i].e) && !offFirst(all[j].e)
+		return all[i].first && !all[j].first
 	})
 
 	var s Song
@@ -195,8 +197,25 @@ func (f *File) Song() Song {
 	return s
 }
 
-// offFirst reports whether e ends a note: it sorts before the starts at
-// one instant.
-func offFirst(e Event) bool {
-	return e.Kind == NoteOff || e.Kind == NoteOn && e.Data2 == 0
+// offsFirst reports which of a track's events sort before the starts at
+// their instant: the note-offs, except one that ends a note struck at its
+// own tick, which stays behind that note's start.
+func offsFirst(events []Event) []bool {
+	type key struct{ ch, note uint8 }
+	first := make([]bool, len(events))
+	open := map[key][]int64{} // sounding notes' ticks, oldest first
+	for i, e := range events {
+		k := key{e.Channel, e.Data1}
+		switch {
+		case e.Kind == NoteOn && e.Data2 > 0:
+			open[k] = append(open[k], e.Tick)
+		case e.Kind == NoteOff || e.Kind == NoteOn:
+			q := open[k]
+			first[i] = len(q) == 0 || q[0] < e.Tick
+			if len(q) > 0 {
+				open[k] = q[1:]
+			}
+		}
+	}
+	return first
 }
