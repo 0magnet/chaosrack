@@ -151,7 +151,8 @@ func modelEntry(m attractor.CatalogModel) string {
 	// where it is served from, and href the page it opens.
 	type shot struct{ head, alt, path, src, href string }
 	still := filepath.Join(*modelImgDir, m.Key+".jpg")
-	page := appLink(m.Key, "")
+	picture, _ := rackPortraitOf(m.Key)
+	page := appLink(m.Key, picture.link)
 	shots := []shot{
 		{mdEscape(m.Label), mdEscape(m.Label), still, still, page},
 		{"animated", mdEscape(m.Label) + ", animated", still, *siteBase + "/" + filepath.ToSlash(filepath.Join(*modelImgDir, m.Key+".gif")), page},
@@ -161,7 +162,7 @@ func modelEntry(m attractor.CatalogModel) string {
 	// same walk in two dimensions and in three are different figures.
 	for _, v := range modelVariants[m.Key] {
 		p := filepath.Join(*modelImgDir, m.Key+"-"+v.suffix+".jpg")
-		shots = append(shots, shot{v.head, mdEscape(m.Label) + " — " + v.head, p, p, appLink(m.Key, v.set)})
+		shots = append(shots, shot{v.head, mdEscape(m.Label) + " — " + v.head, p, p, appLink(m.Key, v.link)})
 	}
 	// The model's bank as it stands for THIS model, over the figures and the
 	// full width of the page: a twelve-column bank in a third of a table row
@@ -187,9 +188,15 @@ func modelEntry(m attractor.CatalogModel) string {
 			strings.Join(heads, " | "), strings.Join(seps, " | "), strings.Join(cells, " | "))
 	}
 
+	if strings.Contains(picture.link, "&midi=") {
+		b.WriteString("The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.\n\n")
+	} else if picture.sound != nil {
+		b.WriteString("The pictures are of a test sound. The page shows whatever it hears.\n\n")
+	}
+
 	prose, equations := splitDescription(m.Description)
 	if prose != "" {
-		b.WriteString(prose + "\n")
+		b.WriteString(equationsFenced(prose) + "\n")
 	}
 	if equations != "" {
 		fmt.Fprintf(&b, "\n```\n%s\n```\n", equations)
@@ -364,12 +371,20 @@ func controlsList(cs []panelControl) string {
 	}
 	var b strings.Builder
 	b.WriteString("\n<details><summary>Controls</summary>\n\n")
+	told := map[string]bool{}
 	for _, c := range cs {
-		name := strings.TrimSpace(c.Label)
-		if name == "" {
-			name = "—"
+		name, text := controlText(c)
+		// A position of a bank with nothing on it for this model, and the
+		// same cell told once already.
+		if text == "" && len(c.Positions) == 0 || told[name+text] || strings.HasPrefix(text, "Unassigned") || strings.Contains(text, "this model has no parameter at this position") {
+			continue
 		}
-		fmt.Fprintf(&b, "- **%s** — %s\n", mdEscape(name), tableText(c.Title))
+		told[name+text] = true
+		if text == "" {
+			fmt.Fprintf(&b, "- **%s**\n", mdEscape(name))
+		} else {
+			fmt.Fprintf(&b, "- **%s** — %s\n", mdEscape(name), tableText(text))
+		}
 		// A position that only names itself goes on one line with the others
 		// like it; one with something to say gets a line of its own. A
 		// continuous knob's printed ends ("the lowest this knob goes") are
@@ -527,29 +542,6 @@ func fileExists(p string) bool {
 	return err == nil && !st.IsDir()
 }
 
-// modelVariants are the extra faces a model has that one still cannot show
-// alongside the first. The suffix names the image file; the head names the
-// column.
-//
-// The turtle is why this exists: the same integer sequence walked in two
-// dimensions and in three are not the same figure, and showing only the 3-D
-// one hides half of what the mode does.
-//
-// set is what the variant's link adds to the model's, as the page writes it
-// (the controls portraits.go sets for the shot).
-var modelVariants = map[string][]struct{ suffix, head, set string }{
-	"turtle":       {{"2d", "in 2-D (mod 30, closed)", "p.dim=2&p.mod=30"}},
-	"lorenz":       {{"swarm", "as a swarm (POINTS S)", "sw=1"}},
-	"hopalong":     {{"density", "density (POINTS D)", "dn=1"}},
-	"clifford":     {{"density", "density (POINTS D)", "dn=1"}},
-	"dejong":       {{"density", "density (POINTS D)", "dn=1"}},
-	"chestahedron": {{"sphere-top", "inside its sphere, from above", chestSphereTop}},
-	"polyhedron":   {{"2d", "dim 2: the pentagon, kis −0.43: a pentagram", dimTwoLink("p.p=5&p.kis=-0.43")}},
-	"globe":        {{"2d", "dim 2: the circle", dimTwoLink("")}},
-	"torus":        {{"2d", "dim 2: the annulus, 6 stacks", dimTwoLink("p.stacks=6&p.slices=6")}},
-	"nestedcube":   {{"2d", "dim 2: the squares", dimTwoLink("")}},
-}
-
 // appLink is the page showing model key, with set (link fields joined by
 // '&') added when the link is for a particular setting of it.
 func appLink(key, set string) string {
@@ -579,4 +571,38 @@ func tableText(s string) string {
 		out += "<br><br>" + strings.Join(lines, "<br>")
 	}
 	return out
+}
+
+// controlText is a cell's name and what it does: its tooltip without the
+// cell's address, and for a readout, whose own text is whatever its digits
+// stood at, the name its tooltip gives it.
+func controlText(c panelControl) (name, text string) {
+	name = strings.Join(strings.Fields(c.Label), " ")
+	text = positionText(c.Title)
+	if strings.Trim(text, "0123456789.abcdefghijklmnopqrstuvwxyz") == "" && strings.Count(text, ".") >= 2 {
+		text = "" // an address and nothing else
+	}
+	if p := strings.SplitN(text, " / ", 4); len(p) == 4 && p[2] == "LED readout" {
+		return p[1], p[3]
+	}
+	letters := strings.IndexFunc(name, unicode.IsLetter) >= 0
+	if head, rest, ok := strings.Cut(text, " — "); ok && (!letters || strings.ContainsAny(name, "0123456789") || strings.HasSuffix(name, "--")) && len(head) < 40 {
+		return head, rest
+	}
+	if !letters {
+		name = "—"
+	}
+	return name, text
+}
+
+// equationsFenced is prose with a paragraph of it that is equations set as
+// code.
+func equationsFenced(prose string) string {
+	paras := strings.Split(prose, "\n\n")
+	for i, p := range paras {
+		if looksLikeEquations(p) && strings.Contains(p, "\n") && !strings.Contains(p, ". ") {
+			paras[i] = "```\n" + p + "\n```"
+		}
+	}
+	return strings.Join(paras, "\n\n")
 }

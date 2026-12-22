@@ -1,0 +1,81 @@
+package uitool
+
+import (
+	"image"
+	"image/color"
+	"path/filepath"
+	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
+
+// TestPicturesOfModels holds every picture of a model in the repository to
+// what pictureFault asks: there, not black, not almost empty, not small and
+// not cut off.
+func TestPicturesOfModels(t *testing.T) {
+	dir := filepath.Join("..", "..", "docs", "img", "model")
+	for _, key := range attractor.CatalogKeys() {
+		names := []string{key}
+		for _, v := range modelVariants[key] {
+			names = append(names, key+"-"+v.suffix)
+		}
+		for _, name := range names {
+			img, err := pictureRead(filepath.Join(dir, name+".jpg"))
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+				continue
+			}
+			if err := pictureFault(img, fullFrame[key]); err != nil {
+				t.Errorf("%s.jpg is %v", name, err)
+			}
+		}
+	}
+}
+
+// TestLoopsShowTheModel asks that a figure which does not move by itself, a
+// curve or a wireframe, has a loop in rackPortraits that moves it, or is
+// named as one that only turns.
+func TestLoopsShowTheModel(t *testing.T) {
+	for _, key := range attractor.CatalogKeys() {
+		f, ok := attractor.StaticFigure(key, 2)
+		if !ok || f.Kind == attractor.FigurePoints || key == "sprottmorph" {
+			continue // a flow or a map is drawn as it runs
+		}
+		p, own := rackPortraitOf(key)
+		if turnOnly[key] == "" && (!own || p.move == nil && !movesItself[key]) {
+			t.Errorf("%s: its loop would only turn the figure", key)
+		}
+	}
+}
+
+// movesItself are the static figures the rack animates without a knob turned.
+var movesItself = map[string]bool{"turtle": true, "graphicartist": true}
+
+func TestPictureFault(t *testing.T) {
+	disc := func(r int) *image.RGBA {
+		img := image.NewRGBA(image.Rect(0, 0, 100, 100))
+		for y := range 100 {
+			for x := range 100 {
+				if (x-50)*(x-50)+(y-50)*(y-50) <= r*r {
+					img.SetRGBA(x, y, color.RGBA{200, 80, 20, 255})
+				}
+			}
+		}
+		return img
+	}
+	for _, c := range []struct {
+		name string
+		r    int
+		good bool
+	}{{"black", -1, false}, {"small", 20, false}, {"good", 42, true}, {"cut off", 60, false}} {
+		if err := pictureFault(disc(c.r), false); (err == nil) != c.good {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+	if err := loopFault([]*image.RGBA{disc(40), disc(40), disc(40)}); err == nil {
+		t.Error("a loop whose frames are all the same passed")
+	}
+	if err := loopFault([]*image.RGBA{disc(30), disc(35), disc(40)}); err != nil {
+		t.Error(err)
+	}
+}

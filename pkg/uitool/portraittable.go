@@ -1,0 +1,392 @@
+package uitool
+
+import (
+	"encoding/base64"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+
+	"github.com/0magnet/chaosrack/pkg/smf"
+)
+
+// rackPortrait is how a model that does not show itself at its defaults is
+// pictured: the rack plays it off the clock (rackhost.Offline), opened from
+// a link, and the README's pictures of it open the same link.
+type rackPortrait struct {
+	// link is the link's fields after the model. It may carry notes for the
+	// Player (midi=), which the capture plays from the loop's first frame.
+	link string
+	// move turns knobs over the loop, s going 0 to 1.
+	move func(s float64) [][2]string
+	// sound makes what the capture hears, t in seconds from the loop's start.
+	sound func() func(t float64) (l, r float64)
+	// turn is how far the pose turns over the loop, in radians: whole turns,
+	// or with rock a swing out and back.
+	turn [3]float64
+	rock bool
+	// free leaves the pose to the rack.
+	free bool
+	// warm is how long it runs before the loop, seconds how long the loop is
+	// and still when in it the still is taken.
+	warm, seconds, still float64
+	// aspect is the picture's width over its height, 1 when 0.
+	aspect float64
+	// whole keeps the whole frame, for a display that fills it. The others
+	// are framed to what is drawn.
+	whole bool
+	// loopPx is the loop's width, -pgif-px when 0.
+	loopPx int
+	// caption is a line under the loop's picture.
+	caption func(t float64) string
+	// typed is what is typed into a shell, and when.
+	typed []typedText
+	// realTime draws no faster than the clock, for programs that run on it.
+	realTime bool
+	// gpu draws shaders, which needs the gio build.
+	gpu bool
+	// figureLoop leaves the loop to chaosrack render, whose loops of the
+	// flows are good: only the still is the rack's.
+	figureLoop bool
+	// stillOnly makes no loop.
+	stillOnly bool
+}
+
+// knobs is a control and value list from pairs of an id and a number.
+func knobs(kv ...any) [][2]string {
+	out := make([][2]string, 0, len(kv)/2)
+	for i := 0; i+1 < len(kv); i += 2 {
+		out = append(out, [2]string{kv[i].(string), fmt.Sprint(kv[i+1])})
+	}
+	return out
+}
+
+// swing goes from a to b and back over the loop, still at both.
+func swing(a, b, s float64) float64 { return a + (b-a)*(1-math.Cos(2*math.Pi*s))/2 }
+
+// swingKnob is a move that swings one knob from a to b and back.
+func swingKnob(id string, a, b float64) func(float64) [][2]string {
+	return func(s float64) [][2]string {
+		return [][2]string{{id, strconv.FormatFloat(swing(a, b, s), 'f', 4, 64)}}
+	}
+}
+
+// chord is some keys held together and what to call them.
+type chord struct {
+	name string
+	vel  int
+	keys []int
+}
+
+// chordsMIDI is chords one after another, each held secs seconds, as the
+// file a link carries.
+func chordsMIDI(chords []chord, secs float64) string {
+	const perSecond = 960 // 480 ticks a quarter at 120 a minute
+	var ev []smf.Event
+	on := func(at float64, k smf.Kind, key, vel int) {
+		ev = append(ev, smf.Event{Tick: int64(at * perSecond), Kind: k, Data1: uint8(key), Data2: uint8(vel)}) //nolint:gosec // keys and velocities are under 128
+	}
+	for i, c := range chords {
+		for _, k := range c.keys {
+			on(float64(i)*secs, smf.NoteOn, k, c.vel)
+		}
+		for _, k := range c.keys {
+			on(float64(i+1)*secs-0.02, smf.NoteOff, k, 0)
+		}
+	}
+	f := smf.File{Division: smf.Division{TicksPerQuarter: 480}, Tracks: []smf.Track{{Events: ev}}}
+	return base64.RawURLEncoding.EncodeToString(f.Encode())
+}
+
+// chordNames captions a loop with the chord that is sounding.
+func chordNames(chords []chord, secs float64) func(float64) string {
+	return func(t float64) string { return chords[min(int(t/secs), len(chords)-1)].name }
+}
+
+// typedText is text typed at at seconds.
+type typedText struct {
+	at   float64
+	text string
+}
+
+// keysHeard puts the Keys, and nothing else, on the rack's signal.
+const keysHeard = "&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky"
+
+// harmonies are the chords the Takens loop plays, on A3.
+var harmonies = []chord{
+	{"A - one note, one ring", 110, []int{57}},
+	{"A E - a fifth, 3:2", 80, []int{57, 64}},
+	{"A C# E - major", 64, []int{57, 61, 64}},
+	{"A C E - minor", 64, []int{57, 60, 64}},
+	{"A C# E G - seventh", 54, []int{57, 61, 64, 67}},
+}
+
+// polarChords are the chords the Polar loop plays, two notes each.
+var polarChords = []chord{
+	{"A E - a fifth", 80, []int{57, 64}},
+	{"A D - a fourth", 80, []int{57, 62}},
+	{"A C# - a major third", 80, []int{57, 61}},
+	{"A C - a minor third", 80, []int{57, 60}},
+}
+
+// stereoNotes are what the right channel of the Stereo loop plays against
+// the left one's A.
+var stereoNotes = []chord{
+	{"left A, right E - a fifth", 0, []int{52}},
+	{"left A, right D - a fourth", 0, []int{50}},
+	{"left A, right C# - a third", 0, []int{49}},
+}
+
+// The loops of the played embeddings begin a moment into the first chord.
+const (
+	chordLead    = 0.5
+	chordSeconds = 2.5
+)
+
+// played is link with chords for the Player in it.
+func played(link string, chords []chord, secs float64) string {
+	return link + "&midi=" + chordsMIDI(chords, secs)
+}
+
+var wholeTurn = [3]float64{0, 2 * math.Pi, 0}
+
+// rackPortraits are the models pictured by the rack, by key.
+var rackPortraits = map[string]rackPortrait{
+	// Embeddings of sound.
+	"takens": {
+		link: played("p.tau=55&p.win=70&p.smooth=1&p.gain=25&z=70&lw=3&gs=0&gc=4&rot=20,-45,0"+keysHeard, harmonies, chordSeconds),
+		turn: [3]float64{0.25, 0.6, 0}, rock: true, warm: chordLead, seconds: 12, still: 6.5, loopPx: 360,
+		caption: chordNames(harmonies, chordSeconds),
+	},
+	"stereo": {
+		link: "g1w=0&g2w=0&g1f=45&g2f=52&p.win=100&z=25&lw=2&gs=3&gc=4&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2&rot=20,30,0",
+		move: func(s float64) [][2]string { return knobs("gen-y-freq", stereoNotes[min(int(s*3), 2)].keys[0]) },
+		turn: wholeTurn, warm: 1, seconds: 12, still: 1.5, loopPx: 320,
+		caption: func(t float64) string { return stereoNotes[min(int((t-1)/4), 2)].name },
+	},
+	"polar": {
+		link: played("p.map=3&p.win=200&p.drive=0.5&lw=2&gs=3&gc=4&rot=20,30,0"+keysHeard, polarChords, chordSeconds),
+		turn: wholeTurn, warm: chordLead, seconds: 9.5, still: 1.2, loopPx: 360,
+		caption: chordNames(polarChords, chordSeconds),
+	},
+	"xy": {link: "lw=2&p.gain=1.5", sound: figureSound, warm: 1, seconds: 8, still: 3},
+	// Analyzers.
+	"rta":         {sound: bandSound, warm: 2, seconds: 6, still: 3.1, aspect: 1.6, whole: true, loopPx: 360},
+	"xfer":        {sound: roomSound, warm: 3, seconds: 5, still: 4, aspect: 1.6, whole: true, loopPx: 360},
+	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},
+	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
+	// Scope figures and games.
+	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
+		move: func(s float64) [][2]string {
+			r := [][3]int{{3, 2, 5}, {1, 2, 3}, {2, 3, 4}, {4, 5, 6}, {5, 4, 7}, {3, 4, 5}}[min(int(s*6), 5)]
+			return knobs("lissajou-a", r[0], "lissajou-b", r[1], "lissajou-c", r[2])
+		}},
+	"graphicartist": {link: "lw=2&gs=3&gc=4&rot=0,0,0", seconds: 6},
+	"pong":          {link: "lw=6&gs=0&gc=4&rot=0,0,0&p.speed=2", seconds: 8, still: 2, aspect: 1.5},
+	"scopetext": {link: "lw=5&gs=0&gc=4&rot=0,0,0", seconds: 6, still: 5.9, aspect: 2.4, loopPx: 400,
+		move: func(s float64) [][2]string { return knobs("stext-harm", 1+int(63*s*s)) }},
+	"scopeclock":  {link: "lw=4&gs=3&gc=4&rot=0,0,0", seconds: 10, still: 8},
+	"bounceball":  {link: "lw=2&gs=3&gc=4&rot=0,0,0&tr=2000", seconds: 6, still: 4, aspect: 1.6},
+	"bifurcation": {link: "gs=1&gc=4&rot=0,0,0&lw=2", seconds: 3, still: 2.9, aspect: 1.6, warm: 0.3},
+	"poincare":    {link: "p.sect-view=2&p.sect-axis=0&gs=1&gc=4&lw=3&rot=0,0,0", warm: 0.8, seconds: 7, still: 6.9},
+	// Maps, a parameter swept.
+	// The rack draws these two whole, with no point moving, so a constant moves.
+	"hyperrossler": {link: "lw=2&gs=0&gc=4&rot=20,0,0", seconds: 6, warm: 6, turn: wholeTurn, move: swingKnob("hyperrossler-a", 0.25, 0.2)},
+	"custom":       {link: "lw=2&gs=0&gc=4&rot=20,0,0", seconds: 6, warm: 6, turn: wholeTurn, move: swingKnob("custom-sigma", 10, 6)},
+	"standardmap":  {link: "gs=1&gc=4&rot=0,0,0", seconds: 6, still: 3, move: swingKnob("standardmap-k", 0.4, 1.4)},
+	"henon":        {link: "gs=0&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("henon-b", 0.3, 0.12)},
+	"ikeda":        {link: "gs=0&gc=4&rot=0,0,0&lw=2", seconds: 6, still: 3, move: swingKnob("ikeda-u", 0.7, 0.9)},
+	"clifford":     {link: "gs=1&gc=4&rot=0,0,0&tr=60000", seconds: 6, move: swingKnob("clifford-a", -1.4, -1.8)},
+	"dejong":       {link: "gs=1&gc=4&rot=0,0,0&tr=60000", seconds: 6, move: swingKnob("dejong-c", 0.32, 0.6)},
+	"mira":         {link: "gs=1&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("mira-mu", -0.496, -0.43)},
+	"tinkerbell":   {link: "gs=1&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("tinkerbell-c", 2, 1.9)},
+	"hopalong":     {link: "gs=1&gc=4&rot=0,0,0&tr=100000", seconds: 6, move: swingKnob("hopalong-a", -30, -20)},
+	// Geometry, building itself or changing form.
+	"polyhedron": {link: "lw=3&gc=4&p.p=5&p.q=3&rot=20,30,0", turn: wholeTurn, seconds: 6,
+		move: swingKnob("polyhedron-morph", 0, 2)},
+	"chestahedron": {link: "lw=3&gc=4&rot=20,30,0", turn: wholeTurn, seconds: 6,
+		move: swingKnob("chestahedron-morph", 1, 0)},
+	"sacred": {link: "lw=2&gc=4&gs=0&rot=0,0,0", seconds: 6, still: 5.8,
+		move: func(s float64) [][2]string { return knobs("sacred-morph", math.Min(1, 0.06+s*1.2)) }},
+	"nestedcube": {link: "lw=3&gc=4&rot=20,30,0", turn: wholeTurn, seconds: 5},
+	"globe":      {link: "lw=2&gc=4&rot=30,20,0", turn: wholeTurn, seconds: 6, move: swingKnob("globe-twist", 0, 2)},
+	"torus": {link: "lw=2&gc=4&rot=50,0,0", seconds: 6,
+		move: func(s float64) [][2]string {
+			return knobs("torus-roll", fmt.Sprintf("%.2f", 2*math.Sin(2*math.Pi*s)), "torus-r", fmt.Sprintf("%.2f", swing(0.5, 1.1, s)))
+		}},
+	"magnetosphere": {link: "lw=3&gc=4&rot=20,20,0", turn: wholeTurn, seconds: 6},
+	"turtle":        {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
+	"stlfile":       {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
+	"ruttetra":      {link: "gc=4&lw=2&rot=20,30,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
+	"shader":        {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
+	// Others, and the terminals.
+	"recurrence": {sound: bandSound, warm: 3, seconds: 6, still: 3},
+	"gyroid":     {link: "gc=4&rot=23,29,0", turn: wholeTurn, seconds: 6, move: swingKnob("gyroid-morph", 0, 1)},
+	"algebraic":  {link: "gc=4&rot=23,29,0", turn: wholeTurn, seconds: 6, move: swingKnob("algebraic-level", 0, 0.5)},
+	"termanim":   {link: "rot=0,0,0&tn=flow", realTime: true, warm: 3, seconds: 6, still: 3, aspect: 1.62},
+	"terminal": {link: "rot=0,0,0", realTime: true, warm: 1.5, seconds: 8, still: 7.5, aspect: 1.5, loopPx: 360, typed: []typedText{
+		{-0.5, "ls"}, {-0.2, "\n"}, {1.4, "cat notes.txt"}, {2, "\n"}, {3, "seq 1 6 | sort -r"}, {4, "\n"}, {5, "echo three to two"}, {6, "\n"},
+	}},
+	"hostterm": {link: "rot=0,0,0", realTime: true, warm: 3, seconds: 9, still: 8.5, aspect: 1.5, loopPx: 360},
+	"desk": {link: "p.style=glass&rot=10,20,0", realTime: true, warm: 4, seconds: 6, turn: [3]float64{0.1, 0.45, 0}, rock: true, loopPx: 360, typed: []typedText{
+		{-3.4, "apps\n"}, {-2.4, "open plasma; open cube; open flow\n"},
+	}},
+}
+
+// dimFlows are the flows whose stills are too thin and dark at the README's
+// size in the figure renderer's one-pixel line and the colors their turn
+// gives them. Their loops, which carry on drawing, are left as they were.
+var dimFlows = []string{
+	"sprottjerk", "shimizumorioka", "chenlee", "rikitake", "hindmarshrose", "wangsun",
+	"rabinovich", "dequanli", "newtonleipnik", "finance", "bouali",
+}
+
+// noise is a repeatable white noise.
+func noise() func() float64 {
+	x := uint32(2463534242)
+	return func() float64 {
+		x ^= x << 13
+		x ^= x >> 17
+		x ^= x << 5
+		return float64(x)/float64(1<<31) - 1
+	}
+}
+
+// bandSound is a small band: a bass, chords with overtones that change every
+// second, and a drum on the half second.
+func bandSound() func(t float64) (l, r float64) {
+	white := noise()
+	chords := [][]float64{{110, 220, 261.63, 329.63}, {87.31, 174.61, 220, 261.63}, {130.81, 196, 261.63, 329.63}, {98, 196, 246.94, 293.66}}
+	return func(t float64) (l, r float64) {
+		t += 64
+		c := chords[int(t)%len(chords)]
+		fade := math.Exp(-1.2 * math.Mod(t, 1))
+		var s float64
+		for i, f := range c {
+			for h := 1.0; h <= 8; h++ {
+				s += 0.07 * fade / h * math.Sin(2*math.Pi*f*h*t+float64(i))
+			}
+		}
+		b := math.Mod(t, 0.5)
+		s += 0.35 * math.Exp(-14*b) * math.Sin(2*math.Pi*(50*b+3*(1-math.Exp(-30*b))))
+		n := white()
+		q := math.Mod(t+0.25, 0.5)
+		s += 0.1*n*math.Exp(-40*q) + 0.004*n
+		return s, s
+	}
+}
+
+// figureSound is a scope's: two tones whose ratio steps through the plain
+// intervals, a little out of tune so that the figure rolls.
+func figureSound() func(t float64) (l, r float64) {
+	ratios := [][2]float64{{1, 2}, {2, 3}, {3, 4}, {3, 5}}
+	return func(t float64) (l, r float64) {
+		a := ratios[int(t/2+8)%len(ratios)]
+		return 0.6 * math.Sin(2*math.Pi*60*a[0]*t), 0.6 * math.Sin(2*math.Pi*(60*a[1]+0.15)*t)
+	}
+}
+
+// portraitVariant is another face of a model, that one still cannot show
+// alongside the first: its picture, <key>-<suffix>.jpg, and the head of its
+// column in the README.
+type portraitVariant struct {
+	suffix, head string
+	rackPortrait
+}
+
+// modelVariants are the models' other faces. The turtle is why they exist:
+// the same integer sequence walked in two dimensions and in three are not
+// the same figure, and showing only the 3-D one hides half of what the mode
+// does. Its modulus matters as much. Classifying the Fibonacci walk with
+// pisano.Classify for m = 2..40 says the default 25 is one of the open ones,
+// which drift. 30 closes after two passes with a half turn, 120 terms.
+var modelVariants = map[string][]portraitVariant{
+	"turtle":       {{"2d", "in 2-D (mod 30, closed)", rackPortrait{link: "z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0", warm: 20}}},
+	"lorenz":       {{"swarm", "as a swarm (POINTS S)", rackPortrait{link: "sw=1&gc=4&rot=20,60,0", warm: 8}}},
+	"hopalong":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},
+	"clifford":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},
+	"dejong":       {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},
+	"chestahedron": {{"sphere-top", "inside its sphere, from above", rackPortrait{link: chestSphereTop}}},
+	"polyhedron":   {{"2d", "dim 2: the pentagon, kis −0.43: a pentagram", rackPortrait{link: dimTwoLink("p.p=5&p.kis=-0.43")}}},
+	"globe":        {{"2d", "dim 2: the circle", rackPortrait{link: dimTwoLink("")}}},
+	"torus":        {{"2d", "dim 2: the annulus, 6 stacks", rackPortrait{link: dimTwoLink("p.stacks=6&p.slices=6")}}},
+	"nestedcube":   {{"2d", "dim 2: the squares", rackPortrait{link: dimTwoLink("")}}},
+}
+
+// chestSphereTop is the link fields of the Chestahedron's sphere from above:
+// FORM sphere, turned 90° about X, auto-rotate off.
+const chestSphereTop = "z=41&ar=0&p.form=3&lw=3&gc=4&rot=90,0,0"
+
+// dimTwoLink is a geometry model's DIM 2 link fields, with any of its own
+// added first: the flat figure is drawn face-on and held still, because a flat
+// figure turning shows its edge half the time.
+func dimTwoLink(own string) string {
+	if own != "" {
+		own += "&"
+	}
+	return own + "p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0"
+}
+
+// turnOnly are the models whose loops only turn, having nothing of their own
+// that moves: no knob changes their form and no signal drives them.
+var turnOnly = map[string]string{
+	"nestedcube":    "two cubes and nothing else",
+	"magnetosphere": "a fixed set of field lines",
+	"stlfile":       "a solid read from a file",
+}
+
+// fullFrame are the pictures that reach the edges of the frame because what
+// they show is a whole screen.
+var fullFrame = map[string]bool{
+	"spectrogram": true, "recurrence": true, "fvf": true, "shader": true, "rta": true, "xfer": true,
+	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true,
+}
+
+// flowLinks are the flows whose loops drifted off or stayed small in the
+// figure renderer's frame, and those whose still needs a pose of its own.
+var flowLinks = map[string]string{
+	"moorespiegel": "lw=2&gs=0&gc=4&rot=20,-60,40",
+	"chua":         "lw=2&gs=0&gc=4&rot=90,0,0", "arneodo": "lw=2&gs=0&gc=4&rot=20,0,0",
+	"finance": "z=-30&lw=2&gs=1&gc=4&rot=20,0,0", "bouali": "z=-55&lw=2&gs=1&gc=4&rot=20,0,0",
+	"wangsun": "z=-30&lw=2&gs=0&gc=4&rot=90,0,0",
+}
+
+// rackPortraitOf is how the rack pictures key, and whether it does.
+func rackPortraitOf(key string) (rackPortrait, bool) {
+	if p, ok := rackPortraits[key]; ok {
+		return p, true
+	}
+	link, own := flowLinks[key]
+	dim := slices.Contains(dimFlows, key)
+	if !own && !dim {
+		return rackPortrait{}, false
+	}
+	if !own {
+		link = "lw=2&gs=1&gc=4&rot=20,0,0"
+	}
+	return rackPortrait{link: link, turn: wholeTurn, warm: 6, seconds: 6, figureLoop: dim}, true
+}
+
+// roomSound is noise on the left and on the right the same noise as a wall
+// sends it back, later and quieter, the wall coming closer and going again.
+func roomSound() func(t float64) (l, r float64) {
+	white := noise()
+	past := make([]float64, 512)
+	i := 0
+	return func(t float64) (l, r float64) {
+		n := 0.3 * white()
+		past[i%512] = n
+		far := int(swing(30, 130, math.Mod(t+5, 5)/5))
+		d, e := past[(i+512-24)%512], past[(i+512-24-far)%512]
+		i++
+		return n, 0.6*d + 0.4*e
+	}
+}
+
+// pagePictures are the models whose picture is one of the page, which the
+// portraits leave as it is, and why.
+var pagePictures = map[string]string{
+	"lattice":     "the page draws the cells' edges and faces, the native rack their points",
+	"spectrogram": "it takes minutes of music to fill, and was photographed over a song",
+	"fvf":         "as the spectrogram, of what the wobbulator makes of the song",
+}
