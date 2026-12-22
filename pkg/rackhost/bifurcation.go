@@ -19,6 +19,8 @@ type bifView struct {
 	flow  string
 	last  time.Time
 	frac  float64
+	// consts is what the constants not swept stood at when it was begun.
+	consts string
 	// env is the loudness DRIVE on audio follows, and cur the cursor's readout.
 	env envFollower
 	cur string
@@ -50,6 +52,17 @@ func (r *Rack) bifFigure(running bool) (attractor.Figure, [][3]float64) {
 	b.last = now
 	if idx >= 0 && cols > 0 {
 		p := ps[idx]
+		if at := r.constantsAt(flow, p.ID); at != b.consts {
+			// Another system's diagram, as the page's reseed starts it again,
+			// swept at the constants the scene is about to be given.
+			b.consts = at
+			b.sweep.Restart()
+			r.sound.mu.Lock()
+			for v, x := range r.flowValues() {
+				*v = x
+			}
+			r.sound.mu.Unlock()
+		}
 		// The sweep turns the constant while it integrates, and Model Out
 		// reads it on the speaker's goroutine.
 		r.sound.mu.Lock()

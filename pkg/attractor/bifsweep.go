@@ -84,6 +84,9 @@ func (b *BifSweep) Fill(flow string, pidx int, value *float32, lo, hi float32, c
 	return true
 }
 
+// Restart sweeps the diagram again from the first column.
+func (b *BifSweep) Restart() { b.sig = "" }
+
 // Started reports whether a quarter of the sweep is done, which is enough to
 // frame the diagram by.
 func (b *BifSweep) Started() bool { return b.nextCol >= bifCols/4 }

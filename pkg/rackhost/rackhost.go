@@ -1086,6 +1086,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	persist := r.value("persist-trail") == "1"
 	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
+	densConsts := r.constantsAt(key, "")
 	inLat := (r.value("lat-on") == "1" || r.value(r.selector) == "lattice") && key != "lattice"
 	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
 	refigure := r.refigure.Swap(false)
@@ -1232,7 +1233,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// POINTS S and D (cloud.go): the swarm on a flow, the density view
 		// on a map, each in the running trail's place where it applies.
 		pts, swarmed := s.cloud.swarmFigure(key, swarmOn, paused, run, speed, dt)
-		dfig, dfit, dense := s.cloud.densityFigure(key, densOn, paused, run, look.gradient)
+		dfig, dfit, dense := s.cloud.densityFigure(key, densConsts, densOn, paused, run, look.gradient)
 		switch {
 		case swarmed:
 			o.Fit = fig.Points // framed to the attractor, not to where the ball is

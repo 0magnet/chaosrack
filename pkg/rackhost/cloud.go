@@ -23,7 +23,7 @@ type cloudState struct {
 	swarm   dynamics.Swarm
 	swarmOn bool
 	dens    dynamics.Density
-	densKey string
+	densKey string // the map, and what its constants stood at (constantsAt)
 	densOn  bool
 	orbits  dynamics.Orbits
 	levels  []byte
@@ -66,9 +66,9 @@ func (c *cloudState) swarmFigure(key string, on, paused bool, run int, speed, fr
 
 // densityFigure counts this frame's iterates of the map key and returns the
 // occupied cells as points colored by their level through g, with the box's
-// corners to frame it by, or false for a model that is not a map. Called with
-// s.mu held.
-func (c *cloudState) densityFigure(key string, on, paused bool, run int, g rasterview.Gradient) (attractor.Figure, [][3]float64, bool) {
+// corners to frame it by, or false for a model that is not a map. It starts
+// again when the constants are not at what they were. Called with s.mu held.
+func (c *cloudState) densityFigure(key, consts string, on, paused bool, run int, g rasterview.Gradient) (attractor.Figure, [][3]float64, bool) {
 	if !on {
 		c.densOn = false
 		return attractor.Figure{}, nil, false
@@ -77,8 +77,8 @@ func (c *cloudState) densityFigure(key string, on, paused bool, run int, g raste
 	if !ok {
 		return attractor.Figure{}, nil, false
 	}
-	if !c.densOn || c.densKey != key {
-		c.densOn, c.densKey = true, key
+	if at := key + "|" + consts; !c.densOn || c.densKey != at {
+		c.densOn, c.densKey = true, at
 		lo, hi := dynamics.DensityBox(m, 100000)
 		c.dens.Reset(lo, hi)
 		c.orbits.Invalidate()

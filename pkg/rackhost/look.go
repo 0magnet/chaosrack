@@ -3,10 +3,12 @@ package rackhost
 import (
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/colormap"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -81,6 +83,29 @@ func (r *Rack) flowValues() map[*float32]float32 {
 		}
 	}
 	return out
+}
+
+// constantsAt is what model key's constants are turned to, all but the one
+// left out, and the integrator: what a picture gathered over many frames is
+// of. The knobs' own values, so a route moving one does not end it. Called
+// with r.mu held.
+func (r *Rack) constantsAt(key, except string) string {
+	var b strings.Builder
+	b.WriteString(key + "|" + strconv.Itoa(int(dynamics.CurrentIntegrator())))
+	for _, p := range dynamics.Constants(key) {
+		if p.ID != except {
+			b.WriteString("|" + r.value(p.ID))
+		}
+	}
+	if key == dynamics.CustomKey {
+		for i := range 4 {
+			b.WriteString("|" + r.custom.Equation(i))
+		}
+		for _, name := range r.custom.Params() {
+			b.WriteString("|" + r.value("custom-"+name))
+		}
+	}
+	return b.String()
 }
 
 // swatches are the Palette's colors as its color knobs dial them: the start,
