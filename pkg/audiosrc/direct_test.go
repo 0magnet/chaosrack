@@ -73,3 +73,17 @@ func TestRateStepKeepsTheTone(t *testing.T) {
 		}
 	}
 }
+
+// The page's first note, played before the feed has sent anything or after
+// silence alone, is read off the page from its start.
+func TestDirectFirstNoteIsThePages(t *testing.T) {
+	c := newDirectChoice()
+	if !c.step(0, 0.2, 0.01) {
+		t.Error("the first note after the page opened was left to the feed")
+	}
+	c = newDirectChoice()
+	c.step(0.2, 0, 0.01) // something else is playing
+	if c.step(0.2, 0.2, 0.01) {
+		t.Error("the first note was read off the page over a feed that was sounding")
+	}
+}

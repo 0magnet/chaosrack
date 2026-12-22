@@ -17,6 +17,10 @@ type directChoice struct {
 	loud    float64 // seconds the feed has been too loud to be the page
 }
 
+// newDirectChoice starts as if the feed had long been quiet: one that is not
+// says so with its first samples.
+func newDirectChoice() directChoice { return directChoice{feedAgo: directQuiet} }
+
 const (
 	// directFloor is the level that counts as sounding, -60 dB.
 	directFloor = 0.001

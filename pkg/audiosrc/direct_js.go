@@ -21,7 +21,7 @@ type direct struct {
 // NewDirect is feed with the page's own sound read past it. pageOpen opens
 // that, and gives nil until it can.
 func NewDirect(feed Source, pageOpen func() Source) Source {
-	return &direct{Source: feed, pageOpen: pageOpen}
+	return &direct{Source: feed, pageOpen: pageOpen, choice: newDirectChoice()}
 }
 
 // directBlock is the most samples of the page read a call, a third of a
@@ -45,6 +45,9 @@ func (d *direct) DrainStereo(l, r []float32) int {
 	n := d.Source.DrainStereo(l, r)
 	page := d.pageReady()
 	if page == nil {
+		// The feed is heard before there is a page to read, so that the page's
+		// first note is known to start in quiet.
+		d.choice.step(peakOf(l[:n], r[:n]), 0, float64(n)/float64(max(d.SampleRate(), 1)))
 		return n
 	}
 	if d.l == nil {
