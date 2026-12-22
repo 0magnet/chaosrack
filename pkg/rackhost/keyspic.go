@@ -163,6 +163,9 @@ func (r *Rack) glide(x, y float64) {
 	defer r.sound.mu.Unlock()
 	k.up(kp.mouse)
 	passing := path[:len(path)-1]
+	if k.p.Arp.On() {
+		passing = nil // the arpeggiator plays only what is held
+	}
 	for i, m := range passing {
 		k.pass(m, i*per, per)
 	}

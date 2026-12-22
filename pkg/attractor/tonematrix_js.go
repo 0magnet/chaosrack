@@ -62,6 +62,7 @@ type tonematrix struct {
 	touchAt   float64 // performance.now() of the last pad touch — a tap's
 	// synth is the pads' own voices of the Synth bay, for WAVE's synth.
 	synth voicePool
+	room  synthRoom
 }
 
 var tm = tonematrix{
@@ -418,7 +419,9 @@ func (to *tonematrix) ensureGraph() {
 		to.master = ctx.Call("createGain")
 		mixEnsure(ctx)
 		to.master.Call("connect", mixIn("tm"))
-		to.synth.master = to.master
+		to.synth.master = ctx.Call("createGain")
+		to.synth.master.Call("connect", to.master)
+		to.room.connect(to.synth.master, to.master)
 	}
 	to.ctx = ctx
 	to.updateRouting()
@@ -436,12 +439,24 @@ func (to *tonematrix) updateRouting() {
 
 // stepDur returns one grid column's duration: a sixteenth, a quarter of a
 // beat at the tempo knob's BPM, whatever the drums are counting in.
-func (to *tonematrix) stepDur() float64 {
+func (to *tonematrix) stepDur() float64 { return 60 / to.bpm() / tmPerBeat }
+
+// bpm is the tempo knob's.
+func (to *tonematrix) bpm() float64 {
 	bpm := fgFloat(dom.Doc.Call("getElementById", "tm-tempo"))
 	if bpm < 40 {
 		bpm = 120
 	}
-	return 60 / bpm / tmPerBeat
+	return bpm
+}
+
+// beat is the audio time a beat of the loop falls on, near now, and whether
+// the loop runs.
+func (to *tonematrix) beat(now float64) (at float64, running bool) {
+	if !to.on || !to.run || !to.ctx.Truthy() || to.next < now-0.5 {
+		return 0, false
+	}
+	return to.next - float64(to.step%tmPerBeat)*to.stepDur(), true
 }
 
 // swingDelay is how late sixteenth step sounds at the SWING knob.

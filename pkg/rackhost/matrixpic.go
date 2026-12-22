@@ -397,6 +397,12 @@ func (r *Rack) press(mark string) bool {
 			r.playerHalt()
 			return true
 		}
+		if len(f) > 1 && f[1] == synthPresetSaveID {
+			return r.synthPresetSave()
+		}
+		if len(f) > 1 && f[1] == synthPresetDeleteID {
+			return r.synthPresetDelete()
+		}
 		return len(f) > 1 && r.remeasure(f[1])
 	case "set":
 		// A button that is the face of several controls: each to its value.

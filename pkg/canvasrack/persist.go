@@ -59,8 +59,13 @@ func (r *Rack) settingsLoad() {
 	if v, ok := m[model]; ok {
 		_ = r.rack.Set(model, v) //nolint:errcheck // a model gone since is left as it is
 	}
+	// PRST before the knobs it sets, which may have been turned since.
+	const synthPreset = "syn-preset"
+	if v, ok := m[synthPreset]; ok {
+		_ = r.rack.Set(synthPreset, v) //nolint:errcheck // a preset deleted since leaves the knobs to say
+	}
 	for id, v := range m {
-		if id != model {
+		if id != model && id != synthPreset {
 			_ = r.rack.Set(id, v) //nolint:errcheck // as above, for a control
 		}
 	}

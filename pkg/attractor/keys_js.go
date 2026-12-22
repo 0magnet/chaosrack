@@ -35,6 +35,8 @@ var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "
 // held.
 type keyboard struct {
 	voicePool
+	room      synthRoom
+	arp       keyArp
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
 	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
@@ -71,7 +73,7 @@ func keysRange() (lo, hi int) {
 // rowRestWidth is the CSS width of what fills a module's row beside its knob
 // columns: every slot of the row but the taken ones, less the filler's own
 // margins and two millimeters of play, so rounding cannot tip the module
-// into a slot more than the row has. The Keys bed and the Matrix grid.
+// into a slot more than the row has: the Matrix grid and the drum pads.
 func rowRestWidth(taken int) string {
 	n := racksurface.UnitCapacity() - taken
 	px := float64(n)*moduleSlot - 12 - 2*rackspec.PxPerMM
@@ -89,8 +91,7 @@ func keysIsBlack(midi int) bool {
 // buildKeysBed (re)renders the keybed for the current range: white keys as
 // a flex row, black keys absolutely positioned on their white-key
 // boundaries, letter labels on the computer-keyboard-mapped span. The bed is
-// the rest of the row (rowRestWidth), so a white key is as wide as the
-// row has room for.
+// as wide as the row of knobs over it.
 func (k *keyboard) buildKeysBed() {
 	bed := dom.Doc.Call("getElementById", "keys-bed")
 	if !bed.Truthy() {
@@ -109,7 +110,6 @@ func (k *keyboard) buildKeysBed() {
 			whitesTotal++
 		}
 	}
-	bed.Get("style").Set("width", rowRestWidth(0)) // the whole bay: its knobs are the Synth bay's
 
 	whites := dom.Doc.Call("createElement", "span")
 	whites.Set("className", "pk-whites")
@@ -229,6 +229,7 @@ func (k *keyboard) ensureGraph() js.Value {
 		k.master = ctx.Call("createGain")
 		mixEnsure(ctx)
 		k.master.Call("connect", mixIn("ky"))
+		k.room.connect(k.master, mixIn("ky"))
 	}
 	k.ctx = ctx
 	k.updateRouting()
@@ -258,6 +259,10 @@ func (k *keyboard) noteOnAt(midi int, t0 float64) {
 	}
 	ctx := k.ensureGraph()
 	if !ctx.Truthy() {
+		return
+	}
+	if synth.Arp.On() {
+		k.arpHold(midi)
 		return
 	}
 	k.voices[midi] = k.strike(ctx, midi, max(t0, ctx.Get("currentTime").Float()), 1)
@@ -318,7 +323,7 @@ func (k *keyboard) glide(x, y float64, note *int) {
 	*note = last
 	passing := path[:len(path)-1]
 	ctx := k.ensureGraph()
-	if len(passing) == 0 || !ctx.Truthy() {
+	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() {
 		k.noteOn(last)
 		return
 	}
@@ -359,6 +364,7 @@ func (k *keyboard) noteOff(midi int) {
 	if el, ok := k.keyEls[midi]; ok {
 		el.Get("classList").Call("remove", "held")
 	}
+	k.arpDrop(midi)
 	v, held := k.voices[midi]
 	if !held {
 		return
@@ -369,6 +375,9 @@ func (k *keyboard) noteOff(midi int) {
 
 func (k *keyboard) allOff() {
 	for m := range k.voices {
+		k.noteOff(m)
+	}
+	for m := range k.arp.held {
 		k.noteOff(m)
 	}
 	k.mouseNote = -1

@@ -4,15 +4,17 @@ package attractor
 
 // The Synth bay: the knobs of the synthesizer the keyboard plays
 // (keysvoice_js.go), above the keyboard. Six modules — SYNTH, the preset and
-// where it goes; then STRING, FM, WAVE · NOISE, FILTER and AMP, the engine's
-// parts — and every knob a standard cell, so it has its readout, its reset,
-// its place in a link and in Reset All like any other.
+// where it goes; then STRING, WAVE · FM, NOISE, FILTER and AMP, the engine's
+// parts — and in a row over the keys what plays on every note at once
+// (keysCells). Every knob is a standard cell, so it has its readout, its
+// reset, its place in a link and in Reset All like any other.
 //
 // A preset is a starting point, not a mode: it sets every knob, and any of
 // them turned after it changes the sound from there. The piano is the
 // default, so it is what every knob's reset returns to.
 
 import (
+	"strconv"
 	"strings"
 	"syscall/js"
 
@@ -28,6 +30,8 @@ type synthKnob struct {
 	id, label           string
 	min, max, step, def float64
 	key, help           string
+	signed              bool          // its readout has a sign
+	then                func(float64) // what follows a turn, or nil
 }
 
 // synthSelect is one selector on the bay.
@@ -57,7 +61,7 @@ var synthModules = []synthModule{
 		synthKnob{id: "keys-lvl", label: "lvl", min: 0, max: 100, step: 1, def: 80, key: "kl",
 			help: doc("keys-lvl")},
 		synthSelect{id: "syn-rstk", label: "rstk", def: keysynth.RestrikePiano, key: "yrs",
-			help: doc("syn-rstk"), opts: synthRestrikeOpts(),
+			help: doc("syn-rstk"), opts: synthOptsOf("syn-rstk", keysynth.RestrikeModes),
 			apply: func(v string) { synth.Restrike = v }},
 	}},
 	{"String", doc("synth-string"), []any{
@@ -69,13 +73,7 @@ var synthModules = []synthModule{
 		synthKnob{id: "syn-uni", label: "uni", min: 0, max: 5, step: 0.1, def: 0.6, key: "yu", help: doc("syn-uni")},
 		synthKnob{id: "syn-damp", label: "damp", min: 0, max: 2, step: 0.05, def: 0.45, key: "yd", help: doc("syn-damp")},
 	}},
-	{"FM", doc("synth-fm"), []any{
-		synthKnob{id: "syn-fm", label: "fm", min: 0, max: 1, step: 0.01, def: 0, key: "yf", help: doc("syn-fm")},
-		synthKnob{id: "syn-rato", label: "rato", min: 0.5, max: 16, step: 0.5, def: 1, key: "yr", help: doc("syn-rato")},
-		synthKnob{id: "syn-indx", label: "indx", min: 0, max: 10, step: 0.1, def: 2.6, key: "yx", help: doc("syn-indx")},
-		synthKnob{id: "syn-idec", label: "idec", min: 0.01, max: 3, step: 0.01, def: 0.3, key: "ye", help: doc("syn-idec")},
-	}},
-	{"Wave · Noise", doc("synth-wave"), []any{
+	{"Wave · FM", doc("synth-wave"), []any{
 		synthSelect{id: "syn-shape", label: "shp", def: "sine", key: "yw",
 			help: doc("syn-shape"),
 			opts: []synthOpt{
@@ -87,6 +85,14 @@ var synthModules = []synthModule{
 				{"noise", "nse", doc("syn-shape=noise")},
 			}, apply: setSynthShape},
 		synthKnob{id: "syn-wave", label: "wave", min: 0, max: 1, step: 0.01, def: 0, key: "yv", help: doc("syn-wave")},
+		synthKnob{id: "syn-wav2", label: "wav2", min: 0, max: 1, step: 0.01, def: 0, key: "ywb", help: doc("syn-wav2")},
+		synthKnob{id: "syn-det2", label: "det2", min: -1200, max: 1200, step: 1, def: 7, key: "ydb", help: doc("syn-det2"), signed: true},
+		synthKnob{id: "syn-fm", label: "fm", min: 0, max: 1, step: 0.01, def: 0, key: "yf", help: doc("syn-fm")},
+		synthKnob{id: "syn-rato", label: "rato", min: 0.5, max: 16, step: 0.5, def: 1, key: "yr", help: doc("syn-rato")},
+		synthKnob{id: "syn-indx", label: "indx", min: 0, max: 10, step: 0.1, def: 2.6, key: "yx", help: doc("syn-indx")},
+		synthKnob{id: "syn-idec", label: "idec", min: 0.01, max: 3, step: 0.01, def: 0.3, key: "ye", help: doc("syn-idec")},
+	}},
+	{"Noise", doc("synth-noise"), []any{
 		synthKnob{id: "syn-nse", label: "nse", min: 0, max: 1, step: 0.01, def: 0.5, key: "yn", help: doc("syn-nse")},
 		synthKnob{id: "syn-tone", label: "tone", min: 1, max: 16, step: 0.5, def: 4, key: "yo", help: doc("syn-tone")},
 		synthKnob{id: "syn-ndec", label: "ndec", min: 0.002, max: 0.2, step: 0.001, def: 0.008, key: "yc", help: doc("syn-ndec")},
@@ -107,25 +113,70 @@ var synthModules = []synthModule{
 	}},
 }
 
+// keysCells is the row of cells over the keys, left to right: what plays on
+// every note at once, rather than what one note is made of.
+var keysCells = []any{
+	synthSelect{id: "syn-arp", label: "arp", def: keysynth.ArpOff, key: "yam", help: doc("syn-arp"), opts: synthOptsOf("syn-arp", keysynth.ArpModes),
+		apply: func(v string) { a := synth.Arp; a.Mode = v; keys.arpSet(a) }},
+	synthSelect{id: "syn-arpr", label: "div", def: keysynth.ArpRateSixteenths, key: "yar", help: doc("syn-arpr"), opts: synthOptsOf("syn-arpr", keysynth.ArpRates),
+		apply: func(v string) { a := synth.Arp; a.Rate = v; keys.arpSet(a) }},
+	synthSelect{id: "syn-arpo", label: "oct", def: "1", key: "yao", help: doc("syn-arpo"), opts: synthOptsOf("syn-arpo", []string{"1", "2", "3", "4"}),
+		apply: func(v string) { a := synth.Arp; a.Octaves, _ = strconv.Atoi(v); keys.arpSet(a) }}, //nolint:errcheck // the options are numbers
+	synthKnob{id: "syn-lfor", label: "lfo", min: 0.05, max: 20, step: 0.05, def: 5, key: "ylr", help: doc("syn-lfor"), then: func(float64) { lfo.update() }},
+	synthKnob{id: "syn-lfod", label: "dpth", min: 0, max: 1, step: 0.01, def: 0, key: "yld", help: doc("syn-lfod"), then: func(float64) { lfo.update() }},
+	synthSelect{id: "syn-lfow", label: "lwav", def: "sine", key: "ylw", help: doc("syn-lfow"),
+		opts: []synthOpt{
+			{"sine", "sine", doc("syn-lfow=sine")},
+			{"triangle", "tri", doc("syn-lfow=triangle")},
+			{"square", "sqr", doc("syn-lfow=square")},
+			{"sawtooth", "saw", doc("syn-lfow=sawtooth")},
+		}, apply: func(v string) { synth.LFO.Shape = v; lfo.update() }},
+	synthSelect{id: "syn-lfot", label: "dest", def: keysynth.LFODestPitch, key: "ylt", help: doc("syn-lfot"),
+		opts: []synthOpt{
+			{keysynth.LFODestPitch, "ptch", doc("syn-lfot=pitch")},
+			{keysynth.LFODestFilter, "filt", doc("syn-lfot=filter")},
+			{keysynth.LFODestLevel, "lvl", doc("syn-lfot=level")},
+		}, apply: func(v string) { synth.LFO.Dest = v; lfo.update() }},
+	synthKnob{id: "syn-etim", label: "time", min: 0.02, max: 1.5, step: 0.01, def: 0.3, key: "yet", help: doc("syn-etim"), then: synthRoomsUpdate},
+	synthKnob{id: "syn-efbk", label: "fbk", min: 0, max: 0.95, step: 0.01, def: 0.35, key: "yef", help: doc("syn-efbk"), then: synthRoomsUpdate},
+	synthKnob{id: "syn-echo", label: "echo", min: 0, max: 1, step: 0.01, def: 0, key: "yec", help: doc("syn-echo"), then: synthRoomsUpdate},
+	synthKnob{id: "syn-vsiz", label: "size", min: 0.3, max: 6, step: 0.1, def: 1.8, key: "yvs", help: doc("syn-vsiz"), then: synthRoomsResize},
+	synthKnob{id: "syn-verb", label: "verb", min: 0, max: 1, step: 0.01, def: 0, key: "yvb", help: doc("syn-verb"), then: synthRoomsUpdate},
+}
+
+// synthCells is every cell of the Synth bay and of the row over the keys.
+func synthCells() []any {
+	var out []any
+	for _, m := range synthModules {
+		out = append(out, m.cells...)
+	}
+	return append(out, keysCells...)
+}
+
 // applySynthPreset sets every knob on the bay to preset name: its own values,
 // and the piano's for the rest.
 func applySynthPreset(name string) {
+	if synthPresetQuiet {
+		return
+	}
+	if user, ok := keysynth.UserPresetName(name); ok {
+		synthPresetRecall(user)
+		return
+	}
 	p, ok := keysynth.PresetByName(name)
 	if !ok {
 		return
 	}
-	for _, m := range synthModules {
-		for _, c := range m.cells {
-			kn, ok := c.(synthKnob)
-			if !ok || synth.Field(kn.id) == nil || !keysynth.PresetSets(kn.id) {
-				continue
-			}
-			v, ok := p.Set[kn.id]
-			if !ok {
-				v = kn.def
-			}
-			setParamSlider(kn.id, v)
+	for _, c := range synthCells() {
+		kn, ok := c.(synthKnob)
+		if !ok || synth.Field(kn.id) == nil || !keysynth.PresetSets(kn.id) {
+			continue
 		}
+		v, ok := p.Set[kn.id]
+		if !ok {
+			v = kn.def
+		}
+		setParamSlider(kn.id, v)
 	}
 	setSelect("syn-shape", p.Shape)
 }
@@ -146,8 +197,8 @@ func setSynthShape(v string) {
 	switch v {
 	case "sine", "triangle", "square", "sawtooth":
 		for _, kv := range keys.voices {
-			if kv.osc.Truthy() {
-				kv.osc.Set("type", v)
+			for _, o := range kv.oscs {
+				o.Set("type", v)
 			}
 		}
 	}
@@ -163,13 +214,19 @@ func buildSynthBay() {
 	for _, m := range synthModules {
 		mod, row := newCellModule("synth-"+strings.ToLower(strings.Fields(m.title)[0]), m.title, m.help)
 		keysMod.Get("parentNode").Call("insertBefore", mod, keysMod)
-		for _, c := range m.cells {
-			switch c := c.(type) {
-			case synthKnob:
-				synthKnobCell(row, c)
-			case synthSelect:
-				synthSelectCell(row, c)
-			}
+		synthCellsBuild(row, m.cells)
+	}
+	synthCellsBuild(dom.Doc.Call("getElementById", "keys-knobs"), keysCells)
+}
+
+// synthCellsBuild builds cells into row.
+func synthCellsBuild(row js.Value, cells []any) {
+	for _, c := range cells {
+		switch c := c.(type) {
+		case synthKnob:
+			synthKnobCell(row, c)
+		case synthSelect:
+			synthSelectCell(row, c)
 		}
 	}
 }
@@ -241,10 +298,15 @@ func synthKnobCell(row js.Value, k synthKnob) {
 	apply := func(v float64) { keys.updateRouting() } // LVL
 	if p := synth.Field(k.id); p != nil {
 		*p = k.def
-		apply = func(v float64) { *p = v }
+		apply = func(v float64) {
+			*p = v
+			if k.then != nil {
+				k.then(v)
+			}
+		}
 	}
 	adoptDescControl(ControlDesc{
-		ID: k.id, Label: k.label, Min: k.min, Max: k.max, Step: k.step, Def: k.def,
+		ID: k.id, Label: k.label, Min: k.min, Max: k.max, Step: k.step, Def: k.def, Signed: k.signed,
 		PermaKey: k.key, LEDID: k.id + "-led", ResetID: "rst-" + k.id, Apply: apply,
 	})
 }
@@ -252,7 +314,7 @@ func synthKnobCell(row js.Value, k synthKnob) {
 // synthSelectCell is a selector's cell: a ring of printed positions, or a
 // knob with the setting's name on a display.
 func synthSelectCell(row js.Value, s synthSelect) {
-	cell, _, stack := synthCell(row, s.id, s.label, s.help)
+	cell, top, stack := synthCell(row, s.id, s.label, s.help)
 	sel := dom.Doc.Call("createElement", "select")
 	sel.Set("id", s.id)
 	sel.Set("title", s.help)
@@ -266,6 +328,10 @@ func synthSelectCell(row js.Value, s synthSelect) {
 		sel.Call("appendChild", opt)
 		texts = append(texts, o.text)
 	}
+	if s.id == "syn-preset" {
+		synthPresetsAdd(sel)
+		synthPresetCell(cell, top)
+	}
 	sel.Set("value", s.def)
 	cell.Call("appendChild", sel)
 	if s.readout {
@@ -273,15 +339,11 @@ func synthSelectCell(row js.Value, s synthSelect) {
 	} else {
 		stack.Call("appendChild", singleSelectorKnob(sel, texts))
 	}
-	if s.id == "syn-shape" {
-		synth.Shape = s.def
-	}
-	if s.id == "syn-rstk" {
-		synth.Restrike = s.def
-	}
 	apply := s.apply
 	if s.id == "syn-preset" {
 		apply = applySynthPreset
+	} else {
+		apply(s.def)
 	}
 	adoptDescControl(ControlDesc{
 		ID: s.id, Label: s.label, IsSelect: true, SelectDef: s.def, PermaKey: s.key,
@@ -289,11 +351,11 @@ func synthSelectCell(row js.Value, s synthSelect) {
 	})
 }
 
-// synthRestrikeOpts is the restrike selector's positions.
-func synthRestrikeOpts() []synthOpt {
-	out := make([]synthOpt, len(keysynth.RestrikeModes))
-	for i, m := range keysynth.RestrikeModes {
-		out[i] = synthOpt{m, m, doc("syn-rstk=" + m)}
+// synthOptsOf is selector id's positions, each printed as its value.
+func synthOptsOf(id string, values []string) []synthOpt {
+	out := make([]synthOpt, len(values))
+	for i, v := range values {
+		out[i] = synthOpt{v, v, doc(id + "=" + v)}
 	}
 	return out
 }

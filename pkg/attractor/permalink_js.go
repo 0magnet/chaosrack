@@ -10,6 +10,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 // Permalink: serialize the live state into the URL hash and restore it on
@@ -585,7 +586,14 @@ func applyControl(key, val string) {
 		}
 		if ctl.sel.Truthy() {
 			ctl.sel.Set("value", val)
+			// A saved synth preset may be another one here, and the link
+			// carries every knob of it that is off its default.
+			_, synthPresetQuiet = keysynth.UserPresetName(val)
+			if synthPresetQuiet && ctl.sel.Get("selectedIndex").Int() < 0 {
+				ctl.sel.Set("value", ctl.selDef) // no preset of that name here
+			}
 			dom.Fire(ctl.sel, "change")
+			synthPresetQuiet = false
 			return
 		}
 		if ctl.slider.Truthy() {

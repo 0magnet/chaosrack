@@ -98,6 +98,9 @@ func New(gl GL, store Store) (*Rack, error) {
 	}
 	r.rack = rr
 	rr.SetSpeaker(speaker{r})
+	if store != nil {
+		rr.StoreSet(store)
+	}
 	r.settingsLoad()
 	return r, nil
 }

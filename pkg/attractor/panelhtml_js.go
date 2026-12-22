@@ -352,6 +352,7 @@ const controlsBody = `
 </div></div>
 <div class="sect gen-osc keys-sect" id="keys-module"><div class="sect-hdr" data-doc="keys">Keys</div>
 <div class="row keysflex">
+<div class="vmrow" id="keys-knobs"></div>
 <div class="keys-bed" id="keys-bed" data-no-drag data-doc="keys-bed"></div>
 </div></div>
 <div class="sect gen-osc keys-sect" id="tm-module"><div class="sect-hdr" data-doc="tm">Matrix</div>

@@ -1610,12 +1610,18 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    the bed has to spare (it was leaving 14 mm empty), and the bed gets the
    whole width of the module. */
 .keys-sect .keysflex{flex-flow:row nowrap;align-items:stretch;gap:4px 8px;}
-/* Keys has a bay of its own, so it is the other way round: its two knobs in
-   one column at the left, and the bed the rest of the row (buildKeysBed
-   sizes it). One slot of width buys the bed the other eleven. */
-#keys-module .keysflex{flex-flow:row nowrap;}
-/* As tall as the two knobs beside it, so bed and column end together. */
-#keys-module .keys-bed{align-self:flex-start;height:calc(2*var(--krow) - 10px*var(--kscale,1));}
+/* Keys has a bay of its own: one row of knobs right across it (keysCells),
+   and the bed under them the whole width of the row (buildKeysBed). */
+#keys-module .keysflex{flex-flow:column nowrap;}
+#keys-module .vmrow{grid-template-rows:var(--krow);}
+/* PRST's cell holds the saved presets' name field, where the other cells
+   have their readout, and SAVE and DEL under its display. */
+.syn-prst #syn-name{width:calc(76px*var(--kscale,1));box-sizing:border-box;padding:1px 4px;font-size:calc(10px*var(--kscale,1));text-transform:none;letter-spacing:0;}
+.syn-prst-btns{position:absolute;left:0;right:0;bottom:calc(2px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--kscale,1));}
+.syn-prst-btns .btn-lbl{font-size:calc(10px*var(--kscale,1));}
+.syn-prst-btns .btn-lbl+.pushbtn{margin-left:calc(8px*var(--kscale,1));}
+/* The two rows the knobs leave. */
+#keys-module .keys-bed{align-self:stretch;height:calc(2*var(--krow) - 10px*var(--kscale,1));}
 .keys-bed{position:relative;margin:calc(10px*var(--kscale,1)) 4px 4px calc(8px*var(--kscale,1));}
 .keys-bed .pk-whites{display:flex;height:100%;width:100%;}
 .keys-bed .pk-blacks{position:absolute;inset:0;pointer-events:none;}

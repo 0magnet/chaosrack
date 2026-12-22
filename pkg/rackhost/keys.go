@@ -90,7 +90,16 @@ func (e *adEnv) restrike(n int, atk float64) {
 // which costs a few multiplies where a sine costs a call.
 type partial struct {
 	c, s, cw, sw float64
+	w            float64 // its step, in radians
 	env          adEnv
+}
+
+// waveOsc is one of the wave layer's two oscillators.
+type waveOsc struct {
+	on  bool
+	hz  float64
+	env adEnv
+	ph  float64 // where it is in its wave, or in the noise's buffer
 }
 
 // keyVoice is one sounding note.
@@ -108,11 +117,13 @@ type keyVoice struct {
 	rato             float64 // the modulator over the note
 	carPh, modPh     float64
 
-	wave    bool
-	shape   string
-	plain   int // a plain shape's wave, audiosrc's numbering
-	waveEnv adEnv
-	ph      float64
+	waves [2]waveOsc
+	shape string
+	plain int // a plain shape's wave, audiosrc's numbering
+
+	// bend, sweep and dip are what the LFO does to the note's pitch, its
+	// cutoff and its level (lfoMove), each a factor and 1 at rest.
+	bend, sweep, dip float64
 
 	nse         bool
 	nseG, nseK  float64 // the burst's peak, then its gain as it falls, and its fall
@@ -172,7 +183,8 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	const nyq = sampleRate / 2
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
-	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso}
+	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso,
+		bend: 1, sweep: 1, dip: 1, shape: p.Shape, plain: plainWave(p.Shape)}
 	from, to := p.Cutoffs(hz, nyq)
 	v.cutTo, v.cutD, v.cutUp = to, from-to, from-to
 	v.atkAgain = math.Max(p.Atk, 0.002) * sampleRate
@@ -184,7 +196,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 
 	for _, pt := range p.Partials(midi, nyq) {
 		w := 2 * math.Pi * pt.Hz / sampleRate
-		v.parts = append(v.parts, partial{c: 1, cw: math.Cos(w), sw: math.Sin(w),
+		v.parts = append(v.parts, partial{c: 1, cw: math.Cos(w), sw: math.Sin(w), w: w,
 			env: newEnv(pt.Amp, p.Atk, p.Sus, pt.Tau)})
 	}
 	if p.FM > 0 {
@@ -196,14 +208,10 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 		v.rato = p.Rato
 		v.devK = math.Exp(-1 / (math.Max(p.Idec, 1e-4) * sampleRate))
 	}
-	if p.Wave > 0 {
-		v.wave = true
-		v.shape, v.plain = p.Shape, plainWave(p.Shape)
-		peak := p.Wave * 0.8
-		if p.Shape == "noise" {
-			peak *= 0.6
+	for i, w := range p.Waves(hz) {
+		if w.Peak > 0 {
+			v.waves[i] = waveOsc{on: true, hz: w.Hz, env: newEnv(w.Peak, p.Atk, p.Sus, tau)}
 		}
-		v.waveEnv = newEnv(peak, p.Atk, p.Sus, tau)
 	}
 	if p.Nse > 0 {
 		v.nse = true
@@ -262,22 +270,12 @@ func (v *keyVoice) next() (float64, bool) {
 		dev := v.dev0 + v.devD
 		v.devD *= v.devK
 		f := v.hz + dev*math.Sin(2*math.Pi*v.modPh)
-		v.carPh = frac(v.carPh + f/sampleRate)
-		v.modPh = frac(v.modPh + v.hz*v.rato/sampleRate)
+		v.carPh = frac(v.carPh + f*v.bend/sampleRate)
+		v.modPh = frac(v.modPh + v.hz*v.rato*v.bend/sampleRate)
 	}
-	if v.wave {
-		g := v.waveEnv.at(n)
-		switch {
-		case v.shape == "noise":
-			x += g * noiseAt(n, v.hz*32/sampleRate)
-		case v.shape == "organ":
-			// Built on the 16′, an octave under the key.
-			x += g * organAt(v.ph)
-			v.ph = frac(v.ph + v.hz/2/sampleRate)
-		default:
-			dt := v.hz / sampleRate
-			x += g * osc(v.plain, v.ph, dt)
-			v.ph = frac(v.ph + dt)
+	for i := range v.waves {
+		if v.waves[i].on {
+			x += v.waveNext(&v.waves[i], n)
 		}
 	}
 	if m := n - v.nseAt; v.nse && m < v.nseStop && m < len(hammer) {
@@ -293,9 +291,49 @@ func (v *keyVoice) next() (float64, bool) {
 
 	if n%cutEvery == 0 && n > 0 {
 		v.cutD *= v.cutK
-		v.lp.lowpass(v.cutTo+v.cutD, v.reso)
+		v.lp.lowpass(min((v.cutTo+v.cutD)*v.sweep, sampleRate*0.499), v.reso)
 	}
-	return v.gain * v.vel * v.lp.next(x), true
+	return v.gain * v.vel * v.dip * v.lp.next(x), true
+}
+
+// waveNext is wave oscillator o's next sample, n into the note.
+func (v *keyVoice) waveNext(o *waveOsc, n int) float64 {
+	g, hz := o.env.at(n), o.hz*v.bend
+	switch v.shape {
+	case "noise":
+		x := noiseAt(1, o.ph)
+		o.ph = math.Mod(o.ph+hz*32/sampleRate, float64(len(noise)))
+		return g * x
+	case "organ":
+		// Built on the 16′, an octave under the key.
+		x := organAt(o.ph)
+		o.ph = frac(o.ph + hz/2/sampleRate)
+		return g * x
+	}
+	dt := hz / sampleRate
+	x := osc(v.plain, o.ph, dt)
+	o.ph = frac(o.ph + dt)
+	return g * x
+}
+
+// lfoMove has the LFO at x, its wave between -1 and 1, move the note.
+func (v *keyVoice) lfoMove(l keysynth.LFO, x float64) {
+	bend, sweep, dip := 1.0, 1.0, 1.0
+	switch {
+	case l.Moves(keysynth.LFODestPitch):
+		bend = keysynth.CentsRatio(l.Cents(x))
+	case l.Moves(keysynth.LFODestFilter):
+		sweep = keysynth.CentsRatio(l.Cents(x))
+	case l.Moves(keysynth.LFODestLevel):
+		dip = l.Gain(x)
+	}
+	if bend != v.bend {
+		for i := range v.parts {
+			pt := &v.parts[i]
+			pt.sw, pt.cw = math.Sincos(pt.w * bend)
+		}
+	}
+	v.bend, v.sweep, v.dip = bend, sweep, dip
 }
 
 func frac(x float64) float64 { return x - math.Floor(x) }
@@ -322,7 +360,9 @@ func (v *keyVoice) strikeAgain(s keyStrike, n int) {
 		v.parts[i].env.restrike(n, v.atkAgain)
 	}
 	v.fmEnv.restrike(n, v.atkAgain)
-	v.waveEnv.restrike(n, v.atkAgain)
+	for i := range v.waves {
+		v.waves[i].env.restrike(n, v.atkAgain)
+	}
 	v.devD, v.cutD = v.devFull, v.cutUp
 	v.nseG, v.nseAt = v.nseFull, n
 	// The same output, at the new velocity, rising to its full gain.
@@ -371,6 +411,13 @@ type keyBank struct {
 	stolen []int
 	// clock is how many samples the bank has rendered.
 	clock int
+	arp   keyArp
+	// room is the echo and the reverb after the notes.
+	room *keysynth.RoomSound
+	// lfoPh is where the LFO is in its wave, and lfoXs its values through the
+	// buffer being made, one every cutEvery samples.
+	lfoPh float64
+	lfoXs []float64
 }
 
 // strike sounds midi from the bank's sample at, at velocity gain vel, for
@@ -426,7 +473,16 @@ func (k *keyBank) ringing(midi, at int) *keyVoice {
 	return nil
 }
 
-func newKeyBank() keyBank { return keyBank{held: map[int]*keyVoice{}} }
+func newKeyBank() keyBank {
+	return keyBank{held: map[int]*keyVoice{}, room: keysynth.NewRoomSound(sampleRate),
+		arp: keyArp{held: map[int]bool{}, next: -1, bpm: 120}}
+}
+
+// sounding reports whether any note or its room still sounds, or a key is
+// held for the arpeggiator.
+func (k *keyBank) sounding() bool {
+	return len(k.voices) > 0 || len(k.arp.held) > 0 || k.room.Ringing(k.p.Room)
+}
 
 // add sounds v, in the place of the oldest note let go if there are too
 // many (keysynth.StealIndex), as the page's Keys steal.
@@ -451,11 +507,20 @@ func (k *keyBank) down(midi, wait int) {
 	if _, ok := k.held[midi]; ok {
 		return
 	}
+	if k.p.Arp.On() {
+		k.arp.held[midi] = true
+		k.edits++
+		return
+	}
 	k.held[midi] = k.strike(midi, k.clock+wait, 1, -1)
 }
 
 // up lets midi go.
 func (k *keyBank) up(midi int) {
+	if k.arp.held[midi] {
+		delete(k.arp.held, midi)
+		k.edits++
+	}
 	v, ok := k.held[midi]
 	if !ok {
 		return
@@ -479,6 +544,9 @@ func (k *keyBank) lit() map[int]bool {
 			out[v.midi] = true
 		}
 	}
+	for m := range k.arp.held {
+		out[m] = true
+	}
 	return out
 }
 
@@ -491,7 +559,7 @@ func (k *keyBank) setShape(shape string) {
 		return
 	}
 	for _, v := range k.voices {
-		if v.wave && v.plain >= 0 {
+		if (v.waves[0].on || v.waves[1].on) && v.plain >= 0 {
 			v.shape, v.plain = shape, w
 		}
 	}
@@ -502,11 +570,16 @@ func (k *keyBank) setShape(shape string) {
 func (k *keyBank) render(out []float32, n int) {
 	clear(out[:n])
 	g := k.lvl * keysHeadroom
+	k.arpRun(n)
+	k.lfoRun(n)
 	live := k.voices[:0]
 	for _, v := range k.voices {
 		on := true
 		for j := 0; j < n && on; j++ {
 			var x float64
+			if j%cutEvery == 0 {
+				v.lfoMove(k.p.LFO, k.lfoXs[j/cutEvery])
+			}
 			x, on = v.next()
 			out[j] += float32(g * x)
 		}
@@ -516,7 +589,17 @@ func (k *keyBank) render(out []float32, n int) {
 	}
 	clear(k.voices[len(live):])
 	k.voices = live
+	k.room.Add(k.p.Room, out[:n])
 	k.clock += n
+}
+
+// lfoRun moves the LFO on through the n samples about to be made.
+func (k *keyBank) lfoRun(n int) {
+	k.lfoXs = k.lfoXs[:0]
+	for j := 0; j < n; j += cutEvery {
+		k.lfoXs = append(k.lfoXs, k.p.LFO.Wave(k.lfoPh))
+		k.lfoPh = frac(k.lfoPh + k.p.LFO.Rate*float64(min(cutEvery, n-j))/sampleRate)
+	}
 }
 
 // isKeysControl reports whether id is one of the Synth bay's.
@@ -535,7 +618,21 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.setShape(r.value(id))
 	case "syn-rstk":
 		k.p.Restrike = r.value(id)
-	case "syn-preset":
+	case "syn-arp", "syn-arpr", "syn-arpo":
+		a := k.p.Arp
+		a.Mode, a.Rate, a.Octaves = r.value("syn-arp"), r.value("syn-arpr"), int(r.number("syn-arpo"))
+		k.arpSet(a)
+	case "syn-lfow":
+		k.p.LFO.Shape = r.value(id)
+	case "syn-lfot":
+		k.p.LFO.Dest = r.value(id)
+	case synthPresetSelector:
+		if r.synthPresetQuiet {
+			return nil
+		}
+		if user, ok := keysynth.UserPresetName(r.value(id)); ok {
+			return r.synthPresetRecall(user)
+		}
 		p, ok := keysynth.PresetByName(r.value(id))
 		if !ok {
 			return nil

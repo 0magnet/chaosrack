@@ -19,8 +19,9 @@ package attractor
 //     slow beating is a piano's unison.
 //   - FM, a sine modulated by another at RATO times its frequency, the depth
 //     (INDX) fading over IDEC: the electric piano's bark fading to a pure tone.
-//   - WAVE, one oscillator: a generator waveform, the organ's drawbars, or the
-//     tuned shift-register noise.
+//   - WAVE, two oscillators of one shape, the second DET2 cents from the
+//     first: a generator waveform, the organ's drawbars, or the tuned
+//     shift-register noise.
 //   - NOISE, a burst of filtered noise at TONE times the note: a hammer, a
 //     quill, a tine's click.
 //
@@ -31,6 +32,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -41,7 +43,8 @@ type keyVoice struct {
 	g    js.Value   // its output, into the master chain: the release, and glide's re-attack
 	srcs []js.Value // every source it started, stopped together
 	rel  float64    // how long letting go takes, in seconds
-	osc  js.Value   // a plain waveform's oscillator, which the shape knob retypes live
+	oscs []js.Value // the plain waveforms' oscillators, which the shape knob retypes live
+	mods []lfoRoute // what the LFO moves of it
 	// released is whether it has been let go, and end when it stops sounding,
 	// on the audio clock: what admit steals by.
 	released bool
@@ -120,6 +123,8 @@ type voicePool struct {
 	// and taken those that gave way since the owner last looked.
 	notes []*keyVoice
 	taken []voiceTaken
+	// stopping is the notes that gave way and may still sound a moment.
+	stopping []*keyVoice
 }
 
 // strike sounds midi at audio time t0 at level, as the Synth bay's RSTK
@@ -197,8 +202,17 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		parts = parts[:k.partialsMost]
 	}
 	v.cost = len(parts) + 2 // the partials, FM or a waveform
+	if s.Wav2 > 0 {
+		v.cost++
+	}
 	k.admit(v, ctx.Get("currentTime").Float())
-	v.g.Call("connect", k.master)
+	out := v.g
+	if s.LFO.Moves(keysynth.LFODestLevel) {
+		out = ctx.Call("createGain")
+		v.g.Call("connect", out)
+		v.mods = lfo.route(ctx, keysynth.LFODestLevel, out.Get("gain"))
+	}
+	out.Call("connect", k.master)
 
 	lp := ctx.Call("createBiquadFilter")
 	lp.Set("type", "lowpass")
@@ -207,6 +221,9 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	v.layer(lp.Get("frequency"), keysynth.Envelope{From: from, At: t0, Peak: from, Sus: to / from, Tau: s.Fdec})
 	lp.Call("connect", v.g)
 	v.lp = lp
+	if s.LFO.Moves(keysynth.LFODestFilter) {
+		v.mods = lfo.route(ctx, keysynth.LFODestFilter, lp.Get("detune"))
+	}
 
 	tau := s.Tau(midi)
 	add := func(o js.Value) { v.srcs = append(v.srcs, o) }
@@ -236,33 +253,39 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		add(car)
 		add(mod)
 	}
-	if s.Wave > 0 {
+	for _, w := range s.Waves(hz) {
+		if w.Peak <= 0 {
+			continue
+		}
 		var o js.Value
-		peak := s.Wave * 0.8
 		switch s.Shape {
 		case "noise":
 			// The shift-register loop, tuned to the key by its playback rate.
 			o = ctx.Call("createBufferSource")
 			o.Set("buffer", gen.noiseBuffer(ctx))
 			o.Set("loop", true)
-			o.Get("playbackRate").Set("value", hz*32/ctx.Get("sampleRate").Float())
-			peak *= 0.6
+			o.Get("playbackRate").Set("value", w.Hz*32/ctx.Get("sampleRate").Float())
 		case "organ":
 			o = ctx.Call("createOscillator")
 			o.Call("setPeriodicWave", keys.organDrawbars(ctx))
-			o.Get("frequency").Set("value", hz/2) // built on the 16′, an octave under the key
+			o.Get("frequency").Set("value", w.Hz/2) // built on the 16′, an octave under the key
 		default:
 			o = ctx.Call("createOscillator")
 			o.Set("type", s.Shape)
-			o.Get("frequency").Set("value", hz)
-			v.osc = o
+			o.Get("frequency").Set("value", w.Hz)
+			v.oscs = append(v.oscs, o)
 		}
 		g := ctx.Call("createGain")
-		v.layer(g.Get("gain"), amp(peak, tau))
+		v.layer(g.Get("gain"), amp(w.Peak, tau))
 		o.Call("connect", g)
 		g.Call("connect", lp)
 		o.Call("start", t0)
 		add(o)
+	}
+	if s.LFO.Moves(keysynth.LFODestPitch) {
+		for _, o := range v.srcs {
+			v.mods = append(v.mods, lfo.route(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
+		}
 	}
 	k.hammerStrike(ctx, v, t0)
 	v.g.Get("gain").Call("setValueAtTime", level, t0)
@@ -382,10 +405,19 @@ func (k *voicePool) admit(v *keyVoice, now float64) {
 	for _, o := range k.notes {
 		if o.end > now {
 			live = append(live, o)
+			continue
 		}
+		o.lfoLeave()
 	}
 	clear(k.notes[len(live):])
 	k.notes = live
+	k.stopping = slices.DeleteFunc(k.stopping, func(o *keyVoice) bool {
+		if o.end > now {
+			return false
+		}
+		o.lfoLeave()
+		return true
+	})
 	for {
 		var then []int // the notes sounding at v's start
 		cost := max(v.cost, 1)
@@ -404,6 +436,7 @@ func (k *voicePool) admit(v *keyVoice, now float64) {
 		o.steal(at)
 		k.taken = append(k.taken, voiceTaken{o, at})
 		k.notes = append(k.notes[:i], k.notes[i+1:]...)
+		k.stopping = append(k.stopping, o)
 	}
 	k.notes = append(k.notes, v)
 }

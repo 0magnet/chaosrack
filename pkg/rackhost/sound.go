@@ -332,7 +332,7 @@ func (s *sound) heard() bool {
 	if s.player.playing() || len(s.drums.hits) > 0 && s.drums.p.Level > 0 && s.pinned(srcDR) {
 		return true
 	}
-	return len(s.keys.voices) > 0 && s.keys.lvl > 0 && s.pinned(srcKY)
+	return s.keys.sounding() && s.keys.lvl > 0 && s.pinned(srcKY)
 }
 
 // tell tells the speaker whether there is anything to hear. It takes the
@@ -452,15 +452,17 @@ func (s *sound) render(left, right []float32) {
 		s.model.render(&s.mo, n)
 	}
 	s.due(n)
+	s.keys.arpClock(&s.mat)
 	matOn := s.mat.playing() || s.mat.sounding()
 	if matOn {
 		s.mat.synth.p = s.keys.p
+
 		for b := range s.bus {
 			s.bus[b] = grown(s.bus[b], n)
 		}
 		s.mat.render(s.bus[busTM], s.bus[busDR], n)
 	}
-	keysOn := len(s.keys.voices) > 0
+	keysOn := s.keys.sounding()
 	if keysOn {
 		s.ky = grown(s.ky, n)
 		s.keys.render(s.ky, n)

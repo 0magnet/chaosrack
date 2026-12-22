@@ -78,7 +78,7 @@ func (m *matrix) lit() (pads, drums bool) {
 }
 
 // sounding reports whether any pad or drum struck still sounds.
-func (m *matrix) sounding() bool { return len(m.voices) > 0 || len(m.synth.voices) > 0 }
+func (m *matrix) sounding() bool { return len(m.voices) > 0 || m.synth.sounding() }
 
 // playing reports whether the clock runs.
 func (m *matrix) playing() bool { return m.armed && m.run }
@@ -157,7 +157,7 @@ func (m *matrix) render(tm, dr []float32, n int) {
 		// alone peaks at 0.9.
 		dr[j] = float32(out[busDR] * m.dlvl * 0.35)
 	}
-	if len(m.synth.voices) == 0 {
+	if !m.synth.sounding() {
 		return
 	}
 	m.synthOut = grown(m.synthOut, n)

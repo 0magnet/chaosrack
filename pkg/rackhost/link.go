@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 // LinkLoad sets the rack as a page's permalink says, such as
@@ -75,6 +76,17 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			applied = append(applied, p)
 		case !ok:
 			skipped = append(skipped, p+" (no native control has this key)")
+		case id == synthPresetSelector && strings.HasPrefix(v, keysynth.UserPresetOption("")):
+			// A saved preset may be another one here, and the link carries
+			// every knob of it that is off its default.
+			r.mu.Lock()
+			serr := r.synthPresetTurn(v)
+			r.mu.Unlock()
+			if serr != nil {
+				skipped = append(skipped, p+" (no preset of that name is saved here)")
+				continue
+			}
+			applied = append(applied, p)
 		default:
 			if serr := r.Set(id, v); serr != nil {
 				skipped = append(skipped, p+" ("+serr.Error()+")")

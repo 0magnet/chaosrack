@@ -252,6 +252,9 @@ var rackSets []string
 
 // controlsStart puts r's controls at --set's values.
 func controlsStart(r *rackhost.Rack) error {
+	if s, err := rackStoreOpen(); err == nil {
+		r.StoreSet(s)
+	}
 	if rackPose != "" {
 		var deg [3]float64
 		parts := strings.Split(rackPose, ",")

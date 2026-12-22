@@ -32,6 +32,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/preset"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
@@ -53,6 +54,12 @@ type Rack struct {
 
 	ctls []racktui.Control // the catalog's, with this rack's values
 	byID map[string]int
+
+	// store is where what is saved is kept, synthPresets the synth presets
+	// saved, and synthPresetQuiet while PRST turns and moves no knob.
+	store            Store
+	synthPresets     preset.List
+	synthPresetQuiet bool
 
 	pic      *rackpic.Picture
 	ptrs     map[string]pointer    // each dial's pointer, by control id
