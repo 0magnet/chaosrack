@@ -286,10 +286,13 @@ tbc-sw	8.0	switch thumb drop shadow
 thd-chan	3.1	
 thd-harm	3.8	
 thd-rate	3.4	
+tm-accent	4.5	
+tm-decay	4.5	
 tm-lvl	4.2	
 tm-root	5.1	
 tm-run	4.4	
 tm-steps	5.1	
+tm-swing	4.5	
 tm-tempo	4.4	
 tm-wave	3.5	
 trail-slider	3.0	
