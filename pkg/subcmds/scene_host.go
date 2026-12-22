@@ -272,12 +272,13 @@ func setSceneControl(p *scene.Player, s string) error {
 // drawScene writes frames frames of the scene, or, for 0, until next has no
 // more, each fed next's stretch of the capture, to --out.
 func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) (l, r []float32, ok bool), lc *liveCapture) error {
+	run := runCtx // kept, since a command in another tab sets runCtx anew
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	w, h := renderW, renderH
 	var v *videoOut
 	if isVideo(renderOut) {
 		var err error
-		if v, err = startVideo(renderOut, w, h, renderFPS, "rgb24"); err != nil {
+		if v, err = startVideo(videoContext(lc), renderOut, w, h, renderFPS, "rgb24"); err != nil {
 			return err
 		}
 	}
@@ -295,6 +296,12 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 	var gifFrames []*image.RGBA
 	var last []byte
 	for i := 0; frames <= 0 || i < frames; i++ {
+		if renderCanceled(run, lc) {
+			if renderOut == "" {
+				return nil // --video-out ends when it is stopped
+			}
+			return fail(run.Err())
+		}
 		fl, fr, ok := next(p.Samples())
 		if !ok {
 			break

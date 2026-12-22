@@ -5,6 +5,7 @@ package subcmds
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -164,6 +165,7 @@ func ffmpegPath() string {
 // a second pass puts beside the picture, since the rack's speakers are heard
 // only as its frames are drawn.
 type videoOut struct {
+	ctx        context.Context // what its ffmpeg runs under
 	name, part string
 	w, h, bpp  int
 	cmd        *exec.Cmd
@@ -219,13 +221,13 @@ func videoCodec(ext string) (v, a []string) {
 }
 
 // startVideo starts ffmpeg on a w by h video at fps, taking frames of pixel
-// format pixfmt (rgb24 or rgba).
-func startVideo(name string, w, h, fps int, pixfmt string) (*videoOut, error) {
+// format pixfmt (rgb24 or rgba), until ctx ends.
+func startVideo(ctx context.Context, name string, w, h, fps int, pixfmt string) (*videoOut, error) {
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return nil, errors.New("writing a video needs ffmpeg on PATH")
 	}
 	ext := strings.ToLower(filepath.Ext(name))
-	v := &videoOut{name: name, part: strings.TrimSuffix(name, ext) + ".part" + ext, w: w, h: h, bpp: 3}
+	v := &videoOut{ctx: ctx, name: name, part: strings.TrimSuffix(name, ext) + ".part" + ext, w: w, h: h, bpp: 3}
 	if pixfmt == "rgba" {
 		v.bpp = 4
 	}
@@ -247,7 +249,7 @@ func startVideo(name string, w, h, fps int, pixfmt string) (*videoOut, error) {
 		"-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
 	}
 	args = append(append(args, vc...), v.part)
-	v.cmd = exec.CommandContext(runCtx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
+	v.cmd = exec.CommandContext(ctx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
 	v.cmd.Stderr = &v.msg
 	ownGroup(v.cmd)
 	in, err := v.cmd.StdinPipe()
@@ -359,7 +361,7 @@ func (v *videoOut) finish(fps int) error {
 		args = append(args, "-movflags", "+faststart")
 	}
 	args = append(args, v.name)
-	mux := exec.CommandContext(runCtx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
+	mux := exec.CommandContext(v.ctx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
 	var msg bytes.Buffer
 	mux.Stderr = &msg
 	ownGroup(mux)
@@ -381,7 +383,7 @@ func rgbaVideo(name string, n int, draw func(i int) *image.RGBA, l, r []float32)
 	}
 	first := draw(0)
 	b := first.Bounds()
-	v, err := startVideo(name, b.Dx(), b.Dy(), renderFPS, "rgba")
+	v, err := startVideo(runCtx, name, b.Dx(), b.Dy(), renderFPS, "rgba")
 	if err != nil {
 		return err
 	}
@@ -604,13 +606,14 @@ func rackLength(cmd *cobra.Command, live bool, samples int) int {
 // drawRack draws frames frames, or, for 0, until next has no more, each fed
 // next's stretch of the capture, into --out.
 func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32, ok bool), lc *liveCapture) error {
+	run := runCtx // kept, since a command in another tab sets runCtx anew
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	w, h := renderW, renderH
 	var v *videoOut
 	var gifFrames []*image.RGBA
 	if isVideo(renderOut) {
 		var err error
-		if v, err = startVideo(renderOut, w, h, renderFPS, "rgb24"); err != nil {
+		if v, err = startVideo(videoContext(lc), renderOut, w, h, renderFPS, "rgb24"); err != nil {
 			return err
 		}
 	}
@@ -627,6 +630,12 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 	defer vo.close()
 	var last []byte
 	for i := 0; frames <= 0 || i < frames; i++ {
+		if renderCanceled(run, lc) {
+			if renderOut == "" {
+				return nil // --video-out ends when it is stopped
+			}
+			return fail(run.Err())
+		}
 		fl, fr, ok := next(o.Samples(i))
 		if !ok {
 			break

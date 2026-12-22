@@ -3,9 +3,13 @@
 package subcmds
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 )
@@ -36,6 +40,20 @@ func smallRender(t *testing.T) (o *rackhost.Offline, dir string) {
 
 func silence(n int) (l, r []float32, ok bool) { return make([]float32, n), make([]float32, n), true }
 
+// drawn runs draw and gives its error, failing when it does not return.
+func drawn(t *testing.T, draw func() error) error {
+	t.Helper()
+	done := make(chan error, 1)
+	go func() { done <- draw() }()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(10 * time.Second):
+		t.Fatal("the render has not ended")
+		return nil
+	}
+}
+
 func TestAVideoRefusedLeavesNothing(t *testing.T) {
 	o, dir := smallRender(t)
 	renderOut, renderVideoOut = filepath.Join(dir, "a.mp4"), filepath.Join(dir, "none", "x.y4m")
@@ -44,5 +62,48 @@ func TestAVideoRefusedLeavesNothing(t *testing.T) {
 	}
 	if left, _ := filepath.Glob(filepath.Join(dir, "chaosrack-*")); len(left) > 0 { //nolint:errcheck // the pattern is good
 		t.Errorf("left behind: %v", left)
+	}
+}
+
+// A window tab's Ctrl+C cancels the command and leaves the process, so the
+// render has to end by itself.
+func TestACanceledRenderEnds(t *testing.T) {
+	o, dir := smallRender(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	runCtx = ctx
+	time.AfterFunc(200*time.Millisecond, cancel)
+	renderVideoOut = filepath.Join(dir, "live.y4m")
+	if err := drawn(t, func() error { return drawRack(o, -1, silence, nil) }); err != nil {
+		t.Errorf("a live video ended with %v", err)
+	}
+	renderOut, renderVideoOut = filepath.Join(dir, "a.gif"), ""
+	if err := drawn(t, func() error { return drawRack(o, 1000000, silence, nil) }); !errors.Is(err, context.Canceled) {
+		t.Errorf("a canceled render to a file ended with %v", err)
+	}
+}
+
+// Canceling a live recording ends the recording: what came in is drawn and
+// the video finished, as a terminal's Ctrl+C has it.
+func TestACanceledRecordingIsFinished(t *testing.T) {
+	o, dir := smallRender(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	runCtx = ctx
+	renderOut = filepath.Join(dir, "live.mp4")
+	lc := &liveCapture{stop: func() {}}
+	lc.cond = sync.NewCond(&lc.mu)
+	lc.endOnInterrupt()
+	lc.put(renderSampleRate / 2)
+	time.AfterFunc(200*time.Millisecond, cancel)
+	next := func(n int) (l, r []float32, ok bool) {
+		l, r = lc.take(n)
+		return l, r, len(l) > 0
+	}
+	if err := drawn(t, func() error { return drawRack(o, 0, next, lc) }); err != nil {
+		t.Fatalf("the recording was lost: %v", err)
+	}
+	if st, err := os.Stat(renderOut); err != nil {
+		t.Errorf("no video: %v (%v)", err, st)
 	}
 }

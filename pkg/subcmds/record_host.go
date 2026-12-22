@@ -169,12 +169,7 @@ func startRecording(frames int) (*liveCapture, error) {
 	if err != nil {
 		return nil, err
 	}
-	ctx, unsig := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	c.unsig = unsig
-	go func() {
-		<-ctx.Done()
-		c.end()
-	}()
+	c.endOnInterrupt()
 	if secs > 0 {
 		errf("chaosrack: drawing %gs of %s as it plays (Ctrl+C ends it sooner)\n", secs, renderAudioSrc)
 	} else {
@@ -190,4 +185,30 @@ func (c *liveCapture) progress(frame int) {
 		return
 	}
 	errf("\rchaosrack: %ds drawn, %.1fs behind   ", frame/renderFPS, c.behind())
+}
+
+// endOnInterrupt ends the recording on Ctrl+C: a signal in a terminal, the
+// command's context in a window's tab.
+func (c *liveCapture) endOnInterrupt() {
+	ctx, unsig := signal.NotifyContext(runCtx, os.Interrupt, syscall.SIGTERM)
+	c.unsig = unsig
+	go func() {
+		<-ctx.Done()
+		c.end()
+	}()
+}
+
+// videoContext is what a video's ffmpeg runs under. A live recording's goes
+// on past the cancel that ends the recording, to finish the video.
+func videoContext(lc *liveCapture) context.Context {
+	if lc != nil {
+		return context.WithoutCancel(runCtx)
+	}
+	return runCtx
+}
+
+// renderCanceled reports whether the render run was canceled and has to end now;
+// a live recording ends by running out instead.
+func renderCanceled(run context.Context, lc *liveCapture) bool {
+	return lc == nil && run.Err() != nil
 }
