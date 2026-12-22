@@ -1,5 +1,7 @@
 package dynamics
 
+import "sync/atomic"
+
 // Orbit state for the discrete maps: where each orbit currently is, how it is
 // (re)seeded, and the finiteness guard that says an orbit has escaped.
 //
@@ -114,7 +116,7 @@ const CustomKey = "custom"
 // and a cloud drawn from equations the user has since edited looks exactly
 // like a cloud drawn from the current ones. A built-in map never touches the
 // counter, so its generation stays 0 and it is never reseeded for this reason.
-var customGen int
+var customGen atomic.Int64
 
 // customMapSys holds the typed system when the Custom editor is in iterate
 // flavor, and is nil the rest of the time.
@@ -126,7 +128,10 @@ var customGen int
 // the table instead means IsMap, MapFor and therefore the Lyapunov readout's
 // per-iterate branch all see a map — which is the question that matters — with
 // nothing pretending a typed system is a built-in one.
-var customMapSys *MapSys
+//
+// Atomic, because the scene and the readouts look it up from goroutines of
+// their own while the equations are typed.
+var customMapSys atomic.Pointer[MapSys]
 
 // CustomMapIC is where a typed map starts.
 //
@@ -141,15 +146,17 @@ var CustomMapIC = [3]float64{0.1, 0.1, 0}
 // SetCustomMap publishes the typed iterate system. The orbit now belongs to
 // the previous equations, and a half-changed cloud is a picture of neither
 // system — the generation bump is what says so.
-func SetCustomMap(step MapStep) {
-	customGen++
-	customMapSys = &MapSys{Step: step, IC: CustomMapIC, Orbits: 1, gen: customGen}
+//
+// stepNew makes the step, one for each lookup: a step keeps scratch, and a
+// native rack's scene and readouts run the map from goroutines of their own.
+func SetCustomMap(stepNew func() MapStep) {
+	customMapSys.Store(&MapSys{stepNew: stepNew, IC: CustomMapIC, Orbits: 1, gen: int(customGen.Add(1))})
 }
 
 // ClearCustomMap withdraws it (flow flavor, or a parse error).
 func ClearCustomMap() {
-	customGen++
-	customMapSys = nil
+	customGen.Add(1)
+	customMapSys.Store(nil)
 }
 
 // MapFor is the lookup every map consumer goes through: the built-in table
@@ -158,8 +165,12 @@ func MapFor(key string) (MapSys, bool) {
 	if m, ok := mapSystems[key]; ok {
 		return m, true
 	}
-	if key == CustomKey && customMapSys != nil {
-		return *customMapSys, true
+	if key == CustomKey {
+		if p := customMapSys.Load(); p != nil {
+			m := *p
+			m.Step = m.stepNew()
+			return m, true
+		}
 	}
 	return MapSys{}, false
 }

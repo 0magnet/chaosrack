@@ -47,6 +47,8 @@ type MapSys struct {
 	// gen is the revision of a TYPED system (see customGen); zero for every
 	// built-in map, which cannot be edited underneath a running orbit.
 	gen int
+	// stepNew makes a typed system's Step for the caller of MapFor alone.
+	stepNew func() MapStep
 	// Seed places orbit i of n for an ensemble map; nil means use IC.
 	// Read it through Start, which applies that fallback.
 	Seed func(i, n int) [3]float64
@@ -98,7 +100,10 @@ func RegisterEnsembleMap(key string, ic [3]float64, orbits int, seed func(i, n i
 // the Custom mode while its editor is in iterate flavor (see maporbit.go).
 // This is the question anything that would otherwise INTEGRATE a system has to
 // ask: there is no dt to integrate with here.
-func IsMap(key string) bool { _, ok := MapFor(key); return ok }
+func IsMap(key string) bool {
+	_, ok := mapSystems[key]
+	return ok || key == CustomKey && customMapSys.Load() != nil
+}
 
 // MapKeys lists the registered BUILT-IN maps in stable order. The typed map is
 // not one of them: it has no catalog entry, no knobs of its own and no name.

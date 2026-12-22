@@ -23,11 +23,11 @@ import (
 // knowing about it. Sorting is stable for the same reason and costs nothing;
 // a caller that wants them in panel order has the catalog and can say so.
 func Keys() []string {
-	out := make([]string, 0, len(flowSystems)+len(flowSystems4))
+	out := make([]string, 0, len(flowSystems)+len(flowSystems4()))
 	for k := range flowSystems {
 		out = append(out, k)
 	}
-	for k := range flowSystems4 {
+	for k := range flowSystems4() {
 		if _, dup := flowSystems[k]; !dup {
 			out = append(out, k)
 		}
@@ -42,7 +42,7 @@ func HasFlow(mode string) bool {
 	if _, ok := flowSystems[mode]; ok {
 		return true
 	}
-	_, ok := flowSystems4[mode]
+	_, ok := flowSystems4()[mode]
 	return ok
 }
 
@@ -74,8 +74,10 @@ func DefaultTrajectory() TrajectoryOptions {
 // Trajectory integrates a registered flow from its own initial condition and
 // returns the path. It returns nil for a mode with no vector field.
 func Trajectory(mode string, o TrajectoryOptions) [][3]float64 {
-	if s4, ok := flowSystems4[mode]; ok {
-		return trajectory4(s4, mode, o)
+	if Registered4(mode) {
+		if s4, ok := FlowFor4(mode); ok {
+			return trajectory4(s4, mode, o)
+		}
 	}
 	sys, ok := flowSystems[mode]
 	if !ok {

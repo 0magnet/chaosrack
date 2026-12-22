@@ -1,6 +1,11 @@
 package dynamics
 
-import "sort"
+import (
+	"maps"
+	"sort"
+	"sync"
+	"sync/atomic"
+)
 
 // Flow-derivative registry: one place that knows each flow mode's vector
 // field, so anything that wants to integrate the SAME system the renderer
@@ -122,9 +127,25 @@ type FlowSys4 struct {
 	// is. FlowFor4 fills it in from the integrator in force (integrator.go);
 	// what a registration says is not read.
 	Euler bool
+	// Own fills in the fields that keep scratch, for each caller of FlowFor4
+	// its own: the scene and the speaker step a typed flow at once.
+	Own func(s *FlowSys4)
 }
 
-var flowSystems4 = map[string]FlowSys4{}
+// A published map is never written again: Custom's system changes while the
+// speaker and the scene look flows up from goroutines of their own.
+var (
+	flowSystems4Now atomic.Pointer[map[string]FlowSys4]
+	flowSystems4Mu  sync.Mutex // held by whoever publishes the next
+)
+
+// flowSystems4 is the registry now, to be read and not written.
+func flowSystems4() map[string]FlowSys4 {
+	if m := flowSystems4Now.Load(); m != nil {
+		return *m
+	}
+	return nil
+}
 
 // RegisterFlow4 records a mode's four-dimensional flow, filling in the
 // defaults a system that has no hidden state leaves out.
@@ -138,14 +159,29 @@ func RegisterFlow4(mode string, s FlowSys4) {
 	if s.SetW == nil {
 		s.SetW = func(float64) {}
 	}
-	flowSystems4[mode] = s
+	flowSystems4Edit(func(m map[string]FlowSys4) { m[mode] = s })
+}
+
+// flowSystems4Edit publishes a changed copy of the registry.
+func flowSystems4Edit(edit func(map[string]FlowSys4)) {
+	flowSystems4Mu.Lock()
+	defer flowSystems4Mu.Unlock()
+	m := maps.Clone(flowSystems4())
+	if m == nil {
+		m = map[string]FlowSys4{}
+	}
+	edit(m)
+	flowSystems4Now.Store(&m)
 }
 
 // FlowFor4 returns the 4D form of a mode's flow: native 4D systems first,
 // then any 3D flow (registered or integrate3D-captured) lifted with dw≡0.
 func FlowFor4(mode string) (FlowSys4, bool) {
-	if s, ok := flowSystems4[mode]; ok {
+	if s, ok := flowSystems4()[mode]; ok {
 		s.Euler = UsingEuler()
+		if s.Own != nil {
+			s.Own(&s)
+		}
 		return s, true
 	}
 	if s3, ok := flowFor(mode); ok {
@@ -275,7 +311,7 @@ func Classic(mode string) (dt *float32, f func(x, y, z float32) (float32, float3
 // Registered4 reports whether a mode has its own 4-D entry, as opposed to a
 // 3-D one that FlowFor4 would lift with dw = 0.
 func Registered4(mode string) bool {
-	_, ok := flowSystems4[mode]
+	_, ok := flowSystems4()[mode]
 	return ok
 }
 
@@ -285,7 +321,9 @@ func Registered4(mode string) bool {
 // last typed: when the expression stops being a flow — an iterated map, or a
 // parse error — leaving the old one registered would have Model Out and the
 // ring beam quietly playing the previous equation.
-func Unregister4(mode string) { delete(flowSystems4, mode) }
+func Unregister4(mode string) {
+	flowSystems4Edit(func(m map[string]FlowSys4) { delete(m, mode) })
+}
 
 // ClassicKeys is every classic system, sorted — the ones whose render loop
 // steps forward Euler with a bespoke float32 field.

@@ -161,7 +161,7 @@ func TestIterateRefusesTimeAndHiddenState(t *testing.T) {
 // system as a flow would have all of them stepping x += dt·f, which at
 // dt = 0.005 is a slow crawl to a fixed point rather than Henon's fractal.
 func TestTypedIterateIsAMapAndNotAFlow(t *testing.T) {
-	dynamics.SetCustomMap(typedHenon(t))
+	dynamics.SetCustomMap(func() dynamics.MapStep { return typedHenon(t) })
 	t.Cleanup(dynamics.ClearCustomMap)
 
 	if !dynamics.IsMap(dynamics.CustomKey) {

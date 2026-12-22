@@ -56,10 +56,8 @@ func IterateBlocker(e *Expr) string {
 // Params, and is re-read on every iterate so a knob edit is live mid-flight —
 // the same arrangement registerCustomSystem uses for the flow flavor.
 //
-// The returned closure owns its scratch and is therefore NOT re-entrant. Its
-// two callers — the render loop and the Lyapunov readout, which steps a
-// reference and a perturbed copy one after the other — are both on the single
-// wasm thread and neither re-enters it.
+// The returned closure owns its scratch and is therefore NOT re-entrant:
+// each caller gets one of its own (dynamics.SetCustomMap).
 func NewIterateStep(exprs [3]*Expr, params [3][]*float32) dynamics.MapStep {
 	depth := 1
 	for _, e := range exprs {

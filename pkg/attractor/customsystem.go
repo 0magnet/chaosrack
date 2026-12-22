@@ -163,55 +163,63 @@ func (c *CustomSystem) registerCustomSystem() {
 	}
 	if c.iterate {
 		pp := c.paramPtrs(c.expr[:3])
-		dynamics.SetCustomMap(equation.NewIterateStep(
-			[3]*equation.Expr{c.expr[0], c.expr[1], c.expr[2]},
-			[3][]*float32{pp[0], pp[1], pp[2]}))
+		exprs := [3]*equation.Expr{c.expr[0], c.expr[1], c.expr[2]}
+		dynamics.SetCustomMap(func() dynamics.MapStep {
+			return equation.NewIterateStep(exprs, [3][]*float32{pp[0], pp[1], pp[2]})
+		})
 		return
 	}
 	c.registerCustomFlow()
 }
 
-// registerCustomFlow publishes the flow flavor. The closure keeps its own eval
-// scratch (everything runs on the one JS thread, but the audio callback must
-// not share generateCustom's stack mid-frame) and re-reads parameter values
-// each call so knob edits are live.
+// registerCustomFlow publishes the flow flavor, with a field for each caller
+// that looks it up: a field keeps eval scratch, and the scene and the speaker
+// of a native rack step the flow at once.
 func (c *CustomSystem) registerCustomFlow() {
 	exprs := c.expr
 	useW := c.flavorW()
-	stack := make([]float64, len(c.stack))
-	pv := [4][]float64{}
+	depth := len(c.stack)
 	pp := c.paramPtrs(exprs[:])
-	for i := range 4 {
-		if exprs[i] != nil {
-			pv[i] = make([]float64, len(exprs[i].Params))
-		}
-	}
 	dynamics.RegisterFlow4(dynamics.CustomKey, dynamics.FlowSys4{
-		Dt: func() float64 { return float64(c.dt) },
-		F: func(x, y, z, w float64) (float64, float64, float64, float64) {
-			vars := [5]float64{x, y, z, w, c.t}
-			eval := func(i int) float64 {
-				if exprs[i] == nil {
-					return 0
-				}
-				for k, ptr := range pp[i] {
-					if ptr != nil {
-						pv[i][k] = float64(*ptr)
-					}
-				}
-				return exprs[i].Eval(vars, pv[i], stack)
-			}
-			dx, dy, dz := eval(0), eval(1), eval(2)
-			dw := 0.0
-			if useW {
-				dw = eval(3)
-			}
-			return dx, dy, dz, dw
-		},
+		Dt:          func() float64 { return float64(c.dt) },
+		Own:         func(s *dynamics.FlowSys4) { s.F = c.fieldNew(exprs, pp, useW, depth) },
 		W:           func() float64 { return float64(c.w) },
 		SetW:        func(v float64) { c.w = float32(v) },
 		Interpreted: true,
 	})
+}
+
+// fieldNew is the equations as a vector field, for one goroutine at a time:
+// it keeps its own eval scratch, depth deep, and re-reads the parameters each
+// call so knob edits are live.
+func (c *CustomSystem) fieldNew(exprs [4]*equation.Expr, pp [][]*float32, useW bool, depth int) dynamics.Deriv4 {
+	stack := make([]float64, depth)
+	pv := [4][]float64{}
+	for i, e := range exprs {
+		if e != nil {
+			pv[i] = make([]float64, len(e.Params))
+		}
+	}
+	return func(x, y, z, w float64) (float64, float64, float64, float64) {
+		vars := [5]float64{x, y, z, w, c.t}
+		eval := func(i int) float64 {
+			if exprs[i] == nil {
+				return 0
+			}
+			for k, ptr := range pp[i] {
+				if ptr != nil {
+					pv[i][k] = float64(*ptr)
+				}
+			}
+			return exprs[i].Eval(vars, pv[i], stack)
+		}
+		dx, dy, dz := eval(0), eval(1), eval(2)
+		dw := 0.0
+		if useW {
+			dw = eval(3)
+		}
+		return dx, dy, dz, dw
+	}
 }
 
 // SurfaceKey is what the surface flavor's drawing is built from — F, the
