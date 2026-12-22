@@ -1,9 +1,6 @@
 package meters
 
-import (
-	"math"
-	"sort"
-)
+import "math"
 
 // Loudness to ITU-R BS.1770 and EBU R 128 — LUFS, loudness range and true peak.
 //
@@ -165,10 +162,9 @@ type LoudnessResult struct {
 
 // LoudnessMeter accumulates the blocks the four numbers are made of.
 //
-// It keeps the mean square of each 100 ms block rather than the samples: the
-// integrated measurement needs every block of a whole program and the short
-// ones are windows over the same blocks, so one list of block powers serves all
-// four and the memory is a few hundred bytes a minute rather than the audio.
+// It keeps the mean square of the last 3 s of 100 ms blocks, which the short
+// readings are windows over, and counts every 400 ms and 3 s window by its
+// loudness for the other two, so a day costs what a minute does.
 type LoudnessMeter struct {
 	sampleRate int
 	shelf, hp  biquad
@@ -178,7 +174,13 @@ type LoudnessMeter struct {
 	accN     int
 	blockLen int
 
-	blocks   []float64 // mean square per 100 ms block, summed over channels
+	// recent is the mean square of the newest blocks, summed over channels,
+	// block n of them all at n modulo its length.
+	recent [shortMS / stepMS]float64
+	blocks int
+	// gating and short count the 400 ms and the 3 s windows.
+	gating, short loudnessCounts
+
 	truePeak float64
 	// peakTail is the end of each channel, which the next buffer's first
 	// positions between samples are reconstructed with.
@@ -207,7 +209,8 @@ func (m *LoudnessMeter) Reset(sampleRate int) {
 	m.acc = [2]float64{}
 	m.accN = 0
 	m.blockLen = max(sampleRate*stepMS/1000, 1)
-	m.blocks = m.blocks[:0]
+	m.blocks = 0
+	m.gating, m.short = loudnessCounts{}, loudnessCounts{}
 	m.truePeak = 0
 	for c := range m.peakTail {
 		m.peakTail[c] = m.peakTail[c][:0]
@@ -241,8 +244,7 @@ func (m *LoudnessMeter) Add(l, r []float32) {
 		if m.accN >= m.blockLen {
 			// The channel weights are 1.0 for left and right; the standard's
 			// 1.41 is for the surround channels, which this app does not have.
-			ms := (m.acc[0] + m.acc[1]) / float64(m.accN)
-			m.blocks = append(m.blocks, ms)
+			m.blockAdd((m.acc[0] + m.acc[1]) / float64(m.accN))
 			m.acc = [2]float64{}
 			m.accN = 0
 		}
@@ -261,69 +263,87 @@ func loudnessOf(ms float64) float64 {
 	return v
 }
 
-// windowLoudness is the loudness over the last n blocks.
-func (m *LoudnessMeter) windowLoudness(ms int) float64 {
+// blockAdd takes in the mean square of one 100 ms block, and the windows it
+// completes: every one overlaps the next by all but a block, the 75% BS.1770
+// asks for of the 400 ms ones.
+func (m *LoudnessMeter) blockAdd(ms float64) {
+	m.recent[m.blocks%len(m.recent)] = ms
+	m.blocks++
+	if ms, ok := m.windowMean(blockMS); ok {
+		m.gating.add(ms)
+	}
+	if ms, ok := m.windowMean(shortMS); ok {
+		m.short.add(ms)
+	}
+}
+
+// windowMean is the mean square of the newest ms milliseconds, once there
+// are that many.
+func (m *LoudnessMeter) windowMean(ms int) (float64, bool) {
 	n := ms / stepMS
-	if n < 1 || len(m.blocks) < n {
-		return LoudnessFloor
+	if m.blocks < n {
+		return 0, false
 	}
 	var s float64
-	for _, b := range m.blocks[len(m.blocks)-n:] {
-		s += b
+	for i := m.blocks - n; i < m.blocks; i++ {
+		s += m.recent[i%len(m.recent)]
 	}
-	return loudnessOf(s / float64(n))
+	return s / float64(n), true
 }
 
-// overlappedBlocks builds the 400 ms gating blocks from the 100 ms ones — the
-// 75% overlap BS.1770 asks for, which is what stops a loud moment falling
-// across a block boundary and being averaged away.
-func (m *LoudnessMeter) overlappedBlocks() []float64 {
-	per := blockMS / stepMS
-	if len(m.blocks) < per {
-		return nil
+// windowLoudness is the loudness over the newest ms milliseconds.
+func (m *LoudnessMeter) windowLoudness(ms int) float64 {
+	v, ok := m.windowMean(ms)
+	if !ok {
+		return LoudnessFloor
 	}
-	out := make([]float64, 0, len(m.blocks)-per+1)
-	for i := 0; i+per <= len(m.blocks); i++ {
-		var s float64
-		for _, b := range m.blocks[i : i+per] {
-			s += b
-		}
-		out = append(out, s/float64(per))
-	}
-	return out
+	return loudnessOf(v)
 }
 
-// gatedMean applies the two-stage gate and returns the mean square that
-// survives it.
+// loudnessCounts is how many windows had each loudness above the absolute
+// gate, and the sum of their mean squares, in bins a fiftieth of an LU wide.
+type loudnessCounts [100 * loudnessBinsPerLU]struct {
+	n   int
+	sum float64
+}
+
+const loudnessBinsPerLU = 50
+
+// add counts a window of mean square ms, unless the absolute gate drops it.
+func (c *loudnessCounts) add(ms float64) {
+	if l := loudnessOf(ms); l > absGateLUFS {
+		b := &c[min(int((l-absGateLUFS)*loudnessBinsPerLU), len(c)-1)]
+		b.n++
+		b.sum += ms
+	}
+}
+
+// gated is the first bin past a relative gate, below the mean of them all,
+// and the windows from there up.
 //
 // The absolute gate first, then a relative one computed from what the absolute
 // gate left. Two stages because one cannot do it: an absolute threshold alone
 // cannot know what "quiet for this program" means, and a relative one alone
 // would be dragged down by the silence it is supposed to ignore.
-func gatedMean(blocks []float64) (float64, bool) {
-	var sum float64
-	var n int
-	for _, b := range blocks {
-		if loudnessOf(b) > absGateLUFS {
-			sum += b
-			n++
-		}
+func (c *loudnessCounts) gated(gateLU float64) (from, n int, sum float64) {
+	for i := range c {
+		n += c[i].n
+		sum += c[i].sum
 	}
 	if n == 0 {
-		return 0, false
+		return 0, 0, 0
 	}
-	threshold := loudnessOf(sum/float64(n)) + relGateLU
-	sum, n = 0, 0
-	for _, b := range blocks {
-		if l := loudnessOf(b); l > absGateLUFS && l > threshold {
-			sum += b
-			n++
+	threshold := loudnessOf(sum/float64(n)) + gateLU
+	for ; from < len(c); from++ {
+		if b := c[from]; b.n > 0 {
+			if loudnessOf(b.sum/float64(b.n)) > threshold {
+				break
+			}
+			n -= b.n
+			sum -= b.sum
 		}
 	}
-	if n == 0 {
-		return 0, false
-	}
-	return sum / float64(n), true
+	return from, n, sum
 }
 
 // loudnessRange is EBU Tech 3342: the spread between the 10th and 95th
@@ -334,58 +354,33 @@ func gatedMean(blocks []float64) (float64, bool) {
 // program. The gate is looser than the integrated measurement's because LRA
 // is ABOUT the quiet parts, and a −10 LU gate would discard what is being
 // measured.
-func loudnessRange(blocks []float64) float64 {
-	per := shortMS / stepMS
-	if len(blocks) < per {
+func loudnessRange(c *loudnessCounts) float64 {
+	from, n, _ := c.gated(lraRelGateLU)
+	if n < 2 {
 		return 0
 	}
-	var st []float64
-	for i := 0; i+per <= len(blocks); i++ {
-		var s float64
-		for _, b := range blocks[i : i+per] {
-			s += b
-		}
-		if l := loudnessOf(s / float64(per)); l > absGateLUFS {
-			st = append(st, l)
-		}
-	}
-	if len(st) < 2 {
-		return 0
-	}
-	var sum float64
-	for _, l := range st {
-		sum += math.Pow(10, (l-loudnessOffset)/10)
-	}
-	threshold := loudnessOf(sum/float64(len(st))) + lraRelGateLU
-	var kept []float64
-	for _, l := range st {
-		if l > threshold {
-			kept = append(kept, l)
-		}
-	}
-	if len(kept) < 2 {
-		return 0
-	}
-	sort.Float64s(kept)
-	return percentileOf(kept, 0.95) - percentileOf(kept, 0.10)
+	return c.percentile(from, n, 0.95) - c.percentile(from, n, 0.10)
 }
 
-// percentileOf reads a percentile from a sorted slice, interpolating between
-// the two neighbors rather than snapping to one.
-func percentileOf(sorted []float64, p float64) float64 {
-	if len(sorted) == 0 {
-		return 0
-	}
-	if len(sorted) == 1 {
-		return sorted[0]
-	}
-	x := p * float64(len(sorted)-1)
+// percentile reads a percentile of the n windows from bin from up,
+// interpolating between the two neighbors rather than snapping to one.
+func (c *loudnessCounts) percentile(from, n int, p float64) float64 {
+	x := p * float64(n-1)
 	i := int(x)
-	if i >= len(sorted)-1 {
-		return sorted[len(sorted)-1]
-	}
 	f := x - float64(i)
-	return sorted[i]*(1-f) + sorted[i+1]*f
+	return c.ranked(from, i)*(1-f) + c.ranked(from, min(i+1, n-1))*f
+}
+
+// ranked is the loudness of the window that i others from bin from up are
+// quieter than, as its bin's mean.
+func (c *loudnessCounts) ranked(from, i int) float64 {
+	for k := from; k < len(c); k++ {
+		if b := c[k]; i < b.n {
+			return loudnessOf(b.sum / float64(b.n))
+		}
+		i -= c[k].n
+	}
+	return LoudnessFloor
 }
 
 // Result reads the four numbers.
@@ -398,11 +393,11 @@ func (m *LoudnessMeter) Result() LoudnessResult {
 	if m.truePeak > 0 {
 		r.TruePeak = 20 * math.Log10(m.truePeak)
 	}
-	if ms, ok := gatedMean(m.overlappedBlocks()); ok {
-		r.Integrated = loudnessOf(ms)
+	if _, n, sum := m.gating.gated(relGateLU); n > 0 {
+		r.Integrated = loudnessOf(sum / float64(n))
 		r.OK = true
 	}
-	r.LRA = loudnessRange(m.blocks)
+	r.LRA = loudnessRange(&m.short)
 	return r
 }
 
