@@ -254,22 +254,34 @@ sweep-hi	3.0
 sweep-lo	3.0	
 sweep-p	3.2	
 sweep2-p	3.2	
+syn-arp	4.5	
+syn-arpo	4.5	
+syn-arpr	4.5	
 syn-atk	4.3	
 syn-brgt	3.9	
 syn-damp	3.9	
 syn-dark	4.0	
 syn-dec	4.2	
+syn-det2	4.5	
+syn-echo	4.5	
+syn-efbk	4.5	
+syn-etim	4.5	
 syn-fdec	3.8	
 syn-fm	3.2	
 syn-idec	3.8	
 syn-indx	3.5	
 syn-inhm	3.8	
 syn-ktrk	3.9	
+syn-lfod	4.5	
+syn-lfor	4.5	
+syn-lfot	4.5	
+syn-lfow	4.5	
+syn-name	5.3	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
 syn-part	3.3	
 syn-phas	4.2	
-syn-preset	3.0	
+syn-preset	5.3	the hint in the empty field is not drawn natively
 syn-rato	3.4	
 syn-rel	3.8	
 syn-reso	4.0	
@@ -281,6 +293,9 @@ syn-sus	3.9
 syn-tilt	3.1	
 syn-tone	3.7	
 syn-uni	3.4	
+syn-verb	4.5	
+syn-vsiz	4.5	
+syn-wav2	4.5	
 syn-wave	3.8	
 tbc-sw	8.0	switch thumb drop shadow
 thd-chan	3.1	
