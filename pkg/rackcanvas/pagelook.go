@@ -28,8 +28,22 @@ const pageKnobAtLeast = 30
 
 // pageCapAtLeast is how wide a disc is before it is shaded as a small knob's
 // body or a knob's fine cap (panel.css .stepknob, .knob-fine), lit from the
-// top left, where a smaller one is a lamp or a pin.
+// top left, where a smaller one is a lamp.
 const pageCapAtLeast = 14
+
+// pageShaded reports whether it is a disc drawn as a knob's body or cap. A
+// matrix's pin is as wide as a cap and is flat, so a small disc is shaded
+// only when it is marked as a cap or has a knob body's color.
+func pageShaded(it *rackpic.Item) bool {
+	if it.Round == 0 || it.Fill == nil || it.W < pageCapAtLeast {
+		return false
+	}
+	switch it.Mark {
+	case "fine", "finenone", "stepknob":
+		return true
+	}
+	return it.W >= pageKnobAtLeast || *it.Fill == pageKnobBody
+}
 
 // pageIndex is the picture's items by band of the page, so a frame draws
 // only the items over what it redraws.
@@ -366,7 +380,7 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 	}
 	if it.Fill != nil && !styled {
 		switch {
-		case it.Round != 0 && it.W >= pageCapAtLeast:
+		case pageShaded(it):
 			c.pageKnob(it, r, clip)
 		case it.Round != 0:
 			c.pageDisc(it, clip)
@@ -380,7 +394,7 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 	if len(it.Ticks) > 0 {
 		c.pageTicks(it, r, clip)
 	}
-	if it.Border != nil && !styled && !(it.Round != 0 && it.Fill != nil && it.W >= pageCapAtLeast) {
+	if it.Border != nil && !styled && !pageShaded(it) {
 		if it.Round != 0 {
 			ring(c.Image, r, rackpic.RGB(*it.Border), clip)
 		} else {

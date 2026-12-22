@@ -270,3 +270,22 @@ func TestTheStatusLineCarriesTheTitleWithoutAChrome(t *testing.T) {
 	}
 	t.Fatal("no knob in view has a title")
 }
+
+// A matrix's pin is as wide as a knob's cap and is flat all the same.
+func TestAPinIsNotShadedAsACap(t *testing.T) {
+	dark, body, fine := 0x141a21, pageKnobBody, 0x484848
+	for _, c := range []struct {
+		name string
+		it   rackpic.Item
+		want bool
+	}{
+		{"a pin", rackpic.Item{Round: 1, W: 19, H: 19, Fill: &dark, Mark: "btn mxpin-0-0"}, false},
+		{"a fine cap", rackpic.Item{Round: 1, W: 19, H: 19, Fill: &fine, Mark: "fine"}, true},
+		{"a small knob", rackpic.Item{Round: 1, W: 18, H: 18, Fill: &body}, true},
+		{"a lamp", rackpic.Item{Round: 1, W: 8, H: 8, Fill: &body}, false},
+	} {
+		if got := pageShaded(&c.it); got != c.want {
+			t.Errorf("%s: shaded %v, want %v", c.name, got, c.want)
+		}
+	}
+}
