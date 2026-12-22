@@ -181,6 +181,8 @@ func ffmpegOpen(path string) (Source, error) {
 		cancel()
 		return nil, err
 	}
+	said := &headWriter{most: 2048}
+	cmd.Stderr = said
 	if err := cmd.Start(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("ffmpeg: %w", err)
@@ -188,7 +190,10 @@ func ffmpegOpen(path string) (Source, error) {
 	y, err := y4mOpen(out)
 	if err != nil {
 		cancel()
-		cmd.Wait() //nolint:errcheck,gosec // the header's error is the one to report
+		cmd.Wait() //nolint:errcheck,gosec // ffmpeg says why on stderr
+		if why := strings.TrimSpace(string(said.b)); why != "" {
+			return nil, fmt.Errorf("ffmpeg: %s", why)
+		}
 		return nil, fmt.Errorf("%s through ffmpeg: %w", path, err)
 	}
 	p := &player{stop: make(chan struct{}), done: make(chan struct{})}
@@ -202,4 +207,15 @@ func ffmpegOpen(path string) (Source, error) {
 		cmd.Wait() //nolint:errcheck,gosec // stopped on purpose, or its error is the stream's
 	}()
 	return p, nil
+}
+
+// headWriter keeps the first most bytes written to it.
+type headWriter struct {
+	b    []byte
+	most int
+}
+
+func (w *headWriter) Write(p []byte) (int, error) {
+	w.b = append(w.b, p[:min(len(p), w.most-len(w.b))]...)
+	return len(p), nil
 }

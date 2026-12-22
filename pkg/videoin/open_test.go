@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -83,5 +84,23 @@ func TestAY4MFileOfNoFramesFails(t *testing.T) {
 	case <-closed:
 	case <-time.After(2 * time.Second):
 		t.Error("Close has not returned")
+	}
+}
+
+// A video ffmpeg cannot read is refused with ffmpeg's reason. The ffmpeg
+// here is a script, since CI has none.
+func TestAnUnreadableVideoSaysWhy(t *testing.T) {
+	dir := t.TempDir()
+	script := "#!/bin/sh\necho 'moov atom not found' >&2\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(dir, "ffmpeg"), []byte(script), 0o700); err != nil { //nolint:gosec // it has to run
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	path := filepath.Join(dir, "broken.mp4")
+	if err := os.WriteFile(path, []byte("not a video"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(path); err == nil || !strings.Contains(err.Error(), "moov atom not found") {
+		t.Errorf("the error is %v", err)
 	}
 }
