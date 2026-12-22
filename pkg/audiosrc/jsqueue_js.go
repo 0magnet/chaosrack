@@ -11,7 +11,7 @@ import (
 // The audio sources' arrivals wait in JS until Go reads samples.
 //
 // Audio arrives in small pieces — a WebTransport datagram, a WebSocket
-// message, a worklet's batch — some 180 to 190 of them a second, and a Go
+// message — some 180 to 190 of them a second, and a Go
 // handler for each was a call into Go for each. Under TinyGo every such call
 // is a goroutine, and up to 0.42 every goroutine leaves its 64 KB stack
 // behind: twelve megabytes of garbage a second from the audio alone, and the

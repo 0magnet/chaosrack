@@ -5,7 +5,6 @@ package audiosrc
 import (
 	"errors"
 	"syscall/js"
-	"unsafe"
 )
 
 // MicOptions configures a microphone Source.
@@ -14,10 +13,6 @@ type MicOptions struct {
 	// device or browser only exposes one channel; check Channels() after
 	// Ready to know what you actually got.
 	Stereo bool
-
-	// BufferSize is the ScriptProcessorNode buffer size in sample frames
-	// (a power of two, 256..16384). Default DefaultMicBufferSize.
-	BufferSize int
 
 	// RingSize is the number of samples retained per channel. Must exceed
 	// the largest snapshot window and per-frame drain backlog. Default
@@ -33,42 +28,9 @@ type MicOptions struct {
 	Also js.Value
 }
 
-// DefaultMicBufferSize is the ScriptProcessorNode buffer, in sample frames.
-//
-// It is THE display latency of every live-audio mode ON THE FALLBACK PATH
-// ONLY. The capture now prefers an AudioWorklet (worklet_js.go), which runs
-// on the audio thread at 5.3 ms and cannot be starved by rendering; this is
-// what a browser that refuses one gets. The node cannot call
-// back until it has collected a whole buffer, so the rings it feeds are
-// refreshed once per buffer and hold still in between.
-//
-// It was 4096, which is 85 ms at 48 kHz, and measured against a real page: new
-// audio arrived at 12.3 Hz while the renderer ran at 60, so 70% of rendered
-// frames drew exactly what the frame before them drew. That is what "the scope
-// lags the sound" is — not a delay line somewhere, a display refreshed twelve
-// times a second. The samples are current when they arrive; the wait is for
-// them to arrive at all, which makes the visible lag anything from nothing to
-// a full buffer, averaging half of it.
-//
-// 1024 is 21 ms, measured at 41.7 Hz with NO stale frames at all against the
-// same page. Below that the numbers stop improving in the way they should: at
-// 512 the callbacks arrive in bursts a tenth of a millisecond apart, which is
-// the node dumping a queue because the main thread — where onaudioprocess runs,
-// alongside the WebGL render loop — did not get back in time. Buffers dropped
-// that way are gaps in the ring, and a gap is worse than a frame of staleness.
-// So this is the smallest size that still keeps ahead of the renderer, not the
-// smallest size the node will take.
-//
-// The real fix is an AudioWorklet, which runs on the audio thread and cannot
-// be starved by rendering at all. That is now the default path — the module
-// is a dozen lines built as a Blob so nothing has to be deployed beside the
-// wasm — and this size is what remains for browsers that will not take it.
-const DefaultMicBufferSize = 1024
-
 // NewMic requests microphone access via getUserMedia and captures the
-// continuous sample stream with a ScriptProcessorNode whose onaudioprocess
-// callback runs in Go (no separate JS worklet module — keeps everything in
-// wasm). Samples flow into per-channel ring buffers that serve TimeDomain
+// continuous sample stream (nodeReader). Samples flow into per-channel ring
+// buffers that serve TimeDomain
 // (latest window, e.g. xy scope), Drain (the continuous mono stream the
 // overlapping STFT needs) and DrainStereo (the same, both channels).
 //
@@ -76,9 +38,6 @@ const DefaultMicBufferSize = 1024
 // or plain http:// LAN pages, Err() is set once the browser refuses;
 // callers should render a fallback.
 func NewMic(opts MicOptions) Source {
-	if opts.BufferSize == 0 {
-		opts.BufferSize = DefaultMicBufferSize
-	}
 	if opts.RingSize == 0 {
 		opts.RingSize = DefaultRingSize
 	}
@@ -126,15 +85,12 @@ type micSource struct {
 	opts MicOptions
 	err  error
 
-	stream    js.Value
-	audioCtx  js.Value
-	ownsCtx   bool     // false when opts.Context supplied it — never close then
-	src       js.Value // MediaStreamAudioSourceNode
-	unpatch   func()   // lets go of the nodes feeding src, nil when none do
-	processor js.Value // ScriptProcessorNode
-	onProcess js.Func
-	worklet   js.Value // AudioWorkletNode, when the browser took one
-	batches   *jsQueue // its port's batches, until a reader takes them (jsqueue_js.go)
+	stream   js.Value
+	audioCtx js.Value
+	ownsCtx  bool        // false when opts.Context supplied it — never close then
+	src      js.Value    // MediaStreamAudioSourceNode
+	unpatch  func()      // lets go of the nodes feeding src, nil when none do
+	reader   *nodeReader // of src, once capturing
 
 	// media is the <audio> element NewStream plays, and its callbacks, kept
 	// for the life of the page as the mic's promise callbacks are.
@@ -143,10 +99,6 @@ type micSource struct {
 
 	ringL *ring
 	ringR *ring // nil when mono
-
-	// Scratch reused every callback to move a channel's Float32Array into
-	// Go without per-sample JS round-trips.
-	byteScratch []byte
 
 	sampleRate int
 	channels   int
@@ -193,62 +145,23 @@ func (m *micSource) onStream(_ js.Value, args []js.Value) any {
 	return nil
 }
 
-// capture reads m.src into the rings, through a worklet if the browser takes
-// one. m.src, m.audioCtx and m.channels are set.
+// capture reads m.src into the rings. m.src, m.audioCtx and m.channels are
+// set.
 func (m *micSource) capture() {
-	if m.channels == 0 {
-		m.channels = 1
-	}
-	if m.channels >= 2 {
+	m.channels = min(max(m.channels, 1), 2)
+	if m.channels == 2 {
 		m.ringR = newRing(m.opts.RingSize)
 	}
-
-	m.byteScratch = make([]byte, m.opts.BufferSize*4)
-
-	// An AudioWorklet first: it runs on the audio thread, so its latency is
-	// a batching choice rather than a floor, and a late render frame cannot
-	// make it drop audio. It is asynchronous — the module has to compile
-	// before the node exists — so the ScriptProcessor goes up only if it
-	// fails. See worklet_js.go.
-	m.startWorklet(func(ok bool) {
-		if m.closed {
-			return
-		}
-		if !ok {
-			m.startScriptProcessor()
-		}
-		m.ready = true
-	})
+	m.reader = newNodeReader(m.audioCtx, m.src, m.channels)
+	m.ready = true
 }
 
-// handleProcess pulls one buffer of input samples per channel into the
-// rings. Runs on the JS main thread, serialized with the render loop.
-func (m *micSource) handleProcess(_ js.Value, args []js.Value) any {
-	if m.closed || len(args) == 0 {
-		return nil
+// pump puts what has played since the last call into the rings. Every reader
+// of them calls it first.
+func (m *micSource) pump() {
+	if !m.closed && m.reader != nil {
+		m.reader.pump(m.ringL, m.ringR)
 	}
-	inBuf := args[0].Get("inputBuffer")
-	m.pullChannel(inBuf, 0, m.ringL)
-	if m.ringR != nil {
-		m.pullChannel(inBuf, 1, m.ringR)
-	}
-	return nil
-}
-
-func (m *micSource) pullChannel(inBuf js.Value, ch int, r *ring) {
-	data := inBuf.Call("getChannelData", ch) // Float32Array
-	n := data.Get("length").Int()
-	byteLen := n * 4
-	if byteLen > len(m.byteScratch) {
-		byteLen = len(m.byteScratch)
-		n = byteLen / 4
-	}
-	u8 := js.Global().Get("Uint8Array").New(data.Get("buffer"))
-	js.CopyBytesToGo(m.byteScratch[:byteLen], u8)
-	// Reinterpret the little-endian bytes as float32 (host-native order on
-	// wasm is little-endian, matching Float32Array's layout).
-	samples := unsafe.Slice((*float32)(unsafe.Pointer(&m.byteScratch[0])), n) //nolint:gosec // reinterpreting a typed slice as its backing bytes to cross into JS without a second copy
-	r.write(samples)
 }
 
 func (m *micSource) onError(_ js.Value, args []js.Value) any {
@@ -312,13 +225,8 @@ func (m *micSource) Close() {
 		return
 	}
 	m.closed = true
-	if !m.processor.IsUndefined() {
-		m.processor.Call("disconnect")
-		m.processor.Set("onaudioprocess", js.Null())
-	}
-	if !m.worklet.IsUndefined() && m.worklet.Truthy() {
-		m.worklet.Get("port").Set("onmessage", js.Null())
-		m.worklet.Call("disconnect")
+	if m.reader != nil {
+		m.reader.close()
 	}
 	if !m.src.IsUndefined() {
 		m.src.Call("disconnect")
@@ -332,9 +240,6 @@ func (m *micSource) Close() {
 	}
 	if m.ownsCtx && !m.audioCtx.IsUndefined() {
 		m.audioCtx.Call("close")
-	}
-	if m.onProcess.Truthy() {
-		m.onProcess.Release()
 	}
 }
 
@@ -354,7 +259,7 @@ func stopTracks(stream js.Value) {
 // DrainStereo hands over both channels' unread samples. A mono capture copies
 // the one it has into both, as TimeDomainStereo does.
 //
-// The two rings are written in lockstep by handleProcess, so draining them
+// The two rings are written in lockstep by pump, so draining them
 // independently returns the same count from each — but the smaller of the two
 // is what gets reported rather than the left's, because a source that has just
 // gone from one channel to two has a right ring with nothing in it yet, and a
@@ -376,19 +281,4 @@ func (m *micSource) DrainStereo(l, r []float32) int {
 		n = got
 	}
 	return n
-}
-
-// startScriptProcessor is the original capture graph, kept for any browser
-// that will not take a worklet.
-//
-// Deprecated but universally supported, and — the reason it was the only
-// path — its callback runs here in Go without a JS module.
-func (m *micSource) startScriptProcessor() {
-	m.processor = m.audioCtx.Call("createScriptProcessor", m.opts.BufferSize, m.channels, 1)
-	m.onProcess = js.FuncOf(m.handleProcess)
-	m.processor.Set("onaudioprocess", m.onProcess)
-	m.src.Call("connect", m.processor)
-	// Must reach the destination for onaudioprocess to fire. We never write
-	// the output buffer, so it stays silent (no mic→speaker echo).
-	m.processor.Call("connect", m.audioCtx.Get("destination"))
 }

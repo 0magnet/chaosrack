@@ -20,9 +20,6 @@ import (
 // Browsers start sound only after a click or key on the page, so a stream
 // refused that way starts on the first one.
 func NewStream(url string, opts MicOptions) Source {
-	if opts.BufferSize == 0 {
-		opts.BufferSize = DefaultMicBufferSize
-	}
 	if opts.RingSize == 0 {
 		opts.RingSize = DefaultRingSize
 	}
