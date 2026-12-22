@@ -880,7 +880,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .btn-row{gap:5px;align-items:center;white-space:nowrap;}
 .pushbtn{width:17px;height:17px;border-radius:3px;background:radial-gradient(circle at 35% 28%,#8f8f8f,#3a3a3a 68%,#202020);border:1px solid #0d0d0d;box-shadow:0 2px 2px #000,inset 0 1px 1px #b0b0b0,inset 0 -2px 2px #000;cursor:pointer;flex:0 0 auto;padding:0;}
 .pushbtn:hover{box-shadow:0 2px 2px #000,inset 0 1px 1px #b0b0b0,inset 0 -2px 2px #000,0 0 0 1px #3a7bff66;}
-.pushbtn:active{background:radial-gradient(circle at 35% 28%,#5a5a5a,#282828 68%);box-shadow:0 1px 1px #000,inset 0 2px 3px #000;transform:translateY(1px);}
+.pushbtn:active{background:radial-gradient(circle at 65% 72%,#6a6a6a,#2a2a2a 60%,#121212);}
 .btn-lbl{font-family:'Chakra Petch',sans-serif;font-size:11px;color:#cdd;letter-spacing:.5px;}
 /* indicator lamp */
 .lamp{width:9px;height:9px;border-radius:50%;flex:0 0 auto;display:inline-block;vertical-align:middle;background:radial-gradient(circle at 35% 30%,#9dff9d,#18b21b 70%);box-shadow:0 0 5px #2fdd33,inset 0 0 2px #0a5a0c;}
@@ -951,7 +951,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    (trioColumn). One size, whatever the legend: as wide as a bank cell has
    room for beside its knob's scale, and a four-letter legend fits it. */
 .trio-btn{display:flex;align-items:center;justify-content:center;width:calc(16px*var(--kscale,1));height:calc(13px*var(--kscale,1));padding:0;border:1px solid #0b0e11;border-radius:2px;background:linear-gradient(#3a4148,#23282d);box-shadow:0 1px 1px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.08);cursor:pointer;}
-.trio-btn:active{transform:translateY(1px);}
+.trio-btn:active{background:linear-gradient(#0c0f12,#4a535c);}
 .trio-lamp{display:block;font-family:'Chakra Petch',sans-serif;font-style:normal;font-weight:700;font-size:calc(6px*var(--kscale,1));letter-spacing:-0.3px;line-height:1;white-space:nowrap;color:#8d959c;}
 .trio-btn.trio-on .trio-lamp{color:var(--led-col,#ff3b30);text-shadow:0 0 4px var(--led-glow,#ff2a20);}
 .trio:not(.trio-live) .trio-btn,.trio-btn.trio-dead{cursor:default;opacity:0.55;}
@@ -1172,7 +1172,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   box-shadow: 0 2px 2px #000, inset 0 1px 1px #b0b0b0, inset 0 -2px 2px #000;
 }
 .recbtn:hover { box-shadow: 0 2px 2px #000, inset 0 1px 1px #b0b0b0, inset 0 -2px 2px #000, 0 0 0 1px #3a7bff66; }
-.recbtn:active { background: radial-gradient(circle at 35% 28%, #5a5a5a, #282828 68%); box-shadow: 0 1px 1px #000, inset 0 2px 3px #000; transform: translateY(1px); }
+.recbtn:active { background: radial-gradient(circle at 65% 72%, #6a6a6a, #2a2a2a 60%, #121212); }
 .recbtn-rec { border-radius: 50%; }
 .recbtn-rec::after {
   content: ""; display: block; width: 7px; height: 7px; margin: auto;
@@ -1665,7 +1665,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    (drums_js.go). Lit amber while a hit sounds, by the Web Animations API. */
 .drm-pads{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(5px*var(--kscale,1));align-self:stretch;margin:calc(10px*var(--kscale,1)) 4px 4px calc(8px*var(--kscale,1));}
 .drm-pad{display:flex;align-items:center;justify-content:center;min-height:calc(30px*var(--kscale,1));box-sizing:border-box;background:linear-gradient(#2a3038,#151a20);border:1px solid #3a3226;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.6);font-family:'B612 Mono',monospace;font-size:calc(8px*var(--kscale,1));letter-spacing:0;text-transform:uppercase;color:#c9b48a;cursor:pointer;user-select:none;touch-action:none;}
-.drm-pad:active{filter:brightness(1.4);}
+.drm-pad:active{background:linear-gradient(#4d5866,#2c3541);}
 /* Rhythm module: the row of preset tabs, and the beat lamps beside Run.
    Drawn as the rocker tabs on a home organ were — ivory faces tilted toward
    you, going dark and sinking a pixel when pressed, with only one down at a
