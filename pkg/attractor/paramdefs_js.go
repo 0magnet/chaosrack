@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/implicit"
 	"github.com/0magnet/chaosrack/pkg/sacred"
+	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/takens"
 )
 
@@ -184,11 +185,28 @@ var turtlePhysParams = func() (out []paramDef) {
 	return out
 }()
 
-// quietParams are parameters the model turns itself — Pong's motorized
-// paddle pots, written back twenty times a second while the machine plays.
-// Turning one reseeds nothing and redraws nothing, and a link does not carry
-// where a paddle happened to be.
+// quietParams are parameters that rebuild nothing when turned: Pong's motorized
+// paddle pots, and what is read anew every frame (water, shader, Model Out).
 var quietParams = map[string]bool{"pong-pad-l": true, "pong-pad-r": true}
+
+// linkSkippedParams are parameters a link does not carry: the paddle pots Pong
+// turns itself, and the knobs a shader's own controls and script turn.
+var linkSkippedParams = func() map[string]bool {
+	out := map[string]bool{"pong-pad-l": true, "pong-pad-r": true}
+	for _, id := range ShaderKnobs {
+		out[id] = true
+	}
+	return out
+}()
+
+// linkCarries reports whether a link carries p: one that is off its default,
+// and not a shader dropped on the page, which nobody else has.
+func linkCarries(p paramDef) bool {
+	if *p.Value == p.Def || linkSkippedParams[p.ID] {
+		return false
+	}
+	return p.ID != "shader-pick" || int(*p.Value+0.5) < len(shader.BundledNames)
+}
 
 var attractorParams = map[string][]paramDef{
 	"lissajou": {

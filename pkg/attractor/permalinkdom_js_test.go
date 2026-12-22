@@ -3,10 +3,14 @@
 package attractor
 
 import (
+	"regexp"
+	"slices"
+	"strings"
 	"syscall/js"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
 // linkDocumentJS is a document of the elements added to it, which hold a
@@ -97,6 +101,156 @@ func TestALinkCarriesASavedPresetsName(t *testing.T) {
 		pe.applyStateFrom("#lorenz&" + link)
 		if got := c.sel.Get("value").String(); got != want {
 			t.Errorf("%s restored %q, want %q", link, got, want)
+		}
+	}
+}
+
+// linkMarkupControls are the controls permaCtls names, as the panel's markup
+// has them.
+func linkMarkupControls(t *testing.T, d js.Value) {
+	t.Helper()
+	tag := regexp.MustCompile(`(?s)<(input|select)\b([^>]*)>(?:(.*?)</select>)?`)
+	option := regexp.MustCompile(`<option value="([^"]*)"([^>]*)>`)
+	attr := func(s, name string) string {
+		if m := regexp.MustCompile(`\b` + name + `="([^"]*)"`).FindStringSubmatch(s); m != nil {
+			return m[1]
+		}
+		return ""
+	}
+	for _, c := range permaCtls {
+		at := strings.Index(controlsBody, `id="`+c.id+`"`)
+		m := tag.FindStringSubmatch(controlsBody[strings.LastIndex(controlsBody[:at], "<"):])
+		if m == nil {
+			t.Fatalf("no markup for %s", c.id)
+		}
+		if m[1] == "input" {
+			d.Call("input", c.id, attr(m[2], "value"), strings.Contains(m[2], " checked"))
+			continue
+		}
+		var values []any
+		chosen := 0
+		for i, o := range option.FindAllStringSubmatch(m[3], -1) {
+			values = append(values, o[1])
+			if strings.Contains(o[2], " selected") {
+				chosen = i
+			}
+		}
+		if len(values) < 2 { // filled for the model or the grid as the page runs
+			values = []any{"0", "1", "2"}
+		}
+		d.Call("select", c.id, values, chosen)
+	}
+}
+
+// linkParams are every parameter a control sets under mode, each with a
+// control that sets it.
+func linkParams(d js.Value, mode string) []paramDef {
+	params := slices.Clone(attractorParams[mode])
+	for _, m := range homedModules {
+		for _, p := range m.params() {
+			if !slices.ContainsFunc(params, func(o paramDef) bool { return o.ID == p.ID }) {
+				params = append(params, p)
+			}
+		}
+	}
+	params = append(params, modelOutParams...)
+	for _, p := range params {
+		el := d.Call("range", p.ID, p.Min, p.Max, p.Def)
+		dom.On(el, "input", func(js.Value, []js.Value) any {
+			*p.Value = float32(parseOr0(el.Get("value").String()))
+			return nil
+		})
+	}
+	return params
+}
+
+// linkOther is a value of p's range that is not its default, on its step.
+func linkOther(p paramDef) float32 {
+	if v := p.Min + p.Step; v != p.Def && v <= p.Max {
+		return v
+	}
+	return p.Max
+}
+
+// Every parameter of every model comes back from a link as it was set, but
+// those a link leaves out on purpose.
+func TestALinkCarriesEveryParameter(t *testing.T) {
+	was := run.selectedMode
+	defer func() { run.selectedMode = was }()
+	for mode := range attractorParams {
+		run.selectedMode = mode
+		params := linkParams(linkDocument(t), mode)
+		for _, p := range params {
+			*p.Value = linkOther(p)
+		}
+		link := perma.serializeState()
+		for _, p := range params {
+			*p.Value = p.Def
+		}
+		perma.applyStateFrom("#" + link)
+		for _, p := range params {
+			want := linkOther(p)
+			if linkSkippedParams[p.ID] {
+				want = p.Def
+			}
+			if d := *p.Value - want; d > 1e-5*max(1, want, -want) || -d > 1e-5*max(1, want, -want) {
+				t.Errorf("%s: %s was set to %v and came back %v", mode, p.ID, want, *p.Value)
+			}
+			*p.Value = p.Def
+		}
+	}
+}
+
+// Every control of the panel's markup that has a link key comes back from a
+// link as it was set.
+func TestALinkCarriesEveryMarkupControl(t *testing.T) {
+	d := linkDocument(t)
+	linkMarkupControls(t, d)
+	pe := &permalinkState{hashPinnedSpin: map[string]string{}}
+	pe.capturePermaDefaults()
+	set := map[string]string{}
+	value := func(c permaCtl) string { return ctlValue(c, d.Call("getElementById", c.id)) }
+	for _, c := range permaCtls {
+		el := d.Call("getElementById", c.id)
+		switch {
+		case c.check:
+			el.Set("checked", !el.Get("checked").Bool())
+		case isColorKey(c.key):
+			el.Set("value", "#123456")
+		default:
+			el.Set("selectedIndex", (el.Get("selectedIndex").Int()+1)%el.Get("options").Length())
+		}
+		set[c.id] = value(c)
+	}
+	link := pe.serializeState()
+	linkMarkupControls(t, d)
+	pe.applyStateFrom("#" + link)
+	for _, c := range permaCtls {
+		if got := value(c); got != set[c.id] {
+			t.Errorf("%s (%s) was set to %q and came back %q from %s", c.id, c.key, set[c.id], got, link)
+		}
+	}
+}
+
+// A shader's pick, mix and speed are in the link whether it is the model or
+// behind it. One dropped on the page is not: nobody else has the file.
+func TestALinkCarriesTheShader(t *testing.T) {
+	was, wasBehind := run.selectedMode, bgVisual
+	defer func() { run.selectedMode, bgVisual, shd.pickF, shd.mixF = was, wasBehind, 0, 1 }()
+	for _, c := range []struct {
+		mode, behind string
+		pick         float32
+		want         string
+	}{
+		{"shader", "", 3, "shader&p.pick=3&p.mix=0.5"},
+		{"lorenz", "shader", 3, "lorenz&p.shader-pick=3&p.shader-mix=0.5"},
+		{"lorenz", "", 3, "lorenz"},
+		{"shader", "", float32(len(shader.BundledNames)), "shader&p.mix=0.5"},
+	} {
+		run.selectedMode, bgVisual, shd.pickF, shd.mixF = c.mode, c.behind, c.pick, 0.5
+		linkDocument(t)
+		if got := perma.serializeState(); got != c.want {
+			t.Errorf("%+v is written %s", c, got)
 		}
 	}
 }

@@ -343,11 +343,11 @@ func writeBuiltControls(b *strings.Builder) {
 }
 
 // writeParams appends the parameters that differ from their defaults: the
-// running model's, then the homed modules'.
+// running model's, a shader's behind or on it, then the homed modules'.
 func writeParams(b *strings.Builder) {
 	// Attractor parameters that differ from their default.
 	for _, p := range attractorParams[run.selectedMode] {
-		if *p.Value != p.Def && !quietParams[p.ID] {
+		if linkCarries(p) {
 			b.WriteString("&p.")
 			b.WriteString(paramKey(p.ID))
 			b.WriteString("=")
@@ -362,9 +362,16 @@ func writeParams(b *strings.Builder) {
 	for _, p := range attractorParams[run.selectedMode] {
 		own[p.ID] = true
 	}
+	if !own["shader-pick"] && (bgVisual == "shader" || skin.source == "shader") {
+		for _, p := range attractorParams["shader"] {
+			if linkCarries(p) {
+				b.WriteString("&p." + paramKey(p.ID) + "=" + permaFmt(*p.Value))
+			}
+		}
+	}
 	for _, m := range homedModules {
 		for _, p := range m.params() {
-			if !own[p.ID] && *p.Value != p.Def && !quietParams[p.ID] {
+			if !own[p.ID] && linkCarries(p) {
 				b.WriteString("&p." + paramKey(p.ID) + "=" + permaFmt(*p.Value))
 			}
 		}
