@@ -275,6 +275,7 @@ func (o *Offline) Frame(w, h int, l, r []float32) (img *rackpic.Image, spkL, spk
 func (c *capture) feed(l, r []float32, n int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.most = max(c.most, n)
 	for i := range n {
 		var a, b float32
 		if i < len(l) {

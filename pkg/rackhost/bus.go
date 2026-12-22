@@ -141,6 +141,7 @@ func newestOf(ring [2][]float32, at, n int) (l, r []float32) {
 type capture struct {
 	mu   sync.Mutex
 	fifo [2][]float32
+	most int // the most samples that came in at once
 	stop func()
 	// loopback is the capture being the rack's own speakers, fed as it
 	// renders them, where the machine's audio cannot be had.
@@ -154,6 +155,10 @@ var errCaptureNone = errors.New("no capture of what is playing on this platform"
 
 // captureDepth is how much of the capture waits to be mixed.
 const captureDepth = sampleRate
+
+// captureSlack is how much more than one arrival and one taking may wait, for
+// chunks that come late. What is older was missed and is dropped.
+const captureSlack = sampleRate / 20
 
 // startCapture is how a capture starts (hostCapture). Tests replace it.
 var startCapture = hostCapture
@@ -171,6 +176,7 @@ func CaptureStartSet(start func(source string, write func([]float32) error) (sto
 func (c *capture) write(p []float32) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.most = max(c.most, len(p)/2)
 	for i := 0; i+1 < len(p); i += 2 {
 		c.fifo[0] = append(c.fifo[0], p[i])
 		c.fifo[1] = append(c.fifo[1], p[i+1])
@@ -183,17 +189,20 @@ func (c *capture) write(p []float32) error {
 }
 
 // take moves n samples of the capture into l and r: what has come in, the
-// rest silence.
+// rest silence. It keeps to the newest: samples that piled up while nothing
+// took them would otherwise delay every one after.
 func (c *capture) take(l, r []float32, n int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	k := min(n, len(c.fifo[0]))
-	copy(l, c.fifo[0][:k])
-	copy(r, c.fifo[1][:k])
+	from := max(len(c.fifo[0])-n-c.most-captureSlack, 0)
+	to := min(from+n, len(c.fifo[0]))
+	k := to - from
+	copy(l, c.fifo[0][from:to])
+	copy(r, c.fifo[1][from:to])
 	clear(l[k:n])
 	clear(r[k:n])
-	c.fifo[0] = append(c.fifo[0][:0], c.fifo[0][k:]...)
-	c.fifo[1] = append(c.fifo[1][:0], c.fifo[1][k:]...)
+	c.fifo[0] = append(c.fifo[0][:0], c.fifo[0][to:]...)
+	c.fifo[1] = append(c.fifo[1][:0], c.fifo[1][to:]...)
 }
 
 // running reports whether the capture is open.
@@ -206,7 +215,7 @@ func (c *capture) close() {
 		c.stop, c.loopback = nil, false
 	}
 	c.mu.Lock()
-	c.fifo = [2][]float32{}
+	c.fifo, c.most = [2][]float32{}, 0
 	c.mu.Unlock()
 }
 

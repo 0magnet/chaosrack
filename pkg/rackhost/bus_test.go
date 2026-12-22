@@ -285,3 +285,35 @@ func TestMicGrantedRecordsTheMicrophone(t *testing.T) {
 	}
 	t.Fatal("MIC on and granted, but the capture never opened the microphone")
 }
+
+// While the speakers play and just after they stop, the capture goes on
+// coming in: what no one took is not left as a delay on all that follows.
+func TestTheCaptureStaysInTimeAsTheSpeakersStop(t *testing.T) {
+	f := &fakeCapture{}
+	withCapture(t, f)
+	r, c := idleRack(t, "xy")
+	const frame = sampleRate / 50
+	step := func(use func()) {
+		c.t = c.t.Add(20 * time.Millisecond)
+		if f.write != nil {
+			f.feed(frame, 440)
+		}
+		use()
+	}
+	look := func() { look(t, r) }
+	l, rt := make([]float32, frame), make([]float32, frame)
+	for range 3 {
+		for range 25 {
+			step(look)
+		}
+		for range 25 {
+			step(func() { r.Fill(l, rt) })
+		}
+		for range 100 {
+			step(look)
+		}
+		if late := len(r.sound.capt.fifo[0]); late > sampleRate/10 {
+			t.Errorf("2 s after the speakers stop, the capture is %d ms late", late*1000/sampleRate)
+		}
+	}
+}
