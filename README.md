@@ -725,7 +725,7 @@ dz/dt = −z + x(by + z)
 Simone Attractor — a point drawn toward s·(sin(ay) + cos(bz), sin(az) + cos(bx), sin(ax) + cos(by)): the trigonometric map of the Simone attractor written as a flow, each coordinate driven by the other two.
 From Shashank Tomar's strange attractors.
 Chaotic for some (a, b) and periodic for others;
-b = 2.49 is chaotic.
+a = 5.40, b = 2.40, where it starts, is chaotic.
 
 ```
 dx/dt = s(sin(ay) + cos(bz)) − x
