@@ -346,6 +346,9 @@ func settingOf(c racktui.Control, op string, args []any) (string, error) {
 			step = -1
 		}
 		if c.IsSelect {
+			if len(c.Options) == 0 {
+				return "", fmt.Errorf("%s has no options", c.ID)
+			}
 			i := slices.Index(c.Options, c.Value)
 			return c.Options[min(max(i+step, 0), len(c.Options)-1)], nil
 		}
@@ -364,7 +367,7 @@ func settingOf(c racktui.Control, op string, args []any) (string, error) {
 	}
 	if op == opNorm {
 		f, ok := argNumber(args[0])
-		if !ok {
+		if !ok || math.IsNaN(f) {
 			return "", errors.New("norm takes a number from 0 to 1")
 		}
 		f = min(max(f, 0), 1)
