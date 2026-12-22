@@ -98,6 +98,7 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/rta.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/xfer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/waterfall.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/pitchspiral.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/shader.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/ruttetra.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
