@@ -3263,31 +3263,31 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Mixer
 
-<img src="docs/img/module/mixer.jpg" alt="The Mixer module" width="426" height="513" align="left">
+![The Mixer module](docs/img/module/mixer.jpg)
 
-9.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL below, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
+10.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
 
 <details><summary>Controls</summary>
 
 - **pin** — PIN — the pin LVL is setting: the last one pressed or turned, as source>row
-- **lvl** — 9.2.2 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+- **lvl** — 10.5.1 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+- **Mic** — 10.5.2
+- **Mic** — 10.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
 
 </details>
-
-<br clear="all">
 
 ### Mod
 
 ![The Mod module](docs/img/module/mod-matrix.jpg)
 
-9.4 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH, SHAPE and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
+10.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
 
 <details><summary>Controls</summary>
 
-- **dest** — 9.4.3 · DEST — which control the route below is for. The matrix's row names say the same; this knob steps through them.
-- **dpth** — 9.5.3 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all. At 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end. How loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.
-- **shape** — 9.6.3 · SHAPE — which way the source moves the selected control. push: one way, the further the louder, as a route always has. A steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave. swing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average. flip: out on a beat, the other way on the next, back between them. wave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves; a frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing. Head x, y and z are centered under every shape: the model at the middle moves nothing.
 - **eq** — EQ — which frequency bands, low to high, drive the selected control. Drag across the bars to paint them; with none painted, the loudest band drives it.
+- **dest** — 10.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page.
+- **dpth** — 10.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all. At 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end. How loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.
+- **shape** — 10.12.3 · SHAPE — which way the source moves the selected control. push: one way, the further the louder, as a route always has. A steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave. swing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average. flip: out on a beat, the other way on the next, back between them. wave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves; a frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing. Head x, y and z are centered under every shape: the model at the middle moves nothing.
 
 </details>
 
@@ -3317,7 +3317,7 @@ is tested against them.
 | seven-segment digit | 5.08 mm (0.2 in) |
 | toggle bushing | 6.35 mm (1/4 in) |
 | LED | 3 / 5 mm |
-| matrix pin | 3.5 mm head on a 5.08 mm grid |
+| matrix pin | 4.76 mm (3/16 in) head on a 7.62 mm (0.3 in) grid, the Mod matrix's columns 6.35 mm (1/4 in) apart |
 
 ## Solid models (STL)
 

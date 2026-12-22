@@ -1,6 +1,8 @@
 package attractor
 
 import (
+	"strconv"
+
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/soundfeature"
 )
@@ -214,6 +216,31 @@ func (s *ModShaper) Signal(shape, src string, f, k float32) float32 {
 type ModViewRow struct {
 	ID, Label, Control string
 	Min, Max           float32
+}
+
+// ModBlockRows is how many destinations stand in one block of the matrix:
+// the parameters' block, which shows one page of them at a time, and the
+// view's beside it.
+const ModBlockRows = 9
+
+// ModRowPlace is which destination the matrix's row is for, with page of the
+// parameters shown: a place among the nParams of the parameters, then the
+// view's.
+func ModRowPlace(row, page, nParams int) int {
+	if row < ModBlockRows {
+		return page*ModBlockRows + row
+	}
+	return nParams + row - ModBlockRows
+}
+
+// ModPageLabel is what the button for page of pages is printed with: the
+// numbers of its rows, or "10+" on the last, which few models fill.
+func ModPageLabel(page, pages int) string {
+	first := page*ModBlockRows + 1
+	if page > 0 && page == pages-1 {
+		return strconv.Itoa(first) + "+"
+	}
+	return strconv.Itoa(first) + "-" + strconv.Itoa(first+ModBlockRows-1)
 }
 
 // ModViewRows are the matrix's view rows, in its order (modmatrix_js.go):

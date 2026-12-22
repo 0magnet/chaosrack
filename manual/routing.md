@@ -14,7 +14,7 @@ row — is drawn at the front of the manual: [README](README.md#signal-flow).
 Mixer — every sound on the rack, and where it goes.
 Each column is a source (the capture, the generators, the model's x, y and z, the instruments);
 each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.
-A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL below, to set its gain;
+A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;
 a negative gain inverts it.
 Several pins on a row are mixed.
 The capture has no speaker pins: it is the system's own audio, already playing.
@@ -107,12 +107,13 @@ Each row is a control: the running model's parameters, then the view's.
 A pin routes the column to the row;
 another pin in the same row moves the route;
 a lit pin pressed again takes it away.
-DEST, DPTH, SHAPE and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
+DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
 
 ### The matrix
 
 <!-- key: mod-grid -->
-The routes: a column for each source, a row for each control, in blocks of nine.
+The routes: a column for each source, a row for each control, the model's parameters in the first block and the view's controls in the second.
+A model with more than nine parameters shows them nine at a time, by the buttons under them.
 One route to a row: press a pin to route its column to the row, another pin in the row to move it, a lit one to take it away;
 the wheel over a lit pin sets its depth.
 
@@ -150,9 +151,6 @@ the wheel over a lit pin sets its depth.
 <!-- key: mod-row -->
 {control} — select this control: DEST, DPTH, SHAPE and EQ show its route
 
-<!-- key: mod-row.none -->
-No parameter here for this model
-
 <!-- key: mod-pin -->
 {src} → {control} — press to route, again to take it away; the wheel sets its depth
 
@@ -162,10 +160,17 @@ No parameter here for this model
 Routed: {src} moves it, at depth {depth}, {shape} (the Mod matrix).
 Its knob reads its setting; the route moves what the model is given, frame by frame.
 
+### The pages of rows
+
+`{first}` and `{last}` are the page's rows. The buttons are there only for a model with more than nine parameters.
+
+<!-- key: mod-page -->
+ROWS {first} to {last} — show these parameters of the model in the block above. Outlined in gold, it holds a route that the page on show hides. DEST steps through every page, and turns to the one its control is on
+
 ### DEST
 
 <!-- key: mod-dest -->
-DEST — which control the route below is for. The matrix's row names say the same; this knob steps through them.
+DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page.
 
 ### DPTH
 

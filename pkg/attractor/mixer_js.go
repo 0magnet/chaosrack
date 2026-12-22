@@ -468,7 +468,7 @@ func buildMixer() {
 	mixShowSelected()
 }
 
-// mixModule is the module: the matrix, and the selected pin's cells under it.
+// mixModule is the module: the matrix, and the selected pin's cells beside it.
 func mixModule() js.Value {
 	mod := dom.Doc.Call("createElement", "div")
 	mod.Set("className", "sect")
@@ -482,7 +482,7 @@ func mixModule() js.Value {
 	body := dom.Doc.Call("createElement", "div")
 	body.Set("className", "row modmx")
 	body.Call("appendChild", mixGrid())
-	body.Call("appendChild", mixEditRow())
+	body.Call("appendChild", mixEditCol())
 	mod.Call("appendChild", body)
 	return mod
 }
@@ -491,10 +491,10 @@ func mixModule() js.Value {
 // column's name, then a row of pins under each row's name.
 func mixGrid() js.Value {
 	grid := dom.Doc.Call("createElement", "div")
-	grid.Set("className", "mxgrid")
+	grid.Set("className", "mxgrid mixgrid")
 	grid.Call("setAttribute", "data-doc", "mixer-matrix")
 	grid.Set("title", doc("mixer-matrix"))
-	grid.Get("style").Set("gridTemplateColumns", "auto repeat("+strconv.Itoa(len(mixSources))+",auto)")
+	grid.Get("style").Set("gridTemplateColumns", "auto repeat("+strconv.Itoa(len(mixSources))+",var(--pin))")
 	// The groups, one heading over each run of columns.
 	grid.Call("appendChild", mxAxis("from ▸", "mx-from"))
 	for s := 0; s < len(mixSources); {
@@ -651,11 +651,11 @@ func mixLightRow(r int) {
 	}
 }
 
-// mixEditRow is the selected pin under the matrix: its name, and LVL, its
-// gain.
-func mixEditRow() js.Value {
-	row := dom.Doc.Call("createElement", "div")
-	row.Set("className", "modmx-edit")
+// mixEditCol is the selected pin beside the matrix: its name, and LVL, its
+// gain; and MIC under them.
+func mixEditCol() js.Value {
+	col := dom.Doc.Call("createElement", "div")
+	col.Set("className", "modmx-edit")
 	cell := func(label, key string) (js.Value, js.Value) {
 		c := dom.Doc.Call("createElement", "span")
 		c.Set("className", "pcell axcol vmcell")
@@ -668,10 +668,11 @@ func mixEditRow() js.Value {
 		l.Set("textContent", label)
 		top.Call("appendChild", l)
 		c.Call("appendChild", top)
-		row.Call("appendChild", c)
+		col.Call("appendChild", c)
 		return c, top
 	}
-	_, ntop := cell("pin", "mixer-sel")
+	nc, ntop := cell("pin", "mixer-sel")
+	nc.Get("classList").Call("add", "mixsel")
 	mixer.name = dotDisplayN("", false, dispFullChars)
 	mixer.name.Get("classList").Call("add", "dmdval")
 	ntop.Call("appendChild", mixer.name)
@@ -712,8 +713,8 @@ func mixEditRow() js.Value {
 		return nil
 	})
 	mixer.lvl, mixer.lvlRO = rng, ro
-	row.Call("appendChild", mixMicCell())
-	return row
+	col.Call("appendChild", mixMicCell())
+	return col
 }
 
 // mixMicCell is MIC, the capture's source: off, what the machine plays (the
@@ -773,7 +774,7 @@ func micWatch(src audiosrc.Source) {
 // characters hold a source, an arrow and one of these.
 var mixRowShort = [mixRows]string{"spk L", "spk R", "rck L", "rck R", "mod A", "mod B"}
 
-// mixShowSelected shows the selected pin under the matrix: its name, as
+// mixShowSelected shows the selected pin beside the matrix: its name, as
 // G2>SPK L, and its gain on LVL.
 func mixShowSelected() {
 	if !mixer.name.Truthy() {

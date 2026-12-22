@@ -86,8 +86,8 @@ func TestModuleWidthHoldsItsContent(t *testing.T) {
 
 // Nothing may be drawn smaller than the parts bin allows.
 func TestPinsAreNotJacks(t *testing.T) {
-	if PinHead >= PinPitch {
-		t.Errorf("pin head %.2f mm does not fit a %.2f mm pitch", PinHead, PinPitch)
+	if PinHead >= PinPitchClose || PinPitchClose >= PinPitch {
+		t.Errorf("pin head %.2f mm does not fit the %.2f and %.2f mm pitches", PinHead, PinPitchClose, PinPitch)
 	}
 	if JackHole35 <= PinHead {
 		t.Error("a 3.5 mm jack hole should be wider than a matrix pin's head; the sizes have been swapped")
@@ -146,16 +146,25 @@ func TestStylesheetDeclaresTheSameScale(t *testing.T) {
 
 	// The pin grid is specified by its PITCH; the CSS can only state the gap,
 	// so the gap has to come out at pitch minus head.
-	m = regexp.MustCompile(`\.mxgrid\{[^}]*gap:calc\(([0-9.]+)\*var\(--mm\)\)`).FindSubmatch(css)
-	if m == nil {
-		t.Error("panel.css: no .mxgrid gap in millimeters")
-		return
+	for _, c := range []struct {
+		name, pattern string
+		pitch         float64
+	}{
+		{".mxgrid gap", `\.mxgrid\{[^}]*;gap:calc\(([0-9.]+)\*var\(--mm\)\)`, PinPitch},
+		{".modmx-blocks .mxgrid column-gap", `\.modmx-blocks \.mxgrid\{column-gap:calc\(([0-9.]+)\*var\(--mm\)\)`, PinPitchClose},
+	} {
+		m := regexp.MustCompile(c.pattern).FindSubmatch(css)
+		if m == nil {
+			t.Errorf("panel.css: no %s in millimeters", c.name)
+			continue
+		}
+		gap, err := strconv.ParseFloat(string(m[1]), 64)
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		approx(t, "pin pitch (head + "+c.name+")", PinHead+gap, c.pitch, 0.005)
 	}
-	gap, err := strconv.ParseFloat(string(m[1]), 64)
-	if err != nil {
-		t.Fatalf(".mxgrid gap: %v", err)
-	}
-	approx(t, "pin pitch (head + gap)", PinHead+gap, PinPitch, 0.005)
 }
 
 // A division is the unit BOTH axes are read in, so it has to be square. A

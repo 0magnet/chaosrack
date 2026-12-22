@@ -298,9 +298,9 @@ const fastSource = `(function () {
       }
     },
     // mxRetarget relabels the Mod matrix's rows as Go decided
-    // (modMxRetarget): each entry is a row's index, its legend's dots
-    // (markup), its tooltip and the control it targets ("" for none), and
-    // its pins' tooltips. The rows are the matrix's legends in order, and
+    // (modMxRowsShow): each entry is a row's index, its legend's dots
+    // (markup), its tooltip and the control it targets ("" for none, which
+    // hides the row), and its pins' tooltips. The rows are the matrix's legends in order, and
     // each has n pins after it.
     mxRetarget: function (n, payloadJSON) {
       var legs = doc.querySelectorAll("#mod-matrix .mxleg"), pins = doc.querySelectorAll("#mod-matrix .mxpin");
@@ -310,11 +310,12 @@ const fastSource = `(function () {
         if (!leg) continue;
         leg.innerHTML = r.svg;
         leg.title = r.title;
+        leg.classList.toggle("mxrow-none", !r.col);
         if (r.col) leg.setAttribute("data-col", r.col); else leg.removeAttribute("data-col");
         for (var j = 0; j < n; j++) {
           var p = pins[r.i * n + j];
           if (!p) continue;
-          p.classList.toggle("mxpin-none", !r.col);
+          p.classList.toggle("mxrow-none", !r.col);
           if (!r.col) { p.removeAttribute("title"); p.removeAttribute("data-col"); continue; }
           p.title = r.pins[j];
           p.setAttribute("data-col", r.col);

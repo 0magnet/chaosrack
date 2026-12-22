@@ -24,6 +24,16 @@ func TestTheCatalogIsAWholeRack(t *testing.T) {
 	if len(c.Banks) < 75 {
 		t.Errorf("only %d models' banks", len(c.Banks))
 	}
+	// The Mixer and the Mod matrix fill their bay between them.
+	routing := 0
+	for _, m := range c.Modules {
+		if m.Section == "mod" {
+			routing += m.Slots
+		}
+	}
+	if routing != c.SlotsPerRow {
+		t.Errorf("the Mixer and Mod take %d of their bay's %d slots", routing, c.SlotsPerRow)
+	}
 	for model, b := range c.Banks {
 		// The model selector and the measure and touch switches at the least;
 		// a terminal model leaves every cell of its bank dormant.

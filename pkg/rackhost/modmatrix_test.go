@@ -266,3 +266,54 @@ func TestAModelSourceAdvancesOnceAFrame(t *testing.T) {
 		t.Errorf("head x after a frame read by two routes is %v, want one frame's %v", got, want)
 	}
 }
+
+// partShown reports whether the picture has a part marked mark.
+func partShown(t *testing.T, r *Rack, mark string) bool {
+	t.Helper()
+	p, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range p.Items {
+		if it != nil && it.Mark == mark {
+			return true
+		}
+	}
+	return false
+}
+
+// A model with more parameters than the block has rows shows them a page at a
+// time; one with fewer has no pages, and no rows it has nothing for.
+func TestModPagesShowTheRestOfTheParameters(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "torus") // six parameters
+	for _, mark := range []string{"btn mxpage-0", "led mxleg-6", "btn mxpin-6-0"} {
+		if partShown(t, r, mark) {
+			t.Errorf("torus shows %q", mark)
+		}
+	}
+	set(t, r, r.selector, "turtle") // eleven
+	clickMark(t, r, "btn mxpage-1", 0.5)
+	if r.mod.rows[1] != "turtle-turn" || r.mod.rows[2] != "" || partShown(t, r, "led mxleg-2") {
+		t.Errorf("turtle's second page has rows %q", r.mod.rows[:attractor.ModBlockRows])
+	}
+	clickMark(t, r, "btn mxpin-1-0", 0.5) // turn from the rack's mono
+	if !r.mod.routes["turtle-turn"].on() || r.value("modmx-dest") != "turtle-turn" {
+		t.Error("the second page's pin routed nothing")
+	}
+	// DEST turns to the page its control is on, and the matrix's other rows
+	// come back with it.
+	set(t, r, "modmx-dest", "turtle-mod")
+	if r.mod.page != 0 || r.mod.rows[8] != "turtle-view" || !partShown(t, r, "led mxleg-8") {
+		t.Errorf("DEST on mod left page %d with rows %q", r.mod.page, r.mod.rows[:attractor.ModBlockRows])
+	}
+	set(t, r, "modmx-dest", "turtle-turn")
+	if r.mod.page != 1 {
+		t.Error("DEST on turn left the first page up")
+	}
+	// A model change leaves a page the new model has nothing on.
+	set(t, r, r.selector, "torus")
+	if r.mod.page != 0 || r.mod.rows[0] != "torus-R" {
+		t.Errorf("torus opened on page %d, row 0 %q", r.mod.page, r.mod.rows[0])
+	}
+}

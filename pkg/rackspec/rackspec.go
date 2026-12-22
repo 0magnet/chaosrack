@@ -152,16 +152,18 @@ const (
 	// ToggleBushing is a sub-miniature toggle switch's panel bushing: 1/4 in.
 	ToggleBushing = 6.35
 
-	// PinHead and PinPitch are the patch matrix. The pitch is 0.2 in — the
-	// same grid as HP, and a standard pitch for a pin matrix — and the head
-	// is sized to leave a finger-visible gap between neighbors.
+	// PinHead and PinPitch are the pin matrices. The pitch is 0.3 in, and the
+	// head is 3/16 in, sized to leave a finger-visible gap between neighbors.
+	// PinPitchClose, 1/4 in, is the Mod matrix's columns, two blocks of
+	// thirteen, which would not fit the bay beside the Mixer at 0.3.
 	//
 	// This is a PIN MATRIX, in the EMS Synthi sense, and not a jackfield: the
 	// holes are not sockets and nothing is supposed to take a cable. That is
 	// worth saying because the pins had been drawn at 3.25 mm on a 4.5 mm
 	// pitch, which reads as an undersized jack rather than as a pin.
-	PinHead  = 3.5
-	PinPitch = HP
+	PinHead       = 4.7625
+	PinPitch      = 7.62
+	PinPitchClose = 6.35
 
 	// JackHole35 is what a 3.5 mm mono jack needs in a panel, for the day the
 	// matrix becomes a jackfield. The visible nut is a little wider again,

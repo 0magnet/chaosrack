@@ -3,23 +3,25 @@
 package attractor
 
 // The Mod module (the last bay, Routing): every audio-modulation route on one pin matrix,
-// and the selected route's depth and EQ under it.
+// the selected route's knobs beside it and its EQ under it.
 //
-// Each row is a destination: the running model's parameters, then the view's
-// routable controls, in blocks of nine standing side by side. Each column is
-// a source (modChannels). A pin routes its column's source to its row; a row
-// holds one route, so pressing another pin in it moves the route there, and
-// pressing a lit one takes it away.
+// Each row is a destination: the running model's parameters in one block and
+// the view's routable controls in the other, nine rows each, side by side.
+// Each column is a source (modChannels). A pin routes its column's source to
+// its row; a row holds one route, so pressing another pin in it moves the
+// route there, and pressing a lit one takes it away.
 //
-// The matrix is one size whatever model runs. There are as many parameter
-// rows as the model with the most parameters has, and a model with fewer
-// leaves the rest blank, so nothing in the module changes with the model but
-// the names. Each name is on a character display, because a row is a
-// different parameter for each model.
+// The matrix is one size whatever model runs, so nothing in the rack moves
+// with the model. A row with no parameter is not shown. A model with more
+// parameters than the block has rows shows them a page at a time, by the
+// buttons under the block (modMxPageRow), which only such a model has. Each
+// name is on a character display, because a row is a different parameter for
+// each model.
 //
-// It is built once. A model change rewrites the names, which rows are blank
-// and DEST's list (modMxRetarget); every pin and name reads which control its
-// row is for when it is pressed, so none of them is rewired.
+// It is built once. A model change or a page rewrites the names, which rows
+// show and DEST's list (modMxRetarget, modMxRowsShow); every pin and name
+// reads which control its row is for when it is pressed, so none of them is
+// rewired.
 //
 // It replaces two surfaces that edited the same pmod.params: the Patchbay's
 // pins and a Mod/EQ pair of modules per destination group. The routes, and
@@ -48,14 +50,12 @@ var modMxViewCols = []struct{ id, label string }{
 // modMxDefDepth is the depth a route is made with when it had none.
 const modMxDefDepth = 0.4
 
-// modMxBlockRows is how many destinations stand in one block of the matrix:
-// a block is a column of names, each with its row of pins, and the blocks
-// stand side by side, so the matrix is as tall as one block whatever the
-// model. The view's controls are exactly one block.
-const modMxBlockRows = 9
+// modMxBlockRows is how many destinations stand in one block of the matrix
+// (ModBlockRows). The view's controls are exactly one block.
+const modMxBlockRows = ModBlockRows
 
 // modMxParamCols is how many places the parameters get: as many as the model
-// with the most has, in whole blocks (modMxBlockRows), so every model fits
+// with the most has, in whole pages (modMxBlockRows), so every model fits
 // and no model changes what is in the module. Custom is left out: its
 // parameters are whatever its equations name, and it gets as many as fit.
 func modMxParamCols() int {
@@ -68,7 +68,7 @@ func modMxParamCols() int {
 	return (n + modMxBlockRows - 1) / modMxBlockRows * modMxBlockRows
 }
 
-// modMxCol is what one row routes to: its pmod key and name, or blank.
+// modMxCol is one destination: its pmod key and name, or blank.
 type modMxCol struct{ id, label string }
 
 // modMxRow is one row's parts: its name display and its pins, in source
@@ -76,7 +76,8 @@ type modMxCol struct{ id, label string }
 type modMxRow struct {
 	legend js.Value
 	pins   []js.Value
-	named  bool // its name has been written at least once
+	col    modMxCol // what it routes to now
+	named  bool     // its name has been written at least once
 	// lit is what each pin was last lit as ("" dark, else its opacity),
 	// so modMxLight touches only the pins that change: lit from scratch
 	// it was four crossings a pin, a thousand on every model change.
@@ -86,9 +87,11 @@ type modMxRow struct {
 // modMx is the module's live parts.
 var modMx struct {
 	sel     string     // the selected row's pmod key
-	nParams int        // how many rows are the parameters'
-	cols    []modMxCol // what each row routes to now, blanks included
-	rows    []modMxRow // each row's parts
+	nParams int        // how many places the parameters have, over every page
+	cols    []modMxCol // every destination, blanks included
+	page    int        // the page of parameters shown
+	rows    []modMxRow // each row's parts: the parameters' block, then the view's
+	pages   []js.Value // the button of each page
 	dest    js.Value   // the hidden select the DEST knob turns
 	depth   js.Value   // the hidden range behind the DPTH knob
 	depthRO js.Value   // its readout
@@ -120,13 +123,12 @@ func buildModMatrix(params []paramDef) {
 	modMxRetarget(params)
 }
 
-// modMxModule builds the module: the matrix, and the selected route's cells
-// under it.
+// modMxModule builds the module: the matrix with the selected route's EQ
+// under it, and its knobs beside them.
 func modMxModule() js.Value {
 	modMx.nParams = modMxParamCols()
-	n := modMx.nParams + len(modMxViewCols)
-	modMx.cols = make([]modMxCol, n)
-	modMx.rows = make([]modMxRow, n)
+	modMx.cols = make([]modMxCol, modMx.nParams+len(modMxViewCols))
+	modMx.rows = make([]modMxRow, modMxBlockRows+len(modMxViewCols))
 
 	mod := dom.Doc.Call("createElement", "div")
 	mod.Set("className", "sect")
@@ -139,8 +141,12 @@ func modMxModule() js.Value {
 	mod.Call("appendChild", h)
 	body := dom.Doc.Call("createElement", "div")
 	body.Set("className", "row modmx")
-	body.Call("appendChild", modMxGrid())
-	body.Call("appendChild", modMxEditRow())
+	main := dom.Doc.Call("createElement", "div")
+	main.Set("className", "modmx-main")
+	main.Call("appendChild", modMxGrid())
+	main.Call("appendChild", modMxEQCell())
+	body.Call("appendChild", main)
+	body.Call("appendChild", modMxEditCol())
 	mod.Call("appendChild", body)
 	return mod
 }
@@ -154,12 +160,12 @@ func modMxGrid() js.Value {
 	blocks.Set("className", "modmx-blocks")
 	var grid js.Value
 	for i := range modMx.rows {
-		if i%modMxBlockRows == 0 || i == modMx.nParams {
+		if i%modMxBlockRows == 0 {
 			grid = dom.Doc.Call("createElement", "div")
 			grid.Set("className", "mxgrid")
 			grid.Call("setAttribute", "data-doc", "mod-grid")
 			grid.Set("title", doc("mod-grid"))
-			grid.Get("style").Set("gridTemplateColumns", "auto repeat("+strconv.Itoa(len(modChannels))+",auto)")
+			grid.Get("style").Set("gridTemplateColumns", "auto repeat("+strconv.Itoa(len(modChannels))+",var(--pin))")
 			// The groups over their columns, RACK and HEAD, as the Mixer
 			// heads its own: HEAD is the trail, not Model Out's sound.
 			grid.Call("appendChild", mxAxis("from ▸", "mx-from"))
@@ -196,7 +202,7 @@ func modMxGrid() js.Value {
 		lg.Set("id", "mxleg-"+strconv.Itoa(row))
 		lg.Call("setAttribute", "data-meter", "")
 		dom.On(lg, "click", func(js.Value, []js.Value) any {
-			modMxSelect(modMx.cols[row].id)
+			modMxSelect(modMx.rows[row].col.id)
 			return nil
 		})
 		grid.Call("appendChild", lg)
@@ -208,14 +214,14 @@ func modMxGrid() js.Value {
 			pin.Set("id", "mxpin-"+strconv.Itoa(row)+"-"+strconv.Itoa(si))
 			pin.Call("setAttribute", "data-press", "")
 			pin.Call("setAttribute", "data-src", src.name)
-			if i >= modMx.nParams {
+			if i >= modMxBlockRows {
 				pin.Call("setAttribute", "data-view", "")
 			}
 			grid.Call("appendChild", pin)
 			modMx.rows[i].pins = append(modMx.rows[i].pins, pin)
 			ch := src.name
 			dom.On(pin, "click", func(js.Value, []js.Value) any {
-				id := modMx.cols[row].id
+				id := modMx.rows[row].col.id
 				if id == "" {
 					return nil
 				}
@@ -233,11 +239,12 @@ func modMxGrid() js.Value {
 				perma.syncPermalinkNow()
 				modMxSelect(id)
 				modMxLight(row)
+				modMxPagesLight()
 				return nil
 			})
 			pin.Call("addEventListener", "wheel", dom.FuncOf(func(_ js.Value, a []js.Value) any {
 				e := a[0]
-				id := modMx.cols[row].id
+				id := modMx.rows[row].col.id
 				if m := pmod.params[id]; id == "" || m.channel != ch || m.level == 0 {
 					return nil
 				}
@@ -253,28 +260,76 @@ func modMxGrid() js.Value {
 				return nil
 			}), map[string]any{"passive": false})
 		}
+		if i == modMxBlockRows-1 {
+			grid.Call("appendChild", modMxPageRow())
+		}
 	}
 	return blocks
 }
 
-// modMxEditRow is the selected route under the matrix: DEST, a knob that
-// steps through the rows with the selected one's name on a display; DPTH,
-// its depth; SHAPE, which way it moves; and EQ, the bands that drive it.
-func modMxEditRow() js.Value {
+// modMxPageRow is the row under the parameters' block with a button for each
+// page of them, for a model with more than the block has rows.
+func modMxPageRow() js.Value {
 	row := dom.Doc.Call("createElement", "div")
-	row.Set("className", "modmx-edit")
+	row.Set("className", "modmx-pages")
+	modMx.pages = nil
+	for p := range modMx.nParams / modMxBlockRows {
+		b := dom.Doc.Call("createElement", "button")
+		b.Set("className", "pslot mxpage")
+		b.Set("id", "mxpage-"+strconv.Itoa(p))
+		b.Call("setAttribute", "data-press", "")
+		first, last := p*modMxBlockRows+1, (p+1)*modMxBlockRows
+		b.Set("textContent", ModPageLabel(p, modMx.nParams/modMxBlockRows))
+		key := "mod-page"
+		b.Call("setAttribute", "data-doc", key)
+		b.Set("title", docf(key, "first", strconv.Itoa(first), "last", strconv.Itoa(last)))
+		dom.On(b, "click", func(js.Value, []js.Value) any {
+			modMx.page = p
+			modMxRowsShow()
+			return nil
+		})
+		row.Call("appendChild", b)
+		modMx.pages = append(modMx.pages, b)
+	}
+	return row
+}
+
+// modMxCell is one labeled cell of the selected route: the cell, and its top
+// line, where a display goes.
+func modMxCell(label, title string) (cell, top js.Value) {
+	c := dom.Doc.Call("createElement", "span")
+	c.Set("className", "pcell axcol vmcell")
+	c.Set("title", title)
+	top = dom.Doc.Call("createElement", "span")
+	top.Set("className", "punit-top")
+	l := dom.Doc.Call("createElement", "span")
+	l.Set("className", "plabel")
+	l.Set("textContent", label)
+	top.Call("appendChild", l)
+	c.Call("appendChild", top)
+	return c, top
+}
+
+// modMxEQCell is EQ, the selected route's band curve, as wide as the matrix
+// it stands under.
+func modMxEQCell() js.Value {
+	ec, _ := modMxCell("eq", doc("mod-eq"))
+	ec.Get("classList").Call("add", "modmx-eq")
+	modMx.eqHold = dom.Doc.Call("createElement", "span")
+	modMx.eqHold.Set("className", "grp vmbay")
+	ec.Call("appendChild", modMx.eqHold)
+	return ec
+}
+
+// modMxEditCol is the selected route beside the matrix: DEST, a knob that
+// steps through the destinations with the selected one's name on a display;
+// DPTH, its depth; and SHAPE, which way it moves.
+func modMxEditCol() js.Value {
+	col := dom.Doc.Call("createElement", "div")
+	col.Set("className", "modmx-edit")
 	cell := func(label, title string) (js.Value, js.Value) {
-		c := dom.Doc.Call("createElement", "span")
-		c.Set("className", "pcell axcol vmcell")
-		c.Set("title", title)
-		top := dom.Doc.Call("createElement", "span")
-		top.Set("className", "punit-top")
-		l := dom.Doc.Call("createElement", "span")
-		l.Set("className", "plabel")
-		l.Set("textContent", label)
-		top.Call("appendChild", l)
-		c.Call("appendChild", top)
-		row.Call("appendChild", c)
+		c, top := modMxCell(label, title)
+		col.Call("appendChild", c)
 		return c, top
 	}
 
@@ -345,6 +400,7 @@ func modMxEditRow() js.Value {
 		pmod.params[modMx.sel] = m
 		ro.Set("value", led.Format(v, 1, 2, true))
 		modMxLight(modMxRowOf(modMx.sel))
+		modMxPagesLight()
 		syncAudioMod()
 		perma.syncPermalinkNow()
 		return nil
@@ -401,31 +457,14 @@ func modMxEditRow() js.Value {
 		return nil
 	})
 	modMx.shape = shp
-
-	// EQ: the selected route's band curve.
-	ec, _ := cell("eq", doc("mod-eq"))
-	modMx.eqHold = dom.Doc.Call("createElement", "span")
-	modMx.eqHold.Set("className", "grp vmbay")
-	ec.Call("appendChild", modMx.eqHold)
-	return row
+	return col
 }
 
-// modMxRetarget points every row at the running model: the parameters' rows
-// at params, in order, and blank past the last of them; DEST's list; and the
-// selection, which stays where it was while its row still routes something
-// on this model.
+// modMxRetarget points the matrix at the running model: the parameters'
+// places at params, in order, and blank past the last of them; DEST's list;
+// and the selection, which stays where it was while it is still a control of
+// this model.
 func modMxRetarget(params []paramDef) {
-	// Decided here, applied in one crossing (fastDOM mxRetarget): row by
-	// row and pin by pin from Go it was a thousand crossings on every
-	// model change.
-	type rowWrite struct {
-		I     int      `json:"i"`
-		SVG   string   `json:"svg"`
-		Title string   `json:"title"`
-		Col   string   `json:"col"`
-		Pins  []string `json:"pins"`
-	}
-	var writes []rowWrite
 	for i := range modMx.cols {
 		c := modMxCol{}
 		switch {
@@ -435,27 +474,10 @@ func modMxRetarget(params []paramDef) {
 		case i < len(params):
 			c = modMxCol{params[i].ID, params[i].Label}
 		}
-		if c == modMx.cols[i] && modMx.rows[i].named {
-			continue
-		}
 		modMx.cols[i] = c
-		modMx.rows[i].named = true
-		w := rowWrite{I: i, SVG: dotSVG(displayText(c.label), false, dispFullChars), Col: c.id, Title: doc("mod-row.none")}
-		if c.id != "" {
-			w.Title = docf("mod-row", "control", c.label)
-			for j := range modMx.rows[i].pins {
-				w.Pins = append(w.Pins, docf("mod-pin", "src", modSrcLabel(modChannels[j].name), "control", c.label))
-			}
-		}
-		writes = append(writes, w)
-	}
-	if len(writes) > 0 {
-		if b, err := json.Marshal(writes); err == nil {
-			fastDOM().Call("mxRetarget", len(modChannels), string(b))
-		}
 	}
 	modMxDest()
-	if modMxRowOf(modMx.sel) < 0 {
+	if modMxColOf(modMx.sel) < 0 {
 		modMx.sel = ""
 		for _, c := range modMx.cols {
 			if m := pmod.params[c.id]; c.id != "" && m.channel != "" && m.level != 0 {
@@ -472,13 +494,88 @@ func modMxRetarget(params []paramDef) {
 			}
 		}
 	}
+	if modMx.page > 0 && modMx.cols[modMx.page*modMxBlockRows].id == "" {
+		modMx.page = 0 // the last model's page, which this one has no rows on
+	}
+	modMxRowsShow()
 	modMxSelect(modMx.sel)
 	// The list was rewritten under DEST, so its knob and name catch up even
 	// when the selection did not move.
 	modMx.dest.Set("value", modMx.sel)
 	dom.Fire(modMx.dest, "change")
+	for _, c := range modMx.cols {
+		modMxMark(c.id, pmod.params[c.id])
+	}
+}
+
+// modMxRowsShow points the rows at the page of parameters shown and at the
+// view's controls, hides the rows with no parameter, and marks the selected
+// one.
+func modMxRowsShow() {
+	// Decided here, applied in one crossing (fastDOM mxRetarget): row by
+	// row and pin by pin from Go it was a thousand crossings on every
+	// model change.
+	type rowWrite struct {
+		I     int      `json:"i"`
+		SVG   string   `json:"svg"`
+		Title string   `json:"title"`
+		Col   string   `json:"col"`
+		Pins  []string `json:"pins"`
+	}
+	var writes []rowWrite
+	for i := range modMx.rows {
+		c := modMx.cols[ModRowPlace(i, modMx.page, modMx.nParams)]
+		if c == modMx.rows[i].col && modMx.rows[i].named {
+			continue
+		}
+		modMx.rows[i].col = c
+		modMx.rows[i].named = true
+		w := rowWrite{I: i, SVG: dotSVG(displayText(c.label), false, dispFullChars), Col: c.id}
+		if c.id != "" {
+			w.Title = docf("mod-row", "control", c.label)
+			for j := range modMx.rows[i].pins {
+				w.Pins = append(w.Pins, docf("mod-pin", "src", modSrcLabel(modChannels[j].name), "control", c.label))
+			}
+		}
+		writes = append(writes, w)
+	}
+	if len(writes) > 0 {
+		if b, err := json.Marshal(writes); err == nil {
+			fastDOM().Call("mxRetarget", len(modChannels), string(b))
+		}
+	}
 	for i := range modMx.rows {
 		modMxLight(i)
+	}
+	modMxSelectedMark()
+	modMxPagesLight()
+}
+
+// modMxSelectedMark rings the selected destination's name, if its page is
+// the one shown.
+func modMxSelectedMark() {
+	at := modMxRowOf(modMx.sel)
+	for i, r := range modMx.rows {
+		r.legend.Get("classList").Call("toggle", "mxsel", i == at)
+	}
+}
+
+// modMxPagesLight shows the page buttons where the model has more than one
+// page, lights the one shown, and outlines one with a route on it that the
+// page shown hides.
+func modMxPagesLight() {
+	for p, b := range modMx.pages {
+		cols := modMx.cols[p*modMxBlockRows : (p+1)*modMxBlockRows]
+		more := modMx.nParams > modMxBlockRows && modMx.cols[modMxBlockRows].id != ""
+		routed := false
+		for _, c := range cols {
+			m := pmod.params[c.id]
+			routed = routed || c.id != "" && m.channel != "" && m.level != 0
+		}
+		cl := b.Get("classList")
+		cl.Call("toggle", "mxpage-none", !more || cols[0].id == "")
+		cl.Call("toggle", "on", p == modMx.page)
+		cl.Call("toggle", "mxpage-routed", routed && p != modMx.page)
 	}
 }
 
@@ -494,8 +591,8 @@ func modMxDest() {
 	modMx.dest.Set("innerHTML", b.String())
 }
 
-// modMxRowOf is the row routing to id, or -1.
-func modMxRowOf(id string) int {
+// modMxColOf is destination id's place among the model's, or -1.
+func modMxColOf(id string) int {
 	for i, c := range modMx.cols {
 		if id != "" && c.id == id {
 			return i
@@ -504,17 +601,30 @@ func modMxRowOf(id string) int {
 	return -1
 }
 
-// modMxSelect makes id the route under the matrix: its row marked, the DEST
-// knob on it, its depth on DPTH, its shape on SHAPE, and its EQ strip.
+// modMxRowOf is the row routing to id, or -1 when none on show does.
+func modMxRowOf(id string) int {
+	for i, r := range modMx.rows {
+		if id != "" && r.col.id == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// modMxSelect makes id the route beside the matrix: its page shown and its
+// row marked, the DEST knob on it, its depth on DPTH, its shape on SHAPE, and
+// its EQ strip.
 func modMxSelect(id string) {
-	at := modMxRowOf(id)
+	at := modMxColOf(id)
 	if at < 0 {
 		return
 	}
 	modMx.sel = id
-	for i, r := range modMx.rows {
-		r.legend.Get("classList").Call("toggle", "mxsel", i == at)
+	if p := at / modMxBlockRows; at < modMx.nParams && p != modMx.page {
+		modMx.page = p
+		modMxRowsShow()
 	}
+	modMxSelectedMark()
 	if modMx.dest.Truthy() && modMx.dest.Get("value").String() != id {
 		modMx.dest.Set("value", id)
 		dom.Fire(modMx.dest, "change")
@@ -551,9 +661,9 @@ func modMxLight(i int) {
 	if i < 0 || i >= len(modMx.rows) {
 		return
 	}
-	id := modMx.cols[i].id
-	m := pmod.params[id]
 	r := &modMx.rows[i]
+	id := r.col.id
+	m := pmod.params[id]
 	if len(r.lit) != len(r.pins) {
 		r.lit = make([]string, len(r.pins))
 		for j := range r.lit {

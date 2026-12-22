@@ -109,10 +109,10 @@ mix-mb-tm	8.6	mixer pin drawn a pixel lower natively
 mix-rl-cl	23.2	mixer pin drawn a pixel lower natively
 mix-rl-cr	11.0	mixer pin drawn a pixel lower natively
 mix-rl-dr	9.3	mixer pin drawn a pixel lower natively
-mix-rl-fx	9.4	mixer pin drawn a pixel lower natively
+mix-rl-fx	10.5	mixer pin drawn a pixel lower natively
 mix-rl-g1	10.8	mixer pin drawn a pixel lower natively
 mix-rl-g2	9.1	mixer pin drawn a pixel lower natively
-mix-rl-g3	8.8	mixer pin drawn a pixel lower natively
+mix-rl-g3	10.5	mixer pin drawn a pixel lower natively
 mix-rl-g4	10.4	mixer pin drawn a pixel lower natively
 mix-rl-ky	8.7	mixer pin drawn a pixel lower natively
 mix-rl-mx	11.3	mixer pin drawn a pixel lower natively
@@ -120,7 +120,7 @@ mix-rl-my	11.2	mixer pin drawn a pixel lower natively
 mix-rl-mz	10.6	mixer pin drawn a pixel lower natively
 mix-rl-scl	10.5	mixer pin drawn a pixel lower natively
 mix-rl-scr	11.3	mixer pin drawn a pixel lower natively
-mix-rl-tm	8.6	mixer pin drawn a pixel lower natively
+mix-rl-tm	10.5	mixer pin drawn a pixel lower natively
 mix-rr-cl	13.5	mixer pin drawn a pixel lower natively
 mix-rr-cr	25.3	mixer pin drawn a pixel lower natively
 mix-rr-dr	9.9	mixer pin drawn a pixel lower natively
@@ -153,7 +153,7 @@ mix-sr-dr	18.7	mixer pin drawn a pixel lower natively
 mix-sr-fx	18.8	mixer pin drawn a pixel lower natively
 mix-sr-g1	11.4	mixer pin drawn a pixel lower natively
 mix-sr-g2	10.0	mixer pin drawn a pixel lower natively
-mix-sr-g3	9.2	mixer pin drawn a pixel lower natively
+mix-sr-g3	10.5	mixer pin drawn a pixel lower natively
 mix-sr-g4	10.5	mixer pin drawn a pixel lower natively
 mix-sr-ky	18.8	mixer pin drawn a pixel lower natively
 mix-sr-mx	11.8	mixer pin drawn a pixel lower natively

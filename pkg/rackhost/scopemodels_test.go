@@ -410,7 +410,7 @@ func TestTheGlobesLatButtonsSetItsParallels(t *testing.T) {
 		r.mu.Lock()
 		var it *rackpic.Item
 		for _, i := range r.analyzers.ro.btns {
-			if r.pic.Items[i].Mark == mark {
+			if r.pic.Items[i] != nil && r.pic.Items[i].Mark == mark {
 				it = r.pic.Items[i]
 			}
 		}

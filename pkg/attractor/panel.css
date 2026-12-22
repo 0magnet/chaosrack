@@ -1302,24 +1302,22 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .pslot:hover{border-color:#8ac;}
 .pslot.full{color:#ffd23c;border-color:#887744;}
 .pslot.sto{border-color:#f66;color:#f66;box-shadow:0 0 5px #f664;}
-/* The pin matrix is on a 0.2 in (5.08 mm) grid — the same pitch as HP, and a
-   standard pitch for a matrix board. The gap is the pitch less the head, so
-   the pitch is the thing that is specified and the gap follows from it. */
-/* The gap stays 1.58mm: 3.5mm of pin head plus 1.58mm of gap is 5.08mm,
-   which is one HP exactly, and rackspec has a test that says so. The matrix
-   is made to fit by sharing the width between its columns instead — see
-   modmatrix_js.go — so box-sizing and a ceiling are all that is needed here. */
-.mxgrid{display:grid;gap:calc(1.58*var(--mm));align-items:center;justify-items:center;margin-top:calc(1.5*var(--mm));box-sizing:border-box;max-width:100%;}
-/* A matrix PIN, 3.5 mm across the head — not a jack. It had been 3.25 mm on
-   a 4.5 mm pitch, which is no grid at all and reads as an undersized socket. */
-.mxpin{width:calc(3.5*var(--mm));height:calc(3.5*var(--mm));border-radius:50%;border:1px solid #4a5560;background:#141a21;cursor:pointer;box-sizing:border-box;}
+/* The pin matrices are on a 0.3 in (7.62 mm) grid. The gap is the pitch less
+   the head, so the pitch is the thing that is specified and the gap follows
+   from it (rackspec.PinPitch, PinHead). The Mod matrix has two blocks of
+   thirteen columns in its width, so its columns are closer, 1/4 in (6.35 mm)
+   apart (rackspec.PinPitchClose). */
+.mxgrid{--pin:calc(4.76*var(--mm));display:grid;gap:calc(2.86*var(--mm));align-items:center;justify-items:center;box-sizing:border-box;}
+.modmx-blocks .mxgrid{column-gap:calc(1.59*var(--mm));}
+/* A matrix PIN, 3/16 in (4.76 mm) across the head — not a jack. */
+.mxpin{width:calc(4.76*var(--mm));height:calc(4.76*var(--mm));border-radius:50%;border:1px solid #4a5560;background:#141a21;cursor:pointer;box-sizing:border-box;}
 .mxpin:hover{border-color:#8ac;}
 .mxpin.on{background:#ffd23c;border-color:#ffe98c;box-shadow:0 0 6px #ffd23c88;}
-.mxlbl{font-size:9px;color:#7c93a8;font-family:'Chakra Petch',sans-serif;letter-spacing:1px;}
+.mxlbl{font-size:12px;line-height:1.1;color:#8fa6bb;font-family:'Chakra Petch',sans-serif;letter-spacing:1px;}
 /* The Mixer (mixer_js.go): its source groups over their columns, an inverting
    pin in the color of a minus, and the pin LVL edits ringed. */
-.mixgrp{justify-self:stretch;text-align:center;text-transform:uppercase;color:#5f7488;border-bottom:1px solid #2c3a47;padding-bottom:1px;}
-.mxaxis{justify-self:end;text-transform:uppercase;color:#8fa6bb;font-size:8px;white-space:nowrap;}
+.mixgrp{justify-self:stretch;text-align:center;text-transform:uppercase;font-size:11px;color:#7c93a8;border-bottom:1px solid #2c3a47;padding-bottom:1px;}
+.mxaxis{justify-self:end;text-transform:uppercase;font-size:10px;white-space:nowrap;}
 .mxpin.on.neg{background:#3cd2ff;border-color:#9ce8ff;box-shadow:0 0 6px #3cd2ff88;}
 .mxpin.sel{outline:1px solid #e6e9ec;outline-offset:1px;}
 /* A control a Mod route moves: outlined in a lit pin's gold, since its knob reads its setting. */
@@ -1700,17 +1698,34 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .rhythm-beat::after{box-shadow:0 0 7px var(--led-glow,#ff2a20);}
 
 /* ═══ 20. Parameters and modulation ═════════════════════════════════════════ */
-/* The Mod module (modmatrix_js.go), shown only while Audio mod is on: the
-   pin matrix over the selected route's DEST, DPTH and EQ. */
-.modmx{display:flex;flex-direction:column;align-items:flex-start;gap:calc(2*var(--mm));}
-.modmx-blocks{display:flex;flex-direction:row;align-items:flex-start;gap:calc(2*var(--mm));}
-.modmx-edit{display:flex;flex-direction:row;gap:var(--kgap,0);}
+/* The Mixer and the Mod module (mixer_js.go, modmatrix_js.go), which fill
+   their bay between them: a pin matrix, and beside it a column of the cells of
+   what is selected on it. Under the Mod matrix is its EQ, as wide as it is. */
+.sect>.row.modmx{flex-flow:row nowrap;align-items:stretch;gap:calc(3*var(--mm));}
+.modmx-main{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:calc(1*var(--mm));box-sizing:border-box;}
+.modmx-blocks{display:flex;flex-direction:row;align-items:flex-start;gap:calc(3*var(--mm));}
+.modmx-edit{display:flex;flex-direction:column;}
+/* The Mixer's six rows share the height that Mod's nine and its EQ need. */
+.mixgrid{grid-template-rows:auto auto repeat(6,1fr);}
+/* On a phone the keys cover the foot of a module: the rows close up. */
+.rack-phone .mixgrid{grid-template-rows:auto;align-content:start;}
+.mixsel.vmcell{height:calc(13*var(--mm));}
+/* The EQ, under both blocks: its legend, then the bands. */
+.modmx-eq.vmcell{width:100%;height:auto;padding-left:calc(5*var(--mm));}
+.modmx-eq>.vmbay{align-self:stretch;}
+.modmx-eq .eqstrip{width:100%;height:calc(25*var(--mm));box-sizing:border-box;}
+/* The pages of a model with more parameters than the block has rows. */
+.modmx-pages{grid-column:1/-1;justify-self:stretch;display:flex;gap:calc(2*var(--mm));}
+.mxpage{width:calc(14*var(--mm));font-size:11px;}
+.mxpage.on{background:#2c3a47;border-color:#8ac;color:#e6e9ec;}
+.mxpage.mxpage-routed{border-color:#ffd23c;}
 /* A row's name, on a full character display: pressed, it selects the row,
    and the selected one is ringed in the LED color. */
 .mxleg{cursor:pointer;}
 .mxleg.mxsel{outline:1px solid var(--led-col,#ff3b30);outline-offset:1px;}
-/* A row this model has no parameter for: its name blank, and its pins there
-   but routing nothing. */
+/* A row or a page this model has no parameter for. It keeps its place. */
+.mxrow-none,.mxpage-none{visibility:hidden;}
+/* A pin that cannot be made. */
 .mxpin.mxpin-none{cursor:default;opacity:.3;border-style:dashed;}
 .mxpin.mxpin-none:hover{border-color:#4a5560;}
 .eqstrip{display:inline-flex;align-items:flex-end;gap:1px;width:calc(100px*var(--kscale,1));height:calc(108px*var(--kscale,1));background:#0a0f18;border:1px solid #345;padding:2px;vertical-align:middle;cursor:crosshair;touch-action:none;}

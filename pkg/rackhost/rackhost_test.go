@@ -415,7 +415,14 @@ func TestThePictureHoldsEachItemOnce(t *testing.T) {
 		for _, segs := range r.ladders.segs {
 			got -= len(segs)
 		}
-		if want := r.outside + len(cat.Banks[model].Items); got != want {
+		// The bank, and the Mod matrix's parts it has none of (modPartsAdd).
+		want := r.outside + len(cat.Banks[model].Items) + len(r.mod.parts)
+		for _, it := range cat.Banks[model].Items {
+			if it != nil && modMatrixMark(it.Mark) {
+				want--
+			}
+		}
+		if got != want {
 			t.Errorf("with %s the picture has %d items, want %d", model, got, want)
 		}
 	}

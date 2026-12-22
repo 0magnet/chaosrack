@@ -49,7 +49,7 @@ func pressMark(t *testing.T, r *Rack, m string) {
 	var x, y float64
 	found := false
 	for _, i := range r.analyzers.ro.btns {
-		if it := r.pic.Items[i]; it.Mark == m {
+		if it := r.pic.Items[i]; it != nil && it.Mark == m {
 			x, y, found = it.X+it.W/2, it.Y+it.H/2, true
 		}
 	}

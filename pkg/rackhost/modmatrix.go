@@ -1,7 +1,9 @@
 package rackhost
 
 import (
+	"maps"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -14,7 +16,7 @@ import (
 )
 
 // The Mod module, natively: every audio-modulation route on one pin matrix,
-// and the selected route's depth and EQ under it, as the page's
+// and the selected route's knobs and EQ beside and under it, as the page's
 // (modmatrix_js.go, which says why the matrix is laid out as it is). A row
 // is a destination — the running model's parameters, then the view's — and
 // a column a source: the rack's signal, the Mixer's sends, or the model
@@ -36,11 +38,22 @@ func (m modRoute) on() bool { return m.channel != "" && m.level != 0 }
 // modView is the matrix and what its routes make.
 type modView struct {
 	routes map[string]modRoute
-	sel    string // the selected row's destination
-	rows   []string
+	sel    string // the selected destination
+	// dests are the model's parameters, and page which of them the
+	// parameters' rows show (attractor.ModRowPlace); rows is what each row
+	// is for now, "" for one not shown.
+	dests []modDest
+	page  int
+	rows  []string
 	// nParams is how many rows are the model's parameters; the rest are the
 	// view's (attractor.ModViewRows).
 	nParams int
+	// pages are the buttons of the pages, as pins are held.
+	pages []int
+	// hidden are the parts not shown now, taken out of the picture.
+	hidden map[int]*rackpic.Item
+	// parts are the matrix's parts by mark, from every model's bank.
+	parts map[string]*rackpic.Item
 	// The matrix's parts in the picture: each row's name display, each pin
 	// by row and column, and the EQ's bars.
 	legend []int
@@ -65,13 +78,22 @@ type modView struct {
 	clock followClock
 }
 
-// The pins' looks past dark (lamp.go's pinDark): lit by a route, lit by a
-// route turned negative, and on a row with nothing to route (the page's
-// .mxpin .on, .neg and .mxpin-none).
+// modDest is one destination: its control and its name.
+type modDest struct{ id, label string }
+
+// The pins' looks past dark (lamp.go's pinDark): lit by a route, and by a
+// route turned negative (the page's .mxpin .on and .neg); and a page's
+// button, its fill and its border: shown, not, and not with a route on it
+// (the page's .pslot, .mxpage.on and .mxpage-routed).
 const (
-	pinOn   = 0xffd23c
-	pinNeg  = 0x3cd2ff
-	pinNone = 0x0e1217
+	pinOn  = 0xffd23c
+	pinNeg = 0x3cd2ff
+
+	modPageFill       = 0x1a2028
+	modPageBorder     = 0x555555
+	modPageFillOn     = 0x2c3a47
+	modPageBorderOn   = 0x88aacc
+	modPageBorderGold = pinOn
 )
 
 // findMod finds the matrix's parts in the picture, by the marks the page
@@ -86,6 +108,8 @@ func (r *Rack) findMod() {
 	}
 	mv.lit = map[int]string{}
 	mv.legend, mv.pins, mv.eq = nil, nil, [attractor.ModBandCount]int{}
+	mv.pages, mv.hidden = nil, map[int]*rackpic.Item{}
+	r.modPartsAdd()
 	nSrc := len(attractor.ModChannels())
 	for i, it := range r.pic.Items {
 		if it == nil {
@@ -119,6 +143,15 @@ func (r *Rack) findMod() {
 				mv.pins = append(mv.pins, make([]int, nSrc))
 			}
 			mv.pins[row][src] = i + 1
+		case strings.HasPrefix(f[1], modPageMark):
+			p, err := strconv.Atoi(strings.TrimPrefix(f[1], modPageMark))
+			if err != nil {
+				continue
+			}
+			for len(mv.pages) <= p {
+				mv.pages = append(mv.pages, 0)
+			}
+			mv.pages[p] = i + 1
 		case strings.HasPrefix(f[1], "mxeq-"):
 			if b, err := strconv.Atoi(strings.TrimPrefix(f[1], "mxeq-")); err == nil && b < len(mv.eq) {
 				mv.eq[b] = i + 1
@@ -129,9 +162,66 @@ func (r *Rack) findMod() {
 	mv.rows = make([]string, len(mv.legend))
 }
 
-// modRetarget points the matrix at model's parameters: each row's name,
-// DEST's list, and a selection still on the module. Called with r.mu held,
-// when the model changes.
+// modPageMark is how a page's button is marked, before its number.
+const modPageMark = "mxpage-"
+
+// modMatrixMark reports whether mark is a row's name, a pin or a page's
+// button of the matrix.
+func modMatrixMark(mark string) bool {
+	_, id, ok := strings.Cut(mark, " ")
+	return ok && (strings.HasPrefix(id, "mxleg-") || strings.HasPrefix(id, "mxpin-") || strings.HasPrefix(id, modPageMark))
+}
+
+// modPartsAdd puts in the picture the matrix's parts this model's bank has
+// none of, from the banks that do: the page shows only the rows a model has
+// parameters for, and the native rack may need more of them, on another page
+// of rows or for Custom's equations. Every bank has them in the same place.
+// Called with r.mu held.
+func (r *Rack) modPartsAdd() {
+	if r.mod.parts == nil {
+		r.mod.parts = map[string]*rackpic.Item{}
+		for _, m := range slices.Sorted(maps.Keys(r.cat.Banks)) {
+			for _, it := range r.cat.Banks[m].Items {
+				if it != nil && modMatrixMark(it.Mark) && r.mod.parts[it.Mark] == nil {
+					r.mod.parts[it.Mark] = it
+				}
+			}
+		}
+	}
+	have := map[string]bool{}
+	for _, it := range r.pic.Items {
+		if it != nil && modMatrixMark(it.Mark) {
+			have[it.Mark] = true
+		}
+	}
+	for _, mark := range slices.Sorted(maps.Keys(r.mod.parts)) {
+		if !have[mark] {
+			r.pic.Items = append(r.pic.Items, r.mod.parts[mark])
+		}
+	}
+}
+
+// modPartShow puts item i in the picture, or takes it out. Called with r.mu
+// held.
+func (r *Rack) modPartShow(i int, show bool) {
+	mv := &r.mod
+	if out := mv.hidden[i]; show == (out == nil) {
+		return
+	}
+	if show {
+		r.pic.Items[i] = mv.hidden[i]
+		delete(mv.hidden, i)
+	} else {
+		mv.hidden[i] = r.pic.Items[i]
+		r.pic.Items[i] = nil
+	}
+	r.pic.Gen++
+	r.changed[i] = r.pic.Gen
+}
+
+// modRetarget points the matrix at model's parameters: DEST's list, a
+// selection still on the module, and the rows. Called with r.mu held, when
+// the model changes.
 func (r *Rack) modRetarget(model string) {
 	mv := &r.mod
 	if len(mv.rows) == 0 {
@@ -145,35 +235,28 @@ func (r *Rack) modRetarget(model string) {
 	} else {
 		ps = attractor.ModelParams(model)
 	}
-	var ids, labels []string
-	for i := range mv.rows {
-		id, label := "", ""
-		switch {
-		case i >= mv.nParams && i-mv.nParams < len(attractor.ModViewRows):
-			v := attractor.ModViewRows[i-mv.nParams]
-			id, label = v.ID, v.Label
-		case i < mv.nParams && i < len(ps):
-			id, label = ps[i].ID, ps[i].Label
-		}
-		mv.rows[i] = id
-		if mv.legend[i] >= 0 {
-			r.write(mv.legend[i], attractor.DisplayText(label))
-		}
-		if id != "" {
-			ids, labels = append(ids, id), append(labels, attractor.DisplayText(label))
-		}
+	mv.dests = nil
+	for _, p := range ps[:min(len(ps), max(1, len(mv.pages))*attractor.ModBlockRows)] {
+		mv.dests = append(mv.dests, modDest{p.ID, p.Label})
 	}
-	// DEST lists the rows that route something, by name.
+	var ids, labels []string
+	for _, d := range mv.dests {
+		ids, labels = append(ids, d.id), append(labels, attractor.DisplayText(d.label))
+	}
+	for _, v := range attractor.ModViewRows {
+		ids, labels = append(ids, v.ID), append(labels, attractor.DisplayText(v.Label))
+	}
+	// DEST lists what a route can turn, by name.
 	if i, ok := r.byID["modmx-dest"]; ok {
 		c := &r.ctls[i]
 		c.Options, c.Labels = ids, labels
 	}
-	if r.modRow(mv.sel) < 0 {
-		// The selection moved off the module: the first routed row, or the
-		// first row.
+	if !slices.Contains(ids, mv.sel) {
+		// The selection is no control of this model: the first routed one,
+		// or the first.
 		mv.sel = ""
-		for _, id := range mv.rows {
-			if id != "" && mv.routes[id].on() {
+		for _, id := range ids {
+			if mv.routes[id].on() {
 				mv.sel = id
 				break
 			}
@@ -182,13 +265,78 @@ func (r *Rack) modRetarget(model string) {
 			mv.sel = ids[0]
 		}
 	}
+	if mv.page*attractor.ModBlockRows >= len(mv.dests) {
+		mv.page = 0
+	}
+	r.modRowsShow()
 	r.modSelect(mv.sel)
+}
+
+// modRowsShow puts the page of parameters shown on the parameters' rows,
+// with the view's beside them, and takes the rows with nothing out of the
+// picture. Called with r.mu held.
+func (r *Rack) modRowsShow() {
+	mv := &r.mod
 	for i := range mv.rows {
+		var d modDest
+		if i >= mv.nParams {
+			v := attractor.ModViewRows[i-mv.nParams]
+			d = modDest{v.ID, v.Label}
+		} else if at := attractor.ModRowPlace(i, mv.page, 0); at < len(mv.dests) {
+			d = mv.dests[at]
+		}
+		mv.rows[i] = d.id
+		if mv.legend[i] >= 0 {
+			r.modPartShow(mv.legend[i], d.id != "")
+			if d.id != "" {
+				r.write(mv.legend[i], attractor.DisplayText(d.label))
+			}
+		}
+		if i < len(mv.pins) {
+			for _, p := range mv.pins[i] {
+				if p > 0 {
+					r.modPartShow(p-1, d.id != "")
+				}
+			}
+		}
 		r.modLight(i)
+	}
+	r.modPagesLight()
+}
+
+// modPagesLight shows the pages' buttons where the model has more than one
+// page, lights the one shown, and outlines one with a route on it that the
+// page shown hides. Called with r.mu held.
+func (r *Rack) modPagesLight() {
+	mv := &r.mod
+	for p, at := range mv.pages {
+		if at == 0 {
+			continue
+		}
+		from := p * attractor.ModBlockRows
+		show := len(mv.dests) > attractor.ModBlockRows && from < len(mv.dests)
+		r.modPartShow(at-1, show)
+		if !show {
+			continue
+		}
+		fill, border := modPageFill, modPageBorder
+		if p == mv.page {
+			fill, border = modPageFillOn, modPageBorderOn
+		} else if slices.ContainsFunc(mv.dests[from:min(len(mv.dests), from+attractor.ModBlockRows)], func(d modDest) bool { return mv.routes[d.id].on() }) {
+			border = modPageBorderGold
+		}
+		r.recolor(at-1, fill, border)
 	}
 }
 
-// modRow is the row destination id is on, or -1.
+// modDestAt is destination id's place among the model's parameters, or -1,
+// and whether the matrix has it at all.
+func (r *Rack) modDestAt(id string) (at int, found bool) {
+	at = slices.IndexFunc(r.mod.dests, func(d modDest) bool { return d.id == id })
+	return at, at >= 0 || r.modRow(id) >= 0
+}
+
+// modRow is the row on show for destination id, or -1.
 func (r *Rack) modRow(id string) int {
 	for i, c := range r.mod.rows {
 		if id != "" && c == id {
@@ -202,10 +350,15 @@ func (r *Rack) modRow(id string) int {
 // depth, SHAPE its shape, the EQ its bands. Called with r.mu held.
 func (r *Rack) modSelect(id string) {
 	mv := &r.mod
-	if r.modRow(id) < 0 {
+	at, found := r.modDestAt(id)
+	if !found {
 		return
 	}
 	mv.sel = id
+	if p := at / attractor.ModBlockRows; at >= 0 && p != mv.page {
+		mv.page = p
+		r.modRowsShow()
+	}
 	if i, ok := r.byID["modmx-dest"]; ok && r.ctls[i].Value != id {
 		r.ctls[i].Value = id
 		r.turn(&r.ctls[i])
@@ -246,11 +399,11 @@ func (r *Rack) modLight(i int) {
 		if at < 0 {
 			continue
 		}
+		if id == "" {
+			continue // not shown
+		}
 		look, fill := "dark", pinDark
-		switch {
-		case id == "":
-			look, fill = "none", pinNone
-		case m.on() && m.channel == ch.Name:
+		if m.on() && m.channel == ch.Name {
 			// The page's opacity, 0.45 at no depth to whole at one, over
 			// the panel's dark.
 			d := min(1, 0.45+0.55*math.Abs(float64(m.level)))
@@ -301,6 +454,15 @@ func (r *Rack) modPress(mark string, y float64) bool {
 		mv.routes[id] = m
 		r.modSelect(id)
 		r.modLight(row)
+		r.modPagesLight()
+		return true
+	case strings.HasPrefix(f[1], modPageMark):
+		p, err := strconv.Atoi(strings.TrimPrefix(f[1], modPageMark))
+		if err == nil && p*attractor.ModBlockRows < len(mv.dests) {
+			mv.page = p
+			r.modRowsShow()
+			r.placeSweptMarks() // the selection's rim goes with its row
+		}
 		return true
 	case strings.HasPrefix(f[1], "mxleg-"):
 		row, err := strconv.Atoi(strings.TrimPrefix(f[1], "mxleg-"))
@@ -347,6 +509,11 @@ func (r *Rack) modPressAt(x, y float64) bool {
 			return r.modPress(r.pic.Items[l].Mark, y)
 		}
 	}
+	for _, p := range mv.pages {
+		if p > 0 && at(p-1) {
+			return r.modPress(r.pic.Items[p-1].Mark, y)
+		}
+	}
 	for _, b := range mv.eq {
 		if b > 0 && at(b-1) {
 			return r.modPress(r.pic.Items[b-1].Mark, y)
@@ -378,6 +545,7 @@ func (r *Rack) modSet(id string) {
 		mv.routes[mv.sel] = m
 		r.modSelect(mv.sel)
 		r.modLight(r.modRow(mv.sel))
+		r.modPagesLight()
 	case "modmx-shape":
 		if v := r.value(id); mv.sel != "" && mv.routes != nil && attractor.IsModShape(v) {
 			m := mv.routes[mv.sel]
@@ -396,6 +564,7 @@ func (r *Rack) modSet(id string) {
 		m.level = float32(v)
 		mv.routes[mv.sel] = m
 		r.modLight(r.modRow(mv.sel))
+		r.modPagesLight()
 	}
 }
 
@@ -413,13 +582,13 @@ func (r *Rack) modRouted() bool {
 // row's rim, and the EQ bars filled to the selected route's bands.
 func (r *Rack) modOverlays() []*rackpic.Item {
 	mv := &r.mod
-	row := r.modRow(mv.sel)
-	if row < 0 || row >= len(mv.legend) || mv.legend[row] < 0 {
-		return nil
-	}
-	leg := r.pic.Items[mv.legend[row]]
 	rim, fill := 0xff3b30, 0x6cf
-	out := []*rackpic.Item{{X: leg.X - 3, Y: leg.Y - 3, W: leg.W + 6, H: leg.H + 6, Border: &rim}}
+	var out []*rackpic.Item
+	// The rim only while the selected row's page is shown.
+	if row := r.modRow(mv.sel); row >= 0 && row < len(mv.legend) && mv.legend[row] >= 0 {
+		leg := r.pic.Items[mv.legend[row]]
+		out = append(out, &rackpic.Item{X: leg.X - 3, Y: leg.Y - 3, W: leg.W + 6, H: leg.H + 6, Border: &rim})
+	}
 	m := mv.routes[mv.sel]
 	for b, at := range mv.eq {
 		if at == 0 || m.bands[b] <= 0 {
