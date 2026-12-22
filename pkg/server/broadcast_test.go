@@ -97,3 +97,18 @@ func TestRedactorCutsTheKeyOutOfEveryLine(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+// A serve run after stream in the same process, as in a window's tab, does
+// not broadcast.
+func TestStreamLeavesServeNotBroadcasting(t *testing.T) {
+	was := streamFlags
+	t.Cleanup(func() { streamFlags, broadcastOn = was, false })
+	cmd := StreamCommand()
+	streamFlags.quality = "none"
+	if err := cmd.RunE(cmd, nil); err == nil {
+		t.Fatal("--quality none was taken")
+	}
+	if broadcastOn {
+		t.Error("serve would broadcast after stream has ended")
+	}
+}

@@ -93,6 +93,7 @@ and is never printed. --bandwidth-test streams to Twitch without going live.
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			broadcastOn = true
+			defer func() { broadcastOn = false }() // a window runs serve after it
 			if err := broadcastCheck(); err != nil {
 				return err
 			}
