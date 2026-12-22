@@ -3,6 +3,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"sync"
@@ -11,6 +12,11 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/videoout"
 )
+
+// videoOutStopWait is how long stop waits for a write a reader holds up.
+const videoOutStopWait = time.Second
+
+var errVideoOutStopped = errors.New("the video out was stopped")
 
 // rackVideoOut is --video-out, and rackVideoSize and rackVideoFPS its
 // frames: the rack's scene as live video (pkg/videoout).
@@ -23,18 +29,19 @@ var (
 // rackVideoSound is set when --video-out carries the rack's sound too.
 var rackVideoSound bool
 
-// videoOutStart writes r's scene to --video-out while the program runs.
-func videoOutStart(r *rackhost.Rack) error {
+// videoOutStart writes r's scene to --video-out until stop, which ends the
+// output and closes it.
+func videoOutStart(r *rackhost.Rack) (stop func(), err error) {
 	if rackVideoOut == "" {
-		return nil
+		return func() {}, nil
 	}
 	var w, h int
 	if _, err := fmt.Sscanf(rackVideoSize, "%dx%d", &w, &h); err != nil {
-		return fmt.Errorf("--video-size %q is not WIDTHxHEIGHT", rackVideoSize)
+		return nil, fmt.Errorf("--video-size %q is not WIDTHxHEIGHT", rackVideoSize)
 	}
 	v, err := videoout.Open(rackVideoOut, w, h, rackVideoFPS)
 	if err != nil {
-		return fmt.Errorf("--video-out: %w", err)
+		return nil, fmt.Errorf("--video-out: %w", err)
 	}
 	w, h = v.Size()
 	if v.Sound() {
@@ -44,15 +51,44 @@ func videoOutStart(r *rackhost.Rack) error {
 			_ = v.Audio(left, right, rate) //nolint:errcheck // a closed output drops the sound with the picture
 		})
 	}
+	stopped := make(chan struct{})
+	var mu sync.Mutex // held for each write, and for the close after the last
+	closed := false
 	r.VideoOutStart(w, h, rackVideoFPS, func(rgb []byte, fw, fh int) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if closed {
+			return errVideoOutStopped
+		}
 		if err := v.Frame(rgb, fw, fh); err != nil {
 			fmt.Fprintf(os.Stderr, "chaosrack: --video-out stopped: %v\n", err) //nolint:errcheck // stderr
-			v.Close()                                                           //nolint:errcheck,gosec // the write's error is the one said
+			closed = true
+			v.Close() //nolint:errcheck,gosec // the write's error is the one said
 			return err
 		}
 		return nil
-	}, nil)
-	return nil
+	}, stopped)
+	return sync.OnceFunc(func() {
+		close(stopped)
+		if rackVideoSound {
+			rackVideoSound = false
+			r.AudioTapSet(nil)
+		}
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			mu.Lock()
+			defer mu.Unlock()
+			if !closed {
+				closed = true
+				v.Close() //nolint:errcheck,gosec // stopping; a failed write said so as it failed
+			}
+		}()
+		select {
+		case <-done:
+		case <-time.After(videoOutStopWait):
+		}
+	}), nil
 }
 
 // speakerFor is sp, or, where --video-out carries the sound, sp with a

@@ -150,9 +150,11 @@ func Panel(ctx context.Context) error {
 		if err := shaderStart(r); err != nil {
 			return err
 		}
-		if err := videoOutStart(r); err != nil {
+		videoStop, err := videoOutStart(r)
+		if err != nil {
 			return err
 		}
+		defer videoStop()
 		if err := cameraStart(r); err != nil {
 			return err
 		}

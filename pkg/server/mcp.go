@@ -166,7 +166,15 @@ func mcpStdio(ctx context.Context, attach string) error {
 	r.SetAudioSource(audioSource)
 	// The page draws its model on black, as the window does (TabRack).
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
-	for _, start := range []func(*rackhost.Rack) error{shaderStart, videoOutStart, cameraStart, controlsStart} {
+	if err := shaderStart(r); err != nil {
+		return err
+	}
+	videoStop, err := videoOutStart(r)
+	if err != nil {
+		return err
+	}
+	defer videoStop()
+	for _, start := range []func(*rackhost.Rack) error{cameraStart, controlsStart} {
 		if err := start(r); err != nil {
 			return err
 		}

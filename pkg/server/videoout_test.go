@@ -4,6 +4,8 @@ package server
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -63,4 +65,37 @@ func TestSpeakerPacedFillsWithoutHost(t *testing.T) {
 	if p := sp.(*speakerPaced); p.stop != nil {
 		t.Error("the clock runs on after the rack went silent")
 	}
+}
+
+// Stopping --video-out ends the writing and closes the output, with every
+// frame that was written in it.
+func TestVideoOutStops(t *testing.T) {
+	out, size, fps := rackVideoOut, rackVideoSize, rackVideoFPS
+	t.Cleanup(func() { rackVideoOut, rackVideoSize, rackVideoFPS = out, size, fps })
+	rackVideoOut, rackVideoSize, rackVideoFPS = filepath.Join(t.TempDir(), "out.rgb"), "32x24", 30
+	r, err := rackhost.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop, err := videoOutStart(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Scene(32, 24, 1); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(300 * time.Millisecond)
+	stop()
+	st, err := os.Stat(rackVideoOut)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := st.Size(); n == 0 || n%(3*32*24) != 0 {
+		t.Errorf("%d bytes were written, not whole frames", n)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if later, err := os.Stat(rackVideoOut); err != nil || later.Size() != st.Size() {
+		t.Errorf("still written to after stop: %v, %v", later, err)
+	}
+	stop() // a second stop is nothing
 }

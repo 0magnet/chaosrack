@@ -40,10 +40,12 @@ func TabRack(ctx context.Context) (bool, error) {
 		ts.Close()
 		return true, err
 	}
-	if err := videoOutStart(r); err != nil {
+	videoStop, err := videoOutStart(r)
+	if err != nil {
 		ts.Close()
 		return true, err
 	}
+	defer videoStop()
 	if err := cameraStart(r); err != nil {
 		ts.Close()
 		return true, err
