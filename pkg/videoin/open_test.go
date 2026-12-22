@@ -56,3 +56,32 @@ func TestOpenAMissingDevice(t *testing.T) {
 		t.Fatal("no error for a device that is not there")
 	}
 }
+
+// A y4m file with a header and no frame was opened again and again as fast
+// as the disk gave it, and closing the camera then never came back.
+func TestAY4MFileOfNoFramesFails(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "none.y4m")
+	if err := os.WriteFile(path, y4mBytes(16, 8, 0), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	src, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for deadline := time.Now().Add(2 * time.Second); src.Err() == nil && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if src.Err() == nil {
+		t.Error("the camera says nothing is wrong")
+	}
+	closed := make(chan struct{})
+	go func() {
+		defer close(closed)
+		_ = src.Close() //nolint:errcheck // a test
+	}()
+	select {
+	case <-closed:
+	case <-time.After(2 * time.Second):
+		t.Error("Close has not returned")
+	}
+}

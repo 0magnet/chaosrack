@@ -95,9 +95,15 @@ func (p *player) play(open func() (*y4mReader, error), y *y4mReader, loop bool) 
 	defer close(p.done)
 	period := time.Duration(float64(time.Second) / y.fps())
 	next := time.Now()
+	frames := 0 // read since the stream was last opened
 	for {
 		f, err := y.next()
 		if errors.Is(err, io.EOF) && loop {
+			if frames == 0 {
+				p.fail(errors.New("the file holds no whole frame"))
+				return
+			}
+			frames = 0
 			if y, err = open(); err == nil {
 				continue
 			}
@@ -111,6 +117,7 @@ func (p *player) play(open func() (*y4mReader, error), y *y4mReader, loop bool) 
 			return
 		}
 		p.put(f)
+		frames++
 		next = next.Add(period)
 		if d := time.Until(next); d > 0 {
 			select {
