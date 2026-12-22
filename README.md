@@ -1660,7 +1660,7 @@ The Turtle is the exception that fits: it walks the same integer grid, so withou
 
 ### Geometry
 
-[Polyhedron](#polyhedron) · [Chestahedron](#chestahedron) · [Sacred Geometry](#sacred-geometry) · [Nested Cube](#nested-cube) · [Globe](#globe) · [Torus](#torus) · [Magnetosphere](#magnetosphere)
+[Polyhedron](#polyhedron) · [Chestahedron](#chestahedron) · [Sacred Geometry](#sacred-geometry) · [Gyroid](#gyroid) · [Algebraic Surface](#algebraic-surface) · [Nested Cube](#nested-cube) · [Globe](#globe) · [Torus](#torus) · [Magnetosphere](#magnetosphere)
 
 #### Polyhedron
 
@@ -1736,6 +1736,56 @@ Its forms, each opening the page with that form up:
 
 
 `#sacred` · geometry
+
+#### Gyroid
+
+[![Gyroid parameters](docs/img/model/gyroid-params.jpg)](https://chaosrack.magnetosphere.net/#gyroid)
+
+| Gyroid | animated |
+| --- | --- |
+| [![Gyroid](docs/img/model/gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid) | [![Gyroid, animated](https://chaosrack.magnetosphere.net/docs/img/model/gyroid.gif)](https://chaosrack.magnetosphere.net/#gyroid) |
+
+Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
+form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S and the lidinoid. morph blends each into the next.
+level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
+cells is how many periods there are across, and lines how closely it is drawn.
+Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid). Drag through it, or modulate level or morph from the sound.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![gyroid](docs/img/model/gyroid-form-gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=0&p.cells=1.5)<br>[gyroid](https://chaosrack.magnetosphere.net/#gyroid&p.form=0&p.cells=1.5) | [![schwarz-p](docs/img/model/gyroid-form-schwarz-p.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=1&p.cells=2)<br>[schwarz-p](https://chaosrack.magnetosphere.net/#gyroid&p.form=1&p.cells=2) | [![schwarz-d](docs/img/model/gyroid-form-schwarz-d.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=2&p.cells=1)<br>[schwarz-d](https://chaosrack.magnetosphere.net/#gyroid&p.form=2&p.cells=1) | [![neovius](docs/img/model/gyroid-form-neovius.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=3&p.cells=1.5)<br>[neovius](https://chaosrack.magnetosphere.net/#gyroid&p.form=3&p.cells=1.5) |
+| [![i-wp](docs/img/model/gyroid-form-i-wp.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5)<br>[i-wp](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5) | [![fischer-koch-s](docs/img/model/gyroid-form-fischer-koch-s.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1)<br>[fischer-koch-s](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1) | [![lidinoid](docs/img/model/gyroid-form-lidinoid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1)<br>[lidinoid](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1) | [![gyroid-to-p](docs/img/model/gyroid-form-gyroid-to-p.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5)<br>[gyroid-to-p](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5) |
+| [![cheese](docs/img/model/gyroid-form-cheese.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2)<br>[cheese](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2) | [![cheese-ball](docs/img/model/gyroid-form-cheese-ball.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3)<br>[cheese-ball](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3) | [![wall](docs/img/model/gyroid-form-wall.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2)<br>[wall](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2) |  |
+
+
+`#gyroid` · geometry
+
+#### Algebraic Surface
+
+[![Algebraic Surface parameters](docs/img/model/algebraic-params.jpg)](https://chaosrack.magnetosphere.net/#algebraic)
+
+| Algebraic Surface | animated |
+| --- | --- |
+| [![Algebraic Surface](docs/img/model/algebraic.jpg)](https://chaosrack.magnetosphere.net/#algebraic) | [![Algebraic Surface, animated](https://chaosrack.magnetosphere.net/docs/img/model/algebraic.gif)](https://chaosrack.magnetosphere.net/#algebraic) |
+
+Algebraic Surface — A polynomial in x, y and z set to zero, five famous ones.
+The tanglecube is a cube with a tunnel through every face. Clebsch's cubic holds 27 straight lines, all real. Cayley's cubic is four points where the surface pinches to a cone, the most a cubic can have.
+The others hold the record of their degree too: Kummer's quartic with 16 such nodes, and Barth's sextic with 65, 50 of them here and 15 at infinity.
+form picks the surface. level adds a constant to the polynomial, which opens every node into a neck or parts it into two. size is how much of the surface is in the frame, lines how closely it is drawn and cut what bounds it.
+The equations are MathWorld's (Tanglecube, Clebsch Diagonal Cubic, Cayley Cubic, Kummer Surface, Barth Sextic). Edit the one in the Equation module to make your own.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![tanglecube](docs/img/model/algebraic-form-tanglecube.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=0)<br>[tanglecube](https://chaosrack.magnetosphere.net/#algebraic&p.form=0) | [![clebsch](docs/img/model/algebraic-form-clebsch.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=1)<br>[clebsch](https://chaosrack.magnetosphere.net/#algebraic&p.form=1) | [![cayley](docs/img/model/algebraic-form-cayley.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=2)<br>[cayley](https://chaosrack.magnetosphere.net/#algebraic&p.form=2) | [![kummer](docs/img/model/algebraic-form-kummer.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=3)<br>[kummer](https://chaosrack.magnetosphere.net/#algebraic&p.form=3) |
+| [![barth](docs/img/model/algebraic-form-barth.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=4)<br>[barth](https://chaosrack.magnetosphere.net/#algebraic&p.form=4) | [![kummer-open](docs/img/model/algebraic-form-kummer-open.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=3&p.level=0.5)<br>[kummer-open](https://chaosrack.magnetosphere.net/#algebraic&p.form=3&p.level=0.5) | [![barth-open](docs/img/model/algebraic-form-barth-open.jpg)](https://chaosrack.magnetosphere.net/#algebraic&p.form=4&p.level=0.5)<br>[barth-open](https://chaosrack.magnetosphere.net/#algebraic&p.form=4&p.level=0.5) |  |
+
+
+`#algebraic` · geometry
 
 #### Nested Cube
 
