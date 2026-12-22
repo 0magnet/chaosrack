@@ -70,12 +70,13 @@ const (
 var errBrowserIdle = errors.New("its page stopped broadcasting")
 
 // browserKeep runs the browser on url while ctx lasts, starting it again
-// if it dies or sits idle.
-func browserKeep(ctx context.Context, bin, url string, q streamQuality, idle func(since time.Time) bool, log func(string, ...any)) {
+// if it dies or sits idle. stopped is called each time it has stopped.
+func browserKeep(ctx context.Context, bin, url string, q streamQuality, idle func(since time.Time) bool, stopped func(), log func(string, ...any)) {
 	wait := browserWaitFirst
 	for ctx.Err() == nil {
 		start := time.Now()
 		err := browserRun(ctx, bin, url, q, idle)
+		stopped()
 		if ctx.Err() != nil {
 			return
 		}

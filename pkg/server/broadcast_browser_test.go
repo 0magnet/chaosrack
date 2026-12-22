@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -37,15 +38,19 @@ func TestABrowserWithAHungPageIsStartedAgain(t *testing.T) {
 	defer cancel()
 	done := make(chan struct{})
 	idle := func(time.Time) bool { return browserStarts(starts) == 1 }
+	var stops atomic.Int32
 	go func() {
 		defer close(done)
-		browserKeep(ctx, bin, "http://127.0.0.1:1/", streamQuality{640, 360, 30}, idle, t.Logf)
+		browserKeep(ctx, bin, "http://127.0.0.1:1/", streamQuality{640, 360, 30}, idle, func() { stops.Add(1) }, t.Logf)
 	}()
 	for browserStarts(starts) < 2 && ctx.Err() == nil {
 		time.Sleep(50 * time.Millisecond)
 	}
 	if n := browserStarts(starts); n < 2 {
 		t.Errorf("the browser was started %d times", n)
+	}
+	if stops.Load() == 0 {
+		t.Error("nobody was told that the browser stopped")
 	}
 	cancel()
 	<-done

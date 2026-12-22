@@ -58,9 +58,11 @@ func (f *fakePage) ActJSON(gen int, x, y float64, kind string, delta float64) st
 }
 
 // connectPage runs a page against the hub, answering every call.
-func connectPage(h *Hub, f *fakePage) (stop func()) {
+func connectPage(h *Hub, f *fakePage) (stop func()) { return connectPageBy(h.ServePage, f) }
+
+func connectPageBy(serve func(Conn), f *fakePage) (stop func()) {
 	a, b := net.Pipe()
-	go h.ServePage(LineConn(a))
+	go serve(LineConn(a))
 	c := LineConn(b)
 	go func() {
 		for {
@@ -154,6 +156,33 @@ func TestTheNewestPageAnswers(t *testing.T) {
 	if cs, err := cl.Controls(); err != nil || len(cs) != 1 || cs[0].Label != "old" {
 		t.Fatalf("after the newer page closed the answer came from %+v, %v", cs, err)
 	}
+}
+
+// The page on air answers though a newer one is open; when it goes the newest
+// does, and when it comes back it does again.
+func TestThePageOnAirKeepsTheCalls(t *testing.T) {
+	h := NewHub()
+	stopAir := connectPageBy(h.ServePageOnAir, &fakePage{name: "on air"})
+	waitPages(t, h, 1)
+	defer connectPage(h, &fakePage{name: "new"})()
+	waitPages(t, h, 2)
+	cl := connectTerminal(h)
+	defer cl.Close() //nolint:errcheck // teardown
+	answers := func(when, want string) {
+		t.Helper()
+		if cs, err := cl.Controls(); err != nil || len(cs) != 1 || cs[0].Label != want {
+			t.Fatalf("%s: the answer came from %+v, %v, want %q", when, cs, err, want)
+		}
+	}
+	answers("with a newer page open", "on air")
+	stopAir()
+	waitPages(t, h, 1)
+	answers("with the broadcast gone", "new")
+	defer connectPageBy(h.ServePageOnAir, &fakePage{name: "on air again"})()
+	waitPages(t, h, 2)
+	answers("with the broadcast back", "on air again")
+	h.PagesOnAirDrop()
+	answers("with the broadcast's browser stopped", "new")
 }
 
 // Two terminals at once each get their own answers.

@@ -5,6 +5,8 @@ package server
 import (
 	"bytes"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
@@ -110,5 +112,25 @@ func TestStreamLeavesServeNotBroadcasting(t *testing.T) {
 	}
 	if broadcastOn {
 		t.Error("serve would broadcast after stream has ended")
+	}
+}
+
+// Only the page opened with the broadcast's own token is on air.
+func TestPageOnAir(t *testing.T) {
+	b := &broadcaster{token: "abc"}
+	for at, want := range map[string]bool{
+		"/rack/page/ws?broadcast=%2Fbroadcast%2Fabc": true,
+		"/rack/page?broadcast=/broadcast/abc":        true,
+		"/rack/page?broadcast=/broadcast/other":      false,
+		"/rack/page/ws":                              false,
+	} {
+		req := httptest.NewRequest(http.MethodGet, at, http.NoBody)
+		req.RemoteAddr = "127.0.0.1:5000"
+		if got := b.pageOnAir(req); got != want {
+			t.Errorf("%s on air %v, want %v", at, got, want)
+		}
+		if (*broadcaster)(nil).pageOnAir(req) {
+			t.Errorf("%s on air with no broadcast", at)
+		}
 	}
 }

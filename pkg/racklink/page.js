@@ -73,7 +73,7 @@
     }).then(function (info) {
       if (!info) return;
       if (info.wt && info.certHash && window.WebTransport && window.isSecureContext !== false) {
-        overWebTransport(info.wt + "/rack/page", [{ algorithm: "sha-256", value: hash(info.certHash) }]).then(retry, function (e) {
+        overWebTransport(info.wt + "/rack/page" + onAir(), [{ algorithm: "sha-256", value: hash(info.certHash) }]).then(retry, function (e) {
           // Never got going: the browser or the network will not have it.
           L.why = "WebTransport: " + e;
           overWebSocket();
@@ -82,6 +82,13 @@
         overWebSocket();
       }
     }, retry);
+  }
+
+  // The page a broadcast shows says so, by the address it was opened with:
+  // the calls stay with it (hub.go).
+  function onAir() {
+    var at = new URLSearchParams(location.search).get("broadcast");
+    return at ? "?broadcast=" + encodeURIComponent(at) : "";
   }
 
   function hash(b64) {
@@ -124,7 +131,7 @@
   }
 
   function overWebSocket() {
-    var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/rack/page/ws");
+    var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/rack/page/ws" + onAir());
     ws.onopen = function () { L.via = "ws"; L.state = "on"; };
     ws.onmessage = function (e) { ws.send(L.answer(e.data)); };
     ws.onclose = retry;

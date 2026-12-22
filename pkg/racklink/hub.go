@@ -8,11 +8,13 @@ import (
 )
 
 // Hub is the server's half: it holds the pages that offer the rack and
-// passes the terminals' calls to the newest of them.
+// passes the terminals' calls to the one on air (`chaosrack stream`), or
+// with none on air to the newest of them.
 //
 // The newest because that is the tab just opened, or just reloaded, which is
 // the one being looked at; an older tab stays connected and takes over when
-// the newer one goes.
+// the newer one goes. A broadcast is what its viewers are looking at, so a
+// tab opened beside it does not take their chat's calls away.
 type Hub struct {
 	mu      sync.Mutex
 	pages   []*page
@@ -20,7 +22,10 @@ type Hub struct {
 	waiting map[int64]asker
 }
 
-type page struct{ c Conn }
+type page struct {
+	c     Conn
+	onAir bool // it is the broadcast's
+}
 
 // asker is who a renumbered call came from, what they called it, which page
 // it went to, and when.
@@ -55,14 +60,19 @@ func (h *Hub) Pages() int {
 
 // ServePage takes a page's connection and serves it until it closes: the
 // page reads requests and writes answers.
-func (h *Hub) ServePage(c Conn) {
-	p := &page{c: c}
+func (h *Hub) ServePage(c Conn) { h.servePage(&page{c: c}) }
+
+// ServePageOnAir is ServePage for the page a broadcast shows, which the calls
+// go to while it is connected.
+func (h *Hub) ServePageOnAir(c Conn) { h.servePage(&page{c: c, onAir: true}) }
+
+func (h *Hub) servePage(p *page) {
 	h.mu.Lock()
 	h.pages = append(h.pages, p)
 	h.mu.Unlock()
 	defer h.dropPage(p)
 	for {
-		b, err := c.Read()
+		b, err := p.c.Read()
 		if err != nil {
 			return
 		}
@@ -83,6 +93,33 @@ func (h *Hub) ServePage(c Conn) {
 		}
 		r.ID = a.id
 		a.term.send(r)
+	}
+}
+
+// pageCalled is the page a call goes to: the newest on air, or the newest.
+// Called with h.mu held and at least one page.
+func (h *Hub) pageCalled() *page {
+	for i := len(h.pages) - 1; i >= 0; i-- {
+		if h.pages[i].onAir {
+			return h.pages[i]
+		}
+	}
+	return h.pages[len(h.pages)-1]
+}
+
+// PagesOnAirDrop lets go of the broadcast's page, when its browser is known
+// to have stopped: a WebTransport session takes half a minute to notice.
+func (h *Hub) PagesOnAirDrop() {
+	h.mu.Lock()
+	var gone []*page
+	for _, p := range h.pages {
+		if p.onAir {
+			gone = append(gone, p)
+		}
+	}
+	h.mu.Unlock()
+	for _, p := range gone {
+		h.dropPage(p)
 	}
 }
 
@@ -133,7 +170,7 @@ func (h *Hub) ServeTerminal(c Conn) {
 			t.send(Response{ID: r.ID, Err: ErrNoPage.Error()})
 			continue
 		}
-		p := h.pages[len(h.pages)-1]
+		p := h.pageCalled()
 		h.next++
 		n := h.next
 		now := time.Now()

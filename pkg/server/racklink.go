@@ -42,12 +42,16 @@ func init() {
 }
 
 // mountRackLink serves both ends of the link and where to find them, and
-// returns its hub, or nil with --rack-link=false.
-func mountRackLink(r *gin.Engine) *racklink.Hub {
+// returns its hub, or nil with --rack-link=false. bc is the broadcast, whose
+// page the calls stay with, or nil.
+func mountRackLink(r *gin.Engine, bc *broadcaster) *racklink.Hub {
 	if !rackLinkOn {
 		return nil
 	}
 	hub := racklink.NewHub()
+	if bc != nil {
+		bc.hub = hub
+	}
 	wt := mountWebTransport(r, false)
 
 	r.GET(racklink.PathInfo, func(c *gin.Context) {
@@ -60,8 +64,14 @@ func mountRackLink(r *gin.Engine) *racklink.Hub {
 		c.JSON(http.StatusOK, info)
 	})
 
-	page := func(c racklink.Conn) { hub.ServePage(c) }
-	term := func(c racklink.Conn) { hub.ServeTerminal(c) }
+	page := func(c racklink.Conn, req *http.Request) {
+		if bc.pageOnAir(req) {
+			hub.ServePageOnAir(c)
+			return
+		}
+		hub.ServePage(c)
+	}
+	term := func(c racklink.Conn, _ *http.Request) { hub.ServeTerminal(c) }
 
 	r.GET(racklink.PathPage+racklink.WSSuffix, wsLink(page, false))
 	r.GET(racklink.PathTerminal+racklink.WSSuffix, wsLink(term, true))
@@ -74,7 +84,7 @@ func mountRackLink(r *gin.Engine) *racklink.Hub {
 }
 
 // wsLink is one end of the link on a WebSocket.
-func wsLink(serve func(racklink.Conn), terminal bool) gin.HandlerFunc {
+func wsLink(serve func(racklink.Conn, *http.Request), terminal bool) gin.HandlerFunc {
 	s := websocket.Server{
 		Handshake: func(_ *websocket.Config, req *http.Request) error {
 			if !linkAllowed(req, terminal) {
@@ -85,7 +95,7 @@ func wsLink(serve func(racklink.Conn), terminal bool) gin.HandlerFunc {
 		Handler: func(ws *websocket.Conn) {
 			// Text frames: the lines are JSON.
 			ws.PayloadType = websocket.TextFrame
-			serve(racklink.WSConn(ws))
+			serve(racklink.WSConn(ws), ws.Request())
 		},
 	}
 	return gin.WrapH(s)
@@ -93,13 +103,13 @@ func wsLink(serve func(racklink.Conn), terminal bool) gin.HandlerFunc {
 
 // wtLink is one end of the link on WebTransport: the session's first stream,
 // opened by whoever dialed. The listener has let the session in (allowWT).
-func wtLink(serve func(racklink.Conn)) func(*webtransport.Session, *http.Request) {
-	return func(sess *webtransport.Session, _ *http.Request) {
+func wtLink(serve func(racklink.Conn, *http.Request)) func(*webtransport.Session, *http.Request) {
+	return func(sess *webtransport.Session, req *http.Request) {
 		str, err := sess.AcceptStream(sess.Context())
 		if err != nil {
 			return
 		}
-		serve(racklink.SessionConn(sess, str))
+		serve(racklink.SessionConn(sess, str), req)
 	}
 }
 

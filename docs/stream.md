@@ -76,6 +76,10 @@ to x264 without it.
 The stream key is in ffmpeg's command line, which other users of this
 machine can read in the process list. Do not stream from a shared machine.
 
+While a broadcast is on air, chat and every MCP call go to its page, even when
+another page of the rack is opened after it. If the broadcast's page is gone,
+they go to the newest page open until it is back.
+
 ## Chat
 
 `--twitch-chat CHANNEL` reads the channel's chat with no account, as

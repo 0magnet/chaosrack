@@ -41,6 +41,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/net/websocket"
 
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/twitchchat"
 )
 
@@ -365,6 +366,7 @@ const (
 type broadcaster struct {
 	token string // the socket's path holds it, so only the stream's own page finds it
 	log   func(format string, args ...any)
+	hub   *racklink.Hub // what the page offers its rack to, or nil
 
 	mu    sync.Mutex
 	busy  bool
@@ -407,6 +409,20 @@ func broadcastMount(r *gin.Engine) *broadcaster {
 		websocket.Server{Handler: b.session}.ServeHTTP(c.Writer, c.Request)
 	})
 	return b
+}
+
+// pageOnAir reports whether req is from the page this broadcast shows, which
+// knows the broadcast's token from its own address (page.js). With no
+// broadcast, b nil, no page is.
+func (b *broadcaster) pageOnAir(req *http.Request) bool {
+	return b != nil && loopbackPeer(req) && req.URL.Query().Get("broadcast") == broadcastPath+b.token
+}
+
+// pageDrop lets go of the page's link, its browser having stopped.
+func (b *broadcaster) pageDrop() {
+	if b.hub != nil {
+		b.hub.PagesOnAirDrop()
+	}
 }
 
 func logStderr(format string, args ...any) {
@@ -594,7 +610,7 @@ func broadcastStart(ctx context.Context, b *broadcaster, ln net.Listener) (stop 
 		map[bool]string{true: " (Twitch bandwidth test)"}[streamFlags.bandwidthTest])
 	go func() {
 		defer close(done)
-		browserKeep(ctx, broadcastRun.browser, b.broadcastPageURL(addr), broadcastRun.q, b.idle, b.log)
+		browserKeep(ctx, broadcastRun.browser, b.broadcastPageURL(addr), broadcastRun.q, b.idle, b.pageDrop, b.log)
 	}()
 	stop = sync.OnceFunc(func() {
 		cancel()

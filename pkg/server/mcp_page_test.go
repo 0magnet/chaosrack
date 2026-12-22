@@ -30,7 +30,7 @@ func TestTheRackLinkFindsARestartedServer(t *testing.T) {
 		addr = ln.Addr().String()
 		bindAddr = addr
 		r := gin.New()
-		mountRackLink(r)
+		mountRackLink(r, nil)
 		srv := &http.Server{Handler: r, ReadHeaderTimeout: time.Minute}
 		go func() { _ = srv.Serve(ln) }() //nolint:errcheck // until Close
 		return func() {
