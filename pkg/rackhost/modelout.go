@@ -23,6 +23,7 @@ type modelVoice struct {
 
 	mode       string // the model the state was seeded for
 	x, y, z, w float64
+	t          float64 // the state's own time, for a flow that reads it
 	px, py, pz float64 // the state a step ago, to interpolate between
 	acc        float64 // fractional steps owed
 	scale      audiosrc.ModelScale
@@ -63,6 +64,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 			v.x = 0.1 // not stranded at a fixed point
 		}
 		v.w = sys.W()
+		v.t = 0
 		v.px, v.py, v.pz = v.x, v.y, v.z
 		v.acc = 0
 		v.scale.Reset() // an escaped orbit's swing is not the new one's
@@ -80,7 +82,8 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 		for v.acc >= 1 {
 			v.acc--
 			v.px, v.py, v.pz = v.x, v.y, v.z
-			dx, dy, dz, dw := sys.F(v.x, v.y, v.z, v.w)
+			dx, dy, dz, dw := sys.At([4]float64{v.x, v.y, v.z, v.w}, v.t)
+			v.t += dt
 			v.x += dt * dx
 			v.y += dt * dy
 			v.z += dt * dz

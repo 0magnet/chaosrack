@@ -181,8 +181,13 @@ func (c *CustomSystem) registerCustomFlow() {
 	depth := len(c.stack)
 	pp := c.paramPtrs(exprs[:])
 	dynamics.RegisterFlow4(dynamics.CustomKey, dynamics.FlowSys4{
-		Dt:          func() float64 { return float64(c.dt) },
-		Own:         func(s *dynamics.FlowSys4) { s.F = c.fieldNew(exprs, pp, useW, depth) },
+		Dt: func() float64 { return float64(c.dt) },
+		Own: func(s *dynamics.FlowSys4) {
+			field := c.fieldNew(exprs, pp, useW, depth)
+			s.FT = field
+			// The page's own run keeps the time in c.t.
+			s.F = func(x, y, z, w float64) (float64, float64, float64, float64) { return field(x, y, z, w, c.t) }
+		},
 		W:           func() float64 { return float64(c.w) },
 		SetW:        func(v float64) { c.w = float32(v) },
 		Interpreted: true,
@@ -192,7 +197,7 @@ func (c *CustomSystem) registerCustomFlow() {
 // fieldNew is the equations as a vector field, for one goroutine at a time:
 // it keeps its own eval scratch, depth deep, and re-reads the parameters each
 // call so knob edits are live.
-func (c *CustomSystem) fieldNew(exprs [4]*equation.Expr, pp [][]*float32, useW bool, depth int) dynamics.Deriv4 {
+func (c *CustomSystem) fieldNew(exprs [4]*equation.Expr, pp [][]*float32, useW bool, depth int) dynamics.Deriv4T {
 	stack := make([]float64, depth)
 	pv := [4][]float64{}
 	for i, e := range exprs {
@@ -200,8 +205,8 @@ func (c *CustomSystem) fieldNew(exprs [4]*equation.Expr, pp [][]*float32, useW b
 			pv[i] = make([]float64, len(e.Params))
 		}
 	}
-	return func(x, y, z, w float64) (float64, float64, float64, float64) {
-		vars := [5]float64{x, y, z, w, c.t}
+	return func(x, y, z, w, t float64) (float64, float64, float64, float64) {
+		vars := [5]float64{x, y, z, w, t}
 		eval := func(i int) float64 {
 			if exprs[i] == nil {
 				return 0

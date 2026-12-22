@@ -220,19 +220,15 @@ func LyapunovForFlow4(key string) LyapunovResult {
 	if dt <= 0 {
 		return LyapunovResult{Verdict: "unknown"}
 	}
+	// The fifth number is the time, the same for both copies.
 	adv := func(dst, v []float64) {
-		if s.Euler {
-			dx, dy, dz, dw := s.F(v[0], v[1], v[2], v[3])
-			dst[0], dst[1], dst[2], dst[3] = v[0]+dt*dx, v[1]+dt*dy, v[2]+dt*dz, v[3]+dt*dw
-			return
-		}
-		out := dynamics.RK4x4(s.F, dt, [4]float64{v[0], v[1], v[2], v[3]})
-		dst[0], dst[1], dst[2], dst[3] = out[0], out[1], out[2], out[3]
+		out := s.StepAt([4]float64{v[0], v[1], v[2], v[3]}, v[4], dt)
+		dst[0], dst[1], dst[2], dst[3], dst[4] = out[0], out[1], out[2], out[3], v[4]+dt
 	}
 	ic := dynamics.InitCondFor(key)
 	n := max(int(1.0/dt+0.5), 1)
 	lam := lyapunovStep(adv,
-		[]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), s.W0},
+		[]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), s.W0, 0},
 		int(200.0/dt), n, 2000)
 	return LyapunovResult{
 		Lambda:  lam,

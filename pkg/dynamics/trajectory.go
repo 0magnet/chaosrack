@@ -180,12 +180,10 @@ func trajectory4(s FlowSys4, mode string, o TrajectoryOptions) [][3]float64 {
 	}
 	ic := InitCondFor(mode)
 	st := [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), s.W0}
-	step := func() { st = RK4x4(s.F, dt, st) }
-	if UsingEuler() {
-		step = func() {
-			dx, dy, dz, dw := s.F(st[0], st[1], st[2], st[3])
-			st = [4]float64{st[0] + dt*dx, st[1] + dt*dy, st[2] + dt*dz, st[3] + dt*dw}
-		}
+	now := 0.0
+	step := func() {
+		st = s.StepAt(st, now, dt)
+		now += dt
 	}
 	for t := 0.0; t < o.Transient; t += dt {
 		step()

@@ -69,6 +69,7 @@ type PoincareSection struct {
 	viewF float32
 	sig   string // system + plane the accumulated crossings belong to
 	state [4]float64
+	at    float64 // the time at state
 	plane analysis.PoincarePlane
 	log   analysis.PoincareLog
 }
@@ -127,19 +128,24 @@ func (p *PoincareSection) normal() [3]float64 {
 	return n
 }
 
-// sectAdvancer returns the one-step integrator for a system: the integrator
-// in force (dynamics.SetIntegrator), which FlowFor4 marks on sys.
+// step runs the private integrator on one step, by the integrator in force
+// (dynamics.SetIntegrator), which FlowFor4 marks on sys.
 //
 // A section is a statement about where THE TRAJECTORY THE APP DRAWS crosses a
 // plane, so integrating it with a different scheme sections a different system
 // — lyapunov.go learned the same lesson the hard way and mislabeled a third of
 // the Sprott catalog while it stepped one integrator and the page drew with
 // another.
-func sectAdvancer(_ string, sys dynamics.FlowSys4, dt float64) func(s *[4]float64) {
-	if sys.Euler {
-		return func(s *[4]float64) { flowStep(sys, s, dt) }
-	}
-	return func(s *[4]float64) { *s = dynamics.RK4x4(sys.F, dt, *s) }
+func (p *PoincareSection) step(sys dynamics.FlowSys4, dt float64) {
+	p.state = sys.StepAt(p.state, p.at, dt)
+	p.at += dt
+}
+
+// start puts the private integrator at the system's own beginning.
+func (p *PoincareSection) start(mode string, sys dynamics.FlowSys4) {
+	ic := dynamics.InitCondFor(mode)
+	p.state = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W0}
+	p.at = 0
 }
 
 // sectField evaluates the vector field at a state, scaled by dt: the "velocity
@@ -151,8 +157,8 @@ func sectAdvancer(_ string, sys dynamics.FlowSys4, dt float64) func(s *[4]float6
 // walk. That is why the section always takes the cubic rather than dropping to
 // the straight line on the expensive systems: the accuracy is worth three and
 // a half orders of magnitude and the cost does not show up.
-func sectField(sys dynamics.FlowSys4, s [4]float64, dt float64) [3]float64 {
-	dx, dy, dz, _ := sys.F(s[0], s[1], s[2], s[3])
+func sectField(sys dynamics.FlowSys4, s [4]float64, t, dt float64) [3]float64 {
+	dx, dy, dz, _ := sys.At(s, t)
 	return [3]float64{dx * dt, dy * dt, dz * dt}
 }
 
@@ -167,16 +173,14 @@ func sectField(sys dynamics.FlowSys4, s [4]float64, dt float64) [3]float64 {
 // at all, so the plane would be positioned against the size of a dodecahedron
 // somebody looked at earlier.
 func (p *PoincareSection) seed(mode string, sys dynamics.FlowSys4, dt float64) {
-	ic := dynamics.InitCondFor(mode)
-	p.state = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W0}
-	adv := sectAdvancer(mode, sys, dt)
+	p.start(mode, sys)
 	ax := p.axis()
 	lo, hi := 0.0, 0.0
 	measured := false
 	for i := range sectTransient {
-		adv(&p.state)
+		p.step(sys, dt)
 		if flowDiverged(p.state) {
-			p.state = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W0}
+			p.start(mode, sys)
 			lo, hi, measured = 0, 0, false
 			continue
 		}
@@ -208,17 +212,15 @@ func (p *PoincareSection) seed(mode string, sys dynamics.FlowSys4, dt float64) {
 
 // advance integrates n steps, recording every crossing.
 func (p *PoincareSection) advance(mode string, sys dynamics.FlowSys4, dt float64, n int) {
-	adv := sectAdvancer(mode, sys, dt)
 	dir := p.direction()
-	ic := dynamics.InitCondFor(mode)
 	sc := sys.Scale
 	for range n {
-		prev := p.state
-		adv(&p.state)
+		prev, from := p.state, p.at
+		p.step(sys, dt)
 		if flowDiverged(p.state) {
 			// A reseeded trajectory's first crossing does not follow the last
 			// one in time, and the return map must not join them.
-			p.state = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W0}
+			p.start(mode, sys)
 			p.log.BreakChain()
 			continue
 		}
@@ -231,7 +233,7 @@ func (p *PoincareSection) advance(mode string, sys dynamics.FlowSys4, dt float64
 			continue
 		}
 		hit, ok := analysis.PoincareCross(p.plane, a, b,
-			sectField(sys, prev, dt), sectField(sys, p.state, dt), dir)
+			sectField(sys, prev, from, dt), sectField(sys, p.state, p.at, dt), dir)
 		if !ok {
 			continue
 		}

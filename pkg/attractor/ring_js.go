@@ -250,3 +250,12 @@ func (r *ringTrail) updateDwell(start, n int) {
 	js.CopyBytesToJS(gpu.dwell.u8, glctx.Bytes(gpu.dwell.buf))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, gpu.dwell.f32, glctx.Types.DynamicDraw)
 }
+
+// sectAdvancer returns the one-step integrator for a system: the integrator
+// in force (dynamics.SetIntegrator), which FlowFor4 marks on sys.
+func sectAdvancer(_ string, sys dynamics.FlowSys4, dt float64) func(s *[4]float64) {
+	if sys.Euler {
+		return func(s *[4]float64) { flowStep(sys, s, dt) }
+	}
+	return func(s *[4]float64) { *s = dynamics.RK4x4(sys.F, dt, *s) }
+}

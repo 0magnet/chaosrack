@@ -101,11 +101,17 @@ func flowFor(mode string) (flowSys, bool) {
 // Deriv4 is a 4-D vector field: (x,y,z,w) to its derivatives.
 type Deriv4 func(x, y, z, W float64) (dx, dy, dz, dw float64)
 
+// Deriv4T is a 4-D vector field that also depends on time.
+type Deriv4T func(x, y, z, W, t float64) (dx, dy, dz, dw float64)
+
 // FlowSys4 is a registered four-dimensional flow: its vector field, its step,
 // and the hidden fourth state the renderer carries between frames.
 type FlowSys4 struct {
-	Dt   func() float64 // the mode's BASE dt (live: reads the param var)
-	F    Deriv4
+	Dt func() float64 // the mode's BASE dt (live: reads the param var)
+	F  Deriv4
+	// FT is F for a caller that keeps its trajectory's own time, or nil for a
+	// flow that does not read it (At, StepAt).
+	FT   Deriv4T
 	W    func() float64  // current hidden 4th state (seed for a new integrator)
 	SetW func(W float64) // write the hidden state back (beam → scan continuity)
 	// Scale is the display scale applied to the (x,y,z) projection when the
@@ -130,6 +136,32 @@ type FlowSys4 struct {
 	// Own fills in the fields that keep scratch, for each caller of FlowFor4
 	// its own: the scene and the speaker step a typed flow at once.
 	Own func(s *FlowSys4)
+}
+
+// At is the field at state v and time t.
+func (s FlowSys4) At(v [4]float64, t float64) (dx, dy, dz, dw float64) {
+	if s.FT != nil {
+		return s.FT(v[0], v[1], v[2], v[3], t)
+	}
+	return s.F(v[0], v[1], v[2], v[3])
+}
+
+// StepAt is state v one step of dt on from time t, by the integrator the flow
+// is marked with.
+func (s FlowSys4) StepAt(v [4]float64, t, dt float64) [4]float64 {
+	if s.Euler {
+		dx, dy, dz, dw := s.At(v, t)
+		return [4]float64{v[0] + dt*dx, v[1] + dt*dy, v[2] + dt*dz, v[3] + dt*dw}
+	}
+	if s.FT == nil {
+		return RK4x4(s.F, dt, v)
+	}
+	// RK4's four stages are at the step's start, its middle twice and its end.
+	at, stage := [4]float64{t, t + dt/2, t + dt/2, t + dt}, 0
+	return RK4x4(func(x, y, z, w float64) (float64, float64, float64, float64) {
+		stage++
+		return s.FT(x, y, z, w, at[stage-1])
+	}, dt, v)
 }
 
 // A published map is never written again: Custom's system changes while the

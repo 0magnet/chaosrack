@@ -93,3 +93,26 @@ func callersAgree(t *testing.T, lookup func() func(x float64) [3]float64) {
 		t.Errorf("%d of 800000 answers mixed two callers' numbers", n)
 	}
 }
+
+// Equations that read t are driven by it: x' = cos(t) − x and y' = sin(t) − y
+// settle on a circle, not on a point.
+func TestATimeDependentFlowIsDriven(t *testing.T) {
+	c := NewCustomSystem()
+	c.SetEquation(0, "cos(t) - x")
+	c.SetEquation(1, "sin(t) - y")
+	c.SetEquation(2, "0")
+	c.Compile()
+	defer dynamics.Unregister4(dynamics.CustomKey)
+	dx, dy, _ := Extent(dynamics.Trajectory(dynamics.CustomKey, dynamics.DefaultTrajectory()))
+	if dx < 1.3 || dy < 1.3 {
+		t.Errorf("the driven flow spans %.3g x %.3g, want about 1.41 each way", dx, dy)
+	}
+	var p PoincareSection
+	p.Set("sect-axis", 0)
+	for range 40 {
+		p.Run(dynamics.CustomKey, 1, 1)
+	}
+	if p.Crossings() < 2 {
+		t.Errorf("the section of the driven flow has %d crossings", p.Crossings())
+	}
+}
