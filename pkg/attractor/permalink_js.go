@@ -316,7 +316,7 @@ func writeBuiltControls(b *strings.Builder) {
 		// comparison rather than a float one within a tolerance.
 		if ctl.sel.Truthy() {
 			if v := ctl.sel.Get("value").String(); v != ctl.selDef {
-				b.WriteString("&" + ctl.permaKey + "=" + v)
+				b.WriteString("&" + ctl.permaKey + "=" + jsEncodeURI(v))
 			}
 			continue
 		}
@@ -597,10 +597,14 @@ func applyControl(key, val string) {
 			continue
 		}
 		if ctl.sel.Truthy() {
-			ctl.sel.Set("value", val)
+			chosen := linkTextUnescape(val)
+			ctl.sel.Set("value", chosen)
+			if chosen != val && ctl.sel.Get("selectedIndex").Int() < 0 {
+				ctl.sel.Set("value", val) // an old link's name was not escaped
+			}
 			// A saved synth preset may be another one here, and the link
 			// carries every knob of it that is off its default.
-			_, synthPresetQuiet = keysynth.UserPresetName(val)
+			_, synthPresetQuiet = keysynth.UserPresetName(chosen)
 			if synthPresetQuiet && ctl.sel.Get("selectedIndex").Int() < 0 {
 				ctl.sel.Set("value", ctl.selDef) // no preset of that name here
 			}
