@@ -32,8 +32,7 @@
    with no hover gets the panel back (giochrome.go does the same). */
 #panel-toggle{opacity:.55;transition:opacity .25s;}
 #panel-toggle::before{content:"";position:absolute;left:-7px;bottom:-7px;width:72px;height:56px;}
-body:has(#controls-panel[style*="display: none"]) #panel-toggle:not(:hover),
-body:has(#panel-shell[style*="display: none"]) #panel-toggle:not(:hover),
+body.panel-hidden #panel-toggle:not(:hover),
 body.rack-window-hidden #panel-toggle:not(:hover){opacity:0;}
 
 /* ═══ 2. Panel shell and dock ══════════════════════════════════════════════ */

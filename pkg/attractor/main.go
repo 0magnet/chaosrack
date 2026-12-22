@@ -209,6 +209,8 @@ func mountPanelToggle() {
 	panelToggle.Set("style", "position:fixed;bottom:6px;left:6px;z-index:var(--z-toggle);background:#222;color:#ccc;border:1px solid #555;border-radius:3px;font-family:'B612 Mono',monospace;font-size:14px;cursor:pointer;padding:2px 8px;")
 	dom.On(panelToggle, "click", togglePanel)
 	dom.Body.Call("appendChild", panelToggle)
+	fastDOM().Call("panelHiddenMark", []any{
+		dom.Doc.Call("getElementById", "controls-panel"), dom.Doc.Call("getElementById", "panel-shell")})
 }
 
 // togglePanel is the show/hide button's press: bring the controls back if

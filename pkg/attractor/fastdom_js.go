@@ -73,6 +73,16 @@ const fastSource = `(function () {
         }
       });
     },
+    // panelHiddenMark keeps body.panel-hidden while any of els is hidden by
+    // its own style, whoever hid it, for the button that brings it back.
+    panelHiddenMark: function (els) {
+      var mark = function () {
+        doc.body.classList.toggle("panel-hidden", els.some(function (e) { return e.style.display === "none"; }));
+      };
+      var watch = new MutationObserver(mark);
+      els.forEach(function (e) { watch.observe(e, { attributes: true, attributeFilter: ["style"] }); });
+      mark();
+    },
     // eventsFlag sets flag.dirty on any of the space-separated event types
     // reaching root, on the way down. Go reads the flag on its own schedule,
     // so an input crosses nothing for it. See startPermalinkSync.
