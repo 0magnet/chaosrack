@@ -15,19 +15,27 @@ import (
 	"github.com/0magnet/chaosrack/assets/tinywasm"
 )
 
-// serve stops when its context ends, as a websh tab's Ctrl+C ends it, and
-// gives back its TCP and UDP ports, so the same process can serve again.
-func TestServeStopsWhenItsContextEnds(t *testing.T) {
+// wasmStandIns gives the three wasm packages stand-ins for the test, so
+// wasmfetch.Ensure has nothing to fetch.
+func wasmStandIns(t *testing.T) {
+	t.Helper()
 	gw, ge, tw, te, mw := gowasm.Wasm, gowasm.WasmExec, tinywasm.Wasm, tinywasm.WasmExec, metersworker.Wasm
-	wasBind, wasPort := bindAddr, webPort
 	t.Cleanup(func() {
 		gowasm.Wasm, gowasm.WasmExec, tinywasm.Wasm, tinywasm.WasmExec, metersworker.Wasm = gw, ge, tw, te, mw
-		bindAddr, webPort = wasBind, wasPort
 	})
-	// Stand-ins, so wasmfetch.Ensure has nothing to fetch.
 	gowasm.Wasm, gowasm.WasmExec = []byte("\x00asm"), []byte("//")
 	tinywasm.Wasm, tinywasm.WasmExec = []byte("\x00asm"), []byte("//")
 	metersworker.Wasm = []byte("\x00asm")
+}
+
+// serve stops when its context ends, as a websh tab's Ctrl+C ends it, and
+// gives back its TCP and UDP ports, so the same process can serve again.
+func TestServeStopsWhenItsContextEnds(t *testing.T) {
+	wasmStandIns(t)
+	wasBind, wasPort := bindAddr, webPort
+	t.Cleanup(func() {
+		bindAddr, webPort = wasBind, wasPort
+	})
 
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

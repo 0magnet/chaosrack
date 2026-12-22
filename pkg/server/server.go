@@ -291,6 +291,8 @@ panel), ctl and rack reach it.`,
 			_ = ln.Close() //nolint:errcheck // not served yet
 			return fmt.Errorf("pairing: %w", err)
 		}
+		// Before anything it undoes: a start that fails below is undone too.
+		defer serveStopped()
 		mountHostAgent(r1, ln)
 		mountAudio(r1)
 		hub := mountRackLink(r1)
@@ -329,7 +331,6 @@ panel), ctl and rack reach it.`,
 				fmt.Printf("  Both:        http://%s%s&%s\n", at, streamURL, strings.TrimPrefix(sceneURL(), "/?"))
 			}
 		}
-		defer serveStopped()
 		defer broadcastStart(ctx, bc, ln)()
 		if err := ServeUntilDone(ctx, ln, r1.Handler()); err != nil {
 			return fmt.Errorf("serving: %w", err)
