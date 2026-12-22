@@ -11,7 +11,7 @@ import (
 // the camera sees: the XY scope and the Embeddings, Audio and Video groups.
 
 var modelXY = Model{
-	Key: "xy", Label: "XY Scope", Class: ClassAudio, Sound: true,
+	Key: "xy", Label: "XY Scope", Class: ClassAudio, Sound: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("xy-basis", "axes", 0, xyBasisNames, xyBasisRing),
 		modelKnob("xy-gain", "gain", 1, 0.1, 8, 0.1),
@@ -30,7 +30,7 @@ var colorsCentroid = modelColors(gradientSourceAudio, colormap.First+3)
 // beam-dwell, Model Out SCAN), so it's Parametric, not Audio — the audio
 // stream is just its parameter source.
 var modelTakens = Model{
-	Key: "takens", Label: "Takens Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid,
+	Key: "takens", Label: "Takens Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("takens-chan", "src", 0, tapChanNames, tapChanRing),
 		knobTakensTau,
@@ -51,7 +51,7 @@ var modelTakens = Model{
 // to come from the audio. What differs is where the axes come from — two
 // recorded channels rather than one channel's own past.
 var modelStereo = Model{
-	Key: "stereo", Label: "Stereo Embedding", Class: ClassParametric, Sound: true, Window: true,
+	Key: "stereo", Label: "Stereo Embedding", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
 	Colors: modelColors(gradientSourceCorr, colormap.Diverging),
 	Knobs: []ModelKnob{
 		modelDial("stereo-axes", "axes", 0, stereoAxisNames, stereoAxisRing),
@@ -81,7 +81,7 @@ var modelStereo = Model{
 // rather than in the cube that bounding each coordinate separately
 // produces. Parametric for the same reason the other two are.
 var modelPolar = Model{
-	Key: "polar", Label: "Polar Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid,
+	Key: "polar", Label: "Polar Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("polar-chan", "src", 0, tapChanNames, tapChanRing),
 		modelDial("polar-map", "map", 0, polarMapNames, polarMapRing),
@@ -101,7 +101,7 @@ var modelPolar = Model{
 var colorsHeat = ModelColors{Src: rackColors.Src, Map: modelColors(0, colormap.First).Map}
 
 var modelSpectrogram = Model{
-	Key: "spectrogram", Label: "Spectrogram", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat,
+	Key: "spectrogram", Label: "Spectrogram", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// WFN, not "win". The three delay embeddings label a window LENGTH in
 		// milliseconds "win", and this is a window FUNCTION — and the two can be on
@@ -133,7 +133,7 @@ var modelSpectrogram = Model{
 }
 
 var modelFVF = Model{
-	Key: "fvf", Label: "FVF Wobbulator", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat,
+	Key: "fvf", Label: "FVF Wobbulator", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		modelKnob("fvf-gain", "gain", 1, 0.01, 20, 0.01),
 		modelKnob("fvf-offset", "offset", 0, 0, 4000, 10),
@@ -148,7 +148,7 @@ var modelFVF = Model{
 // recurrence is Audio for the same reason the spectrogram is: it is a
 // texture drawn on a plane, with no trail to persist, gradient or scan.
 var modelRecurrence = Model{
-	Key: "recurrence", Label: "Recurrence Plot", Class: ClassAudio, Sound: true, Plane: true,
+	Key: "recurrence", Label: "Recurrence Plot", Class: ClassAudio, Sound: true, Plane: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// What the plot is a plot OF — the raw audio, the delay embedding of
 		// that same audio, or the running attractor's own trajectory. A setting
@@ -167,7 +167,7 @@ var modelRecurrence = Model{
 // on the screen rather than a trajectory, with no trail to persist, gradient
 // or scan. It draws with its own program, as the xy scope does.
 var modelRTA = Model{
-	Key: "rta", Label: "RTA — Octave Bands", Class: ClassAudio, Sound: true,
+	Key: "rta", Label: "RTA — Octave Bands", Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		modelDial("rta-frac", "band", 1, acoustics.RTAFractionNames, acoustics.RTAFractionRing),
 		modelDial("rta-chan", "src", 0, tapChanNames, tapChanRing),
@@ -181,7 +181,7 @@ var modelRTA = Model{
 // The transfer function is the same kind of thing: curves drawn on the
 // screen with their own program, not a trajectory through the trail pipeline.
 var modelTransfer = Model{
-	Key: "xfer", Label: "Transfer Function", Class: ClassAudio, Sound: true,
+	Key: "xfer", Label: "Transfer Function", Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// Which channel is the reference — what went out — and which is what
 		// came back. A swap rather than a rewire, because half the time the
@@ -201,7 +201,7 @@ var modelTransfer = Model{
 // camera, the drag-to-rotate and the gradient. It is the one analyzer here
 // that could not be a flat panel.
 var modelWaterfall = Model{
-	Key: "waterfall", Label: "Waterfall — Spectral Decay", Class: ClassParametric, Sound: true, Window: true,
+	Key: "waterfall", Label: "Waterfall — Spectral Decay", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// Which surface: the cumulative spectral decay of a measured impulse, which
 		// holds still between sweeps, or a live stack of spectra of whatever is
@@ -223,7 +223,7 @@ var modelWaterfall = Model{
 // The spectrum on a helix, an octave to the turn (pitchspiral.go). It comes
 // up on the note source and the hue sweep.
 var modelPitchSpiral = Model{
-	Key: "pitchspiral", Label: "Pitch Spiral", Class: ClassAudio, Sound: true, Window: true,
+	Key: "pitchspiral", Label: "Pitch Spiral", Class: ClassAudio, Sound: true, Window: true, Native: NativeMoving,
 	Colors: modelColors(gradientSourceNote, 4),
 	Knobs: []ModelKnob{
 		modelDial("pitchspiral-chan", "src", 0, tapChanNames, tapChanRing),
@@ -246,7 +246,7 @@ var modelShader = Model{Key: "shader", Label: "Shader", Class: ClassAudio, Sound
 // Rutt/Etra Scan Processor (ruttetra.go). Lines remade each frame from
 // the picture, drawn as a wireframe is, so Geometry.
 var modelRuttEtra = Model{
-	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry,
+	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelKnob(RuttLines, "line", ruttLinesDef, videoin.RuttEtraLinesMin, videoin.RuttEtraLinesMax, 1),
 		modelKnob(RuttDisplace, "disp", ruttDispDef, 0, 2, 0.05),

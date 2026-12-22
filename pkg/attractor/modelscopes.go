@@ -11,7 +11,7 @@ import "github.com/0magnet/pisano/pkg/pisano"
 // It is a curve traced in time all the same, which is what gets it the
 // trail, the persist painting and Model Out SCAN.
 var modelTurtle = Model{
-	Key: "turtle", Label: "Turtle Path", Class: ClassParametric, Traced: true, Clocked: true,
+	Key: "turtle", Label: "Turtle Path", Class: ClassParametric, Traced: true, Clocked: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// A turtle path has no continuous parameters; these are the arithmetic
 		// itself, and they are pisano's flags — mod, seq, mul, cap, reps, tint,
@@ -42,7 +42,7 @@ var modelLissajous = Model{
 }
 
 var modelGraphicArtist = Model{
-	Key: "graphicartist", Label: "Graphic Artist", Class: ClassParametric, Traced: true, Clocked: true,
+	Key: "graphicartist", Label: "Graphic Artist", Class: ClassParametric, Traced: true, Clocked: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// LEVEL A/B/D + HARMONIC B/C/D (integer) + WAVEFORM A/B/C/D,
 		// triangle or square (the article's S1–S4, positions of the bank).
@@ -84,14 +84,14 @@ var modelPong = Model{
 }
 
 var modelScopeText = Model{
-	Key: "scopetext", Label: "Fourier Text", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true,
+	Key: "scopetext", Label: "Fourier Text", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// How many harmonics of the beam tour survive.
 		modelKnob("stext-harm", "harm", 24, 1, 64, 1),
 	},
 }
 
-var modelScopeClock = Model{Key: "scopeclock", Label: "Scope Clock", Class: ClassParametric, Traced: true, FaceOn: true}
+var modelScopeClock = Model{Key: "scopeclock", Label: "Scope Clock", Class: ClassParametric, Traced: true, FaceOn: true, Native: NativeMoving}
 
 var modelBounceBall = Model{
 	Key: "bounceball", Label: "Bouncing Ball", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true,

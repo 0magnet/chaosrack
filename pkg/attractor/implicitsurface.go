@@ -11,6 +11,8 @@ import (
 
 var modelGyroid = Model{
 	Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Solid: true,
+	// Its sheets stand one behind another seen along an axis.
+	Picture:  ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "gyroid-morph", From: 0, To: 1},
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Periodic(periodicShape(k, draft)) },
 	Equation: func(k []float64) [4][2]string { return implicit.PeriodicEquationLines(periodicShape(k, false)) },
 	Extent:   func(k []float64) float64 { return implicit.PeriodicExtent(periodicShape(k, false)) },
@@ -28,6 +30,7 @@ var modelGyroid = Model{
 
 var modelAlgebraic = Model{
 	Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Solid: true,
+	Picture:  ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "algebraic-level", From: 0, To: 0.5},
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Algebraic(algebraicShape(k, draft)) },
 	Equation: func(k []float64) [4][2]string { return implicit.AlgebraicEquationLines(algebraicShape(k, false)) },
 	Extent:   func(k []float64) float64 { return implicit.AlgebraicExtent(algebraicShape(k, false)) },

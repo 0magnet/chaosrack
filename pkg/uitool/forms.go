@@ -151,8 +151,8 @@ func formAngle(key string, f formPreset) string {
 		}
 		return "0,0,0"
 	}
-	if key == "gyroid" || key == "algebraic" {
-		return "0.4,0.5,0" // off every axis they are symmetrical about
+	if a := poseAngle(key); a != "" {
+		return a
 	}
 	return "0.349066,0,0"
 }

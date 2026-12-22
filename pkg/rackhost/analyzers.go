@@ -67,26 +67,26 @@ func newAnalyzers(c *chance) analyzers {
 // isAnalyzer reports whether the native rack draws model key as a flat
 // analyzer.
 func isAnalyzer(key string) bool {
-	return key == "rta" || key == "xfer" || key == "recurrence" || key == "spectrogram" || key == "fvf"
+	return attractor.ModelOf(key).Native == attractor.NativeAnalyzer
 }
 
 // isTerminalModel reports whether model key is a terminal's screen, drawn
 // flat as an analyzer is.
 func isTerminalModel(key string) bool {
-	return key == "termanim" || key == "hostterm" || key == "terminal" || key == "desk"
+	return attractor.ModelOf(key).Native == attractor.NativeTerminal
 }
 
-// listens reports whether model key is drawn from the rack's signal.
+// listens reports whether model key is drawn from the rack's signal. The
+// Shader model is not here: a shader behind the scene hears it by itself.
 func listens(key string) bool {
-	return attractor.IsAudioModel(key) || isAnalyzer(key) || key == "waterfall" || key == "pitchspiral"
+	m := attractor.ModelOf(key)
+	return m.Sound && m.Native != attractor.NativeStill
 }
 
 // figureEachFrame reports whether model key is a figure made anew each
-// frame and framed to its full scale: an audio model, the waterfall's
-// surface and the Pitch Spiral, from the rack's signal, the Sprott Morph, from its run, and
-// the Rutt-Etra model, from the camera.
+// frame and framed to its full scale.
 func figureEachFrame(key string) bool {
-	return attractor.IsAudioModel(key) || key == "waterfall" || key == "pitchspiral" || key == "sprottmorph" || isScopeModel(key) || key == "bifurcation" || key == "poincare" || key == "lattice" || key == "ruttetra"
+	return attractor.ModelOf(key).Native == attractor.NativeMoving
 }
 
 // plotPass is lines drawn at one width.

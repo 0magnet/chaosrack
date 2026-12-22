@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/smf"
 )
 
@@ -220,8 +221,6 @@ var rackPortraits = map[string]rackPortrait{
 	"shader":        {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
 	// Others, and the terminals.
 	"recurrence": {sound: bandSound, warm: 3, seconds: 6, still: 3},
-	"gyroid":     {link: "gc=4&rot=23,29,0", turn: wholeTurn, seconds: 6, move: swingKnob("gyroid-morph", 0, 1)},
-	"algebraic":  {link: "gc=4&rot=23,29,0", turn: wholeTurn, seconds: 6, move: swingKnob("algebraic-level", 0, 0.5)},
 	"termanim":   {link: "rot=0,0,0&tn=flow", realTime: true, warm: 3, seconds: 6, still: 3, aspect: 1.62},
 	"terminal": {link: "rot=0,0,0", realTime: true, warm: 1.5, seconds: 8, still: 7.5, aspect: 1.5, loopPx: 360, typed: []typedText{
 		{-0.5, "ls"}, {-0.2, "\n"}, {1.4, "cat notes.txt"}, {2, "\n"}, {3, "seq 1 6 | sort -r"}, {4, "\n"}, {5, "echo three to two"}, {6, "\n"},
@@ -355,6 +354,9 @@ func rackPortraitOf(key string) (rackPortrait, bool) {
 	if p, ok := rackPortraits[key]; ok {
 		return p, true
 	}
+	if p := attractor.ModelOf(key).Picture; p.Knob != "" {
+		return rackPortrait{link: "gc=4&rot=" + poseLink(p.Pose), turn: wholeTurn, seconds: 6, move: swingKnob(p.Knob, p.From, p.To)}, true
+	}
 	link, own := flowLinks[key]
 	dim := slices.Contains(dimFlows, key)
 	if !own && !dim {
@@ -401,4 +403,27 @@ func (p rackPortrait) pageLink() string {
 		}
 	}
 	return strings.Join(kept, "&")
+}
+
+// poseLink is a pose as a link's rot field has it, in whole degrees.
+func poseLink(pose [3]float64) string {
+	var out [3]string
+	for i, a := range pose {
+		out[i] = strconv.Itoa(int(math.Round(a * 180 / math.Pi)))
+	}
+	return strings.Join(out[:], ",")
+}
+
+// poseAngle is model key's own pose as render's --angle takes it, "" for a
+// model without one.
+func poseAngle(key string) string {
+	p := attractor.ModelOf(key).Picture.Pose
+	if p == [3]float64{} {
+		return ""
+	}
+	var out [3]string
+	for i, a := range p {
+		out[i] = strconv.FormatFloat(a, 'g', -1, 64)
+	}
+	return strings.Join(out[:], ",")
 }

@@ -202,7 +202,7 @@ func renderPortrait(key string, idx int) error {
 		turn = nil
 	} else {
 		angle := "0.349066,0,0"
-		if a, ok := portraitAngles[key]; ok {
+		if a := poseAngle(key); a != "" {
 			angle = a
 		}
 		base = append(base, "--angle", angle)
@@ -387,7 +387,3 @@ const portraitTurns = 6
 var portraitSets = map[string][]string{
 	"turtle": {"turtle-trail=2"},
 }
-
-// portraitAngles are the poses of models that 20° about x shows badly: a
-// surface repeating along the axes has its sheets one behind another there.
-var portraitAngles = map[string]string{"gyroid": "0.4,0.5,0", "algebraic": "0.4,0.5,0"}

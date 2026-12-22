@@ -16,20 +16,20 @@ var modelSTLFile = Model{Key: "stlfile", Label: "STL File", Class: ClassGeometry
 // A terminal is not audio and not a dynamical system; it is a live picture
 // on a plane, which is what ClassGeometry already covers for the modes that
 // are a surface rather than a trajectory.
-var modelTerminal = Model{Key: "terminal", Label: "Terminal", Class: ClassGeometry, Plane: true}
+var modelTerminal = Model{Key: "terminal", Label: "Terminal", Class: ClassGeometry, Plane: true, Native: NativeTerminal}
 
 // The same kind of thing as the terminal — a live picture on a plane —
 // with one of tuiwasm's demos running on it instead of a shell.
-var modelTermAnim = Model{Key: "termanim", Label: "Terminal Animation", Class: ClassGeometry, Plane: true}
+var modelTermAnim = Model{Key: "termanim", Label: "Terminal Animation", Class: ClassGeometry, Plane: true, Native: NativeTerminal}
 
-var modelHostTerm = Model{Key: "hostterm", Label: "Host Shell", Class: ClassGeometry, Plane: true}
+var modelHostTerm = Model{Key: "hostterm", Label: "Host Shell", Class: ClassGeometry, Plane: true, Native: NativeTerminal}
 
-var modelDesk = Model{Key: "desk", Label: "Desk", Class: ClassGeometry, Plane: true}
+var modelDesk = Model{Key: "desk", Label: "Desk", Class: ClassGeometry, Plane: true, Native: NativeTerminal}
 
 // Not a picture on a plane but terminals in depth: 0magnet/lattice drawn
 // across 3N transparent sheets (lattice_js.go). Geometry, so it turns.
 var modelLattice = Model{
-	Key: "lattice", Label: "Lattice", Class: ClassGeometry,
+	Key: "lattice", Label: "Lattice", Class: ClassGeometry, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// The model's own knobs are its solid's, and SHP is set from SRC rather
 		// than a position of its own (bankHidden). How the lattice draws, and what

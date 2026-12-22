@@ -61,7 +61,7 @@ var modelFlows = []Model{
 	{Key: "sprottjerk", Label: "Sprott Jerk", Class: ClassFlow3D, Equations: builtinEq{[4]string{"y", "z", "-A*z + y^2 - x", ""}, map[string]float32{"A": 2.017}, false, 0.005}},
 	{Key: "duffing", Label: "Duffing Oscillator", Class: ClassFlow3D},
 	{Key: "hyperrossler", Label: "Hyper-Rössler (4D)", Class: ClassFlow4D, Equations: builtinEq{[4]string{"-y - z", "x + a*y + w", "b + x*z", "-c*z + d*w"}, map[string]float32{"a": 0.25, "b": 3, "c": 0.5, "d": 0.05}, true, 0.001}},
-	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D, Knobs: []ModelKnob{
+	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D, Native: NativeMoving, Knobs: []ModelKnob{
 		// Position in the A…S catalog cycle + self-step rate.
 		modelKnob("smorph-sys", "sys", 3, 0, 19, 0.01),
 		modelKnob("smorph-rate", "rate", 3, 0, 10, 0.1),
@@ -124,7 +124,7 @@ var modelMaps = []Model{
 // pipeline; Parametric so persist/gradient/points sizing apply. It is a plot,
 // parameter against value, and unreadable at an angle.
 var modelBifurcation = Model{
-	Key: "bifurcation", Label: "Bifurcation", Class: ClassParametric, FaceOn: true,
+	Key: "bifurcation", Label: "Bifurcation", Class: ClassParametric, FaceOn: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelKnob("bif-depth", "depth", 0.33, 0, 1, 0.01),
 	},
@@ -137,7 +137,7 @@ var modelBifurcation = Model{
 // for dynamics.FlowFor4 (Model Out FLOW, the ring beam, the section overlay itself)
 // as a system to integrate, which it is not.
 var modelPoincare = Model{
-	Key: "poincare", Label: "Poincaré Section", Class: ClassParametric,
+	Key: "poincare", Label: "Poincaré Section", Class: ClassParametric, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// All three are short enough to ring a dial as they stand.
 		modelDial("sect-axis", "axis", sectAxisZ, sectAxisNames, nil),

@@ -27,6 +27,13 @@ type Model struct {
 	Sound   bool // its picture is the sound, so the audio rack offers it
 	Window  bool // its trail is a window of the live audio (isAudioEmbedding)
 
+	// Native is how the native rack draws it. A new one with Lines, Figure or a
+	// flow's equations needs nothing here.
+	Native NativeDraw
+	// Picture is how the README pictures it, for a model whose picture is of a
+	// knob turning. The ones that need more are in uitool's portraittable.go.
+	Picture ModelPicture
+
 	// Knobs are its parameters, in the panel's order. A flow's and a map's are
 	// pkg/dynamics's, and Custom's whatever its equations name.
 	Knobs []ModelKnob
@@ -102,4 +109,27 @@ func (m *Model) knobValues(knob func(id string) float64) []float64 {
 		}
 	}
 	return out
+}
+
+// NativeDraw is a way the native rack draws a model.
+type NativeDraw int
+
+const (
+	// NativeStill is a figure made when a knob turns, or a flow's trail.
+	NativeStill NativeDraw = iota
+	// NativeMoving is a figure made anew each frame and framed to its full
+	// scale, from the signal, the camera or its own run.
+	NativeMoving
+	// NativeAnalyzer is a picture of the signal laid flat over the scene.
+	NativeAnalyzer
+	// NativeTerminal is a terminal's screen, laid flat the same way.
+	NativeTerminal
+)
+
+// ModelPicture is a model's picture in the README: its pose, turned about x,
+// y and z in radians, and the knob its loop swings from From to To and back.
+type ModelPicture struct {
+	Pose     [3]float64
+	Knob     string
+	From, To float64
 }
