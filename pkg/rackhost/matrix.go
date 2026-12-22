@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/rhythm"
@@ -31,18 +32,28 @@ type matrix struct {
 	root       int     // midi note of the bottom row
 	wave       int     // the pads' wave
 	lvl, dlvl  float64 // the pads' and the drums' levels, 0..1
+	// decay, accent and swing are those knobs (rhythm.PadSeconds, PadGain
+	// and SwingDelay).
+	decay, accent, swing float64
+	// playsSynth is WAVE's synth position: the pads are notes of synth, a
+	// bank of the Synth bay's voices apart from the Keys'.
+	playsSynth bool
+	synth      keyBank
 
 	step   int     // the next grid column
 	until  float64 // samples until it sounds
 	col    int     // the column sounding, -1 for none
 	beatAt float64 // samples since the beat sounding began
 
+	synthOut []float32 // the synth's, a buffer's worth
+
 	voices []voice
 	edits  int // counts changes to the pads, for the picture
 }
 
 func newMatrix() matrix {
-	return matrix{perBeat: rhythm.GridPerBeat, beats: 4, bpm: 120, steps: 16, col: -1}
+	return matrix{perBeat: rhythm.GridPerBeat, beats: 4, bpm: 120, steps: 16, col: -1,
+		decay: 1, swing: rhythm.SwingStraight, synth: newKeyBank()}
 }
 
 // maxVoices bounds the hits sounding at once: a full column at the fastest
@@ -65,6 +76,9 @@ func (m *matrix) lit() (pads, drums bool) {
 	}
 	return pads, drums
 }
+
+// sounding reports whether any pad or drum struck still sounds.
+func (m *matrix) sounding() bool { return len(m.voices) > 0 || len(m.synth.voices) > 0 }
 
 // playing reports whether the clock runs.
 func (m *matrix) playing() bool { return m.armed && m.run }
@@ -120,7 +134,7 @@ func (m *matrix) render(tm, dr []float32, n int) {
 	for j := range n {
 		if m.playing() {
 			if m.until <= 0 {
-				m.fire(m.step, stepLen)
+				m.fire(m.step, j, stepLen)
 				m.step = (m.step + 1) % max(1, m.steps)
 				m.until += stepLen
 			}
@@ -143,20 +157,41 @@ func (m *matrix) render(tm, dr []float32, n int) {
 		// alone peaks at 0.9.
 		dr[j] = float32(out[busDR] * m.dlvl * 0.35)
 	}
+	if len(m.synth.voices) == 0 {
+		return
+	}
+	m.synthOut = grown(m.synthOut, n)
+	m.synth.lvl = m.lvl * 0.3 / keysHeadroom // the pads' own headroom
+	m.synth.render(m.synthOut, n)
+	for j, x := range m.synthOut {
+		tm[j] += x
+	}
 }
 
-// fire sounds column c: a ping for each lit pad, and on the column that
-// starts a beat, that beat's lane steps, spread across it at the lanes' own
-// subdivision, so a triplet lands between the grid's columns.
-func (m *matrix) fire(c int, stepLen float64) {
+// fire sounds column c, j samples into the buffer being made: a ping or a
+// note of the synth for each lit pad, and on the column that starts a beat,
+// that beat's lane steps, spread across it at the lanes' own subdivision, so
+// a triplet lands between the grid's columns. The off sixteenths wait as
+// long as SWING says, the pads' and the lanes' alike.
+func (m *matrix) fire(c, j int, stepLen float64) {
 	m.col = c
-	ring := rhythm.PingSeconds(m.stepSeconds())
+	late := func(step int) float64 { return rhythm.SwingDelay(step, m.swing, stepLen) }
+	ring := rhythm.PadSeconds(m.stepSeconds(), m.decay)
+	gain := rhythm.PadGain(c, m.accent)
+	wait := int(math.Round(late(c)))
 	for r, on := range m.pat[c] {
-		if on {
-			hz := 440 * math.Pow(2, float64(rhythm.NoteOf(m.root, r)-69)/12)
-			m.add(ping(m.wave, hz, ring, 0))
+		midi := rhythm.NoteOf(m.root, r)
+		switch {
+		case !on:
+		case m.playsSynth:
+			m.synth.strike(midi, m.synth.clock+j+wait, gain, int(math.Round(ring*sampleRate)))
+		default:
+			p := ping(m.wave, 440*math.Pow(2, float64(midi-69)/12), ring, wait)
+			p.gain = gain
+			m.add(p)
 		}
 	}
+	m.synth.stolen = m.synth.stolen[:0]
 	if c%rhythm.GridPerBeat != 0 {
 		return
 	}
@@ -166,7 +201,11 @@ func (m *matrix) fire(c int, stepLen float64) {
 		d := c/rhythm.GridPerBeat*m.perBeat + k
 		for v, on := range m.drum[d] {
 			if on {
-				m.add(drum(v, int(math.Round(beat*float64(k)/float64(m.perBeat)))))
+				at := beat * float64(k) / float64(m.perBeat)
+				if m.perBeat == rhythm.GridPerBeat {
+					at += late(k)
+				}
+				m.add(drum(v, int(math.Round(at))))
 			}
 		}
 	}
@@ -204,11 +243,14 @@ func (m *matrix) view() matrixView {
 // module is "matrix" in the catalog.
 func isMatrixControl(id string) bool {
 	switch id {
-	case "tm-tempo", "tm-steps", "tm-root", "tm-lvl", "tm-wave", "tm-run", "rhythm-lvl", "rhythm-preset":
+	case "tm-run", "rhythm-preset":
 		return true
 	}
-	return false
+	return slices.Contains(matrixKnobs, id)
 }
+
+// matrixKnobs are the Matrix's controls that hold no more than a value.
+var matrixKnobs = []string{"tm-tempo", "tm-steps", "tm-root", "tm-lvl", "tm-wave", "tm-decay", "tm-accent", "tm-swing", "rhythm-lvl"}
 
 // matrixSet reads one of the Matrix's controls into it, and says what other
 // control follows: a preset moves the steps knob to a whole number of its
@@ -234,7 +276,14 @@ func (r *Rack) matrixSet(id string) (more [][2]string) {
 	case "tm-lvl":
 		m.lvl = r.number(id) / 100
 	case "tm-wave":
+		m.playsSynth = r.value(id) == "synth"
 		m.wave = int(r.number(id))
+	case "tm-decay":
+		m.decay = r.number(id)
+	case "tm-accent":
+		m.accent = r.number(id)
+	case "tm-swing":
+		m.swing = r.number(id)
 	case "rhythm-lvl":
 		m.dlvl = r.number(id) / 100
 	case "tm-run":

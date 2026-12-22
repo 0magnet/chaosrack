@@ -39,3 +39,26 @@ func TestPingSeconds(t *testing.T) {
 		}
 	}
 }
+
+// DECAY, ACCENT and SWING at their defaults leave a pad as it always was,
+// and swing never moves a beat or the eighth between.
+func TestPadKnobs(t *testing.T) {
+	const step = 0.125
+	if got := PadSeconds(step, 1); got != PingSeconds(step) {
+		t.Errorf("decay 1 sounds %v, want %v", got, PingSeconds(step))
+	}
+	for c := range 8 {
+		if PadGain(c, 0) != 1 || SwingDelay(c, SwingStraight, step) != 0 {
+			t.Errorf("column %d is moved or louder with the knobs at rest", c)
+		}
+		if d := SwingDelay(c, 75, step); (c%2 == 0) != (d == 0) {
+			t.Errorf("column %d is %v late", c, d)
+		}
+	}
+	if PadGain(4, 0.5) != 1.5 || PadGain(5, 0.5) != 1 {
+		t.Error("the accent is not on the beat alone")
+	}
+	if d := SwingDelay(1, 200.0/3, step); d < step/3-1e-9 || d > step/3+1e-9 {
+		t.Errorf("triplet swing is %v late, want %v", d, step/3)
+	}
+}

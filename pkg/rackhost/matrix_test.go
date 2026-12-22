@@ -272,3 +272,76 @@ func TestARhythmTabUpKeepsItsInk(t *testing.T) {
 	}
 	t.Fatal("no waltz tab")
 }
+
+// matrixRun is seconds of a running Matrix's TM column, with pads lit
+// by pads (column, row).
+func matrixRun(m *matrix, seconds float64, pads ...[2]int) []float32 {
+	m.armed, m.run, m.lvl, m.dlvl, m.root = true, true, 1, 1, rhythm.RootMidi(3)
+	for _, p := range pads {
+		m.pat[p[0]][p[1]] = true
+	}
+	n := int(seconds * sampleRate)
+	tm := make([]float32, n)
+	m.render(tm, make([]float32, n), n)
+	return tm
+}
+
+// DECAY lengthens a pad's note, ACCENT makes the beat's twice as loud and
+// SWING moves the off sixteenth alone.
+func TestMatrixPadKnobs(t *testing.T) {
+	tail := func(decay float64) float64 {
+		m := newMatrix()
+		m.decay = decay
+		tm := matrixRun(&m, 0.45, [2]int{0, 5})
+		return float64(rms(tm[sampleRate*3/10:]))
+	}
+	if short, long := tail(1), tail(4); short != 0 || long < 0.01 {
+		t.Errorf("0.3 s on, a pad sounds %v at decay 1 and %v at 4", short, long)
+	}
+
+	m := newMatrix()
+	m.accent = 1
+	tm := matrixRun(&m, 0.8, [2]int{0, 5}, [2]int{5, 5})
+	step := int(0.125 * sampleRate)
+	if r := float64(rms(tm[:step]) / rms(tm[5*step:6*step])); math.Abs(r-2) > 0.01 {
+		t.Errorf("the beat is %v times as loud at full accent, want 2", r)
+	}
+
+	m = newMatrix()
+	m.swing = 75
+	tm = matrixRun(&m, 0.45, [2]int{1, 5})
+	first := 0
+	for tm[first] == 0 {
+		first++
+	}
+	if at := float64(first) / sampleRate; math.Abs(at-0.1875) > 0.001 {
+		t.Errorf("the off sixteenth sounds at %v s with full swing, want 0.1875", at)
+	}
+}
+
+// WAVE's synth plays the pads as the Synth bay is set, a full column of
+// them, and takes no voice from the Keys.
+func TestMatrixPlaysTheSynth(t *testing.T) {
+	r := newRack(t)
+	s := r.sound
+	s.keys.down(60, 0)
+	m := &s.mat
+	m.playsSynth, m.synth.p = true, s.keys.p
+	var pads [][2]int
+	for c := range 8 {
+		for row := range rhythm.GridRows {
+			pads = append(pads, [2]int{c, row})
+		}
+	}
+	tm := matrixRun(m, 0.05, pads...)
+	if n := len(m.synth.voices); n != rhythm.GridRows {
+		t.Errorf("%d notes sound for a full column, want %d", n, rhythm.GridRows)
+	}
+	if rms(tm) == 0 {
+		t.Error("the synth's pads are silent")
+	}
+	matrixRun(m, 1)
+	if len(s.keys.voices) != 1 || len(s.keys.held) != 1 {
+		t.Error("the pads took the held key's voice")
+	}
+}

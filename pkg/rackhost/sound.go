@@ -3,6 +3,7 @@ package rackhost
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -277,7 +278,7 @@ func (r *Rack) soundStart() {
 	r.modelSet()
 	// The Matrix as the catalog opened it, preset and all; the steps were
 	// captured already fitted to the preset.
-	for _, id := range []string{"tm-tempo", "tm-steps", "tm-root", "tm-lvl", "tm-wave", "tm-run", "rhythm-lvl", "rhythm-preset"} {
+	for _, id := range append(slices.Clone(matrixKnobs), "tm-run", "rhythm-preset") {
 		r.matrixSet(id)
 	}
 	// The Synth bay as the catalog opened it: the preset's knobs are set
@@ -451,8 +452,9 @@ func (s *sound) render(left, right []float32) {
 		s.model.render(&s.mo, n)
 	}
 	s.due(n)
-	matOn := s.mat.playing() || len(s.mat.voices) > 0
+	matOn := s.mat.playing() || s.mat.sounding()
 	if matOn {
+		s.mat.synth.p = s.keys.p
 		for b := range s.bus {
 			s.bus[b] = grown(s.bus[b], n)
 		}

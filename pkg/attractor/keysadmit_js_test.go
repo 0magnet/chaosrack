@@ -24,10 +24,7 @@ func fakeVoice(start, end float64) *keyVoice {
 // they take no voice from each other before they start, and a note past the
 // most that sound at once takes one only from those sounding with it.
 func TestVoicesCountOnlyWhileTheySound(t *testing.T) {
-	old := keysSounding
-	defer func() { keysSounding = old }()
-	keysSounding = nil
-	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}}
+	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}, voicePool: voicePool{sourcesMost: keysSourcesMost}}
 	var first []*keyVoice
 	for range keysynth.MaxVoices {
 		v := fakeVoice(5, 6)
@@ -36,8 +33,8 @@ func TestVoicesCountOnlyWhileTheySound(t *testing.T) {
 	}
 	later := fakeVoice(10, 11)
 	k.admit(later, 1)
-	if len(keysSounding) != keysynth.MaxVoices+1 {
-		t.Fatalf("%d sounding, want %d", len(keysSounding), keysynth.MaxVoices+1)
+	if len(k.notes) != keysynth.MaxVoices+1 {
+		t.Fatalf("%d sounding, want %d", len(k.notes), keysynth.MaxVoices+1)
 	}
 	k.admit(fakeVoice(5.5, 7), 1)
 	stolen := 0
@@ -46,18 +43,15 @@ func TestVoicesCountOnlyWhileTheySound(t *testing.T) {
 			stolen++
 		}
 	}
-	if stolen != 1 || later.released || len(keysSounding) != keysynth.MaxVoices+1 {
-		t.Errorf("%d of the notes sounding then let go, the later one let go %v, %d sounding", stolen, later.released, len(keysSounding))
+	if stolen != 1 || later.released || len(k.notes) != keysynth.MaxVoices+1 {
+		t.Errorf("%d of the notes sounding then let go, the later one let go %v, %d sounding", stolen, later.released, len(k.notes))
 	}
 }
 
 // Voices that run many sources give way before MaxVoices sound: their
 // sources together stay within keysSourcesMost, the let-go ones first.
 func TestVoicesGiveWayByTheirSources(t *testing.T) {
-	old := keysSounding
-	defer func() { keysSounding = old }()
-	keysSounding = nil
-	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}}
+	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}, voicePool: voicePool{sourcesMost: keysSourcesMost}}
 	const cost = 14
 	var all []*keyVoice
 	for i := range 20 {
@@ -68,7 +62,7 @@ func TestVoicesGiveWayByTheirSources(t *testing.T) {
 		k.admit(v, 1)
 	}
 	total, heldStolen := 0, 0
-	for _, v := range keysSounding {
+	for _, v := range k.notes {
 		total += v.cost
 	}
 	for i, v := range all {
@@ -79,7 +73,7 @@ func TestVoicesGiveWayByTheirSources(t *testing.T) {
 	if total > keysSourcesMost {
 		t.Errorf("%d sources sounding, more than %d", total, keysSourcesMost)
 	}
-	if n := len(keysSounding); n != keysSourcesMost/cost {
+	if n := len(k.notes); n != keysSourcesMost/cost {
 		t.Errorf("%d voices sounding, want %d", n, keysSourcesMost/cost)
 	}
 	if heldStolen > 0 && heldStolen > 20/2-keysSourcesMost/cost {

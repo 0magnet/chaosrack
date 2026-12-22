@@ -143,13 +143,14 @@ type voice struct {
 	wave int     // a ping's wave
 	hz   float64 // a ping's pitch
 	ring float64 // a ping's ring, seconds
+	gain float64 // a ping's level
 	ph   float64 // the oscillator's phase, 0..1
 	hp   biquad
 }
 
 // ping is a pad's note: hz, in wave, ringing ring seconds.
 func ping(wave int, hz, ring float64, wait int) voice {
-	return voice{drum: -1, wait: wait, wave: wave, hz: hz, ring: ring}
+	return voice{drum: -1, wait: wait, wave: wave, hz: hz, ring: ring, gain: 1}
 }
 
 // drum is a hit of drum v.
@@ -193,6 +194,7 @@ func (v *voice) next() (float64, bool) {
 		if t >= 0.006 {
 			g = expRamp(t, 0.006, 1, v.ring, 0.001)
 		}
+		g *= v.gain
 		if v.wave == audiosrc.WaveLFSR {
 			// The noise pitched by playback rate: higher rows, brighter.
 			return g * noiseAt(n, v.hz*32/sampleRate), true

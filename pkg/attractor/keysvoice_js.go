@@ -50,7 +50,7 @@ type keyVoice struct {
 	// note.
 	start float64
 	midi  int
-	// cost is how many sources it runs, what keysSourcesMost counts.
+	// cost is how many sources it runs, what sourcesMost counts.
 	cost int
 	// What a strike again needs (restrike): every envelope it runs with the
 	// param it drives, its attack, its filter, and its output's level and
@@ -108,12 +108,26 @@ func (v *keyVoice) layer(p js.Value, e keysynth.Envelope) {
 // take a stop back, and the last one given is the one that counts.
 const keysRestrikeHold = 1e6
 
+// voicePool is the notes of one instrument that plays the Synth bay: the
+// Keys have one and the Matrix's synth pads another, so neither takes a
+// voice from the other.
+type voicePool struct {
+	master js.Value // where its notes go: the instrument's level
+	// sourcesMost is the pool's keysSourcesMost, and partialsMost how many
+	// of the string's partials a note may have, 0 for all of them.
+	sourcesMost, partialsMost int
+	// notes is every note sounding or set to, held or not, oldest first,
+	// and taken those that gave way since the owner last looked.
+	notes []*keyVoice
+	taken []voiceTaken
+}
+
 // strike sounds midi at audio time t0 at level, as the Synth bay's RSTK
 // says when the key's last note still sounds (keysynth.RestrikeMode), and
 // answers the voice that sounds it.
-func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
+func (k *voicePool) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	now := ctx.Get("currentTime").Float()
-	old := ringingVoice(midi, t0, now)
+	old := k.ringing(midi, t0, now)
 	if old == nil {
 		return k.startVoice(ctx, midi, t0, level)
 	}
@@ -129,11 +143,11 @@ func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	return k.startVoice(ctx, midi, t0, level)
 }
 
-// ringingVoice is the latest note of midi that has started by t and sounds
+// ringing is the latest note of midi that has started by t and sounds
 // long enough after it to be struck again, or nil.
-func ringingVoice(midi int, t, now float64) *keyVoice {
-	for i := len(keysSounding) - 1; i >= 0; i-- {
-		o := keysSounding[i]
+func (k *voicePool) ringing(midi int, t, now float64) *keyVoice {
+	for i := len(k.notes) - 1; i >= 0; i-- {
+		o := k.notes[i]
 		if o.midi == midi && o.start <= t && keysynth.RestrikeReusable(o.end, t, now) {
 			return o
 		}
@@ -145,7 +159,7 @@ func ringingVoice(midi int, t, now float64) *keyVoice {
 // string already sounding: every envelope rises again from where it is, the
 // filter opens, the FM index comes back, a fresh hammer, and the
 // oscillators run on, so there is no second copy of the note to beat with.
-func (k *keyboard) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
+func (k *voicePool) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
 	for i := range v.layers {
 		l := &v.layers[i]
 		l.env = l.env.Restrike(t0, v.atk)
@@ -162,9 +176,9 @@ func (k *keyboard) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
 	}
 	k.hammerStrike(ctx, v, t0)
 	// The newest note again, the last a steal takes.
-	for i, o := range keysSounding {
+	for i, o := range k.notes {
 		if o == v {
-			keysSounding = append(append(keysSounding[:i:i], keysSounding[i+1:]...), v)
+			k.notes = append(append(k.notes[:i:i], k.notes[i+1:]...), v)
 			break
 		}
 	}
@@ -172,13 +186,17 @@ func (k *keyboard) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
 
 // startVoice starts one note at audio time t0 at level, as the Synth bay is
 // set.
-func (k *keyboard) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoice {
+func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	s := &synth
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,
 		atk: max(s.Atk, 0.002), level: level, relAt: math.Inf(1)}
-	v.cost = len(s.Partials(midi, nyq)) + 2 // the partials, FM or a waveform
+	parts := s.Partials(midi, nyq)
+	if k.partialsMost > 0 && len(parts) > k.partialsMost {
+		parts = parts[:k.partialsMost]
+	}
+	v.cost = len(parts) + 2 // the partials, FM or a waveform
 	k.admit(v, ctx.Get("currentTime").Float())
 	v.g.Call("connect", k.master)
 
@@ -196,7 +214,7 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoi
 		return keysynth.Envelope{At: t0, Peak: peak, Atk: s.Atk, Sus: s.Sus, Tau: tau}
 	}
 
-	for _, p := range s.Partials(midi, nyq) {
+	for _, p := range parts {
 		add(v.synthSine(ctx, lp, p.Hz, amp(p.Amp, p.Tau)))
 	}
 	if s.FM > 0 {
@@ -231,7 +249,7 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoi
 			peak *= 0.6
 		case "organ":
 			o = ctx.Call("createOscillator")
-			o.Call("setPeriodicWave", k.organDrawbars(ctx))
+			o.Call("setPeriodicWave", keys.organDrawbars(ctx))
 			o.Get("frequency").Set("value", hz/2) // built on the 16′, an octave under the key
 		default:
 			o = ctx.Call("createOscillator")
@@ -253,7 +271,7 @@ func (k *keyboard) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoi
 
 // hammerStrike sounds the noise layer's burst into v's filter at t0, as the
 // Synth bay is set: the hammer, the quill, the tine's click. It ends itself.
-func (k *keyboard) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
+func (k *voicePool) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
 	s := &synth
 	if s.Nse <= 0 {
 		return
@@ -261,7 +279,7 @@ func (k *keyboard) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
 	hz := keysynth.Hz(v.midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	h := ctx.Call("createBufferSource")
-	h.Set("buffer", k.hammerNoise(ctx))
+	h.Set("buffer", keys.hammerNoise(ctx))
 	bp := ctx.Call("createBiquadFilter")
 	bp.Set("type", "bandpass")
 	bp.Get("frequency").Set("value", math.Min(hz*s.Tone, nyq*0.9))
@@ -329,51 +347,65 @@ func (k *keyboard) hammerNoise(ctx js.Value) js.Value {
 // and notes up to 485 ms late. A tail let go is the first to give way.
 const keysSourcesMost = 120
 
-// keysSounding is every note sounding or set to, held or not, oldest first.
-var keysSounding []*keyVoice
+// voiceTaken is a note that gave way to a newer one at audio time at.
+type voiceTaken struct {
+	v  *keyVoice
+	at float64
+}
 
-// admit counts v, starting at audio time v.start, among the notes sounding,
-// and while keysynth.MaxVoices sound then, or their sources pass
-// keysSourcesMost, stops the one keysynth.StealIndex gives up of those, at
-// v's start, as the native rack's Keys do. Notes set to start later, as a
-// phrase scheduled whole is, do not count before they do.
-func (k *keyboard) admit(v *keyVoice, now float64) {
-	live := keysSounding[:0]
-	for _, o := range keysSounding {
-		if o.end > now {
-			live = append(live, o)
-		}
-	}
-	clear(keysSounding[len(live):])
-	keysSounding = live
-	for {
-		var then []int // the notes sounding at v's start
-		cost := max(v.cost, 1)
-		for i, o := range keysSounding {
-			if o.start <= v.start && o.end > v.start {
-				then = append(then, i)
-				cost += max(o.cost, 1)
-			}
-		}
-		if len(then) == 0 || (len(then) < keysynth.MaxVoices && cost <= keysSourcesMost) {
-			break
-		}
-		i := then[keysynth.StealIndex(len(then), func(j int) bool { return keysSounding[then[j]].released })]
-		o := keysSounding[i]
+// strike is voicePool's on the Keys: a note that gave way is one no key
+// holds any more.
+func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
+	v := k.voicePool.strike(ctx, midi, t0, level)
+	for _, o := range k.taken {
 		for m, h := range k.voices {
-			if h == o {
+			if h == o.v {
 				delete(k.voices, m)
 				if el, ok := k.keyEls[m]; ok {
 					el.Get("classList").Call("remove", "held")
 				}
 			}
 		}
+		observeVoiceStolen(o.v.midi, o.at)
+	}
+	k.taken = k.taken[:0]
+	return v
+}
+
+// admit counts v, starting at audio time v.start, among the notes sounding,
+// and while keysynth.MaxVoices sound then, or their sources pass
+// sourcesMost, stops the one keysynth.StealIndex gives up of those, at v's
+// start, as the native rack's Keys do. Notes set to start later, as a phrase
+// scheduled whole is, do not count before they do.
+func (k *voicePool) admit(v *keyVoice, now float64) {
+	live := k.notes[:0]
+	for _, o := range k.notes {
+		if o.end > now {
+			live = append(live, o)
+		}
+	}
+	clear(k.notes[len(live):])
+	k.notes = live
+	for {
+		var then []int // the notes sounding at v's start
+		cost := max(v.cost, 1)
+		for i, o := range k.notes {
+			if o.start <= v.start && o.end > v.start {
+				then = append(then, i)
+				cost += max(o.cost, 1)
+			}
+		}
+		if len(then) == 0 || (len(then) < keysynth.MaxVoices && cost <= k.sourcesMost) {
+			break
+		}
+		i := then[keysynth.StealIndex(len(then), func(j int) bool { return k.notes[then[j]].released })]
+		o := k.notes[i]
 		at := max(v.start, now)
 		o.steal(at)
-		observeVoiceStolen(o.midi, at)
-		keysSounding = append(keysSounding[:i], keysSounding[i+1:]...)
+		k.taken = append(k.taken, voiceTaken{o, at})
+		k.notes = append(k.notes[:i], k.notes[i+1:]...)
 	}
-	keysSounding = append(keysSounding, v)
+	k.notes = append(k.notes, v)
 }
 
 // steal silences the note in five milliseconds from audio time t, quick
@@ -381,7 +413,7 @@ func (k *keyboard) admit(v *keyVoice, now float64) {
 func (v *keyVoice) steal(t float64) {
 	g := v.g.Get("gain")
 	g.Call("cancelScheduledValues", t)
-	g.Call("setValueAtTime", g.Get("value"), t)
+	g.Call("setValueAtTime", keysynth.ReleaseValue(v.level, v.relAt, v.rel/4, t), t)
 	g.Call("linearRampToValueAtTime", 0, t+0.005)
 	for _, s := range v.srcs {
 		s.Call("stop", t+0.01)

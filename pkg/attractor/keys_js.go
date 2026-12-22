@@ -34,9 +34,9 @@ var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "
 // keyboard is the Keys module: its voices, its audio graph and the key being
 // held.
 type keyboard struct {
+	voicePool
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
-	master    js.Value          // master gain (the level), into the Mixer's KEYS
 	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
 	keyEls    map[int]js.Value  // midi note → key element (highlight)
 	anchor    int               // midi note the Z row's C lands on
@@ -54,6 +54,7 @@ type keyboard struct {
 }
 
 var keys = keyboard{
+	voicePool: voicePool{sourcesMost: keysSourcesMost},
 	voices:    map[int]*keyVoice{},
 	keyEls:    map[int]js.Value{},
 	mouseNote: -1,

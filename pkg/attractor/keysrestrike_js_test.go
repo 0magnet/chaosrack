@@ -32,9 +32,8 @@ return ctx;
 // defaults and the restrike mode mode.
 func restrikeKeys(t *testing.T, mode string, phas float64) (*keyboard, js.Value) {
 	t.Helper()
-	oldSynth, oldSounding := synth, keysSounding
-	t.Cleanup(func() { synth, keysSounding = oldSynth, oldSounding })
-	keysSounding = nil
+	oldSynth := synth
+	t.Cleanup(func() { synth = oldSynth })
 	synth = keysynth.Params{
 		Str: 1, Part: 12, Tilt: 1.15, Inhm: 2.5, Strk: 0.125, Uni: 0.6, Damp: 0.45,
 		Rato: 1, Indx: 2.6, Idec: 0.3, Shape: "sine", Nse: 0.5, Tone: 4, Ndec: 0.008,
@@ -42,7 +41,8 @@ func restrikeKeys(t *testing.T, mode string, phas float64) (*keyboard, js.Value)
 		Restrike: mode, Phas: phas,
 	}
 	ctx := js.Global().Get("Function").New(fakeRestrikeAudioJS).Invoke()
-	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{}, master: ctx.Call("createGain")}
+	k := &keyboard{voices: map[int]*keyVoice{}, keyEls: map[int]js.Value{},
+		voicePool: voicePool{master: ctx.Call("createGain"), sourcesMost: keysSourcesMost}}
 	return k, ctx
 }
 

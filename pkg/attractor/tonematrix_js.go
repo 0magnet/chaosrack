@@ -60,6 +60,8 @@ type tonematrix struct {
 	due, ddue []tmDueCol
 	paint     int     // pad state being painted by the current drag (-1 = none)
 	touchAt   float64 // performance.now() of the last pad touch — a tap's
+	// synth is the pads' own voices of the Synth bay, for WAVE's synth.
+	synth voicePool
 }
 
 var tm = tonematrix{
@@ -69,7 +71,15 @@ var tm = tonematrix{
 	paint:   -1,
 	perBeat: tmPerBeat,
 	beats:   4,
+	synth:   voicePool{sourcesMost: tmSourcesMost},
 }
+
+// tmSourcesMost is the synth pads' keysSourcesMost, apart from the Keys':
+// a full column of sixteen notes with four partials each.
+const tmSourcesMost = 96
+
+// tmWaveSynth is WAVE's position that plays the pads through the Synth bay.
+const tmWaveSynth = "synth"
 
 type tmDueCol struct {
 	step int
@@ -123,8 +133,8 @@ func (to *tonematrix) buildTMGrid() {
 	if !grid.Truthy() || !lanes.Truthy() {
 		return
 	}
-	// The rest of the row beside the two knob columns, whatever the loop.
-	grid.Get("parentElement").Get("style").Set("width", rowRestWidth(2))
+	// The rest of the row beside the three knob columns, whatever the loop.
+	grid.Get("parentElement").Get("style").Set("width", rowRestWidth(3))
 	to.setPH(-1)
 	to.setDrumPH(-1)
 	var rowName [tmRows]string
@@ -408,6 +418,7 @@ func (to *tonematrix) ensureGraph() {
 		to.master = ctx.Call("createGain")
 		mixEnsure(ctx)
 		to.master.Call("connect", mixIn("tm"))
+		to.synth.master = to.master
 	}
 	to.ctx = ctx
 	to.updateRouting()
@@ -433,15 +444,50 @@ func (to *tonematrix) stepDur() float64 {
 	return 60 / bpm / tmPerBeat
 }
 
+// swingDelay is how late sixteenth step sounds at the SWING knob.
+func (to *tonematrix) swingDelay(step int) float64 {
+	return rhythm.SwingDelay(step, dom.Num(dom.Doc.Call("getElementById", "tm-swing")), to.stepDur())
+}
+
+// scheduleSynth sounds column c's lit pads at ctx time t through the Synth
+// bay as it is set, each held for dur, at gain. A crowded column's notes
+// have fewer partials, so that all of them sound.
+func (to *tonematrix) scheduleSynth(c int, t, dur, gain float64) {
+	lit := 0
+	for _, on := range to.pat[c] {
+		if on {
+			lit++
+		}
+	}
+	if lit == 0 {
+		return
+	}
+	to.synth.partialsMost = tmSourcesMost/lit - 2 // FM or a waveform beside them
+	for r, on := range to.pat[c] {
+		if on {
+			to.synth.strike(to.ctx, tmMidiFor(r), t, gain).release(t+dur, false)
+		}
+	}
+	to.synth.taken = to.synth.taken[:0]
+}
+
 // scheduleCol sounds every lit pad in the column at ctx time t: a short
-// ping (fast attack, exponential decay) per pad, fire-and-forget nodes.
+// ping (fast attack, exponential decay) per pad, fire-and-forget nodes, or a
+// note of the Synth bay.
 func (to *tonematrix) scheduleCol(c int, t float64) {
-	w := dom.Int(dom.Doc.Call("getElementById", "tm-wave"))
-	dur := rhythm.PingSeconds(to.stepDur())
+	wave := dom.Doc.Call("getElementById", "tm-wave").Get("value").String()
+	w, _ := strconv.Atoi(wave) //nolint:errcheck // the synth position is not a number
+	dur := rhythm.PadSeconds(to.stepDur(), dom.Num(dom.Doc.Call("getElementById", "tm-decay")))
+	peak := rhythm.PadGain(c, dom.Num(dom.Doc.Call("getElementById", "tm-accent")))
+	late := to.swingDelay(c)
+	if wave == tmWaveSynth {
+		to.scheduleSynth(c, t+late, dur, peak)
+	}
 	for r := range tmRows {
-		if !to.pat[c][r] {
+		if !to.pat[c][r] || wave == tmWaveSynth {
 			continue
 		}
+		t := t + late
 		hz := 440 * math.Pow(2, float64(tmMidiFor(r)-69)/12)
 		var osc js.Value
 		if w == 4 {
@@ -459,8 +505,8 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 		g := to.ctx.Call("createGain")
 		gg := g.Get("gain")
 		gg.Call("setValueAtTime", 0, t)
-		gg.Call("linearRampToValueAtTime", 1, t+0.006)
-		gg.Call("exponentialRampToValueAtTime", 0.001, t+dur)
+		gg.Call("linearRampToValueAtTime", peak, t+0.006)
+		gg.Call("exponentialRampToValueAtTime", 0.001*peak, t+dur)
 		osc.Call("connect", g)
 		g.Call("connect", to.master)
 		osc.Call("start", t)
@@ -477,6 +523,9 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 	for k := range to.perBeat {
 		d := c/tmPerBeat*to.perBeat + k
 		td := t + beat*float64(k)/float64(to.perBeat)
+		if to.perBeat == tmPerBeat {
+			td += to.swingDelay(k)
+		}
 		if rhy.ctx.Truthy() {
 			for v := range tmLanes {
 				if to.drum[d][v] {
@@ -504,7 +553,7 @@ func (to *tonematrix) tick() {
 	steps := tmStepCount()
 	for to.next < now+tmLookah {
 		to.scheduleCol(to.step, to.next)
-		to.due = append(to.due, tmDueCol{to.step, to.next})
+		to.due = append(to.due, tmDueCol{to.step, to.next + to.swingDelay(to.step)})
 		to.step = (to.step + 1) % steps
 		to.next += to.stepDur()
 	}
@@ -582,6 +631,19 @@ func (to *tonematrix) wireTonematrixModule() {
 		ID: "tm-wave", Label: "wave", IsSelect: true, SelectDef: "0", PermaKey: "mv",
 		ResetID: "rst-tm-wave",
 	})
+
+	// DECAY, ACCENT and SWING are read off their sliders as a column is
+	// scheduled.
+	for _, d := range []ControlDesc{
+		{ID: "tm-decay", Label: "decay", Min: 0.1, Max: 8, Step: 0.05, Def: 1, PermaKey: "mdc"},
+		{ID: "tm-accent", Label: "accnt", Min: 0, Max: 1, Step: 0.01, Def: 0, PermaKey: "mac"},
+		{ID: "tm-swing", Label: "swing", Min: rhythm.SwingStraight, Max: rhythm.SwingMost, Step: 0.5, Def: rhythm.SwingStraight, PermaKey: "msw"},
+	} {
+		slider := dom.Doc.Call("getElementById", d.ID)
+		dom.Doc.Call("getElementById", d.ID+"-stack").Call("appendChild", makeKnob(slider, js.Undefined(), true, false, true))
+		d.LEDID, d.ResetID = d.ID+"-led", "rst-"+d.ID
+		adoptDescControl(d)
+	}
 
 	if run := dom.Doc.Call("getElementById", "tm-run"); run.Truthy() {
 		dom.On(run, "change", func(this js.Value, a []js.Value) any {

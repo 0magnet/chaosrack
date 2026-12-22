@@ -65,3 +65,37 @@ func abs(n int) int {
 	}
 	return n
 }
+
+// PadSeconds is how long a pad's note sounds at the DECAY knob's times:
+// that many times PingSeconds, so 1 is the length a pad always had.
+func PadSeconds(stepSeconds, times float64) float64 {
+	return max(PingSeconds(stepSeconds)*times, 0.02)
+}
+
+// PadGain is a pad's gain on grid column step at the ACCENT knob's amount: a
+// column that starts a beat is up to twice as loud as the ones after it.
+func PadGain(step int, accent float64) float64 {
+	if step%GridPerBeat == 0 {
+		return 1 + accent
+	}
+	return 1
+}
+
+// The SWING knob's range, in the drum machines' percent: where the off
+// sixteenth falls in its eighth. Half way is straight, two thirds the
+// triplet's.
+const (
+	SwingStraight = 50
+	SwingMost     = 75
+)
+
+// SwingDelay is how late sixteenth step sounds at the SWING knob's percent:
+// the off ones wait, and those on the beat and on the eighth between never
+// move.
+func SwingDelay(step int, percent, stepSeconds float64) float64 {
+	if step%2 == 0 {
+		return 0
+	}
+	p := min(max(percent, SwingStraight), SwingMost)
+	return (2*p/100 - 1) * stepSeconds
+}
