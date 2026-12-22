@@ -112,7 +112,7 @@ func (au *audioModes) ensureCapture() {
 	}
 	switch audioBackendKind() {
 	case "ws", "websocket":
-		au.source = audiosrc.NewWebSocket(ws)
+		au.source = audiosrc.NewDirect(audiosrc.NewWebSocket(ws), pageTap)
 	case "wt", "webtransport":
 		// The same WSOptions go along as the fallback, so ?wsurl= and
 		// ?wsrate= keep working when WebTransport is declined.
@@ -132,7 +132,7 @@ func (au *audioModes) ensureCapture() {
 		if t := pairing.Current(); t != nil {
 			opts.Remote = t
 		}
-		au.source = audiosrc.NewWebTransport(opts)
+		au.source = audiosrc.NewDirect(audiosrc.NewWebTransport(opts), pageTap)
 	case "mic":
 		// Asked for by name (?audio=mic), as MIC asks.
 		au.source = micNew()
@@ -439,4 +439,13 @@ func (au *audioModes) tune(u string) {
 	ctx := acquireAudioCtx("stream")
 	mixEnsure(ctx)
 	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk})
+}
+
+// pageTap is what the page plays, read off the Mixer's speakers, or nil
+// until something has played: the context starts with the first sound.
+func pageTap() audiosrc.Source {
+	if !mixOut.ctx.Truthy() {
+		return nil
+	}
+	return audiosrc.NewTap(mixOut.ctx, mixOut.spk)
 }

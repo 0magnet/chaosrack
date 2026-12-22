@@ -264,7 +264,8 @@ var (
 // (frameAudioAt, audiosrc.Bus.PaceTo): with nothing in the mix bringing a
 // clock, the generators and the model are made up to that sample; with the
 // capture or the return bringing one, its samples newer than that one are
-// held back, here and in the bus's window. With no audio running there is
+// held back, here and in the bus's window, unless they were heard before
+// they arrived (audiosrc.Leads). With no audio running there is
 // nothing heard, and the page's own clock paces the generators.
 func (a *audioTap) pace(b *audiosrc.Bus) {
 	sr := float64(b.SampleRate())
@@ -274,7 +275,7 @@ func (a *audioTap) pace(b *audiosrc.Bus) {
 	}
 	b.PaceTo(int64(math.Round(at * sr)))
 	a.back = 0
-	if heard && !b.OwnClock() {
+	if heard && !b.OwnClock() && b.CaptureLeads() {
 		a.back = min(max(int(math.Round((now-at)*sr)), 0), tapRingSize/4)
 	}
 	b.ShownBack(a.back)
