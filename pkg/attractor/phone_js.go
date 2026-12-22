@@ -33,6 +33,9 @@ type phoneView struct {
 	strip, back, modelBtn, rackBtn js.Value
 	tabs                           []js.Value
 
+	// mixerNames is the page the Mixer's row names were last placed for.
+	mixerNames string
+
 	touchX, touchY, touchScroll float64
 	touchFree                   bool // the touch began off every control
 	touchSwipe                  bool // the touch began off what takes a drag across
@@ -116,6 +119,10 @@ func phoneLeave() {
 		phone.strip.Get("style").Set("display", "none")
 	}
 	if f := rackFrame(); f.Truthy() {
+		if g := f.Call("querySelector", ".mixgrid"); g.Truthy() && phone.mixerNames != "" {
+			phoneMixerNamesHome(g)
+			phone.mixerNames = ""
+		}
 		st := f.Get("style")
 		for _, p := range []string{"position", "left", "top", "transform", "transformOrigin", "clipPath", "width", "touchAction"} {
 			st.Set(p, "")
@@ -314,8 +321,68 @@ func phonePlace() {
 	st.Set("transformOrigin", "0 0")
 	st.Set("transform", "translate("+fmtPx(-k*left)+","+fmtPx(-k*top)+") scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
 	st.Set("clipPath", "inset("+fmtPx(top)+" "+fmtPx(max(0, fw-left-p.Width))+" "+fmtPx(max(0, fh-bottom))+" "+fmtPx(left)+")")
+	phoneMixerNames(m, p, phone.spot.Page)
 	phoneTabs(mods, a, len(p.Starts))
 }
+
+// phoneMixerNames moves the Mixer's row names to the left of the page shown,
+// over sources the page before shows whole; else they stay where they are.
+func phoneMixerNames(m js.Value, p rackphone.Pages, page int) {
+	grid := m.Call("querySelector", ".mixgrid")
+	if !grid.Truthy() {
+		return
+	}
+	sig := strconv.Itoa(page) + " " + fmtPx(p.Starts[page]) + " " + fmtPx(p.Width)
+	if sig == phone.mixerNames {
+		return
+	}
+	phone.mixerNames = sig
+	names, sources := phoneMixerNamesHome(grid)
+	if page == 0 {
+		return
+	}
+	mr := m.Call("getBoundingClientRect")
+	k := mr.Get("width").Float() / max(1, m.Get("offsetWidth").Float())
+	span := func(el js.Value) (l, r float64) {
+		b := el.Call("getBoundingClientRect")
+		return (b.Get("left").Float() - mr.Get("left").Float()) / k, (b.Get("right").Float() - mr.Get("left").Float()) / k
+	}
+	l, r := span(grid.Call("querySelector", ".mxleg"))
+	shift := p.Starts[page] + phoneNamesMargin - l
+	covered := r + shift
+	for i := range sources.Length() { // a pin partly under the names goes whole
+		if pl, pr := span(sources.Index(i)); sources.Index(i).Get("classList").Call("contains", "mxpin").Bool() && pl < r+shift {
+			covered = max(covered, pr)
+		}
+	}
+	if covered > p.Starts[page-1]+p.Width {
+		return
+	}
+	for i := range sources.Length() {
+		if _, pr := span(sources.Index(i)); pr <= covered+1 {
+			sources.Index(i).Get("style").Set("visibility", "hidden")
+		}
+	}
+	for i := range names.Length() {
+		names.Index(i).Get("style").Set("transform", "translateX("+fmtPx(shift)+")")
+	}
+}
+
+// phoneMixerNamesHome puts the Mixer's row names back in their column, and
+// answers them and the matrix's sources.
+func phoneMixerNamesHome(grid js.Value) (names, sources js.Value) {
+	names, sources = grid.Call("querySelectorAll", ".mxleg,.mxaxis"), grid.Call("querySelectorAll", ".mxpin,.mxlbl:not(.mxaxis)")
+	for i := range names.Length() {
+		names.Index(i).Get("style").Set("transform", "")
+	}
+	for i := range sources.Length() {
+		sources.Index(i).Get("style").Set("visibility", "")
+	}
+	return names, sources
+}
+
+// phoneNamesMargin is the room left of the moved names, in module pixels.
+const phoneNamesMargin = 4
 
 // phoneTabs names the modules in the strip, the current one lit and
 // saying which of its pages shows.
