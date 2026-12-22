@@ -230,9 +230,8 @@ type CSDSlice struct {
 // answer, because a resonance and a broad lift look identical in magnitude and
 // nothing alike in time.
 //
-// The remaining tail is windowed on its leading edge rather than simply cut.
-// A hard cut is a step, a step has energy at every frequency, and the surface
-// would then show a ridge that is the knife rather than the loudspeaker.
+// Each slice fades in before its moment and out at the end of the transform,
+// since a hard cut would put energy at every frequency.
 func CSD(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
 	freqs []float64) []CSDSlice {
 	if len(ir) == 0 || sampleRate <= 0 || slices < 1 || fftLen <= 0 || fftLen&(fftLen-1) != 0 {
@@ -242,10 +241,10 @@ func CSD(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
 	step := max(int(sliceMS/1000*float64(sampleRate)), 1)
 	buf := make([]float32, fftLen)
 	out := make([]CSDSlice, 0, slices)
-	// The rise is a raised cosine over a tenth of the window, which is long
-	// enough to have no step in it and short enough not to hide the very decay
-	// being measured.
-	rise := max(fftLen/10, 1)
+	// The fades are raised cosines, the first no longer than a step so that a
+	// slice holds nothing of what was over by the slice before.
+	fall := max(fftLen/10, 1)
+	rise := min(fall, step)
 	loEdge, hiEdge := logBandEdges(freqs)
 	best := math.Inf(-1)
 	for s := range slices {
@@ -254,18 +253,20 @@ func CSD(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
 			break
 		}
 		for i := range buf {
-			j := start + i
-			if j >= len(ir) {
+			j := start - rise + i
+			if j < 0 || j >= len(ir) {
 				buf[i] = 0
 				continue
 			}
 			w := 1.0
 			if i < rise {
 				w = 0.5 * (1 - math.Cos(math.Pi*float64(i)/float64(rise)))
+			} else if left := fftLen - i; left < fall {
+				w = 0.5 * (1 - math.Cos(math.Pi*float64(left)/float64(fall)))
 			}
 			buf[i] = float32(ir[j] * w)
 		}
-		mags := meters.ComputeFFTMagsKind(buf, meters.WinBlackmanHarris)
+		mags := meters.ComputeFFTMagsKind(buf, meters.WinRectangular)
 		db := make([]float64, len(freqs))
 		binHz := float64(sampleRate) / float64(fftLen)
 		for k, f := range freqs {

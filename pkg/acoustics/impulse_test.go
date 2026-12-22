@@ -209,10 +209,10 @@ func TestTheWaterfallShowsAResonanceRingingOn(t *testing.T) {
 		t.Errorf("after %.0f ms the resonance is at %.1f dB and 5 kHz at %.1f; "+
 			"the resonance should still be ringing", last.TimeMS, last.DB[near], last.DB[far])
 	}
-	// ...and it decays, rather than the surface being flat in time.
-	if slices[0].DB[near]-last.DB[near] < 6 {
-		t.Errorf("the resonance fell only %.1f dB across the whole surface",
-			slices[0].DB[near]-last.DB[near])
+	// ...and it decays at its own rate, 8.69 dB each 50 ms.
+	want := 20 * math.Log10(math.E) * last.TimeMS / 50
+	if fell := slices[0].DB[near] - last.DB[near]; math.Abs(fell-want) > 0.5 {
+		t.Errorf("the resonance fell %.1f dB in %.0f ms, want %.1f", fell, last.TimeMS, want)
 	}
 }
 
@@ -235,6 +235,27 @@ func TestTheWaterfallIsNormalizedToItsPeak(t *testing.T) {
 	}
 	if math.Abs(best) > 1e-9 {
 		t.Errorf("the loudest point of the surface is %.6f dB, and it is normalized to 0", best)
+	}
+}
+
+// A flat system with a resonance 40 dB down is flat at the front, not the
+// resonance alone.
+func TestTheWaterfallsFrontHoldsTheDirectSound(t *testing.T) {
+	const at, res = 1000, 1000.0
+	ir := make([]float64, 1<<14)
+	ir[at] = 1
+	for i := range 8000 {
+		ir[at+i] += 0.01 * math.Exp(-float64(i)/2400) * math.Sin(2*math.Pi*res*float64(i)/irSR)
+	}
+	slices := CSD(ir, irSR, 4, 5, 4096, []float64{300, 1000, 3000, 9000})
+	for k, db := range slices[0].DB {
+		if db < -20 {
+			t.Errorf("point %d of the front is at %.1f dB, want the wire's flat response", k, db)
+		}
+	}
+	// A slice on, the wire is over and only the resonance is left.
+	if on := slices[1].DB; on[1] < on[3]+20 || on[3] > -60 {
+		t.Errorf("5 ms on, the resonance is at %.1f dB and 9 kHz at %.1f", on[1], on[3])
 	}
 }
 
