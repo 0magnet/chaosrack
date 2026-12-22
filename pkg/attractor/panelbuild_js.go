@@ -497,12 +497,10 @@ func rackUnmoved(mode string) bool {
 	return fastDOM().Call("rackSig").String() == lastRack.sig
 }
 
+// buildParamPanel rebuilds the parameter panel and lays the rack out once after
+// it, or leaves both to the caller that is collecting them (withDeferredLayout).
 func buildParamPanel(mode string) {
-	if owed.deferred {
-		owed.paramPanel = true
-		return
-	}
-	buildParamPanelNow(mode)
+	owed.withDeferredLayout(mode, func() { owed.paramPanel = true })
 }
 
 // buildParamPanelNow is the rebuild itself, with no collecting check. The one

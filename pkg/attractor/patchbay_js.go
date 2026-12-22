@@ -87,9 +87,11 @@ func recallLink(snapshot string, reset bool) {
 	}
 	// Apply the snapshot STRING directly — the mode-change dispatch above
 	// resyncs the permalink, so location.hash can't be the carrier here.
-	perma.applyStateFrom("#" + snapshot)
-	syncKnobs()
-	buildParamPanel(run.selectedMode)
+	owed.withDeferredLayout("", func() {
+		perma.applyStateFrom("#" + snapshot)
+		syncKnobs()
+		buildParamPanel(run.selectedMode)
+	})
 	perma.syncPermalinkNow() // canonicalize the URL to the recalled state
 	fitRecheckArm()          // the recalled values may draw a much bigger figure
 }

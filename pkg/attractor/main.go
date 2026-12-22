@@ -531,7 +531,14 @@ func installErrorNet() {
 	})
 }
 
-func onResetAll(this js.Value, args []js.Value) any {
+// onResetAll is the Reset All button. Nearly every control asks for the rack to
+// be laid out again as it goes back, so that is done once, after them all.
+func onResetAll(js.Value, []js.Value) any {
+	owed.withDeferredLayout("", resetAll)
+	return nil
+}
+
+func resetAll() {
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
@@ -690,8 +697,6 @@ func onResetAll(this js.Value, args []js.Value) any {
 	generateForMode(run.selectedMode)
 	view.updateViewMatrix()
 	view.updateModelMatrix()
-
-	return nil
 }
 
 // startBackgroundTasks wires the input bindings that are not any one
