@@ -4,22 +4,22 @@ go 1.27.1
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261220110047-4bb8ceed0f8a
+	github.com/0magnet/audioprism-go v0.0.1-0.20261222125355-bf667350e208
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
-	github.com/0magnet/desk v0.0.3-0.20261221132457-a584ef8a99e4
-	github.com/0magnet/desk/panes v0.0.1-0.20261221131939-008a494c2359
+	github.com/0magnet/desk v0.0.3-0.20261222130120-6d68531080e2
+	github.com/0magnet/desk/panes v0.0.1-0.20261222125646-b2c5589619b1
 	github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261221131941-a1fdfd783800
-	github.com/0magnet/progterm v0.0.0-20261221132414-7c0c003c474a
+	github.com/0magnet/pisano v0.0.0-20261222125052-ec468c70a23f
+	github.com/0magnet/progterm v0.0.0-20261222130153-fa79a48030eb
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261221132710-8201dfd9444d
-	github.com/0magnet/websh v0.0.1-0.20261221131710-d912aa53ccca
-	github.com/0magnet/winbox-go v0.0.1-0.20261221131509-2b2d039446c3
-	github.com/0magnet/winbox-go/gio v0.0.0-20261221131509-2b2d039446c3
-	github.com/0magnet/xterm-go v0.0.1-0.20261204230106-4893855c23a6
+	github.com/0magnet/tuiwasm v0.0.0-20261222130430-bce7f38945a8
+	github.com/0magnet/websh v0.0.1-0.20261222125439-3aa065b74dd6
+	github.com/0magnet/winbox-go v0.0.1-0.20261222125218-464c8dbe061c
+	github.com/0magnet/winbox-go/gio v0.0.0-20261222125218-464c8dbe061c
+	github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
 	github.com/creack/pty v1.1.24
 	github.com/dop251/goja v0.0.0-20261220122146-9812e7653544
 	github.com/gdamore/tcell/v2 v2.13.10
@@ -52,7 +52,7 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261221132509-503040757303 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261222125113-7023680a78a5 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
@@ -64,7 +64,7 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/lipgloss v1.1.1 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261216112014-4a8c41abade1 // indirect
-	github.com/charmbracelet/x/ansi v0.12.1 // indirect
+	github.com/charmbracelet/x/ansi v0.12.2 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/exp/slice v0.1.0 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
@@ -74,7 +74,7 @@ require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
 	github.com/coder/websocket v1.8.17 // indirect
-	github.com/dlclark/regexp2/v2 v2.15.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.15.1 // indirect
 	github.com/dunglas/httpsfv v1.1.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
@@ -101,10 +101,10 @@ require (
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect
-	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
+	github.com/lucasb-eyer/go-colorful v1.5.0 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
-	github.com/mattn/go-runewidth v0.0.33 // indirect
+	github.com/mattn/go-runewidth v0.0.34 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
@@ -124,7 +124,7 @@ require (
 	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
-	golang.org/x/exp/shiny v0.0.0-20261218190411-d2ce13eaf1d9 // indirect
+	golang.org/x/exp/shiny v0.0.0-20261221221335-b60be12c2001 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
