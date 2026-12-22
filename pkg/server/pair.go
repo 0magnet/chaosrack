@@ -390,7 +390,7 @@ func printPairLinks() {
 	pairs.mu.Lock()
 	n := len(pairs.keys)
 	pairs.mu.Unlock()
-	fmt.Printf("chaosrack:   %d browser(s) paired; %s lists them (delete a line to unpair).\n",
+	fmt.Printf("chaosrack:   %d browser(s) paired; %s lists them (delete a line and restart to unpair).\n",
 		n, filepath.Join(pairs.dir, pairedFile))
 	if boundToLoopback() {
 		fmt.Printf("chaosrack:   Its browser asks once to let %s reach this device: allow it.\n\n", pairPage)

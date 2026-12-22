@@ -4,9 +4,10 @@
 // (docs/mcp.md). It is built on the official Go SDK,
 // github.com/modelcontextprotocol/go-sdk.
 //
-// No tool takes a path. The only files a tool writes are the Record
-// module's takes, in the directory the rack was given (rackhost.SaveDirSet),
-// audio_capture's WAV files (CapturesDir) and scene_write's scenes.
+// The one path a tool takes is midi_play's, a file it reads. The only files
+// a tool writes are the Record module's takes, in the directory the rack was
+// given (rackhost.SaveDirSet), audio_capture's WAV files (CapturesDir) and
+// scene_write's scenes.
 package rackmcp
 
 import (

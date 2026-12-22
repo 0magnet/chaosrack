@@ -114,3 +114,14 @@ func TestScenesAreWrittenListedAndRun(t *testing.T) {
 		t.Errorf("the page was asked %q", page.played)
 	}
 }
+
+// With nowhere to keep scenes, the tools name the flag every command that
+// serves MCP has.
+func TestScenesWithNoDirectoryNameTheFlag(t *testing.T) {
+	was := ScenesDir
+	t.Cleanup(func() { ScenesDir = was })
+	ScenesDir = ""
+	if _, err := sceneDir("orbit"); err == nil || !strings.Contains(err.Error(), "--scenes DIR") {
+		t.Errorf("the error is %v", err)
+	}
+}

@@ -18,7 +18,7 @@ import (
 
 // ScenesDir is where scene_write keeps scenes, each in a directory of its
 // name: the scenes directory inside --recordings. Empty, the scene tools
-// say to give --recordings.
+// say to give --scenes.
 var ScenesDir string
 
 // SceneHost reads and plays scenes for the tools: pkg/server's, which runs
@@ -63,10 +63,14 @@ type SceneWritten struct {
 	WasmBytes   int                  `json:"wasm_bytes,omitempty"`
 }
 
+// errScenesNowhere names --scenes, which every command that serves MCP has;
+// chaosrack serve has no --recordings.
+var errScenesNowhere = errors.New("there is no directory to keep scenes in: start chaosrack with --scenes DIR")
+
 // sceneDir is where scene name is kept.
 func sceneDir(name string) (string, error) {
 	if ScenesDir == "" {
-		return "", errors.New("scenes are kept in the scenes directory inside --recordings: start the rack with --recordings DIR")
+		return "", errScenesNowhere
 	}
 	if err := scenebuild.NameCheck(name); err != nil {
 		return "", err
@@ -173,7 +177,7 @@ type SceneList struct {
 func (p player) sceneList(ctx context.Context, _ *mcp.CallToolRequest, _ None) (*mcp.CallToolResult, SceneList, error) {
 	out := SceneList{Scenes: []SceneKept{}}
 	if ScenesDir == "" {
-		return nil, out, errors.New("scenes are kept in the scenes directory inside --recordings: start the rack with --recordings DIR")
+		return nil, out, errScenesNowhere
 	}
 	ents, err := os.ReadDir(ScenesDir)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {

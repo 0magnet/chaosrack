@@ -6,7 +6,8 @@
 control surface (TouchOSC, Open Stage Control), a sequencer or a script can
 turn its knobs, flip its switches and change the model, and follow what it
 hears and sees. It is off unless asked for, and works wherever the native
-rack runs: `chaosrack gio start`, `chaosrack tui` and the X11 window.
+rack runs: `chaosrack gio start`, `chaosrack tui`, `chaosrack mcp` and the
+X11 window.
 
     chaosrack gio start --osc 9000
     chaosrack gio start --osc 0.0.0.0:9000 --osc-out 192.168.1.20:9001

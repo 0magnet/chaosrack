@@ -61,6 +61,7 @@ have, the browser is started again the same way.
 | `--browser` | the Chromium-family browser to run; `$CHROME`, then Brave, Chromium or Chrome |
 | `--twitch-chat` | read this channel's chat (below) |
 | `--chat-config` | let chat move controls, as this file allows (below) |
+| `--chat-server` | another chat server, IRC over a WebSocket, for a rehearsal against one of your own |
 
 The video is H.264 High with a keyframe every 2 s at a constant bitrate,
 and the sound AAC at 160 kbit/s, 48 kHz, as Twitch's broadcasting

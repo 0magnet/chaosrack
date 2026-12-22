@@ -289,14 +289,17 @@ them.
 Nothing is served unless asked for. `chaosrack mcp` talks only to the
 program that started it. `--mcp` listens on loopback only: an address that
 is not loopback is refused, and the SDK's DNS rebinding protection refuses
-a request whose Host is not local. No tool takes a path. The only files the
+a request whose Host is not local. The only path a tool takes is
+`midi_play`'s, a file it reads. The only files the
 tools write are takes, in `--recordings` (the working directory unless
 given), `audio_capture`'s WAV files, in `--recordings` when it is given, and
 scenes written by `scene_write`, under the scenes directory; the
 rack's own PERSIST exports go there too. Building a scene runs the Go
 toolchain on the source the agent wrote, offline. Anything else that
-can reach the HTTP port can play the rack. Playing a tab, the tools write
-nothing on this machine, and `chaosrack mcp --page` reaches the server's
+can reach the HTTP port can play the rack. Playing a tab, the takes and
+exports are the browser's, so the tools write only scenes, where `--scenes`
+is given, and `audio_capture`'s files, where `chaosrack mcp --page` has
+`--recordings`. `chaosrack mcp --page` reaches the server's
 rack link as the panel does, from this machine only unless the server was
 started with `--rack-link-remote`.
 

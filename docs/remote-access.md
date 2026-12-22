@@ -54,7 +54,8 @@ with a signature in the CONNECT request, inside QUIC's TLS 1.3, pinned to the
 certificate by hash: encrypted end to end, to a key only the server holds.
 
 - The server keeps the paired **public** keys, in full, in
-  `~/.config/chaosrack/paired-tabs`; delete a line to unpair. It keeps its
+  `~/.config/chaosrack/paired-tabs`, read when it starts: delete a line and
+  restart the server to unpair. It keeps its
   certificate there too, so a paired browser comes back after a restart, and
   hands out the next one a week before the current one ends.
 - The audio and the rack link reconnect by themselves when the server
