@@ -425,6 +425,52 @@ lines — how many planes cut the surface along each of the three axes. Each lin
 cut — what bounds the surface, for all of them but the tanglecube run on forever.
 cube and ball leave it open at the edge. solid block and solid ball close it there, so that it is the outside of a solid, the side where the polynomial is negative.
 
+### Pitch Spiral source
+
+<!-- key: p.pitchspiral-chan -->
+source — which signal is wound on the spiral: the mix, either side alone, or the mid or side of the pair.
+
+### Pitch Spiral top
+
+<!-- key: p.pitchspiral-top -->
+top — the level, in dBFS, of a spike at its full length. Turn it down for a quiet source; RNGE counts down from here.
+
+### Pitch Spiral range
+
+<!-- key: p.pitchspiral-range -->
+range — how many dB under TOP a spike has shrunk to nothing. Small shows only the notes played, large brings up their overtones and the room.
+
+### Pitch Spiral averaging
+
+<!-- key: p.pitchspiral-avg -->
+averaging — how slowly the spikes follow the sound: 0 is at once, and they always rise quicker than they fall. LINK joins the averaged notes, so more of it steadies the figure too.
+
+### Pitch Spiral link
+
+<!-- key: p.pitchspiral-link -->
+link — how many of the loudest notes are joined into a figure, 0 for none. Only a note with a spike is joined, so TOP and RNGE decide what there is to join, and one within 24 dB of the loudest.
+
+### Pitch Spiral rise
+
+<!-- key: p.pitchspiral-rise -->
+rise — the height of a turn. At 0 the octaves lie on one circle, which shows the chord without its register.
+
+### Takens dimension
+
+<!-- key: p.takens-dim -->
+dimension — how many delays the vector has: 3 is s(t), s(t−τ), s(t−2τ), and 4 and 5 go on back by another τ each. The drawing has three axes, so with more than 3 the rest are seen by AXES, which picks the three drawn, or by TURN, which rotates the others through them. On its own it changes nothing you can see.
+MEAS, beside τ, says how many the signal needs.
+
+### Takens axes
+
+<!-- key: p.takens-axes -->
+axes — which three delays are drawn, by how many τ back each is: 0 1 2 is the usual figure. Naming a delay past DIM raises the vector to hold it.
+
+### Takens turn
+
+<!-- key: p.takens-turn -->
+turn — how fast the delay vector rotates through the axes that are not drawn, in degrees a second. Crossings that are only the shadow of a figure needing 4 or 5 dimensions come apart as it goes. Does nothing while DIM is 3, there being no axis left over. At 0 the vector is back on AXES.
+
 ### modulus
 
 <!-- key: p.turtle-mod -->
@@ -812,6 +858,15 @@ axes — LR plots left against right; MS turns the display 45° into mid and sid
 
 <!-- key: p.spect-scale -->
 scale — the magnitude scale: logarithmic, in dB, or linear. MIN and MAX are read in the same scale.
+
+### axis
+
+<!-- key: p.spect-axis -->
+axis — what height is on the spectrogram. HERTZ is the transform's own bins, evenly spaced in frequency. NOTES is a constant-Q spectrum from C1 to B8, every semitone the same height with a dash at each C, so an octave is always the same step and a chord the same shape in any register.
+On NOTES the resolution is the note's and not DFT's: DFT and OVLP only set how fast it scrolls, and WFN does nothing. MIN, MAX and SCALE read as they do on HERTZ. The bottom octave answers slowest, its notes needing half a second to tell apart.
+
+- <!-- key: p.spect-axis=0 --> HERTZ — evenly spaced in frequency, the transform's bins
+- <!-- key: p.spect-axis=1 --> NOTES — evenly spaced in pitch, three rows a semitone
 
 ### axis
 

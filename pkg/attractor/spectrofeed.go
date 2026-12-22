@@ -4,6 +4,7 @@ import (
 	"image/color"
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/spectcol"
 
@@ -31,6 +32,10 @@ type SpectroControls struct {
 
 	// chanF is the knob, an index into spectChanNames.
 	chanF float32
+	// axisF is the knob, an index into spectAxisNames.
+	axisF float32
+	// notes is what axisF was at the last Apply.
+	notes bool
 }
 
 // NewSpectroControls are the spectrogram's knobs at the page's defaults.
@@ -39,7 +44,7 @@ func NewSpectroControls() *SpectroControls {
 }
 
 // SpectroKnobs are the spectrogram's knobs, by the page's ids.
-var SpectroKnobs = []string{"spect-dft", "spect-ovl", "spect-win", "spect-chan", "spect-scale", "spect-min", "spect-max"}
+var SpectroKnobs = []string{"spect-dft", "spect-ovl", "spect-win", "spect-chan", "spect-scale", "spect-min", "spect-max", "spect-axis"}
 
 func (s *SpectroControls) field(id string) *float32 {
 	switch id {
@@ -57,6 +62,8 @@ func (s *SpectroControls) field(id string) *float32 {
 		return &s.minF
 	case "spect-max":
 		return &s.maxF
+	case "spect-axis":
+		return &s.axisF
 	}
 	return nil
 }
@@ -94,6 +101,9 @@ var (
 // position shows the same picture.
 var spectChanNames = []string{"mix", "left", "right"}
 
+// spectAxisNames are what a column's height can be: hertz, or notes.
+var spectAxisNames = []string{"hertz", "notes"}
+
 // pick reads a knob as an index into a list, since a knob can be dragged past
 // either end of one by audio modulation or by a permalink written by hand.
 func pick(v float32, n int) int {
@@ -106,7 +116,7 @@ func pick(v float32, n int) int {
 
 // Apply copies the knobs into the shared audioprism-go settings, which is
 // where every renderer reads them from, and reports whether the transform
-// size changed: everything sized by it has to be built again.
+// size or the axis changed: everything sized by them has to be built again.
 //
 // Called every frame rather than on change. The knobs can move from the panel,
 // from a MIDI controller, from an audio modulator or from a permalink being
@@ -135,9 +145,26 @@ func (s *SpectroControls) Apply() (resized bool) {
 
 	if size := spectDFTSizes[pick(s.dftf, len(spectDFTSizes))]; size != sg.S.GetDFTSize() {
 		sg.S.SetDFTSize(size)
-		return true
+		resized = true
 	}
-	return false
+	if notes := s.Notes(); notes != s.notes {
+		s.notes = notes
+		resized = true
+	}
+	return resized
+}
+
+// Notes reports whether the AXIS knob has a column be notes, evenly spaced,
+// rather than hertz.
+func (s *SpectroControls) Notes() bool { return pick(s.axisF, len(spectAxisNames)) == 1 }
+
+// Rows is how many rows a column has: one a bin of the transform, or
+// noteRowsPer for each of the note analyzer's.
+func (s *SpectroControls) Rows() int {
+	if s.Notes() {
+		return acoustics.NoteBins * noteRowsPer
+	}
+	return spectcol.Rows(sg.S.GetDFTSize())
 }
 
 // Fold is l and r reduced to the channel the CHAN knob picks, as the page's
@@ -179,10 +206,6 @@ func SpectroPixel(m colormap.Map) func(mag float64) color.Color {
 	}
 }
 
-// SpectroRows is how many rows a column has at the current transform size:
-// one per bin.
-func SpectroRows() int { return spectcol.Rows(sg.S.GetDFTSize()) }
-
 const (
 	spectMaxQueue     = 120 // fast-forward the scroll if we fall this far behind
 	spectQueueCatchup = 60
@@ -213,6 +236,8 @@ type SpectroFeed struct {
 	queue   [][]byte
 	lastMs  float64
 	colFrac float64
+
+	notes noteColumns // the columns' source while AXIS is on notes
 }
 
 // Reset empties the feed for a transform of size samples.
@@ -222,6 +247,7 @@ func (f *SpectroFeed) Reset(size int) {
 	f.queue = f.queue[:0]
 	f.lastMs = 0
 	f.colFrac = 0
+	f.notes = noteColumns{}
 }
 
 // Room is how many more samples the feed takes before Step.
@@ -231,8 +257,10 @@ func (f *SpectroFeed) Room() int { return SpectroMaxAccum - len(f.accum) }
 func (f *SpectroFeed) Add(x []float32) { f.accum = append(f.accum, x...) }
 
 // Step turns every full hop taken in into a column rows high, colored by
-// pixel, and queues it.
-func (f *SpectroFeed) Step(rows int, pixel func(float64) color.Color) {
+// pixel, and queues it. With ctl's AXIS on notes the columns are of the note
+// analyzer, for a signal at sr.
+func (f *SpectroFeed) Step(ctl *SpectroControls, sr int, pixel func(float64) color.Color) {
+	rows, notes := ctl.Rows(), ctl.Notes()
 	size, step := len(f.overlap), sg.S.StepSize()
 	if step < 1 {
 		step = 1
@@ -242,6 +270,11 @@ func (f *SpectroFeed) Step(rows int, pixel func(float64) color.Color) {
 	}
 	consumed := 0
 	for len(f.accum)-consumed >= step {
+		if notes {
+			f.queue = append(f.queue, f.notes.column(f.accum[consumed:consumed+step], sr, pixel))
+			consumed += step
+			continue
+		}
 		// Slide the window by one hop: keep the size-step samples the next
 		// window shares with this one, append the step that follows them.
 		// Those two counts are equal only at 50% overlap, which is why they

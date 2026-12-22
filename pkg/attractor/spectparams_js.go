@@ -74,6 +74,7 @@ var spectParams = []paramDef{
 	{"spect-scale", "scale", &spectCtl.scaleF, 0, 0, float32(len(spectScaleNames) - 1), 1},
 	{"spect-min", "min", &spectCtl.minF, 0, -80, 80, 1},
 	{"spect-max", "max", &spectCtl.maxF, 45, -80, 80, 1},
+	{"spect-axis", "axis", &spectCtl.axisF, 0, 0, float32(len(spectAxisNames) - 1), 1},
 }
 
 // applySpectSettings applies the knobs (SpectroControls.Apply), and rebuilds

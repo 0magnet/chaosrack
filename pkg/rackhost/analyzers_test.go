@@ -370,3 +370,55 @@ func TestTheRacksSweepIsTheWaterfallsTrigger(t *testing.T) {
 		t.Errorf("the sweep in the rack's signal stood at %.3f then %.3f", a, b)
 	}
 }
+
+// The Pitch Spiral's loudest note is the tone, in the hue NOTE gives it, and
+// its octaves are straight above one another.
+func TestThePitchSpiralOfATone(t *testing.T) {
+	r, c := toneRack(t, "pitchspiral")
+	if s, m := r.value("gradient-source"), r.value("gradient-colors"); s != "15" || m != "4" {
+		t.Errorf("the rings came up at src %s map %s, want 15 4", s, m)
+	}
+	watch(t, r, c, 2)
+	r.mu.Lock()
+	fig, _ := r.spiralFigure()
+	r.mu.Unlock()
+	far, at := 0.0, 0
+	for i, p := range fig.Points {
+		if d := math.Hypot(p[0], p[2]); d > far {
+			far, at = d, i
+		}
+	}
+	l, _ := r.sound.window(sampleRate / 2)
+	hz, _ := pitch(l)
+	want := math.Mod(12*math.Log2(hz/440)+69, 12)
+	if off := math.Abs(math.Mod(float64(fig.Ages[at])*12-want+18, 12) - 6); far < 0.65 || off > 0.4 {
+		t.Errorf("the longest spike reaches %.2f, %.2f semitones from the tone's %.0f Hz", far, off, hz)
+	}
+}
+
+// AXIS on notes makes a picture of the note analyzer's own height, whose
+// brightest row is the tone's note.
+func TestTheSpectrogramOfNotes(t *testing.T) {
+	r, c := toneRack(t, "spectrogram")
+	set(t, r, "spect-axis", "1")
+	watch(t, r, c, 2)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	sp := &r.analyzers.spect
+	rows := sp.pic.Rect.Dy()
+	if rows != sp.ctl.Rows() || rows != 2*acoustics.NoteBins {
+		t.Fatalf("the picture is %d rows", rows)
+	}
+	x, best, at := (sp.col+spectroTexW-1)%spectroTexW, -1, 0
+	for y := range rows {
+		p := sp.pic.RGBAAt(x, rows-1-y)
+		if v := int(p.R) + int(p.G) + int(p.B); v > best {
+			best, at = v, y
+		}
+	}
+	l, _ := r.sound.window(sampleRate / 2)
+	hz, _ := pitch(l)
+	if got := acoustics.NoteHz(at / 2); got < hz/1.06 || got > hz*1.06 {
+		t.Errorf("the brightest row is %.0f Hz; the tone is %.0f Hz", got, hz)
+	}
+}

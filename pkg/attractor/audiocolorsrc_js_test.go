@@ -131,7 +131,7 @@ func TestSourceClassification(t *testing.T) {
 		}
 	}
 	for s := gradientSourceAudio; s <= gradientSourceMax; s++ {
-		if s == GradientSourceOff {
+		if s == GradientSourceOff || s == gradientSourceCamera {
 			continue
 		}
 		if !gradientSourceIsAudio(s) {

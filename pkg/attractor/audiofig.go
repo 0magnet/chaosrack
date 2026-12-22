@@ -63,6 +63,10 @@ type AudioOptions struct {
 	// Chan is the channel Takens and Polar embed, as their SRC knob: the
 	// mix, left, right, mid or side.
 	Chan float32
+	// Dim and Axes are Takens' DIM and AXES knobs, and Angle how far TURN has
+	// turned the vector, in radians. A zero Dim is 3.
+	Dim, Axes float32
+	Angle     float64
 	// PolarMap and PolarDrive are the Polar Embedding's radius map and its
 	// drive; a zero drive is 2.
 	PolarMap, PolarDrive float32
@@ -86,7 +90,16 @@ func AudioWindow(key string, o AudioOptions) int {
 	}
 	tau := takens.TauSamples(o.Tau, o.SampleRate)
 	n, stride := takens.Window(o.WindowMS, o.SampleRate, o.Budget, o.smooth())
-	return (n-1)*stride + 2*tau + 1
+	return (n-1)*stride + o.projection(key).Lags()*tau + 1
+}
+
+// projection is how the delay vector is drawn: the Polar Embedding always
+// has three delays.
+func (o AudioOptions) projection(key string) takens.Projection {
+	if key != "takens" {
+		return takens.Project(3, 0, 0)
+	}
+	return takens.Project(o.Dim, o.Axes, o.Angle)
 }
 
 func (o AudioOptions) withDefaults(key string) AudioOptions {
@@ -176,13 +189,31 @@ func AudioFigure(key string, l, r []float32, end int, o AudioOptions) (Figure, b
 	// sample returns axis c of window point k, clamped at the ends as the
 	// page's at() is so the spline's outer control points stay in range.
 	var sample func(c, k int) float32
+	proj := o.projection(key)
+	axes := [3]int{0, 1, 2} // the c each drawn axis is read at
 	switch key {
 	case "takens", "polar":
 		ch := tapChanSel(o.Chan)
 		sample = func(c, k int) float32 {
-			i := base + 2*tau + k*stride - c*tau
+			i := base + proj.Lags()*tau + k*stride - c*tau
 			return tapFold(ch, l[i], r[i])
 		}
+		if !proj.Turned() {
+			axes = proj.Drawn
+			break
+		}
+		// Mixed before the spline, as the page does: it is linear, so the
+		// figure is the same and each delay is read once a point.
+		delayed, mix := sample, proj.Matrix()
+		points := make([][3]float32, n)
+		for k := range points {
+			var delays [takens.DimMax]float32
+			for lag := range proj.Dim {
+				delays[lag] = delayed(lag, k)
+			}
+			points[k] = proj.Point(&mix, &delays)
+		}
+		sample = func(c, k int) float32 { return points[k][c] }
 	case "xy":
 		// The scope's two deflection axes, flat in z, on left and right or
 		// on mid and side.
@@ -220,9 +251,9 @@ func AudioFigure(key string, l, r []float32, end int, o AudioOptions) (Figure, b
 		i := m / sm
 		f := float32(m%sm) / float32(sm)
 		var v [3]float32
-		for c := range 3 {
+		for axis, c := range axes {
 			p0, p1, p2, p3 := at(c, i-1), at(c, i), at(c, i+1), at(c, i+2)
-			v[c] = 0.5 * (2*p1 + (-p0+p2)*f +
+			v[axis] = 0.5 * (2*p1 + (-p0+p2)*f +
 				(2*p0-5*p1+4*p2-p3)*f*f +
 				(-p0+3*p1-3*p2+p3)*f*f*f)
 		}

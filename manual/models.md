@@ -784,6 +784,17 @@ Live is the one for music — a note is a ridge that rises at the front and trav
 RT60 is the room's reverberation time from the same impulse, by Schroeder backward integration as T20 between -5 and -25 dB: the one number the surface is far too shallow to show.
 Blank on the live surface and blank through a wire, neither of which has a decay to measure.
 
+### Pitch Spiral
+
+<!-- key: model.pitchspiral -->
+Pitch Spiral — the spectrum wound on a helix, one turn to the octave, after the figure M. W. Drobisch gave pitch in 1855 and R. N. Shepard's 1982 paper took up.
+Height is how high a note is and the way round is which note it is, C toward you, so every note stands straight above its own octave below. A spike is as long as its note is loud, and a note with its octaves is a column of spikes.
+The loudest notes are joined, LINK of them, so a chord is a figure with a corner for each note: a triad is a triangle, the same one in every key, only turned. A note that is just the overtone of a louder one is left out of it.
+
+The levels are a constant-Q spectrum from C1 to B8 with three readings a semitone, so the bottom turn is as finely divided as the top one.
+TOP is the level of a full-length spike and RNGE how far under it a spike has shrunk to nothing. AVG steadies them. RISE is the height of a turn: at 0 the octaves lie on one circle and only the note is left.
+It comes up colored by NOTE through the hue sweep, a hue for each of the twelve; the same setting gives Takens, Stereo and Polar the same colors.
+
 ### Rutt-Etra
 
 <!-- key: model.ruttetra -->

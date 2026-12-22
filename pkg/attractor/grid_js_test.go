@@ -7,6 +7,11 @@ import (
 	"testing"
 )
 
+// unswept are the parameters no sweep offers: an average and a turning go on
+// from the last frame, so a cell's value does not decide its picture, and
+// Takens's dim would move the positions old links hold for the colorings.
+var unswept = []string{"pitchspiral-avg", "takens-turn", "takens-dim"}
+
 // GridSweepParams is what the page's own tables give: every numeric
 // parameter of a model a numeric sweep is true of, in its table's order,
 // with the knob's label and range. A native rack reads the shared table, so
@@ -17,7 +22,7 @@ func TestGridSweepParamsAreThePagesParameters(t *testing.T) {
 		var want []GridParam
 		if sweepNumericOK(mode) {
 			for _, pd := range attractorParams[mode] {
-				if len(paramLabels[pd.ID]) > 0 || pd.Max <= pd.Min {
+				if len(paramLabels[pd.ID]) > 0 || pd.Max <= pd.Min || slices.Contains(unswept, pd.ID) {
 					continue
 				}
 				want = append(want, GridParam{pd.ID, pd.Label, pd.Min, pd.Max})

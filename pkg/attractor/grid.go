@@ -192,6 +192,12 @@ var GridSweepParams = map[string][]GridParam{
 		{"stereo-tpos", "tpos", 0, 1},
 		{"takens-smooth", "smth", 1, 16},
 	},
+	"pitchspiral": {
+		{"pitchspiral-top", "top", -60, 20},
+		{"pitchspiral-range", "rnge", 10, 100},
+		{"pitchspiral-link", "link", 0, 8},
+		{"pitchspiral-rise", "rise", 0, 0.5},
+	},
 	"waterfall": {
 		{"wfall-lines", "line", 4, 64},
 		{"wfall-step", "step", 1, 100},

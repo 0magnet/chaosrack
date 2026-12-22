@@ -102,12 +102,12 @@ func audioSignal() (l, r []float32, err error) {
 // isAudioInput reports whether a model is drawn from a signal: an embedding,
 // an analyzer plot, or the waterfall.
 func isAudioInput(key string) bool {
-	return attractor.IsAudioModel(key) || isPlotModel(key) || key == "waterfall"
+	return attractor.IsAudioModel(key) || isPlotModel(key) || key == "waterfall" || key == "pitchspiral"
 }
 
 // audioInputModels lists them in the order models prints them.
 func audioInputModels() []string {
-	return append(append(append([]string{}, attractor.AudioModels...), plotModels...), "waterfall")
+	return append(append(append([]string{}, attractor.AudioModels...), plotModels...), "waterfall", "pitchspiral")
 }
 
 // renderAudio draws a model from a signal: a still of the whole recording, or
@@ -120,8 +120,12 @@ func renderAudio(cmd *cobra.Command) error {
 	if rms(l, r) < 1e-4 {
 		errln("chaosrack: the signal is silent (is anything playing?)")
 	}
-	if renderModel == "waterfall" {
-		fig, err := waterfallFigure(l, r)
+	if renderModel == "waterfall" || renderModel == "pitchspiral" {
+		of := waterfallFigure
+		if renderModel == "pitchspiral" {
+			of = pitchSpiralFigure
+		}
+		fig, err := of(l, r)
 		if err != nil {
 			return err
 		}
@@ -132,10 +136,10 @@ func renderAudio(cmd *cobra.Command) error {
 			return writeFigureAnimation(renderOut, fig)
 		}
 		if renderOut == "" {
-			return fmt.Errorf("waterfall needs -o")
+			return fmt.Errorf("%s needs -o", renderModel)
 		}
 		if strings.EqualFold(filepath.Ext(renderOut), ".gif") {
-			return fmt.Errorf("the waterfall is one surface, so a .gif of it needs --frames, and --turn to rotate it")
+			return fmt.Errorf("the %s is one figure, so a .gif of it needs --frames, and --turn to rotate it", renderModel)
 		}
 		return writeFigure(renderOut, fig)
 	}

@@ -190,6 +190,13 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		r.dwell.u8 = js.Global().Get("Uint8Array").New(n * 4)
 		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, n)
 	}
+	if r.dwell.even {
+		for i := range r.dwell.buf {
+			r.dwell.buf[i] = 1
+		}
+		r.sendDwell()
+		return
+	}
 	// mean step distance (squared math avoided: one sqrt per point)
 	var total float32
 	for i := 1; i < n; i++ {
@@ -215,6 +222,11 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		}
 		r.dwell.buf[i] = w
 	}
+	r.sendDwell()
+}
+
+// sendDwell puts the dwell on the GPU.
+func (r *renderer) sendDwell() {
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.dwell.gl)
 	js.CopyBytesToJS(r.dwell.u8, glctx.Bytes(r.dwell.buf))
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, r.dwell.f32, glctx.Types.DynamicDraw)

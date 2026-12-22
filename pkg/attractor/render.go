@@ -927,7 +927,11 @@ func setTraceUniforms(advance bool) {
 			style.gradientPhase--
 		}
 	}
-	gpu.u.gradientPhase.set1f(float32(style.gradientPhase))
+	phase := style.gradientPhase
+	if style.gradientSource == gradientSourceNote {
+		phase = 0 // wherever the drift had stopped, C is the same hue
+	}
+	gpu.u.gradientPhase.set1f(float32(phase))
 	if style.gradientReverse {
 		gpu.u.gradientReverse.set1i(1)
 	} else {

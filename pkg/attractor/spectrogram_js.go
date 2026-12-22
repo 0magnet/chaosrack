@@ -27,7 +27,8 @@ import (
 // Fixed texture size, independent of canvas: width = time columns, height =
 // frequency bins.
 //
-// Height is one row per bin — spectcol.Rows(DFTSize) — which makes the bin→row
+// Height is one row per bin — spectcol.Rows(DFTSize) — which (while AXIS is
+// on hertz; on notes it is the note analyzer's, SpectroControls.Rows) makes the bin→row
 // mapping exactly 1:1 at any sample rate, so we keep the full FFT resolution
 // with no resampling. audioprism's own core UI carries 1024 rows for the same
 // 512 bins — its map works out to bin = y/2, so every bin is stored twice —
@@ -119,7 +120,7 @@ func (s *spectrogram) resizeSpectrogram() {
 	if s.texture.Truthy() {
 		glctx.GL.Call("deleteTexture", s.texture)
 	}
-	s.texH = spectcol.Rows(sg.S.GetDFTSize())
+	s.texH = spectCtl.Rows()
 	s.initSpectrogram()
 }
 
@@ -194,7 +195,7 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 		// hand meant the spectrogram and the trace beside it could disagree
 		// about what a value looks like — which is the one thing sharing the
 		// library's tables was for.
-		s.feed.Step(s.texH, spectrogramPixel)
+		s.feed.Step(&spectCtl, src.SampleRate(), spectrogramPixel)
 	}
 	s.flushSpectColumns(nowMs)
 }

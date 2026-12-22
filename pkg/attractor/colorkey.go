@@ -3,7 +3,10 @@ package attractor
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/takens"
 )
 
 // The color key: what the colors on the trace MEAN, said beside them.
@@ -20,8 +23,8 @@ import (
 // and top. An empty label is an end with nothing worth saying.
 type colorKey struct{ Title, Lo, Mid, Hi string }
 
-// colorKeyFor is the key for source src on model (axes is the Stereo
-// Embedding's AXES position), reading the live range from a. False when
+// colorKeyFor is the key for source src on model (axes is the Stereo or
+// Takens Embedding's AXES position, -1 for a Takens that is turning), reading the live range from a. False when
 // there is nothing to key: the source is OFF.
 func colorKeyFor(src int, model string, axes int, a *AudioColor) (colorKey, bool) {
 	switch src {
@@ -49,6 +52,8 @@ func colorKeyFor(src int, model string, axes int, a *AudioColor) (colorKey, bool
 		k.Lo, k.Mid, k.Hi = minus(fmt.Sprintf("%.0f dB", dbFloor)), minus(fmt.Sprintf("%.0f", dbFloor/2)), "0 dB"
 	case gradientSourcePitch:
 		k.Lo, k.Mid, k.Hi = "A", "D♯", "A"
+	case gradientSourceNote:
+		k.Lo, k.Mid, k.Hi = "C", "F♯", "C"
 	case gradientSourceAudio:
 		k.Lo, k.Hi = "darker", "brighter"
 		if a.ranged && a.sr > 0 {
@@ -90,6 +95,8 @@ func sourceTitle(src int) string {
 		return "spectral flux"
 	case gradientSourcePitch:
 		return "pitch class"
+	case gradientSourceNote:
+		return "note"
 	}
 	return "color"
 }
@@ -101,8 +108,15 @@ func axisName(model string, axes, axis int) string {
 	letter := [3]string{"X", "Y", "Z"}[axis]
 	var names [3]string
 	switch model {
-	case "takens", "polar":
-		names = [3]string{"s(t)", "s(t−τ)", "s(t−2τ)"}
+	case "takens":
+		if axes < 0 { // each axis is a sum of all of them
+			return letter
+		}
+		for i, lag := range takens.Axes[min(axes, len(takens.Axes)-1)] {
+			names[i] = delayName(lag)
+		}
+	case "polar":
+		names = [3]string{delayName(0), delayName(1), delayName(2)}
 	case "stereo":
 		names = [4][3]string{
 			{"L", "R", "L(t−τ)"},
@@ -117,6 +131,17 @@ func axisName(model string, axes, axis int) string {
 		return "time"
 	}
 	return letter + " · " + names[axis]
+}
+
+// delayName is the signal lag delays back.
+func delayName(lag int) string {
+	switch lag {
+	case 0:
+		return "s(t)"
+	case 1:
+		return "s(t−τ)"
+	}
+	return "s(t−" + strconv.Itoa(lag) + "τ)"
 }
 
 // fmtHz is a frequency as a key labels it.

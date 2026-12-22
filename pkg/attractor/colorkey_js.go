@@ -55,7 +55,13 @@ func (k *colorKeyView) tick() {
 		k.sw = dom.Doc.Call("getElementById", "color-key-sw")
 	}
 	co := pageTraceColoring()
-	key, ok := colorKeyFor(style.gradientSource, run.selectedMode, int(stereo.axesF+0.5), &acolor.AudioColor)
+	axes := int(stereo.axesF + 0.5)
+	if run.selectedMode == "takens" {
+		if axes = int(emb.axesF + 0.5); emb.proj.Turned() {
+			axes = -1
+		}
+	}
+	key, ok := colorKeyFor(style.gradientSource, run.selectedMode, axes, &acolor.AudioColor)
 	if !ok || !keyApplies(run.selectedMode) || !k.sw.Truthy() || !k.sw.Get("checked").Bool() || co.cols == 1 {
 		k.hide()
 		return

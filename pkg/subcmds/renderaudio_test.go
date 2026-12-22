@@ -74,7 +74,7 @@ func TestAudioModelsWrite(t *testing.T) {
 		for _, ext := range []string{".png", ".gif"} {
 			renderModel, renderOut = m, filepath.Join(dir, m+ext)
 			renderFrames = 0
-			if m == "waterfall" && ext == ".gif" {
+			if (m == "waterfall" || m == "pitchspiral") && ext == ".gif" {
 				renderFrames = 3 // one surface: only a turning camera animates it
 			}
 			if err := renderAudio(cmd); err != nil {

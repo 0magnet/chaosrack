@@ -82,6 +82,14 @@ type takensMode struct {
 	// it reconstructs a different manifold from the same recording.
 	chanF float32
 
+	// dimF, axesF and turnF are DIM, AXES and TURN: how many delays there
+	// are, which three of them are drawn, and how fast the whole vector turns
+	// through the ones that are not. proj is what they made this frame.
+	dimF, axesF, turnF float32
+	turning            takens.Turning
+	proj               takens.Projection
+	points             [][3]float32 // the window's source points, on the drawn axes
+
 	// fitGain is the GAIN the camera was fitted at, AudioGainFit, or 0 for
 	// "not fitted since audio arrived". The fit is to the bound at
 	// AudioGainFit, never at GAIN: fitted to GAIN, a turn of GAIN moved the
@@ -97,6 +105,8 @@ var emb = takensMode{
 	tau:    takens.TauDef,
 	gain:   10,
 	win:    85,
+	dimF:   3,
+	proj:   takens.Project(3, 0, 0),
 	cursor: tapUnjoined,
 }
 
@@ -108,6 +118,9 @@ func init() {
 		{"takens-win", "win", &emb.win, 85, 5, 500, 5},
 		{"takens-gain", "gain", &emb.gain, 10, 0.5, 50, 0.5},
 		{"takens-smooth", "smth", &takensSmoothF, 4, 1, 16, 1},
+		{"takens-dim", "dim", &emb.dimF, 3, 3, takens.DimMax, 1},
+		{"takens-axes", "axes", &emb.axesF, 0, 0, float32(len(takens.Axes) - 1), 1},
+		{"takens-turn", "turn", &emb.turnF, 0, -90, 90, 1},
 	}
 }
 
@@ -134,7 +147,9 @@ func (t *takensMode) generateTakens() {
 	}
 	tau := takens.TauSamples(t.tau, sr)
 	n, stride := takensWindow(t.win, sr, sim.steps)
-	span := (n-1)*stride + 2*tau
+	t.proj = takens.Project(t.dimF, t.axesF, t.turning.Step(t.turnF, frameNowMs))
+	reach := t.proj.Lags() * tau // how far back the oldest delay is
+	span := (n-1)*stride + reach
 	if need := span + 1; len(t.ring) < need {
 		t.ring = make([]float32, need+need/2)
 		t.w = 0
@@ -180,16 +195,31 @@ func (t *takensMode) generateTakens() {
 	base := t.w - 1 - span // oldest sample the window needs
 	g := t.gain
 
-	// at reads source point k at delay offset off, clamping k to the window so
-	// the spline's outer control points at either end are defined.
-	at := func(k, off int) float32 {
-		if k < 0 {
-			k = 0
-		} else if k > n-1 {
-			k = n - 1
-		}
-		return t.ring[(base+2*tau+k*stride+off)%rn]
+	// The source points are brought down to three axes before the spline,
+	// which is linear, so the figure is the same and a turned vector's extra
+	// delays are read once a point and not once a vertex.
+	if len(t.points) < n {
+		t.points = make([][3]float32, n)
 	}
+	points := t.points[:n]
+	turned, mix := t.proj.Turned(), t.proj.Matrix()
+	var delays [takens.DimMax]float32
+	for k := range points {
+		newest := base + reach + k*stride
+		if turned {
+			for lag := range t.proj.Dim {
+				delays[lag] = t.ring[(newest-lag*tau)%rn]
+			}
+			points[k] = t.proj.Point(&mix, &delays)
+			continue
+		}
+		for c, lag := range t.proj.Drawn {
+			points[k][c] = t.ring[(newest-lag*tau)%rn]
+		}
+	}
+	// at is source point k, clamped to the window so the spline's outer
+	// control points at either end are defined.
+	at := func(k int) *[3]float32 { return &points[min(max(k, 0), n-1)] }
 	invN := float32(1) / float32(nv-1)
 	vertices := sim.vertBuf[:nv*4]
 	sm := takensSmooth()
@@ -197,8 +227,9 @@ func (t *takensMode) generateTakens() {
 		i := m / sm
 		f := float32(m%sm) / float32(sm)
 		j := m * 4
-		for c, off := range [3]int{0, -tau, -2 * tau} {
-			p0, p1, p2, p3 := at(i-1, off), at(i, off), at(i+1, off), at(i+2, off)
+		q0, q1, q2, q3 := at(i-1), at(i), at(i+1), at(i+2)
+		for c := range 3 {
+			p0, p1, p2, p3 := q0[c], q1[c], q2[c], q3[c]
 			// Catmull-Rom through p1..p2.
 			vertices[j+c] = 0.5 * (2*p1 + (-p0+p2)*f +
 				(2*p0-5*p1+4*p2-p3)*f*f +

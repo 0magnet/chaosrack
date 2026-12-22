@@ -392,6 +392,16 @@ func plotRecurrence(x []float32) (*image.RGBA, error) {
 	return c.img, nil
 }
 
+// pitchSpiralFigure is the Pitch Spiral at the page's defaults, as it stands
+// at the end of the signal.
+func pitchSpiralFigure(l, r []float32) (attractor.Figure, error) {
+	p := attractor.NewPitchSpiral()
+	p.Push(p.Fold(l, r), renderSampleRate)
+	p.Set("pitchspiral-avg", 0) // one look, so there is nothing to average
+	p.Advance(1)
+	return p.Figure(), nil
+}
+
 // ── waterfall ────────────────────────────────────────────────────────────
 
 const (

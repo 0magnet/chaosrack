@@ -282,6 +282,9 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	case "takens", "polar":
 		if key == "takens" {
 			r.measureTau()
+			o.Dim = float32(r.number("takens-dim"))
+			o.Axes = float32(r.number("takens-axes"))
+			o.Angle = r.turning.Step(float32(r.number("takens-turn")), float64(r.sound.now().UnixNano())/1e6)
 		}
 		o.Tau = float32(r.number("takens-tau"))
 		o.Chan = float32(r.number(key + "-chan"))

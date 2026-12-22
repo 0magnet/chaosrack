@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/implicit"
 	"github.com/0magnet/chaosrack/pkg/sacred"
+	"github.com/0magnet/chaosrack/pkg/takens"
 )
 
 // ── Parameter definitions with slider ranges ─────────────────────────────────
@@ -44,6 +45,7 @@ var paramLabels = map[string][]string{
 	"spect-win":         spectWinNames,
 	"spect-chan":        spectChanNames,
 	"spect-scale":       spectScaleNames,
+	"spect-axis":        spectAxisNames,
 	"polyhedron-op":     polyOpNames(),
 	"chestahedron-form": chester.FormNames,
 	"sacred-form":       sacred.FormNames,
@@ -98,9 +100,11 @@ var paramLabels = map[string][]string{
 	// Defined next to the fold they index (audiotap_js.go) for the same reason
 	// the two above are: a name that disagreed with the fold would put a dial
 	// position on a signal it does not read.
-	"takens-chan": tapChanNames,
-	"polar-chan":  tapChanNames,
-	"rta-chan":    tapChanNames,
+	"takens-chan":      tapChanNames,
+	"polar-chan":       tapChanNames,
+	"takens-axes":      takens.AxesNames,
+	"rta-chan":         tapChanNames,
+	"pitchspiral-chan": tapChanNames,
 	// The RTA's band width, next to the fractions it indexes.
 	"rta-frac": acoustics.RTAFractionNames,
 	"xf-frac":  acoustics.RTAFractionNames,
@@ -134,34 +138,36 @@ var paramRingLabels = map[string][]string{
 	"turtle-view":  {"free", "end", "back", "acrs", "up"},
 	"turtle-turn":  TurtleTurns,
 	// Transform sizes abbreviated past 512, where the digits stop fitting.
-	"spect-dft":      {"64", "128", "256", "512", "1k", "2k", "4k", "8k"},
-	"spect-win":      {"hann", "hamm", "bart", "rect"},
-	"spect-scale":    {"log", "lin"},
-	"globe-par":      {"ring", "spir"},
-	"gyroid-form":    {"gyr", "P", "D", "neo", "iwp", "S", "lid"},
-	"gyroid-cut":     {"cube", "ball", "blok", "sbal"},
-	"algebraic-form": {"tang", "cleb", "cayl", "kumm", "brth"},
-	"algebraic-cut":  {"cube", "ball", "blok", "sbal"},
-	"globe-rev":      {"cw", "ccw"},
-	"stereo-axes":    stereoAxisRing,
-	"stereo-trig":    stereoTrigRing,
-	"stereo-tsrc":    trigSrcRing,
-	"stereo-tcpl":    trigCplRing,
-	"stereo-trun":    trigRunRing,
-	"stereo-grat":    gratRing,
-	"polar-map":      polarMapRing,
-	"xy-basis":       xyBasisRing,
-	"takens-chan":    tapChanRing,
-	"polar-chan":     tapChanRing,
-	"rta-chan":       tapChanRing,
-	"rta-frac":       acoustics.RTAFractionRing,
-	"xf-frac":        acoustics.RTAFractionRing,
-	"xf-show":        xfShowRing,
-	"xf-swap":        {"L", "R"},
-	"wfall-swap":     {"L", "R"},
-	"wfall-src":      {"dcay", "live"},
-	"wfall-chan":     tapChanRing,
-	"wfall-fft":      wfallFFTRing,
+	"spect-dft":        {"64", "128", "256", "512", "1k", "2k", "4k", "8k"},
+	"spect-win":        {"hann", "hamm", "bart", "rect"},
+	"spect-scale":      {"log", "lin"},
+	"spect-axis":       {"hz", "note"},
+	"globe-par":        {"ring", "spir"},
+	"gyroid-form":      {"gyr", "P", "D", "neo", "iwp", "S", "lid"},
+	"gyroid-cut":       {"cube", "ball", "blok", "sbal"},
+	"algebraic-form":   {"tang", "cleb", "cayl", "kumm", "brth"},
+	"algebraic-cut":    {"cube", "ball", "blok", "sbal"},
+	"globe-rev":        {"cw", "ccw"},
+	"stereo-axes":      stereoAxisRing,
+	"stereo-trig":      stereoTrigRing,
+	"stereo-tsrc":      trigSrcRing,
+	"stereo-tcpl":      trigCplRing,
+	"stereo-trun":      trigRunRing,
+	"stereo-grat":      gratRing,
+	"polar-map":        polarMapRing,
+	"xy-basis":         xyBasisRing,
+	"takens-chan":      tapChanRing,
+	"polar-chan":       tapChanRing,
+	"rta-chan":         tapChanRing,
+	"pitchspiral-chan": tapChanRing,
+	"rta-frac":         acoustics.RTAFractionRing,
+	"xf-frac":          acoustics.RTAFractionRing,
+	"xf-show":          xfShowRing,
+	"xf-swap":          {"L", "R"},
+	"wfall-swap":       {"L", "R"},
+	"wfall-src":        {"dcay", "live"},
+	"wfall-chan":       tapChanRing,
+	"wfall-fft":        wfallFFTRing,
 }
 
 // turtlePhysParams are the weight controls. They are not in attractorParams

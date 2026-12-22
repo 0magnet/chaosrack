@@ -195,10 +195,11 @@ func (u *uniformCached) set3f(a, b, c float32) {
 // soft-clamped, so the trail reads like a real CRT trace (slow arcs glow,
 // fast excursions ghost).
 type dwellAttr struct {
-	buf []float32
-	gl  js.Value // the GL buffer
-	u8  js.Value // the JS copy, as bytes and as floats
-	f32 js.Value
+	even bool // every vertex as bright, for lines that are no beam's path
+	buf  []float32
+	gl   js.Value // the GL buffer
+	u8   js.Value // the JS copy, as bytes and as floats
+	f32  js.Value
 }
 
 // gpu is the one main pipeline.

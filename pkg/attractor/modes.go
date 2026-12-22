@@ -156,6 +156,8 @@ var modeInfo = map[string]ModeInfo{
 	// camera, the drag-to-rotate and the gradient. It is the one analyzer here
 	// that could not be a flat panel.
 	"waterfall": {"Waterfall — Spectral Decay", ClassParametric, false},
+	// The spectrum on a helix, an octave to the turn (pitchspiral.go).
+	"pitchspiral": {"Pitch Spiral", ClassAudio, false},
 	// A terminal is not audio and not a dynamical system; it is a live picture
 	// on a plane, which is what ClassGeometry already covers for the modes that
 	// are a surface rather than a trajectory.
@@ -284,7 +286,7 @@ var modeGroups = []struct {
 	// row's bank showed blanks for it, and its bay played a model none of
 	// whose knobs were in front of it.
 	{"Embeddings", []string{"takens", "stereo", "polar"}},
-	{"Audio", []string{"spectrogram", "fvf", "recurrence", "rta", "xfer", "waterfall", "shader"}},
+	{"Audio", []string{"spectrogram", "fvf", "recurrence", "rta", "xfer", "waterfall", "pitchspiral", "shader"}},
 	// What the camera shows (docs/camera.md).
 	{"Video", []string{"ruttetra"}},
 }

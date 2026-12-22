@@ -30,6 +30,7 @@ type analyzers struct {
 	recPic *image.RGBA
 	spect  spectroView
 	wfall  waterfallView
+	spiral spiralView
 	morph  morphView
 	scope  scopeModels
 	bif    bifView
@@ -55,6 +56,7 @@ func newAnalyzers(c *chance) analyzers {
 		rec:      attractor.NewRecurrence(),
 		spect:    spectroView{ctl: attractor.NewSpectroControls()},
 		wfall:    waterfallView{w: attractor.NewWaterfall()},
+		spiral:   spiralView{p: attractor.NewPitchSpiral()},
 		morph:    morphView{run: attractor.NewSprottMorph(c.Float64)},
 		scope:    newScopeModels(),
 		sect:     sectView{sect: attractor.NewPoincareSection()},
@@ -76,15 +78,15 @@ func isTerminalModel(key string) bool {
 
 // listens reports whether model key is drawn from the rack's signal.
 func listens(key string) bool {
-	return attractor.IsAudioModel(key) || isAnalyzer(key) || key == "waterfall"
+	return attractor.IsAudioModel(key) || isAnalyzer(key) || key == "waterfall" || key == "pitchspiral"
 }
 
 // figureEachFrame reports whether model key is a figure made anew each
-// frame and framed to its full scale: an audio model and the waterfall's
-// surface, from the rack's signal, the Sprott Morph, from its run, and
+// frame and framed to its full scale: an audio model, the waterfall's
+// surface and the Pitch Spiral, from the rack's signal, the Sprott Morph, from its run, and
 // the Rutt-Etra model, from the camera.
 func figureEachFrame(key string) bool {
-	return attractor.IsAudioModel(key) || key == "waterfall" || key == "sprottmorph" || isScopeModel(key) || key == "bifurcation" || key == "poincare" || key == "lattice" || key == "ruttetra"
+	return attractor.IsAudioModel(key) || key == "waterfall" || key == "pitchspiral" || key == "sprottmorph" || isScopeModel(key) || key == "bifurcation" || key == "poincare" || key == "lattice" || key == "ruttetra"
 }
 
 // plotPass is lines drawn at one width.
@@ -215,6 +217,7 @@ type heard struct {
 // wide, while the rack is on. Called with r.mu held.
 func (r *Rack) hear(key string, on bool, w int) (h heard) {
 	defer r.showReadouts(key, float64(r.sound.now().UnixNano())/1e6)
+	r.color.model = key
 	r.color.w, r.color.l, r.color.r = nil, nil, nil // until a model draws a window of the signal
 	if (key != "termanim" && r.value("bg-visual") != "termanim") || !on {
 		r.anim.close() // a demo runs only while it is on show, or behind
@@ -244,6 +247,8 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 		h.fig, h.fit = r.morphFigure(on && r.value("pause-sw") != "1")
 	case key == "waterfall":
 		h.fig, h.fit = r.waterfallFigure(float64(r.sound.now().UnixNano()) / 1e6)
+	case key == "pitchspiral":
+		h.fig, h.fit = r.spiralFigure()
 	case (key == "spectrogram" || key == "fvf") && on:
 		h.quad = r.spectrogram(float64(r.sound.now().UnixNano())/1e6, key == "fvf")
 		h.fill = r.value("spect-fill") == "1"
@@ -414,7 +419,7 @@ func (r *Rack) spectrogram(nowMs float64, wobble bool) *rasterview.Quad {
 		sp.ctl.Set(id, float32(r.number(id)))
 	}
 	resized := sp.ctl.Apply()
-	rows := attractor.SpectroRows()
+	rows := sp.ctl.Rows()
 	if resized || sp.pic == nil || sp.pic.Rect.Dy() != rows {
 		// The history goes with a new transform size: its columns are
 		// spectra at the old resolution, as the page rebuilds its texture.
@@ -442,7 +447,7 @@ func (r *Rack) spectrogram(nowMs float64, wobble bool) *rasterview.Quad {
 		}
 	}
 	sp.feed.Add(x)
-	sp.feed.Step(rows, attractor.SpectroPixel(r.mapNow()))
+	sp.feed.Step(sp.ctl, sampleRate, attractor.SpectroPixel(r.mapNow()))
 	sp.feed.Flush(nowMs, sampleRate, func(col []byte) {
 		// The column's first row is 0 Hz, at the bottom.
 		for y := 0; y < rows && 4*y+3 < len(col); y++ {
@@ -544,6 +549,28 @@ func (r *Rack) waterfallFigure(nowMs float64) (attractor.Figure, [][3]float64) {
 	}
 	s := attractor.WaterfallSpan
 	return w.Figure(), [][3]float64{{-s, 0, 0}, {s, 0, 0}}
+}
+
+// spiralView is the native Pitch Spiral, and the signal it has heard.
+type spiralView struct {
+	p     *attractor.PitchSpiral
+	read  int // the bus sample read up to
+	clock followClock
+}
+
+// spiralFigure is the Pitch Spiral now, at the panel's knobs, and the sphere
+// it is framed to. Called with r.mu held.
+func (r *Rack) spiralFigure() (attractor.Figure, [][3]float64) {
+	sv := &r.analyzers.spiral
+	for _, id := range attractor.PitchSpiralKnobs {
+		sv.p.Set(id, float32(r.number(id)))
+	}
+	l, rt, next := r.sound.since(sv.read)
+	sv.read = next
+	sv.p.Push(sv.p.Fold(l, rt), sampleRate)
+	sv.p.Advance(float64(sv.clock.frames(r.sound.now())))
+	reach := sv.p.Reach()
+	return sv.p.Figure(), [][3]float64{{-reach, 0, 0}, {reach, 0, 0}}
 }
 
 // newest is the last n of x, moved to the front of its own array so it does

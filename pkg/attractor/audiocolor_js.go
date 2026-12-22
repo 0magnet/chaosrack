@@ -101,6 +101,10 @@ func (a *audioColor) lutToTyped() js.Value {
 // See the note at the top of audiocolorsrc_js.go.
 func (a *audioColor) updateAudioColorLUT(mode string) {
 	src := style.gradientSource
+	if NoteColored(mode, src) {
+		a.FillNotes()
+		return
+	}
 	var w, l, r []float32
 	var sr int
 	if gradientSourceNeedsStereo(src) {
@@ -119,12 +123,12 @@ func (a *audioColor) updateAudioColorLUT(mode string) {
 // up with the k'th slice of that window with no further arithmetic. Any mode
 // that fills the trail attribute the same way can be added here.
 //
-// The walk mirrors generateTakens exactly, including the 2*tau offset: that
-// function reads source point k at base+2*tau+k*stride, because the two
-// delayed coordinates reach BACK from there and the oldest of them has to
-// land inside the ring. Sampling the window from base instead would color
-// the trail with audio from two delays earlier than the trail was drawn
-// from, which is a shift of exactly the thing the mode is about.
+// The walk mirrors generateTakens exactly, including the offset of the
+// oldest delay (two of τ, or up to four): that function reads source point k
+// at base+reach+k*stride, because the delayed coordinates reach BACK from
+// there and the oldest of them has to land inside the ring. Sampling the
+// window from base instead would color the trail with audio from earlier than
+// the trail was drawn from, which is a shift of exactly the thing the mode is about.
 func (a *audioColor) window(mode string) ([]float32, int) {
 	if mode == "stereo" {
 		return a.stereoColorWindow()
@@ -146,7 +150,8 @@ func (a *audioColor) window(mode string) ([]float32, int) {
 		return nil, 0
 	}
 	rn := len(emb.ring)
-	span := (n-1)*stride + 2*tau
+	reach := emb.proj.Lags() * tau
+	span := (n-1)*stride + reach
 	if rn == 0 || emb.w < span+1 {
 		return nil, 0 // not enough audio yet; the flat fill is the honest answer
 	}
@@ -159,7 +164,7 @@ func (a *audioColor) window(mode string) ([]float32, int) {
 	out := a.win[:n]
 	base := emb.w - 1 - span
 	for k := range n {
-		out[k] = emb.ring[(base+2*tau+k*stride)%rn]
+		out[k] = emb.ring[(base+reach+k*stride)%rn]
 	}
 	return out, sr / stride // one sample in stride of the ring: the rate the slots are at
 }

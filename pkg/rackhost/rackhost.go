@@ -39,6 +39,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/takens"
 	"github.com/0magnet/lattice"
 )
 
@@ -103,6 +104,8 @@ type Rack struct {
 	// stereo is the Stereo Embedding's scope, which keeps its trigger's
 	// memory from frame to frame (bus.go).
 	stereo stereoView
+	// turning is how far the Takens Embedding's TURN has turned it.
+	turning takens.Turning
 	// grid is the Grid's cells (grid.go), and cellOver the values the cell
 	// being drawn has in place of the knobs'.
 	grid     gridView

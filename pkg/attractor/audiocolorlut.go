@@ -52,6 +52,8 @@ type AudioColor struct {
 	ranged   bool
 	rlo, rhi float32
 	sr       int
+
+	notes notePitch // the note source's detector (notepitch.go)
 }
 
 // NewAudioColor is a table whose range opens from the middle.
@@ -319,6 +321,21 @@ func (a *AudioColor) Fill(src int, w, l, r []float32, sr int, centroid, amp floa
 		return
 	}
 	a.fillAudioColorLUTFlat(centroid)
+}
+
+// FillNotes makes the table the note source's own scale, for a figure whose
+// trail attribute is already the note: the Pitch Spiral.
+func (a *AudioColor) FillNotes() {
+	a.ranged = false
+	for i := range a.lut {
+		a.lut[i] = float32(i) / float32(len(a.lut)-1)
+	}
+}
+
+// NoteColored reports whether model's trail attribute is the note, and src
+// the source that reads it.
+func NoteColored(model string, src int) bool {
+	return model == "pitchspiral" && src == gradientSourceNote
 }
 
 // IsAudioSource reports whether gradient source src follows the sound,

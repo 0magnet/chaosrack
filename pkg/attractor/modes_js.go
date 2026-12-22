@@ -46,6 +46,8 @@ func init() {
 	for model, m := range implicitModels {
 		registerGenerate(model, m.generate)
 	}
+	registerGenerate("pitchspiral", pspiral.generate)
+	attractorParams["pitchspiral"] = pitchSpiralParams
 	registerGenerate("nestedcube", generateNestedCube)
 	registerGenerate("turtle", turtle.generateTurtle)
 	registerGenerate("globe", globe.generate)

@@ -212,6 +212,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		// is no longer playing.
 		emb.armAutoMeasure()
 		wfall.armFit()
+		pspiral.armFit()
 		lat.armFit()
 		rutt.armFit()
 		resetAttractorState()

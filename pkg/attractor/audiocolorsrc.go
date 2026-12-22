@@ -42,16 +42,19 @@ const (
 	gradientSourceDB       = 11 // level on a decibel scale
 	gradientSourcePitch    = 12 // centroid folded to the octave
 	gradientSourcePosition = 13 // the angle of the (L,R) vector
-	gradientSourceMax      = gradientSourcePosition
+	gradientSourceCamera   = 14 // the camera's picture, which is not sound
+	gradientSourceNote     = 15 // the note heard, folded to the octave
+	gradientSourceMax      = gradientSourceNote
 )
 
 // gradientSourceIsAudio reports whether a source is filled from the audio
 // trail table rather than from a coordinate of the figure.
 //
 // Everything from the centroid up is, except OFF, which sits in the middle
-// of the range for historical reasons and is not a source at all.
+// of the range for historical reasons and is not a source at all, and the
+// camera.
 func gradientSourceIsAudio(s int) bool {
-	return s >= gradientSourceAudio && s <= gradientSourceMax && s != GradientSourceOff
+	return s >= gradientSourceAudio && s <= gradientSourceMax && s != GradientSourceOff && s != gradientSourceCamera
 }
 
 // gradientSourceIsAbsolute reports whether a source is on a fixed scale and
@@ -59,7 +62,7 @@ func gradientSourceIsAudio(s int) bool {
 func gradientSourceIsAbsolute(s int) bool {
 	switch s {
 	case gradientSourceCorr, gradientSourceBalance, gradientSourcePosition,
-		gradientSourceDB, gradientSourcePitch:
+		gradientSourceDB, gradientSourcePitch, gradientSourceNote:
 		return true
 	}
 	return false
@@ -106,6 +109,8 @@ func (a *AudioColor) fillColorLUT(src int, w, l, r []float32, sr int, out []floa
 		shortTimeDB(w, out)
 	case gradientSourcePitch:
 		a.shortTimePitch(w, sr, out)
+	case gradientSourceNote:
+		a.notes.fill(w, sr, out)
 	default:
 		return false
 	}

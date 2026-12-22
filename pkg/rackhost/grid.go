@@ -366,6 +366,18 @@ func (r *Rack) cellAudioFigure(key string, i int, over map[string]float64) *attr
 			w.Set(id, float32(r.number(id)))
 		}
 		r.cellOver = over
+	case "pitchspiral":
+		// The one spiral at the cell's knobs, and then back at the panel's.
+		p := r.analyzers.spiral.p
+		for id, v := range over {
+			p.Set(id, float32(v))
+		}
+		f = p.Figure()
+		r.cellOver = nil
+		for id := range over {
+			p.Set(id, float32(r.number(id)))
+		}
+		r.cellOver = over
 	default:
 		return nil
 	}

@@ -232,6 +232,8 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
 - spectrogram, rta, xfer and recurrence are drawn as .png plots of the whole
   signal. The transfer function runs from the left channel (reference) to
   the right (measurement).
+- pitchspiral is the spectrum on a helix, an octave to the turn, at the end
+  of the signal.
 - waterfall is a 3-D surface of the spectrum at even steps through the
   signal. With --impulse it is instead the cumulative spectral decay from
   the left channel to the right, as the page draws it after a sweep.

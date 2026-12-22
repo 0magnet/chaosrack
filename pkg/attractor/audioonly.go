@@ -7,7 +7,7 @@ package attractor
 // audioRackModels are the models the audio rack offers: the ones whose
 // picture is the sound itself.
 var audioRackModels = map[string]bool{
-	"spectrogram": true, "fvf": true, "recurrence": true, "rta": true, "xfer": true, "waterfall": true, "shader": true,
+	"spectrogram": true, "fvf": true, "recurrence": true, "rta": true, "xfer": true, "waterfall": true, "pitchspiral": true, "shader": true,
 	"takens": true, "stereo": true, "polar": true,
 	"xy": true,
 }

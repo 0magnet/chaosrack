@@ -19,6 +19,8 @@ type colorFeed struct {
 	// w is the trail's audio, one channel in trail order, and l and r the
 	// pair; nil while the model's trail is not a time axis.
 	w, l, r []float32
+	// model is the model on show, as hear last had it.
+	model string
 	// amp and centroid are the sound now, each 0..1, and ampPeak what the
 	// level is measured against, and clock when they last followed it.
 	amp, centroid, ampPeak float32
@@ -76,7 +78,11 @@ func (r *Rack) audioColored(fig attractor.Figure, g *rasterview.Gradient, src, i
 	}
 	c := &r.color
 	t := &c.tables[i]
-	t.Fill(src, c.w, c.l, c.r, sampleRate, c.centroid, c.amp, r.value("color-lock") == "1", c.k)
+	if attractor.NoteColored(c.model, src) {
+		t.FillNotes()
+	} else {
+		t.Fill(src, c.w, c.l, c.r, sampleRate, c.centroid, c.amp, r.value("color-lock") == "1", c.k)
+	}
 	lut := t.LUT()
 	n := len(fig.Points)
 	ages := make([]float32, n)

@@ -44,6 +44,9 @@ import (
 // from contact sheets of every source and map on all three, and all four
 // stereo AXES, with music.
 //
+// The Pitch Spiral goes round once an octave, and so do the hues: each note
+// has its own by the NOTE source, the same as on the embeddings.
+//
 // The spectrogram and FVF are a magnitude painted on a plane, and open on
 // heat, the colormap the spectrogram had before its knob became the MAP ring.
 type ModelColors struct{ Src, Map string }
@@ -62,6 +65,8 @@ func ModelColorDefault(model string) ModelColors {
 		return ModelColors{Src: strconv.Itoa(gradientSourceCorr), Map: strconv.Itoa(colormap.Diverging)}
 	case inModeGroup("Embeddings", model):
 		return ModelColors{Src: strconv.Itoa(gradientSourceAudio), Map: strconv.Itoa(colormap.First + 3)} // turbo
+	case model == "pitchspiral":
+		return ModelColors{Src: strconv.Itoa(gradientSourceNote), Map: "4"} // the hue sweep
 	case isSpectroSurface(model):
 		return ModelColors{Src: rackColors.Src, Map: strconv.Itoa(colormap.First)} // heat
 	}
