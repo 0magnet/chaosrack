@@ -127,13 +127,14 @@ paired tab) is to be played. docs/mcp.md has the tools.
 }
 
 // pageMCPStdio plays the newest page linked to the chaosrack serve at addr,
-// over the rack link, for the agent on standard input and output.
+// over the rack link, for the agent on standard input and output. A link
+// that drops, as when the server restarts, is made again.
 func pageMCPStdio(ctx context.Context, addr string) error {
 	rackmcp.Version = buildstamp.Version()
 	if _, err := strconv.Atoi(addr); err == nil {
 		addr = "127.0.0.1:" + addr
 	}
-	cl, err := racklink.Dial(ctx, addr, racklink.ViaAuto)
+	cl, err := racklink.DialKeeping(ctx, addr, racklink.ViaAuto)
 	if err != nil {
 		return fmt.Errorf("--page: %w", err)
 	}

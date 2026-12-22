@@ -19,7 +19,12 @@ type Client struct {
 	mu      sync.Mutex
 	next    int64
 	waiting map[int64]chan Response
-	err     error // why the line went, once it has
+	err     error // why the line went, until there is another
+	closed  bool
+	// redial makes the line again, and stop ends that; nil on a client whose
+	// line is its only one.
+	redial func() (Conn, error)
+	stop   func()
 	// CallTimeout is how long a call waits for the page, callTimeout when
 	// zero. A capture that makes the page build a heavy model waits longer.
 	CallTimeout time.Duration
@@ -34,23 +39,57 @@ const callTimeout = 10 * time.Second
 
 // NewClient starts a client on a connection to a hub's terminal side.
 func NewClient(c Conn, via string) *Client {
-	cl := &Client{c: c, waiting: map[int64]chan Response{}, Via: via}
+	cl := clientOf(c, via)
 	go cl.read()
 	return cl
 }
 
+// clientOf is a client on c whose reading is not started.
+func clientOf(c Conn, via string) *Client {
+	return &Client{c: c, waiting: map[int64]chan Response{}, Via: via}
+}
+
+// read takes answers until the line goes for good.
 func (cl *Client) read() {
+	cl.mu.Lock()
+	c := cl.c
+	cl.mu.Unlock()
 	for {
-		b, err := cl.c.Read()
-		if err != nil {
-			cl.mu.Lock()
-			cl.err = fmt.Errorf("the link to the server closed: %w", err)
-			for id, ch := range cl.waiting {
-				ch <- Response{ID: id, Err: cl.err.Error()}
-				delete(cl.waiting, id)
-			}
-			cl.mu.Unlock()
+		err := fmt.Errorf("the link to the server closed: %w", cl.readFrom(c))
+		if cl.redial != nil {
+			err = fmt.Errorf("the rack is not connected, trying again (%w)", err)
+		}
+		cl.mu.Lock()
+		cl.err = err
+		for id, ch := range cl.waiting {
+			ch <- Response{ID: id, Err: err.Error()}
+			delete(cl.waiting, id)
+		}
+		cl.mu.Unlock()
+		if cl.redial == nil {
 			return
+		}
+		_ = c.Close() //nolint:errcheck // it is gone
+		if c, err = cl.redial(); err != nil {
+			return
+		}
+		cl.mu.Lock()
+		cl.c, cl.err = c, nil
+		closed := cl.closed
+		cl.mu.Unlock()
+		if closed {
+			_ = c.Close() //nolint:errcheck // closed while it was dialing
+			return
+		}
+	}
+}
+
+// readFrom hands c's answers to the calls waiting for them until it ends.
+func (cl *Client) readFrom(c Conn) error {
+	for {
+		b, err := c.Read()
+		if err != nil {
+			return err
 		}
 		var r Response
 		if json.Unmarshal(b, &r) != nil {
@@ -67,7 +106,16 @@ func (cl *Client) read() {
 }
 
 // Close ends the link.
-func (cl *Client) Close() error { return cl.c.Close() }
+func (cl *Client) Close() error {
+	cl.mu.Lock()
+	c := cl.c
+	cl.closed = true
+	cl.mu.Unlock()
+	if cl.stop != nil {
+		cl.stop()
+	}
+	return c.Close()
+}
 
 // call sends op and waits for its answer, decoded into out (when not nil).
 func (cl *Client) call(op string, args, out any) error {
@@ -89,6 +137,7 @@ func (cl *Client) callWaiting(op string, args, out any, wait time.Duration) erro
 	}
 	cl.next++
 	id := cl.next
+	c := cl.c
 	cl.waiting[id] = ch
 	cl.mu.Unlock()
 	if wait <= 0 {
@@ -97,7 +146,7 @@ func (cl *Client) callWaiting(op string, args, out any, wait time.Duration) erro
 	if wait <= 0 {
 		wait = callTimeout
 	}
-	if err := cl.c.Write(encode(Request{ID: id, Op: op, Args: raw})); err != nil {
+	if err := c.Write(encode(Request{ID: id, Op: op, Args: raw})); err != nil {
 		cl.mu.Lock()
 		delete(cl.waiting, id)
 		cl.mu.Unlock()

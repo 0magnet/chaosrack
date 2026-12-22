@@ -74,13 +74,43 @@ const (
 // via. Auto tries WebTransport and falls back to the WebSocket, saying why
 // in the error only when both fail.
 func Dial(ctx context.Context, base, via string) (*Client, error) {
+	c, by, err := dialConn(ctx, base, via)
+	if err != nil {
+		return nil, err
+	}
+	return NewClient(c, by), nil
+}
+
+// DialKeeping is Dial, and when the connection drops it is made again, for
+// as long as it takes, until ctx ends or the client is closed. Calls in
+// between answer that the rack is not connected.
+func DialKeeping(ctx context.Context, base, via string) (*Client, error) {
+	ctx, stop := context.WithCancel(ctx)
+	dial := func(ctx context.Context) (Conn, error) {
+		c, _, err := dialConn(ctx, base, via)
+		return c, err
+	}
+	c, by, err := dialConn(ctx, base, via)
+	if err != nil {
+		stop()
+		return nil, err
+	}
+	cl := clientOf(c, by)
+	cl.stop = stop
+	cl.redial = func() (Conn, error) { return DialAgain(ctx, dial) }
+	go cl.read()
+	return cl, nil
+}
+
+// dialConn makes Dial's connection and names the transport it is on.
+func dialConn(ctx context.Context, base, via string) (Conn, string, error) {
 	if !strings.Contains(base, "://") {
 		base = "http://" + base
 	}
 	base = strings.TrimRight(base, "/")
 	info, err := fetchInfo(ctx, base)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var wtErr error
 	if via != ViaWS {
@@ -89,22 +119,22 @@ func Dial(ctx context.Context, base, via string) (*Client, error) {
 		} else {
 			c, err := dialWT(ctx, info)
 			if err == nil {
-				return c, nil
+				return c, ViaWT, nil
 			}
 			wtErr = err
 		}
 		if via == ViaWT {
-			return nil, fmt.Errorf("WebTransport: %w", wtErr)
+			return nil, "", fmt.Errorf("WebTransport: %w", wtErr)
 		}
 	}
 	c, err := dialWS(base)
 	if err != nil {
 		if wtErr != nil {
-			return nil, fmt.Errorf("WebTransport: %v; WebSocket: %w", wtErr, err)
+			return nil, "", fmt.Errorf("WebTransport: %v; WebSocket: %w", wtErr, err)
 		}
-		return nil, fmt.Errorf("WebSocket: %w", err)
+		return nil, "", fmt.Errorf("WebSocket: %w", err)
 	}
-	return c, nil
+	return c, ViaWS, nil
 }
 
 func fetchInfo(ctx context.Context, base string) (Info, error) {
@@ -128,7 +158,7 @@ func fetchInfo(ctx context.Context, base string) (Info, error) {
 // dialWT opens a session to the terminal path and its one stream, trusting
 // the certificate whose fingerprint the server published and nothing else —
 // what a browser's serverCertificateHashes does.
-func dialWT(ctx context.Context, info Info) (*Client, error) {
+func dialWT(ctx context.Context, info Info) (Conn, error) {
 	want, err := base64.RawStdEncoding.DecodeString(info.CertHash)
 	if err != nil || len(want) != sha256.Size {
 		return nil, errors.New("the server published no usable certificate hash")
@@ -164,10 +194,10 @@ func dialWT(ctx context.Context, info Info) (*Client, error) {
 		_ = tr.Close()                 //nolint:errcheck // and on the transport
 		return nil, err
 	}
-	return NewClient(clientSession(tr, sess, str), ViaWT), nil
+	return clientSession(tr, sess, str), nil
 }
 
-func dialWS(base string) (*Client, error) {
+func dialWS(base string) (Conn, error) {
 	u := "ws" + strings.TrimPrefix(base, "http") + PathTerminal + WSSuffix
 	// The Origin is the server's own, which is what the server lets in: a
 	// page from anywhere else in the same browser is turned away.
@@ -175,5 +205,5 @@ func dialWS(base string) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return NewClient(WSConn(ws), ViaWS), nil
+	return WSConn(ws), nil
 }

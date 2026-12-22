@@ -24,6 +24,10 @@ To have the agent play a rack you are watching, start that rack with
     chaosrack gio start --mcp 7400
     claude mcp add chaosrack -- chaosrack mcp --attach 7400
 
+When the rack `--attach` or `--page` plays is restarted, it is looked for
+again, after a second and then less often, up to every 30 s. Until it is
+back, every tool answers that the rack is not connected.
+
 `--mcp` serves MCP's streamable HTTP at `http://127.0.0.1:7400/mcp` while
 the rack runs, from `chaosrack gio start`, `chaosrack tui` or `chaosrack
 mcp` itself. An agent that speaks HTTP can use that address directly:

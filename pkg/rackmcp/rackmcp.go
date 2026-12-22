@@ -547,37 +547,6 @@ func HTTPServe(ctx context.Context, addr string, s *mcp.Server, ready func(net.A
 	return nil
 }
 
-// Proxy serves, on t, the tools and resources of the MCP server at url,
-// passing each call on: chaosrack mcp --attach, for a rack that runs
-// with --mcp.
-func Proxy(ctx context.Context, url string, t mcp.Transport) error {
-	client := mcp.NewClient(&mcp.Implementation{Name: "chaosrack-mcp-attach", Version: Version}, nil)
-	cs, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: url}, nil)
-	if err != nil {
-		return fmt.Errorf("reaching the rack's MCP server at %s: %w (is the rack running with --mcp?)", url, err)
-	}
-	defer cs.Close() //nolint:errcheck // on the way out
-	hello := cs.InitializeResult()
-	s := mcp.NewServer(&mcp.Implementation{Name: "chaosrack", Title: "chaosrack", Version: Version}, &mcp.ServerOptions{Instructions: hello.Instructions})
-	for tool, err := range cs.Tools(ctx, nil) {
-		if err != nil {
-			return err
-		}
-		s.AddTool(tool, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			return cs.CallTool(ctx, &mcp.CallToolParams{Name: req.Params.Name, Arguments: req.Params.Arguments})
-		})
-	}
-	for res, err := range cs.Resources(ctx, nil) {
-		if err != nil {
-			return err
-		}
-		s.AddResource(res, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
-			return cs.ReadResource(ctx, &mcp.ReadResourceParams{URI: req.Params.URI})
-		})
-	}
-	return s.Run(ctx, t)
-}
-
 // AttachURL is --attach's rack as an MCP endpoint: a bare port, host:port
 // or a whole URL.
 func AttachURL(attach string) string {
