@@ -39,6 +39,7 @@ Backdrop — what is drawn behind the model
 <!-- key: skin-cell -->
 Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, the whole desk, the shader or the camera.
 Off leaves the wireframe.
+Only five models have a surface to take one: the polyhedron, the chestahedron, the nested cube, the globe and the torus. On any other, every position looks like off.
 The same pictures the Behind knob draws in the background;
 this puts one on the object instead.
 
@@ -70,7 +71,8 @@ Background color
 Reset background color
 
 <!-- key: grp-cstart -->
-Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob
+Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob.
+Used with MAP on 2-color or 3-color, and it is the whole color of the trace with SRC off. The hue sweep and the colormaps have colors of their own, so there it changes nothing.
 
 <!-- key: color-base -->
 Gradient start color
@@ -79,7 +81,8 @@ Gradient start color
 Reset start color
 
 <!-- key: grp-cmid -->
-Gradient MIDDLE color (3-color palette only) — swatch or Hue / Level knob
+Gradient MIDDLE color — swatch or Hue / Level knob.
+Used only with MAP on 3-color, and with SRC on something other than off.
 
 <!-- key: color-mid -->
 Gradient middle color
@@ -88,7 +91,8 @@ Gradient middle color
 Reset middle color
 
 <!-- key: grp-cend -->
-Gradient END color (high end of the source axis) — swatch or Hue / Level knob
+Gradient END color (high end of the source axis) — swatch or Hue / Level knob.
+Used with MAP on 2-color or 3-color, and with SRC on something other than off.
 
 <!-- key: color-top -->
 Gradient end color
@@ -108,7 +112,7 @@ AUDIO paints the short-time spectral CENTROID along the trail — which frequenc
 LEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram backdrop is painting, so with one of the colormap palettes behind it the figure and the backdrop say the same thing in the same language;
 AUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it.
 Only the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint.
-Displays with a value of their own — the spectrogram, the RTA, the transfer function — do not consult this knob at all, and it dims in those modes.
+The spectrogram, the RTA and the transfer function color a value of their own, so with one of those as the model this knob changes nothing; MAP still does.
 
 <!-- key: rst-gradient-source -->
 Reset the color source
@@ -158,7 +162,7 @@ Map — how a value becomes a color, for every display in the rack including the
 HUE is a raw hue sweep;
 heat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.
 Turbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.
-This is the only colormap control there is: the spectrogram had a second one naming the same six maps, and two knobs that had to be kept in step by hand were one knob too many.
+With SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then.
 
 <!-- key: rst-gradient-colors -->
 Reset the color map
@@ -183,7 +187,7 @@ Map — how a value becomes a color.
 
 <!-- key: grp-rainbow -->
 Palette period — how many times the palette is crossed across the trail (low = a narrow slice of it, which the shift knob then sweeps).
-Drives the hue sweep AND the six colormaps: the question is the same one either way.
+Used with MAP on the hue sweep or a colormap (heat to diverge); on 2-color and 3-color the swatches are crossed once, and this changes nothing.
 
 ### Palette period value
 
@@ -226,6 +230,7 @@ Palette shift — where the window sits on the colormap.
 Turn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma;
 route it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it.
 Past either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop.
+Used with MAP on a colormap, heat to diverge; on 2-color, 3-color and the hue sweep it changes nothing. For those, DRIFT moves the colors.
 
 ### Palette shift value
 
@@ -244,7 +249,7 @@ Reset palette shift
 
 <!-- key: grp-foam -->
 Foam — bubbles on the water, where the model moves through its surface.
-Lit only while BEHIND is on water, and seen only where FORE puts the model part-way through the rack, since that is where it meets the water.
+It needs two other controls: BEHIND on water, and FORE (on Zoom) near its middle so the model is part-way through the rack, since that is where it meets the water. Without both it changes nothing.
 Each bubble comes up where the model churns the water and rides the water's own flow, round with each passing wave and a little onward; neighbors drift together into rafts; and after a second to a quarter of a minute of the tank's clock each bursts at once, leaving a ring of ripples. Most are tiny and a few are large.
 A floating bubble is seen by how it bends what is under it: the collar of water it lifts gathers the scene into a rim, and the hollow beneath it shrinks the scene, as a fisheye does. Only its film's edge shines, faintly, with the model's light.
 Zero is clear water. A native rack has no FORE, so no waterline to make them.
@@ -346,7 +351,7 @@ With src OFF a terminal, animation, desk or scope keeps its own colors;
 any other src redraws it through the map by brightness.
 The shader, BEHIND or on SKIN, puts its picker, MIX, SPD and knobs A to H in the bank and keeps its own colors.
 Off, the panel is on the model again.
-Dimmed while nothing behind or on the model has controls of its own.
+With BEHIND off and nothing on SKIN there is no backdrop to edit, and it changes nothing.
 
 ### Color range
 
@@ -360,7 +365,7 @@ Color range — auto-ranging or held
 
 <!-- key: spectro -->
 Spectro — the spectrogram's own controls, wherever it is: the model (Spectrogram, or FVF's surface), the skin painted on a surface (SKIN on spectrogram), or the backdrop filling the canvas behind the model (BEHIND on spectrogram).
-They are positions in the model bank, the same for every model, and dark there until one of those three puts a spectrogram on screen.
+They are positions in the model bank, the same for every model, and change nothing until one of those three puts a spectrogram on screen.
 
 ## Record
 
@@ -854,7 +859,7 @@ Dots — draw every vertex of the trace as a point instead of a connected line
 Swarm — instead of one trail, carry TRAIL's count of particles through the flow at once, the way spectrometry.mp4's attractor engine draws.
 Each switch-on starts them as a tight ball on the attractor, so you first see the ball smear out along the flow, then the attractor as the place they crowd.
 Nearer particles are drawn larger and brighter, which separates the front of the figure from the back. SPEED sets how far they move each frame.
-Works on the 3-D flows; on a map the same button is D, the density view, and elsewhere it is dim.
+Works on the 3-D flows, and how many particles is TRAIL. On a map the same button is D, the density view; on any other model it does nothing.
 
 ### Density
 

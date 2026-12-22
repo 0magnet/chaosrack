@@ -12,7 +12,7 @@ depth — how much of the swept parameter's range the audio moves the cursor acr
 At 1 the envelope covers the whole axis, which mostly reads as a level meter lying on its side;
 a third is enough to cross a bifurcation without every drum hit crossing all of them.
 At 0 the cursor stays on the knob.
-Live only while DRIVE is on audio.
+It changes nothing unless DRIVE is on audio.
 
 ### latitude lines
 
@@ -533,6 +533,7 @@ With a trail long enough to fill the line, the oldest of it is left off to make 
 
 <!-- key: p.turtle-grav -->
 gravity — pull in world units per second squared; below zero lifts.
+This, friction, bounce and spin are the figure's physics, and act only while the ON button here is lit.
 
 ### friction
 
@@ -568,6 +569,7 @@ glow — phosphor afterglow: how long an old trace fades rather than being clear
 
 <!-- key: p.xy-lag -->
 lag — on a mono source, the second axis is the same signal this many milliseconds later, so the figure opens out from the diagonal a mono pair would draw.
+A stereo source has a second channel to draw, and there this changes nothing.
 
 ### smooth
 
@@ -976,12 +978,14 @@ Nothing to lock to and it free-runs rather than blanking, which is the AUTO beha
 
 <!-- key: p.stereo-tsrc -->
 trigger source — which signal the trigger watches.
+Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 It need not be what is drawn: locking to MID holds the whole figure, and locking to one channel is how to hold a figure whose other channel is the busy one.
 
 ### trigger coupling
 
 <!-- key: p.stereo-tcpl -->
 trigger coupling — what reaches the trigger.
+Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 DC passes everything, LF reject high-passes so bass and offset stop dragging the crossing around, HF reject low-passes so hiss and cymbals stop producing crossings of their own.
 This is the "which frequency do I trigger on" control, spelled the way a scope spells it.
 
@@ -989,6 +993,7 @@ This is the "which frequency do I trigger on" control, spelled the way a scope s
 
 <!-- key: p.stereo-trun -->
 run mode — what happens when NOTHING triggers, which is the whole question on music, where a lock comes and goes.
+Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 AUTO draws anyway so the display is never blank.
 NORMAL holds the last triggered frame, so a figure that did hold stays up to be read instead of dissolving the moment the signal changes.
 SINGLE catches the next trigger and freezes;
@@ -998,6 +1003,7 @@ move this knob to re-arm.
 
 <!-- key: p.stereo-hold -->
 holdoff, milliseconds — the minimum quiet before an edge counts.
+Used with TRIG on rise or fall. Lock looks for a shape and not an edge, so there, and with TRIG off, it changes nothing.
 Zero takes whichever edge is newest, so a waveform with several crossings per pattern locks to a different one each frame.
 Set near the length of a bar and a loop stands still;
 near a period and single cycles do.
@@ -1014,6 +1020,7 @@ Scaled with gain and vg, so the lines stay with the trace.
 
 <!-- key: p.stereo-tpos -->
 trigger position — where the trigger point sits in the window, 0 at the left edge and 1 at the right.
+Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 Past zero the window holds audio from BEFORE the edge, which is how to see what led up to a transient rather than only what followed it.
 A scope calls this the horizontal position;
 it costs that much more older audio to keep.
@@ -1022,6 +1029,7 @@ it costs that much more older audio to keep.
 
 <!-- key: p.stereo-hyst -->
 noise reject — how far past the level the signal must go before a crossing counts.
+Used with TRIG on rise or fall; with it on lock or off it changes nothing.
 Zero triggers on every dither across the level, which on program material means the figure flickers between two phases a sample apart.
 A few hundredths is usually enough.
 
@@ -1029,6 +1037,7 @@ A few hundredths is usually enough.
 
 <!-- key: p.stereo-lvl -->
 level — where the trigger looks for its crossing, in units of full scale.
+Used with TRIG on rise or fall; with it on lock or off it changes nothing.
 0 is the zero crossing and is what to use unless the signal has an offset or the interesting edge is part way up it.
 
 ### span
@@ -1129,7 +1138,7 @@ Model Out LVL — the level of the model's x, y and z, as the Mixer takes them (
 SPEED — the model's time base, at 1.12.3 below Model Out.
 For a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1;
 for an animated model (Lissajous, turtle, pong, morph) it sets the playback rate.
-Dark for models with no time base of their own (geometry, maps, analysis displays).
+Models with no time base of their own (geometry, maps, analysis displays) take nothing from it.
 
 <!-- key: slider-value-speed -->
 Speed value, ×0.01 to ×100 — type or scroll
@@ -1340,7 +1349,7 @@ the Poincaré Section model is the same section as a picture of its own, with th
 
 <!-- key: water-module -->
 Water — the water lens's tank: the finished picture seen through a rippling surface.
-Its positions are in the model bank, the same for every model, and dark there until BEHIND (Layers · Colors) is on water.
+Its positions are in the model bank, the same for every model, and change nothing until BEHIND (Layers · Colors) is on water.
 Drag across the picture to make a wake;
 DRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random.
 The surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves.
