@@ -66,7 +66,7 @@ func (r *testRack) value(id string) string {
 
 func TestAnswerMatchesAddresses(t *testing.T) {
 	r := newTestRack()
-	s := &Server{rack: r, followers: map[string]*net.UDPAddr{}}
+	s := &Server{rack: r, followers: map[string]*net.UDPAddr{}, asked: map[string]bool{}}
 	for _, tc := range []struct {
 		m       Message
 		id, val string

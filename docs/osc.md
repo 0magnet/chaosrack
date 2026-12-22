@@ -36,7 +36,7 @@ back to the address and port the message came from.
 | `/chaosrack/models` | none | replies `/chaosrack/models` with every model's name, in the catalog's order |
 | `/chaosrack/list` | optional text | replies `/chaosrack/control id label kind min max value` for each control whose id or module holds the text, then `/chaosrack/list/end count` |
 | `/chaosrack/measures` | none | replies with each measure once (below) |
-| `/chaosrack/follow`, `/unfollow` | none | starts or stops sending the sender the measures |
+| `/chaosrack/follow`, `/unfollow` | none | starts or stops sending the sender the measures; on Linux a sender that has quit is dropped too |
 | `/chaosrack/note` | note, velocity, seconds (optional, 0.5) | plays a note on the Keys ([midi.md](midi.md)) |
 | `/chaosrack/drum` | note, velocity | strikes a General MIDI drum on the Drums |
 | `/chaosrack/midi/play` | a blob, or none | plays a Standard MIDI File in the Player and replies `/chaosrack/midi/length` in seconds, or with none plays the one loaded |

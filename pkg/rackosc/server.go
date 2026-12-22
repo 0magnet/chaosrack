@@ -43,6 +43,9 @@ type Server struct {
 	mu   sync.Mutex
 	// followers are sent the measures each MeasuresEvery, by address.
 	followers map[string]*net.UDPAddr
+	// asked are the followers that asked with /follow, dropped once nothing
+	// listens there. --osc-out's stays, for a program not started yet.
+	asked map[string]bool
 }
 
 // ListenAddr is where --osc listens: a bare port or :port on loopback, so
@@ -67,7 +70,8 @@ func Listen(addr string, rack Rack) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{conn: conn, rack: rack, followers: map[string]*net.UDPAddr{}}, nil
+	unreachableAsk(conn)
+	return &Server{conn: conn, rack: rack, followers: map[string]*net.UDPAddr{}, asked: map[string]bool{}}, nil
 }
 
 // Addr is where the server listens.
@@ -81,6 +85,7 @@ func (s *Server) Follow(addr string) error {
 	}
 	s.mu.Lock()
 	s.followers[ua.String()] = ua
+	delete(s.asked, ua.String())
 	s.mu.Unlock()
 	return nil
 }
@@ -96,6 +101,9 @@ func (s *Server) Serve(ctx context.Context) error {
 	buf := make([]byte, 65536)
 	for {
 		n, from, err := s.conn.ReadFromUDP(buf)
+		if unreachableError(err) {
+			continue // about something sent, not this socket
+		}
 		if err != nil {
 			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
 				return nil
@@ -120,7 +128,10 @@ func (s *Server) send(to *net.UDPAddr, m Message) {
 	if err != nil || to == nil {
 		return
 	}
-	_, _ = s.conn.WriteToUDP(b, to) //nolint:errcheck // UDP: a reader that went away is not an error here
+	// An error an earlier message met is told here, in place of sending this one.
+	if _, err := s.conn.WriteToUDP(b, to); unreachableError(err) {
+		_, _ = s.conn.WriteToUDP(b, to) //nolint:errcheck // UDP: a reader that went away is not an error here
+	}
 }
 
 func (s *Server) sendMeasures(ctx context.Context) {
@@ -132,7 +143,14 @@ func (s *Server) sendMeasures(ctx context.Context) {
 			return
 		case <-t.C:
 		}
+		gone := unreachable(s.conn)
 		s.mu.Lock()
+		for _, a := range gone {
+			if s.asked[a.String()] {
+				delete(s.followers, a.String())
+				delete(s.asked, a.String())
+			}
+		}
 		to := make([]*net.UDPAddr, 0, len(s.followers))
 		for _, a := range s.followers {
 			to = append(to, a)
@@ -216,8 +234,10 @@ func (s *Server) answer(m Message, from *net.UDPAddr) ([]Message, error) {
 		s.mu.Lock()
 		if path == "follow" {
 			s.followers[from.String()] = from
+			s.asked[from.String()] = true
 		} else {
 			delete(s.followers, from.String())
+			delete(s.asked, from.String())
 		}
 		s.mu.Unlock()
 		return nil, nil
