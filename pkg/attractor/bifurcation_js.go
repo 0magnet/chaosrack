@@ -249,7 +249,7 @@ func (b *bifurcation) wireBifCells() {
 		})
 	}
 	adoptDescControl(ControlDesc{
-		ID: "bif-drive", Label: "drive", IsSelect: true, SelectDef: "0", ResetID: "rst-bif-drive",
+		ID: "bif-drive", Label: "drive", IsSelect: true, SelectDef: "0", PermaKey: "bfd", ResetID: "rst-bif-drive",
 		SelectApply: func(v string) {
 			b.driveAudio = v == "1"
 			syncAudioMod()

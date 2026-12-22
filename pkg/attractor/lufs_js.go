@@ -103,7 +103,7 @@ func (l *loudness) wireLoudnessModule() {
 	// reset. Signed, because a loudness target is always negative and the sign
 	// is not decoration. LEDStep 10 keeps it at whole LU.
 	adoptDescControl(ControlDesc{
-		ID: "lufs-target", Label: "tgt", Min: -40, Max: 0, Step: 1, Def: -23,
+		ID: "lufs-target", Label: "tgt", Min: -40, Max: 0, Step: 1, Def: -23, PermaKey: "lft",
 		Signed: true, LEDID: "lufs-target-led", ResetID: "rst-lufs-target", LEDStep: 10,
 		Apply: func(v float64) {
 			l.target = float32(v)

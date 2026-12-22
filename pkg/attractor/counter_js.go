@@ -114,7 +114,7 @@ func (f *freqCounter) wireCounterModule() {
 	// read before: led.Decimals works from step × fineRatio, so a step of 1 asks
 	// for a decimal this value never has.
 	adoptDescControl(ControlDesc{
-		ID: "counter-trig", Label: "trig", Min: 0, Max: 30, Step: 1, Def: 4,
+		ID: "counter-trig", Label: "trig", Min: 0, Max: 30, Step: 1, Def: 4, PermaKey: "ctg",
 		LEDID: "counter-trig-led", ResetID: "rst-counter-trig", LEDStep: 10,
 	})
 	// Always in the rack. The Console's module switches are gone, so there is

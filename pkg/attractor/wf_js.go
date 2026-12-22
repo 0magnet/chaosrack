@@ -120,7 +120,7 @@ func (w *wowFlutter) wireWowFlutterModule() {
 	// rack has — it was the one built with strconv.Itoa rather than led.Format,
 	// so 3150 showed unpadded where 03150 is the house style.
 	adoptDescControl(ControlDesc{
-		ID: "wf-nom", Label: "nom", Min: 0, Max: 20000, Step: 10, Def: 3150,
+		ID: "wf-nom", Label: "nom", Min: 0, Max: 20000, Step: 10, Def: 3150, PermaKey: "wfn",
 		LEDID: "wf-nom-led", ResetID: "rst-wf-nom",
 		Apply: func(v float64) { w.nominal = float32(v) },
 	})

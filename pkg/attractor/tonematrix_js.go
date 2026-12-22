@@ -632,7 +632,7 @@ func (to *tonematrix) wireTonematrixModule() {
 	// Level cell: standard value knob, LED and reset from the descriptor.
 	lstack.Call("appendChild", makeKnob(lvl, js.Undefined(), true, false, true))
 	adoptDescControl(ControlDesc{
-		ID: "tm-lvl", Label: "lvl", Min: 0, Max: 100, Step: 1, Def: 80,
+		ID: "tm-lvl", Label: "lvl", Min: 0, Max: 100, Step: 1, Def: 80, PermaKey: "tml",
 		LEDID: "tm-lvl-led", ResetID: "rst-tm-lvl",
 		Apply: func(float64) { to.updateRouting() },
 	})

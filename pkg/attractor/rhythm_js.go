@@ -219,7 +219,7 @@ func (r *rhythmSection) wireRhythmModule() {
 	// Level cell: value knob, LED and reset from the descriptor.
 	lstack.Call("appendChild", makeKnob(lvl, js.Undefined(), true, false, true))
 	adoptDescControl(ControlDesc{
-		ID: "rhythm-lvl", Label: "drums", Min: 0, Max: 100, Step: 1, Def: 80,
+		ID: "rhythm-lvl", Label: "drums", Min: 0, Max: 100, Step: 1, Def: 80, PermaKey: "rhl",
 		LEDID: "rhythm-lvl-led", ResetID: "rst-rhythm-lvl",
 		Apply: func(float64) { r.updateRouting() },
 	})

@@ -82,7 +82,7 @@ func (w *wobbulator) ensureFVFProc() {
 // and Route switches are the head's programmable switches (fvfSwitches).
 func (w *wobbulator) wireFVFCells() {
 	adoptDescControl(ControlDesc{
-		ID: "fvf-wave", Label: "wave", IsSelect: true, SelectDef: "1", ResetID: "rst-fvf-wave",
+		ID: "fvf-wave", Label: "wave", IsSelect: true, SelectDef: "1", PermaKey: "fvw", ResetID: "rst-fvf-wave",
 		SelectApply: func(v string) {
 			if n, err := strconv.Atoi(v); err == nil {
 				w.wave = n
@@ -90,7 +90,7 @@ func (w *wobbulator) wireFVFCells() {
 		},
 	})
 	adoptDescControl(ControlDesc{
-		ID: "fvf-mod", Label: "mod", IsSelect: true, SelectDef: "0", ResetID: "rst-fvf-mod",
+		ID: "fvf-mod", Label: "mod", IsSelect: true, SelectDef: "0", PermaKey: "fvm", ResetID: "rst-fvf-mod",
 		SelectApply: func(v string) {
 			if n, err := strconv.Atoi(v); err == nil {
 				w.mod = n
