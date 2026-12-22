@@ -3,6 +3,7 @@ package rackhost
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -203,8 +204,8 @@ func TestTheCaptureIsTheRacksOwnSpeakersWithNoMonitor(t *testing.T) {
 	r, c := idleRack(t, "xy")
 	set(t, r, "gen-x-wave", "0", "gen-x-lvl", "60", "mix-sl-g1", "1", "mix-sr-g1", "1")
 	looks(t, r, c, 0.5)
-	if err := r.SoundErr(); err != nil {
-		t.Errorf("the rack says %v; its own speakers stand in for the monitor", err)
+	if err := r.SoundErr(); err == nil || !strings.Contains(err.Error(), "no monitor here") {
+		t.Errorf("the rack says %v, not that it cannot hear the machine", err)
 	}
 	l, rt := r.sound.rack.window(sampleRate / 10)
 	if _, p := pitch(l); p < 0.3 {
@@ -212,6 +213,19 @@ func TestTheCaptureIsTheRacksOwnSpeakersWithNoMonitor(t *testing.T) {
 	}
 	if _, p := pitch(rt); p < 0.3 {
 		t.Errorf("RACK R peaks at %.3f; GEN 1 on the speakers should reach it through CAP R", p)
+	}
+	set(t, r, r.selector, "globe")
+	look(t, r)
+	if err := r.SoundErr(); err != nil {
+		t.Errorf("with nothing listening the rack still says %v", err)
+	}
+
+	// A platform with nothing to capture has nothing wrong with it.
+	startCapture = func(string, func([]float32) error) (func(), error) { return nil, errCaptureNone }
+	set(t, r, r.selector, "xy")
+	looks(t, r, c, 0.5)
+	if err := r.SoundErr(); err != nil || !r.sound.capt.loopback {
+		t.Errorf("where there is no capture the rack says %v, its own speakers heard: %v", err, r.sound.capt.loopback)
 	}
 }
 

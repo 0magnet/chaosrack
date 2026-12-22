@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -147,6 +148,10 @@ type capture struct {
 	err      error
 }
 
+// errCaptureNone is a capture's error where the platform never lets the
+// machine's audio be heard, which SoundErr leaves unsaid.
+var errCaptureNone = errors.New("no capture of what is playing on this platform")
+
 // captureDepth is how much of the capture waits to be mixed.
 const captureDepth = sampleRate
 
@@ -210,7 +215,7 @@ func (c *capture) close() {
 // something shows it. The Mixer's MIC switch records the microphone; off, the
 // capture is what the machine plays, and where the rack cannot hear that
 // (Android, or no sound server) it is the rack's own sound, as a monitor of
-// its speakers. Called with r.mu held.
+// its speakers, and SoundErr says so. Called with r.mu held.
 func (r *Rack) needCapture() {
 	s := r.sound
 	// Held throughout: opening or closing a record waits on nothing that
@@ -237,9 +242,13 @@ func (r *Rack) needCapture() {
 			r.switchOffQuiet(micSwitch)
 		default:
 			c.stop, c.loopback = func() {}, true
+			if !errors.Is(err, errCaptureNone) {
+				c.err = err
+			}
 		}
 	case !want && c.running():
 		c.close()
+		c.err = nil
 	case !want:
 		c.err = nil
 	}

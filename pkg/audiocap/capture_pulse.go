@@ -16,21 +16,10 @@ func (o Options) start(write func([]float32) error) (func(), error) {
 		return nil, fmt.Errorf("pulse.NewClient: %w (is PulseAudio/PipeWire running?)", err)
 	}
 
-	opts := []pulse.RecordOption{pulse.RecordSampleRate(o.SampleRate)}
-	if o.Channels == 2 {
-		// Interleaved L,R,L,R… — pulse writes the stream as it is recorded, and
-		// the reader de-interleaves. Nothing here mixes: what the display makes
-		// of two channels is the display's decision, not the capture's.
-		opts = append(opts, pulse.RecordStereo)
-	}
-	if o.Latency > 0 {
-		opts = append(opts, pulse.RecordLatency(o.Latency))
-	}
-	if opt, desc, err := o.sourceOption(client); err != nil {
-		log.Printf("audiocap: source %q: %v — falling back to default source", o.Source, err)
-	} else if opt != nil {
-		opts = append(opts, opt)
-		log.Printf("audiocap: capturing %s", desc)
+	opts, err := o.recordOptions(client)
+	if err != nil {
+		client.Close()
+		return nil, err
 	}
 
 	stream, err := client.NewRecord(pulse.Float32Writer(func(p []float32) (int, error) {
@@ -53,21 +42,42 @@ func (o Options) start(write func([]float32) error) (func(), error) {
 	}, nil
 }
 
-func (o Options) sourceOption(client *pulse.Client) (pulse.RecordOption, string, error) {
+// sources is what a sound server answers about its outputs and inputs, as
+// *pulse.Client does.
+type sources interface {
+	DefaultSink() (*pulse.Sink, error)
+	SourceByID(name string) (*pulse.Source, error)
+}
+
+// recordOptions is how o is recorded from s: from the source asked for or an
+// error, never from another, which could be the microphone.
+func (o Options) recordOptions(s sources) ([]pulse.RecordOption, error) {
+	opts := []pulse.RecordOption{pulse.RecordSampleRate(o.SampleRate)}
+	if o.Channels == 2 {
+		// Interleaved L,R,L,R… — pulse writes the stream as it is recorded, and
+		// the reader de-interleaves. Nothing here mixes: what the display makes
+		// of two channels is the display's decision, not the capture's.
+		opts = append(opts, pulse.RecordStereo)
+	}
+	if o.Latency > 0 {
+		opts = append(opts, pulse.RecordLatency(o.Latency))
+	}
 	switch o.Source {
 	case "", "default":
-		return nil, "", nil
 	case "monitor":
-		sink, err := client.DefaultSink()
+		sink, err := s.DefaultSink()
 		if err != nil {
-			return nil, "", err
+			return nil, fmt.Errorf("no monitor of what is playing: %w", err)
 		}
-		return pulse.RecordMonitor(sink), "monitor of default sink " + sink.ID(), nil
+		opts = append(opts, pulse.RecordMonitor(sink))
+		log.Printf("audiocap: capturing monitor of default sink %s", sink.ID())
 	default:
-		src, err := client.SourceByID(o.Source)
+		src, err := s.SourceByID(o.Source)
 		if err != nil {
-			return nil, "", err
+			return nil, fmt.Errorf("source %q: %w", o.Source, err)
 		}
-		return pulse.RecordSource(src), "source " + src.ID(), nil
+		opts = append(opts, pulse.RecordSource(src))
+		log.Printf("audiocap: capturing source %s", src.ID())
 	}
+	return opts, nil
 }

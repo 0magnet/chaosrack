@@ -42,7 +42,8 @@ type Options struct {
 	// Source is "" or "default" for the default input, "monitor" for what
 	// the default output is playing (PulseAudio's monitor of the default sink,
 	// WASAPI loopback, or ScreenCaptureKit's system audio), or a PulseAudio
-	// source ID. Source IDs are PulseAudio only.
+	// source ID. Source IDs are PulseAudio only. One that is not there is an
+	// error from Start, never a recording of another.
 	Source string
 
 	// Channels is 1 or 2. Two records the source as it is — a monitor of a
