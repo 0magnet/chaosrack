@@ -473,3 +473,22 @@ func TestTheDefaultEpsilonIsReadableOnEveryRegisteredSystem(t *testing.T) {
 		t.Errorf("%s lit %.4f of the square at the default ε: a white square", worstHi, hi)
 	}
 }
+
+// At the smallest step a knob gives, the run-in alone is over the budget;
+// the plot is of a shorter run, not of nothing.
+func TestEveryFlowHasASpanAtItsSmallestStep(t *testing.T) {
+	defer dynamics.ResetParams()
+	for _, mode := range dynamics.Keys() {
+		ps := dynamics.Params(mode)
+		if len(ps) == 0 || ps[0].Label != "dt" {
+			continue
+		}
+		if err := dynamics.SetParam(ps[0].ID, ps[0].Min); err != nil {
+			t.Fatal(err)
+		}
+		span := Span(mode, 200, 256)
+		if s := TrajectorySeries(mode, 256, span); len(s) != 3*256 {
+			t.Errorf("%s at dt %v: a span of %v and %d numbers", mode, ps[0].Min, span, len(s))
+		}
+	}
+}

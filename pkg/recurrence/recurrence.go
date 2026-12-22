@@ -333,7 +333,13 @@ func RQA(mat []byte, n int) RQAResult {
 // the system's own time units — the run-in from the initial condition onto the
 // attractor, which is not part of the attractor. The same value
 // DefaultTrajectory uses, for the same reason.
+//
+// At the smallest steps it alone would be over recTrajStepBudget, and it is
+// three quarters of that instead (runIn).
 const recTrajTransient = 20
+
+// runIn is the run-in of a flow stepped by dt.
+func runIn(dt float64) float64 { return min(recTrajTransient, recTrajStepBudget*dt*3/4) }
 
 // recTrajStepBudget caps the integration one trajectory may cost. It is the
 // difference between a mode that redraws and one that wedges the tab, and the
@@ -376,13 +382,7 @@ func Span(mode string, want float64, n int) float64 {
 	if floor := float64(n) * dt; want < floor {
 		want = floor
 	}
-	if ceil := float64(recTrajStepBudget)*dt - recTrajTransient; want > ceil {
-		if ceil <= 0 {
-			return 0
-		}
-		return ceil
-	}
-	return want
+	return min(want, recTrajStepBudget*dt-runIn(dt))
 }
 
 // TrajectorySeries integrates a registered flow and returns exactly n points of
@@ -409,11 +409,12 @@ func Span(mode string, want float64, n int) float64 {
 // the selection is dense — rather than selecting out of a series Trajectory has
 // already thinned to n by its own rule.
 func TrajectorySeries(mode string, n int, span float64) []float64 {
-	if n < 2 || span <= 0 {
+	sys, ok := dynamics.FlowFor4(mode)
+	if !ok || n < 2 || span <= 0 {
 		return nil
 	}
 	pts := dynamics.Trajectory(mode, dynamics.TrajectoryOptions{
-		Transient: recTrajTransient,
+		Transient: runIn(sys.Dt()),
 		Duration:  span,
 		MaxPoints: 4 * n,
 	})
