@@ -179,7 +179,11 @@ func renderPortrait(key string, idx int) error {
 	if f, ok := attractor.StaticFigure(key, 2); ok && f.Kind == attractor.FigurePoints {
 		turn = nil
 	} else {
-		base = append(base, "--angle", "0.349066,0,0")
+		angle := "0.349066,0,0"
+		if a, ok := portraitAngles[key]; ok {
+			angle = a
+		}
+		base = append(base, "--angle", angle)
 	}
 	run := func(args ...string) error {
 		out, err := exec.Command(self, append(base, args...)...).CombinedOutput() //nolint:gosec // this binary, with arguments built here
@@ -835,6 +839,10 @@ const portraitTurns = 6
 var portraitSets = map[string][]string{
 	"turtle": {"turtle-trail=2"},
 }
+
+// portraitAngles are the poses of models that 20° about x shows badly: a
+// surface repeating along the axes has its sheets one behind another there.
+var portraitAngles = map[string]string{"gyroid": "0.4,0.5,0", "algebraic": "0.4,0.5,0"}
 
 // chestSphereTop is the link fields of the Chestahedron's sphere from above:
 // FORM sphere, turned 90° about X, zoomed in, auto-rotate off. The README's

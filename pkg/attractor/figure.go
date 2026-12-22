@@ -3,6 +3,7 @@ package attractor
 import (
 	"image"
 	"math"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/chester"
@@ -77,6 +78,14 @@ func StaticFigure(key string, points int) (Figure, bool) {
 			}
 		}
 		return linesFigure(sacred.Form(int(k[0]+0.5), k[1], k[2], sacredDim(int(k[3]+0.5))).Geom()), true
+	case "gyroid", "algebraic":
+		def := ImplicitDefaults[key]
+		return ImplicitFigure(key, func(id string) float64 {
+			if v, ok := figureSets[id]; ok {
+				return float64(v)
+			}
+			return float64(def[slices.Index(ImplicitKnobs[key], id)])
+		}), true
 	case "nestedcube":
 		return linesFigure(geom.Lines{Vertices: verticesCube, Indices: indicesCube}), true
 	case "torus":
@@ -260,6 +269,11 @@ func FigureKnobs() []struct {
 	}
 	for i, id := range SacredKnobs {
 		add(id, float32(SacredDefaults[i]))
+	}
+	for _, model := range []string{"gyroid", "algebraic"} {
+		for i, id := range ImplicitKnobs[model] {
+			add(id, ImplicitDefaults[model][i])
+		}
 	}
 	return out
 }

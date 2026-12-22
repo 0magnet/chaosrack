@@ -153,6 +153,18 @@ var GridSweepParams = map[string][]GridParam{
 		{"sacred-detail", "detail", 0, 10},
 		{"sacred-dim", "dim", 2, 3},
 	},
+	"gyroid": {
+		{"gyroid-morph", "morph", 0, 1},
+		{"gyroid-level", "level", -1, 1},
+		{"gyroid-wall", "wall", 0, 1},
+		{"gyroid-cells", "cells", 0.5, 4},
+		{"gyroid-lines", "lines", 4, 40},
+	},
+	"algebraic": {
+		{"algebraic-level", "level", -1, 1},
+		{"algebraic-size", "size", 0.3, 2},
+		{"algebraic-lines", "lines", 4, 40},
+	},
 	"takens": {
 		{"takens-tau", "τ", 1, 512},
 		{"takens-win", "win", 5, 500},

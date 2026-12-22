@@ -9,6 +9,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/analysis"
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/implicit"
 	"github.com/0magnet/chaosrack/pkg/sacred"
 )
 
@@ -46,6 +47,10 @@ var paramLabels = map[string][]string{
 	"polyhedron-op":     polyOpNames(),
 	"chestahedron-form": chester.FormNames,
 	"sacred-form":       sacred.FormNames,
+	"gyroid-form":       implicit.PeriodicNames,
+	"gyroid-cut":        implicit.CutNames,
+	"algebraic-form":    implicit.AlgebraicNames,
+	"algebraic-cut":     implicit.CutNames,
 	"globe-par":         {"rings", "spiral"},
 	"globe-rev":         {"cw", "ccw"},
 	"ga-wa":             GraphicArtistWaves,
@@ -129,30 +134,34 @@ var paramRingLabels = map[string][]string{
 	"turtle-view":  {"free", "end", "back", "acrs", "up"},
 	"turtle-turn":  TurtleTurns,
 	// Transform sizes abbreviated past 512, where the digits stop fitting.
-	"spect-dft":   {"64", "128", "256", "512", "1k", "2k", "4k", "8k"},
-	"spect-win":   {"hann", "hamm", "bart", "rect"},
-	"spect-scale": {"log", "lin"},
-	"globe-par":   {"ring", "spir"},
-	"globe-rev":   {"cw", "ccw"},
-	"stereo-axes": stereoAxisRing,
-	"stereo-trig": stereoTrigRing,
-	"stereo-tsrc": trigSrcRing,
-	"stereo-tcpl": trigCplRing,
-	"stereo-trun": trigRunRing,
-	"stereo-grat": gratRing,
-	"polar-map":   polarMapRing,
-	"xy-basis":    xyBasisRing,
-	"takens-chan": tapChanRing,
-	"polar-chan":  tapChanRing,
-	"rta-chan":    tapChanRing,
-	"rta-frac":    acoustics.RTAFractionRing,
-	"xf-frac":     acoustics.RTAFractionRing,
-	"xf-show":     xfShowRing,
-	"xf-swap":     {"L", "R"},
-	"wfall-swap":  {"L", "R"},
-	"wfall-src":   {"dcay", "live"},
-	"wfall-chan":  tapChanRing,
-	"wfall-fft":   wfallFFTRing,
+	"spect-dft":      {"64", "128", "256", "512", "1k", "2k", "4k", "8k"},
+	"spect-win":      {"hann", "hamm", "bart", "rect"},
+	"spect-scale":    {"log", "lin"},
+	"globe-par":      {"ring", "spir"},
+	"gyroid-form":    {"gyr", "P", "D", "neo", "iwp", "S", "lid"},
+	"gyroid-cut":     {"cube", "ball", "blok", "sbal"},
+	"algebraic-form": {"tang", "cleb", "cayl", "kumm", "brth"},
+	"algebraic-cut":  {"cube", "ball", "blok", "sbal"},
+	"globe-rev":      {"cw", "ccw"},
+	"stereo-axes":    stereoAxisRing,
+	"stereo-trig":    stereoTrigRing,
+	"stereo-tsrc":    trigSrcRing,
+	"stereo-tcpl":    trigCplRing,
+	"stereo-trun":    trigRunRing,
+	"stereo-grat":    gratRing,
+	"polar-map":      polarMapRing,
+	"xy-basis":       xyBasisRing,
+	"takens-chan":    tapChanRing,
+	"polar-chan":     tapChanRing,
+	"rta-chan":       tapChanRing,
+	"rta-frac":       acoustics.RTAFractionRing,
+	"xf-frac":        acoustics.RTAFractionRing,
+	"xf-show":        xfShowRing,
+	"xf-swap":        {"L", "R"},
+	"wfall-swap":     {"L", "R"},
+	"wfall-src":      {"dcay", "live"},
+	"wfall-chan":     tapChanRing,
+	"wfall-fft":      wfallFFTRing,
 }
 
 // turtlePhysParams are the weight controls. They are not in attractorParams
@@ -276,6 +285,24 @@ var attractorParams = map[string][]paramDef{
 		{"sacred-morph", "morph", &sacredK.morphF, float32(SacredDefaults[1]), 0, 2, 0.01},
 		{"sacred-detail", "detail", &sacredK.detailF, float32(SacredDefaults[2]), 0, sacred.MaxDetail, 1},
 		{"sacred-dim", "dim", &sacredK.dimF, float32(SacredDefaults[3]), 2, 3, 1},
+	},
+	// The Gyroid and the Algebraic Surface: which surface, which level of its
+	// function, and how it is cut and drawn. See implicitsurface.go.
+	"gyroid": {
+		implicitParam("gyroid", 0, "form", 0, implicit.NumPeriodic-1, 1),
+		implicitParam("gyroid", 1, "morph", 0, 1, 0.01),
+		implicitParam("gyroid", 2, "level", -1, 1, 0.01),
+		implicitParam("gyroid", 3, "wall", 0, 1, 0.01),
+		implicitParam("gyroid", 4, "cells", 0.5, 4, 0.25),
+		implicitParam("gyroid", 5, "lines", 4, 40, 1),
+		implicitParam("gyroid", 6, "cut", 0, implicit.NumCuts-1, 1),
+	},
+	"algebraic": {
+		implicitParam("algebraic", 0, "form", 0, implicit.NumAlgebraic-1, 1),
+		implicitParam("algebraic", 1, "level", -1, 1, 0.01),
+		implicitParam("algebraic", 2, "size", 0.3, 2, 0.05),
+		implicitParam("algebraic", 3, "lines", 4, 40, 1),
+		implicitParam("algebraic", 4, "cut", 0, implicit.NumCuts-1, 1),
 	},
 
 	"globe": {

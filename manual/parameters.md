@@ -354,6 +354,77 @@ dimensions — 2 draws the figure flat, 3 as the solid whose shadow it is: looki
 The Egg of Life's eight spheres down a cube's diagonal are the Seed of Life; the star tetrahedron down the same axis is the hexagram; the sphere packing whose first shell is Fuller's vector equilibrium is the Flower of Life's lattice in layers.
 The golden rectangles become three at right angles, whose corners are the icosahedron's, and the sunflower becomes the Fibonacci sphere.
 
+### form
+
+<!-- key: p.gyroid-form -->
+form — which surface.
+gyroid: Schoen's, with no straight line in it. schwarz-p: a room with a round door in each of its six walls. schwarz-d: tunnels along the diamond's bonds, four meeting at each joint.
+neovius: Schwarz P's doors with twelve more tunnels between them, out along the edges. i-wp: Schoen's, tunnels from each center to the eight corners round it. fischer-koch-s: a tighter weave, its tunnels meeting in threes. lidinoid: the gyroid's cousin, with finer necks.
+morph blends it into the next one, and the last into the gyroid.
+
+### morph
+
+<!-- key: p.gyroid-morph -->
+morph — blends the surface into the next one on form: 0 is form's own, 1 the next one's.
+It blends the two functions, so the holes join and part on the way. From schwarz-p it runs to schwarz-d, from the gyroid to schwarz-p.
+
+### level
+
+<!-- key: p.gyroid-level -->
+level — which level of the function is drawn: 0 is the surface that parts space into two equal labyrinths.
+Turned up, one side swells and its channels widen as the other's thin, break into pieces and are gone by 1. Turned down, the other way round. With cut at a solid it is how much of the block is cheese.
+
+### wall
+
+<!-- key: p.gyroid-wall -->
+wall — draws the surface as a sheet with two sides this far apart, instead of one surface with none.
+It is on level's scale, and is the sheet a 3D printer lays down. 0 is the bare surface. Past what level leaves it, one side is gone.
+
+### cells
+
+<!-- key: p.gyroid-cells -->
+cells — how many periods of the surface cross the cube.
+More of them need more lines to read.
+
+### lines
+
+<!-- key: p.gyroid-lines -->
+lines — how many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
+
+### cut
+
+<!-- key: p.gyroid-cut -->
+cut — what bounds the surface, which itself runs on forever.
+cube and ball leave it open at the edge, a sheet. solid block and solid ball close it there, so that it is the outside of a solid: the labyrinth level fills, or the wall when wall is up.
+
+### form
+
+<!-- key: p.algebraic-form -->
+form — which surface.
+tanglecube: a cube of eight lobes with a tunnel through each face. clebsch: the cubic with 27 real straight lines. cayley: the cubic with four nodes, points where it pinches to a cone. kummer: the quartic with sixteen. barth: the sextic with sixty-five.
+
+### level
+
+<!-- key: p.algebraic-level -->
+level — a constant added to the polynomial: 0 is the surface as it is known.
+Turned up, every node of cayley, kummer and barth opens into a neck; turned down, the surface parts there. On tanglecube it closes the tunnels, or thins the bars between the lobes until they part.
+
+### size
+
+<!-- key: p.algebraic-size -->
+size — how much of the surface is in the frame: 1 is its usual view, more takes in more of it, and less looks closer at the middle.
+
+### lines
+
+<!-- key: p.algebraic-lines -->
+lines — how many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
+
+### cut
+
+<!-- key: p.algebraic-cut -->
+cut — what bounds the surface, for all of them but the tanglecube run on forever.
+cube and ball leave it open at the edge. solid block and solid ball close it there, so that it is the outside of a solid, the side where the polynomial is negative.
+
 ### modulus
 
 <!-- key: p.turtle-mod -->

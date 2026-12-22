@@ -30,6 +30,8 @@ var modelParams = map[string][]ModelParam{
 	"ruttetra":      {{"rutt-lines", "line"}, {"rutt-disp", "disp"}, {"rutt-thresh", "thr"}, {"rutt-contrast", "cont"}, {"rutt-color", "col"}},
 	"shader":        {{"shader-pick", "shdr"}, {"shader-mix", "mix"}, {"shader-speed", "spd"}, {"shader-a", "a"}, {"shader-b", "b"}, {"shader-c", "c"}, {"shader-d", "d"}, {"shader-e", "e"}, {"shader-f", "f"}, {"shader-g", "g"}, {"shader-h", "h"}},
 	"sacred":        {{"sacred-form", "form"}, {"sacred-morph", "morph"}, {"sacred-detail", "detail"}, {"sacred-dim", "dim"}},
+	"gyroid":        {{"gyroid-form", "form"}, {"gyroid-morph", "morph"}, {"gyroid-level", "level"}, {"gyroid-wall", "wall"}, {"gyroid-cells", "cells"}, {"gyroid-lines", "lines"}, {"gyroid-cut", "cut"}},
+	"algebraic":     {{"algebraic-form", "form"}, {"algebraic-level", "level"}, {"algebraic-size", "size"}, {"algebraic-lines", "lines"}, {"algebraic-cut", "cut"}},
 	"pong":          {{"pong-speed", "speed"}, {"pong-paddle", "paddle"}, {"pong-skill", "skill"}, {"pong-pad-l", "left"}, {"pong-pad-r", "right"}},
 	"recurrence":    {{"rec-src", "src"}, {"rec-win", "win"}, {"rec-eps", "ε"}, {"rec-dim", "m"}, {"takens-tau", "τ"}},
 	"rta":           {{"rta-frac", "band"}, {"rta-chan", "src"}, {"rta-top", "top"}, {"rta-range", "rnge"}, {"rta-avg", "avg"}, {"rta-hold", "hold"}},

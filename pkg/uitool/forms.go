@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/chester"
+	"github.com/0magnet/chaosrack/pkg/implicit"
 	"github.com/0magnet/chaosrack/pkg/sacred"
 )
 
@@ -29,6 +30,8 @@ type formPreset struct {
 var modelForms = map[string][]formPreset{
 	"chestahedron": chestForms(),
 	"sacred":       sacredForms(),
+	"gyroid":       gyroidForms(),
+	"algebraic":    algebraicForms(),
 }
 
 // chestForms is every FORM at the MORPH and DETAIL that show it best: the
@@ -148,7 +151,43 @@ func formAngle(key string, f formPreset) string {
 		}
 		return "0,0,0"
 	}
+	if key == "gyroid" || key == "algebraic" {
+		return "0.4,0.5,0" // off every axis they are symmetrical about
+	}
 	return "0.349066,0,0"
+}
+
+// gyroidForms is every periodic surface at the number of periods it reads
+// best at, then what the other knobs make of the gyroid.
+func gyroidForms() []formPreset {
+	cells := map[string]string{"schwarz-p": "2", "neovius": "1.5", "fischer-koch-s": "1", "lidinoid": "1", "schwarz-d": "1"}
+	var out []formPreset
+	for i, n := range implicit.PeriodicNames {
+		c, ok := cells[n]
+		if !ok {
+			c = "1.5"
+		}
+		out = append(out, formPreset{n, [][2]string{{"gyroid-form", strconv.Itoa(i)}, {"gyroid-cells", c}}})
+	}
+	return append(out,
+		formPreset{"gyroid-to-p", [][2]string{{"gyroid-morph", "0.5"}}},
+		formPreset{"cheese", [][2]string{{"gyroid-level", "0.5"}, {"gyroid-cells", "2"}, {"gyroid-cut", strconv.Itoa(implicit.CutBlock)}}},
+		formPreset{"cheese-ball", [][2]string{{"gyroid-level", "0.2"}, {"gyroid-cut", strconv.Itoa(implicit.CutSolidBall)}}},
+		formPreset{"wall", [][2]string{{"gyroid-wall", "0.2"}, {"gyroid-cells", "1"}, {"gyroid-cut", strconv.Itoa(implicit.CutBlock)}}},
+	)
+}
+
+// algebraicForms is every algebraic surface as it is known, then two with
+// their nodes opened.
+func algebraicForms() []formPreset {
+	out := make([]formPreset, 0, len(implicit.AlgebraicNames)+2)
+	for i, n := range implicit.AlgebraicNames {
+		out = append(out, formPreset{n, [][2]string{{"algebraic-form", strconv.Itoa(i)}}})
+	}
+	open := func(name string, form int, level string) formPreset {
+		return formPreset{name, [][2]string{{"algebraic-form", strconv.Itoa(form)}, {"algebraic-level", level}}}
+	}
+	return append(out, open("kummer-open", implicit.KummerQuartic, "0.5"), open("barth-open", implicit.BarthSextic, "0.5"))
 }
 
 // sacredForms is every Sacred Geometry figure drawn whole (MORPH 1), at the

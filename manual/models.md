@@ -242,6 +242,25 @@ penrose is Penrose's tiling of thick and thin rhombs, grown by cutting triangles
 sriyantra is the Sri Yantra, whose nine triangles must meet three at a time, an over-determined construction drawn here from solved coordinates (after Kulaichev); in dim 3 it is the Meru, the yantra raised as a mountain.
 The Equation module gives each figure's numbers, Kepler's spheres against the planets' real orbits among them.
 
+### Gyroid
+
+<!-- key: model.gyroid -->
+Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
+form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S and the lidinoid. morph blends each into the next.
+level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
+cells is how many periods there are across, and lines how closely it is drawn.
+Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid). Drag through it, or modulate level or morph from the sound.
+
+### Algebraic Surface
+
+<!-- key: model.algebraic -->
+Algebraic Surface — A polynomial in x, y and z set to zero, five famous ones.
+The tanglecube is a cube with a tunnel through every face. Clebsch's cubic holds 27 straight lines, all real. Cayley's cubic is four points where the surface pinches to a cone, the most a cubic can have.
+The others hold the record of their degree too: Kummer's quartic with 16 such nodes, and Barth's sextic with 65, 50 of them here and 15 at infinity.
+form picks the surface. level adds a constant to the polynomial, which opens every node into a neck or parts it into two. size is how much of the surface is in the frame, lines how closely it is drawn and cut what bounds it.
+The equations are MathWorld's (Tanglecube, Clebsch Diagonal Cubic, Cayley Cubic, Kummer Surface, Barth Sextic). Edit the one in the Equation module to make your own.
+
 ### Nested Cube
 
 <!-- key: model.nestedcube -->

@@ -261,6 +261,8 @@ func ShapeFigure(key string, knob func(id string) float64, roll float64) (Figure
 			knob("chestahedron-morph"), knob("chestahedron-detail")).Geom()), true
 	case "sacred":
 		return linesFigure(sacred.Form(round("sacred-form"), knob("sacred-morph"), knob("sacred-detail"), sacredDim(round("sacred-dim"))).Geom()), true
+	case "gyroid", "algebraic":
+		return ImplicitFigure(key, knob), true
 	case "lissajou":
 		a, b, c := knob("lissajou-a"), knob("lissajou-b"), knob("lissajou-c")
 		if a <= 0 || b <= 0 || c <= 0 {

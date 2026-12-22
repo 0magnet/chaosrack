@@ -474,7 +474,8 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 	// its exact numbers and the near misses (chester.Info).
 	var polyLines [4][2]string
 	polyRun := false
-	lined := mode == "polyhedron" || mode == "chestahedron" || mode == "sacred"
+	surface := implicitModels[mode]
+	lined := mode == "polyhedron" || mode == "chestahedron" || mode == "sacred" || surface != nil
 	switch mode {
 	case "polyhedron":
 		polyLines, polyRun = polyEquationLines()
@@ -482,6 +483,8 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 		polyLines = chester.Info(chestKnobs())
 	case "sacred":
 		polyLines = sacred.EquationLines(sacredKnobs())
+	case "gyroid", "algebraic":
+		polyLines, polyRun = implicitEquationLines(mode, surface.knobs), true
 	}
 	col := dom.Doc.Call("createElement", "span")
 	col.Set("className", "pcell")
@@ -507,6 +510,9 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 			} else {
 				inp.Set("title", doc("equation.solid"))
 				dom.On(inp, "change", func(js.Value, []js.Value) any {
+					if surface != nil { // framed as it is here
+						c.extent = float32(min(implicitExtent(mode, surface.knobs), 10))
+					}
 					c.seedCustomSurface(inp.Get("value").String())
 					if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
 						ms.Set("value", "custom")
