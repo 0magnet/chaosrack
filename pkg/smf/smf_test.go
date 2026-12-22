@@ -308,3 +308,24 @@ func TestANoteOfNoLengthEndsAtOnce(t *testing.T) {
 		}
 	}
 }
+
+// A file cut anywhere past its first track's header is read as far as it
+// goes.
+func TestACutFileIsReadAsFarAsItGoes(t *testing.T) {
+	whole := chordsAndDrums()
+	b := whole.Encode()
+	last := len(whole.Tracks) - 1
+	f, err := Parse(b[:len(b)-1])
+	if err != nil {
+		t.Fatalf("a file one byte short: %v", err)
+	}
+	got, want := len(f.Tracks[last].Events), len(whole.Tracks[last].Events)
+	if len(f.Tracks) != last+1 || got < want-1 {
+		t.Errorf("%d tracks, %d events in the last; want %d and at least %d", len(f.Tracks), got, last+1, want-1)
+	}
+	for n := 22; n < len(b); n++ {
+		if _, err := Parse(b[:n]); err != nil {
+			t.Fatalf("cut to %d of %d bytes: %v", n, len(b), err)
+		}
+	}
+}

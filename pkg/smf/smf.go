@@ -78,7 +78,8 @@ type File struct {
 	Tracks   []Track
 }
 
-// Errors Parse reports.
+// ErrNotSMF is Parse's for anything else. ErrTruncated is where a track's
+// data ran out, which Parse reads up to and does not report.
 var (
 	ErrNotSMF    = errors.New("smf: not a standard MIDI file")
 	ErrTruncated = errors.New("smf: truncated")
@@ -134,7 +135,7 @@ func Parse(b []byte) (*File, error) {
 			continue
 		}
 		t, err := parseTrack(body)
-		if err != nil {
+		if err != nil && !errors.Is(err, ErrTruncated) {
 			return nil, fmt.Errorf("smf: track %d: %w", len(f.Tracks), err)
 		}
 		f.Tracks = append(f.Tracks, t)
