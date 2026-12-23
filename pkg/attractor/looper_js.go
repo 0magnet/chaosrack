@@ -245,7 +245,7 @@ func (l *loopRack) run() {
 
 // push presses the button id: a hand, a key, a pedal or an agent.
 func (l *loopRack) push(id string) {
-	if (id == looper.ControlPress || l.loop.Sounding()) && !l.ensureGraph() {
+	if id == looper.ControlPress && !l.ensureGraph() {
 		return
 	}
 	now := l.now()
