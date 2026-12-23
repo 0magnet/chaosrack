@@ -215,33 +215,33 @@ func TestReleaseWithNoMacOSFileToKeep(t *testing.T) {
 	r.holds(map[string]string{linux: newest})
 }
 
-// macOS builds as GitHub's API gives them.
+// The macOS job, which builds both files, as GitHub's API gives it.
 const (
-	macQueued  = `{"name":"macos %s","status":"queued","conclusion":null,"runner_id":0}`
-	macRunning = `{"name":"macos %s","status":"in_progress","conclusion":null,"runner_id":7}`
-	macDone    = `{"name":"macos %s","status":"completed","conclusion":"success","runner_id":7}`
-	macFailed  = `{"name":"macos %s","status":"completed","conclusion":"failure","runner_id":7}`
-	macUntaken = `{"name":"macos %s","status":"completed","conclusion":"cancelled","runner_id":0}` //nolint:misspell // GitHub's spelling
+	macQueued  = `{"name":"macos arm64 amd64","status":"queued","conclusion":null,"runner_id":0}`
+	macRunning = `{"name":"macos arm64 amd64","status":"in_progress","conclusion":null,"runner_id":7}`
+	macDone    = `{"name":"macos arm64 amd64","status":"completed","conclusion":"success","runner_id":7}`
+	macFailed  = `{"name":"macos arm64 amd64","status":"completed","conclusion":"failure","runner_id":7}`
+	macUntaken = `{"name":"macos arm64 amd64","status":"completed","conclusion":"cancelled","runner_id":0}` //nolint:misspell // GitHub's spelling
 )
 
 func TestReleaseMacOSBuildsStanding(t *testing.T) {
 	for _, c := range []struct {
 		name  string
-		polls [][2]string // arm64, amd64
+		polls []string
 		want  string
 		fails bool
 	}{
-		{"both done", [][2]string{{macDone, macDone}}, "", false},
-		{"no machine yet", [][2]string{{macQueued, macDone}}, "arm64", false},
-		{"no machine ever", [][2]string{{macUntaken, macUntaken}}, "arm64 amd64", false},
-		{"one at work is waited for", [][2]string{{macQueued, macRunning}, {macQueued, macDone}}, "arm64", false},
-		{"one at work fails", [][2]string{{macQueued, macRunning}, {macQueued, macFailed}}, "", true},
-		{"one failed", [][2]string{{macFailed, macRunning}}, "", true},
+		{"done", []string{macDone}, "", false},
+		{"no machine yet", []string{macQueued}, "arm64 amd64", false},
+		{"no machine ever", []string{macUntaken}, "arm64 amd64", false},
+		{"at work is waited for", []string{macRunning, macRunning, macDone}, "", false},
+		{"at work fails", []string{macRunning, macFailed}, "", true},
+		{"failed", []string{macFailed}, "", true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := newRelease(t)
 			for i, p := range c.polls {
-				r.write(fmt.Sprintf("jobs.%d", i+1), fmt.Sprintf(`{"jobs":[{"name":"pure","status":"completed","conclusion":"success"},`+p[0]+`,`+p[1]+`]}`, "arm64", "amd64"))
+				r.write(fmt.Sprintf("jobs.%d", i+1), `{"jobs":[{"name":"pure","status":"completed","conclusion":"success"},`+p+`]}`)
 			}
 			out, err := r.run("release-macos.sh", "me/rack", "5")
 			if (err != nil) != c.fails || !c.fails && strings.TrimSpace(out) != c.want {

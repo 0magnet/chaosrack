@@ -105,21 +105,18 @@ jobs:
           name: dist-gio-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/
 
-  # The same on macOS, apart because GitHub may have no such machine free, and
-  # gives up on the job after a quarter of an hour. publish goes ahead without
-  # it then. A build that fails fails publish instead (scripts/release-macos.sh
-  # tells the two apart, by the job's name), so it is not this job that does.
+  # The same on macOS, apart because GitHub may have no such machine free. It
+  # gives up on the job after a quarter of an hour, which marks the whole run
+  # failed. One Intel machine builds both files: in the last 82 releases the
+  # arm64 machines were not to be had 12 times and the Intel ones once.
+  # publish goes ahead without the job then, and the release's text says which
+  # commit the files it keeps are from. A build that fails fails publish
+  # (scripts/release-macos.sh tells the two apart, by the job's name).
   gio-macos:
-    name: macos ${{ matrix.arch }}
+    name: macos arm64 amd64
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: darwin, arch: arm64, runner: macos-latest }
-          - { os: darwin, arch: amd64, runner: macos-15-intel }
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
         with:
@@ -136,18 +133,22 @@ jobs:
           CGO_ENABLED: "1"
         run: |
           set -eu
-          test "$(go env GOOS)/$(go env GOARCH)" = "${{ matrix.os }}/${{ matrix.arch }}"
-          mkdir -p dist stage
-          go build -tags gio,pipewire -trimpath -ldflags="-s -w" -o stage/chaosrack .
-          file stage/chaosrack
-          ./stage/chaosrack gio --help
+          mkdir -p dist
           extra=$(ls README.md LICENSE* 2>/dev/null || true)
-          [ -n "$extra" ] && cp $extra stage/
-          tar -czf "dist/chaosrack-gio-${{ matrix.os }}-${{ matrix.arch }}.tar.gz" -C stage .
+          for arch in amd64 arm64; do
+            rm -rf stage && mkdir stage
+            GOARCH=$arch go build -tags gio,pipewire -trimpath -ldflags="-s -w" -o stage/chaosrack .
+            file stage/chaosrack
+            test "$(lipo -archs stage/chaosrack)" = "$(echo $arch | sed s/amd64/x86_64/)"
+            # An arm64 Mac starts no program without a signature, which the linker adds.
+            if [ $arch = arm64 ]; then codesign -v stage/chaosrack; else ./stage/chaosrack gio --help; fi
+            [ -n "$extra" ] && cp $extra stage/
+            tar -czf "dist/chaosrack-gio-darwin-$arch.tar.gz" -C stage .
+          done
           ls -l dist
       - uses: actions/upload-artifact@v4
         with:
-          name: dist-gio-${{ matrix.os }}-${{ matrix.arch }}
+          name: dist-gio-darwin
           path: dist/
 
   # The Android app, universal (arm64, arm, x86_64), signed with the release
