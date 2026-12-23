@@ -933,18 +933,18 @@
   },
   {
     "id": "wf",
-    "label": "Wow \u0026 Flutter",
-    "title": "3.9 · Wow \u0026 Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W\u0026F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
+    "label": "Wow & Flutter",
+    "title": "3.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
     "image": "docs/img/module/wf.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "--.--------.-\n      --.-",
-        "title": "3.9.1.a · Wow \u0026 flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
+        "title": "3.9.1.a · Wow & flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
       },
       {
         "label": "nom",
-        "title": "3.10.1 · Wow \u0026 flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be.\n3150 is what the test records carry.\nSet it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.",
+        "title": "3.10.1 · Wow & flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be.\n3150 is what the test records carry.\nSet it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.",
         "positions": [
           {
             "label": "0",
@@ -958,7 +958,7 @@
       },
       {
         "label": "rate",
-        "title": "3.10.2 · Wow \u0026 flutter / rate / label",
+        "title": "3.10.2 · Wow & flutter / rate / label",
         "positions": [
           {
             "label": "4/s",
@@ -980,7 +980,7 @@
       },
       {
         "label": "window",
-        "title": "3.10.3 · Wow \u0026 flutter / window / label",
+        "title": "3.10.3 · Wow & flutter / window / label",
         "positions": [
           {
             "label": "2s",
@@ -2760,7 +2760,7 @@
       },
       {
         "label": "lfo",
-        "title": "7.4.1 · LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift.\nDoes nothing while DPTH is 0.",
+        "title": "7.4.1 · LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0.\nDoes nothing while DPTH is 0.",
         "positions": [
           {
             "label": "0.05",
@@ -2774,7 +2774,7 @@
       },
       {
         "label": "dpth",
-        "title": "7.5.1 · LFO depth — how far the LFO moves what DEST says; 0 is off.\nAt 1 that is a whole tone either way, two octaves of the filter, or the level all the way down.\nRaised from 0, it is heard from the next note on.",
+        "title": "7.5.1 · LFO depth — how strongly the sound wavers; 0 is steady.\nIt is how far the LFO moves what DEST says.\nAt 1 that is a whole tone either way, two octaves of the filter, or the level all the way down.\nRaised from 0, it is heard from the next note on.",
         "positions": [
           {
             "label": "0",
@@ -2788,7 +2788,7 @@
       },
       {
         "label": "lwav",
-        "title": "7.6.1 · LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.",
+        "title": "7.6.1 · LFO wave — how the sound wavers: smoothly, in jumps, or sliding one way. Does nothing while DPTH is 0.\nTurn LFO down to hear the difference.",
         "positions": [
           {
             "label": "sine",
@@ -2810,7 +2810,7 @@
       },
       {
         "label": "dest",
-        "title": "7.7.1 · LFO destination — what it moves. Does nothing while DPTH is 0.",
+        "title": "7.7.1 · LFO destination — what wavers: the pitch, the loudness, the brightness, or a knob of the FM or of the string. Does nothing while DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is.",
         "positions": [
           {
             "label": "ptch",
@@ -2823,6 +2823,26 @@
           {
             "label": "lvl",
             "title": "7.7.1 · level — tremolo"
+          },
+          {
+            "label": "indx",
+            "title": "7.7.1 · FM index — the bell bites and softens"
+          },
+          {
+            "label": "rato",
+            "title": "7.7.1 · FM ratio — the bell shimmers against itself"
+          },
+          {
+            "label": "strk",
+            "title": "7.7.1 · strike — the hammer moves along the string, and the tone goes from round to hollow"
+          },
+          {
+            "label": "inhm",
+            "title": "7.7.1 · stretch — the overtones move apart from the note and back"
+          },
+          {
+            "label": "tilt",
+            "title": "7.7.1 · tilt — the overtones come up and go down together"
           }
         ]
       },
@@ -3411,49 +3431,284 @@
     ]
   },
   {
+    "id": "wander",
+    "label": "Wander",
+    "title": "11.1 · Wander — three slow voltages that move like an LFO's but never quite repeat. They come from a chaotic flow going round and round, and the screen shows where it is.\nNothing hears them until you send them somewhere. There are three ways:\nTurn X DPTH, Y DPTH or Z DPTH, and the notes of the Keys are moved by what DEST says. It is heard from the next note on.\nPin WX, WY or WZ in the Mod matrix, and a knob of the model follows it.\nPin X, Y or Z under WANDER in the Mixer, to see it on a scope, or to hear it when RATE is high enough to be a tone.\nWhile nothing uses it, it stands still.\nTurn LOOP from free to 1 and the wandering becomes a pattern that repeats exactly. Turn it back to free and the pattern comes apart again.",
+    "image": "docs/img/module/wander.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "flow",
+        "title": "11.1.1 · Flow — which system the voltages come from. Each has a gait of its own, and each starts from its own fixed place",
+        "positions": [
+          {
+            "label": "lrnz",
+            "title": "11.1.1 · Lorenz — circles one side a few times, then flips to the other, and you cannot tell when. Z beats twice as fast as X"
+          },
+          {
+            "label": "rosl",
+            "title": "11.1.1 · Rössler — smooth, even waves in X and Y that grow and fall back. Z rests near the bottom and jumps up now and then"
+          },
+          {
+            "label": "halv",
+            "title": "11.1.1 · Halvorsen — three alike outputs that take turns, one after another"
+          },
+          {
+            "label": "chua",
+            "title": "11.1.1 · Chua — an electronic circuit known for chaos. X hangs on one side, trembling, then crosses to the other"
+          },
+          {
+            "label": "arnd",
+            "title": "11.1.1 · Arneodo — long swells that build up over several turns and then collapse"
+          }
+        ]
+      },
+      {
+        "label": "rate",
+        "title": "11.1.2 · Rate — how many times a second the flow goes round, on average: from once in five minutes, through a wobble, to a rough tone of about 430. It changes how fast the path is followed, never the path",
+        "positions": [
+          {
+            "label": "-99",
+            "title": "11.1.2 · -99 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "105",
+            "title": "11.1.2 · 105 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "loop",
+        "title": "11.1.3 · Loop — holds the flow on a path that closes on itself, so the voltages repeat exactly. Every chaotic flow has such loops hidden in it. The higher numbers are longer and take more turns to come round.\nIt slides onto the loop within one turn. Back at free it leaves slowly at first, and is wandering again after some turns",
+        "positions": [
+          {
+            "label": "free",
+            "title": "11.1.3 · free — never quite repeats"
+          },
+          {
+            "label": "1",
+            "title": "11.1.3 · hold it on loop 1"
+          },
+          {
+            "label": "2",
+            "title": "11.1.3 · hold it on loop 2"
+          },
+          {
+            "label": "3",
+            "title": "11.1.3 · hold it on loop 3"
+          },
+          {
+            "label": "4",
+            "title": "11.1.3 · hold it on loop 4"
+          }
+        ]
+      },
+      {
+        "label": "freeze",
+        "title": "11.3.3.a · Freeze — stops the flow where it is. The voltages hold still until you let it go"
+      },
+      {
+        "label": "x dest",
+        "title": "11.5.1 · X destination — what the X voltage moves in the notes. Does nothing while X DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is",
+        "positions": [
+          {
+            "label": "ptch",
+            "title": "11.5.1 · pitch — the notes bend up and down"
+          },
+          {
+            "label": "filt",
+            "title": "11.5.1 · filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move"
+          },
+          {
+            "label": "lvl",
+            "title": "11.5.1 · level — louder and quieter"
+          },
+          {
+            "label": "indx",
+            "title": "11.5.1 · FM index — how hard the bell bites"
+          },
+          {
+            "label": "rato",
+            "title": "11.5.1 · FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal"
+          },
+          {
+            "label": "strk",
+            "title": "11.5.1 · strike — the hammer moves along the string, and the tone goes from round to hollow"
+          },
+          {
+            "label": "inhm",
+            "title": "11.5.1 · stretch — the overtones move apart from the note, from string to bell"
+          },
+          {
+            "label": "tilt",
+            "title": "11.5.1 · tilt — the overtones come up and go down together"
+          }
+        ]
+      },
+      {
+        "label": "y dest",
+        "title": "11.5.2 · Y destination — what the Y voltage moves in the notes. Does nothing while Y DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is",
+        "positions": [
+          {
+            "label": "ptch",
+            "title": "11.5.2 · pitch — the notes bend up and down"
+          },
+          {
+            "label": "filt",
+            "title": "11.5.2 · filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move"
+          },
+          {
+            "label": "lvl",
+            "title": "11.5.2 · level — louder and quieter"
+          },
+          {
+            "label": "indx",
+            "title": "11.5.2 · FM index — how hard the bell bites"
+          },
+          {
+            "label": "rato",
+            "title": "11.5.2 · FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal"
+          },
+          {
+            "label": "strk",
+            "title": "11.5.2 · strike — the hammer moves along the string, and the tone goes from round to hollow"
+          },
+          {
+            "label": "inhm",
+            "title": "11.5.2 · stretch — the overtones move apart from the note, from string to bell"
+          },
+          {
+            "label": "tilt",
+            "title": "11.5.2 · tilt — the overtones come up and go down together"
+          }
+        ]
+      },
+      {
+        "label": "z dest",
+        "title": "11.5.3 · Z destination — what the Z voltage moves in the notes. Does nothing while Z DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is",
+        "positions": [
+          {
+            "label": "ptch",
+            "title": "11.5.3 · pitch — the notes bend up and down"
+          },
+          {
+            "label": "filt",
+            "title": "11.5.3 · filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move"
+          },
+          {
+            "label": "lvl",
+            "title": "11.5.3 · level — louder and quieter"
+          },
+          {
+            "label": "indx",
+            "title": "11.5.3 · FM index — how hard the bell bites"
+          },
+          {
+            "label": "rato",
+            "title": "11.5.3 · FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal"
+          },
+          {
+            "label": "strk",
+            "title": "11.5.3 · strike — the hammer moves along the string, and the tone goes from round to hollow"
+          },
+          {
+            "label": "inhm",
+            "title": "11.5.3 · stretch — the overtones move apart from the note, from string to bell"
+          },
+          {
+            "label": "tilt",
+            "title": "11.5.3 · tilt — the overtones come up and go down together"
+          }
+        ]
+      },
+      {
+        "label": "x dpth",
+        "title": "11.6.1 · X depth — how far the X voltage moves what X DEST says. 0 is not at all, and below 0 it moves the other way.\nAt 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down.\nRaised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "11.6.1 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.6.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "y dpth",
+        "title": "11.6.2 · Y depth — how far the Y voltage moves what Y DEST says. 0 is not at all, and below 0 it moves the other way.\nAt 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down.\nRaised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "11.6.2 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.6.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "z dpth",
+        "title": "11.6.3 · Z depth — how far the Z voltage moves what Z DEST says. 0 is not at all, and below 0 it moves the other way.\nAt 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down.\nRaised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "11.6.3 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.6.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "mixer",
     "label": "Mixer",
-    "title": "11.1 · Mixer — every sound on the rack, and where it goes.\nEach column is a source (the capture, the generators, the model's x, y and z, the instruments);\neach row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.\nA pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;\na negative gain inverts it.\nSeveral pins on a row are mixed.\nThe capture has no speaker pins: it is the system's own audio, already playing.",
+    "title": "12.1 · Mixer — every sound on the rack, and where it goes.\nEach column is a source (the capture, the generators, the model's x, y and z, the instruments);\neach row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.\nA pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;\na negative gain inverts it.\nSeveral pins on a row are mixed.\nThe capture has no speaker pins: it is the system's own audio, already playing.",
     "image": "docs/img/module/mixer.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "pin",
-        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source\u003erow"
+        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source>row"
       },
       {
-        "label": "lvl",
-        "title": "11.5.1 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum",
+        "label": "lvl ×",
+        "title": "12.5.1 · LVL — how much of the source the selected pin lets through: ×1 is all of it, ×0.5 half as strong, ×0 takes the pin away.\nBelow 0 it goes through upside down. You hear that only where it meets the same sound the right way up: GEN 1 at ×1 on RACK L and ×−1 on RACK R is L−R, and nothing in a mono sum.",
         "positions": [
           {
             "label": "-1",
-            "title": "11.5.1 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "12.5.1 · -1 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "1",
-            "title": "11.5.1 · 1 — the highest this knob goes; turned fully clockwise"
+            "title": "12.5.1 · 1 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "Mic",
-        "title": "11.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "12.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
       },
       {
         "label": "Mic",
-        "title": "11.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "12.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
       },
       {
         "label": "spread",
-        "title": "11.5.3 · SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to.\nThe Quad Embedding draws each note on an axis of its own then.\nTurning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back.\nThe speakers play the chord whole either way.\nThe rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.",
+        "title": "12.5.3 · SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to.\nThe Quad Embedding draws each note on an axis of its own then.\nTurning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back.\nThe speakers play the chord whole either way.\nThe rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.",
         "positions": [
           {
             "label": "off",
-            "title": "11.5.3 · off — the whole chord on every row KY is pinned to"
+            "title": "12.5.3 · off — the whole chord on every row KY is pinned to"
           },
           {
             "label": "on",
-            "title": "11.5.3 · on — a note to each of the four rows, the fifth on the first row again"
+            "title": "12.5.3 · on — a note to each of the four rows, the fifth on the first row again"
           }
         ]
       }
@@ -3462,7 +3717,7 @@
   {
     "id": "mod-matrix",
     "label": "Mod",
-    "title": "11.6 · Mod — audio modulation: the rack's signal turning the rack's knobs.\nEach column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center).\nEach row is a control: the running model's parameters, then the view's.\nA pin routes the column to the row;\nanother pin in the same row moves the route;\na lit pin pressed again takes it away.\nDEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.",
+    "title": "12.6 · Mod — audio modulation: the rack's signal turning the rack's knobs.\nEach column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center).\nEach row is a control: the running model's parameters, then the view's.\nA pin routes the column to the row;\nanother pin in the same row moves the route;\na lit pin pressed again takes it away.\nDEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.",
     "image": "docs/img/module/mod-matrix.jpg",
     "mode": "lorenz",
     "controls": [
@@ -3472,25 +3727,25 @@
       },
       {
         "label": "dest",
-        "title": "11.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page."
+        "title": "12.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page."
       },
       {
         "label": "dpth",
-        "title": "11.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all.\nAt 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end.\nHow loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.",
+        "title": "12.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all.\nAt 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end.\nHow loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.",
         "positions": [
           {
             "label": "-4",
-            "title": "11.12.2 · -4 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "12.12.2 · -4 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "4",
-            "title": "11.12.2 · 4 — the highest this knob goes; turned fully clockwise"
+            "title": "12.12.2 · 4 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "shape",
-        "title": "11.12.3 · SHAPE — which way the source moves the selected control.\npush: one way, the further the louder, as a route always has.\nA steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave.\nswing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average.\nflip: out on a beat, the other way on the next, back between them.\nwave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves;\na frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing.\nHead x, y and z are centered under every shape: the model at the middle moves nothing."
+        "title": "12.12.3 · SHAPE — which way the source moves the selected control.\npush: one way, the further the louder, as a route always has.\nA steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave.\nswing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average.\nflip: out on a beat, the other way on the next, back between them.\nwave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves;\na frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing.\nHead x, y and z are centered under every shape: the model at the middle moves nothing."
       }
     ]
   }

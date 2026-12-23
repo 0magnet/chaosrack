@@ -55,17 +55,22 @@ The number in front is the module's place on the panel: bay, column. Open
   - `2` — 2 — then the same an octave up
   - `3` — 3 — over three octaves
   - `4` — 4 — over four octaves
-- **lfo** — LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift. Does nothing while DPTH is 0.
-- **dpth** — LFO depth — how far the LFO moves what DEST says; 0 is off. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
-- **lwav** — LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
+- **lfo** — LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0. Does nothing while DPTH is 0.
+- **dpth** — LFO depth — how strongly the sound wavers; 0 is steady. It is how far the LFO moves what DEST says. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
+- **lwav** — LFO wave — how the sound wavers: smoothly, in jumps, or sliding one way. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
   - `sine` — sine — smoothly back and forth
   - `tri` — triangle — back and forth at an even speed
   - `sqr` — square — jumps between two places: a trill, or on and off
   - `saw` — saw — climbs and drops back
-- **dest** — LFO destination — what it moves. Does nothing while DPTH is 0.
+- **dest** — LFO destination — what wavers: the pitch, the loudness, the brightness, or a knob of the FM or of the string. Does nothing while DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is.
   - `ptch` — pitch — vibrato
   - `filt` — filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
   - `lvl` — level — tremolo
+  - `indx` — FM index — the bell bites and softens
+  - `rato` — FM ratio — the bell shimmers against itself
+  - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
+  - `inhm` — stretch — the overtones move apart from the note and back
+  - `tilt` — tilt — the overtones come up and go down together
 - **time** — Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
 - **fbk** — Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
 - **echo** — Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.

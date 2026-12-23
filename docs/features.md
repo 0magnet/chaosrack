@@ -79,13 +79,20 @@ What the rack can do, how it does it, and where the methods come from.
   [A waltz in four layers](https://chaosrack.magnetosphere.net/?panel=hidden#soundtube&op=1&z=17&vw=2&wp=8&p.soundtube-round=0.6&p.soundtube-thick=1.3&p.soundtube-loud=0.45&loop=AYCk6AMAEASpAWtleXMtbHZsPTc2JnN5bi1zdHI9MCZzeW4tZm09MSZzeW4tcmF0bz0yJnN5bi1uc2U9MC4xMiZzeW4tdG9uZT0xNCZzeW4tbmRlYz0wLjAzJnN5bi1hdGs9MC4wMDMmc3luLWRlYz0yLjUmc3luLWt0cms9MC43NSZzeW4tcmVsPTAuNSZzeW4tdHVuZT0xJnN5bi12ZXJiPTAuMTgmc3luLXJvb3Q9ZBABMk7ee6oVOTyzZqsVPkKJUdUqQjyzJtYqL07ee6oVNjyzZqsVPkKJUdUqQjyzJtYqK07ee6oVMjyzZqsVO0KJUdUqPjyzJtYqLU7ee6oVNDyzZqsVPUKJUdUqQDyzJnZrZXlzLWx2bD01NiZzeW4tc3RyPTAmc3luLXdhdmU9MSZzeW4tbnNlPTAmc3luLWF0az0wLjEmc3luLXN1cz0xJnN5bi1yZWw9MC41JnN5bi10dW5lPTEmc3luLXNoYXBlPXRyaWFuZ2xlJnN5bi1yb290PWQIASZw3nsALVzee4CAASNw3nsAKlzee4CAAR903nsAK1bee4CAASFw3nsAKFzee4UBa2V5cy1sdmw9OTImc3luLXN0cj0wJnN5bi13YXZlPTEmc3luLW5zZT0wJnN5bi1hdGs9MC4wMyZzeW4tc3VzPTEmc3luLXJlbD0wLjQmc3luLXR1bmU9MSZzeW4tdmVyYj0wLjIyJnN5bi1zaGFwZT10cmlhbmdsZSZzeW4tcm9vdD1kEAFOUJpTAEo6mlOqVVFQxCgATjrEKNYqU1CaUwBOOppTqlVRUMQoAE46xCjWKk9QmlMASjqaU6pVTlDEKABKOsQo1ipMUJpTAEk6mlOqVUlQxCgARTrEKLUBa2V5cy1sdmw9OTYmc3luLXN0cj0wJnN5bi1mbT0xJnN5bi1yYXRvPTQmc3luLWluZHg9MS4yJnN5bi1uc2U9MC4xMiZzeW4tdG9uZT0xNCZzeW4tbmRlYz0wLjAzJnN5bi1hdGs9MC4wMDMmc3luLWRlYz0yLjUmc3luLWt0cms9MC43NSZzeW4tcmVsPTEuMiZzeW4tdHVuZT0xJnN5bi12ZXJiPTAuMyZzeW4tcm9vdD1kCIFAVjree6oVXTKzZtZqUzree6oVWjKzZtZqUzree6oVVjSzZtZqVTree6oVWDSzZg)
   opens with the loop stopped and only the picture up. Press the words on it, or
   the `[` key, to play it, and ▤ to bring the rack out.
+- **Wander**: slow voltages that move like an LFO's and never quite repeat, from
+  one of five chaotic flows. They move the Keys' filter, FM and string, any knob
+  through the Mod matrix, or a scope's beam. LOOP holds one on a path that closes,
+  and the pattern repeats exactly ([how](modules/mix-and-modulate.md#wander)).
+  [A Lissajous figure that drifts](https://chaosrack.magnetosphere.net/?panel=hidden#lissajou&op=1&lw=3&p.a=3&p.b=2&p.c=1&wnr=-24&m.a=wx~0,0,0,0,0,0,0,0~0.03&m.c=wz~0,0,0,0,0,0,0,0~0.02&yxt=strk&yxd=0.8&rot=0,0,0)
+  opens silent. Play the Keys, and the same voltage moves their tone. ▤ brings
+  the rack out, where RATE, LOOP and FREEZE on the Wander module steer it.
 - **Generators**: four, sine to noise plus test signals (pink noise, log
   sweep, polarity pulse, …), 0.107 Hz – 28 160 Hz on an octave-a-turn encoder.
   Below ~20 Hz they are modulators.
 - **Model Out** runs the model's equations at audio rate; its x, y, z are
   Mixer columns, playable and measurable.
 - **Mixer**: every source (capture, generators, Model Out, keys, drums, tone
-  matrix, the Looper's layers) is a column
+  matrix, Wander, the Looper's layers) is a column
  of one pin matrix; rows are the speakers, the rack's
   signal (read by the scopes, meters and models) and two modulation sends.
 - **Mod matrix**: any model or view parameter driven by the rack's signal, a

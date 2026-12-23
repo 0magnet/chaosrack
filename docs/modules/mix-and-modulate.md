@@ -4,23 +4,75 @@
 
 [← All modules](README.md)
 
-Where every sound goes, and how sound moves a knob.
+Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats.
 
-[Mixer](#mixer) · [Mod](#mod)
+[Wander](#wander) · [Mixer](#mixer) · [Mod](#mod)
 
 The number in front is the module's place on the panel: bay, column. Open
 **Controls** for every control's tooltip.
+
+## Wander
+
+![The Wander module](../img/module/wander.jpg)
+
+11.1 · Wander — three slow voltages that move like an LFO's but never quite repeat. They come from a chaotic flow going round and round, and the screen shows where it is. Nothing hears them until you send them somewhere. There are three ways: Turn X DPTH, Y DPTH or Z DPTH, and the notes of the Keys are moved by what DEST says. It is heard from the next note on. Pin WX, WY or WZ in the Mod matrix, and a knob of the model follows it. Pin X, Y or Z under WANDER in the Mixer, to see it on a scope, or to hear it when RATE is high enough to be a tone. While nothing uses it, it stands still. Turn LOOP from free to 1 and the wandering becomes a pattern that repeats exactly. Turn it back to free and the pattern comes apart again.
+
+<details><summary>Controls</summary>
+
+- **flow** — Flow — which system the voltages come from. Each has a gait of its own, and each starts from its own fixed place
+  - `lrnz` — Lorenz — circles one side a few times, then flips to the other, and you cannot tell when. Z beats twice as fast as X
+  - `rosl` — Rössler — smooth, even waves in X and Y that grow and fall back. Z rests near the bottom and jumps up now and then
+  - `halv` — Halvorsen — three alike outputs that take turns, one after another
+  - `chua` — Chua — an electronic circuit known for chaos. X hangs on one side, trembling, then crosses to the other
+  - `arnd` — Arneodo — long swells that build up over several turns and then collapse
+- **rate** — Rate — how many times a second the flow goes round, on average: from once in five minutes, through a wobble, to a rough tone of about 430. It changes how fast the path is followed, never the path
+- **loop** — Loop — holds the flow on a path that closes on itself, so the voltages repeat exactly. Every chaotic flow has such loops hidden in it. The higher numbers are longer and take more turns to come round. It slides onto the loop within one turn. Back at free it leaves slowly at first, and is wandering again after some turns
+  - `free` — free — never quite repeats
+  - `hold it on loop 1` · `hold it on loop 2` · `hold it on loop 3` · `hold it on loop 4`
+- **freeze** — Freeze — stops the flow where it is. The voltages hold still until you let it go
+- **x dest** — X destination — what the X voltage moves in the notes. Does nothing while X DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is
+  - `ptch` — pitch — the notes bend up and down
+  - `filt` — filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
+  - `lvl` — level — louder and quieter
+  - `indx` — FM index — how hard the bell bites
+  - `rato` — FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal
+  - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
+  - `inhm` — stretch — the overtones move apart from the note, from string to bell
+  - `tilt` — tilt — the overtones come up and go down together
+- **y dest** — Y destination — what the Y voltage moves in the notes. Does nothing while Y DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is
+  - `ptch` — pitch — the notes bend up and down
+  - `filt` — filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
+  - `lvl` — level — louder and quieter
+  - `indx` — FM index — how hard the bell bites
+  - `rato` — FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal
+  - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
+  - `inhm` — stretch — the overtones move apart from the note, from string to bell
+  - `tilt` — tilt — the overtones come up and go down together
+- **z dest** — Z destination — what the Z voltage moves in the notes. Does nothing while Z DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is
+  - `ptch` — pitch — the notes bend up and down
+  - `filt` — filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
+  - `lvl` — level — louder and quieter
+  - `indx` — FM index — how hard the bell bites
+  - `rato` — FM ratio — the bell bends out of tune with itself. A little is a slow shimmer, a lot is metal
+  - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
+  - `inhm` — stretch — the overtones move apart from the note, from string to bell
+  - `tilt` — tilt — the overtones come up and go down together
+- **x dpth** — X depth — how far the X voltage moves what X DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
+- **y dpth** — Y depth — how far the Y voltage moves what Y DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
+- **z dpth** — Z depth — how far the Z voltage moves what Z DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
+
+</details>
 
 ## Mixer
 
 ![The Mixer module](../img/module/mixer.jpg)
 
-11.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
+12.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
 
 <details><summary>Controls</summary>
 
 - **pin** — PIN — the pin LVL is setting: the last one pressed or turned, as source>row
-- **lvl** — LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+- **lvl ×** — LVL — how much of the source the selected pin lets through: ×1 is all of it, ×0.5 half as strong, ×0 takes the pin away. Below 0 it goes through upside down. You hear that only where it meets the same sound the right way up: GEN 1 at ×1 on RACK L and ×−1 on RACK R is L−R, and nothing in a mono sum.
 - **Mic** — MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
 - **spread** — SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to. The Quad Embedding draws each note on an axis of its own then. Turning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back. The speakers play the chord whole either way. The rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.
   - `off` — off — the whole chord on every row KY is pinned to
@@ -32,7 +84,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Mod module](../img/module/mod-matrix.jpg)
 
-11.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
+12.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
 
 <details><summary>Controls</summary>
 
