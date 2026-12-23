@@ -260,7 +260,7 @@ falls on, through the same voices as the native rack.
 
 A layer sets its rack's synth like any other control: `Set` takes
 `syn-preset` and each `syn-*` knob and `keys-lvl`. A preset turns every
-knob, so set it before the knobs it should not override.
+knob, so set it in a frame before the knobs it should not override.
 
 A scene can press the Looper's buttons. Set `loop-rec` to 1 for a frame and
 to 0 after it, for each press. `loop` set to what a link carries as `loop=`

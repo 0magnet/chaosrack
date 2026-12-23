@@ -86,6 +86,9 @@ func (o *Offline) Controls() []racktui.Control {
 // at another reports on a picture nobody asked for. A selector takes the
 // name it shows as well as its value ("P31 green" as well as "1").
 func (o *Offline) Set(id, value string) error {
+	if id == attractor.LinkLoop { // a loop as a link carries it, for a scene
+		return o.r.Set(id, value)
+	}
 	o.r.mu.Lock()
 	i, ok := o.r.byID[id]
 	var c racktui.Control

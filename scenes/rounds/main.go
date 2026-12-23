@@ -11,6 +11,7 @@
 package main
 
 import (
+	"maps"
 	"math"
 
 	"github.com/0magnet/chaosrack/pkg/scenekit"
@@ -32,24 +33,26 @@ type note struct {
 	key, vel int
 }
 
-// part is one layer: the sound it is played with and its notes.
+// part is one layer: the preset it is played with, the knobs turned from it,
+// and its notes.
 type part struct {
-	sound map[string]any
-	notes []note
+	preset string
+	knobs  map[string]any
+	notes  []note
 }
 
 var parts = []part{
-	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 90}, notes: chords()},
-	{sound: map[string]any{"syn-preset": "sine", "keys-lvl": 90, "syn-atk": 0.09, "syn-rel": 0.7}, notes: []note{
+	{preset: "epiano", knobs: map[string]any{"keys-lvl": 90}, notes: chords()},
+	{preset: "sine", knobs: map[string]any{"keys-lvl": 90, "syn-atk": 0.09, "syn-rel": 0.7}, notes: []note{
 		{0, 2.8, 38, 84}, {3, 2.8, 35, 84}, {6, 2.8, 31, 84}, {9, 2.8, 33, 84},
 		// Held over the loop's end, from the last bar into the first.
 		{10, 4, 57, 60}, {4, 1.8, 54, 50}, {7, 1.8, 55, 50},
 	}},
-	{sound: map[string]any{"syn-preset": "tri", "keys-lvl": 90, "syn-atk": 0.025, "syn-rel": 0.35}, notes: []note{
+	{preset: "tri", knobs: map[string]any{"keys-lvl": 90, "syn-atk": 0.025, "syn-rel": 0.35}, notes: []note{
 		{0, 1.9, 78, 72}, {2, 0.9, 76, 62}, {3, 1.4, 74, 68}, {4.5, 0.45, 73, 56}, {5, 0.9, 74, 62},
 		{6, 1.9, 71, 72}, {8, 0.9, 74, 62}, {9, 1.4, 76, 72}, {10.5, 0.45, 74, 56}, {11, 0.9, 73, 64},
 	}},
-	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 70, "syn-rel": 0.9}, notes: []note{
+	{preset: "epiano", knobs: map[string]any{"keys-lvl": 70, "syn-rel": 0.9}, notes: []note{
 		{1.5, 0.4, 90, 58}, {1.75, 0.4, 93, 50}, {2, 0.8, 97, 56},
 		{4.5, 0.4, 85, 56}, {4.75, 0.4, 90, 48}, {5, 0.8, 93, 54},
 		{7.5, 0.4, 86, 56}, {7.75, 0.4, 90, 48}, {8, 0.8, 91, 54},
@@ -111,15 +114,19 @@ func pressed(in scenekit.In, t float64) int {
 
 func frame(in scenekit.In) scenekit.Out {
 	set := map[string]any{"view-n": 2, "sweep-p": loops, "loop-rec": 0, "loop-stop": pressed(in, stop), "grid-ovl": 0, "takens-gain": 13, "camera-zoom": 66}
+	sounding := 0
 	for i := range parts {
 		if pressed(in, begins(i)) == 1 || pressed(in, begins(i)+long) == 1 {
 			set["loop-rec"] = 1
 		}
 		if in.T >= begins(i)-rest/2 {
-			for id, v := range parts[i].sound {
-				set[id] = v
-			}
+			sounding = i
 		}
+	}
+	set["syn-preset"] = parts[sounding].preset
+	// A preset turns every knob, so the layer's own come a while after it.
+	if in.T >= begins(sounding)-rest/4 {
+		maps.Copy(set, parts[sounding].knobs)
 	}
 	if in.T >= last {
 		set["grid-ovl"] = 1
