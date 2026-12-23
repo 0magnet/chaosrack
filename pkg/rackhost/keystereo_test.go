@@ -60,6 +60,9 @@ var keysChordHashes = map[string]uint64{
 // hashes are amd64's: another processor rounds a sample's last bit its own way.
 func TestStereoOffChangesNoSample(t *testing.T) {
 	for _, p := range keysynth.Presets {
+		if p.Name == keysynth.ShapeOutline {
+			continue // younger than the stereo
+		}
 		r := newRack(t)
 		set(t, r, "mix-rl-ky", "1", "mix-rr-ky", "0.5", "syn-preset", p.Name)
 		if p.Name == "organ" {

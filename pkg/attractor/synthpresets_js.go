@@ -69,6 +69,7 @@ func synthPresetSave() {
 			ids = append(ids, c.id)
 		}
 	}
+	ids = append(ids, OutlineFrozenID)
 	lsSet(keysynth.UserPresetsKey, saved.Put(name, keysynth.UserPresetState(ids, synthControlValue)).Encode())
 	field.Set("value", "")
 	synthPresetShow(keysynth.UserPresetOption(name))
@@ -93,6 +94,7 @@ func synthPresetRecall(name string) {
 		return
 	}
 	vals := keysynth.UserPresetValues(p.State)
+	outlineFrozenSet(vals[OutlineFrozenID])
 	for _, c := range synthCells() {
 		switch c := c.(type) {
 		case synthKnob:

@@ -24,6 +24,7 @@ RSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they ar
 - <!-- key: syn-preset=sqr --> square — the generators' square, held
 - <!-- key: syn-preset=saw --> saw — the generators' saw, held
 - <!-- key: syn-preset=noise --> noise — the shift-register noise, tuned to the key, held
+- <!-- key: syn-preset=outline --> outline — a closed curve of the model on the screen, or the frozen one, gone round once for every turn of the note, held
 
 <!-- key: syn-preset-user -->
 {name} — a preset you saved. DEL deletes it
@@ -170,6 +171,25 @@ The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
 - <!-- key: syn-shape=sawtooth --> saw — every harmonic, the brightest
 - <!-- key: syn-shape=organ --> organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
 - <!-- key: syn-shape=noise --> noise — a 15-bit shift register, tuned to the key
+- <!-- key: syn-shape=outline --> outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
+
+### Outline
+
+<!-- key: syn-outl -->
+Outline — the frozen curve that SHP's outline position plays, as text. FREEZE writes it; to pass a curve on, copy it and paste it here on another rack.
+Empty, the model's own curve is played as it changes, and the field says "model", or "none" when the model has none to give.
+The numbers before the dot are its strongest harmonics. SHP's reset empties it.
+
+<!-- key: syn-outl-why -->
+Now: {why}
+
+### Freeze
+
+<!-- key: syn-frz -->
+Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.
+On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.
+Press again to let go. On those three, a press while a chord sounds takes the new figure instead.
+Grey while the model has no closed curve; this tooltip then says why.
 
 ### Wave level
 
@@ -407,3 +427,47 @@ Good to know:
 - The echo and the reverb keep a note on its side.
 - The arpeggiator's notes are fanned out by all the keys held for it.
 - The Matrix is not changed by these, even with its WAVE on syn.
+
+## Hear the shape
+
+A sound is something that goes round and round: your eardrum is pushed out, pulled in, and pushed out again, hundreds of times a second. A closed curve goes round as well. So the Keys can play one. A point runs along the curve, once round for each turn of the note. How far it is to the side goes to the left speaker, and how far up goes to the right one.
+
+[A tetrahedron turning on one held note](https://chaosrack.magnetosphere.net/#polyhedron&ar=1&rot=20,30,0&yz=outline&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAADgCQMEaBlgCAMAAA_y8A) is ready to play. Press Play on the Player. The tone changes as the solid turns, because a different side of it faces you. Drag it with the mouse and you turn the tone by hand.
+
+To try it on another model:
+
+1. Turn PRST to outline.
+2. Choose a model with a closed curve: Polyhedron, Chestahedron, Sacred Geometry, Torus, Lissajous, Graphic Artist, or Fourier Text with one single letter.
+3. Play a key, and turn the model.
+
+If nothing sounds, point at FREEZE. Its tooltip says why: a strange attractor, for one, never comes back to where it was, so there is no curve to go round.
+
+What you hear:
+
+- A circle is a pure tone, like a tuning fork. A corner is a sudden turn, and sudden turns sound bright. A square buzzes a little and a star more.
+- Turning the shape changes the tone but hardly the loudness, and it never changes the pitch.
+- A quarter turn in the plane of the screen swaps left and right.
+- The screen draws what is near larger. The sound does not, and has the shape as it looks from far away.
+- A Lissajous figure is played standing still, though the one on the screen may drift.
+- Fourier Text writes a letter in one go, so the way back from its end to its start is heard with it.
+- A solid is walked along all its lines without lifting the pen, going over some of them twice where it must.
+
+### Freeze a chord
+
+Quad Embedding, Takens and Sound Tube draw the sound itself. For them to hear the Keys, light Keys at RACK L and RACK R in the Mixer. Hold a chord there and press FREEZE. The figure on the screen is now the outline, and one single key plays the whole chord again. It stays when you go to another model, and you can turn it.
+
+The frozen figure is of the plain sound. The perspective of the fourth dimension, VIEW, and the smoothing, RND, are only for the drawing: they would add tones to the chord or take some of its notes away. So the frozen figure can look a little different from the one you saw, most of all with RND up.
+
+A chord on a piano's tuning never quite repeats, as "Why a chord drifts" above says, so its figure has no end that meets its beginning. FREEZE looks for the shortest stretch that nearly does, and moves each note the little it takes to close it. For a major chord that is about a tenth of a semitone at most. A seventh chord can take a quarter. With TUNE at 1 there is next to nothing to move. A sound that does not repeat, such as noise, is refused.
+
+A frozen outline goes into the link and into a saved preset. It is kept as its 24 strongest harmonics, so sharp corners come back slightly rounder, and a Torus of many lines loses its finer ones. A chord of plain sine tones makes the link about 60 letters longer, and a piano chord or a solid up to 340.
+
+### Left, right and the effects
+
+The filter, the envelope and TUNE work on an outline as on any other wave. The controls that part the sides turn or smear the picture:
+
+- PAN and FAN turn it in its plane. The shape stays as it is.
+- CHOR blurs it. The shape breathes and no longer closes, so leave CHOR at 0 for a clean picture.
+- With SPREAD on, and on the Matrix's pads, only the middle of left and right is heard, so there is no picture.
+
+To see the sound draw the shape, connect left and right to the X and Y inputs of an oscilloscope. Or stay in the rack: freeze the outline, choose the Stereo Embedding and look at it head on. Bright corners come out a little rounded there, and on high notes more so, because sounds too high to hear are left out.

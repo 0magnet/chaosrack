@@ -75,6 +75,8 @@ type keyVoice struct {
 	// come, and fanPlace the gain that has its panner there (keysstereo_js.go).
 	fanMoves []keyFanMove
 	fanPlace js.Value
+	// sided is whether it has a left and a right of its own (keysoutline_js.go).
+	sided bool
 }
 
 // keyLayer is one param a note runs an envelope on: a layer's gain, the FM
@@ -161,7 +163,11 @@ func (k *voicePool) strikeUntuned(ctx js.Value, midi int, t0, level float64) *ke
 	if old == nil {
 		return k.startVoice(ctx, midi, t0, level)
 	}
-	switch synth.RestrikeMode() {
+	mode := synth.RestrikeMode()
+	if old.sided && synth.Shape != keysynth.ShapeOutline {
+		mode = keysynth.RestrikeCut // its outline may be gone, and it silent
+	}
+	switch mode {
 	case keysynth.RestrikePiano:
 		k.restrike(ctx, old, t0, level)
 		return old
@@ -231,6 +237,13 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	if s.Wav2 > 0 {
 		v.cost++
 	}
+	if s.Shape == keysynth.ShapeOutline {
+		for _, w := range s.Waves(hz) {
+			if w.Peak > 0 {
+				v.cost += keysOutlineCost
+			}
+		}
+	}
 	k.admit(v, ctx.Get("currentTime").Float())
 	out := v.g
 	if s.LFO.Moves(keysynth.LFODestLevel) {
@@ -282,6 +295,13 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	}
 	for _, w := range s.Waves(hz) {
 		if w.Peak <= 0 {
+			continue
+		}
+		if s.Shape == keysynth.ShapeOutline {
+			g := ctx.Call("createGain")
+			v.layer(g.Get("gain"), amp(w.Peak, tau))
+			keysLines.start(ctx, v, w.Hz, t0).Call("connect", g)
+			g.Call("connect", lp)
 			continue
 		}
 		var o js.Value

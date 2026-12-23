@@ -96,6 +96,7 @@ var synthModules = []synthModule{
 				{"sawtooth", "saw", doc("syn-shape=sawtooth")},
 				{"organ", "org", doc("syn-shape=organ")},
 				{"noise", "nse", doc("syn-shape=noise")},
+				{keysynth.ShapeOutline, "outl", doc("syn-shape=outline")},
 			}, apply: setSynthShape},
 		synthKnob{id: "syn-wave", label: "wave", min: 0, max: 1, step: 0.01, def: 0, key: "yv", help: doc("syn-wave")},
 		synthKnob{id: "syn-wav2", label: "wav2", min: 0, max: 1, step: 0.01, def: 0, key: "ywb", help: doc("syn-wav2")},
@@ -380,6 +381,9 @@ func synthSelectCell(row js.Value, s synthSelect) {
 		synthPresetsAdd(sel)
 		synthPresetCell(cell, top)
 	}
+	if s.id == OutlineShapeID {
+		synthOutlineCell(cell, top)
+	}
 	sel.Set("value", s.def)
 	cell.Call("appendChild", sel)
 	if s.readout {
@@ -388,6 +392,9 @@ func synthSelectCell(row js.Value, s synthSelect) {
 		stack.Call("appendChild", singleSelectorKnob(sel, texts))
 	}
 	s.adopt("rst-" + s.id)
+	if s.id == OutlineShapeID {
+		synthOutlineAdopt()
+	}
 }
 
 // build is the selector's hidden select, and its positions as printed.

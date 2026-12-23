@@ -277,16 +277,22 @@ func (v *keyVoice) fanJoin(ctx, master js.Value, s *keysStereo) {
 	if v.fanPlace.Truthy() {
 		return
 	}
-	pan := ctx.Call("createStereoPanner")
 	v.fanPlace = ctx.Call("createGain")
+	var place js.Value
+	if v.sided {
+		place = fanTurn(ctx, v.out, s.fanOut)
+	} else {
+		pan := ctx.Call("createStereoPanner")
+		pan.Call("connect", s.fanOut)
+		v.out.Call("connect", pan)
+		place = pan.Get("pan")
+	}
 	for i, m := range v.fanMoves {
 		v.fanMove(m, i == 0)
 	}
 	s.fan.Call("connect", v.fanPlace)
-	v.fanPlace.Call("connect", pan.Get("pan"))
+	v.fanPlace.Call("connect", place)
 	v.mods = append(v.mods, lfoRoute{s.fan, v.fanPlace}) // lfoLeave lets go of it
-	pan.Call("connect", s.fanOut)
-	v.out.Call("connect", pan)
 	v.out.Call("disconnect", master)
 }
 

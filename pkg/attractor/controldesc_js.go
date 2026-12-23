@@ -28,7 +28,7 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 	// The module it is mounted in, read off the panel as it is adopted: the
 	// descriptor does not name one, and the DOM is the only thing that knows.
 	registerControl(d, moduleOfControl(d.ID)) // see ControlRegistry
-	if d.IsSelect {
+	if d.IsSelect || d.IsText {               // a field's value is a string too
 		return adoptSelectControl(d)
 	}
 	slider := dom.Doc.Call("getElementById", d.ID)
