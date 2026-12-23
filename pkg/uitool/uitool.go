@@ -57,7 +57,10 @@ func Command() *cobra.Command {
 }
 
 func runSub(sub string) {
-	if sub == "parity" {
+	switch sub {
+	case "portraits", "modules", "shots":
+		picturesPrepare()
+	case "parity":
 		parityPrepare()
 	}
 	if err := setUp(); err != nil {

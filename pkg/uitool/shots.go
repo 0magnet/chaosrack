@@ -15,6 +15,7 @@
 package uitool
 
 import (
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -32,7 +33,8 @@ import (
 var (
 	shotDirOut = fs.String("dir", "docs/img", "output directory for gallery images")
 	shotModels = fs.String("models", "", "comma-separated model filter (default: all attractors; for sweep, every model, and the list is walked in its own order)")
-	shotHero   = fs.Bool("hero", true, "capture the hero shot")
+	shotHero   = fs.Bool("hero", true, "capture the hero shot and the panel shots of docs/img/ui")
+	shotSheets = fs.Bool("sheets", true, "capture the contact sheets")
 	cellPx     = fs.Int("cell", 320, "contact-sheet cell size in px")
 )
 
@@ -66,11 +68,15 @@ func runShots() {
 
 	if *shotHero {
 		captureHero(c)
+		capturePanels(c)
 	}
 
 	models := shotModelList
 	if *shotModels != "" {
 		models = strings.Split(*shotModels, ",")
+	}
+	if !*shotSheets {
+		models = nil
 	}
 	for _, m := range models {
 		captureSheet(c, m)
@@ -80,20 +86,6 @@ func runShots() {
 	c.Eval(`location.hash='#lorenz'`)
 	c.Reload(2 * time.Second)
 	fmt.Println("shots: done →", *shotDirOut)
-}
-
-// captureHero: panel docked to the bottom with the model raised above it
-// (pan-y lifts the model clear of the panel).
-func captureHero(c *cdp.Client) {
-	c.Eval(`location.hash='#lorenz&ar=0&rot=25,40,0&py=0.4&z=10'`)
-	c.Reload(3500 * time.Millisecond)
-	img, err := c.Screenshot()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "shots: hero:", err)
-		return
-	}
-	saveJPEG(filepath.Join(*shotDirOut, "hero.jpg"), img, 90)
-	fmt.Println("  hero.jpg")
 }
 
 // captureSheet sweeps SRC × PALETTE for one model and writes its 4×4 grid.
@@ -227,4 +219,65 @@ func saveJPEG(path string, img image.Image, q int) {
 		fmt.Fprintln(os.Stderr, "shots:", err)
 	}
 	_ = f.Close() //nolint:errcheck
+}
+
+// picturesPrepare sets the browser up to be photographed, before setUp
+// starts it: a full screen at its own pixels, drawn on the GPU.
+func picturesPrepare() {
+	browserLook.window, browserLook.scale = "1920,1080", "1"
+	browserLook.angle, browserLook.query = "gl-egl", ""
+}
+
+// captureHero: panel docked to the bottom with the model raised above it
+// (pan-y lifts the model clear of the panel).
+func captureHero(c *cdp.Client) {
+	shotPage(c, "lorenz&ar=0&rot=25,40,0&py=0.35&z=-5&lw=2&gs=3&gc=4", "", "hero.jpg")
+}
+
+// capturePanels takes the README's pictures of parts of the panel: the
+// scopes over the generators and the XY scope.
+func capturePanels(c *cdp.Client) {
+	if err := os.MkdirAll(filepath.Join(*shotDirOut, "ui"), 0o750); err != nil {
+		fmt.Fprintln(os.Stderr, "shots:", err)
+		return
+	}
+	gens := "&g1w=0&g2w=0&g1f=45&g2f=52&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2"
+	shotPage(c, "lorenz&ar=0"+gens, "scope-module,scope2-module,scope3-module,scope4-module,gen-x-module,gen-y-module,gen-z-module,gen-v-module", "ui/generators-scopes.jpg")
+	shotPage(c, "xy&lw=3"+gens+"&py=0.4&z=10", "", "ui/xy-scope.jpg")
+}
+
+// shotPage opens link and photographs the page, or of it the modules whose
+// element ids are named.
+func shotPage(c *cdp.Client, link, ids, name string) {
+	gotoModel(c, link)
+	waitForPanel(c)
+	c.Click(5, 5) // sound starts with a hand on the page
+	time.Sleep(4 * time.Second)
+	var box struct{ X, Y, W, H, VW float64 }
+	if ids != "" {
+		raw, _ := c.Eval(fmt.Sprintf(`(function(){
+		  var es = %q.split(',').map(function(i){ return document.getElementById(i); }).filter(function(e){ return e; });
+		  if (!es.length) return '';
+		  es[Math.floor(es.length/2)].scrollIntoView({block:'center'});
+		  var l=1e9,t=1e9,r=0,b=0;
+		  es.forEach(function(e){ var q=e.getBoundingClientRect(); l=Math.min(l,q.left); t=Math.min(t,q.top); r=Math.max(r,q.right); b=Math.max(b,q.bottom); });
+		  return JSON.stringify({x:l, y:t, w:r-l, h:b-t, vw:window.innerWidth});
+		})()`, ids)).(string)
+		if err := json.Unmarshal([]byte(raw), &box); err != nil {
+			fmt.Fprintln(os.Stderr, "shots:", name, "found none of", ids)
+			return
+		}
+		time.Sleep(time.Second)
+	}
+	img, err := c.Screenshot()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "shots:", name+":", err)
+		return
+	}
+	if ids != "" {
+		k := float64(img.Bounds().Dx()) / box.VW
+		img = cropTo(img, image.Rect(int(box.X*k)-6, int(box.Y*k)-6, int((box.X+box.W)*k)+6, int((box.Y+box.H)*k)+6).Intersect(img.Bounds()))
+	}
+	saveJPEG(filepath.Join(*shotDirOut, name), img, 90)
+	fmt.Println(" ", name)
 }

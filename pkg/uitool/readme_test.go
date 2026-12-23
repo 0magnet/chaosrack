@@ -1,6 +1,13 @@
 package uitool
 
-import "testing"
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
 
 // The anchors are what every contents link points at. If the slug rule drifts
 // from GitHub's, the table of contents still renders and every entry is a dead
@@ -120,4 +127,29 @@ func indexOf(hay, needle string) int {
 		}
 	}
 	return -1
+}
+
+// TestReadmeCountsTheModels holds the number the README opens with to the
+// catalog's.
+func TestReadmeCountsTheModels(t *testing.T) {
+	b, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := fmt.Sprintf("**%d models.**", len(attractor.CatalogKeys())); !strings.Contains(string(b), want) {
+		t.Errorf("README.md does not say %s", want)
+	}
+}
+
+func TestControlText(t *testing.T) {
+	for _, c := range []struct{ label, title, name, text string }{
+		{"freq", "5.3.1", "freq", ""},
+		{"σ", "1.3.2 · Lorenz — σ — a constant", "σ", "Lorenz — σ — a constant"},
+		{"000.61716.7", "4.12.1.a · Timing / fps / LED readout / Frames a second", "fps", "Frames a second"},
+		{"STO12345678", "4.4.3 · Patch memories — eight snapshots", "Patch memories", "eight snapshots"},
+	} {
+		if name, text := controlText(panelControl{Label: c.label, Title: c.title}); name != c.name || text != c.text {
+			t.Errorf("%q, %q reads %q, %q", c.label, c.title, name, text)
+		}
+	}
 }

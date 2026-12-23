@@ -152,7 +152,7 @@ func modelEntry(m attractor.CatalogModel) string {
 	type shot struct{ head, alt, path, src, href string }
 	still := filepath.Join(*modelImgDir, m.Key+".jpg")
 	picture, _ := rackPortraitOf(m.Key)
-	page := appLink(m.Key, picture.link)
+	page := appLink(m.Key, picture.pageLink())
 	shots := []shot{
 		{mdEscape(m.Label), mdEscape(m.Label), still, still, page},
 		{"animated", mdEscape(m.Label) + ", animated", still, *siteBase + "/" + filepath.ToSlash(filepath.Join(*modelImgDir, m.Key+".gif")), page},
@@ -168,7 +168,7 @@ func modelEntry(m attractor.CatalogModel) string {
 	// full width of the page: a twelve-column bank in a third of a table row
 	// was too small to read.
 	if p := filepath.Join(*modelImgDir, m.Key+"-params.jpg"); fileExists(p) {
-		fmt.Fprintf(&b, "[![%s parameters](%s)](%s)\n\n", mdEscape(m.Label), p, page)
+		fmt.Fprintf(&b, "[![%s parameters](%s)](%s)\n\n", mdEscape(m.Label), p, appLink(m.Key, ""))
 	}
 
 	var have []shot

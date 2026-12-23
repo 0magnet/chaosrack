@@ -2,9 +2,9 @@
 // without running it.
 //
 //	chaosrack uitool site              # write models/ and refresh sitemap.xml
-//	chaosrack uitool site --check       # exit 1 if they are out of date, changing nothing
+//	chaosrack uitool site --site-check  # exit 1 if they are out of date, changing nothing
 //
-// The app is one URL that draws sixty-odd systems on a canvas. To a search
+// The app is one URL that draws a hundred systems on a canvas. To a search
 // engine that is one page about nothing in particular, and none of the words
 // someone would actually type — "Chua double scroll", "Chirikov standard map",
 // "Takens delay embedding of live audio" — appear anywhere a crawler can read
@@ -49,6 +49,8 @@ type modelPage struct {
 	Title, Desc       string
 	Canonical, Image  string
 	AppURL            string
+	// PictureURL opens the rack on what the still shows.
+	PictureURL string
 }
 
 // indexPage is the hub the model pages hang off.
@@ -147,6 +149,7 @@ func buildSite() ([]modelPage, indexPage) {
 			seen[m.Key] = true
 
 			prose, equations := splitDescription(m.Description)
+			picture, _ := rackPortraitOf(m.Key)
 			p := modelPage{
 				Key: m.Key, Label: m.Label, Class: m.Class.String(),
 				Paras:     paragraphs(prose),
@@ -157,9 +160,10 @@ func buildSite() ([]modelPage, indexPage) {
 				Group:     g.Label,
 				// sharedCSS is this tool's own stylesheet, not input. htmpl.CSS is
 				// the type that says so, which is exactly its purpose.
-				CSS:       htmpl.CSS(sharedCSS), //nolint:gosec // our own stylesheet, not user input
-				Canonical: *siteBase + "/" + *siteDir + "/" + m.Key + ".html",
-				AppURL:    *siteBase + "/#" + m.Key,
+				CSS:        htmpl.CSS(sharedCSS), //nolint:gosec // our own stylesheet, not user input
+				Canonical:  *siteBase + "/" + *siteDir + "/" + m.Key + ".html",
+				AppURL:     *siteBase + "/#" + m.Key,
+				PictureURL: appLink(m.Key, picture.pageLink()),
 			}
 			// og:image must be absolute — an unfurler has no page to resolve a
 			// relative path against.
@@ -342,8 +346,8 @@ var modelTmpl = htmpl.Must(htmpl.New("model").Parse(`<!DOCTYPE html>
 <h1>{{.Label}}</h1>
 <div class="class">{{.Class}} · <code>#{{.Key}}</code></div>
 {{if or .Still .Loop .Prms}}<div class="shots">
-{{if .Still}}<figure><img src="{{.Still}}" alt="{{.Label}} drawn by chaosrack" loading="lazy"><figcaption>{{.Label}}</figcaption></figure>{{end}}
-{{if .Loop}}<figure><img src="{{.Loop}}" alt="{{.Label}}, animated" loading="lazy"><figcaption>animated</figcaption></figure>{{end}}
+{{if .Still}}<figure><a href="{{.PictureURL}}"><img src="{{.Still}}" alt="{{.Label}} drawn by chaosrack" loading="lazy"></a><figcaption>{{.Label}}</figcaption></figure>{{end}}
+{{if .Loop}}<figure><a href="{{.PictureURL}}"><img src="{{.Loop}}" alt="{{.Label}}, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>{{end}}
 {{if .Prms}}<figure><img src="{{.Prms}}" alt="The parameter knobs for {{.Label}}" loading="lazy"><figcaption>parameters</figcaption></figure>{{end}}
 </div>{{end}}
 {{range .Paras}}<p>{{.}}</p>

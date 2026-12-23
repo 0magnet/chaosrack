@@ -241,11 +241,13 @@ func listModules(c *cdp.Client) []panelModule {
 	    var ctrls = [];
 	    [].forEach.call(s.querySelectorAll('.pcell,.punit,label.grp'), function(c){
 	      if (c.querySelector('.pcell,.punit')) return;       // a wrapper, not a cell
+	      if (c.offsetParent === null) return;                 // a bank position of another model
 	      var lab = c.querySelector('.plabel,.u-lbl,.twoway-name');
 	      var label = lab ? (lab.textContent||'').trim() : (c.textContent||'').trim();
 	      var title = c.getAttribute('title') || '';
-	      if (!title) {
-	        var t = c.querySelector('[title]');
+	      // An address alone ("5.3.1") says nothing: a part of the cell may.
+	      if (/^[0-9a-z.]*$/.test(title)) {
+	        var t = [].filter.call(c.querySelectorAll('[title]'), function(e){ return !/^[0-9a-z.]*$/.test(e.getAttribute('title')); })[0];
 	        if (t) title = t.getAttribute('title') || '';
 	      }
 	      if (!title) return;                                  // nothing to say
@@ -315,9 +317,10 @@ func shootModule(c *cdp.Client, stamp string) (image.Image, bool) {
 	if box.VW > 0 {
 		scale = float64(b.Dx()) / box.VW
 	}
+	// Not over its head, where the one above shows.
 	pad := float64(*modPad)
 	r := image.Rect(
-		int((box.X-pad)*scale), int((box.Y-pad)*scale),
+		int((box.X-pad)*scale), int(box.Y*scale),
 		int((box.X+box.W+pad)*scale), int((box.Y+box.H+pad)*scale),
 	).Intersect(b)
 	if r.Dx() < 4 || r.Dy() < 4 {

@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/smf"
 )
@@ -25,8 +26,6 @@ type rackPortrait struct {
 	// or with rock a swing out and back.
 	turn [3]float64
 	rock bool
-	// free leaves the pose to the rack.
-	free bool
 	// warm is how long it runs before the loop, seconds how long the loop is
 	// and still when in it the still is taken.
 	warm, seconds, still float64
@@ -389,4 +388,17 @@ var pagePictures = map[string]string{
 	"lattice":     "the page draws the cells' edges and faces, the native rack their points",
 	"spectrogram": "it takes minutes of music to fill, and was photographed over a song",
 	"fvf":         "as the spectrogram, of what the wobbulator makes of the song",
+}
+
+// pageLink is the link a reader opens: without the camera move closer, which
+// the capture's own framing undoes and the page, half under its panel, would
+// show as a figure cut off.
+func (p rackPortrait) pageLink() string {
+	var kept []string
+	for f := range strings.SplitSeq(p.link, "&") {
+		if z, ok := strings.CutPrefix(f, "z="); !ok || strings.HasPrefix(z, "-") {
+			kept = append(kept, f)
+		}
+	}
+	return strings.Join(kept, "&")
 }

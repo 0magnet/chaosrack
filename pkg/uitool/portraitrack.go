@@ -162,16 +162,14 @@ func rackFrames(key string, p *rackPortrait, w, h, n, line int, each func(i int,
 				}
 			}
 		}
-		if !p.free {
-			a := pose
-			for k := range a {
-				a[k] += p.turn[k] * s
-				if p.rock {
-					a[k] = pose[k] + p.turn[k]*math.Sin(2*math.Pi*s)
-				}
+		a := pose
+		for k := range a {
+			a[k] += p.turn[k] * s
+			if p.rock {
+				a[k] = pose[k] + p.turn[k]*math.Sin(2*math.Pi*s)
 			}
-			o.SetPose(a)
 		}
+		o.SetPose(a)
 		for len(typed) > 0 && float64(i)/rackPortraitFPS >= typed[0].at {
 			o.KeysType(typed[0].text)
 			typed = typed[1:]
@@ -382,7 +380,7 @@ func portraitFilesFault(key string) error {
 	if err := pictureFault(img, fullFrame[key]); err != nil {
 		return fmt.Errorf("the still is %w", err)
 	}
-	b, err := os.ReadFile(filepath.Join(*portDir, key+".gif"))
+	b, err := os.ReadFile(filepath.Join(*portDir, key+".gif")) //nolint:gosec // the picture just written
 	if err != nil {
 		return err
 	}

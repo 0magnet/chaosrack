@@ -20,128 +20,24 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "a",
-        "title": "Rossler — a — a constant of the Rossler system. It enters\ndy/dt = x + a·y"
-      },
-      {
         "label": "σ",
         "title": "1.3.2 · Lorenz — σ — a constant of the Lorenz system. It enters\ndx/dt = σ·(y - x)"
-      },
-      {
-        "label": "sys",
-        "title": "Sprott A–S — the system the MODEL knob's Sprott A–S position plays"
-      },
-      {
-        "label": "sweep",
-        "title": "SWEEP — which parameter of the system being swept is the x axis of the diagram;\neach column integrates the system fresh at that value and plots the maxima of z.\nThe system is the most recent flow mode."
-      },
-      {
-        "label": "solid",
-        "title": "Built-in solids — the rack modules and the 19-inch frame at their real dimensions, the geometry as closed solids, and every attractor swept as a tube along its own trajectory.\nGenerated in the browser;\nthe same models are written as .stl files by chaosrack stlgen."
-      },
-      {
-        "label": "prog",
-        "title": "Program — which terminal program runs on the quad, and behind or on the model when the Behind or Skin knob is set to animation: tuiwasm's animations and text demos; the list is built from what is registered, so it cannot drift from what is actually there."
-      },
-      {
-        "label": "style",
-        "title": "Desktop style — four 3-D desktops reproduced over the scene.\nFlat: ordinary windows.\nLooking Glass (Sun, 2003): windows lean back in a legible stack;\ndouble-click a title bar to turn one over and read its back.\nCube (Compiz, 2006): four workspaces on the faces of a cube;\nthe arrow keys spin it.\nMetisse (2004): shift-drag a title bar to turn a window freely, and it stays live while turned.\nBumpTop (2009): windows have weight and fall into a pile on top of the rack."
-      },
-      {
-        "label": "τ",
-        "title": "Takens Embedding — tau — the delay between the coordinates, in samples at 48 kHz, so one position is the same duration on any source.\nToo short and the axes are nearly the same sample and the figure collapses onto the diagonal;\ntoo long and it folds back on itself.\nOne knob: Takens, Polar and the recurrence plot all read it."
-      },
-      {
-        "label": "b",
-        "title": "Rossler — b — a constant of the Rossler system. It enters\ndz/dt = b + z·(x - c)"
       },
       {
         "label": "ρ",
         "title": "1.4.1 · Lorenz — ρ — a constant of the Lorenz system. It enters\ndy/dt = x·(ρ - z) - y"
       },
       {
-        "label": "drive",
-        "title": "DRIVE — what puts the system at a parameter value.\nsweep is the diagram alone, computed left to right.\naudio keeps the same diagram and points a cursor at it from the live audio envelope, so the branch structure under the music is lit up as it plays.\nThe diagram itself does not move: its x axis means something only because the parameter runs monotonically along it.\nThe envelope is the rack's signal, as the Mixer's RACK rows make it, and choosing audio is enough to start measuring it."
-      },
-      {
-        "label": "src",
-        "title": "SRC — what is in the lattice: one of its own solids (cube, gyroid, octahedron, sphere, torus), or any model the rack draws in three dimensions, which then runs as itself with its constants in the bank.\nTurning the MODEL knob away from the Lattice takes the model out of it; turning it back returns to what SRC was on."
-      },
-      {
-        "label": "smth",
-        "title": "Takens Embedding — smooth — Catmull-Rom upsampling, in drawn points per source sample.\nA straight line between samples draws chords that are an artifact of the drawing;\nthis curves the beam through them instead.\nHigher is smoother and costs vertices."
-      },
-      {
-        "label": "c",
-        "title": "Rossler — c — a constant of the Rossler system. It enters\ndz/dt = b + z·(x - c)"
-      },
-      {
         "label": "β",
         "title": "1.4.2 · Lorenz — β — a constant of the Lorenz system. It enters\ndz/dt = x·y - β·z"
-      },
-      {
-        "label": "rows",
-        "title": "ROWS — each terminal's height in rows, which is its resolution: the programs read their terminal's size, as programs do, and draw that many voxels across.\nA family has as many sheets as a terminal has rows, so this is the volume's resolution in all three dimensions: more rows is a terminal zoomed out to smaller characters, and a finer volume.\n3 × rows terminals of 2 × rows columns;\nfiner costs more.",
-        "positions": [
-          {
-            "label": "6",
-            "title": "6 — the lowest this knob goes; turned fully counter-clockwise"
-          },
-          {
-            "label": "24",
-            "title": "24 — the highest this knob goes; turned fully clockwise"
-          }
-        ]
-      },
-      {
-        "label": "intg",
-        "title": "Rossler — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler).\nOne setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.\nAt the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.\nNear a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.\nRK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own.\nUnder Euler, Speed below ×1 also changes the system, since it shrinks the step.\nFlows only: a map has no step, a surface no path."
       },
       {
         "label": "intg",
         "title": "1.4.3 · Lorenz — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler).\nOne setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.\nAt the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.\nNear a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.\nRK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own.\nUnder Euler, Speed below ×1 also changes the system, since it shrinks the step.\nFlows only: a map has no step, a surface no path."
       },
       {
-        "label": "style",
-        "title": "STYLE — how each terminal writes what crosses its sheet."
-      },
-      {
-        "label": "look",
-        "title": "LOOK — how the sheets are put together on screen."
-      },
-      {
-        "label": "opac",
-        "title": "OPAC — every terminal's background opacity, in percent: the setting a translucent terminal emulator has (kitty's background_opacity, alacritty's window.opacity), never something a program asks for.\nIt applies to the default background, which is black;\ntext stays opaque.\nAt 0 only the text is there;\nhigher, each sheet darkens what is behind it, so the far side is dimmer than the near.",
-        "positions": [
-          {
-            "label": "0",
-            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
-          },
-          {
-            "label": "100",
-            "title": "100 — the highest this knob goes; turned fully clockwise"
-          }
-        ]
-      },
-      {
-        "label": "stacks",
-        "title": "STACKS — which families of sheets there are.\nFewer families are fewer terminals and less to draw: a family that is not shown does not run its programs either."
-      },
-      {
-        "label": "wave",
-        "title": "Wave — the carrier waveform: square, pulse, or a sub-octave square (divided by two)"
-      },
-      {
         "label": "axis",
         "title": "1.6.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — the axis the section plane is perpendicular to."
-      },
-      {
-        "label": "turn",
-        "title": "TURN — what turning the view turns.\nThe programs are told the way any program is told anything, on their input: each is sent a pose, the view's turn or its inverse, which lattice applies to what it draws."
-      },
-      {
-        "label": "mod",
-        "title": "Mod — the modulator topology: ring (four-quadrant) or AM (balanced)"
       },
       {
         "label": "pos",
@@ -152,52 +48,8 @@
         "title": "1.6.3 · dir — which way through the plane counts as a crossing.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
       },
       {
-        "label": "dft",
-        "title": "1.7.1 · Spectro — the spectrogram's own controls, wherever it is: the model (Spectrogram, or FVF's surface), the skin painted on a surface (SKIN on spectrogram), or the backdrop filling the canvas behind the model (BEHIND on spectrogram).\nThey are positions in the model bank, the same for every model, and dark there until one of those three puts a spectrogram on screen.\n\nDFT size — points per transform: larger resolves frequency finer and time coarser."
-      },
-      {
-        "label": "grav",
-        "title": "Physics — the figure as a rigid body in the plane of the screen, inside a room whose walls are the edges of the picture.\nIts positions stand in the model bank after the Turtle Path's constants (Sequences).\nON (on GRAV) switches it on;\nthe knobs are live while it is on.\nGRAV pulls either way up;\nFRIC is how much the surfaces bite;\nBOUNCE is how much of the speed a wall gives back;\nSPIN is how hard it is to turn.\n\ngravity — pull in world units per second squared; below zero lifts."
-      },
-      {
-        "label": "ovlp",
-        "title": "1.7.2 · overlap — how much each transform overlaps the one before, in percent: more is a smoother scroll for more work."
-      },
-      {
-        "label": "fric",
-        "title": "friction — how much the figure is slowed where it touches."
-      },
-      {
-        "label": "wfn",
-        "title": "1.7.3 · window function — the taper each block is shaped by before its transform: Hann is the usual; rectangular is sharpest and leaks the most."
-      },
-      {
-        "label": "bounce",
-        "title": "bounce — how much of its speed the figure keeps off a wall."
-      },
-      {
-        "label": "chan",
-        "title": "1.8.1 · channel — which signal is analyzed: the mix of both, or the left or right alone."
-      },
-      {
-        "label": "spin",
-        "title": "spin — how hard the figure is to turn."
-      },
-      {
-        "label": "scale",
-        "title": "1.8.2 · scale — the magnitude scale: logarithmic, in dB, or linear. MIN and MAX are read in the same scale."
-      },
-      {
-        "label": "min",
-        "title": "1.8.3 · min (the floor) — the level, in dB, that maps to the bottom of the color scale; anything quieter is drawn black."
-      },
-      {
-        "label": "max",
-        "title": "1.9.1 · max (the ceiling) — the level, in dB, that maps to the top of the color scale; anything louder is drawn at full."
-      },
-      {
         "label": "bend",
-        "title": "1.9.2 · Water — the water lens's tank: the finished picture seen through a rippling surface.\nIts positions are in the model bank, the same for every model, and dark there until BEHIND (Layers · Colors) is on water.\nDrag across the picture to make a wake;\nDRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random.\nThe surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves.\nThe tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one.\nOpen the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.\n\nbend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does."
+        "title": "1.9.2 · Water — the water lens's tank: the finished picture seen through a rippling surface.\nIts positions are in the model bank, the same for every model, and change nothing until BEHIND (Layers · Colors) is on water.\nDrag across the picture to make a wake;\nDRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random.\nThe surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves.\nThe tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one.\nOpen the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.\n\nbend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does."
       },
       {
         "label": "speed",
@@ -237,7 +89,7 @@
       },
       {
         "label": "speed",
-        "title": "1.12.3 · SPEED — the model's time base, at 1.12.3 below Model Out.\nFor a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1;\nfor an animated model (Lissajous, turtle, pong, morph) it sets the playback rate.\nDark for models with no time base of their own (geometry, maps, analysis displays).",
+        "title": "1.12.3 · SPEED — the model's time base, at 1.12.3 below Model Out.\nFor a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1;\nfor an animated model (Lissajous, turtle, pong, morph) it sets the playback rate.\nModels with no time base of their own (geometry, maps, analysis displays) take nothing from it.",
         "positions": [
           {
             "label": "-2",
@@ -248,26 +100,6 @@
             "title": "2 — the highest this knob goes; turned fully clockwise"
           }
         ]
-      },
-      {
-        "label": "meas",
-        "title": "Measure — pick points on the figure and measure the distances and angles between them, named when they are numbers worth naming: √3, φ, 1/φ², 108° = 3π/5.\nIt stands at 1.12.3 under the figures of lines (the geometry models: Polyhedron, the Chestahedron, Sacred Geometry and the rest), which have no clock, in the place Speed has under the models that do.\nA press near a point that matters takes it: a center a circle was drawn about, a place where circles and lines meet (solved exactly, not read off the drawing), a corner, or a place where two lines cross in space.\nA ring follows the cursor to show which point a press would take; a press on empty space still turns the view, so the figure can be turned between picks.\nThe first distance is the unit, and every distance after it reads as a ratio to it: measure the vesica's line of centers, then its chord, and the chord says √3. It measures in a single view."
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
       },
       {
         "label": "a",
@@ -283,39 +115,31 @@
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.7.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.7.2 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.7.3 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.8.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.8.2 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.8.3 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "a",
-        "title": "Nothing to reset: this model has no parameter at this position"
+        "title": "1.9.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "model",
@@ -356,388 +180,168 @@
           {
             "label": "audi",
             "title": "1.3.1 · Audio"
+          },
+          {
+            "label": "vide",
+            "title": "1.3.1 · Video"
           }
         ]
       },
       {
         "label": "dt",
-        "title": "Rossler — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
         "title": "1.3.3 · Lorenz — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Chua — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Aizawa — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Thomas — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Halvorsen — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Chen — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Dadras — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Rabinovich-Fabrikant — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Burke-Shaw — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Lü — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Newton-Leipnik — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Arneodo — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Chen-Lee — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Dequan Li — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Three-Scroll — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Wang-Sun — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Lorenz Mod 2 — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Simone — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Rucklidge — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Genesio-Tesi — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Shimizu-Morioka — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Rikitake Dynamo — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Moore-Spiegel — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Bouali — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Lorenz-84 — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Finance — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Hindmarsh-Rose — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Wei (no equilibrium) — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott Jerk — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Hyper-Rössler (4D) — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott A — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott B — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott C — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott D — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott E — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott F — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott G — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott H — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott I — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott J — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott K — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott L — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott M — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott N — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott O — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott P — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott Q — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott R — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Sprott S — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
-      },
-      {
-        "label": "dt",
-        "title": "Nothing to reset: this model has no parameter at this position"
-      },
-      {
-        "label": "shp",
-        "title": "Lattice — shape — the solid the terminals draw."
-      },
-      {
-        "label": "par",
-        "title": "Globe — parallels — how the lines of latitude are drawn: as separate rings, or as one continuous spiral from pole to pole.\nSet by the buttons on LAT."
-      },
-      {
-        "label": "rings",
-        "title": "par — a two-position switch: rings or spiral"
-      },
-      {
-        "label": "dir",
-        "title": "Globe — direction — which way the spiral of parallels winds, + or − on LAT. The rings have no direction."
-      },
-      {
-        "label": "cw",
-        "title": "dir — a two-position switch: cw or ccw"
       }
     ]
   },
   {
     "id": "monitor",
     "label": "Monitor",
-    "title": "3.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay.\nTurn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.",
+    "title": "2.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay.\nTurn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.",
     "image": "docs/img/module/monitor.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "Monitor",
-        "title": "3.1.2 · Monitor — power to this screen. Off, it goes dark and costs nothing; the copy out of the drawing buffer is not free."
+        "title": "2.1.2 · Monitor — power to this screen. Off, it goes dark and costs nothing; the copy out of the drawing buffer is not free."
       }
     ]
   },
   {
     "id": "view",
     "label": "View",
-    "title": "3.3 · View — orientation: per-axis angle knobs and continuous spin rates",
+    "title": "2.3 · View — orientation: per-axis angle knobs and continuous spin rates",
     "image": "docs/img/module/view.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "X",
-        "title": "3.3.1 · X axis — the angle knob and its spin rate (ω)",
+        "title": "2.3.1 · X axis — the angle knob and its spin rate (ω)",
         "positions": [
           {
             "label": "0",
-            "title": "3.3.1 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.3.1 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.3.1 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.3.1 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.3.1 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.3.1 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.3.1 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.3.1 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       },
       {
         "label": "Y",
-        "title": "3.3.2 · Y axis — the angle knob and its spin rate (ω)",
+        "title": "2.3.2 · Y axis — the angle knob and its spin rate (ω)",
         "positions": [
           {
             "label": "0",
-            "title": "3.3.2 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.3.2 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.3.2 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.3.2 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.3.2 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.3.2 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.3.2 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.3.2 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       },
       {
         "label": "Z",
-        "title": "3.3.3 · Z axis — the angle knob and its spin rate (ω)",
+        "title": "2.3.3 · Z axis — the angle knob and its spin rate (ω)",
         "positions": [
           {
             "label": "0",
-            "title": "3.3.3 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.3.3 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.3.3 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.3.3 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.3.3 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.3.3 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.3.3 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.3.3 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       },
       {
         "label": "X",
-        "title": "3.4.1 · X position — slides the model sideways.\nThe knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.",
+        "title": "2.4.1 · X position — slides the model sideways.\nThe knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.",
         "positions": [
           {
             "label": "0",
-            "title": "3.4.1 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.4.1 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.4.1 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.4.1 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.4.1 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.4.1 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.4.1 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.4.1 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       },
       {
         "label": "Y",
-        "title": "3.4.2 · Y position — slides the model up and down.\nThe knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.",
+        "title": "2.4.2 · Y position — slides the model up and down.\nThe knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.",
         "positions": [
           {
             "label": "0",
-            "title": "3.4.2 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.4.2 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.4.2 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.4.2 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.4.2 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.4.2 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.4.2 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.4.2 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       },
       {
         "label": "Zoom",
-        "title": "3.4.3 · Zoom, and Fore nested on top of it.\nZOOM is the camera's distance, on a knob that turns once round like the position knobs, its readout in degrees of that turn.\nFORE is where the model sits relative to the rack, as a moving partition rather than a switch.\nFully back and all of it is behind the controls;\nfully forward and all of it is in front;\nanywhere between and the panel cuts through it, near half in front and far half behind.\nThe cut is a plane parallel to the screen, so it stays put as you turn the model.\nA flat picture — the spectrogram, the terminal — has no depth to cut, so it moves whole.\nThe reset puts both back.",
+        "title": "2.4.3 · Zoom, and Fore nested on top of it.\nZOOM is the camera's distance, on a knob that turns once round like the position knobs, its readout in degrees of that turn.\nFORE is where the model sits relative to the rack, as a moving partition rather than a switch.\nFully back and all of it is behind the controls;\nfully forward and all of it is in front;\nanywhere between and the panel cuts through it, near half in front and far half behind.\nThe cut is a plane parallel to the screen, so it stays put as you turn the model.\nA flat picture — the spectrogram, the terminal — has no depth to cut, so it moves whole.\nThe reset puts both back.",
         "positions": [
           {
             "label": "0",
-            "title": "3.4.3 · 0° — a quarter-turn mark on the angle scale"
+            "title": "2.4.3 · 0° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "90",
-            "title": "3.4.3 · 90° — a quarter-turn mark on the angle scale"
+            "title": "2.4.3 · 90° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "180",
-            "title": "3.4.3 · 180° — a quarter-turn mark on the angle scale"
+            "title": "2.4.3 · 180° — a quarter-turn mark on the angle scale"
           },
           {
             "label": "270",
-            "title": "3.4.3 · 270° — a quarter-turn mark on the angle scale"
+            "title": "2.4.3 · 270° — a quarter-turn mark on the angle scale"
           }
         ]
       }
@@ -746,25 +350,25 @@
   {
     "id": "grid",
     "label": "Grid",
-    "title": "3.5 · Grid — how many views of the model are drawn, what differs between them, and which of them the knobs are pointed at.\nIt sits beside View, Display and Layers · Colors because it is a question about the picture, not about the signal: Display is how one trajectory is drawn, View is where the camera is, and this is how many cameras there are.",
+    "title": "2.5 · Grid — how many views of the model are drawn, what differs between them, and which of them the knobs are pointed at.\nIt sits beside View, Display and Layers · Colors because it is a question about the picture, not about the signal: Display is how one trajectory is drawn, View is where the camera is, and this is how many cameras there are.",
     "image": "docs/img/module/grid.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "grid",
-        "title": "3.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
+        "title": "2.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
       },
       {
         "label": "sweep",
-        "title": "3.5.2 · Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range.\nThis is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet.\nThe list is the CURRENT model's own parameters, so it changes with the mode;\na model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.\nA flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.\ncsrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for."
+        "title": "2.5.2 · Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range.\nThis is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet.\nThe list is the CURRENT model's own parameters, so it changes with the mode;\na model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.\nA flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.\ncsrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for."
       },
       {
         "label": "down",
-        "title": "3.5.3 · Sweep down — a SECOND parameter, varying down the grid while the first varies across it.\nThis is what the second direction of a grid is for: with one sweep a three by three of nine delays wasted its rows, and asking for nine palettes meant giving up the nine delays.\nSet both and each column is one value of across, each row one value of down, and the cell where they meet is the pair — nine delays read in three palettes, say.\nSet only this one and it behaves exactly like the sweep beside it.\nThe two cannot name the same parameter: rows and columns varying the same thing is not a comparison."
+        "title": "2.5.3 · Sweep down — a SECOND parameter, varying down the grid while the first varies across it.\nThis is what the second direction of a grid is for: with one sweep a three by three of nine delays wasted its rows, and asking for nine palettes meant giving up the nine delays.\nSet both and each column is one value of across, each row one value of down, and the cell where they meet is the pair — nine delays read in three palettes, say.\nSet only this one and it behaves exactly like the sweep beside it.\nThe two cannot name the same parameter: rows and columns varying the same thing is not a comparison."
       },
       {
         "label": "from",
-        "title": "3.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
+        "title": "2.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.\nIt needs a grid of more than one cell and something chosen on a Sweep dial.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
         "positions": [
           {
             "label": "0",
@@ -778,7 +382,7 @@
       },
       {
         "label": "to",
-        "title": "3.6.2 · Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction.\nBelow the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.",
+        "title": "2.6.2 · Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction.\nIt needs a grid of more than one cell and something chosen on a Sweep dial.\nBelow the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.",
         "positions": [
           {
             "label": "0",
@@ -792,20 +396,20 @@
       },
       {
         "label": "focus",
-        "title": "3.6.3 · Focus — which cell of the grid the knobs drive while Link is off.\nIts positions follow the grid, so a sixteen-cell sheet has sixteen of them.\nMoving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it."
+        "title": "2.6.3 · Focus — which cell of the grid the knobs drive while Link is off.\nIt needs a grid of more than one cell.\nIts positions follow the grid, so a sixteen-cell sheet has sixteen of them.\nMoving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it."
       }
     ]
   },
   {
     "id": "display",
     "label": "Display",
-    "title": "3.7 · Display — trace rendering: line width, point decimation, trail length and mode, and the overlays drawn on the trace (Poincaré section, graticule).\nThree P-units; the switches are on their buttons.",
+    "title": "2.7 · Display — trace rendering: line width, point decimation, trail length and mode, and the overlays drawn on the trace (Poincaré section, graticule).\nThree P-units; the switches are on their buttons.",
     "image": "docs/img/module/display.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "line",
-        "title": "3.7.1 · LINE — trace line width, 1 to 10 pixels. Buttons: S Poincaré section, G graticule; each is an independent switch.",
+        "title": "2.7.1 · LINE — trace line width, 1 to 10 pixels. Buttons: S Poincaré section, G graticule; each is an independent switch.",
         "positions": [
           {
             "label": "1",
@@ -819,7 +423,7 @@
       },
       {
         "label": "points",
-        "title": "3.7.2 · POINTS — point decimation.\nAt 0 the trace is a solid line.\nAny other setting draws the trace as that many points, evenly spaced along it;\na setting at or above the trail's vertex count is equivalent to a solid line.\nUseful where the figure folds over itself and a solid line obscures its structure.",
+        "title": "2.7.2 · POINTS — point decimation.\nAt 0 the trace is a solid line.\nAny other setting draws the trace as that many points, evenly spaced along it;\na setting at or above the trail's vertex count is equivalent to a solid line.\nUseful where the figure folds over itself and a solid line obscures its structure.",
         "positions": [
           {
             "label": "0",
@@ -833,7 +437,7 @@
       },
       {
         "label": "trail",
-        "title": "3.7.3 · TRAIL — trail length, in vertices, and trail mode. The buttons select the mode: persist, scan or ring.",
+        "title": "2.7.3 · TRAIL — trail length, in vertices, and trail mode. The buttons select the mode: persist, scan or ring.",
         "positions": [
           {
             "label": "1k",
@@ -850,45 +454,45 @@
   {
     "id": "layers",
     "label": "Layers · Colors",
-    "title": "3.8 · Layers · Colors — how the picture is made up and colored.\nBEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface;\nBG is the color behind it all.\nSRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors.\nThe buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.",
+    "title": "2.8 · Layers · Colors — how the picture is made up and colored.\nBEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface;\nBG is the color behind it all.\nSRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors.\nThe buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.",
     "image": "docs/img/module/layers.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "behind",
-        "title": "3.8.1 · Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, or the whole desk.\nWater is the exception: it is a LENS, drawn through the finished frame rather than behind it — drag on the canvas to make waves.\nOne at a time, or off."
+        "title": "2.8.1 · Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, or the whole desk.\nWater is the exception: it is a LENS, drawn through the finished frame rather than behind it — drag on the canvas to make waves.\nOne at a time, or off."
       },
       {
         "label": "skin",
-        "title": "3.8.2 · Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, or the whole desk.\nOff leaves the wireframe.\nThe same pictures the Behind knob draws in the background;\nthis puts one on the object instead."
+        "title": "2.8.2 · Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, the whole desk, the shader or the camera.\nOff leaves the wireframe.\nOnly five models have a surface to take one: the polyhedron, the chestahedron, the nested cube, the globe and the torus. On any other, every position looks like off.\nThe same pictures the Behind knob draws in the background;\nthis puts one on the object instead."
       },
       {
         "label": "bg",
-        "title": "3.8.3 · Background color behind the model — swatch or Hue / Level knob"
+        "title": "2.8.3 · Background color behind the model — swatch or Hue / Level knob"
       },
       {
         "label": "start",
-        "title": "3.9.1 · Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob"
+        "title": "2.9.1 · Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob.\nUsed with MAP on 2-color or 3-color, and it is the whole color of the trace with SRC off. The hue sweep and the colormaps have colors of their own, so there it changes nothing."
       },
       {
         "label": "mid",
-        "title": "3.9.2 · Gradient MIDDLE color (3-color palette only) — swatch or Hue / Level knob"
+        "title": "2.9.2 · Gradient MIDDLE color — swatch or Hue / Level knob.\nUsed only with MAP on 3-color, and with SRC on something other than off."
       },
       {
         "label": "end",
-        "title": "3.9.3 · Gradient END color (high end of the source axis) — swatch or Hue / Level knob"
+        "title": "2.9.3 · Gradient END color (high end of the source axis) — swatch or Hue / Level knob.\nUsed with MAP on 2-color or 3-color, and with SRC on something other than off."
       },
       {
         "label": "src",
-        "title": "3.10.1 · Source — what the color follows.\nOFF is a flat trace in the start swatch: the color follows nothing.\nX / Y / Z follow a coordinate of the figure;\non the three delay embeddings those axes are one signal at three lags, so they color along different directions of the same figure rather than showing three different quantities.\nTRAIL follows age along the window.\nAUDIO paints the short-time spectral CENTROID along the trail — which frequency each moment sits at.\nLEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram backdrop is painting, so with one of the colormap palettes behind it the figure and the backdrop say the same thing in the same language;\nAUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it.\nOnly the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint.\nDisplays with a value of their own — the spectrogram, the RTA, the transfer function — do not consult this knob at all, and it dims in those modes."
+        "title": "2.10.1 · Source — what the color follows.\nOFF is a flat trace in the start swatch: the color follows nothing.\nX / Y / Z follow a coordinate of the figure;\non the three delay embeddings those axes are one signal at three lags, so they color along different directions of the same figure rather than showing three different quantities.\nTRAIL follows age along the window.\nAUDIO paints the short-time spectral CENTROID along the trail — which frequency each moment sits at.\nLEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram backdrop is painting, so with one of the colormap palettes behind it the figure and the backdrop say the same thing in the same language;\nAUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it.\nOnly the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint.\nThe spectrogram, the RTA and the transfer function color a value of their own, so with one of those as the model this knob changes nothing; MAP still does.\nA phosphor chosen on Style (Display) draws in its own color, and then this, MAP and the three swatches change nothing."
       },
       {
         "label": "map",
-        "title": "3.10.2 · Map — how a value becomes a color, for every display in the rack including the spectrogram.\n2 and 3 mix the START, MID and END swatches;\nHUE is a raw hue sweep;\nheat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.\nTurbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.\nThis is the only colormap control there is: the spectrogram had a second one naming the same six maps, and two knobs that had to be kept in step by hand were one knob too many."
+        "title": "2.10.2 · Map — how a value becomes a color, for every display in the rack including the spectrogram.\n2 and 3 mix the START, MID and END swatches;\nHUE is a raw hue sweep;\nheat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.\nTurbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.\nWith SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then.\nA phosphor chosen on Style (Display) takes over the colors, and then this changes nothing."
       },
       {
         "label": "period",
-        "title": "3.10.3 · Palette period — how many times the palette is crossed across the trail (low = a narrow slice of it, which the shift knob then sweeps).\nDrives the hue sweep AND the six colormaps: the question is the same one either way.",
+        "title": "2.10.3 · Palette period — how many times the palette is crossed across the trail (low = a narrow slice of it, which the shift knob then sweeps).\nUsed with MAP on the hue sweep or a colormap (heat to diverge); on 2-color and 3-color the swatches are crossed once, and this changes nothing.",
         "positions": [
           {
             "label": "0.05",
@@ -902,7 +506,7 @@
       },
       {
         "label": "shift",
-        "title": "3.11.1 · Palette shift — where the window sits on the colormap.\nTurn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma;\nroute it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it.\nPast either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop.",
+        "title": "2.11.1 · Palette shift — where the window sits on the colormap.\nTurn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma;\nroute it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it.\nPast either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop.\nUsed with MAP on a colormap, heat to diverge; on 2-color, 3-color and the hue sweep it changes nothing. For those, DRIFT moves the colors.",
         "positions": [
           {
             "label": "-1",
@@ -915,175 +519,207 @@
         ]
       },
       {
-        "label": "foam",
-        "title": "3.11.2 · Foam — bubbles on the water, where the model moves through its surface.\nLit only while BEHIND is on water, and seen only where FORE puts the model part-way through the rack, since that is where it meets the water.\nEach bubble comes up where the model churns the water and rides the water's own flow, round with each passing wave and a little onward; neighbors drift together into rafts; and after a second to a quarter of a minute of the tank's clock each bursts at once, leaving a ring of ripples. Most are tiny and a few are large.\nA floating bubble is seen by how it bends what is under it: the collar of water it lifts gathers the scene into a rim, and the hollow beneath it shrinks the scene, as a fisheye does. Only its film's edge shines, faintly, with the model's light.\nZero is clear water. A native rack has no FORE, so no waterline to make them."
+        "label": "drift",
+        "title": "2.11.2 · Palette drift — the palette turned with time, in palette crossings a second, for every source and every map but mono.\nThe color index is the source's value times the period, plus the drift's turn: on TRAIL the bands ride with the beam, and a negative drift sends them back against it, which the period and MAP's I cannot.\n0 leaves the picture as it was. Past either end of the palette the colors turn back rather than wrapping, as with SHIFT, so no seam crosses the figure.\nIt shares its place with FOAM, which takes it while BEHIND is the water.",
+        "positions": [
+          {
+            "label": "-4",
+            "title": "-4 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4",
+            "title": "4 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "persist",
+        "title": "2.11.3 · Persist — the model's traced lines kept and fading, rather than the screen.\nWith M on, each frame's newest lines are kept in the model's own coordinates, stamped with when they were traced, and drawn every frame through the view as it is now: a turned view shows them where they were traced and nothing smears.\nEach kept line fades out over the knob's seconds and is added to what is under it, so where the trace passes often it glows brighter.\nTRAIL's + keeps the screen instead, a picture that moves with nothing; M and TRAIL's + are one or the other.\nThe page and the native rack keep the same lines. The terminal, X11 and render front ends draw only the live trace.",
+        "positions": [
+          {
+            "label": "1",
+            "title": "1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "60",
+            "title": "60 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
       }
     ]
   },
   {
     "id": "console",
     "label": "Console",
-    "title": "3.12 · Console — Reset All, MIDI, and the switches for the rack itself and for motion.\nThe model is chosen with the MODEL knob in bay 1.",
+    "title": "2.12 · Console — Reset All, MIDI, the camera, and the switches for the rack itself and for motion.\nThe model is chosen with the MODEL knob in bay 1.",
     "image": "docs/img/module/console.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "MIDI",
-        "title": "3.12.1.b · MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them."
+        "title": "2.12.1.b · MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them."
+      },
+      {
+        "label": "Cam",
+        "title": "2.12.1.c · CAM — the camera. Off as the rack opens, so nothing watches the room until asked;\non, the page asks the browser for it, and the native rack opens /dev/video0 on Linux or the file its --camera flag names.\nA video or a picture dropped on the page, or named with ?camera=, plays as the camera instead.\nA refusal or no camera puts CAM back off and says why. Not on Android yet."
       },
       {
         "label": "Power",
-        "title": "3.12.1.c · Power — the model.\nOff stops it and clears the canvas, which is what the GPU costs;\nthe scopes and meters still read what plays, and every setting is still there to read and to change.\nOFF on the MODEL knob is the same switch."
+        "title": "2.12.2.a · Power — the model.\nOff stops it and clears the canvas, which is what the GPU costs;\nthe scopes and meters still read what plays, and every setting is still there to read and to change.\nOFF on the MODEL knob is the same switch."
       },
       {
         "label": "Rack bay",
-        "title": "3.12.1.d · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch.\nThe modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame.\nWhile it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one;\nthe order is kept in this browser, and the addresses on a moved bay follow it."
+        "title": "2.12.2.b · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch.\nThe modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame.\nWhile it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one;\nthe order is kept in this browser, and the addresses on a moved bay follow it."
       },
       {
         "label": "Info",
-        "title": "3.12.2.a · Info — opens the Info window: the model playing, described, or, while the rack is off, the manual's page for the bay last worked at."
+        "title": "2.12.2.c · Info — opens the Info window: the model playing, described, or, while the rack is off, the manual's page for the bay last worked at."
       },
       {
         "label": "Fullscreen",
-        "title": "3.12.2.b · Fullscreen — the browser's full screen: the canvas fills the display, and the panel stays available"
+        "title": "2.12.2.d · Fullscreen — the browser's full screen: the canvas fills the display, and the panel stays available"
       },
       {
         "label": "Desk",
-        "title": "3.12.2.c · Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own.\nThe scene keeps running behind.\nOpen a terminal, the host shell or the file manager from the desk's Applications menu.\nThe OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it."
+        "title": "2.12.2.e · Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own.\nThe scene keeps running behind.\nOpen a terminal, the host shell or the file manager from the desk's Applications menu.\nThe OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it."
       },
       {
         "label": "Auto-rot",
-        "title": "3.12.2.d · Continuously spin the model about the vertical (Y) axis — it folds into the Y spin rate (ω, View)"
+        "title": "2.12.2.f · Continuously spin the model about the vertical (Y) axis — it folds into the Y spin rate (ω, View)"
       },
       {
         "label": "Pause",
-        "title": "3.12.2.e · Pause / freeze the animation"
+        "title": "2.12.2.g · Pause / freeze the animation"
       },
       {
         "label": "Jam",
-        "title": "3.12.2.f · Jam / attract mode — the app performs itself: hops to a random attractor every 12–20 s with fresh gentle spin and occasional persist paint.\nNever touches speaker outputs."
+        "title": "2.12.3.a · Jam / attract mode — the app performs itself: hops to a random attractor every 12–20 s with fresh gentle spin and occasional persist paint.\nNever touches speaker outputs."
+      },
+      {
+        "label": "TinyGo",
+        "title": "2.12.3.b · TinyGo — run the page on its TinyGo build instead of the Go one. Flipping it reloads the page on the other build and keeps the rack's settings."
       }
     ]
   },
   {
     "id": "record",
     "label": "Record",
-    "title": "4.1 · Record — a monitor showing exactly what will be captured, and the transport that captures it.\nThe picture is the recorded area, not the whole canvas, so what you see here is what lands in the file.",
+    "title": "3.1 · Record — a monitor showing exactly what will be captured, and the transport that captures it.\nThe picture is the recorded area, not the whole canvas, so what you see here is what lands in the file.",
     "image": "docs/img/module/record.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "Monitor",
-        "title": "4.1.2.a · Monitor — power to this module's screen.\nThe picture is a copy out of the model's own drawing buffer every frame, which is not free;\nthe rack shows every module in a bay now, so a screen you are not watching needs a switch of its own rather than relying on the module being put away.\nOff, the glass goes dark and the module costs nothing."
+        "title": "3.1.2.a · Monitor — power to this module's screen.\nThe picture is a copy out of the model's own drawing buffer every frame, which is not free;\nthe rack shows every module in a bay now, so a screen you are not watching needs a switch of its own rather than relying on the module being put away.\nOff, the glass goes dark and the module costs nothing."
       }
     ]
   },
   {
     "id": "style",
     "label": "Style",
-    "title": "4.3 · Style — knob face + LED color, and CRT phosphor",
+    "title": "3.3 · Style — knob face + LED color, and CRT phosphor",
     "image": "docs/img/module/style.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "Knob",
-        "title": "4.3.1 · Knob — the face every knob in the rack wears (std / flat / vint / chrome / gold / carbon).",
+        "title": "3.3.1 · Knob — the face every knob in the rack wears (std / flat / vint / chrome / gold / carbon).",
         "positions": [
           {
             "label": "std",
-            "title": "4.3.1 · std — the standard knob face"
+            "title": "3.3.1 · std — the standard knob face"
           },
           {
             "label": "flat",
-            "title": "4.3.1 · flat — a matte face with no highlight"
+            "title": "3.3.1 · flat — a matte face with no highlight"
           },
           {
             "label": "vint",
-            "title": "4.3.1 · vint — a vintage cream face"
+            "title": "3.3.1 · vint — a vintage cream face"
           },
           {
             "label": "chrm",
-            "title": "4.3.1 · chrome — a polished metal face"
+            "title": "3.3.1 · chrome — a polished metal face"
           },
           {
             "label": "gold",
-            "title": "4.3.1 · gold — a brushed gold face"
+            "title": "3.3.1 · gold — a brushed gold face"
           },
           {
             "label": "carb",
-            "title": "4.3.1 · carbon — a carbon-fiber face"
+            "title": "3.3.1 · carbon — a carbon-fiber face"
           }
         ]
       },
       {
         "label": "LED",
-        "title": "4.3.2 · LED — the color of every readout in the rack.\nEach dot round the knob is one color, in itself; the display under it names the one chosen.",
+        "title": "3.3.2 · LED — the color of every readout in the rack.\nEach dot round the knob is one color, in itself; the display under it names the one chosen.",
         "positions": [
           {
             "label": "",
-            "title": "4.3.2 · red — the nixie-adjacent readout: highest contrast on black"
+            "title": "3.3.2 · red — the nixie-adjacent readout: highest contrast on black"
           },
           {
             "label": "",
-            "title": "4.3.2 · amber — the classic seven-segment LED, and the easiest on the eye"
+            "title": "3.3.2 · amber — the classic seven-segment LED, and the easiest on the eye"
           },
           {
             "label": "",
-            "title": "4.3.2 · green — the VFD and early-terminal readout"
+            "title": "3.3.2 · green — the VFD and early-terminal readout"
           },
           {
             "label": "",
-            "title": "4.3.2 · blue — bright and cold; the newest of the six as a real display"
+            "title": "3.3.2 · blue — bright and cold; the newest of the six as a real display"
           },
           {
             "label": "",
-            "title": "4.3.2 · cyan — the hue the audio-mod readouts used before the LED color was a knob"
+            "title": "3.3.2 · cyan — the hue the audio-mod readouts used before the LED color was a knob"
           },
           {
             "label": "",
-            "title": "4.3.2 · violet — no display was ever made in it; it is here because it reads well"
+            "title": "3.3.2 · violet — no display was ever made in it; it is here because it reads well"
           }
         ]
       },
       {
         "label": "Phosphor",
-        "title": "4.3.3 · CRT phosphor for scope traces (Lissajous / Graphic Artist) — sets trace color + afterglow.\nP31 crisp green … P7 blue→green … P33 long amber.",
+        "title": "3.3.3 · CRT phosphor for scope traces (Lissajous / Graphic Artist) — sets trace color + afterglow.\nP31 crisp green … P7 blue→green … P33 long amber.",
         "positions": [
           {
             "label": "",
-            "title": "4.3.3 · P31 — the Tektronix standard: bright green, short to medium persistence"
+            "title": "3.3.3 · P31 — the Tektronix standard: bright green, short to medium persistence"
           },
           {
             "label": "",
-            "title": "4.3.3 · P1 — willemite yellow-green, medium persistence (about 24 ms)"
+            "title": "3.3.3 · P1 — willemite yellow-green, medium persistence (about 24 ms)"
           },
           {
             "label": "",
-            "title": "4.3.3 · P2 — yellow-green, long persistence"
+            "title": "3.3.3 · P2 — yellow-green, long persistence"
           },
           {
             "label": "",
-            "title": "4.3.3 · P3 — yellow-amber, medium persistence: the classic oscilloscope tube"
+            "title": "3.3.3 · P3 — yellow-amber, medium persistence: the classic oscilloscope tube"
           },
           {
             "label": "",
-            "title": "4.3.3 · P4 — television white, short persistence"
+            "title": "3.3.3 · P4 — television white, short persistence"
           },
           {
             "label": "",
-            "title": "4.3.3 · P11 — photographic blue, short persistence: the tube built to expose film"
+            "title": "3.3.3 · P11 — photographic blue, short persistence: the tube built to expose film"
           },
           {
             "label": "",
-            "title": "4.3.3 · P7 — two layers: a blue flash that dies fast over a green afterglow that lingers"
+            "title": "3.3.3 · P7 — two layers: a blue flash that dies fast over a green afterglow that lingers"
           },
           {
             "label": "",
-            "title": "4.3.3 · P39 — long-persistence green, about 150 ms"
+            "title": "3.3.3 · P39 — long-persistence green, about 150 ms"
           },
           {
             "label": "",
-            "title": "4.3.3 · P33 — radar amber: the longest persistence of the set"
+            "title": "3.3.3 · P33 — radar amber: the longest persistence of the set"
           }
         ]
       }
@@ -1092,68 +728,68 @@
   {
     "id": "preset",
     "label": "Presets",
-    "title": "4.4 · Presets — the current view, saved under a name.\nA preset holds everything the permalink holds: the model, every knob and color, the effect switches, the parameters and the pose.\nRecalling one resets to defaults and re-applies it, exactly as the numbered patch memories on this module do;\nthe difference is that these have names, and the address bar does not have to carry them.",
+    "title": "3.4 · Presets — the current view, saved under a name.\nA preset holds everything the permalink holds: the model, every knob and color, the effect switches, the parameters and the pose.\nRecalling one resets to defaults and re-applies it, exactly as the numbered patch memories on this module do;\nthe difference is that these have names, and the address bar does not have to carry them.",
     "image": "docs/img/module/preset.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "name",
-        "title": "4.4.1"
+        "title": "3.4.1 · Presets / name / label"
       },
       {
         "label": "saved",
-        "title": "4.4.2"
+        "title": "3.4.2 · Presets / saved / label"
       },
       {
         "label": "STO12345678",
-        "title": "4.4.3 · Patch memories — eight numbered snapshots of the whole rack. STO, then a number, stores; a number alone recalls."
+        "title": "3.4.3 · Patch memories — eight numbered snapshots of the whole rack. STO, then a number, stores; a number alone recalls."
       }
     ]
   },
   {
     "id": "counter",
     "label": "Counter",
-    "title": "4.5 · Counter — a frequency counter for the rack, in the spirit of the glensstuff.com NAND-gate counter: it counts trigger crossings of the live audio source over the gate window and shows cycles per second, the way the discrete-logic original did.\nIt counts the rack's own signal: whatever the Mixer pins to RACK L and R.",
+    "title": "3.5 · Counter — a frequency counter for the rack, in the spirit of the glensstuff.com NAND-gate counter: it counts trigger crossings of the live audio source over the gate window and shows cycles per second, the way the discrete-logic original did.\nIt counts the rack's own signal: whatever the Mixer pins to RACK L and R.",
     "image": "docs/img/module/counter.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "freq",
-        "title": "4.5.1"
+        "title": "3.5.1 · Counter / freq / label"
       },
       {
         "label": "gate",
-        "title": "4.5.2",
+        "title": "3.5.2 · Counter / gate / label",
         "positions": [
           {
             "label": "0.1",
-            "title": "4.5.2 · 0.1 s gate — the fastest update and the coarsest resolution"
+            "title": "3.5.2 · 0.1 s gate — the fastest update and the coarsest resolution"
           },
           {
             "label": "0.5",
-            "title": "4.5.2 · 0.5 s gate — twice a second"
+            "title": "3.5.2 · 0.5 s gate — twice a second"
           },
           {
             "label": "1",
-            "title": "4.5.2 · 1 s gate — the standard frequency-counter gate: the reading is hertz directly"
+            "title": "3.5.2 · 1 s gate — the standard frequency-counter gate: the reading is hertz directly"
           },
           {
             "label": "2",
-            "title": "4.5.2 · 2 s gate — the slowest update and the finest resolution"
+            "title": "3.5.2 · 2 s gate — the slowest update and the finest resolution"
           }
         ]
       },
       {
         "label": "trig",
-        "title": "4.5.3",
+        "title": "3.5.3 · Counter / trig / label / Trigger level (% of full scale) — the hysteresis threshold a cycle must swing across to count; raise it to reject noise",
         "positions": [
           {
             "label": "0",
-            "title": "4.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "3.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "30",
-            "title": "4.5.3 · 30 — the highest this knob goes; turned fully clockwise"
+            "title": "3.5.3 · 30 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }
@@ -1162,73 +798,73 @@
   {
     "id": "thd",
     "label": "Distortion",
-    "title": "4.6 · Distortion — THD, THD+N, SINAD and ENOB of the live audio, measured against whichever tone is in it.\nFeed it a generator's sine at 1 kHz (type 1000 into its Hz readout) through whatever you want measured and read how much of what comes back is not that tone.\nTHD is the harmonics alone, which is the number a specification quotes;\nTHD+N is everything that is not the fundamental, which is the honest one and always the larger;\nSINAD is the same ratio in decibels, the way a converter is specified;\nENOB runs the ideal-converter relation backwards and says how many bits would sound this clean.\nThe gap between THD and THD+N is how much of the rubbish is hiss rather than distortion.\nThe instrument's own floor is about 0.0015% THD+N (96.5 dB SINAD, 17.3 effective bits), measured on a synthesized pure tone — that is the Blackman-Harris window's leakage past the notch, and nothing quieter than it can be read.",
+    "title": "3.6 · Distortion — THD, THD+N, SINAD and ENOB of the live audio, measured against whichever tone is in it.\nFeed it a generator's sine at 1 kHz (type 1000 into its Hz readout) through whatever you want measured and read how much of what comes back is not that tone.\nTHD is the harmonics alone, which is the number a specification quotes;\nTHD+N is everything that is not the fundamental, which is the honest one and always the larger;\nSINAD is the same ratio in decibels, the way a converter is specified;\nENOB runs the ideal-converter relation backwards and says how many bits would sound this clean.\nThe gap between THD and THD+N is how much of the rubbish is hiss rather than distortion.\nThe instrument's own floor is about 0.0015% THD+N (96.5 dB SINAD, 17.3 effective bits), measured on a synthesized pure tone — that is the Blackman-Harris window's leakage past the notch, and nothing quieter than it can be read.",
     "image": "docs/img/module/thd.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "--.--------.-\n      --.-",
-        "title": "4.6.1.a · Distortion / thd / LED readout / Total harmonic distortion — the harmonics alone, as a percentage of the fundamental.\nNoise is not counted, which is what makes this the flattering number."
+        "title": "3.6.1.a · Distortion / thd / LED readout / Total harmonic distortion — the harmonics alone, as a percentage of the fundamental.\nNoise is not counted, which is what makes this the flattering number."
       },
       {
         "label": "src",
-        "title": "4.7.1",
+        "title": "3.7.1 · Distortion / src / label",
         "positions": [
           {
             "label": "mix",
-            "title": "4.7.1 · mix — the two channels summed: what a mono meter would read"
+            "title": "3.7.1 · mix — the two channels summed: what a mono meter would read"
           },
           {
             "label": "L",
-            "title": "4.7.1 · left — the left channel alone"
+            "title": "3.7.1 · left — the left channel alone"
           },
           {
             "label": "R",
-            "title": "4.7.1 · right — the right channel alone"
+            "title": "3.7.1 · right — the right channel alone"
           },
           {
             "label": "M",
-            "title": "4.7.1 · mid — the sum, halved: what both channels agree on, and what a mono listener hears"
+            "title": "3.7.1 · mid — the sum, halved: what both channels agree on, and what a mono listener hears"
           },
           {
             "label": "S",
-            "title": "4.7.1 · side — the difference, halved: what the two channels disagree about, which is the stereo width itself"
+            "title": "3.7.1 · side — the difference, halved: what the two channels disagree about, which is the stereo width itself"
           }
         ]
       },
       {
         "label": "harm",
-        "title": "4.7.2",
+        "title": "3.7.2 · Distortion / harm / label / How many harmonics are summed into THD (2–20). Harmonics past Nyquist are never counted: they are not there.",
         "positions": [
           {
             "label": "2",
-            "title": "4.7.2 · 2 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "3.7.2 · 2 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "20",
-            "title": "4.7.2 · 20 — the highest this knob goes; turned fully clockwise"
+            "title": "3.7.2 · 20 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "rate",
-        "title": "4.7.3",
+        "title": "3.7.3 · Distortion / rate / label",
         "positions": [
           {
             "label": "5/s",
-            "title": "4.7.3 · Five a second — faster than the 341 ms window refills, so each reading shares audio with the one before: the most responsive, and the most work"
+            "title": "3.7.3 · Five a second — faster than the 341 ms window refills, so each reading shares audio with the one before: the most responsive, and the most work"
           },
           {
             "label": "2.5/s",
-            "title": "4.7.3 · The default: a fresh window every time, and no audio measured twice"
+            "title": "3.7.3 · The default: a fresh window every time, and no audio measured twice"
           },
           {
             "label": "1/s",
-            "title": "4.7.3 · Once a second — the same reading, a fifth of the work"
+            "title": "3.7.3 · Once a second — the same reading, a fifth of the work"
           },
           {
             "label": "0.5/s",
-            "title": "4.7.3 · Every two seconds, for a distortion figure being logged rather than tuned"
+            "title": "3.7.3 · Every two seconds, for a distortion figure being logged rather than tuned"
           }
         ]
       }
@@ -1237,45 +873,45 @@
   {
     "id": "lufs",
     "label": "Loudness",
-    "title": "4.8 · Loudness — LUFS to ITU-R BS.1770 and EBU R 128, the scale everything is delivered against.\nM is the momentary loudness over 400 ms, S the short-term over 3 s, I the INTEGRATED reading over everything since the last reset — gated, so silence and quiet passages do not drag a programme's number down, which is what makes it the number a delivery spec means.\nLRA is the loudness range, how far the loud parts sit above the quiet ones: one number for how dynamic the material is, and the thing a loudness target alone says nothing about.\nTP is the TRUE peak in dBTP, the peak of the reconstructed signal rather than of the samples — a full-scale tone at a quarter of the sample rate can have every sample at −3 dBFS and still clip the converter, which is why a delivery ceiling is a true-peak ceiling.\nK-weighting is derived from the analog prototype at whatever rate the audio is arriving at, not the 48 kHz coefficients the standard prints, so the weighting is the same filter at every rate.",
+    "title": "3.8 · Loudness — LUFS to ITU-R BS.1770 and EBU R 128, the scale everything is delivered against.\nM is the momentary loudness over 400 ms, S the short-term over 3 s, I the INTEGRATED reading over everything since the last reset — gated, so silence and quiet passages do not drag a programme's number down, which is what makes it the number a delivery spec means.\nLRA is the loudness range, how far the loud parts sit above the quiet ones: one number for how dynamic the material is, and the thing a loudness target alone says nothing about.\nTP is the TRUE peak in dBTP, the peak of the reconstructed signal rather than of the samples — a full-scale tone at a quarter of the sample rate can have every sample at −3 dBFS and still clip the converter, which is why a delivery ceiling is a true-peak ceiling.\nK-weighting is derived from the analog prototype at whatever rate the audio is arriving at, not the 48 kHz coefficients the standard prints, so the weighting is the same filter at every rate.",
     "image": "docs/img/module/lufs.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "!000.0!000.0",
-        "title": "4.8.1.a · Loudness / M / LED readout / Momentary loudness, LUFS over 400 ms — ungated. What it sounds like right now."
+        "title": "3.8.1.a · Loudness / M / LED readout / Momentary loudness, LUFS over 400 ms — ungated. What it sounds like right now."
       },
       {
         "label": "--.-  --.-",
-        "title": "4.8.1.c · Loudness / I / LED readout / Integrated loudness, LUFS over everything since the last reset, gated. The number a delivery spec means."
+        "title": "3.8.1.c · Loudness / I / LED readout / Integrated loudness, LUFS over everything since the last reset, gated. The number a delivery spec means."
       },
       {
         "label": "!000.0↺",
-        "title": "4.8.2.b"
+        "title": "3.8.2.b · Loudness / TP / LED readout / True peak in dBTP — the peak of the reconstructed signal, found by oversampling four times.\nHigher than the sample peak whenever the waveform crests between samples."
       },
       {
         "label": "--.-↺",
-        "title": "4.8.2.c"
+        "title": "Loudness / slider"
       },
       {
         "label": "rate",
-        "title": "4.8.3",
+        "title": "3.8.3 · Loudness / rate / label",
         "positions": [
           {
             "label": "10/s",
-            "title": "4.8.3 · Ten readings a second — as fast as a readout can be followed"
+            "title": "3.8.3 · Ten readings a second — as fast as a readout can be followed"
           },
           {
             "label": "5/s",
-            "title": "4.8.3 · Five a second: the default, and about the rate a needle settles at"
+            "title": "3.8.3 · Five a second: the default, and about the rate a needle settles at"
           },
           {
             "label": "2/s",
-            "title": "4.8.3 · Twice a second — steadier to read, and a fifth of the writes"
+            "title": "3.8.3 · Twice a second — steadier to read, and a fifth of the writes"
           },
           {
             "label": "1/s",
-            "title": "4.8.3 · Once a second, for a number being watched rather than chased"
+            "title": "3.8.3 · Once a second, for a number being watched rather than chased"
           }
         ]
       }
@@ -1283,70 +919,70 @@
   },
   {
     "id": "wf",
-    "label": "Wow & Flutter",
-    "title": "4.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
+    "label": "Wow \u0026 Flutter",
+    "title": "3.9 · Wow \u0026 Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W\u0026F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
     "image": "docs/img/module/wf.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "--.--------.-\n      --.-",
-        "title": "4.9.1.a · Wow & flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
+        "title": "3.9.1.a · Wow \u0026 flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
       },
       {
         "label": "nom",
-        "title": "4.10.1",
+        "title": "3.10.1 · Wow \u0026 flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be.\n3150 is what the test records carry.\nSet it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.",
         "positions": [
           {
             "label": "0",
-            "title": "4.10.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "3.10.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "20k",
-            "title": "4.10.1 · 20k — the highest this knob goes; turned fully clockwise"
+            "title": "3.10.1 · 20k — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "rate",
-        "title": "4.10.2",
+        "title": "3.10.2 · Wow \u0026 flutter / rate / label",
         "positions": [
           {
             "label": "4/s",
-            "title": "4.10.2 · Four a second — the most responsive, and the most expensive: this analysis walks the whole window each time"
+            "title": "3.10.2 · Four a second — the most responsive, and the most expensive: this analysis walks the whole window each time"
           },
           {
             "label": "2/s",
-            "title": "4.10.2 · The default"
+            "title": "3.10.2 · The default"
           },
           {
             "label": "1/s",
-            "title": "4.10.2 · Once a second — halves the largest single lump of work in the rack"
+            "title": "3.10.2 · Once a second — halves the largest single lump of work in the rack"
           },
           {
             "label": "0.5/s",
-            "title": "4.10.2 · Every two seconds.\nA reading that settles over ten seconds does not need remaking faster than this."
+            "title": "3.10.2 · Every two seconds.\nA reading that settles over ten seconds does not need remaking faster than this."
           }
         ]
       },
       {
         "label": "window",
-        "title": "4.10.3",
+        "title": "3.10.3 · Wow \u0026 flutter / window / label",
         "positions": [
           {
             "label": "2s",
-            "title": "4.10.3 · Two seconds — flutter only. Too short to see wow at all, and the cheapest by five times."
+            "title": "3.10.3 · Two seconds — flutter only. Too short to see wow at all, and the cheapest by five times."
           },
           {
             "label": "5s",
-            "title": "4.10.3 · Five seconds — two cycles of the slowest wow, and half the work of ten"
+            "title": "3.10.3 · Five seconds — two cycles of the slowest wow, and half the work of ten"
           },
           {
             "label": "10s",
-            "title": "4.10.3 · Ten seconds: the default, five cycles of the slowest wow"
+            "title": "3.10.3 · Ten seconds: the default, five cycles of the slowest wow"
           },
           {
             "label": "20s",
-            "title": "4.10.3 · Twenty seconds — the steadiest reading and twice the work"
+            "title": "3.10.3 · Twenty seconds — the steadiest reading and twice the work"
           }
         ]
       }
@@ -1355,79 +991,87 @@
   {
     "id": "feat",
     "label": "Features",
-    "title": "4.11 · Features — what the Mod matrix's audio routes read, as a meter bridge: six LED bar graphs, one for each feature of the incoming audio's mono mix, the same numbers a route modulates a knob by.\nEach ladder is twenty segments, green to 70%, amber to 90% and red above.\nThe levels are relative, not absolute: each feature is scaled by its own recent peak (instant rise, slow fall), so a quiet passage still fills the ladders and a loud one does not pin them.\nDark while modulation is off — nothing routed and no feed from the server — since then nothing is measured.",
+    "title": "3.11 · Features — what the Mod matrix's audio routes read, as a meter bridge: six LED bar graphs, one for each feature of the incoming audio's mono mix, the same numbers a route modulates a knob by.\nEach ladder is twenty segments, green to 70%, amber to 90% and red above.\nThe levels are relative, not absolute: each feature is scaled by its own recent peak (instant rise, slow fall), so a quiet passage still fills the ladders and a loud one does not pin them.\nDark while modulation is off — nothing routed and no feed from the server — since then nothing is measured.",
     "image": "docs/img/module/feat.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "amp\n    bass\n    mid\n   ",
-        "title": "4.11.1.a · AMP — the level: the RMS of the window, scaled by its recent peak."
+        "title": "3.11.1.a · AMP — the level: the RMS of the window, scaled by its recent peak."
       }
     ]
   },
   {
     "id": "timing",
     "label": "Timing",
-    "title": "4.12 · Timing — the rack metering itself.\nFRAME is the average interval in milliseconds and FPS its reciprocal, taken over the mean rather than the median so one hesitation a second cannot hide behind fifty-nine good frames.\nMIN and MAX are the best and worst frame in the window.\nLATE is the share of frames that missed the display's own interval, which is measured rather than assumed: nothing renders faster than vsync, so the shortest frame in a window IS the interval, and the reading means the same on a 60 Hz panel and a 144 Hz one.\nThe four figures below it are where the frame went — MODEL the passes that draw the instrument, METERS everything the rack does to its own audio, SCOPE the tube, and REST the browser's own style, layout, raster and compositing, which is usually the largest share of the four.\nA rack that draws in 4 ms and spends 9 ms measuring its own audio is not slow, it is mis-apportioned, and no single frame rate says so.",
+    "title": "3.12 · Timing — the rack metering itself.\nFRAME is the average interval in milliseconds and FPS its reciprocal, taken over the mean rather than the median so one hesitation a second cannot hide behind fifty-nine good frames.\nMIN and MAX are the best and worst frame in the window.\nLATE is the share of frames that missed the display's own interval, which is measured rather than assumed: nothing renders faster than vsync, so the shortest frame in a window IS the interval, and the reading means the same on a 60 Hz panel and a 144 Hz one.\nThe four figures below it are where the frame went — MODEL the passes that draw the instrument, METERS everything the rack does to its own audio, SCOPE the tube, and REST the browser's own style, layout, raster and compositing, which is usually the largest share of the four.\nA rack that draws in 4 ms and spends 9 ms measuring its own audio is not slow, it is mis-apportioned, and no single frame rate says so.",
     "image": "docs/img/module/timing.jpg",
     "mode": "lorenz",
     "controls": [
       {
-        "label": "000.61716.7",
-        "title": "4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
+        "label": "000.42483.3",
+        "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "1449.91983.4",
-        "title": "4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
+        "label": "2166.62800.0",
+        "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.01708.30",
-        "title": "4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
+        "label": "000.02422.80",
+        "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "07.4500.05",
-        "title": "4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
+        "label": "58.2500.10",
+        "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "00.85 TBC",
-        "title": "4.12.3.c"
+        "label": "02.15 TBC",
+        "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
         "label": "TBC",
-        "title": "4.12.3.c · TBC — timebase correction.\nOn, the model turns at its rate per SECOND: each frame advances it by however long that frame took, so a late frame is a longer step and a faster display the same speed.\nOff, every frame advances it the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it more than twice as fast as a 60 Hz one.\nOn is the steady angular velocity;\noff is every frame advanced alike, which is what to compare frames by."
+        "title": "3.12.3.c · TBC — timebase correction.\nOn, the model turns at its rate per SECOND, and a flow runs along its figure at its rate per second: each frame advances them by however long that frame took, so a late frame is a longer step and a faster display the same speed. The trail stays its Trail long either way.\nOff, every frame advances them the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it and runs the flow more than twice as fast as a 60 Hz one.\nOn is the steady angular velocity;\noff is every frame advanced alike, which is what to compare frames by."
       }
     ]
   },
   {
     "id": "radio",
     "label": "Radio",
-    "title": "2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them.\nPick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.",
+    "title": "4.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.\nChoose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.",
     "image": "docs/img/module/radio.jpg",
     "mode": "lorenz",
     "controls": [
       {
+        "label": "band",
+        "title": "4.1.1 · Band — FM, AM or NET: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there"
+      },
+      {
         "label": "country",
-        "title": "2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there"
+        "title": "4.1.2 · Country — the country to look in. Turn it, or click its display for the list, which says how many stations the directory has in each"
       },
       {
-        "label": "state",
-        "title": "2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered"
+        "label": "area",
+        "title": "4.1.3 · Area — narrow the country to one state or region, or all of it. The directory's states are typed in by whoever added each station, so only those with a few stations are offered"
       },
       {
-        "label": "find",
-        "title": "2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches"
-      },
-      {
-        "label": "stations",
-        "title": "2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air"
-      },
-      {
-        "label": "on air",
-        "title": "On air — the station playing, and how it is doing"
+        "label": "tuned---\n    \n    \n  mem",
+        "title": "4.2.1 · Dial — the station's name, the dial and how the station is doing, with the preset keys under them"
       },
       {
         "label": "tune",
-        "title": "2.4.2 · Tune — step through the stations found, or stop"
+        "title": "4.11.2 · Tune — turn to move the needle along the dial a station at a time; its display reads the frequency, or the name on NET. The station is put on air when the knob rests on it"
+      },
+      {
+        "label": "find",
+        "title": "4.12.1 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches"
+      },
+      {
+        "label": "seek",
+        "title": "4.12.2 · Seek — the station before or after the one on air"
+      },
+      {
+        "label": "Power",
+        "title": "4.12.3 · Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on"
       }
     ]
   },
@@ -1601,11 +1245,11 @@
     "controls": [
       {
         "label": "freq",
-        "title": "5.3.1"
+        "title": "5.3.1 · Gen 1 / freq / label / Gen 1 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz.\nBelow about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace"
       },
       {
         "label": "lvl",
-        "title": "5.3.2",
+        "title": "Gen 1 / lvl / label / Gen 1 level (0–100)",
         "positions": [
           {
             "label": "0",
@@ -1635,7 +1279,7 @@
       },
       {
         "label": "wave",
-        "title": "5.3.3",
+        "title": "5.3.3 · Gen 1 / wave / label",
         "positions": [
           {
             "label": "off",
@@ -1851,11 +1495,11 @@
     "controls": [
       {
         "label": "freq",
-        "title": "5.6.1"
+        "title": "5.6.1 · Gen 2 / freq / label / Gen 2 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz.\nBelow about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace"
       },
       {
         "label": "lvl",
-        "title": "5.6.2",
+        "title": "Gen 2 / lvl / label / Gen 2 level (0–100)",
         "positions": [
           {
             "label": "0",
@@ -1885,7 +1529,7 @@
       },
       {
         "label": "wave",
-        "title": "5.6.3",
+        "title": "5.6.3 · Gen 2 / wave / label",
         "positions": [
           {
             "label": "off",
@@ -2101,11 +1745,11 @@
     "controls": [
       {
         "label": "freq",
-        "title": "5.9.1"
+        "title": "5.9.1 · Gen 3 / freq / label / Gen 3 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz.\nBelow about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace"
       },
       {
         "label": "lvl",
-        "title": "5.9.2",
+        "title": "Gen 3 / lvl / label / Gen 3 level (0–100)",
         "positions": [
           {
             "label": "0",
@@ -2135,7 +1779,7 @@
       },
       {
         "label": "wave",
-        "title": "5.9.3",
+        "title": "5.9.3 · Gen 3 / wave / label",
         "positions": [
           {
             "label": "off",
@@ -2351,11 +1995,11 @@
     "controls": [
       {
         "label": "freq",
-        "title": "5.12.1"
+        "title": "5.12.1 · Gen 4 / freq / label / Gen 4 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz.\nBelow about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace"
       },
       {
         "label": "lvl",
-        "title": "5.12.2",
+        "title": "Gen 4 / lvl / label / Gen 4 level (0–100)",
         "positions": [
           {
             "label": "0",
@@ -2385,7 +2029,7 @@
       },
       {
         "label": "wave",
-        "title": "5.12.3",
+        "title": "5.12.3 · Gen 4 / wave / label",
         "positions": [
           {
             "label": "off",
@@ -3163,7 +2807,7 @@
     "controls": [
       {
         "label": "tempo",
-        "title": "8.1.1",
+        "title": "8.1.1 · Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too. The pads' own length follows it as well, between a fifth and half a second at DECAY 1",
         "positions": [
           {
             "label": "40",
@@ -3177,7 +2821,7 @@
       },
       {
         "label": "steps",
-        "title": "8.1.2",
+        "title": "8.1.2 · Matrix / steps / label",
         "positions": [
           {
             "label": "C1",
@@ -3223,7 +2867,7 @@
       },
       {
         "label": "lvl",
-        "title": "8.1.3",
+        "title": "8.1.3 · Matrix / lvl / label / Matrix level — how loud the pads are (0–100), WAVE's synth among them. The drum lanes have DRUMS, and the Synth bay's LVL is the Keys' only. Silent if the Mixer's TM column goes nowhere",
         "positions": [
           {
             "label": "0",
@@ -3237,7 +2881,7 @@
       },
       {
         "label": "wave",
-        "title": "8.2.1",
+        "title": "8.2.1 · Matrix / wave / label",
         "positions": [
           {
             "label": "",
@@ -3267,7 +2911,7 @@
       },
       {
         "label": "decay",
-        "title": "8.2.2",
+        "title": "8.2.2 · Matrix / decay / label / Decay — how long a pad's note lasts, in times its usual length: 1 is two columns, at most half a second.\nOn a waveform it is how fast the ping dies away; low is a tick, high rings over the notes after it.\nOn WAVE syn it is how long the key is held, and the Synth bay's REL is the tail after it: turn REL down to hear short ones",
         "positions": [
           {
             "label": "0.1",
@@ -3281,7 +2925,7 @@
       },
       {
         "label": "accnt",
-        "title": "8.2.3",
+        "title": "8.2.3 · Matrix / accnt / label / Accent — how much louder the pads on the first column of each beat are: 0 is all alike, 1 is twice as loud (6 dB).\nNeeds pads lit both on and off the beat to be heard. The drum lanes are not changed",
         "positions": [
           {
             "label": "0",
@@ -3295,7 +2939,7 @@
       },
       {
         "label": "swing",
-        "title": "8.3.1",
+        "title": "8.3.1 · Matrix / swing / label / Swing — how late every second sixteenth sounds, as where it falls in its eighth in percent: 50 is straight, 66.5 close to a triplet, 75 a dotted limp.\nNeeds pads or drums on the even columns (2, 4, 6…) to be heard: those on the beat and the eighths never move.\nThe drum lanes swing with the pads, but not under a shuffle or swing preset, whose lanes are triplets already",
         "positions": [
           {
             "label": "50",
@@ -3309,7 +2953,7 @@
       },
       {
         "label": "RunClear",
-        "title": "8.3.2"
+        "title": "8.3.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way).\nPressing a preset tab starts it too."
       },
       {
         "label": "Run",
@@ -3317,7 +2961,7 @@
       },
       {
         "label": "drums",
-        "title": "8.3.3",
+        "title": "8.3.3 · Matrix / drums / label / Drum level — how loud the four drum lanes are (0–100); the pads above them have LVL. Where the drums are heard is the Mixer's DR column",
         "positions": [
           {
             "label": "0",
@@ -3340,7 +2984,7 @@
     "controls": [
       {
         "label": "Play Loop",
-        "title": "9.1.1"
+        "title": "9.1.1 · Play — plays the file loaded from where it stands; off pauses it there"
       },
       {
         "label": "Play",
@@ -3366,7 +3010,7 @@
       },
       {
         "label": "pos0:00.0StopLoad",
-        "title": "9.1.3"
+        "title": "9.1.3 · Player / pos / LED readout / Position — where the file is, minutes and seconds as written, whatever the rate"
       }
     ]
   },
@@ -3542,7 +3186,7 @@
     "controls": [
       {
         "label": "pin",
-        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source>row"
+        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source\u003erow"
       },
       {
         "label": "lvl",
@@ -3560,7 +3204,7 @@
       },
       {
         "label": "Mic",
-        "title": "10.5.2"
+        "title": "10.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
       },
       {
         "label": "Mic",

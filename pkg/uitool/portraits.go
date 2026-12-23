@@ -219,10 +219,10 @@ func renderPortrait(key string, idx int) error {
 	if len(steps) > 0 {
 		still = append(still, "--walk", steps[0])
 	}
-	if racked {
-		still = still[:0] // the rack drew it
-	} else if err := run(still...); err != nil {
-		return err
+	if !racked { // or the rack drew it
+		if err := run(still...); err != nil {
+			return err
+		}
 	}
 	if !*portWantGi {
 		return nil
@@ -313,18 +313,6 @@ func showChrome(c *cdp.Client) {
 	  window.__uitoolHidden = null;
 	  window.dispatchEvent(new Event('resize'));
 	})()`)
-}
-
-// setColors turns the Colors module's two rings. The hidden <select>s behind
-// the knobs are what the app listens to, which is also how the contact-sheet
-// and gallery captures drive them.
-func setColors(c *cdp.Client, gc, gs int) {
-	c.Eval(fmt.Sprintf(`(function(){
-	  var s=document.getElementById('gradient-source');
-	  if(s){ s.value='%d'; s.dispatchEvent(new Event('change',{bubbles:true})); }
-	  var g=document.getElementById('gradient-colors');
-	  if(g){ g.value='%d'; g.dispatchEvent(new Event('change',{bubbles:true})); }
-	})()`, gs, gc))
 }
 
 // captureParams photographs the Parameters module as it stands for one model.
