@@ -52,7 +52,7 @@ func TestServerStreamsToARealQUICClient(t *testing.T) {
 		Path:       "/wt",
 		SampleRate: 24000,
 		Logf:       t.Logf,
-		Capture: func(r *http.Request, write func([]float32) error) (func(), error) {
+		Capture: func(r *http.Request, write func([]float32) error, say func([]byte)) (Capturing, error) {
 			askedFor <- r.URL.Query().Get("ch")
 			done := make(chan struct{})
 			go func() {
@@ -69,7 +69,7 @@ func TestServerStreamsToARealQUICClient(t *testing.T) {
 					}
 				}
 			}()
-			return func() { close(done) }, nil
+			return Capturing{Stop: func() { close(done) }, Hear: func(b []byte) { say(append([]byte("heard "), b...)) }}, nil
 		},
 	})
 	if err != nil {
@@ -147,6 +147,20 @@ func TestServerStreamsToARealQUICClient(t *testing.T) {
 		}
 	}
 	t.Logf("one chunk of %d samples arrived over QUIC datagrams; %d incomplete messages dropped", len(got), r.Dropped)
+
+	// And words go both ways beside it.
+	if err := sess.SendDatagram([]byte("a word")); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		dg, err := sess.ReceiveDatagram(ctx)
+		if err != nil {
+			t.Fatalf("no answer to a word: %v", err)
+		}
+		if string(dg) == "heard a word" {
+			break
+		}
+	}
 }
 
 // A client that does not know the fingerprint must be refused. This is
@@ -161,9 +175,11 @@ func TestUnpinnedClientIsRefused(t *testing.T) {
 	defer pc.Close() //nolint:errcheck // teardown
 
 	srv, err := New(Config{
-		Addr:    pc.LocalAddr().String(),
-		Logf:    t.Logf,
-		Capture: func(*http.Request, func([]float32) error) (func(), error) { return func() {}, nil },
+		Addr: pc.LocalAddr().String(),
+		Logf: t.Logf,
+		Capture: func(*http.Request, func([]float32) error, func([]byte)) (Capturing, error) {
+			return Capturing{Stop: func() {}}, nil
+		},
 	})
 	if err != nil {
 		t.Fatal(err)

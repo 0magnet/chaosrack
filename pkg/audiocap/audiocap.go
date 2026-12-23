@@ -19,14 +19,6 @@
 // (capture_darwin.go). Anything else gets an error from Start.
 package audiocap
 
-import (
-	"log"
-
-	"golang.org/x/net/websocket"
-
-	"github.com/0magnet/chaosrack/pkg/audiosrc"
-)
-
 // Options configure a capture. The zero value is usable: 24 kHz, the default
 // source, and the latency pulse picks.
 type Options struct {
@@ -52,6 +44,17 @@ type Options struct {
 	// default because that is the wire format every existing reader expects;
 	// the page asks for two.
 	Channels int
+
+	// OwnProcess is the listener's process when that is known, as a native
+	// rack knows its own: its streams are left out of a Feed. A page says
+	// which is its own (Feed.Hear).
+	OwnProcess int
+
+	// Elsewhere is a listener on another machine, which has no stream here.
+	Elsewhere bool
+
+	// All sends a Feed everything, the listener's own sound too.
+	All bool
 }
 
 func (o Options) withDefaults() Options {
@@ -68,35 +71,4 @@ func (o Options) withDefaults() Options {
 // float32 at o's rate and channels. The returned func stops the stream.
 func (o Options) Start(write func([]float32) error) (func(), error) {
 	return o.withDefaults().start(write)
-}
-
-// Serve is the WebSocket handler: it forwards every captured chunk as a binary
-// frame for the lifetime of the connection.
-//
-// One capture per connection, which is one per browser tab. Errors end this
-// connection and are logged — never the whole server, because a page that
-// cannot get audio is a page without audio and not a reason to stop serving
-// everything else.
-func (o Options) Serve(ws *websocket.Conn) {
-	defer func() { _ = ws.Close() }() //nolint:errcheck // teardown on the way out; nothing is left to report a failure to
-
-	stop, err := o.Start(func(p []float32) error {
-		// A []byte makes this a binary frame; a string would make it a text
-		// one. That single type choice is the whole encoding switch.
-		return websocket.Message.Send(ws, audiosrc.Float32ToBytes(p))
-	})
-	if err != nil {
-		log.Printf("audiocap: %v", err)
-		return
-	}
-	defer stop()
-
-	// Block until the client goes away. The browser never sends data, so a
-	// receive error means the socket closed and we can tear down.
-	for {
-		var msg string
-		if err := websocket.Message.Receive(ws, &msg); err != nil {
-			return
-		}
-	}
 }

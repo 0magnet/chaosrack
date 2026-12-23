@@ -138,8 +138,9 @@ func mountWebTransport(r *gin.Engine, withAudio bool) *wtaudio.Server {
 // The channel count is per session and not per server for the reason it is on
 // the WebSocket: one tab asking for stereo must not change the stream another
 // tab is already decoding.
-func wtCapture(r *http.Request, write func([]float32) error) (func(), error) {
-	return wtCaptureOptions(r).Start(write)
+func wtCapture(r *http.Request, write func([]float32) error, say func([]byte)) (wtaudio.Capturing, error) {
+	stop, hear, err := wtCaptureOptions(r).SessionStart(r.RemoteAddr, write, say)
+	return wtaudio.Capturing{Stop: stop, Hear: hear}, err
 }
 
 // wtCaptureOptions is the decision wtCapture makes, split out so it can be

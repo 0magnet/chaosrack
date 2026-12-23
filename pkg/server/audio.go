@@ -36,6 +36,7 @@ var (
 	audioRate   int
 	audioSource string
 	audioLat    float64
+	audioAll    bool
 
 	// The FVF routing (pkg/audioroute). Same argument as --audio, one step
 	// further: this one changes the machine's default sink, so it is off unless
@@ -66,7 +67,8 @@ func init() {
 	runCmd.Flags().BoolVar(&audioOn, "audio", false, "capture this machine's audio and serve it at /ws (PulseAudio/PipeWire on Linux, WASAPI on Windows, ScreenCaptureKit on macOS)")
 	runCmd.Flags().IntVar(&audioRate, "audio-rate", 24000, "sample rate for --audio; must match the page's ?wsrate=")
 	runCmd.Flags().StringVar(&audioSource, "audio-source", "monitor", "what --audio records: monitor (what is playing), default (the input), or a source ID")
-	runCmd.Flags().Float64Var(&audioLat, "audio-latency", 0.05, "requested capture latency in seconds for --audio")
+	runCmd.Flags().Float64Var(&audioLat, "audio-latency", 0, "how much sound --audio takes at a time, in seconds; 0 is 512 samples of 48000 (0.0107 s). Shorter is drawn sooner, and makes the sound server work in pieces that short for every program")
+	runCmd.Flags().BoolVar(&audioAll, "audio-all", false, "send a page its own sound too, late, as it comes back from the speakers. Without it --audio sends a page everything but its own sound, which the page draws by itself at once (Linux only; other systems always send all)")
 	runCmd.Flags().BoolVar(&wobbulateOn, "wobbulate", false, "start with the FVF routing on: all system audio through a temporary null sink so the wobbulated result can be heard out the speakers (restored on exit)")
 	runCmd.Flags().StringVar(&wobbulateSink, "wobbulate-sink", audioroute.DefaultSinkName, "name of the null sink --wobbulate creates")
 	runCmd.Flags().StringVar(&wobbulateApps, "wobbulate-apps", audioroute.DefaultOutApps, "app-name substrings whose playback --wobbulate moves back to the real speakers (the page's own Listen output)")
@@ -158,7 +160,7 @@ func captureOptions() audiocap.Options {
 	if wobbSess != nil {
 		src = "monitor"
 	}
-	return audiocap.Options{SampleRate: audioRate, Latency: audioLat, Source: src}
+	return audiocap.Options{SampleRate: audioRate, Latency: audioLat, Source: src, All: audioAll}
 }
 
 func addAudioConn(ws *websocket.Conn) {

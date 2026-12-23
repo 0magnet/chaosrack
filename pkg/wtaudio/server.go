@@ -45,7 +45,16 @@ import (
 // it — what a parameter means is the caller's business, the way it is in the
 // /ws handler — and handing over the whole request rather than a parsed struct
 // is what keeps it that way when the next parameter appears.
-type Capture func(r *http.Request, write func([]float32) error) (stop func(), err error)
+//
+// say sends a word beside the audio (audiosrc.OwnWord), and what the capture
+// gives back hears what the page sends, a datagram at a time.
+type Capture func(r *http.Request, write func([]float32) error, say func([]byte)) (Capturing, error)
+
+// Capturing is a capture that runs. Hear may be nil.
+type Capturing struct {
+	Stop func()
+	Hear func([]byte)
+}
 
 // Config configures a Server. Only Addr and Capture are required.
 type Config struct {
@@ -325,12 +334,25 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	defer s.removeSession(sess)
 
 	sender := NewSender(sess, 0)
-	stop, err := s.cfg.Capture(r, sender.Send)
+	capturing, err := s.cfg.Capture(r, sender.Send, func(b []byte) {
+		_ = sess.SendDatagram(b) //nolint:errcheck // lost as any datagram may be, or the session is over
+	})
 	if err != nil {
 		s.cfg.Logf("wtaudio: starting capture for %s: %v", sess.RemoteAddr(), err)
 		return
 	}
-	defer stop()
+	defer capturing.Stop()
+	go func() {
+		for {
+			b, err := sess.ReceiveDatagram(sess.Context())
+			if err != nil {
+				return
+			}
+			if capturing.Hear != nil {
+				capturing.Hear(b)
+			}
+		}
+	}()
 
 	s.cfg.Logf("wtaudio: session from %s streaming audio datagrams", sess.RemoteAddr())
 	<-sess.Context().Done()

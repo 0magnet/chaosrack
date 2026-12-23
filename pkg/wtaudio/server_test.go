@@ -9,8 +9,10 @@ import (
 func newTestServer(t *testing.T, addr string) *Server {
 	t.Helper()
 	s, err := New(Config{
-		Addr:       addr,
-		Capture:    func(*http.Request, func([]float32) error) (func(), error) { return func() {}, nil },
+		Addr: addr,
+		Capture: func(*http.Request, func([]float32) error, func([]byte)) (Capturing, error) {
+			return Capturing{Stop: func() {}}, nil
+		},
 		SampleRate: 24000,
 		Logf:       func(string, ...any) {},
 	})
@@ -95,7 +97,7 @@ func TestCheckOriginAllowsTheSameHostOnAnotherPort(t *testing.T) {
 }
 
 func TestNewRefusesABadAddress(t *testing.T) {
-	if _, err := New(Config{Addr: "not-an-address", Capture: func(*http.Request, func([]float32) error) (func(), error) { return nil, nil }}); err == nil {
+	if _, err := New(Config{Addr: "not-an-address", Capture: func(*http.Request, func([]float32) error, func([]byte)) (Capturing, error) { return Capturing{}, nil }}); err == nil {
 		t.Error("an unparsable address was accepted")
 	}
 }

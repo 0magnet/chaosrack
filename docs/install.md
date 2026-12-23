@@ -52,6 +52,8 @@ page uses the microphone or the built-in generators.
 | `serve` flag | |
 |---|---|
 | `--audio` | stream system audio to the page (`--audio-source default` for the input instead of the monitor) |
+| `--audio-all` | put the page's own sound in what it is sent too, as before December 2026: `--audio` leaves it out where the sound server is PulseAudio or PipeWire ([why](audio.md#the-pages-own-sound)) |
+| `--audio-latency` | how much sound is sent at a time, in seconds; 512 samples at 48 kHz (0.011) unless given. Shorter makes the sound server run every program in shorter pieces, which can crackle |
 | `-p`, `--port` | port, default 8080 |
 | `-b`, `--bind` | address, default 127.0.0.1; `0.0.0.0` serves the LAN by [pairing](remote-access.md#from-another-machine-pairing) |
 | `--pair` | on loopback: pair the public page in a browser on this machine, so it gets this server's audio ([how](remote-access.md#on-this-machine-the-public-page-this-servers-audio)) |

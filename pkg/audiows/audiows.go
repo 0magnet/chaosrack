@@ -261,8 +261,9 @@ func wsServer(serve func(audiocap.Options, *websocket.Conn)) websocket.Server {
 
 // wtCapture is the WebTransport half of /ws: the same capture, asked for the
 // same way.
-func wtCapture(r *http.Request, write func([]float32) error) (func(), error) {
-	return capOptsFor(r).Start(write)
+func wtCapture(r *http.Request, write func([]float32) error, say func([]byte)) (wtaudio.Capturing, error) {
+	stop, hear, err := capOptsFor(r).SessionStart(r.RemoteAddr, write, say)
+	return wtaudio.Capturing{Stop: stop, Hear: hear}, err
 }
 
 // capOptsFor is the capture request r asks for: ?ch=2 is the source as
