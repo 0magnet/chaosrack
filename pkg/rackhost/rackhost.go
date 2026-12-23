@@ -123,6 +123,10 @@ type Rack struct {
 	// being drawn has in place of the knobs'.
 	grid     gridView
 	cellOver map[string]float64
+	// cellLayer is the layer of the Looper's, from 1, that the cell being
+	// worked out draws instead of the rack's signal, and 0 for none.
+	cellLayer int
+	loopPic   loopPic
 	// color is what the audio gradient sources color from (audiocolor.go).
 	color colorFeed
 	// mod is the Mod module's matrix and what its routes make (modmatrix.go).
@@ -286,6 +290,7 @@ func New() (*Rack, error) {
 	r.findMatrix()
 	r.findKeys()
 	r.findDrums()
+	r.findLooper()
 	return r, nil
 }
 
@@ -836,6 +841,7 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.showKeys()
 	r.showDrums()
 	r.showPlayer()
+	r.showLooper()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
 	p := *r.pic
 	p.Items = append([]*rackpic.Item(nil), r.pic.Items...)
@@ -856,6 +862,7 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	r.showKeys()
 	r.showDrums()
 	r.showPlayer()
+	r.showLooper()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)
 	r.runLadders()

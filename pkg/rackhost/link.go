@@ -119,8 +119,15 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				continue
 			}
 			applied = append(applied, p)
+		case k == attractor.LinkLoop:
+			if lerr := r.linkLoopLoad(v); lerr != nil {
+				skipped = append(skipped, p+" ("+lerr.Error()+")")
+				continue
+			}
+			applied = append(applied, p)
 		case !ok:
 			skipped = append(skipped, p+" (no native control has this key)")
+
 		case id == synthPresetSelector && strings.HasPrefix(v, keysynth.UserPresetOption("")):
 			// A saved preset may be another one here, and the link carries
 			// every knob of it that is off its default.

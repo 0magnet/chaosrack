@@ -26,11 +26,20 @@ func newSoundFigures() map[string]*soundFigureView {
 // knobs, and the sphere it is framed to. Called with r.mu held.
 func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
 	v := r.analyzers.figures[key]
+	return r.soundFigureOf(key, v, func() [4][]float32 {
+		l, rt, a, b := r.sound.fourSince(&v.read)
+		return [4][]float32{l, rt, a, b}
+	})
+}
+
+// soundFigureOf is model key's view v, moved on by the sound fresh gives it.
+// Called with r.mu held.
+func (r *Rack) soundFigureOf(key string, v *soundFigureView, fresh func() [4][]float32) (attractor.Figure, [][3]float64) {
 	for _, k := range attractor.ModelOf(key).Knobs {
 		v.fig.Set(k.ID, float32(r.number(k.ID)))
 	}
-	l, rt, a, b := r.sound.fourSince(&v.read)
-	v.fig.Hear([4][]float32{l, rt, a, b}, sampleRate)
+	v.fig.Hear(fresh(), sampleRate)
+
 	fig := v.fig.FigureNext(float64(v.clock.frames(r.sound.now())) / 60)
 	if o, ok := v.fig.(attractor.Outlined); ok {
 		fig.Outline = o.Outline()

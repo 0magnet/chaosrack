@@ -128,6 +128,17 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 	b.made++
 }
 
+// keep adds a sample made already, for a bus that is one source's.
+func (b *rackBus) keep(l, r float32) {
+	if b.ring[0] == nil {
+		b.ring = [2][]float32{make([]float32, busRing), make([]float32, busRing)}
+	}
+	b.ring[0][b.at], b.ring[1][b.at] = l, r
+	b.at = (b.at + 1) % busRing
+	b.n = min(b.n+1, busRing)
+	b.made++
+}
+
 // side is one side of the mix of v and the capture's cl and cr. A column with
 // a pin of its own here is not taken off the speakers too, which would be the
 // same sound twice.
@@ -377,7 +388,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 		r.measureTau()
 	}
 	o := r.audioOptions(key)
-	l, rt := r.sound.window(attractor.AudioWindow(key, o))
+	l, rt := r.cellWindow(attractor.AudioWindow(key, o))
 	r.trailAudio(key, l, rt)
 	if key == "xy" {
 		// The channels' correlation, before the basis turns them: a property
@@ -462,7 +473,8 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	snap, nv := st.scope.Window(sampleRate, stereoBudget, smooth)
 	fit = cube(r.number("stereo-gain"))
 	grat = st.scope.Graticule()
-	l, rt := r.sound.window(snap)
+	l, rt := r.cellWindow(snap)
+
 	r.trailAudio("stereo", l, rt)
 	// The raw pair, as the page reports the source as it is, so ALIGN and
 	// WIDE can ask what-if questions without the number moving.

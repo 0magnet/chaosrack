@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/looper"
+
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -179,6 +181,13 @@ func (r *Rack) glide(x, y float64) {
 // the key played anything.
 func (r *Rack) KeyPlay(key string, down bool) bool {
 	if r.GameKey(key, down) {
+		return true
+	}
+	if id, ok := looper.KeyPress(key); ok {
+		if down {
+			_ = r.Set(id, "1") //nolint:errcheck // a button of the rack's own
+
+		}
 		return true
 	}
 	midi, ok := keysynth.TrackerNote(key)

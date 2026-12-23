@@ -313,7 +313,11 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 		r.cellOver = p.over
 		p.gradient = r.look().gradient
 		p.src = int(r.number("gradient-source"))
-		p.fig = r.cellAudioFigure(key, i, p.over)
+		if layer, ok := g.sweep.LoopLayer(i, g.n, g.cols); ok {
+			p.fig = r.loopFigure(key, layer)
+		} else {
+			p.fig = r.cellAudioFigure(key, i, p.over)
+		}
 		p.sound = base
 		if p.fig != nil {
 			p.sound = [3][]float32{r.color.w, r.color.l, r.color.r}
@@ -330,10 +334,8 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 				p.gradient.Colors = at.Entry
 			}
 		}
-		if g.overlay && i > 0 && !attractor.SweepColors(g.across) && !attractor.SweepColors(g.down) {
-			// One over another, each cell after the first in a hue of its
-			// own, so they can be told apart.
-			p.gradient = rasterview.Gradient{Colors: 1, Base: attractor.GridOverlayTints[i-1]}
+		if t := g.sweep.Tint(i, g.n, g.cols, g.overlay); t != nil {
+			p.gradient = rasterview.Gradient{Colors: 1, Base: *t}
 		}
 	}
 	return plans
@@ -899,8 +901,9 @@ const (
 // marked: the parameter's own knob, or the coloring's source or map.
 func sweptControl(target string) string {
 	switch target {
-	case attractor.SweepNone, attractor.SweepStart:
+	case attractor.SweepNone, attractor.SweepStart, attractor.SweepLoop:
 		return ""
+
 	case attractor.SweepSrc:
 		return "gradient-source"
 	case attractor.SweepMap:

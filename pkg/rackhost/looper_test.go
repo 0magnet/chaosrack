@@ -1,16 +1,24 @@
 package rackhost
 
 import (
+	"encoding/base64"
 	"math"
+	"reflect"
+	"slices"
+
+	"strconv"
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/looper"
 )
 
 const loopBlock = 512 // the native rack's buffer, 10.67 ms
 
-// loopSound is a sound with the Keys and the layers on both speakers.
-func loopSound(t testing.TB) *sound {
+// loopSound is the sound of a rack with the Keys and the layers on both speakers.
+func loopSound(t testing.TB) *sound { return loopRackNew(t).sound }
+
+func loopRackNew(t testing.TB) *Rack {
 	t.Helper()
 	r, err := New()
 	if err != nil {
@@ -23,7 +31,7 @@ func loopSound(t testing.TB) *sound {
 			s.spk[side][src] = 1
 		}
 	}
-	return s
+	return r
 }
 
 // loopRun renders sec seconds a block at a time and gives the left speaker.
@@ -179,5 +187,95 @@ func BenchmarkLooperBlock(b *testing.B) {
 				s.render(l, r)
 			}
 		})
+	}
+}
+
+// loopFigures plans the four cells of model key, one a layer.
+func loopFigures(t *testing.T, r *Rack, key string) []cellPlan {
+	t.Helper()
+	s := r.sound
+	set(t, r, "mode-select", key)
+	set(t, r, "view-n", "2") // four cells
+	ids, _ := attractor.GridSweepTargets(key, false)
+	set(t, r, "sweep-p", strconv.Itoa(slices.Index(ids, attractor.SweepLoop)))
+	var plans []cellPlan
+	for range 6 { // the first look opens the layers' own hearing
+		loopRun(s, 0.1)
+		r.mu.Lock()
+		plans = r.planCells(key, r.gridNow(800, 600))
+		r.mu.Unlock()
+	}
+	return plans
+}
+
+func TestLooperLayersHaveFiguresOfTheirOwn(t *testing.T) {
+	for _, key := range []string{"takens", "stereo", "polar", "quad", "soundtube"} {
+		r := loopRackNew(t)
+		s := r.sound
+		s.loop.loop.Press(s.player.now())
+		loopHit(s, 48, 1)
+		s.loop.loop.Press(s.player.now()) // plays
+		s.loop.loop.Press(s.player.now()) // the second layer
+		loopHit(s, 67, 1)
+		s.loop.loop.Press(s.player.now())
+		plans := loopFigures(t, r, key)
+		if len(plans) != 4 {
+			t.Fatalf("%s: %d cells", key, len(plans))
+		}
+		// apart is how far two cells' figures are from one another.
+		apart := func(i, j int) float64 {
+			a, b, m := plans[i].fig.Points, plans[j].fig.Points, 0.0
+			for k := range min(len(a), len(b)) {
+				for axis := range 3 {
+					m = max(m, math.Abs(float64(a[k][axis]-b[k][axis])))
+				}
+			}
+			return m
+		}
+		if plans[0].fig.Surface != nil { // the sound is on it, not in the points
+			same := func(i, j int) bool { return reflect.DeepEqual(plans[i].fig.Surface, plans[j].fig.Surface) }
+			if same(0, 1) || same(0, 2) || !same(2, 3) {
+				t.Errorf("%s: the same layer 1 and 2 %v, 1 and an empty one %v, two empty ones %v", key, same(0, 1), same(0, 2), same(2, 3))
+			}
+			continue
+		}
+		if a, b, silent := apart(0, 1), apart(0, 2), apart(2, 3); a < 0.1 || b < 0.1 || silent > 1e-6 {
+			t.Errorf("%s: layers 1 and 2 are %.4f apart, 1 and an empty one %.4f, two empty ones %.6f", key, a, b, silent)
+		}
+
+		for i, p := range plans {
+			if p.gradient.Colors != 1 || p.gradient.Base != attractor.LoopTints[i] {
+				t.Errorf("%s: cell %d is not in its layer's color", key, i)
+			}
+		}
+	}
+}
+
+func TestLooperLinkLoadsStopped(t *testing.T) {
+	s := loopRecorded(t)
+	s.mu.Lock()
+	link := "#lorenz&" + attractor.LinkLoop + "=" + base64.RawURLEncoding.EncodeToString(s.loop.loop.Encode())
+	s.mu.Unlock()
+	rack := loopRackNew(t)
+	fresh := rack.sound
+	if _, skipped, _, err := rack.LinkLoad(link, false); err != nil || len(skipped) > 0 {
+		t.Fatalf("skipped %q: %v", skipped, err)
+	}
+	if st := fresh.loop.loop.State(); st != looper.Stopped {
+		t.Fatalf("the link's loop is %v, not stopped", st)
+	}
+	if p := loopPeak(loopRun(fresh, 2)); p != 0 {
+		t.Errorf("the link sounds by itself: %.4f", p)
+	}
+	fresh.loopPress(looper.ControlPress)
+	if p := loopPeak(loopRun(fresh, 2)); p < 0.01 {
+		t.Errorf("the link's loop plays %.4f", p)
+	}
+	// The same link again does not stop it.
+	if _, _, _, err := rack.LinkLoad(link, false); err != nil {
+		t.Fatal(err)
+	}
+	if st := fresh.loop.loop.State(); st != looper.Playing {
+		t.Errorf("the same link again leaves the loop %v", st)
 	}
 }

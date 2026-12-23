@@ -515,7 +515,7 @@ func (s *sound) render(left, right []float32) {
 		s.dr = grown(s.dr, n)
 		s.drums.render(s.dr, n)
 	}
-	looping := s.loop.sounding()
+	looping, watched := s.loop.sounding(), s.loop.watched(n)
 	if looping {
 		for i := range s.loop.layers {
 			s.loop.layers[i].render(&s.drums, n)
@@ -604,7 +604,13 @@ func (s *sound) render(left, right []float32) {
 				rt += xr * s.spk[1][srcL1+i]
 			}
 		}
+		if watched {
+			for i := range layers {
+				s.loop.layers[i].heard.keep(float32(layers[i][0]), float32(layers[i][1]))
+			}
+		}
 		left[j], right[j] = float32(l), float32(rt)
+
 		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)

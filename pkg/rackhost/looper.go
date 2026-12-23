@@ -3,7 +3,9 @@ package rackhost
 import (
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/drumkit"
+
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/looper"
 	"github.com/0magnet/chaosrack/pkg/rhythm"
@@ -25,6 +27,9 @@ type loopLayer struct {
 	on    bool    // it sounds in the buffer being made
 	mid   []float32
 	hits  []float32
+	heard rackBus                     // the layer alone, while a figure watches it
+	view  map[string]*soundFigureView // the figures that watched it, by model
+	scope stereoView
 }
 
 // loopBank is the Looper's sound.
@@ -32,6 +37,78 @@ type loopBank struct {
 	loop   looper.Loop
 	layers [looper.LayersMost]loopLayer
 	due    []looper.Due
+	watch  int // the samples a figure's last look at a layer still keeps
+}
+
+// loopWatchSamples is how long the layers' own sound is kept after a figure
+// looked at it.
+const loopWatchSamples = 2 * sampleRate
+
+// watched reports whether a figure draws a layer, as the next n samples are
+// made.
+func (b *loopBank) watched(n int) bool {
+	b.watch = max(b.watch-n, 0)
+	return b.watch > 0
+}
+
+// loopHeard is layer i's own sound, kept from the first look on. Called with
+// the sound's lock held.
+func (s *sound) loopHeard(i int) *rackBus {
+	s.leadSet()
+	s.loop.watch = loopWatchSamples
+	b := &s.loop.layers[i].heard
+	b.lead = s.rack.lead
+	return b
+}
+
+// cellWindow is the newest n samples of what the cell being planned draws: a
+// layer of the Looper's, or the rack's signal. Called with r.mu held.
+func (r *Rack) cellWindow(n int) (left, right []float32) {
+	if r.cellLayer == 0 {
+		return r.sound.window(n)
+	}
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	return r.sound.loopHeard(r.cellLayer - 1).window(n)
+}
+
+// loopFigure is model key drawn from layer i of the Looper alone, or nil for
+// a model that is not drawn from sound. Called with r.mu held and cellOver
+// set.
+func (r *Rack) loopFigure(key string, i int) *attractor.Figure {
+	if !attractor.LoopSweepable(key) {
+		return nil
+	}
+	r.cellLayer = i + 1
+	defer func() { r.cellLayer = 0 }()
+	la := &r.sound.loop.layers[i]
+	var f attractor.Figure
+	switch key {
+	case "stereo":
+		if la.scope.scope == nil {
+			la.scope.scope = attractor.NewStereoScope()
+		}
+		f, _, _ = r.stereoFigureOf(&la.scope)
+	case "takens", "polar":
+		f, _, _ = r.audioFigure(key)
+	default:
+		if la.view == nil {
+			la.view = map[string]*soundFigureView{}
+		}
+		v := la.view[key]
+		if v == nil {
+			v = &soundFigureView{fig: attractor.NewSoundFigure(key)}
+			la.view[key] = v
+		}
+		f, _ = r.soundFigureOf(key, v, func() [4][]float32 {
+			r.sound.mu.Lock()
+			defer r.sound.mu.Unlock()
+			l, rt, next := r.sound.loopHeard(i).since(v.read[0])
+			v.read[0] = next
+			return [4][]float32{l, rt, make([]float32, len(l)), make([]float32, len(l))}
+		})
+	}
+	return &f
 }
 
 func newLoopBank() *loopBank {
@@ -252,7 +329,6 @@ func (s *sound) loopPress(id string) {
 		}
 	}
 }
-
 
 // loopKit has the layers' drums rendered again with the Drums bay's.
 func (s *sound) loopKit() {
