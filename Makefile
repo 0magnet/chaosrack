@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -397,6 +397,9 @@ tinysceneplayer: ## Rebuild the TinyGo scene player scene export --tinygo writes
 wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer canvas-wasm ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
+control-check: ## Turn every control of the native rack and want something to change (about 13 minutes of CPU; go test takes one control in five)
+	CONTROL_ALL=1 go test ./pkg/rackhost -count=1 -timeout 40m -run TestControlsAreFelt
+
 catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this
 	@# A fresh page, in an origin that has never run chaosrack (127.0.0.2 beside
 	@# the usual 127.0.0.1): what it opens with is every control's default in
