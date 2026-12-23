@@ -691,6 +691,17 @@ The camera is fitted once to the sphere, which is the whole of what a bounded ra
 
 Audio is the rack's own signal: whatever the Mixer pins to RACK L and R, which at power-up is the capture (the microphone or a server feed), and can be the generators and the instruments.
 
+### Harmony Torus
+
+<!-- key: model.harmony -->
+Harmony Torus — the twelve notes on a ring, placed so that the ones that sound well together are neighbors.
+A step round the ring is a minor third, a step round the tube is a major third, and the line across the two is a fifth. So a major or a minor chord is a lit triangle, and the two kinds point opposite ways. It is the Tonnetz, the net of tones Leonhard Euler drew in 1739, joined up at its edges.
+
+A seventh adds a second triangle or a tail, a diminished chord runs along the ring and an augmented one goes right round the tube. Octaves do not matter: a note is the same place high or low.
+The torus turns to bring each new chord to the front, and a white path joins the chords in the order you played them. Chords that share notes are a short step apart. The path fades after a few seconds of silence.
+
+Play chords on the Keys, or any music whose harmony is plain. Drums and noise light little.
+
 ### Quad Embedding
 
 <!-- key: model.quad -->

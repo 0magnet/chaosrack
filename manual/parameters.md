@@ -470,6 +470,26 @@ view — how strongly the fourth dimension is drawn in perspective: 0 ignores it
 <!-- key: p.quad-lock -->
 lock — on, each note is drawn from the same place in its turn every time, so a held chord stands still; off, the figure moves as the notes slide past one another.
 
+### Harmony Torus path
+
+<!-- key: p.harmony-path -->
+path — how many chords back the white path goes; 0 draws none.
+
+### Harmony Torus follow
+
+<!-- key: p.harmony-follow -->
+foll — how far the torus turns to face each new chord: at 1 the chord comes to the front, at 0 the torus stays where it is and every chord has a fixed place.
+
+### Harmony Torus thickness
+
+<!-- key: p.harmony-fat -->
+fat — how thick the tube is beside the ring.
+
+### Harmony Torus names
+
+<!-- key: p.harmony-names -->
+name — the notes' names on their discs, or plain discs.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->

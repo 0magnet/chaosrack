@@ -140,8 +140,10 @@ type cellGL struct {
 // brushMax is the widest line drawn as one pixel lines across its brush.
 const brushMax = 4
 
-// quadGL is a quad's picture as RGBA and its two triangles: x, y, u, v.
+// quadGL is a quad's picture as RGBA and the n points of its triangles, two
+// of them for a plane: x, y, u, v.
 type quadGL struct {
+	n        int
 	pic      []byte
 	size     image.Point
 	vertices []byte
@@ -246,7 +248,14 @@ func (g *cellGL) prepare(c *sceneframe.Cell, models bool) {
 			q.BR[0], q.BR[1], 1, 1,
 			tr[0], tr[1], 1, 0,
 		}
-		qg := quadGL{pic: rgbaBytes(q.Pic), size: q.Pic.Rect.Size(), vertices: floatBytes(v), shift: q.Shift}
+		if len(q.Triangles) >= 12 {
+			v = make([]float32, len(q.Triangles)/12*12) // whole triangles
+			copy(v, q.Triangles)
+			for i := 3; i < len(v); i += 4 {
+				v[i] = 1 - v[i]
+			}
+		}
+		qg := quadGL{n: len(v) / 4, pic: rgbaBytes(q.Pic), size: q.Pic.Rect.Size(), vertices: floatBytes(v), shift: q.Shift}
 		if q.Average {
 			qg.averageW = float32(qg.size.X)
 		}
@@ -448,7 +457,7 @@ func (l *Layer) quadsDraw(f *glimage.Functions, qs []quadGL, size image.Point) {
 		f.Uniform1f(p.u["uShift"], q.shift)
 		f.Uniform1f(p.u["uAverageW"], q.averageW)
 		f.BufferData(glArrayBuffer, len(q.vertices), glStreamDraw, q.vertices)
-		f.DrawArrays(glTriangles, 0, 6)
+		f.DrawArrays(glTriangles, 0, q.n)
 	}
 	f.BindVertexArray(glimage.VertexArray{})
 }

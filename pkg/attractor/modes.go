@@ -85,7 +85,7 @@ var modelGroups = []modelGroup{
 	{"Embeddings", []Model{modelTakens, modelStereo, modelPolar, modelQuad}},
 	{"Audio", []Model{
 		modelSpectrogram, modelFVF, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
-		modelPitchSpiral, modelShader,
+		modelPitchSpiral, modelHarmony, modelShader,
 	}},
 	// What the camera shows (docs/camera.md).
 	{"Video", []Model{modelRuttEtra}},

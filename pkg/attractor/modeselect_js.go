@@ -214,6 +214,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		wfall.armFit()
 		pspiral.armFit()
 		quadEmb.armFit()
+		surfacesFit()
 		lat.armFit()
 		rutt.armFit()
 		resetAttractorState()

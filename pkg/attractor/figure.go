@@ -9,6 +9,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/conway"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/geom"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
 // The models that can be drawn with no browser, beyond the flows.
@@ -44,6 +45,9 @@ type Figure struct {
 	// Colors is each point's own color, for a picture whose colors are its
 	// own: none, and the gradient colors it.
 	Colors [][3]float32
+	// Surface is triangles drawn under the lines, or nil: Points then has
+	// what frames them at least.
+	Surface *rasterview.Surface
 }
 
 // StaticFigure builds a model that is not a flow. points is the point budget
@@ -170,6 +174,9 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 	o = o.withDefaults()
 	img := frameImage(o)
 	v, view := o.place(f.Points)
+	if s := f.Surface; s != nil && o.View.Record == nil {
+		view.RenderMesh(img, skinShifted(f, o, s.Verts), s.Faces, surfacePicture(s, o.Gradient), reach(v))
+	}
 	idx := f.Edges
 	if f.Kind == FigurePoints {
 		// Every point, by range rather than by index: uint16 indices stopped a
@@ -181,6 +188,24 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 	}
 	view.RenderColors(img, v, idx, o.Gradient, f.Ages, f.Colors)
 	return img
+}
+
+// surfacePicture is the picture s is drawn with, g's where it has none.
+func surfacePicture(s *rasterview.Surface, g rasterview.Gradient) *image.RGBA {
+	if s.Pic != nil {
+		return s.Pic
+	}
+	return rasterview.GradientPicture(g, nil)
+}
+
+// SurfaceTriangles is f's surface and its picture for a GPU to draw as
+// DrawFigure draws f under o: x, y, u and v as SkinTriangles has them, or
+// none.
+func SurfaceTriangles(f Figure, o DrawOptions) ([]float32, *image.RGBA) {
+	if f.Surface == nil {
+		return nil, nil
+	}
+	return SkinTriangles(f, o, f.Surface.Verts, f.Surface.Faces), surfacePicture(f.Surface, o.withDefaults().Gradient)
 }
 
 // turtleFigure is the Turtle Path at its defaults, walked far enough to be the

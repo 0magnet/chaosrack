@@ -46,6 +46,9 @@ var paramValues = map[string]*float32{
 	"globe-dim": &globe.dimF, "globe-lat": &globe.latF, "globe-lon": &globe.lonF,
 	"globe-par": &globe.spiralF, "globe-rev": &globe.revF, "globe-twist": &globe.twistF,
 
+	"harmony-fat": surfaceKnob("harmony", "harmony-fat"), "harmony-follow": surfaceKnob("harmony", "harmony-follow"),
+	"harmony-names": surfaceKnob("harmony", "harmony-names"), "harmony-path": surfaceKnob("harmony", "harmony-path"),
+
 	"lattice-shape": &lat.shapeF, "lattice-spin": &lat.spinF, "lattice-tilt": &lat.tiltF,
 
 	"lissajou-a": &liss.a, "lissajou-b": &liss.b, "lissajou-c": &liss.c,

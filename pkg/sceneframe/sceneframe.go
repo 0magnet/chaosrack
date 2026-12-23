@@ -76,6 +76,10 @@ type Cell struct {
 type Quad struct {
 	Pic        *image.RGBA
 	BL, BR, TL [2]float32
+	// Triangles, when there are any, are drawn with the picture in place of
+	// the plane: x and y in the cell's pixels, u and v as Skin's, three
+	// points a triangle, the farthest first.
+	Triangles []float32
 	// Shift scrolls the picture left by that share of its width, wrapping.
 	Shift float32
 	// Average makes a pixel over several of the picture's columns their

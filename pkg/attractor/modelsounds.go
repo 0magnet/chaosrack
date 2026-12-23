@@ -119,6 +119,19 @@ var modelQuad = Model{
 	},
 }
 
+// harmony is the notes where related ones are neighbors (pkg/harmony), a
+// surface in the notes' own hues.
+var modelHarmony = Model{
+	Key: "harmony", Label: "Harmony Torus", Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
+	Knobs: []ModelKnob{
+		// Unswept: the path and the turning go on from the last frame.
+		{ID: "harmony-path", Label: "path", Def: 6, Max: 24, Step: 1, Unswept: true},
+		{ID: "harmony-follow", Label: "foll", Def: 1, Max: 1, Step: 0.05, Unswept: true},
+		modelKnob("harmony-fat", "fat", 0.52, 0.2, 0.8, 0.02),
+		modelDial("harmony-names", "name", 1, []string{"off", "on"}, nil),
+	},
+}
+
 // colorsHeat are the spectrogram's: a magnitude painted on a plane, on heat,
 // the colormap it had before its knob became the MAP ring.
 var colorsHeat = ModelColors{Src: rackColors.Src, Map: modelColors(0, colormap.First).Map}

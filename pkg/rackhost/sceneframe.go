@@ -146,6 +146,7 @@ func (r *Rack) recordOne(key string, fig attractor.Figure, o attractor.DrawOptio
 	fig = r.audioColored(fig, &o.Gradient, src, 0)
 	r.mu.Unlock()
 	draw1(fig, o)
+	surfaceRecord(&c, fig, o)
 	frame.Cells = append(frame.Cells, c)
 }
 

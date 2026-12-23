@@ -1,0 +1,134 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import (
+	"image"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/glctx"
+)
+
+// The sound's surfaces (soundsurface.go) on the page: reading the tap, and
+// drawing the triangles through the skins' own pipeline.
+
+// surfaceMode is one such model, its place in the tap, its knobs and its
+// buffers.
+type surfaceMode struct {
+	key    string
+	figure SoundSurface // made when it is first drawn
+	knobs  map[string]*float32
+	cursor int
+	buf    [4][]float32
+	last   float64 // when the last frame was, in milliseconds
+	reach  float64 // what the camera is fitted to, 0 to fit it
+
+	mesh, vBuf, iBuf, texture js.Value
+	bytes                     js.Value // the picture on its way to the texture
+	size                      image.Point
+	picChange                 int
+}
+
+// surfaceModes are the models drawn this way.
+var surfaceModes = func() map[string]*surfaceMode {
+	out := map[string]*surfaceMode{}
+	for _, m := range []*Model{&modelHarmony} {
+		s := &surfaceMode{key: m.Key, knobs: map[string]*float32{}, cursor: tapUnjoined}
+		for _, k := range m.Knobs {
+			v := k.Def
+			s.knobs[k.ID] = &v
+		}
+		out[m.Key] = s
+	}
+	return out
+}()
+
+// surfaceKnob is where model key's knob id is kept.
+func surfaceKnob(key, id string) *float32 { return surfaceModes[key].knobs[id] }
+
+// draw is the model's frame.
+func (s *surfaceMode) draw() {
+	if s.figure == nil {
+		s.figure, _ = NewSoundFigure(s.key).(SoundSurface)
+		for c := range s.buf {
+			s.buf[c] = make([]float32, 4096)
+		}
+	}
+	for id, v := range s.knobs {
+		s.figure.Set(id, *v)
+	}
+	for tap.ready() {
+		n := tap.readFour(&s.cursor, s.buf)
+		if n <= 0 {
+			break
+		}
+		var fresh [4][]float32
+		for c := range fresh {
+			fresh[c] = s.buf[c][:n]
+		}
+		s.figure.Hear(fresh, takensSourceRate())
+		if n < len(s.buf[0]) {
+			break
+		}
+	}
+	// No time at all for a second drawing of the same frame, a grid cell's.
+	dt := max(frameNowMs-s.last, 0) / 1000
+	s.last = frameNowMs
+	surface := s.figure.SurfaceNext(dt)
+
+	gl, t := glctx.GL, &glctx.Types
+	if s.mesh.IsUndefined() {
+		s.mesh, s.vBuf, s.iBuf = glctx.VertexArrayCreate(), gl.Call("createBuffer"), gl.Call("createBuffer")
+		glctx.VertexArrayBind(s.mesh)
+		gl.Call("bindBuffer", t.ArrayBuffer, s.vBuf)
+		texp.pointAttributes()
+		s.texture = gl.Call("createTexture")
+		gl.Call("bindTexture", t.Texture2D, s.texture)
+		gl.Call("texParameteri", t.Texture2D, t.TextureMinFilter, t.Linear)
+		gl.Call("texParameteri", t.Texture2D, t.TextureMagFilter, t.Linear)
+		gl.Call("texParameteri", t.Texture2D, t.TextureWrapS, t.ClampToEdge)
+		gl.Call("texParameteri", t.Texture2D, t.TextureWrapT, t.ClampToEdge)
+	}
+	glctx.VertexArrayBind(s.mesh)
+	gl.Call("bindBuffer", t.ArrayBuffer, s.vBuf)
+	gl.Call("bufferData", t.ArrayBuffer, glctx.SliceToTypedArray(surface.Verts), t.DynamicDraw)
+	gl.Call("bindBuffer", t.ElementArrayBuffer, s.iBuf)
+	gl.Call("bufferData", t.ElementArrayBuffer, glctx.SliceToTypedArray(surface.Faces), t.DynamicDraw)
+	s.upload(surface.Pic, surface.PicChange)
+	if reach := s.figure.Reach(); reach != s.reach {
+		s.reach = reach
+		view.autoFitCamera()
+	}
+	texp.drawTexturedMesh(s.mesh, len(surface.Faces), s.texture, 0)
+}
+
+// upload puts pic in the texture, its bottom row first, unless it is there.
+func (s *surfaceMode) upload(pic *image.RGBA, change int) {
+	gl, t := glctx.GL, &glctx.Types
+	gl.Call("activeTexture", t.Texture0)
+	gl.Call("bindTexture", t.Texture2D, s.texture)
+	size := pic.Rect.Size()
+	made := size != s.size
+	if !made && change == s.picChange {
+		return
+	}
+	s.picChange = change
+	if made {
+		s.size, s.bytes = size, js.Global().Get("Uint8Array").New(len(pic.Pix))
+	}
+	js.CopyBytesToJS(s.bytes, pic.Pix)
+	gl.Call("pixelStorei", t.UnpackFlipYWebGL, true)
+	if made {
+		gl.Call("texImage2D", t.Texture2D, 0, t.RGBA, size.X, size.Y, 0, t.RGBA, t.UnsignedByte, s.bytes)
+	} else {
+		gl.Call("texSubImage2D", t.Texture2D, 0, 0, 0, size.X, size.Y, t.RGBA, t.UnsignedByte, s.bytes)
+	}
+	gl.Call("pixelStorei", t.UnpackFlipYWebGL, false)
+}
+
+// surfacesFit makes the next frame frame the camera on the figure.
+func surfacesFit() {
+	for _, s := range surfaceModes {
+		s.reach = 0
+	}
+}

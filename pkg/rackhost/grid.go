@@ -542,14 +542,16 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	// A model that integrates draws its one trace in every cell, linked:
 	// overlaid, those are the one trace where it already is.
 	replay := g.link && attractor.IsAttractorMode(key) && starts == nil
-	cell := func(i, cw, ch int, lines *rasterview.Lines) *image.RGBA {
+	cell := func(i, cw, ch int, rec *sceneframe.Cell) *image.RGBA {
 		if replay && g.overlay && i > 0 {
 			return nil
 		}
 		p := plans[i]
 		co := o
 		co.Width, co.Height, co.Gradient = cw, ch, p.gradient
-		co.View.Record = lines
+		if rec != nil {
+			co.View.Record = &rec.Lines
+		}
 		f := fig
 		switch {
 		case starts != nil:
@@ -565,6 +567,9 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 		r.color.w, r.color.l, r.color.r = p.sound[0], p.sound[1], p.sound[2]
 		f = r.audioColored(f, &co.Gradient, p.src, i)
 		r.mu.Unlock()
+		if rec != nil {
+			surfaceRecord(rec, f, co)
+		}
 		return draw1(f, co)
 	}
 	if rec != nil {
@@ -572,7 +577,7 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 			c := sceneframe.Cell{At: at}
 			c.Lines.Halo, c.Lines.ModelsWanted = key == "xy", true
 			c.Lines.Size = at.Size()
-			cell(i, at.Dx(), at.Dy(), &c.Lines)
+			cell(i, at.Dx(), at.Dy(), &c)
 			rec.Cells = append(rec.Cells, c)
 		}
 		return nil

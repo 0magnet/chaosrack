@@ -361,6 +361,9 @@ func soundReach(mode string) float32 {
 	if mode == "quad" {
 		return float32(quadEmb.Reach())
 	}
+	if s := surfaceModes[mode]; s != nil && s.figure != nil {
+		return float32(s.figure.Reach())
+	}
 	return 0
 }
 
@@ -376,7 +379,7 @@ func (vs *viewState) autoFitCamera() {
 	// drawn in it: what is on screen is the volume, which is fixed.
 	if run.selectedMode == "lattice" || latticeDraws(run.selectedMode) {
 		vs.fitOverride = latticeExtent
-	} else if len(gpu.verts) < 3 {
+	} else if len(gpu.verts) < 3 && soundReach(run.selectedMode) == 0 {
 		return
 	}
 	maxAbs := vertsExtent()
@@ -471,6 +474,10 @@ func generateForMode(mode string) {
 	}
 	// Spectrogram skin: paint the live texture onto a surface model
 	// instead of its wireframe, drawn through the same textured pipeline.
+	if s := surfaceModes[mode]; s != nil {
+		s.draw()
+		return
+	}
 	if skin.spectroSkin() && isSkinnable(mode) {
 		skin.renderSkinnedMode(mode, frameNowMs)
 		return

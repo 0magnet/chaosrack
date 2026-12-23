@@ -1,6 +1,9 @@
 package rackhost
 
-import "github.com/0magnet/chaosrack/pkg/attractor"
+import (
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
+)
 
 // soundFigureView is a native attractor.SoundFigure, and the signals it has
 // heard.
@@ -46,6 +49,14 @@ func (r *Rack) soundFigureCell(key string, over map[string]float64) attractor.Fi
 	}
 	r.cellOver = over
 	return f
+}
+
+// surfaceRecord records fig's surface in c, as attractor.DrawFigure draws it
+// under o.
+func surfaceRecord(c *sceneframe.Cell, fig attractor.Figure, o attractor.DrawOptions) {
+	if tris, pic := attractor.SurfaceTriangles(fig, o); len(tris) > 0 {
+		c.Quads = append(c.Quads, sceneframe.Quad{Pic: pic, Triangles: tris})
+	}
 }
 
 // fourSince is the rack's signal and the two sends made since read, moved on
