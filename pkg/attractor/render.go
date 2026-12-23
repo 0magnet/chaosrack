@@ -983,9 +983,17 @@ func setTraceUniforms(advance bool) {
 	// own, so the cells can be told apart (overlayTint): after the
 	// phosphor, or under it every cell would be its one color.
 	if passTint != nil {
-		gpu.u.gradientColors.set1i(1)
-		gpu.u.baseColor.set3f(float32(passTint[0]), float32(passTint[1]), float32(passTint[2]))
+		gpu.u.gradientColors.set1i(passTint.Colors)
+		gradientEndsSet(passTint.Base, passTint.Mid, passTint.Top)
 	}
+}
+
+// gradientEndsSet puts the colors the two and three color palettes run between
+// in the trace's program.
+func gradientEndsSet(base, mid, top [3]float32) {
+	gpu.u.baseColor.set3f(base[0], base[1], base[2])
+	glctx.GL.Call("uniform3f", gpu.u.midColor, mid[0], mid[1], mid[2])
+	glctx.GL.Call("uniform3f", gpu.u.topColor, top[0], top[1], top[2])
 }
 
 // restoreTraceColor hands the trace's two color uniforms back to their
@@ -1000,7 +1008,7 @@ func restoreTraceColor() {
 		return
 	}
 	gpu.u.gradientColors.set1i(gradientColorsUniform())
-	gpu.u.baseColor.set3f(float32(style.baseColor[0]), float32(style.baseColor[1]), float32(style.baseColor[2]))
+	gradientEndsSet(style.baseColor, style.midColor, style.topColor)
 }
 
 // traceDraw draws n vertices of the bound trace array from first in mode,

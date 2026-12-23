@@ -2,6 +2,8 @@ package rasterview
 
 import (
 	"image"
+	"image/draw"
+	"math"
 	"slices"
 )
 
@@ -81,4 +83,32 @@ func (s *Surface) Copy() *Surface {
 		c.Pic = &pic
 	}
 	return &c
+}
+
+// SurfacesJoined is one surface of several, each in its own gradient's colors,
+// so that they are drawn with one depth. ok is false where there are too many
+// vertices for one, or a surface has a picture of its own or names over it.
+func SurfacesJoined(surfaces []*Surface, gradients []Gradient) (joined *Surface, ok bool) {
+	n := len(surfaces)
+	if n == 0 || len(gradients) != n {
+		return nil, false
+	}
+	joined = &Surface{Pic: image.NewRGBA(image.Rect(0, 0, n*gradientPictureW, gradientPictureH))}
+	for i, s := range surfaces {
+		base := len(joined.Verts) / 5
+		if s.Pic != nil || s.Over > 0 || base+len(s.Verts)/5 > math.MaxUint16 {
+			return nil, false
+		}
+		at := image.Rect(i*gradientPictureW, 0, (i+1)*gradientPictureW, gradientPictureH)
+		draw.Draw(joined.Pic, at, GradientPicture(gradients[i], nil, s.Whitened), image.Point{}, draw.Src)
+		for v := 0; v+4 < len(s.Verts); v += 5 {
+			// Half a texel in from the edges, clear of the next one's colors.
+			u := (0.5 + min(max(s.Verts[v+3], 0), 1)*(gradientPictureW-1)) / gradientPictureW
+			joined.Verts = append(joined.Verts, s.Verts[v], s.Verts[v+1], s.Verts[v+2], (float32(i)+u)/float32(n), s.Verts[v+4])
+		}
+		for _, f := range s.Faces {
+			joined.Faces = append(joined.Faces, f+uint16(base)) //nolint:gosec // checked above
+		}
+	}
+	return joined, true
 }

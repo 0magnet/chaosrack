@@ -104,7 +104,8 @@ func (r *Rack) gridLabelMarks(w, h int, take bool) []gridMark {
 			y += i * lh
 		}
 		if t := g.sweep.Tint(i, g.n, g.cols, g.overlay); t != nil {
-			ink = [3]uint8{uint8(t[0] * 255), uint8(t[1] * 255), uint8(t[2] * 255)}
+			c := t.Ink()
+			ink = [3]uint8{uint8(c[0] * 255), uint8(c[1] * 255), uint8(c[2] * 255)}
 		}
 
 		marks = append(marks, gridMark{text: text, x: at.Min.X + 2, y: y, right: at.Max.X, px: px, ink: ink})

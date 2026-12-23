@@ -340,7 +340,7 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 			}
 		}
 		if t := g.sweep.Tint(i, g.n, g.cols, g.overlay); t != nil {
-			p.gradient = rasterview.Gradient{Colors: 1, Base: *t}
+			p.gradient = rasterview.Gradient{Source: p.gradient.Source, Colors: t.Colors, Base: t.Base, Mid: t.Mid, Top: t.Top}
 		}
 	}
 	return plans
@@ -808,6 +808,9 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	if g.starting() {
 		starts = r.grid.startFigures(key, g, paused, run, speed, dots)
 	}
+	if g.overlay && starts == nil {
+		surfacesWeave(plans)
+	}
 	// A model that integrates draws its one trace in every cell, linked:
 	// overlaid, those are the one trace where it already is.
 	replay := g.link && attractor.IsAttractorMode(key) && starts == nil
@@ -855,6 +858,41 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	return gridFrame(g, o.Width, o.Height, func(i, cw, ch int) *image.RGBA {
 		return cell(i, cw, ch, nil)
 	})
+}
+
+// surfacesWeave makes the surfaces of cells drawn over one another a single
+// one in the first of them, each in its own colors, so that they pass in front
+// of and behind one another. Cells of lines are left as they are.
+func surfacesWeave(plans []cellPlan) {
+	var figs []*attractor.Figure
+	var gradients []rasterview.Gradient
+	first := -1
+	for i, p := range plans {
+		if p.empty {
+			continue
+		}
+		if p.fig == nil || p.fig.Surface == nil {
+			return
+		}
+		if first < 0 {
+			first = i
+		}
+		figs, gradients = append(figs, p.fig), append(gradients, p.gradient)
+	}
+	surfaces := make([]*rasterview.Surface, len(figs))
+	for i, f := range figs {
+		surfaces[i] = f.Surface
+	}
+	one, ok := rasterview.SurfacesJoined(surfaces, gradients)
+	if !ok || len(figs) < 2 {
+		return
+	}
+	f := *figs[0]
+	f.Surface = one
+	for i := range plans {
+		plans[i].empty = plans[i].empty || i != first
+	}
+	plans[first].fig = &f
 }
 
 // pictureCells is a flat model's picture — an analyzer's, a terminal's — in

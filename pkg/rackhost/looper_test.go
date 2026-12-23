@@ -244,7 +244,7 @@ func TestLooperLayersHaveFiguresOfTheirOwn(t *testing.T) {
 			t.Errorf("%s: layers 1 and 2 are %.4f apart", key, a)
 		}
 		for i, p := range plans[:2] {
-			if p.gradient.Colors != 1 || p.gradient.Base != attractor.LoopTints[i] {
+			if p.gradient.Colors != 3 || p.gradient.Mid != attractor.LoopTints[i].Mid {
 				t.Errorf("%s: cell %d is not in its layer's color", key, i)
 			}
 		}
@@ -259,7 +259,7 @@ func TestLooperHandHasAFigure(t *testing.T) {
 	s.loopPress(looper.ControlPress)
 	s.keys.play(60, 100, 0, sampleRate)
 	plans := loopFigures(t, r, "takens") // while the first layer is recorded
-	if plans[0].empty || !plans[1].empty || plans[0].gradient.Base != attractor.LoopTints[0] {
+	if plans[0].empty || !plans[1].empty || plans[0].gradient.Mid != attractor.LoopTints[0].Mid {
 		t.Fatal("the first layer has not the only cell, in its color")
 	}
 	far := 0.0

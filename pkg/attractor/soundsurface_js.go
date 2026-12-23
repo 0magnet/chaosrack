@@ -131,7 +131,7 @@ func (s *surfaceMode) gradientPaint(whitened bool) {
 		Drift: float32(paletteDrift.phase),
 	}
 	if passTint != nil {
-		g = rasterview.Gradient{Colors: 1, Base: *passTint}
+		g = rasterview.Gradient{Colors: passTint.Colors, Base: passTint.Base, Mid: passTint.Mid, Top: passTint.Top}
 	}
 
 	if s.gradientPic != nil && g == s.gradient {

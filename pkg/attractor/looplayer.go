@@ -20,10 +20,41 @@ var loopSweepModels = append([]string{"takens", "stereo", "polar"}, SoundFigures
 // LoopSweepable reports whether model can draw the Looper's layers.
 func LoopSweepable(model string) bool { return slices.Contains(loopSweepModels, model) }
 
-// LoopTints are the layers' colors, the Looper module's (panel.css,
-// .loop-layer-1 to 4).
-var LoopTints = [looper.LayersMost][3]float32{
-	colorspace.ParseHex("#26ff74"), colorspace.ParseHex("#ff8a26"), colorspace.ParseHex("#4a9bff"), colorspace.ParseHex("#ff5fd0"),
+// LoopWaits reports whether model could draw the loop if it were played: it
+// is stopped, as a link leaves it.
+func LoopWaits(model string, s looper.State) bool {
+	return s == looper.Stopped && LoopSweepable(model)
+}
+
+// LoopHint is what the native rack writes on the scene then.
+const LoopHint = "LOOP, or the [ key, plays the loop"
+
+// GridTint is the colors a cell is drawn in for the panel's: one, Base, or a
+// palette of three.
+type GridTint struct {
+	Colors         int
+	Base, Mid, Top [3]float32
+}
+
+// Ink is the one color the cell's label is written in.
+func (t GridTint) Ink() [3]float32 {
+	if t.Colors == 1 {
+		return t.Base
+	}
+	return t.Mid
+}
+
+// LoopTints are the layers' colors: the Looper module's in the middle
+// (panel.css, .loop-layer-1 to 4), and a color to each side of it.
+var LoopTints = [looper.LayersMost]GridTint{
+	loopTint("#00a8b8", "#26ff74", "#a8ff5a"),
+	loopTint("#ff2f55", "#ff8a26", "#ffe066"),
+	loopTint("#5b3dff", "#4a9bff", "#5af5ff"),
+	loopTint("#9a3dff", "#ff5fd0", "#ffb98a"),
+}
+
+func loopTint(base, mid, top string) GridTint {
+	return GridTint{Colors: 3, Base: colorspace.ParseHex(base), Mid: colorspace.ParseHex(mid), Top: colorspace.ParseHex(top)}
 }
 
 // LoopLayer is the layer cell i of n shows, cols across, or ok false where
@@ -40,10 +71,10 @@ func (s GridSweep) LoopLayer(i, n, cols int) (layer int, ok bool) {
 	return 0, false
 }
 
-// Tint is the one color cell i of n is drawn in, or nil for the panel's
+// Tint is the colors cell i of n is drawn in, or nil for the panel's
 // coloring: a layer's own, or while overlay has the cells over one another,
 // one for each after the first. A sweep of the coloring keeps its colors.
-func (s GridSweep) Tint(i, n, cols int, overlay bool) *[3]float32 {
+func (s GridSweep) Tint(i, n, cols int, overlay bool) *GridTint {
 	if SweepColors(s.Across) || SweepColors(s.Down) {
 		return nil
 	}
@@ -53,5 +84,5 @@ func (s GridSweep) Tint(i, n, cols int, overlay bool) *[3]float32 {
 	if !overlay || i <= 0 || i > len(GridOverlayTints) {
 		return nil
 	}
-	return &GridOverlayTints[i-1]
+	return &GridTint{Colors: 1, Base: GridOverlayTints[i-1]}
 }

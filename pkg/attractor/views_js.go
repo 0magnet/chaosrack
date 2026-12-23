@@ -243,9 +243,9 @@ func differsBy(mode, id string) bool {
 var (
 	// viewPass is the cell drawViewPasses is drawing, or -1 outside it.
 	viewPass = -1
-	// passTint is the one color the cell being drawn is drawn in, or nil
+	// passTint is the colors the cell being drawn is drawn in, or nil
 	// for its own coloring (setTraceUniforms).
-	passTint *[3]float32
+	passTint *GridTint
 )
 
 // viewGrid is the grid of views of one model and the parameter sweep across
