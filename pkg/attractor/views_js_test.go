@@ -355,7 +355,14 @@ func TestSweepTablesLineUpForEveryMode(t *testing.T) {
 		// The colorings after the parameters, then a flow's start, then the
 		// numeric color settings: a permalink holds a position, so they must
 		// not move.
-		end := len(grid.sweepIDs) - len(GridColorParams)
+		all := len(grid.sweepIDs)
+		if LoopSweepable(mode) {
+			all-- // the Looper's layers come after everything a link of before could hold
+			if grid.sweepIDs[all] != SweepLoop {
+				t.Errorf("%s: the last target is %q, want %q", mode, grid.sweepIDs[all], SweepLoop)
+			}
+		}
+		end := all - len(GridColorParams)
 		for i, p := range GridColorParams {
 			if grid.sweepIDs[end+i] != p.ID {
 				t.Errorf("%s: target %d is %q, want %q", mode, end+i, grid.sweepIDs[end+i], p.ID)

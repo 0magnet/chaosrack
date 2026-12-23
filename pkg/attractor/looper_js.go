@@ -27,7 +27,6 @@ const (
 	loopHiddenAhead = 1.5
 	// loopSourcesMost is the oscillators of all the layers together.
 	loopSourcesMost = 240
-	loopGlide       = 0.01 // a level's or a mute's, in seconds
 )
 
 // loopVoices is what plays one layer.
@@ -123,8 +122,9 @@ func (v *loopVoices) gain() float64 {
 // gainSet has the layer heard at its level.
 func (v *loopVoices) gainSet() {
 	if v.out.Truthy() {
-		v.out.Get("gain").Call("setTargetAtTime", v.gain(), v.out.Get("context").Get("currentTime"), loopGlide)
+		gainSet(v.out, v.gain())
 	}
+
 }
 
 // voiceSet gives the layer's notes from now on the sound voice.
@@ -132,7 +132,7 @@ func (v *loopVoices) voiceSet(voice string) {
 	v.voice = voice
 	p, level := keysynth.ParamsOfVoice(voice)
 	v.sound = p
-	v.pool.master.Get("gain").Set("value", level*keysHeadroom)
+	gainSet(v.pool.master, level*keysHeadroom)
 	v.pool.retune()
 	v.room.update()
 	v.sway.update()
