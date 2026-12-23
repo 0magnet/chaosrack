@@ -45,7 +45,9 @@ const texFragShaderSrc = `#version 300 es
 	void main(void) {
 		// uOffset scrolls the time axis so the newest column sits at the
 		// right edge (u=1); wrap keeps the ring-buffer texture seamless.
-		float u = mod(vUV.x + uOffset, 1.0);
+		// The right edge itself is not wrapped: it is the end of a palette.
+		float u = vUV.x + uOffset;
+		if (u < 0.0 || u > 1.0) u = mod(u, 1.0);
 		vec4 c = texture(uSampler, vec2(u, vUV.y));
 		// A pixel spanning several columns of a scrolling texture is their
 		// average, or the columns it lands on change as they scroll by.
