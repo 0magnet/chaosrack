@@ -81,6 +81,7 @@ func OnAs(el js.Value, name, key string, fn func(this js.Value, args []js.Value)
 	if !el.Truthy() {
 		return
 	}
+	handlesSpread()
 	id := elementNumber(el)
 	record(el, id)
 	evs := onHandlers[id]

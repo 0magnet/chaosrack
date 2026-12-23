@@ -515,6 +515,7 @@ func buildParamPanel(mode string) {
 // deferring precisely so that this function's own quantizes are collected
 // instead of paid for one at a time.
 func buildParamPanelNow(mode string) {
+	owed.paramPanel = false // what was asked for up to here, this build answers
 	// The sweep is over THIS model's parameters; a mode change makes the
 	// dial's list wrong before anything else in the panel is rebuilt.
 	syncSweepDialMode(mode)

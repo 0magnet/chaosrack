@@ -49,24 +49,30 @@ func Run() {
 	shaderModelRegister()
 	ruttModelRegister()
 	setupAudioRack()
-	mountPanel()
-
-	dom.Init() // refresh the handles; the host's document may have changed
-	bootMark("fonts")
-	injectFonts() // embedded @font-face rules for the panel / LED / header fonts
-	cacheElementRefs()
-	bootMark("knobs-start")
-	buildPanelKnobs()
-	mountPanelToggle()
-	wireStyleKnobs()
-	bootMark("knobs-done")
 	// From here to the permalink, every handler that would re-quantize the
 	// rack or rebuild the panel asks once and is answered once, at the end:
 	// each quantize writes the rack and reads it back, which is a full layout
 	// of the page, and the boot asked for sixteen of them in a row. With no
 	// mode, because the hash has not been read yet: the flush uses the one
 	// the boot ends on.
-	owed.withDeferredLayout("", wireControlsAndRestoreLink)
+	//
+	// The panel is not laid out until it is built (panel.css): a size read of
+	// anything on the page would lay out all of the panel there is so far.
+	owed.withDeferredLayout("", func() {
+		dom.Doc.Get("documentElement").Get("classList").Call("add", "panel-building")
+		mountPanel()
+		dom.Init() // refresh the handles; the host's document may have changed
+		bootMark("fonts")
+		injectFonts() // the panel / LED / header fonts
+		cacheElementRefs()
+		bootMark("knobs-start")
+		buildPanelKnobs()
+		mountPanelToggle()
+		wireStyleKnobs()
+		bootMark("knobs-done")
+		wireControlsAndRestoreLink()
+		dom.Doc.Get("documentElement").Get("classList").Call("remove", "panel-building")
+	})
 	done := make(chan struct{})
 	renderFrame = dom.FuncOf(renderLoop)
 	js.Global().Call("requestAnimationFrame", renderFrame)
@@ -85,6 +91,7 @@ func Run() {
 	if f := js.Global().Get("__crBootDone"); f.Type() == js.TypeFunction {
 		f.Invoke()
 	}
+	close(pageBuilt)
 	<-done
 }
 
@@ -1450,8 +1457,17 @@ func buildRackAndRestore() {
 		// Twice: the first pass measures modules that the pass before it has
 		// just re-parented into their bays, and a module measured in the
 		// wrong opening is measured against the wrong available width.
+		// Neither is needed when the boot's own pass, in the panel's fonts,
+		// left the rack as it still is, nor the second when the first moved
+		// nothing.
+		was := lastRack.sig
+		if quantizedInFonts && fastDOM().Call("rackSig").String() == was {
+			return
+		}
 		quantizeModuleWidths()
-		quantizeModuleWidths()
+		if lastRack.sig != was {
+			quantizeModuleWidths()
+		}
 	})
 	wireScreenPower() // the scope's intensity and the Monitor switches: a screen you are not watching costs nothing
 	wireModuleDrag()

@@ -1,3 +1,5 @@
+/* While the boot builds the panel (Run). */
+html.panel-building #panel-shell{display:none;}
 
 /* ═══ 1. Tokens and stacking ═══════════════════════════════════════════════ */
 /* ---- z-index scale: the single source of truth for stacking order. ----

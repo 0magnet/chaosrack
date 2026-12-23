@@ -241,7 +241,12 @@ func wireModuleDrag() { ensureRack() }
 // slots by it. The panel's own --kscale still drives the CSS; this is the same
 // number told to the thing that does the arithmetic.
 func rackSetScale(v float64) {
+	fresh := len(unitRacks) == 0
 	if ensureRack() == nil {
+		return
+	}
+	if fresh && owed.deferred {
+		owed.quantize = true // made at layout.scale, so only the widths are owed
 		return
 	}
 	// Every panel is re-milled at a new interface size, so the widths
@@ -289,10 +294,10 @@ func quantizeModuleWidthsSoon() {
 // have actually been applied.
 //
 // The widths are measured from the content, and the content is mostly TEXT, so
-// the measurement is only as good as the font it was taken in. injectFonts adds
-// the @font-face rules at startup and the browser applies them asynchronously —
-// base64 in the rule rather than a network fetch does not change that — so the
-// first quantize can easily run against the fallback font and come out with a
+// the measurement is only as good as the font it was taken in. injectFonts
+// makes the faces from their bytes, which Chromium has ready at once and
+// another browser may load in its own time, so the
+// first quantize can run against the fallback font and come out with a
 // module one slot too narrow. Nothing re-measured afterwards, so it stayed
 // narrow for the session: the Colors module came up at half its width, and
 // undocking and redocking the panel fixed it because docking re-quantizes.

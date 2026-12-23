@@ -49,7 +49,11 @@ const (
 func init() {
 	web.RegisterWidget(overlaySceneWidget, func(el js.Value) func() {
 		u := rackOverlay().Call("scene", el)
-		return func() { u.Invoke() }
+		phos.updateCRTOverlay() // it lies next to the canvas, wherever that goes
+		return func() {
+			u.Invoke()
+			phos.updateCRTOverlay()
+		}
 	})
 	web.RegisterWidget(overlayPanelWidget, func(el js.Value) func() {
 		u := rackOverlay().Call("panel", el)

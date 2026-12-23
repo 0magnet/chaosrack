@@ -173,6 +173,11 @@ func instrumentProgram(running bool) {
 	presentRack()
 }
 
+// pageBuilt is closed when the page is up. The instrument's program waits for
+// it: started in the middle of the boot it measured and drew a half built
+// rack, and made the browser lay it out each time.
+var pageBuilt = make(chan struct{})
+
 // mountInstrument puts the instrument's terminal at the bottom of the page and
 // starts `chaosrack tui` in it; zero where the page has no panel to run.
 func mountInstrument() js.Value {

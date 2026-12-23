@@ -69,6 +69,7 @@ func instrumentCommand(ctx context.Context, args []string) (int, bool) {
 	if len(args) == 0 || Command == nil {
 		return 0, false
 	}
+	<-pageBuilt
 	switch args[0] {
 	case "chaosrack":
 		return Command(context.WithValue(ctx, ownsKey{}, true), args), true
