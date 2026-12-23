@@ -229,9 +229,9 @@ var rackPortraits = map[string]rackPortrait{
 	"xy": {link: "lw=2&p.gain=1.5", sound: figureSound, warm: 1, seconds: 8, still: 3},
 	// Analyzers.
 	"rta":  {sound: bandSound, warm: 2, seconds: 6, still: 3.1, aspect: 1.6, whole: true, loopPx: 360},
-	"xfer": {sound: roomSound, warm: 3, seconds: 5, still: 4, aspect: 1.6, whole: true, loopPx: 360},
+	"xfer": {link: "lw=2&p.xf-avg=4&p.xf-range=18&p.xf-coh=2", sound: roomSound, warm: 3, seconds: roomSeconds, still: 4, aspect: 1.6, whole: true, loopPx: 360},
 	"harmony": {
-		link: played("z=28&rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		link: played("z=40&rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, aspect: 1.6, loopPx: 360,
 		whole: true, caption: chordNames(songChords),
 	},
 	"songsphere": {
@@ -421,7 +421,7 @@ var fullFrame = map[string]bool{
 // flowLinks are the flows whose loops drifted off or stayed small in the
 // figure renderer's frame, and those whose still needs a pose of its own.
 var flowLinks = map[string]string{
-	"moorespiegel": "lw=2&gs=0&gc=4&rot=20,-60,40",
+	"moorespiegel": "lw=2&gs=0&gc=4&rot=-90,50,90",
 	"chua":         "lw=2&gs=0&gc=4&rot=90,0,0", "arneodo": "lw=2&gs=0&gc=4&rot=20,0,0",
 	"finance": "z=-30&lw=2&gs=1&gc=4&rot=20,0,0", "bouali": "z=-55&lw=2&gs=1&gc=4&rot=20,0,0",
 	"wangsun": "z=-30&lw=2&gs=0&gc=4&rot=90,0,0",
@@ -448,6 +448,8 @@ func rackPortraitOf(key string) (rackPortrait, bool) {
 
 // roomSound is noise on the left and on the right the same noise as a wall
 // sends it back, later and quieter, the wall coming closer and going again.
+// The echo is nearly as loud as the sound, so that the notches it cuts are deep
+// and are seen to move.
 func roomSound() func(t float64) (l, r float64) {
 	white := noise()
 	past := make([]float64, 512)
@@ -455,12 +457,15 @@ func roomSound() func(t float64) (l, r float64) {
 	return func(t float64) (l, r float64) {
 		n := 0.3 * white()
 		past[i%512] = n
-		far := int(swing(30, 130, math.Mod(t+5, 5)/5))
-		d, e := past[(i+512-24)%512], past[(i+512-24-far)%512]
+		far := int(swing(8, 120, math.Mod(t+roomSeconds, roomSeconds)/roomSeconds))
+		d, e := past[(i+512-6)%512], past[(i+512-6-far)%512]
 		i++
-		return n, 0.6*d + 0.4*e
+		return n, 0.55*d + 0.45*e
 	}
 }
+
+// roomSeconds is how long the wall takes to come and go.
+const roomSeconds = 7
 
 // pagePictures are the models whose picture is one of the page, which the
 // portraits leave as it is, and why.

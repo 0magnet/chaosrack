@@ -885,7 +885,7 @@ dz/dt = 1 − xy
 
 | Moore-Spiegel | animated |
 | --- | --- |
-| [![Moore-Spiegel](docs/img/model/moorespiegel.jpg)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=20,-60,40) | [![Moore-Spiegel, animated](https://chaosrack.magnetosphere.net/docs/img/model/moorespiegel.gif)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=20,-60,40) |
+| [![Moore-Spiegel](docs/img/model/moorespiegel.jpg)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=-90,50,90) | [![Moore-Spiegel, animated](https://chaosrack.magnetosphere.net/docs/img/model/moorespiegel.gif)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=-90,50,90) |
 
 Moore–Spiegel Attractor — Moore and Spiegel's 1966 model of a parcel of gas in a star's atmosphere, rising and sinking through convection while it radiates heat away; T and R set the thermal and the buoyant forces.
 
@@ -2441,7 +2441,7 @@ SRC picks the channel.
 
 | Transfer Function | animated |
 | --- | --- |
-| [![Transfer Function](docs/img/model/xfer.jpg)](https://chaosrack.magnetosphere.net/#xfer) | [![Transfer Function, animated](https://chaosrack.magnetosphere.net/docs/img/model/xfer.gif)](https://chaosrack.magnetosphere.net/#xfer) |
+| [![Transfer Function](docs/img/model/xfer.jpg)](https://chaosrack.magnetosphere.net/#xfer&lw=2&p.xf-avg=4&p.xf-range=18&p.xf-coh=2) | [![Transfer Function, animated](https://chaosrack.magnetosphere.net/docs/img/model/xfer.gif)](https://chaosrack.magnetosphere.net/#xfer&lw=2&p.xf-avg=4&p.xf-range=18&p.xf-coh=2) |
 
 The pictures are of a test sound. The page shows whatever it hears.
 
