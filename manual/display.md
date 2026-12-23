@@ -291,7 +291,7 @@ Persist value — type or scroll, in seconds
 ### Persist
 
 <!-- key: persist-fade -->
-Persist — how many seconds a kept line lasts, 1 to 60.
+Persist — how many seconds a kept line lasts, 1 to 60. It needs M on.
 The kept lines are held in a ring of 524288 vertices on the GPU; a long time on a fast model keeps fewer lines a frame so the ring always covers it.
 
 <!-- key: rst-fade -->
