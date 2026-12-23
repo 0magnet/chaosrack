@@ -613,3 +613,36 @@ func (q *Embedding) draw(n, smooth int, dst []float32) int {
 	}
 	return nv
 }
+
+// TrailSeconds is how much of the sound Trail draws, at most.
+const TrailSeconds = windowMax
+
+// Trail is the figure as it stands, over the last TrailSeconds however few
+// turns are drawn: a point a sample, oldest first, as turned as on the screen.
+// View and Round are left out of it: the perspective adds tones that are not
+// in the sound, and the rounding takes higher notes away. Nothing while no
+// signal sounds.
+func (q *Embedding) Trail() [][3]float64 {
+	sounding := false
+	for _, s := range q.sounds {
+		sounding = sounding || s
+	}
+	if !sounding {
+		return nil
+	}
+	sr := float64(max(q.SampleRate, 8000))
+	n := int(TrailSeconds * sr)
+	rounded, loss := q.Round, q.loss
+	defer func() { q.Round, q.loss = rounded, loss }()
+	q.Round = 0
+	for c := range q.loss {
+		q.loss[c] = 1
+	}
+	q.round(min(n+int((stepBackMax+4.0/80)*sr)+2, ringSize))
+	q.sample(n, 1)
+	out := make([][3]float64, n)
+	for i, p := range q.points {
+		out[i] = [3]float64{p[0] * Size, p[1] * Size, p[2] * Size}
+	}
+	return out
+}
