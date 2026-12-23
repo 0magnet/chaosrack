@@ -35,7 +35,7 @@ func TestBootSteps(t *testing.T) {
 	if m == nil {
 		t.Fatal("assets/bootpreview.js has no STEPS")
 	}
-	if steps, _ := strconv.Atoi(string(m[1])); steps != marks {
-		t.Errorf("assets/bootpreview.js counts %d steps, the program marks %d", steps, marks)
+	if steps := string(m[1]); steps != strconv.Itoa(marks) {
+		t.Errorf("assets/bootpreview.js counts %s steps, the program marks %d", steps, marks)
 	}
 }

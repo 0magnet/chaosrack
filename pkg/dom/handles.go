@@ -17,13 +17,14 @@ import "unsafe"
 func handlesSpread() {
 	const spanSize = 8 << 10
 	block := new([16]byte) // the size class of the values' own blocks
-	first := uintptr(unsafe.Pointer(block)) / spanSize
+	first := uintptr(unsafe.Pointer(block)) / spanSize //nolint:gosec // its address, only compared
 	for range spanSize / 16 {
 		handlesRest = block
-		if block = new([16]byte); uintptr(unsafe.Pointer(block))/spanSize != first {
+		if block = new([16]byte); uintptr(unsafe.Pointer(block))/spanSize != first { //nolint:gosec // as above
 			break
 		}
 	}
 }
 
-var handlesRest *[16]byte
+// handlesRest is written so that the blocks are really allocated.
+var handlesRest *[16]byte //nolint:unused // only ever written
