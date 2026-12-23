@@ -331,6 +331,9 @@ func (s *sound) heard() bool {
 	if s.listening() && s.pinned(srcFX) {
 		return true
 	}
+	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {
+		return true
+	}
 	if s.player.playing() || len(s.drums.hits) > 0 && s.drums.p.Level > 0 && s.pinned(srcDR) {
 		return true
 	}
@@ -471,6 +474,7 @@ func (s *sound) render(left, right []float32) {
 	}
 	dealing := keysOn && s.keys.spread.on
 	s.rack.dealing, s.mod.dealing = dealing, dealing
+	s.drumFlow(n)
 	drumsOn := len(s.drums.hits) > 0
 	if drumsOn {
 		s.dr = grown(s.dr, n)

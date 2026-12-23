@@ -60,6 +60,13 @@ Tune — the drums of its group higher or lower, in semitones (−12 to +12): KI
 <!-- key: drm-dec -->
 Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
 
+### Flow
+
+<!-- key: drm-flow -->
+Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off.
+A point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat.
+It plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.
+
 ### Pads
 
 <!-- key: drm-pads -->

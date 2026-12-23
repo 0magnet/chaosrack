@@ -17,6 +17,8 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/drumkit"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/flowdrum"
 )
 
 // drumKit is the bay's sound and its pads.
@@ -27,6 +29,39 @@ type drumKit struct {
 	bufs   map[int]js.Value // each note's hit, rendered at the context's rate
 	pads   map[int]js.Value // note → its pad
 	open   []drumSounding   // the hits a choke may cut, while they sound
+	flow   flowdrum.Drummer // plays them from the model
+	flowTo float64          // the audio time it has played up to
+}
+
+// drumFlowAhead is how far ahead of the sound the flow's hits are scheduled,
+// past a slow frame's length.
+const drumFlowAhead = 0.08
+
+// flowTick plays the flow on the screen on the Drums, up to drumFlowAhead from
+// now. It reads the equations and not the sound, so it cannot drive itself.
+func (d *drumKit) flowTick() {
+	if !d.flow.On() {
+		return
+	}
+	sys, ok := dynamics.FlowFor4(run.selectedMode)
+	if !ok || run.stopped || run.paused {
+		d.flow.Rest()
+		return
+	}
+	ctx := d.ensureGraph()
+	if !ctx.Truthy() || ctx.Get("state").String() != "running" {
+		return
+	}
+	now := ctx.Get("currentTime").Float()
+	from := max(d.flowTo, now)
+	to := now + drumFlowAhead
+	if to <= from {
+		return
+	}
+	d.flowTo = to
+	for _, h := range d.flow.Play(run.selectedMode, sys, to-from) {
+		d.strike(h.Note, h.Velocity, from+h.At)
+	}
 }
 
 // drumSounding is a hit that may be choked: its source, its gain and when
@@ -164,11 +199,15 @@ func drumKnobs() []synthKnob {
 			synthKnob{id: drumkit.DecayID(g), label: n[:1] + "dec", min: drumkit.DecMin, max: drumkit.DecMax, step: drumkit.DecStep, def: 1,
 				key: "dd" + n[:1], help: doc("drm-dec")})
 	}
-	return out
+	return append(out, synthKnob{id: drumkit.FlowID, label: "flow", min: 0, max: flowdrum.RateMax, step: 10, def: 0, key: "df", help: doc(drumkit.FlowID)})
 }
 
 // drumKnobCell is one of the bay's knobs.
 func drumKnobCell(row js.Value, k synthKnob) {
+	if k.id == drumkit.FlowID {
+		drumKnobCellApply(row, k, func(v float64) { drums.flow.Rate = v })
+		return
+	}
 	f := drums.p.Field(k.id)
 	if k.id == drumkit.LevelID {
 		drumKnobCellApply(row, k, func(v float64) {

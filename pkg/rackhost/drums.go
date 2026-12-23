@@ -2,10 +2,13 @@ package rackhost
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/drumkit"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/flowdrum"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -41,6 +44,7 @@ type drumBank struct {
 	cache map[int][]float32 // each note's hit as the knobs are set
 	hits  []drumHit
 	edits int // counts the hits, for the picture
+	flow  flowdrum.Drummer
 }
 
 func newDrumBank() drumBank {
@@ -76,6 +80,25 @@ func (d *drumBank) hit(note, vel, wait int) bool {
 	d.hits = append(d.hits, drumHit{note: note, buf: buf, gain: drumkit.VelocityGain(vel), wait: wait, cut: -1})
 	d.edits++
 	return true
+}
+
+// drumFlow has the model's flow, if it is one, strike the Drums in the next n
+// samples. Called with the sound's lock held.
+func (s *sound) drumFlow(n int) {
+	d := &s.drums
+	if !d.flow.On() {
+		return
+	}
+	s.model.params.Use(func() {
+		sys, ok := dynamics.FlowFor4(s.model.want)
+		if !ok {
+			d.flow.Rest()
+			return
+		}
+		for _, h := range d.flow.Play(s.model.want, sys, float64(n)/sampleRate) {
+			d.hit(h.Note, h.Velocity, int(math.Round(h.At*sampleRate)))
+		}
+	})
 }
 
 // retune is a knob turned: every hit is rendered again when next struck.
@@ -130,6 +153,10 @@ func isDrumControl(id string) bool { return strings.HasPrefix(id, "drm-") }
 // sound's lock held.
 func (r *Rack) drumSet(id string) {
 	d := &r.sound.drums
+	if id == drumkit.FlowID {
+		d.flow.Rate = r.number(id)
+		return
+	}
 	f := d.p.Field(id)
 	if f == nil {
 		return

@@ -612,6 +612,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	genEnvTick()   // Envelope module shaper (no-op unless the gen audio runs)
 	tm.tick()      // Tonematrix sequencer clock (no-op unless the module runs)
 	keys.arpTick() // the arpeggiator, on the Tonematrix's clock
+	drums.flowTick()
 	tpanel.budget.Meters += metersMark.ms()
 
 	// The rack scope is its own instrument on its own canvas: it draws

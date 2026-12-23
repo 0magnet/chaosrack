@@ -203,6 +203,10 @@ func (p *Params) Field(id string) *float64 {
 // LevelID is the level knob's id; the other knobs are TuneID and DecayID.
 const LevelID = "drm-lvl"
 
+// FlowID is the knob for how many hits a minute the model's flow plays on the
+// Drums (pkg/flowdrum), 0 for none.
+const FlowID = "drm-flow"
+
 // TuneID is group g's TUNE knob.
 func TuneID(g Group) string { return "drm-" + GroupNames[g] + "-tune" }
 
