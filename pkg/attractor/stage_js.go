@@ -32,9 +32,10 @@ var panelCtx js.Value
 func measureStage() {
 	x0, y0, x1, y1 := 0.0, 0.0, 1.0, 1.0
 	if left, top, right, bottom, ok := panelCover(); ok {
-		const edge, across = 0.02, 0.9
+		// A phone has the row of keys a terminal lacks there under the panel.
+		const edge, keyRow, across = 0.02, 0.1, 0.9
 		switch {
-		case right-left >= across && bottom >= 1-edge && top > 0:
+		case right-left >= across && bottom >= 1-keyRow && top > edge:
 			y1 = top // along the bottom
 		case right-left >= across && top <= edge && bottom < 1:
 			y0 = bottom // along the top
@@ -87,18 +88,21 @@ func panelCover() (left, top, right, bottom float64, ok bool) {
 		} else {
 			el = panelCtx.Index(i)
 		}
-		r := el.Call("getBoundingClientRect")
+		// The box it is seen through: a phone's rack is laid out in a panel of
+		// no height, and moved and scaled in that box.
+		seen := scrollBox(el)
+		r := seen.Call("getBoundingClientRect")
 		if r.Get("right").Float() <= 0 || r.Get("left").Float() >= w || r.Get("width").Float() == 0 || r.Get("height").Float() == 0 {
 			continue
 		}
 		l, t, rt, b := w, h, 0.0, 0.0
-		for e := scrollBox(el); e.Truthy() && !e.Equal(dom.Body); e = e.Get("parentElement") {
+		for e := seen; e.Truthy() && !e.Equal(dom.Body); e = e.Get("parentElement") {
 			// Clipped to the window first: the panel's own box is as tall as
 			// everything it scrolls.
 			r := e.Call("getBoundingClientRect")
 			cl, ct := max(r.Get("left").Float(), 0), max(r.Get("top").Float(), 0)
 			cr, cb := min(r.Get("right").Float(), w), min(r.Get("bottom").Float(), h)
-			if cr-cl >= 0.95*w && cb-ct >= 0.95*h {
+			if cr-cl >= 0.9*w && cb-ct >= 0.9*h {
 				break
 			}
 			l, t = min(l, cl), min(t, ct)
