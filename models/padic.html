@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Tree — audio, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are. On the ordinary line 0 and 1 are neighbors and 64 is a long way off.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/padic.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Number Tree — audio, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are. On the ordinary line 0 and 1 are neighbors and 64 is a long way off.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/padic.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/padic.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Number Tree — audio, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are. On the ordinary line 0 and 1 are neighbors and 64 is a long way off.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/padic.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Number Tree — audio, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/padic.html",
+"description":"Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are. On the ordinary line 0 and 1 are neighbors and 64 is a long way off.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/padic.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Number Tree</h1>
+<div class="class">audio · <code>#padic</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#padic&amp;p.padic-move=0.7&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A"><img src="../docs/img/model/padic.jpg" alt="Number Tree drawn by chaosrack" loading="lazy"></a><figcaption>Number Tree</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#padic&amp;p.padic-move=0.7&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A"><img src="../docs/img/model/padic.gif" alt="Number Tree, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/padic-params.jpg" alt="The parameter knobs for Number Tree" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are.
+On the ordinary line 0 and 1 are neighbors and 64 is a long way off. The other way counts how many times a prime divides the difference: 64 is 2 six times over, so with PRIME at 2 it is one of the closest numbers to 0, and 1 is as far away as can be.
+Measured so, the numbers are the leaves of a tree. Each fork goes by the remainder on dividing by the prime, and two numbers part at the fork where their remainders first differ. The fewer branches between them, the closer they are.</p>
+<p>SLIDE goes from the line to the tree. On the line each number stands as high as the prime divides it often. MOVE slides it to and fro by itself.
+The biggest beads are the numbers closest to 0, and the ones with names are 0, 1 and the powers of the prime.</p>
+<p>Notes light numbers. A note&#39;s number is the harmonic it is of a very low C, to the nearest whole one: middle C is 16, D 18, E 20, F 21, G 24, A 27 and B 30.
+An octave up doubles the number, so with PRIME at 2 playing the same note higher and higher climbs one fork nearer to 0 each time. A fifth up is a factor of 3, so at 3 it is C, G, D, A that climb. At 5 it is major thirds: C, E, G sharp.
+A number past the last leaf lights the twig it would grow from.</p>
+<p>What is proved: all of it, and long ago. These are the p-adic numbers of Kurt Hensel, 1897, and any textbook has them (F. Q. Gouvêa, p-adic Numbers: An Introduction, chapters 2 and 3). They are here because the arithmetic tensor geometry papers of December 2026 measure the same thing in both ways at once.
+What is only our picture: where the branches are drawn, and the numbers given to the notes.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#padic">Open Number Tree in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="shader.html">Shader</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="bands.html">Rubber Bands</a> →</span>
+</div>
+</div>
+</body>
+</html>

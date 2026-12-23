@@ -56,6 +56,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [Scope](#scope)
   - [Embeddings](#embeddings)
   - [Audio](#audio)
+  - [Math](#math)
   - [Video](#video)
 - [Controls and measurement](#controls-and-measurement)
 - [Remote access](#remote-access)
@@ -2594,6 +2595,92 @@ It needs WebGL 2, or GL ES 3 in the Gio window; the CPU picture shows a message 
 docs/shaders.md has the format, the uniforms and what the importers take in.
 
 `#shader` · audio
+
+### Math
+
+[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances)
+
+#### Number Tree
+
+[![Number Tree parameters](docs/img/model/padic-params.jpg)](https://chaosrack.magnetosphere.net/#padic)
+
+| Number Tree | animated |
+| --- | --- |
+| [![Number Tree](docs/img/model/padic.jpg)](https://chaosrack.magnetosphere.net/#padic&p.padic-move=0.7&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) | [![Number Tree, animated](https://chaosrack.magnetosphere.net/docs/img/model/padic.gif)](https://chaosrack.magnetosphere.net/#padic&p.padic-move=0.7&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Number Tree — the whole numbers from 0 up, sliding between two ways of saying how far apart they are.
+On the ordinary line 0 and 1 are neighbors and 64 is a long way off. The other way counts how many times a prime divides the difference: 64 is 2 six times over, so with PRIME at 2 it is one of the closest numbers to 0, and 1 is as far away as can be.
+Measured so, the numbers are the leaves of a tree. Each fork goes by the remainder on dividing by the prime, and two numbers part at the fork where their remainders first differ. The fewer branches between them, the closer they are.
+
+SLIDE goes from the line to the tree. On the line each number stands as high as the prime divides it often. MOVE slides it to and fro by itself.
+The biggest beads are the numbers closest to 0, and the ones with names are 0, 1 and the powers of the prime.
+
+Notes light numbers. A note's number is the harmonic it is of a very low C, to the nearest whole one: middle C is 16, D 18, E 20, F 21, G 24, A 27 and B 30.
+An octave up doubles the number, so with PRIME at 2 playing the same note higher and higher climbs one fork nearer to 0 each time. A fifth up is a factor of 3, so at 3 it is C, G, D, A that climb. At 5 it is major thirds: C, E, G sharp.
+A number past the last leaf lights the twig it would grow from.
+
+What is proved: all of it, and long ago. These are the p-adic numbers of Kurt Hensel, 1897, and any textbook has them (F. Q. Gouvêa, p-adic Numbers: An Introduction, chapters 2 and 3). They are here because the arithmetic tensor geometry papers of December 2026 measure the same thing in both ways at once.
+What is only our picture: where the branches are drawn, and the numbers given to the notes.
+
+`#padic` · audio
+
+#### Rubber Bands
+
+[![Rubber Bands parameters](docs/img/model/bands-params.jpg)](https://chaosrack.magnetosphere.net/#bands)
+
+| Rubber Bands | animated |
+| --- | --- |
+| [![Rubber Bands](docs/img/model/bands.jpg)](https://chaosrack.magnetosphere.net/#bands&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Rubber Bands, animated](https://chaosrack.magnetosphere.net/docs/img/model/bands.gif)](https://chaosrack.magnetosphere.net/#bands&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Rubber Bands — what it costs for several places to share one piece of information, as the length of a rubber band.
+Each band goes round the dots that share something. In the plane its cost is half its length when it is pulled tight round the dots' middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS). Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.
+
+On the page, drag the dots. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
+A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew's spiral of fifths, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.
+
+In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance. It is the sum over the shape's edges of each one's length times the turn between its two faces, as a part of a full turn. Four dots a unit apart pay 1.82. This is the paper's own definition, which holds in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.
+
+What is claimed: that no way of combining and passing on shared information, of the kind the paper allows, gets it cheaper. It is Theorem 1.1 of "Euclidean geometry in the asymptotic spectrum of tensors" (OpenAI, 24 November 2026), and "Arithmetic tensor geometry" (OpenAI, December 2026) builds on it.
+On 22 December 2026 neither had been refereed. Parts had been checked in the proof checker Lean, which does not by itself show that the statements checked are the ones the papers make.
+What is certain: the arithmetic of the costs shown. What is only our picture: the drifting dots, who shares with whom, and the notes as places.
+
+Sources: https://github.com/openai/math (preprints), and on the mean width R. Schneider and W. Weil, Stochastic and Integral Geometry. The spiral is from E. Chew, Towards a Mathematical Model of Tonality, MIT, 2000.
+
+`#bands` · audio
+
+#### Unit Distances
+
+[![Unit Distances parameters](docs/img/model/unitdist-params.jpg)](https://chaosrack.magnetosphere.net/#unitdist)
+
+| Unit Distances | animated |
+| --- | --- |
+| [![Unit Distances](docs/img/model/unitdist.jpg)](https://chaosrack.magnetosphere.net/#unitdist&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) | [![Unit Distances, animated](https://chaosrack.magnetosphere.net/docs/img/model/unitdist.gif)](https://chaosrack.magnetosphere.net/#unitdist&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are.
+How many can n dots in the plane have? Paul Erdős asked in 1946. He believed that a grid, with the step well chosen, can hardly be beaten.
+
+SET chooses the dots. The square and the triangular grid are the classics: turn STEP and see how a longer step such as 5 or √65 joins more pairs, since it fits the grid in more directions.
+The added triangles take one triangle, put a turned copy of it at each corner, and so on: 9 dots have 18 pairs, the most that 9 can have, and 27 have 81, the most anyone knows of.
+The number field is a set of the new kind, at the smallest size there is after the square grid.
+In 3-D the four are cubes, closely stacked balls, an icosahedron's version of the number field, and added tetrahedra.
+
+Rings of light go out from the middle, by SWEEP. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
+Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.
+
+What is proved: in May 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 + δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one.
+What this picture does not show: those sets. The recipe takes the whole numbers of a number field that are small in all of its views at once, and lays one view on the plane. It beats the grids only as the field's degree grows without end. In the checked proof's worked example δ is about 6 divided by 1 followed by 38 zeros, and its bound on the number of dots has some 6 billion billion digits for each degree. Nobody can draw that.
+The square grid is the recipe at degree 1, and the set here is degree 2, the field of i and √3. At this size it is no better than the triangular grid, as the counts show: 1200 pairs of 277 dots against 1296 of 271.
+The 3-D sets are our own choice. The proof is about the plane, and its authors see serious obstacles in space.
+
+Sources: OpenAI, Planar Point Sets with Many Unit Distances, 2026. N. Alon, T. F. Bloom, W. T. Gowers, D. Litt, W. Sawin, A. Shankar, J. Tsimerman, V. Wang and M. Matchett Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695. The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914.
+
+`#unitdist` · audio
 
 ### Video
 

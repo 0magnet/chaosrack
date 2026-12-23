@@ -150,6 +150,32 @@ var songChords = []chord{
 	{"G seventh", 54, []int{55, 59, 62, 65}},
 }
 
+// numberChords are the notes the Number Tree plays: over 2, each octave up is
+// a fork nearer to 0.
+var numberChords = []chord{
+	{"C - the number 16", 100, []int{60}},
+	{"C an octave up - 32", 100, []int{72}},
+	{"C two octaves up - 64", 100, []int{84}},
+	{"C E G - 16, 20 and 24", 64, []int{60, 64, 67}},
+}
+
+// costChords are the chords the Rubber Bands play, after a rest.
+var costChords = []chord{
+	{"seven dots, five shared secrets", 0, nil},
+	{"C G - a fifth costs 1", 80, []int{60, 67}},
+	{"C G D - two fifths", 64, []int{60, 67, 74}},
+	{"C E G - major", 64, []int{60, 64, 67}},
+	{"C C# D - a cluster", 64, []int{60, 61, 62}},
+}
+
+// wayChords are the notes the Unit Distances play, each a direction.
+var wayChords = []chord{
+	{"every direction", 0, nil},
+	{"C - one direction", 100, []int{60}},
+	{"C E G - three", 64, []int{60, 64, 67}},
+	{"C Eb Gb A - four", 54, []int{60, 63, 66, 69}},
+}
+
 // stereoNotes are what the right channel of the Stereo loop plays against
 // the left one's A.
 var stereoNotes = []chord{
@@ -214,6 +240,19 @@ var rackPortraits = map[string]rackPortrait{
 	},
 	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},
 	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
+	// Ideas from mathematics.
+	"padic": {
+		link: played("p.padic-move=0.7"+keysHeard, numberChords), warm: chordLead, seconds: 10, still: 8.3, loopPx: 360,
+		whole: true, caption: chordNames(numberChords),
+	},
+	"bands": {
+		link: played(strings.TrimPrefix(keysHeard, "&"), costChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
+		whole: true, caption: chordNames(costChords),
+	},
+	"unitdist": {
+		link: played(strings.TrimPrefix(keysHeard, "&"), wayChords), warm: chordLead, seconds: 10, still: 1.2, loopPx: 260,
+		whole: true, caption: chordNames(wayChords),
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {
