@@ -28,6 +28,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -138,13 +139,19 @@ func setViewport(r [4]int) {
 // second pass's background wipes the first pass's figure.
 func drawViewPasses(mode string) {
 	gridDriftStep()
+	gridPageFollow()
+	gridPagerSync()
 	rects := viewRects()
 	if len(rects) == 1 {
 		generateForMode(mode)
+		grid.fitFollow(mode, 0)
 		gridLabelsSync()
 		return
 	}
 	n := len(rects)
+	sheet := grid.sweepNow()
+	cols, _ := grid.shape()
+	reach := float32(0) // the largest cell's
 	// One frame of the model, however many cells show it. Linked, every
 	// cell draws the one instance, and generating it again per cell ran the
 	// model on a step per cell: sixteen cells were sixteen successive
@@ -166,6 +173,9 @@ func drawViewPasses(mode string) {
 		// already is: the first is the whole picture.
 		if replay && grid.overlay && i > 0 {
 			break
+		}
+		if sheet.Empty(i, n, cols) {
+			continue // the list of maps or sources ended before it
 		}
 		// Each pass draws ITS cell's instance. Restored below, because
 		// everything outside the passes — the readout, the panel, the
@@ -192,6 +202,9 @@ func drawViewPasses(mode string) {
 		} else {
 			style.gradientPhase = phase
 			generateForMode(mode)
+			if grid.sweepsShape(mode) {
+				reach = max(reach, figureReach())
+			}
 		}
 		restore()
 		unlink()
@@ -211,7 +224,13 @@ func drawViewPasses(mode string) {
 	if tinted {
 		restoreTraceColor()
 	}
+	grid.fitFollow(mode, reach)
 	gridLabelsSync()
+}
+
+// differsBy reports whether id is one of mode's own swept parameters.
+func differsBy(mode, id string) bool {
+	return slices.ContainsFunc(GridSweepParams[mode], func(p GridParam) bool { return p.ID == id })
 }
 
 var (
@@ -234,10 +253,8 @@ func overlayTint(i int) *[3]float32 {
 	if !grid.overlay || i <= 0 || i > len(overlayTints) {
 		return nil
 	}
-	for _, id := range []string{grid.sweepTarget(), grid.sweepTarget2()} {
-		if id == "#src" || id == "#map" {
-			return nil
-		}
+	if SweepColors(grid.sweepTarget()) || SweepColors(grid.sweepTarget2()) {
+		return nil
 	}
 	return &overlayTints[i-1]
 }
@@ -316,7 +333,19 @@ type viewGrid struct {
 	// driftRate is DRIFT, in spans a second, and driftOffset how far it has
 	// carried the sheet, at driftAt (performance.now, ms).
 	driftRate, driftOffset float32
-	driftAt                float64
+
+	// page is the page of a list sweep shown, and pagedAs what it is a page
+	// of (GridSweep.PagedAs), "" for a page just set.
+	page    int
+	pagedAs string
+
+	// fittedAs is the sweep the camera was last fitted for, on fittedMode,
+	// "" for none, and fitWas the model's own fit before it (fitFollow).
+	fittedAs, fittedMode string
+	fitWas               float32
+	// fitGrowWait is how many frames until fitGrow looks again.
+	fitGrowWait int
+	driftAt     float64
 
 	// labels shows each cell's values in its corner (GRID's L).
 	labels bool
@@ -344,6 +373,72 @@ type viewGrid struct {
 	// unlinked. Absent means unlinked, which is what Link off already meant, so
 	// an empty map is exactly today's behavior.
 	paramLinks map[string]bool
+}
+
+// sweepsShape reports whether a sweep varies one of mode's own parameters, so
+// the cells' figures are of different sizes.
+func (vi *viewGrid) sweepsShape(mode string) bool {
+	return vi.n() > 1 && !latticeDraws(mode) &&
+		(differsBy(mode, vi.sweepTarget()) || differsBy(mode, vi.sweepTarget2()))
+}
+
+// fitGrowEvery is how many frames pass between looks at whether the figure
+// has outgrown its fit.
+const fitGrowEvery = 15
+
+// fitGrowRoom is how much larger than the figure the new fit is: room to
+// grow until the next look.
+const fitGrowRoom = 1.1
+
+// fitGrow stands the camera back from a figure that has run on past its fit,
+// so a grid's cells do not cut it off. A map is followed in one view too:
+// Hopalong's orbit spreads for as long as it runs.
+func (vi *viewGrid) fitGrow(mode string) {
+	vi.fitGrowWait--
+	if vi.fitGrowWait > 0 || view.fitExtent <= 0 || latticeDraws(mode) {
+		return
+	}
+	vi.fitGrowWait = fitGrowEvery
+	switch modeInfo[mode].Class {
+	case ClassMap:
+	case ClassFlow3D, ClassFlow4D:
+		if vi.n() == 1 {
+			return
+		}
+	default:
+		return
+	}
+	if reach := figureReach(); reach > view.fitExtent {
+		view.fitTo(reach * fitGrowRoom)
+	}
+}
+
+// fitFollow keeps the one camera of a swept grid far enough off for its
+// largest cell, which reaches reach. A shape is fitted when the sweep changes
+// and again when a cell outgrows the fit; a figure drawn from the sound keeps
+// its own fit until a cell outgrows it. Unswept, the camera goes back to the
+// model's own fit.
+func (vi *viewGrid) fitFollow(mode string, reach float32) {
+	if !vi.sweepsShape(mode) {
+		if vi.fittedAs != "" && vi.fittedMode == mode && !latticeDraws(mode) {
+			if modeInfo[mode].Class == ClassGeometry {
+				vi.fitWas = figureReach() // this frame drew the knobs' own shape
+			}
+			view.fitTo(vi.fitWas)
+		}
+		vi.fittedAs = ""
+		vi.fitGrow(mode)
+		return
+	}
+	as := vi.sweepNow().PagedAs(vi.n()) + strconv.FormatBool(vi.log) + strconv.FormatBool(vi.overlay)
+	fresh := as != vi.fittedAs
+	if vi.fittedAs == "" || vi.fittedMode != mode {
+		vi.fitWas = view.fitExtent
+	}
+	vi.fittedAs, vi.fittedMode = as, mode
+	if reach > view.fitExtent*1.01 || fresh && reach > 0 && modeInfo[mode].Class == ClassGeometry {
+		view.fitTo(reach)
+	}
 }
 
 var grid = viewGrid{
@@ -441,7 +536,7 @@ func (vi *viewGrid) wireViewLinkSwitches() {
 	wireSwitch("grid-ovl", func(on bool) {
 		vi.overlay = on
 		// Overlaid, a cell is the whole canvas: refitted, as a change of
-		// grid size is (gridFitFactor).
+		// grid size is (fitDistFor).
 		view.autoFitCamera()
 	})
 	// GRID's L: each cell's values in its corner (gridpoint_js.go). LBL REC
@@ -601,18 +696,6 @@ var viewCountRing = GridCountRing
 // n is how many cells are drawn.
 func (vi *viewGrid) n() int { return GridCount(vi.countF) }
 
-// gridFitFactor is how much closer the camera has to come for a figure
-// fitted to the whole canvas to fill one cell of an n-cell grid.
-//
-// A cell is 1/cols of the canvas wide and 1/rows of it tall, and the
-// viewport maps the same NDC cube into it either way, so the figure
-// arrives shrunk by both. Magnifying by min(cols, rows) gives back
-// exactly what the TIGHTER axis lost and no more: any larger and the
-// other axis runs off the cell. At 2x1 that is 1 — the cells are still
-// full height, so nothing moves and the A/B view looks as it always has.
-// Overlaid, every cell is the whole canvas, and the factor is 1.
-func gridFitFactor(n int) int { return GridFitFactor(n, grid.overlay) }
-
 // ── the sweep: what varies across the grid ──────────────────────────────
 
 // setSweepTargets rebuilds the three lists for a mode and reports whether
@@ -694,16 +777,6 @@ func (vi *viewGrid) sweepTargetOf(f float32) string {
 	return vi.sweepIDs[clampSel(f, len(vi.sweepIDs)-1)]
 }
 
-// sweepColorSrcs is the order the color-source sweep steps through: the
-// audio-fed sources, which are the ones worth comparing. Nine of them, and
-// nine is a three by three grid.
-var sweepColorSrcs = SweepColorSources
-
-// sweepColorMaps is the order the map sweep steps through: every genuine
-// mapping, two-color first. Nine again, which is not a coincidence — the
-// colormaps were chosen to match the spectrogram's own list.
-var sweepColorMaps = SweepColorMaps
-
 // sweepCellT is where cell i of n sits on each axis as a fraction of its
 // target's range: FROM to TO, carried along by the drift (GridSweep.CellT).
 func sweepCellT(i, n int) (across, down float32) {
@@ -727,30 +800,33 @@ func applySweep(mode string, i, n int) func() {
 	if n <= 1 {
 		return func() {}
 	}
-	across, down := sweepCellT(i, n)
-	undoA := grid.applySweepAxis(mode, grid.sweepTarget(), across)
-	undoB := grid.applySweepAxis(mode, grid.sweepTarget2(), down)
+	cols, _ := grid.shapeOf(n)
+	sheet := grid.sweepNow()
+	sheet.Model = mode
+	at := sheet.Cell(i, n, cols)
+	undoA := grid.applySweepAxis(mode, at[0])
+	undoB := grid.applySweepAxis(mode, at[1])
 	return func() {
 		undoB()
 		undoA()
 	}
 }
 
-// applySweepAxis applies one axis: target id at t of its range.
-func (vi *viewGrid) applySweepAxis(mode, id string, t float32) func() {
-	if id == "" {
-		return func() {}
-	}
+// applySweepAxis applies what one axis holds in a cell.
+func (vi *viewGrid) applySweepAxis(mode string, at SweepPoint) func() {
+	id := at.ID
 	switch id {
-	case "#src":
+	case SweepNone:
+		return func() {}
+	case SweepSrc:
 		prev := style.gradientSource
-		style.gradientSource = SweepPick(sweepColorSrcs, t)
+		style.gradientSource = at.Entry
 		return func() { style.gradientSource = prev }
-	case "#map":
+	case SweepMap:
 		prev := style.gradientColors
-		style.gradientColors = SweepPick(sweepColorMaps, t)
+		style.gradientColors = at.Entry
 		return func() { style.gradientColors = prev }
-	case "#start":
+	case SweepStart:
 		// Not a value to set: each cell's trajectory reads where it starts
 		// (startEps) as it is drawn.
 		return func() {}
@@ -761,9 +837,12 @@ func (vi *viewGrid) applySweepAxis(mode, id string, t float32) func() {
 	// one with a per-cell instance: there the table's pointer names the
 	// FOCUSED instance, and writing through it would sweep one cell's
 	// parameter n times instead of each cell's once.
-	v, ok := SweepValue(mode, id, t, vi.log)
+	v, ok := SweepValue(mode, id, at.T, vi.log)
 	if !ok {
 		return func() {}
+	}
+	if SweepColors(id) {
+		return sweepColorValue(id, v)
 	}
 	f := stereo.field(id)
 	if f == nil {
@@ -786,6 +865,36 @@ func (vi *viewGrid) applySweepAxis(mode, id string, t float32) func() {
 		}
 	}
 	return func() { *f = prev }
+}
+
+// sweepColorValue puts color setting id at v for a cell, and returns a
+// function that puts back what it was.
+func sweepColorValue(id string, v float32) func() {
+	set := func(f *float32) func() {
+		prev := *f
+		*f = v
+		return func() { *f = prev }
+	}
+	switch id {
+	case "rainbow-freq":
+		return set(&style.gradientFreq)
+	case "palette-shift":
+		return set(&gradientShift)
+	}
+	swatch := map[string]*[3]float32{
+		"ck-color-base-hue": &style.baseColor, "ck-color-mid-hue": &style.midColor, "ck-color-top-hue": &style.topColor,
+	}[id]
+	if swatch == nil {
+		return func() {}
+	}
+	prev := *swatch
+	level := paramSliderValue(strings.TrimSuffix(id, "hue") + "lvl")
+	*swatch = KnobColor(float64(v), level)
+	uploadSwatches()
+	return func() {
+		*swatch = prev
+		uploadSwatches()
+	}
 }
 
 // wireSweepDial brings the sweep marks up to date. The dials themselves are

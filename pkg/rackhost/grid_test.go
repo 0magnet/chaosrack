@@ -101,7 +101,11 @@ func TestSweepDialsFollowTheModel(t *testing.T) {
 	r.mu.Lock()
 	got, at := r.grid.ids, r.value("sweep-p")
 	r.mu.Unlock()
-	if !slices.Equal(got, []string{"", "#src", "#map", "#start"}) || at != "0" {
+	want = []string{"", "#src", "#map", "#start"}
+	for _, p := range attractor.GridColorParams {
+		want = append(want, p.ID)
+	}
+	if !slices.Equal(got, want) || at != "0" {
 		t.Errorf("lorenz offers %v, the dial at %s", got, at)
 	}
 }

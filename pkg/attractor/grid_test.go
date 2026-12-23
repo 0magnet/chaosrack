@@ -78,7 +78,7 @@ func TestGridCellLabelSaysTheCellsValues(t *testing.T) {
 		t.Errorf("two axes, top right: %q", got)
 	}
 	s = GridSweep{Model: "torus", Across: SweepMap, Down: SweepSrc, Lo: 0, Hi: 1}
-	if got := s.CellLabel(0, 4, 2); got != "map 2-color · src audio" {
+	if got := s.CellLabel(0, 4, 2); got != "map 2-color · src X" {
 		t.Errorf("colorings: %q", got)
 	}
 	s = GridSweep{Model: "lorenz", Across: SweepStart, Lo: 0, Hi: 1}
@@ -170,13 +170,187 @@ func TestGridNarrowZoomsIntoTheCell(t *testing.T) {
 // value, or the coloring's select value.
 func TestGridPromoteGivesTheCellsKnobs(t *testing.T) {
 	s := GridSweep{Model: "torus", Across: "torus-R", Down: SweepMap, Lo: 0, Hi: 1}
-	got := s.Promote(3, 4, 2)
-	if got["torus-R"] != "5" || got["gradient-colors"] != "10" || len(got) != 2 {
+	got, _ := s.Promote(3, 4, 2)
+	if got["torus-R"] != "5" || got["gradient-colors"] != "3" || len(got) != 2 {
 		t.Errorf("the last cell promotes to %v", got)
 	}
 	s = GridSweep{Model: "lorenz", Across: SweepStart, Lo: 0, Hi: 1}
-	if got := s.Promote(1, 2, 2); len(got) != 0 {
+	if got, _ := s.Promote(1, 2, 2); len(got) != 0 {
 		t.Errorf("a start sweep has no knob, yet promotes %v", got)
+	}
+	s = GridSweep{Model: "torus", Across: "palette-shift", Lo: 0, Hi: 1}
+	if got, _ := s.Promote(0, 3, 3); got["palette-shift"] != "-1" {
+		t.Errorf("the first cell of a shift sweep promotes %v", got)
+	}
+}
+
+// A sweep over a list shows it in order, one entry a cell, none twice and
+// none left out over its pages, and leaves the cells past its end empty.
+func TestAListSweepShowsEveryEntryOnceInOrder(t *testing.T) {
+	lists := map[string][]int{SweepSrc: SweepColorSources("stereo"), SweepMap: SweepColorMaps}
+	for id, list := range lists {
+		for _, down := range []bool{false, true} {
+			for _, n := range GridCounts[1:] {
+				cols, _ := GridShape(n)
+				s := GridSweep{Model: "stereo", Lo: 0, Hi: 1}
+				if down {
+					s.Down = id
+				} else {
+					s.Across = id
+				}
+				var got []int
+				for s.Page = range s.Pages(n, cols) {
+					for i := range n {
+						c := s.Cell(i, n, cols)
+						p := c[0]
+						if down {
+							p = c[1]
+						}
+						if p.Past != s.Empty(i, n, cols) {
+							t.Fatalf("%s in %d cells: cell %d empty is %v, past the end %v", id, n, i, s.Empty(i, n, cols), p.Past)
+						}
+						if !p.Past {
+							got = append(got, p.Entry)
+						}
+					}
+				}
+				if !slices.Equal(got, list) {
+					t.Errorf("%s in %d cells, down %v: %v, want %v", id, n, down, got, list)
+				}
+			}
+		}
+	}
+}
+
+// With both colorings swept, the pages show every pairing of the two once.
+func TestTwoListsPageThroughEveryPairing(t *testing.T) {
+	for _, n := range []int{4, 6, 9, 16} {
+		cols, _ := GridShape(n)
+		s := GridSweep{Model: "takens", Across: SweepMap, Down: SweepSrc, Lo: 0, Hi: 1}
+		seen := map[[2]int]int{}
+		for s.Page = range s.Pages(n, cols) {
+			for i := range n {
+				if c := s.Cell(i, n, cols); !s.Empty(i, n, cols) {
+					seen[[2]int{c[0].Entry, c[1].Entry}]++
+				}
+			}
+		}
+		if want := len(SweepColorMaps) * len(SweepColorSources("takens")); len(seen) != want {
+			t.Errorf("%d cells: %d pairings, want %d", n, len(seen), want)
+		}
+		for p, times := range seen {
+			if times != 1 {
+				t.Errorf("%d cells: %v shown %d times", n, p, times)
+			}
+		}
+	}
+}
+
+// FROM and TO take a stretch of the list, backwards when TO is below FROM;
+// the page wraps; the drift carries the entries round without repeating one.
+func TestAListSweepsSpanPageAndDrift(t *testing.T) {
+	entries := func(s GridSweep, n, cols int) (out []int) {
+		for i := range n {
+			if !s.Empty(i, n, cols) {
+				out = append(out, s.Cell(i, n, cols)[0].Entry)
+			}
+		}
+		return out
+	}
+	s := GridSweep{Model: "lorenz", Across: SweepMap, Lo: 1, Hi: 0}
+	if got := entries(s, 4, 2); !slices.Equal(got, []int{11, 10, 9, 8}) {
+		t.Errorf("backwards: %v", got)
+	}
+	s.Lo, s.Hi = 0, 1
+	if got := s.PageText(4, 2); got != "next → 1/3" {
+		t.Errorf("the button says %q", got)
+	}
+	if got := s.PageText(16, 4); got != "" {
+		t.Errorf("one page, and the button says %q", got)
+	}
+	s.Page = 4
+	if got := entries(s, 4, 2); !slices.Equal(got, []int{6, 7, 8, 9}) {
+		t.Errorf("page 5 of 3: %v, want the second", got)
+	}
+	s.Page = 0
+	for s.Offset = 0; s.Offset < 2; s.Offset += 0.13 {
+		got := entries(s, 12, 4)
+		slices.Sort(got)
+		if !slices.Equal(got, SweepColorMaps) {
+			t.Errorf("drifted %v: %v", s.Offset, got)
+		}
+	}
+	s.Offset = 0
+	lo, hi, ok := s.Narrow(2, 12, 4)
+	s.Lo, s.Hi = lo, hi
+	if got := entries(s, 12, 4); !ok || !slices.Equal(got, []int{3, 4, 5}) {
+		t.Errorf("narrowed round the third map: %v", got)
+	}
+}
+
+// The maps a sweep steps through are the ones the MAP dial has, a kind at a
+// time, each named.
+func TestTheSweptMapsAreEveryMapByKind(t *testing.T) {
+	want := []int{2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
+	if !slices.Equal(SweepColorMaps, want) {
+		t.Errorf("maps %v, want %v", SweepColorMaps, want)
+	}
+	for _, m := range want {
+		if SweepColorMapNames[m] == "" {
+			t.Errorf("map %d has no name", m)
+		}
+	}
+}
+
+// A source sweep offers a figure the axes it spreads along and no other, and
+// no source twice; every one has a name.
+func TestSourceSweepsOfferOnlyWhatColorsTheModel(t *testing.T) {
+	for _, key := range CatalogKeys() {
+		srcs := SweepColorSources(key)
+		seen := map[int]bool{}
+		for _, s := range srcs {
+			if seen[s] || SweepColorSourceNames[s] == "" {
+				t.Errorf("%s: source %d is there twice, or has no name", key, s)
+			}
+			seen[s] = true
+		}
+		fig, ok := StaticFigure(key, 4000)
+		if !ok || len(srcs) == 0 || len(fig.Points) == 0 {
+			continue
+		}
+		lo, hi := fig.Points[0], fig.Points[0]
+		for _, p := range fig.Points {
+			for a := range 3 {
+				lo[a], hi[a] = min(lo[a], p[a]), max(hi[a], p[a])
+			}
+		}
+		widest := max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2])
+		for a := range 3 {
+			if spread := hi[a]-lo[a] > 1e-3*widest; spread != seen[a] {
+				t.Errorf("%s: spreads along axis %d: %v, offered: %v", key, a, spread, seen[a])
+			}
+		}
+	}
+}
+
+// The numeric color settings are swept over their knobs' ranges on every
+// model, and come after every target a link may already hold a position for.
+func TestNumericColorSettingsAreSwept(t *testing.T) {
+	ids, ring := GridSweepTargets("lorenz", true)
+	if want := []string{"", SweepSrc, SweepMap, SweepStart}; !slices.Equal(ids[:4], want) || len(ids) != len(ring) {
+		t.Errorf("lorenz offers %v", ids)
+	}
+	for _, p := range GridColorParams {
+		if !slices.Contains(ids, p.ID) || !SweepColors(p.ID) {
+			t.Errorf("%s is not a color sweep", p.ID)
+		}
+	}
+	s := GridSweep{Model: "lorenz", Across: "ck-color-base-hue", Lo: 0, Hi: 1}
+	if got := s.CellLabel(1, 3, 3); got != "start hue 180" {
+		t.Errorf("the middle of a hue sweep reads %q", got)
+	}
+	if !SweepLogFits("lorenz", "rainbow-freq") || SweepLogFits("lorenz", "palette-shift") {
+		t.Error("the period can be swept in ratios, the shift cannot")
 	}
 }
 

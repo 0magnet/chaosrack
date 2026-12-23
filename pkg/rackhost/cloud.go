@@ -90,6 +90,21 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 	return c.swarm.P, true
 }
 
+// mapFigure is a map's picture as it runs, and what frames it: the density
+// view with POINTS D on, and its cloud of iterates otherwise. ok is false for
+// a model that is not a map. still is the map's own figure.
+func (c *cloudState) mapFigure(still attractor.Figure, key, consts string, on, paused bool, n int, g rasterview.Gradient) (fig attractor.Figure, fit [][3]float64, ok bool) {
+	if fig, fit, ok = c.densityFigure(key, consts, on, paused, n, g); ok {
+		return fig, fit, true
+	}
+	if still.Kind != attractor.FigurePoints {
+		return fig, nil, false
+	}
+	fit = still.Points
+	still.Points, ok = c.iterateFigure(key, consts, paused, n)
+	return still, fit, ok
+}
+
 // iterateRing is a map's cloud as the page keeps it (mapgen_js.go): its last
 // points iterates, each frame's new ones in place of the oldest.
 type iterateRing struct {

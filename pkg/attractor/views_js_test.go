@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -351,12 +352,18 @@ func TestSweepTablesLineUpForEveryMode(t *testing.T) {
 		if grid.sweepIDs[0] != "" {
 			t.Errorf("%s: the first target is %q, want none", mode, grid.sweepIDs[0])
 		}
-		// The colorings after the parameters, and then a flow's start:
-		// a permalink holds a position, so they must not move.
-		end := len(grid.sweepIDs)
+		// The colorings after the parameters, then a flow's start, then the
+		// numeric color settings: a permalink holds a position, so they must
+		// not move.
+		end := len(grid.sweepIDs) - len(GridColorParams)
+		for i, p := range GridColorParams {
+			if grid.sweepIDs[end+i] != p.ID {
+				t.Errorf("%s: target %d is %q, want %q", mode, end+i, grid.sweepIDs[end+i], p.ID)
+			}
+		}
 		if startSweepable(mode) {
 			if grid.sweepIDs[end-1] != "#start" {
-				t.Errorf("%s: a flow's last target is %q, want #start", mode, grid.sweepIDs[end-1])
+				t.Errorf("%s: a flow's target before the color settings is %q, want #start", mode, grid.sweepIDs[end-1])
 			}
 			end--
 		} else if slices.Contains(grid.sweepIDs, "#start") {
@@ -395,7 +402,7 @@ func TestNumericSweepsOnlyWhereTheyAreTrue(t *testing.T) {
 		grid.setSweepTargets(mode)
 		n := 0
 		for _, id := range grid.sweepIDs {
-			if id != "" && !strings.HasPrefix(id, "#") {
+			if id != "" && !SweepColors(id) && id != SweepStart {
 				n++
 			}
 		}
@@ -559,13 +566,14 @@ func TestColorSweepStepsAndRestores(t *testing.T) {
 
 	sweepTo(t, "stereo", "#src")
 	style.gradientSource = 2
-	n := len(sweepColorSrcs)
+	sources := SweepColorSources("stereo")
+	n := len(sources)
 
 	first := applySweep("stereo", 0, n)
 	got := style.gradientSource
 	first()
-	if got != sweepColorSrcs[0] {
-		t.Errorf("first cell used source %d, want %d", got, sweepColorSrcs[0])
+	if got != sources[0] {
+		t.Errorf("first cell used source %d, want %d", got, sources[0])
 	}
 	if style.gradientSource != 2 {
 		t.Errorf("the source was left at %d instead of restored", style.gradientSource)
@@ -574,14 +582,8 @@ func TestColorSweepStepsAndRestores(t *testing.T) {
 	last := applySweep("stereo", n-1, n)
 	got = style.gradientSource
 	last()
-	if got != sweepColorSrcs[n-1] {
-		t.Errorf("last cell used source %d, want %d", got, sweepColorSrcs[n-1])
-	}
-
-	// Nine sources and nine maps, so a 3x3 grid shows each exactly once.
-	if len(sweepColorSrcs) != 9 || len(sweepColorMaps) != 9 {
-		t.Errorf("%d sources and %d maps; a 3x3 grid wants nine of each",
-			len(sweepColorSrcs), len(sweepColorMaps))
+	if got != sources[n-1] {
+		t.Errorf("last cell used source %d, want %d", got, sources[n-1])
 	}
 
 	// The colorings sweep in EVERY mode, including the ones with no
@@ -591,11 +593,23 @@ func TestColorSweepStepsAndRestores(t *testing.T) {
 	r := applySweep("lorenz", 8, 9)
 	got = style.gradientColors
 	r()
-	if got != sweepColorMaps[8] {
-		t.Errorf("a flow's map sweep used %d, want %d", got, sweepColorMaps[8])
+	if got != SweepColorMaps[8] {
+		t.Errorf("a flow's map sweep used %d, want %d", got, SweepColorMaps[8])
 	}
 	if style.gradientColors != 0 {
 		t.Errorf("the map was left at %d instead of restored", style.gradientColors)
+	}
+
+	// A numeric color setting is given back too.
+	sweepTo(t, "lorenz", "palette-shift")
+	was := gradientShift
+	gradientShift = 0.25
+	defer func() { gradientShift = was }()
+	r = applySweep("lorenz", 0, 9)
+	at := gradientShift
+	r()
+	if at != -1 || gradientShift != 0.25 {
+		t.Errorf("the shift was %v in the first cell and %v after, want -1 and 0.25", at, gradientShift)
 	}
 }
 
@@ -696,37 +710,28 @@ func TestFocusReachesEveryCell(t *testing.T) {
 	}
 }
 
-// A grid cell is a fraction of the canvas, so a camera fitted to the canvas
-// draws a figure that fills a fraction of the cell. gridFitFactor is what
-// gives that back, and it must give back what the tighter axis lost and not
-// a pixel more — magnifying past that would push the other axis out of the
-// cell, which is worse than the black border it was meant to remove.
-func TestGridFitFactorFillsTheCellWithoutOverflowingIt(t *testing.T) {
-	for _, n := range viewCounts {
-		cols, rows := GridShape(n)
-		k := gridFitFactor(n)
-		if k < 1 {
-			t.Fatalf("%d cells: fit factor %d, a camera cannot magnify by less than 1", n, k)
-		}
-		// Magnified by k, the figure spans k/cols of the cell across and
-		// k/rows of it down. Neither may exceed the cell.
-		if k > cols || k > rows {
-			t.Errorf("%d cells (%dx%d): factor %d overflows the cell", n, cols, rows, k)
-		}
-		// And it must be the LARGEST such factor, or the cell keeps a border
-		// it did not have to keep.
-		if k+1 <= cols && k+1 <= rows {
-			t.Errorf("%d cells (%dx%d): factor %d leaves room; %d also fits", n, cols, rows, k, k+1)
-		}
-	}
-}
-
-// One cell is the whole canvas and two cells are still full height: neither
-// may move the camera, or turning the grid on would rescale a single view.
-func TestGridFitFactorLeavesTheSmallGridsAlone(t *testing.T) {
-	for _, n := range []int{1, 2} {
-		if k := gridFitFactor(n); k != 1 {
-			t.Errorf("%d cells: fit factor %d, want 1 — the cells are still full height", n, k)
+// A figure that fits the stage fits a cell of the grid: whichever way it is
+// turned, a sphere of the reach the camera was fitted to stays inside the
+// cell, however the cells are laid out.
+func TestAFittedFigureStaysInsideItsCell(t *testing.T) {
+	savedN, savedOvl, w, h := grid.countF, grid.overlay, gpu.width, gpu.height
+	defer func() { grid.countF, grid.overlay, gpu.width, gpu.height = savedN, savedOvl, w, h }()
+	grid.overlay = false
+	const reach = 7
+	for _, size := range [][2]int{{1600, 900}, {900, 1600}, {1000, 1000}} {
+		gpu.width, gpu.height = size[0], size[1]
+		for f := range viewCounts {
+			grid.countF = float32(f)
+			dist := fitDistFor(reach)
+			// The sphere's outline, seen from dist with a 45° field: how far up
+			// the view it comes, and across a view narrower than tall.
+			up := reach / math.Sqrt(float64(dist*dist)-reach*reach) / math.Tan(math.Pi/8)
+			r := viewRects()[0]
+			across := up / (float64(r[2]) / float64(r[3]))
+			if up > 1 || across > 1 {
+				t.Errorf("%d cells on %dx%d: the figure reaches %.2f up and %.2f across its cell",
+					grid.n(), size[0], size[1], up, across)
+			}
 		}
 	}
 }

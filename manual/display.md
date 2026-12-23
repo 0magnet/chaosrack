@@ -159,6 +159,7 @@ Each model comes up on its own colors: Z through 2-color for a figure in space, 
 
 <!-- key: map-cell -->
 Map — how a value becomes a color, for every display in the rack including the spectrogram.
+The list groups them by kind: your colors, the hue circle, ramps, even steps and signed.
 2 and 3 mix the START, MID and END swatches;
 HUE is a raw hue sweep;
 heat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.
@@ -645,6 +646,7 @@ It sits beside View, Display and Layers · Colors because it is a question about
 <!-- key: view-n-stack-cell -->
 Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.
 A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.
+The camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale.
 Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.
 A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
 
@@ -680,7 +682,7 @@ Labels in recordings — the cells' labels in the native rack's takes and in cha
 
 <!-- key: grid-ovl -->
 Overlay — the grid's cells drawn one over another on the whole screen instead of side by side.
-Cells after the first are drawn each in a single color of its own (the second green, then further hues) so they can be told apart, except under a csrc or cmap sweep, where the coloring is what differs.
+Cells after the first are drawn each in a single color of its own (the second green, then further hues) so they can be told apart, except where the sweep is of the coloring, which is what differs then.
 With a start sweep of two cells this is the twin-trajectory display: the model and a copy started ε away, separating at the attractor's own rate.
 The O button on GRID.
 
@@ -692,9 +694,20 @@ This is what makes a grid of sixteen usable: rather than sixteen panels to fill 
 The list is the CURRENT model's own parameters, so it changes with the mode;
 a model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.
 A flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.
-csrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for.
+csrc and cmap sweep the COLORING instead of a number — the same figure read another way, or in another palette, in every cell — which is the case a grid is most worth having for.
+csrc offers only the sources that color this model: the axes it spreads along, the trail where it is drawn in time, and the sound; an embedding of sound has the sources that follow the sound along it first. A model with colors of its own, as the spectrogram has, has none, and csrc changes nothing there.
+cmap goes through the maps in MAP's order, kind by kind. Both show one entry a cell in reading order, none twice. With more entries than cells a next button stands at the bottom right (Page); with fewer, the cells left over stay empty.
+Last come the color settings that are numbers: period and shift, as on the Palette knobs, and hue st, hue mid and hue end, the hues of the START, MID and END swatches at the levels they are set to. Period needs MAP on the hue sweep or a colormap, shift a colormap, and the hues 2-color or 3-color (MID only 3-color); elsewhere those cells are alike.
 
 - <!-- key: sweep-p=0 --> none — every cell the same
+
+### Page
+
+<!-- key: grid-pager -->
+Next page — the next cells' worth of the sources or maps being swept, and from the last page the first again. It shows only while there are more of them than cells.
+
+<!-- key: grid-page -->
+Page — which page of a csrc or cmap sweep the grid shows, 0 the first. It needs a sweep of more sources or maps than there are cells, and goes back to the first when the sweep, from, to or the grid's size changes. With both swept the pages turn across first, then down. Set by the next button on the scene, or by ctl, a link or MCP.
 
 ### Sweep buttons
 
@@ -718,7 +731,7 @@ The two cannot name the same parameter: rows and columns varying the same thing 
 ### Sweep from
 
 <!-- key: sweep-lo-cell -->
-Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.
+Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or csrc or cmap, it reads as a fraction, 0 the minimum or the first of the list. A link keeps the fraction.
 It needs a grid of more than one cell and something chosen on a Sweep dial.
 Turn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.
 For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.
@@ -766,7 +779,7 @@ Below the from knob and the sweep runs backwards, which is worth having when the
 ### Drift
 
 <!-- key: sweep-drift -->
-Drift — how fast the sheet moves through its span, in spans a second, −0.5 to 0.5: every cell's place along the sweep is carried on by it and folded back at each end, so the sheet runs to the end of from and to and back with no jump in any cell. The labels follow. 
+Drift — how fast the sheet moves through its span, in spans a second, −0.5 to 0.5: every cell's place along the sweep is carried on by it and folded back at each end, so the sheet runs to the end of from and to and back with no jump in any cell. The labels follow. A csrc or cmap sweep drifts one entry at a time, round its list.
 A start sweep does not drift. Set by to's buttons, or to any rate by ctl, a link or MCP.
 
 ### Sweep end value

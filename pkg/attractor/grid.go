@@ -1,7 +1,9 @@
 package attractor
 
 import (
+	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -79,17 +81,6 @@ func GridEdges(total, n, gap int) ([][2]int, bool) {
 	return out, true
 }
 
-// GridFitFactor is how much closer the camera comes for a figure fitted to
-// the whole frame to fill one cell of n: what the tighter axis lost. 1
-// overlaid, where every cell is the whole frame.
-func GridFitFactor(n int, overlay bool) int {
-	if overlay {
-		return 1
-	}
-	cols, rows := GridShape(n) // turned on its side, the same two numbers
-	return min(cols, rows)
-}
-
 // GridCellAt is which of the cells, each {x, y, w, h}, holds the point x, y,
 // or -1 for none: a gutter, or outside them all.
 func GridCellAt(cells [][4]int, x, y int) int {
@@ -137,9 +128,31 @@ const (
 	SweepStart = "#start"
 )
 
+// GridColorParams are the numeric color settings, which any model may sweep:
+// the palette's period and shift, and the hues of the swatches the 2-color and
+// 3-color maps mix.
+var GridColorParams = []GridParam{
+	{"rainbow-freq", "period", 0.05, 20},
+	{"palette-shift", "shift", -1, 1},
+	{"ck-color-base-hue", "start hue", 0, 360},
+	{"ck-color-mid-hue", "mid hue", 0, 360},
+	{"ck-color-top-hue", "end hue", 0, 360},
+}
+
+// gridColorRing is how the sweep dials' displays say them, eight letters at
+// most.
+var gridColorRing = map[string]string{"ck-color-base-hue": "hue st", "ck-color-mid-hue": "hue mid", "ck-color-top-hue": "hue end"}
+
+// SweepColors reports whether sweep target id varies the coloring rather than
+// the figure.
+func SweepColors(id string) bool {
+	return id == SweepSrc || id == SweepMap || slices.ContainsFunc(GridColorParams, func(p GridParam) bool { return p.ID == id })
+}
+
 // GridSweepTargets is what model's sweep dials offer, by position, and how
-// the dial rings them: none, the model's parameters, the two colorings, and
-// a flow's start last, so the positions a link holds for the others stay.
+// the dial rings them: none, the model's parameters, the two colorings, a
+// flow's start, and the numeric color settings last, so the positions a link
+// holds for the others stay.
 func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 	ids, ring = []string{SweepNone}, []string{"—"}
 	for _, p := range GridSweepParams[model] {
@@ -152,33 +165,106 @@ func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 		ids = append(ids, SweepStart)
 		ring = append(ring, "start")
 	}
+	for _, p := range GridColorParams {
+		ids = append(ids, p.ID)
+		short := gridColorRing[p.ID]
+		if short == "" {
+			short = p.Label
+		}
+		ring = append(ring, short)
+	}
 	return ids, ring
+}
+
+// sweepParam is parameter id as model's grid sweeps it: one of its own or a
+// color setting.
+func sweepParam(model, id string) (GridParam, bool) {
+	for _, list := range [...][]GridParam{GridSweepParams[model], GridColorParams} {
+		for _, p := range list {
+			if p.ID == id {
+				return p, true
+			}
+		}
+	}
+	return GridParam{}, false
 }
 
 // SweepRange is parameter id's range on model, as its knob covers it.
 func SweepRange(model, id string) (lo, hi float32, ok bool) {
-	for _, p := range GridSweepParams[model] {
-		if p.ID == id {
-			return p.Min, p.Max, true
-		}
-	}
-	return 0, 0, false
+	p, ok := sweepParam(model, id)
+	return p.Min, p.Max, ok
 }
 
-// SweepColorSources is the order a source sweep steps through, by the
-// gradient source's value: the audio-fed sources — audio, level, dB,
-// correlation, side, balance, position, flux, pitch.
-var SweepColorSources = []int{4, 6, 11, 7, 8, 9, 13, 10, 12}
+// SweepColorSources is what a source sweep steps through on model, by the
+// gradient source's value: only the sources that color it. An embedding draws
+// a window of sound, so the sources that read the sound along it come first,
+// and then the axes and the trail; any other figure is colored by its axes,
+// its trail where it is drawn in time, and by the sound as a whole. Empty for
+// a model with colors of its own, as the spectrogram has.
+func SweepColorSources(model string) []int {
+	const (
+		x, y, z, trail       = 0, 1, 2, 3
+		audio, level, dB     = 4, 6, 11
+		corr, side, bal, pos = 7, 8, 9, 13
+		flux, pitch, note    = 10, 12, 15
+	)
+	switch model {
+	case "stereo":
+		return []int{audio, level, dB, corr, side, bal, pos, flux, pitch, note, x, y, z, trail}
+	case "takens", "polar":
+		// One channel, so nothing that compares two.
+		return []int{audio, level, dB, flux, pitch, note, x, y, z, trail}
+	case "pitchspiral":
+		return []int{note, x, y, z, trail, audio, level}
+	case "waterfall":
+		return []int{audio, level}
+	case "bifurcation":
+		return []int{y, trail, audio, level} // across is the parameter's own axis
 
-// SweepColorMaps is the order a map sweep steps through: every genuine
-// mapping for an amount, two-color first. Not diverge (11): its gray middle
-// means "zero" only for a signed value. Nine, so a 3x3 grid shows each once
-// beside the nine sources.
-var SweepColorMaps = []int{2, 3, 4, 5, 6, 7, 8, 9, 10}
+	case "sacred":
+		return []int{x, y, audio, level}
+	case "xy", "stlfile", "terminal", "termanim", "hostterm", "desk", "lattice", "shader",
+		"spectrogram", "fvf", "recurrence", "rta", "xfer", "soundtube", "harmony", "songsphere":
+		return nil
+	}
+	m := ModelOf(model)
+	switch {
+	case m.Class == ClassGeometry:
+		return []int{x, y, z, audio, level} // a solid has no trail
+	case m.Class == ClassMap || m.FaceOn || model == "poincare":
+		return []int{x, y, trail, audio, level} // drawn in the plane
+	}
+	return []int{x, y, z, trail, audio, level}
+}
 
-// SweepPick is the entry of list at t, 0..1 along it.
-func SweepPick(list []int, t float32) int {
-	return list[min(max(int(t*float32(len(list)-1)+0.5), 0), len(list)-1)]
+// SweepColorMaps is the order a map sweep steps through, one kind after
+// another (ColorMapKinds).
+var SweepColorMaps = func() (out []int) {
+	for _, k := range ColorMapKinds {
+		out = append(out, k.Maps...)
+	}
+	return out
+}()
+
+// ColorMapKind is a kind of color map, and the maps of it by the gradient
+// map's value.
+type ColorMapKind struct {
+	Label string
+	Maps  []int
+}
+
+// ColorMapKinds are the maps grouped by kind, as every list of them is.
+var ColorMapKinds = []ColorMapKind{
+	{"your colors", []int{2, 3}},
+	{"hue circle", []int{4}},
+	{"ramps", []int{5, 6, 7}},
+	{"even steps", []int{8, 9, 10}},
+	{"signed", []int{11}},
+}
+
+// sweepIndex is the position at t, 0..1 along n of them.
+func sweepIndex(n int, t float32) int {
+	return min(max(int(t*float32(n-1)+0.5), 0), n-1)
 }
 
 // SweepFrac is where cell i of n sits in a sweep, 0..1; a single cell at
@@ -214,6 +300,143 @@ type GridSweep struct {
 	Lo, Hi       float32
 	Log          bool
 	Offset       float32 // the drift's offset now, in spans
+	// Page is which page of the cells is shown, of a sweep over a list with
+	// more entries than cells (Pages).
+	Page int
+}
+
+// SweepPoint is what one axis holds in a cell: how far along its target's
+// range, for a number or a start, or the entry of its list, for a coloring.
+type SweepPoint struct {
+	ID    string
+	T     float32
+	Entry int
+	// Past marks a cell past the end of its axis's list, which shows
+	// nothing.
+	Past bool
+}
+
+// list is what a sweep of id steps through, or nil where id is not a sweep of
+// a list, or the model has none.
+func (s GridSweep) list(id string) []int {
+	switch id {
+	case SweepSrc:
+		return SweepColorSources(s.Model)
+	case SweepMap:
+		return SweepColorMaps
+	}
+	return nil
+}
+
+// span is the stretch of a list n long that FROM and TO take in: where it
+// starts, which way it runs, and how many entries it has.
+func (s GridSweep) span(n int) (from, step, count int) {
+	from, to := sweepIndex(n, s.Lo), sweepIndex(n, s.Hi)
+	if to < from {
+		return from, -1, from - to + 1
+	}
+	return from, 1, to - from + 1
+}
+
+// axisSlots is how many places each axis has among n cells, cols across: a
+// lone sweep takes every cell in reading order.
+func (s GridSweep) axisSlots(n, cols int) (across, down int) {
+	if s.Across == SweepNone || s.Down == SweepNone {
+		return max(n, 1), max(n, 1)
+	}
+	cols = max(cols, 1)
+	return cols, (n + cols - 1) / cols
+}
+
+// axisPages is how many pages target id takes at slots entries a page.
+func (s GridSweep) axisPages(id string, slots int) int {
+	l := s.list(id)
+	if len(l) == 0 {
+		return 1
+	}
+	_, _, count := s.span(len(l))
+	return (count + slots - 1) / slots
+}
+
+// Pages is how many pages of n cells, cols across, the sweep takes: 1 unless
+// it goes over a list of sources or maps longer than the cells it has. With
+// both, the pages turn across first and then down.
+func (s GridSweep) Pages(n, cols int) int {
+	if n <= 1 {
+		return 1
+	}
+	a, d := s.axisSlots(n, cols)
+	return s.axisPages(s.Across, a) * s.axisPages(s.Down, d)
+}
+
+// PageNow is the page shown: Page, wrapped round the pages there are.
+func (s GridSweep) PageNow(n, cols int) int {
+	pages := s.Pages(n, cols)
+	return ((s.Page % pages) + pages) % pages
+}
+
+// PagedAs says what the pages are pages of: a page turned to is left for the
+// first when it changes.
+func (s GridSweep) PagedAs(n int) string {
+	return fmt.Sprintf("%s|%s|%s|%d|%g|%g", s.Model, s.Across, s.Down, n, s.Lo, s.Hi)
+}
+
+// PageText is what the next-page button says, or "" with one page.
+func (s GridSweep) PageText(n, cols int) string {
+	pages := s.Pages(n, cols)
+	if pages < 2 {
+		return ""
+	}
+	return "next → " + strconv.Itoa(s.PageNow(n, cols)+1) + "/" + strconv.Itoa(pages)
+}
+
+// Cell is what each axis holds in cell i of n, laid out cols across. A list
+// is stepped through in order, one entry a place and none twice; the drift
+// carries it round.
+func (s GridSweep) Cell(i, n, cols int) [2]SweepPoint {
+	at, dt := s.CellT(i, n, cols)
+	slotsA, slotsD := s.axisSlots(n, cols)
+	pagesA := s.axisPages(s.Across, slotsA)
+	page := s.PageNow(n, cols)
+	placeA, placeD := i, i
+	if s.Across != SweepNone && s.Down != SweepNone {
+		placeA, placeD = i%max(cols, 1), i/max(cols, 1)
+	}
+	return [2]SweepPoint{
+		s.point(s.Across, at, page%pagesA*slotsA+placeA),
+		s.point(s.Down, dt, page/pagesA*slotsD+placeD),
+	}
+}
+
+// point is target id at t of its range, or, for a list, at place along it.
+func (s GridSweep) point(id string, t float32, place int) SweepPoint {
+	p := SweepPoint{ID: id, T: t}
+	if id != SweepSrc && id != SweepMap {
+		return p
+	}
+	l := s.list(id)
+	if len(l) == 0 {
+		p.ID = SweepNone // the model has no source to sweep
+		return p
+	}
+	from, step, count := s.span(len(l))
+	if place >= count {
+		p.Past = true
+		return p
+	}
+	if s.Offset != 0 {
+		place = (place + int(s.Offset*float32(count))) % count
+	}
+	p.T = float32(from+step*place) / float32(max(len(l)-1, 1))
+	p.Entry = l[from+step*place]
+	return p
+}
+
+// Empty reports whether cell i shows nothing: the sweep's list ended before
+// it.
+func (s GridSweep) Empty(i, n, cols int) bool {
+	c := s.Cell(i, n, cols)
+	return n > 1 && (c[0].Past || c[1].Past)
 }
 
 // SweepDriftFrac is frac carried along by offset and folded back at each
@@ -319,53 +542,58 @@ func SweepValueText(v float32) string {
 // SweepColorSourceNames and SweepColorMapNames are the colorings' short
 // names, by the gradient selects' values, for a cell's label.
 var (
-	SweepColorSourceNames = map[int]string{4: "audio", 6: "level", 11: "dB", 7: "corr", 8: "side", 9: "bal", 13: "pos", 10: "flux", 12: "pitch"}
-	SweepColorMapNames    = map[int]string{2: "2-color", 3: "3-color", 4: "hue", 5: "heat", 6: "blue", 7: "gray", 8: "turbo", 9: "viridis", 10: "magma"}
+	SweepColorSourceNames = map[int]string{
+		0: "X", 1: "Y", 2: "Z", 3: "trail", 4: "audio", 6: "level", 11: "dB", 7: "corr", 8: "side",
+		9: "bal", 13: "pos", 10: "flux", 12: "pitch", 15: "note",
+	}
+	SweepColorMapNames = map[int]string{
+		2: "2-color", 3: "3-color", 4: "hue", 5: "heat", 6: "blue", 7: "gray", 8: "turbo", 9: "viridis", 10: "magma", 11: "diverge",
+	}
 )
 
 // sweepParamLabel is the knob label of model's parameter id.
 func sweepParamLabel(model, id string) string {
-	for _, p := range GridSweepParams[model] {
-		if p.ID == id {
-			return p.Label
-		}
+	if p, ok := sweepParam(model, id); ok {
+		return p.Label
 	}
 	return id
 }
 
-// AxisText is what one axis holds at t: the parameter's label and value in
-// its own units, the coloring's name, or a start sweep's ε.
-func (s GridSweep) AxisText(id string, t float32) string {
-	switch id {
+// PointText is what one axis holds: the parameter's label and value in its
+// own units, the coloring's name, or a start sweep's ε.
+func (s GridSweep) PointText(p SweepPoint) string {
+	switch p.ID {
 	case SweepNone:
 		return ""
 	case SweepSrc:
-		return "src " + SweepColorSourceNames[SweepPick(SweepColorSources, t)]
+		return "src " + SweepColorSourceNames[p.Entry]
 	case SweepMap:
-		return "map " + SweepColorMapNames[SweepPick(SweepColorMaps, t)]
+		return "map " + SweepColorMapNames[p.Entry]
 	case SweepStart:
-		if e := StartEps(t); e > 0 {
+		if e := StartEps(p.T); e > 0 {
 			return "ε " + strconv.FormatFloat(e, 'e', 1, 64)
 		}
 		return "ε 0"
 	}
-	v, ok := SweepValue(s.Model, id, t, s.Log)
+	v, ok := SweepValue(s.Model, p.ID, p.T, s.Log)
 	if !ok {
 		return ""
 	}
-	return sweepParamLabel(s.Model, id) + " " + SweepValueText(v)
+	return sweepParamLabel(s.Model, p.ID) + " " + SweepValueText(v)
 }
 
 // CellLabel is what cell i of n, laid out cols across, shows in its corner:
-// each swept axis's value there, across first. Empty with nothing swept.
+// each swept axis's value there, across first. Empty with nothing swept, and
+// in a cell past the end of a list.
 func (s GridSweep) CellLabel(i, n, cols int) string {
-	a, d := s.CellT(i, n, cols)
-	var parts []string
-	if txt := s.AxisText(s.Across, a); txt != "" {
-		parts = append(parts, txt)
+	if s.Empty(i, n, cols) {
+		return ""
 	}
-	if txt := s.AxisText(s.Down, d); txt != "" {
-		parts = append(parts, txt)
+	var parts []string
+	for _, p := range s.Cell(i, n, cols) {
+		if txt := s.PointText(p); txt != "" {
+			parts = append(parts, txt)
+		}
 	}
 	return strings.Join(parts, " · ")
 }
@@ -374,9 +602,10 @@ func (s GridSweep) CellLabel(i, n, cols int) string {
 // cell before it to the value of the one after, along the across axis, or in
 // reading order for a lone sweep, so the sheet zooms into the parameter space
 // around it. Both axes share FROM and TO, so with two the down axis narrows
-// to the same fractions. False where there is nothing to narrow.
+// to the same fractions. A list narrows to its cell's entry and the one either
+// side of it. False where there is nothing to narrow.
 func (s GridSweep) Narrow(i, n, cols int) (lo, hi float32, ok bool) {
-	if s.Across == SweepNone && s.Down == SweepNone {
+	if s.Across == SweepNone && s.Down == SweepNone || s.Empty(i, n, cols) {
 		return s.Lo, s.Hi, false
 	}
 	steps := n
@@ -386,12 +615,16 @@ func (s GridSweep) Narrow(i, n, cols int) (lo, hi float32, ok bool) {
 	if steps < 2 || s.Hi == s.Lo {
 		return s.Lo, s.Hi, false
 	}
-	a, d := s.CellT(i, n, cols)
-	t := a
+	c := s.Cell(i, n, cols)
+	p := c[0]
 	if s.Across == SweepNone {
-		t = d
+		p = c[1]
 	}
+	t := p.T
 	step := float32(math.Abs(float64(s.Hi-s.Lo))) / float32(steps-1)
+	if l := s.list(p.ID); len(l) > 1 {
+		step = 1 / float32(len(l)-1)
+	}
 	lo, hi = max(t-step, 0), min(t+step, 1)
 	if s.Hi < s.Lo {
 		lo, hi = hi, lo // the sheet runs backwards, and keeps doing so
@@ -401,27 +634,27 @@ func (s GridSweep) Narrow(i, n, cols int) (lo, hi float32, ok bool) {
 
 // Promote is the controls cell i's values are on the model's own knobs, as
 // id and value: each axis's parameter, or the coloring's source or map. A
-// start sweep has no knob; its cell is the model at the ε it shows.
-func (s GridSweep) Promote(i, n, cols int) map[string]string {
-	out := map[string]string{}
-	a, d := s.CellT(i, n, cols)
-	for _, ax := range [...]struct {
-		id string
-		t  float32
-	}{{s.Across, a}, {s.Down, d}} {
-		switch ax.id {
+// start sweep has no knob; its cell is the model at the ε it shows. False for
+// a cell past the end of a list, which has nothing to give.
+func (s GridSweep) Promote(i, n, cols int) (out map[string]string, ok bool) {
+	if s.Empty(i, n, cols) {
+		return nil, false
+	}
+	out = map[string]string{}
+	for _, p := range s.Cell(i, n, cols) {
+		switch p.ID {
 		case SweepNone, SweepStart:
 		case SweepSrc:
-			out["gradient-source"] = strconv.Itoa(SweepPick(SweepColorSources, ax.t))
+			out["gradient-source"] = strconv.Itoa(p.Entry)
 		case SweepMap:
-			out["gradient-colors"] = strconv.Itoa(SweepPick(SweepColorMaps, ax.t))
+			out["gradient-colors"] = strconv.Itoa(p.Entry)
 		default:
-			if v, ok := SweepValue(s.Model, ax.id, ax.t, s.Log); ok {
-				out[ax.id] = strconv.FormatFloat(float64(v), 'g', 6, 32)
+			if v, ok := SweepValue(s.Model, p.ID, p.T, s.Log); ok {
+				out[p.ID] = strconv.FormatFloat(float64(v), 'g', 6, 32)
 			}
 		}
 	}
-	return out
+	return out, true
 }
 
 // The span of ε a start sweep covers, as powers of ten: FROM and TO at 0 and

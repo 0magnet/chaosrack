@@ -68,6 +68,7 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		f.Water = r.water.surface(w, h, d)
 	}
 	at := r.sound.now()
+	recording := r.rec.on
 	recDue, vid := r.rec.due(at), r.video
 	if vidDue := vid.due(at); recDue || vidDue {
 		f.CaptureSize = image.Pt(recSize(w, h, 1))
@@ -84,6 +85,7 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		}
 	}
 	r.mu.Unlock()
+	f.Cells = append(f.Cells, r.gridMarkCells(w, h, recording)...)
 	now := r.sound.now()
 	r.scene.mu.Lock()
 	r.scene.crt = crtState{} // the GPU keeps the afterglow

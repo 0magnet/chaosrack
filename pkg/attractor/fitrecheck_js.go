@@ -63,3 +63,15 @@ func vertsExtent() float32 {
 	}
 	return maxAbs
 }
+
+// figureReach is how far the figure on screen reaches, as the camera is
+// fitted to it.
+func figureReach() float32 {
+	if reach := soundReach(run.selectedMode); reach > 0 {
+		return reach
+	}
+	if m := lineModels[run.selectedMode]; m != nil {
+		return m.reach()
+	}
+	return vertsExtent()
+}

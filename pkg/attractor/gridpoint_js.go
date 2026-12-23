@@ -31,6 +31,8 @@ type gridPointer struct {
 	back          []map[string]string
 	labelsEl      js.Value
 	labelsShown   string // what the labels show now, to touch the DOM only on a change
+	pagerEl       js.Value
+	pagerShown    string // what the next-page button shows and where, "" hidden
 	readoutQueued bool
 }
 
@@ -56,9 +58,88 @@ func (vi *viewGrid) shapeOf(n int) (cols, rows int) {
 func (vi *viewGrid) sweepNow() GridSweep {
 	return GridSweep{
 		Model: run.selectedMode, Across: vi.sweepTarget(), Down: vi.sweepTarget2(),
-		Lo: vi.sweepLo, Hi: vi.sweepHi, Log: vi.log, Offset: vi.driftOffset,
+		Lo: vi.sweepLo, Hi: vi.sweepHi, Log: vi.log, Offset: vi.driftOffset, Page: vi.page,
 	}
 }
+
+// ── the pages of a list ─────────────────────────────────────────────────
+
+// gridPageSet is the page control turned: the page is one of whatever is
+// swept now.
+func gridPageSet(v float64) {
+	grid.page, grid.pagedAs = int(v), ""
+}
+
+// gridPageFollow leaves a page for the first when the sweep it was a page of
+// changes.
+func gridPageFollow() {
+	vi := &grid
+	as := vi.sweepNow().PagedAs(vi.n())
+	if vi.pagedAs != "" && vi.pagedAs != as && vi.page != 0 {
+		_ = inPageRack{}.Set("grid-page", "0") //nolint:errcheck // a page there always is
+	}
+	vi.pagedAs = as
+}
+
+// gridPageNext turns to the next page, and from the last to the first.
+func gridPageNext() {
+	vi := &grid
+	cols, _ := vi.shape()
+	sw := vi.sweepNow()
+	next := (sw.PageNow(vi.n(), cols) + 1) % sw.Pages(vi.n(), cols)
+	_ = inPageRack{}.Set("grid-page", strconv.Itoa(next)) //nolint:errcheck // within the control's range
+}
+
+// gridPagerSync shows the next-page button over the cells' bottom right
+// corner while there is a next page.
+func gridPagerSync() {
+	p := &grid.point
+	cols, _ := grid.shape()
+	text := ""
+	if len(viewRects()) > 1 {
+		text = grid.sweepNow().PageText(grid.n(), cols)
+	}
+	if text == "" || !glctx.Canvas.Truthy() {
+		if p.pagerShown != "" {
+			p.pagerShown = ""
+			p.pagerEl.Get("style").Set("display", "none")
+		}
+		return
+	}
+	b := glctx.Canvas.Call("getBoundingClientRect")
+	st := stageRect(max(gpu.width, 1), max(gpu.height, 1))
+	sx, sy := b.Get("width").Float()/float64(max(gpu.width, 1)), b.Get("height").Float()/float64(max(gpu.height, 1))
+	win := js.Global()
+	right := win.Get("innerWidth").Float() - b.Get("left").Float() - float64(st[0]+st[2])*sx + 8
+	bottom := win.Get("innerHeight").Float() - b.Get("bottom").Float() + float64(st[1])*sy + 8
+	key := text + cssPX(right) + cssPX(bottom)
+	if key == p.pagerShown {
+		return
+	}
+	p.pagerShown = key
+	if !p.pagerEl.Truthy() {
+		p.pagerEl = dom.Doc.Call("createElement", "button")
+		p.pagerEl.Set("id", "grid-pager")
+		p.pagerEl.Set("title", doc("grid-pager"))
+		p.pagerEl.Get("style").Set("cssText", gridPagerCSS)
+		dom.On(p.pagerEl, "click", func(js.Value, []js.Value) any {
+			gridPageNext()
+			return nil
+		})
+		dom.Doc.Get("body").Call("appendChild", p.pagerEl)
+	}
+	p.pagerEl.Set("textContent", text)
+	s := p.pagerEl.Get("style")
+	s.Set("display", "")
+	s.Set("right", cssPX(right))
+	s.Set("bottom", cssPX(bottom))
+}
+
+// gridPagerCSS is the next-page button's own style: the labels' band, in the
+// swept marks' amber.
+const gridPagerCSS = "position:fixed;z-index:2147482001;cursor:pointer;padding:0.3em 0.7em;" +
+	"background:rgba(0,0,0,0.7);color:#f0b050;border:1px solid #c8871f;border-radius:0.3em;" +
+	"font:600 14px system-ui,sans-serif;line-height:1.2"
 
 // gridDriftStep moves the drift on to now. Still, the sheet stays where FROM
 // and TO put it.
@@ -266,7 +347,10 @@ func gridClick(x, y float64, shift bool, count int) {
 		}
 	case double:
 		vi.point.clickCell = -1
-		set := sw.Promote(i, n, cols)
+		set, ok := sw.Promote(i, n, cols)
+		if !ok {
+			return
+		}
 		set["view-n"] = "0"
 		gridChange(set)
 	default:

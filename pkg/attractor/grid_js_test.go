@@ -7,14 +7,17 @@ import (
 	"testing"
 )
 
-// The source sweep steps through the audio-fed sources by their names.
+// The source sweep of the Stereo Embedding, which every source colors, steps
+// through the audio-fed sources by their names, in the order it always had,
+// and then the note, the axes and the trail.
 func TestSweepColorSourcesAreTheAudioSources(t *testing.T) {
 	want := []int{
 		gradientSourceAudio, gradientSourceLevel, gradientSourceDB,
 		gradientSourceCorr, gradientSourceSide, gradientSourceBalance,
 		gradientSourcePosition, gradientSourceFlux, gradientSourcePitch,
+		gradientSourceNote, 0, 1, 2, 3,
 	}
-	if !slices.Equal(SweepColorSources, want) {
-		t.Errorf("SweepColorSources = %v, want %v", SweepColorSources, want)
+	if got := SweepColorSources("stereo"); !slices.Equal(got, want) {
+		t.Errorf("SweepColorSources(stereo) = %v, want %v", got, want)
 	}
 }

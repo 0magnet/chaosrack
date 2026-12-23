@@ -28,7 +28,12 @@ func TestModelKnobsStayWhereLinksHoldThem(t *testing.T) {
 		checked++
 		if key, ok := strings.CutSuffix(f[0], "~"); ok {
 			ids, _ := GridSweepTargets(key, false)
-			if got := ids[1 : len(ids)-2]; !slices.Equal(got, f[1:]) {
+			// The two colorings and the numeric color settings follow them.
+			tail := len(ids) - len(GridColorParams)
+			if ids[tail-2] != SweepSrc || ids[tail-1] != SweepMap || ids[tail] != GridColorParams[0].ID {
+				t.Errorf("%s: the colorings have moved: %v", key, ids)
+			}
+			if got := ids[1 : tail-2]; !slices.Equal(got, f[1:]) {
 				t.Errorf("%s sweeps %v, links hold %v", key, got, f[1:])
 			}
 			continue

@@ -382,26 +382,26 @@ func (vs *viewState) autoFitCamera() {
 	} else if len(gpu.verts) < 3 && soundReach(run.selectedMode) == 0 {
 		return
 	}
-	maxAbs := vertsExtent()
-	if m := lineModels[run.selectedMode]; m != nil {
-		maxAbs = m.reach()
-	}
-	if reach := soundReach(run.selectedMode); reach > 0 {
-		maxAbs = reach
-	}
+	maxAbs := figureReach()
 	if vs.fitOverride > 0 {
 		maxAbs = vs.fitOverride
 		vs.fitOverride = 0
 	}
+	camPanel.cameraControl.Set("value", "0")
+	camPanel.sliderZoom.Set("textContent", "0")
+	vs.fitTo(maxAbs)
+}
+
+// fitTo stands the camera off for a figure that reaches ext, with the zoom
+// left as it is.
+func (vs *viewState) fitTo(ext float32) {
 	// Kept because the depth partition needs to know how deep the model is:
 	// the plane sweeps from just beyond its far side to just in front of its
 	// near one, and that span is this number. See split_js.go.
-	vs.fitExtent = maxAbs
-	dist := fitDistFor(maxAbs)
+	vs.fitExtent = ext
+	dist := fitDistFor(ext)
 	vs.initDist = dist
 	vs.defaultDist = dist
-	camPanel.cameraControl.Set("value", "0")
-	camPanel.sliderZoom.Set("textContent", "0")
 	vs.updateViewMatrix()
 }
 
@@ -416,17 +416,16 @@ func fitDistFor(ext float32) float32 {
 	dist := ext * 3.0
 	// Narrower than tall, by the stage: the part the panel leaves, which is
 	// portrait with the panel down a side (stage_js.go).
-	if a := stageAspect(gpu.width, gpu.height); a > 0 && a < 1 {
+	// A grid's cell is a view of its own: the viewport maps the same view
+	// into it, so a figure that fits the stage fits the cell, and only a
+	// cell narrower than tall needs the room.
+	a := stageAspect(gpu.width, gpu.height)
+	if cells := viewRects(); len(cells) > 1 && !grid.overlay {
+		a = float32(cells[0][2]) / float32(cells[0][3])
+	}
+	if a > 0 && a < 1 {
 		dist /= a
 	}
-	// A grid cell is a fraction of the canvas, and the viewport maps the
-	// same NDC cube into it, so a fit made for the whole canvas draws the
-	// figure at 1/cols by 1/rows inside the cell and leaves the rest of it
-	// black. Coming in by min(cols, rows) magnifies by exactly the amount
-	// the tighter axis lost: at 3x3 the figure fills the cell, and at 2x1 —
-	// full-height cells that only lost width — the factor is 1 and nothing
-	// moves, which is what the A/B view has always done.
-	dist /= float32(gridFitFactor(grid.n()))
 	if dist < 5 {
 		dist = 5
 	}

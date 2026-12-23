@@ -934,6 +934,10 @@ func registerViewControls() {
 	// end and back (GridSweep.CellT). Set by TO's buttons; 0 puts it back.
 	adoptDescControl(ControlDesc{ID: "sweep-drift", Label: "drift", Min: -0.5, Max: 0.5, Step: 0.01, Def: 0,
 		Signed: true, PermaKey: "vd", Apply: gridDriftSet})
+	// The page shown of a sweep over more sources or maps than there are
+	// cells, turned by the button over them (gridPagerSync).
+	adoptDescControl(ControlDesc{ID: "grid-page", Label: "page", Min: 0, Max: 63, Step: 1, Def: 0,
+		PermaKey: "gp", Apply: gridPageSet})
 	adoptDescControl(ControlDesc{ID: "rainbow-freq", Label: "period", Min: 0.05, Max: 20, Step: 0.05, Def: 1,
 		PermaKey: "rf", LEDID: "slider-value-rfreq", ResetID: "rst-rfreq",
 		Apply: func(v float64) { style.gradientFreq = float32(v) }})

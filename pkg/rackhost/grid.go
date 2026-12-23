@@ -52,6 +52,17 @@ type gridView struct {
 	// driftAt when it was last moved on (gridDrift).
 	offset  float32
 	driftAt time.Time
+	// pagedAs is what the page shown is a page of (GridSweep.PagedAs), ""
+	// for a page just set.
+	pagedAs string
+	// marks are the labels and the button as last drawn for a GPU, and
+	// markCells their pictures (gridMarkCells).
+	marks     []gridMark
+	markCells []sceneframe.Cell
+	// fittedAs is the sweep the cells were last fitted for, and fitted the
+	// figure size they were (cellsFit).
+	fittedAs string
+	fitted   cellsBox
 	// press is a press on the scene that has not yet moved, and clicked the
 	// last click on a cell and when, for a second to make a double click
 	// (gridPress).
@@ -125,7 +136,7 @@ func (r *Rack) gridNow(w, h int) gridSet {
 	g.startable = r.startSweepable(r.grid.model)
 	g.sweep = attractor.GridSweep{
 		Model: r.grid.model, Across: g.across, Down: g.down, Lo: g.lo, Hi: g.hi,
-		Log: r.value("grid-log") == "1", Offset: r.grid.offset,
+		Log: r.value("grid-log") == "1", Offset: r.grid.offset, Page: int(r.number("grid-page")),
 	}
 	return g
 }
@@ -145,6 +156,16 @@ func (r *Rack) gridDrift() {
 		gv.offset = attractor.SweepDriftStep(gv.offset, rate, dt)
 	}
 	gv.driftAt = now
+}
+
+// gridPageFollow leaves a list sweep's page for the first when the sweep it
+// was a page of changes, and holds a page just set. Called with r.mu held.
+func (r *Rack) gridPageFollow(g gridSet) {
+	as := g.sweep.PagedAs(g.n)
+	if r.grid.pagedAs != "" && r.grid.pagedAs != as && g.sweep.Page != 0 {
+		_ = r.set("grid-page", "0") //nolint:errcheck // a page there always is
+	}
+	r.grid.pagedAs = as
 }
 
 // sweepTarget is what sweep dial id is on. Called with r.mu held.
@@ -263,6 +284,7 @@ type cellPlan struct {
 	gradient rasterview.Gradient
 	src      int // its gradient source
 	fig      *attractor.Figure
+	empty    bool // past the end of the list swept: nothing is drawn
 	// sound is what the cell is drawn from (trailAudio), kept for its
 	// coloring: the next cell's figure writes over r.color's.
 	sound [3][]float32
@@ -287,22 +309,18 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 			p.sound = [3][]float32{r.color.w, r.color.l, r.color.r}
 		}
 		r.cellOver = nil
-		across, down := g.cellT(i)
-		for _, ax := range [...]struct {
-			id string
-			t  float32
-		}{{g.across, across}, {g.down, down}} {
-			t := ax.t
-			switch ax.id {
-			case attractor.SweepSrc:
-				p.src = attractor.SweepPick(attractor.SweepColorSources, t)
+		p.empty = g.sweep.Empty(i, g.n, g.cols)
+		for _, at := range g.sweep.Cell(i, g.n, g.cols) {
+			switch {
+			case at.Past:
+			case at.ID == attractor.SweepSrc:
+				p.src = at.Entry
 				setSource(&p.gradient, p.src)
-			case attractor.SweepMap:
-				p.gradient.Colors = attractor.SweepPick(attractor.SweepColorMaps, t)
+			case at.ID == attractor.SweepMap:
+				p.gradient.Colors = at.Entry
 			}
 		}
-		if g.overlay && i > 0 && g.across != attractor.SweepSrc && g.across != attractor.SweepMap &&
-			g.down != attractor.SweepSrc && g.down != attractor.SweepMap {
+		if g.overlay && i > 0 && !attractor.SweepColors(g.across) && !attractor.SweepColors(g.down) {
 			// One over another, each cell after the first in a hue of its
 			// own, so they can be told apart.
 			p.gradient = rasterview.Gradient{Colors: 1, Base: attractor.GridOverlayTints[i-1]}
@@ -339,7 +357,7 @@ func (r *Rack) cellValues(key string, i int, g gridSet) map[string]float64 {
 // cell's figure its own rather than the model's.
 func differs(key string, over map[string]float64) bool {
 	for id := range over {
-		if _, _, ok := attractor.SweepRange(key, id); ok {
+		if slices.ContainsFunc(attractor.GridSweepParams[key], func(p attractor.GridParam) bool { return p.ID == id }) {
 			return true
 		}
 		if key == "stereo" && slices.Contains(attractor.StereoKnobs, id) {
@@ -433,6 +451,127 @@ func (r *Rack) cellShape(key string, p cellPlan, roll float64) (attractor.Figure
 	}
 	gv.shapes[sig] = f
 	return f, true
+}
+
+// cellsBox is what a swept grid's figures take up between them.
+type cellsBox struct {
+	lo, hi [3]float64
+	far    float64 // how far from its middle any figure reaches
+	filled bool
+}
+
+// add takes pts in.
+func (b *cellsBox) add(pts [][3]float64) {
+	for _, p := range pts {
+		if !b.filled {
+			b.lo, b.hi, b.filled = p, p, true
+		}
+		for a := range 3 {
+			b.lo[a], b.hi[a] = min(b.lo[a], p[a]), max(b.hi[a], p[a])
+		}
+	}
+}
+
+// middle is the box's.
+func (b *cellsBox) middle() (mid [3]float64) {
+	for a := range 3 {
+		mid[a] = (b.lo[a] + b.hi[a]) / 2
+	}
+	return mid
+}
+
+// grownFit is the fit of a figure that runs on, and what it is of.
+type grownFit struct {
+	of  string
+	far float64 // the farthest the figure has reached from the fit's middle
+}
+
+// follow is fit made larger, once pts have run past it, to hold them: a
+// map's orbit or a wandering flow goes on beyond the run it was framed by.
+// It only grows, until the model or its constants, of, change. A run that
+// blows up is not followed.
+func (f *grownFit) follow(of string, pts, fit [][3]float64) [][3]float64 {
+	if of != f.of {
+		*f = grownFit{of: of}
+	}
+	if len(fit) == 0 || len(pts) == 0 {
+		return fit
+	}
+	var b cellsBox
+	b.add(fit)
+	mid := b.middle()
+	near := farthest(fit, mid)
+	if now := farthest(pts, mid); now <= 20*near {
+		f.far = max(f.far, now)
+	}
+	if f.far <= near*1.02 {
+		return fit
+	}
+	return fitAround(mid, f.far)
+}
+
+// farthest is how far from mid any of pts lies.
+func farthest(pts [][3]float64, mid [3]float64) float64 {
+	far := 0.0
+	for _, p := range pts {
+		x, y, z := p[0]-mid[0], p[1]-mid[1], p[2]-mid[2]
+		far = max(far, x*x+y*y+z*z)
+	}
+	return math.Sqrt(far)
+}
+
+// fitAround frames a figure that reaches far from mid: two points that far
+// either side of it.
+func fitAround(mid [3]float64, far float64) [][3]float64 {
+	return [][3]float64{{mid[0] - far, mid[1], mid[2]}, {mid[0] + far, mid[1], mid[2]}}
+}
+
+// cellsFit is what frames the cells of a grid swept over one of the model's
+// own parameters, so the largest figure fits its cell: two points as far
+// apart as it is wide, through the middle of them all. Nil for a grid with
+// figures all of one size. It is measured afresh when the sweep changes and
+// only grows after, so a drifting sheet does not breathe. Called with s.mu
+// held and not r.mu.
+func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.Figure, fit [][3]float64) [][3]float64 {
+	gv := &r.grid
+	as := ""
+	var figs [][][3]float64
+	for _, p := range plans {
+		switch {
+		case p.empty || !differs(key, p.over):
+		case p.fig != nil && (key == "waterfall" || key == "pitchspiral"):
+			figs = append(figs, p.fig.Points)
+		case p.fig == nil:
+			if f, ok := r.cellShape(key, p, r.scene.roll); ok {
+				figs = append(figs, f.Points)
+			}
+		}
+	}
+	if len(figs) > 0 {
+		as = g.sweep.PagedAs(g.n) + strconv.FormatBool(g.sweep.Log)
+	}
+	if as != gv.fittedAs {
+		gv.fittedAs, gv.fitted = as, cellsBox{}
+	}
+	if as == "" {
+		return nil
+	}
+	if attractor.ModelOf(key).Window {
+		// Framed at least as the model alone is: its cells may be silent.
+		if fit == nil {
+			fit = fig.Points
+		}
+		figs = append(figs, fit)
+	}
+	b := &gv.fitted
+	for _, pts := range figs {
+		b.add(pts)
+	}
+	mid := b.middle()
+	for _, pts := range figs {
+		b.far = max(b.far, farthest(pts, mid))
+	}
+	return fitAround(mid, b.far)
 }
 
 // startFigures are a start sweep's cells: one trajectory of the flow a cell,
@@ -547,6 +686,9 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 			return nil
 		}
 		p := plans[i]
+		if p.empty {
+			return nil
+		}
 		co := o
 		co.Width, co.Height, co.Gradient = cw, ch, p.gradient
 		if rec != nil {

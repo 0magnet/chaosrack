@@ -117,7 +117,7 @@ func (s *surfaceMode) draw() {
 func (s *surfaceMode) gradientPaint() {
 	g := rasterview.Gradient{
 		Colors: gradientColorsUniform(), Base: style.baseColor, Mid: style.midColor, Top: style.topColor,
-		Freq: style.gradientFreq, Phase: style.gradientPhase, Reverse: style.gradientReverse,
+		Freq: style.gradientFreq, Phase: style.gradientPhase, Shift: gradientShift, Reverse: style.gradientReverse,
 		Drift: float32(paletteDrift.phase),
 	}
 	if s.gradientPic != nil && g == s.gradient {

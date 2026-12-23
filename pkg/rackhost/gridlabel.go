@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
 // The Grid's cells said and pointed at, as the page does (views_js.go): each
@@ -38,43 +40,61 @@ func (r *Rack) gridLabelsWanted(g gridSet, take bool) bool {
 	return g.labels
 }
 
+// gridMark is a word or two on the scene: a cell's label, or the next-page
+// button. Its face is px pixels tall, and it is cut off at right.
+type gridMark struct {
+	text        string
+	x, y, right int
+	px          int
+	ink         [3]uint8
+}
+
+// face is the mark's font. Called with gridLabelMu held.
+func (k gridMark) face() font.Face { return gridLabelFace(k.px) }
+
 // gridLabelsDraw writes each cell's label into its top left corner of m, a
 // frame of the grid, when they are wanted there (gridLabelsWanted).
-// Overlaid, the cells are the one frame, and their labels stand one under
-// another, each in its cell's color.
 func (r *Rack) gridLabelsDraw(m *rackpic.Image, take bool) {
-	if m == nil || m.W < 32 || m.H < 32 {
+	if m == nil {
 		return
 	}
-	r.mu.Lock()
-	g := r.gridNow(m.W, m.H)
-	want := r.gridLabelsWanted(g, take)
-	var texts []string
-	if want {
-		for i := range g.n {
-			texts = append(texts, g.labelText(i))
-		}
-	}
-	r.mu.Unlock()
-	if !want {
-		return
-	}
-	cells := gridCells(g, m.W, m.H)
-	if len(cells) < g.n {
-		return // too small to divide: one view, nothing to tell apart
-	}
+	marks := r.gridLabelMarks(m.W, m.H, take)
 	gridLabelMu.Lock()
 	defer gridLabelMu.Unlock()
-	cellH := cells[0].Dy()
-	if g.overlay {
-		cellH = m.H / 4
+	for _, k := range marks {
+		gridLabelPaint(m, k.face(), k.text, k.x, k.y, k.right, k.ink)
 	}
-	face := gridLabelFace(min(max(int(math.Round(float64(cellH)*0.07)), 10), 22))
+}
+
+// gridLabelMarks are the cells' labels on a w by h frame. Overlaid, the cells
+// are the one frame, and their labels stand one under another, each in its
+// cell's color.
+func (r *Rack) gridLabelMarks(w, h int, take bool) []gridMark {
+	if w < 32 || h < 32 {
+		return nil
+	}
+	r.mu.Lock()
+	g := r.gridNow(w, h)
+	want := r.gridLabelsWanted(g, take)
+	r.mu.Unlock()
+	cells := gridCells(g, w, h)
+	if !want || len(cells) < g.n {
+		return nil // too small to divide: one view, nothing to tell apart
+	}
+	px := gridLabelSize(g, cells, h)
+	gridLabelMu.Lock()
+	defer gridLabelMu.Unlock()
+	face := gridLabelFace(px)
 	if face == nil {
-		return
+		return nil
 	}
 	lh := face.Metrics().Height.Ceil() + 4
+	var marks []gridMark
 	for i, at := range cells {
+		text := g.labelText(i)
+		if text == "" {
+			continue
+		}
 		ink := [3]uint8{235, 238, 245}
 		if !g.link && i == g.focus {
 			ink = [3]uint8{sweptArrow >> 16, sweptArrow >> 8 & 0xff, sweptArrow & 0xff}
@@ -87,8 +107,100 @@ func (r *Rack) gridLabelsDraw(m *rackpic.Image, take bool) {
 				ink = [3]uint8{uint8(t[0] * 255), uint8(t[1] * 255), uint8(t[2] * 255)}
 			}
 		}
-		gridLabelPaint(m, face, texts[i], at.Min.X+2, y, at.Max.X, ink)
+		marks = append(marks, gridMark{text: text, x: at.Min.X + 2, y: y, right: at.Max.X, px: px, ink: ink})
 	}
+	return marks
+}
+
+// gridLabelSize is how tall the marks' face is on a frame h high, in pixels.
+func gridLabelSize(g gridSet, cells []image.Rectangle, h int) int {
+	cellH := cells[0].Dy()
+	if g.overlay {
+		cellH = h / 4
+	}
+	return min(max(int(math.Round(float64(cellH)*0.07)), 10), 22)
+}
+
+// gridPager is the next-page button on a w by h scene, bottom right, and the
+// box it takes: ok while a list sweep has more pages than the one shown.
+func (g gridSet) gridPager(w, h int) (k gridMark, box image.Rectangle, ok bool) {
+	text := g.sweep.PageText(g.n, g.cols)
+	cells := gridCells(g, w, h)
+	if text == "" || w < 32 || h < 32 || len(cells) < g.n {
+		return k, box, false
+	}
+	px := min(gridLabelSize(g, cells, h)+3, 22)
+	gridLabelMu.Lock()
+	defer gridLabelMu.Unlock()
+	face := gridLabelFace(px)
+	if face == nil {
+		return k, box, false
+	}
+	size := gridLabelBox(face, text)
+	box = image.Rectangle{Max: size}.Add(image.Pt(max(w-size.X-4, 0), max(h-size.Y-4, 0)))
+	ink := [3]uint8{sweptArrow >> 16, sweptArrow >> 8 & 0xff, sweptArrow & 0xff}
+	return gridMark{text: text, x: box.Min.X, y: box.Min.Y, right: w, px: px, ink: ink}, box, true
+}
+
+// gridPagerNow is gridPager as the rack is set now. A render has none, there
+// being no hand to press it.
+func (r *Rack) gridPagerNow(w, h int) (gridMark, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.grid.offline {
+		return gridMark{}, false
+	}
+	k, _, ok := r.gridNow(w, h).gridPager(w, h)
+	return k, ok
+}
+
+// gridPagerDraw writes the next-page button on the scene shown, m. It is
+// never in a take.
+func (r *Rack) gridPagerDraw(m *rackpic.Image) {
+	if m == nil {
+		return
+	}
+	if k, ok := r.gridPagerNow(m.W, m.H); ok {
+		gridLabelMu.Lock()
+		defer gridLabelMu.Unlock()
+		gridLabelPaint(m, k.face(), k.text, k.x, k.y, k.right, k.ink)
+	}
+}
+
+// gridMarkCells are the labels and the next-page button as pictures on a w by
+// h frame the GPU draws, over what it holds. With take set a recording is
+// being made of the frame, which then shows only what the recording may.
+func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
+	marks := r.gridLabelMarks(w, h, take)
+	if k, ok := r.gridPagerNow(w, h); ok && !take {
+		marks = append(marks, k)
+	}
+	if slices.Equal(marks, r.grid.marks) {
+		return r.grid.markCells // the same pictures, which the GPU holds already
+	}
+	gridLabelMu.Lock()
+	defer gridLabelMu.Unlock()
+	var cells []sceneframe.Cell
+	for _, k := range marks {
+		size := gridLabelBox(k.face(), k.text)
+		size.X, size.Y = min(size.X, k.right-k.x, w-k.x), min(size.Y, h-k.y)
+		if size.X <= 0 || size.Y <= 0 {
+			continue
+		}
+		band := &rackpic.Image{W: size.X, H: size.Y, Px: make([]byte, 3*size.X*size.Y)}
+		gridLabelPaint(band, k.face(), k.text, 0, 0, size.X, k.ink)
+		pic := image.NewRGBA(image.Rectangle{Max: size})
+		for i := range size.X * size.Y {
+			copy(pic.Pix[4*i:], []uint8{band.Px[3*i], band.Px[3*i+1], band.Px[3*i+2], 255})
+		}
+		sx, sy := float32(size.X), float32(size.Y)
+		cells = append(cells, sceneframe.Cell{
+			At:    image.Rectangle{Max: size}.Add(image.Pt(k.x, k.y)),
+			Quads: []sceneframe.Quad{{Pic: pic, BL: [2]float32{0, sy}, BR: [2]float32{sx, sy}}},
+		})
+	}
+	r.grid.marks, r.grid.markCells = marks, cells
+	return cells
 }
 
 // gridLabelMu guards the faces, which are not safe to share.
@@ -113,13 +225,22 @@ func gridLabelFace(px int) font.Face {
 	return face
 }
 
+// gridLabelPad is the band's margin either side of the text, in pixels.
+const gridLabelPad = 3
+
+// gridLabelBox is how large text's band is.
+func gridLabelBox(face font.Face, text string) image.Point {
+	return image.Pt(font.MeasureString(face, text).Ceil()+2*gridLabelPad, face.Metrics().Height.Ceil()+2)
+}
+
 // gridLabelPaint writes text at x, y of m on a dark band, in ink, cut off at
 // right.
 func gridLabelPaint(m *rackpic.Image, face font.Face, text string, x, y, right int, ink [3]uint8) {
 	met := face.Metrics()
-	pad := 3
-	bw := min(font.MeasureString(face, text).Ceil()+2*pad, right-x, m.W-x)
-	bh := min(met.Height.Ceil()+2, m.H-y)
+	pad := gridLabelPad
+	size := gridLabelBox(face, text)
+	bw := min(size.X, right-x, m.W-x)
+	bh := min(size.Y, m.H-y)
 	if bw <= 0 || bh <= 0 {
 		return
 	}
@@ -177,6 +298,11 @@ func (r *Rack) gridPointer(w, h int, x, y float64, kind string) {
 // r.mu held.
 func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 	g := r.gridNow(w, h)
+	if _, box, ok := g.gridPager(w, h); ok && image.Pt(int(x), int(y)).In(box) {
+		pages := g.sweep.Pages(g.n, g.cols)
+		_ = r.set("grid-page", strconv.Itoa((g.sweep.PageNow(g.n, g.cols)+1)%pages)) //nolint:errcheck // within the control's range
+		return
+	}
 	if g.n <= 1 || g.overlay {
 		return
 	}
@@ -202,7 +328,10 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 		}
 	case double:
 		r.grid.clicked = gridLastClick{cell: -1}
-		set := g.sweep.Promote(i, g.n, g.cols)
+		set, ok := g.sweep.Promote(i, g.n, g.cols)
+		if !ok {
+			return
+		}
 		set["view-n"] = "0"
 		r.gridChange(set)
 	default:

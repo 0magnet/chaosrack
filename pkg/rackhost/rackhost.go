@@ -470,6 +470,8 @@ func (r *Rack) set(id, value string) error {
 			r.gridBack()
 			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
 		}
+	case "grid-page":
+		r.grid.pagedAs = "" // a page of whatever is swept now
 	case "sweep-drift":
 		if r.number(id) == 0 {
 			r.grid.offset = 0 // stopped, the sheet is back where FROM and TO put it
@@ -985,6 +987,8 @@ type scene struct {
 	// cloud is the swarm and the density view, Display's POINTS S and D
 	// (cloud.go).
 	cloud cloudState
+	// grown is the fit of the figure as it runs on (grid.go).
+	grown grownFit
 	// persist is model persistence (modelpersist.go).
 	persist modelPersist
 }
@@ -1082,6 +1086,7 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 			r.gridLabelsDraw(m, false) // on the scene, though not in the take
 		}
 	}
+	r.gridPagerDraw(m)
 	return m, err
 }
 
@@ -1126,6 +1131,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	// fed (grid.go).
 	r.gridDrift()
 	g := r.gridNow(w, h)
+	r.gridPageFollow(g)
 	var plans []cellPlan
 	if g.n > 1 {
 		plans = r.planCells(key, g)
@@ -1251,23 +1257,18 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// POINTS S and D (cloud.go): the swarm on a flow, the density view
 		// on a map, each in the running trail's place where it applies.
 		pts, swarmed := s.cloud.swarmFigure(key, swarmOn, paused, run, speed, dt)
-		dfig, dfit, dense := s.cloud.densityFigure(key, densConsts, densOn, paused, run, look.gradient)
+		mfig, mfit, mapped := s.cloud.mapFigure(fig, key, densConsts, densOn, paused, run, look.gradient)
 		switch {
 		case swarmed:
 			o.Fit = fig.Points // framed to the attractor, not to where the ball is
 			fig = attractor.Figure{Kind: attractor.FigurePoints, Points: pts}
 			// The page's depth cue is the swarm's alone (swarm_js.go setDepthCue).
 			o.View.BackDim = 0.5
-		case dense:
-			fig, o.Fit = dfig, dfit
-		case fig.Kind == attractor.FigurePoints:
-			// A map's cloud, as its iterates run on.
-			if pts, ok := s.cloud.iterateFigure(key, densConsts, paused, run); ok {
-				o.Fit = fig.Points
-				fig.Points = pts
-			}
+		case mapped:
+			fig, o.Fit = mfig, s.grown.follow(densConsts, mfig.Points, mfit)
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
+			o.Fit = s.grown.follow(densConsts, fig.Points, o.Fit)
 		}
 	}
 	if inLat {
@@ -1276,8 +1277,12 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		fig, o.Fit = r.latticeOf(fig, key)
 		r.mu.Unlock()
 	}
+	cellsFit := r.cellsFit(key, g, plans, fig, o.Fit)
 	r.mu.Lock()
 	r.modFollow(fig.Points, o.Fit)
+	if cellsFit != nil {
+		o.Fit = cellsFit
+	}
 	framed := fig.Points
 	if o.Fit != nil {
 		framed = o.Fit
