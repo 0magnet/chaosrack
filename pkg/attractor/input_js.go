@@ -125,6 +125,14 @@ func wireModelInput() {
 		if shd.pointerDrag(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("buttons").Float() != 0) {
 			return nil
 		}
+		if beadHand.held {
+			if e.Get("buttons").Float() == 0 {
+				beadHand.letGo()
+				return nil
+			}
+			beadHand.move(e.Get("clientX").Float(), e.Get("clientY").Float())
+			return nil
+		}
 		if grab.grabState.held {
 			if e.Get("buttons").Float() == 0 {
 				grab.grabEnd()
@@ -153,6 +161,7 @@ func wireModelInput() {
 		pongPointer = false
 		shd.pointerRelease()
 		grab.grabEnd()
+		beadHand.letGo()
 		grab.spinEnd()
 		grab.tiltEnd()
 		return nil
@@ -227,6 +236,16 @@ func wireModelInput() {
 			pinchDist = d
 			return nil
 		}
+		if beadHand.held {
+			if touches.Get("length").Int() == 0 {
+				beadHand.letGo()
+				return nil
+			}
+			e.Call("preventDefault")
+			t := touches.Index(0)
+			beadHand.move(t.Get("clientX").Float(), t.Get("clientY").Float())
+			return nil
+		}
 		if grab.grabState.held {
 			if touches.Get("length").Int() == 0 {
 				grab.grabEnd()
@@ -255,6 +274,7 @@ func wireModelInput() {
 		}
 		if args[0].Get("touches").Get("length").Int() == 0 {
 			grab.grabEnd() // last finger up: let go of the figure
+			beadHand.letGo()
 			shd.pointerRelease()
 		}
 		dragging = false
@@ -445,10 +465,11 @@ func wireWheelBindings() {
 // pressTakesFigure reports whether a press goes to the figure rather than
 // turning the view: with Measure armed, a press near a point that matters
 // takes the point (measure_js.go); a figure with weight can be picked up,
-// on the figure taking hold of it (turtlegrab_js.go). Off them, a press
+// on the figure taking hold of it (turtlegrab_js.go), and so can a dot of the
+// Rubber Bands (beadgrab_js.go). Off them, a press
 // turns the view as always, and neither needs a mode set first.
 func pressTakesFigure(clientX, clientY float64) bool {
-	return measurePick(clientX, clientY) || grab.grabBegin(clientX, clientY)
+	return measurePick(clientX, clientY) || beadHand.take(clientX, clientY) || grab.grabBegin(clientX, clientY)
 }
 
 // hoverFigure is the cursor's affordance over the figure: the point a press
@@ -456,6 +477,9 @@ func pressTakesFigure(clientX, clientY float64) bool {
 func hoverFigure(clientX, clientY float64) {
 	if measureMode() != 0 {
 		measureHover(clientX, clientY)
+		return
+	}
+	if beadHand.hover(clientX, clientY) {
 		return
 	}
 	grab.grabHover(clientX, clientY)
