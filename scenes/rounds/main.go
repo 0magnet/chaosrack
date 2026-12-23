@@ -113,7 +113,8 @@ func pressed(in scenekit.In, t float64) int {
 }
 
 func frame(in scenekit.In) scenekit.Out {
-	set := map[string]any{"view-n": 2, "sweep-p": loops, "loop-rec": 0, "loop-stop": pressed(in, stop), "grid-ovl": 0, "takens-gain": 13, "camera-zoom": 66}
+	set := map[string]any{"view-n": 2, "sweep-p": loops, "loop-rec": 0, "loop-stop": pressed(in, stop), "grid-ovl": 0, "takens-gain": 10.5,
+		"camera-zoom": 66}
 	sounding := 0
 	for i := range parts {
 		if pressed(in, begins(i)) == 1 || pressed(in, begins(i)+long) == 1 {
@@ -128,7 +129,10 @@ func frame(in scenekit.In) scenekit.Out {
 	if in.T >= begins(sounding)-rest/4 {
 		maps.Copy(set, parts[sounding].knobs)
 	}
-	if in.T >= last {
+	switch {
+	case in.T < long:
+		set["view-n"] = 0 // nothing repeats yet, so what is played is drawn alone
+	case in.T >= last:
 		set["grid-ovl"] = 1
 	}
 	return scenekit.Out{

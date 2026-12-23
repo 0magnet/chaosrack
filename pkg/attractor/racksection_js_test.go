@@ -40,10 +40,10 @@ func TestEveryBayNamesAModuleThatExists(t *testing.T) {
 	// Built at runtime rather than declared in the markup, so the parser
 	// below cannot see them: the two model selectors (buildCategoryModules),
 	// the Mod module (buildModMatrix), Custom's Equation editor
-	// (buildCustomPanel), the Synth bay's modules (synthModules), the Player
-	// and the Drums (wireDrumsModule), and the
+	// (buildCustomPanel), the Synth bay's modules (synthModules), the Player,
+	// the Drums (wireDrumsModule), the Looper (buildModule) and the
 	// Mixer (mixModule).
-	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums"} {
+	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper"} {
 		have[k] = true
 	}
 	for _, m := range synthModules {
