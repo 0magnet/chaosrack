@@ -30,6 +30,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/preset"
@@ -729,14 +730,17 @@ func inside(it *rackpic.Item, box [4]float64) bool {
 
 // angle is where a dial's pointer stands for value v: where the page drew it
 // for the catalog's value, moved by the share of the travel v is from there
-// across the knob's 270°. That is the page's turn for its linear dials and
-// keeps the default exact for the rest (level knobs in decibels, detented
-// inputs), whose curves the catalog does not record.
+// across the knob's sweep, bent as the page bends it (controlhand.Taper). That
+// is the page's turn for its dials, and keeps the default exact for the rest
+// (level knobs in decibels, detented inputs), whose curves the catalog does
+// not record.
 func (p pointer) angle(c *racktui.Control, v float64) float64 {
 	if isFullTurn(c.ID) {
 		return math.Mod(math.Mod(p.at+360*(v-p.v0)/(c.Max-c.Min), 360)+360, 360)
 	}
-	return min(max(p.at+270*(v-p.v0)/(c.Max-c.Min), -135), 135)
+	turned := func(v float64) float64 { return controlhand.TurnOf(controlhand.Taper(c.ID), v, c.Min, c.Max) }
+	sweep := controlhand.SweepDeg(c.ID)
+	return min(max(p.at+sweep*(turned(v)-turned(p.v0)), -sweep/2), sweep/2)
 }
 
 // isFullTurn reports whether dial id turns all the way round over its

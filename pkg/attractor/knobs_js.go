@@ -39,6 +39,8 @@ var kb struct {
 	max      float64
 	fine     bool
 	sweep    float64 // degrees the knob turns across its range (knobSweep)
+	taper    float64 // how its travel is bent (controlhand.Taper)
+	turned   float64 // how far round it is, 0 to 1: a bent knob's turn can be less than a step
 	cx, cy   float64
 	prevAng  float64
 	active   bool
@@ -81,18 +83,13 @@ func turnStyle(style js.Value, deg float64) {
 	style.Call("setProperty", "--a", strconv.FormatFloat(deg, 'f', 1, 64)+"deg")
 }
 
-func knobAngleForValue(v, lo, hi, sweep float64) float64 {
+// knobAngleForValue is where the pointer of a knob over lo..hi stands at v, its
+// travel bent by taper (controlhand.Taper).
+func knobAngleForValue(taper, v, lo, hi, sweep float64) float64 {
 	if hi <= lo {
 		return 0
 	}
-	t := (v - lo) / (hi - lo)
-	if t < 0 {
-		t = 0
-	}
-	if t > 1 {
-		t = 1
-	}
-	return -sweep/2 + sweep*t
+	return -sweep/2 + sweep*controlhand.TurnOf(taper, v, lo, hi)
 }
 
 // initKnobDrag wires the one-time document listeners that turn the active
@@ -120,6 +117,9 @@ func initKnobDrag() {
 				return
 			}
 			v += float64(n) * kb.step * scale
+		} else if kb.taper != 1 {
+			kb.turned = controlhand.Clamp(controlhand.DialTurned(kb.turned, 0, 1, kb.sweep, d, scale), 0, 1)
+			v = controlhand.ValueAt(kb.taper, kb.turned, kb.min, kb.max)
 		} else {
 			v = controlhand.DialTurned(v, kb.min, kb.max, kb.sweep, d, scale)
 		}
@@ -498,12 +498,16 @@ func ringTicks(n int, deg func(int) float64, major func(int) bool) string {
 // lower half, clear of the numeric LED that sits above the knob) and the tick
 // ring conveys the gradations between. Decorative (pointer-events:none),
 // behind the knob.
-func addValueDial(wrap js.Value, lo, hi float64) {
+func addValueDial(wrap js.Value, taper, lo, hi float64) {
 	dial := dom.Doc.Call("createElement", "span")
 	dial.Set("className", "knob-dial value-dial")
 	// How its ring lights, for a front end without the page (ring.go): a run
 	// over the range, unless it is made an endless ring or a selector's.
-	dial.Call("setAttribute", "data-ring", RingSpec{turn: turnSpec{kind: turnBounded, lo: lo, hi: hi}}.String())
+	ring := RingSpec{turn: turnSpec{kind: turnBounded, lo: lo, hi: hi}}
+	if taper != 1 {
+		ring.taper = taper
+	}
+	dial.Call("setAttribute", "data-ring", ring.String())
 	// Discrete tick marks spanning ONLY the knob's 270° travel (−135°→+135°),
 	// not the full circle — so the scale matches how far the knob actually
 	// turns. A major (longer) tick every quarter aligns with where the min/max
@@ -650,7 +654,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 
 	var dial js.Value // the value dial, once there is one: its ticks are an LED ring
 	id := slider.Get("id").String()
-	sweep := knobSweep(id)
+	sweep, taper := knobSweep(id), controlhand.Taper(id)
 	update := func() {
 		v := dom.Num(slider)
 		// An endless knob (turns_js.go) points round its lap and lights a
@@ -661,7 +665,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 		if sp, ok := switchPots[id]; ok {
 			v = sp.snap(v)
 		}
-		ang := knobAngleForValue(v, lo, hi, sweep)
+		ang := knobAngleForValue(taper, v, lo, hi, sweep)
 		if endless {
 			ang = spec.angle(v)
 		}
@@ -670,7 +674,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			if endless {
 				paintRing(dial, spec, v)
 			} else {
-				from, to := ringLit(v, lo, hi, dialTicks)
+				from, to := ringLit(controlhand.ValueAt(1, controlhand.TurnOf(taper, v, lo, hi), lo, hi), lo, hi, dialTicks)
 				lightRing(dial, from, to)
 			}
 		}
@@ -703,7 +707,8 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			kb.cy = r.Get("top").Float() + r.Get("height").Float()/2
 			kb.prevAng = math.Atan2(e.Get("clientY").Float()-kb.cy, e.Get("clientX").Float()-kb.cx)
 			kb.slider, kb.min, kb.max, kb.fine, kb.active = slider, lo, hi, fineMode, true
-			kb.sweep = sweep
+			kb.sweep, kb.taper = sweep, taper
+			kb.turned = controlhand.TurnOf(taper, dom.Num(slider), lo, hi)
 			kb.knobEl = el
 			// In a bank it is an encoder (see kb). Asked at the grab, because
 			// the cell is made before the bank it is mounted in.
@@ -762,7 +767,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 		registerKnobHover(fine, nudge(true))
 	}
 	if valueDial {
-		addValueDial(wrap, lo, hi)
+		addValueDial(wrap, taper, lo, hi)
 		dial = wrap.Call("querySelector", ".value-dial")
 		update()
 	}

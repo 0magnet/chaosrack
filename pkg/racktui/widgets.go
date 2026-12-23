@@ -3,6 +3,8 @@ package racktui
 import (
 	"fmt"
 	"strconv"
+
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
 // What a control SAYS, as opposed to what it looks like.
@@ -38,7 +40,7 @@ func fracOf(c Control) float64 {
 	if err != nil {
 		v = c.Def
 	}
-	return (v - c.Min) / (c.Max - c.Min)
+	return controlhand.TurnOf(controlhand.Taper(c.ID), v, c.Min, c.Max)
 }
 
 // shortNum trims a value for a narrow LED without lying about it: a number

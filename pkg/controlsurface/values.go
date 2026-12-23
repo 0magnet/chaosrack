@@ -56,7 +56,7 @@ func Turn(c *racktui.Control) float64 {
 			return 1
 		}
 	case c.Max > c.Min:
-		return max(0, min(1, (number(c)-c.Min)/(c.Max-c.Min)))
+		return controlhand.TurnOf(controlhand.Taper(c.ID), number(c), c.Min, c.Max)
 	}
 	return 0
 }
@@ -119,7 +119,7 @@ func ValueAtTurn(c *racktui.Control, turn float64) string {
 	case c.IsText || !(c.Max > c.Min):
 		return c.Value
 	}
-	return numberFormat(c, c.Min+turn*(c.Max-c.Min))
+	return numberFormat(c, controlhand.ValueAt(controlhand.Taper(c.ID), turn, c.Min, c.Max))
 }
 
 // numberFormat is v held to c's travel and put on its step, written with

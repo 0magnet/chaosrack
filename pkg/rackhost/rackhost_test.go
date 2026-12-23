@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -128,8 +129,8 @@ func TestTurningADialTurnsItsPointer(t *testing.T) {
 	if !ok {
 		t.Fatalf("turning %s changed nothing in the picture", id)
 	}
-	if got := *it.Angle; got < ptr.at || got > 135 {
-		t.Errorf("%s at its top: pointer at %.1f°, want from %.1f° up to 135°", id, got, ptr.at)
+	if got, top := *it.Angle, controlhand.SweepDeg(id)/2; got < ptr.at || got > top {
+		t.Errorf("%s at its top: pointer at %.1f°, want from %.1f° up to %g°", id, got, ptr.at, top)
 	}
 }
 
