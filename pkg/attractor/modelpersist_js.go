@@ -85,7 +85,7 @@ func wirePersistControls() {
 // or false when there is none it can keep.
 func persistMesh() (*linedraw.Mesh, bool) {
 	m := &mpersist.mesh
-	*m = linedraw.Mesh{Vertices: gpu.verts, Stride: gpu.stride}
+	*m = linedraw.Mesh{Vertices: gpu.verts, Lights: gpu.lights, Stride: gpu.stride}
 	switch {
 	case gpu.stride == 4:
 		lt := gpu.lastTrace

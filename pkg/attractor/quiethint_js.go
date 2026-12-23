@@ -28,10 +28,7 @@ func quietNoteStep(frames float64) {
 	q := &quietNote
 	mode := run.selectedMode
 	peak := float32(1)
-	needs := ModelOf(mode).Needs
-	if opening.off {
-		needs = ""
-	}
+	needs := QuietNeeds(mode, !opening.off, len(keys.sounding()) > 0)
 	waiting := LoopWaits(mode, loops.loop.State())
 	if waiting {
 		needs = "▶ Play the loop, or press the key ["

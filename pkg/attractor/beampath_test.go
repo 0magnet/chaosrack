@@ -62,11 +62,11 @@ func TestBeamWalkDrawsWhatItCrosses(t *testing.T) {
 // A strip is one stroke, closed only if it ends where it began.
 func TestBeamFromStrip(t *testing.T) {
 	var open, closed beamPath
-	open.fromStrip([]float32{0, 0, 0, 9, 1, 0, 0, 9, 1, 1, 0, 9}, 0, 3)
+	open.fromStrip([]float32{0, 0, 0, 9, 1, 0, 0, 9, 1, 1, 0, 9}, nil, 0, 3)
 	if !open.lit[0] || !open.lit[1] || open.lit[2] {
 		t.Errorf("open strip lit %v", open.lit)
 	}
-	closed.fromStrip([]float32{0, 0, 0, 9, 1, 0, 0, 9, 0, 0, 0, 9}, 0, 3)
+	closed.fromStrip([]float32{0, 0, 0, 9, 1, 0, 0, 9, 0, 0, 0, 9}, nil, 0, 3)
 	if !closed.lit[2] {
 		t.Errorf("closed strip lit %v", closed.lit)
 	}

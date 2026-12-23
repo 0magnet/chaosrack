@@ -174,11 +174,11 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	r.sound.mu.Lock()
 	waiting := !never && attractor.LoopWaits(model, r.sound.loop.loop.State())
 	r.sound.mu.Unlock()
-	needs := attractor.ModelOf(model).Needs
+	needs := attractor.QuietNeeds(model, on, len(r.sound.keysSounding()) > 0)
 	if waiting {
 		needs = attractor.LoopHint
 	}
-	if !on && !waiting || w < 160 || h < 90 || needs == "" {
+	if w < 160 || h < 90 || needs == "" {
 		return gridMark{}, false
 	}
 	left, right := r.sound.window(quietWindow)

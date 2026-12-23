@@ -69,6 +69,7 @@ func TestTorusSilence(t *testing.T) {
 func TestTorusTurnsToItsChord(t *testing.T) {
 	still := len(NewTorus().Surface().Faces)
 	torus := NewTorus()
+	torus.Follow = 1
 	torusHear(torus, 1.5, piano(0, 48000, 0.1, 60, 64, 67))
 	s := torus.Surface()
 	surfaceFinite(t, "C major", s, torus.Reach())

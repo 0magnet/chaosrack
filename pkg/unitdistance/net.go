@@ -3,6 +3,7 @@ package unitdistance
 import (
 	"math"
 	"strconv"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
 	"github.com/0magnet/chaosrack/pkg/harmony"
@@ -111,19 +112,19 @@ type Net struct {
 	Size     int // 1 to SizeMax
 	Solid    bool
 	Sweep    float64 // how fast rings of light go out, 0 to 1
-	Turn     float64 // degrees a second, in space
 	Names    bool
 
-	clock, yaw float64
-	made       settings
-	set        *Set
-	places     []beadmesh.Point // fitted to the model
-	pairs      []pair
-	hues       []float64 // the directions there are
-	near       float64   // the least distance between dots, on the model
-	arrived    float64   // 0 to 1, since the set changed
-	heard      float64   // how much any note sounds
-	mesh       beadmesh.Mesh
+	clock   float64
+	made    settings
+	set     *Set
+	places  []beadmesh.Point // fitted to the model
+	pairs   []pair
+	hues    []float64 // the directions there are
+	chains  []chain   // the pairs in the beam's order, nil until it draws (beam.go)
+	near    float64   // the least distance between dots, on the model
+	arrived float64   // 0 to 1, since the set changed
+	heard   float64   // how much any note sounds
+	mesh    beadmesh.Mesh
 }
 
 type settings struct {
@@ -143,7 +144,7 @@ const Extent = 3.0
 
 // NewNet is a Net that has heard nothing.
 func NewNet() *Net {
-	return &Net{Listener: harmony.NewListener(), Pattern: PatternField, Step: 3, Size: 8, Sweep: 0.4, Turn: 8, Names: true}
+	return &Net{Listener: harmony.NewListener(), Pattern: PatternField, Step: 3, Size: 8}
 }
 
 // Hear takes the next samples of the signal, rate a second.
@@ -169,7 +170,6 @@ func (n *Net) Advance(dt float64) {
 	dt = min(dt, 0.25)
 	n.Listener.Advance(dt)
 	n.clock += dt * min(max(n.Sweep, 0), 1)
-	n.yaw = math.Remainder(n.yaw+dt*n.Turn*math.Pi/180, 2*math.Pi)
 	n.arrived = min(n.arrived+dt/0.7, 1)
 	loud := 0.0
 	for _, l := range n.Listener.Level {
@@ -224,7 +224,7 @@ func (n *Net) make(now settings) {
 		}
 	}
 	n.near = math.Sqrt(near)
-	n.pairs, n.hues = n.pairs[:0], n.hues[:0]
+	n.pairs, n.hues, n.chains = n.pairs[:0], n.hues[:0], nil
 	ways := map[int]int{}
 	for _, q := range n.set.Pairs(StepOf(now.pattern, now.solid, now.step)) {
 		hue := bearing(n.places[q[0]], n.places[q[1]])
@@ -278,12 +278,6 @@ func (n *Net) lights() []float64 {
 	return out
 }
 
-// How lit the farthest of a set in space is and the nearest, for 1 in the plane.
-const (
-	farthestLit = 0.06
-	nearestLit  = 1.35
-)
-
 // Surface is the net now.
 func (n *Net) Surface() *rasterview.Surface {
 	if n.set == nil {
@@ -292,13 +286,9 @@ func (n *Net) Surface() *rasterview.Surface {
 	m := &n.mesh
 	m.Reset()
 	const lift = Extent * 0.05
-	yaw, pitch := 0.0, 0.0
-	if n.made.solid {
-		yaw, pitch = n.yaw+0.35, 0.42
-	}
 	at := make([]beadmesh.Point, len(n.places))
 	for i, p := range n.places {
-		at[i] = beadmesh.Turned(p, yaw, pitch)
+		at[i] = p
 		at[i][1] += lift
 	}
 	crowd := math.Sqrt(float64(max(len(n.pairs), 1)))
@@ -316,15 +306,6 @@ func (n *Net) Surface() *rasterview.Surface {
 		wave := 0.5 + 0.5*math.Cos(2*math.Pi*(1.1*out-0.5*n.clock))
 		return (1 - n.heard) * wave * wave * 0.5
 	}
-	// In space the far side fades, or a large set is one tangle: what is near
-	// is read against what is behind it.
-	near := func(i int) float64 {
-		if !n.made.solid {
-			return 1
-		}
-		z := min(max(0.5+0.5*at[i][2]/(Extent*0.93), 0), 1)
-		return farthestLit + (nearestLit-farthestLit)*z*z
-	}
 	for i, q := range n.pairs {
 		a, b := at[q.from], at[q.to]
 		l := lit[q.way]
@@ -341,20 +322,36 @@ func (n *Net) Surface() *rasterview.Surface {
 				a[k], b[k] = middle+(a[k]-middle)*grown, middle+(b[k]-middle)*grown
 			}
 		}
-		bright := [2]float64{(dark + 0.75*l + ring(q.from)) * near(q.from), (dark + 0.75*l + ring(q.to)) * near(q.to)}
+		bright := [2]float64{(dark + 0.75*l + ring(q.from)), (dark + 0.75*l + ring(q.to))}
 		w := thick * (0.85 + 0.75*l)
 		m.Rod(a, b, [2]float64{w, w}, [2]float64{q.hue, q.hue}, bright, 3)
 	}
 	r := min(n.near*0.24, Extent*0.03)
 	r = max(r, thick*1.9)
 	for i, p := range at {
-		m.Bead(p, r, beadmesh.White, (0.85+0.5*ring(i))*min(near(i), 1), len(at) < 100)
+		m.Bead(p, r, beadmesh.White, 0.85+0.5*ring(i), len(at) < 100)
 	}
 	if n.Names {
 		dots, pairs := n.Counts()
 		text := strconv.Itoa(dots) + " DOTS  " + strconv.Itoa(pairs) + " PAIRS  STEP " +
-			n.set.StepName(n.made.pattern, StepOf(n.made.pattern, n.made.solid, n.made.step))
+			n.stepName()
 		m.Lettering(text, beadmesh.Point{0, -Extent * 1.02, Extent * 0.05}, Extent*0.07, beadmesh.White, 0.9)
 	}
 	return m.Surface()
+}
+
+// Press tells it which of the rack's keys are down (harmony.Listener).
+func (n *Net) Press(held, struck []int) { n.Listener.Press(held, struck) }
+
+func (n *Net) stepName() string {
+	return n.set.StepName(n.made.pattern, StepOf(n.made.pattern, n.made.solid, n.made.step))
+}
+
+// StepShown is the step's length in the four characters of a readout, r for
+// the root.
+func (n *Net) StepShown() string {
+	if n.set == nil {
+		n.Advance(0)
+	}
+	return strings.Replace(n.stepName(), "√", "r", 1)
 }

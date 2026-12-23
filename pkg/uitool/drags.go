@@ -251,8 +251,7 @@ func (d *dragsCheck) dotDragged(dim float64) {
 	name := fmt.Sprintf("bands-%.0fd", dim+2)
 	d.openFigure("bands&ar=0")
 	d.set("bands-dim", dim)
-	d.set("bands-turn", 0)
-	d.set("bands-drift", 0)
+	d.set("bands-look", 1) // whose dots are white
 	time.Sleep(1500 * time.Millisecond)
 	dots := modelDots(d.picture(name + "-before"))
 	d.expect(len(dots) >= 3, fmt.Sprintf("%s: %d dots are seen", name, len(dots)))
@@ -263,6 +262,9 @@ func (d *dragsCheck) dotDragged(dim float64) {
 	pose := d.poseLinked()
 	from := dotApart(dots)
 	to := dragsPoint{dragsW/2 + 0.3*(from.x-dragsW/2), from.y + 45}
+	if dim > 0 { // clear of the nets, which dim a dot behind them
+		to = dragsPoint{from.x + 40, from.y - 10}
+	}
 	d.touch("touchStart", from)
 	d.slide([]dragsPoint{from}, []dragsPoint{to})
 	now := modelDots(d.picture(name + "-held"))

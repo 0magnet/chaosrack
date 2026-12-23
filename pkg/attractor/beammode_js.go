@@ -65,9 +65,17 @@ func beamDraws(mode string) bool {
 }
 
 // beamSounds: Model Out plays the beam — always for a solid, which has
-// nothing else to play, and for a figure while the beam draws it.
+// nothing else to play, as a BeamFigure has, and for a figure while the beam
+// draws it.
 func beamSounds(mode string) bool {
-	return len(beam.path.pts) > 1 && beam.mode == mode && (beamGeometry(mode) || beamDraws(mode))
+	return len(beam.path.pts) > 1 && beam.mode == mode && (beamGeometry(mode) || beamDraws(mode) || beamFigure(mode))
+}
+
+// beamFigure reports whether mode is a BeamFigure in its beam look, which has
+// no other signal than the path.
+func beamFigure(mode string) bool {
+	s := surfaceModes[mode]
+	return s != nil && s.beamed()
 }
 
 // capture rebuilds the path from what the model last uploaded, if that is
@@ -83,7 +91,7 @@ func (b *beamState) capture(mode string) {
 	case gpu.stride == 4 && t.ok && t.mode.Equal(glctx.Types.Lines):
 		b.path.fromLines(gpu.verts[min(t.first*4, len(gpu.verts)):], 4, nil, t.n)
 	case gpu.stride == 4 && t.ok && t.mode.Equal(glctx.Types.LineStrip):
-		b.path.fromStrip(gpu.verts, t.first, t.n)
+		b.path.fromStrip(gpu.verts, gpu.lights, t.first, t.n)
 	default:
 		b.path.reset()
 	}
@@ -230,6 +238,7 @@ func beamCameraFrame() beamFrame {
 // models upload into, so the cached mesh is marked stale (the next static
 // frame uploads its own again) and the views replay these lines.
 func (r *renderer) drawBeam(v []float32) {
+	r.lights = nil
 	n := len(v) / 4
 	r.staticDirty = true
 	r.lastTrace.mode, r.lastTrace.first, r.lastTrace.n, r.lastTrace.ok = glctx.Types.Lines, 0, n, n > 0

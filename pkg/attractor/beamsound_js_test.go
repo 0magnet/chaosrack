@@ -14,7 +14,7 @@ func TestTheBeamSoundsItsCircuit(t *testing.T) {
 	saved, savedSpd, savedLvl := beam.path, modelOut.speed, modelOut.level
 	defer func() { beam.path, modelOut.speed, modelOut.level = saved, savedSpd, savedLvl }()
 	beam.path = beamPath{}
-	beam.path.fromStrip([]float32{-0.5, -0.5, 0, 0, 0.5, -0.5, 0, 0, 0.5, 0.5, 0, 0, -0.5, 0.5, 0, 0, -0.5, -0.5, 0, 0}, 0, 5)
+	beam.path.fromStrip([]float32{-0.5, -0.5, 0, 0, 0.5, -0.5, 0, 0, 0.5, 0.5, 0, 0, -0.5, 0.5, 0, 0, -0.5, -0.5, 0, 0}, nil, 0, 5)
 	modelOut.speed, modelOut.level = 0, 100
 	const sr = 48000.0
 	period := 4 / beamSpeed() * sr // samples round a perimeter of 4

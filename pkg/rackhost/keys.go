@@ -432,13 +432,14 @@ func (v *keyVoice) stopsAt() int {
 // keyBank is the keyboard's sound: the settings, the level, and every note
 // sounding.
 type keyBank struct {
-	p      keysynth.Params
-	lvl    float64
-	level  keysynth.LevelGlide // lvl as it is followed
-	gains  []float64           // and at each sample being made, with the headroom
-	voices []*keyVoice
-	held   map[int]*keyVoice // the notes whose keys are down
-	edits  int               // counts the keys going down and up, for the picture
+	p       keysynth.Params
+	lvl     float64
+	level   keysynth.LevelGlide // lvl as it is followed
+	gains   []float64           // and at each sample being made, with the headroom
+	voices  []*keyVoice
+	held    map[int]*keyVoice // the notes whose keys are down
+	strikes attractor.StrikeLog
+	edits   int // counts the keys going down and up, for the picture
 	// stolen is the notes add took a voice from, since the player last
 	// looked.
 	stolen []int
@@ -592,6 +593,7 @@ func (k *keyBank) down(midi, wait int) {
 		return
 	}
 	k.held[midi] = k.strike(midi, k.clock+wait, 1, -1)
+	k.strikes.Add(midi)
 }
 
 // up lets midi go.
@@ -616,6 +618,7 @@ func (k *keyBank) up(midi int) {
 // pass sounds midi as a glissando passes it: from wait samples on, for dur.
 func (k *keyBank) pass(midi, wait, dur int) {
 	k.strike(midi, k.clock+wait, 1, dur)
+	k.strikes.Add(midi)
 }
 
 // lit is every key sounding as if pressed: held, or passed and not yet let

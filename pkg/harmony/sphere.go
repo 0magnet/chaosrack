@@ -3,6 +3,7 @@ package harmony
 import (
 	"image"
 	"math"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -26,14 +27,17 @@ type Sphere struct {
 	Apart    float64 // degrees from a note's chords to those a fifth up
 	Follow   float64 // how far the planet turns to face its chord, 0 to 1
 
-	low    int // the lowest note of the chord drawn
-	turns  int
-	turn   float64 // the longitude at the front, in degrees
-	on     [Classes]bool
-	live   ribbon
-	steady ribbon // live as it was while its chord stood
-	stood  float64
-	layers []ribbon // the oldest first
+	low         int // the lowest note of the chord drawn
+	octave      int // and its octave, from middle C's
+	turns       int
+	turn        float64 // the longitude at the front, in degrees
+	on          [Classes]bool
+	live        ribbon
+	steady      ribbon // live as it was while its chord stood
+	stood       float64
+	steadyKeyed bool     // steady is of the rack's own keys, however short
+	steadyLevel float64  // of its weakest note
+	layers      []ribbon // the oldest first
 
 	verts []float32
 	faces []uint16
@@ -46,6 +50,7 @@ type ribbon struct {
 	bright [ribbonParts + 1]float64    // less where it only hurries across
 	chord  [Classes]bool
 	lowest int
+	octave int     // of the lowest note, from middle C's
 	light  float64 // 0 to 1
 }
 
@@ -70,15 +75,16 @@ const (
 	memory       = 0.62 // how bright a chord is once it is only remembered
 )
 
-// An orbit's tilt, 25 degrees.
+// An orbit's tilt, in radians: 25 degrees for middle C's octave, and so much
+// more for each octave under it and less for each over it.
 const (
-	orbitCos = 0.9063
-	orbitSin = 0.4226
+	orbitTilt   = 25 * math.Pi / 180
+	orbitOctave = 13 * math.Pi / 180
 )
 
 // NewSphere is a Sphere that has heard nothing.
 func NewSphere() *Sphere {
-	return &Sphere{Listener: NewListener(), Lag: 90, Wide: 3.5, Fade: 60, Keep: 12, Apart: 30, Follow: 1, turns: 1}
+	return &Sphere{Listener: NewListener(), Lag: 90, Wide: 3.5, Fade: 60, Keep: 12, Apart: 30, turns: 1}
 }
 
 // Hear takes the next samples of the signal, rate a second.
@@ -96,7 +102,10 @@ func (s *Sphere) Advance(dt float64) {
 	now := s.Listener.Chord()
 	silent := now == ([Classes]bool{})
 	if settled || silent {
-		s.remember()
+		s.remember(settled && s.Listener.passed(s.stood))
+		if settled && s.Listener.Keyed() {
+			s.live.light = 0 // a ring of its own, not the last one bent
+		}
 	}
 	for i := range s.layers {
 		s.layers[i].light -= dt / min(max(s.Fade, 1), 600)
@@ -112,7 +121,20 @@ func (s *Sphere) Advance(dt float64) {
 	s.trace(dt, settled)
 	if !silent && now == s.Listener.on {
 		s.live.chord = now
-		s.steady = s.live
+		// Its notes fall away one after another, and the ribbon unwinds with
+		// them. What is kept is how it was at its fullest.
+		weakest := 1.0
+		for c, on := range now {
+			if on {
+				weakest = min(weakest, s.Listener.Level[c])
+			}
+		}
+		if s.stood == 0 {
+			s.steadyLevel = 0
+		}
+		if weakest >= 0.97*s.steadyLevel {
+			s.steady, s.steadyKeyed, s.steadyLevel = s.live, s.Listener.Keyed(), max(s.steadyLevel, weakest)
+		}
 		s.stood += dt
 	}
 }
@@ -127,14 +149,14 @@ func (s *Sphere) sounding() bool {
 }
 
 // remember keeps the chord that has just ended, in place of the same one
-// played before.
-func (s *Sphere) remember() {
-	if s.stood >= passingTime {
+// played before, but not one that was only on the way to the next.
+func (s *Sphere) remember(passed bool) {
+	if s.stood > 0 && !passed && (s.stood >= passingTime || s.steadyKeyed) {
 		old := s.steady
 		old.light = 1
 		kept := s.layers[:0]
 		for _, l := range s.layers {
-			if l.chord != old.chord || l.lowest != old.lowest {
+			if l.chord != old.chord || l.lowest != old.lowest || l.octave != old.octave {
 				kept = append(kept, l)
 			}
 		}
@@ -189,7 +211,7 @@ func (s *Sphere) trace(dt float64, settled bool) {
 		settled = settled || on && !s.on[c]
 	}
 	if settled {
-		s.low = l.Lowest
+		s.low, s.octave = max(l.Lowest, 0), (max(l.LowestKey, 0)-60+10*Classes)/Classes-10
 	}
 	// Without the notes dying away, which would wind it for a chord nobody
 	// is playing.
@@ -197,8 +219,11 @@ func (s *Sphere) trace(dt float64, settled bool) {
 	for c, on := range l.on {
 		sure[c] = on && l.Level[c] > 0.5
 	}
+	if s.stood > 0 && slices.Max(l.Level[:]) < s.steadyLevel/2 {
+		return // the chord is dying away, and stays wound as it is
+	}
 	s.turns = chordTurns(&sure, s.low)
-	s.on, s.live.lowest = l.on, s.low
+	s.on, s.live.lowest, s.live.octave = l.on, s.low, s.octave
 	lag := min(max(s.Lag, 10), 170) * math.Pi / 180
 	ease := 1 - math.Exp(-dt/easeTime)
 	if s.live.light < 0.02 {
@@ -208,6 +233,7 @@ func (s *Sphere) trace(dt float64, settled bool) {
 	for _, v := range l.Level {
 		full += v
 	}
+	orbitSin, orbitCos := math.Sincos(orbitTilt - orbitOctave*float64(min(max(s.octave, -4), 4)))
 	for i := range s.live.at {
 		t := float64(i) / ribbonParts * 2 * math.Pi * float64(s.turns)
 		var a, b, c float64
@@ -244,6 +270,9 @@ func (s *Sphere) trace(dt float64, settled bool) {
 		s.live.bright[i] += (near - s.live.bright[i]) * ease
 	}
 	s.live.light += (1 - s.live.light) * (1 - math.Exp(-dt/0.06))
+	if s.Listener.keys.down {
+		s.live.light = 1
+	}
 	to := s.longitudeOf(s.low)
 	to = s.turn + math.Remainder(to-s.turn, 360)
 	s.turn += (to - s.turn) * (1 - math.Exp(-dt/followTime))

@@ -23,6 +23,9 @@ type ModelOpening struct {
 	// Colors are the SRC and MAP rings', the model's own (Model.Colors) when
 	// unset.
 	Colors ModelColors
+	// Links has a link that says nothing of an opening open so too: the model
+	// was drawn another way when such links were made.
+	Links bool
 }
 
 // opens is an opening at a pose in degrees, colored by source src through map
@@ -61,8 +64,8 @@ const LinkOpening = "op"
 
 // LinkOpens reports whether link shows its model in its opening view.
 func LinkOpens(link string) bool {
-	_, rest, more := strings.Cut(link, "&")
-	if !more || rest == "" {
+	model, rest, more := strings.Cut(link, "&")
+	if !more || rest == "" || ModelOf(strings.TrimPrefix(model, "#")).Opens.Links {
 		return true
 	}
 	for part := range strings.SplitSeq(rest, "&") {
@@ -221,6 +224,26 @@ const (
 	quietPeak   = 0.001
 	quietFrames = 90
 )
+
+// KeysUnheardHint is what a sound model says while the Keys sound and RACK,
+// which it draws, is silent.
+const KeysUnheardHint = "The Keys sound, but the Mixer does not send them to RACK"
+
+// QuietNeeds is what model asks for in silence: a sound, in its opening view,
+// or, with the Keys sounding, the way from them to it.
+func QuietNeeds(model string, opening, keysSound bool) string {
+	needs := ModelOf(model).Needs
+	if needs != "" && keysSound {
+		if model == modelSongSphere.Key {
+			return "" // it has the keys as they are pressed
+		}
+		return KeysUnheardHint
+	}
+	if !opening {
+		return ""
+	}
+	return needs
+}
 
 // QuietHint follows how long a sound model has had nothing to draw.
 type QuietHint struct {

@@ -486,8 +486,9 @@ func generateForMode(mode string) {
 	}
 	// Spectrogram skin: paint the live texture onto a surface model
 	// instead of its wireframe, drawn through the same textured pipeline.
-	if s := surfaceModes[mode]; s != nil {
-		s.draw()
+	surface := surfaceModes[mode]
+	if surface != nil && !surface.beamed() {
+		surface.draw()
 		return
 	}
 	if skin.spectroSkin() && isSkinnable(mode) {
@@ -560,7 +561,9 @@ func generateForMode(mode string) {
 		sect.tick(mode)
 		return
 	}
-	if fn := modeGenerate[mode]; fn != nil {
+	if surface != nil {
+		beamGenerate(mode, surface.draw)
+	} else if fn := modeGenerate[mode]; fn != nil {
 		if latticeDraws(mode) {
 			latticeGenerate(fn)
 		} else {
@@ -738,7 +741,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 			// The buffer holds only the box's corners: the picture is the
 			// density image, drawn again as it stands.
 			drawDensityQuad()
-		case isAttractorMode(run.selectedMode):
+		case isAttractorMode(run.selectedMode) && surfaceModes[run.selectedMode] == nil:
 			gpu.bindTraceArray()
 			gpu.traceDraw(mapDrawMode(run.selectedMode), 0, run.pausedCount)
 		default:
@@ -1027,6 +1030,7 @@ func (r *renderer) traceDrawElements(mode js.Value, n int) {
 // with the projection moved by it, as the Gio window draws a wide line.
 func (r *renderer) tracePasses(mode js.Value, elements bool, first, n int) {
 	gl := glctx.GL
+	defer r.litBegin()()
 	draw := func() {
 		if elements {
 			gl.Call("drawElements", mode, n, glctx.Types.UnsignedShort, 0)

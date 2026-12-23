@@ -42,10 +42,11 @@ type keyboard struct {
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
 	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
-	keyEls    map[int]js.Value  // midi note → key element (highlight)
-	anchor    int               // midi note the Z row's C lands on
-	mouseNote int               // note held by the current mouse drag
-	touchNote int               // note held by the current touch (glissando)
+	strikes   StrikeLog
+	keyEls    map[int]js.Value // midi note → key element (highlight)
+	anchor    int              // midi note the Z row's C lands on
+	mouseNote int              // note held by the current mouse drag
+	touchNote int              // note held by the current touch (glissando)
 	// Where and when the drag or touch was last seen, for the glide between
 	// that and the next event (glide).
 	lastX, lastY, lastT float64
@@ -279,6 +280,7 @@ func (k *keyboard) noteOnAt(midi int, t0, level float64) {
 	}
 	t0 = max(t0, ctx.Get("currentTime").Float())
 	k.voices[midi] = k.strike(ctx, midi, t0, level)
+	k.strikes.Add(midi)
 	loops.heard(midi, t0, level)
 }
 
@@ -298,6 +300,7 @@ func (k *keyboard) passNote(midi int, t0, dur float64) {
 		return
 	}
 	k.strike(ctx, midi, t0, 1).release(t0+dur, false)
+	k.strikes.Add(midi)
 	k.timedAdd(midi, t0, dur)
 	loops.passed(midi, t0, dur, 1)
 	// Lit by the Web Animations API, on the note's own schedule, rather than

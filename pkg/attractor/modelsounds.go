@@ -132,30 +132,34 @@ var modelSoundTube = Model{
 	},
 }
 
-// harmony is the notes where related ones are neighbors (pkg/harmony), a
-// surface in the notes' own hues.
+// harmony is the notes where related ones are neighbors (pkg/harmony), each in
+// its own hue, which the beam's place along the colors is.
 var modelHarmony = Model{
-	Key: "harmony", Label: "Harmony Torus", Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
+	Key: "harmony", Label: "Harmony Torus", Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
+	Colors: modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{31.5, 0, 0}, Links: true},
 	Knobs: []ModelKnob{
 		// Unswept: the path and the turning go on from the last frame.
 		{ID: "harmony-path", Label: "path", Def: 6, Max: 24, Step: 1, Unswept: true},
-		{ID: "harmony-follow", Label: "foll", Def: 1, Max: 1, Step: 0.05, Unswept: true},
+		{ID: "harmony-follow", Label: "foll", Max: 1, Step: 0.05, Unswept: true},
 		modelKnob("harmony-fat", "fat", 0.52, 0.2, 0.8, 0.02),
-		modelDial("harmony-names", "name", 1, []string{"off", "on"}, nil),
+		modelDial("harmony-names", "name", 0, []string{"off", "on"}, nil),
+		lookDial("harmony-look"),
 	},
 }
 
 // songsphere is the Polar embedding's direction wound on a planet that keeps the
 // chords before (pkg/harmony). The same keep going between frames.
 var modelSongSphere = Model{
-	Key: "songsphere", Label: "Song Sphere", Needs: needsNotes, Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
+	Key: "songsphere", Label: "Song Sphere", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
+	Colors: modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{12, 0, 0}, Links: true},
 	Knobs: []ModelKnob{
 		{ID: "songsphere-lag", Label: "lag", Def: 90, Min: 10, Max: 170, Step: 5, Unswept: true},
 		{ID: "songsphere-wide", Label: "wide", Def: 3.5, Min: 1, Max: 12, Step: 0.5, Unswept: true},
 		{ID: "songsphere-fade", Label: "fade", Def: 60, Min: 5, Max: 600, Step: 5, Unswept: true},
 		{ID: "songsphere-keep", Label: "keep", Def: 12, Max: 16, Step: 1, Unswept: true},
 		{ID: "songsphere-apart", Label: "apart", Def: 30, Max: 60, Step: 5, Unswept: true},
-		{ID: "songsphere-follow", Label: "foll", Def: 1, Max: 1, Step: 0.05, Unswept: true},
+		{ID: "songsphere-follow", Label: "foll", Max: 1, Step: 0.05, Unswept: true},
+		lookDial("songsphere-look"),
 	},
 }
 

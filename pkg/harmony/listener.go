@@ -33,7 +33,7 @@ type Listener struct {
 	analyzer *acoustics.NoteAnalyzer
 	levels   []float64
 	peaks    []int
-	keys     [KeyCount]float64 // what is heard of each key now
+	heard    [KeyCount]float64 // what is heard of each key now
 	silent   float64           // seconds since a sample came
 
 	// Level is how much each note of the octave sounds, C first, 0 to 1.
@@ -43,17 +43,21 @@ type Listener struct {
 	Keys [KeyCount]float64
 	// Lowest is the lowest note sounding, by its place in the octave, or -1.
 	Lowest int
+	// LowestKey is the same note as a MIDI key, or -1.
+	LowestKey int
 
 	proven  [Classes]float64 // how long each has sounded
 	on      [Classes]bool
 	pending [Classes]bool
 	held    float64 // how long pending has stood
 	chord   [Classes]bool
+
+	keys keysPressed
 }
 
 // NewListener is a Listener that has heard nothing.
 func NewListener() *Listener {
-	return &Listener{levels: make([]float64, acoustics.NoteBins), Lowest: -1}
+	return &Listener{levels: make([]float64, acoustics.NoteBins), Lowest: -1, LowestKey: -1, keys: keysPressed{since: keysRing}}
 }
 
 // Hear takes the next samples of the signal, rate a second.
@@ -74,7 +78,7 @@ func (l *Listener) Advance(dt float64) bool {
 	if dt <= 0 {
 		return false
 	}
-	l.keys = [KeyCount]float64{}
+	l.heard = [KeyCount]float64{}
 	var target [Classes]float64
 	var doubt [Classes]bool
 	lowest := -1
@@ -82,12 +86,13 @@ func (l *Listener) Advance(dt float64) bool {
 		l.analyzer.Levels(l.levels)
 		target, doubt, lowest = l.notes()
 	}
+	fresh := l.keysTake(dt, &target, &doubt, &lowest)
 	if lowest >= 0 {
-		l.Lowest = lowest
+		l.Lowest, l.LowestKey = lowest%Classes, acoustics.NoteLow+lowest
 	}
 	rise, fall := 1-math.Exp(-dt/riseTime), 1-math.Exp(-dt/fallTime)
 	sounding := false
-	for k, to := range l.keys {
+	for k, to := range l.heard {
 		if c := k % Classes; target[c] == 0 || l.proven[c]+dt < proofTime || doubt[c] && l.proven[c]+dt < doubtTime {
 			to = 0
 		}
@@ -121,6 +126,9 @@ func (l *Listener) Advance(dt float64) bool {
 		}
 		sounding = sounding || l.on[c]
 	}
+	if chord, keyed := l.keysChord(fresh); keyed {
+		return chord
+	}
 	if l.on != l.pending {
 		l.pending, l.held = l.on, 0
 		return false
@@ -129,7 +137,7 @@ func (l *Listener) Advance(dt float64) bool {
 	if !sounding {
 		if l.held > chordHold {
 			l.chord = [Classes]bool{} // so the same chord struck again is a new one
-			l.Lowest = -1
+			l.Lowest, l.LowestKey = -1, -1
 		}
 		return false
 	}
@@ -144,7 +152,7 @@ func (l *Listener) Advance(dt float64) bool {
 func (l *Listener) Chord() [Classes]bool { return l.chord }
 
 // notes is each note's level now, 0 to 1, whether it may be only a strike's
-// overtone, and the lowest one's place.
+// overtone, and the lowest one, counted from acoustics.NoteLow.
 func (l *Listener) notes() (out [Classes]float64, doubt [Classes]bool, lowest int) {
 	lowest = -1
 	loudest := acoustics.NoteFloorDB
@@ -166,14 +174,14 @@ func (l *Listener) notes() (out [Classes]float64, doubt [Classes]bool, lowest in
 		// Half way down in dB is still a note played.
 		v := there * min(share*2, 1)
 		if k := int(math.Round(float64(i) / acoustics.NoteSteps)); k < KeyCount {
-			l.keys[k] = max(l.keys[k], v)
+			l.heard[k] = max(l.heard[k], v)
 		}
 		if v > out[c] {
 			doubt[c] = louder && (doubt[c] || out[c] == 0)
 			out[c] = v
 		}
 		if lowest < 0 && share > 0.5 {
-			lowest = c
+			lowest = int(math.Round(float64(i) / acoustics.NoteSteps))
 		}
 	}
 	return out, doubt, lowest

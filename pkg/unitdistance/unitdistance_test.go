@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
+	"github.com/0magnet/chaosrack/pkg/beampath"
 )
 
 // Counts worked out by hand, from the literature, or known by formula.
@@ -87,10 +88,11 @@ func TestPairsAgainstDecimals(t *testing.T) {
 	}
 }
 
-// Every rod drawn is the length of the step.
+// Every pair a step apart is drawn, by the beam as by the rods.
 func TestNetDrawsEveryPair(t *testing.T) {
 	n := NewNet()
 	n.Names = false
+	var beam beampath.Path
 	for p := PatternSquare; p <= PatternSums; p++ {
 		for _, n.Solid = range []bool{false, true} {
 			for n.Size = 1; n.Size <= SizeMax; n.Size++ {
@@ -99,6 +101,19 @@ func TestNetDrawsEveryPair(t *testing.T) {
 					n.Advance(1)
 					dots, pairs := n.Counts()
 					n.Surface()
+					n.Beam(&beam)
+					drawn := map[[2]int]bool{}
+					for _, c := range n.chains {
+						for k, d := range c.dots[1:] {
+							drawn[[2]int{min(d, c.dots[k]), max(d, c.dots[k])}] = true
+						}
+					}
+					if len(drawn) != pairs {
+						t.Fatalf("pattern %d solid %v size %d step %d: the beam draws %d pairs of %d", p, n.Solid, n.Size, n.Step, len(drawn), pairs)
+					}
+					if beam.Len() > 65535 {
+						t.Fatalf("pattern %d solid %v size %d step %d: a path of %d places", p, n.Solid, n.Size, n.Step, beam.Len())
+					}
 					bead := 16
 					if dots < 100 {
 						bead = 86
@@ -117,32 +132,5 @@ func BenchmarkNet(b *testing.B) {
 	for b.Loop() {
 		n.Advance(1e-3)
 		n.Surface()
-	}
-}
-
-// The far side of a set in space is darker than the near one, and a flat set
-// is lit alike all over.
-func TestNetFadesFarSide(t *testing.T) {
-	n := NewNet()
-	n.Names, n.Sweep = false, 0
-	for _, solid := range []bool{true, false} {
-		n.Solid = solid
-		n.Advance(1)
-		s := n.Surface()
-		var lit, count [2]float64
-		for i := 0; i < len(s.Verts); i += 5 {
-			side := 0
-			if solid && s.Verts[i+2] > 1 || !solid && s.Verts[i] > 1 {
-				side = 1
-			} else if solid && s.Verts[i+2] > -1 || !solid && s.Verts[i] > -1 {
-				continue
-			}
-			lit[side] += float64(s.Verts[i+4])
-			count[side]++
-		}
-		ratio := lit[1] / count[1] / (lit[0] / count[0])
-		if solid && ratio < 3 || !solid && math.Abs(ratio-1) > 0.05 {
-			t.Errorf("solid %v: one side is %.2f times as bright as the other", solid, ratio)
-		}
 	}
 }

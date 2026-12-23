@@ -40,23 +40,23 @@ type Bands struct {
 	Values   int  // how many values each piece of information may have
 	Solid    bool // in three dimensions
 	Drift    float64
-	Turn     float64 // degrees a second
-	Notes    bool    // a chord takes the beads
+	Notes    bool // a chord takes the beads
 	Names    bool
+	Beamed   bool    // drawn by Beam, which writes nothing under the figure
 	Eye      float64 // how far before the middle it is seen from, 0 for no perspective
 
-	clock, yaw float64
-	depth      float64 // 0 flat to 1 solid, on the way to Solid; under 0 before the first
-	scale      float64 // from units to the model's size, on the way
-	home       [BeadsMax]Point
-	homeFor    int // the beads home is laid out for
-	homeSolid  bool
-	held       int // the bead in hand, or -1
-	heldAt     Point
-	beads      []bead
-	playing    bool
-	quiet      float64 // seconds since the last note
-	mesh       beadmesh.Mesh
+	clock     float64
+	depth     float64 // 0 flat to 1 solid, on the way to Solid; under 0 before the first
+	scale     float64 // from units to the model's size, on the way
+	home      [BeadsMax]Point
+	homeFor   int // the beads home is laid out for
+	homeSolid bool
+	held      int // the bead in hand, or -1
+	heldAt    Point
+	beads     []bead
+	playing   bool
+	quiet     float64 // seconds since the last note
+	mesh      beadmesh.Mesh
 
 	labels  []int        // which way each cost has stepped aside
 	written [][3]float64 // where the costs were last written, x and y, and how wide
@@ -74,7 +74,7 @@ const Extent = 3.0
 
 // NewBands is a Bands that has heard nothing.
 func NewBands() *Bands {
-	b := &Bands{Listener: harmony.NewListener(), Beads: 7, Values: 2, Drift: 0.5, Turn: 10, Notes: true, Names: true, held: -1, depth: -1, quiet: 9}
+	b := &Bands{Listener: harmony.NewListener(), Beads: 7, Values: 2, Notes: true, held: -1, depth: -1, quiet: 9}
 	for range BeadsMax + harmony.Classes {
 		b.beads = append(b.beads, bead{note: -1})
 	}
@@ -236,9 +236,6 @@ func (b *Bands) Advance(dt float64) {
 	dt = min(max(dt, 0), 0.25)
 	b.Listener.Advance(dt)
 	b.clock += dt * (0.25 + 0.75*min(max(b.Drift, 0), 1))
-	if b.held < 0 {
-		b.yaw = math.Remainder(b.yaw+dt*b.Turn*math.Pi/180, 2*math.Pi)
-	}
 	quick := 1 - math.Exp(-dt/0.18)
 	b.depth += (deep - b.depth) * (1 - math.Exp(-dt/0.25))
 
@@ -337,18 +334,21 @@ func (b *Bands) BandsNow() (out []Band, total float64) {
 	return out, total
 }
 
-const pitch = 0.3 // how far the solid figure is tipped toward the viewer
-
-// raised lifts the figure clear of the writing under it.
-var raised = Point{0, Extent * 0.1, 0}
+// raised lifts the figure clear of the writing under it, where there is any.
+func (b *Bands) raised() Point {
+	if b.Beamed {
+		return Point{}
+	}
+	return Point{0, Extent * 0.1, 0}
+}
 
 // shown is place p on the model, and placed undoes it.
 func (b *Bands) shown(p Point) Point {
-	return add(scale(beadmesh.Turned(p, b.yaw*b.depth, pitch*b.depth), b.scale), raised)
+	return add(scale(p, b.scale), b.raised())
 }
 
 func (b *Bands) placed(p Point) Point {
-	return beadmesh.Unturned(scale(sub(p, raised), 1/b.scale), b.yaw*b.depth, pitch*b.depth)
+	return scale(sub(p, b.raised()), 1/b.scale)
 }
 
 // BeadsShown are where the beads that may be dragged are on the model: none
@@ -673,6 +673,22 @@ func (b *Bands) band(places []Point, round, hue, size, back float64) {
 		b.net(places, h, hue, bright)
 		return
 	}
+	path := outline(places, h, round)
+	behind := Extent * 0.03 * (0.4 + 0.6*(1-back))
+	var sheet []Point
+	for _, p := range path {
+		sheet = append(sheet, add(p, Point{0, 0, -behind - Extent*0.02}))
+	}
+	b.mesh.Sheet(sheet, hue, 0.13*size)
+	lift := Point{0, 0, Extent * 0.012 * back}
+	for i := range path {
+		b.mesh.Rod(add(path[i], lift), add(path[(i+1)%len(path)], lift), [2]float64{rubber, rubber}, [2]float64{hue, hue}, [2]float64{bright, bright}, 6)
+	}
+}
+
+// outline is the way round a flat group's band, so far from the middles of its
+// places, with one place or more.
+func outline(places []Point, h Hull, round float64) (path []Point) {
 	ring := h.Ring
 	if len(ring) == 0 {
 		ring = []int{0}
@@ -690,7 +706,7 @@ func (b *Bands) band(places []Point, round, hue, size, back float64) {
 	} else {
 		normal = Point{0, 0, 1}
 	}
-	var path []Point
+
 	const bend = 0.3 // radians between the points of a corner
 	for i, k := range ring {
 		p := places[k]
@@ -717,16 +733,7 @@ func (b *Bands) band(places []Point, round, hue, size, back float64) {
 			path = append(path, add(p, scale(add(scale(a, cos), scale(side, sin)), round)))
 		}
 	}
-	behind := Extent * 0.03 * (0.4 + 0.6*(1-back))
-	var sheet []Point
-	for _, p := range path {
-		sheet = append(sheet, add(p, Point{0, 0, -behind - Extent*0.02}))
-	}
-	b.mesh.Sheet(sheet, hue, 0.13*size)
-	lift := Point{0, 0, Extent * 0.012 * back}
-	for i := range path {
-		b.mesh.Rod(add(path[i], lift), add(path[(i+1)%len(path)], lift), [2]float64{rubber, rubber}, [2]float64{hue, hue}, [2]float64{bright, bright}, 6)
-	}
+	return path
 }
 
 // net draws a solid hull: its edges, and thinner threads across its faces so
@@ -751,3 +758,6 @@ func (b *Bands) net(places []Point, h Hull, hue, bright float64) {
 }
 
 func between(a, b Point, k float64) Point { return add(a, scale(sub(b, a), k)) }
+
+// Press tells it which of the rack's keys are down (harmony.Listener).
+func (b *Bands) Press(held, struck []int) { b.Listener.Press(held, struck) }

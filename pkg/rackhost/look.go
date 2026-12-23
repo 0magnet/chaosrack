@@ -174,16 +174,22 @@ func (l sceneLook) beaded(f attractor.Figure, o attractor.DrawOptions) (attracto
 	}
 	line := f
 	f.Kind = attractor.FigurePoints
-	f.Points, f.Ages, f.Colors = make([][3]float64, l.beads), nil, nil
+	f.Points, f.Ages, f.Colors, f.Lights = make([][3]float64, l.beads), nil, nil, nil
 	if line.Ages != nil {
 		f.Ages = make([]float32, l.beads)
 	}
 	if line.Colors != nil {
 		f.Colors = make([][3]float32, l.beads)
 	}
+	if line.Lights != nil {
+		f.Lights = make([]float32, l.beads)
+	}
 	for i := range f.Points {
 		at := i * len(line.Points) / l.beads
 		f.Points[i] = line.Points[at]
+		if line.Lights != nil {
+			f.Lights[i] = line.Lights[at]
+		}
 		if line.Ages != nil {
 			f.Ages[i] = line.Ages[at]
 		}

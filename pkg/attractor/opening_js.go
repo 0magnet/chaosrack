@@ -57,6 +57,14 @@ func (o *openingView) pose(mode string) {
 	rotKnobs.update()
 }
 
+// poseHeld is pose for a link that holds still a model whose old links open as
+// it does now (ModelOpening.Links): it gives no pose, and was seen face-on.
+func (o *openingView) poseHeld(mode string) {
+	if p, posed := OpeningPose(mode); posed && !view.ctl.autoRotate && ModelOf(mode).Opens.Links {
+		setPose([3]float32{wrapTwoPi(float32(p[0])), wrapTwoPi(float32(p[1])), wrapTwoPi(float32(p[2]))})
+	}
+}
+
 // fits reports whether mode is a figure on its own that its opening view is
 // fitted to.
 func (o *openingView) fits(mode string) bool {

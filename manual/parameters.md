@@ -518,7 +518,7 @@ path — how many chords back the white path goes; 0 draws none.
 ### Harmony Torus follow
 
 <!-- key: p.harmony-follow -->
-foll — how far the torus turns to face each new chord: at 1 the chord comes to the front, at 0 the torus stays where it is and every chord has a fixed place.
+foll — how far each new chord is brought to the front: at 0 every chord has a fixed place, at 1 the notes slide round the torus until the chord faces you.
 
 ### Harmony Torus thickness
 
@@ -528,7 +528,12 @@ fat — how thick the tube is beside the ring.
 ### Harmony Torus names
 
 <!-- key: p.harmony-names -->
-name — the notes' names on their discs, or plain discs.
+name — the notes' names beside them, or none.
+
+### Harmony Torus look
+
+<!-- key: p.harmony-look -->
+look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws discs on a shaded tube.
 
 ### Song Sphere lag
 
@@ -538,7 +543,7 @@ lag — how far back in time the ribbon looks, in degrees of the lowest note's t
 ### Song Sphere width
 
 <!-- key: p.songsphere-wide -->
-wide — how wide the ribbons are, in degrees of the planet.
+wide — how wide the ribbons are, in degrees of the sphere.
 
 ### Song Sphere fade
 
@@ -553,12 +558,17 @@ keep — how many chords are remembered; 0 shows only the one sounding.
 ### Song Sphere apart
 
 <!-- key: p.songsphere-apart -->
-apart — how far each note's chords lie from those a fifth above it, in degrees round the planet; at 0 all lie on the same spot.
+apart — how far each note's chords lie from those a fifth above it, in degrees round the sphere; at 0 all lie on the same spot.
 
 ### Song Sphere follow
 
 <!-- key: p.songsphere-follow -->
-foll — how far the planet turns to face the chord sounding: at 1 it comes to the front, at 0 the planet stands still.
+foll — how far the sphere turns to face the chord sounding: at 0 it stands still, at 1 the chord comes to the front.
+
+### Song Sphere look
+
+<!-- key: p.songsphere-look -->
+look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws ribbons on a planet.
 
 ### Sound Tube window
 
@@ -593,7 +603,7 @@ prime — the number whose factors count: two numbers are close when it divides 
 ### Number Tree slide
 
 <!-- key: p.padic-slide -->
-slide — from the ordinary line at 0 to the tree at 1. With MOVE above 0 this is how far toward the tree the numbers go before they turn back.
+slide — from the ordinary line at 0 to the tree at 1. Route an LFO to it in the Mod matrix to have it move. With MOVE above 0 this is how far toward the tree the numbers go before they turn back.
 
 ### Number Tree levels
 
@@ -608,17 +618,22 @@ dim — the tree flat in the plane, or standing in space.
 ### Number Tree move
 
 <!-- key: p.padic-move -->
-move — how fast the numbers go to the line and back by themselves; 0 holds them where SLIDE is.
-
-### Number Tree turn
-
-<!-- key: p.padic-turn -->
-turn — how fast the tree turns, in degrees a second; it does nothing while DIM is 2-D.
+move — how fast the numbers go to the line and back; at 0 they stay where SLIDE is.
 
 ### Number Tree names
 
 <!-- key: p.padic-names -->
 name — the numbers written beside 0, 1, the powers of the prime and the notes sounding, or no writing.
+
+### Number Tree slew
+
+<!-- key: p.padic-slew -->
+slew — how slowly the beam follows, as an amplifier too slow for its input: at 0 it goes straight from fork to fork, and more rounds the corners and brightens where the beam arrives.
+
+### Number Tree look
+
+<!-- key: p.padic-look -->
+look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws shaded beads and branches.
 
 ### Rubber Bands dots
 
@@ -643,12 +658,7 @@ dim — the dots in the plane, where a cost is half a band's length, or in space
 ### Rubber Bands drift
 
 <!-- key: p.bands-drift -->
-drift — how far the dots wander by themselves; at 0 they rest, a unit from their neighbors.
-
-### Rubber Bands turn
-
-<!-- key: p.bands-turn -->
-turn — how fast the figure turns, in degrees a second; it does nothing while DIM is 2-D.
+drift — how far the dots wander; at 0 they rest, a unit from their neighbors.
 
 ### Rubber Bands notes
 
@@ -660,6 +670,11 @@ notes — on, a chord takes the dots for its notes, placed by fifths, with one b
 <!-- key: p.bands-names -->
 name — the costs and the notes' names written on the picture, or no writing.
 
+### Rubber Bands look
+
+<!-- key: p.bands-look -->
+look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws shaded beads and bands.
+
 ### Unit Distances set
 
 <!-- key: p.unitdist-set -->
@@ -668,7 +683,7 @@ set — which dots: a square grid, a triangular grid, the number field of the 20
 ### Unit Distances step
 
 <!-- key: p.unitdist-step -->
-step — which length counts as one step, of the four picked for each SET, shortest first; the picture says what it is.
+step — which length counts as one step, of the four picked for each SET, shortest first; STEP under the knobs says what it is.
 
 ### Unit Distances size
 
@@ -683,17 +698,17 @@ dim — the dots in the plane, as in Erdős's question, or in space.
 ### Unit Distances sweep
 
 <!-- key: p.unitdist-sweep -->
-sweep — how fast rings of light go out from the middle while no note sounds; 0 holds them still.
-
-### Unit Distances turn
-
-<!-- key: p.unitdist-turn -->
-turn — how fast the figure turns, in degrees a second; it does nothing while DIM is 2-D.
+sweep — how fast rings of light go out from the middle while no note sounds; 0 has none.
 
 ### Unit Distances names
 
 <!-- key: p.unitdist-names -->
-name — the counts and the step written under the picture, or no writing.
+name — the counts written under the picture, or no writing. They are always under the knobs, with the step.
+
+### Unit Distances look
+
+<!-- key: p.unitdist-look -->
+look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws shaded beads and rods.
 
 ### Pitch Spiral source
 
@@ -1884,6 +1899,22 @@ Where the audio envelope currently puts the swept parameter — the cursor's pos
 Bulk delay between the two channels, fitted from the slope of the phase — a pure delay is a phase that falls linearly with frequency, and the slope is the delay.
 This is the number a system-tuning rig is reached for: it is what gets dialed into a delay line to line a loudspeaker up with the rest of the system.
 Fitted only across bands the stimulus actually reached and whose coherence clears the COH knob, and on the UNWRAPPED phase — a real delay turns through 360° many times across the band, and a slope fitted to the wrapped curve is a slope fitted to a sawtooth.
+
+### Rubber Bands readout
+
+<!-- key: ro.cost -->
+What all the bands cost together, each its own cost times the questions VALS takes.
+
+### Unit Distances readouts
+
+<!-- key: ro.pts -->
+How many dots there are.
+
+<!-- key: ro.pair -->
+How many pairs of dots are exactly one step apart: the lines drawn.
+
+<!-- key: ro.step -->
+How long the step is, r65 being the root of 65.
 
 ### Lyapunov readout
 

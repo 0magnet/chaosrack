@@ -141,19 +141,19 @@ func BenchmarkTree(b *testing.B) {
 	}
 }
 
-// Through a full turn 0 and the notes sounding keep their names, and no name
+// 0 and the notes sounding keep their names, and no name
 // covers another, on the native rack or the page.
-func TestNamesKeepApartThroughATurn(t *testing.T) {
+func TestNamesKeepApart(t *testing.T) {
 	for _, prime := range Primes {
 		for _, solid := range []bool{false, true} {
 			for _, slide := range []float64{0.5, 1} {
 				tree := NewTree()
-				tree.Prime, tree.Solid, tree.Slide, tree.Move = prime, solid, slide, 0
+				tree.Prime, tree.Solid, tree.Slide, tree.Names = prime, solid, slide, true
 				tree.Surface()
 				_, _, count := tree.size()
 				held := []int{0, 16 % count, 20 % count, 24 % count}
 				written, moved := 0, 0
-				const frames = 150 // 30 seconds, a turn at 12 degrees a second
+				const frames = 20
 				slots := map[int]int{}
 				for range frames {
 					for _, n := range held[1:] {
@@ -187,7 +187,7 @@ func TestNamesKeepApartThroughATurn(t *testing.T) {
 
 				t.Logf("%d, solid %v, slide %v: %d names, %d moves", prime, solid, slide, written/frames, moved)
 				if moved > frames/2 {
-					t.Errorf("%d, solid %v, slide %v: names moved %d times in a turn", prime, solid, slide, moved)
+					t.Errorf("%d, solid %v, slide %v: names moved %d times", prime, solid, slide, moved)
 				}
 			}
 		}

@@ -47,6 +47,7 @@ var paramValues = map[string]*float32{
 	"globe-par": &globe.spiralF, "globe-rev": &globe.revF, "globe-twist": &globe.twistF,
 
 	"harmony-fat": surfaceKnob("harmony", "harmony-fat"), "harmony-follow": surfaceKnob("harmony", "harmony-follow"),
+	"harmony-look": surfaceKnob("harmony", "harmony-look"), "songsphere-look": surfaceKnob("songsphere", "songsphere-look"),
 	"harmony-names": surfaceKnob("harmony", "harmony-names"), "harmony-path": surfaceKnob("harmony", "harmony-path"),
 
 	"lattice-shape": &lat.shapeF, "lattice-spin": &lat.spinF, "lattice-tilt": &lat.tiltF,
@@ -85,17 +86,17 @@ var paramValues = map[string]*float32{
 	"bands-dim": surfaceKnob("bands", "bands-dim"), "bands-dots": surfaceKnob("bands", "bands-dots"),
 	"bands-drift": surfaceKnob("bands", "bands-drift"), "bands-names": surfaceKnob("bands", "bands-names"),
 	"bands-notes": surfaceKnob("bands", "bands-notes"), "bands-share": surfaceKnob("bands", "bands-share"),
-	"bands-turn": surfaceKnob("bands", "bands-turn"), "bands-values": surfaceKnob("bands", "bands-values"),
+	"bands-look": surfaceKnob("bands", "bands-look"), "bands-values": surfaceKnob("bands", "bands-values"),
 
+	"padic-look": surfaceKnob("padic", "padic-look"), "padic-slew": surfaceKnob("padic", "padic-slew"),
 	"padic-dim": surfaceKnob("padic", "padic-dim"), "padic-levels": surfaceKnob("padic", "padic-levels"),
 	"padic-move": surfaceKnob("padic", "padic-move"), "padic-names": surfaceKnob("padic", "padic-names"),
 	"padic-prime": surfaceKnob("padic", "padic-prime"), "padic-slide": surfaceKnob("padic", "padic-slide"),
-	"padic-turn": surfaceKnob("padic", "padic-turn"),
 
-	"unitdist-dim": surfaceKnob("unitdist", "unitdist-dim"), "unitdist-names": surfaceKnob("unitdist", "unitdist-names"),
+	"unitdist-look": surfaceKnob("unitdist", "unitdist-look"),
+	"unitdist-dim":  surfaceKnob("unitdist", "unitdist-dim"), "unitdist-names": surfaceKnob("unitdist", "unitdist-names"),
 	"unitdist-set": surfaceKnob("unitdist", "unitdist-set"), "unitdist-size": surfaceKnob("unitdist", "unitdist-size"),
 	"unitdist-step": surfaceKnob("unitdist", "unitdist-step"), "unitdist-sweep": surfaceKnob("unitdist", "unitdist-sweep"),
-	"unitdist-turn": surfaceKnob("unitdist", "unitdist-turn"),
 
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,

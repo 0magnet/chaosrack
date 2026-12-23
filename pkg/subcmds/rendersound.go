@@ -48,6 +48,9 @@ func soundFigureFrames(f attractor.SoundFigure, l, r []float32, n, keep int) []a
 		if s := figs[i].Surface; s != nil {
 			figs[i].Surface = s.Copy() // the model draws the next frame on this one
 		}
+		if figs[i].Lights != nil { // and the beam's path likewise
+			figs[i].Points, figs[i].Ages, figs[i].Lights = slices.Clone(figs[i].Points), slices.Clone(figs[i].Ages), slices.Clone(figs[i].Lights)
+		}
 		at = min(end, keep-1)
 	}
 	return figs
@@ -67,8 +70,9 @@ func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 	if renderOut == "" {
 		return fmt.Errorf("%s needs -o", renderModel)
 	}
-	if attractor.ModelOf(renderModel).FaceOn && !cmd.Flags().Changed("angle") {
-		renderSpin = []float64{0, 0, 0}
+	if m := attractor.ModelOf(renderModel); (m.FaceOn || m.Opens.Links) && !cmd.Flags().Changed("angle") {
+		pose, _ := attractor.OpeningPose(m.Key)
+		renderSpin = pose[:]
 	}
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	if ext != ".gif" && !isVideo(renderOut) {
@@ -122,6 +126,9 @@ func writeSoundFigure(name string, fig attractor.Figure, reach float64) error {
 	case ".svg":
 		if fig.Kind != attractor.FigurePath {
 			return fmt.Errorf(".svg: %s is a surface; use .png or .jpg", renderModel)
+		}
+		if fig.Lights != nil {
+			return fmt.Errorf(".svg: %s is a beam that is dimmed on its way, and a polyline is not; use .png or .jpg", renderModel)
 		}
 		return cmdfs.WriteFile(runCtx, name, []byte(svgOf(fig.Points)), 0o600)
 	case ".jpg", ".jpeg":

@@ -231,7 +231,7 @@ func SweepColorSources(model string) []int {
 	case "sacred":
 		return []int{x, y, audio, level}
 	case "xy", "stlfile", "terminal", "termanim", "hostterm", "desk", "lattice", "shader",
-		"spectrogram", "fvf", "recurrence", "rta", "xfer", "soundtube", "harmony", "songsphere":
+		"spectrogram", "fvf", "recurrence", "rta", "xfer", "soundtube":
 		return nil
 	}
 	m := ModelOf(model)

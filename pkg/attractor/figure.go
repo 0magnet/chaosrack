@@ -45,6 +45,9 @@ type Figure struct {
 	// Colors is each point's own color, for a picture whose colors are its
 	// own: none, and the gradient colors it.
 	Colors [][3]float32
+	// Lights is how bright a beam is at each point, 1 as a trace is: none, and
+	// it is alike all along. A piece between two of 0 is not drawn.
+	Lights []float32
 	// Surface is triangles drawn under the lines, or nil: Points then has
 	// what frames them at least.
 	Surface *rasterview.Surface
@@ -194,6 +197,7 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 	if f.Kind == FigurePath {
 		idx = SpanIndices(len(f.Points), lo, hi)
 	}
+	view.Lights = f.Lights
 	view.RenderColors(img, v, idx, o.Gradient, f.Ages, f.Colors)
 	return img
 }

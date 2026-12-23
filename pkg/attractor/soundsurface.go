@@ -23,9 +23,12 @@ func surfaceFigure(s *rasterview.Surface, reach float64) Figure {
 }
 
 // harmonyTorus is the Harmony Torus (pkg/harmony) at a panel's knobs.
-type harmonyTorus struct{ *harmony.Torus }
+type harmonyTorus struct {
+	*harmony.Torus
+	*beamLook
+}
 
-func newHarmonyTorus() harmonyTorus { return harmonyTorus{harmony.NewTorus()} }
+func newHarmonyTorus() harmonyTorus { return harmonyTorus{harmony.NewTorus(), &beamLook{}} }
 
 func (t harmonyTorus) Set(id string, v float32) bool {
 	switch id {
@@ -35,6 +38,9 @@ func (t harmonyTorus) Set(id string, v float32) bool {
 		t.Follow = float64(v)
 	case "harmony-fat":
 		t.Fat = float64(v)
+	case "harmony-look":
+		t.solid = v > 0.5
+		t.Beamed = !t.solid
 	case "harmony-names":
 		t.Names = v > 0.5
 	default:
@@ -53,13 +59,16 @@ func (t harmonyTorus) SurfaceNext(dt float64) *rasterview.Surface {
 }
 
 func (t harmonyTorus) FigureNext(dt float64) Figure {
-	return surfaceFigure(t.SurfaceNext(dt), t.Reach())
+	return t.figureNext(t, dt)
 }
 
 // songSphere is the Song Sphere (pkg/harmony) at a panel's knobs.
-type songSphere struct{ *harmony.Sphere }
+type songSphere struct {
+	*harmony.Sphere
+	*beamLook
+}
 
-func newSongSphere() songSphere { return songSphere{harmony.NewSphere()} }
+func newSongSphere() songSphere { return songSphere{harmony.NewSphere(), &beamLook{}} }
 
 func (s songSphere) Set(id string, v float32) bool {
 	switch id {
@@ -73,6 +82,8 @@ func (s songSphere) Set(id string, v float32) bool {
 		s.Keep = int(v + 0.5)
 	case "songsphere-apart":
 		s.Apart = float64(v)
+	case "songsphere-look":
+		s.solid = v > 0.5
 	case "songsphere-follow":
 		s.Follow = float64(v)
 	default:
@@ -91,7 +102,7 @@ func (s songSphere) SurfaceNext(dt float64) *rasterview.Surface {
 }
 
 func (s songSphere) FigureNext(dt float64) Figure {
-	return surfaceFigure(s.SurfaceNext(dt), s.Reach())
+	return s.figureNext(s, dt)
 }
 
 // soundTube is the Sound Tube (pkg/soundtube) at a panel's knobs.

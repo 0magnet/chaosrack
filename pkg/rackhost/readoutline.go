@@ -91,6 +91,12 @@ func (r *Rack) showReadouts(key string, nowMs float64) {
 	r.showLyapunov(key, nowMs, put)
 	put("hold-led", ro.hold[0])
 	put("hold-nudge", ro.hold[1])
+	if v := a.figures[key]; v != nil {
+		texts := attractor.FigureReadoutTexts(v.fig)
+		for i, label := range attractor.FigureReadouts(key) {
+			put(label, texts[i])
+		}
+	}
 	switch key {
 	case "sprottmorph":
 		put("smorph-led", a.morph.run.Label())

@@ -34,12 +34,15 @@ const beamBlankSpeed = 8
 // fromStrip makes p a line strip (x, y, z and the trail parameter per
 // vertex, n of them from first) as a path: one stroke, closed by a blanked
 // return unless it ends where it began.
-func (p *beamPath) fromStrip(v []float32, first, n int) {
+//
+// lights, if there are any, are how bright each vertex is: the way between two
+// of 0 is a jump.
+func (p *beamPath) fromStrip(v, lights []float32, first, n int) {
 	const stride = 4
 	p.reset()
 	for i := first; i < first+n && (i+1)*stride <= len(v); i++ {
 		p.pts = append(p.pts, [3]float32{v[i*stride], v[i*stride+1], v[i*stride+2]})
-		p.lit = append(p.lit, true)
+		p.lit = append(p.lit, i+1 >= len(lights) || lights[i] > 0 || lights[i+1] > 0)
 	}
 	if len(p.lit) > 0 {
 		last := len(p.lit) - 1

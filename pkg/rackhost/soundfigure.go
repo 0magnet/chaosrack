@@ -11,6 +11,7 @@ type soundFigureView struct {
 	fig   attractor.SoundFigure
 	read  [2]int // the samples of the rack's signal and of the sends read up to
 	clock followClock
+	keys  int // the keys struck it was told of (attractor.StrikeLog)
 }
 
 // newSoundFigures are the SoundFigures, by their models.
@@ -26,6 +27,11 @@ func newSoundFigures() map[string]*soundFigureView {
 // knobs, and the sphere it is framed to. Called with r.mu held.
 func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
 	v := r.analyzers.figures[key]
+	held := r.sound.keysSounding()
+	r.sound.mu.Lock()
+	struck := r.sound.keys.strikes.Since(&v.keys)
+	r.sound.mu.Unlock()
+	attractor.KeysPressed(v.fig, held, struck)
 	return r.soundFigureOf(key, v, func() [4][]float32 {
 		l, rt, a, b := r.sound.fourSince(&v.read)
 		return [4][]float32{l, rt, a, b}

@@ -231,26 +231,27 @@ var rackPortraits = map[string]rackPortrait{
 	"rta":  {sound: bandSound, warm: 2, seconds: 6, still: 3.1, aspect: 1.6, whole: true, loopPx: 360},
 	"xfer": {link: "lw=2&p.xf-avg=4&p.xf-range=18&p.xf-coh=2", sound: roomSound, warm: 3, seconds: roomSeconds, still: 4, aspect: 1.6, whole: true, loopPx: 360},
 	"harmony": {
-		link: played("z=40&rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, aspect: 1.6, loopPx: 360,
+		link: played("lw=2&rot=31.5,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, aspect: 1.6, loopPx: 360,
 		whole: true, caption: chordNames(songChords),
 	},
 	"songsphere": {
-		link: played("rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		link: played("lw=2&rot=12,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
 		caption: chordNames(songChords),
 	},
 	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},
 	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
 	// Ideas from mathematics.
 	"padic": {
-		link: played("p.padic-move=0.7"+keysHeard, numberChords), warm: chordLead, seconds: 10, still: 8.3, loopPx: 360,
-		whole: true, caption: chordNames(numberChords),
+		link: played("lw=2&rot=12,25,0"+keysHeard, numberChords), warm: chordLead, seconds: 10, still: 8.3, loopPx: 360,
+		turn: wholeTurn, move: swingKnob("padic-slide", 1, 0.1),
+		caption: chordNames(numberChords),
 	},
 	"bands": {
-		link: played(strings.TrimPrefix(keysHeard, "&"), costChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
+		link: played("lw=2"+keysHeard, costChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
 		whole: true, caption: chordNames(costChords),
 	},
 	"unitdist": {
-		link: played("p.size=6"+keysHeard, wayChords), warm: chordLead, seconds: 8, still: 1.2, loopPx: 240,
+		link: played("lw=2&p.size=6"+keysHeard, wayChords), warm: chordLead, seconds: 8, still: 1.2, loopPx: 240,
 		whole: true, caption: chordNames(wayChords),
 	},
 	// Scope figures and games.

@@ -6,6 +6,7 @@ import (
 	"image"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -23,6 +24,10 @@ type surfaceMode struct {
 	buf    [4][]float32
 	last   float64 // when the last frame was, in milliseconds
 	reach  float64 // what the camera is fitted to, 0 to fit it
+
+	path    beampath.Path // the beam's, for a BeamFigure
+	strikes int           // the keys struck it was told of (strikeLog)
+	layer   bool          // a layer of the looper's, which hears no keys but its own
 
 	mesh, vBuf, iBuf, texture js.Value
 	bytes                     js.Value // the picture on its way to the texture
@@ -52,10 +57,18 @@ var surfaceModes = func() map[string]*surfaceMode {
 // surfaceKnob is where model key's knob id is kept.
 func surfaceKnob(key, id string) *float32 { return surfaceModes[key].knobs[id] }
 
-// draw is the model's frame.
-func (s *surfaceMode) draw() {
+// beamed reports whether the model is drawn by the beam, as its knobs stand.
+func (s *surfaceMode) beamed() bool {
+	s.ready()
+	b, ok := s.figure.(BeamFigure)
+	return ok && b.beamed()
+}
+
+// ready makes the figure, if there is none yet, and sets it to the knobs.
+func (s *surfaceMode) ready() {
 	if s.figure == nil {
 		s.figure, _ = NewSoundFigure(s.key).(SoundSurface)
+		s.strikes = keys.strikes.Count()
 		for c := range s.buf {
 			s.buf[c] = make([]float32, 4096)
 		}
@@ -63,6 +76,11 @@ func (s *surfaceMode) draw() {
 	for id, v := range s.knobs {
 		s.figure.Set(id, *v)
 	}
+}
+
+// draw is the model's frame.
+func (s *surfaceMode) draw() {
+	s.ready()
 	for tap.ready() {
 		n := tap.readFour(&s.cursor, s.buf)
 		if n <= 0 {
@@ -80,6 +98,19 @@ func (s *surfaceMode) draw() {
 	// No time at all for a second drawing of the same frame, a grid cell's.
 	dt := max(frameNowMs-s.last, 0) / 1000
 	s.last = frameNowMs
+	if run.paused {
+		dt = 0
+	}
+	if b, ok := s.figure.(BeamFigure); ok {
+		if !s.layer {
+			defer figureReadoutsWrite(b)
+			b.Press(keys.sounding(), keys.strikes.Since(&s.strikes))
+		}
+		if b.beamed() {
+			s.drawPath(b, dt)
+			return
+		}
+	}
 	if e, ok := s.figure.(eyed); ok {
 		e.EyeAt(float64(view.defaultDist))
 	}
@@ -120,6 +151,22 @@ func (s *surfaceMode) draw() {
 		gl.Call("disable", t.DepthTest)
 		gl.Call("drawElements", t.Triangles, len(over), t.UnsignedShort, len(faces)*bytesPerIndex)
 		gl.Call("enable", t.DepthTest)
+	}
+}
+
+// drawPath is the frame of a figure drawn by the beam, through the flows' own
+// pipeline: the line, the gradient, persistence, the beam and Model Out.
+func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
+	b.Advance(dt)
+	b.Beam(&s.path)
+	// Its middle is the model's own, whatever is lit.
+	sim.centerOffset, sim.centerReady = [3]float32{}, true
+	r := float32(b.Reach())
+	gpu.setGradientRange(-r, r, -r, r, -r, r)
+	gpu.uploadPath(s.path.Vertices, s.path.Lights)
+	if reach := b.Reach(); reach != s.reach {
+		s.reach = reach
+		view.autoFitCamera()
 	}
 }
 

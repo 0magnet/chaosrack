@@ -14,12 +14,12 @@ func TestMathFiguresAgreeAcrossBuilds(t *testing.T) {
 		vertices int
 		sum      float64
 	}{
-		{"padic", false, 6484, 26444.44},
-		{"padic", true, 6504, 31142.74},
-		{"bands", false, 3068, 12834.87},
-		{"bands", true, 2714, 11965.30},
-		{"unitdist", false, 12440, 44696.67},
-		{"unitdist", true, 9136, 40183.82},
+		{"padic", false, 6060, 24932.32},
+		{"padic", true, 6074, 28871.62},
+		{"bands", false, 2214, 9145.44},
+		{"bands", true, 1850, 6539.13},
+		{"unitdist", false, 11632, 39603.68},
+		{"unitdist", true, 8328, 37302.12},
 	} {
 		fig := NewSoundFigure(c.key).(SoundSurface)
 		for _, k := range ModelOf(c.key).Knobs {

@@ -7,18 +7,23 @@ import (
 	"github.com/0magnet/chaosrack/pkg/unitdistance"
 )
 
-// The Math models: pictures of ideas from mathematics that the notes light.
-// Each comes up turned to the viewer and turns by itself inside its frame, so
-// that its lettering stays readable.
+// The Math models: pictures of ideas from mathematics that the notes light,
+// each the path of one beam (pkg/beampath) unless LOOK has it solid.
 
 var flatOrSolid = []string{"2-D", "3-D"}
 
 // mathModel is what the Math models have in common.
-func mathModel(key, label string, colors ModelColors, knobs ...ModelKnob) Model {
+func mathModel(key, label string, colors ModelColors, opens ModelOpening, knobs ...ModelKnob) Model {
+	opens.Links = true
 	return Model{
-		Key: key, Label: label, Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
-		Colors: colors, Knobs: knobs,
+		Key: key, Label: label, Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
+		Colors: colors, Opens: opens, Knobs: knobs,
 	}
+}
+
+// lookDial is LOOK, which has a figure drawn by the beam or as solid shapes.
+func lookDial(id string) ModelKnob {
+	return unswept(modelDial(id, "look", 0, []string{"beam", "solid"}, nil))
 }
 
 // unswept is a knob whose picture goes on from the last frame's, so that a
@@ -28,41 +33,45 @@ func unswept(k ModelKnob) ModelKnob {
 	return k
 }
 
-var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8),
+var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}},
 	modelDial("padic-prime", "prime", 0, []string{"2", "3", "5", "7"}, nil),
 	modelKnob("padic-slide", "slide", 1, 0, 1, 0.01),
 	modelKnob("padic-levels", "level", 7, 1, 8, 1),
 	modelDial("padic-dim", "dim", 1, flatOrSolid, nil),
-	unswept(modelKnob("padic-move", "move", 0.3, 0, 1, 0.05)),
-	unswept(modelKnob("padic-turn", "turn", 12, -90, 90, 1)),
-	modelDial("padic-names", "name", 1, []string{"off", "on"}, nil),
+	unswept(modelKnob("padic-move", "move", 0, 0, 1, 0.05)),
+	modelDial("padic-names", "name", 0, []string{"off", "on"}, nil),
+	unswept(modelKnob("padic-slew", "slew", 0.25, 0, 1, 0.05)),
+	lookDial("padic-look"),
 )
 
-var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8),
+var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), ModelOpening{Still: true},
 	modelKnob("bands-dots", "dots", 7, hullcost.BeadsMin, hullcost.BeadsMax, 1),
 	modelDial("bands-share", "share", 0, hullcost.SharingNames, []string{"mix", "all", "2", "3"}),
 	modelKnob("bands-values", "vals", 2, 2, 16, 1),
 	modelDial("bands-dim", "dim", 0, flatOrSolid, nil),
-	unswept(modelKnob("bands-drift", "drift", 0.5, 0, 1, 0.05)),
-	unswept(modelKnob("bands-turn", "turn", 10, -90, 90, 1)),
+	unswept(modelKnob("bands-drift", "drift", 0, 0, 1, 0.05)),
 	modelDial("bands-notes", "notes", 1, []string{"off", "on"}, nil),
-	modelDial("bands-names", "name", 1, []string{"off", "on"}, nil),
+	modelDial("bands-names", "name", 0, []string{"off", "on"}, nil),
+	lookDial("bands-look"),
 )
 
-var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 4),
+var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 4), ModelOpening{Still: true},
 	modelDial("unitdist-set", "set", float32(unitdistance.PatternField), unitdistance.PatternNames, []string{"sqr", "tri", "field", "sum"}),
 	modelKnob("unitdist-step", "step", 3, 1, unitdistance.StepCount, 1),
 	modelKnob("unitdist-size", "size", 8, 1, unitdistance.SizeMax, 1),
 	modelDial("unitdist-dim", "dim", 0, flatOrSolid, nil),
-	unswept(modelKnob("unitdist-sweep", "sweep", 0.4, 0, 1, 0.05)),
-	unswept(modelKnob("unitdist-turn", "turn", 8, -90, 90, 1)),
-	modelDial("unitdist-names", "name", 1, []string{"off", "on"}, nil),
+	unswept(modelKnob("unitdist-sweep", "sweep", 0, 0, 1, 0.05)),
+	modelDial("unitdist-names", "name", 0, []string{"off", "on"}, nil),
+	lookDial("unitdist-look"),
 )
 
 // numberTree is the Number Tree (pkg/padic) at a panel's knobs.
-type numberTree struct{ *padic.Tree }
+type numberTree struct {
+	*padic.Tree
+	*beamLook
+}
 
-func newNumberTree() numberTree { return numberTree{padic.NewTree()} }
+func newNumberTree() numberTree { return numberTree{padic.NewTree(), &beamLook{}} }
 
 func (t numberTree) Set(id string, v float32) bool {
 	switch id {
@@ -76,8 +85,10 @@ func (t numberTree) Set(id string, v float32) bool {
 		t.Solid = v > 0.5
 	case "padic-move":
 		t.Move = float64(v)
-	case "padic-turn":
-		t.Turn = float64(v)
+	case "padic-slew":
+		t.Slew = float64(v)
+	case "padic-look":
+		t.solid = v > 0.5
 	case "padic-names":
 		t.Names = v > 0.5
 	default:
@@ -96,15 +107,18 @@ func (t numberTree) SurfaceNext(dt float64) *rasterview.Surface {
 }
 
 func (t numberTree) FigureNext(dt float64) Figure {
-	return surfaceFigure(t.SurfaceNext(dt), t.Reach())
+	return t.figureNext(t, dt)
 }
 
 // rubberBands is the Rubber Bands (pkg/hullcost) at a panel's knobs.
-type rubberBands struct{ *hullcost.Bands }
+type rubberBands struct {
+	*hullcost.Bands
+	*beamLook
+}
 
 func (b rubberBands) EyeAt(dist float64) { b.Eye = dist }
 
-func newRubberBands() rubberBands { return rubberBands{hullcost.NewBands()} }
+func newRubberBands() rubberBands { return rubberBands{hullcost.NewBands(), &beamLook{}} }
 
 func (b rubberBands) Set(id string, v float32) bool {
 	switch id {
@@ -118,10 +132,11 @@ func (b rubberBands) Set(id string, v float32) bool {
 		b.Solid = v > 0.5
 	case "bands-drift":
 		b.Drift = float64(v)
-	case "bands-turn":
-		b.Turn = float64(v)
 	case "bands-notes":
 		b.Notes = v > 0.5
+	case "bands-look":
+		b.solid = v > 0.5
+		b.Beamed = !b.solid
 	case "bands-names":
 		b.Names = v > 0.5
 	default:
@@ -140,13 +155,16 @@ func (b rubberBands) SurfaceNext(dt float64) *rasterview.Surface {
 }
 
 func (b rubberBands) FigureNext(dt float64) Figure {
-	return surfaceFigure(b.SurfaceNext(dt), b.Reach())
+	return b.figureNext(b, dt)
 }
 
 // unitDistances is the Unit Distances (pkg/unitdistance) at a panel's knobs.
-type unitDistances struct{ *unitdistance.Net }
+type unitDistances struct {
+	*unitdistance.Net
+	*beamLook
+}
 
-func newUnitDistances() unitDistances { return unitDistances{unitdistance.NewNet()} }
+func newUnitDistances() unitDistances { return unitDistances{unitdistance.NewNet(), &beamLook{}} }
 
 func (u unitDistances) Set(id string, v float32) bool {
 	switch id {
@@ -160,8 +178,8 @@ func (u unitDistances) Set(id string, v float32) bool {
 		u.Solid = v > 0.5
 	case "unitdist-sweep":
 		u.Sweep = float64(v)
-	case "unitdist-turn":
-		u.Turn = float64(v)
+	case "unitdist-look":
+		u.solid = v > 0.5
 	case "unitdist-names":
 		u.Names = v > 0.5
 	default:
@@ -180,7 +198,7 @@ func (u unitDistances) SurfaceNext(dt float64) *rasterview.Surface {
 }
 
 func (u unitDistances) FigureNext(dt float64) Figure {
-	return surfaceFigure(u.SurfaceNext(dt), u.Reach())
+	return u.figureNext(u, dt)
 }
 
 // SilentFigure reports whether a sound figure is a picture with nothing to

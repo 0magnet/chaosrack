@@ -100,6 +100,32 @@ func TestSphereRemembers(t *testing.T) {
 	}
 }
 
+// A chord cut off is remembered as it stood, not as it unwound while its notes
+// fell away one after another.
+func TestSphereRemembersTheWholeChord(t *testing.T) {
+	s := NewSphere()
+	sphereHear(s, 1, sines(48000, 0.15, 261.63, 329.63, 392))
+	was := s.live
+	sphereHear(s, 1.5, make([]float32, 48000))
+	if len(s.layers) != 1 {
+		t.Fatalf("one chord is %d layers", len(s.layers))
+	}
+	if d := ribbonApart(&was, &s.layers[0]); d > 0.02 {
+		t.Errorf("the chord remembered is %v from the one that stood", d)
+	}
+}
+
+// sines is n samples at 48 kHz of a sine at each frequency.
+func sines(n int, loud float64, hz ...float64) []float32 {
+	out := make([]float32, n)
+	for i := range out {
+		for _, f := range hz {
+			out[i] += float32(loud * math.Sin(2*math.Pi*f*float64(i)/48000))
+		}
+	}
+	return out
+}
+
 // The points stay under what a 16-bit index reaches, all layers full.
 func TestSphereFull(t *testing.T) {
 	s := NewSphere()

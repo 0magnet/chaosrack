@@ -240,6 +240,8 @@ func TestALinkCarriesEveryMarkupControl(t *testing.T) {
 // behind it. One dropped on the page is not: nobody else has the file.
 func TestALinkCarriesTheShader(t *testing.T) {
 	was, wasBehind := run.selectedMode, bgVisual
+	defer func(off bool) { opening.off = off }(opening.off)
+	opening.off = true
 	defer func() { run.selectedMode, bgVisual, shd.pickF, shd.mixF = was, wasBehind, 0, 1 }()
 	for _, c := range []struct {
 		mode, behind string

@@ -84,7 +84,7 @@ func (e *loopEar) swap(mode string) {
 	quadEmb.cursor, q.cursor, quadEmb.last, q.last = q.cursor, quadEmb.cursor, q.last, quadEmb.last
 	if s := surfaceModes[mode]; s != nil {
 		if e.surfaces[mode] == nil {
-			e.surfaces[mode] = &surfaceMode{key: s.key, knobs: s.knobs, cursor: tapUnjoined, reach: s.reach}
+			e.surfaces[mode] = &surfaceMode{key: s.key, knobs: s.knobs, cursor: tapUnjoined, reach: s.reach, layer: true}
 		}
 		m := e.surfaces[mode]
 		m.reach = s.reach // one camera for them all

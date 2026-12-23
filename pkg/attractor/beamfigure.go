@@ -1,0 +1,90 @@
+package attractor
+
+import (
+	"strconv"
+
+	"github.com/0magnet/chaosrack/pkg/beampath"
+)
+
+// BeamFigure is a sound's figure drawn as the path of one beam, through the
+// pipeline the flows have, or as a surface when its LOOK is solid.
+type BeamFigure interface {
+	SoundSurface
+	// Beam puts the figure as it stands in path.
+	Beam(path *beampath.Path)
+	// Advance moves the figure on dt seconds.
+	Advance(dt float64)
+	// Press tells it which of the rack's keys are down, as MIDI keys, and
+	// which have gone down since the last call, let go again or not.
+	Press(held, struck []int)
+	// beamed reports whether it is drawn by the beam now.
+	beamed() bool
+}
+
+// beamLook is what a BeamFigure keeps for its LOOK.
+type beamLook struct {
+	solid bool
+	path  beampath.Path
+}
+
+func (l *beamLook) beamed() bool { return !l.solid }
+
+// next is f's path dt seconds after the last.
+func (l *beamLook) next(f BeamFigure, dt float64) *beampath.Path {
+	f.Advance(dt)
+	f.Beam(&l.path)
+	return &l.path
+}
+
+// figureNext is f as a Figure, dt seconds after the last.
+func (l *beamLook) figureNext(f BeamFigure, dt float64) Figure {
+	if l.solid {
+		return surfaceFigure(f.SurfaceNext(dt), f.Reach())
+	}
+	return pathFigure(l.next(f, dt))
+}
+
+// pathFigure is a beam's path as a Figure.
+func pathFigure(p *beampath.Path) Figure {
+	n := p.Len()
+	f := Figure{Kind: FigurePath, Points: make([][3]float64, n), Ages: make([]float32, n), Lights: append([]float32(nil), p.Lights...)}
+	for i := range n {
+		v := p.Vertices[4*i:]
+		f.Points[i], f.Ages[i] = [3]float64{float64(v[0]), float64(v[1]), float64(v[2])}, v[3]
+	}
+	return f
+}
+
+// KeysPressed tells a sound's figure of the rack's keys, if it takes them.
+func KeysPressed(f SoundFigure, held, struck []int) {
+	if b, ok := f.(BeamFigure); ok {
+		b.Press(held, struck)
+	}
+}
+
+// FigureReadouts are the readouts of model key's figure, by their labels: what
+// it counts, beside the picture and not in it.
+func FigureReadouts(key string) []string {
+	switch key {
+	case "bands":
+		return []string{"cost"}
+	case "unitdist":
+		return []string{"pts", "pair", "step"}
+	}
+	return nil
+}
+
+// FigureReadoutBlank is what a readout shows until there is something to say.
+const FigureReadoutBlank = "--"
+
+// FigureReadoutTexts are what f's readouts say now, in FigureReadouts' order.
+func FigureReadoutTexts(f SoundFigure) []string {
+	switch f := f.(type) {
+	case rubberBands:
+		return []string{strconv.FormatFloat(f.Total(), 'f', 2, 64)}
+	case unitDistances:
+		dots, pairs := f.Counts()
+		return []string{strconv.Itoa(dots), strconv.Itoa(pairs), f.StepShown()}
+	}
+	return nil
+}

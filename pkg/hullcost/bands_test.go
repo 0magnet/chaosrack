@@ -91,7 +91,7 @@ func TestChordTakesTheBeads(t *testing.T) {
 func TestDrag(t *testing.T) {
 	for _, solid := range []bool{false, true} {
 		b := NewBands()
-		b.Solid, b.Turn = solid, 0
+		b.Solid = solid
 		for range 60 {
 			b.Advance(1.0 / 60)
 		}
@@ -137,11 +137,11 @@ func TestNetSpotsLieOnTheNet(t *testing.T) {
 	}
 }
 
-// Seen from any side, a net edge-on among them, no cost lies over another.
+// As the beads drift no cost lies over another.
 func TestCostsStandApart(t *testing.T) {
 	for _, share := range []Sharing{ShareMixed, SharePairs, ShareThrees} {
 		b := NewBands()
-		b.Solid, b.Share, b.Turn, b.Eye = true, share, 30, 9
+		b.Solid, b.Share, b.Eye, b.Drift, b.Names = true, share, 9, 0.5, true
 		over, frames, jumps := 0, 0, 0
 		var last []int
 		for range 60 * 12 {

@@ -105,6 +105,9 @@ type renderer struct {
 
 	// dwell is the beam-dwell attribute; see uploadDwell.
 	dwell dwellAttr
+	// lights are the figure's own brightness at each vertex, for a beam's path
+	// (uploadPath), or nil; lightsNext are the next upload's.
+	lights, lightsNext []float32
 
 	// proj is the projection matrix, kept so the textured program can be
 	// fed the one the attractor program uses.

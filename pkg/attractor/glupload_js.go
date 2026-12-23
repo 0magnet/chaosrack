@@ -117,6 +117,7 @@ func (r *renderer) vertRoomMake(n int) {
 // Subtracts a stable centerOffset (computed once on mode change) so rotations work naturally.
 // Uses persistent JS typed arrays for zero per-frame JS allocation.
 func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, count int) {
+	r.lights = r.lightsNext
 	n := len(vertices) / 4
 	// A frame of warmCenter's: measured, not drawn.
 	if centerWarm.on {
@@ -201,6 +202,11 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		r.dwell.u8 = js.Global().Get("Uint8Array").New(n * 4)
 		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, n)
 	}
+	if len(r.lights) == n {
+		copy(r.dwell.buf, r.lights)
+		r.sendDwell()
+		return
+	}
 	if r.dwell.even {
 		for i := range r.dwell.buf {
 			r.dwell.buf[i] = 1
@@ -253,6 +259,7 @@ func (r *renderer) sendDwell() {
 // buffers, eliminating the per-frame CPU cost of regenerating the
 // JS typed arrays and pushing identical data to the GPU.
 func (r *renderer) uploadBuffersIndexed(vertices []float32, indices []uint16, drawMode js.Value) {
+	r.lights = nil
 	if beam.capturing { // recorded for the beam, as uploadVerticesOnly does
 		r.verts, r.indices = vertices, indices
 		r.uploadSeq++
@@ -311,6 +318,7 @@ func (r *renderer) staticGeomCached(drawMode js.Value) bool {
 // rather than once an upload, because the passes drawn between bind arrays
 // of their own.
 func (r *renderer) bindStatic() {
+	r.lights = nil
 	glctx.VertexArrayBind(r.vaoStatic)
 }
 
@@ -343,4 +351,33 @@ func (r *renderer) setGradientRange(minX, maxX, minY, maxY, minZ, maxZ float32) 
 	glctx.GL.Call("uniform1f", r.u.maxY, float64(maxY-sim.centerOffset[1]))
 	glctx.GL.Call("uniform1f", r.u.minZ, float64(minZ-sim.centerOffset[2]))
 	glctx.GL.Call("uniform1f", r.u.maxZ, float64(maxZ-sim.centerOffset[2]))
+}
+
+// uploadPath uploads and draws a beam's path as one line, each vertex as bright
+// as lights says: the brighter lines are over the dimmer, as on a tube, and
+// where it is blanked nothing is drawn.
+func (r *renderer) uploadPath(vertices, lights []float32) {
+	r.lightsNext = lights
+	r.uploadVerticesOnly(vertices, glctx.Types.LineStrip, len(lights))
+	r.lightsNext = nil
+}
+
+// blendMax is GL's MAX blend equation.
+const blendMax = 0x8008
+
+// litBegin has what is drawn next stand out where it is brighter than what is
+// there, whichever is nearer, for a path with lights; the answer undoes it.
+func (r *renderer) litBegin() func() {
+	if r.lights == nil {
+		return func() {}
+	}
+	gl := glctx.GL
+	gl.Call("disable", glctx.Types.DepthTest)
+	gl.Call("enable", glctx.Types.Blend)
+	gl.Call("blendEquation", blendMax)
+	return func() {
+		gl.Call("blendEquation", glctx.Types.FuncAdd)
+		gl.Call("disable", glctx.Types.Blend)
+		gl.Call("enable", glctx.Types.DepthTest)
+	}
 }

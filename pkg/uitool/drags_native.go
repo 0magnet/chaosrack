@@ -26,7 +26,7 @@ func (d *dragsCheck) nativeDotDragged(bin string) error {
 	}
 	atExit = append(atExit, func() { _ = os.RemoveAll(home) }) //nolint:errcheck // a temp dir
 	args := []string{"gio", "start"}
-	for _, s := range []string{"mode-select=bands", "auto-rotate=0", "bands-drift=0", "bands-turn=0", "view-mon-on=0", "rec-mon-on=0", "bay-visual-0-mon-on=0"} {
+	for _, s := range []string{"mode-select=bands", "auto-rotate=0", "bands-look=1", "view-mon-on=0", "rec-mon-on=0", "bay-visual-0-mon-on=0"} {
 		args = append(args, "--set", s)
 	}
 	cmd := exec.Command(bin, args...) //nolint:gosec // the binary under test

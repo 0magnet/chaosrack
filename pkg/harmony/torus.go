@@ -20,6 +20,7 @@ type Torus struct {
 	Follow   float64 // how far the torus turns to face its chord, 0 to 1
 	Fat      float64 // the tube's radius, for a ring of 1
 	Names    bool    // the notes' names are on them
+	Beamed   bool    // drawn by Beam, whose notes are dots
 
 	turn   [2]float64   // how far it has turned, in steps round the ring and tube
 	stops  [][2]float64 // the chords' middles, the newest last, in steps
@@ -80,7 +81,7 @@ const (
 
 // NewTorus is a Torus that has heard nothing.
 func NewTorus() *Torus {
-	return &Torus{Listener: NewListener(), Path: 6, Follow: 1, Fat: 0.52, Names: true}
+	return &Torus{Listener: NewListener(), Path: 6, Fat: 0.52}
 }
 
 // placeOf is note p's place in steps: up a minor third is a step back round the
@@ -138,7 +139,7 @@ func (t *Torus) Advance(dt float64) {
 		if t.fading <= 0 {
 			t.stops = t.stops[:0]
 		}
-		if n := len(t.stops); n > 0 && t.stood < passingTime {
+		if n := len(t.stops); n > 0 && t.Listener.passed(t.stood) {
 			t.stops = t.stops[:n-1] // half a chord, on the way to this one
 			if n > 1 {
 				last = t.stops[n-2]
@@ -177,15 +178,22 @@ func (t *Torus) Reach() float64 { return Size * (1 + t.tube() + 0.4) }
 // Outline is points round the torus at its largest, notes and path with it,
 // whichever way it has turned: what a view of it has to hold.
 func (t *Torus) Outline() [][3]float64 {
-	const around, over, disc = 24, 12, Size * (knobRadius + knobSwell)
+	const around, over = 24, 12
+	disc, front := Size*(knobRadius+knobSwell), 1.5*Size*(knobRadius+knobSwell)
+	if t.Beamed {
+		disc, front = Size*0.03, 0
+	}
 	still := *t
 	still.turn = [2]float64{}
-	out := make([][3]float64, 0, 4*around*over)
+	out := make([][3]float64, 0, 8*around*over)
 	for i := range around {
 		for j := range over {
 			p := still.at([2]float64{ringSteps * float64(i) / around, tubeSteps * float64(j) / over}, knobLift)
 			for _, way := range [4][2]float64{{disc, 0}, {-disc, 0}, {0, disc}, {0, -disc}} {
-				out = append(out, [3]float64{p[0] + way[0], p[1] + way[1], p[2]})
+				for _, z := range [2]float64{0, front} {
+					w := untipped([3]float64{way[0], way[1], z})
+					out = append(out, [3]float64{p[0] + w[0], p[1] + w[1], p[2] + w[2]})
+				}
 			}
 		}
 	}
@@ -202,10 +210,19 @@ func (t *Torus) at(place [2]float64, lift float64) [3]float64 {
 	st, ct := math.Sincos(2 * math.Pi * (place[0] - t.turn[0]) / ringSteps)
 	sp, cp := math.Sincos(2*math.Pi*(place[1]-t.turn[1])/tubeSteps + torusTilt + 0.4)
 	r := t.tube() + lift
-	x, y, z := (1+r*cp)*st, r*sp, (1+r*cp)*ct
-	// Tipped, so that the hole is seen.
+	return [3]float64{Size * (1 + r*cp) * st, Size * r * sp, Size * (1 + r*cp) * ct}
+}
+
+// tipped is p as it is seen in the pose the torus opens in, the hole showing,
+// and untipped undoes it.
+func tipped(p [3]float64) [3]float64 {
 	s, c := math.Sincos(torusTilt)
-	return [3]float64{Size * x, Size * (y*c - z*s), Size * (y*s + z*c)}
+	return [3]float64{p[0], p[1]*c - p[2]*s, p[1]*s + p[2]*c}
+}
+
+func untipped(p [3]float64) [3]float64 {
+	s, c := math.Sincos(torusTilt)
+	return [3]float64{p[0], p[1]*c + p[2]*s, p[2]*c - p[1]*s}
 }
 
 // tileAt is the picture's place (u, v) in tile i, x and y from 0 to 1 in it.
@@ -323,21 +340,21 @@ func (t *Torus) triangle(a, b, c [2]float64, grown float64, i int) {
 	}
 }
 
-// knob is note p, a disc of radius r. It faces the front wherever it is, so
+// knob is note p, a disc of radius r. It faces the opening view wherever it is, so
 // that its name can be read at the edge too, and stands before the surface by
 // as much as the surface leans under it, so that nothing there cuts into it.
 func (t *Torus) knob(p int, at [2]float64, r float64) {
 	const parts = 36
-	mid := t.at(at, knobLift)
-	up := t.at(at, knobLift+1)
+	mid := tipped(t.at(at, knobLift))
+	up := tipped(t.at(at, knobLift+1))
 	lean := math.Acos(min(max((up[2]-mid[2])/Size, -1), 1))
 	mid[2] += Size * r * min(0.1+math.Tan(min(lean, 1.1)), 1.5)
 	u, v := nameAt(p, 0.5, 0.5)
-	middle := t.vertex(mid, u, v)
+	middle := t.vertex(untipped(mid), u, v)
 	for k := range uint16(parts + 1) {
 		s, c := math.Sincos(2 * math.Pi * float64(k) / parts)
 		u, v := nameAt(p, 0.5+0.5*c, 0.5-0.5*s)
-		i := t.vertex([3]float64{mid[0] + Size*r*c, mid[1] + Size*r*s, mid[2]}, u, v)
+		i := t.vertex(untipped([3]float64{mid[0] + Size*r*c, mid[1] + Size*r*s, mid[2]}), u, v)
 		if k > 0 {
 			t.faces = append(t.faces, middle, i-1, i)
 		}

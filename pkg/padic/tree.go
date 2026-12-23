@@ -18,13 +18,14 @@ type Tree struct {
 	Levels   int     // how many times the tree branches
 	Solid    bool    // in three dimensions
 	Move     float64 // how fast it slides by itself, 0 to 1
-	Turn     float64 // degrees a second
 	Names    bool
+	Slew     float64 // how slow the beam is to reach a place, 0 to 1 (beam.go)
 
-	clock, swing, yaw float64
-	depth             float64 // 0 flat to 1 solid, on the way to Solid
-	lit               []float64
-	mesh              beadmesh.Mesh
+	clock, swing float64
+	depth        float64 // 0 flat to 1 solid, on the way to Solid
+	lit          []float64
+	mesh         beadmesh.Mesh
+	tops         []numberTop // where the beam last stood on each number (beam.go)
 
 	places  []namePlace // where each number's name stands (names.go)
 	written []nameWritten
@@ -42,7 +43,7 @@ var levelsMax = map[int]int{2: 8, 3: 5, 5: 3, 7: 3}
 
 // NewTree is a Tree that has heard nothing.
 func NewTree() *Tree {
-	return &Tree{Listener: harmony.NewListener(), Prime: 2, Slide: 1, Levels: 7, Solid: true, Move: 0.3, Turn: 12, Names: true, depth: -1}
+	return &Tree{Listener: harmony.NewListener(), Prime: 2, Slide: 1, Levels: 7, Solid: true, Slew: 0.25, depth: -1}
 }
 
 // Hear takes the next samples of the signal, rate a second.
@@ -81,7 +82,6 @@ func (t *Tree) Advance(dt float64) {
 	t.Listener.Advance(dt)
 	t.clock += dt
 	t.swing += dt * min(max(t.Move, 0), 1)
-	t.yaw = math.Remainder(t.yaw+dt*t.Turn*math.Pi/180, 2*math.Pi)
 	t.depth += (to - t.depth) * (1 - math.Exp(-dt/0.25))
 	for n := range t.lit {
 		t.lit[n] *= math.Exp(-dt / 0.12)
@@ -125,13 +125,13 @@ var solidShape = map[int]struct{ lean, ratio float64 }{
 	2: {0.56, 0.84}, 3: {0.62, 0.74}, 5: {0.78, 0.6}, 7: {0.85, 0.56},
 }
 
-// grow works out where each branch ends at this moment, the tree swaying.
+// grow works out where each branch ends on the way from the root.
 func (t *Tree) grow(p, levels int) (flat, solid [][]beadmesh.Point) {
 	flat, solid = make([][]beadmesh.Point, levels+1), make([][]beadmesh.Point, levels+1)
 	frames := []frame{{along: beadmesh.Point{0, 1, 0}, across: beadmesh.Point{1, 0, 0}}}
 	flat[0], solid[0] = []beadmesh.Point{{}}, []beadmesh.Point{{}}
 	step, reach := 1.0, 1.0
-	lean := solidShape[p].lean + 0.05*math.Sin(t.clock*0.6)
+	lean := solidShape[p].lean
 	for k := 1; k <= levels; k++ {
 		before, count := Power(p, k-1), Power(p, k)
 		flat[k], solid[k] = make([]beadmesh.Point, count), make([]beadmesh.Point, count)
@@ -143,7 +143,6 @@ func (t *Tree) grow(p, levels int) (flat, solid [][]beadmesh.Point) {
 		if p == 2 {
 			turnFlat, turnSolid = float64(k-1)*math.Pi/2, math.Pi/2
 		}
-		turnFlat += 0.07 * math.Sin(t.clock*0.5+float64(k)*0.8)
 		for n := range count {
 			from, digit := n%before, float64(n/before)
 			sin, cos := math.Sincos(2*math.Pi*digit/float64(p) + turnFlat)
@@ -222,8 +221,6 @@ func (t *Tree) Surface() *rasterview.Surface {
 	fitted(flat, false)
 	fitted(solid, true)
 	slid := t.slid()
-	yaw := t.yaw * t.depth
-	pitch := 0.22 * t.depth
 	// at is where number n's branch of level k ends.
 	line := func(n int) beadmesh.Point {
 		return beadmesh.Point{(2*float64(n)/float64(max(count-1, 1)) - 1) * Extent * 0.95, -Extent * 0.75, 0}
@@ -234,7 +231,6 @@ func (t *Tree) Surface() *rasterview.Surface {
 		for n := range places[k] {
 			own := ease(slid*1.35 - 0.35*float64(n)/float64(count))
 			tree := mix(flat[k][n], solid[k][n], t.depth)
-			tree = beadmesh.Turned(tree, yaw, pitch)
 			places[k][n] = mix(line(n), tree, own)
 		}
 	}
@@ -256,16 +252,10 @@ func (t *Tree) Surface() *rasterview.Surface {
 			path[k][at] = max(path[k][at], lit)
 		}
 	}
-	// A pulse runs up from the root, a level at a time.
-	pulse := func(k float64) float64 {
-		x := math.Mod(t.clock*0.45, 1.6) * float64(levels+1)
-		d := x - k
-		return 0.28 * math.Exp(-d*d/1.2)
-	}
 	if t.depth > 0.02 && bark > 0.02 {
-		low := beadmesh.Turned(beadmesh.Point{0, -Extent * 0.97, 0}, yaw, pitch)
+		low := beadmesh.Point{0, -Extent * 0.97, 0}
 		w := max(thick(0), thinnest) * t.depth
-		m.Rod(mix(line(0), low, ease(slid)), places[0][0], [2]float64{w * 1.5, w}, [2]float64{0.05, hue(0)}, [2]float64{0.8, 0.72 + pulse(0)}, 7)
+		m.Rod(mix(line(0), low, ease(slid)), places[0][0], [2]float64{w * 1.5, w}, [2]float64{0.05, hue(0)}, [2]float64{0.8, 0.72}, 7)
 	}
 	for k := 1; k <= levels; k++ {
 		sides := 5
@@ -275,7 +265,7 @@ func (t *Tree) Surface() *rasterview.Surface {
 		before := Power(p, k-1)
 		for n, to := range places[k] {
 			lit := path[k][n]
-			bright := [2]float64{0.72 + pulse(float64(k-1)) + 0.4*lit, 0.72 + pulse(float64(k)) + 0.4*lit}
+			bright := [2]float64{0.72 + 0.4*lit, 0.72 + 0.4*lit}
 			w := [2]float64{max(thick(k-1), thinnest) + Extent*0.006*lit, max(thick(k), thinnest) + Extent*0.006*lit}
 			m.Rod(places[k-1][n%before], to, w, [2]float64{hue(k - 1), hue(k)}, bright, sides)
 		}
@@ -305,3 +295,6 @@ func (t *Tree) Surface() *rasterview.Surface {
 	}
 	return m.Surface()
 }
+
+// Press tells it which of the rack's keys are down (harmony.Listener).
+func (t *Tree) Press(held, struck []int) { t.Listener.Press(held, struck) }

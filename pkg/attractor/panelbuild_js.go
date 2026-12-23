@@ -674,7 +674,9 @@ func buildParamPanelNow(mode string) {
 	if hasBeam(mode) {
 		// The beam's circuit frequency: SPD's speed over this figure's
 		// length, which is the pitch Model Out plays it at.
-		beam.appendReadout(liveReadoutHost(mode, grid))
+		host := liveReadoutHost(mode, grid)
+		figureReadoutsAppend(mode, host)
+		beam.appendReadout(host)
 	}
 
 	// Every monitor readout goes blank first: the model it measured may
