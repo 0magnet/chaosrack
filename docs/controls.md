@@ -30,7 +30,8 @@ page opens on it, and when the section's view knob turns to flat or map:
 the angles go to 0, the rate knobs to 0 and auto-rotate off. The pose and
 spin another model left are not carried over. Only the choosing does this,
 so a drag, the rotation knobs or the rate knobs still turn the figure on
-purpose afterwards, and a permalink with `rot=` keeps the pose it saved. The
+purpose afterwards, and a permalink with `rot=` keeps the pose it saved
+and holds it still, unless the link also has `ar=1`. The
 texture-plane models (Spectrogram, FVF, Recurrence) have their own fixed
 face-on camera.
 

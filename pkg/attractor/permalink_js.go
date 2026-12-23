@@ -670,22 +670,30 @@ func applyParam(suffix, val string) {
 }
 
 func applyRot(val string) {
-	f := strings.Split(val, ",")
-	if len(f) != 3 {
+	deg, ok := linkAngles(val)
+	if !ok {
 		return
 	}
 	var a [3]float32
-	for i := range 3 {
-		v, ok := linkFloat(f[i])
-		if !ok {
-			return
-		}
-		a[i] = float32(v) * 0.0174532925 // deg → rad
+	for i, d := range deg {
+		a[i] = float32(d) * 0.0174532925 // deg → rad
 	}
 	view.angleX, view.angleY, view.angleZ = a[0], a[1], a[2]
 	view.rebuildModelMatrix()
 	view.updateModelMatrix()
 	rotKnobs.update()
+}
+
+// applyLinkedPose puts the model in link's rot=, val, and at rest if the link
+// leaves auto-rotate unsaid.
+func applyLinkedPose(link, val string) {
+	if val == "" {
+		return
+	}
+	applyRot(val)
+	if LinkPoseStill(link) {
+		setAutoRotate(false)
+	}
 }
 
 // applyStateFromHash parses the URL hash and applies everything after the
@@ -775,9 +783,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	// The routes are in; modulation runs if any of them needs it.
 	syncAudioMod()
 	applyLinkedCustom(eqVal, haveCustom, haveFlavor, haveRK4)
-	if poseVal != "" {
-		applyRot(poseVal)
-	}
+	applyLinkedPose(h, poseVal)
 	applyDrag(dragVal)
 	// Record whether the link pinned an explicit pose, so Run() only applies the
 	// "fresh random view each load" when the link DIDN'T — otherwise a shared

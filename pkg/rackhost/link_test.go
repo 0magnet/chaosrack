@@ -138,3 +138,26 @@ func TestLinkLoadSetsTheWaterKnobs(t *testing.T) {
 		t.Errorf("lorenz-r is %q, want 40", v)
 	}
 }
+
+// A link that gives a pose and says nothing of auto-rotate holds the model
+// still. One with ar= does as it says.
+func TestLinkLoadHoldsALinkedPoseStill(t *testing.T) {
+	r := newRack(t)
+	for _, c := range []struct{ link, want string }{
+		{"#harmony&rot=20,30,0", "0"},
+		{"#harmony", "1"},
+		{"#harmony&ar=1&rot=20,30,0", "1"},
+		{"#harmony&rot=20,30,0&ar=0", "0"},
+	} {
+		_, _, reset, err := r.LinkLoad(c.link, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := r.value("auto-rotate"); got != c.want {
+			t.Errorf("%s leaves auto-rotate at %q, want %q", c.link, got, c.want)
+		}
+		if c.want == "0" && slices.Contains(reset, "auto-rotate") {
+			t.Errorf("%s says auto-rotate went to its default", c.link)
+		}
+	}
+}

@@ -101,3 +101,21 @@ func TestLinkTextUnescape(t *testing.T) {
 		}
 	}
 }
+
+// A link that gives a pose holds it, unless it says what auto-rotate is.
+func TestALinkWithAPoseHoldsItStill(t *testing.T) {
+	for link, want := range map[string]bool{
+		"#harmony&rot=20,30,0":         true,
+		"#harmony&rot=0,0,0&lw=2":      true,
+		"#harmony&ar=1&rot=20,30,0":    false,
+		"#harmony&rot=20,30,0&ar=0":    false, // ar=0 itself does it
+		"#harmony":                     false,
+		"#harmony&rot=20,30":           false,
+		"#harmony&rot=NaN,0,0":         false,
+		"#harmony&p.harmony-rot=1,2,3": false,
+	} {
+		if got := LinkPoseStill(link); got != want {
+			t.Errorf("LinkPoseStill(%q) = %v, want %v", link, got, want)
+		}
+	}
+}

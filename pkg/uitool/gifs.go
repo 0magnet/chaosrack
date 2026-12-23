@@ -81,9 +81,8 @@ func runGifs() {
 // captureModelGif records one model's variation walk and returns its
 // rainbow-persist segment (paletted with the model's own palette) for the reel.
 func captureModelGif(c *cdp.Client, mode string) []*image.Paletted {
-	// Pinned start pose so framing is reproducible; auto-rotate (the default)
-	// then spins it for depth.
-	c.Eval(fmt.Sprintf(`location.hash='#%s&rot=20,0,0'`, mode))
+	// Pinned start pose so framing is reproducible; auto-rotate then spins it for depth.
+	c.Eval(fmt.Sprintf(`location.hash='#%s&ar=1&rot=20,0,0'`, mode))
 	c.Reload(2800 * time.Millisecond)
 	hideChrome(c)
 	time.Sleep(200 * time.Millisecond)

@@ -60,7 +60,7 @@ func runDemo() {
 	}
 	rng := rand.New(rand.NewSource(*demoSeed)) //nolint:gosec // picking demo values and fake input; not a security decision
 	c.Eval(`Object.keys(localStorage).filter(function(k){return k.indexOf('wasmstuff-')===0;}).forEach(function(k){localStorage.removeItem(k);})`)
-	c.Eval(`location.hash='#lorenz&rot=20,0,0'`)
+	c.Eval(`location.hash='#lorenz&ar=1&rot=20,0,0'`)
 	c.Reload(3 * time.Second)
 	// A test signal on for the whole run so the spectrogram / xy / FVF modes
 	// and the audio backdrops have live content even on a silent feed.
@@ -257,7 +257,7 @@ func runDemo() {
 // on-screen 10-second countdown cues the recording start.
 func runPerformance(c *cdp.Client) {
 	c.Eval(`Object.keys(localStorage).filter(function(k){return k.indexOf('wasmstuff-')===0;}).forEach(function(k){localStorage.removeItem(k);})`)
-	c.Eval(`location.hash='#lorenz&rot=20,0,0'`)
+	c.Eval(`location.hash='#lorenz&ar=1&rot=20,0,0'`)
 	c.Reload(3 * time.Second)
 	hideChrome(c)
 

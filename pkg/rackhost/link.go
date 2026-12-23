@@ -17,7 +17,8 @@ import (
 // https://chaosrack.magnetosphere.net/#lorenz&pm=1&pd=30 or its fragment
 // alone: the controls a link can carry go back to their defaults, the
 // model is chosen, and each key=value is set on the control whose
-// permalink key it is (p.KEY on the model's own KEY, rot on the pose).
+// permalink key it is (p.KEY on the model's own KEY, rot on the pose, which
+// is held still unless the link has ar=1).
 // An m. key routes the model's control on the Mod matrix. What the native
 // rack cannot take, such as the Mixer's pins, is skipped and said. With merge
 // the rest stay as they are. reset is the controls put back to their
@@ -100,6 +101,12 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			applied = append(applied, p)
 		}
 	}
+	if attractor.LinkPoseStill(link) {
+		delete(defaults, "auto-rotate")
+		if serr := r.Set("auto-rotate", "0"); serr != nil {
+			return applied, skipped, nil, serr
+		}
+	}
 	for id := range defaults {
 		reset = append(reset, id)
 	}
@@ -113,6 +120,14 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	byKey, defaults = map[string]string{}, map[string]string{}
+	// The page writes auto-rotate by a table of its own, so the catalog has no
+	// key for it.
+	if i, ok := r.byID["auto-rotate"]; ok {
+		byKey["ar"] = "auto-rotate"
+		if d, ok := r.calib["auto-rotate"]; ok && d != r.ctls[i].Value {
+			defaults["auto-rotate"] = d
+		}
+	}
 	for _, c := range r.ctls {
 		if c.PermaKey == "" {
 			continue

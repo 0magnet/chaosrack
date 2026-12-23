@@ -254,3 +254,24 @@ func TestALinkCarriesTheShader(t *testing.T) {
 		}
 	}
 }
+
+// A link that gives a pose and no ar= stops the page's auto-rotate, and one
+// with ar= does as it says.
+func TestALinkedPoseStopsAutoRotate(t *testing.T) {
+	linkDocument(t).Call("input", "auto-rotate", "", true)
+	auto, x, y, z := view.ctl.autoRotate, view.angleX, view.angleY, view.angleZ
+	defer func() { view.ctl.autoRotate, view.angleX, view.angleY, view.angleZ = auto, x, y, z }()
+	for link, want := range map[string]bool{
+		"#harmony&rot=20,30,0":      false,
+		"#harmony&ar=1&rot=20,30,0": true,
+		"#harmony&rot=20,30,0&ar=1": true,
+		"#harmony&rot=20,30,0&ar=0": false,
+		"#harmony&lw=2":             true,
+	} {
+		view.ctl.autoRotate = true
+		(&permalinkState{hashPinnedSpin: map[string]string{}}).applyStateFrom(link)
+		if view.ctl.autoRotate != want {
+			t.Errorf("%s leaves auto-rotate %v, want %v", link, view.ctl.autoRotate, want)
+		}
+	}
+}

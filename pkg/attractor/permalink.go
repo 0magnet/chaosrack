@@ -115,3 +115,35 @@ func migrateHash(h string) string {
 
 // LinkMigrate is migrateHash, for a native rack loading a page's link.
 func LinkMigrate(h string) string { return migrateHash(h) }
+
+// LinkPoseStill reports whether a link holds the model still: it gives a pose
+// with rot= and says nothing of auto-rotate. The rack writes rot= only for a
+// model at rest, always with ar=0, so only a link written by hand leaves ar=
+// out.
+func LinkPoseStill(link string) bool {
+	posed := false
+	for _, part := range strings.Split(link, "&") {
+		key, val, _ := strings.Cut(part, "=")
+		switch key {
+		case "ar":
+			return false
+		case "rot":
+			_, posed = linkAngles(val)
+		}
+	}
+	return posed
+}
+
+// linkAngles is a link's rot=X,Y,Z in degrees.
+func linkAngles(val string) (deg [3]float64, ok bool) {
+	f := strings.Split(val, ",")
+	if len(f) != 3 {
+		return deg, false
+	}
+	for i := range f {
+		if deg[i], ok = linkFloat(f[i]); !ok {
+			return deg, false
+		}
+	}
+	return deg, true
+}

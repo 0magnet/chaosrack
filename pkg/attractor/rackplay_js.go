@@ -115,7 +115,7 @@ func linkResetOf(before map[string]string, mixBefore string, carried map[string]
 		if !ok || was == v {
 			continue
 		}
-		if k := keyOf[id]; (k != "" && carried[k]) || carried["p."+strings.TrimPrefix(id, model+"-")] || id == "mode-select" || id == sel {
+		if k := keyOf[id]; (k != "" && carried[k]) || carried["p."+strings.TrimPrefix(id, model+"-")] || id == "mode-select" || id == sel || (id == "auto-rotate" && carried["rot"]) {
 			continue
 		}
 		reset = append(reset, id)
