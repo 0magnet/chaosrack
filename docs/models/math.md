@@ -15,7 +15,7 @@ model running in the browser.
 
 | Number Tree | moving |
 | --- | --- |
-| [![Number Tree](../img/model/padic.jpg)](https://chaosrack.magnetosphere.net/#padic&p.padic-move=0.7&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) | [![Number Tree, moving](https://chaosrack.magnetosphere.net/docs/img/model/padic.gif)](https://chaosrack.magnetosphere.net/#padic&p.padic-move=0.7&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) |
+| [![Number Tree](../img/model/padic.jpg)](https://chaosrack.magnetosphere.net/#padic&lw=2&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) | [![Number Tree, moving](https://chaosrack.magnetosphere.net/docs/img/model/padic.gif)](https://chaosrack.magnetosphere.net/#padic&lw=2&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
@@ -23,8 +23,12 @@ Number Tree — the whole numbers from 0 up, sliding between two ways of saying 
 On the ordinary line 0 and 1 are neighbors and 64 is a long way off. The other way counts how many times a prime divides the difference: 64 is 2 six times over, so with PRIME at 2 it is one of the closest numbers to 0, and 1 is as far away as can be.
 Measured so, the numbers are the leaves of a tree. Each fork goes by the remainder on dividing by the prime, and two numbers part at the fork where their remainders first differ. The fewer branches between them, the closer they are.
 
-SLIDE goes from the line to the tree. On the line each number stands as high as the prime divides it often. MOVE slides it to and fro by itself.
-The biggest beads are the numbers closest to 0, and the ones with names are 0, 1 and the powers of the prime.
+SLIDE goes from the line to the tree. On the line each number stands as high as the prime divides it often. It stays where you set it; MOVE slides it to and fro.
+The widest dots are the numbers closest to 0. NAME writes 0, 1 and the powers of the prime.
+
+One beam draws it, as a counter and a ladder of resistors would. A number is held as its digits in base PRIME, and every digit pushes the beam its own way, each less than the one before. The beam is at the sum of the pushes. On the line the pushes are the digits' ordinary worth, so SLIDE is a crossfade between two sets of resistors.
+The beam lets the digits in one at a time and takes them out again, so it walks the tree along its branches and never has to be blanked. It rests on each number, which is the bright dot. SLEW is how slowly it follows. A counter that counts 0, 1, 2 would reach the same dots, but its jumps would cross the picture and hide the branches.
+For PRIME at 2 the dots could be had on a real XY scope from a binary counter, such as a 74HC393, with its outputs summed through resistors into one amplifier for X and through other resistors into a second for Y. We have not built it.
 
 Notes light numbers. A note's number is the harmonic it is of a very low C, to the nearest whole one: middle C is 16, D 18, E 20, F 21, G 24, A 27 and B 30.
 An octave up doubles the number, so with PRIME at 2 playing the same note higher and higher climbs one fork nearer to 0 each time. A fifth up is a factor of 3, so at 3 it is C, G, D, A that climb. At 5 it is major thirds: C, E, G sharp.
@@ -37,7 +41,7 @@ What is only our picture: where the branches are drawn, and the numbers given to
 Sources: R. Paterson, Introduction to the p-adic numbers, course notes, Bristol, 2024, sections 1.1 and 1.2 (https://ramifiedprime.github.io/Teaching/BristolpAdics/Notes.pdf).
 The tree of the 2-adic numbers is figure 6 of D. Harlow, S. Shenker, D. Stanford and L. Susskind, Eternal Symmetree, arXiv:1110.0496, section 3.3.
 
-`#padic` · audio
+`#padic` · parametric
 
 ## Rubber Bands
 
@@ -45,7 +49,7 @@ The tree of the 2-adic numbers is figure 6 of D. Harlow, S. Shenker, D. Stanford
 
 | Rubber Bands | moving |
 | --- | --- |
-| [![Rubber Bands](../img/model/bands.jpg)](https://chaosrack.magnetosphere.net/#bands&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Rubber Bands, moving](https://chaosrack.magnetosphere.net/docs/img/model/bands.gif)](https://chaosrack.magnetosphere.net/#bands&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
+| [![Rubber Bands](../img/model/bands.jpg)](https://chaosrack.magnetosphere.net/#bands&lw=2&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Rubber Bands, moving](https://chaosrack.magnetosphere.net/docs/img/model/bands.gif)](https://chaosrack.magnetosphere.net/#bands&lw=2&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
@@ -54,24 +58,24 @@ Each band goes round the dots that share something.
 In the plane its cost is half its length when it is pulled tight round the dots' middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS).
 Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.
 
-Drag the dots, on the page or in the native rack. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
+Each band is a closed loop that one beam runs round, and a dot is where it rests. Drag the dots, on the page or in the native rack. They rest a unit apart, and wander only with DRIFT turned up. SHARE chooses who shares with whom. COST, under the knobs, is the sum over the bands.
 A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew's spiral of fifths, a quarter turn to each, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.
 
 In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance.
 It is the sum over the shape's edges of each one's length times the turn between its two faces, as a part of a full turn.
-Four dots a unit apart pay 1.82. The mean width is the paper's own cost, in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it. A net seen edge-on has no room for its cost, which then stands beside it on a thread.
+Four dots a unit apart pay 1.82. The mean width is the paper's own cost, in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.
 
 What is claimed, in "Euclidean geometry in the asymptotic spectrum of tensors" (OpenAI, 24 November 2026): there is a price for everything that can be shared among places, which adds up over separate things and never rises by work done at each place alone.
 In it a wire costs its length and a shared piece of information this much (Theorem 1.1). Every such price list says the same (Theorem 5.3).
 So wires that are to do the work of a band must be at least this long in all. That is a floor, and not a way to get there: the shortest wires joining three dots a unit apart are 1.73 long, over the 1.50.
 "Arithmetic tensor geometry" (OpenAI, 9 December 2026) uses it in the plane, for copies that are only nearly right. Of that one we read the abstract and the start of the introduction.
 On 22 December 2026 both were preprints, and we know of no referee's report. Both are in their authors' list of results checked in Lean, a proof checker. That does not by itself show that the statements checked are the ones the papers make.
-What is certain: the arithmetic of the costs shown. What is only our picture: the drifting dots, who shares with whom, and the notes as places.
+What is certain: the arithmetic of the costs shown. What is only our picture: the moving dots, who shares with whom, and the notes as places.
 
 Sources: https://github.com/openai/math, the first paper's sections 1 and 5. The sum over the edges is Lemma 1 of S. Tan, Computing Shapley Values for Mean Width in 3-D, arXiv:2002.05252, section 2.
 The spiral is from E. Chew, Towards a Mathematical Model of Tonality, MIT, 2000, section 3.1. Its rise is the least that section 4.1 allows, where a major third is as long as a fifth.
 
-`#bands` · audio
+`#bands` · parametric
 
 ## Unit Distances
 
@@ -79,7 +83,7 @@ The spiral is from E. Chew, Towards a Mathematical Model of Tonality, MIT, 2000,
 
 | Unit Distances | moving |
 | --- | --- |
-| [![Unit Distances](../img/model/unitdist.jpg)](https://chaosrack.magnetosphere.net/#unitdist&p.size=6&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) | [![Unit Distances, moving](https://chaosrack.magnetosphere.net/docs/img/model/unitdist.gif)](https://chaosrack.magnetosphere.net/#unitdist&p.size=6&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) |
+| [![Unit Distances](../img/model/unitdist.jpg)](https://chaosrack.magnetosphere.net/#unitdist&lw=2&p.size=6&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) | [![Unit Distances, moving](https://chaosrack.magnetosphere.net/docs/img/model/unitdist.gif)](https://chaosrack.magnetosphere.net/#unitdist&lw=2&p.size=6&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
@@ -91,7 +95,7 @@ The added triangles take one triangle, put a turned copy of it at each corner, a
 The number field is a set of the new kind, at the smallest size there is after the square grid.
 In 3-D the four are cubes, closely stacked balls, an icosahedron's version of the number field, and added tetrahedra.
 
-Rings of light go out from the middle, by SWEEP. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
+One beam draws every line, running on along a direction where the dots allow it, and rests on every dot. PTS, PAIR and STEP under the knobs count them. SWEEP turned up sends rings of light out from the middle. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
 Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.
 
 What is proved: in 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 + δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one, which came out in May.
@@ -104,4 +108,4 @@ Sources: OpenAI, Planar Point Sets with Many Unit Distances, 2026, of which we r
 N. Alon, T. F. Bloom, W. T. Gowers, D. Litt, W. Sawin, A. Shankar, J. Tsimerman, V. Wang and M. Matchett Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695, sections 1 and 2, and W. Sawin's remarks in section 7.
 The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914, Theorem 1.
 
-`#unitdist` · audio
+`#unitdist` · parametric

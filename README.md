@@ -28,7 +28,7 @@ Three of them can make sound. They stay silent until you click or press a key.
 <td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#lorenz&amp;op=1&amp;ar=0&amp;lw=3&amp;sp=-0.7&amp;tr=10000&amp;rot=0,-90,0&amp;z=-5&amp;p.hold=0.15"><img src="docs/img/front/lorenz.jpg" alt="The Lorenz flow, caught on one loop"></a><br><b>Chaos, tamed.</b> The Lorenz flow never repeats by itself. Watch tiny pushes settle it into one loop and hold it there.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#padic&amp;p.padic-move=0.7"><img src="docs/img/front/number-tree.jpg" alt="A tree with whole numbers on its branches"></a><br><b>A tree of numbers.</b> Whole numbers sit close together when they share many factors of 2. Drag to walk around it.</td>
+<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#padic&amp;op=1&amp;ar=1&amp;lw=2"><img src="docs/img/front/number-tree.jpg" alt="A tree with whole numbers on its branches"></a><br><b>A tree of numbers.</b> Whole numbers sit close together when they share many factors of 2. Drag to walk around it.</td>
 <td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#algebraic&amp;op=1&amp;vw=3&amp;wp=1&amp;ar=1&amp;gc=4&amp;lw=2"><img src="docs/img/front/grid.jpg" alt="Nine versions of one surface, each at another value of one number"></a><br><b>One shape, nine ways.</b> Only one number differs from picture to picture. Drag one and they all turn.</td>
 </tr>
 </table>

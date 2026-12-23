@@ -200,19 +200,22 @@ It comes up colored by NOTE through the hue sweep, a hue for each of the twelve;
 
 | Harmony Torus | moving |
 | --- | --- |
-| [![Harmony Torus](../img/model/harmony.jpg)](https://chaosrack.magnetosphere.net/#harmony&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Harmony Torus, moving](https://chaosrack.magnetosphere.net/docs/img/model/harmony.gif)](https://chaosrack.magnetosphere.net/#harmony&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
+| [![Harmony Torus](../img/model/harmony.jpg)](https://chaosrack.magnetosphere.net/#harmony&lw=2&rot=31.5,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Harmony Torus, moving](https://chaosrack.magnetosphere.net/docs/img/model/harmony.gif)](https://chaosrack.magnetosphere.net/#harmony&lw=2&rot=31.5,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
 Harmony Torus — the twelve notes on a ring, placed so that the ones that sound well together are neighbors.
-A step round the ring is a minor third, a step round the tube is a major third, and the line across the two is a fifth. So a major or a minor chord is a lit triangle, and the two kinds point opposite ways. It is the Tonnetz, the net of tones Leonhard Euler drew in 1739, joined up at its edges.
+A step round the ring is a minor third, a step round the tube is a major third, and the line across the two is a fifth. So a major or a minor chord is a triangle, and the two kinds point opposite ways. It is the Tonnetz, the net of tones Leonhard Euler drew in 1739, joined up at its edges.
 
 A seventh adds a second triangle or a tail, a diminished chord runs along the ring and an augmented one goes right round the tube. Octaves do not matter: a note is the same place high or low.
-The torus turns to bring each new chord to the front, and a white path joins the chords in the order you played them. Chords that share notes are a short step apart. The path fades after a few seconds of silence.
+A path joins the chords in the order you played them, the last PATH of them. Chords that share notes are a short step apart. The path fades after a few seconds of silence.
+
+One beam draws it. It goes round the three rings of minor thirds, the four loops of major thirds, and the one line of fifths that meets all twelve notes before it closes. They are dim at rest. A note that sounds brightens the lines that leave it, and a chord's triangle is traced over again. Each note has its own color on the hue circle.
+The torus stands still. The rack's rotation turns it, as it does an attractor. FOLL brings each new chord to the front instead.
 
 Play chords on the Keys, or any music whose harmony is plain. Drums and noise light little.
 
-`#harmony` · audio
+`#harmony` · parametric
 
 ## Song Sphere
 
@@ -220,19 +223,21 @@ Play chords on the Keys, or any music whose harmony is plain. Drums and noise li
 
 | Song Sphere | moving |
 | --- | --- |
-| [![Song Sphere](../img/model/songsphere.jpg)](https://chaosrack.magnetosphere.net/#songsphere&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Song Sphere, moving](https://chaosrack.magnetosphere.net/docs/img/model/songsphere.gif)](https://chaosrack.magnetosphere.net/#songsphere&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
+| [![Song Sphere](../img/model/songsphere.jpg)](https://chaosrack.magnetosphere.net/#songsphere&lw=2&rot=12,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Song Sphere, moving](https://chaosrack.magnetosphere.net/docs/img/model/songsphere.gif)](https://chaosrack.magnetosphere.net/#songsphere&lw=2&rot=12,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
-Song Sphere — a planet that remembers the song. The chord you play is wound round it as a bright ribbon, and the chords before it stay where they were and slowly fade.
+Song Sphere — a sphere that remembers the song. The chord you play is wound round it as a bright ribbon, and the chords before it stay where they were and fade as a phosphor does.
 The ribbon is what the Polar Embedding draws with MAP on direction only: the sound now, a little before, and before that, as a direction from the middle. Here each note is a pure tone in a whole-number ratio to the lowest, always started from the same place, so a held chord stands still and closes on itself.
 
 The simpler the chord, the fewer times it goes round: one note is a plain ring, a fifth goes round twice, a major chord four times and a minor one six. The louder a note is among the others, the more it bends the ribbon.
-The color is the lowest note's. Each lowest note has a place of its own on the planet, by the circle of fifths, so the chords of one key lie side by side.
+The color is the lowest note's. Each lowest note has a place of its own on the sphere, by the circle of fifths, and its octave tips the ribbon, so the chords of one key lie side by side and a single note is a ring no other note draws.
 
-Playing a chord again brings its ribbon back to full brightness. The planet turns to face the chord sounding.
+Playing a chord again brings its ribbon back to full brightness. Notes on the Keys are taken as they are pressed, so a short tap is drawn too. Other sound is listened to, and takes a moment longer.
 
-`#songsphere` · audio
+There is no planet to see, only what the beam has drawn: a bright line with a dim one on each side, WIDE apart. In silence the beam rests as a dot in the middle. The sphere stands still, and the rack's rotation turns it.
+
+`#songsphere` · parametric
 
 ## Shader
 
