@@ -226,7 +226,7 @@ func (t *Tree) Surface() *rasterview.Surface {
 	pitch := 0.22 * t.depth
 	// at is where number n's branch of level k ends.
 	line := func(n int) beadmesh.Point {
-		return beadmesh.Point{(2*float64(n)/float64(max(count-1, 1)) - 1) * Extent * 0.97, -Extent * 0.45, 0}
+		return beadmesh.Point{(2*float64(n)/float64(max(count-1, 1)) - 1) * Extent * 0.95, -Extent * 0.75, 0}
 	}
 	places := make([][]beadmesh.Point, levels+1)
 	for k := range places {

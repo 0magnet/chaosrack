@@ -56,6 +56,8 @@ type Bands struct {
 	playing    bool
 	quiet      float64 // seconds since the last note
 	mesh       beadmesh.Mesh
+
+	labels []int // which way each cost has stepped aside
 }
 
 // bead is a place now.
@@ -472,28 +474,50 @@ func unitFlat(p Point) Point {
 	return Point{p[0] / l, p[1] / l, 0}
 }
 
-// write puts the bands' costs in front of them, each clear of the others.
+// write puts the bands' costs in front of them, each clear of the others and
+// of the beads. A label stays where it was while it is clear there, so that it
+// does not jump about.
 func (b *Bands) write(texts func(put func(text string, at Point, high, hue float64))) {
 	var spots [][2]float64
+	var beads []Point
+	for _, d := range b.beads {
+		if d.size > 0.05 {
+			beads = append(beads, b.shown(d.at))
+		}
+	}
 	texts(func(text string, at Point, high, hue float64) {
+		n := len(spots)
+		if n == len(b.labels) {
+			b.labels = append(b.labels, 0)
+		}
 		wide := beadmesh.LetteringWidth(text, high)
-		for try := range 9 {
-			y := at[1] + float64((try+1)/2)*float64(1-2*(try%2))*high*1.5
-			clear := true
-			for _, s := range spots {
-				clear = clear && (math.Abs(s[0]-at[0]) > wide*1.15 || math.Abs(s[1]-y) > high*1.4)
+		const ways = 13
+		y := at[1]
+		for try := -1; try < ways; try++ {
+			way := try
+			if try < 0 {
+				way = b.labels[n]
 			}
-			if clear || try == 8 {
-				spots = append(spots, [2]float64{at[0], y})
-				front := Extent * 0.35 * (1 + 2*b.depth)
-				// Nearer the viewer it would land farther out.
-				k := 1 - front*0.02
-				x, h, w := at[0]*k, high*0.8, wide/2+high*0.35
-				b.mesh.Sheet([]Point{{x - w, y*k - h, front}, {x + w, y*k - h, front}, {x + w, y*k + h, front}, {x - w, y*k + h, front}}, hue, 0.12)
-				b.mesh.Lettering(text, Point{x, y * k, front + Extent*0.02}, high, hue, 0.93)
-				return
+			y = at[1] + float64((way+1)/2)*float64(1-2*(way%2))*high*1.1
+			free := true
+			for _, s := range spots {
+				free = free && (math.Abs(s[0]-at[0]) > wide*1.15 || math.Abs(s[1]-y) > high*1.6)
+			}
+			for _, p := range beads {
+				free = free && (math.Abs(p[0]-at[0]) > wide/2+high*0.8 || math.Abs(p[1]-y) > high*1.4)
+			}
+			if free {
+				b.labels[n] = way
+				break
 			}
 		}
+		spots = append(spots, [2]float64{at[0], y})
+		front := Extent * 0.35 * (1 + 2*b.depth)
+		// Nearer the viewer it would land farther out.
+		k := 1 - front*0.02
+		x, h, w := at[0]*k, high*0.8, wide/2+high*0.35
+		b.mesh.Sheet([]Point{{x - w, y*k - h, front}, {x + w, y*k - h, front}, {x + w, y*k + h, front}, {x - w, y*k + h, front}}, hue, 0.12)
+		b.mesh.Lettering(text, Point{x, y * k, front + Extent*0.02}, high, hue, 0.93)
 	})
 }
 
