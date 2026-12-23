@@ -216,6 +216,7 @@ var permaCtls = []permaCtl{
 	{"lm2", "loop-mute2", true},
 	{"lm3", "loop-mute3", true},
 	{"lm4", "loop-mute4", true},
+	{"wnz", "wander-frz", true},
 	{LinkRackBay, "handles-on", true},
 }
 

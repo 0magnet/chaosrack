@@ -154,8 +154,8 @@ const (
 
 	// PinHead and PinPitch are the pin matrices. The pitch is 0.3 in, and the
 	// head is 3/16 in, sized to leave a finger-visible gap between neighbors.
-	// PinPitchClose, 1/4 in, is the Mod matrix's columns, two blocks of
-	// thirteen, which would not fit the bay beside the Mixer at 0.3.
+	// PinPitchClose is the Mod matrix's columns, two blocks of
+	// sixteen, which would not fit the bay beside the Mixer at 0.3.
 	//
 	// This is a PIN MATRIX, in the EMS Synthi sense, and not a jackfield: the
 	// holes are not sockets and nothing is supposed to take a cable. That is
@@ -163,7 +163,7 @@ const (
 	// pitch, which reads as an undersized jack rather than as a pin.
 	PinHead       = 4.7625
 	PinPitch      = 7.62
-	PinPitchClose = 6.35
+	PinPitchClose = 5.16
 
 	// JackHole35 is what a 3.5 mm mono jack needs in a panel, for the day the
 	// matrix becomes a jackfield. The visible nut is a little wider again,

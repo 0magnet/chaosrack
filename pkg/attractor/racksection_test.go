@@ -374,8 +374,8 @@ func TestASmallerBayGivesMoreBays(t *testing.T) {
 // 84 HP row is what a real one looks like.
 func TestABayCarriesSeveralSections(t *testing.T) {
 	items := []packItem{
-		{Slots: 1, Section: secConsole},
-		{Slots: 2, Section: secMod}, {Slots: 2, Section: secMod},
+		{Slots: 1, Section: secModel},
+		{Slots: 2, Section: secDisplay}, {Slots: 2, Section: secDisplay},
 		{Slots: 1, Section: secUtility},
 	}
 	units := packBySection(items, 12, nil)
@@ -387,7 +387,7 @@ func TestABayCarriesSeveralSections(t *testing.T) {
 		t.Fatalf("got %d runs in the bay, want 3: %+v", len(runs), runs)
 	}
 	for i, want := range []sectionRun{
-		{Section: secConsole, From: 0, Count: 1}, {Section: secMod, From: 1, Count: 2}, {Section: secUtility, From: 3, Count: 1},
+		{Section: secModel, From: 0, Count: 1}, {Section: secDisplay, From: 1, Count: 2}, {Section: secUtility, From: 3, Count: 1},
 	} {
 		if runs[i] != want {
 			t.Errorf("run %d is %+v, want %+v", i, runs[i], want)

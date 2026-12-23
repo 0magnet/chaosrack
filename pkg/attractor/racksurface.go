@@ -18,8 +18,8 @@ import "github.com/0magnet/chaosrack/pkg/racksurface"
 
 // RackItemsFrom turns the barest description of a rack — what each module is
 // called, how many slots it takes, and the category a model card belongs to —
-// into the items the packer takes, grouped into sections as the rack groups
-// them.
+// into the items the packer takes, grouped into sections and with the bays the
+// rack breaks at marked, as the rack groups them.
 //
 // rows, when given, is how tall each module wants to be in the caller's own
 // units: a front end that draws bigger controls asks for taller modules, and a
@@ -46,5 +46,5 @@ func RackItemsFrom(keys, cats []string, slots, rows []int) []racksurface.Item {
 		items = append(items, it)
 	}
 	items, _ = groupDrawBySection(items)
-	return items
+	return markBayLeads(items)
 }

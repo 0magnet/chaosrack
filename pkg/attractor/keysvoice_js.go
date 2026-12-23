@@ -45,7 +45,7 @@ type keyVoice struct {
 	srcs []js.Value // every source it started, stopped together
 	rel  float64    // how long letting go takes, in seconds
 	oscs []js.Value // the plain waveforms' oscillators, which the shape knob retypes live
-	mods []lfoRoute // what the LFO moves of it
+	mods []swayWire // what moves it, let go of when it ends
 	// released is whether it has been let go, and end when it stops sounding,
 	// on the audio clock: what admit steals by.
 	released bool
@@ -72,6 +72,9 @@ type keyVoice struct {
 	// tuning is its course through the Synth bay's tuning.
 	tuning keysynth.TuningCourse
 
+	// sway is what moves it, and shapes the curves of its that it uses.
+	sway   *synthSway
+	shapes *swayShapes
 	// fanMoves is its places in the fan, the latest it is at and those to
 	// come, and fanPlace the gain that has its panner there (keysstereo_js.go).
 	fanMoves []keyFanMove
@@ -131,10 +134,10 @@ const keysRestrikeHold = 1e6
 // voice from the other.
 type voicePool struct {
 	master js.Value // where its notes go: the instrument's level
-	// sound is what its notes are set to and sway their LFO, the Synth bay's
+	// sound is what its notes are set to and sway what moves them, the Synth bay's
 	// own when nil.
 	sound *keysynth.Params
-	sway  *synthLFO
+	sway  *synthSway
 	// sourcesMost is the pool's keysSourcesMost, and partialsMost how many
 	// of the string's partials a note may have, 0 for all of them.
 	sourcesMost, partialsMost int
@@ -154,8 +157,8 @@ func (k *voicePool) params() *keysynth.Params {
 	return &synth
 }
 
-// lfoOf is the LFO that moves the pool's notes.
-func (k *voicePool) lfoOf() *synthLFO {
+// swayOf is what moves the pool's notes.
+func (k *voicePool) swayOf() *synthSway {
 	if k.sway != nil {
 		return k.sway
 	}
@@ -251,6 +254,8 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,
 		atk: max(s.Atk, 0.002), level: level, relAt: math.Inf(1), tuning: keysynth.TuningCourseOf(midi, t0)}
+	sway := k.swayOf()
+	v.sway = sway
 	parts := s.Partials(midi, nyq)
 	if k.partialsMost > 0 && len(parts) > k.partialsMost {
 		parts = parts[:k.partialsMost]
@@ -268,11 +273,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	}
 	k.admit(v, ctx.Get("currentTime").Float())
 	out := v.g
-	if s.LFO.Moves(keysynth.LFODestLevel) {
-		out = ctx.Call("createGain")
-		v.g.Call("connect", out)
-		v.mods = k.lfoOf().route(ctx, keysynth.LFODestLevel, out.Get("gain"))
-	}
+	out, v.mods = sway.factor(ctx, keysynth.LFODestLevel, out)
 	out.Call("connect", k.master)
 	v.out = out
 
@@ -283,9 +284,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	v.layer(lp.Get("frequency"), keysynth.Envelope{From: from, At: t0, Peak: from, Sus: to / from, Tau: s.Fdec})
 	lp.Call("connect", v.g)
 	v.lp = lp
-	if s.LFO.Moves(keysynth.LFODestFilter) {
-		v.mods = k.lfoOf().route(ctx, keysynth.LFODestFilter, lp.Get("detune"))
-	}
+	v.mods = append(v.mods, sway.cents(ctx, keysynth.LFODestFilter, lp.Get("detune"))...)
 
 	tau := s.Tau(midi)
 	add := func(o js.Value) { v.srcs = append(v.srcs, o) }
@@ -294,7 +293,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	}
 
 	for _, p := range parts {
-		add(v.synthSine(ctx, lp, p.Hz, amp(p.Amp, p.Tau)))
+		add(v.synthSine(ctx, lp, p, amp(p.Amp, p.Tau)))
 	}
 	if s.FM > 0 {
 		car := ctx.Call("createOscillator")
@@ -305,7 +304,10 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		d := s.FMDepth(hz)
 		v.layer(idx.Get("gain"), keysynth.Envelope{From: d, At: t0, Peak: d, Sus: keysynth.FMFloor, Tau: s.Idec})
 		mod.Call("connect", idx)
-		idx.Call("connect", car.Get("frequency"))
+		deviation, mods := sway.factor(ctx, keysynth.LFODestIndex, idx)
+		deviation.Call("connect", car.Get("frequency"))
+		v.mods = append(v.mods, mods...)
+		v.mods = append(v.mods, sway.cents(ctx, keysynth.LFODestRatio, mod.Get("detune"))...)
 		g := ctx.Call("createGain")
 		v.layer(g.Get("gain"), amp(s.FM*0.9, tau))
 		car.Call("connect", g)
@@ -356,9 +358,9 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		o.Call("start", t0)
 		add(o)
 	}
-	if s.LFO.Moves(keysynth.LFODestPitch) {
+	if sway.moves(keysynth.LFODestPitch) {
 		for _, o := range v.srcs {
-			v.mods = append(v.mods, k.lfoOf().route(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
+			v.mods = append(v.mods, sway.cents(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
 		}
 	}
 	k.hammerStrike(ctx, v, t0)
@@ -405,15 +407,15 @@ func (k *voicePool) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
 	h.Call("stop", t0+s.NoiseStop())
 }
 
-// synthSine starts a sine at hz into dst under the amp envelope e, and
+// synthSine starts partial p of the string into dst under envelope e, and
 // returns it.
-func (v *keyVoice) synthSine(ctx, dst js.Value, hz float64, e keysynth.Envelope) js.Value {
+func (v *keyVoice) synthSine(ctx, dst js.Value, p keysynth.Partial, e keysynth.Envelope) js.Value {
 	o := ctx.Call("createOscillator")
-	o.Get("frequency").Set("value", hz)
+	o.Get("frequency").Set("value", p.Hz)
 	g := ctx.Call("createGain")
 	v.layer(g.Get("gain"), e)
 	o.Call("connect", g)
-	g.Call("connect", dst)
+	v.sway.partial(ctx, v, p.N, o, g).Call("connect", dst)
 	o.Call("start", e.At)
 	return o
 }
@@ -499,7 +501,7 @@ func (k *voicePool) admit(v *keyVoice, now float64) {
 			live = append(live, o)
 			continue
 		}
-		o.lfoLeave()
+		o.swayLeave()
 	}
 	clear(k.notes[len(live):])
 	k.notes = live
@@ -507,7 +509,7 @@ func (k *voicePool) admit(v *keyVoice, now float64) {
 		if o.end > now {
 			return false
 		}
-		o.lfoLeave()
+		o.swayLeave()
 		return true
 	})
 	for {

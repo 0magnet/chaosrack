@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/shader"
+	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // linkDocumentJS is a document of the elements added to it, which hold a
@@ -105,6 +106,12 @@ func TestALinkCarriesASavedPresetsName(t *testing.T) {
 	}
 }
 
+// linkBuiltInGo reports whether switch id is not in the markup: the Player's,
+// the Looper's and Wander's are built with their modules.
+func linkBuiltInGo(id string) bool {
+	return id == "mp-loop" || id == wander.ControlFreeze || strings.HasPrefix(id, "loop-mute")
+}
+
 // linkMarkupControls are the controls permaCtls names, as the panel's markup
 // has them.
 func linkMarkupControls(t *testing.T, d js.Value) {
@@ -118,7 +125,7 @@ func linkMarkupControls(t *testing.T, d js.Value) {
 		return ""
 	}
 	for _, c := range permaCtls {
-		if c.id == "mp-loop" || strings.HasPrefix(c.id, "loop-mute") { // the Player's and the Looper's, which Go builds
+		if linkBuiltInGo(c.id) {
 			d.Call("input", c.id, "", false)
 			continue
 		}

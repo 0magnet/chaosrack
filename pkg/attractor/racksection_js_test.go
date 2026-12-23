@@ -43,7 +43,7 @@ func TestEveryBayNamesAModuleThatExists(t *testing.T) {
 	// (buildCustomPanel), the Synth bay's modules (synthModules), the Player,
 	// the Drums (wireDrumsModule), the Looper (buildModule) and the
 	// Mixer (mixModule).
-	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper"} {
+	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper", "wander"} {
 		have[k] = true
 	}
 	for _, m := range synthModules {

@@ -10,6 +10,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/meters"
 	"github.com/0magnet/chaosrack/pkg/soundfeature"
+	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // Audio-feature analysis for modulating the attractors. When "Audio mod"
@@ -97,6 +98,9 @@ func (a *audioFeatures) eqModValue(channel string, weights []float32) float32 {
 	// a coordinate as though it were one.
 	if isModelModSource(channel) {
 		return modelModValue(channel)
+	}
+	if c := wander.Column(channel); c >= 0 {
+		return WanderModValue(wandering.now[c])
 	}
 	if isCameraModSource(channel) {
 		return CameraModValue(channel, cam.measures())
@@ -238,7 +242,7 @@ func modHearsSound() bool {
 		return true
 	}
 	for _, m := range pmod.params {
-		if m.channel != "" && m.level != 0 && !isModelModSource(m.channel) && !isCameraModSource(m.channel) {
+		if m.channel != "" && m.level != 0 && !isModelModSource(m.channel) && !isCameraModSource(m.channel) && !IsWanderModSource(m.channel) {
 			return true
 		}
 	}

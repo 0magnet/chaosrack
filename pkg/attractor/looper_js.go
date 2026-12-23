@@ -36,7 +36,7 @@ const (
 type loopVoices struct {
 	pool   voicePool
 	room   synthRoom
-	sway   synthLFO
+	sway   synthSway
 	stereo keysStereo
 	sound  keysynth.Params // what the pool, the room, the LFO and the stereo are set to
 	voice  string          // what sound was read from
@@ -507,16 +507,21 @@ func (l *loopRack) pushCell(row js.Value, id, label string) js.Value {
 // grid's back is, which an agent finds among the controls, and which springs
 // back. The button works as it goes down, since a loop is timed by it.
 func (l *loopRack) pushButton(id, cls string) js.Value {
-	help := doc(strings.TrimRight(id, "1234"))
+	return pressButton(l.presses, id, cls, doc(strings.TrimRight(id, "1234")), func() { l.push(id) })
+}
+
+// pressButton is the face of the press id, whose switch goes in holder out of
+// sight, and press what it does.
+func pressButton(holder js.Value, id, cls, help string, press func()) js.Value {
 	b := loopEl("button", cls, help)
 	b.Call("setAttribute", "data-sets", id+"=1")
 	sw := loopEl("input", "sw", help)
 	sw.Set("type", "checkbox")
 	sw.Set("id", id)
-	l.presses.Call("appendChild", sw)
+	holder.Call("appendChild", sw)
 	wireSwitch(id, func(on bool) {
 		if on {
-			l.push(id)
+			press()
 			setSwitch(id, false)
 		}
 	})

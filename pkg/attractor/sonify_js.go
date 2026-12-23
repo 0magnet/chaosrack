@@ -232,6 +232,8 @@ func busModel(dst *[3][]float32, n int, advance bool) {
 // and when a frame holds that thread past its buffer Chrome plays the
 // buffer's old contents, 4096 samples back, heard as a snap.
 type sonifier struct {
+	// plays is what it plays and where, given at its start.
+	plays   sonifierPlays
 	node    js.Value
 	split   js.Value
 	fn      js.Func
@@ -243,6 +245,18 @@ type sonifier struct {
 	gapMS   float64 // the longest the page went without filling it lately, in ms
 	stats   js.Value
 	scr     [3][]float32
+}
+
+// sonifierPlays is what a sonifier plays: render makes the samples, into is
+// where each of the three goes, and stats the page's global that says how its
+// queue does. With hold, a queue run dry stands where it was rather than
+// falling silent, as a voltage must, and least is the shortest lead, in seconds.
+type sonifierPlays struct {
+	render func(out *[3][]float32, n int, rate float64)
+	into   func(ctx js.Value, c int) js.Value
+	stats  string
+	hold   bool
+	least  float64
 }
 
 var son sonifier
@@ -267,12 +281,14 @@ const modelOutWorkletName = "chaosrack-model-out"
 // on three channels, faded out over 64 samples when the queue runs dry and
 // back in when it fills, so a late chunk is a dip and not a click; every chunk's
 // worth played a message back saying how much is queued, which is what
-// makes the page post more.
+// makes the page post more. With hold it comes in over 20 ms and then stands at
+// its last sample when dry.
 const modelOutWorkletSource = `
 class ChaosrackModelOut extends AudioWorkletProcessor {
   constructor(opts) {
     super();
     const o = (opts && opts.processorOptions) || {};
+    this.hold = !!o.hold; this.step = o.hold ? 1 / 960 : 1 / 64;
     this.most = o.most || 24000; this.every = o.every || 512;
     this.q = []; this.off = 0; this.queued = 0; this.since = 0; this.dry = 0;
     this.last = [0, 0, 0]; this.fade = 0;
@@ -287,10 +303,10 @@ class ChaosrackModelOut extends AudioWorkletProcessor {
     };
   }
   process(inputs, outputs) {
-    const out = outputs[0], n = out[0].length, step = 1 / 64;
+    const out = outputs[0], n = out[0].length, step = this.step;
     for (let k = 0; k < n; k++) {
       if (this.q.length === 0) {
-        this.fade = Math.max(0, this.fade - step);
+        if (!this.hold) this.fade = Math.max(0, this.fade - step);
         for (let c = 0; c < out.length; c++) out[c][k] = c < 3 ? this.last[c] * this.fade : 0;
         this.dry++;
         continue;
@@ -344,7 +360,10 @@ func modelIsHeard() bool {
 // it is not. Called whenever a pin or the model changes.
 func (so *sonifier) sync() {
 	if modelIsHeard() {
-		so.start()
+		so.start(sonifierPlays{
+			render: modelHeard.render, stats: "chaosrackModelOut", least: modelOutLead,
+			into: func(_ js.Value, c int) js.Value { return mixIn(modelOutKeysMix[c]) },
+		})
 	} else {
 		so.stop()
 	}
@@ -355,7 +374,7 @@ func (so *sonifier) sync() {
 func (so *sonifier) process(_ js.Value, args []js.Value) any {
 	out := args[0].Get("outputBuffer")
 	n := out.Get("length").Int()
-	modelHeard.render(&so.scr, n, out.Get("sampleRate").Float())
+	so.plays.render(&so.scr, n, out.Get("sampleRate").Float())
 	for c := range so.scr {
 		sonifyWrite(out.Call("getChannelData", c), so.scr[c])
 	}
@@ -369,7 +388,7 @@ func sonifyWrite(dst js.Value, src []float32) {
 	js.CopyBytesToJS(u8, glctx.Bytes(src))
 }
 
-func (so *sonifier) start() {
+func (so *sonifier) start(plays sonifierPlays) {
 	if so.active {
 		return
 	}
@@ -377,11 +396,11 @@ func (so *sonifier) start() {
 	if !ctx.Truthy() {
 		return
 	}
-	so.active = true
+	so.active, so.plays = true, plays
 	so.starts++
 	so.split = ctx.Call("createChannelSplitter", 3)
-	for c, k := range modelOutKeysMix {
-		so.split.Call("connect", mixIn(k), c)
+	for c := range 3 {
+		so.split.Call("connect", plays.into(ctx, c), c)
 	}
 	if !ctx.Get("audioWorklet").Truthy() || !js.Global().Get("AudioWorkletNode").Truthy() {
 		so.scriptStart(ctx)
@@ -424,12 +443,12 @@ func (so *sonifier) workletStart(ctx js.Value) {
 		"numberOfInputs":     0,
 		"numberOfOutputs":    1,
 		"outputChannelCount": []any{3},
-		"processorOptions":   map[string]any{"most": int(modelOutQueueMost * rate), "every": modelOutChunk},
+		"processorOptions":   map[string]any{"most": int(modelOutQueueMost * rate), "every": modelOutChunk, "hold": so.plays.hold},
 	})
 	so.node.Call("connect", so.split)
 	so.worklet, so.sent, so.pumped, so.gapMS = true, -1, 0, 0
 	so.stats = js.Global().Get("Object").New()
-	js.Global().Set("chaosrackModelOut", so.stats)
+	js.Global().Set(so.plays.stats, so.stats)
 	so.fn = dom.FuncOf(func(_ js.Value, args []js.Value) any {
 		d := args[0].Get("data")
 		so.stats.Set("queued", d.Get("queued"))
@@ -456,7 +475,7 @@ func (so *sonifier) pump() {
 	port := so.node.Get("port")
 	lead := so.lead()
 	for so.sent < now+lead*rate {
-		modelHeard.render(&so.scr, modelOutChunk, rate)
+		so.plays.render(&so.scr, modelOutChunk, rate)
 		msg := js.Global().Get("Object").New()
 		bufs := make([]any, 0, 3)
 		for c, k := range []string{"x", "y", "z"} {
@@ -544,7 +563,7 @@ func (so *sonifier) lead() float64 {
 		so.gapMS = max(now-so.pumped, so.gapMS-0.05*(now-so.pumped))
 	}
 	so.pumped = now
-	return min(max(modelOutLead, 1.5*so.gapMS/1000+0.02), modelOutLeadMost)
+	return min(max(so.plays.least, 1.5*so.gapMS/1000+0.02), modelOutLeadMost)
 }
 
 // measuresAdd adds modelout/lead_ms, how far the queue reaches past the

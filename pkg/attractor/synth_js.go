@@ -168,11 +168,8 @@ var keysCells = []any{
 			{"sawtooth", "saw", doc("syn-lfow=sawtooth")},
 		}, apply: func(v string) { synth.LFO.Shape = v; lfo.update() }},
 	synthSelect{id: "syn-lfot", label: "dest", def: keysynth.LFODestPitch, key: "ylt", help: doc("syn-lfot"),
-		opts: []synthOpt{
-			{keysynth.LFODestPitch, "ptch", doc("syn-lfot=pitch")},
-			{keysynth.LFODestFilter, "filt", doc("syn-lfot=filter")},
-			{keysynth.LFODestLevel, "lvl", doc("syn-lfot=level")},
-		}, apply: func(v string) { synth.LFO.Dest = v; lfo.update() }},
+		opts:  swayDestOpts("syn-lfot"),
+		apply: func(v string) { synth.LFO.Dest = v; lfo.update() }},
 	synthKnob{id: "syn-etim", label: "time", min: 0.02, max: 1.5, step: 0.01, def: 0.3, key: "yet", help: doc("syn-etim"), then: synthRoomsUpdate},
 	synthKnob{id: "syn-efbk", label: "fbk", min: 0, max: 0.95, step: 0.01, def: 0.35, key: "yef", help: doc("syn-efbk"), then: synthRoomsUpdate},
 	synthKnob{id: "syn-echo", label: "echo", min: 0, max: 1, step: 0.01, def: 0, key: "yec", help: doc("syn-echo"), then: synthRoomsUpdate},

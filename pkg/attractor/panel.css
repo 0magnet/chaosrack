@@ -1309,10 +1309,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* The pin matrices are on a 0.3 in (7.62 mm) grid. The gap is the pitch less
    the head, so the pitch is the thing that is specified and the gap follows
    from it (rackspec.PinPitch, PinHead). The Mod matrix has two blocks of
-   thirteen columns in its width, so its columns are closer, 1/4 in (6.35 mm)
+   sixteen columns in its width, so its columns are closer, 5.16 mm
    apart (rackspec.PinPitchClose). */
 .mxgrid{--pin:calc(4.76*var(--mm));display:grid;gap:calc(2.86*var(--mm));align-items:center;justify-items:center;box-sizing:border-box;}
-.modmx-blocks .mxgrid{column-gap:calc(1.59*var(--mm));}
+.modmx-blocks .mxgrid{column-gap:calc(.4*var(--mm));}
 /* A matrix PIN, 3/16 in (4.76 mm) across the head — not a jack. */
 .mxpin{width:calc(4.76*var(--mm));height:calc(4.76*var(--mm));border-radius:50%;border:1px solid #4a5560;background:#141a21;cursor:pointer;box-sizing:border-box;}
 .mxpin:hover{border-color:#8ac;}
@@ -1706,6 +1706,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .loop-layers.vmrow{grid-template-rows:var(--krow);}
 .loop-layers .plabel{color:var(--loop);}
 .loop-own{position:absolute;left:0;right:0;bottom:calc(3px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(8px*var(--kscale,1));font-size:calc(10px*var(--kscale,1));}
+/* Wander: its screen, with FREEZE and RESTART under it (wander_js.go). */
+.wander-body{display:flex;flex-direction:column;height:calc(3*var(--krow));margin:0 4px 0 calc(8px*var(--kscale,1));}
+.wander-screen{flex:1;min-height:0;width:calc(3*var(--krow) - 60px*var(--kscale,1));margin-top:calc(8px*var(--kscale,1));background:#05070a;border:1px solid #232b33;border-radius:4px;box-sizing:border-box;}
+.wander-under{display:flex;align-items:center;justify-content:center;gap:calc(18px*var(--kscale,1));height:calc(26px*var(--kscale,1));font-size:calc(11px*var(--kscale,1));}
 /* Rhythm module: the row of preset tabs, and the beat lamps beside Run.
 
    Drawn as the rocker tabs on a home organ were — ivory faces tilted toward
@@ -1746,8 +1750,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .modmx-blocks{display:flex;flex-direction:row;align-items:flex-start;gap:calc(3*var(--mm));}
 .modmx-edit{display:flex;flex-direction:column;}
 /* The Mixer's six rows share the height that Mod's nine and its EQ need. */
-/* Nineteen sources stand close enough to leave Mod its place in the bay. */
-.mixgrid{grid-template-rows:auto auto repeat(6,1fr);column-gap:calc(1.2*var(--mm));}
+/* Twenty-two sources stand close enough to leave Mod its place in the bay. */
+.mixgrid{grid-template-rows:auto auto repeat(6,1fr);column-gap:calc(.65*var(--mm));}
 /* On a phone the keys cover the foot of a module: the rows close up. */
 .rack-phone .mixgrid{grid-template-rows:auto;align-content:start;}
 .mixsel.vmcell{height:calc(13*var(--mm));}

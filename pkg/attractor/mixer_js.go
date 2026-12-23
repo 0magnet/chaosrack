@@ -59,6 +59,9 @@ var mixSources = []mixSource{
 	{"dr", "inst", "DR", -1, false},
 	{"tm", "inst", "TM", -1, false},
 	{"fx", "inst", "FX", -1, false},
+	{"wx", "wander", "X", -1, false},
+	{"wy", "wander", "Y", -1, false},
+	{"wz", "wander", "Z", -1, false},
 	{"l1", "loop", "1", -1, false},
 	{"l2", "loop", "2", -1, false},
 	{"l3", "loop", "3", -1, false},
@@ -159,6 +162,7 @@ func mixApply() {
 	mixOutSync()
 	gen.audioSync()
 	son.sync()
+	wandering.sync()
 	for r := range mixer.pins {
 		mixLightRow(r)
 	}
@@ -400,7 +404,11 @@ func mixBuild(ctx js.Value) {
 			}
 			g := ctx.Call("createGain")
 			g.Get("gain").Set("value", 0)
-			from.Call("connect", g, r%2*(ch-1))
+			if src.group == "wander" && !mixRackRow(r) {
+				wanderBlock(ctx, from).Call("connect", g)
+			} else {
+				from.Call("connect", g, r%2*(ch-1))
+			}
 			dst := mixOut.spk
 			switch {
 			case mixModRow(r):

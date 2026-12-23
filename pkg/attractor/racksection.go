@@ -61,13 +61,16 @@ const (
 //
 // RADIO, so the tuner is a bay of its own at the head of the auditory half:
 // a station is a signal source, like the generators under it.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true}
+//
+// ROUTING, so the Mixer and the Mod matrix stay side by side, whatever the bay
+// before them has room for.
+var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true}
 
 // bayLeadModules each start a bay: an instrument wide enough to be one, the
 // keyboard's synthesizer, the keyboard, the tone matrix, and the Player
-// with the Drums after it, and the Looper, rather than two things half-way along a row of
+// with the Drums after it, the Looper, and Wander, rather than two things half-way along a row of
 // generators.
-var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true, "player": true, "looper": true}
+var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true, "player": true, "looper": true, "wander": true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -200,6 +203,7 @@ var moduleSections = map[string]string{
 	"player": secGen,
 	"drums":  secGen,
 	"looper": secGen,
+	"wander": secGen,
 
 	// The routing bay: the Mixer, where every sound goes, and the Mod matrix,
 	// where the rack's signal goes to the controls. Side by side, because

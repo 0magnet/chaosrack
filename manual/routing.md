@@ -40,6 +40,7 @@ A dashed pin is one that cannot be made.
   The model's SPD and LVL are at the top of its bank's last column.
 - <!-- key: mix-group=inst --> INST — the instruments, in columns labeled KY (the keys), DR (the drums), TM (the tone matrix) and FX (the sounds a model makes itself: Pong's and Bounce's blips, the FVF wobbulator's Listen).
 - <!-- key: mix-group=loop --> LOOP — the Looper's four layers, each in a column of its own, so a meter, a scope or a model can follow just one of them.
+- <!-- key: mix-group=wander --> WANDER — the Wander module's three slow voltages. They are too slow to hear until RATE is high, and are here for the scopes and the MOD rows.
 - <!-- key: mix-group=scene --> SCENE — a playing scene's own sound, its synth and its track (docs/scenes.md). It starts on both speakers and, while a scene plays, on the rack's two sides, so the models draw it.
 
 - <!-- key: mix-src=cl --> CAP L — the capture's left channel
@@ -55,6 +56,9 @@ A dashed pin is one that cannot be made.
 - <!-- key: mix-src=dr --> DRUMS — the Matrix's rhythm section
 - <!-- key: mix-src=tm --> MATRIX — the tone matrix's pings
 - <!-- key: mix-src=fx --> SOUNDS — the running model's own sounds: Pong, Bounce, the FVF wobbulator
+- <!-- key: mix-src=wx --> WANDER X — the first of the Wander module's voltages. The speakers get it without its slowest movement, which they cannot play
+- <!-- key: mix-src=wy --> WANDER Y — the second, as X
+- <!-- key: mix-src=wz --> WANDER Z — the third, as X
 - <!-- key: mix-src=l1 --> LOOP 1 — the Looper's first layer: its left on the L rows and MOD A, its right on the R rows and MOD B
 - <!-- key: mix-src=l2 --> LOOP 2 — the Looper's second layer, as LOOP 1
 - <!-- key: mix-src=l3 --> LOOP 3 — the Looper's third layer, as LOOP 1
@@ -159,6 +163,7 @@ the wheel over a lit pin sets its depth.
 - <!-- key: mod-group=head --> HEAD — the head of the model's trail, where it is drawn now: the model steering itself.
   Not Model Out, which is the model as sound, on the Mixer.
 - <!-- key: mod-group=cam --> CAM — what the camera sees (CAM, on the Console), measured on a small copy of each frame. At rest while CAM is off: dark, still, and the middle.
+- <!-- key: mod-group=wander --> WANDER — the three slow voltages of the Wander module, by where they are and not by how loud. BANDS and the EQ do nothing to them
 
 - <!-- key: mod-src=st --> st — both sides of the rack's signal summed drive the control
 - <!-- key: mod-src=L --> L — RACK L alone drives the control
@@ -178,6 +183,9 @@ the wheel over a lit pin sets its depth.
 - <!-- key: mod-src=mv --> cam mv — how much of the picture changed since the last frame: still is 0, and a hand waved across a quarter of it reaches about 1
 - <!-- key: mod-src=cx --> cam cx — where the picture changed, across from its left edge to its right; the middle while nothing moves
 - <!-- key: mod-src=cy --> cam cy — where the picture changed, up from its bottom edge to its top; the middle while nothing moves
+- <!-- key: mod-src=wx --> WANDER X — the first of the Wander module's voltages drives the control, up and down from where its knob is
+- <!-- key: mod-src=wy --> WANDER Y — the second, as X
+- <!-- key: mod-src=wz --> WANDER Z — the third, as X
 
 ### A row
 

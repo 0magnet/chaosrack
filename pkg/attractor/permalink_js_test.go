@@ -17,7 +17,7 @@ func TestEveryPermalinkControlExistsAndMatchesItsKind(t *testing.T) {
 	for _, p := range permaCtls {
 		i := strings.Index(controlsBody, `id="`+p.id+`"`)
 		if i < 0 {
-			if p.id == "mp-loop" || strings.HasPrefix(p.id, "loop-mute") { // built by player_js.go and looper_js.go
+			if linkBuiltInGo(p.id) {
 				continue
 			}
 			t.Errorf("permalink %q names %s, which is not in the panel markup",

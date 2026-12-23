@@ -80,11 +80,16 @@ Turn LFO down to hear the difference.
 ### LFO destination
 
 <!-- key: syn-lfot -->
-LFO destination — what wavers: the pitch, the loudness or the brightness. Does nothing while DPTH is 0.
+LFO destination — what wavers: the pitch, the loudness, the brightness, or a knob of the FM or of the string. Does nothing while DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is.
 
 - <!-- key: syn-lfot=pitch --> pitch — vibrato
 - <!-- key: syn-lfot=filter --> filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
 - <!-- key: syn-lfot=level --> level — tremolo
+- <!-- key: syn-lfot=indx --> FM index — the bell bites and softens
+- <!-- key: syn-lfot=rato --> FM ratio — the bell shimmers against itself
+- <!-- key: syn-lfot=strk --> strike — the hammer moves along the string, and the tone goes from round to hollow
+- <!-- key: syn-lfot=inhm --> stretch — the overtones move apart from the note and back
+- <!-- key: syn-lfot=tilt --> tilt — the overtones come up and go down together
 
 ### Echo time
 

@@ -379,6 +379,7 @@ func (d *drumKit) wireDrumsModule() {
 	d.buildDrumPads(pads)
 	player.wire()
 	loops.buildModule(parent, after)
+	wandering.buildModule(parent, after)
 
 	keyCapture(func(e js.Value) {
 		if n, ok := keypadHit(e); ok {

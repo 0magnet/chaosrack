@@ -616,6 +616,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 
 	// Refresh audio features (no-op unless audio-reactive is on); Phase 2
 	// mappings read these to modulate the attractors.
+	wandering.frame()
 	af.updateAudioFeatures()
 	counter.tick() // frequency-counter gate (no-op unless the module is on)
 	// The three window analyzers, here or elsewhere. mc.workerTick hands
@@ -644,6 +645,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// Model Out's queue, filled every frame too: a busy page runs its
 	// frames ahead of the worklet's messages asking for more.
 	son.pump()
+	wandering.voice.pump()
 	scopeMark := timingStart()
 	drawRackScopes()
 	tpanel.budget.Scope += scopeMark.ms()

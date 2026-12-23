@@ -302,7 +302,7 @@ func (v *keyVoice) fanJoin(ctx, master js.Value, s *keysStereo) {
 	}
 	s.fan.Call("connect", v.fanPlace)
 	v.fanPlace.Call("connect", place)
-	v.mods = append(v.mods, lfoRoute{s.fan, v.fanPlace}) // lfoLeave lets go of it
+	v.mods = append(v.mods, swayWire{s.fan, v.fanPlace}) // swayLeave lets go of it
 	v.out.Call("disconnect", master)
 }
 

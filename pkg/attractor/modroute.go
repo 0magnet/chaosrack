@@ -41,6 +41,10 @@ var modChannels = []struct{ key, name, group string }{
 	{"mv", modSrcCamMotion, "cam"},
 	{"cx", modSrcCamX, "cam"},
 	{"cy", modSrcCamY, "cam"},
+	// Wander's three voltages (pkg/wander).
+	{"wx", "wx", "wander"},
+	{"wy", "wy", "wander"},
+	{"wz", "wz", "wander"},
 }
 
 // ModChannel is a modulation source: the key its matrix column is marked
@@ -156,7 +160,7 @@ func IsModShape(s string) bool {
 // isSignedModSource reports whether source name is a coordinate, whose 0.5
 // is the middle (modelModNorm) rather than nothing.
 func isSignedModSource(name string) bool {
-	return name == modSrcModelX || name == modSrcModelY || name == modSrcModelZ
+	return name == modSrcModelX || name == modSrcModelY || name == modSrcModelZ || IsWanderModSource(name)
 }
 
 // The shapes' timing, a frame at a time: how fast a route's own average

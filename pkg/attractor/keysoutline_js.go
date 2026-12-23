@@ -60,7 +60,7 @@ type keyOutline struct {
 type keyOutlineOscs struct {
 	oscs   []js.Value
 	gains  []js.Value
-	routes []lfoRoute
+	routes []swayWire
 }
 
 var keysLines keysOutline
@@ -175,7 +175,7 @@ func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
 			g := ctx.Call("createGain")
 			g.Get("gain").Set("value", 0)
 			s.mix[side][axis].Call("connect", g.Get("gain"))
-			p.routes = append(p.routes, lfoRoute{s.mix[side][axis], g.Get("gain")})
+			p.routes = append(p.routes, swayWire{s.mix[side][axis], g.Get("gain")})
 			osc.Call("connect", g)
 			g.Call("connect", n.out, 0, side)
 			p.gains = append(p.gains, g)
@@ -184,7 +184,7 @@ func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
 		p.oscs = append(p.oscs, osc)
 	}
 	v.srcs = append(v.srcs, p.oscs...)
-	v.mods = append(v.mods, p.routes...) // lfoLeave lets go of them
+	v.mods = append(v.mods, p.routes...) // swayLeave lets go of them
 }
 
 // follow has the oscillators just made bend and shake as the note's others do,
@@ -193,8 +193,8 @@ func (n *keyOutline) follow(ctx js.Value) {
 	v := n.voice
 	for _, osc := range n.now.oscs {
 		tuneSource(osc, v.tuning.Glides())
-		if synth.LFO.Moves(keysynth.LFODestPitch) {
-			v.mods = append(v.mods, lfo.route(ctx, keysynth.LFODestPitch, osc.Get("detune"))...)
+		if v.sway.moves(keysynth.LFODestPitch) {
+			v.mods = append(v.mods, v.sway.cents(ctx, keysynth.LFODestPitch, osc.Get("detune"))...)
 		}
 		if v.released {
 			osc.Call("stop", v.end)
@@ -209,10 +209,10 @@ func (n *keyOutline) leave() {
 	}
 	v := n.voice
 	gone := func(p js.Value) bool {
-		return slices.ContainsFunc(n.was.routes, func(r lfoRoute) bool { return r.param.Equal(p) }) ||
+		return slices.ContainsFunc(n.was.routes, func(r swayWire) bool { return r.param.Equal(p) }) ||
 			slices.ContainsFunc(n.was.oscs, func(o js.Value) bool { return o.Get("detune").Equal(p) })
 	}
-	v.mods = slices.DeleteFunc(v.mods, func(r lfoRoute) bool {
+	v.mods = slices.DeleteFunc(v.mods, func(r swayWire) bool {
 		if !gone(r.param) {
 			return false
 		}
