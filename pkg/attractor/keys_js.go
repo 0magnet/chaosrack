@@ -38,6 +38,7 @@ type keyboard struct {
 	room      synthRoom
 	stereo    keysStereo
 	arp       keyArp
+	pedal     keyPedal
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
 	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
@@ -253,11 +254,11 @@ func (k *keyboard) updateRouting() {
 	}
 }
 
-func (k *keyboard) noteOn(midi int) { k.noteOnAt(midi, 0) }
+func (k *keyboard) noteOn(midi int) { k.noteOnAt(midi, 0, 1) }
 
-// noteOnAt holds midi down from audio time t0, or now if that is earlier,
-// until noteOff.
-func (k *keyboard) noteOnAt(midi int, t0 float64) {
+// noteOnAt holds midi down from audio time t0, or now if that is earlier, at
+// level, until noteOff.
+func (k *keyboard) noteOnAt(midi int, t0, level float64) {
 	if _, held := k.voices[midi]; held {
 		return
 	}
@@ -272,7 +273,7 @@ func (k *keyboard) noteOnAt(midi int, t0 float64) {
 		k.arpHold(midi)
 		return
 	}
-	k.voices[midi] = k.strike(ctx, midi, max(t0, ctx.Get("currentTime").Float()), 1)
+	k.voices[midi] = k.strike(ctx, midi, max(t0, ctx.Get("currentTime").Float()), level)
 }
 
 // passLitWhite and passLitBlack are a held key's look (panel.css .held), for
@@ -341,7 +342,7 @@ func (k *keyboard) glide(x, y float64, note *int) {
 	}
 	// The key it lands on is heard after the run, not under it: struck at
 	// the end of the run, on the audio clock.
-	k.noteOnAt(last, t+float64(len(passing))*per)
+	k.noteOnAt(last, t+float64(len(passing))*per, 1)
 }
 
 // markDrag records where a drag or touch began, which is where the first
@@ -387,6 +388,7 @@ func (k *keyboard) allOff() {
 	for m := range k.arp.held {
 		k.noteOff(m)
 	}
+	clear(k.pedal.kept)
 	k.mouseNote = -1
 }
 

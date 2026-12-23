@@ -90,7 +90,9 @@ keypad yet: its key events do not tell a keypad digit from the top row's.
 ## Hardware MIDI
 
 A MIDI keyboard or pad controller on channel 10 plays the Drums. Every other
-channel plays the Keys.
+channel plays the Keys, as hard as each note is struck, with the sustain pedal
+(CC 64). On the page the MIDI switch turns it on, and a program change hops to
+a flow.
 
 ## Agents and OSC
 

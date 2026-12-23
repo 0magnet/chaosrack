@@ -11,7 +11,9 @@ package attractor
 //   - CC 21..28 → the view/motion targets (zoom, pan X/Y, spin X/Y/Z,
 //     rainbow, trail) — the classic "knob row two" on compact controllers;
 //   - a note-on on channel 10 → that drum on the Drums (drums_js.go);
-//   - any other note-on → hop to that note's flow mode (pitch mod the catalog).
+//   - any other note → that note on the Keys at its velocity, held until it is
+//     let go, with CC 64 the sustain pedal;
+//   - a program change → hop to that program's flow mode (mod the catalog).
 // Everything goes through the real sliders (input events), so LEDs, knobs,
 // permalink and modulation stay truthful.
 
@@ -44,16 +46,28 @@ func midiHandle(this js.Value, args []js.Value) any {
 		return nil
 	}
 	data := args[0].Get("data")
-	if !data.Truthy() || data.Get("length").Int() < 3 {
+	if !data.Truthy() || data.Get("length").Int() < 2 {
 		return nil
 	}
 	status := data.Index(0).Int()
-	d1 := data.Index(1).Int()
-	d2 := data.Index(2).Int()
+	d1, d2 := data.Index(1).Int(), 0
+	if data.Get("length").Int() > 2 {
+		d2 = data.Index(2).Int()
+	} else if status&0xF0 != 0xC0 {
+		return nil
+	}
+	drum := status&0x0F == 9 // General MIDI's percussion, channel 10
 	switch status & 0xF0 {
 	case 0xB0: // control change
 		v := float64(d2)
 		switch {
+		case d1 == 64:
+			if !drum {
+				keys.pedalSet(d2 >= 64)
+			}
+		case d1 == 120 || d1 == 123: // all sound off, all notes off
+			keys.pedalSet(false)
+			keys.allOff()
 		case d1 >= 21 && d1 < 21+len(viewModTargets):
 			vt := viewModTargets[d1-21]
 			midiSetSlider(vt.anchor, vt.min, vt.max, v)
@@ -73,23 +87,29 @@ func midiHandle(this js.Value, args []js.Value) any {
 				}
 			}
 		}
-	case 0x90: // note on
-		if status&0x0F == 9 && d2 > 0 {
-			// Channel 10 is General MIDI's percussion: the Drums.
+	case 0x80:
+		if !drum {
+			keys.pedalNoteOff(d1)
+		}
+	case 0x90: // note on, and at velocity 0 a note off
+		switch {
+		case drum && d2 > 0:
 			drums.hit(d1, d2)
-			return nil
+		case drum:
+		case d2 == 0:
+			keys.pedalNoteOff(d1)
+		default:
+			keys.pedalNoteOn(d1, d2)
 		}
-		if d2 == 0 {
-			return nil
-		}
-		keys := ModeKeys(ClassFlow3D, ClassFlow4D)
+	case 0xC0: // program change
+		modes := ModeKeys(ClassFlow3D, ClassFlow4D)
 		if audioRack {
-			keys = ModeKeys(ClassAudio, ClassParametric)
+			modes = ModeKeys(ClassAudio, ClassParametric)
 		}
-		if len(keys) == 0 {
+		if len(modes) == 0 {
 			return nil
 		}
-		next := keys[d1%len(keys)]
+		next := modes[d1%len(modes)]
 		if next != run.selectedMode {
 			if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
 				sel.Set("value", next)
@@ -129,7 +149,10 @@ func startMIDI() {
 		midiAccess = a[0]
 		midiBindInputs()
 		// New devices plugged in later bind too.
-		midiAccess.Set("onstatechange", dom.FuncOf(func(js.Value, []js.Value) any {
+		midiAccess.Set("onstatechange", dom.FuncOf(func(_ js.Value, e []js.Value) any {
+			if len(e) > 0 && e[0].Get("port").Truthy() && e[0].Get("port").Get("state").String() == "disconnected" {
+				midiKeysOff() // its keys will not be let go now
+			}
 			midiBindInputs()
 			return nil
 		}))
@@ -164,6 +187,16 @@ func wireMIDISwitch() {
 		midiOn = on
 		if midiOn {
 			startMIDI()
+		} else {
+			midiKeysOff()
 		}
 	})
+}
+
+// midiKeysOff lets go of every key a MIDI keyboard may still hold.
+func midiKeysOff() {
+	if keys.pedal.down || len(keys.voices) > 0 || len(keys.arp.held) > 0 {
+		keys.pedalSet(false)
+		keys.allOff()
+	}
 }
