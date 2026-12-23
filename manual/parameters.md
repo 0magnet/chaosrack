@@ -490,6 +490,36 @@ fat — how thick the tube is beside the ring.
 <!-- key: p.harmony-names -->
 name — the notes' names on their discs, or plain discs.
 
+### Song Sphere lag
+
+<!-- key: p.songsphere-lag -->
+lag — how far back in time the ribbon looks, in degrees of the lowest note's turn: 90 makes one note a true ring, and other settings give every chord another figure.
+
+### Song Sphere width
+
+<!-- key: p.songsphere-wide -->
+wide — how wide the ribbons are, in degrees of the planet.
+
+### Song Sphere fade
+
+<!-- key: p.songsphere-fade -->
+fade — how long a chord is remembered, in seconds.
+
+### Song Sphere keep
+
+<!-- key: p.songsphere-keep -->
+keep — how many chords are remembered; 0 shows only the one sounding.
+
+### Song Sphere apart
+
+<!-- key: p.songsphere-apart -->
+apart — how far each note's chords lie from those a fifth above it, in degrees round the planet; at 0 all lie on the same spot.
+
+### Song Sphere follow
+
+<!-- key: p.songsphere-follow -->
+foll — how far the planet turns to face the chord sounding: at 1 it comes to the front, at 0 the planet stands still.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->

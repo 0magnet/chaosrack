@@ -54,3 +54,41 @@ func (t harmonyTorus) SurfaceNext(dt float64) *rasterview.Surface {
 func (t harmonyTorus) FigureNext(dt float64) Figure {
 	return surfaceFigure(t.SurfaceNext(dt), t.Reach())
 }
+
+// songSphere is the Song Sphere (pkg/harmony) at a panel's knobs.
+type songSphere struct{ *harmony.Sphere }
+
+func newSongSphere() songSphere { return songSphere{harmony.NewSphere()} }
+
+func (s songSphere) Set(id string, v float32) bool {
+	switch id {
+	case "songsphere-lag":
+		s.Lag = float64(v)
+	case "songsphere-wide":
+		s.Wide = float64(v)
+	case "songsphere-fade":
+		s.Fade = float64(v)
+	case "songsphere-keep":
+		s.Keep = int(v + 0.5)
+	case "songsphere-apart":
+		s.Apart = float64(v)
+	case "songsphere-follow":
+		s.Follow = float64(v)
+	default:
+		return false
+	}
+	return true
+}
+
+func (s songSphere) Hear(signals [4][]float32, rate int) {
+	s.Sphere.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (s songSphere) SurfaceNext(dt float64) *rasterview.Surface {
+	s.Advance(dt)
+	return s.Surface()
+}
+
+func (s songSphere) FigureNext(dt float64) Figure {
+	return surfaceFigure(s.SurfaceNext(dt), s.Reach())
+}

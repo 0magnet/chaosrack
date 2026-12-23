@@ -132,6 +132,20 @@ var modelHarmony = Model{
 	},
 }
 
+// songsphere is the Polar embedding's direction wound on a planet that keeps the
+// chords before (pkg/harmony). The same keep going between frames.
+var modelSongSphere = Model{
+	Key: "songsphere", Label: "Song Sphere", Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
+	Knobs: []ModelKnob{
+		{ID: "songsphere-lag", Label: "lag", Def: 90, Min: 10, Max: 170, Step: 5, Unswept: true},
+		{ID: "songsphere-wide", Label: "wide", Def: 3.5, Min: 1, Max: 12, Step: 0.5, Unswept: true},
+		{ID: "songsphere-fade", Label: "fade", Def: 60, Min: 5, Max: 600, Step: 5, Unswept: true},
+		{ID: "songsphere-keep", Label: "keep", Def: 12, Max: 16, Step: 1, Unswept: true},
+		{ID: "songsphere-apart", Label: "apart", Def: 30, Max: 60, Step: 5, Unswept: true},
+		{ID: "songsphere-follow", Label: "foll", Def: 1, Max: 1, Step: 0.05, Unswept: true},
+	},
+}
+
 // colorsHeat are the spectrogram's: a magnitude painted on a plane, on heat,
 // the colormap it had before its knob became the MAP ring.
 var colorsHeat = ModelColors{Src: rackColors.Src, Map: modelColors(0, colormap.First).Map}

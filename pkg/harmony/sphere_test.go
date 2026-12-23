@@ -1,0 +1,130 @@
+package harmony
+
+import (
+	"math"
+	"testing"
+)
+
+func sphereHear(s *Sphere, seconds float64, sound []float32) {
+	for i := range int(seconds * 60) {
+		from := i * 800 % len(sound)
+		s.Hear(sound[from:from+800], 48000)
+		s.Advance(1.0 / 60)
+	}
+}
+
+func TestSphereSilence(t *testing.T) {
+	s := NewSphere()
+	surfaceFinite(t, "never heard", s.Surface(), s.Reach()+1e-3)
+	sphereHear(s, 1, make([]float32, 48000))
+	surfaceFinite(t, "silence", s.Surface(), s.Reach()+1e-3)
+	if len(s.layers) != 0 || s.live.light != 0 {
+		t.Errorf("silence left %d chords and a light of %v", len(s.layers), s.live.light)
+	}
+}
+
+func TestChordTurns(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		keys []int
+		want int
+	}{
+		{"one note", []int{60}, 1}, {"octave", []int{60, 72}, 1}, {"fifth", []int{60, 67}, 2},
+		{"major", []int{60, 64, 67}, 4}, {"seventh", []int{60, 64, 67, 70}, 4}, {"diminished", []int{60, 63, 66}, 5},
+		{"minor", []int{60, 63, 67}, 6}, {"four fifths", []int{60, 65, 67}, 6},
+	} {
+		on := classes(c.keys...)
+		if got := chordTurns(&on, 0); got != c.want {
+			t.Errorf("%s winds %d times, not %d", c.name, got, c.want)
+		}
+	}
+}
+
+// ribbonApart is the widest distance between two ribbons' like points.
+func ribbonApart(a, b *ribbon) float64 {
+	most := 0.0
+	for i := range a.at {
+		p, q := a.at[i], b.at[i]
+		most = max(most, math.Hypot(math.Hypot(p[0]-q[0], p[1]-q[1]), p[2]-q[2]))
+	}
+	return most
+}
+
+// A chord held stands still, is the same in another key, and is not another
+// chord's.
+func TestSphereChords(t *testing.T) {
+	hold := func(keys ...int) *Sphere {
+		s := NewSphere()
+		sphereHear(s, 1.2, piano(0, 48000, 0.1, keys...))
+		return s
+	}
+	c := hold(60, 64, 67)
+	was := c.live
+	sphereHear(c, 0.5, piano(0, 48000, 0.1, 60, 64, 67))
+	if d := ribbonApart(&was, &c.live); d > 0.1 {
+		t.Errorf("C major held moved by %v", d)
+	}
+	if d := ribbonApart(&was, &hold(55, 59, 62).live); d > 0.25 {
+		t.Errorf("G major's ribbon is %v from C major's", d)
+	}
+	if d := ribbonApart(&was, &hold(60, 63, 67).live); d < 0.5 {
+		t.Errorf("C minor's ribbon is only %v from C major's", d)
+	}
+}
+
+func TestSphereRemembers(t *testing.T) {
+	s := NewSphere()
+	for _, keys := range [][]int{{60, 64, 67}, {57, 60, 64}, {53, 57, 60}, {60, 64, 67}} {
+		sphereHear(s, 1, piano(0, 48000, 0.1, keys...))
+	}
+	sphereHear(s, 1.5, make([]float32, 48000))
+	if len(s.layers) != 3 {
+		t.Fatalf("three chords, one of them twice, are %d layers", len(s.layers))
+	}
+	if last := s.layers[2]; last.chord != classes(60, 64, 67) {
+		t.Errorf("the newest layer is %v", last.chord)
+	}
+	surfaceFinite(t, "remembered", s.Surface(), s.Reach()+1e-3)
+	s.Keep = 1
+	s.Advance(1.0 / 60)
+	s.Advance(1.0 / 60)
+	if len(s.layers) != 1 {
+		t.Errorf("keeping 1, %d layers are left", len(s.layers))
+	}
+	s.Fade = 5
+	for range 6 * 60 {
+		s.Advance(1.0 / 60)
+	}
+	if len(s.layers) != 0 {
+		t.Errorf("after the fade %d layers are left", len(s.layers))
+	}
+}
+
+// The points stay under what a 16-bit index reaches, all layers full.
+func TestSphereFull(t *testing.T) {
+	s := NewSphere()
+	s.Keep, s.Fade = LayersMax, 600
+	for i := range LayersMax + 2 {
+		s.Listener = NewListener() // each chord heard afresh
+		sphereHear(s, 1.5, piano(0, 72000, 0.12, 52+i, 56+i-i/12, 59+i))
+	}
+	if len(s.layers) < LayersMax {
+		t.Errorf("%d layers of %d", len(s.layers), LayersMax)
+	}
+	surface := s.Surface()
+	if n := len(surface.Verts) / 5; n > 1<<16-1 {
+		t.Errorf("%d points", n)
+	}
+	t.Log(len(s.layers), "layers,", len(surface.Verts)/5, "points")
+}
+
+func BenchmarkSphere(b *testing.B) {
+	s := NewSphere()
+	for i := range 12 {
+		sphereHear(s, 0.8, piano(0, 48000, 0.1, 48+i, 52+i, 55+i, 59+i))
+	}
+	for b.Loop() {
+		s.Advance(1e-4)
+		s.Surface()
+	}
+}

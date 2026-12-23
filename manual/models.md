@@ -721,6 +721,17 @@ VIEW is the perspective from there: at 0 the fourth dimension is flattened, and 
 The color is where a point is in the fourth dimension, until another source is chosen.
 In silence it rests as a small ring.
 
+### Song Sphere
+
+<!-- key: model.songsphere -->
+Song Sphere — a planet that remembers the song. The chord you play is wound round it as a bright ribbon, and the chords before it stay where they were and slowly fade.
+The ribbon is what the Polar Embedding draws with MAP on direction only: the sound now, a little before, and before that, as a direction from the middle. Here each note is a pure tone in a whole-number ratio to the lowest, always started from the same place, so a held chord stands still and closes on itself.
+
+The simpler the chord, the fewer times it goes round: one note is a plain ring, a fifth goes round twice, a major chord four times and a minor one six. The louder a note is among the others, the more it bends the ribbon.
+The color is the lowest note's. Each lowest note has a place of its own on the planet, by the circle of fifths, so the chords of one key lie side by side.
+
+Playing a chord again brings its ribbon back to full brightness. The planet turns to face the chord sounding.
+
 ### FVF
 
 <!-- key: model.fvf -->
