@@ -104,6 +104,12 @@ series — so a reading here is comparable with anybody else's. The familiar
 third-octave row comes out as the 31 bands from 20 Hz to 20 kHz that every
 acoustics table prints.
 
+Each band is measured with the shortest of three windows that resolves it:
+1024, 4096 or 16384 samples (21, 85 or 341 ms at 48 kHz). At 1/3 octave a band
+above 1.6 kHz shows a sound in the first few hundredths of a second, and one below 400 Hz
+needs the longest. The two short ones are taken every frame, the longest every
+80 ms.
+
 **Feed it pink noise** from a generator's pink wave. Fractional-octave bands get wider
 in hertz as they go up, so equal power per octave is what reads *flat* — a flat
 display on pink noise is the definition of a flat system, and it is the

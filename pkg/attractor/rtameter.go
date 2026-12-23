@@ -18,10 +18,19 @@ const (
 	// would otherwise hold no bins at all.
 	RTAFFT = 16384
 
-	// rtaPeriodMs is how often the FFT runs. Six times a second is faster than
-	// anyone reads a bar chart and slow enough to leave the frame budget alone.
-	rtaPeriodMs = 160
+	// rtaPeriodMs is how often the longest FFT runs: often for a window of a
+	// third of a second, and seldom enough to leave the frame budget alone.
+	rtaPeriodMs = 80
+
+	// rtaBinsLeast is how many bins of a window a band has to span to be
+	// measured with it. The analysis window's main lobe is this wide.
+	rtaBinsLeast = 8
 )
+
+// rtaWindows are the analysis lengths, longest first. A band is measured with
+// the shortest that resolves it, so a high one shows a sound within
+// milliseconds and only the low ones wait for the longest.
+var rtaWindows = [...]int{RTAFFT, 4096, 1024}
 
 // RTA is a fractional-octave analyzer: its band levels and peaks and its
 // knobs.
@@ -29,6 +38,7 @@ type RTA struct {
 	nextMs float64
 	bands  []acoustics.RTABand
 	levels []float64 // this analysis
+	every  []float64 // one window's levels of every band
 	held   []float64 // after the meter ballistics
 	peaks  []float64
 	lastB  int
@@ -104,6 +114,7 @@ func (r *RTA) useBands() {
 	r.lastB = b
 	r.bands = acoustics.RTABands(b)
 	r.levels = make([]float64, len(r.bands))
+	r.every = make([]float64, len(r.bands))
 	r.held = make([]float64, len(r.bands))
 	r.peaks = make([]float64, len(r.bands))
 	for i := range r.held {
@@ -115,9 +126,9 @@ func (r *RTA) useBands() {
 // Fold is l and rt reduced to the signal the SRC knob picks.
 func (r *RTA) Fold(l, rt []float32) []float32 { return FoldChan(r.chanF, l, rt) }
 
-// Due reports whether an analysis is due at nowMs, and if so starts the next
+// due reports whether an analysis is due at nowMs, and if so starts the next
 // period.
-func (r *RTA) Due(nowMs float64) bool {
+func (r *RTA) due(nowMs float64) bool {
 	if nowMs < r.nextMs {
 		return false
 	}
@@ -125,11 +136,33 @@ func (r *RTA) Due(nowMs float64) bool {
 	return true
 }
 
-// Analyze measures the bands of x, the newest RTAFFT samples at rate sr.
-func (r *RTA) Analyze(x []float32, sr int) {
+// Analyze measures the bands of x, the newest RTAFFT samples at rate sr, at
+// nowMs: the longest window's only when it is due.
+func (r *RTA) Analyze(x []float32, sr int, nowMs float64) {
 	r.useBands()
-	acoustics.RTALevels(meters.ComputeFFTMagsKind(x, acoustics.RTAWindowKind), RTAFFT, sr,
-		r.bands, acoustics.RTAWindowKind, r.levels)
+	long := r.due(nowMs)
+	for i, n := range rtaWindows {
+		if i == 0 && !long {
+			continue
+		}
+		acoustics.RTALevels(meters.ComputeFFTMagsKind(x[len(x)-n:], acoustics.RTAWindowKind), n, sr,
+			r.bands, acoustics.RTAWindowKind, r.every)
+		for b, band := range r.bands {
+			if rtaWindowOf(band, sr) == n {
+				r.levels[b] = r.every[b]
+			}
+		}
+	}
+}
+
+// rtaWindowOf is the length band is measured with at rate sr.
+func rtaWindowOf(band acoustics.RTABand, sr int) int {
+	for i := len(rtaWindows) - 1; i > 0; i-- {
+		if n := rtaWindows[i]; (band.Hi-band.Lo)*float64(n) >= rtaBinsLeast*float64(sr) {
+			return n
+		}
+	}
+	return RTAFFT
 }
 
 // Advance applies the meter ballistics over frames of the page's 60 a second:

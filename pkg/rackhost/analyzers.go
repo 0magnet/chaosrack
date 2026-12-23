@@ -121,8 +121,8 @@ func (r *Rack) analyzerPlot(key string, w int) []plotPass {
 		for _, id := range attractor.RTAKnobs {
 			m.Set(id, float32(r.number(id)))
 		}
-		if l, rt := r.sound.window(attractor.RTAFFT); len(l) == attractor.RTAFFT && m.Due(nowMs) {
-			m.Analyze(m.Fold(l, rt), sampleRate)
+		if l, rt := r.sound.window(attractor.RTAFFT); len(l) == attractor.RTAFFT {
+			m.Analyze(m.Fold(l, rt), sampleRate, nowMs)
 		}
 		m.Advance(frames)
 		bars, marks := m.Lines(r.analyzerColors())

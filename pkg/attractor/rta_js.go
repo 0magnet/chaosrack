@@ -40,7 +40,7 @@ func init() {
 	registerGenerate("rta", generateRTA)
 }
 
-// analyze drains the tap and runs the FFT when its period is up.
+// analyze drains the tap and measures the bands.
 func (r *rtaMode) analyze(nowMs float64) {
 	if r.buf == nil {
 		r.buf = make([]float32, RTAFFT)
@@ -66,10 +66,10 @@ func (r *rtaMode) analyze(nowMs float64) {
 			break
 		}
 	}
-	if r.fill < RTAFFT || !r.Due(nowMs) {
+	if r.fill < RTAFFT {
 		return
 	}
-	r.Analyze(r.buf, takensSourceRate())
+	r.Analyze(r.buf, takensSourceRate(), nowMs)
 }
 
 // generateRTA is the mode's frame: analyze, advance, draw.
