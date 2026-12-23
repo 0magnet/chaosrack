@@ -85,6 +85,9 @@ func (o *openingView) framed(mode string) {
 
 // flowRun is a run of flow mode at its constants now, nil for another model.
 func flowRun(mode string) [][3]float64 {
+	if mode == dynamics.CustomKey && (custom.iterate || custom.surface) {
+		return nil
+	}
 	if !dynamics.HasFlow(mode) {
 		return nil
 	}

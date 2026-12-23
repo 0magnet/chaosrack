@@ -44,10 +44,11 @@ type customEquation struct {
 
 var custom = customEquation{CustomSystem: *NewCustomSystem()}
 
-// parseCustom is CustomSystem's, and a surface compiled anew is framed anew
-// (generateSurface).
+// parseCustom is CustomSystem's. What is compiled anew is framed anew: a surface
+// by generateSurface, and the opening view by the figure there is now.
 func (c *customEquation) parseCustom() {
 	c.surfFit = 0
+	opening.of = ""
 	c.CustomSystem.parseCustom()
 }
 
