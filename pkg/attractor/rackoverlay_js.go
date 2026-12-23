@@ -212,7 +212,11 @@ func (termRack) OnWindow(f func(racktui.WindowAct)) {
 func (inPageRack) Overlay(l *racktui.Layout) string {
 	// The program's window hidden is the panel hidden, which fades the ▤
 	// button out (panel.css).
-	dom.Body.Get("classList").Call("toggle", "rack-window-hidden", l != nil && (l.Window.W <= 0 || l.Window.H <= 0))
+	hidden := l != nil && (l.Window.W <= 0 || l.Window.H <= 0)
+	dom.Body.Get("classList").Call("toggle", "rack-window-hidden", hidden)
+	if hidden {
+		panelStartHidden()
+	}
 	if l == nil {
 		rackOverlay().Call("view", "null")
 		return progressive.Remove(overlayPanelID) + progressive.Remove(overlaySceneID)
