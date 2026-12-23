@@ -49,9 +49,12 @@ type biquad struct {
 
 // newHighpass is a highpass at its default Q (1 dB): the filter the page
 // puts between the noise and a snare, a hat or a cymbal.
-func newHighpass(hz float64) biquad {
+func newHighpass(hz float64) biquad { return newHighpassAt(hz, 1) }
+
+// newHighpassAt is a highpass at hz, Q in decibels.
+func newHighpassAt(hz, qdB float64) biquad {
 	w := 2 * math.Pi * hz / sampleRate
-	cw, alpha := math.Cos(w), math.Sin(w)/(2*math.Pow(10, 1.0/20))
+	cw, alpha := math.Cos(w), math.Sin(w)/(2*math.Pow(10, qdB/20))
 	a0 := 1 + alpha
 	return biquad{
 		b0: (1 + cw) / 2 / a0, b1: -(1 + cw) / a0, b2: (1 + cw) / 2 / a0,

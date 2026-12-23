@@ -43,9 +43,10 @@ func keysChordHash(t *testing.T, r *Rack) uint64 {
 }
 
 // The hashes of keysChordHash before there was any stereo.
+// The e-piano is as it was after its offset was taken off (keysynth.FMBlockHz).
 var keysChordHashes = map[string]uint64{
 	"piano":  0xe3921b31e0f07798,
-	"epiano": 0xba8e3d72d3cbee4f,
+	"epiano": 0xa8a8535721afdce6,
 	"hpschd": 0x44672efeb735c026,
 	"organ":  0x701823fc3a9ad343,
 	"sine":   0x1da79733f1b48aa4,

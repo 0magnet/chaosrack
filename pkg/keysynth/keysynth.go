@@ -179,6 +179,15 @@ func (p *Params) Cutoffs(hz, nyq float64) (from, to float64) {
 // times the modulator. It falls to FMFloor of it over IDEC.
 func (p *Params) FMDepth(hz float64) float64 { return p.Indx * hz * p.Rato }
 
+// The FM layer goes through a highpass, far under any note, at a Q in decibels
+// that rolls off without a bump. A carrier and a modulator at the same pitch
+// that start together add up to an offset, 0.06 on the e-piano, which is not
+// heard but takes headroom and pushes a scope's beam aside.
+const (
+	FMBlockHz = 10
+	FMBlockQ  = -3.01
+)
+
 // FMFloor is what the FM layer's deviation falls towards, of its strike.
 const FMFloor = 0.13
 

@@ -24,6 +24,9 @@ const keysHeadroom = 0.25
 // cutEvery is how many samples the filter's cutoff holds between moves.
 const cutEvery = 16
 
+// fmBlock is what each FM layer goes through, tuned.
+var fmBlock = newHighpassAt(keysynth.FMBlockHz, keysynth.FMBlockQ)
+
 // hammer is the noise layer's burst, played once from the top every note.
 var hammer = keysynth.HammerNoise(sampleRate)
 
@@ -120,6 +123,7 @@ type keyVoice struct {
 	dev0, devD, devK float64 // the deviation's floor, how far above it, its fall
 	rato             float64 // the modulator over the note
 	carPh, modPh     float64
+	fmBlock          biquad // takes off its offset (keysynth.FMBlockHz)
 
 	waves [2]waveOsc
 	shape string
@@ -224,6 +228,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 		v.dev0, v.devD = d*keysynth.FMFloor, d*(1-keysynth.FMFloor)
 		v.devFull = v.devD
 		v.rato = p.Rato
+		v.fmBlock = fmBlock
 		v.devK = math.Exp(-1 / (math.Max(p.Idec, 1e-4) * sampleRate))
 	}
 	for i, w := range p.Waves(hz) {
@@ -286,7 +291,7 @@ func (v *keyVoice) next(j int) (float64, bool) {
 		pt.c, pt.s = c*k, s*k
 	}
 	if v.fm {
-		x += v.fmEnv.at(n) * math.Sin(2*math.Pi*v.carPh)
+		x += v.fmBlock.next(v.fmEnv.at(n) * math.Sin(2*math.Pi*v.carPh))
 		dev := v.dev0 + v.devD
 		v.devD *= v.devK
 		f := v.hz + dev*math.Sin(2*math.Pi*v.modPh)
