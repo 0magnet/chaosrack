@@ -33,6 +33,11 @@ const nodeReaderWindow = 32768
 // few render quanta (128 samples), and the end of the last read, found again
 // in this one, says it exactly. The two channels are read one after the
 // other, so the second may be a quantum ahead: what both have is taken.
+//
+// Silence has no end to find, and two channels that began to sound out of it
+// a quantum apart would stay so, their phase and correlation wrong. So the
+// first channel is read again after the second, until it has not moved on
+// meanwhile, and a channel that was silent takes the other's count.
 const nodeReaderJS = `return function(ctx, nodes, size) {
 	const keep = 64, quantum = 128;
 	const wins = nodes.map(() => new Float32Array(size));
@@ -40,7 +45,7 @@ const nodeReaderJS = `return function(ctx, nodes, size) {
 	const out = new Float32Array(size * nodes.length);
 	let at = Math.round(ctx.currentTime * ctx.sampleRate);
 	const fresh = (win, tail, want) => {
-		if (!tail || !tail.some((v) => v !== 0)) return want;
+		if (!tail || !tail.some((v) => v !== 0)) return -1;
 		const found = (n) => {
 			const from = size - n - keep;
 			if (n < 0 || from < 0) return false;
@@ -51,7 +56,18 @@ const nodeReaderJS = `return function(ctx, nodes, size) {
 			if (found(want + d)) return want + d;
 			if (d && found(want - d)) return want - d;
 		}
-		return want;
+		return -1;
+	};
+	const again = new Float32Array(size);
+	const windows = () => {
+		for (let tries = 0; tries < 4; tries++) {
+			nodes.forEach((n, i) => n.getFloatTimeDomainData(wins[i]));
+			if (nodes.length < 2) return;
+			nodes[0].getFloatTimeDomainData(again);
+			let k = size - 2 * quantum;
+			while (k < size && again[k] === wins[0][k]) k++;
+			if (k === size) return;
+		}
 	};
 	return {
 		stage: new Uint8Array(out.buffer),
@@ -59,10 +75,10 @@ const nodeReaderJS = `return function(ctx, nodes, size) {
 			const now = Math.round(ctx.currentTime * ctx.sampleRate);
 			if (now <= at) return 0;
 			const want = Math.min(now - at, size - keep);
-			const news = nodes.map((n, i) => {
-				n.getFloatTimeDomainData(wins[i]);
-				return fresh(wins[i], tails[i], want);
-			});
+			windows();
+			const found = nodes.map((_, i) => fresh(wins[i], tails[i], want));
+			const known = Math.max(...found);
+			const news = found.map((n) => n >= 0 ? n : known >= 0 ? known : want);
 			const n = Math.min(...news);
 			if (n <= 0) return 0;
 			nodes.forEach((_, i) => {

@@ -13,7 +13,7 @@ import (
 // analysers may be some quanta past it, the right one further, as in a page.
 const fakeAudioClockJS = `
 const size = 32768;
-const ctx = { sampleRate: 48000, frame: 0, ahead: [0, 0],
+const ctx = { sampleRate: 48000, frame: 0, ahead: [0, 0], silent: 0, moves: 0,
 	get currentTime() { return this.frame / this.sampleRate; },
 	createGain: () => ({ connect() {}, disconnect() {} }),
 	createChannelSplitter: () => ({ connect() {}, disconnect() {} }),
@@ -24,8 +24,9 @@ const ctx = { sampleRate: 48000, frame: 0, ahead: [0, 0],
 			const end = ctx.frame + 128 * ctx.ahead[side];
 			for (let i = 0; i < size; i++) {
 				const k = end - size + i + 1;
-				dst[i] = k > 0 ? (side ? -k : k) / 1048576 : 0;
+				dst[i] = k > ctx.silent ? (side ? -k : k) / 1048576 : 0;
 			}
+			if (ctx.moves > 0) { ctx.moves--; ctx.frame += 128; }
 		} };
 	},
 	step(n, l, r) { this.frame += n * 128; this.ahead = [l, r]; } };
@@ -56,6 +57,29 @@ func TestNodeReaderReadsEverySampleOnce(t *testing.T) {
 	}
 	if want := 72 * 128; next-1 < want || next-1 > want+5*128 {
 		t.Errorf("read %d samples of the %d played", next-1, want)
+	}
+}
+
+// Two channels that start out of silence stay together, though the sound goes
+// on between reading the one and the other.
+func TestNodeReaderKeepsTheChannelsTogetherOutOfSilence(t *testing.T) {
+	ctx := js.Global().Get("Function").New(fakeAudioClockJS).Invoke()
+	ctx.Set("silent", 1000)
+	r := newNodeReader(ctx, ctx.Call("createGain"), 2)
+	left, right := newRing(DefaultRingSize), newRing(DefaultRingSize)
+	l, rr := make([]float32, DefaultRingSize), make([]float32, DefaultRingSize)
+	for i := range 8 {
+		ctx.Call("step", 5, 0, 0)
+		ctx.Set("moves", 1)
+		r.last = time.Time{}
+		r.pump(left, right)
+		n := left.drain(l)
+		right.drain(rr)
+		for k := range n {
+			if l[k] != -rr[k] {
+				t.Fatalf("step %d: %v on the left with %v on the right", i, l[k]*1048576, rr[k]*1048576)
+			}
+		}
 	}
 }
 
