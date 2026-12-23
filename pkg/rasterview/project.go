@@ -49,6 +49,26 @@ func (p projector) at(x0, y0, z0 float64) (sx, sy, z float64) {
 	return p.cx + (x2*persp+p.v.PanX)*p.r/p.aspect, p.cy - (y3*persp+p.v.PanY)*p.r, z3
 }
 
+// PointPlace is where model point p lands in a pw by ph frame of a model
+// reaching maxLen, in pixels, and how far it comes toward the viewer.
+func (v View) PointPlace(p [3]float64, pw, ph int, maxLen float64) (x, y, near float64) {
+	return v.projector(pw, ph, maxLen).at(p[0], p[1], p[2])
+}
+
+// PointAt undoes PointPlace.
+func (v View) PointAt(x, y, near float64, pw, ph int, maxLen float64) [3]float64 {
+	p := v.projector(pw, ph, maxLen)
+	persp := 1.0
+	if v.Dist > 0 {
+		persp = v.Dist / (v.Dist - near)
+	}
+	x3 := ((x-p.cx)*p.aspect/p.r - v.PanX) / persp
+	y3 := ((p.cy-y)/p.r - v.PanY) / persp
+	y2, z2 := y3*p.cosX+near*p.sinX, near*p.cosX-y3*p.sinX
+	x1, z0 := x3*p.cosY-z2*p.sinY, x3*p.sinY+z2*p.cosY
+	return [3]float64{x1*p.cosZ + y2*p.sinZ, y2*p.cosZ - x1*p.sinZ, z0}
+}
+
 // Quad is a picture on a flat quad in model space.
 type Quad struct {
 	// BL, BR and TL are its bottom-left, bottom-right and top-left corners;

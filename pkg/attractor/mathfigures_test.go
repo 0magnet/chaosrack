@@ -17,7 +17,7 @@ func TestMathFiguresAgreeAcrossBuilds(t *testing.T) {
 		{"padic", false, 6484, 26444.44},
 		{"padic", true, 6504, 31142.74},
 		{"bands", false, 3068, 12834.87},
-		{"bands", true, 2714, 13143.93},
+		{"bands", true, 2714, 11965.30},
 		{"unitdist", false, 12440, 44696.67},
 		{"unitdist", true, 9136, 40183.82},
 	} {

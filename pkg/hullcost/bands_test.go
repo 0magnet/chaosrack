@@ -136,3 +136,35 @@ func TestNetSpotsLieOnTheNet(t *testing.T) {
 		}
 	}
 }
+
+// Seen from any side, a net edge-on among them, no cost lies over another.
+func TestCostsStandApart(t *testing.T) {
+	for _, share := range []Sharing{ShareMixed, SharePairs, ShareThrees} {
+		b := NewBands()
+		b.Solid, b.Share, b.Turn, b.Eye = true, share, 30, 9
+		over, frames, jumps := 0, 0, 0
+		var last []int
+		for range 60 * 12 {
+			b.Advance(1.0 / 60)
+			b.Surface()
+			frames++
+			for i, p := range b.written {
+				for _, q := range b.written[:i] {
+					if math.Abs(p[0]-q[0]) < p[2] && math.Abs(p[1]-q[1]) < Extent*0.075 {
+						over++
+					}
+				}
+			}
+			for i, l := range last {
+				if l != b.labels[i] {
+					jumps++
+				}
+			}
+			last = append(last[:0], b.labels...)
+		}
+		t.Logf("%s: %d overlaps in %d frames, %d moves of a label", SharingNames[share], over, frames, jumps)
+		if over > 0 {
+			t.Errorf("%s: %d costs lie over another in %d frames", SharingNames[share], over, frames)
+		}
+	}
+}

@@ -58,7 +58,8 @@ type Bands struct {
 	quiet      float64 // seconds since the last note
 	mesh       beadmesh.Mesh
 
-	labels []int // which way each cost has stepped aside
+	labels  []int        // which way each cost has stepped aside
+	written [][3]float64 // where the costs were last written, x and y, and how wide
 }
 
 // bead is a place now.
@@ -207,12 +208,7 @@ func (b *Bands) reachOf() float64 {
 	drift := min(max(b.Drift, 0), 1)
 	r := 0.35 + 0.42*drift
 	for _, p := range b.home[:b.count()] {
-		if b.Solid {
-			// Tipped and turned, it is seldom as wide as it is far across.
-			r = max(r, length(p)+0.06+0.12*drift)
-		} else {
-			r = max(r, length(p)+0.24+0.12*drift)
-		}
+		r = max(r, length(p)+0.24+0.12*drift)
 	}
 	return r
 }
@@ -501,11 +497,30 @@ func netSpots(places []Point) []Point {
 	return out
 }
 
+// asides are how many places beside a net its cost may step to when all on it
+// are taken: seen edge-on, a net is a line with room for few.
+const (
+	asidesAround = 8
+	asidesOut    = 5
+	asides       = asidesAround * asidesOut
+)
+
+// aside is place way of the asides round middle, the nearest first, for a label
+// so wide and high.
+func aside(middle Point, way int, wide, high float64) Point {
+	sin, cos := math.Sincos(2 * math.Pi * float64(way%asidesAround) / asidesAround)
+	out := float64(way/asidesAround + 1)
+	middle[0] += cos * (wide*0.6 + out*high*1.3)
+	middle[1] += sin * (high*0.6 + out*high*1.3)
+	return middle
+}
+
 // write puts the bands' costs in front of them, letters high, each clear of the
 // others and of the beads. A label stays where it was while it is clear there,
-// so that it does not jump about.
+// so that it does not jump about. One that finds no room on its net stands
+// beside it, on a thread to its middle.
 func (b *Bands) write(marks []mark, high float64) {
-	var taken [][2]float64
+	b.written = b.written[:0]
 	var beads []Point
 	front := 0.0
 	for _, d := range b.beads {
@@ -548,42 +563,68 @@ func (b *Bands) write(marks []mark, high float64) {
 			p[1] += float64((way+1)/2) * float64(1-2*(way%2)) * high * 1.1
 			return p
 		}
+		onNet := ways
 		if len(k.spots) > 1 {
-			ways = len(k.spots)
-			at = func(way int) Point { return forward(k.spots[way%ways]) }
+			onNet = len(k.spots)
+			ways = onNet + asides
+			at = func(way int) Point {
+				if way %= ways; way >= onNet {
+					return aside(forward(k.spots[0]), way-onNet, wide, high)
+				}
+				return forward(k.spots[way])
+			}
 		}
-		// crowded is how far a label at p would lie over others and beads.
-		crowded := func(p Point) (over float64) {
-			for _, s := range taken {
-				x, y := wide*1.15-math.Abs(s[0]-p[0]), high*1.6-math.Abs(s[1]-p[1])
+		// crowded is how far a label at p would lie over others and beads, each
+		// taking so many times the room it needs.
+		crowded := func(p Point, room float64) (over float64) {
+			for _, s := range b.written {
+				x, y := room*wide*1.15-math.Abs(s[0]-p[0]), room*high*1.6-math.Abs(s[1]-p[1])
 				if x > 0 && y > 0 {
 					over += x * y
 				}
 			}
 			for _, s := range beads {
-				x, y := wide/2+high*1.25-math.Abs(s[0]-p[0]), high*1.4-math.Abs(s[1]-p[1])
+				x, y := room*(wide/2+high*1.25)-math.Abs(s[0]-p[0]), room*high*1.4-math.Abs(s[1]-p[1])
 				if x > 0 && y > 0 {
 					over += x * y
 				}
 			}
-			return over
+			// Nothing is written past the edge, or over the sum at the foot.
+			past := max(math.Abs(p[0])+wide/2-Extent, 0) + max(p[1]+high-Extent, 0) + max(-Extent*0.82+high-p[1], 0)
+			return over + past*high
 		}
-		// With no way clear it takes the least crowded.
-		if best := crowded(at(b.labels[n])); best > 0 {
-			for way := range ways {
-				if c := crowded(at(way)); c < best-1e-9 {
+		// It moves to where there is room to spare, so as not to move again
+		// soon, or with no way clear to the least crowded. From beside its net
+		// it goes back on it when there is that room.
+		const spare = 1.35
+		roomy := func(p Point) float64 { return 100*crowded(p, 1) + crowded(p, spare) }
+		switch {
+		case crowded(at(b.labels[n]), 1) > 0:
+			best := roomy(at(b.labels[n]))
+			for way := 0; way < ways && best > 0; way++ {
+				if c := roomy(at(way)); c < best-1e-9 {
 					best, b.labels[n] = c, way
-					if c == 0 {
-						break
-					}
+				}
+			}
+		case b.labels[n]%ways >= onNet:
+			for way := range onNet {
+				if roomy(at(way)) == 0 {
+					b.labels[n] = way
+					break
 				}
 			}
 		}
 		p := at(b.labels[n])
-		taken = append(taken, [2]float64{p[0], p[1]})
+		b.written = append(b.written, [3]float64{p[0], p[1], wide})
 		z := p[2] + Extent*0.1
 		if len(k.spots) > 1 {
 			z = front
+		}
+		if len(k.spots) > 1 && b.labels[n]%ways >= onNet {
+			on := forward(k.spots[0])
+			on[2] = z - Extent*0.01
+			thin := [2]float64{0.018, 0.018}
+			b.mesh.Rod(on, Point{p[0], p[1], on[2]}, thin, [2]float64{k.hue, k.hue}, [2]float64{0.7, 0.7}, 3)
 		}
 		x, y, h, w := p[0], p[1], high*0.8, wide/2+high*0.35
 		b.mesh.Sheet([]Point{{x - w, y - h, z}, {x + w, y - h, z}, {x + w, y + h, z}, {x - w, y + h, z}}, k.hue, 0.12)

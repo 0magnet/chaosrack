@@ -1039,6 +1039,8 @@ type scene struct {
 	frames float64
 	// opened is a flow's in its opening view.
 	opened openedFlow
+	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
+	bands bandsDrag
 	// persist is model persistence (modelpersist.go).
 	persist modelPersist
 }
@@ -1352,6 +1354,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
 	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
+	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
 	draw1 := heard.draw
@@ -1588,6 +1591,9 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		r.mu.Unlock()
 	}
 	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {
+		return nil
+	}
+	if kind != "wheel" && r.bandsPointer(w, h, x, y, kind) {
 		return nil
 	}
 	if kind != "wheel" && w > 0 && h > 0 {
