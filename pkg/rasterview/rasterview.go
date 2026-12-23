@@ -39,8 +39,9 @@ type Gradient struct {
 	Base    [3]float32
 	Mid     [3]float32
 	Top     [3]float32
-	Freq    float32 // rainbow cycles over the range
+	Freq    float32 // rainbow cycles, or crossings of a colormap, over the range
 	Phase   float32 // rainbow hue offset
+	Shift   float32 // where a colormap starts, in crossings of it
 	Reverse bool
 	// Camera, with Source SourceCamera, is the picture each point takes
 	// its color from where it lands on the screen, the picture cut to the
@@ -280,7 +281,10 @@ func (g Gradient) colorAt(x, y, z float32, minV, maxV [3]float32, age float32) [
 		}
 		return colorspace.FromHSV(t*g.Freq+g.Phase+drift, 1, 1)
 	}
-	if g.Drift != 0 {
+	if g.Colors >= 5 {
+		t = t*g.Freq + g.Shift // the colormap's window, folded below
+	}
+	if g.Drift != 0 || g.Colors >= 5 {
 		t = colormap.DriftIndex(t, g.Drift, g.Reverse)
 	}
 	switch g.Colors {

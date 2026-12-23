@@ -197,7 +197,7 @@ func PolySolid(p, q int, morph float64, op int, kis float64) (conway.Solid, bool
 		return s, false
 	}
 	s = conway.Morph(s, morph).Apply(op)
-	if kis != 0 {
+	if math.Abs(kis) > 1e-6 { // a slider's zero can be off by a rounding
 		s = s.Kis(kis)
 	}
 	return s, true

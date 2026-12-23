@@ -82,7 +82,7 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 		u.Source = 2 // colorAt's default: Z
 	}
 	u.Base, u.Mid, u.Top = g.Base, g.Mid, g.Top
-	u.Freq, u.Phase, u.Drift = g.Freq, g.Phase, g.Drift
+	u.Freq, u.Phase, u.Shift, u.Drift = g.Freq, g.Phase, g.Shift, g.Drift
 	u.Min, u.Max = lo, hi
 	u.PointSize = linedraw.PointSize(width)
 	m.Uniforms = u

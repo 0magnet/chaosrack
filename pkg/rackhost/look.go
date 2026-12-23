@@ -46,7 +46,7 @@ func (r *Rack) look() sceneLook {
 	if f := r.number("rainbow-freq"); f > 0 {
 		g.Freq = float32(f)
 	}
-	g.Phase = float32(r.number("palette-shift"))
+	g.Shift = float32(r.number("palette-shift"))
 	g.Drift = r.drift.turn(r.number("palette-drift"), r.sound.now())
 	var bg [3]float32
 	g.Base, g.Mid, g.Top, bg = r.swatches()
@@ -119,14 +119,13 @@ func (r *Rack) swatches() (base, mid, top, bg [3]float32) {
 		id  string
 		out *[3]float32
 	}{{"color-base", &base}, {"color-mid", &mid}, {"color-top", &top}, {"color-bg", &bg}} {
-		h, okH := r.byID["ck-"+s.id+"-hue"]
-		l, okL := r.byID["ck-"+s.id+"-lvl"]
+		hue, lvl := "ck-"+s.id+"-hue", "ck-"+s.id+"-lvl"
+		_, okH := r.byID[hue]
+		_, okL := r.byID[lvl]
 		if !okH || !okL {
 			continue
 		}
-		hue, _ := strconv.ParseFloat(r.ctls[h].Value, 64) //nolint:errcheck // a dial's value is a number
-		lvl, _ := strconv.ParseFloat(r.ctls[l].Value, 64) //nolint:errcheck // a dial's value is a number
-		*s.out = attractor.KnobColor(hue, lvl)
+		*s.out = attractor.KnobColor(r.number(hue), r.number(lvl)) // a grid cell's own, when it is swept
 	}
 	return base, mid, top, bg
 }
