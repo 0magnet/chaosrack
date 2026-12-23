@@ -165,3 +165,18 @@ func TestSphereRibbonsLieApart(t *testing.T) {
 		below = high
 	}
 }
+
+// A knob turns past the ends of its range: a width far past it made strips
+// until the memory was gone.
+func TestSphereWidePastItsRange(t *testing.T) {
+	s := NewSphere()
+	sphereHear(s, 1, piano(0, 48000, 0.1, 60, 64, 67))
+	s.Wide = 12
+	most := len(s.Surface().Verts)
+	s.Wide = 5000
+	if n := len(s.Surface().Verts); n > most {
+		t.Errorf("a width of 5000 makes %d numbers, one of 12 makes %d", n, most)
+	}
+	s.Wide = -5000
+	surfaceFinite(t, "a width below its range", s.Surface(), s.Reach()+1e-3)
+}

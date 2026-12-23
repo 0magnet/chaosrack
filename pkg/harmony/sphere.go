@@ -349,7 +349,9 @@ func (s *Sphere) wind(r *ribbon, light, out, lift, wide float64) {
 	if light < 0.02 {
 		return
 	}
-	half := s.Wide * math.Pi / 360 * wide
+	// Held to the knob's range: a wide ribbon is cut into strips, and the vertices
+	// are counted in 16 bits.
+	half := min(max(s.Wide, 0), 12) * math.Pi / 360 * wide
 	sin, cos := math.Sincos((s.longitudeOf(r.lowest) - s.turn*min(max(s.Follow, 0), 1)) * math.Pi / 180)
 	at := func(i int) [3]float64 {
 		p := &r.at[min(max(i, 0), ribbonParts)]
