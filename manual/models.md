@@ -691,6 +691,25 @@ The camera is fitted once to the sphere, which is the whole of what a bounded ra
 
 Audio is the rack's own signal: whatever the Mixer pins to RACK L and R, which at power-up is the capture (the microphone or a server feed), and can be the generators and the instruments.
 
+### Quad Embedding
+
+<!-- key: model.quad -->
+Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three.
+The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.
+
+A row with nothing on it, or with the same signal as a row before it, is given the past of a signal that does sound, a quarter of its turn ago.
+So one note is a ring, two notes wind round a torus and make a knot (a fifth is a trefoil), and three or four make a figure of their own.
+Every chord of a kind is the same figure in every key, because WIN counts turns of the lowest note and each note is drawn from the same place in its turn.
+
+To play chords on it, turn SPREAD on beside the Mixer and hold keys down: each note gets a row to itself.
+With SPREAD off a chord arrives already mixed and draws a ring that wanders.
+Any stereo sound works too, and generators can be pinned to the rows by hand.
+
+XW, YW and ZW turn the figure into the fourth dimension, which no turn of the camera does, and TURN keeps it turning.
+VIEW is the perspective from there: at 0 the fourth dimension is flattened, and near its top what is close in it is drawn much larger.
+The color is where a point is in the fourth dimension, until another source is chosen.
+In silence it rests as a small ring.
+
 ### FVF
 
 <!-- key: model.fvf -->

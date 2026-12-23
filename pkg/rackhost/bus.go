@@ -57,6 +57,10 @@ type rackBus struct {
 	// lead is how many of the newest samples the speakers have not played
 	// yet (sound.leadSet): what is read ends at the one heard now.
 	lead int
+	// dealing has the Keys' column be dealt, a side each, the voices SPREAD
+	// gives this bus (keyspread.go).
+	dealing bool
+	dealt   [2]float64
 }
 
 // on reports whether anything is in the mix.
@@ -96,7 +100,11 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
 	x := b.cap[side][0]*float64(cl) + b.cap[side][1]*float64(cr)
 	for i, g := range b.gain[side] {
-		if g != 0 {
+		switch {
+		case g == 0:
+		case i == srcKY && b.dealing:
+			x += g * b.dealt[side]
+		default:
 			x += g * v[i]
 		}
 	}
@@ -231,7 +239,7 @@ func (r *Rack) needCapture() {
 	// takes it, since the capture's writer takes only its own lock.
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	want := s.rack.capOn() && listens(r.model()) || s.mod.capOn() && r.modRouted() || s.listening() || s.observedCapture()
+	want := s.rack.capOn() && listens(r.model()) || s.mod.capOn() && (r.modRouted() || r.model() == "quad") || s.listening() || s.observedCapture()
 	c := &s.capt
 	switch {
 	case want && r.fed:

@@ -1,0 +1,71 @@
+package rackhost
+
+import "github.com/0magnet/chaosrack/pkg/attractor"
+
+// soundFigureView is a native attractor.SoundFigure, and the signals it has
+// heard.
+type soundFigureView struct {
+	fig   attractor.SoundFigure
+	read  [2]int // the samples of the rack's signal and of the sends read up to
+	clock followClock
+}
+
+// newSoundFigures are the SoundFigures, by their models.
+func newSoundFigures() map[string]*soundFigureView {
+	out := map[string]*soundFigureView{}
+	for _, key := range attractor.SoundFigures {
+		out[key] = &soundFigureView{fig: attractor.NewSoundFigure(key)}
+	}
+	return out
+}
+
+// soundFigure is model key now, one of the SoundFigures, at the panel's
+// knobs, and the sphere it is framed to. Called with r.mu held.
+func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
+	v := r.analyzers.figures[key]
+	for _, k := range attractor.ModelOf(key).Knobs {
+		v.fig.Set(k.ID, float32(r.number(k.ID)))
+	}
+	l, rt, a, b := r.sound.fourSince(&v.read)
+	v.fig.Hear([4][]float32{l, rt, a, b}, sampleRate)
+	fig := v.fig.FigureNext(float64(v.clock.frames(r.sound.now())) / 60)
+	return fig, axes(v.fig.Reach())
+}
+
+// soundFigureCell is model key's figure as it stands, at the knobs over has
+// beside the panel's, which it is left at. Called with r.mu and cellOver held.
+func (r *Rack) soundFigureCell(key string, over map[string]float64) attractor.Figure {
+	fig := r.analyzers.figures[key].fig
+	for id, v := range over {
+		fig.Set(id, float32(v))
+	}
+	f := fig.FigureNext(0)
+	r.cellOver = nil
+	for id := range over {
+		fig.Set(id, float32(r.number(id)))
+	}
+	r.cellOver = over
+	return f
+}
+
+// fourSince is the rack's signal and the two sends made since read, moved on
+// to now, sample for sample: the shorter pair is the newer, and is given
+// silence before it.
+func (s *sound) fourSince(read *[2]int) (l, r, a, b []float32) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.leadSet()
+	// The sends are read as the speakers play them too, not as they are made.
+	defer func(lead int) { s.mod.lead = lead }(s.mod.lead)
+	s.mod.lead = s.rack.lead
+	l, r, read[0] = s.rack.since(read[0])
+	a, b, read[1] = s.mod.since(read[1])
+	n := max(len(l), len(a))
+	pad := func(x []float32) []float32 {
+		if len(x) == n {
+			return x
+		}
+		return append(make([]float32, n-len(x), n), x...)
+	}
+	return pad(l), pad(r), pad(a), pad(b)
+}

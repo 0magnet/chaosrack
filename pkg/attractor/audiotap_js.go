@@ -50,6 +50,8 @@ type audioTap struct {
 	// it — asking for "side" of a mono source correctly gives silence.
 	ringL    []float32
 	ringR    []float32
+	ringA    []float32 // the Mixer's MOD A and B beside them, while wanted
+	ringB    []float32
 	w        int // monotonic count of samples ever written into the rings
 	scratch  []float32
 	scratchR []float32
@@ -134,8 +136,10 @@ func (a *audioTap) pump() {
 		// taking the stream over — arrives at this comparison.
 		emb.armAutoMeasure()
 	}
-	if b, ok := src.(*audiosrc.Bus); ok {
-		a.pace(b)
+	bus, _ := src.(*audiosrc.Bus)
+	if bus != nil {
+		a.pace(bus)
+		bus.SendsKept = run.selectedMode == "quad"
 	}
 	if !src.Ready() {
 		return
@@ -143,6 +147,8 @@ func (a *audioTap) pump() {
 	if a.ringL == nil {
 		a.ringL = make([]float32, tapRingSize)
 		a.ringR = make([]float32, tapRingSize)
+		a.ringA = make([]float32, tapRingSize)
+		a.ringB = make([]float32, tapRingSize)
 		a.scratch = make([]float32, 4096)
 		a.scratchR = make([]float32, 4096)
 	}
@@ -161,9 +167,17 @@ func (a *audioTap) pump() {
 		if n <= 0 {
 			break
 		}
+		var sendA, sendB []float32
+		if bus != nil && bus.SendsKept && up == tapFromSource {
+			sendA, sendB = bus.Sends()
+		}
 		for i := range n {
 			a.ringL[a.w%len(a.ringL)] = a.scratch[i]
 			a.ringR[a.w%len(a.ringR)] = a.scratchR[i]
+			a.ringA[a.w%len(a.ringA)], a.ringB[a.w%len(a.ringB)] = 0, 0
+			if i < len(sendA) {
+				a.ringA[a.w%len(a.ringA)], a.ringB[a.w%len(a.ringB)] = sendA[i], sendB[i]
+			}
 			a.w++
 		}
 		drained += n
@@ -238,6 +252,21 @@ func (a *audioTap) readStereo(cursor *int, l, r []float32) int {
 		r[i] = a.ringR[j]
 	}
 	*cursor += n
+	return n
+}
+
+// readFour is readStereo with the Mixer's MOD A and B beside RACK L and R.
+func (a *audioTap) readFour(cursor *int, dst [4][]float32) int {
+	from := *cursor
+	n := a.readStereo(cursor, dst[0], dst[1])
+	if n <= 0 {
+		return n
+	}
+	from = max(from, *cursor-n)
+	for i := range n {
+		j := (from + i) % len(a.ringA)
+		dst[2][i], dst[3][i] = a.ringA[j], a.ringB[j]
+	}
 	return n
 }
 

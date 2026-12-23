@@ -45,6 +45,8 @@ type Bus struct {
 	ModMix      [2][InCount]float32
 	ModReturn   func() Source
 	ModReturnOn bool
+	// SendsKept has every drain make the sends' samples too (Sends).
+	SendsKept bool
 
 	capL, capR []float32
 	retL, retR []float32
@@ -66,6 +68,8 @@ type Bus struct {
 	capAt int64
 	// rec is a point kept for an observation (busrecord_js.go).
 	rec busRecord
+	// sends is the sends as last drained (busmod_js.go).
+	sends busSends
 }
 
 // In is a source the bus mixes.
@@ -347,6 +351,7 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		gens := b.render(l, r, n, true)
 		b.pacedMade(n, false)
 		b.keep(l, r, n, gens)
+		b.sendsMake(n)
 		b.recordKeep(l, r, n)
 		return n
 	default:
@@ -362,6 +367,7 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	gens := b.render(l, r, n, true)
 	b.pacedMade(n, own)
 	b.keep(l, r, n, gens)
+	b.sendsMake(n)
 	b.recordKeep(l, r, n)
 	return n
 }

@@ -3,6 +3,7 @@ package attractor
 import (
 	"image"
 	"math"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/conway"
@@ -232,7 +233,7 @@ func FigureKnobs() []struct {
 	add("smorph-sys", 3)
 	for _, g := range modelGroups {
 		for i := range g.Models {
-			if g.Models[i].Lines == nil {
+			if g.Models[i].Lines == nil && !slices.Contains(SoundFigures, g.Models[i].Key) {
 				continue
 			}
 			for _, k := range g.Models[i].Knobs {

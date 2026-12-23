@@ -31,12 +31,14 @@ type analyzers struct {
 	spect  spectroView
 	wfall  waterfallView
 	spiral spiralView
-	morph  morphView
-	scope  scopeModels
-	bif    bifView
-	sect   sectView
-	tau    attractor.TauMeter
-	ro     readoutLine
+	// figures are the models that remember what they heard (soundfigure.go).
+	figures map[string]*soundFigureView
+	morph   morphView
+	scope   scopeModels
+	bif     bifView
+	sect    sectView
+	tau     attractor.TauMeter
+	ro      readoutLine
 	// colors is whether the SRC and MAP rings still follow the model
 	// (followMode), or a knob in the Colors module has been turned.
 	colors attractor.ColorFollow
@@ -57,6 +59,7 @@ func newAnalyzers(c *chance) analyzers {
 		spect:    spectroView{ctl: attractor.NewSpectroControls()},
 		wfall:    waterfallView{w: attractor.NewWaterfall()},
 		spiral:   spiralView{p: attractor.NewPitchSpiral()},
+		figures:  newSoundFigures(),
 		morph:    morphView{run: attractor.NewSprottMorph(c.Float64)},
 		scope:    newScopeModels(),
 		sect:     sectView{sect: attractor.NewPoincareSection()},
@@ -249,6 +252,8 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 		h.fig, h.fit = r.waterfallFigure(float64(r.sound.now().UnixNano()) / 1e6)
 	case key == "pitchspiral":
 		h.fig, h.fit = r.spiralFigure()
+	case r.analyzers.figures[key] != nil:
+		h.fig, h.fit = r.soundFigure(key)
 	case (key == "spectrogram" || key == "fvf") && on:
 		h.quad = r.spectrogram(float64(r.sound.now().UnixNano())/1e6, key == "fvf")
 		h.fill = r.value("spect-fill") == "1"

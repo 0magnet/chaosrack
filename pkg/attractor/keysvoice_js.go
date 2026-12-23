@@ -63,6 +63,10 @@ type keyVoice struct {
 	lp     js.Value
 	level  float64
 	relAt  float64
+	// out is what it plays, and dealt its gain to each of SPREAD's buses,
+	// made when it is first dealt (mixspread_js.go).
+	out   js.Value
+	dealt [keysynth.SpreadChannels]js.Value
 }
 
 // keyLayer is one param a note runs an envelope on: a layer's gain, the FM
@@ -213,6 +217,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		v.mods = lfo.route(ctx, keysynth.LFODestLevel, out.Get("gain"))
 	}
 	out.Call("connect", k.master)
+	v.out = out
 
 	lp := ctx.Call("createBiquadFilter")
 	lp.Set("type", "lowpass")
@@ -392,6 +397,10 @@ func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
 		observeVoiceStolen(o.v.midi, o.at)
 	}
 	k.taken = k.taken[:0]
+	if mixSpread.on {
+		mixSpreadBuild(ctx)
+		k.deal(ctx, max(t0, v.start))
+	}
 	return v
 }
 

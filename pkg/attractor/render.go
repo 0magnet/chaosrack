@@ -355,6 +355,15 @@ func (c *camera) updateModelMatrix() {
 	glctx.GL.Call("uniformMatrix4fv", gpu.u.model, false, texp.mat4ToTyped(&c.modelMat))
 }
 
+// soundReach is how far a model that is small in silence can reach, or 0 for
+// one that is fitted to what it draws.
+func soundReach(mode string) float32 {
+	if mode == "quad" {
+		return float32(quadEmb.Reach())
+	}
+	return 0
+}
+
 // autoFitCamera fits the camera to what was last uploaded.
 //
 // view.fitOverride, when set, provides the TRUE extent of the attractor
@@ -373,6 +382,9 @@ func (vs *viewState) autoFitCamera() {
 	maxAbs := vertsExtent()
 	if m := lineModels[run.selectedMode]; m != nil {
 		maxAbs = m.reach()
+	}
+	if reach := soundReach(run.selectedMode); reach > 0 {
+		maxAbs = reach
 	}
 	if vs.fitOverride > 0 {
 		maxAbs = vs.fitOverride

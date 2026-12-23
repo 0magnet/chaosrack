@@ -194,6 +194,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		s.wob.Set(id, float32(r.number(id)))
 	case id == micSwitch:
 		r.micSet()
+	case id == attractor.MixSpreadID:
+		more = r.spreadSet()
 	case id == "gen-solo":
 		solo := -1
 		for j, p := range genIDs {
@@ -467,6 +469,8 @@ func (s *sound) render(left, right []float32) {
 		s.ky = grown(s.ky, n)
 		s.keys.render(s.ky, n)
 	}
+	dealing := keysOn && s.keys.spread.on
+	s.rack.dealing, s.mod.dealing = dealing, dealing
 	drumsOn := len(s.drums.hits) > 0
 	if drumsOn {
 		s.dr = grown(s.dr, n)
@@ -517,6 +521,12 @@ func (s *sound) render(left, right []float32) {
 		}
 		if keysOn {
 			v[srcKY] = float64(s.ky[j])
+			if dealing {
+				for side := range 2 {
+					s.rack.dealt[side] = float64(s.keys.spread.dealt[side][j])
+					s.mod.dealt[side] = float64(s.keys.spread.dealt[2+side][j])
+				}
+			}
 		}
 		if fxOn {
 			v[srcFX] = float64(s.fx[j])

@@ -213,6 +213,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		emb.armAutoMeasure()
 		wfall.armFit()
 		pspiral.armFit()
+		quadEmb.armFit()
 		lat.armFit()
 		rutt.armFit()
 		resetAttractorState()

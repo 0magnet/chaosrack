@@ -63,6 +63,9 @@ var paramValues = map[string]*float32{
 	"pong-pad-l": &pong.potL, "pong-pad-r": &pong.potR, "pong-paddle": &pong.PaddleH,
 	"pong-skill": &pong.AISkill, "pong-speed": &pong.BallSpeed,
 
+	"quad-lag": &quadEmb.lagF, "quad-lock": &quadEmb.lockF, "quad-round": &quadEmb.roundF, "quad-turn": &quadEmb.turnF, "quad-view": &quadEmb.viewF,
+	"quad-win": &quadEmb.winF, "quad-xw": &quadEmb.xwF, "quad-yw": &quadEmb.ywF, "quad-zw": &quadEmb.zwF,
+
 	"rec-dim": &rp.dim, "rec-eps": &rp.eps, "rec-src": &rp.src, "rec-win": &rp.win,
 
 	"rta-avg": &rta.avgF, "rta-chan": &rta.chanF, "rta-frac": &rta.fracF,

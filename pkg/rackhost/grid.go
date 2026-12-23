@@ -391,6 +391,10 @@ func (r *Rack) cellAudioFigure(key string, i int, over map[string]float64) *attr
 		}
 		r.cellOver = over
 	default:
+		if r.analyzers.figures[key] != nil {
+			f = r.soundFigureCell(key, over)
+			break
+		}
 		return nil
 	}
 	return &f

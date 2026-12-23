@@ -152,6 +152,7 @@ type keyVoice struct {
 	nseAt          int
 	rise           float64
 	riseLeft       int
+	share          keyShare // where SPREAD has it (keyspread.go)
 }
 
 // keyStrike is a key struck again on a note that sounds: at the bank's
@@ -418,13 +419,24 @@ type keyBank struct {
 	// buffer being made, one every cutEvery samples.
 	lfoPh float64
 	lfoXs []float64
+
+	spread keySpread
 }
 
-// strike sounds midi from the bank's sample at, at velocity gain vel, for
+// strike is voiceStrike, and the chord dealt again with it under SPREAD.
+func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
+	v := k.voiceStrike(midi, at, vel, dur)
+	if k.spread.on {
+		k.deal(max(at, v.begin))
+	}
+	return v
+}
+
+// voiceStrike sounds midi from the bank's sample at, at velocity gain vel, for
 // dur samples or held for -1, as RSTK says when the key's last note still
 // sounds (keysynth.RestrikeMode), as the page's Keys do, and answers the
 // note that sounds it.
-func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
+func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 	if old := k.ringing(midi, at); old != nil {
 		switch k.p.RestrikeMode() {
 		case keysynth.RestrikePiano:
@@ -572,6 +584,13 @@ func (k *keyBank) render(out []float32, n int) {
 	g := k.lvl * keysHeadroom
 	k.arpRun(n)
 	k.lfoRun(n)
+	dealt := &k.spread.dealt
+	if k.spread.on {
+		for c := range dealt {
+			dealt[c] = grown(dealt[c], n)
+			clear(dealt[c])
+		}
+	}
 	live := k.voices[:0]
 	for _, v := range k.voices {
 		on := true
@@ -582,6 +601,12 @@ func (k *keyBank) render(out []float32, n int) {
 			}
 			x, on = v.next()
 			out[j] += float32(g * x)
+			if k.spread.on {
+				v.share.next(k.clock + j)
+				for c, share := range v.share.gain {
+					dealt[c][j] += float32(g * x * share)
+				}
+			}
 		}
 		if on {
 			live = append(live, v)

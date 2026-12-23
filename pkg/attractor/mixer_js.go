@@ -429,6 +429,7 @@ func mixOutSync() {
 			}
 		}
 	}
+	mixSpreadSync()
 	if aud.rackBus().ReturnOn && mixOut.tap == nil {
 		mixOut.tap = audiosrc.NewTap(mixOut.ctx, mixOut.ret)
 		aud.rackBus().Return = func() audiosrc.Source { return mixOut.tap }
@@ -454,6 +455,7 @@ func buildMixer() {
 	dom.RebuildInto(&mixer.funcs, func() {
 		at.Get("parentNode").Call("insertBefore", mixModule(), at.Get("nextSibling"))
 		adoptMixPins()
+		adoptMixSpread()
 	})
 	// For the tools that drive the rack (uitool): the Mixer set from a link's
 	// value, "" for as it starts, and what it is now. For the life of the page.
@@ -714,6 +716,7 @@ func mixEditCol() js.Value {
 	})
 	mixer.lvl, mixer.lvlRO = rng, ro
 	col.Call("appendChild", mixMicCell())
+	col.Call("appendChild", mixSpreadCell())
 	return col
 }
 

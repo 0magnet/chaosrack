@@ -425,6 +425,51 @@ lines — how many planes cut the surface along each of the three axes. Each lin
 cut — what bounds the surface, for all of them but the tanglecube run on forever.
 cube and ball leave it open at the edge. solid block and solid ball close it there, so that it is the outside of a solid, the side where the polynomial is negative.
 
+### Quad window
+
+<!-- key: p.quad-win -->
+win — how much sound is drawn, in turns of the lowest note: 4 is once round for a major chord, and more shows how the chord drifts.
+
+### Quad lag
+
+<!-- key: p.quad-lag -->
+lag — how far back a row with no signal of its own looks into one that has, in degrees of that note's turn: 90 makes a single note a round ring. Does nothing while all four rows have their own.
+
+### Quad round
+
+<!-- key: p.quad-round -->
+rnd — how much of each note's overtones is smoothed away: at 1 only its pitch is left and the figure is all curves, at 0 the instrument's own tone wrinkles it.
+
+### Quad XW
+
+<!-- key: p.quad-xw -->
+xw — turns the figure between left-right and the fourth dimension, in degrees.
+
+### Quad YW
+
+<!-- key: p.quad-yw -->
+yw — turns the figure between up-down and the fourth dimension, in degrees.
+
+### Quad ZW
+
+<!-- key: p.quad-zw -->
+zw — turns the figure between near-far and the fourth dimension, in degrees.
+
+### Quad turn
+
+<!-- key: p.quad-turn -->
+turn — keeps the figure turning as XW does, in degrees a second; 0 holds it still.
+
+### Quad view
+
+<!-- key: p.quad-view -->
+view — how strongly the fourth dimension is drawn in perspective: 0 ignores it, and more makes what is near in it larger.
+
+### Quad lock
+
+<!-- key: p.quad-lock -->
+lock — on, each note is drawn from the same place in its turn every time, so a held chord stands still; off, the figure moves as the notes slide past one another.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->

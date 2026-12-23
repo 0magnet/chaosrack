@@ -47,6 +47,7 @@ func init() {
 		registerGenerate(key, m.generate)
 	}
 	registerGenerate("pitchspiral", pspiral.generate)
+	registerGenerate("quad", quadEmb.generate)
 	registerGenerate("nestedcube", generateNestedCube)
 	registerGenerate("turtle", turtle.generateTurtle)
 	registerGenerate("globe", globe.generate)

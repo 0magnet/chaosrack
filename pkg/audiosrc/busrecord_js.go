@@ -33,7 +33,6 @@ type busRecord struct {
 	start   int64
 	started bool
 	mix     mixGains // what the bus makes while it keeps the point
-	a, b    []float32
 }
 
 // RecordStart has the bus keep point from its next drain on.
@@ -50,10 +49,10 @@ func (b *Bus) RecordStop() (l, r []float32, start int64, rate int) {
 // recordingCapture reports whether the point kept needs the capture drained
 // although the rack's mix leaves it out.
 func (b *Bus) recordingCapture() bool {
-	switch b.rec.point {
-	case BusPointCapture:
+	switch {
+	case b.rec.point == BusPointCapture:
 		return true
-	case BusPointMod:
+	case b.sendsWanted():
 		return uses(&b.ModMix, InCaptureL) || uses(&b.ModMix, InCaptureR)
 	}
 	return false
@@ -65,7 +64,7 @@ func (b *Bus) recordingCapture() bool {
 func (b *Bus) preparedMix() *mixGains {
 	p := b.rec.point
 	switch {
-	case p == BusPointMod:
+	case b.sendsWanted():
 		b.rec.mix = b.Mix
 		for side := range b.rec.mix {
 			for in := range InCount {
@@ -105,14 +104,7 @@ func (b *Bus) recordKeep(l, r []float32, n int) {
 	case p == BusPointCapture:
 		sl, sr = b.capL, b.capR
 	case p == BusPointMod:
-		retOn := false
-		if ret := ready(b.ModReturn); ret != nil && b.ModReturnOn {
-			b.fillFrom(ret, n, true, &b.mrtL, &b.mrtR)
-			retOn = true
-		}
-		rc.a, rc.b = grow(rc.a, n), grow(rc.b, n)
-		b.mixInto(rc.a, rc.b, n, &b.ModMix, b.mrtL, b.mrtR, retOn)
-		sl, sr = rc.a, rc.b
+		sl, sr = b.sends.l, b.sends.r
 	case p < BusPointModel:
 		sl = b.genRaw[p-BusPointGen]
 		sr = sl

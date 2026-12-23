@@ -3,6 +3,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/colormap"
+	"github.com/0magnet/chaosrack/pkg/quad"
 	"github.com/0magnet/chaosrack/pkg/takens"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -92,6 +93,28 @@ var modelPolar = Model{
 		knobTakensTau,
 		modelKnob("polar-win", "win", 85, 5, 500, 5),
 		modelKnob("polar-gain", "gain", 10, 0.5, 50, 0.5),
+		knobTakensSmooth,
+	},
+}
+
+// quad is a trail as the other embeddings are, through four dimensions: the
+// rack's two sides and the Mixer's two mod sends (pkg/quad). The trail source
+// is where a point is in the fourth, so its color says what no axis can.
+var modelQuad = Model{
+	Key: "quad", Label: "Quad Embedding", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
+	Colors: modelColors(3, 4),
+	Knobs: []ModelKnob{
+		modelKnob("quad-win", "win", 8, 1, quad.TurnsMax, 1),
+		modelKnob("quad-lag", "lag", 90, 10, 180, 5),
+		modelKnob("quad-round", "rnd", 0.9, 0, 1, 0.05),
+		modelKnob("quad-xw", "xw", 0, -180, 180, 1),
+		modelKnob("quad-yw", "yw", 0, -180, 180, 1),
+		modelKnob("quad-zw", "zw", 0, -180, 180, 1),
+		// Unswept: a turning goes on from the last frame, so a cell's value
+		// does not decide its picture.
+		{ID: "quad-turn", Label: "turn", Min: -90, Max: 90, Step: 1, Unswept: true},
+		modelKnob("quad-view", "view", 0.6, 0, quad.ViewMax, 0.05),
+		modelDial("quad-lock", "lock", 1, []string{"off", "on"}, nil),
 		knobTakensSmooth,
 	},
 }

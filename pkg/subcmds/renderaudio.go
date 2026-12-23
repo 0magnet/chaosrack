@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"math"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -102,12 +103,12 @@ func audioSignal() (l, r []float32, err error) {
 // isAudioInput reports whether a model is drawn from a signal: an embedding,
 // an analyzer plot, or the waterfall.
 func isAudioInput(key string) bool {
-	return attractor.IsAudioModel(key) || isPlotModel(key) || key == "waterfall" || key == "pitchspiral"
+	return attractor.IsAudioModel(key) || isPlotModel(key) || soundFigureModel(key) || key == "waterfall" || key == "pitchspiral"
 }
 
 // audioInputModels lists them in the order models prints them.
 func audioInputModels() []string {
-	return append(append(append([]string{}, attractor.AudioModels...), plotModels...), "waterfall", "pitchspiral")
+	return slices.Concat(attractor.AudioModels, attractor.SoundFigures, plotModels, []string{"waterfall", "pitchspiral"})
 }
 
 // renderAudio draws a model from a signal: a still of the whole recording, or
@@ -119,6 +120,9 @@ func renderAudio(cmd *cobra.Command) error {
 	}
 	if rms(l, r) < 1e-4 {
 		errln("chaosrack: the signal is silent (is anything playing?)")
+	}
+	if soundFigureModel(renderModel) {
+		return renderSoundFigure(cmd, l, r)
 	}
 	if renderModel == "waterfall" || renderModel == "pitchspiral" {
 		of := waterfallFigure
