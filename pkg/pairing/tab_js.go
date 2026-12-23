@@ -197,7 +197,9 @@ func (t *Tab) hello() {
 			var again js.Func
 			again = js.FuncOf(func(js.Value, []js.Value) any {
 				again.Release()
-				t.hello()
+				if tab == t { // not forgotten since
+					t.hello()
+				}
 				return nil
 			})
 			js.Global().Call("setTimeout", again, 10000)
@@ -217,4 +219,22 @@ func (t *Tab) say(remote js.Value, state, msg string) {
 		method = "warn"
 	}
 	js.Global().Get("console").Call(method, "chaosrack pairing: "+msg)
+}
+
+// Failed reports whether the server did not answer the page's last hello.
+func (t *Tab) Failed() bool {
+	remote := js.Global().Get("__crRemote")
+	return remote.Truthy() && remote.Get("state").String() == "error"
+}
+
+// Forget ends the page's pairing here: it is no longer in this browser's
+// storage, and nothing dials the server again. The browser keeps its key, so
+// a pair link opened later pairs the same browser.
+func Forget() {
+	if tab == nil {
+		return
+	}
+	tab.api.Call("set", storeServer, "")
+	js.Global().Set("__crRemote", js.Undefined())
+	tab = nil
 }

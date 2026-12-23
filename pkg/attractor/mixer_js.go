@@ -485,6 +485,7 @@ func mixModule() js.Value {
 	body.Call("appendChild", mixGrid())
 	body.Call("appendChild", mixEditCol())
 	mod.Call("appendChild", body)
+	mixPairWatch(mod)
 	return mod
 }
 

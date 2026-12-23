@@ -1751,6 +1751,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* On a phone the keys cover the foot of a module: the rows close up. */
 .rack-phone .mixgrid{grid-template-rows:auto;align-content:start;}
 .mixsel.vmcell{height:calc(13*var(--mm));}
+/* A paired server that is silent (mixpair_js.go), on the Mixer's title line. */
+.mixpair{position:absolute;top:0;right:calc(2*var(--mm));z-index:2;display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.2;color:#ffd23c;}
+#mixer-module{position:relative;}
+.mixpair[hidden]{display:none;}
 /* The EQ, under both blocks: its legend, then the bands. */
 .modmx-eq.vmcell{width:100%;height:auto;padding-left:calc(5*var(--mm));}
 .modmx-eq>.vmbay{align-self:stretch;}

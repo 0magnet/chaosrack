@@ -276,7 +276,8 @@ func (w *wtSource) dial(url string, certHashes []string) {
 		}
 		return nil
 	})
-	wt.Get("ready").Call("then", onReady).Call("catch", onDialErr)
+	// Both in one then: a catch after it would run once closed had released them.
+	wt.Get("ready").Call("then", onReady, onDialErr)
 	// A session that dies after working falls back too. Reconnecting the
 	// WebTransport instead would mean re-fetching the fingerprint and
 	// re-dialing on a link that has just proved unreliable, while the

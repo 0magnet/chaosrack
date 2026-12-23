@@ -161,12 +161,18 @@ func micNew() audiosrc.Source {
 }
 
 // micSet is the Mixer's MIC switched: the capture opens again on the
-// microphone or off it. A station the Radio module tuned stays on.
+// microphone or off it.
 func (au *audioModes) micSet(on bool) {
 	if on == au.micOn {
 		return
 	}
 	au.micOn = on
+	au.captureAgain()
+}
+
+// captureAgain closes the capture and opens the one there is to open now. A
+// station the Radio module tuned stays on.
+func (au *audioModes) captureAgain() {
 	if au.tuned != "" {
 		return
 	}

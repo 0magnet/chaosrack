@@ -98,8 +98,20 @@ LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes th
 
 ### MIC
 
+While what the machine plays is quiet, or does not come at all, the rack reads its own speakers instead, so the Keys, the Drums and the rest are drawn as they sound.
+
 <!-- key: mixer-mic -->
 MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
+
+### A server that does not answer
+
+A page paired with a chaosrack server of yours ([docs/remote-access.md](https://github.com/0magnet/chaosrack/blob/main/docs/remote-access.md)) takes CAP from it. While that server sends nothing, the Mixer's title line says so:
+
+<!-- key: mixer-pair -->
+The paired server {server} does not answer, so CAP is this page alone
+
+<!-- key: mixer-pair-forget -->
+Forget it: end the pairing in this browser. A new link from the server pairs it again
 
 ### SPREAD
 
