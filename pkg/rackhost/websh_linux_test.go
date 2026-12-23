@@ -17,13 +17,15 @@ func TestTheTerminalRunsWebsh(t *testing.T) {
 	watch(t, r, c, 0.05)
 	typeText(t, r, "echo websh$((6*7))\n")
 	waitScreen(t, r, c, "websh42")
-	typeText(t, r, "sleep 30; echo slept\n")
-	time.Sleep(300 * time.Millisecond)
+	// Quoted apart, so only the output, not the line typed, shows it whole.
+	typeText(t, r, "echo beg''un; sleep 30; echo slept\n")
+	// Ctrl+C is a key and no signal until the line runs, which a busy machine
+	// takes its time over.
+	waitScreen(t, r, c, "begun")
 	begun := time.Now()
 	if !r.TypeKey(tcell.NewEventKey(tcell.KeyCtrlC, "", tcell.ModCtrl)) {
 		t.Fatal("the Terminal did not take Ctrl+C")
 	}
-	// Quoted apart, so only the output, not the line typed, shows it whole.
 	typeText(t, r, "echo af''ter\n")
 	waitScreen(t, r, c, "after")
 	if time.Since(begun) > 10*time.Second {
