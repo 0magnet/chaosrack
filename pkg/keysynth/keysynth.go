@@ -23,6 +23,7 @@ type Params struct {
 	LFO      LFO
 	Room     Room
 	Arp      Arp
+	Tuning   Tuning
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -83,6 +84,8 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Rel
 	case "syn-phas":
 		return &p.Phas
+	case "syn-tune":
+		return &p.Tuning.Amount
 	case "syn-lfor":
 		return &p.LFO.Rate
 	case "syn-lfod":
@@ -118,7 +121,7 @@ func (p *Params) Waves(hz float64) [2]WaveOsc {
 // CentsRatio is how much higher a pitch is for cents, 1200 to the octave.
 func CentsRatio(cents float64) float64 { return math.Pow(2, cents/1200) }
 
-// Hz is midi note's pitch, A4 at 440.
+// Hz is midi note's pitch in equal temperament, A4 at 440. A Tuning moves it.
 func Hz(midi int) float64 { return 440 * math.Pow(2, float64(midi-69)/12) }
 
 // Tau is how long a note sustains, the time constant of its fall: DEC at C3,
