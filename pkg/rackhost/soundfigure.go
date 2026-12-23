@@ -32,6 +32,9 @@ func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
 	l, rt, a, b := r.sound.fourSince(&v.read)
 	v.fig.Hear([4][]float32{l, rt, a, b}, sampleRate)
 	fig := v.fig.FigureNext(float64(v.clock.frames(r.sound.now())) / 60)
+	if o, ok := v.fig.(attractor.Outlined); ok {
+		fig.Outline = o.Outline()
+	}
 	return fig, axes(v.fig.Reach())
 }
 

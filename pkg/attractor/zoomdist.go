@@ -21,3 +21,20 @@ func zoomedDist(fit, zoom float32) float32 {
 	}
 	return fit - zoom
 }
+
+// SnugZoom is how much of a zoom in counts for a view fitted snugly (snugDist).
+const SnugZoom = 0.35
+
+// snugDist is the camera's distance at zoom from a figure that wants own by how
+// far it reaches and fills the view at snug. The figure is as large as it can
+// be already, so zooming in starts slowly, and goes on as it would have from
+// own: a link that zoomed in to fill the view still shows all of the figure.
+func snugDist(own, snug, zoom float32) float32 {
+	if snug <= 0 {
+		return zoomedDist(own, zoom)
+	}
+	if zoom <= 0 {
+		return zoomedDist(snug, zoom)
+	}
+	return min(zoomedDist(own, zoom), zoomedDist(snug, zoom*SnugZoom))
+}

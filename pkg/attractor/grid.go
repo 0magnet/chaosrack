@@ -43,8 +43,12 @@ func GridShape(n int) (cols, rows int) {
 		return 1, 1
 	case n <= 3:
 		return n, 1
-	case n == 8:
+	case n == 7 || n == 8:
 		return 4, 2
+	case n == 10:
+		return 5, 2
+	case n > 12 && n < 16:
+		return 5, 3
 	}
 	cols = int(math.Ceil(math.Sqrt(float64(n))))
 	rows = (n + cols - 1) / cols
@@ -437,6 +441,22 @@ func (s GridSweep) point(id string, t float32, place int) SweepPoint {
 func (s GridSweep) Empty(i, n, cols int) bool {
 	c := s.Cell(i, n, cols)
 	return n > 1 && (c[0].Past || c[1].Past)
+}
+
+// Shown is how many of n cells show something. A lone sweep of a list with
+// fewer entries left than cells ends early, and the cells after it are left out
+// of the grid's shape, so that the others have the room. Two at least, for a
+// grid to be one. A list of several pages keeps every cell, so that the last
+// page has the shape of the others.
+func (s GridSweep) Shown(n int) int {
+	if s.Across != SweepNone && s.Down != SweepNone || s.Pages(n, n) > 1 {
+		return n
+	}
+	shown := n
+	for shown > 2 && s.Empty(shown-1, n, n) {
+		shown--
+	}
+	return shown
 }
 
 // SweepDriftFrac is frac carried along by offset and folded back at each

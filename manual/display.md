@@ -646,7 +646,8 @@ It sits beside View, Display and Layers · Colors because it is a question about
 <!-- key: view-n-stack-cell -->
 Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.
 A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.
-The camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale.
+The camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale. They fill their cells as they are posed; figures that turn are fitted all the way round, so that none is cut off.
+A sweep of a list shorter than the grid leaves the cells it does not need out, and the others take their room.
 Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.
 A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
 
@@ -696,7 +697,7 @@ a model that integrates its trajectory offers no parameter sweep, because the ce
 A flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.
 csrc and cmap sweep the COLORING instead of a number — the same figure read another way, or in another palette, in every cell — which is the case a grid is most worth having for.
 csrc offers only the sources that color this model: the axes it spreads along, the trail where it is drawn in time, and the sound; an embedding of sound has the sources that follow the sound along it first. A model with colors of its own, as the spectrogram has, has none, and csrc changes nothing there.
-cmap goes through the maps in MAP's order, kind by kind. Both show one entry a cell in reading order, none twice. With more entries than cells a next button stands at the bottom right (Page); with fewer, the cells left over stay empty.
+cmap goes through the maps in MAP's order, kind by kind. Both show one entry a cell in reading order, none twice. With more entries than cells a next button stands at the bottom right (Page); with fewer, a sweep on its own leaves the cells left over out of the grid; beside a second sweep, and on the last of several pages, they stay empty.
 Last come the color settings that are numbers: period and shift, as on the Palette knobs, and hue st, hue mid and hue end, the hues of the START, MID and END swatches at the levels they are set to. Period needs MAP on the hue sweep or a colormap, shift a colormap, and the hues 2-color or 3-color (MID only 3-color); elsewhere those cells are alike.
 
 - <!-- key: sweep-p=0 --> none — every cell the same

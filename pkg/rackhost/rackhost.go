@@ -1194,7 +1194,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	// its textured planes up: a hand or the rate knobs still turn it.
 	posed, flat := r.poseKey(key)
 	flat = flat || heard.quad != nil || len(heard.quads) > 0
-	turns, _ := turningAxes(auto, flat, flatTurning, rate)
+	turns, turning := turningAxes(auto, flat, flatTurning, rate)
 	s.pose(posed, flat, on && !paused, turns, rate, dt)
 	if poseTo != nil {
 		s.angle = *poseTo
@@ -1324,6 +1324,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
+	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed))
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
 	draw1 := heard.draw

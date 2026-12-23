@@ -11,6 +11,9 @@ type camera struct {
 	// initDist and defaultDist are the fitted camera distance: what the view
 	// opens at, and what the zoom control returns to.
 	initDist, defaultDist float32
+	// snug is the distance at which the figure fills the view as it is seen, 0
+	// where it is not measured (snugFit).
+	snug float32
 
 	// angleX, angleY and angleZ are the absolute orientation in radians —
 	// the source of truth for the model's pose. The "digital-potentiometer"

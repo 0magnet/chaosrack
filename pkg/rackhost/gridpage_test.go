@@ -57,16 +57,26 @@ func TestTheNextButtonTurnsTheMapsPages(t *testing.T) {
 	}
 }
 
-// Cells past the end of the list are left dark.
+// Cells past the end of the list are left out, and on the last page of
+// several they are left dark.
 func TestCellsPastTheListAreEmpty(t *testing.T) {
+	maps := len(attractor.SweepColorMaps)
 	r := newRack(t)
 	set(t, r, "auto-rotate", "0", r.selector, "lorenz", "view-n", "4", "grid-lbl", "0")
 	sweepTo(t, r, "#map")
-	cs := cells(t, gridShot(t, r), 16)
-	for i, c := range cs {
-		if want := i < len(attractor.SweepColorMaps); drawn(c) != want {
-			t.Errorf("cell %d of 16 drawn: %v, want %v", i, !want, want)
+	for i, c := range cells(t, gridShot(t, r), maps) {
+		if !drawn(c) {
+			t.Errorf("cell %d of the %d with a map is dark", i, maps)
 		}
+	}
+	set(t, r, "view-n", "2")
+	sweepTo(t, r, "#map")
+	set(t, r, "grid-page", strconv.Itoa((maps-1)/4))
+	r.mu.Lock()
+	g := r.gridNow(640, 400)
+	r.mu.Unlock()
+	if g.shown != 4 {
+		t.Errorf("the last page is %d cells, want 4 as the others", g.shown)
 	}
 }
 

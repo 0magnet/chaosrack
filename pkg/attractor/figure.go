@@ -48,6 +48,9 @@ type Figure struct {
 	// Surface is triangles drawn under the lines, or nil: Points then has
 	// what frames them at least.
 	Surface *rasterview.Surface
+	// Outline is what a sound's figure takes up at its largest (Outlined), or
+	// nil: a view is then framed by Points.
+	Outline [][3]float64
 }
 
 // StaticFigure builds a model that is not a flow. points is the point budget

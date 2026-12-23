@@ -29,3 +29,25 @@ func TestANearFitIsNeverZoomedThrough(t *testing.T) {
 		}
 	}
 }
+
+// A figure that fills its view is zoomed no nearer than an old link had it, or
+// than a slow zoom from there, and zooming in never backs away.
+func TestSnugZoomKeepsOldLinksWhole(t *testing.T) {
+	if d := snugDist(15, 9, 0); d != 9 {
+		t.Errorf("unzoomed it stands %v away, want 9", d)
+	}
+	if d, own := snugDist(24, 9, 80), zoomedDist(24, 80); d > own {
+		t.Errorf("zoomed in it stands %v away, farther than the %v of before", d, own)
+	}
+	last := snugDist(15, 9, -95)
+	for z := float32(-90); z <= 95; z += 5 {
+		d := snugDist(15, 9, z)
+		if d <= 0 || d >= last {
+			t.Fatalf("zoom %v puts it %v away, after %v", z, d, last)
+		}
+		last = d
+	}
+	if snugDist(15, 0, 30) != zoomedDist(15, 30) {
+		t.Error("a view that is not fitted snugly zooms otherwise than before")
+	}
+}

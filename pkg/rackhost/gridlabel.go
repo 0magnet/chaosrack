@@ -78,7 +78,7 @@ func (r *Rack) gridLabelMarks(w, h int, take bool) []gridMark {
 	want := r.gridLabelsWanted(g, take)
 	r.mu.Unlock()
 	cells := gridCells(g, w, h)
-	if !want || len(cells) < g.n {
+	if !want || len(cells) < g.shown {
 		return nil // too small to divide: one view, nothing to tell apart
 	}
 	px := gridLabelSize(g, cells, h)
@@ -126,7 +126,7 @@ func gridLabelSize(g gridSet, cells []image.Rectangle, h int) int {
 func (g gridSet) gridPager(w, h int) (k gridMark, box image.Rectangle, ok bool) {
 	text := g.sweep.PageText(g.n, g.cols)
 	cells := gridCells(g, w, h)
-	if text == "" || w < 32 || h < 32 || len(cells) < g.n {
+	if text == "" || w < 32 || h < 32 || len(cells) < g.shown {
 		return k, box, false
 	}
 	px := min(gridLabelSize(g, cells, h)+3, 22)
@@ -312,7 +312,7 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 		boxes[i] = [4]int{c.Min.X, c.Min.Y, c.Dx(), c.Dy()}
 	}
 	i := attractor.GridCellAt(boxes, int(x), int(y))
-	if i < 0 || len(cells) < g.n {
+	if i < 0 || len(cells) < g.shown {
 		return
 	}
 	now := time.Now()

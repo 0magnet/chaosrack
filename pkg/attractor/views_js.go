@@ -67,7 +67,7 @@ func viewRects() [][4]int {
 	// The cells share the stage, the part the panel leaves (stage_js.go).
 	st := stageRect(w, h)
 
-	n := grid.n()
+	n := grid.shown()
 	if n <= 1 {
 		return full
 	}
@@ -125,7 +125,7 @@ func setViewport(r [4]int) {
 	if r == [4]int{0, 0, gpu.width, gpu.height} {
 		gpu.proj = stageProjection(gpu.width, gpu.height)
 	} else {
-		gpu.proj = mgl32.Perspective(mgl32.DegToRad(45.0), float32(r[2])/float32(h), 1, 1500.0)
+		gpu.proj = mgl32.Perspective(mgl32.DegToRad(45.0), float32(r[2])/float32(h), 1, farPlane)
 	}
 	glctx.GL.Call("useProgram", gpu.program)
 	glctx.GL.Call("uniformMatrix4fv",
@@ -145,11 +145,13 @@ func drawViewPasses(mode string) {
 	if len(rects) == 1 {
 		generateForMode(mode)
 		grid.fitFollow(mode, 0)
+		grid.snugFit(mode, nil)
 		gridLabelsSync()
 		return
 	}
-	n := len(rects)
+	n := grid.n()
 	sheet := grid.sweepNow()
+	span := grid.spanBegin(mode, rects[0])
 	cols, _ := grid.shape()
 	reach := float32(0) // the largest cell's
 	// One frame of the model, however many cells show it. Linked, every
@@ -205,6 +207,9 @@ func drawViewPasses(mode string) {
 			if grid.sweepsShape(mode) {
 				reach = max(reach, figureReach())
 			}
+			if span != nil {
+				spanVerts(span, n)
+			}
 		}
 		restore()
 		unlink()
@@ -225,6 +230,7 @@ func drawViewPasses(mode string) {
 		restoreTraceColor()
 	}
 	grid.fitFollow(mode, reach)
+	grid.snugFit(mode, span)
 	gridLabelsSync()
 }
 
@@ -345,7 +351,9 @@ type viewGrid struct {
 	fitWas               float32
 	// fitGrowWait is how many frames until fitGrow looks again.
 	fitGrowWait int
-	driftAt     float64
+	// snug is the fit to the cells (snugFit).
+	snug    snugCamera
+	driftAt float64
 
 	// labels shows each cell's values in its corner (GRID's L).
 	labels bool
@@ -439,6 +447,104 @@ func (vi *viewGrid) fitFollow(mode string, reach float32) {
 	if reach > view.fitExtent*1.01 || fresh && reach > 0 && modeInfo[mode].Class == ClassGeometry {
 		view.fitTo(reach)
 	}
+}
+
+// snugCamera measures how near the camera can stand (view.snug).
+type snugCamera struct {
+	wait int    // frames until the figures are measured again
+	of   string // what was measured
+	want float32
+}
+
+// spanVertsMost is about how many points of the figures are measured.
+const spanVertsMost = 12000
+
+// fovTan is the tangent of half the camera's field of view, 45 degrees.
+const fovTan = 0.41421356
+
+// figureOutline is the outline of mode's figure at its largest (Outlined), or
+// nil for one that has none to say.
+func figureOutline(mode string) [][3]float64 {
+	if s := surfaceModes[mode]; s != nil && s.figure != nil {
+		if o, ok := s.figure.(Outlined); ok {
+			return o.Outline()
+		}
+	}
+	return nil
+}
+
+// fitsCells reports whether mode is a grid whose cells are fitted to what is
+// seen of the figures (GridFits). One framed by what it can reach is not.
+func (vi *viewGrid) fitsCells(mode string) bool {
+	return vi.n() > 1 && !vi.overlay && !latticeDraws(mode) && lineModels[mode] == nil && soundReach(mode) == 0 && GridFits(mode)
+}
+
+// spanBegin is what the frame's figures are measured into, or nil when they
+// are not measured this frame. cell is where the first is drawn.
+func (vi *viewGrid) spanBegin(mode string, cell [4]int) *GridSpan {
+	if !vi.fitsCells(mode) {
+		return nil
+	}
+	vi.snug.wait--
+	if vi.snug.wait > 0 && view.snug > 0 && vi.snug.of == vi.snugOf(mode) {
+		return nil
+	}
+	vi.snug.wait = fitGrowEvery
+	return viewSpan(float32(cell[2])/float32(max(cell[3], 1)), GridFill)
+}
+
+// viewSpan measures figures as they are posed now, in a view of this aspect
+// they are to fill so much of.
+func viewSpan(aspect, fill float32) *GridSpan {
+	c := &view.ctl
+	return NewGridSpan(view.ball.orient, [3]float32{view.angleX, view.angleY, view.angleZ},
+		[3]bool{c.spinX != 0, c.spinY != 0 || c.autoRotate, c.spinZ != 0}, aspect, fill*fovTan)
+}
+
+// snugOf is what the camera is fitted to: a change of it is fitted at once,
+// and not over a few frames.
+func (vi *viewGrid) snugOf(mode string) string { return mode + strconv.Itoa(vi.n()) }
+
+// spanVerts measures the figure last drawn into s, one of n.
+func spanVerts(s *GridSpan, n int) {
+	v, stride := gpu.verts, max(gpu.stride, 3)
+	step := max(len(v)/stride*n/spanVertsMost, 1) * stride
+	for i := 0; i+2 < len(v); i += step {
+		s.Add(v[i], v[i+1], v[i+2])
+	}
+}
+
+// snugFit finds how near the camera can stand for the largest figure to fill
+// its view: a grid's cells as measured into s, or a figure with an outline.
+// It moves there over a few frames as a hand turns the figure.
+func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
+	fill := float32(GridFill)
+	if o := figureOutline(mode); o != nil && !latticeDraws(mode) && !vi.sweepsShape(mode) {
+		fill = OutlineFill
+		aspect := stageAspect(gpu.width, gpu.height)
+		if cells := viewRects(); len(cells) > 1 && !vi.overlay {
+			aspect = float32(cells[0][2]) / float32(max(cells[0][3], 1))
+		}
+		s = viewSpan(aspect, fill)
+		for _, p := range o {
+			s.Add(float32(p[0]), float32(p[1]), float32(p[2]))
+		}
+	} else if !vi.fitsCells(mode) {
+		view.snug = 0
+		return
+	}
+	c := &vi.snug
+	if of := vi.snugOf(mode); c.of != of {
+		c.of, c.want, view.snug = of, 0, 0
+	}
+	if s != nil && s.Span() > 0 {
+		c.want = min(max(s.Span()/(fill*fovTan), c.want*GridSpanKeep, 2), fitDistMost)
+	}
+	if view.snug == 0 {
+		view.snug = c.want
+		return
+	}
+	view.snug += (c.want - view.snug) * 0.2
 }
 
 var grid = viewGrid{

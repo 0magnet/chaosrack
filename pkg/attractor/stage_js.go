@@ -135,7 +135,7 @@ func wireStage() {
 func stageProjection(w, h int) mgl32.Mat4 {
 	sx, sy := float32(stage.x1-stage.x0), float32(stage.y1-stage.y0)
 	aspect := float32(w) * sx / (float32(max(h, 1)) * sy)
-	p := mgl32.Perspective(mgl32.DegToRad(45.0), aspect, 1, 1500.0)
+	p := mgl32.Perspective(mgl32.DegToRad(45.0), aspect, 1, farPlane)
 	if sx == 1 && sy == 1 {
 		return p
 	}
@@ -190,7 +190,7 @@ func stageAspect(w, h int) float32 {
 // camera frame is sound, and moved and shrunk with the picture it was quieter
 // and off center.
 func cameraProjection(w, h int) mgl32.Mat4 {
-	return mgl32.Perspective(mgl32.DegToRad(45.0), stageAspect(w, h), 1, 1500.0)
+	return mgl32.Perspective(mgl32.DegToRad(45.0), stageAspect(w, h), 1, farPlane)
 }
 
 // stageClip is the stage in clip space: its width and height as fractions of

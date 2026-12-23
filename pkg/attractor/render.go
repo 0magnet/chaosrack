@@ -315,10 +315,9 @@ func (r *renderer) setupShaders() {
 func setupMatrices() {
 	// gpu.proj is a pkg var (textured_js.go) so texp.program can reuse it.
 	// Far plane must clear the auto-fit camera distance (maxExtent·3, capped at
-	// 1000 by fitDistFor) PLUS the model's own extent (~maxExtent) PLUS the zoom-out range —
+	// fitDistMost) PLUS the model's own extent (~maxExtent) PLUS the zoom-out range —
 	// otherwise the back of a large attractor pokes past the far plane and gets
-	// clipped ("cutting through the black background"). 1500 covers the worst
-	// case with margin.
+	// clipped ("cutting through the black background").
 	gpu.proj = stageProjection(gpu.width, gpu.height) // the part the panel leaves (stage_js.go)
 	gpu.vpW, gpu.vpH = gpu.width, gpu.height
 	glctx.GL.Call("useProgram", gpu.program)
@@ -430,13 +429,18 @@ func fitDistFor(ext float32) float32 {
 		dist = 5
 	}
 	// Room for the largest figures: Dequan Li reaches ±173 and Hopalong
-	// ±170, which want about 520, and a cap of 300 left both overflowing the
-	// view. The projection's far plane is at 1500, past 1000 plus either.
-	if dist > 1000 {
-		dist = 1000
-	}
-	return dist
+	// ±170 at first, which want about 520. Hopalong's orbit spreads as it runs
+	// and passes ±1000 within a minute.
+	return min(dist, fitDistMost)
 }
+
+const (
+	// fitDistMost is the farthest a figure is fitted from.
+	fitDistMost = 6000
+	// farPlane is the projection's, past the farthest fit and the figure. The
+	// near plane, at 1, is what depth's precision hangs on, not this.
+	farPlane = 20000
+)
 
 func generateForMode(mode string) {
 	// Spectrogram is a textured plane drawn through the shared 3D pipeline
@@ -732,7 +736,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// Still allow camera interaction while paused (zoom read
 		// from the Go-side cache instead of parseFloat per frame).
 		zoomVal := view.ctl.zoom
-		newDist := zoomedDist(view.initDist, zoomVal)
+		newDist := snugDist(view.initDist, view.snug, zoomVal)
 		if newDist != view.defaultDist {
 			view.defaultDist = newDist
 			view.updateViewMatrix()
@@ -833,7 +837,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 
 	// Zoom slider directly controls camera distance (absolute position);
 	// the X/Y position knobs pan the scene. Both go through the view matrix.
-	newDist := zoomedDist(view.initDist, zoomVal)
+	newDist := snugDist(view.initDist, view.snug, zoomVal)
 	// Map the ±8 X/Y position sliders to ≈±1 screen of travel, so the model can
 	// be pushed just off-screen (like an oscilloscope's position controls) yet
 	// not miles away. The screen half-extent at the object plane is

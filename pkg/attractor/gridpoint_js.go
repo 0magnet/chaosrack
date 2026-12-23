@@ -47,7 +47,15 @@ const (
 
 // shape is the grid's columns and rows on the stage now, and shapeOf the
 // same for n cells: turned on its side on a stage taller than wide.
-func (vi *viewGrid) shape() (cols, rows int) { return vi.shapeOf(vi.n()) }
+func (vi *viewGrid) shape() (cols, rows int) { return vi.shapeOf(vi.shown()) }
+
+// shown is how many cells there are on screen (GridSweep.Shown).
+func (vi *viewGrid) shown() int {
+	if vi.overlay {
+		return vi.n()
+	}
+	return vi.sweepNow().Shown(vi.n())
+}
 
 func (vi *viewGrid) shapeOf(n int) (cols, rows int) {
 	st := stageRect(max(gpu.width, 1), max(gpu.height, 1))
@@ -179,7 +187,7 @@ func gridLabelsSync() {
 	sw := vi.sweepNow()
 	on := vi.labels && n > 1 && (sw.Across != SweepNone || sw.Down != SweepNone)
 	rects := viewRects()
-	if !on || len(rects) < n || !glctx.Canvas.Truthy() {
+	if !on || len(rects) < vi.shown() || !glctx.Canvas.Truthy() {
 		if vi.point.labelsShown != "" {
 			vi.point.labelsShown = ""
 			if vi.point.labelsEl.Truthy() {
@@ -314,7 +322,7 @@ func gridCellAtClient(x, y float64) int {
 	cx := (x - b.Get("left").Float()) * float64(gpu.width) / bw
 	cy := (y - b.Get("top").Float()) * float64(gpu.height) / bh
 	rects := viewRects()
-	if len(rects) < grid.n() {
+	if len(rects) < grid.shown() {
 		return -1
 	}
 	// The rects are GL's, counted from the bottom.

@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 // The Grid, natively: the model drawn in up to sixteen cells, side by side or
@@ -63,6 +64,10 @@ type gridView struct {
 	// figure size they were (cellsFit).
 	fittedAs string
 	fitted   cellsBox
+	// spanOf is what the cells' figures were last measured for, and span how
+	// much of a cell they took (cellsScale).
+	spanOf string
+	span   float64
 	// press is a press on the scene that has not yet moved, and clicked the
 	// last click on a cell and when, for a second to make a double click
 	// (gridPress).
@@ -102,8 +107,9 @@ type gridSet struct {
 	across, down  string // what each sweep varies, "" for nothing
 	lo, hi        float32
 	focus         int
-	// cols is how many cells there are across, for the frame's shape.
-	cols int
+	// shown is how many of the cells are drawn (GridSweep.Shown), and cols how
+	// many there are across, for the frame's shape.
+	shown, cols int
 	// sweep is the whole sweep, for a cell's place and label in it.
 	sweep attractor.GridSweep
 	// labels shows each cell's values on the scene, and labelsRec in a
@@ -126,7 +132,6 @@ func (r *Rack) gridNow(w, h int) gridSet {
 		labels:    r.value("grid-lbl") != "0",
 		labelsRec: r.value("grid-lbl-rec") == "1",
 	}
-	g.cols, _ = attractor.GridShapeFor(g.n, h > w)
 	g.across, g.down = r.sweepTarget("sweep-p"), r.sweepTarget("sweep2-p")
 	if g.down == g.across {
 		// Rows and columns of the same thing say nothing a strip does not:
@@ -138,6 +143,11 @@ func (r *Rack) gridNow(w, h int) gridSet {
 		Model: r.grid.model, Across: g.across, Down: g.down, Lo: g.lo, Hi: g.hi,
 		Log: r.value("grid-log") == "1", Offset: r.grid.offset, Page: int(r.number("grid-page")),
 	}
+	g.shown = g.n
+	if !g.overlay {
+		g.shown = g.sweep.Shown(g.n)
+	}
+	g.cols, _ = attractor.GridShapeFor(g.shown, h > w)
 	return g
 }
 
@@ -574,6 +584,103 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 	return fitAround(mid, b.far)
 }
 
+// snugScale is the View.Scale at which what the scene draws fills its view as
+// it is seen (attractor.GridSpan): the largest of a grid's figures its cell, or
+// a figure with an outline its view. It is own, the scale the model's reach
+// gives it, for any other. o frames the whole frame, zoom is the View module's,
+// reach the model's, and turning says which axes the model turns about. Called
+// with s.mu held and not r.mu.
+func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64) float64 {
+	own := o.View.Scale
+	gv := &r.grid
+	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return differs(key, p.over) })
+	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
+	fits := g.n > 1 && !g.overlay && fig.Surface == nil && attractor.GridFits(key)
+	if inLat || !outlined && !fits {
+		gv.spanOf = ""
+		return own
+	}
+	at := image.Rect(0, 0, o.Width, o.Height)
+	if g.n > 1 {
+		at = gridCells(g, o.Width, o.Height)[0]
+	}
+	if at.Empty() {
+		return own
+	}
+	aspect := float64(at.Dx()) / float64(at.Dy())
+	if o.View.PixelAspect > 0 {
+		aspect *= o.View.PixelAspect
+	}
+	pose := [3]float64{o.View.AngleX, o.View.AngleY, o.View.AngleZ}
+	s := attractor.NewGridSpan(mgl32.Ident4(), [3]float32{float32(pose[0]), float32(pose[1]), float32(pose[2])}, turning, float32(aspect), 0)
+	// The points as place centers them, on the fit's middle or their own.
+	fit := o.Fit
+	if fit == nil {
+		fit = fig.Points
+	}
+	mid := attractor.BoundsMid(fit)
+	far := farthest(fit, mid)
+	add := func(pts [][3]float64) {
+		for i := 0; i < len(pts); i += max(len(pts)/snugScalePoints, 1) {
+			p := pts[i]
+			s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))
+		}
+	}
+	fill := attractor.GridFill
+	if outlined {
+		fill = attractor.OutlineFill
+		add(fig.Outline)
+	} else {
+		add(r.cellsPoints(key, plans, fit, fig.Points))
+	}
+	if s.Span() <= 0 || far <= 0 {
+		return own
+	}
+	// A trail reaches out and comes back: what it has reached is kept, and let
+	// go of slowly, so the cells do not breathe with it.
+	as := key + g.sweep.PagedAs(g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
+	for a, on := range turning {
+		if !on {
+			as += strconv.FormatFloat(pose[a], 'f', 2, 64)
+		}
+	}
+	if gv.spanOf != as {
+		gv.spanOf, gv.span = as, 0
+	}
+	gv.span = max(float64(s.Span()), gv.span*attractor.GridSpanKeep)
+	// The renderer makes far reach Scale of the view's lesser half.
+	snug := fill * far / (gv.span * min(aspect, 1))
+	if zoom <= 0 {
+		return snug * zoomGrow(zoom, reach)
+	}
+	return max(own, snug*zoomGrow(zoom*attractor.SnugZoom, reach))
+}
+
+// cellsPoints are the points of the figures the cells show: each one's that has
+// a shape of its own, and for the others the model's now and what it is framed by.
+func (r *Rack) cellsPoints(key string, plans []cellPlan, fit, now [][3]float64) (out [][3]float64) {
+	shared := false
+	for _, p := range plans {
+		if p.empty {
+			continue
+		}
+		if p.fig == nil && differs(key, p.over) {
+			if f, ok := r.cellShape(key, p, r.scene.roll); ok {
+				out = append(out, f.Points...)
+				continue
+			}
+		}
+		shared = true
+	}
+	if shared {
+		out = append(append(out, fit...), now...)
+	}
+	return out
+}
+
+// snugScalePoints is about how many points snugScale measures.
+const snugScalePoints = 12000
+
 // startFigures are a start sweep's cells: one trajectory of the flow a cell,
 // each begun ε along x from the model's own and run on as the flow is, the
 // frame's run shared between them. Called with s.mu held.
@@ -644,7 +751,7 @@ func gridCells(g gridSet, w, h int) []image.Rectangle {
 		}
 		return cells
 	}
-	cols, rows := attractor.GridShapeFor(g.n, h > w)
+	cols, rows := attractor.GridShapeFor(g.shown, h > w)
 	gap := gridGap(w)
 	xs, okX := attractor.GridEdges(w, cols, gap)
 	ys, okY := attractor.GridEdges(h, rows, gap)
@@ -652,7 +759,7 @@ func gridCells(g gridSet, w, h int) []image.Rectangle {
 		// Too small to divide: the one view, as the page draws it.
 		return []image.Rectangle{whole}
 	}
-	cells := make([]image.Rectangle, g.n)
+	cells := make([]image.Rectangle, g.shown)
 	for i := range cells {
 		x, y := xs[i%cols], ys[i/cols] // numbered from the top left, as a reader starts
 		cells[i] = image.Rect(x[0], y[0], x[0]+x[1], y[0]+y[1])
