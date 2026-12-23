@@ -54,12 +54,12 @@ Each band goes round the dots that share something.
 In the plane its cost is half its length when it is pulled tight round the dots' middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS).
 Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.
 
-On the page, drag the dots. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
+Drag the dots, on the page or in the native rack. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
 A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew's spiral of fifths, a quarter turn to each, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.
 
 In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance.
 It is the sum over the shape's edges of each one's length times the turn between its two faces, as a part of a full turn.
-Four dots a unit apart pay 1.82. The mean width is the paper's own cost, in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.
+Four dots a unit apart pay 1.82. The mean width is the paper's own cost, in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it. A net seen edge-on has no room for its cost, which then stands beside it on a thread.
 
 What is claimed, in "Euclidean geometry in the asymptotic spectrum of tensors" (OpenAI, 24 November 2026): there is a price for everything that can be shared among places, which adds up over separate things and never rises by work done at each place alone.
 In it a wire costs its length and a shared piece of information this much (Theorem 1.1). Every such price list says the same (Theorem 5.3).
