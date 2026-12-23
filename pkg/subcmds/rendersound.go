@@ -105,7 +105,7 @@ func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 		return err
 	}
 	defer file.Close() //nolint:errcheck // the encode error below is the one that matters
-	return gifenc.EncodeRGBA(file, cropLit(imgs), max(int(math.Round(100/float64(renderFPS))), 1))
+	return gifenc.EncodeRGBA(file, framesOf(imgs), max(int(math.Round(100/float64(renderFPS))), 1))
 }
 
 // soundFigureModel reports whether key is one of attractor.SoundFigures.
@@ -115,7 +115,7 @@ func soundFigureModel(key string) bool { return slices.Contains(attractor.SoundF
 func writeSoundFigure(name string, fig attractor.Figure, reach float64) error {
 	d := drawOptions()
 	d.Fit = axesOf(reach)
-	picture := func() *image.RGBA { return cropOne(attractor.DrawFigure(fig, 0, len(fig.Points), d)) }
+	picture := func() *image.RGBA { return stillOf(attractor.DrawFigure(fig, 0, len(fig.Points), d)) }
 	ext := strings.ToLower(filepath.Ext(name))
 	var encode func(io.Writer) error
 	switch ext {

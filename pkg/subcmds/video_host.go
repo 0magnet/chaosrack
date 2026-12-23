@@ -381,7 +381,7 @@ func rgbaVideo(name string, n int, draw func(i int) *image.RGBA, l, r []float32)
 	if n <= 0 {
 		return errors.New("a video of no frames")
 	}
-	first := draw(0)
+	first := captioned(draw(0), 0)
 	b := first.Bounds()
 	v, err := startVideo(runCtx, name, b.Dx(), b.Dy(), renderFPS, "rgba")
 	if err != nil {
@@ -404,7 +404,7 @@ func rgbaVideo(name string, n int, draw func(i int) *image.RGBA, l, r []float32)
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				imgs[j] = draw(at + j)
+				imgs[j] = captioned(draw(at+j), at+j)
 			}()
 		}
 		wg.Wait()
@@ -644,21 +644,22 @@ func drawRack(o *rackhost.Offline, frames int, next func(n int) (l, r []float32,
 		if err != nil && img == nil {
 			return fail(err)
 		}
-		if err := vo.frame(i, img.Px, w, h); err != nil {
+		px := captionedRGB(img.Px, w, h, i)
+		if err := vo.frame(i, px, w, h); err != nil {
 			return fail(err)
 		}
 		switch {
 		case v != nil:
-			if err := v.frame(img.Px); err != nil {
+			if err := v.frame(px); err != nil {
 				return fail(err)
 			}
 			if err := v.sound(mixed(fl, sl), mixed(fr, sr)); err != nil {
 				return fail(err)
 			}
 		case ext == ".gif":
-			gifFrames = append(gifFrames, rgbaOf(img.Px, w, h))
+			gifFrames = append(gifFrames, rgbaOf(px, w, h))
 		}
-		last = img.Px
+		last = px
 		if lc != nil {
 			lc.progress(i + 1)
 		} else {

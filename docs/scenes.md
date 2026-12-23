@@ -526,6 +526,8 @@ Save downloads the sheet as `keys.json`. Open reads one back, and so does a
 A scene can carry its own by embedding it and naming it in `Plan.Keys`, as
 it names a track. `--keys` takes its place.
 
+`--caption "text"` writes one line over the whole video, whatever the scene.
+
 ## A set
 
 Several `--scene` play one after another, each fading into the next, as a

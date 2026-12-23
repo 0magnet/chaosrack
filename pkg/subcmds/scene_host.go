@@ -310,6 +310,7 @@ func drawScene(ctx context.Context, p sceneFrames, frames int, next func(n int) 
 		if err != nil {
 			return fail(err)
 		}
+		px = captionedRGB(px, w, h, i)
 		if err := vo.frame(i, px, w, h); err != nil {
 			return fail(err)
 		}

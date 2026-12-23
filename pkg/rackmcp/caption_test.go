@@ -3,7 +3,7 @@ package rackmcp
 import "testing"
 
 func TestCaptionOfChecksAndFillsIn(t *testing.T) {
-	c, err := captionOf(CaptionSetArgs{Text: "  hello  "})
+	c, err := CaptionOf(CaptionSetArgs{Text: "  hello  "})
 	if err != nil || c.Text != "hello" || c.Position != "bottom" || c.Size != 1 {
 		t.Fatalf("defaults: %+v %v", c, err)
 	}
@@ -12,7 +12,7 @@ func TestCaptionOfChecksAndFillsIn(t *testing.T) {
 		{Text: "x", Size: 9},
 		{Text: "x", Seconds: -1},
 	} {
-		if _, err := captionOf(a); err == nil {
+		if _, err := CaptionOf(a); err == nil {
 			t.Errorf("%+v was taken", a)
 		}
 	}

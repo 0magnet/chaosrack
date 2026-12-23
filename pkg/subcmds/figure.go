@@ -74,14 +74,14 @@ func writeFigure(name string, f attractor.Figure) error {
 			return err
 		}
 		defer file.Close() //nolint:errcheck // the encode error below is the one that matters
-		return jpeg.Encode(file, cropOne(attractor.DrawFigure(f, 0, len(f.Points), drawOptions())), &jpeg.Options{Quality: 90})
+		return jpeg.Encode(file, stillOf(attractor.DrawFigure(f, 0, len(f.Points), drawOptions())), &jpeg.Options{Quality: 90})
 	case ".png", "":
 		file, err := cmdfs.Create(runCtx, name)
 		if err != nil {
 			return err
 		}
 		defer file.Close() //nolint:errcheck // the encode error below is the one that matters
-		return png.Encode(file, cropOne(attractor.DrawFigure(f, 0, len(f.Points), drawOptions())))
+		return png.Encode(file, stillOf(attractor.DrawFigure(f, 0, len(f.Points), drawOptions())))
 	default:
 		return fmt.Errorf("%s: unknown format — use .png, .jpg or .svg", filepath.Ext(name))
 	}

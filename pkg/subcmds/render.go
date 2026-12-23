@@ -202,6 +202,12 @@ geometry as wireframes. Maps are drawn face-on and colored by y unless
 iterates moves through it, as a flow's trail does, and a loop's seam is
 crossfaded: a chaotic trajectory never returns to where it started.
 
+--caption writes a line over the picture, as an agent's caption on the page:
+large letters on a dark band, wrapped to fit. --caption-position, -size and
+-seconds place it, scale it and have it fade.
+
+  chaosrack render --model lorenz --duration 12 --caption "Never the same loop twice" --caption-seconds 6 -o lorenz.mp4
+
 Use chaosrack models to list the available models. Use --params to list the
 controls that --set can change, with their ranges. Values outside a control's
 range are rejected rather than clamped.
@@ -336,6 +342,9 @@ exits with an error if any fail.`,
 				return err
 			}
 			dynamics.SetIntegrator(intg)
+			if err := captionSetUp(); err != nil {
+				return err
+			}
 			if len(renderScenes) > 0 {
 				return renderSceneFile(cmd)
 			}
@@ -401,6 +410,7 @@ exits with an error if any fail.`,
 	recordFlags(renderCmd)
 	videoFlags(renderCmd)
 	sceneFlags(renderCmd)
+	captionFlags(renderCmd)
 	return renderCmd
 }
 
@@ -474,14 +484,14 @@ func writeModel(name string, pts [][3]float64) error {
 			return err
 		}
 		defer f.Close() //nolint:errcheck // the encode error below is the one that matters
-		return jpeg.Encode(f, cropOne(attractor.Draw(pts, drawOptions())), &jpeg.Options{Quality: 90})
+		return jpeg.Encode(f, stillOf(attractor.Draw(pts, drawOptions())), &jpeg.Options{Quality: 90})
 	case ".png", "":
 		f, err := cmdfs.Create(runCtx, name)
 		if err != nil {
 			return err
 		}
 		defer f.Close() //nolint:errcheck // the encode error below is the one that matters
-		return png.Encode(f, cropOne(attractor.Draw(pts, drawOptions())))
+		return png.Encode(f, stillOf(attractor.Draw(pts, drawOptions())))
 	default:
 		return fmt.Errorf("%s: unknown format — use .png, .jpg or .svg", filepath.Ext(name))
 	}

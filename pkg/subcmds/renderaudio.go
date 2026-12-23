@@ -215,7 +215,7 @@ func renderAudio(cmd *cobra.Command) error {
 		}
 		defer f.Close() //nolint:errcheck // the encode error below is the one that matters
 		delay := max(int(math.Round(100/float64(renderFPS))), 1)
-		return gifenc.EncodeRGBA(f, cropLit(imgs), delay)
+		return gifenc.EncodeRGBA(f, framesOf(imgs), delay)
 	case ".svg":
 		return cmdfs.WriteFile(runCtx, renderOut, []byte(audioSVG(figs, all, views)), 0o600)
 	default:
@@ -295,7 +295,7 @@ func renderPlot(cmd *cobra.Command, l, r []float32) error {
 			return err
 		}
 		defer f.Close() //nolint:errcheck // the encode error below is the one that matters
-		return png.Encode(f, img)
+		return png.Encode(f, captioned(img, 0))
 	default:
 		return fmt.Errorf("%s: %s is drawn as .png, or .gif or a video for an animation", ext, renderModel)
 	}
@@ -319,7 +319,7 @@ func renderPlot(cmd *cobra.Command, l, r []float32) error {
 		if err != nil {
 			return err
 		}
-		imgs = append(imgs, img)
+		imgs = append(imgs, captioned(img, i))
 	}
 	f, err := cmdfs.Create(runCtx, renderOut)
 	if err != nil {

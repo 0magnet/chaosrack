@@ -33,7 +33,27 @@ type captionState struct {
 	mu    sync.Mutex
 	shown racklink.Caption
 	at    time.Time
-	faces map[int]font.Face
+	faces captionFaces
+}
+
+// captionFaces are the caption's letters at each height used so far, in pixels.
+type captionFaces map[int]font.Face
+
+// CaptionPainter paints a caption on pictures that are no rack's, such as a
+// render's frames.
+type CaptionPainter struct {
+	mu    sync.Mutex
+	faces captionFaces
+}
+
+// Paint paints c on m as it looks secs after it came up.
+func (p *CaptionPainter) Paint(m *rackpic.Image, c racklink.Caption, secs float64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.faces == nil {
+		p.faces = captionFaces{}
+	}
+	p.faces.paint(m, c, secs)
 }
 
 // CaptionSet shows c over the scene, or clears the caption for empty text.
@@ -49,25 +69,30 @@ func (r *Rack) captionDraw(m *rackpic.Image) {
 	cs := &r.caption
 	cs.mu.Lock()
 	defer cs.mu.Unlock()
-	c := cs.shown
+	if cs.faces == nil {
+		cs.faces = captionFaces{}
+	}
+	cs.faces.paint(m, cs.shown, time.Since(cs.at).Seconds())
+}
+
+// paint paints c onto m, secs after it came up.
+func (faces captionFaces) paint(m *rackpic.Image, c racklink.Caption, secs float64) {
 	if c.Text == "" || m == nil || m.W < 16 || m.H < 16 {
 		return
 	}
 	alpha := 1.0
 	if c.Seconds > 0 {
-		past := time.Since(cs.at) - time.Duration(c.Seconds*float64(time.Second))
-		if past >= captionFade {
+		past := (secs - c.Seconds) / captionFade.Seconds()
+		if past >= 1 {
 			return
 		}
-		if past > 0 {
-			alpha = 1 - float64(past)/float64(captionFade)
-		}
+		alpha -= max(past, 0)
 	}
 	size := c.Size
 	if size <= 0 {
 		size = 1
 	}
-	face := cs.face(max(8, int(math.Round(float64(m.H)*captionHeight*size))))
+	face := faces.face(max(8, int(math.Round(float64(m.H)*captionHeight*size))))
 	if face == nil {
 		return
 	}
@@ -115,8 +140,8 @@ func (r *Rack) captionDraw(m *rackpic.Image) {
 }
 
 // face is the caption's face at px pixels high, made once per size.
-func (cs *captionState) face(px int) font.Face {
-	if f, ok := cs.faces[px]; ok {
+func (faces captionFaces) face(px int) font.Face {
+	if f, ok := faces[px]; ok {
 		return f
 	}
 	f, err := opentype.Parse(gobold.TTF)
@@ -127,10 +152,7 @@ func (cs *captionState) face(px int) font.Face {
 	if err != nil {
 		return nil
 	}
-	if cs.faces == nil {
-		cs.faces = map[int]font.Face{}
-	}
-	cs.faces[px] = face
+	faces[px] = face
 	return face
 }
 

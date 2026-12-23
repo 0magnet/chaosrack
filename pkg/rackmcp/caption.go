@@ -48,15 +48,15 @@ func (p player) captionSet(_ context.Context, _ *mcp.CallToolRequest, a CaptionS
 	if !ok {
 		return nil, Done{}, errors.New("this rack does not show captions")
 	}
-	caption, err := captionOf(a)
+	caption, err := CaptionOf(a)
 	if err != nil {
 		return nil, Done{}, err
 	}
 	return nil, Done{Done: true}, c.CaptionSet(caption)
 }
 
-// captionOf checks a and fills in its defaults.
-func captionOf(a CaptionSetArgs) (racklink.Caption, error) {
+// CaptionOf checks a and fills in its defaults.
+func CaptionOf(a CaptionSetArgs) (racklink.Caption, error) {
 	text := strings.TrimSpace(a.Text)
 	if n := len([]rune(text)); n > captionRunesMost {
 		return racklink.Caption{}, fmt.Errorf("text is %d characters, more than %d", n, captionRunesMost)

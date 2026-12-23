@@ -119,3 +119,15 @@ func boxScale(src *image.RGBA, w, h int) *image.RGBA {
 	}
 	return out
 }
+
+// stillOf is a still as it is written: cropped, and with its caption.
+func stillOf(m *image.RGBA) *image.RGBA { return captioned(cropOne(m), 0) }
+
+// framesOf are an animation's frames as they are written.
+func framesOf(imgs []*image.RGBA) []*image.RGBA {
+	out := make([]*image.RGBA, len(imgs))
+	for i, m := range cropLit(imgs) {
+		out[i] = captioned(m, i)
+	}
+	return out
+}

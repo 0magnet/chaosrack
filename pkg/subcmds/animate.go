@@ -232,7 +232,11 @@ func encodeFrames(name string, frames []*image.RGBA) error {
 	if isVideo(name) {
 		return rgbaVideo(name, len(frames), func(i int) *image.RGBA { return frames[i] }, nil, nil)
 	}
-	return writeGIFFrames(name, frames)
+	out := make([]*image.RGBA, len(frames))
+	for i, m := range frames {
+		out[i] = captioned(m, i)
+	}
+	return writeGIFFrames(name, out)
 }
 
 // writeGIFFrames writes frames as a GIF at --fps, as near as its hundredths
