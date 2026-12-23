@@ -107,3 +107,12 @@ func (r *Rack) gradientSource(g gridSet) int {
 	}
 	return src
 }
+
+// mirrorColorLock keeps the switch the panel shows for held colors and the
+// select a link carries the same. Called with r.mu held.
+func (r *Rack) mirrorColorLock(id, v string) {
+	other := map[string]string{"color-lock": "color-lock-sw", "color-lock-sw": "color-lock"}[id]
+	if other != "" {
+		_ = r.set(other, v) //nolint:errcheck // both are on or off
+	}
+}

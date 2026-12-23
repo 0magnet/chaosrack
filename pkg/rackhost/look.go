@@ -18,6 +18,7 @@ type sceneLook struct {
 	gradient rasterview.Gradient
 	dots     bool
 	line     float64    // Display's Line, in the page's pixels
+	beads    int        // Display's Points: how many dots a line is broken into, 0 for none
 	pan      [2]float64 // View's X and Y, in the model's units
 	bg       [3]float32 // the Palette's bg tint
 }
@@ -54,6 +55,7 @@ func (r *Rack) look() sceneLook {
 		gradient: g,
 		dots:     r.value("use-points") == "1",
 		line:     r.number("line-width"),
+		beads:    int(r.number("dash-duty")),
 		pan:      [2]float64{r.number("pan-x"), r.number("pan-y")},
 		bg:       bg,
 	}
@@ -158,4 +160,36 @@ func (d *paletteDriftClock) turn(rate float64, now time.Time) float32 {
 	}
 	d.at = now
 	return float32(d.phase)
+}
+
+// beaded is figure f with its line broken into the look's dots, evenly along
+// it, as the page's shader breaks it. A line of fewer points stays whole, and
+// the picture is framed to the whole line either way.
+func (l sceneLook) beaded(f attractor.Figure, o attractor.DrawOptions) (attractor.Figure, attractor.DrawOptions) {
+	if f.Kind != attractor.FigurePath || l.beads < 1 || l.beads >= len(f.Points) {
+		return f, o
+	}
+	if o.Fit == nil {
+		o.Fit = f.Points
+	}
+	line := f
+	f.Kind = attractor.FigurePoints
+	f.Points, f.Ages, f.Colors = make([][3]float64, l.beads), nil, nil
+	if line.Ages != nil {
+		f.Ages = make([]float32, l.beads)
+	}
+	if line.Colors != nil {
+		f.Colors = make([][3]float32, l.beads)
+	}
+	for i := range f.Points {
+		at := i * len(line.Points) / l.beads
+		f.Points[i] = line.Points[at]
+		if line.Ages != nil {
+			f.Ages[i] = line.Ages[at]
+		}
+		if line.Colors != nil {
+			f.Colors[i] = line.Colors[at]
+		}
+	}
+	return f, o
 }

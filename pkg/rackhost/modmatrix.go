@@ -611,8 +611,10 @@ func (r *Rack) modulate(model string) {
 		// its knob.
 		r.refigure.Store(true)
 	}
+	last := mv.over
 	mv.over = nil
 	if !r.modRouted() {
+		r.modSounding(last)
 		return
 	}
 	k := mv.clock.frames(r.sound.now())
@@ -672,8 +674,29 @@ func (r *Rack) modulate(model string) {
 		over[id] = float64(v)
 	}
 	mv.over = over
+	r.modSounding(last)
+	r.modSounding(over)
 	if len(over) > 0 {
 		r.refigure.Store(true) // the model is drawn at its routed knobs
+	}
+}
+
+// modSounding puts the knobs of moved that the sound keeps a copy of, the
+// games' and FVF's, into it again: at their routes' values, or their own once
+// a route lets go. Called with r.mu held.
+func (r *Rack) modSounding(moved map[string]float64) {
+	s := r.sound
+	for id := range moved {
+		switch {
+		case isGameControl(id):
+			s.mu.Lock()
+			r.gameSet(id)
+			s.mu.Unlock()
+		case strings.HasPrefix(id, "fvf-"):
+			s.mu.Lock()
+			s.wob.Set(id, float32(r.number(id)))
+			s.mu.Unlock()
+		}
 	}
 }
 

@@ -438,9 +438,11 @@ func (r *Rack) Fill(left, right []float32) {
 	}
 }
 
-// uses reports whether column src is heard or in the rack's signal.
+// uses reports whether column src is heard, in the rack's signal or sent to
+// modulation.
 func (s *sound) uses(src int) bool {
-	return s.pinned(src) || s.rack.gain[0][src] != 0 || s.rack.gain[1][src] != 0
+	return s.pinned(src) || s.rack.gain[0][src] != 0 || s.rack.gain[1][src] != 0 ||
+		s.mod.gain[0][src] != 0 || s.mod.gain[1][src] != 0
 }
 
 // grown is b at n samples, made bigger if it must be.

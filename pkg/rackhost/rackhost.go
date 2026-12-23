@@ -479,6 +479,7 @@ func (r *Rack) set(id, value string) error {
 	}
 	c.Value = v
 	r.mirrorIntegrator(id, v)
+	r.mirrorColorLock(id, v)
 	r.flatTurningNote(id, v)
 	for _, s := range r.soundSet(id) {
 		// A generator's OUT moves its pins, as a hand on the Mixer would, so
@@ -1357,7 +1358,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
-	draw1 := heard.draw
+	draw1 := func(f attractor.Figure, o attractor.DrawOptions) *image.RGBA { return heard.draw(look.beaded(f, o)) }
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
 		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.

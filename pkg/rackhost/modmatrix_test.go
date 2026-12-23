@@ -397,3 +397,40 @@ func TestARouteMovesAHeldFlow(t *testing.T) {
 		t.Errorf("the loop reaches %.4g in silence, %.4g with a tone, %.4g after it", quiet, loud, again)
 	}
 }
+
+// A game's knobs and Custom's constants are read by copies of their own, which
+// a route has to reach too.
+func TestARouteMovesAGameAndCustom(t *testing.T) {
+	for _, c := range []struct {
+		model, id string
+		read      func(r *Rack) float32
+	}{
+		{"pong", "pong-paddle", func(r *Rack) float32 { return r.sound.games.pong.PaddleH }},
+		{"custom", "custom-beta", func(r *Rack) float32 { v, _ := r.custom.Param("beta"); return v }},
+	} {
+		o, err := NewOffline(20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := o.SelectModel(c.model); err != nil {
+			t.Fatal(err)
+		}
+		before := c.read(o.r)
+		for _, kv := range [][2]string{{"gen-x-out", "4"}, {"gen-x-wave", "0"}, {"mix-ma-g1", "1"}} {
+			if err := o.Set(kv[0], kv[1]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := o.Route(c.id, "A~1,1,1,1,1,1,1,1~1"); err != nil {
+			t.Fatal(err)
+		}
+		for range 6 {
+			if _, _, _, err := o.Frame(96, 72, nil, nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if after := c.read(o.r); after <= before {
+			t.Errorf("%s: %v before the route and %v with it", c.id, before, after)
+		}
+	}
+}

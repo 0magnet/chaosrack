@@ -97,15 +97,16 @@ func (r *Rack) customSwitches() []modelSwitch {
 	}
 }
 
-// knobValue is a control's value as a number, if the rack has the control
+// knobValue is a control's value as a number, a route's or a grid cell's where
+// one moves it, if the rack has the control
 // and the control has one. Called with r.mu held.
 func (r *Rack) knobValue(id string) (float64, bool) {
 	i, ok := r.byID[id]
 	if !ok {
 		return 0, false
 	}
-	v, err := strconv.ParseFloat(r.ctls[i].Value, 64)
-	return v, err == nil
+	_, err := strconv.ParseFloat(r.ctls[i].Value, 64)
+	return r.number(id), err == nil
 }
 
 // seedCustomKnobs gives Custom's knobs the template's values. The page
