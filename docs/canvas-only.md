@@ -212,8 +212,8 @@ The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
 
 - The camera and Rutt-Etra's picture, and the microphone. The page hands
   in whatever audio it wants.
-- The model's shader passes: the Shader model and BEHIND's shader, SKIN,
-  and the XY beam's halo. A model that is a picture (the spectrogram, the
+- The model's shader passes: the Shader model, which says so in its place,
+  BEHIND's shader, SKIN and the XY beam's halo. A model that is a picture (the spectrogram, the
   recurrence plot, Terminal Animation) is drawn on the CPU and shown as that
   picture.
 - The chrome's windows: Info, the manual and the equation editor. Text

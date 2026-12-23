@@ -13,6 +13,7 @@ package canvasrack
 
 import (
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"slices"
@@ -223,6 +224,8 @@ func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 	switch {
 	case err != nil:
 		f = nil
+	case f.Shader != nil && len(f.Cells) == 0:
+		f, err = nil, errShaderLeftOut
 	case picturesIn(f):
 		// framegl draws no picture planes, so the CPU draws these models.
 		var m *rackpic.Image
@@ -235,6 +238,10 @@ func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 	r.sceneSet(f)
 	return nil, err
 }
+
+// errShaderLeftOut is what the pane says for the Shader model
+// (docs/canvas-only.md, "Left out").
+var errShaderLeftOut = errors.New("the Shader model is drawn on the main page, not on this one")
 
 // picturesIn reports whether f shows a picture on a plane: a terminal's
 // screen, the spectrogram, the recurrence plot.
