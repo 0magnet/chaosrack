@@ -76,6 +76,8 @@ What the rack can do, how it does it, and where the methods come from.
 - **Looper**: play, press LOOP, and it repeats while you play over it, in up
   to four layers. Each keeps its own sound, has its own Mixer column and can be
   drawn as a figure of its own ([how](modules/play.md#looper)).
+  [A waltz in four layers](https://chaosrack.magnetosphere.net/#takens&ar=1&vw=2&wp=12&p.gain=13&loop=AYCk6AMAEAR7a2V5cy1sdmw9OTAmc3luLXN0cj0wJnN5bi1mbT0xJnN5bi1uc2U9MC4xMiZzeW4tdG9uZT0xNCZzeW4tbmRlYz0wLjAzJnN5bi1hdGs9MC4wMDMmc3luLWRlYz0yLjUmc3luLWt0cms9MC43NSZzeW4tcmVsPTAuMzUYEDJMsyarFTk-syarFT0-syaqFUI-syarFT0-syarFTk-syaqFS9MsyarFTY-syarFTk-syaqFT4-syarFTk-syarFTY-syaqFStMsyarFTI-syarFTY-syaqFTs-syarFTY-syarFTI-syaqFS1MsyarFTQ-syarFTk-syaqFT0-syarFTs-syarFTk-syZOa2V5cy1sdmw9OTAmc3luLXN0cj0wJnN5bi13YXZlPTEmc3luLW5zZT0wJnN5bi1hdGs9MC4wOSZzeW4tc3VzPTEmc3luLXJlbD0wLjcHECZUvHeAgAEjVLx31io2MuZMqlUfVLx31io3MuZMqlUhVLx31io5PNWqAWNrZXlzLWx2bD05MCZzeW4tc3RyPTAmc3luLXdhdmU9MSZzeW4tbnNlPTAmc3luLWF0az0wLjAyNSZzeW4tc3VzPTEmc3luLXJlbD0wLjM1JnN5bi1zaGFwZT10cmlhbmdsZQoQTkiJUatVTD6zJtUqSkTeO4BASTiaE6sVSj6zJtUqR0iJUatVSj6zJtUqTEjeO4BASjiaE6sVSUCzJnprZXlzLWx2bD03MCZzeW4tc3RyPTAmc3luLWZtPTEmc3luLW5zZT0wLjEyJnN5bi10b25lPTE0JnN5bi1uZGVjPTAuMDMmc3luLWF0az0wLjAwMyZzeW4tZGVjPTIuNSZzeW4ta3Ryaz0wLjc1JnN5bi1yZWw9MC45DJBAWjqJEdYKXTKJEdUKYTiRItVqVTiJEdYKWjCJEdUKXTaRItVqVjiJEdYKWjCJEdUKWzaRItVqWDiJEdYKXTCJEdUKXzaRIg)
+  opens with the loop stopped, and LOOP plays it.
 - **Generators**: four, sine to noise plus test signals (pink noise, log
   sweep, polarity pulse, …), 0.107 Hz – 28 160 Hz on an octave-a-turn encoder.
   Below ~20 Hz they are modulators.
