@@ -132,6 +132,9 @@ func (s *sound) tapSample(v *[nSources]float64, ky [2]float64, cl, cr float32) (
 	case "mod":
 		return float32(s.mod.side(v, cl, cr, 0)), float32(s.mod.side(v, cl, cr, 1))
 	case "capture":
+		if own := s.rack.own; own != nil {
+			return cl + own.sides[0], cr + own.sides[1]
+		}
 		return cl, cr
 	case "keys":
 		return float32(ky[0]), float32(ky[1])

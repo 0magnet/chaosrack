@@ -434,11 +434,13 @@ func (au *audioModes) tune(u string) {
 		if mixCarriesCapture() {
 			au.ensureCapture()
 		}
+		mixOutSync()
 		return
 	}
 	ctx := acquireAudioCtx("stream")
 	mixEnsure(ctx)
 	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk})
+	mixOutSync()
 }
 
 // pageTap is what the page plays, read off the Mixer's speakers, or nil

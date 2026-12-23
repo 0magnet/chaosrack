@@ -267,8 +267,8 @@ func TestTheReturnFollowsTheCapturesRate(t *testing.T) {
 	if n := b.DrainStereo(l, r); n != 100 {
 		t.Fatalf("drained %d, want the capture's 100", n)
 	}
-	if ret.n != 800 {
-		t.Errorf("the return gave %d samples for 100 at half its rate, want 200", 1000-ret.n)
+	if kept := len(b.back.l); kept != 400 {
+		t.Errorf("of 1000 samples of the return, 100 at half its rate left %d, want 400", kept)
 	}
 	if l[50] != 0.25 {
 		t.Errorf("the return reads %.3f in the mix, want 0.25", l[50])

@@ -320,6 +320,7 @@ func mixReset() {
 var mixOut struct {
 	ctx   js.Value
 	in    []js.Value
+	sides []js.Value // what each input's pins hear: itself, or the Keys' splitter
 	send  [mixRows][]js.Value
 	spk   js.Value
 	ret   js.Value // the rack's return: RACK L and R
@@ -327,6 +328,16 @@ var mixOut struct {
 	tap   audiosrc.Source
 	mtap  audiosrc.Source
 	users int
+}
+
+// mixChannels is how many signals source s is: a stereo instrument is summed
+// into its column, but for the Keys, which are left and right, each side going
+// to the rows of its own.
+func mixChannels(s int) int {
+	if mixSources[s].key == "ky" {
+		return 2
+	}
+	return 1
 }
 
 // mixAcquire is the shared context with the Mixer built on it, for a source
@@ -381,7 +392,7 @@ func mixBuild(ctx js.Value) {
 	mixOut.spk.Call("connect", ctx.Get("destination"))
 	mixOut.ret = ctx.Call("createChannelMerger", 2)
 	mixOut.mret = ctx.Call("createChannelMerger", 2)
-	mixOut.in = make([]js.Value, len(mixSources))
+	mixOut.in, mixOut.sides = make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources))
 	for r := range mixOut.send {
 		mixOut.send[r] = make([]js.Value, len(mixSources))
 	}
@@ -390,13 +401,7 @@ func mixBuild(ctx js.Value) {
 			continue // the capture: Go has it, and the speakers never do
 		}
 		in := ctx.Call("createGain")
-		// One signal a column, but the Keys: a stereo instrument is summed into
-		// it, and its pins put it where it goes. The Keys are left and right, and
-		// each side goes to the rows of its own.
-		ch := 1
-		if src.key == "ky" {
-			ch = 2
-		}
+		ch := mixChannels(s)
 		in.Set("channelCount", ch)
 		in.Set("channelCountMode", "explicit")
 		mixOut.in[s] = in
@@ -405,6 +410,7 @@ func mixBuild(ctx js.Value) {
 			from = ctx.Call("createChannelSplitter", 2)
 			in.Call("connect", from)
 		}
+		mixOut.sides[s] = from
 		for r := range mixRows {
 			if !mixAllowed(r, s) || (mixRackRow(r) && src.in >= 0) {
 				continue // the bus mixes Go's own sources for the rack
@@ -448,6 +454,7 @@ func mixOutSync() {
 		mixOut.mtap = audiosrc.NewTap(mixOut.ctx, mixOut.mret)
 		aud.rackBus().ModReturn = func() audiosrc.Source { return mixOut.mtap }
 	}
+	mixWholeSync()
 }
 
 // ── the module ───────────────────────────────────────────────────────────

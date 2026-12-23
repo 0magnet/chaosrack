@@ -52,6 +52,7 @@ func NewStream(url string, opts MicOptions) Source {
 	m.src.Call("connect", m.audioCtx.Get("destination"))
 	if opts.Also.Truthy() {
 		media := m.src
+		m.mediaNode = media
 		m.src = m.audioCtx.Call("createGain")
 		media.Call("connect", m.src)
 		opts.Also.Call("connect", m.src)
@@ -64,6 +65,15 @@ func NewStream(url string, opts MicOptions) Source {
 	m.capture()
 	m.play()
 	return m
+}
+
+// StreamNode is what plays the stream s captures along with another node
+// (MicOptions.Also), or undefined.
+func StreamNode(s Source) js.Value {
+	if m, ok := s.(*micSource); ok && !m.closed {
+		return m.mediaNode
+	}
+	return js.Undefined()
 }
 
 // play starts the stream, or, refused without a click, on the first one.

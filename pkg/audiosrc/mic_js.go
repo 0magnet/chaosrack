@@ -92,9 +92,10 @@ type micSource struct {
 	unpatch  func()      // lets go of the nodes feeding src, nil when none do
 	reader   *nodeReader // of src, once capturing
 
-	// media is the <audio> element NewStream plays, and its callbacks, kept
+	// media is the <audio> element NewStream plays, mediaNode it in the graph
+	// when another node is captured with it, and its callbacks, kept
 	// for the life of the page as the mic's promise callbacks are.
-	media                         js.Value
+	media, mediaNode              js.Value
 	onMedia, onGesture, onRefused js.Func
 
 	ringL *ring

@@ -40,6 +40,7 @@ func mixSpreadBuild(ctx js.Value) {
 			dst = mixOut.mret
 		}
 		send.Call("connect", dst, 0, row%2)
+		mixWholeSpread(c, send)
 		mixSpread.bus[c], mixSpread.send[c] = bus, send
 	}
 	mixOutSync()

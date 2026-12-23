@@ -60,6 +60,31 @@ type rackBus struct {
 	// keys is the Keys, left and right: a side each, or while SPREAD is on
 	// the voices it deals to this bus (keyspread.go).
 	keys [2]float64
+	// own is what the speakers play now, where the capture is the rack's own
+	// speakers and not the machine's sound, and nil otherwise.
+	own *speakersOwn
+}
+
+// speakersOwn is one sample of what the speakers play: each column's gain on
+// them, the Keys left and right, and the two sides.
+type speakersOwn struct {
+	spk   *[2][nSources]float64
+	keys  [2]float64
+	sides [2]float32
+}
+
+// next takes the speakers' next sample, the Keys' ky and the two sides, and
+// gives the capture to mix beside it: none in loopback, where it is the
+// speakers as they were, for Listen.
+func (o *speakersOwn) next(ky [2]float64, left, right, capL, capR float32, loopback bool) (l, r float32) {
+	if o == nil {
+		return capL, capR
+	}
+	o.keys, o.sides = ky, [2]float32{left, right}
+	if loopback {
+		return 0, 0
+	}
+	return capL, capR
 }
 
 // on reports whether anything is in the mix.
@@ -87,6 +112,10 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 		b.capRing = [2][]float32{make([]float32, busRing), make([]float32, busRing)}
 	}
 	b.capRing[0][b.at], b.capRing[1][b.at] = cl, cr
+	if b.own != nil {
+		b.capRing[0][b.at] += b.own.sides[0]
+		b.capRing[1][b.at] += b.own.sides[1]
+	}
 	for side := range b.ring {
 		b.ring[side][b.at] = float32(b.side(v, cl, cr, side))
 	}
@@ -95,11 +124,21 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 	b.made++
 }
 
-// side is one side of the mix of v and the capture's cl and cr.
+// side is one side of the mix of v and the capture's cl and cr. A column with
+// a pin of its own here is not taken off the speakers too, which would be the
+// same sound twice.
 func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
 	x := b.cap[side][0]*float64(cl) + b.cap[side][1]*float64(cr)
 	for i, g := range b.gain[side] {
 		switch {
+		case g == 0 && b.own != nil:
+			for c, at := range b.cap[side] {
+				y := v[i]
+				if i == srcKY {
+					y = b.own.keys[c]
+				}
+				x += at * b.own.spk[c][i] * y
+			}
 		case g == 0:
 		case i == srcKY:
 			x += g * b.keys[side]

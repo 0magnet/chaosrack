@@ -147,8 +147,8 @@ func (b *Bus) captureStalled() bool {
 // nor the return is in the mix and delivering, so what it makes is made on
 // PaceTo's clock, its newest sample the one the frame shows.
 func (b *Bus) OwnClock() bool {
-	if b.captureOn() {
-		return ready(b.Capture) == nil || b.captureStalled()
+	if b.captureOn() && ready(b.Capture) != nil {
+		return b.captureStalled()
 	}
 	return !b.ReturnOn || ready(b.Return) == nil
 }

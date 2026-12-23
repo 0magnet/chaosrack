@@ -448,16 +448,22 @@ func grown(b []float32, n int) []float32 {
 	return b[:n]
 }
 
+// modelUsed reports whether anything hears Model Out.
+func (s *sound) modelUsed() bool {
+	on := strings.HasPrefix(s.observed.tap, "model-") && s.observed.tapping()
+	for c := range 3 {
+		on = on || s.uses(srcModel+c)
+	}
+	return on
+}
+
 // render makes the next len(left) samples of every source: the speakers'
 // mix into left and right, and the rack's signal into its ring. Called with
 // the sound's lock held.
 func (s *sound) render(left, right []float32) {
 	n := len(left)
 	tapping := s.observed.tapping()
-	modelOn := strings.HasPrefix(s.observed.tap, "model-") && tapping
-	for c := range 3 {
-		modelOn = modelOn || s.uses(srcModel+c)
-	}
+	modelOn := s.modelUsed()
 	if modelOn {
 		s.model.render(&s.mo, n)
 	}
@@ -513,6 +519,11 @@ func (s *sound) render(left, right []float32) {
 	kyPin := (s.spk[0][srcKY] + s.spk[1][srcKY]) / 2
 	drPin := (s.spk[0][srcDR] + s.spk[1][srcDR]) / 2
 	k := 1 - math.Exp(-1/(levelGlide*sampleRate))
+	var own *speakersOwn
+	if s.speakersHeard || s.capt.loopback {
+		own = &speakersOwn{spk: &s.spk}
+	}
+	s.rack.own, s.mod.own = own, own
 	for j := range n {
 		var v [nSources]float64
 		s.fg.Next(&s.vals)
@@ -556,22 +567,18 @@ func (s *sound) render(left, right []float32) {
 			rt += xr * s.spk[1][i]
 		}
 		left[j], right[j] = float32(l), float32(rt)
-		if s.speakersHeard {
-			// The capture carries the speakers too (Offline.CaptureSpeakersSet).
-			s.capL[j] += left[j]
-			s.capR[j] += right[j]
-		}
+		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {
-				s.tapL[j], s.tapR[j] = s.tapSample(&v, ky, s.capL[j], s.capR[j])
+				s.tapL[j], s.tapR[j] = s.tapSample(&v, ky, cl, cr)
 			}
 		}
 		if busOn {
-			s.rack.push(&v, s.capL[j], s.capR[j])
+			s.rack.push(&v, cl, cr)
 		}
 		if modOn {
-			s.mod.push(&v, s.capL[j], s.capR[j])
+			s.mod.push(&v, cl, cr)
 		}
 	}
 	if s.capt.loopback {

@@ -45,6 +45,16 @@ type Bus struct {
 	ModMix      [2][InCount]float32
 	ModReturn   func() Source
 	ModReturnOn bool
+
+	// Whole is the return with what the speakers play in it as the capture's
+	// pins have it, each source once, and WholeOn whether some source would
+	// otherwise be in the mix twice (rackSources). ModWhole and ModWholeOn
+	// are the sends'.
+	Whole      func() Source
+	WholeOn    bool
+	ModWhole   func() Source
+	ModWholeOn bool
+
 	// SendsKept has every drain make the sends' samples too (Sends).
 	SendsKept bool
 
@@ -57,6 +67,11 @@ type Bus struct {
 	winL, winR []float32
 	modA, modB []float32
 	mrtL, mrtR []float32
+	// back and whole are the returns on their way in, and wholeMix and
+	// modWholeMix the mixes with the capture left to Whole.
+	back, whole           busReturn
+	wholeFed              bool // Whole was the drain before's
+	wholeMix, modWholeMix mixGains
 
 	// pace and hist keep the displays on the audio clock (buspace_js.go),
 	// and genRaw is each generator as made, before the solo.
@@ -137,9 +152,9 @@ func uses(mix *mixGains, in In) bool { return mix[0][in] != 0 || mix[1][in] != 0
 // generators and the model move on n samples when advance is set and only
 // if the mix has them in it: nothing else listens to that clock. It reports
 // whether the generators were made.
-func (b *Bus) render(l, r []float32, n int, advance bool) bool {
+func (b *Bus) render(l, r []float32, n int, mix *mixGains, advance bool) bool {
 	gens := b.prepare(b.preparedMix(), n, advance)
-	b.mixInto(l, r, n, &b.Mix, b.retL, b.retR, b.ReturnOn)
+	b.mixInto(l, r, n, mix, b.retL, b.retR, b.ReturnOn || mix == &b.wholeMix)
 	return gens
 }
 
@@ -256,27 +271,16 @@ func (b *Bus) returnRate(ret Source) float64 {
 	return 1
 }
 
-// fillReturn puts n samples of the return in b.retL and b.retR, drained when
-// drain is set and the latest window otherwise, resampled to the bus's rate.
-func (b *Bus) fillReturn(ret Source, n int, drain bool) {
-	b.fillFrom(ret, n, drain, &b.retL, &b.retR)
-}
-
-// fillFrom puts n samples of ret, a return, in *dl and *dr, as fillReturn
-// does the rack's.
-func (b *Bus) fillFrom(ret Source, n int, drain bool, dl, dr *[]float32) {
+// fillLatest puts the latest n samples of ret, a return, in *dl and *dr,
+// resampled to the bus's rate.
+func (b *Bus) fillLatest(ret Source, n int, dl, dr *[]float32) {
 	*dl, *dr = grow(*dl, n), grow(*dr, n)
 	rate := b.returnRate(ret)
 	m := max(1, int(float64(n)*rate+0.5))
 	b.tmpL, b.tmpR = grow(b.tmpL, m), grow(b.tmpR, m)
-	got := m
-	if drain {
-		got = ret.DrainStereo(b.tmpL, b.tmpR)
-	} else {
-		ret.TimeDomainStereo(b.tmpL, b.tmpR)
-	}
-	resample(*dl, b.tmpL[:got], m)
-	resample(*dr, b.tmpR[:got], m)
+	ret.TimeDomainStereo(b.tmpL, b.tmpR)
+	resample(*dl, b.tmpL, m)
+	resample(*dr, b.tmpR, m)
 }
 
 // resample stretches src, which should have been want samples long, over
@@ -320,14 +324,18 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	n := len(l)
 	b.capL, b.capR = grow(b.capL, n), grow(b.capR, n)
 	capOn := b.captureOn()
-	var ret Source
-	if b.ReturnOn {
-		ret = ready(b.Return)
-	}
-	own := true
-	switch s := ready(b.Capture); {
+	own, clocked := true, false
+	s := ready(b.Capture)
+	ret, mix := b.rackSources(nil)
+	switch {
 	case capOn && s != nil:
 		n = s.DrainStereo(b.capL, b.capR)
+		ret, mix = b.rackSources(s)
+		if clocked = b.wholeClock(ret, mix); clocked {
+			b.retL, b.retR = grow(b.retL, len(l)), grow(b.retR, len(l))
+			n = ret.DrainStereo(b.retL, b.retR)
+			b.retL, b.retR = b.retL[:n], b.retR[:n]
+		}
 		if own = n == 0 && b.captureStalled(); own {
 			n = b.paced(len(l))
 		} else if n > 0 {
@@ -338,17 +346,15 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 			clear(b.capL)
 			clear(b.capR)
 		}
-	case capOn:
-		n = b.paced(n)
-		clear(b.capL)
-		clear(b.capR)
 	case ret != nil:
 		// The return is the clock: the generators make as many samples
-		// as it delivered.
+		// as it delivered. A capture that is not ready is silent.
+		clear(b.capL)
+		clear(b.capR)
 		b.retL, b.retR = grow(b.retL, n), grow(b.retR, n)
 		n = ret.DrainStereo(b.retL, b.retR)
 		b.retL, b.retR = b.retL[:n], b.retR[:n]
-		gens := b.render(l, r, n, true)
+		gens := b.render(l, r, n, mix, true)
 		b.pacedMade(n, false)
 		b.keep(l, r, n, gens)
 		b.sendsMake(n)
@@ -356,15 +362,23 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		return n
 	default:
 		n = b.paced(n)
+		clear(b.capL)
+		clear(b.capR)
 	}
-	if ret != nil {
-		b.fillReturn(ret, n, true)
+	if clocked && !own {
+		b.capL, b.capR = grow(b.capL, n), grow(b.capR, n) // not in this mix
+	} else if ret != nil {
+		q := &b.back
+		if mix == &b.wholeMix {
+			q = &b.whole
+		}
+		q.take(ret, n, b.SampleRate(), &b.retL, &b.retR, &b.tmpL, &b.tmpR)
 	} else {
 		b.retL, b.retR = grow(b.retL, n), grow(b.retR, n)
 		clear(b.retL)
 		clear(b.retR)
 	}
-	gens := b.render(l, r, n, true)
+	gens := b.render(l, r, n, mix, true)
 	b.pacedMade(n, own)
 	b.keep(l, r, n, gens)
 	b.sendsMake(n)
@@ -386,20 +400,22 @@ func (b *Bus) window(l, r []float32, n int) {
 		return
 	}
 	b.capL, b.capR = grow(b.capL, n), grow(b.capR, n)
-	if s := ready(b.Capture); s != nil && b.captureOn() {
+	s := ready(b.Capture)
+	if s != nil && b.captureOn() {
 		s.TimeDomainStereo(b.capL, b.capR)
 	} else {
 		clear(b.capL)
 		clear(b.capR)
 	}
-	if ret := ready(b.Return); ret != nil && b.ReturnOn {
-		b.fillReturn(ret, n, false)
+	ret, mix := b.rackSources(s)
+	if ret != nil {
+		b.fillLatest(ret, n, &b.retL, &b.retR)
 	} else {
 		b.retL, b.retR = grow(b.retL, n), grow(b.retR, n)
 		clear(b.retL)
 		clear(b.retR)
 	}
-	b.render(l, r, n, false)
+	b.render(l, r, n, mix, false)
 }
 
 // Drain is the mix as mono, since the last call.
@@ -458,7 +474,7 @@ func (b *Bus) Window(n int) BusWindow {
 func (b *Bus) SampleRate() int {
 	if s := ready(b.Capture); s != nil && b.captureOn() && s.SampleRate() > 0 {
 		b.Gen.sr = s.SampleRate()
-	} else if s := ready(b.Return); s != nil && b.ReturnOn && !b.captureOn() && s.SampleRate() > 0 {
+	} else if s := ready(b.Return); s != nil && b.ReturnOn && s.SampleRate() > 0 {
 		b.Gen.sr = s.SampleRate()
 	} else if b.Gen.sr <= 0 {
 		b.Gen.sr = 48000
@@ -522,19 +538,19 @@ func (b *Bus) SweepPosition() float64 { return b.Gen.SweepPosition(b.Feeds) }
 func (b *Bus) ModWindow(n int) (a, c []float32) {
 	b.modA, b.modB = grow(b.modA, n), grow(b.modB, n)
 	b.capL, b.capR = grow(b.capL, n), grow(b.capR, n)
-	if s := ready(b.Capture); s != nil && (uses(&b.ModMix, InCaptureL) || uses(&b.ModMix, InCaptureR)) {
+	s := ready(b.Capture)
+	ret, mix := b.sendSources(s)
+	if s != nil && (uses(mix, InCaptureL) || uses(mix, InCaptureR)) {
 		s.TimeDomainStereo(b.capL, b.capR)
 	} else {
 		clear(b.capL)
 		clear(b.capR)
 	}
-	retOn := false
-	if ret := ready(b.ModReturn); ret != nil && b.ModReturnOn {
-		b.fillFrom(ret, n, false, &b.mrtL, &b.mrtR)
-		retOn = true
+	if ret != nil {
+		b.fillLatest(ret, n, &b.mrtL, &b.mrtR)
 	}
 	b.prepare(&b.ModMix, n, false)
-	b.mixInto(b.modA, b.modB, n, &b.ModMix, b.mrtL, b.mrtR, retOn)
+	b.mixInto(b.modA, b.modB, n, mix, b.mrtL, b.mrtR, ret != nil)
 	return b.modA, b.modB
 }
 

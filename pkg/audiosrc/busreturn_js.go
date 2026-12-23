@@ -1,0 +1,125 @@
+//go:build js && wasm && !canvasonly
+
+package audiosrc
+
+// Returns are what the Web Audio sources send back to the bus. Each is read by
+// a reader of its own, so in any one drain it may have a few render quanta more
+// or less than the capture, whose count the bus goes by.
+
+// busReturn is a return on its way into the mix: what it has delivered and
+// the mix has not used, at the bus's rate.
+type busReturn struct {
+	from Source
+	rate rateStep
+	l, r []float32
+}
+
+const (
+	// busReturnSlack is how many samples may wait: one frame's jitter. What
+	// piled up while nothing took it would delay all that follows.
+	busReturnSlack = 2048
+	// busReturnCushion is how many are held back once it has run short, so
+	// that it runs short once and not at every late quantum.
+	busReturnCushion = 256
+)
+
+// take puts the next n samples of ret, at rate samples a second, in dl and dr.
+// What it is short of is silence at the start, so the newest sample stays last.
+func (q *busReturn) take(ret Source, n, rate int, dl, dr, tl, tr *[]float32) {
+	if q.from != ret {
+		*q = busReturn{from: ret, l: q.l[:0], r: q.r[:0]}
+	}
+	*tl, *tr = grow(*tl, busReturnSlack), grow(*tr, busReturnSlack)
+	for len(q.l) < 1<<17 {
+		got := ret.DrainStereo(*tl, *tr)
+		q.l, q.r = q.rate.step(q.l, q.r, (*tl)[:got], (*tr)[:got], ret.SampleRate(), rate)
+		if got < len(*tl) {
+			break
+		}
+	}
+	if over := len(q.l) - n; over > busReturnSlack {
+		q.drop(over - busReturnCushion)
+	}
+	*dl, *dr = grow(*dl, n), grow(*dr, n)
+	have := min(len(q.l), n)
+	if len(q.l) < n {
+		have = max(have-busReturnCushion, 0)
+	}
+	pad := n - have
+	clear((*dl)[:pad])
+	clear((*dr)[:pad])
+	copy((*dl)[pad:], q.l[:have])
+	copy((*dr)[pad:], q.r[:have])
+	q.drop(have)
+}
+
+// drop lets go of the oldest n.
+func (q *busReturn) drop(n int) {
+	q.l = q.l[:copy(q.l, q.l[n:])]
+	q.r = q.r[:copy(q.r, q.r[n:])]
+}
+
+// hearsPage reports whether s, a capture, is now what the page's own speakers
+// play.
+func hearsPage(s Source) bool {
+	h, ok := s.(interface{ HearsPage() bool })
+	return ok && h.HearsPage()
+}
+
+// HearsPage reports whether m taps the page's speakers.
+func (m *micSource) HearsPage() bool { return m.unpatch != nil }
+
+// HearsPage reports whether the page's speakers are read rather than the feed.
+func (d *direct) HearsPage() bool { return d.choice.direct }
+
+// rackSources is the return and the gains the rack's signal is mixed from
+// with s, the capture, delivering or nil. A source pinned to the rack that the
+// capture hears on the speakers as well would be in the mix twice, the one a
+// few milliseconds after the other, which cancels some notes and doubles
+// others. While the capture is the page's own speakers there is a return that
+// has every source of theirs once (Whole), and that is read instead of both.
+func (b *Bus) rackSources(s Source) (ret Source, mix *mixGains) {
+	if s != nil && b.WholeOn && b.captureOn() && hearsPage(s) {
+		if w := ready(b.Whole); w != nil {
+			b.wholeMix = captureLeftOut(&b.Mix)
+			return w, &b.wholeMix
+		}
+	}
+	if b.ReturnOn {
+		ret = ready(b.Return)
+	}
+	return ret, &b.Mix
+}
+
+// wholeClock reports whether ret, of rackSources, is Whole and so to be the
+// clock itself: with the capture not in the mix there is nothing to match, and
+// read as it comes it is never short of samples nor left with some over. The
+// first drain of it matches the capture, which leaves out what had piled up.
+func (b *Bus) wholeClock(ret Source, mix *mixGains) bool {
+	whole := mix == &b.wholeMix
+	was := b.wholeFed
+	b.wholeFed = whole
+	return whole && was && ret.SampleRate() == b.SampleRate()
+}
+
+// sendSources is rackSources for the sends to modulation.
+func (b *Bus) sendSources(s Source) (ret Source, mix *mixGains) {
+	if s != nil && b.ModWholeOn && hearsPage(s) {
+		if w := ready(b.ModWhole); w != nil {
+			b.modWholeMix = captureLeftOut(&b.ModMix)
+			return w, &b.modWholeMix
+		}
+	}
+	if b.ModReturnOn {
+		ret = ready(b.ModReturn)
+	}
+	return ret, &b.ModMix
+}
+
+func captureLeftOut(mix *mixGains) mixGains {
+	m := *mix
+	for side := range m {
+		m[side][InCaptureL], m[side][InCaptureR] = 0, 0
+	}
+	return m
+}

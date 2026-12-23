@@ -66,6 +66,8 @@ A dashed pin is one that cannot be made.
 - <!-- key: mix-row=ma --> MOD A — a send to the Mod matrix's A column and nothing else: a source here turns knobs without being heard and without the meters seeing it
 - <!-- key: mix-row=mb --> MOD B — the Mod matrix's B column, as MOD A is its A
 
+A source pinned to RACK or MOD that CAP hears on the speakers as well is taken once, at its own pin's gain, while CAP is the rack's own speakers.
+
 ### A pin
 
 `{src}` and `{row}` are the column and the row it joins; `{gain}` is its gain.
