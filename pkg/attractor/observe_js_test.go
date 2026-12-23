@@ -31,10 +31,10 @@ return {FakeWorkletNode, FakeWorkletContext, made};
 func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	fakes := js.Global().Get("Function").New(fakeAudioJS).Invoke()
 	worklet := js.Global().Get("Function").New(fakeWorkletJS).Invoke()
-	oldCtx, oldMixCtx, oldSpk, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users
+	oldCtx, oldMixCtx, oldOut, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users
 	oldNode := js.Global().Get("AudioWorkletNode")
 	defer func() {
-		sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users = oldCtx, oldMixCtx, oldSpk, oldUsers
+		sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users = oldCtx, oldMixCtx, oldOut, oldUsers
 		js.Global().Set("AudioWorkletNode", oldNode)
 		delete(audioCtxUsers, "mixer")
 	}()
@@ -54,8 +54,13 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	if at, err := (inPageRack{}).ObserveClock(); err != nil || at != 12.5 {
 		t.Errorf("the clock reads %g", at)
 	}
-	time.Sleep(20 * time.Millisecond) // the module's promise
 	made := worklet.Get("made")
+	for range 100 { // the module's promise, late on a busy machine
+		if made.Length() > 0 {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
 	if made.Length() != 1 || mixOut.spk.Get("out").Length() != 1 || !mixOut.spk.Get("out").Index(0).Equal(made.Index(0)) {
 		t.Fatal("the speaker pair does not feed a worklet")
 	}
@@ -93,5 +98,33 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	}
 	if _, err := (inPageRack{}).ObserveStop(); err == nil {
 		t.Error("a second stop did not say no observation runs")
+	}
+}
+
+// Chrome's currentFrame now and then stays at the block before and then jumps
+// over the one it should have said. The worklet counts on, so the recording
+// has no hole there, and one where a block really is missing.
+func TestAnObservationCountsItsBlocks(t *testing.T) {
+	js.Global().Delete("__chaosObserve")
+	defer js.Global().Delete("__chaosObserve")
+	run := js.Global().Get("Function").New("script", `
+let text = "", made = null, frames = [];
+const RealBlob = globalThis.Blob;
+globalThis.Blob = class { constructor(parts) { text = parts.join(""); } };
+const make = URL.createObjectURL; URL.createObjectURL = () => "blob:";
+try {
+  (0, eval)(script);
+  globalThis.__chaosObserve.start({ audioWorklet: { addModule: () => Promise.resolve() }, sampleRate: 48000 }, null);
+  globalThis.__chaosObserve.on = false;
+} finally { globalThis.Blob = RealBlob; URL.createObjectURL = make; }
+class AudioWorkletProcessor { constructor() { this.port = { postMessage: (m) => frames.push(m.f) }; } }
+const clock = { now: 0 };
+new Function("AudioWorkletProcessor", "registerProcessor", "clock",
+  text.replace(/currentFrame/g, "clock.now"))(AudioWorkletProcessor, (_, c) => { made = c; }, clock);
+const p = new made();
+for (const f of [1280, 1408, 1408, 1664, 1792, 2048]) { clock.now = f; p.process([[new Float32Array(128)], [], []]); }
+return frames.join(" ");`)
+	if got, want := run.Invoke(observeScript).String(), "1280 1408 1536 1664 1792 2048"; got != want {
+		t.Errorf("the blocks are at %s, want %s", got, want)
 	}
 }

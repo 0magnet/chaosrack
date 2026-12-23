@@ -38,20 +38,24 @@ const observeLead = 0.2
 // and the Keys and the Drums when given, into a worklet that posts each
 // block with its frame; stop takes them out; assemble lays the blocks on
 // one line of 16-bit stereo from the first block's frame, each source on
-// its own line of 16-bit mono, silence where a block is missing. snap takes
+// its own line of 16-bit mono, silence where a block is missing. A block's
+// frame is counted, not only read: Chrome now and then says the frame of the
+// block before again, and jumps over the one it should have said, and the
+// sound would have a hole there with no block missing. snap takes
 // a frame on the GPU and snapsRead reads them back. stall is a test hook
 // that blocks the page's thread.
 const observeScript = `(function () {
 if (globalThis.__chaosObserve) return;
 const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
-  "constructor() { super(); this.on = true; this.port.onmessage = () => { this.on = false; }; }" +
+  "constructor() { super(); this.on = true; this.due = 0; this.port.onmessage = () => { this.on = false; }; }" +
   "process(inputs) { if (!this.on) return false; const inp = inputs[0];" +
   "const n = inp && inp.length ? inp[0].length : 128;" +
   "const l = inp && inp.length ? inp[0].slice() : new Float32Array(n);" +
   "const r = inp && inp.length > 1 ? inp[1].slice() : l;" +
   "const k = inputs[1] && inputs[1].length ? inputs[1][0].slice() : null;" +
   "const d = inputs[2] && inputs[2].length ? inputs[2][0].slice() : null;" +
-  "this.port.postMessage({f: currentFrame, l: l, r: r, k: k, d: d}); return true; } }" +
+  "const f = Math.max(currentFrame, this.due); this.due = f + n;" +
+  "this.port.postMessage({f: f, l: l, r: r, k: k, d: d}); return true; } }" +
   "registerProcessor('chaosrack-observe', ChaosrackObserve);";
 const O = { chunks: [], node: null, src: null, taps: [], ctx: null, loaded: null, err: "", snaps: [], snapAges: [] };
 O.start = function (ctx, node, keys, drums) {
