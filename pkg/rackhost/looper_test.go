@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/looper"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
 const loopBlock = 512 // the native rack's buffer, 10.67 ms
@@ -277,5 +278,46 @@ func TestLooperLinkLoadsStopped(t *testing.T) {
 	}
 	if st := fresh.loop.loop.State(); st != looper.Playing {
 		t.Errorf("the same link again leaves the loop %v", st)
+	}
+}
+
+// Overlaid, every layer's figure is drawn, in the layer's color, over the one
+// before it.
+func TestLooperLayersAreDrawnOverOneAnother(t *testing.T) {
+	o, err := NewOffline(30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := o.r.sound
+	for i, midi := range []int{48, 67} {
+		s.loop.loop.Press(s.player.now())
+		loopHit(s, midi, 1)
+		s.loop.loop.Press(s.player.now())
+		if s.loop.loop.Layers() != i+1 {
+			t.Fatalf("%d layers", s.loop.loop.Layers())
+		}
+	}
+	ids, _ := attractor.GridSweepTargets("takens", false)
+	set(t, o.r, "mode-select", "takens")
+	set(t, o.r, "grid-ovl", "1")
+	set(t, o.r, "view-n", "2")
+	set(t, o.r, "sweep-p", strconv.Itoa(slices.Index(ids, attractor.SweepLoop)))
+	var img *rackpic.Image
+	for range 20 {
+		if img, _, _, err = o.Frame(320, 180, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	green, orange := 0, 0
+	for i := 0; i < len(img.Px); i += 3 {
+		switch r, b := img.Px[i], img.Px[i+2]; {
+		case r > 100 && b < 80:
+			orange++
+		case r < 60 && b > 40 && img.Px[i+1] > 100:
+			green++
+		}
+	}
+	if green < 20 || orange < 20 {
+		t.Errorf("%d pixels in the first layer's color and %d in the second's", green, orange)
 	}
 }

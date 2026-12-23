@@ -807,13 +807,11 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	// overlaid, those are the one trace where it already is.
 	replay := g.link && attractor.IsAttractorMode(key) && starts == nil
 	cell := func(i, cw, ch int, rec *sceneframe.Cell) *image.RGBA {
-		if replay && g.overlay && i > 0 {
-			return nil
-		}
 		p := plans[i]
-		if p.empty {
+		if p.empty || replay && g.overlay && i > 0 && p.fig == nil {
 			return nil
 		}
+
 		co := o
 		co.Width, co.Height, co.Gradient = cw, ch, p.gradient
 		if rec != nil {

@@ -5,7 +5,7 @@
 // sound in its own color, first side by side and at the end over one another.
 //
 //	GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o rounds.wasm .
-//	chaosrack render --scene rounds.wasm --duration 66 -o rounds.mp4
+//	chaosrack render --scene rounds.wasm --duration 68 -o rounds.mp4
 //
 // It is not a loop, so a render gives its length.
 package main
@@ -22,7 +22,7 @@ const (
 	beat = 2.0 / 3   // seconds, 90 beats a minute
 	long = 12 * beat // the loop, four bars of three
 	rest = long / 2  // what a layer plays by itself before the next begins
-	last = 4*long + 3*rest
+	last = 4 * (long + rest)
 	stop = last + 2*long
 )
 
@@ -39,17 +39,17 @@ type part struct {
 }
 
 var parts = []part{
-	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 60}, notes: chords()},
-	{sound: map[string]any{"syn-preset": "sine", "keys-lvl": 60, "syn-atk": 90, "syn-rel": 700}, notes: []note{
+	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 90}, notes: chords()},
+	{sound: map[string]any{"syn-preset": "sine", "keys-lvl": 90, "syn-atk": 0.09, "syn-rel": 0.7}, notes: []note{
 		{0, 2.8, 38, 84}, {3, 2.8, 35, 84}, {6, 2.8, 31, 84}, {9, 2.8, 33, 84},
 		// Held over the loop's end, from the last bar into the first.
 		{10, 4, 57, 60}, {4, 1.8, 54, 50}, {7, 1.8, 55, 50},
 	}},
-	{sound: map[string]any{"syn-preset": "tri", "keys-lvl": 60, "syn-atk": 25, "syn-rel": 350}, notes: []note{
+	{sound: map[string]any{"syn-preset": "tri", "keys-lvl": 90, "syn-atk": 0.025, "syn-rel": 0.35}, notes: []note{
 		{0, 1.9, 78, 72}, {2, 0.9, 76, 62}, {3, 1.4, 74, 68}, {4.5, 0.45, 73, 56}, {5, 0.9, 74, 62},
 		{6, 1.9, 71, 72}, {8, 0.9, 74, 62}, {9, 1.4, 76, 72}, {10.5, 0.45, 74, 56}, {11, 0.9, 73, 64},
 	}},
-	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 45, "syn-rel": 900}, notes: []note{
+	{sound: map[string]any{"syn-preset": "epiano", "keys-lvl": 70, "syn-rel": 0.9}, notes: []note{
 		{1.5, 0.4, 90, 58}, {1.75, 0.4, 93, 50}, {2, 0.8, 97, 56},
 		{4.5, 0.4, 85, 56}, {4.75, 0.4, 90, 48}, {5, 0.8, 93, 54},
 		{7.5, 0.4, 86, 56}, {7.75, 0.4, 90, 48}, {8, 0.8, 91, 54},
@@ -110,7 +110,7 @@ func pressed(in scenekit.In, t float64) int {
 }
 
 func frame(in scenekit.In) scenekit.Out {
-	set := map[string]any{"view-n": 2, "sweep-p": loops, "loop-rec": 0, "loop-stop": pressed(in, stop), "grid-ovl": 0}
+	set := map[string]any{"view-n": 2, "sweep-p": loops, "loop-rec": 0, "loop-stop": pressed(in, stop), "grid-ovl": 0, "takens-gain": 13, "camera-zoom": 66}
 	for i := range parts {
 		if pressed(in, begins(i)) == 1 || pressed(in, begins(i)+long) == 1 {
 			set["loop-rec"] = 1
@@ -125,12 +125,12 @@ func frame(in scenekit.In) scenekit.Out {
 		set["grid-ovl"] = 1
 	}
 	return scenekit.Out{
-		Layers: []scenekit.Layer{{Model: "stereo", Set: set, Pose: scenekit.Turn(in.T/40, [3]float64{0.5, 0, 0}, [3]int{0, 1, 0}), ListenSpeakers: true}},
+		Layers: []scenekit.Layer{{Model: "takens", Set: set, Pose: scenekit.Turn(in.T/40, [3]float64{0.5, 0, 0}, [3]int{0, 1, 0}), ListenSpeakers: true}},
 		Keys:   scenekit.KeyNotesDue(score, in),
 	}
 }
 
-// loops is the Grid's sweep over the Looper's layers, the last one Stereo has.
-const loops = 20
+// loops is the Grid's sweep over the Looper's layers, the last one Takens has.
+const loops = 12
 
 func main() {}
