@@ -58,11 +58,13 @@ const levelGlide = 0.01
 // sound is what the rack makes and where it goes. Its lock is taken after
 // r.mu and after the scene's, never before either.
 type sound struct {
-	mu    sync.Mutex
-	fg    *audiosrc.FuncGen
-	level [audiosrc.OscCount]float64 // each generator's level, 0..1
-	gain  [audiosrc.OscCount]float64 // the level as it glides there
-	on    [audiosrc.OscCount]bool    // its wave is not off
+	mu sync.Mutex
+	// limiter is the last thing the speakers' samples go through.
+	limiter audiosrc.Limiter
+	fg      *audiosrc.FuncGen
+	level   [audiosrc.OscCount]float64 // each generator's level, 0..1
+	gain    [audiosrc.OscCount]float64 // the level as it glides there
+	on      [audiosrc.OscCount]bool    // its wave is not off
 	// spk is each column's pin to the left and right speaker: the Mixer's
 	// SPK rows, as the mix-sl-* and mix-sr-* controls hold them.
 	spk     [2][nSources]float64
@@ -423,6 +425,7 @@ func (r *Rack) Fill(left, right []float32) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.render(left, right)
+	s.limiter.Limit(left, right, sampleRate)
 	s.filled = s.now()
 	s.made = s.filled
 	if s.observed.tapping() {

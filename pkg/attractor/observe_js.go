@@ -262,7 +262,7 @@ func observeTapNode(ctx js.Value) js.Value {
 		observeTapAt = p
 		aud.rackBus().RecordStart(p)
 	}
-	return mixOut.spk
+	return mixOut.out
 }
 
 // observeTapUndo lets go of what hearing the point took, and asks for the
@@ -294,7 +294,7 @@ func (inPageRack) ObserveStart(notes []notesched.Note) (float64, error) {
 		observeHeld = false
 	}
 	ctx := mixAcquire()
-	if !ctx.Truthy() || !mixOut.spk.Truthy() {
+	if !ctx.Truthy() || !mixOut.out.Truthy() {
 		if ctx.Truthy() {
 			mixRelease()
 		}

@@ -37,15 +37,15 @@ return {FakeNode, FakeStream, FakeContext};
 // Mixer's speaker pair, whose path to the speakers stays as it was.
 func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	fakes := js.Global().Get("Function").New(fakeAudioJS).Invoke()
-	oldCtx, oldMixCtx, oldSpk, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users
+	oldCtx, oldMixCtx, oldOut, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users
 	defer func() {
-		sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users = oldCtx, oldMixCtx, oldSpk, oldUsers
+		sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users = oldCtx, oldMixCtx, oldOut, oldUsers
 		delete(audioCtxUsers, "mixer")
 	}()
 	ctx := fakes.Get("FakeContext").New()
 	sharedAudioCtx, mixOut.ctx = ctx, ctx
-	mixOut.spk = fakes.Get("FakeNode").New()
-	mixOut.spk.Call("connect", ctx.Get("destination"))
+	mixOut.out = fakes.Get("FakeNode").New()
+	mixOut.out.Call("connect", ctx.Get("destination"))
 	mixOut.users = 0
 
 	stream := fakes.Get("FakeStream").New(js.ValueOf([]any{map[string]any{"kind": "video"}}))
@@ -57,7 +57,7 @@ func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	if n := stream.Call("getVideoTracks").Length(); n != 1 {
 		t.Fatalf("the recording stream has %d video tracks, want 1", n)
 	}
-	out := mixOut.spk.Get("out")
+	out := mixOut.out.Get("out")
 	if out.Length() != 2 || !out.Index(0).Equal(ctx.Get("destination")) || !out.Index(1).Equal(c.audio) {
 		t.Fatal("the speaker pair does not feed both the speakers and the recording")
 	}
@@ -66,7 +66,7 @@ func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	}
 
 	c.audioDetach()
-	out = mixOut.spk.Get("out")
+	out = mixOut.out.Get("out")
 	if out.Length() != 1 || !out.Index(0).Equal(ctx.Get("destination")) {
 		t.Fatal("after the take the speaker pair is not left feeding only the speakers")
 	}

@@ -105,7 +105,7 @@ func (c *canvasRecorder) stopRecording() {
 func (c *canvasRecorder) audioAttach(stream js.Value) {
 	c.audioDetach()
 	ctx := mixAcquire()
-	if !ctx.Truthy() || !mixOut.spk.Truthy() {
+	if !ctx.Truthy() || !mixOut.out.Truthy() {
 		if ctx.Truthy() {
 			mixRelease()
 		}
@@ -116,7 +116,7 @@ func (c *canvasRecorder) audioAttach(stream js.Value) {
 		return
 	}
 	c.audio = ctx.Call("createMediaStreamDestination")
-	mixOut.spk.Call("connect", c.audio)
+	mixOut.out.Call("connect", c.audio)
 	tracks := c.audio.Get("stream").Call("getAudioTracks")
 	for i := range tracks.Length() {
 		stream.Call("addTrack", tracks.Index(i))
@@ -128,7 +128,7 @@ func (c *canvasRecorder) audioDetach() {
 	if !c.audio.Truthy() {
 		return
 	}
-	mixOut.spk.Call("disconnect", c.audio)
+	mixOut.out.Call("disconnect", c.audio)
 	c.audio = js.Undefined()
 	mixRelease()
 }

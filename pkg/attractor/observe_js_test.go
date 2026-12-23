@@ -31,17 +31,17 @@ return {FakeWorkletNode, FakeWorkletContext, made};
 func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	fakes := js.Global().Get("Function").New(fakeAudioJS).Invoke()
 	worklet := js.Global().Get("Function").New(fakeWorkletJS).Invoke()
-	oldCtx, oldMixCtx, oldOut, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users
+	oldCtx, oldMixCtx, oldOut, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users
 	oldNode := js.Global().Get("AudioWorkletNode")
 	defer func() {
-		sharedAudioCtx, mixOut.ctx, mixOut.spk, mixOut.users = oldCtx, oldMixCtx, oldOut, oldUsers
+		sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users = oldCtx, oldMixCtx, oldOut, oldUsers
 		js.Global().Set("AudioWorkletNode", oldNode)
 		delete(audioCtxUsers, "mixer")
 	}()
 	js.Global().Set("AudioWorkletNode", worklet.Get("FakeWorkletNode"))
 	ctx := worklet.Get("FakeWorkletContext").New(fakes.Get("FakeNode"))
 	sharedAudioCtx, mixOut.ctx = ctx, ctx
-	mixOut.spk = fakes.Get("FakeNode").New()
+	mixOut.out = fakes.Get("FakeNode").New()
 	mixOut.users = 0
 
 	anchor, err := inPageRack{}.ObserveStart(nil)
@@ -61,7 +61,7 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	if made.Length() != 1 || mixOut.spk.Get("out").Length() != 1 || !mixOut.spk.Get("out").Index(0).Equal(made.Index(0)) {
+	if made.Length() != 1 || mixOut.out.Get("out").Length() != 1 || !mixOut.out.Get("out").Index(0).Equal(made.Index(0)) {
 		t.Fatal("the speaker pair does not feed a worklet")
 	}
 	node := made.Index(0)
@@ -93,8 +93,8 @@ func TestObservingThePageHearsTheSpeakers(t *testing.T) {
 	if snd.Sources != nil || len(snd.Played) != 0 {
 		t.Errorf("with no Keys or Drums columns, sources %v and voices %v", snd.Sources, snd.Played)
 	}
-	if mixOut.spk.Get("out").Length() != 0 || mixOut.users != 0 {
-		t.Errorf("after the observation the tap is still in (%d) or the Mixer held (%d)", mixOut.spk.Get("out").Length(), mixOut.users)
+	if mixOut.out.Get("out").Length() != 0 || mixOut.users != 0 {
+		t.Errorf("after the observation the tap is still in (%d) or the Mixer held (%d)", mixOut.out.Get("out").Length(), mixOut.users)
 	}
 	if _, err := (inPageRack{}).ObserveStop(); err == nil {
 		t.Error("a second stop did not say no observation runs")

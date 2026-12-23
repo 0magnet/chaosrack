@@ -323,6 +323,7 @@ var mixOut struct {
 	sides []js.Value // what each input's pins hear: itself, or the Keys' splitter
 	send  [mixRows][]js.Value
 	spk   js.Value
+	out   js.Value // what the browser plays: spk, limited
 	ret   js.Value // the rack's return: RACK L and R
 	mret  js.Value // the sends' return: MOD A and B
 	tap   audiosrc.Source
@@ -389,7 +390,10 @@ func mixIn(key string) js.Value {
 func mixBuild(ctx js.Value) {
 	mixOut.ctx = ctx
 	mixOut.spk = ctx.Call("createChannelMerger", 2)
-	mixOut.spk.Call("connect", ctx.Get("destination"))
+	mixOut.out = ctx.Call("createGain")
+	mixOut.spk.Call("connect", mixOut.out)
+	mixOut.out.Call("connect", ctx.Get("destination"))
+	audiosrc.LimiterJoin(ctx, mixOut.spk, mixOut.out)
 	mixOut.ret = ctx.Call("createChannelMerger", 2)
 	mixOut.mret = ctx.Call("createChannelMerger", 2)
 	mixOut.in, mixOut.sides = make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources))
