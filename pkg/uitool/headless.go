@@ -99,15 +99,18 @@ func childStart(cmd *exec.Cmd) error {
 	return nil
 }
 
+// serveFlags are what --serve starts its server with.
+var serveFlags = []string{"--audio"}
+
 func startServer(bin string) error {
 	port, err := freePort()
 	if err != nil {
 		return err
 	}
-	// With --audio, as it is run: the audio routes and the pages that use
+	// With --audio (serveFlags), as it is run: the audio routes and the pages that use
 	// them (the wobbulator's routing switch) are only there with it, so a
 	// harness without it was testing a rack nobody uses.
-	if err := child(bin, "serve", "--audio", "--port", strconv.Itoa(port)); err != nil {
+	if err := child(bin, append([]string{"serve", "--port", strconv.Itoa(port)}, serveFlags...)...); err != nil {
 		return fmt.Errorf("--serve: %w", err)
 	}
 	addr := "127.0.0.1:" + strconv.Itoa(port)
@@ -140,8 +143,8 @@ func findBrowser() (string, error) {
 // layout, so the default draws on the CPU at half the device pixels; parity
 // compares pixels and wants the page as a 1920x1080 screen shows it.
 var browserLook = struct {
-	window, scale, angle, query string
-}{"1600,1000", "0.5", "swiftshader", "?arenacheck"}
+	window, scale, angle, query, autoplay string
+}{"1600,1000", "0.5", "swiftshader", "?arenacheck", "no-user-gesture-required"}
 
 func startBrowser() error {
 	bin, err := findBrowser()
@@ -171,7 +174,7 @@ func startBrowser() error {
 		"--force-device-scale-factor="+browserLook.scale,
 		"--no-first-run", "--no-default-browser-check",
 		"--disable-background-networking",
-		"--mute-audio", "--autoplay-policy=no-user-gesture-required",
+		"--mute-audio", "--autoplay-policy="+browserLook.autoplay,
 		"--enable-unsafe-swiftshader", "--use-angle="+browserLook.angle, "--ignore-gpu-blocklist",
 		url,
 	); err != nil {
