@@ -121,7 +121,7 @@ Reset the color source
 ### Source
 
 <!-- key: gradient-source -->
-Source — what decides the color along the line, such as height, age, speed or the sound.
+Source — what decides the color at each place of the figure, such as its height, its age or the sound.
 
 - <!-- key: gradient-source=5 --> OFF — a flat trace in the start swatch; the color follows nothing at all
 - <!-- key: gradient-source=0 --> X — the color follows the figure's X coordinate
@@ -201,8 +201,8 @@ Palette period value — type or scroll
 ### Palette period
 
 <!-- key: rainbow-freq -->
-Palette period — how many times the colors run through from one end of the line to the other.
-Palette crossings across the trail.
+Palette period — how many times the colors run through across what SRC follows, such as from one end of the line to the other.
+In palette crossings.
 
 <!-- key: rst-rfreq -->
 Reset palette period
@@ -223,7 +223,7 @@ Palette drift value — signed: negative runs against the beam
 ### Palette drift
 
 <!-- key: palette-drift -->
-Palette drift — makes the colors flow along the line, either way. 0 holds them still.
+Palette drift — makes the colors flow through the figure, either way. 0 holds them still.
 In palette crossings a second, −4 to +4.
 
 <!-- key: rst-pdrift -->
@@ -868,7 +868,7 @@ Useful where the figure folds over itself and a solid line obscures its structur
 Point count — type or scroll; 0 is the solid line
 
 <!-- key: dash-duty -->
-Point count — draws the line as this many separate dots; 0 draws it solid
+Point count — draws the figure as this many separate dots; 0 draws its line solid
 
 <!-- key: rst-dash -->
 Reset point count (0, solid line)
@@ -883,7 +883,7 @@ Reset point count (0, solid line)
 ### Dots
 
 <!-- key: use-points -->
-Dots — draws the line as dots instead of joining them up.
+Dots — draws the figure as dots instead of joining them up.
 A point is drawn at every vertex of the trace.
 
 ### Swarm
@@ -912,8 +912,8 @@ TRAIL — trail length, in vertices, and trail mode. The buttons select the mode
 Trail length value (vertices) — type or scroll
 
 <!-- key: trail-slider -->
-Trail length — how much of the line stays on the screen: short is a comet, long the whole figure.
-The number of the most recent points drawn.
+Trail length — how many points are drawn. A chaotic flow is a short comet with few and shows its whole figure with many; a cloud of dots grows denser.
+On a line that is still being drawn, they are the most recent ones.
 
 <!-- key: rst-trail -->
 Reset trail length

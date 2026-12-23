@@ -1587,15 +1587,15 @@ Reset INTG (rk4)
 ### Holding chaos
 
 <!-- key: p.hold -->
-HOLD — tames the chaos: turned up a little, the tangle settles into a single ring and stays on it. 0 lets it run wild.
+HOLD — tames the chaos: turned up a little, the tangle settles into one loop that repeats. 0 lets it run wild.
 It is how firmly small nudges hold the flow on one of the loops hidden in it.
-Anywhere above 0, the flow is caught the next time it comes near the loop, and over a second or two the tangle settles into a ring. Higher pulls it in harder. Back at 0 it goes wild again.
+Anywhere above 0, the flow is caught the next time it comes near the loop, and the tangle settles onto it. How long that takes differs from flow to flow and loop to loop. Higher pulls it in harder. Back at 0 it goes wild again.
 The trail runs slowly while the flow is caught or let go, so that you can see it happen.
 LOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.
 A held flow is stepped by rk4, whatever INTG says.
 
 <!-- key: p.loop -->
-LOOP — which ring HOLD settles the figure on: 1 is the simplest, and higher ones go round more times before they close.
+LOOP — which loop HOLD settles the figure on: 1 is the simplest, and higher ones go round more times before they repeat.
 Each is one of the flow's hidden loops.
 It does nothing while HOLD is at 0.
 
