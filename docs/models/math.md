@@ -24,11 +24,11 @@ On the ordinary line 0 and 1 are neighbors and 64 is a long way off. The other w
 Measured so, the numbers are the leaves of a tree. Each fork goes by the remainder on dividing by the prime, and two numbers part at the fork where their remainders first differ. The fewer branches between them, the closer they are.
 
 SLIDE goes from the line to the tree. On the line each number stands as high as the prime divides it often. It stays where you set it; MOVE slides it to and fro.
-The widest dots are the numbers closest to 0. NAME writes 0, 1 and the powers of the prime.
+The widest dots are the numbers closest to 0. NAME writes 0, 1 and the powers of the prime, always facing you, and leaves out one that has no room.
 
-One beam draws it, as a counter and a ladder of resistors would. A number is held as its digits in base PRIME, and every digit pushes the beam its own way, each less than the one before. The beam is at the sum of the pushes. On the line the pushes are the digits' ordinary worth, so SLIDE is a crossfade between two sets of resistors.
+One beam draws it, as a counter and a ladder of resistors would. A number is held as its digits in base PRIME, and every digit pushes the beam its own way, each less than the one before. The beam is at the sum of the pushes. In space the outer branches also hang lower, so that the crown is a dome. On the line the pushes are the digits' ordinary worth, so SLIDE is a crossfade between two sets of resistors.
 The beam lets the digits in one at a time and takes them out again, so it walks the tree along its branches and never has to be blanked. It rests on each number, which is the bright dot. SLEW is how slowly it follows. A counter that counts 0, 1, 2 would reach the same dots, but its jumps would cross the picture and hide the branches.
-For PRIME at 2 the dots could be had on a real XY scope from a binary counter, such as a 74HC393, with its outputs summed through resistors into one amplifier for X and through other resistors into a second for Y. We have not built it.
+For PRIME at 2 and DIM at 2-D the dots could be had on a real XY scope from a binary counter, such as a 74HC393, with its outputs summed through resistors into one amplifier for X and through other resistors into a second for Y. We have not built it.
 
 Notes light numbers. A note's number is the harmonic it is of a very low C, to the nearest whole one: middle C is 16, D 18, E 20, F 21, G 24, A 27 and B 30.
 An octave up doubles the number, so with PRIME at 2 playing the same note higher and higher climbs one fork nearer to 0 each time. A fifth up is a factor of 3, so at 3 it is C, G, D, A that climb. At 5 it is major thirds: C, E, G sharp.
@@ -95,7 +95,7 @@ The added triangles take one triangle, put a turned copy of it at each corner, a
 The number field is a set of the new kind, at the smallest size there is after the square grid.
 In 3-D the four are cubes, closely stacked balls, an icosahedron's version of the number field, and added tetrahedra.
 
-One beam draws every line, running on along a direction where the dots allow it, and rests on every dot. PTS, PAIR and STEP under the knobs count them. SWEEP turned up sends rings of light out from the middle. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
+SIZE 8 gives a square grid of 14 by 14 dots, or a cube of 6 by 6 by 6. One beam draws every line, running on along a direction where the dots allow it, and rests on every dot. PTS, PAIR and STEP under the knobs count them. SWEEP turned up sends rings of light out from the middle. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
 Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.
 
 What is proved: in 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 + δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one, which came out in May.

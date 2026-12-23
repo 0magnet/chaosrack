@@ -210,7 +210,7 @@ A step round the ring is a minor third, a step round the tube is a major third, 
 A seventh adds a second triangle or a tail, a diminished chord runs along the ring and an augmented one goes right round the tube. Octaves do not matter: a note is the same place high or low.
 A path joins the chords in the order you played them, the last PATH of them. Chords that share notes are a short step apart. The path fades after a few seconds of silence.
 
-One beam draws it. It goes round the three rings of minor thirds, the four loops of major thirds, and the one line of fifths that meets all twelve notes before it closes. They are dim at rest. A note that sounds brightens the lines that leave it, and a chord's triangle is traced over again. Each note has its own color on the hue circle.
+One beam draws it. It goes round the three rings of minor thirds, the four loops of major thirds, and the one line of fifths that meets all twelve notes before it closes. A note that sounds brightens the lines that leave it and the rest go dim, and a chord's triangle is traced over again. Each note has its own color on the hue circle.
 The torus stands still. The rack's rotation turns it, as it does an attractor. FOLL brings each new chord to the front instead.
 
 Play chords on the Keys, or any music whose harmony is plain. Drums and noise light little.
@@ -235,7 +235,7 @@ The color is the lowest note's. Each lowest note has a place of its own on the s
 
 Playing a chord again brings its ribbon back to full brightness. Notes on the Keys are taken as they are pressed, so a short tap is drawn too. Other sound is listened to, and takes a moment longer.
 
-There is no planet to see, only what the beam has drawn: a bright line with a dim one on each side, WIDE apart. In silence the beam rests as a dot in the middle. The sphere stands still, and the rack's rotation turns it.
+There is no planet to see, only what the beam has drawn: a bright line with a dim one on each side, WIDE apart. In silence the beam goes round the sphere's outline and twelve faint rings: the way round of each note in middle C's octave, in its color. The sphere stands still, and the rack's rotation turns it.
 
 `#songsphere` · parametric
 
