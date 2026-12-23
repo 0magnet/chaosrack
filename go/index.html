@@ -424,11 +424,12 @@ window.addEventListener('error', function (e) {
   //
   // The size is asked for by a range of one byte: a compressed answer's
   // length is not the program's, and a range is never compressed. With no
-  // answer to that the count is in megabytes alone.
+  // answer to that the count is in megabytes alone. By an address of its own:
+  // asked by the program's, the browser drops the compiled copy it keeps.
   window.__crBootWatch = function (res, url) {
     if (!running || !res.ok || !res.body || !res.body.getReader) return res;
     var size = 0, got = 0, said = 0;
-    fetch(url, { headers: { Range: 'bytes=0-0' } }).then(function (r) {
+    fetch(url + (url.indexOf('?') < 0 ? '?size' : '&size'), { headers: { Range: 'bytes=0-0' } }).then(function (r) {
       var all = /\/(\d+)$/.exec(r.headers.get('Content-Range') || '');
       if (all) size = +all[1];
       if (r.body) r.body.cancel();
