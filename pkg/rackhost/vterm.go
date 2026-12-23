@@ -10,9 +10,9 @@ import (
 
 	"github.com/gdamore/tcell/v3/tty"
 
-	"github.com/0magnet/chaosrack/pkg/attractor"
-	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/xterm-go/vt"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // A terminal in memory, for the models that put one on the scene: what a
@@ -112,31 +112,6 @@ func (v *vterm) Close() error {
 // end ends the terminal: a program reading it reads the end.
 func (v *vterm) end() { v.closeOnce.Do(func() { close(v.done) }) }
 
-// appCursor reports whether the program has the cursor keys in application
-// mode, as vim and less put them.
-func (v *vterm) appCursor() bool {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	return v.term.CoreService().DecPrivateModes.ApplicationCursorKeys
-}
-
-// resize makes the terminal cols by rows, and tells the program so.
-func (v *vterm) resize(cols, rows int) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	if cols == v.cols && rows == v.rows {
-		return
-	}
-	v.term.Resize(cols, rows)
-	v.cols, v.rows = cols, rows
-	if v.resized != nil {
-		select {
-		case v.resized <- true:
-		default: // one already waiting says as much
-		}
-	}
-}
-
 // eachCell hands put every cell of the screen as it stands: its character,
 // and its colors with reverse video and the cursor shown. Called with v.mu
 // held.
@@ -175,18 +150,4 @@ func (v *vterm) picture() *image.RGBA {
 	m := cellPicture(v.cols, v.rows)
 	v.eachCell(func(x, y int, ch rune, fg, bg color.RGBA) { paintCell(m, x, y, ch, fg, bg) })
 	return m
-}
-
-// textCells is the screen as it stands, as cells.
-func (v *vterm) textCells() (cells []racktui.TextCell, cols, rows int) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	cells = make([]racktui.TextCell, v.cols*v.rows)
-	for i := range cells {
-		cells[i].Bg = color.RGBA{0, 0, 0, 255}
-	}
-	v.eachCell(func(x, y int, ch rune, fg, bg color.RGBA) {
-		cells[y*v.cols+x] = racktui.TextCell{Ch: ch, Fg: fg, Bg: bg}
-	})
-	return cells, v.cols, v.rows
 }

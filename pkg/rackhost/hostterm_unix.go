@@ -1,4 +1,4 @@
-//go:build unix && !sceneplayer
+//go:build unix && !sceneplayer && !canvasonly
 
 package rackhost
 

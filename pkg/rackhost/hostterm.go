@@ -1,4 +1,4 @@
-//go:build !sceneplayer
+//go:build !sceneplayer && !canvasonly
 
 package rackhost
 
@@ -269,4 +269,12 @@ func (o *Offline) KeysType(text string) {
 		}
 		o.r.TypeKey(ev)
 	}
+}
+
+// appCursor reports whether the program has the cursor keys in application
+// mode, as vim and less put them.
+func (v *vterm) appCursor() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.term.CoreService().DecPrivateModes.ApplicationCursorKeys
 }

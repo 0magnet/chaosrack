@@ -1,4 +1,4 @@
-//go:build sceneplayer && (!js || canvasonly)
+//go:build (js && canvasonly) || (!js && sceneplayer)
 
 package ssfscript
 

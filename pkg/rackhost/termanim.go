@@ -4,12 +4,17 @@ package rackhost
 
 import (
 	"image"
+	"image/color"
+	"sync"
+	"unicode/utf8"
 
 	tcell2 "github.com/gdamore/tcell/v2"
 	"github.com/gdamore/tcell/v3"
 
-	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/tuiwasm/demos"
+
+	"github.com/0magnet/chaosrack/pkg/racktui"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 
 	// Importing a demo registers it: the page's set (deskdemos_js.go).
 	_ "github.com/0magnet/tuiwasm/demos/anim"
@@ -149,32 +154,6 @@ func (a *animView) start(name string) {
 	}
 }
 
-// ended reports whether a demo on a screen has returned of its own accord:
-// one that writes text and stops is still on show.
-func (a *animView) ended() bool {
-	if a.ran == nil || a.stop == nil {
-		return false
-	}
-	select {
-	case <-a.ran:
-		return true
-	default:
-		return false
-	}
-}
-
-// typeKey types ev into the demo, as its terminal's keyboard.
-func (a *animView) typeKey(ev *tcell.EventKey) {
-	switch {
-	case a.sim != nil:
-		a.sim.InjectKeyBytes(keyBytes(ev, false))
-	case a.term != nil:
-		if b := keyBytes(ev, a.term.appCursor()); len(b) > 0 {
-			a.term.send(string(b))
-		}
-	}
-}
-
 // close stops the demo running, if one is.
 func (a *animView) close() {
 	if a.stop != nil {
@@ -191,4 +170,37 @@ func simPicture(s tcell2.SimulationScreen) *image.RGBA {
 		paintCell(m, i%w, i/w, c.Ch, c.Fg, c.Bg)
 	}
 	return m
+}
+
+// simCells is a tcell v2 simulated screen as cells.
+func simCells(s tcell2.SimulationScreen) (cells []racktui.TextCell, cols, rows int) {
+	sc, w, h := s.GetContents()
+	// The cells handed back are the screen's own, which its Show goes on
+	// writing: they are read under the screen's lock, which tcell v2 does not
+	// put in its interface but its simulated screen has.
+	if l, ok := s.(sync.Locker); ok {
+		l.Lock()
+		defer l.Unlock()
+	}
+	cells = make([]racktui.TextCell, w*h)
+	for i, c := range sc {
+		ch, _ := utf8.DecodeRune(c.Bytes)
+		fg, bg := simColors(c.Style)
+		cells[i] = racktui.TextCell{Ch: ch, Fg: fg, Bg: bg}
+	}
+	return cells, w, h
+}
+
+// simColors is a v2 style's colors, the terminal's defaults where it has
+// none.
+func simColors(st tcell2.Style) (fg, bg color.RGBA) {
+	px := func(c tcell2.Color, def color.RGBA) color.RGBA {
+		if c == tcell2.ColorDefault || !c.Valid() {
+			return def
+		}
+		r, g, b := c.RGB()
+		return color.RGBA{uint8(r), uint8(g), uint8(b), 255} //nolint:gosec // RGB is 0..255 each
+	}
+	fgc, bgc, _ := st.Decompose()
+	return px(fgc, color.RGBA{217, 217, 217, 255}), px(bgc, color.RGBA{0, 0, 0, 255})
 }

@@ -1,4 +1,4 @@
-//go:build !sceneplayer
+//go:build !sceneplayer && !canvasonly
 
 package rackhost
 
@@ -482,3 +482,29 @@ func vadd(vs ...[3]float64) [3]float64 {
 }
 
 func vscale(v [3]float64, k float64) [3]float64 { return [3]float64{v[0] * k, v[1] * k, v[2] * k} }
+
+// ended reports whether a demo on a screen has returned of its own accord:
+// one that writes text and stops is still on show.
+func (a *animView) ended() bool {
+	if a.ran == nil || a.stop == nil {
+		return false
+	}
+	select {
+	case <-a.ran:
+		return true
+	default:
+		return false
+	}
+}
+
+// typeKey types ev into the demo, as its terminal's keyboard.
+func (a *animView) typeKey(ev *tcell.EventKey) {
+	switch {
+	case a.sim != nil:
+		a.sim.InjectKeyBytes(keyBytes(ev, false))
+	case a.term != nil:
+		if b := keyBytes(ev, a.term.appCursor()); len(b) > 0 {
+			a.term.send(string(b))
+		}
+	}
+}

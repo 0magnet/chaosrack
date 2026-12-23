@@ -1,14 +1,10 @@
-//go:build !sceneplayer
+//go:build !sceneplayer && !canvasonly
 
 package rackhost
 
 import (
 	"image/color"
 	"os"
-	"sync"
-	"unicode/utf8"
-
-	tcell2 "github.com/gdamore/tcell/v2"
 
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -73,39 +69,6 @@ func (sh *shellView) resize(cols, rows int) {
 	}
 }
 
-// simCells is a tcell v2 simulated screen as cells.
-func simCells(s tcell2.SimulationScreen) (cells []racktui.TextCell, cols, rows int) {
-	sc, w, h := s.GetContents()
-	// The cells handed back are the screen's own, which its Show goes on
-	// writing: they are read under the screen's lock, which tcell v2 does not
-	// put in its interface but its simulated screen has.
-	if l, ok := s.(sync.Locker); ok {
-		l.Lock()
-		defer l.Unlock()
-	}
-	cells = make([]racktui.TextCell, w*h)
-	for i, c := range sc {
-		ch, _ := utf8.DecodeRune(c.Bytes)
-		fg, bg := simColors(c.Style)
-		cells[i] = racktui.TextCell{Ch: ch, Fg: fg, Bg: bg}
-	}
-	return cells, w, h
-}
-
-// simColors is a v2 style's colors, the terminal's defaults where it has
-// none.
-func simColors(st tcell2.Style) (fg, bg color.RGBA) {
-	px := func(c tcell2.Color, def color.RGBA) color.RGBA {
-		if c == tcell2.ColorDefault || !c.Valid() {
-			return def
-		}
-		r, g, b := c.RGB()
-		return color.RGBA{uint8(r), uint8(g), uint8(b), 255} //nolint:gosec // RGB is 0..255 each
-	}
-	fgc, bgc, _ := st.Decompose()
-	return px(fgc, color.RGBA{217, 217, 217, 255}), px(bgc, color.RGBA{0, 0, 0, 255})
-}
-
 // deskStyle is the desk's style selector's, flat when there is none. Called
 // with r.mu held.
 func (r *Rack) deskStyle() string {
@@ -113,4 +76,35 @@ func (r *Rack) deskStyle() string {
 		return s
 	}
 	return "flat"
+}
+
+// resize makes the terminal cols by rows, and tells the program so.
+func (v *vterm) resize(cols, rows int) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if cols == v.cols && rows == v.rows {
+		return
+	}
+	v.term.Resize(cols, rows)
+	v.cols, v.rows = cols, rows
+	if v.resized != nil {
+		select {
+		case v.resized <- true:
+		default: // one already waiting says as much
+		}
+	}
+}
+
+// textCells is the screen as it stands, as cells.
+func (v *vterm) textCells() (cells []racktui.TextCell, cols, rows int) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	cells = make([]racktui.TextCell, v.cols*v.rows)
+	for i := range cells {
+		cells[i].Bg = color.RGBA{0, 0, 0, 255}
+	}
+	v.eachCell(func(x, y int, ch rune, fg, bg color.RGBA) {
+		cells[y*v.cols+x] = racktui.TextCell{Ch: ch, Fg: fg, Bg: bg}
+	})
+	return cells, v.cols, v.rows
 }

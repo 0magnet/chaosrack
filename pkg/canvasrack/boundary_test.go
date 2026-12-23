@@ -27,7 +27,11 @@ var canvasDenied = []string{
 	"github.com/0magnet/desk",
 	"github.com/0magnet/winbox-go",
 	"github.com/0magnet/rack-go",
-	"github.com/0magnet/websh/web",
+	// The shells and the shader scripts' engine, which this mode cannot run
+	// and which more than doubled its download.
+	"github.com/0magnet/websh/shell",
+	"mvdan.cc/sh/v3/interp",
+	"github.com/dop251/goja",
 }
 
 // canvasJSImporters are the packages outside the standard library allowed to
@@ -41,14 +45,11 @@ var canvasJSImporters = map[string]string{
 	"github.com/0magnet/chaosrack/pkg/shaderdraw": "shaderdraw's WebGL 2, linked through rackhost, not called",
 	// The Go runtime's turn to the browser: setTimeout.
 	"github.com/0magnet/chaosrack/pkg/eventloop": "eventloop.Yield",
-	// Linked through rackhost's terminal models and racktui, and
+	// Linked through rackhost's terminal demos and racktui, and
 	// progterm's event types; none is called by the canvas page.
-	"github.com/0magnet/bottle/proc":  "through websh",
-	"github.com/0magnet/websh/shell":  "through racktui",
-	"github.com/0magnet/websh/widget": "through websh/shell",
-	"github.com/gdamore/tcell/v2":     "through tuiwasm demos",
-	"github.com/gdamore/tcell/v3":     "through racktui and termanim",
-	"github.com/0magnet/xterm-go":     "through progterm/glterm",
+	"github.com/gdamore/tcell/v2": "through tuiwasm demos",
+	"github.com/gdamore/tcell/v3": "through racktui and termanim",
+	"github.com/0magnet/xterm-go": "through progterm/glterm",
 }
 
 // canvasBrowserNames are the browser APIs outside the canvas-only subset: the
