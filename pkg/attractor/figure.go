@@ -195,7 +195,7 @@ func surfacePicture(s *rasterview.Surface, g rasterview.Gradient) *image.RGBA {
 	if s.Pic != nil {
 		return s.Pic
 	}
-	return rasterview.GradientPicture(g, nil)
+	return rasterview.GradientPicture(g, nil, s.Whitened)
 }
 
 // SurfaceTriangles is f's surface and its picture for a GPU to draw as

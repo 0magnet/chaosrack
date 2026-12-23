@@ -11,6 +11,9 @@ type Surface struct {
 	Pic *image.RGBA
 	// PicChange is another number whenever Pic has been painted again.
 	PicChange int
+	// Whitened has the gradient's picture keep its last WhiteShare for white,
+	// lit by v, for a surface that is not all in the palette's colors.
+	Whitened bool
 }
 
 // The size of a GradientPicture.
@@ -19,17 +22,28 @@ const (
 	gradientPictureH = 64
 )
 
+// WhiteShare is how much of a Whitened surface's picture is white.
+const WhiteShare = 1.0 / 16
+
 // GradientPicture draws g in dst for a Surface with no picture of its own:
 // g's colors across, and up from unlit to the light's own white. It returns
-// dst, or a new picture where dst is not one.
-func GradientPicture(g Gradient, dst *image.RGBA) *image.RGBA {
+// dst, or a new picture where dst is not one. whitened is the Surface's.
+func GradientPicture(g Gradient, dst *image.RGBA, whitened bool) *image.RGBA {
 	if dst == nil || dst.Rect.Dx() != gradientPictureW || dst.Rect.Dy() != gradientPictureH {
 		dst = image.NewRGBA(image.Rect(0, 0, gradientPictureW, gradientPictureH))
 	}
 	one := [3]float32{1, 1, 1}
 	for x := range gradientPictureW {
-		t := float32(x) / (gradientPictureW - 1)
+		t, colored := float32(x)/(gradientPictureW-1), true
+		if whitened {
+			t /= 1 - WhiteShare
+			colored = t < 1
+			t = min(t, 1)
+		}
 		c := g.ColorAt(t, t, t, [3]float32{}, one, t)
+		if !colored {
+			c = one
+		}
 		for y := range gradientPictureH {
 			lit := 1 - float32(y)/(gradientPictureH-1)
 			shine := max(lit-0.85, 0) / 0.15

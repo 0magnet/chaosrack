@@ -103,7 +103,7 @@ func (s *surfaceMode) draw() {
 	if surface.Pic != nil {
 		s.upload(surface.Pic, surface.PicChange)
 	} else {
-		s.gradientPaint()
+		s.gradientPaint(surface.Whitened)
 		s.upload(s.gradientPic, s.gradientChange)
 	}
 	if reach := s.figure.Reach(); reach != s.reach {
@@ -114,7 +114,7 @@ func (s *surfaceMode) draw() {
 }
 
 // gradientPaint paints the panel's palette, if it is not the one painted.
-func (s *surfaceMode) gradientPaint() {
+func (s *surfaceMode) gradientPaint(whitened bool) {
 	g := rasterview.Gradient{
 		Colors: gradientColorsUniform(), Base: style.baseColor, Mid: style.midColor, Top: style.topColor,
 		Freq: style.gradientFreq, Phase: style.gradientPhase, Shift: gradientShift, Reverse: style.gradientReverse,
@@ -123,7 +123,7 @@ func (s *surfaceMode) gradientPaint() {
 	if s.gradientPic != nil && g == s.gradient {
 		return
 	}
-	s.gradient, s.gradientPic = g, rasterview.GradientPicture(g, s.gradientPic)
+	s.gradient, s.gradientPic = g, rasterview.GradientPicture(g, s.gradientPic, whitened)
 	s.gradientChange++
 }
 
