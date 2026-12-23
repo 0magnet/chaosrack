@@ -76,13 +76,13 @@ const (
 	Stopped                // there are layers, and they are silent
 )
 
-// Bar is where the drums are: bar Count begins at time At and lasts Seconds,
-// in Beats beats.
-type Bar struct {
+// Beat is where the drums are: beat Count begins at time At and lasts
+// Seconds. A bar has PerBar of them and begins on a Count PerBar divides.
+type Beat struct {
 	At      float64
 	Count   int64
 	Seconds float64
-	Beats   int
+	PerBar  int
 }
 
 // Due is a note to start.
@@ -95,7 +95,8 @@ type Due struct {
 // held is a note that is down.
 type held struct {
 	at    float64
-	layer int // the layer it is a note of, -1 for none
+	lag   float64 // what of Lag was taken off it
+	layer int     // the layer it is a note of, -1 for none
 	vel   uint8
 }
 
@@ -115,6 +116,10 @@ type Loop struct {
 	// Voice answers what the notes being played sound like now, for the
 	// layer they begin.
 	Voice func() string
+	// Lag is how far behind the clock the sound is heard. A hand plays to
+	// what it hears, so what it plays over the loop or the drums belongs
+	// that much earlier.
+	Lag float64
 
 	layers []Layer
 	state  State
@@ -122,10 +127,10 @@ type Loop struct {
 	origin float64 // when the loop first began
 	length float64 // in seconds
 	bars   int     // the length in bars of the drums, 0 for a loop on its own
-	first  int64   // the bar it first began on
+	first  int64   // the beat of the drums it first began on
 	beats  int     // to the loop
-	bar    Bar
-	drums  bool // bar is running now
+	beat   Beat
+	drums  bool // beat is running now
 	barred bool // the first layer began on a bar line
 
 	sent  float64 // how many times round has been handed out
@@ -199,37 +204,44 @@ func (l *Loop) Position(t float64) float64 {
 
 // Drums says where the drums are. A loop made of bars follows them, their
 // changes of tempo too.
-func (l *Loop) Drums(b Bar) {
-	if b.Seconds <= 0 {
+func (l *Loop) Drums(b Beat) {
+	if b.Seconds <= 0 || b.PerBar <= 0 {
 		return
 	}
 	started := !l.drums
-	l.bar, l.drums = b, true
+	l.beat, l.drums = b, true
 	if l.bars == 0 || l.state == Empty || l.state == Recording {
 		return
 	}
 	if started && l.Sounding() {
 		// They were away. Join them at the bar nearest where the loop is.
-		into := l.phase(b.At) * float64(l.bars)
-		l.first = b.Count - int64(math.Round(into))
+		into := l.phase(b.At) * float64(l.beats)
+		l.first = l.barLine(float64(b.Count) - into)
 		l.follow()
 		l.sent = l.phase(b.At)
 	}
 	l.follow()
 }
 
-// DrumsStopped says they are silent. The loop goes on at the length it has.
+// DrumsStopped says they are silent, or start again from their top. The loop
+// goes on at the length it has.
 func (l *Loop) DrumsStopped() { l.drums = false }
 
-// follow puts the loop on the drums' bars.
+// follow puts the loop on the drums' beats.
 func (l *Loop) follow() {
-	l.length = float64(l.bars) * l.bar.Seconds
-	l.origin = l.bar.At - float64(l.bar.Count-l.first)*l.bar.Seconds
+	l.length = float64(l.beats) * l.beat.Seconds
+	l.origin = l.beat.At - float64(l.beat.Count-l.first)*l.beat.Seconds
 }
 
-// barNearest is the bar whose line is nearest time t.
+// barLine is the beat of the bar line nearest a beat.
+func (l *Loop) barLine(beat float64) int64 {
+	per := float64(l.beat.PerBar)
+	return int64(math.Round(beat/per) * per)
+}
+
+// barNearest is the beat of the bar line nearest time t.
 func (l *Loop) barNearest(t float64) int64 {
-	return l.bar.Count + int64(math.Round((t-l.bar.At)/l.bar.Seconds))
+	return l.barLine(float64(l.beat.Count) + (t-l.beat.At)/l.beat.Seconds)
 }
 
 // Press is the main press at time now: record, play, record the next layer.
@@ -253,14 +265,17 @@ func (l *Loop) record(now float64) {
 	l.state, l.origin, l.length, l.bars, l.take = Recording, now, 0, 0, l.take[:0]
 	l.barred = l.drums
 	if l.drums {
-		l.first = l.barNearest(now)
-		l.origin = l.bar.At + float64(l.first-l.bar.Count)*l.bar.Seconds
+		l.first = l.barNearest(now - l.Lag)
+		l.origin = l.beat.At + float64(l.first-l.beat.Count)*l.beat.Seconds
 	}
 	for k := range l.down {
 		h := &l.down[k]
 		h.layer = -1
 		if h.vel > 0 && now-h.at <= earlyMost {
 			h.layer = 0
+			if l.barred {
+				h.at, h.lag = h.at-l.Lag, l.Lag
+			}
 			l.take = append(l.take, taken{at: h.at, key: uint8(k), vel: h.vel})
 		}
 	}
@@ -269,8 +284,11 @@ func (l *Loop) record(now float64) {
 // close ends the first layer and plays it. With the drums running the loop
 // ends on the bar line nearest the press, and goes on taking notes up to it.
 func (l *Loop) close(now float64) {
-	length := now - l.origin
 	free := !l.drums || !l.barred
+	length := now - l.origin
+	if !free {
+		length -= l.Lag
+	}
 	if free && length < LengthLeast || len(l.take) == 0 {
 		l.Clear()
 		return
@@ -280,9 +298,10 @@ func (l *Loop) close(now float64) {
 		l.length = math.Round(length*1e6) / 1e6
 		l.beats = beatsGuess(l.length)
 	} else {
-		most := max(int(LengthMost/l.bar.Seconds), 1)
-		l.bars = min(max(int(math.Round(length/l.bar.Seconds)), 1), most)
-		l.beats = l.bars * max(l.bar.Beats, 1)
+		bar := l.beat.Seconds * float64(l.beat.PerBar)
+		most := max(int(LengthMost/bar), 1)
+		l.bars = min(max(int(math.Round(length/bar)), 1), most)
+		l.beats = l.bars * l.beat.PerBar
 		l.follow()
 	}
 	voice := ""
@@ -305,7 +324,7 @@ func (l *Loop) close(now float64) {
 		}
 		if t.dur == 0 && !t.drum {
 			// Still held. It goes in when it is let go.
-			l.down[t.key] = held{at: at, vel: t.vel}
+			l.down[t.key].at, l.down[t.key].layer = at, 0
 			continue
 		}
 		l.add(0, at, t.dur, t.key, t.vel, t.drum)
@@ -341,7 +360,7 @@ func (l *Loop) layer(now float64) {
 		h := &l.down[k]
 		h.layer = -1
 		if h.vel > 0 && now-h.at <= earlyMost {
-			h.layer = i
+			h.layer, h.at, h.lag = i, h.at-l.Lag, l.Lag
 		}
 	}
 	l.edits++
@@ -365,7 +384,7 @@ func (l *Loop) layerEnd(now float64) {
 func (l *Loop) play(now float64) {
 	l.state, l.origin, l.open, l.sent = Playing, now, now, 0
 	if l.bars > 0 && l.drums {
-		l.first = l.barNearest(now)
+		l.first = l.barNearest(now - l.Lag)
 		l.follow()
 		l.sent = l.phase(now)
 	}
@@ -386,7 +405,8 @@ func (l *Loop) Stop(now float64) {
 	}
 	for k := range l.down {
 		if h := &l.down[k]; h.vel > 0 && h.layer >= 0 && l.length > 0 {
-			l.finish(k, now)
+			l.finish(k, now-h.lag)
+
 		}
 	}
 	if len(l.layers) == 0 {
@@ -426,6 +446,15 @@ func (l *Loop) Clear() {
 	l.edits++
 }
 
+// lagged is what of Lag to take off what a hand plays now. A first layer with
+// no drums is played to nothing.
+func (l *Loop) lagged() float64 {
+	if l.state == Recording && l.barred || l.Sounding() {
+		return l.Lag
+	}
+	return 0
+}
+
 // Strike is key pressed at time at.
 func (l *Loop) Strike(key, velocity int, at float64) {
 	if key < 0 || key > 127 {
@@ -435,11 +464,15 @@ func (l *Loop) Strike(key, velocity int, at float64) {
 		l.Release(key, at)
 	}
 	h := held{at: at, vel: velocityByte(velocity), layer: -1}
+	if l.state == Recording || l.takes(at) {
+		h.lag = l.lagged()
+		h.at -= h.lag
+	}
 	switch {
 	case l.state == Recording:
 		h.layer = 0
 		if len(l.take) < NotesMost {
-			l.take = append(l.take, taken{at: at, key: uint8(key), vel: h.vel})
+			l.take = append(l.take, taken{at: h.at, key: uint8(key), vel: h.vel})
 		}
 	case l.takes(at):
 		h.layer = len(l.layers) - 1
@@ -455,6 +488,7 @@ func (l *Loop) Release(key int, at float64) {
 	if key < 0 || key > 127 || l.down[key].vel == 0 {
 		return
 	}
+	at -= l.down[key].lag
 	if l.state != Recording {
 		l.finish(key, at)
 		return
@@ -484,8 +518,13 @@ func (l *Loop) Pass(key, velocity int, at, dur float64) {
 	l.pass(key, velocity, at, max(dur, 1e-3), false)
 }
 
-// Hit is a drum.
-func (l *Loop) Hit(key, velocity int, at float64) { l.pass(key, velocity, at, 0, true) }
+// Hit is a drum, struck by a hand or by a song.
+func (l *Loop) Hit(key, velocity int, at float64, hand bool) {
+	if hand {
+		at -= l.lagged()
+	}
+	l.pass(key, velocity, at, 0, true)
+}
 
 func (l *Loop) pass(key, velocity int, at, dur float64, drum bool) {
 	if key < 0 || key > 127 {

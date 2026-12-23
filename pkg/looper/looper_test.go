@@ -173,8 +173,9 @@ func TestDownbeatAgainAtTheClose(t *testing.T) {
 // out the notes with them.
 func withDrums(l *Loop, a, b, barSeconds float64) (out []Due) {
 	for t := a; t < b-1e-9; t += block {
-		n := math.Floor((t - 0.3) / barSeconds)
-		l.Drums(Bar{At: 0.3 + n*barSeconds, Count: int64(n), Seconds: barSeconds, Beats: 4})
+		beat := barSeconds / 4
+		n := math.Floor((t - 0.3) / beat)
+		l.Drums(Beat{At: 0.3 + n*beat, Count: int64(n), Seconds: beat, PerBar: 4})
 		out = l.Due(t, min(t+block, b), out)
 	}
 	return out
@@ -221,8 +222,8 @@ func TestDrumsChangeTempo(t *testing.T) {
 	// Bar 2 begins at 4.3 and the bars last one second from there.
 	var out []Due
 	for at := 4.3; at < 7.29; at += block {
-		n := math.Floor(at - 4.3)
-		l.Drums(Bar{At: 4.3 + n, Count: 2 + int64(n), Seconds: 1, Beats: 4})
+		n := math.Floor((at - 4.3) / 0.25)
+		l.Drums(Beat{At: 4.3 + n/4, Count: 8 + int64(n), Seconds: 0.25, PerBar: 4})
 		out = l.Due(at, at+block, out)
 	}
 	timesWant(t, "beat three", times(out, 60), 2, 4.8, 5.8, 6.8)
@@ -264,7 +265,49 @@ func TestAnHourWithoutDrift(t *testing.T) {
 	}
 }
 
+// The drums stop and start again elsewhere, and the loop joins them at a bar.
+func TestDrumsStartAgain(t *testing.T) {
+	l := &Loop{}
+	withDrums(l, 0, 0.3, 2)
+	l.Press(0.3)
+	tap(l, 60, 0.3, 0.1)
+	withDrums(l, 0.3, 2.3, 2)
+	l.Press(2.3)
+	l.DrumsStopped()
+	timesWant(t, "with them stopped", times(run(l, 2.3, 5), 60), 2, 2.3, 4.3)
+	var out []Due
+	for at := 5.0; at < 9.9; at += block { // from a top of their own at 5
+		n := math.Floor((at - 5) / 0.5)
+		l.Drums(Beat{At: 5 + n/2, Count: int64(n), Seconds: 0.5, PerBar: 4})
+		out = l.Due(at, at+block, out)
+	}
+	timesWant(t, "with them back", times(out, 60), 2, 5, 7, 9)
+}
+
+// A hand plays to what it hears, which is late by the speakers' lag.
+func TestLag(t *testing.T) {
+	l := &Loop{Lag: 0.1}
+	l.Press(10)
+	tap(l, 60, 10, 0.2)
+	l.Press(12) // no lag here, where it is played to nothing
+	timesWant(t, "the first layer", times(run(l, 12, 12.4), 60), 2, 12)
+	l.Press(12.4)
+	tap(l, 62, 13.1, 0.3) // to the sound of 13
+	l.Hit(36, 90, 13.6, true)
+	l.Hit(38, 90, 13.6, false) // a song's, which is on the clock
+	ds := run(l, 12.4, 16)
+	timesWant(t, "the note", times(ds, 62), 2, 15)
+	timesWant(t, "the pad", times(ds, 36), 2, 15.5)
+	timesWant(t, "the song's drum", times(ds, 38), 2, 15.6)
+	for _, d := range ds {
+		if d.Note.Key == 62 && !near(d.Dur, 0.3, 2) {
+			t.Errorf("the note lasts %v", d.Dur)
+		}
+	}
+}
+
 func TestSnap(t *testing.T) {
+
 	l := &Loop{}
 	l.Press(10)
 	tap(l, 60, 10.03, 0.1)
@@ -391,7 +434,7 @@ func TestLinkRoundTrip(t *testing.T) {
 	l.layers[0].Voice = "syn-shape=organ"
 	l.Press(12)
 	l.Pass(50, 80, 12.2, 1.9)
-	l.Hit(36, 127, 12.7)
+	l.Hit(36, 127, 12.7, true)
 	l.Press(13)
 	b := l.Encode()
 	var m Loop
