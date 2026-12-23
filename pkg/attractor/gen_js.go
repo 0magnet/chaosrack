@@ -710,7 +710,7 @@ func (g *generator) audioUpdate(i int) {
 	if genHeard(i) {
 		level = aud.fg().Amp(i) * 0.3 // headroom
 	}
-	g.gain[i].Get("gain").Set("value", level)
+	gainSet(g.gain[i], level)
 }
 
 // genStartLead is how far ahead of the audio clock a generator's node is

@@ -142,11 +142,24 @@ func ReverbImpulse(sr, size float64) []float32 {
 	return out
 }
 
+// EchoTimeGlide is how long the echo takes to reach a new TIME, in seconds:
+// its pitch bends on the way, as a tape's does.
+const EchoTimeGlide = 0.1
+
 // RoomSound is a Room sounding, a sample at a time.
 type RoomSound struct {
 	sr   float64
 	echo echo
 	verb *reverb
+	// The knobs as they are followed, so that turning one does not click.
+	echoes, turns, wait, verbed LevelGlide
+	// into fades in what goes into an echo or a reverb just switched on, which
+	// would answer the note begun half way with a click of its own.
+	into     LevelGlide
+	sounding bool // a note was, as the last stretch ended
+	// last is the reverb of the SIZE before, and lasting what is left of it.
+	last    *reverb
+	lasting float64
 	// quiet is how many samples it has been silent, counting from the last
 	// one put in.
 	quiet int
@@ -184,16 +197,24 @@ func (r Room) echoSeconds() float64 {
 
 // Add puts the notes in out through the room r and adds what it answers.
 func (s *RoomSound) Add(r Room, out []float32) {
-	if r.Off() {
-		s.echo, s.verb, s.quiet = echo{}, nil, math.MaxInt32
+	if r.Off() && s.echoes.at == 0 && s.verbed.at == 0 {
+		*s = RoomSound{sr: s.sr, quiet: math.MaxInt32, sounding: len(out) > 0 && out[len(out)-1] != 0}
 		return
 	}
 	if r.Echo > 0 && s.echo.buf == nil {
 		s.echo.buf = make([]float64, int(EchoSecondsMost*s.sr)+4)
+		if s.sounding {
+			s.into.Rise()
+		}
 	}
 	if r.Verb > 0 && (s.verb == nil || s.verb.size != r.Size) {
+		s.last, s.lasting = s.verb, 1
+		if s.sounding {
+			s.into.Rise()
+		}
 		s.verb = newReverb(s.sr, r.Size)
 	}
+	level, wait := LevelGlideShare(s.sr, LevelGlideSeconds), LevelGlideShare(s.sr, EchoTimeGlide)
 	for i, x := range out {
 		if x != 0 {
 			s.quiet = 0
@@ -201,11 +222,18 @@ func (s *RoomSound) Add(r Room, out []float32) {
 			s.quiet++
 		}
 		y := 0.0
-		if r.Echo > 0 {
-			y += r.Echo * s.echo.next(float64(x), r.Time*s.sr, r.Feedback)
+		in := float64(x) * s.into.Next(1, level)
+		if at := s.echoes.Next(r.Echo, level); s.echo.buf != nil && at > 0 {
+			y += at * s.echo.next(in, s.wait.Next(r.Time*s.sr, wait), s.turns.Next(r.Feedback, level))
 		}
-		if r.Verb > 0 {
-			y += r.Verb * s.verb.next(float64(x))
+		if at := s.verbed.Next(r.Verb, level); s.verb != nil && at > 0 {
+			y += at * s.verb.next(in)
+			if s.last != nil {
+				y += at * s.lasting * s.last.next(0)
+				if s.lasting *= 1 - level; s.lasting < 1e-4 {
+					s.last = nil
+				}
+			}
 		}
 		out[i] += float32(y)
 	}

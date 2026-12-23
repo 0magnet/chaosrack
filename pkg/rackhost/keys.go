@@ -434,6 +434,8 @@ func (v *keyVoice) stopsAt() int {
 type keyBank struct {
 	p      keysynth.Params
 	lvl    float64
+	level  keysynth.LevelGlide // lvl as it is followed
+	gains  []float64           // and at each sample being made, with the headroom
 	voices []*keyVoice
 	held   map[int]*keyVoice // the notes whose keys are down
 	edits  int               // counts the keys going down and up, for the picture
@@ -639,7 +641,10 @@ func (k *keyBank) setShape(shape string) {
 // beside it, in k.stereo.side.
 func (k *keyBank) render(out []float32, n int) {
 	clear(out[:n])
-	g := k.lvl * keysHeadroom
+	k.gains = grown(k.gains, n)
+	for j := range k.gains {
+		k.gains[j] = k.level.Next(k.lvl, levelShare) * keysHeadroom
+	}
 	k.arpRun(n)
 	k.lfoRun(n)
 	dealt := &k.spread.dealt
@@ -668,6 +673,7 @@ func (k *keyBank) render(out []float32, n int) {
 				v.linesAim()
 			}
 			x, on = v.next(j)
+			g := k.gains[j]
 			if fanned {
 				if j%cutEvery == 0 {
 					v.fan.next(k.clock+j, k.stereo.angle[j/cutEvery], min(cutEvery, n-j))

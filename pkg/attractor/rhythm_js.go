@@ -64,7 +64,7 @@ func (r *rhythmSection) updateRouting() {
 	lvl := fgFloat(dom.Doc.Call("getElementById", "rhythm-lvl")) / 100
 	// Headroom: a samba puts four voices on some steps, and a bass drum alone
 	// already peaks at 0.9.
-	r.master.Get("gain").Set("value", lvl*0.35)
+	gainSet(r.master, lvl*0.35)
 }
 
 // lightLamp lights the lamp of the beat being heard.

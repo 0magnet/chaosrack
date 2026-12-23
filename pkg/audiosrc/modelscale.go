@@ -1,6 +1,10 @@
 package audiosrc
 
-import "math"
+import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/keysynth"
+)
 
 // ModelScale centers Model Out's three signals and scales each to its own
 // swing, since a model's coordinates are arbitrary in offset and size (the
@@ -15,6 +19,8 @@ type ModelScale struct {
 	// how many samples it holds (modelScaleCheckSeconds).
 	lo, hi [3]float64
 	seen   [3]int
+	// level is the level asked for, as it is followed: a jump would click.
+	level [3]keysynth.LevelGlide
 }
 
 // The time constants of the center and of the swing, in seconds. The swing
@@ -42,6 +48,7 @@ func (m *ModelScale) Reset() { *m = ModelScale{} }
 func (m *ModelScale) Scale(out *[3][]float32, n int, level, rate float64) {
 	kc := 1 - math.Exp(-1/(modelScaleCenterSeconds*rate))
 	kr := math.Exp(-1 / (modelScaleReleaseSeconds * rate))
+	kl := keysynth.LevelGlideShare(rate, keysynth.LevelGlideSeconds)
 	for c := range out {
 		s := out[c][:n]
 		if !m.primed[c] {
@@ -85,7 +92,7 @@ func (m *ModelScale) Scale(out *[3][]float32, n int, level, rate float64) {
 			} else {
 				swing *= kr
 			}
-			s[i] = float32(math.Max(-1, math.Min(1, (x-center)*level/math.Max(swing, 1e-6))))
+			s[i] = float32(math.Max(-1, math.Min(1, (x-center)*m.level[c].Next(level, kl)/math.Max(swing, 1e-6))))
 		}
 		m.center[c], m.swing[c] = center, swing
 	}

@@ -433,7 +433,7 @@ func (to *tonematrix) updateRouting() {
 		return
 	}
 	lvl := fgFloat(dom.Doc.Call("getElementById", "tm-lvl")) / 100
-	to.master.Get("gain").Set("value", lvl*0.3) // headroom for full columns
+	gainSet(to.master, lvl*0.3) // headroom for full columns
 }
 
 // stepDur returns one grid column's duration: a sixteenth, a quarter of a

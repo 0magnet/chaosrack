@@ -246,10 +246,10 @@ func (k *keyboard) updateRouting() {
 		return
 	}
 	lvl := fgFloat(dom.Doc.Call("getElementById", "keys-lvl")) / 100
-	k.master.Get("gain").Set("value", lvl*0.25) // headroom for chords
+	gainSet(k.master, lvl*0.25) // headroom for chords
 	for _, bus := range mixSpread.bus {
 		if bus.Truthy() {
-			bus.Get("gain").Set("value", lvl*0.25)
+			gainSet(bus, lvl*0.25)
 		}
 	}
 }

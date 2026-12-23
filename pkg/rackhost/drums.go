@@ -9,6 +9,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/drumkit"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/flowdrum"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -40,6 +41,9 @@ type drumHit struct {
 
 // drumBank is the Drums bay's sound.
 type drumBank struct {
+	// level is LEVEL as it is followed, and gains that at each sample being made.
+	level keysynth.LevelGlide
+	gains []float64
 	p     drumkit.Params
 	cache map[int][]float32 // each note's hit as the knobs are set
 	hits  []drumHit
@@ -108,7 +112,10 @@ func (d *drumBank) retune() { clear(d.cache) }
 // the ones that have rung out.
 func (d *drumBank) render(out []float32, n int) {
 	clear(out[:n])
-	g := d.p.Level * drumkit.Headroom
+	d.gains = grown(d.gains, n)
+	for j := range d.gains {
+		d.gains[j] = d.level.Next(d.p.Level, levelShare) * drumkit.Headroom
+	}
 	live := d.hits[:0]
 	for _, h := range d.hits {
 		j := 0
@@ -125,7 +132,7 @@ func (d *drumBank) render(out []float32, n int) {
 				}
 				x *= 1 - float64(k)/drumFade
 			}
-			out[j] += float32(g * x)
+			out[j] += float32(d.gains[j] * x)
 			h.n++
 		}
 		if h.n < len(h.buf) {

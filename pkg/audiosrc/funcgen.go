@@ -1,6 +1,10 @@
 package audiosrc
 
-import "math"
+import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/keysynth"
+)
 
 // FuncGen is the rack's four signal generators, made in the tab: four
 // independent oscillators (X, Y, Z, V: Gen 1 to 4 on the panel), each with
@@ -35,7 +39,15 @@ type osc struct {
 	envOn    bool
 	atk, dcy float64
 	envT     float64
+	// slip is what the envelope was above where its knobs last put it, dying
+	// away: a jump would click. heard is the solo, followed for the same reason.
+	slip    float64
+	started bool // it has made a sample, so there is something to click
+	heard   keysynth.LevelGlide
 }
+
+// genGlide is how much of the way to a new level a generator goes in a sample.
+var genGlide = keysynth.LevelGlideShare(48000, keysynth.LevelGlideSeconds)
 
 // Oscillator indices.
 const (
@@ -94,7 +106,11 @@ func (f *FuncGen) SetSampleRate(sr int) { f.sr = sr }
 // in seconds.
 func (f *FuncGen) SetEnv(i int, on bool, atk, dcy float64) {
 	o := &f.osc[i]
+	was := o.envelope()
 	o.envOn, o.atk, o.dcy = on, atk, dcy
+	if o.started {
+		o.slip += was - o.envelope()
+	}
 }
 
 // SetSolo makes oscillator i the only one let through, or with −1 lets them
@@ -151,15 +167,29 @@ func Waveform(kind int, ph float64) float64 {
 	}
 }
 
+// envelope is the level the envelope's knobs give now, 1 while it is off.
+func (o *osc) envelope() float64 {
+	if !o.envOn {
+		return 1
+	}
+	return EnvAt(o.envT, o.atk, o.dcy)
+}
+
 // step runs the oscillator forward one sample at rate sr, envelope and all,
 // and returns its value.
 func (o *osc) step(sr float64) float64 {
+	o.started = true
 	v := o.raw(sr)
 	if o.off {
 		v = 0
 	}
+	if o.envOn || o.slip != 0 {
+		v *= o.envelope() + o.slip
+		if o.slip *= 1 - genGlide; math.Abs(o.slip) < 1e-5 {
+			o.slip = 0
+		}
+	}
 	if o.envOn {
-		v *= EnvAt(o.envT, o.atk, o.dcy)
 		o.envT += 1 / sr
 		if p := o.atk + o.dcy; p > 0 && o.envT >= p {
 			o.envT -= p
@@ -230,10 +260,11 @@ func (f *FuncGen) Next(out *[OscCount]float64) {
 	sr := float64(f.sr)
 	for i := range f.osc {
 		v := f.osc[i].step(sr)
-		if !f.Audible(i) {
-			v = 0
+		audible := 0.0
+		if f.Audible(i) {
+			audible = 1
 		}
-		out[i] = v
+		out[i] = v * f.osc[i].heard.Next(audible, genGlide)
 	}
 }
 

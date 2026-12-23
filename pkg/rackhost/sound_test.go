@@ -204,3 +204,48 @@ func TestModelOutPlaysTheModel(t *testing.T) {
 		t.Error("the globe has no equations, and the speaker still plays")
 	}
 }
+
+// A level turned while a sound is on, all at once or a little each frame,
+// makes no click: the wave has no corner that it lacks while the level rests.
+func TestTurningALevelDoesNotClick(t *testing.T) {
+	for _, c := range []struct {
+		id, from, to string
+		sets         []string
+		keys         bool
+	}{
+		{"mix-sl-g1", "0", "1", []string{"gen-x-wave", "0", "mix-rl-g1", "1"}, false},
+		{"gen-x-atk", "500", "20", []string{"gen-x-wave", "0", "gen-x-env", "rpt", "mix-sl-g1", "1"}, false},
+		{"gen-solo", "", "y", []string{"gen-x-wave", "0", "mix-sl-g1", "1"}, false},
+		{"mo-lvl", "20", "100", []string{"mix-sl-mx", "1"}, false},
+		{"mix-sl-mx", "1", "0", nil, false},
+		{"keys-lvl", "100", "20", []string{"mix-sl-ky", "1"}, true},
+	} {
+		t.Run(c.id, func(t *testing.T) {
+			r := newRack(t)
+			set(t, r, append(c.sets, c.id, c.from)...)
+			if c.keys {
+				r.sound.mu.Lock()
+				r.sound.keys.down(57, 0)
+				r.sound.mu.Unlock()
+			}
+			fill(r, 0.5)
+			corner := func(turn bool) float64 {
+				var out []float32
+				for f := range 20 {
+					if turn && f == 5 {
+						set(t, r, c.id, c.to)
+					}
+					out = append(out, fill(r, 0.02)...)
+				}
+				worst := 0.0
+				for i := 3; i < len(out); i++ {
+					worst = math.Max(worst, math.Abs(float64(out[i]-3*out[i-1]+3*out[i-2]-out[i-3])))
+				}
+				return worst
+			}
+			if rest, turned := corner(false), corner(true); turned > 2*rest+0.02 {
+				t.Errorf("turning %s from %s to %s: a corner of %.4f, against %.4f at rest", c.id, c.from, c.to, turned, rest)
+			}
+		})
+	}
+}

@@ -47,9 +47,9 @@ func (r *synthRoom) update() {
 		r.delay.Call("connect", r.echoOut)
 	}
 	if r.delay.Truthy() {
-		r.delay.Get("delayTime").Set("value", p.Time)
-		r.turns.Get("gain").Set("value", p.Feedback)
-		r.echoOut.Get("gain").Set("value", p.Echo)
+		gainGlide(r.delay, "delayTime", p.Time, keysynth.EchoTimeGlide)
+		gainSet(r.turns, p.Feedback)
+		gainSet(r.echoOut, p.Echo)
 	}
 	r.echoing = r.wire(r.echoing, p.Echo > 0, r.delay, r.echoOut)
 	if p.Verb > 0 && r.size != p.Size {
@@ -63,7 +63,7 @@ func (r *synthRoom) update() {
 		r.size = p.Size
 	}
 	if r.verbOut.Truthy() {
-		r.verbOut.Get("gain").Set("value", p.Verb)
+		gainSet(r.verbOut, p.Verb)
 	}
 	r.verbing = r.wire(r.verbing, p.Verb > 0, r.verb, r.verbOut)
 }

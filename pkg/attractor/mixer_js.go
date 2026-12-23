@@ -418,7 +418,7 @@ func mixOutSync() {
 	for r := range mixOut.send {
 		for s, g := range mixOut.send[r] {
 			if g.Truthy() {
-				g.Get("gain").Set("value", mixer.pin[r][s])
+				gainSet(g, float64(mixer.pin[r][s]))
 			}
 		}
 	}

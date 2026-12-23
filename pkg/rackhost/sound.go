@@ -50,10 +50,10 @@ var spkRows = [2]string{"sl", "sr"}
 // sampleRate is the rate the rack's sound is made at.
 const sampleRate = 48000
 
-// levelGlide is how long a level change takes to arrive, in seconds: the
+// levelShare is how far a sample takes a level to where its knob is: the
 // page's speakers glide to a new gain (setTargetAtTime) rather than jump to
 // it, which would click.
-const levelGlide = 0.01
+var levelShare = keysynth.LevelGlideShare(sampleRate, keysynth.LevelGlideSeconds)
 
 // sound is what the rack makes and where it goes. Its lock is taken after
 // r.mu and after the scene's, never before either.
@@ -67,7 +67,10 @@ type sound struct {
 	on      [audiosrc.OscCount]bool    // its wave is not off
 	// spk is each column's pin to the left and right speaker: the Mixer's
 	// SPK rows, as the mix-sl-* and mix-sr-* controls hold them.
-	spk     [2][nSources]float64
+	spk [2][nSources]float64
+	// pins is spk as the speakers follow it: a pin that jumps clicks.
+	pins    [2][nSources]keysynth.LevelGlide
+	spkNow  [2][nSources]float64
 	model   modelVoice
 	speaker Speaker
 	tap     func(left, right []float32) // takes what the speakers play as well
@@ -446,9 +449,9 @@ func (s *sound) uses(src int) bool {
 }
 
 // grown is b at n samples, made bigger if it must be.
-func grown(b []float32, n int) []float32 {
+func grown[T float32 | float64](b []T, n int) []T {
 	if cap(b) < n {
-		return make([]float32, n)
+		return make([]T, n)
 	}
 	return b[:n]
 }
@@ -468,7 +471,7 @@ func (s *sound) modelUsed() bool {
 func (s *sound) render(left, right []float32) {
 	n := len(left)
 	tapping := s.observed.tapping()
-	modelOn := s.modelUsed()
+	modelOn := s.modelUsed() || s.modelFading()
 	if modelOn {
 		s.model.render(&s.mo, n)
 	}
@@ -495,6 +498,7 @@ func (s *sound) render(left, right []float32) {
 	dealing := keysOn && s.keys.spread.on
 	s.drumFlow(n)
 	drumsOn := len(s.drums.hits) > 0
+	s.levelsRest(keysOn, drumsOn)
 	if drumsOn {
 		s.dr = grown(s.dr, n)
 		s.drums.render(s.dr, n)
@@ -523,10 +527,10 @@ func (s *sound) render(left, right []float32) {
 	}
 	kyPin := (s.spk[0][srcKY] + s.spk[1][srcKY]) / 2
 	drPin := (s.spk[0][srcDR] + s.spk[1][srcDR]) / 2
-	k := 1 - math.Exp(-1/(levelGlide*sampleRate))
+	k := levelShare
 	var own *speakersOwn
 	if s.speakersHeard || s.capt.loopback {
-		own = &speakersOwn{spk: &s.spk}
+		own = &speakersOwn{spk: &s.spkNow}
 	}
 	s.rack.own, s.mod.own = own, own
 	for j := range n {
@@ -562,14 +566,15 @@ func (s *sound) render(left, right []float32) {
 		if fxOn {
 			v[srcFX] = float64(s.fx[j])
 		}
+		s.pinsFollow()
 		var l, rt float64
 		for i, x := range v {
 			xl, xr := x, x
 			if i == srcKY {
 				xl, xr = ky[0], ky[1]
 			}
-			l += xl * s.spk[0][i]
-			rt += xr * s.spk[1][i]
+			l += xl * s.spkNow[0][i]
+			rt += xr * s.spkNow[1][i]
 		}
 		left[j], right[j] = float32(l), float32(rt)
 		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)
@@ -630,4 +635,36 @@ func (r *Rack) genOutSet(g int) (more [][2]string) {
 		}
 	}
 	return more
+}
+
+// modelFading reports whether a speaker's pin from Model Out is still on its
+// way down.
+func (s *sound) modelFading() bool {
+	for side := range s.pins {
+		for c := range 3 {
+			if s.pins[side][srcModel+c].At() != 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// pinsFollow moves the speakers' pins a sample on toward where they are set.
+func (s *sound) pinsFollow() {
+	for side := range s.pins {
+		for i := range s.pins[side] {
+			s.spkNow[side][i] = s.pins[side][i].Next(s.spk[side][i], levelShare)
+		}
+	}
+}
+
+// levelsRest has the levels nothing sounds at be where they are set at once.
+func (s *sound) levelsRest(keysOn, drumsOn bool) {
+	if !keysOn {
+		s.keys.level.Rest()
+	}
+	if !drumsOn {
+		s.drums.level.Rest()
+	}
 }

@@ -27,12 +27,13 @@ type matrix struct {
 	// preset's.
 	perBeat, beats int
 
-	armed, run bool
-	bpm        float64
-	steps      int     // where the loop ends
-	root       int     // midi note of the bottom row
-	wave       int     // the pads' wave
-	lvl, dlvl  float64 // the pads' and the drums' levels, 0..1
+	armed, run    bool
+	bpm           float64
+	steps         int                 // where the loop ends
+	root          int                 // midi note of the bottom row
+	wave          int                 // the pads' wave
+	lvl, dlvl     float64             // the pads' and the drums' levels, 0..1
+	level, dlevel keysynth.LevelGlide // the same as they are followed
 	// decay, accent and swing are those knobs (rhythm.PadSeconds, PadGain
 	// and SwingDelay).
 	decay, accent, swing float64
@@ -157,10 +158,10 @@ func (m *matrix) render(tm, dr []float32, n int) {
 			}
 		}
 		m.voices = live
-		tm[j] = float32(out[busTM] * m.lvl * 0.3) // headroom for full columns
+		tm[j] = float32(out[busTM] * m.level.Next(m.lvl, levelShare) * 0.3) // headroom for full columns
 		// Headroom: a samba puts four drums on some steps, and a bass drum
 		// alone peaks at 0.9.
-		dr[j] = float32(out[busDR] * m.dlvl * 0.35)
+		dr[j] = float32(out[busDR] * m.dlevel.Next(m.dlvl, levelShare) * 0.35)
 	}
 	if !m.synth.sounding() {
 		return

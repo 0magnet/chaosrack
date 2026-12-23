@@ -87,7 +87,7 @@ func (d *drumKit) ensureGraph() js.Value {
 		d.master.Call("connect", mixIn("dr"))
 	}
 	d.ctx = ctx
-	d.master.Get("gain").Set("value", d.p.Level*drumkit.Headroom)
+	gainSet(d.master, d.p.Level*drumkit.Headroom)
 	return ctx
 }
 
@@ -213,7 +213,7 @@ func drumKnobCell(row js.Value, k synthKnob) {
 		drumKnobCellApply(row, k, func(v float64) {
 			*f = v / 100
 			if drums.master.Truthy() {
-				drums.master.Get("gain").Set("value", drums.p.Level*drumkit.Headroom)
+				gainSet(drums.master, drums.p.Level*drumkit.Headroom)
 			}
 		})
 		return

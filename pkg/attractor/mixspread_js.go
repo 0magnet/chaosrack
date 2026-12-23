@@ -59,9 +59,9 @@ func mixSpreadSync() {
 		if mixSpread.on {
 			whole, dealt = 0, whole
 		}
-		send.Get("gain").Set("value", dealt)
+		gainSet(send, float64(dealt))
 		if g := mixOut.send[row][ky]; g.Truthy() {
-			g.Get("gain").Set("value", whole)
+			gainSet(g, float64(whole))
 		}
 	}
 }
