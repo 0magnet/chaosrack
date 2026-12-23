@@ -23,6 +23,8 @@ type Swarm struct {
 	// ext is the attractor's size, measured when seeded: the scale the seed
 	// ball and the escape guard are set against.
 	ext float64
+	// loose is how many particles HOLD had not caught at the last StepHeld.
+	loose int
 }
 
 // SwarmSeedSpread is the seed ball's radius as a share of the attractor's
@@ -117,9 +119,28 @@ func (s *Swarm) Step(f Deriv, dt float64, steps int, euler bool) {
 	}
 }
 
+// swarmLooseStepsMost is how many steps a frame the particles HOLD is still
+// catching take together. Each costs several times a free one, and two hundred
+// thousand of them at four steps each left one frame a second.
+const swarmLooseStepsMost = 200_000
+
+// HeldSteps is how many of want steps a frame a held swarm is to take: fewer
+// while many of its particles are still being caught, and never none.
+func (s *Swarm) HeldSteps(want int) int {
+	loose := s.loose
+	if len(s.runs) == 0 {
+		loose = len(s.P) // nothing is known of them yet
+	}
+	if loose == 0 {
+		return want
+	}
+	return min(want, max(swarmLooseStepsMost/loose, 1))
+}
+
 // StepHeld is Step for a flow held on a loop, each particle keeping its own
 // place on it.
 func (s *Swarm) StepHeld(step HeldStep, dt float64, steps int) {
+	s.loose = 0
 	if len(s.runs) < len(s.P) {
 		s.runs = append(s.runs, make([]HoldRun, len(s.P)-len(s.runs))...)
 	}
@@ -127,6 +148,9 @@ func (s *Swarm) StepHeld(step HeldStep, dt float64, steps int) {
 	for i := range s.P {
 		x, y, z := s.P[i][0], s.P[i][1], s.P[i][2]
 		x, y, z = step(&s.runs[i], x, y, z, dt, steps)
+		if !s.runs[i].riding {
+			s.loose++
+		}
 		if !(x < lim && x > -lim && y < lim && y > -lim && z < lim && z > -lim) {
 			s.P[i] = s.near(s.P[s.rng.IntN(len(s.P))])
 			continue

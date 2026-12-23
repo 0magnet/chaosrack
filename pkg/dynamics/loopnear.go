@@ -162,7 +162,13 @@ func (l *Loop) settle(v *state4, pos float64, turns int) (p loopPlace) {
 		if !(den > 0) {
 			break
 		}
-		pos += min(max(num/den, -40), 40)
+		move := num / den
+		if move > 40 { // comparisons: min and max are slow in wasm
+			move = 40
+		} else if move < -40 {
+			move = -40
+		}
+		pos += move
 	}
 	p.pos = pos
 	for k := range 4 {

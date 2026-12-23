@@ -51,7 +51,7 @@ func generateSwarm(dt float64, deriv dynamics.Deriv) {
 	steps := effSubSteps(swarmStepsPerFrame*max(sim.speedSteps, 1), n, frameBudgetCompiled)
 	dt *= float64(sim.speedScale)
 	if held, ok := dynamics.FlowHeld(run.selectedMode); ok {
-		swarm.s.StepHeld(held, dt, steps)
+		swarm.s.StepHeld(held, dt, swarm.s.HeldSteps(steps))
 	} else {
 		swarm.s.Step(deriv, dt, steps, dynamics.UsingEuler())
 	}

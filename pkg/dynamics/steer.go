@@ -149,15 +149,23 @@ type HoldRun struct {
 	// riding is a run so near its loop that it is read off it, and at the state
 	// it was left in: one moved since is off it.
 	riding bool
-	at     state4
+	// waits is how many steps a run away from the loop takes before it looks
+	// for it again.
+	waits int8
+	at    state4
 }
 
+// steerWaits is a run's waits: it is about as many steps as cross steerReach.
+const steerWaits = 3
+
 // push is the nudge at v for the run r and its size, 0 away from the loop.
-func (s *Steer) push(r *HoldRun, v *state4) (u state4, size float64) {
+// turns is how many steps of Newton's method go from r.pos to the place
+// nearest v.
+func (s *Steer) push(r *HoldRun, v *state4, turns int) (u state4, size float64) {
 	var p loopPlace
 	on := r.loop == s.loop
 	if on {
-		p = s.loop.settle(v, r.pos, 2)
+		p = s.loop.settle(v, r.pos, turns)
 		on = p.off < steerReach
 	}
 	if !on {
@@ -191,7 +199,7 @@ func (s *Steer) Nudge(v [4]float64) (share float64, held bool) {
 	if !ok {
 		return 0, false
 	}
-	_, size := s.push(&HoldRun{}, &v)
+	_, size := s.push(&HoldRun{}, &v, 2)
 	return size / s.loop.speed, p.off < steerHeldOff
 }
 
@@ -249,7 +257,7 @@ func (s *Steer) stepAt(r *HoldRun, f Deriv4, v state4, dt float64) state4 {
 	if s.Ride(r, &v, dt) {
 		return v
 	}
-	u, _ := s.push(r, &v)
+	u, _ := s.push(r, &v, 2)
 	if s.board(r, &v, dt) {
 		return v
 	}
@@ -435,8 +443,22 @@ func (s *Steer) heldStep(f Deriv) HeldStep {
 			if s.Ride(r, &v, dt*float64(steps)) {
 				break
 			}
-			u, _ = s.push(r, &v)
-			if !s.board(r, &v, dt) {
+			if r.waits > 0 {
+				r.waits--
+				v[0], v[1], v[2] = RK4(f, dt, v[0], v[1], v[2])
+				continue
+			}
+			var size float64
+			u, size = s.push(r, &v, 1)
+			switch {
+			case s.board(r, &v, dt):
+			case size == 0:
+				if r.loop == nil {
+					r.waits = steerWaits
+				}
+				v[0], v[1], v[2] = RK4(f, dt, v[0], v[1], v[2])
+			default:
+				r.pos += dt / s.loop.step // about where the step ends, so the next push has one turn to settle
 				v[0], v[1], v[2] = RK4(nudged, dt, v[0], v[1], v[2])
 			}
 		}

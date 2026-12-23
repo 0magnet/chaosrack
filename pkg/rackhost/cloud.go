@@ -100,7 +100,7 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		want := int(math.Round(swarmStepsPerFrame * float64(sub) * frameDt * 60))
 		steps := max(min(want, trailBudget/len(c.swarm.P)), 1)
 		if held, on := dynamics.FlowHeld(key); on {
-			c.swarm.StepHeld(c.heldYielding(held), dt*scale, steps)
+			c.swarm.StepHeld(c.heldYielding(held), dt*scale, c.swarm.HeldSteps(steps))
 		} else {
 			c.swarm.Step(f, dt*scale, steps, dynamics.UsingEuler())
 		}
