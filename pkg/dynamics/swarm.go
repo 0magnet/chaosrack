@@ -18,6 +18,9 @@ type Swarm struct {
 	P   [][3]float64
 	key string
 	rng *rand.Rand
+	// Hold is the run a held field keeps its place on the loop by (FlowSteered),
+	// begun again for each particle, or nil for a free one.
+	Hold *HoldRun
 	// ext is the attractor's size, measured when seeded: the scale the seed
 	// ball and the escape guard are set against.
 	ext float64
@@ -96,6 +99,9 @@ func (s *Swarm) near(p [3]float64) [3]float64 {
 func (s *Swarm) Step(f Deriv, dt float64, steps int, euler bool) {
 	lim := 1e3 * math.Max(s.ext, 1)
 	for i := range s.P {
+		if s.Hold != nil {
+			*s.Hold = HoldRun{}
+		}
 		x, y, z := s.P[i][0], s.P[i][1], s.P[i][2]
 		for range steps {
 			if euler {

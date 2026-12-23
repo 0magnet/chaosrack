@@ -222,13 +222,14 @@ func Params(mode string) []Param {
 	ps := params[mode]
 	if HasFlow(mode) {
 		ps = append(ps[:len(ps):len(ps)], integratorParam(mode))
+		ps = append(ps, steerParams(mode)...)
 	}
 	return ps
 }
 
-// Constants are a mode's constants and its step, without the INTG position
+// Constants are a mode's constants and its step, without the INTG, HOLD and LOOP
 // Params adds after them: what a bifurcation sweeps and a modulation routes
-// to, which a switch between two integrators is not.
+// to, which a switch between two integrators or a hold on the flow is not.
 func Constants(mode string) []Param { return params[mode] }
 
 // ParamModes lists the modes that have tunable constants, in stable order.
@@ -243,6 +244,13 @@ func ParamModes() []string {
 
 // ParamByID finds a parameter by the id a control addresses it with.
 func ParamByID(id string) (Param, bool) {
+	if mode, ok := SteerParam(id); ok {
+		for _, p := range steerParams(mode) {
+			if p.ID == id {
+				return p, true
+			}
+		}
+	}
 	if mode, ok := strings.CutSuffix(id, IntegratorSuffix); ok && HasFlow(mode) {
 		return integratorParam(mode), true
 	}
@@ -270,6 +278,9 @@ func SetParam(id string, v float32) error {
 	if v < p.Min || v > p.Max {
 		return fmt.Errorf("%s = %g is outside %g..%g", id, v, p.Min, p.Max)
 	}
+	if mode, ok := SteerParam(id); ok && v != p.Def && HoldRefusal(mode) != "" {
+		return fmt.Errorf("%s: %s", id, HoldRefusal(mode))
+	}
 	*p.Value = v
 	return nil
 }
@@ -283,4 +294,7 @@ func ResetParams() {
 		}
 	}
 	SetIntegrator(RK4Integrator) // every flow's INTG position, which no row of the table holds
+	for _, k := range steerKnobsOf {
+		k.hold, k.loop = 0, 1
+	}
 }

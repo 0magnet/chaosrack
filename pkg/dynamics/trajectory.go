@@ -63,6 +63,10 @@ type TrajectoryOptions struct {
 	// to stay under 65535 vertices: 4000 rings of 8 is 32000 of them.
 	MaxPoints int
 
+	// Free traces the flow running free whatever its HOLD says: what a picture
+	// of a held one is framed by, so that the view stays where it is.
+	Free bool
+
 	// Pause, when set, is called now and then between two steps, for a
 	// caller that shares the constants with another (ParamSet.Yield).
 	Pause func()
@@ -97,12 +101,19 @@ func DefaultTrajectory() TrajectoryOptions {
 func trajectoryDefaulted(o TrajectoryOptions) TrajectoryOptions {
 	d := DefaultTrajectory()
 	d.Pause = o.Pause
+	d.Free = o.Free
 	return d
 }
 
 // Trajectory integrates a registered flow from its own initial condition and
 // returns the path. It returns nil for a mode with no vector field.
 func Trajectory(mode string, o TrajectoryOptions) [][3]float64 {
+	// A held flow is traced from its loop on, as it is held whatever the
+	// integrator (FlowSteered4).
+	run := HoldRun{}
+	if s4, ok := flowSteered4(mode, &run, true); ok && s4.Steer != nil && !o.Free {
+		return trajectory4(s4, mode, o)
+	}
 	if Registered4(mode) {
 		if s4, ok := FlowFor4(mode); ok {
 			return trajectory4(s4, mode, o)

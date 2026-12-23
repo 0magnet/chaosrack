@@ -29,6 +29,9 @@ type Deriv func(x, y, z float64) (float64, float64, float64)
 type flowSys struct {
 	dt func() float64 // the mode's BASE dt (live: reads the param var)
 	f  Deriv
+	// fine is f in double precision throughout, for a classic whose f rounds to
+	// float32 as its render loop does.
+	fine Deriv
 }
 
 var flowSystems = map[string]flowSys{}
@@ -46,7 +49,7 @@ var classicSystems = map[string]classicSys{}
 // registerFlow adds a classic float32 system to BOTH registries: native form
 // for the render loop, float64-wrapped for the audio integrator. dt is
 // captured by pointer so param edits are live.
-func registerFlow(mode string, dt *float32, f func(x, y, z float32) (float32, float32, float32)) {
+func registerFlow(mode string, dt *float32, f func(x, y, z float32) (float32, float32, float32), fine Deriv) {
 	classicSystems[mode] = classicSys{dt: dt, f: f}
 	flowSystems[mode] = flowSys{
 		dt: func() float64 { return float64(*dt) },
@@ -54,6 +57,7 @@ func registerFlow(mode string, dt *float32, f func(x, y, z float32) (float32, fl
 			a, b, c := f(float32(x), float32(y), float32(z))
 			return float64(a), float64(b), float64(c)
 		},
+		fine: fine,
 	}
 }
 
@@ -136,6 +140,10 @@ type FlowSys4 struct {
 	// is. FlowFor4 fills it in from the integrator in force (integrator.go);
 	// what a registration says is not read.
 	Euler bool
+	// Steer holds the flow on one of its loops, and is nil for a flow running
+	// free (FlowSteered4). StepAt nudges; F, FT and At are the flow's own.
+	Steer *Steer
+	run   *HoldRun // the caller's, for Steer
 	// Own fills in the fields that keep scratch, for each caller of FlowFor4
 	// its own: the scene and the speaker step a typed flow at once.
 	Own func(s *FlowSys4)
@@ -152,6 +160,9 @@ func (s FlowSys4) At(v [4]float64, t float64) (dx, dy, dz, dw float64) {
 // StepAt is state v one step of dt on from time t, by the integrator the flow
 // is marked with.
 func (s FlowSys4) StepAt(v [4]float64, t, dt float64) [4]float64 {
+	if s.Steer != nil {
+		return s.Steer.stepAt(s.run, s.F, v, dt)
+	}
 	if s.Euler {
 		dx, dy, dz, dw := s.At(v, t)
 		return [4]float64{v[0] + dt*dx, v[1] + dt*dy, v[2] + dt*dz, v[3] + dt*dw}
@@ -165,6 +176,13 @@ func (s FlowSys4) StepAt(v [4]float64, t, dt float64) [4]float64 {
 		stage++
 		return s.FT(x, y, z, w, at[stage-1])
 	}, dt, v)
+}
+
+// WithRun is s keeping its place on the loop in r, for a caller that steps
+// more than one point of a held flow.
+func (s FlowSys4) WithRun(r *HoldRun) FlowSys4 {
+	s.run = r
+	return s
 }
 
 // A published map is never written again: Custom's system changes while the
@@ -268,23 +286,23 @@ func InitCondFor(mode string) [3]float32 {
 }
 
 func init() {
-	registerFlow("lorenz", &LorenzDT, lorenzDeriv)
-	registerFlow("rossler", &RosslerDT, rosslerDeriv)
-	registerFlow("chua", &ChuaDT, chuaDeriv)
-	registerFlow("aizawa", &AizawaDT, aizawaDeriv)
-	registerFlow("sprott", &SprottDT, sprottDeriv)
-	registerFlow("thomas", &ThomasDT, thomasDeriv)
-	registerFlow("halvorsen", &HalvorsenDT, halvorsenDeriv)
-	registerFlow("chen", &ChenDT, chenDeriv)
-	registerFlow("dadras", &DadrasDT, dadrasDeriv)
-	registerFlow("burkeshaw", &BurkeDT, burkeShawDeriv)
-	registerFlow("arneodo", &ArneodoDT, arneodoDeriv)
-	registerFlow("chenlee", &ChenLeeDT, chenLeeDeriv)
-	registerFlow("dequanli", &DequanDT, dequanDeriv)
-	registerFlow("threescroll", &ThreeScrollDT, threeScrollDeriv)
-	registerFlow("wangsun", &WangSunDT, wangSunDeriv)
-	registerFlow("lorenzmod2", &LorenzMod2DT, lorenzMod2Deriv)
-	registerFlow("simone", &SimoneDT, simoneDeriv)
+	registerFlow("lorenz", &LorenzDT, lorenzDeriv[float32], lorenzDeriv[float64])
+	registerFlow("rossler", &RosslerDT, rosslerDeriv[float32], rosslerDeriv[float64])
+	registerFlow("chua", &ChuaDT, chuaDeriv[float32], chuaDeriv[float64])
+	registerFlow("aizawa", &AizawaDT, aizawaDeriv[float32], aizawaDeriv[float64])
+	registerFlow("sprott", &SprottDT, sprottDeriv[float32], sprottDeriv[float64])
+	registerFlow("thomas", &ThomasDT, thomasDeriv[float32], thomasDeriv[float64])
+	registerFlow("halvorsen", &HalvorsenDT, halvorsenDeriv[float32], halvorsenDeriv[float64])
+	registerFlow("chen", &ChenDT, chenDeriv[float32], chenDeriv[float64])
+	registerFlow("dadras", &DadrasDT, dadrasDeriv[float32], dadrasDeriv[float64])
+	registerFlow("burkeshaw", &BurkeDT, burkeShawDeriv[float32], burkeShawDeriv[float64])
+	registerFlow("arneodo", &ArneodoDT, arneodoDeriv[float32], arneodoDeriv[float64])
+	registerFlow("chenlee", &ChenLeeDT, chenLeeDeriv[float32], chenLeeDeriv[float64])
+	registerFlow("dequanli", &DequanDT, dequanDeriv[float32], dequanDeriv[float64])
+	registerFlow("threescroll", &ThreeScrollDT, threeScrollDeriv[float32], threeScrollDeriv[float64])
+	registerFlow("wangsun", &WangSunDT, wangSunDeriv[float32], wangSunDeriv[float64])
+	registerFlow("lorenzmod2", &LorenzMod2DT, lorenzMod2Deriv[float32], lorenzMod2Deriv[float64])
+	registerFlow("simone", &SimoneDT, simoneDeriv[float32], simoneDeriv[float64])
 }
 
 // Capture records the vector field the shared RK4 loop was last called with.

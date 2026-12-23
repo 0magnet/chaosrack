@@ -1,7 +1,9 @@
 package dynamics
 
 import (
+	"maps"
 	"runtime"
+	"slices"
 	"sync"
 	"sync/atomic"
 )
@@ -48,6 +50,10 @@ var (
 					cells = append(cells, p.Value)
 				}
 			}
+		}
+		for _, mode := range slices.Sorted(maps.Keys(steerKnobsOf)) {
+			k := steerKnobsOf[mode]
+			cells = append(cells, &k.hold, &k.loop)
 		}
 		return cells
 	})

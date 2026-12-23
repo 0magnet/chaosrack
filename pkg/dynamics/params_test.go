@@ -73,6 +73,9 @@ func TestEveryParameterMovesItsSystem(t *testing.T) {
 			continue // a table for something Trajectory cannot integrate
 		}
 		for _, p := range Params(mode) {
+			if _, ok := SteerParam(p.ID); ok {
+				continue // TestEveryLoopHolds: HOLD off, LOOP turns nothing
+			}
 			ResetParams()
 			base := traj(t, mode)
 			if len(base) == 0 {
