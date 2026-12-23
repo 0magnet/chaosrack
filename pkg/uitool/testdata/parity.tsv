@@ -381,3 +381,28 @@ loop-mute3	5.9	level knob, with the mute and SND
 loop-lvl4	5.9	level knob, with the mute and SND
 loop-mute4	5.9	level knob, with the mute and SND
 mixer-spread	4.3	
+mix-sl-wx	11.5	mixer pin drawn a pixel lower natively
+mix-sl-wy	11.5	mixer pin drawn a pixel lower natively
+mix-sl-wz	11.5	mixer pin drawn a pixel lower natively
+mix-sr-wx	11.5	mixer pin drawn a pixel lower natively
+mix-sr-wy	11.5	mixer pin drawn a pixel lower natively
+mix-sr-wz	11.5	mixer pin drawn a pixel lower natively
+mix-rl-wx	11.5	mixer pin drawn a pixel lower natively
+mix-rl-wy	11.5	mixer pin drawn a pixel lower natively
+mix-rl-wz	11.5	mixer pin drawn a pixel lower natively
+mix-rr-wx	11.5	mixer pin drawn a pixel lower natively
+mix-rr-wy	11.5	mixer pin drawn a pixel lower natively
+mix-rr-wz	11.5	mixer pin drawn a pixel lower natively
+mix-ma-wx	11.5	mixer pin drawn a pixel lower natively
+mix-ma-wy	11.5	mixer pin drawn a pixel lower natively
+mix-ma-wz	11.5	mixer pin drawn a pixel lower natively
+syn-wxt	4.5	
+syn-wyt	4.5	
+syn-wzt	4.5	
+syn-wxd	4.5	
+syn-wyd	4.5	
+syn-wzd	4.5	
+wander-flow	4.5	
+wander-rate	4.5	
+wander-loop	4.5	
+wander-frz	19.0	switch thumb drop shadow
