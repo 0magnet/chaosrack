@@ -119,3 +119,28 @@ func BenchmarkListener(b *testing.B) {
 		l.Advance(1.0 / 60)
 	}
 }
+
+// The outline holds every note's disc and the path at any turn, so that a view
+// filled with it cuts nothing off.
+func TestTorusOutline(t *testing.T) {
+	torus := NewTorus()
+	for i := range Classes {
+		torus.Listener.Level[i] = 1
+	}
+	for _, fat := range []float64{0.2, 0.52, 0.8} {
+		torus.Fat = fat
+		high, wide := 0.0, 0.0
+		for _, p := range torus.Outline() {
+			high, wide = max(high, math.Abs(p[1])), max(wide, math.Abs(p[0]))
+		}
+		for k := range 24 {
+			torus.turn = [2]float64{float64(k) / 6, float64(k) / 8}
+			s := torus.Surface()
+			for i := 0; i < len(s.Verts); i += 5 {
+				if x, y := math.Abs(float64(s.Verts[i])), math.Abs(float64(s.Verts[i+1])); y > high*1.01 || x > wide*1.01 {
+					t.Fatalf("fat %v: a point at %v, %v, past the outline's %v, %v", fat, x, y, wide, high)
+				}
+			}
+		}
+	}
+}

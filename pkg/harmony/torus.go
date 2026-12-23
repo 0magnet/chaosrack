@@ -58,6 +58,10 @@ const (
 
 	passingTime = 0.4 // seconds under which a chord was only passed through
 	torusTilt   = 0.55
+
+	knobRadius = 0.16 // a note's disc, for a ring of 1
+	knobSwell  = 0.07 // how much larger it is while it sounds
+	knobLift   = 0.03 // how far off the tube it is
 )
 
 // The torus's picture: a column a note, an edge and a triangle, each a small
@@ -69,6 +73,9 @@ const (
 	tileEdges = Classes
 	tileFaces = tileEdges + 3*Classes
 	tilePath  = tileFaces + 2*Classes
+
+	picWide = namesWide * nameSide
+	picHigh = tilesHigh*tile + namesHigh
 )
 
 // NewTorus is a Torus that has heard nothing.
@@ -165,7 +172,25 @@ func (t *Torus) Advance(dt float64) {
 }
 
 // Reach is how far the torus goes from its middle, whatever its knobs.
-func (t *Torus) Reach() float64 { return Size * (1 + t.tube() + 0.1) }
+func (t *Torus) Reach() float64 { return Size * (1 + t.tube() + 0.4) }
+
+// Outline is points round the torus at its largest, notes and path with it,
+// whichever way it has turned: what a view of it has to hold.
+func (t *Torus) Outline() [][3]float64 {
+	const around, over, disc = 24, 12, Size * (knobRadius + knobSwell)
+	still := *t
+	still.turn = [2]float64{}
+	out := make([][3]float64, 0, 4*around*over)
+	for i := range around {
+		for j := range over {
+			p := still.at([2]float64{ringSteps * float64(i) / around, tubeSteps * float64(j) / over}, knobLift)
+			for _, way := range [4][2]float64{{disc, 0}, {-disc, 0}, {0, disc}, {0, -disc}} {
+				out = append(out, [3]float64{p[0] + way[0], p[1] + way[1], p[2]})
+			}
+		}
+	}
+	return out
+}
 
 func (t *Torus) tube() float64 { return min(max(t.Fat, 0.1), 0.9) }
 
@@ -188,7 +213,7 @@ func tileAt(i int, x, y float64) (u, v float32) {
 	const inset = 1.0
 	px := float64(i%tilesWide*tile) + inset + x*(tile-2*inset)
 	py := float64(i/tilesWide*tile) + inset + y*(tile-2*inset)
-	return float32(px / (tilesWide * tile)), float32(1 - py/(tilesHigh*tile+namesHigh))
+	return float32(px / picWide), float32(1 - py/picHigh)
 }
 
 func (t *Torus) vertex(p [3]float64, u, v float32) uint16 {
@@ -249,7 +274,7 @@ func (t *Torus) Surface() *rasterview.Surface {
 			mid := intervals[third].step
 			t.triangle(at, [2]float64{at[0] + mid[0], at[1] + mid[1]}, [2]float64{at[0] - 1, at[1] + 1}, min(1.5*lit, 1), tileFaces+2*p+k)
 		}
-		t.knob(p, at, 0.15+0.07*level[p])
+		t.knob(p, at, knobRadius+knobSwell*level[p])
 	}
 	t.path()
 	return &rasterview.Surface{Verts: t.verts, Faces: t.faces, Pic: t.pic, PicChange: t.picChange}
@@ -298,17 +323,21 @@ func (t *Torus) triangle(a, b, c [2]float64, grown float64, i int) {
 	}
 }
 
-// knob is note p, a disc r across.
+// knob is note p, a disc of radius r. It faces the front wherever it is, so
+// that its name can be read at the edge too, and stands before the surface by
+// as much as the surface leans under it, so that nothing there cuts into it.
 func (t *Torus) knob(p int, at [2]float64, r float64) {
-	const parts = 20
-	kx, ky := 2*math.Pi/ringSteps, 2*math.Pi*t.tube()/tubeSteps
-	middle := t.vertex(t.at(at, 0.05), 0, 0)
+	const parts = 36
+	mid := t.at(at, knobLift)
+	up := t.at(at, knobLift+1)
+	lean := math.Acos(min(max((up[2]-mid[2])/Size, -1), 1))
+	mid[2] += Size * r * min(0.1+math.Tan(min(lean, 1.1)), 1.5)
 	u, v := nameAt(p, 0.5, 0.5)
-	copy(t.verts[len(t.verts)-2:], []float32{u, v})
+	middle := t.vertex(mid, u, v)
 	for k := range uint16(parts + 1) {
 		s, c := math.Sincos(2 * math.Pi * float64(k) / parts)
 		u, v := nameAt(p, 0.5+0.5*c, 0.5-0.5*s)
-		i := t.vertex(t.at([2]float64{at[0] + r*c/kx, at[1] + r*s/ky}, 0.03), u, v)
+		i := t.vertex([3]float64{mid[0] + Size*r*c, mid[1] + Size*r*s, mid[2]}, u, v)
 		if k > 0 {
 			t.faces = append(t.faces, middle, i-1, i)
 		}
@@ -348,7 +377,7 @@ func noteColor(p int) [3]float64 {
 // paint draws the picture: how each note, edge and triangle is lit.
 func (t *Torus) paint(level *[Classes]float64) {
 	if t.pic == nil {
-		t.pic = image.NewRGBA(image.Rect(0, 0, tilesWide*tile, tilesHigh*tile+namesHigh))
+		t.pic = image.NewRGBA(image.Rect(0, 0, picWide, picHigh))
 	}
 	put := func(x, y int, c [3]float64) {
 		o := t.pic.PixOffset(x, y)
