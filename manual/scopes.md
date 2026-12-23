@@ -103,12 +103,12 @@ How much signal one division of height is worth, detented 1-2-5
 ### Input 1
 
 <!-- key: scope-in1 -->
-Input 1 — what input 1 is fed from: RACK L or R, CAP L or R, Gen 1 to 4, or the model's X, Y or Z
+Input 1 — which signal the first line on the screen draws: RACK L or R, CAP L or R, Gen 1 to 4, or the model's X, Y or Z
 
 ### Input 2
 
 <!-- key: scope-in2 -->
-Input 2 — what input 2 is fed from: RACK L or R, CAP L or R, Gen 1 to 4, or the model's X, Y or Z
+Input 2 — which signal the second line on the screen draws: RACK L or R, CAP L or R, Gen 1 to 4, or the model's X, Y or Z
 
 ### INPUT positions (both knobs, every scope)
 

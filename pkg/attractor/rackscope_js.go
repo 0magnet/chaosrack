@@ -266,7 +266,11 @@ func (ra *rackScope) wireScopeBeam() {
 	switchPots[ra.id("illum")] = sp
 	holder.Set("innerHTML", "")
 	holder.Call("appendChild", makeKnob(intens, js.Undefined(), false, true, true))
-	col := miniRow(miniKnob(illum, "I", true, true), miniKnob(focus, "F", true, true))
+	// The panel is built by now, and the ranges' own titles are stamped over.
+	il, fo := miniKnob(illum, "I", true, true), miniKnob(focus, "F", true, true)
+	il.Call("querySelector", ".knob").Set("title", doc("scope-illum"))
+	fo.Call("querySelector", ".knob").Set("title", doc("scope-focus"))
+	col := miniRow(il, fo)
 	if cell := holder.Call("closest", ".pcell"); cell.Truthy() {
 		cell.Call("appendChild", col)
 	}

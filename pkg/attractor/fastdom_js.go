@@ -590,7 +590,7 @@ const fastSource = `(function () {
         }
         var sels = c.querySelectorAll("select");
         for (j = 0; j < sels.length; j++) rec.sel.push(sels[j].title || "");
-        rec.nk = c.querySelectorAll(".knobsel").length;
+        rec.nk = c.querySelectorAll(".knobsel:not(.miniknob .knobsel)").length;
         var nums = c.querySelectorAll(".numin");
         for (j = 0; j < nums.length; j++) {
           rec.nums.push(!!(nums[j].classList && nums[j].classList.contains("u-step")));

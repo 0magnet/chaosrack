@@ -26,12 +26,12 @@ Gen 4 level (0–100)
 ### Gen 4 envelope attack
 
 <!-- key: gen-v-atk -->
-Gen 4 envelope attack — the rise from silence to its level, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 4 envelope attack — how long each pulse takes to swell up from silence, in milliseconds. It works only while the env button is lit.
 
 ### Gen 4 envelope decay
 
 <!-- key: gen-v-dcy -->
-Gen 4 envelope decay — the fall from its level back to silence, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 4 envelope decay — how long each pulse takes to die away again, in milliseconds. It works only while the env button is lit.
 
 ### Gen 4 envelope
 
@@ -80,12 +80,12 @@ Gen 1 level (0–100)
 ### Gen 1 envelope attack
 
 <!-- key: gen-x-atk -->
-Gen 1 envelope attack — the rise from silence to its level, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 1 envelope attack — how long each pulse takes to swell up from silence, in milliseconds. It works only while the env button is lit.
 
 ### Gen 1 envelope decay
 
 <!-- key: gen-x-dcy -->
-Gen 1 envelope decay — the fall from its level back to silence, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 1 envelope decay — how long each pulse takes to die away again, in milliseconds. It works only while the env button is lit.
 
 ### Gen 1 envelope
 
@@ -134,12 +134,12 @@ Gen 2 level (0–100)
 ### Gen 2 envelope attack
 
 <!-- key: gen-y-atk -->
-Gen 2 envelope attack — the rise from silence to its level, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 2 envelope attack — how long each pulse takes to swell up from silence, in milliseconds. It works only while the env button is lit.
 
 ### Gen 2 envelope decay
 
 <!-- key: gen-y-dcy -->
-Gen 2 envelope decay — the fall from its level back to silence, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 2 envelope decay — how long each pulse takes to die away again, in milliseconds. It works only while the env button is lit.
 
 ### Gen 2 envelope
 
@@ -188,12 +188,12 @@ Gen 3 level (0–100)
 ### Gen 3 envelope attack
 
 <!-- key: gen-z-atk -->
-Gen 3 envelope attack — the rise from silence to its level, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 3 envelope attack — how long each pulse takes to swell up from silence, in milliseconds. It works only while the env button is lit.
 
 ### Gen 3 envelope decay
 
 <!-- key: gen-z-dcy -->
-Gen 3 envelope decay — the fall from its level back to silence, in milliseconds. Used with the envelope on rpt; off, the level is steady and this changes nothing
+Gen 3 envelope decay — how long each pulse takes to die away again, in milliseconds. It works only while the env button is lit.
 
 ### Gen 3 envelope
 

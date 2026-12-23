@@ -62,6 +62,9 @@ func miniSelector(sel js.Value, legend string) js.Value {
 	wrap.Set("className", "knobwrap miniknob")
 	wrap.Call("setAttribute", "data-no-drag", "")
 	knob := selk.makeSelectorKnob(sel)
+	if t := sel.Get("title").String(); t != "" {
+		knob.Set("title", stripAddress(t))
+	}
 	knob.Get("classList").Call("add", "knobb")
 	wrap.Call("appendChild", knob)
 	if ptr := knob.Call("querySelector", ".knob-ptr"); ptr.Truthy() {

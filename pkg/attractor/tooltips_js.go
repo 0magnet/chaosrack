@@ -106,7 +106,7 @@ func stampSelectorKnobs(f *cellRead, mod, fallbackCtl, help string) {
 		case n == 1:
 			tip = withHelp(tip, help)
 		}
-		queueStamp(".knobsel", tip, i)
+		queueStamp(".knobsel:not(.miniknob .knobsel)", tip, i) // a mini has its own
 	}
 }
 

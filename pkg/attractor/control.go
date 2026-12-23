@@ -307,7 +307,8 @@ func (c *Control) annotate() {
 			}
 			queueStamp(".numin", tip, i)
 		}
-		stampAll(".knob:not(.knobsel):not(.knob-fine)", withHelp(ctl+sep+"knob", help))
+		// A mini knob is a control of its own and keeps the title it was made with.
+		stampAll(".knob:not(.knobsel):not(.knob-fine):not(.miniknob > .knob)", withHelp(ctl+sep+"knob", help))
 		if f.NKnob > 0 {
 			stampSelectorKnobs(f, c.module, ctl, help)
 		}
