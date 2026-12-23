@@ -9,8 +9,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// The anchors are what every contents link points at. If the slug rule drifts
-// from GitHub's, the table of contents still renders and every entry is a dead
+// The anchors are what every link to a heading points at. If the slug rule drifts
+// from GitHub's, the page still renders and every entry is a dead
 // link — which is exactly the kind of breakage nobody notices in review.
 func TestAnchor(t *testing.T) {
 	cases := []struct{ in, want string }{
@@ -68,34 +68,6 @@ func TestHeading(t *testing.T) {
 	}
 }
 
-// A heading inside a fenced code block is a shell comment, not a heading —
-// the README has several, and listing them would put nonsense in the contents.
-func TestTableOfContentsIgnoresCodeFences(t *testing.T) {
-	doc := "## Real\n\n```\n## Not a heading\n```\n\n### Also real\n"
-	got := tableOfContents(doc)
-	if want := "- [Real](#real)\n  - [Also real](#also-real)\n"; !contains(got, want) {
-		t.Errorf("got:\n%s\nwant it to contain:\n%s", got, want)
-	}
-	if contains(got, "Not a heading") {
-		t.Error("a heading inside a code fence was listed")
-	}
-}
-
-func TestReplaceRegion(t *testing.T) {
-	src := "before\n<!-- BEGIN TOC -->\nold\n<!-- END TOC -->\nafter\n"
-	got, err := replaceRegion(src, "TOC", "new")
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := "before\n<!-- BEGIN TOC -->\n\nnew\n\n<!-- END TOC -->\nafter\n"
-	if got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
-	if _, err := replaceRegion("no markers here", "TOC", "x"); err == nil {
-		t.Error("missing markers should be an error, not a silent no-op")
-	}
-}
-
 // The equations trailing a description belong in a code block; a second
 // paragraph of prose does not.
 func TestSplitDescription(t *testing.T) {
@@ -136,7 +108,7 @@ func TestReadmeCountsTheModels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := fmt.Sprintf("**%d models.**", len(attractor.CatalogKeys())); !strings.Contains(string(b), want) {
+	if want := fmt.Sprintf("**%d models**", len(attractor.CatalogKeys())); !strings.Contains(string(b), want) {
 		t.Errorf("README.md does not say %s", want)
 	}
 }
@@ -151,5 +123,36 @@ func TestControlText(t *testing.T) {
 		if name, text := controlText(panelControl{Label: c.label, Title: c.title}); name != c.name || text != c.text {
 			t.Errorf("%q, %q reads %q, %q", c.label, c.title, name, text)
 		}
+	}
+}
+
+// TestEveryModelAndModuleHasItsPlace holds the written pages to one entry for
+// each model and module, and the index to a link to each.
+func TestEveryModelAndModuleHasItsPlace(t *testing.T) {
+	t.Chdir("../..")
+	models := modelPages()
+	index := models[modelPagesDir+"/README.md"]
+	told := map[string]int{}
+	for _, g := range attractor.Catalog() {
+		have := pageAnchors(models[modelPagesDir+"/"+modelPageName(g.Label)])
+		for _, m := range g.Models {
+			told[m.Key]++
+			if told[m.Key] > 1 {
+				continue
+			}
+			if !have[anchor(m.Label)] {
+				t.Errorf("%s has no entry on its page", m.Label)
+			}
+			if !strings.Contains(index, "("+modelPlace(g.Label, m)+")") {
+				t.Errorf("the index does not link %s", m.Label)
+			}
+		}
+	}
+	modules, err := modulePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(modules) != len(modulePageList)+1 {
+		t.Errorf("%d module pages, want %d and an index", len(modules), len(modulePageList))
 	}
 }

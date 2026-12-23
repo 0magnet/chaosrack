@@ -9,7 +9,7 @@ import (
 	"os"
 )
 
-// What a picture of a model must be to be worth a place in the README, and
+// What a picture of a model must be to be worth a place on the model pages, and
 // what the portraits tool and the tests refuse: a black one, one with almost
 // nothing in it, one whose figure is small in the frame or cut off by it.
 

@@ -8,7 +8,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/chester"
 )
 
-// Every FORM the knob offers is in the README's gallery, in knob order, and
+// Every FORM the knob offers is on the model's page, in knob order, and
 // its link brings that form up.
 func TestChestFormsCoverTheKnob(t *testing.T) {
 	forms := modelForms["chestahedron"]

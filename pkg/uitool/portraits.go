@@ -1,5 +1,5 @@
 // Subcommand portraits: one still and one short loop per model, for the
-// README's model reference — every entry of every category of the mode
+// model pages — every entry of every category of the mode
 // selector, not just the attractors the contact sheets cover.
 //
 //	chaosrack uitool portraits                       # docs/img/model/<key>.{jpg,gif}
@@ -7,7 +7,7 @@
 //	chaosrack uitool portraits --pgif=false           # stills only
 //
 // The list comes from attractor.Catalog(), so a model added to the registry
-// gets an image here and a section in the README without either being edited.
+// gets an image here and an entry on its page without either being edited.
 //
 // How each model is pictured is in portraittable.go. What the rack can draw
 // natively it draws here, in process (portraitrack.go); a fault of a picture
@@ -55,7 +55,7 @@ type colorVariation struct{ gc, gs int }
 // Mono is last because it ignores the source entirely.
 //
 // The starting rotation follows the model's index, so consecutive entries in
-// the README are not all photographed in the same color for their still.
+// the pages are not all photographed in the same color for their still.
 func portraitVariations(idx int) []colorVariation {
 	all := []colorVariation{{4, 3}, {3, 2}, {2, 0}, {1, 2}}
 	out := make([]colorVariation, len(all))
@@ -324,7 +324,7 @@ func showChrome(c *cdp.Client) {
 //
 // Returns false when the model has no parameters of its own — the polyhedra
 // and most of the geometry — in which case there is nothing to photograph and
-// the README simply has no column for it.
+// the page simply has no column for it.
 func captureParams(c *cdp.Client, mode string) bool {
 	// The model's parameters are positions of its bay's bank, programmed for
 	// it (data-bank), so the module photographed is the bank they are shown

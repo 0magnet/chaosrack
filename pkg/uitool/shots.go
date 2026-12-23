@@ -1,4 +1,4 @@
-// Subcommand shots: capture the README gallery from a live tab — a hero shot
+// Subcommand shots: capture the gallery from a live tab — a hero shot
 // (panel docked bottom, model raised above it) plus one contact-sheet image
 // per attractor model sweeping the Colors module's two knobs: gradient SOURCE
 // (X / Y / Z / trail) × PALETTE (mono / 2-color / 3-color / rainbow). Mono
@@ -234,7 +234,7 @@ func captureHero(c *cdp.Client) {
 	shotPage(c, "lorenz&ar=0&rot=25,40,0&py=0.35&z=-5&lw=2&gs=3&gc=4", "", "hero.jpg")
 }
 
-// capturePanels takes the README's pictures of parts of the panel: the
+// capturePanels takes the docs' pictures of parts of the panel: the
 // scopes over the generators and the XY scope.
 func capturePanels(c *cdp.Client) {
 	if err := os.MkdirAll(filepath.Join(*shotDirOut, "ui"), 0o750); err != nil {

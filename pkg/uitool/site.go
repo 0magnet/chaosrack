@@ -13,7 +13,7 @@
 // So each model gets a real page with its prose, its equations, its captured
 // stills, and a link into the app at the hash that selects it. The text is the
 // same text the Info overlay shows, from the same attractor.Catalog() the
-// README and the mode-selector knobs come from, so this cannot drift from what
+// docs/models and the mode-selector knobs come from, so this cannot drift from what
 // the app actually has: adding a mode adds a page.
 
 package uitool

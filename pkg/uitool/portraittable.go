@@ -14,7 +14,7 @@ import (
 
 // rackPortrait is how a model that does not show itself at its defaults is
 // pictured: the rack plays it off the clock (rackhost.Offline), opened from
-// a link, and the README's pictures of it open the same link.
+// a link, and the model pages' pictures of it open the same link.
 type rackPortrait struct {
 	// link is the link's fields after the model. It may carry notes for the
 	// Player (midi=), which the capture plays from the loop's first frame.
@@ -309,7 +309,7 @@ var rackPortraits = map[string]rackPortrait{
 	}},
 }
 
-// dimFlows are the flows whose stills are too thin and dark at the README's
+// dimFlows are the flows whose stills are too thin and dark at the pages'
 // size in the figure renderer's one-pixel line and the colors their turn
 // gives them. Their loops, which carry on drawing, are left as they were.
 var dimFlows = []string{
@@ -364,7 +364,7 @@ func figureSound() func(t float64) (l, r float64) {
 
 // portraitVariant is another face of a model, that one still cannot show
 // alongside the first: its picture, <key>-<suffix>.jpg, and the head of its
-// column in the README.
+// column on the model pages.
 type portraitVariant struct {
 	suffix, head string
 	rackPortrait

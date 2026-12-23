@@ -45,7 +45,7 @@ skywire cli util serve -a 127.0.0.1:8091 /some/dir
 Any static file server works. The directory holds `index.html`,
 `wasm_exec.js`, `chaosrack-canvas.wasm` (about 25.7 MB) and its size in
 `chaosrack-canvas.size`. Without a checkout, compile it with go install and give
-it to `serve --wasm` (README, "Compile the page yourself").
+it to `serve --wasm` ([install.md](install.md#compile-the-page-yourself)).
 
 CI builds it on every push and publishes it on the `wasm` release as
 `chaosrack-canvas-COMMIT.tar.gz` and `chaosrack-canvas.tar.gz`, the newest.

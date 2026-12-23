@@ -107,7 +107,7 @@ func renderForms(key string, idx int) error {
 	return nil
 }
 
-// formsGallery is the README's table of a model's figures, four to a row,
+// formsGallery is the table of a model's figures, four to a row,
 // each a still (when captured) and its name, both linked to the page.
 func formsGallery(key string) string {
 	forms := modelForms[key]
@@ -128,7 +128,7 @@ func formsGallery(key string) string {
 			link := formLink(key, f)
 			cell := fmt.Sprintf("[%s](%s)", f.name, link)
 			if p := formStill(*modelImgDir, key, f.name); fileExists(p) {
-				cell = fmt.Sprintf("[![%s](%s)](%s)<br>", f.name, filepath.ToSlash(p), link) + cell
+				cell = fmt.Sprintf("[![%s](%s)](%s)<br>", f.name, fromPage(modelPagesDir, p), link) + cell
 			}
 			row[j] = cell
 		}

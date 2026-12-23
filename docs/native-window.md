@@ -1,0 +1,53 @@
+# The native window
+
+[← README](../README.md)
+
+`chaosrack x11 start` and `chaosrack gio start` open the rack in a native
+window. Each window is a terminal running
+[websh](https://github.com/0magnet/websh) in the process, the shell the page
+runs, and its first tab starts the rack. It runs the same engine as the
+page, plays through PulseAudio or PipeWire, and lays out every module's
+knobs, switches and Mixer pins with the 3D view above them.
+
+## Using it
+
+Drag a knob up or down (Shift for fine), use the wheel to step it, click a legend for the
+next control in its cell and Ctrl+click to reset it, or point at a knob and
+press Enter to type its value. The letter rows play
+the Keys as on the page (Z and Q are C), Alt+M hides the 3D view, +/- zoom,
+and the arrows, wheel or a drag on empty space scroll. Ctrl+C or Alt+Q stops
+the rack and its sound and brings the prompt back, as Ctrl+C does in the
+page. At the prompt `chaosrack gio start` (or `x11 start`) runs the rack in
+that tab again and `chaosrack tui` runs the text panel there.
+`--frame-stats` prints the frame statistics as one JSON line when the rack
+stops. Closing the window while the rack runs asks first. `x11 term` and
+`gio term` open the window at the prompt instead.
+
+The rack draws on the CPU into the tab through progterm's
+[TabSurface](https://github.com/0magnet/progterm#drawing-on-a-tab-gltermtabsurface),
+and the window uploads only the cells that changed.
+
+`chaosrack x11` is pure Go: it speaks the X protocol itself, needs no cgo
+and is in the release binaries. It needs `$DISPLAY` (an X server or
+XWayland).
+
+`chaosrack gio` is the same window in [Gio](https://github.com/0magnet/gio),
+which also runs on Wayland and Android and draws the model on the GPU. Gio
+needs cgo, so its code under [`gio/`](../gio) builds only with the `gio` build
+tag, and the default `chaosrack` binary stays pure Go. The build with the
+tag needs a C compiler and the Gio libraries for X11 or Wayland, and is the
+default build plus the `gio` command.
+[gio-port.md](gio-port.md) lists what the page has that the
+window does not yet.
+
+```
+go install -tags gio github.com/0magnet/chaosrack@main
+chaosrack gio start
+go run -tags gio . gio start    # from a checkout
+```
+
+## In a browser
+
+The same window also runs in a browser tab:
+[chaosrack.magnetosphere.net/gio/](https://chaosrack.magnetosphere.net/gio/)
+([gio-wasm.md](gio-wasm.md)).

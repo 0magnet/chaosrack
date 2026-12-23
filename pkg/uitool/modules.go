@@ -1,5 +1,5 @@
 // Subcommand modules: one shot of every module in the rack, plus a manifest
-// the README generator reads.
+// the module pages are written from.
 //
 //	chaosrack uitool modules                  # docs/img/module/<id>.jpg + modules.json
 //	chaosrack uitool modules --mm record,view  # just these
@@ -77,7 +77,7 @@ func runModules() {
 	manifest := filepath.Join(*modDir, "modules.json")
 	// A capture that comes back short — a module the page had not put up in
 	// time, a pass that could not measure — would take whole sections out of
-	// the README, which is written from this, and readme-check cannot tell.
+	// the module pages, which are written from this, and readme-check cannot tell.
 	// On 2026-10-20 one dropped twelve and was committed. So fewer modules
 	// than the manifest already lists is refused unless asked for.
 	if prev := manifestLen(manifest); len(out) < prev && !*modFewer {
@@ -171,7 +171,7 @@ func capturePass(c *cdp.Client, mode, wantID string, only, have map[string]bool)
 	// This is the "a different four of them each run" recorded above, with the
 	// wrong cause attached: not a module arriving a beat late, but the pass
 	// landing in the wrong mode entirely. It was every mode-owned module, every
-	// run, by the time this was measured — six modules the README's reference
+	// run, by the time this was measured — six modules the module reference
 	// simply did not have.
 	//
 	// Navigating to a URL whose QUERY differs forces a real document load with

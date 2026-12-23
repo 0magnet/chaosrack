@@ -4,6 +4,17 @@ The analyzers: what each reads, how it is computed, and how it was checked.
 
 [← README](../README.md)
 
+| instrument | reads | stimulus |
+|---|---|---|
+| Distortion | THD, THD+N, SINAD, ENOB (floor ≈ 0.0015 % THD+N) | 1 kHz |
+| RTA | 1/1 to 1/12 octave bands, ISO 266 centers | pink noise |
+| Transfer function | magnitude, phase, coherence, bulk delay | any, two channels |
+| Loudness | momentary, short-term, integrated LUFS; LRA; true peak (BS.1770) | program |
+| Wow & flutter | speed error, wow, flutter, DIN-weighted W&F | 3150 Hz |
+| Waterfall | cumulative spectral decay, T20/T30, as a 3-D surface | log sweep |
+
+The stimuli are positions of each generator's waveform knob.
+
 ## Test signals
 
 The reference signals a test record carries, synthesized rather than played

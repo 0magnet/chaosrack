@@ -1,6 +1,6 @@
 # Serverless builds
 
-chaosrack runs without its server in two forms: the deployed pages, which fetch the wasm, and a single self-contained HTML file. See the [README](README.md#run) for the server.
+chaosrack runs without its server in two forms: the deployed pages, which fetch the wasm, and a single self-contained HTML file. See [Install and run](docs/install.md) for the server.
 
 There are two builds, and the difference is whether the binary is *in* the page.
 

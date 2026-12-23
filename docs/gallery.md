@@ -2,6 +2,24 @@
 
 [← README](../README.md)
 
+[![Five scenes drawn by chaosrack render: Thomas over the code rain, the tuned Aizawa mandala, magnetosphere field lines, the Clifford map, Halvorsen on amber phosphor](https://chaosrack.magnetosphere.net/docs/img/gif/highlights.gif)](https://chaosrack.magnetosphere.net/)
+
+[![Nine models at once, from the showcase video: Aizawa, the stereo scope, a spectrogram, a Takens embedding, Lorenz, Clifford, a torus, Halvorsen and a second spectrogram](img/four.jpg)](https://chaosrack.magnetosphere.net/docs/video/four.mp4)
+
+**[Showcase video](https://chaosrack.magnetosphere.net/docs/video/four.mp4)** (37 s, with sound):
+the second drop of NumberNin6's "Four", a model a bar, audio-modulated and
+drawn by `chaosrack render` ([script](video/four.sh)).
+
+Every model in turn, with the rainbow gradient, Persist on, rotating:
+
+![Attract-mode reel — every model, rainbow gradient, Persist on, rotating](https://chaosrack.magnetosphere.net/docs/img/gif/reel.gif)
+
+![The four scopes and four generators, each scope's inputs named under VOLTS and TIME](img/ui/generators-scopes.jpg)
+
+| FVF Wobbulator bank | XY oscilloscope |
+|---|---|
+| ![The FVF Wobbulator's knobs on the model bank](img/model/fvf-params.jpg) | ![The XY scope's Lissajous trace of Gen 1 against Gen 2, a fifth apart](img/ui/xy-scope.jpg) |
+
 ## Animated tour
 
 One GIF per model, auto-rotating for depth while walking every distinct

@@ -30,7 +30,7 @@ audioprism — it picks up whatever is playing (VLC, a browser tab, anything)
 with no per-app routing:
 
 ```
-go run github.com/0magnet/chaosrack@master serve --audio
+go run github.com/0magnet/chaosrack@main serve --audio
 # open http://127.0.0.1:8080/#fvf  → (with headphones) Listen
 ```
 
@@ -53,7 +53,7 @@ the panel is built and moves back if a request is refused.
 want it:
 
 ```
-go run github.com/0magnet/chaosrack@master serve --audio --wobbulate
+go run github.com/0magnet/chaosrack@main serve --audio --wobbulate
 ```
 
 Either way: a temporary null sink is inserted and made the default, so *every*

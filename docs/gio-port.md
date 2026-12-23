@@ -141,7 +141,7 @@ puts back the controls the page noted on its button (data-resets).
 Phase 1 is done. Sizes are rough. "Gio side" means the window, which now
 draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 
-### The rack (README "The rack")
+### The rack ([modules](modules/README.md))
 
 | Part | Model in pure Go today | Gio side needs | Phase |
 |---|---|---|---|
@@ -245,7 +245,7 @@ returns to the prompt, as in the page. The Terminal, Host Shell and
 Terminal Animation models are still text in rackhost (`TextScene`,
 `TypeKey`), drawn into the model pane as the page draws its pictures.
 
-### Features (README "Features")
+### Features ([features.md](features.md))
 
 | Feature | Model in pure Go today | Gio side | Phase |
 |---|---|---|---|

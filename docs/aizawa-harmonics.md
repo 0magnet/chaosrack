@@ -10,6 +10,8 @@ whatever the sound does to it is all that moves.
 Every link below opens end-on (`rot=0,0,0`) with auto-rotate off. Add
 `rot=70,0,0` instead to see it side-on as a globe with a vortex through it.
 The view scales to fit, so zoom out if the rosette fills the screen.
+On a local `chaosrack serve` the same links work with `http://127.0.0.1:8080/`
+in place of the site.
 
 ## How it works
 

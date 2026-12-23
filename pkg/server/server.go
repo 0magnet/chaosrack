@@ -59,7 +59,7 @@ func init() {
 	runCmd.Flags().StringVarP(&bindAddr, "bind", "b", "", "address to bind (default 127.0.0.1, this machine only; 0.0.0.0 to serve the LAN)")
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
-	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (README, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters and cmd/chaosrack-canvas")
+	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (docs/install.md, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters and cmd/chaosrack-canvas")
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
@@ -86,7 +86,7 @@ with nothing downloaded for it:
   GOENV=off GOBIN= GOOS=js GOARCH=wasm go install github.com/0magnet/chaosrack@main
   chaosrack serve --wasm "$(go env GOPATH)/bin/js_wasm/chaosrack"
 
-"Compile the page yourself" in the README has the rest.
+"Compile the page yourself" in docs/install.md has the rest.
 
 Optional flags give the page access to this machine:
 

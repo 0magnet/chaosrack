@@ -1,4 +1,4 @@
-// Subcommand gifs: capture the animated README gallery — one GIF per primary
+// Subcommand gifs: capture the animated gallery — one GIF per primary
 // model, rotating (pinned start pose + auto-rotate, for depth) while walking
 // the same 13 SRC × PALETTE variations as the static contact sheets. Each
 // variation plays twice over: first with the flowing trail (persist OFF — you
