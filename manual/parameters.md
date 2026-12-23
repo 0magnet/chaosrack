@@ -846,7 +846,22 @@ cont — the contrast the brightness is read with, about the middle gray: above 
 ### color
 
 <!-- key: p.rutt-color -->
-col — what colors the lines: grad, the rack's gradient as every model has it, or image, each point the color of the picture under it.
+col — what colors the lines: grad, the rack's gradient as every model has it, or image, each point the color of the picture under it. With SRC on sound, image is the hue of the chord's lowest note.
+
+### Rutt-Etra source
+
+<!-- key: p.rutt-src -->
+src — what the lines are drawn from: cam, the camera's picture, or sound, the rack's signal, each line the wave of one moment.
+
+### Rutt-Etra window
+
+<!-- key: p.rutt-win -->
+win — with SRC on sound, how many milliseconds of the wave a line holds: fewer draw a few wide ridges, more draw many narrow ones. Does nothing with the camera.
+
+### Rutt-Etra step
+
+<!-- key: p.rutt-step -->
+step — with SRC on sound, the milliseconds from one line to the next: LINE times this is how much of the past is on show. Does nothing with the camera.
 
 ### source
 
@@ -1464,6 +1479,16 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-color=0 --> grad — the rack's gradient colors the lines
 - <!-- key: p.rutt-color=1 --> image — each point the color of the picture under it
+
+### Rutt-Etra SRC positions
+
+- <!-- key: p.rutt-src=0 --> cam — the camera, or a test picture while CAM is off
+- <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
+
+### Quad LOCK positions
+
+- <!-- key: p.quad-lock=0 --> off — the newest sound, wherever each note is in its turn
+- <!-- key: p.quad-lock=1 --> on — each note from the same place in its turn
 
 ### Globe LAT positions
 

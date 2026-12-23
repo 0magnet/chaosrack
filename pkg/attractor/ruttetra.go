@@ -1,11 +1,15 @@
 package attractor
 
-import "github.com/0magnet/chaosrack/pkg/videoin"
+import (
+	"github.com/0magnet/chaosrack/pkg/soundraster"
+	"github.com/0magnet/chaosrack/pkg/videoin"
+)
 
 // The Rutt-Etra model: the camera, or a test picture without one, scanned
 // line by line, each line a polyline pushed toward the viewer by how bright
 // the picture is under it (videoin.RuttEtra). The page draws it in
-// ruttetra_js.go and the native rack in rackhost.
+// ruttetra_js.go and the native rack in rackhost. Or the rack's sound, each
+// line the wave of one moment (pkg/soundraster).
 
 // The Rutt-Etra knobs' IDs.
 const (
@@ -14,7 +18,22 @@ const (
 	RuttThresh   = "rutt-thresh"
 	RuttContrast = "rutt-contrast"
 	RuttColor    = "rutt-color"
+	RuttSource   = "rutt-src"
+	RuttWindow   = "rutt-win"
+	RuttStep     = "rutt-step"
 )
+
+// RuttSourceNames label RuttSource's positions.
+var RuttSourceNames = []string{"cam", "sound"}
+
+// RuttListens reports whether the Rutt-Etra knobs ask for the sound rather
+// than the camera.
+func RuttListens(knob func(id string) float64) bool { return knob(RuttSource) > 0.5 }
+
+// RuttRasterSet turns the knobs of the sound's lines, in milliseconds.
+func RuttRasterSet(s *soundraster.Raster, knob func(id string) float64) {
+	s.Window, s.Step = knob(RuttWindow)/1000, knob(RuttStep)/1000
+}
 
 // RuttColorImage is RuttColor's position that colors each point as the
 // picture is colored there; 0 leaves the rack's gradient to color it.
@@ -44,10 +63,19 @@ func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, color bool) (Fig
 		f.Points[i] = [3]float64{float64(l.Vertices[3*i]), float64(l.Vertices[3*i+1]), float64(l.Vertices[3*i+2])}
 	}
 	f.Edges = append([]uint16(nil), l.Indices...)
+	f.Ages = append([]float32(nil), l.Ages...)
 	if color {
 		f.Colors = append([][3]float32(nil), l.Colors...)
 	}
-	return f, ruttEtraBox(float64(l.Aspect), displace)
+	box := ruttEtraBox(float64(l.Aspect), displace)
+	if len(l.Ages) > 0 { // the sound's, which are larger
+		for i := range box {
+			for a := range box[i] {
+				box[i][a] *= soundraster.Size
+			}
+		}
+	}
+	return f, box
 }
 
 // ruttEtraBox is the corners of the box a scan of a picture aspect wide
@@ -66,4 +94,6 @@ const (
 	ruttDispDef     = 0.6
 	ruttThreshDef   = 0.05
 	ruttContrastDef = 1
+	ruttWindowDef   = 24
+	ruttStepDef     = 40
 )

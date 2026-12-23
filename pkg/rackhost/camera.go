@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/soundraster"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -33,6 +34,10 @@ type camFeed struct {
 	// lines its last scan.
 	test  *videoin.Frame
 	lines videoin.RuttEtraLines
+	// sound is what it draws instead with SRC on the sound.
+	sound      *soundraster.Raster
+	soundRead  int
+	soundClock followClock
 	// meter measures the frames for the camera's modulation sources.
 	meter videoin.Meter
 }
@@ -148,6 +153,20 @@ func (r *Rack) CameraClose() {
 // Called with r.mu held.
 func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 	c := &r.cam
+	color := r.number(attractor.RuttColor) >= attractor.RuttColorImage-0.5
+	if attractor.RuttListens(r.number) {
+		if c.sound == nil {
+			c.sound = soundraster.New()
+		}
+		attractor.RuttRasterSet(c.sound, r.number)
+		l, rt, next := r.sound.since(c.soundRead)
+		c.soundRead = next
+		c.sound.Hear(attractor.FoldChan(0, l, rt), sampleRate)
+		c.sound.Advance(float64(c.soundClock.frames(r.sound.now())) / 60)
+		scan := attractor.RuttEtraOf(r.number)
+		c.lines = *c.sound.Scan(scan, &c.lines)
+		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
+	}
 	f := r.camFrame()
 	if f == nil {
 		c.test = videoin.TestPicture(float64(r.sound.now().UnixNano())/1e9, 160, 120, c.test)
@@ -155,7 +174,7 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 	}
 	scan := attractor.RuttEtraOf(r.number)
 	c.lines = *scan.Scan(f, &c.lines)
-	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), r.number(attractor.RuttColor) >= attractor.RuttColorImage-0.5)
+	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
 }
 
 // camSkin is bd with SKIN's camera drawn under the model: the newest frame

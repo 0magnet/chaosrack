@@ -100,6 +100,8 @@ type renderer struct {
 	// through the bytes, bufferData reads the floats.
 	vertU8  js.Value
 	vertF32 js.Value
+	// vertRoom is how many floats they hold.
+	vertRoom int
 
 	// dwell is the beam-dwell attribute; see uploadDwell.
 	dwell dwellAttr

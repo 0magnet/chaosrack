@@ -415,9 +415,7 @@ func wireControlsAndRestoreLink() {
 	requantizeAfterFonts()
 
 	// Initialize persistent JS typed arrays for zero-alloc frame uploads
-	gpu.vertU8 = js.Global().Get("Uint8Array").New(sim.steps * 4 * 4)
-	buf := gpu.vertU8.Get("buffer")
-	gpu.vertF32 = js.Global().Get("Float32Array").New(buf, 0, sim.steps*4)
+	gpu.vertRoomMake(sim.steps * 4)
 	initDrawState()
 	debugVal := js.Global().Get("__WASM_DEBUG__")
 	if !debugVal.IsUndefined() && debugVal.Bool() {
@@ -474,9 +472,7 @@ func registerTrailControl() {
 			if newSteps != sim.steps {
 				sim.steps = newSteps
 				sim.vertBuf = make([]float32, sim.steps*4)
-				gpu.vertU8 = js.Global().Get("Uint8Array").New(sim.steps * 4 * 4)
-				buf := gpu.vertU8.Get("buffer")
-				gpu.vertF32 = js.Global().Get("Float32Array").New(buf, 0, sim.steps*4)
+				gpu.vertRoomMake(sim.steps * 4)
 				resetAttractorState()
 				refreshGradient()
 			}

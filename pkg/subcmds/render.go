@@ -231,6 +231,7 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
   from the signal as the page does, unless --tau is given.
 - quad is the left and right channels as a point in four dimensions, the
   other two of which are the channels a moment earlier.
+- ruttetra draws the sound rather than the camera with --set rutt-src=1.
 - spectrogram, rta, xfer and recurrence are drawn as .png plots of the whole
   signal. The transfer function runs from the left channel (reference) to
   the right (measurement).

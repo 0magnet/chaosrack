@@ -30,6 +30,11 @@ type RuttEtraLines struct {
 	Vertices []float32
 	Indices  []uint16
 	Colors   [][3]float32
+	// Ages is each point's place in time, the newest line 0 and the oldest
+	// 1, for lines that are moments of a sound (pkg/soundraster); else nil.
+	Ages []float32
+	// Hues is the note of each, C at 0 and round to C at 1, with Ages.
+	Hues []float32
 	// Aspect is the picture's width over its height: x runs from -Aspect
 	// to Aspect and y from -1 to 1.
 	Aspect float32
@@ -57,7 +62,7 @@ func (r RuttEtra) Scan(f *Frame, dst *RuttEtraLines) *RuttEtraLines {
 	if dst == nil {
 		dst = &RuttEtraLines{}
 	}
-	dst.Vertices, dst.Indices, dst.Colors = dst.Vertices[:0], dst.Indices[:0], dst.Colors[:0]
+	dst.Vertices, dst.Indices, dst.Colors, dst.Ages, dst.Hues = dst.Vertices[:0], dst.Indices[:0], dst.Colors[:0], nil, nil
 	if f == nil || f.W == 0 || f.H == 0 {
 		return dst
 	}

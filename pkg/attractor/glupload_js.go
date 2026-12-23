@@ -105,6 +105,14 @@ func warmCenter(gen func()) {
 	sim.centerWarmup = 1
 }
 
+// vertRoomMake makes the arrays a frame's vertices are uploaded from, n
+// floats long.
+func (r *renderer) vertRoomMake(n int) {
+	r.vertRoom = n
+	r.vertU8 = js.Global().Get("Uint8Array").New(n * 4)
+	r.vertF32 = js.Global().Get("Float32Array").New(r.vertU8.Get("buffer"), 0, n)
+}
+
 // uploadVerticesOnly uploads vertex data and draws with drawArrays (no index buffer).
 // Subtracts a stable centerOffset (computed once on mode change) so rotations work naturally.
 // Uses persistent JS typed arrays for zero per-frame JS allocation.
@@ -163,6 +171,9 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 	glctx.VertexArrayBind(r.vaoTrail)
 	r.traceArray = r.vaoTrail
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, r.vbuf)
+	if len(vertices) > r.vertRoom { // a figure larger than the trail
+		r.vertRoomMake(len(vertices) * 5 / 4)
+	}
 	js.CopyBytesToJS(r.vertU8, glctx.Bytes(vertices))
 	runtime.KeepAlive(vertices)
 	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, r.vertF32, glctx.Types.StaticDraw)

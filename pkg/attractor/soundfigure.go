@@ -1,5 +1,6 @@
 package attractor
 
+
 // SoundFigure is a model drawn from the rack's sound that remembers what it
 // has heard: a native rack and `chaosrack render` run it, a frame at a time.
 type SoundFigure interface {
@@ -18,6 +19,7 @@ type SoundFigure interface {
 // SoundFigures are the models that are a SoundFigure, in the selector's order.
 var SoundFigures = []string{"quad"}
 
+
 // NewSoundFigure is model key at its defaults, or as a renderer's --set has
 // it (SetFigureKnob), or nil if it is not one of SoundFigures.
 func NewSoundFigure(key string) SoundFigure {
@@ -25,6 +27,7 @@ func NewSoundFigure(key string) SoundFigure {
 	switch key {
 	case "quad":
 		f = NewQuadEmbedding()
+
 	default:
 		return nil
 	}

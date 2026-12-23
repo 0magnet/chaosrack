@@ -829,6 +829,12 @@ It reads the camera CAM turns on (Console, Video): the browser's on the page, a 
 With CAM off it scans a test picture, color bars under a disc going round, and says how to turn the camera on.
 LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, CONT the contrast the brightness is read with, and COL colors the lines by the rack's gradient or by the picture itself.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
+
+SRC on sound draws what the rack hears instead, with no camera: each line is the wave of one moment, WIN milliseconds of it across, and a new one comes in at the bottom every STEP and moves up.
+Each is held in step with the one before, so a note is a row of even ridges, and a chord is ridges that cross and lean where its notes slide past one another.
+DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and COL on image gives each chord the hue of its lowest note.
+Tip it back with X for a landscape.
+In silence the lines lie flat.
 docs/camera.md has the camera.
 
 ### Transfer Function
