@@ -97,24 +97,43 @@ func gaussianBlur(m []float64, w, h int, sigma float64) []float64 {
 	for i := range kernel {
 		kernel[i] /= sum
 	}
+	// Each sum is taken in the kernel's order, so this is the same number
+	// to the last bit as reading m past its edges would give.
 	tmp := make([]float64, w*h)
+	row := make([]float64, w+2*radius)
 	for y := range h {
-		for x := range w {
-			var v float64
-			for k, kw := range kernel {
-				v += kw * m[y*w+max(0, min(w-1, x+k-radius))]
+		line := m[y*w : (y+1)*w]
+		blank := true
+		for _, v := range line {
+			if v != 0 {
+				blank = false
+				break
 			}
-			tmp[y*w+x] = v
+		}
+		if blank {
+			continue
+		}
+		for i := range radius {
+			row[i], row[radius+w+i] = line[0], line[w-1]
+		}
+		copy(row[radius:], line)
+		to := tmp[y*w : (y+1)*w]
+		for x := range to {
+			var v float64
+			for k, from := range row[x : x+len(kernel)] {
+				v += kernel[k] * from
+			}
+			to[x] = v
 		}
 	}
 	out := make([]float64, w*h)
 	for y := range h {
-		for x := range w {
-			var v float64
-			for k, kw := range kernel {
-				v += kw * tmp[max(0, min(h-1, y+k-radius))*w+x]
+		to := out[y*w : (y+1)*w]
+		for k, kw := range kernel {
+			from := tmp[max(0, min(h-1, y+k-radius))*w:][:len(to)]
+			for x, v := range from {
+				to[x] += kw * v
 			}
-			out[y*w+x] = v
 		}
 	}
 	return out

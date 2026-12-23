@@ -58,6 +58,13 @@ func panelGLStart() {
 		}
 		return js.ValueOf(panelGLRect(nil, panelGLSheet.Add(img)))
 	}))
+	sheet.Set("roundSide", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		side, err := panelatlas.Round{Diameter: a[1].Float(), BoxShadow: a[2].String()}.Side(a[0].Float())
+		if err != nil {
+			js.Global().Get("console").Call("warn", "panelgl: "+err.Error())
+		}
+		return side
+	}))
 	sheet.Set("led", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		m := panelatlas.LED{Diameter: a[3].Float(), Band: a[4].Float(), GlowBlur: a[5].Float()}.Draw(a[0].Float(), a[1].Float(), a[2].Float())
 		var out []any

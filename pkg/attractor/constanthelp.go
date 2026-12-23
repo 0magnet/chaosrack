@@ -1,8 +1,8 @@
 package attractor
 
 import (
-	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -83,9 +83,8 @@ func quotedConstantHelp(mode, label string) string {
 	}
 	var lines []string
 	for _, name := range equationNames(label) {
-		word := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b`)
 		for i, eq := range be.eq {
-			if eq != "" && word.MatchString(eq) {
+			if eq != "" && wordFind(eq, name, 0) >= 0 {
 				lines = append(lines, derivNames[i]+" = "+prettyEquation(eq))
 			}
 		}
@@ -109,10 +108,9 @@ func printedConstantHelp(mode, label string) string {
 	if !ok {
 		return ""
 	}
-	word := regexp.MustCompile(`(^|[^\pL\pN_])` + regexp.QuoteMeta(label) + `($|[^\pL\pN_])`)
 	var lines []string
 	for _, l := range printedEquations(e.Markdown) {
-		if word.MatchString(l) {
+		if namePrinted(l, label) {
 			lines = append(lines, l)
 		}
 	}
@@ -150,14 +148,14 @@ func printedEquations(md string) []string {
 // Greek letters as themselves and multiplication as a dot.
 func prettyEquation(eq string) string {
 	for g, n := range greekNames {
-		eq = regexp.MustCompile(`\b`+n+`\b`).ReplaceAllString(eq, g)
+		eq = wordReplaceAll(eq, n, g)
 	}
 	return strings.ReplaceAll(eq, "*", "·")
 }
 
 // systemConstantHelp is constantHelp keyed by a parameter id, over every
-// integrated system's constants.
-var systemConstantHelp = func() map[string]string {
+// integrated system's constants, made when a tooltip first asks.
+var systemConstantHelp = sync.OnceValue(func() map[string]string {
 	out := map[string]string{}
 	for _, mode := range dynamics.ParamModes() {
 		for _, p := range dynamics.Params(mode) {
@@ -167,7 +165,7 @@ var systemConstantHelp = func() map[string]string {
 		}
 	}
 	return out
-}()
+})
 
 // equationNames is how a panel label may be spelled in the equations table,
 // most likely first: a Greek letter by its name, a capital as the lower case

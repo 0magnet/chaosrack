@@ -542,13 +542,38 @@ func (g *gradient) radialSize(cx, cy, w, h float64) (rx, ry float64) {
 
 // colorAt is the gradient's color at x, y CSS pixels from the box's top left.
 func (b *gradientBox) colorAt(x, y float64) premul {
-	var t float64
+	return colorAlong(b.at, b.colors, b.along(x, y), b.g.repeating)
+}
+
+// along is how far along the gradient line x, y is.
+func (b *gradientBox) along(x, y float64) float64 {
 	if b.g.kind == gradientLinear {
-		t = (x-b.w/2)*b.dirX + (y-b.h/2)*b.dirY + b.length/2
-	} else {
-		t = math.Hypot(x-b.cx, (y-b.cy)*b.scaleY)
+		return (x-b.w/2)*b.dirX + (y-b.h/2)*b.dirY + b.length/2
 	}
-	return colorAlong(b.at, b.colors, t, b.g.repeating)
+	dx, dy := x-b.cx, (y-b.cy)*b.scaleY
+	return math.Sqrt(dx*dx + dy*dy)
+}
+
+// even is whether the color changes at one rate, or not at all, across a
+// square of side CSS pixels round x, y, so its middle's color is its average.
+// Near a radial gradient's center, where the rays spread, it is not.
+func (b *gradientBox) even(x, y, side float64) bool {
+	if b.g.repeating {
+		return false
+	}
+	t, reach := b.along(x, y), side*math.Sqrt2/2
+	if b.g.kind == gradientRadial {
+		reach *= max(1, b.scaleY)
+		if t < 8*reach {
+			return false
+		}
+	}
+	for _, at := range b.at {
+		if math.Abs(t-at) <= reach {
+			return false
+		}
+	}
+	return true
 }
 
 // boxShadow is one shadow of a box-shadow list, lengths in CSS pixels.

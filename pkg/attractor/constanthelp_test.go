@@ -13,7 +13,7 @@ import (
 func TestEveryConstantHasHelp(t *testing.T) {
 	for _, mode := range dynamics.ParamModes() {
 		for _, p := range dynamics.Params(mode) {
-			h := systemConstantHelp[p.ID]
+			h := systemConstantHelp()[p.ID]
 			if h == "" {
 				t.Errorf("%s (%s): no help", p.ID, p.Label)
 				continue

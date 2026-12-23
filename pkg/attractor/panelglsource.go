@@ -32,7 +32,7 @@ const panelGLSource = `(function (sheet) {
   var turns = [], byTurn = new Map();
   var layoutDirty = true, stateDirty = new Set(), allStateDirty = true, frameAsked = false;
   var hoverKnob = null, hoverFine = null;
-  var sprites = new Map(), sheetDirty = true, sheetScale = 0;
+  var sprites = new Map(), looks = new Map(), sheetDirty = true, sheetScale = 0;
   var view = {left: 0, top: 0, w: 0, h: 0, dpr: 1}, extent = {w: 0, h: 0};
   // A vertex: its place, its place on the sheet, two colors, four numbers
   // and a length a pointer or a bar is drawn from, and what the quad is:
@@ -863,7 +863,7 @@ const panelGLSource = `(function (sheet) {
 
   // The sprite of a cap in its state, drawn from its computed style. The
   // style is read with the element's [data-gl] taken off, so the cascade is
-  // the page's own.
+  // the page's own, and once for a look: each read restyles the cap.
   // A sprite this layer cannot draw is null in soft, which the caller then
   // leaves to the browser, and hands every knob back otherwise. capQuad is
   // whether it drew the cap.
@@ -871,22 +871,19 @@ const panelGLSource = `(function (sheet) {
     var fineCap = which.lastIndexOf("fine", 0) === 0, hover = fineCap ? hoverFine === el : hoverKnob === el;
     var key = which + "|" + e.skin + "|" + (fineCap ? e.fw : e.w) + "|" + hover + "|" + el.classList.contains("knob-grab") + "|" + scale.toFixed(4);
     var from = soft ? cachedSoft : cached;
-    var look = null;
-    var make = function (qx, qy) {
-      return function () {
-        if (!look) {
-          e.wrap.removeAttribute("data-gl");
-          var cs = win.getComputedStyle(el);
-          look = [boxWidth(el), parseFloat(cs.borderTopWidth) || 0, cs.borderTopColor, cs.backgroundColor, cs.backgroundImage, cs.boxShadow];
-          e.wrap.setAttribute("data-gl", "");
-        }
-        return sheet.round(scale, qx, qy, look[0], look[1], look[2], look[3], look[4], look[5]);
-      };
-    };
-    var whole = from(key + "|0|0", make(0, 0));
-    if (!whole) return false;
-    var at = phased(x, y, whole[2], whole[3]);
-    var sp = at.qx || at.qy ? from(key + "|" + at.qx + "|" + at.qy, make(at.qx, at.qy)) : whole;
+    var look = looks.get(key);
+    if (!look) {
+      e.wrap.removeAttribute("data-gl");
+      var cs = win.getComputedStyle(el);
+      look = [boxWidth(el), parseFloat(cs.borderTopWidth) || 0, cs.borderTopColor, cs.backgroundColor, cs.backgroundImage, cs.boxShadow];
+      e.wrap.setAttribute("data-gl", "");
+      look.push(sheet.roundSide(scale, look[0], look[5]));
+      looks.set(key, look);
+    }
+    var at = phased(x, y, look[6], look[6]);
+    var sp = from(key + "|" + at.qx + "|" + at.qy, function () {
+      return sheet.round(scale, at.qx, at.qy, look[0], look[1], look[2], look[3], look[4], look[5]);
+    });
     if (!sp) return false;
     quad(at.x, at.y, sp, 0, e.tint || WHITE);
     return true;
@@ -1095,7 +1092,7 @@ const panelGLSource = `(function (sheet) {
     if (restyled.size) showsRestyle();
     var scale0 = entries.length ? entries[0].scale * dpr : 0;
     if (Math.abs(scale0 - sheetScale) > 1e-4) {
-      sheet.reset(); sprites.clear(); sheetScale = scale0; sheetDirty = true;
+      sheet.reset(); sprites.clear(); looks.clear(); sheetScale = scale0; sheetDirty = true;
     }
     nverts = 0;
     legendsMake();

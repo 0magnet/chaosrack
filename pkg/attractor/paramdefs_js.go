@@ -226,7 +226,7 @@ func helpFor(id string) string {
 	if h := doc("p." + paramDocID(id)); h != "" {
 		return h
 	}
-	if h := systemConstantHelp[id]; h != "" {
+	if h := systemConstantHelp()[id]; h != "" {
 		return h
 	}
 	return frontEndConstantHelp()[id]
@@ -241,7 +241,7 @@ var frontEndConstantHelp = sync.OnceValue(func() map[string]string {
 	out := map[string]string{}
 	for mode, ps := range attractorParams {
 		for _, p := range ps {
-			if _, ok := systemConstantHelp[p.ID]; ok {
+			if _, ok := systemConstantHelp()[p.ID]; ok {
 				continue
 			}
 			if h := quotedConstantHelp(mode, p.Label); h != "" {

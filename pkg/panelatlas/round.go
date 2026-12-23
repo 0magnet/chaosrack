@@ -33,16 +33,25 @@ func (g roundGrid) center() (x, y float64) {
 }
 
 // discCoverage is how much of each pixel a circle of radius r CSS pixels
-// covers, its center dx, dy CSS pixels off the part's.
-func (g roundGrid) discCoverage(r, dx, dy float64) []float64 {
+// covers, its center offX, offY CSS pixels off the part's.
+func (g roundGrid) discCoverage(r, offX, offY float64) []float64 {
 	out := make([]float64, g.side*g.side)
 	cx, cy := g.center()
 	rd := r * g.scale
-	ox, oy := cx+dx*g.scale, cy+dy*g.scale
+	ox, oy := cx+offX*g.scale, cy+offY*g.scale
+	// A pixel well inside the circle or well outside it needs no square root.
+	inside, outside := max(0, rd-0.5-1e-6), rd+0.5+1e-6
+	inside, outside = inside*inside, outside*outside
 	for y := range g.side {
+		dy := float64(y) + 0.5 - oy
 		for x := range g.side {
-			d := math.Hypot(float64(x)+0.5-ox, float64(y)+0.5-oy)
-			out[y*g.side+x] = max(0, min(1, rd-d+0.5))
+			dx := float64(x) + 0.5 - ox
+			switch q := dx*dx + dy*dy; {
+			case q < inside:
+				out[y*g.side+x] = 1
+			case q < outside:
+				out[y*g.side+x] = max(0, min(1, rd-math.Hypot(dx, dy)+0.5))
+			}
 		}
 	}
 	return out
@@ -84,6 +93,27 @@ func roundGridFor(d, reach, scale, phaseX, phaseY float64) roundGrid {
 	return roundGrid{side: int(math.Ceil((d+2*reach)*scale)) + 2, scale: scale, phaseX: phaseX, phaseY: phaseY}
 }
 
+// shadowReach is how far past the part its outer shadows go, in CSS pixels.
+func shadowReach(shadows []boxShadow) float64 {
+	reach := 0.0
+	for _, s := range shadows {
+		if !s.inset {
+			reach = max(reach, math.Max(math.Abs(s.x), math.Abs(s.y))+s.spread+s.blur)
+		}
+	}
+	return reach
+}
+
+// Side is how many pixels wide and high Draw's sprite is at scale, whatever
+// the phase.
+func (r Round) Side(scale float64) (int, error) {
+	shadows, err := boxShadowParse(r.BoxShadow)
+	if err != nil {
+		return 0, err
+	}
+	return roundGridFor(r.Diameter, shadowReach(shadows), scale, 0, 0).side, nil
+}
+
 // Draw paints the part at scale device pixels to a CSS pixel, centered in a
 // square sprite, in the order CSS Backgrounds 3 §7.1 gives: the outer
 // shadows, the background color and image clipped to the border box, the
@@ -112,13 +142,7 @@ func (r Round) Draw(scale, phaseX, phaseY float64) (*image.RGBA, error) {
 			return nil, err
 		}
 	}
-	reach := 0.0
-	for _, s := range shadows {
-		if !s.inset {
-			reach = max(reach, math.Max(math.Abs(s.x), math.Abs(s.y))+s.spread+s.blur)
-		}
-	}
-	g := roundGridFor(r.Diameter, reach, scale, phaseX, phaseY)
+	g := roundGridFor(r.Diameter, shadowReach(shadows), scale, phaseX, phaseY)
 	outerR := r.Diameter / 2
 	innerR := max(0, outerR-r.Border)
 	px := make([]premul, g.side*g.side)
@@ -178,6 +202,12 @@ func (r Round) paintImage(px []premul, g roundGrid, clip []float64, box *gradien
 		for x := range g.side {
 			i := y*g.side + x
 			if clip[i] <= 0 {
+				continue
+			}
+			px0, py0 := (float64(x)+0.5-cx)/g.scale+innerR, (float64(y)+0.5-cy)/g.scale+innerR
+			if box.even(px0, py0, 1/g.scale) {
+				p, m := box.colorAt(px0, py0), clip[i]
+				px[i] = px[i].over(premul{p.r * m, p.g * m, p.b * m, p.a * m})
 				continue
 			}
 			var sum premul
