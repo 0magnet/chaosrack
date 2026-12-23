@@ -704,11 +704,13 @@ func buildParamPanelNow(mode string) {
 	if rebindParamWheel != nil {
 		rebindParamWheel()
 	}
-	quantizeModuleWidths()    // param count changed → re-snap module widths
-	annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
-	syncSweptMarks()          // a rebuilt row has lost its swept marking
-	syncLinkMarks()           // and its per-control link badges
-	layoutSkirts()            // skirts are measured, so they are sized once the rows exist
+	quantizeModuleWidths() // param count changed → re-snap module widths
+	if !firstMinute.unseen() {
+		annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
+	}
+	syncSweptMarks() // a rebuilt row has lost its swept marking
+	syncLinkMarks()  // and its per-control link badges
+	layoutSkirts()   // skirts are measured, so they are sized once the rows exist
 }
 
 // buildTwoWaySwitch renders a two-option setting as a switch with the current

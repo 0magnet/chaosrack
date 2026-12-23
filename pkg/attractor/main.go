@@ -803,6 +803,7 @@ func applyHostPageTweaks() {
 		} else {
 			randomizeOrientation()
 			opening.pose(run.selectedMode)
+			firstMinute.pose()
 		}
 		// randomizeOrientation zeroed the rate sliders — put back any spin
 		// rates the permalink explicitly pinned (&rx/&ry/&rz).

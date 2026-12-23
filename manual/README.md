@@ -51,6 +51,13 @@ To see it again, add `?first=1` to the address:
 The page keeps one word about this in the browser's own storage and sends
 nothing anywhere.
 
+Only this page has a first minute. The native racks, in a window or a
+terminal, and the [canvas rack](https://chaosrack.magnetosphere.net/canvas/)
+open with every knob in sight. Someone who follows a link here may not know
+what it leads to. Those are started or chosen by a person who already wants
+the rack. The Sound Tube, the Lorenz flow and the cube are in them as models
+like any other.
+
 ## On a phone
 
 A narrow upright screen, 600 pixels wide or less, shows the rack one

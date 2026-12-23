@@ -78,6 +78,16 @@ type Scene struct {
 // OpeningLink is what turns on the stage before anything is pressed.
 const OpeningLink = "lorenz"
 
+// OpeningPose is the angles about X, Y and Z, in degrees, that the opening
+// figure starts to turn from: the Lorenz flow is longest where x and y are
+// alike, and that lies across the screen, or up an upright one.
+func OpeningPose(upright bool) [3]float64 {
+	if upright {
+		return [3]float64{-10, 230, 45}
+	}
+	return [3]float64{-10, 230, 315}
+}
+
 // voice is the Synth bay for the tune and the visitor's own notes: a soft
 // triangle with a sine-like top, slow to come and slow to go, in pure tuning
 // on key root, a voice of its own to each axis of the figure.

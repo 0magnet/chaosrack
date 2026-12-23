@@ -3,9 +3,12 @@
 package attractor
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"syscall/js"
+
+	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/firstminute"
@@ -36,6 +39,7 @@ type firstMinuteStage struct {
 	waiting bool           // the suggestions are still to come
 	pressed map[string]int // the key each pointer holds down, by pointer
 	still   bool           // the visitor asked for less motion
+	bridge  soundBridge
 }
 
 var firstMinute firstMinuteStage
@@ -147,6 +151,10 @@ const firstMinuteTriesAfter = 12000
 // moves by itself, unless a hand has.
 const firstMinuteTamesAfter = 9000
 
+// firstMinuteCross is how long the last scene's sound takes to give way to
+// the next one's, in seconds.
+const firstMinuteCross = 0.8
+
 // firstMinuteHold is the slider's place a flow is well held at, and
 // firstMinuteHoldID the knob it turns.
 const (
@@ -231,8 +239,31 @@ func (f *firstMinuteStage) mount() {
 		return nil
 	})
 	f.keysWire()
+	upright := winW() < winH()
+	dom.On(js.Global(), "resize", func(js.Value, []js.Value) any {
+		if now := winW() < winH(); now != upright {
+			upright = now
+			f.pose()
+		}
+		return nil
+	})
 	dom.Body.Get("classList").Call("add", "first-minute")
 	f.show()
+}
+
+// pose turns the opening figure to the shape of the screen: its long way up
+// on an upright one, where it would be small lying across.
+func (f *firstMinuteStage) pose() {
+	if !f.on || f.scene != nil {
+		return
+	}
+	p := firstminute.OpeningPose(winW() < winH())
+	rad := func(deg float64) float32 { return wrapTwoPi(float32(deg * math.Pi / 180)) }
+	view.angleX, view.angleY, view.angleZ = rad(p[0]), rad(p[1]), rad(p[2])
+	view.ball.orient = mgl32.Ident4()
+	view.rebuildModelMatrix()
+	view.updateModelMatrix()
+	rotKnobs.update()
 }
 
 // show brings the strip in line with what is going on.
@@ -288,7 +319,10 @@ func (f *firstMinuteStage) later(ms int, do func()) {
 // draw its answer to the press first.
 func (f *firstMinuteStage) start(s *firstminute.Scene) {
 	first := f.scene == nil
-	f.silence()
+	if f.sounds {
+		f.bridge.up()
+	}
+	f.quiet()
 	f.begun++
 	f.scene, f.sounds = s, true
 	f.waiting = first && s == &firstminute.Tune
@@ -307,6 +341,8 @@ func (f *firstMinuteStage) start(s *firstminute.Scene) {
 		}
 		if ctx.Truthy() {
 			f.play(s)
+			f.bridge.tap()
+			f.bridge.down(firstMinuteCross)
 		}
 		if s.Key == "chaos" && !f.still {
 			f.later(firstMinuteTamesAfter, func() {
@@ -342,8 +378,18 @@ func (f *firstMinuteStage) play(s *firstminute.Scene) {
 	}
 }
 
-// silence stops what the scene plays; a note sounding dies away.
+// silence ends the sound for good.
 func (f *firstMinuteStage) silence() {
+	f.quiet()
+	f.bridge.down(0)
+}
+
+// unseen reports whether the rack is out of sight and will be laid out when
+// it comes back (leave), so that nothing about its looks need be done now.
+func (f *firstMinuteStage) unseen() bool { return f.on && f.scene != nil }
+
+// quiet stops what the scene plays; a note sounding dies away.
+func (f *firstMinuteStage) quiet() {
 	if !f.sounds {
 		return
 	}
@@ -391,6 +437,7 @@ func (f *firstMinuteStage) leave() {
 		dom.Body.Call("appendChild", b)
 	}
 	measureStage()
+	annotateControlTooltips()
 	quantizeModuleWidths()
 	if instrumentPane != nil {
 		instrumentPane.Session().Term.Focus()

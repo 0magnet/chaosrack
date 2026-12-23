@@ -896,7 +896,9 @@ func layoutSkirts() {
 		owed.skirts = true
 		return
 	}
-	layoutSkirtsNow()
+	if !firstMinute.unseen() {
+		layoutSkirtsNow()
+	}
 }
 
 func layoutSkirtsNow() { layoutSkirtsIn(js.Undefined()) }
