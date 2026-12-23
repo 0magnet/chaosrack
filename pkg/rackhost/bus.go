@@ -3,6 +3,7 @@ package rackhost
 import (
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"time"
 
@@ -400,7 +401,27 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	case "polar":
 		return fig, grat, axes(float64(attractor.PolarFitExtent(attractor.AudioGainFit)))
 	}
-	return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit)))
+	if ok && len(l) >= attractor.AudioWindow(key, o) {
+		r.takensLevel(fig.Points, gain)
+	}
+	level := max(r.analyzers.takensFit, attractor.AudioFitLevel(0))
+	return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit) * level))
+}
+
+// takensLevel fits the Takens camera to the first full window of sound, drawn
+// at gain, as the page does. With the capture alone in the mix silence is a
+// capture yet to come, which the page does not draw either.
+func (r *Rack) takensLevel(points [][3]float64, gain float64) {
+	if r.analyzers.takensFit > 0 {
+		return
+	}
+	peak := 0.0
+	for _, p := range points {
+		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	if peak > 0 || r.sound.rack.uses() {
+		r.analyzers.takensFit = attractor.AudioFitLevel(float32(peak / gain))
+	}
 }
 
 // axes is a fit reaching e from the origin along each axis: e is both the

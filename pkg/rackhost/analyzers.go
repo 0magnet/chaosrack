@@ -38,7 +38,10 @@ type analyzers struct {
 	bif     bifView
 	sect    sectView
 	tau     attractor.TauMeter
-	ro      readoutLine
+	// takensFit is the share of full scale the Takens camera is fitted to, or
+	// 0 until there has been a full window of sound (Rack.takensLevel).
+	takensFit float32
+	ro        readoutLine
 	// colors is whether the SRC and MAP rings still follow the model
 	// (followMode), or a knob in the Colors module has been turned.
 	colors attractor.ColorFollow

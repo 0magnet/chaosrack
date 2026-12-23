@@ -245,3 +245,35 @@ func near(p []uint8, c [3]uint8) bool {
 	}
 	return true
 }
+
+// Takens is framed to how loud the sound is, as on the page, so a quiet one is
+// not a dot.
+func TestTakensIsFramedToTheSoundsLevel(t *testing.T) {
+	r, _ := toneRack(t, "takens")
+	fig, _, fit := r.audioFigure("takens")
+	peak := 0.0
+	for _, p := range fig.Points {
+		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	gain := r.number("takens-gain")
+	want := float64(attractor.TakensFitExtent(attractor.AudioGainFit) * attractor.AudioFitLevel(float32(peak/gain)))
+	if got := fit[1][0]; math.Abs(got-want) > 0.01*want {
+		t.Errorf("framed to %.2f with a peak of %.3f, the page to %.2f", got, peak/gain, want)
+	}
+}
+
+// A chord played into a quiet rack is drawn at the size the page draws it: the
+// camera was fitted to the quiet and stays there.
+func TestTakensStaysFramedToTheQuietBeforeANote(t *testing.T) {
+	r, c := idleRack(t, "takens")
+	set(t, r, "mix-rl-cl", "0", "mix-rr-cr", "0", "mix-rl-g1", "1", "mix-rr-g1", "1", "gen-x-lvl", "60")
+	looks(t, r, c, 0.3)
+	r.audioFigure("takens")
+	set(t, r, "gen-x-wave", "0")
+	looks(t, r, c, 0.3)
+	_, _, fit := r.audioFigure("takens")
+	want := float64(attractor.TakensFitExtent(attractor.AudioGainFit) / 16)
+	if got := fit[1][0]; math.Abs(got-want) > 0.01*want {
+		t.Errorf("framed to %.2f, the page to %.2f", got, want)
+	}
+}

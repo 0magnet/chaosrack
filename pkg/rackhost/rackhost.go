@@ -546,6 +546,7 @@ func (r *Rack) set(id, value string) error {
 		// Takens measures τ once on entry, as the page re-arms it on every
 		// mode change: the signal may have changed while it was away.
 		r.analyzers.tau.Arm()
+		r.analyzers.takensFit = 0
 		if m != "sprottmorph" {
 			r.analyzers.morph.run.Leave() // coming back enters it afresh, as the page does
 		}
