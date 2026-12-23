@@ -350,7 +350,7 @@ func (o *Offline) NotesQueue(notes []notesched.Note) {
 	for _, n := range notes {
 		wait := max(int(math.Round(n.Start*sampleRate)), 0)
 		if n.Channel == notesched.DrumChannel {
-			s.drums.hit(n.Key, n.Velocity, wait)
+			s.drumStruck(n.Key, n.Velocity, wait, false)
 			continue
 		}
 		s.keys.play(n.Key, min(max(n.Velocity, 1), 127), wait, int(math.Round(n.Dur*sampleRate)))

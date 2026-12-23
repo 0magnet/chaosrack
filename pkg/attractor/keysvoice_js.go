@@ -130,6 +130,10 @@ const keysRestrikeHold = 1e6
 // voice from the other.
 type voicePool struct {
 	master js.Value // where its notes go: the instrument's level
+	// sound is what its notes are set to and sway their LFO, the Synth bay's
+	// own when nil.
+	sound *keysynth.Params
+	sway  *synthLFO
 	// sourcesMost is the pool's keysSourcesMost, and partialsMost how many
 	// of the string's partials a note may have, 0 for all of them.
 	sourcesMost, partialsMost int
@@ -141,7 +145,24 @@ type voicePool struct {
 	stopping []*keyVoice
 }
 
+// params is what the pool's notes are set to.
+func (k *voicePool) params() *keysynth.Params {
+	if k.sound != nil {
+		return k.sound
+	}
+	return &synth
+}
+
+// lfoOf is the LFO that moves the pool's notes.
+func (k *voicePool) lfoOf() *synthLFO {
+	if k.sway != nil {
+		return k.sway
+	}
+	return &lfo
+}
+
 // strike sounds midi at audio time t0 at level, as the Synth bay's RSTK
+
 // says when the key's last note still sounds (keysynth.RestrikeMode), and
 // answers the voice that sounds it. The tuning's ratios are measured from
 // the note chord, for this note and all those held then.
@@ -150,7 +171,7 @@ func (k *voicePool) strike(ctx js.Value, midi int, t0, level float64, chord int)
 	now, at := ctx.Get("currentTime").Float(), max(t0, v.start)
 	for _, o := range k.notes {
 		if o == v || o.heldAt(at) {
-			o.tune(o.tuning.ChordSet(synth.Tuning, chord, at, now))
+			o.tune(o.tuning.ChordSet(k.params().Tuning, chord, at, now))
 		}
 	}
 	return v
@@ -163,8 +184,8 @@ func (k *voicePool) strikeUntuned(ctx js.Value, midi int, t0, level float64) *ke
 	if old == nil {
 		return k.startVoice(ctx, midi, t0, level)
 	}
-	mode := synth.RestrikeMode()
-	if old.sided && synth.Shape != keysynth.ShapeOutline {
+	mode := k.params().RestrikeMode()
+	if old.sided && k.params().Shape != keysynth.ShapeOutline {
 		mode = keysynth.RestrikeCut // its outline may be gone, and it silent
 	}
 	switch mode {
@@ -173,7 +194,7 @@ func (k *voicePool) strikeUntuned(ctx js.Value, midi int, t0, level float64) *ke
 		return old
 	case keysynth.RestrikeStack:
 		hz := keysynth.Hz(midi) * keysynth.CentsRatio(old.tuning.Cents(t0))
-		t0 = keysynth.RestrikeStackStart(old.start, hz, synth.Phas, t0)
+		t0 = keysynth.RestrikeStackStart(old.start, hz, k.params().Phas, t0)
 	case keysynth.RestrikeCut:
 		old.steal(max(t0, now))
 	}
@@ -224,7 +245,7 @@ func (k *voicePool) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
 // startVoice starts one note at audio time t0 at level, as the Synth bay is
 // set.
 func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoice {
-	s := &synth
+	s := k.params()
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,
@@ -249,7 +270,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	if s.LFO.Moves(keysynth.LFODestLevel) {
 		out = ctx.Call("createGain")
 		v.g.Call("connect", out)
-		v.mods = lfo.route(ctx, keysynth.LFODestLevel, out.Get("gain"))
+		v.mods = k.lfoOf().route(ctx, keysynth.LFODestLevel, out.Get("gain"))
 	}
 	out.Call("connect", k.master)
 	v.out = out
@@ -262,7 +283,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	lp.Call("connect", v.g)
 	v.lp = lp
 	if s.LFO.Moves(keysynth.LFODestFilter) {
-		v.mods = lfo.route(ctx, keysynth.LFODestFilter, lp.Get("detune"))
+		v.mods = k.lfoOf().route(ctx, keysynth.LFODestFilter, lp.Get("detune"))
 	}
 
 	tau := s.Tau(midi)
@@ -331,7 +352,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	}
 	if s.LFO.Moves(keysynth.LFODestPitch) {
 		for _, o := range v.srcs {
-			v.mods = append(v.mods, lfo.route(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
+			v.mods = append(v.mods, k.lfoOf().route(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
 		}
 	}
 	k.hammerStrike(ctx, v, t0)
@@ -342,7 +363,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 // hammerStrike sounds the noise layer's burst into v's filter at t0, as the
 // Synth bay is set: the hammer, the quill, the tine's click. It ends itself.
 func (k *voicePool) hammerStrike(ctx js.Value, v *keyVoice, t0 float64) {
-	s := &synth
+	s := k.params()
 	if s.Nse <= 0 {
 		return
 	}

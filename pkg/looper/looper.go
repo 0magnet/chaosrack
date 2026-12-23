@@ -664,3 +664,17 @@ func (l *Loop) Cells(i int, out []Cell) {
 		out[at%w] = CellStruck
 	}
 }
+
+// LagMost is the most of the speakers' lag that is taken off, in seconds. A
+// longer one is a buffer nobody plays to.
+const LagMost = 0.3
+
+// PerBar is how many beats a bar has of drums that go round every steps
+// sixteenths and are counted in beats to the bar.
+func PerBar(steps, beats int) int {
+	const sixteenths = 4
+	if beats > 0 && steps%(beats*sixteenths) == 0 {
+		return beats
+	}
+	return max(steps/sixteenths, 1)
+}

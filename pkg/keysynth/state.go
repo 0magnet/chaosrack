@@ -141,3 +141,27 @@ func ParamsOfState(state string) Params {
 func VelocityOf(gain float64) int {
 	return min(max(int(math.Round(127*math.Pow(max(gain, 0), 1/1.5))), 1), 127)
 }
+
+// voiceLevel is the Keys' level in a Voice, in percent.
+const voiceLevel = "keys-lvl"
+
+// Voice is a State with the level the Keys play it at, 0 to 1.
+func Voice(p Params, level float64) string {
+	out := voiceLevel + "=" + strconv.FormatFloat(math.Round(level*1e4)/100, 'g', -1, 64)
+	if s := p.State(); s != "" {
+		out += "&" + s
+	}
+	return out
+}
+
+// ParamsOfVoice is the sound and the level a Voice names.
+func ParamsOfVoice(voice string) (p Params, level float64) {
+	level = 0.8 // the knob's reset
+	first, _, _ := strings.Cut(voice, "&")
+	if v, ok := strings.CutPrefix(first, voiceLevel+"="); ok {
+		if x, err := strconv.ParseFloat(v, 64); err == nil && x >= 0 && x <= 100 {
+			level = x / 100
+		}
+	}
+	return ParamsOfState(voice), level
+}

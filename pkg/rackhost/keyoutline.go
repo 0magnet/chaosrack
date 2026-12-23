@@ -73,7 +73,12 @@ func (r *Rack) outlineLook() {
 	if scene.Playing && r.outline.Cycle == nil && hold == "" {
 		s.outlineErr = r.outline.Err
 	}
-	for _, k := range []*keyBank{&s.keys, &s.mat.synth} {
+	banks := []*keyBank{&s.keys, &s.mat.synth}
+	for i := range s.loop.layers {
+		banks = append(banks, &s.loop.layers[i].keys)
+	}
+	for _, k := range banks {
+
 		if changed && hold == "" {
 			k.lines.WaveSet(wave)
 		}

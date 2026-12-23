@@ -12,6 +12,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/looper"
 )
 
 // The rack's sound: the four signal generators, made here as the page's
@@ -32,8 +33,9 @@ type Speaker interface {
 var genIDs = [audiosrc.OscCount]string{"gen-x", "gen-y", "gen-z", "gen-v"}
 
 // The Mixer's columns the rack makes sound for: the four generators, the
-// model's x, y and z, the Matrix's pads and drums, the Keys, and the games' blips (SOUNDS).
-var mixKeys = [...]string{"g1", "g2", "g3", "g4", "mx", "my", "mz", "tm", "dr", "ky", "fx"}
+// model's x, y and z, the Matrix's pads and drums, the Keys, the games' blips
+// (SOUNDS), and the Looper's layers.
+var mixKeys = [...]string{"g1", "g2", "g3", "g4", "mx", "my", "mz", "tm", "dr", "ky", "fx", "l1", "l2", "l3", "l4"}
 
 const (
 	srcModel = audiosrc.OscCount // the first of the model's columns
@@ -41,6 +43,7 @@ const (
 	srcDR    = srcModel + 3 + busDR
 	srcKY    = srcDR + 1
 	srcFX    = srcKY + 1
+	srcL1    = srcFX + 1 // the first of the Looper's layers
 	nSources = len(mixKeys)
 )
 
@@ -97,6 +100,7 @@ type sound struct {
 	drums  drumBank
 	dr     []float32
 	player player
+	loop   *loopBank // the Looper (looper.go)
 	games  games
 	fx     []float32 // the games' blips, a buffer's worth
 	// touched is a hand having been on the rack, which lets the ball's
@@ -141,6 +145,8 @@ func newSound(c *chance) *sound {
 	}
 	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), wob: attractor.NewWobbulator(), now: time.Now}
 	s.wireGames()
+	s.loopWire()
+	s.loopKit()
 	return s
 }
 
@@ -191,6 +197,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.drumSet(id)
 	case isPlayerControl(id):
 		more = r.playerSet(id)
+	case looper.Control(id):
+		more = r.loopSet(id)
 	case isKeysControl(id):
 		more = r.keysSet(id)
 	case isGameControl(id):
@@ -335,6 +343,9 @@ func (s *sound) heard() bool {
 	if s.games.heard(s.touched) && s.pinned(srcFX) {
 		return true
 	}
+	if s.loop.sounding() {
+		return true
+	}
 	if s.listening() && s.pinned(srcFX) {
 		return true
 	}
@@ -475,6 +486,7 @@ func (s *sound) render(left, right []float32) {
 	if modelOn {
 		s.model.render(&s.mo, n)
 	}
+	s.loopDue(n)
 	s.due(n)
 	s.keys.arpClock(&s.mat)
 	matOn := s.mat.playing() || s.mat.sounding()
@@ -502,6 +514,12 @@ func (s *sound) render(left, right []float32) {
 	if drumsOn {
 		s.dr = grown(s.dr, n)
 		s.drums.render(s.dr, n)
+	}
+	looping := s.loop.sounding()
+	if looping {
+		for i := range s.loop.layers {
+			s.loop.layers[i].render(&s.drums, n)
+		}
 	}
 	busOn, modOn := s.rack.on(), s.mod.on()
 	listening := s.listening()
@@ -533,6 +551,8 @@ func (s *sound) render(left, right []float32) {
 		own = &speakersOwn{spk: &s.spkNow}
 	}
 	s.rack.own, s.mod.own = own, own
+	var layers [looper.LayersMost][2]float64
+	s.rack.layers, s.mod.layers = &layers, &layers
 	for j := range n {
 		var v [nSources]float64
 		s.fg.Next(&s.vals)
@@ -568,13 +588,21 @@ func (s *sound) render(left, right []float32) {
 		}
 		s.pinsFollow()
 		var l, rt float64
-		for i, x := range v {
+		for i, x := range v[:srcL1] {
 			xl, xr := x, x
 			if i == srcKY {
 				xl, xr = ky[0], ky[1]
 			}
 			l += xl * s.spkNow[0][i]
 			rt += xr * s.spkNow[1][i]
+		}
+		if looping {
+			for i := range layers {
+				xl, xr := s.loop.layers[i].at(j, k)
+				layers[i], v[srcL1+i] = [2]float64{xl, xr}, (xl+xr)/2
+				l += xl * s.spk[0][srcL1+i]
+				rt += xr * s.spk[1][srcL1+i]
+			}
 		}
 		left[j], right[j] = float32(l), float32(rt)
 		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)

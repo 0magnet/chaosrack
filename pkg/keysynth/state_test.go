@@ -49,3 +49,12 @@ func TestVelocityOf(t *testing.T) {
 		}
 	}
 }
+
+func TestVoiceRoundTrip(t *testing.T) {
+	p := ParamsOfState("")
+	p.Brgt /= 2
+	got, level := ParamsOfVoice(Voice(p, 0.35))
+	if got != p || level != 0.35 {
+		t.Errorf("a voice came back as %+v at %v", got, level)
+	}
+}

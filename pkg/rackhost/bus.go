@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/looper"
 	"github.com/0magnet/chaosrack/pkg/takens"
 )
 
@@ -61,6 +62,8 @@ type rackBus struct {
 	// keys is the Keys, left and right: a side each, or while SPREAD is on
 	// the voices it deals to this bus (keyspread.go).
 	keys [2]float64
+	// layers is the Looper's, left and right.
+	layers *[looper.LayersMost][2]float64
 	// own is what the speakers play now, where the capture is the rack's own
 	// speakers and not the machine's sound, and nil otherwise.
 	own *speakersOwn
@@ -135,14 +138,19 @@ func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
 		case g == 0 && b.own != nil:
 			for c, at := range b.cap[side] {
 				y := v[i]
-				if i == srcKY {
+				switch {
+				case i == srcKY:
 					y = b.own.keys[c]
+				case i >= srcL1 && b.layers != nil:
+					y = b.layers[i-srcL1][c]
 				}
 				x += at * b.own.spk[c][i] * y
 			}
 		case g == 0:
 		case i == srcKY:
 			x += g * b.keys[side]
+		case i >= srcL1 && b.layers != nil:
+			x += g * b.layers[i-srcL1][side]
 		default:
 			x += g * v[i]
 		}

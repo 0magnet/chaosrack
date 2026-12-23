@@ -452,6 +452,11 @@ type keyBank struct {
 	lfoPh float64
 	lfoXs []float64
 
+	// struck and letGo hear every note struck, as strike takes it, and every
+	// key let go, for the Looper. Nil in a bank it does not hear.
+	struck func(midi, at int, vel float64, dur int)
+	letGo  func(midi int)
+
 	spread keySpread
 	stereo keyStereo
 	// lines is the outline that the outline shape plays, as it turns.
@@ -461,6 +466,9 @@ type keyBank struct {
 // strike is voiceStrike with the note tuned to the chord held, and the chord
 // dealt again with it under SPREAD and fanned out again.
 func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
+	if k.struck != nil {
+		k.struck(midi, at, vel, dur)
+	}
 	v := k.strikeFrom(midi, at, vel, dur, k.tuningChord(midi, at))
 	k.fanOut(max(at, v.begin))
 	if k.spread.on {
@@ -588,6 +596,10 @@ func (k *keyBank) down(midi, wait int) {
 
 // up lets midi go.
 func (k *keyBank) up(midi int) {
+	if k.letGo != nil {
+		k.letGo(midi)
+	}
+
 	if k.arp.held[midi] {
 		delete(k.arp.held, midi)
 		k.edits++

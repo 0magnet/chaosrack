@@ -13,7 +13,8 @@ import (
 // note it moves. A note is routed to it as it starts, so nothing of it runs
 // under a note while its depth is 0.
 type synthLFO struct {
-	osc js.Value
+	sound *keysynth.Params // whose LFO it is, the Synth bay's when nil
+	osc   js.Value
 	// depths are the gains by destination, and rest the constant that has
 	// the level swing under full rather than about it.
 	depths map[string]js.Value
@@ -49,6 +50,10 @@ func (l *synthLFO) update() {
 		return
 	}
 	p := synth.LFO
+	if l.sound != nil {
+		p = l.sound.LFO
+	}
+
 	l.osc.Set("type", p.Shape)
 	l.osc.Get("frequency").Set("value", p.Rate)
 	for _, d := range keysynth.LFODests {

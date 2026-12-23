@@ -55,7 +55,7 @@ func (s *sound) due(n int) {
 			wait := max(int(math.Round((d.At-now)*sampleRate)), 0)
 			at := p.clock + int64(wait)
 			if d.Channel == notesched.DrumChannel {
-				ok := s.drums.hit(d.Key, d.Velocity, wait)
+				ok := s.drumStruck(d.Key, d.Velocity, wait, false)
 				why := ""
 				if !ok {
 					why = "the kit has no sound for note " + strconv.Itoa(d.Key)

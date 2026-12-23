@@ -46,6 +46,12 @@ type matrix struct {
 	tuning keysynth.Tuning
 	chord  int
 
+	// columns counts the grid's columns from the top of the loop on, the next
+	// one's number, and restarted is the count having begun again somewhere
+	// else, for the Looper.
+	columns   int64
+	restarted bool
+
 	step   int     // the next grid column
 	until  float64 // samples until it sounds
 	col    int     // the column sounding, -1 for none
@@ -105,6 +111,7 @@ func (m *matrix) loadDrums(p rhythm.Pattern) (steps int) {
 	}
 	m.edits++
 	m.step, m.until = 0, 0
+	m.columns, m.restarted = 0, true
 	return rhythm.LoopFor(m.steps, m.beats)
 }
 
@@ -142,6 +149,7 @@ func (m *matrix) render(tm, dr []float32, n int) {
 			if m.until <= 0 {
 				m.fire(m.step, j, stepLen)
 				m.step = (m.step + 1) % max(1, m.steps)
+				m.columns++
 				m.until += stepLen
 			}
 			m.until--
@@ -286,6 +294,7 @@ func (r *Rack) matrixSet(id string) (more [][2]string) {
 		if m.step >= m.steps {
 			m.step = 0
 		}
+		m.columns, m.restarted = int64(m.step), true
 	case "tm-root":
 		m.root = rhythm.RootMidi(int(r.number(id)))
 	case "tm-lvl":
@@ -304,6 +313,8 @@ func (r *Rack) matrixSet(id string) (more [][2]string) {
 	case "tm-run":
 		m.run = r.value(id) == "1"
 		m.until = 0 // start cleanly rather than racing to catch up
+		m.restarted = true
+
 		if !m.run {
 			m.col = -1
 		}

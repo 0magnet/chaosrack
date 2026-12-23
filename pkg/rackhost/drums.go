@@ -184,7 +184,7 @@ func (r *Rack) DrumHit(note, vel int) error {
 	s := r.sound
 	s.mu.Lock()
 	s.touched = true
-	ok := s.drums.hit(note, min(max(vel, 1), 127), 0)
+	ok := s.drumStruck(note, min(max(vel, 1), 127), 0, true)
 	s.mu.Unlock()
 	s.tell()
 	if !ok {
@@ -259,7 +259,7 @@ func (r *Rack) drumPress(f []string) bool {
 	s := r.sound
 	s.mu.Lock()
 	s.touched = true
-	ok := s.drums.hit(n, drumkit.KeypadVelocity, 0)
+	ok := s.drumStruck(n, drumkit.KeypadVelocity, 0, true)
 	s.mu.Unlock()
 	return ok
 }

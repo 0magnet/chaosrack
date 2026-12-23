@@ -113,6 +113,7 @@ return node;
 // keysStereo is where the Keys' notes and room go on their way to the Mixer:
 // straight on, and once the chorus or the pan has been up, through them.
 type keysStereo struct {
+	sound               *keysynth.Params // whose it is, the Synth bay's when nil
 	in, direct, through js.Value
 	node                js.Value
 	asked               bool
@@ -148,6 +149,14 @@ func keysStereoTargets(p keysynth.Stereo, rate float64) map[string]any {
 	}
 }
 
+// amounts is what the chorus, the pan and the fan are set to.
+func (s *keysStereo) amounts() keysynth.Stereo {
+	if s.sound != nil {
+		return s.sound.Stereo
+	}
+	return synth.Stereo
+}
+
 // update gives the chorus and the pan the knobs' values, and makes them the
 // first time either is up.
 func (s *keysStereo) update() {
@@ -157,10 +166,10 @@ func (s *keysStereo) update() {
 	ctx := s.in.Get("context")
 	rate := ctx.Get("sampleRate").Float()
 	if s.node.Truthy() {
-		s.node.Get("port").Call("postMessage", keysStereoTargets(synth.Stereo, rate))
+		s.node.Get("port").Call("postMessage", keysStereoTargets(s.amounts(), rate))
 		return
 	}
-	if s.asked || !synth.Stereo.Moving() {
+	if s.asked || !s.amounts().Moving() {
 		return
 	}
 	s.asked = true
@@ -310,6 +319,16 @@ func (v *keyVoice) fanMove(m keyFanMove, first bool) {
 // fanDeal gives the notes held at audio time t, the arpeggiator's keys among
 // them, their places in the fan.
 func (k *keyboard) fanDeal(ctx js.Value, t float64) {
+	var also []int
+	for m := range k.arp.held {
+		also = append(also, m)
+	}
+	k.stereo.fanDeal(ctx, &k.voicePool, t, also)
+}
+
+// fanDeal gives pool k's notes held at audio time t their places in the fan,
+// among the notes also held with them.
+func (s *keysStereo) fanDeal(ctx js.Value, k *voicePool, t float64, also []int) {
 	var held []*keyVoice
 	var midis []int
 	for _, v := range k.notes {
@@ -318,13 +337,11 @@ func (k *keyboard) fanDeal(ctx js.Value, t float64) {
 			midis = append(midis, v.midi)
 		}
 	}
-	for m := range k.arp.held {
-		midis = append(midis, m)
-	}
+	midis = append(midis, also...)
 	now := ctx.Get("currentTime").Float()
-	open := synth.Stereo.Fan > 0
+	open := s.amounts().Fan > 0
 	if open {
-		k.stereo.fanBuild(ctx, k.master, fanOffset(synth.Stereo))
+		s.fanBuild(ctx, k.master, fanOffset(s.amounts()))
 	}
 	for i, place := range keysynth.FanPlaces(midis)[:len(held)] {
 		v, m := held[i], keyFanMove{t, place}
@@ -335,7 +352,7 @@ func (k *keyboard) fanDeal(ctx js.Value, t float64) {
 		if v.fanPlace.Truthy() {
 			v.fanMove(m, false)
 		} else if open {
-			v.fanJoin(ctx, k.master, &k.stereo)
+			v.fanJoin(ctx, k.master, s)
 		}
 	}
 }

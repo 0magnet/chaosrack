@@ -96,7 +96,7 @@ func (k *voicePool) retune() {
 	now := k.master.Get("context").Get("currentTime").Float()
 	for _, v := range k.notes {
 		if v.start > now || v.heldAt(now) {
-			v.tune(v.tuning.Retune(synth.Tuning, now, now))
+			v.tune(v.tuning.Retune(k.params().Tuning, now, now))
 		}
 	}
 }
