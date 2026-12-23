@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/gifenc"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
@@ -110,6 +111,11 @@ func rackFrames(key string, p *rackPortrait, w, h, n, line int, each func(i int,
 	if err := o.Set("auto-rotate", "0"); err != nil {
 		return err
 	}
+	pose := [3]float64{}
+	if strings.HasPrefix(p.link, openingLink) {
+		o.OpeningSet()
+		pose, _ = attractor.OpeningPose(key)
+	}
 	if err := rackLinkOpen(o, key, p.link); err != nil {
 		return err
 	}
@@ -123,7 +129,6 @@ func rackFrames(key string, p *rackPortrait, w, h, n, line int, each func(i int,
 			return err
 		}
 	}
-	pose := [3]float64{}
 	for _, f := range strings.Split(p.link, "&") {
 		if v, ok := strings.CutPrefix(f, "rot="); ok {
 			for i, s := range strings.SplitN(v, ",", 3) {

@@ -428,7 +428,7 @@ its equations. Images are captured by `uitool portraits`.
 
 | Rossler | animated |
 | --- | --- |
-| [![Rossler](docs/img/model/rossler.jpg)](https://chaosrack.magnetosphere.net/#rossler) | [![Rossler, animated](https://chaosrack.magnetosphere.net/docs/img/model/rossler.gif)](https://chaosrack.magnetosphere.net/#rossler) |
+| [![Rossler](docs/img/model/rossler.jpg)](https://chaosrack.magnetosphere.net/#rossler&op=1&lw=2) | [![Rossler, animated](https://chaosrack.magnetosphere.net/docs/img/model/rossler.gif)](https://chaosrack.magnetosphere.net/#rossler&op=1&lw=2) |
 
 Rössler Attractor — Proposed by Otto Rössler in 1976 as a simpler system that produces chaotic behavior.
 Unlike the Lorenz system's two-lobed shape, the Rössler attractor has a single folded-band structure with an outward spiral that occasionally makes a large excursion in the z-direction.
@@ -447,7 +447,7 @@ dz/dt = b + z(x − c)
 
 | Lorenz | animated | as a swarm (POINTS S) |
 | --- | --- | --- |
-| [![Lorenz](docs/img/model/lorenz.jpg)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz.gif)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz — as a swarm (POINTS S)](docs/img/model/lorenz-swarm.jpg)](https://chaosrack.magnetosphere.net/#lorenz&sw=1&gc=4&rot=20,60,0) |
+| [![Lorenz](docs/img/model/lorenz.jpg)](https://chaosrack.magnetosphere.net/#lorenz&op=1&lw=2) | [![Lorenz, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz.gif)](https://chaosrack.magnetosphere.net/#lorenz&op=1&lw=2) | [![Lorenz — as a swarm (POINTS S)](docs/img/model/lorenz-swarm.jpg)](https://chaosrack.magnetosphere.net/#lorenz&sw=1&gc=4&rot=20,60,0) |
 
 Lorenz Attractor — Discovered by Edward Lorenz in 1963 while modeling atmospheric convection.
 The butterfly-shaped trajectory arises from a simplified system of three coupled differential equations.
@@ -488,7 +488,7 @@ h(x) = m₁x + ½(m₀ − m₁)(|x+1| − |x−1|)
 
 | Aizawa | animated |
 | --- | --- |
-| [![Aizawa](docs/img/model/aizawa.jpg)](https://chaosrack.magnetosphere.net/#aizawa) | [![Aizawa, animated](https://chaosrack.magnetosphere.net/docs/img/model/aizawa.gif)](https://chaosrack.magnetosphere.net/#aizawa) |
+| [![Aizawa](docs/img/model/aizawa.jpg)](https://chaosrack.magnetosphere.net/#aizawa&op=1&lw=2) | [![Aizawa, animated](https://chaosrack.magnetosphere.net/docs/img/model/aizawa.gif)](https://chaosrack.magnetosphere.net/#aizawa&op=1&lw=2) |
 
 Aizawa Attractor — A chaotic system that produces a toroidal structure with a tendril extending from the center.
 The attractor has a visually striking shape that resembles a sphere with a tail, exhibiting both rotational symmetry and chaotic wandering.
@@ -546,7 +546,7 @@ dz/dt = −bz + sin(x)
 
 | Halvorsen | animated |
 | --- | --- |
-| [![Halvorsen](docs/img/model/halvorsen.jpg)](https://chaosrack.magnetosphere.net/#halvorsen) | [![Halvorsen, animated](https://chaosrack.magnetosphere.net/docs/img/model/halvorsen.gif)](https://chaosrack.magnetosphere.net/#halvorsen) |
+| [![Halvorsen](docs/img/model/halvorsen.jpg)](https://chaosrack.magnetosphere.net/#halvorsen&op=1&lw=2) | [![Halvorsen, animated](https://chaosrack.magnetosphere.net/docs/img/model/halvorsen.gif)](https://chaosrack.magnetosphere.net/#halvorsen&op=1&lw=2) |
 
 Halvorsen Attractor — A chaotic system with three-fold rotational symmetry, producing a distinctive pinwheel-like shape.
 The attractor consists of three intertwined lobes that spiral around each other, creating a visually complex but structurally symmetric trajectory.
@@ -565,7 +565,7 @@ dz/dt = −az − 4x − 4y − x²
 
 | Chen | animated |
 | --- | --- |
-| [![Chen](docs/img/model/chen.jpg)](https://chaosrack.magnetosphere.net/#chen) | [![Chen, animated](https://chaosrack.magnetosphere.net/docs/img/model/chen.gif)](https://chaosrack.magnetosphere.net/#chen) |
+| [![Chen](docs/img/model/chen.jpg)](https://chaosrack.magnetosphere.net/#chen&op=1&lw=2) | [![Chen, animated](https://chaosrack.magnetosphere.net/docs/img/model/chen.gif)](https://chaosrack.magnetosphere.net/#chen&op=1&lw=2) |
 
 Chen Attractor — Discovered by Guanrong Chen in 1999, this system was found as a dual of the Lorenz system in a specific mathematical sense.
 It exhibits chaotic behavior with a distinctive two-scroll structure that differs from both the Lorenz and Rössler attractors.
@@ -622,7 +622,7 @@ dz/dt = −2z(α + xy)
 
 | Burke-Shaw | animated |
 | --- | --- |
-| [![Burke-Shaw](docs/img/model/burkeshaw.jpg)](https://chaosrack.magnetosphere.net/#burkeshaw) | [![Burke-Shaw, animated](https://chaosrack.magnetosphere.net/docs/img/model/burkeshaw.gif)](https://chaosrack.magnetosphere.net/#burkeshaw) |
+| [![Burke-Shaw](docs/img/model/burkeshaw.jpg)](https://chaosrack.magnetosphere.net/#burkeshaw&op=1&lw=2) | [![Burke-Shaw, animated](https://chaosrack.magnetosphere.net/docs/img/model/burkeshaw.gif)](https://chaosrack.magnetosphere.net/#burkeshaw&op=1&lw=2) |
 
 Burke-Shaw Attractor — Introduced by Bill Burke and Robert Shaw, this system exhibits chaotic behavior with a distinctive two-winged structure.
 It arises from the study of nonlinear dynamics and produces complex trajectories confined to a compact region of phase space.
@@ -641,7 +641,7 @@ dz/dt = Sxy + V
 
 | Lü | animated |
 | --- | --- |
-| [![Lü](docs/img/model/lu.jpg)](https://chaosrack.magnetosphere.net/#lu) | [![Lü, animated](https://chaosrack.magnetosphere.net/docs/img/model/lu.gif)](https://chaosrack.magnetosphere.net/#lu) |
+| [![Lü](docs/img/model/lu.jpg)](https://chaosrack.magnetosphere.net/#lu&op=1&lw=2) | [![Lü, animated](https://chaosrack.magnetosphere.net/docs/img/model/lu.gif)](https://chaosrack.magnetosphere.net/#lu&op=1&lw=2) |
 
 Lü Attractor — Discovered by Jinhu Lü and Guanrong Chen (2002), the third member of the Lorenz–Chen–Lü family;
 it forms a bridge between the Lorenz and Chen systems and produces a two-scroll butterfly.
@@ -771,7 +771,7 @@ dz/dt = ez + fxy
 
 | Lorenz Mod 2 | animated |
 | --- | --- |
-| [![Lorenz Mod 2](docs/img/model/lorenzmod2.jpg)](https://chaosrack.magnetosphere.net/#lorenzmod2) | [![Lorenz Mod 2, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenzmod2.gif)](https://chaosrack.magnetosphere.net/#lorenzmod2) |
+| [![Lorenz Mod 2](docs/img/model/lorenzmod2.jpg)](https://chaosrack.magnetosphere.net/#lorenzmod2&op=1&lw=2) | [![Lorenz Mod 2, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenzmod2.gif)](https://chaosrack.magnetosphere.net/#lorenzmod2&op=1&lw=2) |
 
 Lorenz Mod 2 Attractor — the second modified Lorenz system: the quadratic terms of the Lorenz equations rearranged so that the two wings fold into a single rotating body.
 
@@ -789,7 +789,7 @@ dz/dt = −z + x(by + z)
 
 | Simone | animated |
 | --- | --- |
-| [![Simone](docs/img/model/simone.jpg)](https://chaosrack.magnetosphere.net/#simone) | [![Simone, animated](https://chaosrack.magnetosphere.net/docs/img/model/simone.gif)](https://chaosrack.magnetosphere.net/#simone) |
+| [![Simone](docs/img/model/simone.jpg)](https://chaosrack.magnetosphere.net/#simone&op=1&lw=2) | [![Simone, animated](https://chaosrack.magnetosphere.net/docs/img/model/simone.gif)](https://chaosrack.magnetosphere.net/#simone&op=1&lw=2) |
 
 Simone Attractor — a point drawn toward s·(sin(ay) + cos(bz), sin(az) + cos(bx), sin(ax) + cos(by)): the trigonometric map of the Simone attractor written as a flow, each coordinate driven by the other two.
 From Shashank Tomar's strange attractors.
@@ -921,7 +921,7 @@ dz/dt = −x(c − sz) − βz
 
 | Lorenz-84 | animated |
 | --- | --- |
-| [![Lorenz-84](docs/img/model/lorenz84.jpg)](https://chaosrack.magnetosphere.net/#lorenz84) | [![Lorenz-84, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz84.gif)](https://chaosrack.magnetosphere.net/#lorenz84) |
+| [![Lorenz-84](docs/img/model/lorenz84.jpg)](https://chaosrack.magnetosphere.net/#lorenz84&op=1&lw=2) | [![Lorenz-84, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz84.gif)](https://chaosrack.magnetosphere.net/#lorenz84&op=1&lw=2) |
 
 Lorenz-84 — Edward Lorenz's 1984 model of the atmosphere's general circulation: x is the westerly jet, y and z the eddies that carry heat poleward, F the pole-to-equator heating and G its seasonal part.
 The same Lorenz, twenty years on, with weather as a whole rather than one convecting cell.
@@ -1017,7 +1017,7 @@ dz/dt = −Az + y² − x
 
 | Duffing Oscillator | animated |
 | --- | --- |
-| [![Duffing Oscillator](docs/img/model/duffing.jpg)](https://chaosrack.magnetosphere.net/#duffing) | [![Duffing Oscillator, animated](https://chaosrack.magnetosphere.net/docs/img/model/duffing.gif)](https://chaosrack.magnetosphere.net/#duffing) |
+| [![Duffing Oscillator](docs/img/model/duffing.jpg)](https://chaosrack.magnetosphere.net/#duffing&op=1&lw=2) | [![Duffing Oscillator, animated](https://chaosrack.magnetosphere.net/docs/img/model/duffing.gif)](https://chaosrack.magnetosphere.net/#duffing&op=1&lw=2) |
 
 Duffing Oscillator — Georg Duffing's 1918 oscillator with a cubic spring, driven by a periodic force: x″ + δx′ + αx + βx³ = γ cos ωt.
 With α < 0 and β > 0 it is a ball in two wells, the steel beam between two magnets of Moon and Holmes (1979), and at δ = 0.3, γ = 0.5, ω = 1.2 the forcing throws it from well to well with no pattern.
@@ -1098,7 +1098,7 @@ dz/dt = 1 − y²
 
 | Sprott B | animated |
 | --- | --- |
-| [![Sprott B](docs/img/model/sprottb.jpg)](https://chaosrack.magnetosphere.net/#sprottb) | [![Sprott B, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottb.gif)](https://chaosrack.magnetosphere.net/#sprottb) |
+| [![Sprott B](docs/img/model/sprottb.jpg)](https://chaosrack.magnetosphere.net/#sprottb&op=1&lw=2) | [![Sprott B, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottb.gif)](https://chaosrack.magnetosphere.net/#sprottb&op=1&lw=2) |
 
 Sprott B — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1118,7 +1118,7 @@ dz/dt = 1 − xy
 
 | Sprott C | animated |
 | --- | --- |
-| [![Sprott C](docs/img/model/sprottc.jpg)](https://chaosrack.magnetosphere.net/#sprottc) | [![Sprott C, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottc.gif)](https://chaosrack.magnetosphere.net/#sprottc) |
+| [![Sprott C](docs/img/model/sprottc.jpg)](https://chaosrack.magnetosphere.net/#sprottc&op=1&lw=2) | [![Sprott C, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottc.gif)](https://chaosrack.magnetosphere.net/#sprottc&op=1&lw=2) |
 
 Sprott C — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1178,7 +1178,7 @@ dz/dt = 1 − 4x
 
 | Sprott F | animated |
 | --- | --- |
-| [![Sprott F](docs/img/model/sprottf.jpg)](https://chaosrack.magnetosphere.net/#sprottf) | [![Sprott F, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottf.gif)](https://chaosrack.magnetosphere.net/#sprottf) |
+| [![Sprott F](docs/img/model/sprottf.jpg)](https://chaosrack.magnetosphere.net/#sprottf&op=1&lw=2) | [![Sprott F, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottf.gif)](https://chaosrack.magnetosphere.net/#sprottf&op=1&lw=2) |
 
 Sprott F — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1198,7 +1198,7 @@ dz/dt = x² − z
 
 | Sprott G | animated |
 | --- | --- |
-| [![Sprott G](docs/img/model/sprottg.jpg)](https://chaosrack.magnetosphere.net/#sprottg) | [![Sprott G, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottg.gif)](https://chaosrack.magnetosphere.net/#sprottg) |
+| [![Sprott G](docs/img/model/sprottg.jpg)](https://chaosrack.magnetosphere.net/#sprottg&op=1&lw=2) | [![Sprott G, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottg.gif)](https://chaosrack.magnetosphere.net/#sprottg&op=1&lw=2) |
 
 Sprott G — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1238,7 +1238,7 @@ dz/dt = x − z
 
 | Sprott I | animated |
 | --- | --- |
-| [![Sprott I](docs/img/model/sprotti.jpg)](https://chaosrack.magnetosphere.net/#sprotti) | [![Sprott I, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotti.gif)](https://chaosrack.magnetosphere.net/#sprotti) |
+| [![Sprott I](docs/img/model/sprotti.jpg)](https://chaosrack.magnetosphere.net/#sprotti&op=1&lw=2) | [![Sprott I, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotti.gif)](https://chaosrack.magnetosphere.net/#sprotti&op=1&lw=2) |
 
 Sprott I — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1258,7 +1258,7 @@ dz/dt = x + y² − z
 
 | Sprott J | animated |
 | --- | --- |
-| [![Sprott J](docs/img/model/sprottj.jpg)](https://chaosrack.magnetosphere.net/#sprottj) | [![Sprott J, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottj.gif)](https://chaosrack.magnetosphere.net/#sprottj) |
+| [![Sprott J](docs/img/model/sprottj.jpg)](https://chaosrack.magnetosphere.net/#sprottj&op=1&lw=2) | [![Sprott J, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottj.gif)](https://chaosrack.magnetosphere.net/#sprottj&op=1&lw=2) |
 
 Sprott J — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1278,7 +1278,7 @@ dz/dt = −x + y + y²
 
 | Sprott K | animated |
 | --- | --- |
-| [![Sprott K](docs/img/model/sprottk.jpg)](https://chaosrack.magnetosphere.net/#sprottk) | [![Sprott K, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottk.gif)](https://chaosrack.magnetosphere.net/#sprottk) |
+| [![Sprott K](docs/img/model/sprottk.jpg)](https://chaosrack.magnetosphere.net/#sprottk&op=1&lw=2) | [![Sprott K, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottk.gif)](https://chaosrack.magnetosphere.net/#sprottk&op=1&lw=2) |
 
 Sprott K — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1338,7 +1338,7 @@ dz/dt = 1.7 + 1.7x + y
 
 | Sprott N | animated |
 | --- | --- |
-| [![Sprott N](docs/img/model/sprottn.jpg)](https://chaosrack.magnetosphere.net/#sprottn) | [![Sprott N, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottn.gif)](https://chaosrack.magnetosphere.net/#sprottn) |
+| [![Sprott N](docs/img/model/sprottn.jpg)](https://chaosrack.magnetosphere.net/#sprottn&op=1&lw=2) | [![Sprott N, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottn.gif)](https://chaosrack.magnetosphere.net/#sprottn&op=1&lw=2) |
 
 Sprott N — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1358,7 +1358,7 @@ dz/dt = 1 + y − 2z
 
 | Sprott O | animated |
 | --- | --- |
-| [![Sprott O](docs/img/model/sprotto.jpg)](https://chaosrack.magnetosphere.net/#sprotto) | [![Sprott O, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotto.gif)](https://chaosrack.magnetosphere.net/#sprotto) |
+| [![Sprott O](docs/img/model/sprotto.jpg)](https://chaosrack.magnetosphere.net/#sprotto&op=1&lw=2) | [![Sprott O, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotto.gif)](https://chaosrack.magnetosphere.net/#sprotto&op=1&lw=2) |
 
 Sprott O — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1398,7 +1398,7 @@ dz/dt = x + y
 
 | Sprott Q | animated |
 | --- | --- |
-| [![Sprott Q](docs/img/model/sprottq.jpg)](https://chaosrack.magnetosphere.net/#sprottq) | [![Sprott Q, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottq.gif)](https://chaosrack.magnetosphere.net/#sprottq) |
+| [![Sprott Q](docs/img/model/sprottq.jpg)](https://chaosrack.magnetosphere.net/#sprottq&op=1&lw=2) | [![Sprott Q, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottq.gif)](https://chaosrack.magnetosphere.net/#sprottq&op=1&lw=2) |
 
 Sprott Q — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1418,7 +1418,7 @@ dz/dt = 3.1x + y² + 0.5z
 
 | Sprott R | animated |
 | --- | --- |
-| [![Sprott R](docs/img/model/sprottr.jpg)](https://chaosrack.magnetosphere.net/#sprottr) | [![Sprott R, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottr.gif)](https://chaosrack.magnetosphere.net/#sprottr) |
+| [![Sprott R](docs/img/model/sprottr.jpg)](https://chaosrack.magnetosphere.net/#sprottr&op=1&lw=2) | [![Sprott R, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottr.gif)](https://chaosrack.magnetosphere.net/#sprottr&op=1&lw=2) |
 
 Sprott R — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -1438,7 +1438,7 @@ dz/dt = xy − z
 
 | Sprott S | animated |
 | --- | --- |
-| [![Sprott S](docs/img/model/sprotts.jpg)](https://chaosrack.magnetosphere.net/#sprotts) | [![Sprott S, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotts.gif)](https://chaosrack.magnetosphere.net/#sprotts) |
+| [![Sprott S](docs/img/model/sprotts.jpg)](https://chaosrack.magnetosphere.net/#sprotts&op=1&lw=2) | [![Sprott S, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotts.gif)](https://chaosrack.magnetosphere.net/#sprotts&op=1&lw=2) |
 
 Sprott S — one of J. C. Sprott's simple chaotic flows (1994), realized as an analog circuit at glensstuff.com. Found by systematic search for the algebraically simplest systems that still produce chaos.
 
@@ -2707,7 +2707,7 @@ The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914, The
 
 | Rutt-Etra | animated |
 | --- | --- |
-| [![Rutt-Etra](docs/img/model/ruttetra.jpg)](https://chaosrack.magnetosphere.net/#ruttetra&gc=4&lw=2&rot=20,30,0) | [![Rutt-Etra, animated](https://chaosrack.magnetosphere.net/docs/img/model/ruttetra.gif)](https://chaosrack.magnetosphere.net/#ruttetra&gc=4&lw=2&rot=20,30,0) |
+| [![Rutt-Etra](docs/img/model/ruttetra.jpg)](https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0) | [![Rutt-Etra, animated](https://chaosrack.magnetosphere.net/docs/img/model/ruttetra.gif)](https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0) |
 
 Rutt-Etra — the camera scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
 It reads the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).

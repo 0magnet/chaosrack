@@ -295,7 +295,7 @@ var rackPortraits = map[string]rackPortrait{
 	"magnetosphere": {link: "lw=3&gc=4&rot=20,20,0", turn: wholeTurn, seconds: 6},
 	"turtle":        {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":       {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
-	"ruttetra":      {link: "gc=4&lw=2&rot=20,30,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
+	"ruttetra":      {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
 	"shader":        {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
 	// Others, and the terminals.
 	"recurrence": {sound: bandSound, warm: 3, seconds: 6, still: 3},
@@ -418,6 +418,17 @@ var fullFrame = map[string]bool{
 	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true,
 }
 
+// openingStills are the flows whose still is their opening view: at the render's
+// own pose and colors they are one hue, or nearly edge-on.
+var openingStills = []string{
+	"rossler", "lorenz", "aizawa", "halvorsen", "chen", "burkeshaw", "lu", "lorenzmod2", "simone",
+	"lorenz84", "duffing", "sprottb", "sprottc", "sprottf", "sprottg", "sprotti",
+	"sprottj", "sprottk", "sprottn", "sprotto", "sprottq", "sprottr", "sprotts",
+}
+
+// openingLink is the link fields of a model in its opening view.
+const openingLink = "op=1&lw=2"
+
 // flowLinks are the flows whose loops drifted off or stayed small in the
 // figure renderer's frame, and those whose still needs a pose of its own.
 var flowLinks = map[string]string{
@@ -434,6 +445,9 @@ func rackPortraitOf(key string) (rackPortrait, bool) {
 	}
 	if p := attractor.ModelOf(key).Picture; p.Knob != "" {
 		return rackPortrait{link: "gc=4&rot=" + poseLink(p.Pose), turn: wholeTurn, seconds: 6, move: swingKnob(p.Knob, p.From, p.To)}, true
+	}
+	if slices.Contains(openingStills, key) {
+		return rackPortrait{link: openingLink, warm: 8, figureLoop: true}, true
 	}
 	link, own := flowLinks[key]
 	dim := slices.Contains(dimFlows, key)
