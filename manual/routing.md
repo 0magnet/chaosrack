@@ -108,6 +108,19 @@ While what the machine plays is quiet, or does not come at all, the rack reads i
 <!-- key: mixer-mic -->
 MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
 
+### ECHO
+
+<!-- key: mixer-echo -->
+ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays
+
+Off needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.
+
+The pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.
+
+If two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.
+
+The switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn.
+
 ### A server that does not answer
 
 A page paired with a chaosrack server of yours ([docs/remote-access.md](https://github.com/0magnet/chaosrack/blob/main/docs/remote-access.md)) takes CAP from it. While that server sends nothing, the Mixer's title line says so:

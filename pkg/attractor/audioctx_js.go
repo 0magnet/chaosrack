@@ -2,7 +2,11 @@
 
 package attractor
 
-import "syscall/js"
+import (
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
+)
 
 // The single shared AudioContext. Before this file, five features each built
 // (and tore down) a private context: Model Out, the FVF listen engine, the
@@ -29,7 +33,9 @@ func audioCtxRef() js.Value {
 		if !ctor.Truthy() {
 			return js.Undefined()
 		}
+		own.say(audiosrc.OwnStarting) // it runs by itself after a click
 		sharedAudioCtx = ctor.New()
+		own.watch(sharedAudioCtx)
 	}
 	return sharedAudioCtx
 }
@@ -41,6 +47,9 @@ func acquireAudioCtx(user string) js.Value {
 	ctx := audioCtxRef()
 	if ctx.Truthy() {
 		audioCtxUsers[user] = true
+		if s := ctx.Get("state"); s.Type() == js.TypeString && s.String() != "running" {
+			own.say(audiosrc.OwnStarting)
+		}
 		ctx.Call("resume")
 	}
 	return ctx
@@ -51,6 +60,7 @@ func acquireAudioCtx(user string) js.Value {
 func releaseAudioCtx(user string) {
 	delete(audioCtxUsers, user)
 	if len(audioCtxUsers) == 0 && sharedAudioCtx.Truthy() {
+		own.say(audiosrc.OwnStopping)
 		sharedAudioCtx.Call("suspend")
 	}
 }

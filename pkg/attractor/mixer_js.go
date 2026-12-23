@@ -725,6 +725,7 @@ func mixEditCol() js.Value {
 	})
 	mixer.lvl, mixer.lvlRO = rng, ro
 	col.Call("appendChild", mixMicCell())
+	col.Call("appendChild", mixEchoCell())
 	col.Call("appendChild", mixSpreadCell())
 	return col
 }

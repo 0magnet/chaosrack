@@ -140,6 +140,7 @@ func (a *audioTap) pump() {
 		emb.armAutoMeasure()
 	}
 	bus, _ := src.(*audiosrc.Bus)
+	own.frame(frameNowMs)
 	if bus != nil {
 		a.pace(bus)
 		bus.SendsKept = SoundsFour(run.selectedMode)
@@ -289,8 +290,12 @@ var (
 	rpCursor      = tapUnjoined
 )
 
-// pace puts the bus on the clock of the sound heard as this frame shows
-// (frameAudioAt, audiosrc.Bus.PaceTo): with nothing in the mix bringing a
+// drawnAheadMost is DrawnAheadMostMS in seconds.
+const drawnAheadMost = DrawnAheadMostMS / 1000.0
+
+// pace puts the bus on the audio clock (audiosrc.Bus.PaceTo) at the newest
+// sample, or where that is heard more than drawnAheadMost after this frame
+// shows (frameAudioAt), at the one that is: with nothing in the mix bringing a
 // clock, the generators and the model are made up to that sample; with the
 // capture or the return bringing one, its samples newer than that one are
 // held back, here and in the bus's window, unless they were heard before
@@ -299,8 +304,16 @@ var (
 func (a *audioTap) pace(b *audiosrc.Bus) {
 	sr := float64(b.SampleRate())
 	at, now, heard := frameAudioAt(frameNowMs)
-	if !heard {
+	hold := 0.0
+	if heard {
+		hold = max(now-at-drawnAheadMost, 0)
+		own.ahead = max(at, now-hold) - at
+		at = max(at, now-hold)
+	} else {
 		at = (frameNowMs + tpanel.recent.Vsync()) / 1000
+	}
+	if f := own.feedNow(); f != nil {
+		f.HoldSet(hold)
 	}
 	b.PaceTo(int64(math.Round(at * sr)))
 	a.back = 0

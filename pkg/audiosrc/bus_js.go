@@ -59,14 +59,17 @@ type Bus struct {
 	SendsKept bool
 
 	capL, capR []float32
-	retL, retR []float32
-	tmpL, tmpR []float32
-	model      [3][]float32
-	mono       []float32
-	osc        [OscCount][]float32
-	winL, winR []float32
-	modA, modB []float32
-	mrtL, mrtR []float32
+	// feedL and feedR are the capture without the page's own sound, where it
+	// comes apart (partsOf): what a mix with Whole in it has as the capture.
+	feedL, feedR []float32
+	retL, retR   []float32
+	tmpL, tmpR   []float32
+	model        [3][]float32
+	mono         []float32
+	osc          [OscCount][]float32
+	winL, winR   []float32
+	modA, modB   []float32
+	mrtL, mrtR   []float32
 	// back and whole are the returns on their way in, and wholeMix and
 	// modWholeMix the mixes with the capture left to Whole.
 	back, whole           busReturn
@@ -209,6 +212,7 @@ func (b *Bus) prepare(mix *mixGains, n int, advance bool) bool {
 // mixInto fills l and r with n samples of mix over the prepared sources, and
 // the return retL and retR when retOn.
 func (b *Bus) mixInto(l, r []float32, n int, mix *mixGains, retL, retR []float32, retOn bool) {
+	apart := mix == &b.wholeMix || mix == &b.modWholeMix
 	for side, dst := range [2][]float32{l[:n], r[:n]} {
 		ret := retL
 		if side == 1 {
@@ -225,6 +229,11 @@ func (b *Bus) mixInto(l, r []float32, n int, mix *mixGains, retL, retR []float32
 				continue
 			}
 			src := b.source(in)
+			if apart && in == InCaptureL {
+				src = b.feedL
+			} else if apart && in == InCaptureR {
+				src = b.feedR
+			}
 			if len(src) < n {
 				continue
 			}
@@ -330,6 +339,9 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 	switch {
 	case capOn && s != nil:
 		n = s.DrainStereo(b.capL, b.capR)
+		if p := partsOf(s); p != nil {
+			b.feedL, b.feedR = p.Feed()
+		}
 		ret, mix = b.rackSources(s)
 		if clocked = b.wholeClock(ret, mix); clocked {
 			b.retL, b.retR = grow(b.retL, len(l)), grow(b.retR, len(l))
@@ -403,6 +415,7 @@ func (b *Bus) window(l, r []float32, n int) {
 	s := ready(b.Capture)
 	if s != nil && b.captureOn() {
 		s.TimeDomainStereo(b.capL, b.capR)
+		b.feedWindow(s, n)
 	} else {
 		clear(b.capL)
 		clear(b.capR)
@@ -548,6 +561,7 @@ func (b *Bus) ModWindow(n int) (a, c []float32) {
 	ret, mix := b.sendSources(s)
 	if s != nil && (uses(mix, InCaptureL) || uses(mix, InCaptureR)) {
 		s.TimeDomainStereo(b.capL, b.capR)
+		b.feedWindow(s, n)
 	} else {
 		clear(b.capL)
 		clear(b.capR)

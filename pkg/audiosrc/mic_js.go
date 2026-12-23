@@ -53,6 +53,7 @@ func NewMic(opts MicOptions) Source {
 			"echoCancellation": false,
 			"noiseSuppression": false,
 			"autoGainControl":  false,
+			"latency":          0, // the least (w3.org/TR/mediacapture-streams/#def-constraint-latency)
 		},
 		"video": false,
 	}

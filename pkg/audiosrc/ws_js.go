@@ -71,6 +71,8 @@ func NewWebSocket(opts WSOptions) Source {
 	w.onOpen = js.FuncOf(func(js.Value, []js.Value) any {
 		w.reconnecting = false
 		w.err = nil
+		w.sessions++
+		w.told = ""
 		return nil
 	})
 	w.onDown = js.FuncOf(func(js.Value, []js.Value) any {
@@ -125,6 +127,9 @@ type wsSource struct {
 	// handler per message was a goroutine per message.
 	msgs *jsQueue
 
+	sessions int
+	told     OwnWord
+
 	reconnecting bool
 	ready        bool
 	closed       bool
@@ -172,12 +177,29 @@ func (w *wsSource) pump() {
 	// The queue hands over bytes, base64 text frames already decoded, so a
 	// message costs no JS object and no slice of its own.
 	w.msgs.eachBytes(func(b []byte) {
+		if t := OwnWordFromServer(b); t != "" {
+			w.told = t
+			return
+		}
 		w.pcm = BytesToFloat32Into(w.pcm, b)
 		if w.rings.write(w.pcm) {
 			w.ready = true
 		}
 	})
 }
+
+// Say implements OwnTalker.
+func (w *wsSource) Say(word OwnWord) {
+	if !w.closed && w.ws.Truthy() && w.ws.Get("readyState").Int() == 1 {
+		w.ws.Call("send", word.FromPage())
+	}
+}
+
+// Told implements OwnTalker.
+func (w *wsSource) Told() OwnWord { return w.told }
+
+// Sessions implements OwnTalker.
+func (w *wsSource) Sessions() int { return w.sessions }
 
 // decodeWSMessage turns one WebSocket message into samples, accepting
 // either encoding of the same bytes: an ArrayBuffer from a binary frame,

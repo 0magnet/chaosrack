@@ -4,7 +4,7 @@
 
 | source | |
 |---|---|
-| microphone | the default without `--audio`; `getUserMedia`, 1024-frame buffers (21 ms at 48 kHz) |
+| microphone | the default without `--audio`; `getUserMedia`, read once a frame |
 | generators | synthesized in the page, no buffer |
 | system audio | `chaosrack serve --audio`: the PulseAudio/PipeWire monitor (WASAPI loopback on Windows, ScreenCaptureKit on macOS, both untested), as float32 over WebSocket, or WebTransport datagrams (`?audio=wt`) on lossy links |
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
@@ -15,6 +15,64 @@ models drawn from sound (Audio, Embeddings, the Shader and the XY scope), it sta
 the spectrogram, and only the modules they use stay: the model bank, how the
 picture is drawn, the Console, Record, Presets, Loudness and Features.
 `chaosrack serve --stream <url>` prints a link to it, playing the stream.
+
+## The page's own sound
+
+What a page plays goes out of the speakers with everything else, so a
+recording of the speakers has it too, a tenth of a second late. With
+`chaosrack serve --audio` on PulseAudio or PipeWire the server leaves out what
+the page itself plays and sends the rest, and the page adds its own sound as it
+makes it. Nothing is counted twice. The native rack does the same with its own
+sound.
+
+The server records each program that plays by itself and adds them up, all but
+the page's. To the sound server the pages of a browser look alike: one name and
+one process for all. The server finds the page's among them by time. The page
+says when it starts or stops its audio, and the stream that starts or stops
+just then is its own. A page's audio starts at the first click or key.
+
+If two start at the same moment, or the server was started after the page, it
+cannot tell. Then everything is sent, as before, and the page stops its audio
+for 60 ms the next time it has been silent for a second, up to eight times,
+waiting longer after each. Nothing is stopped while it sounds or records. ECHO
+in the Mixer reads `ECHO?` until it is settled.
+
+To have everything, always: ECHO on in the Mixer, `?own=keep` in the address,
+or `--audio-all` for every page of a server. The default is to leave the page's
+own sound out, because your notes are then drawn as you press them even while
+music plays. Without it they are only when nothing else does.
+
+A page on another machine plays into other speakers, so there is nothing to
+leave out. On Windows and macOS everything is sent. Several tabs at one server
+each get everything but their own. A muted tab has no stream to leave out, and
+its notes are drawn all the same.
+
+## How late the picture is
+
+From the press of a key, or from a sound leaving the sound server, to the first
+frame of the XY scope that shows it. Medians in ms, each the middle one of two to five runs
+of some 20 sounds, in headless Brave on one laptop (load 5 to 29).
+
+| | before | now |
+|---|---|---|
+| Keys | 45 | 26 |
+| Keys while other music plays (`--audio`) | 94 | 56 |
+| the numpad drums | 50 | 31 |
+| MIDI in, a message made in the page | 53 | 29 |
+| another program, over WebSocket | 51 | 41 |
+| another program, over WebTransport | 59 | 37 |
+| a microphone's stream, from where the page gets it | 15 to 34 | 17 |
+
+A frame lasts 17 ms at 60 a second, and one is always spent on putting the
+picture on the screen. You hear the same key after about 44 ms, so your own
+notes are now drawn before you hear them, never by more than 40 ms: a picture
+less than 45 ms ahead of its sound is not noticed (ITU-R BT.1359-1).
+
+The server sends the sound in pieces of 11 ms, where it was 50, and those reach
+the page 10 ms after they sound instead of 31.
+
+A model that measures pitch or level needs some sound to measure, and that is
+its own delay: the lower the note, the longer.
 
 `?audio=mic` and `?audio=ws` force a source. The wire format and the
 spectrogram engine are [audioprism-go](https://github.com/0magnet/audioprism-go)'s.

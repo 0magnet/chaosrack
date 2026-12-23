@@ -161,6 +161,12 @@ type wtSource struct {
 	ready  bool
 	closed bool
 
+	// What is said to the server beside the audio (OwnTalker), and how: a
+	// JS function that sends text in a datagram.
+	sessions int
+	told     OwnWord
+	say      js.Value
+
 	// A paired server is dialed again rather than fallen back from: redialing
 	// is a retry waiting, redialFn the timer's callback, made once.
 	redialing bool
@@ -326,6 +332,9 @@ func (w *wtSource) startReading() {
 	})
 	w.queue = newJSQueue("", 1024)
 	pumpStream(w.reader, w.queue, onEnd)
+	w.say = datagramSender(dgrams)
+	w.sessions++
+	w.told = ""
 }
 
 // pump takes the datagrams that have arrived. Every reader calls it first.
@@ -338,6 +347,10 @@ func (w *wtSource) pump() {
 // consume feeds one datagram, the queue's bytes, to the reassembler.
 func (w *wtSource) consume(b []byte) {
 	if len(b) == 0 {
+		return
+	}
+	if t := OwnWordFromServer(b); t != "" {
+		w.told = t
 		return
 	}
 	payload := w.ra.Next(b) // the Reassembler's own buffer, decoded below before the next
@@ -362,6 +375,55 @@ func (w *wtSource) consume(b []byte) {
 	if w.rings.write(w.pcm) {
 		w.ready = true
 	}
+}
+
+// Say implements OwnTalker.
+func (w *wtSource) Say(word OwnWord) {
+	if t, ok := w.fallback.(OwnTalker); ok {
+		t.Say(word)
+	} else if !w.closed && w.say.Truthy() {
+		w.say.Invoke(word.FromPage())
+	}
+}
+
+// Told implements OwnTalker.
+func (w *wtSource) Told() OwnWord {
+	if t, ok := w.fallback.(OwnTalker); ok {
+		return t.Told()
+	}
+	return w.told
+}
+
+// Sessions implements OwnTalker. Those of the WebSocket fallen back to follow
+// on from this one's.
+func (w *wtSource) Sessions() int {
+	if t, ok := w.fallback.(OwnTalker); ok {
+		return w.sessions + t.Sessions()
+	}
+	return w.sessions
+}
+
+// datagramSenderJS sends text in datagrams, taking a refused one for a lost
+// one. The specification makes the writable by a call; browsers have it as an
+// attribute (W3C WebTransport, WebTransportDatagramDuplexStream).
+const datagramSenderJS = `return function(datagrams) {
+	let w;
+	try {
+		w = (datagrams.createWritable ? datagrams.createWritable() : datagrams.writable).getWriter();
+	} catch (e) {
+		return () => {};
+	}
+	const text = new TextEncoder();
+	return (s) => { w.write(text.encode(s)).catch(() => {}); };
+};`
+
+var datagramSenderNew js.Value
+
+func datagramSender(datagrams js.Value) js.Value {
+	if datagramSenderNew.IsUndefined() {
+		datagramSenderNew = js.Global().Get("Function").New(datagramSenderJS).Invoke()
+	}
+	return datagramSenderNew.Invoke(datagrams)
 }
 
 // fallBackProbe runs the probe through the same decision function the
