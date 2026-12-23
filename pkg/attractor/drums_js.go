@@ -116,59 +116,83 @@ func (d *drumKit) buffer(ctx js.Value, note int) js.Value {
 // hit strikes note at MIDI velocity vel now,
 // lights its pad, and reports whether the kit has the note.
 func (d *drumKit) hit(note, vel int) bool {
-	_, ok := d.strike(note, vel, 0)
+	_, t, ok := d.strikeAt(note, vel, 0)
+	if ok {
+		loops.loop.Hit(note, vel, t, true)
+	}
 	return ok
 }
 
 // strike is hit, answering the hit's source too, to stop it before it
 // sounds; an undefined value when the kit has not the note.
 func (d *drumKit) strike(note, vel int, t float64) (js.Value, bool) {
+	src, t, ok := d.strikeAt(note, vel, t)
+	if ok {
+		loops.loop.Hit(note, vel, t, false)
+	}
+	return src, ok
+}
+
+// strikeAt is strike, answering when it sounds, for the pads and what plays
+// them.
+func (d *drumKit) strikeAt(note, vel int, t float64) (js.Value, float64, bool) {
 	ctx := d.ensureGraph()
 	if !ctx.Truthy() {
-		return js.Undefined(), false
+		return js.Undefined(), 0, false
 	}
+	return d.strikeInto(d.master, &d.open, note, vel, t, false)
+}
+
+// strikeInto strikes note into out at audio time t, answering its source and
+// when it sounds. open is the hits it may choke, and keep has every hit join
+// them. The graph is made.
+func (d *drumKit) strikeInto(out js.Value, open *[]drumSounding, note, vel int, t float64, keep bool) (js.Value, float64, bool) {
+	ctx := d.ctx
 	buf := d.buffer(ctx, note)
 	if !buf.Truthy() {
-		return js.Undefined(), false
+		return js.Undefined(), 0, false
 	}
 	now := ctx.Get("currentTime").Float()
 	t = max(t, now)
 	for _, c := range drumkit.Chokes(note) {
-		d.choke(c, t)
+		drumChoke(*open, c, t)
 	}
 	src := ctx.Call("createBufferSource")
 	src.Set("buffer", buf)
 	g := ctx.Call("createGain")
 	g.Get("gain").Set("value", drumkit.VelocityGain(vel))
 	src.Call("connect", g)
-	g.Call("connect", d.master)
+	g.Call("connect", out)
 	src.Call("start", t)
 	end := t + buf.Get("duration").Float()
-	live := d.open[:0]
-	for _, s := range d.open {
+	live := (*open)[:0]
+	for _, s := range *open {
 		if s.to > now {
 			live = append(live, s)
 		}
 	}
-	d.open = live
-	if note == 46 {
-		d.open = append(d.open, drumSounding{note: note, src: src, g: g, from: t, to: end})
+	if note == 46 || keep {
+		live = append(live, drumSounding{note: note, src: src, g: g, from: t, to: end})
 	}
+	*open = live
 	d.light(note, t-now, 0.12)
-	return src, true
+	return src, t, true
 }
 
-// choke cuts every sounding hit of note at audio time t, over the native
-// rack's drumFade (5 ms), so a closed hat closes the open one.
-func (d *drumKit) choke(note int, t float64) {
-	for _, s := range d.open {
+// drumFade is how long a hit cut short takes to stop, the native rack's.
+const drumFade = 0.005
+
+// drumChoke cuts every hit of note in open at audio time t, so a closed hat
+// closes the open one.
+func drumChoke(open []drumSounding, note int, t float64) {
+	for _, s := range open {
 		if s.note != note || s.to <= t || s.from > t {
 			continue
 		}
 		gp := s.g.Get("gain")
 		gp.Call("setValueAtTime", gp.Get("value"), t)
-		gp.Call("linearRampToValueAtTime", 0, t+0.005)
-		s.src.Call("stop", t+0.006)
+		gp.Call("linearRampToValueAtTime", 0, t+drumFade)
+		s.src.Call("stop", t+drumFade+0.001)
 	}
 }
 
@@ -354,6 +378,7 @@ func (d *drumKit) wireDrumsModule() {
 	flex.Call("appendChild", pads)
 	d.buildDrumPads(pads)
 	player.wire()
+	loops.buildModule(parent, after)
 
 	keyCapture(func(e js.Value) {
 		if n, ok := keypadHit(e); ok {

@@ -130,6 +130,10 @@ func (s *surfaceMode) gradientPaint(whitened bool) {
 		Freq: style.gradientFreq, Phase: style.gradientPhase, Shift: gradientShift, Reverse: style.gradientReverse,
 		Drift: float32(paletteDrift.phase),
 	}
+	if passTint != nil {
+		g = rasterview.Gradient{Colors: 1, Base: *passTint}
+	}
+
 	if s.gradientPic != nil && g == s.gradient {
 		return
 	}

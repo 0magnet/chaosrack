@@ -94,6 +94,21 @@ channel plays the Keys, as hard as each note is struck, with the sustain pedal
 (CC 64). On the page the MIDI switch turns it on, and a program change hops to
 a flow.
 
+## The Looper from a pedal or pads
+
+Controller numbers press the Looper's buttons, on the page. A value of 64 or
+more is a press.
+
+| CC | Button |
+|---|---|
+| 67 (soft pedal), 80 | LOOP |
+| 81 | UNDO |
+| 82 | STOP |
+| 83 | CLEAR |
+
+An agent presses them with `control_set` on `loop-rec`, `loop-undo`,
+`loop-stop` and `loop-clear` at 1. They spring back to 0.
+
 ## Agents and OSC
 
 Over MCP ([mcp.md](mcp.md)), on a native rack or a page tab:

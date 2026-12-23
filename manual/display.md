@@ -957,6 +957,7 @@ Drawn only for the scope models, and for any model while a phosphor is chosen on
 - <!-- key: grid-sweep=src --> color source — a different reading of the same figure per cell
 - <!-- key: grid-sweep=map --> color map — the same reading in a different palette per cell
 - <!-- key: grid-sweep=start --> start — each cell a trajectory of its own, started ε from the model's (from and to set ε); flows only
+- <!-- key: grid-sweep=loop --> loops — each cell draws one layer of the Looper, in that layer's color; only the models drawn from a stretch of sound (Takens, Stereo, Polar, Quad, the Sound Tube and the like). Four cells show all four
 
 ### Swept mark
 

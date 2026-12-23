@@ -662,6 +662,7 @@ func resetAll() {
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
 		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 		{"persist-model", false}, {"persist-sweep", false},
+		{"loop-mute1", false}, {"loop-mute2", false}, {"loop-mute3", false}, {"loop-mute4", false},
 		// Through their change, as a press would: their P-unit buttons light
 		// from it (POINTS +, TRAIL +, MAP I).
 		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},

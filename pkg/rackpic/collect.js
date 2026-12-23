@@ -439,7 +439,10 @@
     if (e.classList.contains("knob-fine")) return e.classList.contains("finenone") ? "finenone" : "fine";
     var c = e.getAttribute("data-tmc");
     if (c !== null) return "pad " + c + " " + e.getAttribute("data-tmr");
+    var lp = e.getAttribute("data-loop");
+    if (lp !== null) return "loop " + lp;
     var p = e.getAttribute("data-rp");
+
     if (p !== null) return "tab " + p;
     if (e.classList.contains("rhythm-beat")) return "beat";
     if (e.id === "tm-clear") return "clear";

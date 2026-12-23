@@ -23,8 +23,8 @@ var modulePageList = []modulePage{
 	{"record-and-measure.md", "Record and measure", "Recording, presets, the look of the panel, and the meters.", []string{"3"}},
 	{"scopes-and-generators.md", "Scopes and generators", "Four oscilloscopes, and four generators to feed them or anything else.", []string{"5"}},
 	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer.", []string{"6"}},
-	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player and the drums.", []string{"4", "7", "8", "9"}},
-	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, and how sound moves a knob.", []string{"10"}},
+	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.", []string{"4", "7", "8", "9", "10"}},
+	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, and how sound moves a knob.", []string{"11"}},
 }
 
 // panelModule is one entry of the manifest `uitool modules` writes.

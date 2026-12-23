@@ -239,6 +239,9 @@ func (k *keyboard) ensureGraph() js.Value {
 	return ctx
 }
 
+// keysHeadroom is the Keys' gain at full level, which leaves room for chords.
+const keysHeadroom = 0.25
+
 // updateRouting pushes the level knob into the master gain; where it goes is
 // the Mixer's.
 func (k *keyboard) updateRouting() {
@@ -246,10 +249,10 @@ func (k *keyboard) updateRouting() {
 		return
 	}
 	lvl := fgFloat(dom.Doc.Call("getElementById", "keys-lvl")) / 100
-	gainSet(k.master, lvl*0.25) // headroom for chords
+	gainSet(k.master, lvl*keysHeadroom) // headroom for chords
 	for _, bus := range mixSpread.bus {
 		if bus.Truthy() {
-			gainSet(bus, lvl*0.25)
+			gainSet(bus, lvl*keysHeadroom)
 		}
 	}
 }
@@ -274,7 +277,9 @@ func (k *keyboard) noteOnAt(midi int, t0, level float64) {
 		k.arpHold(midi)
 		return
 	}
-	k.voices[midi] = k.strike(ctx, midi, max(t0, ctx.Get("currentTime").Float()), level)
+	t0 = max(t0, ctx.Get("currentTime").Float())
+	k.voices[midi] = k.strike(ctx, midi, t0, level)
+	loops.heard(midi, t0, level)
 }
 
 // passLitWhite and passLitBlack are a held key's look (panel.css .held), for
@@ -294,6 +299,7 @@ func (k *keyboard) passNote(midi int, t0, dur float64) {
 	}
 	k.strike(ctx, midi, t0, 1).release(t0+dur, false)
 	k.timedAdd(midi, t0, dur)
+	loops.passed(midi, t0, dur, 1)
 	// Lit by the Web Animations API, on the note's own schedule, rather than
 	// by a timer per key: nothing on the Go side to call back and free.
 	if el, ok := k.keyEls[midi]; ok {
@@ -380,7 +386,10 @@ func (k *keyboard) noteOff(midi int) {
 		return
 	}
 	delete(k.voices, midi)
-	v.release(k.ctx.Get("currentTime").Float(), true)
+	now := k.ctx.Get("currentTime").Float()
+	v.release(now, true)
+	loops.letGo(midi, now)
+
 }
 
 func (k *keyboard) allOff() {

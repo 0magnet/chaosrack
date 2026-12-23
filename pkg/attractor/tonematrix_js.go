@@ -51,6 +51,8 @@ type tonematrix struct {
 	grid, lanes    js.Value   // what they are columns of
 	step           int        // next column to schedule
 	next           float64    // ctx time the next column sounds at
+	columns        int64      // scheduled since the clock was started
+	restarted      bool       // and whether it was since the Looper looked
 	phCol, dphCol  int        // grid and lane columns lit as the playhead
 
 	// Scheduled-but-not-yet-sounding columns (audio runs ~a lookahead ahead
@@ -375,6 +377,7 @@ func (to *tonematrix) loadDrums(p rhythm.Pattern) {
 	}
 	to.markLoop()
 	to.step, to.next = 0, 0
+	to.columns, to.restarted = 0, true
 	to.due, to.ddue = to.due[:0], to.ddue[:0]
 }
 
@@ -553,22 +556,27 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 
 // tick runs every frame from the render loop: schedule columns a small
 // lookahead ahead of the audio clock, and advance the playhead as each
-// scheduled column's time arrives. A long gap (hidden tab froze rAF)
-// resynchronizes instead of racing to catch up.
+// scheduled column's time arrives. A long gap (hidden tab froze rAF) is
+// skipped instead of racing to catch up.
 func (to *tonematrix) tick() {
 	if !to.on || !to.run || !to.ctx.Truthy() {
 		return
 	}
 	now := to.ctx.Get("currentTime").Float()
-	if to.next == 0 || to.next < now-0.5 {
+	switch {
+	case to.next == 0:
 		to.next = now + 0.05
+		to.columns, to.restarted = int64(to.step), true
 		to.due, to.ddue = to.due[:0], to.ddue[:0]
+	case to.next < now-0.5:
+		to.skip(now)
 	}
 	steps := tmStepCount()
 	for to.next < now+tmLookah {
 		to.scheduleCol(to.step, to.next)
 		to.due = append(to.due, tmDueCol{to.step, to.next + to.swingDelay(to.step)})
 		to.step = (to.step + 1) % steps
+		to.columns++
 		to.next += to.stepDur()
 	}
 	for len(to.due) > 0 && to.due[0].t <= now {
@@ -621,7 +629,10 @@ func (to *tonematrix) wireTonematrixModule() {
 	// nothing is rebuilt, and the module keeps its width.
 	adoptDescControl(ControlDesc{
 		ID: "tm-steps", Label: "steps", IsSelect: true, SelectDef: "16", PermaKey: "ms",
-		ResetID: "rst-tm-steps", SelectApply: func(string) { to.markLoop() },
+		ResetID: "rst-tm-steps", SelectApply: func(string) {
+			to.markLoop()
+			to.columns, to.restarted = int64(to.step), true
+		},
 	})
 	adoptDescControl(ControlDesc{
 		ID: "tm-root", Label: "root", IsSelect: true, SelectDef: "3", PermaKey: "mr",

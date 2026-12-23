@@ -58,6 +58,10 @@ var mixSources = []mixSource{
 	{"dr", "inst", "DR", -1, false},
 	{"tm", "inst", "TM", -1, false},
 	{"fx", "inst", "FX", -1, false},
+	{"l1", "loop", "1", -1, false},
+	{"l2", "loop", "2", -1, false},
+	{"l3", "loop", "3", -1, false},
+	{"l4", "loop", "4", -1, false},
 	{"scl", "scene", "L", -1, false},
 	{"scr", "scene", "R", -1, false},
 }
@@ -110,7 +114,7 @@ func mixDefaults() (m [mixRows][]float32) {
 	}
 	m[mixRackL][mixSrcIndex("cl")] = 1
 	m[mixRackR][mixSrcIndex("cr")] = 1
-	for _, k := range []string{"ky", "dr", "tm", "fx"} {
+	for _, k := range []string{"ky", "dr", "tm", "fx", "l1", "l2", "l3", "l4"} {
 		s := mixSrcIndex(k)
 		m[mixSpkL][s], m[mixSpkR][s] = 1, 1
 	}
@@ -308,8 +312,9 @@ var mixOut struct {
 // into its column, but for the Keys, which are left and right, each side going
 // to the rows of its own.
 func mixChannels(s int) int {
-	if mixSources[s].key == "ky" {
+	if mixSources[s].key == "ky" || mixSources[s].group == "loop" {
 		return 2
+
 	}
 	return 1
 }

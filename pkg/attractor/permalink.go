@@ -212,6 +212,10 @@ var permaCtls = []permaCtl{
 	// Which measure MODE is armed for. The points already picked stay out.
 	{"me", "measure-mode", false},
 	{"lp", "mp-loop", true},
+	{"lm1", "loop-mute1", true},
+	{"lm2", "loop-mute2", true},
+	{"lm3", "loop-mute3", true},
+	{"lm4", "loop-mute4", true},
 	{LinkRackBay, "handles-on", true},
 }
 
@@ -221,6 +225,8 @@ const (
 	LinkBifSweep  = "bfs"  // the constant the bifurcation diagram sweeps, by its id
 	LinkFVFEffect = "fvx"  // the wobbulator's FX switch, 0 when it is bypassed
 	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64
+	LinkLoop      = "loop" // the Looper's layers (pkg/looper Encode), in base64
+
 )
 
 // LinkControls are the controls a link carries by the table above, by key,

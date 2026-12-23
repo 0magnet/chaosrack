@@ -45,3 +45,25 @@ func LayerOf(id, prefix string) (layer int, ok bool) {
 
 // ColumnKey is the Mixer's column of layer i, from 0.
 func ColumnKey(i int) string { return "l" + strconv.Itoa(i+1) }
+
+// keyPresses are the computer keys that press the module's buttons, beside
+// the ones that play notes.
+var keyPresses = map[string]string{"[": ControlPress, "]": ControlUndo, "\\": ControlStop}
+
+// KeyPress is the button a computer key presses, or ok false.
+func KeyPress(key string) (id string, ok bool) {
+	id, ok = keyPresses[key]
+	return id, ok
+}
+
+// midiPresses are the MIDI controllers that press them: the soft pedal, and
+// the four a manufacturer may give any use ("General Purpose Controller 5" to
+// 8, MIDI 1.0 Detailed Specification, table III).
+var midiPresses = map[int]string{67: ControlPress, 80: ControlPress, 81: ControlUndo, 82: ControlStop, 83: ControlClear}
+
+// MIDIPress is the button MIDI controller cc is, or ok false. It is pressed
+// as the controller's value comes to 64 or more.
+func MIDIPress(cc int) (id string, ok bool) {
+	id, ok = midiPresses[cc]
+	return id, ok
+}

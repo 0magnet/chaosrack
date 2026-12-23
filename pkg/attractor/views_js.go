@@ -196,7 +196,7 @@ func drawViewPasses(mode string) {
 		unlink := grid.applyLinks(mode, i)
 		restore := applySweep(mode, i, n)
 		viewPass = i
-		passTint = overlayTint(i)
+		passTint = sheet.Tint(i, n, cols, grid.overlay)
 		glctx.GL.Call("scissor", r[0], r[1], r[2], r[3])
 		setViewport(r)
 		if replay && i > 0 && gpu.lastTrace.ok {
@@ -246,24 +246,6 @@ var (
 	// for its own coloring (setTraceUniforms).
 	passTint *[3]float32
 )
-
-// overlayTints are the colors overlaid cells after the first are drawn in:
-// golden-ratio steps of hue from green, the color Twin's copy was.
-var overlayTints = GridOverlayTints
-
-// overlayTint is the color cell i is drawn in, overlaid: the first in its
-// own coloring and each after it in a hue of its own, so cells drawn over
-// one another can be told apart. Not where the cells' coloring is what is
-// swept: that is what tells them apart already.
-func overlayTint(i int) *[3]float32 {
-	if !grid.overlay || i <= 0 || i > len(overlayTints) {
-		return nil
-	}
-	if SweepColors(grid.sweepTarget()) || SweepColors(grid.sweepTarget2()) {
-		return nil
-	}
-	return &overlayTints[i-1]
-}
 
 // viewGrid is the grid of views of one model and the parameter sweep across
 // it.
@@ -853,6 +835,8 @@ func (vi *viewGrid) setSweepTargets(mode string) bool {
 		case SweepStart:
 			// A flow's sweep is of where it starts (startsweep_js.go).
 			names[i] = doc("grid-sweep=start")
+		case SweepLoop:
+			names[i] = doc("grid-sweep=loop")
 		default:
 			names[i] = ring[i] + " — across its range"
 			if h := helpFor(id); h != "" {
@@ -954,8 +938,11 @@ func (vi *viewGrid) applySweepAxis(mode string, at SweepPoint) func() {
 		prev := style.gradientColors
 		style.gradientColors = at.Entry
 		return func() { style.gradientColors = prev }
+	case SweepLoop:
+		return loopEars.hear(mode, at.Entry)
 	case SweepStart:
 		// Not a value to set: each cell's trajectory reads where it starts
+
 		// (startEps) as it is drawn.
 		return func() {}
 	}

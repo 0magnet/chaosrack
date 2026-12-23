@@ -624,8 +624,10 @@ func renderLoop(this js.Value, args []js.Value) any {
 		lufs.tick(frameNowMs) // loudness (no-op unless the module is on screen)
 		wow.tick(frameNowMs)  // wow & flutter (no-op unless the module is on screen)
 	}
-	genEnvTick()   // Envelope module shaper (no-op unless the gen audio runs)
-	tm.tick()      // Tonematrix sequencer clock (no-op unless the module runs)
+	genEnvTick() // Envelope module shaper (no-op unless the gen audio runs)
+	tm.tick()    // Tonematrix sequencer clock (no-op unless the module runs)
+	loops.show() // the Looper's picture
+	loopEars.rest()
 	keys.arpTick() // the arpeggiator, on the Tonematrix's clock
 	keysLines.tick()
 	drums.flowTick()

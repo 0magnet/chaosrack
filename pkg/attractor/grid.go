@@ -155,8 +155,8 @@ func SweepColors(id string) bool {
 
 // GridSweepTargets is what model's sweep dials offer, by position, and how
 // the dial rings them: none, the model's parameters, the two colorings, a
-// flow's start, and the numeric color settings last, so the positions a link
-// holds for the others stay.
+// flow's start, the numeric color settings and the Looper's layers last, so
+// the positions a link holds for the others stay.
 func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 	ids, ring = []string{SweepNone}, []string{"—"}
 	for _, p := range GridSweepParams[model] {
@@ -176,6 +176,9 @@ func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 			short = p.Label
 		}
 		ring = append(ring, short)
+	}
+	if LoopSweepable(model) {
+		ids, ring = append(ids, SweepLoop), append(ring, "loops")
 	}
 	return ids, ring
 }
@@ -328,6 +331,8 @@ func (s GridSweep) list(id string) []int {
 		return SweepColorSources(s.Model)
 	case SweepMap:
 		return SweepColorMaps
+	case SweepLoop:
+		return loopSweepLayers
 	}
 	return nil
 }
@@ -415,7 +420,7 @@ func (s GridSweep) Cell(i, n, cols int) [2]SweepPoint {
 // point is target id at t of its range, or, for a list, at place along it.
 func (s GridSweep) point(id string, t float32, place int) SweepPoint {
 	p := SweepPoint{ID: id, T: t}
-	if id != SweepSrc && id != SweepMap {
+	if id != SweepSrc && id != SweepMap && id != SweepLoop {
 		return p
 	}
 	l := s.list(id)
@@ -589,6 +594,8 @@ func (s GridSweep) PointText(p SweepPoint) string {
 		return "src " + SweepColorSourceNames[p.Entry]
 	case SweepMap:
 		return "map " + SweepColorMapNames[p.Entry]
+	case SweepLoop:
+		return "loop " + strconv.Itoa(p.Entry+1)
 	case SweepStart:
 		if e := StartEps(p.T); e > 0 {
 			return "ε " + strconv.FormatFloat(e, 'e', 1, 64)
@@ -663,7 +670,8 @@ func (s GridSweep) Promote(i, n, cols int) (out map[string]string, ok bool) {
 	out = map[string]string{}
 	for _, p := range s.Cell(i, n, cols) {
 		switch p.ID {
-		case SweepNone, SweepStart:
+		case SweepNone, SweepStart, SweepLoop:
+
 		case SweepSrc:
 			out["gradient-source"] = strconv.Itoa(p.Entry)
 		case SweepMap:

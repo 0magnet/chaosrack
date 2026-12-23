@@ -133,7 +133,7 @@ func linkResetOf(before map[string]string, mixBefore string, carried map[string]
 // linkKeyTaken reports whether applyStateFrom does something with a key.
 func linkKeyTaken(key string) bool {
 	switch key {
-	case "rot", "drag", "pl", "station", "bk", "eq", "ar", "fr", "sk", LinkMixer, LinkOpening:
+	case "rot", "drag", "pl", "station", "bk", "eq", "ar", "fr", "sk", LinkMixer, LinkOpening, LinkMIDI, LinkLoop:
 		return true
 	case "q", "am":
 		return false // read and ignored, from links of before

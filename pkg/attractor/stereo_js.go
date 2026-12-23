@@ -181,6 +181,10 @@ func init() {
 // trail through the normal 3D pipeline.
 func (s *stereoInst) generate() {
 	src := aud.ensureAudioSource()
+	if loopEars.source != nil {
+		src = loopEars.source
+	}
+
 	sr := 24000
 	if src.SampleRate() > 0 {
 		sr = src.SampleRate()

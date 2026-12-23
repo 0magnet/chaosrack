@@ -65,9 +65,9 @@ var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadi
 
 // bayLeadModules each start a bay: an instrument wide enough to be one, the
 // keyboard's synthesizer, the keyboard, the tone matrix, and the Player
-// with the Drums after it, rather than two things half-way along a row of
+// with the Drums after it, and the Looper, rather than two things half-way along a row of
 // generators.
-var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true, "player": true}
+var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true, "player": true, "looper": true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -199,6 +199,7 @@ var moduleSections = map[string]string{
 	// of their own under the Matrix (drums_js.go, player_js.go).
 	"player": secGen,
 	"drums":  secGen,
+	"looper": secGen,
 
 	// The routing bay: the Mixer, where every sound goes, and the Mod matrix,
 	// where the rack's signal goes to the controls. Side by side, because

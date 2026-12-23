@@ -70,6 +70,8 @@ func (k *keyboard) arpTick() {
 		m := notes[a.step%len(notes)]
 		k.strike(k.ctx, m, at, 1).release(at+dur*keysynth.ArpGate, false)
 		k.timedAdd(m, at, dur*keysynth.ArpGate)
+		loops.passed(m, at, dur*keysynth.ArpGate, 1)
+
 		a.next += dur
 		a.step++
 	}

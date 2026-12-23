@@ -222,9 +222,11 @@ func gridLabelsSync() {
 		}
 		if vi.overlay {
 			l.top += float64(i) * fs * 1.4
-			if t := overlayTint(i); t != nil {
-				l.ink = cssRGB(*t)
-			}
+		}
+		if t := sw.Tint(i, n, cols, vi.overlay); t != nil {
+			l.ink = cssRGB(*t)
+		} else if vi.overlay {
+			// the first cell's label, in the ink of all
 		} else if !vi.link && i == vi.focused {
 			l.ink = "#f0b050" // the focused cell, in the swept marks' amber
 		}

@@ -252,6 +252,10 @@ func (pe *permalinkState) serializeState() string {
 	if s := player.linkValue(); s != "" {
 		b.WriteString("&" + LinkMIDI + "=" + s)
 	}
+	// The Looper's layers (looper_js.go), when they fit.
+	if s := loops.linkValue(); s != "" {
+		b.WriteString("&" + LinkLoop + "=" + s)
+	}
 	// Fourier Text's words (demomods_js.go), whatever the model, as the
 	// field keeps them across models.
 	if ftext.str != FourierTextDefault {
@@ -703,6 +707,7 @@ func linkOnlyReset() {
 	fvf.SetBypass(false)
 	syncModelParts(run.selectedMode)
 	setSwitch("mp-loop", false)
+
 	if sel := dom.Doc.Call("getElementById", "measure-mode"); sel.Truthy() && sel.Get("value").String() != "0" {
 		sel.Set("value", "0")
 		dom.Fire(sel, "change")
@@ -765,6 +770,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			}
 		case key == LinkMIDI:
 			player.loadLinked(val)
+		case key == LinkLoop:
+			loops.linkSet(val)
 		case key == "tx":
 			if s, err := url.QueryUnescape(val); err == nil {
 				ftext.textSet(s)

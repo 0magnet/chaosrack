@@ -13,6 +13,7 @@ package attractor
 //   - a note-on on channel 10 → that drum on the Drums (drums_js.go);
 //   - any other note → that note on the Keys at its velocity, held until it is
 //     let go, with CC 64 the sustain pedal;
+//   - CC 67 (the soft pedal) and CC 80..83 → the Looper's buttons;
 //   - a program change → hop to that program's flow mode (mod the catalog).
 // Everything goes through the real sliders (input events), so LEDs, knobs,
 // permalink and modulation stay truthful.
@@ -20,6 +21,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/led"
+	"github.com/0magnet/chaosrack/pkg/looper"
 	"strconv"
 	"syscall/js"
 )
@@ -60,7 +62,16 @@ func midiHandle(this js.Value, args []js.Value) any {
 	switch status & 0xF0 {
 	case 0xB0: // control change
 		v := float64(d2)
+		press, pressing := looper.MIDIPress(d1)
 		switch {
+		case pressing:
+			// A pedal sends every value on its way: one press as it passes 64.
+			if down := d2 >= 64; down != midiPressed[d1] {
+				midiPressed[d1] = down
+				if down {
+					loops.push(press)
+				}
+			}
 		case d1 == 64:
 			if !drum {
 				keys.pedalSet(d2 >= 64)
@@ -120,7 +131,11 @@ func midiHandle(this js.Value, args []js.Value) any {
 	return nil
 }
 
+// midiPressed is the controllers that press the Looper's buttons and are down.
+var midiPressed = map[int]bool{}
+
 func midiBindInputs() {
+
 	if !midiAccess.Truthy() {
 		return
 	}

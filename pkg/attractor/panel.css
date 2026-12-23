@@ -1678,7 +1678,36 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .drm-pads{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(5px*var(--kscale,1));align-self:stretch;margin:calc(10px*var(--kscale,1)) 4px 4px calc(8px*var(--kscale,1));}
 .drm-pad{display:flex;align-items:center;justify-content:center;min-height:calc(30px*var(--kscale,1));box-sizing:border-box;background:linear-gradient(#2a3038,#151a20);border:1px solid #3a3226;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.6);font-family:'B612 Mono',monospace;font-size:calc(8px*var(--kscale,1));letter-spacing:0;text-transform:uppercase;color:#c9b48a;cursor:pointer;user-select:none;touch-action:none;}
 .drm-pad:active{background:linear-gradient(#4d5866,#2c3541);}
+/* Looper: the big press, the other presses beside it, and the loop's picture
+   over a level for each layer (looper_js.go). Each layer has a color of its
+   own, which its figure has too (GridLayerTints). */
+.loop-layer-1{--loop:#26ff74;--loop-dim:#0e6b30;}
+.loop-layer-2{--loop:#ff8a26;--loop-dim:#743a08;}
+.loop-layer-3{--loop:#4a9bff;--loop-dim:#163f78;}
+.loop-layer-4{--loop:#ff5fd0;--loop-dim:#74205a;}
+.loop-big.vmcell{grid-row:span 2;height:calc(2*var(--krow));}
+.loop-press{position:absolute;inset:calc(26px*var(--kscale,1)) calc(12px*var(--kscale,1)) calc(12px*var(--kscale,1));border-radius:calc(10px*var(--kscale,1));border:2px solid #0d0d0d;background:linear-gradient(#5a5f66,#26292e);box-shadow:0 3px 4px #000,inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer;touch-action:manipulation;padding:0;}
+.loop-press:active{transform:translateY(1px);}
+.loop-press.loop-taking{background:linear-gradient(#ff6a5a,#8e1208);}
+.loop-press.loop-playing{background:linear-gradient(#59e08e,#0f6a34);}
+.pushbtn.loop-push{width:calc(56px*var(--kscale,1));height:calc(56px*var(--kscale,1));border-radius:calc(8px*var(--kscale,1));margin-top:calc(16px*var(--kscale,1));touch-action:manipulation;}
+.loop-body{display:flex;flex-direction:column;align-items:flex-start;height:calc(3*var(--krow));margin:0 4px 0 calc(8px*var(--kscale,1));}
+.loop-body>.dmdwin{margin:calc(8px*var(--kscale,1)) 0;}
+.loop-picture{display:flex;flex-direction:column;flex:1;align-self:stretch;gap:calc(6px*var(--kscale,1));min-height:0;}
+.loop-row{display:flex;flex:1;align-items:stretch;gap:calc(8px*var(--kscale,1));}
+.loop-name{align-self:center;width:calc(12px*var(--kscale,1));font-family:'B612 Mono',monospace;font-size:calc(13px*var(--kscale,1));color:var(--loop);}
+.loop-cells{display:flex;flex:1;}
+.loop-cell{flex:1 1 0;min-width:0;margin:0 1px;box-sizing:border-box;background:#10151a;border:1px solid #232b33;border-radius:2px;}
+.loop-cell.loop-quarter{margin-left:calc(5px*var(--kscale,1));}
+.loop-cell.on{background:var(--loop-dim);border-color:var(--loop-dim);}
+.loop-cell.on.loop-struck{background:var(--loop);border-color:var(--loop);}
+.loop-cell.ph{background:#39434d;border-color:#8a97a3;}
+.loop-cell.on.ph{background:#f4fff8;border-color:#fff;}
+.loop-layers.vmrow{grid-template-rows:var(--krow);}
+.loop-layers .plabel{color:var(--loop);}
+.loop-own{position:absolute;left:0;right:0;bottom:calc(3px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(8px*var(--kscale,1));font-size:calc(10px*var(--kscale,1));}
 /* Rhythm module: the row of preset tabs, and the beat lamps beside Run.
+
    Drawn as the rocker tabs on a home organ were — ivory faces tilted toward
    you, going dark and sinking a pixel when pressed, with only one down at a
    time. The tilt is what says "tab" rather than "button": a flat rectangle
@@ -1717,7 +1746,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .modmx-blocks{display:flex;flex-direction:row;align-items:flex-start;gap:calc(3*var(--mm));}
 .modmx-edit{display:flex;flex-direction:column;}
 /* The Mixer's six rows share the height that Mod's nine and its EQ need. */
-.mixgrid{grid-template-rows:auto auto repeat(6,1fr);}
+/* Nineteen sources stand close enough to leave Mod its place in the bay. */
+.mixgrid{grid-template-rows:auto auto repeat(6,1fr);column-gap:calc(1.2*var(--mm));}
 /* On a phone the keys cover the foot of a module: the rows close up. */
 .rack-phone .mixgrid{grid-template-rows:auto;align-content:start;}
 .mixsel.vmcell{height:calc(13*var(--mm));}
