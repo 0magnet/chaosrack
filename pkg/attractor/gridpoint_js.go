@@ -64,10 +64,14 @@ func (vi *viewGrid) shapeOf(n int) (cols, rows int) {
 
 // sweepNow is the sweep as the shared arithmetic takes it.
 func (vi *viewGrid) sweepNow() GridSweep {
-	return GridSweep{
+	s := GridSweep{
 		Model: run.selectedMode, Across: vi.sweepTarget(), Down: vi.sweepTarget2(),
 		Lo: vi.sweepLo, Hi: vi.sweepHi, Log: vi.log, Offset: vi.driftOffset, Page: vi.page,
 	}
+	if s.Across == SweepLoop || s.Down == SweepLoop {
+		s.Loops = loops.loop.Filled(nil)
+	}
+	return s
 }
 
 // ── the pages of a list ─────────────────────────────────────────────────

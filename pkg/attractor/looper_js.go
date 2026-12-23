@@ -40,6 +40,7 @@ type loopVoices struct {
 	hits   []drumSounding
 	kit    js.Value // where its drums go
 	out    js.Value // its level, into the Mixer
+	ear    js.Value // what its figure hears: out, and the Keys while they play into it
 	level  float64
 	mute   bool
 	cells  []js.Value
@@ -61,12 +62,13 @@ type loopRack struct {
 	head          int // the picture's column lit, -1 for none
 	cellBuf       []looper.Cell
 	drawnEdits    int
+	hand          int    // the layer whose ear has the Keys, -1 for none
 	link          string // the loop as a link has it, at linkEdits
 	linkEdits     int
 }
 
 var loops = func() *loopRack {
-	l := &loopRack{head: -1, drawnEdits: -1, linkEdits: -1, cellBuf: make([]looper.Cell, looper.PictureColumns)}
+	l := &loopRack{head: -1, hand: -1, drawnEdits: -1, linkEdits: -1, cellBuf: make([]looper.Cell, looper.PictureColumns)}
 	for i := range l.layers {
 		l.layers[i].level = looper.LevelDefault / 100
 	}
@@ -98,6 +100,8 @@ func (l *loopRack) ensureGraph() bool {
 		v.out = ctx.Call("createGain")
 		v.out.Get("gain").Set("value", v.gain())
 		v.out.Call("connect", mixIn(looper.ColumnKey(i)))
+		v.ear = ctx.Call("createGain")
+		v.out.Call("connect", v.ear)
 		v.sound = keysynth.ParamsOfState("")
 		v.pool.sound, v.room.sound, v.sway.sound, v.stereo.sound = &v.sound, &v.sound, &v.sound, &v.sound
 		v.pool.sway = &v.sway
@@ -109,6 +113,26 @@ func (l *loopRack) ensureGraph() bool {
 		v.kit.Call("connect", v.out)
 	}
 	return true
+}
+
+// handFollow has the figure of the layer being played hear the Keys.
+func (l *loopRack) handFollow() {
+	to := -1
+	if l.ctx.Truthy() && keys.stereo.direct.Truthy() {
+		to = l.loop.Taking(l.now())
+	}
+	if to == l.hand {
+		return
+	}
+	for _, out := range []js.Value{keys.stereo.direct, keys.stereo.through} {
+		if l.hand >= 0 {
+			out.Call("disconnect", l.layers[l.hand].ear)
+		}
+		if to >= 0 {
+			out.Call("connect", l.layers[to].ear)
+		}
+	}
+	l.hand = to
 }
 
 // gain is the layer's level, or 0 while it is muted.
@@ -291,6 +315,7 @@ func (l *loopRack) passed(key int, at, dur, level float64) {
 // show draws the module as the loop is. Every frame calls it, and it touches
 // the page only for what has changed.
 func (l *loopRack) show() {
+	l.handFollow()
 	if !l.screen.Truthy() {
 		return
 	}

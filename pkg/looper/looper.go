@@ -151,6 +151,38 @@ func (l *Loop) Layers() int {
 	return len(l.layers)
 }
 
+// Filled adds to out the layers that hold a note, one that is still down among
+// them.
+func (l *Loop) Filled(out []int) []int {
+	if l.state == Recording {
+		if len(l.take) > 0 {
+			out = append(out, 0)
+		}
+		return out
+	}
+	for i := range l.layers {
+		filled := len(l.layers[i].Notes) > 0
+		for k := range l.down {
+			filled = filled || l.down[k].vel > 0 && l.down[k].layer == i
+		}
+		if filled {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// Taking is the layer that what is played at time now goes into, or -1.
+func (l *Loop) Taking(now float64) int {
+	switch {
+	case l.state == Recording:
+		return 0
+	case l.takes(now):
+		return len(l.layers) - 1
+	}
+	return -1
+}
+
 // Layer is layer i, or an empty one.
 func (l *Loop) Layer(i int) Layer {
 	if i < 0 || i >= len(l.layers) {

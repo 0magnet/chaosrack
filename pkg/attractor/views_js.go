@@ -142,17 +142,18 @@ func drawViewPasses(mode string) {
 	gridPageFollow()
 	gridPagerSync()
 	rects := viewRects()
-	if len(rects) == 1 {
+	n := grid.n()
+	sheet := grid.sweepNow()
+	cols, _ := grid.shape()
+	// A loop's only layer has the one view, and is still drawn as its cell.
+	if _, layer := sheet.LoopLayer(0, n, cols); len(rects) == 1 && !layer {
 		generateForMode(mode)
 		grid.fitFollow(mode, 0)
 		grid.snugFit(mode, nil)
 		gridLabelsSync()
 		return
 	}
-	n := grid.n()
-	sheet := grid.sweepNow()
 	span := grid.spanBegin(mode, rects[0])
-	cols, _ := grid.shape()
 	reach := float32(0) // the largest cell's
 	// One frame of the model, however many cells show it. Linked, every
 	// cell draws the one instance, and generating it again per cell ran the
@@ -420,7 +421,7 @@ func (vi *viewGrid) fitFollow(mode string, reach float32) {
 		vi.fitGrow(mode)
 		return
 	}
-	as := vi.sweepNow().PagedAs(vi.n()) + strconv.FormatBool(vi.log) + strconv.FormatBool(vi.overlay)
+	as := vi.sweepNow().FittedAs(vi.n()) + strconv.FormatBool(vi.log) + strconv.FormatBool(vi.overlay)
 	fresh := as != vi.fittedAs
 	if vi.fittedAs == "" || vi.fittedMode != mode {
 		vi.fitWas = view.fitExtent

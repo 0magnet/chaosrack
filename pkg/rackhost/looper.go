@@ -41,6 +41,9 @@ type loopBank struct {
 	// looping and watching are whether a layer sounds and whether a figure
 	// draws one, in the samples being made.
 	looping, watching bool
+	// hand is the layer the Keys are played into, whose figure is of them
+	// too, or -1.
+	hand int
 }
 
 // loopWatchSamples is how long the layers' own sound is kept after a figure
@@ -58,6 +61,7 @@ func (b *loopBank) watched(n int) bool {
 func (s *sound) loopRender(n int) {
 	b := s.loop
 	b.looping, b.watching = b.sounding(), b.watched(n)
+	b.hand = b.loop.Taking(s.player.now())
 	if !b.looping {
 		return
 	}
@@ -67,8 +71,8 @@ func (s *sound) loopRender(n int) {
 }
 
 // loopNext puts sample j of each layer in v and layers, and gives what they
-// add to the two speakers. k is the glide of their levels.
-func (s *sound) loopNext(j int, k float64, v *[nSources]float64, layers *[looper.LayersMost][2]float64) (left, right float64) {
+// add to the two speakers. k is the glide of their levels, and ky the Keys.
+func (s *sound) loopNext(j int, k float64, ky [2]float64, v *[nSources]float64, layers *[looper.LayersMost][2]float64) (left, right float64) {
 	b := s.loop
 	if b.looping {
 		for i := range layers {
@@ -80,7 +84,11 @@ func (s *sound) loopNext(j int, k float64, v *[nSources]float64, layers *[looper
 	}
 	if b.watching {
 		for i := range layers {
-			b.layers[i].heard.keep(float32(layers[i][0]), float32(layers[i][1]))
+			l, r := layers[i][0], layers[i][1]
+			if i == b.hand {
+				l, r = l+ky[0], r+ky[1]
+			}
+			b.layers[i].heard.keep(float32(l), float32(r))
 		}
 	}
 	return left, right

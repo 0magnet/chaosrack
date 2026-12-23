@@ -58,3 +58,37 @@ func TestGridSpanHoldsTheFigure(t *testing.T) {
 		}
 	}
 }
+
+// A sweep of a loop's layers gives the stage to those that hold something, a
+// single one all of it.
+func TestLoopSweepFillsTheStage(t *testing.T) {
+	for _, loops := range [][]int{{2}, {0, 1}, {0, 2, 3}, {0, 1, 2, 3}} {
+		s := GridSweep{Model: "takens", Across: SweepLoop, Hi: 1, Loops: loops}
+		n := s.Shown(4)
+		if n != len(loops) {
+			t.Fatalf("%v: %d cells", loops, n)
+		}
+		cols, _ := GridShapeFor(n, false)
+		for i, want := range loops {
+			if got, ok := s.LoopLayer(i, 4, cols); !ok || got != want {
+				t.Errorf("%v: cell %d shows layer %d, %v", loops, i, got, ok)
+			}
+			if tint := s.Tint(i, 4, cols, false); tint == nil || *tint != LoopTints[want] {
+				t.Errorf("%v: cell %d is in the color %v", loops, i, tint)
+			}
+		}
+		if n < 4 && !s.Empty(n, 4, cols) {
+			t.Errorf("%v: cell %d is not empty", loops, n)
+		}
+	}
+	none := GridSweep{Model: "takens", Across: SweepLoop, Hi: 1}
+	if n := none.Shown(4); n != 1 {
+		t.Errorf("no layer: %d cells", n)
+	}
+	if none.Empty(0, 4, 1) || none.Tint(0, 4, 1, false) != nil {
+		t.Error("no layer: the cell is not the model as it is")
+	}
+	if one := (GridSweep{Model: "takens", Across: SweepLoop, Hi: 1, Loops: []int{0}}); one.FittedAs(4) == none.FittedAs(4) {
+		t.Error("a layer more does not fit the cells again")
+	}
+}

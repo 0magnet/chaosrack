@@ -96,7 +96,7 @@ func (e *loopEar) swap(mode string) {
 // time.
 func (e *loopEar) take(v *loopVoices) {
 	if e.from == nil {
-		e.from = audiosrc.NewTap(loops.ctx, v.out)
+		e.from = audiosrc.NewTap(loops.ctx, v.ear)
 		e.tap.src = e.from
 		e.tap.ringL, e.tap.ringR = make([]float32, tapRingSize), make([]float32, tapRingSize)
 		e.tap.ringA, e.tap.ringB = make([]float32, tapRingSize), make([]float32, tapRingSize)

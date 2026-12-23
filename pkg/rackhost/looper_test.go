@@ -220,8 +220,8 @@ func TestLooperLayersHaveFiguresOfTheirOwn(t *testing.T) {
 		loopHit(s, 67, 1)
 		s.loop.loop.Press(s.player.now())
 		plans := loopFigures(t, r, key)
-		if len(plans) != 4 {
-			t.Fatalf("%s: %d cells", key, len(plans))
+		if len(plans) != 4 || plans[0].empty || plans[1].empty || !plans[2].empty || !plans[3].empty {
+			t.Fatalf("%s: %d cells, or not the first two filled", key, len(plans))
 		}
 		// apart is how far two cells' figures are from one another.
 		apart := func(i, j int) float64 {
@@ -235,20 +235,39 @@ func TestLooperLayersHaveFiguresOfTheirOwn(t *testing.T) {
 		}
 		if plans[0].fig.Surface != nil { // the sound is on it, not in the points
 			same := func(i, j int) bool { return reflect.DeepEqual(plans[i].fig.Surface, plans[j].fig.Surface) }
-			if same(0, 1) || same(0, 2) || !same(2, 3) {
-				t.Errorf("%s: the same layer 1 and 2 %v, 1 and an empty one %v, two empty ones %v", key, same(0, 1), same(0, 2), same(2, 3))
+			if same(0, 1) {
+				t.Errorf("%s: layers 1 and 2 are the same", key)
 			}
 			continue
 		}
-		if a, b, silent := apart(0, 1), apart(0, 2), apart(2, 3); a < 0.1 || b < 0.1 || silent > 1e-6 {
-			t.Errorf("%s: layers 1 and 2 are %.4f apart, 1 and an empty one %.4f, two empty ones %.6f", key, a, b, silent)
+		if a := apart(0, 1); a < 0.1 {
+			t.Errorf("%s: layers 1 and 2 are %.4f apart", key, a)
 		}
-
-		for i, p := range plans {
+		for i, p := range plans[:2] {
 			if p.gradient.Colors != 1 || p.gradient.Base != attractor.LoopTints[i] {
 				t.Errorf("%s: cell %d is not in its layer's color", key, i)
 			}
 		}
+	}
+}
+
+// The cell of the layer being played draws the Keys as they are played, not
+// only from the next time round.
+func TestLooperHandHasAFigure(t *testing.T) {
+	r := loopRackNew(t)
+	s := r.sound
+	s.loopPress(looper.ControlPress)
+	s.keys.play(60, 100, 0, sampleRate)
+	plans := loopFigures(t, r, "takens") // while the first layer is recorded
+	if plans[0].empty || !plans[1].empty || plans[0].gradient.Base != attractor.LoopTints[0] {
+		t.Fatal("the first layer has not the only cell, in its color")
+	}
+	far := 0.0
+	for _, p := range plans[0].fig.Points {
+		far = max(far, math.Abs(p[0]))
+	}
+	if far < 0.05 {
+		t.Errorf("what is played reaches %.4f in its cell", far)
 	}
 }
 

@@ -310,6 +310,9 @@ type GridSweep struct {
 	// Page is which page of the cells is shown, of a sweep over a list with
 	// more entries than cells (Pages).
 	Page int
+	// Loops are the Looper's layers that hold something, which a sweep of
+	// them steps through.
+	Loops []int
 }
 
 // SweepPoint is what one axis holds in a cell: how far along its target's
@@ -332,7 +335,7 @@ func (s GridSweep) list(id string) []int {
 	case SweepMap:
 		return SweepColorMaps
 	case SweepLoop:
-		return loopSweepLayers
+		return s.Loops
 	}
 	return nil
 }
@@ -390,6 +393,16 @@ func (s GridSweep) PagedAs(n int) string {
 	return fmt.Sprintf("%s|%s|%s|%d|%g|%g", s.Model, s.Across, s.Down, n, s.Lo, s.Hi)
 }
 
+// FittedAs says what the cells show, for a camera fitted to them: PagedAs, and
+// the layers there are.
+func (s GridSweep) FittedAs(n int) string {
+	as := s.PagedAs(n)
+	if s.Across == SweepLoop || s.Down == SweepLoop {
+		as += fmt.Sprint(s.Loops)
+	}
+	return as
+}
+
 // PageText is what the next-page button says, or "" with one page.
 func (s GridSweep) PageText(n, cols int) string {
 	pages := s.Pages(n, cols)
@@ -425,7 +438,9 @@ func (s GridSweep) point(id string, t float32, place int) SweepPoint {
 	}
 	l := s.list(id)
 	if len(l) == 0 {
-		p.ID = SweepNone // the model has no source to sweep
+		// The model has no source to sweep, or the loop no layer: the one
+		// cell is then the model as it is.
+		p.ID, p.Past = SweepNone, id == SweepLoop && place > 0
 		return p
 	}
 	from, step, count := s.span(len(l))
@@ -451,14 +466,17 @@ func (s GridSweep) Empty(i, n, cols int) bool {
 // Shown is how many of n cells show something. A lone sweep of a list with
 // fewer entries left than cells ends early, and the cells after it are left out
 // of the grid's shape, so that the others have the room. Two at least, for a
-// grid to be one. A list of several pages keeps every cell, so that the last
-// page has the shape of the others.
+// grid to be one, but a single layer of a loop has it all. A list of several
+// pages keeps every cell, so that the last page has the shape of the others.
 func (s GridSweep) Shown(n int) int {
 	if s.Across != SweepNone && s.Down != SweepNone || s.Pages(n, n) > 1 {
 		return n
 	}
-	shown := n
-	for shown > 2 && s.Empty(shown-1, n, n) {
+	shown, least := n, 2
+	if s.Across == SweepLoop || s.Down == SweepLoop {
+		least = 1
+	}
+	for shown > least && s.Empty(shown-1, n, n) {
 		shown--
 	}
 	return shown

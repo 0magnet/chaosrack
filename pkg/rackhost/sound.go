@@ -591,7 +591,7 @@ func (s *sound) render(left, right []float32) {
 			l += xl * s.spkNow[0][i]
 			rt += xr * s.spkNow[1][i]
 		}
-		ll, lr := s.loopNext(j, k, &v, &layers)
+		ll, lr := s.loopNext(j, k, ky, &v, &layers)
 		left[j], right[j] = float32(l+ll), float32(rt+lr)
 
 		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)

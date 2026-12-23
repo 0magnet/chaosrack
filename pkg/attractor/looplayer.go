@@ -13,14 +13,6 @@ import (
 // SweepLoop is the sweep over the Looper's layers.
 const SweepLoop = "#loop"
 
-// loopSweepLayers is what a sweep of the layers steps through.
-var loopSweepLayers = func() (l []int) {
-	for i := range looper.LayersMost {
-		l = append(l, i)
-	}
-	return l
-}()
-
 // loopSweepModels are the models a sweep of the layers can draw: those made
 // of a stretch of sound and nothing else.
 var loopSweepModels = append([]string{"takens", "stereo", "polar"}, SoundFigures...)

@@ -143,6 +143,11 @@ func (r *Rack) gridNow(w, h int) gridSet {
 		Model: r.grid.model, Across: g.across, Down: g.down, Lo: g.lo, Hi: g.hi,
 		Log: r.value("grid-log") == "1", Offset: r.grid.offset, Page: int(r.number("grid-page")),
 	}
+	if g.across == attractor.SweepLoop || g.down == attractor.SweepLoop {
+		r.sound.mu.Lock()
+		g.sweep.Loops = r.sound.loop.loop.Filled(nil)
+		r.sound.mu.Unlock()
+	}
 	g.shown = g.n
 	if !g.overlay {
 		g.shown = g.sweep.Shown(g.n)
@@ -560,7 +565,7 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 		}
 	}
 	if len(figs) > 0 {
-		as = g.sweep.PagedAs(g.n) + strconv.FormatBool(g.sweep.Log)
+		as = g.sweep.FittedAs(g.n) + strconv.FormatBool(g.sweep.Log)
 	}
 	if as != gv.fittedAs {
 		gv.fittedAs, gv.fitted = as, cellsBox{}
@@ -653,7 +658,7 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 	}
 	// A trail reaches out and comes back: what it has reached is kept, and let
 	// go of slowly, so the cells do not breathe with it.
-	as := key + g.sweep.PagedAs(g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
+	as := key + g.sweep.FittedAs(g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
 	for a, on := range turning {
 		if !on {
 			as += strconv.FormatFloat(pose[a], 'f', 2, 64)
