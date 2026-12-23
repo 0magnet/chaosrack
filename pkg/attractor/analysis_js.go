@@ -3,9 +3,11 @@
 package attractor
 
 import (
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall/js"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/analysis"
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -37,6 +39,7 @@ type lyapunovProbe struct {
 	on       bool
 	pending  bool                               // a re-measure is scheduled
 	lastMode string                             // what the displayed number belongs to
+	runs     int                                // how many measurements have been started
 	cache    map[string]analysis.LyapunovResult // by model and parameter values (measure)
 	timer    js.Value
 }
@@ -86,11 +89,36 @@ func (l *lyapunovProbe) scheduleLyapunov(delayMs int) {
 	}), delayMs)
 }
 
-// runLyapunov measures the current mode and paints the result.
+// lyapunovSlice is how long a typed system is measured for between two frames:
+// its whole run takes seconds, and held the page still for them.
+const lyapunovSlice = 8 * time.Millisecond
+
+// runLyapunov measures the current mode and paints the result. A typed system
+// is measured beside the picture, and given up once another run is asked for.
 func (l *lyapunovProbe) runLyapunov() {
 	mode := run.selectedMode
 	l.lastMode = mode
-	r := l.measure(mode)
+	l.runs++
+	if sys, ok := dynamics.FlowFor4(mode); !ok || !sys.Interpreted {
+		l.paint(l.measure(mode))
+		return
+	}
+	mine, since := l.runs, time.Now()
+	go func() {
+		l.paint(analysis.LyapunovPausing(mode, func() {
+			if time.Since(since) < lyapunovSlice {
+				return
+			}
+			time.Sleep(time.Millisecond)
+			if mine != l.runs || l.pending {
+				runtime.Goexit()
+			}
+			since = time.Now()
+		}))
+	}()
+}
+
+func (l *lyapunovProbe) paint(r analysis.LyapunovResult) {
 	val, verdict := LyapunovTexts(r)
 	l.showLyapunov(val, verdict, r.OK && r.Verdict == "chaotic")
 }
