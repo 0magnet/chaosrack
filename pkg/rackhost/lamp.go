@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -41,14 +42,29 @@ func (r *Rack) light(item int, c *racktui.Control) {
 	if g != 0 {
 		col = mixRGB(pinDark, pinLit, min(1, 0.45+0.55*math.Abs(g)))
 	}
-	if f := r.pic.Items[item].Fill; f != nil && *f == col {
+	title := pinTitle(r.pic.Items[item].Title, g)
+	if it := r.pic.Items[item]; it.Fill != nil && *it.Fill == col && it.Title == title {
 		return
 	}
 	r.pic.Gen++
 	it := *r.pic.Items[item]
-	it.Fill = &col
+	it.Fill, it.Title = &col, title
 	r.pic.Items[item] = &it
 	r.changed[item] = r.pic.Gen
+}
+
+// pinTitle is a pin's tooltip with its gain now: the page writes the gain
+// between the row it goes to and the dash.
+func pinTitle(title string, gain float64) string {
+	head, rest, ok := strings.Cut(title, " — ")
+	if !ok {
+		return title
+	}
+	to, _, ok := strings.Cut(head, ": ")
+	if !ok {
+		return title
+	}
+	return to + ": " + attractor.MixGainText(math.Round(gain*100)/100) + " — " + rest
 }
 
 // mixRGB is a + t of the way to b, channel by channel.

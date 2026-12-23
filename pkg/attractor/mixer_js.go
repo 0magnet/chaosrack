@@ -24,6 +24,7 @@ package attractor
 // (audiosrc.NewTap), the way a send comes back on a return.
 
 import (
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -649,7 +650,7 @@ func mixLightRow(r int) {
 		}
 		pin.Get("style").Set("opacity", op)
 		pin.Set("title", docf("mixer-pin", "src", mixSrcName(s), "row", mixRowName(r),
-			"gain", led.Format(float64(g), 1, 2, true)))
+			"gain", MixGainText(math.Round(float64(g)*100)/100)))
 	}
 }
 
@@ -679,7 +680,7 @@ func mixEditCol() js.Value {
 	mixer.name.Get("classList").Call("add", "dmdval")
 	ntop.Call("appendChild", mixer.name)
 
-	pc, ptop := cell("lvl", "mixer-lvl")
+	pc, ptop := cell("lvl ×", "mixer-lvl")
 	rng := dom.Doc.Call("createElement", "input")
 	rng.Set("type", "range")
 	rng.Set("id", "mixer-lvl")

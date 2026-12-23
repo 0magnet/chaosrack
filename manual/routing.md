@@ -81,7 +81,7 @@ A source pinned to RACK or MOD that CAP hears on the speakers as well is taken o
 `{src}` and `{row}` are the column and the row it joins; `{gain}` is its gain.
 
 <!-- key: mixer-pin -->
-{src} → {row}, gain {gain} — press to pin it at full level or take it away; the wheel sets the gain, and below 0 inverts it
+{src} → {row}: {gain} — press to let all of it through, press again to take it away; the wheel sets how much
 
 <!-- key: mixer-pin.none -->
 {src} cannot go to {row}: the capture is the system's own audio, already on the speakers, and playing it back would feed it to itself
@@ -94,7 +94,8 @@ PIN — the pin LVL is setting: the last one pressed or turned, as source>row
 ### LVL
 
 <!-- key: mixer-lvl -->
-LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+LVL — how much of the source the selected pin lets through: ×1 is all of it, ×0.5 half as strong, ×0 takes the pin away.
+Below 0 it goes through upside down. You hear that only where it meets the same sound the right way up: GEN 1 at ×1 on RACK L and ×−1 on RACK R is L−R, and nothing in a mono sum.
 
 ### MIC
 

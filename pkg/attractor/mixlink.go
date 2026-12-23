@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"math"
 	"strconv"
 	"strings"
 )
@@ -34,4 +35,20 @@ func MixLinkPins(v string) []MixPin {
 		pins = append(pins, MixPin{row, source, float32(g)})
 	}
 	return pins
+}
+
+// MixGainText says a pin's gain in words: "all of it", "50% of it", "50% of
+// it, upside down" or "off".
+func MixGainText(gain float64) string {
+	share := strconv.FormatFloat(math.Abs(gain)*100, 'f', 0, 64) + "% of it"
+	switch {
+	case gain == 0:
+		return "off"
+	case math.Abs(gain) == 1:
+		share = "all of it"
+	}
+	if gain < 0 {
+		return share + ", upside down"
+	}
+	return share
 }
