@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"encoding/base64"
 	"fmt"
 	"math"
 	"net/url"
@@ -125,6 +126,12 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			}
 			for _, knob := range []string{"-hue", "-lvl"} {
 				delete(defaults, linkColorKnobs[k]+knob)
+			}
+			applied = append(applied, p)
+		case k == attractor.LinkMIDI:
+			if merr := r.linkMIDILoad(v); merr != nil {
+				skipped = append(skipped, p+" ("+merr.Error()+")")
+				continue
 			}
 			applied = append(applied, p)
 		case !ok:
@@ -281,6 +288,17 @@ func (r *Rack) linkSweepSet(id string) error {
 	r.sweepOptions(dynamics.Constants(flow))
 	r.mu.Unlock()
 	return r.Set("bif-sweep", strconv.Itoa(idx))
+}
+
+// linkMIDILoad loads the MIDI file a link carries into the Player, stopped at
+// its start as on the page.
+func (r *Rack) linkMIDILoad(v string) error {
+	b, err := base64.RawURLEncoding.DecodeString(v)
+	if err != nil {
+		return err
+	}
+	_, err = r.MIDILoad("link.mid", b)
+	return err
 }
 
 // linkEffectSet turns the wobbulator's FX on, or lets the sound past it.

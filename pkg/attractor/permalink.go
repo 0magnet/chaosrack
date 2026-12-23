@@ -217,9 +217,10 @@ var permaCtls = []permaCtl{
 
 // Link keys the page and the native rack both read by name.
 const (
-	LinkRackBay   = "hb"  // the frame's ears and rails, Console's Rack bay
-	LinkBifSweep  = "bfs" // the constant the bifurcation diagram sweeps, by its id
-	LinkFVFEffect = "fvx" // the wobbulator's FX switch, 0 when it is bypassed
+	LinkRackBay   = "hb"   // the frame's ears and rails, Console's Rack bay
+	LinkBifSweep  = "bfs"  // the constant the bifurcation diagram sweeps, by its id
+	LinkFVFEffect = "fvx"  // the wobbulator's FX switch, 0 when it is bypassed
+	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64
 )
 
 // LinkControls are the controls a link carries by the table above, by key.

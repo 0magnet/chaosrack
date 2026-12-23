@@ -250,7 +250,7 @@ func (pe *permalinkState) serializeState() string {
 	}
 	// A small MIDI file in the Player (player_js.go).
 	if s := player.linkValue(); s != "" {
-		b.WriteString("&midi=" + s)
+		b.WriteString("&" + LinkMIDI + "=" + s)
 	}
 	// Fourier Text's words (demomods_js.go), whatever the model, as the
 	// field keeps them across models.
@@ -762,7 +762,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			if id, err := url.QueryUnescape(val); err == nil {
 				radio.tuneLinked(id)
 			}
-		case key == "midi":
+		case key == LinkMIDI:
 			player.loadLinked(val)
 		case key == "tx":
 			if s, err := url.QueryUnescape(val); err == nil {

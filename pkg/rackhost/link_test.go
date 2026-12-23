@@ -225,3 +225,24 @@ func TestALinkTurnsAFlatModel(t *testing.T) {
 		}
 	}
 }
+
+// The tune of a page's link is in the Player, stopped at its start, and Play
+// plays it.
+func TestLinkLoadLoadsTheTune(t *testing.T) {
+	r := newRack(t)
+	_, skipped, _, err := r.LinkLoad("https://chaosrack.magnetosphere.net/#polyhedron&ar=1&rot=20,30,0&yz=outline&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAADgCQMEaBlgCAMAAA_y8A", false)
+	if err != nil || len(skipped) != 0 {
+		t.Fatalf("skipped %q: %v", skipped, err)
+	}
+	p := r.Player()
+	if p.Name != "link.mid" || p.Playing || p.Length <= 0 {
+		t.Fatalf("the Player holds %+v", p)
+	}
+	set(t, r, playerPlay, "1")
+	if !r.Player().Playing {
+		t.Error("Play does not play it")
+	}
+	if _, skipped, _, err := r.LinkLoad("#lorenz&midi=nope", false); err != nil || len(skipped) != 1 {
+		t.Errorf("a broken file: skipped %q: %v", skipped, err)
+	}
+}
