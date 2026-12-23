@@ -232,6 +232,9 @@ jobs:
       # Who is shown the first minute, and that one press there makes a sound
       # (pkg/uitool/firstminute.go): no other test opens a plain address.
       - run: '"$RUNNER_TEMP/chaosrack-gio" uitool firstminute --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
+      # Fingers on a phone's screen, and the mouse in the native window
+      # (pkg/uitool/drags.go).
+      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool drags --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

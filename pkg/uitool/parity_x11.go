@@ -141,3 +141,13 @@ const (
 	keysymPageDown xproto.Keysym = 0xff56
 	keysymHome     xproto.Keysym = 0xff50
 )
+
+// pointerButton presses or lets go the pointer's first button where it is.
+func (d *xDisplay) pointerButton(down bool) {
+	kind := byte(xproto.ButtonRelease)
+	if down {
+		kind = xproto.ButtonPress
+	}
+	xtest.FakeInput(d.conn, kind, 1, xproto.TimeCurrentTime, d.root, 0, 0, 0)
+	d.conn.Sync()
+}
