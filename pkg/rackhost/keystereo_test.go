@@ -251,3 +251,23 @@ func TestTheStereoEchoes(t *testing.T) {
 		t.Error("it never stops sounding")
 	}
 }
+
+// A link carries the five controls, a preset leaves them, and a link without
+// them puts them back to 0.
+func TestStereoInLinksAndPresets(t *testing.T) {
+	r := newRack(t)
+	if _, skipped, _, err := r.LinkLoad("#stereo&ych=0.5&ycr=1.2&ypn=0.4&ypr=0.3&yfn=0.7", false); err != nil || len(skipped) > 0 {
+		t.Fatal(skipped, err)
+	}
+	set(t, r, "syn-preset", "organ")
+	want := keysynth.Stereo{Chorus: 0.5, ChorusRate: 1.2, Pan: 0.4, PanRate: 0.3, Fan: 0.7}
+	if got := r.sound.keys.p.Stereo; got != want {
+		t.Errorf("the link gives %+v, want %+v", got, want)
+	}
+	if _, _, _, err := r.LinkLoad("#stereo&yz=sine", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.sound.keys.p.Stereo; got.Moving() || got.Fan != 0 {
+		t.Errorf("a link without them gives %+v", got)
+	}
+}

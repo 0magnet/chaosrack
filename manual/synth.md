@@ -389,12 +389,12 @@ Three controls make the Keys different on the left and the right: CHOR and PAN b
 
 They change the picture as well. The Stereo Embedding draws the left against the right. When both are the same it can only draw a flat figure, and head on that is a single slanted line. With any of the three up the two sides differ and the figure opens.
 
-[A held C major chord in the Stereo Embedding](LINK) opens with FAN and TUNE at 1. Press Play on the Player. Turn FAN down to 0 and the figure closes to a line. Then turn CHOR up instead.
+[A held C major chord in the Stereo Embedding](https://chaosrack.magnetosphere.net/#stereo&p.tau=92&p.win=70&p.gain=50&lw=2&gs=0&ar=0&z=95&rot=0,0,0&yz=sine&ytn=1&yfn=1&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAHgCQMEYAkDRGAJA3RqOTbIAwAACANAAAgDcAAP8vAA) opens with FAN and TUNE at 1. Press Play on the Player. Turn FAN down to 0 and the figure closes to a line. Then turn CHOR up instead.
 
 What each does to a figure that TUNE has made stand still:
 
 - FAN opens it, and it still stands still.
-- PAN turns it slowly, like a picture swinging on a nail. Its shape and its size stay as they are.
+- PAN turns it slowly, like a picture swinging on a nail. Seen head on, its shape and its size stay as they are.
 - CHOR makes it breathe: it opens, closes and leans as the copy drifts. That is what a chorus is, so for a figure that keeps still leave CHOR at 0.
 
 The Polar and Takens models listen to one signal, and that is the two sides added together until you turn their SRC. Added together the sides cancel what the chorus and the fan have put between them, so little changes. Turn SRC to L or R to hear with one ear, or to side for only what differs.
