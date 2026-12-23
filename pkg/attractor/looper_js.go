@@ -297,7 +297,7 @@ func (l *loopRack) show() {
 	if s := l.loop.Status(); s != l.said {
 		l.said = s
 		setDotText(l.screen, s)
-		l.press.Set("className", "loop-press loop-"+loopPressLook(l.loop.State()))
+		l.press.Set("className", loopPressLook(l.loop.State()))
 	}
 	taking := l.loop.State() == looper.Recording || l.loop.State() == looper.Layering
 	if e := l.loop.Edits(); e != l.drawnEdits || taking {
@@ -317,15 +317,18 @@ func (l *loopRack) show() {
 	l.head = head
 }
 
-// loopPressLook is the big button's class in a state.
+// loopLayerClass is each layer's class, which has its color.
+var loopLayerClass = [looper.LayersMost]string{"loop-layer-1", "loop-layer-2", "loop-layer-3", "loop-layer-4"}
+
+// loopPressLook is the big button's classes in a state.
 func loopPressLook(s looper.State) string {
 	switch s {
 	case looper.Recording, looper.Layering:
-		return "taking"
+		return "loop-press loop-taking"
 	case looper.Playing:
-		return "playing"
+		return "loop-press loop-playing"
 	}
-	return "idle"
+	return "loop-press"
 }
 
 // cellsShow lights each layer's row of the picture where it holds a note.
@@ -404,7 +407,7 @@ func (l *loopRack) buildModule(parent, before js.Value) {
 	big := l.pushCell(row, looper.ControlPress, "loop")
 	big.Get("classList").Call("add", "loop-big")
 	l.press = big.Call("querySelector", "button")
-	l.press.Set("className", "loop-press loop-idle")
+	l.press.Set("className", "loop-press")
 	snap := synthSelect{id: looper.ControlSnap, label: "snap", help: doc(looper.ControlSnap), def: looper.SnapOptions[0], key: "lsn",
 		apply: func(v string) { l.loop.Snap = int(parseOr0(v)) }}
 	for _, o := range looper.SnapOptions {
@@ -504,18 +507,19 @@ func (l *loopRack) pushButton(id, cls string) js.Value {
 func (l *loopRack) buildPicture(body js.Value) {
 	pic := loopEl("div", "loop-picture", doc("loop-picture"))
 	for i := range l.layers {
-		row := loopEl("div", "loop-row loop-layer-"+strconv.Itoa(i+1), "")
+		row := loopEl("div", "loop-row "+loopLayerClass[i], "")
 		mark := loopEl("span", "loop-name", "")
 		mark.Set("textContent", strconv.Itoa(i+1))
 		row.Call("appendChild", mark)
 		cells := loopEl("div", "loop-cells", "")
 		var b strings.Builder
 		for c := range looper.PictureColumns {
-			b.WriteString(`<span class="loop-cell`)
 			if c > 0 && c%(looper.PictureColumns/4) == 0 {
-				b.WriteString(` loop-quarter`)
+				b.WriteString(`<span class="loop-cell loop-quarter"`)
+			} else {
+				b.WriteString(`<span class="loop-cell"`)
 			}
-			b.WriteString(`" data-loop="` + strconv.Itoa(i) + ` ` + strconv.Itoa(c) + `"></span>`)
+			b.WriteString(` data-loop="` + strconv.Itoa(i) + ` ` + strconv.Itoa(c) + `"></span>`)
 		}
 		cells.Set("innerHTML", b.String())
 		row.Call("appendChild", cells)
@@ -536,7 +540,7 @@ func (l *loopRack) buildLayerCell(row js.Value, i int) {
 			v.gainSet()
 		})
 	cell := row.Get("lastElementChild")
-	cell.Get("classList").Call("add", "loop-layer-"+n)
+	cell.Get("classList").Call("add", loopLayerClass[i])
 	own := loopEl("span", "loop-own", "")
 	mute := loopEl("label", "grp", doc(looper.ControlMute))
 	in := loopEl("input", "sw", "")

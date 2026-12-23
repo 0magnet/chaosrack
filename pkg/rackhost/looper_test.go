@@ -48,9 +48,9 @@ func loopRun(s *sound, sec float64) []float32 {
 }
 
 // loopHit strikes a key for dur seconds.
-func loopHit(s *sound, midi int, dur float64) []float32 {
+func loopHit(s *sound, midi int, dur float64) {
 	s.keys.play(midi, 100, 0, int(dur*sampleRate))
-	return loopRun(s, dur)
+	loopRun(s, dur)
 }
 
 func loopPeak(x []float32) float64 {

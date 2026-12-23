@@ -27,9 +27,9 @@ func (l *Loop) Encode() []byte {
 	}
 	b := []byte{linkVersion}
 	b = binary.AppendUvarint(b, uint64(math.Round(l.length*1e6)))
-	b = binary.AppendUvarint(b, uint64(l.bars))
-	b = binary.AppendUvarint(b, uint64(l.beats))
-	b = append(b, byte(len(l.layers)))
+	b = binary.AppendUvarint(b, uint64(l.bars))  //nolint:gosec // never negative
+	b = binary.AppendUvarint(b, uint64(l.beats)) //nolint:gosec // never negative
+	b = append(b, byte(len(l.layers)))           //nolint:gosec // LayersMost at most
 	for i, la := range l.layers {
 		if i > 0 && la.Voice == l.layers[i-1].Voice {
 			b = append(b, 0)
@@ -74,7 +74,7 @@ func (l *Loop) Decode(b []byte) error {
 			}
 			layers[i].Voice = string(r.bytes(int(n - 1)))
 		} else if i > 0 {
-			layers[i].Voice = layers[i-1].Voice
+			layers[i].Voice = layers[i-1].Voice //nolint:gosec // i is above 0
 		}
 		notes := r.uvarint()
 		if notes > NotesMost {
@@ -84,7 +84,7 @@ func (l *Loop) Decode(b []byte) error {
 		for range notes {
 			at += r.uvarint()
 			key, vel := r.byte(), r.byte()
-			n := Note{Start: uint32(at), Key: key & 0x7f, Velocity: vel, Drum: key&0x80 != 0, Dur: 1}
+			n := Note{Start: uint32(at), Key: key & 0x7f, Velocity: vel, Drum: key&0x80 != 0, Dur: 1} //nolint:gosec // at is checked below
 			if !n.Drum {
 				d := r.uvarint()
 				if d < 1 || d > Ticks {

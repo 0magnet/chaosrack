@@ -118,7 +118,7 @@ func linkMarkupControls(t *testing.T, d js.Value) {
 		return ""
 	}
 	for _, c := range permaCtls {
-		if c.id == "mp-loop" { // the Player's, which Go builds
+		if c.id == "mp-loop" || strings.HasPrefix(c.id, "loop-mute") { // the Player's and the Looper's, which Go builds
 			d.Call("input", c.id, "", false)
 			continue
 		}

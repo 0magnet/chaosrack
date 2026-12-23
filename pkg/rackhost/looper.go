@@ -38,6 +38,9 @@ type loopBank struct {
 	layers [looper.LayersMost]loopLayer
 	due    []looper.Due
 	watch  int // the samples a figure's last look at a layer still keeps
+	// looping and watching are whether a layer sounds and whether a figure
+	// draws one, in the samples being made.
+	looping, watching bool
 }
 
 // loopWatchSamples is how long the layers' own sound is kept after a figure
@@ -49,6 +52,38 @@ const loopWatchSamples = 2 * sampleRate
 func (b *loopBank) watched(n int) bool {
 	b.watch = max(b.watch-n, 0)
 	return b.watch > 0
+}
+
+// loopRender makes the next n samples of the layers, if any sounds.
+func (s *sound) loopRender(n int) {
+	b := s.loop
+	b.looping, b.watching = b.sounding(), b.watched(n)
+	if !b.looping {
+		return
+	}
+	for i := range b.layers {
+		b.layers[i].render(&s.drums, n)
+	}
+}
+
+// loopNext puts sample j of each layer in v and layers, and gives what they
+// add to the two speakers. k is the glide of their levels.
+func (s *sound) loopNext(j int, k float64, v *[nSources]float64, layers *[looper.LayersMost][2]float64) (left, right float64) {
+	b := s.loop
+	if b.looping {
+		for i := range layers {
+			l, r := b.layers[i].at(j, k)
+			layers[i], v[srcL1+i] = [2]float64{l, r}, (l+r)/2
+			left += l * s.spk[0][srcL1+i]
+			right += r * s.spk[1][srcL1+i]
+		}
+	}
+	if b.watching {
+		for i := range layers {
+			b.layers[i].heard.keep(float32(layers[i][0]), float32(layers[i][1]))
+		}
+	}
+	return left, right
 }
 
 // loopHeard is layer i's own sound, kept from the first look on. Called with

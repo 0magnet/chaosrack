@@ -507,7 +507,7 @@ func (l *Loop) finish(key int, at float64) {
 	h := l.down[key]
 	l.down[key] = held{layer: -1}
 	if h.layer >= 0 && h.layer < len(l.layers) {
-		l.add(h.layer, h.at, at-h.at, uint8(key), h.vel, false)
+		l.add(h.layer, h.at, at-h.at, uint8(key), h.vel, false) //nolint:gosec // an index of l.down
 		l.edits++
 	}
 }
@@ -545,8 +545,8 @@ func velocityByte(v int) uint8 { return uint8(min(max(v, 1), 127)) }
 
 // add puts a note struck at time at in layer i.
 func (l *Loop) add(i int, at, dur float64, key, vel uint8, drum bool) {
-	notes := l.layers[i].Notes
-	if len(notes) >= NotesMost {
+	notes := &l.layers[i].Notes
+	if len(*notes) >= NotesMost {
 		return
 	}
 	turns := l.phase(at)
@@ -559,13 +559,13 @@ func (l *Loop) add(i int, at, dur float64, key, vel uint8, drum bool) {
 	}
 	near := uint32(min(downbeatNear/l.length, 0.1) * Ticks)
 	if i == 0 && l.state == Playing && start > Ticks-near {
-		for _, o := range notes {
+		for _, o := range *notes {
 			if o.Key == key && o.Drum == drum && o.Start < near {
 				return
 			}
 		}
 	}
-	l.layers[i].Notes = append(notes, n)
+	*notes = append(*notes, n)
 }
 
 // start is where in the loop n plays, 0 to 1, moved to the beat by SNAP.
@@ -656,7 +656,7 @@ func (l *Loop) Cells(i int, out []Cell) {
 	w := len(out)
 	for _, n := range l.Layer(i).Notes {
 		at := int(l.start(n) * float64(w))
-		for k := range min(int(uint64(n.Dur)*uint64(w)/Ticks), w-1) {
+		for k := range min(int(uint64(n.Dur)*uint64(w)/Ticks), w-1) { //nolint:gosec // w at most
 			if c := &out[(at+k+1)%w]; *c == CellNone {
 				*c = CellHeld
 			}

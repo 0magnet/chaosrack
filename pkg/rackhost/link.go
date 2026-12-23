@@ -113,18 +113,13 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				delete(defaults, linkColorKnobs[k]+knob)
 			}
 			applied = append(applied, p)
-		case k == attractor.LinkMIDI:
-			if merr := r.linkMIDILoad(v); merr != nil {
+		case linkNotesLoad[k] != nil:
+			if merr := linkNotesLoad[k](r, v); merr != nil {
 				skipped = append(skipped, p+" ("+merr.Error()+")")
 				continue
 			}
 			applied = append(applied, p)
-		case k == attractor.LinkLoop:
-			if lerr := r.linkLoopLoad(v); lerr != nil {
-				skipped = append(skipped, p+" ("+lerr.Error()+")")
-				continue
-			}
-			applied = append(applied, p)
+
 		case !ok:
 			skipped = append(skipped, p+" (no native control has this key)")
 
@@ -312,6 +307,12 @@ func (r *Rack) linkSweepSet(id string) error {
 	r.sweepOptions(dynamics.Constants(flow))
 	r.mu.Unlock()
 	return r.Set("bif-sweep", strconv.Itoa(idx))
+}
+
+// linkNotesLoad are the keys that carry notes, and what loads them.
+var linkNotesLoad = map[string]func(r *Rack, v string) error{
+	attractor.LinkMIDI: (*Rack).linkMIDILoad,
+	attractor.LinkLoop: (*Rack).linkLoopLoad,
 }
 
 // linkMIDILoad loads the MIDI file a link carries into the Player, stopped at
