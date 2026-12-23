@@ -61,11 +61,15 @@ func (r *synthRoom) update() {
 		// A new convolver for each size: one that is playing crackles when
 		// its buffer is changed.
 		r.verbing = r.wire(r.verbing, false, r.verb, r.verbOut)
+		if r.verb.Truthy() && r.verb.Get("port").Truthy() {
+			r.verb.Get("port").Call("postMessage", 0) // the worklet's end
+		}
 		r.verb, r.verbOut = ctx.Call("createConvolver"), ctx.Call("createGain")
 		r.verb.Set("normalize", false)
 		r.verb.Set("buffer", synthImpulseOf(ctx, p.Size))
 		r.verb.Call("connect", r.verbOut)
 		r.size = p.Size
+		r.reverbHandOver(ctx)
 	}
 	if r.verbOut.Truthy() {
 		gainSet(r.verbOut, p.Verb)

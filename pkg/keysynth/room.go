@@ -142,6 +142,28 @@ func ReverbImpulse(sr, size float64) []float32 {
 	return out
 }
 
+// ReverbLines is what the reverb is made of, for a page to run it from: the
+// combs' lengths in samples and how much of each is fed back, the allpasses'
+// lengths, how much of a comb's highs its lowpass takes, and the level.
+type ReverbLines struct {
+	Combs, Passes []int
+	Fed           []float64
+	Damp, Gain    float64
+}
+
+// ReverbLinesOf is the reverb of size seconds at sr samples a second.
+func ReverbLinesOf(sr, size float64) ReverbLines {
+	v := newReverb(sr, size)
+	l := ReverbLines{Damp: verbDamp, Gain: v.gain}
+	for i := range v.combs {
+		l.Combs, l.Fed = append(l.Combs, len(v.combs[i].buf)), append(l.Fed, v.combs[i].fed)
+	}
+	for i := range v.passes {
+		l.Passes = append(l.Passes, len(v.passes[i].buf))
+	}
+	return l
+}
+
 // EchoTimeGlide is how long the echo takes to reach a new TIME, in seconds:
 // its pitch bends on the way, as a tape's does.
 const EchoTimeGlide = 0.1
