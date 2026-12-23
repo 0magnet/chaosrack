@@ -23,18 +23,20 @@ type echo struct {
 	at  int
 }
 
-// next puts x in and is what comes out delay samples (one or more) later,
-// fed back feedback as loud.
-func (e *echo) next(x, delay, feedback float64) float64 {
+// tap is what went in delay samples (one or more) ago.
+func (e *echo) tap(delay float64) float64 {
 	n := len(e.buf)
 	delay = min(max(delay, 1), float64(n-2))
 	i := int(delay)
 	f := delay - float64(i)
 	a, b := e.buf[(e.at-i+n)%n], e.buf[(e.at-i-1+n)%n]
-	out := a + (b-a)*f
-	e.buf[e.at] = x + feedback*out
-	e.at = (e.at + 1) % n
-	return out
+	return a + (b-a)*f
+}
+
+// put is one sample in.
+func (e *echo) put(x float64) {
+	e.buf[e.at] = x
+	e.at = (e.at + 1) % len(e.buf)
 }
 
 // The reverb is Freeverb's: eight combs, each a delay fed back through a
@@ -164,9 +166,14 @@ func ReverbLinesOf(sr, size float64) ReverbLines {
 	return l
 }
 
-// EchoTimeGlide is how long the echo takes to reach a new TIME, in seconds:
-// its pitch bends on the way, as a tape's does.
-const EchoTimeGlide = 0.1
+// EchoTimeFade is how long the echo takes to go over to a new TIME, in
+// seconds. The echoes at the old one fade into those at the new: sliding there,
+// as a tape does, a large jump was a whoop.
+const EchoTimeFade = 0.03
+
+// RoomTailFade is how long what rings on takes to fade: the echo or the reverb
+// turned to 0, and the reverb of the SIZE before.
+const RoomTailFade = 0.25
 
 // RoomSound is a Room sounding, a sample at a time.
 type RoomSound struct {
@@ -174,7 +181,10 @@ type RoomSound struct {
 	echo echo
 	verb *reverb
 	// The knobs as they are followed, so that turning one does not click.
-	echoes, turns, wait, verbed LevelGlide
+	echoes, turns, verbed LevelGlide
+	// wait is the echo's delay in samples, waitNext the one it is going over
+	// to, and waited how far it has got, 0 to 1.
+	wait, waitNext, waited float64
 	// into fades in what goes into an echo or a reverb just switched on, which
 	// would answer the note begun half way with a click of its own.
 	into     LevelGlide
@@ -229,14 +239,16 @@ func (s *RoomSound) Add(r Room, out []float32) {
 			s.into.Rise()
 		}
 	}
-	if r.Verb > 0 && (s.verb == nil || s.verb.size != r.Size) {
+	// While the reverb of the size before still fades, a third waits.
+	if r.Verb > 0 && (s.verb == nil || s.verb.size != r.Size && s.last == nil) {
 		s.last, s.lasting = s.verb, 1
 		if s.sounding {
 			s.into.Rise()
 		}
 		s.verb = newReverb(s.sr, r.Size)
 	}
-	level, wait := LevelGlideShare(s.sr, LevelGlideSeconds), LevelGlideShare(s.sr, EchoTimeGlide)
+	level := LevelGlideShare(s.sr, LevelGlideSeconds)
+	tail := LevelGlideShare(s.sr, RoomTailFade/3)
 	for i, x := range out {
 		if x != 0 {
 			s.quiet = 0
@@ -245,18 +257,46 @@ func (s *RoomSound) Add(r Room, out []float32) {
 		}
 		y := 0.0
 		in := float64(x) * s.into.Next(1, level)
-		if at := s.echoes.Next(r.Echo, level); s.echo.buf != nil && at > 0 {
-			y += at * s.echo.next(in, s.wait.Next(r.Time*s.sr, wait), s.turns.Next(r.Feedback, level))
+		if r.Echo > 0 || s.echoes.At() > 0 {
+			if r.Echo > 0 {
+				y += s.echoes.Next(r.Echo, level) * s.echoed(in, r.Time*s.sr, s.turns.Next(r.Feedback, level))
+			} else {
+				y += s.echoes.Next(0, tail) * s.echoed(0, r.Time*s.sr, s.turns.Next(r.Feedback, level))
+			}
 		}
-		if at := s.verbed.Next(r.Verb, level); s.verb != nil && at > 0 {
-			y += at * s.verb.next(in)
+		if s.verb != nil && (r.Verb > 0 || s.verbed.At() > 0) {
+			to, share, fed := r.Verb, level, in
+			if to == 0 {
+				share, fed = tail, 0
+			}
+			at := s.verbed.Next(to, share)
+			y += at * s.verb.next(fed)
 			if s.last != nil {
 				y += at * s.lasting * s.last.next(0)
-				if s.lasting *= 1 - level; s.lasting < 1e-4 {
+				if s.lasting -= 1 / (RoomTailFade * s.sr); s.lasting <= 0 {
 					s.last = nil
 				}
 			}
 		}
 		out[i] += float32(y)
 	}
+}
+
+// echoed is the echo of x, delay samples after it and fed back.
+func (s *RoomSound) echoed(x, delay, feedback float64) float64 {
+	if s.wait == 0 {
+		s.wait = delay
+	}
+	if s.waited == 0 && delay != s.wait {
+		s.waitNext, s.waited = delay, 1/(EchoTimeFade*s.sr)
+	}
+	y := s.echo.tap(s.wait)
+	if s.waited > 0 {
+		y += (s.echo.tap(s.waitNext) - y) * s.waited
+		if s.waited += 1 / (EchoTimeFade * s.sr); s.waited >= 1 {
+			s.wait, s.waited = s.waitNext, 0
+		}
+	}
+	s.echo.put(x + feedback*y)
+	return y
 }

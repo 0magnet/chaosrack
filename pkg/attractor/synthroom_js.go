@@ -15,12 +15,19 @@ import (
 // own Mixer column. Its nodes are made the first time a send is up, and
 // while one is down nothing is connected to its half.
 type synthRoom struct {
-	sound                 *keysynth.Params // whose room it is, the Synth bay's when nil
-	from, to              js.Value         // what is sent, and where the room is heard
-	delay, turns, echoOut js.Value
-	verb, verbOut         js.Value
-	echoing, verbing      bool
-	size                  float64 // of the reverb the convolver holds
+	sound    *keysynth.Params // whose room it is, the Synth bay's when nil
+	from, to js.Value         // what is sent, and where the room is heard
+	// echo is two delays of all that goes in and comes round again, one heard
+	// at a time (echoOn): a new TIME is set on the silent one, which then takes
+	// over. Sliding one there, a large jump was a whoop.
+	echo                   [2]synthDelay
+	echoIn, turns, echoOut js.Value
+	echoOn                 int
+	echoBusy               float64 // the audio clock's time one is over
+	verb, verbOut          js.Value
+	echoWaits              bool // a timer will set it to a newer TIME
+	echoing, verbing       bool
+	size                   float64 // of the reverb the convolver holds
 }
 
 // connect puts the room between from and to and sets it as the knobs are.
@@ -44,25 +51,24 @@ func (r *synthRoom) update() {
 	if r.sound != nil {
 		p = r.sound.Room
 	}
-	if p.Echo > 0 && !r.delay.Truthy() {
-		r.delay = ctx.Call("createDelay", keysynth.EchoSecondsMost)
-		r.turns, r.echoOut = ctx.Call("createGain"), ctx.Call("createGain")
-		r.delay.Call("connect", r.turns)
-		r.turns.Call("connect", r.delay)
-		r.delay.Call("connect", r.echoOut)
+	if p.Echo > 0 && !r.echoIn.Truthy() {
+		r.echoMake(ctx, p.Time)
 	}
-	if r.delay.Truthy() {
-		gainGlide(r.delay, "delayTime", p.Time, keysynth.EchoTimeGlide)
+	if r.echoIn.Truthy() {
+		r.echoTime(ctx, p.Time)
 		gainSet(r.turns, p.Feedback)
-		gainSet(r.echoOut, p.Echo)
+		sendSet(r.echoOut, p.Echo)
 	}
-	r.echoing = r.wire(r.echoing, p.Echo > 0, r.delay, r.echoOut)
+	r.echoing = r.wire(r.echoing, p.Echo > 0, r.echoIn, r.echoOut)
 	if p.Verb > 0 && r.size != p.Size {
 		// A new convolver for each size: one that is playing crackles when
-		// its buffer is changed.
-		r.verbing = r.wire(r.verbing, false, r.verb, r.verbOut)
-		if r.verb.Truthy() && r.verb.Get("port").Truthy() {
-			r.verb.Get("port").Call("postMessage", 0) // the worklet's end
+		// its buffer is changed. The old one is given nothing more, and fades.
+		if r.verbing {
+			gainGlide(r.verbOut, "gain", 0, keysynth.RoomTailFade/3)
+			r.wireLater(r.verb, r.verbOut, 2*keysynth.RoomTailFade)
+			r.verbing = false
+		} else {
+			reverbEnd(r.verb)
 		}
 		r.verb, r.verbOut = ctx.Call("createConvolver"), ctx.Call("createGain")
 		r.verb.Set("normalize", false)
@@ -72,25 +78,118 @@ func (r *synthRoom) update() {
 		r.reverbHandOver(ctx)
 	}
 	if r.verbOut.Truthy() {
-		gainSet(r.verbOut, p.Verb)
+		sendSet(r.verbOut, p.Verb)
 	}
 	r.verbing = r.wire(r.verbing, p.Verb > 0, r.verb, r.verbOut)
 }
 
 // wire connects one half of the room, in to out, when it is wanted and not
-// yet, and takes it away when it is there and not wanted. It answers whether
-// it is there.
+// yet, and takes it away, once it has faded, when it is there and not wanted.
+// It answers whether it is there.
 func (r *synthRoom) wire(there, wanted bool, in, out js.Value) bool {
 	switch {
 	case wanted && !there:
 		r.from.Call("connect", in)
 		out.Call("connect", r.to)
 	case there && !wanted:
-		r.from.Call("disconnect", in)
-		out.Call("disconnect", r.to)
+		r.wireLater(in, out, 2*keysynth.RoomTailFade)
 	}
 	return wanted
 }
+
+// wireLater takes in and out away: what goes in now, and what comes out in
+// seconds, once it has faded.
+func (r *synthRoom) wireLater(in, out js.Value, seconds float64) {
+	r.from.Call("disconnect", in)
+	var done js.Func
+	done = js.FuncOf(func(js.Value, []js.Value) any {
+		done.Release()
+		if out.Equal(r.echoOut) && r.echoing || out.Equal(r.verbOut) && r.verbing {
+			return nil // wanted again meanwhile
+		}
+		out.Call("disconnect")
+		if !out.Equal(r.verbOut) {
+			reverbEnd(in)
+		}
+		return nil
+	})
+	js.Global().Call("setTimeout", done, 1000*seconds)
+}
+
+// reverbEnd ends the worklet verb is, if it is one.
+func reverbEnd(verb js.Value) {
+	if verb.Truthy() && verb.Get("port").Truthy() {
+		verb.Get("port").Call("postMessage", 0)
+	}
+}
+
+// synthDelay is one of an echo's two delays, and how much of it is heard.
+type synthDelay struct {
+	delay, heard js.Value
+	time         float64
+}
+
+// echoMake makes the echo's nodes, at a time of seconds.
+func (r *synthRoom) echoMake(ctx js.Value, seconds float64) {
+	r.echoIn, r.turns, r.echoOut = ctx.Call("createGain"), ctx.Call("createGain"), ctx.Call("createGain")
+	r.turns.Call("connect", r.echoIn)
+	for i := range r.echo {
+		d := synthDelay{delay: ctx.Call("createDelay", keysynth.EchoSecondsMost), heard: ctx.Call("createGain"), time: seconds}
+		d.delay.Get("delayTime").Set("value", seconds)
+		d.heard.Get("gain").Set("value", 1-i)
+		r.echoIn.Call("connect", d.delay)
+		d.delay.Call("connect", d.heard)
+		d.heard.Call("connect", r.turns)
+		d.heard.Call("connect", r.echoOut)
+		r.echo[i] = d
+	}
+	r.echoOn = 0
+}
+
+// echoTime has the echo go over to a time of seconds, or, while it is still
+// going over to another, once it is there.
+func (r *synthRoom) echoTime(ctx js.Value, seconds float64) {
+	if r.echo[r.echoOn].time == seconds {
+		return
+	}
+	now := ctx.Get("currentTime").Float()
+	if now < r.echoBusy {
+		r.echoWait(1000 * (r.echoBusy - now + synthEchoLead))
+		return
+	}
+	r.echoBusy = now + keysynth.EchoTimeFade + synthEchoLead
+	was, d := &r.echo[r.echoOn], &r.echo[1-r.echoOn]
+	r.echoOn = 1 - r.echoOn
+	d.time = seconds
+	d.delay.Get("delayTime").Set("value", seconds)
+	for _, e := range []struct {
+		gain     js.Value
+		from, to float64
+	}{{was.heard.Get("gain"), 1, 0}, {d.heard.Get("gain"), 0, 1}} {
+		e.gain.Call("setValueAtTime", e.from, now+synthEchoLead)
+		e.gain.Call("linearRampToValueAtTime", e.to, now+synthEchoLead+keysynth.EchoTimeFade)
+	}
+}
+
+// echoWait has the room set again in ms, by when the echo is over.
+func (r *synthRoom) echoWait(ms float64) {
+	if r.echoWaits {
+		return
+	}
+	r.echoWaits = true
+	var done js.Func
+	done = js.FuncOf(func(js.Value, []js.Value) any {
+		done.Release()
+		r.echoWaits = false
+		r.update()
+		return nil
+	})
+	js.Global().Call("setTimeout", done, ms)
+}
+
+// synthEchoLead is how far ahead the echo's going over is set, so that it
+// has not begun when the audio thread reads it.
+const synthEchoLead = 0.01
 
 // synthImpulse is a reverb as a buffer, and its size.
 type synthImpulse struct {
@@ -150,4 +249,14 @@ func synthRoomsResize(float64) {
 		js.Global().Call("clearTimeout", r.timer)
 	}
 	r.timer = js.Global().Call("setTimeout", r.fn, synthRoomResizeMS)
+}
+
+// sendSet sets how much of one half of the room is heard. What still rings
+// when it is turned to 0 fades.
+func sendSet(out js.Value, v float64) {
+	seconds := keysynth.LevelGlideSeconds
+	if v == 0 {
+		seconds = keysynth.RoomTailFade / 3
+	}
+	gainGlide(out, "gain", v, seconds)
 }

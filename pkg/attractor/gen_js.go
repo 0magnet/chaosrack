@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 // Frequency for the generators: the knob's hidden slider is in semitones
@@ -503,7 +504,8 @@ func init() {
 type generator struct {
 	ctx      js.Value
 	osc      [audiosrc.OscCount]js.Value
-	kind     [audiosrc.OscCount]int // nodeKind of gen.osc[i], -1 for none
+	fade     [audiosrc.OscCount]js.Value // each node's own, for one going over to another
+	kind     [audiosrc.OscCount]int      // the wave gen.osc[i] is for, -1 for none
 	gain     [audiosrc.OscCount]js.Value
 	env      [audiosrc.OscCount]js.Value // each one's envelope (genEnvTick), level → env → the Mixer
 	noiseBuf js.Value                    // shared 2-s LFSR noise loop
@@ -587,21 +589,19 @@ func (g *generator) stimBuffer(ctx js.Value, w int) js.Value {
 	return buf
 }
 
-// ensureNode makes gen.osc[i] the right node for wave w — an OscillatorNode
-// for the periodic waves, a looped AudioBufferSourceNode of LFSR noise or of
-// a stimulus for the others — replacing the node when it was made for
-// another kind.
+// ensureNode makes gen.osc[i] the node for wave w — an OscillatorNode for the
+// periodic waves, a looped AudioBufferSourceNode of LFSR noise or of a
+// stimulus for the others. The node of the wave before fades out under it:
+// one stopped short clicks.
 func (g *generator) ensureNode(i, w int) {
-	k := nodeKind(w)
-	if g.kind[i] == k && g.osc[i].Truthy() {
+	if g.kind[i] == w && g.osc[i].Truthy() {
 		return
 	}
 	// Started a moment ahead, so it starts on the sample asked for and the
-	// time is known, and the node it replaces stops on that sample. A
-	// stopped node no one holds is let go of, connected or not.
+	// time is known, and the node it replaces fades from that sample. A
 	at := g.ctx.Get("currentTime").Float() + genStartLead
 	if g.osc[i].Truthy() {
-		g.osc[i].Call("stop", at)
+		g.nodeFade(i, at)
 	}
 	var node js.Value
 	_, stim := audiosrc.WaveStim(w)
@@ -617,22 +617,25 @@ func (g *generator) ensureNode(i, w int) {
 	default:
 		node = g.ctx.Call("createOscillator")
 	}
-	node.Call("connect", g.gain[i])
+	fade := g.ctx.Call("createGain")
+	if g.osc[i].Truthy() {
+		fade.Get("gain").Set("value", 0)
+		fade.Get("gain").Call("setTargetAtTime", 1, at, keysynth.LevelGlideSeconds)
+	}
+	node.Call("connect", fade)
+	fade.Call("connect", g.gain[i])
 	node.Call("start", at)
 	g.startedAt[i] = at
 	// The rack's signal plays it from its start on the same sample.
 	b := aud.rackBus()
 	b.Restart(i, int64(math.Round(at*float64(b.SampleRate()))))
-	g.osc[i], g.kind[i] = node, k
+	g.osc[i], g.fade[i], g.kind[i] = node, fade, w
 }
 
-// nodeKind is which node a wave plays through: the periodic waves share an
-// OscillatorNode, told its type; every other wave has a loop of its own.
-func nodeKind(w int) int {
-	if w < audiosrc.WaveLFSR {
-		return audiosrc.WaveSine
-	}
-	return w
+// nodeFade fades generator i's node out from time at and stops it, silent.
+func (g *generator) nodeFade(i int, at float64) {
+	g.fade[i].Get("gain").Call("setTargetAtTime", 0, at, keysynth.LevelGlideSeconds)
+	g.osc[i].Call("stop", at+genFadeSeconds)
 }
 
 // audioStart builds the Web Audio graph (one node per generator → level →
@@ -663,26 +666,36 @@ func (g *generator) audioStart() {
 	}
 }
 
+// audioStop fades the generators out, and takes their graph away once they
+// are silent.
 func (g *generator) audioStop() {
 	if !g.running {
 		return
 	}
+	now := g.ctx.Get("currentTime").Float()
+	gone := make([]js.Value, 0, 2*audiosrc.OscCount)
 	for i := range audiosrc.OscCount {
 		if g.osc[i].Truthy() {
-			g.osc[i].Call("stop")
-			g.osc[i].Call("disconnect")
+			g.nodeFade(i, now)
 		}
-		for _, n := range []js.Value{g.gain[i], g.env[i]} {
-			if n.Truthy() {
-				n.Call("disconnect")
-			}
-		}
+		gone = append(gone, g.gain[i], g.env[i])
 		g.osc[i], g.gain[i], g.env[i] = js.Undefined(), js.Undefined(), js.Undefined()
 		g.kind[i] = -1
 	}
 	g.ctx = js.Undefined()
 	g.running = false
-	mixRelease()
+	var done js.Func
+	done = js.FuncOf(func(js.Value, []js.Value) any {
+		done.Release()
+		for _, n := range gone {
+			if n.Truthy() {
+				n.Call("disconnect")
+			}
+		}
+		mixRelease()
+		return nil
+	})
+	js.Global().Call("setTimeout", done, 2*1000*genFadeSeconds)
 }
 
 // audioUpdate pushes oscillator i's waveform, frequency and level to its
@@ -717,3 +730,6 @@ func (g *generator) audioUpdate(i int) {
 // started: more than a render quantum (128 samples), so the start is not
 // already past when the audio thread reads it.
 const genStartLead = 0.02
+
+// genFadeSeconds is how long a generator's node plays on as it fades out.
+const genFadeSeconds = 8 * keysynth.LevelGlideSeconds

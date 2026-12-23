@@ -57,3 +57,75 @@ func TestTurningTheRoomDoesNotClick(t *testing.T) {
 		}
 	}
 }
+
+// A large jump of the echo's time keeps the echo's pitch: sliding there, it
+// was a whoop.
+func TestTheEchoKeepsItsPitchWhenItsTimeJumps(t *testing.T) {
+	const sr, hz, block = 48000, 441, 480
+	s := NewRoomSound(sr)
+	n := 0
+	for f := range 400 {
+		r := Room{Echo: 1, Time: 0.1}
+		if f >= 200 {
+			r.Time = 1.5
+		}
+		buf := make([]float32, block)
+		dry := make([]float32, block)
+		for i := range buf {
+			buf[i] = float32(0.3 * math.Sin(2*math.Pi*hz*float64(n)/sr))
+			dry[i] = buf[i]
+			n++
+		}
+		s.Add(r, buf)
+		if f < 20 {
+			continue
+		}
+		rises := 0
+		for i := 1; i < block; i++ {
+			if buf[i-1]-dry[i-1] < 0 && buf[i]-dry[i] >= 0 {
+				rises++
+			}
+		}
+		if rises < 3 || rises > 5 {
+			t.Fatalf("block %d has %d waves of the echo, not about 4.4", f, rises)
+		}
+	}
+}
+
+// What rings on fades when its knob takes it away: it was cut.
+func TestTheRoomsTailFades(t *testing.T) {
+	const sr, block = 48000, 480
+	loud := func(from, to Room) float64 {
+		s := NewRoomSound(sr)
+		sum := 0.0
+		for f := range 40 {
+			r := from
+			if f >= 30 {
+				r = to
+			}
+			buf := make([]float32, block)
+			for i := range buf {
+				if f < 20 {
+					buf[i] = float32(0.3 * math.Sin(2*math.Pi*330*float64(f*block+i)/sr))
+				}
+			}
+			s.Add(r, buf)
+			if f >= 32 && f < 36 {
+				for _, x := range buf {
+					sum += float64(x) * float64(x)
+				}
+			}
+		}
+		return math.Sqrt(sum)
+	}
+	verb, echo := Room{Verb: 1, Size: 3}, Room{Echo: 1, Time: 0.05, Feedback: 0.95, Size: 1}
+	for _, turned := range [][2]Room{
+		{verb, {Verb: 1, Size: 1}},
+		{verb, {Size: 3}},
+		{echo, {Time: 0.05, Feedback: 0.95, Size: 1}},
+	} {
+		if was, now := loud(turned[0], turned[0]), loud(turned[0], turned[1]); now < 0.5*was {
+			t.Errorf("from %+v to %+v: the tail falls from %.3f to %.3f within fifty milliseconds", turned[0], turned[1], was, now)
+		}
+	}
+}

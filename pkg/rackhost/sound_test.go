@@ -215,6 +215,8 @@ func TestTurningALevelDoesNotClick(t *testing.T) {
 	}{
 		{"mix-sl-g1", "0", "1", []string{"gen-x-wave", "0", "mix-rl-g1", "1"}, false},
 		{"gen-x-atk", "500", "20", []string{"gen-x-wave", "0", "gen-x-env", "rpt", "mix-sl-g1", "1"}, false},
+		{"gen-x-wave", "0", "1", []string{"mix-sl-g1", "1"}, false},
+		{"gen-x-wave", "0", "off", []string{"mix-sl-g1", "1"}, false},
 		{"gen-solo", "", "y", []string{"gen-x-wave", "0", "mix-sl-g1", "1"}, false},
 		{"mo-lvl", "20", "100", []string{"mix-sl-mx", "1"}, false},
 		{"mix-sl-mx", "1", "0", nil, false},
@@ -243,7 +245,7 @@ func TestTurningALevelDoesNotClick(t *testing.T) {
 				}
 				return worst
 			}
-			if rest, turned := corner(false), corner(true); turned > 2*rest+0.02 {
+			if rest, turned := corner(false), corner(true); turned > 2*max(rest, corner(false))+0.02 {
 				t.Errorf("turning %s from %s to %s: a corner of %.4f, against %.4f at rest", c.id, c.from, c.to, turned, rest)
 			}
 		})

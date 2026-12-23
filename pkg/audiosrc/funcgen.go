@@ -44,6 +44,11 @@ type osc struct {
 	slip    float64
 	started bool // it has made a sample, so there is something to click
 	heard   keysynth.LevelGlide
+	// was is the wave before, playing on under the new one until left, its
+	// share, has run out; heardOn is the wave knob's OFF, followed the same way.
+	was     *osc
+	left    float64
+	heardOn keysynth.LevelGlide
 }
 
 // genGlide is how much of the way to a new level a generator goes in a sample.
@@ -86,8 +91,20 @@ func newStimGen(seed uint32) *testGen {
 	return g
 }
 
-// SetWave sets oscillator i's waveform.
-func (f *FuncGen) SetWave(i, w int) { f.osc[i].wave = w }
+// SetWave sets oscillator i's waveform. The old wave fades into the new one:
+// going over at once would click.
+func (f *FuncGen) SetWave(i, w int) {
+	o := &f.osc[i]
+	if o.wave == w {
+		return
+	}
+	if o.started && !o.off {
+		was, stim := *o, *o.stim
+		was.stim, was.was = &stim, nil
+		o.was, o.left = &was, 1
+	}
+	o.wave = w
+}
 
 // SetFreq sets oscillator i's frequency in Hz.
 func (f *FuncGen) SetFreq(i int, hz float64) { f.osc[i].freq = hz }
@@ -180,9 +197,18 @@ func (o *osc) envelope() float64 {
 func (o *osc) step(sr float64) float64 {
 	o.started = true
 	v := o.raw(sr)
-	if o.off {
-		v = 0
+	if o.was != nil {
+		o.was.freq, o.was.amp = o.freq, o.amp
+		v += (o.was.raw(sr) - v) * o.left
+		if o.left *= 1 - genGlide; o.left < 1e-4 {
+			o.was = nil
+		}
 	}
+	playing := 1.0
+	if o.off {
+		playing = 0
+	}
+	v *= o.heardOn.Next(playing, genGlide)
 	if o.envOn || o.slip != 0 {
 		v *= o.envelope() + o.slip
 		if o.slip *= 1 - genGlide; math.Abs(o.slip) < 1e-5 {
