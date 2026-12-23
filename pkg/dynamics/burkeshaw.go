@@ -8,6 +8,6 @@ var (
 )
 
 // burkeShawDeriv is the vector field — single definition shared with flowreg.
-func burkeShawDeriv(x, y, z float32) (float32, float32, float32) {
-	return -BurkeS * (x + y), -y - BurkeS*x*z, BurkeS*x*y + BurkeV
+func burkeShawDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return -F(BurkeS) * (x + y), -y - F(BurkeS)*x*z, F(BurkeS)*x*y + F(BurkeV)
 }

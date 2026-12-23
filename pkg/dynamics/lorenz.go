@@ -10,6 +10,6 @@ var (
 
 // lorenzDeriv is the vector field — defined once, used by the render loop
 // AND the flow registry (Model Out), so the equations can't drift apart.
-func lorenzDeriv(x, y, z float32) (float32, float32, float32) {
-	return LorenzS * (y - x), x*(LorenzR-z) - y, x*y - LorenzB*z
+func lorenzDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(LorenzS) * (y - x), x*(F(LorenzR)-z) - y, x*y - F(LorenzB)*z
 }

@@ -11,6 +11,6 @@ var (
 )
 
 // dadrasDeriv is the vector field — single definition shared with flowreg.
-func dadrasDeriv(x, y, z float32) (float32, float32, float32) {
-	return y - DadrasP*x + DadrasQ*y*z, DadrasR*y - x*z + z, DadrasS*x*y - DadrasE*z
+func dadrasDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return y - F(DadrasP)*x + F(DadrasQ)*y*z, F(DadrasR)*y - x*z + z, F(DadrasS)*x*y - F(DadrasE)*z
 }

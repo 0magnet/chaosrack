@@ -17,6 +17,6 @@ var (
 )
 
 // wangSunDeriv is the vector field.
-func wangSunDeriv(x, y, z float32) (float32, float32, float32) {
-	return WangSunA*x + WangSunC*y*z, WangSunB*x + WangSunD*y - x*z, WangSunE*z + WangSunF*x*y
+func wangSunDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(WangSunA)*x + F(WangSunC)*y*z, F(WangSunB)*x + F(WangSunD)*y - x*z, F(WangSunE)*z + F(WangSunF)*x*y
 }

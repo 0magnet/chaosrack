@@ -14,6 +14,6 @@ var (
 )
 
 // dequanDeriv is the vector field.
-func dequanDeriv(x, y, z float32) (float32, float32, float32) {
-	return DequanA*(y-x) + DequanC*x*z, DequanE*x + DequanF*y - x*z, DequanB*z + x*y - DequanD*x*x
+func dequanDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(DequanA)*(y-x) + F(DequanC)*x*z, F(DequanE)*x + F(DequanF)*y - x*z, F(DequanB)*z + x*y - F(DequanD)*x*x
 }

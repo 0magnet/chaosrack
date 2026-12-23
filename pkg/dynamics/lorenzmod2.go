@@ -11,8 +11,8 @@ var (
 )
 
 // lorenzMod2Deriv is the vector field.
-func lorenzMod2Deriv(x, y, z float32) (float32, float32, float32) {
-	return -LorenzMod2A*x + y*y - z*z + LorenzMod2A*LorenzMod2C,
-		x*(y-LorenzMod2B*z) + LorenzMod2D,
-		-z + x*(LorenzMod2B*y+z)
+func lorenzMod2Deriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return -F(LorenzMod2A)*x + y*y - z*z + F(LorenzMod2A)*F(LorenzMod2C),
+		x*(y-F(LorenzMod2B)*z) + F(LorenzMod2D),
+		-z + x*(F(LorenzMod2B)*y+z)
 }

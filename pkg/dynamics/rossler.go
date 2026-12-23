@@ -9,6 +9,6 @@ var (
 )
 
 // rosslerDeriv is the vector field — single definition shared with flowreg.
-func rosslerDeriv(x, y, z float32) (float32, float32, float32) {
-	return -y - z, x + RosslerA*y, RosslerB + z*(x-RosslerC)
+func rosslerDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return -y - z, x + F(RosslerA)*y, F(RosslerB) + z*(x-F(RosslerC))
 }

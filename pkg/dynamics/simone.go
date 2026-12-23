@@ -18,10 +18,10 @@ var (
 )
 
 // simoneDeriv is the vector field.
-func simoneDeriv(x, y, z float32) (float32, float32, float32) {
+func simoneDeriv[F float32 | float64](x, y, z F) (F, F, F) {
 	a, b, s := float64(SimoneA), float64(SimoneB), float64(SimoneS)
 	fx, fy, fz := float64(x), float64(y), float64(z)
-	return float32(s*(sinFast(a*fy)+cosFast(b*fz)) - fx),
-		float32(s*(sinFast(a*fz)+cosFast(b*fx)) - fy),
-		float32(s*(sinFast(a*fx)+cosFast(b*fy)) - fz)
+	return F(s*(sinFast(a*fy)+cosFast(b*fz)) - fx),
+		F(s*(sinFast(a*fz)+cosFast(b*fx)) - fy),
+		F(s*(sinFast(a*fx)+cosFast(b*fy)) - fz)
 }

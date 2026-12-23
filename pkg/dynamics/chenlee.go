@@ -11,6 +11,6 @@ var (
 )
 
 // chenLeeDeriv is the vector field.
-func chenLeeDeriv(x, y, z float32) (float32, float32, float32) {
-	return ChenLeeA*x - y*z, ChenLeeB*y + x*z, ChenLeeC*z + x*y/ChenLeeD
+func chenLeeDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(ChenLeeA)*x - y*z, F(ChenLeeB)*y + x*z, F(ChenLeeC)*z + x*y/F(ChenLeeD)
 }

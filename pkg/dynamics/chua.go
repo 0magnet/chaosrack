@@ -11,7 +11,7 @@ var (
 
 // chuaDeriv is the vector field — single definition shared with flowreg.
 // h(x) = m1*x + 0.5*(m0-m1)*(|x+1| - |x-1|) is the diode's piecewise slope.
-func chuaDeriv(x, y, z float32) (float32, float32, float32) {
+func chuaDeriv[F float32 | float64](x, y, z F) (F, F, F) {
 	abxp1 := x + 1
 	if abxp1 < 0 {
 		abxp1 = -abxp1
@@ -20,6 +20,6 @@ func chuaDeriv(x, y, z float32) (float32, float32, float32) {
 	if abxm1 < 0 {
 		abxm1 = -abxm1
 	}
-	hx := ChuaM1*x + 0.5*(ChuaM0-ChuaM1)*(abxp1-abxm1)
-	return ChuaAlpha * (y - x - hx), x - y + z, -ChuaBeta * y
+	hx := F(ChuaM1)*x + 0.5*(F(ChuaM0)-F(ChuaM1))*(abxp1-abxm1)
+	return F(ChuaAlpha) * (y - x - hx), x - y + z, -F(ChuaBeta) * y
 }

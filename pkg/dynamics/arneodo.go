@@ -11,6 +11,6 @@ var (
 )
 
 // arneodoDeriv is the vector field.
-func arneodoDeriv(x, y, z float32) (float32, float32, float32) {
-	return y, z, -ArneodoA*x - ArneodoB*y - z + ArneodoD*x*x*x
+func arneodoDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return y, z, -F(ArneodoA)*x - F(ArneodoB)*y - z + F(ArneodoD)*x*x*x
 }

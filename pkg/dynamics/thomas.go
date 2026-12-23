@@ -7,8 +7,8 @@ var (
 )
 
 // thomasDeriv is the vector field — single definition shared with flowreg.
-func thomasDeriv(x, y, z float32) (float32, float32, float32) {
-	return -ThomasB*x + float32(sinFast(float64(y))),
-		-ThomasB*y + float32(sinFast(float64(z))),
-		-ThomasB*z + float32(sinFast(float64(x)))
+func thomasDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return -F(ThomasB)*x + F(sinFast(float64(y))),
+		-F(ThomasB)*y + F(sinFast(float64(z))),
+		-F(ThomasB)*z + F(sinFast(float64(x)))
 }

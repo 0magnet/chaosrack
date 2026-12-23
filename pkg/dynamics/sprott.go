@@ -23,6 +23,6 @@ var (
 )
 
 // sprottDeriv is the vector field — single definition shared with flowreg.
-func sprottDeriv(x, y, z float32) (float32, float32, float32) {
-	return y + SprottA*x*y + x*z, 1 - SprottB*x*x + y*z, x - x*x - y*y
+func sprottDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return y + F(SprottA)*x*y + x*z, 1 - F(SprottB)*x*x + y*z, x - x*x - y*y
 }

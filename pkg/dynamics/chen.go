@@ -9,6 +9,6 @@ var (
 )
 
 // chenDeriv is the vector field — single definition shared with flowreg.
-func chenDeriv(x, y, z float32) (float32, float32, float32) {
-	return ChenA * (y - x), (ChenC-ChenA)*x - x*z + ChenC*y, x*y - ChenB*z
+func chenDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(ChenA) * (y - x), (F(ChenC)-F(ChenA))*x - x*z + F(ChenC)*y, x*y - F(ChenB)*z
 }

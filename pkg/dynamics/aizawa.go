@@ -12,8 +12,8 @@ var (
 )
 
 // aizawaDeriv is the vector field — single definition shared with flowreg.
-func aizawaDeriv(x, y, z float32) (float32, float32, float32) {
-	return (z-AizawaB)*x - AizawaD*y,
-		AizawaD*x + (z-AizawaB)*y,
-		AizawaC + AizawaA*z - (z*z*z)/3 - (x*x+y*y)*(1+AizawaE*z) + AizawaF*z*x*x*x
+func aizawaDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return (z-F(AizawaB))*x - F(AizawaD)*y,
+		F(AizawaD)*x + (z-F(AizawaB))*y,
+		F(AizawaC) + F(AizawaA)*z - (z*z*z)/3 - (x*x+y*y)*(1+F(AizawaE)*z) + F(AizawaF)*z*x*x*x
 }

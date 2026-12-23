@@ -17,6 +17,6 @@ var (
 )
 
 // threeScrollDeriv is the vector field.
-func threeScrollDeriv(x, y, z float32) (float32, float32, float32) {
-	return ThreeScrollA*(y-x) + ThreeScrollC*x*z, ThreeScrollE*y - x*z, ThreeScrollB*z + x*y - ThreeScrollD*x*x
+func threeScrollDeriv[F float32 | float64](x, y, z F) (F, F, F) {
+	return F(ThreeScrollA)*(y-x) + F(ThreeScrollC)*x*z, F(ThreeScrollE)*y - x*z, F(ThreeScrollB)*z + x*y - F(ThreeScrollD)*x*x
 }
