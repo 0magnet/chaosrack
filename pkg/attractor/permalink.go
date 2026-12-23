@@ -20,9 +20,9 @@ func linkFloat(s string) (float64, bool) {
 	return v, true
 }
 
-// linkTextUnescape reads text out of a link. Text with a broken escape in it,
+// LinkTextUnescape reads text out of a link. Text with a broken escape in it,
 // as a link cut short has, is taken as written.
-func linkTextUnescape(s string) string {
+func LinkTextUnescape(s string) string {
 	if t, err := url.PathUnescape(s); err == nil {
 		return t
 	}

@@ -426,7 +426,7 @@ func (c *customEquation) applyCustomEq(val string) {
 	c.useW = len(parts) >= 4
 	for i := range 4 {
 		if i < len(parts) {
-			c.eq[i] = linkTextUnescape(parts[i])
+			c.eq[i] = LinkTextUnescape(parts[i])
 		}
 	}
 	c.parseCustom()

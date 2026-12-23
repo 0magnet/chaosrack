@@ -274,3 +274,38 @@ func TestLinkLoadSetsPinsAndRoutes(t *testing.T) {
 		t.Errorf("the last link's pins stay at %s and %s", a, b)
 	}
 }
+
+// A link to Custom carries its equations, their constants and its step.
+func TestLinkLoadSetsCustom(t *testing.T) {
+	r := newRack(t)
+	_, skipped, _, err := r.LinkLoad("custom&eq=s*(y-x)%2Bw;x*(rho-z)-y;x*y-beta*z;-w&cp.s=9&cp.rho=28&cp.beta=2.5&cdt=0.01&crk=1", false)
+	if err != nil || len(skipped) > 0 {
+		t.Fatalf("skipped %q: %v", skipped, err)
+	}
+	if got := r.custom.Equation(0); got != "s*(y-x)+w" {
+		t.Errorf("dx/dt is %q", got)
+	}
+	for name, want := range map[string]float32{"s": 9, "rho": 28, "beta": 2.5} {
+		if got, ok := r.custom.Param(name); !ok || got != want {
+			t.Errorf("%s is %v, want %v", name, got, want)
+		}
+	}
+	if _, _, w := r.custom.Flavor(); !w || r.custom.Dt() != 0.01 || r.value("custom-int-select") != "1" {
+		t.Errorf("w %v, dt %v, integrator %s", w, r.custom.Dt(), r.value("custom-int-select"))
+	}
+	if err := r.custom.Err(); err != "" {
+		t.Error(err)
+	}
+}
+
+// A link to a surface typed into Custom carries how much of space is drawn.
+func TestLinkLoadSetsTheSizeOfASurface(t *testing.T) {
+	r := newRack(t)
+	_, skipped, _, err := r.LinkLoad("custom&csf=1&cex=3&eq=x*x%2By*y%2Bz*z-r;0;0&cp.r=4", false)
+	if err != nil || len(skipped) > 0 {
+		t.Fatalf("skipped %q: %v", skipped, err)
+	}
+	if _, surface, _ := r.custom.Flavor(); !surface || r.custom.Extent() != 3 {
+		t.Errorf("surface %v, size %v", surface, r.custom.Extent())
+	}
+}

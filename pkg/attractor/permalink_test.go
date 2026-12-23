@@ -96,7 +96,7 @@ func TestLinkTextUnescape(t *testing.T) {
 		"10*(y-x)": "10*(y-x)", "a+b": "a+b", "a%2Bb%3Bc": "a+b;c", "My%20Pad": "My Pad",
 		"y%2": "y%2", "50%": "50%", "%zz": "%zz",
 	} {
-		if got := linkTextUnescape(in); got != want {
+		if got := LinkTextUnescape(in); got != want {
 			t.Errorf("%q read as %q, want %q", in, got, want)
 		}
 	}

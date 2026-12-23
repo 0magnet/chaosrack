@@ -571,7 +571,7 @@ func applyControl(key, val string) {
 			continue
 		}
 		if ctl.sel.Truthy() {
-			chosen := linkTextUnescape(val)
+			chosen := LinkTextUnescape(val)
 			ctl.sel.Set("value", chosen)
 			if chosen != val && ctl.sel.Get("selectedIndex").Int() < 0 {
 				ctl.sel.Set("value", val) // an old link's name was not escaped

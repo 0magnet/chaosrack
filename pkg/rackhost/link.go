@@ -39,47 +39,28 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	byKey, defaults := r.linkKeys()
 	if merge {
 		defaults = nil
-	}
-	for id, v := range defaults {
-		_ = r.linkSet(id, v) //nolint:errcheck // the catalog's own value
-	}
-	if !merge {
-		// The rings go back to following the model, and what no control holds
-		// to where the rack opens.
-		r.mu.Lock()
-		r.outline.Forget()
-		r.analyzers.colors.Forget()
-		r.analyzers.lastFlow = "lorenz"
-		clear(r.mod.routes)
-		r.sound.mu.Lock()
-		r.sound.wob.SetBypass(false)
-		r.sound.mu.Unlock()
-		r.mu.Unlock()
+	} else {
+		r.linkForget(defaults)
 	}
 
+	var custom customLink
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
-		r.openingLink(link)
-		err := r.ModelSelect(model)
-		r.mu.Lock()
-		r.opening.linked = false
-		r.mu.Unlock()
-		if err != nil {
-			return nil, nil, nil, fmt.Errorf("the model: %w", err)
+		if err := r.linkModelSet(link, model); err != nil {
+			return nil, nil, nil, err
 		}
 		applied = append(applied, "model="+model)
-		r.mu.Lock()
-		r.followMode(r.model())
-		r.openingPose(r.model())
-		r.flatTurning = ""
-		r.mu.Unlock()
 	}
 	for _, p := range parts {
 		if p == "" {
 			continue
 		}
 		k, v, _ := strings.Cut(p, "=")
+		if custom.read(k, v) {
+			applied = append(applied, p)
+			continue
+		}
 		if uv, uerr := url.QueryUnescape(v); uerr == nil {
 			v = uv
 		}
@@ -164,6 +145,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			applied = append(applied, p)
 		}
 	}
+	r.linkCustomSet(custom)
 	if attractor.LinkPoseStill(link) {
 		delete(defaults, "auto-rotate")
 		if serr := r.Set("auto-rotate", "0"); serr != nil {
@@ -344,4 +326,37 @@ func (r *Rack) linkEffectSet(on bool) {
 	r.mu.Lock()
 	r.showModelSwitches(r.model())
 	r.mu.Unlock()
+}
+
+// linkForget puts the controls back at their defaults, what no control holds
+// where the rack opens, and the rings back to following the model.
+func (r *Rack) linkForget(defaults map[string]string) {
+	for id, v := range defaults {
+		_ = r.linkSet(id, v) //nolint:errcheck // the catalog's own value
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.outline.Forget()
+	r.analyzers.colors.Forget()
+	r.analyzers.lastFlow = "lorenz"
+	clear(r.mod.routes)
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	r.sound.wob.SetBypass(false)
+}
+
+// linkModelSet selects the model a link names, posed as the link opens it.
+func (r *Rack) linkModelSet(link, model string) error {
+	r.openingLink(link)
+	err := r.ModelSelect(model)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.opening.linked = false
+	if err != nil {
+		return fmt.Errorf("the model: %w", err)
+	}
+	r.followMode(r.model())
+	r.openingPose(r.model())
+	r.flatTurning = ""
+	return nil
 }

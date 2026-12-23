@@ -77,6 +77,7 @@ func (r *Rack) customSwitches() []modelSwitch {
 			i, s, w := c.Flavor()
 			set(&i, &s, &w)
 			r.params.Use(func() { c.SetFlavor(i, s, w) })
+			r.customControls() // a surface has a size
 			r.refigure.Store(true)
 		}
 	}
