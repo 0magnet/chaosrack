@@ -78,6 +78,9 @@ func newBandpass(hz, q float64) biquad {
 	return biquad{b0: alpha / a0, b2: -alpha / a0, a1: -2 * cw / a0, a2: (1 - alpha) / a0}
 }
 
+// tuneAs tunes h as o is, whatever either holds.
+func (h *biquad) tuneAs(o *biquad) { h.b0, h.b1, h.b2, h.a1, h.a2 = o.b0, o.b1, o.b2, o.a1, o.a2 }
+
 func (h *biquad) next(x float64) float64 {
 	y := h.b0*x + h.b1*h.x1 + h.b2*h.x2 - h.a1*h.y1 - h.a2*h.y2
 	h.x2, h.x1, h.y2, h.y1 = h.x1, x, h.y1, y

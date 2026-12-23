@@ -141,3 +141,16 @@ func (s *scene) persistFrame(frame *sceneframe.Frame, key string, pl persistLook
 	u.Now, u.Life, u.Gain = t, float32(pl.life), linedraw.PersistGain
 	mp.Push, mp.Mode, mp.Uniforms = slices.Clone(push), mode, u
 }
+
+// persistSet is what turning id to v does to the kept trail and its exports.
+func (r *Rack) persistSet(id, v string) {
+	switch id {
+	case "persist-model", "persist-trail":
+		r.persistModeSync(id, v)
+	case "persist-export":
+		if v != "0" {
+			r.persistExportPress(v)
+			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
+		}
+	}
+}

@@ -252,6 +252,9 @@ func (o *Offline) Frame(w, h int, l, r []float32) (img *rackpic.Image, spkL, spk
 	s.capt.feed(l, r, n)
 	o.spk[0], o.spk[1] = grown(o.spk[0], n), grown(o.spk[1], n)
 	o.frame++
+	o.r.mu.Lock()
+	o.r.outlineLook() // before the notes, which are made before the scene
+	o.r.mu.Unlock()
 	o.now = o.epoch.Add(time.Duration(int64(o.frame) * int64(time.Second) / int64(o.fps)))
 	// The speakers' samples, and with them the rack's signal, made up to
 	// the frame's end, as the speaker asks for them while it plays.

@@ -44,6 +44,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		// The rings go back to following the model, and what no control holds
 		// to where the rack opens.
 		r.mu.Lock()
+		r.outline.Forget()
 		r.analyzers.colors.Forget()
 		r.analyzers.lastFlow = "lorenz"
 		r.sound.mu.Lock()
@@ -51,6 +52,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		r.sound.mu.Unlock()
 		r.mu.Unlock()
 	}
+
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]

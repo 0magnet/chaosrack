@@ -104,7 +104,7 @@ func (r *Rack) synthPresetRecall(name string) (more [][2]string) {
 	vals := keysynth.UserPresetValues(p.State)
 	for i := range r.ctls {
 		c := &r.ctls[i]
-		if !keysynth.UserPresetHolds(c.ID) || c.IsText {
+		if !keysynth.UserPresetHolds(c.ID) || c.ID == synthPresetField {
 			continue
 		}
 		v, ok := vals[c.ID]

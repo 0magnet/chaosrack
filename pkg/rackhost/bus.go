@@ -293,20 +293,12 @@ func (s *sound) busLook() {
 	s.render(s.idle[0][:n], s.idle[1][:n])
 }
 
-// audioFigure is audio model key drawn from the newest of the rack's signal
-// at the panel's knobs, as the page draws its newest window, the frame it is
-// drawn in, and the lines it is read against: the page's camera fit for an
-// embedding, and full scale for the XY. Called with r.mu held.
-func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]float64) {
-	if key == "stereo" {
-		return r.stereoFigure()
-	}
-	o := attractor.AudioOptions{SampleRate: sampleRate}
-	o.WindowMS = float32(r.number(key + "-win"))
+// audioOptions are audio model key's knobs. Called with r.mu held.
+func (r *Rack) audioOptions(key string) attractor.AudioOptions {
+	o := attractor.AudioOptions{SampleRate: sampleRate, WindowMS: float32(r.number(key + "-win"))}
 	switch key {
 	case "takens", "polar":
 		if key == "takens" {
-			r.measureTau()
 			o.Dim = float32(r.number("takens-dim"))
 			o.Axes = float32(r.number("takens-axes"))
 			o.Angle = r.turning.Step(float32(r.number("takens-turn")), float64(r.sound.now().UnixNano())/1e6)
@@ -322,6 +314,21 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 		o.Smooth = float32(r.number("xy-smooth"))
 		o.MidSide = r.number("xy-basis") > 0.5
 	}
+	return o
+}
+
+// audioFigure is audio model key drawn from the newest of the rack's signal
+// at the panel's knobs, as the page draws its newest window, the frame it is
+// drawn in, and the lines it is read against: the page's camera fit for an
+// embedding, and full scale for the XY. Called with r.mu held.
+func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]float64) {
+	if key == "stereo" {
+		return r.stereoFigure()
+	}
+	if key == "takens" {
+		r.measureTau()
+	}
+	o := r.audioOptions(key)
 	l, rt := r.sound.window(attractor.AudioWindow(key, o))
 	r.trailAudio(key, l, rt)
 	if key == "xy" {

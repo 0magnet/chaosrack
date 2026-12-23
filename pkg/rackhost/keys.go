@@ -5,8 +5,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/outline"
 )
 
 // The Keys: the synthesizer the keyboard plays, as the page builds each note
@@ -99,7 +101,9 @@ type waveOsc struct {
 	on  bool
 	hz  float64
 	env adEnv
-	ph  float64 // where it is in its wave, or in the noise's buffer
+	ph  float64 // where it is in its wave, in the noise's buffer, or how often it has gone round
+	// read is its place in the outline (keyoutline.go).
+	read outline.Reader
 }
 
 // keyVoice is one sounding note.
@@ -120,6 +124,12 @@ type keyVoice struct {
 	waves [2]waveOsc
 	shape string
 	plain int // a plain shape's wave, audiosrc's numbering
+
+	// lines is the outline its waves draw, nil for the shapes that are mono,
+	// and side what it then has beside its middle, through a filter alike.
+	lines  *outline.Sound
+	side   float64
+	lpSide biquad
 
 	// bend, sweep and dip are what the LFO does to the note's pitch, its
 	// cutoff and its level (lfoMove), each a factor and 1 at rest.
@@ -206,6 +216,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 		v.parts = append(v.parts, partial{c: 1, cw: math.Cos(w), sw: math.Sin(w), w: w,
 			env: newEnv(pt.Amp, p.Atk, p.Sus, pt.Tau)})
 	}
+	v.lpSide = v.lp
 	if p.FM > 0 {
 		v.fm = true
 		v.fmEnv = newEnv(p.FM*0.9, p.Atk, p.Sus, tau)
@@ -238,8 +249,10 @@ func (v *keyVoice) release() {
 	}
 }
 
-// next is the voice's next sample, and false once it has stopped.
-func (v *keyVoice) next() (float64, bool) {
+// next is the voice's next sample, sample j of the buffer being made, and
+// false once it has stopped.
+func (v *keyVoice) next(j int) (float64, bool) {
+	v.side = 0
 	if v.wait > 0 {
 		v.wait--
 		return 0, true
@@ -280,8 +293,14 @@ func (v *keyVoice) next() (float64, bool) {
 		v.carPh = frac(v.carPh + f*v.bend/sampleRate)
 		v.modPh = frac(v.modPh + v.hz*v.rato*v.bend/sampleRate)
 	}
+	side := 0.0
 	for i := range v.waves {
-		if v.waves[i].on {
+		switch {
+		case !v.waves[i].on:
+		case v.lines != nil:
+			m, s := v.linesNext(&v.waves[i], n, j)
+			x, side = x+m, side+s
+		default:
 			x += v.waveNext(&v.waves[i], n)
 		}
 	}
@@ -299,6 +318,10 @@ func (v *keyVoice) next() (float64, bool) {
 	if n%cutEvery == 0 && n > 0 {
 		v.cutD *= v.cutK
 		v.lp.lowpass(min((v.cutTo+v.cutD)*v.sweep, sampleRate*0.499), v.reso)
+		v.lpSide.tuneAs(&v.lp)
+	}
+	if v.lines != nil {
+		v.side = v.gain * v.vel * v.dip * v.lpSide.next(side)
 	}
 	return v.gain * v.vel * v.dip * v.lp.next(x), true
 }
@@ -429,6 +452,8 @@ type keyBank struct {
 
 	spread keySpread
 	stereo keyStereo
+	// lines is the outline that the outline shape plays, as it turns.
+	lines *outline.Sound
 }
 
 // strike is voiceStrike with the note tuned to the chord held, and the chord
@@ -461,7 +486,11 @@ func (k *keyBank) strikeFrom(midi, at int, vel float64, dur, chord int) *keyVoic
 // note that sounds it.
 func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 	if old := k.ringing(midi, at); old != nil {
-		switch k.p.RestrikeMode() {
+		mode := k.p.RestrikeMode()
+		if old.lines != nil && k.p.Shape != keysynth.ShapeOutline {
+			mode = keysynth.RestrikeCut // its outline may be gone, and it silent
+		}
+		switch mode {
 		case keysynth.RestrikePiano:
 			old.strikes = append(old.strikes, keyStrike{at: at, dur: dur, vel: vel})
 			for i, v := range k.voices {
@@ -481,6 +510,9 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 		}
 	}
 	v := startKey(&k.p, midi, at-k.clock)
+	if v.shape == keysynth.ShapeOutline {
+		v.lines = k.lines
+	}
 	v.begin, v.vel = at, vel
 	v.tuning = keysynth.TuningCourseOf(midi, k.seconds(at))
 	if dur >= 0 {
@@ -511,7 +543,7 @@ func (k *keyBank) ringing(midi, at int) *keyVoice {
 }
 
 func newKeyBank() keyBank {
-	return keyBank{held: map[int]*keyVoice{}, room: keysynth.NewRoomSound(sampleRate), stereo: newKeyStereo(),
+	return keyBank{held: map[int]*keyVoice{}, room: keysynth.NewRoomSound(sampleRate), stereo: newKeyStereo(), lines: outline.NewSound(sampleRate),
 		arp: keyArp{held: map[int]bool{}, next: -1, bpm: 120}}
 }
 
@@ -618,6 +650,11 @@ func (k *keyBank) render(out []float32, n int) {
 		}
 	}
 	fanned := k.fanRun(n)
+	sided := k.linesRun(n)
+	if sided && !fanned {
+		k.stereo.side = grown(k.stereo.side, n)
+		clear(k.stereo.side)
+	}
 	live := k.voices[:0]
 	for _, v := range k.voices {
 		on := true
@@ -627,16 +664,28 @@ func (k *keyBank) render(out []float32, n int) {
 				v.cents = v.tuning.Cents(k.seconds(k.clock + j))
 				v.lfoMove(k.p.LFO, k.lfoXs[j/cutEvery])
 			}
-			x, on = v.next()
+			if j%cutEvery == 0 && v.lines != nil {
+				v.linesAim()
+			}
+			x, on = v.next(j)
 			if fanned {
 				if j%cutEvery == 0 {
 					v.fan.next(k.clock+j, k.stereo.angle[j/cutEvery], min(cutEvery, n-j))
 				}
 				m, s := v.fan.gains()
-				out[j] += float32(g * x * m)
-				k.stereo.side[j] += float32(g * x * s)
+				if v.lines == nil {
+					// As it was before there was a side, to the last bit.
+					out[j] += float32(g * x * m)
+					k.stereo.side[j] += float32(g * x * s)
+				} else {
+					out[j] += float32(g * (x*m - v.side*s))
+					k.stereo.side[j] += float32(g * (x*s + v.side*m))
+				}
 			} else {
 				out[j] += float32(g * x)
+				if v.lines != nil {
+					k.stereo.side[j] += float32(g * v.side)
+				}
 			}
 			if k.spread.on {
 				v.share.next(k.clock + j)
@@ -655,7 +704,7 @@ func (k *keyBank) render(out []float32, n int) {
 	clear(k.voices[len(live):])
 	k.voices = live
 	k.room.Add(k.p.Room, out[:n])
-	k.stereo.run(&k.p, out[:n], fanned)
+	k.stereo.run(&k.p, out[:n], fanned || sided)
 	k.clock += n
 }
 
@@ -680,8 +729,10 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 	switch id {
 	case "keys-lvl":
 		k.lvl = r.number(id) / 100
-	case "syn-shape":
+	case attractor.OutlineShapeID:
 		k.setShape(r.value(id))
+	case attractor.OutlineFrozenID, attractor.OutlineFreezeID:
+		// The outline is looked at apart (keyoutline.go).
 	case "syn-rstk":
 		k.p.Restrike = r.value(id)
 	case "syn-arp", "syn-arpr", "syn-arpo":

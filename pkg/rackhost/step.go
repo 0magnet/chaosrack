@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -159,6 +160,8 @@ func defaultOf(c *racktui.Control) string {
 			return "1"
 		}
 		return "0"
+	case c.ID == attractor.OutlineFrozenID:
+		return "" // nothing frozen
 	case c.IsText || !(c.Max > c.Min):
 		return c.Value
 	}

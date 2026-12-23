@@ -73,6 +73,7 @@ type sound struct {
 	// machine's capture of its own sound does (Offline.CaptureSpeakersSet).
 	speakersHeard bool
 	err           error // why the speaker could not play
+	outlineErr    error // why the Keys have no outline to play, or FREEZE took none
 	mat           matrix
 	// wob is the FVF wobbulator, and listen whether its Listen switch plays
 	// the capture through it into the FX column (modelsw.go).
@@ -383,8 +384,8 @@ func (r *Rack) SetSpeaker(sp Speaker) {
 	s.tell()
 }
 
-// SoundErr is why the rack cannot be heard, when it cannot, or why its
-// camera or microphone went back off.
+// SoundErr is why the rack cannot be heard, when it cannot, why its camera or
+// microphone went back off, or why there is no outline to play.
 func (r *Rack) SoundErr() error {
 	s := r.sound
 	s.mu.Lock()
@@ -394,6 +395,9 @@ func (r *Rack) SoundErr() error {
 	}
 	if s.err == nil && s.mic.err != nil {
 		return s.mic.err
+	}
+	if s.err == nil && s.outlineErr != nil {
+		return fmt.Errorf("the outline: %w", s.outlineErr)
 	}
 	if s.err == nil && s.capt.err != nil {
 		return fmt.Errorf("the capture: %w", s.capt.err)

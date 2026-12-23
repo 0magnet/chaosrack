@@ -113,6 +113,10 @@ type Rack struct {
 	stereo stereoView
 	// turning is how far the Takens Embedding's TURN has turned it.
 	turning takens.Turning
+	// outline is which closed curve the Keys go round (keyoutline.go), and
+	// outlineQuiet is set while FREEZE is turned to show it.
+	outline      attractor.OutlineSource
+	outlineQuiet bool
 	// grid is the Grid's cells (grid.go), and cellOver the values the cell
 	// being drawn has in place of the knobs'.
 	grid     gridView
@@ -430,6 +434,16 @@ func turningAxes(auto, flat, flatTurning bool, rate [3]float64) (turns bool, axe
 	return turns, [3]bool{rate[0] != 0, rate[1] != 0 || turns, rate[2] != 0}
 }
 
+// lookSet paints what the panel's look id is of.
+func (r *Rack) lookSet(id string) {
+	if id == "knob-style" {
+		r.lookKnobs()
+		return
+	}
+	r.colorLEDs()
+	r.paintRings()
+}
+
 // set is Set with r.mu held.
 func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
@@ -457,6 +471,9 @@ func (r *Rack) set(id, value string) error {
 	if v == c.Value {
 		return nil
 	}
+	if id == attractor.OutlineFreezeID && !r.outlineQuiet {
+		return r.outlineFreeze() // which turns the switch if it froze anything
+	}
 	c.Value = v
 	r.mirrorIntegrator(id, v)
 	r.flatTurningNote(id, v)
@@ -471,21 +488,10 @@ func (r *Rack) set(id, value string) error {
 	if c.Module == modelModule && !figureFree(id) {
 		r.refigure.Store(true)
 	}
-	if id == "led-color" {
-		r.colorLEDs()
-		r.paintRings()
-	}
-	if id == "knob-style" {
-		r.lookKnobs()
-	}
+	r.persistSet(id, v)
 	switch id {
-	case "persist-model", "persist-trail":
-		r.persistModeSync(id, v)
-	case "persist-export":
-		if v != "0" {
-			r.persistExportPress(v)
-			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
-		}
+	case "led-color", "knob-style":
+		r.lookSet(id)
 	case "view-n":
 		r.gridCells()
 		r.placeSweptMarks()
@@ -495,6 +501,10 @@ func (r *Rack) set(id, value string) error {
 		if v != "0" {
 			r.gridBack()
 			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
+		}
+	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
+		if err := r.outlineSet(id); err != nil {
+			return err
 		}
 	case "grid-page":
 		r.grid.pagedAs = "" // a page of whatever is swept now
@@ -1203,6 +1213,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	angle := s.angle
 	r.mu.Lock()
 	r.showAngles(angle)
+	r.outlineLook()
 	r.mu.Unlock()
 
 	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
