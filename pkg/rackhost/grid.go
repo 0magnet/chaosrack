@@ -152,7 +152,7 @@ func (r *Rack) gridNow(w, h int) gridSet {
 	if !g.overlay {
 		g.shown = g.sweep.Shown(g.n)
 	}
-	g.cols, _ = attractor.GridShapeFor(g.shown, h > w)
+	g.cols, _ = g.sweep.Shape(g.shown, w, h)
 	return g
 }
 
@@ -774,7 +774,7 @@ func gridCells(g gridSet, w, h int) []image.Rectangle {
 		}
 		return cells
 	}
-	cols, rows := attractor.GridShapeFor(g.shown, h > w)
+	cols, rows := g.sweep.Shape(g.shown, w, h)
 	gap := gridGap(w)
 	xs, okX := attractor.GridEdges(w, cols, gap)
 	ys, okY := attractor.GridEdges(h, rows, gap)

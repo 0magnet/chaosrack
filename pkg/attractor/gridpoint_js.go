@@ -59,7 +59,7 @@ func (vi *viewGrid) shown() int {
 
 func (vi *viewGrid) shapeOf(n int) (cols, rows int) {
 	st := stageRect(max(gpu.width, 1), max(gpu.height, 1))
-	return GridShapeFor(n, st[3] > st[2])
+	return vi.sweepNow().Shape(n, st[2], st[3])
 }
 
 // sweepNow is the sweep as the shared arithmetic takes it.

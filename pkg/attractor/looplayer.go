@@ -71,6 +71,23 @@ func (s GridSweep) LoopLayer(i, n, cols int) (layer int, ok bool) {
 	return 0, false
 }
 
+// Shape is the columns and rows of n cells on a stage w by h. The layers of a
+// loop, four at most, stand in one line where that leaves each much more room:
+// over a panel that takes the lower part of the window, for one.
+func (s GridSweep) Shape(n, w, h int) (cols, rows int) {
+	cols, rows = GridShapeFor(n, h > w)
+	if s.Across != SweepLoop || s.Down != SweepNone {
+		return cols, rows
+	}
+	room := func(c, r int) float64 { return min(float64(w)/float64(c), float64(h)/float64(r)) }
+	for _, to := range [][2]int{{n, 1}, {1, n}} {
+		if room(to[0], to[1]) > 1.25*room(cols, rows) {
+			cols, rows = to[0], to[1]
+		}
+	}
+	return cols, rows
+}
+
 // Tint is the colors cell i of n is drawn in, or nil for the panel's
 // coloring: a layer's own, or while overlay has the cells over one another,
 // one for each after the first. A sweep of the coloring keeps its colors.

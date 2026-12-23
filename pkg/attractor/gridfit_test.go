@@ -81,6 +81,12 @@ func TestLoopSweepFillsTheStage(t *testing.T) {
 			t.Errorf("%v: cell %d is not empty", loops, n)
 		}
 	}
+	four := GridSweep{Model: "takens", Across: SweepLoop, Hi: 1, Loops: []int{0, 1, 2, 3}}
+	for _, c := range [][4]int{{1920, 1080, 2, 2}, {1920, 360, 4, 1}, {390, 844, 2, 2}, {200, 900, 1, 4}} {
+		if cols, rows := four.Shape(4, c[0], c[1]); cols != c[2] || rows != c[3] {
+			t.Errorf("four cells on %d by %d stand %d by %d", c[0], c[1], cols, rows)
+		}
+	}
 	none := GridSweep{Model: "takens", Across: SweepLoop, Hi: 1}
 	if n := none.Shown(4); n != 1 {
 		t.Errorf("no layer: %d cells", n)
