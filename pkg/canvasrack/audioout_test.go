@@ -43,8 +43,8 @@ func TestAKeyComesOutOfAudioOut(t *testing.T) {
 	t.Fatal("no sound out while z is held")
 }
 
-// An audio model draws the Keys the rack plays while the page hands in no
-// audio, and only what it hands in once it does.
+// An audio model draws the Keys the rack plays while the page hands in no audio,
+// and while what it hands in is silence.
 func TestTheModelsHearTheKeys(t *testing.T) {
 	r, err := New(nil, nil)
 	if err != nil {
@@ -76,18 +76,18 @@ func TestTheModelsHearTheKeys(t *testing.T) {
 		}
 		return n > 50
 	}
-	until := func(want bool, what string) {
-		t.Helper()
-		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
-			if lit() == want {
-				return
-			}
-			if !want {
-				r.AudioIn(make([]float32, 960))
-			}
+	for end := time.Now().Add(5 * time.Second); !lit(); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("a held key draws nothing on the XY")
 		}
-		t.Error(what)
 	}
-	until(true, "a held key draws nothing on the XY")
-	until(false, "the XY draws the Keys over the silence the page hands in")
+	dark := 0
+	for end := time.Now().Add(1500 * time.Millisecond); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		r.AudioIn(make([]float32, 960))
+		if lit() {
+			dark = 0
+		} else if dark++; dark > 10 {
+			t.Fatal("the XY does not draw the Keys while the page hands in silence")
+		}
+	}
 }
