@@ -90,38 +90,44 @@ At 0 the other String knobs do nothing; every preset but piano and harpsichord p
 ### Partials
 
 <!-- key: syn-part -->
-Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest.
+Partials — how rich the string sounds: 1 is a pure, flute-like tone, 16 the fullest.
+It is how many of the string's overtones sound.
 Needs STR up. A high TILT makes the upper ones too quiet to tell.
 
 ### Tilt
 
 <!-- key: syn-tilt -->
-Tilt — how fast the partials fall away up the series: low is bright, high is mellow.
+Tilt — how mellow the string is: low is bright, high is soft and dull.
+It is how fast the partials fall away up the series.
 Needs STR up and PART above 1.
 
 ### Inharmonicity
 
 <!-- key: syn-inhm -->
-Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's.
+Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell.
+The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n².
 Needs STR up and several partials; it moves the high ones most.
 
 ### Strike point
 
 <!-- key: syn-strk -->
-Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned.
+Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow.
+As a fraction of the string: the partials with a node there are thinned.
 A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.
 Needs STR up and several partials.
 
 ### Unison
 
 <!-- key: syn-uni -->
-Unison — the detune between the two strings of each of the three lowest partials, in cents.
+Unison — makes the string shimmer slowly, as a piano's paired strings do; 0 is steady.
+The detune between the two strings of each of the three lowest partials, in cents.
 Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
 
 ### Damping
 
 <!-- key: syn-damp -->
-Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.
+Damping — how quickly the string loses its brightness as it rings.
+It is how much faster each higher partial dies than the one below it.
 Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 
 ### Chorus
@@ -205,31 +211,36 @@ It needs no WAVE to sound, but the two together are what beats and thickens.
 ### Second wave detune
 
 <!-- key: syn-det2 -->
-Second wave detune — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth.
+Second wave detune — how far the second wave is from the key you press: a little makes the sound thick, 1200 is an octave up.
+In cents: 700 is a fifth.
 Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
 
 ### FM level
 
 <!-- key: syn-fm -->
-FM level — how much of the FM voice is in the sound.
+FM level — how much of the metallic, bell-like FM sound there is.
+FM is one wave shaking the pitch of another very fast.
 At 0 RATO, INDX and IDEC do nothing.
 
 ### Ratio
 
 <!-- key: syn-rato -->
-Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like.
+Ratio — the character of the FM sound: whole numbers are musical, halves ring like a bell. It needs FM above 0.
+The modulator's frequency over the note's.
 Needs FM and INDX up.
 
 ### Index
 
 <!-- key: syn-indx -->
-Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher.
+Index — how bright and harsh the FM sound starts: 0 is a plain, soft tone. It needs FM above 0.
+It is how deep the modulation starts.
 Needs FM up. It fades over IDEC, so listen at the start of the note.
 
 ### Index decay
 
 <!-- key: syn-idec -->
-Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark.
+Index decay — how long the FM sound keeps its bite, in seconds: short is a click on a pure tone. It needs FM above 0.
+It is how fast the modulation fades.
 Needs FM and INDX up.
 
 ### Fan
@@ -254,13 +265,14 @@ At 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up
 ### Noise tone
 
 <!-- key: syn-tone -->
-Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click.
+Noise tone — how high the puff of noise is: low is a felt thump, high a click. It needs NOISE above 0.
+Where the burst is centered, in multiples of the note.
 Needs NSE up, and is easiest to tell with a long NDEC.
 
 ### Noise decay
 
 <!-- key: syn-ndec -->
-Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top.
+Noise decay — how long the puff of noise lasts, in seconds: a tick at the bottom, a breath at the top. It needs NOISE above 0.
 Needs NSE up.
 
 ## Filter · Tune
@@ -274,25 +286,29 @@ TUNE and the SCAL and ROOT rings are not the filter's: they tune every note to e
 ### Bright
 
 <!-- key: syn-brgt -->
-Bright — where the filter opens at the strike, in multiples of the note.
+Bright — how bright the note is when it starts: high is sharp, low is muffled from the first.
+Where the filter opens at the strike, in multiples of the note.
 With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
 
 ### Dark
 
 <!-- key: syn-dark -->
-Dark — where the filter settles, in multiples of the note: low is muffled.
+Dark — how muffled the note becomes as it rings: low is dull, high stays bright.
+Where the filter settles, in multiples of the note.
 The same as BRGT is no sweep at all, and FDEC then does nothing.
 
 ### Filter decay
 
 <!-- key: syn-fdec -->
-Filter decay — how long the filter takes from BRGT to DARK, in seconds.
+Filter decay — how long the note takes to go from bright to dark, in seconds.
+From BRGT to DARK.
 Does nothing while the two are the same, as they are on every preset but harpsichord.
 
 ### Resonance
 
 <!-- key: syn-reso -->
-Resonance — the filter's peak at its cutoff: a whistle that follows the sweep.
+Resonance — adds a whistle that slides down as the note darkens.
+It is the filter's peak at its cutoff.
 Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
 
 ## Amp
@@ -310,13 +326,15 @@ A long one hides the Noise burst and FM's bark, which are over before it is up.
 ### Decay
 
 <!-- key: syn-dec -->
-Decay — the time constant of the fall towards SUS, in seconds, at C3.
+Decay — how long the note takes to die down to SUS, in seconds.
+It is the time constant of the fall, at C3.
 At SUS 1 there is no fall and it does nothing.
 
 ### Key tracking
 
 <!-- key: syn-ktrk -->
-Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere.
+Key tracking — how much sooner high notes die away than low ones: 1 is like a piano, 0 the same everywhere.
+1 halves DEC every eighteen semitones up from C3.
 Compare a low key and a high one. Does nothing at SUS 1.
 
 ### Sustain
@@ -334,7 +352,8 @@ Raise it to let notes run into each other. With SUS and DEC low the note may be 
 ### Phase
 
 <!-- key: syn-phas -->
-Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental.
+Phase — how a key struck again joins the note still ringing: it can add to it or partly cancel it. It needs RSTK on stack.
+Where it starts against that note, in degrees of its fundamental.
 Works only with RSTK on stack, and on a note that still rings.
 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
 
@@ -347,14 +366,15 @@ It works on the Keys, the arpeggiator, the Player and the Matrix, but not on the
 ### Tune
 
 <!-- key: syn-tune -->
-Tune — how far the notes are moved to the exact ratios SCAL has: 0 is equal temperament, 1 the ratios themselves.
+Tune — makes chords purer: 0 is the usual tuning, 1 the exact ratios SCAL has, with no beating.
+0 is equal temperament.
 You need two notes or more to hear or see it. Notes already held follow the knob.
 Presets leave it as it is, except one you saved, which keeps it.
 
 ### Scale
 
 <!-- key: syn-scal -->
-Scale — the outer ring: which ratios TUNE moves the notes to. Does nothing while TUNE is 0.
+Scale — the outer ring: which pure tuning TUNE moves the notes to. Does nothing while TUNE is 0.
 ROOT is the knob inside it, with its setting on the display.
 
 - <!-- key: syn-scal=5lim --> 5-limit — the simplest thirds and fifths, 5:4 and 3:2: a major chord is 4:5:6

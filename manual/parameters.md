@@ -8,7 +8,8 @@ Parameters — the current model's tunable constants (each with knob, LED value,
 ### depth
 
 <!-- key: p.bif-depth -->
-depth — how much of the swept parameter's range the audio moves the cursor across, centered on wherever that parameter's own knob is set.
+depth — how far the sound pushes the cursor along the diagram. At 0 it stays put.
+It is a share of the swept parameter's range, centered on wherever that parameter's own knob is set.
 At 1 the envelope covers the whole axis, which mostly reads as a level meter lying on its side;
 a third is enough to cross a bifurcation without every drum hit crossing all of them.
 At 0 the cursor stays on the knob.
@@ -17,13 +18,14 @@ It changes nothing unless DRIVE is on audio.
 ### latitude lines
 
 <!-- key: p.globe-lat -->
-latitude lines — how many parallels circle the globe, or, wound as a spiral, how many times the one spiral winds round on its way from pole to pole.
+latitude lines — how many rings circle the globe, from pole to pole.
+Wound as a spiral, it is how many times the one line winds round on its way down.
 The buttons beside it choose which: + a spiral one way round, 0 separate rings, − a spiral the other way.
 
 ### longitude lines
 
 <!-- key: p.globe-lon -->
-longitude lines — how many meridians run from pole to pole.
+longitude lines — how many lines run from the top of the globe to the bottom.
 
 ### parallels
 
@@ -39,44 +41,49 @@ direction — which way the spiral of parallels winds, + or − on LAT. The ring
 ### twist
 
 <!-- key: p.globe-twist -->
-twist — turns each meridian as it descends, so the lines of longitude become helices.
+twist — winds the lines that run from pole to pole round the globe, like the stripes of a candy cane.
 Zero is the ordinary globe; the sign is which way they lean.
 
 ### dimensions
 
 <!-- key: p.globe-dim -->
-dimensions — 3 is the globe, 2 the circle: the sphere one dimension down, its graticule the plane's polar grid.
+dimensions — 3 draws the globe, 2 a flat circle.
+The circle is the sphere one dimension down, its graticule the plane's polar grid.
 The parallels become concentric circles, the meridians spokes (spirals when twisted), the spiral Archimedes', and the south pole opens out into the rim.
 
 ### major radius
 
 <!-- key: p.torus-R -->
-major radius — from the center of the hole to the middle of the tube.
+major radius — how wide the whole ring is.
+Measured from the center of the hole to the middle of the tube.
 
 ### minor radius
 
 <!-- key: p.torus-r -->
-minor radius — the thickness of the tube.
+minor radius — how thick the ring's tube is.
 
 ### rings
 
 <!-- key: p.torus-stacks -->
-rings — how many segments run around the torus's big circle.
+rings — how many slices the ring is drawn from: few give corners, many a smooth curve.
+They are counted round the torus's big circle.
 
 ### sides
 
 <!-- key: p.torus-slices -->
-sides — how many segments run around the tube.
+sides — how many sides the tube has: 3 is a wedge, many make it round.
 
 ### roll
 
 <!-- key: p.torus-roll -->
-roll — how fast the tube turns about its own core circle, signed; zero holds it still.
+roll — how fast the tube turns inside out along the ring, either way. 0 holds it still.
+It turns about its own core circle.
 
 ### dimensions
 
 <!-- key: p.torus-dim -->
-dimensions — 3 is the torus, 2 the annulus: the band a segment sweeps turning about a point, as the torus is the surface a circle sweeps turning about an axis.
+dimensions — 3 draws the ring, 2 a flat band.
+The band is what a segment sweeps turning about a point, as the torus is the surface a circle sweeps turning about an axis.
 Its rings and spokes are the torus's own grid, the rings polygons of as many sides as the torus has rings; roll flows them outward across the band.
 
 ### dimensions
@@ -87,128 +94,150 @@ dimensions — 3 is the cube within a cube, 2 the square within a square: their 
 ### a
 
 <!-- key: p.lissajou-a -->
-a — the X frequency. With a, b and c whole numbers the curve closes on itself, and their ratio is its shape.
+a — how many times the curve swings from side to side in one round. Whole numbers in A, B and C close it into a loop.
+It is the X frequency, and the ratio of the three is the curve's shape.
 
 ### b
 
 <!-- key: p.lissajou-b -->
-b — the Y frequency.
+b — how many times the curve swings up and down in one round.
+It is the Y frequency.
 
 ### c
 
 <!-- key: p.lissajou-c -->
-c — the Z frequency, which gives the figure its depth.
+c — how many times the curve swings toward you and away in one round, which gives it depth.
+It is the Z frequency.
 
 ### level A
 
 <!-- key: p.ga-la -->
-level A — how much of the master oscillator A reaches the vertical deflection.
+level A — how tall the figure is.
+How much of the master oscillator A reaches the vertical deflection.
 
 ### level B
 
 <!-- key: p.ga-lb -->
-level B — the depth of the B envelope that modulates the ±45° carrier on both axes; what gives the figure its apparent volume.
+level B — how fat the figure is: at 0 it is a thin line, and more swells it out.
+The depth of the B envelope that modulates the ±45° carrier on both axes.
 
 ### level D
 
 <!-- key: p.ga-ld -->
-level D — how much of oscillator D reaches the horizontal deflection.
+level D — how wide the figure is.
+How much of oscillator D reaches the horizontal deflection.
 
 ### harmonic B
 
 <!-- key: p.ga-hb -->
-harmonic B — B's frequency as a multiple of the master A. Whole numbers close the figure; between them a synced B changes timbre as a hard-synced oscillator does, and a free one rolls.
+harmonic B — how many bulges the figure has. Whole numbers hold it still.
+B's frequency as a multiple of the master A. Whole numbers close the figure; between them a synced B changes timbre as a hard-synced oscillator does, and a free one rolls.
 The article's B pot covers 1 to 4, 60 to 240 Hz.
 
 ### harmonic C
 
 <!-- key: p.ga-hc -->
-harmonic C — the carrier's multiple of A. Higher hatches the wireframe more densely. The article's C pot covers 5 to 50, 300 to 3000 Hz.
+harmonic C — how closely the figure is wound: higher packs the coils tighter.
+The carrier's multiple of A. The article's C pot covers 5 to 50, 300 to 3000 Hz.
 
 ### harmonic D
 
 <!-- key: p.ga-hd -->
-harmonic D — D's multiple of A. At 1 it sets the base rectangle against A. The article's D pot covers 0.5 to 5, 30 to 300 Hz.
+harmonic D — the path the coils follow: 1 is a simple shape, higher folds it over.
+D's multiple of A. At 1 it sets the base rectangle against A. The article's D pot covers 0.5 to 5, 30 to 300 Hz.
 
 ### waveform A
 
 <!-- key: p.ga-wa -->
-waveform A — triangle, or square, which breaks the figure into its hard-edged families, or something in A's place: a generator (gen1 to gen4), the rack's signal (rack L, rack R, or both as rack) or a Mixer send (mod A, mod B).
+waveform A — the shape of the signal that moves the figure up and down: triangle is smooth, square breaks it into hard edges.
+In A's place it can also take a generator (gen1 to gen4), the rack's signal (rack L, rack R, or both as rack) or a Mixer send (mod A, mod B).
 The article's "connect it in place of one of the oscillators". A generator here sets the master frequency the others are multiples of; an audio source is drawn from its newest period, triggered at a rising zero crossing and scaled to its recent peak.
 With B, C and D, the article's four switches: sixteen families.
 
 ### waveform B
 
 <!-- key: p.ga-wb -->
-waveform B — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A.
+waveform B — the shape of the bulges: triangle is smooth, square breaks them up.
+A generator, the rack's signal or a Mixer send can take its place, as for waveform A.
 
 ### waveform C
 
 <!-- key: p.ga-wc -->
-waveform C — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A. SPLIT applies to whichever it is.
+waveform C — the shape of the coils: triangle is smooth, square breaks them up.
+A generator, the rack's signal or a Mixer send can take its place, as for waveform A. SPLIT applies to whichever it is.
 
 ### waveform D
 
 <!-- key: p.ga-wd -->
-waveform D — triangle, or square, which breaks the figure up, or a generator, the rack's signal or a Mixer send in its place, as waveform A.
+waveform D — the shape of the signal that moves the figure from side to side: triangle is smooth, square breaks it up.
+A generator, the rack's signal or a Mixer send can take its place, as for waveform A.
 
 ### sync B
 
 <!-- key: p.ga-yb -->
-sync B — synced to A or running free. Synced, B is reset at the start of every A cycle, so the figure closes on itself and moves only by SLIP B; a generator off a whole harmonic changes timbre as a hard-synced oscillator does.
+sync B — locked, the bulges stay in place; free, they roll along the figure. You see it when HARMONIC B is not a whole number.
+Synced, B is reset at the start of every A cycle, so the figure closes on itself and moves only by SLIP B; a generator off a whole harmonic changes timbre as a hard-synced oscillator does.
 Free, B runs at its own frequency (HARMONIC B for the internal one) and the figure rolls, as unsynced builds of the circuit did. An audio source runs untriggered.
 
 ### sync C
 
 <!-- key: p.ga-yc -->
-sync C — sync or free for the carrier C, as sync B.
+sync C — locked, the coils stay in place; free, they run along the figure. You see it when HARMONIC C is not a whole number.
+It does to the carrier C what sync B does to B.
 
 ### sync D
 
 <!-- key: p.ga-yd -->
-sync D — sync or free for oscillator D, as sync B.
+sync D — locked, the figure's path stays closed; free, it tumbles. You see it when HARMONIC D is not a whole number.
+It does to oscillator D what sync B does to B.
 
 ### split
 
 <!-- key: p.ga-ps -->
-split — how the carrier C is split into its two phases: exactly ±45° at every frequency, or through the article's RC networks, C9-R24 leading 45° at 339 Hz and C10-R25 lagging 45° at 33.9 kHz.
+split — how round the coils are: exact keeps them round at any setting, and the circuit's own parts let them flatten as HARMONIC C changes.
+The carrier C is split into two phases, exactly ±45° at every frequency, or through the article's RC networks, C9-R24 leading 45° at 339 Hz and C10-R25 lagging 45° at 33.9 kHz.
 Through the networks the split, and with it the figure's depth, changes with C's frequency.
 
 ### slip B
 
 <!-- key: p.ga-slb -->
-slip B — how fast B slides against A, in hertz off lock, as the circuit's imperfect sync let it: the bulge B makes travels along the tube.
+slip B — makes the bulges travel slowly along the figure.
+How fast B slides against A, in hertz off lock, as the circuit's imperfect sync let it.
 0 holds it still. It adds to the slip a free-running B already has, and scales with SPEED.
 
 ### slip C
 
 <!-- key: p.ga-slc -->
-slip C — how fast the carrier C slides against A, in hertz off lock: the coils crawl along the tube like a barber pole.
+slip C — makes the coils crawl along the figure like a barber pole.
+How fast the carrier C slides against A, in hertz off lock.
 0 holds them still.
 
 ### slip D
 
 <!-- key: p.ga-sld -->
-slip D — how fast D slides against A, in hertz off lock: the base path rolls and tumbles, as a Lissajous figure does off a whole ratio.
+slip D — makes the whole figure slowly roll and tumble.
+How fast D slides against A, in hertz off lock, as a Lissajous figure rolls off a whole ratio.
 0 holds it still.
 
 ### harmonics
 
 <!-- key: p.stext-harm -->
-harmonics — how many Fourier harmonics of each glyph's beam path are kept.
+harmonics — how sharp the letters are: few melt them into loops, many draw them crisply.
+How many Fourier harmonics of each glyph's beam path are kept.
 Few and the letters melt into loops; many and they sharpen.
 
 ### system
 
 <!-- key: p.smorph-sys -->
-system — where in the Sprott A…S catalog the machine sits.
+system — which of nineteen chaotic figures is drawn, A to S. Between two, it is a blend of both.
+They are the Sprott A…S catalog.
 With the rate at zero a fraction is part way between two systems, a blend of their coefficients, which is seldom an attractor;
 while the rate steps the machine it plays whole systems only.
 
 ### rate
 
 <!-- key: p.smorph-rate -->
-rate — how fast the machine re-patches itself from one system to the next, in systems per minute; zero holds it where sys puts it.
+rate — how fast the figure changes into the next one, in figures a minute. 0 holds it where SYS puts it.
 
 ### gravity
 
@@ -218,17 +247,19 @@ gravity — how hard the ball is pulled down.
 ### bounce
 
 <!-- key: p.bounce-rest -->
-bounce — how much of its energy the ball keeps at each bounce.
+bounce — how high the ball comes back up: high keeps it going, low lets it die down.
+It is how much of its energy the ball keeps at each bounce.
 
 ### drift
 
 <!-- key: p.bounce-drift -->
-drift — the ball's horizontal speed.
+drift — how fast the ball moves sideways.
 
 ### height
 
 <!-- key: p.bounce-height -->
-height — where the next Drop releases the ball from, in court units above the floor.
+height — how high the ball starts. Press DROP, under the monitor, to see it.
+In court units above the floor.
 
 ### speed
 
@@ -238,23 +269,23 @@ speed — how fast the ball travels.
 ### paddle
 
 <!-- key: p.pong-paddle -->
-paddle — the paddles' height.
+paddle — how tall the paddles are.
 
 ### skill
 
 <!-- key: p.pong-skill -->
-skill — how well the machine player tracks the ball.
+skill — how well the machine plays: low lets balls past, high seldom misses.
 
 ### left
 
 <!-- key: p.pong-pad-l -->
-left — the left paddle pot.
+left — moves the left paddle up and down. Turning it takes the paddle over from the machine.
 Turn it to take the paddle from the machine; while the machine or the keys drive it, it turns by itself to follow.
 
 ### right
 
 <!-- key: p.pong-pad-r -->
-right — the right paddle pot.
+right — moves the right paddle up and down. Turning it takes the paddle over from the machine.
 Turn it to take the paddle from the machine; while the machine or the keys drive it, it turns by itself to follow.
 
 ### sides
@@ -274,13 +305,15 @@ past that they tile the hyperbolic plane, drawn in Poincaré's disk.
 ### morph
 
 <!-- key: p.polyhedron-morph -->
-morph — cuts the solid's corners off, deeper and deeper: at 1 the cuts meet (the rectified solid, the cuboctahedron between the cube and the octahedron) and at 2 it is the dual. + and − step to the next named solid, 0 back to the solid.
+morph — cuts the solid's corners off, deeper and deeper, until it has become another solid.
+At 1 the cuts meet (the rectified solid, the cuboctahedron between the cube and the octahedron) and at 2 it is the dual. + and − step to the next named solid, 0 back to the solid.
 Acts on a solid, not a tiling.
 
 ### operator
 
 <!-- key: p.polyhedron-op -->
-operator — the Conway operator applied to the solid (dual, ambo, truncate, kis, expand, bevel).
+operator — remakes the solid by one rule: cut its corners, stretch its faces apart, or raise a point on each.
+They are Conway's operators: dual, ambo, truncate, kis, expand and bevel.
 Acts on a solid, not a tiling.
 
 ### kis
@@ -292,7 +325,8 @@ Acts on a solid, not a tiling.
 ### dimensions
 
 <!-- key: p.polyhedron-dim -->
-dimensions — 3 is the solid {p,q}, 2 the polygon {p}: drop the last number of the Schläfli symbol and what is left is the face, so the tetrahedron becomes the triangle and the cube the square.
+dimensions — 3 draws the solid, 2 one of its faces, flat.
+The solid is {p,q} and the polygon {p}: drop the last number of the Schläfli symbol and what is left is the face, so the tetrahedron becomes the triangle and the cube the square.
 morph and kis act on it as on a solid, one dimension down: morph cuts the corners through the 2p-gon to the turned polygon, and kis raises a point on every edge, a star: on the pentagon, kis −0.43 is the pentagram's outline, its inner corners at 0.382 of the outer, which is 1/φ².
 
 ### form
@@ -357,7 +391,7 @@ The golden rectangles become three at right angles, whose corners are the icosah
 ### form
 
 <!-- key: p.gyroid-form -->
-form — which surface.
+form — which of the endless curved surfaces is drawn.
 gyroid: Schoen's, with no straight line in it. schwarz-p: a room with a round door in each of its six walls. schwarz-d: tunnels along the diamond's bonds, four meeting at each joint.
 neovius: Schwarz P's doors with twelve more tunnels between them, out along the edges. i-wp: Schoen's, tunnels from each center to the eight corners round it. fischer-koch-s: a tighter weave, its tunnels meeting in threes. lidinoid: the gyroid's cousin, with finer necks.
 morph blends it into the next one, and the last into the gyroid.
@@ -371,42 +405,47 @@ It blends the two functions, so the holes join and part on the way. From schwarz
 ### level
 
 <!-- key: p.gyroid-level -->
-level — which level of the function is drawn: 0 is the surface that parts space into two equal labyrinths.
+level — swells one side of the surface and shrinks the other. At 0 both sides are equal.
+Which level of the function is drawn: 0 is the surface that parts space into two equal labyrinths.
 Turned up, one side swells and its channels widen as the other's thin, break into pieces and are gone by 1. Turned down, the other way round. With cut at a solid it is how much of the block is cheese.
 
 ### wall
 
 <!-- key: p.gyroid-wall -->
-wall — draws the surface as a sheet with two sides this far apart, instead of one surface with none.
+wall — how thick the surface is: 0 is one thin skin, more gives it two sides with a gap between.
 It is on level's scale, and is the sheet a 3D printer lays down. 0 is the bare surface. Past what level leaves it, one side is gone.
 
 ### cells
 
 <!-- key: p.gyroid-cells -->
-cells — how many periods of the surface cross the cube.
+cells — how many times the pattern repeats across the cube.
+One repeat is one period of the surface.
 More of them need more lines to read.
 
 ### lines
 
 <!-- key: p.gyroid-lines -->
-lines — how many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
+lines — how closely the surface is ruled: more lines show its shape better.
+How many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
 
 ### cut
 
 <!-- key: p.gyroid-cut -->
-cut — what bounds the surface, which itself runs on forever.
+cut — what shape the endless surface is cut to: a cube or a ball.
+It bounds the surface, which itself runs on forever.
 cube and ball leave it open at the edge, a sheet. solid block and solid ball close it there, so that it is the outside of a solid: the labyrinth level fills, or the wall when wall is up.
 
 ### form
 
 <!-- key: p.algebraic-form -->
-form — which surface.
+form — which of the famous curved surfaces is drawn.
 tanglecube: a cube of eight lobes with a tunnel through each face. clebsch: the cubic with 27 real straight lines. cayley: the cubic with four nodes, points where it pinches to a cone. kummer: the quartic with sixteen. barth: the sextic with sixty-five.
 
 ### level
 
 <!-- key: p.algebraic-level -->
-level — a constant added to the polynomial: 0 is the surface as it is known.
+level — swells or shrinks the surface, so that its parts join up or come apart. 0 is the surface as it is known.
+A constant added to the polynomial.
 Turned up, every node of cayley, kummer and barth opens into a neck; turned down, the surface parts there. On tanglecube it closes the tunnels, or thins the bars between the lobes until they part.
 
 ### size
@@ -417,12 +456,13 @@ size — how much of the surface is in the frame: 1 is its usual view, more take
 ### lines
 
 <!-- key: p.algebraic-lines -->
-lines — how many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
+lines — how closely the surface is ruled: more lines show its shape better.
+How many planes cut the surface along each of the three axes. Each line drawn is where one of them meets it.
 
 ### cut
 
 <!-- key: p.algebraic-cut -->
-cut — what bounds the surface, for all of them but the tanglecube run on forever.
+cut — what shape the surface is cut to, for all of them but the tanglecube run on forever.
 cube and ball leave it open at the edge. solid block and solid ball close it there, so that it is the outside of a solid, the side where the polynomial is negative.
 
 ### Quad window
@@ -658,17 +698,20 @@ name — the counts and the step written under the picture, or no writing.
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
-source — which signal is wound on the spiral: the mix, either side alone, or the mid or side of the pair.
+source — which side of the sound is drawn: the mix, left, right, or what the two share or differ in.
+They are the mix, either side alone, or the mid or side of the pair.
 
 ### Pitch Spiral top
 
 <!-- key: p.pitchspiral-top -->
-top — the level, in dBFS, of a spike at its full length. Turn it down for a quiet source; RNGE counts down from here.
+top — how loud a note must be for a full spike, in dBFS. Turn it down for a quiet sound.
+RNGE counts down from here.
 
 ### Pitch Spiral range
 
 <!-- key: p.pitchspiral-range -->
-range — how many dB under TOP a spike has shrunk to nothing. Small shows only the notes played, large brings up their overtones and the room.
+range — how quiet a note may be and still show: small shows only the notes played, large their overtones and the room too.
+How many dB under TOP a spike has shrunk to nothing.
 
 ### Pitch Spiral averaging
 
@@ -688,48 +731,54 @@ rise — the height of a turn. At 0 the octaves lie on one circle, which shows t
 ### Takens dimension
 
 <!-- key: p.takens-dim -->
-dimension — how many delays the vector has: 3 is s(t), s(t−τ), s(t−2τ), and 4 and 5 go on back by another τ each. The drawing has three axes, so with more than 3 the rest are seen by AXES, which picks the three drawn, or by TURN, which rotates the others through them. On its own it changes nothing you can see.
+dimension — how much of the figure there is to turn: with 4 or 5, TURN and AXES have more to show. On its own it changes nothing you can see.
+How many delays the vector has: 3 is s(t), s(t−τ), s(t−2τ), and 4 and 5 go on back by another τ each. The drawing has three axes, so with more than 3 the rest are seen by AXES, which picks the three drawn, or by TURN, which rotates the others through them.
 MEAS, beside τ, says how many the signal needs.
 
 ### Takens axes
 
 <!-- key: p.takens-axes -->
-axes — which three delays are drawn, by how many τ back each is: 0 1 2 is the usual figure. Naming a delay past DIM raises the vector to hold it.
+axes — looks at the same sound from another side: each position draws another figure.
+Which three delays are drawn, by how many τ back each is: 0 1 2 is the usual figure. Naming a delay past DIM raises the vector to hold it.
 
 ### Takens turn
 
 <!-- key: p.takens-turn -->
-turn — how fast the delay vector rotates through the axes that are not drawn, in degrees a second. Crossings that are only the shadow of a figure needing 4 or 5 dimensions come apart as it goes. Does nothing while DIM is 3, there being no axis left over. At 0 the vector is back on AXES.
+turn — keeps the figure turning through the parts you do not see, in degrees a second. It needs DIM at 4 or 5, and does nothing at 3.
+It rotates the delay vector through the axes that are not drawn. Crossings that are only the shadow of a figure needing 4 or 5 dimensions come apart as it goes. At 0 the vector is back on AXES.
 
 ### modulus
 
 <!-- key: p.turtle-mod -->
-modulus — each term of the sequence is reduced modulo this before it turns the turtle; 0 walks the sequence unreduced.
+modulus — picks the figure: each number walks the path another way, and some close into a ring and some run off.
+Each term of the sequence is reduced modulo this before it turns the turtle; 0 walks the sequence unreduced.
 
 ### sequence
 
 <!-- key: p.turtle-seq -->
-sequence — which integer sequence drives the walk.
+sequence — which list of numbers says how the path turns.
 
 ### multiplier
 
 <!-- key: p.turtle-mul -->
-multiplier — multiplies the Fibonacci sequence by this.
+multiplier — multiplies the numbers that turn the path, for another figure.
+It multiplies the Fibonacci sequence.
 
 ### cap
 
 <!-- key: p.turtle-cap -->
-cap — how many terms are walked; 0 lets the modulus choose (one full period).
+cap — how many steps are drawn. 0 draws until the pattern repeats.
+With 0 the modulus chooses: one full period.
 
 ### dimensions
 
 <!-- key: p.turtle-dim -->
-dimensions — whether the walk turns in a plane (2) or in space (3).
+dimensions — whether the path stays flat (2) or climbs into space (3).
 
 ### tint
 
 <!-- key: p.turtle-tint -->
-tint — what the path's color follows.
+tint — what the path's color shows, such as how far along it is or which way it is going.
 
 ### trail
 
@@ -739,17 +788,20 @@ trail — how much of the walk stays drawn: all of it, a long or short tail, or 
 ### camera
 
 <!-- key: p.turtle-cam -->
-camera — auto fits a figure that closes and locks one that drifts; fit scales it into the box; lock cancels the drift; follow keeps the head in the middle.
+camera — how the view keeps up with the figure: fits it in, holds it still when it drifts, or follows the end that is moving.
+auto fits a figure that closes and locks one that drifts; fit scales it into the box; lock cancels the drift; follow keeps the head in the middle.
 
 ### view
 
 <!-- key: p.turtle-view -->
-view — which way to face the figure's axis.
+view — which side of the figure you look at.
+Each is a way to face the figure's axis.
 
 ### cycle
 
 <!-- key: p.turtle-cycle -->
-cycle — seconds between steps to the next modulus; 0 stays on one.
+cycle — goes on to the next figure by itself every so many seconds; 0 stays on one.
+It steps MOD.
 
 ### turn
 
@@ -762,195 +814,224 @@ With a trail long enough to fill the line, the oldest of it is left off to make 
 ### gravity
 
 <!-- key: p.turtle-grav -->
-gravity — pull in world units per second squared; below zero lifts.
+gravity — how hard the figure is pulled down; below 0 it floats up. It needs the ON button on GRAV.
+In world units per second squared.
 This, friction, bounce and spin are the figure's physics, and act only while the ON button here is lit.
 
 ### friction
 
 <!-- key: p.turtle-fric -->
-friction — how much the figure is slowed where it touches.
+friction — how much the figure drags where it touches a wall. It needs the ON button on GRAV.
 
 ### bounce
 
 <!-- key: p.turtle-bounce -->
-bounce — how much of its speed the figure keeps off a wall.
+bounce — how hard the figure springs back off a wall. It needs the ON button on GRAV.
+It is how much of its speed the figure keeps.
 
 ### spin
 
 <!-- key: p.turtle-spin -->
-spin — how hard the figure is to turn.
+spin — how hard the figure is to turn: high turns slowly when it is hit. It needs the ON button on GRAV.
 
 ### gain
 
 <!-- key: p.xy-gain -->
-gain — how far a sample deflects the beam; turn it up for a quiet source, down for one that runs off the edge.
+gain — how large the figure is. Turn it up for a quiet sound, down for one that runs off the edge.
+It is how far a sample deflects the beam.
 
 ### window
 
 <!-- key: p.xy-win -->
-window — how much recent audio is on screen, in milliseconds: the length of the trace, not its shape.
+window — how much of the sound is drawn at once, in milliseconds: more draws a longer line, not another shape.
 
 ### glow
 
 <!-- key: p.xy-persist -->
-glow — phosphor afterglow: how long an old trace fades rather than being cleared each frame. 0 clears every frame.
+glow — how long an old line takes to fade. 0 clears it at once.
+It is a phosphor's afterglow; 0 clears every frame.
 
 ### lag
 
 <!-- key: p.xy-lag -->
-lag — on a mono source, the second axis is the same signal this many milliseconds later, so the figure opens out from the diagonal a mono pair would draw.
+lag — opens the figure out when the sound has only one channel, such as a microphone. With stereo sound it changes nothing.
+The second axis is then the same signal this many milliseconds later, so the figure opens out from the diagonal a mono pair would draw.
 A stereo source has a second channel to draw, and there this changes nothing.
 
 ### smooth
 
 <!-- key: p.xy-smooth -->
-smooth — drawn points per sample: the beam is curved through the samples instead of joined by straight chords.
+smooth — how rounded the line is: 1 joins the points with straight strokes, more curves it through them.
+In drawn points per sample.
 Higher is smoother and costs vertices.
 
 ### DFT size
 
 <!-- key: p.spect-dft -->
-DFT size — points per transform: larger resolves frequency finer and time coarser.
+DFT size — sharper pitch or sharper timing: larger tells close notes apart, smaller shows when each one starts.
+It is the points per transform.
 
 ### overlap
 
 <!-- key: p.spect-ovl -->
-overlap — how much each transform overlaps the one before, in percent: more is a smoother scroll for more work.
+overlap — how smoothly the picture scrolls, in percent: more is smoother and works the computer harder.
+It is how much each transform overlaps the one before.
 
 ### window function
 
 <!-- key: p.spect-win -->
-window function — the taper each block is shaped by before its transform: Hann is the usual; rectangular is sharpest and leaks the most.
+window function — how cleanly one tone is kept from smearing over its neighbors. Hann is the usual.
+It is the taper each block is shaped by before its transform: rectangular is sharpest and leaks the most.
 
 ### channel
 
 <!-- key: p.spect-chan -->
-channel — which signal is analyzed: the mix of both, or the left or right alone.
+channel — which side of the sound is shown: both mixed, or the left or right alone.
 
 ### min
 
 <!-- key: p.spect-min -->
-min (the floor) — the level, in dB, that maps to the bottom of the color scale; anything quieter is drawn black.
+min (the floor) — how loud a sound must be to show at all, in dB: raise it to hide background noise.
+It maps to the bottom of the color scale; anything quieter is drawn black.
 
 ### max
 
 <!-- key: p.spect-max -->
-max (the ceiling) — the level, in dB, that maps to the top of the color scale; anything louder is drawn at full.
+max (the ceiling) — how loud a sound must be to reach the brightest color, in dB: lower it to brighten the picture.
+It maps to the top of the color scale; anything louder is drawn at full.
 
 ### gain
 
 <!-- key: p.fvf-gain -->
-gain — the voltage-to-frequency slope: output pitch = gain × input pitch + offset.
+gain — how far the new tune moves when yours does: 1 follows it note for note, 2 makes every step twice as large.
+The voltage-to-frequency slope: output pitch = gain × input pitch + offset.
 
 ### offset
 
 <!-- key: p.fvf-offset -->
-offset — hertz added to every output pitch: a transposition, and a floor.
+offset — moves every note of the new tune up by the same amount, in hertz.
+A transposition, and a floor.
 
 ### lowest frequency
 
 <!-- key: p.fvf-fmin -->
-lowest frequency — the carrier never goes below this (a V/F converter cannot reach 0 Hz).
+lowest frequency — the new sound never goes below this, in hertz.
+It is the carrier's floor: a V/F converter cannot reach 0 Hz.
 
 ### highest frequency
 
 <!-- key: p.fvf-fmax -->
-highest frequency — the carrier's ceiling.
+highest frequency — the new sound never goes above this, in hertz.
+It is the carrier's ceiling.
 
 ### duty
 
 <!-- key: p.fvf-duty -->
-duty — the width of each output pulse, as a fraction of its period: the brightness of the tone.
+duty — how thin and bright the tone is: small is a buzz, large is fuller.
+The width of each output pulse, as a fraction of its period.
 
 ### mix
 
 <!-- key: p.fvf-mix -->
-mix — dry to processed: 0 is the input alone, 1 the converter's output alone.
+mix — how much of the new sound there is: 0 is the sound going in, 1 the changed one alone.
 
 ### glide
 
 <!-- key: p.fvf-glide -->
-glide — how smoothly the pitch follows: low is snappy and glitchy, which is the faithful behavior; high glides.
+glide — how smoothly the pitch follows: low jumps and glitches, high slides.
+Low is the faithful behavior.
 
 ### source
 
 <!-- key: p.rec-src -->
-source — what is plotted: the raw audio, a delay embedding of it, or the running attractor's own trajectory.
+source — what the picture compares with itself: the sound, the sound against its own past, or the last chaotic figure you had up.
+The raw audio, a delay embedding of it, or the running attractor's own trajectory.
 
 ### window
 
 <!-- key: p.rec-win -->
-window — how much history the square covers, in milliseconds (for the trajectory, in the system's own time).
+window — how much of the past the square shows, in milliseconds.
+For the trajectory, in the system's own time.
 
 ### ε
 
 <!-- key: p.rec-eps -->
-ε — the recurrence threshold, as a fraction of how far the source swings: two moments closer than this are marked as a recurrence.
+ε — how alike two moments must be to be marked with a dot: more marks more of the square.
+The recurrence threshold, as a fraction of how far the source swings.
 
 ### m
 
 <!-- key: p.rec-dim -->
-m — the embedding dimension: how many delayed copies make up each point on the embed source.
+m — how strictly moments are compared: more also compares what came before each, and thins out chance dots. It works with SRC on embed.
+The embedding dimension: how many delayed copies make up each point.
 
 ### band
 
 <!-- key: p.xf-frac -->
-band — the smoothing, as a fraction of an octave: 1/1 is broad, 1/12 is fine.
+band — how smooth the curves are: 1/1 shows only the broad shape, 1/12 every small bump.
+The smoothing, as a fraction of an octave.
 
 ### average
 
 <!-- key: p.xf-avg -->
-average — how many windows are averaged: more is steadier and slower to follow a change.
+average — how steady the curves are: more settles them and follows a change more slowly.
+It is how many windows are averaged.
 
 ### range
 
 <!-- key: p.xf-range -->
-range — dB either side of 0 on the magnitude curve: the vertical scale.
+range — how much louder or softer the graph has room for, in dB up and down: less makes small differences look larger.
+It is dB either side of 0 on the magnitude curve.
 
 ### coherence
 
 <!-- key: p.xf-coh -->
-coherence — the minimum coherence, in tenths, below which a band is not trusted and is drawn faded.
+coherence — hides what cannot be trusted: higher fades more of the curve where noise got in.
+The minimum coherence, in tenths, below which a band is not trusted and is drawn faded.
 
 ### show
 
 <!-- key: p.xf-show -->
-show — which curves are drawn: magnitude, phase and coherence together, or one of them alone.
+show — which curves are drawn: how loud, how late and how trustworthy, together or one alone.
+They are magnitude, phase and coherence.
 
 ### reference
 
 <!-- key: p.xf-swap -->
-ref — which channel is the reference, the signal sent into the system; the other is what came back out of it.
+ref — which side is the sound sent out; the other side is what the microphone heard.
+The reference is the signal sent into the system; the other is what came back out of it.
 
 ### band
 
 <!-- key: p.rta-frac -->
-band — the width of each bar, as a fraction of an octave: 1/1 is a graphic equalizer's ten bands, 1/3 is what room measurement uses, and 1/6 and 1/12 find a single narrow resonance.
+band — how narrow each bar is: 1/1 shows ten wide bars, 1/12 finds one ringing note.
+As a fraction of an octave: 1/1 is a graphic equalizer's ten bands, 1/3 is what room measurement uses, and 1/6 and 1/12 find a single narrow resonance.
 
 ### source
 
 <!-- key: p.rta-chan -->
-src — which channel is analyzed.
+src — which side of the sound is measured.
 
 ### top
 
 <!-- key: p.rta-top -->
-top — the level at the top of the scale, in dBFS.
+top — how loud a sound at the top of the graph is, in dBFS. Lower it for a quiet sound.
 
 ### range
 
 <!-- key: p.rta-range -->
-rnge — how many decibels the scale shows below TOP.
+rnge — how far down the graph reaches below TOP, in decibels: more shows quieter sounds.
 
 ### average
 
 <!-- key: p.rta-avg -->
-avg — the meter's averaging: 0 shows each analysis as it lands, for watching a transient; higher is steadier, and the bars always rise faster than they fall.
+avg — how calm the bars are: 0 jumps with every sound, higher moves slowly.
+It is the meter's averaging; the bars always rise faster than they fall.
 
 ### hold
 
 <!-- key: p.rta-hold -->
-hold — how fast the held peaks fall, in dB per second; 0 holds nothing.
+hold — how fast the marks left at each bar's peak fall, in dB a second. 0 shows no marks.
 Held peaks are what make the display readable on music, which excites part of the band at a time.
 
 ### shader
@@ -971,52 +1052,61 @@ spd — how fast the shader's own time runs, 0 to four times; it stops at 0. The
 ### knob a
 
 <!-- key: p.shader-a -->
-a — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+a — changes how the shader looks; what it does is up to the shader, and its name is on the knob once one is drawn.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob b
 
 <!-- key: p.shader-b -->
-b — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+b — changes how the shader looks; what it does is up to the shader, and its name is on the knob once one is drawn.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob c
 
 <!-- key: p.shader-c -->
-c — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+c — changes how the shader looks; what it does is up to the shader, and its name is on the knob once one is drawn.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob d
 
 <!-- key: p.shader-d -->
-d — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+d — changes how the shader looks; what it does is up to the shader, and its name is on the knob once one is drawn.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob e
 
 <!-- key: p.shader-e -->
-e — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+e — one of the shader's own controls, when it has that many. The four shaders the rack carries have fewer, so it does nothing until you load another.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob f
 
 <!-- key: p.shader-f -->
-f — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+f — one of the shader's own controls, when it has that many. The four shaders the rack carries have fewer, so it does nothing until you load another.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob g
 
 <!-- key: p.shader-g -->
-g — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+g — one of the shader's own controls, when it has that many. The four shaders the rack carries have fewer, so it does nothing until you load another.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### knob h
 
 <!-- key: p.shader-h -->
-h — one of the shader's own controls, in the order it lists them, named on the knob when a shader is loaded. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
+h — one of the shader's own controls, when it has that many. The four shaders the rack carries have fewer, so it does nothing until you load another.
+The knobs go in the order the shader lists its controls. A two dimensional point takes two knobs, a color is its hue, and a switch is on past the middle.
 
 ### lines
 
 <!-- key: p.rutt-lines -->
-line — how many lines the picture is scanned into, top to bottom; each is sampled across at about one and a half times as many points as there are lines, for the picture's shape.
+line — how many lines the picture is drawn with, top to bottom: more shows finer detail.
+Each is sampled across at about one and a half times as many points as there are lines, for the picture's shape.
 
 ### displacement
 
 <!-- key: p.rutt-disp -->
-disp — how far toward you the brightest point of a line stands, against the darkest: 0 is the flat picture, drawn as lines.
+disp — how far the bright parts stand out toward you: 0 is a flat picture.
 
 ### threshold
 
@@ -1026,7 +1116,8 @@ thr — the brightness below which a line is not drawn, so the dark of the pictu
 ### contrast
 
 <!-- key: p.rutt-contrast -->
-cont — the contrast the brightness is read with, about the middle gray: above 1 the bright parts stand further out and the dark ones fall back.
+cont — how strongly bright and dark are told apart: above 1 the bright parts stand further out and the dark ones fall back.
+It is the contrast the brightness is read with, about the middle gray.
 
 ### color
 
@@ -1051,40 +1142,44 @@ step — with SRC on sound, the milliseconds from one line to the next: LINE tim
 ### source
 
 <!-- key: p.wfall-src -->
-src — which surface is drawn: DCAY is the cumulative spectral decay of an impulse response, measured from a generator's log sweep;
+src — what is drawn: DCAY shows how a room or loudspeaker rings after a sound stops, LIVE the sound playing now.
+DCAY is the cumulative spectral decay of an impulse response, measured from a generator's log sweep;
 LIVE is successive spectra of whatever is playing, stacked into the screen as they age.
 
 ### channel
 
 <!-- key: p.wfall-chan -->
-chan — which channel the live surface analyzes.
+chan — which side of the sound the live surface shows.
 The decay surface uses both channels, and REF says which is the reference.
 
 ### lines
 
 <!-- key: p.wfall-lines -->
-line — how many slices the surface has. With STEP it sets how far back in time the surface reaches.
+line — how many slices the surface has: more reaches further back in time.
+With STEP it sets how far.
 
 ### step
 
 <!-- key: p.wfall-step -->
-step — milliseconds between slices: sixteen lines at 5 ms is the 80 ms a loudspeaker's resonances live in, thirty-two at 40 ms is the length of a bar of music.
+step — how much time lies between slices, in milliseconds: small follows the sound closely, large shows a longer stretch of it.
+Sixteen lines at 5 ms is the 80 ms a loudspeaker's resonances live in, thirty-two at 40 ms is the length of a bar of music.
 
 ### FFT
 
 <!-- key: p.wfall-fft -->
-fft — the transform each slice is taken with: shorter resolves time better and the bass worse.
+fft — sharper pitch or sharper timing: larger tells low notes apart, smaller shows when sounds start.
+It is the transform each slice is taken with.
 A window longer than STEP means neighboring slices see the same audio.
 
 ### top
 
 <!-- key: p.wfall-top -->
-top — the level at the top of the scale, in dBFS.
+top — how loud a sound at the top of the surface is, in dBFS. Lower it for a quiet sound.
 
 ### range
 
 <!-- key: p.wfall-range -->
-rnge — how many decibels the scale shows below TOP.
+rnge — how much quieter than TOP a sound may be and still show, in decibels.
 
 ### depth
 
@@ -1094,22 +1189,26 @@ dpth — how far back the surface reaches on screen. This is geometry, not time:
 ### reference
 
 <!-- key: p.wfall-swap -->
-ref — which channel carries the sweep, for the decay surface; the other is what came back.
+ref — which side carries the test sound, for DCAY; the other is what the microphone heard.
+Which channel carries the sweep; the other is what came back.
 
 ### axes
 
 <!-- key: p.xy-basis -->
-axes — LR plots left against right; MS turns the display 45° into mid and side, the broadcast orientation, where center content lies along one axis and difference content along the other.
+axes — how the figure stands: LR draws left against right, MS turns that an eighth of a turn, the way sound engineers read it.
+MS turns the display 45° into mid and side, the broadcast orientation, where center content lies along one axis and difference content along the other.
 
 ### scale
 
 <!-- key: p.spect-scale -->
-scale — the magnitude scale: logarithmic, in dB, or linear. MIN and MAX are read in the same scale.
+scale — how loudness becomes color: log shows quiet and loud sounds together, linear shows mostly the loud ones.
+The magnitude scale is logarithmic, in dB, or linear. MIN and MAX are read in the same scale.
 
 ### axis
 
 <!-- key: p.spect-axis -->
-axis — what height is on the spectrogram. HERTZ is the transform's own bins, evenly spaced in frequency. NOTES is a constant-Q spectrum from C1 to B8, every semitone the same height with a dash at each C, so an octave is always the same step and a chord the same shape in any register.
+axis — what height means on the picture: HERTZ spreads the high notes out, NOTES gives every note the same height, so a chord keeps its shape.
+HERTZ is the transform's own bins, evenly spaced in frequency. NOTES is a constant-Q spectrum from C1 to B8, every semitone the same height with a dash at each C, so an octave is always the same step and a chord the same shape in any register.
 On NOTES the resolution is the note's and not DFT's: DFT and OVLP only set how fast it scrolls, and WFN does nothing. MIN, MAX and SCALE read as they do on HERTZ. The bottom octave answers slowest, its notes needing half a second to tell apart.
 
 - <!-- key: p.spect-axis=0 --> HERTZ — evenly spaced in frequency, the transform's bins
@@ -1118,28 +1217,32 @@ On NOTES the resolution is the note's and not DFT's: DFT and OVLP only set how f
 ### axis
 
 <!-- key: p.sect-axis -->
-axis — the axis the section plane is perpendicular to.
+axis — which way the cutting plane stands across the figure. It works with LINE's S on.
+The axis the section plane is perpendicular to.
 
 ### position
 
 <!-- key: p.sect-pos -->
-pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size.
+pos — slides the cutting plane through the figure; 0 is the middle. It works with LINE's S on.
+As a fraction of the attractor's own reach, whatever the system's size.
 
 ### direction
 
 <!-- key: p.sect-dir -->
-dir — which way through the plane counts as a crossing.
+dir — which passes through the plane are marked: those going up, those going down, or both. It works with LINE's S on.
 One way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections.
 
 ### view
 
 <!-- key: p.sect-view -->
-view — PLANE draws the crossings where they are in space, FLAT lays the section out face on, and MAP is the first-return map: each crossing plotted against the next.
+view — how the marks are shown: in the figure, laid flat, or each mark against the one after it.
+PLANE draws the crossings where they are in space, FLAT lays the section out face on, and MAP is the first-return map: each crossing plotted against the next.
 
 ### tau
 
 <!-- key: p.takens-tau -->
-tau — the delay between the coordinates, in samples at 48 kHz, so one position is the same duration on any source.
+tau — how far the figure opens out: small squashes it onto a line, larger unfolds it into loops.
+The delay between the coordinates, in samples at 48 kHz, so one position is the same duration on any source.
 Too short and the axes are nearly the same sample and the figure collapses onto the diagonal;
 too long and it folds back on itself.
 One knob: Takens, Polar and the recurrence plot all read it.
@@ -1147,18 +1250,20 @@ One knob: Takens, Polar and the recurrence plot all read it.
 ### window
 
 <!-- key: p.takens-win -->
-window — how much recent audio is on screen, in milliseconds. The length of the trace, not its shape.
+window — how much of the sound is drawn at once, in milliseconds: more draws a longer line, not another shape.
 
 ### gain
 
 <!-- key: p.takens-gain -->
-gain — how large the figure is drawn, in world units a full-scale sample maps to.
+gain — how large the figure is drawn: 10 shows it full size, more grows it past the edges.
+In world units a full-scale sample maps to.
 The view follows how loud the sound is and shows it full size at gain 10: more gain grows the figure, and Zoom frames it by hand.
 
 ### smooth
 
 <!-- key: p.takens-smooth -->
-smooth — Catmull-Rom upsampling, in drawn points per source sample.
+smooth — how rounded the line is: 1 joins the points with straight strokes, more curves it through them.
+Catmull-Rom upsampling, in drawn points per source sample.
 A straight line between samples draws chords that are an artifact of the drawing;
 this curves the beam through them instead.
 Higher is smoother and costs vertices.
@@ -1166,54 +1271,61 @@ Higher is smoother and costs vertices.
 ### source
 
 <!-- key: p.takens-chan -->
-source — which channel of the live pair is reconstructed.
+source — which side of the sound is drawn: the mix, left, right, or what the two share or differ in.
+Which channel of the live pair is reconstructed.
 
 ### axes
 
 <!-- key: p.stereo-axes -->
-axes — what the three coordinates are.
+axes — what is drawn: left against right, or the middle against the sides, over time or as a figure of its own.
+It is what the three coordinates are.
 The two 'g' positions put TIME on the third axis and draw a goniometer sweeping like a scope trace;
 the two 'd' positions put a delayed copy there and draw a delay embedding of the pair.
 
 ### tau
 
 <!-- key: p.stereo-tau -->
-tau — the delay used by the two 'd' axis positions. Inert on the two 'g' positions, which have time on the third axis and no delayed coordinate.
+tau — how far the figure opens out in the third direction. It does nothing on the two positions of AXES that draw over time.
+The delay used by the two 'd' axis positions; the two 'g' positions have time on the third axis and no delayed coordinate.
 
 ### window
 
 <!-- key: p.stereo-win -->
-window — how much recent audio is on screen, in milliseconds.
+window — how much of the sound is drawn at once, in milliseconds.
 
 ### gain
 
 <!-- key: p.stereo-gain -->
-gain — the scale the geometry is built at.
-The camera fit tracks it, so this does NOT change how big the figure looks; vg is the one that does.
+gain — changes nothing you can see, because the view follows it. For a bigger wave turn VG.
+It is the scale the geometry is built at.
 
 ### align
 
 <!-- key: p.stereo-align -->
-align — an inter-channel delay, signed, in samples at 48 kHz: right is read this many later than left.
+align — slides the right side of the sound earlier or later against the left, to line the two up.
+An inter-channel delay, signed, in samples at 48 kHz: right is read this many later than left.
 A spaced pair of microphones or a mis-clocked converter opens the figure into a rotating ellipse;
 dial the offset out until it collapses back onto the diagonal and the knob reads how far apart they were.
 
 ### width
 
 <!-- key: p.stereo-width -->
-width — mid/side width on the DRAWN figure only: below 1 the difference content shrinks toward mono, above 1 it spreads.
+width — how wide the figure is drawn: 0 shows the sound as if it were mono, above 1 spreads it. The sound itself does not change.
+It scales the mid/side width of the drawn figure only.
 Nothing is written back to the audio, so the correlation meter goes on reading the source as it is and this asks 'what would widening do'.
 
 ### vertical gain
 
 <!-- key: p.stereo-vg -->
-vertical gain — scales the two signal axes against the frame, the way a scope's vertical knob does.
+vertical gain — how tall the wave is drawn, with its frame left as it is.
+It scales the two signal axes against the frame, the way a scope's vertical knob does.
 The camera fit ignores it, so a loud passage can be turned down to fit or a quiet one driven off the top.
 
 ### trigger
 
 <!-- key: p.stereo-trig -->
-trigger — what fixes the START of the window.
+trigger — holds the picture still by starting it at the same point of the wave each time.
+It is what fixes the start of the window.
 OFF ends it at the newest sample, so a steady tone is redrawn at a different phase each frame and the figure slides.
 RISE and FALL start it where the signal crosses the level, so successive frames begin at the same phase and a periodic signal stands still.
 LOCK is the one for music: it matches the SHAPE of the last frame instead of looking for an edge, so nothing has to cross a level and what holds still is the whole waveform rather than one point on it — which is what works on chords and speech, where an edge trigger cannot.
@@ -1222,14 +1334,15 @@ Nothing to lock to and it free-runs rather than blanking, which is the AUTO beha
 ### trigger source
 
 <!-- key: p.stereo-tsrc -->
-trigger source — which signal the trigger watches.
+trigger source — which side of the sound the picture is held still by. It needs TRIG on.
 Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 It need not be what is drawn: locking to MID holds the whole figure, and locking to one channel is how to hold a figure whose other channel is the busy one.
 
 ### trigger coupling
 
 <!-- key: p.stereo-tcpl -->
-trigger coupling — what reaches the trigger.
+trigger coupling — what is taken out of the sound before the trigger looks at it: the bass, the treble or nothing. It needs TRIG on.
+The picture still shows all of it.
 Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 DC passes everything, LF reject high-passes so bass and offset stop dragging the crossing around, HF reject low-passes so hiss and cymbals stop producing crossings of their own.
 This is the "which frequency do I trigger on" control, spelled the way a scope spells it.
@@ -1237,7 +1350,8 @@ This is the "which frequency do I trigger on" control, spelled the way a scope s
 ### run mode
 
 <!-- key: p.stereo-trun -->
-run mode — what happens when NOTHING triggers, which is the whole question on music, where a lock comes and goes.
+run mode — what is shown when the trigger finds nothing: a moving picture, or the last one it held. It needs TRIG on.
+That is the whole question on music, where a lock comes and goes.
 Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 AUTO draws anyway so the display is never blank.
 NORMAL holds the last triggered frame, so a figure that did hold stays up to be read instead of dissolving the moment the signal changes.
@@ -1247,7 +1361,8 @@ move this knob to re-arm.
 ### holdoff, milliseconds
 
 <!-- key: p.stereo-hold -->
-holdoff, milliseconds — the minimum quiet before an edge counts.
+holdoff — how long the trigger waits before it looks again, in milliseconds. Raise it when the picture jumps between two places. It needs TRIG on.
+It is the minimum quiet before an edge counts.
 Used with TRIG on rise or fall. Lock looks for a shape and not an edge, so there, and with TRIG off, it changes nothing.
 Zero takes whichever edge is newest, so a waveform with several crossings per pattern locks to a different one each frame.
 Set near the length of a bar and a loop stands still;
@@ -1257,14 +1372,15 @@ This is the control that locks onto a PATTERN rather than a cycle inside one.
 ### graticule
 
 <!-- key: p.stereo-grat -->
-graticule — the reference lines a goniometer is read against.
+graticule — the lines drawn behind the figure to read it by.
+They are the reference lines a goniometer is read against.
 Which lines carry the meaning follows the AXES dial: on the L/R positions the DIAGONALS do (x=y is in phase, x=-y is the content that vanishes when summed to mono) and on mid/side the AXES do (side=0 is mono, mid=0 is entirely out of phase).
 Scaled with gain and vg, so the lines stay with the trace.
 
 ### trigger position
 
 <!-- key: p.stereo-tpos -->
-trigger position — where the trigger point sits in the window, 0 at the left edge and 1 at the right.
+trigger position — where in the picture the held point sits, from the left edge at 0 to the right at 1. It needs TRIG on.
 Used with TRIG on rise, fall or lock; with TRIG off it changes nothing.
 Past zero the window holds audio from BEFORE the edge, which is how to see what led up to a transient rather than only what followed it.
 A scope calls this the horizontal position;
@@ -1273,7 +1389,8 @@ it costs that much more older audio to keep.
 ### noise reject
 
 <!-- key: p.stereo-hyst -->
-noise reject — how far past the level the signal must go before a crossing counts.
+noise reject — how much the sound must swing before the trigger believes it. Raise it when a noisy sound makes the picture jitter. It needs TRIG on.
+It is how far past the level the signal must go before a crossing counts.
 Used with TRIG on rise or fall; with it on lock or off it changes nothing.
 Zero triggers on every dither across the level, which on program material means the figure flickers between two phases a sample apart.
 A few hundredths is usually enough.
@@ -1281,42 +1398,48 @@ A few hundredths is usually enough.
 ### level
 
 <!-- key: p.stereo-lvl -->
-level — where the trigger looks for its crossing, in units of full scale.
+level — how high up the wave the picture starts. It needs TRIG on.
+Where the trigger looks for its crossing, in units of full scale.
 Used with TRIG on rise or fall; with it on lock or off it changes nothing.
 0 is the zero crossing and is what to use unless the signal has an offset or the interesting edge is part way up it.
 
 ### span
 
 <!-- key: p.stereo-span -->
-span — timebase.
+span — stretches the picture along its length: more spreads the wave out, less packs it together.
+It is the timebase.
 Stretches the TIME axis only, so the trace can sweep across a wide window instead of sitting in a small square.
 Inert on the two 'd' positions, where all three axes are signal and stretching one would be a distortion.
 
 ### map
 
 <!-- key: p.polar-map -->
-map — how sample magnitude becomes radius: tanh and soft squash gently, dB is logarithmic, unit discards magnitude and keeps direction only, drawing on the unit sphere.
+map — how loudness becomes distance from the middle: some settings pull loud sounds in gently, and unit puts every sound on a ball.
+tanh and soft squash gently, dB is logarithmic, and unit discards magnitude and keeps direction only, drawing on the unit sphere.
 
 ### drive
 
 <!-- key: p.polar-drive -->
-drive — how hard the signal is pushed into the map before it squashes.
+drive — how hard the sound is pushed outward before it is held in: more fills the shape out.
+It is applied before the map squashes the signal.
 Low leaves quiet material near the center; high pushes everything out toward the surface.
 
 ### window
 
 <!-- key: p.polar-win -->
-window — how much recent audio is on screen, in milliseconds.
+window — how much of the sound is drawn at once, in milliseconds.
 
 ### gain
 
 <!-- key: p.polar-gain -->
-gain — how large the figure is drawn; the view follows how loud the sound is and shows it full size at 10.
+gain — how large the figure is drawn: 10 shows it full size, more grows it past the edges.
+The view follows how loud the sound is.
 
 ### source
 
 <!-- key: p.polar-chan -->
-source — which channel of the live pair is reconstructed.
+source — which side of the sound is drawn: the mix, left, right, or what the two share or differ in.
+Which channel of the live pair is reconstructed.
 
 ## Lattice
 
@@ -1333,7 +1456,8 @@ shape — the solid the terminals draw.
 spin — how fast the solid turns, in degrees a second, by the time of day: every terminal running lattice with the same spin shows it at the same angle.
 
 <!-- key: p.lattice-tilt -->
-tilt — how far the solid leans toward the viewer of the front sheets, in degrees.
+tilt — how far the solid leans toward you, in degrees.
+It is measured from the front sheets.
 
 ## Model Out
 
@@ -1354,7 +1478,8 @@ solid always sounds this way; a figure does while B is on.
 ### SPD
 
 <!-- key: p.mo-spd -->
-Model Out SPD — how fast the model runs as a signal, in semitones: every 12 up is twice as fast, an octave higher.
+Model Out SPD — how high the model sounds: every 12 up is twice as fast, an octave higher.
+It is how fast the model runs as a signal, in semitones.
 For a system of equations, integrator steps per sample, 0 being one step a sample;
 the pitch is the system's own.
 For a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows.
@@ -1367,15 +1492,18 @@ For a beam, its speed round the figure, so the pitch is that speed over the figu
   Turning the view then changes the sound, and a scope fed X and Y draws the picture on the screen.
 
 <!-- key: mo-beam -->
-Beam — the display as a vector display, Model Out's B button.
+Beam — one bright dot runs round the figure at SPD's speed and draws it, as on an old oscilloscope. It works on solids and on curves such as Lissajous, not on the chaotic flows.
+Slow it down to see it move. It is Model Out's B button: the display as a vector display, playing what Model Out plays.
 
 <!-- key: mo-cam -->
-Camera — the beam in the camera's coordinates, Model Out's C button.
+Camera — Model Out plays a solid or a curve as you see it on the screen, so turning the view changes the sound. It does nothing on the chaotic flows.
+It is Model Out's C button: the beam in the camera's coordinates.
 
 ### LVL
 
 <!-- key: p.mo-lvl -->
-Model Out LVL — the level of the model's x, y and z, as the Mixer takes them (0–100).
+Model Out LVL — how loud the model itself is, once the Mixer sends it somewhere (0–100).
+It is the level of the model's x, y and z, as the Mixer takes them.
 
 ### SPEED
 
@@ -1435,7 +1563,8 @@ Reset speed (×1)
 ### Integrator
 
 <!-- key: p.intg -->
-INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler).
+INTG — how carefully the figure is worked out: rk4 draws it true, euler makes small mistakes that can turn it into another figure.
+rk4 is fourth-order Runge–Kutta, the default, and euler is forward Euler.
 One setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.
 At the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.
 Near a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.
@@ -1458,14 +1587,16 @@ Reset INTG (rk4)
 ### Holding chaos
 
 <!-- key: p.hold -->
-HOLD — how firmly small nudges hold the flow on one of the loops hidden in it. 0 is off, and the flow runs wild.
+HOLD — tames the chaos: turned up a little, the tangle settles into a single ring and stays on it. 0 lets it run wild.
+It is how firmly small nudges hold the flow on one of the loops hidden in it.
 Anywhere above 0, the flow is caught the next time it comes near the loop, and over a second or two the tangle settles into a ring. Higher pulls it in harder. Back at 0 it goes wild again.
 The trail runs slowly while the flow is caught or let go, so that you can see it happen.
 LOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.
 A held flow is stepped by rk4, whatever INTG says.
 
 <!-- key: p.loop -->
-LOOP — which of the flow's hidden loops HOLD catches it on. 1 is the simplest, and each one after it goes round more times before it closes.
+LOOP — which ring HOLD settles the figure on: 1 is the simplest, and higher ones go round more times before they close.
+Each is one of the flow's hidden loops.
 It does nothing while HOLD is at 0.
 
 <!-- key: p.hold-refused -->
@@ -1634,27 +1765,31 @@ Open the page with ?waves=fd to step the old wave equation instead, every wave a
 ### bend
 
 <!-- key: p.water-amount -->
-bend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does.
+bend — how much the water bends the picture behind it. 0 is clear glass, whatever the water does.
+It is how far the surface's slope moves the picture.
 
 ### speed
 
 <!-- key: p.water-speed -->
-speed — the tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others.
+speed — how fast the waves move: lower is slow motion.
+The tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others.
 
 ### damp
 
 <!-- key: p.water-damp -->
-damp — how much of a wave survives each sixtieth of a second of the tank's clock, in thousandths: 990 rings for seconds, 900 dies before it crosses.
+damp — how long the waves last: 990 rings for seconds, 900 dies before it crosses.
+How much of a wave survives each sixtieth of a second of the tank's clock, in thousandths.
 
 ### visc
 
 <!-- key: p.water-spread -->
-viscosity — 12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves.
+viscosity — how thick the liquid is: 0 keeps every fine ripple, more smooths them out like oil.
+12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves.
 
 ### walls
 
 <!-- key: p.water-edge -->
-walls — how much of a wave the edges send back, in percent. 100 is a tank with its own echoes; 0 is open water.
+walls — how much the waves bounce off the edges, in percent. 0 is open water, 100 a tank full of echoes.
 
 ### drive
 
@@ -1670,12 +1805,12 @@ Off, only the model, the sound and the rain move it.
 ### spkrs
 
 <!-- key: p.water-srcs -->
-speakers — how many points in the tank the sound pushes from, spread round a circle.
+speakers — how many points the sound pushes the water from, spread round a circle. It needs DRIVE above 0.
 
 ### rain
 
 <!-- key: p.water-rain -->
-rain — drops a second, falling at random.
+rain — how many drops fall a second, anywhere on the water.
 
 ### Every parameter's knob
 
@@ -1760,7 +1895,8 @@ Spare readout — nothing is assigned to this position.
 ### dt
 
 <!-- key: dt-help -->
-dt — the integration time step: how far the system advances on each step.
+dt — how far the drawing jumps at each step. Smaller draws a finer line and moves more slowly.
+It is the integration time step: how far the system advances on each step.
 Smaller follows the flow more faithfully and moves along it more slowly;
 too large and the solver leaves the attractor or blows up.
 

@@ -37,6 +37,9 @@ var intgHelp = doc("p.intg")
 // holdHelp and loopHelp are every flow's HOLD and LOOP.
 var holdHelp, loopHelp = doc("p.hold"), doc("p.loop")
 
+// constantPlain is what every constant's tooltip says first: what turning it shows.
+const constantPlain = " — one of the numbers this figure is made from. Turned slowly it reshapes the figure; turned far, the figure may shrink to a point or vanish.\n"
+
 // constantHelp is the tooltip sentence for one of a system's constants, or ""
 // when mode is not an integrated system or label is not one of its constants.
 func constantHelp(mode, label string) string {
@@ -55,7 +58,7 @@ func constantHelp(mode, label string) string {
 			lines = append(lines, derivNames[i]+" = "+prettyEquation(eq))
 		}
 	}
-	return label + " — a constant of the " + modeLabel(mode) + " system:\n" + strings.Join(lines, "\n")
+	return label + constantPlain + "It is a constant of the " + modeLabel(mode) + " system:\n" + strings.Join(lines, "\n")
 }
 
 // quotedConstantHelp is constantHelp when label is found in the equations,
@@ -95,7 +98,7 @@ func quotedConstantHelp(mode, label string) string {
 	if len(lines) == 0 {
 		return ""
 	}
-	return label + " — a constant of the " + modeLabel(mode) + " system. It enters\n" + strings.Join(lines, "\n")
+	return label + constantPlain + "It is a constant of the " + modeLabel(mode) + " system. It enters\n" + strings.Join(lines, "\n")
 }
 
 // printedConstantHelp quotes a constant from the equations printed in its
@@ -124,7 +127,7 @@ func printedConstantHelp(mode, label string) string {
 	case !strings.HasSuffix(strings.ToLower(name), " map"):
 		name += " map"
 	}
-	return label + " — a constant of the " + name + ". It enters\n" + strings.Join(lines, "\n")
+	return label + constantPlain + "It is a constant of the " + name + ". It enters\n" + strings.Join(lines, "\n")
 }
 
 // printedEquations is the lines of the first ```text block in an entry.

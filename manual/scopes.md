@@ -50,7 +50,7 @@ Intensity, 0–1 — type a value or turn the knob
 ### Scale illumination
 
 <!-- key: scope-illum -->
-Scale illumination — lights the graticule.
+Scale illumination — lights the lines behind the trace. All the way down switches the scope off.
 Turned down past the bottom of its travel it clicks into OFF, and the scope is off.
 
 ### Intensity
@@ -69,7 +69,8 @@ Reset: Intensity, 0–1
 ### Trigger
 
 <!-- key: scope-trig-cell -->
-Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start;
+Trigger — holds the wave still on the screen: LEVEL is how high up the wave the trace starts, and it must lie inside the wave.
+It is the value the signal must cross, in the SLOPE direction, for a sweep to start;
 set it inside the waveform or nothing triggers.
 SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.
 MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;
@@ -86,7 +87,8 @@ Reset: Trigger level
 ### Volts/div
 
 <!-- key: scope-volts-read-cell -->
-Volts/div — how much signal one division of height is worth, detented 1-2-5.
+Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.
+How much signal one division of height is worth, detented 1-2-5.
 A trace off the top of the screen means this is set too fine.
 Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.
 INPUT 2 is under TIME.
@@ -95,7 +97,8 @@ The reset puts both back.
 ### Volts/div knob
 
 <!-- key: scope-volts -->
-Volts/div — how much signal one division of height is worth, detented 1-2-5
+Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.
+How much signal one division of height is worth, detented 1-2-5
 
 ### Input 1
 
@@ -127,12 +130,14 @@ Reset volts/div
 ### Time/div
 
 <!-- key: scope-time-read-cell -->
-Time/div — how long the beam takes to cross one division; ten divisions is the whole screen.
+Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.
+How long the beam takes to cross one division; ten divisions is the whole screen.
 Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.
 The reset puts both back.
 
 <!-- key: scope-time -->
-Time/div — how long the beam takes to cross one division; ten divisions is the whole screen
+Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.
+How long the beam takes to cross one division; ten divisions is the whole screen
 
 <!-- key: rst-scope-time -->
 Reset time/div

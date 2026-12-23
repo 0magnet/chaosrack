@@ -85,7 +85,8 @@ Reset the measured channel
 Source — which signal distortion is measured on: the mix, one channel, or the mid or side of the pair
 
 <!-- key: thd-harm-led -->
-How many harmonics are summed into THD (2–20). Harmonics past Nyquist are never counted: they are not there.
+How many overtones count as distortion (2–20).
+They are the harmonics summed into THD. Harmonics past Nyquist are never counted: they are not there.
 
 <!-- key: rst-thd-harm -->
 Reset the harmonic count
@@ -237,7 +238,7 @@ off is every frame advanced alike, which is what to compare frames by.
 ### Loudness RATE
 
 <!-- key: lufs-rate -->
-How often the loudness readouts latch.
+How often the loudness numbers change.
 This is a DISPLAY rate only — the meter integrates every sample that arrives whatever this says, because an integrated loudness with a block missing is a block missing from the answer.
 Slower is steadier to read and costs the panel less.
 
@@ -249,7 +250,7 @@ Slower is steadier to read and costs the panel less.
 ### Distortion RATE
 
 <!-- key: thd-rate -->
-How often the distortion measurement is made and shown.
+How often the distortion is measured and shown.
 The analysis window is 341 ms, so measuring faster than about three times a second measures the same audio twice;
 slower is the same reading for less work.
 
@@ -261,7 +262,8 @@ slower is the same reading for less work.
 ### Wow & Flutter RATE
 
 <!-- key: wf-rate -->
-How often the wow-and-flutter measurement is remade.
+How often the speed wobble is measured again.
+It is how often the wow-and-flutter measurement is remade.
 This does not make the analysis cheaper — it makes it rarer.
 The same lump of work lands on one frame in sixty instead of one in thirty, so this is the control for how OFTEN the rack hesitates, not for how much.
 
@@ -274,7 +276,7 @@ The same lump of work lands on one frame in sixty instead of one in thirty, so t
 ### Wow & Flutter WINDOW
 
 <!-- key: wf-win -->
-How much audio each wow-and-flutter reading is made over.
+How much of the sound each reading of the speed wobble is made from: longer catches slower wobbles.
 This is the measurement: ten seconds holds five cycles of the slowest wow, and two seconds cannot see wow at all, only flutter.
 It is also the cost — the analysis walks the whole window — so unlike RATE, this is the control that makes the work itself smaller.
 

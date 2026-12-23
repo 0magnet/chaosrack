@@ -55,20 +55,22 @@ Arpeggiator octaves — over how many octaves the held keys are repeated. Silent
 ### LFO rate
 
 <!-- key: syn-lfor -->
-LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift.
+LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0.
 Does nothing while DPTH is 0.
 
 ### LFO depth
 
 <!-- key: syn-lfod -->
-LFO depth — how far the LFO moves what DEST says; 0 is off.
+LFO depth — how strongly the sound wavers; 0 is steady.
+It is how far the LFO moves what DEST says.
 At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down.
 Raised from 0, it is heard from the next note on.
 
 ### LFO wave
 
 <!-- key: syn-lfow -->
-LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
+LFO wave — how the sound wavers: smoothly, in jumps, or sliding one way. Does nothing while DPTH is 0.
+Turn LFO down to hear the difference.
 
 - <!-- key: syn-lfow=sine --> sine — smoothly back and forth
 - <!-- key: syn-lfow=triangle --> triangle — back and forth at an even speed
@@ -78,7 +80,7 @@ LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to he
 ### LFO destination
 
 <!-- key: syn-lfot -->
-LFO destination — what it moves. Does nothing while DPTH is 0.
+LFO destination — what wavers: the pitch, the loudness or the brightness. Does nothing while DPTH is 0.
 
 - <!-- key: syn-lfot=pitch --> pitch — vibrato
 - <!-- key: syn-lfot=filter --> filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move

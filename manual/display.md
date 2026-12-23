@@ -121,7 +121,7 @@ Reset the color source
 ### Source
 
 <!-- key: gradient-source -->
-Source — what the color follows.
+Source — what decides the color along the line, such as height, age, speed or the sound.
 
 - <!-- key: gradient-source=5 --> OFF — a flat trace in the start swatch; the color follows nothing at all
 - <!-- key: gradient-source=0 --> X — the color follows the figure's X coordinate
@@ -173,7 +173,8 @@ Reset the color map
 ### Map
 
 <!-- key: gradient-colors -->
-Map — how a value becomes a color.
+Map — which set of colors is used, from the lowest value to the highest.
+It is how a value becomes a color.
 
 - <!-- key: gradient-colors=2 --> 2-color — a straight mix between the start and end swatches
 - <!-- key: gradient-colors=3 --> 3-color — the start, middle and end swatches mixed in turn
@@ -200,7 +201,8 @@ Palette period value — type or scroll
 ### Palette period
 
 <!-- key: rainbow-freq -->
-Palette period — palette crossings across the trail
+Palette period — how many times the colors run through from one end of the line to the other.
+Palette crossings across the trail.
 
 <!-- key: rst-rfreq -->
 Reset palette period
@@ -221,7 +223,8 @@ Palette drift value — signed: negative runs against the beam
 ### Palette drift
 
 <!-- key: palette-drift -->
-Palette drift — palette crossings a second, −4 to +4
+Palette drift — makes the colors flow along the line, either way. 0 holds them still.
+In palette crossings a second, −4 to +4.
 
 <!-- key: rst-pdrift -->
 Reset palette drift to 0
@@ -243,7 +246,8 @@ Palette shift value — type or scroll
 ### Palette shift
 
 <!-- key: palette-shift -->
-Palette shift — where the colormap window starts
+Palette shift — moves the colors along, so another one comes first.
+It is where the colormap window starts.
 
 <!-- key: rst-pshift -->
 Reset palette shift
@@ -294,13 +298,16 @@ The kept lines are held in a ring of 524288 vertices on the GPU; a long time on 
 Reset persist time
 
 <!-- key: persist-model -->
-Model persistence — PERSIST's M.
+Model persistence — keeps the traced lines where they were drawn on the figure, fading over PERSIST's seconds. Turning the view does not smear them.
+It is PERSIST's M button, and turns TRAIL's + off.
 
 <!-- key: persist-sweep -->
-Sweep — PERSIST's S.
+Sweep — the rotation knobs turn the figure inside the lines it leaves, so a turning ring fills out a solid shape. It needs M on.
+It is PERSIST's S button.
 
 <!-- key: persist-export -->
-Export — PERSIST's E.
+Export — saves the kept lines as a file for a 3D printer and a 3D model. It needs M on.
+It is PERSIST's E button; the files are an STL and an OBJ.
 
 ### P-unit buttons in Layers · Colors
 
@@ -359,7 +366,7 @@ With BEHIND off and nothing on SKIN there is no backdrop to edit, and it changes
 ### Color range
 
 <!-- key: color-lock -->
-Color range — auto-ranging or held
+Color range — auto keeps stretching the colors to fit the sound, held keeps them as they are now. It matters where the figure is drawn from sound and SRC follows it.
 
 - <!-- key: color-lock=0 --> AUTO — the ramp refits itself to what is in view
 - <!-- key: color-lock=1 --> HELD — the ramp stays where it is, so color is comparable between moments
@@ -604,7 +611,8 @@ Zoom, in degrees of the knob's turn — type or scroll
 ### Zoom
 
 <!-- key: camera-zoom -->
-Zoom — camera distance to the model
+Zoom — how near you are to the model.
+It is the camera's distance.
 
 ### Fore
 
@@ -614,7 +622,8 @@ Fore — -1 is entirely behind the rack, +1 entirely in front, 0 cuts through th
 ### Fore
 
 <!-- key: model-fore -->
-Fore — slide the model through the rack. With BEHIND on water the rack is the water's surface: in front is out of the water, behind is under it
+Fore — brings the model out in front of the rack's panel, or puts it back behind it.
+It slides the model through the rack. With BEHIND on water the rack is the water's surface: in front is out of the water, behind is under it
 
 <!-- key: rst-zoom -->
 Reset zoom and Fore
@@ -751,7 +760,8 @@ Back — puts back what the last click on a cell changed. A press, not a state: 
 ### Geometric sweep
 
 <!-- key: grid-log -->
-Geometric sweep — a parameter's values in equal ratios rather than equal steps, so a delay from 1 to 512 spends as many cells below 20 as above it. Only where the range lies above zero; elsewhere the steps stay even. The G button on from.
+Geometric sweep — spaces the Grid's settings by doubling rather than by adding, so the small values get as much room as the large ones.
+A parameter's values go in equal ratios rather than equal steps, so a delay from 1 to 512 spends as many cells below 20 as above it. Only where the range lies above zero; elsewhere the steps stay even. The G button on from.
 
 ### Sweep start value
 
@@ -759,7 +769,8 @@ Geometric sweep — a parameter's values in equal ratios rather than equal steps
 Sweep start value — type or scroll
 
 <!-- key: sweep-lo -->
-Sweep start, as a fraction of the parameter's range
+Sweep start — the setting the first picture of the Grid has, from the bottom of the knob's range at 0 to its top at 1.
+It is a fraction of the parameter's range.
 
 <!-- key: rst-swlo -->
 Reset sweep start
@@ -780,7 +791,8 @@ Below the from knob and the sweep runs backwards, which is worth having when the
 ### Drift
 
 <!-- key: sweep-drift -->
-Drift — how fast the sheet moves through its span, in spans a second, −0.5 to 0.5: every cell's place along the sweep is carried on by it and folded back at each end, so the sheet runs to the end of from and to and back with no jump in any cell. The labels follow. A csrc or cmap sweep drifts one entry at a time, round its list.
+Drift — keeps every picture of the Grid slowly changing, there and back. 0 holds them still.
+How fast the sheet moves through its span, in spans a second, −0.5 to 0.5: every cell's place along the sweep is carried on by it and folded back at each end, so the sheet runs to the end of from and to and back with no jump in any cell. The labels follow. A csrc or cmap sweep drifts one entry at a time, round its list.
 A start sweep does not drift. Set by to's buttons, or to any rate by ctl, a link or MCP.
 
 ### Sweep end value
@@ -789,7 +801,8 @@ A start sweep does not drift. Set by to's buttons, or to any rate by ctl, a link
 Sweep end value — type or scroll
 
 <!-- key: sweep-hi -->
-Sweep end, as a fraction of the parameter's range
+Sweep end — the setting the last picture of the Grid has, from the bottom of the knob's range at 0 to its top at 1.
+It is a fraction of the parameter's range.
 
 <!-- key: rst-swhi -->
 Reset sweep end
@@ -832,7 +845,7 @@ LINE — trace line width, 1 to 10 pixels. Buttons: S Poincaré section, G grati
 Line width value — type or scroll
 
 <!-- key: line-width -->
-Line width — trace thickness in pixels
+Line width — how thick the line is drawn, in pixels
 
 <!-- key: rst-line -->
 Reset line width
@@ -855,7 +868,7 @@ Useful where the figure folds over itself and a solid line obscures its structur
 Point count — type or scroll; 0 is the solid line
 
 <!-- key: dash-duty -->
-Point count — the number of points the trace is drawn as; 0 draws it solid
+Point count — draws the line as this many separate dots; 0 draws it solid
 
 <!-- key: rst-dash -->
 Reset point count (0, solid line)
@@ -870,12 +883,14 @@ Reset point count (0, solid line)
 ### Dots
 
 <!-- key: use-points -->
-Dots — draw every vertex of the trace as a point instead of a connected line
+Dots — draws the line as dots instead of joining them up.
+A point is drawn at every vertex of the trace.
 
 ### Swarm
 
 <!-- key: swarm-sw -->
-Swarm — instead of one trail, carry TRAIL's count of particles through the flow at once, the way spectrometry.mp4's attractor engine draws.
+Swarm — instead of one line, a cloud of dots all carried along by the figure at once.
+It carries TRAIL's count of particles through the flow, the way spectrometry.mp4's attractor engine draws.
 Each switch-on starts them as a tight ball on the attractor, so you first see the ball smear out along the flow, then the attractor as the place they crowd.
 Nearer particles are drawn larger and brighter, which separates the front of the figure from the back. SPEED sets how far they move each frame.
 Works on the 3-D flows, and how many particles is TRAIL. On a map the same button is D, the density view; on any other model it does nothing.
@@ -883,7 +898,8 @@ Works on the 3-D flows, and how many particles is TRAIL. On a map the same butto
 ### Density
 
 <!-- key: density-sw -->
-Density — on a map, instead of a frame's points, how often the orbit has landed in each part of the plane since the view was switched on, on a log scale and in the trace's colors, the way ratwolfzero/hopalong_python draws.
+Density — shows where the dots land most often, brighter the more often they have. It works on the maps.
+Instead of a frame's points, how often the orbit has landed in each part of the plane since the view was switched on, on a log scale and in the trace's colors, the way ratwolfzero/hopalong_python draws.
 It fills in over a few seconds, ten iterates for every TRAIL point each frame, and brings out the folds a point plot shows only as a flat cloud.
 A parameter change, or switching it on again, starts the count over.
 
@@ -896,7 +912,8 @@ TRAIL — trail length, in vertices, and trail mode. The buttons select the mode
 Trail length value (vertices) — type or scroll
 
 <!-- key: trail-slider -->
-Trail length — number of most recent vertices drawn
+Trail length — how much of the line stays on the screen: short is a comet, long the whole figure.
+The number of the most recent points drawn.
 
 <!-- key: rst-trail -->
 Reset trail length
@@ -915,8 +932,8 @@ Persist — the frame is not cleared; the trace accumulates. TRAIL's + button.
 ### Ring
 
 <!-- key: ring-sw-cell -->
-Ring — beam mode: only the advancing head is integrated each frame and the trail is its history.
-Parameter and audio changes bend the path from the head forward instead of reshaping the whole curve, and long trails cost little.
+Ring — the trail is what the moving head left behind: turning a knob bends the line from the head on and leaves the rest as it was. Off, the whole line changes at once.
+Beam mode: only the advancing head is integrated each frame and the trail is its history, so long trails cost little.
 TRAIL's − button.
 
 ### Poincaré section

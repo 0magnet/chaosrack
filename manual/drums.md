@@ -63,7 +63,7 @@ Decay — how long the drums of its group ring, as a factor of their own (0.25�
 ### Flow
 
 <!-- key: drm-flow -->
-Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off.
+Flow — lets the moving figure on the screen play the Drums, about this many hits a minute (0–600); 0 is off.
 A point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat.
 It plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.
 

@@ -41,7 +41,8 @@ A refusal or no camera puts CAM back off and says why. Not on Android yet.
 ### Solo
 
 <!-- key: gen-solo -->
-Solo — the one generator on the rack's signal and the speakers, the others kept as they are and silenced
+Solo — you hear only the generator you pick; the others go quiet and keep their settings.
+It alone is on the rack's signal and the speakers.
 
 ### Rack
 
@@ -244,7 +245,8 @@ The system is the most recent flow mode.
 ### Swept parameter
 
 <!-- key: bif-sweep -->
-Swept parameter — the x axis of the diagram
+Swept parameter — which of the model's numbers runs along the diagram from left to right.
+It is the x axis of the diagram.
 
 ### DRIVE
 
@@ -269,7 +271,8 @@ Wave — the carrier waveform: square, pulse, or a sub-octave square (divided by
 ### Wave
 
 <!-- key: fvf-wave -->
-Wave — carrier waveform
+Wave — the shape of the new sound's wave, and so how it sounds: square is hollow, pulse a thin buzz, sub/2 an octave lower.
+It is the carrier's waveform.
 
 <!-- key: rst-fvf-wave -->
 Reset wave (pulse)
@@ -282,7 +285,8 @@ Mod — the modulator topology: ring (four-quadrant) or AM (balanced)
 ### Mod
 
 <!-- key: fvf-mod -->
-Mod — modulator topology
+Mod — how the new sound and yours are combined: ring makes it clang like a bell, AM keeps more of the original.
+It is the modulator's topology.
 
 <!-- key: rst-fvf-mod -->
 Reset mod (ring)
@@ -304,7 +308,8 @@ Built-in solid — or a file loaded from disk
 ### Lissajous keys
 
 <!-- key: lissajou-keys -->
-Keys — take a, b and c from the notes the Keys sound, the nearest small whole-number ratio within 20 cents, none over 20: a major triad draws 4:5:6 and a minor one 10:12:15.
+Keys — the notes you play draw the curve: each chord gives its own figure.
+It takes a, b and c from the notes the Keys sound, the nearest small whole-number ratio within 20 cents, none over 20: a major triad draws 4:5:6 and a minor one 10:12:15.
 The lowest three notes count. One note draws 1:1:2, and two draw their ratio with c the lower note an octave up.
 The figure redraws as the chord changes and keeps the last chord while no key sounds. Off, the knobs come back.
 A link carries it as ljk=1, and an agent throws it with control_set lissajou-keys.
@@ -312,7 +317,8 @@ A link carries it as ljk=1, and an agent throws it with control_set lissajou-key
 ### Pass-through
 
 <!-- key: desk-pass -->
-Pass-through — where the mouse goes while the Desk MODEL is on screen.
+Pass-through — whether a click on the Desk goes to its windows, or turns the view.
+It is where the mouse goes while the Desk MODEL is on screen.
 Off: dragging turns the model, and Ctrl-drag reaches the desk.
 On: dragging reaches the desk — moving windows, resizing them, pressing their buttons — and Ctrl-drag turns the model.
 Control always inverts the switch, so both gestures are available either way.
