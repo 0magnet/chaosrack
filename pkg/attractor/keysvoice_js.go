@@ -33,6 +33,7 @@ package attractor
 import (
 	"math"
 	"slices"
+	"sync"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -357,8 +358,20 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	}
 	k.hammerStrike(ctx, v, t0)
 	v.g.Get("gain").Call("setValueAtTime", level, t0)
+	if len(v.srcs) > 0 {
+		voiceEndCut().Invoke(v.srcs[0], lp, v.g)
+	}
 	return v
 }
+
+// voiceEndCut takes a note's filter and its output off once the source given
+// has stopped, which all of a note's do together. A filter left connected goes
+// on being worked out until the browser collects it, and a loop's notes pile
+// up faster than that.
+var voiceEndCut = sync.OnceValue(func() js.Value {
+	return js.Global().Get("Function").New("src", "lp", "g", "src.onended = () => { lp.disconnect(); g.disconnect(); };")
+
+})
 
 // hammerStrike sounds the noise layer's burst into v's filter at t0, as the
 // Synth bay is set: the hammer, the quill, the tine's click. It ends itself.

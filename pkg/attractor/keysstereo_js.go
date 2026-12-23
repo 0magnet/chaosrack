@@ -283,9 +283,10 @@ type keyFanMove struct{ at, place float64 }
 
 // fanJoin has the note go through a panner of its own.
 func (v *keyVoice) fanJoin(ctx, master js.Value, s *keysStereo) {
-	if v.fanPlace.Truthy() {
-		return
+	if v.fanPlace.Truthy() || v.end <= ctx.Get("currentTime").Float() {
+		return // it has a panner, or has stopped and is off already
 	}
+
 	v.fanPlace = ctx.Call("createGain")
 	var place js.Value
 	if v.sided {
