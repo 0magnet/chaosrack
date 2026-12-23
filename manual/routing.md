@@ -50,7 +50,7 @@ A dashed pin is one that cannot be made.
 - <!-- key: mix-src=mx --> MODEL X — the model's x, from Model Out
 - <!-- key: mix-src=my --> MODEL Y — the model's y, from Model Out
 - <!-- key: mix-src=mz --> MODEL Z — the model's z, from Model Out
-- <!-- key: mix-src=ky --> KEYS — the keyboard, as the Synth bay voices it
+- <!-- key: mix-src=ky --> KEYS — the keyboard, as the Synth bay voices it: its left on the L rows and MOD A, its right on the R rows and MOD B
 - <!-- key: mix-src=dr --> DRUMS — the Matrix's rhythm section
 - <!-- key: mix-src=tm --> MATRIX — the tone matrix's pings
 - <!-- key: mix-src=fx --> SOUNDS — the running model's own sounds: Pong, Bounce, the FVF wobbulator
@@ -98,6 +98,7 @@ SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A a
 The Quad Embedding draws each note on an axis of its own then.
 Turning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back.
 The speakers play the chord whole either way.
+The rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.
 
 - <!-- key: mixer-spread=0 --> off — the whole chord on every row KY is pinned to
 - <!-- key: mixer-spread=1 --> on — a note to each of the four rows, the fifth on the first row again

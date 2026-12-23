@@ -70,6 +70,11 @@ type keyVoice struct {
 
 	// tuning is its course through the Synth bay's tuning.
 	tuning keysynth.TuningCourse
+
+	// fanMoves is its places in the fan, the latest it is at and those to
+	// come, and fanPlace the gain that has its panner there (keysstereo_js.go).
+	fanMoves []keyFanMove
+	fanPlace js.Value
 }
 
 // keyLayer is one param a note runs an envelope on: a layer's gain, the FM
@@ -415,6 +420,7 @@ func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
 		observeVoiceStolen(o.v.midi, o.at)
 	}
 	k.taken = k.taken[:0]
+	k.fanDeal(ctx, max(t0, v.start))
 	if mixSpread.on {
 		mixSpreadBuild(ctx)
 		k.deal(ctx, max(t0, v.start))

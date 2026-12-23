@@ -13,7 +13,7 @@ It is heard on the Mixer's KY column.
 <!-- key: syn-preset -->
 Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.
 All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised.
-RSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
+RSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
 
 - <!-- key: syn-preset=piano --> piano — a struck string: slightly sharp overtones fading at their own rates, two strings beating in unison, and a hammer
 - <!-- key: syn-preset=epiano --> electric piano — a tine piano by FM: a bark at the attack fading into a nearly pure tone
@@ -72,12 +72,13 @@ The string's partials are not quite harmonic, so each lands at a different phase
 A tenth of a millisecond, at middle C half a period, is enough to make the strike 70% louder or not and change which partials it has, so the timbre changed from strike to strike at random, and more when the computer was busy.
 RSTK piano, the default, strikes the note that is sounding instead, as a piano does; stack makes the effect a sound to dial with PHAS; random keeps the old surprise.
 
-## String
+## String · Stereo
 
 <!-- key: synth-string -->
 String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate.
-Every knob here is silent while STR is 0, where most presets put it.
+Every knob of the string's is silent while STR is 0, where most presets put it.
 PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.
+CHOR and PAN are not the string's: they move all of the Keys left and right.
 
 ### String level
 
@@ -122,13 +123,40 @@ Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR 
 Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.
 Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 
-## Wave · FM
+### Chorus
+
+<!-- key: syn-chor -->
+Chorus — the outer knob: how much the Keys are thickened and widened, by a copy of them a hundredth of a second late that slowly drifts.
+At 0 it is off and RATE, the knob inside it, does nothing. Hear it on headphones or two speakers.
+PRST leaves it as it is, except a preset you saved.
+
+### Chorus rate
+
+<!-- key: syn-crat -->
+Chorus rate — the knob inside CHOR: how many times a second the copy drifts there and back.
+Slow is a wide shimmer, fast a flutter. Does nothing while CHOR is 0.
+
+### Pan
+
+<!-- key: syn-pan -->
+Pan — the outer knob: how far the Keys swing from left to right and back.
+At 0 it is off and RATE, the knob inside it, does nothing. At 1 one side is about 9 dB louder at each end of the swing, and a little less with FAN up.
+PRST leaves it as it is, except a preset you saved.
+
+### Pan rate
+
+<!-- key: syn-prat -->
+Pan rate — the knob inside PAN: how many times a second it swings there and back.
+0.1 takes ten seconds. Does nothing while PAN is 0.
+
+## Wave · FM · Fan
 
 <!-- key: synth-wave -->
 Wave · FM — two layers.
 WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away.
 FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades.
 Each is silent while its level is 0.
+FAN is not theirs: it spreads the notes of a chord from left to right.
 
 ### Wave shape
 
@@ -183,6 +211,13 @@ Needs FM up. It fades over IDEC, so listen at the start of the note.
 <!-- key: syn-idec -->
 Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark.
 Needs FM and INDX up.
+
+### Fan
+
+<!-- key: syn-fan -->
+Fan — spreads the notes held together from left to right, the lowest on the left and the highest on the right, as on a piano.
+You need two notes or more: one alone stays in the middle. It moves nothing by itself, so a figure that stands still goes on standing still.
+PRST leaves it as it is, except a preset you saved.
 
 ## Noise
 
@@ -343,3 +378,32 @@ Some sounds drift whatever TUNE says, because their own parts are not in exact r
 The Pythagorean figure stands still too, but its thirds are not simple ratios, so it is a much denser one.
 
 The scales are published ones. 5-limit is Ellis's Duodene, from his translation of Helmholtz's On the Sensations of Tone. Pythagorean is Henri Arnaut de Zwolle's. Both, and the 7-limit "First 12-note Highschool scale", are in the [Scala scale archive](https://www.huygens-fokker.org/scala/downloads.html). Meantone is Pietro Aaron's of 1523, also there, with its minor sixth moved to a pure 8:5.
+
+## Stereo
+
+Three controls make the Keys different on the left and the right: CHOR and PAN beside the String, and FAN beside the FM. With all three at 0 both sides are the same.
+
+- CHOR makes each note wider and fuller. The sides differ by a slowly drifting copy of the notes.
+- PAN carries the whole sound from side to side.
+- FAN gives each note of a chord its own place, and leaves it there.
+
+They change the picture as well. The Stereo Embedding draws the left against the right. When both are the same it can only draw a flat figure, and head on that is a single slanted line. With any of the three up the two sides differ and the figure opens.
+
+[A held C major chord in the Stereo Embedding](LINK) opens with FAN and TUNE at 1. Press Play on the Player. Turn FAN down to 0 and the figure closes to a line. Then turn CHOR up instead.
+
+What each does to a figure that TUNE has made stand still:
+
+- FAN opens it, and it still stands still.
+- PAN turns it slowly, like a picture swinging on a nail. Its shape and its size stay as they are.
+- CHOR makes it breathe: it opens, closes and leans as the copy drifts. That is what a chorus is, so for a figure that keeps still leave CHOR at 0.
+
+The Polar and Takens models listen to one signal, and that is the two sides added together until you turn their SRC. Added together the sides cancel what the chorus and the fan have put between them, so little changes. Turn SRC to L or R to hear with one ear, or to side for only what differs.
+
+Good to know:
+
+- Played on one speaker nothing goes missing. The chorus leaves the sum of the sides alone but for being a little quieter.
+- The Mixer sends the Keys' left to SPK L, RACK L and MOD A, and their right to SPK R, RACK R and MOD B.
+- With SPREAD on, each note goes whole to a row of its own, so RACK and MOD get the notes without CHOR, PAN and FAN. The speakers still have them.
+- The echo and the reverb keep a note on its side.
+- The arpeggiator's notes are fanned out by all the keys held for it.
+- The Matrix is not changed by these, even with its WAVE on syn.

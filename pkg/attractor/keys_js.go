@@ -36,6 +36,7 @@ var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "
 type keyboard struct {
 	voicePool
 	room      synthRoom
+	stereo    keysStereo
 	arp       keyArp
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
@@ -228,8 +229,9 @@ func (k *keyboard) ensureGraph() js.Value {
 	if !k.master.Truthy() {
 		k.master = ctx.Call("createGain")
 		mixEnsure(ctx)
-		k.master.Call("connect", mixIn("ky"))
-		k.room.connect(k.master, mixIn("ky"))
+		in := k.stereo.connect(ctx, mixIn("ky"))
+		k.master.Call("connect", in)
+		k.room.connect(k.master, in)
 	}
 	k.ctx = ctx
 	k.updateRouting()

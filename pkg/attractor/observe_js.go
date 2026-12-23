@@ -203,6 +203,8 @@ func observeSourceTap(ctx js.Value, key string) js.Value {
 		return js.Undefined()
 	}
 	g := ctx.Call("createGain")
+	g.Set("channelCount", 1) // the Keys, left and right, as one
+	g.Set("channelCountMode", "explicit")
 	g.Get("gain").Set("value", (float64(mixer.pin[0][s])+float64(mixer.pin[1][s]))/2)
 	in.Call("connect", g)
 	return g

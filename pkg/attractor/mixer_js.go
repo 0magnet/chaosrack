@@ -390,18 +390,28 @@ func mixBuild(ctx js.Value) {
 			continue // the capture: Go has it, and the speakers never do
 		}
 		in := ctx.Call("createGain")
-		// One signal a column: a stereo instrument is summed into it, and
-		// its pins put it where it goes.
-		in.Set("channelCount", 1)
+		// One signal a column, but the Keys: a stereo instrument is summed into
+		// it, and its pins put it where it goes. The Keys are left and right, and
+		// each side goes to the rows of its own.
+		ch := 1
+		if src.key == "ky" {
+			ch = 2
+		}
+		in.Set("channelCount", ch)
 		in.Set("channelCountMode", "explicit")
 		mixOut.in[s] = in
+		from := in
+		if ch == 2 {
+			from = ctx.Call("createChannelSplitter", 2)
+			in.Call("connect", from)
+		}
 		for r := range mixRows {
 			if !mixAllowed(r, s) || (mixRackRow(r) && src.in >= 0) {
 				continue // the bus mixes Go's own sources for the rack
 			}
 			g := ctx.Call("createGain")
 			g.Get("gain").Set("value", 0)
-			in.Call("connect", g)
+			from.Call("connect", g, r%2*(ch-1))
 			dst := mixOut.spk
 			switch {
 			case mixModRow(r):
