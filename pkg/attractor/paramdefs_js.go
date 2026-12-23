@@ -82,6 +82,21 @@ var paramValues = map[string]*float32{
 	"songsphere-follow": surfaceKnob("songsphere", "songsphere-follow"), "songsphere-keep": surfaceKnob("songsphere", "songsphere-keep"),
 	"songsphere-lag": surfaceKnob("songsphere", "songsphere-lag"), "songsphere-wide": surfaceKnob("songsphere", "songsphere-wide"),
 
+	"bands-dim": surfaceKnob("bands", "bands-dim"), "bands-dots": surfaceKnob("bands", "bands-dots"),
+	"bands-drift": surfaceKnob("bands", "bands-drift"), "bands-names": surfaceKnob("bands", "bands-names"),
+	"bands-notes": surfaceKnob("bands", "bands-notes"), "bands-share": surfaceKnob("bands", "bands-share"),
+	"bands-turn": surfaceKnob("bands", "bands-turn"), "bands-values": surfaceKnob("bands", "bands-values"),
+
+	"padic-dim": surfaceKnob("padic", "padic-dim"), "padic-levels": surfaceKnob("padic", "padic-levels"),
+	"padic-move": surfaceKnob("padic", "padic-move"), "padic-names": surfaceKnob("padic", "padic-names"),
+	"padic-prime": surfaceKnob("padic", "padic-prime"), "padic-slide": surfaceKnob("padic", "padic-slide"),
+	"padic-turn": surfaceKnob("padic", "padic-turn"),
+
+	"unitdist-dim": surfaceKnob("unitdist", "unitdist-dim"), "unitdist-names": surfaceKnob("unitdist", "unitdist-names"),
+	"unitdist-set": surfaceKnob("unitdist", "unitdist-set"), "unitdist-size": surfaceKnob("unitdist", "unitdist-size"),
+	"unitdist-step": surfaceKnob("unitdist", "unitdist-step"), "unitdist-sweep": surfaceKnob("unitdist", "unitdist-sweep"),
+	"unitdist-turn": surfaceKnob("unitdist", "unitdist-turn"),
+
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 

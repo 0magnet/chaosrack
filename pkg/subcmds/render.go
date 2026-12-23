@@ -234,6 +234,8 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
 - soundtube is the same path as a tube, thick where it is loud. harmony is
   the chord on a torus of notes, songsphere the chords so far round a sphere;
   both hear the signal from its start. They are surfaces, so no .svg.
+- padic, bands and unitdist are drawn with no signal at all, and with one its
+  notes light them.
 - ruttetra draws the sound rather than the camera with --set rutt-src=1.
 - spectrogram, rta, xfer and recurrence are drawn as .png plots of the whole
   signal. The transfer function runs from the left channel (reference) to

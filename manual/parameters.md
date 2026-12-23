@@ -545,6 +545,116 @@ loud — how much the thickness follows the loudness: at 0 the tube is as thick 
 <!-- key: p.soundtube-turn -->
 turn — keeps the figure turning through the fourth dimension, in degrees a second; 0 holds it still.
 
+### Number Tree prime
+
+<!-- key: p.padic-prime -->
+prime — the number whose factors count: two numbers are close when it divides their difference many times. 2 goes with octaves, 3 with fifths, 5 with major thirds, 7 with sevenths.
+
+### Number Tree slide
+
+<!-- key: p.padic-slide -->
+slide — from the ordinary line at 0 to the tree at 1. With MOVE above 0 this is how far toward the tree the numbers go before they turn back.
+
+### Number Tree levels
+
+<!-- key: p.padic-levels -->
+level — how many times the tree forks. It stops at 8 for 2, at 5 for 3 and at 3 for 5 and 7, which keeps it under 350 numbers.
+
+### Number Tree dimensions
+
+<!-- key: p.padic-dim -->
+dim — the tree flat in the plane, or standing in space.
+
+### Number Tree move
+
+<!-- key: p.padic-move -->
+move — how fast the numbers go to the line and back by themselves; 0 holds them where SLIDE is.
+
+### Number Tree turn
+
+<!-- key: p.padic-turn -->
+turn — how fast the tree turns, in degrees a second; it does nothing while DIM is 2-D.
+
+### Number Tree names
+
+<!-- key: p.padic-names -->
+name — the numbers written beside 0, 1, the powers of the prime and the notes sounding, or no writing.
+
+### Rubber Bands dots
+
+<!-- key: p.bands-dots -->
+dots — how many dots there are; turning it, or DIM, puts dragged dots back. A chord brings its own.
+
+### Rubber Bands share
+
+<!-- key: p.bands-share -->
+share — which dots share something: mixed groups, all of them one thing, each with the next, or each with the next two.
+
+### Rubber Bands values
+
+<!-- key: p.bands-values -->
+vals — how many values each shared thing can have: 2 is one yes or no, and 4 costs twice as much, 8 three times.
+
+### Rubber Bands dimensions
+
+<!-- key: p.bands-dim -->
+dim — the dots in the plane, where a cost is half a band's length, or in space, where it is the mean width of the shape round them.
+
+### Rubber Bands drift
+
+<!-- key: p.bands-drift -->
+drift — how far the dots wander by themselves; at 0 they rest, a unit from their neighbors.
+
+### Rubber Bands turn
+
+<!-- key: p.bands-turn -->
+turn — how fast the figure turns, in degrees a second; it does nothing while DIM is 2-D.
+
+### Rubber Bands notes
+
+<!-- key: p.bands-notes -->
+notes — on, a chord takes the dots for its notes, placed by fifths, with one band round them; off, the dots ignore the sound.
+
+### Rubber Bands names
+
+<!-- key: p.bands-names -->
+name — the costs and the notes' names written on the picture, or no writing.
+
+### Unit Distances set
+
+<!-- key: p.unitdist-set -->
+set — which dots: a square grid, a triangular grid, the number field of the 2026 recipe at its smallest, or triangles added together. DIM gives each its version in space.
+
+### Unit Distances step
+
+<!-- key: p.unitdist-step -->
+step — which length counts as one step, of the four picked for each SET, shortest first; the picture says what it is.
+
+### Unit Distances size
+
+<!-- key: p.unitdist-size -->
+size — how many dots; some sets grow only every second notch.
+
+### Unit Distances dimensions
+
+<!-- key: p.unitdist-dim -->
+dim — the dots in the plane, as in Erdős's question, or in space.
+
+### Unit Distances sweep
+
+<!-- key: p.unitdist-sweep -->
+sweep — how fast rings of light go out from the middle while no note sounds; 0 holds them still.
+
+### Unit Distances turn
+
+<!-- key: p.unitdist-turn -->
+turn — how fast the figure turns, in degrees a second; it does nothing while DIM is 2-D.
+
+### Unit Distances names
+
+<!-- key: p.unitdist-names -->
+name — the counts and the step written under the picture, or no writing.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->

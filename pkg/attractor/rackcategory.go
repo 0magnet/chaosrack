@@ -199,7 +199,7 @@ var rackRowGroups = []rowGroup{
 	// with its own monitor and a bank of its own, and only one of the two was
 	// ever running; one bank the size of the biggest model serves them all,
 	// the same knobs turned to whichever model is playing.
-	{Label: "Visual", Cats: []string{"Attractors", "Maps", "Solids", "Geometry", "Sequences", "Scope", "Embeddings", "Audio", "Video"}},
+	{Label: "Visual", Cats: []string{"Attractors", "Maps", "Solids", "Geometry", "Sequences", "Scope", "Embeddings", "Audio", "Math", "Video"}},
 }
 
 // rowOfCategory is the row a category is drawn in.

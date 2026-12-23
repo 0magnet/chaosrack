@@ -80,6 +80,9 @@ Solids — what is drawn on a surface: the STL viewer's file from disk, a termin
 <!-- key: cat.Audio -->
 Audio — displays of the live signal: the spectrogram, the FVF wobbulator, the recurrence plot, the RTA, the transfer function and the waterfall
 
+<!-- key: cat.Math -->
+Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands and the Unit Distances. Notes light them
+
 <!-- key: cat.Video -->
 Video — what the camera shows (CAM, on the Console): Rutt-Etra, the picture scanned into lines that stand out as far as it is bright
 

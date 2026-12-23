@@ -94,6 +94,14 @@ func audioSignal() (l, r []float32, err error) {
 		audiosrc.NewTestSource(sig, renderSampleRate).Fill(l, r)
 		return l, r, nil
 	}
+	if secs <= 0 && attractor.SilentFigure(renderModel) {
+		secs = 4
+		if renderFrames > 0 {
+			secs = float64(renderFrames) / float64(max(renderFPS, 1))
+		}
+		n := int(secs * renderSampleRate)
+		return make([]float32, n), make([]float32, n), nil
+	}
 	if secs <= 0 {
 		return nil, nil, fmt.Errorf("%s is drawn from audio: %s", renderModel, audioHint)
 	}
@@ -118,7 +126,7 @@ func renderAudio(cmd *cobra.Command) error {
 	if err != nil {
 		return err
 	}
-	if rms(l, r) < 1e-4 {
+	if rms(l, r) < 1e-4 && !attractor.SilentFigure(renderModel) {
 		errln("chaosrack: the signal is silent (is anything playing?)")
 	}
 	if soundFigureModel(renderModel) {
