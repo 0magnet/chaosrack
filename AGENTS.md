@@ -111,7 +111,8 @@ For a model drawn as lines, such as the Gyroid (implicitsurface.go):
    needs a sound, a link's settings or more than one knob goes in uitool's
    portraittable.go instead.
 5. Run `make catalog`, which captures the panel for the native rack, and
-   `chaosrack uitool portraits` for the README's pictures.
+   `chaosrack uitool portraits` and `chaosrack uitool readme` for the README,
+   whose count of the models goes up by one.
 
 A flow or a map needs no `Lines`. Its equations and constants go in
 pkg/dynamics, and a one line `Model` with them as text goes in modelflows.go.
