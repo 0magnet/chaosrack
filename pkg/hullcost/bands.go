@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -42,8 +43,9 @@ type Bands struct {
 	Drift    float64
 	Notes    bool // a chord takes the beads
 	Names    bool
-	Beamed   bool    // drawn by Beam, which writes nothing under the figure
-	Eye      float64 // how far before the middle it is seen from, 0 for no perspective
+	Beamed   bool          // drawn by Beam, which writes nothing under the figure
+	View     beampath.View // the side it is seen from, for its names (beam.go)
+	Eye      float64       // how far before the middle it is seen from, 0 for no perspective
 
 	clock     float64
 	depth     float64 // 0 flat to 1 solid, on the way to Solid; under 0 before the first
@@ -58,8 +60,9 @@ type Bands struct {
 	quiet     float64 // seconds since the last note
 	mesh      beadmesh.Mesh
 
-	labels  []int        // which way each cost has stepped aside
-	written [][3]float64 // where the costs were last written, x and y, and how wide
+	labels  []int           // which way each cost has stepped aside
+	names   beampath.Labels // where the beam wrote them (beam.go)
+	written [][3]float64    // where the costs were last written, x and y, and how wide
 }
 
 // bead is a place now.

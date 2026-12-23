@@ -17,6 +17,8 @@ type BeamFigure interface {
 	// Press tells it which of the rack's keys are down, as MIDI keys, and
 	// which have gone down since the last call, let go again or not.
 	Press(held, struck []int)
+	// SeenFrom tells it which side it is seen from, for what it writes.
+	SeenFrom(v beampath.View)
 	// beamed reports whether it is drawn by the beam now.
 	beamed() bool
 }
@@ -42,6 +44,18 @@ func (l *beamLook) figureNext(f BeamFigure, dt float64) Figure {
 		return surfaceFigure(f.SurfaceNext(dt), f.Reach())
 	}
 	return pathFigure(l.next(f, dt))
+}
+
+// SeenFrom does nothing for a figure that writes nothing.
+func (*beamLook) SeenFrom(beampath.View) {}
+
+// FigureSeenFrom tells f which side it is seen from, if it writes: across is
+// where in the picture's own directions each of the model's axes goes, a row
+// each for across, up and toward the viewer.
+func FigureSeenFrom(f SoundFigure, rows [3][3]float64) {
+	if b, ok := f.(BeamFigure); ok {
+		b.SeenFrom(beampath.View{Across: rows[0], Up: rows[1], Toward: rows[2]})
+	}
 }
 
 // pathFigure is a beam's path as a Figure.

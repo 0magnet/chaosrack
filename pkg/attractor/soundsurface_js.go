@@ -157,7 +157,11 @@ func (s *surfaceMode) draw() {
 // drawPath is the frame of a figure drawn by the beam, through the flows' own
 // pipeline: the line, the gradient, persistence, the beam and Model Out.
 func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
+	if !s.layer && !viewSplit() {
+		opening.flatFollow(s.key)
+	}
 	b.Advance(dt)
+	b.SeenFrom(viewBeam())
 	b.Beam(&s.path)
 	// Its middle is the model's own, whatever is lit.
 	sim.centerOffset, sim.centerReady = [3]float32{}, true

@@ -71,9 +71,10 @@ func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 		return fmt.Errorf("%s needs -o", renderModel)
 	}
 	if m := attractor.ModelOf(renderModel); (m.FaceOn || m.Opens.Links) && !cmd.Flags().Changed("angle") {
-		pose, _ := attractor.OpeningPose(m.Key)
+		pose, _ := attractor.OpeningPose(m.Key, attractor.OpeningFlat(m.Key, attractor.KnobDefault))
 		renderSpin = pose[:]
 	}
+	attractor.FigureSeenFrom(f, drawOptions().View.Rows())
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	if ext != ".gif" && !isVideo(renderOut) {
 		if renderFrames > 1 {

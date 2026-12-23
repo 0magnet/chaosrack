@@ -20,53 +20,113 @@ import (
 // beam is never blanked. It rests on each number when all its digits are in.
 
 // treeSpread is how much less each digit pushes than the one before, across
-// and up.
+// and up, in space. In the plane it is flatRatio.
 var treeSpread = map[int]struct{ across, up float64 }{
-	2: {0.72, 0.86}, 3: {0.55, 0.72}, 5: {0.4, 0.6}, 7: {0.34, 0.55},
+	2: {0.78, 0.76}, 3: {0.62, 0.66}, 5: {0.45, 0.55}, 7: {0.38, 0.5},
 }
 
-// push is where a digit's value sends the beam.
-type push = beampath.Point
+// treeSag is how far the tree's height falls toward its edge, by the square of
+// the way out, of the whole height: the crown is a dome, its outer branches lean
+// out, and the numbers do not all stand at one height.
+const treeSag = 0.62
 
-// pushes are each digit's, by its place from 0 and its value, at Slide and in
-// as many dimensions as the tree has now.
+// push is where a digit's value sends the beam: along the line, and on the tree
+// before it is fitted to the picture.
+type push struct {
+	line float64
+	tree beampath.Point
+}
+
+// pushes are each digit's, by its place from 0 and its value, in as many
+// dimensions as the tree has now.
 func (t *Tree) pushes(p, levels int) [][]push {
-	s := t.slid()
 	spread := treeSpread[p]
-	var wide, tall float64
-	for k := range levels {
-		wide += math.Pow(spread.across, float64(k))
-		tall += math.Pow(spread.up, float64(k))
-	}
+	spread.across = flatRatio[p] + (spread.across-flatRatio[p])*t.depth
 	last := float64(max(Power(p, levels)-1, 1))
 	out := make([][]push, levels)
 	for k := range out {
 		out[k] = make([]push, p)
-		across := math.Pow(spread.across, float64(k)) / wide * Extent * 0.95
-		up := math.Pow(spread.up, float64(k)) / tall * Extent * treeCrown * t.depth
-		turn := float64(k) * 0.9
+		across, up := math.Pow(spread.across, float64(k)), treeRise*math.Pow(spread.up, float64(k))*t.depth
+		turn := float64(k) * (0.5 + 0.4*t.depth)
 		if p == 2 {
 			turn = float64(k) * math.Pi / 2 // the tree of H's
 		}
 		for d := range out[k] {
 			sin, cos := math.Sincos(2*math.Pi*float64(d)/float64(p) + turn)
-			line := float64(d) * float64(Power(p, k)) / last * 2 * Extent * 0.95
 			out[k][d] = push{
-				line*(1-s) + across*cos*s,
-				(across*sin*(1-t.depth) + up) * s,
-				across * sin * t.depth * s,
+				float64(d) * float64(Power(p, k)) / last,
+				beampath.Point{across * cos, across*sin*(1-t.depth) + up, across * sin * t.depth},
 			}
 		}
 	}
 	return out
 }
 
-// treeCrown is how high the tree is over its trunk, and treeTrunk how long
-// that is, in Extents.
+// treeRise is how far up the first digit pushes in space, of its way across,
+// and treeTrunk how long the trunk is, of the crown's height.
 const (
-	treeCrown = 1.35
-	treeTrunk = 0.5
+	treeRise  = 1.15
+	treeTrunk = 0.2
 )
+
+// treeFit puts the tree in the picture.
+type treeFit struct {
+	slide, depth float64
+	sag, wide    float64 // how much the crown sags, and how wide it is
+	k, up        float64 // the scales across and up
+	middle       float64
+}
+
+// fit is the tree's, from where all its numbers are.
+func (t *Tree) fit(pushes [][]push) treeFit {
+	f := treeFit{slide: t.slid(), depth: t.depth, k: 1, up: 1}
+	ends := []beampath.Point{{}}
+	for _, digit := range pushes {
+		next := make([]beampath.Point, 0, len(ends)*len(digit))
+		for _, a := range ends {
+			for _, d := range digit {
+				next = append(next, beampath.Point{a[0] + d.tree[0], a[1] + d.tree[1], a[2] + d.tree[2]})
+			}
+		}
+		ends = next
+	}
+	for _, a := range ends {
+		f.wide = max(f.wide, math.Hypot(a[0], a[2]))
+	}
+	height := 0.0 // what the digits push up, beside their ways about
+	for _, digit := range pushes {
+		for _, d := range digit {
+			height += d.tree[1] / float64(len(digit))
+		}
+	}
+	f.sag = treeSag * height
+	var low, high, side float64
+	for _, a := range ends {
+		y := f.sagged(a)
+		low, high = min(low, y), max(high, y)
+		side = max(side, math.Abs(a[0]), math.Abs(a[2]))
+	}
+	low -= treeTrunk * height
+	f.middle = (low + high) / 2 * t.depth
+	tall := max(high-f.middle, f.middle-low, 1e-9)
+	even := Extent * 0.95 / max(tall, side)
+	f.k, f.up = min(Extent*0.95/side, 1.3*even), min(Extent*0.95/tall, 1.3*even)
+	return f
+}
+
+func (f *treeFit) sagged(a beampath.Point) float64 {
+	return a[1] - f.sag*(a[0]*a[0]+a[2]*a[2])/max(f.wide*f.wide, 1e-9)
+}
+
+// at is where the beam is with the digits' pushes added up so.
+func (f *treeFit) at(sum push) beampath.Point {
+	s := f.slide
+	return beampath.Point{
+		(2*sum.line-1)*Extent*0.95*(1-s) + f.k*sum.tree[0]*s,
+		-0.5*Extent*(1-s) + f.up*(f.sagged(sum.tree)-f.middle)*s,
+		f.k * sum.tree[2] * s,
+	}
+}
 
 // walker is the beam on its way through the tree.
 type walker struct {
@@ -113,6 +173,13 @@ func (w *walker) move(to beampath.Point, age, light float64) {
 	}
 }
 
+// The beam's light at rest, and while numbers sound.
+const (
+	restLight = 1.0
+	underNote = 0.45
+	noteLight = 1.9
+)
+
 // Beam puts the tree now in path.
 func (t *Tree) Beam(path *beampath.Path) {
 	if t.depth < 0 {
@@ -121,6 +188,7 @@ func (t *Tree) Beam(path *beampath.Path) {
 	path.Reset()
 	p, levels, count := t.size()
 	pushes, s := t.pushes(p, levels), t.slid()
+	fit := t.fit(pushes)
 	loudest := 0.0
 	lit := make([][]float64, levels+1)
 	for k := range lit {
@@ -133,37 +201,43 @@ func (t *Tree) Beam(path *beampath.Path) {
 			lit[k][i] = max(lit[k][i], l)
 		}
 	}
-	dim := 0.5 - 0.28*loudest
-	origin := beampath.Point{-Extent * 0.95 * (1 - s), -Extent * (0.5*(1-s) + (treeCrown-treeTrunk)/2*s*t.depth)}
+	dim := restLight + (underNote-restLight)*loudest
 	w := walker{path: path, slew: min(max(t.Slew, 0), 1)}
 	hue := func(k int) float64 { return 0.08 + 0.84*float64(k)/float64(levels) }
-	light := func(k, n int) float64 { return dim + 1.1*lit[k][n] }
+	light := func(k, n int) float64 { return dim + (noteLight-underNote)*lit[k][n] }
+	origin := fit.at(push{})
 	root := origin
-	root[1] -= Extent * treeTrunk * s * t.depth
-	w.move(root, 0, light(0, 0))
+	root[1] = origin[1] + (-Extent*0.95-origin[1])*s*t.depth
+	if t.depth > 0.02 {
+		w.move(root, 0, light(0, 0))
+	}
 	w.move(origin, hue(0), light(0, 0))
-	spot := Extent * min(0.012, 0.22/math.Sqrt(float64(count)))
+	spot := Extent * min(0.02, 0.3/math.Sqrt(float64(count)))
 	t.tops = t.tops[:0]
-	var climb func(k, n int, at beampath.Point)
-	climb = func(k, n int, at beampath.Point) {
+	var climb func(k, n int, sum push)
+	climb = func(k, n int, sum push) {
+		at := fit.at(sum)
 		if k == levels {
 			t.rest(&w, n, at, p, levels, s, spot, dim)
 			return
 		}
 		for d := range p {
-			next, to := n+d*Power(p, k), at
-			for i := range to {
-				to[i] += pushes[k][d][i]
+			next, to := n+d*Power(p, k), sum
+			to.line += pushes[k][d].line
+			for i := range to.tree {
+				to.tree[i] += pushes[k][d].tree[i]
 			}
-			w.move(to, hue(k+1), light(k+1, next))
+			w.move(fit.at(to), hue(k+1), light(k+1, next))
 			climb(k+1, next, to)
 			w.move(at, hue(k), light(k+1, next))
 		}
 	}
-	climb(0, 0, origin)
-	w.move(root, 0, light(0, 0))
+	climb(0, 0, push{})
+	if t.depth > 0.02 {
+		w.move(root, 0, light(0, 0))
+	}
 	if t.Names {
-		t.namesBeam(path, p, levels)
+		t.namesBeam(path, p, levels, spot)
 	}
 }
 
@@ -177,29 +251,37 @@ func (t *Tree) rest(w *walker, n int, at beampath.Point, p, levels int, s, spot,
 		top[1] += up * Extent * 1.3
 		hue -= 0.84 * v / float64(levels) * (1 - s)
 	}
-	w.move(top, hue, dim+0.2+l)
-	w.path.Rest(w.at, spot*(0.8+0.5*v/float64(levels))*(1+1.3*l), hue, 0.95+0.65*l)
+	w.move(top, hue, dim+l)
+	w.path.Rest(w.at, spot*(0.7+0.8*v/float64(levels))*(1+0.9*l), hue, 0.75+0.75*dim+1.3*l)
 	t.tops = append(t.tops, numberTop{n, top})
 	if top != at {
 		w.move(at, hue, dim+l)
 	}
 }
 
-// namesBeam writes the numbers sounding, or 0 and the powers of the prime.
-func (t *Tree) namesBeam(path *beampath.Path, p, levels int) {
-	heard := false
-	for _, l := range t.lit {
-		heard = heard || l > 0.3
+// namesBeam writes the numbers sounding and 0, and the powers of the prime as
+// far as there is room.
+func (t *Tree) namesBeam(path *beampath.Path, p, levels int, spot float64) {
+	var labels []beampath.Label
+	add := func(top numberTop, light float64, must bool) {
+		labels = append(labels, beampath.Label{
+			Text: strconv.Itoa(top.number), At: top.at, Room: spot * 1.6, High: Extent * 0.08, Hue: 0.92, Light: light, Must: must,
+		})
 	}
 	for _, top := range t.tops {
-		n, at := top.number, top.at
-		power := n == 0 || Power(p, Valuation(n, p, levels)) == n
-		if heard && t.lit[n] <= 0.3 || !heard && !power {
-			continue
+		if t.lit[top.number] > 0.3 {
+			add(top, 2.4, true)
 		}
-		at[1] += Extent * 0.075
-		path.Text(strconv.Itoa(n), at, beampath.Point{1}, beampath.Point{0, 1}, Extent*0.07, 0.92, 0.9)
 	}
+	for k := levels; k >= 0; k-- { // Power(p, levels) stands for 0
+		n := Power(p, k) % Power(p, levels)
+		for _, top := range t.tops {
+			if top.number == n && t.lit[n] <= 0.3 {
+				add(top, 1.9, k == levels)
+			}
+		}
+	}
+	t.labels.Write(path, t.View, labels, Extent)
 }
 
 // numberTop is where the beam stood on a number.

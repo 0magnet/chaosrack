@@ -26,7 +26,7 @@ func TestLinkOpens(t *testing.T) {
 // not one that a figure which comes up face-on would lose.
 func TestModelOpenings(t *testing.T) {
 	for _, key := range CatalogKeys() {
-		pose, posed := OpeningPose(key)
+		pose, posed := OpeningPose(key, false)
 		if posed && IsFlatScope(key) {
 			t.Errorf("%s comes up face-on and has an opening pose %v", key, pose)
 		}

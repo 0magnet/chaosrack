@@ -1,7 +1,6 @@
 package hullcost
 
 import (
-	"math"
 	"sort"
 	"strconv"
 
@@ -30,6 +29,7 @@ func (b *Bands) Beam(path *beampath.Path) {
 	}
 	bands, _ := b.BandsNow()
 	const beadR = Extent * 0.034
+	var costs []beampath.Label
 	order := make([]int, len(bands))
 	for i := range order {
 		order[i] = i
@@ -63,23 +63,30 @@ func (b *Bands) Beam(path *beampath.Path) {
 			path.To(way[0], band.hue, band.size)
 		}
 		if b.Names && len(places) > 1 {
-			path.Text(strconv.FormatFloat(band.Cost, 'f', 2, 64), middle, Point{1}, Point{0, 1}, Extent*0.07, band.hue, 0.8)
+			costs = append(costs, beampath.Label{Text: strconv.FormatFloat(band.Cost, 'f', 2, 64), At: middle, High: Extent * 0.09, Hue: band.hue, Light: 1.5, Must: true})
 		}
 	}
+	var labels []beampath.Label
 	for i, d := range b.beads {
 		if d.size < 0.05 {
 			continue
 		}
-		r, light := Extent*0.014, 1.2
+		r, light := Extent*0.018, 2.4
 		if i == b.held {
-			r, light = r*1.5, 1.6
+			r, light = r*1.5, 2.7
 		}
 		at := b.shown(d.at)
 		path.Rest(at, r*d.size, 0.5, light*d.size)
-		if d.note >= 0 && b.Names {
-			path.Text(harmony.NoteName(d.note), add(at, scale(unitFlat(at), Extent*0.12)), Point{1}, Point{0, 1}, Extent*0.08, 0.5, 0.9)
+		if b.Names {
+			// Every dot is one for a cost to keep clear of.
+			label := beampath.Label{At: at, Room: Extent * 0.05, High: Extent * 0.1, Hue: 0.5, Light: 2.2, Must: true, Outward: true}
+			if d.note >= 0 {
+				label.Text = harmony.NoteName(d.note)
+			}
+			labels = append(labels, label)
 		}
 	}
+	b.names.Write(path, b.View, append(labels, costs...), Extent)
 }
 
 // netBeam goes along each edge once, on from where it is when it can.
@@ -127,10 +134,10 @@ func (b *Bands) circleBeam(path *beampath.Path) {
 		}
 		at := b.shown(noteAt((fifths*7+7*harmony.Classes)%harmony.Classes, b.Solid))
 		if k == 0 {
-			path.Begin(at, 0.5, 0.35*size)
+			path.Begin(at, 0.5, 0.6*size)
 		} else {
-			path.To(at, 0.5, 0.35*size)
+			path.To(at, 0.5, 0.6*size)
 		}
-		path.Rest(at, Extent*0.006, 0.5, math.Min(0.5, size))
+		path.Rest(at, Extent*0.006, 0.5, 0.9*size)
 	}
 }

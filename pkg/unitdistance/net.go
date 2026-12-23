@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -28,23 +29,24 @@ const (
 	// SizeMax is the most of a Net's Size.
 	SizeMax = 10
 	// StepCount is how many steps each pattern has.
-	StepCount = 4
+	StepCount = 5
 )
 
 // steps are each pattern's steps, squared and over the Divisor squared,
-// shortest first, flat and solid.
+// the first four shortest first, flat and solid. The fifth came later, and is
+// last so that a saved step stays what it was.
 var steps = [2][4][StepCount]Number{
 	{
-		{{A: 1}, {A: 5}, {A: 25}, {A: 65}},
-		{{A: 4}, {A: 28}, {A: 196}, {A: 364}},
-		{{8, -4}, {A: 4}, {16, -4}, {16, 4}},
-		{{A: 4732}, {A: 14196}, ThirdsStep, {A: 118300}},
+		{{A: 1}, {A: 5}, {A: 25}, {A: 65}, {A: 10}},
+		{{A: 4}, {A: 28}, {A: 196}, {A: 364}, {A: 52}},
+		{{8, -4}, {A: 4}, {16, -4}, {16, 4}, {20, -8}},
+		{{A: 4732}, {A: 14196}, ThirdsStep, {A: 118300}, {A: 56784}},
 	},
 	{
-		{{A: 1}, {A: 5}, {A: 14}, {A: 17}},
-		{{A: 2}, {A: 6}, {A: 14}, {A: 26}},
-		{{A: 16}, {34, -6}, {26, 2}, {34, 10}},
-		{{A: 20}, {A: 30}, TetrahedraStep, {A: 90}},
+		{{A: 1}, {A: 5}, {A: 14}, {A: 17}, {A: 9}},
+		{{A: 2}, {A: 6}, {A: 14}, {A: 26}, {A: 10}},
+		{{A: 16}, {34, -6}, {26, 2}, {34, 10}, {A: 32}},
+		{{A: 20}, {A: 30}, TetrahedraStep, {A: 90}, {A: 110}},
 	},
 }
 
@@ -113,6 +115,7 @@ type Net struct {
 	Solid    bool
 	Sweep    float64 // how fast rings of light go out, 0 to 1
 	Names    bool
+	View     beampath.View // the side it is seen from, for its caption (beam.go)
 
 	clock   float64
 	made    settings

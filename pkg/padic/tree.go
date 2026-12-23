@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -19,13 +20,15 @@ type Tree struct {
 	Solid    bool    // in three dimensions
 	Move     float64 // how fast it slides by itself, 0 to 1
 	Names    bool
-	Slew     float64 // how slow the beam is to reach a place, 0 to 1 (beam.go)
+	Slew     float64       // how slow the beam is to reach a place, 0 to 1 (beam.go)
+	View     beampath.View // the side it is seen from, for its names (beam.go)
 
 	clock, swing float64
 	depth        float64 // 0 flat to 1 solid, on the way to Solid
 	lit          []float64
 	mesh         beadmesh.Mesh
 	tops         []numberTop // where the beam last stood on each number (beam.go)
+	labels       beampath.Labels
 
 	places  []namePlace // where each number's name stands (names.go)
 	written []nameWritten

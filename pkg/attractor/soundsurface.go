@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/soundtube"
@@ -136,3 +137,9 @@ func (t soundTube) FigureNext(dt float64) Figure { return surfaceFigure(t.Next(d
 // SoundsFour reports whether a model draws the MOD rows as well as the RACK
 // ones.
 func SoundsFour(key string) bool { return key == "quad" || key == "soundtube" }
+
+// SeenFrom is the side the torus is seen from, for its names.
+func (t harmonyTorus) SeenFrom(v beampath.View) { t.View = v }
+
+// SeenFrom is the side the sphere is seen from, for its outline.
+func (s songSphere) SeenFrom(v beampath.View) { s.View = v }

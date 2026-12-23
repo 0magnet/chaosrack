@@ -134,3 +134,26 @@ func BenchmarkNet(b *testing.B) {
 		n.Surface()
 	}
 }
+
+// Everything the caption says is drawn: a step of √5 does not read as 5.
+func TestCaptionIsWhole(t *testing.T) {
+	var whole, bare beampath.Path
+	for p := PatternSquare; p <= PatternSums; p++ {
+		for _, solid := range []bool{false, true} {
+			n := NewNet()
+			n.Pattern, n.Solid = p, solid
+			for n.Step = 1; n.Step <= StepCount; n.Step++ {
+				n.Advance(0)
+				for _, r := range n.stepName() {
+					bare.Reset()
+					whole.Reset()
+					bare.Text("1", beampath.Point{}, beampath.Point{1}, beampath.Point{0, 1}, 1, 0, 1)
+					whole.Text("1"+string(r), beampath.Point{}, beampath.Point{1}, beampath.Point{0, 1}, 1, 0, 1)
+					if whole.Len() == bare.Len() {
+						t.Errorf("%q in %q is not drawn", r, n.stepName())
+					}
+				}
+			}
+		}
+	}
+}

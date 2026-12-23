@@ -114,7 +114,7 @@ func rackFrames(key string, p *rackPortrait, w, h, n, line int, each func(i int,
 	pose := [3]float64{}
 	if strings.HasPrefix(p.link, openingLink) {
 		o.OpeningSet()
-		pose, _ = attractor.OpeningPose(key)
+		pose, _ = attractor.OpeningPose(key, portraitFlat(key, p.link))
 	}
 	if err := rackLinkOpen(o, key, p.link); err != nil {
 		return err
@@ -414,4 +414,18 @@ func pageLine(link string, w, out int) int {
 	}
 	px := max(1, math.Round(lw*float64(out)/pageFigure))
 	return min(10, int(math.Ceil(px*pageFrame/float64(w))))
+}
+
+// portraitFlat reports whether link shows model key as a drawing on a plane.
+func portraitFlat(key, link string) bool {
+	return attractor.OpeningFlat(key, func(id string) float64 {
+		_, name, _ := strings.Cut(id, "-")
+		for f := range strings.SplitSeq(link, "&") {
+			if v, ok := strings.CutPrefix(f, "p."+name+"="); ok {
+				n, _ := strconv.ParseFloat(v, 64) //nolint:errcheck // rackLinkOpen reports a bad link
+				return n
+			}
+		}
+		return attractor.KnobDefault(id)
+	})
 }

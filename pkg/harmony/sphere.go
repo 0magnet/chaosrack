@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -19,6 +20,7 @@ import (
 // chords are turned round the axis by its place in the circle of fifths, so
 // that related ones lie close and none hides another.
 type Sphere struct {
+	View     beampath.View // the side it is seen from, for its outline (beam.go)
 	Listener *Listener
 	Lag      float64 // how far back the embedding looks, in degrees of the lowest note's turn
 	Wide     float64 // the ribbons' width, in degrees of the sphere

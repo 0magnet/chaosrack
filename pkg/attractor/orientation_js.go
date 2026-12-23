@@ -102,7 +102,7 @@ func faceFlatModel(mode string) {
 	if flatNow(mode) {
 		opening.stilled = opening.stilled || view.ctl.autoRotate
 		normalizeOrientation()
-		if p, posed := OpeningPose(mode); posed && !opening.off {
+		if p, posed := OpeningPose(mode, openingFlat(mode)); posed && !opening.off {
 			setPose([3]float32{wrapTwoPi(float32(p[0])), wrapTwoPi(float32(p[1])), wrapTwoPi(float32(p[2]))})
 		}
 	}
@@ -113,5 +113,5 @@ func opensStill(mode string) bool { return isTexturePlane(mode) || flatNow(mode)
 
 // flatNow reports whether mode draws a plane figure as its knobs stand.
 func flatNow(mode string) bool {
-	return isFlatScope(mode) || !opening.off && OpeningStill(mode) || (mode == "poincare" && sect.View() != sectViewPlane)
+	return isFlatScope(mode) || !opening.off && OpeningStill(mode, openingFlat(mode)) || (mode == "poincare" && sect.View() != sectViewPlane)
 }

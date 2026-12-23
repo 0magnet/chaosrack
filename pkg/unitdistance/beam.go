@@ -109,8 +109,9 @@ func (n *Net) Beam(path *beampath.Path) {
 		n.chainsMake()
 	}
 	lit := n.lights()
-	// Many lines are drawn in the same time as few, each in less of it.
-	dim := min(max(9/math.Sqrt(float64(max(len(n.pairs), 1))), 0.3), 0.7) * (1 - 0.65*n.heard)
+	// Few lines are as bright as a trace. Many lie over one another, and are
+	// told apart by being less than that, but never by much.
+	dim := min(max(24/math.Sqrt(float64(max(len(n.pairs), 1))), restLeast), 1) * (1 - 0.6*n.heard)
 	ring := func(i int) float64 {
 		if n.Sweep <= 0 {
 			return 0
@@ -120,22 +121,29 @@ func (n *Net) Beam(path *beampath.Path) {
 		return (1 - n.heard) * wave * wave * 0.9
 	}
 	for _, c := range n.chains {
-		light := dim + 1.1*lit[c.way]
+		light := dim + 1.4*lit[c.way]
 		hue := n.hues[c.way]
 		path.Begin(n.places[c.dots[0]], hue, light+ring(c.dots[0]))
 		for _, d := range c.dots[1:] {
 			path.To(n.places[d], hue, light+ring(d))
 		}
 	}
-	spot := min(n.near*0.14, Extent*0.012)
+	spot := min(n.near*0.16, Extent*0.014)
 	for i, p := range n.places {
-		path.Rest(p, spot, dotHue, 0.8-0.3*n.heard+0.6*ring(i))
+		path.Rest(p, spot, dotHue, 2.4-0.4*n.heard+0.6*ring(i))
 	}
 	if n.Names {
 		text := strconv.Itoa(len(n.places)) + " DOTS  " + strconv.Itoa(len(n.pairs)) + " PAIRS"
-		path.Text(text, beampath.Point{0, -Extent * 1.02}, beampath.Point{1}, beampath.Point{0, 1}, Extent*0.06, dotHue, 0.8)
+		view := n.View
+		if view.Across == (beampath.Point{}) {
+			view = beampath.ViewFront
+		}
+		path.Text(text+"  STEP "+n.stepName(), view.Moved(beampath.Point{}, 0, -Extent*1.05), view.Across, view.Up, Extent*0.075, dotHue, 1.9)
 	}
 }
 
 // dotHue is the dots' place along the colors: the level direction's own.
 const dotHue = 0
+
+// restLeast is the least light a line has in silence, 1 as a trace is.
+const restLeast = 0.62

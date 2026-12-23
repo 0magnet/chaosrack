@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/hullcost"
 	"github.com/0magnet/chaosrack/pkg/padic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
@@ -33,7 +34,7 @@ func unswept(k ModelKnob) ModelKnob {
 	return k
 }
 
-var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}},
+var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Flat: "padic-dim"},
 	modelDial("padic-prime", "prime", 0, []string{"2", "3", "5", "7"}, nil),
 	modelKnob("padic-slide", "slide", 1, 0, 1, 0.01),
 	modelKnob("padic-levels", "level", 7, 1, 8, 1),
@@ -44,7 +45,7 @@ var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), Model
 	lookDial("padic-look"),
 )
 
-var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), ModelOpening{Still: true},
+var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "bands-dim"},
 	modelKnob("bands-dots", "dots", 7, hullcost.BeadsMin, hullcost.BeadsMax, 1),
 	modelDial("bands-share", "share", 0, hullcost.SharingNames, []string{"mix", "all", "2", "3"}),
 	modelKnob("bands-values", "vals", 2, 2, 16, 1),
@@ -55,7 +56,7 @@ var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), Mod
 	lookDial("bands-look"),
 )
 
-var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 4), ModelOpening{Still: true},
+var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 4), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "unitdist-dim"},
 	modelDial("unitdist-set", "set", float32(unitdistance.PatternField), unitdistance.PatternNames, []string{"sqr", "tri", "field", "sum"}),
 	modelKnob("unitdist-step", "step", 3, 1, unitdistance.StepCount, 1),
 	modelKnob("unitdist-size", "size", 8, 1, unitdistance.SizeMax, 1),
@@ -206,3 +207,8 @@ func (u unitDistances) FigureNext(dt float64) Figure {
 func SilentFigure(key string) bool {
 	return key == modelNumberTree.Key || key == modelRubberBands.Key || key == modelUnitDistances.Key
 }
+
+// SeenFrom is the side each is seen from, for its names.
+func (t numberTree) SeenFrom(v beampath.View)    { t.View = v }
+func (b rubberBands) SeenFrom(v beampath.View)   { b.View = v }
+func (u unitDistances) SeenFrom(v beampath.View) { u.View = v }

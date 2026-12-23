@@ -613,7 +613,7 @@ level — how many times the tree forks. It stops at 8 for 2, at 5 for 3 and at 
 ### Number Tree dimensions
 
 <!-- key: p.padic-dim -->
-dim — the tree flat in the plane, or standing in space.
+dim — the tree flat in the plane, or standing in space. Flat, it opens facing you and still.
 
 ### Number Tree move
 
@@ -683,7 +683,7 @@ set — which dots: a square grid, a triangular grid, the number field of the 20
 ### Unit Distances step
 
 <!-- key: p.unitdist-step -->
-step — which length counts as one step, of the four picked for each SET, shortest first; STEP under the knobs says what it is.
+step — which length counts as one step, of the five picked for each SET: four from the shortest up, and a fifth, which on the cube is 3; STEP under the knobs says what it is.
 
 ### Unit Distances size
 
@@ -703,7 +703,7 @@ sweep — how fast rings of light go out from the middle while no note sounds; 0
 ### Unit Distances names
 
 <!-- key: p.unitdist-names -->
-name — the counts written under the picture, or no writing. They are always under the knobs, with the step.
+name — the counts and the step written under the picture, or no writing. They are always under the knobs, with the step.
 
 ### Unit Distances look
 

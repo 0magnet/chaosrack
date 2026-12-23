@@ -551,7 +551,7 @@ func (r *Rack) set(id, value string) error {
 	}
 	if id == r.selector || isFamily(id) || id == "lattice-src" {
 		m := r.model()
-		r.opening.chosen()
+		r.opening.chosen(m)
 		r.followMode(m)
 		r.openingPose(m)
 		r.gridTargets(m)
@@ -1233,7 +1233,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	// A picture on a plane comes up face-on and holds still, as the page sets
 	// its textured planes up: a hand or the rate knobs still turn it.
-	posed, flat := r.poseKey(key)
+	posed, flat, poseTo := r.poseWanted(key, s.posed, poseTo)
 	flat = flat || heard.quad != nil || len(heard.quads) > 0
 	turns, turning := turningAxes(auto, flat, flatTurning, rate)
 	s.pose(posed, flat, on && !paused, turns, rate, dt)
@@ -1834,12 +1834,33 @@ func reachOf(pts [][3]float64) float64 {
 	return reach
 }
 
+// poseWanted is poseKey for a scene last posed as was, and the pose the model
+// is to turn to, if any: to, or the opening one when its knob takes it back
+// into space.
+func (r *Rack) poseWanted(key, was string, to *[3]float64) (posed string, flat bool, turnTo *[3]float64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	posed, flat = r.poseKey(key)
+	if was == key+":flat" && posed == key {
+		r.openingPose(key)
+		to, r.poseTo = r.poseTo, nil
+	}
+	if flat && to == r.opening.posed {
+		to = nil // chosen in space, and laid flat before it was drawn
+	}
+	return posed, flat, to
+}
+
 // poseKey is model key as posed and whether it is a plane figure. The
 // section is one in its flat and map views, and the turn of its view knob
 // is posed as a choosing (docs/controls.md).
 func (r *Rack) poseKey(key string) (posed string, flat bool) {
-	if key != "poincare" {
-		return key, attractor.IsFlatScope(key) || r.opening.on() && attractor.OpeningStill(key)
+	flatNow := attractor.OpeningFlat(key, r.number)
+	if flatNow && r.opening.on() {
+		return key + ":flat", true
 	}
-	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5 || r.opening.on() && attractor.OpeningStill(key)
+	if key != "poincare" {
+		return key, attractor.IsFlatScope(key) || r.opening.on() && attractor.OpeningStill(key, flatNow)
+	}
+	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5 || r.opening.on() && attractor.OpeningStill(key, flatNow)
 }

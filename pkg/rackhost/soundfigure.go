@@ -46,6 +46,7 @@ func (r *Rack) soundFigureOf(key string, v *soundFigureView, fresh func() [4][]f
 	}
 	v.fig.Hear(fresh(), sampleRate)
 
+	attractor.FigureSeenFrom(v.fig, poseOf(r.viewAngle))
 	fig := v.fig.FigureNext(float64(v.clock.frames(r.sound.now())) / 60)
 	if o, ok := v.fig.(attractor.Outlined); ok {
 		fig.Outline = o.Outline()

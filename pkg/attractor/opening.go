@@ -26,6 +26,16 @@ type ModelOpening struct {
 	// Links has a link that says nothing of an opening open so too: the model
 	// was drawn another way when such links were made.
 	Links bool
+	// Flat is the knob, if any, that has the model a drawing on a plane while
+	// it is at 0, which opens still and face-on.
+	Flat string
+}
+
+// OpeningFlat reports whether model key is a drawing on a plane at its knobs'
+// values.
+func OpeningFlat(key string, value func(id string) float64) bool {
+	id := ModelOf(key).Opens.Flat
+	return id != "" && value(id) < 0.5
 }
 
 // opens is an opening at a pose in degrees, colored by source src through map
@@ -48,8 +58,11 @@ func opensHeld(x, y, z float64, src, m int) ModelOpening {
 var opensAlong = ModelOpening{Pose: [3]float64{20, 30, 315}}
 
 // OpeningPose is the pose model key opens in, in radians, and whether it has
-// one of its own.
-func OpeningPose(key string) (pose [3]float64, posed bool) {
+// one of its own, flat or not (OpeningFlat).
+func OpeningPose(key string, flat bool) (pose [3]float64, posed bool) {
+	if flat {
+		return pose, false
+	}
 	pose = ModelOf(key).Opens.Pose
 	posed = pose != [3]float64{}
 	for i := range pose {
@@ -206,8 +219,9 @@ func (f *OpeningFrame) Middle() (mid [3]float64) {
 	return mid
 }
 
-// OpeningStill reports whether model key opens still.
-func OpeningStill(key string) bool { return ModelOf(key).Opens.Still }
+// OpeningStill reports whether model key opens still, flat or not
+// (OpeningFlat).
+func OpeningStill(key string, flat bool) bool { return flat || ModelOf(key).Opens.Still }
 
 // OpeningFits reports whether model key's opening view is fitted to its
 // figure: one that says now how large it is, which a sound does not.
@@ -263,4 +277,16 @@ func (q *QuietHint) Text(model, needs string, peak, frames float64) string {
 		return ""
 	}
 	return needs
+}
+
+// KnobDefault is where the model knob id rests.
+func KnobDefault(id string) float64 {
+	for _, m := range modelsByKey {
+		for _, k := range m.Knobs {
+			if k.ID == id {
+				return float64(k.Def)
+			}
+		}
+	}
+	return 0
 }

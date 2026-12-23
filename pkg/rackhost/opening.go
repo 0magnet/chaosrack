@@ -19,8 +19,10 @@ type opening struct {
 	// off is that the model is not in its opening view now, and linked that a
 	// link being loaded has said which it is.
 	off, linked bool
-	quiet       attractor.QuietHint
-	quietAt     time.Time
+	// posed is the pose last asked for by a model's opening.
+	posed   *[3]float64
+	quiet   attractor.QuietHint
+	quietAt time.Time
 	// framed is that a link framed its sound model by hand, and set are the
 	// controls that a scene or a render has set, which may (soundFits).
 	framed bool
@@ -33,10 +35,10 @@ type opening struct {
 
 func (o *opening) on() bool { return !o.off }
 
-// chosen is a model chosen on the selector.
-func (o *opening) chosen() {
+// chosen is model key chosen on the selector.
+func (o *opening) chosen(key string) {
 	if !o.linked {
-		o.off, o.framed = o.never, false
+		o.off, o.framed = o.never && !attractor.ModelOf(key).Opens.Links, false
 	}
 	o.soundOf = ""
 }
@@ -119,8 +121,8 @@ func (r *Rack) openingPose(model string) {
 			return
 		}
 	}
-	if pose, ok := attractor.OpeningPose(model); ok {
-		r.poseTo = &pose
+	if pose, ok := attractor.OpeningPose(model, attractor.OpeningFlat(model, r.number)); ok {
+		r.poseTo, r.opening.posed = &pose, &pose
 	}
 }
 

@@ -5,6 +5,7 @@ package attractor
 import (
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/go-gl/mathgl/mgl32"
 )
@@ -18,8 +19,11 @@ type openingView struct {
 	// stilled is that a plane figure stopped auto-rotate, which the next
 	// model that turns gets back.
 	stilled bool
-	frame   *OpeningFrame
-	of      string
+	// flat is whether model flatOf was a plane drawing at the last frame.
+	flat   bool
+	flatOf string
+	frame  *OpeningFrame
+	of     string
 	// at are the constants frame's flow was run at, and seen the ones at the
 	// last look: a run is made when a knob has come to rest.
 	at, seen []float64
@@ -46,7 +50,7 @@ func (o *openingView) pose(mode string) {
 		o.stilled = false
 		setAutoRotate(true)
 	}
-	p, posed := OpeningPose(mode)
+	p, posed := OpeningPose(mode, openingFlat(mode))
 	if !posed || !c.autoRotate || c.spinX != 0 || c.spinZ != 0 {
 		return
 	}
@@ -60,7 +64,7 @@ func (o *openingView) pose(mode string) {
 // poseHeld is pose for a link that holds still a model whose old links open as
 // it does now (ModelOpening.Links): it gives no pose, and was seen face-on.
 func (o *openingView) poseHeld(mode string) {
-	if p, posed := OpeningPose(mode); posed && !view.ctl.autoRotate && ModelOf(mode).Opens.Links {
+	if p, posed := OpeningPose(mode, openingFlat(mode)); posed && !view.ctl.autoRotate && ModelOf(mode).Opens.Links {
 		setPose([3]float32{wrapTwoPi(float32(p[0])), wrapTwoPi(float32(p[1])), wrapTwoPi(float32(p[2]))})
 	}
 }
@@ -147,4 +151,40 @@ func (o *openingView) middle() mgl32.Vec3 {
 	}
 	m, c := o.frame.Middle(), sim.centerOffset
 	return mgl32.Vec3{float32(m[0]) - c[0], float32(m[1]) - c[1], float32(m[2]) - c[2]}
+}
+
+// openingFlat is OpeningFlat at the panel's knobs.
+func openingFlat(mode string) bool {
+	return OpeningFlat(mode, func(id string) float64 {
+		for _, p := range attractorParams[mode] {
+			if p.ID == id {
+				return float64(*p.Value)
+			}
+		}
+		return 0
+	})
+}
+
+// flatFollow turns the view for mode as its knob makes a plane drawing of it or
+// takes it back into space, once on the turn, so that a hand may turn it after.
+func (o *openingView) flatFollow(mode string) {
+	flat := openingFlat(mode)
+	turned := o.flatOf == mode && o.flat != flat
+	o.flatOf, o.flat = mode, flat
+	switch {
+	case !turned || o.off:
+	case flat:
+		faceFlatModel(mode)
+	default:
+		o.pose(mode)
+	}
+}
+
+// viewBeam is the side the model is seen from, for a beam that writes on it.
+func viewBeam() beampath.View {
+	m := view.modelMat
+	row := func(r int) beampath.Point {
+		return beampath.Point{float64(m.At(r, 0)), float64(m.At(r, 1)), float64(m.At(r, 2))}
+	}
+	return beampath.View{Across: row(0), Up: row(1), Toward: row(2)}
 }

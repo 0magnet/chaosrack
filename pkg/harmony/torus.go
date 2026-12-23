@@ -4,6 +4,7 @@ import (
 	"image"
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -16,13 +17,15 @@ import (
 // way and the other the other.
 type Torus struct {
 	Listener *Listener
-	Path     float64 // how many chords the path goes back
-	Follow   float64 // how far the torus turns to face its chord, 0 to 1
-	Fat      float64 // the tube's radius, for a ring of 1
-	Names    bool    // the notes' names are on them
-	Beamed   bool    // drawn by Beam, whose notes are dots
+	Path     float64       // how many chords the path goes back
+	Follow   float64       // how far the torus turns to face its chord, 0 to 1
+	Fat      float64       // the tube's radius, for a ring of 1
+	Names    bool          // the notes' names are on them
+	Beamed   bool          // drawn by Beam, whose notes are dots
+	View     beampath.View // the side it is seen from, for its names (beam.go)
 
-	turn   [2]float64   // how far it has turned, in steps round the ring and tube
+	turn   [2]float64 // how far it has turned, in steps round the ring and tube
+	names  beampath.Labels
 	stops  [][2]float64 // the chords' middles, the newest last, in steps
 	grown  float64      // how much of the way to the newest the path has gone
 	verts  []float32
