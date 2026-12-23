@@ -74,6 +74,10 @@ var paramValues = map[string]*float32{
 	"rta-avg": &rta.avgF, "rta-chan": &rta.chanF, "rta-frac": &rta.fracF,
 	"rta-hold": &rta.holdF, "rta-range": &rta.rangeF, "rta-top": &rta.topF,
 
+	"soundtube-loud": surfaceKnob("soundtube", "soundtube-loud"), "soundtube-round": surfaceKnob("soundtube", "soundtube-round"),
+	"soundtube-thick": surfaceKnob("soundtube", "soundtube-thick"), "soundtube-turn": surfaceKnob("soundtube", "soundtube-turn"),
+	"soundtube-win": surfaceKnob("soundtube", "soundtube-win"),
+
 	"songsphere-apart": surfaceKnob("songsphere", "songsphere-apart"), "songsphere-fade": surfaceKnob("songsphere", "songsphere-fade"),
 	"songsphere-follow": surfaceKnob("songsphere", "songsphere-follow"), "songsphere-keep": surfaceKnob("songsphere", "songsphere-keep"),
 	"songsphere-lag": surfaceKnob("songsphere", "songsphere-lag"), "songsphere-wide": surfaceKnob("songsphere", "songsphere-wide"),

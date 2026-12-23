@@ -139,7 +139,7 @@ func (a *audioTap) pump() {
 	bus, _ := src.(*audiosrc.Bus)
 	if bus != nil {
 		a.pace(bus)
-		bus.SendsKept = run.selectedMode == "quad"
+		bus.SendsKept = SoundsFour(run.selectedMode)
 	}
 	if !src.Ready() {
 		return

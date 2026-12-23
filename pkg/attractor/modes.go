@@ -82,7 +82,7 @@ var modelGroups = []modelGroup{
 	// model's controls are built in the first row that has it, so a second
 	// row's bank showed blanks for it, and its bay played a model none of
 	// whose knobs were in front of it.
-	{"Embeddings", []Model{modelTakens, modelStereo, modelPolar, modelQuad}},
+	{"Embeddings", []Model{modelTakens, modelStereo, modelPolar, modelQuad, modelSoundTube}},
 	{"Audio", []Model{
 		modelSpectrogram, modelFVF, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
 		modelPitchSpiral, modelHarmony, modelSongSphere, modelShader,

@@ -119,6 +119,19 @@ var modelQuad = Model{
 	},
 }
 
+// soundtube is the quad's path as a solid tube (pkg/soundtube), colored along
+// it by the panel's map.
+var modelSoundTube = Model{
+	Key: "soundtube", Label: "Sound Tube", Class: ClassParametric, Sound: true, Window: true, Colors: modelColors(3, 4), Native: NativeMoving,
+	Knobs: []ModelKnob{
+		{ID: "soundtube-win", Label: "win", Def: 4, Min: 1, Max: 24, Step: 0.5, Unswept: true},
+		{ID: "soundtube-round", Label: "rnd", Def: 0.9, Max: 1, Step: 0.05, Unswept: true},
+		{ID: "soundtube-thick", Label: "thick", Def: 0.9, Min: 0.1, Max: 3, Step: 0.1, Unswept: true},
+		{ID: "soundtube-loud", Label: "loud", Def: 0.8, Max: 1, Step: 0.05, Unswept: true},
+		{ID: "soundtube-turn", Label: "turn", Def: 0, Min: -90, Max: 90, Step: 1, Unswept: true},
+	},
+}
+
 // harmony is the notes where related ones are neighbors (pkg/harmony), a
 // surface in the notes' own hues.
 var modelHarmony = Model{

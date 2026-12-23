@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
 // The sound's surfaces (soundsurface.go) on the page: reading the tap, and
@@ -27,12 +28,17 @@ type surfaceMode struct {
 	bytes                     js.Value // the picture on its way to the texture
 	size                      image.Point
 	picChange                 int
+
+	// The palette of a surface with no picture of its own, and its picture.
+	gradient       rasterview.Gradient
+	gradientPic    *image.RGBA
+	gradientChange int
 }
 
 // surfaceModes are the models drawn this way.
 var surfaceModes = func() map[string]*surfaceMode {
 	out := map[string]*surfaceMode{}
-	for _, m := range []*Model{&modelHarmony, &modelSongSphere} {
+	for _, m := range []*Model{&modelSoundTube, &modelHarmony, &modelSongSphere} {
 		s := &surfaceMode{key: m.Key, knobs: map[string]*float32{}, cursor: tapUnjoined}
 		for _, k := range m.Knobs {
 			v := k.Def
@@ -94,12 +100,31 @@ func (s *surfaceMode) draw() {
 	gl.Call("bufferData", t.ArrayBuffer, glctx.SliceToTypedArray(surface.Verts), t.DynamicDraw)
 	gl.Call("bindBuffer", t.ElementArrayBuffer, s.iBuf)
 	gl.Call("bufferData", t.ElementArrayBuffer, glctx.SliceToTypedArray(surface.Faces), t.DynamicDraw)
-	s.upload(surface.Pic, surface.PicChange)
+	if surface.Pic != nil {
+		s.upload(surface.Pic, surface.PicChange)
+	} else {
+		s.gradientPaint()
+		s.upload(s.gradientPic, s.gradientChange)
+	}
 	if reach := s.figure.Reach(); reach != s.reach {
 		s.reach = reach
 		view.autoFitCamera()
 	}
 	texp.drawTexturedMesh(s.mesh, len(surface.Faces), s.texture, 0)
+}
+
+// gradientPaint paints the panel's palette, if it is not the one painted.
+func (s *surfaceMode) gradientPaint() {
+	g := rasterview.Gradient{
+		Colors: gradientColorsUniform(), Base: style.baseColor, Mid: style.midColor, Top: style.topColor,
+		Freq: style.gradientFreq, Phase: style.gradientPhase, Reverse: style.gradientReverse,
+		Drift: float32(paletteDrift.phase),
+	}
+	if s.gradientPic != nil && g == s.gradient {
+		return
+	}
+	s.gradient, s.gradientPic = g, rasterview.GradientPicture(g, s.gradientPic)
+	s.gradientChange++
 }
 
 // upload puts pic in the texture, its bottom row first, unless it is there.

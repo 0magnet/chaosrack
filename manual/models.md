@@ -732,6 +732,16 @@ The color is the lowest note's. Each lowest note has a place of its own on the p
 
 Playing a chord again brings its ribbon back to full brightness. The planet turns to face the chord sounding.
 
+### Sound Tube
+
+<!-- key: model.soundtube -->
+Sound Tube — the path a sound makes against its own past, as a solid tube that is thick where the sound is loud.
+The path is the Quad Embedding's. One signal is drawn against itself a quarter and a half of a turn ago, which is the Takens Embedding; with MOD A and B or two different sides, each signal has a direction of its own.
+
+One note is a ring. For chords, turn SPREAD on beside the Mixer: each note gets a row to itself and every kind of chord is a knot of its own that stands still while you hold it.
+As a note dies away the tube grows thin but keeps its size, and in silence a small ring is left.
+The color runs along the tube, by the MAP the panel is on.
+
 ### FVF
 
 <!-- key: model.fvf -->

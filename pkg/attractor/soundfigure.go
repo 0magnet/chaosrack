@@ -16,7 +16,7 @@ type SoundFigure interface {
 }
 
 // SoundFigures are the models that are a SoundFigure, in the selector's order.
-var SoundFigures = []string{"quad", "harmony", "songsphere"}
+var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere"}
 
 // NewSoundFigure is model key at its defaults, or as a renderer's --set has
 // it (SetFigureKnob), or nil if it is not one of SoundFigures.
@@ -25,6 +25,8 @@ func NewSoundFigure(key string) SoundFigure {
 	switch key {
 	case "quad":
 		f = NewQuadEmbedding()
+	case "soundtube":
+		f = newSoundTube()
 	case "harmony":
 		f = newHarmonyTorus()
 	case "songsphere":

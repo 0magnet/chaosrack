@@ -3,6 +3,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/soundtube"
 )
 
 // SoundSurface is a SoundFigure that is a surface, for the page to draw with
@@ -92,3 +93,35 @@ func (s songSphere) SurfaceNext(dt float64) *rasterview.Surface {
 func (s songSphere) FigureNext(dt float64) Figure {
 	return surfaceFigure(s.SurfaceNext(dt), s.Reach())
 }
+
+// soundTube is the Sound Tube (pkg/soundtube) at a panel's knobs.
+type soundTube struct{ *soundtube.Tube }
+
+func newSoundTube() soundTube { return soundTube{soundtube.New()} }
+
+func (t soundTube) Set(id string, v float32) bool {
+	x := float64(v)
+	switch id {
+	case "soundtube-win":
+		t.Path.Turns = x
+	case "soundtube-round":
+		t.Path.Round = x
+	case "soundtube-thick":
+		t.Thick = x
+	case "soundtube-loud":
+		t.Loud = x
+	case "soundtube-turn":
+		t.Path.Spin = x
+	default:
+		return false
+	}
+	return true
+}
+
+func (t soundTube) SurfaceNext(dt float64) *rasterview.Surface { return t.Next(dt) }
+
+func (t soundTube) FigureNext(dt float64) Figure { return surfaceFigure(t.Next(dt), t.Reach()) }
+
+// SoundsFour reports whether a model draws the MOD rows as well as the RACK
+// ones.
+func SoundsFour(key string) bool { return key == "quad" || key == "soundtube" }

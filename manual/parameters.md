@@ -520,6 +520,31 @@ apart — how far each note's chords lie from those a fifth above it, in degrees
 <!-- key: p.songsphere-follow -->
 foll — how far the planet turns to face the chord sounding: at 1 it comes to the front, at 0 the planet stands still.
 
+### Sound Tube window
+
+<!-- key: p.soundtube-win -->
+win — how much sound is drawn, in turns of the lowest note: 4 is once round for a major chord.
+
+### Sound Tube round
+
+<!-- key: p.soundtube-round -->
+rnd — how much of each note's overtones is smoothed away: near 1 the tube is all curves, at 0 the instrument's own tone wrinkles it.
+
+### Sound Tube thickness
+
+<!-- key: p.soundtube-thick -->
+thick — how thick the tube is where the sound is loudest.
+
+### Sound Tube loudness
+
+<!-- key: p.soundtube-loud -->
+loud — how much the thickness follows the loudness: at 0 the tube is as thick all along and always.
+
+### Sound Tube turn
+
+<!-- key: p.soundtube-turn -->
+turn — keeps the figure turning through the fourth dimension, in degrees a second; 0 holds it still.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
