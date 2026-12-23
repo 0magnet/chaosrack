@@ -24,8 +24,8 @@ func TestKnownPairs(t *testing.T) {
 		{"seven dots, the most pairs they can have", Triangular(1), Number{A: 4}, 7, 12},
 		{"a hexagon of side 3", Triangular(3), Number{A: 4}, 37, 90},
 		{"balls about one", Stacked(2), Number{A: 2}, 13, 36},
-		// u(9) = 18 (Schade 1993) and 81 is the most known for 27: B. Alexeev,
-		// D. G. Mixon and H. Parshall, arXiv:2412.11914, Theorem 1.
+		// u(9) = 18 and 81 is the most known for 27: B. Alexeev, D. G. Mixon
+		// and H. Parshall, arXiv:2412.11914, Table 1 and Theorem 1.
 		{"two triangles added", Triangles(2), ThirdsStep, 9, 18},
 		{"three", Triangles(3), ThirdsStep, 27, 81},
 		{"four", Triangles(4), ThirdsStep, 81, 324},

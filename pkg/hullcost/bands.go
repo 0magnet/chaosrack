@@ -175,7 +175,8 @@ func groupsOf(share Sharing, n int) [][]int {
 // noteAt is where note c lies, C at the front: round the circle of fifths in
 // the plane, and in space on the spiral of E. Chew's spiral array, a quarter
 // turn a fifth, so that a major third is straight above ("Towards a
-// mathematical model of tonality", PhD thesis, MIT, 2000). A fifth is one unit.
+// Mathematical Model of Tonality", PhD thesis, MIT, 2000, section 3.1). A fifth
+// is one unit.
 func noteAt(c int, solid bool) Point {
 	fifths := c * 7 % harmony.Classes
 	if !solid {
@@ -186,7 +187,8 @@ func noteAt(c int, solid bool) Point {
 	if fifths > 6 {
 		fifths -= harmony.Classes
 	}
-	// Chew's rise a fifth is the root of 2/15 of the radius.
+	// The root of 2/15, the least that Chew's Theorem 5 (section 4.1) lets the
+	// rise be of the radius: there a major third is as long as a fifth.
 	const rise = 0.3651
 	k := 1 / math.Sqrt(2+rise*rise)
 	sin, cos := math.Sincos(math.Pi / 2 * (float64(fifths) - 0.5))

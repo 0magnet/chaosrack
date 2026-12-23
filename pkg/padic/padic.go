@@ -2,8 +2,8 @@
 // times a prime divides them. Numbers whose difference has many factors of
 // the prime are close, and that closeness is a tree.
 //
-// For the standard facts see F. Q. Gouvêa, p-adic Numbers: An Introduction,
-// 3rd ed., Springer 2020, chapters 2 and 3.
+// See R. Paterson, Introduction to the p-adic numbers, Bristol 2024, sections
+// 1.1 and 1.2, and for the tree arXiv:1110.0496, section 3.3 and figure 6.
 package padic
 
 import "math"

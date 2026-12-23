@@ -4,10 +4,10 @@
 // may have.
 //
 // "Euclidean geometry in the asymptotic spectrum of tensors", OpenAI,
-// 24 November 2026, Theorem 1.1 and section 5.2, defines it in any number of
+// 24 November 2026, section 1 and Theorem 5.3, has it in any number of
 // dimensions, scaled so that two places cost their distance. In the plane it
 // is half the hull's perimeter, the form "Arithmetic tensor geometry", OpenAI,
-// December 2026, section 1.1, uses.
+// 9 December 2026, section 1.1, uses.
 package hullcost
 
 import (
@@ -34,8 +34,8 @@ func Cost(points []Point, values int) float64 {
 // the sum over the hull's edges of their length times the angle between the
 // two faces' outward normals over a full turn.
 //
-// The second is the first intrinsic volume of a polytope: R. Schneider and
-// W. Weil, Stochastic and Integral Geometry, Springer 2008, section 14.2.
+// The second is Miles' formula for the mean 1-projection, but for the scale:
+// S. Tan, arXiv:2002.05252, section 2, Lemma 1.
 func Width(points []Point) float64 {
 	h := HullOf(points)
 	sum := 0.0
