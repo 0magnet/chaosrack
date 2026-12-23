@@ -76,8 +76,8 @@ Commits go to `main` directly.
 
 ## Working in this repository
 
-`make check` runs the linters, `go vet`, the tests, `readme-check` (the README's
-generated regions) and the guards. `make test-wasm` runs the js/wasm tests under
+`make check` runs the linters, `go vet`, the tests, `readme-check` (the pages of
+`docs/models` and `docs/modules`) and the guards. `make test-wasm` runs the js/wasm tests under
 Node.
 
 The wasm builds are not committed. CI publishes them to the `wasm` release.
@@ -89,12 +89,26 @@ big machine or CI.
 a `func init()` outside package main. Today's violations are listed in
 `scripts/guard/`, and those allowlists only shrink.
 
+## The documentation
+
+README.md is the front page, for someone who has never heard of chaosrack. Keep
+it short and in plain words. Everything else goes on a page of its own under
+`docs/`, or in the manual, with a line in the README's "Where to read more".
+
+`docs/models` and `docs/modules` are written whole by `chaosrack uitool readme`.
+Change what they say in the manual's text or in pkg/uitool, not in the pages. A
+module in a new bay needs a page in `modulePageList` (modulepages.go).
+
+A test follows every relative link, picture and heading in every page, so a
+page or a heading that moves takes its links with it. The `<a name>` marks in
+README.md keep the addresses of its old sections working. Leave them there.
+
 ## Adding a model
 
 A model is described once, by a `Model` value in pkg/attractor (model.go says
 what each field means). The selector, the panel, the Mod matrix, the Grid's
-sweeps, the native rack, `chaosrack render` and the README's portraits read it
-from there.
+sweeps, the native rack, `chaosrack render` and the pages of `docs/models` read
+it from there.
 
 For a model drawn as lines, such as the Gyroid (implicitsurface.go):
 
@@ -107,12 +121,13 @@ For a model drawn as lines, such as the Gyroid (implicitsurface.go):
    place in the selector.
 3. Write its entry in manual/models.md (`model.KEY`) and one for each knob in
    manual/parameters.md (`p.ID`). Tests fail until they are there.
-4. Say in `Picture` which knob its loop in the README swings. A picture that
+4. Say in `Picture` which knob its loop on the model pages swings. A picture that
    needs a sound, a link's settings or more than one knob goes in uitool's
    portraittable.go instead.
-5. Run `make catalog`, which captures the panel for the native rack, and
-   `chaosrack uitool portraits` and `chaosrack uitool readme` for the README,
-   whose count of the models goes up by one.
+5. Run `make catalog`, which captures the panel for the native rack,
+   `chaosrack uitool portraits` for the pictures, and `chaosrack uitool readme`,
+   which writes its entry on its group's page in `docs/models` and its picture
+   in the index there. Raise the count of the models in README.md by one.
 
 A flow or a map needs no `Lines`. Its equations and constants go in
 pkg/dynamics, and a one line `Model` with them as text goes in modelflows.go.

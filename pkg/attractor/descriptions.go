@@ -9,11 +9,11 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
-// The mode descriptions — the prose the info overlay shows and the README's
+// The mode descriptions — the prose the info overlay shows and docs/models'
 // model reference is generated from. They are the manual's (models.md, each
 // as model.<mode>), and this is them by mode. Untagged, next to the mode
 // registry in modes.go, so the native tools can read them: chaosrack uitool writes
-// the README from this map. Modes whose description is composed from data
+// docs/models from this map. Modes whose description is composed from data
 // (the Sprott catalog) register in the init below.
 var attractorDescriptions = func() map[string]string {
 	m := map[string]string{}

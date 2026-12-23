@@ -330,7 +330,7 @@ func TestBadInputIsRefused(t *testing.T) {
 // A synthesized pure tone has no distortion and no noise, so whatever the
 // analyzer reports for one is the window's leakage getting past the notch —
 // the quietest thing this instrument can see, and the number the module's
-// tooltip and the README quote. Through a Hann window it was 0.013%
+// tooltip and docs/measurements.md quote. Through a Hann window it was 0.013%
 // (77.8 dB SINAD, 12.6 effective bits) and the analyzer could read nothing
 // below it, which is above the distortion of genuinely good equipment.
 func TestTheMeasurementFloorIsWhereItIsClaimed(t *testing.T) {
@@ -349,11 +349,11 @@ func TestTheMeasurementFloorIsWhereItIsClaimed(t *testing.T) {
 	// tight enough that dropping back to a Hann window — which would land at
 	// 0.013% — fails it immediately.
 	if AsPercent(worstTHDN) > 0.002 {
-		t.Errorf("the floor is %.5f%% THD+N; the README claims better than 0.002%%",
+		t.Errorf("the floor is %.5f%% THD+N; docs/measurements.md claims better than 0.002%%",
 			AsPercent(worstTHDN))
 	}
 	if worstSINAD < 94 {
-		t.Errorf("the floor is %.1f dB SINAD; the README claims better than 94 dB", worstSINAD)
+		t.Errorf("the floor is %.1f dB SINAD; docs/measurements.md claims better than 94 dB", worstSINAD)
 	}
 }
 

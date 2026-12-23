@@ -2,10 +2,10 @@ package attractor
 
 // The catalog is the mode registry read from outside the package: the same
 // ordered groups the mode-selector knob turns through, with each model's
-// label and description attached. chaosrack uitool generates the README's model
+// label and description attached. chaosrack uitool generates the model
 // reference and captures its per-model images from this, so the documentation
 // and the control surface cannot disagree about what exists — adding a mode
-// to modeGroups puts it in the README, and a mode with no description fails
+// to modeGroups puts it on the pages, and a mode with no description fails
 // catalog_test.go rather than shipping an empty section.
 
 // CatalogModel is one model — one position of the model-selector knob.

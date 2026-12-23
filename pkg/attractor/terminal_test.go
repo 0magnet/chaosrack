@@ -20,7 +20,7 @@ func TestTerminalIsAReachableMode(t *testing.T) {
 		t.Error("terminal has no label")
 	}
 	if attractorDescriptions["terminal"] == "" {
-		t.Error("terminal has no description, so its README section would be empty")
+		t.Error("terminal has no description, so its entry on the model pages would be empty")
 	}
 
 	var found string

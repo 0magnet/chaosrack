@@ -17,7 +17,7 @@ package attractor
 // would stutter the very animation being recorded.
 //
 // The encoder is pkg/gifenc, shared with `uitool gifs`, so a clip recorded in
-// the app looks like the GIFs in the README rather than merely similar.
+// the app looks like the GIFs in the gallery rather than merely similar.
 
 import (
 	"bytes"

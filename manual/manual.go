@@ -259,7 +259,7 @@ var (
 	)
 	tags = regexp.MustCompile(`<[^>]*>`)
 	// A link keeps where it goes, after its text: a tooltip has nothing to
-	// click, and the README, written from this text, links a bare URL.
+	// click, and docs/models, written from this text, links a bare URL.
 	links   = regexp.MustCompile(`<a href="([^"]*)">(.*?)</a>`)
 	blanks  = regexp.MustCompile(`\n{3,}`)
 	listGap = regexp.MustCompile(`\n\n• `)

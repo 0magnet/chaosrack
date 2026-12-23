@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The catalog is what the README is generated from, so a mode that is missing
+// The catalog is what docs/models is generated from, so a mode that is missing
 // its label or its prose would ship as an empty documentation section. Catch
 // it here instead.
 func TestCatalogIsComplete(t *testing.T) {

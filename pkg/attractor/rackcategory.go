@@ -181,7 +181,7 @@ func categoryTag(label string) string {
 // the biggest model it serves, so a model added to a bay costs nothing on the
 // panel unless it is the new biggest.
 //
-// The categories themselves are unchanged — the catalog, the README and the
+// The categories themselves are unchanged — the catalog, the model pages and the
 // model selector still list them — this only says which of them are drawn as
 // one row.
 

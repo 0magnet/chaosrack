@@ -30,7 +30,7 @@ type Model struct {
 	// Native is how the native rack draws it. A new one with Lines, Figure or a
 	// flow's equations needs nothing here.
 	Native NativeDraw
-	// Picture is how the README pictures it, for a model whose picture is of a
+	// Picture is how the model pages picture it, for a model whose picture is of a
 	// knob turning. The ones that need more are in uitool's portraittable.go.
 	Picture ModelPicture
 
@@ -132,7 +132,7 @@ const (
 	NativeTerminal
 )
 
-// ModelPicture is a model's picture in the README: its pose, turned about x,
+// ModelPicture is a model's picture on the model pages: its pose, turned about x,
 // y and z in radians, and the knob its loop swings from From to To and back.
 type ModelPicture struct {
 	Pose     [3]float64

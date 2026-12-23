@@ -191,23 +191,19 @@ install-linters: ## Install the linters
 	${OPTS} go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 	${OPTS} go install golang.org/x/tools/cmd/goimports@latest
 
-docs: ## Regenerate the dependency graph and code counts in the README
+docs: ## Redraw the dependency graph and rewrite docs/models and docs/modules
 	./gendocs.sh
 
 site: ## Regenerate models/ — one readable page per model — and sitemap.xml
 	@# The app is one URL that draws every model onto a canvas, so the only
 	@# thing outside it that can name a model is a page that says so in text.
-	@# Same attractor.Catalog() the README and the selector knobs come from:
+	@# Same attractor.Catalog() docs/models and the selector knobs come from:
 	@# adding a mode adds a page, and `site-check` fails when it has not.
 	go run . uitool site
 
-readme-check: ## Report whether README.md's generated regions are up to date
-	@# The models section is built from attractor.Catalog() and the same
-	@# descriptions the Info window shows, and the modules section from each
-	@# module header's own tooltip. Nothing checked that the file still matched
-	@# them, so it had drifted: the app's descriptions had been rewritten and
-	@# trimmed underneath it, and the modules section listed 23 of the rack's
-	@# 35 modules. Both are the kind of drift nobody notices by reading.
+readme-check: ## Report whether docs/models and docs/modules are up to date
+	@# The pages are written from attractor.Catalog(), the manual's text and the
+	@# panel's own tooltips, and drift unnoticed when nothing compares them.
 	CGO_ENABLED=$(CGO) go run . uitool readme --check
 
 site-check: ## Report whether models/ is up to date; change nothing
@@ -304,7 +300,7 @@ sweep: wasm ## Walk every model and switch in a headless browser (nothing on scr
 		$$d/chaosrack uitool sweep --headless --serve $$d/chaosrack $(SWEEP)
 
 HL_AIZAWA := --set trail-slider=15277 --set rainbow-freq=14.0022 --set gradient-source=3 --set gradient-colors=4 --set auto-rotate=off --set aizawa-dt=0.006 --set aizawa-a=0.85 --set aizawa-b=0.654 --set aizawa-c=0.623 --set aizawa-d=3.07 --set aizawa-e=0.236 --set aizawa-f=0.02
-highlights: ## Render the README's highlights reel to docs/img/gif/highlights.gif (then make publish-gifs)
+highlights: ## Render the highlights reel of docs/gallery.md to docs/img/gif/highlights.gif (then make publish-gifs)
 	@# Five 4 s scenes drawn by the rack, crossfaded. The Aizawa values are
 	@# the end-on mandala from docs/aizawa-harmonics.md.
 	@d=$$(mktemp -d); trap 'rm -rf $$d' EXIT; \
@@ -344,7 +340,7 @@ lint-panel: wasm ## Measure the panel for faults (overflow, overlap, off-center,
 
 tinywasm: ## Rebuild the embedded TinyGo wasm (assets/tinywasm/chaosrack-tiny.wasm)
 	@# Recorded here because it was recorded NOWHERE: not the Makefile, not a
-	@# script, not the README — while README.md advertises the TinyGo build as
+	@# script, not the docs — while README.md advertises the TinyGo build as
 	@# live on GitHub Pages. The committed asset had therefore gone stale by
 	@# days against the Go one, which nothing would have caught, because the
 	@# only way to rebuild it was to remember the command.

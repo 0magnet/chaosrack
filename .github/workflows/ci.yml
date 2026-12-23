@@ -86,11 +86,8 @@ jobs:
       # PipeWire video out (pkg/videoout) is behind its own tag, with it.
       - run: sudo apt-get update && sudo apt-get install -y gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols glslang-tools libpipewire-0.3-dev
       - run: make lint CGO=1 TAGS=gio,pipewire
-      # The README's generated regions are built from the app's own catalog,
-      # model descriptions and module tooltips. Nothing checked they still
-      # matched, and they had drifted a long way: the descriptions had been
-      # rewritten underneath the file, and the module reference listed 23 of
-      # the rack's 35 modules. This is the check that would have caught it.
+      # docs/models and docs/modules are written from the app's own catalog, model
+      # descriptions and module tooltips, and must still match them.
       - run: make readme-check
       # The naming and init rules of AGENTS.md; their allowlists only shrink.
       - run: make check-names check-inits

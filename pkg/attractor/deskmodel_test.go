@@ -18,7 +18,7 @@ func TestDeskIsAReachableMode(t *testing.T) {
 		t.Error("desk has no label")
 	}
 	if attractorDescriptions["desk"] == "" {
-		t.Error("desk has no description, so its README section would be empty")
+		t.Error("desk has no description, so its entry on the model pages would be empty")
 	}
 
 	var found string
