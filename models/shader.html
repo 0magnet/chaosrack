@@ -12,14 +12,14 @@
 <meta property="og:title" content="Shader — audio, drawn live in the browser · chaosrack">
 <meta property="og:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
 <meta property="og:url" content="https://chaosrack.magnetosphere.net/models/shader.html">
-<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/hero.jpg">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/shader.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Shader — audio, drawn live in the browser · chaosrack">
 <meta name="twitter:description" content="Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.">
-<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/hero.jpg">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/shader.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Shader — audio, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/shader.html",
-"description":"Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/hero.jpg",
+"description":"Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound. The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/shader.jpg",
 "isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
 </script>
 <style>
@@ -66,7 +66,11 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Audio</nav></header>
 <h1>Shader</h1>
 <div class="class">audio · <code>#shader</code></div>
-
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#shader&amp;p.pick=2"><img src="../docs/img/model/shader.jpg" alt="Shader drawn by chaosrack" loading="lazy"></a><figcaption>Shader</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#shader&amp;p.pick=2"><img src="../docs/img/model/shader.gif" alt="Shader, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/shader-params.jpg" alt="The parameter knobs for Shader" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
 <p>Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
 The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs), Shadertoy&#39;s (a mainImage in a .glsl or .frag, or Shadertoy&#39;s JSON export with its buffers) and Synesthesia scenes (a folder or .zip with main.glsl, scene.json and script.js).
 Every shader is given the rack&#39;s time and the sound as Synesthesia measures it: four bands each with a level, hits, presence and a clock, the beat counted, and the spectrum and waveform as textures.</p>

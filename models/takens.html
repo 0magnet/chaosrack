@@ -67,8 +67,8 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <h1>Takens Embedding</h1>
 <div class="class">parametric · <code>#takens</code></div>
 <div class="shots">
-<figure><img src="../docs/img/model/takens.jpg" alt="Takens Embedding drawn by chaosrack" loading="lazy"><figcaption>Takens Embedding</figcaption></figure>
-<figure><img src="../docs/img/model/takens.gif" alt="Takens Embedding, animated" loading="lazy"><figcaption>animated</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#takens&amp;p.tau=55&amp;p.win=70&amp;p.smooth=1&amp;p.gain=25&amp;lw=3&amp;gs=0&amp;gc=4&amp;rot=20,-45,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQOW6STIA5ABSQOVAAkEBQkkyAOQAAgEAAFJA5QACQPUAAkEBAkkyAOQAAgD0AAIBAABSQOUAAkDxAAJBAQJJMgDkAAIA8AACAQAAUkDk2AJA9NgCQQDYAkEM2kkyAOQAAgD0AAIBAAACAQwAA_y8A"><img src="../docs/img/model/takens.jpg" alt="Takens Embedding drawn by chaosrack" loading="lazy"></a><figcaption>Takens Embedding</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#takens&amp;p.tau=55&amp;p.win=70&amp;p.smooth=1&amp;p.gain=25&amp;lw=3&amp;gs=0&amp;gc=4&amp;rot=20,-45,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQOW6STIA5ABSQOVAAkEBQkkyAOQAAgEAAFJA5QACQPUAAkEBAkkyAOQAAgD0AAIBAABSQOUAAkDxAAJBAQJJMgDkAAIA8AACAQAAUkDk2AJA9NgCQQDYAkEM2kkyAOQAAgD0AAIBAAACAQwAA_y8A"><img src="../docs/img/model/takens.gif" alt="Takens Embedding, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
 <figure><img src="../docs/img/model/takens-params.jpg" alt="The parameter knobs for Takens Embedding" loading="lazy"><figcaption>parameters</figcaption></figure>
 </div>
 <p>Takens Delay Embedding — attractor reconstruction from a single signal (F. Takens, &#34;Detecting strange attractors in turbulence&#34;, 1981).
@@ -81,6 +81,11 @@ It also runs BY ITSELF, once, as soon as the mode has enough audio to measure �
 Once is the whole of it: nothing here re-tunes itself per frame, because a knob that moves with the music makes the figure move with it.
 Press the button to measure again, or turn the knob and it stays where you put it.
 An m above 3 means the trail you are looking at is a projection of a higher-dimensional reconstruction.</p>
+<p>DIM adds delays past the third, up to s(t−4τ), and AXES and TURN choose how a figure of four or five delays is seen:
+AXES picks which three of them are the screen&#39;s axes, and TURN rolls the figure into the ones left out.</p>
+<p>Play the Keys into it to see harmony as shape.
+One sine note is a ring, a fifth ties it into a knot, and a triad winds it round and round, more densely the less simple its ratios are.
+The Mixer&#39;s KY pins on the RACK L and RACK R rows send the Keys here.</p>
 <p>SRC picks which signal of the live pair is embedded.
 Takens&#39; theorem takes ONE observable and this is the choice of which: the mix, either channel on its own, mid, or SIDE — what the two channels do not have in common, which on a real mix is the reverb and the room rather than the instruments, and which reconstructs a different manifold from the same recording.</p>
 <p>WIN is how much time the figure spans, in milliseconds — short is live and legible, long draws a denser tangle that turns over more slowly;

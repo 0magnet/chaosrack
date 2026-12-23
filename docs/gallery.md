@@ -43,7 +43,7 @@ with **Persist** on, so the accumulation paints the full figure.
 
 | Lissajous | Graphic Artist |
 |---|---|
-| ![Lissajous](https://chaosrack.magnetosphere.net/docs/img/gif/lissajou.gif) | ![Graphic Artist](https://chaosrack.magnetosphere.net/docs/img/gif/graphicartist.gif) |
+| ![Lissajous](https://chaosrack.magnetosphere.net/docs/img/model/lissajou.gif) | ![Graphic Artist](https://chaosrack.magnetosphere.net/docs/img/model/graphicartist.gif) |
 
 ## Chaos monkey jam sessions
 

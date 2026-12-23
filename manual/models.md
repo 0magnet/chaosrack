@@ -613,6 +613,13 @@ Once is the whole of it: nothing here re-tunes itself per frame, because a knob 
 Press the button to measure again, or turn the knob and it stays where you put it.
 An m above 3 means the trail you are looking at is a projection of a higher-dimensional reconstruction.
 
+DIM adds delays past the third, up to s(t−4τ), and AXES and TURN choose how a figure of four or five delays is seen:
+AXES picks which three of them are the screen's axes, and TURN rolls the figure into the ones left out.
+
+Play the Keys into it to see harmony as shape.
+One sine note is a ring, a fifth ties it into a knot, and a triad winds it round and round, more densely the less simple its ratios are.
+The Mixer's KY pins on the RACK L and RACK R rows send the Keys here.
+
 SRC picks which signal of the live pair is embedded.
 Takens' theorem takes ONE observable and this is the choice of which: the mix, either channel on its own, mid, or SIDE — what the two channels do not have in common, which on a real mix is the reverb and the room rather than the instruments, and which reconstructs a different manifold from the same recording.
 

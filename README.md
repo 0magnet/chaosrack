@@ -20,7 +20,7 @@ to the analog computers at [glensstuff.com](https://glensstuff.com).
 the second drop of NumberNin6's "Four", a model a bar, audio-modulated and
 drawn by `chaosrack render` ([script](docs/video/four.sh)).
 
-- **96 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
+- **99 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
   maps (Hénon, Ikeda, Clifford, de Jong, Gumowski–Mira, Tinkerbell, Hopalong, Chirikov),
   parametric figures, an integer-sequence turtle with rigid-body physics,
   geometry and STL solids, terminals and a desktop drawn into the scene, delay
@@ -184,6 +184,12 @@ go run -tags gio . gio start    # from a checkout
 Open [127.0.0.1:8080/](http://127.0.0.1:8080/) (Go build) or
 [127.0.0.1:8080/tinygo/](http://127.0.0.1:8080/tinygo/) (TinyGo build).
 
+The native window also runs in a browser tab:
+[chaosrack.magnetosphere.net/gio/](https://chaosrack.magnetosphere.net/gio/)
+([docs/gio-wasm.md](docs/gio-wasm.md)). The canvas-only rack, the same panel on
+one WebGL canvas with nothing else of the page, is built and served from a
+checkout ([docs/canvas-only.md](docs/canvas-only.md)).
+
 `--audio` records the default PulseAudio/PipeWire monitor — whatever this
 machine is playing — and the page connects to it by itself. Without it the page
 uses the microphone or the built-in generators.
@@ -286,7 +292,10 @@ The page also runs with no server at all: see [SERVERLESS.md](SERVERLESS.md).
   time for flows and per iterate for maps; a bifurcation explorer; a
   recurrence plot.
 - **Delay embeddings** of live audio: Takens (τ measured by average mutual
-  information, dimension by false nearest neighbors), stereo and polar.
+  information, dimension by false nearest neighbors, up to five delays),
+  stereo and polar. Play the Keys into them and each chord draws its own
+  figure: [Takens](#takens-embedding), [stereo](#stereo-embedding),
+  [polar](#polar-embedding).
 - **Trails**: scan (the whole curve re-integrated each frame) or Ring (only
   the head advances); **Persist** accumulates frames; **Points** breaks the
   line into N points.
@@ -312,6 +321,9 @@ The page also runs with no server at all: see [SERVERLESS.md](SERVERLESS.md).
   ([Selmke, Bubble optics](https://arxiv.org/pdf/1909.04401)). Foam on open
   sea is drawn differently again, as a
   [texture where waves break](https://liris.cnrs.fr/Documents/Liris-5812.pdf).
+- **Instruments**: the Keys, a synthesizer with presets played from the
+  computer's keyboard or MIDI; the Drums; a tone matrix; a MIDI file player;
+  and internet radio.
 - **Generators**: four, sine to noise plus test signals (pink noise, log
   sweep, polarity pulse, …), 0.107 Hz – 28 160 Hz on an octave-a-turn encoder.
   Below ~20 Hz they are modulators.
@@ -378,7 +390,7 @@ dz/dt = b + z(x − c)
 
 | Lorenz | animated | as a swarm (POINTS S) |
 | --- | --- | --- |
-| [![Lorenz](docs/img/model/lorenz.jpg)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz.gif)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz — as a swarm (POINTS S)](docs/img/model/lorenz-swarm.jpg)](https://chaosrack.magnetosphere.net/#lorenz&sw=1) |
+| [![Lorenz](docs/img/model/lorenz.jpg)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz, animated](https://chaosrack.magnetosphere.net/docs/img/model/lorenz.gif)](https://chaosrack.magnetosphere.net/#lorenz) | [![Lorenz — as a swarm (POINTS S)](docs/img/model/lorenz-swarm.jpg)](https://chaosrack.magnetosphere.net/#lorenz&sw=1&gc=4&rot=20,60,0) |
 
 Lorenz Attractor — Discovered by Edward Lorenz in 1963 while modeling atmospheric convection.
 The butterfly-shaped trajectory arises from a simplified system of three coupled differential equations.
@@ -398,7 +410,7 @@ dz/dt = xy − βz
 
 | Chua | animated |
 | --- | --- |
-| [![Chua](docs/img/model/chua.jpg)](https://chaosrack.magnetosphere.net/#chua) | [![Chua, animated](https://chaosrack.magnetosphere.net/docs/img/model/chua.gif)](https://chaosrack.magnetosphere.net/#chua) |
+| [![Chua](docs/img/model/chua.jpg)](https://chaosrack.magnetosphere.net/#chua&lw=2&gs=0&gc=4&rot=90,0,0) | [![Chua, animated](https://chaosrack.magnetosphere.net/docs/img/model/chua.gif)](https://chaosrack.magnetosphere.net/#chua&lw=2&gs=0&gc=4&rot=90,0,0) |
 
 Chua's Circuit (Double Scroll Attractor) — Invented by Leon Chua in 1983, this is the first electronic circuit proven to exhibit chaos.
 The system features a piecewise-linear nonlinearity (the Chua diode) that creates the characteristic double-scroll pattern.
@@ -534,7 +546,7 @@ dz/dt = sxy − ez
 
 | Rabinovich-Fabrikant | animated |
 | --- | --- |
-| [![Rabinovich-Fabrikant](docs/img/model/rabinovich.jpg)](https://chaosrack.magnetosphere.net/#rabinovich) | [![Rabinovich-Fabrikant, animated](https://chaosrack.magnetosphere.net/docs/img/model/rabinovich.gif)](https://chaosrack.magnetosphere.net/#rabinovich) |
+| [![Rabinovich-Fabrikant](docs/img/model/rabinovich.jpg)](https://chaosrack.magnetosphere.net/#rabinovich&lw=2&gs=1&gc=4&rot=20,0,0) | [![Rabinovich-Fabrikant, animated](https://chaosrack.magnetosphere.net/docs/img/model/rabinovich.gif)](https://chaosrack.magnetosphere.net/#rabinovich&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Rabinovich-Fabrikant Attractor — Derived by Mikhail Rabinovich and Anatoly Fabrikant from physical equations modeling the stochasticity of three interacting waves.
 The system is known for its complex topology and extreme sensitivity to parameters, producing intricate folded structures.
@@ -591,7 +603,7 @@ dz/dt = xy − bz
 
 | Newton-Leipnik | animated |
 | --- | --- |
-| [![Newton-Leipnik](docs/img/model/newtonleipnik.jpg)](https://chaosrack.magnetosphere.net/#newtonleipnik) | [![Newton-Leipnik, animated](https://chaosrack.magnetosphere.net/docs/img/model/newtonleipnik.gif)](https://chaosrack.magnetosphere.net/#newtonleipnik) |
+| [![Newton-Leipnik](docs/img/model/newtonleipnik.jpg)](https://chaosrack.magnetosphere.net/#newtonleipnik&lw=2&gs=1&gc=4&rot=20,0,0) | [![Newton-Leipnik, animated](https://chaosrack.magnetosphere.net/docs/img/model/newtonleipnik.gif)](https://chaosrack.magnetosphere.net/#newtonleipnik&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Newton–Leipnik Attractor — Arises from a rigid-body rotation model with a linear feedback torque; it has two coexisting scroll-shaped attractors.
 
@@ -609,7 +621,7 @@ dz/dt = bz − 5xy
 
 | Arneodo | animated |
 | --- | --- |
-| [![Arneodo](docs/img/model/arneodo.jpg)](https://chaosrack.magnetosphere.net/#arneodo) | [![Arneodo, animated](https://chaosrack.magnetosphere.net/docs/img/model/arneodo.gif)](https://chaosrack.magnetosphere.net/#arneodo) |
+| [![Arneodo](docs/img/model/arneodo.jpg)](https://chaosrack.magnetosphere.net/#arneodo&lw=2&gs=0&gc=4&rot=20,0,0) | [![Arneodo, animated](https://chaosrack.magnetosphere.net/docs/img/model/arneodo.gif)](https://chaosrack.magnetosphere.net/#arneodo&lw=2&gs=0&gc=4&rot=20,0,0) |
 
 Arneodo Attractor — Arneodo, Coullet and Tresser (1981): a third-order jerk equation, x‴ = −ax − bx′ − x″ + dx³, written as three first-order equations.
 A spiral attractor whose loops fold back on themselves through the cubic term.
@@ -628,7 +640,7 @@ dz/dt = −ax − by − z + dx³
 
 | Chen-Lee | animated |
 | --- | --- |
-| [![Chen-Lee](docs/img/model/chenlee.jpg)](https://chaosrack.magnetosphere.net/#chenlee) | [![Chen-Lee, animated](https://chaosrack.magnetosphere.net/docs/img/model/chenlee.gif)](https://chaosrack.magnetosphere.net/#chenlee) |
+| [![Chen-Lee](docs/img/model/chenlee.jpg)](https://chaosrack.magnetosphere.net/#chenlee&lw=2&gs=1&gc=4&rot=20,0,0) | [![Chen-Lee, animated](https://chaosrack.magnetosphere.net/docs/img/model/chenlee.gif)](https://chaosrack.magnetosphere.net/#chenlee&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Chen–Lee Attractor — Chen and Lee (2004): the Euler equations of a rigid body in rotation, with linear feedback added to each axis.
 A two-wing attractor whose wings stand on the z axis.
@@ -647,7 +659,7 @@ dz/dt = cz + xy/d
 
 | Dequan Li | animated |
 | --- | --- |
-| [![Dequan Li](docs/img/model/dequanli.jpg)](https://chaosrack.magnetosphere.net/#dequanli) | [![Dequan Li, animated](https://chaosrack.magnetosphere.net/docs/img/model/dequanli.gif)](https://chaosrack.magnetosphere.net/#dequanli) |
+| [![Dequan Li](docs/img/model/dequanli.jpg)](https://chaosrack.magnetosphere.net/#dequanli&lw=2&gs=1&gc=4&rot=20,0,0) | [![Dequan Li, animated](https://chaosrack.magnetosphere.net/docs/img/model/dequanli.gif)](https://chaosrack.magnetosphere.net/#dequanli&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Dequan Li Attractor — Li (2008): a three-scroll attractor, the scrolls joined through the z axis.
 Stiff: its default step is small, and larger steps of dt make the trajectory leave the attractor.
@@ -684,7 +696,7 @@ dz/dt = bz + xy − dx²
 
 | Wang-Sun | animated |
 | --- | --- |
-| [![Wang-Sun](docs/img/model/wangsun.jpg)](https://chaosrack.magnetosphere.net/#wangsun) | [![Wang-Sun, animated](https://chaosrack.magnetosphere.net/docs/img/model/wangsun.gif)](https://chaosrack.magnetosphere.net/#wangsun) |
+| [![Wang-Sun](docs/img/model/wangsun.jpg)](https://chaosrack.magnetosphere.net/#wangsun&z=-30&lw=2&gs=0&gc=4&rot=90,0,0) | [![Wang-Sun, animated](https://chaosrack.magnetosphere.net/docs/img/model/wangsun.gif)](https://chaosrack.magnetosphere.net/#wangsun&z=-30&lw=2&gs=0&gc=4&rot=90,0,0) |
 
 Wang–Sun Attractor — Wang and Sun (2010): a four-wing attractor, the trajectory passing between four lobes arranged around the z axis rather than the usual two.
 
@@ -737,6 +749,8 @@ dz/dt = s(sin(ax) + cos(by)) − z
 
 #### Rucklidge
 
+[![Rucklidge parameters](docs/img/model/rucklidge-params.jpg)](https://chaosrack.magnetosphere.net/#rucklidge)
+
 | Rucklidge | animated |
 | --- | --- |
 | [![Rucklidge](docs/img/model/rucklidge.jpg)](https://chaosrack.magnetosphere.net/#rucklidge) | [![Rucklidge, animated](https://chaosrack.magnetosphere.net/docs/img/model/rucklidge.gif)](https://chaosrack.magnetosphere.net/#rucklidge) |
@@ -753,6 +767,8 @@ dz/dt = −z + y²
 `#rucklidge` · 3-D flow
 
 #### Genesio-Tesi
+
+[![Genesio-Tesi parameters](docs/img/model/genesiotesi-params.jpg)](https://chaosrack.magnetosphere.net/#genesiotesi)
 
 | Genesio-Tesi | animated |
 | --- | --- |
@@ -771,9 +787,11 @@ dz/dt = −cx − by − az + x²
 
 #### Shimizu-Morioka
 
+[![Shimizu-Morioka parameters](docs/img/model/shimizumorioka-params.jpg)](https://chaosrack.magnetosphere.net/#shimizumorioka)
+
 | Shimizu-Morioka | animated |
 | --- | --- |
-| [![Shimizu-Morioka](docs/img/model/shimizumorioka.jpg)](https://chaosrack.magnetosphere.net/#shimizumorioka) | [![Shimizu-Morioka, animated](https://chaosrack.magnetosphere.net/docs/img/model/shimizumorioka.gif)](https://chaosrack.magnetosphere.net/#shimizumorioka) |
+| [![Shimizu-Morioka](docs/img/model/shimizumorioka.jpg)](https://chaosrack.magnetosphere.net/#shimizumorioka&lw=2&gs=1&gc=4&rot=20,0,0) | [![Shimizu-Morioka, animated](https://chaosrack.magnetosphere.net/docs/img/model/shimizumorioka.gif)](https://chaosrack.magnetosphere.net/#shimizumorioka&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Shimizu–Morioka Attractor — Shimizu and Morioka's 1980 system, a relative of Lorenz's in which the butterfly's wings meet in a lip, a fold where the orbit hesitates before choosing a side.
 
@@ -787,9 +805,11 @@ dz/dt = −αz + x²
 
 #### Rikitake Dynamo
 
+[![Rikitake Dynamo parameters](docs/img/model/rikitake-params.jpg)](https://chaosrack.magnetosphere.net/#rikitake)
+
 | Rikitake Dynamo | animated |
 | --- | --- |
-| [![Rikitake Dynamo](docs/img/model/rikitake.jpg)](https://chaosrack.magnetosphere.net/#rikitake) | [![Rikitake Dynamo, animated](https://chaosrack.magnetosphere.net/docs/img/model/rikitake.gif)](https://chaosrack.magnetosphere.net/#rikitake) |
+| [![Rikitake Dynamo](docs/img/model/rikitake.jpg)](https://chaosrack.magnetosphere.net/#rikitake&lw=2&gs=1&gc=4&rot=20,0,0) | [![Rikitake Dynamo, animated](https://chaosrack.magnetosphere.net/docs/img/model/rikitake.gif)](https://chaosrack.magnetosphere.net/#rikitake&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Rikitake Dynamo — T. Rikitake's 1958 model of the Earth's magnetic field: two disk dynamos, each feeding the other's coil.
 x and y are their currents, and they reverse sign at irregular times, as the geomagnetic field has reversed through geological time.
@@ -804,9 +824,11 @@ dz/dt = 1 − xy
 
 #### Moore-Spiegel
 
+[![Moore-Spiegel parameters](docs/img/model/moorespiegel-params.jpg)](https://chaosrack.magnetosphere.net/#moorespiegel)
+
 | Moore-Spiegel | animated |
 | --- | --- |
-| [![Moore-Spiegel](docs/img/model/moorespiegel.jpg)](https://chaosrack.magnetosphere.net/#moorespiegel) | [![Moore-Spiegel, animated](https://chaosrack.magnetosphere.net/docs/img/model/moorespiegel.gif)](https://chaosrack.magnetosphere.net/#moorespiegel) |
+| [![Moore-Spiegel](docs/img/model/moorespiegel.jpg)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=20,-60,40) | [![Moore-Spiegel, animated](https://chaosrack.magnetosphere.net/docs/img/model/moorespiegel.gif)](https://chaosrack.magnetosphere.net/#moorespiegel&lw=2&gs=0&gc=4&rot=20,-60,40) |
 
 Moore–Spiegel Attractor — Moore and Spiegel's 1966 model of a parcel of gas in a star's atmosphere, rising and sinking through convection while it radiates heat away; T and R set the thermal and the buoyant forces.
 
@@ -820,9 +842,11 @@ dz/dt = −z − (T − R + Rx²)y − Tx
 
 #### Bouali
 
+[![Bouali parameters](docs/img/model/bouali-params.jpg)](https://chaosrack.magnetosphere.net/#bouali)
+
 | Bouali | animated |
 | --- | --- |
-| [![Bouali](docs/img/model/bouali.jpg)](https://chaosrack.magnetosphere.net/#bouali) | [![Bouali, animated](https://chaosrack.magnetosphere.net/docs/img/model/bouali.gif)](https://chaosrack.magnetosphere.net/#bouali) |
+| [![Bouali](docs/img/model/bouali.jpg)](https://chaosrack.magnetosphere.net/#bouali&z=-55&lw=2&gs=1&gc=4&rot=20,0,0) | [![Bouali, animated](https://chaosrack.magnetosphere.net/docs/img/model/bouali.gif)](https://chaosrack.magnetosphere.net/#bouali&z=-55&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Bouali Attractor — Safieddine Bouali's 2012 strange attractor with a stretched loop: a scroll with one long excursion out and back.
 
@@ -835,6 +859,8 @@ dz/dt = −x(c − sz) − βz
 `#bouali` · 3-D flow
 
 #### Lorenz-84
+
+[![Lorenz-84 parameters](docs/img/model/lorenz84-params.jpg)](https://chaosrack.magnetosphere.net/#lorenz84)
 
 | Lorenz-84 | animated |
 | --- | --- |
@@ -853,9 +879,11 @@ dz/dt = bxy + xz − z
 
 #### Finance
 
+[![Finance parameters](docs/img/model/finance-params.jpg)](https://chaosrack.magnetosphere.net/#finance)
+
 | Finance | animated |
 | --- | --- |
-| [![Finance](docs/img/model/finance.jpg)](https://chaosrack.magnetosphere.net/#finance) | [![Finance, animated](https://chaosrack.magnetosphere.net/docs/img/model/finance.gif)](https://chaosrack.magnetosphere.net/#finance) |
+| [![Finance](docs/img/model/finance.jpg)](https://chaosrack.magnetosphere.net/#finance&z=-30&lw=2&gs=1&gc=4&rot=20,0,0) | [![Finance, animated](https://chaosrack.magnetosphere.net/docs/img/model/finance.gif)](https://chaosrack.magnetosphere.net/#finance&z=-30&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Finance System — Ma and Chen's 2001 model of an economy: x the interest rate, y the demand for investment, z the price index, a the saving, b the cost of investment and c the elasticity of demand.
 An economy can be chaotic without any shock from outside.
@@ -870,9 +898,11 @@ dz/dt = −x − cz
 
 #### Hindmarsh-Rose
 
+[![Hindmarsh-Rose parameters](docs/img/model/hindmarshrose-params.jpg)](https://chaosrack.magnetosphere.net/#hindmarshrose)
+
 | Hindmarsh-Rose | animated |
 | --- | --- |
-| [![Hindmarsh-Rose](docs/img/model/hindmarshrose.jpg)](https://chaosrack.magnetosphere.net/#hindmarshrose) | [![Hindmarsh-Rose, animated](https://chaosrack.magnetosphere.net/docs/img/model/hindmarshrose.gif)](https://chaosrack.magnetosphere.net/#hindmarshrose) |
+| [![Hindmarsh-Rose](docs/img/model/hindmarshrose.jpg)](https://chaosrack.magnetosphere.net/#hindmarshrose&lw=2&gs=1&gc=4&rot=20,0,0) | [![Hindmarsh-Rose, animated](https://chaosrack.magnetosphere.net/docs/img/model/hindmarshrose.gif)](https://chaosrack.magnetosphere.net/#hindmarshrose&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Hindmarsh–Rose Neuron — Hindmarsh and Rose's 1984 model of a nerve cell: x the membrane voltage, y a fast recovery current, z a slow adaptation current, I the current injected.
 It fires in bursts of spikes, and at I = 3.25 how many spikes a burst has is chaotic.
@@ -887,6 +917,8 @@ dz/dt = r(s(x + 1.6) − z)
 `#hindmarshrose` · 3-D flow
 
 #### Wei (no equilibrium)
+
+[![Wei (no equilibrium) parameters](docs/img/model/wei-params.jpg)](https://chaosrack.magnetosphere.net/#wei)
 
 | Wei (no equilibrium) | animated |
 | --- | --- |
@@ -905,9 +937,11 @@ dz/dt = 2y² + xz − a
 
 #### Sprott Jerk
 
+[![Sprott Jerk parameters](docs/img/model/sprottjerk-params.jpg)](https://chaosrack.magnetosphere.net/#sprottjerk)
+
 | Sprott Jerk | animated |
 | --- | --- |
-| [![Sprott Jerk](docs/img/model/sprottjerk.jpg)](https://chaosrack.magnetosphere.net/#sprottjerk) | [![Sprott Jerk, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottjerk.gif)](https://chaosrack.magnetosphere.net/#sprottjerk) |
+| [![Sprott Jerk](docs/img/model/sprottjerk.jpg)](https://chaosrack.magnetosphere.net/#sprottjerk&lw=2&gs=1&gc=4&rot=20,0,0) | [![Sprott Jerk, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottjerk.gif)](https://chaosrack.magnetosphere.net/#sprottjerk&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Sprott Jerk — J. C. Sprott's 1997 simplest dissipative chaotic flow: x‴ = −A x″ + x′² − x, one parameter and one quadratic term.
 Chaotic in a narrow window of A around 2.017, from a small basin: a start outside it escapes, and the rack starts it again.
@@ -921,6 +955,8 @@ dz/dt = −Az + y² − x
 `#sprottjerk` · 3-D flow
 
 #### Duffing Oscillator
+
+[![Duffing Oscillator parameters](docs/img/model/duffing-params.jpg)](https://chaosrack.magnetosphere.net/#duffing)
 
 | Duffing Oscillator | animated |
 | --- | --- |
@@ -946,7 +982,7 @@ dθ/dt = ω
 
 | Hyper-Rössler (4D) | animated |
 | --- | --- |
-| [![Hyper-Rössler (4D)](docs/img/model/hyperrossler.jpg)](https://chaosrack.magnetosphere.net/#hyperrossler) | [![Hyper-Rössler (4D), animated](https://chaosrack.magnetosphere.net/docs/img/model/hyperrossler.gif)](https://chaosrack.magnetosphere.net/#hyperrossler) |
+| [![Hyper-Rössler (4D)](docs/img/model/hyperrossler.jpg)](https://chaosrack.magnetosphere.net/#hyperrossler&lw=2&gs=0&gc=4&rot=20,0,0) | [![Hyper-Rössler (4D), animated](https://chaosrack.magnetosphere.net/docs/img/model/hyperrossler.gif)](https://chaosrack.magnetosphere.net/#hyperrossler&lw=2&gs=0&gc=4&rot=20,0,0) |
 
 Rössler Hyperchaos (1979) — Otto Rössler's 4-dimensional extension of his attractor, with two positive Lyapunov exponents (hyperchaos).
 A hidden fourth coordinate w feeds back into y;
@@ -983,6 +1019,8 @@ Coefficients are extracted numerically from the catalog's own equations.
 
 #### Sprott A
 
+[![Sprott A parameters](docs/img/model/sprotta-params.jpg)](https://chaosrack.magnetosphere.net/#sprotta)
+
 | Sprott A | animated |
 | --- | --- |
 | [![Sprott A](docs/img/model/sprotta.jpg)](https://chaosrack.magnetosphere.net/#sprotta) | [![Sprott A, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotta.gif)](https://chaosrack.magnetosphere.net/#sprotta) |
@@ -998,6 +1036,8 @@ dz/dt = 1 − y²
 `#sprotta` · 3-D flow
 
 #### Sprott B
+
+[![Sprott B parameters](docs/img/model/sprottb-params.jpg)](https://chaosrack.magnetosphere.net/#sprottb)
 
 | Sprott B | animated |
 | --- | --- |
@@ -1017,6 +1057,8 @@ dz/dt = 1 − xy
 
 #### Sprott C
 
+[![Sprott C parameters](docs/img/model/sprottc-params.jpg)](https://chaosrack.magnetosphere.net/#sprottc)
+
 | Sprott C | animated |
 | --- | --- |
 | [![Sprott C](docs/img/model/sprottc.jpg)](https://chaosrack.magnetosphere.net/#sprottc) | [![Sprott C, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottc.gif)](https://chaosrack.magnetosphere.net/#sprottc) |
@@ -1034,6 +1076,8 @@ dz/dt = 1 − x²
 `#sprottc` · 3-D flow
 
 #### Sprott D
+
+[![Sprott D parameters](docs/img/model/sprottd-params.jpg)](https://chaosrack.magnetosphere.net/#sprottd)
 
 | Sprott D | animated |
 | --- | --- |
@@ -1053,6 +1097,8 @@ dz/dt = xz + 3y²
 
 #### Sprott E
 
+[![Sprott E parameters](docs/img/model/sprotte-params.jpg)](https://chaosrack.magnetosphere.net/#sprotte)
+
 | Sprott E | animated |
 | --- | --- |
 | [![Sprott E](docs/img/model/sprotte.jpg)](https://chaosrack.magnetosphere.net/#sprotte) | [![Sprott E, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotte.gif)](https://chaosrack.magnetosphere.net/#sprotte) |
@@ -1070,6 +1116,8 @@ dz/dt = 1 − 4x
 `#sprotte` · 3-D flow
 
 #### Sprott F
+
+[![Sprott F parameters](docs/img/model/sprottf-params.jpg)](https://chaosrack.magnetosphere.net/#sprottf)
 
 | Sprott F | animated |
 | --- | --- |
@@ -1089,6 +1137,8 @@ dz/dt = x² − z
 
 #### Sprott G
 
+[![Sprott G parameters](docs/img/model/sprottg-params.jpg)](https://chaosrack.magnetosphere.net/#sprottg)
+
 | Sprott G | animated |
 | --- | --- |
 | [![Sprott G](docs/img/model/sprottg.jpg)](https://chaosrack.magnetosphere.net/#sprottg) | [![Sprott G, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottg.gif)](https://chaosrack.magnetosphere.net/#sprottg) |
@@ -1106,6 +1156,8 @@ dz/dt = −x + y
 `#sprottg` · 3-D flow
 
 #### Sprott H
+
+[![Sprott H parameters](docs/img/model/sprotth-params.jpg)](https://chaosrack.magnetosphere.net/#sprotth)
 
 | Sprott H | animated |
 | --- | --- |
@@ -1125,6 +1177,8 @@ dz/dt = x − z
 
 #### Sprott I
 
+[![Sprott I parameters](docs/img/model/sprotti-params.jpg)](https://chaosrack.magnetosphere.net/#sprotti)
+
 | Sprott I | animated |
 | --- | --- |
 | [![Sprott I](docs/img/model/sprotti.jpg)](https://chaosrack.magnetosphere.net/#sprotti) | [![Sprott I, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotti.gif)](https://chaosrack.magnetosphere.net/#sprotti) |
@@ -1142,6 +1196,8 @@ dz/dt = x + y² − z
 `#sprotti` · 3-D flow
 
 #### Sprott J
+
+[![Sprott J parameters](docs/img/model/sprottj-params.jpg)](https://chaosrack.magnetosphere.net/#sprottj)
 
 | Sprott J | animated |
 | --- | --- |
@@ -1161,6 +1217,8 @@ dz/dt = −x + y + y²
 
 #### Sprott K
 
+[![Sprott K parameters](docs/img/model/sprottk-params.jpg)](https://chaosrack.magnetosphere.net/#sprottk)
+
 | Sprott K | animated |
 | --- | --- |
 | [![Sprott K](docs/img/model/sprottk.jpg)](https://chaosrack.magnetosphere.net/#sprottk) | [![Sprott K, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottk.gif)](https://chaosrack.magnetosphere.net/#sprottk) |
@@ -1178,6 +1236,8 @@ dz/dt = x + 0.3z
 `#sprottk` · 3-D flow
 
 #### Sprott L
+
+[![Sprott L parameters](docs/img/model/sprottl-params.jpg)](https://chaosrack.magnetosphere.net/#sprottl)
 
 | Sprott L | animated |
 | --- | --- |
@@ -1197,6 +1257,8 @@ dz/dt = 1 − x
 
 #### Sprott M
 
+[![Sprott M parameters](docs/img/model/sprottm-params.jpg)](https://chaosrack.magnetosphere.net/#sprottm)
+
 | Sprott M | animated |
 | --- | --- |
 | [![Sprott M](docs/img/model/sprottm.jpg)](https://chaosrack.magnetosphere.net/#sprottm) | [![Sprott M, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottm.gif)](https://chaosrack.magnetosphere.net/#sprottm) |
@@ -1214,6 +1276,8 @@ dz/dt = 1.7 + 1.7x + y
 `#sprottm` · 3-D flow
 
 #### Sprott N
+
+[![Sprott N parameters](docs/img/model/sprottn-params.jpg)](https://chaosrack.magnetosphere.net/#sprottn)
 
 | Sprott N | animated |
 | --- | --- |
@@ -1233,6 +1297,8 @@ dz/dt = 1 + y − 2z
 
 #### Sprott O
 
+[![Sprott O parameters](docs/img/model/sprotto-params.jpg)](https://chaosrack.magnetosphere.net/#sprotto)
+
 | Sprott O | animated |
 | --- | --- |
 | [![Sprott O](docs/img/model/sprotto.jpg)](https://chaosrack.magnetosphere.net/#sprotto) | [![Sprott O, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprotto.gif)](https://chaosrack.magnetosphere.net/#sprotto) |
@@ -1250,6 +1316,8 @@ dz/dt = x + xz + 2.7y
 `#sprotto` · 3-D flow
 
 #### Sprott P
+
+[![Sprott P parameters](docs/img/model/sprottp-params.jpg)](https://chaosrack.magnetosphere.net/#sprottp)
 
 | Sprott P | animated |
 | --- | --- |
@@ -1269,6 +1337,8 @@ dz/dt = x + y
 
 #### Sprott Q
 
+[![Sprott Q parameters](docs/img/model/sprottq-params.jpg)](https://chaosrack.magnetosphere.net/#sprottq)
+
 | Sprott Q | animated |
 | --- | --- |
 | [![Sprott Q](docs/img/model/sprottq.jpg)](https://chaosrack.magnetosphere.net/#sprottq) | [![Sprott Q, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottq.gif)](https://chaosrack.magnetosphere.net/#sprottq) |
@@ -1287,6 +1357,8 @@ dz/dt = 3.1x + y² + 0.5z
 
 #### Sprott R
 
+[![Sprott R parameters](docs/img/model/sprottr-params.jpg)](https://chaosrack.magnetosphere.net/#sprottr)
+
 | Sprott R | animated |
 | --- | --- |
 | [![Sprott R](docs/img/model/sprottr.jpg)](https://chaosrack.magnetosphere.net/#sprottr) | [![Sprott R, animated](https://chaosrack.magnetosphere.net/docs/img/model/sprottr.gif)](https://chaosrack.magnetosphere.net/#sprottr) |
@@ -1304,6 +1376,8 @@ dz/dt = xy − z
 `#sprottr` · 3-D flow
 
 #### Sprott S
+
+[![Sprott S parameters](docs/img/model/sprotts-params.jpg)](https://chaosrack.magnetosphere.net/#sprotts)
 
 | Sprott S | animated |
 | --- | --- |
@@ -1327,7 +1401,7 @@ dz/dt = 1 + x
 
 | Custom equation | animated |
 | --- | --- |
-| [![Custom equation](docs/img/model/custom.jpg)](https://chaosrack.magnetosphere.net/#custom) | [![Custom equation, animated](https://chaosrack.magnetosphere.net/docs/img/model/custom.gif)](https://chaosrack.magnetosphere.net/#custom) |
+| [![Custom equation](docs/img/model/custom.jpg)](https://chaosrack.magnetosphere.net/#custom&lw=2&gs=0&gc=4&rot=20,0,0) | [![Custom equation, animated](https://chaosrack.magnetosphere.net/docs/img/model/custom.gif)](https://chaosrack.magnetosphere.net/#custom&lw=2&gs=0&gc=4&rot=20,0,0) |
 
 Custom Equations — type your own system.
 The Equation module takes dx/dt, dy/dt and dz/dt (plus dw/dt for a 4-D system) as text and integrates them with forward Euler, the same way the classic attractors are stepped.
@@ -1349,7 +1423,7 @@ Any other name becomes a free parameter and is auto-exposed as its own knob.
 
 | Henon | animated |
 | --- | --- |
-| [![Henon](docs/img/model/henon.jpg)](https://chaosrack.magnetosphere.net/#henon) | [![Henon, animated](https://chaosrack.magnetosphere.net/docs/img/model/henon.gif)](https://chaosrack.magnetosphere.net/#henon) |
+| [![Henon](docs/img/model/henon.jpg)](https://chaosrack.magnetosphere.net/#henon&gs=0&gc=4&rot=0,0,0&lw=2) | [![Henon, animated](https://chaosrack.magnetosphere.net/docs/img/model/henon.gif)](https://chaosrack.magnetosphere.net/#henon&gs=0&gc=4&rot=0,0,0&lw=2) |
 
 Hénon map (M. Hénon, "A two-dimensional mapping with a strange attractor", 1976) — the example that showed a strange attractor needs neither a flow nor three dimensions, only a stretch and a fold.
 Zoom in anywhere on a filament and it resolves into more filaments: locally a line crossed with a Cantor set.
@@ -1368,7 +1442,7 @@ y' = b·x
 
 | Ikeda | animated |
 | --- | --- |
-| [![Ikeda](docs/img/model/ikeda.jpg)](https://chaosrack.magnetosphere.net/#ikeda) | [![Ikeda, animated](https://chaosrack.magnetosphere.net/docs/img/model/ikeda.gif)](https://chaosrack.magnetosphere.net/#ikeda) |
+| [![Ikeda](docs/img/model/ikeda.jpg)](https://chaosrack.magnetosphere.net/#ikeda&gs=0&gc=4&rot=0,0,0&lw=2) | [![Ikeda, animated](https://chaosrack.magnetosphere.net/docs/img/model/ikeda.gif)](https://chaosrack.magnetosphere.net/#ikeda&gs=0&gc=4&rot=0,0,0&lw=2) |
 
 Ikeda map (K. Ikeda, 1979) — light circulating in a nonlinear optical cavity, where each pass rotates the complex field by an amount that depends on its own intensity.
 That intensity-dependent rotation is the whole mechanism: the more energetic part of the beam turns further, and the attractor's hook is the result.
@@ -1387,7 +1461,7 @@ y' = u·(x·sin t + y·cos t)
 
 | Clifford | animated | density (POINTS D) |
 | --- | --- | --- |
-| [![Clifford](docs/img/model/clifford.jpg)](https://chaosrack.magnetosphere.net/#clifford) | [![Clifford, animated](https://chaosrack.magnetosphere.net/docs/img/model/clifford.gif)](https://chaosrack.magnetosphere.net/#clifford) | [![Clifford — density (POINTS D)](docs/img/model/clifford-density.jpg)](https://chaosrack.magnetosphere.net/#clifford&dn=1) |
+| [![Clifford](docs/img/model/clifford.jpg)](https://chaosrack.magnetosphere.net/#clifford&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Clifford, animated](https://chaosrack.magnetosphere.net/docs/img/model/clifford.gif)](https://chaosrack.magnetosphere.net/#clifford&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Clifford — density (POINTS D)](docs/img/model/clifford-density.jpg)](https://chaosrack.magnetosphere.net/#clifford&dn=1&gc=4) |
 
 Clifford attractor (Clifford Pickover) — a trigonometric map with no physical derivation, kept because of what it draws.
 Every parameter change reshapes it entirely, which makes the four knobs worth turning slowly.
@@ -1405,7 +1479,7 @@ y' = sin(b·x) + d·cos(b·y)
 
 | Peter de Jong | animated | density (POINTS D) |
 | --- | --- | --- |
-| [![Peter de Jong](docs/img/model/dejong.jpg)](https://chaosrack.magnetosphere.net/#dejong) | [![Peter de Jong, animated](https://chaosrack.magnetosphere.net/docs/img/model/dejong.gif)](https://chaosrack.magnetosphere.net/#dejong) | [![Peter de Jong — density (POINTS D)](docs/img/model/dejong-density.jpg)](https://chaosrack.magnetosphere.net/#dejong&dn=1) |
+| [![Peter de Jong](docs/img/model/dejong.jpg)](https://chaosrack.magnetosphere.net/#dejong&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Peter de Jong, animated](https://chaosrack.magnetosphere.net/docs/img/model/dejong.gif)](https://chaosrack.magnetosphere.net/#dejong&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Peter de Jong — density (POINTS D)](docs/img/model/dejong-density.jpg)](https://chaosrack.magnetosphere.net/#dejong&dn=1&gc=4) |
 
 Peter de Jong attractor — the same idea as Clifford's with the terms paired differently, and a different family of figures for it.
 Four knobs, an enormous space of shapes, and no way to predict which you will get.
@@ -1423,7 +1497,7 @@ y' = sin(c·x) − cos(d·y)
 
 | Gumowski-Mira | animated |
 | --- | --- |
-| [![Gumowski-Mira](docs/img/model/mira.jpg)](https://chaosrack.magnetosphere.net/#mira) | [![Gumowski-Mira, animated](https://chaosrack.magnetosphere.net/docs/img/model/mira.gif)](https://chaosrack.magnetosphere.net/#mira) |
+| [![Gumowski-Mira](docs/img/model/mira.jpg)](https://chaosrack.magnetosphere.net/#mira&gs=1&gc=4&rot=0,0,0&lw=2) | [![Gumowski-Mira, animated](https://chaosrack.magnetosphere.net/docs/img/model/mira.gif)](https://chaosrack.magnetosphere.net/#mira&gs=1&gc=4&rot=0,0,0&lw=2) |
 
 Gumowski-Mira map (I. Gumowski and C. Mira, CERN, 1980) — written to study how a particle beam drifts turn after turn around an accelerator ring, and it produces organic, almost biological figures that look nothing like their origin.
 The shared nonlinearity g is applied twice per iterate, to x and then to the NEW x.
@@ -1444,7 +1518,7 @@ y' = −x + g(x')
 
 | Tinkerbell | animated |
 | --- | --- |
-| [![Tinkerbell](docs/img/model/tinkerbell.jpg)](https://chaosrack.magnetosphere.net/#tinkerbell) | [![Tinkerbell, animated](https://chaosrack.magnetosphere.net/docs/img/model/tinkerbell.gif)](https://chaosrack.magnetosphere.net/#tinkerbell) |
+| [![Tinkerbell](docs/img/model/tinkerbell.jpg)](https://chaosrack.magnetosphere.net/#tinkerbell&gs=1&gc=4&rot=0,0,0&lw=2) | [![Tinkerbell, animated](https://chaosrack.magnetosphere.net/docs/img/model/tinkerbell.gif)](https://chaosrack.magnetosphere.net/#tinkerbell&gs=1&gc=4&rot=0,0,0&lw=2) |
 
 Tinkerbell map — a quadratic map of the plane whose orbit sweeps a curved, wing-like region.
 Bounded only for a narrow band of parameters;
@@ -1463,7 +1537,7 @@ y' = 2·x·y + c·x + d·y
 
 | Hopalong | animated | density (POINTS D) |
 | --- | --- | --- |
-| [![Hopalong](docs/img/model/hopalong.jpg)](https://chaosrack.magnetosphere.net/#hopalong) | [![Hopalong, animated](https://chaosrack.magnetosphere.net/docs/img/model/hopalong.gif)](https://chaosrack.magnetosphere.net/#hopalong) | [![Hopalong — density (POINTS D)](docs/img/model/hopalong-density.jpg)](https://chaosrack.magnetosphere.net/#hopalong&dn=1) |
+| [![Hopalong](docs/img/model/hopalong.jpg)](https://chaosrack.magnetosphere.net/#hopalong&gs=1&gc=4&rot=0,0,0&tr=100000) | [![Hopalong, animated](https://chaosrack.magnetosphere.net/docs/img/model/hopalong.gif)](https://chaosrack.magnetosphere.net/#hopalong&gs=1&gc=4&rot=0,0,0&tr=100000) | [![Hopalong — density (POINTS D)](docs/img/model/hopalong-density.jpg)](https://chaosrack.magnetosphere.net/#hopalong&dn=1&gc=4) |
 
 Hopalong — Barry Martin's map of the plane, made famous by A. K. Dewdney's Computer Recreations column (Scientific American, September 1986).
 It preserves area, so despite the usual name it attracts nothing: the figure is the footprint of one orbit from the origin, and other starting points draw other figures.
@@ -1483,7 +1557,7 @@ y' = a − x
 
 | Chirikov Standard Map | animated |
 | --- | --- |
-| [![Chirikov Standard Map](docs/img/model/standardmap.jpg)](https://chaosrack.magnetosphere.net/#standardmap) | [![Chirikov Standard Map, animated](https://chaosrack.magnetosphere.net/docs/img/model/standardmap.gif)](https://chaosrack.magnetosphere.net/#standardmap) |
+| [![Chirikov Standard Map](docs/img/model/standardmap.jpg)](https://chaosrack.magnetosphere.net/#standardmap&gs=1&gc=4&rot=0,0,0) | [![Chirikov Standard Map, animated](https://chaosrack.magnetosphere.net/docs/img/model/standardmap.gif)](https://chaosrack.magnetosphere.net/#standardmap&gs=1&gc=4&rot=0,0,0) |
 
 Chirikov standard map (B. Chirikov, 1979) — the canonical AREA-PRESERVING map, and the one system here with no attractor at all.
 A kicked rotor: each iterate kicks the momentum by K·sin θ and lets the angle advance.
@@ -1504,7 +1578,7 @@ p' = p + K·sin θ
 
 | Bifurcation | animated |
 | --- | --- |
-| [![Bifurcation](docs/img/model/bifurcation.jpg)](https://chaosrack.magnetosphere.net/#bifurcation) | [![Bifurcation, animated](https://chaosrack.magnetosphere.net/docs/img/model/bifurcation.gif)](https://chaosrack.magnetosphere.net/#bifurcation) |
+| [![Bifurcation](docs/img/model/bifurcation.jpg)](https://chaosrack.magnetosphere.net/#bifurcation&gs=1&gc=4&rot=0,0,0&lw=2) | [![Bifurcation, animated](https://chaosrack.magnetosphere.net/docs/img/model/bifurcation.gif)](https://chaosrack.magnetosphere.net/#bifurcation&gs=1&gc=4&rot=0,0,0&lw=2) |
 
 Bifurcation Explorer — the fig-tree diagram, computed live.
 One parameter of the most recent flow mode sweeps its whole knob range across the x axis;
@@ -1521,7 +1595,7 @@ visit an attractor and tune it to change the source system.
 
 | Poincaré Section | animated |
 | --- | --- |
-| [![Poincaré Section](docs/img/model/poincare.jpg)](https://chaosrack.magnetosphere.net/#poincare) | [![Poincaré Section, animated](https://chaosrack.magnetosphere.net/docs/img/model/poincare.gif)](https://chaosrack.magnetosphere.net/#poincare) |
+| [![Poincaré Section](docs/img/model/poincare.jpg)](https://chaosrack.magnetosphere.net/#poincare&p.sect-view=2&p.sect-axis=0&gs=1&gc=4&lw=3&rot=0,0,0) | [![Poincaré Section, animated](https://chaosrack.magnetosphere.net/docs/img/model/poincare.gif)](https://chaosrack.magnetosphere.net/#poincare&p.sect-view=2&p.sect-axis=0&gs=1&gc=4&lw=3&rot=0,0,0) |
 
 Poincaré Section — the continuous flow read as a discrete point set.
 The most recent flow mode is integrated privately and sampled only where it pierces a plane, going one way through it;
@@ -1552,7 +1626,7 @@ The same section is available as an overlay on any flow: the S button on LINE (D
 
 | STL File | animated |
 | --- | --- |
-| [![STL File](docs/img/model/stlfile.jpg)](https://chaosrack.magnetosphere.net/#stlfile) | [![STL File, animated](https://chaosrack.magnetosphere.net/docs/img/model/stlfile.gif)](https://chaosrack.magnetosphere.net/#stlfile) |
+| [![STL File](docs/img/model/stlfile.jpg)](https://chaosrack.magnetosphere.net/#stlfile&gc=4&rot=20,30,0&p.builtin=module-2slot) | [![STL File, animated](https://chaosrack.magnetosphere.net/docs/img/model/stlfile.gif)](https://chaosrack.magnetosphere.net/#stlfile&gc=4&rot=20,30,0&p.builtin=module-2slot) |
 
 STL File — Load a stereolithograph (.stl, binary or ASCII) from disk with the load switch under the monitor and it renders as a rotating wireframe.
 Very large files are decimated to fit the 16-bit index pipeline.
@@ -1563,7 +1637,7 @@ Very large files are decimated to fit the 16-bit index pipeline.
 
 | Terminal | animated |
 | --- | --- |
-| [![Terminal](docs/img/model/terminal.jpg)](https://chaosrack.magnetosphere.net/#terminal) | [![Terminal, animated](https://chaosrack.magnetosphere.net/docs/img/model/terminal.gif)](https://chaosrack.magnetosphere.net/#terminal) |
+| [![Terminal](docs/img/model/terminal.jpg)](https://chaosrack.magnetosphere.net/#terminal&rot=0,0,0) | [![Terminal, animated](https://chaosrack.magnetosphere.net/docs/img/model/terminal.gif)](https://chaosrack.magnetosphere.net/#terminal&rot=0,0,0) |
 
 Terminal — a live terminal, drawn as a model.
 It is the same texture-on-a-plane path the spectrogram and the recurrence plot use, so it rotates, zooms and takes a gradient like any other model;
@@ -1583,7 +1657,7 @@ It can also be the BACKDROP behind another model, the way the spectrogram can.
 
 | Terminal Animation | animated |
 | --- | --- |
-| [![Terminal Animation](docs/img/model/termanim.jpg)](https://chaosrack.magnetosphere.net/#termanim) | [![Terminal Animation, animated](https://chaosrack.magnetosphere.net/docs/img/model/termanim.gif)](https://chaosrack.magnetosphere.net/#termanim) |
+| [![Terminal Animation](docs/img/model/termanim.jpg)](https://chaosrack.magnetosphere.net/#termanim&rot=0,0,0&tn=flow) | [![Terminal Animation, animated](https://chaosrack.magnetosphere.net/docs/img/model/termanim.gif)](https://chaosrack.magnetosphere.net/#termanim&rot=0,0,0&tn=flow) |
 
 Terminal Animation — the same terminal-on-a-plane, with a drawing program on it instead of a shell.
 The catalog is tuiwasm (https://github.com/0magnet/tuiwasm): animations — fire, plasma, a matrix rain, an aquarium, a bonsai growing branch by branch, Langton's ant, falling sand — plus charts, tables and styled text.
@@ -1596,6 +1670,10 @@ Like the terminal it can also be the BACKDROP behind another model.
 `#termanim` · geometry
 
 #### Host Shell
+
+| Host Shell | animated |
+| --- | --- |
+| [![Host Shell](docs/img/model/hostterm.jpg)](https://chaosrack.magnetosphere.net/#hostterm&rot=0,0,0) | [![Host Shell, animated](https://chaosrack.magnetosphere.net/docs/img/model/hostterm.gif)](https://chaosrack.magnetosphere.net/#hostterm&rot=0,0,0) |
 
 Host Shell — a real shell on the machine serving this page, drawn as a model.
 The Terminal model beside it is websh (https://github.com/0magnet/websh), a Bash interpreter compiled into the wasm over a filesystem that exists only in the browser;
@@ -1611,6 +1689,10 @@ as a model it is the shell without the window manager around it.
 #### Desk
 
 [![Desk parameters](docs/img/model/desk-params.jpg)](https://chaosrack.magnetosphere.net/#desk)
+
+| Desk | animated |
+| --- | --- |
+| [![Desk](docs/img/model/desk.jpg)](https://chaosrack.magnetosphere.net/#desk&p.style=glass&rot=10,20,0) | [![Desk, animated](https://chaosrack.magnetosphere.net/docs/img/model/desk.gif)](https://chaosrack.magnetosphere.net/#desk&p.style=glass&rot=10,20,0) |
 
 Desk — a window manager, drawn as a model.
 The same texture-on-a-plane path the spectrogram, the recurrence plot and the Terminal use, with a whole desk (https://github.com/0magnet/desk) on it: winbox windows, a websh (https://github.com/0magnet/websh) shell in each, a file manager, all of them running while you rotate them.
@@ -1668,7 +1750,7 @@ The Turtle is the exception that fits: it walks the same integer grid, so withou
 
 | Polyhedron | animated | dim 2: the pentagon, kis −0.43: a pentagram |
 | --- | --- | --- |
-| [![Polyhedron](docs/img/model/polyhedron.jpg)](https://chaosrack.magnetosphere.net/#polyhedron) | [![Polyhedron, animated](https://chaosrack.magnetosphere.net/docs/img/model/polyhedron.gif)](https://chaosrack.magnetosphere.net/#polyhedron) | [![Polyhedron — dim 2: the pentagon, kis −0.43: a pentagram](docs/img/model/polyhedron-2d.jpg)](https://chaosrack.magnetosphere.net/#polyhedron&p.p=5&p.kis=-0.43&p.dim=2&ar=0&rot=0,0,0) |
+| [![Polyhedron](docs/img/model/polyhedron.jpg)](https://chaosrack.magnetosphere.net/#polyhedron&lw=3&gc=4&p.p=5&p.q=3&rot=20,30,0) | [![Polyhedron, animated](https://chaosrack.magnetosphere.net/docs/img/model/polyhedron.gif)](https://chaosrack.magnetosphere.net/#polyhedron&lw=3&gc=4&p.p=5&p.q=3&rot=20,30,0) | [![Polyhedron — dim 2: the pentagon, kis −0.43: a pentagram](docs/img/model/polyhedron-2d.jpg)](https://chaosrack.magnetosphere.net/#polyhedron&p.p=5&p.kis=-0.43&p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0) |
 
 Polyhedron — The regular solids and tilings, by Schläfli symbol {p,q}: faces of p sides, q of them at every corner. {3,3} is the tetrahedron, {4,3} the cube, {3,4} the octahedron, {5,3} the dodecahedron, {3,5} the icosahedron;
 where the corners make a full turn the faces tile the plane, and past it they tile the hyperbolic plane, drawn in Poincaré's disk.
@@ -1683,7 +1765,7 @@ dim 2 takes it one dimension down, to the polygon {p}: the face of the solid, th
 
 | Chestahedron | animated | inside its sphere, from above |
 | --- | --- | --- |
-| [![Chestahedron](docs/img/model/chestahedron.jpg)](https://chaosrack.magnetosphere.net/#chestahedron) | [![Chestahedron, animated](https://chaosrack.magnetosphere.net/docs/img/model/chestahedron.gif)](https://chaosrack.magnetosphere.net/#chestahedron) | [![Chestahedron — inside its sphere, from above](docs/img/model/chestahedron-sphere-top.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&z=41&ar=0&p.form=3&rot=90,0,0) |
+| [![Chestahedron](docs/img/model/chestahedron.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&lw=3&gc=4&rot=20,30,0) | [![Chestahedron, animated](https://chaosrack.magnetosphere.net/docs/img/model/chestahedron.gif)](https://chaosrack.magnetosphere.net/#chestahedron&lw=3&gc=4&rot=20,30,0) | [![Chestahedron — inside its sphere, from above](docs/img/model/chestahedron-sphere-top.jpg)](https://chaosrack.magnetosphere.net/#chestahedron&z=41&ar=0&p.form=3&lw=3&gc=4&rot=90,0,0) |
 
 Chestahedron — Frank Chester's seven-faced solid: four equilateral triangles and three kites, every face of one area. It is a tetrahedron whose upper faces are opened outward like petals, with kites closing the gaps; equally, a cube with one corner sliced off and stretched until its faces agree.
 form picks one of his demonstrations: the solid, a pentagram folded beside it, the forms inside it, its sphere, its bell, the solid turned inside out, the thirteen-faced decatria, the heart's cones, the tetrahedron turned in the cube, his first seven-sided form and the rolled paper cone;
@@ -1709,7 +1791,7 @@ Its forms, each opening the page with that form up:
 
 | Sacred Geometry | animated |
 | --- | --- |
-| [![Sacred Geometry](docs/img/model/sacred.jpg)](https://chaosrack.magnetosphere.net/#sacred) | [![Sacred Geometry, animated](https://chaosrack.magnetosphere.net/docs/img/model/sacred.gif)](https://chaosrack.magnetosphere.net/#sacred) |
+| [![Sacred Geometry](docs/img/model/sacred.jpg)](https://chaosrack.magnetosphere.net/#sacred&lw=2&gc=4&gs=0&rot=0,0,0) | [![Sacred Geometry, animated](https://chaosrack.magnetosphere.net/docs/img/model/sacred.gif)](https://chaosrack.magnetosphere.net/#sacred&lw=2&gc=4&gs=0&rot=0,0,0) |
 
 Sacred Geometry — The constructions the name usually means, drawn with compass and straightedge as they are made: the vesica piscis, the Seed, Flower and Fruit of Life, Metatron's Cube, the golden rectangle's spiral, and the sunflower, where the golden ratio grows.
 form picks the figure, morph draws its construction stroke by stroke (1 is the figure as usually shown, and past it a vortex), and detail is how much there is: the flower's rings, the spiral's squares, the sunflower's seeds.
@@ -1743,7 +1825,7 @@ Its forms, each opening the page with that form up:
 
 | Gyroid | animated |
 | --- | --- |
-| [![Gyroid](docs/img/model/gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid) | [![Gyroid, animated](https://chaosrack.magnetosphere.net/docs/img/model/gyroid.gif)](https://chaosrack.magnetosphere.net/#gyroid) |
+| [![Gyroid](docs/img/model/gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) | [![Gyroid, animated](https://chaosrack.magnetosphere.net/docs/img/model/gyroid.gif)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) |
 
 Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
 Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
@@ -1769,7 +1851,7 @@ Its forms, each opening the page with that form up:
 
 | Algebraic Surface | animated |
 | --- | --- |
-| [![Algebraic Surface](docs/img/model/algebraic.jpg)](https://chaosrack.magnetosphere.net/#algebraic) | [![Algebraic Surface, animated](https://chaosrack.magnetosphere.net/docs/img/model/algebraic.gif)](https://chaosrack.magnetosphere.net/#algebraic) |
+| [![Algebraic Surface](docs/img/model/algebraic.jpg)](https://chaosrack.magnetosphere.net/#algebraic&gc=4&rot=23,29,0) | [![Algebraic Surface, animated](https://chaosrack.magnetosphere.net/docs/img/model/algebraic.gif)](https://chaosrack.magnetosphere.net/#algebraic&gc=4&rot=23,29,0) |
 
 Algebraic Surface — A polynomial in x, y and z set to zero, five famous ones.
 The tanglecube is a cube with a tunnel through every face. Clebsch's cubic holds 27 straight lines, all real. Cayley's cubic is four points where the surface pinches to a cone, the most a cubic can have.
@@ -1793,7 +1875,7 @@ Its forms, each opening the page with that form up:
 
 | Nested Cube | animated | dim 2: the squares |
 | --- | --- | --- |
-| [![Nested Cube](docs/img/model/nestedcube.jpg)](https://chaosrack.magnetosphere.net/#nestedcube) | [![Nested Cube, animated](https://chaosrack.magnetosphere.net/docs/img/model/nestedcube.gif)](https://chaosrack.magnetosphere.net/#nestedcube) | [![Nested Cube — dim 2: the squares](docs/img/model/nestedcube-2d.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&p.dim=2&ar=0&rot=0,0,0) |
+| [![Nested Cube](docs/img/model/nestedcube.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gc=4&rot=20,30,0) | [![Nested Cube, animated](https://chaosrack.magnetosphere.net/docs/img/model/nestedcube.gif)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gc=4&rot=20,30,0) | [![Nested Cube — dim 2: the squares](docs/img/model/nestedcube-2d.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0) |
 
 Nested Cube — A cube within a cube, two separate wireframes, illustrating the relationship between inner and outer geometric structures.
 dim 2 is the same one dimension down: a square within a square.
@@ -1806,7 +1888,7 @@ dim 2 is the same one dimension down: a square within a square.
 
 | Globe | animated | dim 2: the circle |
 | --- | --- | --- |
-| [![Globe](docs/img/model/globe.jpg)](https://chaosrack.magnetosphere.net/#globe) | [![Globe, animated](https://chaosrack.magnetosphere.net/docs/img/model/globe.gif)](https://chaosrack.magnetosphere.net/#globe) | [![Globe — dim 2: the circle](docs/img/model/globe-2d.jpg)](https://chaosrack.magnetosphere.net/#globe&p.dim=2&ar=0&rot=0,0,0) |
+| [![Globe](docs/img/model/globe.jpg)](https://chaosrack.magnetosphere.net/#globe&lw=2&gc=4&rot=30,20,0) | [![Globe, animated](https://chaosrack.magnetosphere.net/docs/img/model/globe.gif)](https://chaosrack.magnetosphere.net/#globe&lw=2&gc=4&rot=30,20,0) | [![Globe — dim 2: the circle](docs/img/model/globe-2d.jpg)](https://chaosrack.magnetosphere.net/#globe&p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0) |
 
 Globe — A wireframe sphere showing lines of latitude and longitude, similar to the graticule on a geographic globe.
 Latitude lines are horizontal circles parallel to the equator, longitude lines are great circles passing through the poles.
@@ -1820,7 +1902,7 @@ dim 2 is the circle, the sphere one dimension down, with the graticule as the pl
 
 | Torus | animated | dim 2: the annulus, 6 stacks |
 | --- | --- | --- |
-| [![Torus](docs/img/model/torus.jpg)](https://chaosrack.magnetosphere.net/#torus) | [![Torus, animated](https://chaosrack.magnetosphere.net/docs/img/model/torus.gif)](https://chaosrack.magnetosphere.net/#torus) | [![Torus — dim 2: the annulus, 6 stacks](docs/img/model/torus-2d.jpg)](https://chaosrack.magnetosphere.net/#torus&p.stacks=6&p.slices=6&p.dim=2&ar=0&rot=0,0,0) |
+| [![Torus](docs/img/model/torus.jpg)](https://chaosrack.magnetosphere.net/#torus&lw=2&gc=4&rot=50,0,0) | [![Torus, animated](https://chaosrack.magnetosphere.net/docs/img/model/torus.gif)](https://chaosrack.magnetosphere.net/#torus&lw=2&gc=4&rot=50,0,0) | [![Torus — dim 2: the annulus, 6 stacks](docs/img/model/torus-2d.jpg)](https://chaosrack.magnetosphere.net/#torus&p.stacks=6&p.slices=6&p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0) |
 
 Torus — A doughnut-shaped surface of revolution generated by revolving a circle (radius r) around an axis at distance R from the center of the circle.
 dim 2 is the annulus, the band a segment sweeps around a point, with the torus's own grid of rings and spokes.
@@ -1831,7 +1913,7 @@ dim 2 is the annulus, the band a segment sweeps around a point, with the torus's
 
 | Magnetosphere | animated |
 | --- | --- |
-| [![Magnetosphere](docs/img/model/magnetosphere.jpg)](https://chaosrack.magnetosphere.net/#magnetosphere) | [![Magnetosphere, animated](https://chaosrack.magnetosphere.net/docs/img/model/magnetosphere.gif)](https://chaosrack.magnetosphere.net/#magnetosphere) |
+| [![Magnetosphere](docs/img/model/magnetosphere.jpg)](https://chaosrack.magnetosphere.net/#magnetosphere&lw=3&gc=4&rot=20,20,0) | [![Magnetosphere, animated](https://chaosrack.magnetosphere.net/docs/img/model/magnetosphere.gif)](https://chaosrack.magnetosphere.net/#magnetosphere&lw=3&gc=4&rot=20,20,0) |
 
 Magnetosphere — A visualization of magnetic field lines surrounding a dipole, similar to Earth's magnetosphere that shields the planet from solar wind.
 It takes the gradient like any model, by height (Z) unless SRC says otherwise. Seen from a pole the default two-color map can look like one color: a many-color map such as magma, on Layers · Colors, shows it plainly.
@@ -1848,7 +1930,7 @@ It takes the gradient like any model, by height (Z) unless SRC says otherwise. S
 
 | Turtle Path | animated | in 2-D (mod 30, closed) |
 | --- | --- | --- |
-| [![Turtle Path](docs/img/model/turtle.jpg)](https://chaosrack.magnetosphere.net/#turtle) | [![Turtle Path, animated](https://chaosrack.magnetosphere.net/docs/img/model/turtle.gif)](https://chaosrack.magnetosphere.net/#turtle) | [![Turtle Path — in 2-D (mod 30, closed)](docs/img/model/turtle-2d.jpg)](https://chaosrack.magnetosphere.net/#turtle&p.dim=2&p.mod=30) |
+| [![Turtle Path](docs/img/model/turtle.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path, animated](https://chaosrack.magnetosphere.net/docs/img/model/turtle.gif)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path — in 2-D (mod 30, closed)](docs/img/model/turtle-2d.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0) |
 
 Turtle Path — Reduce an integer sequence modulo m and the remainders repeat;
 the length of the repeat is the Pisano period.
@@ -1887,7 +1969,7 @@ Switched off, CAM places the figure again.
 
 | Lissajous | animated |
 | --- | --- |
-| [![Lissajous](docs/img/model/lissajou.jpg)](https://chaosrack.magnetosphere.net/#lissajou) | [![Lissajous, animated](https://chaosrack.magnetosphere.net/docs/img/model/lissajou.gif)](https://chaosrack.magnetosphere.net/#lissajou) |
+| [![Lissajous](docs/img/model/lissajou.jpg)](https://chaosrack.magnetosphere.net/#lissajou&lw=3&gs=3&gc=4&rot=20,30,0) | [![Lissajous, animated](https://chaosrack.magnetosphere.net/docs/img/model/lissajou.gif)](https://chaosrack.magnetosphere.net/#lissajou&lw=3&gs=3&gc=4&rot=20,30,0) |
 
 Lissajous Curve — Named after Jules Antoine Lissajous (1822–1880), these are parametric curves formed by combining sinusoidal motions along each axis.
 Not a chaotic system — the curves are periodic and their shape depends on the frequency ratios and phase relationships between the three oscillations.
@@ -1907,15 +1989,17 @@ z(t) = sin(ct)
 
 | Graphic Artist | animated |
 | --- | --- |
-| [![Graphic Artist](docs/img/model/graphicartist.jpg)](https://chaosrack.magnetosphere.net/#graphicartist) | [![Graphic Artist, animated](https://chaosrack.magnetosphere.net/docs/img/model/graphicartist.gif)](https://chaosrack.magnetosphere.net/#graphicartist) |
+| [![Graphic Artist](docs/img/model/graphicartist.jpg)](https://chaosrack.magnetosphere.net/#graphicartist&lw=2&gs=3&gc=4&rot=0,0,0) | [![Graphic Artist, animated](https://chaosrack.magnetosphere.net/docs/img/model/graphicartist.gif)](https://chaosrack.magnetosphere.net/#graphicartist&lw=2&gs=3&gc=4&rot=0,0,0) |
 
 Graphic Artist — a digital re-creation of Mitchell Waite's "Oscilloscope Graphic Artist" (Popular Electronics, November 1975), which drove a scope's X/Y inputs with harmonically related signals to draw 3-D-looking wireframes.
 Four relaxation oscillators A/B/C/D, each square or triangle: A is the fixed master at about 60 Hz and B/C/D sync to it at integer harmonics — the sync the original circuit was meant to enforce, and which a wiring error on real builds defeated, leaving them drawing an unstable blur.
 Carrier C is split ±45° and the B envelope modulates each phase;
 the two perpendicular components are what create the volume illusion on a flat scope, and here that component is lifted onto a real Z so the figure genuinely has depth.
 
+```
 VERT = levelA·A + levelB·(B · C₊₄₅)
 HORIZ = levelD·D + levelB·(B · C₋₄₅)
+```
 
 B, C and D each slip slowly against A, as the circuit's imperfect sync let them: D tumbles the base, C crawls the coils along the tube and B moves the bulge along it. SLIP sets each one's rate, and 0 holds it still.
 As the article allows, any oscillator can be replaced: past triangle and square, its WAVE knob puts a generator, the rack's signal or a Mixer send in its place.
@@ -1931,7 +2015,7 @@ SPLIT can be the article's RC networks, C9-R24 and C10-R25, which give exactly �
 
 | Scope Pong | animated |
 | --- | --- |
-| [![Scope Pong](docs/img/model/pong.jpg)](https://chaosrack.magnetosphere.net/#pong) | [![Scope Pong, animated](https://chaosrack.magnetosphere.net/docs/img/model/pong.gif)](https://chaosrack.magnetosphere.net/#pong) |
+| [![Scope Pong](docs/img/model/pong.jpg)](https://chaosrack.magnetosphere.net/#pong&lw=6&gs=0&gc=4&rot=0,0,0&p.speed=2) | [![Scope Pong, animated](https://chaosrack.magnetosphere.net/docs/img/model/pong.gif)](https://chaosrack.magnetosphere.net/#pong&lw=6&gs=0&gc=4&rot=0,0,0&p.speed=2) |
 
 Scope Pong — An homage to the glensstuff.com analog Oscilloscope Pong: the whole game is one multiplexed beam tour driving the X/Y inputs, so the court, net, score ticks, paddles and ball share a single stroke — the faint diagonal beams are the retrace an unblanked scope really shows.
 
@@ -1948,7 +2032,7 @@ Knobs: speed (the ball's), paddle (its size), skill (the machine player's), and 
 
 | Fourier Text | animated |
 | --- | --- |
-| [![Fourier Text](docs/img/model/scopetext.jpg)](https://chaosrack.magnetosphere.net/#scopetext) | [![Fourier Text, animated](https://chaosrack.magnetosphere.net/docs/img/model/scopetext.gif)](https://chaosrack.magnetosphere.net/#scopetext) |
+| [![Fourier Text](docs/img/model/scopetext.jpg)](https://chaosrack.magnetosphere.net/#scopetext&lw=5&gs=0&gc=4&rot=0,0,0) | [![Fourier Text, animated](https://chaosrack.magnetosphere.net/docs/img/model/scopetext.gif)](https://chaosrack.magnetosphere.net/#scopetext&lw=5&gs=0&gc=4&rot=0,0,0) |
 
 Fourier Text — An homage to the glensstuff.com Fourier Synthesis Character Generator, which built alphanumerics on a scope from summed harmonics.
 The banner's whole beam tour (strokes and retrace jumps alike) is one complex periodic signal x(t)+i·y(t);
@@ -1964,7 +2048,7 @@ Model Out plays the actual harmonic stack.
 
 | Scope Clock | animated |
 | --- | --- |
-| [![Scope Clock](docs/img/model/scopeclock.jpg)](https://chaosrack.magnetosphere.net/#scopeclock) | [![Scope Clock, animated](https://chaosrack.magnetosphere.net/docs/img/model/scopeclock.gif)](https://chaosrack.magnetosphere.net/#scopeclock) |
+| [![Scope Clock](docs/img/model/scopeclock.jpg)](https://chaosrack.magnetosphere.net/#scopeclock&lw=4&gs=3&gc=4&rot=0,0,0) | [![Scope Clock, animated](https://chaosrack.magnetosphere.net/docs/img/model/scopeclock.gif)](https://chaosrack.magnetosphere.net/#scopeclock&lw=4&gs=3&gc=4&rot=0,0,0) |
 
 Scope Clock — the time, drawn the way a scope draws anything: as ONE beam tour.
 The face, the twelve ticks and the three hands are a single path walked in order, because an X/Y display has one beam and no way to lift it — so the jumps between the end of one stroke and the start of the next are drawn too, and show as the faint diagonals an unblanked scope really shows.
@@ -1985,7 +2069,7 @@ TRAIL and Persist apply as they do to any trace, so a long trail smears the seco
 
 | Bouncing Ball | animated |
 | --- | --- |
-| [![Bouncing Ball](docs/img/model/bounceball.jpg)](https://chaosrack.magnetosphere.net/#bounceball) | [![Bouncing Ball, animated](https://chaosrack.magnetosphere.net/docs/img/model/bounceball.gif)](https://chaosrack.magnetosphere.net/#bounceball) |
+| [![Bouncing Ball](docs/img/model/bounceball.jpg)](https://chaosrack.magnetosphere.net/#bounceball&lw=2&gs=3&gc=4&rot=0,0,0&tr=2000) | [![Bouncing Ball, animated](https://chaosrack.magnetosphere.net/docs/img/model/bounceball.gif)](https://chaosrack.magnetosphere.net/#bounceball&lw=2&gs=3&gc=4&rot=0,0,0&tr=2000) |
 
 Bouncing Ball — The classic analog-computer demo (Telefunken shipped it to sell integrators): two integrator chains under constant gravity, a comparator that flips the vertical velocity at the floor with a restitution loss, and wall reflections for the drift.
 The scope draws the familiar train of shrinking parabolic arcs;
@@ -2007,7 +2091,9 @@ y'' = −g, bounce: v ← −e·v at the floor
 
 | XY Scope | animated |
 | --- | --- |
-| [![XY Scope](docs/img/model/xy.jpg)](https://chaosrack.magnetosphere.net/#xy) | [![XY Scope, animated](https://chaosrack.magnetosphere.net/docs/img/model/xy.gif)](https://chaosrack.magnetosphere.net/#xy) |
+| [![XY Scope](docs/img/model/xy.jpg)](https://chaosrack.magnetosphere.net/#xy&lw=2&p.gain=1.5) | [![XY Scope, animated](https://chaosrack.magnetosphere.net/docs/img/model/xy.gif)](https://chaosrack.magnetosphere.net/#xy&lw=2&p.gain=1.5) |
+
+The pictures are of a test sound. The page shows whatever it hears.
 
 X/Y Scope — the classic two-channel oscilloscope figure, drawing the live audio's (left, right) sample pairs as a line strip.
 This is the goniometer, or stereo vectorscope, that sits on a mastering desk:
@@ -2040,7 +2126,9 @@ It reads L against R whatever AXES is set to, because it is a property of the ch
 
 | Takens Embedding | animated |
 | --- | --- |
-| [![Takens Embedding](docs/img/model/takens.jpg)](https://chaosrack.magnetosphere.net/#takens) | [![Takens Embedding, animated](https://chaosrack.magnetosphere.net/docs/img/model/takens.gif)](https://chaosrack.magnetosphere.net/#takens) |
+| [![Takens Embedding](docs/img/model/takens.jpg)](https://chaosrack.magnetosphere.net/#takens&p.tau=55&p.win=70&p.smooth=1&p.gain=25&lw=3&gs=0&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQOW6STIA5ABSQOVAAkEBQkkyAOQAAgEAAFJA5QACQPUAAkEBAkkyAOQAAgD0AAIBAABSQOUAAkDxAAJBAQJJMgDkAAIA8AACAQAAUkDk2AJA9NgCQQDYAkEM2kkyAOQAAgD0AAIBAAACAQwAA_y8A) | [![Takens Embedding, animated](https://chaosrack.magnetosphere.net/docs/img/model/takens.gif)](https://chaosrack.magnetosphere.net/#takens&p.tau=55&p.win=70&p.smooth=1&p.gain=25&lw=3&gs=0&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQOW6STIA5ABSQOVAAkEBQkkyAOQAAgEAAFJA5QACQPUAAkEBAkkyAOQAAgD0AAIBAABSQOUAAkDxAAJBAQJJMgDkAAIA8AACAQAAUkDk2AJA9NgCQQDYAkEM2kkyAOQAAgD0AAIBAAACAQwAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
 Takens Delay Embedding — attractor reconstruction from a single signal (F. Takens, "Detecting strange attractors in turbulence", 1981).
 Each trail point is the delay vector (s(t), s(t−τ), s(t−2τ)) of the live audio: a pure tone draws a closed loop, music and speech trace the geometry of whatever produced them.
@@ -2054,6 +2142,13 @@ It also runs BY ITSELF, once, as soon as the mode has enough audio to measure �
 Once is the whole of it: nothing here re-tunes itself per frame, because a knob that moves with the music makes the figure move with it.
 Press the button to measure again, or turn the knob and it stays where you put it.
 An m above 3 means the trail you are looking at is a projection of a higher-dimensional reconstruction.
+
+DIM adds delays past the third, up to s(t−4τ), and AXES and TURN choose how a figure of four or five delays is seen:
+AXES picks which three of them are the screen's axes, and TURN rolls the figure into the ones left out.
+
+Play the Keys into it to see harmony as shape.
+One sine note is a ring, a fifth ties it into a knot, and a triad winds it round and round, more densely the less simple its ratios are.
+The Mixer's KY pins on the RACK L and RACK R rows send the Keys here.
 
 SRC picks which signal of the live pair is embedded.
 Takens' theorem takes ONE observable and this is the choice of which: the mix, either channel on its own, mid, or SIDE — what the two channels do not have in common, which on a real mix is the reverb and the room rather than the instruments, and which reconstructs a different manifold from the same recording.
@@ -2075,6 +2170,10 @@ Audio is the rack's own signal: whatever the Mixer pins to RACK L and R, which a
 #### Stereo Embedding
 
 [![Stereo Embedding parameters](docs/img/model/stereo-params.jpg)](https://chaosrack.magnetosphere.net/#stereo)
+
+| Stereo Embedding | animated |
+| --- | --- |
+| [![Stereo Embedding](docs/img/model/stereo.jpg)](https://chaosrack.magnetosphere.net/#stereo&g1w=0&g2w=0&g1f=45&g2f=52&p.win=100&lw=2&gs=3&gc=4&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2&rot=20,30,0) | [![Stereo Embedding, animated](https://chaosrack.magnetosphere.net/docs/img/model/stereo.gif)](https://chaosrack.magnetosphere.net/#stereo&g1w=0&g2w=0&g1f=45&g2f=52&p.win=100&lw=2&gs=3&gc=4&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2&rot=20,30,0) |
 
 Stereo Embedding — the Takens trail built from the two channels instead of one channel's past.
 Takens' theorem manufactures the missing axes out of a signal's own history because there is only one signal;
@@ -2110,6 +2209,12 @@ a server or a device with only one channel to give reads "mono".
 #### Polar Embedding
 
 [![Polar Embedding parameters](docs/img/model/polar-params.jpg)](https://chaosrack.magnetosphere.net/#polar)
+
+| Polar Embedding | animated |
+| --- | --- |
+| [![Polar Embedding](docs/img/model/polar.jpg)](https://chaosrack.magnetosphere.net/#polar&p.map=3&p.win=200&p.drive=0.5&lw=2&gs=3&gc=4&rot=20,30,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASACQOVAAkEBQkkyAOQAAgEAAFJA5UACQPlCSTIA5AACAPgAUkDlQAJA9UJJMgDkAAIA9ABSQOVAAkDxQkkyAOQAAgDwAAP8vAA) | [![Polar Embedding, animated](https://chaosrack.magnetosphere.net/docs/img/model/polar.gif)](https://chaosrack.magnetosphere.net/#polar&p.map=3&p.win=200&p.drive=0.5&lw=2&gs=3&gc=4&rot=20,30,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASACQOVAAkEBQkkyAOQAAgEAAFJA5UACQPlCSTIA5AACAPgAUkDlQAJA9UJJMgDkAAIA9ABSQOVAAkDxQkkyAOQAAgDwAAP8vAA) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
 Polar Embedding — the Takens delay vector drawn in a sphere instead of a cube.
 The Takens mode plots (s(t), s(t−τ), s(t−2τ)) coordinate by coordinate, and each coordinate is one sample bounded to ±1 and multiplied by GAIN, so the reachable set is a cube: loud passages pile up against its faces and hardest of all against its corners, where all three coordinates peak together.
@@ -2173,6 +2278,8 @@ Shown here as the processed spectrogram.
 | --- | --- |
 | [![Recurrence Plot](docs/img/model/recurrence.jpg)](https://chaosrack.magnetosphere.net/#recurrence) | [![Recurrence Plot, animated](https://chaosrack.magnetosphere.net/docs/img/model/recurrence.gif)](https://chaosrack.magnetosphere.net/#recurrence) |
 
+The pictures are of a test sound. The page shows whatever it hears.
+
 Recurrence Plot — the picture of when a signal returns to where it has already been (J.-P. Eckmann, S. O. Kamphorst and D. Ruelle, "Recurrence Plots of Dynamical Systems", 1987).
 Time runs along both axes, and the cell (i, j) is lit when the two samples are within ε of each other, so the main diagonal is always lit and everything else says how the signal repeats.
 A steady tone draws unbroken diagonals spaced by its period;
@@ -2204,6 +2311,8 @@ Drawn as a texture on a square plane in the same 3-D pipeline as every other mod
 | --- | --- |
 | [![RTA — Octave Bands](docs/img/model/rta.jpg)](https://chaosrack.magnetosphere.net/#rta) | [![RTA — Octave Bands, animated](https://chaosrack.magnetosphere.net/docs/img/model/rta.gif)](https://chaosrack.magnetosphere.net/#rta) |
 
+The pictures are of a test sound. The page shows whatever it hears.
+
 RTA — Octave Bands.
 The real-time analyzer a room is measured with: the spectrum split into fractional-octave bands and shown as a bar per band.
 A spectrogram shows every bin, which is right for watching sound move and wrong for asking what a room is doing to it — linearly spaced bins put nine-tenths of the picture above 2 kHz and squeeze the bass into a few pixels.
@@ -2225,6 +2334,12 @@ SRC picks the channel.
 #### Transfer Function
 
 [![Transfer Function parameters](docs/img/model/xfer-params.jpg)](https://chaosrack.magnetosphere.net/#xfer)
+
+| Transfer Function | animated |
+| --- | --- |
+| [![Transfer Function](docs/img/model/xfer.jpg)](https://chaosrack.magnetosphere.net/#xfer) | [![Transfer Function, animated](https://chaosrack.magnetosphere.net/docs/img/model/xfer.gif)](https://chaosrack.magnetosphere.net/#xfer) |
+
+The pictures are of a test sound. The page shows whatever it hears.
 
 Transfer Function — what the thing between two channels did to the sound.
 Every other measurement here asks about ONE signal;
@@ -2254,7 +2369,9 @@ Feed it pink noise or the log sweep from a generator (its pink and swp waves).
 
 | Waterfall — Spectral Decay | animated |
 | --- | --- |
-| [![Waterfall — Spectral Decay](docs/img/model/waterfall.jpg)](https://chaosrack.magnetosphere.net/#waterfall) | [![Waterfall — Spectral Decay, animated](https://chaosrack.magnetosphere.net/docs/img/model/waterfall.gif)](https://chaosrack.magnetosphere.net/#waterfall) |
+| [![Waterfall — Spectral Decay](docs/img/model/waterfall.jpg)](https://chaosrack.magnetosphere.net/#waterfall&p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0) | [![Waterfall — Spectral Decay, animated](https://chaosrack.magnetosphere.net/docs/img/model/waterfall.gif)](https://chaosrack.magnetosphere.net/#waterfall&p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0) |
+
+The pictures are of a test sound. The page shows whatever it hears.
 
 Waterfall — Cumulative Spectral Decay.
 The measurement a loudspeaker is characterized by, and the one display here that could only exist in this app: every other analyzer draws its own flat panel and this is a genuine 3-D surface, so it rides the same pipeline the attractors do and drags, rotates, zooms and takes the gradient like any other model.
@@ -2297,7 +2414,9 @@ Blank on the live surface and blank through a wire, neither of which has a decay
 
 | Pitch Spiral | animated |
 | --- | --- |
-| [![Pitch Spiral](docs/img/model/pitchspiral.jpg)](https://chaosrack.magnetosphere.net/#pitchspiral) | [![Pitch Spiral, animated](https://chaosrack.magnetosphere.net/docs/img/model/pitchspiral.gif)](https://chaosrack.magnetosphere.net/#pitchspiral) |
+| [![Pitch Spiral](docs/img/model/pitchspiral.jpg)](https://chaosrack.magnetosphere.net/#pitchspiral&lw=3&gc=4&rot=25,0,0) | [![Pitch Spiral, animated](https://chaosrack.magnetosphere.net/docs/img/model/pitchspiral.gif)](https://chaosrack.magnetosphere.net/#pitchspiral&lw=3&gc=4&rot=25,0,0) |
+
+The pictures are of a test sound. The page shows whatever it hears.
 
 Pitch Spiral — the spectrum wound on a helix, one turn to the octave, after the figure M. W. Drobisch gave pitch in 1855 and R. N. Shepard's 1982 paper took up.
 Height is how high a note is and the way round is which note it is, C toward you, so every note stands straight above its own octave below. A spike is as long as its note is loud, and a note with its octaves is a column of spikes.
@@ -2310,6 +2429,14 @@ It comes up colored by NOTE through the hue sweep, a hue for each of the twelve;
 `#pitchspiral` · audio
 
 #### Shader
+
+[![Shader parameters](docs/img/model/shader-params.jpg)](https://chaosrack.magnetosphere.net/#shader)
+
+| Shader | animated |
+| --- | --- |
+| [![Shader](docs/img/model/shader.jpg)](https://chaosrack.magnetosphere.net/#shader&p.pick=2) | [![Shader, animated](https://chaosrack.magnetosphere.net/docs/img/model/shader.gif)](https://chaosrack.magnetosphere.net/#shader&p.pick=2) |
+
+The pictures are of a test sound. The page shows whatever it hears.
 
 Shader — a full-screen fragment shader, drawn on the GPU and moved by the sound.
 The rack reads four kinds: its own (GLSL ES 3.00 under an ISF style header), ISF files (.fs), Shadertoy's (a mainImage in a .glsl or .frag, or Shadertoy's JSON export with its buffers) and Synesthesia scenes (a folder or .zip with main.glsl, scene.json and script.js).
@@ -2330,6 +2457,12 @@ docs/shaders.md has the format, the uniforms and what the importers take in.
 [Rutt-Etra](#rutt-etra)
 
 #### Rutt-Etra
+
+[![Rutt-Etra parameters](docs/img/model/ruttetra-params.jpg)](https://chaosrack.magnetosphere.net/#ruttetra)
+
+| Rutt-Etra | animated |
+| --- | --- |
+| [![Rutt-Etra](docs/img/model/ruttetra.jpg)](https://chaosrack.magnetosphere.net/#ruttetra&gc=4&lw=2&rot=20,30,0) | [![Rutt-Etra, animated](https://chaosrack.magnetosphere.net/docs/img/model/ruttetra.gif)](https://chaosrack.magnetosphere.net/#ruttetra&gc=4&lw=2&rot=20,30,0) |
 
 Rutt-Etra — the camera scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
 It reads the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).
@@ -2410,13 +2543,13 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Visual
 
-<img src="docs/img/module/cat-visual-module-0.jpg" alt="The Visual module" width="288" height="513" align="left">
+<img src="docs/img/module/cat-visual-module-0.jpg" alt="The Visual module" width="282" height="499" align="left">
 
 1.1 · Visual — every model, in one bay: attractors, maps, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal. The outer ring of the MODEL knob picks which kind, the inner ring which model, and the bank beside it is reprogrammed to that model's constants  The head of the bay: the monitor, the switches under it, and the readouts of the model playing. The MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.
 
 <details><summary>Controls</summary>
 
-- **λ  --** — 1.1.1 · Monitor — the model on a screen of its own, a copy of the picture. It stands by while the rack is off. The scrn switch under it turns the copy off, and with it what the copy costs.
+- **Monitor** — the model on a screen of its own, a copy of the picture. It stands by while the rack is off. The scrn switch under it turns the copy off, and with it what the copy costs.
 
 </details>
 
@@ -2430,144 +2563,39 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <details><summary>Controls</summary>
 
-- **a** — Rossler — a — a constant of the Rossler system. It enters dy/dt = x + a·y
-- **σ** — 1.3.2 · Lorenz — σ — a constant of the Lorenz system. It enters dx/dt = σ·(y - x)
-- **sys** — Sprott A–S — the system the MODEL knob's Sprott A–S position plays
-- **sweep** — SWEEP — which parameter of the system being swept is the x axis of the diagram; each column integrates the system fresh at that value and plots the maxima of z. The system is the most recent flow mode.
-- **solid** — Built-in solids — the rack modules and the 19-inch frame at their real dimensions, the geometry as closed solids, and every attractor swept as a tube along its own trajectory. Generated in the browser; the same models are written as .stl files by chaosrack stlgen.
-- **prog** — Program — which terminal program runs on the quad, and behind or on the model when the Behind or Skin knob is set to animation: tuiwasm's animations and text demos; the list is built from what is registered, so it cannot drift from what is actually there.
-- **style** — Desktop style — four 3-D desktops reproduced over the scene. Flat: ordinary windows. Looking Glass (Sun, 2003): windows lean back in a legible stack; double-click a title bar to turn one over and read its back. Cube (Compiz, 2006): four workspaces on the faces of a cube; the arrow keys spin it. Metisse (2004): shift-drag a title bar to turn a window freely, and it stays live while turned. BumpTop (2009): windows have weight and fall into a pile on top of the rack.
-- **τ** — Takens Embedding — tau — the delay between the coordinates, in samples at 48 kHz, so one position is the same duration on any source. Too short and the axes are nearly the same sample and the figure collapses onto the diagonal; too long and it folds back on itself. One knob: Takens, Polar and the recurrence plot all read it.
-- **b** — Rossler — b — a constant of the Rossler system. It enters dz/dt = b + z·(x - c)
-- **ρ** — 1.4.1 · Lorenz — ρ — a constant of the Lorenz system. It enters dy/dt = x·(ρ - z) - y
-- **drive** — DRIVE — what puts the system at a parameter value. sweep is the diagram alone, computed left to right. audio keeps the same diagram and points a cursor at it from the live audio envelope, so the branch structure under the music is lit up as it plays. The diagram itself does not move: its x axis means something only because the parameter runs monotonically along it. The envelope is the rack's signal, as the Mixer's RACK rows make it, and choosing audio is enough to start measuring it.
-- **src** — SRC — what is in the lattice: one of its own solids (cube, gyroid, octahedron, sphere, torus), or any model the rack draws in three dimensions, which then runs as itself with its constants in the bank. Turning the MODEL knob away from the Lattice takes the model out of it; turning it back returns to what SRC was on.
-- **smth** — Takens Embedding — smooth — Catmull-Rom upsampling, in drawn points per source sample. A straight line between samples draws chords that are an artifact of the drawing; this curves the beam through them instead. Higher is smoother and costs vertices.
-- **c** — Rossler — c — a constant of the Rossler system. It enters dz/dt = b + z·(x - c)
-- **β** — 1.4.2 · Lorenz — β — a constant of the Lorenz system. It enters dz/dt = x·y - β·z
-- **rows** — ROWS — each terminal's height in rows, which is its resolution: the programs read their terminal's size, as programs do, and draw that many voxels across. A family has as many sheets as a terminal has rows, so this is the volume's resolution in all three dimensions: more rows is a terminal zoomed out to smaller characters, and a finer volume. 3 × rows terminals of 2 × rows columns; finer costs more.
-- **intg** — Rossler — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler). One setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning. At the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations. Near a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4. RK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own. Under Euler, Speed below ×1 also changes the system, since it shrinks the step. Flows only: a map has no step, a surface no path.
-- **intg** — 1.4.3 · Lorenz — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler). One setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning. At the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations. Near a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4. RK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own. Under Euler, Speed below ×1 also changes the system, since it shrinks the step. Flows only: a map has no step, a surface no path.
-- **style** — STYLE — how each terminal writes what crosses its sheet.
-- **look** — LOOK — how the sheets are put together on screen.
-- **opac** — OPAC — every terminal's background opacity, in percent: the setting a translucent terminal emulator has (kitty's background_opacity, alacritty's window.opacity), never something a program asks for. It applies to the default background, which is black; text stays opaque. At 0 only the text is there; higher, each sheet darkens what is behind it, so the far side is dimmer than the near.
-- **stacks** — STACKS — which families of sheets there are. Fewer families are fewer terminals and less to draw: a family that is not shown does not run its programs either.
-- **wave** — Wave — the carrier waveform: square, pulse, or a sub-octave square (divided by two)
-- **axis** — 1.6.1 · Section — where the Poincaré section's plane sits, and which way through it counts. Its three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps). ON (on AXIS) switches the section on over a running flow, as LINE's S does; the knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are. AXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size. DIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections. The crossings draw in gold where they physically are; the Poincaré Section model is the same section as a picture of its own, with the return map.  axis — the axis the section plane is perpendicular to.
-- **turn** — TURN — what turning the view turns. The programs are told the way any program is told anything, on their input: each is sent a pose, the view's turn or its inverse, which lattice applies to what it draws.
-- **mod** — Mod — the modulator topology: ring (four-quadrant) or AM (balanced)
-- **pos** — 1.6.2 · pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size.
-- **dir** — 1.6.3 · dir — which way through the plane counts as a crossing. One way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections.
-- **dft** — 1.7.1 · Spectro — the spectrogram's own controls, wherever it is: the model (Spectrogram, or FVF's surface), the skin painted on a surface (SKIN on spectrogram), or the backdrop filling the canvas behind the model (BEHIND on spectrogram). They are positions in the model bank, the same for every model, and dark there until one of those three puts a spectrogram on screen.  DFT size — points per transform: larger resolves frequency finer and time coarser.
-- **grav** — Physics — the figure as a rigid body in the plane of the screen, inside a room whose walls are the edges of the picture. Its positions stand in the model bank after the Turtle Path's constants (Sequences). ON (on GRAV) switches it on; the knobs are live while it is on. GRAV pulls either way up; FRIC is how much the surfaces bite; BOUNCE is how much of the speed a wall gives back; SPIN is how hard it is to turn.  gravity — pull in world units per second squared; below zero lifts.
-- **ovlp** — 1.7.2 · overlap — how much each transform overlaps the one before, in percent: more is a smoother scroll for more work.
-- **fric** — friction — how much the figure is slowed where it touches.
-- **wfn** — 1.7.3 · window function — the taper each block is shaped by before its transform: Hann is the usual; rectangular is sharpest and leaks the most.
-- **bounce** — bounce — how much of its speed the figure keeps off a wall.
-- **chan** — 1.8.1 · channel — which signal is analyzed: the mix of both, or the left or right alone.
-- **spin** — spin — how hard the figure is to turn.
-- **scale** — 1.8.2 · scale — the magnitude scale: logarithmic, in dB, or linear. MIN and MAX are read in the same scale.
-- **min** — 1.8.3 · min (the floor) — the level, in dB, that maps to the bottom of the color scale; anything quieter is drawn black.
-- **max** — 1.9.1 · max (the ceiling) — the level, in dB, that maps to the top of the color scale; anything louder is drawn at full.
-- **bend** — 1.9.2 · Water — the water lens's tank: the finished picture seen through a rippling surface. Its positions are in the model bank, the same for every model, and dark there until BEHIND (Layers · Colors) is on water. Drag across the picture to make a wake; DRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random. The surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves. The tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one. Open the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.  bend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does.
-- **speed** — 1.9.3 · speed — the tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others.
-- **damp** — 1.10.1 · damp — how much of a wave survives each sixtieth of a second of the tank's clock, in thousandths: 990 rings for seconds, 900 dies before it crosses.
-- **visc** — 1.10.2 · viscosity — 12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves.
-- **walls** — 1.10.3 · walls — how much of a wave the edges send back, in percent. 100 is a tank with its own echoes; 0 is open water.
-- **drive** — 1.11.1 · drive — how hard the sound pushes the surface. Zero leaves it to the pointer and the rain.
-- **spkrs** — 1.11.2 · speakers — how many points in the tank the sound pushes from, spread round a circle.
-- **rain** — 1.11.3 · rain — drops a second, falling at random.
-- **spd** — 1.12.1 · Model Out SPD — how fast the model runs as a signal, in semitones: every 12 up is twice as fast, an octave higher. For a system of equations, integrator steps per sample, 0 being one step a sample; the pitch is the system's own. For a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows.
-- **lvl** — 1.12.2 · Model Out LVL — the level of the model's x, y and z, as the Mixer takes them (0–100).
-- **speed** — 1.12.3 · SPEED — the model's time base, at 1.12.3 below Model Out. For a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1; for an animated model (Lissajous, turtle, pong, morph) it sets the playback rate. Dark for models with no time base of their own (geometry, maps, analysis displays).
-- **meas** — Measure — pick points on the figure and measure the distances and angles between them, named when they are numbers worth naming: √3, φ, 1/φ², 108° = 3π/5. It stands at 1.12.3 under the figures of lines (the geometry models: Polyhedron, the Chestahedron, Sacred Geometry and the rest), which have no clock, in the place Speed has under the models that do. A press near a point that matters takes it: a center a circle was drawn about, a place where circles and lines meet (solved exactly, not read off the drawing), a corner, or a place where two lines cross in space. A ring follows the cursor to show which point a press would take; a press on empty space still turns the view, so the figure can be turned between picks. The first distance is the unit, and every distance after it reads as a ratio to it: measure the vesica's line of centers, then its chord, and the chord says √3. It measures in a single view.
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — 1.5.1 · Unassigned — Lorenz has no control in this position.
-- **a** — 1.5.2 · Unassigned — Lorenz has no control in this position.
-- **a** — 1.5.3 · Unassigned — Lorenz has no control in this position.
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **a** — Nothing to reset: this model has no parameter at this position
-- **model** — 1.3.1 · Model — the model playing. The outer ring picks the category and the inner ring the model in it; OFF at the bottom of the outer ring powers the rack down, the same as the Console's Power switch, and every setting stays as it was.
-  - `off` · `Attractors` · `Maps` · `Solids` · `Geometry` · `Sequences` · `Scope` · `Embeddings` · `Audio`
-- **dt** — Rossler — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — 1.3.3 · Lorenz — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Chua — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Aizawa — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Thomas — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Halvorsen — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Chen — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Dadras — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Rabinovich-Fabrikant — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Burke-Shaw — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Lü — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Newton-Leipnik — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Arneodo — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Chen-Lee — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Dequan Li — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Three-Scroll — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Wang-Sun — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Lorenz Mod 2 — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Simone — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Rucklidge — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Genesio-Tesi — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Shimizu-Morioka — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Rikitake Dynamo — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Moore-Spiegel — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Bouali — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Lorenz-84 — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Finance — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Hindmarsh-Rose — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Wei (no equilibrium) — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott Jerk — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Hyper-Rössler (4D) — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott A — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott B — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott C — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott D — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott E — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott F — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott G — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott H — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott I — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott J — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott K — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott L — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott M — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott N — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott O — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott P — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott Q — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott R — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Sprott S — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
-- **dt** — Nothing to reset: this model has no parameter at this position
-- **shp** — Lattice — shape — the solid the terminals draw.
-- **par** — Globe — parallels — how the lines of latitude are drawn: as separate rings, or as one continuous spiral from pole to pole. Set by the buttons on LAT.
-- **rings** — par — a two-position switch: rings or spiral
-- **dir** — Globe — direction — which way the spiral of parallels winds, + or − on LAT. The rings have no direction.
-- **cw** — dir — a two-position switch: cw or ccw
+- **σ** — Lorenz — σ — a constant of the Lorenz system. It enters dx/dt = σ·(y - x)
+- **ρ** — Lorenz — ρ — a constant of the Lorenz system. It enters dy/dt = x·(ρ - z) - y
+- **β** — Lorenz — β — a constant of the Lorenz system. It enters dz/dt = x·y - β·z
+- **intg** — Lorenz — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler). One setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning. At the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations. Near a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4. RK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own. Under Euler, Speed below ×1 also changes the system, since it shrinks the step. Flows only: a map has no step, a surface no path.
+- **axis** — Section — where the Poincaré section's plane sits, and which way through it counts. Its three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps). ON (on AXIS) switches the section on over a running flow, as LINE's S does; the knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are. AXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size. DIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections. The crossings draw in gold where they physically are; the Poincaré Section model is the same section as a picture of its own, with the return map.  axis — the axis the section plane is perpendicular to.
+- **pos** — pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size.
+- **dir** — dir — which way through the plane counts as a crossing. One way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections.
+- **bend** — Water — the water lens's tank: the finished picture seen through a rippling surface. Its positions are in the model bank, the same for every model, and change nothing until BEHIND (Layers · Colors) is on water. Drag across the picture to make a wake; DRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random. The surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves. The tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one. Open the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.  bend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does.
+- **speed** — speed — the tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others.
+- **damp** — damp — how much of a wave survives each sixtieth of a second of the tank's clock, in thousandths: 990 rings for seconds, 900 dies before it crosses.
+- **visc** — viscosity — 12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves.
+- **walls** — walls — how much of a wave the edges send back, in percent. 100 is a tank with its own echoes; 0 is open water.
+- **drive** — drive — how hard the sound pushes the surface. Zero leaves it to the pointer and the rain.
+- **spkrs** — speakers — how many points in the tank the sound pushes from, spread round a circle.
+- **rain** — rain — drops a second, falling at random.
+- **spd** — Model Out SPD — how fast the model runs as a signal, in semitones: every 12 up is twice as fast, an octave higher. For a system of equations, integrator steps per sample, 0 being one step a sample; the pitch is the system's own. For a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows.
+- **lvl** — Model Out LVL — the level of the model's x, y and z, as the Mixer takes them (0–100).
+- **speed** — SPEED — the model's time base, at 1.12.3 below Model Out. For a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1; for an animated model (Lissajous, turtle, pong, morph) it sets the playback rate. Models with no time base of their own (geometry, maps, analysis displays) take nothing from it.
+- **model** — Model — the model playing. The outer ring picks the category and the inner ring the model in it; OFF at the bottom of the outer ring powers the rack down, the same as the Console's Power switch, and every setting stays as it was.
+  - `off` · `Attractors` · `Maps` · `Solids` · `Geometry` · `Sequences` · `Scope` · `Embeddings` · `Audio` · `Video`
+- **dt** — Lorenz — dt — the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
 
 </details>
 
 ### Monitor
 
-<img src="docs/img/module/monitor.jpg" alt="The Monitor module" width="288" height="513" align="right">
+<img src="docs/img/module/monitor.jpg" alt="The Monitor module" width="282" height="498" align="right">
 
-3.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay. Turn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.
+2.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay. Turn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.
 
 <details><summary>Controls</summary>
 
-- **Monitor** — 3.1.2 · Monitor — power to this screen. Off, it goes dark and costs nothing; the copy out of the drawing buffer is not free.
+- **Monitor** — Monitor — power to this screen. Off, it goes dark and costs nothing; the copy out of the drawing buffer is not free.
 
 </details>
 
@@ -2575,38 +2603,38 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### View
 
-<img src="docs/img/module/view.jpg" alt="The View module" width="288" height="513" align="left">
+<img src="docs/img/module/view.jpg" alt="The View module" width="282" height="498" align="left">
 
-3.3 · View — orientation: per-axis angle knobs and continuous spin rates
+2.3 · View — orientation: per-axis angle knobs and continuous spin rates
 
 <details><summary>Controls</summary>
 
-- **X** — 3.3.1 · X axis — the angle knob and its spin rate (ω)
+- **X** — X axis — the angle knob and its spin rate (ω)
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
   - `270` — 270° — a quarter-turn mark on the angle scale
-- **Y** — 3.3.2 · Y axis — the angle knob and its spin rate (ω)
+- **Y** — Y axis — the angle knob and its spin rate (ω)
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
   - `270` — 270° — a quarter-turn mark on the angle scale
-- **Z** — 3.3.3 · Z axis — the angle knob and its spin rate (ω)
+- **Z** — Z axis — the angle knob and its spin rate (ω)
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
   - `270` — 270° — a quarter-turn mark on the angle scale
-- **X** — 3.4.1 · X position — slides the model sideways. The knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.
+- **X** — X position — slides the model sideways. The knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
   - `270` — 270° — a quarter-turn mark on the angle scale
-- **Y** — 3.4.2 · Y position — slides the model up and down. The knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.
+- **Y** — Y position — slides the model up and down. The knob turns once round, its middle the center: half a turn either way is the edge of its travel, and the readout is how far it has turned, in degrees, like the angle knob beside it.
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
   - `270` — 270° — a quarter-turn mark on the angle scale
-- **Zoom** — 3.4.3 · Zoom, and Fore nested on top of it. ZOOM is the camera's distance, on a knob that turns once round like the position knobs, its readout in degrees of that turn. FORE is where the model sits relative to the rack, as a moving partition rather than a switch. Fully back and all of it is behind the controls; fully forward and all of it is in front; anywhere between and the panel cuts through it, near half in front and far half behind. The cut is a plane parallel to the screen, so it stays put as you turn the model. A flat picture — the spectrogram, the terminal — has no depth to cut, so it moves whole. The reset puts both back.
+- **Zoom** — Zoom, and Fore nested on top of it. ZOOM is the camera's distance, on a knob that turns once round like the position knobs, its readout in degrees of that turn. FORE is where the model sits relative to the rack, as a moving partition rather than a switch. Fully back and all of it is behind the controls; fully forward and all of it is in front; anywhere between and the panel cuts through it, near half in front and far half behind. The cut is a plane parallel to the screen, so it stays put as you turn the model. A flat picture — the spectrogram, the terminal — has no depth to cut, so it moves whole. The reset puts both back.
   - `0` — 0° — a quarter-turn mark on the angle scale
   - `90` — 90° — a quarter-turn mark on the angle scale
   - `180` — 180° — a quarter-turn mark on the angle scale
@@ -2618,18 +2646,18 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Grid
 
-<img src="docs/img/module/grid.jpg" alt="The Grid module" width="288" height="513" align="right">
+<img src="docs/img/module/grid.jpg" alt="The Grid module" width="282" height="498" align="right">
 
-3.5 · Grid — how many views of the model are drawn, what differs between them, and which of them the knobs are pointed at. It sits beside View, Display and Layers · Colors because it is a question about the picture, not about the signal: Display is how one trajectory is drawn, View is where the camera is, and this is how many cameras there are.
+2.5 · Grid — how many views of the model are drawn, what differs between them, and which of them the knobs are pointed at. It sits beside View, Display and Layers · Colors because it is a question about the picture, not about the signal: Display is how one trajectory is drawn, View is where the camera is, and this is how many cameras there are.
 
 <details><summary>Controls</summary>
 
-- **grid** — 3.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it. A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in. Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them. A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
-- **sweep** — 3.5.2 · Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range. This is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet. The list is the CURRENT model's own parameters, so it changes with the mode; a model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them. A flow offers start instead: each cell integrates its own trajectory, started ε from the model's own. csrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for.
-- **down** — 3.5.3 · Sweep down — a SECOND parameter, varying down the grid while the first varies across it. This is what the second direction of a grid is for: with one sweep a three by three of nine delays wasted its rows, and asking for nine palettes meant giving up the nine delays. Set both and each column is one value of across, each row one value of down, and the cell where they meet is the pair — nine delays read in three palettes, say. Set only this one and it behaves exactly like the sweep beside it. The two cannot name the same parameter: rows and columns varying the same thing is not a comparison.
-- **from** — 3.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction. Turn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is. For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.
-- **to** — 3.6.2 · Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction. Below the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.
-- **focus** — 3.6.3 · Focus — which cell of the grid the knobs drive while Link is off. Its positions follow the grid, so a sixteen-cell sheet has sixteen of them. Moving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it.
+- **grid** — Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it. A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in. Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them. A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
+- **sweep** — Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range. This is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet. The list is the CURRENT model's own parameters, so it changes with the mode; a model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them. A flow offers start instead: each cell integrates its own trajectory, started ε from the model's own. csrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for.
+- **down** — Sweep down — a SECOND parameter, varying down the grid while the first varies across it. This is what the second direction of a grid is for: with one sweep a three by three of nine delays wasted its rows, and asking for nine palettes meant giving up the nine delays. Set both and each column is one value of across, each row one value of down, and the cell where they meet is the pair — nine delays read in three palettes, say. Set only this one and it behaves exactly like the sweep beside it. The two cannot name the same parameter: rows and columns varying the same thing is not a comparison.
+- **from** — Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction. It needs a grid of more than one cell and something chosen on a Sweep dial. Turn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is. For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.
+- **to** — Sweep to — where in the swept parameter's own range the last cell sits, read and typed in the parameter's units as from is; 1 is the maximum as a fraction. It needs a grid of more than one cell and something chosen on a Sweep dial. Below the from knob and the sweep runs backwards, which is worth having when the interesting end should be read first.
+- **focus** — Focus — which cell of the grid the knobs drive while Link is off. It needs a grid of more than one cell. Its positions follow the grid, so a sixteen-cell sheet has sixteen of them. Moving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it.
 
 </details>
 
@@ -2637,15 +2665,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Display
 
-<img src="docs/img/module/display.jpg" alt="The Display module" width="151" height="513" align="left">
+<img src="docs/img/module/display.jpg" alt="The Display module" width="146" height="498" align="left">
 
-3.7 · Display — trace rendering: line width, point decimation, trail length and mode, and the overlays drawn on the trace (Poincaré section, graticule). Three P-units; the switches are on their buttons.
+2.7 · Display — trace rendering: line width, point decimation, trail length and mode, and the overlays drawn on the trace (Poincaré section, graticule). Three P-units; the switches are on their buttons.
 
 <details><summary>Controls</summary>
 
-- **line** — 3.7.1 · LINE — trace line width, 1 to 10 pixels. Buttons: S Poincaré section, G graticule; each is an independent switch.
-- **points** — 3.7.2 · POINTS — point decimation. At 0 the trace is a solid line. Any other setting draws the trace as that many points, evenly spaced along it; a setting at or above the trail's vertex count is equivalent to a solid line. Useful where the figure folds over itself and a solid line obscures its structure.
-- **trail** — 3.7.3 · TRAIL — trail length, in vertices, and trail mode. The buttons select the mode: persist, scan or ring.
+- **line** — LINE — trace line width, 1 to 10 pixels. Buttons: S Poincaré section, G graticule; each is an independent switch.
+- **points** — POINTS — point decimation. At 0 the trace is a solid line. Any other setting draws the trace as that many points, evenly spaced along it; a setting at or above the trail's vertex count is equivalent to a solid line. Useful where the figure folds over itself and a solid line obscures its structure.
+- **trail** — TRAIL — trail length, in vertices, and trail mode. The buttons select the mode: persist, scan or ring.
 
 </details>
 
@@ -2655,41 +2683,44 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ![The Layers · Colors module](docs/img/module/layers.jpg)
 
-3.8 · Layers · Colors — how the picture is made up and colored. BEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface; BG is the color behind it all. SRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors. The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.
+2.8 · Layers · Colors — how the picture is made up and colored. BEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface; BG is the color behind it all. SRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors. The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.
 
 <details><summary>Controls</summary>
 
-- **behind** — 3.8.1 · Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, or the whole desk. Water is the exception: it is a LENS, drawn through the finished frame rather than behind it — drag on the canvas to make waves. One at a time, or off.
-- **skin** — 3.8.2 · Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, or the whole desk. Off leaves the wireframe. The same pictures the Behind knob draws in the background; this puts one on the object instead.
-- **bg** — 3.8.3 · Background color behind the model — swatch or Hue / Level knob
-- **start** — 3.9.1 · Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob
-- **mid** — 3.9.2 · Gradient MIDDLE color (3-color palette only) — swatch or Hue / Level knob
-- **end** — 3.9.3 · Gradient END color (high end of the source axis) — swatch or Hue / Level knob
-- **src** — 3.10.1 · Source — what the color follows. OFF is a flat trace in the start swatch: the color follows nothing. X / Y / Z follow a coordinate of the figure; on the three delay embeddings those axes are one signal at three lags, so they color along different directions of the same figure rather than showing three different quantities. TRAIL follows age along the window. AUDIO paints the short-time spectral CENTROID along the trail — which frequency each moment sits at. LEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram backdrop is painting, so with one of the colormap palettes behind it the figure and the backdrop say the same thing in the same language; AUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it. Only the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint. Displays with a value of their own — the spectrogram, the RTA, the transfer function — do not consult this knob at all, and it dims in those modes.
-- **map** — 3.10.2 · Map — how a value becomes a color, for every display in the rack including the spectrogram. 2 and 3 mix the START, MID and END swatches; HUE is a raw hue sweep; heat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values. Turbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you. This is the only colormap control there is: the spectrogram had a second one naming the same six maps, and two knobs that had to be kept in step by hand were one knob too many.
-- **period** — 3.10.3 · Palette period — how many times the palette is crossed across the trail (low = a narrow slice of it, which the shift knob then sweeps). Drives the hue sweep AND the six colormaps: the question is the same one either way.
-- **shift** — 3.11.1 · Palette shift — where the window sits on the colormap. Turn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma; route it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it. Past either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop.
-- **foam** — 3.11.2 · Foam — bubbles on the water, where the model moves through its surface. Lit only while BEHIND is on water, and seen only where FORE puts the model part-way through the rack, since that is where it meets the water. Each bubble comes up where the model churns the water and rides the water's own flow, round with each passing wave and a little onward; neighbors drift together into rafts; and after a second to a quarter of a minute of the tank's clock each bursts at once, leaving a ring of ripples. Most are tiny and a few are large. A floating bubble is seen by how it bends what is under it: the collar of water it lifts gathers the scene into a rim, and the hollow beneath it shrinks the scene, as a fisheye does. Only its film's edge shines, faintly, with the model's light. Zero is clear water. A native rack has no FORE, so no waterline to make them.
+- **behind** — Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, or the whole desk. Water is the exception: it is a LENS, drawn through the finished frame rather than behind it — drag on the canvas to make waves. One at a time, or off.
+- **skin** — Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, the whole desk, the shader or the camera. Off leaves the wireframe. Only five models have a surface to take one: the polyhedron, the chestahedron, the nested cube, the globe and the torus. On any other, every position looks like off. The same pictures the Behind knob draws in the background; this puts one on the object instead.
+- **bg** — Background color behind the model — swatch or Hue / Level knob
+- **start** — Gradient START color (low end of the source axis) — pick with the swatch or dial it with the Hue (outer) / Level (inner) knob. Used with MAP on 2-color or 3-color, and it is the whole color of the trace with SRC off. The hue sweep and the colormaps have colors of their own, so there it changes nothing.
+- **mid** — Gradient MIDDLE color — swatch or Hue / Level knob. Used only with MAP on 3-color, and with SRC on something other than off.
+- **end** — Gradient END color (high end of the source axis) — swatch or Hue / Level knob. Used with MAP on 2-color or 3-color, and with SRC on something other than off.
+- **src** — Source — what the color follows. OFF is a flat trace in the start swatch: the color follows nothing. X / Y / Z follow a coordinate of the figure; on the three delay embeddings those axes are one signal at three lags, so they color along different directions of the same figure rather than showing three different quantities. TRAIL follows age along the window. AUDIO paints the short-time spectral CENTROID along the trail — which frequency each moment sits at. LEVEL paints the short-time LEVEL instead, which is the quantity the spectrogram backdrop is painting, so with one of the colormap palettes behind it the figure and the backdrop say the same thing in the same language; AUDIO deliberately does not, and a figure colored by centroid over a spectrogram is not supposed to match it. Only the Takens, stereo and polar embeddings have a trail that is a time axis, so elsewhere both are one flat tint. The spectrogram, the RTA and the transfer function color a value of their own, so with one of those as the model this knob changes nothing; MAP still does. A phosphor chosen on Style (Display) draws in its own color, and then this, MAP and the three swatches change nothing.
+- **map** — Map — how a value becomes a color, for every display in the rack including the spectrogram. 2 and 3 mix the START, MID and END swatches; HUE is a raw hue sweep; heat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values. Turbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you. With SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then. A phosphor chosen on Style (Display) takes over the colors, and then this changes nothing.
+- **period** — Palette period — how many times the palette is crossed across the trail (low = a narrow slice of it, which the shift knob then sweeps). Used with MAP on the hue sweep or a colormap (heat to diverge); on 2-color and 3-color the swatches are crossed once, and this changes nothing.
+- **shift** — Palette shift — where the window sits on the colormap. Turn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma; route it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it. Past either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop. Used with MAP on a colormap, heat to diverge; on 2-color, 3-color and the hue sweep it changes nothing. For those, DRIFT moves the colors.
+- **drift** — Palette drift — the palette turned with time, in palette crossings a second, for every source and every map but mono. The color index is the source's value times the period, plus the drift's turn: on TRAIL the bands ride with the beam, and a negative drift sends them back against it, which the period and MAP's I cannot. 0 leaves the picture as it was. Past either end of the palette the colors turn back rather than wrapping, as with SHIFT, so no seam crosses the figure. It shares its place with FOAM, which takes it while BEHIND is the water.
+- **persist** — Persist — the model's traced lines kept and fading, rather than the screen. With M on, each frame's newest lines are kept in the model's own coordinates, stamped with when they were traced, and drawn every frame through the view as it is now: a turned view shows them where they were traced and nothing smears. Each kept line fades out over the knob's seconds and is added to what is under it, so where the trace passes often it glows brighter. TRAIL's + keeps the screen instead, a picture that moves with nothing; M and TRAIL's + are one or the other. The page and the native rack keep the same lines. The terminal, X11 and render front ends draw only the live trace.
 
 </details>
 
 ### Console
 
-<img src="docs/img/module/console.jpg" alt="The Console module" width="150" height="513" align="right">
+<img src="docs/img/module/console.jpg" alt="The Console module" width="146" height="498" align="right">
 
-3.12 · Console — Reset All, MIDI, and the switches for the rack itself and for motion. The model is chosen with the MODEL knob in bay 1.
+2.12 · Console — Reset All, MIDI, the camera, and the switches for the rack itself and for motion. The model is chosen with the MODEL knob in bay 1.
 
 <details><summary>Controls</summary>
 
-- **MIDI** — 3.12.1.b · MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
-- **Power** — 3.12.1.c · Power — the model. Off stops it and clears the canvas, which is what the GPU costs; the scopes and meters still read what plays, and every setting is still there to read and to change. OFF on the MODEL knob is the same switch.
-- **Rack bay** — 3.12.1.d · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch. The modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame. While it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one; the order is kept in this browser, and the addresses on a moved bay follow it.
-- **Info** — 3.12.2.a · Info — opens the Info window: the model playing, described, or, while the rack is off, the manual's page for the bay last worked at.
-- **Fullscreen** — 3.12.2.b · Fullscreen — the browser's full screen: the canvas fills the display, and the panel stays available
-- **Desk** — 3.12.2.c · Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own. The scene keeps running behind. Open a terminal, the host shell or the file manager from the desk's Applications menu. The OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it.
-- **Auto-rot** — 3.12.2.d · Continuously spin the model about the vertical (Y) axis — it folds into the Y spin rate (ω, View)
-- **Pause** — 3.12.2.e · Pause / freeze the animation
-- **Jam** — 3.12.2.f · Jam / attract mode — the app performs itself: hops to a random attractor every 12–20 s with fresh gentle spin and occasional persist paint. Never touches speaker outputs.
+- **MIDI** — MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift), and a note hops to a flow picked by the note. While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
+- **Cam** — CAM — the camera. Off as the rack opens, so nothing watches the room until asked; on, the page asks the browser for it, and the native rack opens /dev/video0 on Linux or the file its --camera flag names. A video or a picture dropped on the page, or named with ?camera=, plays as the camera instead. A refusal or no camera puts CAM back off and says why. Not on Android yet.
+- **Power** — Power — the model. Off stops it and clears the canvas, which is what the GPU costs; the scopes and meters still read what plays, and every setting is still there to read and to change. OFF on the MODEL knob is the same switch.
+- **Rack bay** — Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch. The modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame. While it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one; the order is kept in this browser, and the addresses on a moved bay follow it.
+- **Info** — Info — opens the Info window: the model playing, described, or, while the rack is off, the manual's page for the bay last worked at.
+- **Fullscreen** — Fullscreen — the browser's full screen: the canvas fills the display, and the panel stays available
+- **Desk** — Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own. The scene keeps running behind. Open a terminal, the host shell or the file manager from the desk's Applications menu. The OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it.
+- **Auto-rot** — Continuously spin the model about the vertical (Y) axis — it folds into the Y spin rate (ω, View)
+- **Pause** — Pause / freeze the animation
+- **Jam** — Jam / attract mode — the app performs itself: hops to a random attractor every 12–20 s with fresh gentle spin and occasional persist paint. Never touches speaker outputs.
+- **TinyGo** — TinyGo — run the page on its TinyGo build instead of the Go one. Flipping it reloads the page on the other build and keeps the rack's settings.
 
 </details>
 
@@ -2697,13 +2728,13 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Record
 
-<img src="docs/img/module/record.jpg" alt="The Record module" width="288" height="512" align="left">
+<img src="docs/img/module/record.jpg" alt="The Record module" width="282" height="498" align="left">
 
-4.1 · Record — a monitor showing exactly what will be captured, and the transport that captures it. The picture is the recorded area, not the whole canvas, so what you see here is what lands in the file.
+3.1 · Record — a monitor showing exactly what will be captured, and the transport that captures it. The picture is the recorded area, not the whole canvas, so what you see here is what lands in the file.
 
 <details><summary>Controls</summary>
 
-- **Monitor** — 4.1.2.a · Monitor — power to this module's screen. The picture is a copy out of the model's own drawing buffer every frame, which is not free; the rack shows every module in a bay now, so a screen you are not watching needs a switch of its own rather than relying on the module being put away. Off, the glass goes dark and the module costs nothing.
+- **Monitor** — Monitor — power to this module's screen. The picture is a copy out of the model's own drawing buffer every frame, which is not free; the rack shows every module in a bay now, so a screen you are not watching needs a switch of its own rather than relying on the module being put away. Off, the glass goes dark and the module costs nothing.
 
 </details>
 
@@ -2711,27 +2742,27 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Style
 
-<img src="docs/img/module/style.jpg" alt="The Style module" width="151" height="512" align="right">
+<img src="docs/img/module/style.jpg" alt="The Style module" width="147" height="498" align="right">
 
-4.3 · Style — knob face + LED color, and CRT phosphor
+3.3 · Style — knob face + LED color, and CRT phosphor
 
 <details><summary>Controls</summary>
 
-- **Knob** — 4.3.1 · Knob — the face every knob in the rack wears (std / flat / vint / chrome / gold / carbon).
+- **Knob** — Knob — the face every knob in the rack wears (std / flat / vint / chrome / gold / carbon).
   - `std` — std — the standard knob face
   - `flat` — flat — a matte face with no highlight
   - `vint` — vint — a vintage cream face
   - `chrm` — chrome — a polished metal face
   - `gold` — gold — a brushed gold face
   - `carb` — carbon — a carbon-fiber face
-- **LED** — 4.3.2 · LED — the color of every readout in the rack. Each dot round the knob is one color, in itself; the display under it names the one chosen.
+- **LED** — LED — the color of every readout in the rack. Each dot round the knob is one color, in itself; the display under it names the one chosen.
   - red — the nixie-adjacent readout: highest contrast on black
   - amber — the classic seven-segment LED, and the easiest on the eye
   - green — the VFD and early-terminal readout
   - blue — bright and cold; the newest of the six as a real display
   - cyan — the hue the audio-mod readouts used before the LED color was a knob
   - violet — no display was ever made in it; it is here because it reads well
-- **Phosphor** — 4.3.3 · CRT phosphor for scope traces (Lissajous / Graphic Artist) — sets trace color + afterglow. P31 crisp green … P7 blue→green … P33 long amber.
+- **Phosphor** — CRT phosphor for scope traces (Lissajous / Graphic Artist) — sets trace color + afterglow. P31 crisp green … P7 blue→green … P33 long amber.
   - P31 — the Tektronix standard: bright green, short to medium persistence
   - P1 — willemite yellow-green, medium persistence (about 24 ms)
   - P2 — yellow-green, long persistence
@@ -2748,15 +2779,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Presets
 
-<img src="docs/img/module/preset.jpg" alt="The Presets module" width="150" height="512" align="left">
+<img src="docs/img/module/preset.jpg" alt="The Presets module" width="146" height="498" align="left">
 
-4.4 · Presets — the current view, saved under a name. A preset holds everything the permalink holds: the model, every knob and color, the effect switches, the parameters and the pose. Recalling one resets to defaults and re-applies it, exactly as the numbered patch memories on this module do; the difference is that these have names, and the address bar does not have to carry them.
+3.4 · Presets — the current view, saved under a name. A preset holds everything the permalink holds: the model, every knob and color, the effect switches, the parameters and the pose. Recalling one resets to defaults and re-applies it, exactly as the numbered patch memories on this module do; the difference is that these have names, and the address bar does not have to carry them.
 
 <details><summary>Controls</summary>
 
-- **name** — 4.4.1
-- **saved** — 4.4.2
-- **STO12345678** — 4.4.3 · Patch memories — eight numbered snapshots of the whole rack. STO, then a number, stores; a number alone recalls.
+- **name** — Presets / name / label
+- **saved** — Presets / saved / label
+- **Patch memories** — eight numbered snapshots of the whole rack. STO, then a number, stores; a number alone recalls.
 
 </details>
 
@@ -2764,19 +2795,19 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Counter
 
-<img src="docs/img/module/counter.jpg" alt="The Counter module" width="150" height="512" align="right">
+<img src="docs/img/module/counter.jpg" alt="The Counter module" width="146" height="498" align="right">
 
-4.5 · Counter — a frequency counter for the rack, in the spirit of the glensstuff.com NAND-gate counter: it counts trigger crossings of the live audio source over the gate window and shows cycles per second, the way the discrete-logic original did. It counts the rack's own signal: whatever the Mixer pins to RACK L and R.
+3.5 · Counter — a frequency counter for the rack, in the spirit of the glensstuff.com NAND-gate counter: it counts trigger crossings of the live audio source over the gate window and shows cycles per second, the way the discrete-logic original did. It counts the rack's own signal: whatever the Mixer pins to RACK L and R.
 
 <details><summary>Controls</summary>
 
-- **freq** — 4.5.1
-- **gate** — 4.5.2
+- **freq** — Counter / freq / label
+- **gate** — Counter / gate / label
   - `0.1` — 0.1 s gate — the fastest update and the coarsest resolution
   - `0.5` — 0.5 s gate — twice a second
   - `1` — 1 s gate — the standard frequency-counter gate: the reading is hertz directly
   - `2` — 2 s gate — the slowest update and the finest resolution
-- **trig** — 4.5.3
+- **trig** — Counter / trig / label / Trigger level (% of full scale) — the hysteresis threshold a cycle must swing across to count; raise it to reject noise
 
 </details>
 
@@ -2784,22 +2815,21 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Distortion
 
-<img src="docs/img/module/thd.jpg" alt="The Distortion module" width="287" height="512" align="left">
+<img src="docs/img/module/thd.jpg" alt="The Distortion module" width="282" height="498" align="left">
 
-4.6 · Distortion — THD, THD+N, SINAD and ENOB of the live audio, measured against whichever tone is in it. Feed it a generator's sine at 1 kHz (type 1000 into its Hz readout) through whatever you want measured and read how much of what comes back is not that tone. THD is the harmonics alone, which is the number a specification quotes; THD+N is everything that is not the fundamental, which is the honest one and always the larger; SINAD is the same ratio in decibels, the way a converter is specified; ENOB runs the ideal-converter relation backwards and says how many bits would sound this clean. The gap between THD and THD+N is how much of the rubbish is hiss rather than distortion. The instrument's own floor is about 0.0015% THD+N (96.5 dB SINAD, 17.3 effective bits), measured on a synthesized pure tone — that is the Blackman-Harris window's leakage past the notch, and nothing quieter than it can be read.
+3.6 · Distortion — THD, THD+N, SINAD and ENOB of the live audio, measured against whichever tone is in it. Feed it a generator's sine at 1 kHz (type 1000 into its Hz readout) through whatever you want measured and read how much of what comes back is not that tone. THD is the harmonics alone, which is the number a specification quotes; THD+N is everything that is not the fundamental, which is the honest one and always the larger; SINAD is the same ratio in decibels, the way a converter is specified; ENOB runs the ideal-converter relation backwards and says how many bits would sound this clean. The gap between THD and THD+N is how much of the rubbish is hiss rather than distortion. The instrument's own floor is about 0.0015% THD+N (96.5 dB SINAD, 17.3 effective bits), measured on a synthesized pure tone — that is the Blackman-Harris window's leakage past the notch, and nothing quieter than it can be read.
 
 <details><summary>Controls</summary>
 
-- **--.--------.-
-      --.-** — 4.6.1.a · Distortion / thd / LED readout / Total harmonic distortion — the harmonics alone, as a percentage of the fundamental. Noise is not counted, which is what makes this the flattering number.
-- **src** — 4.7.1
+- **thd** — Total harmonic distortion — the harmonics alone, as a percentage of the fundamental. Noise is not counted, which is what makes this the flattering number.
+- **src** — Distortion / src / label
   - `mix` — mix — the two channels summed: what a mono meter would read
   - `L` — left — the left channel alone
   - `R` — right — the right channel alone
   - `M` — mid — the sum, halved: what both channels agree on, and what a mono listener hears
   - `S` — side — the difference, halved: what the two channels disagree about, which is the stereo width itself
-- **harm** — 4.7.2
-- **rate** — 4.7.3
+- **harm** — Distortion / harm / label / How many harmonics are summed into THD (2–20). Harmonics past Nyquist are never counted: they are not there.
+- **rate** — Distortion / rate / label
   - `5/s` — Five a second — faster than the 341 ms window refills, so each reading shares audio with the one before: the most responsive, and the most work
   - `2.5/s` — The default: a fresh window every time, and no audio measured twice
   - `1/s` — Once a second — the same reading, a fifth of the work
@@ -2811,17 +2841,17 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Loudness
 
-<img src="docs/img/module/lufs.jpg" alt="The Loudness module" width="150" height="512" align="right">
+<img src="docs/img/module/lufs.jpg" alt="The Loudness module" width="146" height="498" align="right">
 
-4.8 · Loudness — LUFS to ITU-R BS.1770 and EBU R 128, the scale everything is delivered against. M is the momentary loudness over 400 ms, S the short-term over 3 s, I the INTEGRATED reading over everything since the last reset — gated, so silence and quiet passages do not drag a programme's number down, which is what makes it the number a delivery spec means. LRA is the loudness range, how far the loud parts sit above the quiet ones: one number for how dynamic the material is, and the thing a loudness target alone says nothing about. TP is the TRUE peak in dBTP, the peak of the reconstructed signal rather than of the samples — a full-scale tone at a quarter of the sample rate can have every sample at −3 dBFS and still clip the converter, which is why a delivery ceiling is a true-peak ceiling. K-weighting is derived from the analog prototype at whatever rate the audio is arriving at, not the 48 kHz coefficients the standard prints, so the weighting is the same filter at every rate.
+3.8 · Loudness — LUFS to ITU-R BS.1770 and EBU R 128, the scale everything is delivered against. M is the momentary loudness over 400 ms, S the short-term over 3 s, I the INTEGRATED reading over everything since the last reset — gated, so silence and quiet passages do not drag a programme's number down, which is what makes it the number a delivery spec means. LRA is the loudness range, how far the loud parts sit above the quiet ones: one number for how dynamic the material is, and the thing a loudness target alone says nothing about. TP is the TRUE peak in dBTP, the peak of the reconstructed signal rather than of the samples — a full-scale tone at a quarter of the sample rate can have every sample at −3 dBFS and still clip the converter, which is why a delivery ceiling is a true-peak ceiling. K-weighting is derived from the analog prototype at whatever rate the audio is arriving at, not the 48 kHz coefficients the standard prints, so the weighting is the same filter at every rate.
 
 <details><summary>Controls</summary>
 
-- **!000.0!000.0** — 4.8.1.a · Loudness / M / LED readout / Momentary loudness, LUFS over 400 ms — ungated. What it sounds like right now.
-- **--.-  --.-** — 4.8.1.c · Loudness / I / LED readout / Integrated loudness, LUFS over everything since the last reset, gated. The number a delivery spec means.
-- **!000.0↺** — 4.8.2.b
-- **--.-↺** — 4.8.2.c
-- **rate** — 4.8.3
+- **M** — Momentary loudness, LUFS over 400 ms — ungated. What it sounds like right now.
+- **I** — Integrated loudness, LUFS over everything since the last reset, gated. The number a delivery spec means.
+- **TP** — True peak in dBTP — the peak of the reconstructed signal, found by oversampling four times. Higher than the sample peak whenever the waveform crests between samples.
+- **—** — Loudness / slider
+- **rate** — Loudness / rate / label
   - `10/s` — Ten readings a second — as fast as a readout can be followed
   - `5/s` — Five a second: the default, and about the rate a needle settles at
   - `2/s` — Twice a second — steadier to read, and a fifth of the writes
@@ -2833,21 +2863,20 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Wow & Flutter
 
-<img src="docs/img/module/wf.jpg" alt="The Wow & Flutter module" width="287" height="512" align="left">
+<img src="docs/img/module/wf.jpg" alt="The Wow & Flutter module" width="282" height="498" align="left">
 
-4.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone. Every other analyzer here asks about amplitude; this asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by. Play a generator's sine at 3150 Hz through the deck, capture the result, and read it here: SPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble), WOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce, FLUTTER the fast 6–100 Hz kind from capstans and idlers, and W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement. 3150 Hz is the figure every test record carries (DIN 45507, IEC 60386). With no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.
+3.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone. Every other analyzer here asks about amplitude; this asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by. Play a generator's sine at 3150 Hz through the deck, capture the result, and read it here: SPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble), WOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce, FLUTTER the fast 6–100 Hz kind from capstans and idlers, and W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement. 3150 Hz is the figure every test record carries (DIN 45507, IEC 60386). With no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.
 
 <details><summary>Controls</summary>
 
-- **--.--------.-
-      --.-** — 4.9.1.a · Wow & flutter / speed / LED readout / Mean frequency error as a percentage of nominal. Positive is running fast. A constant error is a pitch shift, which is a different fault from a wobble.
-- **nom** — 4.10.1
-- **rate** — 4.10.2
+- **speed** — Mean frequency error as a percentage of nominal. Positive is running fast. A constant error is a pitch shift, which is a different fault from a wobble.
+- **nom** — Wow & flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be. 3150 is what the test records carry. Set it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.
+- **rate** — Wow & flutter / rate / label
   - `4/s` — Four a second — the most responsive, and the most expensive: this analysis walks the whole window each time
   - `1/s` — Once a second — halves the largest single lump of work in the rack
   - `0.5/s` — Every two seconds. A reading that settles over ten seconds does not need remaking faster than this.
   - `The default`
-- **window** — 4.10.3
+- **window** — Wow & flutter / window / label
   - `2s` — Two seconds — flutter only. Too short to see wow at all, and the cheapest by five times.
   - `5s` — Five seconds — two cycles of the slowest wow, and half the work of ten
   - `10s` — Ten seconds: the default, five cycles of the slowest wow
@@ -2859,15 +2888,13 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Features
 
-<img src="docs/img/module/feat.jpg" alt="The Features module" width="150" height="512" align="right">
+<img src="docs/img/module/feat.jpg" alt="The Features module" width="146" height="498" align="right">
 
-4.11 · Features — what the Mod matrix's audio routes read, as a meter bridge: six LED bar graphs, one for each feature of the incoming audio's mono mix, the same numbers a route modulates a knob by. Each ladder is twenty segments, green to 70%, amber to 90% and red above. The levels are relative, not absolute: each feature is scaled by its own recent peak (instant rise, slow fall), so a quiet passage still fills the ladders and a loud one does not pin them. Dark while modulation is off — nothing routed and no feed from the server — since then nothing is measured.
+3.11 · Features — what the Mod matrix's audio routes read, as a meter bridge: six LED bar graphs, one for each feature of the incoming audio's mono mix, the same numbers a route modulates a knob by. Each ladder is twenty segments, green to 70%, amber to 90% and red above. The levels are relative, not absolute: each feature is scaled by its own recent peak (instant rise, slow fall), so a quiet passage still fills the ladders and a loud one does not pin them. Dark while modulation is off — nothing routed and no feed from the server — since then nothing is measured.
 
 <details><summary>Controls</summary>
 
-- **amp
-    bass
-    mid** — 4.11.1.a · AMP — the level: the RMS of the window, scaled by its recent peak.
+- **amp bass mid** — AMP — the level: the RMS of the window, scaled by its recent peak.
 
 </details>
 
@@ -2875,18 +2902,18 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Timing
 
-<img src="docs/img/module/timing.jpg" alt="The Timing module" width="150" height="512" align="left">
+<img src="docs/img/module/timing.jpg" alt="The Timing module" width="146" height="498" align="left">
 
-4.12 · Timing — the rack metering itself. FRAME is the average interval in milliseconds and FPS its reciprocal, taken over the mean rather than the median so one hesitation a second cannot hide behind fifty-nine good frames. MIN and MAX are the best and worst frame in the window. LATE is the share of frames that missed the display's own interval, which is measured rather than assumed: nothing renders faster than vsync, so the shortest frame in a window IS the interval, and the reading means the same on a 60 Hz panel and a 144 Hz one. The four figures below it are where the frame went — MODEL the passes that draw the instrument, METERS everything the rack does to its own audio, SCOPE the tube, and REST the browser's own style, layout, raster and compositing, which is usually the largest share of the four. A rack that draws in 4 ms and spends 9 ms measuring its own audio is not slow, it is mis-apportioned, and no single frame rate says so.
+3.12 · Timing — the rack metering itself. FRAME is the average interval in milliseconds and FPS its reciprocal, taken over the mean rather than the median so one hesitation a second cannot hide behind fifty-nine good frames. MIN and MAX are the best and worst frame in the window. LATE is the share of frames that missed the display's own interval, which is measured rather than assumed: nothing renders faster than vsync, so the shortest frame in a window IS the interval, and the reading means the same on a 60 Hz panel and a 144 Hz one. The four figures below it are where the frame went — MODEL the passes that draw the instrument, METERS everything the rack does to its own audio, SCOPE the tube, and REST the browser's own style, layout, raster and compositing, which is usually the largest share of the four. A rack that draws in 4 ms and spends 9 ms measuring its own audio is not slow, it is mis-apportioned, and no single frame rate says so.
 
 <details><summary>Controls</summary>
 
-- **000.61716.7** — 4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it
-- **1449.91983.4** — 4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync
-- **000.01708.30** — 4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more. This is the number that corresponds to visible hesitation; the frame rate alone does not.
-- **07.4500.05** — 4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls. A WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST. Useful for what it does catch: geometry rebuilt every frame instead of cached.
-- **00.85 TBC** — 4.12.3.c
-- **TBC** — 4.12.3.c · TBC — timebase correction. On, the model turns at its rate per SECOND: each frame advances it by however long that frame took, so a late frame is a longer step and a faster display the same speed. Off, every frame advances it the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it more than twice as fast as a 60 Hz one. On is the steady angular velocity; off is every frame advanced alike, which is what to compare frames by.
+- **fps** — Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it
+- **min** — Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync
+- **late** — Percentage of frames that missed the display's interval by half again or more. This is the number that corresponds to visible hesitation; the frame rate alone does not.
+- **model** — Milliseconds a frame spent ISSUING the model's draw calls. A WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST. Useful for what it does catch: geometry rebuilt every frame instead of cached.
+- **scope** — Milliseconds a frame spent building the scope's sweep and handing it to the canvas. Like MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST.
+- **TBC** — TBC — timebase correction. On, the model turns at its rate per SECOND, and a flow runs along its figure at its rate per second: each frame advances them by however long that frame took, so a late frame is a longer step and a faster display the same speed. The trail stays its Trail long either way. Off, every frame advances them the same step, as the rack did before: a late frame is a pause, and a 144 Hz display spins it and runs the flow more than twice as fast as a 60 Hz one. On is the steady angular velocity; off is every frame advanced alike, which is what to compare frames by.
 
 </details>
 
@@ -2896,32 +2923,34 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ![The Radio module](docs/img/module/radio.jpg)
 
-2.1 · Radio — internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of the microphone, so every model draws them. Pick where, and optionally a name or genre; the stations found are listed most listened to first, and choosing one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
+4.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
 
 <details><summary>Controls</summary>
 
-- **country** — 2.1.1 · Country — where to look. The number beside each is how many stations the directory lists there
-- **state** — 2.1.2 · State — narrow the country to one state or region, or any state. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
-- **find** — 2.1.3 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
-- **stations** — 2.2.1 · Stations — the ones found, most listened to first, with their bit rate and codec. Choose one to put it on air
-- **on air** — On air — the station playing, and how it is doing
-- **tune** — 2.4.2 · Tune — step through the stations found, or stop
+- **band** — Band — FM, AM or NET: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there
+- **country** — Country — the country to look in. Turn it, or click its display for the list, which says how many stations the directory has in each
+- **area** — Area — narrow the country to one state or region, or all of it. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
+- **tuned--- mem** — Dial — the station's name, the dial and how the station is doing, with the preset keys under them
+- **tune** — Tune — turn to move the needle along the dial a station at a time; its display reads the frequency, or the name on NET. The station is put on air when the knob rests on it
+- **find** — Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
+- **seek** — Seek — the station before or after the one on air
+- **Power** — Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on
 
 </details>
 
 ### Scope 1
 
-<img src="docs/img/module/scope.jpg" alt="The Scope 1 module" width="288" height="513" align="right">
+<img src="docs/img/module/scope.jpg" alt="The Scope 1 module" width="282" height="498" align="right">
 
 5.1 · Scope 1 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
 <details><summary>Controls</summary>
 
-- **inten** — 5.1.2 · The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
-- **trig** — 5.2.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
-- **volts** — 5.1.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
+- **inten** — The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
+- **trig** — Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
+- **volts** — Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
   - `2 mFS` · `5 mFS` · `10 mFS` · `20 mFS` · `50 mFS` · `100 mFS` · `200 mFS` · `500 mFS` · `1 FS`
-- **time** — 5.2.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
+- **time** — Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
   - `10 µs` · `20 µs` · `50 µs` · `100 µs` · `200 µs` · `500 µs` · `1 ms` · `2 ms` · `5 ms` · `10 ms` · `20 ms` · `50 ms` · `100 ms` · `200 ms` · `500 ms`
 
 </details>
@@ -2930,15 +2959,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Gen 1
 
-<img src="docs/img/module/gen-x.jpg" alt="The Gen 1 module" width="151" height="513" align="left">
+<img src="docs/img/module/gen-x.jpg" alt="The Gen 1 module" width="147" height="498" align="left">
 
 5.3 · Gen 1 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 1 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
 <details><summary>Controls</summary>
 
-- **freq** — 5.3.1
-- **lvl** — 5.3.2
-- **wave** — 5.3.3
+- **freq** — Gen 1 / freq / label / Gen 1 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz. Below about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace
+- **lvl** — Gen 1 / lvl / label / Gen 1 level (0–100)
+- **wave** — Gen 1 / wave / label
   - `off` — OFF — Gen 1 plays nothing
   - sine — one pure frequency and no harmonics at all
   - triangle — odd harmonics falling away steeply: soft and hollow
@@ -2956,17 +2985,17 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Scope 2
 
-<img src="docs/img/module/scope2.jpg" alt="The Scope 2 module" width="288" height="513" align="right">
+<img src="docs/img/module/scope2.jpg" alt="The Scope 2 module" width="282" height="498" align="right">
 
 5.4 · Scope 2 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
 <details><summary>Controls</summary>
 
-- **inten** — 5.4.2 · The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
-- **trig** — 5.5.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
-- **volts** — 5.4.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
+- **inten** — The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
+- **trig** — Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
+- **volts** — Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
   - `2 mFS` · `5 mFS` · `10 mFS` · `20 mFS` · `50 mFS` · `100 mFS` · `200 mFS` · `500 mFS` · `1 FS`
-- **time** — 5.5.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
+- **time** — Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
   - `10 µs` · `20 µs` · `50 µs` · `100 µs` · `200 µs` · `500 µs` · `1 ms` · `2 ms` · `5 ms` · `10 ms` · `20 ms` · `50 ms` · `100 ms` · `200 ms` · `500 ms`
 
 </details>
@@ -2975,15 +3004,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Gen 2
 
-<img src="docs/img/module/gen-y.jpg" alt="The Gen 2 module" width="151" height="513" align="left">
+<img src="docs/img/module/gen-y.jpg" alt="The Gen 2 module" width="147" height="498" align="left">
 
 5.6 · Gen 2 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 2 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
 <details><summary>Controls</summary>
 
-- **freq** — 5.6.1
-- **lvl** — 5.6.2
-- **wave** — 5.6.3
+- **freq** — Gen 2 / freq / label / Gen 2 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz. Below about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace
+- **lvl** — Gen 2 / lvl / label / Gen 2 level (0–100)
+- **wave** — Gen 2 / wave / label
   - `off` — OFF — Gen 2 plays nothing
   - sine — one pure frequency and no harmonics at all
   - triangle — odd harmonics falling away steeply: soft and hollow
@@ -3001,17 +3030,17 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Scope 3
 
-<img src="docs/img/module/scope3.jpg" alt="The Scope 3 module" width="288" height="513" align="right">
+<img src="docs/img/module/scope3.jpg" alt="The Scope 3 module" width="282" height="498" align="right">
 
 5.7 · Scope 3 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
 <details><summary>Controls</summary>
 
-- **inten** — 5.7.2 · The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
-- **trig** — 5.8.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
-- **volts** — 5.7.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
+- **inten** — The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
+- **trig** — Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
+- **volts** — Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
   - `2 mFS` · `5 mFS` · `10 mFS` · `20 mFS` · `50 mFS` · `100 mFS` · `200 mFS` · `500 mFS` · `1 FS`
-- **time** — 5.8.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
+- **time** — Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
   - `10 µs` · `20 µs` · `50 µs` · `100 µs` · `200 µs` · `500 µs` · `1 ms` · `2 ms` · `5 ms` · `10 ms` · `20 ms` · `50 ms` · `100 ms` · `200 ms` · `500 ms`
 
 </details>
@@ -3020,15 +3049,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Gen 3
 
-<img src="docs/img/module/gen-z.jpg" alt="The Gen 3 module" width="151" height="513" align="left">
+<img src="docs/img/module/gen-z.jpg" alt="The Gen 3 module" width="146" height="498" align="left">
 
 5.9 · Gen 3 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 3 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
 <details><summary>Controls</summary>
 
-- **freq** — 5.9.1
-- **lvl** — 5.9.2
-- **wave** — 5.9.3
+- **freq** — Gen 3 / freq / label / Gen 3 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz. Below about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace
+- **lvl** — Gen 3 / lvl / label / Gen 3 level (0–100)
+- **wave** — Gen 3 / wave / label
   - `off` — OFF — Gen 3 plays nothing
   - sine — one pure frequency and no harmonics at all
   - triangle — odd harmonics falling away steeply: soft and hollow
@@ -3046,17 +3075,17 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Scope 4
 
-<img src="docs/img/module/scope4.jpg" alt="The Scope 4 module" width="288" height="513" align="right">
+<img src="docs/img/module/scope4.jpg" alt="The Scope 4 module" width="282" height="498" align="right">
 
 5.10 · Scope 4 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
 <details><summary>Controls</summary>
 
-- **inten** — 5.10.2 · The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
-- **trig** — 5.11.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
-- **volts** — 5.10.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
+- **inten** — The beam. The knob is INTENSITY: beam brightness, and how long the phosphor holds the trace. Under it, two mini knobs. I is SCALE ILLUM, which lights the graticule; turned down past the bottom of its travel it clicks into OFF and switches the scope off — the tube goes dark and costs the rack nothing. F is FOCUS: how tight the spot is; off focus the trace blurs, the way a real tube does. The display reads the intensity, or whichever mini knob is being turned.
+- **trig** — Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start; set it inside the waveform or nothing triggers. SLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling. MODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline; NORM sweeps only on a trigger and holds the last trace otherwise.
+- **volts** — Volts/div — how much signal one division of height is worth, detented 1-2-5. A trace off the top of the screen means this is set too fine. Under it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left. INPUT 2 is under TIME. The reset puts both back.
   - `2 mFS` · `5 mFS` · `10 mFS` · `20 mFS` · `50 mFS` · `100 mFS` · `200 mFS` · `500 mFS` · `1 FS`
-- **time** — 5.11.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
+- **time** — Time/div — how long the beam takes to cross one division; ten divisions is the whole screen. Under it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS. The reset puts both back.
   - `10 µs` · `20 µs` · `50 µs` · `100 µs` · `200 µs` · `500 µs` · `1 ms` · `2 ms` · `5 ms` · `10 ms` · `20 ms` · `50 ms` · `100 ms` · `200 ms` · `500 ms`
 
 </details>
@@ -3065,15 +3094,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Gen 4
 
-<img src="docs/img/module/gen-v.jpg" alt="The Gen 4 module" width="151" height="513" align="left">
+<img src="docs/img/module/gen-v.jpg" alt="The Gen 4 module" width="146" height="498" align="left">
 
 5.12 · Gen 4 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 4 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
 <details><summary>Controls</summary>
 
-- **freq** — 5.12.1
-- **lvl** — 5.12.2
-- **wave** — 5.12.3
+- **freq** — Gen 4 / freq / label / Gen 4 frequency in Hz — type a value or turn the knob: a click is a semitone and a turn an octave, from 0.107 Hz, eight octaves under A0, to 28160 Hz. Below about 20 Hz a generator is not a pitch but a slow modulator, which a route with the wave shape can trace
+- **lvl** — Gen 4 / lvl / label / Gen 4 level (0–100)
+- **wave** — Gen 4 / wave / label
   - `off` — OFF — Gen 4 plays nothing
   - sine — one pure frequency and no harmonics at all
   - triangle — odd harmonics falling away steeply: soft and hollow
@@ -3091,15 +3120,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Synth
 
-<img src="docs/img/module/synth-synth.jpg" alt="The Synth module" width="147" height="504" align="right">
+<img src="docs/img/module/synth-synth.jpg" alt="The Synth module" width="147" height="498" align="right">
 
 6.1 · Synth — the sound of the Keys, and of the Matrix with its WAVE on syn. PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does. Four layers make a note: String, Wave, FM and Noise, each silent while its level is 0. Filter and Amp shape them together. It is heard on the Mixer's KY column.
 
 <details><summary>Controls</summary>
 
-- **prst** — 6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there. All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised. RSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
-- **lvl** — 6.1.2 · Level — how loud the keyboard plays (0–100). The Matrix on syn has its own LVL.
-- **rstk** — 6.1.3 · Restrike — what a key struck again while its last note still sounds does. Heard only on a note that still rings: raise DEC, or SUS and REL, and tap one key.
+- **prst** — Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there. All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised. RSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
+- **lvl** — Level — how loud the keyboard plays (0–100). The Matrix on syn has its own LVL.
+- **rstk** — Restrike — what a key struck again while its last note still sounds does. Heard only on a note that still rings: raise DEC, or SUS and REL, and tap one key.
   - `piano` — piano — strikes the sounding note again, as a hammer strikes a string that is still ringing: the same sound however fast or slow the key is tapped
   - `stack` — stack — starts a second note over the ringing one, its fundamental PHAS degrees from the old one's
   - `random` — random — starts a second note over the ringing one wherever the strike lands, so the timbre changes from strike to strike
@@ -3111,19 +3140,19 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### String
 
-<img src="docs/img/module/synth-string.jpg" alt="The String module" width="419" height="504" align="left">
+<img src="docs/img/module/synth-string.jpg" alt="The String module" width="419" height="498" align="left">
 
 6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob here is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.
 
 <details><summary>Controls</summary>
 
-- **str** — 6.2.1 · String level — how much of the string is in the sound. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
-- **part** — 6.2.2 · Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest. Needs STR up. A high TILT makes the upper ones too quiet to tell.
-- **tilt** — 6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow. Needs STR up and PART above 1.
-- **inhm** — 6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's. Needs STR up and several partials; it moves the high ones most.
-- **strk** — 6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
-- **uni** — 6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
-- **damp** — 6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
+- **str** — String level — how much of the string is in the sound. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
+- **part** — Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest. Needs STR up. A high TILT makes the upper ones too quiet to tell.
+- **tilt** — Tilt — how fast the partials fall away up the series: low is bright, high is mellow. Needs STR up and PART above 1.
+- **inhm** — Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's. Needs STR up and several partials; it moves the high ones most.
+- **strk** — Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
+- **uni** — Unison — the detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
+- **damp** — Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 
 </details>
 
@@ -3131,26 +3160,26 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Wave · FM
 
-<img src="docs/img/module/synth-wave.jpg" alt="The Wave · FM module" width="419" height="504" align="right">
+<img src="docs/img/module/synth-wave.jpg" alt="The Wave · FM module" width="419" height="498" align="right">
 
 6.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0.
 
 <details><summary>Controls</summary>
 
-- **shp** — 6.5.1 · Wave shape — what both oscillators play. Silent while WAVE and WAV2 are 0. The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
+- **shp** — Wave shape — what both oscillators play. Silent while WAVE and WAV2 are 0. The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
   - `sine` — sine — one pure frequency
   - `tri` — triangle — soft and hollow
   - `sqr` — square — hollow and reedy
   - `saw` — saw — every harmonic, the brightest
   - `org` — organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
   - `nse` — noise — a 15-bit shift register, tuned to the key
-- **wave** — 6.5.2 · Wave level — how much of the first oscillator is in the sound. SHP is its shape.
-- **wav2** — 6.5.3 · Second wave level — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
-- **det2** — 6.6.1 · Second wave detune — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
-- **fm** — 6.6.2 · FM level — how much of the FM voice is in the sound. At 0 RATO, INDX and IDEC do nothing.
-- **rato** — 6.6.3 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like. Needs FM and INDX up.
-- **indx** — 6.7.1 · Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher. Needs FM up. It fades over IDEC, so listen at the start of the note.
-- **idec** — 6.7.2 · Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark. Needs FM and INDX up.
+- **wave** — Wave level — how much of the first oscillator is in the sound. SHP is its shape.
+- **Second wave level** — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
+- **Second wave detune** — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
+- **fm** — FM level — how much of the FM voice is in the sound. At 0 RATO, INDX and IDEC do nothing.
+- **rato** — Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like. Needs FM and INDX up.
+- **indx** — Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher. Needs FM up. It fades over IDEC, so listen at the start of the note.
+- **idec** — Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark. Needs FM and INDX up.
 
 </details>
 
@@ -3158,15 +3187,15 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Noise
 
-<img src="docs/img/module/synth-noise.jpg" alt="The Noise module" width="147" height="504" align="left">
+<img src="docs/img/module/synth-noise.jpg" alt="The Noise module" width="147" height="498" align="left">
 
 6.8 · Noise — a burst of filtered noise at the start of each note: a hammer, a quill, a tine's click. NSE is its level, TONE its pitch and NDEC its length. All silent while NSE is 0.
 
 <details><summary>Controls</summary>
 
-- **nse** — 6.8.1 · Noise level — how loud the burst at the start of each note is. At 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up.
-- **tone** — 6.8.2 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click. Needs NSE up, and is easiest to tell with a long NDEC.
-- **ndec** — 6.8.3 · Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top. Needs NSE up.
+- **nse** — Noise level — how loud the burst at the start of each note is. At 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up.
+- **tone** — Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click. Needs NSE up, and is easiest to tell with a long NDEC.
+- **ndec** — Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top. Needs NSE up.
 
 </details>
 
@@ -3174,16 +3203,16 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Filter
 
-<img src="docs/img/module/synth-filter.jpg" alt="The Filter module" width="282" height="504" align="right">
+<img src="docs/img/module/synth-filter.jpg" alt="The Filter module" width="282" height="498" align="right">
 
 6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first.
 
 <details><summary>Controls</summary>
 
-- **brgt** — 6.9.1 · Bright — where the filter opens at the strike, in multiples of the note. With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
-- **dark** — 6.9.2 · Dark — where the filter settles, in multiples of the note: low is muffled. The same as BRGT is no sweep at all, and FDEC then does nothing.
-- **fdec** — 6.9.3 · Filter decay — how long the filter takes from BRGT to DARK, in seconds. Does nothing while the two are the same, as they are on every preset but harpsichord.
-- **reso** — 6.10.1 · Resonance — the filter's peak at its cutoff: a whistle that follows the sweep. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
+- **brgt** — Bright — where the filter opens at the strike, in multiples of the note. With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
+- **dark** — Dark — where the filter settles, in multiples of the note: low is muffled. The same as BRGT is no sweep at all, and FDEC then does nothing.
+- **fdec** — Filter decay — how long the filter takes from BRGT to DARK, in seconds. Does nothing while the two are the same, as they are on every preset but harpsichord.
+- **reso** — Resonance — the filter's peak at its cutoff: a whistle that follows the sweep. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
 
 </details>
 
@@ -3191,18 +3220,18 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 ### Amp
 
-<img src="docs/img/module/synth-amp.jpg" alt="The Amp module" width="282" height="504" align="left">
+<img src="docs/img/module/synth-amp.jpg" alt="The Amp module" width="282" height="498" align="left">
 
 6.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC, which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass. REL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.
 
 <details><summary>Controls</summary>
 
-- **atk** — 6.11.1 · Attack — how long the note takes to rise, in seconds: short is a strike, long a swell. A long one hides the Noise burst and FM's bark, which are over before it is up.
-- **dec** — 6.11.2 · Decay — the time constant of the fall towards SUS, in seconds, at C3. At SUS 1 there is no fall and it does nothing.
-- **ktrk** — 6.11.3 · Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere. Compare a low key and a high one. Does nothing at SUS 1.
-- **sus** — 6.12.1 · Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ. Below 1, DEC is how long it takes to get there.
-- **rel** — 6.12.2 · Release — how long the note takes to stop once let go, in seconds. Raise it to let notes run into each other. With SUS and DEC low the note may be gone before you let go.
-- **phas** — 6.12.3 · Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental. Works only with RSTK on stack, and on a note that still rings. 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
+- **atk** — Attack — how long the note takes to rise, in seconds: short is a strike, long a swell. A long one hides the Noise burst and FM's bark, which are over before it is up.
+- **dec** — Decay — the time constant of the fall towards SUS, in seconds, at C3. At SUS 1 there is no fall and it does nothing.
+- **ktrk** — Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere. Compare a low key and a high one. Does nothing at SUS 1.
+- **sus** — Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ. Below 1, DEC is how long it takes to get there.
+- **rel** — Release — how long the note takes to stop once let go, in seconds. Raise it to let notes run into each other. With SUS and DEC low the note may be gone before you let go.
+- **phas** — Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental. Works only with RSTK on stack, and on a note that still rings. 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
 
 </details>
 
@@ -3216,39 +3245,39 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <details><summary>Controls</summary>
 
-- **arp** — 7.1.1 · Arpeggiator — plays the held keys one at a time, round and round, for as long as they are held. Hold two keys or more, or one with OCT above 1. DIV is how fast, at the Matrix's TEMPO. While the Matrix runs the notes fall on its beat. The Player's notes and an agent's are not arpeggiated.
+- **arp** — Arpeggiator — plays the held keys one at a time, round and round, for as long as they are held. Hold two keys or more, or one with OCT above 1. DIV is how fast, at the Matrix's TEMPO. While the Matrix runs the notes fall on its beat. The Player's notes and an agent's are not arpeggiated.
   - `off` — off — held keys sound together
   - `up` — up — lowest to highest, over the octaves
   - `down` — down — highest to lowest
   - `updn` — up and down — up, then back, the ends played once
-- **div** — 7.2.1 · Arpeggiator division — how long each of its notes is, as a part of a bar of four at the Matrix's TEMPO. Silent while ARP is off. Sixteenths follow the Matrix's SWING.
+- **div** — Arpeggiator division — how long each of its notes is, as a part of a bar of four at the Matrix's TEMPO. Silent while ARP is off. Sixteenths follow the Matrix's SWING.
   - `4` — quarter notes — one to the beat
   - `8` — eighths — two to the beat
   - `8t` — eighth triplets — three to the beat
   - `16` — sixteenths — four to the beat, the Matrix's own step
   - `16t` — sixteenth triplets — six to the beat
   - `32` — thirty-seconds — eight to the beat
-- **oct** — 7.3.1 · Arpeggiator octaves — over how many octaves the held keys are repeated. Silent while ARP is off.
+- **oct** — Arpeggiator octaves — over how many octaves the held keys are repeated. Silent while ARP is off.
   - `1` — 1 — the keys as held
   - `2` — 2 — then the same an octave up
   - `3` — 3 — over three octaves
   - `4` — 4 — over four octaves
-- **lfo** — 7.4.1 · LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift. Does nothing while DPTH is 0.
-- **dpth** — 7.5.1 · LFO depth — how far the LFO moves what DEST says; 0 is off. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
-- **lwav** — 7.6.1 · LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
+- **lfo** — LFO rate — how many times a second the LFO moves the sound: 5 is a vibrato, under 1 a slow drift. Does nothing while DPTH is 0.
+- **dpth** — LFO depth — how far the LFO moves what DEST says; 0 is off. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
+- **lwav** — LFO wave — the way it moves. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
   - `sine` — sine — smoothly back and forth
   - `tri` — triangle — back and forth at an even speed
   - `sqr` — square — jumps between two places: a trill, or on and off
   - `saw` — saw — climbs and drops back
-- **dest** — 7.7.1 · LFO destination — what it moves. Does nothing while DPTH is 0.
+- **dest** — LFO destination — what it moves. Does nothing while DPTH is 0.
   - `ptch` — pitch — vibrato
   - `filt` — filter — a wah. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
   - `lvl` — level — tremolo
-- **time** — 7.8.1 · Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
-- **fbk** — 7.9.1 · Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
-- **echo** — 7.10.1 · Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.
-- **size** — 7.11.1 · Reverb size — how long the room takes to fall silent, in seconds: 0.3 a small room, 6 a cathedral. Silent while VERB is 0.
-- **verb** — 7.12.1 · Reverb level — how much of the room is heard beside the notes; 0 is off. SIZE is how long it rings. The echoes go into it too.
+- **time** — Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
+- **fbk** — Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
+- **echo** — Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.
+- **size** — Reverb size — how long the room takes to fall silent, in seconds: 0.3 a small room, 6 a cathedral. Silent while VERB is 0.
+- **verb** — Reverb level — how much of the room is heard beside the notes; 0 is off. SIZE is how long it rings. The echoes go into it too.
 
 </details>
 
@@ -3260,8 +3289,8 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <details><summary>Controls</summary>
 
-- **tempo** — 8.1.1
-- **steps** — 8.1.2
+- **tempo** — Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too. The pads' own length follows it as well, between a fifth and half a second at DECAY 1
+- **steps** — Matrix / steps / label
   - `C1` — C1 — the bottom row starts three octaves below middle C
   - `C2` — C2 — the bottom row starts two octaves below middle C
   - `C3` — C3 — the bottom row starts one octave below middle C
@@ -3272,36 +3301,36 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
   - `32` — 32 steps — eight beats: two bars of four
   - `48` — 48 steps — twelve beats: three bars of four, or four of a waltz
   - `64` — 64 steps — sixteen beats: the whole grid
-- **lvl** — 8.1.3
-- **wave** — 8.2.1
+- **lvl** — Matrix / lvl / label / Matrix level — how loud the pads are (0–100), WAVE's synth among them. The drum lanes have DRUMS, and the Synth bay's LVL is the Keys' only. Silent if the Mixer's TM column goes nowhere
+- **wave** — Matrix / wave / label
   - sine — one pure frequency and no harmonics at all
   - triangle — odd harmonics falling away steeply: soft and hollow
   - square — odd harmonics falling away slowly: hollow and reedy
   - sawtooth — every harmonic, the brightest of the four
   - noise — a 15-bit shift register; the pad's pitch sets its playback rate
   - `syn` — synth — each pad is a note of the Synth bay: its preset and every knob on it, but this module's LVL and the Mixer's TM column. Held for DECAY, then it rings on for the bay's REL
-- **decay** — 8.2.2
-- **accnt** — 8.2.3
-- **swing** — 8.3.1
-- **RunClear** — 8.3.2
-- **Run** — 8.3.2 · Run — start/stop the playhead loop, tune and drums together (painting works either way). Pressing a preset tab starts it too.
-- **drums** — 8.3.3
+- **decay** — Matrix / decay / label / Decay — how long a pad's note lasts, in times its usual length: 1 is two columns, at most half a second. On a waveform it is how fast the ping dies away; low is a tick, high rings over the notes after it. On WAVE syn it is how long the key is held, and the Synth bay's REL is the tail after it: turn REL down to hear short ones
+- **accnt** — Matrix / accnt / label / Accent — how much louder the pads on the first column of each beat are: 0 is all alike, 1 is twice as loud (6 dB). Needs pads lit both on and off the beat to be heard. The drum lanes are not changed
+- **swing** — Matrix / swing / label / Swing — how late every second sixteenth sounds, as where it falls in its eighth in percent: 50 is straight, 66.5 close to a triplet, 75 a dotted limp. Needs pads or drums on the even columns (2, 4, 6…) to be heard: those on the beat and the eighths never move. The drum lanes swing with the pads, but not under a shuffle or swing preset, whose lanes are triplets already
+- **RunClear** — Run — start/stop the playhead loop, tune and drums together (painting works either way). Pressing a preset tab starts it too.
+- **Run** — Run — start/stop the playhead loop, tune and drums together (painting works either way). Pressing a preset tab starts it too.
+- **drums** — Matrix / drums / label / Drum level — how loud the four drum lanes are (0–100); the pads above them have LVL. Where the drums are heard is the Mixer's DR column
 
 </details>
 
 ### Player
 
-<img src="docs/img/module/mp.jpg" alt="The Player module" width="147" height="504" align="right">
+<img src="docs/img/module/mp.jpg" alt="The Player module" width="147" height="498" align="right">
 
 9.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
 
 <details><summary>Controls</summary>
 
-- **Play Loop** — 9.1.1
-- **Play** — 9.1.1 · Play — plays the file loaded from where it stands; off pauses it there
-- **Loop** — 9.1.1 · Loop — at the end of the file, start it again
-- **rate** — 9.1.2 · Rate — the tempo as a percentage of the file's own: 50 is half speed, 200 twice (25–400)
-- **pos0:00.0StopLoad** — 9.1.3
+- **Play Loop** — Play — plays the file loaded from where it stands; off pauses it there
+- **Play** — Play — plays the file loaded from where it stands; off pauses it there
+- **Loop** — Loop — at the end of the file, start it again
+- **rate** — Rate — the tempo as a percentage of the file's own: 50 is half speed, 200 twice (25–400)
+- **pos** — Position — where the file is, minutes and seconds as written, whatever the rate
 
 </details>
 
@@ -3315,17 +3344,17 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <details><summary>Controls</summary>
 
-- **lvl** — 9.2.1 · Level — how loud the Drums play (0–100)
-- **kick** — 9.2.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
-- **kdec** — 9.2.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
-- **snr** — 9.3.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
-- **sdec** — 9.3.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
-- **tom** — 9.3.3 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
-- **tdec** — 9.4.1 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
-- **hat** — 9.4.2 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
-- **hdec** — 9.4.3 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
-- **cym** — 9.5.1 · Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
-- **cdec** — 9.5.2 · Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **lvl** — Level — how loud the Drums play (0–100)
+- **kick** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **kdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **snr** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **sdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **tom** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **tdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **hat** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **hdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **cym** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
+- **cdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
 
 </details>
 
@@ -3338,9 +3367,8 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 <details><summary>Controls</summary>
 
 - **pin** — PIN — the pin LVL is setting: the last one pressed or turned, as source>row
-- **lvl** — 10.5.1 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
-- **Mic** — 10.5.2
-- **Mic** — 10.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
+- **lvl** — LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
+- **Mic** — MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
 
 </details>
 
@@ -3353,9 +3381,9 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 <details><summary>Controls</summary>
 
 - **eq** — EQ — which frequency bands, low to high, drive the selected control. Drag across the bars to paint them; with none painted, the loudest band drives it.
-- **dest** — 10.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page.
-- **dpth** — 10.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all. At 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end. How loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.
-- **shape** — 10.12.3 · SHAPE — which way the source moves the selected control. push: one way, the further the louder, as a route always has. A steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave. swing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average. flip: out on a beat, the other way on the next, back between them. wave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves; a frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing. Head x, y and z are centered under every shape: the model at the middle moves nothing.
+- **dest** — DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page.
+- **dpth** — DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all. At 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end. How loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.
+- **shape** — SHAPE — which way the source moves the selected control. push: one way, the further the louder, as a route always has. A steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave. swing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average. flip: out on a beat, the other way on the next, back between them. wave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves; a frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing. Head x, y and z are centered under every shape: the model at the middle moves nothing.
 
 </details>
 
@@ -3521,10 +3549,14 @@ maps every SSF uniform and function to the rack's.
 
 | FVF Wobbulator bank | XY oscilloscope |
 |---|---|
-| ![The FVF Wobbulator's knobs on the model bank](docs/img/ui/fvf-panel.jpg) | ![The XY scope's Lissajous trace of Gen 1 against Gen 2, a fifth apart](docs/img/ui/xy-scope.jpg) |
+| ![The FVF Wobbulator's knobs on the model bank](docs/img/model/fvf-params.jpg) | ![The XY scope's Lissajous trace of Gen 1 against Gen 2, a fifth apart](docs/img/ui/xy-scope.jpg) |
 
 Per-model animations, contact sheets and the chaos-monkey jam sessions:
 [docs/gallery.md](docs/gallery.md).
+
+Two finds made with the rack: [an attractor from a random
+search](docs/searched-attractor.md) and [a Lorenz that steers
+itself](docs/self-steering-lorenz.md).
 
 **Aizawa mandalas.** Seen end-on, the Aizawa attractor closes into a petaled
 mandala, and its trail rainbow can be made to stand still, or to repeat as
@@ -3560,8 +3592,8 @@ tuning:
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
 | a radio station | the Radio module, a bay of its own: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so. HLS stations are offered where the browser plays HLS itself (Chromium, Safari), not in Firefox. `chaosrack serve` relays the directory at `/radiobrowser`, waiting out its busy spells and keeping answers; a static copy of the page asks it directly. The station on air is in the link (`#…&station=<id>`), so a link opens on it |
 
-`?models=audio` makes it an audio rack: the model knobs offer only the ten
-models drawn from sound (Audio, Embeddings and the XY scope), it starts on
+`?models=audio` makes it an audio rack: the model knobs offer only the twelve
+models drawn from sound (Audio, Embeddings, the Shader and the XY scope), it starts on
 the spectrogram, and only the modules they use stay: the model bank, how the
 picture is drawn, the Console, Record, Presets, Loudness and Features.
 `chaosrack serve --stream <url>` prints a link to it, playing the stream.
@@ -3591,13 +3623,14 @@ The UI is tested in a real browser over the Chrome DevTools Protocol
 | `lint` | panel faults (overflow, overlap, centering, tooltips) by address (`make lint-panel`) |
 | `layout` · `html` · `css` | geometry invariants · DOM validity · unused and conflicting CSS |
 | `modules` · `portraits` · `shots` · `gifs` | capture the module reference, model images, hero/contact sheets, animations |
-| `readme` · `site` | regenerate this file's generated sections · the model pages (`--check` to verify) |
+| `readme` · `site` | regenerate this file's generated sections · the model pages (`--check` and `--site-check` to verify) |
 | `catalog` | capture the native rack's panel |
+| `parity` | the page's panel against the native rack's, control by control |
 | `demo` | recorded chaos-monkey performances |
 | `spec` | WAV → spectrogram PNG through the app's pipeline |
 
 They attach to a Chromium/Brave tab on `--remote-debugging-port` 9222, or run
-their own headless browser with `-headless -serve <binary>`.
+their own headless browser with `--headless --serve <binary>`.
 
 `make test-wasm` runs the js/wasm tests under Node with a fake DOM. Native tests
 cover the pure logic and the chaos guard. `make lint` runs golangci-lint twice,
@@ -3646,7 +3679,7 @@ single-file build ([SERVERLESS.md](SERVERLESS.md)).
 
 The repository root is one program: `main.go` on a host, `main_js.go` in the
 page. `commands/` assembles the `chaosrack` command; `assets/` holds the
-embedded wasm and templates; `pkg/` holds about 45 packages, chiefly
+embedded wasm and templates; `pkg/` holds about a hundred packages, chiefly
 `attractor` (the app and panel), `server`, `dynamics` (the models' math),
 `meters`, `audiosrc`, `scope`, `rackspec`, `racklayout`, `racksurface`,
 `rackhost` (the native rack), `controlsurface` and `rackcanvas` (the rack
@@ -3654,6 +3687,8 @@ in a native window), `panelatlas` (the panel's parts drawn natively),
 `preset`, `equation` and `stlmodels`.
 `manual/` is the help text the tooltips and Info window show. `gio/` is
 the Gio window, built only with the `gio` tag because it needs cgo.
+[docs/signal-flow.md](docs/signal-flow.md) maps the audio wiring for whoever
+changes it.
 
 ## Related / prior art
 
@@ -3734,7 +3769,7 @@ Analog oscillographics and scan processors:
 - [Scan processors](https://www.videohistoryproject.org/node/7044) and
   [Rutt/Etra: notes on development](https://www.videohistoryproject.org/node/6910)
   — the Video History Project on the deflection-bending machines
-- [Dan Sandin](https://www.evl.uic.edu/dan/news01.html) — the Sandin Image
+- [Dan Sandin](https://www.evl.uic.edu/dan/) — the Sandin Image
   Processor, an analog video computer, 1971–74
 
 Video synthesis and cameras:
@@ -3841,19 +3876,23 @@ gocloc --not-match-d='(vendor|node_modules|\.git)' .
 -------------------------------------------------------------------------------
 Language                     files          blank        comment           code
 -------------------------------------------------------------------------------
-Go                             886          11580          38686         111386
-HTML                            98            704            689          13773
-Markdown                        26           2719            752           6332
-JSON                             4              0              0           5901
-JavaScript                       9            220            414           2506
-CSS                              1             97           1035            788
-Makefile                         1             38             60            275
+Go                            1558          19656          52771         200269
+HTML                           109            671            691          14766
+Markdown                        40           3720            908           9768
+JSON                             4              0              0           3280
+JavaScript                      11            242            498           2897
+CSS                              1             99           1078            886
+Makefile                         1             48             73            359
+Objective-C                      1             20             18            203
+Bourne Shell                     6             27             81            192
+Plain Text                       5             19              0            151
 YAML                             1              0             20            149
-XML                              1              0              0             96
-Bourne Shell                     3             19             63             85
+GLSL                             5              7             65            106
+XML                              1              0              0            104
 BASH                             1              8             25             79
-Plain Text                       4              1              0             73
+C++                              5              8             11             60
+C Header                         3              2              7             40
 -------------------------------------------------------------------------------
-TOTAL                         1035          15386          41744         141443
+TOTAL                         1752          24527          56246         233309
 -------------------------------------------------------------------------------
 ```
