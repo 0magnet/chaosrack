@@ -278,6 +278,12 @@ func (n *Net) lights() []float64 {
 	return out
 }
 
+// How lit the farthest of a set in space is and the nearest, for 1 in the plane.
+const (
+	farthestLit = 0.06
+	nearestLit  = 1.35
+)
+
 // Surface is the net now.
 func (n *Net) Surface() *rasterview.Surface {
 	if n.set == nil {
@@ -310,6 +316,15 @@ func (n *Net) Surface() *rasterview.Surface {
 		wave := 0.5 + 0.5*math.Cos(2*math.Pi*(1.1*out-0.5*n.clock))
 		return (1 - n.heard) * wave * wave * 0.5
 	}
+	// In space the far side fades, or a large set is one tangle: what is near
+	// is read against what is behind it.
+	near := func(i int) float64 {
+		if !n.made.solid {
+			return 1
+		}
+		z := min(max(0.5+0.5*at[i][2]/(Extent*0.93), 0), 1)
+		return farthestLit + (nearestLit-farthestLit)*z*z
+	}
 	for i, q := range n.pairs {
 		a, b := at[q.from], at[q.to]
 		l := lit[q.way]
@@ -326,14 +341,14 @@ func (n *Net) Surface() *rasterview.Surface {
 				a[k], b[k] = middle+(a[k]-middle)*grown, middle+(b[k]-middle)*grown
 			}
 		}
-		bright := [2]float64{dark + 0.75*l + ring(q.from), dark + 0.75*l + ring(q.to)}
+		bright := [2]float64{(dark + 0.75*l + ring(q.from)) * near(q.from), (dark + 0.75*l + ring(q.to)) * near(q.to)}
 		w := thick * (0.85 + 0.75*l)
 		m.Rod(a, b, [2]float64{w, w}, [2]float64{q.hue, q.hue}, bright, 3)
 	}
 	r := min(n.near*0.24, Extent*0.03)
 	r = max(r, thick*1.9)
 	for i, p := range at {
-		m.Bead(p, r, beadmesh.White, 0.85+0.5*ring(i), len(at) < 100)
+		m.Bead(p, r, beadmesh.White, (0.85+0.5*ring(i))*min(near(i), 1), len(at) < 100)
 	}
 	if n.Names {
 		dots, pairs := n.Counts()

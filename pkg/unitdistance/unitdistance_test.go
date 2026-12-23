@@ -119,3 +119,30 @@ func BenchmarkNet(b *testing.B) {
 		n.Surface()
 	}
 }
+
+// The far side of a set in space is darker than the near one, and a flat set
+// is lit alike all over.
+func TestNetFadesFarSide(t *testing.T) {
+	n := NewNet()
+	n.Names, n.Sweep = false, 0
+	for _, solid := range []bool{true, false} {
+		n.Solid = solid
+		n.Advance(1)
+		s := n.Surface()
+		var lit, count [2]float64
+		for i := 0; i < len(s.Verts); i += 5 {
+			side := 0
+			if solid && s.Verts[i+2] > 1 || !solid && s.Verts[i] > 1 {
+				side = 1
+			} else if solid && s.Verts[i+2] > -1 || !solid && s.Verts[i] > -1 {
+				continue
+			}
+			lit[side] += float64(s.Verts[i+4])
+			count[side]++
+		}
+		ratio := lit[1] / count[1] / (lit[0] / count[0])
+		if solid && ratio < 3 || !solid && math.Abs(ratio-1) > 0.05 {
+			t.Errorf("solid %v: one side is %.2f times as bright as the other", solid, ratio)
+		}
+	}
+}
