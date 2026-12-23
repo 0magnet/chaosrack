@@ -123,7 +123,7 @@ func DrawerNew(gl GL) (*Drawer, error) {
 		}
 	}
 	link(&d.panel, linedraw.FrameVertex, panelFragment, []string{"uPanel"}, "uSize")
-	link(&d.picture, pictureVertex, pictureFragment, []string{"uPanel"}, "uSize")
+	link(&d.picture, pictureVertex, pictureFragment, []string{"uPanel"})
 	link(&d.lines, linesVertex, linesFragment, nil, "uSize", "uFlip")
 	if err != nil {
 		return nil, err
@@ -311,7 +311,6 @@ func (d *Drawer) pictureDraw(size image.Point, pane image.Rectangle, f *scenefra
 	g.TextureSubUpload(d.pictureTex, 0, 0, m.W, m.H, px)
 	g.Viewport(pane.Min.X, size.Y-pane.Max.Y, pane.Dx(), pane.Dy())
 	g.ProgramUse(d.picture.Prog)
-	g.Uniform3f(d.picture.Uniforms["uSize"], float32(pane.Dx()), float32(pane.Dy()), 0)
 	g.TextureBind(0, d.pictureTex)
 	g.VertexArrayBind(d.emptyArray)
 	g.DrawArrays(Triangles, 0, 3)

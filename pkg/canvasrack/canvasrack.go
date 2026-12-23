@@ -15,6 +15,7 @@ import (
 	"context"
 	"image"
 	"image/color"
+	"slices"
 	"sync"
 	"time"
 
@@ -219,11 +220,26 @@ func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 		return nil, nil
 	}
 	f, err := r.rack.SceneFrame(pane.Dx(), pane.Dy())
-	if err != nil {
+	switch {
+	case err != nil:
 		f = nil
+	case picturesIn(f):
+		// framegl draws no picture planes, so the CPU draws these models.
+		var m *rackpic.Image
+		if m, err = r.rack.Scene(pane.Dx(), pane.Dy(), 1); err != nil {
+			f = nil
+		} else {
+			f = &sceneframe.Frame{Image: m, Size: f.Size}
+		}
 	}
 	r.sceneSet(f)
 	return nil, err
+}
+
+// picturesIn reports whether f shows a picture on a plane: a terminal's
+// screen, the spectrogram, the recurrence plot.
+func picturesIn(f *sceneframe.Frame) bool {
+	return slices.ContainsFunc(f.Cells, func(c sceneframe.Cell) bool { return len(c.Quads) > 0 })
 }
 
 // sceneSet makes f the model the next Frame draws.
