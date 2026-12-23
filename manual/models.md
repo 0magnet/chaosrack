@@ -753,12 +753,16 @@ What is only our picture: where the branches are drawn, and the numbers given to
 
 <!-- key: model.bands -->
 Rubber Bands — what it costs for several places to share one piece of information, as the length of a rubber band.
-Each band goes round the dots that share something. In the plane its cost is half its length when it is pulled tight round the dots' middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS). Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.
+Each band goes round the dots that share something.
+In the plane its cost is half its length when it is pulled tight round the dots' middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS).
+Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.
 
 On the page, drag the dots. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
 A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew's spiral of fifths, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.
 
-In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance. It is the sum over the shape's edges of each one's length times the turn between its two faces, as a part of a full turn. Four dots a unit apart pay 1.82. This is the paper's own definition, which holds in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.
+In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance.
+It is the sum over the shape's edges of each one's length times the turn between its two faces, as a part of a full turn.
+Four dots a unit apart pay 1.82. This is the paper's own definition, which holds in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.
 
 What is claimed: that no way of combining and passing on shared information, of the kind the paper allows, gets it cheaper. It is Theorem 1.1 of "Euclidean geometry in the asymptotic spectrum of tensors" (OpenAI, 24 November 2026), and "Arithmetic tensor geometry" (OpenAI, December 2026) builds on it.
 On 22 December 2026 neither had been refereed. Parts had been checked in the proof checker Lean, which does not by itself show that the statements checked are the ones the papers make.
@@ -781,7 +785,8 @@ Rings of light go out from the middle, by SWEEP. Each note of the octave has a d
 Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.
 
 What is proved: in May 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 + δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one.
-What this picture does not show: those sets. The recipe takes the whole numbers of a number field that are small in all of its views at once, and lays one view on the plane. It beats the grids only as the field's degree grows without end. In the checked proof's worked example δ is about 6 divided by 1 followed by 38 zeros, and its bound on the number of dots has some 6 billion billion digits for each degree. Nobody can draw that.
+What this picture does not show: those sets. The recipe takes the whole numbers of a number field that are small in all of its views at once, and lays one view on the plane. It beats the grids only as the field's degree grows without end.
+In the checked proof's worked example δ is about 6 divided by 1 followed by 38 zeros, and its bound on the number of dots has some 6 billion billion digits for each degree. Nobody can draw that.
 The square grid is the recipe at degree 1, and the set here is degree 2, the field of i and √3. At this size it is no better than the triangular grid, as the counts show: 1200 pairs of 277 dots against 1296 of 271.
 The 3-D sets are our own choice. The proof is about the plane, and its authors see serious obstacles in space.
 
