@@ -87,26 +87,35 @@ func TestChordTakesTheBeads(t *testing.T) {
 	}
 }
 
-// A bead dragged is where it was dragged to, and stays there when let go.
+// A bead dragged is where it was dragged to, whichever bead and whichever way,
+// and stays there when let go.
 func TestDrag(t *testing.T) {
 	for _, solid := range []bool{false, true} {
-		b := NewBands()
-		b.Solid = solid
-		for range 60 {
-			b.Advance(1.0 / 60)
-		}
-		to := b.BeadsShown()[2]
-		to[0] += 0.4
-		to[1] -= 0.3
-		b.Drag(2, to)
-		b.Advance(1.0 / 60)
-		if d := length(sub(b.BeadsShown()[2], to)); d > 1e-6 {
-			t.Errorf("solid %v: dragged, it is %v off", solid, d)
-		}
-		b.Drop()
-		b.Advance(1.0 / 60)
-		if d := length(sub(b.BeadsShown()[2], to)); d > 0.05 {
-			t.Errorf("solid %v: let go, it jumps by %v", solid, d)
+		for i := range 7 {
+			for way := range 16 {
+				b := NewBands()
+				b.Solid = solid
+				for range 60 {
+					b.Advance(1.0 / 60)
+				}
+				sin, cos := math.Sincos(2 * math.Pi * float64(way) / 16)
+				from := b.BeadsShown()[i]
+				to := from
+				for step := range 10 {
+					far := Extent * 0.04 * float64(step+1)
+					to[0], to[1] = from[0]+far*cos, from[1]+far*sin
+					b.Drag(i, to)
+					b.Advance(1.0 / 60)
+					if d := length(sub(b.BeadsShown()[i], to)); d > 1e-6 {
+						t.Fatalf("solid %v: bead %d dragged way %d by %v is %v off", solid, i, way, far, d)
+					}
+				}
+				b.Drop()
+				b.Advance(1.0 / 60)
+				if d := length(sub(b.BeadsShown()[i], to)); d > 0.05 {
+					t.Errorf("solid %v: let go, bead %d jumps by %v", solid, i, d)
+				}
+			}
 		}
 	}
 }

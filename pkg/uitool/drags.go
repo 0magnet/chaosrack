@@ -262,8 +262,14 @@ func (d *dragsCheck) dotDragged(dim float64) {
 	pose := d.poseLinked()
 	from := dotApart(dots)
 	to := dragsPoint{dragsW/2 + 0.3*(from.x-dragsW/2), from.y + 45}
-	if dim > 0 { // clear of the nets, which dim a dot behind them
-		to = dragsPoint{from.x + 40, from.y - 10}
+	if dim > 0 { // outward, clear of the nets, which hide a dot behind them
+		var middle dragsPoint
+		for _, p := range dots {
+			middle.x += p.x / float64(len(dots))
+			middle.y += p.y / float64(len(dots))
+		}
+		out := 40 / max(from.to(middle), 1)
+		to = dragsPoint{from.x + out*(from.x-middle.x), from.y + out*(from.y-middle.y)}
 	}
 	d.touch("touchStart", from)
 	d.slide([]dragsPoint{from}, []dragsPoint{to})
