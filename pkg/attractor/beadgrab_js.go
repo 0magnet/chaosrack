@@ -3,6 +3,8 @@
 package attractor
 
 import (
+	"syscall/js"
+
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -108,5 +110,34 @@ func (g *beadGrab) hover(clientX, clientY float64) bool {
 		name = "grab"
 	}
 	setCanvasCursor(name)
+	return true
+}
+
+// mouseMoved takes a mouse's move for the dot in hand, if there is one.
+func (g *beadGrab) mouseMoved(e js.Value) bool {
+	if !g.held {
+		return false
+	}
+	if e.Get("buttons").Float() == 0 {
+		g.letGo()
+	} else {
+		g.move(e.Get("clientX").Float(), e.Get("clientY").Float())
+	}
+	return true
+}
+
+// touchMoved is mouseMoved for a finger.
+func (g *beadGrab) touchMoved(e js.Value) bool {
+	if !g.held {
+		return false
+	}
+	touches := e.Get("touches")
+	if touches.Get("length").Int() == 0 {
+		g.letGo()
+		return true
+	}
+	e.Call("preventDefault")
+	t := touches.Index(0)
+	g.move(t.Get("clientX").Float(), t.Get("clientY").Float())
 	return true
 }

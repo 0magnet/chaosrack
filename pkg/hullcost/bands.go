@@ -302,7 +302,6 @@ type Band struct {
 	Cost   float64
 	hue    float64
 	size   float64
-	name   string
 }
 
 // BandsNow are the bands and what they cost together.

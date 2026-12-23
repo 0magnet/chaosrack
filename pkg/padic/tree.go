@@ -316,11 +316,11 @@ func (t *Tree) name(at []beadmesh.Point, p, levels, count int) {
 		x := min(max(a[0], wide/2-Extent), Extent-wide/2)
 		for _, up := range []float64{1, -1.2, 2.3} {
 			y := a[1] + up*high*1.15
-			clear := math.Abs(y) < Extent*1.05
+			free := math.Abs(y) < Extent*1.05
 			for _, s := range t.spots {
-				clear = clear && (math.Abs(s[0]-x) > wide+high*0.4 || math.Abs(s[1]-y) > high*1.25)
+				free = free && (math.Abs(s[0]-x) > wide+high*0.4 || math.Abs(s[1]-y) > high*1.25)
 			}
-			if clear {
+			if free {
 				t.spots = append(t.spots, [2]float64{x, y})
 				t.mesh.Lettering(text, beadmesh.Point{x, y, a[2] + Extent*0.4}, high, beadmesh.White, bright)
 				return

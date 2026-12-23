@@ -125,12 +125,7 @@ func wireModelInput() {
 		if shd.pointerDrag(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("buttons").Float() != 0) {
 			return nil
 		}
-		if beadHand.held {
-			if e.Get("buttons").Float() == 0 {
-				beadHand.letGo()
-				return nil
-			}
-			beadHand.move(e.Get("clientX").Float(), e.Get("clientY").Float())
+		if beadHand.mouseMoved(e) {
 			return nil
 		}
 		if grab.grabState.held {
@@ -236,14 +231,7 @@ func wireModelInput() {
 			pinchDist = d
 			return nil
 		}
-		if beadHand.held {
-			if touches.Get("length").Int() == 0 {
-				beadHand.letGo()
-				return nil
-			}
-			e.Call("preventDefault")
-			t := touches.Index(0)
-			beadHand.move(t.Get("clientX").Float(), t.Get("clientY").Float())
+		if beadHand.touchMoved(e) {
 			return nil
 		}
 		if grab.grabState.held {

@@ -63,7 +63,7 @@ func widthAveraged(points []Point, directions int) float64 {
 }
 
 func TestWidthIsTheMeanShadow(t *testing.T) {
-	r := rand.New(rand.NewSource(1))
+	r := rand.New(rand.NewSource(1)) //nolint:gosec // the same places every time
 	for n := 2; n <= 12; n++ {
 		for _, deep := range []float64{0, 1} {
 			points := make([]Point, n)
@@ -81,7 +81,7 @@ func TestWidthIsTheMeanShadow(t *testing.T) {
 // Moving, turning, copying and shuffling the places changes nothing, and one
 // more place never costs less.
 func TestWidthKeeps(t *testing.T) {
-	r := rand.New(rand.NewSource(2))
+	r := rand.New(rand.NewSource(2)) //nolint:gosec // the same places every time
 	for range 300 {
 		n := 2 + r.Intn(9)
 		points := make([]Point, n)

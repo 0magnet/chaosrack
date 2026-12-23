@@ -24,9 +24,9 @@ const (
 var PatternNames = []string{"square grid", "triangular grid", "number field", "added triangles"}
 
 const (
-	// SizeMax is the most of a Net's Size, and StepCount how many steps each
-	// pattern has.
-	SizeMax   = 10
+	// SizeMax is the most of a Net's Size.
+	SizeMax = 10
+	// StepCount is how many steps each pattern has.
 	StepCount = 4
 )
 
@@ -192,7 +192,7 @@ func (n *Net) make(now settings) {
 	n.places = n.places[:0]
 	var middle beadmesh.Point
 	for i := range n.set.Spots {
-		p := beadmesh.Point(n.set.Place(i))
+		p := n.set.Place(i)
 		n.places = append(n.places, p)
 		for k := range p {
 			middle[k] += p[k] / float64(len(n.set.Spots))

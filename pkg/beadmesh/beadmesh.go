@@ -42,7 +42,7 @@ func (m *Mesh) Surface() *rasterview.Surface {
 
 func (m *Mesh) room(n int) bool { return m.Vertices()+n <= VerticesMax }
 
-func (m *Mesh) vertex(p Point, hue, lit float64) uint16 {
+func (m *Mesh) vertex(p Point, hue, lit float64) {
 	const colored = 1 - rasterview.WhiteShare
 	u := min(max(hue, 0), 1)*(colored-0.012) + 0.004
 	if hue == White {
@@ -50,7 +50,6 @@ func (m *Mesh) vertex(p Point, hue, lit float64) uint16 {
 	}
 	m.verts = append(m.verts, float32(p[0]), float32(p[1]), float32(p[2]),
 		float32(u), float32(min(max(lit, 0.01), 0.99)))
-	return uint16(m.Vertices() - 1) //nolint:gosec // room keeps it under 65536
 }
 
 // halfway is halfway between the light and the viewer, where a gleam shows.
