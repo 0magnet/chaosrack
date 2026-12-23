@@ -342,7 +342,7 @@ func (b *Bands) BandsNow() (out []Band, total float64) {
 const pitch = 0.3 // how far the solid figure is tipped toward the viewer
 
 // raised lifts the figure clear of the writing under it.
-var raised = Point{0, Extent * 0.08, 0}
+var raised = Point{0, Extent * 0.1, 0}
 
 // shown is place p on the model, and placed undoes it.
 func (b *Bands) shown(p Point) Point {
@@ -460,7 +460,7 @@ func (b *Bands) Surface() *rasterview.Surface {
 		})
 		text := "COST " + strconv.FormatFloat(total, 'f', 2, 64)
 		if b.playing || len(bands) > 0 {
-			m.Lettering(text, Point{0, -Extent * 1.0, Extent * 0.45}, Extent*0.1, beadmesh.White, 0.9)
+			m.Lettering(text, Point{0, -Extent * 0.93, Extent * 0.45}, Extent*0.1, beadmesh.White, 0.9)
 		}
 	}
 	return m.Surface()
@@ -504,7 +504,7 @@ func (b *Bands) write(texts func(put func(text string, at Point, high, hue float
 				free = free && (math.Abs(s[0]-at[0]) > wide*1.15 || math.Abs(s[1]-y) > high*1.6)
 			}
 			for _, p := range beads {
-				free = free && (math.Abs(p[0]-at[0]) > wide/2+high*0.8 || math.Abs(p[1]-y) > high*1.4)
+				free = free && (math.Abs(p[0]-at[0]) > wide/2+high*1.25 || math.Abs(p[1]-y) > high*1.4)
 			}
 			if free {
 				b.labels[n] = way
