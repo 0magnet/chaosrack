@@ -106,13 +106,12 @@ func parityPass(d parityScreen, page *parityPage) (*parityPanel, error) {
 	}
 	d.keyTap(keysymHome)
 	top, wait := page.frameTop0, 2*time.Second // it may be at its top already
-	for i := range 40 {
-		shot, err := stillShot(d, page, last, wait)
+	asked, was := time.Now(), top
+	for i := 0; i < 40; {
+		shot, err := stillShot(d, page, last, wait-time.Since(asked))
 		if err != nil {
 			return nil, err
 		}
-		wait = parityMoveWait
-		was := top
 		from, to := top-(page.view1-page.view0)-20, was+2
 		if i == 0 {
 			from, to = page.frameTop0-60, page.frameTop0+60
@@ -129,10 +128,15 @@ func parityPass(d parityScreen, page *parityPage) (*parityPanel, error) {
 			return nat, nil
 		}
 		if i > 0 && top >= was-1 {
+			if time.Since(asked) < parityMoveWait {
+				continue // it drew something, and has not scrolled yet
+			}
 			savePNG(filepath.Join(*parityOut, "native-screen.png"), shot)
 			return nil, fmt.Errorf("the panel stopped at row %d of %d: Page Down moved nothing in %s", nat.filledTo(), end, parityMoveWait)
 		}
 		d.keyTap(keysymPageDown)
+		asked, was, wait = time.Now(), top, parityMoveWait
+		i++
 	}
 	return nil, errors.New("the panel never reached its end")
 }

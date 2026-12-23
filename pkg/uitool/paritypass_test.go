@@ -19,11 +19,13 @@ type slowPanel struct {
 	dead   bool
 	scroll int
 	due    []time.Time
+	keyed  time.Time // when Page Down was last pressed
 }
 
 func (p *slowPanel) keyTap(sym xproto.Keysym) {
 	if sym == keysymPageDown && !p.dead {
-		p.due = append(p.due, time.Now().Add(p.late))
+		p.keyed = time.Now()
+		p.due = append(p.due, p.keyed.Add(p.late))
 	}
 }
 
@@ -38,12 +40,16 @@ func (p *slowPanel) shot() (*image.RGBA, error) {
 		from := (y - p.page.view0 + p.scroll) * p.panel.img.Stride
 		copy(m.Pix[y*m.Stride:(y+1)*m.Stride], p.panel.img.Pix[from:from+p.panel.img.Stride])
 	}
+	if len(p.due) > 0 && time.Since(p.keyed) > p.late/4 {
+		// Something of its own is drawn before it scrolls.
+		clear(m.Pix[p.page.view0*m.Stride : (p.page.view0+view/20)*m.Stride])
+	}
 	return m, nil
 }
 
-// A native rack that takes longer than two seconds to answer Page Down is
-// still captured to its end, and one that never answers is an error and not a
-// panel of one screen.
+// A native rack that takes longer than two seconds to answer Page Down, and
+// draws something else meanwhile, is still captured to its end, and one that
+// never answers is an error and not a panel of one screen.
 func TestParityPassWaitsForASlowPanel(t *testing.T) {
 	const rows = 1000
 	panel := parityPanelNew(rows)
@@ -68,5 +74,17 @@ func TestParityPassWaitsForASlowPanel(t *testing.T) {
 	defer func() { *parityOut = old }()
 	if nat, err := parityPass(&slowPanel{panel: panel, page: page, dead: true}, page); err == nil {
 		t.Errorf("a panel that never moves was taken for whole, %d rows of %d", nat.filledTo(), rows)
+	}
+}
+
+// The page is measured once its terminal has taken the window's size, however
+// late that is, and never at the size before.
+func TestParityPageFitWaitsForTheTerminal(t *testing.T) {
+	asked := 0
+	if err := parityPageFit(func(string) any { asked++; return asked > 3 }, 10*time.Second); err != nil || asked != 4 {
+		t.Errorf("asked %d times: %v", asked, err)
+	}
+	if err := parityPageFit(func(string) any { return false }, 0); err == nil {
+		t.Error("a page that never fits was measured")
 	}
 }

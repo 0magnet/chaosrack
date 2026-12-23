@@ -189,6 +189,27 @@ func runParity() {
 	fmt.Printf("parity: %d controls within their limits\n", len(scores))
 }
 
+// parityFilledJS is whether the page's terminal, which holds the panel, fills
+// the window to within a row.
+const parityFilledJS = `(function(){
+	var s=document.querySelector('.xterm-screen');
+	return innerHeight===%d && !!s && Math.abs(s.getBoundingClientRect().height-innerHeight)<20;
+})()`
+
+// parityPageFit waits for the page to have taken the window's new size. The
+// terminal refits a frame or more after the resize, which on a runner without
+// a GPU can be seconds, and until then the panel is 100 rows too high.
+func parityPageFit(eval func(string) any, wait time.Duration) error {
+	for deadline := time.Now().Add(wait); ; time.Sleep(100 * time.Millisecond) {
+		if filled, _ := eval(fmt.Sprintf(parityFilledJS, parityH)).(bool); filled { //nolint:errcheck // anything else is not yet
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("the page did not fill its window in %s", wait)
+		}
+	}
+}
+
 // parityPageCapture opens the page as parityPrepare set up, starts it on
 // paritySets, and stitches its panel from screens scrolled through it.
 func parityPageCapture() (*parityPage, error) {
@@ -198,6 +219,9 @@ func parityPageCapture() (*parityPage, error) {
 	}
 	defer c.Close() //nolint:errcheck // done with the page
 	if _, err := c.Call("Emulation.setDeviceMetricsOverride", map[string]any{"width": parityW, "height": parityH, "deviceScaleFactor": 1, "mobile": false}); err != nil {
+		return nil, err
+	}
+	if err := parityPageFit(c.Eval, 30*time.Second); err != nil {
 		return nil, err
 	}
 	c.Eval(`document.fonts.ready.then(function(){return 1})`)
