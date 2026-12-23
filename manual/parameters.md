@@ -1476,7 +1476,7 @@ A chaotic flow never repeats, yet it is full of paths that do. Any number of clo
 
 HOLD watches how far the flow is from one loop and nudges it back, a little at a time. It waits until the flow comes near by itself, and pushes no harder than a twentieth of the flow's usual speed. Once the flow is on the loop there is almost nothing left to correct, so the nudge shrinks to almost nothing. The second hold display shows its size, in percent of the flow's speed. The ring you see is the flow itself, going round a path it always had.
 
-[The Lorenz flow, ready to be held](https://chaosrack.magnetosphere.net/#lorenz&rb=1&ar=0&lw=3&sp=-0.7&tr=10000) opens running wild. Turn HOLD up to about 0.5 and wait a moment for it to be caught. Then turn it back to 0: for a while nothing seems to happen, and then it is gone.
+[The Lorenz flow, ready to be held](https://chaosrack.magnetosphere.net/#lorenz&rb=1&ar=0&lw=3&sp=-0.7&tr=10000&rot=0,-90,0&z=-20) opens running wild. Turn HOLD up to about 0.5 and wait a moment for it to be caught. Then turn it back to 0: for a while nothing seems to happen, and then it is gone.
 
 - The link draws a short, slow trail (TRAIL −, with SPEED turned down) so that the catch and the escape can be followed. The usual trail is drawn whole every frame and changes at once. With POINTS S a whole swarm gathers on the loop.
 - To hear it, set MODEL X on the Mixer to a speaker, and turn SPD in Model Out up to about 0. A wild flow is a rough noise, and a held one is a steady note.
