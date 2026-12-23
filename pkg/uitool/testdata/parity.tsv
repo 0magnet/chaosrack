@@ -85,6 +85,10 @@ mix-ma-g2	12.0	mixer pin drawn a pixel lower natively
 mix-ma-g3	11.1	mixer pin drawn a pixel lower natively
 mix-ma-g4	11.6	mixer pin drawn a pixel lower natively
 mix-ma-ky	11.7	mixer pin drawn a pixel lower natively
+mix-ma-l1	11.5	mixer pin drawn a pixel lower natively
+mix-ma-l2	11.5	mixer pin drawn a pixel lower natively
+mix-ma-l3	11.5	mixer pin drawn a pixel lower natively
+mix-ma-l4	11.5	mixer pin drawn a pixel lower natively
 mix-ma-mx	13.0	mixer pin drawn a pixel lower natively
 mix-ma-my	12.5	mixer pin drawn a pixel lower natively
 mix-ma-mz	12.2	mixer pin drawn a pixel lower natively
@@ -99,7 +103,11 @@ mix-mb-g1	10.9	mixer pin drawn a pixel lower natively
 mix-mb-g2	9.1	mixer pin drawn a pixel lower natively
 mix-mb-g3	9.2	mixer pin drawn a pixel lower natively
 mix-mb-g4	10.5	mixer pin drawn a pixel lower natively
-mix-mb-ky	8.7	mixer pin drawn a pixel lower natively
+mix-mb-ky	10.8	mixer pin drawn a pixel lower natively
+mix-mb-l1	11.5	mixer pin drawn a pixel lower natively
+mix-mb-l2	11.5	mixer pin drawn a pixel lower natively
+mix-mb-l3	11.5	mixer pin drawn a pixel lower natively
+mix-mb-l4	11.5	mixer pin drawn a pixel lower natively
 mix-mb-mx	11.4	mixer pin drawn a pixel lower natively
 mix-mb-my	11.3	mixer pin drawn a pixel lower natively
 mix-mb-mz	10.7	mixer pin drawn a pixel lower natively
@@ -114,7 +122,11 @@ mix-rl-g1	10.8	mixer pin drawn a pixel lower natively
 mix-rl-g2	9.1	mixer pin drawn a pixel lower natively
 mix-rl-g3	10.5	mixer pin drawn a pixel lower natively
 mix-rl-g4	10.4	mixer pin drawn a pixel lower natively
-mix-rl-ky	8.7	mixer pin drawn a pixel lower natively
+mix-rl-ky	10.0	mixer pin drawn a pixel lower natively
+mix-rl-l1	11.5	mixer pin drawn a pixel lower natively
+mix-rl-l2	11.5	mixer pin drawn a pixel lower natively
+mix-rl-l3	11.5	mixer pin drawn a pixel lower natively
+mix-rl-l4	11.5	mixer pin drawn a pixel lower natively
 mix-rl-mx	11.3	mixer pin drawn a pixel lower natively
 mix-rl-my	11.2	mixer pin drawn a pixel lower natively
 mix-rl-mz	10.6	mixer pin drawn a pixel lower natively
@@ -130,6 +142,10 @@ mix-rr-g2	10.8	mixer pin drawn a pixel lower natively
 mix-rr-g3	9.5	mixer pin drawn a pixel lower natively
 mix-rr-g4	10.9	mixer pin drawn a pixel lower natively
 mix-rr-ky	10.3	mixer pin drawn a pixel lower natively
+mix-rr-l1	11.5	mixer pin drawn a pixel lower natively
+mix-rr-l2	11.5	mixer pin drawn a pixel lower natively
+mix-rr-l3	11.5	mixer pin drawn a pixel lower natively
+mix-rr-l4	11.5	mixer pin drawn a pixel lower natively
 mix-rr-mx	12.2	mixer pin drawn a pixel lower natively
 mix-rr-my	11.8	mixer pin drawn a pixel lower natively
 mix-rr-mz	11.5	mixer pin drawn a pixel lower natively
@@ -143,6 +159,10 @@ mix-sl-g2	10.8	mixer pin drawn a pixel lower natively
 mix-sl-g3	9.7	mixer pin drawn a pixel lower natively
 mix-sl-g4	10.9	mixer pin drawn a pixel lower natively
 mix-sl-ky	22.9	mixer pin drawn a pixel lower natively
+mix-sl-l1	22.9	mixer pin drawn a pixel lower natively
+mix-sl-l2	22.9	mixer pin drawn a pixel lower natively
+mix-sl-l3	22.9	mixer pin drawn a pixel lower natively
+mix-sl-l4	22.9	mixer pin drawn a pixel lower natively
 mix-sl-mx	12.2	mixer pin drawn a pixel lower natively
 mix-sl-my	11.8	mixer pin drawn a pixel lower natively
 mix-sl-mz	11.5	mixer pin drawn a pixel lower natively
@@ -156,6 +176,10 @@ mix-sr-g2	10.0	mixer pin drawn a pixel lower natively
 mix-sr-g3	10.5	mixer pin drawn a pixel lower natively
 mix-sr-g4	10.5	mixer pin drawn a pixel lower natively
 mix-sr-ky	18.8	mixer pin drawn a pixel lower natively
+mix-sr-l1	18.8	mixer pin drawn a pixel lower natively
+mix-sr-l2	18.8	mixer pin drawn a pixel lower natively
+mix-sr-l3	18.8	mixer pin drawn a pixel lower natively
+mix-sr-l4	18.8	mixer pin drawn a pixel lower natively
 mix-sr-mx	11.8	mixer pin drawn a pixel lower natively
 mix-sr-my	11.4	mixer pin drawn a pixel lower natively
 mix-sr-mz	11.1	mixer pin drawn a pixel lower natively
@@ -348,4 +372,12 @@ drm-hat-dec	4.1
 drm-cym-tune	3.8	
 drm-cym-dec	4.0	
 drm-flow	3.8	
+loop-lvl1	5.9	level knob, with the mute and SND
+loop-mute1	5.9	level knob, with the mute and SND
+loop-lvl2	5.9	level knob, with the mute and SND
+loop-mute2	5.9	level knob, with the mute and SND
+loop-lvl3	5.9	level knob, with the mute and SND
+loop-mute3	5.9	level knob, with the mute and SND
+loop-lvl4	5.9	level knob, with the mute and SND
+loop-mute4	5.9	level knob, with the mute and SND
 mixer-spread	4.3	
