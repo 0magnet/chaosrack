@@ -12,8 +12,8 @@ import "unsafe"
 //
 // handlesSpread leaves the span the next values would go in, so no list gets
 // long. The rest of the span is garbage, made and collected faster than the
-// lists are walked. It is called for each listener, which comes with about
-// twenty values.
+// lists are walked. It is called for every second listener, and each of those
+// comes with about twenty values.
 func handlesSpread() {
 	const spanSize = 8 << 10
 	block := new([16]byte) // the size class of the values' own blocks

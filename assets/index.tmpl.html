@@ -183,7 +183,8 @@ const __wasmURL = __which === 'tinygo' ? {{.Page.TinyWasmURL}} : {{.Page.GoWasmU
 console.log("[WASM-STUFF] Loading " + __which + " WASM from " + __wasmURL + "...");
 function __instantiate(imports) {
   // By its build stamp, and watching for the next (assets/update.js).
-  return __crUpdate.url(__wasmURL).then((u) => WebAssembly.instantiateStreaming(fetch(u), imports));
+  // The count of what has arrived is the boot preview's (assets/bootpreview.js).
+  return __crUpdate.url(__wasmURL).then((u) => WebAssembly.instantiateStreaming(fetch(u).then((r) => __crBootWatch(r, u)), imports));
 }
 {{else}}
 // Read back out of the document. trim() because the payload sits on its own
@@ -285,7 +286,8 @@ function __whenDOMReady(fn) {
 {{if .Page.WasmURL}}
 console.log("[WASM-STUFF] Loading {{.Page.Title}} WASM from {{.Page.WasmURL}}...");
 function __instantiate(imports) {
-  return __crUpdate.url({{.Page.WasmURL}}).then((u) => WebAssembly.instantiateStreaming(fetch(u), imports)); // assets/update.js
+  // The stamp is assets/update.js's, the count of what has arrived assets/bootpreview.js's.
+  return __crUpdate.url({{.Page.WasmURL}}).then((u) => WebAssembly.instantiateStreaming(fetch(u).then((r) => __crBootWatch(r, u)), imports));
 }
 {{else}}
 const wasmGzB64 = document.getElementById('wasmgz').textContent.trim();

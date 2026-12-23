@@ -30,4 +30,8 @@ func bootMark(name string) {
 		return
 	}
 	p.Call("mark", "go-"+name)
+	// The boot preview shows the step (assets/bootpreview.js).
+	if f := js.Global().Get("__crBootStep"); f.Type() == js.TypeFunction {
+		f.Invoke()
+	}
 }

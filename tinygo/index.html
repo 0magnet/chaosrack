@@ -104,6 +104,11 @@ window.addEventListener('error', function (e) {
    Both draw the same model at the same moment without talking: the order is
    shuffled from one seed and the model is chosen by the clock.
 
+   Under the picture is how far the loading is: how much of the program has
+   arrived, counted by __crBootWatch, then which of its steps the program has
+   reached, which it says through __crBootStep (pkg/attractor's bootMark). The
+   worker writes it, so it moves while the main thread is held.
+
    The Go program calls __crBootDone when the rack is up, and the preview is
    gone with the rack's first frame. */
 (function () {
@@ -211,26 +216,40 @@ window.addEventListener('error', function (e) {
 
     // done names the model under it, where there is room for a caption:
     // drawn with it, so the name is the picture's whichever thread draws.
-    function done(w, h) {
+    function done(w, h, far, bare) {
       if (caption) {
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         ctx.font = Math.round(h / 40) + 'px monospace';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#567';
+        ctx.fillStyle = '#8ab';
         // Spaced out with hair spaces, as the panel's own legends are.
-        ctx.fillText(('LOADING · ' + m.name).toUpperCase().split('').join(' '), w / 2, h - h / 60);
+        var words = (far ? far.words : 'loading') + (bare ? '' : ' · ' + m.name);
+        ctx.fillText(words.toUpperCase().split('').join(' '), w / 2, h - h / 60);
+        if (far && far.part >= 0) {
+          var top = h - h / 20 - h / 60, wide = Math.max(1, Math.round(h / 260));
+          ctx.fillStyle = '#1c2733';
+          ctx.fillRect(w / 4, top, w / 2, wide);
+          ctx.fillStyle = '#4a90c0';
+          ctx.fillRect(w / 4, top, w / 2 * Math.min(1, far.part), wide);
+        }
       }
       return m.name;
     }
 
-    // frame draws the picture at time now (ms) on a w by h canvas.
-    return function frame(now, w, h) {
+    // frame draws the picture at time now (ms) on a w by h canvas, with far,
+    // how far the loading is: {words, part}, part from 0 to 1 or -1 when it
+    // is not known. bare leaves the picture out and keeps the words.
+    return function frame(now, w, h, far, bare) {
       // Never before the first model: a frame's timestamp is when the frame
       // began, which can be a little before t0 was read, and k = -1 is cur's
       // starting value, so nothing was started and box was still null.
       var k = Math.max(0, Math.floor((now - t0) / HOLD));
       if (k !== cur) start(k, now);
+      if (bare) {
+        ctx.clearRect(0, 0, w, h);
+        return done(w, h, far, bare);
+      }
       var age = now - born, life = HOLD - (now - t0 - k * HOLD);
       var alpha = Math.min(1, age / FADE, life / FADE);
       var size = Math.min(w, h), sc = size / 2 / box.r, cx = w / 2, cy = h / 2;
@@ -250,7 +269,7 @@ window.addEventListener('error', function (e) {
           ctx.fillStyle = 'hsla(' + (200 + 140 * u) + ',100%,70%,' + (trail > 600 ? 0.7 : 0.95) + ')';
           ctx.fillRect(cx + (pts[p] - box.c[0]) * sc, cy - (pts[p + 1] - box.c[1]) * sc, d, d);
         }
-        return done(w, h);
+        return done(w, h, far);
       }
 
       // A flow, or the figure: a trail, turning slowly about the vertical.
@@ -282,7 +301,7 @@ window.addEventListener('error', function (e) {
         ctx.strokeStyle = 'hsla(' + (340 - 150 * v) + ',100%,' + (58 + 17 * v) + '%,' + (0.6 + 0.4 * v) + ')';
         ctx.stroke();
       }
-      return done(w, h);
+      return done(w, h, far);
     };
   }
 
@@ -296,7 +315,7 @@ window.addEventListener('error', function (e) {
   layer.setAttribute('aria-label', 'Loading');
   layer.style.cssText = 'position:fixed;inset:0;z-index:2147483646;cursor:progress;transition:opacity .35s;';
   var stage = document.createElement('div');
-  stage.style.cssText = 'position:absolute;left:50%;top:50%;width:min(60vmin,520px);height:min(60vmin,520px);transform:translate(-50%,-50%);transition:opacity .3s;pointer-events:none;';
+  stage.style.cssText = 'position:absolute;left:50%;top:50%;width:min(60vmin,520px);height:min(60vmin,520px);transform:translate(-50%,-50%);pointer-events:none;';
   var big = document.createElement('canvas');
   big.style.cssText = 'width:100%;height:100%;display:block;';
   stage.appendChild(big);
@@ -313,11 +332,11 @@ window.addEventListener('error', function (e) {
   if (big.transferControlToOffscreen && window.Worker && window.Blob) {
     try {
       var src = models.toString() + '\n' + preview.toString() + '\n' +
-        'var draw = null, c = null, on = true, live = true, ticking = false;\n' +
+        'var draw = null, c = null, on = true, live = true, ticking = false, far = null;\n' +
         'function tick() {\n' +
         '  ticking = false;\n' +
         '  if (!live) return;\n' +
-        '  if (on) draw(performance.now(), c.width, c.height);\n' +
+        '  draw(performance.now(), c.width, c.height, far, !on);\n' +
         '  ticking = true;\n' +
         '  requestAnimationFrame(tick);\n' +
         '}\n' +
@@ -328,6 +347,7 @@ window.addEventListener('error', function (e) {
         '    draw = preview(c.getContext("2d"), d.seed, d.t0 - performance.timeOrigin + d.origin, 3000, true);\n' +
         '  }\n' +
         '  if (d.on !== undefined) on = d.on;\n' +
+        '  if (d.far) far = d.far;\n' +
         '  if (d.live !== undefined) live = d.live;\n' +
         '  if (live && draw && !ticking) { ticking = true; requestAnimationFrame(tick); }\n' +
         '};\n';
@@ -353,13 +373,12 @@ window.addEventListener('error', function (e) {
   small.width = small.height = CUR;
   var smallFrame = preview(small.getContext('2d'), seed, t0, 420), lastCur = 0;
 
-  // Over the page the pointer is the preview, and the middle of the page is
-  // left clear; off it, the middle shows it.
+  // Over the page the pointer is the preview, and the middle of the page
+  // keeps only the words; off it, the middle shows the picture too.
   var over = false;
   function setOver(v) {
     if (v === over) return;
     over = v;
-    stage.style.opacity = v ? '0' : '1';
     if (worker) worker.postMessage({ on: !v });
   }
   layer.addEventListener('pointermove', function () { setOver(true); });
@@ -370,7 +389,7 @@ window.addEventListener('error', function (e) {
   var running = true;
   function tick(now) {
     if (!running) return;
-    if (bigFrame && !over) bigFrame(now, big.width, big.height);
+    if (bigFrame) bigFrame(now, big.width, big.height, far, over);
     // Only while it is the cursor, and encoded off this thread (toBlob): a
     // PNG a few times a second from here was a sixth of a second of the
     // main thread over a boot, taken from the rack it is waiting for.
@@ -391,6 +410,57 @@ window.addEventListener('error', function (e) {
   }
   var encoding = false, curURL = null;
   requestAnimationFrame(tick);
+
+  var far = null;
+  function farSay(words, part) {
+    far = { words: words, part: part };
+    if (worker) worker.postMessage({ far: far });
+  }
+
+  // __crBootWatch counts what arrives of the program in res, the answer to
+  // the fetch of url, and gives res back for the browser to compile. The
+  // count is of a second reader of the same bytes, which leaves the
+  // browser's compiled copy for the next visit working.
+  //
+  // The size is asked for by a range of one byte: a compressed answer's
+  // length is not the program's, and a range is never compressed. With no
+  // answer to that the count is in megabytes alone.
+  window.__crBootWatch = function (res, url) {
+    if (!running || !res.ok || !res.body || !res.body.getReader) return res;
+    var size = 0, got = 0, said = 0;
+    fetch(url, { headers: { Range: 'bytes=0-0' } }).then(function (r) {
+      var all = /\/(\d+)$/.exec(r.headers.get('Content-Range') || '');
+      if (all) size = +all[1];
+      if (r.body) r.body.cancel();
+    }).catch(function () {});
+    var from = res.clone().body.getReader();
+    (function next() {
+      from.read().then(function (piece) {
+        if (piece.done || !running) {
+          if (running && !stepped) farSay('starting', -1);
+          from.cancel().catch(function () {});
+          return;
+        }
+        got += piece.value.length;
+        var now = performance.now();
+        if (now - said > 60) {
+          said = now;
+          if (size >= got) farSay('downloading ' + Math.floor(100 * got / size) + '%', got / size);
+          else farSay('downloading ' + (got / 1e6).toFixed(1) + ' MB', -1);
+        }
+        next();
+      }, function () {});
+    })();
+    return res;
+  };
+
+  // __crBootStep is the program reaching the next of its boot marks.
+  // STEPS is how many it has; pkg/attractor's TestBootSteps counts them.
+  var STEPS = 11, stepped = 0;
+  window.__crBootStep = function () {
+    stepped++;
+    farSay('building ' + Math.min(stepped, STEPS) + ' of ' + STEPS, stepped / STEPS);
+  };
 
   // __crBootDone is the rack saying it is up: the preview is gone at once,
   // in the same commit that first shows the rack. It used to wait two frames
@@ -1924,7 +1994,8 @@ function __whenDOMReady(fn) {
 
 console.log("[WASM-STUFF] Loading TinyGo WASM from \/assets\/tinywasm\/chaosrack-tiny.wasm...");
 function __instantiate(imports) {
-  return __crUpdate.url("/assets/tinywasm/chaosrack-tiny.wasm").then((u) => WebAssembly.instantiateStreaming(fetch(u), imports)); 
+  
+  return __crUpdate.url("/assets/tinywasm/chaosrack-tiny.wasm").then((u) => WebAssembly.instantiateStreaming(fetch(u).then((r) => __crBootWatch(r, u)), imports));
 }
 
 __crDiag.wrap(go); 
