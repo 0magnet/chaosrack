@@ -77,9 +77,13 @@ func (d *dragsCheck) nativeDotDragged(bin string) error {
 		at(dragsPoint{from.x + k*(to.x-from.x), from.y + k*(to.y-from.y)})
 		time.Sleep(50 * time.Millisecond)
 	}
+	x.pointerButton(false)
+	// A dot stays where it was let go. The pointer goes aside, as a tooltip
+	// beside it (a runner's missing sound) would lie over the dot.
+	at(dragsPoint{parityW / 8, parityH / 5})
 	var off float64
 	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(500 * time.Millisecond) {
-		now, err := dotsNow("native-held")
+		now, err := dotsNow("native-dragged")
 		if err != nil {
 			return err
 		}
@@ -87,9 +91,8 @@ func (d *dragsCheck) nativeDotDragged(bin string) error {
 			break
 		}
 	}
-	x.pointerButton(false)
 	if off >= dragsNear {
-		return fmt.Errorf("pressed at %.0f, %.0f and dragged to %.0f, %.0f, the dot is %.1f from the pointer", from.x, from.y, to.x, to.y, off)
+		return fmt.Errorf("pressed at %.0f, %.0f and let go at %.0f, %.0f, the dot is %.1f from there", from.x, from.y, to.x, to.y, off)
 	}
 	return nil
 }
