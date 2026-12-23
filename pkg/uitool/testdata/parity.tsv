@@ -186,6 +186,7 @@ mix-sr-mz	11.1	mixer pin drawn a pixel lower natively
 mix-sr-scl	11.0	mixer pin drawn a pixel lower natively
 mix-sr-scr	22.3	mixer pin drawn a pixel lower natively
 mix-sr-tm	18.7	mixer pin drawn a pixel lower natively
+mixer-echo	4.2	switch and label a pixel off natively
 mixer-mic	3.0	
 mo-beam	5.2	
 mo-cam	7.9	

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -220,6 +221,21 @@ type capture struct {
 	// choice has the speakers read past a capture that is quiet, or that
 	// brings nothing.
 	choice audiosrc.DirectChoice
+	// apart is whether the rack's own sound is left out of the capture, which
+	// the speakers are then added to. echo is ECHO, which asks for it with
+	// the rest.
+	apart atomic.Bool
+	echo  bool
+}
+
+// open starts the capture of source: without the rack's own sound where that
+// can be, unless ECHO is on.
+func (c *capture) open(source string) (func(), error) {
+	c.apart.Store(false)
+	if source == captureMic || c.echo || startCaptureApart == nil {
+		return startCapture(source, c.write)
+	}
+	return startCaptureApart(source, c.write, c.apart.Store)
 }
 
 // passes reports whether the speakers may be read past the capture: while it
@@ -230,7 +246,13 @@ func (c *capture) passes(s *sound) bool {
 
 // ownPassed is what the rack's buses take for sample j, which the speakers
 // have as left and right: speakers where the capture is passed by, or nil.
+//
+// With the rack's own sound left out of the capture it is both, always.
 func (s *sound) ownPassed(j int, left, right float32, speakers *speakersOwn) (own *speakersOwn, passed bool) {
+	if s.capt.apart.Load() {
+		s.rack.own, s.mod.own = speakers, speakers
+		return speakers, false
+	}
 	if passed = s.capt.passed(s.capL[j], s.capR[j], left, right); passed {
 		own = speakers
 	}
@@ -258,13 +280,18 @@ const captureSlack = sampleRate / 20
 // startCapture is how a capture starts (hostCapture). Tests replace it.
 var startCapture = hostCapture
 
+// startCaptureApart is startCapture for the machine's sound without the rack's
+// own, where that can be told apart (hostCaptureApart), or nil. apart is told
+// whether it is left out now.
+var startCaptureApart = hostCaptureApart
+
 // CaptureStartSet replaces how the rack starts its capture, for a front end
 // that has audio of its own to hand in, such as a canvas-only page
 // (pkg/canvasrack). start is given the source wanted and a write that takes
 // interleaved stereo at SampleRate, and returns how to stop. Call it before
 // the rack is made.
 func CaptureStartSet(start func(source string, write func([]float32) error) (stop func(), err error)) {
-	startCapture = start
+	startCapture, startCaptureApart = start, nil
 }
 
 // write takes a chunk of the capture, interleaved left and right.
@@ -336,7 +363,7 @@ func (r *Rack) needCapture() {
 		if s.mic.on && !s.mic.asking {
 			source = captureMic
 		}
-		stop, err := startCapture(source, c.write)
+		stop, err := c.open(source)
 		switch {
 		case err == nil:
 			c.stop, c.choice = stop, audiosrc.NewDirectChoice()
@@ -597,9 +624,10 @@ func (s *sound) sweepPos() float64 {
 // leadSet works out how many of the rack's newest samples the speakers have
 // not played yet, while they play: what their player keeps ahead of them,
 // less what it has played since it last asked for more. A display then
-// reads up to the sample heard, not the newest made. Called with s.mu held.
+// reads up to a little past the sample heard (drawnAheadMost). Called with
+// s.mu held.
 func (s *sound) leadSet() {
-	s.rack.lead = 0
+	s.rack.lead, s.heardLead = 0, 0
 	sp, ok := s.speaker.(interface{ Latency() time.Duration })
 	if !ok || !s.told {
 		return
@@ -608,5 +636,12 @@ func (s *sound) leadSet() {
 	if played > speakersIdleAfter {
 		return
 	}
-	s.rack.lead = min(max(int((sp.Latency()-played).Seconds()*sampleRate), 0), busRing/4)
+	s.heardLead = min(max(int((sp.Latency()-played).Seconds()*sampleRate), 0), busRing/4)
+	s.rack.lead = max(s.heardLead-drawnAheadMost, 0)
 }
+
+// drawnAheadMost is how many samples sooner than it is heard the rack's sound
+// is drawn, if its player keeps so many ahead, as on the page
+// (attractor.DrawnAheadMost). The capture is mixed in where the newest are
+// made, so what is held back of those is delay to it.
+const drawnAheadMost = sampleRate * attractor.DrawnAheadMostMS / 1000

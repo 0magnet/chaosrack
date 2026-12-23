@@ -114,8 +114,11 @@ type sound struct {
 	rack rackBus
 	// mod is the Mixer's sends to modulation, MOD A and MOD B, mixed as the
 	// rack's signal is (modmatrix.go reads them).
-	mod        rackBus
-	capt       capture
+	mod  rackBus
+	capt capture
+	// heardLead is how many of the newest samples made are still to be heard
+	// (leadSet).
+	heardLead  int
 	mic        micState // the Mixer's MIC switch (mic.go)
 	capL, capR []float32
 	// now is the clock; filled is when the speaker last asked for samples,
@@ -214,6 +217,12 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		s.wob.Set(id, float32(r.number(id)))
 	case id == micSwitch:
 		r.micSet()
+	case id == attractor.MixEchoID:
+		if on := r.number(id) > 0.5; on != r.sound.capt.echo {
+			// Opened again the other way.
+			r.sound.capt.close()
+			r.sound.capt.echo, r.sound.capt.err = on, nil
+		}
 	case id == attractor.MixSpreadID:
 		more = r.spreadSet()
 	case id == "gen-solo":

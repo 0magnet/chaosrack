@@ -81,7 +81,7 @@ func (r *Rack) showLooper() {
 	loop := &s.loop.loop
 	state, status, head, edits := loop.State(), loop.Status(), -1, loop.Edits()
 	if loop.Sounding() {
-		at := s.player.now() - float64(s.rack.lead)/sampleRate
+		at := s.player.now() - float64(s.heardLead)/sampleRate
 		head = min(int(loop.Position(at)*looper.PictureColumns), looper.PictureColumns-1)
 	}
 	cells := lp.shown

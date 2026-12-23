@@ -36,6 +36,7 @@ func (f *fakeCapture) feed(n int, hz float64) {
 // The tests never listen to the machine: a capture opened by a test with no
 // fakeCapture of its own is silent.
 func init() {
+	startCaptureApart = nil
 	startCapture = func(string, func([]float32) error) (func(), error) { return func() {}, nil }
 	// One pose, so a frame is the same each run.
 	openPose = func() [3]float64 { return [3]float64{0.35, 0, 0} }

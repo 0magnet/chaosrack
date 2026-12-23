@@ -239,7 +239,7 @@ func (s *sound) loopClock(now float64) {
 		l.DrumsStopped()
 	}
 	s.leadSet()
-	l.Lag = min(float64(s.rack.lead)/sampleRate, looper.LagMost)
+	l.Lag = min(float64(s.heardLead)/sampleRate, looper.LagMost)
 }
 
 // voiceSet gives the layer's notes from now on the sound voice.

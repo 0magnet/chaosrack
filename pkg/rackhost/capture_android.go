@@ -14,3 +14,7 @@ func hostCapture(source string, write func([]float32) error) (func(), error) {
 	}
 	return hostaudio.CaptureStart(sampleRate, write)
 }
+
+// hostCaptureApart is nil: there is no capture of the machine to leave the
+// rack's own sound out of.
+var hostCaptureApart func(source string, write func([]float32) error, apart func(bool)) (func(), error)
