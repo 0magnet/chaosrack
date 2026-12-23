@@ -94,7 +94,10 @@ MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, 
 ### SPREAD
 
 <!-- key: mixer-spread -->
-SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to. The Quad Embedding draws each note on an axis of its own then. Turning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back. The speakers play the chord whole either way
+SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to.
+The Quad Embedding draws each note on an axis of its own then.
+Turning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back.
+The speakers play the chord whole either way.
 
 - <!-- key: mixer-spread=0 --> off — the whole chord on every row KY is pinned to
 - <!-- key: mixer-spread=1 --> on — a note to each of the four rows, the fifth on the first row again
