@@ -30,6 +30,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
@@ -55,6 +56,7 @@ type scenePlayer struct {
 	split  js.Value // the scene's sound, parted onto the SCENE columns
 	set    map[string]string
 	routes map[string]string
+	words  scenekit.Caption // the scene's caption showing
 	pose   [3]float64
 	// capture is the capture's pins on the rack's two sides before a scene
 	// with a sound of its own took them off, to put back when it stops.
@@ -365,6 +367,7 @@ func (s *scenePlayer) stop() {
 		mixRelease()
 	}
 	s.hush()
+	s.captionFollow(nil)
 	s.keys.close()
 	s.cond, s.queue, s.made, s.paused, s.keys, s.fx = nil, nil, 0, false, nil, nil
 	s.trans, s.playlist = scene.TransitionTracker{}, nil
@@ -480,6 +483,7 @@ func (s *scenePlayer) drawTransition() {
 // control the scene has changed since it last said.
 func (s *scenePlayer) show(out scenekit.Out) {
 	s.fx = out.FX
+	s.captionFollow(out.Caption)
 	i := scene.ShownLayer(out.Layers)
 	if i < 0 {
 		return
@@ -552,6 +556,25 @@ func sceneRouteSpec(spec string) string {
 		}
 	}
 	return spec
+}
+
+// captionFollow shows the scene's caption c, and takes the last one away.
+func (s *scenePlayer) captionFollow(c *scenekit.Caption) {
+	shown, fade, err := scene.CaptionOf(c)
+	if err != nil {
+		s.say(err.Error())
+	}
+	words := scenekit.Caption{Text: shown.Text, Position: shown.Position, Size: shown.Size}
+	if fade >= 1 {
+		words = scenekit.Caption{}
+	}
+	if words != s.words {
+		s.words = words
+		captionShow(racklink.Caption{Text: words.Text, Position: words.Position, Size: words.Size})
+	}
+	if words.Text != "" {
+		captionBand().Get("style").Set("opacity", strconv.FormatFloat(1-fade, 'f', 2, 64))
+	}
 }
 
 // showBar puts up the scene's bar: its title, a knob for each of its

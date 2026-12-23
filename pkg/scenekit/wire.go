@@ -195,7 +195,33 @@ type Out struct {
 	// plays, each starting in this frame. A host from before them plays
 	// none.
 	Keys []KeyNote `json:"keys,omitempty"`
+	// Caption is written over the finished frame. Nil is none. The
+	// standalone player and a host from before it write none.
+	Caption *Caption `json:"caption,omitempty"`
 }
+
+// Caption is words over the picture, in plain letters on a dark band.
+type Caption struct {
+	// Text is up to CaptionMost characters, wrapped where it is too wide.
+	Text string `json:"text"`
+	// Position is CaptionBottom, CaptionTop or CaptionMiddle, the bottom
+	// when empty.
+	Position string `json:"position,omitempty"`
+	// Size is the height of the letters as a multiple of the usual, 1 when 0.
+	Size float64 `json:"size,omitempty"`
+	// Fade is how far it is faded out: 0 shows it fully, 1 hides it.
+	Fade float64 `json:"fade,omitempty"`
+}
+
+// The places a Caption may name.
+const (
+	CaptionBottom = "bottom"
+	CaptionTop    = "top"
+	CaptionMiddle = "middle"
+)
+
+// CaptionMost is how many characters a Caption may have.
+const CaptionMost = 280
 
 // KeyNote is one note on a rack's Keys, as a key pressed and let go.
 type KeyNote struct {

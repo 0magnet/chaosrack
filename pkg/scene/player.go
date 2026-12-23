@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
@@ -32,6 +33,8 @@ type Player struct {
 	held   []byte // the picture a transition gives up
 	canvas TransitionCanvas
 	images *MaskImages
+	// captions writes the scene's captions.
+	captions rackhost.CaptionPainter
 }
 
 // layer is one layer's rack and what it was last told, so a control is only
@@ -170,8 +173,24 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		p.canvas.Blend(px, p.held, w, h, step)
 	}
 	p.shown = append(p.shown[:0], px...)
+	if err := p.captionPaint(px, out.Caption); err != nil {
+		return nil, nil, nil, fmt.Errorf("scene %s: caption: %w", p.Source(), err)
+	}
 	p.frame++
 	return px, sl, sr, nil
+}
+
+// captionPaint writes c on the finished frame px, after the transition has kept its
+// copy, so that a held picture holds no words.
+func (p *Player) captionPaint(px []byte, c *scenekit.Caption) error {
+	shown, fade, err := CaptionOf(c)
+	if err != nil {
+		return err
+	}
+	// The painter fades a caption over the second after its time is up.
+	shown.Seconds = 1
+	p.captions.Paint(&rackpic.Image{W: p.opt.Width, H: p.opt.Height, Px: px}, shown, 1+fade)
+	return nil
 }
 
 // layerNotes are the notes of keys that layer i's rack plays.

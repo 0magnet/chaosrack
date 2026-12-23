@@ -60,9 +60,11 @@ Sixteen examples are in `scenes/`, among them these.
   preset, two octaves at 4, 8, 16 and 32 keys a second and a chromatic
   flurry at 48, while Takens draws the rack's own sound. It is 99 seconds
   and not a loop, so give it `--duration 99`.
-- `rounds` plays a slow waltz on the Looper, one layer at a time, and the
-  Grid draws each layer from its own sound in its own color. It is 68
-  seconds and not a loop.
+- `rounds` builds a slow waltz on the Looper, one part at a time, in pure
+  tuning. Each part is a Sound Tube drawn from its own sound in its own
+  color, large as it comes in and then beside the others, and at the end the
+  four wind through each other. Captions say what is happening. It is not a
+  loop, so give it `--duration 72`.
 
 ## Writing one
 
@@ -298,6 +300,14 @@ chaosrack render --scene loop.wasm --set takens-tau=72 --set gradient-colors=4 -
 
 The page and the standalone player do not play `Out.Keys` yet, and do
 not take `ListenSpeakers`. Render the scene to hear them.
+
+## Captions
+
+`Out.Caption` writes a few words over the finished frame, in plain letters
+on a dark band. `Position` is bottom, top or middle, `Size` a multiple of
+the usual height, and `Fade` runs from 0, shown, to 1, hidden, so a scene
+brings its words in and out itself. render and the page draw it, and the
+standalone player does not.
 
 ## Effects
 
