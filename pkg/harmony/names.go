@@ -13,6 +13,9 @@ const (
 
 var noteNames = [Classes]string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
 
+// NoteName is the name of note c of the octave, C first.
+func NoteName(c int) string { return noteNames[c] }
+
 var letters = map[byte][7]uint8{
 	'A': {0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001},
 	'B': {0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110},

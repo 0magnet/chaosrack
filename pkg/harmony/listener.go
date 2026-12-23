@@ -24,16 +24,23 @@ const (
 	chordHold = 0.12  // seconds a set of notes stands before it is a chord
 )
 
+// KeyCount is how many keys a Listener tells apart.
+const KeyCount = acoustics.NoteOctaves * Classes
+
 // Listener follows the notes of a signal, less those that are only another
 // note's overtones.
 type Listener struct {
 	analyzer *acoustics.NoteAnalyzer
 	levels   []float64
 	peaks    []int
-	silent   float64 // seconds since a sample came
+	keys     [KeyCount]float64 // what is heard of each key now
+	silent   float64           // seconds since a sample came
 
 	// Level is how much each note of the octave sounds, C first, 0 to 1.
 	Level [Classes]float64
+	// Keys is the same with the octaves told apart, from the key
+	// acoustics.NoteLow up.
+	Keys [KeyCount]float64
 	// Lowest is the lowest note sounding, by its place in the octave, or -1.
 	Lowest int
 
@@ -67,6 +74,7 @@ func (l *Listener) Advance(dt float64) bool {
 	if dt <= 0 {
 		return false
 	}
+	l.keys = [KeyCount]float64{}
 	var target [Classes]float64
 	var doubt [Classes]bool
 	lowest := -1
@@ -79,6 +87,19 @@ func (l *Listener) Advance(dt float64) bool {
 	}
 	rise, fall := 1-math.Exp(-dt/riseTime), 1-math.Exp(-dt/fallTime)
 	sounding := false
+	for k, to := range l.keys {
+		if c := k % Classes; target[c] == 0 || l.proven[c]+dt < proofTime || doubt[c] && l.proven[c]+dt < doubtTime {
+			to = 0
+		}
+		ease := fall
+		if to > l.Keys[k] {
+			ease = rise
+		}
+		l.Keys[k] += (to - l.Keys[k]) * ease
+		if l.Keys[k] < 1e-3 {
+			l.Keys[k] = 0
+		}
+	}
 	for c, to := range target {
 		if to == 0 {
 			l.proven[c] = 0
@@ -143,7 +164,11 @@ func (l *Listener) notes() (out [Classes]float64, doubt [Classes]bool, lowest in
 		c := int(math.Round(float64(i)/acoustics.NoteSteps)) % Classes
 		share := min(max((l.levels[i]-loudest)/noteSpan+1, 0), 1)
 		// Half way down in dB is still a note played.
-		if v := there * min(share*2, 1); v > out[c] {
+		v := there * min(share*2, 1)
+		if k := int(math.Round(float64(i) / acoustics.NoteSteps)); k < KeyCount {
+			l.keys[k] = max(l.keys[k], v)
+		}
+		if v > out[c] {
 			doubt[c] = louder && (doubt[c] || out[c] == 0)
 			out[c] = v
 		}

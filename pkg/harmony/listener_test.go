@@ -2,7 +2,10 @@ package harmony
 
 import (
 	"math"
+	"slices"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/acoustics"
 )
 
 // piano is n samples from sample from of keys sounding with six overtones.
@@ -76,5 +79,18 @@ func TestSilenceHasNoNotes(t *testing.T) {
 	l.Hear(make([]float32, 48000), 48000)
 	if l.Advance(1) || l.Level != ([Classes]float64{}) || l.Lowest != -1 {
 		t.Errorf("silence is heard as %v", l.Level)
+	}
+}
+
+// The keys are told apart by octave, and none is lit that is not played.
+func TestKeysAreToldApart(t *testing.T) {
+	for _, keys := range [][]int{{60}, {72}, {60, 64, 67}, {48, 64, 71}} {
+		l := NewListener()
+		listen(l, 0.6, 0.2, keys...)
+		for k, level := range l.Keys {
+			if played := slices.Contains(keys, k+acoustics.NoteLow); played != (level > 0.5) {
+				t.Errorf("%v: key %d is at %.2f", keys, k+acoustics.NoteLow, level)
+			}
+		}
 	}
 }
