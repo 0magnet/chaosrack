@@ -20,7 +20,7 @@ to the analog computers at [glensstuff.com](https://glensstuff.com).
 the second drop of NumberNin6's "Four", a model a bar, audio-modulated and
 drawn by `chaosrack render` ([script](docs/video/four.sh)).
 
-- **103 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
+- **106 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
   maps (Hénon, Ikeda, Clifford, de Jong, Gumowski–Mira, Tinkerbell, Hopalong, Chirikov),
   parametric figures, an integer-sequence turtle with rigid-body physics,
   geometry and STL solids, terminals and a desktop drawn into the scene, delay

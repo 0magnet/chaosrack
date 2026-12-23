@@ -419,13 +419,16 @@ func (b *Bands) Surface() *rasterview.Surface {
 		}
 		places := make([]Point, len(band.Places))
 		var middle Point
+		nearest := math.Inf(-1)
 		for k, p := range band.Places {
 			places[k] = b.shown(p)
 			middle = add(middle, scale(places[k], 1/float64(len(places))))
+			nearest = max(nearest, places[k][2])
 		}
 		round := beadR * (2.1 + 0.62*float64(len(bands)-1-rank)*min(1, 5/float64(len(bands))))
 		b.band(places, round, band.hue, band.size, float64(rank)/float64(len(bands)))
 		if b.Names && len(places) > 1 && len(bands) > 1 {
+			middle[2] = nearest
 			marks = append(marks, mark{strconv.FormatFloat(band.Cost, 'f', 2, 64), middle, band.hue})
 		}
 	}
@@ -490,33 +493,31 @@ func (b *Bands) write(texts func(put func(text string, at Point, high, hue float
 			b.labels = append(b.labels, 0)
 		}
 		wide := beadmesh.LetteringWidth(text, high)
-		const ways = 13
-		y := at[1]
-		for try := -1; try < ways; try++ {
-			way := try
-			if try < 0 {
-				way = b.labels[n]
-			}
-			y = at[1] + float64((way+1)/2)*float64(1-2*(way%2))*high*1.1
-			free := true
+		const ways = 7
+		height := func(way int) float64 { return at[1] + float64((way+1)/2)*float64(1-2*(way%2))*high*1.1 }
+		free := func(y float64) bool {
 			for _, s := range spots {
-				free = free && (math.Abs(s[0]-at[0]) > wide*1.15 || math.Abs(s[1]-y) > high*1.6)
+				if math.Abs(s[0]-at[0]) < wide*1.15 && math.Abs(s[1]-y) < high*1.6 {
+					return false
+				}
 			}
 			for _, p := range beads {
-				free = free && (math.Abs(p[0]-at[0]) > wide/2+high*1.25 || math.Abs(p[1]-y) > high*1.4)
+				if math.Abs(p[0]-at[0]) < wide/2+high*1.25 && math.Abs(p[1]-y) < high*1.4 {
+					return false
+				}
 			}
-			if free {
-				b.labels[n] = way
-				break
-			}
+			return true
 		}
+		// With no way clear it stays in the middle of its band.
+		for way := 0; way <= ways && !free(height(b.labels[n])); way++ {
+			b.labels[n] = way % ways
+		}
+		y := height(b.labels[n])
 		spots = append(spots, [2]float64{at[0], y})
-		front := Extent * 0.35 * (1 + 2*b.depth)
-		// Nearer the viewer it would land farther out.
-		k := 1 - front*0.02
-		x, h, w := at[0]*k, high*0.8, wide/2+high*0.35
-		b.mesh.Sheet([]Point{{x - w, y*k - h, front}, {x + w, y*k - h, front}, {x + w, y*k + h, front}, {x - w, y*k + h, front}}, hue, 0.12)
-		b.mesh.Lettering(text, Point{x, y * k, front + Extent*0.02}, high, hue, 0.93)
+		front := at[2] + Extent*0.1
+		x, h, w := at[0], high*0.8, wide/2+high*0.35
+		b.mesh.Sheet([]Point{{x - w, y - h, front}, {x + w, y - h, front}, {x + w, y + h, front}, {x - w, y + h, front}}, hue, 0.12)
+		b.mesh.Lettering(text, Point{x, y, front + Extent*0.02}, high, hue, 0.93)
 	})
 }
 

@@ -125,15 +125,7 @@ func wireModelInput() {
 		if shd.pointerDrag(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("buttons").Float() != 0) {
 			return nil
 		}
-		if beadHand.mouseMoved(e) {
-			return nil
-		}
-		if grab.grabState.held {
-			if e.Get("buttons").Float() == 0 {
-				grab.grabEnd()
-				return nil
-			}
-			grab.grabMove(e.Get("clientX").Float(), e.Get("clientY").Float())
+		if figureHeldMoved(e, e.Get("buttons").Float() != 0) {
 			return nil
 		}
 		if !dragging {
@@ -231,17 +223,8 @@ func wireModelInput() {
 			pinchDist = d
 			return nil
 		}
-		if beadHand.touchMoved(e) {
-			return nil
-		}
-		if grab.grabState.held {
-			if touches.Get("length").Int() == 0 {
-				grab.grabEnd()
-				return nil
-			}
+		if figureHeldMoved(touches.Index(0), touches.Get("length").Int() > 0) {
 			e.Call("preventDefault")
-			t := touches.Index(0)
-			grab.grabMove(t.Get("clientX").Float(), t.Get("clientY").Float())
 			return nil
 		}
 		if shd.pointerDragTouch(touches) {
@@ -534,4 +517,24 @@ func pressTakesText(t js.Value) bool {
 		return false
 	}
 	return t.Get("isContentEditable").Truthy()
+}
+
+// figureHeldMoved brings what a press took of the figure, a dot or the Turtle,
+// to pointer, or lets go of it if nothing is pressed any more. It reports
+// whether there was anything in hand.
+func figureHeldMoved(pointer js.Value, pressed bool) bool {
+	if !beadHand.held && !grab.grabState.held {
+		return false
+	}
+	switch {
+	case !pressed && beadHand.held:
+		beadHand.letGo()
+	case !pressed:
+		grab.grabEnd()
+	case beadHand.held:
+		beadHand.move(pointer.Get("clientX").Float(), pointer.Get("clientY").Float())
+	default:
+		grab.grabMove(pointer.Get("clientX").Float(), pointer.Get("clientY").Float())
+	}
+	return true
 }
