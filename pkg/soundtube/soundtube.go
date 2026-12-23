@@ -116,8 +116,19 @@ func (a vec) unit() (vec, bool) {
 // lamp is where the light is, up and to the left in front.
 var lamp = vec{-0.43, 0.58, 0.69}
 
-// sweep makes the tube of the path's first n points. Its texture runs along
-// it, and up with the light.
+// tintWay is the way the colors go through the figure. No sound's ring lies
+// square to it: its first two axes are a quarter turn of a tone apart.
+var tintWay, _ = vec{1, 0.6, 0.35}.unit()
+
+// tint is where along the gradient the place p is, 0 to 1. The colors belong
+// to the place and not to the path, so that turns that run into one another,
+// at whatever point of the sound, meet in one color.
+func tint(p vec) float64 {
+	return 0.5 + 0.5*math.Sin(math.Pi/2*min(max(p.dot(tintWay)/quad.Size, -1), 1))
+}
+
+// sweep makes the tube of the path's first n points. Its texture runs across
+// the figure (tint), and up with the light.
 func (t *Tube) sweep(n int) {
 	t.verts, t.faces = t.verts[:0], t.faces[:0]
 	if n < 2 {
@@ -159,7 +170,7 @@ func (t *Tube) sweep(n int) {
 			out := vec{}.plus(side, c).plus(up, s)
 			q := p.plus(out, r)
 			lit := 0.3 + 0.7*math.Pow(0.5+0.5*out.dot(lamp), 1.3)
-			t.verts = append(t.verts, float32(q[0]), float32(q[1]), float32(q[2]), float32(u), float32(lit))
+			t.verts = append(t.verts, float32(q[0]), float32(q[1]), float32(q[2]), float32(tint(q)), float32(lit))
 			if i > 0 && k > 0 {
 				b := uint16(len(t.verts)/5 - 1) //nolint:gosec // points*(sides+1) fits
 				a := b - (sides + 1)

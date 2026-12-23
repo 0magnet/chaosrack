@@ -95,3 +95,33 @@ func BenchmarkTube(b *testing.B) {
 		tube.Next(1.0 / 60)
 	}
 }
+
+// Turns that run into one another are one surface, and have one color there.
+func TestTubeOneColorWhereItMeets(t *testing.T) {
+	for name, keys := range map[string][]int{"note": {45}, "chord": {45, 52, 57, 61}} {
+		tube := New()
+		v := hear(tube, 0.5, 0.2, false, keys...)
+		ring := 5 * (sides + 1)
+		met := 0
+		least, most := 1.0, 0.0
+		for i := 0; i < len(v); i += 15 {
+			least, most = min(least, float64(v[i+3])), max(most, float64(v[i+3]))
+			for j := i + 40*ring; j < len(v); j += 15 {
+				far := math.Hypot(math.Hypot(float64(v[i]-v[j]), float64(v[i+1]-v[j+1])), float64(v[i+2]-v[j+2]))
+				if far > 0.2 {
+					continue
+				}
+				met++
+				if d := math.Abs(float64(v[i+3] - v[j+3])); d > 0.03 {
+					t.Fatalf("%s: two turns %.2f apart are %.2f of the colors apart", name, far, d)
+				}
+			}
+		}
+		if met == 0 {
+			t.Errorf("%s: no turns meet, so nothing was tried", name)
+		}
+		if most-least < 0.5 {
+			t.Errorf("%s: only %.2f of the colors are used", name, most-least)
+		}
+	}
+}

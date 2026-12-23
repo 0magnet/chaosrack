@@ -119,8 +119,8 @@ var modelQuad = Model{
 	},
 }
 
-// soundtube is the quad's path as a solid tube (pkg/soundtube), colored along
-// it by the panel's map.
+// soundtube is the quad's path as a solid tube (pkg/soundtube), colored across
+// the figure by the panel's map.
 var modelSoundTube = Model{
 	Key: "soundtube", Label: "Sound Tube", Class: ClassParametric, Sound: true, Window: true, Colors: modelColors(3, 4), Native: NativeMoving,
 	Knobs: []ModelKnob{
