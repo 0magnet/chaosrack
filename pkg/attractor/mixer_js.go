@@ -24,6 +24,7 @@ package attractor
 // (audiosrc.NewTap), the way a send comes back on a return.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -98,9 +99,6 @@ func mixModRow(row int) bool { return row >= mixModA }
 
 // mixAllowed reports whether source s can be pinned to row.
 func mixAllowed(row, s int) bool { return mixRackRow(row) || !mixSources[s].noSpk }
-
-// mixPinMax is the most a pin's gain can be either way.
-const mixPinMax = 1
 
 // mixDefaults is the Mixer as the rack starts: the capture on the rack's
 // two sides, which is what a rack listening to the system always read, and
@@ -241,11 +239,6 @@ func mixShowGenOut(g int) {
 
 // ── the link ─────────────────────────────────────────────────────────────
 
-// mixLinkKey is the Mixer's key in a link: every pin that differs from the
-// rack as it starts, as row.source, with :gain when the gain is not 1 —
-// rr.g2:-0.5 — and a pin taken away as gain 0.
-const mixLinkKey = "mx"
-
 // mixLinkValue is the Mixer as a link carries it, "" when it is as it
 // starts.
 func mixLinkValue() string {
@@ -270,31 +263,11 @@ func mixLinkValue() string {
 // and the pins the link changes.
 func applyMixLink(v string) {
 	mixer.pin = mixDefaults()
-	for p := range strings.SplitSeq(v, ",") {
-		rs, gs, hasGain := strings.Cut(p, ":")
-		rk, sk, ok := strings.Cut(rs, ".")
-		if !ok {
-			continue
+	for _, p := range MixLinkPins(v) {
+		row, s := slices.Index(mixRowKeys[:], p.Row), mixSrcIndex(p.Source)
+		if row >= 0 && s >= 0 && mixAllowed(row, s) {
+			mixer.pin[row][s] = p.Gain
 		}
-		row := -1
-		for r, k := range mixRowKeys {
-			if k == rk {
-				row = r
-			}
-		}
-		s := mixSrcIndex(sk)
-		if row < 0 || s < 0 || !mixAllowed(row, s) {
-			continue
-		}
-		g := float32(1)
-		if hasGain {
-			f, err := strconv.ParseFloat(gs, 32)
-			if err != nil {
-				continue
-			}
-			g = float32(max(-mixPinMax, min(mixPinMax, f)))
-		}
-		mixer.pin[row][s] = g
 	}
 	mixApply()
 	mixShowSelected()

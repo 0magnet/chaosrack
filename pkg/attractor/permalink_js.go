@@ -196,7 +196,7 @@ func (pe *permalinkState) serializeState() string {
 
 	// The Mixer's pins, those that differ from the rack as it starts.
 	if v := mixLinkValue(); v != "" {
-		b.WriteString("&" + mixLinkKey + "=" + v)
+		b.WriteString("&" + LinkMixer + "=" + v)
 	}
 
 	// Model Out's two knobs: bank positions built at run time, so not in
@@ -540,7 +540,7 @@ func applyControl(key, val string) {
 	if key == "gs" || key == "gc" {
 		colorFollow.Choose()
 	}
-	if key == mixLinkKey {
+	if key == LinkMixer {
 		applyMixLink(val)
 		return
 	}

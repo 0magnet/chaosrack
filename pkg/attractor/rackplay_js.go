@@ -124,7 +124,7 @@ func linkResetOf(before map[string]string, mixBefore string, carried map[string]
 		reset = append(reset, id)
 	}
 	slices.Sort(reset)
-	if mixLinkValue() != mixBefore && !carried[mixLinkKey] {
+	if mixLinkValue() != mixBefore && !carried[LinkMixer] {
 		reset = append(reset, "the Mixer's pins")
 	}
 	return reset
@@ -133,7 +133,7 @@ func linkResetOf(before map[string]string, mixBefore string, carried map[string]
 // linkKeyTaken reports whether applyStateFrom does something with a key.
 func linkKeyTaken(key string) bool {
 	switch key {
-	case "rot", "drag", "pl", "station", "bk", "eq", "ar", "fr", "sk", mixLinkKey, LinkOpening:
+	case "rot", "drag", "pl", "station", "bk", "eq", "ar", "fr", "sk", LinkMixer, LinkOpening:
 		return true
 	case "q", "am":
 		return false // read and ignored, from links of before

@@ -223,9 +223,11 @@ const (
 	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64
 )
 
-// LinkControls are the controls a link carries by the table above, by key.
+// LinkControls are the controls a link carries by the table above, by key,
+// and Model Out's two (modelOutKeys).
 func LinkControls() map[string]string {
 	out := make(map[string]string, len(permaCtls))
+	out["ov"], out["ol"] = "mo-spd", "mo-lvl"
 	for _, c := range permaCtls {
 		out[c.key] = c.id
 	}

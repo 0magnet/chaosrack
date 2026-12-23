@@ -246,3 +246,31 @@ func TestLinkLoadLoadsTheTune(t *testing.T) {
 		t.Errorf("a broken file: skipped %q: %v", skipped, err)
 	}
 }
+
+// A link carries the Mixer's pins and the routes of view knobs and of
+// constants not named after their model, and the next link lets them go.
+func TestLinkLoadSetsPinsAndRoutes(t *testing.T) {
+	r := newRack(t)
+	_, skipped, _, err := r.LinkLoad("burkeshaw&m.burke-s=mono~1,1,1,1,1,1,1,1~0.5&vm.spinx=mono~1,1,1,1,1,1,1,1~0.25&mx=sl.g1:0.5,rl.cl:0&ov=12&ol=30", false)
+	if err != nil || len(skipped) > 0 {
+		t.Fatalf("skipped %q: %v", skipped, err)
+	}
+	if a, b := r.mod.routes["burke-s"].level, r.mod.routes["view-spinx"].level; a != 0.5 || b != 0.25 {
+		t.Errorf("the routes' depths are %v and %v", a, b)
+	}
+	if a, b := r.value("mo-spd"), r.value("mo-lvl"); a != "12" || b != "30" {
+		t.Errorf("Model Out is at %s and %s", a, b)
+	}
+	if a, b := r.value("mix-sl-g1"), r.value("mix-rl-cl"); a != "0.5" || b != "0" {
+		t.Errorf("the pins are at %s and %s", a, b)
+	}
+	if _, _, _, err := r.LinkLoad("lorenz", false); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(r.mod.routes); n > 0 {
+		t.Errorf("%d routes left by the last link", n)
+	}
+	if a, b := r.value("mix-sl-g1"), r.value("mix-rl-cl"); a != "0" || b != "1" {
+		t.Errorf("the last link's pins stay at %s and %s", a, b)
+	}
+}

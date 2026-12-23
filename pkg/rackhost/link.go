@@ -22,8 +22,9 @@ import (
 // model is chosen, and each key=value is set on the control whose
 // permalink key it is (p.KEY on the model's own KEY, rot on the pose, which
 // is held still unless the link has ar=1).
-// An m. key routes the model's control on the Mod matrix. What the native
-// rack cannot take, such as the Mixer's pins, is skipped and said. With merge
+// An m. key routes the model's control on the Mod matrix, a vm. key a view
+// row's, and mx is the Mixer's pins. What the native rack cannot take, such as
+// a page's camera, is skipped and said. With merge
 // the rest stay as they are. reset is the controls put back to their
 // defaults that the link does not then set.
 func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
@@ -49,6 +50,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		r.outline.Forget()
 		r.analyzers.colors.Forget()
 		r.analyzers.lastFlow = "lorenz"
+		clear(r.mod.routes)
 		r.sound.mu.Lock()
 		r.sound.wob.SetBypass(false)
 		r.sound.mu.Unlock()
@@ -102,10 +104,11 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
-		case strings.HasPrefix(k, "m."):
-			r.mu.Lock()
-			row := r.model() + "-" + strings.TrimPrefix(k, "m.")
-			r.mu.Unlock()
+		case k == attractor.LinkMixer:
+			r.linkMixerSet(v)
+			applied = append(applied, p)
+		case strings.HasPrefix(k, "m."), strings.HasPrefix(k, "vm."):
+			row := r.linkRouteRow(k)
 			if rerr := r.Route(row, v); rerr != nil {
 				skipped = append(skipped, p+" ("+rerr.Error()+")")
 				continue
@@ -174,6 +177,29 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	return applied, skipped, reset, nil
 }
 
+// linkMixerSet puts pins the link's Mixer value names on the Mixer. The rest
+// are where the load has put them.
+func (r *Rack) linkMixerSet(v string) {
+	for _, p := range attractor.MixLinkPins(v) {
+		_ = r.linkSet("mix-"+p.Row+"-"+p.Source, strconv.FormatFloat(float64(p.Gain), 'g', 3, 32)) //nolint:errcheck // a pin the Mixer has not is no pin
+	}
+}
+
+// linkRouteRow is the Mod matrix's row that link key k routes: a view row for
+// vm., and for m. the model's control, by its name after the model's or whole.
+func (r *Rack) linkRouteRow(k string) string {
+	if name, view := strings.CutPrefix(k, "vm."); view {
+		return "view-" + name
+	}
+	name := strings.TrimPrefix(k, "m.")
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.modRow(name) >= 0 {
+		return name
+	}
+	return r.model() + "-" + name
+}
+
 // linkKeys is the controls a link can carry, by their permalink key, and
 // the value each of them starts at where it is not there now.
 func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
@@ -200,6 +226,11 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 		}
 	}
 	for _, c := range r.ctls {
+		if strings.HasPrefix(c.ID, "mix-") {
+			if d, ok := r.calib[c.ID]; ok && d != c.Value {
+				defaults[c.ID] = d
+			}
+		}
 		if c.PermaKey == "" {
 			continue
 		}
