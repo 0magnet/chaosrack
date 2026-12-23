@@ -4,6 +4,7 @@ package rackhost
 
 import (
 	"cmp"
+	"encoding/base64"
 	"fmt"
 	"os"
 	"slices"
@@ -12,7 +13,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/looper"
+
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -353,9 +357,28 @@ var trialRules = []trialRule{
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
 	{"lattice-", trial{model: "lattice", sets: []string{"lattice-src", "solid:cube"}, size: 30}},
 
+	// The Looper, with a loop in it.
+	{"loop-rec", trial{mute: true, sets: loopLoaded(4), size: 20}},
+	{"loop-snap", trial{mute: true, keys: true, sets: append(loopLoaded(1), "loop-rec", "1"), then: []string{"loop-rec", "1"}, size: 40}},
+	{"loop-snd", trial{mute: true, sets: append(loopLoaded(4), "syn-preset", "organ", "loop-rec", "1"), size: 20}},
+	{"loop-", trial{mute: true, sets: append(loopLoaded(4), "loop-rec", "1"), size: 20}},
+
 	{"mp-loop", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 32}},
 	{"mp-play", trial{file: true, mute: true, size: 16}},
 	{"mp-", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 16}},
+}
+
+// loopLoaded sets the Looper to a loop of a second with this many layers, a
+// note in each.
+func loopLoaded(layers int) []string {
+	l := looper.Loop{Voice: func() string { return "keys-lvl=80" }}
+	for i := range layers {
+		at := float64(i)
+		l.Press(at)
+		l.Pass(48+5*i, 100, at+0.13, 0.4)
+		l.Press(at + 1)
+	}
+	return []string{attractor.LinkLoop, base64.RawURLEncoding.EncodeToString(l.Encode())}
 }
 
 // mixerSources are the columns of the Mixer sounding: every generator, the
@@ -423,6 +446,8 @@ func pinTrial(id string) trial {
 		tr.hits = true
 	case "tm":
 		tr.pads = true
+	case "l1", "l2", "l3", "l4":
+		tr.size, tr.sets = 20, append(tr.sets, append(loopLoaded(4), "loop-rec", "1")...)
 	case "fx":
 		tr.model, tr.size, knob = "pong", 100, "view-spinz"
 		tr.sets = append(tr.sets, "pong-pad-l", "0.5", "pong-speed", "3")
