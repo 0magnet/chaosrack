@@ -1,6 +1,8 @@
 package rackhost
 
 import (
+	"slices"
+
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
@@ -43,6 +45,17 @@ func (r *Rack) soundFigureCell(key string, over map[string]float64) attractor.Fi
 		fig.Set(id, float32(v))
 	}
 	f := fig.FigureNext(0)
+	if f.Surface != nil {
+		// The model draws every cell on the one surface; this cell keeps its own.
+		s := *f.Surface
+		s.Verts, s.Faces = slices.Clone(s.Verts), slices.Clone(s.Faces)
+		if s.Pic != nil {
+			pic := *s.Pic
+			pic.Pix = slices.Clone(pic.Pix)
+			s.Pic = &pic
+		}
+		f.Surface = &s
+	}
 	r.cellOver = nil
 	for id := range over {
 		fig.Set(id, float32(r.number(id)))

@@ -157,3 +157,22 @@ func TestARunningFigureStaysInsideItsCell(t *testing.T) {
 		}
 	}
 }
+
+// A sound model's surface swept is each cell's own, not the last cell's in
+// all of them.
+func TestASweptSurfaceIsEachCellsOwn(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "auto-rotate", "0", r.selector, "harmony", "view-n", "2", "grid-lbl", "0")
+	sweepTo(t, r, "harmony-fat")
+	m, err := r.Scene(641, 401, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := cells(t, m, 4)
+	if len(cs[0]) != len(cs[3]) {
+		t.Fatal("the cells are of different sizes, which this cannot compare")
+	}
+	if !drawn(cs[0]) || string(cs[0]) == string(cs[3]) {
+		t.Error("the thinnest torus is drawn as the fattest")
+	}
+}
