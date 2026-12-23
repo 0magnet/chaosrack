@@ -949,7 +949,7 @@ The Poincaré Section model (Maps) shows the same section as a separate display,
 <!-- key: scope-grat-cell -->
 Graticule — the scale behind a scope trace: 8 × 10 divisions, heavier center axes, minor ticks at fifths of a division, and the 0/10/90/100 % rise-time markers.
 On by default.
-Drawn only for the scope models, and for any model while a phosphor is chosen on Style.
+Drawn only on Lissajous and Graphic Artist, and on any other model while a phosphor is chosen on Style.
 
 ### Grid SWEEP positions
 
