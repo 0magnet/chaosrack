@@ -120,15 +120,10 @@ jobs:
       # (254 → 3.7 MB allocated a minute, 8 → 3 collections, 79 → 23 MB of
       # wasm memory). interp no longer prints IR for errors it discards, and
       # Binaryen is 133.
-      #
-      # The fork's last named release for now, which has all of these: since
-      # tinygo a296b10b a Timespec's Nsec is an int32 on js, and u-root's
-      # pkg/ls/fileinfo_tinygo.go does not compile. Back to the toolchain
-      # release when u-root converts it.
       - name: install TinyGo
         id: tinygo
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/tinygo.tar.gz" https://github.com/0magnet/tinygo/releases/download/v0.46.0-dev-skywire.3/tinygo.linux-amd64.tar.gz
+          curl -sSfL -o "$RUNNER_TEMP/tinygo.tar.gz" https://github.com/0magnet/tinygo/releases/download/toolchain/tinygo.linux-amd64.tar.gz
           tar -xzf "$RUNNER_TEMP/tinygo.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/tinygo/bin" >> "$GITHUB_PATH"
           echo "sha=$(sha256sum "$RUNNER_TEMP/tinygo.tar.gz" | cut -c1-16)-$(go env GOVERSION)" >> "$GITHUB_OUTPUT"

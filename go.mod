@@ -17,7 +17,7 @@ require (
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261223123839-fc860ff6fe89
-	github.com/0magnet/websh v0.0.1-0.20261223123110-64c73cbb312a
+	github.com/0magnet/websh v0.0.1-0.20261223201019-36e238e63723
 	github.com/0magnet/winbox-go v0.0.1-0.20261223123002-b48d9e8e1d80
 	github.com/0magnet/winbox-go/gio v0.0.0-20261223123002-b48d9e8e1d80
 	github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
@@ -54,6 +54,7 @@ require (
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
 	github.com/0magnet/termanim v0.0.1-0.20261223123756-89fbeecfad17 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
+	github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
@@ -116,7 +117,6 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
-	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect

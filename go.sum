@@ -47,8 +47,10 @@ github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a h1:GR7uCgEVkzMDO
 github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a/go.mod h1:LLLY60kEOiiMTmMBkEoR0ITvNAcHF8d5L7dozHuJxUY=
 github.com/0magnet/tuiwasm v0.0.0-20261223123839-fc860ff6fe89 h1:lS8gSg+DbfV1OYvFSGc/0xGKA7E8GX2jOgYaXxZWXeM=
 github.com/0magnet/tuiwasm v0.0.0-20261223123839-fc860ff6fe89/go.mod h1:giYKzCU2Qam8qgmhNjfMEXHZFjutHTw7P4nNivAtckA=
-github.com/0magnet/websh v0.0.1-0.20261223123110-64c73cbb312a h1:bBZHov7uIm0DEam3OMwUe/jenLZnCOy96NdSsj1ImZs=
-github.com/0magnet/websh v0.0.1-0.20261223123110-64c73cbb312a/go.mod h1:9e6iFTjIHPw0H0LcoV/zFyq3C77eXGEDyJYPR4DpPR4=
+github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 h1:HNj6jOTaOPwhdR/m9cLDoylIIhZ9gYXRywaYglV/Nes=
+github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3/go.mod h1:FZYrtihg4FRUt3cOUex0T34tqXu/ZVEVG4Oi8cySh4E=
+github.com/0magnet/websh v0.0.1-0.20261223201019-36e238e63723 h1:cYXBaYyhDQo9ZLEbce4nYHgR5qQetJlgkgzmKz0/48o=
+github.com/0magnet/websh v0.0.1-0.20261223201019-36e238e63723/go.mod h1:Bz1606JgKjdl8JNSX834BIHkxCyZSKmARjpFANs4EH4=
 github.com/0magnet/winbox-go v0.0.1-0.20261223123002-b48d9e8e1d80 h1:OpCUnUAa0r3vEujL1nDxCjEQmIiCd1Mz7DeTOgYNId0=
 github.com/0magnet/winbox-go v0.0.1-0.20261223123002-b48d9e8e1d80/go.mod h1:uS344BNX1O+Q584I39btush42PpbwgKrP2NA/yfUX3A=
 github.com/0magnet/winbox-go/gio v0.0.0-20261223123002-b48d9e8e1d80 h1:LS678PpWQUbWziUHOGG+hR1hyS/JAaZR4WeqNIt4tpM=
@@ -270,8 +272,6 @@ github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZ
 github.com/tetratelabs/wazero v1.12.0/go.mod h1:LvKtzl2RqO4gyF27BiXU+nKAjcV8f38U+kP/q2vgxh0=
 github.com/twitchyliquid64/golang-asm v0.15.1 h1:SU5vSMR7hnwNxj24w34ZyCi/FmDZTkS4MhqMhdFk5YI=
 github.com/twitchyliquid64/golang-asm v0.15.1/go.mod h1:a1lVb/DtPvCB8fslRZhAngC2+aY1QWCk3Cedj/Gdt08=
-github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 h1:QVthpUr7AOQHNs0ZARsfGWKQhfFM9SW7OrL/WXMMtqY=
-github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6/go.mod h1:JLM8JJfgXmzbVc27gK45EEm2cz46CZwJXDsbX9OzTVw=
 github.com/ugorji/go/codec v1.3.2 h1:zkEASHHyEClGeURfgNT9PJZVfAbs9oEX9QXggwWNJbc=
 github.com/ugorji/go/codec v1.3.2/go.mod h1:pRBVtBSKl77K30Bv8R2P+cLSGaTtex6fsA2Wjqmfxj4=
 github.com/xo/terminfo v1.3.1 h1:4ZwPCuu4PEFw0PkNp3Hv/x3gqvgLCzYhurszsj101cM=

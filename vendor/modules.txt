@@ -189,7 +189,10 @@ github.com/0magnet/tuiwasm/play
 github.com/0magnet/tuiwasm/xtcell
 github.com/0magnet/tuiwasm/xtcell2
 github.com/0magnet/tuiwasm/xwrite
-# github.com/0magnet/websh v0.0.1-0.20261223123110-64c73cbb312a
+# github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3
+## explicit; go 1.27.0
+github.com/0magnet/u-root/pkg/ls
+# github.com/0magnet/websh v0.0.1-0.20261223201019-36e238e63723
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -692,9 +695,6 @@ github.com/twitchyliquid64/golang-asm/objabi
 github.com/twitchyliquid64/golang-asm/src
 github.com/twitchyliquid64/golang-asm/sys
 github.com/twitchyliquid64/golang-asm/unsafeheader
-# github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6
-## explicit; go 1.27.0
-github.com/u-root/u-root/pkg/ls
 # github.com/ugorji/go/codec v1.3.2
 ## explicit; go 1.21
 github.com/ugorji/go/codec
