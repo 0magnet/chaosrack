@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -58,9 +59,9 @@ func generateMap(mode string) {
 	n := max(sim.steps, 2)
 	r := &mapCloudNow
 	if r.key != mode || r.n != n || r.seededFor != mapOrbits.Seeds() {
-		*r = mapCloud{key: mode, n: n, seededFor: mapOrbits.Seeds()}
+		*r = mapCloud{key: mode, n: n, seededFor: mapOrbits.Seeds(), points: slices.Grow(r.points[:0], n*4)[:n*4]}
 	}
-	vertices := sim.vertBuf[:n*4]
+	vertices := r.points
 	invN := float32(1) / float32(n-1)
 	start := perfNowMS()
 	for added := range n {
@@ -87,7 +88,10 @@ func generateMap(mode string) {
 		r.at = (r.at + 1) % n
 		r.filled = min(r.filled+1, n)
 	}
-	gpu.uploadVerticesOnly(vertices[:r.filled*4], glctx.Types.Points, r.filled)
+	// A copy: the upload moves what it is given to the center, and the points
+	// kept for the next frame must not move again.
+	drawn := sim.vertBuf[:copy(sim.vertBuf, vertices[:r.filled*4])]
+	gpu.uploadVerticesOnly(drawn, glctx.Types.Points, r.filled)
 	// Density just switched off: back to the points' own fit.
 	if density.refit && !centerWarm.on {
 		density.refit = false
@@ -160,7 +164,8 @@ func syncMapExtras(mode string) {
 type mapCloud struct {
 	key       string
 	n         int
-	seededFor int // the Orbits seeding the ring's points came from
+	points    []float32 // the ring: x, y, z and age of n points
+	seededFor int       // the Orbits seeding the ring's points came from
 	at        int
 	filled    int
 	orbit     int
