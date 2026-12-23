@@ -102,6 +102,9 @@ func faceFlatModel(mode string) {
 	if flatNow(mode) {
 		opening.stilled = opening.stilled || view.ctl.autoRotate
 		normalizeOrientation()
+		if p, posed := OpeningPose(mode); posed && !opening.off {
+			setPose([3]float32{wrapTwoPi(float32(p[0])), wrapTwoPi(float32(p[1])), wrapTwoPi(float32(p[2]))})
+		}
 	}
 }
 

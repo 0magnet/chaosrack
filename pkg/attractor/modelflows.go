@@ -52,15 +52,15 @@ var modelFlows = []Model{
 	{Key: "genesiotesi", Label: "Genesio-Tesi", Class: ClassFlow3D, Opens: opens(-10, 300, 0, 2, 8), Equations: builtinEq{[4]string{"y", "z", "-c*x - b*y - a*z + x^2", ""}, map[string]float32{"a": 0.44, "b": 1.1, "c": 1}, false, 0.01}},
 	{Key: "shimizumorioka", Label: "Shimizu-Morioka", Class: ClassFlow3D, Opens: opens(10, 90, 15, 2, 8), Equations: builtinEq{[4]string{"y", "x - lambda*y - x*z", "-alpha*z + x^2", ""}, map[string]float32{"alpha": 0.375, "lambda": 0.81}, false, 0.01}},
 	{Key: "rikitake", Label: "Rikitake Dynamo", Class: ClassFlow3D, Opens: opens(-10, 170, 345, 2, 8), Equations: builtinEq{[4]string{"-mu*x + z*y", "-mu*y + (z - a)*x", "1 - x*y", ""}, map[string]float32{"mu": 2, "a": 5}, false, 0.005}},
-	{Key: "moorespiegel", Label: "Moore-Spiegel", Class: ClassFlow3D, Opens: opens(10, 80, 0, 2, 8), Equations: builtinEq{[4]string{"y", "z", "-z - (T - R + R*x^2)*y - T*x", ""}, map[string]float32{"T": 6, "R": 20}, false, 0.005}},
+	{Key: "moorespiegel", Label: "Moore-Spiegel", Class: ClassFlow3D, Opens: opensHeld(0, 40, 0, 2, 8), Equations: builtinEq{[4]string{"y", "z", "-z - (T - R + R*x^2)*y - T*x", ""}, map[string]float32{"T": 6, "R": 20}, false, 0.005}},
 	{Key: "bouali", Label: "Bouali", Class: ClassFlow3D, Opens: opens(-10, 170, 90, 2, 8), Equations: builtinEq{[4]string{"x*(a - y) + alpha*z", "-y*(b - x^2)", "-x*(c - s*z) - beta*z", ""}, map[string]float32{"a": 4, "b": 1, "c": 1.5, "s": 1, "alpha": 0.3, "beta": 0.05}, false, 0.005}},
 	{Key: "lorenz84", Label: "Lorenz-84", Class: ClassFlow3D, Opens: opens(-10, 290, 90, 2, 8), Equations: builtinEq{[4]string{"-y^2 - z^2 - a*x + a*F", "x*y - b*x*z - y + G", "b*x*y + x*z - z", ""}, map[string]float32{"a": 0.25, "b": 4, "F": 8, "G": 1}, false, 0.005}},
 	{Key: "finance", Label: "Finance", Class: ClassFlow3D, Opens: opens(-10, 140, 0, 2, 8), Equations: builtinEq{[4]string{"z + (y - a)*x", "1 - b*y - x^2", "-x - c*z", ""}, map[string]float32{"a": 0.9, "b": 0.2, "c": 1.2}, false, 0.005}},
-	{Key: "hindmarshrose", Label: "Hindmarsh-Rose", Class: ClassFlow3D, Opens: opens(10, 190, 255, 2, 8), Equations: builtinEq{[4]string{"y - x^3 + 3*x^2 - z + I", "1 - 5*x^2 - y", "r*(s*(x + 1.6) - z)", ""}, map[string]float32{"I": 3.25, "r": 0.006, "s": 4}, false, 0.01}},
+	{Key: "hindmarshrose", Label: "Hindmarsh-Rose", Class: ClassFlow3D, Opens: opensHeld(-10, 0, 270, 2, 8), Equations: builtinEq{[4]string{"y - x^3 + 3*x^2 - z + I", "1 - 5*x^2 - y", "r*(s*(x + 1.6) - z)", ""}, map[string]float32{"I": 3.25, "r": 0.006, "s": 4}, false, 0.01}},
 	{Key: "wei", Label: "Wei (no equilibrium)", Class: ClassFlow3D, Opens: opens(-10, 140, 225, 2, 8), Equations: builtinEq{[4]string{"-y", "x + z", "2*y^2 + x*z - a", ""}, map[string]float32{"a": 0.35}, false, 0.005}},
 	{Key: "sprottjerk", Label: "Sprott Jerk", Class: ClassFlow3D, Opens: opens(-10, 130, 0, 2, 8), Equations: builtinEq{[4]string{"y", "z", "-A*z + y^2 - x", ""}, map[string]float32{"A": 2.017}, false, 0.005}},
 	{Key: "duffing", Label: "Duffing Oscillator", Class: ClassFlow3D, Opens: opens(-10, 320, 0, 2, 8)},
-	{Key: "hyperrossler", Label: "Hyper-Rössler (4D)", Class: ClassFlow4D, Opens: opens(-10, 20, 45, 0, 8), Equations: builtinEq{[4]string{"-y - z", "x + a*y + w", "b + x*z", "-c*z + d*w"}, map[string]float32{"a": 0.25, "b": 3, "c": 0.5, "d": 0.05}, true, 0.001}},
+	{Key: "hyperrossler", Label: "Hyper-Rössler (4D)", Class: ClassFlow4D, Opens: opensHeld(0, 20, 40, 0, 8), Equations: builtinEq{[4]string{"-y - z", "x + a*y + w", "b + x*z", "-c*z + d*w"}, map[string]float32{"a": 0.25, "b": 3, "c": 0.5, "d": 0.05}, true, 0.001}},
 	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D, Opens: opens(-10, 270, 45, 2, 8), Native: NativeMoving, Knobs: []ModelKnob{
 		// Position in the A…S catalog cycle + self-step rate.
 		modelKnob("smorph-sys", "sys", 3, 0, 19, 0.01),
@@ -137,7 +137,7 @@ var modelBifurcation = Model{
 // for dynamics.FlowFor4 (Model Out FLOW, the ring beam, the section overlay itself)
 // as a system to integrate, which it is not.
 var modelPoincare = Model{
-	Key: "poincare", Label: "Poincaré Section", Class: ClassParametric, Opens: opens(0, 0, 0, 0, 8), Native: NativeMoving,
+	Key: "poincare", Label: "Poincaré Section", Class: ClassParametric, Opens: opensHeld(0, 0, 310, 0, 4), Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// All three are short enough to ring a dial as they stand.
 		modelDial("sect-axis", "axis", sectAxisZ, sectAxisNames, nil),
