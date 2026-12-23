@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/racklayout"
 )
@@ -111,6 +112,12 @@ func buildParamUnit(mode string, p paramDef) js.Value { return buildParamUnitAs(
 // was the bank's first pass over every selector it held.
 func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 	dec := led.Decimals(float64(p.Step), fineRatio)
+	// A LOOP is counted, on any model: a flow has no loop two and a half.
+	_, counted := dynamics.SteerParam(p.ID)
+	counted = counted && p.Step == 1
+	if counted {
+		dec = 0
+	}
 	signed := p.Min < 0
 	intDig := led.IntDigits(float64(p.Min), float64(p.Max))
 	stepStr := strconv.FormatFloat(float64(p.Step), 'g', -1, 32)
@@ -277,8 +284,8 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 	// but its parameters are counts in exactly the geometry sense: a modulus, a
 	// multiplier, a term limit and a set of named settings have no fractional
 	// part to trim.
-	fine := led.StepDecimals(p.Step) > 0 ||
-		(modeInfo[mode].Class != ClassGeometry && mode != "turtle")
+	fine := !counted && (led.StepDecimals(p.Step) > 0 ||
+		(modeInfo[mode].Class != ClassGeometry && mode != "turtle"))
 	if sel.Truthy() {
 		ring := paramRingLabels[p.ID]
 		if len(ring) != len(labels) {

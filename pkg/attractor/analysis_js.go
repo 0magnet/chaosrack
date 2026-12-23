@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/analysis"
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // The Analysis module: the largest Lyapunov exponent of whatever is on screen.
@@ -145,6 +146,9 @@ func (l *lyapunovProbe) measure(mode string) analysis.LyapunovResult {
 	var key strings.Builder
 	key.WriteString(mode)
 	for _, p := range attractorParams[mode] {
+		if _, ok := dynamics.SteerParam(p.ID); ok {
+			continue // the exponent is the equations' own, held or not
+		}
 		key.WriteString("|" + strconv.FormatFloat(float64(*p.Value), 'g', -1, 32))
 	}
 	if r, ok := l.cache[key.String()]; ok {

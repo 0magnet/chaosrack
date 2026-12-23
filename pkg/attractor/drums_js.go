@@ -43,7 +43,7 @@ func (d *drumKit) flowTick() {
 	if !d.flow.On() {
 		return
 	}
-	sys, ok := dynamics.FlowFor4(run.selectedMode)
+	sys, ok := dynamics.FlowSteered4(run.selectedMode, nil)
 	if !ok || run.stopped || run.paused {
 		d.flow.Rest()
 		return

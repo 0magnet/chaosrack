@@ -178,6 +178,9 @@ func init() {
 		}
 		for _, p := range dynamics.Params(mode) {
 			rows = append(rows, paramDef{p.ID, p.Label, p.Value, p.Def, p.Min, p.Max, p.Step})
+			if _, ok := dynamics.SteerParam(p.ID); ok {
+				quietParams[p.ID] = true // the run goes on, into being held or let go
+			}
 		}
 		if rows != nil {
 			attractorParams[mode] = rows

@@ -23,10 +23,16 @@ func init() {
 }
 
 // paramDocID is the manual's id for a parameter: its own, but for every
-// flow's INTG position, which share one entry (p.intg).
+// flow's INTG position (p.intg), HOLD (p.hold) and LOOP (p.loop), which share
+// one entry each. A flow that cannot be held says so instead (constanthelp.go).
 func paramDocID(id string) string {
 	if strings.HasSuffix(id, dynamics.IntegratorSuffix) {
 		return "intg"
+	}
+	for _, s := range []string{dynamics.HoldSuffix, dynamics.HoldLoopSuffix} {
+		if mode, ok := dynamics.SteerParam(id); ok && strings.HasSuffix(id, s) && dynamics.HoldRefusal(mode) == "" {
+			return s[1:]
+		}
 	}
 	return id
 }
@@ -62,13 +68,15 @@ func syncIntegratorCells() {
 // isIntegratorParam reports whether id is a flow's INTG position.
 func isIntegratorParam(id string) bool { return strings.HasSuffix(id, dynamics.IntegratorSuffix) }
 
-// withoutIntegrator is ps less a flow's INTG position: what a bifurcation
-// sweeps and a modulation routes to, which a switch between two integrators
-// is not. A Grid's views may still differ by it, and show the two side by
-// side.
-func withoutIntegrator(ps []paramDef) []paramDef {
-	if n := len(ps); n > 0 && isIntegratorParam(ps[n-1].ID) {
-		return ps[:n-1]
+// constantsOnly is ps less a flow's INTG, HOLD and LOOP: what a bifurcation
+// sweeps and a modulation routes to, which a switch between two integrators or
+// a hold on the flow is not. A Grid's views may still differ by them, and show
+// them side by side.
+func constantsOnly(ps []paramDef) []paramDef {
+	for i, p := range ps {
+		if isIntegratorParam(p.ID) {
+			return ps[:i]
+		}
 	}
 	return ps
 }

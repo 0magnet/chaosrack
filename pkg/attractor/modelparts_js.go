@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // ── A model's own parts, in the Visual head and bank ────────────────────
@@ -275,7 +276,8 @@ func syncModelParts(mode string) {
 		// "*" is a readout of whatever model is RUNNING (the Lyapunov
 		// exponent): not while the panel is on the backdrop.
 		who := r.Call("getAttribute", "data-for").String()
-		on := who == mode || (who == "*" && !back.editing)
+		// "hold" is a readout of every flow with a HOLD (holdreadout_js.go).
+		on := who == mode || (!back.editing && (who == "*" || who == "hold" && dynamics.HoldKnown(mode)))
 		shown = shown || on
 		r.Get("style").Set("display", map[bool]string{true: "", false: "none"}[on])
 	}

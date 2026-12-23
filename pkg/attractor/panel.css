@@ -622,6 +622,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* A dormant position (homedmods_js.go) is a homed module's, out of play: as
    dark as an unassigned one beside it, and like one, not to be turned. */
 .dormant{pointer-events:none;}
+/* The HOLD and LOOP of a flow that cannot be held (holdreadout_js.go): nothing
+   on it turns, and the cell itself still answers a hover with the reason. */
+.cell-refused>*{pointer-events:none;}
 
 /* ═══ 6. Labels ════════════════════════════════════════════════════════════ */
 /* ── Uniform module labels: every cell's primary label uses the same font size

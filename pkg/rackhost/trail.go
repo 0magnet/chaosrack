@@ -27,6 +27,9 @@ type trail struct {
 	exact bool
 	// params is the rack's constants, which the flow is run at.
 	params *dynamics.ParamSet
+	hold   dynamics.HoldRun // its place on the loop of a held flow
+	// holdTexts are the HOLD displays for the run (dynamics.HoldTexts).
+	holdTexts [2]string
 }
 
 // trailYieldSteps is how many steps a trail runs between two chances for
@@ -65,12 +68,12 @@ func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) 
 
 // run is advanceIn with the rack's constants in force.
 func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
-	sys, ok := dynamics.FlowFor4(key)
+	sys, ok := dynamics.FlowSteered4(key, &t.hold)
 	if !ok {
 		return false
 	}
 	// A flow in space is stepped in space, which is the quicker.
-	_, field, flat := dynamics.FlowFor(key)
+	_, field, _, flat := dynamics.FlowSteered(key, &t.hold)
 	dt := sys.Dt()
 	if dt <= 0 {
 		return false
@@ -144,6 +147,7 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 			t.pts[i] = [3]float64{t.at[0] * drawn, t.at[1] * drawn, t.at[2] * drawn}
 		}
 	}
+	t.holdTexts[0], t.holdTexts[1] = dynamics.HoldTexts(key, t.at)
 	return true
 }
 

@@ -29,6 +29,7 @@ type modelVoice struct {
 	px, py, pz float64 // the state a step ago, to interpolate between
 	acc        float64 // fractional steps owed
 	scale      audiosrc.ModelScale
+	hold       dynamics.HoldRun // its place on the loop of a held flow
 }
 
 // plays reports whether the chosen model has equations to play.
@@ -49,7 +50,7 @@ func (v *modelVoice) render(out *[3][]float32, n int) {
 	played := false
 	v.params.Use(func() {
 		var sys dynamics.FlowSys4
-		if sys, played = dynamics.FlowFor4(v.want); played {
+		if sys, played = dynamics.FlowSteered4(v.want, &v.hold); played {
 			v.flow(out, n, sys)
 		}
 	})
@@ -96,12 +97,18 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 		for v.acc >= 1 {
 			v.acc--
 			v.px, v.py, v.pz = v.x, v.y, v.z
-			dx, dy, dz, dw := sys.At([4]float64{v.x, v.y, v.z, v.w}, v.t)
-			v.t += dt
-			v.x += dt * dx
-			v.y += dt * dy
-			v.z += dt * dz
-			v.w += dt * dw
+			if sys.Steer != nil {
+				s := sys.StepAt([4]float64{v.x, v.y, v.z, v.w}, v.t, dt)
+				v.x, v.y, v.z, v.w = s[0], s[1], s[2], s[3]
+				v.t += dt
+			} else {
+				dx, dy, dz, dw := sys.At([4]float64{v.x, v.y, v.z, v.w}, v.t)
+				v.t += dt
+				v.x += dt * dx
+				v.y += dt * dy
+				v.z += dt * dz
+				v.w += dt * dw
+			}
 			if !(math.Abs(v.x) < lim && math.Abs(v.y) < lim && math.Abs(v.z) < lim && math.Abs(v.w) < lim) {
 				reseed()
 			}

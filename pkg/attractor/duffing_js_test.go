@@ -60,6 +60,9 @@ func TestTheDuffingLinkRoundTrips(t *testing.T) {
 			continue
 		}
 		*p.Value = p.Min + (p.Max-p.Min)*float32(i+1)/float32(len(ps)+1)
+		if *p.Value == p.Def {
+			*p.Value += p.Step // a link leaves out what is at its default
+		}
 		want[p.ID] = *p.Value
 	}
 	var b strings.Builder

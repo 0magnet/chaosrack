@@ -22,12 +22,16 @@ import (
 type cloudState struct {
 	swarm   dynamics.Swarm
 	swarmOn bool
-	dens    dynamics.Density
-	densKey string // the map, and what its constants stood at (constantsAt)
-	densOn  bool
-	orbits  dynamics.Orbits
-	levels  []byte
-	iterate iterateRing
+	// swarmHold is the run a held flow keeps for the particle being stepped.
+	swarmHold dynamics.HoldRun
+	// holdTexts are the HOLD displays for the swarm's first particle.
+	holdTexts [2]string
+	dens      dynamics.Density
+	densKey   string // the map, and what its constants stood at (constantsAt)
+	densOn    bool
+	orbits    dynamics.Orbits
+	levels    []byte
+	iterate   iterateRing
 	// params is the rack's constants, which both are run at.
 	params *dynamics.ParamSet
 }
@@ -73,6 +77,11 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		return nil, false
 	}
 	f = c.flowYielding(f)
+	step, euler := f, dynamics.UsingEuler()
+	c.swarm.Hold = nil
+	if _, held, on, _ := dynamics.FlowSteered(key, &c.swarmHold); on {
+		step, euler, c.swarm.Hold = c.flowYielding(held), false, &c.swarmHold
+	}
 	if !c.swarmOn {
 		c.swarmOn = true
 		c.swarm.Reseed()
@@ -85,8 +94,10 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		// here stands for frameDt seconds, so its share of them.
 		want := int(math.Round(swarmStepsPerFrame * float64(sub) * frameDt * 60))
 		steps := max(min(want, trailBudget/len(c.swarm.P)), 1)
-		c.swarm.Step(f, dt*scale, steps, dynamics.UsingEuler())
+		c.swarm.Step(step, dt*scale, steps, euler)
 	}
+	p := c.swarm.P[0]
+	c.holdTexts[0], c.holdTexts[1] = dynamics.HoldTexts(key, [4]float64{p[0], p[1], p[2]})
 	return c.swarm.P, true
 }
 

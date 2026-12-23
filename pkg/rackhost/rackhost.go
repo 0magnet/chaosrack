@@ -524,6 +524,9 @@ func (r *Rack) set(id, value string) error {
 
 // settle is value as control c holds it, or why it cannot be.
 func settle(c *racktui.Control, value string) (string, error) {
+	if mode, ok := dynamics.SteerParam(c.ID); ok && dynamics.HoldRefusal(mode) != "" {
+		return strconv.FormatFloat(c.Def, 'g', -1, 64), nil // disabled: its tooltip says why
+	}
 	if c.IsText {
 		return value, nil // as it was typed
 	}
@@ -1253,6 +1256,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// Face-on, as the page sets a game or a scope's screen up.
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = 0, 0, 0
 	}
+	holdTexts := &s.trail.holdTexts
 	if !game && !audio {
 		// POINTS S and D (cloud.go): the swarm on a flow, the density view
 		// on a map, each in the running trail's place where it applies.
@@ -1260,6 +1264,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		mfig, mfit, mapped := s.cloud.mapFigure(fig, key, densConsts, densOn, paused, run, look.gradient)
 		switch {
 		case swarmed:
+			holdTexts = &s.cloud.holdTexts
 			o.Fit = fig.Points // framed to the attractor, not to where the ball is
 			fig = attractor.Figure{Kind: attractor.FigurePoints, Points: pts}
 			// The page's depth cue is the swarm's alone (swarm_js.go setDepthCue).
@@ -1279,6 +1284,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	cellsFit := r.cellsFit(key, g, plans, fig, o.Fit)
 	r.mu.Lock()
+	r.analyzers.ro.hold = *holdTexts
 	r.modFollow(fig.Points, o.Fit)
 	if cellsFit != nil {
 		o.Fit = cellsFit
@@ -1441,7 +1447,7 @@ func figureFor(params *dynamics.ParamSet, key string, knob func(id string) float
 		switch {
 		case dynamics.HasFlow(key):
 			o := dynamics.DefaultTrajectory()
-			o.Pause = params.Yield
+			o.Pause, o.Free = params.Yield, true // the live trail is the held one
 			var pts [][3]float64
 			if sys, ok := dynamics.FlowFor4(key); ok && sys.Settle > 0 {
 				whole := o

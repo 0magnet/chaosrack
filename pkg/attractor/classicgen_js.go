@@ -17,8 +17,10 @@ func generateClassic(mode string) {
 	if !ok {
 		return
 	}
-	// The swarm is drawn by integrate3D under either integrator.
-	if swarm.on || !dynamics.UsingEuler() {
+	// The swarm is drawn by integrate3D under either integrator, and so is a
+	// held flow, which is stepped by RK4 (dynamics.FlowSteered).
+	_, _, held, _ := dynamics.FlowSteered(mode, nil)
+	if swarm.on || held || !dynamics.UsingEuler() {
 		if dt, f, ok := dynamics.FlowFor(mode); ok {
 			integrate3D(dt, f)
 			return
@@ -36,5 +38,8 @@ func generateClassic(mode string) {
 		}
 		scan.put(i, sim.x, sim.y, sim.z)
 	}
+	// Where integrate3D takes over from, when the flow is held.
+	sim.x64, sim.y64, sim.z64 = float64(sim.x), float64(sim.y), float64(sim.z)
+	integ3DMode = mode
 	scan.upload(gpu.drawMode)
 }

@@ -69,7 +69,9 @@ type PoincareSection struct {
 	viewF float32
 	sig   string // system + plane the accumulated crossings belong to
 	state [4]float64
-	at    float64 // the time at state
+	at    float64          // the time at state
+	hold  dynamics.HoldRun // the run's place on the loop of a held flow
+	held  bool             // the crossings are of a held flow
 	plane analysis.PoincarePlane
 	log   analysis.PoincareLog
 
@@ -280,6 +282,15 @@ func (p *PoincareSection) Run(mode string, scale float32, frames float64) bool {
 	if sig := p.signature(mode); p.sig != sig {
 		p.sig = sig
 		p.seed(mode, sys, dt)
+	}
+	// A held flow is sectioned held, by the plane set for it running free, and
+	// its crossings are not added to the free one's.
+	if held, ok := dynamics.FlowSteered4(mode, &p.hold); ok && held.Steer != nil {
+		sys = held
+	}
+	if held := sys.Steer != nil; held != p.held {
+		p.held = held
+		p.log.Reset(sectCap)
 	}
 	p.advance(mode, sys, dt, int(float64(sectBudget(sys))*frames))
 	return p.log.Len() >= 2

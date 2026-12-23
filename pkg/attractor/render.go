@@ -533,6 +533,7 @@ func generateForMode(mode string) {
 	}
 	// The Grid's start sweep: draws this cell's own trajectory itself.
 	if starts.tick(mode) {
+		holdShow(mode)
 		restoreAudioModulation(saved)
 		sect.tick(mode)
 		return
@@ -541,6 +542,7 @@ func generateForMode(mode string) {
 	// and primed; otherwise the scan generator below runs (and primes it).
 	// The swarm draws its particles itself, so it takes the ring's place.
 	if !swarm.on && ring.tick(mode) {
+		holdShow(mode)
 		restoreAudioModulation(saved)
 		sect.tick(mode)
 		return
@@ -552,6 +554,7 @@ func generateForMode(mode string) {
 			beamGenerate(mode, fn)
 		}
 	}
+	holdShow(mode)
 	restoreAudioModulation(saved)
 	ring.primeAfterScan(mode)
 	sect.tick(mode) // Poincaré overlay draws above the finished trail

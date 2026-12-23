@@ -464,6 +464,7 @@ func buildCategoryParamCellAs(mode string, p paramDef, pu bool) js.Value {
 		tip = name + " — " + h
 	}
 	unit.Set("title", tip)
+	markRefusedHold(unit, p.ID)
 	return unit
 }
 

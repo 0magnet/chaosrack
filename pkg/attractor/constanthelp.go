@@ -34,6 +34,9 @@ var dtHelp = doc("dt-help")
 // intgHelp is every flow's INTG position, which turns the one integrator.
 var intgHelp = doc("p.intg")
 
+// holdHelp and loopHelp are every flow's HOLD and LOOP.
+var holdHelp, loopHelp = doc("p.hold"), doc("p.loop")
+
 // constantHelp is the tooltip sentence for one of a system's constants, or ""
 // when mode is not an integrated system or label is not one of its constants.
 func constantHelp(mode, label string) string {
@@ -64,6 +67,15 @@ func quotedConstantHelp(mode, label string) string {
 	}
 	if label == "intg" {
 		return intgHelp
+	}
+	if (label == "hold" || label == "loop") && dynamics.HasFlow(mode) {
+		if h := dynamics.HoldRefusal(mode); h != "" {
+			return label + " — " + strings.ReplaceAll(doc("p.hold-refused"), "{why}", h)
+		}
+		if label == "hold" {
+			return holdHelp
+		}
+		return loopHelp
 	}
 	be, ok := builtinEquations[mode]
 	if !ok {

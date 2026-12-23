@@ -15,6 +15,9 @@ import "github.com/0magnet/chaosrack/pkg/dynamics"
 // Lett. A 71, 155, 1979) render loop lives here too; it carries a hidden
 // fourth state w and plots the (x,y,z) projection.
 
+// scanHold is the trail's own run of a held flow (dynamics.FlowSteered).
+var scanHold dynamics.HoldRun
+
 // integ3DMode tracks the mode whose IC last seeded integrate3D's x64 state.
 var integ3DMode string
 
@@ -45,6 +48,10 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 		generateSwarm(dt, deriv)
 		return
 	}
+	euler := dynamics.UsingEuler()
+	if _, f, held, ok := dynamics.FlowSteered(run.selectedMode, &scanHold); ok && held {
+		deriv, euler = f, false
+	}
 	d := dt * float64(sim.speedScale)
 	ic := dynamics.InitCondFor(run.selectedMode) // with the fallback the Euler loop reseeds to
 	// Seed the double-precision state from the initial condition when this
@@ -57,7 +64,6 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 	}
 	const lim = 1e4
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
-	euler := dynamics.UsingEuler()
 	for i := scan.begin(run.selectedMode, sub, frameBudgetCompiled); i < sim.steps; i++ {
 		for range sub {
 			if euler {
@@ -180,15 +186,15 @@ func generateHyperRossler() {
 		hyperRosslerWarmup() // also centers + fits the camera to the true extent
 	}
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
-	euler := dynamics.UsingEuler()
+	sys, _ := dynamics.FlowSteered4(run.selectedMode, &scanHold) // held or free, by the integrator in force
 	for i := scan.begin(run.selectedMode, sub, frameBudgetCompiled); i < sim.steps; i++ {
 		dt := float64(dynamics.HyperDT * sim.speedScale)
 		for range sub {
-			if euler {
+			if sys.Euler {
 				dx, dy, dz, dw := dynamics.HyperDeriv(float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW))
 				sim.x, sim.y, sim.z, dynamics.HyperW = sim.x+float32(dt*dx), sim.y+float32(dt*dy), sim.z+float32(dt*dz), dynamics.HyperW+float32(dt*dw)
 			} else {
-				s := dynamics.RK4x4(dynamics.HyperDeriv, dt, [4]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW)})
+				s := sys.StepAt([4]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW)}, 0, dt)
 				sim.x, sim.y, sim.z, dynamics.HyperW = float32(s[0]), float32(s[1]), float32(s[2]), float32(s[3])
 			}
 			sim.checkDiverged()

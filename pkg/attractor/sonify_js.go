@@ -72,6 +72,7 @@ type modelVoice struct {
 	phase          float64             // scan: where along the trail, 0..1
 	bw             beamWalker          // the beam: where on the figure (beammode_js.go)
 	scale          audiosrc.ModelScale // each output centered and scaled to its swing
+	hold           dynamics.HoldRun    // its place on the loop of a held flow
 	scr            [3][]float32
 	renderedAt, rn float64 // the frame and length a window was last made for
 }
@@ -95,7 +96,7 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 		}
 		return
 	}
-	sys, flow := dynamics.FlowFor4(mode)
+	sys, flow := dynamics.FlowSteered4(mode, &v.hold)
 	if flow {
 		v.flow(out, n, sys, mode)
 	} else if !v.scan(out, n, sr) {
@@ -134,11 +135,16 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 		for v.acc >= 1 {
 			v.acc--
 			v.px, v.py, v.pz = v.x, v.y, v.z
-			dx, dy, dz, dw := sys.F(v.x, v.y, v.z, v.w)
-			v.x += dt * dx
-			v.y += dt * dy
-			v.z += dt * dz
-			v.w += dt * dw
+			if sys.Steer != nil {
+				s := sys.StepAt([4]float64{v.x, v.y, v.z, v.w}, 0, dt)
+				v.x, v.y, v.z, v.w = s[0], s[1], s[2], s[3]
+			} else {
+				dx, dy, dz, dw := sys.F(v.x, v.y, v.z, v.w)
+				v.x += dt * dx
+				v.y += dt * dy
+				v.z += dt * dz
+				v.w += dt * dw
+			}
 			if !(math.Abs(v.x) < lim && math.Abs(v.y) < lim && math.Abs(v.z) < lim && math.Abs(v.w) < lim) {
 				reseed()
 			}

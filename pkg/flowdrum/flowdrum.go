@@ -47,6 +47,8 @@ var restAfter = map[int]float64{Kick: 0.13, Tom: 0.13, Snare: 0.13, Hat: 0.07}
 type point struct {
 	at [4]float64
 	t  float64
+	// hold is the point's place on the loop of a held flow.
+	hold dynamics.HoldRun
 }
 
 func (p *point) start(key string, sys *dynamics.FlowSys4) {
@@ -70,7 +72,11 @@ func (p *point) speed(sys *dynamics.FlowSys4) float64 {
 
 // step moves the point on, or back to its start if it has left.
 func (p *point) step(key string, sys *dynamics.FlowSys4, dt float64) {
-	p.at = sys.StepAt(p.at, p.t, dt)
+	if sys.Steer != nil {
+		p.at = sys.WithRun(&p.hold).StepAt(p.at, p.t, dt)
+	} else {
+		p.at = sys.StepAt(p.at, p.t, dt)
+	}
 	p.t += dt
 	for _, v := range p.at {
 		if !(math.Abs(v) < outOf) {
@@ -136,8 +142,9 @@ type Drummer struct {
 	Rate float64 // hits a minute, about; 0 is off
 
 	key    string
-	sign   [5]float64 // the flow and its constants, by what it does at a point
-	scout  point      // measures the flow
+	sign   [5]float64      // the flow and its constants, by what it does at a point
+	steer  *dynamics.Steer // what holds it on a loop, if anything does
+	scout  point           // measures the flow
 	looks  []float64
 	sides  []float64
 	skip   int
@@ -170,11 +177,11 @@ func (d *Drummer) Play(key string, sys dynamics.FlowSys4, seconds float64) []Hit
 	if !(dt > 0) {
 		return nil
 	}
-	if sign := signOf(&sys, dt); key != d.key || sign != d.sign {
+	if sign := signOf(&sys, dt); key != d.key || sign != d.sign || sys.Steer != d.steer {
 		if key != d.key {
 			d.ready = false
 		}
-		d.key, d.sign = key, sign
+		d.key, d.sign, d.steer = key, sign, sys.Steer
 		d.scout.start(key, &sys)
 		d.looks, d.sides, d.skip = d.looks[:0], d.sides[:0], looksSkip
 	}

@@ -27,10 +27,11 @@ import "github.com/0magnet/chaosrack/pkg/dynamics"
 
 // startSweep is the start sweep's trajectories, one per cell.
 type startSweep struct {
-	seeded string       // mode the trajectories were seeded for
-	eps    []float64    // the ε each was seeded with, by cell
-	states [][4]float64 // each cell's trajectory
-	buf    []float32    // vertex scratch for every cell but the first (vertBuf holds it)
+	seeded string             // mode the trajectories were seeded for
+	eps    []float64          // the ε each was seeded with, by cell
+	states [][4]float64       // each cell's trajectory
+	buf    []float32          // vertex scratch for every cell but the first (vertBuf holds it)
+	hold   []dynamics.HoldRun // each cell's place on the loop of a held flow
 }
 
 var starts startSweep
@@ -86,9 +87,15 @@ func (s *startSweep) tick(mode string) bool {
 	if !startSweepOn(mode) {
 		return false
 	}
-	sys, _ := dynamics.FlowFor4(mode)
 	n := grid.n()
 	i := max(viewPass, 0)
+	if len(s.hold) < n {
+		s.hold = make([]dynamics.HoldRun, n)
+	}
+	if i >= len(s.hold) {
+		return false
+	}
+	sys, _ := dynamics.FlowSteered4(mode, &s.hold[i])
 	if i == 0 && (s.seeded != mode || !s.epsCurrent(n)) {
 		s.seed(mode, sys, n)
 	}
@@ -116,7 +123,11 @@ func (s *startSweep) tick(mode string) bool {
 	st := &s.states[i]
 	for k := range sim.steps {
 		for range sub {
-			flowStep(sys, st, dt)
+			if sys.Steer != nil {
+				*st = sys.StepAt(*st, 0, dt)
+			} else {
+				flowStep(sys, st, dt)
+			}
 			if flowDiverged(*st) {
 				ic := dynamics.InitCondFor(mode)
 				*st = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W()}

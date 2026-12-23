@@ -34,6 +34,9 @@ type readoutLine struct {
 	trend  rqaTrend
 	rqaRes recurrence.RQAResult
 	lyap   lyapProbe
+	// hold is what a flow's HOLD is doing, and how hard it pushes, as of the
+	// last frame drawn (dynamics.HoldTexts).
+	hold [2]string
 }
 
 // findReadouts finds the bank's live displays: each is a part the page marks
@@ -86,6 +89,8 @@ func (r *Rack) showReadouts(key string, nowMs float64) {
 		}
 	}
 	r.showLyapunov(key, nowMs, put)
+	put("hold-led", ro.hold[0])
+	put("hold-nudge", ro.hold[1])
 	switch key {
 	case "sprottmorph":
 		put("smorph-led", a.morph.run.Label())
@@ -152,6 +157,9 @@ func (r *Rack) showLyapunov(key string, nowMs float64, put func(label, s string)
 	var b strings.Builder
 	b.WriteString(key)
 	for _, p := range dynamics.Params(key) {
+		if _, ok := dynamics.SteerParam(p.ID); ok {
+			continue // the exponent is the equations' own, held or not
+		}
 		if p.Value != nil {
 			b.WriteString("|" + r.value(p.ID))
 		}

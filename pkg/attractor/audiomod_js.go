@@ -416,7 +416,7 @@ func modParams(mode string) []paramDef {
 	if mode == "custom" {
 		return custom.modDefs
 	}
-	return withoutIntegrator(attractorParams[mode])
+	return constantsOnly(attractorParams[mode])
 }
 
 // modReadsSends reports whether any route reads MOD A or B: the only reason

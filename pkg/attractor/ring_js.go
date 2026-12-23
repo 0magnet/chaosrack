@@ -52,8 +52,9 @@ type ringTrail struct {
 	dwellMean float32
 	y         float64
 	z         float64
-	w         float64   // hidden 4th state for 4D flows
-	pace      TrailPace // how far the beam runs on a frame
+	w         float64          // hidden 4th state for 4D flows
+	pace      TrailPace        // how far the beam runs on a frame
+	hold      dynamics.HoldRun // the beam's place on the loop of a held flow
 
 	// Persistent scratch for segment uploads (sized to the largest segment seen).
 	segUint8 js.Value
@@ -75,7 +76,7 @@ func (r *ringTrail) tick(mode string) bool {
 	if !r.on {
 		return false
 	}
-	sys, ok := dynamics.FlowFor4(mode)
+	sys, ok := dynamics.FlowSteered4(mode, &r.hold)
 	if !ok {
 		return false
 	}
@@ -257,5 +258,5 @@ func sectAdvancer(_ string, sys dynamics.FlowSys4, dt float64) func(s *[4]float6
 	if sys.Euler {
 		return func(s *[4]float64) { flowStep(sys, s, dt) }
 	}
-	return func(s *[4]float64) { *s = dynamics.RK4x4(sys.F, dt, *s) }
+	return func(s *[4]float64) { *s = sys.StepAt(*s, 0, dt) }
 }

@@ -90,7 +90,7 @@ func (s *sound) drumFlow(n int) {
 		return
 	}
 	s.model.params.Use(func() {
-		sys, ok := dynamics.FlowFor4(s.model.want)
+		sys, ok := dynamics.FlowSteered4(s.model.want, nil)
 		if !ok {
 			d.flow.Rest()
 			return
