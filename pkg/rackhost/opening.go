@@ -181,6 +181,9 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 		}
 	}
 	r.mu.Lock()
+	if model == "waterfall" && r.value("wfall-src") == "0" && len(r.analyzers.wfall.w.Figure().Points) == 0 {
+		peak = 0 // a sound is no sweep, which the decay is measured from
+	}
 	text := r.opening.quiet.Text(model, peak, frames)
 	r.mu.Unlock()
 	if text == "" {

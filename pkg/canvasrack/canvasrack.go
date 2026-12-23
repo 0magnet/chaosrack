@@ -100,6 +100,8 @@ func New(gl GL, store Store) (*Rack, error) {
 	}
 	r.rack = rr
 	rr.SetSpeaker(speaker{r})
+	// Until the page hands in audio the models draw what the rack plays.
+	rr.CaptureSpeakersSet(true)
 	if store != nil {
 		rr.StoreSet(store)
 	}
@@ -161,7 +163,9 @@ func (r *Rack) Resize(size image.Point, scale float32) {
 // AudioIn hands the rack a chunk of audio: interleaved left and right
 // frames at SampleRate. It is the canvas rack's one way in for sound and
 // does not wait, so it may be called from a browser's callback. The audio
-// models draw it while the Mixer's CAP pins send it to the rack.
+// models draw it while the Mixer's CAP pins send it to the rack. From the
+// first chunk on it is all they draw: the computer's sound, which is what a
+// page hands in, has the rack's own in it.
 func (r *Rack) AudioIn(frames []float32) {
 	select {
 	case r.audio <- append([]float32(nil), frames...):
@@ -172,11 +176,16 @@ func (r *Rack) AudioIn(frames []float32) {
 // audioRun hands the audio that comes in to the open capture, until ctx
 // ends.
 func (r *Rack) audioRun(ctx context.Context) {
+	handed := false
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case p := <-r.audio:
+			if !handed {
+				handed = true
+				r.rack.CaptureSpeakersSet(false)
+			}
 			r.audioMu.Lock()
 			write := r.audioWrite
 			r.audioMu.Unlock()

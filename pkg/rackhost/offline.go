@@ -361,8 +361,12 @@ func (o *Offline) NotesQueue(notes []notesched.Note) {
 // speakers play as well as what it is fed, sample for sample, as the
 // page's capture of the machine it plays on does: so an audio model draws
 // the Keys the rack plays.
-func (o *Offline) CaptureSpeakersSet(on bool) {
-	s := o.r.sound
+func (o *Offline) CaptureSpeakersSet(on bool) { o.r.CaptureSpeakersSet(on) }
+
+// CaptureSpeakersSet is Offline.CaptureSpeakersSet for a rack that plays, where
+// what it is fed has none of its own sound in it.
+func (r *Rack) CaptureSpeakersSet(on bool) {
+	s := r.sound
 	s.mu.Lock()
 	s.speakersHeard = on
 	s.mu.Unlock()

@@ -99,7 +99,8 @@ what a port supplies.
   `chaosrackAudioIn(Float32Array)` and `chaosrackSampleRate` for it, and the
   page decides where the samples come from. The rack calls the samples its
   capture (`rackhost.CaptureStartSet`), so the Mixer's CAP pins send them to
-  the audio models. While nothing is handed in, the capture is silence.
+  the audio models. Until something is handed in, the capture is what the
+  rack itself plays.
 - `Rack.AudioOut([]float32)`: the rack's sound as interleaved stereo frames
   at `SampleRate()`, pulled by whatever plays it (Sound out below).
 
