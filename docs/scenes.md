@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Sixteen examples are in `scenes/`, among them these.
+Seventeen examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -65,6 +65,10 @@ Sixteen examples are in `scenes/`, among them these.
   color, large as it comes in and then beside the others, and at the end the
   four wind through each other. Captions say what is happening. It is not a
   loop, so give it `--duration 72`.
+- `adrift` plays one bar over and over while the Wander module moves its
+  tone, and draws that voltage as a scope would. The voltage never repeats, so
+  neither does the bar, until LOOP holds it on a closed path. Let go, it comes
+  apart again. It is not a loop, so give it `--duration 63`.
 
 ## Writing one
 
