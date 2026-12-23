@@ -10,13 +10,11 @@ import "unsafe"
 // bytes, a thousand to a span, so while the panel is built each new one
 // walked past hundreds: a sixth of the time the page took to open.
 //
-// handlesSpread leaves the span the next values would go in once it holds
-// some, so no list gets long. The rest of the span is garbage, made and
-// collected faster than the lists are walked.
+// handlesSpread leaves the span the next values would go in, so no list gets
+// long. The rest of the span is garbage, made and collected faster than the
+// lists are walked. It is called for each listener, which comes with about
+// twenty values.
 func handlesSpread() {
-	if handlesSeen++; handlesSeen%handlesEvery != 0 {
-		return
-	}
 	const spanSize = 8 << 10
 	block := new([16]byte) // the size class of the values' own blocks
 	first := uintptr(unsafe.Pointer(block)) / spanSize
@@ -28,11 +26,4 @@ func handlesSpread() {
 	}
 }
 
-// handlesEvery is how many listeners are added between two spreads. A
-// listener comes with about twenty values.
-const handlesEvery = 4
-
-var (
-	handlesSeen int
-	handlesRest *[16]byte
-)
+var handlesRest *[16]byte

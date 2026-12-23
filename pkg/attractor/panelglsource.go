@@ -30,6 +30,10 @@ const panelGLSource = `(function (sheet) {
   var shows = [], byWin = new Map(), restyled = new Set();
   // The other knobs with pointers, by knob and by pointer.
   var turns = [], byTurn = new Map();
+  // The rack's frame and how it was fitted when last measured, whether only
+  // how far the box scrolls has changed since, and whether the
+  // ResizeObserver's first report is still to come.
+  var fitted = null, fittedLook = "", extentDirty = false, resizesFirst = false;
   var layoutDirty = true, stateDirty = new Set(), allStateDirty = true, frameAsked = false;
   var hoverKnob = null, hoverFine = null;
   var sprites = new Map(), looks = new Map(), sheetDirty = true, sheetScale = 0;
@@ -108,13 +112,24 @@ const panelGLSource = `(function (sheet) {
         continue;
       }
       if (!holdsDrawn(t)) continue;
+      // The frame's bottom margin follows its height, and moves nothing on it.
+      if (t === fitted && r.attributeName === "style" && frameLook(t) === fittedLook) {
+        extentDirty = true;
+        continue;
+      }
       layoutDirty = true;
       stats.layoutCause = r.attributeName + " of " + describe(t);
     }
     ask();
   }
+  function frameLook(f) { var s = f.style; return [s.width, s.transform, s.marginLeft, s.marginRight, f.className].join("|"); }
   var observer = new win.MutationObserver(noticed);
-  var resizes = new win.ResizeObserver(function () { layoutDirty = true; ask(); });
+  // It reports every size once when it is first asked to watch, in the frame
+  // that measured them.
+  var resizes = new win.ResizeObserver(function () {
+    if (resizesFirst) { resizesFirst = false; return; }
+    layoutDirty = true; ask();
+  });
   // The page's LED color and skin are set on the box's ancestors, which
   // the observer above does not see.
   var outside = new win.MutationObserver(function () { layoutDirty = true; stats.layoutCause = "an ancestor's style"; ask(); });
@@ -147,6 +162,7 @@ const panelGLSource = `(function (sheet) {
     box.classList.add("panelgl");
     observer.observe(box, {subtree: true, childList: true, attributes: true,
       attributeFilter: ["class", "style", "hidden", "data-lit", "data-under"]});
+    resizesFirst = true;
     resizes.observe(box);
     var mods = box.querySelectorAll(".sect, .runit, .modules");
     for (var i = 0; i < mods.length; i++) resizes.observe(mods[i]);
@@ -331,17 +347,25 @@ const panelGLSource = `(function (sheet) {
     return w;
   }
 
-  function measure() {
-    stats.measures++;
-    attach(findBox());
-    if (!box || !gl) return;
-    // How far the box scrolls, read with the canvas out of the way: an
-    // absolute child counts in it, and would hold it at a size the rack has
-    // shrunk from.
+  // extentMeasure is how far the box scrolls, read with the canvas out of the
+  // way: an absolute child counts in it, and would hold it at a size the rack
+  // has shrunk from.
+  function extentMeasure() {
+    extentDirty = false;
     canvas.style.width = canvas.style.height = "0px";
     canvas.style.left = canvas.style.top = "0px";
     extent = {w: box.scrollWidth, h: box.scrollHeight};
     view = {left: -1, top: -1, w: 0, h: 0, dpr: 0};
+    allStateDirty = true;
+  }
+
+  function measure() {
+    stats.measures++;
+    attach(findBox());
+    if (!box || !gl) return;
+    extentMeasure();
+    fitted = box.querySelector(".modules.rack-frame");
+    fittedLook = fitted ? frameLook(fitted) : "";
     var keep = new Set();
     var b = box.getBoundingClientRect();
     var ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop;
@@ -1073,6 +1097,7 @@ const panelGLSource = `(function (sheet) {
     if (failed || lost) return;
     if (layoutDirty) { layoutDirty = false; measure(); }
     if (!box || !gl) return;
+    if (extentDirty) extentMeasure();
     if (!allStateDirty && stateDirty.size === 0) return;
     place();
     var dpr = view.dpr;

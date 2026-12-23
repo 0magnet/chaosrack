@@ -305,6 +305,12 @@ func (r *renderer) bindTraceArray() {
 
 func (r *renderer) initWebGL() {
 	dom.Init()
+	// Sized before it has a context: after, the width and the height would each
+	// have it give up its buffer and make another.
+	if c := dom.Doc.Call("getElementById", "gocanvas"); c.Truthy() {
+		glctx.Canvas = c
+		r.sizeCanvasToViewport()
+	}
 	if !glctx.Init(dom.Doc.Call("getElementById", "gocanvas")) {
 		// A missing canvas and a missing context are different failures. No
 		// canvas means this is not the page we draw on — say nothing. A canvas
@@ -315,7 +321,6 @@ func (r *renderer) initWebGL() {
 		}
 		return
 	}
-	r.sizeCanvasToViewport()
 
 	r.vbuf = glctx.GL.Call("createBuffer")
 	r.ibuf = glctx.GL.Call("createBuffer")

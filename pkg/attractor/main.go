@@ -91,6 +91,11 @@ func Run() {
 	if f := js.Global().Get("__crBootDone"); f.Type() == js.TypeFunction {
 		f.Invoke()
 	}
+	// The terminal was fitted while the page still had a scroll bar. Its own
+	// next fit waits a frame, by when the panel has been drawn at that size.
+	if instrumentPane != nil {
+		instrumentPane.Session().Term.Fit()
+	}
 	close(pageBuilt)
 	<-done
 }

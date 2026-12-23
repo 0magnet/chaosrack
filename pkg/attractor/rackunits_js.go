@@ -16,6 +16,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
+	"math"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -682,6 +683,11 @@ func frameAvailWidthPx(f js.Value) float64 {
 			if v, err := strconv.ParseFloat(strings.TrimSuffix(cs.Get(side).String(), "px"), 64); err == nil {
 				frameFit.avail -= v
 			}
+		}
+		// To the fraction, as the observer below says it: a frame fitted to
+		// the whole pixels was fitted, and its knobs drawn, twice.
+		if v, err := strconv.ParseFloat(strings.TrimSuffix(cs.Get("width").String(), "px"), 64); err == nil && math.Abs(v-frameFit.avail) < 1 {
+			frameFit.avail = v
 		}
 		if ro := js.Global().Get("ResizeObserver"); ro.Truthy() {
 			if frameFit.watch.Truthy() {
