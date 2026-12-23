@@ -91,6 +91,10 @@ type View struct {
 	// Record, when set, takes the lines and points instead of dst, which
 	// is then only the frame's size and is not drawn in.
 	Record *Lines
+	// Lights are how bright a beam is at each vertex (attractor.Figure): the
+	// colors are that much brighter, and the brighter lines are over the
+	// dimmer, as on a tube. None, and every vertex is as bright.
+	Lights []float32
 }
 
 // Render draws an indexed line list (xyz triples + endpoint pairs, as
@@ -185,6 +189,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		}
 		cr[i] = c
 	}
+	indices = v.light(cr, indices)
 	if v.Record != nil {
 		segFrom, ptFrom := len(v.Record.Segments), len(v.Record.Points)
 		v.record(image.Pt(pw, ph), px, py, cr, indices)
@@ -404,4 +409,57 @@ func cameraAt(pic *image.RGBA, x, y float64, pw, ph int) [3]float32 {
 	v := 0.5 + (y/float64(ph)-0.5)*sy
 	c := pic.RGBAAt(pic.Rect.Min.X+min(max(int(u*float64(tw)), 0), tw-1), pic.Rect.Min.Y+min(max(int(v*float64(th)), 0), th-1))
 	return [3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255}
+}
+
+// light dims each vertex's color by the beam's light there and gives indices in
+// the order to draw them in, both as they are where there are no lights.
+func (v View) light(colors [][3]float32, indices []uint16) []uint16 {
+	if len(v.Lights) != len(colors) {
+		return indices
+	}
+	for i := range colors {
+		for k := range colors[i] {
+			colors[i][k] *= v.Lights[i]
+		}
+	}
+	if indices == nil {
+		return nil
+	}
+	return litOrder(indices, v.Lights)
+}
+
+// lightSteps is how finely litOrder tells lights apart.
+const lightSteps = 24
+
+// litOrder is the pairs of indices with the brighter lines last, without those
+// that are dark at both ends.
+func litOrder(indices []uint16, lights []float32) []uint16 {
+	step := func(i int) int {
+		a, b := int(indices[i]), int(indices[i+1])
+		if a >= len(lights) || b >= len(lights) {
+			return -1
+		}
+		light := max(lights[a], lights[b])
+		if light <= 0 {
+			return -1
+		}
+		return min(int(light*lightSteps/2), lightSteps-1)
+	}
+	var from [lightSteps + 1]int
+	for i := 0; i+1 < len(indices); i += 2 {
+		if s := step(i); s >= 0 {
+			from[s+1] += 2
+		}
+	}
+	for s := range lightSteps {
+		from[s+1] += from[s]
+	}
+	out := make([]uint16, from[lightSteps])
+	for i := 0; i+1 < len(indices); i += 2 {
+		if s := step(i); s >= 0 {
+			copy(out[from[s]:], indices[i:i+2])
+			from[s] += 2
+		}
+	}
+	return out
 }

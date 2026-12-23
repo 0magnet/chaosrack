@@ -285,6 +285,9 @@ type Mesh struct {
 	// Ages are each vertex's place along the trail, 0 to 1; none, and a
 	// vertex's place is its order.
 	Ages []float32
+	// Lights is how bright the beam is at each vertex, 1 as a trace is; none,
+	// and every one is.
+	Lights []float32
 	// Indices are pairs of vertices, a line each. With none, vertices
 	// Points[0] up to Points[1] are each drawn as a point, or joined in
 	// order when Strip is set.
@@ -307,7 +310,7 @@ const MeshVertex = 6
 
 // MeshDraw draws m with the uniforms last set.
 func (d *Drawer) MeshDraw(m *Mesh) {
-	d.staging, _ = SegmentsAppend(d.staging[:0], &Mesh{Vertices: m.Vertices, Ages: m.Ages, Stride: m.Stride, Points: [2]int{0, len(m.Vertices) / m.stride()}}, Identity(), 0, 0, len(m.Vertices))
+	d.staging, _ = SegmentsAppend(d.staging[:0], &Mesh{Vertices: m.Vertices, Ages: m.Ages, Lights: m.Lights, Stride: m.Stride, Points: [2]int{0, len(m.Vertices) / m.stride()}}, Identity(), 0, 0, len(m.Vertices))
 	if len(d.staging) == 0 {
 		return
 	}

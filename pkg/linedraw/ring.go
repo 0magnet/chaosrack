@@ -175,7 +175,11 @@ func SegmentsAppend(dst []float32, m *Mesh, xf [16]float32, birth float32, from,
 		case n > 1:
 			age = float32(i) / float32(n-1)
 		}
-		dst = append(dst, x, y, z, age, 1, birth)
+		light := float32(1)
+		if len(m.Lights) == n {
+			light = m.Lights[i]
+		}
+		dst = append(dst, x, y, z, age, light, birth)
 	}
 	if m.Indices != nil {
 		lines := len(m.Indices) / 2

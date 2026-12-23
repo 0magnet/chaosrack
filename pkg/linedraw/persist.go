@@ -66,8 +66,16 @@ func (p *Persistence) keep(mode Mode, sweep [16]float32, now float32, ringCap in
 		return
 	}
 	xyz := make([]float32, 0, 3*n)
+	light := func(i int) float32 { return p.staging[i*MeshVertex+4] }
 	for i := range n {
+		// A line that a blanked beam went is not drawn, nor kept.
+		if first := i &^ 1; mode == Lines && first+1 < n && light(first) <= 0 && light(first+1) <= 0 {
+			continue
+		}
 		xyz = append(xyz, p.staging[i*MeshVertex:i*MeshVertex+3]...)
+	}
+	if n = len(xyz) / 3; n == 0 {
+		return
 	}
 	p.kept = append(p.kept, KeptPush{Birth: now, Sweep: sweep, Positions: xyz})
 	p.keptN += n
@@ -104,6 +112,11 @@ func meshKey(m *Mesh) uint64 {
 	mix(uint64(len(m.Vertices)))
 	mix(uint64(len(m.Indices)))
 	mix(uint64(m.Points[0])<<32 | uint64(uint32(m.Points[1]))) //nolint:gosec // a hash, wrapping is fine
+	for i, light := range m.Lights {
+		if light != 0 {
+			mix(uint64(i)<<32 | uint64(math.Float32bits(light)))
+		}
+	}
 	n := len(m.Vertices)
 	if n == 0 {
 		return h

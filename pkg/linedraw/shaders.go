@@ -76,6 +76,8 @@ const FragmentShader = `#version 300 es
 		// and not where a triangle happened to be cut.
 		if (uSplitSide > 0 && vViewZ < uSplitZ) { discard; }
 		if (uSplitSide < 0 && vViewZ >= uSplitZ) { discard; }
+		// The beam is blanked here, on its way to the start of another line.
+		if (vDwell <= 0.0) { discard; }
 		// Points and a continuous line as two ends of one knob, rather than a
 		// switch between two draw modes. The trail parameter is already a ramp
 		// along the curve, so cutting it into uDashCount cycles and keeping
