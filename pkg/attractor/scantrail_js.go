@@ -59,9 +59,10 @@ func (s *scanTrail) begin(mode string, sub, budget int) int {
 		}
 		s.win = s.win[:n]
 	} else {
-		// What a dropped frame catches up on beyond a Trail is in the budget,
-		// as effSubSteps keeps the Trail's own run in it.
-		run = min(s.pace.Points(n, s.frames), max(n, budget/max(sub, 1)))
+		// A dropped frame is caught up on, but with little of the budget: with
+		// all of it, a frame that took long gave the next one more to do, and a
+		// long trail stayed at a quarter of the frame rate it can be run at.
+		run = min(s.pace.Points(n, s.frames), max(n, budget/frameCatchUpShare/max(sub, 1)))
 	}
 	if k, catching := s.catching(mode, n); catching && !fresh {
 		run = k

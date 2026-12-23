@@ -32,4 +32,7 @@ func effSubSteps(requested, points, budget int) int { //nolint:unused // used on
 const (
 	frameBudgetCompiled    = 4_000_000 //nolint:unused // classic Euler / integrate3D RK4 steps per frame
 	frameBudgetInterpreted = 400_000   //nolint:unused // equation-engine AST evaluations per frame (per expression set)
+	// frameCatchUpShare is the part of either, one in this many, that a trail may
+	// spend on running past its own length for a frame that was dropped.
+	frameCatchUpShare = 20 //nolint:unused // used only by the js build
 )
