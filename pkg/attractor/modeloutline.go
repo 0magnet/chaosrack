@@ -43,6 +43,8 @@ func ModelOutline(key string, knob func(id string) float64, words string) (*outl
 		return graphicArtistOutline(knob)
 	case key == "scopetext":
 		return letterOutline(words, int(knob("stext-harm")+0.5))
+	case key == modelZetaPath.Key || key == modelEllipticCurve.Key:
+		return cycledOutline(key, knob)
 	case m.Lines != nil || m.Figure != nil:
 		return wireframeOutline(key, knob)
 	case dynamics.HasFlow(key):
@@ -185,4 +187,17 @@ func takensTrail(l, r []float32, o AudioOptions) []outline.Point {
 		out = append(out, outline.Point{float64(p[0]), float64(p[1]), float64(p[2])})
 	}
 	return out
+}
+
+// cycledOutline is the waveform a CycledFigure has of its own.
+func cycledOutline(key string, knob func(id string) float64) (*outline.Cycle, error) {
+	f := NewSoundFigure(key)
+	for _, k := range ModelOf(key).Knobs {
+		f.Set(k.ID, float32(knob(k.ID)))
+	}
+	places := f.(CycledFigure).Cycle().Places
+	if len(places) < 3 {
+		return nil, errOutlineCurve
+	}
+	return outline.CycleSampled(places), nil
 }

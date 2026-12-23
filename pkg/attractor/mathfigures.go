@@ -1,11 +1,17 @@
 package attractor
 
 import (
+	"math"
+	"strconv"
+
 	"github.com/0magnet/chaosrack/pkg/beampath"
+	"github.com/0magnet/chaosrack/pkg/chairtiling"
+	"github.com/0magnet/chaosrack/pkg/ellipticcurve"
 	"github.com/0magnet/chaosrack/pkg/hullcost"
 	"github.com/0magnet/chaosrack/pkg/padic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/unitdistance"
+	"github.com/0magnet/chaosrack/pkg/zetapath"
 )
 
 // The Math models: pictures of ideas from mathematics that the notes light,
@@ -65,6 +71,40 @@ var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 
 	modelDial("unitdist-names", "name", 0, []string{"off", "on"}, nil),
 	lookDial("unitdist-look"),
 )
+
+var modelChairTiling = mathModel("chair", "Chair Tiling", modelColors(3, 8), ModelOpening{Pose: [3]float64{25, 325, 0}, Links: true},
+	modelKnob("chair-levels", "level", 2, 0, chairtiling.LevelsMax, 1),
+	modelKnob("chair-lit", "lit", 1, 0, chairtiling.LevelsMax, 1),
+	modelKnob("chair-spread", "apart", 0.3, 0, 1, 0.05),
+	modelKnob("chair-shift", "shift", 0, 0, chairtiling.ShiftMax, 1),
+	modelDial("chair-marks", "marks", 0, []string{"off", "on"}, nil),
+)
+
+var modelZetaPath = mathModel("zeta", "Zeta Path", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "zeta-dim"},
+	modelKnob("zeta-from", "from", 0, 0, zetapath.FromMax, 0.1),
+	modelKnob("zeta-long", "long", 54, zetapath.LongMin, zetapath.LongMax, 1),
+	modelKnob("zeta-sigma", "sigma", 0.5, 0, 1.5, 0.01),
+	modelDial("zeta-dim", "dim", 0, flatOrSolid, nil),
+	modelDial("zeta-names", "name", 0, []string{"off", "on"}, nil),
+)
+
+var modelEllipticCurve = mathModel("elliptic", "Elliptic Curve", modelColors(3, 8), ModelOpening{Still: true},
+	modelKnob("elliptic-a", "a", -3, -8, 8, 0.1),
+	modelKnob("elliptic-b", "b", 1, -8, 8, 0.1),
+	modelKnob("elliptic-point", "point", 0.35, 0, 1, 0.005),
+	modelKnob("elliptic-steps", "steps", 5, 1, ellipticcurve.StepsMax, 1),
+	modelDial("elliptic-over", "over", 0, []string{"real numbers", "prime"}, []string{"real", "prime"}),
+	modelDial("elliptic-prime", "prime", 4, ellipticPrimes, nil),
+	modelDial("elliptic-names", "name", 0, []string{"off", "on"}, nil),
+)
+
+// ellipticPrimes are the primes the Elliptic Curve can be drawn over.
+var ellipticPrimes = func() (out []string) {
+	for _, p := range ellipticcurve.Primes {
+		out = append(out, strconv.Itoa(p))
+	}
+	return out
+}()
 
 // numberTree is the Number Tree (pkg/padic) at a panel's knobs.
 type numberTree struct {
@@ -205,10 +245,136 @@ func (u unitDistances) FigureNext(dt float64) Figure {
 // SilentFigure reports whether a sound figure is a picture with nothing to
 // hear too, so that a renderer needs no signal for it.
 func SilentFigure(key string) bool {
-	return key == modelNumberTree.Key || key == modelRubberBands.Key || key == modelUnitDistances.Key || key == modelCoupledPair.Key
+	switch key {
+	case modelNumberTree.Key, modelRubberBands.Key, modelUnitDistances.Key, modelChairTiling.Key, modelZetaPath.Key, modelEllipticCurve.Key, modelCoupledPair.Key:
+		return true
+	}
+	return false
 }
 
 // SeenFrom is the side each is seen from, for its names.
 func (t numberTree) SeenFrom(v beampath.View)    { t.View = v }
 func (b rubberBands) SeenFrom(v beampath.View)   { b.View = v }
 func (u unitDistances) SeenFrom(v beampath.View) { u.View = v }
+
+// beamOnly is a BeamFigure that has no solid look.
+type beamOnly struct{ beamLook }
+
+// SurfaceNext is never drawn: the figure is always the beam's.
+func (*beamOnly) SurfaceNext(float64) *rasterview.Surface { return &rasterview.Surface{} }
+
+// CycledFigure is a figure with a waveform of its own, which Model Out plays
+// and the Keys can go round as an outline, in place of the beam's path.
+type CycledFigure interface {
+	// Cycle is the waveform now, with no places for silence. Its places are
+	// not changed later.
+	Cycle() beampath.Cycle
+}
+
+// chairTiling is the Chair Tiling (pkg/chairtiling) at a panel's knobs.
+type chairTiling struct {
+	*chairtiling.Blocks
+	*beamOnly
+}
+
+func newChairTiling() chairTiling { return chairTiling{chairtiling.NewBlocks(), &beamOnly{}} }
+
+func (c chairTiling) Set(id string, v float32) bool {
+	switch id {
+	case "chair-levels":
+		c.Levels = knobInt(float64(v))
+	case "chair-lit":
+		c.Lit = knobInt(float64(v))
+	case "chair-spread":
+		c.Spread = float64(v)
+	case "chair-shift":
+		c.Shift = knobInt(float64(v))
+	case "chair-marks":
+		c.Marks = v > 0.5
+	default:
+		return false
+	}
+	return true
+}
+
+func (c chairTiling) Hear(signals [4][]float32, rate int) {
+	c.Blocks.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (c chairTiling) FigureNext(dt float64) Figure { return c.figureNext(c, dt) }
+
+// zetaPath is the Zeta Path (pkg/zetapath) at a panel's knobs.
+type zetaPath struct {
+	*zetapath.Trace
+	*beamOnly
+}
+
+func newZetaPath() zetaPath { return zetaPath{zetapath.NewTrace(), &beamOnly{}} }
+
+func (z zetaPath) Set(id string, v float32) bool {
+	// To the knob's own steps: a half, and not the float32 nearest to it.
+	x := math.Round(float64(v)*1000) / 1000
+	switch id {
+	case "zeta-from":
+		z.From = x
+	case "zeta-long":
+		z.Long = x
+	case "zeta-sigma":
+		z.Sigma = x
+	case "zeta-dim":
+		z.Solid = v > 0.5
+	case "zeta-names":
+		z.Names = v > 0.5
+	default:
+		return false
+	}
+	return true
+}
+
+func (z zetaPath) Hear(signals [4][]float32, rate int) {
+	z.Trace.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (z zetaPath) FigureNext(dt float64) Figure { return z.figureNext(z, dt) }
+
+// ellipticAdder is the Elliptic Curve (pkg/ellipticcurve) at a panel's knobs.
+type ellipticAdder struct {
+	*ellipticcurve.Adder
+	*beamOnly
+}
+
+func newEllipticAdder() ellipticAdder { return ellipticAdder{ellipticcurve.NewAdder(), &beamOnly{}} }
+
+func (e ellipticAdder) Set(id string, v float32) bool {
+	// To the knobs' own steps, for a singular curve to be met exactly.
+	x := math.Round(float64(v)*1000) / 1000
+	switch id {
+	case "elliptic-a":
+		e.A = x
+	case "elliptic-b":
+		e.B = x
+	case "elliptic-point":
+		e.Spot = x
+	case "elliptic-steps":
+		e.Steps = knobInt(float64(v))
+	case "elliptic-over":
+		e.Dotted = v > 0.5
+	case "elliptic-prime":
+		e.Prime = knobInt(float64(v))
+	case "elliptic-names":
+		e.Names = v > 0.5
+	default:
+		return false
+	}
+	return true
+}
+
+func (e ellipticAdder) Hear(signals [4][]float32, rate int) {
+	e.Adder.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (e ellipticAdder) FigureNext(dt float64) Figure { return e.figureNext(e, dt) }
+
+// SeenFrom is the side each is seen from, for its names.
+func (z zetaPath) SeenFrom(v beampath.View)      { z.View = v }
+func (e ellipticAdder) SeenFrom(v beampath.View) { e.View = v }

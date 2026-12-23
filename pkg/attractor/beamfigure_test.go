@@ -6,12 +6,15 @@ import (
 	"testing"
 )
 
-var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere"}
+var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "chair", "zeta", "elliptic"}
 
 // At rest a figure stands still, in the beam look and in the solid one.
 func TestBeamFiguresStandStill(t *testing.T) {
 	for _, key := range beamFigureKeys {
 		for _, look := range []float32{0, 1} {
+			if look == 1 && !NewSoundFigure(key).Set(key+"-look", look) {
+				continue
+			}
 			f := NewSoundFigure(key)
 			f.Set(key+"-look", look)
 			points := func() []float64 {
@@ -63,7 +66,9 @@ func TestBeamFiguresLook(t *testing.T) {
 				break
 			}
 		}
-		f.Set(key+"-look", 1)
+		if !f.Set(key+"-look", 1) {
+			continue // the beam is its only look
+		}
 		if fig := f.FigureNext(1.0 / 60); fig.Surface == nil {
 			t.Errorf("%s has no solid look", key)
 		}

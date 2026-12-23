@@ -102,6 +102,19 @@ var paramValues = map[string]*float32{
 	"unitdist-set": surfaceKnob("unitdist", "unitdist-set"), "unitdist-size": surfaceKnob("unitdist", "unitdist-size"),
 	"unitdist-step": surfaceKnob("unitdist", "unitdist-step"), "unitdist-sweep": surfaceKnob("unitdist", "unitdist-sweep"),
 
+	"chair-levels": surfaceKnob("chair", "chair-levels"), "chair-lit": surfaceKnob("chair", "chair-lit"),
+	"chair-marks": surfaceKnob("chair", "chair-marks"), "chair-shift": surfaceKnob("chair", "chair-shift"),
+	"chair-spread": surfaceKnob("chair", "chair-spread"),
+
+	"zeta-dim": surfaceKnob("zeta", "zeta-dim"), "zeta-from": surfaceKnob("zeta", "zeta-from"),
+	"zeta-long": surfaceKnob("zeta", "zeta-long"), "zeta-names": surfaceKnob("zeta", "zeta-names"),
+	"zeta-sigma": surfaceKnob("zeta", "zeta-sigma"),
+
+	"elliptic-a": surfaceKnob("elliptic", "elliptic-a"), "elliptic-b": surfaceKnob("elliptic", "elliptic-b"),
+	"elliptic-names": surfaceKnob("elliptic", "elliptic-names"), "elliptic-over": surfaceKnob("elliptic", "elliptic-over"),
+	"elliptic-point": surfaceKnob("elliptic", "elliptic-point"), "elliptic-prime": surfaceKnob("elliptic", "elliptic-prime"),
+	"elliptic-steps": surfaceKnob("elliptic", "elliptic-steps"),
+
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 

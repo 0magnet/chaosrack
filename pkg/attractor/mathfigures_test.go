@@ -45,3 +45,71 @@ func TestMathFiguresAgreeAcrossBuilds(t *testing.T) {
 		}
 	}
 }
+
+// The Math models that are only a beam's path draw the same one on the page and
+// natively, at their defaults.
+func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
+	for _, c := range []struct {
+		key      string
+		vertices int
+		sum      float64
+	}{
+		{"chair", 4030, 13442.95},
+		{"zeta", 2486, 5880.64},
+		{"elliptic", 438, 1577.61},
+	} {
+		fig := NewSoundFigure(c.key)
+		for _, k := range ModelOf(c.key).Knobs {
+			if !fig.Set(k.ID, k.Def) {
+				t.Errorf("%s has no use for its knob %s", c.key, k.ID)
+			}
+		}
+		f := fig.FigureNext(1.0 / 60)
+		sum := 0.0
+		for i, p := range f.Points {
+			sum += math.Abs(p[0]) + math.Abs(p[1]) + math.Abs(p[2]) + float64(f.Lights[i])
+		}
+		if n := len(f.Points); n != c.vertices || math.Abs(sum-c.sum) > 1e-5*sum {
+			t.Errorf("{%q, %d, %.2f},", c.key, n, sum)
+		}
+	}
+}
+
+// The curve and the zeta path have a waveform, which Model Out plays at SPD's
+// rate and the Keys take as an outline, and a singular curve has none.
+func TestMathCycles(t *testing.T) {
+	for _, key := range []string{"zeta", "elliptic"} {
+		defaults := map[string]float64{}
+		for _, k := range ModelOf(key).Knobs {
+			defaults[k.ID] = float64(k.Def)
+		}
+		knob := func(id string) float64 { return defaults[id] }
+		c, err := ModelOutline(key, knob, "")
+		if err != nil || c == nil {
+			t.Errorf("%s has no outline: %v", key, err)
+		}
+		cycle := NewSoundFigure(key).(CycledFigure).Cycle()
+		const rate, speed = 48000, 0.25
+		period := rate / (cycle.Hz * speed)
+		var out [3][]float32
+		for i := range out {
+			out[i] = make([]float32, int(2*period)+2)
+		}
+		CyclePlay(&out, cycle, 0, speed, 0.5, rate)
+		high := float32(0)
+		for i := range int(period) {
+			high = max(high, out[0][i], out[1][i])
+			if d := math.Abs(float64(out[0][i] - out[0][i+int(math.Round(period))])); d > 0.05 {
+				t.Errorf("%s: sample %d and one %v later differ by %v", key, i, period, d)
+				break
+			}
+		}
+		if high < 0.4 || high > 0.5001 {
+			t.Errorf("%s at half level reaches %v", key, high)
+		}
+	}
+	singular := map[string]float64{"elliptic-a": -3, "elliptic-b": 2, "elliptic-point": 0.3}
+	if _, err := ModelOutline("elliptic", func(id string) float64 { return singular[id] }, ""); err == nil {
+		t.Error("a singular curve has an outline")
+	}
+}

@@ -86,6 +86,12 @@ func FigureReadouts(key string) []string {
 		return []string{"pts", "pair", "step"}
 	case modelCoupledPair.Key:
 		return []string{"apart"}
+	case "chair":
+		return []string{"pcs", "fit"}
+	case "zeta":
+		return []string{"zero", "gap"}
+	case "elliptic":
+		return []string{"pts", "turn"}
 	}
 	return nil
 }
@@ -103,6 +109,31 @@ func FigureReadoutTexts(f SoundFigure) []string {
 		return []string{strconv.Itoa(dots), strconv.Itoa(pairs), f.StepShown()}
 	case *CoupledPair:
 		return []string{coupledApartText(f.Apart())}
+	case chairTiling:
+		solids, repeating := f.Counts()
+		fit := FigureReadoutBlank
+		if f.Shifted() {
+			fit = strconv.Itoa(100*repeating/solids) + "%"
+		}
+		return []string{strconv.Itoa(solids), fit}
+	case zetaPath:
+		return []string{strconv.Itoa(f.Zeros()), strconv.FormatFloat(f.Nearest(), 'f', 2, 64)}
+	case ellipticAdder:
+		return ellipticReadouts(f)
 	}
 	return nil
+}
+
+// ellipticReadouts are the Elliptic Curve's: over a prime how many points there
+// are and how many steps bring the point round, and over the real numbers how
+// many degrees one step turns.
+func ellipticReadouts(e ellipticAdder) []string {
+	points, order, turn, singular := e.Counts()
+	switch {
+	case singular:
+		return []string{"sing", FigureReadoutBlank}
+	case points == 0:
+		return []string{"inf", strconv.FormatFloat(turn, 'f', 0, 64)}
+	}
+	return []string{strconv.Itoa(points), strconv.Itoa(order)}
 }

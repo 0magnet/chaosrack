@@ -36,3 +36,32 @@ func TestTheBeamSoundsItsCircuit(t *testing.T) {
 		t.Errorf("swing %v..%v, want the square's ±0.5", lo, hi)
 	}
 }
+
+// A figure with a waveform of its own sounds as that until the beam draws it,
+// and carries on from one buffer into the next.
+func TestFigureCyclesSound(t *testing.T) {
+	savedMode, savedSpd, savedLvl := run.selectedMode, modelOut.speed, modelOut.level
+	defer func() { run.selectedMode, modelOut.speed, modelOut.level = savedMode, savedSpd, savedLvl }()
+	run.selectedMode, modelOut.speed, modelOut.level = "elliptic", -24, 100
+	const sr = 44000.0 // 400 samples to a round, at 110 Hz
+	var v modelVoice
+	var out [3][]float32
+	var all, other []float32
+	for range 8 {
+		v.render(&out, 100, sr)
+		all, other = append(all, out[0]...), append(other, out[1]...)
+	}
+	high := float32(0)
+	for i := range 400 {
+		high = max(high, all[i], other[i])
+		if d := math.Abs(float64(all[i] - all[i+400])); d > 1e-3 {
+			t.Fatalf("sample %d and one round later differ by %v", i, d)
+		}
+		if d := math.Abs(float64(all[i] - all[i+1])); d > 0.05 {
+			t.Fatalf("a step of %v at %d", d, i)
+		}
+	}
+	if high < 0.9 {
+		t.Errorf("it reaches %v at full level", high)
+	}
+}

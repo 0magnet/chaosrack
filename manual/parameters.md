@@ -740,6 +740,91 @@ flow — which chaotic flow both run on. Changing it starts them again, apart.
 <!-- key: p.coupled-view -->
 view — x1 x2 draws x of one against x of the other, a straight diagonal line when they are in step; two draws both figures.
 
+### Chair Tiling level
+
+<!-- key: p.chair-levels -->
+level — how many times chairs are put together into one twice as large: 0 is a single solid, 1 is 8 of them, 2 is 64 and 3 is 512.
+
+### Chair Tiling lit
+
+<!-- key: p.chair-lit -->
+lit — which size of chair is drawn bright and pulled apart by APART: 0 is the solids themselves, 1 the chairs of eight, and so on up to LEVEL.
+
+### Chair Tiling apart
+
+<!-- key: p.chair-spread -->
+apart — how far the chairs of the LIT size are pulled away from each other; at 0 they touch, as they do in the tiling. It does nothing with LIT as high as LEVEL.
+
+### Chair Tiling shift
+
+<!-- key: p.chair-shift -->
+shift — lays the endless pattern over itself, moved to the side by so many cubes, and brightens each solid that lies exactly on another. No step lights them all. 0 has no second copy.
+
+### Chair Tiling marks
+
+<!-- key: p.chair-marks -->
+marks — on, the bumps and dents that say which faces may meet, drawn much larger than they are. They show at LEVEL 0 and 1.
+
+### Zeta Path from
+
+<!-- key: p.zeta-from -->
+from — the height the path starts at. Turn it to move along the line, or route a sound to it.
+
+### Zeta Path long
+
+<!-- key: p.zeta-long -->
+long — how much height is drawn, from FROM up.
+
+### Zeta Path sigma
+
+<!-- key: p.zeta-sigma -->
+sigma — the line's other part. At 0.50 the path goes through the middle at each zero, and anywhere else it misses. GAP under the knobs says by how much.
+
+### Zeta Path dimensions
+
+<!-- key: p.zeta-dim -->
+dim — the path in the plane, or with its height drawn upward as well.
+
+### Zeta Path names
+
+<!-- key: p.zeta-names -->
+name — the heights of the zeros written on the picture, or no writing.
+
+### Elliptic Curve a
+
+<!-- key: p.elliptic-a -->
+a — the number in front of x. Below 0 the curve can have a loop. Over a prime it is taken to the nearest whole number.
+
+### Elliptic Curve b
+
+<!-- key: p.elliptic-b -->
+b — the number on its own. A and B together decide whether the curve is one piece or two, and where it is singular. Over a prime it is taken to the nearest whole number.
+
+### Elliptic Curve point
+
+<!-- key: p.elliptic-point -->
+point — which point is added to itself: how far round it is, by its hidden angle. On a curve with a loop it is on the loop.
+
+### Elliptic Curve steps
+
+<!-- key: p.elliptic-steps -->
+steps — how many times the point is counted: 1 is the point alone, 2 adds it to itself once.
+
+### Elliptic Curve over
+
+<!-- key: p.elliptic-over -->
+over — real numbers draw the smooth curve; prime draws the same curve counted as on a clock with PRIME hours, a cloud of dots.
+
+### Elliptic Curve prime
+
+<!-- key: p.elliptic-prime -->
+prime — how many hours the clock has. It acts with OVER at prime.
+
+### Elliptic Curve names
+
+<!-- key: p.elliptic-names -->
+name — P, 2P, 3P written beside the points, or no writing. A name that has no room is left out.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -1520,6 +1605,10 @@ its sound is a beam going round it, as on an XY display: the period is the time
 round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
+The Zeta Path and the Elliptic Curve have a waveform of their own, which plays
+instead, on the page and in the native rack, until B is on. Their HZ is how
+often it comes round.
+
 ### SPD
 
 <!-- key: p.mo-spd -->
@@ -1938,7 +2027,7 @@ What all the bands cost together, each its own cost times the questions VALS tak
 ### Unit Distances readouts
 
 <!-- key: ro.pts -->
-How many dots there are.
+How many dots there are. On the Elliptic Curve the points, INF over the real numbers and SING where the curve is singular.
 
 <!-- key: ro.pair -->
 How many pairs of dots are exactly one step apart: the lines drawn.
@@ -1950,6 +2039,27 @@ How long the step is, r65 being the root of 65.
 
 <!-- key: ro.apart -->
 How far apart the two are, in hundredths of the attractor's width, over the last turn.
+
+### Chair Tiling readouts
+
+<!-- key: ro.pcs -->
+How many solids are drawn.
+
+<!-- key: ro.fit -->
+How many of the solids, of a hundred, lie exactly on another when the pattern is moved by SHIFT. Blank with SHIFT at 0.
+
+### Zeta Path readouts
+
+<!-- key: ro.zero -->
+How many zeros the line at one half has in the stretch drawn, whatever SIGMA is.
+
+<!-- key: ro.gap -->
+How far from the middle the path stays: 0.00 is through it.
+
+### Elliptic Curve readouts
+
+<!-- key: ro.turn -->
+How far one step goes round the hidden circle, in degrees. Over a prime, how many steps bring the point round to the one at infinity.
 
 ### Lyapunov readout
 

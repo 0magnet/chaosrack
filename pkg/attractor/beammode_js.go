@@ -6,6 +6,7 @@ import (
 	"math"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/go-gl/mathgl/mgl32"
 )
@@ -78,6 +79,21 @@ func beamFigure(mode string) bool {
 	return s != nil && s.beamed()
 }
 
+// figureCycle is mode's own waveform, if it has one and the beam does not draw
+// it.
+func figureCycle(mode string) (c beampath.Cycle, own bool) {
+	s := surfaceModes[mode]
+	if s == nil || beamDraws(mode) {
+		return c, false
+	}
+	s.ready()
+	f, own := s.figure.(CycledFigure)
+	if own {
+		c = f.Cycle()
+	}
+	return c, own
+}
+
 // capture rebuilds the path from what the model last uploaded, if that is
 // new.
 func (b *beamState) capture(mode string) {
@@ -136,7 +152,11 @@ func (b *beamState) readout(mode string) {
 	}
 	b.hzAt = frameNowMs
 	hz := 0.0
-	if beamDraws(mode) || beamSounds(mode) {
+	if c, own := figureCycle(mode); own {
+		if len(c.Places) > 0 {
+			hz = c.Hz * modelSpeed()
+		}
+	} else if beamDraws(mode) || beamSounds(mode) {
 		if total := b.path.length(beamFrameNow()); total > 0 {
 			hz = beamSpeed() / total
 		}

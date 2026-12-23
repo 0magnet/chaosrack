@@ -841,6 +841,91 @@ Nothing is hidden in it: with COUPLE back at 0 that small difference grows, and 
 Sources: H. Fujisaka and T. Yamada, Stability Theory of Synchronized Motion in Coupled-Oscillator Systems, Progress of Theoretical Physics 69 (1983), pages 32 to 47, for flows that are drawn toward each other.
 L. M. Pecora and T. L. Carroll, Synchronization in Chaotic Systems, Physical Review Letters 64 (1990), pages 821 to 824, where one flow drives a copy of a part of itself. That is another way of joining them than the one here, and has another condition.
 
+### Chair Tiling
+
+<!-- key: model.chair -->
+Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.
+It is seven cubes: a block of two by two by two with one corner missing, a chair. Tiny pyramids on its 24 square faces, bumps and dents, say which face may meet which. It was found in 2026 and is called Chair44, for the 44 ways in which two of them can touch.
+
+Eight chairs make a chair twice as large, with one of the eight in its middle. Eight of those make one twice as large again, and so on without end.
+LEVEL is how many times, up to 512 solids. LIT is which size is drawn bright, and APART pulls the chairs of that size away from each other, so that you see how they sit. The color is the way a chair's missing corner points, one of eight.
+
+SHIFT shows that it never repeats.
+It lays a second copy of the endless pattern over the first, moved to the side by so many cubes, and brightens each solid that lies exactly on another. An ordinary pattern lights up whole at some step. Here an odd step lights nothing.
+A step of 4, 8 or 16 lights more and more, for the larger chairs nearly fall on each other, but never all. FIT under the knobs says how much, and PCS how many solids there are.
+MARKS draws the pyramids, on LEVEL 0 and 1 only. The bumps are red and the dents green when COLORS is a rainbow along the trail. They are drawn 5 times as wide and 80 times as high as they are, or you would not see them.
+
+One beam draws it, edge by edge, and is blanked on its way to the next. A note lights one solid and the larger chair it is part of, and the next semitone the next solid.
+
+What is proved: the marked chair fills space, and no way of filling space with it can be laid on itself by a move. I. Tsiokos published it on 16 September 2026, found with the help of an OpenAI model. C. Goodman-Strauss, with the marks as arrows in three colors, gives a proof a person can follow, in the manner of Robert Berger's of 1966.
+Without its marks the chair fills space in repeating ways too. The marks do the work.
+What was checked by computer: that of 2388 ways to put two together just 44 fit, by Tsiokos and again, on his own, by F. Flicker. We did it a third time, from the table of the 192 pyramids, and got the same 44.
+Tsiokos's proof is also checked in Lean, a proof checker, apart from named steps where Lean trusts a compiled program. Flicker notes that such a check does not by itself show that the proof is of the right statement.
+Our tests also show for the solids drawn here that they leave no gap, do not overlap, and that every bump sits in a dent of its own height.
+What is only claimed: nothing that this picture needs. The three papers were preprints when we read them.
+What is only our picture: the pulling apart, the colors, and which note lights which solid. SHIFT tries 16 steps on a small piece. It shows what the proof says, and does not prove it.
+
+Sources: I. Tsiokos, arXiv:2609.19214, sections 2, 3 and 6. C. Goodman-Strauss, arXiv:2609.24779, sections 1 and 2. F. Flicker, arXiv:2609.23783.
+
+### Zeta Path
+
+<!-- key: model.zeta -->
+Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.
+The function adds up 1, one half, one third and so on, each to a power.
+The power is a complex number, which has two parts: SIGMA and a height. The path is the function's value as the height goes up, its real part across and its imaginary part up. The zeros lie at irregular heights, 14.13, 21.02, 25.01, and they say how the prime numbers are spread.
+
+With SIGMA at 0.50 every loop comes back to the middle. Turn SIGMA a little either way and the path misses it at once. That is the Riemann hypothesis, seen: off one half there is no zero.
+FROM is the height the path starts at, up to 1000, and LONG how much of it is drawn. Turn FROM to move along it, or route a sound to it.
+Nothing runs by itself. DIM at 3-D draws the height too, upward, so the path winds round an upright line and touches it at each zero.
+NAME writes the zeros' heights: in 3-D beside each, and in 2-D, where they all are in one place, at the far end of the loop that follows.
+ZERO under the knobs counts the zeros of one half in the stretch, and GAP is how far from the middle the path stays.
+The one place where the function has no value, height 0 at SIGMA 1, is left out.
+
+The sound: Model Out plays the path itself, there and back, evenly in height.
+Then each whole number n is a tone whose pitch goes with the logarithm of n: 2 is near 220 Hz at the default SPD, 3 near 350 and 4 near 441. So you hear a chord of all whole numbers, fading upward, and larger SIGMA dims the high ones.
+The Keys can play the path as their waveform, with SHP on outline.
+Notes light loops. C is the first loop in the picture, and each semitone the next, round again after the last.
+
+What is proved: that all the zeros between 0 and 1 are on the line at one half, by a proof written for a computer. L. Alpöge, with Claude, released it on 20 November 2026, some 17 million lines of Lean, a proof checker.
+The people who make Lean and its library of mathematics said on 21 November that both the statement and the proof are right, after several independent checkers had passed it.
+M. Rubinstein and A. Sutherland report the same of their own checks, and a much shorter proof in Lean followed on 25 November.
+What was still open when we looked, on 23 December 2026: no account that a person can read from end to end was finished, and none had been through a journal. So it is as certain as Lean is, and few people yet know why it is true.
+What we checked by computer: the values here are within a billionth, by the size of the first term left out and against a longer sum. The 697 zeros up to height 1060 agree with A. Odlyzko's table to its nine decimals, and a count of the changes of sign shows that none is missing.
+What is only our picture: the notes on the loops, and the scale, which changes with FROM so that the path fills the screen.
+
+Sources: Lean FRO and Mathlib Initiative, joint statement of 21 November 2026 (https://leanprover-community.github.io/blog/posts/riemann-hypothesis/). A. Sutherland, https://math.mit.edu/~drew/grh/. L. Alpöge, https://alpo.ge/remark.pdf.
+NIST Digital Library of Mathematical Functions, sections 25.2 and 25.10. A. Odlyzko, tables of zeros of the zeta function (https://www-users.cse.umn.edu/~odlyzko/zeta_tables/).
+
+### Elliptic Curve
+
+<!-- key: model.elliptic -->
+Elliptic Curve — the curve y² = x³ + ax + b, and how its points are added. Many of the keys that sign messages and payments are made this way.
+To add two points, draw the line through them. It meets the curve in a third place. Go straight across the mirror line from there, and that is the sum. To add a point to itself, take the line that just touches the curve.
+
+POINT picks a point P, and STEPS adds it again and again: 2P, 3P, 4P. The beam draws each line and each step across the mirror, the last one brightest. A and B bend the curve, which is one piece or a loop and an open branch. NAME writes the names. A line or a point that is outside the picture is cut off at its edge.
+There is one more point, at infinity, straight up and down. It is this addition's zero: a point and its mirror image add up to it.
+Where 4a³ + 27b² is 0 the curve crosses itself or has a sharp tip, as at A −3 and B 2. The adding breaks down there, so only the curve is drawn, and PTS reads SING.
+
+Behind it is a circle. Each point has a hidden angle, and adding points adds their angles, so P, 2P, 3P go round in equal steps. TURN under the knobs is the step, in degrees. Gone round evenly, the x and the y of the loop are two smooth waveforms, Weierstrass's function and its slope.
+That is the sound: Model Out plays them as X and Y, one round to a cycle, 110 Hz at the default SPD, and the Keys play them with SHP on outline. A and B change the tone. A curve in one piece runs off to infinity once a round and is held at the picture's edge, which sounds sharper.
+
+OVER at prime counts as a clock does, with a prime number of hours. A and B are taken to the nearest whole number. The curve falls apart into dots, and still each has its mirror image and the same addition works.
+The beam goes from P to 2P to 3P, and they jump about with no pattern to see. PTS is how many points there are, with the one at infinity, and TURN how many steps bring P round to it.
+Model Out plays the dots in that order, which is a rough buzz.
+Notes light multiples: C is P, C sharp 2P, D 3P and so on.
+
+A public key is such a dot. The curve that Bitcoin and Skycoin use, secp256k1, is y² = x³ + 7, so set A to 0 and B to 7. Its prime has 256 bits, 78 digits, where the largest here is 499.
+The secret key is the number of steps, the public key is the dot they end on, and in what looks like noise nobody knows a quick way back from the dot to the number. No key is read in or shown here.
+
+What is proved: the addition, the hidden angle and the count of the dots are textbook mathematics. We checked them by computer: the angle against the chords, and over every prime here that each round's length divides the number of points.
+What is not proved: that there is no quick way back from a public key. It is believed, because nobody has shown one. A large enough quantum computer would have one.
+What is claimed: on 19 December 2026 OpenAI published a preprint that proves the part of the Birch and Swinnerton-Dyer conjecture that is about how many independent points with fractions for x and y a curve has.
+It does not settle the rest of the conjecture in general. A. Sutherland's checks of its Lean proof all passed. We know of no referee's report. It does not touch the safety of keys.
+What is only our picture: the notes, and the dots' mirror line laid through the middle.
+
+Sources: NIST Digital Library of Mathematical Functions, section 23.20(ii). Certicom, SEC 2: Recommended Elliptic Curve Domain Parameters, version 2, section 2.4.1.
+https://github.com/openai/math, lean/docs/386.md. A. Sutherland, https://math.mit.edu/~drew/openai-bsd/.
+
 ### Sound Tube
 
 <!-- key: model.soundtube -->

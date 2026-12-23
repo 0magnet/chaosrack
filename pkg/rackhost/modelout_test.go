@@ -66,3 +66,29 @@ func TestModelOutPlaysTheDuffingOscillator(t *testing.T) {
 		t.Errorf("x is above for %d and below for %d of %d samples: not both wells", pos, neg, len(x))
 	}
 }
+
+// Model Out plays the waveform the Elliptic Curve has, 110 Hz at SPD's
+// default, and is silent on a figure that has none.
+func TestModelOutPlaysAFigureCycle(t *testing.T) {
+	r, _ := idleRack(t, "lorenz")
+	for key, plays := range map[string]bool{"elliptic": true, "chair": false} {
+		set(t, r, r.selector, key)
+		r.mu.Lock()
+		r.soundFigure(key)
+		r.mu.Unlock()
+		var out [3][]float32
+		r.sound.mu.Lock()
+		v := r.sound.model
+		v.render(&out, sampleRate)
+		r.sound.mu.Unlock()
+		rounds := 0
+		for i := 1; i < len(out[1]); i++ {
+			if out[1][i-1] < 0 && out[1][i] >= 0 {
+				rounds++
+			}
+		}
+		if plays != (rounds >= 109 && rounds <= 111) || !plays && rounds != 0 {
+			t.Errorf("%s goes round %d times in a second", key, rounds)
+		}
+	}
+}

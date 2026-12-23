@@ -91,6 +91,10 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 		coupledVoiceRender(&v.pair, out, n, sr)
 		return
 	}
+	if c, own := figureCycle(mode); own {
+		v.phase = CyclePlay(out, c, v.phase, modelSpeed(), float64(modelOut.level)/100, sr)
+		return
+	}
 	if beamSounds(mode) {
 		v.beamOut(out, n, sr)
 		return

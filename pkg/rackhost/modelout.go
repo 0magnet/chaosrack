@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
@@ -13,6 +14,8 @@ import (
 // at audio rate. The page's (attractor's sonify_js.go) ported for the models
 // with equations; a parametric curve the page plays by scanning its drawn
 // trail, and a solid by its beam, which are the page's still.
+// A figure with a waveform of its own (attractor.CycledFigure) plays that, here
+// and there.
 //
 // SPD is integrator steps a sample, in semitones: 0 is one step a sample and
 // every 12 up twice as fast. LVL is the level. Each output is centered and
@@ -32,16 +35,24 @@ type modelVoice struct {
 	scale      audiosrc.ModelScale
 	hold       dynamics.HoldRun // its place on the loop of a held flow
 
-	pair attractor.CoupledVoice // the Coupled Pair's
+	pair   attractor.CoupledVoice // the Coupled Pair's
+	cycle  beampath.Cycle         // the waveform of model cycled, a figure that has its own
+	cycled string
+	phase  float64 // where on it, 0 to 1
 }
 
 // coupledKey is the Coupled Pair, whose two flows Model Out plays by the side
 // of each other.
 const coupledKey = "coupled"
 
-// plays reports whether the chosen model has equations to play.
+// cycles reports whether the chosen model has a waveform of its own.
+func (v *modelVoice) cycles() bool {
+	return v.cycled != "" && v.cycled == v.want && len(v.cycle.Places) > 0
+}
+
+// plays reports whether the chosen model has equations or a waveform to play.
 func (v *modelVoice) plays() (known bool) {
-	if v.want == coupledKey {
+	if v.cycles() || v.want == coupledKey {
 		return true
 	}
 	v.params.Use(func() { _, known = dynamics.FlowFor4(v.want) })
@@ -60,6 +71,10 @@ func (v *modelVoice) render(out *[3][]float32, n int) {
 	if v.want == coupledKey {
 		v.mode = ""
 		v.pair.Render(out, n, v.speed, v.level, sampleRate)
+		return
+	}
+	if v.cycles() {
+		v.phase = attractor.CyclePlay(out, v.cycle, v.phase, v.speed, v.level, sampleRate)
 		return
 	}
 	played := false

@@ -32,10 +32,17 @@ func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
 	struck := r.sound.keys.strikes.Since(&v.keys)
 	r.sound.mu.Unlock()
 	attractor.KeysPressed(v.fig, held, struck)
-	return r.soundFigureOf(key, v, func() [4][]float32 {
+	fig, reach := r.soundFigureOf(key, v, func() [4][]float32 {
 		l, rt, a, b := r.sound.fourSince(&v.read)
 		return [4][]float32{l, rt, a, b}
 	})
+	if c, ok := v.fig.(attractor.CycledFigure); ok {
+		cycle := c.Cycle()
+		r.sound.mu.Lock()
+		r.sound.model.cycle, r.sound.model.cycled = cycle, key
+		r.sound.mu.Unlock()
+	}
+	return fig, reach
 }
 
 // soundFigureOf is model key's view v, moved on by the sound fresh gives it.

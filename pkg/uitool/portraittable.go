@@ -263,6 +263,19 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("coupled-couple", 1.8)
 		},
 	},
+	"chair": {
+		link: played("lw=2&rot=25,-35,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 240,
+		turn: wholeTurn, move: swingKnob("chair-spread", 0, 0.8),
+		caption: chordNames(songChords),
+	},
+	"zeta": {
+		link: "lw=2&rot=12,25,0&p.zeta-dim=1&p.zeta-names=1", seconds: 10, loopPx: 360,
+		turn: wholeTurn,
+	},
+	"elliptic": {
+		link: "lw=2&p.elliptic-names=1", seconds: 10, loopPx: 360, whole: true,
+		move: swingKnob("elliptic-b", 1, 7),
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {

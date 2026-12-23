@@ -19,7 +19,7 @@ func TestSoundFigureFramesDiffer(t *testing.T) {
 		}
 		note[i] = float32(0.3 * math.Sin(2*math.Pi*hz*float64(i)/renderSampleRate))
 	}
-	for _, key := range []string{"padic", "bands", "unitdist", "harmony", "songsphere"} {
+	for _, key := range []string{"padic", "bands", "unitdist", "chair", "zeta", "elliptic", "harmony", "songsphere"} {
 		figs := soundFigureFrames(attractor.NewSoundFigure(key), note, note, 3, len(note))
 		for i := 1; i < len(figs); i++ {
 			if slices.Equal(figs[i].Points, figs[i-1].Points) && slices.Equal(figs[i].Lights, figs[i-1].Lights) {

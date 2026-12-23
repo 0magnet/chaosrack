@@ -141,6 +141,7 @@ func (s *sound) scopeFeed(t *scopeTube, in int, dst []float32) {
 		t.model.params = s.model.params
 		t.model.want, t.model.speed, t.model.level = s.model.want, s.model.speed, s.model.level
 		t.model.pair.Follow(&s.model.pair)
+		t.model.cycle, t.model.cycled = s.model.cycle, s.model.cycled
 		t.model.render(&t.mo, len(dst))
 		copy(dst, t.mo[in-scopeInModelX])
 	}
