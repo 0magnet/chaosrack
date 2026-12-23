@@ -297,6 +297,11 @@ function docked() {
   P.bar.style.cursor = at === 'top' || at === 'bottom' ? 'ns-resize' : inner ? 'default' : 'move';
 }
 
+// press is a title bar button's act, once its click is over: hiding the
+// window takes it off the page at once, and the click would still go on to the
+// terminal's own listener on it, by then released.
+function press(kind, edge) { setTimeout(function () { act(kind, 0, 0, edge); }, 0); }
+
 // gripAt is where each of the window's edges and corners is grabbed, by
 // compass direction: each sizes the window from its side. They reach a
 // little past the window, so an edge is easy to find.
@@ -412,7 +417,7 @@ return {
       k.title = b[1] === 'float' ? 'float: a window over the model' : 'dock to the ' + b[1];
       k.style.cssText = 'cursor:pointer;padding:0 4px;border-radius:3px;font-size:13px';
       k.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-      k.addEventListener('click', function () { act('dock', 0, 0, b[1]); });
+      k.addEventListener('click', function () { press('dock', b[1]); });
       bar.appendChild(k);
       docks.push({ k: k, edge: b[1] });
     });
@@ -421,7 +426,7 @@ return {
       k.textContent = b[0]; k.title = b[2];
       k.style.cssText = 'cursor:pointer;padding:0 5px;font-size:15px';
       k.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-      k.addEventListener('click', function () { act(b[1], 0, 0); });
+      k.addEventListener('click', function () { press(b[1]); });
       bar.appendChild(k);
     });
     var body = doc.createElement('div');
