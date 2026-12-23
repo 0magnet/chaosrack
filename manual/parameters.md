@@ -1455,6 +1455,35 @@ INTG — the integrator every flow is stepped by: euler or rk4
 <!-- key: rst-custom-int-select -->
 Reset INTG (rk4)
 
+### Holding chaos
+
+<!-- key: p.hold -->
+HOLD — how firmly small nudges hold the flow on one of the loops hidden in it. 0 is off, and the flow runs wild.
+From about 0.2 up, the flow is caught the next time it comes near the loop, and the tangle settles into a ring. Back at 0 it goes wild again.
+LOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.
+A held flow is stepped by rk4, whatever INTG says.
+
+<!-- key: p.loop -->
+LOOP — which of the flow's hidden loops HOLD catches it on. 1 is the simplest, and each one after it goes round more times before it closes.
+It does nothing while HOLD is at 0.
+
+<!-- key: p.hold-refused -->
+Not on this flow: {why}.
+
+### The loops hidden in chaos
+
+A chaotic flow never repeats, yet it is full of paths that do. Any number of closed loops run through it, and the flow keeps passing close to them. It never stays, because every loop is like the ridge of a roof: the smallest step to the side grows until it has slid off.
+
+HOLD watches how far the flow is from one loop and nudges it back, a little at a time. It waits until the flow comes near by itself, and pushes no harder than a twentieth of the flow's usual speed. Once the flow is on the loop there is almost nothing left to correct, so the nudge shrinks to almost nothing. The second hold display shows its size, in percent of the flow's speed. The ring you see is the flow itself, going round a path it always had.
+
+[The Lorenz flow, ready to be held](https://chaosrack.magnetosphere.net/#lorenz&rb=1&ar=0&lw=3&sp=-0.7&tr=10000) opens running wild. Turn HOLD up to about 0.5 and wait a moment for it to be caught. Then turn it back to 0: for a while nothing seems to happen, and then it is gone.
+
+- The link draws a short, slow trail (TRAIL −, with SPEED turned down) so that the catch and the escape can be followed. The usual trail is drawn whole every frame and changes at once. With POINTS S a whole swarm gathers on the loop.
+- To hear it, set MODEL X on the Mixer to a speaker, and turn SPD in Model Out up to about 0. A wild flow is a rough noise, and a held one is a steady note.
+- Try LOOP 2 and up. The ring winds round more times, and the note gets lower.
+- Turn one of the flow's own constants while it is held, and the loop moves with it. If the loop is gone at the new setting, the flow is let go and the display says no loop.
+- A few flows cannot be held. Their HOLD is dark, and its tooltip says why.
+
 ### Model switches
 
 #### ITER (Custom)

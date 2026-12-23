@@ -134,6 +134,21 @@ Plain reading of the exponent: chaotic, periodic, settling (converging) or diver
 <!-- key: lyap-remeasure -->
 Re-measure now. A run is a few hundred thousand integration steps, so it is done on demand rather than every frame.
 
+### Hold
+
+<!-- key: mro-hold -->
+Hold — what the flow's HOLD knob is doing, and how hard it pushes. For the flows, whose HOLD and LOOP are in the bank.
+
+<!-- key: hold-led -->
+What HOLD is doing. free: it is off.
+seeking: it waits for the flow to come near the loop, or looks for the loop.
+held: the flow is on it.
+no loop: there is none at these constants, so the flow was let go.
+refused: this flow has none that can be held
+
+<!-- key: hold-nudge -->
+How hard HOLD is pushing now, in percent of the flow's usual speed. Once the flow is held it falls almost to nothing
+
 ### Text
 
 <!-- key: mro-scopetext -->
