@@ -5,6 +5,8 @@ package attractor
 import (
 	"strconv"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // scanTrail is a flow's trail as the scan generators run it on: the last
@@ -19,6 +21,9 @@ type scanTrail struct {
 	win    [][3]float32
 	sig    string // the mode and Trail the window holds
 	seq    uint64 // gpu.uploadSeq once the window was last uploaded
+
+	catch   TrailCatch
+	catchOf string // the mode catch is of
 }
 
 var scan = scanTrail{frames: 1}
@@ -45,7 +50,8 @@ func (s *scanTrail) begin(mode string, sub, budget int) int {
 	n := sim.steps
 	sig := mode + "|" + strconv.Itoa(n)
 	run := n
-	if s.sig != sig || s.seq != gpu.uploadSeq || centerWarm.on || len(s.win) != n {
+	fresh := s.sig != sig || s.seq != gpu.uploadSeq || centerWarm.on || len(s.win) != n
+	if fresh {
 		s.pace.Reset()
 		s.sig = sig
 		if cap(s.win) < n {
@@ -57,8 +63,25 @@ func (s *scanTrail) begin(mode string, sub, budget int) int {
 		// as effSubSteps keeps the Trail's own run in it.
 		run = min(s.pace.Points(n, s.frames), max(n, budget/max(sub, 1)))
 	}
+	if k, catching := s.catching(mode, n); catching && !fresh {
+		run = k
+	}
 	from, skip := TrailSlide(s.win, run)
 	return from - skip
+}
+
+// catching is how far the trail of n runs on while HOLD catches the flow or
+// lets it go (TrailCatch), and whether it is doing that.
+func (s *scanTrail) catching(mode string, n int) (k int, on bool) {
+	if s.catchOf != mode {
+		s.catchOf, s.catch = mode, TrailCatch{}
+	}
+	loop, held := dynamics.HoldAsked(mode), false
+	if loop > 0 {
+		state, _ := dynamics.HoldStateAt(mode, holdAt(mode))
+		held = state == dynamics.HoldHeld
+	}
+	return s.catch.Points(n, s.frames, loop, held)
 }
 
 // put keeps point i of the window, when i is one to keep.

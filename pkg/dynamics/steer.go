@@ -121,7 +121,7 @@ type Steer struct {
 
 // newSteer is l held at hold, 0 to 1. At 1 the pull is twice what a small
 // distance needs to be brought in by well over half in a turn, against the
-// flow's own growth; under about 0.2 the flow slips off.
+// flow's own growth; under 0.05 to 0.4, by the loop, the flow slips off.
 func newSteer(l *Loop, hold, stiff float64) *Steer {
 	s := &Steer{loop: l, gain: make([]float64, len(l.at)), most: steerPushMost * l.speed}
 	pull := 1.5*max(l.Exponent(), 0) + float64(l.Turns)/l.Period
@@ -130,6 +130,10 @@ func newSteer(l *Loop, hold, stiff float64) *Steer {
 	}
 	return s
 }
+
+// holdStrength is the hold of a HOLD knob off 0: from a half, at which every
+// loop is known to hold (TestLoopSeeds), so that no position of it slips.
+func holdStrength(knob float64) float64 { return 0.5 + 0.5*min(knob, 1) }
 
 // HoldRun is what one run of a flow remembers of being held, between one look
 // at the flow (FlowSteered4) and the next: where along the loop it was. A loop
@@ -268,7 +272,7 @@ func steerFor(mode string, now bool) *Steer {
 		return nil
 	}
 	seeds := loopSeeds[mode]
-	number := min(max(int(k.loop+0.5), 1), len(seeds.loops))
+	number := HoldAsked(mode)
 	seed := seeds.loops[number-1]
 	f, ok := steerFieldOf(mode)
 	if !ok {
@@ -334,7 +338,7 @@ func steerFor(mode string, now bool) *Steer {
 		return nil
 	}
 	if e.made == nil || e.hold != k.hold {
-		e.made, e.hold = newSteer(e.loop, float64(k.hold), seed.stiff), k.hold
+		e.made, e.hold = newSteer(e.loop, holdStrength(float64(k.hold)), seed.stiff), k.hold
 	}
 	return e.made
 }
@@ -374,6 +378,16 @@ func FlowSteered(mode string, r *HoldRun) (dt float64, f Deriv, held, ok bool) {
 		return dt, h.field3(f, r), true, true
 	}
 	return dt, f, false, true
+}
+
+// HoldAsked is the loop mode is asked to be held on as its knobs stand, or 0
+// while it runs free.
+func HoldAsked(mode string) int {
+	k := steerKnobsOf[mode]
+	if k == nil || !(k.hold > 0) || HoldLoops(mode) == 0 {
+		return 0
+	}
+	return min(max(int(k.loop+0.5), 1), HoldLoops(mode))
 }
 
 // HoldState is what a flow's HOLD is doing.

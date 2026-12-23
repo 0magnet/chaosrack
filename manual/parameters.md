@@ -1459,7 +1459,8 @@ Reset INTG (rk4)
 
 <!-- key: p.hold -->
 HOLD — how firmly small nudges hold the flow on one of the loops hidden in it. 0 is off, and the flow runs wild.
-From about 0.2 up, the flow is caught the next time it comes near the loop, and the tangle settles into a ring. Back at 0 it goes wild again.
+Anywhere above 0, the flow is caught the next time it comes near the loop, and over a second or two the tangle settles into a ring. Higher pulls it in harder. Back at 0 it goes wild again.
+The trail runs slowly while the flow is caught or let go, so that you can see it happen.
 LOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.
 A held flow is stepped by rk4, whatever INTG says.
 

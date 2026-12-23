@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"math"
 	"sync"
 	"testing"
@@ -290,5 +291,43 @@ func TestASlowLiveFrameRunsOnATrailPastItsWindow(t *testing.T) {
 	}
 	if exact.at != exactSteps.at {
 		t.Errorf("a render's frame of six ran on to %.4f, six of one to %.4f", exact.at, exactSteps.at)
+	}
+}
+
+// Turned to HOLD, a flow is seen to settle: the trail goes over to the loop
+// in a second or more, at its own pace again afterwards, and the same letting
+// go.
+func TestHoldIsSeenToCatchTheTrail(t *testing.T) {
+	p, _ := dynamics.ParamByID("lorenz" + dynamics.HoldSuffix)
+	tr := trail{params: dynamics.NewParamSet()}
+	const n = 10000
+	moved := func() int { // points of the window that are new since the last frame
+		last := tr.pts[n-1]
+		tr.advance("lorenz", n, 0, 1)
+		for i, at := range tr.pts {
+			if at == last {
+				return n - 1 - i
+			}
+		}
+		return n
+	}
+	tr.advance("lorenz", n, 0, 1)
+	if k := moved(); k != n {
+		t.Fatalf("a free trail moves %d points a frame, want all %d", k, n)
+	}
+	for _, hold := range []float32{0.5, 0} {
+		tr.params.ValuesSet(map[*float32]float32{p.Value: hold})
+		frames := 0
+		for ; frames < 1000; frames++ {
+			if k := moved(); k > n/2 {
+				break
+			}
+		}
+		if frames < 60 || frames > 480 {
+			t.Errorf("HOLD at %v shows over %d frames, want a second or more", hold, frames)
+		}
+		if held := tr.holdTexts[0] == "held"; held != (hold > 0) {
+			t.Errorf("HOLD at %v reads %q", hold, tr.holdTexts[0])
+		}
 	}
 }

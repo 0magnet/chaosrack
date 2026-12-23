@@ -19,10 +19,7 @@ func holdShow(mode string) {
 	if viewPass > 0 || !pclock.due || !dynamics.HoldKnown(mode) {
 		return
 	}
-	at := [4]float64{sim.x64, sim.y64, sim.z64}
-	if mode == "hyperrossler" { // its trail is kept in single precision, with a fourth state
-		at = [4]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW)}
-	}
+	at := holdAt(mode)
 	if swarm.on && len(swarm.s.P) > 0 {
 		p := swarm.s.P[0]
 		at = [4]float64{p[0], p[1], p[2]}
@@ -34,6 +31,14 @@ func holdShow(mode string) {
 			setDotText(dom.Doc.Call("getElementById", id), text)
 		}
 	}
+}
+
+// holdAt is the state of the trail's run of mode.
+func holdAt(mode string) [4]float64 {
+	if mode == "hyperrossler" { // its trail is kept in single precision, with a fourth state
+		return [4]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW)}
+	}
+	return [4]float64{sim.x64, sim.y64, sim.z64}
 }
 
 // markRefusedHold disables cell when it is the HOLD or LOOP of a flow that

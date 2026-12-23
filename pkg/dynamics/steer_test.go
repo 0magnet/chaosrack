@@ -222,3 +222,15 @@ func BenchmarkLoop(b *testing.B) {
 		}
 	})
 }
+
+// No position of the HOLD knob above 0 is too weak to hold.
+func TestTheLowestHoldHolds(t *testing.T) {
+	holdSet(t, "lorenz", 0.01, 1)
+	r := &HoldRun{}
+	if _, state, nudge := holdRun(r, [4]float64{1, 1, 20}, 60); state != HoldHeld || nudge > 1e-3 {
+		t.Errorf("at 0.01: %v, nudge %g", state, nudge)
+	}
+	if got := holdStrength(0.01); got < 0.5 {
+		t.Errorf("0.01 holds with %g, under what every loop is known to need", got)
+	}
+}

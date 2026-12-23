@@ -28,6 +28,7 @@ type trail struct {
 	// params is the rack's constants, which the flow is run at.
 	params *dynamics.ParamSet
 	hold   dynamics.HoldRun // its place on the loop of a held flow
+	catch  attractor.TrailCatch
 	// holdTexts are the HOLD displays for the run (dynamics.HoldTexts).
 	holdTexts [2]string
 }
@@ -113,6 +114,12 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 		if !t.exact {
 			run = min(run, 2*n)
 		}
+	}
+	if fresh {
+		t.catch = attractor.TrailCatch{}
+	}
+	if k, catching := t.catch.Points(n, frames, dynamics.HoldAsked(key), t.holdTexts[0] == "held"); catching && len(t.pts) == n {
+		run = k
 	}
 	if cap(t.pts) < n {
 		t.pts = make([][3]float64, n)
