@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -16,8 +17,9 @@ import (
 // curve's three axes, each the axis's own series, which the browser cuts to
 // what the note has room for. Six gains mix them to the left and the right,
 // and all the notes' gains follow the same six numbers, so a turn is those
-// numbers moving. Every note has two such sets, one of them silent: another
-// outline is given to the silent one, and the two change over.
+// numbers moving. Another outline comes with oscillators and gains of its own,
+// the two change over, and the ones before go: a second set kept silent on
+// every note cost the audio thread as much as the one heard.
 
 // keysOutline is which outline the notes play.
 type keysOutline struct {
@@ -49,7 +51,16 @@ type keysOutlineSet struct {
 type keyOutline struct {
 	voice *keyVoice
 	hz    float64
-	oscs  [2][3]js.Value
+	out   js.Value // where its left and right meet
+	// now is what plays it, and was what did until the last change over.
+	now, was keyOutlineOscs
+}
+
+// keyOutlineOscs is one outline on one note's wave.
+type keyOutlineOscs struct {
+	oscs   []js.Value
+	gains  []js.Value
+	routes []lfoRoute
 }
 
 var keysLines keysOutline
@@ -65,7 +76,7 @@ const (
 
 // keysOutlineCost is how many more sources than a plain wave one note's wave
 // is.
-const keysOutlineCost = 5
+const keysOutlineCost = 2
 
 func (o *keysOutline) ensure(ctx js.Value) {
 	if o.ctx.Truthy() {
@@ -131,46 +142,101 @@ func (o *keysOutline) move(now float64) {
 			continue
 		}
 		live = append(live, n)
-		for axis, osc := range n.oscs[o.live] {
-			osc.Call("setPeriodicWave", s.waves[axis])
-			osc.Get("frequency").Set("value", n.hz/s.note)
+		n.leave()
+		n.was = n.now
+		n.play(o.ctx, s, now+keysOutlineLead)
+		n.follow(o.ctx)
+		for _, osc := range n.was.oscs {
+			osc.Call("stop", min(now+keysOutlineQuiet, n.voice.end))
 		}
 	}
 	clear(o.notes[len(live):])
 	o.notes = live
-	was.mixTo(outline.Mix{}, now, keysOutlineFade)
-	s.mixTo(s.loud.Mix(o.turn), now, keysOutlineFade)
-	o.quiet = now + keysOutlineQuiet
+	was.mixTo(outline.Mix{}, now+keysOutlineLead, keysOutlineFade)
+	s.mixTo(s.loud.Mix(o.turn), now+keysOutlineLead, keysOutlineFade)
+	o.quiet = now + keysOutlineLead + keysOutlineQuiet
+}
+
+// keysOutlineLead is how far ahead new oscillators are set to start, so that a
+// note's three all do on the same sample.
+const keysOutlineLead = 0.01
+
+// play has the wave play set s from audio time t0 on.
+func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
+	v := n.voice
+	t0 = max(t0, v.start)
+	p := &n.now
+	*p = keyOutlineOscs{}
+	for axis := range s.waves {
+		osc := ctx.Call("createOscillator")
+		osc.Call("setPeriodicWave", s.waves[axis])
+		osc.Get("frequency").Set("value", n.hz/s.note)
+		for side := range s.mix {
+			g := ctx.Call("createGain")
+			g.Get("gain").Set("value", 0)
+			s.mix[side][axis].Call("connect", g.Get("gain"))
+			p.routes = append(p.routes, lfoRoute{s.mix[side][axis], g.Get("gain")})
+			osc.Call("connect", g)
+			g.Call("connect", n.out, 0, side)
+			p.gains = append(p.gains, g)
+		}
+		osc.Call("start", t0)
+		p.oscs = append(p.oscs, osc)
+	}
+	v.srcs = append(v.srcs, p.oscs...)
+	v.mods = append(v.mods, p.routes...) // lfoLeave lets go of them
+}
+
+// follow has the oscillators just made bend and shake as the note's others do,
+// and stop with them.
+func (n *keyOutline) follow(ctx js.Value) {
+	v := n.voice
+	for _, osc := range n.now.oscs {
+		tuneSource(osc, v.tuning.Glides())
+		if synth.LFO.Moves(keysynth.LFODestPitch) {
+			v.mods = append(v.mods, lfo.route(ctx, keysynth.LFODestPitch, osc.Get("detune"))...)
+		}
+		if v.released {
+			osc.Call("stop", v.end)
+		}
+	}
+}
+
+// leave lets go of what the change over before the last left silent.
+func (n *keyOutline) leave() {
+	if n.was.oscs == nil {
+		return
+	}
+	v := n.voice
+	gone := func(p js.Value) bool {
+		return slices.ContainsFunc(n.was.routes, func(r lfoRoute) bool { return r.param.Equal(p) }) ||
+			slices.ContainsFunc(n.was.oscs, func(o js.Value) bool { return o.Get("detune").Equal(p) })
+	}
+	v.mods = slices.DeleteFunc(v.mods, func(r lfoRoute) bool {
+		if !gone(r.param) {
+			return false
+		}
+		r.from.Call("disconnect", r.param)
+		return true
+	})
+	v.srcs = slices.DeleteFunc(v.srcs, func(s js.Value) bool {
+		return slices.ContainsFunc(n.was.oscs, s.Equal)
+	})
+	for _, g := range n.was.gains {
+		g.Call("disconnect")
+	}
+	n.was = keyOutlineOscs{}
 }
 
 // start is a wave of the note v at hz from audio time t0, its left and right
 // on one node.
 func (o *keysOutline) start(ctx js.Value, v *keyVoice, hz, t0 float64) js.Value {
 	o.ensure(ctx)
-	n := &keyOutline{voice: v, hz: hz}
-	out := ctx.Call("createChannelMerger", 2)
-	for i := range o.sets {
-		s := &o.sets[i]
-		for axis := range s.waves {
-			osc := ctx.Call("createOscillator")
-			osc.Call("setPeriodicWave", s.waves[axis])
-			osc.Get("frequency").Set("value", hz/s.note)
-			n.oscs[i][axis] = osc
-			for side := range s.mix {
-				g := ctx.Call("createGain")
-				g.Get("gain").Set("value", 0)
-				s.mix[side][axis].Call("connect", g.Get("gain"))
-				v.mods = append(v.mods, lfoRoute{s.mix[side][axis], g.Get("gain")}) // lfoLeave lets go of it
-				osc.Call("connect", g)
-				g.Call("connect", out, 0, side)
-			}
-			osc.Call("start", t0)
-			v.srcs = append(v.srcs, osc)
-		}
-	}
+	n := &keyOutline{voice: v, hz: hz, out: ctx.Call("createChannelMerger", 2)}
+	n.play(ctx, &o.sets[o.live], t0)
 	o.notes = append(o.notes, n)
 	v.sided = true
-	return out
+	return n.out
 }
 
 // tick follows the model: its curve, and how it is turned.
@@ -212,6 +278,11 @@ func (o *keysOutline) tick() {
 		s.mixTo(s.loud.Mix(turn), now, keysOutlineTurn)
 	}
 	o.move(now)
+	if now >= o.quiet {
+		for _, n := range o.notes {
+			n.leave()
+		}
+	}
 }
 
 // outlineSceneNow is what the outline is taken from now.

@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"math"
+	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
@@ -28,20 +29,25 @@ func (v *keyVoice) tune(glides []keysynth.TuningGlide) {
 		return
 	}
 	for _, s := range v.srcs {
-		d := s.Get("detune")
-		if !d.Truthy() {
-			continue
+		tuneSource(s, glides)
+	}
+}
+
+// tuneSource puts glides on source s, if it has a pitch.
+func tuneSource(s js.Value, glides []keysynth.TuningGlide) {
+	d := s.Get("detune")
+	if len(glides) == 0 || !d.Truthy() {
+		return
+	}
+	d.Call("cancelScheduledValues", glides[0].At)
+	for _, g := range glides {
+		if g.Joined {
+			d.Call("linearRampToValueAtTime", g.From, g.At)
+		} else {
+			d.Call("setValueAtTime", g.From, g.At)
 		}
-		d.Call("cancelScheduledValues", glides[0].At)
-		for _, g := range glides {
-			if g.Joined {
-				d.Call("linearRampToValueAtTime", g.From, g.At)
-			} else {
-				d.Call("setValueAtTime", g.From, g.At)
-			}
-			if g.Over > 0 {
-				d.Call("linearRampToValueAtTime", g.To, g.At+g.Over)
-			}
+		if g.Over > 0 {
+			d.Call("linearRampToValueAtTime", g.To, g.At+g.Over)
 		}
 	}
 }

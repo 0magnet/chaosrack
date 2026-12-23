@@ -117,6 +117,9 @@ func TuningCourseOf(midi int, start float64) TuningCourse {
 	return TuningCourse{midi: midi, start: start}
 }
 
+// Glides is the glides still to be followed, for a source that joins the note.
+func (c *TuningCourse) Glides() []TuningGlide { return c.glides }
+
 // Cents is how far from equal temperament the note is at time t.
 func (c *TuningCourse) Cents(t float64) float64 {
 	for i := len(c.glides) - 1; i >= 0; i-- {
