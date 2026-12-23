@@ -37,18 +37,12 @@ func (r *Rack) jamTick(nowMs float64) {
 // member of a family (Sprott A–S) to the family's and its lettered dial to
 // the member. Called with r.mu held.
 func (r *Rack) playModel(key string) error {
-	for _, c := range r.ctls {
-		if !isFamily(c.ID) || len(c.Options) == 0 {
-			continue
-		}
-		for _, o := range c.Options {
-			if o == key {
-				if err := r.set(r.selector, c.Options[0]); err != nil {
-					return err
-				}
-				return r.set(c.ID, key)
-			}
-		}
+	dial, first := r.familyOf(key)
+	if dial == "" {
+		return r.set(r.selector, key)
 	}
-	return r.set(r.selector, key)
+	if err := r.set(r.selector, first); err != nil {
+		return err
+	}
+	return r.set(dial, key)
 }

@@ -128,5 +128,7 @@ func init() {
 		SetW:  func(v float64) { HyperW = float32(v) },
 		Scale: HyperScale,
 		W0:    float64(HyperW0),
+		// Its orbits grow for a thousand time units before the figure is whole.
+		Settle: 1000,
 	})
 }

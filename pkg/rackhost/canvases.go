@@ -220,6 +220,15 @@ func (r *Rack) modelName(key string) string {
 	return strings.TrimSpace(name)
 }
 
+// familyFirstName is the name of the first member of key's family, or "" for
+// a model in none.
+func (r *Rack) familyFirstName(key string) string {
+	if _, first := r.familyOf(key); first != "" {
+		return r.modelName(first)
+	}
+	return ""
+}
+
 // monitorCaptionFace is the monitor caption's face: Go Mono at 9px, as wide
 // a character as the browser's monospace at that size.
 var monitorCaptionFace = sync.OnceValue(func() font.Face {

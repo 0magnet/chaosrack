@@ -150,31 +150,21 @@ func (o *Offline) SelectModel(key string) error { return o.r.ModelSelect(key) }
 // (Sprott B–S), on the family's position with its lettered dial on key.
 func (r *Rack) ModelSelect(key string) error {
 	r.mu.Lock()
-	sel, famID, famPos := r.selector, "", ""
+	sel := r.selector
 	if sel == "" {
 		r.mu.Unlock()
 		return fmt.Errorf("the rack has no model selector")
 	}
-	onSel := slices.Contains(r.ctls[r.byID[sel]].Options, key)
-	if !onSel {
-		for _, c := range r.ctls {
-			if isFamily(c.ID) && len(c.Options) > 0 && slices.Contains(c.Options, key) {
-				famID, famPos = c.ID, c.Options[0]
-				break
-			}
-		}
-	}
+	fam, _ := r.familyOf(key)
+	known := fam != "" || slices.Contains(r.ctls[r.byID[sel]].Options, key)
 	r.mu.Unlock()
-	switch {
-	case onSel:
-		return r.Set(sel, key)
-	case famID != "":
-		if err := r.Set(sel, famPos); err != nil {
-			return err
-		}
-		return r.Set(famID, key)
+	if !known {
+		return fmt.Errorf("the rack has no model %q", key)
 	}
-	return fmt.Errorf("the rack has no model %q", key)
+	if err := r.Set(sel, key); err != nil || fam == "" {
+		return err
+	}
+	return r.Set(fam, key) // the first member stands for them all on the knob
 }
 
 // SetPose puts the model at the X→Y→Z euler pose a, in radians, as a page

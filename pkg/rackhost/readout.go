@@ -134,7 +134,10 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 		}
 		if c.IsSelect {
 			// An empty value reads as its label ("off" for none), not as nothing.
-			if t := strings.TrimSpace(it.Text); t != "" && (value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, labelOf(c, value))) {
+			// A bank is captured with a family's position on its first member.
+			t := strings.TrimSpace(it.Text)
+			model := c.ID == r.selector && value != "" && (t == r.modelName(value) || t == r.familyFirstName(value))
+			if t != "" && (model || value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, labelOf(c, value))) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}
 			continue

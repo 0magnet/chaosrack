@@ -123,6 +123,9 @@ type FlowSys4 struct {
 	// a fresh trajectory needs the seed: outside the browser w is still zero,
 	// and the hyper-Rossler diverges from there.
 	W0 float64
+	// Settle is how long the flow takes from its start to its full size, for one
+	// whose usual transient (DefaultTrajectory) is not enough.
+	Settle float64
 	// Interpreted marks equation-engine systems (AST evaluation, ~10× the
 	// per-step cost of a compiled deriv) so consumers pick the right budget.
 	Interpreted bool

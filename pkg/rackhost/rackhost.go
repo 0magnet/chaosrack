@@ -328,7 +328,7 @@ func (r *Rack) useBank(model string) {
 			continue
 		}
 		c := &r.ctls[i]
-		if id != r.selector && c.Value != captured(c) {
+		if id == r.selector || c.Value != captured(c) {
 			r.turn(c)
 		}
 	}
@@ -409,6 +409,13 @@ func (r *Rack) setHeld(id, value string) error {
 func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
+	}
+	if id == r.selector && id != "" {
+		// A family's member, by its own key (a link's #sprottb): the family's
+		// position, with its lettered dial on it.
+		if dial, first := r.familyOf(value); dial != "" && value != first {
+			return r.playModel(value)
+		}
 	}
 	if handled, err := r.viewControlSet(id, value); handled {
 		return err
@@ -702,7 +709,17 @@ func (r *Rack) turn(c *racktui.Control) {
 		r.light(l, c)
 	}
 	if ro, ok := r.reads[c.ID]; ok {
-		r.write(ro.item, ro.show(c))
+		s := ro.show(c)
+		if c.ID == r.selector && c.Value != "" {
+			s = r.modelName(r.familyMember(c.Value))
+		}
+		r.write(ro.item, s)
+	}
+	if isFamily(c.ID) {
+		// The MODEL display says which member the family's position plays.
+		if i, ok := r.byID[r.selector]; ok && r.byID[c.ID] != i {
+			r.turn(&r.ctls[i])
+		}
 	}
 	if or, ok := r.optRings[c.ID]; ok {
 		r.lightOptions(or, c)
@@ -1243,6 +1260,12 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.View.BackDim = 0.5
 		case dense:
 			fig, o.Fit = dfig, dfit
+		case fig.Kind == attractor.FigurePoints:
+			// A map's cloud, as its iterates run on.
+			if pts, ok := s.cloud.iterateFigure(key, densConsts, paused, run); ok {
+				o.Fit = fig.Points
+				fig.Points = pts
+			}
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 		}
@@ -1414,7 +1437,16 @@ func figureFor(params *dynamics.ParamSet, key string, knob func(id string) float
 		case dynamics.HasFlow(key):
 			o := dynamics.DefaultTrajectory()
 			o.Pause = params.Yield
-			run, known = attractor.Figure{Kind: attractor.FigurePath, Points: dynamics.Trajectory(key, o)}, true
+			var pts [][3]float64
+			if sys, ok := dynamics.FlowFor4(key); ok && sys.Settle > 0 {
+				whole := o
+				whole.Transient, whole.Duration = sys.Settle, sys.Settle/2
+				pts = dynamics.Trajectory(key, whole)
+			}
+			if len(pts) == 0 { // no such flow, or one its constants throw off
+				pts = dynamics.Trajectory(key, o)
+			}
+			run, known = attractor.Figure{Kind: attractor.FigurePath, Points: pts}, true
 		case dynamics.IsMap(key):
 			run, known = attractor.StaticFigure(key, 20000)
 		}
@@ -1590,16 +1622,35 @@ func (r *Rack) model() string {
 			return src
 		}
 	}
+	return r.familyMember(m)
+}
+
+// familyMember is the member a family's lettered dial is on for the family's
+// position on the MODEL knob, and any other model itself. Called with r.mu
+// held.
+func (r *Rack) familyMember(key string) string {
 	for _, c := range r.ctls {
-		if isFamily(c.ID) && len(c.Options) > 0 && c.Options[0] == m {
+		if isFamily(c.ID) && len(c.Options) > 0 && c.Options[0] == key {
 			return c.Value
 		}
 	}
-	return m
+	return key
 }
 
 // latticeSolid marks the Lattice's own solids on its SRC, as the page does.
 const latticeSolid = "solid:"
+
+// familyOf is the lettered dial that has model key among its members, and the
+// member that stands for them all on the MODEL knob, or "". Called with r.mu
+// held.
+func (r *Rack) familyOf(key string) (dial, first string) {
+	for _, c := range r.ctls {
+		if isFamily(c.ID) && len(c.Options) > 0 && slices.Contains(c.Options, key) {
+			return c.ID, c.Options[0]
+		}
+	}
+	return "", ""
+}
 
 // isFamily reports whether id is a family's lettered dial.
 func isFamily(id string) bool { return strings.HasPrefix(id, "fam-") }

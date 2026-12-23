@@ -248,9 +248,9 @@ func TestTheTrailRunsOnByTimeNotByFrame(t *testing.T) {
 		if len(tr.pts) != n {
 			t.Errorf("at %v Hz the trail is %d points long, want %d", hz, len(tr.pts), n)
 		}
-		if tr.x != at60.x || tr.y != at60.y || tr.z != at60.z {
-			t.Errorf("after a second at %v Hz the head is at %.4f %.4f %.4f, at 60 Hz %.4f %.4f %.4f",
-				hz, tr.x, tr.y, tr.z, at60.x, at60.y, at60.z)
+		if tr.at != at60.at {
+			t.Errorf("after a second at %v Hz the head is at %.4f, at 60 Hz %.4f",
+				hz, tr.at, at60.at)
 		}
 		if tr.pts[0] != at60.pts[0] {
 			t.Errorf("after a second at %v Hz the trail's tail is at %v, at 60 Hz %v", hz, tr.pts[0], at60.pts[0])
@@ -265,8 +265,8 @@ func TestADroppedFrameStaysInTheBudget(t *testing.T) {
 	b.advanceIn("lorenz", 1000, 0, 1, 2000)
 	a.advanceIn("lorenz", 1000, 0, 6, 2000) // six frames' run, cut to the budget's two
 	b.advanceIn("lorenz", 1000, 0, 2, 2000)
-	if a.x != b.x || a.y != b.y || a.z != b.z {
-		t.Errorf("a dropped frame ran past the budget: head %.4f %.4f %.4f, budget's %.4f %.4f %.4f", a.x, a.y, a.z, b.x, b.y, b.z)
+	if a.at != b.at {
+		t.Errorf("a dropped frame ran past the budget: head %.4f, budget's %.4f", a.at, b.at)
 	}
 }
 
@@ -281,14 +281,14 @@ func TestASlowLiveFrameRunsOnATrailPastItsWindow(t *testing.T) {
 	}
 	live.advance("lorenz", n, 0, 6)
 	at30.advance("lorenz", n, 0, 2)
-	if live.x != at30.x || live.y != at30.y || live.z != at30.z {
-		t.Errorf("a live frame of six ran on to %.4f %.4f %.4f, one of two to %.4f %.4f %.4f", live.x, live.y, live.z, at30.x, at30.y, at30.z)
+	if live.at != at30.at {
+		t.Errorf("a live frame of six ran on to %.4f, one of two to %.4f", live.at, at30.at)
 	}
 	exact.advance("lorenz", n, 0, 6)
 	for range 6 {
 		exactSteps.advance("lorenz", n, 0, 1)
 	}
-	if exact.x != exactSteps.x || exact.y != exactSteps.y || exact.z != exactSteps.z {
-		t.Errorf("a render's frame of six ran on to %.4f %.4f %.4f, six of one to %.4f %.4f %.4f", exact.x, exact.y, exact.z, exactSteps.x, exactSteps.y, exactSteps.z)
+	if exact.at != exactSteps.at {
+		t.Errorf("a render's frame of six ran on to %.4f, six of one to %.4f", exact.at, exactSteps.at)
 	}
 }

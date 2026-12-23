@@ -27,6 +27,7 @@ type cloudState struct {
 	densOn  bool
 	orbits  dynamics.Orbits
 	levels  []byte
+	iterate iterateRing
 	// params is the rack's constants, which both are run at.
 	params *dynamics.ParamSet
 }
@@ -87,6 +88,65 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		c.swarm.Step(f, dt*scale, steps, dynamics.UsingEuler())
 	}
 	return c.swarm.P, true
+}
+
+// iterateRing is a map's cloud as the page keeps it (mapgen_js.go): its last
+// points iterates, each frame's new ones in place of the oldest.
+type iterateRing struct {
+	key    string // the map, and what its constants stood at (constantsAt)
+	orbits dynamics.Orbits
+	pts    [][3]float64
+	at     int // the slot written next
+	orbit  int // the orbit stepped next
+}
+
+// iteratesPerFrame is the most iterates a full cloud takes in a frame. The
+// page gives them 6 ms.
+const iteratesPerFrame = 20_000
+
+// iterateFigure runs the map key on and returns its cloud, n points, or false
+// for a model that is not a map. Called with s.mu held.
+func (c *cloudState) iterateFigure(key, consts string, paused bool, n int) (pts [][3]float64, ok bool) {
+	c.params.Use(func() { ok = c.iterateRun(key, consts, paused, min(max(n, 2), trailBudget)) })
+	return c.iterate.pts, ok
+}
+
+// iterateRun is iterateFigure with the rack's constants in force.
+func (c *cloudState) iterateRun(key, consts string, paused bool, n int) bool {
+	m, ok := dynamics.MapFor(key)
+	if !ok {
+		return false
+	}
+	ring := &c.iterate
+	at := key + "|" + consts
+	fresh := ring.key != at || len(ring.pts) != n
+	if fresh {
+		*ring = iterateRing{key: at, pts: make([][3]float64, n)}
+	} else if paused {
+		return true
+	}
+	ring.orbits.Ensure(key, m)
+	run := n
+	if !fresh {
+		run = min(n, iteratesPerFrame)
+	}
+	orbits := m.Count()
+	for i := range run {
+		if i%cloudYieldSteps == cloudYieldSteps-1 {
+			c.params.Yield()
+		}
+		p := ring.orbits.At(ring.orbit)
+		x, y, z := m.Step(p[0], p[1], p[2])
+		if !dynamics.Bounded(x, y, z) {
+			p = m.Start(ring.orbit, orbits)
+			x, y, z = p[0], p[1], p[2]
+		}
+		ring.pts[ring.at] = [3]float64{x, y, z}
+		ring.orbits.Set(ring.orbit, ring.pts[ring.at])
+		ring.orbit = (ring.orbit + 1) % orbits
+		ring.at = (ring.at + 1) % n
+	}
+	return true
 }
 
 // densityFigure counts this frame's iterates of the map key and returns the

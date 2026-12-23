@@ -39,8 +39,9 @@ Inner ring: which model in it; turned past the last it goes on into the next cat
 ## Families
 
 A family is a set of systems that share one position on the MODEL knob, with
-a selector of their own in the bank, sys, to choose among them. `{family}` below is the family's
-name.
+a selector of their own in the bank, sys, to choose among them. The Sprott
+systems A to S are one: turn MODEL to Sprott, then sys to the letter, and the
+MODEL display names the one that plays. `{family}` below is the family's name.
 
 <!-- key: fam-cell -->
 {family} — the system the MODEL knob's {family} position plays

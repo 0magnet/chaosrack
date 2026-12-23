@@ -41,7 +41,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
-		if err := r.Set(r.selector, model); err != nil {
+		if err := r.ModelSelect(model); err != nil {
 			return nil, nil, nil, fmt.Errorf("the model: %w", err)
 		}
 		applied = append(applied, "model="+model)

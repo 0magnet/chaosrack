@@ -13,12 +13,13 @@ import (
 // runs on by Trail points a 60 Hz frame (attractor.TrailPace), so it moves
 // along the figure at the same speed at any frame rate.
 type trail struct {
-	key     string
-	intg    dynamics.Integrator // the one the run was started under
-	x, y, z float64
-	off     float64 // how far along x from the model's start this one begins
-	pts     [][3]float64
-	pace    attractor.TrailPace
+	key   string
+	intg  dynamics.Integrator // the one the run was started under
+	at    [4]float64          // the state now, the fourth 0 for a flow in space
+	clock float64             // the run's own time, for a typed flow that reads it
+	off   float64             // how far along x from the model's start this one begins
+	pts   [][3]float64
+	pace  attractor.TrailPace
 	// exact runs on by every point a frame stands for, as a render must to
 	// be the same each time (NewOffline). Live, a frame slower than 30 Hz
 	// runs on at most a Trail past its window: the points between are
@@ -64,17 +65,28 @@ func (t *trail) advanceIn(key string, n int, speed, frames float64, budget int) 
 
 // run is advanceIn with the rack's constants in force.
 func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
-	dt, f, ok := dynamics.FlowFor(key)
-	if !ok || dt <= 0 {
+	sys, ok := dynamics.FlowFor4(key)
+	if !ok {
 		return false
+	}
+	// A flow in space is stepped in space, which is the quicker.
+	_, field, flat := dynamics.FlowFor(key)
+	dt := sys.Dt()
+	if dt <= 0 {
+		return false
+	}
+	if sys.Interpreted {
+		// Typed equations cost about ten times a compiled field's step, and get
+		// a tenth of the steps, as the page's budgets do (framebudget.go).
+		budget /= 10
 	}
 	// A different integrator is, for a chaotic flow, a different trajectory:
 	// start it again, as the page does when the INTG cell is turned.
-	euler := dynamics.UsingEuler()
 	fresh := false
 	if key != t.key || t.intg != dynamics.CurrentIntegrator() {
 		t.key, t.intg = key, dynamics.CurrentIntegrator()
-		t.seed()
+		t.seed(sys)
+		t.settle(sys)
 		fresh = true
 	}
 	sub, scale := speedSteps(speed)
@@ -104,6 +116,7 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 	}
 	t.pts = t.pts[:n]
 	from, skip := attractor.TrailSlide(t.pts, run)
+	drawn := float64(sys.Scale)
 	steps := 0
 	for i := from - skip; i < n; i++ {
 		if steps += sub; steps >= trailYieldSteps {
@@ -111,33 +124,56 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 			t.params.Yield()
 		}
 		for range sub {
-			if euler {
-				dx, dy, dz := f(t.x, t.y, t.z)
-				t.x, t.y, t.z = t.x+h*dx, t.y+h*dy, t.z+h*dz
-				continue
+			switch {
+			case !flat:
+				t.at = sys.StepAt(t.at, t.clock, h)
+				t.clock += h
+			case sys.Euler:
+				dx, dy, dz := field(t.at[0], t.at[1], t.at[2])
+				t.at[0], t.at[1], t.at[2] = t.at[0]+h*dx, t.at[1]+h*dy, t.at[2]+h*dz
+			default:
+				t.at[0], t.at[1], t.at[2] = dynamics.RK4(field, h, t.at[0], t.at[1], t.at[2])
 			}
-			t.x, t.y, t.z = dynamics.RK4(f, h, t.x, t.y, t.z)
 		}
-		if gone(t.x, t.y, t.z) {
+		if gone(t.at) {
 			// A constant that throws the flow off its attractor: start it
 			// again, as the page reseeds, rather than draw a line to nowhere.
-			t.seed()
+			t.seed(sys)
 		}
 		if i >= 0 {
-			t.pts[i] = [3]float64{t.x, t.y, t.z}
+			t.pts[i] = [3]float64{t.at[0] * drawn, t.at[1] * drawn, t.at[2] * drawn}
 		}
 	}
 	return true
 }
 
-func (t *trail) seed() {
+// seed puts the run at the flow's start.
+func (t *trail) seed(sys dynamics.FlowSys4) {
 	ic := dynamics.InitCondFor(t.key)
-	t.x, t.y, t.z = float64(ic[0])+t.off, float64(ic[1]), float64(ic[2])
+	t.at = [4]float64{float64(ic[0]) + t.off, float64(ic[1]), float64(ic[2]), sys.W0}
+	t.clock = 0
+}
+
+// settle runs a flow that takes long to reach its full size until it has, or,
+// where its constants throw it off, leaves it at its start.
+func (t *trail) settle(sys dynamics.FlowSys4) {
+	dt := sys.Dt()
+	for i := range int(sys.Settle / dt) {
+		if i%trailYieldSteps == 0 {
+			t.params.Yield()
+		}
+		t.at = sys.StepAt(t.at, t.clock, dt)
+		t.clock += dt
+		if gone(t.at) {
+			t.seed(sys)
+			return
+		}
+	}
 }
 
 // gone is the page's test for a flow that has left: not a number, or past
 // 1e4 on any axis.
-func gone(x, y, z float64) bool {
+func gone(at [4]float64) bool {
 	const lim = 1e4
-	return math.IsNaN(x+y+z) || math.Abs(x) > lim || math.Abs(y) > lim || math.Abs(z) > lim
+	return math.IsNaN(at[0]+at[1]+at[2]) || math.Abs(at[0]) > lim || math.Abs(at[1]) > lim || math.Abs(at[2]) > lim
 }
