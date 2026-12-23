@@ -114,6 +114,16 @@ func (p *parityPanel) paste(shot *image.RGBA, y0, y1, top int) {
 	}
 }
 
+// filledTo is one past the last row a screen filled.
+func (p *parityPanel) filledTo() int {
+	for y := len(p.rows) - 1; y >= 0; y-- {
+		if p.rows[y] {
+			return y + 1
+		}
+	}
+	return 0
+}
+
 // parityPage is what the page capture gives: its stitched panel, where the
 // panel's window is on the screen, and every control's box.
 type parityPage struct {

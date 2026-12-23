@@ -10,6 +10,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"time"
+
+	"github.com/jezek/xgb/xproto"
 )
 
 // parityNativeCapture runs bin's Gio window (chaosrack gio start) on an Xvfb
@@ -55,7 +57,7 @@ func parityNativeCapture(bin string, page *parityPage) (passes [2]*parityPanel, 
 	for deadline := time.Now().Add(2 * time.Minute); ; {
 		time.Sleep(time.Second)
 		d.windowsFit(parityW, parityH)
-		shot, err := d.stillShot(page, nil)
+		shot, err := stillShot(d, page, nil, 0)
 		if err != nil {
 			return passes, err
 		}
@@ -69,28 +71,47 @@ func parityNativeCapture(bin string, page *parityPage) (passes [2]*parityPanel, 
 		}
 	}
 	for pass := range passes {
-		if passes[pass], err = d.parityPass(page); err != nil {
+		if passes[pass], err = parityPass(d, page); err != nil {
 			return passes, err
 		}
 	}
 	return passes, nil
 }
 
+// parityScreen is the native window as a pass over its panel uses it: xDisplay.
+type parityScreen interface {
+	shot() (*image.RGBA, error)
+	keyTap(sym xproto.Keysym)
+}
+
+const (
+	// parityMoveWait is how long the panel may take to answer a key: a loaded
+	// machine draws the rack's first frames in seconds.
+	parityMoveWait = 10 * time.Second
+	// parityEndNear is how many rows of the page's panel the native one may
+	// end short of and be at its end.
+	parityEndNear = 24
+)
+
 // parityPass scrolls the native panel from its top to its end and stitches
-// it, each screen registered against the page's panel.
-func (d *xDisplay) parityPass(page *parityPage) (*parityPanel, error) {
+// it, each screen registered against the page's panel. A key the panel has not
+// answered is not taken for its end: the pass is done when the page's last row
+// has been seen, and not before.
+func parityPass(d parityScreen, page *parityPage) (*parityPanel, error) {
 	nat := parityPanelNew(len(page.passes[0].rows))
+	end := page.passes[0].filledTo() - parityEndNear
 	last, err := d.shot()
 	if err != nil {
 		return nil, err
 	}
 	d.keyTap(keysymHome)
-	top := page.frameTop0
+	top, wait := page.frameTop0, 2*time.Second // it may be at its top already
 	for i := range 40 {
-		shot, err := d.stillShot(page, last)
+		shot, err := stillShot(d, page, last, wait)
 		if err != nil {
 			return nil, err
 		}
+		wait = parityMoveWait
 		was := top
 		from, to := top-(page.view1-page.view0)-20, was+2
 		if i == 0 {
@@ -104,8 +125,12 @@ func (d *xDisplay) parityPass(page *parityPage) (*parityPanel, error) {
 		}
 		nat.paste(shot, page.view0, page.view1, top)
 		last = shot
-		if i > 0 && top >= was-1 {
+		if nat.filledTo() >= end {
 			return nat, nil
+		}
+		if i > 0 && top >= was-1 {
+			savePNG(filepath.Join(*parityOut, "native-screen.png"), shot)
+			return nil, fmt.Errorf("the panel stopped at row %d of %d: Page Down moved nothing in %s", nat.filledTo(), end, parityMoveWait)
 		}
 		d.keyTap(keysymPageDown)
 	}
@@ -114,11 +139,11 @@ func (d *xDisplay) parityPass(page *parityPage) (*parityPanel, error) {
 
 // stillShot waits until two screens a moment apart show the panel the same,
 // for at most five seconds, and returns the last. Given the screen before a
-// key, it first waits up to two seconds for the panel to move from it.
-func (d *xDisplay) stillShot(page *parityPage, last *image.RGBA) (*image.RGBA, error) {
+// key, it first waits up to wait for the panel to move from it.
+func stillShot(d parityScreen, page *parityPage, last *image.RGBA, wait time.Duration) (*image.RGBA, error) {
 	view := image.Rect(0, page.view0, parityW, page.view1)
 	if last != nil {
-		for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
+		for deadline := time.Now().Add(wait); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
 			m, err := d.shot()
 			if err != nil {
 				return nil, err
