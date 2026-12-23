@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Fifteen examples are in `scenes/`, among them these.
+Sixteen examples are in `scenes/`, among them these.
 
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
@@ -60,6 +60,9 @@ Fifteen examples are in `scenes/`, among them these.
   preset, two octaves at 4, 8, 16 and 32 keys a second and a chromatic
   flurry at 48, while Takens draws the rack's own sound. It is 99 seconds
   and not a loop, so give it `--duration 99`.
+- `rounds` plays a slow waltz on the Looper, one layer at a time, and the
+  Grid draws each layer from its own sound in its own color. It is 68
+  seconds and not a loop.
 
 ## Writing one
 
@@ -259,7 +262,12 @@ A layer sets its rack's synth like any other control: `Set` takes
 `syn-preset` and each `syn-*` knob and `keys-lvl`. A preset turns every
 knob, so set it before the knobs it should not override.
 
-`ListenSpeakers` on a layer has its rack hear its own speakers as well as
+A scene can press the Looper's buttons. Set `loop-rec` to 1 for a frame and
+to 0 after it, for each press. `loop` set to what a link carries as `loop=`
+loads finished layers, stopped, and one press of `loop-rec` then plays them.
+
+`ListenSpeakers` on a layer has its rack
+ hear its own speakers as well as
 the sound named by `Listen`, as the page's rack hears the machine it
 plays on. An audio model, Takens or the XY, then draws the Keys. Unlike
 the other fields of a layer it is read every frame, and false is off.

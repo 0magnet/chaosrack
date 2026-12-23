@@ -73,13 +73,17 @@ What the rack can do, how it does it, and where the methods come from.
 - **Instruments**: the Keys, a synthesizer with presets played from the
   computer's keyboard or MIDI; the Drums; a tone matrix; a MIDI file player;
   and internet radio.
+- **Looper**: play, press LOOP, and it repeats while you play over it, in up
+  to four layers. Each keeps its own sound, has its own Mixer column and can be
+  drawn as a figure of its own ([how](modules/play.md#looper)).
 - **Generators**: four, sine to noise plus test signals (pink noise, log
   sweep, polarity pulse, …), 0.107 Hz – 28 160 Hz on an octave-a-turn encoder.
   Below ~20 Hz they are modulators.
 - **Model Out** runs the model's equations at audio rate; its x, y, z are
   Mixer columns, playable and measurable.
 - **Mixer**: every source (capture, generators, Model Out, keys, drums, tone
-  matrix) is a column of one pin matrix; rows are the speakers, the rack's
+  matrix, the Looper's layers) is a column
+ of one pin matrix; rows are the speakers, the rack's
   signal (read by the scopes, meters and models) and two modulation sends.
 - **Mod matrix**: any model or view parameter driven by the rack's signal, a
   send or the model's own position, with depth, EQ band weighting and a shape

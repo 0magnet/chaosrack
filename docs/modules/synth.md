@@ -19,7 +19,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <details><summary>Controls</summary>
 
-- **prst** — Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there. All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised. RSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
+- **prst** — Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there. All but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised. RSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too.
 - **lvl** — Level — how loud the keyboard plays (0–100). The Matrix on syn has its own LVL.
 - **rstk** — Restrike — what a key struck again while its last note still sounds does. Heard only on a note that still rings: raise DEC, or SUS and REL, and tap one key.
   - `piano` — piano — strikes the sounding note again, as a hammer strikes a string that is still ringing: the same sound however fast or slow the key is tapped
@@ -68,6 +68,8 @@ The number in front is the module's place on the panel: bay, column. Open
   - `saw` — saw — every harmonic, the brightest
   - `org` — organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
   - `nse` — noise — a 15-bit shift register, tuned to the key
+  - `outl` — outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
+- **Freeze** — Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off. On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept. Press again to let go. On those three, a press while a chord sounds takes the new figure instead. Grey while the model has no closed curve; this tooltip then says why.  Now: its path never closes
 - **wave** — Wave level — how much of the first oscillator is in the sound. SHP is its shape.
 - **Second wave level** — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
 - **Second wave detune** — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.

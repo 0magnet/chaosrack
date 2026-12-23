@@ -15,13 +15,16 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Mixer module](../img/module/mixer.jpg)
 
-10.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
+11.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
 
 <details><summary>Controls</summary>
 
 - **pin** — PIN — the pin LVL is setting: the last one pressed or turned, as source>row
 - **lvl** — LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum
 - **Mic** — MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask
+- **spread** — SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to. The Quad Embedding draws each note on an axis of its own then. Turning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back. The speakers play the chord whole either way. The rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.
+  - `off` — off — the whole chord on every row KY is pinned to
+  - `on` — on — a note to each of the four rows, the fifth on the first row again
 
 </details>
 
@@ -29,7 +32,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Mod module](../img/module/mod-matrix.jpg)
 
-10.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
+11.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
 
 <details><summary>Controls</summary>
 

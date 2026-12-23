@@ -36,16 +36,34 @@
         "title": "1.4.3 · Lorenz — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler).\nOne setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.\nAt the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.\nNear a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.\nRK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own.\nUnder Euler, Speed below ×1 also changes the system, since it shrinks the step.\nFlows only: a map has no step, a surface no path."
       },
       {
+        "label": "hold",
+        "title": "1.5.1 · Lorenz — HOLD — how firmly small nudges hold the flow on one of the loops hidden in it. 0 is off, and the flow runs wild.\nAnywhere above 0, the flow is caught the next time it comes near the loop, and over a second or two the tangle settles into a ring. Higher pulls it in harder. Back at 0 it goes wild again.\nThe trail runs slowly while the flow is caught or let go, so that you can see it happen.\nLOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.\nA held flow is stepped by rk4, whatever INTG says."
+      },
+      {
+        "label": "loop",
+        "title": "1.5.2 · Lorenz — LOOP — which of the flow's hidden loops HOLD catches it on. 1 is the simplest, and each one after it goes round more times before it closes.\nIt does nothing while HOLD is at 0.",
+        "positions": [
+          {
+            "label": "1",
+            "title": "1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "8",
+            "title": "8 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
         "label": "axis",
-        "title": "1.6.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — the axis the section plane is perpendicular to."
+        "title": "1.7.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — the axis the section plane is perpendicular to."
       },
       {
         "label": "pos",
-        "title": "1.6.2 · pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size."
+        "title": "1.7.2 · pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size."
       },
       {
         "label": "dir",
-        "title": "1.6.3 · dir — which way through the plane counts as a crossing.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
+        "title": "1.7.3 · dir — which way through the plane counts as a crossing.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
       },
       {
         "label": "bend",
@@ -103,27 +121,19 @@
       },
       {
         "label": "a",
-        "title": "1.5.1 · Unassigned — Lorenz has no control in this position."
-      },
-      {
-        "label": "a",
-        "title": "1.5.2 · Unassigned — Lorenz has no control in this position."
-      },
-      {
-        "label": "a",
         "title": "1.5.3 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "1.7.1 · Unassigned — Lorenz has no control in this position."
+        "title": "1.6.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "1.7.2 · Unassigned — Lorenz has no control in this position."
+        "title": "1.6.2 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "1.7.3 · Unassigned — Lorenz has no control in this position."
+        "title": "1.6.3 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
@@ -180,6 +190,10 @@
           {
             "label": "audi",
             "title": "1.3.1 · Audio"
+          },
+          {
+            "label": "math",
+            "title": "1.3.1 · Math"
           },
           {
             "label": "vide",
@@ -356,11 +370,11 @@
     "controls": [
       {
         "label": "grid",
-        "title": "2.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
+        "title": "2.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nThe camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale. They fill their cells as they are posed; figures that turn are fitted all the way round, so that none is cut off.\nA sweep of a list shorter than the grid leaves the cells it does not need out, and the others take their room.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
       },
       {
         "label": "sweep",
-        "title": "2.5.2 · Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range.\nThis is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet.\nThe list is the CURRENT model's own parameters, so it changes with the mode;\na model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.\nA flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.\ncsrc and cmap sweep the COLORING instead of a number — the same figure read nine different ways, or in nine palettes — which is the case a grid is most worth having for."
+        "title": "2.5.2 · Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range.\nThis is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet.\nThe list is the CURRENT model's own parameters, so it changes with the mode;\na model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.\nA flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.\ncsrc and cmap sweep the COLORING instead of a number — the same figure read another way, or in another palette, in every cell — which is the case a grid is most worth having for.\ncsrc offers only the sources that color this model: the axes it spreads along, the trail where it is drawn in time, and the sound; an embedding of sound has the sources that follow the sound along it first. A model with colors of its own, as the spectrogram has, has none, and csrc changes nothing there.\ncmap goes through the maps in MAP's order, kind by kind. Both show one entry a cell in reading order, none twice. With more entries than cells a next button stands at the bottom right (Page); with fewer, a sweep on its own leaves the cells left over out of the grid; beside a second sweep, and on the last of several pages, they stay empty.\nLast come the color settings that are numbers: period and shift, as on the Palette knobs, and hue st, hue mid and hue end, the hues of the START, MID and END swatches at the levels they are set to. Period needs MAP on the hue sweep or a colormap, shift a colormap, and the hues 2-color or 3-color (MID only 3-color); elsewhere those cells are alike."
       },
       {
         "label": "down",
@@ -368,7 +382,7 @@
       },
       {
         "label": "from",
-        "title": "2.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or a coloring, it reads as a fraction of the range, 0 the minimum. A link keeps the fraction.\nIt needs a grid of more than one cell and something chosen on a Sweep dial.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
+        "title": "2.6.1 · Sweep from — where in the swept parameter's own range the first cell sits. Its readout shows the parameter's value there, and a value typed into it is taken in those units; with nothing swept, or csrc or cmap, it reads as a fraction, 0 the minimum or the first of the list. A link keeps the fraction.\nIt needs a grid of more than one cell and something chosen on a Sweep dial.\nTurn both this and to inward and the contact sheet covers a slice of the range in detail rather than all of it coarsely, which is how a sweep is used once you know roughly where the interesting part is.\nFor a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory, and above 0 the scale is logarithmic, 10⁻⁹ to 10⁻¹.",
         "positions": [
           {
             "label": "0",
@@ -488,7 +502,7 @@
       },
       {
         "label": "map",
-        "title": "2.10.2 · Map — how a value becomes a color, for every display in the rack including the spectrogram.\n2 and 3 mix the START, MID and END swatches;\nHUE is a raw hue sweep;\nheat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.\nTurbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.\nWith SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then.\nA phosphor chosen on Style (Display) takes over the colors, and then this changes nothing."
+        "title": "2.10.2 · Map — how a value becomes a color, for every display in the rack including the spectrogram.\nThe list groups them by kind: your colors, the hue circle, ramps, even steps and signed.\n2 and 3 mix the START, MID and END swatches;\nHUE is a raw hue sweep;\nheat, blue, gray, turbo, viridis and magma are the published colormaps, and DIVERGE is one for signed values.\nTurbo and viridis are the even ones — equal steps in the value look like equal steps in color, which a hue sweep does not give you.\nWith SRC off there is no value to map, and the trace is the START swatch whatever this is on; the spectrogram, the RTA and the transfer function are mapped even then.\nA phosphor chosen on Style (Display) takes over the colors, and then this changes nothing."
       },
       {
         "label": "period",
@@ -1009,23 +1023,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "000.42483.3",
+        "label": "000.26383.0",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "2166.62800.0",
+        "label": "6383.06383.0",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.02422.80",
+        "label": "000.06356.20",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "58.2500.10",
+        "label": "22.2003.00",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "02.15 TBC",
+        "label": "01.60 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -2084,7 +2098,7 @@
     "controls": [
       {
         "label": "prst",
-        "title": "6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.\nAll but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised.\nRSTK, PHAS, the arpeggiator, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too."
+        "title": "6.1.1 · Preset — sets every knob on the bay to an instrument; turn any of them after to change it from there.\nAll but piano and harpsichord turn STR to 0, so the String knobs are silent until it is raised.\nRSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they are, except on a preset you saved, which keeps those too."
       },
       {
         "label": "lvl",
@@ -2293,8 +2307,16 @@
           {
             "label": "nse",
             "title": "6.5.1 · noise — a 15-bit shift register, tuned to the key"
+          },
+          {
+            "label": "outl",
+            "title": "6.5.1 · outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither"
           }
         ]
+      },
+      {
+        "label": "Freeze",
+        "title": "6.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\n\nNow: its path never closes"
       },
       {
         "label": "wave",
@@ -3252,13 +3274,146 @@
             "title": "9.5.2 · 4 — the highest this knob goes; turned fully clockwise"
           }
         ]
+      },
+      {
+        "label": "flow",
+        "title": "9.5.3 · Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off.\nA point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat.\nIt plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "9.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "600",
+            "title": "9.5.3 · 600 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "looper",
+    "label": "Looper",
+    "title": "10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it.\nPress LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers.\nIt hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent.\nA layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs.\nWith the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time.\nEach layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as Stereo or Takens, set GRID to 4 and turn the Grid's SWEEP to loops.\nOn a computer keyboard [ is LOOP, ] is UNDO and \\ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR.\nA link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it.",
+    "image": "docs/img/module/looper.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "loop",
+        "title": "10.1.1 · Loop — the one button to play with. It records, then plays what you recorded, then records the next layer over it, and so on. Red is recording, green is playing.\nAfter STOP it plays from the top. With all four layers full it changes nothing: take one away with UNDO first"
+      },
+      {
+        "label": "snap",
+        "title": "10.1.3 · Snap — moves the notes you record to the nearest place in the beat. It works on what you record next, and leaves the layers you have alone",
+        "positions": [
+          {
+            "label": "off",
+            "title": "10.1.3 · off — notes stay where you played them"
+          },
+          {
+            "label": "1/4",
+            "title": "10.1.3 · 1/4 — on the beat"
+          },
+          {
+            "label": "1/8",
+            "title": "10.1.3 · 1/8 — on the beat or halfway to the next"
+          },
+          {
+            "label": "1/16",
+            "title": "10.1.3 · 1/16 — on the nearest quarter of a beat"
+          }
+        ]
+      },
+      {
+        "label": "undo",
+        "title": "10.2.1 · Undo — takes the last layer away. While you record one, it throws that one away and the others play on"
+      },
+      {
+        "label": "stop",
+        "title": "10.2.2 · Stop — the loop falls silent and keeps its layers. LOOP plays it from the top"
+      },
+      {
+        "label": "clear",
+        "title": "10.2.3 · Clear — takes every layer away, to start again"
+      },
+      {
+        "label": "lvl 1",
+        "title": "10.3.3 · Level — how loud this layer is (0–100)",
+        "positions": [
+          {
+            "label": "0",
+            "title": "10.3.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "10.3.3 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mute",
+        "title": "10.3.3 · Mute — silences this layer. It keeps running, so it comes back in its place"
+      },
+      {
+        "label": "lvl 2",
+        "title": "10.4.3 · Level — how loud this layer is (0–100)",
+        "positions": [
+          {
+            "label": "0",
+            "title": "10.4.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "10.4.3 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mute",
+        "title": "10.4.3 · Mute — silences this layer. It keeps running, so it comes back in its place"
+      },
+      {
+        "label": "lvl 3",
+        "title": "10.5.3 · Level — how loud this layer is (0–100)",
+        "positions": [
+          {
+            "label": "0",
+            "title": "10.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "10.5.3 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mute",
+        "title": "10.5.3 · Mute — silences this layer. It keeps running, so it comes back in its place"
+      },
+      {
+        "label": "lvl 4",
+        "title": "10.6.3 · Level — how loud this layer is (0–100)",
+        "positions": [
+          {
+            "label": "0",
+            "title": "10.6.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "10.6.3 · 100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mute",
+        "title": "10.6.3 · Mute — silences this layer. It keeps running, so it comes back in its place"
       }
     ]
   },
   {
     "id": "mixer",
     "label": "Mixer",
-    "title": "10.1 · Mixer — every sound on the rack, and where it goes.\nEach column is a source (the capture, the generators, the model's x, y and z, the instruments);\neach row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.\nA pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;\na negative gain inverts it.\nSeveral pins on a row are mixed.\nThe capture has no speaker pins: it is the system's own audio, already playing.",
+    "title": "11.1 · Mixer — every sound on the rack, and where it goes.\nEach column is a source (the capture, the generators, the model's x, y and z, the instruments);\neach row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.\nA pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;\na negative gain inverts it.\nSeveral pins on a row are mixed.\nThe capture has no speaker pins: it is the system's own audio, already playing.",
     "image": "docs/img/module/mixer.jpg",
     "mode": "lorenz",
     "controls": [
@@ -3268,32 +3423,46 @@
       },
       {
         "label": "lvl",
-        "title": "10.5.1 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum",
+        "title": "11.5.1 · LVL — the selected pin's gain, −1 to 1: 1 is the source as it is, 0 takes the pin away, and below 0 inverts it — GEN 1 at 1 on RACK L and −1 on RACK R is L−R, and nothing in a mono sum",
         "positions": [
           {
             "label": "-1",
-            "title": "10.5.1 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "11.5.1 · -1 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "1",
-            "title": "10.5.1 · 1 — the highest this knob goes; turned fully clockwise"
+            "title": "11.5.1 · 1 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "Mic",
-        "title": "10.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "11.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
       },
       {
         "label": "Mic",
-        "title": "10.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "11.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+      },
+      {
+        "label": "spread",
+        "title": "11.5.3 · SPREAD — deals the notes of a chord on the Keys across RACK L, RACK R, MOD A and MOD B, one note to each in turn from the lowest, instead of the whole chord to every row KY is pinned to.\nThe Quad Embedding draws each note on an axis of its own then.\nTurning it on pins KY to those four rows and takes CAP off the rack, since CAP hears the speakers and so the whole chord; turning it off puts both back.\nThe speakers play the chord whole either way.\nThe rows get the notes without the chorus, the pan and the fan of the Synth bay, which the speakers keep.",
+        "positions": [
+          {
+            "label": "off",
+            "title": "11.5.3 · off — the whole chord on every row KY is pinned to"
+          },
+          {
+            "label": "on",
+            "title": "11.5.3 · on — a note to each of the four rows, the fifth on the first row again"
+          }
+        ]
       }
     ]
   },
   {
     "id": "mod-matrix",
     "label": "Mod",
-    "title": "10.6 · Mod — audio modulation: the rack's signal turning the rack's knobs.\nEach column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center).\nEach row is a control: the running model's parameters, then the view's.\nA pin routes the column to the row;\nanother pin in the same row moves the route;\na lit pin pressed again takes it away.\nDEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.",
+    "title": "11.6 · Mod — audio modulation: the rack's signal turning the rack's knobs.\nEach column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center).\nEach row is a control: the running model's parameters, then the view's.\nA pin routes the column to the row;\nanother pin in the same row moves the route;\na lit pin pressed again takes it away.\nDEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.",
     "image": "docs/img/module/mod-matrix.jpg",
     "mode": "lorenz",
     "controls": [
@@ -3303,25 +3472,25 @@
       },
       {
         "label": "dest",
-        "title": "10.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page."
+        "title": "11.12.1 · DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page."
       },
       {
         "label": "dpth",
-        "title": "10.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all.\nAt 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end.\nHow loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.",
+        "title": "11.12.2 · DPTH — how strongly the source drives the selected control; minus inverts it, 0 is no route at all.\nAt 1 the source at its loudest moves the control the whole width of its range, so past 1 it spends time held at an end.\nHow loud the source is does not matter: each band is measured against its own recent peak, so a quiet song moves the control as far as a loud one, and a generator's LVL does not change how far, only DPTH does.",
         "positions": [
           {
             "label": "-4",
-            "title": "10.12.2 · -4 — the lowest this knob goes; turned fully counter-clockwise"
+            "title": "11.12.2 · -4 — the lowest this knob goes; turned fully counter-clockwise"
           },
           {
             "label": "4",
-            "title": "10.12.2 · 4 — the highest this knob goes; turned fully clockwise"
+            "title": "11.12.2 · 4 — the highest this knob goes; turned fully clockwise"
           }
         ]
       },
       {
         "label": "shape",
-        "title": "10.12.3 · SHAPE — which way the source moves the selected control.\npush: one way, the further the louder, as a route always has.\nA steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave.\nswing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average.\nflip: out on a beat, the other way on the next, back between them.\nwave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves;\na frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing.\nHead x, y and z are centered under every shape: the model at the middle moves nothing."
+        "title": "11.12.3 · SHAPE — which way the source moves the selected control.\npush: one way, the further the louder, as a route always has.\nA steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave.\nswing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average.\nflip: out on a beat, the other way on the next, back between them.\nwave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves;\na frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing.\nHead x, y and z are centered under every shape: the model at the middle moves nothing."
       }
     ]
   }

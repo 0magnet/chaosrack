@@ -4,9 +4,9 @@
 
 [← All modules](README.md)
 
-What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player and the drums.
+What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
 
-[Radio](#radio) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums)
+[Radio](#radio) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
 
 The number in front is the module's place on the panel: bay, column. Open
 **Controls** for every control's tooltip.
@@ -148,5 +148,28 @@ The number in front is the module's place on the panel: bay, column. Open
 - **hdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
 - **cym** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
 - **cdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
+- **flow** — Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off. A point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat. It plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.
+
+</details>
+
+## Looper
+
+![The Looper module](../img/module/looper.jpg)
+
+10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as Stereo or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it.
+
+<details><summary>Controls</summary>
+
+- **loop** — Loop — the one button to play with. It records, then plays what you recorded, then records the next layer over it, and so on. Red is recording, green is playing. After STOP it plays from the top. With all four layers full it changes nothing: take one away with UNDO first
+- **snap** — Snap — moves the notes you record to the nearest place in the beat. It works on what you record next, and leaves the layers you have alone
+  - `off` — off — notes stay where you played them
+  - `1/4` — 1/4 — on the beat
+  - `1/8` — 1/8 — on the beat or halfway to the next
+  - `1/16` — 1/16 — on the nearest quarter of a beat
+- **undo** — Undo — takes the last layer away. While you record one, it throws that one away and the others play on
+- **stop** — Stop — the loop falls silent and keeps its layers. LOOP plays it from the top
+- **clear** — Clear — takes every layer away, to start again
+- **Level** — how loud this layer is (0–100)
+- **mute** — Mute — silences this layer. It keeps running, so it comes back in its place
 
 </details>
