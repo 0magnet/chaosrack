@@ -94,7 +94,11 @@ func TestSpectroViewShowsWhatSounds(t *testing.T) {
 	for range 100 {
 		s.Column(column(0), [3]byte{})
 	}
-	s.Column(column(rows), [3]byte{}) // a click
+	s.Column(column(rows), [3]byte{}) // a click some time before
+	for range 200 {
+		s.Column(column(0), [3]byte{})
+	}
+	s.Column(column(rows), [3]byte{}) // a stroke
 	for range 400 {
 		s.Column(column(100), [3]byte{})
 	}

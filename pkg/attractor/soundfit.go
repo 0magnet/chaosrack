@@ -144,10 +144,10 @@ type SpectroView struct {
 	rows [spectroHeld]int // how far up the newest columns are lit
 	put  int
 	lit  bool
-	// age is how many columns ago the sound began, and dark how many the
-	// last it lit is.
-	age, dark int
-	high      int
+	// age is how many columns ago the sound began, dark how many the last it
+	// lit is, and sounded how many it lit.
+	age, dark, sounded int
+	high               int
 }
 
 const (
@@ -182,10 +182,13 @@ func (s *SpectroView) Column(col []byte, floor [3]byte) {
 	s.age++
 	s.dark++
 	if top > 0 {
-		if !s.lit {
-			s.age, s.lit = 1, true
+		// A silence longer than all that sounded before it, a click say, is what
+		// the sound begins after.
+		if !s.lit || s.dark > max(s.sounded, spectroHeld) {
+			s.age, s.sounded, s.lit = 1, 0, true
 		}
 		s.dark = 0
+		s.sounded++
 	}
 	s.high = max(s.high, slices.Min(s.rows[:]))
 }
