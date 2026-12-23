@@ -299,6 +299,7 @@ func buildBankModule(label string, modes []string, cells map[string][]js.Value) 
 		free     []string
 	}
 	var blanks []blankAt
+	var shared []js.Value // the cells several models share, placed already
 	for i := range size {
 		row, col := bankCell(i)
 		var free []string // the models with nothing at this position
@@ -309,9 +310,13 @@ func buildBankModule(label string, modes []string, cells map[string][]js.Value) 
 				continue
 			}
 			c := cs[i]
+			if slices.ContainsFunc(shared, c.Equal) {
+				continue
+			}
 			// A cell several models share is placed once, and says which
 			// models it is for itself (data-bank-for).
 			if c.Call("hasAttribute", "data-bank-for").Bool() {
+				shared = append(shared, c)
 				if !c.Get("parentNode").Truthy() {
 					bankPosition(c)
 					at(c, grid, row, 1, col, 1)

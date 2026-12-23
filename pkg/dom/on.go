@@ -42,6 +42,7 @@ import (
 	"fmt"
 	"runtime"
 	"strings"
+	"sync"
 	"syscall/js"
 )
 
@@ -60,7 +61,11 @@ var (
 	onShared = map[string]js.Func{}
 	// onRefs is a WeakRef to each element an arena recorded, so the sweep
 	// can ask whether it is still on the page without keeping it alive.
-	onRefs = map[int]js.Value{}
+	onRefs    = map[int]js.Value{}
+	onWeakRef = sync.OnceValue(func() js.Value { return js.Global().Get("WeakRef") })
+	// onSpread is whether the last listener was one to spread the values at:
+	// every second one is, which costs the least of any interval.
+	onSpread bool
 	// panelIDs and altIDs are the elements each arena recorded: the panel
 	// build's, and each RebuildInto arena's.
 	panelIDs []int
@@ -81,7 +86,9 @@ func OnAs(el js.Value, name, key string, fn func(this js.Value, args []js.Value)
 	if !el.Truthy() {
 		return
 	}
-	handlesSpread()
+	if onSpread = !onSpread; onSpread {
+		handlesSpread()
+	}
 	id := elementNumber(el)
 	record(el, id)
 	evs := onHandlers[id]
@@ -124,7 +131,7 @@ func record(el js.Value, id int) {
 		return
 	}
 	if _, ok := onRefs[id]; !ok {
-		onRefs[id] = js.Global().Get("WeakRef").New(el)
+		onRefs[id] = onWeakRef().New(el)
 	}
 	if altArena != nil {
 		altIDs[altArena] = append(altIDs[altArena], id)
