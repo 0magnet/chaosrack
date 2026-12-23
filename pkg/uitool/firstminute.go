@@ -136,6 +136,7 @@ func runFirstMinute() {
 	f.expect(f.within(20*time.Second, firstMinuteOnJS), "a stranger sees the figure and not the knobs")
 	f.expect(f.yes(firstMinuteSeenJS+`('#fm-start')`), "and one thing to press")
 	f.expect(f.yes(`location.hash===''`), "and the address stays plain")
+	f.expect(f.within(10*time.Second, `document.activeElement.id==='fm-start'`), "and the keyboard starts there")
 
 	for _, path := range []string{"/#globe", "/?panel=none", "/?panel=hidden", "/?panel=shown", "/?arenacheck"} {
 		f.open(path)

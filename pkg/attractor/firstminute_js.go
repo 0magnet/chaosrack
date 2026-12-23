@@ -87,6 +87,7 @@ func (f *firstMinuteStage) keep(how string) {
 const firstMinuteCSS = `
 body.first-minute>:is(#instrument,#phone-tabs,#phone-on,#panel-toggle,.seat,#rack-store){visibility:hidden}
 body.first-minute #gocanvas{visibility:visible}
+body.first-minute>div:not([id]) a{visibility:hidden}
 #first-minute{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-toggle);display:none;flex-direction:column;align-items:center;gap:10px;
  box-sizing:border-box;padding:6px 16px 14px;font:13px 'B612 Mono',monospace;color:#aab4be;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body.first-minute #first-minute{display:flex}
@@ -291,9 +292,14 @@ func (f *firstMinuteStage) start(s *firstminute.Scene) {
 	f.begun++
 	f.scene, f.sounds = s, true
 	f.waiting = first && s == &firstminute.Tune
+	run.paused = false
 	ctx := acquireAudioCtx("player")
 	setSelect("fm-hold", "0")
+	keyed := dom.Doc.Get("activeElement").Get("id").String() == "fm-start"
 	f.show()
+	if keyed {
+		f.focus("fm-sound") // the button that had the focus is gone
+	}
 	f.later(30, func() {
 		recallLink(s.Link, !first) // there is nothing to put back yet the first time
 		if f.still {
@@ -526,10 +532,24 @@ func (f *firstMinuteStage) keyLit(midi int, held bool) {
 	}
 }
 
-// rest holds the opening picture still for a visitor who asked for less
-// motion. The scenes move, being pressed for.
-func (f *firstMinuteStage) rest() {
-	if f.on && f.still {
-		run.paused = true
+// firstMinuteRestsAfter is how long the opening picture draws before it holds
+// still for a visitor who asked for less motion, in milliseconds.
+const firstMinuteRestsAfter = 2500
+
+// ready is called once the page is up. The first key pressed reaches the
+// button, since the terminal had the focus and is out of sight; and for a
+// visitor who asked for less motion the opening picture comes to rest. The
+// scenes move, being pressed for.
+func (f *firstMinuteStage) ready() {
+	if !f.on {
+		return
 	}
+	f.focus("fm-start")
+	if f.still {
+		f.later(firstMinuteRestsAfter, func() { run.paused = true })
+	}
+}
+
+func (f *firstMinuteStage) focus(id string) {
+	dom.Doc.Call("getElementById", id).Call("focus", map[string]any{"preventScroll": true})
 }

@@ -85,7 +85,7 @@ func Run() {
 	wireExtraNav()
 	// Kill the vertical scroll the controls panel adds by growing the body.
 	applyHostPageTweaks()
-	firstMinute.rest()
+	firstMinute.ready()
 	panelGLStart()
 	bootMark("bg-start")
 	startBackgroundTasks()
