@@ -232,6 +232,7 @@ func mountPanelToggle() {
 // togglePanel is the show/hide button's press: bring the controls back if
 // they are hidden or buried under the model, and hide them otherwise.
 func togglePanel(js.Value, []js.Value) any {
+	loops.tickAhead(loopPanelAhead)
 	p := dom.Doc.Call("getElementById", "controls-panel")
 	if !p.Truthy() {
 		return nil

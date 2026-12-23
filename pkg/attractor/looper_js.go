@@ -25,6 +25,9 @@ const (
 	// loopHiddenAhead is that with the page hidden, whose timers then run
 	// about once a second.
 	loopHiddenAhead = 1.5
+	// loopPanelAhead is that as the panel is brought out, which has kept the
+	// page busy for two seconds.
+	loopPanelAhead = 3
 	// loopSourcesMost is the oscillators of all the layers together.
 	loopSourcesMost = 240
 )
@@ -221,17 +224,23 @@ func (l *loopRack) clock(now float64) {
 	l.loop.Lag = min(lag, looper.LagMost)
 }
 
-// tick starts what is due, and stops the timer once nothing plays.
+// tick starts what is due soon, and stops the timer once nothing plays.
 func (l *loopRack) tick() {
+	if dom.Doc.Get("hidden").Bool() {
+		l.tickAhead(loopHiddenAhead)
+		return
+	}
+	l.tickAhead(loopLookahead)
+}
+
+// tickAhead is tick for ahead seconds from now: longer before what will keep
+// the page busy, or the music would stop for it.
+func (l *loopRack) tickAhead(ahead float64) {
 	if !l.ctx.Truthy() {
 		return
 	}
 	now := l.now()
 	l.clock(now)
-	ahead := loopLookahead
-	if dom.Doc.Get("hidden").Bool() {
-		ahead = loopHiddenAhead
-	}
 	n := max(l.loop.Layers(), 1)
 	l.due = l.loop.Due(now, now+ahead, l.due[:0])
 	for _, d := range l.due {
