@@ -186,6 +186,7 @@ type fakeCapture struct {
 	n    int
 	l, r float32
 	sr   int
+	one  bool // one channel
 }
 
 func (c *fakeCapture) DrainStereo(l, r []float32) int {
@@ -209,10 +210,15 @@ func (c *fakeCapture) SampleRate() int {
 	}
 	return c.sr
 }
-func (c *fakeCapture) Channels() int { return 2 }
-func (c *fakeCapture) Ready() bool   { return true }
-func (c *fakeCapture) Err() error    { return nil }
-func (c *fakeCapture) Close()        {}
+func (c *fakeCapture) Channels() int {
+	if c.one {
+		return 1
+	}
+	return 2
+}
+func (c *fakeCapture) Ready() bool { return true }
+func (c *fakeCapture) Err() error  { return nil }
+func (c *fakeCapture) Close()      {}
 
 // With the capture in the mix, the capture is the clock: the generator on
 // the other side is made to the same count, at the capture's rate.
@@ -351,5 +357,26 @@ func TestTheModSendsAreAMixOfTheirOwn(t *testing.T) {
 	}
 	if l, r := run(t, b, 512); energy(l)+energy(r) != 0 {
 		t.Error("Gen Y on MOD A alone is in the rack's signal")
+	}
+}
+
+// XY's lag opens out a sound of one channel, so the bus says when that is all
+// it carries.
+func TestAOneChannelCaptureAloneIsOneChannel(t *testing.T) {
+	b := NewBus(NewFuncGen())
+	c := &fakeCapture{l: 0.5, r: 0.5, one: true}
+	b.Capture = func() Source { return c }
+	b.Mix[0][InCaptureL], b.Mix[1][InCaptureR] = 1, 1
+	if n := b.Channels(); n != 1 {
+		t.Errorf("a one channel capture alone: %d channels, want 1", n)
+	}
+	b.Mix[0][InGen] = 1
+	if n := b.Channels(); n != 2 {
+		t.Errorf("with a generator beside it: %d channels, want 2", n)
+	}
+	b.Mix[0][InGen] = 0
+	c.one = false
+	if n := b.Channels(); n != 2 {
+		t.Errorf("a two channel capture: %d channels, want 2", n)
 	}
 }

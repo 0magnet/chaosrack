@@ -856,7 +856,7 @@ It is a phosphor's afterglow; 0 clears every frame.
 <!-- key: p.xy-lag -->
 lag — opens the figure out when the sound has only one channel, such as a microphone. With stereo sound it changes nothing.
 The second axis is then the same signal this many milliseconds later, so the figure opens out from the diagonal a mono pair would draw.
-A stereo source has a second channel to draw, and there this changes nothing.
+On the page only: the native capture always has two channels.
 
 ### smooth
 

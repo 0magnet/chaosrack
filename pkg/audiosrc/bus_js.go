@@ -482,8 +482,14 @@ func (b *Bus) SampleRate() int {
 	return b.Gen.sr
 }
 
-// Channels is two: RACK L and R.
-func (b *Bus) Channels() int { return 2 }
+// Channels is two, RACK L and R, and one where all they carry is a capture of
+// one channel.
+func (b *Bus) Channels() int {
+	if s := ready(b.Capture); s != nil && b.captureOnly() && s.Channels() == 1 {
+		return 1
+	}
+	return 2
+}
 
 // captureOnly reports whether the capture is all there is in the mix.
 func (b *Bus) captureOnly() bool {
