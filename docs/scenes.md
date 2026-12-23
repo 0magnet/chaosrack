@@ -266,8 +266,7 @@ A scene can press the Looper's buttons. Set `loop-rec` to 1 for a frame and
 to 0 after it, for each press. `loop` set to what a link carries as `loop=`
 loads finished layers, stopped, and one press of `loop-rec` then plays them.
 
-`ListenSpeakers` on a layer has its rack
- hear its own speakers as well as
+`ListenSpeakers` on a layer has its rack hear its own speakers as well as
 the sound named by `Listen`, as the page's rack hears the machine it
 plays on. An audio model, Takens or the XY, then draws the Keys. Unlike
 the other fields of a layer it is read every frame, and false is off.
