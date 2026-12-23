@@ -58,10 +58,10 @@ var parts = []part{
 	}},
 	{preset: "tri", knobs: map[string]any{"keys-lvl": 92, "syn-atk": 0.03, "syn-rel": 0.4, "syn-verb": 0.22}, notes: tune()},
 	{preset: "epiano", knobs: map[string]any{"keys-lvl": 96, "syn-rel": 1.2, "syn-rato": 4, "syn-indx": 1.2, "syn-verb": 0.3}, notes: []note{
-		{1.5, 1.5, 86, 58}, {2, 1, 93, 50},
-		{4.5, 1.5, 83, 58}, {5, 1, 90, 50},
-		{7.5, 1.5, 83, 58}, {8, 1, 86, 52},
-		{10.5, 1.5, 85, 58}, {11, 1, 88, 52},
+		{1.5, 2.9, 86, 58}, {2, 2.4, 93, 50},
+		{4.5, 2.9, 83, 58}, {5, 2.4, 90, 50},
+		{7.5, 2.9, 83, 58}, {8, 2.4, 86, 52},
+		{10.5, 2.9, 85, 58}, {11, 2.4, 88, 52},
 	}},
 }
 
@@ -204,7 +204,7 @@ func frame(in scenekit.In) scenekit.Out {
 	}
 	// What is shown, and how near: a cell is smaller than the whole picture,
 	// and a tall one narrower.
-	cue, zoom := "one", 17
+	cue, zoom := "one", zoomBeside[0]
 	switch {
 	case in.T >= stop:
 		cue, zoom = "last", 19
@@ -213,13 +213,13 @@ func frame(in scenekit.In) scenekit.Out {
 		cue, zoom = "together", 19
 		set["grid-ovl"] = 1
 	case playing > 0 && in.T >= begins(playing):
-		cue, zoom = strconv.Itoa(playing)+" beside", []int{0, 12, 18, 20}[playing]
+		cue, zoom = strconv.Itoa(playing)+" beside", zoomBeside[playing%len(zoomBeside)]
 		if in.T < begins(playing)+alone {
 			cue, zoom = strconv.Itoa(playing)+" alone", 20
 			set["sweep-lo"] = 1 // the last of the layers there are
 		}
 	case playing > 0:
-		cue, zoom = strconv.Itoa(playing-1)+" beside", []int{17, 12, 18, 20}[playing-1]
+		cue, zoom = strconv.Itoa(playing-1)+" beside", zoomBeside[(playing-1)%len(zoomBeside)]
 	}
 	set["camera-zoom"] = zoom
 	round := 2 * math.Pi * scenekit.Ease((in.T-together)/(stop-together)) // once, while all are together
@@ -235,6 +235,9 @@ func frame(in scenekit.In) scenekit.Out {
 		Caption:    caption(in.T),
 	}
 }
+
+// zoomBeside is how near one, two, three and four parts beside each other are.
+var zoomBeside = [...]int{17, 12, 18, 20}
 
 // loops is the Grid's sweep over the Looper's layers, the last one the Sound
 // Tube has.
