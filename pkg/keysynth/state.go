@@ -17,6 +17,7 @@ var stateBase = Params{
 	Room:   Room{Time: 0.3, Feedback: 0.35, Size: 1.8},
 	Tuning: Tuning{Scale: TuningJust5, Root: TuningChord},
 	Stereo: Stereo{ChorusRate: 0.4, PanRate: 0.1},
+	Sway:   SwayDefaults,
 }
 
 // stateNumbers are the numbers of a State, by their knobs, and the knobs'
@@ -65,6 +66,9 @@ var stateNumbers = []struct {
 	{"syn-pan", 0, 1},
 	{"syn-prat", 0.01, 1},
 	{"syn-fan", 0, 1},
+	{"syn-wxd", -1, 1},
+	{"syn-wyd", -1, 1},
+	{"syn-wzd", -1, 1},
 }
 
 // stateWords are its words, by their selectors, and the ones each takes.
@@ -72,10 +76,16 @@ var stateWords = []struct{ id, takes string }{
 	{"syn-shape", " sine triangle square sawtooth organ noise " + ShapeOutline + " "},
 	{"syn-rstk", " " + RestrikePiano + " " + RestrikeStack + " " + RestrikeRandom + " " + RestrikeCut + " "},
 	{"syn-lfow", " sine triangle square sawtooth "},
-	{"syn-lfot", " " + LFODestPitch + " " + LFODestFilter + " " + LFODestLevel + " "},
+	{"syn-lfot", swayTakes},
+	{"syn-wxt", swayTakes},
+	{"syn-wyt", swayTakes},
+	{"syn-wzt", swayTakes},
 	{"syn-scal", " " + TuningJust5 + " " + TuningPythagorean + " " + TuningJust7 + " " + TuningMeantone + " "},
 	{"syn-root", " " + TuningChord + " c cs d ds e f fs g gs a as b "},
 }
+
+// swayTakes are the destinations, as stateWords has them.
+var swayTakes = " " + strings.Join(LFODests, " ") + " "
 
 // word is the setting the selector id holds, or nil.
 func (p *Params) word(id string) *string {
@@ -88,6 +98,12 @@ func (p *Params) word(id string) *string {
 		return &p.LFO.Shape
 	case "syn-lfot":
 		return &p.LFO.Dest
+	case "syn-wxt":
+		return &p.Sway[0].Dest
+	case "syn-wyt":
+		return &p.Sway[1].Dest
+	case "syn-wzt":
+		return &p.Sway[2].Dest
 	case "syn-scal":
 		return &p.Tuning.Scale
 	case "syn-root":

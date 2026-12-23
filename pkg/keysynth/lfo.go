@@ -14,10 +14,18 @@ const (
 	LFODestPitch  = "pitch"
 	LFODestFilter = "filter"
 	LFODestLevel  = "level"
+	// The rest are named as the knobs they move: the FM layer's two, and the
+	// string's.
+	LFODestIndex  = "indx"
+	LFODestRatio  = "rato"
+	LFODestStrike = "strk"
+	LFODestInhm   = "inhm"
+	LFODestTilt   = "tilt"
 )
 
 // LFODests are the destination selector's positions, in order.
-var LFODests = []string{LFODestPitch, LFODestFilter, LFODestLevel}
+var LFODests = []string{LFODestPitch, LFODestFilter, LFODestLevel,
+	LFODestIndex, LFODestRatio, LFODestStrike, LFODestInhm, LFODestTilt}
 
 // LFOShapes are the waveform selector's positions, in order.
 var LFOShapes = []string{"sine", "triangle", "square", "sawtooth"}
@@ -65,3 +73,6 @@ func (l LFO) Wave(phase float64) float64 {
 	}
 	return math.Sin(2 * math.Pi * phase)
 }
+
+// LFODestLabels are LFODests as printed round a selector.
+var LFODestLabels = []string{"ptch", "filt", "lvl", "indx", "rato", "strk", "inhm", "tilt"}

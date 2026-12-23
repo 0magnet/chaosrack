@@ -115,12 +115,13 @@ func ReleaseValue(level, relAt, tau, t float64) float64 {
 // PresetSets reports whether a built-in preset sets the knob id: every knob
 // of the engine but PHAS and TUNE, which, like RSTK, are how the keys are played
 // rather than the instrument, the echo and the reverb, which are the room it
-// is played in, and the stereo. Those stay as they are when the instrument
+// is played in, the stereo, and what Wander moves. Those stay as they are when the instrument
 // changes.
 func PresetSets(id string) bool {
 	switch id {
 	case "syn-phas", "syn-tune", "syn-echo", "syn-etim", "syn-efbk", "syn-verb", "syn-vsiz",
-		"syn-chor", "syn-crat", "syn-pan", "syn-prat", "syn-fan":
+		"syn-chor", "syn-crat", "syn-pan", "syn-prat", "syn-fan",
+		"syn-wxt", "syn-wxd", "syn-wyt", "syn-wyd", "syn-wzt", "syn-wzd":
 		return false
 	}
 	return true

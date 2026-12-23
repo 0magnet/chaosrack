@@ -25,6 +25,8 @@ type Params struct {
 	Arp      Arp
 	Tuning   Tuning
 	Stereo   Stereo
+	// Sway is what Wander's three voltages do to the notes.
+	Sway [3]SwayRoute
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -102,6 +104,9 @@ func (p *Params) Field(id string) *float64 {
 	case "syn-vsiz":
 		return &p.Room.Size
 	}
+	if i := SwayControl(id); i >= 0 && id == SwayControls[i].Depth {
+		return &p.Sway[i].Depth
+	}
 	return p.Stereo.field(id)
 }
 
@@ -132,8 +137,11 @@ func (p *Params) Tau(midi int) float64 {
 	return math.Max(0.02, math.Min(30, p.Dec*math.Pow(2, -p.Ktrk*float64(midi-48)/18)))
 }
 
-// Partial is one sine of the string: its pitch, its peak and its fall.
-type Partial struct{ Hz, Amp, Tau float64 }
+// Partial is one sine of the string: its number, its pitch, its peak and its fall.
+type Partial struct {
+	N            int
+	Hz, Amp, Tau float64
+}
 
 // Partials is the string layer of midi note at a Nyquist of nyq: overtones
 // run sharp by B·n² (stiffer at both ends of the keyboard), weighted by where
@@ -155,15 +163,15 @@ func (p *Params) Partials(midi int, nyq float64) []Partial {
 		}
 		a := p.Str * 1.5 / math.Pow(nf, p.Tilt)
 		if p.Strk > 0 {
-			a *= 0.35 + 0.65*math.Abs(math.Sin(math.Pi*nf*p.Strk))
+			a *= strikeWeight(n, p.Strk)
 		}
 		td := tau / (1 + p.Damp*(nf-1))
 		if n > 3 || p.Uni == 0 {
-			out = append(out, Partial{f, a, td})
+			out = append(out, Partial{n, f, a, td})
 			continue
 		}
 		for _, c := range []float64{-p.Uni, p.Uni} {
-			out = append(out, Partial{f * math.Pow(2, c/1200), a / 2, td * (1 + c/6)})
+			out = append(out, Partial{n, f * math.Pow(2, c/1200), a / 2, td * (1 + c/6)})
 		}
 	}
 	return out
