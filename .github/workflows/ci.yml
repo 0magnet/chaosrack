@@ -234,7 +234,7 @@ jobs:
       - run: '"$RUNNER_TEMP/chaosrack-gio" uitool firstminute --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
       # Fingers on a phone's screen, and the mouse in the native window
       # (pkg/uitool/drags.go).
-      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool drags --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
+      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool drags --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome --drags-out parity-out'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

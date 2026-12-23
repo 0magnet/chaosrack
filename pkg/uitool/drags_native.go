@@ -89,7 +89,7 @@ func (d *dragsCheck) nativeDotDragged(bin string) error {
 	}
 	x.pointerButton(false)
 	if off >= dragsNear {
-		return fmt.Errorf("the dot is %.1f from the pointer", off)
+		return fmt.Errorf("pressed at %.0f, %.0f and dragged to %.0f, %.0f, the dot is %.1f from the pointer", from.x, from.y, to.x, to.y, off)
 	}
 	return nil
 }
