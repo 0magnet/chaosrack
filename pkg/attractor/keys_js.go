@@ -265,6 +265,7 @@ func (k *keyboard) noteOnAt(midi int, t0, level float64) {
 	if el, ok := k.keyEls[midi]; ok {
 		el.Get("classList").Call("add", "held")
 	}
+	firstMinute.keyLit(midi, true)
 	ctx := k.ensureGraph()
 	if !ctx.Truthy() {
 		return
@@ -372,6 +373,7 @@ func (k *keyboard) noteOff(midi int) {
 	if el, ok := k.keyEls[midi]; ok {
 		el.Get("classList").Call("remove", "held")
 	}
+	firstMinute.keyLit(midi, false)
 	k.arpDrop(midi)
 	v, held := k.voices[midi]
 	if !held {

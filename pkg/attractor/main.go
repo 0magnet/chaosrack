@@ -14,6 +14,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/colorspace"
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/firstminute"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/pairing"
 
@@ -43,6 +44,7 @@ func Run() {
 		return
 	}
 	installErrorNet()
+	firstMinute.decide() // before anything of the boot keeps a setting
 	// A pair link in the address, or a pairing kept from one: before anything
 	// dials, so the audio and the rack link know where their server is.
 	pairing.Boot()
@@ -73,6 +75,7 @@ func Run() {
 		wireControlsAndRestoreLink()
 		dom.Doc.Get("documentElement").Get("classList").Call("remove", "panel-building")
 	})
+	firstMinute.mount()
 	done := make(chan struct{})
 	renderFrame = dom.FuncOf(renderLoop)
 	js.Global().Call("requestAnimationFrame", renderFrame)
@@ -82,6 +85,7 @@ func Run() {
 	wireExtraNav()
 	// Kill the vertical scroll the controls panel adds by growing the body.
 	applyHostPageTweaks()
+	firstMinute.rest()
 	panelGLStart()
 	bootMark("bg-start")
 	startBackgroundTasks()
@@ -455,6 +459,9 @@ func chooseStartMode() {
 	run.selectedMode = "globe"
 	if audioRack {
 		run.selectedMode = audioRackStartModel
+	}
+	if firstMinute.on {
+		run.selectedMode = firstminute.LinkModel(firstminute.OpeningLink)
 	}
 	// A link to a model folded into another (#cube, #sphere) is rewritten as
 	// what it is now, before the hash is read by anything.

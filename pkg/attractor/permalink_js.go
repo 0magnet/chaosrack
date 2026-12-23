@@ -484,7 +484,7 @@ func (pe *permalinkState) startPermalinkSync() {
 
 // syncPermalinkNow updates the URL hash immediately if the state changed.
 func (pe *permalinkState) syncPermalinkNow() {
-	if pe.frozen || pe.foreign {
+	if pe.frozen || pe.foreign || firstMinute.on { // the first minute is nobody's view to share
 		return
 	}
 	s := pe.serializeState()
