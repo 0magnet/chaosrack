@@ -187,7 +187,7 @@ instead of writing a file.
   chaosrack render --model lorenz -o lorenz.gif --frames 120 --turn 0,6.283,0
   chaosrack render --model lorenz --set lorenz-r=40 -o rho40.png
   chaosrack render --model clifford -o clifford.png
-  chaosrack render --model icosahedron -o ico.gif --frames 60 --turn 0,6.283,0
+  chaosrack render --model polyhedron -o poly.gif --frames 60 --turn 0,6.283,0
   chaosrack render --model lorenz -o loop.gif --frames 48 --turn 0,6.283,0 --sweep=false --walk 4/z,2/x,3/y,1/trail
 
 The colors and background default to the page's: a red-to-blue gradient
