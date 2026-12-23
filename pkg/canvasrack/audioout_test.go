@@ -84,9 +84,11 @@ func TestTheModelsHearTheKeys(t *testing.T) {
 	dark := 0
 	for end := time.Now().Add(1500 * time.Millisecond); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
 		r.AudioIn(make([]float32, 960))
+		dark++
 		if lit() {
 			dark = 0
-		} else if dark++; dark > 10 {
+		}
+		if dark > 10 {
 			t.Fatal("the XY does not draw the Keys while the page hands in silence")
 		}
 	}
