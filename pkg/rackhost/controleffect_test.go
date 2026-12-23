@@ -355,6 +355,11 @@ var trialRules = []trialRule{
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
 	{"lattice-", trial{model: "lattice", sets: []string{"lattice-src", "solid:cube"}, size: 30}},
 
+	// Wander, seen on the rack's signal and turning fast enough to tell.
+	{"wander-", trial{mute: true, sets: []string{"mix-rl-cl", "0", "mix-rl-wx", "1", "mix-rl-wz", "0.5", "wander-rate", "60"}, size: 20}},
+	{"syn-wxt syn-wyt syn-wzt", trial{sets: synthHeld("syn-wxd", "1", "syn-wyd", "1", "syn-wzd", "1", "syn-wave", "1", "syn-str", "1", "wander-rate", "40"), keys: true, mute: true, size: 16}},
+	{"syn-wxd syn-wyd syn-wzd", trial{sets: synthHeld("syn-wave", "1", "syn-str", "1", "syn-brgt", "8", "syn-dark", "8", "wander-rate", "40"), keys: true, mute: true, size: 16}},
+
 	// The Looper, with a loop in it.
 	{"loop-rec", trial{mute: true, sets: loopLoaded(4), size: 20}},
 	{"loop-snap", trial{mute: true, keys: true, sets: append(loopLoaded(1), "loop-rec", "1"), then: []string{"loop-rec", "1"}, size: 40}},
@@ -444,6 +449,8 @@ func pinTrial(id string) trial {
 		tr.hits = true
 	case "tm":
 		tr.pads = true
+	case "wx", "wy", "wz":
+		tr.size, tr.sets = 20, append(tr.sets, "wander-rate", "105")
 	case "l1", "l2", "l3", "l4":
 		tr.size, tr.sets = 20, append(tr.sets, append(loopLoaded(4), "loop-rec", "1")...)
 	case "fx":

@@ -75,17 +75,18 @@ type rackBus struct {
 type speakersOwn struct {
 	spk   *[2][nSources]float64
 	keys  [2]float64
+	volts [3]float64 // Wander's, as the speakers have them
 	sides [2]float32
 }
 
-// next takes the speakers' next sample, the Keys' ky and the two sides, and
+// next takes the speakers' next sample, the Keys' ky, Wander's volts and the two sides, and
 // gives the capture to mix beside it: none in loopback, where it is the
 // speakers as they were, for Listen.
-func (o *speakersOwn) next(ky [2]float64, left, right, capL, capR float32, loopback bool) (l, r float32) {
+func (o *speakersOwn) next(ky [2]float64, volts [3]float64, left, right, capL, capR float32, loopback bool) (l, r float32) {
 	if o == nil {
 		return capL, capR
 	}
-	o.keys, o.sides = ky, [2]float32{left, right}
+	o.keys, o.volts, o.sides = ky, volts, [2]float32{left, right}
 	if loopback {
 		return 0, 0
 	}
@@ -153,6 +154,8 @@ func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
 				switch {
 				case i == srcKY:
 					y = b.own.keys[c]
+				case i >= srcW && i < srcL1:
+					y = b.own.volts[i-srcW]
 				case i >= srcL1 && b.layers != nil:
 					y = b.layers[i-srcL1][c]
 				}

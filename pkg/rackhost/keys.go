@@ -96,7 +96,12 @@ func (e *adEnv) restrike(n int, atk float64) {
 type partial struct {
 	c, s, cw, sw float64
 	w            float64 // its step, in radians
-	env          adEnv
+	// number is which partial it is, sway its own factor, and stretch its
+	// pitch's (keysway.go).
+	number  int
+	sway    swayRamp
+	stretch float64
+	env     adEnv
 }
 
 // waveOsc is one of the wave layer's two oscillators.
@@ -138,6 +143,7 @@ type keyVoice struct {
 	// bend, sweep and dip are what the LFO does to the note's pitch, its
 	// cutoff and its level (lfoMove), each a factor and 1 at rest.
 	bend, sweep, dip float64
+	swayed           keySway
 
 	nse         bool
 	nseG, nseK  float64 // the burst's peak, then its gain as it falls, and its fall
@@ -205,7 +211,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
 	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso,
-		bend: 1, sweep: 1, dip: 1, shape: p.Shape, plain: plainWave(p.Shape)}
+		bend: 1, sweep: 1, dip: 1, swayed: newKeySway(), shape: p.Shape, plain: plainWave(p.Shape)}
 	from, to := p.Cutoffs(hz, nyq)
 	v.cutTo, v.cutD, v.cutUp = to, from-to, from-to
 	v.atkAgain = math.Max(p.Atk, 0.002) * sampleRate
@@ -218,6 +224,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	for _, pt := range p.Partials(midi, nyq) {
 		w := 2 * math.Pi * pt.Hz / sampleRate
 		v.parts = append(v.parts, partial{c: 1, cw: math.Cos(w), sw: math.Sin(w), w: w,
+			number: pt.N, sway: swayRamp{now: 1, to: 1}, stretch: 1,
 			env: newEnv(pt.Amp, p.Atk, p.Sus, pt.Tau)})
 	}
 	v.lpSide = v.lp
@@ -285,18 +292,22 @@ func (v *keyVoice) next(j int) (float64, bool) {
 	x := 0.0
 	for i := range v.parts {
 		pt := &v.parts[i]
-		x += pt.s * pt.env.at(n)
+		y := pt.s * pt.env.at(n)
+		if v.swayed.parts {
+			y *= pt.sway.next()
+		}
+		x += y
 		c, s := pt.c*pt.cw-pt.s*pt.sw, pt.s*pt.cw+pt.c*pt.sw
 		k := 1.5 - 0.5*(c*c+s*s) // keeps the phasor on the circle
 		pt.c, pt.s = c*k, s*k
 	}
 	if v.fm {
 		x += v.fmBlock.next(v.fmEnv.at(n) * math.Sin(2*math.Pi*v.carPh))
-		dev := v.dev0 + v.devD
+		dev := (v.dev0 + v.devD) * v.swayed.index.next()
 		v.devD *= v.devK
 		f := v.hz + dev*math.Sin(2*math.Pi*v.modPh)
 		v.carPh = frac(v.carPh + f*v.bend/sampleRate)
-		v.modPh = frac(v.modPh + v.hz*v.rato*v.bend/sampleRate)
+		v.modPh = frac(v.modPh + v.hz*v.rato*v.bend*v.swayed.ratio/sampleRate)
 	}
 	side := 0.0
 	for i := range v.waves {
@@ -325,10 +336,11 @@ func (v *keyVoice) next(j int) (float64, bool) {
 		v.lp.lowpass(min((v.cutTo+v.cutD)*v.sweep, sampleRate*0.499), v.reso)
 		v.lpSide.tuneAs(&v.lp)
 	}
+	gain := v.gain * v.vel * v.dip * v.swayed.swell.next()
 	if v.lines != nil {
-		v.side = v.gain * v.vel * v.dip * v.lpSide.next(side)
+		v.side = gain * v.lpSide.next(side)
 	}
-	return v.gain * v.vel * v.dip * v.lp.next(x), true
+	return gain * v.lp.next(x), true
 }
 
 // waveNext is wave oscillator o's next sample, n into the note.
@@ -351,8 +363,10 @@ func (v *keyVoice) waveNext(o *waveOsc, n int) float64 {
 	return g * x
 }
 
-// lfoMove has the LFO at x, its wave between -1 and 1, move the note.
-func (v *keyVoice) lfoMove(l keysynth.LFO, x float64) {
+// lfoMove has the LFO at x, its wave between -1 and 1, and Wander at w move the
+// note.
+func (v *keyVoice) lfoMove(p *keysynth.Params, x float64, w *[3]float64) {
+	l := p.LFO
 	bend, sweep, dip := 1.0, 1.0, 1.0
 	switch {
 	case l.Moves(keysynth.LFODestPitch):
@@ -362,11 +376,12 @@ func (v *keyVoice) lfoMove(l keysynth.LFO, x float64) {
 	case l.Moves(keysynth.LFODestLevel):
 		dip = l.Gain(x)
 	}
-	bend *= keysynth.CentsRatio(v.cents)
+	b, s := v.sway(p, x, w)
+	bend, sweep = bend*b*keysynth.CentsRatio(v.cents), sweep*s
 	if bend != v.bend {
 		for i := range v.parts {
 			pt := &v.parts[i]
-			pt.sw, pt.cw = math.Sincos(pt.w * bend)
+			pt.sw, pt.cw = math.Sincos(pt.w * bend * pt.stretch)
 		}
 	}
 	v.bend, v.sweep, v.dip = bend, sweep, dip
@@ -457,6 +472,10 @@ type keyBank struct {
 	// buffer being made, one every cutEvery samples.
 	lfoPh float64
 	lfoXs []float64
+	// wander is Wander's voltages through the buffer being made, or nil
+	// (wander.go).
+	wander    *[3][]float32
+	wanderNow [3]float64
 
 	// struck and letGo hear every note struck, as strike takes it, and every
 	// key let go, for the Looper. Nil in a bank it does not hear.
@@ -687,7 +706,7 @@ func (k *keyBank) render(out []float32, n int) {
 			var x float64
 			if j%cutEvery == 0 {
 				v.cents = v.tuning.Cents(k.seconds(k.clock + j))
-				v.lfoMove(k.p.LFO, k.lfoXs[j/cutEvery])
+				v.lfoMove(&k.p, k.lfoXs[j/cutEvery], k.wanderAt(j))
 			}
 			if j%cutEvery == 0 && v.lines != nil {
 				v.linesAim()
@@ -801,6 +820,9 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 			more = append(more, [2]string{"syn-shape", p.Shape})
 		}
 	default:
+		if r.swayDestSet(&k.p, id) {
+			return nil
+		}
 		if f := k.p.Field(id); f != nil {
 			*f = r.number(id)
 		}

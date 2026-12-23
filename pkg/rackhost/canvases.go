@@ -18,6 +18,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // The panel's screens, natively: what the page draws into the canvases set
@@ -30,6 +31,7 @@ const (
 	canvasMonitor = iota // the model bay's: the model, or STANDBY
 	canvasRecord         // the Record module's: what would be recorded
 	canvasScope          // a scope's tube
+	canvasWander         // Wander's: where its flow is
 	canvasView           // the display bay's Monitor: the picture, beside the View knobs
 )
 
@@ -45,7 +47,7 @@ func (r *Rack) canvasesOf() map[int]panelCanvas {
 	if r.canvasKinds != nil || r.pic == nil {
 		return r.canvasKinds
 	}
-	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}}
+	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}, wander.ControlFreeze: {kind: canvasWander}}
 	for n := range scopeCount {
 		under[attractor.ScopePrefix(n)+"-volts"] = panelCanvas{kind: canvasScope, n: n}
 	}
@@ -85,6 +87,8 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 		switch k.kind {
 		case canvasScope:
 			m = r.scopeFrame(k.n, w.W, w.H)
+		case canvasWander:
+			m = r.wanderFrame(w.W, w.H)
 		case canvasMonitor:
 			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", "")
 		case canvasView:

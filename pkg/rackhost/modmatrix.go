@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/meters"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
+	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // The Mod module, natively: every audio-modulation route on one pin matrix,
@@ -622,6 +623,7 @@ func (r *Rack) modulate(model string) {
 	over := map[string]float64{}
 	// Each model source is advanced once a frame, however many routes read it.
 	heads := map[string]float32{}
+	volts := r.wanderLook()
 	value := func(id string, m modRoute) float32 {
 		var f float32
 		if attractor.IsModelModSource(m.channel) {
@@ -633,6 +635,8 @@ func (r *Rack) modulate(model string) {
 			f = h
 		} else if attractor.IsCameraModSource(m.channel) {
 			f = attractor.CameraModValue(m.channel, r.camMeasures())
+		} else if c := wander.Column(m.channel); c >= 0 {
+			f = attractor.WanderModValue(volts[c])
 		} else if m.shape == attractor.ModShapeWave {
 			f = mv.wave.Value(m.channel)
 		} else {

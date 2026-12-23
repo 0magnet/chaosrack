@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/looper"
+	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // The rack's sound: the four signal generators, made here as the page's
@@ -34,8 +35,8 @@ var genIDs = [audiosrc.OscCount]string{"gen-x", "gen-y", "gen-z", "gen-v"}
 
 // The Mixer's columns the rack makes sound for: the four generators, the
 // model's x, y and z, the Matrix's pads and drums, the Keys, the games' blips
-// (SOUNDS), and the Looper's layers.
-var mixKeys = [...]string{"g1", "g2", "g3", "g4", "mx", "my", "mz", "tm", "dr", "ky", "fx", "l1", "l2", "l3", "l4"}
+// (SOUNDS), Wander's x, y and z, and the Looper's layers.
+var mixKeys = [...]string{"g1", "g2", "g3", "g4", "mx", "my", "mz", "tm", "dr", "ky", "fx", "wx", "wy", "wz", "l1", "l2", "l3", "l4"}
 
 const (
 	srcModel = audiosrc.OscCount // the first of the model's columns
@@ -43,7 +44,8 @@ const (
 	srcDR    = srcModel + 3 + busDR
 	srcKY    = srcDR + 1
 	srcFX    = srcKY + 1
-	srcL1    = srcFX + 1 // the first of the Looper's layers
+	srcW     = srcFX + 1 // Wander's x
+	srcL1    = srcW + 3  // the first of the Looper's layers
 	nSources = len(mixKeys)
 )
 
@@ -100,7 +102,8 @@ type sound struct {
 	drums  drumBank
 	dr     []float32
 	player player
-	loop   *loopBank // the Looper (looper.go)
+	loop   *loopBank  // the Looper (looper.go)
+	wander wanderBank // Wander (wander.go)
 	games  games
 	fx     []float32 // the games' blips, a buffer's worth
 	// touched is a hand having been on the rack, which lets the ball's
@@ -143,7 +146,7 @@ func newSound(c *chance) *sound {
 		// The level is applied here, where it can glide.
 		fg.SetAmp(i, 1)
 	}
-	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), wob: attractor.NewWobbulator(), now: time.Now}
+	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), wob: attractor.NewWobbulator(), wander: newWanderBank(), now: time.Now}
 	s.wireGames()
 	s.loopWire()
 	s.loopKit()
@@ -199,6 +202,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.playerSet(id)
 	case looper.Control(id):
 		more = r.loopSet(id)
+	case wander.Control(id):
+		more = r.wanderSet(id)
 	case isKeysControl(id):
 		more = r.keysSet(id)
 	case isGameControl(id):
@@ -304,6 +309,9 @@ func (r *Rack) soundStart() {
 		if isKeysControl(c.ID) && c.ID != "syn-preset" {
 			r.keysSet(c.ID)
 		}
+		if wander.Control(c.ID) {
+			r.wanderSet(c.ID)
+		}
 		if isGameControl(c.ID) && c.ID != "model-sw-0" && !strings.HasPrefix(c.ID, "pong-pad-") {
 			r.gameSet(c.ID)
 		}
@@ -354,6 +362,11 @@ func (s *sound) heard() bool {
 	}
 	if s.player.playing() || len(s.drums.hits) > 0 && s.drums.p.Level > 0 && s.pinned(srcDR) {
 		return true
+	}
+	for c := range wander.Columns {
+		if s.pinned(srcW + c) {
+			return true
+		}
 	}
 	return s.keys.sounding() && s.keys.lvl > 0 && s.pinned(srcKY)
 }
@@ -486,6 +499,7 @@ func (s *sound) render(left, right []float32) {
 	if modelOn {
 		s.model.render(&s.mo, n)
 	}
+	s.wanderRender(n)
 	s.loopDue(n)
 	s.due(n)
 	s.keys.arpClock(&s.mat)
@@ -583,8 +597,8 @@ func (s *sound) render(left, right []float32) {
 			v[srcFX] = float64(s.fx[j])
 		}
 		s.pinsFollow()
-		var l, rt float64
-		for i, x := range v[:srcL1] {
+		volts, l, rt := s.wanderNext(j, &v)
+		for i, x := range v[:srcW] {
 			xl, xr := x, x
 			if i == srcKY {
 				xl, xr = ky[0], ky[1]
@@ -599,7 +613,7 @@ func (s *sound) render(left, right []float32) {
 		if passes {
 			own, loopback = s.ownPassed(j, left[j], right[j], &speakers)
 		}
-		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], loopback)
+		cl, cr := own.next(ky, volts, left[j], right[j], s.capL[j], s.capR[j], loopback)
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {

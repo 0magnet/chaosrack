@@ -29,6 +29,9 @@ func loopRackNew(t testing.TB) *Rack {
 	for side := range 2 {
 		clear(s.spk[side][:])
 		for src := srcTM; src < nSources; src++ {
+			if src >= srcW && src < srcL1 {
+				continue
+			}
 			s.spk[side][src] = 1
 		}
 	}
