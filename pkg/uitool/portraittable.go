@@ -99,8 +99,8 @@ func chordsMIDI(chords []chord, secs float64) string {
 }
 
 // chordNames captions a loop with the chord that is sounding.
-func chordNames(chords []chord, secs float64) func(float64) string {
-	return func(t float64) string { return chords[min(int(t/secs), len(chords)-1)].name }
+func chordNames(chords []chord) func(float64) string {
+	return func(t float64) string { return chords[min(int(t/chordSeconds), len(chords)-1)].name }
 }
 
 // typedText is text typed at at seconds.
@@ -111,6 +111,9 @@ type typedText struct {
 
 // keysHeard puts the Keys, and nothing else, on the rack's signal.
 const keysHeard = "&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky"
+
+// keysSpread puts each of the Keys' notes on a row of its own (SPREAD).
+const keysSpread = "&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky"
 
 // harmonies are the chords the Takens loop plays, on A3.
 var harmonies = []chord{
@@ -129,6 +132,24 @@ var polarChords = []chord{
 	{"A C - a minor third", 80, []int{57, 60}},
 }
 
+// spreadChords are the chords the Quad and the Tube loops play.
+var spreadChords = []chord{
+	{"C - one note, a ring", 100, []int{60}},
+	{"C G - a fifth, a trefoil", 80, []int{60, 67}},
+	{"C E G - major", 64, []int{60, 64, 67}},
+	{"C Eb G - minor", 64, []int{60, 63, 67}},
+	{"C E G Bb - seventh", 54, []int{60, 64, 67, 70}},
+}
+
+// songChords are the chords the Harmony Torus and the Song Sphere play.
+var songChords = []chord{
+	{"C major", 64, []int{60, 64, 67}},
+	{"A minor", 64, []int{57, 60, 64}},
+	{"F major", 64, []int{53, 57, 60}},
+	{"G major", 64, []int{55, 59, 62}},
+	{"G seventh", 54, []int{55, 59, 62, 65}},
+}
+
 // stereoNotes are what the right channel of the Stereo loop plays against
 // the left one's A.
 var stereoNotes = []chord{
@@ -144,8 +165,8 @@ const (
 )
 
 // played is link with chords for the Player in it.
-func played(link string, chords []chord, secs float64) string {
-	return link + "&midi=" + chordsMIDI(chords, secs)
+func played(link string, chords []chord) string {
+	return link + "&midi=" + chordsMIDI(chords, chordSeconds)
 }
 
 var wholeTurn = [3]float64{0, 2 * math.Pi, 0}
@@ -154,9 +175,9 @@ var wholeTurn = [3]float64{0, 2 * math.Pi, 0}
 var rackPortraits = map[string]rackPortrait{
 	// Embeddings of sound.
 	"takens": {
-		link: played("p.tau=55&p.win=70&p.smooth=1&p.gain=25&z=70&lw=3&gs=0&gc=4&rot=20,-45,0"+keysHeard, harmonies, chordSeconds),
+		link: played("p.tau=55&p.win=70&p.smooth=1&p.gain=25&z=70&lw=3&gs=0&gc=4&rot=20,-45,0"+keysHeard, harmonies),
 		turn: [3]float64{0.25, 0.6, 0}, rock: true, warm: chordLead, seconds: 12, still: 6.5, loopPx: 360,
-		caption: chordNames(harmonies, chordSeconds),
+		caption: chordNames(harmonies),
 	},
 	"stereo": {
 		link: "g1w=0&g2w=0&g1f=45&g2f=52&p.win=100&z=25&lw=2&gs=3&gc=4&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2&rot=20,30,0",
@@ -165,14 +186,32 @@ var rackPortraits = map[string]rackPortrait{
 		caption: func(t float64) string { return stereoNotes[min(int((t-1)/4), 2)].name },
 	},
 	"polar": {
-		link: played("p.map=3&p.win=200&p.drive=0.5&lw=2&gs=3&gc=4&rot=20,30,0"+keysHeard, polarChords, chordSeconds),
+		link: played("p.map=3&p.win=200&p.drive=0.5&lw=2&gs=3&gc=4&rot=20,30,0"+keysHeard, polarChords),
 		turn: wholeTurn, warm: chordLead, seconds: 9.5, still: 1.2, loopPx: 360,
-		caption: chordNames(polarChords, chordSeconds),
+		caption: chordNames(polarChords),
+	},
+	"quad": {
+		link: played("ysp=1&lw=3&gs=3&gc=4&rot=20,-45,0"+keysSpread, spreadChords),
+		turn: [3]float64{0.25, 0.6, 0}, rock: true, warm: chordLead, seconds: 12, still: 4.5, loopPx: 360,
+		caption: chordNames(spreadChords),
+	},
+	"soundtube": {
+		link: played("ysp=1&gs=3&gc=4&rot=20,-45,0"+keysSpread, spreadChords),
+		turn: [3]float64{0.25, 0.6, 0}, rock: true, warm: chordLead, seconds: 12, still: 4.5, loopPx: 360,
+		caption: chordNames(spreadChords),
 	},
 	"xy": {link: "lw=2&p.gain=1.5", sound: figureSound, warm: 1, seconds: 8, still: 3},
 	// Analyzers.
-	"rta":         {sound: bandSound, warm: 2, seconds: 6, still: 3.1, aspect: 1.6, whole: true, loopPx: 360},
-	"xfer":        {sound: roomSound, warm: 3, seconds: 5, still: 4, aspect: 1.6, whole: true, loopPx: 360},
+	"rta":  {sound: bandSound, warm: 2, seconds: 6, still: 3.1, aspect: 1.6, whole: true, loopPx: 360},
+	"xfer": {sound: roomSound, warm: 3, seconds: 5, still: 4, aspect: 1.6, whole: true, loopPx: 360},
+	"harmony": {
+		link: played("z=28&rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		whole: true, caption: chordNames(songChords),
+	},
+	"songsphere": {
+		link: played("rot=0,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		caption: chordNames(songChords),
+	},
 	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},
 	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
 	// Scope figures and games.

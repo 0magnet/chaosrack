@@ -20,7 +20,7 @@ to the analog computers at [glensstuff.com](https://glensstuff.com).
 the second drop of NumberNin6's "Four", a model a bar, audio-modulated and
 drawn by `chaosrack render` ([script](docs/video/four.sh)).
 
-- **99 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
+- **103 models.** Flows (Lorenz, Rössler, Chua, forced Duffing, Sprott A–S, 4-D hyper-Rössler, …),
   maps (Hénon, Ikeda, Clifford, de Jong, Gumowski–Mira, Tinkerbell, Hopalong, Chirikov),
   parametric figures, an integer-sequence turtle with rigid-body physics,
   geometry and STL solids, terminals and a desktop drawn into the scene, delay
@@ -2174,7 +2174,7 @@ It reads L against R whatever AXES is set to, because it is a property of the ch
 
 ### Embeddings
 
-[Takens Embedding](#takens-embedding) · [Stereo Embedding](#stereo-embedding) · [Polar Embedding](#polar-embedding)
+[Takens Embedding](#takens-embedding) · [Stereo Embedding](#stereo-embedding) · [Polar Embedding](#polar-embedding) · [Quad Embedding](#quad-embedding) · [Sound Tube](#sound-tube)
 
 #### Takens Embedding
 
@@ -2295,9 +2295,56 @@ Audio is the rack's own signal: whatever the Mixer pins to RACK L and R, which a
 
 `#polar` · parametric
 
+#### Quad Embedding
+
+[![Quad Embedding parameters](docs/img/model/quad-params.jpg)](https://chaosrack.magnetosphere.net/#quad)
+
+| Quad Embedding | animated |
+| --- | --- |
+| [![Quad Embedding](docs/img/model/quad.jpg)](https://chaosrack.magnetosphere.net/#quad&ysp=1&lw=3&gs=3&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A) | [![Quad Embedding, animated](https://chaosrack.magnetosphere.net/docs/img/model/quad.gif)](https://chaosrack.magnetosphere.net/#quad&ysp=1&lw=3&gs=3&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three.
+The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.
+
+A row with nothing on it, or with the same signal as a row before it, is given the past of a signal that does sound, a quarter of its turn ago.
+So one note is a ring, two notes wind round a torus and make a knot (a fifth is a trefoil), and three or four make a figure of their own.
+Every chord of a kind is the same figure in every key, because WIN counts turns of the lowest note and each note is drawn from the same place in its turn.
+
+To play chords on it, turn SPREAD on beside the Mixer and hold keys down: each note gets a row to itself.
+With SPREAD off a chord arrives already mixed and draws a ring that wanders.
+Any stereo sound works too, and generators can be pinned to the rows by hand.
+
+XW, YW and ZW turn the figure into the fourth dimension, which no turn of the camera does, and TURN keeps it turning.
+VIEW is the perspective from there: at 0 the fourth dimension is flattened, and near its top what is close in it is drawn much larger.
+The color is where a point is in the fourth dimension, until another source is chosen.
+In silence it rests as a small ring.
+
+`#quad` · parametric
+
+#### Sound Tube
+
+[![Sound Tube parameters](docs/img/model/soundtube-params.jpg)](https://chaosrack.magnetosphere.net/#soundtube)
+
+| Sound Tube | animated |
+| --- | --- |
+| [![Sound Tube](docs/img/model/soundtube.jpg)](https://chaosrack.magnetosphere.net/#soundtube&ysp=1&gs=3&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A) | [![Sound Tube, animated](https://chaosrack.magnetosphere.net/docs/img/model/soundtube.gif)](https://chaosrack.magnetosphere.net/#soundtube&ysp=1&gs=3&gc=4&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Sound Tube — the path a sound makes against its own past, as a solid tube that is thick where the sound is loud.
+The path is the Quad Embedding's. One signal is drawn against itself a quarter and a half of a turn ago, which is the Takens Embedding; with MOD A and B or two different sides, each signal has a direction of its own.
+
+One note is a ring. For chords, turn SPREAD on beside the Mixer: each note gets a row to itself and every kind of chord is a knot of its own that stands still while you hold it.
+As a note dies away the tube grows thin but keeps its size, and in silence a small ring is left.
+The color runs along the tube, by the MAP the panel is on.
+
+`#soundtube` · parametric
+
 ### Audio
 
-[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Shader](#shader)
+[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Harmony Torus](#harmony-torus) · [Song Sphere](#song-sphere) · [Shader](#shader)
 
 #### Spectrogram
 
@@ -2484,6 +2531,46 @@ It comes up colored by NOTE through the hue sweep, a hue for each of the twelve;
 
 `#pitchspiral` · audio
 
+#### Harmony Torus
+
+[![Harmony Torus parameters](docs/img/model/harmony-params.jpg)](https://chaosrack.magnetosphere.net/#harmony)
+
+| Harmony Torus | animated |
+| --- | --- |
+| [![Harmony Torus](docs/img/model/harmony.jpg)](https://chaosrack.magnetosphere.net/#harmony&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Harmony Torus, animated](https://chaosrack.magnetosphere.net/docs/img/model/harmony.gif)](https://chaosrack.magnetosphere.net/#harmony&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Harmony Torus — the twelve notes on a ring, placed so that the ones that sound well together are neighbors.
+A step round the ring is a minor third, a step round the tube is a major third, and the line across the two is a fifth. So a major or a minor chord is a lit triangle, and the two kinds point opposite ways. It is the Tonnetz, the net of tones Leonhard Euler drew in 1739, joined up at its edges.
+
+A seventh adds a second triangle or a tail, a diminished chord runs along the ring and an augmented one goes right round the tube. Octaves do not matter: a note is the same place high or low.
+The torus turns to bring each new chord to the front, and a white path joins the chords in the order you played them. Chords that share notes are a short step apart. The path fades after a few seconds of silence.
+
+Play chords on the Keys, or any music whose harmony is plain. Drums and noise light little.
+
+`#harmony` · audio
+
+#### Song Sphere
+
+[![Song Sphere parameters](docs/img/model/songsphere-params.jpg)](https://chaosrack.magnetosphere.net/#songsphere)
+
+| Song Sphere | animated |
+| --- | --- |
+| [![Song Sphere](docs/img/model/songsphere.jpg)](https://chaosrack.magnetosphere.net/#songsphere&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) | [![Song Sphere, animated](https://chaosrack.magnetosphere.net/docs/img/model/songsphere.gif)](https://chaosrack.magnetosphere.net/#songsphere&rot=0,0,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Song Sphere — a planet that remembers the song. The chord you play is wound round it as a bright ribbon, and the chords before it stay where they were and slowly fade.
+The ribbon is what the Polar Embedding draws with MAP on direction only: the sound now, a little before, and before that, as a direction from the middle. Here each note is a pure tone in a whole-number ratio to the lowest, always started from the same place, so a held chord stands still and closes on itself.
+
+The simpler the chord, the fewer times it goes round: one note is a plain ring, a fifth goes round twice, a major chord four times and a minor one six. The louder a note is among the others, the more it bends the ribbon.
+The color is the lowest note's. Each lowest note has a place of its own on the planet, by the circle of fifths, so the chords of one key lie side by side.
+
+Playing a chord again brings its ribbon back to full brightness. The planet turns to face the chord sounding.
+
+`#songsphere` · audio
+
 #### Shader
 
 [![Shader parameters](docs/img/model/shader-params.jpg)](https://chaosrack.magnetosphere.net/#shader)
@@ -2525,6 +2612,12 @@ It reads the camera CAM turns on (Console, Video): the browser's on the page, a 
 With CAM off it scans a test picture, color bars under a disc going round, and says how to turn the camera on.
 LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, CONT the contrast the brightness is read with, and COL colors the lines by the rack's gradient or by the picture itself.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
+
+SRC on sound draws what the rack hears instead, with no camera: each line is the wave of one moment, WIN milliseconds of it across, and a new one comes in at the bottom every STEP and moves up.
+Each is held in step with the one before, so a note is a row of even ridges, and a chord is ridges that cross and lean where its notes slide past one another.
+DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and COL on image gives each chord the hue of its lowest note.
+Tip it back with X for a landscape.
+In silence the lines lie flat.
 docs/camera.md has the camera.
 
 `#ruttetra` · geometry

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quad Embedding — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three. The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/quad.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Quad Embedding — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three. The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/quad.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/quad.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quad Embedding — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three. The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/quad.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Quad Embedding — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/quad.html",
+"description":"Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three. The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/quad.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Embeddings</nav></header>
+<h1>Quad Embedding</h1>
+<div class="class">parametric · <code>#quad</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#quad&amp;ysp=1&amp;lw=3&amp;gs=3&amp;gc=4&amp;rot=20,-45,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A"><img src="../docs/img/model/quad.jpg" alt="Quad Embedding drawn by chaosrack" loading="lazy"></a><figcaption>Quad Embedding</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#quad&amp;ysp=1&amp;lw=3&amp;gs=3&amp;gc=4&amp;rot=20,-45,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAcQCQPGSSTIA8ABSQPFAAkENQkkyAPAAAgEMAFJA8QACQQEAAkENAkkyAPAAAgEAAAIBDABSQPEAAkD9AAJBDQJJMgDwAAIA_AACAQwAUkDw2AJBANgCQQzYAkEY2kkyAPAAAgEAAAIBDAACARgAA_y8A"><img src="../docs/img/model/quad.gif" alt="Quad Embedding, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/quad-params.jpg" alt="The parameter knobs for Quad Embedding" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Quad Embedding — four signals drawn as one point in four dimensions, turned there and seen from three.
+The four are RACK L, RACK R, MOD A and MOD B, as the Mixer sends them.</p>
+<p>A row with nothing on it, or with the same signal as a row before it, is given the past of a signal that does sound, a quarter of its turn ago.
+So one note is a ring, two notes wind round a torus and make a knot (a fifth is a trefoil), and three or four make a figure of their own.
+Every chord of a kind is the same figure in every key, because WIN counts turns of the lowest note and each note is drawn from the same place in its turn.</p>
+<p>To play chords on it, turn SPREAD on beside the Mixer and hold keys down: each note gets a row to itself.
+With SPREAD off a chord arrives already mixed and draws a ring that wanders.
+Any stereo sound works too, and generators can be pinned to the rows by hand.</p>
+<p>XW, YW and ZW turn the figure into the fourth dimension, which no turn of the camera does, and TURN keeps it turning.
+VIEW is the perspective from there: at 0 the fourth dimension is flattened, and near its top what is close in it is drawn much larger.
+The color is where a point is in the fourth dimension, until another source is chosen.
+In silence it rests as a small ring.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#quad">Open Quad Embedding in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="polar.html">Polar Embedding</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="soundtube.html">Sound Tube</a> →</span>
+</div>
+</div>
+</body>
+</html>
