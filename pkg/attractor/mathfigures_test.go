@@ -17,9 +17,9 @@ func TestMathFiguresAgreeAcrossBuilds(t *testing.T) {
 		{"padic", false, 6484, 26444.44},
 		{"padic", true, 6504, 31142.74},
 		{"bands", false, 3068, 12834.87},
-		{"bands", true, 2714, 12613.82},
+		{"bands", true, 2714, 13143.93},
 		{"unitdist", false, 12440, 44696.67},
-		{"unitdist", true, 9136, 41996.18},
+		{"unitdist", true, 9136, 40183.82},
 	} {
 		fig := NewSoundFigure(c.key).(SoundSurface)
 		for _, k := range ModelOf(c.key).Knobs {

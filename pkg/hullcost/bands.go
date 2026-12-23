@@ -43,6 +43,7 @@ type Bands struct {
 	Turn     float64 // degrees a second
 	Notes    bool    // a chord takes the beads
 	Names    bool
+	Eye      float64 // how far before the middle it is seen from, 0 for no perspective
 
 	clock, yaw float64
 	depth      float64 // 0 flat to 1 solid, on the way to Solid; under 0 before the first
@@ -408,11 +409,6 @@ func (b *Bands) Surface() *rasterview.Surface {
 		order[i] = i
 	}
 	sort.SliceStable(order, func(i, j int) bool { return bands[order[i]].Cost > bands[order[j]].Cost })
-	type mark struct {
-		text string
-		at   Point
-		hue  float64
-	}
 	var marks []mark
 	for rank, i := range order {
 		band := &bands[i]
@@ -431,7 +427,11 @@ func (b *Bands) Surface() *rasterview.Surface {
 		b.band(places, round, band.hue, band.size, float64(rank)/float64(len(bands)))
 		if b.Names && len(places) > 1 && len(bands) > 1 {
 			middle[2] = nearest
-			marks = append(marks, mark{strconv.FormatFloat(band.Cost, 'f', 2, 64), middle, band.hue})
+			spots := []Point{middle}
+			if b.Solid {
+				spots = netSpots(places)
+			}
+			marks = append(marks, mark{strconv.FormatFloat(band.Cost, 'f', 2, 64), spots, band.hue})
 		}
 	}
 	if b.playing {
@@ -457,11 +457,7 @@ func (b *Bands) Surface() *rasterview.Surface {
 		}
 	}
 	if b.Names {
-		b.write(func(put func(text string, at Point, high, hue float64)) {
-			for _, k := range marks {
-				put(k.text, k.at, Extent*0.075, k.hue)
-			}
-		})
+		b.write(marks, Extent*0.075)
 		text := "COST " + strconv.FormatFloat(total, 'f', 2, 64)
 		if b.playing || len(bands) > 0 {
 			m.Lettering(text, Point{0, -Extent * 0.93, Extent * 0.45}, Extent*0.1, beadmesh.White, 0.9)
@@ -478,49 +474,121 @@ func unitFlat(p Point) Point {
 	return Point{p[0] / l, p[1] / l, 0}
 }
 
-// write puts the bands' costs in front of them, each clear of the others and
-// of the beads. A label stays where it was while it is clear there, so that it
-// does not jump about.
-func (b *Bands) write(texts func(put func(text string, at Point, high, hue float64))) {
-	var spots [][2]float64
-	var beads []Point
-	for _, d := range b.beads {
-		if d.size > 0.05 {
-			beads = append(beads, b.shown(d.at))
+// mark is a band's cost to be written on it, and the places it may go, the best
+// first. With one place it may also go a little over or under that.
+type mark struct {
+	text  string
+	spots []Point
+	hue   float64
+}
+
+// netSpots are where a net's cost may go: on the middle of the net, and along
+// each line between two of its beads, so that wherever it is put it is on the
+// net. They are in the same order as long as the beads are.
+func netSpots(places []Point) []Point {
+	var middle Point
+	for _, p := range places {
+		middle = add(middle, scale(p, 1/float64(len(places))))
+	}
+	out := []Point{middle}
+	for _, k := range []float64{0.5, 0.35, 0.65, 0.22, 0.78} {
+		for i := range places {
+			for j := range places[:i] {
+				out = append(out, between(places[i], places[j], k))
+			}
 		}
 	}
-	texts(func(text string, at Point, high, hue float64) {
-		n := len(spots)
+	return out
+}
+
+// write puts the bands' costs in front of them, letters high, each clear of the
+// others and of the beads. A label stays where it was while it is clear there,
+// so that it does not jump about.
+func (b *Bands) write(marks []mark, high float64) {
+	var taken [][2]float64
+	var beads []Point
+	front := 0.0
+	for _, d := range b.beads {
+		if d.size > 0.05 {
+			p := b.shown(d.at)
+			beads = append(beads, p)
+			front = max(front, p[2])
+		}
+	}
+	for _, k := range marks {
+		if len(k.spots) > 1 {
+			for _, s := range k.spots {
+				front = max(front, s[2])
+			}
+		}
+	}
+	front += Extent * 0.1
+	// A net's cost stands before every net, so that none is drawn across it, and
+	// is seen from Eye over the place on the net it is for.
+	forward := func(p Point) Point {
+		if b.Eye > 2*front {
+			by := (b.Eye - front) / (b.Eye - p[2])
+			p[0], p[1] = p[0]*by, p[1]*by
+		}
+		return p
+	}
+	if b.Solid {
+		for i := range beads {
+			beads[i] = forward(beads[i])
+		}
+	}
+	for n, k := range marks {
 		if n == len(b.labels) {
 			b.labels = append(b.labels, 0)
 		}
-		wide := beadmesh.LetteringWidth(text, high)
-		const ways = 7
-		height := func(way int) float64 { return at[1] + float64((way+1)/2)*float64(1-2*(way%2))*high*1.1 }
-		free := func(y float64) bool {
-			for _, s := range spots {
-				if math.Abs(s[0]-at[0]) < wide*1.15 && math.Abs(s[1]-y) < high*1.6 {
-					return false
+		wide := beadmesh.LetteringWidth(k.text, high)
+		ways := 7
+		at := func(way int) Point {
+			p := k.spots[0]
+			p[1] += float64((way+1)/2) * float64(1-2*(way%2)) * high * 1.1
+			return p
+		}
+		if len(k.spots) > 1 {
+			ways = len(k.spots)
+			at = func(way int) Point { return forward(k.spots[way%ways]) }
+		}
+		// crowded is how far a label at p would lie over others and beads.
+		crowded := func(p Point) (over float64) {
+			for _, s := range taken {
+				x, y := wide*1.15-math.Abs(s[0]-p[0]), high*1.6-math.Abs(s[1]-p[1])
+				if x > 0 && y > 0 {
+					over += x * y
 				}
 			}
-			for _, p := range beads {
-				if math.Abs(p[0]-at[0]) < wide/2+high*1.25 && math.Abs(p[1]-y) < high*1.4 {
-					return false
+			for _, s := range beads {
+				x, y := wide/2+high*1.25-math.Abs(s[0]-p[0]), high*1.4-math.Abs(s[1]-p[1])
+				if x > 0 && y > 0 {
+					over += x * y
 				}
 			}
-			return true
+			return over
 		}
-		// With no way clear it stays in the middle of its band.
-		for way := 0; way <= ways && !free(height(b.labels[n])); way++ {
-			b.labels[n] = way % ways
+		// With no way clear it takes the least crowded.
+		if best := crowded(at(b.labels[n])); best > 0 {
+			for way := range ways {
+				if c := crowded(at(way)); c < best-1e-9 {
+					best, b.labels[n] = c, way
+					if c == 0 {
+						break
+					}
+				}
+			}
 		}
-		y := height(b.labels[n])
-		spots = append(spots, [2]float64{at[0], y})
-		front := at[2] + Extent*0.1
-		x, h, w := at[0], high*0.8, wide/2+high*0.35
-		b.mesh.Sheet([]Point{{x - w, y - h, front}, {x + w, y - h, front}, {x + w, y + h, front}, {x - w, y + h, front}}, hue, 0.12)
-		b.mesh.Lettering(text, Point{x, y, front + Extent*0.02}, high, hue, 0.93)
-	})
+		p := at(b.labels[n])
+		taken = append(taken, [2]float64{p[0], p[1]})
+		z := p[2] + Extent*0.1
+		if len(k.spots) > 1 {
+			z = front
+		}
+		x, y, h, w := p[0], p[1], high*0.8, wide/2+high*0.35
+		b.mesh.Sheet([]Point{{x - w, y - h, z}, {x + w, y - h, z}, {x + w, y + h, z}, {x - w, y + h, z}}, k.hue, 0.12)
+		b.mesh.Lettering(k.text, Point{x, y, z + Extent*0.02}, high, k.hue, 0.93)
+	}
 }
 
 // circle is every note's place, faint, under a chord.

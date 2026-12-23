@@ -119,3 +119,20 @@ func BenchmarkBands(b *testing.B) {
 		x.Surface()
 	}
 }
+
+// Wherever a net's cost is written, it is on the net: in its middle or on a
+// line between two of its beads.
+func TestNetSpotsLieOnTheNet(t *testing.T) {
+	places := []Point{{0, 0, 0}, {3, 0, 1}, {0, 3, -1}, {1, 1, 3}}
+	for i, s := range netSpots(places)[1:] {
+		on := false
+		for a := range places {
+			for b := range a {
+				on = on || math.Abs(length(sub(s, places[a]))+length(sub(s, places[b]))-length(sub(places[a], places[b]))) < 1e-9
+			}
+		}
+		if !on {
+			t.Errorf("place %d, %v, is on no line of the net", i, s)
+		}
+	}
+}

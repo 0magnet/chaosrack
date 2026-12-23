@@ -102,6 +102,8 @@ func (t numberTree) FigureNext(dt float64) Figure {
 // rubberBands is the Rubber Bands (pkg/hullcost) at a panel's knobs.
 type rubberBands struct{ *hullcost.Bands }
 
+func (b rubberBands) EyeAt(dist float64) { b.Eye = dist }
+
 func newRubberBands() rubberBands { return rubberBands{hullcost.NewBands()} }
 
 func (b rubberBands) Set(id string, v float32) bool {

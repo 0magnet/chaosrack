@@ -80,6 +80,9 @@ func (s *surfaceMode) draw() {
 	// No time at all for a second drawing of the same frame, a grid cell's.
 	dt := max(frameNowMs-s.last, 0) / 1000
 	s.last = frameNowMs
+	if e, ok := s.figure.(eyed); ok {
+		e.EyeAt(float64(view.defaultDist))
+	}
 	surface := s.figure.SurfaceNext(dt)
 
 	gl, t := glctx.GL, &glctx.Types
@@ -164,3 +167,8 @@ func surfacesFit() {
 		s.reach = 0
 	}
 }
+
+// eyed is a model that writes in front of itself, and has to know how far off
+// it is seen from for the writing to stand over what it is on. The native rack
+// draws without perspective and never says.
+type eyed interface{ EyeAt(dist float64) }
