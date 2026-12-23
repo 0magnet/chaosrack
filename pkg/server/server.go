@@ -24,11 +24,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/cobra"
-
-	"github.com/0magnet/chaosrack/assets/gowasm"
-	"github.com/0magnet/chaosrack/assets/metersworker"
-	"github.com/0magnet/chaosrack/assets/tinywasm"
-	"github.com/0magnet/chaosrack/pkg/wasmfetch"
 )
 
 var (
@@ -64,6 +59,7 @@ func init() {
 	runCmd.Flags().StringVarP(&bindAddr, "bind", "b", "", "address to bind (default 127.0.0.1, this machine only; 0.0.0.0 to serve the LAN)")
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
+	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (README, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters and cmd/chaosrack-canvas")
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
@@ -77,9 +73,20 @@ var runCmd = &cobra.Command{
   /           the Go build, switchable to TinyGo with ?wasm=tinygo
   /go/        the Go build only
   /tinygo/    the TinyGo build only (when this binary includes it)
+  /canvas/    the rack drawn on one canvas (docs/canvas-only.md), downloaded
+              when it is first opened if this binary does not include it
 
 The page fetches its wasm by default. Use --inline to put the wasm in the HTML
 instead, so a saved copy of the page runs by itself.
+
+Its first log line says which page it serves: built in, downloaded from the
+GitHub release, or the file given with --wasm. To serve one you compiled,
+with nothing downloaded for it:
+
+  GOENV=off GOBIN= GOOS=js GOARCH=wasm go install github.com/0magnet/chaosrack@main
+  chaosrack serve --wasm "$(go env GOPATH)/bin/js_wasm/chaosrack"
+
+"Compile the page yourself" in the README has the rest.
 
 Optional flags give the page access to this machine:
 
@@ -116,12 +123,17 @@ panel), ctl and rack reach it.`,
 		r1.Use(gin.Recovery())
 		r1.Use(loggingMiddleware())
 
-		// A binary built without the wasm takes the published builds, once
-		// (pkg/wasmfetch).
-		if err := wasmfetch.Ensure(log.Printf); err != nil {
+		// The files given with --wasm, or this binary's builds; one made
+		// without them takes the published ones, once (pkg/wasmfetch).
+		builds, err := pageBuildsLoad(wasmFiles)
+		if err != nil {
 			return err
 		}
-		hasTinygo := tinywasm.Has()
+		log.Printf("page: %s", builds.from)
+		if a := builds.absent(); a != "" {
+			log.Printf("page: --wasm downloads nothing, so there is no: %s", a)
+		}
+		hasTinygo := builds.tiny.present()
 		// Where the Console's TinyGo switch goes: on the dual page the same
 		// page, on a single runtime page the dual one. None without a TinyGo build.
 		dualSwitch, otherRuntime := "", ""
@@ -143,19 +155,19 @@ panel), ctl and rack reach it.`,
 				Debug:         debugMode,
 				Dual:          hasTinygo,
 				WasmSwitch:    dualSwitch,
-				GoWasmExecJs:  htmpl.JS(gowasm.WasmExec), //nolint:gosec // wasm_exec.js, compiled into this binary by go:embed — not request data
+				GoWasmExecJs:  htmpl.JS(builds.page.exec), //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
 			}
 			// Inlined, the dual page carries BOTH runtimes — 9.5 MB transferred
 			// to run one of them. Fetched, only the one selected is asked for.
 			if inlineWasm {
-				d.GoWasmGzB64 = gzipBase64(gowasm.Wasm)
+				d.GoWasmGzB64 = gzipBase64(builds.page.wasm)
 			} else {
 				d.GoWasmURL, d.TinyWasmURL = goWasmURL, tinyWasmURL
 			}
 			if hasTinygo {
-				d.TinyWasmExecJs = htmpl.JS(tinywasm.WasmExec) //nolint:gosec // wasm_exec.js, compiled into this binary by go:embed — not request data
+				d.TinyWasmExecJs = htmpl.JS(builds.tiny.exec) //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
 				if inlineWasm {
-					d.TinyWasmGzB64 = gzipBase64(tinywasm.Wasm)
+					d.TinyWasmGzB64 = gzipBase64(builds.tiny.wasm)
 				}
 			} else {
 				d.WasmExecJs = d.GoWasmExecJs
@@ -171,49 +183,52 @@ panel), ctl and rack reach it.`,
 		r1.GET("/parts", func(c *gin.Context) { c.Redirect(http.StatusFound, "/?parts") })
 		manualRoutes(r1) // /manual: the rack writing its own manual (manual.go)
 		r1.GET("/wasm_exec.js", func(c *gin.Context) {
-			serveAsset(c, "application/javascript", gowasm.WasmExec)
+			serveAsset(c, "application/javascript", builds.page.exec)
 		})
 		r1.GET("/chaosrack.wasm", func(c *gin.Context) {
-			serveAsset(c, "application/wasm", gowasm.Wasm)
+			serveAsset(c, "application/wasm", builds.page.wasm)
 		})
 		// The same binaries at the paths they occupy in the repository, which is
 		// what the fetched pages ask for. Served here so a page saved by
 		// `make pages` behaves identically here and on GitHub Pages, where these
 		// are files the deploy puts there — one page, two places, no rewriting.
 		r1.GET(goWasmURL, func(c *gin.Context) {
-			serveAsset(c, "application/wasm", gowasm.Wasm)
+			serveAsset(c, "application/wasm", builds.page.wasm)
 		})
 		// And the stamp beside each, which the page reads to ask for the wasm by
 		// build and to notice a newer one (assets/update.js).
 		r1.GET(path.Dir(goWasmURL)+"/built-from.txt", func(c *gin.Context) {
-			serveAsset(c, "text/plain; charset=utf-8", gowasm.BuiltFrom)
+			serveAsset(c, "text/plain; charset=utf-8", builds.page.stamp)
 		})
 		if hasTinygo {
 			r1.GET(tinyWasmURL, func(c *gin.Context) {
-				serveAsset(c, "application/wasm", tinywasm.Wasm)
+				serveAsset(c, "application/wasm", builds.tiny.wasm)
 			})
 			r1.GET(path.Dir(tinyWasmURL)+"/built-from.txt", func(c *gin.Context) {
-				serveAsset(c, "text/plain; charset=utf-8", tinywasm.BuiltFrom)
+				serveAsset(c, "text/plain; charset=utf-8", builds.tiny.stamp)
 			})
 		}
 		// The analyzers' worker: its own small wasm build, the script that
 		// loads it, and the Go build's wasm_exec.js, which it loads from
 		// assets/gowasm: the file there in the repository, so on GitHub Pages too.
-		r1.GET(metersWorkerJS, func(c *gin.Context) {
-			serveAsset(c, "application/javascript", metersworker.WorkerJS)
-		})
-		r1.GET(metersWorkerWasm, func(c *gin.Context) {
-			serveAsset(c, "application/wasm", metersworker.Wasm)
-		})
+		// Without a build of it the page runs the analyzers itself.
+		if builds.meters.present() {
+			r1.GET(metersWorkerJS, func(c *gin.Context) {
+				serveAsset(c, "application/javascript", builds.meters.exec)
+			})
+			r1.GET(metersWorkerWasm, func(c *gin.Context) {
+				serveAsset(c, "application/wasm", builds.meters.wasm)
+			})
+		}
 		r1.GET(goWasmExec, func(c *gin.Context) {
-			serveAsset(c, "application/javascript", gowasm.WasmExec)
+			serveAsset(c, "application/javascript", builds.page.exec)
 		})
 
 		// Standalone Go-only page.
 		goPage := func(c *gin.Context) {
 			serveInlineWasm(c, htmlTemplateData{
-				WasmExecJs:    htmpl.JS(gowasm.WasmExec), //nolint:gosec // wasm_exec.js, compiled into this binary by go:embed — not request data
-				WasmGzB64:     inlineOnly(gowasm.Wasm),
+				WasmExecJs:    htmpl.JS(builds.page.exec), //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
+				WasmGzB64:     inlineOnly(builds.page.wasm),
 				WasmURL:       fetchedFrom(goWasmURL),
 				Title:         "Go",
 				WasmSwitch:    otherRuntime,
@@ -229,8 +244,8 @@ panel), ctl and rack reach it.`,
 		if hasTinygo {
 			tinyPage := func(c *gin.Context) {
 				serveInlineWasm(c, htmlTemplateData{
-					WasmExecJs:    htmpl.JS(tinywasm.WasmExec), //nolint:gosec // wasm_exec.js, compiled into this binary by go:embed — not request data
-					WasmGzB64:     inlineOnly(tinywasm.Wasm),
+					WasmExecJs:    htmpl.JS(builds.tiny.exec), //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
+					WasmGzB64:     inlineOnly(builds.tiny.wasm),
 					WasmURL:       fetchedFrom(tinyWasmURL),
 					Title:         "TinyGo",
 					WasmSwitch:    otherRuntime,
@@ -243,10 +258,10 @@ panel), ctl and rack reach it.`,
 			r1.GET("/tinygo/", tinyPage)
 			r1.GET("/tinygo/index.html", tinyPage)
 			r1.GET("/tinygo/wasm_exec.js", func(c *gin.Context) {
-				serveAsset(c, "application/javascript", tinywasm.WasmExec)
+				serveAsset(c, "application/javascript", builds.tiny.exec)
 			})
 			r1.GET("/tinygo/chaosrack-tiny.wasm", func(c *gin.Context) {
-				serveAsset(c, "application/wasm", tinywasm.Wasm)
+				serveAsset(c, "application/wasm", builds.tiny.wasm)
 			})
 		}
 
@@ -297,6 +312,7 @@ panel), ctl and rack reach it.`,
 		mountAudio(r1)
 		bc := broadcastMount(r1)
 		hub := mountRackLink(r1, bc)
+		mountCanvas(r1, canvasSourceOf(builds))
 		mountPairing(ctx)
 		mountScene(r1)
 		mountShader(r1)
@@ -319,6 +335,7 @@ panel), ctl and rack reach it.`,
 		if hasTinygo {
 			fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
 		}
+		fmt.Printf("  Canvas only: http://%s%s\n", at, canvasURL)
 		if streamSource != "" {
 			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
 		}

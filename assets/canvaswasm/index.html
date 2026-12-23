@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>chaosrack on one canvas</title>
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 0 24px; box-sizing: border-box; color: #ccd; font: 15px/1.5 monospace; text-align: center; white-space: pre-line; }
+#loading progress { width: min(320px, 80vw); accent-color: #b060ff; }
+</style>
+</head>
+<body>
+<!-- The canvas-only rack (docs/canvas-only.md). The module is handed this
+     canvas and touches nothing else of the page. The page may call
+     chaosrackAudioIn(Float32Array) with interleaved stereo frames at
+     chaosrackSampleRate; this one does with the computer's sound, when
+     chaosrack serve --audio serves it. It plays the rack's sound by
+     calling chaosrackAudioOut(n), below: the module never touches Web Audio. -->
+<canvas id="rack"></canvas>
+<div id="loading" role="status"><span>loading chaosrack</span><progress></progress></div>
+<script>
+// The rack's sound out. Browsers start sound only after a press or a key, so
+// the player starts on the first one on the canvas. An AudioWorklet plays
+// what the page pulls; without one (an insecure origin), a ScriptProcessor.
+const soundLead = 0.08; // seconds of sound kept queued for the player
+const soundWorklet = `
+class ChaosrackOut extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.chunks = []; this.at = 0; this.queued = 0; this.blocks = 0;
+    this.port.onmessage = (e) => { this.chunks.push(e.data); this.queued += e.data.length / 2; };
+  }
+  process(_, outputs) {
+    const l = outputs[0][0], r = outputs[0][1] || l;
+    for (let i = 0; i < l.length; i++) {
+      const c = this.chunks[0];
+      if (!c) { l[i] = 0; r[i] = 0; continue; }
+      l[i] = c[this.at]; r[i] = c[this.at + 1]; this.at += 2; this.queued--;
+      if (this.at >= c.length) { this.chunks.shift(); this.at = 0; }
+    }
+    if (++this.blocks % 4 === 0) this.port.postMessage(this.queued);
+    return true;
+  }
+}
+registerProcessor("chaosrack-out", ChaosrackOut);`;
+let soundContext = null;
+async function soundStart() {
+  if (soundContext) { soundContext.resume(); return; }
+  if (typeof chaosrackAudioOut !== "function") return;
+  const rate = chaosrackSampleRate;
+  const ac = new AudioContext({ sampleRate: rate });
+  soundContext = ac;
+  if (ac.audioWorklet) {
+    const url = URL.createObjectURL(new Blob([soundWorklet], { type: "text/javascript" }));
+    await ac.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(ac, "chaosrack-out", { numberOfInputs: 0, outputChannelCount: [2] });
+    node.connect(ac.destination);
+    let queued = 0;
+    node.port.onmessage = (e) => { queued = e.data; };
+    setInterval(() => {
+      const want = Math.floor(soundLead * rate) - queued;
+      if (want < 128) return;
+      const f = chaosrackAudioOut(want);
+      queued += want;
+      node.port.postMessage(f, [f.buffer]);
+    }, 10);
+    return;
+  }
+  const node = ac.createScriptProcessor(2048, 0, 2);
+  node.onaudioprocess = (e) => {
+    const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
+    const f = chaosrackAudioOut(l.length);
+    for (let i = 0; i < l.length; i++) { l[i] = f[2 * i]; r[i] = f[2 * i + 1]; }
+  };
+  node.connect(ac.destination);
+}
+
+// The computer's sound in, from chaosrack serve --audio (it sets __crAudio):
+// interleaved stereo float32 at the rack's own rate.
+function soundIn() {
+  const at = new URL("/ws?ch=2&rate=" + chaosrackSampleRate, location.href);
+  at.protocol = at.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(at);
+  ws.binaryType = "arraybuffer";
+  ws.onmessage = (e) => chaosrackAudioIn(new Float32Array(e.data));
+  ws.onclose = () => setTimeout(soundIn, 2000);
+}
+
+// What the page shows until the rack has drawn.
+const loading = document.getElementById("loading");
+const loadingText = loading.querySelector("span"), loadingBar = loading.querySelector("progress");
+let failed = false;
+function loadingShow(text, part) {
+  if (failed) return;
+  loadingText.textContent = text;
+  if (part >= 0) loadingBar.value = part; else loadingBar.removeAttribute("value");
+}
+function loadingFail(text) {
+  failed = true;
+  loadingText.textContent = text;
+  loadingBar.remove();
+  document.body.append(loading);
+}
+const megabytes = (n) => (n / 1e6).toFixed(1) + " MB";
+
+// ask is fetch, with a refusal's own words as the error.
+async function ask(url) {
+  const res = await fetch(url);
+  if (res.ok) return res;
+  const why = res.headers.get("Content-Type")?.startsWith("text/plain") ? await res.text() : "";
+  throw new Error(why || url + " answered " + res.status);
+}
+
+// watch shows how much of res has come. A compressed response's length is
+// not the file's, so the size beside the file is read for those.
+async function watch(res) {
+  let size = Number(res.headers.get("Content-Length")) || 0;
+  if (res.headers.get("Content-Encoding")) {
+    size = await fetch("chaosrack-canvas.size").then((r) => r.ok ? r.text() : "0").then(Number, () => 0) || 0;
+  }
+  const body = res.body.getReader();
+  for (let got = 0; ;) {
+    const { done, value } = await body.read();
+    if (done) break;
+    got += value.length;
+    loadingShow("downloading " + megabytes(got) + (size >= got ? " of " + megabytes(size) : ""), size >= got ? got / size : -1);
+  }
+  loadingShow("starting");
+}
+
+(async () => {
+  const canvas = document.getElementById("rack");
+  globalThis.chaosrackCanvas = canvas;
+  canvas.addEventListener("pointerdown", soundStart);
+  canvas.addEventListener("keydown", soundStart);
+  loadingShow("asking for the canvas-only rack\n(the first time, chaosrack serve may have to download it)");
+  const shim = document.createElement("script");
+  shim.textContent = await (await ask("wasm_exec.js")).text();
+  document.head.append(shim);
+  const go = new Go();
+  const res = await ask("chaosrack-canvas.wasm");
+  // A second reader of the same bytes: the browser compiles res itself.
+  watch(res.clone()).catch(() => {});
+  const { instance } = WebAssembly.instantiateStreaming
+    ? await WebAssembly.instantiateStreaming(res, go.importObject)
+    : await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
+  loadingShow("starting");
+  // Starting holds the page's thread, so the text is painted first.
+  await new Promise((painted) => setTimeout(painted, 50));
+  const drawn = setInterval(() => {
+    if (typeof chaosrackFrameStats !== "function" || JSON.parse(chaosrackFrameStats()).frames === 0) return;
+    clearInterval(drawn);
+    loading.remove();
+    if (globalThis.__crAudio) soundIn();
+  }, 100);
+  await go.run(instance);
+  clearInterval(drawn);
+  throw new Error("it stopped; the browser's console says why");
+})().catch((e) => {
+  console.error(e);
+  loadingFail("The canvas-only rack is not running: " + e.message);
+});
+</script>
+</body>
+</html>

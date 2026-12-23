@@ -69,6 +69,21 @@ jobs:
           # the site does not serve it.
           rm -f assets/sceneplayer/player.wasm assets/sceneplayer/wasm_exec.js assets/sceneplayer/player-tiny.wasm assets/sceneplayer/tinygo_wasm_exec.js
           ls -l assets/gowasm/chaosrack.wasm assets/tinywasm/chaosrack-tiny.wasm assets/metersworker/meters.wasm
+      # The canvas-only rack, served at /canvas/ (docs/canvas-only.md). This
+      # commit's, or the newest, as above.
+      - name: add the canvas-only rack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mine="chaosrack-canvas-$(git rev-parse --short=12 HEAD).tar.gz"
+          gh release download wasm --repo "$GITHUB_REPOSITORY" -p "$mine" -O canvas.tar.gz \
+            || gh release download wasm --repo "$GITHUB_REPOSITORY" -p chaosrack-canvas.tar.gz -O canvas.tar.gz
+          mkdir -p canvas
+          tar -xzf canvas.tar.gz --strip-components=1 -C canvas
+          rm canvas.tar.gz
+          cp assets/canvaswasm/index.html canvas/
+          ls -l canvas
       # chaosrack-gio built for a browser, served at /gio/ (docs/gio-wasm.md).
       - uses: actions/setup-go@v6
         with:

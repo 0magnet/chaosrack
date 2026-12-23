@@ -14,6 +14,9 @@
 // A bundle is asked for by the commit the binary was built from, so the page
 // is the one that commit's source makes; where CI has not published that one
 // (not yet, or no longer), the newest is used and Ensure says so.
+//
+// The canvas-only rack is a bundle of its own, which CanvasEnsure fetches
+// when its page is first asked for, so the page's download does not hold it.
 package wasmfetch
 
 import (
@@ -30,9 +33,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/0magnet/chaosrack/assets/canvaswasm"
 	"github.com/0magnet/chaosrack/assets/gowasm"
 	"github.com/0magnet/chaosrack/assets/metersworker"
 	"github.com/0magnet/chaosrack/assets/tinywasm"
+	"github.com/0magnet/chaosrack/pkg/wasmfile"
 )
 
 // ReleaseURL is where CI publishes the bundles (see .github/workflows/ci.yml).
@@ -49,11 +54,29 @@ const maxFile = 256 << 20
 
 // BundleName is the name of the bundle built from commit, by its first
 // twelve characters, as a pseudo-version carries them.
-func BundleName(commit string) string {
+func BundleName(commit string) string { return pageArchive.name(commit) }
+
+// An archive is one kind of bundle: its name, less a commit, the files it may
+// hold, and those it is no bundle without.
+type archive struct {
+	base         string
+	files, needs []string
+}
+
+var (
+	pageArchive   = archive{base: "chaosrack-wasm", files: names, needs: names[:2]}
+	canvasArchive = archive{base: "chaosrack-canvas", files: canvasNames, needs: canvasNames}
+)
+
+// name is the bundle's name for commit, or the newest's for none.
+func (a archive) name(commit string) string {
+	if commit == "" {
+		return a.base + ".tar.gz"
+	}
 	if len(commit) > 12 {
 		commit = commit[:12]
 	}
-	return "chaosrack-wasm-" + commit + ".tar.gz"
+	return a.base + "-" + commit + ".tar.gz"
 }
 
 // A Bundle is the files of one published build, by their path under assets/.
@@ -68,14 +91,19 @@ var names = []string{
 	"metersworker/meters.wasm", "metersworker/worker.js",
 }
 
-// Read is the bundle in a gzipped tar.
-func Read(r io.Reader) (Bundle, error) {
+// canvasNames are the files of the canvas-only rack's bundle.
+var canvasNames = []string{"canvaswasm/chaosrack-canvas.wasm", "canvaswasm/wasm_exec.js"}
+
+// Read is the page's bundle in a gzipped tar.
+func Read(r io.Reader) (Bundle, error) { return pageArchive.read(r) }
+
+func (a archive) read(r io.Reader) (Bundle, error) {
 	zr, err := gzip.NewReader(r)
 	if err != nil {
 		return nil, err
 	}
 	want := map[string]bool{}
-	for _, n := range names {
+	for _, n := range a.files {
 		want[n] = true
 	}
 	b := Bundle{}
@@ -101,8 +129,10 @@ func Read(r io.Reader) (Bundle, error) {
 		}
 		b[name] = data
 	}
-	if len(b["gowasm/chaosrack.wasm"]) == 0 || len(b["gowasm/wasm_exec.js"]) == 0 {
-		return nil, errors.New("the bundle holds no Go build")
+	for _, n := range a.needs {
+		if len(b[n]) == 0 {
+			return nil, fmt.Errorf("the bundle holds no %s", n)
+		}
 	}
 	return b, nil
 }
@@ -115,25 +145,7 @@ func Commit() string {
 	if !ok {
 		return ""
 	}
-	for _, s := range info.Settings {
-		if s.Key == "vcs.revision" {
-			return s.Value
-		}
-	}
-	return pseudoCommit(info.Main.Version)
-}
-
-// pseudoCommit is the commit a pseudo-version names, v0.0.0-20261111125654-d4e28b5a5fa8.
-func pseudoCommit(version string) string {
-	i := strings.LastIndex(version, "-")
-	if i < 0 {
-		return ""
-	}
-	c := strings.TrimSuffix(version[i+1:], "+dirty")
-	if len(c) != 12 || strings.Trim(c, "0123456789abcdef") != "" {
-		return ""
-	}
-	return c
+	return wasmfile.Commit(info)
 }
 
 // A Source is where bundles come from and where they are kept.
@@ -170,15 +182,17 @@ func httpGet(url string) ([]byte, int, error) {
 
 // Bundle is the bundle for commit: its own if CI published one, the newest
 // otherwise. From the cache where it is there, a newest one for a day.
-func (s Source) Bundle(commit string) (Bundle, error) {
+func (s Source) Bundle(commit string) (Bundle, error) { return s.archive(pageArchive, commit) }
+
+func (s Source) archive(a archive, commit string) (Bundle, error) {
 	if commit != "" {
-		if b, err := s.named(BundleName(commit), 0); err == nil {
+		if b, err := s.named(a, a.name(commit), 0); err == nil {
 			return b, nil
 		} else if !errors.Is(err, errNotPublished) {
 			s.Logf("wasm: this build's own bundle: %v", err)
 		}
 	}
-	b, err := s.named(Latest, latestFor)
+	b, err := s.named(a, a.name(""), latestFor)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +206,7 @@ var errNotPublished = errors.New("not published")
 
 // named is one bundle by name, from the cache if it is there and, where
 // fresh is not zero, no older than that.
-func (s Source) named(name string, fresh time.Duration) (Bundle, error) {
+func (s Source) named(a archive, name string, fresh time.Duration) (Bundle, error) {
 	cached := ""
 	if s.Dir != "" {
 		cached = filepath.Join(s.Dir, name)
@@ -202,7 +216,7 @@ func (s Source) named(name string, fresh time.Duration) (Bundle, error) {
 		if st, err := os.Stat(cached); err == nil {
 			if data, err := os.ReadFile(cached); err == nil { //nolint:gosec // the cache directory and a bundle's name
 				if fresh == 0 || s.Now().Sub(st.ModTime()) < fresh {
-					if b, err := Read(bytes.NewReader(data)); err == nil {
+					if b, err := a.read(bytes.NewReader(data)); err == nil {
 						return b, nil
 					}
 				}
@@ -220,11 +234,11 @@ func (s Source) named(name string, fresh time.Duration) (Bundle, error) {
 	}
 	var b Bundle
 	if err == nil {
-		b, err = Read(bytes.NewReader(data))
+		b, err = a.read(bytes.NewReader(data))
 	}
 	if err != nil {
 		// Off the network, yesterday's build is better than none.
-		if ob, oerr := Read(bytes.NewReader(old)); old != nil && oerr == nil {
+		if ob, oerr := a.read(bytes.NewReader(old)); old != nil && oerr == nil {
 			s.Logf("wasm: %v; using the copy from before", err)
 			return ob, nil
 		}
@@ -244,14 +258,19 @@ func (s Source) named(name string, fresh time.Duration) (Bundle, error) {
 // Ensure fills whichever of the three builds this binary was made without.
 // With a Go build in the binary and nothing to be had, the others stay
 // empty and the page runs without them, as it did before there was a TinyGo
-// build; with no Go build either, that is the error.
-func Ensure(logf func(format string, a ...any)) error {
+// build; with no Go build either, that is the error. It says where the Go
+// build is from.
+func Ensure(logf func(format string, a ...any)) (from string, err error) {
+	from = "built in"
 	if gowasm.Has() && tinywasm.Has() && len(metersworker.Wasm) > 0 {
-		return nil
+		return from, nil
 	}
 	if b, err := appBundle(); err == nil {
+		if !gowasm.Has() {
+			from = "in the app"
+		}
 		Fill(b)
-		return nil
+		return from, nil
 	} else if !errors.Is(err, errNoApp) {
 		logf("wasm: the app's own bundle: %v", err)
 	}
@@ -259,13 +278,29 @@ func Ensure(logf func(format string, a ...any)) error {
 	if err != nil {
 		if gowasm.Has() {
 			logf("wasm: %v; serving the builds this binary has", err)
-			return nil
+			return from, nil
 		}
-		return fmt.Errorf("this binary was built without the page's wasm, and it could not be fetched (%w): "+
+		return "", fmt.Errorf("this binary was built without the page's wasm, and it could not be fetched (%w): "+
 			"run `make wasm` in a checkout and build again, or run this once with a network", err)
 	}
+	if !gowasm.Has() {
+		from = "downloaded from the GitHub release"
+	}
 	Fill(b)
-	return nil
+	return from, nil
+}
+
+// CanvasEnsure is the canvas-only rack's wasm and its wasm_exec.js: this
+// binary's, or the published build, downloaded once.
+func CanvasEnsure(logf func(format string, a ...any)) (wasm, wasmExec []byte, err error) {
+	if len(canvaswasm.Wasm) > 0 && len(canvaswasm.WasmExec) > 0 {
+		return canvaswasm.Wasm, canvaswasm.WasmExec, nil
+	}
+	b, err := DefaultSource(logf).archive(canvasArchive, Commit())
+	if err != nil {
+		return nil, nil, fmt.Errorf("this binary was built without the canvas-only rack, and it could not be downloaded: %w", err)
+	}
+	return b[canvasNames[0]], b[canvasNames[1]], nil
 }
 
 // Fill gives each package that has no build the bundle's, whole: a wasm with

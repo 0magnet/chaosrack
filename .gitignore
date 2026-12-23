@@ -63,3 +63,7 @@
 /assets/sceneplayer/wasm_exec.js
 /assets/sceneplayer/player-tiny.wasm
 /assets/sceneplayer/tinygo_wasm_exec.js
+# make canvas-wasm likewise, for /canvas/.
+/assets/canvaswasm/chaosrack-canvas.wasm
+/assets/canvaswasm/chaosrack-canvas.size
+/assets/canvaswasm/wasm_exec.js

@@ -17,16 +17,43 @@ It is not the page (pkg/attractor), which builds its panel in the DOM, and not
 the Gio window (docs/gio-wasm.md), which runs a terminal with websh. It draws
 the same panel as the Gio window, with the same code.
 
+## Open it
+
+- On the website: https://chaosrack.magnetosphere.net/canvas/
+- From your own machine: `chaosrack serve`, then http://127.0.0.1:8080/canvas/
+
+Its wasm is a download of its own, so the default page's does not grow. The
+website's page loads it when it is opened. A `chaosrack` binary does not carry it:
+the first time /canvas/ is opened the server downloads it from the GitHub
+release (the build of its own commit, or the newest) and keeps it in the user's
+cache directory. The page shows how much has come, then "starting", until the
+first frame is drawn. If it cannot run it says why.
+
+With `chaosrack serve --audio` the page takes the computer's sound from the
+server's /ws feed, at the rack's own rate (`?rate=`), and hands it to
+chaosrackAudioIn. The Mixer's CAP pins send it to the audio models.
+
 ## Build and serve
 
 ```bash
-make canvas-wasm                          # into build/canvas-wasm
-make canvas-wasm CANVASWASM=/some/dir     # anywhere else
-skywire cli util serve -a 127.0.0.1:8090 build/canvas-wasm
+make canvas-wasm                          # into assets/canvaswasm
+go build . && ./chaosrack serve           # that binary carries it at /canvas/
+make canvas-wasm CANVASWASM=/some/dir     # or a directory of its own
+skywire cli util serve -a 127.0.0.1:8091 /some/dir
 ```
 
 Any static file server works. The directory holds `index.html`,
-`wasm_exec.js` and `chaosrack-canvas.wasm` (about 57 MB).
+`wasm_exec.js`, `chaosrack-canvas.wasm` (about 25.7 MB) and its size in
+`chaosrack-canvas.size`. Without a checkout, compile it with go install and give
+it to `serve --wasm` (README, "Compile the page yourself").
+
+CI builds it on every push and publishes it on the `wasm` release as
+`chaosrack-canvas-COMMIT.tar.gz` and `chaosrack-canvas.tar.gz`, the newest.
+
+It was 58.0 MB, 14.9 MB compressed, until 2026-12-22. It carried the shells
+(websh, the desk) and goja, the engine of the shader scripts, none of which it
+can run. They are left out by the tag, and the linker drops the names only a
+browser's own stack traces read.
 
 ## The opt in is a build tag
 
@@ -37,7 +64,8 @@ DOM page, so nothing could check that the mode does not reach it. With the tag
 the page's browser files are not compiled at all, and `go list` can show it.
 
 The tag leaves out every js file of pkg/attractor, pkg/audiosrc, pkg/led,
-pkg/ssfscript and pkg/videoin, and uses their native halves instead.
+pkg/ssfscript and pkg/videoin, and uses their native halves instead. It also
+leaves out goja and pkg/rackhost's shells and desk (shell_none.go).
 pkg/rackhost needs attractor's pure Go figures, and without the tag those
 brought the whole page with them. A new js file in those packages needs
 `!canvasonly` in its build line; the boundary test below fails if it is
@@ -100,7 +128,7 @@ never waits on the rack. pkg/canvasweb gives the page
 `chaosrackAudioOut(n)`, which returns a Float32Array of n frames at
 `chaosrackSampleRate`.
 
-The page plays them. cmd/chaosrack-canvas/index.html starts an AudioContext
+The page plays them. assets/canvaswasm/index.html starts an AudioContext
 at the rack's rate on the first press or key on the canvas, as browsers
 require, and an AudioWorklet plays what the page pulls every 10 ms, keeping
 80 ms queued. Where there is no AudioWorklet (an origin that is not secure)
@@ -117,13 +145,14 @@ pkg/canvasrack's boundary_test.go lists the canvasonly js build of
 cmd/chaosrack-canvas with `go list` and fails on any of these.
 
 - A package of the DOM page is linked: pkg/dom, pkg/glctx, pkg/wtaudio,
-  pkg/audioroute, pkg/wasmfetch, desk, winbox-go, rack-go, websh/web.
+  pkg/audioroute, pkg/wasmfetch, desk, winbox-go, rack-go, websh. So does
+  mvdan.cc/sh's interpreter or goja.
 - A package outside the standard library imports `syscall/js` without being
   on its list. The list has pkg/canvasweb, pkg/linedraw and pkg/shaderdraw
   (WebGL 2 only), pkg/eventloop (setTimeout, the Go runtime's turn to the
   browser), and the third-party packages reached through rackhost's terminal
-  models and racktui (websh, tcell, xterm-go), which are linked and never
-  called by the canvas page. The list only shrinks: an entry no longer
+  demos and racktui (tcell, xterm-go), which are linked and never called by
+  the canvas page. The list only shrinks: an entry no longer
   needed fails too.
 - A chaosrack file in the build that imports `syscall/js` names `document`,
   `window`, `location`, `hash`, `AudioContext`, `AudioWorkletNode`,
@@ -184,13 +213,14 @@ The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
 - The camera and Rutt-Etra's picture, and the microphone. The page hands
   in whatever audio it wants.
 - The model's shader passes: the Shader model and BEHIND's shader, SKIN,
-  the XY beam's halo, and textured quads (terminals, the analyzers'
-  pictures). A model that rackhost draws only on the CPU is shown as that
+  and the XY beam's halo. A model that is a picture (the spectrogram, the
+  recurrence plot, Terminal Animation) is drawn on the CPU and shown as that
   picture.
 - The chrome's windows: Info, the manual and the equation editor. Text
   controls are still typed in their fields on the panel, and Enter with
   the pointer over a knob opens a field to type its value.
-- Docking, floating, the desk, websh and the terminals.
+- Docking, floating, the desk, websh and the terminals. The Terminal, Host
+  Shell and Desk models show a screen that says so.
 - Recording (the Record module reads the GPU's picture back) and permalinks.
 - Tooltips as boxes by the pointer. The page and the Gio window on a page
   show them through their windows (rackcanvas's Chrome), which this mode

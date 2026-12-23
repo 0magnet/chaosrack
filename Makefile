@@ -224,14 +224,17 @@ gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md
 	@ls -l "$(GIOWASM)"
 
 # Where canvas-wasm puts the canvas-only page.
-CANVASWASM ?= build/canvas-wasm
+CANVASWASM ?= assets/canvaswasm
 
-canvas-wasm: ## Build the canvas-only rack for a browser into $(CANVASWASM) (docs/canvas-only.md)
+canvas-wasm: ## Build the canvas-only rack chaosrack serve has at /canvas/, into $(CANVASWASM) (docs/canvas-only.md)
 	@mkdir -p "$(CANVASWASM)"
-	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -tags canvasonly -o "$(abspath $(CANVASWASM))/chaosrack-canvas.wasm" ./cmd/chaosrack-canvas
-	cp cmd/chaosrack-canvas/index.html "$(CANVASWASM)/"
+	@# -s -w leave out the names only a browser's own stack traces read.
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags canvasonly -o "$(abspath $(CANVASWASM))/chaosrack-canvas.wasm" ./cmd/chaosrack-canvas
+	@[ "$(CANVASWASM)" -ef assets/canvaswasm ] || cp assets/canvaswasm/index.html "$(CANVASWASM)/"
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(CANVASWASM)/"
-	@ls -l "$(CANVASWASM)"
+	@# The page reads its size here where the host sends it compressed.
+	@wc -c < "$(CANVASWASM)/chaosrack-canvas.wasm" | tr -d ' ' > "$(CANVASWASM)/chaosrack-canvas.size"
+	@ls -l "$(CANVASWASM)/chaosrack-canvas.wasm"
 
 # The Android app: chaosrack gio start in a Gio window, built by gogio from
 # the 0magnet fork. Needs ANDROID_HOME and ANDROID_NDK_ROOT. ANDROID_KEYSTORE
@@ -388,7 +391,7 @@ tinysceneplayer: ## Rebuild the TinyGo scene player scene export --tinygo writes
 	@sh scripts/fix-sleepticks.sh assets/sceneplayer/tinygo_wasm_exec.js
 	@ls -l assets/sceneplayer/player-tiny.wasm
 
-wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer ## Rebuild every embedded wasm binary
+wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer canvas-wasm ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
 catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this

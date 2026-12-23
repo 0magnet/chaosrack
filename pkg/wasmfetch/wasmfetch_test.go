@@ -77,22 +77,8 @@ func TestABundleIsItsNamedFilesAndNeedsTheGoBuild(t *testing.T) {
 	}
 }
 
-// The commit a go install build is asked for by is the one in its version.
-func TestAPseudoVersionNamesItsCommit(t *testing.T) {
-	for v, want := range map[string]string{
-		"v0.0.0-20261111125654-d4e28b5a5fa8":       "d4e28b5a5fa8",
-		"v0.0.3-0.20261111125654-d4e28b5a5fa8":     "d4e28b5a5fa8",
-		"v0.0.0-20261111125654-d4e28b5a5fa8+dirty": "d4e28b5a5fa8",
-		"(devel)":           "",
-		"v1.2.3":            "",
-		"v1.2.3-rc1":        "",
-		"v1.2.3-notacommit": "",
-		"":                  "",
-	} {
-		if got := pseudoCommit(v); got != want {
-			t.Errorf("%q names commit %q, want %q", v, got, want)
-		}
-	}
+// A commit's bundle is named by its first twelve characters.
+func TestABundleIsNamedByItsCommit(t *testing.T) {
 	if got := BundleName("d4e28b5a5fa8aaaaaaaaaaaaaaaaaaaaaaaaaaaa"); got != "chaosrack-wasm-d4e28b5a5fa8.tar.gz" {
 		t.Errorf("a full hash names %q", got)
 	}
@@ -269,5 +255,36 @@ func TestAnAppReadsTheBundleInItsAPK(t *testing.T) {
 	}
 	if string(b["gowasm/chaosrack.wasm"]) != "apk:gowasm/chaosrack.wasm" || string(b["metersworker/worker.js"]) != "apk:metersworker/worker.js" {
 		t.Errorf("the APK's bundle read as %v", b)
+	}
+}
+
+// The canvas-only rack is a bundle of its own: asking for one kind never
+// downloads the other.
+func TestTheCanvasOnlyRackIsItsOwnBundle(t *testing.T) {
+	now := time.Now()
+	files := map[string]string{}
+	for _, n := range canvasNames {
+		files[n] = "canvas:" + n
+	}
+	rel := &served{bundles: map[string][]byte{
+		Latest: pack(t, whole("page")), canvasArchive.name("aaaaaaaaaaaabbbb"): pack(t, files),
+	}}
+	src, _ := source(t, rel, &now)
+	if _, err := src.Bundle(""); err != nil {
+		t.Fatal(err)
+	}
+	if len(rel.asked) != 1 || rel.asked[0] != Latest {
+		t.Errorf("the page's bundle asked for %v", rel.asked)
+	}
+	rel.asked = nil
+	b, err := src.archive(canvasArchive, "aaaaaaaaaaaabbbb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rel.asked) != 1 || rel.asked[0] != "chaosrack-canvas-aaaaaaaaaaaa.tar.gz" {
+		t.Errorf("the canvas-only bundle asked for %v", rel.asked)
+	}
+	if len(b) != 2 || string(b[canvasNames[0]]) != "canvas:"+canvasNames[0] {
+		t.Errorf("the canvas-only bundle read as %d files", len(b))
 	}
 }

@@ -132,7 +132,7 @@ func run(ctx context.Context) error {
 	}
 	// Before the audio is rerouted: a binary built without the wasm takes the
 	// published builds (pkg/wasmfetch), and there is no page without them.
-	if err := wasmfetch.Ensure(log.Printf); err != nil {
+	if _, err := wasmfetch.Ensure(log.Printf); err != nil {
 		return err
 	}
 	if wobbulate {

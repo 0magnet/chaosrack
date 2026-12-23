@@ -120,9 +120,14 @@ func mountAudio(r *gin.Engine) {
 		// ?ch=2 asks for the source as recorded, interleaved. Anything else is
 		// mono, which is what every reader written before this expected — an
 		// old page against a new server still gets the stream it can parse.
+		// ?rate= is the rate to record at, for the canvas-only rack's own.
 		opts := captureOptions()
-		if ws.Request() != nil && ws.Request().URL.Query().Get("ch") == "2" {
-			opts.Channels = 2
+		if ws.Request() != nil {
+			q := ws.Request().URL.Query()
+			if q.Get("ch") == "2" {
+				opts.Channels = 2
+			}
+			opts.SampleRate = audioRateAsked(q.Get("rate"), opts.SampleRate)
 		}
 		opts.Serve(ws)
 	}}))

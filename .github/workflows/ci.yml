@@ -109,7 +109,9 @@ jobs:
           go-version: stable
       # The standalone scene player rides in the bundle too, for scene export
       # in a release binary (docs/scenes.md "Standalone pages").
-      - run: make wasm metersworker sceneplayer
+      # The canvas-only rack is an asset of its own, so the page's bundle stays
+      # as small as it is (docs/canvas-only.md).
+      - run: make wasm metersworker sceneplayer canvas-wasm
       # The 0magnet/tinygo toolchain (develop, rebuilt on every push there),
       # not a release: it has the fixes this build depends on — finished
       # goroutine stacks handed back (tinygo-org/tinygo fb9b49d6; before it
@@ -184,11 +186,19 @@ jobs:
           # newest as it was, not pointing at a commit with no bundle.
           gh release upload wasm "$mine" --clobber
           gh release upload wasm chaosrack-wasm.tar.gz --clobber
+          tar -czf chaosrack-canvas.tar.gz -C assets \
+            canvaswasm/chaosrack-canvas.wasm canvaswasm/chaosrack-canvas.size canvaswasm/wasm_exec.js
+          canvas="chaosrack-canvas-${GITHUB_SHA::12}.tar.gz"
+          cp chaosrack-canvas.tar.gz "$canvas"
+          gh release upload wasm "$canvas" --clobber
+          gh release upload wasm chaosrack-canvas.tar.gz --clobber
           # Keep the twenty newest commits' bundles. A binary older than that
           # is served the newest, and told so.
-          gh release view wasm --json assets \
-            --jq '[.assets[] | select(.name | test("^chaosrack-wasm-[0-9a-f]{12}\\.tar\\.gz$"))] | sort_by(.createdAt) | reverse | .[20:] | .[].name' |
-            while read -r old; do gh release delete-asset wasm "$old" --yes; done
+          for kind in wasm canvas; do
+            gh release view wasm --json assets \
+              --jq '[.assets[] | select(.name | test("^chaosrack-'"$kind"'-[0-9a-f]{12}\\.tar\\.gz$"))] | sort_by(.createdAt) | reverse | .[20:] | .[].name' |
+              while read -r old; do gh release delete-asset wasm "$old" --yes; done
+          done
 
   # The page's panel against the native rack's, control by control
   # (chaosrack uitool parity, docs/gio-port.md "The parity check"): the page
