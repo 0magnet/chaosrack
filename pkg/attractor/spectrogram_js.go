@@ -120,6 +120,7 @@ func (s *spectrogram) resizeSpectrogram() {
 	if s.texture.Truthy() {
 		glctx.GL.Call("deleteTexture", s.texture)
 	}
+	soundView.spect = SpectroView{}
 	s.texH = spectCtl.Rows()
 	s.initSpectrogram()
 }
@@ -135,8 +136,10 @@ func (s *spectrogram) renderSpectrogramMode(nowMs float64) {
 	spectCtl.applySpectSettings()
 	aud.ensureAudioSource()
 	s.updateSpectrogramTexture(nowMs)
-	offset := float32(s.texCol) / float32(spectTexW)
-	texp.drawTexturedPlane(s.texture, offset)
+	if !soundView.spectroDraw() {
+		offset := float32(s.texCol) / float32(spectTexW)
+		texp.drawTexturedPlane(s.texture, offset)
+	}
 	aud.maybeShowAudioStatus()
 }
 
@@ -213,6 +216,7 @@ func (s *spectrogram) flushSpectColumns(nowMs float64) {
 // uploadSpectColumn writes one prepared RGBA column at the current write
 // position and advances the scroll cursor.
 func (s *spectrogram) uploadSpectColumn(col []byte) {
+	soundView.column(col)
 	js.CopyBytesToJS(s.colUint8, col)
 	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, s.texture)
 	glctx.GL.Call("texSubImage2D",

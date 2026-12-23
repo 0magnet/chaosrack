@@ -17,8 +17,8 @@ type ModelOpening struct {
 	// model about Y, after Z and before X: Z picks which side of it is the
 	// axle and X tips the axle toward the viewer.
 	Pose [3]float64
-	// Still has it face-on and not turning: a drawing on a plane, which is a
-	// line twice a turn.
+	// Still has it not turning, face-on unless there is a Pose: a drawing on a
+	// plane, which is a line twice a turn.
 	Still bool
 	// Colors are the SRC and MAP rings', the model's own (Model.Colors) when
 	// unset.
@@ -30,6 +30,19 @@ type ModelOpening struct {
 func opens(x, y, z float64, src, m int) ModelOpening {
 	return ModelOpening{Pose: [3]float64{x, y, z}, Colors: modelColors(src, m)}
 }
+
+// opensHeld is opens for a figure so thin that only one side of it is worth
+// looking at: it does not turn away.
+func opensHeld(x, y, z float64, src, m int) ModelOpening {
+	o := opens(x, y, z, src, m)
+	o.Still = true
+	return o
+}
+
+// opensAlong is the opening of a delay embedding, whose long axis is where all
+// its coordinates are alike: that lies across the view, which is wider than it
+// is high, all the way round. The colors are the model's.
+var opensAlong = ModelOpening{Pose: [3]float64{20, 30, 315}}
 
 // OpeningPose is the pose model key opens in, in radians, and whether it has
 // one of its own.
@@ -190,7 +203,7 @@ func (f *OpeningFrame) Middle() (mid [3]float64) {
 	return mid
 }
 
-// OpeningStill reports whether model key opens face-on and still.
+// OpeningStill reports whether model key opens still.
 func OpeningStill(key string) bool { return ModelOf(key).Opens.Still }
 
 // OpeningFits reports whether model key's opening view is fitted to its

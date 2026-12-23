@@ -21,6 +21,14 @@ type opening struct {
 	off, linked bool
 	quiet       attractor.QuietHint
 	quietAt     time.Time
+	// framed is that a link framed its sound model by hand, and set are the
+	// controls that a scene or a render has set, which may (soundFits).
+	framed bool
+	set    map[string]bool
+	// sound is the room the sound model on show is given, and soundOf what
+	// that was measured of.
+	sound   attractor.SoundFit
+	soundOf string
 }
 
 func (o *opening) on() bool { return !o.off }
@@ -28,8 +36,59 @@ func (o *opening) on() bool { return !o.off }
 // chosen is a model chosen on the selector.
 func (o *opening) chosen() {
 	if !o.linked {
-		o.off = o.never
+		o.off, o.framed = o.never, false
 	}
+	o.soundOf = ""
+}
+
+// soundFits reports whether model key is fitted to the level of its sound.
+func (o *opening) soundFits(key string) bool {
+	if o.framed || !attractor.SoundFitted(key) {
+		return false
+	}
+	for id := range o.set {
+		if attractor.SoundFitStates(key, id) {
+			return false
+		}
+	}
+	return true
+}
+
+// setNoted notes that control id was set, for a host whose settings are what a
+// scene or a render says.
+func (o *opening) setNoted(id string) {
+	if !o.never {
+		return
+	}
+	if o.set == nil {
+		o.set = map[string]bool{}
+	}
+	o.set[id] = true
+}
+
+// soundRoom is the room that figure fig of model key, drawn at gain, is given,
+// frames sixtieths of a second after the last, where span is the room it takes
+// up; 0 until there has been a sound.
+func (o *opening) soundRoom(as string, fig attractor.Figure, gain, span, frames float64) float64 {
+	if o.soundOf != as {
+		o.soundOf, o.sound = as, attractor.SoundFit{}
+	}
+	peak := 0.0
+	for _, p := range fig.Points {
+		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	if gain <= 0 || peak/gain < attractor.SoundFitQuiet {
+		span = 0
+	}
+	return o.sound.Follow(span/max(gain, 1e-9), frames)
+}
+
+// audioGain is the GAIN audio model key is drawn at. Called with r.mu held.
+func (r *Rack) audioGain(key string) float64 {
+	if gain := r.number(key + "-gain"); gain > 0 {
+		return gain
+	}
+	return 1
 }
 
 // OpeningNever has the rack show models as they were before there was an
@@ -41,9 +100,10 @@ func (r *Rack) OpeningNever() {
 }
 
 // openingLink takes a link's word for the model it is about to choose.
-func (r *Rack) openingLink(on bool) {
+func (r *Rack) openingLink(link string) {
 	r.mu.Lock()
-	r.opening.off, r.opening.linked = !on, true
+	r.opening.off, r.opening.linked = !attractor.LinkOpens(link), true
+	r.opening.framed = attractor.SoundFitStated(link)
 	r.mu.Unlock()
 }
 

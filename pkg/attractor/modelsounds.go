@@ -31,7 +31,7 @@ var colorsCentroid = modelColors(gradientSourceAudio, colormap.First+3)
 // beam-dwell, Model Out SCAN), so it's Parametric, not Audio — the audio
 // stream is just its parameter source.
 var modelTakens = Model{
-	Key: "takens", Label: "Takens Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
+	Key: "takens", Label: "Takens Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Opens: opensAlong, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("takens-chan", "src", 0, tapChanNames, tapChanRing),
 		knobTakensTau,
@@ -52,7 +52,7 @@ var modelTakens = Model{
 // to come from the audio. What differs is where the axes come from — two
 // recorded channels rather than one channel's own past.
 var modelStereo = Model{
-	Key: "stereo", Label: "Stereo Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
+	Key: "stereo", Label: "Stereo Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Opens: opensAlong, Native: NativeMoving,
 	Colors: modelColors(gradientSourceCorr, colormap.Diverging),
 	Knobs: []ModelKnob{
 		modelDial("stereo-axes", "axes", 0, stereoAxisNames, stereoAxisRing),
@@ -82,7 +82,7 @@ var modelStereo = Model{
 // rather than in the cube that bounding each coordinate separately
 // produces. Parametric for the same reason the other two are.
 var modelPolar = Model{
-	Key: "polar", Label: "Polar Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
+	Key: "polar", Label: "Polar Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Opens: opensAlong, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("polar-chan", "src", 0, tapChanNames, tapChanRing),
 		modelDial("polar-map", "map", 0, polarMapNames, polarMapRing),
@@ -309,7 +309,7 @@ var modelShader = Model{Key: "shader", Label: "Shader", Class: ClassAudio, Sound
 // Rutt/Etra Scan Processor (ruttetra.go). Lines remade each frame from
 // the picture, drawn as a wireframe is, so Geometry.
 var modelRuttEtra = Model{
-	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry, Opens: ModelOpening{Still: true, Colors: modelColors(1, 8)}, Native: NativeMoving,
+	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry, Opens: ModelOpening{Pose: [3]float64{-40, 0, 0}, Still: true, Colors: modelColors(1, 8)}, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelKnob(RuttLines, "line", ruttLinesDef, videoin.RuttEtraLinesMin, videoin.RuttEtraLinesMax, 1),
 		modelKnob(RuttDisplace, "disp", ruttDispDef, 0, 2, 0.05),

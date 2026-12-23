@@ -191,6 +191,7 @@ func (r *recurrencePlot) generateRecurrence() {
 	if !r.ready {
 		r.initRecurrencePlot()
 	}
+	r.Leveled = !soundView.framed
 	var fresh bool
 	if int(r.src) == rpSrcTraj {
 		fresh = r.fillFromTrajectory()

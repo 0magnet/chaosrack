@@ -3,6 +3,7 @@ package rackhost
 import (
 	"encoding/base64"
 	"fmt"
+	"maps"
 	"math"
 	"net/url"
 	"slices"
@@ -57,7 +58,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
-		r.openingLink(attractor.LinkOpens(link))
+		r.openingLink(link)
 		err := r.ModelSelect(model)
 		r.mu.Lock()
 		r.opening.linked = false
@@ -253,9 +254,12 @@ var linkColorKnobs = map[string]string{"cb": "ck-color-base", "cm": "ck-color-mi
 // page: a link with a backdrop alone leaves them following the model.
 func (r *Rack) linkSet(id, value string) error {
 	r.mu.Lock()
-	follow := r.analyzers.colors
+	follow, noted := r.analyzers.colors, maps.Clone(r.opening.set)
 	r.mu.Unlock()
 	err := r.Set(id, value)
+	r.mu.Lock()
+	r.opening.set = noted // the link as a whole says how it is framed
+	r.mu.Unlock()
 	if id != "gradient-source" && id != "gradient-colors" {
 		r.mu.Lock()
 		r.analyzers.colors = follow

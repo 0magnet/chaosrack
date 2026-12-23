@@ -552,7 +552,7 @@ func resetAll() {
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
-	opening.off = false
+	opening.off, soundView.framed = false, false
 
 	// Reset camera
 	view.defaultDist = view.initDist
@@ -697,7 +697,7 @@ func resetAll() {
 	// re-enable the gentle auto-spin afterward (so its Y-rate shows).
 	// Flat scope modes stay face-on and still — screens, not models.
 	if flatNow(run.selectedMode) {
-		normalizeOrientation()
+		faceFlatModel(run.selectedMode)
 	} else {
 		randomizeOrientation()
 		view.ctl.autoRotate = false

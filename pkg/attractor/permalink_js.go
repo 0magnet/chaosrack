@@ -725,6 +725,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	}
 	pe.linked = h
 	opening.off = !LinkOpens(h)
+	soundView.linked(h)
 	parts := strings.Split(h[1:], "&")
 	if len(parts) < 2 {
 		return

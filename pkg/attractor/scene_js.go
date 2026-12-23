@@ -499,6 +499,7 @@ func (s *scenePlayer) show(out scenekit.Out) {
 		clear(s.routes)
 	}
 	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
+		soundView.sceneSet(run.selectedMode, id)
 		v, err := scene.ControlValue(ly.Set[id])
 		if err != nil || s.set[id] == v {
 			continue

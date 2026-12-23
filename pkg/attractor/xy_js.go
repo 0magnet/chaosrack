@@ -341,8 +341,12 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 			return a, b
 		}
 		sx, sy := xyDeflection()
-		sx *= x.gain
-		sy *= x.gain
+		k := x.gain
+		if clearFirst { // a backdrop is as it was
+			k *= soundView.deflection(ax, x.window)
+		}
+		sx *= k
+		sy *= k
 		o := 0
 		for i := range x.window {
 			l0, r0 := ax(clampIdx(i - 1))

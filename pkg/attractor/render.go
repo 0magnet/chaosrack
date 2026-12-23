@@ -339,6 +339,9 @@ func (c *camera) updateViewMatrix() {
 	cameraPosition := mgl32.Vec3{-c.panX, -c.panY, c.defaultDist}
 	center := mgl32.Vec3{-c.panX, -c.panY, 0.0}
 	c.viewMat = mgl32.LookAtV(cameraPosition, center, mgl32.Vec3{0.0, 1.0, 0.0})
+	if k := c.enlarge; k > 0 {
+		c.viewMat = c.viewMat.Mul4(mgl32.Scale3D(k, k, k))
+	}
 	// Not before the program is linked: useProgram on it then is an
 	// INVALID_OPERATION, which a page opened on a map raised every time (its
 	// entry pose is set before setup). Setup uploads both matrices itself.

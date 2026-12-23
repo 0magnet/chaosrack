@@ -382,10 +382,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	}
 	// At GAIN, as the page uploads it, so the camera's fit and a grid cell's
 	// own gain move the figure as they move the page's.
-	gain := r.number(key + "-gain")
-	if gain <= 0 {
-		gain = 1
-	}
+	gain := r.audioGain(key)
 	for i, p := range fig.Points {
 		fig.Points[i] = [3]float64{p[0] * gain, p[1] * gain, p[2] * gain}
 	}

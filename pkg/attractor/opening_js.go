@@ -33,7 +33,7 @@ var opening openingView
 const openingPointsMost = 1500
 
 // chosen is a model chosen: by hand, or by the scene that is playing.
-func (o *openingView) chosen() { o.off = scenePlaying.cond != nil }
+func (o *openingView) chosen() { o.off, soundView.framed = scenePlaying.cond != nil, false }
 
 // pose turns the view to the side mode opens on, unless the turning is in the
 // operator's hands: auto-rotate off, or a rate knob turned.

@@ -121,6 +121,10 @@ type Recurrence struct {
 	trajBuilt   bool    // a matrix has been built from the current series
 	trajGen     int     // bumped on every re-integration; see rqaConfigNow
 
+	// Leveled has the threshold a share of how loud the window is, not of full
+	// scale, against which all of a quiet sound recurs and the square is white.
+	Leveled bool
+
 	// Pause, when set, is called now and then while a trajectory is
 	// integrated (dynamics.TrajectoryOptions.Pause).
 	Pause func()
@@ -291,7 +295,13 @@ func (r *Recurrence) FromAudio(ring []float32, w, sr int, tauKnob float32) bool 
 		clear(r.mat)
 		return true
 	}
-	recurrence.MatrixVec(r.vec[:rpN*dim], dim, float64(r.eps)*recurrence.VectorScale(dim), r.mat)
+	eps := float64(r.eps) * recurrence.VectorScale(dim)
+	if r.Leveled {
+		// A share of the width of the window's own swing, as a trajectory's is
+		// of its diameter: a change of volume alone changes no cell.
+		eps *= 2 * peak
+	}
+	recurrence.MatrixVec(r.vec[:rpN*dim], dim, eps, r.mat)
 	return true
 }
 

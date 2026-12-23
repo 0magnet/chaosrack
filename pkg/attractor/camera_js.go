@@ -17,6 +17,9 @@ type camera struct {
 	// middle is the point of the model that the view turns about and shows in
 	// its center: the origin, but for a figure in its opening view.
 	middle mgl32.Vec3
+	// enlarge is how many times as large the figure is shown, 0 for as it is:
+	// one drawn from a quiet sound is too small to stand near enough to.
+	enlarge float32
 
 	// angleX, angleY and angleZ are the absolute orientation in radians —
 	// the source of truth for the model's pose. The "digital-potentiometer"

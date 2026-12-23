@@ -27,7 +27,7 @@ func TestLinkOpens(t *testing.T) {
 func TestModelOpenings(t *testing.T) {
 	for _, key := range CatalogKeys() {
 		pose, posed := OpeningPose(key)
-		if posed && (IsFlatScope(key) || OpeningStill(key)) {
+		if posed && IsFlatScope(key) {
 			t.Errorf("%s comes up face-on and has an opening pose %v", key, pose)
 		}
 		if m := ModelOf(key); m.Needs != "" && !m.Sound {

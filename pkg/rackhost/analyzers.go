@@ -217,6 +217,10 @@ type heard struct {
 	// fill lays the quad flat over the whole frame instead, as the page's Fill
 	// switch lays the spectrogram's plane over its canvas.
 	fill bool
+	// wide has the quad as wide as the scene is for its height.
+	wide bool
+	// snug has it fill the scene.
+	snug bool
 }
 
 // hear measures what model key draws from the rack's signal, in a frame w
@@ -258,8 +262,13 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 	case r.analyzers.figures[key] != nil:
 		h.fig, h.fit = r.soundFigure(key)
 	case (key == "spectrogram" || key == "fvf") && on:
-		h.quad = r.spectrogram(float64(r.sound.now().UnixNano())/1e6, key == "fvf")
+		now := float64(r.sound.now().UnixNano()) / 1e6
+		h.quad = r.spectrogram(now, key == "fvf")
 		h.fill = r.value("spect-fill") == "1"
+		if r.opening.on() && !h.fill && r.gridNow(w, w).n <= 1 {
+			h.quad = r.analyzers.spect.opened(now)
+			h.wide = true
+		}
 	case key == "termanim" && on:
 		h.quad = r.animFigure()
 	case key == "desk" && on:
@@ -269,6 +278,7 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 		h.quad = r.shellOf(key).figure()
 	case key == "recurrence" && on:
 		h.quad = r.recurrencePlot(float64(r.sound.now().UnixNano()) / 1e6)
+		h.snug = r.opening.on()
 	case isAnalyzer(key) && on:
 		h.plot = r.analyzerPlot(key, w)
 	}
@@ -287,6 +297,7 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 	for _, id := range attractor.RecurrenceKnobs {
 		m.Set(id, float32(r.number(id)))
 	}
+	m.Leveled = r.opening.soundFits("recurrence")
 	var fresh bool
 	if m.Trajectory() {
 		var vals []float32
@@ -417,6 +428,12 @@ type spectroView struct {
 	col  int                     // where the next column goes; the oldest is here too
 	read int                     // the bus sample the feed has read up to
 	fvf  *attractor.FVFProcessor // FVF's stream through the wobbulator
+
+	// view is the part of it an opening view shows, at when it last did, and
+	// part that part.
+	view attractor.SpectroView
+	at   float64
+	part *image.RGBA
 }
 
 // spectrogram is the spectrogram now: the rack's signal since the last look
@@ -457,7 +474,9 @@ func (r *Rack) spectrogram(nowMs float64, wobble bool) *rasterview.Quad {
 	}
 	sp.feed.Add(x)
 	sp.feed.Step(sp.ctl, sampleRate, attractor.SpectroPixel(r.mapNow()))
+	floor := attractor.SpectroFloor(r.mapNow())
 	sp.feed.Flush(nowMs, sampleRate, func(col []byte) {
+		sp.view.Column(col, floor)
 		// The column's first row is 0 Hz, at the bottom.
 		for y := 0; y < rows && 4*y+3 < len(col); y++ {
 			o := sp.pic.PixOffset(sp.col, rows-1-y)

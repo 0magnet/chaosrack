@@ -885,7 +885,7 @@ window — how much history the square covers, in milliseconds (for the trajecto
 ### ε
 
 <!-- key: p.rec-eps -->
-ε — the recurrence threshold, as a fraction of the source's scale: two moments closer than this are marked as a recurrence.
+ε — the recurrence threshold, as a fraction of how far the source swings: two moments closer than this are marked as a recurrence.
 
 ### m
 
@@ -1153,7 +1153,7 @@ window — how much recent audio is on screen, in milliseconds. The length of th
 
 <!-- key: p.takens-gain -->
 gain — how large the figure is drawn, in world units a full-scale sample maps to.
-On the page the camera is fitted once, when audio first arrives, to three times that window's peak at gain 10, and then stays: more gain grows the figure, and Zoom frames it by hand.
+The view follows how loud the sound is and shows it full size at gain 10: more gain grows the figure, and Zoom frames it by hand.
 
 ### smooth
 
@@ -1311,7 +1311,7 @@ window — how much recent audio is on screen, in milliseconds.
 ### gain
 
 <!-- key: p.polar-gain -->
-gain — how large the figure is drawn; the camera is fitted at 10, so more gain brings a quiet signal up to fill the screen.
+gain — how large the figure is drawn; the view follows how loud the sound is and shows it full size at 10.
 
 ### source
 

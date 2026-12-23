@@ -402,6 +402,7 @@ func (r *Rack) setHeld(id, value string) error {
 		return r.stlFileSet(value)
 	}
 	r.mu.Lock()
+	r.opening.setNoted(id)
 	err := r.set(id, value)
 	// A knob in the Colors module turned: the rings are the
 	// operator's from now on (followMode).
@@ -1033,6 +1034,9 @@ type scene struct {
 	cloud cloudState
 	// grown is the fit of the figure as it runs on (grid.go).
 	grown grownFit
+	// frames is how many sixtieths of a second the frame stands for, none
+	// while the rack is paused.
+	frames float64
 	// opened is a flow's in its opening view.
 	opened openedFlow
 	// persist is model persistence (modelpersist.go).
@@ -1203,6 +1207,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.params.ValuesSet(consts)
 	}
 	dt := s.frameTime(r.sound.now(), tbc)
+	s.frames = heldFrames(dt, paused)
 	if rollRate != 0 {
 		// The page turns the tube rate/20 a frame, at sixty frames a second.
 		s.roll += rollRate * attractor.SpinPerUnit * dt
@@ -1243,6 +1248,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
 		}
+		heard.snugView(&v, w, h)
 		return flatPicture(heard, v, g, w, h, look.bg, rec), nil
 	}
 	game := isGame(key)
@@ -1813,5 +1819,5 @@ func (r *Rack) poseKey(key string) (posed string, flat bool) {
 	if key != "poincare" {
 		return key, attractor.IsFlatScope(key) || r.opening.on() && attractor.OpeningStill(key)
 	}
-	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5
+	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5 || r.opening.on() && attractor.OpeningStill(key)
 }
