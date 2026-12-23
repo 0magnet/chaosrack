@@ -1,7 +1,6 @@
 package rackhost
 
 import (
-
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )

@@ -76,14 +76,18 @@ Each band goes round the dots that share something.
 In the plane its cost is half its length when it is pulled tight round the dots&#39; middles, times the number of yes-or-no questions it takes to say what is shared (the base 2 logarithm of VALS).
 Two dots pay their distance. Three dots a unit apart pay 1.50 for one yes or no, where joining all three in pairs would pay 3. A dot inside a band is free.</p>
 <p>On the page, drag the dots. They also drift by themselves, by DRIFT, and rest a unit apart. SHARE chooses who shares with whom, and COST is the sum over the bands.
-A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew&#39;s spiral of fifths, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.</p>
+A chord on the Keys takes the dots for its notes, with one band round them all. In the plane they lie on the circle of fifths and in 3-D on Elaine Chew&#39;s spiral of fifths, a quarter turn to each, with a fifth one unit, so a chord of closely related notes is cheap and a cluster of semitones is dear.</p>
 <p>In 3-D the cost is the mean width of the shape stretched over the dots: how wide its shadow is along a direction, averaged over every direction and scaled so that two dots still pay their distance.
 It is the sum over the shape&#39;s edges of each one&#39;s length times the turn between its two faces, as a part of a full turn.
-Four dots a unit apart pay 1.82. This is the paper&#39;s own definition, which holds in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.</p>
-<p>What is claimed: that no way of combining and passing on shared information, of the kind the paper allows, gets it cheaper. It is Theorem 1.1 of &#34;Euclidean geometry in the asymptotic spectrum of tensors&#34; (OpenAI, 24 November 2026), and &#34;Arithmetic tensor geometry&#34; (OpenAI, December 2026) builds on it.
-On 22 December 2026 neither had been refereed. Parts had been checked in the proof checker Lean, which does not by itself show that the statements checked are the ones the papers make.
+Four dots a unit apart pay 1.82. The mean width is the paper&#39;s own cost, in any number of dimensions, and not our extension. The bands drawn as nets are only our way of showing it.</p>
+<p>What is claimed, in &#34;Euclidean geometry in the asymptotic spectrum of tensors&#34; (OpenAI, 24 November 2026): there is a price for everything that can be shared among places, which adds up over separate things and never rises by work done at each place alone.
+In it a wire costs its length and a shared piece of information this much (Theorem 1.1). Every such price list says the same (Theorem 5.3).
+So wires that are to do the work of a band must be at least this long in all. That is a floor, and not a way to get there: the shortest wires joining three dots a unit apart are 1.73 long, over the 1.50.
+&#34;Arithmetic tensor geometry&#34; (OpenAI, 9 December 2026) uses it in the plane, for copies that are only nearly right. Of that one we read the abstract and the start of the introduction.
+On 22 December 2026 both were preprints, and we know of no referee&#39;s report. Both are in their authors&#39; list of results checked in Lean, a proof checker. That does not by itself show that the statements checked are the ones the papers make.
 What is certain: the arithmetic of the costs shown. What is only our picture: the drifting dots, who shares with whom, and the notes as places.</p>
-<p>Sources: https://github.com/openai/math (preprints), and on the mean width R. Schneider and W. Weil, Stochastic and Integral Geometry. The spiral is from E. Chew, Towards a Mathematical Model of Tonality, MIT, 2000.</p>
+<p>Sources: https://github.com/openai/math, the first paper&#39;s sections 1 and 5. The sum over the edges is Lemma 1 of S. Tan, Computing Shapley Values for Mean Width in 3-D, arXiv:2002.05252, section 2.
+The spiral is from E. Chew, Towards a Mathematical Model of Tonality, MIT, 2000, section 3.1. Its rise is the least that section 4.1 allows, where a major third is as long as a fifth.</p>
 
 
 <a class="open" href="https://chaosrack.magnetosphere.net/#bands">Open Rubber Bands in chaosrack →</a>

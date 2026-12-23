@@ -67,24 +67,26 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <h1>Unit Distances</h1>
 <div class="class">audio · <code>#unitdist</code></div>
 <div class="shots">
-<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.jpg" alt="Unit Distances drawn by chaosrack" loading="lazy"></a><figcaption>Unit Distances</figcaption></figure>
-<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.gif" alt="Unit Distances, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.jpg" alt="Unit Distances drawn by chaosrack" loading="lazy"></a><figcaption>Unit Distances</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.gif" alt="Unit Distances, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
 <figure><img src="../docs/img/model/unitdist-params.jpg" alt="The parameter knobs for Unit Distances" loading="lazy"><figcaption>parameters</figcaption></figure>
 </div>
 <p>Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are.
 How many can n dots in the plane have? Paul Erdős asked in 1946. He believed that a grid, with the step well chosen, can hardly be beaten.</p>
 <p>SET chooses the dots. The square and the triangular grid are the classics: turn STEP and see how a longer step such as 5 or √65 joins more pairs, since it fits the grid in more directions.
-The added triangles take one triangle, put a turned copy of it at each corner, and so on: 9 dots have 18 pairs, the most that 9 can have, and 27 have 81, the most anyone knows of.
+The added triangles take one triangle, put a turned copy of it at each corner, and so on: 9 dots have 18 pairs, the most that 9 can have, and 27 have 81, the most known at the end of 2024.
 The number field is a set of the new kind, at the smallest size there is after the square grid.
 In 3-D the four are cubes, closely stacked balls, an icosahedron&#39;s version of the number field, and added tetrahedra.</p>
 <p>Rings of light go out from the middle, by SWEEP. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
 Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.</p>
-<p>What is proved: in May 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 &#43; δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one.
+<p>What is proved: in 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 &#43; δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one, which came out in May.
 What this picture does not show: those sets. The recipe takes the whole numbers of a number field that are small in all of its views at once, and lays one view on the plane. It beats the grids only as the field&#39;s degree grows without end.
 In the checked proof&#39;s worked example δ is about 6 divided by 1 followed by 38 zeros, and its bound on the number of dots has some 6 billion billion digits for each degree. Nobody can draw that.
 The square grid is the recipe at degree 1, and the set here is degree 2, the field of i and √3. At this size it is no better than the triangular grid, as the counts show: 1200 pairs of 277 dots against 1296 of 271.
-The 3-D sets are our own choice. The proof is about the plane, and its authors see serious obstacles in space.</p>
-<p>Sources: OpenAI, Planar Point Sets with Many Unit Distances, 2026. N. Alon, T. F. Bloom, W. T. Gowers, D. Litt, W. Sawin, A. Shankar, J. Tsimerman, V. Wang and M. Matchett Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695. The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914.</p>
+The 3-D sets are our own choice. The proof is about the plane, and one of the nine sees serious obstacles in space.</p>
+<p>Sources: OpenAI, Planar Point Sets with Many Unit Distances, 2026, of which we read the abstract and section 1.
+N. Alon, T. F. Bloom, W. T. Gowers, D. Litt, W. Sawin, A. Shankar, J. Tsimerman, V. Wang and M. Matchett Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695, sections 1 and 2, and W. Sawin&#39;s remarks in section 7.
+The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914, Theorem 1.</p>
 
 
 <a class="open" href="https://chaosrack.magnetosphere.net/#unitdist">Open Unit Distances in chaosrack →</a>
