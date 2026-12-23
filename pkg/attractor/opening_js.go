@@ -78,6 +78,9 @@ func (o *openingView) framed(mode string) {
 		return
 	}
 	o.frame = NewOpeningFrame(flowRun(mode))
+	// How far off the last constants had the camera is not this figure's: an orbit
+	// that ran off had it 6000 away, and OpeningKeep lets go a little a frame.
+	grid.snug.want = 0
 }
 
 // flowRun is a run of flow mode at its constants now, nil for another model.

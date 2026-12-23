@@ -19,20 +19,30 @@ const fitRecheckMS = 1200
 // fitRecheck is the look at the fit that is waiting, if one is.
 var fitRecheck struct {
 	pending bool
+	again   bool // a parameter has moved since it was asked for
+	grown   fitGrown
 	fn      js.Func
 }
 
-// fitRecheckArm asks for one look at the fit fitRecheckMS from now, unless
-// one is already waiting: a scene's glide moves a parameter every frame, and
-// gets one look every fitRecheckMS while it runs.
+// fitRecheckArm asks for a look at the fit fitRecheckMS from now, or for one
+// more after the one already waiting: a scene's glide moves a parameter every
+// frame, and gets one look every fitRecheckMS while it runs.
 func fitRecheckArm() {
-	if fitRecheck.pending || !isAttractorMode(run.selectedMode) {
+	if !isAttractorMode(run.selectedMode) {
+		return
+	}
+	if fitRecheck.pending {
+		fitRecheck.again = true
 		return
 	}
 	if fitRecheck.fn.IsUndefined() {
 		fitRecheck.fn = js.FuncOf(func(js.Value, []js.Value) any {
 			fitRecheck.pending = false
 			fitRecheckRun()
+			if fitRecheck.again {
+				fitRecheck.again = false
+				fitRecheckArm()
+			}
 			return nil
 		})
 	}
@@ -40,14 +50,14 @@ func fitRecheckArm() {
 	js.Global().Call("setTimeout", fitRecheck.fn, fitRecheckMS)
 }
 
-// fitRecheckRun fits the camera again if the figure outgrew its fit
-// (fitOutgrown).
+// fitRecheckRun fits the camera again if the figure outgrew its fit, or came
+// back from having done so (fitGrown).
 func fitRecheckRun() {
 	if !isAttractorMode(run.selectedMode) || isTexturePlane(run.selectedMode) {
 		return
 	}
-	if fitOutgrown(vertsExtent(), view.fitExtent, view.ctl.zoom) {
-		view.autoFitCamera()
+	if to := fitRecheck.grown.next(vertsExtent(), view.fitExtent, view.ctl.zoom); to > 0 {
+		view.fitTo(to)
 	}
 }
 
