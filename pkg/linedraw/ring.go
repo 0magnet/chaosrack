@@ -177,7 +177,7 @@ func SegmentsAppend(dst []float32, m *Mesh, xf [16]float32, birth float32, from,
 		}
 		light := float32(1)
 		if len(m.Lights) == n {
-			light = m.Lights[i]
+			light = LightDwell(m.Lights[i])
 		}
 		dst = append(dst, x, y, z, age, light, birth)
 	}

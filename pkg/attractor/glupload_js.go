@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
 func (r *renderer) updateGradientRange(vertices []float32) {
@@ -203,7 +204,9 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, n)
 	}
 	if len(r.lights) == n {
-		copy(r.dwell.buf, r.lights)
+		for i, light := range r.lights {
+			r.dwell.buf[i] = linedraw.LightDwell(light)
+		}
 		r.sendDwell()
 		return
 	}

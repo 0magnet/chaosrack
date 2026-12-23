@@ -105,13 +105,20 @@ func (p *Path) Text(s string, mid, across, up Point, high, age, light float64) {
 		return out
 	}
 	for i, r := range letters {
-		strokes, ok := segfont.Segments(r)
-		if !ok {
-			strokes = marks[r]
+		strokes, own := marks[r]
+		if !own {
+			strokes, _ = segfont.Segments(r)
 		}
 		x := left + float64(i)*glyphStep
 		for _, e := range strokes {
-			p.Line(at(x+e[0], e[1]), at(x+e[2], e[3]), age, light)
+			// There and back, a hair aside, for a line one can read.
+			dx, dy := e[2]-e[0], e[3]-e[1]
+			aside := textBold / math.Max(math.Hypot(dx, dy), 1e-9)
+			nx, ny := -dy*aside, dx*aside
+			p.Begin(at(x+e[0]-nx, e[1]-ny), age, light)
+			p.To(at(x+e[2]-nx, e[3]-ny), age, light)
+			p.To(at(x+e[2]+nx, e[3]+ny), age, light)
+			p.To(at(x+e[0]+nx, e[1]+ny), age, light)
 		}
 	}
 }
@@ -120,8 +127,16 @@ func far(a, b Point) float64 {
 	return math.Sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2]))
 }
 
-// marks are the characters the segment font has none of, in its cell.
+// textBold is how far aside of a stroke's middle the beam goes along it, in the
+// font's cell.
+const textBold = 0.045
+
+// marks are the characters the segment font has none of, in its cell, and its
+// 0 and 1 without the slash and the flag, which look like an 8 and a 7 when
+// they are small.
 var marks = map[rune][][4]float64{
+	'0': {{0, 0.5, 0, 2.5}, {0, 2.5, 0.5, 3}, {0.5, 3, 1.5, 3}, {1.5, 3, 2, 2.5}, {2, 2.5, 2, 0.5}, {2, 0.5, 1.5, 0}, {1.5, 0, 0.5, 0}, {0.5, 0, 0, 0.5}},
+	'1': {{0.4, 2.4, 1, 3}, {1, 3, 1, 0}, {0.4, 0, 1.6, 0}},
 	'.': {{0.8, 0, 1.2, 0}, {1.2, 0, 1.2, 0.3}, {1.2, 0.3, 0.8, 0.3}, {0.8, 0.3, 0.8, 0}},
 	'#': {{0.5, 0.4, 0.8, 2.6}, {1.2, 0.4, 1.5, 2.6}, {0.1, 1, 1.8, 1}, {0.2, 2, 1.9, 2}},
 }

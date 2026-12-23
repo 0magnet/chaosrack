@@ -149,7 +149,7 @@ const FragmentShader = `#version 300 es
 		// Beam-dwell exposure: a real CRT trace is bright where the beam
 		// lingers and dim where it sweeps fast. vDwell is 1.0 at the trail's
 		// mean speed (and for geometry, which disables the attribute).
-		fragColor = vec4(color * vDwell, 1.0);
+		fragColor = vec4(color * vDwell + max(vDwell - 2.0, 0.0) * 0.6, 1.0); // white past 2: LightDwell
 	}
 `
 

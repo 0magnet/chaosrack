@@ -14,6 +14,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/colorspace"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
 // SourceTrail colors by position ALONG THE TRAIL rather than by a model
@@ -419,7 +420,7 @@ func (v View) light(colors [][3]float32, indices []uint16) []uint16 {
 	}
 	for i := range colors {
 		for k := range colors[i] {
-			colors[i][k] *= v.Lights[i]
+			colors[i][k] = min(colors[i][k]*v.Lights[i]+linedraw.LightWhite(v.Lights[i]), 1)
 		}
 	}
 	if indices == nil {

@@ -195,3 +195,16 @@ func (v View) Depth(p [3]float64) float64 {
 	_, _, z := v.projector(1, 1, 1).at(p[0], p[1], p[2])
 	return z
 }
+
+// Rows are the directions, in the model, that lie across the picture, up it and
+// toward the viewer.
+func (v View) Rows() (rows [3][3]float64) {
+	v = View{AngleX: v.AngleX, AngleY: v.AngleY, AngleZ: v.AngleZ, Scale: 1}
+	for axis := range 3 {
+		var p [3]float64
+		p[axis] = 1
+		x, y, near := v.projector(2, 2, 1).at(p[0], p[1], p[2])
+		rows[0][axis], rows[1][axis], rows[2][axis] = x-1, 1-y, near
+	}
+	return rows
+}
