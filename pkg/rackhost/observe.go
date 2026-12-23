@@ -89,7 +89,7 @@ func (o *observedSound) voiceStolen(midi int, at int64) {
 var observeTapColumns = map[string]int{
 	"gen1": 0, "gen2": 1, "gen3": 2, "gen4": 3,
 	"model-x": srcModel, "model-y": srcModel + 1, "model-z": srcModel + 2,
-	"keys": srcKY, "drums": srcDR, "matrix": srcTM, "sounds": srcFX,
+	"drums": srcDR, "matrix": srcTM, "sounds": srcFX,
 }
 
 // ObserveTap has the next observation hear tap (listen.Taps), until its
@@ -123,8 +123,9 @@ func (s *sound) observedCapture() bool {
 }
 
 // tapSample is the point an observation hears, left and right, at one
-// sample of the columns v and the capture's cl and cr.
-func (s *sound) tapSample(v *[nSources]float64, cl, cr float32) (float32, float32) {
+// sample of the columns v, the Keys left and right, and the capture's cl and
+// cr.
+func (s *sound) tapSample(v *[nSources]float64, ky [2]float64, cl, cr float32) (float32, float32) {
 	switch t := s.observed.tap; t {
 	case "rack":
 		return float32(s.rack.side(v, cl, cr, 0)), float32(s.rack.side(v, cl, cr, 1))
@@ -132,6 +133,8 @@ func (s *sound) tapSample(v *[nSources]float64, cl, cr float32) (float32, float3
 		return float32(s.mod.side(v, cl, cr, 0)), float32(s.mod.side(v, cl, cr, 1))
 	case "capture":
 		return cl, cr
+	case "keys":
+		return float32(ky[0]), float32(ky[1])
 	default:
 		x := float32(v[observeTapColumns[t]])
 		return x, x

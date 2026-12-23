@@ -57,10 +57,9 @@ type rackBus struct {
 	// lead is how many of the newest samples the speakers have not played
 	// yet (sound.leadSet): what is read ends at the one heard now.
 	lead int
-	// dealing has the Keys' column be dealt, a side each, the voices SPREAD
-	// gives this bus (keyspread.go).
-	dealing bool
-	dealt   [2]float64
+	// keys is the Keys, left and right: a side each, or while SPREAD is on
+	// the voices it deals to this bus (keyspread.go).
+	keys [2]float64
 }
 
 // on reports whether anything is in the mix.
@@ -102,8 +101,8 @@ func (b *rackBus) side(v *[nSources]float64, cl, cr float32, side int) float64 {
 	for i, g := range b.gain[side] {
 		switch {
 		case g == 0:
-		case i == srcKY && b.dealing:
-			x += g * b.dealt[side]
+		case i == srcKY:
+			x += g * b.keys[side]
 		default:
 			x += g * v[i]
 		}

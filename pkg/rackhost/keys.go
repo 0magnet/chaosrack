@@ -153,6 +153,7 @@ type keyVoice struct {
 	rise           float64
 	riseLeft       int
 	share          keyShare // where SPREAD has it (keyspread.go)
+	fan            keyFan   // and where FAN has it (keystereo.go)
 
 	// tuning is its course through the Synth bay's tuning, and cents where
 	// that has it now.
@@ -427,12 +428,14 @@ type keyBank struct {
 	lfoXs []float64
 
 	spread keySpread
+	stereo keyStereo
 }
 
 // strike is voiceStrike with the note tuned to the chord held, and the chord
-// dealt again with it under SPREAD.
+// dealt again with it under SPREAD and fanned out again.
 func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
 	v := k.strikeFrom(midi, at, vel, dur, k.tuningChord(midi, at))
+	k.fanOut(max(at, v.begin))
 	if k.spread.on {
 		k.deal(max(at, v.begin))
 	}
@@ -508,14 +511,14 @@ func (k *keyBank) ringing(midi, at int) *keyVoice {
 }
 
 func newKeyBank() keyBank {
-	return keyBank{held: map[int]*keyVoice{}, room: keysynth.NewRoomSound(sampleRate),
+	return keyBank{held: map[int]*keyVoice{}, room: keysynth.NewRoomSound(sampleRate), stereo: newKeyStereo(),
 		arp: keyArp{held: map[int]bool{}, next: -1, bpm: 120}}
 }
 
-// sounding reports whether any note or its room still sounds, or a key is
-// held for the arpeggiator.
+// sounding reports whether any note, its room or its chorus still sounds, or
+// a key is held for the arpeggiator.
 func (k *keyBank) sounding() bool {
-	return len(k.voices) > 0 || len(k.arp.held) > 0 || k.room.Ringing(k.p.Room)
+	return len(k.voices) > 0 || len(k.arp.held) > 0 || k.room.Ringing(k.p.Room) || k.stereo.ringing(k.p.Room)
 }
 
 // add sounds v, in the place of the oldest note let go if there are too
@@ -600,7 +603,8 @@ func (k *keyBank) setShape(shape string) {
 }
 
 // render adds n samples of every note into out, at the level, and lets go
-// of the notes that have stopped.
+// of the notes that have stopped. What the Synth bay puts left and right is
+// beside it, in k.stereo.side.
 func (k *keyBank) render(out []float32, n int) {
 	clear(out[:n])
 	g := k.lvl * keysHeadroom
@@ -613,6 +617,7 @@ func (k *keyBank) render(out []float32, n int) {
 			clear(dealt[c])
 		}
 	}
+	fanned := k.fanRun(n)
 	live := k.voices[:0]
 	for _, v := range k.voices {
 		on := true
@@ -623,13 +628,25 @@ func (k *keyBank) render(out []float32, n int) {
 				v.lfoMove(k.p.LFO, k.lfoXs[j/cutEvery])
 			}
 			x, on = v.next()
-			out[j] += float32(g * x)
+			if fanned {
+				if j%cutEvery == 0 {
+					v.fan.next(k.clock+j, k.stereo.angle[j/cutEvery], min(cutEvery, n-j))
+				}
+				m, s := v.fan.gains()
+				out[j] += float32(g * x * m)
+				k.stereo.side[j] += float32(g * x * s)
+			} else {
+				out[j] += float32(g * x)
+			}
 			if k.spread.on {
 				v.share.next(k.clock + j)
 				for c, share := range v.share.gain {
 					dealt[c][j] += float32(g * x * share)
 				}
 			}
+		}
+		if !fanned {
+			v.fan.rest(k.clock + n)
 		}
 		if on {
 			live = append(live, v)
@@ -638,6 +655,7 @@ func (k *keyBank) render(out []float32, n int) {
 	clear(k.voices[len(live):])
 	k.voices = live
 	k.room.Add(k.p.Room, out[:n])
+	k.stereo.run(&k.p, out[:n], fanned)
 	k.clock += n
 }
 

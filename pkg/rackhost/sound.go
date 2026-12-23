@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 // The rack's sound: the four signal generators, made here as the page's
@@ -461,6 +462,7 @@ func (s *sound) render(left, right []float32) {
 	matOn := s.mat.playing() || s.mat.sounding()
 	if matOn {
 		s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
+		s.mat.synth.p.Stereo = keysynth.Stereo{} // the Keys alone
 		if low, ok := s.keys.tuningLowest(s.keys.clock); ok {
 			s.mat.chord = low
 		}
@@ -476,7 +478,6 @@ func (s *sound) render(left, right []float32) {
 		s.keys.render(s.ky, n)
 	}
 	dealing := keysOn && s.keys.spread.on
-	s.rack.dealing, s.mod.dealing = dealing, dealing
 	s.drumFlow(n)
 	drumsOn := len(s.drums.hits) > 0
 	if drumsOn {
@@ -526,13 +527,16 @@ func (s *sound) render(left, right []float32) {
 		if drumsOn {
 			v[srcDR] += float64(s.dr[j])
 		}
+		var ky [2]float64
 		if keysOn {
 			v[srcKY] = float64(s.ky[j])
-			if dealing {
-				for side := range 2 {
-					s.rack.dealt[side] = float64(s.keys.spread.dealt[side][j])
-					s.mod.dealt[side] = float64(s.keys.spread.dealt[2+side][j])
-				}
+			ky[0], ky[1] = s.keys.stereo.at(v[srcKY], j)
+		}
+		s.rack.keys, s.mod.keys = ky, ky
+		if dealing {
+			for side := range 2 {
+				s.rack.keys[side] = float64(s.keys.spread.dealt[side][j])
+				s.mod.keys[side] = float64(s.keys.spread.dealt[2+side][j])
 			}
 		}
 		if fxOn {
@@ -540,8 +544,12 @@ func (s *sound) render(left, right []float32) {
 		}
 		var l, rt float64
 		for i, x := range v {
-			l += x * s.spk[0][i]
-			rt += x * s.spk[1][i]
+			xl, xr := x, x
+			if i == srcKY {
+				xl, xr = ky[0], ky[1]
+			}
+			l += xl * s.spk[0][i]
+			rt += xr * s.spk[1][i]
 		}
 		left[j], right[j] = float32(l), float32(rt)
 		if s.speakersHeard {
@@ -552,7 +560,7 @@ func (s *sound) render(left, right []float32) {
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {
-				s.tapL[j], s.tapR[j] = s.tapSample(&v, s.capL[j], s.capR[j])
+				s.tapL[j], s.tapR[j] = s.tapSample(&v, ky, s.capL[j], s.capR[j])
 			}
 		}
 		if busOn {
