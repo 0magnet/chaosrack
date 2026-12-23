@@ -128,3 +128,40 @@ func BenchmarkSphere(b *testing.B) {
 		s.Surface()
 	}
 }
+
+// Each ribbon lies wholly over the ones before it, its flat pieces too, or
+// they would show through one another where they cross.
+func TestSphereRibbonsLieApart(t *testing.T) {
+	s := NewSphere()
+	s.Wide = 12
+	for _, keys := range [][]int{{60, 64, 67}, {57, 60, 64}, {53, 57, 60}, {55, 59, 62, 65}} {
+		sound := piano(0, 48000, 0.1, keys...)
+		for i := range 60 {
+			s.Hear(sound[i*800:(i+1)*800], 48000)
+			s.Advance(1.0 / 60)
+		}
+	}
+	if len(s.layers) < 3 {
+		t.Fatalf("%d chords are remembered", len(s.layers))
+	}
+	below := shell
+	for i := range s.layers {
+		s.verts, s.faces = nil, nil
+		s.wind(&s.layers[i], 1, liftFirst+liftWhole*float64(i)/(LayersMax+1), liftOwn, 1)
+		low, high := math.Inf(1), 0.0
+		for f := 0; f < len(s.faces); f += 3 {
+			var mid [3]float64
+			for _, k := range s.faces[f : f+3] {
+				for a := range mid {
+					mid[a] += float64(s.verts[int(k)*5+a]) / 3 / Size
+				}
+			}
+			r := math.Sqrt(mid[0]*mid[0] + mid[1]*mid[1] + mid[2]*mid[2])
+			low, high = min(low, r), max(high, r)
+		}
+		if low <= below {
+			t.Errorf("ribbon %d dips to %.5f, under the %.5f of the one before", i, low, below)
+		}
+		below = high
+	}
+}

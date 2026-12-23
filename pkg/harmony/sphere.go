@@ -54,10 +54,20 @@ const (
 	// LayersMax is the most chords a Sphere remembers.
 	LayersMax = 16
 
-	easeTime  = 0.05 // seconds the ribbon takes to follow
-	shell     = 0.95 // the planet, under the ribbons
-	liftWhole = 0.03 // from the oldest ribbon to the newest
-	memory    = 0.62 // how bright a chord is once it is only remembered
+	easeTime  = 0.05                              // seconds the ribbon takes to follow
+	shell     = 0.945                             // the planet, under the ribbons
+	liftFirst = 0.97                              // the oldest ribbon
+	liftWhole = 0.06                              // from the oldest ribbon to the newest
+	liftLive  = 0.025                             // along the newest, brightest and most often crossing itself
+	liftOwn   = 0.7 * liftWhole / (LayersMax + 1) // along any other
+	// ribbonBend is the most a piece of a ribbon bends, in radians. A piece
+	// is flat and dips under the sphere by an eighth of its square, which has
+	// to be less than the ribbons are apart, or they show through each other
+	// in specks where they cross.
+	ribbonBend = 0.05
+	// ribbonPieces is about how many pieces the longest ribbon is cut into.
+	ribbonPieces = 1500
+	memory       = 0.62 // how bright a chord is once it is only remembered
 )
 
 // An orbit's tilt, 25 degrees.
@@ -75,7 +85,7 @@ func NewSphere() *Sphere {
 func (s *Sphere) Hear(x []float32, rate int) { s.Listener.Hear(x, rate) }
 
 // Reach is how far the figure goes from its middle.
-func (s *Sphere) Reach() float64 { return Size * (1 + liftWhole) }
+func (s *Sphere) Reach() float64 { return Size * (liftFirst + liftWhole + liftLive) }
 
 // Advance moves the sphere on dt seconds.
 func (s *Sphere) Advance(dt float64) {
@@ -309,9 +319,9 @@ func (s *Sphere) Surface() *rasterview.Surface {
 	s.verts, s.faces = s.verts[:0], s.faces[:0]
 	s.globe()
 	for i := range s.layers {
-		s.wind(&s.layers[i], memory*min(s.layers[i].light, 1), 1+liftWhole*float64(i)/(LayersMax+1), 0.75)
+		s.wind(&s.layers[i], memory*min(s.layers[i].light, 1), liftFirst+liftWhole*float64(i)/(LayersMax+1), liftOwn, 0.75)
 	}
-	s.wind(&s.live, s.live.light, 1+liftWhole, 1)
+	s.wind(&s.live, s.live.light, liftFirst+liftWhole*LayersMax/(LayersMax+1), liftLive, 1)
 	return &rasterview.Surface{Verts: s.verts, Faces: s.faces, Pic: s.pic}
 }
 
@@ -333,8 +343,9 @@ func (s *Sphere) globe() {
 	}
 }
 
-// wind lays r on the sphere at radius out, wide of the ribbons' width.
-func (s *Sphere) wind(r *ribbon, light, out, wide float64) {
+// wind lays r on the sphere from radius out, rising by lift along it, wide of
+// the ribbons' width.
+func (s *Sphere) wind(r *ribbon, light, out, lift, wide float64) {
 	if light < 0.02 {
 		return
 	}
@@ -344,6 +355,7 @@ func (s *Sphere) wind(r *ribbon, light, out, wide float64) {
 		p := &r.at[min(max(i, 0), ribbonParts)]
 		return [3]float64{p[0]*cos + p[2]*sin, p[1], p[2]*cos - p[0]*sin}
 	}
+	strips := 1 + int(half/ribbonBend) // side by side, a wide ribbon's
 	first := true
 	lay := func(p, a, b [3]float64, bright, along float64) {
 		dir := [3]float64{b[0] - a[0], b[1] - a[1], b[2] - a[2]}
@@ -354,23 +366,33 @@ func (s *Sphere) wind(r *ribbon, light, out, wide float64) {
 			}
 		}
 		// Each winding a little over the one before, where they cross.
-		r0 := out + 0.9*liftWhole/(LayersMax+1)*along
+		r0 := out + lift*along
 		lit := light * (0.25 + 0.75*bright)
-		u, v := bandAt(r.lowest, lit, 0)
-		s.vertex([3]float64{p[0] + side[0], p[1] + side[1], p[2] + side[2]}, r0, u, v)
-		u, v = bandAt(r.lowest, lit, 1)
-		k := s.vertex([3]float64{p[0] - side[0], p[1] - side[1], p[2] - side[2]}, r0, u, v)
-		if !first {
-			s.faces = append(s.faces, k-3, k-2, k-1, k-2, k, k-1)
+		row := uint16(strips + 1) //nolint:gosec // a ribbon is a few strips wide
+		for c := range row {
+			f := float64(c) / float64(strips)
+			w := 1 - 2*f
+			// Its edges are as far out as its middle would be.
+			out := r0 / math.Sqrt(1+w*w*(side[0]*side[0]+side[1]*side[1]+side[2]*side[2]))
+			u, v := bandAt(r.lowest, lit, f)
+			k := s.vertex([3]float64{p[0] + w*side[0], p[1] + w*side[1], p[2] + w*side[2]}, out, u, v)
+			if !first && c > 0 {
+				s.faces = append(s.faces, k-row-1, k-row, k-1, k-row, k, k-1)
+			}
 		}
 		first = false
 	}
+	long := 0.0
+	for i := range ribbonParts {
+		long += arc(r.at[i], r.at[i+1])
+	}
+	bend := max(ribbonBend, long*float64(strips)/ribbonPieces)
 	for i := range r.at {
 		p, b := at(i), at(i+1)
 		lay(p, at(i-1), b, r.bright[i], float64(i)/ribbonParts)
 		// Round the planet and not through it, where the ribbon hurries.
-		far := math.Acos(min(max(p[0]*b[0]+p[1]*b[1]+p[2]*b[2], -1), 1))
-		parts := min(int(far/0.12), 24)
+		far := arc(p, b)
+		parts := min(int(far/bend), 60)
 		if parts < 1 || far > 3.1 {
 			continue
 		}
@@ -384,4 +406,9 @@ func (s *Sphere) wind(r *ribbon, light, out, wide float64) {
 			lay(q, p, b, r.bright[i]+(r.bright[min(i+1, ribbonParts)]-r.bright[i])*u, (float64(i)+u)/ribbonParts)
 		}
 	}
+}
+
+// arc is the angle from direction a to b.
+func arc(a, b [3]float64) float64 {
+	return math.Acos(min(max(a[0]*b[0]+a[1]*b[1]+a[2]*b[2], -1), 1))
 }
