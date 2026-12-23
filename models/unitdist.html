@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit Distances — audio, drawn live in the browser · chaosrack</title>
+<title>Unit Distances — parametric, drawn live in the browser · chaosrack</title>
 <meta name="description" content="Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are. How many can n dots in the plane have?">
 <meta name="author" content="0magnet">
 <link rel="canonical" href="https://chaosrack.magnetosphere.net/models/unitdist.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="magnetosphere">
-<meta property="og:title" content="Unit Distances — audio, drawn live in the browser · chaosrack">
+<meta property="og:title" content="Unit Distances — parametric, drawn live in the browser · chaosrack">
 <meta property="og:description" content="Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are. How many can n dots in the plane have?">
 <meta property="og:url" content="https://chaosrack.magnetosphere.net/models/unitdist.html">
 <meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/unitdist.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Unit Distances — audio, drawn live in the browser · chaosrack">
+<meta name="twitter:title" content="Unit Distances — parametric, drawn live in the browser · chaosrack">
 <meta name="twitter:description" content="Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are. How many can n dots in the plane have?">
 <meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/unitdist.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Unit Distances — audio, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/unitdist.html",
+{"@context":"https://schema.org","@type":"WebPage","name":"Unit Distances — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/unitdist.html",
 "description":"Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are. How many can n dots in the plane have?","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/unitdist.jpg",
 "isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
 </script>
@@ -65,10 +65,10 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <div class="wrap">
 <header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
 <h1>Unit Distances</h1>
-<div class="class">audio · <code>#unitdist</code></div>
+<div class="class">parametric · <code>#unitdist</code></div>
 <div class="shots">
-<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.jpg" alt="Unit Distances drawn by chaosrack" loading="lazy"></a><figcaption>Unit Distances</figcaption></figure>
-<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.gif" alt="Unit Distances, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;lw=2&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.jpg" alt="Unit Distances drawn by chaosrack" loading="lazy"></a><figcaption>Unit Distances</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#unitdist&amp;lw=2&amp;p.size=6&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAASJJgkDxkkkyAPAAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8NgCQPzYAkEI2AJBFNpJMgDwAAIA_AACAQgAAgEUAAP8vAA"><img src="../docs/img/model/unitdist.gif" alt="Unit Distances, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
 <figure><img src="../docs/img/model/unitdist-params.jpg" alt="The parameter knobs for Unit Distances" loading="lazy"><figcaption>parameters</figcaption></figure>
 </div>
 <p>Unit Distances — dots, with a line between every two that are exactly one step apart, and how many such pairs there are.
@@ -77,7 +77,7 @@ How many can n dots in the plane have? Paul Erdős asked in 1946. He believed th
 The added triangles take one triangle, put a turned copy of it at each corner, and so on: 9 dots have 18 pairs, the most that 9 can have, and 27 have 81, the most known at the end of 2024.
 The number field is a set of the new kind, at the smallest size there is after the square grid.
 In 3-D the four are cubes, closely stacked balls, an icosahedron&#39;s version of the number field, and added tetrahedra.</p>
-<p>Rings of light go out from the middle, by SWEEP. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
+<p>SIZE 8 gives a square grid of 14 by 14 dots, or a cube of 6 by 6 by 6. One beam draws every line, running on along a direction where the dots allow it, and rests on every dot. PTS, PAIR and STEP under the knobs count them. SWEEP turned up sends rings of light out from the middle. Each note of the octave has a direction, C level and each semitone 15 degrees on, and lights the lines nearest to it.
 Every distance is compared in whole numbers and whole multiples of a square root, so a pair a hair off is not joined.</p>
 <p>What is proved: in 2026 an OpenAI model showed Erdős wrong. There are sets, of endlessly many sizes n, with at least n to the power 1 &#43; δ pairs, δ being fixed and above 0. Nine mathematicians checked the proof and wrote a simpler one, which came out in May.
 What this picture does not show: those sets. The recipe takes the whole numbers of a number field that are small in all of its views at once, and lays one view on the plane. It beats the grids only as the field&#39;s degree grows without end.
