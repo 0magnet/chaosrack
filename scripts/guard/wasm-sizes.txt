@@ -1,0 +1,6 @@
+# The wasm builds a visitor downloads, and their gzipped size in bytes when
+# last looked at. wasm-size.sh fails when one has grown more than 3% past it.
+assets/gowasm/chaosrack.wasm 10780000
+assets/tinywasm/chaosrack-tiny.wasm 7510000
+assets/canvaswasm/chaosrack-canvas.wasm 9040000
+assets/metersworker/meters.wasm 1280000

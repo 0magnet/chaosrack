@@ -111,7 +111,7 @@ jobs:
       # in a release binary (docs/scenes.md "Standalone pages").
       # The canvas-only rack is an asset of its own, so the page's bundle stays
       # as small as it is (docs/canvas-only.md).
-      - run: make wasm metersworker sceneplayer canvas-wasm
+      - run: make wasm metersworker sceneplayer canvas-wasm WASM_LDFLAGS="-s -w"
       # The 0magnet/tinygo toolchain (develop, rebuilt on every push there),
       # not a release: it has the fixes this build depends on — finished
       # goroutine stacks handed back (tinygo-org/tinygo fb9b49d6; before it
@@ -199,6 +199,8 @@ jobs:
               --jq '[.assets[] | select(.name | test("^chaosrack-'"$kind"'-[0-9a-f]{12}\\.tar\\.gz$"))] | sort_by(.createdAt) | reverse | .[20:] | .[].name' |
               while read -r old; do gh release delete-asset wasm "$old" --yes; done
           done
+      # Last, so a build that has grown is still published and still told of.
+      - run: make wasm-size
 
   # The page's panel against the native rack's, control by control
   # (chaosrack uitool parity, docs/gio-port.md "The parity check"): the page

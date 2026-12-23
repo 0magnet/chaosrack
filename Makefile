@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -277,8 +277,15 @@ android-apk: ## Build the Android app into $(ANDROID_APK) (needs the Android SDK
 		--out $(ANDROID_APK) $(ANDROID_WASMDIR)/aligned.apk; \
 	rm -r $(ANDROID_WASMDIR); ls -l $(ANDROID_APK)
 
+# CI publishes the page with -s -w: 180 KB less to download gzipped, without
+# the function names that only a browser's profiler and stack traces read.
+WASM_LDFLAGS ?=
+
+wasm-size: ## Fail when a wasm build has grown past scripts/guard/wasm-sizes.txt
+	@sh scripts/guard/wasm-size.sh
+
 wasm: ## Rebuild the embedded Go wasm (assets/gowasm/chaosrack.wasm)
-	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -o assets/gowasm/chaosrack.wasm .
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -ldflags="$(WASM_LDFLAGS)" -o assets/gowasm/chaosrack.wasm .
 	@cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/gowasm/wasm_exec.js
 	@ls -l assets/gowasm/chaosrack.wasm
 	@# Recorded so a stale artifact fails a test instead of shipping quietly.
