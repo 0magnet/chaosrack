@@ -1,6 +1,7 @@
 package dynamics
 
 import (
+	"runtime"
 	"slices"
 	"testing"
 	"time"
@@ -49,6 +50,7 @@ func TestParamSetYieldLetsAnotherIn(t *testing.T) {
 	long.Use(func() {
 		close(began)
 		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); {
+			runtime.Gosched() // js has one thread, which the other has to get to wait
 			long.Yield()
 			if LorenzR != 55 {
 				t.Fatal("another set's values after a yield:", LorenzR)
