@@ -14,6 +14,9 @@ type camera struct {
 	// snug is the distance at which the figure fills the view as it is seen, 0
 	// where it is not measured (snugFit).
 	snug float32
+	// middle is the point of the model that the view turns about and shows in
+	// its center: the origin, but for a figure in its opening view.
+	middle mgl32.Vec3
 
 	// angleX, angleY and angleZ are the absolute orientation in radians —
 	// the source of truth for the model's pose. The "digital-potentiometer"

@@ -26,14 +26,14 @@ var (
 // Called on every change of model and once at boot, after a link has been
 // applied.
 func followModelColors(model string) {
-	def := ModelColorDefault(model)
+	def := ModelColorsNow(model, !opening.off)
 	if srcRing != nil {
 		srcRing.selDef = def.Src
 	}
 	if mapRing != nil {
 		mapRing.selDef = def.Map
 	}
-	c, ok := colorFollow.For(model)
+	c, ok := colorFollow.For(model, !opening.off)
 	if !ok {
 		return
 	}

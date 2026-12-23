@@ -492,7 +492,7 @@ func (r *Rack) mapNow() colormap.Map {
 // does: on every change of model, until a knob in the Colors module is turned
 // (attractor.ColorFollow). Called with r.mu held.
 func (r *Rack) followMode(model string) {
-	c, ok := r.analyzers.colors.For(model)
+	c, ok := r.analyzers.colors.For(model, r.opening.on())
 	if !ok {
 		return
 	}

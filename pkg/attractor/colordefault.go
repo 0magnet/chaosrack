@@ -59,6 +59,16 @@ func ModelColorDefault(model string) ModelColors {
 	return rackColors
 }
 
+// ModelColorsNow are the src and map model comes up on: its opening ones when
+// it is simply chosen, and the ones it had before there were any for a link
+// that says nothing of an opening.
+func ModelColorsNow(model string, opening bool) ModelColors {
+	if c := ModelOf(model).Opens.Colors; opening && c != (ModelColors{}) {
+		return c
+	}
+	return ModelColorDefault(model)
+}
+
 // ColorFollow is the rule for when a model's colors are put on the rings: on
 // every change of model, until a knob in the Colors module is turned. After
 // that the rings are the operator's, and no change of model moves them.
@@ -77,9 +87,9 @@ func (f *ColorFollow) Forget() { f.chosen = false }
 
 // For is what the rings are to show for model, or false when they are the
 // operator's.
-func (f *ColorFollow) For(model string) (ModelColors, bool) {
+func (f *ColorFollow) For(model string, opening bool) (ModelColors, bool) {
 	if f.chosen {
 		return ModelColors{}, false
 	}
-	return ModelColorDefault(model), true
+	return ModelColorsNow(model, opening), true
 }

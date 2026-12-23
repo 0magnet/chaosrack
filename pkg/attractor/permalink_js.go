@@ -170,9 +170,9 @@ func (pe *permalinkState) capturePermaDefaults() {
 func (pe *permalinkState) defaultOf(key string) string {
 	switch key {
 	case "gs":
-		return ModelColorDefault(run.selectedMode).Src
+		return ModelColorsNow(run.selectedMode, !opening.off).Src
 	case "gc":
-		return ModelColorDefault(run.selectedMode).Map
+		return ModelColorsNow(run.selectedMode, !opening.off).Map
 	case "ar":
 		// A model that comes up face-on comes up still (faceFlatModel), so
 		// turning is what its link has to say.
@@ -259,6 +259,9 @@ func (pe *permalinkState) serializeState() string {
 	}
 	if s := back.permaString(); s != "" {
 		b.WriteString("&bk=" + s)
+	}
+	if !opening.off && b.Len() > len(run.selectedMode) {
+		b.WriteString("&" + LinkOpening + "=1")
 	}
 	return b.String()
 }
@@ -721,6 +724,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 	pe.linked = h
+	opening.off = !LinkOpens(h)
 	parts := strings.Split(h[1:], "&")
 	if len(parts) < 2 {
 		return
@@ -742,6 +746,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			poseVal = val
 		case key == "drag":
 			dragVal = val
+		case key == LinkOpening:
+			// Read above.
 		case key == "q":
 			// Legacy quaternion pose (pre-euler links); ignored.
 		case key == "pl":

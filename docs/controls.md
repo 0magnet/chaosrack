@@ -41,6 +41,22 @@ X, Y and Z angles in degrees (0 to 360, wrapping), and `view-face-on` set to
 1 puts the model face-on and still. `chaosrack ctl`, the MCP tools and the
 native rack all take them.
 
+### The opening view
+
+A model that is simply chosen, with the MODEL knob or by a link that names it
+and nothing else, comes up turned to a good side, in colors that suit it, and
+fitted to the stage around its own middle (`Opens` in its descriptor,
+pkg/attractor/opening.go). Its parameters are the same as ever. The Colors
+knobs and the rotation knobs, once turned, are kept over it.
+
+A link with settings opens as it did before there was an opening view: in the
+rack's own colors and at the older framing. A link made from an opening view says
+so with `op=1`. Scenes and `chaosrack render` show models without it.
+
+A model drawn from sound writes a line low on the stage when it has heard
+nothing for a second and a half, saying what it needs. The line is not in
+recordings.
+
 ### Model persistence
 
 **PERSIST** (Layers · Colors) keeps the lines the model traced rather than the

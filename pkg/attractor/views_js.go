@@ -529,8 +529,15 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 		for _, p := range o {
 			s.Add(float32(p[0]), float32(p[1]), float32(p[2]))
 		}
+	} else if opening.fits(mode) {
+		vi.snug.wait--
+		if vi.snug.wait <= 0 || view.snug <= 0 || vi.snug.of != vi.snugOf(mode) {
+			vi.snug.wait = fitGrowEvery
+			s = opening.measure(mode, stageAspect(gpu.width, gpu.height))
+		}
 	} else if !vi.fitsCells(mode) {
 		view.snug = 0
+		view.middle = mgl32.Vec3{}
 		return
 	}
 	c := &vi.snug
@@ -538,13 +545,25 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 		c.of, c.want, view.snug = of, 0, 0
 	}
 	if s != nil && s.Span() > 0 {
-		c.want = min(max(s.Span()/(fill*fovTan), c.want*GridSpanKeep, 2), fitDistMost)
+		keep := float32(GridSpanKeep)
+		if opening.fits(mode) {
+			keep = float32(OpeningKeep(fitGrowEvery))
+		}
+		if run.paused {
+			keep = 1
+		}
+		c.want = min(max(s.Span()/(fill*fovTan), c.want*keep, 2), fitDistMost)
+	}
+	middle := mgl32.Vec3{}
+	if opening.fits(mode) {
+		middle = opening.middle()
 	}
 	if view.snug == 0 {
-		view.snug = c.want
+		view.snug, view.middle = c.want, middle
 		return
 	}
 	view.snug += (c.want - view.snug) * 0.2
+	view.middle = view.middle.Add(middle.Sub(view.middle).Mul(0.2))
 }
 
 var grid = viewGrid{

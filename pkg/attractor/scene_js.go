@@ -485,6 +485,7 @@ func (s *scenePlayer) show(out scenekit.Out) {
 		return
 	}
 	ly := out.Layers[i]
+	opening.off = true
 	if ly.Model != "" && ly.Model != run.selectedMode {
 		switchedAt := perfNowMS()
 		if p := rackSetControl("mode-select", ly.Model); p != "" {

@@ -1,0 +1,136 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import (
+	"slices"
+
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/go-gl/mathgl/mgl32"
+)
+
+// openingView is whether the page shows its model in the opening view
+// (ModelOpening), and what that is fitted to.
+type openingView struct {
+	// off is a model a link or a scene shows as it was before there was an
+	// opening view.
+	off bool
+	// stilled is that a plane figure stopped auto-rotate, which the next
+	// model that turns gets back.
+	stilled bool
+	frame   *OpeningFrame
+	of      string
+	// at are the constants frame's flow was run at, and seen the ones at the
+	// last look: a run is made when a knob has come to rest.
+	at, seen []float64
+	since    float64 // when the figure was last measured, ms
+}
+
+var opening openingView
+
+// openingPointsMost is about how many points of a figure on its own are
+// measured.
+const openingPointsMost = 1500
+
+// chosen is a model chosen: by hand, or by the scene that is playing.
+func (o *openingView) chosen() { o.off = scenePlaying.cond != nil }
+
+// pose turns the view to the side mode opens on, unless the turning is in the
+// operator's hands: auto-rotate off, or a rate knob turned.
+func (o *openingView) pose(mode string) {
+	c := &view.ctl
+	if o.off {
+		return
+	}
+	if o.stilled && !flatNow(mode) {
+		o.stilled = false
+		setAutoRotate(true)
+	}
+	p, posed := OpeningPose(mode)
+	if !posed || !c.autoRotate || c.spinX != 0 || c.spinZ != 0 {
+		return
+	}
+	view.angleX, view.angleY, view.angleZ = wrapTwoPi(float32(p[0])), wrapTwoPi(float32(p[1])), wrapTwoPi(float32(p[2]))
+	view.ball.orient = mgl32.Ident4()
+	view.rebuildModelMatrix()
+	view.updateModelMatrix()
+	rotKnobs.update()
+}
+
+// fits reports whether mode is a figure on its own that its opening view is
+// fitted to.
+func (o *openingView) fits(mode string) bool {
+	return !o.off && grid.n() == 1 && !latticeDraws(mode) && soundReach(mode) == 0 && !isTexturePlane(mode) && OpeningFits(mode)
+}
+
+// framed makes the frame of mode at its constants now, if it is not the one
+// there is.
+func (o *openingView) framed(mode string) {
+	now := panelKnobValues(mode)
+	rested := slices.Equal(now, o.seen)
+	o.seen = now
+	if o.of == mode && (slices.Equal(now, o.at) || !rested) {
+		return
+	}
+	o.of, o.at = mode, now
+	if mode == "bifurcation" {
+		o.frame = newOpeningBox(BifurcationBox)
+		return
+	}
+	o.frame = NewOpeningFrame(flowRun(mode))
+}
+
+// flowRun is a run of flow mode at its constants now, nil for another model.
+func flowRun(mode string) [][3]float64 {
+	if !dynamics.HasFlow(mode) {
+		return nil
+	}
+	o := dynamics.DefaultTrajectory()
+	o.Free = true
+	if sys, ok := dynamics.FlowFor4(mode); ok && sys.Settle > 0 {
+		o.Transient, o.Duration = sys.Settle, sys.Settle/2
+	}
+	return dynamics.Trajectory(mode, o)
+}
+
+// measure takes in the figure last drawn and returns it about its middle, seen
+// as it is posed in a view of this aspect.
+func (o *openingView) measure(mode string, aspect float32) *GridSpan {
+	v, stride := gpu.verts, max(gpu.stride, 3)
+	if len(v) < stride {
+		return nil
+	}
+	o.framed(mode)
+	step := max(len(v)/stride/openingPointsMost, 1) * stride
+	// The page draws a figure about its own center (centerOffset).
+	c := sim.centerOffset
+	off := [3]float64{float64(c[0]), float64(c[1]), float64(c[2])}
+	pts := slices.Clone(o.frame.Reached)
+	for i := 0; i+2 < len(v); i += step {
+		if p := [3]float64{float64(v[i]) + off[0], float64(v[i+1]) + off[1], float64(v[i+2]) + off[2]}; o.frame.Takes(p) {
+			pts = append(pts, p)
+		}
+	}
+	now := perfNowMS()
+	frames := FramesElapsed(now - o.since)
+	if run.paused {
+		frames = 0
+	}
+	o.frame.Follow(pts, frames)
+	o.since = now
+	mid := o.frame.Middle()
+	s := viewSpan(aspect, GridFill)
+	for _, p := range pts {
+		s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))
+	}
+	return s
+}
+
+// middle is the point of the figure as it is drawn that the view turns about.
+func (o *openingView) middle() mgl32.Vec3 {
+	if o.frame == nil {
+		return mgl32.Vec3{}
+	}
+	m, c := o.frame.Middle(), sim.centerOffset
+	return mgl32.Vec3{float32(m[0]) - c[0], float32(m[1]) - c[1], float32(m[2]) - c[2]}
+}

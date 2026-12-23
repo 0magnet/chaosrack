@@ -100,6 +100,7 @@ func viewSquare() bool {
 // the rate knobs may turn it after (docs/controls.md).
 func faceFlatModel(mode string) {
 	if flatNow(mode) {
+		opening.stilled = opening.stilled || view.ctl.autoRotate
 		normalizeOrientation()
 	}
 }
@@ -109,5 +110,5 @@ func opensStill(mode string) bool { return isTexturePlane(mode) || flatNow(mode)
 
 // flatNow reports whether mode draws a plane figure as its knobs stand.
 func flatNow(mode string) bool {
-	return isFlatScope(mode) || (mode == "poincare" && sect.View() != sectViewPlane)
+	return isFlatScope(mode) || !opening.off && OpeningStill(mode) || (mode == "poincare" && sect.View() != sectViewPlane)
 }

@@ -28,15 +28,15 @@ func TestModelsComeUpOnTheirOwnColors(t *testing.T) {
 // model, until Reset All gives them back.
 func TestATurnedKnobKeepsTheRings(t *testing.T) {
 	var f ColorFollow
-	if c, ok := f.For("takens"); !ok || c != ModelColorDefault("takens") {
+	if c, ok := f.For("takens", false); !ok || c != ModelColorDefault("takens") {
 		t.Fatalf("untouched rings did not follow the model: %+v %v", c, ok)
 	}
 	f.Choose()
-	if _, ok := f.For("lorenz"); ok {
+	if _, ok := f.For("lorenz", false); ok {
 		t.Fatal("a change of model moved rings the operator had turned")
 	}
 	f.Forget()
-	if _, ok := f.For("lorenz"); !ok {
+	if _, ok := f.For("lorenz", false); !ok {
 		t.Fatal("Reset All did not give the rings back")
 	}
 }

@@ -299,7 +299,8 @@ func TestALinkSaysAFlatModelTurns(t *testing.T) {
 		pe.capturePermaDefaults()
 		run.selectedMode = c.mode
 		setAutoRotate(c.turning)
-		if got := pe.serializeState(); got != c.want {
+		// Whether it is in its opening view is another field.
+		if got := strings.TrimSuffix(pe.serializeState(), "&"+LinkOpening+"=1"); got != c.want {
 			t.Errorf("%s turning %v is written %s", c.mode, c.turning, got)
 		}
 		// At boot the model is squared up after the link is applied.

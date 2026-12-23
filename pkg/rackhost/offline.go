@@ -64,6 +64,7 @@ func NewOffline(fps int) (*Offline, error) {
 	r.scene.mu.Unlock()
 	r.mu.Lock()
 	r.fed = true
+	r.opening = opening{never: true, off: true} // a render is of what it is told
 	err = r.set("tbc-sw", "1")
 	r.mu.Unlock()
 	return o, err

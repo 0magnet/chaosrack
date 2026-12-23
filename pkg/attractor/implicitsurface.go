@@ -10,7 +10,7 @@ import (
 // draw their Lines.
 
 var modelGyroid = Model{
-	Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Solid: true,
+	Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Opens: opens(10, 300, 0, 2, 8), Solid: true,
 	// Its sheets stand one behind another seen along an axis.
 	Picture:  ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "gyroid-morph", From: 0, To: 1},
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Periodic(periodicShape(k, draft)) },
@@ -29,7 +29,7 @@ var modelGyroid = Model{
 }
 
 var modelAlgebraic = Model{
-	Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Solid: true,
+	Key: "algebraic", Label: "Algebraic Surface", Class: ClassGeometry, Opens: opens(-10, 30, 0, 2, 8), Solid: true,
 	Picture:  ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "algebraic-level", From: 0, To: 0.5},
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Algebraic(algebraicShape(k, draft)) },
 	Equation: func(k []float64) [4][2]string { return implicit.AlgebraicEquationLines(algebraicShape(k, false)) },

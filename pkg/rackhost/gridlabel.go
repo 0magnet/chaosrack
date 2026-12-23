@@ -154,17 +154,29 @@ func (r *Rack) gridPagerNow(w, h int) (gridMark, bool) {
 	return k, ok
 }
 
-// gridPagerDraw writes the next-page button on the scene shown, m. It is
-// never in a take.
-func (r *Rack) gridPagerDraw(m *rackpic.Image) {
+// sceneNotesDraw writes sceneNotes on the scene shown, m.
+func (r *Rack) sceneNotesDraw(m *rackpic.Image) {
 	if m == nil {
 		return
 	}
-	if k, ok := r.gridPagerNow(m.W, m.H); ok {
-		gridLabelMu.Lock()
-		defer gridLabelMu.Unlock()
+	marks := r.sceneNotes(m.W, m.H)
+	gridLabelMu.Lock()
+	defer gridLabelMu.Unlock()
+	for _, k := range marks {
 		gridLabelPaint(m, k.face(), k.text, k.x, k.y, k.right, k.ink)
 	}
+}
+
+// sceneNotes are what is written on a w by h scene for its viewer and is in no
+// take: the next-page button, and what a sound model needs.
+func (r *Rack) sceneNotes(w, h int) (marks []gridMark) {
+	if k, ok := r.gridPagerNow(w, h); ok {
+		marks = append(marks, k)
+	}
+	if k, ok := r.quietMark(w, h); ok {
+		marks = append(marks, k)
+	}
+	return marks
 }
 
 // gridMarkCells are the labels and the next-page button as pictures on a w by
@@ -172,8 +184,8 @@ func (r *Rack) gridPagerDraw(m *rackpic.Image) {
 // being made of the frame, which then shows only what the recording may.
 func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
 	marks := r.gridLabelMarks(w, h, take)
-	if k, ok := r.gridPagerNow(w, h); ok && !take {
-		marks = append(marks, k)
+	if !take {
+		marks = append(marks, r.sceneNotes(w, h)...)
 	}
 	if slices.Equal(marks, r.grid.marks) {
 		return r.grid.markCells // the same pictures, which the GPU holds already

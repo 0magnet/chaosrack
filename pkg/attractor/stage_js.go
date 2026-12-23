@@ -127,6 +127,7 @@ func wireStage() {
 		return nil
 	})
 	js.Global().Call("setInterval", dom.FuncOf(func(js.Value, []js.Value) any {
+		quietNoteStep(30)
 		measureStage()
 		return nil
 	}), 500)

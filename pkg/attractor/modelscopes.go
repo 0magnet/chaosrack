@@ -11,7 +11,7 @@ import "github.com/0magnet/pisano/pkg/pisano"
 // It is a curve traced in time all the same, which is what gets it the
 // trail, the persist painting and Model Out SCAN.
 var modelTurtle = Model{
-	Key: "turtle", Label: "Turtle Path", Class: ClassParametric, Traced: true, Clocked: true, Native: NativeMoving,
+	Key: "turtle", Label: "Turtle Path", Class: ClassParametric, Opens: opens(0, 0, 0, 3, 8), Traced: true, Clocked: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// A turtle path has no continuous parameters; these are the arithmetic
 		// itself, and they are pisano's flags — mod, seq, mul, cap, reps, tint,
@@ -32,7 +32,7 @@ var modelTurtle = Model{
 }
 
 var modelLissajous = Model{
-	Key: "lissajou", Label: "Lissajous", Class: ClassParametric, Traced: true, Clocked: true,
+	Key: "lissajou", Label: "Lissajous", Class: ClassParametric, Opens: opens(-15, 30, 0, 3, 4), Traced: true, Clocked: true,
 	Figure: figureLissajous,
 	Knobs: []ModelKnob{
 		modelKnob("lissajou-a", "a", 3, 1, 20, 1),
@@ -42,7 +42,7 @@ var modelLissajous = Model{
 }
 
 var modelGraphicArtist = Model{
-	Key: "graphicartist", Label: "Graphic Artist", Class: ClassParametric, Traced: true, Clocked: true, Native: NativeMoving,
+	Key: "graphicartist", Label: "Graphic Artist", Class: ClassParametric, Opens: opens(-15, 30, 0, 3, 8), Traced: true, Clocked: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// LEVEL A/B/D + HARMONIC B/C/D (integer) + WAVEFORM A/B/C/D,
 		// triangle or square (the article's S1–S4, positions of the bank).
@@ -71,7 +71,7 @@ var modelGraphicArtist = Model{
 }
 
 var modelPong = Model{
-	Key: "pong", Label: "Scope Pong", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true,
+	Key: "pong", Label: "Scope Pong", Class: ClassParametric, Opens: opens(0, 0, 0, 0, 4), Traced: true, Clocked: true, FaceOn: true,
 	Knobs: []ModelKnob{
 		// Game feel — ball speed, paddle size, machine skill — and the two
 		// paddle pots, which Pong's motors turn: a link does not carry them.
@@ -84,17 +84,17 @@ var modelPong = Model{
 }
 
 var modelScopeText = Model{
-	Key: "scopetext", Label: "Fourier Text", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true, Native: NativeMoving,
+	Key: "scopetext", Label: "Fourier Text", Class: ClassParametric, Opens: opens(0, 0, 0, 0, 4), Traced: true, Clocked: true, FaceOn: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// How many harmonics of the beam tour survive.
 		modelKnob("stext-harm", "harm", 24, 1, 64, 1),
 	},
 }
 
-var modelScopeClock = Model{Key: "scopeclock", Label: "Scope Clock", Class: ClassParametric, Traced: true, FaceOn: true, Native: NativeMoving}
+var modelScopeClock = Model{Key: "scopeclock", Label: "Scope Clock", Class: ClassParametric, Opens: opens(0, 0, 0, 1, 4), Traced: true, FaceOn: true, Native: NativeMoving}
 
 var modelBounceBall = Model{
-	Key: "bounceball", Label: "Bouncing Ball", Class: ClassParametric, Traced: true, Clocked: true, FaceOn: true,
+	Key: "bounceball", Label: "Bouncing Ball", Class: ClassParametric, Opens: opens(0, 0, 0, 0, 8), Traced: true, Clocked: true, FaceOn: true,
 	Knobs: []ModelKnob{
 		// The analog-computer demo's panel pots, and the drop height its Drop
 		// switch releases from.

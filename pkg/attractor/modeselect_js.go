@@ -184,6 +184,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 	// before the batch began, and paid a full pass on every change to the
 	// spectrogram.
 	modelSwitchClear()
+	opening.chosen()
 	owed.modelChange = true
 	owed.withDeferredLayout(run.selectedMode, func() {
 		// Which row is the instrument, before anything rebuilds: the readouts
@@ -253,6 +254,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		// After that: leaving the spectrogram puts its auto-rotate back, and
 		// a plane figure must not keep it (faceFlatModel).
 		faceFlatModel(run.selectedMode)
+		opening.pose(run.selectedMode)
 		view.autoFitCamera()
 	}
 	// After that fit, which was made to one frame: the next frame of an

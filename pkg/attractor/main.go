@@ -552,6 +552,7 @@ func resetAll() {
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
+	opening.off = false
 
 	// Reset camera
 	view.defaultDist = view.initDist
@@ -701,6 +702,7 @@ func resetAll() {
 		randomizeOrientation()
 		view.ctl.autoRotate = false
 		setAutoRotate(true)
+		opening.pose(run.selectedMode)
 	}
 
 	// Reset view
@@ -793,6 +795,7 @@ func applyHostPageTweaks() {
 			faceFlatModel(run.selectedMode)
 		} else {
 			randomizeOrientation()
+			opening.pose(run.selectedMode)
 		}
 		// randomizeOrientation zeroed the rate sliders — put back any spin
 		// rates the permalink explicitly pinned (&rx/&ry/&rz).

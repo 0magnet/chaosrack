@@ -11,7 +11,7 @@ import (
 // and terminals of the Solids group, and the shapes of the Geometry group.
 // The Gyroid's and the Algebraic Surface's are in implicitsurface.go.
 
-var modelSTLFile = Model{Key: "stlfile", Label: "STL File", Class: ClassGeometry, Solid: true}
+var modelSTLFile = Model{Key: "stlfile", Label: "STL File", Class: ClassGeometry, Opens: opens(-20, 30, 0, 1, 3), Solid: true}
 
 // A terminal is not audio and not a dynamical system; it is a live picture
 // on a plane, which is what ClassGeometry already covers for the modes that
@@ -41,7 +41,7 @@ var modelLattice = Model{
 }
 
 var modelPolyhedron = Model{
-	Key: "polyhedron", Label: "Polyhedron", Class: ClassGeometry, Skin: true, Solid: true,
+	Key: "polyhedron", Label: "Polyhedron", Class: ClassGeometry, Opens: opens(-10, 70, 0, 1, 3), Skin: true, Solid: true,
 	Figure: figurePolyhedron,
 	Knobs: []ModelKnob{
 		// {p,q} on two knobs, then what is done to the solid. See conway_js.go.
@@ -56,7 +56,7 @@ var modelPolyhedron = Model{
 }
 
 var modelChestahedron = Model{
-	Key: "chestahedron", Label: "Chestahedron", Class: ClassGeometry, Skin: true, Solid: true,
+	Key: "chestahedron", Label: "Chestahedron", Class: ClassGeometry, Opens: opens(-10, 100, 0, 1, 3), Skin: true, Solid: true,
 	Lines:    linesChestahedron,
 	Equation: func(k []float64) [4][2]string { return chester.Info(knobInt(k[0]), k[1], k[2]) },
 	Knobs: []ModelKnob{
@@ -70,7 +70,7 @@ var modelChestahedron = Model{
 }
 
 var modelSacred = Model{
-	Key: "sacred", Label: "Sacred Geometry", Class: ClassGeometry, Solid: true,
+	Key: "sacred", Label: "Sacred Geometry", Class: ClassGeometry, Opens: ModelOpening{Still: true, Colors: modelColors(0, 8)}, Solid: true,
 	Lines: linesSacred,
 	Equation: func(k []float64) [4][2]string {
 		return sacred.EquationLines(knobInt(k[0]), k[1], k[2], sacredDim(knobInt(k[3])))
@@ -87,7 +87,7 @@ var modelSacred = Model{
 }
 
 var modelNestedCube = Model{
-	Key: "nestedcube", Label: "Nested Cube", Class: ClassGeometry, Skin: true, Solid: true,
+	Key: "nestedcube", Label: "Nested Cube", Class: ClassGeometry, Opens: opens(-10, 30, 0, 1, 3), Skin: true, Solid: true,
 	Figure: figureNestedCube,
 	Knobs: []ModelKnob{
 		modelKnob("nestedcube-dim", "dim", 3, 2, 3, 1),
@@ -95,7 +95,7 @@ var modelNestedCube = Model{
 }
 
 var modelGlobe = Model{
-	Key: "globe", Label: "Globe", Class: ClassGeometry, Skin: true, Solid: true,
+	Key: "globe", Label: "Globe", Class: ClassGeometry, Opens: opens(-10, 10, 30, 2, 2), Skin: true, Solid: true,
 	Figure: figureGlobe,
 	Knobs: []ModelKnob{
 		modelKnob("globe-lat", "lat", 18, 0, 90, 1),
@@ -108,7 +108,7 @@ var modelGlobe = Model{
 }
 
 var modelTorus = Model{
-	Key: "torus", Label: "Torus", Class: ClassGeometry, Skin: true, Solid: true,
+	Key: "torus", Label: "Torus", Class: ClassGeometry, Opens: opens(-10, 160, 0, 1, 4), Skin: true, Solid: true,
 	Figure: figureTorus,
 	Knobs: []ModelKnob{
 		modelKnob("torus-R", "R", 1.5, 0.1, 5, 0.1),
@@ -120,4 +120,4 @@ var modelTorus = Model{
 	},
 }
 
-var modelMagnetosphere = Model{Key: "magnetosphere", Label: "Magnetosphere", Class: ClassGeometry, Solid: true}
+var modelMagnetosphere = Model{Key: "magnetosphere", Label: "Magnetosphere", Class: ClassGeometry, Opens: opens(-40, 20, 45, 1, 8), Solid: true}

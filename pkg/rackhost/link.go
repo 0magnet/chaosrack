@@ -56,12 +56,18 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
-		if err := r.ModelSelect(model); err != nil {
+		r.openingLink(attractor.LinkOpens(link))
+		err := r.ModelSelect(model)
+		r.mu.Lock()
+		r.opening.linked = false
+		r.mu.Unlock()
+		if err != nil {
 			return nil, nil, nil, fmt.Errorf("the model: %w", err)
 		}
 		applied = append(applied, "model="+model)
 		r.mu.Lock()
 		r.followMode(r.model())
+		r.openingPose(r.model())
 		r.flatTurning = ""
 		r.mu.Unlock()
 	}
@@ -86,6 +92,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		}
 		delete(defaults, id)
 		switch {
+		case k == attractor.LinkOpening: // read above
 		case k == "rot":
 			if deg, ok := linkPose(v); ok {
 				r.PoseSet(deg)

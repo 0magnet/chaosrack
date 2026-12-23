@@ -586,17 +586,18 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 
 // snugScale is the View.Scale at which what the scene draws fills its view as
 // it is seen (attractor.GridSpan): the largest of a grid's figures its cell, or
-// a figure with an outline its view. It is own, the scale the model's reach
-// gives it, for any other. o frames the whole frame, zoom is the View module's,
-// reach the model's, and turning says which axes the model turns about. Called
-// with s.mu held and not r.mu.
-func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64) float64 {
+// a figure with an outline its view, or, in its opening view, a figure on its
+// own and what it has reached. It is own, the scale the model's reach gives it,
+// for any other. o frames the whole frame, zoom is the View module's, reach the
+// model's, and turning says which axes the model turns about. Called with s.mu
+// held and not r.mu.
+func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64, opening bool, reached [][3]float64) float64 {
 	own := o.View.Scale
 	gv := &r.grid
 	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return differs(key, p.over) })
 	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
-	fits := g.n > 1 && !g.overlay && fig.Surface == nil && attractor.GridFits(key)
-	if inLat || !outlined && !fits {
+	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
+	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
 		gv.spanOf = ""
 		return own
 	}
@@ -626,11 +627,18 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 			s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))
 		}
 	}
-	fill := attractor.GridFill
-	if outlined {
+	fill, keep := attractor.GridFill, attractor.GridSpanKeep
+	switch {
+	case outlined:
 		fill = attractor.OutlineFill
 		add(fig.Outline)
-	} else {
+	case g.n <= 1:
+		if reached == nil {
+			reached = append(slices.Clone(fit), fig.Points...)
+		}
+		add(reached)
+		keep = attractor.OpeningKeep(1)
+	default:
 		add(r.cellsPoints(key, plans, fit, fig.Points))
 	}
 	if s.Span() <= 0 || far <= 0 {
@@ -647,7 +655,10 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 	if gv.spanOf != as {
 		gv.spanOf, gv.span = as, 0
 	}
-	gv.span = max(float64(s.Span()), gv.span*attractor.GridSpanKeep)
+	if r.value("pause-sw") == "1" {
+		keep = 1
+	}
+	gv.span = max(float64(s.Span()), gv.span*keep)
 	// The renderer makes far reach Scale of the view's lesser half.
 	snug := fill * far / (gv.span * min(aspect, 1))
 	if zoom <= 0 {

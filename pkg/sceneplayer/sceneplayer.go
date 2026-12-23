@@ -217,6 +217,7 @@ func (p *Player) rack(i int) (*layerRack, error) {
 			return nil, err
 		}
 		rr.SetSpeaker(speaker{})
+		rr.OpeningNever()
 		// The pose a render starts from (rackhost.NewOffline), so a scene
 		// that sets none is drawn alike.
 		rr.PoseSet([3]float64{0.35 * 180 / math.Pi, 0, 0})

@@ -12,7 +12,7 @@ import (
 // the camera sees: the XY scope and the Embeddings, Audio and Video groups.
 
 var modelXY = Model{
-	Key: "xy", Label: "XY Scope", Class: ClassAudio, Sound: true, Native: NativeMoving,
+	Key: "xy", Label: "XY Scope", Needs: needsNotes, Class: ClassAudio, Sound: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("xy-basis", "axes", 0, xyBasisNames, xyBasisRing),
 		modelKnob("xy-gain", "gain", 1, 0.1, 8, 0.1),
@@ -31,7 +31,7 @@ var colorsCentroid = modelColors(gradientSourceAudio, colormap.First+3)
 // beam-dwell, Model Out SCAN), so it's Parametric, not Audio — the audio
 // stream is just its parameter source.
 var modelTakens = Model{
-	Key: "takens", Label: "Takens Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
+	Key: "takens", Label: "Takens Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("takens-chan", "src", 0, tapChanNames, tapChanRing),
 		knobTakensTau,
@@ -52,7 +52,7 @@ var modelTakens = Model{
 // to come from the audio. What differs is where the axes come from — two
 // recorded channels rather than one channel's own past.
 var modelStereo = Model{
-	Key: "stereo", Label: "Stereo Embedding", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
+	Key: "stereo", Label: "Stereo Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
 	Colors: modelColors(gradientSourceCorr, colormap.Diverging),
 	Knobs: []ModelKnob{
 		modelDial("stereo-axes", "axes", 0, stereoAxisNames, stereoAxisRing),
@@ -82,7 +82,7 @@ var modelStereo = Model{
 // rather than in the cube that bounding each coordinate separately
 // produces. Parametric for the same reason the other two are.
 var modelPolar = Model{
-	Key: "polar", Label: "Polar Embedding", Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
+	Key: "polar", Label: "Polar Embedding", Needs: needsNotes, Class: ClassParametric, Sound: true, Window: true, Colors: colorsCentroid, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelDial("polar-chan", "src", 0, tapChanNames, tapChanRing),
 		modelDial("polar-map", "map", 0, polarMapNames, polarMapRing),
@@ -148,7 +148,7 @@ var modelHarmony = Model{
 // songsphere is the Polar embedding's direction wound on a planet that keeps the
 // chords before (pkg/harmony). The same keep going between frames.
 var modelSongSphere = Model{
-	Key: "songsphere", Label: "Song Sphere", Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
+	Key: "songsphere", Label: "Song Sphere", Needs: needsNotes, Class: ClassAudio, FaceOn: true, Sound: true, Window: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		{ID: "songsphere-lag", Label: "lag", Def: 90, Min: 10, Max: 170, Step: 5, Unswept: true},
 		{ID: "songsphere-wide", Label: "wide", Def: 3.5, Min: 1, Max: 12, Step: 0.5, Unswept: true},
@@ -164,7 +164,7 @@ var modelSongSphere = Model{
 var colorsHeat = ModelColors{Src: rackColors.Src, Map: modelColors(0, colormap.First).Map}
 
 var modelSpectrogram = Model{
-	Key: "spectrogram", Label: "Spectrogram", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
+	Key: "spectrogram", Label: "Spectrogram", Needs: needsNotes, Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// WFN, not "win". The three delay embeddings label a window LENGTH in
 		// milliseconds "win", and this is a window FUNCTION — and the two can be on
@@ -196,7 +196,7 @@ var modelSpectrogram = Model{
 }
 
 var modelFVF = Model{
-	Key: "fvf", Label: "FVF Wobbulator", Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
+	Key: "fvf", Label: "FVF Wobbulator", Needs: needsNotes, Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		modelKnob("fvf-gain", "gain", 1, 0.01, 20, 0.01),
 		modelKnob("fvf-offset", "offset", 0, 0, 4000, 10),
@@ -211,7 +211,7 @@ var modelFVF = Model{
 // recurrence is Audio for the same reason the spectrogram is: it is a
 // texture drawn on a plane, with no trail to persist, gradient or scan.
 var modelRecurrence = Model{
-	Key: "recurrence", Label: "Recurrence Plot", Class: ClassAudio, Sound: true, Plane: true, Native: NativeAnalyzer,
+	Key: "recurrence", Label: "Recurrence Plot", Needs: needsNotes, Class: ClassAudio, Sound: true, Plane: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// What the plot is a plot OF — the raw audio, the delay embedding of
 		// that same audio, or the running attractor's own trajectory. A setting
@@ -230,7 +230,7 @@ var modelRecurrence = Model{
 // on the screen rather than a trajectory, with no trail to persist, gradient
 // or scan. It draws with its own program, as the xy scope does.
 var modelRTA = Model{
-	Key: "rta", Label: "RTA — Octave Bands", Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
+	Key: "rta", Label: "RTA — Octave Bands", Needs: needsNotes, Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		modelDial("rta-frac", "band", 1, acoustics.RTAFractionNames, acoustics.RTAFractionRing),
 		modelDial("rta-chan", "src", 0, tapChanNames, tapChanRing),
@@ -244,7 +244,7 @@ var modelRTA = Model{
 // The transfer function is the same kind of thing: curves drawn on the
 // screen with their own program, not a trajectory through the trail pipeline.
 var modelTransfer = Model{
-	Key: "xfer", Label: "Transfer Function", Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
+	Key: "xfer", Label: "Transfer Function", Needs: "Play a sound: this compares its left and right channels", Class: ClassAudio, Sound: true, Native: NativeAnalyzer,
 	Knobs: []ModelKnob{
 		// Which channel is the reference — what went out — and which is what
 		// came back. A swap rather than a rewire, because half the time the
@@ -264,7 +264,7 @@ var modelTransfer = Model{
 // camera, the drag-to-rotate and the gradient. It is the one analyzer here
 // that could not be a flat panel.
 var modelWaterfall = Model{
-	Key: "waterfall", Label: "Waterfall — Spectral Decay", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
+	Key: "waterfall", Label: "Waterfall — Spectral Decay", Needs: "Play a sound with SRC on live, or run a sweep, to see it decay", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		// Which surface: the cumulative spectral decay of a measured impulse, which
 		// holds still between sweeps, or a live stack of spectra of whatever is
@@ -309,7 +309,7 @@ var modelShader = Model{Key: "shader", Label: "Shader", Class: ClassAudio, Sound
 // Rutt/Etra Scan Processor (ruttetra.go). Lines remade each frame from
 // the picture, drawn as a wireframe is, so Geometry.
 var modelRuttEtra = Model{
-	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry, Native: NativeMoving,
+	Key: "ruttetra", Label: "Rutt-Etra", Class: ClassGeometry, Opens: ModelOpening{Still: true, Colors: modelColors(1, 8)}, Native: NativeMoving,
 	Knobs: []ModelKnob{
 		modelKnob(RuttLines, "line", ruttLinesDef, videoin.RuttEtraLinesMin, videoin.RuttEtraLinesMax, 1),
 		modelKnob(RuttDisplace, "disp", ruttDispDef, 0, 2, 0.05),
@@ -381,3 +381,6 @@ var (
 // past the point where a phase display is a filled blob whatever the source is
 // doing — the Stereo Embedding's WIN tops out here for both of the same reasons.
 const xyWinMax = 250
+
+// needsNotes is what most of the sound models need.
+const needsNotes = "Play the Keys or some music to see it here"

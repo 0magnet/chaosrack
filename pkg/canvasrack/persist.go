@@ -64,8 +64,11 @@ func (r *Rack) settingsLoad() {
 	if v, ok := m[synthPreset]; ok {
 		_ = r.rack.Set(synthPreset, v) //nolint:errcheck // a preset deleted since leaves the knobs to say
 	}
+	// Only what differs: the Colors knobs, once set, are the operator's and
+	// the next model no longer brings its own.
+	now := r.settingsNow()
 	for id, v := range m {
-		if id != model && id != synthPreset {
+		if id != model && id != synthPreset && now[id] != v {
 			_ = r.rack.Set(id, v) //nolint:errcheck // as above, for a control
 		}
 	}

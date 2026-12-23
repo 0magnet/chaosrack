@@ -23,6 +23,9 @@ func (c *camera) rebuildModelMatrix() {
 	euler = euler.Mul4(mgl32.HomogRotate3DY(c.angleY))
 	euler = euler.Mul4(mgl32.HomogRotate3DZ(c.angleZ))
 	c.modelMat = c.ball.orient.Mul4(euler)
+	if m := c.middle; m != (mgl32.Vec3{}) {
+		c.modelMat = c.modelMat.Mul4(mgl32.Translate3D(-m[0], -m[1], -m[2]))
+	}
 }
 
 // dragQuatString serializes the trackball-drag orientation as "x,y,z,w" for
@@ -470,6 +473,9 @@ func generateForMode(mode string) {
 		drawScopeGraticule(view.fitExtent)
 	}
 	if mode == "recurrence" {
+		if quietNote.shown != "" {
+			return // silence recurs everywhere: one white square
+		}
 		if fn := modeGenerate[mode]; fn != nil {
 			fn()
 		}

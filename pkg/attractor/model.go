@@ -53,7 +53,13 @@ type Model struct {
 	Equation func(k []float64) [4][2]string
 	Extent   func(k []float64) float64
 
-	// Colors are the colors it comes up on, the rack's own when unset.
+	// Opens is how it looks when it is simply chosen.
+	Opens ModelOpening
+	// Needs is what its opening view says to do while there is no sound for it
+	// to draw.
+	Needs string
+	// Colors are the colors a link without any shows it in, the rack's own when
+	// unset. Opens has the ones it is chosen in.
 	Colors ModelColors
 	// Equations are a flow's, in the form the Custom model parses.
 	Equations builtinEq

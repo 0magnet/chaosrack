@@ -68,7 +68,7 @@ func (r *Rack) bifFigure(running bool) (attractor.Figure, [][3]float64) {
 	b.sweep.Points(math.MaxInt32, func(_ int, x, y, _ float32) {
 		f.Points = append(f.Points, [3]float64{float64(x), float64(y), 0})
 	})
-	return f, [][3]float64{{-20, -12, 0}, {20, 12, 0}}
+	return f, attractor.BifurcationBox
 }
 
 // sweepOptions makes SWEEP's positions the flow's parameters, as the page

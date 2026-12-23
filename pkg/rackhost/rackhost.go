@@ -85,6 +85,8 @@ type Rack struct {
 	// one is chosen.
 	flatTurning string
 	selector    string
+	// opening is whether and how it shows models in their opening view.
+	opening opening
 
 	scene scene
 	// caption is narration over the scene (caption.go).
@@ -537,7 +539,9 @@ func (r *Rack) set(id, value string) error {
 	}
 	if id == r.selector || isFamily(id) || id == "lattice-src" {
 		m := r.model()
+		r.opening.chosen()
 		r.followMode(m)
+		r.openingPose(m)
 		r.gridTargets(m)
 		// Takens measures τ once on entry, as the page re-arms it on every
 		// mode change: the signal may have changed while it was away.
@@ -1028,6 +1032,8 @@ type scene struct {
 	cloud cloudState
 	// grown is the fit of the figure as it runs on (grid.go).
 	grown grownFit
+	// opened is a flow's in its opening view.
+	opened openedFlow
 	// persist is model persistence (modelpersist.go).
 	persist modelPersist
 }
@@ -1125,7 +1131,7 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 			r.gridLabelsDraw(m, false) // on the scene, though not in the take
 		}
 	}
-	r.gridPagerDraw(m)
+	r.sceneNotesDraw(m)
 	return m, err
 }
 
@@ -1155,6 +1161,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
 	densConsts := r.constantsAt(key, "")
+	inOpening := r.opening.on()
 	inLat := (r.value("lat-on") == "1" || r.value(r.selector) == "lattice") && key != "lattice"
 	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
 	refigure := r.refigure.Swap(false)
@@ -1297,6 +1304,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = 0, 0, 0
 	}
 	holdTexts := &s.trail.holdTexts
+	var reached [][3]float64 // what an opening view is fitted to
 	if !game && !audio {
 		// POINTS S and D (cloud.go): the swarm on a flow, the density view
 		// on a map, each in the running trail's place where it applies.
@@ -1310,10 +1318,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			// The page's depth cue is the swarm's alone (swarm_js.go setDepthCue).
 			o.View.BackDim = 0.5
 		case mapped:
-			fig, o.Fit = mfig, s.grown.follow(densConsts, mfig.Points, mfit)
+			fig, reached = mfig, append(slices.Clone(mfit), mfig.Points...)
+			o.Fit = s.grown.follow(densConsts, mfig.Points, mfit)
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-			o.Fit = s.grown.follow(densConsts, fig.Points, o.Fit)
+			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, heldFrames(dt, paused), inOpening)
 		}
 	}
 	if inLat {
@@ -1335,7 +1344,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
-	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed))
+	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
 	draw1 := heard.draw
@@ -1801,7 +1810,7 @@ func reachOf(pts [][3]float64) float64 {
 // is posed as a choosing (docs/controls.md).
 func (r *Rack) poseKey(key string) (posed string, flat bool) {
 	if key != "poincare" {
-		return key, attractor.IsFlatScope(key)
+		return key, attractor.IsFlatScope(key) || r.opening.on() && attractor.OpeningStill(key)
 	}
 	return key + ":" + r.value("sect-view"), r.number("sect-view") >= 0.5
 }
