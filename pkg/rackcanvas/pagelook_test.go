@@ -86,7 +86,24 @@ func controlInView(t *testing.T, c *Canvas, want func(i int) bool) (int, image.P
 	return 0, image.Point{}
 }
 
+// Of the controls that share a cell's box the first on the panel is under the
+// pointer, every time.
+func TestAControlSharingACellIsFoundEveryTime(t *testing.T) {
+	c := canvasLookNew(t, true)
+	b := c.surf.Picture.Ctls["loop-lvl1"]
+	if b != c.surf.Picture.Ctls["loop-mute1"] {
+		t.Skip("they no longer share a box")
+	}
+	want, _ := c.surf.Index("loop-lvl1")
+	for range 50 {
+		if got := c.pageControlAt(b[0]+b[2]/2, b[1]+b[3]/2); got != want {
+			t.Fatalf("found %s", c.surf.Controls[got].ID)
+		}
+	}
+}
+
 // The page look draws the page's panel as wide as the window, turns a knob
+
 // dragged, redrawing little, and throws a switch clicked.
 func TestThePageLookDrawsAndTakesTheHand(t *testing.T) {
 	c := canvasLookNew(t, true)

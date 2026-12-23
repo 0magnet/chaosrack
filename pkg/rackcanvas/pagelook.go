@@ -303,14 +303,16 @@ func (c *Canvas) pageHoverRect() image.Rectangle {
 }
 
 // pageControlAt is the control whose box on the page holds x, y, the
-// smallest when boxes nest, or -1.
+// smallest when boxes nest and the first on the panel when controls share a
+// cell's box, or -1.
 func (c *Canvas) pageControlAt(x, y float64) int {
 	best, area := -1, math.Inf(1)
 	for id, b := range c.surf.Picture.Ctls {
-		if x < b[0] || x >= b[0]+b[2] || y < b[1] || y >= b[1]+b[3] || b[2]*b[3] >= area {
+		if x < b[0] || x >= b[0]+b[2] || y < b[1] || y >= b[1]+b[3] || b[2]*b[3] > area {
 			continue
 		}
-		if i, ok := c.surf.Index(id); ok {
+		if i, ok := c.surf.Index(id); ok && (b[2]*b[3] < area || i < best) {
+
 			best, area = i, b[2]*b[3]
 		}
 	}
