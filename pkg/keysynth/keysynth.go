@@ -24,6 +24,7 @@ type Params struct {
 	Room     Room
 	Arp      Arp
 	Tuning   Tuning
+	Stereo   Stereo
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -101,7 +102,7 @@ func (p *Params) Field(id string) *float64 {
 	case "syn-vsiz":
 		return &p.Room.Size
 	}
-	return nil
+	return p.Stereo.field(id)
 }
 
 // WaveOsc is one oscillator of the wave layer: its pitch, and its peak, 0
