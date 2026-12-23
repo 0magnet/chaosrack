@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/rhythm"
 )
 
@@ -39,6 +40,10 @@ type matrix struct {
 	// bank of the Synth bay's voices apart from the Keys'.
 	playsSynth bool
 	synth      keyBank
+	// tuning is the Synth bay's, and chord the lowest note the Keys hold, or
+	// -1: what the pads are measured from (tuningChord).
+	tuning keysynth.Tuning
+	chord  int
 
 	step   int     // the next grid column
 	until  float64 // samples until it sounds
@@ -53,7 +58,7 @@ type matrix struct {
 
 func newMatrix() matrix {
 	return matrix{perBeat: rhythm.GridPerBeat, beats: 4, bpm: 120, steps: 16, col: -1,
-		decay: 1, swing: rhythm.SwingStraight, synth: newKeyBank()}
+		chord: -1, decay: 1, swing: rhythm.SwingStraight, synth: newKeyBank()}
 }
 
 // maxVoices bounds the hits sounding at once: a full column at the fastest
@@ -184,9 +189,9 @@ func (m *matrix) fire(c, j int, stepLen float64) {
 		switch {
 		case !on:
 		case m.playsSynth:
-			m.synth.strike(midi, m.synth.clock+j+wait, gain, int(math.Round(ring*sampleRate)))
+			m.synth.strikeFrom(midi, m.synth.clock+j+wait, gain, int(math.Round(ring*sampleRate)), m.tuningChord())
 		default:
-			p := ping(m.wave, 440*math.Pow(2, float64(midi-69)/12), ring, wait)
+			p := ping(m.wave, m.tuning.Hz(midi, m.tuningChord()), ring, wait)
 			p.gain = gain
 			m.add(p)
 		}
@@ -209,6 +214,15 @@ func (m *matrix) fire(c, j int, stepLen float64) {
 			}
 		}
 	}
+}
+
+// tuningChord is what the pads are measured from in the chord: the Keys'
+// lowest held note while they hold one, else the grid's own bottom row.
+func (m *matrix) tuningChord() int {
+	if m.chord >= 0 {
+		return m.chord
+	}
+	return m.root
 }
 
 func (m *matrix) add(v voice) {

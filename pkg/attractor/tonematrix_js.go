@@ -4,7 +4,6 @@ package attractor
 
 import (
 	"html"
-	"math"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -480,7 +479,7 @@ func (to *tonematrix) scheduleSynth(c int, t, dur, gain float64) {
 	to.synth.partialsMost = tmSourcesMost/lit - 2 // FM or a waveform beside them
 	for r, on := range to.pat[c] {
 		if on {
-			to.synth.strike(to.ctx, tmMidiFor(r), t, gain).release(t+dur, false)
+			to.synth.strike(to.ctx, tmMidiFor(r), t, gain, to.tuningChord(t)).release(t+dur, false)
 		}
 	}
 	to.synth.taken = to.synth.taken[:0]
@@ -503,7 +502,7 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 			continue
 		}
 		t := t + late
-		hz := 440 * math.Pow(2, float64(tmMidiFor(r)-69)/12)
+		hz := synth.Tuning.Hz(tmMidiFor(r), to.tuningChord(t))
 		var osc js.Value
 		if w == 4 {
 			// Noise pad: the DCSG shift-register loop pitched by playback rate

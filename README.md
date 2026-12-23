@@ -90,7 +90,7 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [String](#string)
   - [Wave · FM](#wave--fm)
   - [Noise](#noise)
-  - [Filter](#filter)
+  - [Filter · Tune](#filter--tune)
   - [Amp](#amp)
   - [Keys](#keys)
   - [Matrix](#matrix)
@@ -3350,11 +3350,11 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <br clear="all">
 
-### Filter
+### Filter · Tune
 
-<img src="docs/img/module/synth-filter.jpg" alt="The Filter module" width="282" height="498" align="right">
+<img src="docs/img/module/synth-filter.jpg" alt="The Filter · Tune module" width="282" height="498" align="right">
 
-6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first.
+6.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first. TUNE and the SCAL and ROOT rings are not the filter's: they tune every note to exact ratios, so that a chord's figure stands still.
 
 <details><summary>Controls</summary>
 
@@ -3362,6 +3362,12 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 - **dark** — Dark — where the filter settles, in multiples of the note: low is muffled. The same as BRGT is no sweep at all, and FDEC then does nothing.
 - **fdec** — Filter decay — how long the filter takes from BRGT to DARK, in seconds. Does nothing while the two are the same, as they are on every preset but harpsichord.
 - **reso** — Resonance — the filter's peak at its cutoff: a whistle that follows the sweep. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
+- **tune** — Tune — how far the notes are moved to the exact ratios SCAL has: 0 is equal temperament, 1 the ratios themselves. You need two notes or more to hear or see it. Notes already held follow the knob. Presets leave it as it is, except one you saved, which keeps it.
+- **scal** — Scale — the outer ring: which ratios TUNE moves the notes to. Does nothing while TUNE is 0. ROOT is the knob inside it, with its setting on the display.
+  - `5lim` — 5-limit — the simplest thirds and fifths, 5:4 and 3:2: a major chord is 4:5:6
+  - `pyth` — Pythagorean — every note from pure fifths, 3:2, and thirds a little wide, 81:64
+  - `7lim` — 7-limit — the same thirds and fifths, and a seventh of 7:4, so a seventh chord is 4:5:6:7
+  - `mean` — quarter-comma meantone — pure major thirds from slightly narrow fifths, so a fifth still drifts at TUNE 1
 
 </details>
 

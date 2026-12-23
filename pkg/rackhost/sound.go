@@ -460,7 +460,10 @@ func (s *sound) render(left, right []float32) {
 	s.keys.arpClock(&s.mat)
 	matOn := s.mat.playing() || s.mat.sounding()
 	if matOn {
-		s.mat.synth.p = s.keys.p
+		s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
+		if low, ok := s.keys.tuningLowest(s.keys.clock); ok {
+			s.mat.chord = low
+		}
 
 		for b := range s.bus {
 			s.bus[b] = grown(s.bus[b], n)

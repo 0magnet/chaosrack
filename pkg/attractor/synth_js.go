@@ -4,8 +4,8 @@ package attractor
 
 // The Synth bay: the knobs of the synthesizer the keyboard plays
 // (keysvoice_js.go), above the keyboard. Six modules — SYNTH, the preset and
-// where it goes; then STRING, WAVE · FM, NOISE, FILTER and AMP, the engine's
-// parts — and in a row over the keys what plays on every note at once
+// how loud; then STRING, WAVE · FM, NOISE, FILTER · TUNE and AMP, the
+// engine's parts; and in a row over the keys what plays on every note at once
 // (keysCells). Every knob is a standard cell, so it has its readout, its
 // reset, its place in a link and in Reset All like any other.
 //
@@ -42,6 +42,10 @@ type synthSelect struct {
 	apply                     func(string)
 }
 
+// synthRings is a cell of two selectors on one shaft: the outer's positions
+// printed round it, the inner's on a display.
+type synthRings struct{ outer, inner synthSelect }
+
 // synthOpt is one position of a selector: its value, what is printed or
 // displayed for it, and what it is.
 type synthOpt struct{ value, text, help string }
@@ -49,7 +53,7 @@ type synthOpt struct{ value, text, help string }
 // synthModule is one module of the bay, its cells in order.
 type synthModule struct {
 	title, help string
-	cells       []any // synthKnob or synthSelect
+	cells       []any // synthKnob, synthSelect or synthRings
 }
 
 // synthModules is the bay, left to right: three cells to a column.
@@ -97,11 +101,19 @@ var synthModules = []synthModule{
 		synthKnob{id: "syn-tone", label: "tone", min: 1, max: 16, step: 0.5, def: 4, key: "yo", help: doc("syn-tone")},
 		synthKnob{id: "syn-ndec", label: "ndec", min: 0.002, max: 0.2, step: 0.001, def: 0.008, key: "yc", help: doc("syn-ndec")},
 	}},
-	{"Filter", doc("synth-filter"), []any{
+	{"Filter · Tune", doc("synth-filter"), []any{
 		synthKnob{id: "syn-brgt", label: "brgt", min: 1, max: 48, step: 0.5, def: 48, key: "yb", help: doc("syn-brgt")},
 		synthKnob{id: "syn-dark", label: "dark", min: 1, max: 48, step: 0.5, def: 48, key: "yg", help: doc("syn-dark")},
 		synthKnob{id: "syn-fdec", label: "fdec", min: 0.01, max: 5, step: 0.01, def: 0.5, key: "yh", help: doc("syn-fdec")},
 		synthKnob{id: "syn-reso", label: "reso", min: 0.1, max: 12, step: 0.1, def: 0.7, key: "yq", help: doc("syn-reso")},
+		synthKnob{id: "syn-tune", label: "tune", min: 0, max: 1, step: 0.01, def: 0, key: "ytn", help: doc("syn-tune"), then: func(float64) { tuningSet(synth.Tuning) }},
+		synthRings{
+			outer: synthSelect{id: "syn-scal", label: "scal", def: keysynth.TuningJust5, key: "ysc", help: doc("syn-scal"),
+				opts:  synthOptsOf("syn-scal", keysynth.TuningScales),
+				apply: func(v string) { t := synth.Tuning; t.Scale = v; tuningSet(t) }},
+			inner: synthSelect{id: "syn-root", label: "root", def: keysynth.TuningChord, key: "yrt", help: doc("syn-root"),
+				opts:  synthRootOpts(),
+				apply: func(v string) { t := synth.Tuning; t.Root = v; tuningSet(t) }}},
 	}},
 	{"Amp", doc("synth-amp"), []any{
 		synthKnob{id: "syn-atk", label: "atk", min: 0.001, max: 1, step: 0.001, def: 0.002, key: "ya", help: doc("syn-atk")},
@@ -111,6 +123,19 @@ var synthModules = []synthModule{
 		synthKnob{id: "syn-rel", label: "rel", min: 0.01, max: 3, step: 0.01, def: 0.25, key: "ym", help: doc("syn-rel")},
 		synthKnob{id: "syn-phas", label: "phas", min: 0, max: 360, step: 1, def: 0, key: "yph", help: doc("syn-phas")},
 	}},
+}
+
+// synthRootOpts is ROOT's positions: the chord, then the keys by name.
+func synthRootOpts() []synthOpt {
+	out := make([]synthOpt, len(keysynth.TuningRoots))
+	for i, r := range keysynth.TuningRoots {
+		if i == 0 {
+			out[i] = synthOpt{r, "chrd", doc("syn-root=" + r)}
+			continue
+		}
+		out[i] = synthOpt{r, noteNames[i-1], docf("syn-root-key", "key", noteNames[i-1])}
+	}
+	return out
 }
 
 // keysCells is the row of cells over the keys, left to right: what plays on
@@ -148,7 +173,13 @@ var keysCells = []any{
 func synthCells() []any {
 	var out []any
 	for _, m := range synthModules {
-		out = append(out, m.cells...)
+		for _, c := range m.cells {
+			if r, ok := c.(synthRings); ok {
+				out = append(out, r.outer, r.inner)
+				continue
+			}
+			out = append(out, c)
+		}
 	}
 	return append(out, keysCells...)
 }
@@ -227,6 +258,8 @@ func synthCellsBuild(row js.Value, cells []any) {
 			synthKnobCell(row, c)
 		case synthSelect:
 			synthSelectCell(row, c)
+		case synthRings:
+			synthRingsCell(row, c)
 		}
 	}
 }
@@ -315,19 +348,7 @@ func synthKnobCell(row js.Value, k synthKnob) {
 // knob with the setting's name on a display.
 func synthSelectCell(row js.Value, s synthSelect) {
 	cell, top, stack := synthCell(row, s.id, s.label, s.help)
-	sel := dom.Doc.Call("createElement", "select")
-	sel.Set("id", s.id)
-	sel.Set("title", s.help)
-	sel.Get("style").Set("display", "none")
-	var texts []string
-	for _, o := range s.opts {
-		opt := dom.Doc.Call("createElement", "option")
-		opt.Set("value", o.value)
-		opt.Set("textContent", o.text)
-		opt.Set("title", o.help)
-		sel.Call("appendChild", opt)
-		texts = append(texts, o.text)
-	}
+	sel, texts := s.build()
 	if s.id == "syn-preset" {
 		synthPresetsAdd(sel)
 		synthPresetCell(cell, top)
@@ -339,6 +360,49 @@ func synthSelectCell(row js.Value, s synthSelect) {
 	} else {
 		stack.Call("appendChild", singleSelectorKnob(sel, texts))
 	}
+	s.adopt("rst-" + s.id)
+}
+
+// build is the selector's hidden select, and its positions as printed.
+func (s synthSelect) build() (sel js.Value, texts []string) {
+	sel = dom.Doc.Call("createElement", "select")
+	sel.Set("id", s.id)
+	sel.Set("title", s.help)
+	sel.Get("style").Set("display", "none")
+	for _, o := range s.opts {
+		opt := dom.Doc.Call("createElement", "option")
+		opt.Set("value", o.value)
+		opt.Set("textContent", o.text)
+		opt.Set("title", o.help)
+		sel.Call("appendChild", opt)
+		texts = append(texts, o.text)
+	}
+	return sel, texts
+}
+
+// synthRingsCell is the cell of two selectors on one shaft, with one reset.
+func synthRingsCell(row js.Value, r synthRings) {
+	cell, _, stack := synthCell(row, r.outer.id, r.outer.label, r.outer.help)
+	outer, texts := r.outer.build()
+	inner, _ := r.inner.build()
+	outer.Set("value", r.outer.def)
+	inner.Set("value", r.inner.def)
+	cell.Call("appendChild", outer)
+	cell.Call("appendChild", inner)
+	wrap := selectorKnobReadout(inner)
+	knobs := wrap.Get("firstChild")
+	knob := knobs.Get("firstChild")
+	knob.Get("classList").Call("remove", "knob-ring")
+	rings := stackKnobs(selk.makeSelectorKnob(outer), knob)
+	addSelectorLabels(rings, texts, outer)
+	wrap.Call("replaceChild", rings, knobs)
+	stack.Call("appendChild", wrap)
+	r.outer.adopt("rst-" + r.outer.id)
+	r.inner.adopt("rst-" + r.outer.id)
+}
+
+// adopt wires the selector's control, reset by the button reset.
+func (s synthSelect) adopt(reset string) {
 	apply := s.apply
 	if s.id == "syn-preset" {
 		apply = applySynthPreset
@@ -347,7 +411,7 @@ func synthSelectCell(row js.Value, s synthSelect) {
 	}
 	adoptDescControl(ControlDesc{
 		ID: s.id, Label: s.label, IsSelect: true, SelectDef: s.def, PermaKey: s.key,
-		ResetID: "rst-" + s.id, SelectApply: apply,
+		ResetID: reset, SelectApply: apply,
 	})
 }
 

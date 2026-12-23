@@ -187,14 +187,14 @@ var moduleSections = map[string]string{
 	"gen 3":   secGen,
 	"gen 4":   secGen,
 	// The keyboard's synthesizer, a bay of its own above it (synth_js.go).
-	"synth":     secGen,
-	"string":    secGen,
-	"wave · fm": secGen,
-	"noise":     secGen,
-	"filter":    secGen,
-	"amp":       secGen,
-	"keys":      secGen,
-	"matrix":    secGen,
+	"synth":         secGen,
+	"string":        secGen,
+	"wave · fm":     secGen,
+	"noise":         secGen,
+	"filter · tune": secGen,
+	"amp":           secGen,
+	"keys":          secGen,
+	"matrix":        secGen,
 	// The MIDI file player and the drum pads it and the keypad play, a bay
 	// of their own under the Matrix (drums_js.go, player_js.go).
 	"player": secGen,
@@ -347,7 +347,7 @@ var moduleOrder = []string{
 	"monitor", "view", "grid", "display", "layers · colors", "console",
 	"record", "style", "presets", "counter", "distortion", "loudness", "wow & flutter", "features", "timing",
 	"scope 1", "gen 1", "scope 2", "gen 2", "scope 3", "gen 3", "scope 4", "gen 4",
-	"synth", "string", "wave · fm", "noise", "filter", "amp",
+	"synth", "string", "wave · fm", "noise", "filter · tune", "amp",
 	"mixer", "mod",
 }
 

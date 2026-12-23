@@ -67,6 +67,9 @@ type keyVoice struct {
 	// made when it is first dealt (mixspread_js.go).
 	out   js.Value
 	dealt [keysynth.SpreadChannels]js.Value
+
+	// tuning is its course through the Synth bay's tuning.
+	tuning keysynth.TuningCourse
 }
 
 // keyLayer is one param a note runs an envelope on: a layer's gain, the FM
@@ -133,8 +136,21 @@ type voicePool struct {
 
 // strike sounds midi at audio time t0 at level, as the Synth bay's RSTK
 // says when the key's last note still sounds (keysynth.RestrikeMode), and
-// answers the voice that sounds it.
-func (k *voicePool) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
+// answers the voice that sounds it. The tuning's ratios are measured from
+// the note chord, for this note and all those held then.
+func (k *voicePool) strike(ctx js.Value, midi int, t0, level float64, chord int) *keyVoice {
+	v := k.strikeUntuned(ctx, midi, t0, level)
+	now, at := ctx.Get("currentTime").Float(), max(t0, v.start)
+	for _, o := range k.notes {
+		if o == v || o.heldAt(at) {
+			o.tune(o.tuning.ChordSet(synth.Tuning, chord, at, now))
+		}
+	}
+	return v
+}
+
+// strikeUntuned is strike but for the tuning.
+func (k *voicePool) strikeUntuned(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	now := ctx.Get("currentTime").Float()
 	old := k.ringing(midi, t0, now)
 	if old == nil {
@@ -145,7 +161,8 @@ func (k *voicePool) strike(ctx js.Value, midi int, t0, level float64) *keyVoice 
 		k.restrike(ctx, old, t0, level)
 		return old
 	case keysynth.RestrikeStack:
-		t0 = keysynth.RestrikeStackStart(old.start, keysynth.Hz(midi), synth.Phas, t0)
+		hz := keysynth.Hz(midi) * keysynth.CentsRatio(old.tuning.Cents(t0))
+		t0 = keysynth.RestrikeStackStart(old.start, hz, synth.Phas, t0)
 	case keysynth.RestrikeCut:
 		old.steal(max(t0, now))
 	}
@@ -200,7 +217,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,
-		atk: max(s.Atk, 0.002), level: level, relAt: math.Inf(1)}
+		atk: max(s.Atk, 0.002), level: level, relAt: math.Inf(1), tuning: keysynth.TuningCourseOf(midi, t0)}
 	parts := s.Partials(midi, nyq)
 	if k.partialsMost > 0 && len(parts) > k.partialsMost {
 		parts = parts[:k.partialsMost]
@@ -384,7 +401,8 @@ type voiceTaken struct {
 // strike is voicePool's on the Keys: a note that gave way is one no key
 // holds any more.
 func (k *keyboard) strike(ctx js.Value, midi int, t0, level float64) *keyVoice {
-	v := k.voicePool.strike(ctx, midi, t0, level)
+	low, _ := k.tuningLowest(t0)
+	v := k.voicePool.strike(ctx, midi, t0, level, min(low, midi))
 	for _, o := range k.taken {
 		for m, h := range k.voices {
 			if h == o.v {

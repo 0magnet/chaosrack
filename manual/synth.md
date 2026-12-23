@@ -208,12 +208,13 @@ Needs NSE up, and is easiest to tell with a long NDEC.
 Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top.
 Needs NSE up.
 
-## Filter
+## Filter · Tune
 
 <!-- key: synth-filter -->
 Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck.
 RESO is its resonance.
 At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first.
+TUNE and the SCAL and ROOT rings are not the filter's: they tune every note to exact ratios, so that a chord's figure stands still.
 
 ### Bright
 
@@ -281,3 +282,64 @@ Raise it to let notes run into each other. With SUS and DEC low the note may be 
 Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental.
 Works only with RSTK on stack, and on a note that still rings.
 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
+
+## Tuning
+
+Three controls beside the filter move the notes from a piano's equal temperament towards exact ratios: TUNE, SCAL and ROOT.
+With a chord held in the Takens model, the figure keeps changing at TUNE 0 and stands still at TUNE 1.
+It works on the Keys, the arpeggiator, the Player and the Matrix, but not on the Drums.
+
+### Tune
+
+<!-- key: syn-tune -->
+Tune — how far the notes are moved to the exact ratios SCAL has: 0 is equal temperament, 1 the ratios themselves.
+You need two notes or more to hear or see it. Notes already held follow the knob.
+Presets leave it as it is, except one you saved, which keeps it.
+
+### Scale
+
+<!-- key: syn-scal -->
+Scale — the outer ring: which ratios TUNE moves the notes to. Does nothing while TUNE is 0.
+ROOT is the knob inside it, with its setting on the display.
+
+- <!-- key: syn-scal=5lim --> 5-limit — the simplest thirds and fifths, 5:4 and 3:2: a major chord is 4:5:6
+- <!-- key: syn-scal=pyth --> Pythagorean — every note from pure fifths, 3:2, and thirds a little wide, 81:64
+- <!-- key: syn-scal=7lim --> 7-limit — the same thirds and fifths, and a seventh of 7:4, so a seventh chord is 4:5:6:7
+- <!-- key: syn-scal=mean --> quarter-comma meantone — pure major thirds from slightly narrow fifths, so a fifth still drifts at TUNE 1
+
+### Root
+
+<!-- key: syn-root -->
+Root — the knob inside the SCAL ring: the note the ratios are counted from, which stays at its usual pitch. Does nothing while TUNE is 0.
+
+- <!-- key: syn-root=chord --> chord — the lowest note held, worked out again each time a note is struck
+
+<!-- key: syn-root-key -->
+{key} — the ratios are counted from {key}, whatever is played: right for a piece that stays in that key
+
+### Why a chord drifts
+
+A chord sounds smooth when its notes vibrate in simple ratios. In a major chord the ratio is 4:5:6: while the lowest note swings four times, the others swing exactly five and six times, and then all three are back where they began.
+
+A piano cannot have that on every key at once, so its octave is cut into twelve equal steps and every interval but the octave is a little off. This is equal temperament. Its fifth is off by a fiftieth of a semitone, which nobody minds, and its major third by a seventh of one.
+
+You can see the difference. The Takens, Quad and Polar models draw the sound as a figure. In exact ratios the sound repeats perfectly, so the figure is traced over itself and stands still. In equal temperament the notes never quite come back together, and the figure keeps changing shape.
+
+[A held C major chord in the Takens model](https://chaosrack.magnetosphere.net/#takens&p.tau=92&p.win=70&p.smooth=1&p.gain=8&lw=3&gs=0&ar=0&rot=20,-45,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAHgCQMEYAkDRGAJA3RqOTbIAwAACANAAAgDcAAP8vAA) opens with TUNE at 0. Press Play on the Player, watch the figure change, then turn TUNE up to 1 and it stops.
+
+With ROOT on chord:
+
+- The lowest note held keeps its usual pitch and the others are tuned to it.
+- When you strike a note, the root is worked out again. Notes still held glide to their new pitch in 60 milliseconds, without a click.
+- Letting go of keys does not move the rest, so a chord stays in tune while your fingers leave it.
+- A note already let go rings out at the pitch it had.
+- The arpeggiator counts from the lowest key held for it.
+- The Matrix counts from the Keys' chord while one is held, and otherwise from the C on its bottom row. A pad already struck keeps its pitch, unless WAVE is on syn.
+
+For a tune with one note at a time, set ROOT to its key. On chord every single note is its own root, so nothing moves.
+
+Some sounds drift whatever TUNE says, because their own parts are not in exact ratios. Turn these to 0 for a figure that stands still: UNI, which sets two strings slightly apart; INHM, which stretches a string's overtones as a real one's are; and DPTH, the LFO. DET2 moves the second wave off the key, so keep WAV2 at 0 or DET2 at a whole octave. The sine, tri, sqr, saw and organ presets have none of this. The piano has both UNI and INHM.
+
+The Pythagorean figure stands still too, but its thirds are not simple ratios, so it is a much denser one.
+
+The scales are published ones. 5-limit is Ellis's Duodene, from his translation of Helmholtz's On the Sensations of Tone. Pythagorean is Henri Arnaut de Zwolle's. Both, and the 7-limit "First 12-note Highschool scale", are in the [Scala scale archive](https://www.huygens-fokker.org/scala/downloads.html). Meantone is Pietro Aaron's of 1523, also there, with its minor sixth moved to a pure 8:5.

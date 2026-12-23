@@ -285,13 +285,16 @@ syn-preset	5.3	the hint in the empty field is not drawn natively
 syn-rato	3.4	
 syn-rel	3.8	
 syn-reso	4.0	
+syn-root	4.5	
 syn-rstk	3.5	
+syn-scal	4.5	
 syn-shape	3.3	
 syn-str	3.5	
 syn-strk	4.0	
 syn-sus	3.9	
 syn-tilt	3.1	
 syn-tone	3.7	
+syn-tune	4.5	
 syn-uni	3.4	
 syn-verb	4.5	
 syn-vsiz	4.5	

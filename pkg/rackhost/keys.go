@@ -153,6 +153,11 @@ type keyVoice struct {
 	rise           float64
 	riseLeft       int
 	share          keyShare // where SPREAD has it (keyspread.go)
+
+	// tuning is its course through the Synth bay's tuning, and cents where
+	// that has it now.
+	tuning keysynth.TuningCourse
+	cents  float64
 }
 
 // keyStrike is a key struck again on a note that sounds: at the bank's
@@ -328,6 +333,7 @@ func (v *keyVoice) lfoMove(l keysynth.LFO, x float64) {
 	case l.Moves(keysynth.LFODestLevel):
 		dip = l.Gain(x)
 	}
+	bend *= keysynth.CentsRatio(v.cents)
 	if bend != v.bend {
 		for i := range v.parts {
 			pt := &v.parts[i]
@@ -423,11 +429,25 @@ type keyBank struct {
 	spread keySpread
 }
 
-// strike is voiceStrike, and the chord dealt again with it under SPREAD.
+// strike is voiceStrike with the note tuned to the chord held, and the chord
+// dealt again with it under SPREAD.
 func (k *keyBank) strike(midi, at int, vel float64, dur int) *keyVoice {
-	v := k.voiceStrike(midi, at, vel, dur)
+	v := k.strikeFrom(midi, at, vel, dur, k.tuningChord(midi, at))
 	if k.spread.on {
 		k.deal(max(at, v.begin))
+	}
+	return v
+}
+
+// strikeFrom is voiceStrike with the tuning's ratios measured from the note
+// chord, for this note and all those held then.
+func (k *keyBank) strikeFrom(midi, at int, vel float64, dur, chord int) *keyVoice {
+	v := k.voiceStrike(midi, at, vel, dur)
+	at = max(at, v.begin)
+	for _, o := range k.voices {
+		if o == v || o.heldAt(at) {
+			o.tuning.ChordSet(k.p.Tuning, chord, k.seconds(at), k.seconds(k.clock))
+		}
 	}
 	return v
 }
@@ -450,7 +470,8 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 			k.edits++
 			return old
 		case keysynth.RestrikeStack:
-			t := keysynth.RestrikeStackStart(float64(old.begin)/sampleRate, keysynth.Hz(midi), k.p.Phas, float64(at)/sampleRate)
+			hz := keysynth.Hz(midi) * keysynth.CentsRatio(old.tuning.Cents(k.seconds(at)))
+			t := keysynth.RestrikeStackStart(k.seconds(old.begin), hz, k.p.Phas, k.seconds(at))
 			at = max(at, int(math.Ceil(t*sampleRate-1e-6)))
 		case keysynth.RestrikeCut:
 			old.strikes = append(old.strikes, keyStrike{at: at, cut: true})
@@ -458,6 +479,7 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 	}
 	v := startKey(&k.p, midi, at-k.clock)
 	v.begin, v.vel = at, vel
+	v.tuning = keysynth.TuningCourseOf(midi, k.seconds(at))
 	if dur >= 0 {
 		v.releaseAt = max(dur, 1)
 	}
@@ -597,6 +619,7 @@ func (k *keyBank) render(out []float32, n int) {
 		for j := 0; j < n && on; j++ {
 			var x float64
 			if j%cutEvery == 0 {
+				v.cents = v.tuning.Cents(k.seconds(k.clock + j))
 				v.lfoMove(k.p.LFO, k.lfoXs[j/cutEvery])
 			}
 			x, on = v.next()
@@ -647,6 +670,11 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		a := k.p.Arp
 		a.Mode, a.Rate, a.Octaves = r.value("syn-arp"), r.value("syn-arpr"), int(r.number("syn-arpo"))
 		k.arpSet(a)
+	case "syn-scal", "syn-root", "syn-tune":
+		k.p.Tuning = keysynth.Tuning{Amount: r.number("syn-tune"), Scale: r.value("syn-scal"), Root: r.value("syn-root")}
+		k.retune()
+		r.sound.mat.synth.p.Tuning = k.p.Tuning
+		r.sound.mat.synth.retune()
 	case "syn-lfow":
 		k.p.LFO.Shape = r.value(id)
 	case "syn-lfot":
