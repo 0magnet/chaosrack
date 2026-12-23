@@ -74,7 +74,7 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 		return false
 	}
 	// A flow in space is stepped in space, which is the quicker.
-	_, field, _, flat := dynamics.FlowSteered(key, &t.hold)
+	_, field, flat := dynamics.FlowFor(key)
 	dt := sys.Dt()
 	if dt <= 0 {
 		return false
@@ -135,7 +135,7 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 		}
 		for range sub {
 			switch {
-			case !flat:
+			case !flat, sys.Steer != nil:
 				t.at = sys.StepAt(t.at, t.clock, h)
 				t.clock += h
 			case sys.Euler:

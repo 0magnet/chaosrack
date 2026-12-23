@@ -39,6 +39,9 @@ const (
 	// steerReach is how far from the loop nudges begin, as a share of the
 	// attractor's size. Past it the flow is left alone.
 	steerReach = 1.0 / loopCellsAcross
+	// steerOn is how near the loop a run is taken to be on it: an eighth of a
+	// pixel of a figure a thousand pixels across.
+	steerOn = 1e-4
 	// steerHeldOff is how near the loop a held state is.
 	steerHeldOff = 0.005
 	// steerAsksMost is how many times a loop that was lost when the constants
@@ -142,6 +145,11 @@ func holdStrength(knob float64) float64 { return 0.5 + 0.5*min(knob, 1) }
 type HoldRun struct {
 	loop *Loop // the one it is on, nil while it is on none
 	pos  float64
+	off  float64 // how far from the loop it was, as a share of the attractor's size
+	// riding is a run so near its loop that it is read off it, and at the state
+	// it was left in: one moved since is off it.
+	riding bool
+	at     state4
 }
 
 // push is the nudge at v for the run r and its size, 0 away from the loop.
@@ -160,7 +168,7 @@ func (s *Steer) push(r *HoldRun, v *state4) (u state4, size float64) {
 		r.loop = nil
 		return u, 0
 	}
-	r.loop, r.pos = s.loop, p.pos
+	r.loop, r.pos, r.off = s.loop, p.pos, p.off
 	gain := s.gain[int(p.pos)]
 	for k := range u {
 		u[k] = gain * (p.at[k] - v[k])
@@ -190,34 +198,65 @@ func (s *Steer) Nudge(v [4]float64) (share float64, held bool) {
 // Loop is the loop held.
 func (s *Steer) Loop() *Loop { return s.loop }
 
-// stepAt is v one step of f on by RK4, with the nudge at v all through it.
+// Ride is v dt on along the loop itself, for a run that is on it, and false
+// for one that is not. A long trail goes round a loop hundreds of times, and
+// reading it off costs a small part of what stepping the flow and nudging it
+// does; however many steps dt is, it is one reading.
+func (s *Steer) Ride(r *HoldRun, v *[4]float64, dt float64) bool {
+	l := s.loop
+	if !r.riding || r.loop != l {
+		r.riding = false
+		return false
+	}
+	if v[0] != r.at[0] || v[1] != r.at[1] || v[2] != r.at[2] || v[3] != r.at[3] {
+		for k := range v { // a run kept in single precision comes back a hair off
+			if d := (v[k] - r.at[k]) * l.per[k]; !(d < steerOn && d > -steerOn) {
+				r.riding = false
+				return false
+			}
+		}
+	}
+	p := r.pos + dt/l.step
+	if n := float64(len(l.at)); p >= n || p < 0 {
+		p -= math.Floor(p/n) * n
+	}
+	r.pos = p
+	// Straight from one place of a fine table to the next, off the loop by less
+	// than the trail drawn from it is.
+	p *= float64(l.fines)
+	i := min(int(p), len(l.fine)-2)
+	ab := l.fine[i : i+2 : i+2]
+	a, b, f := &ab[0], &ab[1], p-float64(i)
+	v[0], v[1], v[2], v[3] = a[0]+f*(b[0]-a[0]), a[1]+f*(b[1]-a[1]), a[2]+f*(b[2]-a[2]), a[3]+f*(b[3]-a[3])
+	r.at = *v
+	return true
+}
+
+// board has a run that push found near enough to its loop to be on it ride it
+// from here on.
+func (s *Steer) board(r *HoldRun, v *state4, dt float64) bool {
+	if r.loop != s.loop || r.off >= steerOn {
+		return false
+	}
+	s.loop.fineOnce.Do(s.loop.fineMake)
+	r.riding, r.at = true, *v
+	return s.Ride(r, v, dt)
+}
+
+// stepAt is v one step of f on by RK4, with the nudge at v all through it, or
+// along the loop once it is on it.
 func (s *Steer) stepAt(r *HoldRun, f Deriv4, v state4, dt float64) state4 {
+	if s.Ride(r, &v, dt) {
+		return v
+	}
 	u, _ := s.push(r, &v)
+	if s.board(r, &v, dt) {
+		return v
+	}
 	return RK4x4(func(x, y, z, w float64) (float64, float64, float64, float64) {
 		a, b, c, d := f(x, y, z, w)
 		return a + u[0], b + u[1], c + u[2], d + u[3]
 	}, dt, v)
-}
-
-// steerStages is how many evaluations of the field one nudge serves in field3:
-// RK4's four, so it is worked out once a step.
-const steerStages = 4
-
-// field3 is f with the nudges in it, for RK4 and nothing else to step.
-func (s *Steer) field3(f Deriv, r *HoldRun) Deriv {
-	if r == nil {
-		r = &HoldRun{}
-	}
-	var u state4
-	stage := 0
-	return func(x, y, z float64) (float64, float64, float64) {
-		a, b, c := f(x, y, z)
-		if stage == 0 {
-			u, _ = s.push(r, &state4{x, y, z})
-		}
-		stage = (stage + 1) % steerStages
-		return a + u[0], b + u[1], c + u[2]
-	}
 }
 
 // steerFound is a loop as it was found for one setting of a flow's constants,
@@ -364,20 +403,45 @@ func flowSteered4(mode string, r *HoldRun, now bool) (FlowSys4, bool) {
 	return s, true
 }
 
-// FlowSteered is FlowFor for whoever draws the flow, held as FlowSteered4 is.
-// held says that it is, and so to be stepped by RK4.
-func FlowSteered(mode string, r *HoldRun) (dt float64, f Deriv, held, ok bool) {
-	dt, f, ok = FlowFor(mode)
+// HeldStep is a held flow in space steps of dt on, r its run.
+type HeldStep func(r *HoldRun, x, y, z, dt float64, steps int) (float64, float64, float64)
+
+// FlowHeld steps mode held on its loop, for whoever draws it in space, and is
+// false for one that is not held (FlowSteered4).
+func FlowHeld(mode string) (step HeldStep, ok bool) {
+	_, f, ok := FlowFor(mode)
 	if !ok {
-		return dt, f, false, ok
+		return nil, false
 	}
-	if h := steerFor(mode, false); h != nil {
-		if s := flowSystems[mode]; s.fine != nil {
-			f = s.fine
+	s := steerFor(mode, false)
+	if s == nil {
+		return nil, false
+	}
+	if fine := flowSystems[mode].fine; fine != nil {
+		f = fine
+	}
+	return s.heldStep(f), true
+}
+
+func (s *Steer) heldStep(f Deriv) HeldStep {
+	var u state4
+	nudged := func(x, y, z float64) (float64, float64, float64) {
+		a, b, c := f(x, y, z)
+		return a + u[0], b + u[1], c + u[2]
+	}
+	return func(r *HoldRun, x, y, z, dt float64, steps int) (float64, float64, float64) {
+		v := state4{x, y, z}
+		for ; steps > 0; steps-- {
+			if s.Ride(r, &v, dt*float64(steps)) {
+				break
+			}
+			u, _ = s.push(r, &v)
+			if !s.board(r, &v, dt) {
+				v[0], v[1], v[2] = RK4(nudged, dt, v[0], v[1], v[2])
+			}
 		}
-		return dt, h.field3(f, r), true, true
+		return v[0], v[1], v[2]
 	}
-	return dt, f, false, true
 }
 
 // HoldAsked is the loop mode is asked to be held on as its knobs stand, or 0

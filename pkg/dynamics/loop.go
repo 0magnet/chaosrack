@@ -3,6 +3,7 @@ package dynamics
 import (
 	"math"
 	"sort"
+	"sync"
 )
 
 // The repeating loops hidden in a flow. A chaotic attractor is threaded by
@@ -33,14 +34,17 @@ type Loop struct {
 	// trip round it, the largest of its Floquet multipliers.
 	Growth float64
 
-	at      []state4  // evenly spaced in time, the last a step before the first
-	along   []state4  // the flow there
-	step    float64   // the time from one to the next
-	ext     state4    // the attractor's size, 1 for a state that does not move
-	per     state4    // one over ext
-	stretch []float64 // how fast the flow pulls neighbors apart at each at most
-	speed   float64   // the root mean square speed round the loop
-	cells   loopCells
+	at       []state4  // evenly spaced in time, the last a step before the first
+	along    []state4  // the flow there
+	step     float64   // the time from one to the next
+	ext      state4    // the attractor's size, 1 for a state that does not move
+	per      state4    // one over ext
+	stretch  []float64 // how fast the flow pulls neighbors apart at each at most
+	speed    float64   // the root mean square speed round the loop
+	cells    loopCells
+	fine     []state4 // at, fines places to a sample and its start again (Ride)
+	fines    int
+	fineOnce sync.Once // whoever rides the loop first makes them
 }
 
 // Exponent is the rate at which a small distance from the loop grows.
@@ -52,6 +56,21 @@ func (l *Loop) At(t float64) [4]float64 {
 	p -= math.Floor(p/float64(len(l.at))) * float64(len(l.at))
 	i := min(int(p), len(l.at)-1)
 	return l.between(i, p-float64(i))
+}
+
+// loopFineLeast is how many places round a loop its table for reading has.
+const loopFineLeast = 8192
+
+// fineMake makes the table Ride reads.
+func (l *Loop) fineMake() {
+	l.fines = (loopFineLeast + len(l.at) - 1) / len(l.at)
+	l.fine = make([]state4, 0, len(l.at)*l.fines+1)
+	for i := range l.at {
+		for k := range l.fines {
+			l.fine = append(l.fine, l.between(i, float64(k)/float64(l.fines)))
+		}
+	}
+	l.fine = append(l.fine, l.at[0])
 }
 
 // between is the point s of the way from sample i to the next, by the cubic

@@ -356,3 +356,44 @@ func TestARouteRefusesNumbersThatAreNot(t *testing.T) {
 		}
 	}
 }
+
+// A constant routed from the sound takes a held flow's loop with it.
+func TestARouteMovesAHeldFlow(t *testing.T) {
+	o, err := NewOffline(30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := o.SelectModel("lorenz"); err != nil {
+		t.Fatal(err)
+	}
+	set(t, o.r, "lorenz-hold", "0.5", "trail-slider", "5000")
+	if err := o.Route("lorenz-r", "st~1,1,1,1,1,1,1,1~0.15"); err != nil {
+		t.Fatal(err)
+	}
+	// top is how high the held loop reaches after two seconds at a level.
+	top := func(level float64) float64 {
+		tone := make([]float32, o.Samples(0))
+		for i := range tone {
+			tone[i] = float32(level * math.Sin(2*math.Pi*10*float64(i)/float64(len(tone))))
+		}
+		for range 60 {
+			if _, _, _, err := o.Frame(64, 48, tone, tone); err != nil {
+				t.Fatal(err)
+			}
+		}
+		tr := &o.r.scene.trail
+		if tr.holdTexts[0] != "held" {
+			t.Fatalf("at level %g it is %q", level, tr.holdTexts[0])
+		}
+		hi := 0.0
+		for _, p := range tr.pts {
+			hi = max(hi, p[2])
+		}
+		return hi
+	}
+	top(0) // caught
+	quiet, loud, again := top(0), top(0.5), top(0)
+	if loud < 1.1*quiet || math.Abs(again-quiet) > 0.01*quiet {
+		t.Errorf("the loop reaches %.4g in silence, %.4g with a tone, %.4g after it", quiet, loud, again)
+	}
+}

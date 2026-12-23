@@ -32,6 +32,10 @@ type startSweep struct {
 	states [][4]float64       // each cell's trajectory
 	buf    []float32          // vertex scratch for every cell but the first (vertBuf holds it)
 	hold   []dynamics.HoldRun // each cell's place on the loop of a held flow
+	catch  []TrailCatch       // each cell caught by HOLD, or let go
+	wins   [][][3]float32     // and its trail meanwhile, nil when it is not
+	// flow is the flow as this frame steps it and before as the last did.
+	flow, before dynamics.FlowSys4
 }
 
 var starts startSweep
@@ -73,6 +77,7 @@ func (s *startSweep) seed(mode string, sys dynamics.FlowSys4, n int) {
 	for _, e := range s.eps {
 		s.states = append(s.states, [4]float64{float64(ic[0]) + e, float64(ic[1]), float64(ic[2]), sys.W()})
 	}
+	s.catch, s.wins = make([]TrailCatch, n), make([][][3]float32, n)
 	s.seeded = mode
 }
 
@@ -102,6 +107,9 @@ func (s *startSweep) tick(mode string) bool {
 	if i >= len(s.states) {
 		return false
 	}
+	if i == 0 {
+		s.before, s.flow = s.flow, sys
+	}
 	budget := frameBudgetCompiled
 	if sys.Interpreted {
 		budget = frameBudgetInterpreted
@@ -120,8 +128,41 @@ func (s *startSweep) tick(mode string) bool {
 		}
 		out = s.buf[:sim.steps*4]
 	}
+	if !s.caught(mode, i, sub, dt, out) {
+		s.run(mode, sys, i, sub, dt, sim.steps, func(k int, st *[4]float64) {
+			j := k * 4
+			out[j] = float32(st[0]) * scale
+			out[j+1] = float32(st[1]) * scale
+			out[j+2] = float32(st[2]) * scale
+			out[j+3] = float32(k) * invN
+		})
+	}
+	if i == 0 {
+		st := &s.states[0]
+		// The app-wide integrator state follows the first cell, so the
+		// permalink, Model Out SCAN and the end of the sweep continue
+		// seamlessly.
+		sim.x, sim.y, sim.z = float32(st[0]), float32(st[1]), float32(st[2])
+		sim.x64, sim.y64, sim.z64 = st[0], st[1], st[2]
+		sys.SetW(st[3])
+	}
+	gpu.uploadVerticesOnly(out, gpu.drawMode, sim.steps)
+	return true
+}
+
+// run runs cell i's trajectory of mode on by n points of sub steps of dt each,
+// as sys, and hands each to put.
+func (s *startSweep) run(mode string, sys dynamics.FlowSys4, i, sub int, dt float64, n int, put func(k int, st *[4]float64)) {
 	st := &s.states[i]
-	for k := range sim.steps {
+	if sys.Steer != nil {
+		sys = sys.WithRun(&s.hold[i])
+	}
+	for k := range n {
+		// On its loop, the cell is read off it as many steps on as there are.
+		if sys.Steer != nil && sys.Steer.Ride(&s.hold[i], st, dt*float64(sub)) {
+			put(k, st)
+			continue
+		}
 		for range sub {
 			if sys.Steer != nil {
 				*st = sys.StepAt(*st, 0, dt)
@@ -133,21 +174,54 @@ func (s *startSweep) tick(mode string) bool {
 				*st = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W()}
 			}
 		}
+		put(k, st)
+	}
+}
+
+// startCatchMost is how many points the cells may keep between them while they
+// are caught, 12 bytes each. Longer trails are on their loops at once.
+const startCatchMost = 4_000_000
+
+// caught draws cell i in out while HOLD catches it or lets it go, its trail run
+// on slowly as the single view's is (TrailCatch), and is false otherwise. The
+// sweep keeps no trail of its own, so the first frame runs one as the flow was
+// before HOLD was turned.
+func (s *startSweep) caught(mode string, i, sub int, dt float64, out []float32) bool {
+	if i >= len(s.catch) {
+		return false
+	}
+	n := sim.steps
+	loop, held := dynamics.HoldAsked(mode), false
+	if loop > 0 {
+		state, _ := dynamics.HoldStateAt(mode, s.states[i])
+		held = state == dynamics.HoldHeld
+	}
+	run, on := s.catch[i].Points(n, scan.frames, loop, held)
+	if !on || n*len(s.catch) > startCatchMost {
+		s.wins[i] = nil
+		return false
+	}
+	scale := s.flow.Scale
+	point := func(st *[4]float64) [3]float32 {
+		return [3]float32{float32(st[0]) * scale, float32(st[1]) * scale, float32(st[2]) * scale}
+	}
+	if len(s.wins[i]) != n {
+		win := make([][3]float32, n)
+		s.run(mode, s.before, i, sub, dt, n, func(k int, st *[4]float64) { win[k] = point(st) })
+		s.wins[i] = win
+	}
+	win := s.wins[i]
+	from, skip := TrailSlide(win, run)
+	s.run(mode, s.flow, i, sub, dt, run, func(k int, st *[4]float64) {
+		if k >= skip {
+			win[from+k-skip] = point(st)
+		}
+	})
+	invN := float32(1) / float32(n-1)
+	for k, p := range win {
 		j := k * 4
-		out[j] = float32(st[0]) * scale
-		out[j+1] = float32(st[1]) * scale
-		out[j+2] = float32(st[2]) * scale
-		out[j+3] = float32(k) * invN
+		out[j], out[j+1], out[j+2], out[j+3] = p[0], p[1], p[2], float32(k)*invN
 	}
-	if i == 0 {
-		// The app-wide integrator state follows the first cell, so the
-		// permalink, Model Out SCAN and the end of the sweep continue
-		// seamlessly.
-		sim.x, sim.y, sim.z = float32(st[0]), float32(st[1]), float32(st[2])
-		sim.x64, sim.y64, sim.z64 = st[0], st[1], st[2]
-		sys.SetW(st[3])
-	}
-	gpu.uploadVerticesOnly(out, gpu.drawMode, sim.steps)
 	return true
 }
 

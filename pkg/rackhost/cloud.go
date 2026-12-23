@@ -22,8 +22,6 @@ import (
 type cloudState struct {
 	swarm   dynamics.Swarm
 	swarmOn bool
-	// swarmHold is the run a held flow keeps for the particle being stepped.
-	swarmHold dynamics.HoldRun
 	// holdTexts are the HOLD displays for the swarm's first particle.
 	holdTexts [2]string
 	dens      dynamics.Density
@@ -52,6 +50,18 @@ func (c *cloudState) flowYielding(f dynamics.Deriv) dynamics.Deriv {
 	}
 }
 
+// heldYielding is flowYielding for the step of a held flow.
+func (c *cloudState) heldYielding(step dynamics.HeldStep) dynamics.HeldStep {
+	n := 0
+	return func(r *dynamics.HoldRun, x, y, z, dt float64, steps int) (float64, float64, float64) {
+		if n += steps; n >= trailYieldSteps {
+			n = 0
+			c.params.Yield()
+		}
+		return step(r, x, y, z, dt, steps)
+	}
+}
+
 // swarmStepsPerFrame is the page's: four steps of the model's dt a frame at
 // SPEED 1, so a ball spreads over the attractor in seconds.
 const swarmStepsPerFrame = 4
@@ -77,11 +87,6 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		return nil, false
 	}
 	f = c.flowYielding(f)
-	step, euler := f, dynamics.UsingEuler()
-	c.swarm.Hold = nil
-	if _, held, on, _ := dynamics.FlowSteered(key, &c.swarmHold); on {
-		step, euler, c.swarm.Hold = c.flowYielding(held), false, &c.swarmHold
-	}
 	if !c.swarmOn {
 		c.swarmOn = true
 		c.swarm.Reseed()
@@ -94,7 +99,11 @@ func (c *cloudState) swarmRun(key string, paused bool, run int, speed, frameDt f
 		// here stands for frameDt seconds, so its share of them.
 		want := int(math.Round(swarmStepsPerFrame * float64(sub) * frameDt * 60))
 		steps := max(min(want, trailBudget/len(c.swarm.P)), 1)
-		c.swarm.Step(step, dt*scale, steps, euler)
+		if held, on := dynamics.FlowHeld(key); on {
+			c.swarm.StepHeld(c.heldYielding(held), dt*scale, steps)
+		} else {
+			c.swarm.Step(f, dt*scale, steps, dynamics.UsingEuler())
+		}
 	}
 	p := c.swarm.P[0]
 	c.holdTexts[0], c.holdTexts[1] = dynamics.HoldTexts(key, [4]float64{p[0], p[1], p[2]})

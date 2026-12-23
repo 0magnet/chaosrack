@@ -20,8 +20,6 @@ import (
 var swarm struct {
 	on bool
 	s  dynamics.Swarm
-	// hold is the run a held flow keeps for the particle being stepped.
-	hold dynamics.HoldRun
 	// cue is the depth cue last set on the program, so the per-frame reset
 	// costs a WebGL call only when it changes.
 	cue float32
@@ -50,13 +48,13 @@ func generateSwarm(dt float64, deriv dynamics.Deriv) {
 	n := max(sim.steps, 2)
 	ic := dynamics.InitCondFor(run.selectedMode)
 	swarm.s.Ensure(run.selectedMode, n, dt, deriv, [3]float64{float64(ic[0]), float64(ic[1]), float64(ic[2])})
-	euler := dynamics.UsingEuler()
-	swarm.s.Hold = nil
-	if _, f, held, ok := dynamics.FlowSteered(run.selectedMode, &swarm.hold); ok && held {
-		deriv, euler, swarm.s.Hold = f, false, &swarm.hold
-	}
 	steps := effSubSteps(swarmStepsPerFrame*max(sim.speedSteps, 1), n, frameBudgetCompiled)
-	swarm.s.Step(deriv, dt*float64(sim.speedScale), steps, euler)
+	dt *= float64(sim.speedScale)
+	if held, ok := dynamics.FlowHeld(run.selectedMode); ok {
+		swarm.s.StepHeld(held, dt, steps)
+	} else {
+		swarm.s.Step(deriv, dt, steps, dynamics.UsingEuler())
+	}
 
 	vertices := sim.vertBuf[:n*4]
 	invN := float32(1) / float32(n-1)

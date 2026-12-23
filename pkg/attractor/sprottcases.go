@@ -15,7 +15,7 @@ import "github.com/0magnet/chaosrack/pkg/dynamics"
 // Lett. A 71, 155, 1979) render loop lives here too; it carries a hidden
 // fourth state w and plots the (x,y,z) projection.
 
-// scanHold is the trail's own run of a held flow (dynamics.FlowSteered).
+// scanHold is the trail's own run of a held flow (dynamics.FlowHeld).
 var scanHold dynamics.HoldRun
 
 // integ3DMode tracks the mode whose IC last seeded integrate3D's x64 state.
@@ -49,9 +49,7 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 		return
 	}
 	euler := dynamics.UsingEuler()
-	if _, f, held, ok := dynamics.FlowSteered(run.selectedMode, &scanHold); ok && held {
-		deriv, euler = f, false
-	}
+	held, holding := dynamics.FlowHeld(run.selectedMode)
 	d := dt * float64(sim.speedScale)
 	ic := dynamics.InitCondFor(run.selectedMode) // with the fallback the Euler loop reseeds to
 	// Seed the double-precision state from the initial condition when this
@@ -65,6 +63,11 @@ func integrate3D(dt float64, deriv func(x, y, z float64) (float64, float64, floa
 	const lim = 1e4
 	sub := effSubSteps(sim.speedSteps, sim.steps, frameBudgetCompiled)
 	for i := scan.begin(run.selectedMode, sub, frameBudgetCompiled); i < sim.steps; i++ {
+		if holding {
+			sim.x64, sim.y64, sim.z64 = held(&scanHold, sim.x64, sim.y64, sim.z64, d, sub)
+			scan.put(i, float32(sim.x64), float32(sim.y64), float32(sim.z64))
+			continue
+		}
 		for range sub {
 			if euler {
 				dx, dy, dz := deriv(sim.x64, sim.y64, sim.z64)

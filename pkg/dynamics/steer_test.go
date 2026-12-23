@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// holdSet turns mode's HOLD and LOOP for one test.
-func holdSet(t *testing.T, mode string, hold, loop float32) {
+// holdSet turns the Lorenz's HOLD for one test, on its first loop.
+func holdSet(t *testing.T, hold float32) {
 	t.Helper()
-	k := steerKnobsOf[mode]
+	k := steerKnobsOf["lorenz"]
 	was := *k
-	k.hold, k.loop = hold, loop
+	k.hold, k.loop = hold, 1
 	t.Cleanup(func() { *k = was })
 }
 
@@ -44,7 +44,7 @@ func TestHoldOffChangesNothing(t *testing.T) {
 			k.loop = 2
 			free, _ := FlowFor4(mode)
 			sys, ok := FlowSteered4(mode, nil)
-			_, _, held, _ := FlowSteered(mode, nil)
+			_, held := FlowHeld(mode)
 			if !ok || sys.Steer != nil || held || sys.Euler != free.Euler {
 				t.Errorf("%s: held with HOLD at 0", mode)
 			}
@@ -106,7 +106,7 @@ func holdRun(r *HoldRun, v [4]float64, time float64) ([4]float64, HoldState, flo
 // A constant turned while the flow is held takes the loop with it; one that
 // leaves no loop lets the flow go and says so; turned back, it is held again.
 func TestHoldFollowsAConstant(t *testing.T) {
-	holdSet(t, "lorenz", 0.6, 1)
+	holdSet(t, 0.6)
 	was := LorenzR
 	t.Cleanup(func() { LorenzR = was })
 	r := &HoldRun{}
@@ -165,7 +165,7 @@ func TestTrajectoryHeld(t *testing.T) {
 	o := DefaultTrajectory()
 	o.Transient = 60
 	free := Trajectory("lorenz", o)
-	holdSet(t, "lorenz", 0.6, 1)
+	holdSet(t, 0.6)
 	held := Trajectory("lorenz", o)
 	if got, want := size(held), size(free); got > 0.9*want {
 		t.Errorf("held, it is %.3g high; free, %.3g", got, want)
@@ -225,12 +225,57 @@ func BenchmarkLoop(b *testing.B) {
 
 // No position of the HOLD knob above 0 is too weak to hold.
 func TestTheLowestHoldHolds(t *testing.T) {
-	holdSet(t, "lorenz", 0.01, 1)
+	holdSet(t, 0.01)
 	r := &HoldRun{}
 	if _, state, nudge := holdRun(r, [4]float64{1, 1, 20}, 60); state != HoldHeld || nudge > 1e-3 {
 		t.Errorf("at 0.01: %v, nudge %g", state, nudge)
 	}
 	if got := holdStrength(0.01); got < 0.5 {
 		t.Errorf("0.01 holds with %g, under what every loop is known to need", got)
+	}
+}
+
+// A held run is read off its loop once it is on it, at the flow's own pace, and
+// one that is moved, or whose constants are, goes back to being caught.
+func TestHeldRunRidesItsLoop(t *testing.T) {
+	holdSet(t, 0.6)
+	was := LorenzR
+	t.Cleanup(func() { LorenzR = was })
+	step, ok := FlowHeld("lorenz")
+	if !ok {
+		t.Fatal("not held")
+	}
+	r := &HoldRun{}
+	x, y, z := 1.0, 1.0, 20.0
+	run := func(n int, dt float64) {
+		for range n {
+			x, y, z = step(r, x, y, z, dt, 1)
+		}
+	}
+	run(40000, 0.005)
+	if !r.riding {
+		t.Fatal("not riding after 200 time units")
+	}
+	x0, y0, z0 := x, y, z
+	const parts = 1000
+	run(3*parts, r.loop.Period/parts)
+	if d := math.Hypot(math.Hypot(x-x0, y-y0), z-z0); d > 1e-3 {
+		t.Errorf("three times round it is %g from where it was", d)
+	}
+	x += 3
+	run(1, 0.005)
+	if r.riding {
+		t.Error("still riding after it was moved")
+	}
+	run(40000, 0.005)
+	LorenzR = 30
+	step, _ = FlowHeld("lorenz")
+	run(1, 0.005)
+	if r.riding {
+		t.Error("still riding the loop of other constants")
+	}
+	run(40000, 0.005)
+	if !r.riding {
+		t.Error("not caught by the loop at the new constants")
 	}
 }
