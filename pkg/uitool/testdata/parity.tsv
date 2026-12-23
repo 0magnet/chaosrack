@@ -271,6 +271,7 @@ syn-etim	4.5
 syn-fan	4.5	
 syn-fdec	3.8	
 syn-fm	3.2	
+syn-frz	5.3	the hint in the empty field is not drawn natively
 syn-idec	3.8	
 syn-indx	3.5	
 syn-inhm	3.8	
@@ -282,6 +283,7 @@ syn-lfow	4.5
 syn-name	5.3	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
+syn-outl	5.3	the hint in the empty field is not drawn natively
 syn-pan	5.6	
 syn-part	3.3	
 syn-phas	4.2	
@@ -293,7 +295,7 @@ syn-reso	4.0
 syn-root	4.5	
 syn-rstk	3.5	
 syn-scal	4.5	
-syn-shape	3.3	
+syn-shape	5.3	the hint in the empty field is not drawn natively
 syn-str	3.5	
 syn-strk	4.0	
 syn-sus	3.9	
