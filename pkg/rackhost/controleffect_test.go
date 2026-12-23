@@ -286,6 +286,8 @@ var trialRules = []trialRule{
 	{"syn-etim syn-efbk", trial{sets: synthHeld("syn-echo", "1", "syn-etim", "0.05"), keys: true, mute: true, size: 16}},
 	{"syn-vsiz", trial{sets: synthHeld("syn-verb", "1"), keys: true, mute: true}},
 	{"syn-arp", trial{sets: synthHeld("syn-wave", "0.5", "syn-arp", "up"), held: true, mute: true, size: 20}},
+	{"syn-wxt syn-wyt syn-wzt", trial{sets: synthHeld("syn-wxd", "1", "syn-wyd", "1", "syn-wzd", "1", "syn-wave", "1", "syn-str", "1", "wander-rate", "40"), keys: true, mute: true, size: 16}},
+	{"syn-wxd syn-wyd syn-wzd", trial{sets: synthHeld("syn-wave", "1", "syn-str", "1", "syn-brgt", "8", "syn-dark", "8", "wander-rate", "40"), keys: true, mute: true, size: 16}},
 	{"syn- keys-lvl", trial{sets: synthHeld("syn-wave", "0.5"), keys: true, mute: true}},
 	// The Drums and the Matrix.
 	{"drm-flow", trial{mute: true, size: 40}},
@@ -357,8 +359,6 @@ var trialRules = []trialRule{
 
 	// Wander, seen on the rack's signal and turning fast enough to tell.
 	{"wander-", trial{mute: true, sets: []string{"mix-rl-cl", "0", "mix-rl-wx", "1", "mix-rl-wz", "0.5", "wander-rate", "60"}, size: 20}},
-	{"syn-wxt syn-wyt syn-wzt", trial{sets: synthHeld("syn-wxd", "1", "syn-wyd", "1", "syn-wzd", "1", "syn-wave", "1", "syn-str", "1", "wander-rate", "40"), keys: true, mute: true, size: 16}},
-	{"syn-wxd syn-wyd syn-wzd", trial{sets: synthHeld("syn-wave", "1", "syn-str", "1", "syn-brgt", "8", "syn-dark", "8", "wander-rate", "40"), keys: true, mute: true, size: 16}},
 
 	// The Looper, with a loop in it.
 	{"loop-rec", trial{mute: true, sets: loopLoaded(4), size: 20}},

@@ -50,7 +50,7 @@ func TestWanderStandsUntilUsed(t *testing.T) {
 // The same settings give the same take after RESTART and in another rack,
 // and a link sets them.
 func TestWanderTakeRepeats(t *testing.T) {
-	const link = "#lorenz&wnf=chua&wnr=60&wnl=2&yxt=indx&yxd=0.4&yzt=pitch&mx=rl.wx~1"
+	const link = "#lorenz&wnf=chua&wnr=60&wnl=2&yxt=indx&yxd=0.4&yzt=pitch&mx=rl.wx"
 	r := newRack(t)
 	if _, skipped, _, err := r.LinkLoad(link, false); err != nil || len(skipped) > 0 {
 		t.Fatalf("skipped %v, %v", skipped, err)
@@ -69,7 +69,8 @@ func TestWanderTakeRepeats(t *testing.T) {
 	}
 	third := wanderTake(other, 1)
 	for c := range first {
-		if !slices.Equal(first[c], again[c]) {
+		const glide = 0.06 * sampleRate // the outputs come over to the start without a step
+		if !slices.Equal(first[c][glide:], again[c][glide:]) {
 			t.Errorf("output %d differs after RESTART", c)
 		}
 		if !slices.Equal(first[c], third[c]) {
