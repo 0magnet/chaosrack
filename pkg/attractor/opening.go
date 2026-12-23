@@ -228,10 +228,10 @@ type QuietHint struct {
 	frames float64
 }
 
-// Text is what to write on the scene for model, whose sound has peaked at peak
-// in the last frames sixtieths of a second, or nothing.
-func (q *QuietHint) Text(model string, peak, frames float64) string {
-	needs := ModelOf(model).Needs
+// Text is needs, what the caller would write on the scene for model, once its
+// sound has peaked under a hair for a while, or nothing. It peaked at peak in
+// the last frames sixtieths of a second.
+func (q *QuietHint) Text(model, needs string, peak, frames float64) string {
 	if model != q.model || peak > quietPeak || needs == "" {
 		*q = QuietHint{model: model}
 		return ""

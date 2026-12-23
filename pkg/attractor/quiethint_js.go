@@ -6,6 +6,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/looper"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 )
 
@@ -16,6 +17,9 @@ var quietNote struct {
 	shown string
 	el    js.Value
 	l, r  []float32
+	// plays has a click on the note play the loop, which a phone with no
+	// panel up has no other way to.
+	plays bool
 }
 
 // quietNoteStep looks for a sound, the given sixtieths of a second after the
@@ -24,7 +28,15 @@ func quietNoteStep(frames float64) {
 	q := &quietNote
 	mode := run.selectedMode
 	peak := float32(1)
-	if !opening.off && ModelOf(mode).Needs != "" {
+	needs := ModelOf(mode).Needs
+	if opening.off {
+		needs = ""
+	}
+	waiting := LoopWaits(mode, loops.loop.State())
+	if waiting {
+		needs = "▶ Play the loop, or press the key ["
+	}
+	if needs != "" {
 		if q.l == nil {
 			q.l, q.r = make([]float32, 2048), make([]float32, 2048)
 		}
@@ -34,14 +46,21 @@ func quietNoteStep(frames float64) {
 			peak = max(peak, abs32(q.l[i]), abs32(q.r[i]))
 		}
 	}
-	text := q.hint.Text(mode, float64(peak), frames)
+	text := q.hint.Text(mode, needs, float64(peak), frames)
+	q.plays = waiting && text != ""
 	if text == "" && q.shown == "" {
 		return
 	}
 	if !q.el.Truthy() {
 		q.el = dom.Doc.Call("createElement", "div")
 		q.el.Set("id", "quiet-note")
-		q.el.Get("style").Set("cssText", gridLabelCSS+";color:#ebeef5;pointer-events:none;z-index:2147482000")
+		q.el.Get("style").Set("cssText", gridLabelCSS+";color:#ebeef5;cursor:pointer;z-index:2147482000")
+		dom.On(q.el, "click", func(js.Value, []js.Value) any {
+			if q.plays {
+				loops.push(looper.ControlPress)
+			}
+			return nil
+		})
 		dom.Body.Call("appendChild", q.el)
 	}
 	if text != q.shown {
@@ -52,6 +71,11 @@ func quietNoteStep(frames float64) {
 			display = "block"
 		}
 		q.el.Get("style").Set("display", display)
+		pointer := "none"
+		if q.plays {
+			pointer = "auto"
+		}
+		q.el.Get("style").Set("pointerEvents", pointer)
 	}
 	if text != "" {
 		captionPlace(q.el, racklink.Caption{Size: 1})

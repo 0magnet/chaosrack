@@ -169,8 +169,16 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	now := r.sound.now()
 	frames := attractor.FramesElapsed(float64(now.Sub(r.opening.quietAt)) / 1e6)
 	r.opening.quietAt = now
+	never := r.opening.never
 	r.mu.Unlock()
-	if !on || w < 160 || h < 90 || attractor.ModelOf(model).Needs == "" {
+	r.sound.mu.Lock()
+	waiting := !never && attractor.LoopWaits(model, r.sound.loop.loop.State())
+	r.sound.mu.Unlock()
+	needs := attractor.ModelOf(model).Needs
+	if waiting {
+		needs = attractor.LoopHint
+	}
+	if !on && !waiting || w < 160 || h < 90 || needs == "" {
 		return gridMark{}, false
 	}
 	left, right := r.sound.window(quietWindow)
@@ -184,7 +192,7 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	if model == "waterfall" && r.value("wfall-src") == "0" && len(r.analyzers.wfall.w.Figure().Points) == 0 {
 		peak = 0 // a sound is no sweep, which the decay is measured from
 	}
-	text := r.opening.quiet.Text(model, peak, frames)
+	text := r.opening.quiet.Text(model, needs, peak, frames)
 	r.mu.Unlock()
 	if text == "" {
 		return gridMark{}, false

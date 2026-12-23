@@ -66,16 +66,16 @@ func TestOpeningFrame(t *testing.T) {
 
 func TestQuietHint(t *testing.T) {
 	var q QuietHint
-	if got := q.Text("takens", 0, 30); got != "" {
+	if got := q.Text("takens", ModelOf("takens").Needs, 0, 30); got != "" {
 		t.Errorf("half a second of silence says %q", got)
 	}
-	if got := q.Text("takens", 0, 90); got == "" {
+	if got := q.Text("takens", ModelOf("takens").Needs, 0, 90); got == "" {
 		t.Error("two seconds of silence say nothing")
 	}
-	if got := q.Text("takens", 0.1, 1); got != "" {
+	if got := q.Text("takens", ModelOf("takens").Needs, 0.1, 1); got != "" {
 		t.Errorf("with a sound it says %q", got)
 	}
-	if got := q.Text("lorenz", 0, 900); got != "" {
+	if got := q.Text("lorenz", ModelOf("lorenz").Needs, 0, 900); got != "" {
 		t.Errorf("lorenz, which needs no sound, says %q", got)
 	}
 }
