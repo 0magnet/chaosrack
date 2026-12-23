@@ -80,7 +80,11 @@ type Rack struct {
 	outsideBox map[string][4]float64
 	inBank     map[string]bool
 	calib      map[string]string
-	selector   string
+	// flatTurning is the model auto-rotate was turned on for by hand or by a
+	// link. A plane figure turns only then, as the page switches it off when
+	// one is chosen.
+	flatTurning string
+	selector    string
 
 	scene scene
 	// caption is narration over the scene (caption.go).
@@ -405,6 +409,27 @@ func (r *Rack) setHeld(id, value string) error {
 	return err
 }
 
+// flatTurningNote keeps what model auto-rotate was turned on for, control id
+// having been set to v. Another model, or the section posed anew (poseKey),
+// comes up still. Called with r.mu held.
+func (r *Rack) flatTurningNote(id, v string) {
+	switch {
+	case id == "auto-rotate":
+		if v == "1" {
+			r.flatTurning = r.model()
+		}
+	case id == r.selector || isFamily(id) || id == "lattice-src" || id == "sect-view":
+		r.flatTurning = ""
+	}
+}
+
+// turningAxes are the axes the model turns about, and whether auto-rotate
+// turns it: a flat model only when it was turned on for it.
+func turningAxes(auto, flat, flatTurning bool, rate [3]float64) (turns bool, axes [3]bool) {
+	turns = auto && (!flat || flatTurning)
+	return turns, [3]bool{rate[0] != 0, rate[1] != 0 || turns, rate[2] != 0}
+}
+
 // set is Set with r.mu held.
 func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
@@ -434,6 +459,7 @@ func (r *Rack) set(id, value string) error {
 	}
 	c.Value = v
 	r.mirrorIntegrator(id, v)
+	r.flatTurningNote(id, v)
 	for _, s := range r.soundSet(id) {
 		// A generator's OUT moves its pins, as a hand on the Mixer would, so
 		// their lamps light too, and the pins turn OUT; a preset moves the
@@ -1108,6 +1134,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.camSync()
 	on := r.value("power-sw") != "0"
 	auto := r.value("auto-rotate") != "0"
+	flatTurning := r.flatTurning == key
 	tbc := r.value("tbc-sw") != "0"
 	rate := [3]float64{r.number("rotation-controls-x"), r.number("rotation-controls-y"), r.number("rotation-controls-z")}
 	zoom := r.number("camera-zoom")
@@ -1166,7 +1193,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	// A picture on a plane comes up face-on and holds still, as the page sets
 	// its textured planes up: a hand or the rate knobs still turn it.
 	posed, flat := r.poseKey(key)
-	s.pose(posed, heard.quad != nil || len(heard.quads) > 0 || flat, on && !paused, auto, rate, dt)
+	flat = flat || heard.quad != nil || len(heard.quads) > 0
+	turns, _ := turningAxes(auto, flat, flatTurning, rate)
+	s.pose(posed, flat, on && !paused, turns, rate, dt)
 	if poseTo != nil {
 		s.angle = *poseTo
 	}
@@ -1678,7 +1707,7 @@ func (s *scene) pose(key string, flat, running, auto bool, rate [3]float64, dt f
 	}
 	s.posed = key
 	if running && !s.turned {
-		if auto && !flat {
+		if auto {
 			rate[1] += attractor.AutoRotY
 		}
 		for i := range s.angle {

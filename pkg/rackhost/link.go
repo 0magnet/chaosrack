@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -37,7 +38,18 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		defaults = nil
 	}
 	for id, v := range defaults {
-		_ = r.Set(id, v) //nolint:errcheck // the catalog's own value
+		_ = r.linkSet(id, v) //nolint:errcheck // the catalog's own value
+	}
+	if !merge {
+		// The rings go back to following the model, and what no control holds
+		// to where the rack opens.
+		r.mu.Lock()
+		r.analyzers.colors.Forget()
+		r.analyzers.lastFlow = "lorenz"
+		r.sound.mu.Lock()
+		r.sound.wob.SetBypass(false)
+		r.sound.mu.Unlock()
+		r.mu.Unlock()
 	}
 	model := ""
 	if !strings.Contains(parts[0], "=") {
@@ -46,6 +58,10 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			return nil, nil, nil, fmt.Errorf("the model: %w", err)
 		}
 		applied = append(applied, "model="+model)
+		r.mu.Lock()
+		r.followMode(r.model())
+		r.flatTurning = ""
+		r.mu.Unlock()
 	}
 	for _, p := range parts {
 		if p == "" {
@@ -54,6 +70,10 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		k, v, _ := strings.Cut(p, "=")
 		if uv, uerr := url.QueryUnescape(v); uerr == nil {
 			v = uv
+		}
+		k, v, says := attractor.LinkKeyCurrent(link, k, v)
+		if !says {
+			continue // it says nothing any more
 		}
 		id, ok := byKey[k]
 		if name, param := strings.CutPrefix(k, "p."); param && model != "" {
@@ -80,6 +100,24 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				continue
 			}
 			applied = append(applied, p)
+		case k == attractor.LinkBifSweep:
+			if serr := r.linkSweepSet(v); serr != nil {
+				skipped = append(skipped, p+" ("+serr.Error()+")")
+				continue
+			}
+			applied = append(applied, p)
+		case k == attractor.LinkFVFEffect:
+			r.linkEffectSet(v != "0")
+			applied = append(applied, p)
+		case linkColorKnobs[k] != "":
+			if serr := r.linkColorSet(linkColorKnobs[k], v); serr != nil {
+				skipped = append(skipped, p+" ("+serr.Error()+")")
+				continue
+			}
+			for _, knob := range []string{"-hue", "-lvl"} {
+				delete(defaults, linkColorKnobs[k]+knob)
+			}
+			applied = append(applied, p)
 		case !ok:
 			skipped = append(skipped, p+" (no native control has this key)")
 		case id == synthPresetSelector && strings.HasPrefix(v, keysynth.UserPresetOption("")):
@@ -94,9 +132,14 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			}
 			applied = append(applied, p)
 		default:
-			if serr := r.Set(id, v); serr != nil {
+			if serr := r.linkSet(id, v); serr != nil {
 				skipped = append(skipped, p+" ("+serr.Error()+")")
 				continue
+			}
+			if id == "auto-rotate" && v == "1" {
+				r.mu.Lock()
+				r.flatTurning = r.model()
+				r.mu.Unlock()
 			}
 			applied = append(applied, p)
 		}
@@ -120,12 +163,23 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	byKey, defaults = map[string]string{}, map[string]string{}
-	// The page writes auto-rotate by a table of its own, so the catalog has no
-	// key for it.
-	if i, ok := r.byID["auto-rotate"]; ok {
-		byKey["ar"] = "auto-rotate"
-		if d, ok := r.calib["auto-rotate"]; ok && d != r.ctls[i].Value {
-			defaults["auto-rotate"] = d
+	// The page writes these by a table of its own, so the catalog has no keys
+	// for them. The rings are left out of the defaults: they follow the model.
+	for key, id := range attractor.LinkControls() {
+		i, ok := r.byID[id]
+		if !ok {
+			continue
+		}
+		byKey[key] = id
+		if d, ok := r.calib[id]; ok && d != r.ctls[i].Value && key != "gs" && key != "gc" {
+			defaults[id] = d
+		}
+	}
+	for _, base := range linkColorKnobs {
+		for _, id := range []string{base + "-hue", base + "-lvl"} {
+			if d, ok := r.calib[id]; ok && d != r.value(id) {
+				defaults[id] = d
+			}
 		}
 	}
 	for _, c := range r.ctls {
@@ -172,4 +226,60 @@ func (r *Rack) controlOn(id string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return slices.ContainsFunc(r.ctls, func(c racktui.Control) bool { return c.ID == id })
+}
+
+// linkColorKnobs are the color knobs a link's colors dial, by key. The page
+// carries the swatches', which are colors and no controls here.
+var linkColorKnobs = map[string]string{"cb": "ck-color-base", "cm": "ck-color-mid", "ct": "ck-color-top", "cg": "ck-color-bg"}
+
+// linkSet is Set for a link's control. Only the two rings are the operator's
+// choice of colors when a link names them (attractor.ColorFollow), as on the
+// page: a link with a backdrop alone leaves them following the model.
+func (r *Rack) linkSet(id, value string) error {
+	r.mu.Lock()
+	follow := r.analyzers.colors
+	r.mu.Unlock()
+	err := r.Set(id, value)
+	if id != "gradient-source" && id != "gradient-colors" {
+		r.mu.Lock()
+		r.analyzers.colors = follow
+		r.mu.Unlock()
+	}
+	return err
+}
+
+// linkColorSet dials color knob base to a link's color, six hex digits.
+func (r *Rack) linkColorSet(base, hex string) error {
+	if _, err := strconv.ParseUint(hex, 16, 32); err != nil || len(hex) != 6 {
+		return fmt.Errorf("%q is not a color", hex)
+	}
+	hue, level := attractor.KnobDial("#" + hex)
+	if err := r.linkSet(base+"-hue", strconv.FormatFloat(hue, 'f', 2, 64)); err != nil {
+		return err
+	}
+	return r.linkSet(base+"-lvl", strconv.FormatFloat(level, 'f', 2, 64))
+}
+
+// linkSweepSet has the bifurcation diagram sweep the constant with this id,
+// of whichever flow it is.
+func (r *Rack) linkSweepSet(id string) error {
+	flow, idx, ok := attractor.BifSweepOf(id)
+	if !ok {
+		return fmt.Errorf("%q is no flow's constant", id)
+	}
+	r.mu.Lock()
+	r.analyzers.lastFlow, r.analyzers.bif.flow = flow, flow
+	r.sweepOptions(dynamics.Constants(flow))
+	r.mu.Unlock()
+	return r.Set("bif-sweep", strconv.Itoa(idx))
+}
+
+// linkEffectSet turns the wobbulator's FX on, or lets the sound past it.
+func (r *Rack) linkEffectSet(on bool) {
+	r.sound.mu.Lock()
+	r.sound.wob.SetBypass(!on)
+	r.sound.mu.Unlock()
+	r.mu.Lock()
+	r.showModelSwitches(r.model())
+	r.mu.Unlock()
 }

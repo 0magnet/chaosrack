@@ -8,6 +8,9 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // A page's link sets the model and the controls it carries, and says what
@@ -158,6 +161,67 @@ func TestLinkLoadHoldsALinkedPoseStill(t *testing.T) {
 		}
 		if c.want == "0" && slices.Contains(reset, "auto-rotate") {
 			t.Errorf("%s says auto-rotate went to its default", c.link)
+		}
+	}
+}
+
+// The keys the page writes by its own table are taken too: the rings, the
+// switches, the colors, what the bifurcation sweeps and the wobbulator's FX.
+// What the next link leaves out goes back to where the rack opens.
+func TestLinkLoadTakesThePagesOwnKeys(t *testing.T) {
+	r := newRack(t)
+	applied, skipped, _, err := r.LinkLoad("#bifurcation&gs=4&gc=5&pm=1&bd=spectrogram&hb=1&lp=1&me=2&cb=00ff00&bfs=rossler-c&p.rossler-a=0.3&fvx=0", false)
+	if err != nil || len(skipped) > 0 {
+		t.Fatalf("applied %q, skipped %q: %v", applied, skipped, err)
+	}
+	want := map[string]string{
+		"gradient-source": "4", "gradient-colors": "5", "persist-model": "1", "bg-visual": "spectrogram", "handles-on": "1",
+		"mp-loop": "1", "measure-mode": "2", "ck-color-base-hue": "120", "ck-color-base-lvl": "50", "rossler-a": "0.3",
+	}
+	for id, v := range want {
+		if got := r.value(id); got != v {
+			t.Errorf("%s is %q, want %q", id, got, v)
+		}
+	}
+	r.mu.Lock()
+	r.bifFigure(true)
+	idx := attractor.SweepParam(dynamics.Constants(r.analyzers.bif.flow), int(r.number("bif-sweep")))
+	if id := dynamics.Constants(r.analyzers.bif.flow)[idx].ID; id != "rossler-c" {
+		t.Errorf("the diagram sweeps %s", id)
+	}
+	r.mu.Unlock()
+	if !r.sound.wob.Bypassed() {
+		t.Error("fvx=0 left the wobbulator's FX on")
+	}
+	if _, _, _, err := r.LinkLoad("#spectrogram", false); err != nil {
+		t.Fatal(err)
+	}
+	heat := attractor.ModelColorDefault("spectrogram")
+	for id, v := range map[string]string{
+		"gradient-source": heat.Src, "gradient-colors": heat.Map, "persist-model": "0", "bg-visual": "", "handles-on": "0",
+		"mp-loop": "0", "measure-mode": "0", "ck-color-base-hue": "0",
+	} {
+		if got := r.value(id); got != v {
+			t.Errorf("after a bare link %s is %q, want %q", id, got, v)
+		}
+	}
+	if r.sound.wob.Bypassed() {
+		t.Error("a bare link left the wobbulator bypassed")
+	}
+}
+
+// A plane figure comes up still, and turns when its link says so.
+func TestALinkTurnsAFlatModel(t *testing.T) {
+	for link, turns := range map[string]bool{"#fvf": false, "#fvf&ar=1": true, "#bifurcation": false, "#bifurcation&ar=1": true, "#lorenz": true} {
+		r, c := idleRack(t, "torus")
+		if _, _, _, err := r.LinkLoad(link, false); err != nil {
+			t.Fatal(err)
+		}
+		watch(t, r, c, 0.2)
+		at := r.scene.angle[1]
+		watch(t, r, c, 1)
+		if got := r.scene.angle[1] != at; got != turns {
+			t.Errorf("%s turns %v, want %v", link, got, turns)
 		}
 	}
 }

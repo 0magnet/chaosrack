@@ -816,6 +816,9 @@ func applyHostPageTweaks() {
 	if isTexturePlane(run.selectedMode) {
 		spect.setSpectrogramCamera()
 	}
+	if opensStill(run.selectedMode) {
+		perma.viewReapply()
+	}
 
 	// Nothing to re-apply here any more. This used to put auto-rotate's Y-rate
 	// contribution back after randomizeOrientation zeroed the spin sliders, and

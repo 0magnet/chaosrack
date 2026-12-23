@@ -26,7 +26,7 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 	}
 	// Keys applyStateFrom and applyControl read before any control does.
 	seen := map[string]string{}
-	for _, k := range []string{"rot", "drag", "q", "pl", "am", "bk", "eq", "fr", "mx"} {
+	for _, k := range []string{"rot", "drag", "q", "pl", "am", "bk", "eq", "fr", "mx", LinkBifSweep, LinkFVFEffect, LinkRackBay} {
 		seen[k] = "the restore itself"
 	}
 	add := func(key, where string) {

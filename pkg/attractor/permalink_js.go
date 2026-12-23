@@ -24,67 +24,6 @@ import (
 // only when the model is held still (auto-rotate off, spin rates 0) so it
 // doesn't churn the URL while rotating.
 
-// permaCtl maps a hash key to a DOM control. check = checkbox (else the
-// element's .value is used; color inputs are stored without the leading #).
-type permaCtl struct {
-	key   string
-	id    string
-	check bool
-}
-
-// Numeric registry-owned controls (zoom, pans, spin rates, speed, trail,
-// line, rainbow, sonify rate/level, …) are NOT listed here: they serialize
-// and restore straight from builtControls via their ControlDesc.PermaKey —
-// the row below would just duplicate the descriptor. This table now carries
-// only the kinds the registry can't express yet: selects, colors, checkboxes.
-var permaCtls = []permaCtl{
-	// The backdrop was carried by nothing at all while it was four switches —
-	// none of them was ever enrolled here, so a link with a spectrogram behind
-	// the model arrived without one. It is a select now, which is a kind this
-	// table can express, so it is in.
-	{"bd", "bg-visual", false},
-	{"gs", "gradient-source", false},
-	{"gc", "gradient-colors", false},
-	{"cb", "color-base", false},
-	{"cm", "color-mid", false},
-	{"ct", "color-top", false},
-	{"cg", "color-bg", false},
-	{"ar", "auto-rotate", true},
-	{"tb", "tbc-sw", true},
-	{"pt", "use-points", true},
-	{"sw", "swarm-sw", true},
-	{"dn", "density-sw", true},
-	{"ps", "persist-trail", true},
-	{"rb", "ring-sw", true},
-	{"pm", "persist-model", true},
-	{"pw", "persist-sweep", true},
-	{LissajousKeysLink, LissajousKeysID, true},
-	{"vo", "grid-ovl", true},
-	{"vt", "grid-lbl", true},
-	{"vq", "grid-log", true},
-	{"vr", "grid-lbl-rec", true},
-	{"vw", "view-n", false},
-	{"wp", "sweep-p", false},
-	{"w2", "sweep2-p", false},
-	{"sg", "scope-grat", true},
-	{"rm", "rec-mon-on", true},
-	{"vm", "view-mon-on", true},
-	{"vl", "link-sw", true},
-	{"vf", "focus-n", false},
-	{"po", "sect-sw", true},
-	{"mb", "mo-beam", true},
-	{"mc", "mo-cam", true},
-	{"la", "lat-on", true},
-	{"rp", "rhythm-preset", false},
-	{"ph", "phys-sw", true},
-	{"gr", "gradient-reverse", true},
-	{"ky", "color-key-sw", true},
-	{"wt", "water-touch", true},
-	{"sk", "skin-visual", false},
-	{"fl", "spect-fill", true},
-	{"in", "show-info", true},
-}
-
 // permalinkState is the permalink's bookkeeping: what was last written, the
 // defaults, and what a link pins.
 type permalinkState struct {
@@ -124,6 +63,10 @@ type permalinkState struct {
 	// them after zeroing the rate sliders.
 	hashPinnedSpin map[string]string
 
+	// linked is the last link applied, for the parts of it a model that opens
+	// face-on puts back at boot (viewReapply).
+	linked string
+
 	// hashPinnedPose is true when the loaded permalink specified an explicit
 	// orientation (&rot= or &drag=), so the startup randomizer should stand down.
 	hashPinnedPose bool
@@ -133,8 +76,6 @@ var perma = permalinkState{
 	defaults:       map[string]string{},
 	hashPinnedSpin: map[string]string{},
 }
-
-func isColorKey(k string) bool { return k == "cb" || k == "cm" || k == "ct" || k == "cg" }
 
 // formatModRoute renders a paramMod as the permalink wire form
 // channel~band0,band1,…~level[~shape] — the ONE serializer for m./vm.
@@ -232,6 +173,15 @@ func (pe *permalinkState) defaultOf(key string) string {
 		return ModelColorDefault(run.selectedMode).Src
 	case "gc":
 		return ModelColorDefault(run.selectedMode).Map
+	case "ar":
+		// A model that comes up face-on comes up still (faceFlatModel), so
+		// turning is what its link has to say.
+		if opensStill(run.selectedMode) {
+			return "0"
+		}
+	case LinkRackBay:
+		// Not the pristine value, which is this browser's own choice.
+		return "0"
 	}
 	return pe.defaults[key]
 }
@@ -276,6 +226,15 @@ func (pe *permalinkState) serializeState() string {
 	}
 
 	writeParams(&b)
+
+	if run.selectedMode == "bifurcation" {
+		bif.linkSweepWrite(&b)
+	}
+	// The wobbulator's FX. LSTN beside it is left out: it opens the
+	// microphone, which nobody should get from a link they were sent.
+	if fvf.Bypassed() {
+		b.WriteString("&" + LinkFVFEffect + "=0")
+	}
 
 	// Custom mode: the equations + their parameters.
 	if run.selectedMode == "custom" {
@@ -597,6 +556,11 @@ func applyControl(key, val string) {
 		setAutoRotate(val == "1")
 		return
 	}
+	// Shown, and not kept as this browser's choice, which its owner made.
+	if key == LinkRackBay {
+		rackBayShow(val == "1")
+		return
+	}
 	// Registry-owned numeric controls first: set the slider, dispatch input
 	// (the descriptor's listener updates cache + LED).
 	for _, ctl := range builtControls {
@@ -624,14 +588,6 @@ func applyControl(key, val string) {
 			dom.Fire(ctl.slider, "input")
 			return
 		}
-	}
-	// gc=1 was the mono palette, which is now the src ring's OFF position: the
-	// map ring has no such value to be set to, so a link written before the
-	// split would silently land on nothing and the trace would come up colored.
-	// Translated rather than dropped, because a permalink records a LOOK and
-	// "one flat color" is one somebody chose.
-	if key == "gc" && val == "1" {
-		key, val = "gs", strconv.Itoa(GradientSourceOff)
 	}
 	for _, c := range permaCtls {
 		if c.key != key {
@@ -663,10 +619,29 @@ func applyParam(suffix, val string) {
 		el = dom.Doc.Call("getElementById", suffix)
 	}
 	if !el.Truthy() {
+		// Another model's, whose bank is not built: the flow a diagram sweeps.
+		paramSetUnbuilt(suffix, val)
 		return
 	}
 	el.Set("value", val)
 	dom.Fire(el, "input")
+}
+
+// paramSetUnbuilt sets the parameter with this id, held to its range, where
+// the page has no control for it yet; the control starts from the value.
+func paramSetUnbuilt(id, val string) {
+	v, ok := linkFloat(val)
+	if !ok {
+		return
+	}
+	for _, ps := range attractorParams {
+		for _, p := range ps {
+			if p.ID == id {
+				*p.Value = min(max(float32(v), p.Min), p.Max)
+				return
+			}
+		}
+	}
 }
 
 func applyRot(val string) {
@@ -696,6 +671,41 @@ func applyLinkedPose(link, val string) {
 	}
 }
 
+// viewReapply puts back what the link says of the view, after a model that
+// opens face-on has been squared up to the screen at boot.
+func (pe *permalinkState) viewReapply() {
+	var pose, drag string
+	for _, part := range strings.Split(pe.linked, "&") {
+		key, val, _ := strings.Cut(part, "=")
+		switch key {
+		case "rot":
+			pose = val
+		case "drag":
+			drag = val
+		case "ar", "z", "rx", "ry", "rz":
+			applyControl(key, val)
+		}
+	}
+	applyLinkedPose(pe.linked, pose)
+	applyDrag(drag)
+	syncKnobs()
+}
+
+// linkOnlyReset puts back what a link carries and Reset All leaves alone, so
+// a recalled link that does not say it finds it at its default.
+func linkOnlyReset() {
+	bif.lastFlowMode, bif.paramIdx = bifFlowDefault, -1
+	bif.invalidate()
+	bif.syncSweepCell()
+	fvf.SetBypass(false)
+	syncModelParts(run.selectedMode)
+	setSwitch("mp-loop", false)
+	if sel := dom.Doc.Call("getElementById", "measure-mode"); sel.Truthy() && sel.Get("value").String() != "0" {
+		sel.Set("value", "0")
+		dom.Fire(sel, "change")
+	}
+}
+
 // applyStateFromHash parses the URL hash and applies everything after the
 // mode token. Params first, then the mod routing map, then controls (and
 // modulation started if a route needs it), then the held pose.
@@ -710,6 +720,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	if len(h) < 2 {
 		return
 	}
+	pe.linked = h
 	parts := strings.Split(h[1:], "&")
 	if len(parts) < 2 {
 		return
@@ -751,6 +762,11 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			if s, err := url.QueryUnescape(val); err == nil {
 				ftext.textSet(s)
 			}
+		case key == LinkBifSweep:
+			bif.linkSweepSet(val)
+		case key == LinkFVFEffect:
+			fvf.SetBypass(val == "0")
+			syncModelParts(run.selectedMode)
 		case key == "bk":
 			back.applyPerma(val)
 		case key == "eq":
@@ -790,40 +806,6 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	// still-view link is faithfully restored (save→restore fidelity).
 	pe.hashPinnedPose = poseVal != "" || dragVal != ""
 	syncKnobs() // move fixed-knob pointers to the restored values
-}
-
-// currentLinkKey is a link's key and value as they are spelled now, for a
-// link h written when they were spelled otherwise; not ok for a key that no
-// longer says anything.
-func currentLinkKey(h, key, val string) (string, string, bool) {
-	// fr was the Front SWITCH, which the Fore knob replaced. A link written
-	// before that carries fr=1 and no fo, and it meant "all of the model in
-	// front of the rack" — which is the knob at +1. Translated rather than
-	// ignored, because a permalink is a promise that what you shared is what
-	// they see, and silently dropping it would put the model behind the rack
-	// for everyone holding an old link.
-	if key == "fr" {
-		if val == "1" && !strings.Contains(h, "&fo=") {
-			key, val = "fo", "1"
-		} else {
-			return "", "", false
-		}
-	}
-	// sk was the Spectro-skin SWITCH, which the skin SELECTOR replaced when
-	// the terminal and the desk became skins too. A link written before that
-	// carries sk=1, meaning the one skin there was; the selector spells that
-	// "spectrogram". Same key, because the meaning is the same — what is
-	// painted on the model — and a link should not stop working over a
-	// widening.
-	if key == "sk" {
-		switch val {
-		case "1":
-			val = "spectrogram"
-		case "0":
-			val = ""
-		}
-	}
-	return key, val, true
 }
 
 // applyLinkedCustom compiles what a link said of the Custom model, once all
@@ -954,3 +936,6 @@ func refitRestoredCustom() {
 	camPanel.cameraControl.Set("value", zoom)
 	dom.Fire(camPanel.cameraControl, "input")
 }
+
+// isColorKey is whether k carries a color, written without its #.
+func isColorKey(k string) bool { return k == "cb" || k == "cm" || k == "ct" || k == "cg" }

@@ -104,6 +104,9 @@ func faceFlatModel(mode string) {
 	}
 }
 
+// opensStill reports whether mode comes up face-on with auto-rotate off.
+func opensStill(mode string) bool { return isTexturePlane(mode) || flatNow(mode) }
+
 // flatNow reports whether mode draws a plane figure as its knobs stand.
 func flatNow(mode string) bool {
 	return isFlatScope(mode) || (mode == "poincare" && sect.View() != sectViewPlane)

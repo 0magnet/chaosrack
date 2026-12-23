@@ -30,14 +30,6 @@ import (
 // rackPortraitFPS is the frames a second of the loops the rack draws.
 const rackPortraitFPS = 20
 
-// linkControls are the page's own link keys, which the native rack's LinkLoad
-// does not know, and the controls they are.
-var linkControls = map[string]string{
-	"gs": "gradient-source", "gc": "gradient-colors", "bd": "bg-visual", "ps": "persist-trail",
-	"pm": "persist-model", "dn": "density-sw", "sw": "swarm-sw", "ph": "phys-sw", "ar": "auto-rotate",
-	"sk": "skin-visual", "gr": "gradient-reverse",
-}
-
 // rackLinkOpen sets o as the page is set when it opens model key's link with
 // these fields, and fails on a field the native rack cannot take, so a
 // picture and the link on it cannot differ.
@@ -57,8 +49,6 @@ func rackLinkOpen(o *rackhost.Offline, key, link string) error {
 			err = rackMixerSet(o, v)
 		case k == "midi":
 			err = rackNotesPlay(o, v)
-		case linkControls[k] != "":
-			err = o.Set(linkControls[k], v)
 		default:
 			rest = append(rest, f)
 		}

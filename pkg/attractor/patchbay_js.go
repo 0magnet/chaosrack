@@ -78,6 +78,7 @@ func recallLink(snapshot string, reset bool) {
 	mode := hashModeOf(snapshot)
 	if reset {
 		onResetAll(js.Undefined(), nil)
+		linkOnlyReset()
 	}
 	if knownMode(mode) && mode != run.selectedMode {
 		if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {

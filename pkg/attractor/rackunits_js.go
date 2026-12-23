@@ -448,15 +448,23 @@ func unitFrameWidthPx() float64 {
 // whether the metalwork is painted.
 var bayOn bool
 
+// rackBayShow draws the frame's metalwork or leaves it off, for this page only.
+func rackBayShow(on bool) {
+	bayOn = on
+	if sw := dom.Doc.Call("getElementById", "handles-on"); sw.Truthy() {
+		sw.Set("checked", on)
+	}
+	layoutRackHandles()
+}
+
 // setRackBay turns the frame's metalwork on or off and remembers it.
 func setRackBay(on bool) {
-	bayOn = on
+	rackBayShow(on)
 	v := "0"
 	if on {
 		v = "1"
 	}
 	lsSet("wasmstuff-handles", v)
-	layoutRackHandles()
 }
 
 // restoreRackBay puts the stored choice back at boot.

@@ -21,9 +21,11 @@ package attractor
 
 import (
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -59,7 +61,7 @@ type bifurcation struct {
 }
 
 var bif = bifurcation{
-	lastFlowMode: "lorenz",
+	lastFlowMode: bifFlowDefault,
 	paramIdx:     -1,
 	depth:        0.33,
 }
@@ -279,6 +281,31 @@ func (b *bifurcation) syncSweepCell() {
 	}
 }
 
+// linkSweepWrite writes what is swept into a link: the constant, where it is
+// not Lorenz's first, and the flow's other constants that are off their
+// defaults, which the diagram is drawn at.
+func (b *bifurcation) linkSweepWrite(w *strings.Builder) {
+	if id := bifSweepLink(b.lastFlowMode, b.paramIdx); id != "" {
+		w.WriteString("&" + LinkBifSweep + "=" + id)
+	}
+	for _, p := range attractorParams[b.lastFlowMode] {
+		if linkCarries(p) {
+			w.WriteString("&p." + p.ID + "=" + permaFmt(*p.Value))
+		}
+	}
+}
+
+// linkSweepSet sweeps the constant a link names, of whichever flow it is.
+func (b *bifurcation) linkSweepSet(id string) {
+	flow, idx, ok := BifSweepOf(id)
+	if !ok {
+		return
+	}
+	b.lastFlowMode, b.paramIdx = flow, idx
+	b.invalidate()
+	b.syncSweepCell()
+}
+
 // syncDepthCell blanks DEPTH's readout while the audio drive is off.
 func (b *bifurcation) syncDepthCell() {
 	cs := dom.Doc.Call("querySelectorAll", `[data-param="bif-depth"]`)
@@ -302,3 +329,17 @@ func (b *bifurcation) appendCursorReadout(host js.Value) {
 func init() {
 	registerGenerate("bifurcation", bif.generateBifurcation)
 }
+
+// bifSweepLink is the id of the constant a diagram of flow sweeps at choice
+// idx, or "" for the one the rack opens on, Lorenz's first.
+func bifSweepLink(flow string, idx int) string {
+	ps := dynamics.Constants(flow)
+	i := SweepParam(ps, idx)
+	if i < 0 || flow == bifFlowDefault && i == SweepParam(ps, -1) {
+		return ""
+	}
+	return ps[i].ID
+}
+
+// bifFlowDefault is the flow the diagram is of until another has been shown.
+const bifFlowDefault = "lorenz"

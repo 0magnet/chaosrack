@@ -147,3 +147,133 @@ func linkAngles(val string) (deg [3]float64, ok bool) {
 	}
 	return deg, true
 }
+
+// permaCtl maps a hash key to a DOM control. check = checkbox (else the
+// element's .value is used; color inputs are stored without the leading #).
+type permaCtl struct {
+	key   string
+	id    string
+	check bool
+}
+
+// Numeric registry-owned controls (zoom, pans, spin rates, speed, trail,
+// line, rainbow, sonify rate/level, …) are NOT listed here: they serialize
+// and restore straight from builtControls via their ControlDesc.PermaKey —
+// the row below would just duplicate the descriptor. This table now carries
+// only the kinds the registry can't express yet: selects, colors, checkboxes.
+//
+// It is the native rack's too (LinkControls), so it is outside the page's files.
+var permaCtls = []permaCtl{
+	// The backdrop was carried by nothing at all while it was four switches —
+	// none of them was ever enrolled here, so a link with a spectrogram behind
+	// the model arrived without one. It is a select now, which is a kind this
+	// table can express, so it is in.
+	{"bd", "bg-visual", false},
+	{"gs", "gradient-source", false},
+	{"gc", "gradient-colors", false},
+	{"cb", "color-base", false},
+	{"cm", "color-mid", false},
+	{"ct", "color-top", false},
+	{"cg", "color-bg", false},
+	{"ar", "auto-rotate", true},
+	{"tb", "tbc-sw", true},
+	{"pt", "use-points", true},
+	{"sw", "swarm-sw", true},
+	{"dn", "density-sw", true},
+	{"ps", "persist-trail", true},
+	{"rb", "ring-sw", true},
+	{"pm", "persist-model", true},
+	{"pw", "persist-sweep", true},
+	{LissajousKeysLink, LissajousKeysID, true},
+	{"vo", "grid-ovl", true},
+	{"vt", "grid-lbl", true},
+	{"vq", "grid-log", true},
+	{"vr", "grid-lbl-rec", true},
+	{"vw", "view-n", false},
+	{"wp", "sweep-p", false},
+	{"w2", "sweep2-p", false},
+	{"sg", "scope-grat", true},
+	{"rm", "rec-mon-on", true},
+	{"vm", "view-mon-on", true},
+	{"vl", "link-sw", true},
+	{"vf", "focus-n", false},
+	{"po", "sect-sw", true},
+	{"mb", "mo-beam", true},
+	{"mc", "mo-cam", true},
+	{"la", "lat-on", true},
+	{"rp", "rhythm-preset", false},
+	{"ph", "phys-sw", true},
+	{"gr", "gradient-reverse", true},
+	{"ky", "color-key-sw", true},
+	{"wt", "water-touch", true},
+	{"sk", "skin-visual", false},
+	{"fl", "spect-fill", true},
+	{"in", "show-info", true},
+	// Which measure MODE is armed for. The points already picked stay out.
+	{"me", "measure-mode", false},
+	{"lp", "mp-loop", true},
+	{LinkRackBay, "handles-on", true},
+}
+
+// Link keys the page and the native rack both read by name.
+const (
+	LinkRackBay   = "hb"  // the frame's ears and rails, Console's Rack bay
+	LinkBifSweep  = "bfs" // the constant the bifurcation diagram sweeps, by its id
+	LinkFVFEffect = "fvx" // the wobbulator's FX switch, 0 when it is bypassed
+)
+
+// LinkControls are the controls a link carries by the table above, by key.
+func LinkControls() map[string]string {
+	out := make(map[string]string, len(permaCtls))
+	for _, c := range permaCtls {
+		out[c.key] = c.id
+	}
+	return out
+}
+
+// currentLinkKey is a link's key and value as they are spelled now, for a
+// link h written when they were spelled otherwise; not ok for a key that no
+// longer says anything.
+func currentLinkKey(h, key, val string) (string, string, bool) {
+	// fr was the Front SWITCH, which the Fore knob replaced. A link written
+	// before that carries fr=1 and no fo, and it meant "all of the model in
+	// front of the rack" — which is the knob at +1. Translated rather than
+	// ignored, because a permalink is a promise that what you shared is what
+	// they see, and silently dropping it would put the model behind the rack
+	// for everyone holding an old link.
+	if key == "fr" {
+		if val == "1" && !strings.Contains(h, "&fo=") {
+			key, val = "fo", "1"
+		} else {
+			return "", "", false
+		}
+	}
+	// sk was the Spectro-skin SWITCH, which the skin SELECTOR replaced when
+	// the terminal and the desk became skins too. A link written before that
+	// carries sk=1, meaning the one skin there was; the selector spells that
+	// "spectrogram". Same key, because the meaning is the same — what is
+	// painted on the model — and a link should not stop working over a
+	// widening.
+	if key == "sk" {
+		switch val {
+		case "1":
+			val = "spectrogram"
+		case "0":
+			val = ""
+		}
+	}
+	// gc=1 was the mono palette, which is now the src ring's OFF position: the
+	// map ring has no such value to be set to, so a link written before the
+	// split would silently land on nothing and the trace would come up colored.
+	// Translated rather than dropped, because a permalink records a LOOK and
+	// "one flat color" is one somebody chose.
+	if key == "gc" && val == "1" {
+		key, val = "gs", strconv.Itoa(GradientSourceOff)
+	}
+	return key, val, true
+}
+
+// LinkKeyCurrent is currentLinkKey, for a native rack loading a page's link.
+func LinkKeyCurrent(link, key, val string) (string, string, bool) {
+	return currentLinkKey(link, key, val)
+}

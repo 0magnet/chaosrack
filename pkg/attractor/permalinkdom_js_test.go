@@ -118,6 +118,10 @@ func linkMarkupControls(t *testing.T, d js.Value) {
 		return ""
 	}
 	for _, c := range permaCtls {
+		if c.id == "mp-loop" { // the Player's, which Go builds
+			d.Call("input", c.id, "", false)
+			continue
+		}
 		at := strings.Index(controlsBody, `id="`+c.id+`"`)
 		m := tag.FindStringSubmatch(controlsBody[strings.LastIndex(controlsBody[:at], "<"):])
 		if m == nil {
@@ -273,5 +277,74 @@ func TestALinkedPoseStopsAutoRotate(t *testing.T) {
 		if view.ctl.autoRotate != want {
 			t.Errorf("%s leaves auto-rotate %v, want %v", link, view.ctl.autoRotate, want)
 		}
+	}
+}
+
+// A model that comes up face-on comes up still, so its link says when it was
+// turning, and says nothing when it was not.
+func TestALinkSaysAFlatModelTurns(t *testing.T) {
+	was, auto := run.selectedMode, view.ctl.autoRotate
+	defer func() { run.selectedMode, view.ctl.autoRotate = was, auto }()
+	for _, c := range []struct {
+		mode    string
+		turning bool
+		want    string
+	}{
+		{"fvf", true, "fvf&ar=1"}, {"fvf", false, "fvf"},
+		{"bifurcation", true, "bifurcation&ar=1"}, {"bifurcation", false, "bifurcation"},
+		{"lorenz", true, "lorenz"}, {"lorenz", false, "lorenz&ar=0"},
+	} {
+		linkDocument(t).Call("input", "auto-rotate", "", true)
+		pe := &permalinkState{hashPinnedSpin: map[string]string{}}
+		pe.capturePermaDefaults()
+		run.selectedMode = c.mode
+		setAutoRotate(c.turning)
+		if got := pe.serializeState(); got != c.want {
+			t.Errorf("%s turning %v is written %s", c.mode, c.turning, got)
+		}
+		// At boot the model is squared up after the link is applied.
+		pe.applyStateFrom("#" + c.want)
+		if opensStill(c.mode) {
+			setAutoRotate(false)
+			pe.viewReapply()
+		}
+		if view.ctl.autoRotate != c.turning {
+			t.Errorf("%s left auto-rotate %v", c.want, view.ctl.autoRotate)
+		}
+	}
+}
+
+// What the bifurcation diagram sweeps is in its link, with the flow it is of
+// and that flow's other constants, and so is the wobbulator's FX.
+func TestALinkCarriesTheSweepAndTheEffect(t *testing.T) {
+	was, flow, idx := run.selectedMode, bif.lastFlowMode, bif.paramIdx
+	defer func() {
+		run.selectedMode, bif.lastFlowMode, bif.paramIdx = was, flow, idx
+		fvf.SetBypass(false)
+	}()
+	linkDocument(t)
+	a := attractorParams["rossler"][0]
+	for _, p := range attractorParams["rossler"] {
+		if p.ID == "rossler-a" {
+			a = p
+		}
+	}
+	defer func() { *a.Value = a.Def }()
+	run.selectedMode, *a.Value = "bifurcation", 0.3
+	_, at, _ := BifSweepOf("rossler-c")
+	bif.lastFlowMode, bif.paramIdx = "rossler", at
+	fvf.SetBypass(true)
+	link := perma.serializeState()
+	if want := "bifurcation&bfs=rossler-c&p.rossler-a=0.3&fvx=0"; link != want {
+		t.Errorf("written %s, want %s", link, want)
+	}
+	*a.Value = a.Def
+	linkOnlyReset()
+	if got := perma.serializeState(); got != "bifurcation" {
+		t.Errorf("reset, it is written %s", got)
+	}
+	perma.applyStateFrom("#" + link)
+	if bif.lastFlowMode != "rossler" || bif.paramIdx != at || *a.Value != 0.3 || !fvf.Bypassed() {
+		t.Errorf("came back sweeping %s %d with a=%v, FX bypassed %v", bif.lastFlowMode, bif.paramIdx, *a.Value, fvf.Bypassed())
 	}
 }

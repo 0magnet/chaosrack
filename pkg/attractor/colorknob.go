@@ -42,3 +42,10 @@ func KnobColor(hue, level float64) [3]float32 {
 	s, v := levelToSV(level)
 	return colorspace.FromHSV(float32(hue/360), float32(s), float32(v))
 }
+
+// KnobDial is where a color knob's hue, in degrees, and Level stand for a
+// color, as #rrggbb. A muted color has no place on them, and gets the nearest.
+func KnobDial(hex string) (hue, level float64) {
+	h, s, v := knobHSV(hex)
+	return h, svToLevel(s, v)
+}

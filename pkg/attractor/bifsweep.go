@@ -199,3 +199,16 @@ func (b *BifSweep) Cursor(v, lo, hi float32, put func(x, y, frac float32)) {
 func BifAudioValue(env, depth, center, lower, upper float32) float32 {
 	return bifAudioValue(env, depth, center, lower, upper)
 }
+
+// BifSweepOf is the flow whose constant has this id and its number among
+// them: what a link's LinkBifSweep key names. ok is false for any other id.
+func BifSweepOf(id string) (flow string, idx int, ok bool) {
+	for _, key := range ModeKeys(ClassFlow3D, ClassFlow4D) {
+		for i, p := range dynamics.Constants(key) {
+			if p.ID == id {
+				return key, i, true
+			}
+		}
+	}
+	return "", 0, false
+}
