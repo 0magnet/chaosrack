@@ -546,6 +546,7 @@ func (s *sound) render(left, right []float32) {
 		own = &speakersOwn{spk: &s.spkNow}
 	}
 	s.rack.own, s.mod.own = own, own
+	passes, speakers := s.capt.passes(s), speakersOwn{spk: &s.spkNow}
 	var layers [looper.LayersMost][2]float64
 	s.rack.layers, s.mod.layers = &layers, &layers
 	for j := range n {
@@ -594,7 +595,11 @@ func (s *sound) render(left, right []float32) {
 		ll, lr := s.loopNext(j, k, ky, &v, &layers)
 		left[j], right[j] = float32(l+ll), float32(rt+lr)
 
-		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], s.capt.loopback)
+		loopback := s.capt.loopback
+		if passes {
+			own, loopback = s.ownPassed(j, left[j], right[j], &speakers)
+		}
+		cl, cr := own.next(ky, left[j], right[j], s.capL[j], s.capR[j], loopback)
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {

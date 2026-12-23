@@ -1,6 +1,6 @@
 package audiosrc
 
-// directChoice picks between two ways the page's own sound reaches it: the
+// DirectChoice picks between two ways the page's own sound reaches it: the
 // feed, which is everything the system plays, recorded off its speakers and
 // sent to the page a while later, and the page's own speakers, at once.
 //
@@ -8,7 +8,7 @@ package audiosrc
 // read unless the page alone is sounding: the feed was quiet when the page
 // began. A feed much louder than anything the page has just played has
 // something else in it, and is read again.
-type directChoice struct {
+type DirectChoice struct {
 	direct  bool
 	feedAgo float64 // seconds since the feed last sounded
 	pageAgo float64 // and since the page did
@@ -17,9 +17,9 @@ type directChoice struct {
 	loud    float64 // seconds the feed has been too loud to be the page
 }
 
-// newDirectChoice starts as if the feed had long been quiet: one that is not
+// NewDirectChoice starts as if the feed had long been quiet: one that is not
 // says so with its first samples.
-func newDirectChoice() directChoice { return directChoice{feedAgo: directQuiet} }
+func NewDirectChoice() DirectChoice { return DirectChoice{feedAgo: directQuiet} }
 
 const (
 	// directFloor is the level that counts as sounding, -60 dB.
@@ -39,9 +39,9 @@ const (
 	directFall = 0.4
 )
 
-// step takes dt seconds of the feed and the page at their peak levels, and
+// Step takes dt seconds of the feed and the page at their peak levels, and
 // reports whether the page is the one to read.
-func (d *directChoice) step(feed, page float32, dt float64) bool {
+func (d *DirectChoice) Step(feed, page float32, dt float64) bool {
 	fall := float32(1 - min(dt*(1-directFall), 1))
 	d.feedTop, d.pageTop = max(feed, d.feedTop*fall), max(page, d.pageTop*fall)
 	if page >= directFloor {

@@ -70,7 +70,7 @@ func hearsPage(s Source) bool {
 func (m *micSource) HearsPage() bool { return m.unpatch != nil }
 
 // HearsPage reports whether the page's speakers are read rather than the feed.
-func (d *direct) HearsPage() bool { return d.choice.direct }
+func (d *direct) HearsPage() bool { return d.pageRead() }
 
 // rackSources is the return and the gains the rack's signal is mixed from
 // with s, the capture, delivering or nil. A source pinned to the rack that the

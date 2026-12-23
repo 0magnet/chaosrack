@@ -6,16 +6,16 @@ import (
 )
 
 // directPlay runs a choice over seconds of 16 ms frames.
-func directPlay(d *directChoice, seconds float64, feed, page float32) bool {
+func directPlay(d *DirectChoice, seconds float64, feed, page float32) bool {
 	on := d.direct
 	for t := 0.0; t < seconds; t += 0.016 {
-		on = d.step(feed, page, 0.016)
+		on = d.Step(feed, page, 0.016)
 	}
 	return on
 }
 
 func TestThePageAloneIsReadDirectly(t *testing.T) {
-	var d directChoice
+	var d DirectChoice
 	directPlay(&d, 1, 0, 0)
 	if !directPlay(&d, 0.05, 0, 0.2) {
 		t.Fatal("a note in silence is read off the feed")
@@ -32,7 +32,7 @@ func TestThePageAloneIsReadDirectly(t *testing.T) {
 }
 
 func TestMusicKeepsTheFeed(t *testing.T) {
-	var d directChoice
+	var d DirectChoice
 	directPlay(&d, 1, 0.3, 0)
 	if directPlay(&d, 1, 0.4, 0.2) {
 		t.Error("a note over music dropped the music")
@@ -40,7 +40,7 @@ func TestMusicKeepsTheFeed(t *testing.T) {
 }
 
 func TestMusicStartingUnderTheKeysIsHeard(t *testing.T) {
-	var d directChoice
+	var d DirectChoice
 	directPlay(&d, 1, 0, 0)
 	directPlay(&d, 1, 0.1, 0.1)
 	if directPlay(&d, 0.6, 0.5, 0.1) {
@@ -77,13 +77,13 @@ func TestRateStepKeepsTheTone(t *testing.T) {
 // The page's first note, played before the feed has sent anything or after
 // silence alone, is read off the page from its start.
 func TestDirectFirstNoteIsThePages(t *testing.T) {
-	c := newDirectChoice()
-	if !c.step(0, 0.2, 0.01) {
+	c := NewDirectChoice()
+	if !c.Step(0, 0.2, 0.01) {
 		t.Error("the first note after the page opened was left to the feed")
 	}
-	c = newDirectChoice()
-	c.step(0.2, 0, 0.01) // something else is playing
-	if c.step(0.2, 0.2, 0.01) {
+	c = NewDirectChoice()
+	c.Step(0.2, 0, 0.01) // something else is playing
+	if c.Step(0.2, 0.2, 0.01) {
 		t.Error("the first note was read off the page over a feed that was sounding")
 	}
 }

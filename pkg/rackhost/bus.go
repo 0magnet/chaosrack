@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/looper"
 	"github.com/0magnet/chaosrack/pkg/takens"
 )
@@ -213,6 +214,31 @@ type capture struct {
 	// renders them, where the machine's audio cannot be had.
 	loopback bool
 	err      error
+	// choice has the speakers read past a capture that is quiet, or that
+	// brings nothing.
+	choice audiosrc.DirectChoice
+}
+
+// passes reports whether the speakers may be read past the capture: while it
+// is the machine's sound and not the microphone's.
+func (c *capture) passes(s *sound) bool {
+	return c.running() && !c.loopback && !s.speakersHeard && !s.mic.on
+}
+
+// ownPassed is what the rack's buses take for sample j, which the speakers
+// have as left and right: speakers where the capture is passed by, or nil.
+func (s *sound) ownPassed(j int, left, right float32, speakers *speakersOwn) (own *speakersOwn, passed bool) {
+	if passed = s.capt.passed(s.capL[j], s.capR[j], left, right); passed {
+		own = speakers
+	}
+	s.rack.own, s.mod.own = own, own
+	return own, passed
+}
+
+// passed takes one sample of the capture and of the speakers, left and right,
+// and reports whether the speakers are the one to read.
+func (c *capture) passed(capL, capR, left, right float32) bool {
+	return c.choice.Step(max(capL, -capL, capR, -capR), max(left, -left, right, -right), 1.0/sampleRate)
 }
 
 // errCaptureNone is a capture's error where the platform never lets the
@@ -310,7 +336,7 @@ func (r *Rack) needCapture() {
 		stop, err := startCapture(source, c.write)
 		switch {
 		case err == nil:
-			c.stop = stop
+			c.stop, c.choice = stop, audiosrc.NewDirectChoice()
 		case source == captureMic:
 			// Refused, or no microphone: MIC goes back off and says why.
 			s.mic.on, s.mic.err = false, fmt.Errorf("the microphone: %w", err)

@@ -118,3 +118,86 @@ func TestBusGoesOnWithoutAStalledCapture(t *testing.T) {
 		t.Errorf("%d samples and level %g with the feed back, want 24000 and %g", got, l[0], feed.level)
 	}
 }
+
+// directRun is a bus on a feed with the page read past it, as a page that has
+// a server's sound has it, run frame by frame.
+type directRun struct {
+	b    *Bus
+	at   time.Time
+	l, r []float32
+	n    int64
+}
+
+func newDirectRun(feed, page Source) *directRun {
+	d := &directRun{b: NewBus(NewFuncGen()), at: time.Unix(0, 0), l: make([]float32, 4096), r: make([]float32, 4096)}
+	c := NewDirect(feed, func() Source { return page }).(*direct)
+	c.now = func() time.Time { return d.at }
+	d.b.Capture = func() Source { return c }
+	d.b.Mix[0][InCaptureL], d.b.Mix[1][InCaptureR] = 1, 1
+	return d
+}
+
+// run drains so many frames, and gives the samples there were, how many of
+// them were at level, and the longest run of frames with none.
+func (d *directRun) run(frames int, level float32) (made, heard, hole int) {
+	none := 0
+	for range frames {
+		d.at = d.at.Add(time.Second / 60)
+		d.n++
+		d.b.PaceTo(d.n * 400)
+		n := 0
+		if d.b.Ready() {
+			n = d.b.DrainStereo(d.l, d.r)
+		}
+		made += n
+		for _, v := range d.l[:n] {
+			if v > level-1e-4 && v < level+1e-4 {
+				heard++
+			}
+		}
+		none++
+		if n > 0 {
+			none = 0
+		}
+		hole = max(hole, none)
+	}
+	return made, heard, hole
+}
+
+// The page's sound reaches the rack when the feed never comes, when it comes
+// and stops, and when it brings only silence, with no hole at each change; and
+// music in the feed is read, the page's own sound coming back in it not.
+func TestThePageIsHeardBesideAFeedThatBringsNothing(t *testing.T) {
+	feed := &stallSource{block: 0, rate: 24000, waiting: true} // paired, no answer
+	page := &stallSource{block: 800, level: 0.2, rate: 48000}
+	d := newDirectRun(feed, page)
+	second := func(what string, level float32) {
+		t.Helper()
+		made, heard, hole := d.run(60, level)
+		if made < 23600 || made > 24400 || heard < 23500 || hole > 1 {
+			t.Errorf("%s: %d samples in a second, %d at %g, %d frames without; want 24000", what, made, heard, level, hole)
+		}
+	}
+	second("no answer", 0.2)
+	page.level = 0
+	second("no answer, and nothing played", 0)
+	feed.waiting, feed.block = false, 400
+	second("a feed that starts silent", 0)
+	page.level = 0.2
+	second("a silent feed", 0.2)
+	feed.level = 0.15 // the page's, back through the speakers
+	second("a feed of the page alone", 0.2)
+	page.level = 0
+	d.run(30, 0)
+	feed.level = 0
+	d.run(120, 0)
+	feed.level = 0.5
+	second("music", 0.5)
+	page.level = 0.2
+	second("music and the page", 0.5)
+	feed.level, page.level = 0, 0
+	d.run(60, 0)
+	page.level, feed.block = 0.2, 0
+	d.run(30, 0.2) // half a second may go by before a feed is known to be gone
+	second("a feed that stopped", 0.2)
+}
