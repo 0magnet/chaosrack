@@ -88,8 +88,8 @@ drawn by `chaosrack render` ([script](docs/video/four.sh)).
   - [Scope 4](#scope-4)
   - [Gen 4](#gen-4)
   - [Synth](#synth)
-  - [String](#string)
-  - [Wave · FM](#wave--fm)
+  - [String · Stereo](#string--stereo)
+  - [Wave · FM · Fan](#wave--fm--fan)
   - [Noise](#noise)
   - [Filter · Tune](#filter--tune)
   - [Amp](#amp)
@@ -3379,11 +3379,11 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 
 <br clear="all">
 
-### String
+### String · Stereo
 
-<img src="docs/img/module/synth-string.jpg" alt="The String module" width="419" height="498" align="left">
+<img src="docs/img/module/synth-string.jpg" alt="The String · Stereo module" width="419" height="498" align="left">
 
-6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob here is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.
+6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob of the string's is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring. CHOR and PAN are not the string's: they move all of the Keys left and right.
 
 <details><summary>Controls</summary>
 
@@ -3394,16 +3394,18 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 - **strk** — Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
 - **uni** — Unison — the detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
 - **damp** — Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
+- **chor** — Chorus — the outer knob: how much the Keys are thickened and widened, by a copy of them a hundredth of a second late that slowly drifts. At 0 it is off and RATE, the knob inside it, does nothing. Hear it on headphones or two speakers. PRST leaves it as it is, except a preset you saved.
+- **pan** — Pan — the outer knob: how far the Keys swing from left to right and back. At 0 it is off and RATE, the knob inside it, does nothing. At 1 one side is about 9 dB louder at each end of the swing, and a little less with FAN up. PRST leaves it as it is, except a preset you saved.
 
 </details>
 
 <br clear="all">
 
-### Wave · FM
+### Wave · FM · Fan
 
-<img src="docs/img/module/synth-wave.jpg" alt="The Wave · FM module" width="419" height="498" align="right">
+<img src="docs/img/module/synth-wave.jpg" alt="The Wave · FM · Fan module" width="419" height="498" align="right">
 
-6.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0.
+6.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0. FAN is not theirs: it spreads the notes of a chord from left to right.
 
 <details><summary>Controls</summary>
 
@@ -3421,6 +3423,7 @@ bay.column.row. Expand **Controls** for every cell's tooltip.
 - **rato** — Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like. Needs FM and INDX up.
 - **indx** — Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher. Needs FM up. It fades over IDEC, so listen at the start of the note.
 - **idec** — Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark. Needs FM and INDX up.
+- **fan** — Fan — spreads the notes held together from left to right, the lowest on the left and the highest on the right, as on a piano. You need two notes or more: one alone stays in the middle. It moves nothing by itself, so a figure that stands still goes on standing still. PRST leaves it as it is, except a preset you saved.
 
 </details>
 

@@ -2126,8 +2126,8 @@
   },
   {
     "id": "synth-string",
-    "label": "String",
-    "title": "6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate.\nEvery knob here is silent while STR is 0, where most presets put it.\nPART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.",
+    "label": "String · Stereo",
+    "title": "6.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate.\nEvery knob of the string's is silent while STR is 0, where most presets put it.\nPART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring.\nCHOR and PAN are not the string's: they move all of the Keys left and right.",
     "image": "docs/img/module/synth-string.jpg",
     "mode": "lorenz",
     "controls": [
@@ -2228,13 +2228,41 @@
             "title": "6.4.1 · 2 — the highest this knob goes; turned fully clockwise"
           }
         ]
+      },
+      {
+        "label": "chor",
+        "title": "6.4.2 · Chorus — the outer knob: how much the Keys are thickened and widened, by a copy of them a hundredth of a second late that slowly drifts.\nAt 0 it is off and RATE, the knob inside it, does nothing. Hear it on headphones or two speakers.\nPRST leaves it as it is, except a preset you saved.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.4.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "6.4.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "pan",
+        "title": "6.4.3 · Pan — the outer knob: how far the Keys swing from left to right and back.\nAt 0 it is off and RATE, the knob inside it, does nothing. At 1 one side is about 9 dB louder at each end of the swing, and a little less with FAN up.\nPRST leaves it as it is, except a preset you saved.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.4.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "6.4.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
       }
     ]
   },
   {
     "id": "synth-wave",
-    "label": "Wave · FM",
-    "title": "6.5 · Wave · FM — two layers.\nWAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away.\nFM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades.\nEach is silent while its level is 0.",
+    "label": "Wave · FM · Fan",
+    "title": "6.5 · Wave · FM — two layers.\nWAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away.\nFM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades.\nEach is silent while its level is 0.\nFAN is not theirs: it spreads the notes of a chord from left to right.",
     "image": "docs/img/module/synth-wave.jpg",
     "mode": "lorenz",
     "controls": [
@@ -2363,6 +2391,20 @@
           {
             "label": "3",
             "title": "6.7.2 · 3 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fan",
+        "title": "6.7.3 · Fan — spreads the notes held together from left to right, the lowest on the left and the highest on the right, as on a piano.\nYou need two notes or more: one alone stays in the middle. It moves nothing by itself, so a figure that stands still goes on standing still.\nPRST leaves it as it is, except a preset you saved.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "6.7.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "6.7.3 · 1 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }

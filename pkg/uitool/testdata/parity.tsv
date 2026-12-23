@@ -259,6 +259,8 @@ syn-arpo	4.5
 syn-arpr	4.5	
 syn-atk	4.3	
 syn-brgt	3.9	
+syn-chor	4.5	
+syn-crat	4.5	
 syn-damp	3.9	
 syn-dark	4.0	
 syn-dec	4.2	
@@ -266,6 +268,7 @@ syn-det2	4.5
 syn-echo	4.5	
 syn-efbk	4.5	
 syn-etim	4.5	
+syn-fan	4.5	
 syn-fdec	3.8	
 syn-fm	3.2	
 syn-idec	3.8	
@@ -279,8 +282,10 @@ syn-lfow	4.5
 syn-name	5.3	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
+syn-pan	4.5	
 syn-part	3.3	
 syn-phas	4.2	
+syn-prat	4.5	
 syn-preset	5.3	the hint in the empty field is not drawn natively
 syn-rato	3.4	
 syn-rel	3.8	
