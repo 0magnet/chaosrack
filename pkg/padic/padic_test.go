@@ -140,3 +140,56 @@ func BenchmarkTree(b *testing.B) {
 		tree.Surface()
 	}
 }
+
+// Through a full turn 0 and the notes sounding keep their names, and no name
+// covers another, on the native rack or the page.
+func TestNamesKeepApartThroughATurn(t *testing.T) {
+	for _, prime := range Primes {
+		for _, solid := range []bool{false, true} {
+			for _, slide := range []float64{0.5, 1} {
+				tree := NewTree()
+				tree.Prime, tree.Solid, tree.Slide, tree.Move = prime, solid, slide, 0
+				tree.Surface()
+				_, _, count := tree.size()
+				held := []int{0, 16 % count, 20 % count, 24 % count}
+				written, moved := 0, 0
+				const frames = 150 // 30 seconds, a turn at 12 degrees a second
+				slots := map[int]int{}
+				for range frames {
+					for _, n := range held[1:] {
+						tree.lit[n] = 1
+					}
+					tree.Advance(0.2)
+					for _, n := range held[1:] {
+						tree.lit[n] = 1
+					}
+					tree.Surface()
+					shown := map[int]bool{}
+					for i, a := range tree.written {
+						shown[a.number] = true
+						if was, ok := slots[a.number]; ok && was != tree.places[a.number].slot {
+							moved++
+						}
+						slots[a.number] = tree.places[a.number].slot
+						for _, b := range tree.written[:i] {
+							if !a.box.apart(b.box, 0) {
+								t.Fatalf("%d, solid %v, slide %v: %d's name is over %d's", prime, solid, slide, a.number, b.number)
+							}
+						}
+					}
+					for _, n := range held {
+						if !shown[n] {
+							t.Fatalf("%d, solid %v, slide %v: %d has no name", prime, solid, slide, n)
+						}
+					}
+					written += len(tree.written)
+				}
+
+				t.Logf("%d, solid %v, slide %v: %d names, %d moves", prime, solid, slide, written/frames, moved)
+				if moved > frames/2 {
+					t.Errorf("%d, solid %v, slide %v: names moved %d times in a turn", prime, solid, slide, moved)
+				}
+			}
+		}
+	}
+}

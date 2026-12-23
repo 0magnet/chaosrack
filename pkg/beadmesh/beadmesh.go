@@ -27,17 +27,25 @@ var toLight = unit(Point{-0.45, 0.6, 0.75})
 type Mesh struct {
 	verts []float32
 	faces []uint16
+	front int // one more than the faces before Front, 0 with none after it
 }
 
 // Reset empties the mesh and keeps its memory.
-func (m *Mesh) Reset() { m.verts, m.faces = m.verts[:0], m.faces[:0] }
+func (m *Mesh) Reset() { m.verts, m.faces, m.front = m.verts[:0], m.faces[:0], 0 }
+
+// Front has the parts from here on drawn over the ones before.
+func (m *Mesh) Front() { m.front = len(m.faces) + 1 }
 
 // Vertices is how many vertices the mesh has.
 func (m *Mesh) Vertices() int { return len(m.verts) / 5 }
 
 // Surface is the mesh as it stands, good until the next Reset.
 func (m *Mesh) Surface() *rasterview.Surface {
-	return &rasterview.Surface{Verts: m.verts, Faces: m.faces, Whitened: true}
+	s := &rasterview.Surface{Verts: m.verts, Faces: m.faces, Whitened: true}
+	if m.front > 0 {
+		s.Over = len(m.faces) - m.front + 1
+	}
+	return s
 }
 
 func (m *Mesh) room(n int) bool { return m.Vertices()+n <= VerticesMax }

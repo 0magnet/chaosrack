@@ -14,8 +14,8 @@ func TestMathFiguresAgreeAcrossBuilds(t *testing.T) {
 		vertices int
 		sum      float64
 	}{
-		{"padic", false, 6452, 26751.29},
-		{"padic", true, 6466, 31082.64},
+		{"padic", false, 6484, 26444.44},
+		{"padic", true, 6504, 31142.74},
 		{"bands", false, 3068, 12834.87},
 		{"bands", true, 2714, 12613.82},
 		{"unitdist", false, 12440, 44696.67},

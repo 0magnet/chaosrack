@@ -2,7 +2,6 @@ package padic
 
 import (
 	"math"
-	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/beadmesh"
@@ -27,7 +26,8 @@ type Tree struct {
 	lit               []float64
 	mesh              beadmesh.Mesh
 
-	spots [][2]float64 // where names stand, so that none covers another
+	places  []namePlace // where each number's name stands (names.go)
+	written []nameWritten
 }
 
 // frame is a branch's direction, and one across it.
@@ -280,6 +280,7 @@ func (t *Tree) Surface() *rasterview.Surface {
 			m.Rod(places[k-1][n%before], to, w, [2]float64{hue(k - 1), hue(k)}, bright, sides)
 		}
 	}
+	radius := make([]float64, count)
 	// On the line each number stands as high as the prime divides it often.
 	for n, a := range places[levels] {
 		v := float64(Valuation(n, p, levels))
@@ -296,46 +297,11 @@ func (t *Tree) Surface() *rasterview.Surface {
 		room := Extent * min(0.5/math.Sqrt(float64(count)), 0.09)
 		r := room * (0.3 + 0.32*v/float64(levels)) * (1 + 0.9*lit)
 		r *= own + (1-own)*0.6
+		radius[n] = r
 		m.Bead(a, r, tint, 1.05+0.6*lit, count <= 130 && (v > 1 || lit > 0.05))
 	}
 	if t.Names {
-		t.name(places[levels], p, levels, count)
+		t.name(places[levels], radius, p, levels, count)
 	}
 	return m.Surface()
-}
-
-// name writes the numbers beside their beads: the ones sounding, then 0, 1 and
-// the powers of the prime.
-func (t *Tree) name(at []beadmesh.Point, p, levels, count int) {
-	t.spots = t.spots[:0]
-	const high = Extent * 0.085
-	put := func(n int, bright float64) {
-		a := at[n]
-		text := strconv.Itoa(n)
-		wide := beadmesh.LetteringWidth(text, high)
-		x := min(max(a[0], wide/2-Extent), Extent-wide/2)
-		for _, up := range []float64{1, -1.2, 2.3} {
-			y := a[1] + up*high*1.15
-			free := math.Abs(y) < Extent*1.05
-			for _, s := range t.spots {
-				free = free && (math.Abs(s[0]-x) > wide+high*0.4 || math.Abs(s[1]-y) > high*1.25)
-			}
-			if free {
-				t.spots = append(t.spots, [2]float64{x, y})
-				t.mesh.Lettering(text, beadmesh.Point{x, y, a[2] + Extent*0.4}, high, beadmesh.White, bright)
-				return
-			}
-		}
-	}
-	for n, lit := range t.lit {
-		if lit > 0.3 {
-			put(n, 0.99)
-		}
-	}
-	put(0, 0.85)
-	for k := levels - 1; k >= 0; k-- {
-		if n := Power(p, k); n < count && t.lit[n] <= 0.3 {
-			put(n, 0.8)
-		}
-	}
 }

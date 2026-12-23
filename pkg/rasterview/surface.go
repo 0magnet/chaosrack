@@ -1,6 +1,9 @@
 package rasterview
 
-import "image"
+import (
+	"image"
+	"slices"
+)
 
 // Surface is triangles with a picture on them, as RenderMesh draws them.
 type Surface struct {
@@ -14,6 +17,15 @@ type Surface struct {
 	// Whitened has the gradient's picture keep its last WhiteShare for white,
 	// lit by v, for a surface that is not all in the palette's colors.
 	Whitened bool
+	// Over is how many of Faces, the last ones, are drawn over the rest
+	// however far back they lie, as names are.
+	Over int
+}
+
+// Layers are s's faces and the ones drawn over them.
+func (s *Surface) Layers() (faces, over []uint16) {
+	n := len(s.Faces) - min(max(s.Over, 0), len(s.Faces))
+	return s.Faces[:n], s.Faces[n:]
 }
 
 // The size of a GradientPicture.
@@ -56,4 +68,17 @@ func GradientPicture(g Gradient, dst *image.RGBA, whitened bool) *image.RGBA {
 		}
 	}
 	return dst
+}
+
+// Copy is s with vertices, faces and a picture of its own, for one kept while
+// its model goes on to the next.
+func (s *Surface) Copy() *Surface {
+	c := *s
+	c.Verts, c.Faces = slices.Clone(s.Verts), slices.Clone(s.Faces)
+	if s.Pic != nil {
+		pic := *s.Pic
+		pic.Pix = slices.Clone(pic.Pix)
+		c.Pic = &pic
+	}
+	return &c
 }

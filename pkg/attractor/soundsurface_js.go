@@ -110,7 +110,14 @@ func (s *surfaceMode) draw() {
 		s.reach = reach
 		view.autoFitCamera()
 	}
-	texp.drawTexturedMesh(s.mesh, len(surface.Faces), s.texture, 0)
+	faces, over := surface.Layers()
+	texp.drawTexturedMesh(s.mesh, len(faces), s.texture, 0)
+	if len(over) > 0 {
+		const bytesPerIndex = 2
+		gl.Call("disable", t.DepthTest)
+		gl.Call("drawElements", t.Triangles, len(over), t.UnsignedShort, len(faces)*bytesPerIndex)
+		gl.Call("enable", t.DepthTest)
+	}
 }
 
 // gradientPaint paints the panel's palette, if it is not the one painted.

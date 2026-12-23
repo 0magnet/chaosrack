@@ -250,7 +250,7 @@ var rackPortraits = map[string]rackPortrait{
 		whole: true, caption: chordNames(costChords),
 	},
 	"unitdist": {
-		link: played(strings.TrimPrefix(keysHeard, "&"), wayChords), warm: chordLead, seconds: 10, still: 1.2, loopPx: 260,
+		link: played("p.size=6"+keysHeard, wayChords), warm: chordLead, seconds: 8, still: 1.2, loopPx: 240,
 		whole: true, caption: chordNames(wayChords),
 	},
 	// Scope figures and games.

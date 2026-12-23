@@ -175,7 +175,12 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 	img := frameImage(o)
 	v, view := o.place(f.Points)
 	if s := f.Surface; s != nil && o.View.Record == nil {
-		view.RenderMesh(img, skinShifted(f, o, s.Verts), s.Faces, surfacePicture(s, o.Gradient), reach(v))
+		verts, pic := skinShifted(f, o, s.Verts), surfacePicture(s, o.Gradient)
+		faces, over := s.Layers()
+		view.RenderMesh(img, verts, faces, pic, reach(v))
+		if len(over) > 0 {
+			view.RenderMesh(img, verts, over, pic, reach(v))
+		}
 	}
 	idx := f.Edges
 	if f.Kind == FigurePoints {
@@ -205,7 +210,12 @@ func SurfaceTriangles(f Figure, o DrawOptions) ([]float32, *image.RGBA) {
 	if f.Surface == nil {
 		return nil, nil
 	}
-	return SkinTriangles(f, o, f.Surface.Verts, f.Surface.Faces), surfacePicture(f.Surface, o.withDefaults().Gradient)
+	faces, over := f.Surface.Layers()
+	tris := SkinTriangles(f, o, f.Surface.Verts, faces)
+	if len(over) > 0 {
+		tris = append(tris, SkinTriangles(f, o, f.Surface.Verts, over)...)
+	}
+	return tris, surfacePicture(f.Surface, o.withDefaults().Gradient)
 }
 
 // turtleFigure is the Turtle Path at its defaults, walked far enough to be the

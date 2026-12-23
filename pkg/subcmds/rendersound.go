@@ -38,6 +38,21 @@ func soundFigurePlay(f attractor.SoundFigure, l, r []float32, from, end int) att
 	return fig
 }
 
+// soundFigureFrames are n figures over the first keep samples of l and r.
+func soundFigureFrames(f attractor.SoundFigure, l, r []float32, n, keep int) []attractor.Figure {
+	figs := make([]attractor.Figure, n)
+	at := 0
+	for i := range figs {
+		end := max(keep*(i+1)/n, at+1)
+		figs[i] = soundFigurePlay(f, l, r, at, min(end, keep))
+		if s := figs[i].Surface; s != nil {
+			figs[i].Surface = s.Copy() // the model draws the next frame on this one
+		}
+		at = min(end, keep-1)
+	}
+	return figs
+}
+
 // axesOf is the sphere of radius reach, as points to frame a figure to.
 func axesOf(reach float64) [][3]float64 {
 	return [][3]float64{{reach, 0, 0}, {-reach, 0, 0}, {0, reach, 0}, {0, -reach, 0}, {0, 0, reach}, {0, 0, -reach}}
@@ -66,13 +81,7 @@ func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 	if ext == ".gif" && cmd.Flags().Changed("frames") {
 		n, keep = max(renderFrames, 1), len(l)
 	}
-	figs := make([]attractor.Figure, n)
-	at := 0
-	for i := range figs {
-		end := max(keep*(i+1)/n, at+1)
-		figs[i] = soundFigurePlay(f, l, r, at, min(end, keep))
-		at = min(end, keep-1)
-	}
+	figs := soundFigureFrames(f, l, r, n, keep)
 	views := frameViews(n)
 	draw := func(i int) *image.RGBA {
 		d := drawOptions()
