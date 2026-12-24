@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Harmony Torus](#harmony-torus) · [Song Sphere](#song-sphere) · [Shader](#shader)
+[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Harmony Torus](#harmony-torus) · [Song Sphere](#song-sphere) · [Played String](#played-string) · [Shader](#shader)
 
 ## Spectrogram
 
@@ -243,6 +243,29 @@ A sound with no clear note, such as speech or a drum, is drawn facing you in the
 There is no planet to see, only what the beam has drawn: a bright line with a dim one on each side, WIDE apart. In silence the beam goes round the sphere's outline and twelve faint rings: the way round of each note in middle C's octave, in its color. The sphere stands still, and the rack's rotation turns it.
 
 `#songsphere` · parametric
+
+## Played String
+
+[![Played String parameters](../img/model/string-params.jpg)](https://chaosrack.magnetosphere.net/#string)
+
+| Played String | moving |
+| --- | --- |
+| [![Played String](../img/model/string.jpg)](https://chaosrack.magnetosphere.net/#string&lw=7&p.slow=300&p.ring=8&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Played String, moving](https://chaosrack.magnetosphere.net/docs/img/model/string.gif)](https://chaosrack.magnetosphere.net/#string&lw=7&p.slow=300&p.ring=8&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
+
+The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
+
+Played String — one string between two stops, to pluck, bow or strike where you touch it.
+Turn PLAY from off and use the pointer on the string. With pluck, pull it to one side and let go: the corner you made splits in two, and they run to the ends and back. With strike, a press sends a wave out both ways. With bow, it sounds for as long as you hold it, and a single corner runs round and round.
+
+It is seen as under a strobe lamp: SLOW times slower than it moves, so that you can follow the wave, while it dies away in its real time.
+Where you touch it changes the sound. An overtone that stands still at that place is left out, so near an end it is thin and bright, and in the middle hollow. How far you pull it is how loud it is.
+
+The sound is the string's own and goes to SOUNDS in the Mixer. NOTE is its pitch, RING how long it lasts, and STIFF makes it clang as a bar does.
+Play the Keys and the string shows the last key, struck near one end. The Keys have their own sound, whose STRIKE POINT is in the Synth bay.
+
+A press beside the string still turns the view, and with PLAY off a drag anywhere does.
+
+`#string` · parametric
 
 ## Shader
 

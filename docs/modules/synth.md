@@ -40,12 +40,12 @@ The number in front is the module's place on the panel: bay, column. Open
 <details><summary>Controls</summary>
 
 - **str** — String level — how much of the string is in the sound. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
-- **part** — Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest. Needs STR up. A high TILT makes the upper ones too quiet to tell.
-- **tilt** — Tilt — how fast the partials fall away up the series: low is bright, high is mellow. Needs STR up and PART above 1.
-- **inhm** — Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's. Needs STR up and several partials; it moves the high ones most.
-- **strk** — Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
-- **uni** — Unison — the detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
-- **damp** — Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
+- **part** — Partials — how rich the string sounds: 1 is a pure, flute-like tone, 16 the fullest. It is how many of the string's overtones sound. Needs STR up. A high TILT makes the upper ones too quiet to tell.
+- **tilt** — Tilt — how mellow the string is: low is bright, high is soft and dull. It is how fast the partials fall away up the series. Needs STR up and PART above 1.
+- **inhm** — Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell. The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n². Needs STR up and several partials; it moves the high ones most.
+- **strk** — Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow. As a fraction of the string: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
+- **uni** — Unison — makes the string shimmer slowly, as a piano's paired strings do; 0 is steady. The detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
+- **damp** — Damping — how quickly the string loses its brightness as it rings. It is how much faster each higher partial dies than the one below it. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 - **chor** — Chorus — the outer knob: how much the Keys are thickened and widened, by a copy of them a hundredth of a second late that slowly drifts. At 0 it is off and RATE, the knob inside it, does nothing. Hear it on headphones or two speakers. PRST leaves it as it is, except a preset you saved.
 - **pan** — Pan — the outer knob: how far the Keys swing from left to right and back. At 0 it is off and RATE, the knob inside it, does nothing. At 1 one side is about 9 dB louder at each end of the swing, and a little less with FAN up. PRST leaves it as it is, except a preset you saved.
 
@@ -69,14 +69,15 @@ The number in front is the module's place on the panel: bay, column. Open
   - `org` — organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
   - `nse` — noise — a 15-bit shift register, tuned to the key
   - `outl` — outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
-- **Freeze** — Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off. On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept. Press again to let go. On those three, a press while a chord sounds takes the new figure instead. Grey while the model has no closed curve; this tooltip then says why.  Now: its path never closes
+  - `frzn` — frozen — a moment of any sound, gone round and round at the pitch of the key. FREEZE takes it. Silent until then
+- **Freeze** — Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off. On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept. Press again to let go. On those three, a press while a chord sounds takes the new figure instead. Grey while the model has no closed curve; this tooltip then says why. With SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.  Now: its path never closes
 - **wave** — Wave level — how much of the first oscillator is in the sound. SHP is its shape.
 - **Second wave level** — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
-- **Second wave detune** — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
-- **fm** — FM level — how much of the FM voice is in the sound. At 0 RATO, INDX and IDEC do nothing.
-- **rato** — Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like. Needs FM and INDX up.
-- **indx** — Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher. Needs FM up. It fades over IDEC, so listen at the start of the note.
-- **idec** — Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark. Needs FM and INDX up.
+- **Second wave detune** — how far the second wave is from the key you press: a little makes the sound thick, 1200 is an octave up. In cents: 700 is a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
+- **fm** — FM level — how much of the metallic, bell-like FM sound there is. FM is one wave shaking the pitch of another very fast. At 0 RATO, INDX and IDEC do nothing.
+- **rato** — Ratio — the character of the FM sound: whole numbers are musical, halves ring like a bell. It needs FM above 0. The modulator's frequency over the note's. Needs FM and INDX up.
+- **indx** — Index — how bright and harsh the FM sound starts: 0 is a plain, soft tone. It needs FM above 0. It is how deep the modulation starts. Needs FM up. It fades over IDEC, so listen at the start of the note.
+- **idec** — Index decay — how long the FM sound keeps its bite, in seconds: short is a click on a pure tone. It needs FM above 0. It is how fast the modulation fades. Needs FM and INDX up.
 - **fan** — Fan — spreads the notes held together from left to right, the lowest on the left and the highest on the right, as on a piano. You need two notes or more: one alone stays in the middle. It moves nothing by itself, so a figure that stands still goes on standing still. PRST leaves it as it is, except a preset you saved.
 
 </details>
@@ -92,8 +93,8 @@ The number in front is the module's place on the panel: bay, column. Open
 <details><summary>Controls</summary>
 
 - **nse** — Noise level — how loud the burst at the start of each note is. At 0 TONE and NDEC do nothing. For noise that is held use SHP noise with WAVE up.
-- **tone** — Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click. Needs NSE up, and is easiest to tell with a long NDEC.
-- **ndec** — Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top. Needs NSE up.
+- **tone** — Noise tone — how high the puff of noise is: low is a felt thump, high a click. It needs NOISE above 0. Where the burst is centered, in multiples of the note. Needs NSE up, and is easiest to tell with a long NDEC.
+- **ndec** — Noise decay — how long the puff of noise lasts, in seconds: a tick at the bottom, a breath at the top. It needs NOISE above 0. Needs NSE up.
 
 </details>
 
@@ -107,12 +108,12 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <details><summary>Controls</summary>
 
-- **brgt** — Bright — where the filter opens at the strike, in multiples of the note. With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
-- **dark** — Dark — where the filter settles, in multiples of the note: low is muffled. The same as BRGT is no sweep at all, and FDEC then does nothing.
-- **fdec** — Filter decay — how long the filter takes from BRGT to DARK, in seconds. Does nothing while the two are the same, as they are on every preset but harpsichord.
-- **reso** — Resonance — the filter's peak at its cutoff: a whistle that follows the sweep. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
-- **tune** — Tune — how far the notes are moved to the exact ratios SCAL has: 0 is equal temperament, 1 the ratios themselves. You need two notes or more to hear or see it. Notes already held follow the knob. Presets leave it as it is, except one you saved, which keeps it.
-- **scal** — Scale — the outer ring: which ratios TUNE moves the notes to. Does nothing while TUNE is 0. ROOT is the knob inside it, with its setting on the display.
+- **brgt** — Bright — how bright the note is when it starts: high is sharp, low is muffled from the first. Where the filter opens at the strike, in multiples of the note. With DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.
+- **dark** — Dark — how muffled the note becomes as it rings: low is dull, high stays bright. Where the filter settles, in multiples of the note. The same as BRGT is no sweep at all, and FDEC then does nothing.
+- **fdec** — Filter decay — how long the note takes to go from bright to dark, in seconds. From BRGT to DARK. Does nothing while the two are the same, as they are on every preset but harpsichord.
+- **reso** — Resonance — adds a whistle that slides down as the note darkens. It is the filter's peak at its cutoff. Hardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.
+- **tune** — Tune — makes chords purer: 0 is the usual tuning, 1 the exact ratios SCAL has, with no beating. 0 is equal temperament. You need two notes or more to hear or see it. Notes already held follow the knob. Presets leave it as it is, except one you saved, which keeps it.
+- **scal** — Scale — the outer ring: which pure tuning TUNE moves the notes to. Does nothing while TUNE is 0. ROOT is the knob inside it, with its setting on the display.
   - `5lim` — 5-limit — the simplest thirds and fifths, 5:4 and 3:2: a major chord is 4:5:6
   - `pyth` — Pythagorean — every note from pure fifths, 3:2, and thirds a little wide, 81:64
   - `7lim` — 7-limit — the same thirds and fifths, and a seventh of 7:4, so a seventh chord is 4:5:6:7
@@ -131,11 +132,11 @@ The number in front is the module's place on the panel: bay, column. Open
 <details><summary>Controls</summary>
 
 - **atk** — Attack — how long the note takes to rise, in seconds: short is a strike, long a swell. A long one hides the Noise burst and FM's bark, which are over before it is up.
-- **dec** — Decay — the time constant of the fall towards SUS, in seconds, at C3. At SUS 1 there is no fall and it does nothing.
-- **ktrk** — Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere. Compare a low key and a high one. Does nothing at SUS 1.
+- **dec** — Decay — how long the note takes to die down to SUS, in seconds. It is the time constant of the fall, at C3. At SUS 1 there is no fall and it does nothing.
+- **ktrk** — Key tracking — how much sooner high notes die away than low ones: 1 is like a piano, 0 the same everywhere. 1 halves DEC every eighteen semitones up from C3. Compare a low key and a high one. Does nothing at SUS 1.
 - **sus** — Sustain — the level held while the key is down: 0 dies away like a string, 1 holds like an organ. Below 1, DEC is how long it takes to get there.
 - **rel** — Release — how long the note takes to stop once let go, in seconds. Raise it to let notes run into each other. With SUS and DEC low the note may be gone before you let go.
-- **phas** — Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental. Works only with RSTK on stack, and on a note that still rings. 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
+- **phas** — Phase — how a key struck again joins the note still ringing: it can add to it or partly cancel it. It needs RSTK on stack. Where it starts against that note, in degrees of its fundamental. Works only with RSTK on stack, and on a note that still rings. 0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.
 
 </details>
 

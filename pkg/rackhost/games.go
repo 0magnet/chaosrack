@@ -73,7 +73,11 @@ type games struct {
 	frac      float64
 	frame     int // the frame stepping within a look, for its blips' wait
 	blips     []blip
-	strokes   [][]float64
+	// strings are the Played String's touches sounding (stringvoice.go), and
+	// strokeCount the last one taken.
+	strings     []stringVoice
+	strokeCount int
+	strokes     [][]float64
 }
 
 // isGame reports whether model is one of the scope games.
@@ -113,7 +117,7 @@ func (g *games) blip(wave int, hz, gain float64, ms int) {
 // heard, touched saying whether a hand has been on the rack. Called with the
 // sound's lock held.
 func (g *games) heard(touched bool) bool {
-	if len(g.blips) > 0 {
+	if g.sounding() {
 		return true
 	}
 	if !g.running {
@@ -139,6 +143,7 @@ func (g *games) render(out []float32, n int) {
 		}
 	}
 	g.blips = live
+	g.stringsRender(out[:n])
 }
 
 // enter starts game key as the page does when it is chosen: the ball dropped
@@ -189,12 +194,12 @@ type gameShown struct {
 // displays and turns Pong's pots after its paddles. Called with r.mu held,
 // each time the panel looks.
 func (r *Rack) playGames() {
+	r.wavLook()
 	model := r.model()
 	on := r.value("power-sw") != "0" && r.value("pause-sw") != "1"
 	trail := int(r.number("trail-slider"))
 	sub, scale := speedSteps(r.number("speed-slider"))
 	s := r.sound
-	r.wavLook()
 	s.mu.Lock()
 	g := &s.games
 	now := g.now()
@@ -360,3 +365,6 @@ func (r *Rack) GameKey(key string, down bool) bool {
 	}
 	return true
 }
+
+// sounding reports whether a blip or a string is.
+func (g *games) sounding() bool { return len(g.blips)+len(g.strings) > 0 }

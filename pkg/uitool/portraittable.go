@@ -238,6 +238,10 @@ var rackPortraits = map[string]rackPortrait{
 		link: played("lw=2&rot=12,0,0&ytn=1&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
 		caption: chordNames(songChords),
 	},
+	"string": {
+		link: played("lw=7&p.slow=300&p.ring=8"+keysHeard, costChords), warm: chordLead, seconds: 10, still: 2.45, loopPx: 360,
+		whole: true,
+	},
 	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},
 	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
 	// Ideas from mathematics.

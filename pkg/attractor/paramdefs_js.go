@@ -50,6 +50,8 @@ var paramValues = map[string]*float32{
 	"harmony-look": surfaceKnob("harmony", "harmony-look"), "songsphere-look": surfaceKnob("songsphere", "songsphere-look"),
 	"harmony-names": surfaceKnob("harmony", "harmony-names"), "harmony-path": surfaceKnob("harmony", "harmony-path"),
 	"harmony-chord": surfaceKnob("harmony", "harmony-chord"), "harmony-key": surfaceKnob("harmony", "harmony-key"),
+	"string-play": surfaceKnob("string", "string-play"), "string-note": surfaceKnob("string", "string-note"), "string-ring": surfaceKnob("string", "string-ring"),
+	"string-stiff": surfaceKnob("string", "string-stiff"), "string-slow": surfaceKnob("string", "string-slow"),
 	"harmony-scale": surfaceKnob("harmony", "harmony-scale"), "harmony-play": surfaceKnob("harmony", "harmony-play"),
 
 	"lattice-shape": &lat.shapeF, "lattice-spin": &lat.spinF, "lattice-tilt": &lat.tiltF,

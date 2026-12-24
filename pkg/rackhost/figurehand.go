@@ -81,8 +81,11 @@ func (r *Rack) figureHand(w, h int, x, y float64, kind string) bool {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if kind == "up" {
+		return r.figureLeave()
+	}
 	f := r.playedFigure()
-	if f == nil || d.w == 0 && kind != "up" {
+	if f == nil || d.w == 0 {
 		return false
 	}
 	aspect := d.view.PixelAspect
@@ -94,9 +97,7 @@ func (r *Rack) figureHand(w, h int, x, y float64, kind string) bool {
 		return sx * aspect, sy, near
 	}
 	took := f.Touch(see, x/float64(w)*float64(d.w)*aspect, y/float64(h)*float64(d.h), kind)
-	if c, ok := f.(attractor.ChordFigure); ok {
-		r.chordTouch(c.ChordTouched())
-	}
+	r.figureSound(f)
 	return took
 }
 
@@ -114,5 +115,30 @@ func (r *Rack) chordTouch(notes []int) {
 	}
 	if len(notes) > 0 {
 		s.keys.chordDown(attractor.ChordTouchKey, 0, 1, notes)
+	}
+}
+
+// figureLeave is the hand gone, from whichever figure had it, and reports
+// whether one did: the model may have been changed under it. Called with r.mu
+// held.
+func (r *Rack) figureLeave() (had bool) {
+	for _, v := range r.analyzers.figures {
+		if f, ok := v.fig.(attractor.PlayedFigure); ok && f.Touch(nil, 0, 0, "up") {
+			had = true
+			r.figureSound(f)
+		}
+	}
+	return had
+}
+
+// figureSound sounds what the hand on f makes. Called with r.mu held.
+func (r *Rack) figureSound(f attractor.PlayedFigure) {
+	switch f := f.(type) {
+	case attractor.ChordFigure:
+		r.chordTouch(f.ChordTouched())
+	case attractor.StringFigure:
+		r.sound.mu.Lock()
+		r.sound.games.strokePlay(f.Stroke())
+		r.sound.mu.Unlock()
 	}
 }

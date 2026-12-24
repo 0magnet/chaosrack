@@ -21,27 +21,27 @@
     "controls": [
       {
         "label": "σ",
-        "title": "1.3.2 · Lorenz — σ — a constant of the Lorenz system. It enters\ndx/dt = σ·(y - x)"
+        "title": "1.3.2 · Lorenz — σ — one of the numbers this figure is made from. Turned slowly it reshapes the figure; turned far, the figure may shrink to a point or vanish.\nIt is a constant of the Lorenz system. It enters\ndx/dt = σ·(y - x)"
       },
       {
         "label": "ρ",
-        "title": "1.4.1 · Lorenz — ρ — a constant of the Lorenz system. It enters\ndy/dt = x·(ρ - z) - y"
+        "title": "1.4.1 · Lorenz — ρ — one of the numbers this figure is made from. Turned slowly it reshapes the figure; turned far, the figure may shrink to a point or vanish.\nIt is a constant of the Lorenz system. It enters\ndy/dt = x·(ρ - z) - y"
       },
       {
         "label": "β",
-        "title": "1.4.2 · Lorenz — β — a constant of the Lorenz system. It enters\ndz/dt = x·y - β·z"
+        "title": "1.4.2 · Lorenz — β — one of the numbers this figure is made from. Turned slowly it reshapes the figure; turned far, the figure may shrink to a point or vanish.\nIt is a constant of the Lorenz system. It enters\ndz/dt = x·y - β·z"
       },
       {
         "label": "intg",
-        "title": "1.4.3 · Lorenz — INTG — how every flow is stepped: rk4 (fourth-order Runge–Kutta, the default) or euler (forward Euler).\nOne setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.\nAt the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.\nNear a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.\nRK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own.\nUnder Euler, Speed below ×1 also changes the system, since it shrinks the step.\nFlows only: a map has no step, a surface no path."
+        "title": "1.4.3 · Lorenz — INTG — how carefully the figure is worked out: rk4 draws it true, euler makes small mistakes that can turn it into another figure.\nrk4 is fourth-order Runge–Kutta, the default, and euler is forward Euler.\nOne setting for all of them: turning it on one model turns it on every model, and the trajectory starts again from the beginning.\nAt the step sizes the models run at, Euler is not a rougher RK4 but a different system: its error acts like a change to the equations.\nNear a periodic window that is the difference between chaos and a cycle. Wang–Sun and the three-scroll, at the constants they had before RK4 was the default, were chaotic under Euler at their own dt and periodic under RK4.\nRK4 agrees with itself at every step there, so the equations were periodic, and Euler's chaos was its own.\nUnder Euler, Speed below ×1 also changes the system, since it shrinks the step.\nFlows only: a map has no step, a surface no path."
       },
       {
         "label": "hold",
-        "title": "1.5.1 · Lorenz — HOLD — how firmly small nudges hold the flow on one of the loops hidden in it. 0 is off, and the flow runs wild.\nAnywhere above 0, the flow is caught the next time it comes near the loop, and over a second or two the tangle settles into a ring. Higher pulls it in harder. Back at 0 it goes wild again.\nThe trail runs slowly while the flow is caught or let go, so that you can see it happen.\nLOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.\nA held flow is stepped by rk4, whatever INTG says."
+        "title": "1.5.1 · Lorenz — HOLD — tames the chaos: turned up a little, the tangle settles into one loop that repeats. 0 lets it run wild.\nIt is how firmly small nudges hold the flow on one of the loops hidden in it.\nAnywhere above 0, the flow is caught the next time it comes near the loop, and the tangle settles onto it. How long that takes differs from flow to flow and loop to loop. Higher pulls it in harder. Back at 0 it goes wild again.\nThe trail runs slowly while the flow is caught or let go, so that you can see it happen.\nLOOP says which loop. The hold display on the monitor says whether the flow is held, and how hard it is pushed.\nA held flow is stepped by rk4, whatever INTG says."
       },
       {
         "label": "loop",
-        "title": "1.5.2 · Lorenz — LOOP — which of the flow's hidden loops HOLD catches it on. 1 is the simplest, and each one after it goes round more times before it closes.\nIt does nothing while HOLD is at 0.",
+        "title": "1.5.2 · Lorenz — LOOP — which loop HOLD settles the figure on: 1 is the simplest, and higher ones go round more times before they repeat.\nEach is one of the flow's hidden loops.\nIt does nothing while HOLD is at 0.",
         "positions": [
           {
             "label": "1",
@@ -55,35 +55,35 @@
       },
       {
         "label": "axis",
-        "title": "1.7.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — the axis the section plane is perpendicular to."
+        "title": "1.7.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — which way the cutting plane stands across the figure. It works with LINE's S on.\nThe axis the section plane is perpendicular to."
       },
       {
         "label": "pos",
-        "title": "1.7.2 · pos — where the plane sits along AXIS, as a fraction of the attractor's own reach: 0 is through the middle whatever the system's size."
+        "title": "1.7.2 · pos — slides the cutting plane through the figure; 0 is the middle. It works with LINE's S on.\nAs a fraction of the attractor's own reach, whatever the system's size."
       },
       {
         "label": "dir",
-        "title": "1.7.3 · dir — which way through the plane counts as a crossing.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
+        "title": "1.7.3 · dir — which passes through the plane are marked: those going up, those going down, or both. It works with LINE's S on.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
       },
       {
         "label": "bend",
-        "title": "1.9.2 · Water — the water lens's tank: the finished picture seen through a rippling surface.\nIts positions are in the model bank, the same for every model, and change nothing until BEHIND (Layers · Colors) is on water.\nDrag across the picture to make a wake;\nDRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random.\nThe surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves.\nThe tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one.\nOpen the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.\n\nbend — how far the surface's slope moves the picture behind it. Zero is clear glass, whatever the water does."
+        "title": "1.9.2 · Water — the water lens's tank: the finished picture seen through a rippling surface.\nIts positions are in the model bank, the same for every model, and change nothing until BEHIND (Layers · Colors) is on water.\nDrag across the picture to make a wake;\nDRIVE lets the sound push the water from SPKRS points, and RAIN drops on it at random.\nThe surface is at the rack: FORE (on Zoom) raises the model out of the water, sharp in front of the panel and mirrored faintly in the water, and where the model crosses the surface its movement makes waves.\nThe tank is a tray of water 30 cm tall and 2 cm deep, and each wave travels at water's own speed for its length: long swells and the finest ripples outrun the 1.7 cm waves between them, so a splash spreads into a train of rings rather than one.\nOpen the page with ?waves=fd to step the old wave equation instead, every wave at one speed, to compare.\n\nbend — how much the water bends the picture behind it. 0 is clear glass, whatever the water does.\nIt is how far the surface's slope moves the picture."
       },
       {
         "label": "speed",
-        "title": "1.9.3 · speed — the tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others."
+        "title": "1.9.3 · speed — how fast the waves move: lower is slow motion.\nThe tank's clock: 0.5 runs it at a fifth of real time, so its quick waves can be watched. Every wave keeps its speed beside the others."
       },
       {
         "label": "damp",
-        "title": "1.10.1 · damp — how much of a wave survives each sixtieth of a second of the tank's clock, in thousandths: 990 rings for seconds, 900 dies before it crosses."
+        "title": "1.10.1 · damp — how long the waves last: 990 rings for seconds, 900 dies before it crosses.\nHow much of a wave survives each sixtieth of a second of the tank's clock, in thousandths."
       },
       {
         "label": "visc",
-        "title": "1.10.2 · viscosity — 12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves."
+        "title": "1.10.2 · viscosity — how thick the liquid is: 0 keeps every fine ripple, more smooths them out like oil.\n12 is water's. It takes the finest ripples first, four times as fast for half the length, which is why water is smooth between its waves."
       },
       {
         "label": "walls",
-        "title": "1.10.3 · walls — how much of a wave the edges send back, in percent. 100 is a tank with its own echoes; 0 is open water."
+        "title": "1.10.3 · walls — how much the waves bounce off the edges, in percent. 0 is open water, 100 a tank full of echoes."
       },
       {
         "label": "drive",
@@ -91,19 +91,19 @@
       },
       {
         "label": "spkrs",
-        "title": "1.11.2 · speakers — how many points in the tank the sound pushes from, spread round a circle."
+        "title": "1.11.2 · speakers — how many points the sound pushes the water from, spread round a circle. It needs DRIVE above 0."
       },
       {
         "label": "rain",
-        "title": "1.11.3 · rain — drops a second, falling at random."
+        "title": "1.11.3 · rain — how many drops fall a second, anywhere on the water."
       },
       {
         "label": "spd",
-        "title": "1.12.1 · Model Out SPD — how fast the model runs as a signal, in semitones: every 12 up is twice as fast, an octave higher.\nFor a system of equations, integrator steps per sample, 0 being one step a sample;\nthe pitch is the system's own.\nFor a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows."
+        "title": "1.12.1 · Model Out SPD — how high the model sounds: every 12 up is twice as fast, an octave higher.\nIt is how fast the model runs as a signal, in semitones.\nFor a system of equations, integrator steps per sample, 0 being one step a sample;\nthe pitch is the system's own.\nFor a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows."
       },
       {
         "label": "lvl",
-        "title": "1.12.2 · Model Out LVL — the level of the model's x, y and z, as the Mixer takes them (0–100)."
+        "title": "1.12.2 · Model Out LVL — how loud the model itself is, once the Mixer sends it somewhere (0–100).\nIt is the level of the model's x, y and z, as the Mixer takes them."
       },
       {
         "label": "speed",
@@ -203,7 +203,7 @@
       },
       {
         "label": "dt",
-        "title": "1.3.3 · Lorenz — dt — the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
+        "title": "1.3.3 · Lorenz — dt — how far the drawing jumps at each step. Smaller draws a finer line and moves more slowly.\nIt is the integration time step: how far the system advances on each step.\nSmaller follows the flow more faithfully and moves along it more slowly;\ntoo large and the solver leaves the attractor or blows up."
       }
     ]
   },
@@ -370,7 +370,7 @@
     "controls": [
       {
         "label": "grid",
-        "title": "2.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nThe camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale. They fill their cells as they are posed; figures that turn are fitted all the way round, so that none is cut off.\nA sweep of a list shorter than the grid leaves the cells it does not need out, and the others take their room.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
+        "title": "2.5.1 · Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. Two and three stand in a row, 6 is three by two, 8 four by two and 12 four by three; on a stage taller than wide the sheet turns on its side, so a strip runs down it.\nA grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.\nThe camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale. They fill their cells as they are posed; figures that turn are fitted all the way round, so that none is cut off.\nA sweep of a list shorter than the grid leaves the cells it does not need out, and the others take their room.\nEach cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name, and its model's when they differ. GRID's L hides them.\nA click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed."
       },
       {
         "label": "sweep",
@@ -410,7 +410,7 @@
       },
       {
         "label": "focus",
-        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nSo are knobs that go on from the frame before, as Sound Tube's do, and those of a model that there is only one of at a time, as the games, the shaders and the scopes.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point leaves its cell empty once it is there, as it does the whole view. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nAnother model has its own settings: Focus goes back to all, the cells keep their colors, and the knobs set for a cell are there again with the model. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
+        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nMODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.\nEach model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.\nEvery cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.\nSome models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,\nand Bifurcation, Poincaré Section, Spectrogram, FVF, Recurrence Plot, Rutt-Etra, RTA and Transfer Function.\nTwo or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nOf the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nThe knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
       }
     ]
   },
@@ -848,7 +848,7 @@
       },
       {
         "label": "harm",
-        "title": "3.7.2 · Distortion / harm / label / How many harmonics are summed into THD (2–20). Harmonics past Nyquist are never counted: they are not there.",
+        "title": "3.7.2 · Distortion / harm / label / How many overtones count as distortion (2–20).\nThey are the harmonics summed into THD. Harmonics past Nyquist are never counted: they are not there.",
         "positions": [
           {
             "label": "2",
@@ -933,18 +933,18 @@
   },
   {
     "id": "wf",
-    "label": "Wow & Flutter",
-    "title": "3.9 · Wow & Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W&F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
+    "label": "Wow \u0026 Flutter",
+    "title": "3.9 · Wow \u0026 Flutter — speed stability, measured off a 3150 Hz test tone.\nEvery other analyzer here asks about amplitude;\nthis asks whether the TIME AXIS is steady, which is what a turntable, a tape deck or a cassette is judged by.\nPlay a generator's sine at 3150 Hz through the deck, capture the result, and read it here:\nSPEED is the mean frequency error as a percentage (a constant error is a pitch shift, a different fault from a wobble),\nWOW the slow 0.5–6 Hz modulation that once-per-revolution faults produce,\nFLUTTER the fast 6–100 Hz kind from capstans and idlers,\nand W\u0026F the DIN-weighted quasi-peak that a specification quotes — the deviation through a filter peaked at 4 Hz, where the ear is most sensitive to pitch movement.\n3150 Hz is the figure every test record carries (DIN 45507, IEC 60386).\nWith no deck in the loop at all it reads 0.000% on the generator itself, which is the check that the instrument is not inventing the number.",
     "image": "docs/img/module/wf.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "--.--------.-\n      --.-",
-        "title": "3.9.1.a · Wow & flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
+        "title": "3.9.1.a · Wow \u0026 flutter / speed / LED readout / Mean frequency error as a percentage of nominal.\nPositive is running fast.\nA constant error is a pitch shift, which is a different fault from a wobble."
       },
       {
         "label": "nom",
-        "title": "3.10.1 · Wow & flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be.\n3150 is what the test records carry.\nSet it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.",
+        "title": "3.10.1 · Wow \u0026 flutter / nom / label / Nominal carrier frequency in Hz — what the tone is supposed to be.\n3150 is what the test records carry.\nSet it to 0 to measure wow and flutter without a speed figure, which is the honest reading when the tone's true frequency is not known.",
         "positions": [
           {
             "label": "0",
@@ -958,7 +958,7 @@
       },
       {
         "label": "rate",
-        "title": "3.10.2 · Wow & flutter / rate / label",
+        "title": "3.10.2 · Wow \u0026 flutter / rate / label",
         "positions": [
           {
             "label": "4/s",
@@ -980,7 +980,7 @@
       },
       {
         "label": "window",
-        "title": "3.10.3 · Wow & flutter / window / label",
+        "title": "3.10.3 · Wow \u0026 flutter / window / label",
         "positions": [
           {
             "label": "2s",
@@ -1023,23 +1023,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "000.26383.0",
+        "label": "000.25283.2",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "6383.06383.0",
+        "label": "5283.25283.2",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.06356.20",
+        "label": "000.05259.50",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "22.2003.00",
+        "label": "20.2002.70",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "01.60 TBC",
+        "label": "00.80 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -1128,7 +1128,7 @@
       },
       {
         "label": "trig",
-        "title": "5.2.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
+        "title": "5.2.2 · Trigger — holds the wave still on the screen: LEVEL is how high up the wave the trace starts, and it must lie inside the wave.\nIt is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
         "positions": [
           {
             "label": "-1",
@@ -1142,7 +1142,7 @@
       },
       {
         "label": "volts",
-        "title": "5.1.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
+        "title": "5.1.3 · Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.\nHow much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
         "positions": [
           {
             "label": "2 mFS",
@@ -1184,7 +1184,7 @@
       },
       {
         "label": "time",
-        "title": "5.2.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
+        "title": "5.2.3 · Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.\nHow long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
         "positions": [
           {
             "label": "10 µs",
@@ -1378,7 +1378,7 @@
       },
       {
         "label": "trig",
-        "title": "5.5.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
+        "title": "5.5.2 · Trigger — holds the wave still on the screen: LEVEL is how high up the wave the trace starts, and it must lie inside the wave.\nIt is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
         "positions": [
           {
             "label": "-1",
@@ -1392,7 +1392,7 @@
       },
       {
         "label": "volts",
-        "title": "5.4.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
+        "title": "5.4.3 · Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.\nHow much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
         "positions": [
           {
             "label": "2 mFS",
@@ -1434,7 +1434,7 @@
       },
       {
         "label": "time",
-        "title": "5.5.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
+        "title": "5.5.3 · Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.\nHow long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
         "positions": [
           {
             "label": "10 µs",
@@ -1628,7 +1628,7 @@
       },
       {
         "label": "trig",
-        "title": "5.8.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
+        "title": "5.8.2 · Trigger — holds the wave still on the screen: LEVEL is how high up the wave the trace starts, and it must lie inside the wave.\nIt is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
         "positions": [
           {
             "label": "-1",
@@ -1642,7 +1642,7 @@
       },
       {
         "label": "volts",
-        "title": "5.7.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
+        "title": "5.7.3 · Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.\nHow much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
         "positions": [
           {
             "label": "2 mFS",
@@ -1684,7 +1684,7 @@
       },
       {
         "label": "time",
-        "title": "5.8.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
+        "title": "5.8.3 · Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.\nHow long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
         "positions": [
           {
             "label": "10 µs",
@@ -1878,7 +1878,7 @@
       },
       {
         "label": "trig",
-        "title": "5.11.2 · Trigger — LEVEL is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
+        "title": "5.11.2 · Trigger — holds the wave still on the screen: LEVEL is how high up the wave the trace starts, and it must lie inside the wave.\nIt is the value the signal must cross, in the SLOPE direction, for a sweep to start;\nset it inside the waveform or nothing triggers.\nSLOPE, the buttons at the right: + triggers on the signal rising through the level, − on it falling.\nMODE, the buttons at the left: AUTO sweeps anyway when nothing crosses, so silence shows a baseline;\nNORM sweeps only on a trigger and holds the last trace otherwise.",
         "positions": [
           {
             "label": "-1",
@@ -1892,7 +1892,7 @@
       },
       {
         "label": "volts",
-        "title": "5.10.3 · Volts/div — how much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
+        "title": "5.10.3 · Volts/div — how tall the wave is drawn: less for a quiet sound, more for a loud one.\nHow much signal one division of height is worth, detented 1-2-5.\nA trace off the top of the screen means this is set too fine.\nUnder it INPUT 1, a mini knob with a display of its own: what input 1 is fed from — the rack's L or R, the capture's L or R, Gen 1 to 4 alone, or the model's x, y or z — named on that display, which lists them all when clicked, and on the face, top left.\nINPUT 2 is under TIME.\nThe reset puts both back.",
         "positions": [
           {
             "label": "2 mFS",
@@ -1934,7 +1934,7 @@
       },
       {
         "label": "time",
-        "title": "5.11.3 · Time/div — how long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
+        "title": "5.11.3 · Time/div — how much of the wave fits on the screen: short shows one ripple, long a whole beat.\nHow long the beam takes to cross one division; ten divisions is the whole screen.\nUnder it INPUT 2, what input 2 is fed from, as INPUT 1 is under VOLTS.\nThe reset puts both back.",
         "positions": [
           {
             "label": "10 µs",
@@ -2161,7 +2161,7 @@
       },
       {
         "label": "part",
-        "title": "6.2.2 · Partials — how many of the string's overtones sound: 1 is a pure tone, 16 the fullest.\nNeeds STR up. A high TILT makes the upper ones too quiet to tell.",
+        "title": "6.2.2 · Partials — how rich the string sounds: 1 is a pure, flute-like tone, 16 the fullest.\nIt is how many of the string's overtones sound.\nNeeds STR up. A high TILT makes the upper ones too quiet to tell.",
         "positions": [
           {
             "label": "1",
@@ -2175,7 +2175,7 @@
       },
       {
         "label": "tilt",
-        "title": "6.2.3 · Tilt — how fast the partials fall away up the series: low is bright, high is mellow.\nNeeds STR up and PART above 1.",
+        "title": "6.2.3 · Tilt — how mellow the string is: low is bright, high is soft and dull.\nIt is how fast the partials fall away up the series.\nNeeds STR up and PART above 1.",
         "positions": [
           {
             "label": "0.3",
@@ -2189,7 +2189,7 @@
       },
       {
         "label": "inhm",
-        "title": "6.3.1 · Inharmonicity — the string's stiffness, ×10⁻⁴, which sharpens each partial by B·n²: 0 is an organ pipe's series, 2.5 a piano's, 20 a bell's.\nNeeds STR up and several partials; it moves the high ones most.",
+        "title": "6.3.1 · Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell.\nThe string's stiffness, ×10⁻⁴, which sharpens each partial by B·n².\nNeeds STR up and several partials; it moves the high ones most.",
         "positions": [
           {
             "label": "0",
@@ -2203,7 +2203,7 @@
       },
       {
         "label": "strk",
-        "title": "6.3.2 · Strike point — where along the string it is struck, as a fraction: the partials with a node there are thinned.\nA piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.\nNeeds STR up and several partials.",
+        "title": "6.3.2 · Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow.\nAs a fraction of the string: the partials with a node there are thinned.\nA piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.\nNeeds STR up and several partials.",
         "positions": [
           {
             "label": "0",
@@ -2217,7 +2217,7 @@
       },
       {
         "label": "uni",
-        "title": "6.3.3 · Unison — the detune between the two strings of each of the three lowest partials, in cents.\nListen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.",
+        "title": "6.3.3 · Unison — makes the string shimmer slowly, as a piano's paired strings do; 0 is steady.\nThe detune between the two strings of each of the three lowest partials, in cents.\nListen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.",
         "positions": [
           {
             "label": "0",
@@ -2231,7 +2231,7 @@
       },
       {
         "label": "damp",
-        "title": "6.4.1 · Damping — how much faster each higher partial dies than the one below it, so the tone darkens as it rings.\nNeeds STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.",
+        "title": "6.4.1 · Damping — how quickly the string loses its brightness as it rings.\nIt is how much faster each higher partial dies than the one below it.\nNeeds STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.",
         "positions": [
           {
             "label": "0",
@@ -2311,12 +2311,16 @@
           {
             "label": "outl",
             "title": "6.5.1 · outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither"
+          },
+          {
+            "label": "frzn",
+            "title": "6.5.1 · frozen — a moment of any sound, gone round and round at the pitch of the key. FREEZE takes it. Silent until then"
           }
         ]
       },
       {
         "label": "Freeze",
-        "title": "6.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\n\nNow: its path never closes"
+        "title": "6.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\nWith SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.\n\nNow: its path never closes"
       },
       {
         "label": "wave",
@@ -2348,7 +2352,7 @@
       },
       {
         "label": "det2",
-        "title": "6.6.1 · Second wave detune — how far the second oscillator is from the key, in cents: 1200 is an octave up, 700 a fifth.\nSilent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.",
+        "title": "6.6.1 · Second wave detune — how far the second wave is from the key you press: a little makes the sound thick, 1200 is an octave up.\nIn cents: 700 is a fifth.\nSilent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.",
         "positions": [
           {
             "label": "-1.2k",
@@ -2362,7 +2366,7 @@
       },
       {
         "label": "fm",
-        "title": "6.6.2 · FM level — how much of the FM voice is in the sound.\nAt 0 RATO, INDX and IDEC do nothing.",
+        "title": "6.6.2 · FM level — how much of the metallic, bell-like FM sound there is.\nFM is one wave shaking the pitch of another very fast.\nAt 0 RATO, INDX and IDEC do nothing.",
         "positions": [
           {
             "label": "0",
@@ -2376,7 +2380,7 @@
       },
       {
         "label": "rato",
-        "title": "6.6.3 · Ratio — the modulator's frequency over the note's: whole numbers are harmonic, halves bell-like.\nNeeds FM and INDX up.",
+        "title": "6.6.3 · Ratio — the character of the FM sound: whole numbers are musical, halves ring like a bell. It needs FM above 0.\nThe modulator's frequency over the note's.\nNeeds FM and INDX up.",
         "positions": [
           {
             "label": "0.5",
@@ -2390,7 +2394,7 @@
       },
       {
         "label": "indx",
-        "title": "6.7.1 · Index — how deep the modulation starts: 0 is a plain sine, higher is brighter and harsher.\nNeeds FM up. It fades over IDEC, so listen at the start of the note.",
+        "title": "6.7.1 · Index — how bright and harsh the FM sound starts: 0 is a plain, soft tone. It needs FM above 0.\nIt is how deep the modulation starts.\nNeeds FM up. It fades over IDEC, so listen at the start of the note.",
         "positions": [
           {
             "label": "0",
@@ -2404,7 +2408,7 @@
       },
       {
         "label": "idec",
-        "title": "6.7.2 · Index decay — how fast the modulation fades, in seconds: short is a click on a pure tone, long keeps the bark.\nNeeds FM and INDX up.",
+        "title": "6.7.2 · Index decay — how long the FM sound keeps its bite, in seconds: short is a click on a pure tone. It needs FM above 0.\nIt is how fast the modulation fades.\nNeeds FM and INDX up.",
         "positions": [
           {
             "label": "0.01",
@@ -2455,7 +2459,7 @@
       },
       {
         "label": "tone",
-        "title": "6.8.2 · Noise tone — where the burst is centered, in multiples of the note: low is a felt thump, high a click.\nNeeds NSE up, and is easiest to tell with a long NDEC.",
+        "title": "6.8.2 · Noise tone — how high the puff of noise is: low is a felt thump, high a click. It needs NOISE above 0.\nWhere the burst is centered, in multiples of the note.\nNeeds NSE up, and is easiest to tell with a long NDEC.",
         "positions": [
           {
             "label": "1",
@@ -2469,7 +2473,7 @@
       },
       {
         "label": "ndec",
-        "title": "6.8.3 · Noise decay — how fast the burst dies, in seconds: a tick at the bottom, a breath at the top.\nNeeds NSE up.",
+        "title": "6.8.3 · Noise decay — how long the puff of noise lasts, in seconds: a tick at the bottom, a breath at the top. It needs NOISE above 0.\nNeeds NSE up.",
         "positions": [
           {
             "label": "0.002",
@@ -2492,7 +2496,7 @@
     "controls": [
       {
         "label": "brgt",
-        "title": "6.9.1 · Bright — where the filter opens at the strike, in multiples of the note.\nWith DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.",
+        "title": "6.9.1 · Bright — how bright the note is when it starts: high is sharp, low is muffled from the first.\nWhere the filter opens at the strike, in multiples of the note.\nWith DARK lower the note closes over FDEC; with DARK higher it opens instead, a slow swell.",
         "positions": [
           {
             "label": "1",
@@ -2506,7 +2510,7 @@
       },
       {
         "label": "dark",
-        "title": "6.9.2 · Dark — where the filter settles, in multiples of the note: low is muffled.\nThe same as BRGT is no sweep at all, and FDEC then does nothing.",
+        "title": "6.9.2 · Dark — how muffled the note becomes as it rings: low is dull, high stays bright.\nWhere the filter settles, in multiples of the note.\nThe same as BRGT is no sweep at all, and FDEC then does nothing.",
         "positions": [
           {
             "label": "1",
@@ -2520,7 +2524,7 @@
       },
       {
         "label": "fdec",
-        "title": "6.9.3 · Filter decay — how long the filter takes from BRGT to DARK, in seconds.\nDoes nothing while the two are the same, as they are on every preset but harpsichord.",
+        "title": "6.9.3 · Filter decay — how long the note takes to go from bright to dark, in seconds.\nFrom BRGT to DARK.\nDoes nothing while the two are the same, as they are on every preset but harpsichord.",
         "positions": [
           {
             "label": "0.01",
@@ -2534,7 +2538,7 @@
       },
       {
         "label": "reso",
-        "title": "6.10.1 · Resonance — the filter's peak at its cutoff: a whistle that follows the sweep.\nHardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.",
+        "title": "6.10.1 · Resonance — adds a whistle that slides down as the note darkens.\nIt is the filter's peak at its cutoff.\nHardly heard with BRGT and DARK at 48, since there is nothing up there to peak. Bring DARK down.",
         "positions": [
           {
             "label": "0.1",
@@ -2548,7 +2552,7 @@
       },
       {
         "label": "tune",
-        "title": "6.10.2 · Tune — how far the notes are moved to the exact ratios SCAL has: 0 is equal temperament, 1 the ratios themselves.\nYou need two notes or more to hear or see it. Notes already held follow the knob.\nPresets leave it as it is, except one you saved, which keeps it.",
+        "title": "6.10.2 · Tune — makes chords purer: 0 is the usual tuning, 1 the exact ratios SCAL has, with no beating.\n0 is equal temperament.\nYou need two notes or more to hear or see it. Notes already held follow the knob.\nPresets leave it as it is, except one you saved, which keeps it.",
         "positions": [
           {
             "label": "0",
@@ -2562,7 +2566,7 @@
       },
       {
         "label": "scal",
-        "title": "6.10.3 · Scale — the outer ring: which ratios TUNE moves the notes to. Does nothing while TUNE is 0.\nROOT is the knob inside it, with its setting on the display.",
+        "title": "6.10.3 · Scale — the outer ring: which pure tuning TUNE moves the notes to. Does nothing while TUNE is 0.\nROOT is the knob inside it, with its setting on the display.",
         "positions": [
           {
             "label": "5lim",
@@ -2607,7 +2611,7 @@
       },
       {
         "label": "dec",
-        "title": "6.11.2 · Decay — the time constant of the fall towards SUS, in seconds, at C3.\nAt SUS 1 there is no fall and it does nothing.",
+        "title": "6.11.2 · Decay — how long the note takes to die down to SUS, in seconds.\nIt is the time constant of the fall, at C3.\nAt SUS 1 there is no fall and it does nothing.",
         "positions": [
           {
             "label": "0.05",
@@ -2621,7 +2625,7 @@
       },
       {
         "label": "ktrk",
-        "title": "6.11.3 · Key tracking — how much shorter DEC is up the keyboard: 1 halves it every eighteen semitones up from C3, a piano's; 0 is the same everywhere.\nCompare a low key and a high one. Does nothing at SUS 1.",
+        "title": "6.11.3 · Key tracking — how much sooner high notes die away than low ones: 1 is like a piano, 0 the same everywhere.\n1 halves DEC every eighteen semitones up from C3.\nCompare a low key and a high one. Does nothing at SUS 1.",
         "positions": [
           {
             "label": "0",
@@ -2663,7 +2667,7 @@
       },
       {
         "label": "phas",
-        "title": "6.12.3 · Phase — where a key struck again starts against the note still ringing, in degrees of its fundamental.\nWorks only with RSTK on stack, and on a note that still rings.\n0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.",
+        "title": "6.12.3 · Phase — how a key struck again joins the note still ringing: it can add to it or partly cancel it. It needs RSTK on stack.\nWhere it starts against that note, in degrees of its fundamental.\nWorks only with RSTK on stack, and on a note that still rings.\n0 reinforces the fundamental, 180 cancels it, and the sharper overtones land wherever the stretch takes them.",
         "positions": [
           {
             "label": "0",
@@ -2760,7 +2764,7 @@
       },
       {
         "label": "lfo",
-        "title": "7.4.1 · LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0.\nDoes nothing while DPTH is 0.",
+        "title": "7.4.1 · LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0.\nDoes nothing while DPTH is 0, or while the LFO NOTE on the Looper has it follow the TEMPO.",
         "positions": [
           {
             "label": "0.05",
@@ -2848,7 +2852,7 @@
       },
       {
         "label": "time",
-        "title": "7.8.1 · Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.",
+        "title": "7.8.1 · Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0. The ECHO note on the Looper can have it follow the TEMPO instead.",
         "positions": [
           {
             "label": "0.02",
@@ -2927,7 +2931,7 @@
     "controls": [
       {
         "label": "tempo",
-        "title": "8.1.1 · Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too. The pads' own length follows it as well, between a fifth and half a second at DECAY 1",
+        "title": "8.1.1 · Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too, and the LFO and the echo where their NOTE on the Looper says so. The pads' own length follows it as well, between a fifth and half a second at DECAY 1",
         "positions": [
           {
             "label": "40",
@@ -3297,7 +3301,7 @@
       },
       {
         "label": "flow",
-        "title": "9.5.3 · Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off.\nA point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat.\nIt plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.",
+        "title": "9.5.3 · Flow — lets the moving figure on the screen play the Drums, about this many hits a minute (0–600); 0 is off.\nA point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat.\nIt plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.",
         "positions": [
           {
             "label": "0",
@@ -3314,7 +3318,7 @@
   {
     "id": "looper",
     "label": "Looper",
-    "title": "10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it.\nPress LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers.\nIt hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent.\nA layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs.\nWith the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time.\nEach layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as Stereo or Takens, set GRID to 4 and turn the Grid's SWEEP to loops.\nOn a computer keyboard [ is LOOP, ] is UNDO and \\ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR.\nA link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it.",
+    "title": "10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it.\nPress LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers.\nIt hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent.\nA layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs.\nWith the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time.\nEach layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops.\nThe layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other.\nBeside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound.\nOn a computer keyboard [ is LOOP, ] is UNDO and \\ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR.\nA link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the [ key.",
     "image": "docs/img/module/looper.jpg",
     "mode": "lorenz",
     "controls": [
@@ -3427,6 +3431,146 @@
       {
         "label": "mute",
         "title": "10.6.3 · Mute — silences this layer. It keeps running, so it comes back in its place"
+      },
+      {
+        "label": "clock",
+        "title": "10.7.3 · Clock — keeps the Matrix's beat going, at its TEMPO, while the Matrix is stopped or empty. The arpeggiator, a new loop and the LFO then stay in step with one another and with the Matrix when you run it. Off, the beat goes only while the Matrix plays",
+        "positions": [
+          {
+            "label": "off",
+            "title": "10.7.3 · off — the beat goes only while the Matrix plays"
+          },
+          {
+            "label": "on",
+            "title": "10.7.3 · on — the beat always goes"
+          }
+        ]
+      },
+      {
+        "label": "lfo",
+        "title": "10.8.3 · LFO note — how long one swing of the LFO over the Keys takes, as a length of the Matrix's TEMPO. The LFO then starts each swing on the beat, and its RATE does nothing. On free it goes at RATE. Silent while the LFO's DPTH is 0",
+        "positions": [
+          {
+            "label": "free",
+            "title": "10.8.3 · free — a time of its own, set by the knob"
+          },
+          {
+            "label": "4bar",
+            "title": "10.8.3 · 4 bars of the Matrix"
+          },
+          {
+            "label": "2bar",
+            "title": "10.8.3 · 2 bars of the Matrix"
+          },
+          {
+            "label": "bar",
+            "title": "10.8.3 · 1 bar of the Matrix"
+          },
+          {
+            "label": "2",
+            "title": "10.8.3 · a half note, two beats"
+          },
+          {
+            "label": "4",
+            "title": "10.8.3 · a quarter note, one beat"
+          },
+          {
+            "label": "8",
+            "title": "10.8.3 · an eighth, half a beat"
+          },
+          {
+            "label": "8t",
+            "title": "10.8.3 · an eighth triplet, a third of a beat"
+          },
+          {
+            "label": "16",
+            "title": "10.8.3 · a sixteenth, a quarter of a beat"
+          }
+        ]
+      },
+      {
+        "label": "echo",
+        "title": "10.9.3 · Echo note — how far apart the echoes of the Keys are, as a length of the Matrix's TEMPO. The echo's TIME then does nothing. On free they are TIME apart. Silent while ECHO is 0",
+        "positions": [
+          {
+            "label": "free",
+            "title": "10.9.3 · free — a time of its own, set by the knob"
+          },
+          {
+            "label": "4",
+            "title": "10.9.3 · a quarter note, one beat"
+          },
+          {
+            "label": "8d",
+            "title": "10.9.3 · a dotted eighth, three quarters of a beat"
+          },
+          {
+            "label": "8",
+            "title": "10.9.3 · an eighth, half a beat"
+          },
+          {
+            "label": "8t",
+            "title": "10.9.3 · an eighth triplet, a third of a beat"
+          },
+          {
+            "label": "16",
+            "title": "10.9.3 · a sixteenth, a quarter of a beat"
+          }
+        ]
+      },
+      {
+        "label": "duck",
+        "title": "10.10.3 · Duck — has the drums move the level of everything else you hear. Turned right, each hit turns the rest down for a moment, all the way at 1. Turned left it is a gate: the rest is turned down and each hit opens it, from silence at -1. FROM picks the drum, REL how fast it goes back. Works on the speakers, with the drums silent too",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "10.10.3 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "10.10.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "rel",
+        "title": "10.11.3 · Release — how long after a hit the sound takes to come back, or behind a gate to shut again, in seconds. Does nothing while DUCK is 0",
+        "positions": [
+          {
+            "label": "0.05",
+            "title": "10.11.3 · 0.05 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "10.11.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "from",
+        "title": "10.12.3 · From — which drum works DUCK, on the Matrix's lanes, the Drums' pads or in the Looper. Does nothing while DUCK is 0",
+        "positions": [
+          {
+            "label": "bass",
+            "title": "10.12.3 · the bass drum"
+          },
+          {
+            "label": "snare",
+            "title": "10.12.3 · the snare"
+          },
+          {
+            "label": "hat",
+            "title": "10.12.3 · the hi-hat"
+          },
+          {
+            "label": "cymb",
+            "title": "10.12.3 · the cymbals"
+          },
+          {
+            "label": "all",
+            "title": "10.12.3 · every drum, toms and bells among them"
+          }
+        ]
       }
     ]
   },
@@ -3883,7 +4027,7 @@
     "controls": [
       {
         "label": "pin",
-        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source>row"
+        "title": "PIN — the pin LVL is setting: the last one pressed or turned, as source\u003erow"
       },
       {
         "label": "lvl ×",
@@ -3901,11 +4045,19 @@
       },
       {
         "label": "Mic",
-        "title": "12.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "12.5.2.a · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
       },
       {
         "label": "Mic",
-        "title": "12.5.2 · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+        "title": "12.5.2.a · MIC — what CAP records: off, what the machine plays (chaosrack serve --audio, or the native rack's monitor), or where that cannot be had, as on a phone or a page with no feed, the rack's own speakers; on, the microphone, asked for first. Off as the rack opens, so nothing hears the room until you ask"
+      },
+      {
+        "label": "Echo",
+        "title": "12.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
+      },
+      {
+        "label": "Echo",
+        "title": "12.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
       },
       {
         "label": "spread",

@@ -620,6 +620,31 @@ turn — keeps the figure turning through the fourth dimension, in degrees a sec
 <!-- key: p.soundtube-look -->
 look — beam winds the path as a coil, as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws a shaded tube.
 
+### Played String play
+
+<!-- key: p.string-play -->
+play — how the pointer plays the string where it touches it: pluck pulls it and lets go, bow sounds while you hold it, strike hits it. Off, a drag turns the view.
+
+### Played String note
+
+<!-- key: p.string-note -->
+note — the string's pitch, as a MIDI note: 48 is the C below middle C, and 12 more is an octave up. The next touch has it.
+
+### Played String ring
+
+<!-- key: p.string-ring -->
+ring — how many seconds the string sounds for after it is let go. High overtones die sooner.
+
+### Played String stiffness
+
+<!-- key: p.string-stiff -->
+stiff — how stiff the string is: its overtones move up out of tune, as in a piano's low strings, and at 1 it clangs. The bow does not mind it.
+
+### Played String slowness
+
+<!-- key: p.string-slow -->
+slow — how many times slower than it moves the string is seen to swing. The sound does not change.
+
 ### Number Tree prime
 
 <!-- key: p.padic-prime -->

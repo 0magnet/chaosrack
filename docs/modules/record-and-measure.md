@@ -113,7 +113,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `R` — right — the right channel alone
   - `M` — mid — the sum, halved: what both channels agree on, and what a mono listener hears
   - `S` — side — the difference, halved: what the two channels disagree about, which is the stereo width itself
-- **harm** — Distortion / harm / label / How many harmonics are summed into THD (2–20). Harmonics past Nyquist are never counted: they are not there.
+- **harm** — Distortion / harm / label / How many overtones count as distortion (2–20). They are the harmonics summed into THD. Harmonics past Nyquist are never counted: they are not there.
 - **rate** — Distortion / rate / label
   - `5/s` — Five a second — faster than the 341 ms window refills, so each reading shares audio with the one before: the most responsive, and the most work
   - `2.5/s` — The default: a fresh window every time, and no audio measured twice

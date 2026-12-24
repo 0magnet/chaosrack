@@ -1629,7 +1629,11 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {
 		return nil
 	}
-	if kind != "wheel" && (r.bandsPointer(w, h, x, y, kind) || r.figureHand(w, h, x, y, kind)) {
+	if kind != "wheel" && r.bandsPointer(w, h, x, y, kind) {
+		return nil
+	}
+	if kind != "wheel" && r.figureHand(w, h, x, y, kind) {
+		r.sound.tell()
 		return nil
 	}
 	if kind != "wheel" && w > 0 && h > 0 {

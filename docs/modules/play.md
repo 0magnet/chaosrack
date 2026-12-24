@@ -55,7 +55,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `2` — 2 — then the same an octave up
   - `3` — 3 — over three octaves
   - `4` — 4 — over four octaves
-- **lfo** — LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0. Does nothing while DPTH is 0.
+- **lfo** — LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0. Does nothing while DPTH is 0, or while the LFO NOTE on the Looper has it follow the TEMPO.
 - **dpth** — LFO depth — how strongly the sound wavers; 0 is steady. It is how far the LFO moves what DEST says. At 1 that is a whole tone either way, two octaves of the filter, or the level all the way down. Raised from 0, it is heard from the next note on.
 - **lwav** — LFO wave — how the sound wavers: smoothly, in jumps, or sliding one way. Does nothing while DPTH is 0. Turn LFO down to hear the difference.
   - `sine` — sine — smoothly back and forth
@@ -71,7 +71,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
   - `inhm` — stretch — the overtones move apart from the note and back
   - `tilt` — tilt — the overtones come up and go down together
-- **time** — Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
+- **time** — Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0. The ECHO note on the Looper can have it follow the TEMPO instead.
 - **fbk** — Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
 - **echo** — Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.
 - **size** — Reverb size — how long the room takes to fall silent, in seconds: 0.3 a small room, 6 a cathedral. Silent while VERB is 0.
@@ -87,7 +87,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <details><summary>Controls</summary>
 
-- **tempo** — Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too. The pads' own length follows it as well, between a fifth and half a second at DECAY 1
+- **tempo** — Matrix / tempo / label / Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too, and the LFO and the echo where their NOTE on the Looper says so. The pads' own length follows it as well, between a fifth and half a second at DECAY 1
 - **steps** — Matrix / steps / label
   - `C1` — C1 — the bottom row starts three octaves below middle C
   - `C2` — C2 — the bottom row starts two octaves below middle C
@@ -153,7 +153,7 @@ The number in front is the module's place on the panel: bay, column. Open
 - **hdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
 - **cym** — Tune — the drums of its group higher or lower, in semitones (−12 to +12): KICK the bass drums, SNR the snares, side stick and clap, TOM the toms, HAT the hats, tambourine and shakers, CYM the cymbals, cowbell, claves and triangle
 - **cdec** — Decay — how long the drums of its group ring, as a factor of their own (0.25–4): KDEC the bass drums, SDEC the snares, TDEC the toms, HDEC the hats, CDEC the cymbals
-- **flow** — Flow — the attractor on the screen plays the Drums, about this many hits a minute (0–600); 0 is off. A point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat. It plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.
+- **flow** — Flow — lets the moving figure on the screen play the Drums, about this many hits a minute (0–600); 0 is off. A point runs round the attractor by its equations. Where it hurries the bass drum is struck, or a tom on the far side, where it lingers the snare, and the hi-hat between them. A turn of the model's constants changes the beat. It plays only for models that are a flow, such as Lorenz or Rössler. It does not listen to the sound, so the drums cannot set themselves off.
 
 </details>
 
@@ -161,7 +161,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Looper module](../img/module/looper.jpg)
 
-10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as Stereo or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it.
+10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
 
 <details><summary>Controls</summary>
 
@@ -176,5 +176,24 @@ The number in front is the module's place on the panel: bay, column. Open
 - **clear** — Clear — takes every layer away, to start again
 - **Level** — how loud this layer is (0–100)
 - **mute** — Mute — silences this layer. It keeps running, so it comes back in its place
+- **clock** — Clock — keeps the Matrix's beat going, at its TEMPO, while the Matrix is stopped or empty. The arpeggiator, a new loop and the LFO then stay in step with one another and with the Matrix when you run it. Off, the beat goes only while the Matrix plays
+  - `off` — off — the beat goes only while the Matrix plays
+  - `on` — on — the beat always goes
+- **lfo** — LFO note — how long one swing of the LFO over the Keys takes, as a length of the Matrix's TEMPO. The LFO then starts each swing on the beat, and its RATE does nothing. On free it goes at RATE. Silent while the LFO's DPTH is 0
+  - `free` — free — a time of its own, set by the knob
+  - `8t` — an eighth triplet, a third of a beat
+  - `16` — a sixteenth, a quarter of a beat
+  - `4 bars of the Matrix` · `2 bars of the Matrix` · `1 bar of the Matrix` · `a half note, two beats` · `a quarter note, one beat` · `an eighth, half a beat`
+- **echo** — Echo note — how far apart the echoes of the Keys are, as a length of the Matrix's TEMPO. The echo's TIME then does nothing. On free they are TIME apart. Silent while ECHO is 0
+  - `free` — free — a time of its own, set by the knob
+  - `8d` — a dotted eighth, three quarters of a beat
+  - `8t` — an eighth triplet, a third of a beat
+  - `16` — a sixteenth, a quarter of a beat
+  - `a quarter note, one beat` · `an eighth, half a beat`
+- **duck** — Duck — has the drums move the level of everything else you hear. Turned right, each hit turns the rest down for a moment, all the way at 1. Turned left it is a gate: the rest is turned down and each hit opens it, from silence at -1. FROM picks the drum, REL how fast it goes back. Works on the speakers, with the drums silent too
+- **rel** — Release — how long after a hit the sound takes to come back, or behind a gate to shut again, in seconds. Does nothing while DUCK is 0
+- **from** — From — which drum works DUCK, on the Matrix's lanes, the Drums' pads or in the Looper. Does nothing while DUCK is 0
+  - `all` — every drum, toms and bells among them
+  - `the bass drum` · `the snare` · `the hi-hat` · `the cymbals`
 
 </details>

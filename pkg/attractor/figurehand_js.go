@@ -63,12 +63,15 @@ var playHand figureHand
 
 // touch tells the figure where the hand is, and sounds what it makes of it.
 func (g *figureHand) touch(clientX, clientY float64, kind string) bool {
+	if kind == "up" {
+		return g.leave()
+	}
 	f, ok := surfaceShown().(PlayedFigure)
 	if !ok || viewSplit() {
 		return false
 	}
 	px, py, w, h, ok := canvasPoint(clientX, clientY)
-	if !ok && kind != "up" {
+	if !ok {
 		return false
 	}
 	mvp := mvpNow()
@@ -77,9 +80,7 @@ func (g *figureHand) touch(clientX, clientY float64, kind string) bool {
 		return float64((c.X()/c.W()*0.5 + 0.5) * w), float64((0.5 - c.Y()/c.W()*0.5) * h), float64(-c.W())
 	}
 	took := f.Touch(see, float64(px), float64(py), kind)
-	if c, ok := f.(ChordFigure); ok {
-		keys.chordTouch(c.ChordTouched())
-	}
+	figureSound(f)
 	return took
 }
 
@@ -107,5 +108,27 @@ func (k *keyboard) chordTouch(notes []int) {
 	}
 	if len(notes) > 0 {
 		k.chordOn(ChordTouchKey, 0, 1, notes)
+	}
+}
+
+// leave is the hand gone, from whichever figure had it: the model may have been
+// changed under it.
+func (g *figureHand) leave() (had bool) {
+	for _, s := range surfaceModes {
+		if f, ok := s.figure.(PlayedFigure); ok && f.Touch(nil, 0, 0, "up") {
+			had = true
+			figureSound(f)
+		}
+	}
+	return had
+}
+
+// figureSound sounds what the hand on f makes.
+func figureSound(f PlayedFigure) {
+	switch f := f.(type) {
+	case ChordFigure:
+		keys.chordTouch(f.ChordTouched())
+	case StringFigure:
+		stringSound.play(f.Stroke())
 	}
 }

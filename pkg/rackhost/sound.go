@@ -564,7 +564,7 @@ func (s *sound) render(left, right []float32) {
 		clear(s.capL)
 		clear(s.capR)
 	}
-	fxOn := len(s.games.blips) > 0 || listening
+	fxOn := s.games.sounding() || listening
 	if fxOn {
 		s.fx = grown(s.fx, n)
 		s.games.render(s.fx, n)

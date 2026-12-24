@@ -85,7 +85,7 @@ var modelGroups = []modelGroup{
 	{"Embeddings", []Model{modelTakens, modelStereo, modelPolar, modelQuad, modelSoundTube}},
 	{"Audio", []Model{
 		modelSpectrogram, modelFVF, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
-		modelPitchSpiral, modelHarmony, modelSongSphere, modelShader,
+		modelPitchSpiral, modelHarmony, modelSongSphere, modelPlayedString, modelShader,
 	}},
 	// Ideas from mathematics, drawn. The notes light all but the last
 	// (mathfigures.go, coupledpair.go).

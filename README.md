@@ -1,7 +1,7 @@
 # chaosrack
 
 Chaosrack draws sound and plays shapes.
-It is a rack of 38 instruments and **118 models** to look at, listen to and turn by hand, and it runs in your web browser.
+It is a rack of 38 instruments and **119 models** to look at, listen to and turn by hand, and it runs in your web browser.
 
 <p align="center">
 <a href="https://chaosrack.magnetosphere.net/?first=1"><img src="https://chaosrack.magnetosphere.net/docs/img/model/takens.gif" width="420" alt="Chords played one after another, each drawn as a moving figure by its own sound"></a>

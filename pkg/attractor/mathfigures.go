@@ -248,7 +248,7 @@ func SilentFigure(key string) bool {
 	switch key {
 	case modelNumberTree.Key, modelRubberBands.Key, modelUnitDistances.Key, modelChairTiling.Key, modelZetaPath.Key, modelEllipticCurve.Key,
 		modelFoldlessMap.Key, modelBilliards.Key, modelFlatChord.Key, modelDoubleCover.Key,
-		modelMandelbrotLoop.Key, modelHopfRings.Key, modelHilbertCurve.Key, modelCoupledPair.Key:
+		modelMandelbrotLoop.Key, modelHopfRings.Key, modelHilbertCurve.Key, modelCoupledPair.Key, modelPlayedString.Key:
 		return true
 	}
 	return false

@@ -172,6 +172,7 @@ var unfelt = []struct{ ids, why string }{
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},
 	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's"},
 	{"stlfile-path", "names a file"},
+	{"string-play string-note", "waits for a hand on the figure (handsound_test.go)"},
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
 	{"measure-mode water-touch grid-back", "waits for the mouse on the picture"},
@@ -283,6 +284,8 @@ var trialRules = []trialRule{
 	{"syn-dec syn-ktrk", trial{sets: []string{"syn-sus", "0", "syn-dec", "0.3", "trail-slider", "1000"}, keys: true, mute: true}},
 	{"syn-phas", trial{sets: synthHeld("syn-rstk", "stack", "syn-rel", "3", "syn-wave", "1"), keys: true, again: true, mute: true}},
 	{"syn-rstk", trial{sets: synthHeld("syn-rel", "3", "syn-wave", "1"), keys: true, again: true, mute: true}},
+	{"syn-lfon", trial{sets: synthHeld("syn-lfod", "1", "syn-wave", "1"), keys: true, mute: true, tries: []string{"16", "8"}, size: 16}},
+	{"syn-enot", trial{sets: synthHeld("syn-echo", "1", "syn-etim", "0.05"), keys: true, mute: true, tries: []string{"16", "8"}, size: 16}},
 	{"syn-lfor syn-lfow syn-lfot", trial{sets: synthHeld("syn-lfod", "1", "syn-wave", "1"), keys: true, mute: true, size: 16}},
 	{"syn-etim syn-efbk", trial{sets: synthHeld("syn-echo", "1", "syn-etim", "0.05"), keys: true, mute: true, size: 16}},
 	{"syn-vsiz", trial{sets: synthHeld("syn-verb", "1"), keys: true, mute: true}},
@@ -299,6 +302,8 @@ var trialRules = []trialRule{
 	// The Drums and the Matrix.
 	{"drm-flow", trial{mute: true, size: 40}},
 	{"drm-", trial{hits: true, mute: true, size: 12}},
+	{"tm-clock", trial{sets: synthHeld("syn-lfod", "1", "syn-lfon", "16", "syn-wave", "1", "tm-run", "0"), keys: true, mute: true, size: 20}},
+	{"tm-duck tm-duckr tm-duckf", trial{pads: true, keys: true, mute: true, sets: []string{"syn-preset", "organ", "tm-duck", "-0.9", "tm-duckf", "all"}, size: 20}},
 	{"tm-accent tm-swing tm-root tm-wave tm-decay tm-lvl tm-", trial{pads: true, mute: true, size: 20}},
 	{"rhythm-", trial{pads: true, mute: true, size: 20}},
 	// The measuring instruments.
@@ -355,6 +360,7 @@ var trialRules = []trialRule{
 	{"harmony-key harmony-scale", trial{model: "harmony", keys: true, mute: true, sets: append([]string{"harmony-chord", "1"}, chordHeard...), size: 20}},
 	{"harmony-", trial{model: "harmony", keys: true, mute: true, sets: chordHeard, size: 20}},
 	{"songsphere-", trial{model: "songsphere", keys: true, mute: true, sets: chordHeard, size: 20}},
+	{"string-", trial{model: "string", keys: true, mute: true, size: 20}},
 	{"padic-move", trial{model: "padic", mute: true, sets: []string{"padic-slide", "1", "padic-move", "0"}, size: 40}},
 	{"padic-", trial{model: "padic", mute: true, sets: []string{"padic-dim", "1", "padic-slide", "1"}, size: 20}},
 	{"bands-share", trial{model: "bands", mute: true, sets: []string{"bands-values", "16"}, size: 20}},
