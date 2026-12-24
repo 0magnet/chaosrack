@@ -23,6 +23,7 @@ import (
 type ownStream struct {
 	index uint32 // the page's stream
 	known bool
+	still bool // that stream has stopped
 	plays bool // the page's audio runs, as it says
 	// absent is that the page's audio started and no stream did: it is not
 	// heard here, as from a muted tab. The next stream to start may be it.
@@ -64,6 +65,9 @@ const (
 
 // moved takes stream index starting or stopping.
 func (o *ownStream) moved(index uint32, started bool, at time.Time) {
+	if o.index == index {
+		o.still = !started
+	}
 	if started {
 		o.absent = false
 		o.starts = append(o.starts, ownEvent{index, at})
@@ -93,7 +97,8 @@ func (o *ownStream) hear(w audiosrc.OwnWord, at time.Time) {
 		}
 		o.start.to = at.Add(ownAfter)
 	case audiosrc.OwnSounding:
-		if !o.start.open {
+		// One that never stopped is still it: what started now is another's.
+		if !o.start.open && (!o.known || o.still) {
 			o.start = ownWindow{open: true, from: at.Add(-ownSilent), to: at.Add(ownAfter)}
 		}
 	case audiosrc.OwnStopping:
@@ -126,10 +131,10 @@ func (o *ownStream) step(now time.Time) {
 		case len(in) == 1:
 			// Left out at once, before the window ends: a page's first sound
 			// often starts it. A second start takes it back.
-			o.index, o.known = in[0], true
+			o.index, o.known, o.still = in[0], true, false
 		case len(in) > 1:
 			o.known = o.stoppedKnown && contains(in, o.stopped)
-			o.index = o.stopped
+			o.index, o.still = o.stopped, false
 		case over && !o.known && !o.stopSeen:
 			o.absent = true
 		}

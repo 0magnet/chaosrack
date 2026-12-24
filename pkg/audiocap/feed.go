@@ -92,7 +92,7 @@ func (o Options) Serve(ws *websocket.Conn) {
 	defer func() { _ = ws.Close() }() //nolint:errcheck // teardown on the way out; nothing is left to report a failure to
 
 	if r := ws.Request(); r != nil {
-		o.Elsewhere = o.Elsewhere || Elsewhere(r.RemoteAddr)
+		o.Elsewhere, o.Listener = o.Elsewhere || Elsewhere(r.RemoteAddr), r.RemoteAddr
 	}
 	feed, err := o.FeedStart(func(p []float32) error {
 		// A []byte makes this a binary frame; a string would make it a text
@@ -123,7 +123,7 @@ func (o Options) Serve(ws *websocket.Conn) {
 // WebTransport one does: say sends the feed's words, and hear takes what the
 // page at addr sent.
 func (o Options) SessionStart(addr string, write func([]float32) error, say func([]byte)) (stop func(), hear func([]byte), err error) {
-	o.Elsewhere = o.Elsewhere || Elsewhere(addr)
+	o.Elsewhere, o.Listener = o.Elsewhere || Elsewhere(addr), addr
 	feed, err := o.FeedStart(write, func(w audiosrc.OwnWord) { say(w.FromServer()) })
 	if err != nil {
 		return nil, nil, err

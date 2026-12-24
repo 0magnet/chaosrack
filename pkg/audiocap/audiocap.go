@@ -50,6 +50,10 @@ type Options struct {
 	// which is its own (Feed.Hear).
 	OwnProcess int
 
+	// Listener is the address the listener is connected from. Only a stream of
+	// the program there can be its own.
+	Listener string
+
 	// Elsewhere is a listener on another machine, which has no stream here.
 	Elsewhere bool
 

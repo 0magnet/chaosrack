@@ -66,6 +66,9 @@ func TestThePagesStreamIsTheOneThatMovesWithIt(t *testing.T) {
 		{"a long silence stops it, and a sound starts it", []ownPlay{
 			{0, audiosrc.OwnStarting, 0}, {5, "", 7}, {5, audiosrc.OwnStarted, 0},
 			{900, "", -7}, {2000, "", 7}, {2030, audiosrc.OwnSounding, 0}}, 2100, true, 7},
+		{"a sound after a silence that did not stop it", []ownPlay{
+			{0, audiosrc.OwnStarting, 0}, {5, "", 7}, {5, audiosrc.OwnStarted, 0},
+			{3000, "", 8}, {3100, audiosrc.OwnSounding, 0}}, 4000, true, 7},
 		{"or another page's sound does", []ownPlay{
 			{0, audiosrc.OwnStarting, 0}, {5, "", 7}, {5, audiosrc.OwnStarted, 0},
 			{900, "", -7}, {2000, "", 7}}, 2100, false, none},

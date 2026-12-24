@@ -54,6 +54,9 @@ type feedPulse struct {
 	inputs map[uint32]*feedInput
 	heard  bool // the listener has said something
 	said   audiosrc.OwnWord
+	named  uint32 // the stream said to be left out
+
+	program string // the listener's, or ""
 }
 
 // feedInput is a stream as last seen.
@@ -61,6 +64,8 @@ type feedInput struct {
 	playing bool
 	record  uint32
 	taped   bool // whether record is
+	other   bool // it is not the listener's program's
+	name    string
 }
 
 type ownSaid struct {
@@ -90,6 +95,9 @@ func (o Options) feedStart(write func([]float32) error, say func(audiosrc.OwnWor
 	}
 	f.mix.left = 1
 	f.heard = o.OwnProcess != 0
+	if f.parted() && o.Listener != "" {
+		f.program = programAt(o.Listener)
+	}
 	if o.SampleRate == 24000 {
 		f.rate, f.half = 48000, newHalfRate(o.Channels)
 	}
@@ -377,6 +385,7 @@ func (f *feedPulse) run() {
 		} else if f.parted() && !f.own.clear() {
 			state = audiosrc.OwnUnclear
 		}
+		out, known := f.own.leftOut()
 		f.mu.Unlock()
 		if waiting {
 			soon.Reset(5 * time.Millisecond)
@@ -388,7 +397,21 @@ func (f *feedPulse) run() {
 			log.Printf("audiocap: %s", feedSays[state])
 			f.say(state)
 		}
+		if known && f.heard && state == audiosrc.OwnOut && out != f.named {
+			f.named = out
+			if in := f.inputs[out]; in != nil {
+				log.Printf("audiocap: the listener's is stream %d, %s", out, in.name)
+			}
+		}
 	}
+}
+
+// mayBeOwn reports whether a stream of process can be the listener's: not when
+// both programs are known and are two. A stream that merely started as the
+// page made a sound, a player's, would be left out until it stopped.
+func (f *feedPulse) mayBeOwn(process string) bool {
+	program := programOf(process)
+	return f.program == "" || program == "" || program == f.program
 }
 
 // look sees which streams there are and which play, after a change at at.
@@ -408,15 +431,20 @@ func (f *feedPulse) look(at time.Time) {
 		there[i.SinkInputIndex] = true
 		in := f.inputs[i.SinkInputIndex]
 		if in == nil {
-			in = &feedInput{}
+			in = &feedInput{
+				other: !f.mayBeOwn(i.Properties["application.process.id"].String()),
+				name:  i.Properties["application.name"].String(),
+			}
 			f.inputs[i.SinkInputIndex] = in
 		}
 		playing := !i.Corked && i.SinkIndex != proto.Undefined
 		if playing != in.playing {
 			in.playing = playing
-			f.mu.Lock()
-			f.own.moved(i.SinkInputIndex, playing, at)
-			f.mu.Unlock()
+			if !in.other {
+				f.mu.Lock()
+				f.own.moved(i.SinkInputIndex, playing, at)
+				f.mu.Unlock()
+			}
 		}
 		if f.o.OwnProcess != 0 && i.Properties["application.process.id"].String() == strconv.Itoa(f.o.OwnProcess) {
 			f.mu.Lock()
@@ -446,7 +474,7 @@ func (f *feedPulse) look(at time.Time) {
 		f.inputDrop(index, in)
 		delete(f.inputs, index)
 		f.mu.Lock()
-		if in.playing {
+		if in.playing && !in.other {
 			f.own.moved(index, false, at)
 		}
 		f.own.gone(index)
