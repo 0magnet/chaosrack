@@ -44,6 +44,10 @@ jobs:
   # where Node or the exec wrapper is missing, which is right on a laptop and
   # would be a green run that tested nothing here.
   test-wasm:
+    # Go 1.27 can crash in its own memory profiler on js/wasm when a sample
+    # lands while the scheduler goes idle ("invalid runtime symbol table").
+    env:
+      GODEBUG: memprofilerate=0
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
