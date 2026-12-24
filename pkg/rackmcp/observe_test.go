@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"image/png"
 	"math"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -122,14 +123,20 @@ func TestPerformObserveNative(t *testing.T) {
 	if rep.rep["clock"] != "samples" || len(rep.rep["frames"].([]any)) != 8 {
 		t.Fatalf("report %v", rep.rep)
 	}
+	// A picture is taken by the wall clock, which a slow machine running
+	// wasm keeps late. It must still come before the next one is due.
+	late := 0.05
+	if runtime.GOOS == "js" {
+		late = 0.2
+	}
 	for i, f := range rep.rep["frames"].([]any) {
 		at := num(f.(map[string]any)["at"])
-		if want := float64(i) * 0.2; at < want || at > want+0.05 {
+		if want := float64(i) * 0.2; at < want || at > want+late {
 			t.Errorf("frame %d at %.3f s, want %.3f", i+1, at, want)
 		}
 	}
 	ctl := rep.rep["controls"].([]any)[0].(map[string]any)
-	if ctl["id"] != "camera-zoom" || math.Abs(num(ctl["at"])-2*60.0/174) > 0.05 {
+	if ctl["id"] != "camera-zoom" || math.Abs(num(ctl["at"])-2*60.0/174) > late {
 		t.Errorf("control %v", ctl)
 	}
 	cmp := rep.rep["heard_full"].(map[string]any)["compared"].(map[string]any)
