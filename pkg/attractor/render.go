@@ -537,13 +537,19 @@ func generateForMode(mode string) {
 	// not while it is on screen (warmCenter). Not the figures, which may
 	// draw by other means or sound as they move, and are centered on their
 	// first frame well enough.
-	if !sim.centerReady && sim.centerWarmup == 0 && viewPass <= 0 {
+	if !sim.centerReady && sim.centerWarmup == 0 && passFirst {
 		switch modeInfo[mode].Class {
 		case ClassFlow3D, ClassFlow4D, ClassMap:
 			if fn := modeGenerate[mode]; fn != nil {
 				warmCenter(fn)
 			}
 		}
+	}
+	// A cell of the Grid with constants of its own draws its own path.
+	if paths.draw(mode) {
+		holdShow(mode)
+		restoreAudioModulation(saved)
+		return
 	}
 	// The Grid's start sweep: draws this cell's own trajectory itself.
 	if starts.tick(mode) {

@@ -72,6 +72,7 @@ func (s *simulation) reseed() {
 	ring.invalidate()   // ring trail re-primes from the fresh state
 	scan.invalidate()   // and the scan trail runs a whole Trail from it
 	starts.invalidate() // a start sweep re-seeds from the fresh state
+	paths.invalidate()  // and so do the cells with constants of their own
 	sect.invalidate()   // section scatter restarts from the fresh state
 	bif.invalidate()    // bifurcation re-sweeps (source params may have changed)
 	mapInvalidate()     // a map orbit is only meaningful for the params that made it

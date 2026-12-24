@@ -24,14 +24,14 @@ import (
 // click narrowing FROM and TO round it, a double click making it the model's
 // own setting, and BACK putting back what the last of those changed.
 
-// labelText is cell i's label: its swept values.
-func (g gridSet) labelText(i int) string { return g.sweep.CellLabel(i, g.n, g.cols) }
+// labelText is cell i's label: its swept values, and those set by hand.
+func (g gridSet) labelText(i int) string { return g.cells.Label(g.sweep, i, g.n, g.cols) }
 
 // gridLabelsWanted reports whether the labels go on a frame: on the scene
 // with LBL, in a take or a render with its recording switch. Called with
 // r.mu held.
 func (r *Rack) gridLabelsWanted(g gridSet, take bool) bool {
-	if g.n <= 1 || (g.across == "" && g.down == "") {
+	if g.n <= 1 || g.across == "" && g.down == "" && !g.cells.Clearable(-1, g.sweep.Model) {
 		return false
 	}
 	if take || r.grid.offline {
@@ -47,6 +47,9 @@ type gridMark struct {
 	x, y, right int
 	px          int
 	ink         [3]uint8
+	// lineH, when there is one, makes it a bar of ink that high instead, x to
+	// right.
+	lineH int
 }
 
 // face is the mark's font. Called with gridLabelMu held.
@@ -96,8 +99,8 @@ func (r *Rack) gridLabelMarks(w, h int, take bool) []gridMark {
 			continue
 		}
 		ink := [3]uint8{235, 238, 245}
-		if !g.link && i == g.focus {
-			ink = [3]uint8{sweptArrow >> 16, sweptArrow >> 8 & 0xff, sweptArrow & 0xff}
+		if g.overlay && i == g.cells.Cell() {
+			text = attractor.GridCellName(i) + " \u25b8 " + text // no cell to draw an outline round
 		}
 		y := at.Min.Y + 2
 		if g.overlay {
@@ -164,13 +167,28 @@ func (r *Rack) sceneNotesDraw(m *rackpic.Image) {
 	gridLabelMu.Lock()
 	defer gridLabelMu.Unlock()
 	for _, k := range marks {
+		if k.lineH > 0 {
+			gridLinePaint(m, k)
+			continue
+		}
 		gridLabelPaint(m, k.face(), k.text, k.x, k.y, k.right, k.ink)
 	}
 }
 
+// gridLinePaint fills a bar of m.
+func gridLinePaint(m *rackpic.Image, k gridMark) {
+	for y := max(k.y, 0); y < min(k.y+k.lineH, m.H); y++ {
+		for x := max(k.x, 0); x < min(k.right, m.W); x++ {
+			copy(m.Px[3*(y*m.W+x):], k.ink[:])
+		}
+	}
+}
+
 // sceneNotes are what is written on a w by h scene for its viewer and is in no
-// take: the next-page button, and what a sound model needs.
+// take: the outline of the cell in focus, the next-page button, and what a
+// sound model needs.
 func (r *Rack) sceneNotes(w, h int) (marks []gridMark) {
+	marks = r.focusMarks(w, h)
 	if k, ok := r.gridPagerNow(w, h); ok {
 		marks = append(marks, k)
 	}
@@ -195,6 +213,17 @@ func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
 	defer gridLabelMu.Unlock()
 	var cells []sceneframe.Cell
 	for _, k := range marks {
+		if k.lineH > 0 {
+			pic := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			copy(pic.Pix, []uint8{k.ink[0], k.ink[1], k.ink[2], 255})
+			size := image.Pt(k.right-k.x, k.lineH)
+			sx, sy := float32(size.X), float32(size.Y)
+			cells = append(cells, sceneframe.Cell{
+				At:    image.Rectangle{Max: size}.Add(image.Pt(k.x, k.y)),
+				Quads: []sceneframe.Quad{{Pic: pic, BL: [2]float32{0, sy}, BR: [2]float32{sx, sy}}},
+			})
+			continue
+		}
 		size := gridLabelBox(k.face(), k.text)
 		size.X, size.Y = min(size.X, k.right-k.x, w-k.x), min(size.Y, h-k.y)
 		if size.X <= 0 || size.Y <= 0 {
@@ -306,8 +335,8 @@ func (r *Rack) gridPointer(w, h int, x, y float64, kind string) {
 }
 
 // gridClick is a click at x, y of a w by h scene: on a cell of a tiled grid
-// it focuses the cell; with shift it narrows FROM and TO round it; a second
-// on the same cell soon after makes it the model's own setting. Called with
+// it focuses the cell, on the one in focus all of them; with shift it narrows
+// FROM and TO round it; a second on the same cell soon after makes it the model's own setting. Called with
 // r.mu held.
 func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 	g := r.gridNow(w, h)
@@ -341,20 +370,27 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 		}
 	case double:
 		r.grid.clicked = gridLastClick{cell: -1}
-		set, ok := g.sweep.Promote(i, g.n, g.cols)
+		set, ok := g.cells.Promote(g.sweep, i, g.n, g.cols)
 		if !ok {
 			return
 		}
 		set["view-n"] = "0"
 		r.gridChange(set)
 	default:
-		_ = r.set("focus-n", strconv.Itoa(i)) //nolint:errcheck // a position the dial has
+		at := i + 1
+		if g.cells.Cell() == i {
+			at = 0
+		}
+		_ = r.set("grid-focus", strconv.Itoa(at)) //nolint:errcheck // a position the dial has
 	}
 }
 
 // gridChange sets the controls to the values given, keeping what they were
 // for BACK. Called with r.mu held.
 func (r *Rack) gridChange(set map[string]string) {
+	if _, ok := set["view-n"]; ok {
+		r.focusAll() // the rest are for the one view left
+	}
 	was := map[string]string{}
 	for id := range set {
 		was[id] = r.value(id)
@@ -369,10 +405,23 @@ func (r *Rack) gridChange(set map[string]string) {
 			_ = r.set(id, v) //nolint:errcheck // a value the cell was drawn with
 		}
 	}
-	r.grid.back = append(r.grid.back, was)
+	r.gridBackKeep(gridBackStep{set: was})
+}
+
+// gridBackKeep keeps a step for BACK. Called with r.mu held.
+func (r *Rack) gridBackKeep(step gridBackStep) {
+	r.grid.back = append(r.grid.back, step)
 	if len(r.grid.back) > gridBackDepth {
 		r.grid.back = r.grid.back[len(r.grid.back)-gridBackDepth:]
 	}
+}
+
+// gridBackStep is what one press changed: the controls as they were, and with
+// cellsKept what the cells had for themselves.
+type gridBackStep struct {
+	set       map[string]string
+	cells     attractor.GridCells
+	cellsKept bool
 }
 
 // gridBackDepth is how many presses BACK can undo.
@@ -385,8 +434,19 @@ func (r *Rack) gridBack() {
 	if len(gv.back) == 0 {
 		return
 	}
-	was := gv.back[len(gv.back)-1]
+	step := gv.back[len(gv.back)-1]
 	gv.back = gv.back[:len(gv.back)-1]
+	if step.cellsKept {
+		focus := gv.hand.cells.Focus
+		gv.hand.cells = step.cells
+		gv.hand.cells.Focus = focus
+		r.cellsShow()
+		return
+	}
+	was := step.set
+	if _, ok := was["view-n"]; ok {
+		r.focusAll()
+	}
 	if v, ok := was["view-n"]; ok {
 		_ = r.set("view-n", v) //nolint:errcheck // the value it had
 	}

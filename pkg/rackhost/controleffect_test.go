@@ -254,8 +254,8 @@ var trialRules = []trialRule{
 	{"sweep-p sweep2-p", trial{model: "torus", sets: []string{"view-n", "2"}}},
 	{"grid-page", trial{model: "torus", sets: []string{"view-n", "1", "sweep-p", "cmap"}}},
 	{"grid-ovl grid-log", trial{model: "torus", sets: []string{"view-n", "2", "sweep-p", "1"}}},
-	{"link-sw", trial{model: "torus", sets: []string{"view-n", "2"}, then: []string{"gradient-source", "0"}}},
-	{"focus-n", trial{model: "torus", sets: []string{"view-n", "2", "link-sw", "0"}, tries: []string{"1"}, then: []string{"gradient-source", "0"}}},
+	{"grid-focus", trial{model: "torus", sets: []string{"view-n", "2"}, tries: []string{"1"}, then: []string{"gradient-source", "0"}}},
+	{"cell-clear", trial{model: "torus", sets: []string{"view-n", "2", "grid-focus", "1", "gradient-source", "0"}}},
 	{"lissajou-keys", trial{model: "lissajou", held: true, mute: true, size: 20}},
 	// Sources of sound.
 	{"gen-x-atk gen-x-dcy", trial{sets: []string{"gen-x-out", "4", "gen-x-wave", "0", "gen-x-env", "rpt", "mix-sl-g1", "1"}, mute: true}},

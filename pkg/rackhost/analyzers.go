@@ -516,6 +516,7 @@ func (r *Rack) followMode(model string) {
 	if !ok {
 		return
 	}
+	defer r.focusAway()()               // the model's colors are every cell's
 	_ = r.set("gradient-source", c.Src) //nolint:errcheck // a ring the catalog lacks has nothing to show
 	_ = r.set("gradient-colors", c.Map) //nolint:errcheck // as above
 }

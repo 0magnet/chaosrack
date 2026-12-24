@@ -560,6 +560,7 @@ func resetAll() {
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
+	grid.cellsForget()
 	opening.off, soundView.stated = false, false
 
 	// Reset camera
@@ -669,7 +670,7 @@ func resetAll() {
 		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
 		{"color-key-sw", false}, // MAP K: the color key (colorkey_js.go), off until asked for
 		{"water-touch", true},   // DRIVE P: a drag makes waves (water_js.go)
-		{"link-sw", true},
+		{"cell-clear", false},
 		{"scope-grat", true}, // the graticule is what makes the trace measurable
 		// Back to recording the full canvas. This one is here because of what
 		// it LEAVES BEHIND: choosing a region draws a dashed outline that dims
@@ -969,7 +970,11 @@ func registerViewControls() {
 		PermaKey: "gp", Apply: gridPageSet})
 	adoptDescControl(ControlDesc{ID: "rainbow-freq", Label: "period", Min: 0.05, Max: 20, Step: 0.05, Def: 1,
 		PermaKey: "rf", LEDID: "slider-value-rfreq", ResetID: "rst-rfreq",
-		Apply: func(v float64) { style.gradientFreq = float32(v) }})
+		Apply: func(v float64) {
+			if !grid.cellTakes("rainbow-freq", v) {
+				style.gradientFreq = float32(v)
+			}
+		}})
 	// The colormap window's position, paired with the period above. Def 0 is
 	// the coordinate the colormaps already sampled, so a shared link opens on
 	// the picture it was made from until this is turned. See palettemod_js.go
@@ -977,7 +982,11 @@ func registerViewControls() {
 	// rather than a stop.
 	adoptDescControl(ControlDesc{ID: "palette-shift", Label: "shift", Min: -1, Max: 1, Step: 0.01, Def: 0,
 		Signed: true, PermaKey: "gh", LEDID: "slider-value-pshift", ResetID: "rst-pshift",
-		Apply: func(v float64) { gradientShift = float32(v) }})
+		Apply: func(v float64) {
+			if !grid.cellTakes("palette-shift", v) {
+				gradientShift = float32(v)
+			}
+		}})
 	// The palette turned with time, signed: a negative drift runs the bands
 	// back against the beam (palettemod_js.go paletteDriftState).
 	adoptDescControl(ControlDesc{ID: "palette-drift", Label: "drift", Min: -4, Max: 4, Step: 0.05, Def: 0,
@@ -1035,7 +1044,7 @@ func wireColorAndViewControls() {
 	sect.wireSectSwitch()
 	wireBeamSwitches()
 	grid.wireViewGridDial()
-	grid.wireViewLinkSwitches()
+	grid.wireGridSwitches()
 	wireBackLayer()       // the Back switch: the panel on the model behind (backlayer_js.go)
 	wirePersistControls() // Layers' PERSIST (modelpersist_js.go)
 	grid.wireSweepDial()
@@ -1091,11 +1100,8 @@ func wireColorAndViewControls() {
 		ID: "gradient-source", Label: "src", IsSelect: true, SelectDef: "2",
 		ResetID: "rst-gradient-source",
 		SelectApply: func(v string) {
-			if n, err := strconv.Atoi(v); err == nil {
+			if n, err := strconv.Atoi(v); err == nil && !grid.cellTakes(gridCellSource, float64(n)) {
 				style.gradientSource = n
-				// The focused view keeps it, so the two halves can be
-				// colored differently. See views_js.go.
-				grid.noteGradientSource(n)
 			}
 			// The source decides whether the map ring and the swatches apply at
 			// all — OFF leaves nothing to map — so this has to refresh the blanking
@@ -1115,9 +1121,8 @@ func wireColorAndViewControls() {
 		ID: "gradient-colors", Label: "map", IsSelect: true, SelectDef: "2",
 		ResetID: "rst-gradient-colors",
 		SelectApply: func(v string) {
-			if n, err := strconv.Atoi(v); err == nil {
+			if n, err := strconv.Atoi(v); err == nil && !grid.cellTakes(gridCellMap, float64(n)) {
 				style.gradientColors = n
-				grid.noteGradientColors(n)
 			}
 			updateGradientUI()
 		},
@@ -1562,6 +1567,9 @@ func wireColorControls() {
 	// Event: per-control reset buttons for colors
 	resetsNote(dom.Doc.Call("getElementById", "rst-color-base"), "ck-color-base-hue", "ck-color-base-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-base"), "click", func(this js.Value, args []js.Value) any {
+		if grid.cellRelease("ck-color-base-hue", "ck-color-base-lvl") {
+			return nil
+		}
 		style.baseColor = [3]float32{1.0, 0.0, 0.0}
 		swatch := dom.Doc.Call("getElementById", "color-base")
 		swatch.Set("value", "#ff0000")
@@ -1572,6 +1580,9 @@ func wireColorControls() {
 	})
 	resetsNote(dom.Doc.Call("getElementById", "rst-color-mid"), "ck-color-mid-hue", "ck-color-mid-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-mid"), "click", func(this js.Value, args []js.Value) any {
+		if grid.cellRelease("ck-color-mid-hue", "ck-color-mid-lvl") {
+			return nil
+		}
 		style.midColor = [3]float32{0.0, 1.0, 0.0}
 		swatch := dom.Doc.Call("getElementById", "color-mid")
 		swatch.Set("value", "#00ff00")
@@ -1582,6 +1593,9 @@ func wireColorControls() {
 	})
 	resetsNote(dom.Doc.Call("getElementById", "rst-color-top"), "ck-color-top-hue", "ck-color-top-lvl")
 	dom.On(dom.Doc.Call("getElementById", "rst-color-top"), "click", func(this js.Value, args []js.Value) any {
+		if grid.cellRelease("ck-color-top-hue", "ck-color-top-lvl") {
+			return nil
+		}
 		style.topColor = [3]float32{0.0, 0.0, 1.0}
 		swatch := dom.Doc.Call("getElementById", "color-top")
 		swatch.Set("value", "#0000ff")

@@ -26,7 +26,7 @@ func TestAClickOnACellPointsAtIt(t *testing.T) {
 	sweepTo(t, r, "torus-R")
 	// Four cells, two by two: the bottom right is cell 3.
 	clickCell(t, r, 3, "up")
-	if v := r.value("focus-n"); v != "3" {
+	if v := r.value("grid-focus"); v != "4" {
 		t.Errorf("a click on cell 3 focused %q", v)
 	}
 	// A drag is not a click.
@@ -38,7 +38,7 @@ func TestAClickOnACellPointsAtIt(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if v := r.value("focus-n"); v != "3" {
+	if v := r.value("grid-focus"); v != "4" {
 		t.Errorf("a drag focused %q", v)
 	}
 	// Cell 1 of a lone sweep of four sits at a third: its neighbors are 0

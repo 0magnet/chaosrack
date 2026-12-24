@@ -116,6 +116,9 @@ func rackSetControl(id, v string) string {
 	if handled, p := viewControlSet(id, v); handled {
 		return p
 	}
+	if gridOldControl(id, v) {
+		return ""
+	}
 	el := dom.Doc.Call("getElementById", id)
 	if !el.Truthy() {
 		return rackNoControl

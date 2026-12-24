@@ -105,8 +105,9 @@ type GridParam struct {
 // GridSweepParams are the parameters each model's sweep dials offer, in
 // order: the numeric ones of the models a numeric sweep is true of (the
 // audio embeddings, which redraw a window of sound, and the shapes, which
-// rebuild from their knobs) — a flow integrates, so a cell's picture there
-// is not a function of its value alone. A rotary of names is not offered:
+// rebuild from their knobs). A flow integrates, so a cell's picture there is
+// not a function of its value alone; those are GridPathParams. A rotary of
+// names is not offered:
 // its cells would be unrelated pictures, not a range.
 var GridSweepParams = func() map[string][]GridParam {
 	out := map[string][]GridParam{}
@@ -122,6 +123,21 @@ var GridSweepParams = func() map[string][]GridParam {
 	}
 	return out
 }()
+
+// GridPathParams are the constants of a flow or a map that a grid may sweep:
+// each cell then runs a path of its own (GridPathed).
+func GridPathParams(model string) []GridParam {
+	if !GridPathed(model) {
+		return nil
+	}
+	var out []GridParam
+	for _, p := range dynamics.Constants(model) {
+		if p.Max > p.Min {
+			out = append(out, GridParam{p.ID, p.Label, p.Min, p.Max})
+		}
+	}
+	return out
+}
 
 // The sweeps that are not parameters: the coloring's source and map, which
 // every model has, and a flow's start.
@@ -155,8 +171,8 @@ func SweepColors(id string) bool {
 
 // GridSweepTargets is what model's sweep dials offer, by position, and how
 // the dial rings them: none, the model's parameters, the two colorings, a
-// flow's start, the numeric color settings and the Looper's layers last, so
-// the positions a link holds for the others stay.
+// flow's start, the numeric color settings, the Looper's layers, and a flow's
+// or a map's constants last, so the positions a link holds for the others stay.
 func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 	ids, ring = []string{SweepNone}, []string{"—"}
 	for _, p := range GridSweepParams[model] {
@@ -180,13 +196,22 @@ func GridSweepTargets(model string, startable bool) (ids, ring []string) {
 	if LoopSweepable(model) {
 		ids, ring = append(ids, SweepLoop), append(ring, "loops")
 	}
+	for _, p := range GridPathParams(model) {
+		ids, ring = append(ids, p.ID), append(ring, p.Label)
+	}
 	return ids, ring
 }
 
-// sweepParam is parameter id as model's grid sweeps it: one of its own or a
-// color setting.
+// GridSweepsPath reports whether sweep target id is a constant of model's
+// that a cell runs a path of its own for.
+func GridSweepsPath(model, id string) bool {
+	return id != SweepNone && slices.ContainsFunc(GridPathParams(model), func(p GridParam) bool { return p.ID == id })
+}
+
+// sweepParam is parameter id as model's grid sweeps it: one of its own, a
+// color setting, or a flow's or a map's constant.
 func sweepParam(model, id string) (GridParam, bool) {
-	for _, list := range [...][]GridParam{GridSweepParams[model], GridColorParams} {
+	for _, list := range [...][]GridParam{GridSweepParams[model], GridColorParams, GridPathParams(model)} {
 		for _, p := range list {
 			if p.ID == id {
 				return p, true

@@ -9,10 +9,9 @@ package attractor
 // grid of two is what the Twin switch was: the model and a copy started ε
 // away, coming apart.
 //
-// A flow integrates, so a sweep of one of its PARAMETERS is not offered
-// (GridSweepParams): one integrator would be smeared across the cells. The
-// start is the sweep a flow can have, because each cell here integrates its
-// own state. All of them use the SAME generic stepper (dynamics.FlowFor4), so
+// Every cell integrates its own state, at its own constants where it has some
+// (gridpaths_js.go is the cells that start together). All of them use the
+// SAME generic stepper (dynamics.FlowFor4), so
 // their separation reflects the dynamics, never an integrator mismatch.
 //
 // The λ measurement lives in pkg/analysis and lyaplive_js.go, on a probe pair
@@ -34,8 +33,8 @@ type startSweep struct {
 	hold   []dynamics.HoldRun // each cell's place on the loop of a held flow
 	catch  []TrailCatch       // each cell caught by HOLD, or let go
 	wins   [][][3]float32     // and its trail meanwhile, nil when it is not
-	// flow is the flow as this frame steps it and before as the last did.
-	flow, before dynamics.FlowSys4
+	// flow is each cell's flow as this frame steps it and before as the last did.
+	flow, before [GridMax]dynamics.FlowSys4
 }
 
 var starts startSweep
@@ -86,7 +85,7 @@ func (s *startSweep) seed(mode string, sys dynamics.FlowSys4, n int) {
 // a flow.
 func (s *startSweep) tick(mode string) bool {
 	// The λ probe advances once a frame, however many cells are drawn.
-	if viewPass <= 0 {
+	if passFirst {
 		lyapLive.tick(mode)
 	}
 	if !startSweepOn(mode) {
@@ -107,9 +106,7 @@ func (s *startSweep) tick(mode string) bool {
 	if i >= len(s.states) {
 		return false
 	}
-	if i == 0 {
-		s.before, s.flow = s.flow, sys
-	}
+	s.before[i], s.flow[i] = s.flow[i], sys
 	budget := frameBudgetCompiled
 	if sys.Interpreted {
 		budget = frameBudgetInterpreted
@@ -153,29 +150,7 @@ func (s *startSweep) tick(mode string) bool {
 // run runs cell i's trajectory of mode on by n points of sub steps of dt each,
 // as sys, and hands each to put.
 func (s *startSweep) run(mode string, sys dynamics.FlowSys4, i, sub int, dt float64, n int, put func(k int, st *[4]float64)) {
-	st := &s.states[i]
-	if sys.Steer != nil {
-		sys = sys.WithRun(&s.hold[i])
-	}
-	for k := range n {
-		// On its loop, the cell is read off it as many steps on as there are.
-		if sys.Steer != nil && sys.Steer.Ride(&s.hold[i], st, dt*float64(sub)) {
-			put(k, st)
-			continue
-		}
-		for range sub {
-			if sys.Steer != nil {
-				*st = sys.StepAt(*st, 0, dt)
-			} else {
-				flowStep(sys, st, dt)
-			}
-			if flowDiverged(*st) {
-				ic := dynamics.InitCondFor(mode)
-				*st = [4]float64{float64(ic[0]), float64(ic[1]), float64(ic[2]), sys.W()}
-			}
-		}
-		put(k, st)
-	}
+	flowRunOn(mode, sys, &s.states[i], &s.hold[i], sub, dt, n, flowStep, put)
 }
 
 // startCatchMost is how many points the cells may keep between them while they
@@ -201,18 +176,18 @@ func (s *startSweep) caught(mode string, i, sub int, dt float64, out []float32) 
 		s.wins[i] = nil
 		return false
 	}
-	scale := s.flow.Scale
+	scale := s.flow[i].Scale
 	point := func(st *[4]float64) [3]float32 {
 		return [3]float32{float32(st[0]) * scale, float32(st[1]) * scale, float32(st[2]) * scale}
 	}
 	if len(s.wins[i]) != n {
 		win := make([][3]float32, n)
-		s.run(mode, s.before, i, sub, dt, n, func(k int, st *[4]float64) { win[k] = point(st) })
+		s.run(mode, s.before[i], i, sub, dt, n, func(k int, st *[4]float64) { win[k] = point(st) })
 		s.wins[i] = win
 	}
 	win := s.wins[i]
 	from, skip := TrailSlide(win, run)
-	s.run(mode, s.flow, i, sub, dt, run, func(k int, st *[4]float64) {
+	s.run(mode, s.flow[i], i, sub, dt, run, func(k int, st *[4]float64) {
 		if k >= skip {
 			win[from+k-skip] = point(st)
 		}

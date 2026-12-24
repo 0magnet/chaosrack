@@ -36,6 +36,9 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	if len(parts) == 0 || parts[0] == "" {
 		return nil, nil, nil, fmt.Errorf("%q is not a chaosrack link", link)
 	}
+	r.mu.Lock()
+	r.focusAll()
+	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()
 	if merge {
 		defaults = nil
@@ -77,7 +80,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		}
 		delete(defaults, id)
 		switch {
-		case k == attractor.LinkOpening: // read above
+		case k == attractor.LinkOpening, linkGridKey(k): // read above, and below once the grid is made
 		case k == "rot":
 			if deg, ok := linkPose(v); ok {
 				r.PoseSet(deg)
@@ -148,6 +151,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		}
 	}
 	r.linkCustomSet(custom)
+	applied = append(applied, r.linkCellsSet(link, parts, merge)...)
 	if attractor.LinkPoseStill(link) {
 		delete(defaults, "auto-rotate")
 		if serr := r.Set("auto-rotate", "0"); serr != nil {
@@ -159,6 +163,23 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	}
 	slices.Sort(reset)
 	return applied, skipped, reset, nil
+}
+
+// linkCellsSet gives the grid's cells what the link has for them, and is the
+// parts it read. A link merged in that has none leaves the cells.
+func (r *Rack) linkCellsSet(link string, parts []string, merge bool) (applied []string) {
+	for _, p := range parts {
+		if k, _, _ := strings.Cut(p, "="); linkGridKey(k) {
+			applied = append(applied, p)
+		}
+	}
+	if merge && len(applied) == 0 {
+		return nil
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.cellsLinked(link)
+	return applied
 }
 
 // linkMixerSet puts pins the link's Mixer value names on the Mixer. The rest
@@ -344,6 +365,7 @@ func (r *Rack) linkForget(defaults map[string]string) {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.cellsForget()
 	r.outline.Forget()
 	r.analyzers.colors.Forget()
 	r.analyzers.lastFlow = "lorenz"

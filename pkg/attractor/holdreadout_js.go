@@ -16,10 +16,13 @@ var holdShown = map[string]string{"hold-led": "free"}
 // run of mode on screen: whether it is on its loop, and how hard the nudges
 // push. Called with the frame's constants in force, modulation and all.
 func holdShow(mode string) {
-	if viewPass > 0 || !pclock.due || !dynamics.HoldKnown(mode) {
+	if !pclock.due || !dynamics.HoldKnown(mode) || !holdSaid(mode) {
 		return
 	}
 	at := holdAt(mode)
+	if paths.now != nil {
+		at = paths.now.state
+	}
 	if swarm.on && len(swarm.s.P) > 0 {
 		p := swarm.s.P[0]
 		at = [4]float64{p[0], p[1], p[2]}
@@ -31,6 +34,18 @@ func holdShow(mode string) {
 			setDotText(dom.Doc.Call("getElementById", id), text)
 		}
 	}
+}
+
+// holdSaid reports whether the pass being drawn is the one the displays are
+// about: a cell of the Grid in focus with a path of its own, or the frame's
+// first.
+func holdSaid(mode string) bool {
+	if i := grid.hand.cells.Cell(); i >= 0 {
+		if own, _ := grid.cellPaths(mode, grid.n()); own[i] {
+			return viewPass == i
+		}
+	}
+	return passFirst
 }
 
 // holdAt is the state of the trail's run of mode.

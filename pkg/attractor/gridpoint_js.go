@@ -14,7 +14,8 @@ import (
 
 // The Grid's cells said and pointed at. Each cell shows what it holds in its
 // corner (GRID's L), in the parameter's own units, so a sheet can be read
-// without counting cells against FROM and TO. A click on a cell focuses it,
+// without counting cells against FROM and TO. A click on a cell focuses it, or
+// the cell in focus all of them again,
 // a shift click narrows FROM and TO to its neighbours' values, so the sheet
 // zooms into the parameter space there, and a double click makes the cell
 // the model's own setting and the grid one cell again. FROM's B puts back
@@ -28,12 +29,21 @@ type gridPointer struct {
 	held, moved   bool
 	clickCell     int
 	clickAt       float64 // performance.now of the last click, ms
-	back          []map[string]string
+	back          []gridBackStep
+	outline       cellOutline
 	labelsEl      js.Value
 	labelsShown   string // what the labels show now, to touch the DOM only on a change
 	pagerEl       js.Value
 	pagerShown    string // what the next-page button shows and where, "" hidden
 	readoutQueued bool
+}
+
+// gridBackStep is what one press changed: the controls as they were, and with
+// cellsKept what the cells had for themselves.
+type gridBackStep struct {
+	set       map[string]string
+	cells     GridCells
+	cellsKept bool
 }
 
 // gridClickSlop is how far, in CSS pixels, a press may move and still be a
@@ -189,8 +199,10 @@ func gridLabelsSync() {
 	win := js.Global()
 	n := vi.n()
 	sw := vi.sweepNow()
-	on := vi.labels && n > 1 && (sw.Across != SweepNone || sw.Down != SweepNone)
+	c := &vi.hand.cells
+	on := vi.labels && n > 1 && (sw.Across != SweepNone || sw.Down != SweepNone || c.Clearable(-1, sw.Model))
 	rects := viewRects()
+	vi.outlineSync(rects)
 	if !on || len(rects) < vi.shown() || !glctx.Canvas.Truthy() {
 		if vi.point.labelsShown != "" {
 			vi.point.labelsShown = ""
@@ -221,7 +233,7 @@ func gridLabelsSync() {
 		}
 		fs := min(max(cellH*0.07, 10), 18)
 		l := label{
-			text: sw.CellLabel(i, n, cols), ink: "#ebeef5",
+			text: c.Label(sw, i, n, cols), ink: "#ebeef5",
 			left: float64(r[0])*sx + 3, top: float64(gpu.height-r[1]-r[3])*sy + 3, fontCSS: fs,
 		}
 		if vi.overlay {
@@ -229,10 +241,13 @@ func gridLabelsSync() {
 		}
 		if t := sw.Tint(i, n, cols, vi.overlay); t != nil {
 			l.ink = cssRGB(t.Ink())
-		} else if !vi.overlay && !vi.link && i == vi.focused {
-			l.ink = "#f0b050" // the focused cell, in the swept marks' amber
 		}
-
+		if vi.overlay && i == c.Cell() && l.text != "" {
+			l.text = GridCellName(i) + " ▸ " + l.text // no cell to draw an outline round
+		}
+		if l.text == "" {
+			continue
+		}
 		labels = append(labels, l)
 		key.WriteString(l.text + "|" + l.ink + "|" + strconv.FormatFloat(l.left, 'f', 0, 64) + "," +
 			strconv.FormatFloat(l.top, 'f', 0, 64) + "," + strconv.FormatFloat(fs, 'f', 1, 64) + ";")
@@ -258,6 +273,18 @@ func gridLabelsSync() {
 		shot = append(shot, []any{l.text, l.left / bw, l.top / bh, l.fontCSS / bh, l.ink})
 	}
 	win.Set("__chaosGridLabels", shot)
+}
+
+// outlineSync puts the outline round the cell in focus, tiled.
+func (vi *viewGrid) outlineSync(rects [][4]int) {
+	o, i := &vi.point.outline, vi.hand.cells.Cell()
+	if i < 0 || vi.overlay || len(rects) < vi.shown() || vi.n() <= 1 || !glctx.Canvas.Truthy() {
+		o.sync(-1, nil, 0, 0, 0, 0)
+		return
+	}
+	b := glctx.Canvas.Call("getBoundingClientRect")
+	o.sync(i, rects, b.Get("left").Float(), b.Get("top").Float(),
+		b.Get("width").Float()/float64(max(gpu.width, 1)), b.Get("height").Float()/float64(max(gpu.height, 1)))
 }
 
 // gridLabelsBox is the labels' layer over the canvas, built on first use:
@@ -335,7 +362,7 @@ func gridCellAtClient(x, y float64) int {
 }
 
 // gridClick is a click at client point x, y: on a cell it focuses the
-// cell; with shift it narrows FROM and TO round it; a second on the same
+// cell, on the one in focus all of them; with shift it narrows FROM and TO round it; a second on the same
 // cell, as the browser counts it or soon after, makes it the model's own
 // setting.
 func gridClick(x, y float64, shift bool, count int) {
@@ -360,14 +387,18 @@ func gridClick(x, y float64, shift bool, count int) {
 		}
 	case double:
 		vi.point.clickCell = -1
-		set, ok := sw.Promote(i, n, cols)
+		set, ok := vi.hand.cells.Promote(sw, i, n, cols)
 		if !ok {
 			return
 		}
 		set["view-n"] = "0"
 		gridChange(set)
 	default:
-		_ = inPageRack{}.Set("focus-n", strconv.Itoa(i)) //nolint:errcheck // a position the dial has
+		at := i + 1
+		if vi.hand.cells.Cell() == i {
+			at = 0
+		}
+		_ = inPageRack{}.Set("grid-focus", strconv.Itoa(at)) //nolint:errcheck // a position the dial has
 	}
 }
 
@@ -375,6 +406,9 @@ func gridClick(x, y float64, shift bool, count int) {
 // BACK. The grid's size first, so a promoted cell's values land on the one
 // cell left.
 func gridChange(set map[string]string) {
+	if _, ok := set["view-n"]; ok {
+		grid.focusAll() // the rest are for the one view left
+	}
 	was := map[string]string{}
 	for id := range set {
 		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
@@ -382,8 +416,13 @@ func gridChange(set map[string]string) {
 		}
 	}
 	gridSetAll(set)
+	gridBackKeep(gridBackStep{set: was})
+}
+
+// gridBackKeep keeps a step for BACK.
+func gridBackKeep(step gridBackStep) {
 	p := &grid.point
-	p.back = append(p.back, was)
+	p.back = append(p.back, step)
 	if len(p.back) > gridBackDepth {
 		p.back = p.back[len(p.back)-gridBackDepth:]
 	}
@@ -410,7 +449,20 @@ func gridBack() {
 	}
 	was := p.back[len(p.back)-1]
 	p.back = p.back[:len(p.back)-1]
-	gridSetAll(was)
+	if was.cellsKept {
+		vi := &grid
+		focus := vi.hand.cells.Focus
+		vi.hand.cells = was.cells
+		vi.hand.cells.Focus = focus
+		vi.cellChanged()
+		vi.cellsShow()
+		perma.syncPermalinkNow()
+		return
+	}
+	if _, ok := was.set["view-n"]; ok {
+		grid.focusAll()
+	}
+	gridSetAll(was.set)
 }
 
 // ── FROM and TO in the parameter's units ────────────────────────────────

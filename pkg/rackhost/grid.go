@@ -30,11 +30,8 @@ type gridView struct {
 	// offer, by position.
 	model string
 	ids   []string
-	// focus is the cell whose knobs the panel holds: the focused one,
-	// unlinked, and the first otherwise. kept is every other cell's, kept
-	// while the panel holds another's (cellKnobs).
-	focus int
-	kept  [attractor.GridMax]map[string]string
+	// hand is what is set by hand in single cells, and FOCUS (gridcells.go).
+	hand gridHand
 	// stereo is each cell's own Stereo Embedding scope, so a cell's trigger
 	// remembers what it caught and not what its neighbor did.
 	stereo [attractor.GridMax]stereoView
@@ -73,9 +70,9 @@ type gridView struct {
 	// (gridPress).
 	press   gridPress
 	clicked gridLastClick
-	// back is the controls a press on a cell changed, as they were before,
-	// newest last, for BACK to put back (gridBack).
-	back []map[string]string
+	// back is what presses on the cells changed, as it was before, newest
+	// last, for BACK to put back (gridBack).
+	back []gridBackStep
 	// offline is a render's rack, whose every frame is a recording.
 	offline bool
 }
@@ -95,18 +92,14 @@ type gridLastClick struct {
 	at   time.Time
 }
 
-// cellKnobs are the knobs a cell has of its own once the cells are unlinked:
-// its coloring, as the page keeps one per view, and the Stereo Embedding's,
-// whose instances the page keeps one a cell.
-var cellKnobs = append([]string{"gradient-source", "gradient-colors"}, attractor.StereoKnobs...)
-
 // gridSet is the Grid's settings for a frame.
 type gridSet struct {
-	n             int
-	overlay, link bool
-	across, down  string // what each sweep varies, "" for nothing
-	lo, hi        float32
-	focus         int
+	n            int
+	overlay      bool
+	across, down string // what each sweep varies, "" for nothing
+	lo, hi       float32
+	// cells are what is set by hand in single ones, and FOCUS.
+	cells attractor.GridCells
 	// shown is how many of the cells are drawn (GridSweep.Shown), and cols how
 	// many there are across, for the frame's shape.
 	shown, cols int
@@ -123,12 +116,12 @@ type gridSet struct {
 // held.
 func (r *Rack) gridNow(w, h int) gridSet {
 	g := gridSet{
-		n:         attractor.GridCount(float32(r.number("view-n"))),
-		overlay:   r.value("grid-ovl") == "1",
-		link:      r.value("link-sw") != "0",
+		n:       attractor.GridCount(float32(r.number("view-n"))),
+		overlay: r.value("grid-ovl") == "1",
+
 		lo:        float32(r.number("sweep-lo")),
 		hi:        float32(r.number("sweep-hi")),
-		focus:     r.grid.focus,
+		cells:     r.grid.hand.cells.Copy(),
 		labels:    r.value("grid-lbl") != "0",
 		labelsRec: r.value("grid-lbl-rec") == "1",
 	}
@@ -224,20 +217,15 @@ func (r *Rack) gridTargets(model string) {
 	r.refill("sweep2-p", names, "0")
 }
 
-// gridCells refills the focus dial with one position a cell, and moves the
-// panel's knobs to the cell it now drives. Called with r.mu held.
+// gridCells refills the focus dial with a position for all cells and one for
+// each. Past the end of a grid that shrank, it is on all of them. Called with
+// r.mu held.
 func (r *Rack) gridCells() {
 	n := attractor.GridCount(float32(r.number("view-n")))
-	labels := make([]string, n)
-	for i := range labels {
-		labels[i] = string(rune('A' + i))
-	}
-	at := r.value("focus-n")
-	if f, err := strconv.Atoi(at); err != nil || f >= n {
-		at = "0" // focus past the end of a grid that shrank
-	}
-	r.refill("focus-n", labels, at)
-	r.refocus()
+	h := &r.grid.hand
+	h.cells.Within(n)
+	r.refill("grid-focus", attractor.GridFocusNames(n), strconv.Itoa(h.cells.Focus))
+	r.cellsShow()
 }
 
 // refill gives select id new positions, named by labels, and puts it at
@@ -257,41 +245,6 @@ func (r *Rack) refill(id string, labels []string, value string) {
 	r.turn(c)
 }
 
-// refocus moves the panel's own-cell knobs to the cell they now drive,
-// keeping the last one's: the focused cell's, unlinked, and the first's
-// otherwise. Called with r.mu held.
-func (r *Rack) refocus() {
-	to := 0
-	if r.value("link-sw") == "0" && attractor.GridCount(float32(r.number("view-n"))) > 1 {
-		to, _ = strconv.Atoi(r.value("focus-n")) //nolint:errcheck // a position of the dial
-	}
-	from := r.grid.focus
-	if to == from {
-		return
-	}
-	r.grid.focus = to
-	keep := make(map[string]string, len(cellKnobs))
-	for _, id := range cellKnobs {
-		keep[id] = r.value(id)
-	}
-	r.grid.kept[from] = keep
-	for _, id := range cellKnobs {
-		_ = r.set(id, r.keptValue(to, id)) //nolint:errcheck // a value the control held
-	}
-}
-
-// keptValue is knob id's value in cell i while the panel holds another's:
-// what it was left at, or where every cell's begins, the default.
-func (r *Rack) keptValue(i int, id string) string {
-	if v, ok := r.grid.kept[i][id]; ok {
-		return v
-	}
-	if id == "gradient-source" || id == "gradient-colors" {
-		return "2" // Z, two-color: where the page's views open
-	}
-	return r.calib[id]
-}
-
 // cellPlan is how one cell is drawn: the values it has in place of the
 // knobs, its coloring, and its figure when that is not the model's own.
 type cellPlan struct {
@@ -299,7 +252,13 @@ type cellPlan struct {
 	gradient rasterview.Gradient
 	src      int // its gradient source
 	fig      *attractor.Figure
-	empty    bool // past the end of the list swept: nothing is drawn
+	// consts are the constants a path of the cell's own runs at, held what its
+	// knobs have them at whatever a route does, and path its figure
+	// (pathFigures).
+	consts map[*float32]float32
+	held   []float32
+	path   *attractor.Figure
+	empty  bool // past the end of the list swept: nothing is drawn
 	// sound is what the cell is drawn from (trailAudio), kept for its
 	// coloring: the next cell's figure writes over r.color's.
 	sound [3][]float32
@@ -318,6 +277,10 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 		r.cellOver = p.over
 		p.gradient = r.look().gradient
 		p.src = int(r.number("gradient-source"))
+		if r.pathed(key, g, i) {
+			p.consts = r.flowValues()
+			p.held = r.pathHeld(key)
+		}
 		if layer, ok := g.sweep.LoopLayer(i, g.n, g.cols); ok {
 			p.fig = r.loopFigure(key, layer)
 		} else {
@@ -329,35 +292,32 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 		}
 		r.cellOver = nil
 		p.empty = g.sweep.Empty(i, g.n, g.cols)
-		for _, at := range g.sweep.Cell(i, g.n, g.cols) {
-			switch {
-			case at.Past:
-			case at.ID == attractor.SweepSrc:
-				p.src = at.Entry
-				setSource(&p.gradient, p.src)
-			case at.ID == attractor.SweepMap:
-				p.gradient.Colors = at.Entry
-			}
-		}
-		if t := g.sweep.Tint(i, g.n, g.cols, g.overlay); t != nil {
+
+		if t := g.sweep.Tint(i, g.n, g.cols, g.overlay); t != nil && !g.cells.GridCellColored(i) {
 			p.gradient = rasterview.Gradient{Source: p.gradient.Source, Colors: t.Colors, Base: t.Base, Mid: t.Mid, Top: t.Top}
 		}
 	}
 	return plans
 }
 
-// cellValues are what cell i has in place of the knobs: its own, unlinked,
-// and its place along each sweep of one of the model's parameters. Called
-// with r.mu held.
+// pathHeld are key's constants as the cell in cellOver has its knobs, without
+// what a route does to them. Called with r.mu held.
+func (r *Rack) pathHeld(key string) []float32 {
+	var out []float32
+	for _, p := range dynamics.Constants(key) {
+		v, ok := r.cellOver[p.ID]
+		if !ok {
+			v = r.knob(p.ID)
+		}
+		out = append(out, float32(v))
+	}
+	return out
+}
+
+// cellValues are what cell i has in place of the knobs: its place along each
+// sweep, and over that what was set for it by hand. Called with r.mu held.
 func (r *Rack) cellValues(key string, i int, g gridSet) map[string]float64 {
 	over := map[string]float64{}
-	if !g.link && i != g.focus {
-		for _, id := range cellKnobs {
-			if f, err := strconv.ParseFloat(r.keptValue(i, id), 64); err == nil {
-				over[id] = f
-			}
-		}
-	}
 	across, down := g.cellT(i)
 	for _, ax := range [...]struct {
 		id string
@@ -365,6 +325,16 @@ func (r *Rack) cellValues(key string, i int, g gridSet) map[string]float64 {
 	}{{g.across, across}, {g.down, down}} {
 		if v, ok := attractor.SweepValue(key, ax.id, ax.t, g.sweep.Log); ok {
 			over[ax.id] = float64(v)
+		}
+	}
+	for _, at := range g.sweep.Cell(i, g.n, g.cols) {
+		if id := sweptControl(at.ID); id != at.ID && id != "" && !at.Past {
+			over[id] = float64(at.Entry)
+		}
+	}
+	for _, id := range r.cellIDs() {
+		if v, ok := g.cells.Own(i, id); ok {
+			over[id] = v
 		}
 	}
 	return over
@@ -551,11 +521,13 @@ func fitAround(mid [3]float64, far float64) [][3]float64 {
 // held and not r.mu.
 func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.Figure, fit [][3]float64) [][3]float64 {
 	gv := &r.grid
-	as := ""
+	as, shared := "", false
 	var figs [][][3]float64
 	for _, p := range plans {
 		switch {
-		case p.empty || !differs(key, p.over):
+		case p.empty:
+		case !differs(key, p.over):
+			shared = true
 		case p.fig != nil && (key == "waterfall" || key == "pitchspiral"):
 			figs = append(figs, p.fig.Points)
 		case p.fig == nil:
@@ -565,7 +537,7 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 		}
 	}
 	if len(figs) > 0 {
-		as = g.sweep.FittedAs(g.n) + strconv.FormatBool(g.sweep.Log)
+		as = g.sweep.FittedAs(g.n) + g.cells.Signature(key, g.n) + strconv.FormatBool(g.sweep.Log)
 	}
 	if as != gv.fittedAs {
 		gv.fittedAs, gv.fitted = as, cellsBox{}
@@ -573,8 +545,9 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 	if as == "" {
 		return nil
 	}
-	if attractor.ModelOf(key).Window {
-		// Framed at least as the model alone is: its cells may be silent.
+	if attractor.ModelOf(key).Window || shared {
+		// Framed at least as the model alone is: its cells may be silent, or
+		// some of them it.
 		if fit == nil {
 			fit = fig.Points
 		}
@@ -653,7 +626,7 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 	}
 	// A trail reaches out and comes back: what it has reached is kept, and let
 	// go of slowly, so the cells do not breathe with it.
-	as := key + g.sweep.FittedAs(g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
+	as := key + g.sweep.FittedAs(g.n) + g.cells.Signature(key, g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
 	for a, on := range turning {
 		if !on {
 			as += strconv.FormatFloat(pose[a], 'f', 2, 64)
@@ -806,12 +779,13 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	if g.overlay && starts == nil {
 		surfacesWeave(plans)
 	}
-	// A model that integrates draws its one trace in every cell, linked:
-	// overlaid, those are the one trace where it already is.
-	replay := g.link && attractor.IsAttractorMode(key) && starts == nil
+	// A model that integrates draws its one trace in every cell that has no
+	// path of its own: overlaid, those are the one trace where it already is.
+	replay := attractor.IsAttractorMode(key) && starts == nil
+	first := slices.IndexFunc(plans, func(p cellPlan) bool { return !p.empty && p.path == nil })
 	cell := func(i, cw, ch int, rec *sceneframe.Cell) *image.RGBA {
 		p := plans[i]
-		if p.empty || replay && g.overlay && i > 0 && p.fig == nil {
+		if p.empty || replay && g.overlay && i != first && p.fig == nil && p.path == nil {
 			return nil
 		}
 
@@ -824,6 +798,8 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 		switch {
 		case starts != nil:
 			f = starts[i]
+		case p.path != nil:
+			f = *p.path
 		case p.fig != nil:
 			f = *p.fig
 		default:
@@ -924,7 +900,15 @@ func recordPictureCells(h heard, v rasterview.View, g gridSet, w, ht int, rec *s
 // panel's coloring is not: a source sweep, or cells with colorings of their
 // own.
 func (g gridSet) soundColored() bool {
-	return g.n > 1 && (g.across == attractor.SweepSrc || g.down == attractor.SweepSrc || !g.link)
+	if g.n <= 1 || g.across == attractor.SweepSrc || g.down == attractor.SweepSrc {
+		return g.n > 1
+	}
+	for i := range g.n {
+		if src, ok := g.cells.Own(i, "gradient-source"); ok && attractor.IsAudioSource(int(src)) {
+			return true
+		}
+	}
+	return false
 }
 
 // The page's marking colors: the swept cell's rim and its arrow.
@@ -970,6 +954,8 @@ func (r *Rack) placeSweptMarks() {
 			sig += ax[0] + ax[1]
 		}
 	}
+	hand, handSig := r.cellMarks(g.n)
+	marks, sig = append(marks, hand...), sig+handSig
 	if len(r.radio.dial) > 0 {
 		marks = append(marks, r.radio.dial...)
 		sig += r.radio.sig

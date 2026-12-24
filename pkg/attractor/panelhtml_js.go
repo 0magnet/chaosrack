@@ -222,14 +222,14 @@ const controlsBody = `
     </select><span class="knobhold" id="sweep2-p-stack"></span><button class="rst" id="rst-sweep2-p" data-doc="rst-sweep2-p">↺</button></div>
   <div class="punit" id="sweep-lo-cell" data-param="sweep-lo" data-stops data-doc="sweep-lo-cell" style="grid-row:1;grid-column:2"><span class="punit-top"><span class="u-lbl">from</span><input type="text" inputmode="decimal" id="slider-value-swlo" class="numin u-val" data-doc="slider-value-swlo" value="0.00"></span><input type="range" id="sweep-lo" min="0" max="1" value="0" step="0.01" data-doc="sweep-lo"><button class="rst" id="rst-swlo" data-doc="rst-swlo">↺</button></div>
   <div class="punit" id="sweep-hi-cell" data-param="sweep-hi" data-stops data-doc="sweep-hi-cell" style="grid-row:2;grid-column:2"><span class="punit-top"><span class="u-lbl">to</span><input type="text" inputmode="decimal" id="slider-value-swhi" class="numin u-val" data-doc="slider-value-swhi" value="1.00"></span><input type="range" id="sweep-hi" min="0" max="1" value="1" step="0.01" data-doc="sweep-hi"><button class="rst" id="rst-swhi" data-doc="rst-swhi">↺</button></div>
-  <div class="punit" id="focus-n-cell" data-param="focus-n" data-doc="focus-n-cell" style="grid-row:3;grid-column:2"><span class="punit-top"><span class="plabel">focus</span></span><select id="focus-n" style="display:none">
-      <!-- Filled by buildFocusDial: one position per cell of the CURRENT grid. -->
-      <option value="0" selected data-doc="focus-n=0">A</option>
-    </select><span class="knobhold" id="focus-n-stack"></span><button class="rst" id="rst-focus-n" data-doc="rst-focus-n">↺</button><input type="checkbox" id="link-sw" checked hidden data-doc="link-sw-cell"></div>
+  <div class="punit" id="grid-focus-cell" data-param="grid-focus" data-doc="grid-focus-cell" style="grid-row:3;grid-column:2"><span class="punit-top"><span class="plabel">focus</span></span><select id="grid-focus" style="display:none">
+      <!-- Filled by buildFocusDial: all, then one position per cell of the CURRENT grid. -->
+      <option value="0" selected data-doc="grid-focus=0">all</option>
+    </select><span class="knobhold" id="grid-focus-stack"></span><button class="rst" id="rst-grid-focus" data-doc="rst-grid-focus">↺</button></div>
 </div>
 <!-- The switches and the drift the Grid's buttons set, hidden: each is
      still one control to the permalink and Reset All (gridbank_js.go). -->
-<span hidden><input type="checkbox" class="sw" id="grid-lbl" checked data-doc="grid-lbl"><input type="checkbox" class="sw" id="grid-lbl-rec" data-doc="grid-lbl-rec"><input type="checkbox" class="sw" id="grid-log" data-doc="grid-log"><input type="checkbox" class="sw" id="grid-back" data-doc="grid-back"><input type="range" id="sweep-drift" min="-0.5" max="0.5" value="0" step="0.01" data-doc="sweep-drift"><input type="range" id="grid-page" min="0" max="63" value="0" step="1" data-doc="grid-page"></span>
+<span hidden><input type="checkbox" class="sw" id="grid-lbl" checked data-doc="grid-lbl"><input type="checkbox" class="sw" id="grid-lbl-rec" data-doc="grid-lbl-rec"><input type="checkbox" class="sw" id="grid-log" data-doc="grid-log"><input type="checkbox" class="sw" id="grid-back" data-doc="grid-back"><input type="checkbox" class="sw" id="cell-clear" data-doc="cell-clear"><input type="range" id="sweep-drift" min="-0.5" max="0.5" value="0" step="0.01" data-doc="sweep-drift"><input type="range" id="grid-page" min="0" max="63" value="0" step="1" data-doc="grid-page"></span>
 </div>
 <div class="sect" id="display-module"><div class="sect-hdr" data-doc="display">Display</div>
 <!-- P-units (rackbank_js.go), made by buildPUnitModule. The switches their

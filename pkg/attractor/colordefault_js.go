@@ -39,6 +39,7 @@ func followModelColors(model string) {
 	}
 	followingColors = true
 	defer func() { followingColors = false }()
+	defer grid.focusAway()() // the model's colors are every cell's
 	// The way the panel turns them, so the views, the dimming and the link
 	// follow as they do for a hand on the knob.
 	_ = inPageRack{}.Set("gradient-source", c.Src) //nolint:errcheck // a ring missing from the page has nothing to show

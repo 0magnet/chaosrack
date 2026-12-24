@@ -148,31 +148,9 @@ func newStereoInst() *stereoInst {
 	return &stereoInst{StereoScope: *NewStereoScope()}
 }
 
-// stereo is the instance the single on-screen stereo mode draws. A second
-// viewInsts are the stereo mode's per-view instances. Two, because Views
-// viewInsts is one instance per grid cell, allocated for the largest grid
-// the dial offers: sixteen small structs, and only the cells actually
-// drawn ever allocate their sample buffers.
-var viewInsts = newViewInsts()
-
-func newViewInsts() [viewMax]*stereoInst {
-	var out [viewMax]*stereoInst
-	for i := range out {
-		out[i] = newStereoInst()
-	}
-	return out
-}
-
-// stereo is the instance the PANEL drives and the one anything outside the
-// draw passes means: the focused view's, or view A's when the views are
-// linked or there is only one.
-//
-// It is a pointer rather than a value because the draw swaps it per pass —
-// see drawViewPasses — and because the parameter rows bind to the fields of
-// whatever it points at WHEN THE ROW IS BUILT. That is why changing focus
-// rebuilds the panel rather than merely moving this: a row already built
-// holds &viewInsts[0].tau directly and would go on writing there.
-var stereo = viewInsts[0]
+// stereo is the instance the stereo mode draws and its knobs drive. A cell of
+// the Grid with values of its own puts them in it for its pass (cellApply).
+var stereo = newStereoInst()
 
 func init() {
 	registerGenerate("stereo", stereo.generate)

@@ -225,8 +225,11 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 
 	dom.On(slider, "input", func(this js.Value, args []js.Value) any {
 		if val, err := strconv.ParseFloat(slider.Get("value").String(), 64); err == nil {
-			*p.Value = float32(val)
 			showValue(val)
+			if grid.cellTakes(p.ID, val) {
+				return nil // one cell's, or shown for one
+			}
+			*p.Value = float32(val)
 			if quietParams[p.ID] {
 				return nil // a pot the model turns itself: nothing to rebuild
 			}
@@ -242,8 +245,11 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 	if len(labels) == 0 {
 		dom.On(numInput, "input", func(this js.Value, args []js.Value) any {
 			if val, err := led.Parse(numInput.Get("value").String()); err == nil {
-				*p.Value = float32(val)
 				slider.Set("value", strconv.FormatFloat(val, 'g', -1, 64))
+				if grid.cellTakes(p.ID, val) {
+					return nil
+				}
+				*p.Value = float32(val)
 				if quietParams[p.ID] {
 					return nil // a pot the model turns itself, or a sound: nothing to rebuild
 				}
@@ -715,7 +721,7 @@ func buildParamPanelNow(mode string) {
 		annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
 	}
 	syncSweptMarks() // a rebuilt row has lost its swept marking
-	syncLinkMarks()  // and its per-control link badges
+	cellsShowNow()   // and is the cell's in focus, with its marks
 	layoutSkirts()   // skirts are measured, so they are sized once the rows exist
 }
 

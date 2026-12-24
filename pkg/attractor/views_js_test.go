@@ -69,128 +69,6 @@ func TestViewRectsSurviveATinyCanvas(t *testing.T) {
 	}
 }
 
-// Link is what decides whether the two halves are one instrument or two.
-func TestLinkDecidesWhetherTheViewsShareParameters(t *testing.T) {
-	savedLink, savedSplit, savedFocus := grid.link, grid.countF, grid.focused
-	defer func() {
-		grid.link, grid.countF, grid.focused = savedLink, savedSplit, savedFocus
-		stereo = grid.focusedInst()
-	}()
-
-	grid.countF = 1 // two cells
-
-	grid.link = true
-	if grid.instanceFor(0) != grid.instanceFor(1) {
-		t.Error("linked views draw different instances")
-	}
-	if grid.focusedInst() != viewInsts[0] {
-		t.Error("linked focus is not view A")
-	}
-
-	grid.link = false
-	if grid.instanceFor(0) == grid.instanceFor(1) {
-		t.Error("unlinked views share an instance")
-	}
-	if grid.instanceFor(0) != viewInsts[0] || grid.instanceFor(1) != viewInsts[1] {
-		t.Error("unlinked views draw the wrong instances")
-	}
-
-	// Focus picks which one the panel means, but only when there is a
-	// choice: one view, or two linked, leaves exactly one instance on
-	// screen and the knobs must point at it.
-	grid.focused = 1
-	if grid.focusedInst() != viewInsts[1] {
-		t.Error("focus B did not select view B's instance")
-	}
-	grid.link = true
-	if grid.focusedInst() != viewInsts[0] {
-		t.Error("focus B while linked should still mean the shared instance")
-	}
-	grid.link, grid.countF = false, 0
-	if grid.focusedInst() != viewInsts[0] {
-		t.Error("focus B with one view should mean the only instance on screen")
-	}
-}
-
-// Unlinked views really are independent, which is the point of the switch.
-func TestUnlinkedViewsKeepSeparateSettings(t *testing.T) {
-	a, b := viewInsts[0], viewInsts[1]
-	savedA, savedB := a.tau, b.tau
-	defer func() { a.tau, b.tau = savedA, savedB }()
-
-	a.tau = 300
-	if b.tau == 300 {
-		t.Error("setting view A's tau moved view B's")
-	}
-	b.tau = 50
-	if a.tau != 300 {
-		t.Error("setting view B's tau moved view A's")
-	}
-}
-
-// The color source and map are per view too, or the split cannot show the
-// same figure read two ways — which is the comparison it is most for.
-func TestColorIsPerViewWhenUnlinked(t *testing.T) {
-	savedLink, savedSplit, savedFocus := grid.link, grid.countF, grid.focused
-	savedColors := grid.colors
-	defer func() {
-		grid.link, grid.countF, grid.focused = savedLink, savedSplit, savedFocus
-		grid.colors = savedColors
-	}()
-
-	grid.countF, grid.link = 1, false
-	grid.colors[0] = viewColor{src: 7, cols: 8}  // corr / turbo
-	grid.colors[1] = viewColor{src: 13, cols: 4} // pos / hue sweep
-
-	if grid.colorFor(0) != (viewColor{7, 8}) || grid.colorFor(1) != (viewColor{13, 4}) {
-		t.Errorf("unlinked views share a coloring: %v %v", grid.colorFor(0), grid.colorFor(1))
-	}
-
-	// Linked, both take view A's, whatever B's entry says.
-	grid.link = true
-	if grid.colorFor(0) != grid.colorFor(1) || grid.colorFor(1) != (viewColor{7, 8}) {
-		t.Errorf("linked views do not share view A's coloring: %v %v", grid.colorFor(0), grid.colorFor(1))
-	}
-}
-
-// The gradient selects write to whichever entry the panel is showing, and
-// that is view A unless the views are split AND apart.
-func TestGradientSelectsWriteToTheFocusedView(t *testing.T) {
-	savedLink, savedSplit, savedFocus := grid.link, grid.countF, grid.focused
-	savedColors := grid.colors
-	defer func() {
-		grid.link, grid.countF, grid.focused = savedLink, savedSplit, savedFocus
-		grid.colors = savedColors
-	}()
-
-	grid.countF, grid.link, grid.focused = 1, false, 1
-	if got := grid.focusedColorIdx(); got != 1 {
-		t.Errorf("focused color index = %d, want 1", got)
-	}
-	grid.noteGradientSource(9)
-	if grid.colors[1].src != 9 {
-		t.Errorf("the source went to view %d instead of B", 0)
-	}
-	if grid.colors[0].src == 9 {
-		t.Error("the source leaked into view A")
-	}
-
-	// Linked or unsplit, there is one coloring on screen and it is A's.
-	grid.link = true
-	if grid.focusedColorIdx() != 0 {
-		t.Error("linked, the selects should write to the shared entry")
-	}
-	grid.link, grid.countF = false, 0
-	if grid.focusedColorIdx() != 0 {
-		t.Error("unsplit, the selects should write to the only view")
-	}
-	// An out-of-range focus must not index past the array.
-	grid.countF, grid.link, grid.focused = 1, false, 7
-	if idx := grid.focusedColorIdx(); idx < 0 || idx >= len(grid.colors) {
-		t.Errorf("focused color index %d is out of range", idx)
-	}
-}
-
 // The grid tiles without leaving a cell off the edge, at every size the
 // dial offers.
 func TestGridTilesAtEverySize(t *testing.T) {
@@ -275,32 +153,6 @@ func TestSweepAndGridTablesLineUp(t *testing.T) {
 	}
 }
 
-// Out-of-range view indices must not panic; the draw loop indexes by
-// position in viewRects, and an index past the last instance should
-// degrade to view A rather than crash.
-func TestInstanceForClamps(t *testing.T) {
-	savedLink := grid.link
-	defer func() { grid.link = savedLink }()
-	grid.link = false
-	for _, i := range []int{-1, viewMax, viewMax + 1, 99} {
-		if grid.instanceFor(i) != viewInsts[0] {
-			t.Errorf("instanceFor(%d) did not fall back to view A", i)
-		}
-	}
-	// In range, every cell has its own instance and no two share one.
-	seen := map[*stereoInst]bool{}
-	for i := range viewMax {
-		inst := grid.instanceFor(i)
-		if inst == nil {
-			t.Fatalf("instanceFor(%d) is nil", i)
-		}
-		if seen[inst] {
-			t.Errorf("cell %d shares an instance with an earlier cell", i)
-		}
-		seen[inst] = true
-	}
-}
-
 // A sweep is only running when there is more than one cell to spread it
 // over; announcing one on a single view would mark a knob that is still
 // setting the value.
@@ -362,6 +214,9 @@ func TestSweepTablesLineUpForEveryMode(t *testing.T) {
 				t.Errorf("%s: the last target is %q, want %q", mode, grid.sweepIDs[all], SweepLoop)
 			}
 		}
+		for all > 0 && GridSweepsPath(mode, grid.sweepIDs[all-1]) {
+			all-- // a flow's or a map's constants, which came later too
+		}
 		end := all - len(GridColorParams)
 		for i, p := range GridColorParams {
 			if grid.sweepIDs[end+i] != p.ID {
@@ -393,9 +248,10 @@ func TestSweepTablesLineUpForEveryMode(t *testing.T) {
 	}
 }
 
-// A sweep of a flow would be one trajectory smeared across the cells
-// rather than one trajectory per cell, so the dial does not offer it.
-// The colorings, which are recomputed per pass, are offered everywhere.
+// A sweep of a model that goes on from the last frame would show each cell the
+// one before it, so the dial offers it only for a flow or a map whose cells
+// each run a path of their own. The colorings, which are recomputed per pass,
+// are offered everywhere.
 func TestNumericSweepsOnlyWhereTheyAreTrue(t *testing.T) {
 	savedIDs, savedNames, savedRing := grid.sweepIDs, grid.sweepNames, grid.sweepRing
 	savedMode, savedP := grid.sweepDialMode, grid.sweepParamF
@@ -419,7 +275,7 @@ func TestNumericSweepsOnlyWhereTheyAreTrue(t *testing.T) {
 		n := numeric(mode)
 		switch info.Class {
 		case ClassFlow3D, ClassFlow4D, ClassMap:
-			if n != 0 {
+			if n != 0 && !GridPathed(mode) {
 				t.Errorf("%s integrates, so its %d numeric sweep targets would "+
 					"each show the cell before it", mode, n)
 			}
@@ -673,50 +529,6 @@ func TestSweepRangeKnobsBoundIt(t *testing.T) {
 	}
 }
 
-// The focus control has to reach every cell the grid can draw. It was a
-// two-position A/B switch when there were two views; with sixteen, a
-// switch that reaches two of them is a panel that cannot drive what it is
-// showing.
-func TestFocusReachesEveryCell(t *testing.T) {
-	savedN, savedFocus := grid.countF, grid.focused
-	defer func() {
-		grid.countF, grid.focused = savedN, savedFocus
-		stereo = grid.focusedInst()
-	}()
-
-	for idx, want := range viewCounts {
-		grid.countF = float32(idx)
-		labels := focusLabels(grid.n())
-		if len(labels) != want {
-			t.Errorf("a grid of %d offers %d focus positions", want, len(labels))
-		}
-		if want > 0 && labels[0] != "A" {
-			t.Errorf("the first cell is called %q", labels[0])
-		}
-		if want > 1 && labels[1] != "B" {
-			t.Errorf("the second cell is called %q", labels[1])
-		}
-		// Every position selects a different instance, or two of them name
-		// the same knobs.
-		grid.link = false
-		seen := map[*stereoInst]bool{}
-		for i := range labels {
-			grid.focused = i
-			inst := grid.focusedInst()
-			if seen[inst] {
-				t.Errorf("grid of %d: position %d focuses an instance already focused",
-					want, i)
-			}
-			seen[inst] = true
-		}
-	}
-	// Sixteen is the ceiling, and there are that many instances to reach.
-	if len(focusLabels(viewMax)) != len(viewInsts) {
-		t.Errorf("%d focus positions for %d instances",
-			len(focusLabels(viewMax)), len(viewInsts))
-	}
-}
-
 // A figure that fits the stage fits a cell of the grid: whichever way it is
 // turned, a sphere of the reach the camera was fitted to stays inside the
 // cell, however the cells are laid out.
@@ -883,112 +695,6 @@ func TestBothAxesRestoreWhatTheyChanged(t *testing.T) {
 	}
 	if style.gradientColors != 1 {
 		t.Errorf("the down axis left color map %d behind, want the knob's 1", style.gradientColors)
-	}
-}
-
-// Per-control link is a SOURCE, like the sweep: it puts view A's value on a
-// cell for the pass and gives the cell's own back. If it did not restore,
-// unlinking a control would leave every cell holding A's setting and the
-// independence the views were unlinked for would be gone for good.
-func TestAPinnedControlIsBorrowedAndGivenBack(t *testing.T) {
-	savedLink, savedFocus, savedN := grid.link, grid.focused, grid.countF
-	t.Cleanup(func() {
-		grid.link, grid.focused, grid.countF = savedLink, savedFocus, savedN
-		for k := range grid.paramLinks {
-			delete(grid.paramLinks, k)
-		}
-	})
-	grid.link = false
-	grid.countF = 1 // two cells
-
-	a, b := viewInsts[0], viewInsts[1]
-	a.tau, b.tau = 7, 99
-	a.gain, b.gain = 3, 44
-	grid.paramLinks["stereo-tau"] = true
-
-	undo := grid.applyLinks("stereo", 1)
-	if b.tau != 7 {
-		t.Errorf("the pinned control did not take view A's value: got %v, want 7", b.tau)
-	}
-	if b.gain != 44 {
-		t.Errorf("an unpinned control was changed too: gain is %v, want the cell's own 44", b.gain)
-	}
-	undo()
-	if b.tau != 99 {
-		t.Errorf("the cell's own value did not come back: got %v, want 99", b.tau)
-	}
-}
-
-// Cell 0 IS view A. Copying a value onto itself and restoring it is work
-// with no effect, and doing it anyway would make the undo order matter where
-// it does not.
-func TestViewAIsNotPinnedToItself(t *testing.T) {
-	savedLink, savedN := grid.link, grid.countF
-	t.Cleanup(func() {
-		grid.link, grid.countF = savedLink, savedN
-		delete(grid.paramLinks, "stereo-tau")
-	})
-	grid.link, grid.countF = false, 1
-	grid.paramLinks["stereo-tau"] = true
-	viewInsts[0].tau = 12
-	undo := grid.applyLinks("stereo", 0)
-	undo()
-	if viewInsts[0].tau != 12 {
-		t.Errorf("view A's own value was disturbed: got %v, want 12", viewInsts[0].tau)
-	}
-}
-
-// With Link ON every cell is already one instrument, so per-control link has
-// nothing to do and must not claim otherwise — a badge offering to link what
-// is already linked is a control that does nothing.
-func TestPerControlLinkIsDeadWhileTheViewsAreLinked(t *testing.T) {
-	savedLink, savedN := grid.link, grid.countF
-	t.Cleanup(func() { grid.link, grid.countF = savedLink, savedN })
-
-	grid.countF = 1 // two cells
-	grid.link = true
-	if grid.perControlLinkLive() {
-		t.Error("per-control link is live while Link is on, where every cell is already view A")
-	}
-	grid.link = false
-	if !grid.perControlLinkLive() {
-		t.Error("per-control link is dead with two unlinked cells, which is exactly when it is for")
-	}
-	grid.countF = 0 // one cell
-	if grid.perControlLinkLive() {
-		t.Error("per-control link is live with a single view, where there is nothing to link to")
-	}
-}
-
-// The set has to survive a permalink, and round-trip to the same set — a
-// link that restores a DIFFERENT set of pinned controls is worse than one
-// that restores none.
-func TestThePinnedSetRoundTripsThroughALink(t *testing.T) {
-	t.Cleanup(func() {
-		for k := range grid.paramLinks {
-			delete(grid.paramLinks, k)
-		}
-	})
-	for k := range grid.paramLinks {
-		delete(grid.paramLinks, k)
-	}
-	if got := grid.linkedParamList(); got != "" {
-		t.Errorf("an empty set serialized to %q, want nothing in the link at all", got)
-	}
-	grid.paramLinks["stereo-win"] = true
-	grid.paramLinks["stereo-tau"] = true
-	s := grid.linkedParamList()
-	// Sorted, so the same state always makes the same link.
-	if s != "stereo-tau.stereo-win" {
-		t.Errorf("serialized to %q, want the ids sorted", s)
-	}
-	grid.setLinkedParamList("")
-	if len(grid.paramLinks) != 0 {
-		t.Errorf("restoring an empty list left %d pinned", len(grid.paramLinks))
-	}
-	grid.setLinkedParamList(s)
-	if !grid.paramLinks["stereo-tau"] || !grid.paramLinks["stereo-win"] || len(grid.paramLinks) != 2 {
-		t.Errorf("round trip gave %v, want exactly the two that went in", grid.paramLinks)
 	}
 }
 

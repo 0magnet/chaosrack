@@ -472,6 +472,9 @@ func (r *Rack) set(id, value string) error {
 	if handled, err := r.viewControlSet(id, value); handled {
 		return err
 	}
+	if r.gridOldControl(id, value) {
+		return nil
+	}
 	i, ok := r.byID[id]
 	if !ok {
 		return fmt.Errorf("the rack has no control %q", id)
@@ -481,11 +484,17 @@ func (r *Rack) set(id, value string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", id, err)
 	}
+	if r.cellTakes(c, v) {
+		return nil // one cell's
+	}
 	if v == c.Value {
 		return nil
 	}
 	if id == attractor.OutlineFreezeID && !r.outlineQuiet {
 		return r.outlineFreeze() // which turns the switch if it froze anything
+	}
+	if id == r.selector || isFamily(id) || id == "lattice-src" {
+		r.focusAll() // the model is every cell's
 	}
 	c.Value = v
 	r.mirrorIntegrator(id, v)
@@ -506,30 +515,14 @@ func (r *Rack) set(id, value string) error {
 	switch id {
 	case "led-color", "knob-style":
 		r.lookSet(id)
-	case "view-n":
-		r.gridCells()
-		r.placeSweptMarks()
-	case "sweep-p", "sweep2-p":
-		r.placeSweptMarks()
-	case "grid-back":
-		if v != "0" {
-			r.gridBack()
-			_ = r.set(id, "0") //nolint:errcheck // the switch's own value
-		}
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
 		if err := r.outlineSet(id); err != nil {
 			return err
 		}
-	case "grid-page":
-		r.grid.pagedAs = "" // a page of whatever is swept now
-	case "sweep-drift":
-		if r.number(id) == 0 {
-			r.grid.offset = 0 // stopped, the sheet is back where FROM and TO put it
-		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
 		r.modSet(id)
-	case "focus-n", "link-sw":
-		r.refocus()
+	default:
+		r.gridControlSet(id, v)
 	}
 	if c.IsText {
 		r.textSet(id, v)
@@ -614,25 +607,39 @@ func settle(c *racktui.Control, value string) (string, error) {
 // number is a control's value as a number, 0 when it is not one: or the
 // value a grid cell being drawn has in its place (grid.go).
 func (r *Rack) number(id string) float64 {
+	routed, moved := r.mod.over[id] // a route's, this frame (modmatrix.go)
 	if v, ok := r.cellOver[id]; ok {
+		if !moved {
+			return v
+		}
+		// Moved as far about the cell's own value.
+		v += routed - r.knob(id)
+		if c := &r.ctls[r.byID[id]]; c.Max > c.Min {
+			v = min(max(v, c.Min), c.Max)
+		}
 		return v
 	}
-	if v, ok := r.mod.over[id]; ok {
-		return v // a route's, this frame (modmatrix.go)
+	if moved {
+		return routed
 	}
-	i, ok := r.byID[id]
-	if !ok {
-		return 0
-	}
-	f, err := strconv.ParseFloat(r.ctls[i].Value, 64)
+	return r.knob(id)
+}
+
+// knob is the number a control stands at, whatever a route does to it.
+func (r *Rack) knob(id string) float64 {
+	f, err := strconv.ParseFloat(r.value(id), 64)
 	if err != nil {
 		return 0
 	}
 	return f
 }
 
-// value is a control's value, "" when the rack has none.
+// value is a control's value, "" when the rack has none. One the panel shows
+// for a cell of the Grid has what it is for all of them (gridHand.shared).
 func (r *Rack) value(id string) string {
+	if v, ok := r.grid.hand.shared[id]; ok {
+		return v
+	}
 	if i, ok := r.byID[id]; ok {
 		return r.ctls[i].Value
 	}
@@ -1350,6 +1357,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, inOpening)
 		}
 	}
+	r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 	if inLat {
 		// SRC: the model drawn by the Lattice instead (latticefig.go).
 		r.mu.Lock()
@@ -1563,7 +1571,7 @@ func (r *Rack) knobs() func(id string) float64 {
 	v := map[string]float64{}
 	for _, c := range r.ctls {
 		if c.Module == modelModule {
-			if _, err := strconv.ParseFloat(c.Value, 64); err == nil {
+			if _, err := strconv.ParseFloat(r.value(c.ID), 64); err == nil {
 				v[c.ID] = r.number(c.ID) // a route's value, when one moves it
 			}
 		}

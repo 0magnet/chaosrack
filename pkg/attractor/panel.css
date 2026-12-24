@@ -583,23 +583,22 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .sweptmark{position:absolute;top:2px;right:calc(16px*var(--kscale,1));z-index:7;
   color:#f0b050;font-family:'Chakra Petch',sans-serif;font-weight:700;
   font-size:calc(10px*var(--kscale,1));line-height:1;text-shadow:0 0 5px #a06008;cursor:help;}
+/* SET FOR A CELL of the Grid: whose value the knob holds. With FOCUS on a
+   cell, a dashed rim is a knob the cell can have for itself and a whole one a
+   knob it has, with the cell's letter; the letters alone, with FOCUS on all,
+   are the cells that have it. The blue is the outline's (gridcells_js.go). */
+.punit.cellable,.pcell.cellable{outline:1px dashed #2f6379;outline-offset:-1px;border-radius:4px;}
+.punit.cellset,.pcell.cellset{outline:1px solid #58c4f0;outline-offset:-1px;border-radius:4px;}
+.cellmark{position:absolute;top:2px;left:calc(3px*var(--kscale,1));z-index:7;
+  color:#58c4f0;font-family:'Chakra Petch',sans-serif;font-weight:700;
+  font-size:calc(10px*var(--kscale,1));line-height:1;text-shadow:0 0 5px #146488;cursor:help;}
+.pcell.cellable,.pcell.cellset{position:relative;}
 /* .pcell is only a positioned ancestor when it is .rstcell (see above); the
    swept cells in the Colors module are, and the parameter cells are .punit,
    which the grid already positions. This is the belt for anything else the
    sweep is ever pointed at. */
 .pcell.swept{position:relative;}
 
-/* Per-control link. A control pinned to view A while the views are unlinked
-   is a knob that no longer describes its own cell, which is the same lie the
-   swept marking exists to stop — so it says so the same way. Closed link,
-   lit: shared. Broken link, dim: this cell's own. */
-.punit.linkable,.pcell.linkable{position:relative;}
-.linkmark{position:absolute;top:2px;left:calc(3px*var(--kscale,1));z-index:7;
-  font-size:calc(10px*var(--kscale,1));line-height:1;cursor:pointer;
-  color:#3f4a55;text-shadow:none;user-select:none;}
-.linkmark:hover{color:#8fa6bd;}
-.linkmark.on{color:#5fd7ff;text-shadow:0 0 5px rgba(60,170,255,0.7);}
-.punit:has(>.linkmark.on),.pcell:has(>.linkmark.on){box-shadow:inset 0 0 0 1px #2c6d8c;border-radius:4px;}
 
 /* The step knob on the step readout's left; its reset where the knob was, on
    the right, as the value's reset is on the value's right. */

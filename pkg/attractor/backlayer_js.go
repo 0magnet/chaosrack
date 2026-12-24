@@ -224,6 +224,7 @@ func (b *backLayer) setEditing(on bool) {
 		return
 	}
 	if on {
+		grid.focusAll() // the backdrop is behind every cell
 		b.front = currentPalette()
 		b.editing = true
 		b.pal.show()

@@ -655,7 +655,7 @@ func (r *Rack) modulate(model string) {
 			return 0, 0, 0, 0, false
 		}
 		c := r.ctls[i]
-		v, err := strconv.ParseFloat(c.Value, 64)
+		v, err := strconv.ParseFloat(r.value(id), 64)
 		return v, c.Min, c.Max, c.Step, err == nil && c.Max > c.Min
 	}
 	for i, id := range mv.rows {
@@ -715,11 +715,8 @@ func (r *Rack) modView(over map[string]float64, row attractor.ModViewRow, m modR
 	if isAnalyzer(model) || attractor.IsAudioModel(model) {
 		return
 	}
-	i, ok := r.byID[row.Control]
-	if !ok {
-		return
-	}
-	base, err := strconv.ParseFloat(r.ctls[i].Value, 64)
+
+	base, err := strconv.ParseFloat(r.value(row.Control), 64)
 	if err != nil {
 		return
 	}

@@ -209,8 +209,7 @@ var permaCtls = []permaCtl{
 	{"sg", "scope-grat", true},
 	{"rm", "rec-mon-on", true},
 	{"vm", "view-mon-on", true},
-	{"vl", "link-sw", true},
-	{"vf", "focus-n", false},
+
 	{"po", "sect-sw", true},
 	{"mb", "mo-beam", true},
 	{"mc", "mo-cam", true},

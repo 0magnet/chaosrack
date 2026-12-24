@@ -125,6 +125,9 @@ func updateGradientUI() {
 // the auto-spin shows up on the Y rate knob rather than being a hidden term.
 
 func onColorChange(this js.Value, args []js.Value) any {
+	if grid.swatchTurned(this.Get("id").String()) {
+		return nil
+	}
 	baseHex := dom.Doc.Call("getElementById", "color-base").Get("value").String()
 	midHex := dom.Doc.Call("getElementById", "color-mid").Get("value").String()
 	topHex := dom.Doc.Call("getElementById", "color-top").Get("value").String()

@@ -105,6 +105,7 @@ func TestSweepDialsFollowTheModel(t *testing.T) {
 	for _, p := range attractor.GridColorParams {
 		want = append(want, p.ID)
 	}
+	want = append(want, "lorenz-dt", "lorenz-s", "lorenz-r", "lorenz-b")
 	if !slices.Equal(got, want) || at != "0" {
 		t.Errorf("lorenz offers %v, the dial at %s", got, at)
 	}
@@ -175,27 +176,6 @@ func TestOverlayDrawsTheCellsOverEachOther(t *testing.T) {
 	}
 	if !found {
 		t.Error("the second cell is not drawn in its own hue")
-	}
-}
-
-// Unlinked, each cell keeps a coloring of its own: the panel shows the
-// focused cell's, and a cell never focused opens at the page's.
-func TestUnlinkedCellsKeepTheirOwnKnobs(t *testing.T) {
-	r := newRack(t)
-	set(t, r, "view-n", "1", "link-sw", "0", "gradient-colors", "4")
-	set(t, r, "focus-n", "1")
-	r.mu.Lock()
-	b := r.value("gradient-colors")
-	r.mu.Unlock()
-	if b != "2" {
-		t.Errorf("cell B opens at gradient-colors %s, want the page's 2", b)
-	}
-	set(t, r, "focus-n", "0")
-	r.mu.Lock()
-	a := r.value("gradient-colors")
-	r.mu.Unlock()
-	if a != "4" {
-		t.Errorf("cell A came back at gradient-colors %s, want the 4 it was left at", a)
 	}
 }
 

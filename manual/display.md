@@ -682,7 +682,8 @@ Reset the grid (1)
 ### Labels
 
 <!-- key: grid-lbl -->
-Labels — each cell's swept values in its top left corner, in the parameter's own units, or the source's or map's name for a coloring sweep. Overlaid, they stand one under another, each in its cell's color; unlinked, the focused cell's is amber.
+Labels — each cell's swept values in its top left corner, in the parameter's own units, or the source's or map's name for a coloring sweep. What a cell has by hand is said after it, in place of what it is swept to.
+Overlaid, they stand one under another, each in its cell's color.
 On the scene and in screenshots. A recording of the page leaves them out, as the page records its canvas and the labels are drawn over it. The native rack's takes and chaosrack render carry them only with R on from.
 The L button on GRID.
 
@@ -704,9 +705,9 @@ The O button on GRID.
 <!-- key: sweep-p-stack-cell -->
 Sweep — which parameter varies across the grid, and the from and to knobs beside this one say over how much of its range.
 This is what makes a grid of sixteen usable: rather than sixteen panels to fill in, one dial says what differs and the cells draw that parameter's space, like a contact sheet.
-The list is the CURRENT model's own parameters, so it changes with the mode;
-a model that integrates its trajectory offers no parameter sweep, because the cells share one integrator and a swept grid would smear one trajectory across them.
-A flow offers start instead: each cell integrates its own trajectory, started ε from the model's own.
+The list is the CURRENT model's own parameters, so it changes with the mode.
+A flow offers start too: each cell integrates its own trajectory, started ε from the model's own.
+A flow's and a map's constants stand at the end of the list: each cell then runs a path of its own at its value, fitted to the cell.
 csrc and cmap sweep the COLORING instead of a number — the same figure read another way, or in another palette, in every cell — which is the case a grid is most worth having for.
 csrc offers only the sources that color this model: the axes it spreads along, the trail where it is drawn in time, and the sound; an embedding of sound has the sources that follow the sound along it first. A model with colors of its own, as the spectrogram has, has none, and csrc changes nothing there.
 cmap goes through the maps in MAP's order, kind by kind. Both show one entry a cell in reading order, none twice. With more entries than cells a next button stands at the bottom right (Page); with fewer, a sweep on its own leaves the cells left over out of the grid; beside a second sweep, and on the last of several pages, they stay empty.
@@ -764,7 +765,7 @@ For a start sweep the fraction sets ε: 0 is ε = 0, the model's own trajectory,
 ### Back
 
 <!-- key: grid-back -->
-Back — puts back what the last click on a cell changed. A press, not a state: it springs back. The B button on from.
+Back — puts back what the last click on a cell changed, or what Focus's C cleared. A press, not a state: it springs back. The B button on from.
 
 ### Geometric sweep
 
@@ -818,29 +819,35 @@ Reset sweep end
 
 ### Focus
 
-<!-- key: focus-n-cell -->
-Focus — which cell of the grid the knobs drive while Link is off.
+<!-- key: grid-focus-cell -->
+Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.
+With a cell chosen it has an outline, and the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.
+A click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.
+What is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.
+The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.
+A knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.
+So are knobs that go on from the frame before, as Sound Tube's do, and those of a model that there is only one of at a time, as the games, the shaders and the scopes.
+A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point leaves its cell empty once it is there, as it does the whole view. With many cells the trails run on more slowly, so that the picture stays smooth.
+A route moves a knob in every cell, each about its own setting.
+Another model has its own settings: Focus goes back to all, the cells keep their colors, and the knobs set for a cell are there again with the model. With fewer cells the settings of those left out are kept for when they return.
+Links, presets and scenes keep the settings of the cells shown.
 It needs a grid of more than one cell.
-Its positions follow the grid, so a sixteen-cell sheet has sixteen of them.
-Moving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it.
 
-- <!-- key: focus-n=0 --> A — the first cell
+- <!-- key: grid-focus=0 --> all — the knobs are every cell's
 
-<!-- key: rst-focus-n -->
-Reset focus (A)
-
-### Link
-
-<!-- key: link-sw-cell -->
-Link — every cell of the grid on one set of knobs: turn one and every view follows, which is what to use for comparing colorings or camera angles of one setting.
-It is the 0 button beside Focus.
-Off, each cell keeps its own parameters and the knobs drive the one Focus is on — which is what to use for comparing settings of the instrument.
+<!-- key: rst-grid-focus -->
+Reset focus (all)
 
 ### Focus buttons
 
-- <!-- key: trio.focus-n=0 --> the next cell — unlinks, and the knobs drive that cell alone
-- <!-- key: trio.focus-n=1 --> Link — every cell on one set of knobs (lit while linked)
-- <!-- key: trio.focus-n=2 --> the cell before — unlinks, and the knobs drive that cell alone
+- <!-- key: trio.grid-focus=0 --> the next cell
+- <!-- key: trio.grid-focus=1 --> C: clear — take away what was set by hand in the chosen cell, or in every cell with Focus on all (lit while there is something to clear). B on from puts it back
+- <!-- key: trio.grid-focus=2 --> the cell before, and before the first all of them
+
+### Clear a cell
+
+<!-- key: cell-clear -->
+Clear — gives the chosen cell of the grid back to the sweep, or every cell with Focus on all. A press, not a state: it springs back. The C button on focus.
 
 ## Display
 
@@ -971,21 +978,16 @@ Drawn only on Lissajous and Graphic Artist, and on any other model while a phosp
 - <!-- key: grid-sweep=start --> start — each cell a trajectory of its own, started ε from the model's (from and to set ε); flows only
 - <!-- key: grid-sweep=loop --> loops — each cell draws one layer of the Looper, in that layer's color; only the models drawn from a stretch of sound (Takens, Stereo, Polar, Quad, the Sound Tube and the like). Set GRID to 4 for all four: the layers that hold something share the picture, so one alone fills it, and the layer you are playing draws the Keys as you play them
 
+### Cell mark
+
+<!-- key: grid-cellset -->
+Set for {cell} — this setting is that cell's own, whatever the sweep or the other cells have. Focus chooses a cell; this knob's reset gives it back.
+
 ### Swept mark
 
 <!-- key: grid-swept -->
 Swept {dir} — this parameter's value comes from where each cell sits in the grid, not from this knob.
 The from and to knobs beside the Sweep dials say which part of its range the cells cover.
-
-### Link mark
-
-<!-- key: grid-linked -->
-Linked — every cell uses view A's setting of this control, even though the views are unlinked.
-Click to give each cell its own again.
-
-<!-- key: grid-unlinked -->
-Unlinked — each cell has its own setting of this control.
-Click to pin every cell to view A's, so this one knob drives them all while the rest stay independent.
 
 ### Hue
 

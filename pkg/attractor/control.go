@@ -87,6 +87,14 @@ func (c *Control) formatValue(v float64) string {
 // hidden slider, whose input handler does the real work). No-op for Controls
 // without a slider reference (e.g. purely DOM-derived ones).
 func (c *Control) resetToDefault() {
+	if el := c.sel; el.Truthy() || c.slider.Truthy() {
+		if !el.Truthy() {
+			el = c.slider
+		}
+		if grid.cellRelease(el.Get("id").String()) {
+			return // back to the sweep, or to what every cell has
+		}
+	}
 	if c.sel.Truthy() {
 		c.sel.Set("value", c.selDef)
 		dom.Fire(c.sel, "change")

@@ -76,6 +76,9 @@ func (inPageRack) Set(id, value string) error {
 		}
 		return nil
 	}
+	if gridOldControl(id, value) {
+		return nil
+	}
 	el := dom.Doc.Call("getElementById", id)
 	if !el.Truthy() {
 		return noControlError{id}

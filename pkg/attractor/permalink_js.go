@@ -217,6 +217,9 @@ func (pe *permalinkState) serializeState() string {
 		if fv, ok := back.frontValue(c.id); ok {
 			v = fv
 		}
+		if sv, ok := grid.sharedText(c.id); ok {
+			v = strings.TrimPrefix(sv, "#")
+		}
 		if v != pe.defaultOf(c.key) {
 			b.WriteString("&")
 			b.WriteString(c.key)
@@ -284,6 +287,9 @@ func writeBuiltControls(b *strings.Builder) {
 		// A selector carries a named value, so "same as the default" is a string
 		// comparison rather than a float one within a tolerance.
 		if ctl.sel.Truthy() {
+			if ctl.sel.Get("id").String() == "grid-focus" {
+				continue // cellsLink
+			}
 			if v := ctl.sel.Get("value").String(); v != ctl.selDef {
 				b.WriteString("&" + ctl.permaKey + "=" + jsEncodeURI(v))
 			}
@@ -296,6 +302,11 @@ func writeBuiltControls(b *strings.Builder) {
 		if back.editing { // the panel is showing the backdrop's colors, not the model's
 			if fv, ok := back.frontValue(ctl.slider.Get("id").String()); ok {
 				v = fv
+			}
+		}
+		if grid.hand.cells.Focus > 0 { // or one cell's
+			if sv, ok := grid.sharedText(ctl.slider.Get("id").String()); ok {
+				v = sv
 			}
 		}
 		// Within float32's precision, which is what the default is held in:
@@ -382,8 +393,8 @@ func modRouteParamID(mode, k string) string {
 	return mode + "-" + k
 }
 
-// writeRoutes appends the modulation routes: each parameter's, the set of
-// controls pinned to view A, and the view knobs'.
+// writeRoutes appends the modulation routes, each parameter's and the view
+// knobs', and between them what the Grid's cells have for themselves.
 func writeRoutes(b *strings.Builder) {
 	// Per-parameter audio-mod routing: channel~band0,band1,…~level.
 	for _, p := range modParams(run.selectedMode) {
@@ -392,13 +403,7 @@ func writeRoutes(b *strings.Builder) {
 		}
 	}
 
-	// Which controls stay pinned to view A while the views are unlinked.
-	// One key holding the whole set, rather than a flag per control: it is
-	// a set, it is usually empty, and a dozen "pl.foo=0" pairs in every
-	// link would be a dozen ways to say nothing.
-	if s := grid.linkedParamList(); s != "" {
-		b.WriteString("&pl=" + s)
-	}
+	grid.cellsLink(b)
 
 	// View-knob (camera/motion) modulation routing, keyed vm.<suffix>.
 	for _, vt := range viewModTargets {
@@ -732,6 +737,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 	pe.linked = h
+	grid.cellsForget()
 	opening.off = !LinkOpens(h)
 	soundView.linked(h)
 	parts := strings.Split(h[1:], "&")
@@ -759,11 +765,11 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			// Read above.
 		case key == "q":
 			// Legacy quaternion pose (pre-euler links); ignored.
-		case key == "pl":
-			// The per-control link set. Applied straight away rather than
-			// deferred: nothing else in the link depends on it, and the
-			// panel rebuild at the end picks up the badges.
-			grid.setLinkedParamList(val)
+		case key == LinkGridCells, key == LinkGridFocus:
+			// Below, once the grid is made (cellsLinked).
+		case key == LinkGridShared, key == LinkGridFocusOld, key == "pl":
+			// The Grid of older links (GridCellsOld). pl was a set of controls
+			// that stayed shared, and drew nothing.
 		case key == "am":
 			// The Audio mod switch, which is gone: modulation runs when a
 			// route needs it (syncAudioMod, below). Old links still carry it.
@@ -813,6 +819,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			applyControl(key, val)
 		}
 	}
+	grid.cellsLinked(h)
 	// The routes are in; modulation runs if any of them needs it.
 	syncAudioMod()
 	applyLinkedCustom(eqVal, haveCustom, haveFlavor, haveRK4)

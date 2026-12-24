@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -23,7 +24,7 @@ func (r *Rack) colorKnobFollow(c *racktui.Control) {
 	if !ok || !strings.HasPrefix(base, "ck-") {
 		return
 	}
-	hue, level := r.number(base+"-hue"), r.number(base+"-lvl")
+	hue, level := r.shownAt(base+"-hue"), r.shownAt(base+"-lvl")
 	dialed, pure := knobRGB(attractor.KnobColor(hue, level)), knobRGB(attractor.KnobColor(hue, 50))
 	swatch, dial := "swatch "+strings.TrimPrefix(base, "ck-"), "cklevel "+base
 	hex, hexText := "hex "+strings.TrimPrefix(base, "ck-"), fmt.Sprintf("%06X", dialed)
@@ -45,6 +46,16 @@ func (r *Rack) colorKnobFollow(c *racktui.Control) {
 			r.setItemAlways(i, &n)
 		}
 	}
+}
+
+// shownAt is the number control id shows on the panel, one cell's or not.
+func (r *Rack) shownAt(id string) float64 {
+	i, ok := r.byID[id]
+	if !ok {
+		return 0
+	}
+	v, _ := strconv.ParseFloat(r.ctls[i].Value, 64) //nolint:errcheck // a dial's value is a number
+	return v
 }
 
 // knobRGB is a color knob's color as the picture holds one.

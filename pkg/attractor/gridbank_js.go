@@ -32,7 +32,7 @@ func buildGridBank() {
 	// its reset. Their options are the DOM's, read as the registry is (sweep and
 	// focus are refilled with the model and the grid); their wiring and their
 	// places in a link are their own.
-	for _, c := range [...][2]string{{"view-n", "grid"}, {"sweep-p", "sweep"}, {"sweep2-p", "down"}, {"focus-n", "focus"}} {
+	for _, c := range [...][2]string{{"view-n", "grid"}, {"sweep-p", "sweep"}, {"sweep2-p", "down"}, {"grid-focus", "focus"}} {
 		adoptDescControl(ControlDesc{ID: c[0], Label: c[1], IsSelect: true, SelectDef: "0", ResetID: "rst-" + c[0]})
 	}
 }
@@ -172,23 +172,24 @@ func init() {
 	}
 	trioPrograms["sweep-p"] = gridTrio("sweep-p", "trio.sweep-p")
 	trioPrograms["sweep2-p"] = gridTrio("sweep2-p", "trio.sweep-p")
-	// Focus's 0 is Link: every cell on one set of knobs, which is what
-	// focus is not. + and − take the knobs to the next cell or the one
-	// before, which unlinks them — a focus is only followed unlinked.
-	trioPrograms["focus-n"] = trioProgram{
-		help: []string{doc("trio.focus-n=0"), doc("trio.focus-n=1"), doc("trio.focus-n=2")},
+	// FOCUS: + and − take the knobs to the next cell or the one before; C
+	// clears what was set by hand in the one in focus, and is lit while there
+	// is something to clear.
+	trioPrograms["grid-focus"] = trioProgram{
+		keys:     []string{"+", "C", "−"},
+		switches: []string{"", "cell-clear", ""},
+		help:     []string{doc("trio.grid-focus=0"), doc("trio.grid-focus=1"), doc("trio.grid-focus=2")},
 		press: func(i int) {
-			setSwitch("link-sw", i == 1)
-			if i != 1 {
-				stepSelect("focus-n", []int{1, 0, -1}[i])
+			if i == 1 {
+				setSwitch("cell-clear", true)
+				return
 			}
+			stepSelect("grid-focus", []int{1, 0, -1}[i])
 		},
-		lit: func() int {
-			if checkedOn("link-sw") {
-				return 1
-			}
-			return -1
+		lits: func() []bool {
+			c := &grid.hand.cells
+			return []bool{false, c.Clearable(c.Cell(), run.selectedMode), false}
 		},
-		drive: []string{"link-sw", "focus-n"},
+		drive: []string{"grid-focus"},
 	}
 }

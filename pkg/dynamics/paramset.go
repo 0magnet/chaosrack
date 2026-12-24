@@ -101,6 +101,16 @@ func NewParamSet() *ParamSet {
 	return s
 }
 
+// Copy is another set, at the values s has now.
+func (s *ParamSet) Copy() *ParamSet {
+	if s == nil {
+		return NewParamSet()
+	}
+	paramSetLock()
+	defer paramSetMu.Unlock()
+	return &ParamSet{kept: paramState{values: slices.Clone(s.kept.values), flows4: s.kept.flows4, typed: s.kept.typed}}
+}
+
 // Use runs f with the set's values in the variables, and keeps what f leaves
 // there as the set's. f must not call Use, or take a lock that is held
 // anywhere Use is called. A long f calls Yield between its steps.

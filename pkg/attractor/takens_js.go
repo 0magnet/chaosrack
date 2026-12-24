@@ -123,9 +123,7 @@ func armAudioFits() {
 	soundView.of = ""
 	emb.fitGain = 0
 	polar.fitGain = 0
-	for _, s := range viewInsts {
-		s.fitGain = 0
-	}
+	stereo.fitGain = 0
 }
 
 // generateTakens drains the audio source into a persistent ring and draws the

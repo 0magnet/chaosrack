@@ -1,0 +1,235 @@
+package attractor
+
+import (
+	"math"
+
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+)
+
+// A cell of the Grid whose flow or map has constants of its own, by hand or by
+// the sweep, runs a path of its own. All cells share one camera, so each such
+// figure is fitted to the box the shared one fills: framed when its constants
+// change and come to rest, and held from then on.
+
+// GridPathBox is the box a flow's or a map's figure fills: its middle and its
+// size, the half of its diagonal. The zero value is of no figure.
+type GridPathBox struct {
+	Mid  [3]float64
+	Size float64
+}
+
+// gridPathOrbit is how many iterates of a map are looked at for its box.
+const gridPathOrbit = 4000
+
+// GridPathBoxOf is the box of model's figure at its constants now.
+func GridPathBoxOf(model string) GridPathBox {
+	if m, ok := dynamics.MapFor(model); ok {
+		run := gridMapRun(model, m)
+		if len(run) < 2 {
+			return GridPathBox{}
+		}
+		f := NewOpeningFrame(run) // without its strays
+		return gridPathBoxBetween(f.Low, f.High)
+	}
+	o := dynamics.DefaultTrajectory()
+	o.Free = true // held on a loop, it keeps the size of the flow
+	if sys, ok := dynamics.FlowFor4(model); ok && sys.Settle > 0 {
+		o.Transient, o.Duration = sys.Settle, sys.Settle/2
+	}
+	run := dynamics.Trajectory(model, o)
+	if len(run) < 2 {
+		return GridPathBox{}
+	}
+	low, high := run[0], run[0]
+	for _, p := range run {
+		for a := range 3 {
+			low[a], high[a] = min(low[a], p[a]), max(high[a], p[a])
+		}
+	}
+	return gridPathBoxBetween(low, high)
+}
+
+// gridPathBoxBetween is the box between two corners.
+func gridPathBoxBetween(low, high [3]float64) GridPathBox {
+	var b GridPathBox
+	var sum float64
+	for a := range 3 {
+		b.Mid[a] = (low[a] + high[a]) / 2
+		sum += (high[a] - low[a]) * (high[a] - low[a])
+	}
+	b.Size = math.Sqrt(sum) / 2
+	if math.IsNaN(b.Size) || math.IsInf(b.Size, 0) {
+		return GridPathBox{}
+	}
+	return b
+}
+
+// gridMapRun is a map's orbits run on until they fill their figure.
+func gridMapRun(model string, m dynamics.MapSys) [][3]float64 {
+	var orbits dynamics.Orbits
+	orbits.Ensure(model, m)
+	n := m.Count()
+	run := make([][3]float64, 0, gridPathOrbit)
+	for k := range max(gridPathOrbit, 2*n) {
+		p := orbits.At(k % n)
+		x, y, z := m.Step(p[0], p[1], p[2])
+		if !dynamics.Bounded(x, y, z) {
+			p = m.Start(k%n, n)
+			x, y, z = p[0], p[1], p[2]
+		}
+		orbits.Set(k%n, [3]float64{x, y, z})
+		run = append(run, [3]float64{x, y, z})
+	}
+	return run
+}
+
+// GridPathFit puts a cell's figure where the shared one is: a point p of it is
+// drawn at (p-From)*Scale+To. The zero value leaves it where it is.
+type GridPathFit struct {
+	From, To [3]float64
+	Scale    float64
+}
+
+// gridPathScaleMost is how much larger a figure is drawn for its cell at most:
+// one that has settled on a point is not blown up to fill it.
+const gridPathScaleMost = 8
+
+// GridPathFitted is the fit of a figure that fills own to a cell framed for
+// one that fills shared.
+func GridPathFitted(own, shared GridPathBox) GridPathFit {
+	if !(own.Size > 0) || !(shared.Size > 0) {
+		return GridPathFit{}
+	}
+	return GridPathFit{From: own.Mid, To: shared.Mid, Scale: min(shared.Size/own.Size, gridPathScaleMost)}
+}
+
+// Toward is f moved on to want for one frame. It starts where want is, and is
+// want once it is close: a trail at a new fit is sent to the GPU whole.
+func (f GridPathFit) Toward(want GridPathFit) GridPathFit {
+	const step, near = 0.35, 0.002
+	if f.Scale == 0 || want.Scale == 0 {
+		return want
+	}
+	off := math.Abs(want.Scale/f.Scale - 1)
+	for a := range 3 {
+		size := (math.Abs(want.From[a]) + math.Abs(want.To[a])) + 1e-9
+		off = max(off, math.Abs(want.From[a]-f.From[a])/size, math.Abs(want.To[a]-f.To[a])/size)
+	}
+	if off < near {
+		return want
+	}
+	for a := range 3 {
+		f.From[a] += (want.From[a] - f.From[a]) * step
+		f.To[a] += (want.To[a] - f.To[a]) * step
+	}
+	f.Scale *= math.Pow(want.Scale/f.Scale, step)
+	return f
+}
+
+// At is where point p of the figure is drawn.
+func (f GridPathFit) At(p [3]float32) [3]float32 {
+	if f.Scale == 0 {
+		return p
+	}
+	for a := range 3 {
+		p[a] = float32((float64(p[a])-f.From[a])*f.Scale + f.To[a])
+	}
+	return p
+}
+
+// Point is At in full precision.
+func (f GridPathFit) Point(p [3]float64) [3]float64 {
+	if f.Scale == 0 {
+		return p
+	}
+	for a := range 3 {
+		p[a] = (p[a]-f.From[a])*f.Scale + f.To[a]
+	}
+	return p
+}
+
+// GridPathRest says when a cell's figure is to be framed: at once when it is
+// new, and again when its constants have changed and rested.
+type GridPathRest struct {
+	at     []float32
+	rested int
+	since  int
+	owed   bool
+}
+
+const (
+	// gridPathRestFrames is how long the constants stand still before a figure is
+	// framed again, and gridPathMoveFrames how long they move without a rest: a
+	// drifting sweep never rests.
+	gridPathRestFrames = 10
+	gridPathMoveFrames = 60
+)
+
+// Due takes in the constants at of this frame and reports whether they have
+// changed since the last, and whether the figure is to be framed now.
+func (r *GridPathRest) Due(at []float32) (changed, due bool) {
+	if len(r.at) != len(at) {
+		r.at, r.rested, r.since, r.owed = append(r.at[:0], at...), 0, 0, false
+		return true, true
+	}
+	for i, v := range at {
+		if r.at[i] != v {
+			changed = true
+		}
+	}
+	if changed {
+		copy(r.at, at)
+		r.rested, r.owed = 0, true
+	}
+	if !r.owed {
+		return changed, false
+	}
+	r.rested++
+	r.since++
+	if r.rested > gridPathRestFrames || r.since > gridPathMoveFrames {
+		r.rested, r.since, r.owed = 0, 0, false
+		return changed, true
+	}
+	return changed, false
+}
+
+// Reset has the figure framed as a new one.
+func (r *GridPathRest) Reset() { r.at = nil }
+
+// GridConstants are model's constants now, into out.
+func GridConstants(model string, out []float32) []float32 {
+	out = out[:0]
+	for _, p := range dynamics.Constants(model) {
+		out = append(out, *p.Value)
+	}
+	return out
+}
+
+const (
+	// gridCloudFewPlaces is how few places a map's points may be at to count
+	// as a cycle, and gridCloudFewDrawn how many points are then drawn.
+	gridCloudFewPlaces = 64
+	gridCloudFewDrawn  = 1024
+)
+
+// GridCloudFew reports whether a map's newest points are at a few places, as a
+// map on a short cycle's are. Twenty thousand points over the same few pixels
+// look as a thousand do and cost a GPU several frames. newest is the point k
+// points ago, and places is kept for the next call.
+func GridCloudFew(places *map[[3]float32]struct{}, newest func(k int) ([3]float32, bool)) bool {
+	if *places == nil {
+		*places = make(map[[3]float32]struct{}, gridCloudFewPlaces+1)
+	}
+	clear(*places)
+	for k := range gridCloudFewDrawn {
+		p, ok := newest(k)
+		if !ok {
+			return false
+		}
+		(*places)[p] = struct{}{}
+		if len(*places) > gridCloudFewPlaces {
+			return false
+		}
+	}
+	return true
+}

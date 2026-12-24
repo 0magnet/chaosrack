@@ -29,7 +29,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -165,61 +164,76 @@ func drawViewPasses(mode string) {
 	// and the CRT beam draw more than the one trace, and are drawn per cell;
 	// so are the audio embeddings, which do not integrate and may be swept,
 	// and a scope face, which is drawn before the trace and not replayed.
-	replay := grid.link && isAttractorMode(mode) && !isAudioEmbedding(mode) &&
+	// A cell with constants of its own draws a path of its own
+	// (gridpaths_js.go), after the ones that share: those may be replays.
+	own, ownCount := grid.cellPaths(mode, n)
+	paths.frame(mode, ownCount)
+	replay := isAttractorMode(mode) && !isAudioEmbedding(mode) &&
 		!startSweepOn(mode) && !ring.on && !sect.on && !crtBeam() && !scopeFaceOn()
 	gpu.lastTrace.ok = false
 	// And every cell at the frame's rainbow, which moves on once a frame.
 	phase := style.gradientPhase
 	glctx.GL.Call("enable", glctx.Types.ScissorTest)
-	for i, r := range rects {
+	order, unseen := gridPassOrder(own, ownCount, len(rects))
+	if unseen {
+		// Every cell has a path of its own: the shared one still runs, for
+		// what goes by it (λ, HOLD's readout, Model Out, a link).
+		viewPass = 0
+		glctx.GL.Call("scissor", 0, 0, 0, 0)
+		setViewport(rects[0])
+		generateForMode(mode)
+		if span != nil {
+			spanVerts(span, n)
+		}
+		passFirst = false
+	}
+	for _, i := range order {
+		r := rects[i]
 		// Overlaid, replayed cells are the one trace drawn again where it
 		// already is: the first is the whole picture.
-		if replay && grid.overlay && i > 0 {
-			break
+		if replay && grid.overlay && !passFirst && !own[i] {
+			continue
 		}
 		if sheet.Empty(i, n, cols) {
 			continue // the list of maps or sources ended before it
 		}
-		// Each pass draws ITS cell's instance. Restored below, because
-		// everything outside the passes — the readout, the panel, the
-		// next frame — means the focused one.
-		stereo = grid.instanceFor(i)
-		c := grid.colorFor(i)
-		style.gradientSource, style.gradientColors = c.src, c.cols
-		// And then the sweep, which is a SOURCE for one parameter rather
-		// than a value of it: applied for this cell and put straight back,
-		// so the knob still holds what the operator set.
-		// Per-control link is the same kind of thing, applied the same way:
-		// a control pinned to view A takes its value for this pass and
-		// gives it back afterwards. Before the sweep, so a control that is
-		// both linked and swept is swept — the sweep is the more specific
-		// answer to "where does this cell's value come from".
-		unlink := grid.applyLinks(mode, i)
+		// The sweep is a SOURCE for one parameter rather than a value of
+		// it: applied for this cell and put straight back, so the knob
+		// still holds what the operator set. What was set for the cell by
+		// hand goes over it, the same way.
 		restore := applySweep(mode, i, n)
+		undo := grid.cellApply(mode, i)
 		viewPass = i
 		passTint = sheet.Tint(i, n, cols, grid.overlay)
+		if grid.hand.cells.GridCellColored(i) {
+			passTint = nil
+		}
 		glctx.GL.Call("scissor", r[0], r[1], r[2], r[3])
 		setViewport(r)
-		if replay && i > 0 && gpu.lastTrace.ok {
+		if replay && !own[i] && !passFirst && gpu.lastTrace.ok {
 			redrawTrace()
 		} else {
+			end := func() {}
+			if own[i] {
+				end = paths.begin(mode, i)
+			}
 			style.gradientPhase = phase
 			generateForMode(mode)
 			if grid.sweepsShape(mode) {
 				reach = max(reach, figureReach())
 			}
-			if span != nil {
+			// A path of a cell's own is fitted to the shared one's box.
+			if span != nil && !own[i] {
 				spanVerts(span, n)
 			}
+			end()
 		}
+		passFirst = false
+		undo()
 		restore()
-		unlink()
 	}
 	tinted := passTint != nil
-	viewPass, passTint = -1, nil
-	stereo = grid.focusedInst()
-	fc := grid.colorFor(grid.focusedColorIdx())
-	style.gradientSource, style.gradientColors = fc.src, fc.cols
+	viewPass, passTint, passFirst = -1, nil, true
 	glctx.GL.Call("disable", glctx.Types.ScissorTest)
 	// Back to the whole canvas, so everything drawn after these passes —
 	// the Poincaré overlay, the lens, the next frame's clear — sees the
@@ -235,6 +249,21 @@ func drawViewPasses(mode string) {
 	gridLabelsSync()
 }
 
+// gridPassOrder is the order cells are drawn in: those that share a trace, so
+// that it can be replayed, then those with a path of their own. unseen is a
+// shared path that no cell shows.
+func gridPassOrder(own [GridMax]bool, count, cells int) (order []int, unseen bool) {
+	order = make([]int, 0, cells)
+	for _, second := range [...]bool{false, true} {
+		for i := range cells {
+			if own[i] == second {
+				order = append(order, i)
+			}
+		}
+	}
+	return order, count > 0 && count >= cells
+}
+
 // differsBy reports whether id is one of mode's own swept parameters.
 func differsBy(mode, id string) bool {
 	return slices.ContainsFunc(GridSweepParams[mode], func(p GridParam) bool { return p.ID == id })
@@ -243,6 +272,8 @@ func differsBy(mode, id string) bool {
 var (
 	// viewPass is the cell drawViewPasses is drawing, or -1 outside it.
 	viewPass = -1
+	// passFirst is set in a frame's first pass, for what is done once a frame.
+	passFirst = true
 	// passTint is the colors the cell being drawn is drawn in, or nil
 	// for its own coloring (setTraceUniforms).
 	passTint *GridTint
@@ -251,28 +282,14 @@ var (
 // viewGrid is the grid of views of one model and the parameter sweep across
 // it.
 type viewGrid struct {
-	// link shares one parameter set between the views. On, both halves
-	// draw the same instance and the panel means both — which is the state
-	// that behaves exactly as a single view always did, and is why it is the
-	// default. Off, each half has its own and the panel means the focused one.
-	//
-	// A switch rather than a decision: comparing two settings of one instrument
-	// wants them separate, and comparing two COLORINGS or two camera angles of
-	// one setting wants them together, and both are things to want.
-	link bool
+	// hand is what is set by hand in single cells, and FOCUS
+	// (gridcells_js.go).
+	hand gridHand
 
 	// overlay draws the cells one over another on the whole canvas instead
 	// of side by side (the Grid's O button). A start sweep of two, overlaid,
 	// is the model and a copy started ε away, coming apart on top of it.
 	overlay bool
-
-	// focused is which view the panel drives while they are unlinked.
-	focused int
-
-	// colors is each view's coloring. The defaults are the ones the
-	// gradient selects open at — Z, two-color — so an untouched second view
-	// looks like the first until something is changed.
-	colors [16]viewColor
 
 	// countF is the dial: an index into viewCounts.
 	countF float32
@@ -359,18 +376,14 @@ type viewGrid struct {
 	// focusDialFuncs is the focus dial's arena, for buildSweepDial's reason:
 	// its ring is rebuilt whenever the grid changes size.
 	focusDialFuncs []js.Func
-
-	// paramLinks names the controls that stay shared while the views are
-	// unlinked. Absent means unlinked, which is what Link off already meant, so
-	// an empty map is exactly today's behavior.
-	paramLinks map[string]bool
 }
 
-// sweepsShape reports whether a sweep varies one of mode's own parameters, so
-// the cells' figures are of different sizes.
+// sweepsShape reports whether the cells differ in one of mode's own
+// parameters, by a sweep or by hand, so their figures are of different sizes.
+// Those of a flow or a map are not: each is fitted to its cell (gridpaths.go).
 func (vi *viewGrid) sweepsShape(mode string) bool {
-	return vi.n() > 1 && !latticeDraws(mode) &&
-		(differsBy(mode, vi.sweepTarget()) || differsBy(mode, vi.sweepTarget2()))
+	return vi.n() > 1 && !latticeDraws(mode) && !GridPathed(mode) &&
+		(differsBy(mode, vi.sweepTarget()) || differsBy(mode, vi.sweepTarget2()) || vi.hand.cells.Figures(mode, vi.n()))
 }
 
 // fitGrowEvery is how many frames pass between looks at whether the figure
@@ -421,7 +434,7 @@ func (vi *viewGrid) fitFollow(mode string, reach float32) {
 		vi.fitGrow(mode)
 		return
 	}
-	as := vi.sweepNow().FittedAs(vi.n()) + strconv.FormatBool(vi.log) + strconv.FormatBool(vi.overlay)
+	as := vi.sweepNow().FittedAs(vi.n()) + vi.hand.cells.Signature(mode, vi.n()) + strconv.FormatBool(vi.log) + strconv.FormatBool(vi.overlay)
 	fresh := as != vi.fittedAs
 	if vi.fittedAs == "" || vi.fittedMode != mode {
 		vi.fitWas = view.fitExtent
@@ -553,18 +566,16 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 }
 
 var grid = viewGrid{
-	link:     true,
-	colors:   newViewColors(),
+
 	sweepIDs: []string{"", "#src", "#map"},
 	sweepNames: []string{
 		doc("grid-sweep=none"),
 		doc("grid-sweep=src"),
 		doc("grid-sweep=map"),
 	},
-	sweepRing:  []string{"—", "csrc", "cmap"},
-	sweepHi:    1,
-	labels:     true,
-	paramLinks: map[string]bool{},
+	sweepRing: []string{"—", "csrc", "cmap"},
+	sweepHi:   1,
+	labels:    true,
 }
 
 // wireViewGridDial hooks up the grid-size dial.
@@ -577,15 +588,15 @@ func (vi *viewGrid) wireViewGridDial() {
 		if n, err := strconv.Atoi(sel.Get("value").String()); err == nil {
 			vi.countF = float32(n)
 		}
-		// Focus can be past the end of a grid that just shrank, and the
-		// panel has to follow whichever instance is now in play.
-		if vi.focused >= vi.n() {
-			vi.focused = 0
-		}
-		// The focus dial has one position per cell, so it is rebuilt
-		// with the grid — before refocus, which reads grid.focused.
+		// The focus dial has one position per cell, so it is rebuilt with
+		// the grid. Past the end of one that shrank, it is on all cells.
+		was := vi.hand.cells.Focus
+		vi.hand.cells.Within(vi.n())
 		vi.buildFocusDial()
-		refocus()
+		if vi.hand.cells.Focus != was {
+			vi.cellsShow()
+		}
+		buildParamPanel(run.selectedMode)
 		// After the rebuild, or the marking goes onto rows that are
 		// about to be replaced.
 		syncSweptMarks()
@@ -601,48 +612,8 @@ func (vi *viewGrid) wireViewGridDial() {
 	apply()
 }
 
-// ── which view the knobs drive, and whether they drive both ─────────────
-
-// instanceFor returns the stereo instance a view draws.
-func (vi *viewGrid) instanceFor(i int) *stereoInst {
-	if vi.link || i < 0 || i >= len(viewInsts) {
-		return viewInsts[0]
-	}
-	return viewInsts[i]
-}
-
-// focusedInst is the instance the panel drives: the focused view's when the
-// views are split and unlinked, and view A's otherwise. With one view or
-// with the two linked there is only one instance in play, and pointing the
-// knobs at the other would be pointing them at something not on screen.
-func (vi *viewGrid) focusedInst() *stereoInst {
-	if !viewSplit() || vi.link {
-		return viewInsts[0]
-	}
-	return vi.instanceFor(vi.focused)
-}
-
-// refocus points the panel at the right instance and rebuilds the rows.
-//
-// The rebuild is the whole mechanism. A parameter row binds to a field
-// address when it is built, so moving `stereo` afterwards changes what the
-// DRAW reads and not what a knob WRITES; only building the rows again
-// against the new instance moves both.
-func refocus() {
-	stereo = grid.focusedInst()
-	grid.applyFocusedColor()
-	buildParamPanel(run.selectedMode)
-}
-
-// wireViewLinkSwitches hooks up Link and the A/B focus switch.
-func (vi *viewGrid) wireViewLinkSwitches() {
-	if sw := dom.Doc.Call("getElementById", "link-sw"); sw.Truthy() {
-		dom.On(sw, "change", func(this js.Value, args []js.Value) any {
-			vi.link = sw.Get("checked").Bool()
-			refocus()
-			return nil
-		})
-	}
+// wireGridSwitches hooks up the Grid's switches and the focus dial.
+func (vi *viewGrid) wireGridSwitches() {
 	// Overlay: the cells drawn one over another (the Grid's O button).
 	wireSwitch("grid-ovl", func(on bool) {
 		vi.overlay = on
@@ -669,85 +640,15 @@ func (vi *viewGrid) wireViewLinkSwitches() {
 			setSwitch("grid-back", false)
 		}
 	})
+	// FOCUS's C: what was set by hand in the cell in focus, taken away. A
+	// press too.
+	wireSwitch("cell-clear", func(on bool) {
+		if on {
+			vi.cellsClear()
+			setSwitch("cell-clear", false)
+		}
+	})
 	vi.buildFocusDial() // wires the focus dial too, on the select it builds
-}
-
-// ── color per view ──────────────────────────────────────────────────────
-//
-// The color SOURCE and the MAP are package variables, because they apply to
-// every mode rather than to any one of them — and that made them the one
-// thing Link could not split. Two views of the same figure colored two ways
-// is the comparison the split is most useful for (the same moment read as
-// correlation and as stereo position, side by side), so they are per view
-// too.
-//
-// Kept beside viewState rather than in it: viewState is the camera, which
-// is still shared between the views, and putting a split field next to
-// unsplit ones in the same struct would be a struct that is half per-view.
-// When the camera splits these fold into it.
-type viewColor struct {
-	src  int // gradientSource
-	cols int // gradientColors
-}
-
-func newViewColors() [viewMax]viewColor {
-	var out [viewMax]viewColor
-	for i := range out {
-		out[i] = viewColor{src: 2, cols: 2}
-	}
-	return out
-}
-
-// colorFor returns the coloring a view draws with, which is the shared one
-// while the views are linked.
-func (vi *viewGrid) colorFor(i int) viewColor {
-	if vi.link || i < 0 || i >= len(vi.colors) {
-		return vi.colors[0]
-	}
-	return vi.colors[i]
-}
-
-// focusedColorIdx is which entry the gradient selects write to.
-func (vi *viewGrid) focusedColorIdx() int {
-	if !viewSplit() || vi.link {
-		return 0
-	}
-	if vi.focused < 0 || vi.focused >= len(vi.colors) {
-		return 0
-	}
-	return vi.focused
-}
-
-// noteGradientSource records a change the gradient select just made, so the
-// focused view keeps it. Called from the select's own handler, after the
-// global it drives has been set.
-func (vi *viewGrid) noteGradientSource(n int) {
-	if back.editing {
-		return // the back layer's coloring is the globals while it is edited (backlayer_js.go)
-	}
-	vi.colors[vi.focusedColorIdx()].src = n
-}
-
-// noteGradientColors is the same for the map.
-func (vi *viewGrid) noteGradientColors(n int) {
-	if back.editing {
-		return
-	}
-	vi.colors[vi.focusedColorIdx()].cols = n
-}
-
-// applyFocusedColor puts the focused view's coloring back into the globals
-// and onto the two selects, so the panel reads what the focused view draws.
-//
-// The selects are set WITHOUT dispatching: their handlers would write
-// straight back into the entry being read, which is harmless but circular,
-// and updateGradientUI is what the handlers call anyway.
-func (vi *viewGrid) applyFocusedColor() {
-	c := vi.colors[vi.focusedColorIdx()]
-	style.gradientSource, style.gradientColors = c.src, c.cols
-	setSelectQuiet("gradient-source", c.src)
-	setSelectQuiet("gradient-colors", c.cols)
-	updateGradientUI()
 }
 
 // setSelectQuiet sets a select's value and refreshes the knob ring built
@@ -781,10 +682,6 @@ func setSelectQuiet(id string, v int) {
 // sweep; the modulation matrix is a third source that already exists, and
 // linking is a fourth. They are the same idea and should end up sharing
 // this path.
-
-// viewMax is how many cells the grid may hold. Sixteen is four by four,
-// which is as many as a figure stays legible in on a normal screen.
-const viewMax = GridMax
 
 // viewCounts are the grid sizes the dial offers, by its value: squares, two,
 // the side-by-side comparison, and strips and two- and three-row sheets.
@@ -948,11 +845,6 @@ func (vi *viewGrid) applySweepAxis(mode string, at SweepPoint) func() {
 		return func() {}
 	}
 
-	// The instance field first, the mode table's pointer second. They are
-	// the same value for every model but the stereo embedding, which is the
-	// one with a per-cell instance: there the table's pointer names the
-	// FOCUSED instance, and writing through it would sweep one cell's
-	// parameter n times instead of each cell's once.
 	v, ok := SweepValue(mode, id, at.T, vi.log)
 	if !ok {
 		return func() {}
@@ -960,10 +852,7 @@ func (vi *viewGrid) applySweepAxis(mode string, at SweepPoint) func() {
 	if SweepColors(id) {
 		return sweepColorValue(id, v)
 	}
-	f := stereo.field(id)
-	if f == nil {
-		f = paramValue(mode, id)
-	}
+	f := cellParam(mode, id)
 	if f == nil {
 		return func() {}
 	}
@@ -1004,7 +893,7 @@ func sweepColorValue(id string, v float32) func() {
 		return func() {}
 	}
 	prev := *swatch
-	level := paramSliderValue(strings.TrimSuffix(id, "hue") + "lvl")
+	level := grid.sharedColor(strings.TrimSuffix(id, "hue") + "lvl")
 	*swatch = KnobColor(float64(v), level)
 	uploadSwatches()
 	return func() {
@@ -1202,47 +1091,32 @@ func paramValue(mode, id string) *float32 {
 	return nil
 }
 
-// focusLabels names the cells: A, B, C … in the order viewRects lays them
-// out, which is reading order from the top left.
-func focusLabels(n int) []string {
-	out := make([]string, n)
-	for i := range out {
-		out[i] = string(rune('A' + i))
-	}
-	return out
-}
-
-// buildFocusDial gives the focus select one position per cell of the
-// CURRENT grid, and is dark when there is only one cell to focus.
-//
-// A two-position A/B switch was right when Views drew the model twice. A
-// sixteen-cell sheet with a switch that can only reach two of them is a
-// panel that cannot drive what it is showing, so the control follows the
-// grid — the same rule as the sweep dial, for the same reason.
+// buildFocusDial gives the focus select a position for all cells and one for
+// each cell of the CURRENT grid, and is dark when there is only one cell.
 func (vi *viewGrid) buildFocusDial() { dom.RebuildInto(&vi.focusDialFuncs, vi.buildFocusDialInto) }
 
 func (vi *viewGrid) buildFocusDialInto() {
-	sel := dom.Doc.Call("getElementById", "focus-n")
-	holder := dom.Doc.Call("getElementById", "focus-n-stack")
+	sel := dom.Doc.Call("getElementById", "grid-focus")
+	holder := dom.Doc.Call("getElementById", "grid-focus-stack")
 	if !sel.Truthy() || !holder.Truthy() {
 		return
 	}
 	n := vi.n()
-	setCellBlank(dom.Doc.Call("getElementById", "focus-n-cell"), n <= 1)
-	labels := focusLabels(n)
+	setCellBlank(dom.Doc.Call("getElementById", "grid-focus-cell"), n <= 1)
+	labels := GridFocusNames(n)
 	sel.Set("innerHTML", "")
 	for i, l := range labels {
 		opt := dom.Doc.Call("createElement", "option")
 		opt.Set("value", strconv.Itoa(i))
 		opt.Set("textContent", l)
-		opt.Set("title", l+" — cell "+strconv.Itoa(i+1)+" of "+strconv.Itoa(n)+
-			", counting from the top left")
+		title := doc("grid-focus=0")
+		if i > 0 {
+			title = l + " — cell " + strconv.Itoa(i) + " of " + strconv.Itoa(n) + ", counting from the top left"
+		}
+		opt.Set("title", title)
 		sel.Call("appendChild", opt)
 	}
-	if vi.focused >= n {
-		vi.focused = 0
-	}
-	sel.Set("value", strconv.Itoa(vi.focused))
+	sel.Set("value", strconv.Itoa(vi.hand.cells.Focus))
 	sel.Get("style").Set("display", "none")
 
 	// Its positions follow the grid, so the ring prints none of them
@@ -1250,178 +1124,10 @@ func (vi *viewGrid) buildFocusDialInto() {
 	selectorReadout(holder, sel, labels)
 	dom.OnAs(sel, "change", "focus", func(js.Value, []js.Value) any {
 		if n, err := strconv.Atoi(sel.Get("value").String()); err == nil {
-			vi.focused = n
+			vi.focusSet(n)
 		}
-		refocus()
 		return nil
 	})
-}
-
-// ── per-control link ────────────────────────────────────────────────────
-//
-// Link is one switch: on, every cell is view A; off, every cell is its own
-// instrument. That is the right pair of ends and the wrong granularity for
-// the thing people actually want, which is "these two settings differ and
-// everything else is the same". Unlinked, you had to set every other knob on
-// every cell by hand to get there, and keep them in step afterwards.
-//
-// So Link keeps its meaning as the default for a control, and any individual
-// control can be pinned back to view A's copy. It is the same mechanism the
-// sweep uses — a value applied for one cell's pass and put straight back —
-// because it is the same KIND of thing: the parameter's source for this pass
-// is somewhere other than this cell's own knob.
-
-// perControlLinkLive reports whether per-control link can do anything: it
-// needs several cells that are NOT already all one instrument.
-func (vi *viewGrid) perControlLinkLive() bool { return viewSplit() && !vi.link }
-
-// applyLinks pins this cell's linked controls to view A's copies for the
-// pass, and returns a function that puts the cell's own values back.
-//
-// Cell 0 IS view A, so it is left alone — copying a value onto itself and
-// restoring it is work with no effect, and doing it anyway would make the
-// undo order matter where it does not.
-func (vi *viewGrid) applyLinks(mode string, i int) func() {
-	if i <= 0 || !vi.perControlLinkLive() || len(vi.paramLinks) == 0 {
-		return func() {}
-	}
-	inst, a := vi.instanceFor(i), viewInsts[0]
-	if inst == a {
-		return func() {}
-	}
-	type held struct {
-		p *float32
-		v float32
-	}
-	var saved []held
-	for _, pd := range attractorParams[mode] {
-		if !vi.paramLinks[pd.ID] {
-			continue
-		}
-		dst, src := inst.field(pd.ID), a.field(pd.ID)
-		if dst == nil || src == nil {
-			continue
-		}
-		saved = append(saved, held{dst, *dst})
-		*dst = *src
-	}
-	if len(saved) == 0 {
-		return func() {}
-	}
-	return func() {
-		for _, s := range saved {
-			*s.p = s.v
-		}
-	}
-}
-
-// linkMarkSel is the badge that says a control is pinned to view A, and the
-// click target that pins and unpins it.
-const linkMarkSel = "linkmark"
-
-// syncLinkMarks puts a link badge on every control that can be linked, and
-// takes them all off when there is nothing to link.
-//
-// Placed by DOM lookup for syncSweptMarks's reason: the controls are built in
-// several places and a rule re-implemented per builder is a rule that will be
-// missing from one of them. Rebuilt with the panel, so the click closures go
-// in the panel's own arena and die with the DOM they are attached to.
-func syncLinkMarks() {
-	old := dom.Doc.Call("querySelectorAll", "."+linkMarkSel)
-	for i := range old.Length() {
-		el := old.Index(i)
-		if p := el.Get("parentNode"); p.Truthy() {
-			p.Call("removeChild", el)
-		}
-	}
-	if !grid.perControlLinkLive() {
-		return
-	}
-	for _, pd := range attractorParams[run.selectedMode] {
-		// Only controls this model keeps per view can be linked. A parameter
-		// with no per-instance field is already one copy for every cell, and
-		// a badge offering to link it would be a badge that does nothing.
-		if viewInsts[0].field(pd.ID) == nil {
-			continue
-		}
-		el := dom.Doc.Call("getElementById", pd.ID)
-		if !el.Truthy() {
-			continue
-		}
-		cell := el.Call("closest", ".punit, .pcell")
-		if !cell.Truthy() {
-			continue
-		}
-		grid.addLinkMark(cell, pd.ID)
-	}
-}
-
-// addLinkMark hangs one badge on one cell.
-func (vi *viewGrid) addLinkMark(cell js.Value, id string) {
-	on := vi.paramLinks[id]
-	m := dom.Doc.Call("createElement", "span")
-	cls := linkMarkSel
-	if on {
-		cls += " on"
-	}
-	m.Set("className", cls)
-	if on {
-		m.Set("textContent", "⚭") // a closed link
-		m.Set("title", doc("grid-linked"))
-	} else {
-		m.Set("textContent", "⚮") // a broken one
-		m.Set("title", doc("grid-unlinked"))
-	}
-	cell.Get("classList").Call("add", "linkable")
-	dom.On(m, "click", func(this js.Value, a []js.Value) any {
-		if len(a) > 0 {
-			a[0].Call("stopPropagation")
-			a[0].Call("preventDefault")
-		}
-		if vi.paramLinks[id] {
-			delete(vi.paramLinks, id)
-		} else {
-			vi.paramLinks[id] = true
-		}
-		// Only the badges move; the rows themselves are unchanged, and
-		// rebuilding the panel here would destroy the element the click is
-		// still inside.
-		syncLinkMarks()
-		// The pinned set is part of the state a link carries, and nothing
-		// else here writes the URL — a control changed without the address
-		// bar following is a link that quietly restores something else.
-		perma.syncPermalinkNow()
-		return nil
-	})
-	cell.Call("appendChild", m)
-}
-
-// linkedParamList serializes the linked set for the permalink, sorted so the
-// same state always produces the same link.
-func (vi *viewGrid) linkedParamList() string {
-	if len(vi.paramLinks) == 0 {
-		return ""
-	}
-	ids := make([]string, 0, len(vi.paramLinks))
-	for id, on := range vi.paramLinks {
-		if on {
-			ids = append(ids, id)
-		}
-	}
-	sort.Strings(ids)
-	return strings.Join(ids, ".")
-}
-
-// setLinkedParamList restores it.
-func (vi *viewGrid) setLinkedParamList(s string) {
-	for k := range vi.paramLinks {
-		delete(vi.paramLinks, k)
-	}
-	for id := range strings.SplitSeq(s, ".") {
-		if id != "" {
-			vi.paramLinks[id] = true
-		}
-	}
 }
 
 // redrawTrace draws again the trace the last cell drew, in this cell's
