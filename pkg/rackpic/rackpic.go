@@ -27,11 +27,21 @@ import (
 	"fmt"
 	"image/color"
 	"strings"
+	"sync"
 )
 
-// Script defines window.__rackpic in a page. Evaluating it again is harmless;
+// Script defines window.__rackpic in a page. It is a function, for a build that
+// never asks for it to leave it out. Evaluating it again is harmless;
 // evaluating a newer one replaces the older.
-var Script = strings.Replace(script, "__RACKPIC_VERSION__", version(script), 1)
+func Script() string {
+	scriptOnce.Do(func() { scriptMade = strings.Replace(script, "__RACKPIC_VERSION__", version(script), 1) })
+	return scriptMade
+}
+
+var (
+	scriptOnce sync.Once
+	scriptMade string
+)
 
 //go:embed collect.js
 var script string

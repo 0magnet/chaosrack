@@ -57,7 +57,7 @@ func TestThePageSaysWhatWentWrong(t *testing.T) {
 // The script is stamped with its own version, so a page holding an older one
 // replaces it.
 func TestTheScriptCarriesItsVersion(t *testing.T) {
-	if strings.Contains(Script, "__RACKPIC_VERSION__") || !strings.Contains(Script, `var V = "`+version(script)+`"`) {
+	if strings.Contains(Script(), "__RACKPIC_VERSION__") || !strings.Contains(Script(), `var V = "`+version(script)+`"`) {
 		t.Error("the script was not stamped")
 	}
 }

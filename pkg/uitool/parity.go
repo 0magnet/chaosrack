@@ -230,7 +230,7 @@ func parityPageCapture() (*parityPage, error) {
 		c.Eval(fmt.Sprintf(`window.rackctl.set(%q,%q)`, id, v))
 	}
 	time.Sleep(2 * time.Second)
-	c.Eval(rackpic.Script)
+	c.Eval(rackpic.Script())
 	raw, ok := c.Eval(rackpic.CallPicture).(string)
 	if !ok {
 		return nil, errors.New("no picture from the page")

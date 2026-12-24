@@ -182,7 +182,7 @@ func deskTerminalEl() js.Value {
 // in the page it describes.
 
 func picCall(call string) string {
-	v := js.Global().Call("eval", rackpic.Script+";"+call)
+	v := js.Global().Call("eval", rackpic.Script()+";"+call)
 	if v.Type() != js.TypeString {
 		return `{"err":"the picture script did not answer"}`
 	}

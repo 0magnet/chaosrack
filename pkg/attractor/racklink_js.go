@@ -24,7 +24,7 @@ func startRackLink() {
 	}
 	rackLinkStarted = true
 	// The picture script first: the link answers the picture's calls with it.
-	js.Global().Call("eval", rackpic.Script)
+	js.Global().Call("eval", rackpic.Script())
 	js.Global().Call("eval", racklink.PageScript)
 	link := js.Global().Get("__racklink")
 	if !link.Truthy() {

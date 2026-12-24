@@ -247,7 +247,7 @@ func (r *Client) measure() (keys, cats []string, slots []int, err error) {
 // script returns at once when it is already there, and sending it each time
 // is what keeps a page that was reloaded under the cable working.
 func (r *Client) pic(call string) (string, error) {
-	s, ok := r.c.Eval(rackpic.Script + ";" + call).(string)
+	s, ok := r.c.Eval(rackpic.Script() + ";" + call).(string)
 	if !ok {
 		return "", errors.New("the page did not answer for the picture")
 	}
