@@ -501,9 +501,6 @@ func spanVerts(s *GridSpan, n int) {
 // its view: a grid's cells as measured into s, or a figure with an outline.
 // It moves there over a few frames as a hand turns the figure.
 func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
-	if soundView.snug(mode) {
-		return
-	}
 	fill := float32(GridFill)
 	if o := figureOutline(mode); o != nil && !latticeDraws(mode) && !vi.sweepsShape(mode) {
 		fill = OutlineFill
@@ -533,7 +530,7 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 	if s != nil && s.Span() > 0 {
 		keep := float32(GridSpanKeep)
 		if opening.fits(mode) {
-			keep = float32(OpeningKeep(fitGrowEvery))
+			keep = 1 // it holds, whatever the figure does
 		}
 		if run.paused {
 			keep = 1

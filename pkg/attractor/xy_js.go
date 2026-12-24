@@ -342,8 +342,13 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 		}
 		sx, sy := xyDeflection()
 		k := x.gain
-		if clearFirst { // a backdrop is as it was
-			k *= soundView.deflection(ax, x.window)
+		if clearFirst { // a backdrop is of full scale
+			peak := float32(0)
+			for i := range x.window {
+				a, b := ax(i)
+				peak = max(peak, abs32(a), abs32(b))
+			}
+			k /= soundView.level("xy", peak)
 		}
 		sx *= k
 		sy *= k

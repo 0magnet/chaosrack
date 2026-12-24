@@ -23,14 +23,10 @@ type opening struct {
 	posed   *[3]float64
 	quiet   attractor.QuietHint
 	quietAt time.Time
-	// framed is that a link framed its sound model by hand, and set are the
-	// controls that a scene or a render has set, which may (soundFits).
-	framed bool
+	// stated is that a link leveled its sound model by hand, and set are the
+	// controls that a scene or a render has set, which may (soundLevels).
+	stated bool
 	set    map[string]bool
-	// sound is the room the sound model on show is given, and soundOf what
-	// that was measured of.
-	sound   attractor.SoundFit
-	soundOf string
 }
 
 func (o *opening) on() bool { return !o.off }
@@ -38,18 +34,17 @@ func (o *opening) on() bool { return !o.off }
 // chosen is model key chosen on the selector.
 func (o *opening) chosen(key string) {
 	if !o.linked {
-		o.off, o.framed = o.never && !attractor.ModelOf(key).Opens.Links, false
+		o.off, o.stated = o.never && !attractor.ModelOf(key).Opens.Links, false
 	}
-	o.soundOf = ""
 }
 
-// soundFits reports whether model key is fitted to the level of its sound.
-func (o *opening) soundFits(key string) bool {
-	if o.framed || !attractor.SoundFitted(key) {
+// soundLevels reports whether model key is leveled to its sound.
+func (o *opening) soundLevels(key string) bool {
+	if o.stated || !attractor.SoundLeveled(key) {
 		return false
 	}
 	for id := range o.set {
-		if attractor.SoundFitStates(key, id) {
+		if attractor.SoundLevelStates(key, id) {
 			return false
 		}
 	}
@@ -66,23 +61,6 @@ func (o *opening) setNoted(id string) {
 		o.set = map[string]bool{}
 	}
 	o.set[id] = true
-}
-
-// soundRoom is the room that figure fig of model key, drawn at gain, is given,
-// frames sixtieths of a second after the last, where span is the room it takes
-// up; 0 until there has been a sound.
-func (o *opening) soundRoom(as string, fig attractor.Figure, gain, span, frames float64) float64 {
-	if o.soundOf != as {
-		o.soundOf, o.sound = as, attractor.SoundFit{}
-	}
-	peak := 0.0
-	for _, p := range fig.Points {
-		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
-	}
-	if gain <= 0 || peak/gain < attractor.SoundFitQuiet {
-		span = 0
-	}
-	return o.sound.Follow(span/max(gain, 1e-9), frames)
 }
 
 // audioGain is the GAIN audio model key is drawn at. Called with r.mu held.
@@ -105,7 +83,7 @@ func (r *Rack) OpeningNever() {
 func (r *Rack) openingLink(link string) {
 	r.mu.Lock()
 	r.opening.off, r.opening.linked = !attractor.LinkOpens(link), true
-	r.opening.framed = attractor.SoundFitStated(link)
+	r.opening.stated = attractor.SoundLevelStated(link)
 	r.mu.Unlock()
 }
 
@@ -143,21 +121,15 @@ type openedFlow struct {
 
 // follow is the box, as two of its corners, that holds what key's run at its
 // constants reaches and its trail now, and the points it is made of.
-func (f *openedFlow) follow(key, consts string, run, trail [][3]float64, frames float64) (fit, held [][3]float64) {
+func (f *openedFlow) follow(key, consts string, run, trail [][3]float64) (fit, held [][3]float64) {
 	if len(run) == 0 {
 		return run, trail
 	}
 	if of := key + consts; f.of != of || f.from != &run[0] {
 		f.of, f.from, f.frame = of, &run[0], attractor.NewOpeningFrame(run)
 	}
-	f.frame.Follow(trail, frames)
-	held = slices.Clone(f.frame.Reached)
-	for _, p := range trail {
-		if f.frame.Takes(p) {
-			held = append(held, p)
-		}
-	}
-	return [][3]float64{f.frame.Low, f.frame.High}, held
+	f.frame.Follow(trail)
+	return [][3]float64{f.frame.Low, f.frame.High}, f.frame.Reached
 }
 
 // quietWindow is how many samples back a sound is looked for.
@@ -213,20 +185,12 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 // runningFit is what frames the figure pts of key, whose whole run at its
 // constants is fit, and the points an opening view is fitted to. Called with
 // s.mu held.
-func (s *scene) runningFit(key, consts string, fit, pts [][3]float64, frames float64, opening bool) (framed, reached [][3]float64) {
+func (s *scene) runningFit(key, consts string, fit, pts [][3]float64, opening bool) (framed, reached [][3]float64) {
 	if opening && dynamics.HasFlow(key) {
-		return s.opened.follow(key, consts, fit, pts, frames)
+		return s.opened.follow(key, consts, fit, pts)
 	}
 	if opening {
 		reached = append(slices.Clone(fit), pts...)
 	}
 	return s.grown.follow(consts, pts, fit), reached
-}
-
-// heldFrames is dt seconds in frames, none of them while the rack is paused.
-func heldFrames(dt float64, paused bool) float64 {
-	if paused {
-		return 0
-	}
-	return attractor.FramesElapsed(dt * 1000)
 }

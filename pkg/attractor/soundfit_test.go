@@ -5,118 +5,65 @@ import (
 	"testing"
 )
 
-func TestSoundFitStated(t *testing.T) {
+func TestSoundLevelStated(t *testing.T) {
 	for link, want := range map[string]bool{
 		"takens":                       false,
 		"takens&rot=1,2,3":             false,
-		"takens&z=20":                  true,
-		"takens&z=20&op=1":             false, // made from a view that was fitted
-		"takens&p.gain=20":             true,
-		"takens&p.takens-gain=20":      true,
-		"takens&p.win=40":              false,
-		"stereo&p.vg=2":                true,
+		"recurrence&z=20":              true,
+		"recurrence&z=20&op=1":         false, // made from a view that was leveled
+		"takens&p.gain=20":             false,
 		"recurrence&p.rec-eps=0.2":     true,
 		"recurrence&p.rec-win=200&s=2": false,
 	} {
-		if got := SoundFitStated(link); got != want {
-			t.Errorf("SoundFitStated(%q) = %v, want %v", link, got, want)
+		if got := SoundLevelStated(link); got != want {
+			t.Errorf("SoundLevelStated(%q) = %v, want %v", link, got, want)
 		}
 	}
 }
 
-// A louder sound gets its room within a few frames, a beat does not move the
-// view, and a sound that has become quieter is closed in on after a while.
-func TestSoundFitFollowsTheLoudness(t *testing.T) {
-	var f SoundFit
-	if got := f.Follow(0, 1); got != 0 {
-		t.Fatalf("with no sound yet the room is %v", got)
-	}
-	for range 300 {
-		f.Follow(0.1, 1)
-	}
-	if got := f.Follow(0.1, 1); math.Abs(got-0.1) > 1e-6 {
-		t.Fatalf("a steady 0.1 has room %v", got)
-	}
-	for range 12 {
-		f.Follow(0.25, 1)
-	}
-	if got := f.Follow(0.25, 1); got < 0.24 {
-		t.Errorf("a fifth of a second after a louder sound its room is %v of 0.25", got)
-	}
-	// A beat twice a second, with a tenth of its loudness between.
-	low, high := math.Inf(1), 0.0
-	for i := range 600 {
-		now := 0.025
-		if i%30 < 4 {
-			now = 0.25
+// The frame holds for a note, whose stroke is much louder than the rest, and for
+// any sound within it. One that stays outside is given room once.
+func TestSoundFrameHolds(t *testing.T) {
+	var f SoundFrame
+	for range 5 { // five notes
+		for i := range 90 {
+			if got := f.Take(float32(0.03+0.4*math.Pow(0.9, float64(i))), 1); got != soundFrameStart {
+				t.Fatalf("a note moved the frame to %v", got)
+			}
 		}
-		got := f.Follow(now, 1)
-		low, high = min(low, got), max(high, got)
 	}
-	if high/low > 1.05 {
-		t.Errorf("the view pumps with the beat, between %v and %v", low, high)
+	moves, last := 0, f.level
+	for i := range 6000 {
+		peak := float32(0.4)
+		if i%30 > 20 {
+			peak = 0.05
+		}
+		if got := f.Take(peak, 1); got != last {
+			moves, last = moves+1, got
+		}
 	}
-	for range 180 {
-		f.Follow(0.025, 1)
+	if moves != 1 || math.Abs(float64(last)-0.48) > 1e-3 {
+		t.Errorf("music at 0.4 moved the frame %d times, to %v", moves, last)
 	}
-	if got := f.Follow(0.025, 1); got > 0.05 {
-		t.Errorf("three seconds after the last beat the room is %v for 0.025", got)
+	for range 6000 {
+		f.Take(0.01, 1)
 	}
-	if held := f.room; f.Follow(0, 60) != held || f.Follow(0.02, 0) != held {
-		t.Error("silence or a paused rack moved the view")
+	if f.level != last {
+		t.Errorf("the frame closed in to %v on a quiet sound", f.level)
 	}
 }
 
-// The first stroke of a note is much louder than the rest, which is what is to
-// fill the view.
-func TestSoundFitForgetsTheFirstStroke(t *testing.T) {
-	var f SoundFit
-	for i := range 72 {
-		f.Follow(0.1+0.9*math.Pow(0.7, float64(i)), 1)
-	}
-	if got := f.room; got > 0.13 {
-		t.Errorf("a second into a note of 0.1 its room is %v", got)
-	}
-}
-
-func TestSpectroViewShowsWhatSounds(t *testing.T) {
-	ctl := NewSpectroControls()
-	ctl.Apply()
-	const width, rows, sr = 2048, 512, 48000
-	var s SpectroView
-	column := func(lit int) []byte {
-		col := make([]byte, 4*rows)
-		for i := range lit {
-			col[4*i] = 255
-		}
-		return col
-	}
-	for range 100 {
-		s.Column(column(0), [3]byte{})
-	}
-	s.Column(column(rows), [3]byte{}) // a click some time before
-	for range 200 {
-		s.Column(column(0), [3]byte{})
-	}
-	s.Column(column(rows), [3]byte{}) // a stroke
-	for range 400 {
-		s.Column(column(100), [3]byte{})
-	}
-	wide, high := s.Part(ctl, width, rows, sr, 1)
-	if want := 401.0 / width; math.Abs(wide-want) > 1e-9 {
-		t.Errorf("it shows %v of the time, want the %v since the sound began", wide, want)
-	}
-	if want := 115.0 / rows; math.Abs(high-want) > 1e-9 {
-		t.Errorf("it shows %v of the frequencies, want %v", high, want)
-	}
-	for range width {
-		s.Column(column(0), [3]byte{})
-	}
-	s.Part(ctl, width, rows, sr, 1)
-	s.Column(column(100), [3]byte{})
+// The opening view shows the same stretch of time whatever sounds, and no more
+// than there is.
+func TestSpectroOpenedIsAStretchOfTime(t *testing.T) {
+	NewSpectroControls().Apply()
+	const sr = 48000
 	perSecond := float64(sr) / float64(SpectroStep())
-	if wide, _ = s.Part(ctl, width, rows, sr, 1); math.Abs(wide-spectroSecondsLeast*perSecond/width) > 1e-9 {
-		t.Errorf("a new sound after a silence is shown in %v of the time", wide)
+	if got, want := SpectroOpened(1<<20, sr), spectroSeconds*perSecond/(1<<20); math.Abs(got-want) > 1e-9 {
+		t.Errorf("it shows %v of the picture, want %v", got, want)
+	}
+	if got := SpectroOpened(16, sr); got != 1 {
+		t.Errorf("of a short picture it shows %v", got)
 	}
 }
 

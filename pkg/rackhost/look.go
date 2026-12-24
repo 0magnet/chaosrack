@@ -110,6 +110,21 @@ func (r *Rack) constantsAt(key, except string) string {
 	return b.String()
 }
 
+// fitAnew has the view fitted anew when model key, at constants consts, has had
+// a knob of its own turned. Called with s.mu held and not r.mu.
+func (r *Rack) fitAnew(key, consts string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	var b strings.Builder
+	b.WriteString(consts)
+	for _, k := range attractor.ModelOf(key).Knobs {
+		b.WriteString("|" + r.value(k.ID))
+	}
+	if of := b.String(); r.scene.snugOf != of {
+		r.scene.snugOf, r.grid.spanOf = of, ""
+	}
+}
+
 // swatches are the Palette's colors as its color knobs dial them: the start,
 // middle and end a gradient mixes through, and the background's tint. A
 // knob the catalog does not have keeps the page's default. Called with r.mu

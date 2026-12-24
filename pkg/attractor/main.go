@@ -560,7 +560,7 @@ func resetAll() {
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
-	opening.off, soundView.framed = false, false
+	opening.off, soundView.stated = false, false
 
 	// Reset camera
 	view.defaultDist = view.initDist

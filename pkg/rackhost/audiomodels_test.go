@@ -119,7 +119,7 @@ func TestTheAudioModelsFillTheSceneAsThePageDoes(t *testing.T) {
 		r, cl := toneRack(t, c.model)
 		set(t, r, "auto-rotate", "0", "gen-y-wave", "0", "mix-rr-g1", "0", "mix-rr-g2", "1", "gen-y-lvl", "60")
 		r.scene.angle, r.poseTo = [3]float64{}, nil
-		r.opening.framed = true
+		r.opening.stated = true
 		looks(t, r, cl, 0.3)
 		fig, _, _ := r.audioFigure(c.model)
 		s := spans(fig.Points)
@@ -251,28 +251,39 @@ func near(p []uint8, c [3]uint8) bool {
 // not a dot.
 func TestTakensIsFramedToTheSoundsLevel(t *testing.T) {
 	r, _ := toneRack(t, "takens")
-	fig, _, fit := r.audioFigure("takens")
+	fig, _, _ := r.audioFigure("takens")
 	peak := 0.0
 	for _, p := range fig.Points {
 		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
 	}
 	gain := r.number("takens-gain")
+	r.opening.off = true // as a link shows it that says nothing of an opening
+	_, _, fit := r.audioFigure("takens")
 	want := float64(attractor.TakensFitExtent(attractor.AudioGainFit) * attractor.AudioFitLevel(float32(peak/gain)))
 	if got := fit[1][0]; math.Abs(got-want) > 0.01*want {
 		t.Errorf("framed to %.2f with a peak of %.3f, the page to %.2f", got, peak/gain, want)
 	}
 }
 
-// A chord played into a quiet rack is drawn at the size the page draws it: the
-// camera was fitted to the quiet and stays there.
-func TestTakensStaysFramedToTheQuietBeforeANote(t *testing.T) {
+// A sound played into a quiet rack is given room once: the camera was fitted to
+// the quiet. A link's own view stays there, as it always did.
+func TestTakensMakesRoomAfterTheQuiet(t *testing.T) {
 	r, c := idleRack(t, "takens")
 	set(t, r, "mix-rl-cl", "0", "mix-rr-cr", "0", "mix-rl-g1", "1", "mix-rr-g1", "1", "gen-x-lvl", "60")
 	looks(t, r, c, 0.3)
 	r.audioFigure("takens")
 	set(t, r, "gen-x-wave", "0")
-	looks(t, r, c, 0.3)
-	_, _, fit := r.audioFigure("takens")
+	var fig attractor.Figure
+	var fit [][3]float64
+	for range 40 {
+		looks(t, r, c, 0.05)
+		fig, _, fit = r.audioFigure("takens")
+	}
+	if far := reachOf(fig.Points); fit[1][0]*1.35 < far {
+		t.Errorf("framed to %.2f, and the figure reaches %.2f", fit[1][0], far)
+	}
+	r.opening.off = true
+	_, _, fit = r.audioFigure("takens")
 	want := float64(attractor.TakensFitExtent(attractor.AudioGainFit) / 16)
 	if got := fit[1][0]; math.Abs(got-want) > 0.01*want {
 		t.Errorf("framed to %.2f, the page to %.2f", got, want)

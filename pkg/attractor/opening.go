@@ -117,15 +117,13 @@ func OpeningReach(run [][3]float64) [][3]float64 {
 	})
 }
 
-// OpeningKeep is how much of what a figure has reached beyond where it is now
-// an opening view still keeps after that many sixtieths of a second.
-func OpeningKeep(frames float64) float64 { return math.Pow(0.997, frames) }
-
-// OpeningFrame is the box that an opening view is fitted to. It takes in the
-// figure at once and lets go slowly of where the figure has been.
+// OpeningFrame is the box that an opening view is fitted to. It holds: it grows
+// for a figure that leaves it and never closes in, so that the picture does not
+// change its size as the figure moves. Other constants have a new one.
 type OpeningFrame struct {
 	Low, High [3]float64
-	// Reached is the part of a flow's run it is fitted to beside its trail.
+	// Reached is the part of a flow's run it is fitted to, and what its trail
+	// has left the box by since.
 	Reached [][3]float64
 	// low and high are how far the trail is followed: an excursion beyond
 	// leaves the view for a moment.
@@ -177,9 +175,16 @@ func (f *OpeningFrame) Takes(p [3]float64) bool {
 	return true
 }
 
-// Follow takes in pts, the figure now, the given sixtieths of a second after
-// the last.
-func (f *OpeningFrame) Follow(pts [][3]float64, frames float64) {
+// openingLeave is how far out of the box a flow's trail has to go, in widths of
+// it, for the box to follow: every orbit is a little unlike the last.
+const openingLeave = 0.1
+
+// Follow takes in pts, the figure now.
+func (f *OpeningFrame) Follow(pts [][3]float64) {
+	if f.Reached != nil {
+		f.followOut(pts)
+		return
+	}
 	var lo, hi [3]float64
 	filled := false
 	take := func(p [3]float64) {
@@ -190,13 +195,8 @@ func (f *OpeningFrame) Follow(pts [][3]float64, frames float64) {
 			lo[a], hi[a] = min(lo[a], p[a]), max(hi[a], p[a])
 		}
 	}
-	for _, p := range f.Reached {
-		take(p)
-	}
 	for _, p := range pts {
-		if f.Takes(p) {
-			take(p)
-		}
+		take(p)
 	}
 	if !filled {
 		return
@@ -204,10 +204,26 @@ func (f *OpeningFrame) Follow(pts [][3]float64, frames float64) {
 	if !f.started {
 		f.Low, f.High, f.started = lo, hi, true
 	}
-	keep := OpeningKeep(frames)
 	for a := range 3 {
-		f.Low[a] = min(lo[a], lo[a]+(f.Low[a]-lo[a])*keep)
-		f.High[a] = max(hi[a], hi[a]+(f.High[a]-hi[a])*keep)
+		f.Low[a], f.High[a] = min(f.Low[a], lo[a]), max(f.High[a], hi[a])
+	}
+}
+
+// followOut is Follow for a flow, whose box is there from the start.
+func (f *OpeningFrame) followOut(pts [][3]float64) {
+	low, high := f.Low, f.High
+	for a := range 3 {
+		room := openingLeave * (high[a] - low[a])
+		low[a], high[a] = low[a]-room, high[a]+room
+	}
+	for _, p := range pts {
+		if !f.Takes(p) || p[0] >= low[0] && p[0] <= high[0] && p[1] >= low[1] && p[1] <= high[1] && p[2] >= low[2] && p[2] <= high[2] {
+			continue
+		}
+		f.Reached = append(f.Reached, p)
+		for a := range 3 {
+			f.Low[a], f.High[a] = min(f.Low[a], p[a]), max(f.High[a], p[a])
+		}
 	}
 }
 

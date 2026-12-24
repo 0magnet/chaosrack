@@ -27,7 +27,6 @@ type openingView struct {
 	// at are the constants frame's flow was run at, and seen the ones at the
 	// last look: a run is made when a knob has come to rest.
 	at, seen []float64
-	since    float64 // when the figure was last measured, ms
 }
 
 var opening openingView
@@ -37,7 +36,7 @@ var opening openingView
 const openingPointsMost = 1500
 
 // chosen is a model chosen: by hand, or by the scene that is playing.
-func (o *openingView) chosen() { o.off, soundView.framed = scenePlaying.cond != nil, false }
+func (o *openingView) chosen() { o.off, soundView.stated = scenePlaying.cond != nil, false }
 
 // pose turns the view to the side mode opens on, unless the turning is in the
 // operator's hands: auto-rotate off, or a rate knob turned.
@@ -91,7 +90,7 @@ func (o *openingView) framed(mode string) {
 	}
 	o.frame = NewOpeningFrame(flowRun(mode))
 	// How far off the last constants had the camera is not this figure's: an orbit
-	// that ran off had it 6000 away, and OpeningKeep lets go a little a frame.
+	// that ran off had it 6000 away, and the view never closes in by itself.
 	grid.snug.want = 0
 }
 
@@ -123,19 +122,16 @@ func (o *openingView) measure(mode string, aspect float32) *GridSpan {
 	// The page draws a figure about its own center (centerOffset).
 	c := sim.centerOffset
 	off := [3]float64{float64(c[0]), float64(c[1]), float64(c[2])}
-	pts := slices.Clone(o.frame.Reached)
+	var pts [][3]float64
 	for i := 0; i+2 < len(v); i += step {
 		if p := [3]float64{float64(v[i]) + off[0], float64(v[i+1]) + off[1], float64(v[i+2]) + off[2]}; o.frame.Takes(p) {
 			pts = append(pts, p)
 		}
 	}
-	now := perfNowMS()
-	frames := FramesElapsed(now - o.since)
-	if run.paused {
-		frames = 0
+	o.frame.Follow(pts)
+	if o.frame.Reached != nil {
+		pts = o.frame.Reached
 	}
-	o.frame.Follow(pts, frames)
-	o.since = now
 	mid := o.frame.Middle()
 	s := viewSpan(aspect, GridFill)
 	for _, p := range pts {

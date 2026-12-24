@@ -558,7 +558,7 @@ func (r *Rack) set(id, value string) error {
 		// Takens measures τ once on entry, as the page re-arms it on every
 		// mode change: the signal may have changed while it was away.
 		r.analyzers.tau.Arm()
-		r.analyzers.takensFit = 0
+		r.analyzers.takensFit, r.analyzers.frame = 0, attractor.SoundFrame{}
 		if m != "sprottmorph" {
 			r.analyzers.morph.run.Leave() // coming back enters it afresh, as the page does
 		}
@@ -1050,9 +1050,10 @@ type scene struct {
 	cloud cloudState
 	// grown is the fit of the figure as it runs on (grid.go).
 	grown grownFit
-	// frames is how many sixtieths of a second the frame stands for, none
-	// while the rack is paused.
-	frames float64
+	// snugOf is the model and its constants the scene's view is fitted to.
+	snugOf string
+	// scale is the View.Scale of the last frame.
+	scale float64
 	// opened is a flow's in its opening view.
 	opened openedFlow
 	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
@@ -1225,7 +1226,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.params.ValuesSet(consts)
 	}
 	dt := s.frameTime(r.sound.now(), tbc)
-	s.frames = heldFrames(dt, paused)
 	if rollRate != 0 {
 		// The page turns the tube rate/20 a frame, at sixty frames a second.
 		s.roll += rollRate * attractor.SpinPerUnit * dt
@@ -1347,7 +1347,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.Fit = s.grown.follow(densConsts, mfig.Points, mfit)
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, heldFrames(dt, paused), inOpening)
+			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, inOpening)
 		}
 	}
 	if inLat {
@@ -1369,7 +1369,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
 	r.mu.Unlock()
+	r.fitAnew(key, densConsts)
 	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
+	s.scale = o.View.Scale
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)

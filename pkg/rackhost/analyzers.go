@@ -41,7 +41,10 @@ type analyzers struct {
 	// takensFit is the share of full scale the Takens camera is fitted to, or
 	// 0 until there has been a full window of sound (Rack.takensLevel).
 	takensFit float32
-	ro        readoutLine
+	// frame is the share the sound models are framed for in an opening view.
+	frame   attractor.SoundFrame
+	frameAt float64 // when it last took a sound in, ms
+	ro      readoutLine
 	// colors is whether the SRC and MAP rings still follow the model
 	// (followMode), or a knob in the Colors module has been turned.
 	colors attractor.ColorFollow
@@ -266,7 +269,7 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 		h.quad = r.spectrogram(now, key == "fvf")
 		h.fill = r.value("spect-fill") == "1"
 		if r.opening.on() && !h.fill && r.gridNow(w, w).n <= 1 {
-			h.quad = r.analyzers.spect.opened(now)
+			h.quad = r.analyzers.spect.opened()
 			h.wide = true
 		}
 	case key == "termanim" && on:
@@ -297,7 +300,7 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 	for _, id := range attractor.RecurrenceKnobs {
 		m.Set(id, float32(r.number(id)))
 	}
-	m.Leveled = r.opening.soundFits("recurrence")
+	m.Leveled = r.opening.soundLevels("recurrence")
 	var fresh bool
 	if m.Trajectory() {
 		var vals []float32
@@ -429,10 +432,7 @@ type spectroView struct {
 	read int                     // the bus sample the feed has read up to
 	fvf  *attractor.FVFProcessor // FVF's stream through the wobbulator
 
-	// view is the part of it an opening view shows, at when it last did, and
-	// part that part.
-	view attractor.SpectroView
-	at   float64
+	// part is the part of it an opening view shows.
 	part *image.RGBA
 }
 
@@ -474,9 +474,7 @@ func (r *Rack) spectrogram(nowMs float64, wobble bool) *rasterview.Quad {
 	}
 	sp.feed.Add(x)
 	sp.feed.Step(sp.ctl, sampleRate, attractor.SpectroPixel(r.mapNow()))
-	floor := attractor.SpectroFloor(r.mapNow())
 	sp.feed.Flush(nowMs, sampleRate, func(col []byte) {
-		sp.view.Column(col, floor)
 		// The column's first row is 0 Hz, at the bottom.
 		for y := 0; y < rows && 4*y+3 < len(col); y++ {
 			o := sp.pic.PixOffset(sp.col, rows-1-y)

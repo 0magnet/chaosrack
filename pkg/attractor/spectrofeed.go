@@ -351,9 +351,3 @@ func spectDFTNames() []string {
 
 // SpectroStep is how many samples a column stands for.
 func SpectroStep() int { return sg.S.StepSize() }
-
-// SpectroFloor is the color of no sound at all through map m.
-func SpectroFloor(m colormap.Map) [3]byte {
-	r, g, b, _ := SpectroPixel(m)(0).RGBA()
-	return [3]byte{byte(r >> 8), byte(g >> 8), byte(b >> 8)} //nolint:gosec // RGBA is 16 bits
-}

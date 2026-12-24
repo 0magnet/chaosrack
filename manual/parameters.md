@@ -1272,7 +1272,7 @@ window — how much of the sound is drawn at once, in milliseconds: more draws a
 <!-- key: p.takens-gain -->
 gain — how large the figure is drawn: 10 shows it full size, more grows it past the edges.
 In world units a full-scale sample maps to.
-The view follows how loud the sound is and shows it full size at gain 10: more gain grows the figure, and Zoom frames it by hand.
+The camera holds still, standing back once only for a sound that stays outside the picture: a louder sound is drawn larger, more gain grows the figure, and Zoom frames it by hand.
 
 ### smooth
 
@@ -1448,7 +1448,7 @@ window — how much of the sound is drawn at once, in milliseconds.
 
 <!-- key: p.polar-gain -->
 gain — how large the figure is drawn: 10 shows it full size, more grows it past the edges.
-The view follows how loud the sound is.
+The view holds: a louder sound is drawn larger.
 
 ### source
 

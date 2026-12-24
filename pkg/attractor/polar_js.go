@@ -86,7 +86,8 @@ type polarMode struct {
 
 	// fitGain is the GAIN the camera was fitted at, AudioGainFit, or 0 for
 	// not yet: GAIN past it sizes the figure, as emb.fitGain says.
-	fitGain float32
+	fitGain  float32
+	fitLevel float32 // and the share of full scale
 }
 
 var polar = polarMode{
@@ -230,14 +231,14 @@ func (p *polarMode) generatePolar() {
 		vertices[j+3] = float32(m) * invN
 	}
 	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
-	if p.fitGain == 0 {
+	if level := soundView.level("polar", vertsPeak(vertices)/g); p.fitGain == 0 || level != p.fitLevel {
 		// Fitted to the fixed scale's worst case rather than to this window's
 		// extent, and only when GAIN moves that case — see generateTakens for
 		// why fitting the instantaneous figure put loud passages off the
 		// screen. Here the worst case is the sphere, so the fit is exact and
 		// not merely safe.
-		p.fitGain = AudioGainFit
-		view.fitOverride = PolarFitExtent(AudioGainFit)
+		p.fitGain, p.fitLevel = AudioGainFit, level
+		view.fitOverride = PolarFitExtent(AudioGainFit) * level
 		view.autoFitCamera()
 	}
 }

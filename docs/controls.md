@@ -57,17 +57,19 @@ A model drawn from sound writes a line low on the stage when it has heard
 nothing for a second and a half, saying what it needs. The line is not in
 recordings.
 
-### Fitted to the sound
+### The view holds still
 
-XY, Takens, Stereo and Polar are fitted to how loud the sound is, so that a
-quiet chord fills the stage: at once when it gets louder, and slowly when it
-gets quieter, so that a beat does not move the picture. GAIN sizes the figure
-from there. The Recurrence Plot takes its threshold as a share of the sound's
-own swing. This holds in the page, the native rack and `chaosrack render`. A
-link or a scene that says a zoom, a gain or the threshold keeps the framing it
-was made with, against full scale (pkg/attractor/soundfit.go). The Spectrogram
-and the Wobbulator, in their opening view, show the time since the sound began
-and the frequencies it reaches.
+No view zooms by itself. XY, Takens, Stereo and Polar are framed for a
+note on the Keys, and a louder sound is drawn larger: the stroke of a note may
+leave the view for a moment. Only for a sound that stays outside for a second
+does the view stand back, once. GAIN sizes the
+figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
+run, a figure's to its size, again when a knob of the model is turned, and
+otherwise it only makes room for one that leaves it. The Spectrogram and the
+Wobbulator, in their opening view, show the last eight seconds and every
+frequency. The Recurrence Plot alone follows the level, in its threshold, which
+is a share of the sound's own swing, unless a link or a scene says a zoom or the
+threshold (pkg/attractor/soundfit.go).
 
 ### Model persistence
 

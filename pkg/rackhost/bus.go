@@ -461,6 +461,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	for i, p := range fig.Points {
 		fig.Points[i] = [3]float64{p[0] * gain, p[1] * gain, p[2] * gain}
 	}
+	level := r.soundLevel(fig.Points, gain)
 	switch key {
 	case "xy":
 		// One beam color, as the page draws it, and full scale at XYScale
@@ -468,16 +469,42 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 		fig.Colors = make([][3]float32, len(fig.Points))
 		for i := range fig.Colors {
 			fig.Colors[i] = attractor.XYTraceColor
+			for c := range 3 {
+				fig.Points[i][c] /= level
+			}
 		}
 		return fig, grat, axes(1)
 	case "polar":
-		return fig, grat, axes(float64(attractor.PolarFitExtent(attractor.AudioGainFit)))
+		return fig, grat, axes(float64(attractor.PolarFitExtent(attractor.AudioGainFit)) * level)
 	}
 	if ok && len(l) >= attractor.AudioWindow(key, o) {
 		r.takensLevel(fig.Points, gain)
 	}
-	level := max(r.analyzers.takensFit, attractor.AudioFitLevel(0))
-	return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit) * level))
+	if r.opening.on() {
+		return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit)) * level)
+	}
+	level = float64(max(r.analyzers.takensFit, attractor.AudioFitLevel(0)))
+	return fig, grat, axes(float64(attractor.TakensFitExtent(attractor.AudioGainFit)) * level)
+}
+
+// soundLevel is the share of full scale that a sound model whose figure, drawn at
+// gain, is points is framed for (attractor.SoundFrame): in an opening view what
+// the sound has needed, and one zoomed by hand stays as it is.
+func (r *Rack) soundLevel(points [][3]float64, gain float64) float64 {
+	if !r.opening.on() || r.value("lattice-src") != "0" && r.value("lattice-src") != "" {
+		return 1
+	}
+	peak := 0.0
+	for _, p := range points {
+		peak = max(peak, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	if r.number("camera-zoom") != 0 {
+		peak = 0
+	}
+	now := float64(r.sound.now().UnixNano()) / 1e6
+	frames := min(attractor.FramesElapsed(now-r.analyzers.frameAt), 6)
+	r.analyzers.frameAt = now
+	return float64(r.analyzers.frame.Take(float32(peak/gain), float32(frames)))
 }
 
 // takensLevel fits the Takens camera to the first full window of sound, drawn
@@ -545,6 +572,9 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	}
 	if st.scope.Frame(l, rt, sampleRate, stereoBudget, smooth, st.v[:4*nv]) {
 		st.fig = attractor.StereoFigure(st.v[:4*nv])
+	}
+	if gain := r.number("stereo-gain"); gain > 0 {
+		fit = cube(gain * r.soundLevel(st.fig.Points, gain))
 	}
 	return st.fig, grat, fit
 }

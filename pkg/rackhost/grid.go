@@ -600,11 +600,6 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 // held and not r.mu.
 func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64, opening bool, reached [][3]float64) float64 {
 	own := o.View.Scale
-	if g.n <= 1 && !inLat {
-		if scale, ok := r.soundScale(key, fig, o, turning, zoom, reach); ok {
-			return scale
-		}
-	}
 	gv := &r.grid
 	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return differs(key, p.over) })
 	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
@@ -649,7 +644,7 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 			reached = append(slices.Clone(fit), fig.Points...)
 		}
 		add(reached)
-		keep = attractor.OpeningKeep(1)
+		keep = 1 // it holds, whatever the figure does
 	default:
 		add(r.cellsPoints(key, plans, fit, fig.Points))
 	}

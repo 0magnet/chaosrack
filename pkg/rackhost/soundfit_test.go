@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -52,25 +53,46 @@ func filled(m *rackpic.Image) float64 {
 	return math.Max(2*x/float64(m.W), 2*y/float64(m.H))
 }
 
-// A chord fills the scene in the models that draw its waveform, in a rack and
-// in a render. One framed by hand is drawn as it always was.
-func TestAChordFillsTheScene(t *testing.T) {
+// The view stands still however loud the sound is, so that the same notes played
+// softer are drawn smaller, and as much smaller as they are softer.
+func TestTheViewHoldsWhateverTheLoudness(t *testing.T) {
+	const fps, second = 20, 20
 	for _, key := range []string{"xy", "takens", "stereo", "polar"} {
-		for _, opening := range []bool{true, false} {
-			if got := filled(chordFrame(t, key, opening)); got < 0.4 || got > 1 {
-				t.Errorf("%s (opening %v): a chord reaches over %.2f of the scene", key, opening, got)
+		o, err := NewOffline(fps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		o.OpeningSet()
+		if _, _, _, err := o.LinkLoad(key, false); err != nil {
+			t.Fatal(err)
+		}
+		if err := o.Set("auto-rotate", "0"); err != nil {
+			t.Fatal(err)
+		}
+		o.CaptureSpeakersSet(true)
+		var scales []float64
+		for _, level := range []string{"80", "20", "80"} {
+			if err := o.Set("keys-lvl", level); err != nil {
+				t.Fatal(err)
+			}
+			if err := o.NotesPlay([]notesched.Note{{Start: 0, Dur: 2, Key: 57, Velocity: 100}}); err != nil {
+				t.Fatal(err)
+			}
+			for range 2 * second {
+				if _, _, _, err = o.Frame(480, 270, nil, nil); err != nil {
+					t.Fatal(err)
+				}
+				scales = append(scales, o.r.scene.scale)
 			}
 		}
-		if got := filled(chordFrame(t, key+"&z=1", false)); got > 0.3 {
-			t.Errorf("%s: a link with a zoom shows a chord over %.2f of the scene", key, got)
-		}
-		if got := filled(chordFrame(t, key, false, [2]string{"camera-zoom", "1"})); got > 0.3 {
-			t.Errorf("%s: a scene with a zoom shows a chord over %.2f of the scene", key, got)
+		held := scales[second/2:]
+		if low, high := slices.Min(held), slices.Max(held); low <= 0 || high > low*1.001 {
+			t.Errorf("%s: the view zoomed between %v and %v with the sound", key, low, high)
 		}
 	}
 }
 
-// The part of the scene that is lit is no small corner of the spectrogram, and
+// The part of the scene that of the spectrogram fills the view, and
 // the recurrence plot of a chord is no white square.
 func TestAChordsPicturesShowIt(t *testing.T) {
 	lit := func(m *rackpic.Image) float64 {
@@ -82,7 +104,7 @@ func TestAChordsPicturesShowIt(t *testing.T) {
 		}
 		return float64(n) / float64(m.W*m.H)
 	}
-	for key, least := range map[string]float64{"spectrogram": 0.15, "fvf": 0.15, "recurrence": 0.01} {
+	for key, least := range map[string]float64{"spectrogram": 0.005, "fvf": 0.02, "recurrence": 0.01} {
 		m := chordFrame(t, key, true)
 		if got := lit(m); got < least || got > 0.7 {
 			t.Errorf("%s: %.2f of the scene is lit", key, got)

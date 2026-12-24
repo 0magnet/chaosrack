@@ -124,7 +124,8 @@ type stereoInst struct {
 	// is made against is a function of the gain, so a fit made at one gain is
 	// not a fit at another, and raising GAIN under a bool pushed the figure
 	// off the screen with only Zoom to bring it back.
-	fitGain float32
+	fitGain  float32
+	fitLevel float32 // and the share of full scale
 
 	readEl   js.Value // the readout in the parameter grid
 	readText string   // last text written to it (DOM write only on change)
@@ -233,15 +234,16 @@ func (s *stereoInst) generate() {
 	corr, ok := stereoCorrelation(l, r)
 	s.noteState(src.Channels() < 2, ok, corr)
 
-	if s.fitGain != s.gain && !pmod.paramIsModulated("stereo-gain") {
+	level := soundView.level("stereo", vertsPeak(vertices)/max(s.gain, 1e-3))
+	if (s.fitGain != s.gain || s.fitLevel != level) && !pmod.paramIsModulated("stereo-gain") {
 		// Fitted to the FIXED scale's worst case, not to this window — see the
 		// same block in generateTakens for why fitting the instantaneous
 		// figure is what put loud passages off the screen. Every coordinate
 		// here is bounded by gain (samples are bounded to ±1; mid and side by
 		// construction; the time ramp by its own mapping), so the Takens
 		// mode's √3 cube-corner extent is the right bound unchanged.
-		s.fitGain = s.gain
-		view.fitOverride = TakensFitExtent(s.gain)
+		s.fitGain, s.fitLevel = s.gain, level
+		view.fitOverride = TakensFitExtent(s.gain) * level
 		view.autoFitCamera()
 	}
 }

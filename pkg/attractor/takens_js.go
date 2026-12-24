@@ -97,6 +97,7 @@ type takensMode struct {
 	// camera by just as much and the figure kept its size, so the knob only
 	// changed how bright the trace was. Zoom still frames it by hand.
 	fitGain  float32
+	fitLevel float32  // and the share of full scale, in an opening view
 	measEl   js.Value // the readout beside the button
 	TauMeter          // the one-shot measurement of τ (taumeter.go)
 
@@ -119,6 +120,7 @@ func init() {
 // change has fitted the camera to one frame, so their next frame fits their
 // bound again: Takens after a turn through Stereo came back larger.
 func armAudioFits() {
+	soundView.of = ""
 	emb.fitGain = 0
 	polar.fitGain = 0
 	for _, s := range viewInsts {
@@ -229,7 +231,11 @@ func (t *takensMode) generateTakens() {
 		vertices[j+3] = float32(m) * invN
 	}
 	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
-	if t.fitGain == 0 {
+	level := t.fitLevel
+	if !opening.off {
+		level = soundView.level("takens", vertsPeak(vertices)/g)
+	}
+	if t.fitGain == 0 || level != t.fitLevel {
 		// The mode-entry auto-fit saw silence (a dot), so fit when the first
 		// full window of real audio arrives — and fit to the FIXED scale's
 		// worst case, not to this window's extent. Fitting the instantaneous
@@ -238,15 +244,13 @@ func (t *takensMode) generateTakens() {
 		// bound instead is correct for good, so this never fights a manual
 		// zoom and never moves with the signal. It is made at AudioGainFit,
 		// not at GAIN, so GAIN sizes the figure, and to AudioFitLevel of the
-		// first window's peak, so a key at -30 dBFS is not a dot.
-		peak := float32(0)
-		for m := range nv {
-			for c := range 3 {
-				peak = max(peak, abs32(vertices[m*4+c]))
-			}
+		// first window's peak, so a key at -30 dBFS is not a dot. In an opening
+		// view it stands back for a sound that stays outside it (SoundFrame).
+		if opening.off {
+			level = AudioFitLevel(vertsPeak(vertices) / g)
 		}
-		t.fitGain = AudioGainFit
-		view.fitOverride = TakensFitExtent(AudioGainFit) * AudioFitLevel(peak/g)
+		t.fitGain, t.fitLevel = AudioGainFit, level
+		view.fitOverride = TakensFitExtent(AudioGainFit) * level
 		view.autoFitCamera()
 	}
 }
