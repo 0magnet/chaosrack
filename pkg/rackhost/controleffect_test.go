@@ -166,6 +166,7 @@ const controlShare = 5
 // unfelt are the controls this test cannot see working, and why: id
 // prefixes, and the reason.
 var unfelt = []struct{ ids, why string }{
+	{"mixer-echo", "needs a capture of the speakers (apart_test.go)"},
 	{"cam-sw jam-sw mixer-mic radio-power midi-sw", "opens the camera, a microphone or the network"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},
