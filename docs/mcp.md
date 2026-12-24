@@ -101,6 +101,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `audio_capture` | as `listen`, and `stereo`, `source` | the sound itself as a 16-bit WAV in an embedded resource, kept in `--recordings` too when given |
 | `latency_probe` | `seconds`, `keep` (optional) | plays the pulse on Gen 1 and says how many ms each display (the scopes, takens, stereo, polar, xy) trails the sound heard, and the frame times; page only |
 | `smoothness_probe` | `seconds`, `detail` (optional) | records every frame for a while with what happened between frames (a model switch, a scene layer's change, a control set, a shader loaded or compiled), and says which frames stuttered and what came before them |
+| `slow_motion` | `notes` or `midi`, `controls`, `duration_ms`, `frames`, `width`, `height`, `tempo`, `detail`, and natively `link`, `model`, `set`, `routes`, `seed`, `fps`, `settle_ms` | looks at every frame of up to 6 seconds: a contact sheet PNG of the most telling ones, a critic that names a view that zoomed by itself, a jump, a blank or white picture, a flicker, missed or repeated frames and a picture late to its sound, and a row of numbers for every frame |
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
 | `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |
@@ -240,6 +241,73 @@ permalink, and `model`, `set` and `routes` (Mod matrix routes,
 (A, B, C) into one filmstrip, a row each, and stacked spectrograms, to choose
 between. Both need the native rack, `chaosrack mcp`: a page tab answers that
 they are native only.
+
+## Every frame of a short moment
+
+An agent sees still pictures. `perform_observe` gives 8 to 16 of them over its
+window, and what happens between two is not seen. `slow_motion` records every
+frame drawn over `duration_ms` (2000 unless given, up to 6000), plays notes and
+turns controls at given times as `perform_observe` does, and answers:
+
+- a contact sheet PNG of the most telling frames (`frames`, 24 unless given):
+  those a finding is about, those around the largest changes, and at least
+  half of them spread evenly. All are cropped to one box. Each is labeled with
+  its number, its time in ms and the view's scale against the first frame's,
+  so `view x2.00` is a frame that shows everything twice as large;
+- the critic, in plain words, with its `findings` as a kind, a time and a size;
+- a row of numbers for every frame: `ms`, the sound's level in dB (`level_db`),
+  the lit share (`lit`), the middle of the light (`x`, `y`), the size of the
+  lit part (`w`, `h`), the `change` against the frame before, and `camera`.
+  `detail: "summary"` gives only the rows of the frames on the sheet.
+
+`camera` is how large the rack's own view shows a figure of size 1. It is read
+from the rack and not from the picture. When `w` and `h` grow and `camera`
+stands still, the figure grew. When `camera` changes, the view moved.
+
+| finding | what it is |
+|---|---|
+| `zoom` | the view closed in or stood back by 5% or more, with no Zoom, GAIN or model knob turned |
+| `step_back` | the view stood back in one step, which an opening view may do to give a figure room. No fault by itself |
+| `jump` | the figure was elsewhere, or of another size, from one frame to the next, with no note or control to account for it |
+| `blank`, `white` | nothing was lit, or over half of the picture was burnt out, for some frames |
+| `flicker` | two pictures of different brightness took turns for 8 frames or more |
+| `missed` | the display went without a new frame, on a page |
+| `repeated` | a moving picture was drawn twice |
+| `trail` | the picture first moved 90 ms or more after the sound began |
+
+On a native rack the moment is rendered off the clock, on a fresh rack of its
+own, as the page opens the model: silent, the same each time, and with no tab
+and no speaker. The model runs `settle_ms` before it, 1000 unless given.
+`settle_ms: 0` shows how a model comes up. On a page the tab is recorded as it
+plays: set the model first. Each frame is copied on the GPU and read back once
+the moment is over, so recording costs the page little.
+
+It does not see a tear, which is made between the page and the display, nor
+what the window or the desktop does to the picture.
+
+### From a shell
+
+`chaosrack mcp --call` calls one tool without an MCP client. It prints the
+answer and writes its pictures to `--out`. A rack of its own is then silent:
+
+    chaosrack mcp --call slow_motion --out /tmp/look --args '{"model":"takens","notes":[{"note":60}]}'
+    chaosrack mcp --call compare_passages --out /tmp/look --args @variants.json
+    chaosrack mcp --page=8080 --call slow_motion --out /tmp/look --args '{"duration_ms":3000}'
+
+### Which tool for which complaint
+
+| complaint | tool |
+|---|---|
+| it zooms, jumps, flickers or goes blank | `slow_motion`, with the notes and controls that bring it about |
+| it stutters | `smoothness_probe`, which says what came before each long frame |
+| the picture is late | `latency_probe` on a page, or `slow_motion` with one note after a silence |
+| it clicks, cuts out, distorts or is out of time | `listen`, with `source` for one point inside the rack |
+| it does not look like the music | `perform_observe` |
+| it was better before | `compare_passages`, with the same seed |
+| it is wrong on the page only | `slow_motion` on the page and natively, and compare the two |
+
+For a complaint about the view, play a loud chord, a soft one and a loud one
+in one call and read `camera`: it should not follow `level_db`.
 
 ## The reaction strip
 

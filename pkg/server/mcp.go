@@ -97,7 +97,7 @@ func mcpServe(ctx context.Context, r rackmcp.Rack) error {
 // MCPCommand is chaosrack mcp: the rack as an MCP server on standard input
 // and output, for an AI agent to play.
 func MCPCommand() *cobra.Command {
-	var attach, page string
+	var attach, page, call, callArgs, callOut string
 	cmd := &cobra.Command{
 		Use:   "mcp",
 		Short: "an MCP server on standard input and output, for an AI agent to play the rack",
@@ -110,26 +110,40 @@ paired tab) is to be played. docs/mcp.md has the tools.
 
   claude mcp add chaosrack -- chaosrack mcp
   chaosrack gio start --mcp 7400 & claude mcp add chaosrack -- chaosrack mcp --attach 7400
-  chaosrack serve --audio --pair & claude mcp add chaosrack -- chaosrack mcp --page`,
+  chaosrack serve --audio --pair & claude mcp add chaosrack -- chaosrack mcp --page
+
+With --call it calls one tool, writes the answer's pictures to files and its
+text to standard output, and ends. A rack of its own is then silent:
+
+  chaosrack mcp --call slow_motion --args '{"model":"takens","notes":[{"note":60}]}' --out /tmp/look`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if page != "" {
-				return pageMCPStdio(cmd.Context(), page)
+			serve := func(ctx context.Context, t mcp.Transport) error {
+				if page != "" {
+					return pageMCPServe(ctx, page, t)
+				}
+				return mcpRackServe(ctx, attach, t, call != "")
 			}
-			return mcpStdio(cmd.Context(), attach)
+			if call != "" {
+				return rackmcp.CallOnce(cmd.Context(), serve, call, callArgs, callOut, cmd.InOrStdin(), cmd.OutOrStdout())
+			}
+			return serve(cmd.Context(), &mcp.StdioTransport{})
 		},
 	}
 	cmd.Flags().StringVar(&attach, "attach", "", "pass the tools on to a rack running with --mcp, at this port, host:port or URL, rather than run one")
 	cmd.Flags().StringVar(&page, "page", "", "play the newest page linked to the chaosrack serve at --page=PORT, host:port or URL (--page alone: 127.0.0.1:8080), rather than run a rack")
 	cmd.Flags().Lookup("page").NoOptDefVal = "127.0.0.1:8080"
+	cmd.Flags().StringVar(&call, "call", "", "call this one tool, print its answer and end, for a shell with no MCP client")
+	cmd.Flags().StringVar(&callArgs, "args", "", "the tool's input for --call: a JSON object, @FILE, or - for standard input")
+	cmd.Flags().StringVar(&callOut, "out", ".", "where --call writes the answer's pictures and sounds")
 	rackFlags(cmd.Flags())
 	return cmd
 }
 
-// pageMCPStdio plays the newest page linked to the chaosrack serve at addr,
-// over the rack link, for the agent on standard input and output. A link
+// pageMCPServe plays the newest page linked to the chaosrack serve at addr,
+// over the rack link, for the agent on t. A link
 // that drops, as when the server restarts, is made again.
-func pageMCPStdio(ctx context.Context, addr string) error {
+func pageMCPServe(ctx context.Context, addr string, t mcp.Transport) error {
 	rackmcp.Version = buildstamp.Version()
 	if _, err := strconv.Atoi(addr); err == nil {
 		addr = "127.0.0.1:" + addr
@@ -142,7 +156,7 @@ func pageMCPStdio(ctx context.Context, addr string) error {
 	if err := scenesStart(); err != nil {
 		return err
 	}
-	return rackmcp.ServerNew(rackmcp.PageRack{Link: cl}).Run(ctx, &mcp.StdioTransport{})
+	return rackmcp.ServerNew(rackmcp.PageRack{Link: cl}).Run(ctx, t)
 }
 
 // mcpSceneEvery is how often the rack mcp runs draws its scene, which keeps
@@ -150,10 +164,12 @@ func pageMCPStdio(ctx context.Context, addr string) error {
 // window to draw it.
 const mcpSceneEvery = time.Second / 15
 
-func mcpStdio(ctx context.Context, attach string) error {
+// mcpRackServe serves on t a rack of its own, or the one at attach. silent
+// keeps its sound off this machine's speakers.
+func mcpRackServe(ctx context.Context, attach string, t mcp.Transport, silent bool) error {
 	rackmcp.Version = buildstamp.Version()
 	if attach != "" {
-		return rackmcp.Proxy(ctx, rackmcp.AttachURL(attach), &mcp.StdioTransport{})
+		return rackmcp.Proxy(ctx, rackmcp.AttachURL(attach), t)
 	}
 	rackmcp.OfflineNew = offlineNew
 	if rackVideoOut == "-" {
@@ -186,7 +202,10 @@ func mcpStdio(ctx context.Context, attach string) error {
 	if err := remoteControlStart(ctx, r); err != nil {
 		return err
 	}
-	sp := hostaudio.New(r.Fill, r.SampleRate())
+	var sp hostSpeaker = speakerNone{}
+	if !silent {
+		sp = hostaudio.New(r.Fill, r.SampleRate())
+	}
 	defer sp.Close()
 	// Paced when there is no speaker to play on, so an agent can still hear
 	// the rack (perform_observe, listen) on a machine with no sound.
@@ -206,7 +225,7 @@ func mcpStdio(ctx context.Context, attach string) error {
 	if err := scenesStart(); err != nil {
 		return err
 	}
-	return rackmcp.ServerNew(r).Run(ctx, &mcp.StdioTransport{})
+	return rackmcp.ServerNew(r).Run(ctx, t)
 }
 
 // remoteControlStart puts r's takes where --recordings says and serves it
@@ -230,3 +249,16 @@ func offlineNew(fps int) (rackmcp.OfflineRack, error) {
 	}
 	return o, nil
 }
+
+// hostSpeaker is this machine's speaker, or none.
+type hostSpeaker interface {
+	rackhost.Speaker
+	Close()
+}
+
+// speakerNone is no speaker: the rack's sound is made and not heard.
+type speakerNone struct{}
+
+func (speakerNone) Play() error { return errors.New("no speaker") }
+func (speakerNone) Pause()      {}
+func (speakerNone) Close()      {}

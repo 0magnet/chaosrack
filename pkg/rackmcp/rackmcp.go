@@ -82,6 +82,7 @@ func ServerNew(r Rack) *mcp.Server {
 	observeTools(s, p)
 	latencyTools(s, p)
 	smoothnessTools(s, p)
+	slowMotionTools(s, p)
 	renderTools(s, p)
 	reactionTools(s, p)
 	sceneTools(s, p)

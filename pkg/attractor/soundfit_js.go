@@ -17,6 +17,7 @@ type soundViewing struct {
 	frame SoundFrame
 	of    string // the model frame is of
 	at    float64
+	shown float32 // the level the figure on show is drawn for
 
 	plane  js.Value // the spectrogram's quad, with its buffer
 	buffer js.Value
@@ -38,6 +39,7 @@ func (s *soundViewing) sceneSet(mode, id string) {
 // peak now. One zoomed by hand stays as it is.
 func (s *soundViewing) level(mode string, peak float32) float32 {
 	if opening.off || latticeDraws(mode) {
+		s.shown = 1
 		return 1
 	}
 	if s.of != mode {
@@ -49,7 +51,8 @@ func (s *soundViewing) level(mode string, peak float32) float32 {
 	if run.paused || view.defaultDist != view.initDist {
 		frames, peak = 0, 0
 	}
-	return s.frame.Take(peak, float32(frames))
+	s.shown = s.frame.Take(peak, float32(frames))
+	return s.shown
 }
 
 // vertsPeak is the largest coordinate of vertices, of four numbers each.

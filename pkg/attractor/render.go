@@ -587,6 +587,7 @@ func generateForMode(mode string) {
 var tmark float32
 
 func renderLoop(this js.Value, args []js.Value) any {
+	defer slowMotion.frame() // slow_motion keeps what was drawn, by whichever way out
 	if len(args) > 0 {
 		frameNowMs = args[0].Float() // rAF timestamp (ms), used by spectrogram scroll
 		// When the page last drew, for a picture to say it is stale

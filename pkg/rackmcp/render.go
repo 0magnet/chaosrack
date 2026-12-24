@@ -121,30 +121,8 @@ func Render(ctx context.Context, a PassageArgs, framesDef int) (Rendered, error)
 	if err != nil {
 		return Rendered{}, err
 	}
-	o.SeedSet(a.Seed)
-	if a.Link != "" {
-		if _, _, _, err := o.LinkLoad(a.Link, false); err != nil {
-			return Rendered{}, fmt.Errorf("link: %w", err)
-		}
-	}
-	if a.Model != "" {
-		if err := o.SelectModel(a.Model); err != nil {
-			return Rendered{}, err
-		}
-	}
-	for _, id := range sortedKeys(a.Set) {
-		v, err := valueText(a.Set[id])
-		if err != nil {
-			return Rendered{}, fmt.Errorf("set %s: %w", id, err)
-		}
-		if err := o.Set(id, v); err != nil {
-			return Rendered{}, err
-		}
-	}
-	for _, id := range sortedKeys(a.Routes) {
-		if err := o.Route(id, a.Routes[id]); err != nil {
-			return Rendered{}, err
-		}
+	if err := offlineSet(o, a); err != nil {
+		return Rendered{}, err
 	}
 	total := max(int(ps.seconds*float64(fps)+0.5), 1)
 	// The frames shown are the ones drawn nearest each of ps.frames even
@@ -318,4 +296,35 @@ func (p player) comparePassages(ctx context.Context, _ *mcp.CallToolRequest, a C
 	}
 	res, err := reportResult(out, strip, spec)
 	return res, nil, err
+}
+
+// offlineSet sets a fresh rack as a passage starts: its seed, its link, its
+// model, its controls and its routes.
+func offlineSet(o OfflineRack, a PassageArgs) error {
+	o.SeedSet(a.Seed)
+	if a.Link != "" {
+		if _, _, _, err := o.LinkLoad(a.Link, false); err != nil {
+			return fmt.Errorf("link: %w", err)
+		}
+	}
+	if a.Model != "" {
+		if err := o.SelectModel(a.Model); err != nil {
+			return err
+		}
+	}
+	for _, id := range sortedKeys(a.Set) {
+		v, err := valueText(a.Set[id])
+		if err != nil {
+			return fmt.Errorf("set %s: %w", id, err)
+		}
+		if err := o.Set(id, v); err != nil {
+			return err
+		}
+	}
+	for _, id := range sortedKeys(a.Routes) {
+		if err := o.Route(id, a.Routes[id]); err != nil {
+			return err
+		}
+	}
+	return nil
 }

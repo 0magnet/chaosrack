@@ -64,6 +64,7 @@ const (
 	observeTail         = 0.5 // seconds heard after the last note, unless a duration is given
 	observeClockStalled = 2 * time.Second
 	observePoll         = 2 * time.Millisecond
+	observePollMost     = 200 * time.Millisecond
 	spectrogramRows     = 160
 )
 
@@ -376,6 +377,9 @@ type SnapObserver interface {
 	ObserveSnapsRead() ([]*rackpic.Image, error)
 }
 
+// sec is s seconds.
+func sec(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
+
 // observation runs an observation of ps on o, turning controls with set.
 func observation(ctx context.Context, o Observer, set func(id, value string) error, ps passage) (shots []shot, applied []ControlApplied, c listen.Capture, anchor float64, err error) {
 	if err := observeTapSet(o, ps.tap); err != nil {
@@ -430,7 +434,7 @@ func observation(ctx context.Context, o Observer, set func(id, value string) err
 			select {
 			case <-ctx.Done():
 				return nil, nil, c, anchor, ctx.Err()
-			case <-time.After(observePoll):
+			case <-time.After(min(max(sec(anchor+ev.at-now)/2, observePoll), observePollMost)):
 			}
 		}
 		switch {

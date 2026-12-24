@@ -38,6 +38,8 @@ type PageLink interface {
 	ObserveTap(tap string) error
 	FrameProbeStart() error
 	FrameProbeStop() (frametrace.Timeline, error)
+	SlowMotionStart(seconds float64, w, h int) error
+	SlowMotionStop() (racklink.SlowMotion, error)
 	Reactions(since float64) (racklink.Reactions, error)
 	SceneRun(name string, wasm []byte) error
 	SceneSetRun(set racklink.SceneSet) error
@@ -180,3 +182,11 @@ func (p PageRack) FrameProbeStart() error { return p.Link.FrameProbeStart() }
 
 // FrameProbeStop ends the page's recording and answers it.
 func (p PageRack) FrameProbeStop() (frametrace.Timeline, error) { return p.Link.FrameProbeStop() }
+
+// SlowMotionStart has the page keep every frame it draws for seconds.
+func (p PageRack) SlowMotionStart(seconds float64, w, h int) error {
+	return p.Link.SlowMotionStart(seconds, w, h)
+}
+
+// SlowMotionStop ends the page's recording and answers its frames.
+func (p PageRack) SlowMotionStop() (racklink.SlowMotion, error) { return p.Link.SlowMotionStop() }
