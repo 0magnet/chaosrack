@@ -27,7 +27,10 @@ type matrix struct {
 	// preset's.
 	perBeat, beats int
 
-	armed, run    bool
+	armed, run bool
+	clock      bool // CLOCK: the beat goes on while nothing is played
+	// struck hears every drum of the lanes, wait samples into the buffer.
+	struck        func(voice, wait int)
 	bpm           float64
 	steps         int                 // where the loop ends
 	root          int                 // midi note of the bottom row
@@ -145,9 +148,11 @@ func (m *matrix) render(tm, dr []float32, n int) {
 	clear(dr[:n])
 	stepLen := m.stepSeconds() * sampleRate
 	for j := range n {
-		if m.playing() {
+		if m.ticking() {
 			if m.until <= 0 {
-				m.fire(m.step, j, stepLen)
+				if m.playing() {
+					m.fire(m.step, j, stepLen)
+				}
 				m.step = (m.step + 1) % max(1, m.steps)
 				m.columns++
 				m.until += stepLen
@@ -214,12 +219,17 @@ func (m *matrix) fire(c, j int, stepLen float64) {
 	for k := range m.perBeat {
 		d := c/rhythm.GridPerBeat*m.perBeat + k
 		for v, on := range m.drum[d] {
-			if on {
-				at := beat * float64(k) / float64(m.perBeat)
-				if m.perBeat == rhythm.GridPerBeat {
-					at += late(k)
-				}
-				m.add(drum(v, int(math.Round(at))))
+			if !on {
+				continue
+			}
+			at := beat * float64(k) / float64(m.perBeat)
+			if m.perBeat == rhythm.GridPerBeat {
+				at += late(k)
+			}
+			wait := int(math.Round(at))
+			m.add(drum(v, wait))
+			if m.struck != nil {
+				m.struck(v, j+wait)
 			}
 		}
 	}
@@ -266,7 +276,7 @@ func (m *matrix) view() matrixView {
 // module is "matrix" in the catalog.
 func isMatrixControl(id string) bool {
 	switch id {
-	case "tm-run", "rhythm-preset":
+	case "tm-run", "rhythm-preset", "tm-clock":
 		return true
 	}
 	return slices.Contains(matrixKnobs, id)
@@ -312,12 +322,15 @@ func (r *Rack) matrixSet(id string) (more [][2]string) {
 		m.dlvl = r.number(id) / 100
 	case "tm-run":
 		m.run = r.value(id) == "1"
-		m.until = 0 // start cleanly rather than racing to catch up
-		m.restarted = true
-
+		if !m.clock {
+			m.until = 0 // start cleanly rather than racing to catch up
+			m.restarted = true
+		}
 		if !m.run {
 			m.col = -1
 		}
+	case "tm-clock":
+		m.clock = r.value(id) == "1"
 	case "rhythm-preset":
 		if p, ok := rhythm.ByName(r.value(id)); ok {
 			if n := m.loadDrums(p); strconv.Itoa(n) != r.value("tm-steps") {

@@ -48,7 +48,9 @@ type drumBank struct {
 	cache map[int][]float32 // each note's hit as the knobs are set
 	hits  []drumHit
 	edits int // counts the hits, for the picture
-	flow  flowdrum.Drummer
+	// struck hears every hit, wait samples from now.
+	struck func(note, wait int)
+	flow   flowdrum.Drummer
 }
 
 func newDrumBank() drumBank {
@@ -83,6 +85,9 @@ func (d *drumBank) hit(note, vel, wait int) bool {
 	}
 	d.hits = append(d.hits, drumHit{note: note, buf: buf, gain: drumkit.VelocityGain(vel), wait: wait, cut: -1})
 	d.edits++
+	if d.struck != nil {
+		d.struck(note, wait)
+	}
 	return true
 }
 

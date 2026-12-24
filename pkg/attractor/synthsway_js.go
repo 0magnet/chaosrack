@@ -15,7 +15,9 @@ import (
 // runs under a note that they do not move.
 type synthSway struct {
 	sound *keysynth.Params // whose routes they are, the Synth bay's when nil
-	osc   js.Value
+	osc   js.Value         // the LFO at a rate of its own, heard through free
+	free  js.Value
+	now   swayOsc         // what plays in its place while it follows the clock
 	lanes [1 + 3]swayLane // the LFO's, then the voltages'
 	// shapes are the curves that move the partials one by one, for the strike
 	// position they were made for.
@@ -92,7 +94,9 @@ func (l *synthSway) lane(ctx js.Value, i int) *swayLane {
 		l.osc = ctx.Call("createOscillator")
 		l.oscUpdate()
 		l.osc.Call("start")
-		n.in = l.osc
+		l.free, n.in = ctx.Call("createGain"), ctx.Call("createGain")
+		l.osc.Call("connect", l.free)
+		l.free.Call("connect", n.in)
 	} else {
 		n.in = wandering.out(ctx, i-1)
 	}

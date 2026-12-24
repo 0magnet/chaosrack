@@ -88,6 +88,7 @@ func (r *rhythmSection) lightLamp(beat int) {
 // Nodes are made per hit and left to be collected once they have stopped, which
 // is how Web Audio is meant to be driven: a node is a note, not an instrument.
 func (r *rhythmSection) voice(v int, t float64) {
+	duck.hit(v, t)
 	ctx := r.ctx
 	g := ctx.Call("createGain")
 	gain := g.Get("gain")

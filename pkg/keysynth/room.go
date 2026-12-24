@@ -9,6 +9,8 @@ import "math"
 type Room struct {
 	Echo, Time, Feedback float64
 	Verb, Size           float64
+	// Note has the echo follow the clock (EchoNotes), in place of Time.
+	Note string
 }
 
 // Off reports whether the room adds nothing.

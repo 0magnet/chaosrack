@@ -10,7 +10,7 @@ The pentatonic rows mean any pattern is consonant.
 ### Tempo (beats per minute)
 
 <!-- key: tm-tempo-led -->
-Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too. The pads' own length follows it as well, between a fifth and half a second at DECAY 1
+Tempo — beats a minute, four columns to the beat. The drum lanes and the Keys' arpeggiator run on it too, and the LFO and the echo where their NOTE on the Looper says so. The pads' own length follows it as well, between a fifth and half a second at DECAY 1
 
 <!-- key: rst-tm-tempo -->
 Reset the tempo

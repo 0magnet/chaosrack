@@ -7,6 +7,8 @@ import "math"
 type LFO struct {
 	Rate, Depth float64
 	Shape, Dest string
+	// Note has it follow the clock (LFONotes).
+	Note string
 }
 
 // What the LFO moves.

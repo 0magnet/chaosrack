@@ -377,6 +377,7 @@ func mixBuild(ctx js.Value) {
 	mixOut.spk.Call("connect", mixOut.out)
 	mixOut.out.Call("connect", ctx.Get("destination"))
 	audiosrc.LimiterJoin(ctx, mixOut.spk, mixOut.out)
+	rest := duck.join(ctx, mixOut.spk)
 	mixOut.ret = ctx.Call("createChannelMerger", 2)
 	mixOut.mret = ctx.Call("createChannelMerger", 2)
 	mixOut.in, mixOut.sides = make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources))
@@ -411,6 +412,8 @@ func mixBuild(ctx js.Value) {
 			}
 			dst := mixOut.spk
 			switch {
+			case !mixRackRow(r) && src.key != "dr":
+				dst = rest
 			case mixModRow(r):
 				dst = mixOut.mret
 			case mixRackRow(r):
@@ -421,6 +424,7 @@ func mixBuild(ctx js.Value) {
 		}
 	}
 	mixOutSync()
+	duck.update()
 }
 
 // mixOutSync sets the graph's gains from the pins, and makes a return's tap

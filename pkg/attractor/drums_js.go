@@ -19,6 +19,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/drumkit"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/flowdrum"
+	"github.com/0magnet/chaosrack/pkg/rhythm"
 )
 
 // drumKit is the bay's sound and its pads.
@@ -175,6 +176,7 @@ func (d *drumKit) strikeInto(out js.Value, open *[]drumSounding, note, vel int, 
 		live = append(live, drumSounding{note: note, src: src, g: g, from: t, to: end})
 	}
 	*open = live
+	duck.hit(rhythm.DuckVoiceOf(note), t)
 	d.light(note, t-now, 0.12)
 	return src, t, true
 }

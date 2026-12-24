@@ -99,6 +99,7 @@ type sound struct {
 	ky   []float32 // the Keys, a buffer's worth
 	// drums is the Drums bay (drums.go), dr a buffer's worth of it, and player
 	// the MIDI file player that plays it and the Keys (player.go).
+	duck   ducking // DUCK (duck.go)
 	drums  drumBank
 	dr     []float32
 	player player
@@ -153,6 +154,7 @@ func newSound(c *chance) *sound {
 	s.wireGames()
 	s.loopWire()
 	s.loopKit()
+	s.duckWire()
 	return s
 }
 
@@ -199,6 +201,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 			// Run switched on is a hand on the Matrix, which starts it.
 			s.mat.armed = true
 		}
+	case slices.Contains(duckControls, id):
+		r.duckSet(id)
 	case isDrumControl(id):
 		r.drumSet(id)
 	case isPlayerControl(id):
@@ -309,8 +313,11 @@ func (r *Rack) soundStart() {
 	r.modelSet()
 	// The Matrix as the catalog opened it, preset and all; the steps were
 	// captured already fitted to the preset.
-	for _, id := range append(slices.Clone(matrixKnobs), "tm-run", "rhythm-preset") {
+	for _, id := range append(slices.Clone(matrixKnobs), "tm-run", "rhythm-preset", "tm-clock") {
 		r.matrixSet(id)
+	}
+	for _, id := range duckControls {
+		r.duckSet(id)
 	}
 	// The Synth bay as the catalog opened it: the preset's knobs are set
 	// already, so the preset itself is not applied again.
@@ -511,8 +518,9 @@ func (s *sound) render(left, right []float32) {
 	s.wanderRender(n)
 	s.loopDue(n)
 	s.due(n)
+	s.clockShare()
 	s.keys.arpClock(&s.mat)
-	matOn := s.mat.playing() || s.mat.sounding()
+	matOn := s.mat.ticking() || s.mat.sounding()
 	if matOn {
 		s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
 		s.mat.synth.p.Stereo = keysynth.Stereo{} // the Keys alone
@@ -616,7 +624,8 @@ func (s *sound) render(left, right []float32) {
 			rt += xr * s.spkNow[1][i]
 		}
 		ll, lr := s.loopNext(j, k, ky, &v, &layers)
-		left[j], right[j] = float32(l+ll), float32(rt+lr)
+		l, rt = s.ducked(l+ll, rt+lr, v[srcDR])
+		left[j], right[j] = float32(l), float32(rt)
 
 		loopback := s.capt.loopback
 		if passes {

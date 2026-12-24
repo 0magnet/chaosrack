@@ -38,6 +38,7 @@ import (
 type tonematrix struct {
 	on     bool
 	run    bool
+	clock  bool     // CLOCK: the beat goes on while nothing plays (clock_js.go)
 	ctx    js.Value // shared ctx while the lease is held
 	master js.Value // master gain (the level), into the Mixer's MATRIX
 	pat    [tmMaxSteps][tmRows]bool
@@ -455,7 +456,7 @@ func (to *tonematrix) bpm() float64 {
 // beat is the audio time a beat of the loop falls on, near now, and whether
 // the loop runs.
 func (to *tonematrix) beat(now float64) (at float64, running bool) {
-	if !to.on || !to.run || !to.ctx.Truthy() || to.next < now-0.5 {
+	if !to.on || !to.ticking() || to.next < now-0.5 {
 		return 0, false
 	}
 	return to.next - float64(to.step%tmPerBeat)*to.stepDur(), true
@@ -559,10 +560,10 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 // scheduled column's time arrives. A long gap (hidden tab froze rAF) is
 // skipped instead of racing to catch up.
 func (to *tonematrix) tick() {
-	if !to.on || !to.run || !to.ctx.Truthy() {
+	if !to.on || !to.ticking() {
 		return
 	}
-	now := to.ctx.Get("currentTime").Float()
+	now := to.clockCtx().Get("currentTime").Float()
 	switch {
 	case to.next == 0:
 		to.next = now + 0.05
@@ -573,8 +574,10 @@ func (to *tonematrix) tick() {
 	}
 	steps := tmStepCount()
 	for to.next < now+tmLookah {
-		to.scheduleCol(to.step, to.next)
-		to.due = append(to.due, tmDueCol{to.step, to.next + to.swingDelay(to.step)})
+		if to.playing() {
+			to.scheduleCol(to.step, to.next)
+			to.due = append(to.due, tmDueCol{to.step, to.next + to.swingDelay(to.step)})
+		}
 		to.step = (to.step + 1) % steps
 		to.columns++
 		to.next += to.stepDur()
@@ -673,7 +676,9 @@ func (to *tonematrix) wireTonematrixModule() {
 	if run := dom.Doc.Call("getElementById", "tm-run"); run.Truthy() {
 		dom.On(run, "change", func(this js.Value, a []js.Value) any {
 			to.run = run.Get("checked").Bool()
-			to.next = 0 // restart cleanly rather than racing to catch up
+			if !to.clock {
+				to.next = 0 // restart cleanly rather than racing to catch up
+			}
 			to.due, to.ddue = to.due[:0], to.ddue[:0]
 			if to.run {
 				to.ensureGraph()

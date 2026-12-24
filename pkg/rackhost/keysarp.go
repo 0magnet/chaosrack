@@ -22,7 +22,7 @@ type keyArp struct {
 // arpClock gives the arpeggiator the Matrix's clock, before either renders.
 func (k *keyBank) arpClock(m *matrix) {
 	a := &k.arp
-	a.bpm, a.swing, a.running = m.bpm, m.swing, m.playing()
+	a.bpm, a.swing, a.running = m.bpm, m.swing, m.ticking()
 	stepLen := m.stepSeconds() * sampleRate
 	a.beat = float64(k.clock) + m.until - float64(m.step%rhythm.GridPerBeat)*stepLen
 }

@@ -190,10 +190,10 @@ func (s *sound) drumStruck(note, vel, wait int, hand bool) bool {
 // beatNow is where the Matrix's clock is, at time now, and whether anything
 // is lit for it to play.
 func (m *matrix) beatNow(now float64) (looper.Beat, bool) {
-	if !m.playing() {
+	if !m.ticking() {
 		return looper.Beat{}, false
 	}
-	if pads, drums := m.lit(); !pads && !drums {
+	if pads, drums := m.lit(); !m.clock && !pads && !drums {
 		return looper.Beat{}, false
 	}
 	step := m.stepSeconds()

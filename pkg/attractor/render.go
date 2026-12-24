@@ -639,6 +639,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	tm.tick()    // Tonematrix sequencer clock (no-op unless the module runs)
 	loops.show() // the Looper's picture
 	loopEars.rest()
+	clockFollow()
 	keys.arpTick() // the arpeggiator, on the Tonematrix's clock
 	keysLines.tick()
 	drums.flowTick()

@@ -466,6 +466,8 @@ type keyBank struct {
 	// clock is how many samples the bank has rendered.
 	clock int
 	arp   keyArp
+	// beat is the Matrix's clock as the buffer being made begins.
+	beat keysynth.Clock
 	// room is the echo and the reverb after the notes.
 	room *keysynth.RoomSound
 	// lfoPh is where the LFO is in its wave, and lfoXs its values through the
@@ -585,7 +587,7 @@ func newKeyBank() keyBank {
 // sounding reports whether any note, its room or its chorus still sounds, or
 // a key is held for the arpeggiator.
 func (k *keyBank) sounding() bool {
-	return len(k.voices) > 0 || len(k.arp.held) > 0 || k.room.Ringing(k.p.Room) || k.stereo.ringing(k.p.Room)
+	return len(k.voices) > 0 || len(k.arp.held) > 0 || k.room.Ringing(k.p.Room.On(k.beat)) || k.stereo.ringing(k.p.Room)
 }
 
 // add sounds v, in the place of the oldest note let go if there are too
@@ -748,16 +750,25 @@ func (k *keyBank) render(out []float32, n int) {
 	}
 	clear(k.voices[len(live):])
 	k.voices = live
-	k.room.Add(k.p.Room, out[:n])
+	k.room.Add(k.p.Room.On(k.beat), out[:n])
 	k.stereo.run(&k.p, out[:n], fanned || sided)
 	k.clock += n
 }
 
-// lfoRun moves the LFO on through the n samples about to be made.
+// lfoRun moves the LFO on through the n samples about to be made, with the
+// Matrix's clock if NOTE says so.
 func (k *keyBank) lfoRun(n int) {
 	k.lfoXs = k.lfoXs[:0]
 	for j := 0; j < n; j += cutEvery {
 		k.lfoXs = append(k.lfoXs, k.p.LFO.Wave(k.lfoPh))
+		secs := float64(min(cutEvery, n-j)) / sampleRate
+		if k.p.LFO.Follows() {
+			c := k.beat
+			c.Beats += float64(j) / sampleRate * c.BPM / 60
+			hz := k.p.LFO.Hertz(c)
+			k.lfoPh = frac(k.lfoPh + hz*secs + keysynth.CatchUp(k.p.LFO.Late(c, k.lfoPh), hz, secs))
+			continue
+		}
 		k.lfoPh = frac(k.lfoPh + k.p.LFO.Rate*float64(min(cutEvery, n-j))/sampleRate)
 	}
 }
@@ -791,6 +802,10 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		r.sound.mat.synth.retune()
 	case "syn-lfow":
 		k.p.LFO.Shape = r.value(id)
+	case "syn-lfon":
+		k.p.LFO.Note = keysynth.ClockNoteOf(r.value(id))
+	case "syn-enot":
+		k.p.Room.Note = keysynth.ClockNoteOf(r.value(id))
 	case "syn-lfot":
 		k.p.LFO.Dest = r.value(id)
 	case synthPresetSelector:

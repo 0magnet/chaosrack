@@ -354,6 +354,9 @@ func (k synthKnob) build() (sl, led js.Value) {
 // adopt wires the knob's control, reset by the button reset.
 func (k synthKnob) adopt(reset string) {
 	apply := func(v float64) { keys.updateRouting() } // LVL
+	if k.then != nil {
+		apply = k.then
+	}
 	if p := synth.Field(k.id); p != nil {
 		*p = k.def
 		apply = func(v float64) {

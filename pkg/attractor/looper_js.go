@@ -468,6 +468,7 @@ func (l *loopRack) buildModule(parent, before js.Value) {
 	for i := range l.layers {
 		l.buildLayerCell(own, i)
 	}
+	synthCellsBuild(own, clockCells())
 	l.show()
 
 	keyCapture(func(e js.Value) {
@@ -614,7 +615,7 @@ func loopKey(e js.Value) (string, bool) {
 // beatNow is where the Matrix's clock is, and whether anything is lit for it
 // to play.
 func (to *tonematrix) beatNow(now float64) (looper.Beat, bool) {
-	if _, running := to.beat(now); !running || !to.lit() {
+	if _, running := to.beat(now); !running || !to.clock && !to.lit() {
 		return looper.Beat{}, false
 	}
 	step := to.stepDur()

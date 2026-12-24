@@ -51,6 +51,7 @@ func (r *synthRoom) update() {
 	if r.sound != nil {
 		p = r.sound.Room
 	}
+	p = p.On(keysynth.Clock{BPM: tm.bpm()})
 	if p.Echo > 0 && !r.echoIn.Truthy() {
 		r.echoMake(ctx, p.Time)
 	}

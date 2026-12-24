@@ -56,7 +56,7 @@ Arpeggiator octaves — over how many octaves the held keys are repeated. Silent
 
 <!-- key: syn-lfor -->
 LFO rate — how many times a second the sound wavers: 5 is a singer's vibrato, under 1 a slow drift. It needs DPTH above 0.
-Does nothing while DPTH is 0.
+Does nothing while DPTH is 0, or while the LFO NOTE on the Looper has it follow the TEMPO.
 
 ### LFO depth
 
@@ -94,7 +94,7 @@ LFO destination — what wavers: the pitch, the loudness, the brightness, or a k
 ### Echo time
 
 <!-- key: syn-etim -->
-Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0.
+Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0. The ECHO note on the Looper can have it follow the TEMPO instead.
 
 ### Echo feedback
 

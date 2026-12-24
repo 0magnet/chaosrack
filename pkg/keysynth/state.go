@@ -77,6 +77,8 @@ var stateWords = []struct{ id, takes string }{
 	{"syn-rstk", " " + RestrikePiano + " " + RestrikeStack + " " + RestrikeRandom + " " + RestrikeCut + " "},
 	{"syn-lfow", " sine triangle square sawtooth "},
 	{"syn-lfot", swayTakes},
+	{"syn-lfon", " " + strings.Join(LFONotes, " ") + " "},
+	{"syn-enot", " " + strings.Join(EchoNotes, " ") + " "},
 	{"syn-wxt", swayTakes},
 	{"syn-wyt", swayTakes},
 	{"syn-wzt", swayTakes},
@@ -98,6 +100,10 @@ func (p *Params) word(id string) *string {
 		return &p.LFO.Shape
 	case "syn-lfot":
 		return &p.LFO.Dest
+	case "syn-lfon":
+		return &p.LFO.Note
+	case "syn-enot":
+		return &p.Room.Note
 	case "syn-wxt":
 		return &p.Sway[0].Dest
 	case "syn-wyt":
