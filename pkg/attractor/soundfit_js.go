@@ -59,7 +59,15 @@ func (s *soundViewing) level(mode string, peak float32) float32 {
 func vertsPeak(vertices []float32) float32 {
 	peak := float32(0)
 	for i := 0; i+3 < len(vertices); i += 4 {
-		peak = max(peak, abs32(vertices[i]), abs32(vertices[i+1]), abs32(vertices[i+2]))
+		// Not max, which is a call for each number on wasm.
+		for _, v := range vertices[i : i+3] {
+			if v < 0 {
+				v = -v
+			}
+			if v > peak {
+				peak = v
+			}
+		}
 	}
 	return peak
 }

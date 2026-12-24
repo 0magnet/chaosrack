@@ -195,39 +195,27 @@ func (t *takensMode) generateTakens() {
 	points := t.points[:n]
 	turned, mix := t.proj.Turned(), t.proj.Matrix()
 	var delays [takens.DimMax]float32
-	for k := range points {
-		newest := base + reach + k*stride
-		if turned {
+	if turned {
+		for k := range points {
+			newest := base + reach + k*stride
 			for lag := range t.proj.Dim {
 				delays[lag] = t.ring[(newest-lag*tau)%rn]
 			}
 			points[k] = t.proj.Point(&mix, &delays)
-			continue
 		}
+	} else {
 		for c, lag := range t.proj.Drawn {
-			points[k][c] = t.ring[(newest-lag*tau)%rn]
+			from := (base + reach - lag*tau) % rn
+			for k := range points {
+				points[k][c] = t.ring[from]
+				if from += stride; from >= rn {
+					from -= rn
+				}
+			}
 		}
 	}
-	// at is source point k, clamped to the window so the spline's outer
-	// control points at either end are defined.
-	at := func(k int) *[3]float32 { return &points[min(max(k, 0), n-1)] }
-	invN := float32(1) / float32(nv-1)
 	vertices := sim.vertBuf[:nv*4]
-	sm := takensSmooth()
-	for m := range nv {
-		i := m / sm
-		f := float32(m%sm) / float32(sm)
-		j := m * 4
-		q0, q1, q2, q3 := at(i-1), at(i), at(i+1), at(i+2)
-		for c := range 3 {
-			p0, p1, p2, p3 := q0[c], q1[c], q2[c], q3[c]
-			// Catmull-Rom through p1..p2.
-			vertices[j+c] = 0.5 * (2*p1 + (-p0+p2)*f +
-				(2*p0-5*p1+4*p2-p3)*f*f +
-				(-p0+3*p1-3*p2+p3)*f*f*f) * g
-		}
-		vertices[j+3] = float32(m) * invN
-	}
+	takens.Spline(vertices, points, takensSmooth(), g)
 	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
 	level := t.fitLevel
 	if !opening.off {
