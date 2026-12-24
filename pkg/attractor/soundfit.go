@@ -59,7 +59,7 @@ type SoundFrame struct {
 const (
 	soundFrameStart = 1.0 / 16
 	soundFrameEdge  = 1.3 // a figure a little larger than its frame is still seen
-	soundFrameWait  = 60
+	soundFrameWait  = 150 // longer than a held key takes to fade into the frame
 	soundFrameRoom  = 1.2
 )
 

@@ -275,7 +275,7 @@ func TestTakensMakesRoomAfterTheQuiet(t *testing.T) {
 	set(t, r, "gen-x-wave", "0")
 	var fig attractor.Figure
 	var fit [][3]float64
-	for range 40 {
+	for range 80 {
 		looks(t, r, c, 0.05)
 		fig, _, fit = r.audioFigure("takens")
 	}

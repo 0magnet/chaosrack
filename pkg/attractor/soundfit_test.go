@@ -25,14 +25,15 @@ func TestSoundLevelStated(t *testing.T) {
 // any sound within it. One that stays outside is given room once.
 func TestSoundFrameHolds(t *testing.T) {
 	var f SoundFrame
-	for range 5 { // five notes
-		for i := range 90 {
-			if got := f.Take(float32(0.03+0.4*math.Pow(0.9, float64(i))), 1); got != soundFrameStart {
+	for _, fade := range []float64{0.9, 0.9, 0.9, 0.985} { // three taps and a held key
+		for i := range 200 {
+			if got := f.Take(float32(0.03+0.4*math.Pow(fade, float64(i))), 1); got != soundFrameStart {
 				t.Fatalf("a note moved the frame to %v", got)
 			}
 		}
 	}
-	moves, last := 0, f.level
+	f = SoundFrame{}
+	moves, last := 0, f.Take(0, 1)
 	for i := range 6000 {
 		peak := float32(0.4)
 		if i%30 > 20 {

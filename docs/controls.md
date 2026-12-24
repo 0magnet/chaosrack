@@ -62,7 +62,7 @@ recordings.
 
 No view zooms by itself. XY, Takens, Stereo and Polar are framed for a
 note on the Keys, and a louder sound is drawn larger: the stroke of a note may
-leave the view for a moment. Only for a sound that stays outside for a second
+leave the view for a moment. Only for a sound that stays outside for a few seconds
 does the view stand back, once. GAIN sizes the
 figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
 run, a figure's to its size, again when a knob of the model is turned, and
