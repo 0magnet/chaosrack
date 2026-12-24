@@ -9,6 +9,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -61,18 +62,38 @@ func (r *Rack) look() sceneLook {
 	}
 }
 
-// pageWidth is about how wide the page draws its model, in its pixels: what
-// a Line width is measured against.
-const pageWidth = 1000.0
+// The widths of a frame, in pixels, between which Line is in pixels as it is
+// on the page, whose line is one screen pixel at Line 1 whatever its window.
+const (
+	pageWidth = 1000.0
+	pageWide  = 1920.0
+)
 
-// lineWidth is Display's Line in pixels of a frame w wide: the same share of
-// the frame the page's line takes of its own, but never less than 0.3 of a
-// pixel a step. A terminal's frame is a few hundred half cells across, and
-// each is many of the page's pixels, so a share alone would leave Line 10 a
-// single cell wide and the knob doing nothing; at 0.3 it is three.
+// lineWidth is Display's Line in pixels of a frame w wide: the page's own from
+// a small window to a full HD screen, and its share of the frame outside that.
+// It is never less than 0.3 of a pixel a step: a terminal's frame is a few
+// hundred half cells across, and a share alone would leave Line 10 a single
+// cell wide and the knob doing nothing.
 func lineWidth(line float64, w int) int {
-	scale := max(float64(w)/pageWidth, 0.3)
+	scale := 1.0
+	switch f := float64(w); {
+	case f < pageWidth:
+		scale = max(f/pageWidth, 0.3)
+	case f > pageWide:
+		scale = f / pageWide
+	}
 	return max(1, int(math.Round(line*scale)))
+}
+
+// dotted is an audio model's path drawn as DOTS has it, every vertex a point
+// of the page's size, and any other figure, a game's too, as it was.
+func (l sceneLook) dotted(f attractor.Figure, o attractor.DrawOptions, audio, game bool) (attractor.Figure, attractor.DrawOptions) {
+	if !l.dots || !audio || game || f.Kind != attractor.FigurePath {
+		return f, o
+	}
+	f.Kind = attractor.FigurePoints
+	o.View.LineWidth = int(linedraw.PointSize(o.View.LineWidth))
+	return f, o
 }
 
 // flowValues is each flow constant's value as the rack holds it, keyed by the

@@ -1369,6 +1369,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.Fit, reached = r.runningFit(key, densConsts, o.Fit, fig.Points, run, inOpening)
 		}
 	}
+	fig, o = look.dotted(fig, o, audio, game)
 	stagesPose(plans, drawn, zoom)
 	r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 	if inLat {
