@@ -235,6 +235,9 @@ func (s *stereoInst) generate() {
 	s.noteState(src.Channels() < 2, ok, corr)
 
 	level := soundView.level("stereo", vertsPeak(vertices)/max(s.gain, 1e-3))
+	if s.gratMode() != gratOff {
+		level = 1 // the graticule is at full scale
+	}
 	if (s.fitGain != s.gain || s.fitLevel != level) && !pmod.paramIsModulated("stereo-gain") {
 		// Fitted to the FIXED scale's worst case, not to this window — see the
 		// same block in generateTakens for why fitting the instantaneous

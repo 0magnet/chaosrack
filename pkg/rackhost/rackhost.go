@@ -1052,7 +1052,7 @@ type scene struct {
 	grown grownFit
 	// snugOf is the model and its constants the scene's view is fitted to.
 	snugOf string
-	// scale is the View.Scale of the last frame.
+	// scale is how large the last frame drew one unit of the model.
 	scale float64
 	// opened is a flow's in its opening view.
 	opened openedFlow
@@ -1371,7 +1371,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 	r.fitAnew(key, densConsts)
 	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
-	s.scale = o.View.Scale
+	s.scale = o.View.Scale / max(reachOf(framed), 1e-9)
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)

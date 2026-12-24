@@ -2,7 +2,6 @@ package rackhost
 
 import (
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -54,7 +53,7 @@ func filled(m *rackpic.Image) float64 {
 }
 
 // The view stands still however loud the sound is, so that the same notes played
-// softer are drawn smaller, and as much smaller as they are softer.
+// softer are drawn smaller. It may stand back once, for a loud note held on.
 func TestTheViewHoldsWhateverTheLoudness(t *testing.T) {
 	const fps, second = 20, 20
 	for _, key := range []string{"xy", "takens", "stereo", "polar"} {
@@ -85,15 +84,23 @@ func TestTheViewHoldsWhateverTheLoudness(t *testing.T) {
 				scales = append(scales, o.r.scene.scale)
 			}
 		}
-		held := scales[second/2:]
-		if low, high := slices.Min(held), slices.Max(held); low <= 0 || high > low*1.001 {
-			t.Errorf("%s: the view zoomed between %v and %v with the sound", key, low, high)
+		held, moved := scales[second/2:], 0
+		for i, s := range held[1:] {
+			if s > held[i]*1.001 {
+				t.Fatalf("%s: the view closed in from %v to %v with the sound", key, held[i], s)
+			}
+			if s < held[i]*0.999 {
+				moved++
+			}
+		}
+		if held[0] <= 0 || moved > 1 {
+			t.Errorf("%s: the view stood back %d times", key, moved)
 		}
 	}
 }
 
-// The part of the scene that of the spectrogram fills the view, and
-// the recurrence plot of a chord is no white square.
+// The part of the spectrogram that is drawn fills the view, and the recurrence
+// plot of a chord is no white square.
 func TestAChordsPicturesShowIt(t *testing.T) {
 	lit := func(m *rackpic.Image) float64 {
 		n := 0
@@ -115,5 +122,20 @@ func TestAChordsPicturesShowIt(t *testing.T) {
 	}
 	if got := lit(chordFrame(t, "recurrence&p.rec-eps=0.2", false)); got < 0.2 {
 		t.Errorf("a link's own threshold is of full scale: %.2f of the scene is lit", got)
+	}
+}
+
+// Every sound model that is drawn at the sound's size is framed for a note on
+// the Keys in its opening view, and at full scale in a link's own.
+func TestTheSoundModelsAreFramedForANote(t *testing.T) {
+	for _, key := range []string{"xy", "takens", "stereo", "polar"} {
+		r, _ := idleRack(t, key)
+		if got := r.soundLevel(nil, 1); got != 1.0/16 {
+			t.Errorf("%s opens framed for %v of full scale, want 1/16", key, got)
+		}
+		r.opening.off = true
+		if got := r.soundLevel(nil, 1); got != 1 {
+			t.Errorf("%s in a link's own view is framed for %v, want full scale", key, got)
+		}
 	}
 }

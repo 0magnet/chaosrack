@@ -109,6 +109,7 @@ func TestAnAudioModelListensOnlyWhileChosen(t *testing.T) {
 // apart make a Lissajous figure inside the scope's screen.
 func TestTheXYDrawsTheRacksSignal(t *testing.T) {
 	r, c := idleRack(t, "xy")
+	r.opening.off = true // full scale
 	set(t, r, "gen-x-wave", "0", "gen-y-wave", "0", "mix-rl-cl", "0", "mix-rr-cr", "0", "mix-rl-g1", "1", "mix-rr-g2", "1",
 		"gen-x-lvl", "60", "gen-y-lvl", "60")
 	looks(t, r, c, 0.3)

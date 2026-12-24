@@ -491,7 +491,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 // gain, is points is framed for (attractor.SoundFrame): in an opening view what
 // the sound has needed, and one zoomed by hand stays as it is.
 func (r *Rack) soundLevel(points [][3]float64, gain float64) float64 {
-	if !r.opening.on() || r.value("lattice-src") != "0" && r.value("lattice-src") != "" {
+	if !r.opening.on() || r.value(r.selector) == "lattice" {
 		return 1
 	}
 	peak := 0.0
@@ -574,7 +574,11 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 		st.fig = attractor.StereoFigure(st.v[:4*nv])
 	}
 	if gain := r.number("stereo-gain"); gain > 0 {
-		fit = cube(gain * r.soundLevel(st.fig.Points, gain))
+		level := r.soundLevel(st.fig.Points, gain)
+		if len(grat.Edges) > 0 {
+			level = 1 // the graticule is at full scale
+		}
+		fit = cube(gain * level)
 	}
 	return st.fig, grat, fit
 }

@@ -104,7 +104,7 @@ func litReach(px []byte, w, h int) (x, y float64) {
 	return x, y
 }
 
-// Framed by hand, with nothing fitted to how loud the sound is, the XY deflects
+// In a link's own view, with nothing fitted to how loud the sound is, the XY deflects
 // a full-scale sample XYScale of half the scene's shorter side, and the polar
 // embedding fills the page's camera fit. Natively both once came out about 2.5 times smaller than on the page.
 func TestTheAudioModelsFillTheSceneAsThePageDoes(t *testing.T) {
@@ -119,7 +119,7 @@ func TestTheAudioModelsFillTheSceneAsThePageDoes(t *testing.T) {
 		r, cl := toneRack(t, c.model)
 		set(t, r, "auto-rotate", "0", "gen-y-wave", "0", "mix-rr-g1", "0", "mix-rr-g2", "1", "gen-y-lvl", "60")
 		r.scene.angle, r.poseTo = [3]float64{}, nil
-		r.opening.stated = true
+		r.opening.off = true
 		looks(t, r, cl, 0.3)
 		fig, _, _ := r.audioFigure(c.model)
 		s := spans(fig.Points)
