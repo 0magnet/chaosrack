@@ -870,6 +870,36 @@ aim — the way the ball goes first, in degrees: 0 is to the right and 90 up.
 <!-- key: p.billiard-bounces -->
 bounce — how many times the ball meets the wall before the picture ends.
 
+### Billiard Room room
+
+<!-- key: p.billiard3-room -->
+room — an ellipsoid, a box, a tetrahedron (four triangles) or a capsule (a pipe with round ends).
+
+### Billiard Room shape
+
+<!-- key: p.billiard3-bend -->
+shape — bends the room. The ellipsoid is a ball at 0, a flat cake at 0.50 and a long egg at 1. The box and the tetrahedron are flat below 0.50, with all edges alike there, and tall above. The capsule is a ball at 0 and gets thinner.
+
+### Billiard Room start
+
+<!-- key: p.billiard3-start -->
+start — where in the room the ball begins, on a line from one wall to another. At 0.50, with TURN and TILT at 0, the box and the tetrahedron have a path that comes home.
+
+### Billiard Room turn
+
+<!-- key: p.billiard3-turn -->
+turn — the way the ball goes first, turned about the upright, in degrees from the room's own way. That is along the ellipsoid and the capsule, and on the closed path in the other two.
+
+### Billiard Room tilt
+
+<!-- key: p.billiard3-tilt -->
+tilt — the way the ball goes first, up or down, in degrees from the room's own way.
+
+### Billiard Room bounces
+
+<!-- key: p.billiard3-bounces -->
+bounce — how many times the ball meets a wall before the picture ends. It ends sooner where the ball comes home, which HOME shows.
+
 ### Flat Chords count
 
 <!-- key: p.flatchord-count -->

@@ -92,7 +92,7 @@ func FigureReadouts(key string) []string {
 		return []string{"zero", "gap"}
 	case "elliptic":
 		return []string{"pts", "turn"}
-	case "billiard":
+	case "billiard", "billiard3":
 		return []string{"home"}
 	case "flatchord":
 		return []string{"peak", "side"}
@@ -144,10 +144,9 @@ func FigureReadoutTexts(f SoundFigure) []string {
 		cells, long := f.Counts()
 		return []string{strconv.Itoa(cells), strconv.FormatFloat(long, 'f', 1, 64)}
 	case billiardBall:
-		if n := f.Home(); n > 0 {
-			return []string{strconv.Itoa(n)}
-		}
-		return []string{FigureReadoutBlank}
+		return billiardReadouts(f.Home())
+	case billiardRoom:
+		return billiardReadouts(f.Home())
 	}
 	return nil
 }
@@ -175,4 +174,12 @@ func flatChordReadouts(c flatChord) []string {
 		out[1] = strconv.FormatFloat(beside, 'f', 2, 64)
 	}
 	return out
+}
+
+// billiardReadouts is HOME: after how many bounces the ball is back, if it is.
+func billiardReadouts(home int) []string {
+	if home > 0 {
+		return []string{strconv.Itoa(home)}
+	}
+	return []string{FigureReadoutBlank}
 }

@@ -81,7 +81,7 @@ Solids — what is drawn on a surface: the STL viewer's file from disk, a termin
 Audio — displays of the live signal: the spectrogram, the FVF wobbulator, the recurrence plot, the RTA, the transfer function and the waterfall
 
 <!-- key: cat.Math -->
-Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop, the Hopf Rings, the Hilbert Curve and the Coupled Pair. Notes light all but the last
+Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Billiard Room, the Flat Chords, the Double Cover, the Mandelbrot Loop, the Hopf Rings, the Hilbert Curve and the Coupled Pair. Notes light all but the last
 
 <!-- key: cat.Video -->
 Video — what the camera shows (CAM, on the Console): Rutt-Etra, the picture scanned into lines that stand out as far as it is bright

@@ -59,6 +59,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"elliptic", 438, 1577.61},
 		{"foldless", 1919, 6975.10},
 		{"billiard", 442, 1825.16},
+		{"billiard3", 915, 3933.14},
 		{"flatchord", 3278, 7162.47},
 		{"dcover", 496, 1854.33},
 		{"mandelbrot", 7836, 21455.22},
@@ -85,7 +86,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 // The curve and the zeta path have a waveform, which Model Out plays at SPD's
 // rate and the Keys take as an outline, and a singular curve has none.
 func TestMathCycles(t *testing.T) {
-	for _, key := range []string{"zeta", "elliptic", "billiard", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert"} {
+	for _, key := range []string{"zeta", "elliptic", "billiard", "billiard3", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert"} {
 		defaults := map[string]float64{}
 		for _, k := range ModelOf(key).Knobs {
 			defaults[k.ID] = float64(k.Def)

@@ -122,6 +122,10 @@ var paramValues = map[string]*float32{
 	"billiard-bounces": surfaceKnob("billiard", "billiard-bounces"), "billiard-start": surfaceKnob("billiard", "billiard-start"),
 	"billiard-table": surfaceKnob("billiard", "billiard-table"),
 
+	"billiard3-bend": surfaceKnob("billiard3", "billiard3-bend"), "billiard3-bounces": surfaceKnob("billiard3", "billiard3-bounces"),
+	"billiard3-room": surfaceKnob("billiard3", "billiard3-room"), "billiard3-start": surfaceKnob("billiard3", "billiard3-start"),
+	"billiard3-tilt": surfaceKnob("billiard3", "billiard3-tilt"), "billiard3-turn": surfaceKnob("billiard3", "billiard3-turn"),
+
 	"flatchord-beside": surfaceKnob("flatchord", "flatchord-beside"), "flatchord-count": surfaceKnob("flatchord", "flatchord-count"),
 	"flatchord-dim": surfaceKnob("flatchord", "flatchord-dim"), "flatchord-hear": surfaceKnob("flatchord", "flatchord-hear"),
 	"flatchord-pick": surfaceKnob("flatchord", "flatchord-pick"),

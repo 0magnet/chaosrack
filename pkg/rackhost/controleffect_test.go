@@ -360,7 +360,7 @@ var trialRules = []trialRule{
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
-	{"chair- zeta- elliptic- foldless- billiard- flatchord- dcover- mandelbrot- hopf- hilbert-", trial{mute: true, size: 40}},
+	{"chair- zeta- elliptic- foldless- billiard- billiard3- flatchord- dcover- mandelbrot- hopf- hilbert-", trial{mute: true, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
