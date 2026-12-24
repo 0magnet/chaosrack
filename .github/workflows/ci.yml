@@ -239,6 +239,9 @@ jobs:
       # Fingers on a phone's screen, and the mouse in the native window
       # (pkg/uitool/drags.go).
       - run: '"$RUNNER_TEMP/chaosrack-gio" uitool drags --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome --drags-out parity-out'
+      # The panel a scene brings up, held against one rebuilt at once
+      # (pkg/uitool/panelrise.go).
+      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool panelrise --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

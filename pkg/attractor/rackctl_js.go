@@ -37,6 +37,7 @@ func exposeRackControl() {
 	// list() → every control, as JSON. Plain data, so the caller does not
 	// need a Go type to read it.
 	o.Set("list", dom.FuncOf(func(js.Value, []js.Value) any {
+		scenePanel.settle()
 		b, err := json.Marshal(rackControls())
 		if err != nil {
 			return "[]"
@@ -48,6 +49,7 @@ func exposeRackControl() {
 	// has no such control. The element is the source of truth: a descriptor
 	// says what a control CAN be, the input says what it is.
 	o.Set("get", dom.FuncOf(func(_ js.Value, a []js.Value) any {
+		scenePanel.settle()
 		if len(a) == 0 {
 			return nil
 		}

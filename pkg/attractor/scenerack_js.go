@@ -18,13 +18,15 @@ import (
 
 // scenePanelRise is the panel under such a scene.
 type scenePanelRise struct {
-	held   bool    // the panel is the scene's to raise
-	module string  // the module at the panel's top
-	up     float64 // how far it is up
-	opened bool    // module is at the top
-	shade  js.Value
-	prompt js.Value
-	wake   js.Func
+	held     bool    // the panel is the scene's to raise
+	module   string  // the module at the panel's top
+	up       float64 // how far it is up
+	opened   bool    // module is at the top
+	owes     bool    // a model has come since the panel was last rebuilt
+	settling bool    // the rebuild put off is being done
+	shade    js.Value
+	prompt   js.Value
+	wake     js.Func
 }
 
 var scenePanel scenePanelRise
@@ -58,10 +60,36 @@ func (p *scenePanelRise) hold() {
 // measured or labeled for it.
 func (p *scenePanelRise) unseen() bool { return p.held && p.up == 0 }
 
+// rebuildPutOff puts off rebuilding the panel for mode while nobody can see it,
+// which would hold up the picture at each of the scene's cuts. Custom's editor
+// takes part in its model, so it is never put off.
+func (p *scenePanelRise) rebuildPutOff(mode string) bool {
+	if !p.unseen() || !p.opened || p.settling || mode == "custom" {
+		p.owes = false
+		return false
+	}
+	p.owes = true
+	return true
+}
+
+// settle does the rebuild that was put off, before the panel is seen or its
+// controls are read, and is whether there was one.
+func (p *scenePanelRise) settle() bool {
+	if !p.owes {
+		return false
+	}
+	p.settling = true
+	buildParamPanel(run.selectedMode)
+	p.settling = false
+	return true
+}
+
 // seen does what was put off while nobody could see the panel.
 func (p *scenePanelRise) seen() {
 	dom.Body.Get("classList").Call("remove", "rack-unseen", "rack-still")
-	quantizeModuleWidths()
+	if !p.settle() {
+		quantizeModuleWidths()
+	}
 	annotateControlTooltips()
 	lyap.scheduleLyapunov(0)
 	panelGLRedraw()

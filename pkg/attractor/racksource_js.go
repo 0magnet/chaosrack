@@ -37,6 +37,7 @@ func (inPageRack) Modules() ([]racksurface.Item, int, error) {
 }
 
 func (inPageRack) Controls() ([]racktui.Control, error) {
+	scenePanel.settle()
 	reg := rackControls()
 	out := make([]racktui.Control, 0, len(reg))
 	for _, in := range reg {

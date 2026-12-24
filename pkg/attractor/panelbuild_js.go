@@ -527,6 +527,10 @@ func buildParamPanel(mode string) {
 // instead of paid for one at a time.
 func buildParamPanelNow(mode string) {
 	owed.paramPanel = false // what was asked for up to here, this build answers
+	if scenePanel.rebuildPutOff(mode) {
+		syncModelRuns(mode)
+		return
+	}
 	// The sweep is over THIS model's parameters; a mode change makes the
 	// dial's list wrong before anything else in the panel is rebuilt.
 	syncSweepDialMode(mode)
@@ -553,22 +557,12 @@ func buildParamPanelNow(mode string) {
 	paramsDiv.Set("className", "row")
 	paramControls = paramControls[:0] // rebuilt below by buildParamUnit
 
-	// Mode-scoped scope extras (run before any early return so they clean up on
-	// every mode change): GA waveform switches + the CRT overlay.
-	pong.syncPongExtras(mode)
-	ftext.syncScopeTextExtras(mode)
-	ball.syncBounceExtras(mode)
-	morph.syncSprottMorphExtras(mode)
-	syncMapExtras(mode)
+	syncModelRuns(mode)
 	syncCloudButton(mode)
-	syncTermAnimExtras(mode)
 	syncLayersModule(mode)
 	syncHomedModules(mode)
 	syncLatticeBank(mode) // Custom's placement does it again, after its own cells
-	syncTurtleView(mode)
-	syncDeskModel(mode)
 	lyap.syncAnalysisModule(mode)
-	phos.updateCRTOverlay()
 
 	// The Equation module: Custom's editor in Custom, the running model's
 	// own system in a bank bay (buildEquationView).
@@ -730,6 +724,21 @@ func buildParamPanelNow(mode string) {
 	syncSweptMarks() // a rebuilt row has lost its swept marking
 	cellsShowNow()   // and is the cell's in focus, with its marks
 	layoutSkirts()   // skirts are measured, so they are sized once the rows exist
+}
+
+// syncModelRuns starts and stops what goes on in the picture with a model,
+// seen panel or not: the games and the text on the scope, the desk and the CRT
+// overlay.
+func syncModelRuns(mode string) {
+	pong.syncPongExtras(mode)
+	ftext.syncScopeTextExtras(mode)
+	ball.syncBounceExtras(mode)
+	morph.syncSprottMorphExtras(mode)
+	syncMapExtras(mode)
+	syncTermAnimExtras(mode)
+	syncTurtleView(mode)
+	syncDeskModel(mode)
+	phos.updateCRTOverlay()
 }
 
 // buildTwoWaySwitch renders a two-option setting as a switch with the current

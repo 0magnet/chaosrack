@@ -14,6 +14,7 @@
 //	chaosrack uitool lint   [flags]   panel faults found by measurement, named by address (see lint.go)
 //	chaosrack uitool spec   [flags]   WAV → spectrogram PNG, and PNG diff (see spec.go)
 //	chaosrack uitool parity [flags]   the page's panel against the native rack's, control by control (see parity.go)
+//	chaosrack uitool panelrise [flags] a panel raised by a scene against one rebuilt at once (see panelrise.go)
 //
 // They talk to an already-open tab in a Chromium/Brave started with
 // --remote-debugging-port (default 9222), or with --headless (and --serve) to a
@@ -38,12 +39,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "firstminute", "drags"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "firstminute", "drags", "panelrise"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags|panelrise>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -64,6 +65,8 @@ func runSub(sub string) {
 		parityPrepare()
 	case "firstminute":
 		firstMinutePrepare()
+	case "panelrise":
+		panelRisePrepare()
 	case "drags":
 		dragsPrepare()
 	}
@@ -108,10 +111,12 @@ func runSub(sub string) {
 		runParity()
 	case "firstminute":
 		runFirstMinute()
+	case "panelrise":
+		runPanelRise()
 	case "drags":
 		runDrags()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags|panelrise> [flags]")
 		os.Exit(2)
 	}
 	exit(0)
