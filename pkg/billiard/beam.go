@@ -55,14 +55,21 @@ func (b *Ball) Reach() float64 { return Extent }
 // Advance moves the notes' light on dt seconds.
 func (b *Ball) Advance(dt float64) {
 	b.roll()
+	b.heard = heardNext(b.Listener, dt, b.heard)
+}
+
+// heardNext moves a Listener's levels on dt seconds, and is the highest of them.
+// With no time gone it stays at heard.
+func heardNext(l *harmony.Listener, dt, heard float64) float64 {
 	if dt <= 0 {
-		return
+		return heard
 	}
-	b.Listener.Advance(min(dt, 0.25))
-	b.heard = 0
-	for _, l := range b.Listener.Level {
-		b.heard = max(b.heard, l)
+	l.Advance(min(dt, 0.25))
+	heard = 0
+	for _, level := range l.Level {
+		heard = max(heard, level)
 	}
+	return heard
 }
 
 // roll works the path out, if a knob has moved.
@@ -79,7 +86,14 @@ func (b *Ball) roll() {
 	b.run = RunOf(now.table, now.bend, now.table.Inside(now.bend, now.start), Place{cos, sin}, now.bounces)
 	b.wall = wallOf(now.table, now.bend)
 	b.frame = frameOf(b.wall)
-	b.cycle = cycleOf(b.run, b.frame)
+	way := make([]beampath.Point, len(b.run.Places))
+	for i, p := range b.run.Places {
+		way[i] = beampath.Point{p[0], p[1]}
+	}
+	b.cycle = cycleOf(way, b.run.Home, func(p beampath.Point) beampath.Point {
+		p = b.frame.place(Place{p[0], p[1]})
+		return beampath.Point{p[0] / frameSide, p[1] / frameSide}
+	})
 }
 
 // Home is after how many bounces the ball is back where it began, going the
@@ -188,22 +202,21 @@ const (
 	cyclePlacesMax = 1 << 14
 )
 
-// cycleOf is run as a sound: where the ball is, at an even pace. A path that
-// comes home goes round, and any other goes back the way it came, as a ball
-// turned round does.
-func cycleOf(run Run, frame ballFrame) beampath.Cycle {
-	way := run.Places
-	if run.Home > 0 {
-		way = append(append([]Place{}, way[:run.Home+1]...), way[0])
+// cycleOf is a path as a sound: where the ball is, at an even pace, each place
+// as placed puts it. A path that comes home goes round, and any other goes back
+// the way it came, as a ball turned round does.
+func cycleOf(path []beampath.Point, home int, placed func(beampath.Point) beampath.Point) beampath.Cycle {
+	way := append([]beampath.Point{}, path...)
+	if home > 0 {
+		way = append(way[:home+1], way[0])
 	} else {
-		way = append([]Place{}, way...)
-		for i := len(run.Places) - 2; i >= 0; i-- {
-			way = append(way, run.Places[i])
+		for i := len(path) - 2; i >= 0; i-- {
+			way = append(way, path[i])
 		}
 	}
 	whole := 0.0
 	for i := 1; i < len(way); i++ {
-		whole += math.Hypot(way[i][0]-way[i-1][0], way[i][1]-way[i-1][1])
+		whole += apart3(way[i], way[i-1])
 	}
 	if whole < 1e-6 {
 		return beampath.Cycle{}
@@ -213,11 +226,9 @@ func cycleOf(run Run, frame ballFrame) beampath.Cycle {
 	step, left := whole/float64(count), 0.0
 	for i := 1; i < len(way) && len(out.Places) < count; i++ {
 		a, b := way[i-1], way[i]
-		long := math.Hypot(b[0]-a[0], b[1]-a[1])
+		long := apart3(a, b)
 		for ; left < long && len(out.Places) < count; left += step {
-			part := left / long
-			p := frame.place(Place{a[0] + part*(b[0]-a[0]), a[1] + part*(b[1]-a[1])})
-			out.Places = append(out.Places, beampath.Point{p[0] / frameSide, p[1] / frameSide})
+			out.Places = append(out.Places, placed(along3(a, along3(b, a, -1), left/long)))
 		}
 		left -= long
 	}
