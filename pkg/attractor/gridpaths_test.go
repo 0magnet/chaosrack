@@ -92,3 +92,28 @@ func TestAGridFitComesToRest(t *testing.T) {
 		t.Errorf("still at %v after 40 frames, want %v", fit, want)
 	}
 }
+
+// A flow that settles on a point has the way there to show, and one that does
+// not has none.
+func TestASettledFlowShowsItsWay(t *testing.T) {
+	was := dynamics.LorenzR
+	defer func() { dynamics.LorenzR = was }()
+	for rho, settles := range map[float32]bool{0.5: true, 1: true, 10: true, 20: true, 28: false, 160: false} {
+		dynamics.LorenzR = rho
+		b := GridPathBoxOf("lorenz")
+		if settled := len(b.Way) > 1; settled != settles || b.Size < 0.1 {
+			t.Errorf("Lorenz at rho %v: way of %d points in a box %v large, want settled %v", rho, len(b.Way), b.Size, settles)
+		}
+	}
+}
+
+// No flow is taken for one that settles where it opens.
+func TestNoFlowSettlesWhereItOpens(t *testing.T) {
+	for key := range modelsByKey {
+		if GridPathed(key) && !dynamics.IsMap(key) {
+			if b := GridPathBoxOf(key); len(b.Way) > 0 {
+				t.Errorf("%s settles, after %d points", key, len(b.Way))
+			}
+		}
+	}
+}

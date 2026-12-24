@@ -46,12 +46,18 @@ func (r *renderer) updateGradientRange(vertices []float32) {
 			maxZ = vertices[i+2]
 		}
 	}
-	glctx.GL.Call("uniform1f", r.u.minX, float64(minX))
-	glctx.GL.Call("uniform1f", r.u.maxX, float64(maxX))
-	glctx.GL.Call("uniform1f", r.u.minY, float64(minY))
-	glctx.GL.Call("uniform1f", r.u.maxY, float64(maxY))
-	glctx.GL.Call("uniform1f", r.u.minZ, float64(minZ))
-	glctx.GL.Call("uniform1f", r.u.maxZ, float64(maxZ))
+	r.gradientRange = [6]float32{minX, maxX, minY, maxY, minZ, maxZ}
+	r.gradientRangeSend()
+}
+
+// gradientRangeSend writes the gradient's extents to the program.
+func (r *renderer) gradientRangeSend() {
+	if !r.ready {
+		return
+	}
+	for i, u := range [...]js.Value{r.u.minX, r.u.maxX, r.u.minY, r.u.maxY, r.u.minZ, r.u.maxZ} {
+		glctx.GL.Call("uniform1f", u, float64(r.gradientRange[i]))
+	}
 }
 
 // centerWarm is warmCenter's run ahead: whether a frame being generated is
@@ -348,12 +354,9 @@ func (r *renderer) setGradientRange(minX, maxX, minY, maxY, minZ, maxZ float32) 
 	if !r.ready {
 		return
 	}
-	glctx.GL.Call("uniform1f", r.u.minX, float64(minX-sim.centerOffset[0]))
-	glctx.GL.Call("uniform1f", r.u.maxX, float64(maxX-sim.centerOffset[0]))
-	glctx.GL.Call("uniform1f", r.u.minY, float64(minY-sim.centerOffset[1]))
-	glctx.GL.Call("uniform1f", r.u.maxY, float64(maxY-sim.centerOffset[1]))
-	glctx.GL.Call("uniform1f", r.u.minZ, float64(minZ-sim.centerOffset[2]))
-	glctx.GL.Call("uniform1f", r.u.maxZ, float64(maxZ-sim.centerOffset[2]))
+	c := &sim.centerOffset
+	r.gradientRange = [6]float32{minX - c[0], maxX - c[0], minY - c[1], maxY - c[1], minZ - c[2], maxZ - c[2]}
+	r.gradientRangeSend()
 }
 
 // uploadPath uploads and draws a beam's path as one line, each vertex as bright

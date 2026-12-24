@@ -178,9 +178,12 @@ func (o *openingView) flatFollow(mode string) {
 
 // viewBeam is the side the model is seen from, for a beam that writes on it.
 func viewBeam() beampath.View {
-	m := view.modelMat
+	m, size := view.modelMat, 1.0
+	if view.cellScale > 0 {
+		size = float64(view.cellScale)
+	}
 	row := func(r int) beampath.Point {
-		return beampath.Point{float64(m.At(r, 0)), float64(m.At(r, 1)), float64(m.At(r, 2))}
+		return beampath.Point{float64(m.At(r, 0)) / size, float64(m.At(r, 1)) / size, float64(m.At(r, 2)) / size}
 	}
 	return beampath.View{Across: row(0), Up: row(1), Toward: row(2)}
 }

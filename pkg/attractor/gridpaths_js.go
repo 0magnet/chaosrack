@@ -32,6 +32,10 @@ type gridPath struct {
 	// ring is the trail, or the iterates kept, and started whether it has any.
 	ring    gridRing
 	started bool
+	// way is set while the ring holds the way to the point a flow rests on.
+	way bool
+	// alone is set for a cell's own model, which its box holds.
+	alone bool
 }
 
 const (
@@ -71,14 +75,17 @@ func (g *gridPaths) invalidate() {
 
 // restart has a path begin again where its model starts.
 func (c *gridPath) restart() {
-	c.started, c.catch, c.hold = false, TrailCatch{}, dynamics.HoldRun{}
+	c.started, c.way, c.catch, c.hold = false, false, TrailCatch{}, dynamics.HoldRun{}
+	if len(c.box.Way) > 0 {
+		c.rest.Reset() // the box again, with the way to put in the ring
+	}
 	c.orbits.Invalidate()
 }
 
 // frame begins a frame of mode that count cells draw paths of their own in.
-// Called with the shared constants in force.
-func (g *gridPaths) frame(mode string, count int) {
-	g.count = count
+// Called with the shared constants in force. apart are those of other models.
+func (g *gridPaths) frame(mode string, count, apart int) {
+	g.count = count + apart
 	if count == 0 {
 		return
 	}
@@ -94,8 +101,9 @@ func (g *gridPaths) frame(mode string, count int) {
 
 // begin has cell i's own path drawn until the function it returns is called.
 // Called with the cell's constants in force, and before the modulation moves
-// them: a figure is framed as its knobs have it.
-func (g *gridPaths) begin(mode string, i int) (end func()) {
+// them: a figure is framed as its knobs have it. alone is a path of the cell's
+// own model, which is no larger or smaller than the others' for a reason.
+func (g *gridPaths) begin(mode string, i int, alone bool) (end func()) {
 	c := &g.cells[i]
 	if c.mode != mode {
 		c.restart()
@@ -109,8 +117,19 @@ func (g *gridPaths) begin(mode string, i int) (end func()) {
 	}
 	if due {
 		c.box = GridPathBoxOf(mode)
+		if c.way = len(c.box.Way) > 0; c.way {
+			c.ring.reset(max(len(c.box.Way), 2))
+			for _, p := range c.box.Way {
+				c.ring.put([3]float32{float32(p[0]), float32(p[1]), float32(p[2])})
+			}
+			c.started = false
+		}
 	}
-	c.fit = c.fit.Toward(GridPathFitted(c.box, g.shared))
+	if c.alone = alone; alone {
+		c.fit = GridPathAlone(c.box)
+	} else {
+		c.fit = c.fit.Toward(GridPathFitted(c.box, g.shared))
+	}
 	g.now = c
 
 	was := gpu
@@ -139,12 +158,16 @@ func (g *gridPaths) draw(mode string) bool {
 		c.ring.draw(glctx.Types.Points, false, c.fit)
 		return true
 	}
-	if !c.trailRun(mode, n) {
+	if !c.way && !c.trailRun(mode, n) {
 		return false
 	}
 	c.ring.draw(gpu.drawMode, !gpu.drawMode.Equal(glctx.Types.Points), c.fit)
 	return true
 }
+
+// gridPathMapPoints is how many points a frame a cell's own map runs on: the
+// picture is the same however fast its points are replaced, and each is sent.
+const gridPathMapPoints = 1500
 
 // cloudRun runs a map's orbits on, as generateMap does, for as long as the
 // cells' share of a frame is.
@@ -155,8 +178,15 @@ func (c *gridPath) cloudRun(mode string, m dynamics.MapSys, n int) {
 		c.ring.reset(n)
 		c.started, c.seeds, c.orbit = true, c.orbits.Seeds(), 0
 	}
+	if run.paused && c.ring.filled > 0 {
+		return
+	}
 	start, budget := perfNowMS(), gridPathBudgetMS/float64(max(paths.count, 1))
-	for added := range n {
+	most := n
+	if c.alone && c.ring.filled == n {
+		most = min(n, gridPathMapPoints)
+	}
+	for added := range most {
 		if added%mapBudgetCheck == 0 && added > 0 && c.ring.filled == n && perfNowMS()-start > budget {
 			break
 		}
@@ -164,7 +194,7 @@ func (c *gridPath) cloudRun(mode string, m dynamics.MapSys, n int) {
 		c.orbit = (c.orbit + 1) % orbits
 		p := c.orbits.At(o)
 		x, y, z := m.Step(p[0], p[1], p[2])
-		if !dynamics.Bounded(x, y, z) {
+		if !dynamics.Bounded(x, y, z) || c.alone && c.box.Strayed([3]float64{x, y, z}) {
 			p = m.Start(o, orbits)
 			x, y, z = p[0], p[1], p[2]
 		}
@@ -179,6 +209,9 @@ func (c *gridPath) trailRun(mode string, n int) bool {
 	sys, ok := dynamics.FlowSteered4(mode, &c.hold)
 	if !ok {
 		return false
+	}
+	if run.paused && c.started && c.ring.filled > 0 {
+		return true
 	}
 	budget := frameBudgetCompiled
 	if sys.Interpreted {
@@ -195,7 +228,7 @@ func (c *gridPath) trailRun(mode string, n int) bool {
 		flowRunOn(mode, sys, &c.state, &c.hold, sub, dt, min(n, 20000), stepNow, func(int, *[4]float64) {})
 		c.started = true
 	}
-	run := n
+	points := n
 	loop, held := dynamics.HoldAsked(mode), false
 	if loop > 0 {
 		state, _ := dynamics.HoldStateAt(mode, c.state)
@@ -204,22 +237,22 @@ func (c *gridPath) trailRun(mode string, n int) bool {
 	if fresh || len(c.ring.pts) != n {
 		c.ring.reset(n)
 	} else if k, catching := c.catch.Points(n, scan.frames, loop, held); catching {
-		run = k
+		points = k
 	} else {
-		run = c.pace.Points(n, scan.frames)
+		points = c.pace.Points(n, scan.frames)
 		if c.pointMS > 0 {
-			run = min(run, max(int(gridPathBudgetMS/float64(max(paths.count, 1))/c.pointMS), 1))
+			points = min(points, max(int(gridPathBudgetMS/float64(max(paths.count, 1))/c.pointMS), 1))
 		}
 	}
-	skip := run - n // points a trail this long would not keep
+	skip := points - n // points a trail this long would not keep
 	start := perfNowMS()
-	flowRunOn(mode, sys, &c.state, &c.hold, sub, dt, run, stepNow, func(k int, st *[4]float64) {
+	flowRunOn(mode, sys, &c.state, &c.hold, sub, dt, points, stepNow, func(k int, st *[4]float64) {
 		if k >= skip {
 			c.ring.put([3]float32{float32(st[0]) * sys.Scale, float32(st[1]) * sys.Scale, float32(st[2]) * sys.Scale})
 		}
 	})
-	if run > 0 {
-		cost := (perfNowMS() - start) / float64(run)
+	if points > 0 {
+		cost := (perfNowMS() - start) / float64(points)
 		if c.pointMS > 0 {
 			cost = c.pointMS + (cost-c.pointMS)*0.1
 		}

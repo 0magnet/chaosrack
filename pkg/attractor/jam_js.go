@@ -42,6 +42,7 @@ func jamHop() {
 	if !ok {
 		return
 	}
+	grid.focusAll() // the hop is every cell's
 	if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
 		sel.Set("value", next)
 		dom.Fire(sel, "change")

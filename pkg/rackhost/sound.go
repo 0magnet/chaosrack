@@ -279,12 +279,9 @@ func (r *Rack) genSet(i int, part string) {
 // r.mu and the sound's lock held.
 func (r *Rack) modelSet() {
 	m := &r.sound.model
-	m.want = r.model()
 	m.speed = math.Pow(2, r.number("mo-spd")/12)
 	m.level = r.number("mo-lvl") / 100
-	for _, k := range attractor.ModelOf(coupledKey).Knobs {
-		m.pair.Set(k.ID, float32(r.number(k.ID)))
-	}
+	r.modelHeardSet()
 }
 
 // soundStart puts every control the sound uses into it. Called with r.mu

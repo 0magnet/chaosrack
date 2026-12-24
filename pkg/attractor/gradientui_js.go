@@ -108,7 +108,7 @@ func updateGradientUI() {
 	// A selected phosphor overrides both, and that is covered where it belongs:
 	// src-cell and map-cell are in crtOverriddenIDs, so the whole cell takes
 	// crt-dim without this function knowing about phosphors at all.
-	usesSrc := modeUsesGradientSource(run.selectedMode)
+	usesSrc := modeUsesGradientSource(grid.panelMode())
 	dim("src-cell", !usesSrc)
 	dim("map-cell", usesSrc && style.gradientSource == GradientSourceOff)
 	if lbl := dom.Doc.Call("getElementById", "lbl-cstart"); lbl.Truthy() {

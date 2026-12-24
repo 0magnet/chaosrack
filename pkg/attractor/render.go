@@ -672,7 +672,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// entire 3D attractor pipeline for the frame. Transition helpers
 	// swap the useProgram binding when moving between attractor and
 	// audio modes so neither pipeline sees the other's state.
-	if isAudioMode(run.selectedMode) {
+	if isAudioMode(run.selectedMode) && !grid.apartNow() {
 		if !aud.modeActive {
 			aud.activateAudioMode()
 		}
@@ -746,6 +746,8 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// goes blank. Both paths skip the integrator step so the
 		// visual snapshot is preserved.
 		switch {
+		case len(viewRects()) > 1:
+			drawViewPasses(run.selectedMode) // every cell as it stands
 		case densityShowing(run.selectedMode):
 			// The buffer holds only the box's corners: the picture is the
 			// density image, drawn again as it stands.
@@ -924,8 +926,15 @@ func setTraceUniforms(advance bool) {
 	// Only when it is being used: the fill runs a short FFT per table slot,
 	// which is not work to do for a figure colored by Z.
 	if gradientSourceIsAudio(style.gradientSource) {
-		acolor.updateAudioColorLUT(run.selectedMode)
+		kept := acolor.lut
+		if s := stages.now; s != nil {
+			acolor.lut = s.colorsFill()
+		} else {
+			acolor.updateAudioColorLUT(run.selectedMode)
+			kept = acolor.lut
+		}
 		glctx.GL.Call("uniform1fv", gpu.u.audioLUT, acolor.lutToTyped())
+		acolor.lut = kept
 	}
 	gpu.u.gradientColors.set1i(gradientColorsUniform())
 	// Uploaded before the draw that reads it, and only when a colormap is
@@ -948,6 +957,7 @@ func setTraceUniforms(advance bool) {
 	// than the next one — the same ordering the rainbow period depends on.
 	gpu.u.paletteShift.set1f(float32(gradientShift))
 	// The palette turned with time at DRIFT's rate (palettemod_js.go).
+	advance = advance && !run.paused // a picture that stands still keeps its colors too
 	if advance {
 		paletteDrift.step(frameNowMs)
 	}

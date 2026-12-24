@@ -16,6 +16,14 @@ import (
 type GridPathBox struct {
 	Mid  [3]float64
 	Size float64
+	// Far is how far the figure goes from Mid, and Low and High are the box's
+	// corners, for a cell framed for it alone (GridPathModelFit).
+	Far       float64
+	Low, High [3]float64
+	// Way is the path of a flow that settles on a point, from its start until it
+	// is there: its trail would be that point, and the cell look empty. The box is
+	// then the way's.
+	Way [][3]float64
 }
 
 // gridPathOrbit is how many iterates of a map are looked at for its box.
@@ -29,7 +37,9 @@ func GridPathBoxOf(model string) GridPathBox {
 			return GridPathBox{}
 		}
 		f := NewOpeningFrame(run) // without its strays
-		return gridPathBoxBetween(f.Low, f.High)
+		box := gridPathBoxBetween(f.Low, f.High)
+		box.Far = box.Size
+		return box
 	}
 	o := dynamics.DefaultTrajectory()
 	o.Free = true // held on a loop, it keeps the size of the flow
@@ -40,13 +50,72 @@ func GridPathBoxOf(model string) GridPathBox {
 	if len(run) < 2 {
 		return GridPathBox{}
 	}
+	box, end := gridPathBoxAround(run), gridPathBoxAround(run[len(run)*3/4:])
+	// Coming to its point ever more slowly, as at the edge of settling at all.
+	settling := end.Size < gridPathSettling*gridPathBoxAround(run[:len(run)/4+1]).Size
+	if end.Size > gridPathSettled*box.Size && box.Size > 0 && !settling {
+		return box
+	}
+	// Near its end it hardly moves: does it come from farther off?
+	o.Transient, o.Duration, o.MaxPoints = 0, o.Transient+o.Duration, gridPathWayMost
+	way := dynamics.Trajectory(model, o)
+	if len(way) < 2 {
+		return box
+	}
+	whole := gridPathBoxAround(way)
+	if end.Size > gridPathSettled*whole.Size && !(settling && end.Size < gridPathSettling/8*whole.Size) {
+		return box
+	}
+	for i := len(way) - 1; i > 0; i-- {
+		if gridPathApart(way[i], end.Mid) > gridPathSettled/4*whole.Size {
+			way = way[:min(i+2, len(way))]
+			break
+		}
+	}
+	whole = gridPathBoxAround(way)
+	whole.Way = way
+	return whole
+}
+
+const (
+	// gridPathSettled is the share of a flow's way that its end stays within when
+	// it has settled, and gridPathWayMost how many points of the way are kept.
+	gridPathSettled = 0.02
+	// gridPathSettling is how much smaller the end of a run is than its start
+	// when it is on its way there.
+	gridPathSettling = 0.8
+	gridPathWayMost  = 12000
+)
+
+// Strayed reports whether p is well outside the box: a map whose orbits wander
+// off for ever, as Hopalong's, is begun again there in a cell framed for it
+// alone, or the cell would empty from the middle.
+func (b *GridPathBox) Strayed(p [3]float64) bool {
+	return b.Far > 0 && gridPathApart(p, b.Mid) > gridPathStray*b.Far
+}
+
+// gridPathStray is how many times as far as the box goes that is.
+const gridPathStray = 1.5
+
+// gridPathApart is how far a is from b.
+func gridPathApart(a, b [3]float64) float64 {
+	x, y, z := a[0]-b[0], a[1]-b[1], a[2]-b[2]
+	return math.Sqrt(x*x + y*y + z*z)
+}
+
+// gridPathBoxAround is the box run fills.
+func gridPathBoxAround(run [][3]float64) GridPathBox {
 	low, high := run[0], run[0]
 	for _, p := range run {
 		for a := range 3 {
 			low[a], high[a] = min(low[a], p[a]), max(high[a], p[a])
 		}
 	}
-	return gridPathBoxBetween(low, high)
+	box := gridPathBoxBetween(low, high)
+	for _, p := range run {
+		box.Far = max(box.Far, gridPathApart(p, box.Mid))
+	}
+	return box
 }
 
 // gridPathBoxBetween is the box between two corners.
@@ -57,7 +126,7 @@ func gridPathBoxBetween(low, high [3]float64) GridPathBox {
 		b.Mid[a] = (low[a] + high[a]) / 2
 		sum += (high[a] - low[a]) * (high[a] - low[a])
 	}
-	b.Size = math.Sqrt(sum) / 2
+	b.Low, b.High, b.Size = low, high, math.Sqrt(sum)/2
 	if math.IsNaN(b.Size) || math.IsInf(b.Size, 0) {
 		return GridPathBox{}
 	}
@@ -91,7 +160,7 @@ type GridPathFit struct {
 }
 
 // gridPathScaleMost is how much larger a figure is drawn for its cell at most:
-// one that has settled on a point is not blown up to fill it.
+// a map that has settled on a point is not blown up to fill it.
 const gridPathScaleMost = 8
 
 // GridPathFitted is the fit of a figure that fills own to a cell framed for
@@ -100,7 +169,11 @@ func GridPathFitted(own, shared GridPathBox) GridPathFit {
 	if !(own.Size > 0) || !(shared.Size > 0) {
 		return GridPathFit{}
 	}
-	return GridPathFit{From: own.Mid, To: shared.Mid, Scale: min(shared.Size/own.Size, gridPathScaleMost)}
+	scale := shared.Size / own.Size
+	if len(own.Way) == 0 { // the way to a point is a figure of its own
+		scale = min(scale, gridPathScaleMost)
+	}
+	return GridPathFit{From: own.Mid, To: shared.Mid, Scale: scale}
 }
 
 // Toward is f moved on to want for one frame. It starts where want is, and is

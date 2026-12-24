@@ -75,6 +75,10 @@ type gridView struct {
 	back []gridBackStep
 	// offline is a render's rack, whose every frame is a recording.
 	offline bool
+	// stages run the cells' own models, and cols is how many cells there were
+	// across in the last frame.
+	stages gridStages
+	cols   int
 }
 
 // gridPress is a press on the scene, and whether it has moved off the
@@ -259,6 +263,8 @@ type cellPlan struct {
 	held   []float32
 	path   *attractor.Figure
 	empty  bool // past the end of the list swept: nothing is drawn
+	// stage is of a cell with a model of its own, nil for the rack's.
+	stage *cellStage
 	// sound is what the cell is drawn from (trailAudio), kept for its
 	// coloring: the next cell's figure writes over r.color's.
 	sound [3][]float32
@@ -268,6 +274,15 @@ type cellPlan struct {
 // hear, which has fed the models what they draw from.
 func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 	plans := make([]cellPlan, g.n)
+	r.grid.cols = g.cols
+	if r.grid.hand.cells.Cell() >= 0 {
+		r.sound.mu.Lock()
+		r.modelHeardSet() // a sweep that drifts takes its constants along
+		r.sound.mu.Unlock()
+	}
+	if g.cells.ApartCount(key, g.n) > 0 {
+		r.grid.stages.frameNow(r)
+	}
 	// The model's own sound, for the cells drawn at its own values.
 	base := [3][]float32{r.color.w, r.color.l, r.color.r}
 	defer func() { r.color.w, r.color.l, r.color.r = base[0], base[1], base[2] }()
@@ -277,6 +292,12 @@ func (r *Rack) planCells(key string, g gridSet) []cellPlan {
 		r.cellOver = p.over
 		p.gradient = r.look().gradient
 		p.src = int(r.number("gradient-source"))
+		if g.cells.Apart(i, key) {
+			r.planStage(p, i, g.cells.OwnModel(i))
+			r.cellOver = nil
+			p.empty = p.empty || g.sweep.Empty(i, g.n, g.cols)
+			continue
+		}
 		if r.pathed(key, g, i) {
 			p.consts = r.flowValues()
 			p.held = r.pathHeld(key)
@@ -319,20 +340,21 @@ func (r *Rack) pathHeld(key string) []float32 {
 func (r *Rack) cellValues(key string, i int, g gridSet) map[string]float64 {
 	over := map[string]float64{}
 	across, down := g.cellT(i)
+	apart := g.cells.Apart(i, key) // no knob of key's is on such a cell
 	for _, ax := range [...]struct {
 		id string
 		t  float32
 	}{{g.across, across}, {g.down, down}} {
-		if v, ok := attractor.SweepValue(key, ax.id, ax.t, g.sweep.Log); ok {
+		if v, ok := attractor.SweepValue(key, ax.id, ax.t, g.sweep.Log); ok && !apart {
 			over[ax.id] = float64(v)
 		}
 	}
 	for _, at := range g.sweep.Cell(i, g.n, g.cols) {
-		if id := sweptControl(at.ID); id != at.ID && id != "" && !at.Past {
+		if id := sweptControl(at.ID); id != at.ID && id != "" && !at.Past && (!apart || attractor.GridCellColor(id)) {
 			over[id] = float64(at.Entry)
 		}
 	}
-	for _, id := range r.cellIDs() {
+	for _, id := range g.cells.KnobIDs(i, key) {
 		if v, ok := g.cells.Own(i, id); ok {
 			over[id] = v
 		}
@@ -525,7 +547,7 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 	var figs [][][3]float64
 	for _, p := range plans {
 		switch {
-		case p.empty:
+		case p.empty || p.stage != nil:
 		case !differs(key, p.over):
 			shared = true
 		case p.fig != nil && (key == "waterfall" || key == "pitchspiral"):
@@ -574,7 +596,7 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64, opening bool, reached [][3]float64) float64 {
 	own := o.View.Scale
 	gv := &r.grid
-	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return differs(key, p.over) })
+	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
 	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
 	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
 	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
@@ -652,7 +674,7 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 func (r *Rack) cellsPoints(key string, plans []cellPlan, fit, now [][3]float64) (out [][3]float64) {
 	shared := false
 	for _, p := range plans {
-		if p.empty {
+		if p.empty || p.stage != nil {
 			continue
 		}
 		if p.fig == nil && differs(key, p.over) {
@@ -766,7 +788,7 @@ func gridCells(g gridSet, w, h int) []image.Rectangle {
 // cells for the GPU instead, and the image is nil. Called with s.mu held
 // and not r.mu.
 func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions,
-	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, paused bool, run int, speed float64, dots bool,
+	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, paused bool, run int, speed float64, look sceneLook,
 	rec *sceneframe.Frame,
 ) *image.RGBA {
 	if o.Fit == nil {
@@ -774,17 +796,22 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 	}
 	var starts []attractor.Figure
 	if g.starting() {
-		starts = r.grid.startFigures(key, g, paused, run, speed, dots)
+		starts = r.grid.startFigures(key, g, paused, run, speed, look.dots)
 	}
-	if g.overlay && starts == nil {
+	if g.overlay && starts == nil && !staged(plans) {
 		surfacesWeave(plans)
 	}
 	// A model that integrates draws its one trace in every cell that has no
 	// path of its own: overlaid, those are the one trace where it already is.
 	replay := attractor.IsAttractorMode(key) && starts == nil
-	first := slices.IndexFunc(plans, func(p cellPlan) bool { return !p.empty && p.path == nil })
+	first := slices.IndexFunc(plans, func(p cellPlan) bool { return !p.empty && p.path == nil && p.stage == nil })
 	cell := func(i, cw, ch int, rec *sceneframe.Cell) *image.RGBA {
 		p := plans[i]
+		if p.stage != nil {
+			own := o
+			own.Width, own.Height = cw, ch
+			return r.drawStage(&p, i, look, own, rec)
+		}
 		if p.empty || replay && g.overlay && i != first && p.fig == nil && p.path == nil {
 			return nil
 		}
@@ -868,33 +895,49 @@ func surfacesWeave(plans []cellPlan) {
 
 // pictureCells is a flat model's picture — an analyzer's, a terminal's — in
 // g's cells, as the page draws the one picture in each; overlaid, they are
-// the one picture.
-func pictureCells(h heard, v rasterview.View, g gridSet, w, ht int) *image.RGBA {
+// the one picture. own draws a cell with a model of its own, and reports
+// whether i is one.
+func pictureCells(h heard, v rasterview.View, g gridSet, w, ht int, own stageDraw) *image.RGBA {
 	if g.n <= 1 {
 		return h.picture(v, w, ht)
 	}
+	drawn := false
 	return gridFrame(g, w, ht, func(i, cw, ch int) *image.RGBA {
-		if g.overlay && i > 0 {
+		if m, ok := own(i, cw, ch, nil); ok {
+			return m
+		}
+		if g.overlay && drawn {
 			return nil
 		}
+		drawn = true
 		return h.picture(v, cw, ch)
 	})
 }
 
 // recordPictureCells records a flat model's picture in g's cells of a w by
 // ht frame into rec, for the GPU, as pictureCells draws it.
-func recordPictureCells(h heard, v rasterview.View, g gridSet, w, ht int, rec *sceneframe.Frame) {
-	cells := []image.Rectangle{image.Rect(0, 0, w, ht)}
-	if g.n > 1 {
-		cells = gridCells(g, w, ht)
-		if g.overlay {
-			cells = cells[:1]
+func recordPictureCells(h heard, v rasterview.View, g gridSet, w, ht int, rec *sceneframe.Frame, own stageDraw) {
+	if g.n <= 1 {
+		rec.Cells = append(rec.Cells, h.pictureRecord(v, image.Rect(0, 0, w, ht))...)
+		return
+	}
+	drawn := false
+	for i, at := range gridCells(g, w, ht) {
+		c := sceneframe.Cell{At: at}
+		c.Lines.ModelsWanted, c.Lines.Size = true, at.Size()
+		if _, ok := own(i, at.Dx(), at.Dy(), &c); ok {
+			rec.Cells = append(rec.Cells, c)
+			continue
+		}
+		if !g.overlay || !drawn {
+			drawn = true
+			rec.Cells = append(rec.Cells, h.pictureRecord(v, at)...)
 		}
 	}
-	for _, at := range cells {
-		rec.Cells = append(rec.Cells, h.pictureRecord(v, at)...)
-	}
 }
+
+// stageDraw draws cell i, cw by ch, if it has a model of its own.
+type stageDraw func(i, cw, ch int, rec *sceneframe.Cell) (m *image.RGBA, ok bool)
 
 // soundColored reports whether a cell may be colored by the sound though the
 // panel's coloring is not: a source sweep, or cells with colorings of their

@@ -37,10 +37,7 @@ func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {
 		return [4][]float32{l, rt, a, b}
 	})
 	if c, ok := v.fig.(attractor.CycledFigure); ok {
-		cycle := c.Cycle()
-		r.sound.mu.Lock()
-		r.sound.model.cycle, r.sound.model.cycled = cycle, key
-		r.sound.mu.Unlock()
+		r.cycleSet(key, c.Cycle())
 	}
 	return fig, reach
 }

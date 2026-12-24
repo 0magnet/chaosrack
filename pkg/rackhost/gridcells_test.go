@@ -120,10 +120,7 @@ func TestAFlowRunsAPathOfItsOwnInACell(t *testing.T) {
 	if shared != 28 {
 		t.Errorf("the shared rho is %v", shared)
 	}
-	set(t, r, r.selector, "clifford", "clifford-a", "1")
-	if v := r.value("grid-focus"); v != "0" {
-		t.Errorf("another model left FOCUS on %s", v)
-	}
+	set(t, r, "grid-focus", "0", r.selector, "clifford", "clifford-a", "1")
 	set(t, r, r.selector, "lorenz")
 	if _, ok := h.cells.Own(2, "lorenz-r"); !ok {
 		t.Error("cell C's rho was not kept for the model")

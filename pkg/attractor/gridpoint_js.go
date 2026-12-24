@@ -392,6 +392,9 @@ func gridClick(x, y float64, shift bool, count int) {
 			return
 		}
 		set["view-n"] = "0"
+		if vi.hand.cells.Apart(i, run.selectedMode) {
+			set[gridModelSelect] = vi.hand.cells.OwnModel(i)
+		}
 		gridChange(set)
 	default:
 		at := i + 1
@@ -402,6 +405,9 @@ func gridClick(x, y float64, shift bool, count int) {
 	}
 }
 
+// gridModelSelect is the control that holds the model.
+const gridModelSelect = "mode-select"
+
 // gridChange sets the controls as a hand would, keeping what they were for
 // BACK. The grid's size first, so a promoted cell's values land on the one
 // cell left.
@@ -410,9 +416,17 @@ func gridChange(set map[string]string) {
 		grid.focusAll() // the rest are for the one view left
 	}
 	was := map[string]string{}
-	for id := range set {
+	keep := func(id string) {
 		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
 			was[id] = controlValueOf(el)
+		}
+	}
+	for id := range set {
+		keep(id)
+	}
+	if _, ok := set[gridModelSelect]; ok {
+		for _, id := range GridCellColorIDs() {
+			keep(id) // a model brings its colors
 		}
 	}
 	gridSetAll(set)
@@ -428,13 +442,16 @@ func gridBackKeep(step gridBackStep) {
 	}
 }
 
-// gridSetAll sets each control, the grid's size first.
+// gridSetAll sets each control, the grid's size first and then the model.
 func gridSetAll(set map[string]string) {
 	if v, ok := set["view-n"]; ok {
 		_ = inPageRack{}.Set("view-n", v) //nolint:errcheck // a value the dial has
 	}
+	if v, ok := set[gridModelSelect]; ok {
+		_ = inPageRack{}.Set(gridModelSelect, v) //nolint:errcheck // a model a cell had
+	}
 	for id, v := range set {
-		if id != "view-n" {
+		if id != "view-n" && id != gridModelSelect {
 			_ = inPageRack{}.Set(id, v) //nolint:errcheck // a value the cell was drawn with
 		}
 	}
@@ -454,6 +471,7 @@ func gridBack() {
 		focus := vi.hand.cells.Focus
 		vi.hand.cells = was.cells
 		vi.hand.cells.Focus = focus
+		vi.modelFollow()
 		vi.cellChanged()
 		vi.cellsShow()
 		perma.syncPermalinkNow()

@@ -17,7 +17,7 @@ func (r *Rack) Manual(bay int) (racktui.ManualPage, error) {
 	if bay >= 1 && bay <= len(r.cat.Manual) {
 		mods = r.cat.Manual[bay-1]
 	}
-	model := r.model()
+	model := r.panelModel()
 	if b := r.cat.Banks[model]; b != nil {
 		if m, ok := b.Manual[bay]; ok {
 			mods = m

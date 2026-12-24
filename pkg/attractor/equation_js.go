@@ -496,6 +496,7 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 					if extent := ModelOf(mode).Extent; extent != nil { // framed as it is here
 						c.extent = float32(min(extent(panelKnobValues(mode)), 10))
 					}
+					grid.focusAll() // Custom stands only once
 					c.seedCustomSurface(inp.Get("value").String())
 					if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
 						ms.Set("value", "custom")
@@ -523,6 +524,7 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 			n := i
 			inp.Set("title", docf("equation.line", "v", v, "mode", modeLabel(mode)))
 			dom.On(inp, "change", func(js.Value, []js.Value) any {
+				grid.focusAll() // Custom stands only once
 				c.seedCustomFromMode(mode)
 				c.eq[n] = inp.Get("value").String()
 				c.parseCustom()

@@ -232,7 +232,9 @@ type heard struct {
 // hear measures what model key draws from the rack's signal, in a frame w
 // wide, while the rack is on. Called with r.mu held.
 func (r *Rack) hear(key string, on bool, w int) (h heard) {
-	defer r.showReadouts(key, float64(r.sound.now().UnixNano())/1e6)
+	if r.panelModel() == key {
+		defer r.showReadouts(key, float64(r.sound.now().UnixNano())/1e6)
+	}
 	r.color.model = key
 	r.color.w, r.color.l, r.color.r = nil, nil, nil // until a model draws a window of the signal
 	if (key != "termanim" && r.value("bg-visual") != "termanim") || !on {

@@ -28,6 +28,7 @@ type surfaceMode struct {
 	path    beampath.Path // the beam's, for a BeamFigure
 	strikes int           // the keys struck it was told of (strikeLog)
 	layer   bool          // a layer of the looper's, which hears no keys but its own
+	cell    bool          // a Grid cell's own, which is framed and told of the sound there
 
 	mesh, vBuf, iBuf, texture js.Value
 	bytes                     js.Value // the picture on its way to the texture
@@ -106,13 +107,22 @@ func (s *surfaceMode) draw() {
 			defer figureReadoutsWrite(b)
 			b.Press(keys.sounding(), keys.strikes.Since(&s.strikes))
 		}
-		if b.beamed() {
-			s.drawPath(b, dt)
-			return
-		}
+	}
+	s.frame(dt)
+}
+
+// frame draws the figure dt seconds on from what it has heard.
+func (s *surfaceMode) frame(dt float64) {
+	if b, ok := s.figure.(BeamFigure); ok && b.beamed() {
+		s.drawPath(b, dt)
+		return
 	}
 	if e, ok := s.figure.(eyed); ok {
-		e.EyeAt(float64(view.defaultDist))
+		away := float64(view.defaultDist)
+		if view.cellScale > 0 {
+			away /= float64(view.cellScale)
+		}
+		e.EyeAt(away)
 	}
 	surface := s.figure.SurfaceNext(dt)
 
@@ -140,10 +150,7 @@ func (s *surfaceMode) draw() {
 		s.gradientPaint(surface.Whitened)
 		s.upload(s.gradientPic, s.gradientChange)
 	}
-	if reach := s.figure.Reach(); reach != s.reach {
-		s.reach = reach
-		view.autoFitCamera()
-	}
+	s.reachFit()
 	faces, over := surface.Layers()
 	texp.drawTexturedMesh(s.mesh, len(faces), s.texture, 0)
 	if len(over) > 0 {
@@ -157,7 +164,7 @@ func (s *surfaceMode) draw() {
 // drawPath is the frame of a figure drawn by the beam, through the flows' own
 // pipeline: the line, the gradient, persistence, the beam and Model Out.
 func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
-	if !s.layer && !viewSplit() {
+	if !s.layer && !s.cell && !viewSplit() {
 		opening.flatFollow(s.key)
 	}
 	b.Advance(dt)
@@ -168,7 +175,12 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 	r := float32(b.Reach())
 	gpu.setGradientRange(-r, r, -r, r, -r, r)
 	gpu.uploadPath(s.path.Vertices, s.path.Lights)
-	if reach := b.Reach(); reach != s.reach {
+	s.reachFit()
+}
+
+// reachFit fits the camera to the figure's reach when that has changed.
+func (s *surfaceMode) reachFit() {
+	if reach := s.figure.Reach(); reach != s.reach && !s.cell {
 		s.reach = reach
 		view.autoFitCamera()
 	}

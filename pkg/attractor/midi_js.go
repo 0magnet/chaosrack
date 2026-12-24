@@ -85,7 +85,7 @@ func midiHandle(this js.Value, args []js.Value) any {
 		case len(scenePlaying.inputs) > 0:
 			scenePlaying.midiControl(d1-1, v)
 		case d1 >= 1:
-			params := attractorParams[run.selectedMode]
+			params := attractorParams[grid.panelMode()]
 			idx := 0
 			for _, pd := range params {
 				if led.StepDecimals(pd.Step) == 0 {
@@ -121,7 +121,7 @@ func midiHandle(this js.Value, args []js.Value) any {
 			return nil
 		}
 		next := modes[d1%len(modes)]
-		if next != run.selectedMode {
+		if next != grid.panelMode() {
 			if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
 				sel.Set("value", next)
 				dom.Fire(sel, "change")

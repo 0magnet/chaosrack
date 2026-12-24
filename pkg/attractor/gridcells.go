@@ -21,6 +21,9 @@ type GridCells struct {
 
 	own [GridMax]map[string]float64
 
+	// models are the cells' own models, "" for a cell that draws the rack's.
+	models [GridMax]string
+
 	// colorsUnsaid leaves the colors out of the labels, as an older link's
 	// picture had them, until a value is set.
 	colorsUnsaid bool
@@ -139,18 +142,131 @@ func (c *GridCells) Release(i int, id string) bool {
 	return true
 }
 
-// Clear takes from cell i what model shows of its own values, or from every
-// cell with i below 0.
-func (c *GridCells) Clear(i int, model string) {
+// OwnModel is the model cell i has for itself, or "".
+func (c *GridCells) OwnModel(i int) string {
+	if i < 0 || i >= len(c.models) {
+		return ""
+	}
+	return c.models[i]
+}
+
+// Model is what cell i draws while the rack's model is shared.
+func (c *GridCells) Model(i int, shared string) string {
+	if own := c.OwnModel(i); own != "" {
+		return own
+	}
+	return shared
+}
+
+// Apart reports whether cell i draws another model than the rack's.
+func (c *GridCells) Apart(i int, shared string) bool {
+	return c.Model(i, shared) != shared
+}
+
+// ApartCount is how many of the first n cells draw another model than shared.
+func (c *GridCells) ApartCount(shared string, n int) int {
+	count := 0
+	for i := range min(n, GridMax) {
+		if n > 1 && c.Apart(i, shared) {
+			count++
+		}
+	}
+	return count
+}
+
+// ModelSet gives cell i a model of its own, with the colors the model is chosen
+// in unless the cell has others by hand. shared is the rack's model, which a
+// cell turned to it draws with the rest again. now are the rack's colors, and
+// opening is whether models are shown in their opening view.
+func (c *GridCells) ModelSet(i int, model, shared string, now ModelColors, opening bool) {
+	if i < 0 || i >= len(c.models) || c.models[i] == model {
+		return
+	}
+	if model == shared {
+		c.ModelRelease(i)
+		return
+	}
+	if c.modelColored(i) {
+		if want := ModelColorsNow(model, opening); want != now {
+			src, _ := strconv.Atoi(want.Src) //nolint:errcheck // a position the ring has
+			at, _ := strconv.Atoi(want.Map)  //nolint:errcheck // as above
+			c.Set(i, gridCellSource, float64(src))
+			c.Set(i, gridCellMap, float64(at))
+		} else {
+			c.Release(i, gridCellSource)
+			c.Release(i, gridCellMap)
+		}
+	}
+	c.models[i] = model
+	c.colorsUnsaid = false
+}
+
+// ModelRelease has cell i draw the rack's model again, and reports whether it
+// had one of its own.
+func (c *GridCells) ModelRelease(i int) bool {
+	if c.OwnModel(i) == "" {
+		return false
+	}
+	if c.modelColored(i) {
+		c.Release(i, gridCellSource)
+		c.Release(i, gridCellMap)
+	}
+	c.models[i] = ""
+	return true
+}
+
+// modelColored reports whether cell i's source and map are nobody's choice:
+// it has none, or those its own model is chosen in.
+func (c *GridCells) modelColored(i int) bool {
+	src, one := c.Own(i, gridCellSource)
+	at, two := c.Own(i, gridCellMap)
+	if !one && !two {
+		return true
+	}
+	own := c.OwnModel(i)
+	if own == "" || !one || !two {
+		return false
+	}
+	has := modelColors(int(src), int(at))
+	return has == ModelColorsNow(own, true) || has == ModelColorsNow(own, false)
+}
+
+// knobs are the knobs cell i can have for itself: with a model of its own, all
+// of that one's.
+func (c *GridCells) knobs(i int, shared string) []GridParam {
+	if c.Apart(i, shared) {
+		return GridModelKnobs(c.models[i])
+	}
+	return GridCellKnobs(shared)
+}
+
+// Takes reports whether cell i can have control id for itself.
+func (c *GridCells) Takes(i int, shared, id string) bool {
+	return GridCellColor(id) || slices.ContainsFunc(c.knobs(i, shared), func(p GridParam) bool { return p.ID == id })
+}
+
+// KnobIDs are the controls cell i can have for itself, its colors last.
+func (c *GridCells) KnobIDs(i int, shared string) []string {
+	var ids []string
+	for _, p := range c.knobs(i, shared) {
+		ids = append(ids, p.ID)
+	}
+	return append(ids, GridCellColorIDs()...)
+}
+
+// Clear takes from cell i its model and what it shows of its own values, or
+// from every cell with i below 0. shared is the rack's model.
+func (c *GridCells) Clear(i int, shared string) {
 	for cell := range c.own {
 		if i >= 0 && cell != i {
 			continue
 		}
 		for id := range c.own[cell] {
-			if GridCellTakes(model, id) {
+			if c.Takes(cell, shared, id) || GridCellTakes(shared, id) {
 				delete(c.own[cell], id)
 			}
 		}
+		c.models[cell] = ""
 	}
 }
 
@@ -159,13 +275,16 @@ func (c *GridCells) Clear(i int, model string) {
 func (c *GridCells) Forget() { *c = GridCells{} }
 
 // Clearable reports whether Clear(i, model) has something to take.
-func (c *GridCells) Clearable(i int, model string) bool {
+func (c *GridCells) Clearable(i int, shared string) bool {
 	for cell := range c.own {
 		if i >= 0 && cell != i {
 			continue
 		}
+		if c.models[cell] != "" {
+			return true
+		}
 		for id := range c.own[cell] {
-			if GridCellTakes(model, id) {
+			if c.Takes(cell, shared, id) {
 				return true
 			}
 		}
@@ -191,7 +310,7 @@ func (c *GridCells) Copy() GridCells {
 // Figure reports whether cell i has a knob of model's figure for itself, and
 // so draws one of its own.
 func (c *GridCells) Figure(model string, i int) bool {
-	if i < 0 || i >= len(c.own) || len(c.own[i]) == 0 {
+	if i < 0 || i >= len(c.own) || len(c.own[i]) == 0 || c.Apart(i, model) {
 		return false
 	}
 	return slices.ContainsFunc(GridCellKnobs(model), func(p GridParam) bool {
@@ -227,6 +346,17 @@ func (c *GridCells) Letters(id string, n int) string {
 	var b strings.Builder
 	for i := range min(n, len(c.own)) {
 		if _, ok := c.own[i][id]; ok {
+			b.WriteString(GridCellName(i))
+		}
+	}
+	return b.String()
+}
+
+// ModelLetters are the cells of n that have a model of their own.
+func (c *GridCells) ModelLetters(n int) string {
+	var b strings.Builder
+	for i := range min(n, len(c.models)) {
+		if c.models[i] != "" {
 			b.WriteString(GridCellName(i))
 		}
 	}
@@ -269,8 +399,15 @@ func (c *GridCells) Label(s GridSweep, i, n, cols int) string {
 		return ""
 	}
 	var parts []string
+	apart := c.Apart(i, s.Model)
+	if c.ApartCount(s.Model, n) > 0 {
+		parts = append(parts, GridModelLabel(c.Model(i, s.Model)))
+	}
+	if apart && !GridModelStands(c.models[i]) {
+		return parts[0] + " " + gridModelRefused
+	}
 	for _, p := range s.Cell(i, n, cols) {
-		if _, own := c.Own(i, sweepTargetControl(p.ID)); own {
+		if _, own := c.Own(i, sweepTargetControl(p.ID)); own || apart && p.ID != SweepSrc && p.ID != SweepMap {
 			continue
 		}
 		if txt := s.PointText(p); txt != "" {
@@ -287,13 +424,13 @@ func (c *GridCells) Label(s GridSweep, i, n, cols int) string {
 // texts are cell i's own values of model, each as its label says it.
 func (c *GridCells) texts(model string, i int) []string {
 	var out []string
-	for _, p := range GridCellKnobs(model) {
+	for _, p := range c.knobs(i, model) {
 		v, ok := c.Own(i, p.ID)
 		if !ok {
 			continue
 		}
 		text := SweepValueText(float32(v))
-		for _, k := range ModelOf(model).Knobs {
+		for _, k := range ModelOf(c.Model(i, model)).Knobs {
 			if at := int(v + 0.5); k.ID == p.ID && at >= 0 && at < len(k.Names) {
 				text = k.Names[at]
 				if at < len(k.Ring) {
@@ -308,9 +445,10 @@ func (c *GridCells) texts(model string, i int) []string {
 	if c.colorsUnsaid {
 		return out
 	}
+	given := c.models[i] != "" && c.modelColored(i) // not said: they come with the model
 	for _, k := range gridCellColors {
 		v, ok := c.Own(i, k.id)
-		if !ok {
+		if !ok || given && (k.id == gridCellSource || k.id == gridCellMap) {
 			continue
 		}
 		text := ""
@@ -343,7 +481,7 @@ func (c *GridCells) texts(model string, i int) []string {
 func (c *GridCells) Signature(model string, n int) string {
 	var b strings.Builder
 	for i := range min(n, len(c.own)) {
-		if len(c.own[i]) == 0 {
+		if len(c.own[i]) == 0 || c.Apart(i, model) {
 			continue
 		}
 		b.WriteString(GridCellName(i))
@@ -365,9 +503,14 @@ const (
 	LinkGridShared   = "vl"
 )
 
-// Link is the cells of an n-cell grid as a link of model carries them:
-// "B:rho:99.96,.gc:4;C:rho:160". A model's knobs go without its name.
-func (c *GridCells) Link(model string, n int) string {
+// linkGridCellModel is the key of a cell's own model in a link's cells.
+const linkGridCellModel = ".m"
+
+// Link is the cells of an n-cell grid as a link of model shared carries them:
+// "B:rho:99.96,.gc:4;C:.m:rossler,c:9". A model's knobs go without its name.
+// value is a knob as the rack has it for every cell: that of a cell's own model
+// is in no other part of a link, so the cell carries it.
+func (c *GridCells) Link(shared string, n int, value func(id string) (v float64, ok bool)) string {
 	if n <= 1 {
 		return ""
 	}
@@ -379,8 +522,20 @@ func (c *GridCells) Link(model string, n int) string {
 				vals = append(vals, key+":"+strconv.FormatFloat(v, 'g', -1, 32))
 			}
 		}
-		for _, p := range GridCellKnobs(model) {
-			add(p.ID, strings.TrimPrefix(p.ID, model+"-"))
+		model := c.Model(i, shared)
+		if c.models[i] != "" {
+			vals = append(vals, linkGridCellModel+":"+model)
+		}
+		for _, p := range c.knobs(i, shared) {
+			key := strings.TrimPrefix(p.ID, model+"-")
+			if _, own := c.own[i][p.ID]; !own && model != shared && value != nil {
+				v, ok := value(p.ID)
+				if def, known := gridModelDefault(model, p.ID); ok && known && float32(v) != float32(def) {
+					vals = append(vals, key+":"+strconv.FormatFloat(v, 'g', -1, 32))
+				}
+				continue
+			}
+			add(p.ID, key)
 		}
 		for _, k := range gridCellColors {
 			add(k.id, k.key)
@@ -394,14 +549,19 @@ func (c *GridCells) Link(model string, n int) string {
 
 // LinkRead sets the cells to what a link of model says, each value held to
 // its knob's range. What it does not know it leaves out.
-func (c *GridCells) LinkRead(model, text string) {
-	knobs := GridCellKnobs(model)
+func (c *GridCells) LinkRead(shared, text string) {
 	for cell := range strings.SplitSeq(text, ";") {
 		name, vals, ok := strings.Cut(cell, ":")
 		if !ok || len(name) != 1 || name[0] < 'A' || int(name[0]-'A') >= GridMax {
 			continue
 		}
 		i := int(name[0] - 'A')
+		for pair := range strings.SplitSeq(vals, ",") {
+			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel && knownMode(val) {
+				c.models[i] = val
+			}
+		}
+		model, knobs := c.Model(i, shared), c.knobs(i, shared)
 		for pair := range strings.SplitSeq(vals, ",") {
 			key, val, _ := strings.Cut(pair, ":")
 			v, ok := linkFloat(val)
@@ -514,14 +674,22 @@ func GridCellsOld(link string) (cells GridCells, ok bool) {
 
 // Promote is the controls that give the whole model cell i's setting under
 // sweep s of n cells, cols across (GridSweep.Promote), with what the cell has
-// by hand over what it is swept to.
+// by hand over what it is swept to. A cell's own model is to be given to the
+// rack first (OwnModel): these are its settings.
 func (c *GridCells) Promote(s GridSweep, i, n, cols int) (out map[string]string, ok bool) {
 	out, ok = s.Promote(i, n, cols)
 	if !ok || i < 0 || i >= len(c.own) {
 		return out, ok
 	}
+	if c.Apart(i, s.Model) {
+		for id := range out {
+			if !GridCellColor(id) {
+				delete(out, id)
+			}
+		}
+	}
 	for id, v := range c.own[i] {
-		if GridCellTakes(s.Model, id) {
+		if c.Takes(i, s.Model, id) {
 			out[id] = strconv.FormatFloat(v, 'g', 6, 32)
 		}
 	}

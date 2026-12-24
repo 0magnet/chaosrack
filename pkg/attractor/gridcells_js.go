@@ -29,6 +29,9 @@ type gridHand struct {
 	shared map[string]string
 	// marked is what the marks on the panel say (cellMarksSync).
 	marked string
+	// panelOf is the model whose knobs the panel shows (panelMode), and written
+	// the one they were last written for (cellsShow).
+	panelOf, written string
 	// oldUnlinked is a scene from when FOCUS had no position for all having
 	// switched link-sw off (gridOldControl).
 	oldUnlinked bool
@@ -55,7 +58,8 @@ func (vi *viewGrid) cellTakes(id string, v float64) bool {
 
 // cellHolds reports whether a turn of control id is the cell's in focus.
 func (vi *viewGrid) cellHolds(id string) bool {
-	return vi.hand.cells.Focus > 0 && !(back.editing && GridCellColor(id)) && GridCellTakes(run.selectedMode, id)
+	c := &vi.hand.cells
+	return c.Focus > 0 && !(back.editing && GridCellColor(id)) && c.Takes(c.Cell(), run.selectedMode, id)
 }
 
 // cellRelease is the reset of control id: with FOCUS on a cell, the knob goes
@@ -92,8 +96,10 @@ func (vi *viewGrid) cellsClear() {
 	}
 	gridBackKeep(gridBackStep{cells: h.cells.Copy(), cellsKept: true})
 	h.cells.Clear(h.cells.Cell(), run.selectedMode)
+	vi.modelFollow()
 	vi.cellChanged()
 	vi.cellsShow()
+	son.sync()
 }
 
 // focusSet puts FOCUS on position n: 0 for all cells, then each.
@@ -105,6 +111,7 @@ func (vi *viewGrid) focusSet(n int) {
 	if was == 0 && h.cells.Focus > 0 {
 		vi.sharedKeep()
 	}
+	vi.modelFollow()
 	vi.cellsShow()
 }
 
@@ -182,6 +189,9 @@ func (vi *viewGrid) cellValue(i int, id string) (v float64, ok bool) {
 	if i < 0 || vi.n() <= 1 {
 		return 0, false
 	}
+	if vi.hand.cells.Apart(i, run.selectedMode) && !GridCellColor(id) {
+		return 0, false // the sweep is of the model the others draw
+	}
 	cols, _ := vi.shape()
 	sw := vi.sweepNow()
 	for _, p := range sw.Cell(i, vi.n(), cols) {
@@ -207,9 +217,16 @@ func (vi *viewGrid) cellsShow() {
 	}
 	h.showing = true
 	defer func() { h.showing = false; vi.cellMarksSync() }()
-	i := h.cells.Cell()
-	for _, p := range attractorParams[run.selectedMode] {
-		if !GridCellTakes(run.selectedMode, p.ID) {
+	i, now := h.cells.Cell(), vi.panelMode()
+	was := h.written
+	h.written = now
+	if was != "" && was != now { // its knobs are every cell's again
+		for _, p := range attractorParams[was] {
+			vi.showControl(p.ID, strconv.FormatFloat(float64(*p.Value), 'g', -1, 32), "input")
+		}
+	}
+	for _, p := range attractorParams[now] {
+		if !h.cells.Takes(i, run.selectedMode, p.ID) {
 			continue
 		}
 		v := float64(*p.Value)
@@ -307,14 +324,8 @@ func (vi *viewGrid) cellApply(mode string, i int) (undo func()) {
 		*p = float32(v)
 		undos = append(undos, func() { *p = prev })
 	}
-	figure := false
-	for _, p := range attractorParams[mode] {
-		if v, ok := c.Own(i, p.ID); ok && GridCellTakes(mode, p.ID) {
-			put(cellParam(mode, p.ID), v)
-			figure = true
-		}
-	}
-	if figure && modeInfo[mode].Class == ClassGeometry {
+	undos = append(undos, vi.cellFigureApply(mode, i))
+	if c.Figure(mode, i) && modeInfo[mode].Class == ClassGeometry {
 		gpu.staticDirty = true
 		undos = append(undos, func() { gpu.staticDirty = true })
 	}
@@ -375,6 +386,9 @@ func (vi *viewGrid) cellPaths(mode string, n int) (own [GridMax]bool, count int)
 		return own, 0
 	}
 	for i := range min(n, GridMax) {
+		if vi.hand.cells.Apart(i, mode) {
+			continue
+		}
 		if swept || vi.hand.cells.Figure(mode, i) {
 			own[i] = true
 			count++
@@ -382,6 +396,9 @@ func (vi *viewGrid) cellPaths(mode string, n int) (own [GridMax]bool, count int)
 	}
 	return own, count
 }
+
+// markModel stands for the MODEL knob among the marks.
+const markModel = "#model"
 
 // ── the marks on the knobs ──────────────────────────────────────────────
 
@@ -398,16 +415,19 @@ func (vi *viewGrid) cellMarksSync() {
 	type mark struct{ id, text, class string }
 	var marks []mark
 	if n > 1 {
-		ids := make([]string, 0, 16)
-		for _, p := range GridCellKnobs(run.selectedMode) {
-			ids = append(ids, p.ID)
+		switch letters := h.cells.ModelLetters(n); {
+		case back.editing:
+		case i >= 0 && h.cells.OwnModel(i) != "":
+			marks = append(marks, mark{markModel, GridCellName(i), "cellset"})
+		case i >= 0:
+			marks = append(marks, mark{markModel, "", "cellable"})
+		case letters != "":
+			marks = append(marks, mark{markModel, letters, ""})
 		}
-		for _, c := range gridCellColors {
-			if !strings.HasSuffix(c.id, "-lvl") { // in the hue's cell
-				ids = append(ids, c.id)
+		for _, id := range h.cells.KnobIDs(i, run.selectedMode) {
+			if strings.HasSuffix(id, "-lvl") && GridCellColor(id) { // in the hue's cell
+				continue
 			}
-		}
-		for _, id := range ids {
 			letters := h.cells.Letters(id, n)
 			lvl := strings.TrimSuffix(id, "-hue") + "-lvl"
 			own := func(i int) bool {
@@ -425,7 +445,7 @@ func (vi *viewGrid) cellMarksSync() {
 			}
 		}
 	}
-	key := run.selectedMode + strconv.Itoa(i)
+	key := run.selectedMode + strconv.Itoa(i) + vi.panelMode()
 	for _, m := range marks {
 		key += "|" + m.id + m.text + m.class
 	}
@@ -446,7 +466,14 @@ func (vi *viewGrid) cellMarksSync() {
 		old.Index(k).Call("remove")
 	}
 	for _, m := range marks {
-		cell := sweptCell(m.id)
+		cell := js.Undefined()
+		if m.id != markModel {
+			cell = sweptCell(m.id)
+		} else if b := bayOf(vi.panelMode()); b != nil {
+			if sel := dom.Doc.Call("getElementById", baySelectID(b.Label, b.N)); sel.Truthy() {
+				cell = sel.Call("closest", ".pcell")
+			}
+		}
 		if !cell.Truthy() {
 			continue
 		}
@@ -511,6 +538,7 @@ func (vi *viewGrid) cellsLinked(h string) {
 	cells.Focus = 0
 	vi.hand.cells = cells
 	vi.cellChanged()
+	son.sync()
 	if focus > 0 && focus <= vi.n() && vi.n() > 1 {
 		_ = inPageRack{}.Set("grid-focus", strconv.Itoa(focus)) //nolint:errcheck // a position the dial has
 	}
@@ -519,7 +547,7 @@ func (vi *viewGrid) cellsLinked(h string) {
 // cellsLink appends what the cells hold, and FOCUS, to a link.
 func (vi *viewGrid) cellsLink(b *strings.Builder) {
 	c := &vi.hand.cells
-	if s := c.Link(run.selectedMode, vi.n()); s != "" {
+	if s := c.Link(run.selectedMode, vi.n(), vi.modelValue); s != "" {
 		b.WriteString("&" + LinkGridCells + "=" + s)
 	}
 	if c.Focus > 0 {
@@ -579,3 +607,37 @@ func (o *cellOutline) sync(i int, rects [][4]int, left, top, sx, sy float64) {
 
 // cellsShowNow is cellsShow, for a panel just built.
 func cellsShowNow() { grid.cellsShow() }
+
+// modelValue is where the rack has knob id, whichever model it is of: what a
+// cell with a model of its own starts from.
+func (vi *viewGrid) modelValue(id string) (v float64, ok bool) {
+	for i := range vi.n() {
+		if p := cellParam(vi.hand.cells.OwnModel(i), id); p != nil {
+			return float64(*p), true
+		}
+	}
+	return 0, false
+}
+
+// cellFigureApply is cellApply for the model's knobs alone.
+func (vi *viewGrid) cellFigureApply(mode string, i int) (undo func()) {
+	c := &vi.hand.cells
+	model := c.Model(i, mode)
+	type held struct {
+		at *float32
+		v  float32
+	}
+	var was []held
+	for _, p := range attractorParams[model] {
+		if v, ok := c.Own(i, p.ID); ok && c.Takes(i, mode, p.ID) {
+			at := cellParam(model, p.ID)
+			was = append(was, held{at, *at})
+			*at = float32(v)
+		}
+	}
+	return func() {
+		for _, h := range was {
+			*h.at = h.v
+		}
+	}
+}

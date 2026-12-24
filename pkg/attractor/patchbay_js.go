@@ -80,6 +80,7 @@ func recallLink(snapshot string, reset bool) {
 		onResetAll(js.Undefined(), nil)
 		linkOnlyReset()
 	}
+	grid.focusAll() // the link's model is the rack's
 	if knownMode(mode) && mode != run.selectedMode {
 		if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
 			sel.Set("value", mode)

@@ -305,6 +305,7 @@ func inBox(b, rg [4]float64) bool {
 // place of the last model's, its controls' boxes, and their pointers and
 // readouts calibrated to it and turned to this rack's values.
 func (r *Rack) useBank(model string) {
+	r.grid.hand.panelOf = model
 	if model != "turtle" {
 		r.releaseTurtleAim()
 	}
@@ -484,7 +485,7 @@ func (r *Rack) set(id, value string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", id, err)
 	}
-	if r.cellTakes(c, v) {
+	if r.cellModelTakes(id, v) || r.cellTakes(c, v) {
 		return nil // one cell's
 	}
 	if v == c.Value {
@@ -779,7 +780,7 @@ func (r *Rack) turn(c *racktui.Control) {
 	if ro, ok := r.reads[c.ID]; ok {
 		s := ro.show(c)
 		if c.ID == r.selector && c.Value != "" {
-			s = r.modelName(r.familyMember(c.Value))
+			s = r.modelName(r.familyShown(c.Value))
 		}
 		r.write(ro.item, s)
 	}
@@ -1279,7 +1280,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		}
 		heard.snugView(&v, w, h)
 		s.scale = v.Scale
-		return flatPicture(heard, v, g, w, h, look.bg, rec), nil
+		stagesPose(plans, drawn, zoom)
+		r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
+		return flatPicture(heard, v, g, w, h, look.bg, rec, r.stagesBeside(plans, look, shape, w)), nil
 	}
 	game := isGame(key)
 	var gameFit [][3]float64
@@ -1362,6 +1365,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, inOpening)
 		}
 	}
+	stagesPose(plans, drawn, zoom)
 	r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 	if inLat {
 		// SRC: the model drawn by the Lattice instead (latticefig.go).
@@ -1395,7 +1399,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		o.View.LineWidth = max(1, int(math.Round(look.line)))
 		// The lines, for the GPU to draw with what follows them here.
 		if g.n > 1 {
-			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, rec.frame)
+			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, rec.frame)
 		} else {
 			r.recordOne(key, fig, o, src, draw1, rec.frame)
 			if len(skinTris) > 0 {
@@ -1415,7 +1419,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.mu.Unlock()
 		m = draw1(fig, o)
 	} else {
-		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look.dots, nil)
+		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, nil)
 	}
 	s.afterglow(m, glowKeep(heard.glow, dt), persist)
 	s.setShown(m)
@@ -1734,12 +1738,29 @@ func (r *Rack) model() string {
 // position on the MODEL knob, and any other model itself. Called with r.mu
 // held.
 func (r *Rack) familyMember(key string) string {
-	for _, c := range r.ctls {
-		if isFamily(c.ID) && len(c.Options) > 0 && c.Options[0] == key {
-			return c.Value
-		}
+	if dial := r.familyDial(key); dial != "" {
+		return r.value(dial)
 	}
 	return key
+}
+
+// familyShown is familyMember by where the dial stands on the panel, which may
+// be a cell's (cellModelShow).
+func (r *Rack) familyShown(key string) string {
+	if dial := r.familyDial(key); dial != "" {
+		return r.ctls[r.byID[dial]].Value
+	}
+	return key
+}
+
+// familyDial is the lettered dial of the family key is the first of.
+func (r *Rack) familyDial(key string) string {
+	for _, c := range r.ctls {
+		if isFamily(c.ID) && len(c.Options) > 0 && c.Options[0] == key {
+			return c.ID
+		}
+	}
+	return ""
 }
 
 // latticeSolid marks the Lattice's own solids on its SRC, as the page does.

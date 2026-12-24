@@ -657,7 +657,7 @@ Grid — how many views of the model are drawn: 1, 2, 3, 4, 6, 8, 9, 12 or 16. T
 A grid is not that many instruments configured by hand: pick what varies with the Sweep dial and the cells draw that parameter's range, which is a contact sheet of one setting rather than sixteen panels to fill in.
 The camera stands off far enough for the largest cell to fit, so the figures in a sheet are to one scale. They fill their cells as they are posed; figures that turn are fitted all the way round, so that none is cut off.
 A sweep of a list shorter than the grid leaves the cells it does not need out, and the others take their room.
-Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name. GRID's L hides them.
+Each cell shows what it holds in its top left corner, in the parameter's own units (R 2.45 on the torus, or R 2.45 · r 1.2 with two sweeps), or the coloring's name, and its model's when they differ. GRID's L hides them.
 A click on a cell focuses it. A shift click narrows from and to to the values of the cells either side of it, so the sheet zooms into the parameter space there. A double click makes the cell the model's own setting: its values go onto the knobs and the grid goes back to one cell. B on from puts back what the last of these changed.
 
 - <!-- key: view-n=0 --> 1 — a single view
@@ -821,15 +821,21 @@ Reset sweep end
 
 <!-- key: grid-focus-cell -->
 Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.
-With a cell chosen it has an outline, and the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.
+With a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.
 A click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.
+MODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.
+Each model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.
+Every cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.
+Some models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,
+and Bifurcation, Poincaré Section, Spectrogram, FVF, Recurrence Plot, Rutt-Etra, RTA and Transfer Function.
+Two or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.
 What is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.
 The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.
 A knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.
-So are knobs that go on from the frame before, as Sound Tube's do, and those of a model that there is only one of at a time, as the games, the shaders and the scopes.
-A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point leaves its cell empty once it is there, as it does the whole view. With many cells the trails run on more slowly, so that the picture stays smooth.
+Of the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.
+A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.
 A route moves a knob in every cell, each about its own setting.
-Another model has its own settings: Focus goes back to all, the cells keep their colors, and the knobs set for a cell are there again with the model. With fewer cells the settings of those left out are kept for when they return.
+The knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.
 Links, presets and scenes keep the settings of the cells shown.
 It needs a grid of more than one cell.
 
@@ -841,7 +847,7 @@ Reset focus (all)
 ### Focus buttons
 
 - <!-- key: trio.grid-focus=0 --> the next cell
-- <!-- key: trio.grid-focus=1 --> C: clear — take away what was set by hand in the chosen cell, or in every cell with Focus on all (lit while there is something to clear). B on from puts it back
+- <!-- key: trio.grid-focus=1 --> C: clear — take away what was set by hand in the chosen cell, its own model too, or in every cell with Focus on all (lit while there is something to clear). B on from puts it back
 - <!-- key: trio.grid-focus=2 --> the cell before, and before the first all of them
 
 ### Clear a cell

@@ -85,13 +85,50 @@ func TestOnlyTheCellsThatDifferRunAPath(t *testing.T) {
 	if count != 1 || !own[1] {
 		t.Errorf("%d cells run paths, B %v; want B alone", count, own[1])
 	}
-	if order, unseen := gridPassOrder(own, count, 4); !slices.Equal(order, []int{0, 2, 3, 1}) || unseen {
+	if order, unseen := gridPassOrder(own, [GridMax]bool{}, 4); !slices.Equal(order, []int{0, 2, 3, 1}) || unseen {
 		t.Errorf("they are drawn in order %v, the shared one unseen %v", order, unseen)
 	}
 	sweepTo(t, "lorenz", "lorenz-s")
 	own, count = grid.cellPaths("lorenz", 4)
-	if _, unseen := gridPassOrder(own, count, 4); count != 4 || !unseen {
+	if _, unseen := gridPassOrder(own, [GridMax]bool{}, 4); count != 4 || !unseen {
 		t.Errorf("under a sweep of a constant %d of 4 run paths, the shared one unseen %v", count, unseen)
+	}
+}
+
+// A cell with a model of its own is drawn last, from buffers of its own, with
+// its knobs on that model, and Model Out plays it while it is in focus.
+func TestACellDrawsAModelOfItsOwn(t *testing.T) {
+	c := cellsOf(t, "lorenz")
+	if _, count, _ := grid.cellsApart("lorenz", 4); count != 0 {
+		t.Errorf("%d cells have models of their own with none given", count)
+	}
+	c.ModelSet(1, "rossler", "lorenz", ModelColors{}, false)
+	c.ModelSet(2, "mira", "lorenz", ModelColors{}, false)
+	c.Set(0, "lorenz-r", 60)
+	own, _ := grid.cellPaths("lorenz", 4)
+	apart, count, pathed := grid.cellsApart("lorenz", 4)
+	if count != 2 || !apart[1] || !apart[2] || pathed != 2 || own[1] || own[2] {
+		t.Fatalf("%d cells apart %v, %d of them paths, and %v run the rack's", count, apart, pathed, own)
+	}
+	if order, unseen := gridPassOrder(own, apart, 4); !slices.Equal(order, []int{3, 0, 1, 2}) || unseen {
+		t.Errorf("they are drawn in order %v, the shared one unseen %v", order, unseen)
+	}
+	p := paramValue("rossler", "rossler-c")
+	was := *p
+	c.Set(1, "rossler-c", 9)
+	undo := grid.cellApply("lorenz", 1)
+	at := *p
+	undo()
+	if at != 9 || *p != was {
+		t.Errorf("Rössler's c is %v in the cell's pass and %v after it", at, *p)
+	}
+	c.Focus = 2
+	if grid.panelMode() != "rossler" || grid.modelHeard() != "rossler" || !grid.cellHolds("rossler-c") || grid.cellHolds("lorenz-r") {
+		t.Errorf("in focus the panel shows %s and Model Out plays %s", grid.panelMode(), grid.modelHeard())
+	}
+	c.Focus = 0
+	if grid.panelMode() != "lorenz" || grid.modelHeard() != "lorenz" {
+		t.Errorf("with FOCUS on all the panel shows %s", grid.panelMode())
 	}
 }
 

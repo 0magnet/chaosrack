@@ -375,6 +375,9 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 			return
 		}
 		set["view-n"] = "0"
+		if g.cells.Apart(i, r.grid.model) {
+			set[r.selector] = g.cells.OwnModel(i)
+		}
 		r.gridChange(set)
 	default:
 		at := i + 1
@@ -395,13 +398,23 @@ func (r *Rack) gridChange(set map[string]string) {
 	for id := range set {
 		was[id] = r.value(id)
 	}
+	model, chosen := set[r.selector]
+	if chosen {
+		was[r.selector] = r.model()
+		for _, id := range attractor.GridCellColorIDs() {
+			was[id] = r.value(id) // a model brings its colors
+		}
+	}
 	// The grid's size first, as a link's are, so a promoted cell's values
 	// are set on the one cell the grid is left with.
 	if v, ok := set["view-n"]; ok {
 		_ = r.set("view-n", v) //nolint:errcheck // a value the dial has
 	}
+	if chosen {
+		_ = r.playModel(model) //nolint:errcheck // a model a cell had
+	}
 	for id, v := range set {
-		if id != "view-n" {
+		if id != "view-n" && id != r.selector {
 			_ = r.set(id, v) //nolint:errcheck // a value the cell was drawn with
 		}
 	}
@@ -450,8 +463,11 @@ func (r *Rack) gridBack() {
 	if v, ok := was["view-n"]; ok {
 		_ = r.set("view-n", v) //nolint:errcheck // the value it had
 	}
+	if v, ok := was[r.selector]; ok {
+		_ = r.playModel(v) //nolint:errcheck // the model it was
+	}
 	for id, v := range was {
-		if id != "view-n" {
+		if id != "view-n" && id != r.selector {
 			_ = r.set(id, v) //nolint:errcheck // the value it had
 		}
 	}

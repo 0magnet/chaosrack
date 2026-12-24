@@ -175,7 +175,8 @@ func (b *backLayer) bindLUT() bool {
 }
 
 // editMode is the model the panel shows: the layer's while Back is on
-// (backLayerModel), the running model otherwise. Every backdrop with colors
+// (backLayerModel), the running model otherwise, or the one the Grid's cell in
+// FOCUS has for its own. Every backdrop with colors
 // is also a model, and so is the shader, so the MODEL knob and the bank
 // show its own controls.
 func editMode() string {
@@ -184,7 +185,7 @@ func editMode() string {
 			return m
 		}
 	}
-	return run.selectedMode
+	return grid.panelMode()
 }
 
 // backLayerModel is the model Back points the bank at: BEHIND's, where it

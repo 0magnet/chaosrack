@@ -37,6 +37,10 @@ type camera struct {
 	modelMat mgl32.Mat4 // ball.orient · the euler pose; see rebuildModelMatrix
 	viewMat  mgl32.Mat4 // the look-at; the textured program is fed it too
 
+	// cellScale is how much a Grid cell's own model is enlarged while it is
+	// drawn (cellPose), 0 for the rack's.
+	cellScale float32
+
 	ball trackball
 	ctl  cameraControls
 }

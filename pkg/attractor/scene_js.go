@@ -492,6 +492,7 @@ func (s *scenePlayer) show(out scenekit.Out) {
 	opening.off = true
 	if ly.Model != "" && ly.Model != run.selectedMode {
 		switchedAt := perfNowMS()
+		grid.focusAll() // a layer's model is the rack's
 		if p := rackSetControl("mode-select", ly.Model); p != "" {
 			s.say(fmt.Sprintf("model %s: %s", ly.Model, p))
 			return

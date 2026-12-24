@@ -32,6 +32,8 @@ type cloudState struct {
 	iterate   iterateRing
 	// params is the rack's constants, which both are run at.
 	params *dynamics.ParamSet
+	// within is the box a cell's own model is held in.
+	within attractor.GridPathBox
 }
 
 // cloudYieldSteps is how many evaluations go by between two chances for
@@ -172,7 +174,7 @@ func (c *cloudState) iterateRun(key, consts string, paused bool, n int) bool {
 		}
 		p := ring.orbits.At(ring.orbit)
 		x, y, z := m.Step(p[0], p[1], p[2])
-		if !dynamics.Bounded(x, y, z) {
+		if !dynamics.Bounded(x, y, z) || c.within.Strayed([3]float64{x, y, z}) {
 			p = m.Start(ring.orbit, orbits)
 			x, y, z = p[0], p[1], p[2]
 		}

@@ -123,14 +123,15 @@ func updateInfoOverlay() {
 	if showInfo.IsNull() || showInfo.IsUndefined() || !showInfo.Get("checked").Bool() {
 		return
 	}
-	text, ok := attractorDescriptions[run.selectedMode]
+	mode := grid.panelMode()
+	text, ok := attractorDescriptions[mode]
 	if !ok {
-		text = run.selectedMode
+		text = mode
 	}
 	// The turtle path knows something specific about the figure currently on
 	// screen — whether it closes, drifts or screws away — which the static
 	// description cannot say.
-	if run.selectedMode == "turtle" {
+	if mode == "turtle" && run.selectedMode == "turtle" {
 		if label := turtle.shapeLabel(); label != "" {
 			text += "\n\n" + label
 		}
@@ -168,7 +169,11 @@ func onModeChange(this js.Value, args []js.Value) any {
 		chooseBackdrop(sel.Get("value").String())
 		return nil
 	}
+	if sel.Truthy() && grid.modelTakes(sel.Get("value").String()) {
+		return nil // the cell in focus has it for its own
+	}
 	grid.focusAll() // the model is every cell's
+	defer func() { grid.hand.panelOf, grid.hand.written = "", "" }()
 	if sel.Truthy() {
 		// A model the audio rack does not offer, asked for by a scene or a
 		// preset, has no option, and is refused.

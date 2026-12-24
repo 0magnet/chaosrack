@@ -72,7 +72,7 @@ func (r *Rack) modelSwitchSet(id string) (more [][2]string) {
 		return nil
 	}
 	down := r.value(id) == "1"
-	sws := r.modelSwitches(r.model())
+	sws := r.modelSwitches(r.panelModel())
 	if n >= len(sws) {
 		// A switch the model does not use stays down.
 		if down {

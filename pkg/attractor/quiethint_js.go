@@ -26,7 +26,7 @@ var quietNote struct {
 // last look, and writes or clears the note.
 func quietNoteStep(frames float64) {
 	q := &quietNote
-	mode := run.selectedMode
+	mode := grid.panelMode()
 	peak := float32(1)
 	needs := QuietNeeds(mode, !opening.off, len(keys.sounding()) > 0)
 	waiting := LoopWaits(mode, loops.loop.State())

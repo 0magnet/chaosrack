@@ -260,3 +260,15 @@ func sectAdvancer(_ string, sys dynamics.FlowSys4, dt float64) func(s *[4]float6
 	}
 	return func(s *[4]float64) { *s = sys.StepAt(*s, 0, dt) }
 }
+
+// redraw draws the ring as it stands, for a paused grid, and is false when it
+// is not mode's or not on.
+func (r *ringTrail) redraw(mode string) bool {
+	if !r.on || r.sig != mode+"|"+strconv.Itoa(sim.steps) {
+		return false
+	}
+	glctx.GL.Call("useProgram", gpu.program)
+	setTraceUniforms(false)
+	r.uploadAndDraw(r.head, 0)
+	return true
+}

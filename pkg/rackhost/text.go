@@ -150,7 +150,7 @@ func (r *Rack) TextInUse() map[string]string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	var ids []string
-	switch r.model() {
+	switch r.panelModel() {
 	case "custom":
 		for i := range 4 {
 			id := "custom-eq-" + strconv.Itoa(i)

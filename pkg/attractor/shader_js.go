@@ -323,6 +323,7 @@ func (m *shaderModel) load(name string, src []byte, read func(string) ([]byte, e
 // skin.
 func (m *shaderModel) show() {
 	if bgVisual != "shader" && skin.source != "shader" && run.selectedMode != "shader" {
+		grid.focusAll() // and not one cell's
 		rackSetControl("mode-select", "shader")
 	}
 }

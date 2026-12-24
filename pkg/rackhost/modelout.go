@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
@@ -24,7 +25,9 @@ import (
 type modelVoice struct {
 	params *dynamics.ParamSet // the rack's constants, which it runs at
 
-	want         string  // the model chosen
+	want         string // the model chosen
+	cell         int    // the cell of the Grid it is of, or -1
+	splice       attractor.ModelOutSplice
 	speed, level float64 // SPD as steps a sample, LVL as 0..1
 
 	mode       string // the model the state was seeded for
@@ -59,9 +62,15 @@ func (v *modelVoice) plays() (known bool) {
 	return known
 }
 
-// render fills out[c][:n] with n samples of x, y and z: silence for a model
-// with no equations.
+// render fills out[c][:n] with n samples of x, y and z, with no step where what
+// is played changes.
 func (v *modelVoice) render(out *[3][]float32, n int) {
+	v.play(out, n)
+	v.splice.Join(v.want+" "+strconv.Itoa(v.cell), out, n, sampleRate)
+}
+
+// play is render before the join: silence for a model with no equations.
+func (v *modelVoice) play(out *[3][]float32, n int) {
 	for c := range out {
 		if cap(out[c]) < n {
 			out[c] = make([]float32, n)

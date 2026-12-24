@@ -65,22 +65,22 @@ func TestGridCellsGoThroughALink(t *testing.T) {
 	c.Set(2, "ck-color-base-hue", 120)
 	c.Set(9, "lorenz-r", 3)
 	c.Set(1, "clifford-a", 1)
-	text := c.Link("lorenz", 4)
+	text := c.Link("lorenz", 4, nil)
 	if text != "B:r:45.5;C:.gc:8,.sh:120" {
 		t.Errorf("the link says %q", text)
 	}
-	if c.Link("lorenz", 1) != "" {
+	if c.Link("lorenz", 1, nil) != "" {
 		t.Error("a grid of one cell has cells in its link")
 	}
 	var back GridCells
 	back.LinkRead("lorenz", text)
-	if again := back.Link("lorenz", 4); again != text {
+	if again := back.Link("lorenz", 4, nil); again != text {
 		t.Errorf("it came back as %q", again)
 	}
 	// Out of range, unknown and broken parts do no harm.
 	var odd GridCells
 	odd.LinkRead("lorenz", "B:r:9999,zz:1,r:NaN;Z:r:2;b:r:2;;C:.gc:77;D")
-	if got := odd.Link("lorenz", 16); got != "B:r:60" {
+	if got := odd.Link("lorenz", 16, nil); got != "B:r:60" {
 		t.Errorf("a broken link gave %q, want rho at its end", got)
 	}
 }
@@ -91,7 +91,7 @@ func TestEveryCellKnobGoesThroughALink(t *testing.T) {
 		for _, p := range GridCellKnobs(m) {
 			var c, back GridCells
 			c.Set(0, p.ID, float64(p.Max))
-			back.LinkRead(m, c.Link(m, 4))
+			back.LinkRead(m, c.Link(m, 4, nil))
 			if v, ok := back.Own(0, p.ID); !ok || math.Abs(v-float64(p.Max)) > 1e-3*math.Max(1, math.Abs(v)) {
 				t.Errorf("%s %s came back as %v, %v, want %v", m, p.ID, v, ok, p.Max)
 			}

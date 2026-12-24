@@ -63,6 +63,7 @@ func (r *Rack) ShaderLoad(name string, src []byte, read func(name string) ([]byt
 	if len(p.Notes) > 0 {
 		r.shaders.noticeSet(p.Name + ": " + strings.Join(p.Notes, "; "))
 	}
+	r.focusAll() // it stands only once
 	r.mu.Unlock()
 	if r.selector != "" {
 		if err := r.Set(r.selector, "shader"); err != nil {

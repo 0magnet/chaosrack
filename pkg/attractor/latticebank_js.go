@@ -145,6 +145,7 @@ func enterLattice() {
 // only resyncs the rack when it is already the one running (a switch of
 // lat-on alone changes what the knob shows and what the bank holds).
 func chooseModel(mode string) {
+	grid.focusAll() // the lattice is the rack's
 	if mode == editMode() {
 		syncCategoryRotaries()
 		buildParamPanel(mode)

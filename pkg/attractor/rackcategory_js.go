@@ -893,7 +893,7 @@ func onBayRotary(label string, bay int) {
 	// position takes the running model out of it. Not while the knob is on the
 	// backdrop, which the lattice has nothing to do with.
 	switch {
-	case back.editing:
+	case back.editing || grid.hand.cells.Focus > 0: // nor with one cell of the Grid
 	case mode == "lattice":
 		if latticeShown(editMode()) {
 			syncCategoryRotaries()

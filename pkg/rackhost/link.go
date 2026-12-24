@@ -353,7 +353,7 @@ func (r *Rack) linkEffectSet(on bool) {
 	r.sound.wob.SetBypass(!on)
 	r.sound.mu.Unlock()
 	r.mu.Lock()
-	r.showModelSwitches(r.model())
+	r.showModelSwitches(r.panelModel())
 	r.mu.Unlock()
 }
 

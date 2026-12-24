@@ -76,19 +76,37 @@ type modelVoice struct {
 	pair           CoupledVoice        // the Coupled Pair's
 	scr            [3][]float32
 	renderedAt, rn float64 // the frame and length a window was last made for
+	splice         ModelOutSplice
 }
 
-// render fills out[c][:n] with n samples of x, y and z at sample rate sr.
+// render fills out[c][:n] with n samples of x, y and z at sample rate sr: the
+// model of the Grid's cell in FOCUS, as it is set there, or the rack's.
 func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
+	c := &grid.hand.cells
+	i, of := c.Cell(), run.selectedMode
+	if grid.n() > 1 && i >= 0 && (c.Apart(i, of) || c.Figure(of, i)) {
+		undo := grid.cellFigureApply(run.selectedMode, i)
+		defer undo()
+		of = GridCellName(i) + " " + c.Model(i, of)
+	}
+	v.play(out, n, sr, grid.modelHeard(), of)
+	v.splice.Join(of, out, n, sr)
+}
+
+// play is render for mode, playing of.
+func (v *modelVoice) play(out *[3][]float32, n int, sr float64, mode, of string) {
 	for c := range out {
 		if cap(out[c]) < n {
 			out[c] = make([]float32, n)
 		}
 		out[c] = out[c][:n]
 	}
-	mode := run.selectedMode
 	if mode == modelCoupledPair.Key {
 		coupledVoiceRender(&v.pair, out, n, sr)
+		return
+	}
+	if mode != run.selectedMode && !GridPathed(mode) {
+		v.stageOut(out, n, sr, mode)
 		return
 	}
 	if c, own := figureCycle(mode); own {
@@ -107,7 +125,7 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 	}
 	sys, flow := dynamics.FlowSteered4(mode, &v.hold)
 	if flow {
-		v.flow(out, n, sys, mode)
+		v.flow(out, n, sys, mode, of)
 	} else if !v.scan(out, n, sr) {
 		for c := range out {
 			clear(out[c])
@@ -118,7 +136,7 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 }
 
 // flow integrates the model's own equations, SPD steps a sample.
-func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode string) {
+func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode, of string) {
 	reseed := func() {
 		ic := dynamics.InitCondFor(mode)
 		v.x, v.y, v.z = float64(ic[0]), float64(ic[1]), float64(ic[2])
@@ -130,8 +148,8 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 		v.acc = 0
 		v.scale.Reset() // an escaped orbit's swing is not the new one's
 	}
-	if v.mode != mode {
-		v.mode = mode
+	if v.mode != of {
+		v.mode = of
 		reseed()
 		v.scale.Reset()
 	}
@@ -171,8 +189,12 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4, mode 
 // scan plays the drawn trail as one period of a waveform, for a model with
 // no equations to run. False when there is no trail.
 func (v *modelVoice) scan(out *[3][]float32, n int, sr float64) bool {
-	steps := sim.steps
-	if steps < 2 || len(sim.vertBuf) < steps*4 || sr <= 0 {
+	return v.scanTrail(out, n, sr, sim.vertBuf, sim.steps)
+}
+
+// scanTrail is scan of the steps points in verts, x, y, z and age each.
+func (v *modelVoice) scanTrail(out *[3][]float32, n int, sr float64, verts []float32, steps int) bool {
+	if steps < 2 || len(verts) < steps*4 || sr <= 0 {
 		return false
 	}
 	inc := 440 * modelSpeed() / sr
@@ -184,7 +206,7 @@ func (v *modelVoice) scan(out *[3][]float32, n int, sr float64) bool {
 		t := float32(f - float64(j))
 		a, b := j*4, min(j+1, steps-1)*4
 		for c := range 3 {
-			out[c][i] = sim.vertBuf[a+c]*(1-t) + sim.vertBuf[b+c]*t
+			out[c][i] = verts[a+c]*(1-t) + verts[b+c]*t
 		}
 	}
 	return true
@@ -196,8 +218,11 @@ func (v *modelVoice) scan(out *[3][]float32, n int, sr float64) bool {
 // equations are: X against Y has to keep the figure's proportions, or a
 // scope fed the two would draw a different shape.
 func (v *modelVoice) beamOut(out *[3][]float32, n int, sr float64) {
-	f := beamFrameNow()
-	p := &beam.path
+	v.beamRound(out, n, sr, &beam.path, beamFrameNow())
+}
+
+// beamRound is beamOut of path p, measured in frame f.
+func (v *modelVoice) beamRound(out *[3][]float32, n int, sr float64, p *beamPath, f beamFrame) {
 	total := p.length(f)
 	step := beamSpeed() / sr
 	g := float64(modelOut.level) / 100
@@ -354,7 +379,7 @@ func modelOutModuleOn(ctx js.Value) js.Value {
 // modelIsHeard reports whether any of the model's outputs reaches a speaker:
 // pinned to one on the Mixer, on a model that has a signal.
 func modelIsHeard() bool {
-	if !hasModelOut(run.selectedMode) {
+	if !hasModelOut(grid.modelHeard()) {
 		return false
 	}
 	for _, k := range modelOutKeysMix {

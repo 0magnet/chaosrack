@@ -137,7 +137,10 @@ func setViewport(r [4]int) {
 // geometry but not a clear or a full-screen effect, and without it the
 // second pass's background wipes the first pass's figure.
 func drawViewPasses(mode string) {
-	gridDriftStep()
+	if !run.paused {
+		gridDriftStep()
+		pausedCells.forget()
+	}
 	gridPageFollow()
 	gridPagerSync()
 	rects := viewRects()
@@ -167,15 +170,22 @@ func drawViewPasses(mode string) {
 	// A cell with constants of its own draws a path of its own
 	// (gridpaths_js.go), after the ones that share: those may be replays.
 	own, ownCount := grid.cellPaths(mode, n)
-	paths.frame(mode, ownCount)
+	// One with a model of its own shares nothing with them (gridmodels_js.go).
+	apart, apartCount, apartPaths := grid.cellsApart(mode, n)
+	if apartCount > 0 {
+		stages.frameBegin()
+	}
+	paths.frame(mode, ownCount, apartPaths)
 	replay := isAttractorMode(mode) && !isAudioEmbedding(mode) &&
 		!startSweepOn(mode) && !ring.on && !sect.on && !crtBeam() && !scopeFaceOn()
-	gpu.lastTrace.ok = false
+	if !run.paused {
+		gpu.lastTrace.ok = false
+	}
 	// And every cell at the frame's rainbow, which moves on once a frame.
 	phase := style.gradientPhase
 	glctx.GL.Call("enable", glctx.Types.ScissorTest)
-	order, unseen := gridPassOrder(own, ownCount, len(rects))
-	if unseen {
+	order, unseen := gridPassOrder(own, apart, len(rects))
+	if unseen && isAttractorMode(mode) && !run.paused {
 		// Every cell has a path of its own: the shared one still runs, for
 		// what goes by it (λ, HOLD's readout, Model Out, a link).
 		viewPass = 0
@@ -191,10 +201,10 @@ func drawViewPasses(mode string) {
 		r := rects[i]
 		// Overlaid, replayed cells are the one trace drawn again where it
 		// already is: the first is the whole picture.
-		if replay && grid.overlay && !passFirst && !own[i] {
+		if replay && grid.overlay && !passFirst && !own[i] && !apart[i] {
 			continue
 		}
-		if sheet.Empty(i, n, cols) {
+		if sheet.Empty(i, n, cols) && !apart[i] {
 			continue // the list of maps or sources ended before it
 		}
 		// The sweep is a SOURCE for one parameter rather than a value of
@@ -204,18 +214,26 @@ func drawViewPasses(mode string) {
 		restore := applySweep(mode, i, n)
 		undo := grid.cellApply(mode, i)
 		viewPass = i
+
 		passTint = sheet.Tint(i, n, cols, grid.overlay)
 		if grid.hand.cells.GridCellColored(i) {
 			passTint = nil
 		}
 		glctx.GL.Call("scissor", r[0], r[1], r[2], r[3])
 		setViewport(r)
-		if replay && !own[i] && !passFirst && gpu.lastTrace.ok {
+		switch {
+		case apart[i]:
+			style.gradientPhase = phase
+			stages.draw(i, grid.hand.cells.Model(i, mode), r)
+		case run.paused && !own[i] && isAttractorMode(mode) && surfaceModes[mode] == nil && !swarm.on:
+			style.gradientPhase = phase
+			pausedCells.draw(mode, i, replay)
+		case replay && !own[i] && !passFirst && gpu.lastTrace.ok:
 			redrawTrace()
-		} else {
+		default:
 			end := func() {}
 			if own[i] {
-				end = paths.begin(mode, i)
+				end = paths.begin(mode, i, false)
 			}
 			style.gradientPhase = phase
 			generateForMode(mode)
@@ -250,18 +268,72 @@ func drawViewPasses(mode string) {
 }
 
 // gridPassOrder is the order cells are drawn in: those that share a trace, so
-// that it can be replayed, then those with a path of their own. unseen is a
-// shared path that no cell shows.
-func gridPassOrder(own [GridMax]bool, count, cells int) (order []int, unseen bool) {
-	order = make([]int, 0, cells)
-	for _, second := range [...]bool{false, true} {
+// that it can be replayed, then those with a path of their own, then those with
+// a model of their own. unseen is a shared path that no cell shows.
+func gridPassOrder(own, apart [GridMax]bool, cells int) (order []int, unseen bool) {
+	order, unseen = make([]int, 0, cells), true
+	for turn := range 3 {
 		for i := range cells {
-			if own[i] == second {
-				order = append(order, i)
+			at := 0
+			switch {
+			case apart[i]:
+				at = 2
+			case own[i]:
+				at = 1
+			}
+			if at == turn {
+				order, unseen = append(order, i), unseen && at > 0
 			}
 		}
 	}
-	return order, count > 0 && count >= cells
+	return order, unseen
+}
+
+// pausedGrid is what the cells of a paused grid show, where each has a trace of
+// its own that the next frame would run on: a start sweep's, a sound's.
+type pausedGrid struct {
+	verts [GridMax][]float32
+	mode  [GridMax]js.Value
+	of    [GridMax]string
+}
+
+var pausedCells pausedGrid
+
+// forget lets the traces kept go, once the grid runs again.
+func (p *pausedGrid) forget() {
+	if p.of != [GridMax]string{} {
+		*p = pausedGrid{}
+	}
+}
+
+// draw draws cell i of a paused grid as it stood. replay is set where every
+// cell shows the one trace.
+func (p *pausedGrid) draw(mode string, i int, replay bool) {
+	switch {
+	case densityShowing(mode):
+		drawDensityQuad()
+		return
+	case ring.redraw(mode):
+		return
+	case replay && gpu.lastTrace.ok:
+		redrawTrace()
+		return
+	}
+	of := mode + "|" + strconv.Itoa(grid.n()) + "|" + strconv.Itoa(sim.steps)
+	if p.of[i] != of {
+		generateForMode(mode)
+		p.of[i], p.verts[i], p.mode[i] = of, append([]float32(nil), gpu.verts...), gpu.lastTrace.mode
+		return
+	}
+	if scopeFaceOn() {
+		drawScopeGraticule(view.fitExtent)
+	}
+	glctx.GL.Call("useProgram", gpu.program)
+	setTraceUniforms(false)
+	center, ready := sim.centerOffset, sim.centerReady
+	sim.centerOffset, sim.centerReady = [3]float32{}, true // they were centered when they were kept
+	gpu.uploadVerticesOnly(p.verts[i], p.mode[i], len(p.verts[i])/4)
+	sim.centerOffset, sim.centerReady = center, ready
 }
 
 // differsBy reports whether id is one of mode's own swept parameters.

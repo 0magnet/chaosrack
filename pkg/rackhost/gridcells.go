@@ -30,15 +30,10 @@ type gridHand struct {
 	sharedBox  attractor.GridPathBox
 	sharedRest attractor.GridPathRest
 	sharedKey  string
-}
-
-// cellIDs are the controls a cell of the model can have for itself.
-func (r *Rack) cellIDs() []string {
-	var ids []string
-	for _, p := range attractor.GridCellKnobs(r.grid.model) {
-		ids = append(ids, p.ID)
-	}
-	return append(ids, attractor.GridCellColorIDs()...)
+	// panelOf is the model whose bank the panel shows, and heard the constants
+	// Model Out plays the focused cell at.
+	panelOf string
+	heard   *dynamics.ParamSet
 }
 
 // focusSet puts FOCUS on position n: 0 for all cells, then each. Called with
@@ -80,6 +75,9 @@ func (r *Rack) cellsForget() {
 // cellsChanged follows a change of what the cells hold. Called with r.mu held.
 func (r *Rack) cellsChanged() {
 	r.refigure.Store(true)
+	r.sound.mu.Lock()
+	r.modelHeardSet()
+	r.sound.mu.Unlock()
 	r.placeSweptMarks()
 }
 
@@ -87,31 +85,28 @@ func (r *Rack) cellsChanged() {
 // those of every cell again. Called with r.mu held.
 func (r *Rack) cellsShow() {
 	h := &r.grid.hand
-	for id, v := range h.shared {
-		if h.cells.Focus == 0 {
-			delete(h.shared, id)
-		}
+	was := h.shared
+	h.shared = nil
+	for id, v := range was {
 		r.standAt(id, v)
 	}
 	if i := h.cells.Cell(); i >= 0 {
-		if h.shared == nil {
-			h.shared = map[string]string{}
-		}
+		h.shared = map[string]string{}
+		r.cellModelShow()
 		g := r.gridNow(0, 0)
 		over := r.cellValues(r.grid.model, i, g)
-		for _, id := range r.cellIDs() {
+		for _, id := range h.cells.KnobIDs(i, r.grid.model) {
 			k, ok := r.byID[id]
 			if !ok {
 				continue
 			}
-			if _, kept := h.shared[id]; !kept {
-				h.shared[id] = r.ctls[k].Value
-			}
+			h.shared[id] = r.ctls[k].Value
 			if v, has := over[id]; has {
 				r.standAt(id, strconv.FormatFloat(v, 'f', -1, 32))
 			}
 		}
 	}
+	r.panelFollow()
 	r.cellsChanged()
 }
 
@@ -152,7 +147,8 @@ func (r *Rack) cellRelease(id string) bool {
 	if _, held := h.shared[id]; !held {
 		return false
 	}
-	if h.cells.Release(h.cells.Cell(), id) {
+	i := h.cells.Cell()
+	if id == r.selector && h.cells.ModelRelease(i) || h.cells.Release(i, id) {
 		r.cellsShow()
 	}
 	return true
@@ -245,7 +241,7 @@ type gridPath struct {
 // pathed reports whether cell i of g runs a path of its own: one with a
 // constant by hand, or any under a sweep of one. Called with r.mu held.
 func (r *Rack) pathed(key string, g gridSet, i int) bool {
-	if g.n <= 1 || g.starting() || !attractor.GridPathed(key) {
+	if g.n <= 1 || g.starting() || !attractor.GridPathed(key) || g.cells.Apart(i, key) {
 		return false
 	}
 	return attractor.GridSweepsPath(key, g.across) || attractor.GridSweepsPath(key, g.down) ||
@@ -278,7 +274,11 @@ func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, s
 		if plans[i].consts == nil {
 			continue
 		}
-		c := &h.paths[i]
+		c, stage := &h.paths[i], plans[i].stage
+		key := key
+		if stage != nil {
+			key = stage.model
+		}
 		if c.key != key || c.params == nil {
 
 			set := r.params.Copy()
@@ -297,7 +297,13 @@ func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, s
 				c.box = attractor.GridPathBoxOf(key)
 			}
 		})
-		c.fit = c.fit.Toward(attractor.GridPathFitted(c.box, h.sharedBox))
+		if stage != nil {
+			c.cloud.within = c.box
+			c.fit, stage.fit = attractor.GridPathAlone(c.box), attractor.GridPathModelFit(key, c.box)
+		} else {
+			c.cloud.within = attractor.GridPathBox{}
+			c.fit = c.fit.Toward(attractor.GridPathFitted(c.box, h.sharedBox))
+		}
 		fig := attractor.Figure{Kind: attractor.FigurePath}
 		var pts [][3]float64
 		if dynamics.IsMap(key) {
@@ -308,6 +314,9 @@ func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, s
 				c.trail.advanceIn(key, run, speed, frames, trailBudget/count)
 			}
 			pts = c.trail.pts
+			if len(c.box.Way) > 0 {
+				pts = c.box.Way // it rests on a point: how it came there
+			}
 			if dots {
 				fig.Kind = attractor.FigurePoints
 			}
@@ -337,7 +346,7 @@ func (r *Rack) cellMarks(n int) (marks []*rackpic.Item, sig string) {
 	}
 	c := &r.grid.hand.cells
 	i := c.Cell()
-	for _, id := range r.cellIDs() {
+	for _, id := range append(c.KnobIDs(i, r.grid.model), r.selector) {
 		if strings.HasSuffix(id, "-lvl") {
 			continue // in the hue's cell
 		}
@@ -346,11 +355,14 @@ func (r *Rack) cellMarks(n int) (marks []*rackpic.Item, sig string) {
 			continue
 		}
 		text, rim := c.Letters(id, n), 0
+		if id == r.selector {
+			text = c.ModelLetters(n)
+		}
 		if i >= 0 {
 			text, rim = "", cellInkDark
 			_, hue := c.Own(i, id)
 			_, lvl := c.Own(i, strings.TrimSuffix(id, "-hue")+"-lvl")
-			if hue || lvl {
+			if hue || lvl || id == r.selector && c.OwnModel(i) != "" {
 				text, rim = attractor.GridCellName(i), cellInk
 			}
 		}
@@ -364,7 +376,34 @@ func (r *Rack) cellMarks(n int) (marks []*rackpic.Item, sig string) {
 			sig += id + text
 		}
 	}
+	if lit := r.cellClearLit(); len(lit) > 0 {
+		marks, sig = append(marks, lit...), sig+"C"
+	}
 	return marks, sig
+}
+
+// The page's lit letter of a P-unit's button and its glow.
+const (
+	punitLit     = 0xff3b30
+	punitLitGlow = 0xff2a20
+)
+
+// cellClearLit is FOCUS's C lit, while it has something to clear: the button's
+// letter over again. Called with r.mu held.
+func (r *Rack) cellClearLit() (lit []*rackpic.Item) {
+	c := &r.grid.hand.cells
+	box, ok := r.pic.Ctls["cell-clear"]
+	if !ok || !c.Clearable(c.Cell(), r.grid.model) {
+		return nil
+	}
+	for _, it := range r.pic.Items[:min(r.outside, len(r.pic.Items))] {
+		if it != nil && it.Text == "C" && inside(it, box) {
+			on, ink, glow := *it, punitLit, punitLitGlow
+			on.Ink, on.TextGlow = &ink, &glow
+			lit = append(lit, &on)
+		}
+	}
+	return lit
 }
 
 // focusMarks are the outline round the cell in focus on a w by h scene and its

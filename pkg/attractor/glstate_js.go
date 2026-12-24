@@ -91,6 +91,10 @@ type renderer struct {
 	// with the still-bound buffers.
 	staticDirty bool
 
+	// gradientRange is what the gradient runs between: x, y and z, each from
+	// and to, as last written to the program.
+	gradientRange [6]float32
+
 	// drawMode is the GL draw mode (LineStrip or Points), set once the GL
 	// type constants are known.
 	drawMode js.Value

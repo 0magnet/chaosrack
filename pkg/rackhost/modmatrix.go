@@ -677,6 +677,21 @@ func (r *Rack) modulate(model string) {
 		mv.hold[id] = v
 		over[id] = float64(v)
 	}
+	// The routes of the models that are drawn but have no row now, with a cell
+	// of another in focus.
+	for id, m := range mv.routes {
+		if !m.on() || slices.Contains(mv.rows, id) || !r.modelsAny(func(model string) bool {
+			return slices.ContainsFunc(attractor.ModelParams(model), func(p attractor.ModelParam) bool { return p.ID == id })
+		}) {
+			continue
+		}
+		if base, lo, hi, step, ok := ctl(id); ok {
+			held, had := mv.hold[id]
+			v := attractor.ModTarget(float32(base), m.level, value(id, m), float32(lo), float32(hi), float32(step), held, had)
+			mv.hold[id] = v
+			over[id] = float64(v)
+		}
+	}
 	mv.over = over
 	r.modSounding(last)
 	r.modSounding(over)
