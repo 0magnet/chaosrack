@@ -34,3 +34,13 @@ func TestLineIsInThePagesPixelsUpToFullHD(t *testing.T) {
 		}
 	}
 }
+
+// A game's lines, and a model that is not drawn from sound, are left as they are.
+func TestDotsLeaveAGameAndAFlowAlone(t *testing.T) {
+	look, path := sceneLook{dots: true}, attractor.Figure{Kind: attractor.FigurePath}
+	for _, of := range [][2]bool{{false, false}, {true, true}} {
+		if got, _ := look.dotted(path, attractor.DrawOptions{}, of[0], of[1]); got.Kind != attractor.FigurePath {
+			t.Errorf("audio %v, game %v: drawn as kind %v, not a path", of[0], of[1], got.Kind)
+		}
+	}
+}

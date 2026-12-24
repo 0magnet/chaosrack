@@ -146,6 +146,7 @@ func (r *Rack) drawStage(p *cellPlan, i int, look sceneLook, o attractor.DrawOpt
 	f := r.audioColored(*fig, &o.Gradient, p.src, i)
 	r.color.model = was
 	r.mu.Unlock()
+	f, o = look.dotted(f, o, figureEachFrame(s.model), false)
 	if rec != nil {
 		o.View.Record = &rec.Lines
 		rec.Lines.Halo = s.model == "xy"

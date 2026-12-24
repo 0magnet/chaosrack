@@ -12,7 +12,7 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Nineteen examples are in `scenes/`, among them these.
+Twenty-one examples are in `scenes/`, among them these.
 
 - `showreel` is what a chaosrack can do in 81 seconds, as the story of one
   beam. A spot becomes a ring, the knots of a few chords and the rack's own
@@ -29,6 +29,10 @@ Nineteen examples are in `scenes/`, among them these.
   146 second track at 142 BPM, which it does not carry, so give it one with
   `--audio-file`. The two models trade places unseen, and DRIVE then swells
   the cloud into a sphere.
+- `takens` is Takens alone on the same track. The sound moves the figure all
+  the time, so the rack stands still and turns to another side now and then.
+- `embedding-grid` is sixteen embeddings of the one sound, each cell with
+  settings of its own that never change, half of them lines and half points.
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
   the beat.

@@ -88,7 +88,7 @@ func lineWidth(line float64, w int) int {
 // dotted is an audio model's path drawn as DOTS has it, every vertex a point
 // of the page's size, and any other figure, a game's too, as it was.
 func (l sceneLook) dotted(f attractor.Figure, o attractor.DrawOptions, audio, game bool) (attractor.Figure, attractor.DrawOptions) {
-	if !l.dots || !audio || game || f.Kind != attractor.FigurePath {
+	if !l.dots || !audio || game || f.Kind != attractor.FigurePath && f.Kind != attractor.FigurePoints {
 		return f, o
 	}
 	f.Kind = attractor.FigurePoints

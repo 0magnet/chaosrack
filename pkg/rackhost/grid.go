@@ -838,6 +838,7 @@ func (r *Rack) drawCells(key string, g gridSet, plans []cellPlan, fig attractor.
 		r.color.w, r.color.l, r.color.r = p.sound[0], p.sound[1], p.sound[2]
 		f = r.audioColored(f, &co.Gradient, p.src, i)
 		r.mu.Unlock()
+		f, co = look.dotted(f, co, figureEachFrame(key), false)
 		if rec != nil {
 			surfaceRecord(rec, f, co)
 		}

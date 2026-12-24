@@ -1369,7 +1369,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.Fit, reached = r.runningFit(key, densConsts, o.Fit, fig.Points, run, inOpening)
 		}
 	}
-	fig, o = look.dotted(fig, o, audio, game)
 	stagesPose(plans, drawn, zoom)
 	r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 	if inLat {
@@ -1406,6 +1405,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		if g.n > 1 {
 			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, rec.frame)
 		} else {
+			fig, o = look.dotted(fig, o, audio, game)
 			r.recordOne(key, fig, o, src, draw1, rec.frame)
 			if len(skinTris) > 0 {
 				rec.frame.Cells[len(rec.frame.Cells)-1].Skin = skinTris
@@ -1422,7 +1422,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.mu.Lock()
 		fig = r.audioColored(fig, &o.Gradient, src, 0)
 		r.mu.Unlock()
-		m = draw1(fig, o)
+		m = draw1(look.dotted(fig, o, audio, game))
 	} else {
 		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, nil)
 	}
