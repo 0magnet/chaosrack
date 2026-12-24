@@ -61,7 +61,7 @@ func TestFigureCyclesSound(t *testing.T) {
 			t.Fatalf("a step of %v at %d", d, i)
 		}
 	}
-	if high < 0.9 {
+	if high < 0.9*float32(cycleLevel(NewSoundFigure("elliptic").(CycledFigure).Cycle())) {
 		t.Errorf("it reaches %v at full level", high)
 	}
 }

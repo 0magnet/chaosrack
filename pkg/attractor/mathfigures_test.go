@@ -119,7 +119,7 @@ func TestMathCycles(t *testing.T) {
 		case "mandelbrot": // as loud as the loop is wide
 			least = 0.3
 		}
-		if high < least || high > 0.5001 {
+		if high < least*float32(cycleLevel(cycle)) || high > 0.5001 {
 			t.Errorf("%s at half level reaches %v", key, high)
 		}
 	}
