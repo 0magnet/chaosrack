@@ -235,7 +235,7 @@ var rackPortraits = map[string]rackPortrait{
 		whole: true, caption: chordNames(songChords),
 	},
 	"songsphere": {
-		link: played("lw=2&rot=12,0,0"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		link: played("lw=2&rot=12,0,0&ytn=1&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
 		caption: chordNames(songChords),
 	},
 	"waterfall":   {link: "p.wfall-src=1&p.wfall-lines=32&p.wfall-step=50&lw=2&gs=2&gc=4&rot=30,-30,0", sound: bandSound, warm: 5, seconds: 6, still: 2, turn: [3]float64{0.1, 0.35, 0}, rock: true},

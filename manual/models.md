@@ -727,13 +727,16 @@ In silence it rests as a small ring.
 ### Song Sphere
 
 <!-- key: model.songsphere -->
-Song Sphere — a sphere that remembers the song. The chord you play is wound round it as a bright ribbon, and the chords before it stay where they were and fade as a phosphor does.
-The ribbon is what the Polar Embedding draws with MAP on direction only: the sound now, a little before, and before that, as a direction from the middle. Here each note is a pure tone in a whole-number ratio to the lowest, always started from the same place, so a held chord stands still and closes on itself.
+Song Sphere — a sphere that remembers the song. The sound you hear is wound round it as a bright ribbon, and the chords before it stay where they were and fade as a phosphor does.
+The ribbon is the sound itself, as the Polar Embedding draws it with MAP on direction only: the sound now, a little before, and before that, as a direction from the middle. A pure tone is a plain ring, a bright one has corners, and noise makes it shake.
 
-The simpler the chord, the fewer times it goes round: one note is a plain ring, a fifth goes round twice, a major chord four times and a minor one six. The louder a note is among the others, the more it bends the ribbon.
-The color is the lowest note's. Each lowest note has a place of its own on the sphere, by the circle of fifths, and its octave tips the ribbon, so the chords of one key lie side by side and a single note is a ring no other note draws.
+The notes heard in the sound say where the ribbon lies and what color it has. Each lowest note has a place of its own on the sphere, by the circle of fifths, and its octave tips the ribbon, so the chords of one key lie side by side.
 
-Playing a chord again brings its ribbon back to full brightness. Notes on the Keys are taken as they are pressed, so a short tap is drawn too. Other sound is listened to, and takes a moment longer.
+It starts in step with the lowest note and is as long as the notes take to come back together: one turn for a note, two for a fifth, four for a major chord. So a steady chord in tune closes and stands still.
+A chord that is a little out of tune, as on a piano, slowly turns in itself, and a lively sound moves, because it does. For chords that stand still, turn TUNE in the Synth bay to 1.
+
+Playing a chord again renews its ribbon with the sound it has now. A key's ring is drawn as you press it, so a short tap shows too, and becomes the sound's as soon as there is any. Other sound is listened to, and takes a moment longer.
+A sound with no clear note, such as speech or a drum, is drawn facing you in the color of the outline, and is not remembered.
 
 There is no planet to see, only what the beam has drawn: a bright line with a dim one on each side, WIDE apart. In silence the beam goes round the sphere's outline and twelve faint rings: the way round of each note in middle C's octave, in its color. The sphere stands still, and the rack's rotation turns it.
 

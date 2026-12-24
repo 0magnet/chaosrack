@@ -60,7 +60,15 @@ func (t *Torus) Beam(path *beampath.Path) {
 }
 
 // hueOf is note p's place along the colors: the hue round the octave.
-func hueOf(p int) float64 { return float64(p) / Classes }
+func hueOf(p int) float64 {
+	if p == noNote {
+		return outlineHue
+	}
+	return float64(p) / Classes
+}
+
+// outlineHue is the sphere's own outline's, and that of a sound with no note.
+const outlineHue = 0.5
 
 // stretch draws from note p at a place to note q a step on, lit by dim and by
 // how much each sounds: from a note sounding the light goes out along every
@@ -158,12 +166,17 @@ const wayHue = 1.0 / 6
 func (s *Sphere) Beam(path *beampath.Path) {
 	path.Reset()
 	s.orbitsBeam(path)
+	kept := 0
+	for i := range s.layers {
+		kept += 3 * len(s.layers[i].at)
+	}
+	every := 1 + kept/beamMost
 	for i := range s.layers {
 		l := &s.layers[i]
 		left := min(max(l.light, 0), 1)
-		s.windBeam(path, l, memory*left*left)
+		s.windBeam(path, l, memory*left*left, every)
 	}
-	s.windBeam(path, &s.live, 1.7*s.live.light)
+	s.windBeam(path, &s.live, 1.7*s.live.light, 1)
 }
 
 const (
@@ -187,9 +200,9 @@ func (s *Sphere) orbitsBeam(path *beampath.Path) {
 	for i := range orbitParts + 1 { // the sphere's own outline
 		sin, cos := math.Sincos(2 * math.Pi * float64(i) / orbitParts)
 		if to := v.Moved(beampath.Point{}, Size*cos, Size*sin); i == 0 {
-			path.Begin(to, 0.5, 1.2*light)
+			path.Begin(to, outlineHue, 1.2*light)
 		} else {
-			path.To(to, 0.5, 1.2*light)
+			path.To(to, outlineHue, 1.2*light)
 		}
 	}
 	tiltSin, tiltCos := math.Sincos(orbitTilt)
@@ -213,26 +226,18 @@ func (s *Sphere) orbitsBeam(path *beampath.Path) {
 	}
 }
 
-// ribbonsFine is how many points the ribbons before may have for the next to be
-// drawn fine: all of them fit in the 65536 that a line is drawn from.
-const ribbonsFine = 24000
+// beamMost is about the most points the remembered ribbons may have together,
+// so that they fit with the rest in the 65536 that a line is drawn from.
+const beamMost = 50000
 
-// ribbonHurry is the longest stretch, in radians, that is drawn in one piece.
-const ribbonHurry = 0.06
-
-func (s *Sphere) windBeam(path *beampath.Path, r *ribbon, light float64) {
-	if light < 0.01 {
+func (s *Sphere) windBeam(path *beampath.Path, r *ribbon, light float64, every int) {
+	if light < 0.01 || len(r.at) < 2 {
 		return
 	}
 	sin, cos := math.Sincos((s.longitudeOf(r.lowest) - s.turn*min(max(s.Follow, 0), 1)) * math.Pi / 180)
-	at := func(i int) [3]float64 {
-		p := &r.at[(i+ribbonParts)%ribbonParts]
+	last := len(r.at) - 1
+	turned := func(p [3]float64) [3]float64 {
 		return [3]float64{p[0]*cos + p[2]*sin, p[1], p[2]*cos - p[0]*sin}
-	}
-	// Coarser, only when there would be more points than a line is drawn from.
-	every := 2
-	if light > 0.8 || path.Len() < ribbonsFine {
-		every = 1
 	}
 	half := s.Wide * math.Pi / 360
 	hue := hueOf(r.lowest)
@@ -244,45 +249,21 @@ func (s *Sphere) windBeam(path *beampath.Path, r *ribbon, light float64) {
 			}
 			dim = 0.5
 		}
-		begun := false
-		put := func(p, a, b [3]float64, bright float64) {
-			dir := [3]float64{b[0] - a[0], b[1] - a[1], b[2] - a[2]}
-			side := [3]float64{p[1]*dir[2] - p[2]*dir[1], p[2]*dir[0] - p[0]*dir[2], p[0]*dir[1] - p[1]*dir[0]}
-			if long := math.Sqrt(side[0]*side[0] + side[1]*side[1] + side[2]*side[2]); long > 1e-9 {
-				for k := range side {
-					p[k] += side[k] * across / long
-				}
-			}
+		for i := 0; ; i = min(i+every, last) {
+			p, side := r.at[i], &r.beside[i]
 			for k := range p {
-				p[k] *= Size
+				p[k] = Size * (p[k] + side[k]*across)
 			}
-			lit := light * dim * (0.15 + 0.85*bright)
-			if !begun {
+			p = turned(p)
+			lit := light * dim * (0.15 + 0.85*r.bright[i])
+			if i == 0 {
 				path.Begin(p, hue, lit)
-				begun = true
-				return
+			} else {
+				path.To(p, hue, lit)
 			}
-			path.To(p, hue, lit)
-		}
-		for i := 0; i < ribbonParts; i += every {
-			p, next := at(i), at(i+every)
-			put(p, at(i-every), next, r.bright[i])
-			// Round the sphere and not through it, where the ribbon hurries.
-			way := arc(p, next)
-			parts := min(int(way/ribbonHurry), 24)
-			if parts < 1 || way > 3.1 {
-				continue
-			}
-			for k := 1; k <= parts; k++ {
-				u := float64(k) / float64(parts+1)
-				wa, wb := math.Sin((1-u)*way)/math.Sin(way), math.Sin(u*way)/math.Sin(way)
-				var q [3]float64
-				for x := range q {
-					q[x] = wa*p[x] + wb*next[x]
-				}
-				put(q, p, next, r.bright[i]+(r.bright[(i+every)%ribbonParts]-r.bright[i])*u)
+			if i == last {
+				break
 			}
 		}
-		put(at(0), at(-every), at(every), r.bright[0])
 	}
 }

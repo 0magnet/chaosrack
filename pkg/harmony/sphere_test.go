@@ -40,35 +40,100 @@ func TestChordTurns(t *testing.T) {
 	}
 }
 
-// ribbonApart is the widest distance between two ribbons' like points.
+// ribbonApart is the farthest any of a ribbon is from all of another.
 func ribbonApart(a, b *ribbon) float64 {
 	most := 0.0
-	for i := range a.at {
-		p, q := a.at[i], b.at[i]
-		most = max(most, math.Hypot(math.Hypot(p[0]-q[0], p[1]-q[1]), p[2]-q[2]))
+	for _, w := range [2][2]*ribbon{{a, b}, {b, a}} {
+		for _, p := range w[0].at {
+			near := math.Inf(1)
+			for _, q := range w[1].at {
+				near = min(near, math.Hypot(math.Hypot(p[0]-q[0], p[1]-q[1]), p[2]-q[2]))
+			}
+			most = max(most, near)
+		}
 	}
 	return most
 }
 
-// A chord held stands still, is the same in another key, and is not another
-// chord's.
+// inTune is a second of notes in whole-number ratios to low hertz, each with
+// six overtones, bright of them.
+func inTune(low, bright float64, ratios ...float64) []float32 {
+	out := make([]float32, 48000)
+	for i := range out {
+		for _, r := range ratios {
+			for h := 1.0; h <= 6; h++ {
+				out[i] += float32(0.1 * math.Pow(bright, h-1) * math.Sin(2*math.Pi*low*r*h*float64(i)/48000+h))
+			}
+		}
+	}
+	return out
+}
+
+// A chord held in tune stands still, is the same in another key, and is not
+// another chord's.
 func TestSphereChords(t *testing.T) {
-	hold := func(keys ...int) *Sphere {
+	hold := func(low float64, ratios ...float64) *Sphere {
 		s := NewSphere()
-		sphereHear(s, 1.2, piano(0, 48000, 0.1, keys...))
+		sphereHear(s, 1.2, inTune(low, 0.4, ratios...))
 		return s
 	}
-	c := hold(60, 64, 67)
-	was := c.live
-	sphereHear(c, 0.5, piano(0, 48000, 0.1, 60, 64, 67))
+	c := hold(260, 1, 5.0/4, 3.0/2)
+	was := c.live.copied()
+	sphereHear(c, 0.55, inTune(260, 0.4, 1, 5.0/4, 3.0/2))
 	if d := ribbonApart(&was, &c.live); d > 0.1 {
 		t.Errorf("C major held moved by %v", d)
 	}
-	if d := ribbonApart(&was, &hold(55, 59, 62).live); d > 0.25 {
-		t.Errorf("G major's ribbon is %v from C major's", d)
+	if d := ribbonApart(&was, &hold(292, 1, 5.0/4, 3.0/2).live); d > 0.25 {
+		t.Errorf("D major's ribbon is %v from C major's", d)
 	}
-	if d := ribbonApart(&was, &hold(60, 63, 67).live); d < 0.5 {
+	if d := ribbonApart(&was, &hold(260, 1, 6.0/5, 3.0/2).live); d < 0.3 {
 		t.Errorf("C minor's ribbon is only %v from C major's", d)
+	}
+}
+
+// The ribbon is the sound itself: a brighter tone of the same note is another
+// ribbon in the same place, and noise on it moves it.
+func TestSphereDrawsTheSound(t *testing.T) {
+	hold := func(bright, noise float64) *Sphere {
+		s := NewSphere()
+		sound := inTune(260, bright, 1)
+		seed := uint32(1)
+		for i := range sound {
+			seed = seed*1664525 + 1013904223
+			sound[i] += float32(noise * (float64(seed)/(1<<32) - 0.5))
+		}
+		sphereHear(s, 1, sound)
+		return s
+	}
+	pure, bright, noisy := hold(0.01, 0), hold(0.8, 0), hold(0.01, 0.1)
+	if d := ribbonApart(&pure.live, &bright.live); d < 0.3 {
+		t.Errorf("a bright tone's ribbon is only %v from a pure one's", d)
+	}
+	if d := ribbonApart(&pure.live, &noisy.live); d < 0.1 {
+		t.Errorf("with noise the ribbon is only %v from without", d)
+	}
+	if pure.live.lowest != bright.live.lowest || pure.live.octave != bright.live.octave {
+		t.Errorf("one note lies in two places: %d, %d", pure.live.lowest, bright.live.lowest)
+	}
+}
+
+// A sound with no note in it is drawn, in a place no note has, and is not kept.
+func TestSphereDrawsASoundWithNoNote(t *testing.T) {
+	s := NewSphere()
+	sound := make([]float32, 48000)
+	seed := uint32(1)
+	for i := range sound {
+		seed = seed*1664525 + 1013904223
+		sound[i] = float32(0.3 * (float64(seed)/(1<<32) - 0.5))
+	}
+	sphereHear(s, 1, sound)
+	if s.live.lowest != noNote || s.live.light < 0.5 || len(s.live.at) < ribbonFine {
+		t.Errorf("noise is %d points of note %d, lit %v", len(s.live.at), s.live.lowest, s.live.light)
+	}
+	surfaceFinite(t, "noise", s.Surface(), s.Reach()+1e-3)
+	sphereHear(s, 1, make([]float32, 48000))
+	if len(s.layers) != 0 || s.live.light != 0 {
+		t.Errorf("after it %d chords are kept, and it is lit %v", len(s.layers), s.live.light)
 	}
 }
 
@@ -104,8 +169,8 @@ func TestSphereRemembers(t *testing.T) {
 // fell away one after another.
 func TestSphereRemembersTheWholeChord(t *testing.T) {
 	s := NewSphere()
-	sphereHear(s, 1, sines(48000, 0.15, 261.63, 329.63, 392))
-	was := s.live
+	sphereHear(s, 1, inTune(260, 0.4, 1, 5.0/4, 3.0/2))
+	was := s.live.copied()
 	sphereHear(s, 1.5, make([]float32, 48000))
 	if len(s.layers) != 1 {
 		t.Fatalf("one chord is %d layers", len(s.layers))
@@ -113,17 +178,6 @@ func TestSphereRemembersTheWholeChord(t *testing.T) {
 	if d := ribbonApart(&was, &s.layers[0]); d > 0.02 {
 		t.Errorf("the chord remembered is %v from the one that stood", d)
 	}
-}
-
-// sines is n samples at 48 kHz of a sine at each frequency.
-func sines(n int, loud float64, hz ...float64) []float32 {
-	out := make([]float32, n)
-	for i := range out {
-		for _, f := range hz {
-			out[i] += float32(loud * math.Sin(2*math.Pi*f*float64(i)/48000))
-		}
-	}
-	return out
 }
 
 // The points stay under what a 16-bit index reaches, all layers full.
@@ -161,7 +215,12 @@ func TestSphereRibbonsLieApart(t *testing.T) {
 	s := NewSphere()
 	s.Wide = 12
 	for _, keys := range [][]int{{60, 64, 67}, {57, 60, 64}, {53, 57, 60}, {55, 59, 62, 65}} {
-		sound := piano(0, 48000, 0.1, keys...)
+		var ratios []float64
+		for _, k := range keys {
+			ratios = append(ratios, float64(noteTurns(k-keys[0], 6))/6)
+		}
+		// No sharp turns, where a wide ribbon folds.
+		sound := inTune(math.Round(440*math.Pow(2, float64(keys[0]-69)/12)), 0, ratios...)
 		for i := range 60 {
 			s.Hear(sound[i*800:(i+1)*800], 48000)
 			s.Advance(1.0 / 60)
