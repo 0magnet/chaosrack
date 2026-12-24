@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"runtime"
 	"slices"
 	"testing"
 )
@@ -35,7 +36,8 @@ func TestBeamFiguresStandStill(t *testing.T) {
 			points()
 			before := points()
 			for range 600 {
-				points()
+				f.FigureNext(1.0 / 60)
+				runtime.Gosched() // or in js the collector is now and then never let in
 			}
 			after := points()
 			if len(before) == 0 || len(before) != len(after) {
