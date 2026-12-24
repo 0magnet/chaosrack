@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Mandelbrot Loop](#mandelbrot-loop) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Coupled Pair](#coupled-pair)
+[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Billiard Room](#billiard-room) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Mandelbrot Loop](#mandelbrot-loop) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Coupled Pair](#coupled-pair)
 
 ## Number Tree
 
@@ -276,6 +276,38 @@ Sources: L. Bunimovich, Communications in Mathematical Physics 65 (1979), pages 
 https://github.com/openai/math, lean/docs/150.md and families 147 and 150 in CONTENTS.md.
 
 `#billiard` · parametric
+
+## Billiard Room
+
+| Billiard Room | moving |
+| --- | --- |
+| [![Billiard Room](../img/model/billiard3.jpg)](https://chaosrack.magnetosphere.net/#billiard3&lw=2&rot=10,350,0) | [![Billiard Room, moving](https://chaosrack.magnetosphere.net/docs/img/model/billiard3.gif)](https://chaosrack.magnetosphere.net/#billiard3&lw=2&rot=10,350,0) |
+
+Billiard Room — a ball that flies for ever in a closed room, without weight or friction. The path it takes is the beam.
+It goes straight and leaves each wall at the angle it came at, as in the Billiards, but with a third direction. From many straight lines come round, hollow forms, as with thread stretched between nails.
+
+ROOM has four, drawn in a few faint lines. SHAPE changes the room, START is where in it the ball begins, the bright dot, TURN and TILT the way it goes, and BOUNCE how many times it meets a wall. The color runs along the path, and what is farther away is darker.
+In the ellipsoid no path is ever without order. All its lines touch the same two curved surfaces, so they leave a clear space.
+The way it opens is nearly a path that closes: each time round lies a little beside the last, and the lines weave a sheet. SHAPE is a ball at 0, a flat cake at 0.50 and a long egg at 1. At 0 the path stays flat.
+In the box the ball only ever goes in eight directions. SHAPE at 0.50 is the cube.
+In the tetrahedron, four triangles, there is a path that meets each wall once and closes. START at 0.50 with TURN and TILT at 0 is on it, at every SHAPE, and in the box they give the like of it with six walls.
+HOME under the knobs is after how many bounces the ball is back on its first line, going the same way, and there the path ends.
+Move START a little and the ball winds round that path like a rope, and never closes. Move it far and the order is gone.
+In the capsule, a pipe with round ends, there is order and disorder side by side. The path stays clear of the long axis, unless it begins by crossing it.
+Some to try, as SHAPE, START, TURN and TILT: 0.15, 0.75, 30, 77 and 1.00, 0.65, 49, 48 in the ellipsoid, 0.41, 0.65, 179, 49 in the capsule, 0.69, 0.25, 79, 23 in the box, and 0.50, 0.70, 0, 0 in the tetrahedron.
+
+Nothing moves by itself. The rack's rotation turns it, and a sound may turn any knob through the Mod matrix.
+The sound: Model Out plays the ball, across on X and up on Y, at an even pace. A path that comes home is a steady tone, and the tetrahedron's is the clearest. Any other is played there and back. SPD is the ball's speed. The Keys play it with SHP on outline.
+Notes light stretches of the path: C the first, each semitone the next, and round again every twelve.
+
+What is proved: that a path in an ellipsoid touches the same two surfaces for ever, which is old. That in the regular tetrahedron the ball on the closed path comes home, and one beside it that goes the same way meets the walls in the same order for ever and never comes home, by N. Bédaride.
+What we checked by computer: that each bounce drawn is on the wall and leaves at the angle it came at, that the paths in the ellipsoid keep to their surfaces, that those in the capsule keep off the axis, and that the closed paths close.
+What is only seen: the order and disorder in the capsule, and what a path looks like far from the closed one.
+What is only our picture: the notes, and that a path stops after 400 bounces. Where there is no order, the rounding in the computer grows with each bounce, and a long path is then no longer the one from exactly this start.
+
+Sources: V. Dragović and M. Radnović, Geometry of integrable billiards and pencils of quadrics, arXiv:math-ph/0512049. N. Bédaride, Periodic billiard trajectories in polyhedra, arXiv:1104.1051, theorem 11, which names F. Stenman (1975) and, by way of H. Steinhaus, J. Conway.
+
+`#billiard3` · parametric
 
 ## Flat Chords
 

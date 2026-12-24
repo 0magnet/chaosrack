@@ -284,6 +284,10 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2", seconds: 12, loopPx: 360, whole: true,
 		move: swingKnob("billiard-aim", 20, 62),
 	},
+	"billiard3": {
+		link: "lw=2&rot=10,350,0", seconds: 12, still: 6, loopPx: 360,
+		turn: wholeTurn, move: swingKnob("billiard3-bounces", 1, 300),
+	},
 	"flatchord": {
 		link: "lw=2&p.flatchord-beside=2&p.flatchord-dim=1&rot=12,25,0", seconds: 12, loopPx: 360,
 		turn: wholeTurn,
