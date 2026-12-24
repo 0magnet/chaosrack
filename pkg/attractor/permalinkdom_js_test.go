@@ -358,3 +358,24 @@ func TestALinkCarriesTheSweepAndTheEffect(t *testing.T) {
 		t.Errorf("came back sweeping %s %d with a=%v, FX bypassed %v", bif.lastFlowMode, bif.paramIdx, *a.Value, fvf.Bypassed())
 	}
 }
+
+// A link to the Sound Tube always says its LOOK: one that does not was made
+// when the tube was solid.
+func TestALinkSaysTheSoundTubesLook(t *testing.T) {
+	was := run.selectedMode
+	win, look := surfaceKnob("soundtube", "soundtube-win"), surfaceKnob("soundtube", "soundtube-look")
+	defer func(off bool, w float32) { opening.off, run.selectedMode, *win, *look = off, was, w, 0 }(opening.off, *win)
+	opening.off, run.selectedMode = true, "soundtube"
+	linkDocument(t)
+	if got := perma.serializeState(); got != "soundtube" {
+		t.Errorf("untouched it is written %s", got)
+	}
+	*win = 6
+	if got := perma.serializeState(); got != "soundtube&p.win=6&p.look=0" {
+		t.Errorf("the coil is written %s", got)
+	}
+	*look = 1
+	if got := perma.serializeState(); got != "soundtube&p.win=6&p.look=1" {
+		t.Errorf("the solid tube is written %s", got)
+	}
+}

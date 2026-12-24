@@ -86,8 +86,9 @@ var axisOf = [Channels]int{0, 2, 1, 3}
 // Embedding is the figure and what it remembers from frame to frame.
 type Embedding struct {
 	Settings
-	ring [Channels][]float32
-	made int // samples taken
+	ring  [Channels][]float32
+	made  int     // samples taken
+	drawn float64 // turns of the lowest tone in the last frame
 	// starved is how long nothing has come in, in seconds: a rack with
 	// nothing on its rows sends no samples, not silent ones.
 	starved float64
@@ -239,6 +240,7 @@ func (q *Embedding) Frame(dt float64, dst []float32) int {
 	q.listen(dt, sr)
 	span := q.span(sr)
 	q.step(span, sr)
+	q.drawn = span / (4 * q.low)
 	// Source points: every sample, or fewer when they would not fit.
 	n := int(span) + 1
 	stride := 1.0
@@ -646,3 +648,7 @@ func (q *Embedding) Trail() [][3]float64 {
 	}
 	return out
 }
+
+// TurnsDrawn is how many turns of the lowest tone the last frame drew: Turns,
+// unless the window's longest or shortest held it.
+func (q *Embedding) TurnsDrawn() float64 { return q.drawn }

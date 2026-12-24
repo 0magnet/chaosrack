@@ -75,3 +75,19 @@ func TestOldBeamFigureLinkLoads(t *testing.T) {
 		t.Error("the tree is not in its opening view")
 	}
 }
+
+// A link of before to the Sound Tube shows the solid tube it was made with, one
+// made now says which look it has, and the model's name alone opens the coil.
+func TestOldSoundTubeLinkIsSolid(t *testing.T) {
+	r := newRack(t)
+	for link, want := range map[string]string{
+		"#soundtube&op=1&yz=tri": "1", "#soundtube&yz=tri&p.look=0": "0", "#soundtube": "0",
+	} {
+		if _, _, _, err := r.LinkLoad(link, false); err != nil {
+			t.Fatal(err)
+		}
+		if v := r.value("soundtube-look"); v != want {
+			t.Errorf("%s opens at LOOK %s, not %s", link, v, want)
+		}
+	}
+}

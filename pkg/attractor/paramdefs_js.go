@@ -77,7 +77,7 @@ var paramValues = map[string]*float32{
 
 	"soundtube-loud": surfaceKnob("soundtube", "soundtube-loud"), "soundtube-round": surfaceKnob("soundtube", "soundtube-round"),
 	"soundtube-thick": surfaceKnob("soundtube", "soundtube-thick"), "soundtube-turn": surfaceKnob("soundtube", "soundtube-turn"),
-	"soundtube-win": surfaceKnob("soundtube", "soundtube-win"),
+	"soundtube-win": surfaceKnob("soundtube", "soundtube-win"), "soundtube-look": surfaceKnob("soundtube", "soundtube-look"),
 
 	"songsphere-apart": surfaceKnob("songsphere", "songsphere-apart"), "songsphere-fade": surfaceKnob("songsphere", "songsphere-fade"),
 	"songsphere-follow": surfaceKnob("songsphere", "songsphere-follow"), "songsphere-keep": surfaceKnob("songsphere", "songsphere-keep"),

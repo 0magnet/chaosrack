@@ -69,7 +69,7 @@ func recallSerializedState(snapshot string) {
 			"\", which this build does not have — nothing was changed")
 		return
 	}
-	recallLink(snapshot, true)
+	recallLink(tubeLinkSolid(snapshot), true)
 }
 
 // recallLink puts a link's state on the page, from every control's default

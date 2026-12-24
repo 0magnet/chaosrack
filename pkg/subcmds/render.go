@@ -237,7 +237,7 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
   from the signal as the page does, unless --tau is given.
 - quad is the left and right channels as a point in four dimensions, the
   other two of which are the channels a moment earlier.
-- soundtube is the same path as a tube, thick where it is loud. harmony is
+- soundtube is the same path wound with a coil, wide where it is loud. harmony is
   the chord on a torus of notes, songsphere the chords so far round a sphere;
   both hear the signal from its start. They are surfaces, so no .svg.
 - padic, bands, unitdist, chair, zeta and elliptic are drawn with no signal at

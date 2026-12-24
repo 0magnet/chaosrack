@@ -264,6 +264,9 @@ func (pe *permalinkState) serializeState() string {
 	if s := back.permaString(); s != "" {
 		b.WriteString("&bk=" + s)
 	}
+	if run.selectedMode == modelSoundTube.Key && b.Len() > len(run.selectedMode) && *surfaceKnob(modelSoundTube.Key, "soundtube-look") == 0 {
+		b.WriteString("&" + tubeLook + "=0") // see tubeLinkSolid
+	}
 	if !opening.off && b.Len() > len(run.selectedMode) {
 		b.WriteString("&" + LinkOpening + "=1")
 	}

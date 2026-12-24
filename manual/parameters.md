@@ -538,7 +538,7 @@ look — beam draws it as one beam would on an XY scope, so the line width, trai
 ### Song Sphere lag
 
 <!-- key: p.songsphere-lag -->
-lag — how far back in time the ribbon looks, in degrees of the lowest note's turn: 90 makes one note a true ring, and other settings give every chord another figure.
+lag — how far back in time the ribbon looks, in degrees of the lowest note's turn: 90 makes a pure tone a true ring, and other settings give every sound another figure.
 
 ### Song Sphere width
 
@@ -578,22 +578,27 @@ win — how much sound is drawn, in turns of the lowest note: 4 is once round fo
 ### Sound Tube round
 
 <!-- key: p.soundtube-round -->
-rnd — how much of each note's overtones is smoothed away: near 1 the tube is all curves, at 0 the instrument's own tone wrinkles it.
+rnd — how much of each note's overtones is smoothed away: near 1 the path is all curves, at 0 the instrument's own tone wrinkles it.
 
 ### Sound Tube thickness
 
 <!-- key: p.soundtube-thick -->
-thick — how thick the tube is where the sound is loudest.
+thick — how wide the coil, or the solid tube, is where the sound is loudest.
 
 ### Sound Tube loudness
 
 <!-- key: p.soundtube-loud -->
-loud — how much the thickness follows the loudness: at 0 the tube is as thick all along and always.
+loud — how much the width follows the loudness: at 0 the coil is as wide all along and always.
 
 ### Sound Tube turn
 
 <!-- key: p.soundtube-turn -->
 turn — keeps the figure turning through the fourth dimension, in degrees a second; 0 holds it still.
+
+### Sound Tube look
+
+<!-- key: p.soundtube-look -->
+look — beam winds the path as a coil, as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws a shaded tube.
 
 ### Number Tree prime
 

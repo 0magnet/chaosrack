@@ -85,6 +85,20 @@ var foldedKeys = map[string]map[string]string{
 	"icosahedron":  {"p.poly-op": "p.op"},
 }
 
+// tubeLink is the start of a link to the Sound Tube, and tubeLook the key its
+// LOOK has in one.
+const tubeLink, tubeLook = "soundtube&", "p.look"
+
+// tubeLinkSolid has a link to the Sound Tube that says nothing of its LOOK say
+// solid: that was how the tube was drawn when such links were made. A link made
+// now always says (serializeState), and the model's name alone is no old view.
+func tubeLinkSolid(h string) string {
+	if !strings.HasPrefix(strings.TrimPrefix(h, "#"), tubeLink) || strings.Contains(h, "&"+tubeLook+"=") || strings.Contains(h, "&p.soundtube-look=") {
+		return h
+	}
+	return h + "&" + tubeLook + "=1"
+}
+
 // migrateHash rewrites a link to a folded model as a link to what it is now,
 // keeping everything else it carries. Anything else comes back unchanged.
 func migrateHash(h string) string {
@@ -92,7 +106,7 @@ func migrateHash(h string) string {
 	parts := strings.Split(body, "&")
 	to, ok := foldedModes[parts[0]]
 	if !ok {
-		return h
+		return tubeLinkSolid(h)
 	}
 	rename := foldedKeys[parts[0]]
 	out := []string{to}

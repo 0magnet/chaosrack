@@ -107,9 +107,12 @@ func (s songSphere) FigureNext(dt float64) Figure {
 }
 
 // soundTube is the Sound Tube (pkg/soundtube) at a panel's knobs.
-type soundTube struct{ *soundtube.Tube }
+type soundTube struct {
+	*soundtube.Tube
+	*beamLook
+}
 
-func newSoundTube() soundTube { return soundTube{soundtube.New()} }
+func newSoundTube() soundTube { return soundTube{soundtube.New(), &beamLook{}} }
 
 func (t soundTube) Set(id string, v float32) bool {
 	x := float64(v)
@@ -124,6 +127,9 @@ func (t soundTube) Set(id string, v float32) bool {
 		t.Loud = x
 	case "soundtube-turn":
 		t.Path.Spin = x
+	case "soundtube-look":
+		t.solid = v > 0.5
+		t.Beamed = !t.solid
 	default:
 		return false
 	}
@@ -132,7 +138,10 @@ func (t soundTube) Set(id string, v float32) bool {
 
 func (t soundTube) SurfaceNext(dt float64) *rasterview.Surface { return t.Next(dt) }
 
-func (t soundTube) FigureNext(dt float64) Figure { return surfaceFigure(t.Next(dt), t.Reach()) }
+func (t soundTube) FigureNext(dt float64) Figure { return t.figureNext(t, dt) }
+
+// Press does nothing: the tube is the sound, and has no notes of its own.
+func (soundTube) Press([]int, []int) {}
 
 // SoundsFour reports whether a model draws the MOD rows as well as the RACK
 // ones.

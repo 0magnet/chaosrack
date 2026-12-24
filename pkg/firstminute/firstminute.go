@@ -101,7 +101,7 @@ var Tune = Scene{
 	Title:   "Start the music",
 	Line:    "Makes sound",
 	Caption: "This tube is the sound you hear. One voice is a ring. More voices tie it into a knot.",
-	Link:    "soundtube" + voice("d"),
+	Link:    "soundtube&p.look=1" + voice("d"),
 	Notes:   tuneNotes(),
 	Seconds: tuneSeconds,
 }
@@ -113,7 +113,7 @@ var Suggestions = []Scene{
 		Title:   "Play your own notes",
 		Line:    "Every key ties its own knot.",
 		Caption: "Hold a key. Then hold two.",
-		Link:    "soundtube" + voice("c"),
+		Link:    "soundtube&p.look=1" + voice("c"),
 		Held:    KeysDrone,
 	},
 	{

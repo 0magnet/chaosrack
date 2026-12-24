@@ -1,5 +1,6 @@
 // Package soundtube draws the path a sound makes against its own past, the
-// Takens and the Quad embeddings' (pkg/quad), as a solid tube: thick where and
+// Takens and the Quad embeddings' (pkg/quad), as a coil that one beam winds
+// round it (coil.go), or as a solid tube: wide where and
 // when the sound is loud, thin as it dies away.
 package soundtube
 
@@ -11,9 +12,10 @@ import (
 )
 
 const (
-	points  = 720 // along the path
-	sides   = 12  // round it
-	perTurn = 1   // curve steps to a sample
+	points     = 720  // along the path, as a solid
+	pointsBeam = 2880 // and for the beam
+	sides      = 12   // round it
+	perTurn    = 1    // curve steps to a sample
 
 	quietDB = -54.0 // the loudness a tube is thinnest at
 	loudDB  = -14.0 // and thickest
@@ -29,6 +31,10 @@ type Tube struct {
 	Thick float64 // the radius at the loudest, for a figure of quad.Size
 	Loud  float64 // how much of the thickness is the loudness's, 0 to 1
 
+	Beamed bool // whether Beam is what draws it, which takes a finer path
+
+	drawn    int // points of path
+	ribs     []rib
 	loudness float64 // 0 to 1
 	power    float64 // of the samples since the last frame
 	heard    int
@@ -39,7 +45,7 @@ type Tube struct {
 
 // New is a Tube that has heard nothing.
 func New() *Tube {
-	t := &Tube{Path: quad.New(), Thick: 0.9, Loud: 0.8, path: make([]float32, 4*points)}
+	t := &Tube{Path: quad.New(), Thick: 0.9, Loud: 0.8, path: make([]float32, 4*pointsBeam)}
 	t.Path.Turns, t.Path.Smooth = 4, perTurn
 	return t
 }
@@ -69,11 +75,8 @@ func (t *Tube) Reach() float64 { return quad.Reach(t.Path.View) + t.thick() }
 
 // Next is the tube dt seconds after the last.
 func (t *Tube) Next(dt float64) *rasterview.Surface {
-	if dt > 0 {
-		t.measure(dt)
-	}
-	n := t.Path.Frame(dt, t.path)
-	t.sweep(n)
+	t.Advance(dt)
+	t.sweep(min(t.drawn, points))
 	return &rasterview.Surface{Verts: t.verts, Faces: t.faces}
 }
 
@@ -127,12 +130,17 @@ func tint(p vec) float64 {
 	return 0.5 + 0.5*math.Sin(math.Pi/2*min(max(p.dot(tintWay)/quad.Size, -1), 1))
 }
 
-// sweep makes the tube of the path's first n points. Its texture runs across
-// the figure (tint), and up with the light.
-func (t *Tube) sweep(n int) {
-	t.verts, t.faces = t.verts[:0], t.faces[:0]
+// rib is the tube across at one point of its path.
+type rib struct {
+	at, side, up vec
+	thick        float64
+}
+
+// ribbed is the path's first n points as the middle of a tube.
+func (t *Tube) ribbed(n int) []rib {
+	t.ribs = t.ribs[:0]
 	if n < 2 {
-		return
+		return nil
 	}
 	// A strike goes past a full figure's reach for a moment.
 	most := quad.Reach(t.Path.View)
@@ -160,15 +168,24 @@ func (t *Tube) sweep(n int) {
 		} else {
 			side, _ = along.cross(vec{along[1], along[2], along[0] + 1}).unit()
 		}
-		up := along.cross(side)
 		out := min(math.Sqrt(p.dot(p))/quad.Size, 1)
+		t.ribs = append(t.ribs, rib{at: p, side: side, up: along.cross(side), thick: t.thick() * now * (1 - loud*0.6*(1-out))})
+	}
+	return t.ribs
+}
+
+// sweep makes the tube of the path's first n points. Its texture runs across
+// the figure (tint), and up with the light.
+func (t *Tube) sweep(n int) {
+	t.verts, t.faces = t.verts[:0], t.faces[:0]
+	for i, b := range t.ribbed(n) {
 		u := float64(i) / float64(n-1)
 		end := min(min(u, 1-u)/tip, 1)
-		r := t.thick() * now * (1 - loud*0.6*(1-out)) * math.Sqrt(end*(2-end)) * (0.88 + 0.12*u) // the newest turn over the ones under it
+		r := b.thick * math.Sqrt(end*(2-end)) * (0.88 + 0.12*u) // the newest turn over the ones under it
 		for k := range sides + 1 {
 			s, c := math.Sincos(2 * math.Pi * float64(k) / sides)
-			out := vec{}.plus(side, c).plus(up, s)
-			q := p.plus(out, r)
+			out := vec{}.plus(b.side, c).plus(b.up, s)
+			q := b.at.plus(out, r)
 			lit := 0.3 + 0.7*math.Pow(0.5+0.5*out.dot(lamp), 1.3)
 			t.verts = append(t.verts, float32(q[0]), float32(q[1]), float32(q[2]), float32(tint(q)), float32(lit))
 			if i > 0 && k > 0 {

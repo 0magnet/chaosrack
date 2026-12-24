@@ -55,8 +55,14 @@ func TestALinkToAFoldedModelOpensWhatItIsNow(t *testing.T) {
 		"#dodecahedron&p.poly-op=2": "#polyhedron&p.p=5&p.q=3&p.op=2",
 		"#sphere&p.slices=24&p.stacks=9&p.r=2&ar=0": "#globe&p.lat=0&p.lon=24&ar=0",
 		"#lorenz&p.s=10": "#lorenz&p.s=10",
-		"#about":         "#about",
-		"":               "",
+		// The tube was solid when links did not say what it looks like.
+		"#soundtube&yz=tri":             "#soundtube&yz=tri&p.look=1",
+		"soundtube&op=1&p.win=8":        "soundtube&op=1&p.win=8&p.look=1",
+		"#soundtube&yz=tri&p.look=0":    "#soundtube&yz=tri&p.look=0",
+		"#soundtube&p.soundtube-look=0": "#soundtube&p.soundtube-look=0",
+		"#soundtube":                    "#soundtube",
+		"#about":                        "#about",
+		"":                              "",
 	} {
 		if got := migrateHash(in); got != want {
 			t.Errorf("migrateHash(%q) = %q, want %q", in, got, want)

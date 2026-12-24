@@ -182,7 +182,7 @@ func frame(in scenekit.In) scenekit.Out {
 		"syn-tune": 1, "syn-root": "d",
 		"loop-rec": 0, "loop-stop": pressed(in, stop),
 		"view-n": 2, "sweep-p": loops, "sweep-lo": 0, "sweep-hi": 1, "grid-ovl": 0,
-		"soundtube-win": 4, "soundtube-round": 0.6, "soundtube-thick": 1.3, "soundtube-loud": 0.45,
+		"soundtube-win": 4, "soundtube-round": 0.6, "soundtube-thick": 1.3, "soundtube-loud": 0.45, "soundtube-look": 1,
 	}
 	playing := 0
 	for i := range parts {

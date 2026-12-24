@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "chair", "zeta", "elliptic"}
+var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "chair", "zeta", "elliptic", "soundtube"}
 
 // At rest a figure stands still, in the beam look and in the solid one.
 func TestBeamFiguresStandStill(t *testing.T) {
@@ -94,8 +94,9 @@ func TestBeamFiguresShowTaps(t *testing.T) {
 			for _, p := range fig.Points {
 				picture = append(picture, float32(p[0]), float32(p[1]), float32(p[2]))
 			}
-			// Two notes may have the same direction nearest to theirs.
-			if key != "unitdist" && slices.ContainsFunc(seen, func(other []float32) bool { return slices.Equal(other, picture) }) {
+			// Two notes may have the same direction nearest to theirs, and the
+			// tube is the sound alone.
+			if key != "unitdist" && key != "soundtube" && slices.ContainsFunc(seen, func(other []float32) bool { return slices.Equal(other, picture) }) {
 				t.Errorf("%s: a tap of key %d looks like another", key, note)
 			}
 			seen = append(seen, picture)

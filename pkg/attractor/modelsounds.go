@@ -119,16 +119,18 @@ var modelQuad = Model{
 	},
 }
 
-// soundtube is the quad's path as a solid tube (pkg/soundtube), colored across
+// soundtube is a coil round the quad's path (pkg/soundtube), colored across
 // the figure by the panel's map.
 var modelSoundTube = Model{
-	Key: "soundtube", Label: "Sound Tube", Class: ClassParametric, Sound: true, Window: true, Colors: modelColors(3, 4), Native: NativeMoving,
+	Key: "soundtube", Label: "Sound Tube", Class: ClassParametric, Sound: true, Window: true, Traced: true, Colors: modelColors(3, 4), Native: NativeMoving,
+	Opens: opens(20, -45, 0, 3, 4),
 	Knobs: []ModelKnob{
 		{ID: "soundtube-win", Label: "win", Def: 4, Min: 1, Max: 24, Step: 0.5, Unswept: true},
 		{ID: "soundtube-round", Label: "rnd", Def: 0.9, Max: 1, Step: 0.05, Unswept: true},
 		{ID: "soundtube-thick", Label: "thick", Def: 0.9, Min: 0.1, Max: 3, Step: 0.1, Unswept: true},
 		{ID: "soundtube-loud", Label: "loud", Def: 0.8, Max: 1, Step: 0.05, Unswept: true},
 		{ID: "soundtube-turn", Label: "turn", Def: 0, Min: -90, Max: 90, Step: 1, Unswept: true},
+		lookDial("soundtube-look"),
 	},
 }
 

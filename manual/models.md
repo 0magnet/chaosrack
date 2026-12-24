@@ -929,12 +929,15 @@ https://github.com/openai/math, lean/docs/386.md. A. Sutherland, https://math.mi
 ### Sound Tube
 
 <!-- key: model.soundtube -->
-Sound Tube — the path a sound makes against its own past, as a solid tube that is thick where the sound is loud.
+Sound Tube — the path a sound makes against its own past, wound round by the beam as a coil: wide where the sound is loud, narrow where it is quiet.
 The path is the Quad Embedding's. One signal is drawn against itself a quarter and a half of a turn ago, which is the Takens Embedding; with MOD A and B or two different sides, each signal has a direction of its own.
 
 One note is a ring. For chords, turn SPREAD on beside the Mixer: each note gets a row to itself and every kind of chord is a knot of its own that stands still while you hold it.
-As a note dies away the tube grows thin but keeps its size, and in silence a small ring is left.
-The colors of the MAP the panel is on go across the figure from one side to the other, so where the tube runs into itself both parts have the same color.
+
+The coil is what a scope shows when a small fast circle, as large as the sound is loud, is added to the slow path. It goes round 56 times in each turn of the lowest note, so it stands still when the note does.
+As a note dies away the coil grows narrow while the figure keeps its size, and in silence a small ring is left.
+
+The colors of the MAP the panel is on go across the figure from one side to the other, so where turns meet they have the same color. LOOK solid draws a shaded tube in place of the coil.
 
 ### FVF
 

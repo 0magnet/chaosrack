@@ -222,7 +222,7 @@ var rackPortraits = map[string]rackPortrait{
 		caption: chordNames(spreadChords),
 	},
 	"soundtube": {
-		link: played("ysp=1&gs=3&gc=4&rot=20,-45,0"+keysSpread, spreadChords),
+		link: played("ysp=1&p.look=0&gs=3&gc=4&rot=20,-45,0"+keysSpread, spreadChords),
 		turn: [3]float64{0.25, 0.6, 0}, rock: true, warm: chordLead, seconds: 12, still: 4.5, loopPx: 360,
 		caption: chordNames(spreadChords),
 	},
