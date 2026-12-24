@@ -12,15 +12,15 @@ import (
 // 3 and on, and its negative on the right. A step moves the clock on; the
 // analysers may be some quanta past it, the right one further, as in a page.
 const fakeAudioClockJS = `
-const size = 32768;
 const ctx = { sampleRate: 48000, frame: 0, ahead: [0, 0], silent: 0, moves: 0,
 	get currentTime() { return this.frame / this.sampleRate; },
 	createGain: () => ({ connect() {}, disconnect() {} }),
-	createChannelSplitter: () => ({ connect() {}, disconnect() {} }),
-	made: 0,
+	createChannelSplitter: () => ({ connect(node, side) { node.side = side; }, disconnect() {} }),
+	longest: 0,
 	createAnalyser() {
-		const side = this.made++;
-		return { getFloatTimeDomainData: (dst) => {
+		return { side: 0, fftSize: 2048, getFloatTimeDomainData(dst) {
+			const size = this.fftSize, side = this.side;
+			ctx.longest = Math.max(ctx.longest, size);
 			const end = ctx.frame + 128 * ctx.ahead[side];
 			for (let i = 0; i < size; i++) {
 				const k = end - size + i + 1;
@@ -57,6 +57,22 @@ func TestNodeReaderReadsEverySampleOnce(t *testing.T) {
 	}
 	if want := 72 * 128; next-1 < want || next-1 > want+5*128 {
 		t.Errorf("read %d samples of the %d played", next-1, want)
+	}
+}
+
+// Only a page that has stalled reads all that the analysers remember.
+func TestNodeReaderReadsLittleAtMostFrames(t *testing.T) {
+	ctx := js.Global().Get("Function").New(fakeAudioClockJS).Invoke()
+	r := newNodeReader(ctx, ctx.Call("createGain"), 2)
+	left, right := newRing(DefaultRingSize), newRing(DefaultRingSize)
+	for _, c := range []struct{ quanta, longest int }{{6, nodeReaderNear}, {15, nodeReaderNear}, {60, nodeReaderWindow}, {6, nodeReaderNear}} {
+		ctx.Call("step", c.quanta, 0, 0)
+		ctx.Set("longest", 0)
+		r.last = time.Time{}
+		r.pump(left, right)
+		if got := ctx.Get("longest").Int(); got != c.longest {
+			t.Errorf("after %d quanta %d samples were read, want %d", c.quanta, got, c.longest)
+		}
 	}
 }
 

@@ -10,23 +10,26 @@ import (
 
 // nodeReader reads what a Web Audio node plays, sample by sample, when asked.
 //
-// It reads two AnalyserNodes, one a channel, on the main thread. A worklet
+// It reads AnalyserNodes, one a channel, on the main thread. A worklet
 // posting its samples was tried and is late: the browser hands a page its
 // messages after rendering and input, and a page that draws all the time got
 // them 50 to 230 ms after they were played, against 12 to 24 ms this way.
 type nodeReader struct {
-	in, split   js.Value
-	left, right js.Value
-	node        js.Value // what in listens to
-	read        js.Value // JS: packs what is new, answers how many samples
-	stage       js.Value // the Uint8Array it packs into
-	buf         []byte
-	last        time.Time
+	in, split js.Value
+	node      js.Value // what in listens to
+	read      js.Value // JS: packs what is new, answers how many samples
+	stage     js.Value // the Uint8Array it packs into
+	buf       []byte
+	last      time.Time
 }
 
 // nodeReaderWindow is the longest an analyser remembers (fftSize's most), in
 // samples: 0.68 s at 48 kHz. A page stalled for longer loses what is older.
 const nodeReaderWindow = 32768
+
+// nodeReaderNear is what the analysers read at most frames remember: 41 ms of
+// sound at 48 kHz, and as far past it as a read looks for the last one's end.
+const nodeReaderNear = 4096
 
 // nodeReaderJS makes a reader. An analyser gives its last window of samples
 // and not how many of them are new. The context's clock says that to within a
@@ -38,13 +41,19 @@ const nodeReaderWindow = 32768
 // a quantum apart would stay so, their phase and correlation wrong. So the
 // first channel is read again after the second, until it has not moved on
 // meanwhile, and a channel that was silent takes the other's count.
-const nodeReaderJS = `return function(ctx, nodes, size) {
+//
+// Reading an analyser copies all it remembers. far are the ones that remember
+// size samples, for a page that has stalled, and near the same channels in
+// nearSize, which is all that most frames need.
+const nodeReaderJS = `return function(ctx, far, size, near, nearSize) {
 	const keep = 64, quantum = 128;
-	const wins = nodes.map(() => new Float32Array(size));
-	const tails = nodes.map(() => null);
-	const out = new Float32Array(size * nodes.length);
+	const ears = (nodes, size) => ({ nodes, size,
+		wins: nodes.map(() => new Float32Array(size)), again: new Float32Array(size) });
+	const farEars = ears(far, size), nearEars = ears(near, nearSize);
+	const tails = far.map(() => null);
+	const out = new Float32Array(size * far.length);
 	let at = Math.round(ctx.currentTime * ctx.sampleRate);
-	const fresh = (win, tail, want) => {
+	const fresh = (win, size, tail, want) => {
 		if (!tail || !tail.some((v) => v !== 0)) return -1;
 		const found = (n) => {
 			const from = size - n - keep;
@@ -58,8 +67,7 @@ const nodeReaderJS = `return function(ctx, nodes, size) {
 		}
 		return -1;
 	};
-	const again = new Float32Array(size);
-	const windows = () => {
+	const windows = ({ nodes, size, wins, again }) => {
 		for (let tries = 0; tries < 4; tries++) {
 			nodes.forEach((n, i) => n.getFloatTimeDomainData(wins[i]));
 			if (nodes.length < 2) return;
@@ -75,16 +83,18 @@ const nodeReaderJS = `return function(ctx, nodes, size) {
 			const now = Math.round(ctx.currentTime * ctx.sampleRate);
 			if (now <= at) return 0;
 			const want = Math.min(now - at, size - keep);
-			windows();
-			const found = nodes.map((_, i) => fresh(wins[i], tails[i], want));
+			// As far back as fresh looks.
+			const e = want + 16 * quantum + keep <= nearSize ? nearEars : farEars;
+			windows(e);
+			const found = tails.map((tail, i) => fresh(e.wins[i], e.size, tail, want));
 			const known = Math.max(...found);
 			const news = found.map((n) => n >= 0 ? n : known >= 0 ? known : want);
 			const n = Math.min(...news);
 			if (n <= 0) return 0;
-			nodes.forEach((_, i) => {
-				const end = size - (news[i] - n);
-				out.set(wins[i].subarray(end - n, end), i * n);
-				tails[i] = wins[i].slice(end - keep, end);
+			e.wins.forEach((win, i) => {
+				const end = e.size - (news[i] - n);
+				out.set(win.subarray(end - n, end), i * n);
+				tails[i] = win.slice(end - keep, end);
 			});
 			at = now - at > size - keep ? now : at + n;
 			return n;
@@ -104,24 +114,25 @@ func newNodeReader(ctx, node js.Value, channels int) *nodeReader {
 	r.in.Set("channelCount", channels)
 	r.in.Set("channelCountMode", "explicit")
 	node.Call("connect", r.in)
-	analyser := func() js.Value {
-		a := ctx.Call("createAnalyser")
-		a.Set("fftSize", nodeReaderWindow)
-		return a
-	}
-	r.left = analyser()
-	nodes := []any{r.left}
 	if channels == 2 {
-		r.right = analyser()
-		nodes = append(nodes, r.right)
 		r.split = ctx.Call("createChannelSplitter", 2)
 		r.in.Call("connect", r.split)
-		r.split.Call("connect", r.left, 0)
-		r.split.Call("connect", r.right, 1)
-	} else {
-		r.in.Call("connect", r.left)
 	}
-	v := nodeReaderNew.Invoke(ctx, nodes, nodeReaderWindow)
+	analysers := func(window int) []any {
+		nodes := make([]any, channels)
+		for side := range nodes {
+			a := ctx.Call("createAnalyser")
+			a.Set("fftSize", window)
+			if channels == 2 {
+				r.split.Call("connect", a, side)
+			} else {
+				r.in.Call("connect", a)
+			}
+			nodes[side] = a
+		}
+		return nodes
+	}
+	v := nodeReaderNew.Invoke(ctx, analysers(nodeReaderWindow), nodeReaderWindow, analysers(nodeReaderNear), nodeReaderNear)
 	r.read, r.stage = v.Get("read"), v.Get("stage")
 	r.buf = make([]byte, nodeReaderWindow*4*channels)
 	return r
