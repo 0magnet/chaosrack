@@ -59,6 +59,8 @@ func (r SwayRoute) Cents(x float64) float64 {
 	switch r.Dest {
 	case LFODestFilter:
 		return x * r.Depth * LFOFilterCents
+	case PressVibrato:
+		return x * r.Depth * pressVibratoCents
 	case LFODestRatio:
 		return x * r.Depth * swayRatioCents
 	}

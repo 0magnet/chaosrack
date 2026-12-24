@@ -193,6 +193,8 @@ func (n *keyOutline) follow(ctx js.Value) {
 	v := n.voice
 	for _, osc := range n.now.oscs {
 		tuneSource(osc, v.tuning.Glides())
+		v.follows(v.slide, []js.Value{osc})
+		v.follows(v.bend, []js.Value{osc})
 		if v.sway.moves(keysynth.LFODestPitch) {
 			v.mods = append(v.mods, v.sway.cents(ctx, keysynth.LFODestPitch, osc.Get("detune"))...)
 		}

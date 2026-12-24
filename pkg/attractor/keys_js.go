@@ -165,7 +165,7 @@ func (k *keyboard) buildKeysBed() {
 			keyboardTake()
 			k.mouseNote = midi
 			k.markDrag(e)
-			k.noteOn(midi)
+			k.noteOnAt(midi, 0, hand.down(el, e))
 			return nil
 		})
 		dom.On(el, "touchstart", func(this js.Value, a []js.Value) any {
@@ -173,7 +173,7 @@ func (k *keyboard) buildKeysBed() {
 			keyboardTake()
 			k.touchNote = midi
 			k.markDrag(a[0].Get("touches").Index(0))
-			k.noteOn(midi)
+			k.noteOnAt(midi, 0, hand.down(el, a[0].Get("touches").Index(0)))
 			return nil
 		})
 		for _, ev := range []string{"touchend", "touchcancel"} {
@@ -185,6 +185,7 @@ func (k *keyboard) buildKeysBed() {
 					k.noteOff(k.touchNote)
 				}
 				k.touchNote = -1
+				hand.pressSet(0)
 				return nil
 			})
 		}
@@ -207,6 +208,7 @@ func (k *keyboard) buildKeysBed() {
 			return nil
 		}
 		k.glide(e.Get("clientX").Float(), e.Get("clientY").Float(), &k.mouseNote)
+		hand.pulled(k.keyEls[k.mouseNote], e)
 		return nil
 	})
 	dom.On(bed, "touchmove", func(this js.Value, a []js.Value) any {
@@ -217,6 +219,7 @@ func (k *keyboard) buildKeysBed() {
 		}
 		t := e.Get("touches").Index(0)
 		k.glide(t.Get("clientX").Float(), t.Get("clientY").Float(), &k.touchNote)
+		hand.pulled(k.keyEls[k.touchNote], t)
 		return nil
 	})
 }
@@ -294,15 +297,15 @@ var (
 // passNote sounds a key the drag went over on its way to the one it is on:
 // started at t0 and released after dur, on the audio clock, with the key lit
 // for as long. Not a held voice — nothing lets go of it but its own release.
-func (k *keyboard) passNote(midi int, t0, dur float64) {
+func (k *keyboard) passNote(midi int, t0, dur, level float64) {
 	ctx := k.ensureGraph()
 	if !ctx.Truthy() {
 		return
 	}
-	k.strike(ctx, midi, t0, 1).release(t0+dur, false)
+	k.strike(ctx, midi, t0, level).release(t0+dur, false)
 	k.strikes.Add(midi)
 	k.timedAdd(midi, t0, dur)
-	loops.passed(midi, t0, dur, 1)
+	loops.passed(midi, t0, dur, level)
 	// Lit by the Web Animations API, on the note's own schedule, rather than
 	// by a timer per key: nothing on the Go side to call back and free.
 	if el, ok := k.keyEls[midi]; ok {
@@ -342,17 +345,17 @@ func (k *keyboard) glide(x, y float64, note *int) {
 	passing := path[:len(path)-1]
 	ctx := k.ensureGraph()
 	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() || keyChord().Notes > 0 {
-		k.noteOn(last)
+		k.noteOnAt(last, 0, hand.level)
 		return
 	}
 	per := keysynth.GlideSpan(dt) / float64(len(path))
 	t := ctx.Get("currentTime").Float()
 	for i, m := range passing {
-		k.passNote(m, t+float64(i)*per, per)
+		k.passNote(m, t+float64(i)*per, per, hand.level)
 	}
 	// The key it lands on is heard after the run, not under it: struck at
 	// the end of the run, on the audio clock.
-	k.noteOnAt(last, t+float64(len(passing))*per, 1)
+	k.noteOnAt(last, t+float64(len(passing))*per, hand.level)
 }
 
 // markDrag records where a drag or touch began, which is where the first
@@ -519,6 +522,7 @@ func (k *keyboard) wireKeysModule() {
 		if k.mouseNote >= 0 {
 			k.noteOff(k.mouseNote)
 			k.mouseNote = -1
+			hand.pressSet(0)
 		}
 		return nil
 	})

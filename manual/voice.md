@@ -1,0 +1,49 @@
+# Voice
+
+## Voice
+
+<!-- key: voice -->
+Voice — how the notes of the Keys answer your hand, and what is done to them after the Synth bay has made them.
+With every knob at its reset it does nothing at all.
+It works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND.
+
+### Glide
+
+<!-- key: syn-glid -->
+Glide — how many seconds a note takes to slide to its pitch from the note played before it. 0 is no slide.
+All the notes of a chord slide from the same place. Heard from the next note on.
+
+### Bend
+
+<!-- key: syn-bend -->
+Bend — moves every note up or down, in semitones, those already sounding too. It stays where you leave it.
+The pitch wheel of a MIDI keyboard turns this knob, up to two semitones either way, and it goes back to 0 with the wheel.
+
+### Touch
+
+<!-- key: syn-tch -->
+Touch — how much the strength of a strike changes the sound. With TCH up a soft note is duller as well as quieter.
+On the panel, press a key near its foot for a hard strike and near its top for a soft one. The computer keyboard always strikes hard.
+At 0 the panel's keys are all as loud, and a MIDI keyboard's strength changes only the loudness.
+
+### Aftertouch
+
+<!-- key: syn-att -->
+Aftertouch — what pressing harder on a key you hold does. A DPTH is how much, and at 0 there is none.
+On the panel, hold a key and pull the pointer down: half a key's length is all of it. On a MIDI keyboard, lean on the keys. The whole keyboard moves together, by its hardest pressed key.
+
+- <!-- key: syn-att=vibr --> vibrato — the note begins to waver, at the speed and in the shape of the LFO over the keys
+- <!-- key: syn-att=pitch --> pitch — the note bends
+- <!-- key: syn-att=filter --> filter — brighter. Bring BRGT and DARK down to about 8 first: at 48 the filter is already wide open
+- <!-- key: syn-att=level --> level — louder, a swell
+- <!-- key: syn-att=indx --> FM index — the bell bites harder. Heard only while FM is up
+- <!-- key: syn-att=rato --> FM ratio — the bell bends against itself. Heard only while FM is up
+- <!-- key: syn-att=strk --> strike — the hammer moves along the string, and the tone goes round or hollow. Heard only while STR is up
+- <!-- key: syn-att=inhm --> stretch — the overtones move apart, from string to bell. Heard only while STR is up
+- <!-- key: syn-att=tilt --> tilt — the overtones come up, and the string gets brighter. Heard only while STR is up
+
+### Aftertouch depth
+
+<!-- key: syn-atd -->
+Aftertouch depth — how far pressing harder moves what AFTR says. Below 0 it moves the other way: the note gets quieter, or darker, or bends down.
+Raised from 0, it is heard from the next note on.

@@ -177,7 +177,8 @@ var keysCells = []any{
 	synthKnob{id: "syn-verb", label: "verb", min: 0, max: 1, step: 0.01, def: 0, key: "yvb", help: doc("syn-verb"), then: synthRoomsUpdate},
 }
 
-// synthCells is every cell of the Synth bay and of the row over the keys.
+// synthCells is every cell of the Synth bay, of the Voice module and of the row
+// over the keys.
 func synthCells() []any {
 	var out []any
 	for _, m := range synthModules {
@@ -193,7 +194,7 @@ func synthCells() []any {
 			out = append(out, c)
 		}
 	}
-	return append(out, keysCells...)
+	return append(append(out, voiceCells...), keysCells...)
 }
 
 // applySynthPreset sets every knob on the bay to preset name: its own values,

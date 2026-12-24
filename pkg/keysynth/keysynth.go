@@ -26,7 +26,8 @@ type Params struct {
 	Tuning   Tuning
 	Stereo   Stereo
 	// Sway is what Wander's three voltages do to the notes.
-	Sway [3]SwayRoute
+	Sway       [3]SwayRoute
+	Expression Expression
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -101,6 +102,14 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Room.Feedback
 	case "syn-verb":
 		return &p.Room.Verb
+	case "syn-bend":
+		return &p.Expression.Bend
+	case "syn-glid":
+		return &p.Expression.Glide
+	case "syn-tch":
+		return &p.Expression.Touch
+	case "syn-atd":
+		return &p.Expression.Press.Depth
 	case "syn-vsiz":
 		return &p.Room.Size
 	}

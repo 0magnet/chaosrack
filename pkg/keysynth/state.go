@@ -13,11 +13,12 @@ var stateBase = Params{
 	Rato: 1, Indx: 2.6, Idec: 0.3, Shape: "sine", Det2: 7,
 	Nse: 0.5, Tone: 4, Ndec: 0.008, Brgt: 48, Dark: 48, Fdec: 0.5, Reso: 0.7,
 	Atk: 0.002, Dec: 3.2, Ktrk: 1, Rel: 0.25, Restrike: RestrikePiano,
-	LFO:    LFO{Rate: 5, Shape: "sine", Dest: LFODestPitch},
-	Room:   Room{Time: 0.3, Feedback: 0.35, Size: 1.8},
-	Tuning: Tuning{Scale: TuningJust5, Root: TuningChord},
-	Stereo: Stereo{ChorusRate: 0.4, PanRate: 0.1},
-	Sway:   SwayDefaults,
+	LFO:        LFO{Rate: 5, Shape: "sine", Dest: LFODestPitch},
+	Room:       Room{Time: 0.3, Feedback: 0.35, Size: 1.8},
+	Tuning:     Tuning{Scale: TuningJust5, Root: TuningChord},
+	Stereo:     Stereo{ChorusRate: 0.4, PanRate: 0.1},
+	Sway:       SwayDefaults,
+	Expression: Expression{Press: SwayRoute{Dest: PressVibrato}},
 }
 
 // stateNumbers are the numbers of a State, by their knobs, and the knobs'
@@ -69,6 +70,9 @@ var stateNumbers = []struct {
 	{"syn-wxd", -1, 1},
 	{"syn-wyd", -1, 1},
 	{"syn-wzd", -1, 1},
+	{"syn-glid", 0, 2},
+	{"syn-tch", 0, 1},
+	{"syn-atd", -1, 1},
 }
 
 // stateWords are its words, by their selectors, and the ones each takes.
@@ -82,6 +86,7 @@ var stateWords = []struct{ id, takes string }{
 	{"syn-wxt", swayTakes},
 	{"syn-wyt", swayTakes},
 	{"syn-wzt", swayTakes},
+	{"syn-att", " " + PressVibrato + swayTakes},
 	{"syn-scal", " " + TuningJust5 + " " + TuningPythagorean + " " + TuningJust7 + " " + TuningMeantone + " "},
 	{"syn-root", " " + TuningChord + " c cs d ds e f fs g gs a as b "},
 }
@@ -110,6 +115,8 @@ func (p *Params) word(id string) *string {
 		return &p.Sway[1].Dest
 	case "syn-wzt":
 		return &p.Sway[2].Dest
+	case "syn-att":
+		return &p.Expression.Press.Dest
 	case "syn-scal":
 		return &p.Tuning.Scale
 	case "syn-root":

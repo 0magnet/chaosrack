@@ -13,17 +13,20 @@ package attractor
 //   - a note-on on channel 10 → that drum on the Drums (drums_js.go);
 //   - any other note → that note on the Keys at its velocity, held until it is
 //     let go, with CC 64 the sustain pedal;
+//   - the pitch wheel turns BEND, and pressing the keys harder (either kind of
+//     aftertouch) is what AFTR moves the notes by;
 //   - CC 67 (the soft pedal) and CC 80..83 → the Looper's buttons;
 //   - a program change → hop to that program's flow mode (mod the catalog).
 // Everything goes through the real sliders (input events), so LEDs, knobs,
 // permalink and modulation stay truthful.
 
 import (
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/looper"
-	"strconv"
-	"syscall/js"
 )
 
 var (
@@ -34,13 +37,7 @@ var (
 )
 
 func midiSetSlider(id string, lo, hi float32, v127 float64) {
-	sl := dom.Doc.Call("getElementById", id)
-	if !sl.Truthy() {
-		return
-	}
-	val := float64(lo) + v127/127*float64(hi-lo)
-	sl.Set("value", strconv.FormatFloat(val, 'g', 6, 64))
-	dom.Fire(sl, "input")
+	midiSliderSet(id, float64(lo)+v127/127*float64(hi-lo))
 }
 
 func midiHandle(this js.Value, args []js.Value) any {
@@ -55,7 +52,7 @@ func midiHandle(this js.Value, args []js.Value) any {
 	d1, d2 := data.Index(1).Int(), 0
 	if data.Get("length").Int() > 2 {
 		d2 = data.Index(2).Int()
-	} else if status&0xF0 != 0xC0 {
+	} else if status&0xF0 != 0xC0 && status&0xF0 != 0xD0 {
 		return nil
 	}
 	drum := status&0x0F == 9 // General MIDI's percussion, channel 10
@@ -111,6 +108,18 @@ func midiHandle(this js.Value, args []js.Value) any {
 			keys.pedalNoteOff(d1)
 		default:
 			keys.pedalNoteOn(d1, d2)
+		}
+	case 0xA0: // one key pressed harder
+		if !drum {
+			hand.keyPressed(d1, float64(d2)/127)
+		}
+	case 0xD0: // and the whole keyboard
+		if !drum {
+			hand.pressSet(float64(d1) / 127)
+		}
+	case 0xE0: // the pitch wheel
+		if !drum {
+			midiSliderSet("syn-bend", keysynth.BendWheel*float64(d2<<7+d1-8192)/8192)
 		}
 	case 0xC0: // program change
 		modes := ModeKeys(ClassFlow3D, ClassFlow4D)
@@ -210,6 +219,8 @@ func wireMIDISwitch() {
 
 // midiKeysOff lets go of every key a MIDI keyboard may still hold.
 func midiKeysOff() {
+	clear(hand.keys)
+	hand.pressSet(0)
 	if keys.pedal.down || len(keys.voices) > 0 || len(keys.arp.held) > 0 {
 		keys.pedalSet(false)
 		keys.allOff()

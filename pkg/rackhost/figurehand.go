@@ -6,24 +6,27 @@ import (
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
-// down holds key midi, wait samples from now: a note, or the chord the
-// Harmony Torus's helper makes of it.
-func (k *keyBank) down(midi, wait int) {
+// down holds key midi at full velocity, wait samples from now.
+func (k *keyBank) down(midi, wait int) { k.downAt(midi, wait, 1) }
+
+// downAt holds key midi at velocity gain vel, wait samples from now: a note, or
+// the chord the Harmony Torus's helper makes of it.
+func (k *keyBank) downAt(midi, wait int, vel float64) {
 	if k.keyed.Notes == 0 {
-		k.press(midi, wait)
+		k.press(midi, wait, vel)
 		return
 	}
 	if !k.hand.Holds(midi) {
-		k.chordDown(midi, wait, k.keyed.Scale.Chord(midi, k.keyed.Notes))
+		k.chordDown(midi, wait, vel, k.keyed.Scale.Chord(midi, k.keyed.Notes))
 	}
 }
 
 // chordDown holds notes under key midi.
-func (k *keyBank) chordDown(midi, wait int, notes []int) {
+func (k *keyBank) chordDown(midi, wait int, vel float64, notes []int) {
 	k.hand.Down(midi, notes)
 	for _, n := range notes {
 		if n >= keysynth.RangeLow && n <= keysynth.RangeHigh {
-			k.press(n, wait)
+			k.press(n, wait, vel)
 		}
 	}
 }
@@ -110,6 +113,6 @@ func (r *Rack) chordTouch(notes []int) {
 		s.keys.up(attractor.ChordTouchKey)
 	}
 	if len(notes) > 0 {
-		s.keys.chordDown(attractor.ChordTouchKey, 0, notes)
+		s.keys.chordDown(attractor.ChordTouchKey, 0, 1, notes)
 	}
 }

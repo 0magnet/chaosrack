@@ -38,14 +38,14 @@ func newKeySway() keySway {
 	return keySway{swell: one, index: one, ratio: 1}
 }
 
-// sway moves the note as p's LFO, at x, and Wander, at w, say, and answers the
+// sway moves the note as p's LFO, at x, Wander, at w, and the key's pressure say, and answers the
 // factors its pitch and its cutoff are moved by beside the LFO's older ones.
-func (v *keyVoice) sway(p *keysynth.Params, x float64, w *[3]float64) (bend, sweep float64) {
+func (v *keyVoice) sway(p *keysynth.Params, x float64, w *[3]float64, press float64) (bend, sweep float64) {
 	start := v.n == 0
 	bend, sweep = 1, 1
 	swell, index, ratio := 1.0, 1.0, 1.0
-	routes := [4]keysynth.SwayRoute{p.LFO.Route(), p.Sway[0], p.Sway[1], p.Sway[2]}
-	xs := [4]float64{x, w[0], w[1], w[2]}
+	routes := [5]keysynth.SwayRoute{p.LFO.Route(), p.Sway[0], p.Sway[1], p.Sway[2], p.Expression.Press}
+	xs := [5]float64{x, w[0], w[1], w[2], press}
 	parts := false
 	for i, r := range routes {
 		if r.Depth == 0 {
@@ -61,7 +61,10 @@ func (v *keyVoice) sway(p *keysynth.Params, x float64, w *[3]float64) (bend, swe
 				sweep *= keysynth.CentsRatio(r.Cents(xs[i]))
 			}
 		case keysynth.LFODestLevel:
-			if i > 0 {
+			switch {
+			case i == 4:
+				swell *= r.PressFactor(xs[i])
+			case i > 0:
 				swell *= r.Factor(xs[i])
 			}
 		case keysynth.LFODestIndex:

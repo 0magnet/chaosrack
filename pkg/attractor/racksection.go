@@ -204,6 +204,7 @@ var moduleSections = map[string]string{
 	"drums":  secGen,
 	"looper": secGen,
 	"wander": secGen,
+	"voice":  secGen,
 
 	// The routing bay: the Mixer, where every sound goes, and the Mod matrix,
 	// where the rack's signal goes to the controls. Side by side, because

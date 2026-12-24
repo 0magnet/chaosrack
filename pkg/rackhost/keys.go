@@ -180,6 +180,8 @@ type keyVoice struct {
 	// that has it now.
 	tuning keysynth.TuningCourse
 	cents  float64
+	slide  keysynth.Slide
+	open   float64 // strength
 }
 
 // keyStrike is a key struck again on a note that sounds: at the bank's
@@ -189,6 +191,7 @@ type keyStrike struct {
 	at, dur int
 	vel     float64
 	cut     bool
+	open    float64
 }
 
 // plainWave is a plain shape's wave, or -1 for the organ and the noise.
@@ -212,7 +215,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
 	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso,
-		bend: 1, sweep: 1, dip: 1, swayed: newKeySway(), shape: p.Shape, plain: plainWave(p.Shape)}
+		bend: 1, sweep: 1, dip: 1, open: 1, swayed: newKeySway(), shape: p.Shape, plain: plainWave(p.Shape)}
 	from, to := p.Cutoffs(hz, nyq)
 	v.cutTo, v.cutD, v.cutUp = to, from-to, from-to
 	v.atkAgain = math.Max(p.Atk, 0.002) * sampleRate
@@ -366,7 +369,7 @@ func (v *keyVoice) waveNext(o *waveOsc, n int) float64 {
 
 // lfoMove has the LFO at x, its wave between -1 and 1, and Wander at w move the
 // note.
-func (v *keyVoice) lfoMove(p *keysynth.Params, x float64, w *[3]float64) {
+func (v *keyVoice) lfoMove(p *keysynth.Params, x float64, w *[3]float64, press float64) {
 	l := p.LFO
 	bend, sweep, dip := 1.0, 1.0, 1.0
 	switch {
@@ -377,8 +380,8 @@ func (v *keyVoice) lfoMove(p *keysynth.Params, x float64, w *[3]float64) {
 	case l.Moves(keysynth.LFODestLevel):
 		dip = l.Gain(x)
 	}
-	b, s := v.sway(p, x, w)
-	bend, sweep = bend*b*keysynth.CentsRatio(v.cents), sweep*s
+	b, s := v.sway(p, x, w, press)
+	bend, sweep = bend*b*keysynth.CentsRatio(v.cents+p.PressVibratoCents(press, x)), sweep*s
 	if bend != v.bend {
 		for i := range v.parts {
 			pt := &v.parts[i]
@@ -415,6 +418,7 @@ func (v *keyVoice) strikeAgain(s keyStrike, n int) {
 	for i := range v.waves {
 		v.waves[i].env.restrike(n, v.atkAgain)
 	}
+	v.strength(s.open)
 	v.devD, v.cutD = v.devFull, v.cutUp
 	v.nseG, v.nseAt = v.nseFull, n
 	// The same output, at the new velocity, rising to its full gain.
@@ -471,6 +475,7 @@ type keyBank struct {
 	beat  keysynth.Clock
 	keyed harmony.KeyChord // what a key plays, and the chords held (figurehand.go)
 	hand  harmony.ChordHand
+	touch keyHand
 	// room is the echo and the reverb after the notes.
 	room *keysynth.RoomSound
 	// lfoPh is where the LFO is in its wave, and lfoXs its values through the
@@ -532,7 +537,7 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 		}
 		switch mode {
 		case keysynth.RestrikePiano:
-			old.strikes = append(old.strikes, keyStrike{at: at, dur: dur, vel: vel})
+			old.strikes = append(old.strikes, keyStrike{at: at, dur: dur, vel: vel, open: k.p.Expression.TouchBright(vel)})
 			for i, v := range k.voices {
 				if v == old { // the newest note again, the last a steal takes
 					k.voices = append(append(k.voices[:i:i], k.voices[i+1:]...), old)
@@ -554,6 +559,8 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 		v.lines = k.lines
 	}
 	v.begin, v.vel = at, vel
+	v.slide = k.touch.glide.Struck(midi, k.seconds(at), k.p.Expression.Glide)
+	v.strength(k.p.Expression.TouchBright(vel))
 	v.tuning = keysynth.TuningCourseOf(midi, k.seconds(at))
 	if dur >= 0 {
 		v.releaseAt = max(dur, 1)
@@ -611,8 +618,9 @@ func (k *keyBank) add(v *keyVoice) {
 	k.voices = append(k.voices, v)
 }
 
-// press sounds midi until lift, starting wait samples from now.
-func (k *keyBank) press(midi, wait int) {
+// press sounds midi until lift at velocity gain vel, starting wait samples from
+// now.
+func (k *keyBank) press(midi, wait int, vel float64) {
 	if _, ok := k.held[midi]; ok {
 		return
 	}
@@ -621,7 +629,7 @@ func (k *keyBank) press(midi, wait int) {
 		k.edits++
 		return
 	}
-	k.held[midi] = k.strike(midi, k.clock+wait, 1, -1)
+	k.held[midi] = k.strike(midi, k.clock+wait, vel, -1)
 	k.strikes.Add(midi)
 }
 
@@ -644,9 +652,10 @@ func (k *keyBank) lift(midi int) {
 	k.edits++
 }
 
-// pass sounds midi as a glissando passes it: from wait samples on, for dur.
-func (k *keyBank) pass(midi, wait, dur int) {
-	k.strike(midi, k.clock+wait, 1, dur)
+// pass sounds midi as a glissando passes it: from wait samples on, for dur, at
+// velocity gain vel.
+func (k *keyBank) pass(midi, wait, dur int, vel float64) {
+	k.strike(midi, k.clock+wait, vel, dur)
 	k.strikes.Add(midi)
 }
 
@@ -691,6 +700,7 @@ func (k *keyBank) render(out []float32, n int) {
 	}
 	k.arpRun(n)
 	k.lfoRun(n)
+	k.handRun(n)
 	dealt := &k.spread.dealt
 	if k.spread.on {
 		for c := range dealt {
@@ -710,8 +720,8 @@ func (k *keyBank) render(out []float32, n int) {
 		for j := 0; j < n && on; j++ {
 			var x float64
 			if j%cutEvery == 0 {
-				v.cents = v.tuning.Cents(k.seconds(k.clock + j))
-				v.lfoMove(&k.p, k.lfoXs[j/cutEvery], k.wanderAt(j))
+				v.cents = v.tuning.Cents(k.seconds(k.clock+j)) + v.slide.Cents(float64(v.n)/sampleRate) + k.touch.bends[j/cutEvery]
+				v.lfoMove(&k.p, k.lfoXs[j/cutEvery], k.wanderAt(j), k.touch.forces[j/cutEvery])
 			}
 			if j%cutEvery == 0 && v.lines != nil {
 				v.linesAim()
@@ -803,6 +813,8 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.retune()
 		r.sound.mat.synth.p.Tuning = k.p.Tuning
 		r.sound.mat.synth.retune()
+	case "syn-att":
+		k.p.Expression.Press.Dest = r.value(id)
 	case "syn-lfow":
 		k.p.LFO.Shape = r.value(id)
 	case "syn-lfon":

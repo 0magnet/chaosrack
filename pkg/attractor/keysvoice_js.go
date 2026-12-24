@@ -81,6 +81,10 @@ type keyVoice struct {
 	fanPlace js.Value
 	// sided is whether it has a left and a right of its own (keysoutline_js.go).
 	sided bool
+	// slide is its way from the note before it, in cents, bend the hand's, and
+	// open how far its strike opens the filter (keysexpression_js.go).
+	slide, bend js.Value
+	open        float64
 }
 
 // keyLayer is one param a note runs an envelope on: a layer's gain, the FM
@@ -141,6 +145,7 @@ type voicePool struct {
 	// sourcesMost is the pool's keysSourcesMost, and partialsMost how many
 	// of the string's partials a note may have, 0 for all of them.
 	sourcesMost, partialsMost int
+	glide                     keysynth.GlideNote
 	// notes is every note sounding or set to, held or not, oldest first,
 	// and taken those that gave way since the owner last looked.
 	notes []*keyVoice
@@ -222,6 +227,9 @@ func (k *voicePool) ringing(midi int, t, now float64) *keyVoice {
 // filter opens, the FM index comes back, a fresh hammer, and the
 // oscillators run on, so there is no second copy of the note to beat with.
 func (k *voicePool) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
+	open := k.params().Expression.TouchBright(level)
+	v.layers[0].env.Peak *= open / v.open // the filter
+	v.open = open
 	for i := range v.layers {
 		l := &v.layers[i]
 		l.env = l.env.Restrike(t0, v.atk)
@@ -281,6 +289,8 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	lp.Set("type", "lowpass")
 	lp.Get("Q").Set("value", s.Reso)
 	from, to := s.Cutoffs(hz, nyq)
+	v.open = s.Expression.TouchBright(level)
+	from, to = from*v.open, to*v.open
 	v.layer(lp.Get("frequency"), keysynth.Envelope{From: from, At: t0, Peak: from, Sus: to / from, Tau: s.Fdec})
 	lp.Call("connect", v.g)
 	v.lp = lp
@@ -363,6 +373,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 			v.mods = append(v.mods, sway.cents(ctx, keysynth.LFODestPitch, o.Get("detune"))...)
 		}
 	}
+	k.handStart(ctx, v)
 	k.hammerStrike(ctx, v, t0)
 	v.g.Get("gain").Call("setValueAtTime", level, t0)
 	if len(v.srcs) > 0 {

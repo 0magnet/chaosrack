@@ -32,6 +32,8 @@ type keysPic struct {
 
 	mouse        int // the note the pointer holds, or -1
 	lastX, lastY float64
+	pressY       float64 // where it went down
+	level        float64 // and how hard, which a glissando goes on at
 	lastT        time.Time
 }
 
@@ -121,15 +123,20 @@ func (r *Rack) keysAct(x, y float64, kind string) bool {
 		if kp.mouse >= 0 {
 			k.up(kp.mouse)
 		}
-		k.down(midi, 0)
+		it := kp.base[midi]
+		kp.level = k.p.Expression.TouchVelocity((y - it.Y) / it.H)
+		k.downAt(midi, 0, kp.level)
 		r.sound.mu.Unlock()
-		kp.mouse, kp.lastX, kp.lastY, kp.lastT = midi, x, y, time.Now()
+		kp.mouse, kp.lastX, kp.lastY, kp.lastT, kp.pressY = midi, x, y, time.Now(), y
 		return true
 	case "drag":
 		if kp.mouse < 0 {
 			return false
 		}
 		r.glide(x, y)
+		r.sound.mu.Lock()
+		k.touch.press = keysynth.PressPulled(y-kp.pressY, kp.base[kp.mouse].H)
+		r.sound.mu.Unlock()
 		return true
 	case "release":
 		if kp.mouse < 0 {
@@ -137,6 +144,7 @@ func (r *Rack) keysAct(x, y float64, kind string) bool {
 		}
 		r.sound.mu.Lock()
 		k.up(kp.mouse)
+		k.touch.press = 0
 		r.sound.mu.Unlock()
 		kp.mouse = -1
 		return true
@@ -169,10 +177,10 @@ func (r *Rack) glide(x, y float64) {
 		passing = nil // the arpeggiator plays only what is held
 	}
 	for i, m := range passing {
-		k.pass(m, i*per, per)
+		k.pass(m, i*per, per, kp.level)
 	}
 	kp.mouse = path[len(path)-1]
-	k.down(kp.mouse, len(passing)*per)
+	k.downAt(kp.mouse, len(passing)*per, kp.level)
 }
 
 // KeyPlay plays the rack from the computer keyboard as the page does: a

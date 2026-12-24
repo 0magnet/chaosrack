@@ -17,8 +17,10 @@ type synthSway struct {
 	sound *keysynth.Params // whose routes they are, the Synth bay's when nil
 	osc   js.Value         // the LFO at a rate of its own, heard through free
 	free  js.Value
-	now   swayOsc         // what plays in its place while it follows the clock
-	lanes [1 + 3]swayLane // the LFO's, then the voltages'
+	now   swayOsc             // what plays in its place while it follows the clock
+	lanes [1 + 3 + 1]swayLane // the LFO's, the voltages', and a held key's pressure
+	// vibrato is how much of the LFO the pressure lets onto the pitch.
+	vibrato js.Value
 	// shapes are the curves that move the partials one by one, for the strike
 	// position they were made for.
 	shapes *swayShapes
@@ -71,8 +73,17 @@ func (l *synthSway) route(i int) keysynth.SwayRoute {
 	if i == 0 {
 		return l.params().LFO.Route()
 	}
+	if i == swayPress {
+		if l.sound != nil {
+			return keysynth.SwayRoute{} // a loop's notes are not in the hand
+		}
+		return l.params().Expression.Press
+	}
 	return l.params().Sway[i-1]
 }
+
+// swayPress is the lane of the pressure.
+const swayPress = 4
 
 // moves reports whether any lane moves dest.
 func (l *synthSway) moves(dest string) bool {
@@ -81,7 +92,7 @@ func (l *synthSway) moves(dest string) bool {
 			return true
 		}
 	}
-	return false
+	return dest == keysynth.LFODestPitch && l.route(swayPress).Moves(keysynth.PressVibrato)
 }
 
 // lane is lane i, its signal made on ctx.
@@ -97,6 +108,8 @@ func (l *synthSway) lane(ctx js.Value, i int) *swayLane {
 		l.free, n.in = ctx.Call("createGain"), ctx.Call("createGain")
 		l.osc.Call("connect", l.free)
 		l.free.Call("connect", n.in)
+	} else if i == swayPress {
+		n.in = hand.pressOut(ctx)
 	} else {
 		n.in = wandering.out(ctx, i-1)
 	}
@@ -112,20 +125,20 @@ func (l *synthSway) depth(ctx js.Value, i int, dest string) js.Value {
 		g = ctx.Call("createGain")
 		n.in.Call("connect", g)
 		n.depths[dest] = g
-		gainSet(g, swayDepth(l.route(i), dest))
+		gainSet(g, swayDepth(i, l.route(i), dest))
 	}
 	return g
 }
 
-// swayDepth is what a gain to dest is set to under route r: a change of cents
+// swayDepth is what lane i's gain to dest is set to under route r: a change of cents
 // or of a factor for a signal of 1, or for the curves the signal itself.
-func swayDepth(r keysynth.SwayRoute, dest string) float64 {
+func swayDepth(i int, r keysynth.SwayRoute, dest string) float64 {
 	switch {
 	case !r.Moves(dest):
 		return 0
-	case dest == keysynth.LFODestLevel:
+	case dest == keysynth.LFODestLevel && i != swayPress:
 		return r.Depth / 2
-	case dest == keysynth.LFODestIndex, dest == keysynth.LFODestStrike, dest == keysynth.LFODestTilt:
+	case dest == keysynth.LFODestLevel, dest == keysynth.LFODestIndex, dest == keysynth.LFODestStrike, dest == keysynth.LFODestTilt:
 		return r.Depth
 	case dest == keysynth.LFODestInhm:
 		return r.PartialCents(2, 1) / 3
@@ -147,7 +160,7 @@ func (l *synthSway) update() {
 	for i := range l.lanes {
 		n, r := &l.lanes[i], l.route(i)
 		for dest, g := range n.depths {
-			gainSet(g, swayDepth(r, dest))
+			gainSet(g, swayDepth(i, r, dest))
 		}
 		if n.rest.Truthy() {
 			gainGlide(n.rest, "offset", swayRest(r), keysynth.LevelGlideSeconds)
@@ -170,6 +183,15 @@ func (l *synthSway) cents(ctx js.Value, dest string, param js.Value) (out []sway
 			out = append(out, swayWire{l.depth(ctx, i, dest), param})
 		}
 	}
+	if dest == keysynth.LFODestPitch && l.route(swayPress).Moves(keysynth.PressVibrato) {
+		if !l.vibrato.Truthy() {
+			l.vibrato = ctx.Call("createGain")
+			l.vibrato.Get("gain").Set("value", 0)
+			l.lane(ctx, 0).in.Call("connect", l.vibrato)
+			l.depth(ctx, swayPress, keysynth.PressVibrato).Call("connect", l.vibrato.Get("gain"))
+		}
+		out = append(out, swayWire{l.vibrato, param})
+	}
 	return swayConnect(out)
 }
 
@@ -184,7 +206,7 @@ func (l *synthSway) factor(ctx js.Value, dest string, node js.Value) (js.Value, 
 		g := ctx.Call("createGain")
 		node.Call("connect", g)
 		out = append(out, swayWire{l.depth(ctx, i, dest), g.Get("gain")})
-		if dest == keysynth.LFODestLevel {
+		if dest == keysynth.LFODestLevel && i != swayPress {
 			n := &l.lanes[i]
 			if !n.rest.Truthy() {
 				n.rest = ctx.Call("createConstantSource")
