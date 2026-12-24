@@ -12,7 +12,7 @@ func TestTheEPianoHasNoOffset(t *testing.T) {
 	set(t, r, "syn-preset", "epiano")
 	p := r.sound.keys.p
 	for _, midi := range []int{36, 57, 81} {
-		v := startKey(&p, midi, 0)
+		v := startKey(&p, midi, 0, nil)
 		sum, n := 0.0, sampleRate/2
 		for j := range n {
 			x, _ := v.next(j)

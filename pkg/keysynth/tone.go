@@ -5,7 +5,13 @@ import "math"
 // Voicing is what is done to an instrument's notes together, before their room:
 // a drive that flattens the peaks of the sum and a fold that turns them back.
 // Each is from 0, off, to 1.
-type Voicing struct{ Drive, Fold float64 }
+type Voicing struct {
+	Drive, Fold float64
+	// Sync is how far above the first oscillator the second is, in semitones,
+	// while the first restarts it, or 0 for not. Ring is the level of the two
+	// multiplied (wavepair.go).
+	Sync, Ring float64
+}
 
 const (
 	// ToneKnee is the level the drive and the fold leave as loud as it was, a
@@ -190,6 +196,10 @@ func toneSinArea(x float64) float64  { return -math.Cos(x) }
 // field is Params.Field for the Voice module's knobs.
 func (t *Voicing) field(id string) *float64 {
 	switch id {
+	case "syn-sync":
+		return &t.Sync
+	case "syn-ring":
+		return &t.Ring
 	case "syn-driv":
 		return &t.Drive
 	case "syn-fold":

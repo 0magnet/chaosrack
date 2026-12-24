@@ -123,13 +123,17 @@ func (p *Params) Field(id string) *float64 {
 type WaveOsc struct{ Hz, Peak float64 }
 
 // Waves is the wave layer of a note at hz: the first oscillator, and the
-// second Det2 cents from it.
+// second Det2 cents from it, or at its pitch when the first restarts it.
 func (p *Params) Waves(hz float64) [2]WaveOsc {
 	full := 0.8
 	if p.Shape == "noise" {
 		full *= 0.6
 	}
-	return [2]WaveOsc{{hz, p.Wave * full}, {hz * CentsRatio(p.Det2), p.Wav2 * full}}
+	second := hz * CentsRatio(p.Det2)
+	if p.SyncRatio() > 0 {
+		second = hz
+	}
+	return [2]WaveOsc{{hz, p.Wave * full}, {second, p.Wav2 * full}}
 }
 
 // CentsRatio is how much higher a pitch is for cents, 1200 to the octave.

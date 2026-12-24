@@ -112,7 +112,8 @@ type waveOsc struct {
 	env adEnv
 	ph  float64 // where it is in its wave, in the noise's buffer, or how often it has gone round
 	// read is its place in the outline (keyoutline.go).
-	read outline.Reader
+	read  outline.Reader
+	cycle []float32 // what it plays in place of the shape (keypair.go)
 }
 
 // keyVoice is one sounding note.
@@ -132,6 +133,7 @@ type keyVoice struct {
 	fmBlock          biquad // takes off its offset (keysynth.FMBlockHz)
 
 	waves [2]waveOsc
+	ring  keyRing
 	shape string
 	plain int // a plain shape's wave, audiosrc's numbering
 
@@ -210,7 +212,7 @@ func plainWave(shape string) int {
 }
 
 // startKey is a note of midi as p is set, starting wait samples from now.
-func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
+func startKey(p *keysynth.Params, midi, wait int, tables *keysynth.WaveTables) *keyVoice {
 	const nyq = sampleRate / 2
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
@@ -247,6 +249,7 @@ func startKey(p *keysynth.Params, midi, wait int) *keyVoice {
 			v.waves[i] = waveOsc{on: true, hz: w.Hz, env: newEnv(w.Peak, p.Atk, p.Sus, tau)}
 		}
 	}
+	v.pairSet(p, tables, tau)
 	if p.Nse > 0 {
 		v.nse = true
 		v.nseG = p.Nse * 0.5
@@ -313,6 +316,9 @@ func (v *keyVoice) next(j int) (float64, bool) {
 		v.carPh = frac(v.carPh + f*v.bend/sampleRate)
 		v.modPh = frac(v.modPh + v.hz*v.rato*v.bend*v.swayed.ratio/sampleRate)
 	}
+	if v.ring.on {
+		x += v.ringNext(n)
+	}
 	side := 0.0
 	for i := range v.waves {
 		switch {
@@ -360,6 +366,9 @@ func (v *keyVoice) waveNext(o *waveOsc, n int) float64 {
 		x := organAt(o.ph)
 		o.ph = frac(o.ph + hz/2/sampleRate)
 		return g * x
+	}
+	if o.cycle != nil {
+		return g * v.cycleNext(o)
 	}
 	dt := hz / sampleRate
 	x := osc(v.plain, o.ph, dt)
@@ -418,6 +427,7 @@ func (v *keyVoice) strikeAgain(s keyStrike, n int) {
 	for i := range v.waves {
 		v.waves[i].env.restrike(n, v.atkAgain)
 	}
+	v.ring.env.restrike(n, v.atkAgain)
 	v.strength(s.open)
 	v.devD, v.cutD = v.devFull, v.cutUp
 	v.nseG, v.nseAt = v.nseFull, n
@@ -494,6 +504,7 @@ type keyBank struct {
 
 	spread keySpread
 	stereo keyStereo
+	tables keysynth.WaveTables
 	tone   *keysynth.ToneSound // the drive and the fold, once there have been any
 	// lines is the outline that the outline shape plays, as it turns.
 	lines *outline.Sound
@@ -555,7 +566,7 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 			old.strikes = append(old.strikes, keyStrike{at: at, cut: true})
 		}
 	}
-	v := startKey(&k.p, midi, at-k.clock)
+	v := startKey(&k.p, midi, at-k.clock, &k.tables)
 	if v.shape == keysynth.ShapeOutline {
 		v.lines = k.lines
 	}

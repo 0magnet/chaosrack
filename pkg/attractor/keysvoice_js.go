@@ -272,6 +272,9 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	if s.Wav2 > 0 {
 		v.cost++
 	}
+	if s.RingPeak() > 0 {
+		v.cost += 2
+	}
 	if s.Shape == keysynth.ShapeOutline {
 		for _, w := range s.Waves(hz) {
 			if w.Peak > 0 {
@@ -332,7 +335,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		add(car)
 		add(mod)
 	}
-	for _, w := range s.Waves(hz) {
+	for i, w := range s.Waves(hz) {
 		if w.Peak <= 0 {
 			continue
 		}
@@ -356,6 +359,10 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 			o.Call("setPeriodicWave", keys.organDrawbars(ctx))
 			o.Get("frequency").Set("value", w.Hz/2) // built on the 16′, an octave under the key
 		default:
+			if r := s.SyncRatio(); i == 1 && r > 0 {
+				o = cycles.osc(ctx, s.Shape, w.Hz, r, 1)
+				break
+			}
 			o = ctx.Call("createOscillator")
 			o.Set("type", s.Shape)
 			o.Get("frequency").Set("value", w.Hz)
@@ -367,6 +374,9 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 		g.Call("connect", lp)
 		o.Call("start", t0)
 		add(o)
+	}
+	if peak := s.RingPeak(); peak > 0 {
+		v.ringStart(ctx, s, hz, amp(peak, tau), lp)
 	}
 	if sway.moves(keysynth.LFODestPitch) {
 		for _, o := range v.srcs {

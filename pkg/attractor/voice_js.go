@@ -21,12 +21,14 @@ var voiceCells = []any{
 		apply: func(v string) { synth.Expression.Press.Dest = v; lfo.update() }},
 	synthKnob{id: "syn-atd", label: "a dpth", min: -1, max: 1, step: 0.01, key: "yad", signed: true, help: doc("syn-atd"),
 		then: func(float64) { lfo.update() }},
+	synthKnob{id: "syn-sync", label: "sync", min: 0, max: 36, step: 0.01, key: "ysy", help: doc("syn-sync")},
 }
 
 // voiceShapeCells are the second row of them, beside the screen.
 var voiceShapeCells = []any{
 	synthKnob{id: "syn-driv", label: "drive", min: 0, max: 1, step: 0.01, key: "ydr", help: doc("syn-driv"), then: keysToneUpdate},
 	synthKnob{id: "syn-fold", label: "fold", min: 0, max: 1, step: 0.01, key: "yfo", help: doc("syn-fold"), then: keysToneUpdate},
+	synthKnob{id: "syn-ring", label: "ring", min: 0, max: 1, step: 0.01, key: "yrg", help: doc("syn-ring")},
 }
 
 func pressDestOpts() []synthOpt {

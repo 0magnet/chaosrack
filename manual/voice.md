@@ -60,6 +60,18 @@ It works on all the notes together, before the echo and the reverb. At 0 it is o
 Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. A plain sine gets bright and metallic.
 It comes after DRIVE. Try it with SHAPE at sine, and with DECY long: the sound changes as the note dies away. At 0 it is out of the way.
 
+### Sync
+
+<!-- key: syn-sync -->
+Sync — the first wave starts the second one again every time it comes round, so the two always agree in pitch. SYNC is how many semitones higher the second would like to be, and it changes the tone, not the note: a hard, vocal edge.
+Turn WAV2 up to hear it, best with SHAPE at sawtooth. DET2 adds to it. It works on sine, triangle, square and sawtooth, and is heard from the next note on. 0 is off.
+
+### Ring
+
+<!-- key: syn-ring -->
+Ring — the first and the second wave multiplied, which gives the sums and the differences of their tones instead of the tones themselves.
+DET2 is how far apart they are: at 0 it is an octave up, and at 300 to 900 a bell or a robot. WAVE and WAV2 may be at 0. It works on sine, triangle, square and sawtooth, and is heard from the next note on.
+
 ### The screen
 
 <!-- key: voice-curve -->
