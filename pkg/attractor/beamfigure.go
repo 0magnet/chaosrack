@@ -92,6 +92,8 @@ func FigureReadouts(key string) []string {
 		return []string{"zero", "gap"}
 	case "elliptic":
 		return []string{"pts", "turn"}
+	case "billiard":
+		return []string{"home"}
 	}
 	return nil
 }
@@ -120,6 +122,11 @@ func FigureReadoutTexts(f SoundFigure) []string {
 		return []string{strconv.Itoa(f.Zeros()), strconv.FormatFloat(f.Nearest(), 'f', 2, 64)}
 	case ellipticAdder:
 		return ellipticReadouts(f)
+	case billiardBall:
+		if n := f.Home(); n > 0 {
+			return []string{strconv.Itoa(n)}
+		}
+		return []string{FigureReadoutBlank}
 	}
 	return nil
 }

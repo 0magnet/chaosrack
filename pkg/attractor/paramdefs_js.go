@@ -115,6 +115,13 @@ var paramValues = map[string]*float32{
 	"elliptic-point": surfaceKnob("elliptic", "elliptic-point"), "elliptic-prime": surfaceKnob("elliptic", "elliptic-prime"),
 	"elliptic-steps": surfaceKnob("elliptic", "elliptic-steps"),
 
+	"foldless-bend":   surfaceKnob("foldless", "foldless-bend"),
+	"foldless-sheets": surfaceKnob("foldless", "foldless-sheets"), "foldless-wide": surfaceKnob("foldless", "foldless-wide"),
+
+	"billiard-aim": surfaceKnob("billiard", "billiard-aim"), "billiard-bend": surfaceKnob("billiard", "billiard-bend"),
+	"billiard-bounces": surfaceKnob("billiard", "billiard-bounces"), "billiard-start": surfaceKnob("billiard", "billiard-start"),
+	"billiard-table": surfaceKnob("billiard", "billiard-table"),
+
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 

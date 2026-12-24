@@ -926,6 +926,59 @@ What is only our picture: the notes, and the dots' mirror line laid through the 
 Sources: NIST Digital Library of Mathematical Functions, section 23.20(ii). Certicom, SEC 2: Recommended Elliptic Curve Domain Parameters, version 2, section 2.4.1.
 https://github.com/openai/math, lean/docs/386.md. A. Sutherland, https://math.mit.edu/~drew/openai-bsd/.
 
+### Foldless Map
+
+<!-- key: model.foldless -->
+Foldless Map — a way of bending space that folds it nowhere, and still puts three different points in one place.
+In 1939 O. Keller asked about maps made of plain multiplying and adding. Say that one changes the volume of every tiny box by the same amount, wherever it is, and crushes none flat. Can it then always be undone? That stayed open for 87 years. In July 2026 this map showed that the answer is no.
+
+BEND goes from the plain grid, at 0, to what the map makes of it, at 1. The three bright dots lie on the grid's middle line, far apart. On the bent grid they are one dot, where the line runs through itself for the second and the third time.
+Look for a crease and you find none: the sheet only curves and passes through itself. WIDE is how far the grid goes to each side. Below 1.00 only the middle dot is on it, and nothing shows that anything is wrong. SHEETS puts more sheets in front and behind.
+The beam draws one line after another. A note lights a line up, from C at the left to B at the right, and a line across, from C at the bottom, round again after the last.
+
+The map takes x, y and z to
+(1 + xy)³z + y²(1 + xy)(4 + 3xy),
+y + 3x(1 + xy)²z + 3xy²(4 + 3xy) and
+2x − 3x²y − x³z.
+The points 0, 0, −1/4 and 1, −3/2, 13/2 and −1, 3/2, 13/2 all go to −1/4, 0, 0.
+
+What is proved: that this map makes every box twice its volume, its determinant being −2 everywhere, and that the three points land together. So the Jacobian conjecture is false in three dimensions and more.
+L. Alpöge announced the map on 19 July 2026 and gave the credit to the AI model Claude Fable 5. It is checked in Isabelle, a proof checker.
+What we checked by computer: the same two things, multiplied out in whole numbers and fractions with no rounding.
+What is not known: the same question in the plane, with two variables only. It is still open.
+What is only our picture: the grid. Most of the map is far too wild to draw, so we chose the piece round the three points, and slanted the grid so that they lie on one line. That slanting changes no volume and can be undone, so what you see at BEND 1 is still a map that never folds.
+The stages in between are only a slide from one picture to the other, not such maps. The three directions are drawn at different scales.
+
+Sources: A. Freitas Ramos, D. Barros Hulak and R. de Queiroz, https://isa-afp.org/entries/Jacobian_Counterexample.html. S. Gao, arXiv:2608.00222, section 3, for why it works.
+T. Tao, https://terrytao.wordpress.com/2026/07/21/a-digestion-of-the-jacobian-conjecture-counterexample/.
+
+### Billiards
+
+<!-- key: model.billiard -->
+Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam.
+It goes straight and leaves each wall at the angle it came at. That is the whole rule, and all the rest is the shape of the table.
+
+TABLE has four. SHAPE changes the table, START is where across it the ball begins, the bright dot, AIM the way it goes, in degrees, and BOUNCE how many times it meets the wall. The color runs along the path.
+On the ellipse the path never fills the table. All its lines just touch one curve inside, a smaller ellipse or a pair of curves round the ends. SHAPE at 0 is the circle.
+On the stadium, two half circles with straight walls between, the path has no order at all. Turn AIM by half a degree and after some seven bounces it is another path.
+On the triangle the path runs in a few directions only, if the corners' angles are simple parts of a half turn. SHAPE leans the top corner over, and at 0.50 all sides are alike. The smooth table has three soft bulges, with order near its wall and disorder farther in.
+HOME under the knobs is after how many bounces the ball is back on its first line, going the same way. Try the triangle at SHAPE 0.50 and AIM 60: it is home after 6.
+
+The sound: Model Out plays the ball itself, X and Y, at an even pace. A path that comes home is a steady tone. Any other is played there and back, and its bounces make a rough or a singing sound, by the table.
+SPD is the ball's speed, and straight across the circle and back is 110 Hz at the default. The Keys play it with SHP on outline. Fewer bounces make a clearer note.
+Notes light stretches of the path: C the first, each semitone the next, and round again every twelve.
+
+What is proved: that in an ellipse every path keeps to one curve inside, which is old. That in the stadium nearly every path comes to every part of the table evenly, by L. Bunimovich in 1979.
+Also proved: that a table smooth enough and round everywhere has paths that stay near its wall for ever, by V. Lazutkin in 1973. That a triangle with no angle over 112.3 degrees has a path that comes home, with the help of a computer.
+What we checked by computer: that each bounce drawn is on the wall and leaves at the angle it came at, and that the ellipse's paths keep to their curve.
+What is claimed: OpenAI published in September 2026 that in a triangle with an angle that is no fraction of a half turn, nearly every path fills the table evenly.
+Its proof in Lean, a proof checker, comes from the same authors. In a companion it says that among smooth tables only the ellipse has such orderly paths all along its wall. We know of no referee's report for either.
+What is not known: whether every triangle has a path that comes home.
+What is only our picture: the notes, and that a path stops after 200 bounces. On the stadium the rounding in the computer doubles or more with each bounce, so after some forty the path is no longer the one from exactly this start.
+
+Sources: L. Bunimovich, Communications in Mathematical Physics 65 (1979), pages 295 to 312. G. Tokarsky, J. Garber, B. Marinov and K. Moore, arXiv:1808.06667. S. Tabachnikov, Geometry and Billiards (2005), chapters 4 and 5.
+https://github.com/openai/math, lean/docs/150.md and families 147 and 150 in CONTENTS.md.
+
 ### Sound Tube
 
 <!-- key: model.soundtube -->

@@ -830,6 +830,46 @@ prime — how many hours the clock has. It acts with OVER at prime.
 <!-- key: p.elliptic-names -->
 name — P, 2P, 3P written beside the points, or no writing. A name that has no room is left out.
 
+### Foldless Map bend
+
+<!-- key: p.foldless-bend -->
+bend — from the plain grid, 0, to what the map makes of it, 1. Only the 1 is the real map; the way there is a slide between the two pictures.
+
+### Foldless Map sheets
+
+<!-- key: p.foldless-sheets -->
+sheets — how many grids lie behind each other. 1 is easiest to follow.
+
+### Foldless Map wide
+
+<!-- key: p.foldless-wide -->
+wide — how far the grid goes to each side. The outer two of the three points are at 1.00; below that they are not on the grid and are not drawn.
+
+### Billiards table
+
+<!-- key: p.billiard-table -->
+table — a triangle, an ellipse, a stadium (two half circles with straight walls between) or a smooth table with three soft bulges.
+
+### Billiards shape
+
+<!-- key: p.billiard-bend -->
+shape — bends the table. The triangle's top corner leans over, with all sides alike at 0.50. The others are a circle at 0: the ellipse gets flatter, the stadium longer and the smooth table bulges more.
+
+### Billiards start
+
+<!-- key: p.billiard-start -->
+start — where across the table the ball begins, from the left wall to the right.
+
+### Billiards aim
+
+<!-- key: p.billiard-aim -->
+aim — the way the ball goes first, in degrees: 0 is to the right and 90 up.
+
+### Billiards bounces
+
+<!-- key: p.billiard-bounces -->
+bounce — how many times the ball meets the wall before the picture ends.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -1610,7 +1650,7 @@ its sound is a beam going round it, as on an XY display: the period is the time
 round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
-The Zeta Path and the Elliptic Curve have a waveform of their own, which plays
+The Zeta Path, the Elliptic Curve and the Billiards have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -2065,6 +2105,11 @@ How far from the middle the path stays: 0.00 is through it.
 
 <!-- key: ro.turn -->
 How far one step goes round the hidden circle, in degrees. Over a prime, how many steps bring the point round to the one at infinity.
+
+### Billiards readouts
+
+<!-- key: ro.home -->
+After how many bounces the ball is back on its first line, going the same way. Blank if it is not, in the bounces drawn.
 
 ### Lyapunov readout
 

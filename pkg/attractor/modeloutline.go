@@ -43,7 +43,7 @@ func ModelOutline(key string, knob func(id string) float64, words string) (*outl
 		return graphicArtistOutline(knob)
 	case key == "scopetext":
 		return letterOutline(words, int(knob("stext-harm")+0.5))
-	case key == modelZetaPath.Key || key == modelEllipticCurve.Key:
+	case figureCycled(key):
 		return cycledOutline(key, knob)
 	case m.Lines != nil || m.Figure != nil:
 		return wireframeOutline(key, knob)

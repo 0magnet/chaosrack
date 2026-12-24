@@ -276,6 +276,14 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2&p.elliptic-names=1", seconds: 10, loopPx: 360, whole: true,
 		move: swingKnob("elliptic-b", 1, 7),
 	},
+	"foldless": {
+		link: "lw=2&rot=20,25,0", seconds: 12, still: 6, loopPx: 360,
+		turn: wholeTurn, move: swingKnob("foldless-bend", 0, 1),
+	},
+	"billiard": {
+		link: "lw=2", seconds: 12, loopPx: 360, whole: true,
+		move: swingKnob("billiard-aim", 20, 62),
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {

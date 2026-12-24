@@ -71,7 +71,7 @@ func TestModelOutPlaysTheDuffingOscillator(t *testing.T) {
 // default, and is silent on a figure that has none.
 func TestModelOutPlaysAFigureCycle(t *testing.T) {
 	r, _ := idleRack(t, "lorenz")
-	for key, plays := range map[string]bool{"elliptic": true, "chair": false} {
+	for key, plays := range map[string]bool{"elliptic": true, "chair": false, "foldless": false} {
 		set(t, r, r.selector, key)
 		r.mu.Lock()
 		r.soundFigure(key)

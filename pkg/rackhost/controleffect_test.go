@@ -358,7 +358,7 @@ var trialRules = []trialRule{
 	{"coupled-", trial{model: "coupled", mute: true, size: 40}},
 	{"chair-marks", trial{mute: true, sets: []string{"chair-levels", "1"}, size: 40}},
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
-	{"chair- zeta- elliptic-", trial{mute: true, size: 40}},
+	{"chair- zeta- elliptic- foldless- billiard-", trial{mute: true, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
