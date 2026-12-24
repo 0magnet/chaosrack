@@ -1709,6 +1709,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .wander-body{display:flex;flex-direction:column;height:calc(3*var(--krow));margin:0 4px 0 calc(8px*var(--kscale,1));}
 .wander-screen{flex:1;min-height:0;width:calc(3*var(--krow) - 60px*var(--kscale,1));margin-top:calc(8px*var(--kscale,1));background:#05070a;border:1px solid #232b33;border-radius:4px;box-sizing:border-box;}
 .wander-under{display:flex;align-items:center;justify-content:center;gap:calc(18px*var(--kscale,1));height:calc(26px*var(--kscale,1));font-size:calc(11px*var(--kscale,1));}
+/* Voice: a square screen, with the feedback switch under it (voice_js.go). */
+.voice-body{justify-content:center;gap:calc(14px*var(--kscale,1));}
+.voice-body .wander-screen{flex:none;margin-top:0;width:calc(3*var(--krow) - 212px*var(--kscale,1));height:calc(3*var(--krow) - 212px*var(--kscale,1));}
 /* Rhythm module: the row of preset tabs, and the beat lamps beside Run.
 
    Drawn as the rocker tabs on a home organ were — ivory faces tilted toward

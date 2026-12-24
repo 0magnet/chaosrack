@@ -179,8 +179,10 @@ func (t *keysTone) levelSet(level float64) {
 	}
 }
 
-// keysToneUpdate has the tones of the Keys and of the Matrix follow the knobs.
+// keysToneUpdate has the Keys, the Matrix and the feedback patch follow the
+// knobs.
 func keysToneUpdate(float64) {
 	keys.tone.update()
 	tm.tone.update()
+	feed.update()
 }

@@ -826,6 +826,8 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.retune()
 		r.sound.mat.synth.p.Tuning = k.p.Tuning
 		r.sound.mat.synth.retune()
+	case keysynth.FeedSwitch:
+		r.sound.feed.on = r.value(id) == "1"
 	case "syn-att":
 		k.p.Expression.Press.Dest = r.value(id)
 	case "syn-lfow":

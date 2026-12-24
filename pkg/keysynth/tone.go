@@ -14,6 +14,9 @@ type Voicing struct {
 	// Vowel is how much the notes go through a mouth (vowel.go), and Mouth its
 	// shape, from ah at 0 by way of eh to ee at 1.
 	Vowel, Mouth float64
+	// Feed is the level of the feedback patch (feed.go). It is no part of a
+	// State.
+	Feed float64
 }
 
 const (
@@ -210,6 +213,8 @@ func toneSinArea(x float64) float64  { return -math.Cos(x) }
 // field is Params.Field for the Voice module's knobs.
 func (t *Voicing) field(id string) *float64 {
 	switch id {
+	case "syn-feed":
+		return &t.Feed
 	case "syn-vowl":
 		return &t.Vowel
 	case "syn-mout":

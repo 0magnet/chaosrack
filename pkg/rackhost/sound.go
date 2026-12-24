@@ -96,6 +96,7 @@ type sound struct {
 	mo   [3][]float32
 	bus  [2][]float32 // the Matrix's pads and drums, a buffer's worth
 	keys keyBank
+	feed keyFeed
 	ky   []float32 // the Keys, a buffer's worth
 	// drums is the Drums bay (drums.go), dr a buffer's worth of it, and player
 	// the MIDI file player that plays it and the Keys (player.go).
@@ -384,6 +385,9 @@ func (s *sound) heard() bool {
 			return true
 		}
 	}
+	if s.feed.sounding() && s.pinned(srcKY) && s.model.plays() {
+		return true
+	}
 	return s.keys.sounding() && s.keys.lvl > 0 && s.pinned(srcKY)
 }
 
@@ -498,7 +502,7 @@ func grown[T float32 | float64](b []T, n int) []T {
 
 // modelUsed reports whether anything hears Model Out.
 func (s *sound) modelUsed() bool {
-	on := strings.HasPrefix(s.observed.tap, "model-") && s.observed.tapping()
+	on := s.feed.sounding() || strings.HasPrefix(s.observed.tap, "model-") && s.observed.tapping()
 	for c := range 3 {
 		on = on || s.uses(srcModel+c)
 	}
@@ -539,6 +543,7 @@ func (s *sound) render(left, right []float32) {
 		s.ky = grown(s.ky, n)
 		s.keys.render(s.ky, n)
 	}
+	s.feedRun(n)
 	dealing := keysOn && s.keys.spread.on
 	s.drumFlow(n)
 	drumsOn := len(s.drums.hits) > 0
@@ -604,6 +609,7 @@ func (s *sound) render(left, right []float32) {
 			v[srcKY] = float64(s.ky[j])
 			ky[0], ky[1] = s.keys.stereo.at(v[srcKY], j)
 		}
+		s.feed.add(j, &v[srcKY], &ky)
 		s.rack.keys, s.mod.keys = ky, ky
 		if dealing {
 			for side := range 2 {

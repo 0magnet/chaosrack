@@ -5,6 +5,7 @@ package attractor
 import (
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
@@ -28,6 +29,7 @@ var voiceCells = []any{
 	synthKnob{id: "syn-ring", label: "ring", min: 0, max: 1, step: 0.01, key: "yrg", help: doc("syn-ring")},
 	synthKnob{id: "syn-vowl", label: "vowl", min: 0, max: 1, step: 0.01, key: "yvw", help: doc("syn-vowl"), then: keysToneUpdate},
 	synthKnob{id: "syn-mout", label: "mouth", min: 0, max: 1, step: 0.01, key: "ymo", help: doc("syn-mout"), then: keysToneUpdate},
+	synthKnob{id: "syn-feed", label: "feed", min: 0, max: 1, step: 0.01, def: keysynth.FeedDefault, key: "yfd", help: doc("syn-feed"), then: keysToneUpdate},
 }
 
 // voiceCellsBefore is how many come before it.
@@ -61,12 +63,22 @@ func buildVoiceModule(parent, before js.Value) {
 		synthCellsBuild(r, of)
 	}
 	cells(voiceCells[:voiceCellsBefore])
-	body := loopEl("div", "wander-body", "")
+	body := loopEl("div", "wander-body voice-body", "")
 	row.Call("appendChild", body)
 	voiceCurve.screen = loopEl("canvas", "wander-screen", doc(VoiceCurveScreen))
 	voiceCurve.screen.Set("id", VoiceCurveScreen)
 	body.Call("appendChild", voiceCurve.screen)
+	under := loopEl("div", "wander-under", "")
+	body.Call("appendChild", under)
+	sw := loopEl("label", "grp", doc(keysynth.FeedSwitch))
+	in := loopEl("input", "sw", "")
+	in.Set("type", "checkbox")
+	in.Set("id", keysynth.FeedSwitch)
+	sw.Call("appendChild", in)
+	sw.Call("appendChild", dom.Doc.Call("createTextNode", " feedback"))
+	under.Call("appendChild", sw)
 	cells(voiceCells[voiceCellsBefore:])
+	wireSwitch(keysynth.FeedSwitch, feed.switchSet)
 }
 
 // voiceCurveDraw draws the curve if the knobs or its size have changed.

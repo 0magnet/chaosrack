@@ -248,13 +248,19 @@ func (k *keyboard) ensureGraph() js.Value {
 // keysHeadroom is the Keys' gain at full level, which leaves room for chords.
 const keysHeadroom = 0.25
 
+// levelKnob is LVL, from 0 to 1.
+func (k *keyboard) levelKnob() float64 {
+	return fgFloat(dom.Doc.Call("getElementById", "keys-lvl")) / 100
+}
+
 // updateRouting pushes the level knob into the master gain; where it goes is
 // the Mixer's.
 func (k *keyboard) updateRouting() {
+	feed.update()
 	if !k.master.Truthy() {
 		return
 	}
-	lvl := fgFloat(dom.Doc.Call("getElementById", "keys-lvl")) / 100
+	lvl := k.levelKnob()
 	gainSet(k.master, lvl*keysHeadroom) // headroom for chords
 	k.tone.levelSet(lvl * keysHeadroom)
 	for _, bus := range mixSpread.bus {

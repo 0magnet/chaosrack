@@ -32,7 +32,8 @@ func UserPresetName(option string) (string, bool) { return strings.CutPrefix(opt
 // the synth's but the level, the preset selector itself, BEND, and FREEZE, which
 // says whether there is a frozen outline.
 func UserPresetHolds(id string) bool {
-	return strings.HasPrefix(id, "syn-") && id != "syn-preset" && id != "syn-frz" && id != "syn-bend"
+	return strings.HasPrefix(id, "syn-") && id != "syn-preset" && id != "syn-frz" && id != "syn-bend" &&
+		id != "syn-feed" && id != FeedSwitch
 }
 
 // UserPresetState is the state of the controls named ids, whose values value

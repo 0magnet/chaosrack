@@ -61,6 +61,7 @@ type keysInsert struct {
 	in, direct, through js.Value
 	node                js.Value
 	asked               bool
+	alone               bool // the sound is heard through it or not at all
 }
 
 // connect makes the way from in, which it answers, to to.
@@ -68,7 +69,9 @@ func (s *keysInsert) connect(ctx, to js.Value) js.Value {
 	s.in, s.direct, s.through = ctx.Call("createGain"), ctx.Call("createGain"), ctx.Call("createGain")
 	s.through.Get("gain").Set("value", 0)
 	s.in.Call("connect", s.direct)
-	s.direct.Call("connect", to)
+	if !s.alone {
+		s.direct.Call("connect", to)
+	}
 	s.through.Call("connect", to)
 	s.update()
 	return s.in

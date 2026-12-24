@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/wander"
 )
@@ -107,9 +108,9 @@ func TestALinkCarriesASavedPresetsName(t *testing.T) {
 }
 
 // linkBuiltInGo reports whether switch id is not in the markup: the Player's,
-// the Looper's and Wander's are built with their modules.
+// the Looper's, Wander's and the Voice module's are built with their modules.
 func linkBuiltInGo(id string) bool {
-	return id == "mp-loop" || id == wander.ControlFreeze || strings.HasPrefix(id, "loop-mute")
+	return id == "mp-loop" || id == wander.ControlFreeze || id == keysynth.FeedSwitch || strings.HasPrefix(id, "loop-mute")
 }
 
 // linkMarkupControls are the controls permaCtls names, as the panel's markup

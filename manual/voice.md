@@ -4,8 +4,8 @@
 
 <!-- key: voice -->
 Voice — how the notes of the Keys answer your hand, and what is done to them after the Synth bay has made them.
-With every knob at its reset it does nothing at all.
-It works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND.
+As the panel opens it does nothing at all.
+It works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND and the feedback.
 
 ### Glide
 
@@ -82,6 +82,17 @@ It comes after DRIVE and FOLD, and works best on a bright sound: SHAPE at sawtoo
 
 <!-- key: syn-mout -->
 Mouth — the shape of the mouth: ah at 0, eh in the middle and ee at 1. Turn it slowly and the notes seem to speak. It does nothing while VOWL is at 0.
+
+### Feedback
+
+<!-- key: syn-fdsw -->
+Feedback — sends the figure's own sound back into the synth: Model Out's X to the left and Y to the right, through DRIVE, FOLD and VOWL, and out with the Keys. No key need be down.
+A guard keeps it no louder than a held chord, wherever the knobs are. Off is silent at once. A figure with no Model Out has nothing to send.
+
+### Feedback level
+
+<!-- key: syn-feed -->
+Feedback level — how loud the figure is beside the notes. It counts only with the feedback switch on, and LVL over the keys turns it down too. The figure's own SPD, by its Model Out, is its pitch.
 
 ### The screen
 

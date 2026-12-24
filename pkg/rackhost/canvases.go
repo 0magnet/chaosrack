@@ -16,6 +16,7 @@ import (
 	"golang.org/x/image/math/fixed"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/wander"
@@ -48,7 +49,7 @@ func (r *Rack) canvasesOf() map[int]panelCanvas {
 	if r.canvasKinds != nil || r.pic == nil {
 		return r.canvasKinds
 	}
-	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}, wander.ControlFreeze: {kind: canvasWander}}
+	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}, wander.ControlFreeze: {kind: canvasWander}, keysynth.FeedSwitch: {kind: canvasVoice}}
 	for n := range scopeCount {
 		under[attractor.ScopePrefix(n)+"-volts"] = panelCanvas{kind: canvasScope, n: n}
 	}
