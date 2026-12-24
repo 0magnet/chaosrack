@@ -293,6 +293,21 @@ var rackPortraits = map[string]rackPortrait{
 		link: played("lw=2"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
 		whole: true, caption: chordNames(songChords),
 	},
+	"mandelbrot": {
+		link: "lw=2&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8", seconds: 12, still: 6.5, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // two seconds in each bulb, once round its middle
+			at, round := math.Modf(6 * min(s, 0.9999))
+			return knobs("mandelbrot-bulb", 2+int(at), "mandelbrot-round", int(360*round))
+		},
+	},
+	"hopf": {
+		link: "lw=2&rot=30,25,0&p.hopf-ring=0", seconds: 12, loopPx: 360,
+		move: func(s float64) [][2]string { return knobs("hopf-turn", int(360*s+0.5)) },
+	},
+	"hilbert": {
+		link: played("lw=2&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
+		whole: true, caption: chordNames(songChords),
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {

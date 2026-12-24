@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandelbrot Loop — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes. It starts at 0.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/mandelbrot.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Mandelbrot Loop — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes. It starts at 0.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/mandelbrot.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mandelbrot Loop — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes. It starts at 0.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Mandelbrot Loop — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/mandelbrot.html",
+"description":"Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes. It starts at 0.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Mandelbrot Loop</h1>
+<div class="class">parametric · <code>#mandelbrot</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#mandelbrot&amp;lw=2&amp;p.mandelbrot-bulb=5&amp;p.mandelbrot-edge=0.8"><img src="../docs/img/model/mandelbrot.jpg" alt="Mandelbrot Loop drawn by chaosrack" loading="lazy"></a><figcaption>Mandelbrot Loop</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#mandelbrot&amp;lw=2&amp;p.mandelbrot-bulb=5&amp;p.mandelbrot-edge=0.8"><img src="../docs/img/model/mandelbrot.gif" alt="Mandelbrot Loop, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes.
+It starts at 0. All these are complex numbers, so each is a place on the plane, and C is one too: the pink dot. X and Y move it. The thin outline is the edge of the set, which is every C whose point never runs away.</p>
+<p>In the heart the point settles on one place. In each round bulb on the edge it ends up going round between a fixed number of places: 2 in the big one at the left, 3 in the ones at the top and the bottom, 5 and 7 in smaller ones. LOOP under the knobs counts them.
+BULB takes you there: at 3 it puts C in a bulb of three places, whatever X and Y say, up to 12, and at 0 X and Y are in charge. EDGE goes from the bulb&#39;s middle to its edge, where the point takes ever longer to settle, and ROUND goes about the middle.
+STEPS is how much of the way in is drawn. Off the set the point runs away, on the step OUT shows, and the line leaves the picture and goes dark. DIM at 3-D draws the steps upward, over the set.
+Notes light the outline: C is the first twelfth of the way round from the notch at the right, and each semitone the next, so an octave is once round. The twelfths are equal as seen from far away, and so not equal in length.</p>
+<p>The sound: Model Out plays the loop, across on X and up on Y, resting on each place. The point takes 660 steps a second at the default SPD, so a loop of 2 is 330 Hz, one of 3 is 220 and one of 5 is 132: the more places, the lower.
+One place makes no sound, and a loop grows louder as it opens. Where the point never settles you hear 96 of its steps over and over, a rough buzz. Off the set you hear it leave, softer the sooner it goes. The loudness always takes a tenth of a second to change.
+The Keys play the loop with SHP on outline.</p>
+<p>What is proved: that a point once farther out than 2 never comes back, that the set is all in one piece (A. Douady and J. Hubbard, 1982), and that C anywhere in a bulb leads to the same number of places.
+What we checked by computer: the outline, each place of it within about a hundredth of the set and mostly much nearer, and the number of places all over the bulbs that BULB knows. A loop of more than 64 places counts as none here.
+What is not proved: whether the set is locally connected, which would mean that it has no hidden tangles and that its map is known in full. It is called the MLC conjecture.
+News: D. Dudko and M. Lyubich proved it at one more family of places, among them the best known one, where the bulbs double without end toward the left. It is a paper of 2023 that came out in a journal in 2026. The whole question is still open, as far as we found in December 2026.
+What is only our picture: the notes, the rests in the sound, and its loudness.</p>
+<p>Sources: Publications Mathématiques de l&#39;IHÉS, https://doi.org/10.5802/pmihes.2 and arXiv:2309.02107. D. Dudko, a survey for the congress of 2026, arXiv:2512.24171.
+A. Douady and J. Hubbard, Comptes Rendus 294 (1982), pages 123 to 126.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#mandelbrot">Open Mandelbrot Loop in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="dcover.html">Double Cover</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="hopf.html">Hopf Rings</a> →</span>
+</div>
+</div>
+</body>
+</html>

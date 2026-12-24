@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilbert Curve — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891. Cut the square in four and go through the four parts in a U.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/hilbert.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Hilbert Curve — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891. Cut the square in four and go through the four parts in a U.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/hilbert.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/hilbert.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hilbert Curve — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891. Cut the square in four and go through the four parts in a U.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/hilbert.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Hilbert Curve — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/hilbert.html",
+"description":"Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891. Cut the square in four and go through the four parts in a U.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/hilbert.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Hilbert Curve</h1>
+<div class="class">parametric · <code>#hilbert</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#hilbert&amp;lw=2&amp;yz=tri&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A"><img src="../docs/img/model/hilbert.jpg" alt="Hilbert Curve drawn by chaosrack" loading="lazy"></a><figcaption>Hilbert Curve</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#hilbert&amp;lw=2&amp;yz=tri&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A"><img src="../docs/img/model/hilbert.gif" alt="Hilbert Curve, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891.
+Cut the square in four and go through the four parts in a U. Do the same in each part, and again in the parts of those. ORDER is how often. The line never crosses itself, and with every order it comes nearer to every place in the square.</p>
+<p>Along the line are the pitches, from C1 at the bottom left to B8 at the bottom right, and a sound lights the line where its pitches are. The dots are the eight Cs, and NAME writes them.
+Each quarter of the square is two octaves. The point of it: pitches that are near each other are always near on the square, so a note is one small lit patch and a slide wanders. The other way round it does not hold. Two places side by side may be octaves apart, as at the bottom in the middle.
+SHOW at sound lights all that sounds, and brighter where it is stronger: a note with its overtones is a row of patches. At notes it lights the notes alone.
+BEND unfolds the line. At 0 it is straight, a plain scale of pitches, and on the way to 1 you see it fold up.
+DIM at 3-D fills a cube, one octave to each of its eight corners. A cube has at most ORDER 4. CELLS is how many places the line goes through, and LONG how long it is, the side being 1.</p>
+<p>The sound: Model Out goes along the line and back, as X, Y and in a cube Z, 110 Hz at the default SPD. Straight, that is a plain triangle wave. Each order adds a finer wiggle, two octaves higher in the square and half as strong, until it is too high to hear. The Keys play it with SHP on outline.</p>
+<p>What is proved: that the line, folded on for ever, goes through every place of the square and is unbroken, though it then goes through some places more than once. Also how near is near: two places on it are never farther apart than the root of 6 times the part of the line between them (K. Bauman, 2006).
+What we checked by computer: at every ORDER here the line goes through each cell once, always to a neighbor, and at order 5 no two cells break Bauman&#39;s bound.
+What is only our picture: the pitches, how loud a light is, and BEND. The curve for the cube is one of very many possible ones.
+We found no news of 2026 about it.</p>
+<p>Sources: D. Hilbert, Mathematische Annalen 38 (1891), pages 459 and 460. K. Bauman, The dilation factor of the Peano-Hilbert curve, Mathematical Notes 80 (2006), pages 609 to 620, https://doi.org/10.1007/s11006-006-0182-8.
+J. Skilling, Programming the Hilbert curve, AIP Conference Proceedings 707 (2004), pages 381 to 387.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#hilbert">Open Hilbert Curve in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="hopf.html">Hopf Rings</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="coupled.html">Coupled Pair</a> →</span>
+</div>
+</div>
+</body>
+</html>
