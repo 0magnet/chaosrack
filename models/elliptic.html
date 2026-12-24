@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elliptic Curve — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Elliptic Curve — the curve y² = x³ &#43; ax &#43; b, and how its points are added. Many of the keys that sign messages and payments are made this way.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/elliptic.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Elliptic Curve — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Elliptic Curve — the curve y² = x³ &#43; ax &#43; b, and how its points are added. Many of the keys that sign messages and payments are made this way.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/elliptic.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/elliptic.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Elliptic Curve — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Elliptic Curve — the curve y² = x³ &#43; ax &#43; b, and how its points are added. Many of the keys that sign messages and payments are made this way.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/elliptic.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Elliptic Curve — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/elliptic.html",
+"description":"Elliptic Curve — the curve y² = x³ + ax + b, and how its points are added. Many of the keys that sign messages and payments are made this way.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/elliptic.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Elliptic Curve</h1>
+<div class="class">parametric · <code>#elliptic</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#elliptic&amp;lw=2&amp;p.elliptic-names=1"><img src="../docs/img/model/elliptic.jpg" alt="Elliptic Curve drawn by chaosrack" loading="lazy"></a><figcaption>Elliptic Curve</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#elliptic&amp;lw=2&amp;p.elliptic-names=1"><img src="../docs/img/model/elliptic.gif" alt="Elliptic Curve, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Elliptic Curve — the curve y² = x³ &#43; ax &#43; b, and how its points are added. Many of the keys that sign messages and payments are made this way.
+To add two points, draw the line through them. It meets the curve in a third place. Go straight across the mirror line from there, and that is the sum. To add a point to itself, take the line that just touches the curve.</p>
+<p>POINT picks a point P, and STEPS adds it again and again: 2P, 3P, 4P. The beam draws each line and each step across the mirror, the last one brightest. A and B bend the curve, which is one piece or a loop and an open branch. NAME writes the names. A line or a point that is outside the picture is cut off at its edge.
+There is one more point, at infinity, straight up and down. It is this addition&#39;s zero: a point and its mirror image add up to it.
+Where 4a³ &#43; 27b² is 0 the curve crosses itself or has a sharp tip, as at A −3 and B 2. The adding breaks down there, so only the curve is drawn, and PTS reads SING.</p>
+<p>Behind it is a circle. Each point has a hidden angle, and adding points adds their angles, so P, 2P, 3P go round in equal steps. TURN under the knobs is the step, in degrees. Gone round evenly, the x and the y of the loop are two smooth waveforms, Weierstrass&#39;s function and its slope.
+That is the sound: Model Out plays them as X and Y, one round to a cycle, 110 Hz at the default SPD, and the Keys play them with SHP on outline. A and B change the tone. A curve in one piece runs off to infinity once a round and is held at the picture&#39;s edge, which sounds sharper.</p>
+<p>OVER at prime counts as a clock does, with a prime number of hours. A and B are taken to the nearest whole number. The curve falls apart into dots, and still each has its mirror image and the same addition works.
+The beam goes from P to 2P to 3P, and they jump about with no pattern to see. PTS is how many points there are, with the one at infinity, and TURN how many steps bring P round to it.
+Model Out plays the dots in that order, which is a rough buzz.
+Notes light multiples: C is P, C sharp 2P, D 3P and so on.</p>
+<p>A public key is such a dot. The curve that Bitcoin and Skycoin use, secp256k1, is y² = x³ &#43; 7, so set A to 0 and B to 7. Its prime has 256 bits, 78 digits, where the largest here is 499.
+The secret key is the number of steps, the public key is the dot they end on, and in what looks like noise nobody knows a quick way back from the dot to the number. No key is read in or shown here.</p>
+<p>What is proved: the addition, the hidden angle and the count of the dots are textbook mathematics. We checked them by computer: the angle against the chords, and over every prime here that each round&#39;s length divides the number of points.
+What is not proved: that there is no quick way back from a public key. It is believed, because nobody has shown one. A large enough quantum computer would have one.
+What is claimed: on 19 December 2026 OpenAI published a preprint that proves the part of the Birch and Swinnerton-Dyer conjecture that is about how many independent points with fractions for x and y a curve has.
+It does not settle the rest of the conjecture in general. A. Sutherland&#39;s checks of its Lean proof all passed. We know of no referee&#39;s report. It does not touch the safety of keys.
+What is only our picture: the notes, and the dots&#39; mirror line laid through the middle.</p>
+<p>Sources: NIST Digital Library of Mathematical Functions, section 23.20(ii). Certicom, SEC 2: Recommended Elliptic Curve Domain Parameters, version 2, section 2.4.1.
+https://github.com/openai/math, lean/docs/386.md. A. Sutherland, https://math.mit.edu/~drew/openai-bsd/.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#elliptic">Open Elliptic Curve in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="zeta.html">Zeta Path</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="coupled.html">Coupled Pair</a> →</span>
+</div>
+</div>
+</body>
+</html>

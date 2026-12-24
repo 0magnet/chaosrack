@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeta Path — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/zeta.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Zeta Path — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/zeta.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/zeta.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zeta Path — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/zeta.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Zeta Path — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/zeta.html",
+"description":"Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/zeta.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Zeta Path</h1>
+<div class="class">parametric · <code>#zeta</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#zeta&amp;lw=2&amp;rot=12,25,0&amp;p.zeta-dim=1&amp;p.zeta-names=1"><img src="../docs/img/model/zeta.jpg" alt="Zeta Path drawn by chaosrack" loading="lazy"></a><figcaption>Zeta Path</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#zeta&amp;lw=2&amp;rot=12,25,0&amp;p.zeta-dim=1&amp;p.zeta-names=1"><img src="../docs/img/model/zeta.gif" alt="Zeta Path, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Zeta Path — the Riemann zeta function as a path on an XY scope. It goes exactly through the middle at every zero.
+The function adds up 1, one half, one third and so on, each to a power.
+The power is a complex number, which has two parts: SIGMA and a height. The path is the function&#39;s value as the height goes up, its real part across and its imaginary part up. The zeros lie at irregular heights, 14.13, 21.02, 25.01, and they say how the prime numbers are spread.</p>
+<p>With SIGMA at 0.50 every loop comes back to the middle. Turn SIGMA a little either way and the path misses it at once. That is the Riemann hypothesis, seen: off one half there is no zero.
+FROM is the height the path starts at, up to 1000, and LONG how much of it is drawn. Turn FROM to move along it, or route a sound to it.
+Nothing runs by itself. DIM at 3-D draws the height too, upward, so the path winds round an upright line and touches it at each zero.
+NAME writes the zeros&#39; heights: in 3-D beside each, and in 2-D, where they all are in one place, at the far end of the loop that follows.
+ZERO under the knobs counts the zeros of one half in the stretch, and GAP is how far from the middle the path stays.
+The one place where the function has no value, height 0 at SIGMA 1, is left out.</p>
+<p>The sound: Model Out plays the path itself, there and back, evenly in height.
+Then each whole number n is a tone whose pitch goes with the logarithm of n: 2 is near 220 Hz at the default SPD, 3 near 350 and 4 near 441. So you hear a chord of all whole numbers, fading upward, and larger SIGMA dims the high ones.
+The Keys can play the path as their waveform, with SHP on outline.
+Notes light loops. C is the first loop in the picture, and each semitone the next, round again after the last.</p>
+<p>What is proved: that all the zeros between 0 and 1 are on the line at one half, by a proof written for a computer. L. Alpöge, with Claude, released it on 20 November 2026, some 17 million lines of Lean, a proof checker.
+The people who make Lean and its library of mathematics said on 21 November that both the statement and the proof are right, after several independent checkers had passed it.
+M. Rubinstein and A. Sutherland report the same of their own checks, and a much shorter proof in Lean followed on 25 November.
+What was still open when we looked, on 23 December 2026: no account that a person can read from end to end was finished, and none had been through a journal. So it is as certain as Lean is, and few people yet know why it is true.
+What we checked by computer: the values here are within a billionth, by the size of the first term left out and against a longer sum. The 697 zeros up to height 1060 agree with A. Odlyzko&#39;s table to its nine decimals, and a count of the changes of sign shows that none is missing.
+What is only our picture: the notes on the loops, and the scale, which changes with FROM so that the path fills the screen.</p>
+<p>Sources: Lean FRO and Mathlib Initiative, joint statement of 21 November 2026 (https://leanprover-community.github.io/blog/posts/riemann-hypothesis/). A. Sutherland, https://math.mit.edu/~drew/grh/. L. Alpöge, https://alpo.ge/remark.pdf.
+NIST Digital Library of Mathematical Functions, sections 25.2 and 25.10. A. Odlyzko, tables of zeros of the zeta function (https://www-users.cse.umn.edu/~odlyzko/zeta_tables/).</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#zeta">Open Zeta Path in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="chair.html">Chair Tiling</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="elliptic.html">Elliptic Curve</a> →</span>
+</div>
+</div>
+</body>
+</html>

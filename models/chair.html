@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chair Tiling — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/chair.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Chair Tiling — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/chair.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/chair.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chair Tiling — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/chair.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Chair Tiling — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/chair.html",
+"description":"Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/chair.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Chair Tiling</h1>
+<div class="class">parametric · <code>#chair</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#chair&amp;lw=2&amp;rot=25,-35,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A"><img src="../docs/img/model/chair.jpg" alt="Chair Tiling drawn by chaosrack" loading="lazy"></a><figcaption>Chair Tiling</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#chair&amp;lw=2&amp;rot=25,-35,0&amp;yz=sine&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&amp;midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAiQCQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAUkDlAAJA8QACQQECSTIA5AACAPAAAgEAAFJA1QACQOUAAkDxAkkyANQAAgDkAAIA8ABSQN0AAkDtAAJA-QJJMgDcAAIA7AACAPgAUkDc2AJA7NgCQPjYAkEE2kkyANwAAgDsAAIA-AACAQQAA_y8A"><img src="../docs/img/model/chair.gif" alt="Chair Tiling, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Chair Tiling — one solid that fills space without a gap, and can only do it in a way that never repeats.
+It is seven cubes: a block of two by two by two with one corner missing, a chair. Tiny pyramids on its 24 square faces, bumps and dents, say which face may meet which. It was found in 2026 and is called Chair44, for the 44 ways in which two of them can touch.</p>
+<p>Eight chairs make a chair twice as large, with one of the eight in its middle. Eight of those make one twice as large again, and so on without end.
+LEVEL is how many times, up to 512 solids. LIT is which size is drawn bright, and APART pulls the chairs of that size away from each other, so that you see how they sit. The color is the way a chair&#39;s missing corner points, one of eight.</p>
+<p>SHIFT shows that it never repeats.
+It lays a second copy of the endless pattern over the first, moved to the side by so many cubes, and brightens each solid that lies exactly on another. An ordinary pattern lights up whole at some step. Here an odd step lights nothing.
+A step of 4, 8 or 16 lights more and more, for the larger chairs nearly fall on each other, but never all. FIT under the knobs says how much, and PCS how many solids there are.
+MARKS draws the pyramids, on LEVEL 0 and 1 only. The bumps are red and the dents green when COLORS is a rainbow along the trail. They are drawn 5 times as wide and 80 times as high as they are, or you would not see them.</p>
+<p>One beam draws it, edge by edge, and is blanked on its way to the next. A note lights one solid and the larger chair it is part of, and the next semitone the next solid.</p>
+<p>What is proved: the marked chair fills space, and no way of filling space with it can be laid on itself by a move. I. Tsiokos published it on 16 September 2026, found with the help of an OpenAI model. C. Goodman-Strauss, with the marks as arrows in three colors, gives a proof a person can follow, in the manner of Robert Berger&#39;s of 1966.
+Without its marks the chair fills space in repeating ways too. The marks do the work.
+What was checked by computer: that of 2388 ways to put two together just 44 fit, by Tsiokos and again, on his own, by F. Flicker. We did it a third time, from the table of the 192 pyramids, and got the same 44.
+Tsiokos&#39;s proof is also checked in Lean, a proof checker, apart from named steps where Lean trusts a compiled program. Flicker notes that such a check does not by itself show that the proof is of the right statement.
+Our tests also show for the solids drawn here that they leave no gap, do not overlap, and that every bump sits in a dent of its own height.
+What is only claimed: nothing that this picture needs. The three papers were preprints when we read them.
+What is only our picture: the pulling apart, the colors, and which note lights which solid. SHIFT tries 16 steps on a small piece. It shows what the proof says, and does not prove it.</p>
+<p>Sources: I. Tsiokos, arXiv:2609.19214, sections 2, 3 and 6. C. Goodman-Strauss, arXiv:2609.24779, sections 1 and 2. F. Flicker, arXiv:2609.23783.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#chair">Open Chair Tiling in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="unitdist.html">Unit Distances</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="zeta.html">Zeta Path</a> →</span>
+</div>
+</div>
+</body>
+</html>
