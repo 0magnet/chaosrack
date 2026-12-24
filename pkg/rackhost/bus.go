@@ -464,6 +464,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	level := r.soundLevel(fig.Points, gain)
 	switch key {
 	case "xy":
+		r.analyzers.deflected = level
 		// One beam color, as the page draws it, and full scale at XYScale
 		// (drawScene).
 		fig.Colors = make([][3]float32, len(fig.Points))

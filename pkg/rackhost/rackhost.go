@@ -1059,8 +1059,11 @@ type scene struct {
 	grown grownFit
 	// snugOf is the model and its constants the scene's view is fitted to.
 	snugOf string
-	// scale is how large the last frame drew one unit of the model.
-	scale float64
+	// scale is how much of the view the last frame gave what it was framed to,
+	// framed, or a picture on the whole view (Offline.CameraScale). 0 is a frame
+	// with no camera.
+	scale  float64
+	framed [][3]float64
 	// opened is a flow's in its opening view.
 	opened openedFlow
 	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
@@ -1232,6 +1235,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if len(consts) > 0 {
 		r.params.ValuesSet(consts)
 	}
+	s.scale, s.framed = 0, nil
 	dt := s.frameTime(r.sound.now(), tbc)
 	if rollRate != 0 {
 		// The page turns the tube rate/20 a frame, at sixty frames a second.
@@ -1274,6 +1278,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			PanY:        look.pan[1],
 		}
 		heard.snugView(&v, w, h)
+		s.scale = v.Scale
 		return flatPicture(heard, v, g, w, h, look.bg, rec), nil
 	}
 	game := isGame(key)
@@ -1379,7 +1384,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 	r.fitAnew(key, densConsts)
 	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
-	s.scale = o.View.Scale / max(reachOf(framed), 1e-9)
+	s.scale, s.framed = o.View.Scale, framed
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)

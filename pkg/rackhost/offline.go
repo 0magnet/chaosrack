@@ -374,3 +374,22 @@ func (r *Rack) CaptureSpeakersSet(on bool) {
 	s.speakersHeard = on
 	s.mu.Unlock()
 }
+
+// CameraScale is how large the last frame showed a figure of size 1, as a
+// share of the scene, whatever was drawn: the camera and its zoom, and the XY
+// scope's own scale. 0 is a frame with no camera, such as a shader's.
+func (o *Offline) CameraScale() float64 {
+	o.r.scene.mu.Lock()
+	scale := o.r.scene.scale
+	if framed := o.r.scene.framed; len(framed) > 0 {
+		// As the renderer frames it (attractor.DrawOptions.Fit).
+		scale /= max(farthest(framed, attractor.BoundsMid(framed)), 1e-9)
+	}
+	o.r.scene.mu.Unlock()
+	o.r.mu.Lock()
+	defer o.r.mu.Unlock()
+	if level := o.r.analyzers.deflected; level > 0 && o.r.model() == "xy" {
+		scale /= level
+	}
+	return scale
+}

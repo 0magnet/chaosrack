@@ -81,7 +81,7 @@ func TestTheViewHoldsWhateverTheLoudness(t *testing.T) {
 				if _, _, _, err = o.Frame(480, 270, nil, nil); err != nil {
 					t.Fatal(err)
 				}
-				scales = append(scales, o.r.scene.scale)
+				scales = append(scales, o.CameraScale())
 			}
 		}
 		held, moved := scales[second/2:], 0

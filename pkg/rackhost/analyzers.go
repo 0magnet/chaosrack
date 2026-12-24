@@ -44,7 +44,10 @@ type analyzers struct {
 	// frame is the share the sound models are framed for in an opening view.
 	frame   attractor.SoundFrame
 	frameAt float64 // when it last took a sound in, ms
-	ro      readoutLine
+	// deflected is the share of full scale that the XY scope draws at its edge,
+	// 0 while it is not shown.
+	deflected float64
+	ro        readoutLine
 	// colors is whether the SRC and MAP rings still follow the model
 	// (followMode), or a knob in the Colors module has been turned.
 	colors attractor.ColorFollow
