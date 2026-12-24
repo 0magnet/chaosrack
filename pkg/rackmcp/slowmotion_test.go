@@ -37,7 +37,7 @@ func loudSoftLoud() []NoteSent {
 // (attractor.SoundFrame). Commit 31582668 had it follow the loudness.
 func TestTheViewIsNotMovedByTheSound(t *testing.T) {
 	offlineForTest(t)
-	for _, model := range []string{"xy", "takens", "stereo", "polar", "spectrogram", "recurrence", "quad", "lorenz", "rossler", "clifford", "lissajou", "torus"} {
+	for _, model := range []string{"xy", "takens", "stereo", "polar", "spectrogram", "recurrence", "quad", "lorenz", "rossler", "clifford", "lissajou", "torus", "graphicartist", "hopalong"} {
 		t.Run(model, func(t *testing.T) {
 			t.Parallel()
 			rep, sheet, err := SlowMotion(t.Context(), SlowMotionArgs{Model: model, Notes: loudSoftLoud(), DurationMS: 3500, FPS: 20, Width: 160, Height: 90})

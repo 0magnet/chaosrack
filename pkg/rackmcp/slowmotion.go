@@ -450,13 +450,23 @@ func (m slowMoment) report(most int) (SlowMotionReport, []byte, error) {
 		if m.brief && !slices.Contains(chosen, i) {
 			continue
 		}
-		rep.Rows = append(rep.Rows, []float64{math.Round(f.At * 1000), math.Round(f.LevelDB), f.Lit, round3(f.X), round3(f.Y), round3(f.W), round3(f.H), f.Change, round3(f.Camera)})
+		rep.Rows = append(rep.Rows, []float64{math.Round(f.At * 1000), math.Round(f.LevelDB), f.Lit, round3(f.X), round3(f.Y), round3(f.W), round3(f.H), f.Change, round4Digits(f.Camera)})
 	}
 	sheet, err := m.sheet(ms, chosen)
 	return rep, sheet, err
 }
 
 func round3(x float64) float64 { return math.Round(x*1000) / 1000 }
+
+// round4Digits keeps four digits of x however small it is: a large model is seen
+// at a scale of a thousandth.
+func round4Digits(x float64) float64 {
+	if x == 0 {
+		return 0
+	}
+	unit := math.Pow(10, math.Floor(math.Log10(math.Abs(x)))-3)
+	return math.Round(x/unit) * unit
+}
 
 // slowSaid is the critic's account, the verdict first.
 func slowSaid(found []slowmotion.Finding, drawn int) []string {
