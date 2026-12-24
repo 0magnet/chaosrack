@@ -25,11 +25,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261223123826-3f026e486151
+# github.com/0magnet/desk v0.0.3-0.20261224125252-a2eb6349cf95
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261223123332-ec58d3c9d743
+# github.com/0magnet/desk/panes v0.0.1-0.20261224124752-d429af603014
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261223123637-1fe58d102342
+# github.com/0magnet/pisano v0.0.0-20261224123822-72663a180b7f
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261223123657-12e40f62d34c
+# github.com/0magnet/progterm v0.0.0-20261224125104-0963a3cdccc8
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261223123756-89fbeecfad17
+# github.com/0magnet/termanim v0.0.1-0.20261224125204-8326444a1880
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261223123839-fc860ff6fe89
+# github.com/0magnet/tuiwasm v0.0.0-20261224125339-c1317ea447f1
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -192,7 +192,7 @@ github.com/0magnet/tuiwasm/xwrite
 # github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3
 ## explicit; go 1.27.0
 github.com/0magnet/u-root/pkg/ls
-# github.com/0magnet/websh v0.0.1-0.20261223201019-36e238e63723
+# github.com/0magnet/websh v0.0.1-0.20261224124238-ac06ddb5dada
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -200,11 +200,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261223123002-b48d9e8e1d80
+# github.com/0magnet/winbox-go v0.0.1-0.20261224123945-d304e6cfedd3
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261223123002-b48d9e8e1d80
+# github.com/0magnet/winbox-go/gio v0.0.0-20261224123945-d304e6cfedd3
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
@@ -332,12 +332,12 @@ github.com/coder/websocket/internal/wsjs
 # github.com/creack/pty v1.1.24
 ## explicit; go 1.18
 github.com/creack/pty
-# github.com/dlclark/regexp2/v2 v2.16.0
+# github.com/dlclark/regexp2/v2 v2.16.1
 ## explicit; go 1.25
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
 github.com/dlclark/regexp2/v2/syntax
-# github.com/dop251/goja v0.0.0-20261220122146-9812e7653544
+# github.com/dop251/goja v0.0.0-20261223170002-9bf72d1ec554
 ## explicit; go 1.26.0
 github.com/dop251/goja
 github.com/dop251/goja/ast
@@ -515,7 +515,7 @@ github.com/itchyny/timefmt-go
 # github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
 ## explicit; go 1.15
 github.com/ivanpirog/coloredcobra
-# github.com/jedib0t/go-pretty/v6 v6.9.6
+# github.com/jedib0t/go-pretty/v6 v6.10.0
 ## explicit; go 1.18
 github.com/jedib0t/go-pretty/v6/table
 github.com/jedib0t/go-pretty/v6/text
