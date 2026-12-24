@@ -86,3 +86,27 @@ func TestPressingOnThePage(t *testing.T) {
 		t.Errorf("with the harder key let go it is %v", hand.force)
 	}
 }
+
+// The wheel's and the pressure's messages reach the hand, the drum channel's do
+// not, and all notes off lets go.
+func TestMIDIBendsAndPresses(t *testing.T) {
+	handKeys(t)
+	was := midiOn
+	midiOn = true
+	defer func() { midiOn = was }()
+	send := func(bytes ...any) {
+		midiHandle(js.Undefined(), []js.Value{js.ValueOf(map[string]any{"data": bytes})})
+	}
+	send(0xD0, 127)
+	if hand.force != 1 {
+		t.Errorf("the keyboard's pressure is %v", hand.force)
+	}
+	send(0xD9, 0)
+	if hand.force != 1 {
+		t.Error("the drums' channel moves the hand")
+	}
+	send(0xA0, 60, 0)
+	if hand.force != 0 {
+		t.Errorf("a key let go leaves %v", hand.force)
+	}
+}

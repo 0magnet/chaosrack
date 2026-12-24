@@ -20,16 +20,13 @@ const (
 	// ToneKnee is the level the drive and the fold leave as loud as it was, a
 	// note or so.
 	ToneKnee = 0.5
-	// toneDriveMost and toneFoldMost are how far they turn the sound up, and
-	// ToneLeast how little is as good as not at all.
+	// toneDriveMost and toneFoldMost are how far they turn the sound up.
 	toneDriveMost = 40
 	toneFoldMost  = 16
-	ToneLeast     = 1e-3
+	// ToneLeast is a gain as good as none.
+	ToneLeast = 1e-3
 	// ToneGlide is the time constant they follow their knobs with.
 	ToneGlide = 0.01
-	// toneOver is how many samples are bent for each that is heard: what bends
-	// a sound makes tones far above it, which would fold back as noise.
-	toneOver = 4
 )
 
 // Bends reports whether the drive or the fold is up.
@@ -62,6 +59,8 @@ func (t Voicing) Curve(x float64) float64 {
 	return toneCurve(x, drive, toneDown(drive), fold, toneDown(fold))
 }
 
+// A curve makes tones far above the sound it bends, which would fold back as
+// noise, so it is drawn on four samples for each that is heard.
 // The filters that make four samples of one and one of four are half bands of
 // two chains of allpasses, coefficient by turns in the one and in the other:
 // 70 dB down past 0.255 of the rate, and 80 dB past 0.275 for the second, which
@@ -118,7 +117,6 @@ type toneSide struct {
 type ToneSound struct {
 	glide               float64
 	bent                float64 // how much of the bent sound is heard
-	drive, fold         float64
 	driveDown, foldDown float64
 	driveNow, foldNow   float64
 	sides               [2]toneSide

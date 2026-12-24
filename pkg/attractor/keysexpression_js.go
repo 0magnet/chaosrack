@@ -139,3 +139,16 @@ func midiSliderSet(id string, value float64) {
 		dom.Fire(sl, "input")
 	}
 }
+
+// midi takes a MIDI keyboard's message of the given kind, one key pressed
+// harder, the whole keyboard pressed, or the pitch wheel.
+func (h *keysHand) midi(kind, d1, d2 int) {
+	switch kind {
+	case 0xA0:
+		h.keyPressed(d1, float64(d2)/127)
+	case 0xD0:
+		h.pressSet(float64(d1) / 127)
+	case 0xE0:
+		midiSliderSet("syn-bend", keysynth.BendWheel*float64(d2<<7+d1-8192)/8192)
+	}
+}

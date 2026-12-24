@@ -24,7 +24,6 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/looper"
 )
@@ -109,17 +108,9 @@ func midiHandle(this js.Value, args []js.Value) any {
 		default:
 			keys.pedalNoteOn(d1, d2)
 		}
-	case 0xA0: // one key pressed harder
+	case 0xA0, 0xD0, 0xE0:
 		if !drum {
-			hand.keyPressed(d1, float64(d2)/127)
-		}
-	case 0xD0: // and the whole keyboard
-		if !drum {
-			hand.pressSet(float64(d1) / 127)
-		}
-	case 0xE0: // the pitch wheel
-		if !drum {
-			midiSliderSet("syn-bend", keysynth.BendWheel*float64(d2<<7+d1-8192)/8192)
+			hand.midi(status&0xF0, d1, d2)
 		}
 	case 0xC0: // program change
 		modes := ModeKeys(ClassFlow3D, ClassFlow4D)
