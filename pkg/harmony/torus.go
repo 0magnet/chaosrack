@@ -38,6 +38,10 @@ type Torus struct {
 	last      Triad // the last chord heard that is a triangle
 	lastKnown bool
 
+	outline   [][3]float64 // Outline's, for a tube outlineOf wide
+	outlineOf float64
+	dotted    bool // it is that of the Beamed
+
 	painted   [tilePath + 1]int // how lit each tile was painted, in paintSteps, plus 1
 	named     [Classes]int      // the same for each name's disc
 	picChange int
@@ -188,6 +192,9 @@ func (t *Torus) Reach() float64 { return Size * (1 + t.tube() + 0.4) }
 // Outline is points round the torus at its largest, notes and path with it,
 // whichever way it has turned: what a view of it has to hold.
 func (t *Torus) Outline() [][3]float64 {
+	if t.outline != nil && t.outlineOf == t.tube() && t.dotted == t.Beamed {
+		return t.outline
+	}
 	const around, over = 24, 12
 	disc, front := Size*(knobRadius+knobSwell), 1.5*Size*(knobRadius+knobSwell)
 	if t.Beamed {
@@ -207,6 +214,7 @@ func (t *Torus) Outline() [][3]float64 {
 			}
 		}
 	}
+	t.outline, t.outlineOf, t.dotted = out, t.tube(), t.Beamed
 	return out
 }
 

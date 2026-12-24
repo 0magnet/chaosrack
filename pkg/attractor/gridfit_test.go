@@ -98,3 +98,41 @@ func TestLoopSweepFillsTheStage(t *testing.T) {
 		t.Error("a layer more does not fit the cells again")
 	}
 }
+
+// An outline's span is what measuring it afresh gives, and it is measured again
+// only when that would come out otherwise.
+func TestOutlineSpanIsMeasuredWhenItChanges(t *testing.T) {
+	outline := [][3]float64{{4, 0, 0}, {0, 1, 0}, {-1, -2, 3}}
+	var kept OutlineSpan
+	var last *GridSpan
+	for i, c := range []struct {
+		outline [][3]float64
+		orient  mgl32.Mat4
+		angle   [3]float32
+		turning [3]bool
+		aspect  float32
+		again   bool
+	}{
+		{outline, mgl32.Ident4(), [3]float32{0.3, 1, 0}, [3]bool{false, true, false}, 2, true},
+		{outline, mgl32.Ident4(), [3]float32{0.3, 2, 0}, [3]bool{false, true, false}, 2, false}, // only turned on
+		{outline, mgl32.Ident4(), [3]float32{0.4, 2, 0}, [3]bool{false, true, false}, 2, true},
+		{outline, mgl32.Ident4(), [3]float32{0.4, 2, 0}, [3]bool{}, 2, true},
+		{outline, mgl32.Ident4(), [3]float32{0.4, 2.1, 0}, [3]bool{}, 2, true},
+		{outline, mgl32.Ident4(), [3]float32{0.4, 2.1, 0}, [3]bool{}, 1.5, true},
+		{outline, mgl32.HomogRotate3DX(1), [3]float32{0.4, 2.1, 0}, [3]bool{}, 1.5, true},
+		{[][3]float64{{5, 0, 0}, {0, 1, 0}, {-1, -2, 3}}, mgl32.HomogRotate3DX(1), [3]float32{0.4, 2.1, 0}, [3]bool{}, 1.5, true},
+	} {
+		got := kept.Of(c.outline, c.orient, c.angle, c.turning, c.aspect, 0.4)
+		if again := got != last; again != c.again {
+			t.Errorf("step %d: measured again is %v, want %v", i, again, c.again)
+		}
+		last = got
+		want := NewGridSpan(c.orient, c.angle, c.turning, c.aspect, 0.4)
+		for _, p := range c.outline {
+			want.Add(float32(p[0]), float32(p[1]), float32(p[2]))
+		}
+		if got.Span() != want.Span() {
+			t.Errorf("step %d: span %v, want %v", i, got.Span(), want.Span())
+		}
+	}
+}

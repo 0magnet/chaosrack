@@ -145,3 +145,22 @@ func TestTorusOutline(t *testing.T) {
 		}
 	}
 }
+
+// The outline is made again only when it is another, and then as a new slice,
+// which is how those who measure it know.
+func TestOutlineIsKeptUntilItChanges(t *testing.T) {
+	torus := NewTorus()
+	was := torus.Outline()
+	torus.turn = [2]float64{1, 2}
+	torus.Listener.Level[3] = 1
+	if now := torus.Outline(); &now[0] != &was[0] {
+		t.Error("made again with nothing of it changed")
+	}
+	for name, change := range map[string]func(){"tube": func() { torus.Fat = 0.7 }, "look": func() { torus.Beamed = !torus.Beamed }} {
+		was = torus.Outline()
+		change()
+		if &torus.Outline()[0] == &was[0] {
+			t.Errorf("another %s has the old outline", name)
+		}
+	}
+}

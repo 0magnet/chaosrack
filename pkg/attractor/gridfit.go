@@ -68,18 +68,64 @@ func (s *GridSpan) Add(x, y, z float32) {
 		s.span = max(s.span, far/min(s.Aspect, 1))
 		return
 	}
+	// Compared by hand: on wasm the min and max of floats are calls, which took
+	// two thirds of this loop.
+	span, aspect, depth := s.span, s.Aspect, s.Depth
 	for i := range s.poses {
 		m := &s.poses[i]
 		across := m[0]*x + m[3]*y + m[6]*z
 		up := m[1]*x + m[4]*y + m[7]*z
 		near := m[2]*x + m[5]*y + m[8]*z
-		s.span = max(s.span, s.Depth*near+max(abs32(up), abs32(across)/s.Aspect))
+		if across < 0 {
+			across = -across
+		}
+		if up < 0 {
+			up = -up
+		}
+		if across /= aspect; across > up {
+			up = across
+		}
+		if room := depth*near + up; room > span || math.IsNaN(float64(room)) { // a NaN stays, as max has it
+			span = room
+		}
 	}
+	s.span = span
 }
 
 // Span is half the height a cell must show for all the points taken in, at the
 // figures' middle.
 func (s *GridSpan) Span() float32 { return s.span }
+
+// OutlineSpan is the GridSpan of an outline, measured again only when the
+// outline is another or is seen another way.
+type OutlineSpan struct {
+	points  [][3]float64
+	orient  mgl32.Mat4
+	angle   [3]float32
+	turning [3]bool
+	span    *GridSpan
+}
+
+// Of is NewGridSpan with every point of outline taken in. An outline that has
+// changed is a new slice.
+func (o *OutlineSpan) Of(outline [][3]float64, orient mgl32.Mat4, angle [3]float32, turning [3]bool, aspect, depth float32) *GridSpan {
+	// An axis it turns about is looked at all the way round, wherever it is now.
+	for a, on := range turning {
+		if on {
+			angle[a] = 0
+		}
+	}
+	same := len(outline) == len(o.points) && (len(outline) == 0 || &outline[0] == &o.points[0])
+	if s := o.span; s != nil && same && orient == o.orient && angle == o.angle && turning == o.turning && aspect == s.Aspect && depth == s.Depth {
+		return s
+	}
+	s := NewGridSpan(orient, angle, turning, aspect, depth)
+	for _, p := range outline {
+		s.Add(float32(p[0]), float32(p[1]), float32(p[2]))
+	}
+	o.points, o.orient, o.angle, o.turning, o.span = outline, orient, angle, turning, s
+	return s
+}
 
 // GridSpanKeep is how much of the span measured before is kept each time the
 // figures are measured again, when it is the greater.
@@ -98,6 +144,7 @@ func GridFits(mode string) bool {
 
 // Outlined is a sound's figure that says how far round it goes, so that a view
 // can fill with it as it is posed: one that is much wider than it is high.
+// It gives the same slice until the outline changes, and then a new one.
 type Outlined interface{ Outline() [][3]float64 }
 
 // OutlineFill is how much of its view an Outlined figure spans.

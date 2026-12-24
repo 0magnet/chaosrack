@@ -522,6 +522,8 @@ type snugCamera struct {
 	wait int    // frames until the figures are measured again
 	of   string // what was measured
 	want float32
+
+	outline OutlineSpan
 }
 
 // spanVertsMost is about how many points of the figures are measured.
@@ -567,9 +569,15 @@ func (vi *viewGrid) spanBegin(mode string, cell [4]int) *GridSpan {
 // viewSpan measures figures as they are posed now, in a view of this aspect
 // they are to fill so much of.
 func viewSpan(aspect, fill float32) *GridSpan {
+	angle, turning := viewTurning()
+	return NewGridSpan(view.ball.orient, angle, turning, aspect, fill*fovTan)
+}
+
+// viewTurning is the angles about X, Y and Z the view is at, and which of them
+// it turns about.
+func viewTurning() (angle [3]float32, turning [3]bool) {
 	c := &view.ctl
-	return NewGridSpan(view.ball.orient, [3]float32{view.angleX, view.angleY, view.angleZ},
-		[3]bool{c.spinX != 0, c.spinY != 0 || c.autoRotate, c.spinZ != 0}, aspect, fill*fovTan)
+	return [3]float32{view.angleX, view.angleY, view.angleZ}, [3]bool{c.spinX != 0, c.spinY != 0 || c.autoRotate, c.spinZ != 0}
 }
 
 // snugOf is what the camera is fitted to: a change of it is fitted at once,
@@ -596,10 +604,8 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 		if cells := viewRects(); len(cells) > 1 && !vi.overlay {
 			aspect = float32(cells[0][2]) / float32(max(cells[0][3], 1))
 		}
-		s = viewSpan(aspect, fill)
-		for _, p := range o {
-			s.Add(float32(p[0]), float32(p[1]), float32(p[2]))
-		}
+		angle, turning := viewTurning()
+		s = vi.snug.outline.Of(o, view.ball.orient, angle, turning, aspect, fill*fovTan)
 	} else if opening.fits(mode) {
 		vi.snug.wait--
 		if vi.snug.wait <= 0 || view.snug <= 0 || vi.snug.of != vi.snugOf(mode) {
