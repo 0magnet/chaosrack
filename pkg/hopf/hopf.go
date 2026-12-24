@@ -138,7 +138,7 @@ func (r *Rings) LinkCount() int {
 const (
 	restLight   = 0.85
 	pickedLight = 1.6
-	underNote   = 0.28
+	underNote   = 0.5
 	noteLight   = 1.9
 )
 
