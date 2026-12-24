@@ -11,6 +11,9 @@ type Voicing struct {
 	// while the first restarts it, or 0 for not. Ring is the level of the two
 	// multiplied (wavepair.go).
 	Sync, Ring float64
+	// Vowel is how much the notes go through a mouth (vowel.go), and Mouth its
+	// shape, from ah at 0 by way of eh to ee at 1.
+	Vowel, Mouth float64
 }
 
 const (
@@ -31,6 +34,9 @@ const (
 
 // Bends reports whether the drive or the fold is up.
 func (t Voicing) Bends() bool { return t.Drive > 0 || t.Fold > 0 }
+
+// Shapes reports whether the notes go through any of it.
+func (t Voicing) Shapes() bool { return t.Bends() || t.Vowel > 0 }
 
 // Gains is how far the drive and the fold turn the sound up.
 func (t Voicing) Gains() (drive, fold float64) {
@@ -116,21 +122,31 @@ type ToneSound struct {
 	driveDown, foldDown float64
 	driveNow, foldNow   float64
 	sides               [2]toneSide
+	vowel               vowelSound
+	rate                float64
 	two                 bool
 }
 
 // NewToneSound is a tone at rest, at sr samples a second.
 func NewToneSound(sr float64) *ToneSound {
-	return &ToneSound{glide: LevelGlideShare(sr, ToneGlide)}
+	return &ToneSound{glide: LevelGlideShare(sr, ToneGlide), rate: sr}
 }
 
 // Resting reports whether p leaves the sound as it is.
-func (s *ToneSound) Resting(p Voicing) bool { return !p.Bends() && s.bent == 0 }
+func (s *ToneSound) Resting(p Voicing) bool {
+	return !p.Bends() && s.bent == 0 && s.vowel.resting(p)
+}
 
 // Run puts p on the sound in l, and in r if there is one, both of them sums of
 // notes turned down to levels.
 func (s *ToneSound) Run(p Voicing, levels []float64, l, r []float32) {
-	if s.Resting(p) {
+	s.bend(p, levels, l, r)
+	s.vowel.run(p, s.rate, s.glide, l, r)
+}
+
+// bend is the drive and the fold.
+func (s *ToneSound) bend(p Voicing, levels []float64, l, r []float32) {
+	if !p.Bends() && s.bent == 0 {
 		s.sides = [2]toneSide{}
 		return
 	}
@@ -196,6 +212,10 @@ func toneSinArea(x float64) float64  { return -math.Cos(x) }
 // field is Params.Field for the Voice module's knobs.
 func (t *Voicing) field(id string) *float64 {
 	switch id {
+	case "syn-vowl":
+		return &t.Vowel
+	case "syn-mout":
+		return &t.Mouth
 	case "syn-sync":
 		return &t.Sync
 	case "syn-ring":

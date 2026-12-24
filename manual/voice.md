@@ -72,6 +72,17 @@ Turn WAV2 up to hear it, best with SHAPE at sawtooth. DET2 adds to it. It works 
 Ring — the first and the second wave multiplied, which gives the sums and the differences of their tones instead of the tones themselves.
 DET2 is how far apart they are: at 0 it is an octave up, and at 300 to 900 a bell or a robot. WAVE and WAV2 may be at 0. It works on sine, triangle, square and sawtooth, and is heard from the next note on.
 
+### Vowel
+
+<!-- key: syn-vowl -->
+Vowel — puts a mouth over the notes, so that they sing a vowel. It is how much of the sound goes through it, and at 0 none does.
+It comes after DRIVE and FOLD, and works best on a bright sound: SHAPE at sawtooth with WAVE up, or the organ.
+
+### Mouth
+
+<!-- key: syn-mout -->
+Mouth — the shape of the mouth: ah at 0, eh in the middle and ee at 1. Turn it slowly and the notes seem to speak. It does nothing while VOWL is at 0.
+
 ### The screen
 
 <!-- key: voice-curve -->

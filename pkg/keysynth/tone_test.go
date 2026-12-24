@@ -112,3 +112,24 @@ func BenchmarkTone(b *testing.B) {
 		s.Run(Voicing{Drive: 0.5, Fold: 0.5}, levels, x, nil)
 	}
 }
+
+// The mouth lets through what its vowel has and little of what lies between.
+func TestTheMouthSingsItsVowel(t *testing.T) {
+	level := func(mouth, hz float64) float64 {
+		all := 0.0
+		for _, v := range toned(Voicing{Vowel: 1, Mouth: mouth}, hz) {
+			all += float64(v) * float64(v) / toneRate
+		}
+		return 10 * math.Log10(all/0.02) // against the sine without it
+	}
+	for i, v := range vowels {
+		mouth := float64(i) / 2
+		low, second := level(mouth, v[0].hz), level(mouth, v[1].hz)
+		if between := level(mouth, math.Sqrt(v[0].hz*v[1].hz)); between > second || between > low-6 {
+			t.Errorf("vowel %d: %.1f dB at its first, %.1f at its second and %.1f between", i, low, second, between)
+		}
+		if low < 6 || low > 10 {
+			t.Errorf("vowel %d has %.1f dB at its first", i, low)
+		}
+	}
+}

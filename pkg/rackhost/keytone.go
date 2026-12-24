@@ -7,11 +7,11 @@ import (
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
-// toneRun drives and folds the notes in mid, and in the side beside it if
+// toneRun shapes the notes in mid, and in the side beside it if
 // there is one, before their room.
 func (k *keyBank) toneRun(mid []float32, sided bool) {
 	if k.tone == nil {
-		if !k.p.Voicing.Bends() {
+		if !k.p.Voicing.Shapes() {
 			return
 		}
 		k.tone = keysynth.NewToneSound(sampleRate)

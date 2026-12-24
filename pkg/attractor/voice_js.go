@@ -11,7 +11,8 @@ import (
 // The Voice module, beside Wander: how the Synth bay's notes answer the hand,
 // and what is done to them after the bay has made them.
 
-// voiceCells are its controls, three to a column.
+// voiceCells are its controls, three to a column, the last column after the
+// screen.
 var voiceCells = []any{
 	synthKnob{id: "syn-glid", label: "glid", min: 0, max: 2, step: 0.01, key: "ygl", help: doc("syn-glid")},
 	synthKnob{id: "syn-bend", label: "bend", min: -12, max: 12, step: 0.01, key: "ybn", signed: true, help: doc("syn-bend"),
@@ -22,14 +23,15 @@ var voiceCells = []any{
 	synthKnob{id: "syn-atd", label: "a dpth", min: -1, max: 1, step: 0.01, key: "yad", signed: true, help: doc("syn-atd"),
 		then: func(float64) { lfo.update() }},
 	synthKnob{id: "syn-sync", label: "sync", min: 0, max: 36, step: 0.01, key: "ysy", help: doc("syn-sync")},
-}
-
-// voiceShapeCells are the second row of them, beside the screen.
-var voiceShapeCells = []any{
 	synthKnob{id: "syn-driv", label: "drive", min: 0, max: 1, step: 0.01, key: "ydr", help: doc("syn-driv"), then: keysToneUpdate},
 	synthKnob{id: "syn-fold", label: "fold", min: 0, max: 1, step: 0.01, key: "yfo", help: doc("syn-fold"), then: keysToneUpdate},
 	synthKnob{id: "syn-ring", label: "ring", min: 0, max: 1, step: 0.01, key: "yrg", help: doc("syn-ring")},
+	synthKnob{id: "syn-vowl", label: "vowl", min: 0, max: 1, step: 0.01, key: "yvw", help: doc("syn-vowl"), then: keysToneUpdate},
+	synthKnob{id: "syn-mout", label: "mouth", min: 0, max: 1, step: 0.01, key: "ymo", help: doc("syn-mout"), then: keysToneUpdate},
 }
+
+// voiceCellsBefore is how many come before it.
+const voiceCellsBefore = 9
 
 func pressDestOpts() []synthOpt {
 	out := make([]synthOpt, len(keysynth.PressDests))
@@ -53,16 +55,18 @@ func buildVoiceModule(parent, before js.Value) {
 	mod.Get("classList").Call("add", "keys-sect")
 	parent.Call("insertBefore", mod, before)
 	row.Set("className", "row keysflex")
-	for _, cells := range [][]any{voiceCells, voiceShapeCells} {
+	cells := func(of []any) {
 		r := loopEl("div", "vmrow", "")
 		row.Call("appendChild", r)
-		synthCellsBuild(r, cells)
+		synthCellsBuild(r, of)
 	}
+	cells(voiceCells[:voiceCellsBefore])
 	body := loopEl("div", "wander-body", "")
 	row.Call("appendChild", body)
 	voiceCurve.screen = loopEl("canvas", "wander-screen", doc(VoiceCurveScreen))
 	voiceCurve.screen.Set("id", VoiceCurveScreen)
 	body.Call("appendChild", voiceCurve.screen)
+	cells(voiceCells[voiceCellsBefore:])
 }
 
 // voiceCurveDraw draws the curve if the knobs or its size have changed.

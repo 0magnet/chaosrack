@@ -8,17 +8,19 @@ import (
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
-// The Voice module's drive and fold on the page: keysynth.ToneSound's steps in
+// The Voice module's drive, fold and vowels on the page: keysynth.ToneSound's steps in
 // an AudioWorklet, on an instrument's notes before their room.
 
 // keysToneCore is keysynth.ToneSound.Run, on left and right.
 const keysToneCore = `class {
   constructor(o) {
-    Object.assign(this, o); // glide, near, far, knee, least
-    this.to = { bends: 0, drive: 0, fold: 0, level: 0 };
+    Object.assign(this, o); // glide, near, far, knee, least, breath
+    this.to = { bends: 0, drive: 0, fold: 0, level: 0, vowel: 0 };
+    this.vowel = 0; this.coefs = new Float64Array(12); this.mouths = [this.mouth(), this.mouth()];
     this.bent = 0; this.drive = 0; this.fold = 0; this.level = -1;
     this.sides = [0, 1].map(() => this.side());
   }
+  mouth() { return { y: new Float64Array(8), x1: 0, x2: 0 }; }
   side() {
     const half = (coef) => ({ coef, x: new Float64Array(8), y: new Float64Array(8) });
     return { up: half(this.near), up2: half(this.far), down2: half(this.far), down: half(this.near), dx: 0, da: 0, fx: 0, fa: 0 };
@@ -63,7 +65,33 @@ const keysToneCore = `class {
     this.chains(c.down, this.pair(c, b), first);
     return x + this.bent * ((this.a + this.b) / 2 - x);
   }
+  say(m, x) {
+    const c = this.coefs, y = m.y, d = x - m.x2;
+    m.x2 = m.x1; m.x1 = x;
+    let sum = 0;
+    for (let n = 0; n < 4; n++) {
+      const z = c[3 * n] * d + c[3 * n + 1] * y[2 * n] + c[3 * n + 2] * y[2 * n + 1];
+      y[2 * n + 1] = y[2 * n]; y[2 * n] = z; sum += z;
+    }
+    return x + this.vowel * (sum - (1 + this.breath) * x);
+  }
   run(inL, inR, outL, outR) {
+    this.shape(inL, inR, outL, outR);
+    const t = this.to, c = this.coefs;
+    if (!t.vowel && this.vowel === 0) {
+      if (this.said) { this.mouths = [this.mouth(), this.mouth()]; this.said = false; }
+      return;
+    }
+    this.said = true;
+    if (this.vowel === 0) c.set(t.coefs);
+    for (let i = 0; i < outL.length; i++) {
+      for (let k = 0; k < 12; k++) c[k] += (t.coefs[k] - c[k]) * this.glide;
+      this.vowel = this.toward(this.vowel, t.vowel);
+      outL[i] = this.say(this.mouths[0], outL[i]);
+      outR[i] = this.say(this.mouths[1], outR[i]);
+    }
+  }
+  shape(inL, inR, outL, outR) {
     const t = this.to;
     if (this.level < 0) this.level = t.level;
     if (!t.bends && this.bent === 0) {
@@ -98,22 +126,26 @@ func keysToneOptions(rate float64) map[string]any {
 	}
 	return map[string]any{
 		"glide": keysynth.LevelGlideShare(rate, keysynth.ToneGlide), "near": list(near), "far": list(far),
-		"knee": keysynth.ToneKnee, "least": keysynth.ToneLeast,
+		"knee": keysynth.ToneKnee, "least": keysynth.ToneLeast, "breath": keysynth.VowelBreath,
 	}
 }
 
 // keysToneTargets is the knobs as the core takes them, for notes turned down
 // to level.
-func keysToneTargets(p keysynth.Voicing, level float64) map[string]any {
+func keysToneTargets(p keysynth.Voicing, level, rate float64) map[string]any {
 	drive, fold := p.Gains()
 	bends := 0
 	if p.Bends() {
 		bends = 1
 	}
-	return map[string]any{"bends": bends, "drive": drive, "fold": fold, "level": level}
+	var coefs []any
+	for _, c := range p.VowelCoefs(rate) {
+		coefs = append(coefs, c[0], c[1], c[2])
+	}
+	return map[string]any{"bends": bends, "drive": drive, "fold": fold, "level": level, "vowel": p.Vowel, "coefs": coefs}
 }
 
-// keysTone is the drive and the fold of one instrument.
+// keysTone is the drive, the fold and the vowel of one instrument.
 type keysTone struct {
 	keysInsert
 	sound *keysynth.Params // whose they are, the Synth bay's when nil
@@ -131,8 +163,8 @@ func (t *keysTone) amounts() keysynth.Voicing {
 // tone to to, where room hears them.
 func (t *keysTone) join(ctx, master, to js.Value, room *synthRoom, level float64) {
 	t.kind, t.level = &keysToneKind, level
-	t.used = func() bool { return t.amounts().Bends() }
-	t.targets = func(float64) map[string]any { return keysToneTargets(t.amounts(), t.level) }
+	t.used = func() bool { return t.amounts().Shapes() }
+	t.targets = func(rate float64) map[string]any { return keysToneTargets(t.amounts(), t.level, rate) }
 	out := ctx.Call("createGain")
 	out.Call("connect", to)
 	room.connect(out, to)

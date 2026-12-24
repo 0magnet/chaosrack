@@ -122,7 +122,8 @@ func PresetSets(id string) bool {
 	case "syn-phas", "syn-tune", "syn-echo", "syn-etim", "syn-efbk", "syn-verb", "syn-vsiz",
 		"syn-chor", "syn-crat", "syn-pan", "syn-prat", "syn-fan",
 		"syn-wxt", "syn-wxd", "syn-wyt", "syn-wyd", "syn-wzt", "syn-wzd",
-		"syn-bend", "syn-glid", "syn-tch", "syn-att", "syn-atd", "syn-driv", "syn-fold", "syn-sync", "syn-ring":
+		"syn-bend", "syn-glid", "syn-tch", "syn-att", "syn-atd", "syn-driv", "syn-fold", "syn-sync", "syn-ring",
+		"syn-vowl", "syn-mout":
 		return false
 	}
 	return true
