@@ -30,7 +30,7 @@ func TestModelOpenings(t *testing.T) {
 		if posed && IsFlatScope(key) {
 			t.Errorf("%s comes up face-on and has an opening pose %v", key, pose)
 		}
-		if m := ModelOf(key); m.Needs != "" && !m.Sound {
+		if m := ModelOf(key); (m.Needs != "" || m.NeedsRack) && !m.Sound {
 			t.Errorf("%s says it needs a sound and draws none", key)
 		}
 	}
@@ -80,13 +80,13 @@ func TestOpeningFrame(t *testing.T) {
 
 func TestQuietHint(t *testing.T) {
 	var q QuietHint
-	if got := q.Text("takens", ModelOf("takens").Needs, 0, 30); got != "" {
+	if got := q.Text("xfer", ModelOf("xfer").Needs, 0, 30); got != "" {
 		t.Errorf("half a second of silence says %q", got)
 	}
-	if got := q.Text("takens", ModelOf("takens").Needs, 0, 90); got == "" {
+	if got := q.Text("xfer", ModelOf("xfer").Needs, 0, 90); got == "" {
 		t.Error("two seconds of silence say nothing")
 	}
-	if got := q.Text("takens", ModelOf("takens").Needs, 0.1, 1); got != "" {
+	if got := q.Text("xfer", ModelOf("xfer").Needs, 0.1, 1); got != "" {
 		t.Errorf("with a sound it says %q", got)
 	}
 	if got := q.Text("lorenz", ModelOf("lorenz").Needs, 0, 900); got != "" {

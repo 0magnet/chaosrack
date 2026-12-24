@@ -259,20 +259,18 @@ const (
 // which it draws, is silent.
 const KeysUnheardHint = "The Keys sound, but the Mixer does not send them to RACK"
 
-// QuietNeeds is what model asks for in silence: a sound, in its opening view,
-// or, with the Keys sounding, the way from them to it.
+// QuietNeeds is what model says in silence: what to do, in its opening view and
+// if it has something to say, or, with the Keys sounding, the way from them to
+// it.
 func QuietNeeds(model string, opening, keysSound bool) string {
-	needs := ModelOf(model).Needs
-	if needs != "" && keysSound {
-		if model == modelSongSphere.Key {
-			return "" // it has the keys as they are pressed
-		}
+	m := ModelOf(model)
+	switch {
+	case keysSound && (m.NeedsRack || m.Needs != ""):
 		return KeysUnheardHint
+	case opening:
+		return m.Needs
 	}
-	if !opening {
-		return ""
-	}
-	return needs
+	return ""
 }
 
 // QuietHint follows how long a sound model has had nothing to draw.

@@ -56,8 +56,11 @@ type Model struct {
 	// Opens is how it looks when it is simply chosen.
 	Opens ModelOpening
 	// Needs is what its opening view says to do while there is no sound for it
-	// to draw.
+	// to draw, where that is not plain.
 	Needs string
+	// NeedsRack is that it draws nothing without a sound on RACK, so it says
+	// when the Keys do not reach that (QuietNeeds).
+	NeedsRack bool
 	// Colors are the colors a link without any shows it in, the rack's own when
 	// unset. Opens has the ones it is chosen in.
 	Colors ModelColors

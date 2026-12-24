@@ -130,7 +130,10 @@ func TestQuietNeeds(t *testing.T) {
 		opening, keyed bool
 		want           string
 	}{
-		{"takens", true, false, needsNotes},
+		{"takens", true, false, ""},
+		{"waterfall", true, false, ModelOf("waterfall").Needs},
+		{"waterfall", false, false, ""},
+		{"xfer", true, true, KeysUnheardHint},
 		{"takens", false, false, ""},
 		{"takens", false, true, KeysUnheardHint},
 		{"songsphere", true, true, ""},
