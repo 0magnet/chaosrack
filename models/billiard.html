@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billiards — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam. It goes straight and leaves each wall at the angle it came at.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/billiard.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Billiards — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam. It goes straight and leaves each wall at the angle it came at.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/billiard.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/billiard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Billiards — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam. It goes straight and leaves each wall at the angle it came at.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/billiard.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Billiards — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/billiard.html",
+"description":"Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam. It goes straight and leaves each wall at the angle it came at.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/billiard.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Billiards</h1>
+<div class="class">parametric · <code>#billiard</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#billiard&amp;lw=2"><img src="../docs/img/model/billiard.jpg" alt="Billiards drawn by chaosrack" loading="lazy"></a><figcaption>Billiards</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#billiard&amp;lw=2"><img src="../docs/img/model/billiard.gif" alt="Billiards, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Billiards — a ball that rolls for ever, on a table without pockets. The path it takes is the beam.
+It goes straight and leaves each wall at the angle it came at. That is the whole rule, and all the rest is the shape of the table.</p>
+<p>TABLE has four. SHAPE changes the table, START is where across it the ball begins, the bright dot, AIM the way it goes, in degrees, and BOUNCE how many times it meets the wall. The color runs along the path.
+On the ellipse the path never fills the table. All its lines just touch one curve inside, a smaller ellipse or a pair of curves round the ends. SHAPE at 0 is the circle.
+On the stadium, two half circles with straight walls between, the path has no order at all. Turn AIM by half a degree and after some seven bounces it is another path.
+On the triangle the path runs in a few directions only, if the corners&#39; angles are simple parts of a half turn. SHAPE leans the top corner over, and at 0.50 all sides are alike. The smooth table has three soft bulges, with order near its wall and disorder farther in.
+HOME under the knobs is after how many bounces the ball is back on its first line, going the same way. Try the triangle at SHAPE 0.50 and AIM 60: it is home after 6.</p>
+<p>The sound: Model Out plays the ball itself, X and Y, at an even pace. A path that comes home is a steady tone. Any other is played there and back, and its bounces make a rough or a singing sound, by the table.
+SPD is the ball&#39;s speed, and straight across the circle and back is 110 Hz at the default. The Keys play it with SHP on outline. Fewer bounces make a clearer note.
+Notes light stretches of the path: C the first, each semitone the next, and round again every twelve.</p>
+<p>What is proved: that in an ellipse every path keeps to one curve inside, which is old. That in the stadium nearly every path comes to every part of the table evenly, by L. Bunimovich in 1979.
+Also proved: that a table smooth enough and round everywhere has paths that stay near its wall for ever, by V. Lazutkin in 1973. That a triangle with no angle over 112.3 degrees has a path that comes home, with the help of a computer.
+What we checked by computer: that each bounce drawn is on the wall and leaves at the angle it came at, and that the ellipse&#39;s paths keep to their curve.
+What is claimed: OpenAI published in September 2026 that in a triangle with an angle that is no fraction of a half turn, nearly every path fills the table evenly.
+Its proof in Lean, a proof checker, comes from the same authors. In a companion it says that among smooth tables only the ellipse has such orderly paths all along its wall. We know of no referee&#39;s report for either.
+What is not known: whether every triangle has a path that comes home.
+What is only our picture: the notes, and that a path stops after 200 bounces. On the stadium the rounding in the computer doubles or more with each bounce, so after some forty the path is no longer the one from exactly this start.</p>
+<p>Sources: L. Bunimovich, Communications in Mathematical Physics 65 (1979), pages 295 to 312. G. Tokarsky, J. Garber, B. Marinov and K. Moore, arXiv:1808.06667. S. Tabachnikov, Geometry and Billiards (2005), chapters 4 and 5.
+https://github.com/openai/math, lean/docs/150.md and families 147 and 150 in CONTENTS.md.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#billiard">Open Billiards in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="foldless.html">Foldless Map</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="coupled.html">Coupled Pair</a> →</span>
+</div>
+</div>
+</body>
+</html>
