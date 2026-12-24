@@ -12,8 +12,17 @@ chaosrack scene info loop.wasm
 chaosrack serve --scene loop.wasm
 ```
 
-Seventeen examples are in `scenes/`, among them these.
+Eighteen examples are in `scenes/`, among them these.
 
+- `showreel` is what a chaosrack can do in 81 seconds, as the story of one
+  beam. A spot becomes a ring, the knots of a few chords and the rack's own
+  name, all of it the sound itself on the XY scope. Then the drums come in
+  and the line runs through attractors, the models that draw the music, four
+  pieces of mathematics and a grid of sixteen models that change on every
+  beat, and the sound writes the name once more over the whole picture. It ends
+  as a spot, and the rack comes up under it to be played. Watch
+  it at
+  <https://chaosrack.magnetosphere.net/?scene=/scenes/showreel.wasm&panel=rise>.
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
   the beat.
@@ -374,7 +383,8 @@ there is no panel and the scene plays alone.
 on a dark band. `Position` is bottom, top or middle, `Size` a multiple of
 the usual height, and `Fade` runs from 0, shown, to 1, hidden, so a scene
 brings its words in and out itself. render and the page draw it, and the
-standalone player does not.
+standalone player does not. With the panel up (`RackUp`), the words stand
+over what is left of the picture, and are larger there.
 
 ## Effects
 

@@ -90,6 +90,16 @@ jobs:
           go-version: stable
       - name: add the Gio window
         run: make gio-wasm GIOWASM=gio
+      # The showreel (scenes/showreel), played by
+      # /?scene=/scenes/showreel.wasm&panel=rise. TinyGo's build of it runs
+      # several times as fast in the page as Go's. The toolchain is ci's.
+      - name: add the showreel
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/tinygo.tar.gz" https://github.com/0magnet/tinygo/releases/download/toolchain/tinygo.linux-amd64.tar.gz
+          tar -xzf "$RUNNER_TEMP/tinygo.tar.gz" -C "$RUNNER_TEMP"
+          (cd scenes/showreel && "$RUNNER_TEMP/tinygo/bin/tinygo" build -target=wasip1 -buildmode=c-shared -no-debug -o ../showreel.wasm .)
+          ls -l scenes/showreel.wasm
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
