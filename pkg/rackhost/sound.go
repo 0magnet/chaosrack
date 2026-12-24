@@ -237,7 +237,7 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.genOutSet(i)
 	case i >= 0:
 		r.genSet(i, part)
-	case id == r.selector || isFamily(id) || id == "mo-spd" || id == "mo-lvl":
+	case id == r.selector || isFamily(id) || id == "mo-spd" || id == "mo-lvl" || strings.HasPrefix(id, "coupled-"):
 		r.modelSet()
 		// Listen plays only while FVF, whose switch it is, is on show.
 		s.listen.shown = r.model() == "fvf"
@@ -282,6 +282,9 @@ func (r *Rack) modelSet() {
 	m.want = r.model()
 	m.speed = math.Pow(2, r.number("mo-spd")/12)
 	m.level = r.number("mo-lvl") / 100
+	for _, k := range attractor.ModelOf(coupledKey).Knobs {
+		m.pair.Set(k.ID, float32(r.number(k.ID)))
+	}
 }
 
 // soundStart puts every control the sound uses into it. Called with r.mu

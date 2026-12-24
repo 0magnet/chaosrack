@@ -44,6 +44,13 @@ func (r *Rack) soundFigureOf(key string, v *soundFigureView, fresh func() [4][]f
 	for _, k := range attractor.ModelOf(key).Knobs {
 		v.fig.Set(k.ID, float32(r.number(k.ID)))
 	}
+	if p, ok := v.fig.(attractor.PacedFigure); ok {
+		sub, scale := speedSteps(r.number("speed-slider"))
+		if r.value("pause-sw") == "1" {
+			sub = 0
+		}
+		p.Pace(int(r.number("trail-slider")), float64(sub)*scale)
+	}
 	v.fig.Hear(fresh(), sampleRate)
 
 	attractor.FigureSeenFrom(v.fig, poseOf(r.viewAngle))

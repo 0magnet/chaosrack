@@ -15,8 +15,15 @@ type SoundFigure interface {
 	Reach() float64
 }
 
+// PacedFigure is a SoundFigure that runs by itself, on SPEED, and has a trail.
+type PacedFigure interface {
+	SoundFigure
+	// Pace sets TRAIL, and SPEED as how many times as fast it runs.
+	Pace(trail int, speed float64)
+}
+
 // SoundFigures are the models that are a SoundFigure, in the selector's order.
-var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere", "padic", "bands", "unitdist"}
+var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere", "padic", "bands", "unitdist", "coupled"}
 
 // NewSoundFigure is model key at its defaults, or as a renderer's --set has
 // it (SetFigureKnob), or nil if it is not one of SoundFigures.
@@ -37,7 +44,8 @@ func NewSoundFigure(key string) SoundFigure {
 		f = newRubberBands()
 	case "unitdist":
 		f = newUnitDistances()
-
+	case modelCoupledPair.Key:
+		f = NewCoupledPair()
 	default:
 		return nil
 	}

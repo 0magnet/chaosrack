@@ -15,7 +15,8 @@ const SweepLoop = "#loop"
 
 // loopSweepModels are the models a sweep of the layers can draw: those made
 // of a stretch of sound and nothing else.
-var loopSweepModels = append([]string{"takens", "stereo", "polar"}, SoundFigures...)
+var loopSweepModels = slices.DeleteFunc(append([]string{"takens", "stereo", "polar"}, SoundFigures...),
+	func(key string) bool { return key == "coupled" })
 
 // LoopSweepable reports whether model can draw the Looper's layers.
 func LoopSweepable(model string) bool { return slices.Contains(loopSweepModels, model) }

@@ -88,6 +88,10 @@ var paramValues = map[string]*float32{
 	"bands-notes": surfaceKnob("bands", "bands-notes"), "bands-share": surfaceKnob("bands", "bands-share"),
 	"bands-look": surfaceKnob("bands", "bands-look"), "bands-values": surfaceKnob("bands", "bands-values"),
 
+	"coupled-couple": coupledPage.knobs["coupled-couple"], "coupled-differ": coupledPage.knobs["coupled-differ"],
+	"coupled-flow": coupledPage.knobs["coupled-flow"], "coupled-listen": coupledPage.knobs["coupled-listen"],
+	"coupled-nudge": coupledPage.knobs["coupled-nudge"], "coupled-view": coupledPage.knobs["coupled-view"],
+
 	"padic-look": surfaceKnob("padic", "padic-look"), "padic-slew": surfaceKnob("padic", "padic-slew"),
 	"padic-dim": surfaceKnob("padic", "padic-dim"), "padic-levels": surfaceKnob("padic", "padic-levels"),
 	"padic-move": surfaceKnob("padic", "padic-move"), "padic-names": surfaceKnob("padic", "padic-names"),

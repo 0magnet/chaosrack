@@ -710,6 +710,36 @@ name — the counts and the step written under the picture, or no writing. They 
 <!-- key: p.unitdist-look -->
 look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws shaded beads and rods.
 
+### Coupled Pair coupling
+
+<!-- key: p.coupled-couple -->
+couple — how strongly the two are drawn together. At 0 not at all; past 1, the middle of the knob, they fall into step. How far past sets how fast.
+
+### Coupled Pair listening
+
+<!-- key: p.coupled-listen -->
+listen — one: only the second listens, and follows the first. both: each goes half the way toward the other. A small gap closes at the same COUPLE, but a wide one can stay open: two Lorenz flows may stop dead, one in each wing.
+
+### Coupled Pair difference
+
+<!-- key: p.coupled-differ -->
+differ — how much faster the second runs, in percent. Turned up, they follow each other only roughly, however far COUPLE is up. It cannot be 0: two that were quite alike would never part again.
+
+### Coupled Pair nudge
+
+<!-- key: p.coupled-nudge -->
+nudge — turning it, either way, pushes the second aside by as much as you turned, or both half as far and opposite ways when both listen. Where it stands does nothing. With COUPLE past 1 they find each other again. A drum routed to it on the Mod matrix knocks them apart on every hit.
+
+### Coupled Pair flow
+
+<!-- key: p.coupled-flow -->
+flow — which chaotic flow both run on. Changing it starts them again, apart.
+
+### Coupled Pair view
+
+<!-- key: p.coupled-view -->
+view — x1 x2 draws x of one against x of the other, a straight diagonal line when they are in step; two draws both figures.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -1915,6 +1945,11 @@ How many pairs of dots are exactly one step apart: the lines drawn.
 
 <!-- key: ro.step -->
 How long the step is, r65 being the root of 65.
+
+### Coupled Pair readout
+
+<!-- key: ro.apart -->
+How far apart the two are, in hundredths of the attractor's width, over the last turn.
 
 ### Lyapunov readout
 

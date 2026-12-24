@@ -73,6 +73,7 @@ type modelVoice struct {
 	bw             beamWalker          // the beam: where on the figure (beammode_js.go)
 	scale          audiosrc.ModelScale // each output centered and scaled to its swing
 	hold           dynamics.HoldRun    // its place on the loop of a held flow
+	pair           CoupledVoice        // the Coupled Pair's
 	scr            [3][]float32
 	renderedAt, rn float64 // the frame and length a window was last made for
 }
@@ -86,6 +87,10 @@ func (v *modelVoice) render(out *[3][]float32, n int, sr float64) {
 		out[c] = out[c][:n]
 	}
 	mode := run.selectedMode
+	if mode == modelCoupledPair.Key {
+		coupledVoiceRender(&v.pair, out, n, sr)
+		return
+	}
 	if beamSounds(mode) {
 		v.beamOut(out, n, sr)
 		return

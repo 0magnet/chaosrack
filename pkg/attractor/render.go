@@ -366,6 +366,9 @@ func soundReach(mode string) float32 {
 	if s := surfaceModes[mode]; s != nil && s.figure != nil {
 		return float32(s.figure.Reach())
 	}
+	if mode == modelCoupledPair.Key && coupledPage.pair != nil {
+		return float32(coupledPage.pair.Reach())
+	}
 	return 0
 }
 

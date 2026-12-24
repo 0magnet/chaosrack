@@ -23,7 +23,8 @@ them do nothing on some models and the panel does not say so. This is the map.
 
 A flat model is a plane figure: the maps (Hénon, Tinkerbell and the rest),
 Bifurcation, the Scope Clock, Pong, Bouncing Ball and Fourier Text, and the
-Poincaré section in its **flat** and **map** views. Edge-on a plane is a
+Poincaré section in its **flat** and **map** views, and the Coupled Pair in its
+**x1 x2** view. Edge-on a plane is a
 line, and turned past edge-on it is read from behind, so a clock runs
 backwards. Each one comes up face-on and still when it is chosen, when the
 page opens on it, and when the section's view knob turns to flat or map:

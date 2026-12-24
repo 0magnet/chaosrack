@@ -448,6 +448,9 @@ const fovTan = 0.41421356
 // figureOutline is the outline of mode's figure at its largest (Outlined), or
 // nil for one that has none to say.
 func figureOutline(mode string) [][3]float64 {
+	if mode == modelCoupledPair.Key && coupledPage.pair != nil {
+		return coupledPage.pair.Outline()
+	}
 	if s := surfaceModes[mode]; s != nil && s.figure != nil {
 		if o, ok := s.figure.(Outlined); ok {
 			return o.Outline()

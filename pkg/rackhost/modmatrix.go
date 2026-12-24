@@ -696,6 +696,10 @@ func (r *Rack) modSounding(moved map[string]float64) {
 			s.mu.Lock()
 			r.gameSet(id)
 			s.mu.Unlock()
+		case strings.HasPrefix(id, "coupled-"):
+			s.mu.Lock()
+			r.modelSet()
+			s.mu.Unlock()
 		case strings.HasPrefix(id, "fvf-"):
 			s.mu.Lock()
 			s.wob.Set(id, float32(r.number(id)))

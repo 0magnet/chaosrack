@@ -87,8 +87,9 @@ var modelGroups = []modelGroup{
 		modelSpectrogram, modelFVF, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
 		modelPitchSpiral, modelHarmony, modelSongSphere, modelShader,
 	}},
-	// Ideas from mathematics, drawn, which the notes light (mathfigures.go).
-	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances}},
+	// Ideas from mathematics, drawn. The notes light all but the last
+	// (mathfigures.go, coupledpair.go).
+	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelCoupledPair}},
 	// What the camera shows (docs/camera.md).
 	{"Video", []Model{modelRuttEtra}},
 }

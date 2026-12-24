@@ -84,6 +84,8 @@ func FigureReadouts(key string) []string {
 		return []string{"cost"}
 	case "unitdist":
 		return []string{"pts", "pair", "step"}
+	case modelCoupledPair.Key:
+		return []string{"apart"}
 	}
 	return nil
 }
@@ -99,6 +101,8 @@ func FigureReadoutTexts(f SoundFigure) []string {
 	case unitDistances:
 		dots, pairs := f.Counts()
 		return []string{strconv.Itoa(dots), strconv.Itoa(pairs), f.StepShown()}
+	case *CoupledPair:
+		return []string{coupledApartText(f.Apart())}
 	}
 	return nil
 }

@@ -80,3 +80,21 @@ func (f *Flow) step(p [3]float64, h float64) [3]float64 {
 		p[2] + float64(sixth*(az+float64(2*bz)+float64(2*cz)+dz)),
 	}
 }
+
+// Field is how fast the equations carry p on, in the equations' own time.
+func (f *Flow) Field(p [3]float64) [3]float64 {
+	x, y, z := f.field(p[0], p[1], p[2])
+	return [3]float64{x, y, z}
+}
+
+// Turn is the usual time it takes to go round once, in the equations' own time.
+func (f *Flow) Turn() float64 { return f.turn }
+
+// Start is a place on the attractor.
+func (f *Flow) Start() [3]float64 { return f.start }
+
+// Up is the axis that is drawn upward, with x across.
+func (f *Flow) Up() int { return f.up }
+
+// Covers is the center and half the width of what it covers on each axis.
+func (f *Flow) Covers() (middle, reach [3]float64) { return f.middle, f.reach }

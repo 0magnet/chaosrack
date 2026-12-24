@@ -671,6 +671,10 @@ func buildParamPanelNow(mode string) {
 		xy.appendXYReadout(liveReadoutHost(mode, grid))
 	}
 
+	if mode == modelCoupledPair.Key {
+		figureReadoutsAppend(mode, liveReadoutHost(mode, grid))
+	}
+
 	if hasBeam(mode) {
 		// The beam's circuit frequency: SPD's speed over this figure's
 		// length, which is the pitch Model Out plays it at.

@@ -48,6 +48,7 @@ func init() {
 	}
 	registerGenerate("pitchspiral", pspiral.generate)
 	registerGenerate("quad", quadEmb.generate)
+	registerGenerate(modelCoupledPair.Key, generateCoupledPair)
 	registerGenerate("nestedcube", generateNestedCube)
 	registerGenerate("turtle", turtle.generateTurtle)
 	registerGenerate("globe", globe.generate)

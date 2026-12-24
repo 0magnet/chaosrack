@@ -205,7 +205,7 @@ func (u unitDistances) FigureNext(dt float64) Figure {
 // SilentFigure reports whether a sound figure is a picture with nothing to
 // hear too, so that a renderer needs no signal for it.
 func SilentFigure(key string) bool {
-	return key == modelNumberTree.Key || key == modelRubberBands.Key || key == modelUnitDistances.Key
+	return key == modelNumberTree.Key || key == modelRubberBands.Key || key == modelUnitDistances.Key || key == modelCoupledPair.Key
 }
 
 // SeenFrom is the side each is seen from, for its names.

@@ -3,6 +3,7 @@ package rackhost
 import (
 	"math"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
@@ -30,10 +31,19 @@ type modelVoice struct {
 	acc        float64 // fractional steps owed
 	scale      audiosrc.ModelScale
 	hold       dynamics.HoldRun // its place on the loop of a held flow
+
+	pair attractor.CoupledVoice // the Coupled Pair's
 }
+
+// coupledKey is the Coupled Pair, whose two flows Model Out plays by the side
+// of each other.
+const coupledKey = "coupled"
 
 // plays reports whether the chosen model has equations to play.
 func (v *modelVoice) plays() (known bool) {
+	if v.want == coupledKey {
+		return true
+	}
 	v.params.Use(func() { _, known = dynamics.FlowFor4(v.want) })
 	return known
 }
@@ -46,6 +56,11 @@ func (v *modelVoice) render(out *[3][]float32, n int) {
 			out[c] = make([]float32, n)
 		}
 		out[c] = out[c][:n]
+	}
+	if v.want == coupledKey {
+		v.mode = ""
+		v.pair.Render(out, n, v.speed, v.level, sampleRate)
+		return
 	}
 	played := false
 	v.params.Use(func() {
