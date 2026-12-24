@@ -1,6 +1,9 @@
 package acoustics
 
-import "math"
+import (
+	"math"
+	"sync"
+)
 
 // A constant-Q spectrum: one level for every note, or every third of a
 // semitone, each read through a window of the same number of cycles.
@@ -97,14 +100,22 @@ var halfband = func() (h [23]float32) {
 	return h
 }()
 
-// NewNoteAnalyzer is an analyzer for a signal at rate samples a second.
-func NewNoteAnalyzer(rate int) *NoteAnalyzer {
-	a := &NoteAnalyzer{rate: rate, kernels: make([]noteKernel, NoteBins)}
-	if rate <= 0 {
-		return a
+// noteKernels holds the kernels of each rate asked for. An analyzer only reads
+// them, and working them out takes longer than most frames.
+var noteKernels struct {
+	sync.Mutex
+	of map[int][]noteKernel
+}
+
+// noteKernelsAt is the kernel of every bin for a signal at rate.
+func noteKernelsAt(rate int) []noteKernel {
+	noteKernels.Lock()
+	defer noteKernels.Unlock()
+	if ks, ok := noteKernels.of[rate]; ok {
+		return ks
 	}
-	last := 0
-	for i := range a.kernels {
+	ks := make([]noteKernel, NoteBins)
+	for i := range ks {
 		hz := NoteHz(i)
 		// The stage is the octave's rather than the note's, so that an octave
 		// is read at one rate throughout.
@@ -114,7 +125,6 @@ func NewNoteAnalyzer(rate int) *NoteAnalyzer {
 			stage++
 			r /= 2
 		}
-		last = max(last, stage)
 		if hz >= 0.45*r {
 			continue // over what the signal can hold: read as the floor
 		}
@@ -129,7 +139,26 @@ func NewNoteAnalyzer(rate int) *NoteAnalyzer {
 			s, c := math.Sincos(2 * math.Pi * hz * float64(j) / r)
 			k.cos[j], k.sin[j] = float32(w*c), float32(w*s)
 		}
-		a.kernels[i] = k
+		ks[i] = k
+	}
+	if noteKernels.of == nil {
+		noteKernels.of = map[int][]noteKernel{}
+	}
+	noteKernels.of[rate] = ks
+	return ks
+}
+
+// NewNoteAnalyzer is an analyzer for a signal at rate samples a second.
+func NewNoteAnalyzer(rate int) *NoteAnalyzer {
+	a := &NoteAnalyzer{rate: rate}
+	if rate <= 0 {
+		a.kernels = make([]noteKernel, NoteBins)
+		return a
+	}
+	a.kernels = noteKernelsAt(rate)
+	last := 0
+	for _, k := range a.kernels {
+		last = max(last, k.stage)
 	}
 	a.stages = make([]noteStage, last+1)
 	for i := range a.stages {
