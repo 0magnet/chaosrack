@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances)
+[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Coupled Pair](#coupled-pair)
 
 ## Number Tree
 
@@ -111,3 +111,33 @@ N. Alon, T. F. Bloom, W. T. Gowers, D. Litt, W. Sawin, A. Shankar, J. Tsimerman,
 The small counts: B. Alexeev, D. G. Mixon and H. Parshall, arXiv:2412.11914, Theorem 1.
 
 `#unitdist` · parametric
+
+## Coupled Pair
+
+| Coupled Pair | moving |
+| --- | --- |
+| [![Coupled Pair](../img/model/coupled.jpg)](https://chaosrack.magnetosphere.net/#coupled&lw=2&rot=10,25,0) | [![Coupled Pair, moving](https://chaosrack.magnetosphere.net/docs/img/model/coupled.gif)](https://chaosrack.magnetosphere.net/#coupled&lw=2&rot=10,25,0) |
+
+Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.
+Both have the same equations and start in different places. With COUPLE at 0 each goes its own way: chaos takes the smallest difference and makes it large. Turn COUPLE up and each is drawn toward the other, and past the middle of the knob the two figures become one. It is one chaotic path then, and still as hard to foretell as before.
+
+Two beams draw it, or one beam chopped between two channels as a two-channel scope does, on the colors of the MAP at a third and at four fifths of the way. Where both beams are the light adds up, so on the page a green and an orange line that meet are nearly white. The native rack draws one over the other, so there they become one orange line.
+VIEW at x1 x2 draws x of one across and x of the other up, as a scope in XY would. Apart they fill a square, and in step they are a straight diagonal line. APART under the knobs is the distance between the two over the last turn, in hundredths of the attractor's width.
+
+To hear it, pin MODEL X to the left speaker and MODEL Y to the right on the Mixer. Each ear has the x of one of the two, and as they fall into step the two voices become one in the middle of your head. MODEL Z is half the difference, which falls silent. The sound runs at SPD, much faster than the picture, so it is there first.
+SPEED sets the picture's pace, 2 turns of the flow a second at 1, and each beam keeps a seventh of TRAIL, about eleven turns at first.
+
+Where they fall into step: each is drawn toward the other along x, y and z alike, by K times the gap. A small gap in a chaotic flow grows at a known mean rate, the flow's largest Lyapunov exponent, and K takes away from that rate, so the gap closes when K is larger than the exponent.
+COUPLE is K divided by the exponent, so for every flow the two fall into step at 1. We checked it on the pair as it runs here, one or both listening: at 0.9 a small gap grows, and at 1.1 it closes. For the Lorenz flow the rates were +0.09 and -0.09, where the theory has 0.1 times the exponent, 0.906.
+Just under 1 they run together for a while and burst apart. Just over 1 they need a long time to meet, and part for a moment now and then, since they are not quite alike.
+
+That rule speaks of small gaps only. With one listening they met from every start we tried, though just past 1 it can take some minutes. With both listening, a wide gap can hold itself open.
+Two Lorenz flows then stop dead in about one try of five, each at rest in a wing of its own, and are silent. That belongs to the equations and is not a fault. To free them turn COUPLE to 0, turn NUDGE, wait some 20 seconds and turn COUPLE up again. Rössler, Halvorsen and Arneodo pairs can keep apart as well, but go on moving.
+
+Two copies that were exactly alike could never part again once they had met, in a computer: the same sums give the same rounding. No two real circuits are alike, so here the second always runs a little faster, by DIFFER, which cannot be 0.
+Nothing is hidden in it: with COUPLE back at 0 that small difference grows, and after some 10 to 50 turns they have parted.
+
+Sources: H. Fujisaka and T. Yamada, Stability Theory of Synchronized Motion in Coupled-Oscillator Systems, Progress of Theoretical Physics 69 (1983), pages 32 to 47, for flows that are drawn toward each other.
+L. M. Pecora and T. L. Carroll, Synchronization in Chaotic Systems, Physical Review Letters 64 (1990), pages 821 to 824, where one flow drives a copy of a part of itself. That is another way of joining them than the one here, and has another condition.
+
+`#coupled` · parametric

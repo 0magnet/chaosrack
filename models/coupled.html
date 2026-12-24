@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupled Pair — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/coupled.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Coupled Pair — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/coupled.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/coupled.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Coupled Pair — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/coupled.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Coupled Pair — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/coupled.html",
+"description":"Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/coupled.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Coupled Pair</h1>
+<div class="class">parametric · <code>#coupled</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#coupled&amp;lw=2&amp;rot=10,25,0"><img src="../docs/img/model/coupled.jpg" alt="Coupled Pair drawn by chaosrack" loading="lazy"></a><figcaption>Coupled Pair</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#coupled&amp;lw=2&amp;rot=10,25,0"><img src="../docs/img/model/coupled.gif" alt="Coupled Pair, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.
+Both have the same equations and start in different places. With COUPLE at 0 each goes its own way: chaos takes the smallest difference and makes it large. Turn COUPLE up and each is drawn toward the other, and past the middle of the knob the two figures become one. It is one chaotic path then, and still as hard to foretell as before.</p>
+<p>Two beams draw it, or one beam chopped between two channels as a two-channel scope does, on the colors of the MAP at a third and at four fifths of the way. Where both beams are the light adds up, so on the page a green and an orange line that meet are nearly white. The native rack draws one over the other, so there they become one orange line.
+VIEW at x1 x2 draws x of one across and x of the other up, as a scope in XY would. Apart they fill a square, and in step they are a straight diagonal line. APART under the knobs is the distance between the two over the last turn, in hundredths of the attractor&#39;s width.</p>
+<p>To hear it, pin MODEL X to the left speaker and MODEL Y to the right on the Mixer. Each ear has the x of one of the two, and as they fall into step the two voices become one in the middle of your head. MODEL Z is half the difference, which falls silent. The sound runs at SPD, much faster than the picture, so it is there first.
+SPEED sets the picture&#39;s pace, 2 turns of the flow a second at 1, and each beam keeps a seventh of TRAIL, about eleven turns at first.</p>
+<p>Where they fall into step: each is drawn toward the other along x, y and z alike, by K times the gap. A small gap in a chaotic flow grows at a known mean rate, the flow&#39;s largest Lyapunov exponent, and K takes away from that rate, so the gap closes when K is larger than the exponent.
+COUPLE is K divided by the exponent, so for every flow the two fall into step at 1. We checked it on the pair as it runs here, one or both listening: at 0.9 a small gap grows, and at 1.1 it closes. For the Lorenz flow the rates were &#43;0.09 and -0.09, where the theory has 0.1 times the exponent, 0.906.
+Just under 1 they run together for a while and burst apart. Just over 1 they need a long time to meet, and part for a moment now and then, since they are not quite alike.</p>
+<p>That rule speaks of small gaps only. With one listening they met from every start we tried, though just past 1 it can take some minutes. With both listening, a wide gap can hold itself open.
+Two Lorenz flows then stop dead in about one try of five, each at rest in a wing of its own, and are silent. That belongs to the equations and is not a fault. To free them turn COUPLE to 0, turn NUDGE, wait some 20 seconds and turn COUPLE up again. Rössler, Halvorsen and Arneodo pairs can keep apart as well, but go on moving.</p>
+<p>Two copies that were exactly alike could never part again once they had met, in a computer: the same sums give the same rounding. No two real circuits are alike, so here the second always runs a little faster, by DIFFER, which cannot be 0.
+Nothing is hidden in it: with COUPLE back at 0 that small difference grows, and after some 10 to 50 turns they have parted.</p>
+<p>Sources: H. Fujisaka and T. Yamada, Stability Theory of Synchronized Motion in Coupled-Oscillator Systems, Progress of Theoretical Physics 69 (1983), pages 32 to 47, for flows that are drawn toward each other.
+L. M. Pecora and T. L. Carroll, Synchronization in Chaotic Systems, Physical Review Letters 64 (1990), pages 821 to 824, where one flow drives a copy of a part of itself. That is another way of joining them than the one here, and has another condition.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#coupled">Open Coupled Pair in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="unitdist.html">Unit Distances</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="ruttetra.html">Rutt-Etra</a> →</span>
+</div>
+</div>
+</body>
+</html>

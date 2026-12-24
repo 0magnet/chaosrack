@@ -254,6 +254,15 @@ var rackPortraits = map[string]rackPortrait{
 		link: played("lw=2&p.size=6"+keysHeard, wayChords), warm: chordLead, seconds: 8, still: 1.2, loopPx: 240,
 		whole: true, caption: chordNames(wayChords),
 	},
+	"coupled": {
+		link: "lw=2&rot=10,25,0", warm: 1, seconds: 12, still: 2, loopPx: 360,
+		move: func(s float64) [][2]string {
+			if s < 0.3 {
+				return knobs("coupled-couple", 0)
+			}
+			return knobs("coupled-couple", 1.8)
+		},
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {
