@@ -235,6 +235,9 @@ Program — which terminal program runs on the quad, and behind or on the model 
 <!-- key: termanim-pick -->
 Program — which terminal program runs on the quad, behind the model, or on it
 
+<!-- key: rst-termanim-pick -->
+Reset the program (matrix)
+
 ### SWEEP
 
 <!-- key: bif-sweep-cell -->
@@ -247,6 +250,9 @@ The system is the most recent flow mode.
 <!-- key: bif-sweep -->
 Swept parameter — which of the model's numbers runs along the diagram from left to right.
 It is the x axis of the diagram.
+
+<!-- key: rst-bif-sweep -->
+Reset the swept parameter to the flow's first constant
 
 ### DRIVE
 

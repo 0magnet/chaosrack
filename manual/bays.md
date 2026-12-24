@@ -107,6 +107,9 @@ The first distance is the unit, and every distance after it reads as a ratio to 
 - <!-- key: measure-mode=1 --> dist — two points, and the distance between them
 - <!-- key: measure-mode=2 --> angle — three points, and the angle at the second
 
+<!-- key: rst-measure-mode -->
+Reset measure (off)
+
 ### Measure buttons
 
 - <!-- key: trio.measure-mode=0 --> U: unit — the last distance measured is the unit from now on (lit while there is one)

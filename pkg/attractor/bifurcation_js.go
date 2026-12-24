@@ -231,7 +231,9 @@ func (b *bifurcation) wireBifCells() {
 	if sel := dom.Doc.Call("getElementById", "bif-sweep"); sel.Truthy() {
 		// A control of the rack, so a rack without the page can choose what is
 		// swept: its options are the last flow's parameters, by index.
-		registerControl(ControlDesc{ID: "bif-sweep", Label: "sweep", IsSelect: true, SelectDef: "1"}, moduleOfControl("bif-sweep"))
+		adoptDescControl(ControlDesc{ID: "bif-sweep", Label: "sweep", IsSelect: true, SelectDef: "1", ResetID: "rst-bif-sweep",
+			// A flow with no second constant keeps the one it is on.
+			ResetExtra: b.syncSweepCell})
 		dom.On(sel, "change", func(js.Value, []js.Value) any {
 			if b.sweepFilling {
 				return nil

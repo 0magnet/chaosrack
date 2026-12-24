@@ -101,7 +101,7 @@ func wireLatticeSrc() {
 	}
 	def := latticeSolidPrefix + lattice.ShapeNames()[int(latticeSphere)]
 	sel.Set("value", def)
-	adoptDescControl(ControlDesc{ID: "lattice-src", Label: "src", IsSelect: true, SelectDef: def, SelectApply: chooseLatticeSrc})
+	adoptDescControl(ControlDesc{ID: "lattice-src", Label: "src", IsSelect: true, SelectDef: def, ResetID: "rst-lattice-src", SelectApply: chooseLatticeSrc})
 }
 
 // latticeLastSrc is what SRC was last on, which the MODEL knob returns to.

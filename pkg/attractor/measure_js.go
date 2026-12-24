@@ -372,7 +372,7 @@ func measureCell() js.Value {
 	if sel, h := dom.Doc.Call("getElementById", "measure-mode"), dom.Doc.Call("getElementById", "measure-mode-stack"); sel.Truthy() && h.Truthy() {
 		selectorReadout(h, sel, measureModeRing)
 	}
-	registerControl(ControlDesc{ID: "measure-mode", Label: "measure", IsSelect: true, SelectDef: "0"}, moduleOfControl("measure-mode"))
+	adoptDescControl(ControlDesc{ID: "measure-mode", Label: "measure", IsSelect: true, SelectDef: "0", ResetID: "rst-measure-mode"})
 	// Turning it off ends a half-picked measurement; the finished ones stay
 	// until C or a change of model.
 	dom.On(dom.Doc.Call("getElementById", "measure-mode"), "change", func(js.Value, []js.Value) any {

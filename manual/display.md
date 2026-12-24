@@ -670,6 +670,9 @@ A click on a cell focuses it. A shift click narrows from and to to the values of
 - <!-- key: view-n=8 --> 12 — four by three
 - <!-- key: view-n=4 --> 16 — four by four
 
+<!-- key: rst-view-n -->
+Reset the grid (1)
+
 ### Grid buttons
 
 - <!-- key: trio.view-n=0 --> T: tile — the cells side by side, each in its own part of the screen (lit while tiled)
@@ -711,6 +714,9 @@ Last come the color settings that are numbers: period and shift, as on the Palet
 
 - <!-- key: sweep-p=0 --> none — every cell the same
 
+<!-- key: rst-sweep-p -->
+Reset sweep (none)
+
 ### Page
 
 <!-- key: grid-pager -->
@@ -737,6 +743,9 @@ Set only this one and it behaves exactly like the sweep beside it.
 The two cannot name the same parameter: rows and columns varying the same thing is not a comparison.
 
 - <!-- key: sweep2-p=0 --> none — the grid varies in one direction only
+
+<!-- key: rst-sweep2-p -->
+Reset sweep down (none)
 
 ### Sweep from
 
@@ -816,6 +825,9 @@ Its positions follow the grid, so a sixteen-cell sheet has sixteen of them.
 Moving it rebuilds the parameter rows against that cell's own instance, which is what makes a knob write to the view you are looking at rather than to the one behind it.
 
 - <!-- key: focus-n=0 --> A — the first cell
+
+<!-- key: rst-focus-n -->
+Reset focus (A)
 
 ### Link
 
@@ -1036,6 +1048,9 @@ Turning the MODEL knob away from the Lattice takes the model out of it; turning 
 
 <!-- key: lattice-src -->
 SRC — the lattice's own solid, or the model it draws
+
+<!-- key: rst-lattice-src -->
+Reset src (sphere)
 
 ### ROWS
 

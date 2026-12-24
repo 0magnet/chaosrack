@@ -211,7 +211,7 @@ func (t *termAnim) fillTermAnimPicker() {
 		sel.Call("appendChild", opt)
 	}
 	// A control of the rack, so a rack without the page can pick the demo.
-	adoptDescControl(ControlDesc{ID: "termanim-pick", Label: "prog", IsSelect: true, SelectDef: animDefault, SelectApply: t.setTermAnim,
+	adoptDescControl(ControlDesc{ID: "termanim-pick", Label: "prog", IsSelect: true, SelectDef: animDefault, ResetID: "rst-termanim-pick", SelectApply: t.setTermAnim,
 		// In the link, because the program is not only this model's: the
 		// backdrop and the skin show the same one.
 		PermaKey: "tn"})
