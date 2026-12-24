@@ -107,16 +107,16 @@ func TestChordHandKeepsWhatAnotherKeyHolds(t *testing.T) {
 
 // TestMarksAreOffByDefault has the helper add nothing until it is on.
 func TestMarksAreOffByDefault(t *testing.T) {
-	points := func(h Helper) int {
+	points := func(h KeyChord) int {
 		to := NewTorus()
-		to.Helper = h
+		to.Keyed = h
 		to.Press([]int{60, 64, 67}, nil)
 		to.Advance(1.0 / 60)
 		var p beampath.Path
 		to.Beam(&p)
 		return len(p.Lights)
 	}
-	off, on := points(Helper{}), points(Helper{Notes: 3})
+	off, on := points(KeyChord{}), points(KeyChord{Notes: 3})
 	if off == on {
 		t.Error("no marks while the helper is on")
 	}

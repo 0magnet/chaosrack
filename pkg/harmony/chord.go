@@ -171,15 +171,15 @@ func (h *ChordHand) Is(n int, notes []int) bool { return slices.Equal(h.held[n],
 // Clear lets every key go.
 func (h *ChordHand) Clear() { clear(h.held) }
 
-// Helper is the torus's chord helper as its knobs set it.
-type Helper struct {
+// KeyChord is the torus's chord helper as its knobs set it.
+type KeyChord struct {
 	Notes int // to a chord, 0 for the one key alone
 	Scale Scale
 	Walk  bool // the pointer plays the triangles
 }
 
 // On reports whether the torus marks the chords to go to.
-func (h Helper) On() bool { return h.Notes > 0 || h.Walk }
+func (h KeyChord) On() bool { return h.Notes > 0 || h.Walk }
 
 // follow notes the chord that has settled, for the marks.
 func (t *Torus) follow() {
@@ -233,12 +233,12 @@ func shrunk(corners [3][2]float64, size float64) [3][2]float64 {
 // before there is one.
 func (t *Torus) marks() []Triad {
 	switch {
-	case !t.Helper.On():
+	case !t.Keyed.On():
 		return nil
 	case !t.lastKnown:
-		return []Triad{t.Helper.Scale.triad(0)}
+		return []Triad{t.Keyed.Scale.triad(0)}
 	}
-	return t.Helper.Scale.Next(t.last)
+	return t.Keyed.Scale.Next(t.last)
 }
 
 // markSize is how large a mark is beside the triangle it stands in.

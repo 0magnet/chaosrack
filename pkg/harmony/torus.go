@@ -23,7 +23,7 @@ type Torus struct {
 	Names    bool          // the notes' names are on them
 	Beamed   bool          // drawn by Beam, whose notes are dots
 	View     beampath.View // the side it is seen from, for its names (beam.go)
-	Helper   Helper        // the chord helper (chord.go)
+	Keyed    KeyChord      // the chord helper (chord.go)
 
 	turn   [2]float64 // how far it has turned, in steps round the ring and tube
 	names  beampath.Labels

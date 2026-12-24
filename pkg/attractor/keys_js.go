@@ -341,7 +341,7 @@ func (k *keyboard) glide(x, y float64, note *int) {
 	*note = last
 	passing := path[:len(path)-1]
 	ctx := k.ensureGraph()
-	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() || chordHelper().Notes > 0 {
+	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() || keyChord().Notes > 0 {
 		k.noteOn(last)
 		return
 	}

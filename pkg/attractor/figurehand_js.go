@@ -9,12 +9,12 @@ import (
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
-// chordHelper is what the Harmony Torus on show makes of a key.
-func chordHelper() harmony.Helper {
+// keyChord is what the Harmony Torus on show makes of a key.
+func keyChord() harmony.KeyChord {
 	if f, ok := surfaceShown().(ChordFigure); ok {
-		return f.ChordHelper()
+		return f.KeyChord()
 	}
-	return harmony.Helper{}
+	return harmony.KeyChord{}
 }
 
 // surfaceShown is the figure on show, if it is one of surfaceModes and drawn.
@@ -30,7 +30,7 @@ func (k *keyboard) noteOn(midi int) { k.noteOnAt(midi, 0, 1) }
 // noteOnAt holds key midi down from audio time t0 at level, until noteOff: a
 // note, or the chord the Harmony Torus's helper makes of it.
 func (k *keyboard) noteOnAt(midi int, t0, level float64) {
-	h := chordHelper()
+	h := keyChord()
 	if h.Notes == 0 {
 		k.soundOn(midi, t0, level)
 	} else if !k.hand.Holds(midi) {

@@ -468,9 +468,9 @@ type keyBank struct {
 	clock int
 	arp   keyArp
 	// beat is the Matrix's clock as the buffer being made begins.
-	beat   keysynth.Clock
-	helper harmony.Helper // what a key plays, and the chords held (figurehand.go)
-	hand   harmony.ChordHand
+	beat  keysynth.Clock
+	keyed harmony.KeyChord // what a key plays, and the chords held (figurehand.go)
+	hand  harmony.ChordHand
 	// room is the echo and the reverb after the notes.
 	room *keysynth.RoomSound
 	// lfoPh is where the LFO is in its wave, and lfoXs its values through the

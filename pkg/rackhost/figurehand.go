@@ -9,12 +9,12 @@ import (
 // down holds key midi, wait samples from now: a note, or the chord the
 // Harmony Torus's helper makes of it.
 func (k *keyBank) down(midi, wait int) {
-	if k.helper.Notes == 0 {
+	if k.keyed.Notes == 0 {
 		k.press(midi, wait)
 		return
 	}
 	if !k.hand.Holds(midi) {
-		k.chordDown(midi, wait, k.helper.Scale.Chord(midi, k.helper.Notes))
+		k.chordDown(midi, wait, k.keyed.Scale.Chord(midi, k.keyed.Notes))
 	}
 }
 
@@ -38,13 +38,13 @@ func (k *keyBank) up(midi int) {
 // chordsFollow has the Keys play what the figure on show makes of a key.
 // Called with r.mu held.
 func (r *Rack) chordsFollow() {
-	var h harmony.Helper
+	var h harmony.KeyChord
 	if f, ok := r.playedFigure().(attractor.ChordFigure); ok {
-		h = f.ChordHelper()
+		h = f.KeyChord()
 	}
 	s := r.sound
 	s.mu.Lock()
-	s.keys.helper = h
+	s.keys.keyed = h
 	s.mu.Unlock()
 }
 

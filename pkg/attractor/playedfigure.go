@@ -19,15 +19,15 @@ type ChordFigure interface {
 	PlayedFigure
 	// ChordTouched is the chord under the hand, none when it is off.
 	ChordTouched() []int
-	// ChordHelper is what a key of the Keys plays while the figure is on show.
-	ChordHelper() harmony.Helper
+	// KeyChord is what a key of the Keys plays while the figure is on show.
+	KeyChord() harmony.KeyChord
 }
 
 // ChordTouchKey stands for the hand on the figure among the keys held down.
 const ChordTouchKey = -1
 
-// ChordHelper is the torus's.
-func (t harmonyTorus) ChordHelper() harmony.Helper { return t.Helper }
+// KeyChord is the torus's.
+func (t harmonyTorus) KeyChord() harmony.KeyChord { return t.Keyed }
 
 // ChordTouched is the chord of the triangle under the hand.
 func (t harmonyTorus) ChordTouched() []int { return t.hand.notes }
@@ -36,7 +36,7 @@ func (t harmonyTorus) ChordTouched() []int { return t.hand.notes }
 // drawn over the torus. Past the edge the last one is held.
 func (t harmonyTorus) Touch(see Seen, x, y float64, kind string) bool {
 	h := t.hand
-	if kind == "up" || !t.Helper.Walk {
+	if kind == "up" || !t.Keyed.Walk {
 		was := h.on
 		*h = torusHand{}
 		return was
@@ -49,7 +49,7 @@ func (t harmonyTorus) Touch(see Seen, x, y float64, kind string) bool {
 		return h.on
 	}
 	h.on, h.at = true, at
-	h.notes = at.Voiced(t.Helper.Scale, max(t.Helper.Notes, 3))
+	h.notes = at.Voiced(t.Keyed.Scale, max(t.Keyed.Notes, 3))
 	return true
 }
 

@@ -48,13 +48,13 @@ func (t harmonyTorus) Set(id string, v float32) bool {
 	case "harmony-names":
 		t.Names = v > 0.5
 	case "harmony-chord":
-		t.Helper.Notes = [3]int{0, 3, 4}[min(max(int(v+0.5), 0), 2)]
+		t.Keyed.Notes = [3]int{0, 3, 4}[min(max(int(v+0.5), 0), 2)]
 	case "harmony-key":
-		t.Helper.Scale.Tonic = min(max(int(v+0.5), 0), harmony.Classes-1)
+		t.Keyed.Scale.Tonic = min(max(int(v+0.5), 0), harmony.Classes-1)
 	case "harmony-scale":
-		t.Helper.Scale.Minor = v > 0.5
+		t.Keyed.Scale.Minor = v > 0.5
 	case "harmony-play":
-		t.Helper.Walk = v > 0.5
+		t.Keyed.Walk = v > 0.5
 	default:
 		return false
 	}
