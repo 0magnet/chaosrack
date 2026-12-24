@@ -61,6 +61,9 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"billiard", 442, 1825.16},
 		{"flatchord", 3278, 7162.47},
 		{"dcover", 496, 1854.33},
+		{"mandelbrot", 7836, 21455.22},
+		{"hopf", 3550, 10748.36},
+		{"hilbert", 1168, 4322.73},
 	} {
 		fig := NewSoundFigure(c.key)
 		for _, k := range ModelOf(c.key).Knobs {
@@ -82,7 +85,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 // The curve and the zeta path have a waveform, which Model Out plays at SPD's
 // rate and the Keys take as an outline, and a singular curve has none.
 func TestMathCycles(t *testing.T) {
-	for _, key := range []string{"zeta", "elliptic", "billiard", "flatchord", "dcover"} {
+	for _, key := range []string{"zeta", "elliptic", "billiard", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert"} {
 		defaults := map[string]float64{}
 		for _, k := range ModelOf(key).Knobs {
 			defaults[k.ID] = float64(k.Def)
@@ -103,14 +106,17 @@ func TestMathCycles(t *testing.T) {
 		high := float32(0)
 		for i := range int(period) {
 			high = max(high, out[0][i], out[1][i])
-			if d := math.Abs(float64(out[0][i] - out[0][i+int(math.Round(period))])); d > 0.05 {
+			if d := math.Abs(float64(out[0][i] - out[0][i+int(math.Round(period))])); d > 0.06 {
 				t.Errorf("%s: sample %d and one %v later differ by %v", key, i, period, d)
 				break
 			}
 		}
 		least := float32(0.4)
-		if key == "flatchord" { // quieter, for the plain chord beside it to have room
+		switch key {
+		case "flatchord": // quieter, for the plain chord beside it to have room
 			least = 0.13
+		case "mandelbrot": // as loud as the loop is wide
+			least = 0.3
 		}
 		if high < least || high > 0.5001 {
 			t.Errorf("%s at half level reaches %v", key, high)

@@ -915,6 +915,91 @@ apart — how far from the middle of a line its two loops run; at 0 both are on 
 <!-- key: p.dcover-dim -->
 dim — all loops on one plane, or each on a floor of its own.
 
+### Mandelbrot Loop c across
+
+<!-- key: p.mandelbrot-x -->
+x — the number C, across. It acts while BULB is 0.
+
+### Mandelbrot Loop c up
+
+<!-- key: p.mandelbrot-y -->
+y — the number C, up. It acts while BULB is 0.
+
+### Mandelbrot Loop bulb
+
+<!-- key: p.mandelbrot-bulb -->
+bulb — puts C in the bulb whose point goes round this many places, 1 being the heart. At 0, X and Y place it.
+
+### Mandelbrot Loop edge
+
+<!-- key: p.mandelbrot-edge -->
+edge — how far C is from the middle of its bulb, 0, to the edge, 1. It does nothing while BULB is 0.
+
+### Mandelbrot Loop round
+
+<!-- key: p.mandelbrot-round -->
+round — which way from the middle of its bulb C is, in degrees; 0 is where the bulb is joined on. It does nothing while BULB is 0 or EDGE is 0.
+
+### Mandelbrot Loop steps
+
+<!-- key: p.mandelbrot-steps -->
+steps — how many steps are drawn from the start, before the loop they lead to.
+
+### Mandelbrot Loop dimensions
+
+<!-- key: p.mandelbrot-dim -->
+dim — the steps in the plane, or drawn upward one after another.
+
+### Hopf Rings count
+
+<!-- key: p.hopf-rings -->
+rings — how many rings each torus has.
+
+### Hopf Rings torus
+
+<!-- key: p.hopf-torus -->
+torus — how fat the torus is that the rings lie on: thin below 0, and fat with a narrow hole above.
+
+### Hopf Rings tori
+
+<!-- key: p.hopf-tori -->
+tori — how many tori there are, one inside another.
+
+### Hopf Rings turn
+
+<!-- key: p.hopf-turn -->
+4-D — a turn in the fourth dimension, in degrees. The rings change their size and place, and stay circles and linked.
+
+### Hopf Rings ring
+
+<!-- key: p.hopf-ring -->
+ring — the ring that is brighter and that Model Out goes round; 0 is all of them in turn. Above the last ring it stays on the last.
+
+### Hilbert Curve order
+
+<!-- key: p.hilbert-order -->
+order — how often the square is cut in four, or the cube in eight, with the line through all the parts. A cube goes no further than 4.
+
+### Hilbert Curve bend
+
+<!-- key: p.hilbert-bend -->
+bend — folds the line up, from straight at 0 to the curve at 1.
+
+### Hilbert Curve dimensions
+
+<!-- key: p.hilbert-dim -->
+dim — the line that fills a square, or the one that fills a cube.
+
+### Hilbert Curve show
+
+<!-- key: p.hilbert-show -->
+show — what a sound lights: all its pitches, overtones too, or only its notes.
+
+### Hilbert Curve names
+
+<!-- key: p.hilbert-names -->
+name — writes the names of the eight Cs beside the line.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -1695,7 +1780,8 @@ its sound is a beam going round it, as on an XY display: the period is the time
 round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
-The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords and the Double Cover have a waveform of their own, which plays
+The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
+the Hopf Rings and the Hilbert Curve have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -2168,6 +2254,27 @@ The same of the chord next to it. Blank with BESIDE off.
 
 <!-- key: ro.loops -->
 How many loops there are.
+
+### Mandelbrot Loop readouts
+
+<!-- key: ro.loop -->
+How many places the point goes round between in the end. Blank if it runs away or does not settle.
+
+<!-- key: ro.out -->
+The step on which the point is farther than 2 from the middle and runs away. Blank if it stays.
+
+### Hopf Rings readouts
+
+<!-- key: ro.links -->
+How many pairs of rings there are. Every pair is linked once.
+
+### Hilbert Curve readouts
+
+<!-- key: ro.cells -->
+How many cells the line goes through.
+
+<!-- key: ro.long -->
+How long the line is, the side of the square or the cube being 1.
 
 ### Lyapunov readout
 

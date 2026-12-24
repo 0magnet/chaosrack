@@ -241,7 +241,7 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
   the chord on a torus of notes, songsphere the chords so far round a sphere;
   both hear the signal from its start. They are surfaces, so no .svg.
 - padic, bands, unitdist, chair, zeta, elliptic, foldless, billiard,
-  flatchord and dcover are drawn with no signal at
+  flatchord, dcover, mandelbrot, hopf and hilbert are drawn with no signal at
   all, and with one its notes light them.
 - ruttetra draws the sound rather than the camera with --set rutt-src=1.
 - spectrogram, rta, xfer and recurrence are drawn as .png plots of the whole

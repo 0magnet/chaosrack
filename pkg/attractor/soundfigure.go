@@ -23,7 +23,7 @@ type PacedFigure interface {
 }
 
 // SoundFigures are the models that are a SoundFigure, in the selector's order.
-var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere", "padic", "bands", "unitdist", "chair", "zeta", "elliptic", "foldless", "billiard", "flatchord", "dcover", "coupled"}
+var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere", "padic", "bands", "unitdist", "chair", "zeta", "elliptic", "foldless", "billiard", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert", "coupled"}
 
 // NewSoundFigure is model key at its defaults, or as a renderer's --set has
 // it (SetFigureKnob), or nil if it is not one of SoundFigures.
@@ -60,6 +60,12 @@ func NewSoundFigure(key string) SoundFigure {
 		f = newFlatChord()
 	case "dcover":
 		f = newCoverLoops()
+	case "mandelbrot":
+		f = newMandelbrotOrbit()
+	case "hopf":
+		f = newHopfRings()
+	case "hilbert":
+		f = newHilbertCurve()
 	default:
 		return nil
 	}

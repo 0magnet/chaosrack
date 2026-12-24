@@ -98,6 +98,12 @@ func FigureReadouts(key string) []string {
 		return []string{"peak", "side"}
 	case "dcover":
 		return []string{"loops"}
+	case "mandelbrot":
+		return []string{"loop", "out"}
+	case "hopf":
+		return []string{"links"}
+	case "hilbert":
+		return []string{"cells", "long"}
 	}
 	return nil
 }
@@ -130,6 +136,13 @@ func FigureReadoutTexts(f SoundFigure) []string {
 		return flatChordReadouts(f)
 	case coverLoops:
 		return []string{strconv.Itoa(f.LoopCount())}
+	case mandelbrotOrbit:
+		return mandelbrotReadouts(f)
+	case hopfRings:
+		return []string{strconv.Itoa(f.LinkCount())}
+	case hilbertCurve:
+		cells, long := f.Counts()
+		return []string{strconv.Itoa(cells), strconv.FormatFloat(long, 'f', 1, 64)}
 	case billiardBall:
 		if n := f.Home(); n > 0 {
 			return []string{strconv.Itoa(n)}

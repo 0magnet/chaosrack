@@ -1023,6 +1023,74 @@ What is only our picture: which loops. Most networks have many such sets, and ou
 Sources: S. Oum, arXiv:2607.16356, and J. Geelen, arXiv:2607.15399, for the proof in plain steps. The Matroid Union, https://matroidunion.org/?p=6255.
 https://github.com/openai/cdc-lean.
 
+### Mandelbrot Loop
+
+<!-- key: model.mandelbrot -->
+Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes.
+It starts at 0. All these are complex numbers, so each is a place on the plane, and C is one too: the pink dot. X and Y move it. The thin outline is the edge of the set, which is every C whose point never runs away.
+
+In the heart the point settles on one place. In each round bulb on the edge it ends up going round between a fixed number of places: 2 in the big one at the left, 3 in the ones at the top and the bottom, 5 and 7 in smaller ones. LOOP under the knobs counts them.
+BULB takes you there: at 3 it puts C in a bulb of three places, whatever X and Y say, up to 12, and at 0 X and Y are in charge. EDGE goes from the bulb's middle to its edge, where the point takes ever longer to settle, and ROUND goes about the middle.
+STEPS is how much of the way in is drawn. Off the set the point runs away, on the step OUT shows, and the line leaves the picture and goes dark. DIM at 3-D draws the steps upward, over the set.
+Notes light the outline: C is the first twelfth of the way round from the notch at the right, and each semitone the next, so an octave is once round. The twelfths are equal as seen from far away, and so not equal in length.
+
+The sound: Model Out plays the loop, across on X and up on Y, resting on each place. The point takes 660 steps a second at the default SPD, so a loop of 2 is 330 Hz, one of 3 is 220 and one of 5 is 132: the more places, the lower.
+One place makes no sound, and a loop grows louder as it opens. Where the point never settles you hear 96 of its steps over and over, a rough buzz. Off the set you hear it leave, softer the sooner it goes. The loudness always takes a tenth of a second to change.
+The Keys play the loop with SHP on outline.
+
+What is proved: that a point once farther out than 2 never comes back, that the set is all in one piece (A. Douady and J. Hubbard, 1982), and that C anywhere in a bulb leads to the same number of places.
+What we checked by computer: the outline, each place of it within about a hundredth of the set and mostly much nearer, and the number of places all over the bulbs that BULB knows. A loop of more than 64 places counts as none here.
+What is not proved: whether the set is locally connected, which would mean that it has no hidden tangles and that its map is known in full. It is called the MLC conjecture.
+News: D. Dudko and M. Lyubich proved it at one more family of places, among them the best known one, where the bulbs double without end toward the left. It is a paper of 2023 that came out in a journal in 2026. The whole question is still open, as far as we found in December 2026.
+What is only our picture: the notes, the rests in the sound, and its loudness.
+
+Sources: Publications Mathématiques de l'IHÉS, https://doi.org/10.5802/pmihes.2 and arXiv:2309.02107. D. Dudko, a survey for the congress of 2026, arXiv:2512.24171.
+A. Douady and J. Hubbard, Comptes Rendus 294 (1982), pages 123 to 126.
+
+### Hopf Rings
+
+<!-- key: model.hopf -->
+Hopf Rings — circles that fill all of space so that any two of them are linked, like two links of a chain. H. Hopf found them in 1931.
+They belong to a sphere in four dimensions, which can be sliced into circles with none left over. Seen from its pole in our three, each is still a circle. The one through the pole is a straight line.
+
+RINGS is how many are drawn, all on one torus, a ring-shaped tube. TORUS makes the tube thin or fat, and TORI puts up to three of them inside one another. The rings on one go through all the rings of the others too.
+4-D turns the sphere in four dimensions. That is no turn you could make with an object: the torus swells on one side, opens, and turns inside out, and still all rings are circles and linked. A ring that goes very far away is cut off where it gets dark.
+LINKS under the knobs is how many pairs there are, and so how many links.
+Notes light rings: C is ring 1, and an octave is once round the torus. So a note and its octave are the same ring, a fifth is a little more than half way round, and a chord of three notes is three rings, each through the two others. With more TORI, the next octave is on the next torus.
+
+The sound: Model Out goes round the ring that RING picks, the brighter one, as X, Y and Z, 110 Hz at the default SPD. It goes at the even pace it has in four dimensions, so in the picture it hurries where the ring is large, and that is what gives it overtones. TORUS and 4-D change the tone.
+RING at 0 goes round all of them in turn, sliding along the torus from each to the next, which sounds as the same tone, slowly wavering. The Keys play it with SHP on outline, best with one ring.
+
+What is proved: all of it but the notes. That the circles fill the sphere, that they stay circles in our space and that any two are linked once is textbook mathematics.
+What we checked by computer: that the rings drawn are circles to a millionth and go through each other exactly once, before and after a turn in four dimensions.
+What is only our picture: the notes, the colors, which go with the place round the torus, and the sound, in which far places are pulled in so that a ring through the pole makes no spike.
+News of 2026: a conjecture of J. Eells says that these circles are the only way, but for a change of the map they are read from, to send this sphere to the ordinary one with the least strain, in the sense of a stretched skin. Four authors proved it under extra conditions. In general it is open.
+
+Sources: H. Hopf, Mathematische Annalen 104 (1931), pages 637 to 665. D. Lyons, An elementary introduction to the Hopf fibration, Mathematics Magazine 76 (2003), pages 87 to 98.
+A. Georgakopoulos, M. Magliaro, L. Mari and A. Savas-Halilaj, arXiv:2511.16522, a preprint.
+
+### Hilbert Curve
+
+<!-- key: model.hilbert -->
+Hilbert Curve — one line that fills a square, with the pitches laid along it. D. Hilbert drew it in 1891.
+Cut the square in four and go through the four parts in a U. Do the same in each part, and again in the parts of those. ORDER is how often. The line never crosses itself, and with every order it comes nearer to every place in the square.
+
+Along the line are the pitches, from C1 at the bottom left to B8 at the bottom right, and a sound lights the line where its pitches are. The dots are the eight Cs, and NAME writes them.
+Each quarter of the square is two octaves. The point of it: pitches that are near each other are always near on the square, so a note is one small lit patch and a slide wanders. The other way round it does not hold. Two places side by side may be octaves apart, as at the bottom in the middle.
+SHOW at sound lights all that sounds, and brighter where it is stronger: a note with its overtones is a row of patches. At notes it lights the notes alone.
+BEND unfolds the line. At 0 it is straight, a plain scale of pitches, and on the way to 1 you see it fold up.
+DIM at 3-D fills a cube, one octave to each of its eight corners. A cube has at most ORDER 4. CELLS is how many places the line goes through, and LONG how long it is, the side being 1.
+
+The sound: Model Out goes along the line and back, as X, Y and in a cube Z, 110 Hz at the default SPD. Straight, that is a plain triangle wave. Each order adds a finer wiggle, two octaves higher in the square and half as strong, until it is too high to hear. The Keys play it with SHP on outline.
+
+What is proved: that the line, folded on for ever, goes through every place of the square and is unbroken, though it then goes through some places more than once. Also how near is near: two places on it are never farther apart than the root of 6 times the part of the line between them (K. Bauman, 2006).
+What we checked by computer: at every ORDER here the line goes through each cell once, always to a neighbor, and at order 5 no two cells break Bauman's bound.
+What is only our picture: the pitches, how loud a light is, and BEND. The curve for the cube is one of very many possible ones.
+We found no news of 2026 about it.
+
+Sources: D. Hilbert, Mathematische Annalen 38 (1891), pages 459 and 460. K. Bauman, The dilation factor of the Peano-Hilbert curve, Mathematical Notes 80 (2006), pages 609 to 620, https://doi.org/10.1007/s11006-006-0182-8.
+J. Skilling, Programming the Hilbert curve, AIP Conference Proceedings 707 (2004), pages 381 to 387.
+
 ### Sound Tube
 
 <!-- key: model.soundtube -->

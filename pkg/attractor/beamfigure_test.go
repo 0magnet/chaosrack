@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "chair", "zeta", "elliptic", "foldless", "billiard", "flatchord", "dcover", "soundtube"}
+var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "chair", "zeta", "elliptic", "foldless", "billiard", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert", "soundtube"}
 
 // At rest a figure stands still, in the beam look and in the solid one.
 func TestBeamFiguresStandStill(t *testing.T) {

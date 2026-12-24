@@ -247,7 +247,8 @@ func (u unitDistances) FigureNext(dt float64) Figure {
 func SilentFigure(key string) bool {
 	switch key {
 	case modelNumberTree.Key, modelRubberBands.Key, modelUnitDistances.Key, modelChairTiling.Key, modelZetaPath.Key, modelEllipticCurve.Key,
-		modelFoldlessMap.Key, modelBilliards.Key, modelFlatChord.Key, modelDoubleCover.Key, modelCoupledPair.Key:
+		modelFoldlessMap.Key, modelBilliards.Key, modelFlatChord.Key, modelDoubleCover.Key,
+		modelMandelbrotLoop.Key, modelHopfRings.Key, modelHilbertCurve.Key, modelCoupledPair.Key:
 		return true
 	}
 	return false
