@@ -12,7 +12,6 @@ package rackcatalog
 
 import (
 	"bytes"
-	"compress/gzip"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -20,13 +19,15 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/andybalholm/brotli"
+
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
-//go:embed catalog.json.gz
+//go:embed catalog.json.br
 var data []byte
 
 // Catalog is one capture of the rack.
@@ -101,13 +102,8 @@ func Load() (*Catalog, error) {
 
 // Decode reads a catalog written by Encode.
 func Decode(r io.Reader) (*Catalog, error) {
-	z, err := gzip.NewReader(r)
-	if err != nil {
-		return nil, err
-	}
-	defer z.Close() //nolint:errcheck // a reader; the decode error is the one that matters
 	var c Catalog
-	if err := json.NewDecoder(z).Decode(&c); err != nil {
+	if err := json.NewDecoder(brotli.NewReader(r)).Decode(&c); err != nil {
 		return nil, err
 	}
 	if c.Picture == nil || len(c.Controls) == 0 || len(c.Modules) == 0 {
@@ -116,12 +112,10 @@ func Decode(r io.Reader) (*Catalog, error) {
 	return &c, nil
 }
 
-// Encode writes the catalog compressed.
+// Encode writes the catalog compressed. The banks repeat one another megabytes
+// apart, which brotli's window spans and gzip's 32 kB do not: a tenth the size.
 func (c *Catalog) Encode(w io.Writer) error {
-	z, err := gzip.NewWriterLevel(w, gzip.BestCompression)
-	if err != nil {
-		return err
-	}
+	z := brotli.NewWriterOptions(w, brotli.WriterOptions{Quality: 9, LGWin: 24})
 	if err := json.NewEncoder(z).Encode(c); err != nil {
 		return err
 	}

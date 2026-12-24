@@ -21,6 +21,7 @@ require (
 	github.com/0magnet/winbox-go v0.0.1-0.20261223123002-b48d9e8e1d80
 	github.com/0magnet/winbox-go/gio v0.0.0-20261223123002-b48d9e8e1d80
 	github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
+	github.com/andybalholm/brotli v1.3.0
 	github.com/creack/pty v1.1.24
 	github.com/dop251/goja v0.0.0-20261220122146-9812e7653544
 	github.com/gdamore/tcell/v2 v2.13.10
@@ -56,7 +57,6 @@ require (
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
-	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/benhoyt/goawk v1.34.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
