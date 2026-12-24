@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math"
+
 	"github.com/0magnet/chaosrack/pkg/scenekit/synth"
 )
 
@@ -50,6 +52,7 @@ var song = &synth.Song{
 		{Name: "bass", Patch: bassPatch(), Voices: 2, Notes: basses()},
 		{Name: "solo", Patch: soloPatch(), Voices: 2, Notes: solos()},
 		{Name: "pad", Patch: padPatch(), Voices: 10, Notes: pads()},
+		{Name: "glass", Patch: glassPatch(), Voices: 6, Notes: glasses()},
 		{Name: "pluck", Patch: pluckPatch(), Voices: 10, Notes: plucks()},
 		{Name: "tune", Patch: tunePatch(), Voices: 4, Notes: tunes()},
 		{Name: "rumble", Patch: rumblePatch(), Voices: 2, Notes: rumbles()},
@@ -94,7 +97,7 @@ func claps() (out []synth.Note) {
 		})
 	}
 	// Rolls into the new parts.
-	for _, bar := range []int{barJewels, barPeak} {
+	for _, bar := range []int{barPeak} {
 		for i := range 8 {
 			hit(float64(bar*4)-1+float64(i)/8, 0.15+0.07*float64(i))
 		}
@@ -125,7 +128,7 @@ func hats() (out []synth.Note) {
 
 // crashes mark the parts.
 func crashes() (out []synth.Note) {
-	for bar, vel := range map[int]float64{barDrop: 1, barDrop + 4: 0.5, barTakens: 0.12, barHarmony: 0.4, barSpiral: 0.4, barSphere: 0.05, barJewels: 0.9, barPeak: 1, barName: 0.4, barBreath: 0.5} {
+	for bar, vel := range map[int]float64{barDrop: 1, barDrop + 4: 0.5, barTakens: 0.12, barHarmony: 0.4, barSpiral: 0.4, barJewels: 0.9, barPeak: 1, barName: 0.4, barBreath: 0.5} {
 		out = append(out, synth.Note{At: float64(bar * 4), Len: 0.3, Pitch: 60, Vel: vel})
 	}
 	return out
@@ -134,7 +137,6 @@ func crashes() (out []synth.Note) {
 // rises swell into the parts.
 func rises() []synth.Note {
 	return []synth.Note{
-		{At: barJewels*4 - 4, Len: 3.9, Pitch: 60, Vel: 0.7},
 		{At: barPeak*4 - 3, Len: 2.9, Pitch: 64, Vel: 0.8},
 		{At: barName*4 - 4, Len: 3.9, Pitch: 62, Vel: 1},
 	}
@@ -151,8 +153,8 @@ func basses() (out []synth.Note) {
 	}
 	each(barDrop, barTakens, play)
 	each(barJewels, barName-1, play)
-	// Under the chords, the spiral and the sphere it only holds the root.
-	each(barHarmony, barJewels, func(bar int, at float64) {
+	// Under the chords and the spiral it only holds the root.
+	each(barHarmony, barSphere, func(bar int, at float64) {
 		out = append(out, synth.Note{At: at, Len: 3.8, Pitch: chordOf(bar).root + 12, Vel: 0.55})
 	})
 	return out
@@ -177,15 +179,27 @@ func pads() (out []synth.Note) {
 		}
 	}
 	each(barDrop, barTakens, func(bar int, at float64) { hold(at, 3.9, 0.45, chordOf(bar).tone...) })
-	// Octaves and a fifth, which close after a turn or two on the sphere.
-	each(barSphere, barJewels, func(bar int, at float64) {
-		root := chordOf(bar).root + 24
-		hold(at, 3.9, 0.5, root, root+7, root+12)
-	})
 	each(barJewels, barName-1, func(bar int, at float64) { hold(at, 3.9, 0.5, chordOf(bar).tone...) })
 	// The breath: A major, wide.
 	hold(barBreath*4, 15, 0.75, 45, 52, 57, 61, 64, 69)
 	hold(barBreath*4+8, 7, 0.4, 73, 76)
+	return out
+}
+
+// glasses are the sphere's two bars: a held root and fifth of pure tones, and
+// one over them that moves three times. All are in whole-number ratios, so that
+// what the sphere winds is a steady line. Nothing else plays there, and no note
+// changes with the cut between the bars.
+func glasses() (out []synth.Note) {
+	root := chordOf(barSphere).root + 12
+	tone := func(at, length, ratio, vel float64) {
+		out = append(out, synth.Note{At: barSphere*4 + at, Len: length, Pitch: root + 12*math.Log2(ratio), Vel: vel})
+	}
+	tone(0, 7.95, 1, 0.8)
+	tone(0, 7.95, 1.5, 0.6)
+	tone(0, 2.97, 2, 0.8)
+	tone(3, 2.97, 4, 0.8)
+	tone(6, 1.95, 3, 0.8)
 	return out
 }
 
@@ -212,6 +226,12 @@ func plucks() (out []synth.Note) {
 		}
 	})
 	each(barSpiral, barSphere, run(0.25, 0.8, 12))
+	// The last beat falls away, or its echo shakes the sphere's first line.
+	for i := range out {
+		if n := &out[i]; n.At >= barSphere*4-1 && n.At < barSphere*4 {
+			n.Vel *= 0.25
+		}
+	}
 	each(barJewels, barName-1, run(0.25, 0.5, 12))
 	// The grid closes: one note for each halving.
 	for i, p := range []float64{88, 83, 80, 76} {
@@ -234,12 +254,6 @@ func tunes() (out []synth.Note) {
 		})
 	}
 	sing(barDrop+4, barTakens, 0, 0.7)
-	// Over the sphere, which draws every note, one a beat: at two it flickers.
-	for i := range 2 {
-		for _, n := range synth.Melody([]string{"c5 g5 e5 c6", "b4 e5 b5 e6"}[i], 1) {
-			out = append(out, synth.Note{At: float64((barSphere+i)*4) + n.At, Len: n.Len, Pitch: n.Pitch, Vel: 0.9})
-		}
-	}
 	// The last bar of the peak is the grid closing.
 	sing(barJewels, barName-1, 0, 0.8)
 	sing(barPeak, barName-1, 12, 0.35)
@@ -317,6 +331,15 @@ func padPatch() synth.Patch {
 		Filter:    synth.Filter{Mode: synth.LowPass, Cutoff: 900, Resonance: 0.1, Env: 0.8, KeyTrack: 0.3},
 		FilterEnv: synth.ADSR{A: 0.3, D: 1.2, S: 0.5, R: 0.7},
 		Gain:      0.3,
+	}
+}
+
+// glassPatch is a held sine with a little of its octave.
+func glassPatch() synth.Patch {
+	return synth.Patch{
+		Osc:  []synth.Osc{{Wave: synth.Sine, Level: 0.7}, {Wave: synth.Sine, Level: 0.25, Semitones: 12}},
+		Amp:  synth.ADSR{A: 0.12, D: 0.1, S: 0.95, R: 0.15},
+		Gain: 0.36,
 	}
 }
 

@@ -10,7 +10,6 @@ import (
 
 // shot is one picture of the reel, from a beat to the next one's.
 type shot struct {
-	fade   float64 // how far the picture is faded out, 0 to 1
 	from   float64
 	model  string
 	colors palette
@@ -101,7 +100,7 @@ var shots = []shot{
 	{from: at(12, 0), model: "thomas", colors: palette{hues: sea, source: alongZ}, pose: [3]float64{0.6, 0.78, 0}, turn: [3]float64{0.05, 0.1, 0}, draw: longTrail(8000, 18)},
 	{from: at(12, 2), model: "chua", colors: palette{hues: sea, source: alongX}, pose: [3]float64{0.75, 0.8, 0}, turn: [3]float64{0.03, 0.1, 0}, draw: longTrail(9000, 38)},
 	{from: at(13, 0), model: "threescroll", colors: palette{hues: [3]float64{285, 230, 180}, source: alongX}, pose: [3]float64{0.5, 0.6, 0}, turn: [3]float64{0.03, 0.08, 0}, draw: longTrail(12000, 20)},
-	{from: at(13, 2), model: "rossler", colors: palette{hues: [3]float64{230, 190, 140}, source: alongX}, pose: [3]float64{-0.4, 0, 0}, turn: [3]float64{0.03, 0, 0.12}, draw: longTrail(12000, -4)},
+	{from: at(13, 2), model: "rossler", colors: palette{hues: [3]float64{230, 190, 140}, source: alongX}, pose: [3]float64{3.0, 0, 0}, turn: [3]float64{0.03, 0, 0.12}, draw: longTrail(12000, 40)},
 	// A map's sixty thousand points, other numbers on every half beat.
 	{from: at(14, 0), model: "clifford", draw: func(m moment, set map[string]any, out *scenekit.Out) {
 		step := int(2*m.beat + 1e-6)
@@ -122,8 +121,8 @@ var shots = []shot{
 	{from: at(barHarmony+1, 0), model: "harmony", colors: palette{ramp: mapHue}, pose: [3]float64{0.35, 0, 0.6}, turn: [3]float64{0, 0, 0.1}, enter: cut(), draw: zoomed(66)},
 	{from: at(barSpiral, 0), model: "pitchspiral", colors: palette{source: alongNote, ramp: mapHue}, pose: [3]float64{0.8, 0, 0}, turn: [3]float64{0.096, 0, 0}, enter: cut(), draw: zoomed(60)},
 	{from: at(barSpiral+1, 0), model: "pitchspiral", colors: palette{source: alongNote, ramp: mapHue}, pose: [3]float64{0.1, 0, 0}, turn: [3]float64{0.03, 0, 0.1}, enter: cut(), draw: zoomed(66)},
-	{from: at(barSphere, 0), model: "songsphere", colors: palette{ramp: mapHue}, pose: [3]float64{0.3, 0, 0}, turn: [3]float64{0, 0.08, 0}, enter: cut(), draw: sphere(15, 0.35)},
-	{from: at(barSphere+1, 0), model: "songsphere", colors: palette{ramp: mapHue}, pose: [3]float64{0.9, 0.9, 0}, turn: [3]float64{0, 0.08, 0}, enter: cut(), draw: sphere(52, 0), fade: 0.35},
+	{from: at(barSphere, 0), model: "songsphere", colors: palette{ramp: mapHue}, pose: [3]float64{0.3, 0, 0}, turn: [3]float64{0, 0.08, 0}, enter: cut(), draw: sphere(15)},
+	{from: at(barSphere+1, 0), model: "songsphere", colors: palette{ramp: mapHue}, pose: [3]float64{0.9, 0.9, 0}, turn: [3]float64{0, 0.08, 0}, enter: cut(), draw: sphere(30)},
 
 	// Four pieces of mathematics.
 	{from: at(barJewels, 0), model: "billiard3", colors: palette{hues: gold, source: alongTrail}, pose: [3]float64{0.3, 0, 0}, turn: [3]float64{0.05, 0.12, 0}, enter: maskIn(scenekit.MaskIris, 0.25), draw: func(m moment, set map[string]any, _ *scenekit.Out) {
@@ -244,10 +243,10 @@ func zoomed(zoom int) func(moment, map[string]any, *scenekit.Out) {
 
 // sphere is the Song Sphere at zoom, with few chords kept, so that it stays
 // a line and not a white ball.
-func sphere(zoom int, bloom float64) func(moment, map[string]any, *scenekit.Out) {
+func sphere(zoom int) func(moment, map[string]any, *scenekit.Out) {
 	return func(_ moment, set map[string]any, out *scenekit.Out) {
-		set["camera-zoom"], set["songsphere-keep"], set["songsphere-wide"] = zoom, 3, 2
-		out.FX.Bloom = bloom
+		set["camera-zoom"], set["songsphere-keep"], set["songsphere-wide"] = zoom, 1, 2
+		out.FX.Bloom = 0.35
 	}
 }
 

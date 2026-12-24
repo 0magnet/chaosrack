@@ -23,6 +23,7 @@ Eighteen examples are in `scenes/`, among them these.
   as a spot, and the rack comes up under it to be played. Watch
   it at
   <https://chaosrack.magnetosphere.net/?scene=/scenes/showreel.wasm&panel=rise>.
+  It has fast cuts and flickering light.
 - `orbit` is a 12 second loop with no sound.
 - `pulse` follows the sound of `--audio-file`: hits, the bass's clock and
   the beat.

@@ -109,7 +109,7 @@ func frame(in scenekit.In) scenekit.Out {
 	for a := range pose {
 		pose[a] += s.turn[a] * m.beat
 	}
-	layer.Pose, layer.Fade = &pose, s.fade
+	layer.Pose = &pose
 	out.FX.Bloom = 0.35 + 0.7*m.kick + 0.25*m.clap
 	if s.draw != nil {
 		s.draw(m, layer.Set, &out)
