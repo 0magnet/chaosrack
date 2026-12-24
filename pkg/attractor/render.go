@@ -372,7 +372,8 @@ func soundReach(mode string) float32 {
 	return 0
 }
 
-// autoFitCamera fits the camera to what was last uploaded.
+// autoFitCamera fits the camera to what was last uploaded. The zoom stays, on
+// the knob as in the view: written 0 here, the knob refused the 0 a scene set.
 //
 // view.fitOverride, when set, provides the TRUE extent of the attractor
 // (measured during a warmup) instead of the current trail's — for systems
@@ -392,8 +393,6 @@ func (vs *viewState) autoFitCamera() {
 		maxAbs = vs.fitOverride
 		vs.fitOverride = 0
 	}
-	camPanel.cameraControl.Set("value", "0")
-	camPanel.sliderZoom.Set("textContent", "0")
 	vs.fitTo(maxAbs)
 }
 
