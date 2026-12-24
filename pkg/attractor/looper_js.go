@@ -38,6 +38,7 @@ type loopVoices struct {
 	room   synthRoom
 	sway   synthSway
 	stereo keysStereo
+	tone   keysTone
 	sound  keysynth.Params // what the pool, the room, the LFO and the stereo are set to
 	voice  string          // what sound was read from
 	hits   []drumSounding
@@ -110,8 +111,8 @@ func (l *loopRack) ensureGraph() bool {
 		v.pool.sway = &v.sway
 		v.pool.master = ctx.Call("createGain")
 		in := v.stereo.connect(ctx, v.out)
-		v.pool.master.Call("connect", in)
-		v.room.connect(v.pool.master, in)
+		v.tone.sound = &v.sound
+		v.tone.join(ctx, v.pool.master, in, &v.room, 0)
 		v.kit = ctx.Call("createGain")
 		v.kit.Call("connect", v.out)
 	}
@@ -160,6 +161,8 @@ func (v *loopVoices) voiceSet(voice string) {
 	p, level := keysynth.ParamsOfVoice(voice)
 	v.sound = p
 	gainSet(v.pool.master, level*keysHeadroom)
+	v.tone.level = level * keysHeadroom
+	v.tone.update()
 	v.pool.retune()
 	v.room.update()
 	v.sway.update()

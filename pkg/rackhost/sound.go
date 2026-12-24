@@ -523,6 +523,7 @@ func (s *sound) render(left, right []float32) {
 	matOn := s.mat.ticking() || s.mat.sounding()
 	if matOn {
 		s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
+		s.mat.synth.touch.press = s.keys.touch.press
 		s.mat.synth.p.Stereo = keysynth.Stereo{} // the Keys alone
 		if low, ok := s.keys.tuningLowest(s.keys.clock); ok {
 			s.mat.chord = low

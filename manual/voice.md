@@ -47,3 +47,20 @@ On the panel, hold a key and pull the pointer down: half a key's length is all o
 <!-- key: syn-atd -->
 Aftertouch depth — how far pressing harder moves what AFTR says. Below 0 it moves the other way: the note gets quieter, or darker, or bends down.
 Raised from 0, it is heard from the next note on.
+
+### Drive
+
+<!-- key: syn-driv -->
+Drive — turns the notes up until their peaks are flattened, as an amplifier does. It gets thicker and rougher, and a chord growls. A single note stays about as loud.
+It works on all the notes together, before the echo and the reverb. At 0 it is out of the way.
+
+### Fold
+
+<!-- key: syn-fold -->
+Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. A plain sine gets bright and metallic.
+It comes after DRIVE. Try it with SHAPE at sine, and with DECY long: the sound changes as the note dies away. At 0 it is out of the way.
+
+### The screen
+
+<!-- key: voice-curve -->
+What DRIVE and FOLD do to the level of the sound: what goes in runs from left to right, and what comes out from bottom to top. A straight line changes nothing, a flat end cuts the peaks off, and a wave folds them.

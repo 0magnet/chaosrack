@@ -75,61 +75,24 @@ class ChaosrackStereoCore {
 }
 `
 
-const keysStereoWorkletName = "chaosrack-keys-stereo"
-
-// keysStereoWorkletSource is the processor. It says when it first runs, and
-// passes its input on until the knobs' values come.
-const keysStereoWorkletSource = keysStereoCore + `
-class ChaosrackKeysStereo extends AudioWorkletProcessor {
-  constructor(opts) {
-    super();
-    this.core = new ChaosrackStereoCore(opts.processorOptions);
-    this.silence = new Float32Array(128); this.told = false;
-    this.port.onmessage = (e) => { this.core.to = e.data; };
-  }
-  process(inputs, outputs) {
-    const x = inputs[0], y = outputs[0], n = y[0].length;
-    if (this.silence.length !== n) this.silence = new Float32Array(n);
-    this.core.run(x[0] || this.silence, x[1] || x[0] || this.silence, y[0], y[1]);
-    if (!this.told) { this.told = true; this.port.postMessage(1); }
-    return true;
-  }
-}
-registerProcessor('` + keysStereoWorkletName + `', ChaosrackKeysStereo);
-`
-
-// keysStereoScript is the same on the page's thread, for a page with no
-// worklet, which is one not on https or this machine.
-const keysStereoScript = keysStereoCore + `
-const node = ctx.createScriptProcessor(1024, 2, 2), core = new ChaosrackStereoCore(o);
-node.onaudioprocess = (e) => {
-  const x = e.inputBuffer, y = e.outputBuffer;
-  core.run(x.getChannelData(0), x.getChannelData(1), y.getChannelData(0), y.getChannelData(1));
-};
-node.port = { postMessage(p) { core.to = p; } };
-return node;
-`
+// keysStereoKind is the chorus and the pan.
+var keysStereoKind = keysInsertKind{name: "chaosrack-keys-stereo", core: keysStereoCore, options: keysStereoOptions}
 
 // keysStereo is where the Keys' notes and room go on their way to the Mixer:
 // straight on, and once the chorus or the pan has been up, through them.
 type keysStereo struct {
-	sound               *keysynth.Params // whose it is, the Synth bay's when nil
-	in, direct, through js.Value
-	node                js.Value
-	asked               bool
+	sound *keysynth.Params // whose it is, the Synth bay's when nil
+	keysInsert
 	// fan is FAN as every note's panner has it, and fanOut where they meet.
 	fan, fanOut js.Value
 }
 
 // connect makes the way from in, which it answers, to to.
 func (s *keysStereo) connect(ctx, to js.Value) js.Value {
-	s.in, s.direct, s.through = ctx.Call("createGain"), ctx.Call("createGain"), ctx.Call("createGain")
-	s.through.Get("gain").Set("value", 0)
-	s.in.Call("connect", s.direct)
-	s.direct.Call("connect", to)
-	s.through.Call("connect", to)
-	s.update()
-	return s.in
+	s.kind = &keysStereoKind
+	s.used = func() bool { return s.amounts().Moving() }
+	s.targets = func(rate float64) map[string]any { return keysStereoTargets(s.amounts(), rate) }
+	return s.keysInsert.connect(ctx, to)
 }
 
 // keysStereoOptions is what the core is made with at rate samples a second.
@@ -155,89 +118,6 @@ func (s *keysStereo) amounts() keysynth.Stereo {
 		return s.sound.Stereo
 	}
 	return synth.Stereo
-}
-
-// update gives the chorus and the pan the knobs' values, and makes them the
-// first time either is up.
-func (s *keysStereo) update() {
-	if !s.in.Truthy() {
-		return
-	}
-	ctx := s.in.Get("context")
-	rate := ctx.Get("sampleRate").Float()
-	if s.node.Truthy() {
-		s.node.Get("port").Call("postMessage", keysStereoTargets(s.amounts(), rate))
-		return
-	}
-	if s.asked || !s.amounts().Moving() {
-		return
-	}
-	s.asked = true
-	if !ctx.Get("audioWorklet").Truthy() || !js.Global().Get("AudioWorkletNode").Truthy() {
-		s.scriptStart(ctx, rate)
-		return
-	}
-	blob := js.Global().Get("Blob").New([]any{keysStereoWorkletSource}, map[string]any{"type": "application/javascript"})
-	url := js.Global().Get("URL").Call("createObjectURL", blob)
-	var ok, fail js.Func
-	settled := func(start func()) js.Func {
-		return js.FuncOf(func(js.Value, []js.Value) any {
-			ok.Release()
-			fail.Release()
-			start()
-			return nil
-		})
-	}
-	ok = settled(func() { s.workletStart(ctx, rate) })
-	fail = settled(func() { s.scriptStart(ctx, rate) })
-	ctx.Get("audioWorklet").Call("addModule", url).Call("then", ok, fail)
-}
-
-// workletStart puts the worklet beside the way straight on, and has the
-// sound go through it once it runs.
-func (s *keysStereo) workletStart(ctx js.Value, rate float64) {
-	node := js.Global().Get("AudioWorkletNode").New(ctx, keysStereoWorkletName, map[string]any{
-		"numberOfInputs": 1, "numberOfOutputs": 1, "outputChannelCount": []any{2},
-		"channelCount": 2, "channelCountMode": "explicit", "processorOptions": keysStereoOptions(rate),
-	})
-	var ready js.Func
-	ready = js.FuncOf(func(js.Value, []js.Value) any {
-		ready.Release()
-		node.Get("port").Set("onmessage", js.Null())
-		s.goThrough(ctx, node)
-		return nil
-	})
-	node.Get("port").Set("onmessage", ready)
-	s.in.Call("connect", node)
-	node.Call("connect", s.through)
-}
-
-// scriptStart is workletStart on the page's thread.
-func (s *keysStereo) scriptStart(ctx js.Value, rate float64) {
-	node := js.Global().Get("Function").New("ctx", "o", keysStereoScript).Invoke(ctx, keysStereoOptions(rate))
-	s.in.Call("connect", node)
-	node.Call("connect", s.through)
-	s.goThrough(ctx, node)
-}
-
-// keysStereoCross is how long the sound takes to change ways, in seconds.
-// The two are the same sample for sample then, the amounts still being 0.
-const keysStereoCross = 0.01
-
-// goThrough has the sound go through node, now running, and node follow the
-// knobs.
-func (s *keysStereo) goThrough(ctx, node js.Value) {
-	t := ctx.Get("currentTime").Float() + keysStereoCross
-	for _, w := range []struct {
-		way      js.Value
-		from, to float64
-	}{{s.direct, 1, 0}, {s.through, 0, 1}} {
-		g := w.way.Get("gain")
-		g.Call("setValueAtTime", w.from, t)
-		g.Call("linearRampToValueAtTime", w.to, t+keysStereoCross)
-	}
-	s.node = node
-	s.update()
 }
 
 // fanOffset is FAN as a StereoPannerNode's pan, whose half turn from one

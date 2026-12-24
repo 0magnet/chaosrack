@@ -31,9 +31,9 @@ var (
 )
 
 const (
-	// BendGlide is the time constant a bend follows its wheel with, and
-	// PressGlide the pressure its key.
-	BendGlide  = 0.008
+	// BendGlide is the time constant a bend follows its wheel with.
+	BendGlide = 0.008
+	// PressGlide is the time constant the pressure follows its key with.
 	PressGlide = 0.02
 	// BendWheel is how far a MIDI pitch wheel bends, in semitones.
 	BendWheel = 2
@@ -115,4 +115,19 @@ func PressPulled(by, height float64) float64 {
 		return 0
 	}
 	return min(max(2*by/height, 0), 1)
+}
+
+// field is Params.Field for the hand's knobs.
+func (e *Expression) field(id string) *float64 {
+	switch id {
+	case "syn-bend":
+		return &e.Bend
+	case "syn-glid":
+		return &e.Glide
+	case "syn-tch":
+		return &e.Touch
+	case "syn-atd":
+		return &e.Press.Depth
+	}
+	return nil
 }

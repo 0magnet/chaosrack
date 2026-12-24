@@ -29,7 +29,8 @@ func crossingsHz(x []float32) float64 {
 	for i := 1; i < len(x); i++ {
 		if x[i-1] < 0 && x[i] >= 0 {
 			last = float64(i) - float64(x[i])/float64(x[i]-x[i-1])
-			if n++; first < 0 {
+			n++
+			if first < 0 {
 				first = last
 			}
 		}

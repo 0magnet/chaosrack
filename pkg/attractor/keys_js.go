@@ -38,6 +38,7 @@ type keyboard struct {
 	voicePool
 	room      synthRoom
 	stereo    keysStereo
+	tone      keysTone
 	arp       keyArp
 	pedal     keyPedal
 	hand      harmony.ChordHand // the chords held (figurehand_js.go)
@@ -237,8 +238,7 @@ func (k *keyboard) ensureGraph() js.Value {
 		k.master = ctx.Call("createGain")
 		mixEnsure(ctx)
 		in := k.stereo.connect(ctx, mixIn("ky"))
-		k.master.Call("connect", in)
-		k.room.connect(k.master, in)
+		k.tone.join(ctx, k.master, in, &k.room, 0) // updateRouting has the level
 	}
 	k.ctx = ctx
 	k.updateRouting()
@@ -256,6 +256,7 @@ func (k *keyboard) updateRouting() {
 	}
 	lvl := fgFloat(dom.Doc.Call("getElementById", "keys-lvl")) / 100
 	gainSet(k.master, lvl*keysHeadroom) // headroom for chords
+	k.tone.levelSet(lvl * keysHeadroom)
 	for _, bus := range mixSpread.bus {
 		if bus.Truthy() {
 			gainSet(bus, lvl*keysHeadroom)

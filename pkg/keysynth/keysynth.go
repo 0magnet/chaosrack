@@ -28,6 +28,7 @@ type Params struct {
 	// Sway is what Wander's three voltages do to the notes.
 	Sway       [3]SwayRoute
 	Expression Expression
+	Voicing    Voicing
 }
 
 // Field is the setting the knob id holds, or nil: the level and the two
@@ -102,21 +103,19 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Room.Feedback
 	case "syn-verb":
 		return &p.Room.Verb
-	case "syn-bend":
-		return &p.Expression.Bend
-	case "syn-glid":
-		return &p.Expression.Glide
-	case "syn-tch":
-		return &p.Expression.Touch
-	case "syn-atd":
-		return &p.Expression.Press.Depth
 	case "syn-vsiz":
 		return &p.Room.Size
 	}
 	if i := SwayControl(id); i >= 0 && id == SwayControls[i].Depth {
 		return &p.Sway[i].Depth
 	}
-	return p.Stereo.field(id)
+	if f := p.Stereo.field(id); f != nil {
+		return f
+	}
+	if f := p.Expression.field(id); f != nil {
+		return f
+	}
+	return p.Voicing.field(id)
 }
 
 // WaveOsc is one oscillator of the wave layer: its pitch, and its peak, 0

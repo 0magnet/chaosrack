@@ -32,6 +32,7 @@ const (
 	canvasRecord         // the Record module's: what would be recorded
 	canvasScope          // a scope's tube
 	canvasWander         // Wander's: where its flow is
+	canvasVoice          // the Voice module's: its drive and fold
 	canvasView           // the display bay's Monitor: the picture, beside the View knobs
 )
 
@@ -89,6 +90,8 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 			m = r.scopeFrame(k.n, w.W, w.H)
 		case canvasWander:
 			m = r.wanderFrame(w.W, w.H)
+		case canvasVoice:
+			m = r.voiceCurveFrame(w.W, w.H)
 		case canvasMonitor:
 			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", "")
 		case canvasView:

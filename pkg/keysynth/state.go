@@ -73,6 +73,8 @@ var stateNumbers = []struct {
 	{"syn-glid", 0, 2},
 	{"syn-tch", 0, 1},
 	{"syn-atd", -1, 1},
+	{"syn-driv", 0, 1},
+	{"syn-fold", 0, 1},
 }
 
 // stateWords are its words, by their selectors, and the ones each takes.

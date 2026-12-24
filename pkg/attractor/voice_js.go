@@ -23,6 +23,12 @@ var voiceCells = []any{
 		then: func(float64) { lfo.update() }},
 }
 
+// voiceShapeCells are the second row of them, beside the screen.
+var voiceShapeCells = []any{
+	synthKnob{id: "syn-driv", label: "drive", min: 0, max: 1, step: 0.01, key: "ydr", help: doc("syn-driv"), then: keysToneUpdate},
+	synthKnob{id: "syn-fold", label: "fold", min: 0, max: 1, step: 0.01, key: "yfo", help: doc("syn-fold"), then: keysToneUpdate},
+}
+
 func pressDestOpts() []synthOpt {
 	out := make([]synthOpt, len(keysynth.PressDests))
 	for i, d := range keysynth.PressDests {
@@ -31,9 +37,54 @@ func pressDestOpts() []synthOpt {
 	return out
 }
 
+// voiceCurve is the module's screen, the curve of the drive and the fold, and
+// what it last showed.
+var voiceCurve struct {
+	screen     js.Value
+	shown      keysynth.Voicing
+	wide, high int
+}
+
 // buildVoiceModule puts the module in parent before before.
 func buildVoiceModule(parent, before js.Value) {
 	mod, row := newCellModule("voice-module", "Voice", doc("voice"))
+	mod.Get("classList").Call("add", "keys-sect")
 	parent.Call("insertBefore", mod, before)
-	synthCellsBuild(row, voiceCells)
+	row.Set("className", "row keysflex")
+	for _, cells := range [][]any{voiceCells, voiceShapeCells} {
+		r := loopEl("div", "vmrow", "")
+		row.Call("appendChild", r)
+		synthCellsBuild(r, cells)
+	}
+	body := loopEl("div", "wander-body", "")
+	row.Call("appendChild", body)
+	voiceCurve.screen = loopEl("canvas", "wander-screen", doc(VoiceCurveScreen))
+	voiceCurve.screen.Set("id", VoiceCurveScreen)
+	body.Call("appendChild", voiceCurve.screen)
+}
+
+// voiceCurveDraw draws the curve if the knobs or its size have changed.
+func voiceCurveDraw() {
+	c := &voiceCurve
+	if !c.screen.Truthy() || !onScreen.moduleOnScreen(VoiceCurveScreen) {
+		return
+	}
+	w, h := c.screen.Get("clientWidth").Int(), c.screen.Get("clientHeight").Int()
+	if w < 8 || h < 8 || w == c.wide && h == c.high && c.shown == synth.Voicing {
+		return
+	}
+	c.wide, c.high, c.shown = w, h, synth.Voicing
+	c.screen.Set("width", w)
+	c.screen.Set("height", h)
+	pen := c.screen.Call("getContext", "2d")
+	pen.Set("strokeStyle", wanderColor(1))
+	for _, l := range VoiceCurveLines(c.shown, float64(w), float64(h)) {
+		pen.Set("globalAlpha", l.Alpha)
+		pen.Set("lineWidth", l.Width)
+		pen.Call("beginPath")
+		for _, p := range l.Points {
+			pen.Call("lineTo", p[0], p[1])
+		}
+		pen.Call("stroke")
+	}
 }

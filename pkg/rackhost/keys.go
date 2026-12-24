@@ -494,6 +494,7 @@ type keyBank struct {
 
 	spread keySpread
 	stereo keyStereo
+	tone   *keysynth.ToneSound // the drive and the fold, once there have been any
 	// lines is the outline that the outline shape plays, as it turns.
 	lines *outline.Sound
 }
@@ -763,6 +764,7 @@ func (k *keyBank) render(out []float32, n int) {
 	}
 	clear(k.voices[len(live):])
 	k.voices = live
+	k.toneRun(out[:n], fanned || sided)
 	k.room.Add(k.p.Room.On(k.beat), out[:n])
 	k.stereo.run(&k.p, out[:n], fanned || sided)
 	k.clock += n

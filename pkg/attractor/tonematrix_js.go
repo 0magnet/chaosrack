@@ -65,6 +65,7 @@ type tonematrix struct {
 	// synth is the pads' own voices of the Synth bay, for WAVE's synth.
 	synth voicePool
 	room  synthRoom
+	tone  keysTone
 }
 
 var tm = tonematrix{
@@ -423,8 +424,7 @@ func (to *tonematrix) ensureGraph() {
 		mixEnsure(ctx)
 		to.master.Call("connect", mixIn("tm"))
 		to.synth.master = ctx.Call("createGain")
-		to.synth.master.Call("connect", to.master)
-		to.room.connect(to.synth.master, to.master)
+		to.tone.join(ctx, to.synth.master, to.master, &to.room, 1)
 	}
 	to.ctx = ctx
 	to.updateRouting()
