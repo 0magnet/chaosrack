@@ -408,6 +408,9 @@ func (r *Rack) setHeld(id, value string) error {
 	if id == stlPath {
 		return r.stlFileSet(value)
 	}
+	if id == attractor.GridCellsControl {
+		return r.cellsNamed(value)
+	}
 	if id == attractor.LinkLoop { // a loop as a link carries it, for a scene
 		return r.linkLoopLoad(value)
 	}

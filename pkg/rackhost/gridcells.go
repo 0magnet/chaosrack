@@ -214,6 +214,21 @@ func (r *Rack) cellsLinked(link string) {
 	}
 }
 
+// cellsNamed sets all the cells at once from text, as a scene gives them
+// (attractor.GridCellsNamed).
+func (r *Rack) cellsNamed(text string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.focusAll()
+	cells, err := attractor.GridCellsNamed(r.model(), text)
+	if err != nil {
+		return err
+	}
+	r.grid.hand.cells = cells
+	r.cellsChanged()
+	return nil
+}
+
 // linkGridKey reports whether link key k is read by cellsLinked. pl was a set
 // of controls that stayed shared, and drew nothing.
 func linkGridKey(k string) bool {

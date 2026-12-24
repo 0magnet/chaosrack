@@ -158,3 +158,25 @@ func TestAFlowSweepsItsConstantsLast(t *testing.T) {
 		}
 	}
 }
+
+// A scene's cells are read whole, and what is not a cell or a model is named.
+func TestGridCellsNamedRefusesWhatItDoesNotKnow(t *testing.T) {
+	cells, err := GridCellsNamed("lorenz", "B:.m:rossler,c:9;C:r:45")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cells.Model(1, "lorenz") != "rossler" || cells.Model(2, "lorenz") != "lorenz" {
+		t.Errorf("B draws %s and C %s", cells.Model(1, "lorenz"), cells.Model(2, "lorenz"))
+	}
+	if v, ok := cells.Own(2, "lorenz-r"); !ok || v != 45 {
+		t.Errorf("C's r is %v, %v", v, ok)
+	}
+	if c, err := GridCellsNamed("lorenz", ""); err != nil || c.ApartCount("lorenz", GridMax) != 0 {
+		t.Errorf("no cells came out as %d, %v", c.ApartCount("lorenz", GridMax), err)
+	}
+	for _, bad := range []string{"Q:.m:rossler", "B:.m:nothing", "rossler"} {
+		if _, err := GridCellsNamed("lorenz", bad); err == nil {
+			t.Errorf("%q was taken", bad)
+		}
+	}
+}

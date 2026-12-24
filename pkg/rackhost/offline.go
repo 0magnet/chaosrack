@@ -86,7 +86,7 @@ func (o *Offline) Controls() []racktui.Control {
 // at another reports on a picture nobody asked for. A selector takes the
 // name it shows as well as its value ("P31 green" as well as "1").
 func (o *Offline) Set(id, value string) error {
-	if id == attractor.LinkLoop { // a loop as a link carries it, for a scene
+	if id == attractor.LinkLoop || id == attractor.GridCellsControl { // as a link carries them, for a scene
 		return o.r.Set(id, value)
 	}
 	o.r.mu.Lock()
@@ -360,6 +360,9 @@ func (o *Offline) NotesQueue(notes []notesched.Note) {
 		s.keys.play(n.Key, min(max(n.Velocity, 1), 127), wait, int(math.Round(n.Dur*sampleRate)))
 	}
 }
+
+// Rack is the rack itself, for a front end that draws its panel.
+func (o *Offline) Rack() *Rack { return o.r }
 
 // CaptureSpeakersSet has the capture the rack hears carry what its own
 // speakers play as well as what it is fed, sample for sample, as the

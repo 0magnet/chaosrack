@@ -544,6 +544,20 @@ func (vi *viewGrid) cellsLinked(h string) {
 	}
 }
 
+// cellsNamed sets all the cells at once from text, as a scene gives them
+// (GridCellsNamed), and says why it could not.
+func (vi *viewGrid) cellsNamed(text string) string {
+	vi.focusAll()
+	cells, err := GridCellsNamed(run.selectedMode, text)
+	if err != nil {
+		return err.Error()
+	}
+	vi.hand.cells = cells
+	vi.cellChanged()
+	son.sync()
+	return ""
+}
+
 // cellsLink appends what the cells hold, and FOCUS, to a link.
 func (vi *viewGrid) cellsLink(b *strings.Builder) {
 	c := &vi.hand.cells

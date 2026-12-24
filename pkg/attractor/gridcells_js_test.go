@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"slices"
+	"syscall/js"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -152,5 +153,34 @@ func TestAGridRingKeepsTheNewestPoints(t *testing.T) {
 	r.bake(3, 5)
 	if r.verts[0] != 10 || r.verts[5*4] != r.verts[0] || r.verts[4*4+3] != 1 {
 		t.Errorf("slot 0 is drawn at %v, the seam at %v, the last slot's share is %v", r.verts[0], r.verts[20], r.verts[19])
+	}
+}
+
+// A scene sets the cells with FOCUS on all of them, and a text it cannot read
+// leaves them as they were.
+func TestTheCellsAreSetByNameOnThePage(t *testing.T) {
+	c := cellsOf(t, "lorenz")
+	if p := grid.cellsNamed("B:.m:rossler"); p != "" {
+		t.Fatal(p)
+	}
+	if got := c.Model(1, "lorenz"); got != "rossler" {
+		t.Errorf("cell B draws %s", got)
+	}
+	if p := grid.cellsNamed("B:.m:nothing"); p == "" || c.Model(1, "lorenz") != "rossler" {
+		t.Errorf("a model there is none of was answered %q, and cell B draws %s", p, c.Model(1, "lorenz"))
+	}
+}
+
+// A refit moves the camera and leaves the zoom, so the Zoom knob keeps what it
+// says: written 0, it refused the 0 a scene set and the zoom stayed.
+func TestARefitLeavesTheZoomKnob(t *testing.T) {
+	knob, was, viewWas, modeWas := js.Global().Get("Object").New(), camPanel.cameraControl, view, run.selectedMode
+	defer func() { camPanel.cameraControl, view, run.selectedMode = was, viewWas, modeWas }()
+	view = newViewState()
+	knob.Set("value", "42")
+	camPanel.cameraControl, view.ctl.zoom, run.selectedMode = knob, 42, "lattice"
+	view.autoFitCamera()
+	if got := knob.Get("value").String(); got != "42" || view.ctl.zoom != 42 {
+		t.Errorf("after a refit the knob says %s and the zoom is %v, want 42 on both", got, view.ctl.zoom)
 	}
 }

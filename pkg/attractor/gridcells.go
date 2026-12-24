@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -586,6 +587,32 @@ func (c *GridCells) LinkRead(shared, text string) {
 			}
 		}
 	}
+}
+
+// GridCellsControl is the id a scene sets the cells by, all at once, as a link
+// says them (GridCellsNamed). No knob has it.
+const GridCellsControl = "grid-cells"
+
+// GridCellsNamed is the cells text gives, as Link writes them, on a rack of
+// model shared: "B:.m:rossler;C:.m:aizawa,.gc:4". It refuses a cell or a model
+// that is not one, which LinkRead passes over.
+func GridCellsNamed(shared, text string) (cells GridCells, err error) {
+	for cell := range strings.SplitSeq(text, ";") {
+		if cell == "" {
+			continue
+		}
+		name, vals, _ := strings.Cut(cell, ":")
+		if len(name) != 1 || name[0] < 'A' || int(name[0]-'A') >= GridMax {
+			return cells, fmt.Errorf("%s: no cell %q, A to %s", GridCellsControl, name, GridCellName(GridMax-1))
+		}
+		for pair := range strings.SplitSeq(vals, ",") {
+			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel && !GridModelStands(val) {
+				return cells, fmt.Errorf("%s: cell %s cannot draw model %q", GridCellsControl, name, val)
+			}
+		}
+	}
+	cells.LinkRead(shared, text)
+	return cells, nil
 }
 
 // gridCellColorRange is the range of a color control that is a quantity.

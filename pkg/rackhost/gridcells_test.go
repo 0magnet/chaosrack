@@ -5,6 +5,8 @@ import (
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // panelAt is what the panel shows control id at.
@@ -204,5 +206,35 @@ func TestTheCellInFocusHasAnOutline(t *testing.T) {
 	defer r.mu.Unlock()
 	if _, sig := r.cellMarks(4); !strings.Contains(sig, "torus-R") {
 		t.Errorf("the panel marks %q", sig)
+	}
+}
+
+// A scene gives every cell its own model at once, before or after the grid is
+// made, and a model or a cell there is none of is refused.
+func TestTheCellsAreSetByName(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "auto-rotate", "0", "pause-sw", "1", "grid-lbl", "0", r.selector, "torus",
+		attractor.GridCellsControl, "B:.m:hopf,rings:8;D:.m:polyhedron,.gc:4", "view-n", "2")
+	gridShot(t, r)
+	r.mu.Lock()
+	for i, want := range []string{"torus", "hopf", "torus", "polyhedron"} {
+		if got := r.grid.hand.cells.Model(i, "torus"); got != want {
+			t.Errorf("cell %d draws %s, want %s", i, got, want)
+		}
+	}
+	if v, ok := r.grid.hand.cells.Own(1, "hopf-rings"); !ok || v != 8 {
+		t.Errorf("cell B has %v rings, %v", v, ok)
+	}
+	r.mu.Unlock()
+	for _, bad := range []string{"B:.m:nothing", "Z:.m:hopf", "hopf"} {
+		if err := r.Set(attractor.GridCellsControl, bad); err == nil {
+			t.Errorf("%q was taken", bad)
+		}
+	}
+	set(t, r, attractor.GridCellsControl, "")
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if n := r.grid.hand.cells.ApartCount("torus", 4); n != 0 {
+		t.Errorf("cleared, %d cells still have a model of their own", n)
 	}
 }

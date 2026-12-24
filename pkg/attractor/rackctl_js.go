@@ -116,6 +116,9 @@ func rackSetControl(id, v string) string {
 	if handled, p := viewControlSet(id, v); handled {
 		return p
 	}
+	if id == GridCellsControl {
+		return grid.cellsNamed(v)
+	}
 	if gridOldControl(id, v) {
 		return ""
 	}
