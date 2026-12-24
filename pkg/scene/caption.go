@@ -28,3 +28,17 @@ func CaptionOf(c *scenekit.Caption) (shown racklink.Caption, fade float64, err e
 	}
 	return racklink.Caption{Text: c.Text, Position: c.Position, Size: size}, min(max(c.Fade, 0), 1), nil
 }
+
+// captionTallest is the most of the picture's height that a caption of one line
+// takes where the panel has left it little, as a caption's Size.
+const captionTallest = 3.6
+
+// CaptionInRoom is c for a picture the panel has left the share room of. Its
+// words are sized to the picture they stand in, so c grows by what the panel
+// took, as far as fits.
+func CaptionInRoom(c racklink.Caption, room float64) racklink.Caption {
+	if room > 0 && room < 1 {
+		c.Size = max(c.Size, min(c.Size/room, captionTallest))
+	}
+	return c
+}

@@ -180,3 +180,23 @@ func TestGridCellsNamedRefusesWhatItDoesNotKnow(t *testing.T) {
 		}
 	}
 }
+
+// A camera fitted to FlowFit stands where a flow is as large as render has it.
+func TestFlowFitStandsWhereRenderDoes(t *testing.T) {
+	stand := func(model string, zoom float64) float64 {
+		return float64(zoomedDist(float32(3*FlowFit(model, zoom)), float32(zoom)))
+	}
+	for _, model := range []string{"lorenz", "aizawa", "threescroll"} {
+		near, far := stand(model, 40), stand(model, 0)
+		if near <= 0 || near >= far {
+			t.Errorf("%s: zoomed in the camera stands at %.1f, and at %.1f not zoomed", model, near, far)
+		}
+	}
+	// The Lorenz reaches about 30 from its middle.
+	if far := stand("lorenz", 0); far < 70 || far > 110 {
+		t.Errorf("the Lorenz is looked at from %.1f, want about 90", far)
+	}
+	if got := FlowFit("torus", 0); got != 0 {
+		t.Errorf("a model that is no flow is fitted at %v", got)
+	}
+}

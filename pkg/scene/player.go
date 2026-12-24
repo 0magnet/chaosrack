@@ -187,23 +187,26 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 	if err := p.panelDraw(px, covers, m.Out.RackUp); err != nil {
 		return nil, nil, nil, fmt.Errorf("scene %s: %w", p.Source(), err)
 	}
-	if err := p.captionPaint(px, out.Caption); err != nil {
+	if err := p.captionPaint(px, covers, out.Caption); err != nil {
 		return nil, nil, nil, fmt.Errorf("scene %s: caption: %w", p.Source(), err)
 	}
 	p.frame++
 	return px, sl, sr, nil
 }
 
-// captionPaint writes c on the finished frame px, after the transition has kept its
-// copy, so that a held picture holds no words.
-func (p *Player) captionPaint(px []byte, c *scenekit.Caption) error {
+// captionPaint writes c on the finished frame px, in what the panel's covers rows
+// leave of it, after the transition has kept its copy, so that a held picture
+// holds no words.
+func (p *Player) captionPaint(px []byte, covers int, c *scenekit.Caption) error {
 	shown, fade, err := CaptionOf(c)
 	if err != nil {
 		return err
 	}
 	// The painter fades a caption over the second after its time is up.
 	shown.Seconds = 1
-	p.captions.Paint(&rackpic.Image{W: p.opt.Width, H: p.opt.Height, Px: px}, shown, 1+fade)
+	h := p.opt.Height - covers
+	shown = CaptionInRoom(shown, float64(h)/float64(p.opt.Height))
+	p.captions.Paint(&rackpic.Image{W: p.opt.Width, H: h, Px: px[:p.opt.Width*h*3]}, shown, 1+fade)
 	return nil
 }
 

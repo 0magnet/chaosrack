@@ -409,6 +409,14 @@ func (vs *viewState) fitTo(ext float32) {
 	vs.updateViewMatrix()
 }
 
+// standNow puts the camera where the zoom and the fit have it.
+func (vs *viewState) standNow() {
+	if dist := snugDist(vs.initDist, vs.snug, vs.ctl.zoom); dist != vs.defaultDist {
+		vs.defaultDist = dist
+		vs.updateViewMatrix()
+	}
+}
+
 // fitDistFor converts a content extent into a camera distance that shows
 // the whole thing: ~3× the extent, clamped, and backed off further on
 // portrait screens — the projection scales the horizontal FOV by the
@@ -762,12 +770,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		persistFrame(false)
 		// Still allow camera interaction while paused (zoom read
 		// from the Go-side cache instead of parseFloat per frame).
-		zoomVal := view.ctl.zoom
-		newDist := snugDist(view.initDist, view.snug, zoomVal)
-		if newDist != view.defaultDist {
-			view.defaultDist = newDist
-			view.updateViewMatrix()
-		}
+		view.standNow()
 		// Still allow drag while paused (view.ball.orient is updated by the
 		// pointer handlers; rebuild+upload so it shows).
 		view.rebuildModelMatrix()
@@ -805,6 +808,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		gradientScanOwed = false
 		refreshGradient()
 	}
+	scenePlaying.cutPass()
 	modelMark := timingStart()
 	switch {
 	case splitDrawing():

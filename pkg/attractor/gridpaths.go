@@ -306,3 +306,42 @@ func GridCloudFew(places *map[[3]float32]struct{}, newest func(k int) ([3]float3
 	}
 	return true
 }
+
+// FlowFit is how far flow model is to be taken to reach, at its constants now,
+// for a camera fitted to that and zoomed by zoom to show it as large as a render
+// does. A render fits the settled figure round its own middle. It is 0 for a
+// model with no settled figure.
+func FlowFit(model string, zoom float64) float64 {
+	o := dynamics.DefaultTrajectory()
+	o.Free = true
+	if sys, ok := dynamics.FlowFor4(model); ok && sys.Settle > 0 {
+		o.Transient, o.Duration = sys.Settle, sys.Settle/2
+	}
+	run := dynamics.Trajectory(model, o)
+	reach := 0.0
+	for _, p := range run {
+		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+	}
+	if reach == 0 {
+		return 0
+	}
+	const (
+		filled = 0.85   // of half the height, by a render's figure
+		half   = 0.4142 // of half the height over the distance, tan 22.5°
+	)
+	stand := float64(zoomedDist(float32(3*reach), float32(zoom))) / (3 * reach)
+	stand *= gridPathApartMost(run) / filled / half
+	if fit := stand / (1 - zoom/100); fit < 100 {
+		return fit / 3
+	}
+	return (stand + zoom) / 3
+}
+
+// gridPathApartMost is how far run gets from its box's middle.
+func gridPathApartMost(run [][3]float64) float64 {
+	mid, most := BoundsMid(run), 0.0
+	for _, p := range run {
+		most = max(most, gridPathApart(p, mid))
+	}
+	return most
+}

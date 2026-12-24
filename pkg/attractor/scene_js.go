@@ -28,6 +28,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/racklink"
@@ -52,6 +53,7 @@ type scenePlayer struct {
 	rate   int
 	start  float64 // the context time the scene's first sample plays at
 	made   int64   // samples the scene has been stepped through
+	cut    bool    // the frame to come is the first of another model
 	queue  []sceneMoment
 	split  js.Value // the scene's sound, parted onto the SCENE columns
 	set    map[string]string
@@ -523,10 +525,18 @@ func (s *scenePlayer) show(out scenekit.Out) {
 	}
 	ly := out.Layers[i]
 	opening.off = true
+	came := ly.Model != "" && ly.Model != run.selectedMode
 	if !s.modelShow(i, ly) {
 		return
 	}
 	owed.withDeferredLayout("", func() { s.controlsShow(ly) })
+	s.cut = s.cut || came
+	if came && dynamics.HasFlow(ly.Model) {
+		// As render frames it: the trail so far has another size each time.
+		if reach := FlowFit(ly.Model, float64(view.ctl.zoom)); reach > 0 {
+			view.fitTo(float32(reach))
+		}
+	}
 	shd.sceneLayer(ly.Shader, ly.ShaderSet, s.cond)
 	routed := false
 	for _, id := range slices.Sorted(maps.Keys(ly.Route)) {
@@ -617,7 +627,7 @@ func (s *scenePlayer) captionFollow(c *scenekit.Caption) {
 	}
 	if words != s.words {
 		s.words = words
-		captionShow(racklink.Caption{Text: words.Text, Position: words.Position, Size: words.Size})
+		captionShow(scene.CaptionInRoom(racklink.Caption{Text: words.Text, Position: words.Position, Size: words.Size}, scenePanel.room()))
 	}
 	if words.Text != "" {
 		captionBand().Get("style").Set("opacity", strconv.FormatFloat(1-fade, 'f', 2, 64))
@@ -859,4 +869,19 @@ func (s *scenePlayer) heardTime() float64 {
 		t = math.Mod(t, float64(n)/float64(s.rate))
 	}
 	return max(t, 0)
+}
+
+// cutPass draws the first frame of another model once unseen, so that the
+// camera is fitted to it. That frame is held for as long as the change takes.
+func (s *scenePlayer) cutPass() {
+	if !s.cut {
+		return
+	}
+	s.cut = false
+	if len(viewRects()) > 1 {
+		return
+	}
+	drawViewPasses(run.selectedMode)
+	view.standNow()
+	glctx.GL.Call("clear", glctx.Types.ColorDepthBufferBit)
 }
