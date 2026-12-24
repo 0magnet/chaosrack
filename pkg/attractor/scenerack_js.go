@@ -32,6 +32,7 @@ var scenePanel scenePanelRise
 const scenePanelCSS = `
 body.rack-below .rack-window{transform:translateY(110%);will-change:transform}
 body.rack-unseen .rack-window{visibility:hidden}
+body.rack-veiled .runit:not(.rack-front){visibility:hidden}
 body.rack-below>:is(.scene-bar,.scene-keys),body.rack-below .seat-osd{display:none!important}
 body.rack-below #panel-toggle:not(:hover){opacity:0}
 #rack-shade{position:fixed;left:0;right:0;bottom:0;height:0;pointer-events:none;z-index:var(--z-panel-raised);background:linear-gradient(to top,#000,transparent)}
@@ -49,7 +50,7 @@ func (p *scenePanelRise) hold() {
 		st.Set("textContent", scenePanelCSS)
 		dom.Doc.Get("head").Call("appendChild", st)
 	}
-	dom.Body.Get("classList").Call("add", "rack-below", "rack-unseen")
+	dom.Body.Get("classList").Call("add", "rack-below", "rack-unseen", "rack-still")
 	measureStage()
 }
 
@@ -59,13 +60,11 @@ func (p *scenePanelRise) unseen() bool { return p.held && p.up == 0 }
 
 // seen does what was put off while nobody could see the panel.
 func (p *scenePanelRise) seen() {
-	dom.Body.Get("classList").Call("remove", "rack-unseen")
+	dom.Body.Get("classList").Call("remove", "rack-unseen", "rack-still")
 	quantizeModuleWidths()
 	annotateControlTooltips()
 	lyap.scheduleLyapunov(0)
-	if gl := js.Global().Get("chaosrackPanelGL"); gl.Truthy() {
-		gl.Call("redraw")
-	}
+	panelGLRedraw()
 }
 
 // raise brings the panel up for good, wherever the scene had it.
@@ -76,7 +75,7 @@ func (p *scenePanelRise) raise() {
 	p.promptHide()
 	unseen := p.unseen()
 	p.held, p.up = false, 1
-	dom.Body.Get("classList").Call("remove", "rack-below", "rack-unseen")
+	dom.Body.Get("classList").Call("remove", "rack-below", "rack-unseen", "rack-still")
 	if w := scenePanelWindow(); w.Truthy() {
 		w.Get("style").Set("transform", "")
 	}
@@ -86,8 +85,85 @@ func (p *scenePanelRise) raise() {
 	}
 	if unseen {
 		p.seen()
+		dom.Body.Get("classList").Call("remove", "rack-veiled")
+	} else {
+		laterMS(rackUnveilMS, p.unveil)
 	}
 	measureStage()
+}
+
+// frontPaint has the browser paint the panel once, below the window, before
+// anything plays: the first painting takes a slow graphics chip two seconds, and
+// holds up the picture for as long. Only the bays the rise will show are
+// painted, since those stand still while the scene turns the others' knobs.
+func (p *scenePanelRise) frontPaint() {
+	w := scenePanelWindow()
+	if !w.Truthy() {
+		return
+	}
+	edge := w.Call("getBoundingClientRect")
+	bays := w.Call("querySelectorAll", ".runit")
+	for i := range bays.Length() {
+		r := bays.Index(i).Call("getBoundingClientRect")
+		front := r.Get("bottom").Float() > edge.Get("top").Float() && r.Get("top").Float() < edge.Get("bottom").Float()
+		bays.Index(i).Get("classList").Call("toggle", "rack-front", front)
+	}
+	classes := dom.Body.Get("classList")
+	classes.Call("add", "rack-veiled")
+	classes.Call("remove", "rack-unseen", "rack-still")
+	panelGLRedraw()
+	laterMS(rackPaintMS, func() {
+		if p.unseen() {
+			classes.Call("add", "rack-still")
+		}
+	})
+}
+
+// rackPaintMS is how long the panel's painter gets for its one frame, and
+// rackUnveilMS how far apart the other bays are painted after the rise.
+const rackPaintMS, rackUnveilMS = 800, 250
+
+// unveil paints the bays the rise did not show, one at a time and from the
+// front outward.
+func (p *scenePanelRise) unveil() {
+	if p.held {
+		return // a scene has the panel again
+	}
+	classes := dom.Body.Get("classList")
+	if w := scenePanelWindow(); w.Truthy() {
+		bays := w.Call("querySelectorAll", ".runit")
+		front := func(i int) bool {
+			return i >= 0 && i < bays.Length() && bays.Index(i).Get("classList").Call("contains", "rack-front").Bool()
+		}
+		for i := range bays.Length() {
+			if !front(i) && (front(i-1) || front(i+1)) {
+				bays.Index(i).Get("classList").Call("add", "rack-front")
+				panelGLRedraw()
+				laterMS(rackUnveilMS, p.unveil)
+				return
+			}
+		}
+	}
+	classes.Call("remove", "rack-veiled")
+	panelGLRedraw()
+}
+
+// laterMS calls f once, ms milliseconds from now.
+func laterMS(ms int, f func()) {
+	var fn js.Func
+	fn = js.FuncOf(func(js.Value, []js.Value) any {
+		fn.Release()
+		f()
+		return nil
+	})
+	js.Global().Call("setTimeout", fn, ms)
+}
+
+// panelGLRedraw has the panel's painter measure and draw it all again.
+func panelGLRedraw() {
+	if gl := js.Global().Get("chaosrackPanelGL"); gl.Truthy() {
+		gl.Call("redraw")
+	}
 }
 
 // follow puts the panel as far up as the scene has it, and the picture in
@@ -99,6 +175,9 @@ func (p *scenePanelRise) follow(up float64) {
 	}
 	if !p.opened {
 		p.opened = p.moduleOpen()
+		if p.opened {
+			p.frontPaint()
+		}
 	}
 	if up == p.up {
 		return
@@ -243,4 +322,13 @@ func (s *scenePlayer) lead() float64 {
 		return 0.9
 	}
 	return sceneLead
+}
+
+// room is the share of the window's height the panel leaves the picture, 1
+// where no scene raises it.
+func (p *scenePanelRise) room() float64 {
+	if !p.held {
+		return 1
+	}
+	return stage.y1 - stage.y0
 }

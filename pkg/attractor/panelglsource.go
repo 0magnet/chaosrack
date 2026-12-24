@@ -154,8 +154,10 @@ const panelGLSource = `(function (sheet) {
     var frames = doc.querySelectorAll(".modules.rack-frame"), best = null, area = 0;
     for (var i = 0; i < frames.length; i++) {
       var r = frames[i].getBoundingClientRect();
+      // A panel a scene has below the window (scenerack_js.go) counts whole.
+      var below = doc.body.classList.contains("rack-below");
       var w = Math.min(r.right, win.innerWidth) - Math.max(r.left, 0);
-      var h = Math.min(r.bottom, win.innerHeight) - Math.max(r.top, 0);
+      var h = below ? r.height : Math.min(r.bottom, win.innerHeight) - Math.max(r.top, 0);
       if (w > 0 && h > 0 && w * h > area) { area = w * h; best = frames[i]; }
     }
     if (!best) return null;
@@ -1111,7 +1113,7 @@ const panelGLSource = `(function (sheet) {
     frameAsked = false;
     // A scene has the panel out of sight (scenerack_js.go), which asks when it
     // comes.
-    if (doc.body.classList.contains("rack-unseen")) {
+    if (doc.body.classList.contains("rack-still")) {
       if (!canvas) makeCanvas(); // the slow part, before anything plays
       return;
     }
