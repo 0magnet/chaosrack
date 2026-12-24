@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat Chords — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/flatchord.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Flat Chords — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/flatchord.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/flatchord.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flat Chords — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/flatchord.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Flat Chords — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/flatchord.html",
+"description":"Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/flatchord.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Flat Chords</h1>
+<div class="class">parametric · <code>#flatchord</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#flatchord&amp;lw=2&amp;p.flatchord-beside=2&amp;p.flatchord-dim=1&amp;rot=12,25,0"><img src="../docs/img/model/flatchord.jpg" alt="Flat Chords drawn by chaosrack" loading="lazy"></a><figcaption>Flat Chords</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#flatchord&amp;lw=2&amp;p.flatchord-beside=2&amp;p.flatchord-dim=1&amp;rot=12,25,0"><img src="../docs/img/model/flatchord.gif" alt="Flat Chords, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.
+Add up the first 23 overtones of a note and they all pull the same way once in each cycle: a spike, nearly five times the mean loudness. Take the right ones away instead of adding them, and the spike is gone. The overtones and their strength are the same.</p>
+<p>The figure at the left is that flat chord, drawn as X and Y. How far it is from its middle is how loud it is at that moment, so an even chord would stay on the red circle. BESIDE puts another choice next to it, at the same size: plain adds all of them, random throws a coin for each, THROW being which throw, and shapiro is an old recipe.
+COUNT is how many overtones there are. PEAK under the knobs is how loud the flat chord gets, and SIDE the one next to it, with 1.00 the mean. DIM at 3-D draws time upward, so the flat chord is a tube and a spike sticks out.
+Notes light a moment: C is the first twelfth of the cycle, and each semitone the next.</p>
+<p>The sound: Model Out plays the chord, 110 Hz at the default SPD. HEAR is which of the two, the flat one or the one beside it. Both have the same overtones and the same power, and only the peak differs. The plain one is a sharp buzz, a click for each cycle, and the flat one a smoother drone. The Keys play it with SHP on outline.
+That is of use too: a radio or a loudspeaker with a limit to its swing can send more power with a flat chord.</p>
+<p>What is proved: that plain signs always spike to the root of COUNT, and that shapiro&#39;s never pass 1.42 at 2, 4, 8 and so on up to any doubling. Also that for every COUNT there is a choice that stays between two fixed numbers, both above 0. P. Balister, B. Bollobás, R. Morris, J. Sahasrabudhe and M. Tiba proved that in 2020.
+What we checked by computer: the peaks named here, and that each choice has the same power. The flat signs are the best we found in a minute of searching for each COUNT, and there may be better ones.
+What is claimed: OpenAI published in the autumn of 2026 that with enough overtones the loudness can be made as even as you like, up and down. The part about the peak is checked in Lean, a proof checker. For the full claim we found no such check, and no referee&#39;s report for either.
+It gives no recipe, and says nothing about the numbers here. With up to 64 overtones the loudness still goes from about a half to 1.4 times the mean, so this picture is near the idea and not the theorem.
+What is only our picture: the notes, and the two side by side.</p>
+<p>Sources: P. Balister and others, Flat Littlewood polynomials exist, Annals of Mathematics 192 (2020), pages 977 to 1004, arXiv:1907.09464.
+https://github.com/openai/math, lean/docs/076.md and family 076 in CONTENTS.md. https://erdosproblems.ai/wiki/problems/polynomials/E1150.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#flatchord">Open Flat Chords in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="billiard.html">Billiards</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="dcover.html">Double Cover</a> →</span>
+</div>
+</div>
+</body>
+</html>
