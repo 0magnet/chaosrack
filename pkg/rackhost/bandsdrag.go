@@ -22,6 +22,7 @@ type bandsDots interface {
 
 // bandsDrag is the scene the dots were last drawn in, and the dot in hand.
 type bandsDrag struct {
+	key   string // the model it is
 	view  rasterview.View
 	w, h  int // 0 while the dots are not on show, or are in a grid
 	reach float64
@@ -34,7 +35,8 @@ type bandsDrag struct {
 // maybe by the Lattice.
 func (d *bandsDrag) drawn(key string, cells int, inLat bool, o attractor.DrawOptions) {
 	d.w, d.h = 0, 0
-	if key == bandsKey && cells <= 1 && !inLat && len(o.Fit) > 0 {
+	d.key = key
+	if cells <= 1 && !inLat && len(o.Fit) > 0 {
 		d.view, d.w, d.h = o.View, o.Width, o.Height
 		d.reach = farthest(o.Fit, attractor.BoundsMid(o.Fit))
 	}
@@ -45,7 +47,7 @@ func (d *bandsDrag) drawn(key string, cells int, inLat bool, o attractor.DrawOpt
 // held.
 func (r *Rack) bandsPointer(w, h int, x, y float64, kind string) bool {
 	d := &r.scene.bands
-	if d.w == 0 && !d.held || w <= 0 || h <= 0 {
+	if d.key != bandsKey || d.w == 0 && !d.held || w <= 0 || h <= 0 {
 		return false
 	}
 	r.mu.Lock()

@@ -42,7 +42,7 @@ func (k *keyboard) pedalNoteOff(midi int) {
 		k.noteOff(midi)
 		return
 	}
-	if _, held := k.voices[midi]; !held && !k.arp.held[midi] {
+	if _, held := k.voices[midi]; !held && !k.arp.held[midi] && !k.hand.Holds(midi) {
 		return
 	}
 	if k.pedal.kept == nil {

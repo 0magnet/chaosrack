@@ -149,6 +149,7 @@ func wireModelInput() {
 		shd.pointerRelease()
 		grab.grabEnd()
 		beadHand.letGo()
+		playHand.letGo()
 		grab.spinEnd()
 		grab.tiltEnd()
 		return nil
@@ -246,6 +247,7 @@ func wireModelInput() {
 		if args[0].Get("touches").Get("length").Int() == 0 {
 			grab.grabEnd() // last finger up: let go of the figure
 			beadHand.letGo()
+			playHand.letGo()
 			shd.pointerRelease()
 		}
 		dragging = false
@@ -440,7 +442,7 @@ func wireWheelBindings() {
 // Rubber Bands (beadgrab_js.go). Off them, a press
 // turns the view as always, and neither needs a mode set first.
 func pressTakesFigure(clientX, clientY float64) bool {
-	return measurePick(clientX, clientY) || beadHand.take(clientX, clientY) || grab.grabBegin(clientX, clientY)
+	return measurePick(clientX, clientY) || beadHand.take(clientX, clientY) || playHand.take(clientX, clientY) || grab.grabBegin(clientX, clientY)
 }
 
 // hoverFigure is the cursor's affordance over the figure: the point a press
@@ -523,16 +525,18 @@ func pressTakesText(t js.Value) bool {
 // to pointer, or lets go of it if nothing is pressed any more. It reports
 // whether there was anything in hand.
 func figureHeldMoved(pointer js.Value, pressed bool) bool {
-	if !beadHand.held && !grab.grabState.held {
+	if !beadHand.held && !playHand.held && !grab.grabState.held {
 		return false
 	}
 	switch {
-	case !pressed && beadHand.held:
-		beadHand.letGo()
 	case !pressed:
+		beadHand.letGo()
+		playHand.letGo()
 		grab.grabEnd()
 	case beadHand.held:
 		beadHand.move(pointer.Get("clientX").Float(), pointer.Get("clientY").Float())
+	case playHand.held:
+		playHand.touch(pointer.Get("clientX").Float(), pointer.Get("clientY").Float(), "move")
 	default:
 		grab.grabMove(pointer.Get("clientX").Float(), pointer.Get("clientY").Float())
 	}

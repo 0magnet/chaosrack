@@ -258,6 +258,7 @@ func (o *Offline) Frame(w, h int, l, r []float32) (img *rackpic.Image, spkL, spk
 	o.frame++
 	o.r.mu.Lock()
 	o.r.outlineLook() // before the notes, which are made before the scene
+	o.r.chordsFollow()
 	o.r.mu.Unlock()
 	o.now = o.epoch.Add(time.Duration(int64(o.frame) * int64(time.Second) / int64(o.fps)))
 	// The speakers' samples, and with them the rack's signal, made up to

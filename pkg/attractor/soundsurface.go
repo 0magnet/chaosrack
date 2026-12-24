@@ -27,9 +27,12 @@ func surfaceFigure(s *rasterview.Surface, reach float64) Figure {
 type harmonyTorus struct {
 	*harmony.Torus
 	*beamLook
+	hand *torusHand
 }
 
-func newHarmonyTorus() harmonyTorus { return harmonyTorus{harmony.NewTorus(), &beamLook{}} }
+func newHarmonyTorus() harmonyTorus {
+	return harmonyTorus{harmony.NewTorus(), &beamLook{}, &torusHand{}}
+}
 
 func (t harmonyTorus) Set(id string, v float32) bool {
 	switch id {
@@ -44,6 +47,14 @@ func (t harmonyTorus) Set(id string, v float32) bool {
 		t.Beamed = !t.solid
 	case "harmony-names":
 		t.Names = v > 0.5
+	case "harmony-chord":
+		t.Helper.Notes = [3]int{0, 3, 4}[min(max(int(v+0.5), 0), 2)]
+	case "harmony-key":
+		t.Helper.Scale.Tonic = min(max(int(v+0.5), 0), harmony.Classes-1)
+	case "harmony-scale":
+		t.Helper.Scale.Minor = v > 0.5
+	case "harmony-play":
+		t.Helper.Walk = v > 0.5
 	default:
 		return false
 	}

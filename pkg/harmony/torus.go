@@ -23,6 +23,7 @@ type Torus struct {
 	Names    bool          // the notes' names are on them
 	Beamed   bool          // drawn by Beam, whose notes are dots
 	View     beampath.View // the side it is seen from, for its names (beam.go)
+	Helper   Helper        // the chord helper (chord.go)
 
 	turn   [2]float64 // how far it has turned, in steps round the ring and tube
 	names  beampath.Labels
@@ -33,6 +34,9 @@ type Torus struct {
 	pic    *image.RGBA
 	fading float64 // how much of the path is left, in silence
 	stood  float64 // seconds since the newest stop
+
+	last      Triad // the last chord heard that is a triangle
+	lastKnown bool
 
 	painted   [tilePath + 1]int // how lit each tile was painted, in paintSteps, plus 1
 	named     [Classes]int      // the same for each name's disc
@@ -133,6 +137,9 @@ func (t *Torus) Advance(dt float64) {
 		return
 	}
 	settled := t.Listener.Advance(dt)
+	if settled {
+		t.follow()
+	}
 	last := t.turn
 	if n := len(t.stops); n > 0 {
 		last = t.stops[n-1]
@@ -297,6 +304,7 @@ func (t *Torus) Surface() *rasterview.Surface {
 		t.knob(p, at, knobRadius+knobSwell*level[p])
 	}
 	t.path()
+	t.marksRibbon()
 	return &rasterview.Surface{Verts: t.verts, Faces: t.faces, Pic: t.pic, PicChange: t.picChange}
 }
 

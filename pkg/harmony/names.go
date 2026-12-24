@@ -120,3 +120,6 @@ func (t *Torus) name(p int, color [3]float64, level float64, put func(x, y int, 
 		}
 	}
 }
+
+// NoteNames are all twelve, C first.
+func NoteNames() []string { return noteNames[:] }

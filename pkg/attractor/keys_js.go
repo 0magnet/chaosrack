@@ -8,6 +8,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/rackspec"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
@@ -39,6 +40,7 @@ type keyboard struct {
 	stereo    keysStereo
 	arp       keyArp
 	pedal     keyPedal
+	hand      harmony.ChordHand // the chords held (figurehand_js.go)
 	on        bool
 	ctx       js.Value          // shared ctx while the lease is held
 	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
@@ -258,11 +260,9 @@ func (k *keyboard) updateRouting() {
 	}
 }
 
-func (k *keyboard) noteOn(midi int) { k.noteOnAt(midi, 0, 1) }
-
-// noteOnAt holds midi down from audio time t0, or now if that is earlier, at
-// level, until noteOff.
-func (k *keyboard) noteOnAt(midi int, t0, level float64) {
+// soundOn holds note midi from audio time t0, or now if that is earlier, at
+// level, until soundOff.
+func (k *keyboard) soundOn(midi int, t0, level float64) {
 	if _, held := k.voices[midi]; held {
 		return
 	}
@@ -341,7 +341,7 @@ func (k *keyboard) glide(x, y float64, note *int) {
 	*note = last
 	passing := path[:len(path)-1]
 	ctx := k.ensureGraph()
-	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() {
+	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() || chordHelper().Notes > 0 {
 		k.noteOn(last)
 		return
 	}
@@ -378,7 +378,7 @@ func (k *keyboard) midiAt(x, y float64) (int, bool) {
 	return m, err == nil
 }
 
-func (k *keyboard) noteOff(midi int) {
+func (k *keyboard) soundOff(midi int) {
 	if el, ok := k.keyEls[midi]; ok {
 		el.Get("classList").Call("remove", "held")
 	}
@@ -397,11 +397,12 @@ func (k *keyboard) noteOff(midi int) {
 
 func (k *keyboard) allOff() {
 	for m := range k.voices {
-		k.noteOff(m)
+		k.soundOff(m)
 	}
 	for m := range k.arp.held {
-		k.noteOff(m)
+		k.soundOff(m)
 	}
+	k.hand.Clear()
 	clear(k.pedal.kept)
 	k.mouseNote = -1
 }

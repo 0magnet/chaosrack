@@ -43,6 +43,7 @@ func (t *Torus) Beam(path *beampath.Path) {
 	}
 	loop(0, 2)
 	t.chordsBeam(path)
+	t.marksBeam(path)
 	t.wayBeam(path)
 	var labels []beampath.Label
 	for p := range Classes {

@@ -535,6 +535,26 @@ name — the notes' names beside them, or none.
 <!-- key: p.harmony-look -->
 look — beam draws it as one beam would on an XY scope, so the line width, trail, phosphor and colors act on it and Model Out plays it; solid draws discs on a shaded tube.
 
+### Harmony Torus chord
+
+<!-- key: p.harmony-chord -->
+chord — has one key of the Keys play a chord of KEY and SCALE: the note and every other one above it, three notes or, at 7th, four. A key outside the scale plays the one below it. Small triangles then mark the chords that follow well. Off, a key is a note. It works while the torus is on show.
+
+### Harmony Torus key
+
+<!-- key: p.harmony-key -->
+key — the home note of the chords that CHORD and PLAY use. Does nothing while both are off.
+
+### Harmony Torus scale
+
+<!-- key: p.harmony-scale -->
+scale — whether the chords are of the major or the minor scale on KEY. Does nothing while CHORD and PLAY are off.
+
+### Harmony Torus play
+
+<!-- key: p.harmony-play -->
+play — press a triangle of the torus to hold its chord on the Keys, and drag to walk from chord to chord. A press beside the torus still turns it. Off, a drag anywhere turns it.
+
 ### Song Sphere lag
 
 <!-- key: p.songsphere-lag -->

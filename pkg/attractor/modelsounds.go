@@ -3,6 +3,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/colormap"
+	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/quad"
 	"github.com/0magnet/chaosrack/pkg/takens"
 	"github.com/0magnet/chaosrack/pkg/videoin"
@@ -146,6 +147,10 @@ var modelHarmony = Model{
 		modelKnob("harmony-fat", "fat", 0.52, 0.2, 0.8, 0.02),
 		modelDial("harmony-names", "name", 0, []string{"off", "on"}, nil),
 		lookDial("harmony-look"),
+		unswept(modelDial("harmony-chord", "chord", 0, []string{"off", "triad", "7th"}, nil)),
+		unswept(modelDial("harmony-key", "key", 0, harmony.NoteNames(), nil)),
+		unswept(modelDial("harmony-scale", "scale", 0, []string{"major", "minor"}, nil)),
+		unswept(modelDial("harmony-play", "play", 0, []string{"off", "on"}, nil)),
 	},
 }
 

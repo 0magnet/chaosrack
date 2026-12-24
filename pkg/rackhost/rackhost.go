@@ -1257,6 +1257,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Lock()
 	r.showAngles(angle)
 	r.outlineLook()
+	r.chordsFollow()
 	r.mu.Unlock()
 
 	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
@@ -1628,7 +1629,7 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {
 		return nil
 	}
-	if kind != "wheel" && r.bandsPointer(w, h, x, y, kind) {
+	if kind != "wheel" && (r.bandsPointer(w, h, x, y, kind) || r.figureHand(w, h, x, y, kind)) {
 		return nil
 	}
 	if kind != "wheel" && w > 0 && h > 0 {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
+	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/outline"
 )
@@ -467,7 +468,9 @@ type keyBank struct {
 	clock int
 	arp   keyArp
 	// beat is the Matrix's clock as the buffer being made begins.
-	beat keysynth.Clock
+	beat   keysynth.Clock
+	helper harmony.Helper // what a key plays, and the chords held (figurehand.go)
+	hand   harmony.ChordHand
 	// room is the echo and the reverb after the notes.
 	room *keysynth.RoomSound
 	// lfoPh is where the LFO is in its wave, and lfoXs its values through the
@@ -608,8 +611,8 @@ func (k *keyBank) add(v *keyVoice) {
 	k.voices = append(k.voices, v)
 }
 
-// down sounds midi until up, starting wait samples from now.
-func (k *keyBank) down(midi, wait int) {
+// press sounds midi until lift, starting wait samples from now.
+func (k *keyBank) press(midi, wait int) {
 	if _, ok := k.held[midi]; ok {
 		return
 	}
@@ -622,8 +625,8 @@ func (k *keyBank) down(midi, wait int) {
 	k.strikes.Add(midi)
 }
 
-// up lets midi go.
-func (k *keyBank) up(midi int) {
+// lift lets midi go.
+func (k *keyBank) lift(midi int) {
 	if k.letGo != nil {
 		k.letGo(midi)
 	}

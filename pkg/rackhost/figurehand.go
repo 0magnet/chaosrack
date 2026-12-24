@@ -1,0 +1,115 @@
+package rackhost
+
+import (
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/harmony"
+	"github.com/0magnet/chaosrack/pkg/keysynth"
+)
+
+// down holds key midi, wait samples from now: a note, or the chord the
+// Harmony Torus's helper makes of it.
+func (k *keyBank) down(midi, wait int) {
+	if k.helper.Notes == 0 {
+		k.press(midi, wait)
+		return
+	}
+	if !k.hand.Holds(midi) {
+		k.chordDown(midi, wait, k.helper.Scale.Chord(midi, k.helper.Notes))
+	}
+}
+
+// chordDown holds notes under key midi.
+func (k *keyBank) chordDown(midi, wait int, notes []int) {
+	k.hand.Down(midi, notes)
+	for _, n := range notes {
+		if n >= keysynth.RangeLow && n <= keysynth.RangeHigh {
+			k.press(n, wait)
+		}
+	}
+}
+
+// up lets key midi go, and the chord it was.
+func (k *keyBank) up(midi int) {
+	for _, n := range k.hand.Up(midi) {
+		k.lift(n)
+	}
+}
+
+// chordsFollow has the Keys play what the figure on show makes of a key.
+// Called with r.mu held.
+func (r *Rack) chordsFollow() {
+	var h harmony.Helper
+	if f, ok := r.playedFigure().(attractor.ChordFigure); ok {
+		h = f.ChordHelper()
+	}
+	s := r.sound
+	s.mu.Lock()
+	s.keys.helper = h
+	s.mu.Unlock()
+}
+
+// playedFigure is the figure on show if a hand can play it, at the panel's
+// knobs, or nil. Called with r.mu held.
+func (r *Rack) playedFigure() attractor.PlayedFigure {
+	key := r.model()
+	v := r.analyzers.figures[key]
+	if v == nil {
+		return nil
+	}
+	f, ok := v.fig.(attractor.PlayedFigure)
+	if !ok {
+		return nil
+	}
+	for _, k := range attractor.ModelOf(key).Knobs {
+		f.Set(k.ID, float32(r.number(k.ID)))
+	}
+	return f
+}
+
+// figureHand has a hand at x, y of a w by h scene play the figure there, and
+// reports whether that is all the hand does. Called with s.mu held.
+func (r *Rack) figureHand(w, h int, x, y float64, kind string) bool {
+	d := &r.scene.bands
+	if w <= 0 || h <= 0 {
+		return false
+	}
+	if kind == "up-shift" {
+		kind = "up"
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	f := r.playedFigure()
+	if f == nil || d.w == 0 && kind != "up" {
+		return false
+	}
+	aspect := d.view.PixelAspect
+	if aspect <= 0 {
+		aspect = 1
+	}
+	see := func(p [3]float64) (sx, sy, near float64) {
+		sx, sy, near = d.view.PointPlace(p, d.w, d.h, d.reach)
+		return sx * aspect, sy, near
+	}
+	took := f.Touch(see, x/float64(w)*float64(d.w)*aspect, y/float64(h)*float64(d.h), kind)
+	if c, ok := f.(attractor.ChordFigure); ok {
+		r.chordTouch(c.ChordTouched())
+	}
+	return took
+}
+
+// chordTouch has the hand on the figure hold notes, and let go of the last.
+// Called with r.mu held.
+func (r *Rack) chordTouch(notes []int) {
+	s := r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.keys.hand.Is(attractor.ChordTouchKey, notes) {
+		return
+	}
+	if s.keys.hand.Holds(attractor.ChordTouchKey) {
+		s.keys.up(attractor.ChordTouchKey)
+	}
+	if len(notes) > 0 {
+		s.keys.chordDown(attractor.ChordTouchKey, 0, notes)
+	}
+}
