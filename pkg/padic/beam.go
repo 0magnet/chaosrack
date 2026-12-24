@@ -157,18 +157,19 @@ func (w *walker) move(to beampath.Point, age, light float64) {
 	}
 	whole := 0.0
 	for i := range to {
-		whole = math.Hypot(whole, to[i]-w.at[i])
+		whole += (to[i] - w.at[i]) * (to[i] - w.at[i])
 	}
+	whole = math.Sqrt(whole)
 	stay := math.Exp(-1 / (moveSteps * 0.42 * w.slew))
 	for range moveSteps {
 		moved := 0.0
 		for i := range to {
 			w.drive[i] = to[i] + (w.drive[i]-to[i])*stay
 			next := w.drive[i] + (w.at[i]-w.drive[i])*stay
-			moved = math.Hypot(moved, next-w.at[i])
+			moved += (next - w.at[i]) * (next - w.at[i])
 			w.at[i] = next
 		}
-		speed := moved * moveSteps / max(whole, 1e-6)
+		speed := math.Sqrt(moved) * moveSteps / max(whole, 1e-6)
 		w.path.To(w.at, age, light*min(1.35/(speed+0.35), 1.6))
 	}
 }
