@@ -236,7 +236,7 @@ func tunes() (out []synth.Note) {
 	sing(barDrop+4, barTakens, 0, 0.7)
 	// Over the sphere, which draws every note, one a beat: at two it flickers.
 	for i := range 2 {
-		for _, n := range synth.Melody([]string{"c5 g5 e5 c6", "b4 e5 g#5 b5"}[i], 1) {
+		for _, n := range synth.Melody([]string{"c5 g5 e5 c6", "b4 e5 b5 e6"}[i], 1) {
 			out = append(out, synth.Note{At: float64((barSphere+i)*4) + n.At, Len: n.Len, Pitch: n.Pitch, Vel: 0.9})
 		}
 	}
