@@ -43,7 +43,7 @@ func sceneFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringArrayVar(&renderScenes, "scene", nil, "draw a scene, a Go program compiled to wasm with pkg/scenekit, that directs one rack per layer (docs/scenes.md); several play one after another, each fading into the next")
 	renderCmd.Flags().StringArrayVar(&renderControls, "control", nil, "with --scene, turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a set, every scene with the control takes it")
 	renderCmd.Flags().Float64Var(&renderCrossfade, "crossfade", 2, "with several --scene, the seconds each fades into the next over")
-	renderCmd.Flags().Float64Var(&renderEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
+	renderCmd.Flags().Float64Var(&renderEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, its own length, or its track)")
 	renderCmd.Flags().StringVar(&renderTransition, "transition", "dissolve", "with several --scene, how each gives way to the next over --crossfade: dissolve, fade (fade:#rrggbb for a color other than black), zoom (zoom:GROWTH), wipe (wipe:DEGREES, 0 from the left), mask (mask:SHAPE or mask:SHAPE:COUNT, as mask:hex:12), pixelate, ripple, glitch, slitscan, or cut (docs/scenes.md)")
 	renderCmd.Flags().StringVar(&renderKeys, "keys", "", "with --scene, move the scene's controls by the keys in this sheet, JSON as the page's key editor saves it (docs/scenes.md), in place of any the scene carries")
 }
@@ -102,6 +102,7 @@ func renderSceneFile(cmd *cobra.Command) error {
 	if err != nil {
 		return err
 	}
+	p.PanelPaintSet(scenePanel)
 	for _, s := range renderControls {
 		if err := setSceneControl(p, s); err != nil {
 			return err
@@ -126,12 +127,14 @@ func renderSceneFile(cmd *cobra.Command) error {
 			if !live {
 				frames = loop
 			}
+		} else if n := p.Frames(); n > 0 && !live {
+			frames = n
 		} else if tl, _ := p.Track(); len(tl) > 0 && !live {
 			frames = rackLength(cmd, false, len(tl))
 		}
 	}
 	if frames <= 0 && !live {
-		return errors.New("how long? the scene is not a loop and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
+		return errors.New("how long? the scene is not a loop, does not say how long it is and carries no track: --duration SECONDS, --frames N or a signal to run the length of")
 	}
 	next, lc, err := sceneFeed(live, frames, l, r)
 	if err != nil {
@@ -201,12 +204,13 @@ func renderSceneSet(ctx context.Context, live bool, frames int, l, r []float32) 
 		if err != nil {
 			return err
 		}
+		p.PanelPaintSet(scenePanel)
 		if bg := p.Plan().Background; renderAlpha && bg != "" && !strings.EqualFold(bg, "#000000") {
 			return fmt.Errorf("--alpha keys out a black background, and %s's is %s", file, bg)
 		}
 		n := int(math.Round(renderEach * fps))
 		if n <= 0 {
-			if n = p.LoopFrames(); n <= 0 {
+			if n = p.Frames(); n <= 0 {
 				tl, _ := p.Track()
 				n = int(math.Ceil(float64(len(tl)) * fps / renderSampleRate))
 			}
@@ -375,6 +379,12 @@ func sceneInfo(file string) error {
 	row("abi", strconv.Itoa(p.ABI))
 	if p.LoopSeconds > 0 {
 		row("loop", strconv.FormatFloat(p.LoopSeconds, 'f', -1, 64)+" s")
+	}
+	if p.Seconds > 0 && p.LoopSeconds <= 0 {
+		row("length", strconv.FormatFloat(p.Seconds, 'f', -1, 64)+" s")
+	}
+	if p.Rack != nil {
+		row("rack", "comes up under it, to play")
 	}
 	if p.BPM > 0 {
 		row("tempo", strconv.FormatFloat(p.BPM, 'f', -1, 64)+" BPM")

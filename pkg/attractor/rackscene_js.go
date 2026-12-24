@@ -23,7 +23,7 @@ func (inPageRack) SceneRun(name string, wasm []byte) error {
 
 // SceneStop stops the scene playing, as the bar's stop does.
 func (inPageRack) SceneStop() error {
-	scenePlaying.stop()
+	scenePlaying.end()
 	return nil
 }
 

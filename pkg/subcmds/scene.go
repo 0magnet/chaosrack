@@ -110,7 +110,7 @@ writes Go's instead, and --tinygo fails rather than fall back to it.`,
 	}
 	cmd.Flags().StringVarP(&sceneExport.out, "out", "o", "", "the folder to write, made if it is not there")
 	cmd.Flags().StringArrayVar(&sceneExport.controls, "control", nil, "turn one of the scene's controls, as name=value: a number, or a choice's name (repeatable; chaosrack scene info lists them). In a playlist, every scene with the control takes it")
-	cmd.Flags().Float64Var(&sceneExport.each, "each", 0, "with several scenes, the seconds each plays, fades included (default: its loop, or its track)")
+	cmd.Flags().Float64Var(&sceneExport.each, "each", 0, "with several scenes, the seconds each plays, fades included (default: its loop, its own length, or its track)")
 	cmd.Flags().Float64Var(&sceneExport.crossfade, "crossfade", scene.SetCrossfadeDefault, "with several scenes, the seconds each fades into the next over")
 	cmd.Flags().StringVar(&sceneExport.transition, "transition", "", "with several scenes, how each gives way to the next: dissolve (the default), fade (fade:#rrggbb), zoom (zoom:GROWTH), wipe (wipe:DEGREES), mask (mask:SHAPE[:COUNT]), pixelate, ripple, glitch, slitscan or cut")
 	cmd.Flags().StringVar(&sceneExport.bundle, "bundle", "", "the folder of a scene's Go source, to compile into the player as one wasm (needs Go on PATH)")

@@ -37,6 +37,9 @@ const margin = 8
 // Canvas is the surface drawn into Image, with the view over it (zoom and
 // scroll) and what the pointer is doing.
 type Canvas struct {
+	// scrollbarOff leaves the panel's scrollbar out, for a picture nobody turns.
+	scrollbarOff bool
+
 	// Image is the window's pixels, opaque.
 	Image *image.RGBA
 
@@ -615,6 +618,9 @@ func (c *Canvas) dialSprites(out []panelatlas.Sprite, cell int, x, y float64) []
 }
 
 func (c *Canvas) drawScrollbars() {
+	if c.scrollbarOff {
+		return
+	}
 	cw, ch := c.contentSize()
 	view := c.rack.Size()
 	if c.chrome != nil {
@@ -647,6 +653,9 @@ const pageScrollbar = 15
 // scrollbarWidth is the panel scrollbar's width in device pixels: the
 // page's beside a panel in a window, a thin bar over a rack on its own.
 func (c *Canvas) scrollbarWidth() int {
+	if c.scrollbarOff {
+		return 0
+	}
 	if c.chrome != nil {
 		return max(1, int(math.Round(pageScrollbar*c.baseScale)))
 	}

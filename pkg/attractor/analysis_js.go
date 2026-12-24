@@ -71,7 +71,7 @@ func (l *lyapunovProbe) wireAnalysisModule() {
 // blocks the single wasm thread, and a button that appears to hang while it
 // works looks broken even when it is only busy.
 func (l *lyapunovProbe) scheduleLyapunov(delayMs int) {
-	if !l.on {
+	if !l.on || scenePanel.unseen() {
 		return
 	}
 	if l.pending && l.timer.Truthy() {

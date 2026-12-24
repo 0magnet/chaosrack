@@ -395,6 +395,7 @@ return {
   panel: function (el) {
     var frame = doc.querySelector('.rack-frame');
     if (!frame || P) return function () {};
+    el.classList.add('rack-window');
     el.style.zIndex = '1';
     el.style.display = 'flex';
     el.style.flexDirection = 'column';

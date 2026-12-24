@@ -32,7 +32,7 @@ var (
 // sceneFlags adds --scene, --each, --crossfade and --transition to serve.
 func sceneFlags(cmd *cobra.Command) {
 	cmd.Flags().StringArrayVar(&sceneFiles, "scene", nil, "play this scene, a Go program compiled to wasm with pkg/scenekit, in the page at /?scene=/scene.wasm (docs/scenes.md); several play one after another as a playlist, each crossfading into the next")
-	cmd.Flags().Float64Var(&sceneEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, or its track)")
+	cmd.Flags().Float64Var(&sceneEach, "each", 0, "with several --scene, the seconds each plays, fades included (default: its loop, its length or its track)")
 	cmd.Flags().Float64Var(&sceneCrossfade, "crossfade", scene.SetCrossfadeDefault, "with several --scene, the seconds each crossfades into the next over")
 	cmd.Flags().StringVar(&sceneTransition, "transition", "", "with several --scene, how each gives way to the next: dissolve (the default), fade[:#rrggbb], zoom[:GROWTH], wipe[:DEGREES] or cut (docs/scenes.md)")
 }

@@ -78,7 +78,11 @@ func (s *scenePlayer) playlistLoad(entries []scenePlaylistEntry, each, fade floa
 		s.fail(err)
 		return
 	}
-	if !s.loadStart(entries[0].name, wasm, mine) || len(entries) == 1 {
+	if !s.loadStart(entries[0].name, wasm, mine) {
+		return
+	}
+	if len(entries) == 1 {
+		s.rackPrepare()
 		return
 	}
 	s.playlist = &scenePlaylist{entries: entries, each: each, fade: max(fade, 0), transition: step}

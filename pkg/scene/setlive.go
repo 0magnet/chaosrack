@@ -12,13 +12,16 @@ import (
 const SetCrossfadeDefault = 2.0
 
 // SetPlaySeconds is how long a scene plays in a set, its fades counted in:
-// each when given, else its loop, else its track of trackSeconds.
+// each when given, else its loop, else its Plan's Seconds, else its track of
+// trackSeconds.
 func SetPlaySeconds(plan scenekit.Plan, source string, trackSeconds, each float64) (float64, error) {
 	switch {
 	case each > 0:
 		return each, nil
 	case plan.LoopSeconds > 0:
 		return plan.LoopSeconds, nil
+	case plan.Seconds > 0:
+		return plan.Seconds, nil
 	case trackSeconds > 0:
 		return trackSeconds, nil
 	}

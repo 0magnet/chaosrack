@@ -120,6 +120,8 @@ what it needs. `chaosrack scene info` prints it.
 - `LoopSeconds` makes it a loop. A render with no length draws one loop,
   after drawing it once unrecorded so its trails are as full where it starts
   as where it ends. `In.Phase` runs from 0 up to 1 over it.
+- `Seconds` is how long a scene that is not a loop lasts. A render with no
+  length draws that much, and a set plays it that long.
 - `BPM` and `BeatOffset` give the tempo, which then counts exactly instead
   of being detected.
 - `Controls` are knobs for whoever plays it: sliders, toggles and choices,
@@ -130,6 +132,7 @@ what it needs. `chaosrack scene info` prints it.
 - `Track` names a recording the scene carries, and `Synth` says it makes
   its own sound.
 - `Background` is the color under the layers.
+- `Rack` has the rack itself come up under the scene, below.
 
 `ABI` is filled in by scenekit. A host refuses a scene built for a later one.
 
@@ -302,8 +305,68 @@ so a scene can be drawn with a tab's settings:
 chaosrack render --scene loop.wasm --set takens-tau=72 --set gradient-colors=4 -o loop.mp4
 ```
 
-The page and the standalone player do not play `Out.Keys` yet, and do
-not take `ListenSpeakers`. Render the scene to hear them.
+The page plays `Out.Keys` for a scene whose plan has a `Rack`, and has
+its rack hear the Keys for the whole of it. For any other scene the page
+does neither, and the standalone player never does. Render the scene to
+hear them.
+
+## A model in each cell
+
+On a grid (`view-n`) every cell can draw a model of its own. `Set`
+`grid-cells` gives them all at once, in the form a page link's `cs=` has:
+
+```go
+Set: map[string]any{
+	"view-n":     2, // four cells
+	"grid-cells": "B:.m:aizawa;C:.m:hopf,rings:12;D:.m:harmony,.gc:4",
+}
+```
+
+Cells are lettered from the top left. `.m` is the cell's model, `.gs`,
+`.gc`, `.rf` and `.ps` its color source, map, period and shift, and any
+other name is one of the model's knobs without the model's own name in
+front. A cell left out draws the layer's model, and what a cell does not
+say it has from the rack. An empty text gives every cell back. A cell or
+a model there is none of stops the render.
+
+## Ending in the rack
+
+A scene can end in the instrument that played it. With `Rack` in its plan
+the page keeps the panel below the window, and the scene brings it up
+when it likes:
+
+```go
+scenekit.Plan{Seconds: 80, Rack: &scenekit.RackRise{Module: "Keys"}}
+
+scenekit.Out{RackUp: scenekit.Ease((in.T - 74) / 2)} // from 74 s to 76 s
+```
+
+`RackUp` is 0 with the panel out of sight and 1 with it all the way up.
+Its rows come out of the dark one after another, and the picture moves up
+into the room it leaves. `Module` is the module at the panel's top. It is
+the real panel: it turns and plays from the moment it is seen.
+
+The page gets the panel ready when it first leaves 0, which takes a slow
+machine a second or more. Set it to 0.001 over a still picture a few beats
+before the rise and after the last change of model, so that the rise does not
+pay for it.
+
+After `Seconds` the scene lets go. The model and its controls stay as the
+last frame had them, and the Keys go to the speakers and to the rack, so
+that a Takens or an XY draws what is played on them.
+
+A browser lets a page make sound only after a press. Until then such a
+scene holds its first picture and the page says "click to begin".
+`?panel=rise` keeps the panel below the window from the start, before the
+scene is loaded:
+
+```
+/?scene=/scene.wasm&panel=rise
+```
+
+The ▤ button in the corner brings the panel up at once. `render` draws the
+same panel rising in the video, but on Windows and in the standalone player
+there is no panel and the scene plays alone.
 
 ## Captions
 

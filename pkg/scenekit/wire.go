@@ -55,6 +55,9 @@ type Plan struct {
 	// with no length draws exactly one, and In.Phase runs from 0 to 1 over
 	// it.
 	LoopSeconds float64 `json:"loop_seconds,omitempty"`
+	// Seconds is how long a scene that is not a loop lasts: a render with no
+	// length draws that much, and a set gives it that long. A loop ignores it.
+	Seconds float64 `json:"seconds,omitempty"`
 	// Background is the color under every layer, #rrggbb, black by default.
 	Background string `json:"background,omitempty"`
 	// BPM, when set, is the scene's tempo, and In.Beat counts it exactly
@@ -77,6 +80,21 @@ type Plan struct {
 	Keys string `json:"keys,omitempty"`
 	// Synth is true when the scene makes sound of its own, with Scene.Audio.
 	Synth bool `json:"synth,omitempty"`
+	// Rack, when set, has the rack itself come up under the scene. Nil leaves
+	// the panel where it is.
+	Rack *RackRise `json:"rack,omitempty"`
+}
+
+// RackRise is a scene that ends in the instrument that played it. Its panel
+// waits out of sight below the picture until Out.RackUp raises it, and when
+// Plan.Seconds are over the scene lets go: the panel, the model and its
+// controls stay as they stand, and the Keys play on the speakers and into the
+// rack. The page and chaosrack render draw it; a host from before it, and the
+// standalone player, draw the scene alone.
+type RackRise struct {
+	// Module is the title of the module at the top of the panel as it comes
+	// up, as "Keys", or empty for the panel's first.
+	Module string `json:"module,omitempty"`
 }
 
 // Control is a knob a scene offers.
@@ -192,12 +210,19 @@ type Out struct {
 	// changes, or its Cue does. Nil is a cut. A host from before it cuts.
 	Transition *Transition `json:"transition,omitempty"`
 	// Keys are notes the racks' Keys play, the synthesizer the keyboard
-	// plays, each starting in this frame. A host from before them plays
+	// plays, each starting in this frame. The page plays them for a scene
+	// whose Plan has a Rack, and otherwise, as a host from before them, plays
 	// none.
 	Keys []KeyNote `json:"keys,omitempty"`
 	// Caption is written over the finished frame. Nil is none. The
 	// standalone player and a host from before it write none.
 	Caption *Caption `json:"caption,omitempty"`
+	// RackUp is how far the panel has come up in a scene whose Plan has a
+	// Rack: 0 is out of sight and 1 is all the way. The picture moves up into
+	// the room the panel leaves. The page readies the panel when RackUp first
+	// leaves 0, which takes it a few frames: a thousandth, set early, does that
+	// out of sight.
+	RackUp float64 `json:"rack_up,omitempty"`
 }
 
 // Caption is words over the picture, in plain letters on a dark band.

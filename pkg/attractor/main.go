@@ -201,6 +201,9 @@ func mountPanel() {
 		pictureOnly()
 		panel.Get("style").Set("display", "none")
 		panelStartHidePending = true
+	case "rise":
+		// The scene of the link brings the panel up (scenerack_js.go).
+		scenePanel.hold()
 	case "hidden":
 		panel.Get("style").Set("display", "none")
 		panelStartHidePending = true
@@ -232,6 +235,10 @@ func mountPanelToggle() {
 // togglePanel is the show/hide button's press: bring the controls back if
 // they are hidden or buried under the model, and hide them otherwise.
 func togglePanel(js.Value, []js.Value) any {
+	if scenePanel.held {
+		scenePanel.raise()
+		return nil
+	}
 	loops.tickAhead(loopPanelAhead)
 	p := dom.Doc.Call("getElementById", "controls-panel")
 	if !p.Truthy() {

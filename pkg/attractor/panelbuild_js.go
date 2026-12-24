@@ -474,6 +474,11 @@ func (l *layoutDebts) withDeferredLayout(mode string, f func()) {
 		buildParamPanelNow(mode)
 	}
 	l.deferred = false
+	if scenePanel.unseen() {
+		// Nobody sees the panel, and raising it measures it.
+		l.modelChange = false
+		return
+	}
 	if l.quantize {
 		// Which ends in a skirt pass of its own, so the owed one is paid.
 		if l.modelChange && rackUnmoved(mode) {
@@ -718,7 +723,9 @@ func buildParamPanelNow(mode string) {
 	}
 	quantizeModuleWidths() // param count changed → re-snap module widths
 	if !firstMinute.unseen() {
-		annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
+		if !scenePanel.unseen() {
+			annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
+		}
 	}
 	syncSweptMarks() // a rebuilt row has lost its swept marking
 	cellsShowNow()   // and is the cell's in focus, with its marks

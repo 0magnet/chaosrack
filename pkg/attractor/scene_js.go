@@ -80,6 +80,10 @@ type scenePlayer struct {
 	// playlist start at: -Inf and +Inf outside one.
 	fadeIn, fadeOut float64
 	playlist        *scenePlaylist // the playlist playing, nil for one scene
+	// rackRises is a scene that brings the panel up (scenerack_js.go).
+	rackRises bool
+	// waiting is that the first picture is up while the sound is locked.
+	waiting bool
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
@@ -109,10 +113,25 @@ func (s *scenePlayer) tick() {
 		return
 	}
 	if s.ctx.Get("state").String() != "running" {
+		if s.rackRises {
+			scenePanel.promptShow(s.ctx)
+			if !s.waiting {
+				s.waiting = true
+				s.preview()
+			}
+		}
 		s.say("click the page to start the sound")
 		return
 	}
+	if s.waiting {
+		s.waiting = false
+		scenePanel.promptHide()
+		s.restart()
+	}
 	now := s.ctx.Get("currentTime").Float()
+	if s.rackOver(now) {
+		return
+	}
 	if s.paused {
 		s.keys.draw()
 		s.say("paused")
@@ -129,7 +148,7 @@ func (s *scenePlayer) tick() {
 	if !s.playlistTick(now) {
 		return
 	}
-	target := int64((now + sceneLead - s.start) * rate)
+	target := int64((now + s.lead() - s.start) * rate)
 	for s.made < target {
 		n := int(min(target-s.made, sceneChunk))
 		at := s.start + float64(s.made)/rate
@@ -140,6 +159,7 @@ func (s *scenePlayer) tick() {
 			return
 		}
 		s.play(m, n, at, now, s.fadeIn, s.fadeOut)
+		s.rackKeysPlay(m.Out.Keys, at)
 		s.queue = append(s.queue, sceneMoment{at: at, in: m.In, out: m.Out})
 		s.made += int64(n)
 	}
@@ -220,7 +240,7 @@ func (s *scenePlayer) boot() {
 			if u := a[0].String(); u != "" {
 				go s.loadURL(u)
 			} else {
-				s.stop()
+				s.end()
 			}
 		}
 		if s.cond == nil {
@@ -271,7 +291,9 @@ func (s *scenePlayer) loadURL(u string) {
 func (s *scenePlayer) load(name string, wasm []byte) {
 	s.stop()
 	s.loads++
-	s.loadStart(name, wasm, s.loads)
+	if s.loadStart(name, wasm, s.loads) {
+		s.rackPrepare()
+	}
 }
 
 // loadStart starts the scene in wasm, named name, for load number mine,
@@ -370,6 +392,7 @@ func (s *scenePlayer) stop() {
 	s.captionFollow(nil)
 	s.keys.close()
 	s.cond, s.queue, s.made, s.paused, s.keys, s.fx = nil, nil, 0, false, nil, nil
+	s.rackRises, s.waiting = false, false
 	s.trans, s.playlist = scene.TransitionTracker{}, nil
 	s.fadeIn, s.fadeOut = math.Inf(-1), math.Inf(1)
 	sceneTransition.stop()
@@ -385,9 +408,16 @@ func (s *scenePlayer) stop() {
 	s.funcs = nil
 }
 
+// end is a hand stopping the scene, which leaves the panel up.
+func (s *scenePlayer) end() {
+	s.stop()
+	scenePanel.raise()
+}
+
 // fail stops the scene and says why.
 func (s *scenePlayer) fail(err error) {
 	s.stop()
+	scenePanel.raise()
 	js.Global().Get("console").Call("warn", err.Error())
 	s.showBar(scenekit.Plan{})
 	s.say(err.Error())
@@ -483,6 +513,9 @@ func (s *scenePlayer) drawTransition() {
 // control the scene has changed since it last said.
 func (s *scenePlayer) show(out scenekit.Out) {
 	s.fx = out.FX
+	if s.rackRises {
+		scenePanel.follow(out.RackUp)
+	}
 	s.captionFollow(out.Caption)
 	i := scene.ShownLayer(out.Layers)
 	if i < 0 {
@@ -490,32 +523,10 @@ func (s *scenePlayer) show(out scenekit.Out) {
 	}
 	ly := out.Layers[i]
 	opening.off = true
-	if ly.Model != "" && ly.Model != run.selectedMode {
-		switchedAt := perfNowMS()
-		grid.focusAll() // a layer's model is the rack's
-		if p := rackSetControl("mode-select", ly.Model); p != "" {
-			s.say(fmt.Sprintf("model %s: %s", ly.Model, p))
-			return
-		}
-		frameProbeTimed(switchedAt, frametrace.KindLayer, fmt.Sprintf("layer %d: %s at %.2f s", i, ly.Model, s.heardTime()))
-		// A model's controls and routes are its own: what was set for the last
-		// is set again.
-		clear(s.set)
-		clear(s.routes)
+	if !s.modelShow(i, ly) {
+		return
 	}
-	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
-		soundView.sceneSet(run.selectedMode, id)
-		v, err := scene.ControlValue(ly.Set[id])
-		if err != nil || s.set[id] == v {
-			continue
-		}
-		s.set[id] = v
-		paramGlide = true
-		if p := rackSetControl(id, v); p != "" && p != rackNoControl {
-			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))
-		}
-		paramGlide = false
-	}
+	owed.withDeferredLayout("", func() { s.controlsShow(ly) })
 	shd.sceneLayer(ly.Shader, ly.ShaderSet, s.cond)
 	routed := false
 	for _, id := range slices.Sorted(maps.Keys(ly.Route)) {
@@ -541,6 +552,41 @@ func (s *scenePlayer) show(out scenekit.Out) {
 		view.rebuildModelMatrix()
 		view.updateModelMatrix()
 		rotKnobs.update()
+	}
+}
+
+// modelShow puts the rack on layer i's model, and is false when it cannot.
+func (s *scenePlayer) modelShow(i int, ly scenekit.Layer) bool {
+	if ly.Model != "" && ly.Model != run.selectedMode {
+		switchedAt := perfNowMS()
+		grid.focusAll() // a layer's model is the rack's
+		if p := rackSetControl("mode-select", ly.Model); p != "" {
+			s.say(fmt.Sprintf("model %s: %s", ly.Model, p))
+			return false
+		}
+		frameProbeTimed(switchedAt, frametrace.KindLayer, fmt.Sprintf("layer %d: %s at %.2f s", i, ly.Model, s.heardTime()))
+		// A model's controls and routes are its own: what was set for the last
+		// is set again.
+		clear(s.set)
+		clear(s.routes)
+	}
+	return true
+}
+
+// controlsShow sets each control the scene has changed since it last said.
+func (s *scenePlayer) controlsShow(ly scenekit.Layer) {
+	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
+		soundView.sceneSet(run.selectedMode, id)
+		v, err := scene.ControlValue(ly.Set[id])
+		if err != nil || s.set[id] == v {
+			continue
+		}
+		s.set[id] = v
+		paramGlide = true
+		if p := rackSetControl(id, v); p != "" && p != rackNoControl {
+			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))
+		}
+		paramGlide = false
 	}
 }
 
@@ -663,7 +709,7 @@ func (s *scenePlayer) showBar(plan scenekit.Plan) {
 	}
 	stop := el("button", "✕")
 	stop.Set("title", "stop the scene")
-	on(stop, "click", func(js.Value) { s.stop() })
+	on(stop, "click", func(js.Value) { s.end() })
 	s.bar.Call("appendChild", stop)
 	dom.Doc.Get("body").Call("appendChild", s.bar)
 }

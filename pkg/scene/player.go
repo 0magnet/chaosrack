@@ -35,6 +35,7 @@ type Player struct {
 	images *MaskImages
 	// captions writes the scene's captions.
 	captions rackhost.CaptionPainter
+	panel    panelRise
 }
 
 // layer is one layer's rack and what it was last told, so a control is only
@@ -81,6 +82,15 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 // LoopFrames is how many frames the scene's loop lasts, 0 when it is not one.
 func (p *Player) LoopFrames() int { return p.loop }
 
+// Frames is how many frames the scene lasts by its plan, a loop or not, 0 when
+// it does not say.
+func (p *Player) Frames() int {
+	if p.loop > 0 {
+		return p.loop
+	}
+	return int(math.Round(p.plan.Seconds * float64(p.opt.FPS)))
+}
+
 // Preroll draws a loop once unrecorded, so its trails are as full where it
 // starts as where it ends. T runs below 0 through it.
 func (p *Player) Preroll(ctx context.Context) error {
@@ -116,6 +126,7 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		return nil, nil, nil, fmt.Errorf("scene %s: %w", p.Source(), err)
 	}
 	w, h := p.opt.Width, p.opt.Height
+	covers := p.panelCovers(m.Out.RackUp)
 	px = make([]byte, w*h*3)
 	for i := range w * h {
 		px[i*3], px[i*3+1], px[i*3+2] = p.back.R, p.back.G, p.back.B
@@ -142,7 +153,7 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		}
 		lr.o.CaptureSpeakersSet(ly.ListenSpeakers)
 		lr.o.NotesQueue(layerNotes(m.Out.Keys, i))
-		img, spl, spr, err := lr.o.Frame(w, h, s[0], s[1])
+		img, spl, spr, err := lr.o.Frame(w, h-covers, s[0], s[1])
 		if err != nil && img == nil {
 			return fail(err)
 		}
@@ -158,7 +169,7 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 			}
 			lit = lr.lit(*m, w, h, p.images)
 		}
-		if err := blend(px, img.Px, ly.Blend, 1-min(max(ly.Fade, 0), 1), lit); err != nil {
+		if err := blend(px, p.panel.above(img, len(px)), ly.Blend, 1-min(max(ly.Fade, 0), 1), lit); err != nil {
 			return fail(err)
 		}
 		sl, sr = mixed(sl, spl, n), mixed(sr, spr, n)
@@ -173,6 +184,9 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		p.canvas.Blend(px, p.held, w, h, step)
 	}
 	p.shown = append(p.shown[:0], px...)
+	if err := p.panelDraw(px, covers, m.Out.RackUp); err != nil {
+		return nil, nil, nil, fmt.Errorf("scene %s: %w", p.Source(), err)
+	}
 	if err := p.captionPaint(px, out.Caption); err != nil {
 		return nil, nil, nil, fmt.Errorf("scene %s: caption: %w", p.Source(), err)
 	}
