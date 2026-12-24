@@ -1,8 +1,10 @@
 package rackhost
 
 import (
+	"fmt"
 	"math"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -112,23 +114,24 @@ func (o *Offline) OpeningSet() {
 	o.r.mu.Unlock()
 }
 
-// openedFlow is what the flow on show is framed to in its opening view.
-type openedFlow struct {
+// openedFrame is what the figure on show is framed to in its opening view, and
+// what of.
+type openedFrame struct {
 	frame *attractor.OpeningFrame
 	of    string
-	from  *[3]float64 // the run it was taken from
+	at    []float64 // the constants at the last frame, as a route has them
 }
 
-// follow is the box, as two of its corners, that holds what key's run at its
-// constants reaches and its trail now, and the points it is made of.
-func (f *openedFlow) follow(key, consts string, run, trail [][3]float64) (fit, held [][3]float64) {
-	if len(run) == 0 {
-		return run, trail
+// follow is the box, as two of its corners, that holds what of reaches, framed by
+// made when of is new, and the points it is made of. Its trail now moves the box
+// only while the constants at do.
+func (f *openedFrame) follow(of string, at []float64, made func() *attractor.OpeningFrame, trail [][3]float64) (fit, held [][3]float64) {
+	if f.of != of || f.frame == nil {
+		f.of, f.frame = of, made()
 	}
-	if of := key + consts; f.of != of || f.from != &run[0] {
-		f.of, f.from, f.frame = of, &run[0], attractor.NewOpeningFrame(run)
-	}
-	f.frame.Follow(trail)
+	moving := f.at != nil && !slices.Equal(at, f.at)
+	f.at = at
+	f.frame.Follow(trail, moving)
 	return [][3]float64{f.frame.Low, f.frame.High}, f.frame.Reached
 }
 
@@ -182,15 +185,69 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	return gridMark{text: text, x: max((w-size.X)/2, 0), y: h*9/10 - size.Y, right: w, px: px, ink: [3]uint8{235, 238, 245}}, true
 }
 
-// runningFit is what frames the figure pts of key, whose whole run at its
-// constants is fit, and the points an opening view is fitted to. Called with
-// s.mu held.
-func (s *scene) runningFit(key, consts string, fit, pts [][3]float64, opening bool) (framed, reached [][3]float64) {
-	if opening && dynamics.HasFlow(key) {
-		return s.opened.follow(key, consts, fit, pts)
+// openingConstants are the constants of key now, as its routes have them. Called
+// without r.mu.
+func (r *Rack) openingConstants(key string) (out []float64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, c := range dynamics.Constants(key) {
+		out = append(out, r.number(c.ID))
 	}
-	if opening {
+	return out
+}
+
+// openingMade makes the frame of flow or map key, a cloud of trail points, at the
+// rack's constants. Called with s.mu held and not r.mu.
+func (r *Rack) openingMade(key string, trail int) func() *attractor.OpeningFrame {
+	return func() (f *attractor.OpeningFrame) {
+		r.params.Use(func() {
+			if dynamics.IsMap(key) {
+				f = attractor.NewOpeningMap(key, trail)
+			} else {
+				f = attractor.NewOpeningFrame(attractor.OpeningRun(key, r.params.Yield))
+			}
+		})
+		return f
+	}
+}
+
+// runningFit is what frames the figure pts of key, a flow or a beam that runs on,
+// whose whole run at its constants is fit, and the points an opening view is
+// fitted to. Called with s.mu held and not r.mu.
+func (r *Rack) runningFit(key, consts string, fit, pts [][3]float64, trail int, opening bool) (framed, reached [][3]float64) {
+	s := &r.scene
+	switch {
+	case !opening:
+	case dynamics.HasFlow(key) && len(fit) > 0:
+		return s.opened.follow(consts, r.openingConstants(key), r.openingMade(key, trail), pts)
+	case key == "lissajou":
+		a, b, c := s.liss.Knobs()
+		keys := r.knobs()(attractor.LissajousKeysID) == 1
+		return s.opened.follow(fmt.Sprint(key, a, b, c, keys), nil, func() *attractor.OpeningFrame {
+			return attractor.NewOpeningWhole(s.liss.Reach(keys))
+		}, pts)
+	default:
 		reached = append(slices.Clone(fit), pts...)
 	}
 	return s.grown.follow(consts, pts, fit), reached
+}
+
+// mappedFit is runningFit for a map's cloud pts, whose own figure is fit, or for
+// its density view.
+func (r *Rack) mappedFit(key, consts string, fit, pts [][3]float64, trail int, opening, density bool) (framed, reached [][3]float64) {
+	s := &r.scene
+	if opening && !density {
+		whole := strconv.Itoa(attractor.OpeningMapWhole(key, trail))
+		return s.opened.follow(consts+"|"+whole, r.openingConstants(key), r.openingMade(key, trail), pts)
+	}
+	return s.grown.follow(consts, pts, fit), append(slices.Clone(fit), pts...)
+}
+
+// fitIn is what frames h, framed to fit in a grid of so many cells, and the
+// points an opening view is fitted to when they are known.
+func (h heard) fitIn(fit [][3]float64, cells int) (framed, reached [][3]float64) {
+	if cells <= 1 && len(h.reached) > 0 {
+		return h.reached, h.reached
+	}
+	return fit, nil
 }

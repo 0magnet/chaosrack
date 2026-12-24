@@ -138,26 +138,31 @@ func NewOpeningFrame(run [][3]float64) *OpeningFrame {
 	if len(run) == 0 {
 		return f
 	}
-	f.Reached = OpeningReach(run)
-	f.Low, f.High = f.Reached[0], f.Reached[0]
+	f.Reached = outermost(OpeningReach(run))
+	f.box()
+	for a := range 3 {
+		room := (f.High[a] - f.Low[a]) / 2
+		f.low[a], f.high[a] = f.Low[a]-room, f.High[a]+room
+	}
+	return f
+}
+
+// box is the box Reached fills.
+func (f *OpeningFrame) box() {
+	f.Low, f.High, f.started = f.Reached[0], f.Reached[0], true
 	for _, p := range f.Reached {
 		for a := range 3 {
 			f.Low[a], f.High[a] = min(f.Low[a], p[a]), max(f.High[a], p[a])
 		}
 	}
-	for a := range 3 {
-		room := (f.High[a] - f.Low[a]) / 2
-		f.low[a], f.high[a] = f.Low[a]-room, f.High[a]+room
-	}
-	f.started = true
-	return f
 }
 
 // BifurcationBox is the box a whole bifurcation diagram fills, as two of its
 // corners. Its opening view is fitted to that from the first column on.
 var BifurcationBox = [][3]float64{{-20, -12, 0}, {20, 12, 0}}
 
-// newOpeningBox is the frame of a figure that grows in a box of a known size.
+// newOpeningBox is the frame of a figure in a box of a known size, whose low and
+// high corners are the first two of box.
 func newOpeningBox(box [][3]float64) *OpeningFrame { //nolint:unused // the page's
 	return &OpeningFrame{Reached: box, Low: box[0], High: box[1], low: box[0], high: box[1], started: true}
 }
@@ -179,10 +184,14 @@ func (f *OpeningFrame) Takes(p [3]float64) bool {
 // it, for the box to follow: every orbit is a little unlike the last.
 const openingLeave = 0.1
 
-// Follow takes in pts, the figure now.
-func (f *OpeningFrame) Follow(pts [][3]float64) {
+// Follow takes in pts, the figure now. One whose reach was worked out leaves the
+// frame as it is, unless its constants are moving, as a route moves them: then
+// the frame holds what they make of it.
+func (f *OpeningFrame) Follow(pts [][3]float64, moving bool) {
 	if f.Reached != nil {
-		f.followOut(pts)
+		if moving {
+			f.followOut(pts)
+		}
 		return
 	}
 	var lo, hi [3]float64
@@ -209,7 +218,7 @@ func (f *OpeningFrame) Follow(pts [][3]float64) {
 	}
 }
 
-// followOut is Follow for a flow, whose box is there from the start.
+// followOut is Follow whose box is there from the start.
 func (f *OpeningFrame) followOut(pts [][3]float64) {
 	low, high := f.Low, f.High
 	for a := range 3 {

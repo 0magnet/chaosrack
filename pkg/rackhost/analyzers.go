@@ -212,6 +212,7 @@ func plotLine(m *image.RGBA, a, b attractor.PlotVertex, width int) {
 type heard struct {
 	fig, grat attractor.Figure
 	fit       [][3]float64
+	reached   [][3]float64 // what an opening view is fitted to, when it is known
 	glow      float64
 	plot      []plotPass
 	// overlay is LINE S's crossings, drawn in gold over a running flow.
@@ -251,11 +252,11 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 			h.glow = r.number("xy-persist")
 		}
 	case isScopeModel(key):
-		h.fig, h.fit = r.scopeFigure(key, on && r.value("pause-sw") != "1")
+		h.fig, h.fit, h.reached = r.scopeFigure(key, on && r.value("pause-sw") != "1")
 	case key == "lattice" && on:
 		h.fig, h.fit = r.latticeFigure(nil)
 	case key == "poincare":
-		h.fig, h.fit = r.sectionFigure(on && r.value("pause-sw") != "1")
+		h.fig, h.fit, h.reached = r.sectionFigure(on && r.value("pause-sw") != "1")
 	case key == "bifurcation":
 		h.fig, h.fit = r.bifFigure(on && r.value("pause-sw") != "1")
 		h.overlay, r.analyzers.bif.cur = r.bifCursor()

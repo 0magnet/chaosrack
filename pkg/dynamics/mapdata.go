@@ -44,6 +44,9 @@ type MapSys struct {
 	//
 	// Read it through Count rather than directly: unset means one.
 	Orbits int
+	// Wanders is a map whose orbit goes farther out for as long as it runs, so
+	// that no view holds its figure. A cloud is its first iterates.
+	Wanders bool
 	// gen is the revision of a TYPED system (see customGen); zero for every
 	// built-in map, which cannot be edited underneath a running orbit.
 	gen int
@@ -217,6 +220,10 @@ func init() {
 		a, b, c := float64(HopA), float64(HopB), float64(HopC)
 		return y - math.Copysign(math.Sqrt(math.Abs(b*x-c)), x), a - x, 0
 	})
+
+	hopalong := mapSystems["hopalong"]
+	hopalong.Wanders = true
+	mapSystems["hopalong"] = hopalong
 
 	// Chirikov standard map on the torus, as an ensemble: p' = p + K sin θ,
 	// θ' = θ + p', both mod 2π. Seeded along a line of momenta so the islands

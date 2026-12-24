@@ -1065,8 +1065,8 @@ type scene struct {
 	// with no camera.
 	scale  float64
 	framed [][3]float64
-	// opened is a flow's in its opening view.
-	opened openedFlow
+	// opened is the frame of a figure in its opening view.
+	opened openedFrame
 	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
 	bands bandsDrag
 	// persist is model persistence (modelpersist.go).
@@ -1335,16 +1335,16 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		Background: sceneBack,
 	}
 	fig := s.fig
+	var reached [][3]float64 // what an opening view is fitted to
 	if game || audio {
 		// Framed to its court or its full scale, not to what it draws now.
-		o.Fit = gameFit
+		o.Fit, reached = heard.fitIn(gameFit, g.n)
 	}
 	if game || key == "xy" {
 		// Face-on, as the page sets a game or a scope's screen up.
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = 0, 0, 0
 	}
 	holdTexts := &s.trail.holdTexts
-	var reached [][3]float64 // what an opening view is fitted to
 	if !game && !audio {
 		// POINTS S and D (cloud.go): the swarm on a flow, the density view
 		// on a map, each in the running trail's place where it applies.
@@ -1358,11 +1358,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			// The page's depth cue is the swarm's alone (swarm_js.go setDepthCue).
 			o.View.BackDim = 0.5
 		case mapped:
-			fig, reached = mfig, append(slices.Clone(mfit), mfig.Points...)
-			o.Fit = s.grown.follow(densConsts, mfig.Points, mfit)
+			fig = mfig
+			o.Fit, reached = r.mappedFit(key, densConsts, mfit, mfig.Points, run, inOpening, densOn)
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-			o.Fit, reached = s.runningFit(key, densConsts, o.Fit, fig.Points, inOpening)
+			o.Fit, reached = r.runningFit(key, densConsts, o.Fit, fig.Points, run, inOpening)
 		}
 	}
 	stagesPose(plans, drawn, zoom)

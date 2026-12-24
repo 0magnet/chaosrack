@@ -75,39 +75,59 @@ func (o *openingView) fits(mode string) bool {
 }
 
 // framed makes the frame of mode at its constants now, if it is not the one
-// there is.
-func (o *openingView) framed(mode string) {
-	now := panelKnobValues(mode)
+// there is, and reports whether the constants are moving.
+func (o *openingView) framed(mode string) (moving bool) {
+	now := append(panelKnobValues(mode), openingBeside(mode)...)
 	rested := slices.Equal(now, o.seen)
 	o.seen = now
 	if o.of == mode && (slices.Equal(now, o.at) || !rested) {
-		return
+		return !rested
 	}
 	o.of, o.at = mode, now
 	if mode == "bifurcation" {
 		o.frame = newOpeningBox(BifurcationBox)
-		return
+		return !rested
 	}
-	o.frame = NewOpeningFrame(flowRun(mode))
+	switch {
+	case dynamics.IsMap(mode) && density.on:
+		lo, hi := density.d.Lo, density.d.Hi
+		o.frame = newOpeningBox([][3]float64{{lo[0], lo[1], 0}, {hi[0], hi[1], 0}, {lo[0], hi[1], 0}, {hi[0], lo[1], 0}})
+	case dynamics.IsMap(mode), mode == dynamics.CustomKey && custom.iterate:
+		o.frame = NewOpeningMap(mode, sim.steps)
+	case mode == "lissajou":
+		o.frame = NewOpeningWhole(liss.Reach(lissKeysOn))
+	case mode == "graphicartist":
+		o.frame = NewOpeningWhole(ga.Reach())
+	case mode == "poincare":
+		o.frame = NewOpeningWhole(sect.Reach(bif.lastFlowMode))
+	case mode == dynamics.CustomKey && custom.surface:
+		o.frame = NewOpeningFrame(nil)
+	default:
+		o.frame = NewOpeningFrame(OpeningRun(mode, nil))
+	}
 	// How far off the last constants had the camera is not this figure's: an orbit
 	// that ran off had it 6000 away, and the view never closes in by itself.
 	grid.snug.want = 0
+	return false
 }
 
-// flowRun is a run of flow mode at its constants now, nil for another model.
-func flowRun(mode string) [][3]float64 {
-	if mode == dynamics.CustomKey && (custom.iterate || custom.surface) {
-		return nil
+// openingBeside is what else than its knobs says how large mode's figure gets.
+func openingBeside(mode string) []float64 {
+	switch mode {
+	case "lissajou":
+		if lissKeysOn {
+			return []float64{1}
+		}
+	case "poincare":
+		return []float64{float64(sect.Seeds())}
 	}
-	if !dynamics.HasFlow(mode) {
-		return nil
+	if dynamics.IsMap(mode) {
+		if density.on {
+			return []float64{-1}
+		}
+		return []float64{float64(OpeningMapWhole(mode, sim.steps))}
 	}
-	o := dynamics.DefaultTrajectory()
-	o.Free = true
-	if sys, ok := dynamics.FlowFor4(mode); ok && sys.Settle > 0 {
-		o.Transient, o.Duration = sys.Settle, sys.Settle/2
-	}
-	return dynamics.Trajectory(mode, o)
+	return nil
 }
 
 // measure takes in the figure last drawn and returns it about its middle, seen
@@ -117,7 +137,7 @@ func (o *openingView) measure(mode string, aspect float32) *GridSpan {
 	if len(v) < stride {
 		return nil
 	}
-	o.framed(mode)
+	moving := o.framed(mode)
 	step := max(len(v)/stride/openingPointsMost, 1) * stride
 	// The page draws a figure about its own center (centerOffset).
 	c := sim.centerOffset
@@ -128,7 +148,7 @@ func (o *openingView) measure(mode string, aspect float32) *GridSpan {
 			pts = append(pts, p)
 		}
 	}
-	o.frame.Follow(pts)
+	o.frame.Follow(pts, moving)
 	if o.frame.Reached != nil {
 		pts = o.frame.Reached
 	}

@@ -68,6 +68,7 @@ type PoincareSection struct {
 	dirF  float32
 	viewF float32
 	sig   string // system + plane the accumulated crossings belong to
+	seeds int    // counts the times it was begun
 	state [4]float64
 	at    float64          // the time at state
 	hold  dynamics.HoldRun // the run's place on the loop of a held flow
@@ -184,6 +185,7 @@ func sectField(sys dynamics.FlowSys4, s [4]float64, t, dt float64) [3]float64 {
 // at all, so the plane would be positioned against the size of a dodecahedron
 // somebody looked at earlier.
 func (p *PoincareSection) seed(mode string, sys dynamics.FlowSys4, dt float64) {
+	p.seeds++
 	p.start(mode, sys)
 	ax := p.axis()
 	lo, hi := 0.0, 0.0

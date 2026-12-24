@@ -73,3 +73,6 @@ func (l *LissajousBeam) Ratios() (a, b, c float32) {
 	}
 	return l.a, l.b, l.c
 }
+
+// Knobs is the a:b:c of its knobs.
+func (l *LissajousBeam) Knobs() (a, b, c float32) { return l.a, l.b, l.c }

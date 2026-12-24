@@ -468,7 +468,7 @@ const fitGrowRoom = 1.1
 
 // fitGrow stands the camera back from a figure that has run on past its fit,
 // so a grid's cells do not cut it off. A map is followed in one view too:
-// Hopalong's orbit spreads for as long as it runs.
+// its constants can be such that it spreads.
 func (vi *viewGrid) fitGrow(mode string) {
 	vi.fitGrowWait--
 	if vi.fitGrowWait > 0 || view.fitExtent <= 0 || latticeDraws(mode) {

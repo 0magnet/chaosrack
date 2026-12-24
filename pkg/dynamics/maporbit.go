@@ -35,6 +35,8 @@ type Orbits struct {
 	n      int          // how many orbits p was seeded with
 	gen    int          // which revision of a typed system p was seeded from
 	seeds  int          // counts the seedings, so a cloud drawn from them knows it is stale
+	from   [][3]float64 // where each orbit was seeded
+	run    []int        // how many iterates of it since
 }
 
 // mapTransient is how many iterates to discard after seeding, so the drawn
@@ -85,8 +87,30 @@ func (o *Orbits) seed(mode string, m MapSys, n int) {
 			}
 		}
 	}
+	o.from, o.run = append(o.from[:0], o.p...), make([]int, n)
 	o.seeded, o.n, o.gen = mode, n, m.gen
 	o.seeds++
+}
+
+// Next steps orbit i and returns where it is then. An orbit that escapes starts
+// again. So does one of a map that wanders (MapSys.Wanders) when all of them
+// have run trail iterates, so that a cloud of so many stands still.
+func (o *Orbits) Next(i int, m MapSys, trail int) [3]float64 {
+	p := o.p[i]
+	if m.Wanders {
+		o.run[i]++
+		if o.run[i]*o.n > trail {
+			p, o.run[i] = o.from[i], 1
+		}
+	}
+	x, y, z := m.Step(p[0], p[1], p[2])
+	if Bounded(x, y, z) {
+		p = [3]float64{x, y, z}
+	} else {
+		p = m.Start(i, o.n)
+	}
+	o.p[i] = p
+	return p
 }
 
 // Bounded reports whether an iterate is still a number and still on the

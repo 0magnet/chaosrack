@@ -19,6 +19,7 @@ type scopeModels struct {
 	ga     *attractor.GraphicArtist
 	text   *attractor.FourierText
 	turtle attractor.TurtleRun
+	opened openedFrame
 	// cycleAt is when CYCLE next steps the Turtle's modulus.
 	cycleAt time.Time
 	last    time.Time
@@ -35,7 +36,7 @@ func isScopeModel(key string) bool {
 
 // scopeFigure is scope model key now, stepped on to now while running, and
 // the frame it is drawn in. Called with r.mu held.
-func (r *Rack) scopeFigure(key string, running bool) (attractor.Figure, [][3]float64) {
+func (r *Rack) scopeFigure(key string, running bool) (fig attractor.Figure, fit, reached [][3]float64) {
 	sm := &r.analyzers.scope
 	now := r.sound.now()
 	frames := 0.0
@@ -57,7 +58,18 @@ func (r *Rack) scopeFigure(key string, running bool) (attractor.Figure, [][3]flo
 		sm.ga.Drift(frames, float32(scale))
 		f := attractor.Figure{Kind: attractor.FigurePath, Points: make([][3]float64, steps)}
 		sm.ga.Trace(steps, func(i int, x, y, z float64) { f.Points[i] = [3]float64{x, y, z} })
-		return f, [][3]float64{{-1.5, 0, 0}, {1.5, 0, 0}}
+		if r.opening.on() {
+			of := key
+			var at []float64
+			for _, id := range attractor.GraphicArtistKnobs {
+				of += "|" + r.value(id)
+				at = append(at, r.number(id))
+			}
+			_, reached = sm.opened.follow(of, at, func() *attractor.OpeningFrame {
+				return attractor.NewOpeningWhole(sm.ga.Reach())
+			}, f.Points)
+		}
+		return f, [][3]float64{{-1.5, 0, 0}, {1.5, 0, 0}}, reached
 	case "turtle":
 		r.turtleCycle(now, running)
 		var k [9]float32
@@ -76,16 +88,16 @@ func (r *Rack) scopeFigure(key string, running bool) (attractor.Figure, [][3]flo
 		}
 		if phys != nil {
 			// Framed to the room, so its floor is the picture's bottom edge.
-			return f, [][3]float64{{0, -1, 0}, {0, 1, 0}}
+			return f, [][3]float64{{0, -1, 0}, {0, 1, 0}}, nil
 		}
 		// The walk's own camera holds it still and sized to its box.
-		return f, [][3]float64{{-1.2, -1.2, -1.2}, {1.2, 1.2, 1.2}}
+		return f, [][3]float64{{-1.2, -1.2, -1.2}, {1.2, 1.2, 1.2}}, nil
 	case "scopeclock":
 		f := attractor.Figure{Kind: attractor.FigurePath, Points: make([][3]float64, steps)}
 		if !attractor.ClockTrace(r.sound.now(), steps, func(i int, x, y float64) { f.Points[i] = [3]float64{x, y, 0} }) {
 			f.Points = nil
 		}
-		return f, square(f.Points)
+		return f, square(f.Points), nil
 	case "scopetext":
 		if v := r.value("stext-in"); v != "" {
 			sm.text.SetText(strings.ToUpper(v)) // the page's banner is capitals
@@ -102,9 +114,9 @@ func (r *Rack) scopeFigure(key string, running bool) (attractor.Figure, [][3]flo
 				f.Points = append(f.Points, [3]float64{s[k], s[k+1], 0})
 			}
 		}
-		return f, square(f.Points)
+		return f, square(f.Points), nil
 	}
-	return attractor.Figure{}, nil
+	return attractor.Figure{}, nil, nil
 }
 
 // square is the frame a plane figure is drawn in: its own reach either way,

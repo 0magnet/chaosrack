@@ -172,14 +172,12 @@ func (c *cloudState) iterateRun(key, consts string, paused bool, n int) bool {
 		if i%cloudYieldSteps == cloudYieldSteps-1 {
 			c.params.Yield()
 		}
-		p := ring.orbits.At(ring.orbit)
-		x, y, z := m.Step(p[0], p[1], p[2])
-		if !dynamics.Bounded(x, y, z) || c.within.Strayed([3]float64{x, y, z}) {
+		p := ring.orbits.Next(ring.orbit, m, n)
+		if c.within.Strayed(p) {
 			p = m.Start(ring.orbit, orbits)
-			x, y, z = p[0], p[1], p[2]
+			ring.orbits.Set(ring.orbit, p)
 		}
-		ring.pts[ring.at] = [3]float64{x, y, z}
-		ring.orbits.Set(ring.orbit, ring.pts[ring.at])
+		ring.pts[ring.at] = p
 		ring.orbit = (ring.orbit + 1) % orbits
 		ring.at = (ring.at + 1) % n
 	}

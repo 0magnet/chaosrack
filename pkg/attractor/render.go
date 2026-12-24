@@ -435,8 +435,8 @@ func fitDistFor(ext float32) float32 {
 		dist = 5
 	}
 	// Room for the largest figures: Dequan Li reaches ±173 and Hopalong
-	// ±170 at first, which want about 520. Hopalong's orbit spreads as it runs
-	// and passes ±1000 within a minute.
+	// ±170 at first, which want about 520. Hopalong's orbit spreads with TRAIL
+	// and passes ±300 at a million.
 	return min(dist, fitDistMost)
 }
 

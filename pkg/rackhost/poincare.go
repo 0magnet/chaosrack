@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"fmt"
 	"math"
 	"time"
 
@@ -14,9 +15,10 @@ import (
 // sectView is the native section: its crossings, when it last ran, and the
 // frame the model was fitted to once it had enough.
 type sectView struct {
-	sect *attractor.PoincareSection
-	last time.Time
-	fit  [][3]float64
+	sect   *attractor.PoincareSection
+	last   time.Time
+	fit    [][3]float64
+	opened openedFrame
 }
 
 // runSection brings the section of flow up to now, while running. Called
@@ -43,7 +45,7 @@ func (r *Rack) runSection(flow string, running bool) {
 // sectionFigure is the Poincaré model: the section of the last flow in the
 // view its knob picks. Framed once there is a section worth framing, as the
 // page fits its camera once. Called with r.mu held.
-func (r *Rack) sectionFigure(running bool) (attractor.Figure, [][3]float64) {
+func (r *Rack) sectionFigure(running bool) (fig attractor.Figure, fit, reached [][3]float64) {
 	sv := &r.analyzers.sect
 	before := sv.sect.Crossings()
 	r.runSection(r.analyzers.lastFlow, running)
@@ -63,7 +65,16 @@ func (r *Rack) sectionFigure(running bool) (attractor.Figure, [][3]float64) {
 		}
 		sv.fit = [][3]float64{lo, hi}
 	}
-	return f, sv.fit
+	if r.opening.on() && len(f.Points) > 0 {
+		flow := r.analyzers.lastFlow
+		of := fmt.Sprint(flow, "|", sv.sect.Seeds(), "|", sv.sect.View(), "|", r.constantsAt(flow, ""))
+		_, reached = sv.opened.follow(of, nil, func() (o *attractor.OpeningFrame) {
+			sv.sect.Pause = r.params.Yield
+			r.params.Use(func() { o = attractor.NewOpeningWhole(sv.sect.Reach(flow)) })
+			return o
+		}, f.Points)
+	}
+	return f, sv.fit, reached
 }
 
 // sectionOverlay is LINE S over a running flow: the crossings in place, to

@@ -70,20 +70,11 @@ func generateMap(mode string) {
 		}
 		o := r.orbit
 		r.orbit = (r.orbit + 1) % orbits
-		p := mapOrbits.At(o)
-		nx, ny, nz := m.Step(p[0], p[1], p[2])
-		if !dynamics.Bounded(nx, ny, nz) {
-			// A parameter edit can push a map out of its bounded regime;
-			// restart this orbit rather than uploading NaNs, which would
-			// blank the whole figure.
-			p = m.Start(o, orbits)
-			nx, ny, nz = p[0], p[1], p[2]
-		}
-		mapOrbits.Set(o, [3]float64{nx, ny, nz})
+		p := mapOrbits.Next(o, m, n)
 		j := r.at * 4
-		vertices[j] = float32(nx)
-		vertices[j+1] = float32(ny)
-		vertices[j+2] = float32(nz)
+		vertices[j] = float32(p[0])
+		vertices[j+1] = float32(p[1])
+		vertices[j+2] = float32(p[2])
 		vertices[j+3] = float32(r.at) * invN
 		r.at = (r.at + 1) % n
 		r.filled = min(r.filled+1, n)

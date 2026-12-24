@@ -39,11 +39,12 @@ func TestEveryPageModelIsOnTheNativeRack(t *testing.T) {
 }
 
 // A model that moves on the page with its turning off moves here: every flow,
-// every map, and the figures drawn in time.
+// every map but Hopalong, whose cloud is the start of its orbit, and the
+// figures drawn in time.
 func TestAModelThatMovesOnThePageMoves(t *testing.T) {
 	moving := attractor.ModeKeys(attractor.ClassFlow3D, attractor.ClassFlow4D, attractor.ClassMap)
 	for _, key := range append(moving, "turtle", "lissajou", "graphicartist", "bounceball", "pong", "scopeclock") {
-		if key == "bifurcation" || key == "poincare" {
+		if key == "bifurcation" || key == "poincare" || key == "hopalong" {
 			// Built up a frame at a time, and then finished.
 			continue
 		}

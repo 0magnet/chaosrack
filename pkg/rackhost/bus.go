@@ -563,9 +563,19 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	// The raw pair, as the page reports the source as it is, so ALIGN and
 	// WIDE can ask what-if questions without the number moving.
 	r.analyzers.ro.corr = attractor.StereoReadout(l, rt)
+	framed := func() {
+		if gain := r.number("stereo-gain"); gain > 0 {
+			level := r.soundLevel(st.fig.Points, gain)
+			if len(grat.Edges) > 0 {
+				level = 1 // the graticule is at full scale
+			}
+			fit = cube(gain * level)
+		}
+	}
 	if len(l) < snap {
 		// Not yet a window of signal: dark, as the other models are.
 		st.fig = attractor.Figure{Kind: attractor.FigurePath}
+		framed()
 		return st.fig, grat, fit
 	}
 	if cap(st.v) < 4*nv {
@@ -574,13 +584,7 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	if st.scope.Frame(l, rt, sampleRate, stereoBudget, smooth, st.v[:4*nv]) {
 		st.fig = attractor.StereoFigure(st.v[:4*nv])
 	}
-	if gain := r.number("stereo-gain"); gain > 0 {
-		level := r.soundLevel(st.fig.Points, gain)
-		if len(grat.Edges) > 0 {
-			level = 1 // the graticule is at full scale
-		}
-		fit = cube(gain * level)
-	}
+	framed()
 	return st.fig, grat, fit
 }
 

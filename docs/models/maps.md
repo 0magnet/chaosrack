@@ -135,6 +135,7 @@ Hopalong — Barry Martin's map of the plane, made famous by A. K. Dewdney's Com
 It preserves area, so despite the usual name it attracts nothing: the figure is the footprint of one orbit from the origin, and other starting points draw other figures.
 The defaults (a −30, b 2, c −40) keep Dewdney's rings and are chaotic; his own −55, −1, −42 draw an orbit that is regular.
 It fills in slowly, a few thousand points a frame; a long trail, or the density view (Display, POINTS D), brings out the whole figure.
+The orbit goes farther out for as long as it runs. What is drawn is its first TRAIL points, so that the figure stands still; the density view lets it run on.
 
 ```
 x' = y − sgn(x)·√|b·x − c|
