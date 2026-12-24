@@ -8,6 +8,7 @@ bay-visual-0-sel-all	4.8
 bg-visual	3.1	
 cam-sw	19.0	switch thumb drop shadow
 camera-zoom	5.2	
+cell-clear	6.9	P-unit button letter
 ck-color-base-hue	7.4	
 ck-color-base-lvl	5.7	
 ck-color-bg-hue	6.1	
@@ -23,7 +24,6 @@ counter-trig	3.9
 dash-duty	3.5	
 desk-contain	11.7	switch thumb drop shadow
 edit-back	4.9	
-focus-n	3.0	
 fullscreen-sw	19.9	switch thumb drop shadow
 gen-v-atk	10.8	mini knob: ring LEDs and letter
 gen-v-dcy	12.7	mini knob: ring LEDs and letter
@@ -61,6 +61,7 @@ gradient-colors	3.9
 gradient-reverse	6.4	
 gradient-source	3.4	
 grid-back	8.3	P-unit button letter
+grid-focus	3.0	
 grid-lbl	7.1	P-unit button letter
 grid-lbl-rec	8.4	P-unit button letter
 grid-log	8.4	P-unit button letter
@@ -71,7 +72,6 @@ keys-lvl	3.7
 knob-style	4.2	
 led-color	5.1	
 line-width	3.3	
-link-sw	3.0	switch thumb drop shadow
 lufs-rate	5.1	
 lufs-target	3.6	
 measure-mode	3.0	
