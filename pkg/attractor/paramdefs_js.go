@@ -122,6 +122,13 @@ var paramValues = map[string]*float32{
 	"billiard-bounces": surfaceKnob("billiard", "billiard-bounces"), "billiard-start": surfaceKnob("billiard", "billiard-start"),
 	"billiard-table": surfaceKnob("billiard", "billiard-table"),
 
+	"flatchord-beside": surfaceKnob("flatchord", "flatchord-beside"), "flatchord-count": surfaceKnob("flatchord", "flatchord-count"),
+	"flatchord-dim": surfaceKnob("flatchord", "flatchord-dim"), "flatchord-hear": surfaceKnob("flatchord", "flatchord-hear"),
+	"flatchord-pick": surfaceKnob("flatchord", "flatchord-pick"),
+
+	"dcover-dim": surfaceKnob("dcover", "dcover-dim"), "dcover-gap": surfaceKnob("dcover", "dcover-gap"),
+	"dcover-loop": surfaceKnob("dcover", "dcover-loop"), "dcover-net": surfaceKnob("dcover", "dcover-net"),
+
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 

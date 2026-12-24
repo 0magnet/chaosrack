@@ -284,6 +284,15 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2", seconds: 12, loopPx: 360, whole: true,
 		move: swingKnob("billiard-aim", 20, 62),
 	},
+	"flatchord": {
+		link: "lw=2&p.flatchord-beside=2&p.flatchord-dim=1&rot=12,25,0", seconds: 12, loopPx: 360,
+		turn: wholeTurn,
+		move: func(s float64) [][2]string { return knobs("flatchord-pick", 1+min(int(6*s), 5)) },
+	},
+	"dcover": {
+		link: played("lw=2"+keysHeard, songChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
+		whole: true, caption: chordNames(songChords),
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {

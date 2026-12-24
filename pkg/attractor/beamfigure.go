@@ -94,6 +94,10 @@ func FigureReadouts(key string) []string {
 		return []string{"pts", "turn"}
 	case "billiard":
 		return []string{"home"}
+	case "flatchord":
+		return []string{"peak", "side"}
+	case "dcover":
+		return []string{"loops"}
 	}
 	return nil
 }
@@ -122,6 +126,10 @@ func FigureReadoutTexts(f SoundFigure) []string {
 		return []string{strconv.Itoa(f.Zeros()), strconv.FormatFloat(f.Nearest(), 'f', 2, 64)}
 	case ellipticAdder:
 		return ellipticReadouts(f)
+	case flatChord:
+		return flatChordReadouts(f)
+	case coverLoops:
+		return []string{strconv.Itoa(f.LoopCount())}
 	case billiardBall:
 		if n := f.Home(); n > 0 {
 			return []string{strconv.Itoa(n)}
@@ -143,4 +151,15 @@ func ellipticReadouts(e ellipticAdder) []string {
 		return []string{"inf", strconv.FormatFloat(turn, 'f', 0, 64)}
 	}
 	return []string{strconv.Itoa(points), strconv.Itoa(order)}
+}
+
+// flatChordReadouts are how loud the flat chord gets and the one beside it, in
+// their mean.
+func flatChordReadouts(c flatChord) []string {
+	flat, beside := c.Peaks()
+	out := []string{strconv.FormatFloat(flat, 'f', 2, 64), FigureReadoutBlank}
+	if beside > 0 {
+		out[1] = strconv.FormatFloat(beside, 'f', 2, 64)
+	}
+	return out
 }

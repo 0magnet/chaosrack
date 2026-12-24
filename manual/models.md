@@ -979,6 +979,50 @@ What is only our picture: the notes, and that a path stops after 200 bounces. On
 Sources: L. Bunimovich, Communications in Mathematical Physics 65 (1979), pages 295 to 312. G. Tokarsky, J. Garber, B. Marinov and K. Moore, arXiv:1808.06667. S. Tabachnikov, Geometry and Billiards (2005), chapters 4 and 5.
 https://github.com/openai/math, lean/docs/150.md and families 147 and 150 in CONTENTS.md.
 
+### Flat Chords
+
+<!-- key: model.flatchord -->
+Flat Chords — many overtones of one note, all equally strong, that together hardly get louder or softer. Only plus and minus signs do it.
+Add up the first 23 overtones of a note and they all pull the same way once in each cycle: a spike, nearly five times the mean loudness. Take the right ones away instead of adding them, and the spike is gone. The overtones and their strength are the same.
+
+The figure at the left is that flat chord, drawn as X and Y. How far it is from its middle is how loud it is at that moment, so an even chord would stay on the red circle. BESIDE puts another choice next to it, at the same size: plain adds all of them, random throws a coin for each, THROW being which throw, and shapiro is an old recipe.
+COUNT is how many overtones there are. PEAK under the knobs is how loud the flat chord gets, and SIDE the one next to it, with 1.00 the mean. DIM at 3-D draws time upward, so the flat chord is a tube and a spike sticks out.
+Notes light a moment: C is the first twelfth of the cycle, and each semitone the next.
+
+The sound: Model Out plays the chord, 110 Hz at the default SPD. HEAR is which of the two, the flat one or the one beside it. Both have the same overtones and the same power, and only the peak differs. The plain one is a sharp buzz, a click for each cycle, and the flat one a smoother drone. The Keys play it with SHP on outline.
+That is of use too: a radio or a loudspeaker with a limit to its swing can send more power with a flat chord.
+
+What is proved: that plain signs always spike to the root of COUNT, and that shapiro's never pass 1.42 at 2, 4, 8 and so on up to any doubling. Also that for every COUNT there is a choice that stays between two fixed numbers, both above 0. P. Balister, B. Bollobás, R. Morris, J. Sahasrabudhe and M. Tiba proved that in 2020.
+What we checked by computer: the peaks named here, and that each choice has the same power. The flat signs are the best we found in a minute of searching for each COUNT, and there may be better ones.
+What is claimed: OpenAI published in the autumn of 2026 that with enough overtones the loudness can be made as even as you like, up and down. The part about the peak is checked in Lean, a proof checker. For the full claim we found no such check, and no referee's report for either.
+It gives no recipe, and says nothing about the numbers here. With up to 64 overtones the loudness still goes from about a half to 1.4 times the mean, so this picture is near the idea and not the theorem.
+What is only our picture: the notes, and the two side by side.
+
+Sources: P. Balister and others, Flat Littlewood polynomials exist, Annals of Mathematics 192 (2020), pages 977 to 1004, arXiv:1907.09464.
+https://github.com/openai/math, lean/docs/076.md and family 076 in CONTENTS.md. https://erdosproblems.ai/wiki/problems/polynomials/E1150.
+
+### Double Cover
+
+<!-- key: model.dcover -->
+Double Cover — closed loops that run over every line of a network exactly twice between them.
+Think of a network of streets. Is there always a set of round tours, none of which comes to a crossing twice, so that each street is on just two of them? On a solid such as the cube it is easy: go round each face. On other networks there are no faces to help.
+
+NET has eight networks: the tetrahedron, the cube and the dodecahedron, drawn flat, then K5, where each of five corners is joined to all others, K3,3, the puzzle of three houses and three wells, and the Petersen and Heawood networks. The last is a flower snark, one of a kind on which the question is hardest.
+Each loop has a color, and the two loops of a line run on its two sides. APART is how far. LOOP picks one, 0 being all. DIM at 3-D puts each loop on a floor of its own, with a thread up through each corner.
+LOOPS under the knobs is how many loops there are.
+Notes light a loop: C the first, and each semitone the next, round again after the last.
+
+The sound: Model Out plays the loop picked, as X and Y at an even pace, 110 Hz at the default SPD. With LOOP at 0 it is all of them in one go. Where one loop meets another the beam changes over, so it goes along every line twice without a jump and ends where it began. The Keys play it with SHP on outline.
+
+What is proved: that every network has such loops, if it has no bridge, a line that alone holds two parts together. This was a guess of the 1970s, by G. Szekeres, P. Seymour and others.
+OpenAI published a proof of three pages on 10 July 2026, by its AI model GPT-5.6. Mathematicians have read it, written it out and called it right, and it is checked in Lean, a proof checker, several times over.
+We found no word of it having been through a journal.
+What we checked by computer: that the loops drawn here cover every line exactly twice, that none comes to a corner twice, and that the networks are the ones they are called.
+What is only our picture: which loops. Most networks have many such sets, and ours came from a search and not from the proof. The flat drawings, the colors and the notes are ours too.
+
+Sources: S. Oum, arXiv:2607.16356, and J. Geelen, arXiv:2607.15399, for the proof in plain steps. The Matroid Union, https://matroidunion.org/?p=6255.
+https://github.com/openai/cdc-lean.
+
 ### Sound Tube
 
 <!-- key: model.soundtube -->

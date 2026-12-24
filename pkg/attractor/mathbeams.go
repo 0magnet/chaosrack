@@ -4,6 +4,8 @@ import (
 	"math"
 
 	"github.com/0magnet/chaosrack/pkg/billiard"
+	"github.com/0magnet/chaosrack/pkg/doublecover"
+	"github.com/0magnet/chaosrack/pkg/flatchord"
 	"github.com/0magnet/chaosrack/pkg/foldless"
 )
 
@@ -22,6 +24,29 @@ var modelBilliards = mathModel("billiard", "Billiards", modelColors(3, 8), Model
 	modelKnob("billiard-aim", "aim", 20, 0, 360, 0.5),
 	modelKnob("billiard-bounces", "bounce", 90, 1, billiard.BouncesMax, 1),
 )
+
+var modelFlatChord = mathModel("flatchord", "Flat Chords", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "flatchord-dim"},
+	modelKnob("flatchord-count", "count", 23, flatchord.CountMin, flatchord.CountMax, 1),
+	modelDial("flatchord-beside", "beside", float32(flatchord.BesidePlain), flatchord.BesideNames, []string{"off", "plain", "rand", "shap"}),
+	modelKnob("flatchord-pick", "throw", 1, 1, flatchord.PickMax, 1),
+	modelDial("flatchord-hear", "hear", 0, []string{"flat", "beside"}, nil),
+	modelDial("flatchord-dim", "dim", 0, flatOrSolid, nil),
+)
+
+var modelDoubleCover = mathModel("dcover", "Double Cover", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "dcover-dim"},
+	modelDial("dcover-net", "net", 5, doubleCoverNames, []string{"tetra", "cube", "dodec", "k5", "k3,3", "peter", "heawd", "snark"}),
+	modelKnob("dcover-loop", "loop", 0, 0, doublecover.LoopsMax, 1),
+	modelKnob("dcover-gap", "apart", 0.5, 0, 1, 0.05),
+	modelDial("dcover-dim", "dim", 0, flatOrSolid, nil),
+)
+
+// doubleCoverNames are the networks of the Double Cover.
+var doubleCoverNames = func() (out []string) {
+	for _, n := range doublecover.Networks {
+		out = append(out, n.Name)
+	}
+	return out
+}()
 
 // knobSteps is a knob's value to its own steps, and not the float32 nearest.
 func knobSteps(v float32) float64 { return math.Round(float64(v)*1000) / 1000 }
@@ -85,6 +110,68 @@ func (b billiardBall) Hear(signals [4][]float32, rate int) {
 }
 
 func (b billiardBall) FigureNext(dt float64) Figure { return b.figureNext(b, dt) }
+
+// flatChord is the Flat Chords (pkg/flatchord) at a panel's knobs.
+type flatChord struct {
+	*flatchord.Chord
+	*beamOnly
+}
+
+func newFlatChord() flatChord { return flatChord{flatchord.NewChord(), &beamOnly{}} }
+
+func (c flatChord) Set(id string, v float32) bool {
+	switch id {
+	case "flatchord-count":
+		c.Count = knobInt(float64(v))
+	case "flatchord-beside":
+		c.Beside = flatchord.Beside(knobInt(float64(v)))
+	case "flatchord-pick":
+		c.Pick = knobInt(float64(v))
+	case "flatchord-hear":
+		c.Other = v > 0.5
+	case "flatchord-dim":
+		c.Solid = v > 0.5
+	default:
+		return false
+	}
+	return true
+}
+
+func (c flatChord) Hear(signals [4][]float32, rate int) {
+	c.Chord.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (c flatChord) FigureNext(dt float64) Figure { return c.figureNext(c, dt) }
+
+// coverLoops is the Double Cover (pkg/doublecover) at a panel's knobs.
+type coverLoops struct {
+	*doublecover.Cover
+	*beamOnly
+}
+
+func newCoverLoops() coverLoops { return coverLoops{doublecover.NewCover(), &beamOnly{}} }
+
+func (c coverLoops) Set(id string, v float32) bool {
+	switch id {
+	case "dcover-net":
+		c.Network = knobInt(float64(v))
+	case "dcover-loop":
+		c.Loop = knobInt(float64(v))
+	case "dcover-gap":
+		c.Gap = knobSteps(v)
+	case "dcover-dim":
+		c.Solid = v > 0.5
+	default:
+		return false
+	}
+	return true
+}
+
+func (c coverLoops) Hear(signals [4][]float32, rate int) {
+	c.Cover.Hear(FoldChan(0, signals[0], signals[1]), rate)
+}
+
+func (c coverLoops) FigureNext(dt float64) Figure { return c.figureNext(c, dt) }
 
 // figureCycled reports whether model key's figure has a waveform of its own.
 func figureCycled(key string) bool {

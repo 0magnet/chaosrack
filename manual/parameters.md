@@ -870,6 +870,51 @@ aim — the way the ball goes first, in degrees: 0 is to the right and 90 up.
 <!-- key: p.billiard-bounces -->
 bounce — how many times the ball meets the wall before the picture ends.
 
+### Flat Chords count
+
+<!-- key: p.flatchord-count -->
+count — how many overtones the chord has, from the note itself up.
+
+### Flat Chords beside
+
+<!-- key: p.flatchord-beside -->
+beside — the chord next to the flat one: none, plain (all added), random (a coin thrown for each) or shapiro (an old recipe for signs).
+
+### Flat Chords throw
+
+<!-- key: p.flatchord-pick -->
+throw — which throw of the coins is shown. It acts with BESIDE at random.
+
+### Flat Chords hear
+
+<!-- key: p.flatchord-hear -->
+hear — which chord Model Out plays, the flat one or the one BESIDE puts next to it. That one is drawn brighter. With BESIDE off it is always the flat one.
+
+### Flat Chords dimensions
+
+<!-- key: p.flatchord-dim -->
+dim — the chords in the plane, or with time drawn upward as well.
+
+### Double Cover network
+
+<!-- key: p.dcover-net -->
+net — which network: three solids drawn flat, K5, K3,3, Petersen's, Heawood's or a flower snark.
+
+### Double Cover loop
+
+<!-- key: p.dcover-loop -->
+loop — the loop that is bright and heard, the others staying dim; 0 is all of them. Above the last loop it stays on the last.
+
+### Double Cover apart
+
+<!-- key: p.dcover-gap -->
+apart — how far from the middle of a line its two loops run; at 0 both are on it.
+
+### Double Cover dimensions
+
+<!-- key: p.dcover-dim -->
+dim — all loops on one plane, or each on a floor of its own.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -1650,7 +1695,7 @@ its sound is a beam going round it, as on an XY display: the period is the time
 round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
-The Zeta Path, the Elliptic Curve and the Billiards have a waveform of their own, which plays
+The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords and the Double Cover have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -2110,6 +2155,19 @@ How far one step goes round the hidden circle, in degrees. Over a prime, how man
 
 <!-- key: ro.home -->
 After how many bounces the ball is back on its first line, going the same way. Blank if it is not, in the bounces drawn.
+
+### Flat Chords readouts
+
+<!-- key: ro.peak -->
+How loud the flat chord gets at its loudest, 1.00 being its mean.
+
+<!-- key: ro.side -->
+The same of the chord next to it. Blank with BESIDE off.
+
+### Double Cover readouts
+
+<!-- key: ro.loops -->
+How many loops there are.
 
 ### Lyapunov readout
 

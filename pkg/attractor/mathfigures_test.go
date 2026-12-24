@@ -59,6 +59,8 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"elliptic", 438, 1577.61},
 		{"foldless", 1919, 6975.10},
 		{"billiard", 442, 1825.16},
+		{"flatchord", 3278, 7162.47},
+		{"dcover", 496, 1854.33},
 	} {
 		fig := NewSoundFigure(c.key)
 		for _, k := range ModelOf(c.key).Knobs {
@@ -80,7 +82,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 // The curve and the zeta path have a waveform, which Model Out plays at SPD's
 // rate and the Keys take as an outline, and a singular curve has none.
 func TestMathCycles(t *testing.T) {
-	for _, key := range []string{"zeta", "elliptic", "billiard"} {
+	for _, key := range []string{"zeta", "elliptic", "billiard", "flatchord", "dcover"} {
 		defaults := map[string]float64{}
 		for _, k := range ModelOf(key).Knobs {
 			defaults[k.ID] = float64(k.Def)
@@ -106,7 +108,11 @@ func TestMathCycles(t *testing.T) {
 				break
 			}
 		}
-		if high < 0.4 || high > 0.5001 {
+		least := float32(0.4)
+		if key == "flatchord" { // quieter, for the plain chord beside it to have room
+			least = 0.13
+		}
+		if high < least || high > 0.5001 {
 			t.Errorf("%s at half level reaches %v", key, high)
 		}
 	}
