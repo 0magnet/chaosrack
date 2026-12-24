@@ -54,6 +54,7 @@ type recordModule struct {
 	// so a rebuilt module is painted afresh.
 	shown struct {
 		set, live, meterSet bool
+		picture             bool // a take of the picture runs
 		tc, meterWarn       string
 		meter               int
 	}
@@ -97,7 +98,7 @@ func (r *recordModule) wireRecordModule() {
 func wireRecTransport() {
 	// A rack without the page presses these and writes the counter and the
 	// log too: the catalog marks them for it.
-	for _, id := range []string{"rec-btn", "rec-stop-btn"} {
+	for _, id := range []string{"rec-btn", "rec-stop-btn", "rec-wav-btn"} {
 		if b := dom.Doc.Call("getElementById", id); b.Truthy() {
 			b.Call("setAttribute", "data-press", "")
 		}
@@ -109,8 +110,15 @@ func wireRecTransport() {
 			return nil
 		})
 	}
+	if b := dom.Doc.Call("getElementById", "rec-wav-btn"); b.Truthy() {
+		dom.On(b, "click", func(js.Value, []js.Value) any {
+			wavRec.press()
+			return nil
+		})
+	}
 	if b := dom.Doc.Call("getElementById", "rec-stop-btn"); b.Truthy() {
 		dom.On(b, "click", func(js.Value, []js.Value) any {
+			wavRec.end()
 			setSwitch("rec-sw", false)
 			return nil
 		})
@@ -181,7 +189,7 @@ func (r *recordModule) drawRecPreview() {
 // top left, the recording flag at the top right, the format and size along the
 // bottom.
 func (r *recordModule) drawRecOSD(pw, ph, sw, sh float64) {
-	live := recActive()
+	live := recActive() || wavRec.on
 	ctx := r.previewCtx
 	ctx.Set("font", "9px 'B612 Mono', monospace")
 	ctx.Set("textBaseline", "top")
@@ -207,6 +215,9 @@ func (r *recordModule) drawRecOSD(pw, ph, sw, sh float64) {
 	if live {
 		ctx.Set("fillStyle", "#ff3b3b")
 		label := "REC"
+		if !recActive() {
+			label = "REC WAV"
+		}
 		if gif.recording {
 			label = "REC GIF"
 		}
@@ -245,17 +256,18 @@ func (r *recordModule) drawRecOSD(pw, ph, sw, sh float64) {
 // again, was a dozen calls into JS a frame and as many objects for Go to
 // finalize.
 func (r *recordModule) updateRecChrome(live bool, tc string) {
-	if !r.shown.set || live != r.shown.live {
+	picture := recActive()
+	if !r.shown.set || live != r.shown.live || picture != r.shown.picture {
 		if r.tally.Truthy() {
 			r.tally.Get("classList").Call("toggle", "live", live)
 		}
 		if b := dom.ByID(&r.btn, "rec-btn"); b.Truthy() {
-			b.Get("classList").Call("toggle", "armed", live)
+			b.Get("classList").Call("toggle", "armed", picture)
 		}
 		if r.counter.Truthy() {
 			r.counter.Get("classList").Call("toggle", "live", live)
 		}
-		r.shown.set, r.shown.live = true, live
+		r.shown.set, r.shown.live, r.shown.picture = true, live, picture
 	}
 	if r.counter.Truthy() && tc != r.shown.tc {
 		r.counter.Set("textContent", tc)

@@ -194,6 +194,7 @@ func (r *Rack) playGames() {
 	trail := int(r.number("trail-slider"))
 	sub, scale := speedSteps(r.number("speed-slider"))
 	s := r.sound
+	r.wavLook()
 	s.mu.Lock()
 	g := &s.games
 	now := g.now()

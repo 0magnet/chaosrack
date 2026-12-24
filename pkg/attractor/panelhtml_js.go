@@ -146,6 +146,7 @@ const controlsBody = `
         <button class="recbtn recbtn-rec" id="rec-btn" data-doc="rec-btn"></button>
         <button class="recbtn recbtn-stop" id="rec-stop-btn" data-doc="rec-stop-btn"></button>
         <button class="recbtn recbtn-still" id="screenshot-btn" data-doc="screenshot-btn"></button>
+        <button class="recbtn recbtn-wav" id="rec-wav-btn" data-doc="rec-wav-btn"></button>
       </span>
     </div>
     <div class="rec-unit" data-doc="rec-meter-fill-cell">

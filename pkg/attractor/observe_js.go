@@ -46,6 +46,7 @@ const observeLead = 0.2
 // that blocks the page's thread.
 const observeScript = `(function () {
 if (globalThis.__chaosObserve) return;
+let loaded = null;
 const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
   "constructor() { super(); this.on = true; this.due = 0; this.port.onmessage = () => { this.on = false; }; }" +
   "process(inputs) { if (!this.on) return false; const inp = inputs[0];" +
@@ -57,16 +58,17 @@ const src = "class ChaosrackObserve extends AudioWorkletProcessor {" +
   "const f = Math.max(currentFrame, this.due); this.due = f + n;" +
   "this.port.postMessage({f: f, l: l, r: r, k: k, d: d}); return true; } }" +
   "registerProcessor('chaosrack-observe', ChaosrackObserve);";
-const O = { chunks: [], node: null, src: null, taps: [], ctx: null, loaded: null, err: "", snaps: [], snapAges: [] };
+const make = function () {
+const O = { chunks: [], node: null, src: null, taps: [], ctx: null, err: "", snaps: [], snapAges: [] };
 O.start = function (ctx, node, keys, drums) {
   O.stop();
   O.chunks = []; O.ctx = ctx; O.src = node; O.err = ""; O.on = true; O.taps = [];
   O.snapsClear();
-  if (!O.loaded) {
+  if (!loaded) {
     const url = URL.createObjectURL(new Blob([src], { type: "application/javascript" }));
-    O.loaded = ctx.audioWorklet.addModule(url);
+    loaded = ctx.audioWorklet.addModule(url);
   }
-  O.loaded.then(function () {
+  loaded.then(function () {
     if (!O.on) return;
     O.node = new AudioWorkletNode(ctx, "chaosrack-observe", { numberOfInputs: 3, numberOfOutputs: 0, channelCount: 2, channelCountMode: "explicit" });
     O.node.port.onmessage = function (e) { O.chunks.push(e.data); };
@@ -154,7 +156,10 @@ O.snapsRead = function () {
   return out;
 };
 O.stall = function (ms) { const end = performance.now() + ms; while (performance.now() < end) {} return ms; };
-globalThis.__chaosObserve = O;
+return O;
+};
+globalThis.__chaosObserve = make();
+globalThis.__chaosObserve.another = make;
 })();`
 
 // observeHeld is whether this page holds a lease on the Mixer for an

@@ -1287,6 +1287,11 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 }
 .rec-logline.fresh { color: #9fd0b4; }
 
+/* The sound key: a wave on it, red while a take of the sound runs. */
+.recbtn-wav { border-radius: 3px; }
+.recbtn-wav::after { content: "\223F"; display: block; font: 700 13px/15px sans-serif; color: #9aa7b2; }
+.recbtn-wav.armed::after { color: #ff2d2d; text-shadow: 0 0 6px #ff2d2d; }
+
 /* The still button: a third transport key. Round like record but not red —
    it writes a file without starting anything, so it should not look armed. */
 .recbtn-still { border-radius: 50%; }

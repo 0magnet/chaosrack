@@ -82,8 +82,9 @@ type sound struct {
 	// speakersHeard has the capture carry what the speakers play, as a
 	// machine's capture of its own sound does (Offline.CaptureSpeakersSet).
 	speakersHeard bool
-	err           error // why the speaker could not play
-	outlineErr    error // why the Keys have no outline to play, or FREEZE took none
+	err           error   // why the speaker could not play
+	outlineErr    error   // why the Keys have no outline to play, or FREEZE took none
+	wav           wavTake // the take of the sound running (recordwav.go)
 	mat           matrix
 	// wob is the FVF wobbulator, and listen whether its Listen switch plays
 	// the capture through it into the FX column (modelsw.go).
@@ -344,7 +345,7 @@ func (s *sound) pinned(src int) bool { return s.spk[0][src] != 0 || s.spk[1][src
 // lit and pinned, a key sounding while the Keys are pinned, or an agent
 // observing the rack. Called with the sound's lock held.
 func (s *sound) heard() bool {
-	if s.held {
+	if s.held || s.wav.on {
 		return true
 	}
 	for i := range genIDs {
@@ -480,6 +481,7 @@ func (r *Rack) Fill(left, right []float32) {
 	} else {
 		s.observed.add(left, right, s.heardKY, s.heardDR, s.player.clock)
 	}
+	s.wav.add(left, right)
 	if s.tap != nil {
 		s.tap(left, right)
 	}

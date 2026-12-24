@@ -438,6 +438,12 @@ Stop — ends the take and saves. A GIF is encoded when it stops, which takes a 
 Still — saves a PNG of what is on the monitor, at full resolution.
 Honors the area switch, so with a region set it captures the region and not the whole canvas.
 
+### Record sound
+
+<!-- key: rec-wav-btn -->
+Record sound — saves what the speakers play as a WAV file, uncompressed: 16 bits, left and right. Press to start and again, or Stop, to save.
+It runs beside a take of the picture. After five minutes it ends and saves by itself.
+
 ### Media
 
 <!-- key: rec-meter-fill-cell -->

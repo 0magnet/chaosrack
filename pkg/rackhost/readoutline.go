@@ -216,7 +216,12 @@ func (r *Rack) remeasure(id string) bool {
 			_ = r.set("takens-tau", strconv.FormatFloat(float64(t), 'f', -1, 32)) //nolint:errcheck // within the knob's reach by construction
 		}
 		return true
+	case "rec-wav-btn":
+		return r.wavPress()
 	case "rec-btn", "rec-stop-btn":
+		if id == "rec-stop-btn" {
+			r.wavEnd()
+		}
 		return r.recordPress(id)
 	case "lufs-reset":
 		// Loudness's RESET: the integration starts again.

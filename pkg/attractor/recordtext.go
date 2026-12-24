@@ -39,3 +39,7 @@ func humanBytes(n int) string {
 		return strconv.Itoa(n) + " B"
 	}
 }
+
+// RecWAVSecondsMost is how long a take of the sound runs before it ends
+// itself: it is held in memory until it is written.
+const RecWAVSecondsMost = 300
