@@ -137,6 +137,9 @@ type keyVoice struct {
 	shape string
 	plain int // a plain shape's wave, audiosrc's numbering
 
+	// frozen is the frozen sound its waves play, nil for the other shapes.
+	frozen *attractor.FrozenSound
+
 	// lines is the outline its waves draw, nil for the shapes that are mono,
 	// and side what it then has beside its middle, through a filter alike.
 	lines  *outline.Sound
@@ -361,6 +364,8 @@ func (v *keyVoice) waveNext(o *waveOsc, n int) float64 {
 		x := noiseAt(1, o.ph)
 		o.ph = math.Mod(o.ph+hz*32/sampleRate, float64(len(noise)))
 		return g * x
+	case keysynth.ShapeFrozen:
+		return g * v.frozenNext(o, hz)
 	case "organ":
 		// Built on the 16′, an octave under the key.
 		x := organAt(o.ph)
@@ -506,6 +511,8 @@ type keyBank struct {
 	stereo keyStereo
 	tables keysynth.WaveTables
 	tone   *keysynth.ToneSound // the drive and the fold, once there have been any
+	// frozen is what the frozen shape plays, nil for nothing (keyfrozen.go).
+	frozen *attractor.FrozenSound
 	// lines is the outline that the outline shape plays, as it turns.
 	lines *outline.Sound
 }
@@ -567,6 +574,9 @@ func (k *keyBank) voiceStrike(midi, at int, vel float64, dur int) *keyVoice {
 		}
 	}
 	v := startKey(&k.p, midi, at-k.clock, &k.tables)
+	if v.shape == keysynth.ShapeFrozen {
+		v.frozen = k.frozen
+	}
 	if v.shape == keysynth.ShapeOutline {
 		v.lines = k.lines
 	}

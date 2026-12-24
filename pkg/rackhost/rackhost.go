@@ -517,7 +517,7 @@ func (r *Rack) set(id, value string) error {
 	case "led-color", "knob-style":
 		r.lookSet(id)
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
-		if err := r.outlineSet(id); err != nil {
+		if err := r.outlineSet(); err != nil {
 			return err
 		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":

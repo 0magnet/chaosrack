@@ -97,6 +97,7 @@ var synthModules = []synthModule{
 				{"organ", "org", doc("syn-shape=organ")},
 				{"noise", "nse", doc("syn-shape=noise")},
 				{keysynth.ShapeOutline, "outl", doc("syn-shape=outline")},
+				{keysynth.ShapeFrozen, "frzn", doc("syn-shape=frozen")},
 			}, apply: setSynthShape},
 		synthKnob{id: "syn-wave", label: "wave", min: 0, max: 1, step: 0.01, def: 0, key: "yv", help: doc("syn-wave")},
 		synthKnob{id: "syn-wav2", label: "wav2", min: 0, max: 1, step: 0.01, def: 0, key: "ywb", help: doc("syn-wav2")},
@@ -238,6 +239,7 @@ func synthPresetOpts() []synthOpt {
 // held plain waveform's at once.
 func setSynthShape(v string) {
 	synth.Shape = v
+	keysLines.press, keysLines.last = nil, 0 // FREEZE is about something else now
 	switch v {
 	case "sine", "triangle", "square", "sawtooth":
 		for _, kv := range keys.voices {

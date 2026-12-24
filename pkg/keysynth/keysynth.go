@@ -11,7 +11,7 @@ type Params struct {
 	Str, Part, Tilt, Inhm, Strk, Uni, Damp float64 // STRING
 	FM, Rato, Indx, Idec                   float64 // FM
 	Wave                                   float64 // WAVE level
-	Shape                                  string  // WAVE shape: an OscillatorNode type, "organ", "noise" or ShapeOutline
+	Shape                                  string  // WAVE shape: an OscillatorNode type, "organ", "noise", ShapeOutline or ShapeFrozen
 	Wav2, Det2                             float64 // the second oscillator's level, and its detune in cents
 	Nse, Tone, Ndec                        float64 // NOISE
 	Brgt, Dark, Fdec, Reso                 float64 // FILTER
@@ -264,11 +264,16 @@ var Presets = []Preset{
 	{"saw", "saw", wavePreset, "sawtooth"},
 	{"noise", "noise", wavePreset, "noise"},
 	{ShapeOutline, "outline", wavePreset, ShapeOutline},
+	{ShapeFrozen, "frozen", wavePreset, ShapeFrozen},
 }
 
 // ShapeOutline is the wave shape that goes round a closed curve (pkg/outline),
 // and the preset that is only it.
 const ShapeOutline = "outline"
+
+// ShapeFrozen is the wave shape that plays a frozen moment of the rack's sound,
+// and the preset that is only it.
+const ShapeFrozen = "frozen"
 
 // wavePreset is a plain waveform: the oscillator alone, held while the key
 // is down.

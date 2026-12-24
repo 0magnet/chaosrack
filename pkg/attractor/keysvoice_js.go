@@ -354,6 +354,15 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 			o.Set("buffer", gen.noiseBuffer(ctx))
 			o.Set("loop", true)
 			o.Get("playbackRate").Set("value", w.Hz*32/ctx.Get("sampleRate").Float())
+		case keysynth.ShapeFrozen:
+			buf := keysFrozen.bufferOf(ctx)
+			if !buf.Truthy() {
+				continue
+			}
+			o = ctx.Call("createBufferSource")
+			o.Set("buffer", buf)
+			o.Set("loop", true)
+			o.Get("playbackRate").Set("value", w.Hz/keysFrozen.sound.Hz)
 		case "organ":
 			o = ctx.Call("createOscillator")
 			o.Call("setPeriodicWave", keys.organDrawbars(ctx))

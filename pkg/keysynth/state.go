@@ -83,7 +83,7 @@ var stateNumbers = []struct {
 
 // stateWords are its words, by their selectors, and the ones each takes.
 var stateWords = []struct{ id, takes string }{
-	{"syn-shape", " sine triangle square sawtooth organ noise " + ShapeOutline + " "},
+	{"syn-shape", " sine triangle square sawtooth organ noise " + ShapeOutline + " " + ShapeFrozen + " "},
 	{"syn-rstk", " " + RestrikePiano + " " + RestrikeStack + " " + RestrikeRandom + " " + RestrikeCut + " "},
 	{"syn-lfow", " sine triangle square sawtooth "},
 	{"syn-lfot", swayTakes},

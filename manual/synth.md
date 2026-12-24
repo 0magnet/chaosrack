@@ -25,6 +25,7 @@ RSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they ar
 - <!-- key: syn-preset=saw --> saw — the generators' saw, held
 - <!-- key: syn-preset=noise --> noise — the shift-register noise, tuned to the key, held
 - <!-- key: syn-preset=outline --> outline — a closed curve of the model on the screen, or the frozen one, gone round once for every turn of the note, held
+- <!-- key: syn-preset=frozen --> frozen — the sound FREEZE took, at the pitch of the key, held
 
 <!-- key: syn-preset-user -->
 {name} — a preset you saved. DEL deletes it
@@ -178,6 +179,7 @@ The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
 - <!-- key: syn-shape=organ --> organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
 - <!-- key: syn-shape=noise --> noise — a 15-bit shift register, tuned to the key
 - <!-- key: syn-shape=outline --> outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
+- <!-- key: syn-shape=frozen --> frozen — a moment of any sound, gone round and round at the pitch of the key. FREEZE takes it. Silent until then
 
 ### Outline
 
@@ -196,6 +198,7 @@ Freeze — keeps the closed curve on the screen as the outline the Keys play, wh
 On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.
 Press again to let go. On those three, a press while a chord sounds takes the new figure instead.
 Grey while the model has no closed curve; this tooltip then says why.
+With SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.
 
 ### Wave level
 
@@ -481,6 +484,20 @@ The frozen figure is of the plain sound. The perspective of the fourth dimension
 A chord on a piano's tuning never quite repeats, as "Why a chord drifts" above says, so its figure has no end that meets its beginning. FREEZE looks for the shortest stretch that nearly does, and moves each note the little it takes to close it. For a major chord that is about a tenth of a semitone at most. A seventh chord can take a quarter. With TUNE at 1 there is next to nothing to move. A sound that does not repeat, such as noise, is refused.
 
 A frozen outline goes into the link and into a saved preset. It is kept as its 24 strongest harmonics, so sharp corners come back slightly rounder, and a Torus of many lines loses its finer ones. A chord of plain sine tones makes the link about 60 letters longer, and a piano chord or a solid up to 340.
+
+### Freeze any sound
+
+1. In the Mixer, light what you want to take at RACK L and RACK R: the Keys, the drums, a generator, or the capture for a sound from outside.
+2. Turn SHP to frozen, or PRST if both waves are off.
+3. Press FREEZE while it sounds.
+
+The Keys now play that moment, over and over, for as long as you hold a key. It is the last half second or so, its end laid over its beginning, so that it goes round without a click, and one that was dying away is held level. Left and right are taken together.
+
+The rack finds the lowest note in it, and that key plays it as it was. A sound with no clear note, such as a drum or a noise, is at middle C. An octave higher it goes round twice as fast, as a tape would.
+
+The filter, the envelope, TUNE and the LFO work on it as on any other wave. A note already sounding keeps the sound it began with when you freeze another.
+
+A frozen sound is not in a link, a saved preset or a scene: it would be too long. Those keep SHP at frozen, and the Keys are silent there until you press FREEZE. The rack you froze it on keeps it until you let go of it or close it.
 
 ### Left, right and the effects
 

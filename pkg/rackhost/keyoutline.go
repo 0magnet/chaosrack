@@ -73,12 +73,7 @@ func (r *Rack) outlineLook() {
 	if scene.Playing && r.outline.Cycle == nil && hold == "" {
 		s.outlineErr = r.outline.Err
 	}
-	banks := []*keyBank{&s.keys, &s.mat.synth}
-	for i := range s.loop.layers {
-		banks = append(banks, &s.loop.layers[i].keys)
-	}
-	for _, k := range banks {
-
+	for _, k := range s.keyBanks() {
 		if changed && hold == "" {
 			k.lines.WaveSet(wave)
 		}
@@ -92,6 +87,9 @@ func (r *Rack) outlineLook() {
 
 // outlineFreeze is a press of FREEZE.
 func (r *Rack) outlineFreeze() error {
+	if r.frozenShape() {
+		return r.frozenPress()
+	}
 	scene := r.outlineScene()
 	press := r.outline.Press(scene, func() (*outline.Cycle, error) {
 		var f attractor.SoundFigure
@@ -114,20 +112,14 @@ func (r *Rack) outlineFreeze() error {
 	return nil
 }
 
-// outlineSet follows a control of the outline's just turned: the switch says
-// whether there is a frozen one.
-func (r *Rack) outlineSet(id string) error {
-	if id == attractor.OutlineFrozenID {
-		on := "0"
-		if r.value(id) != "" {
-			on = "1"
-		}
-		r.outlineQuiet = true
-		err := r.set(attractor.OutlineFreezeID, on)
-		r.outlineQuiet = false
-		if err != nil {
-			return err
-		}
+// outlineSet follows SHP or the frozen outline just changed: the switch says
+// whether there is something frozen.
+func (r *Rack) outlineSet() error {
+	r.sound.mu.Lock()
+	r.sound.outlineErr = nil
+	r.sound.mu.Unlock()
+	if err := r.freezeShow(); err != nil {
+		return err
 	}
 	r.outlineLook()
 	return nil

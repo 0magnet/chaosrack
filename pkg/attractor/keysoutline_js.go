@@ -317,6 +317,13 @@ func (o *keysOutline) show(field js.Value) {
 		}
 	}
 	frozen := o.scene.Frozen != ""
+	if synth.Shape == keysynth.ShapeFrozen {
+		frozen, dead = keysFrozen.sound != nil, false
+		if why = ""; o.press != nil {
+			why = o.press.Error()
+		}
+		word = "sound"
+	}
 	shown := why + "|" + word
 	if frozen {
 		shown += "|frozen"
@@ -347,6 +354,14 @@ func outlineFrozenSet(code string) {
 func outlineFreezePress() {
 	o := &keysLines
 	field := dom.Doc.Call("getElementById", OutlineFrozenID)
+	if synth.Shape == keysynth.ShapeFrozen {
+		o.press, o.shown = keysFrozen.press(), ""
+		if keysFrozen.sound != nil && synth.Wave == 0 && synth.Wav2 == 0 {
+			setSelect("syn-preset", keysynth.ShapeFrozen)
+		}
+		o.show(field)
+		return
+	}
 	scene := outlineSceneNow(field.Get("value").String(), synth.Shape == keysynth.ShapeOutline)
 	p := o.source.Press(scene, func() (*outline.Cycle, error) {
 		c, _, err := outlineSounding(scene.Model)
