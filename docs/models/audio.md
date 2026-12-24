@@ -215,6 +215,8 @@ The torus stands still. The rack's rotation turns it, as it does an attractor. F
 
 Play chords on the Keys, or any music whose harmony is plain. Drums and noise light little.
 
+It helps with chords too. With CHORD on, one key plays a whole chord of KEY and SCALE. With PLAY on, press a triangle to hear it and drag to walk to the next. Small triangles mark the chords that go well after the one you played.
+
 `#harmony` · parametric
 
 ## Song Sphere

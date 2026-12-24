@@ -86,6 +86,14 @@ What the rack can do, how it does it, and where the methods come from.
   [A Lissajous figure that drifts](https://chaosrack.magnetosphere.net/?panel=hidden#lissajou&op=1&lw=3&p.a=3&p.b=2&p.c=1&wnr=-24&m.a=wx~0,0,0,0,0,0,0,0~0.03&m.c=wz~0,0,0,0,0,0,0,0~0.02&yxt=strk&yxd=0.8&rot=0,0,0)
   opens silent. Play the Keys, and the same voltage moves their tone. ▤ brings
   the rack out, where RATE, LOOP and FREEZE on the Wander module steer it.
+- **Voice**: what the hand does to the Keys, and what is done to their notes.
+  Glide, bend, touch and aftertouch, from the panel or MIDI; one wave restarting
+  or multiplying the other; drive and wave folding, with their curve drawn; and a
+  mouth that sings from ah to ee
+  ([how](modules/mix-and-modulate.md#voice)). FEEDBACK sends the figure's own
+  sound through all of that, with a guard on how loud it gets.
+  [Four chords, sung](https://chaosrack.magnetosphere.net/?panel=hidden#lorenz&loop=AYCS9AEACAKIAWtleXMtbHZsPTgwJnN5bi1zdHI9MCZzeW4tbnNlPTAmc3luLXdhdmU9MC43JnN5bi1zaGFwZT1zYXd0b290aCZzeW4tc3VzPTAuOSZzeW4tYXRrPTAuMDYmc3luLXJlbD0wLjMmc3luLXZvd2w9MSZzeW4tbW91dD0wJnN5bi12ZXJiPTAuMgYALVrNeQA0Ws15ADlazXmAgAIpWs15ADBazXkAOVrNeYgBa2V5cy1sdmw9ODAmc3luLXN0cj0wJnN5bi1uc2U9MCZzeW4td2F2ZT0wLjcmc3luLXNoYXBlPXNhd3Rvb3RoJnN5bi1zdXM9MC45JnN5bi1hdGs9MC4wNiZzeW4tcmVsPTAuMyZzeW4tdm93bD0xJnN5bi1tb3V0PTEmc3luLXZlcmI9MC4yBoCAAS1azXkANFrNeQA5Ws15gIACKVrNeQAwWs15ADlazXk) opens with the loop
+  stopped. Press the `[` key to play it.
 - **Generators**: four, sine to noise plus test signals (pink noise, log
   sweep, polarity pulse, …), 0.107 Hz – 28 160 Hz on an octave-a-turn encoder.
   Below ~20 Hz they are modulators.

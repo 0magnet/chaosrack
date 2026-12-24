@@ -3666,6 +3666,215 @@
     ]
   },
   {
+    "id": "voice",
+    "label": "Voice",
+    "title": "11.7 · Voice — how the notes of the Keys answer your hand, and what is done to them after the Synth bay has made them.\nAs the panel opens it does nothing at all.\nIt works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND and the feedback.",
+    "image": "docs/img/module/voice.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "glid",
+        "title": "11.7.1 · Glide — how many seconds a note takes to slide to its pitch from the note played before it. 0 is no slide.\nAll the notes of a chord slide from the same place. Heard from the next note on.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.7.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "2",
+            "title": "11.7.1 · 2 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "bend",
+        "title": "11.7.2 · Bend — moves every note up or down, in semitones, those already sounding too. It stays where you leave it.\nThe pitch wheel of a MIDI keyboard turns this knob, up to two semitones either way, and it goes back to 0 with the wheel.",
+        "positions": [
+          {
+            "label": "-12",
+            "title": "11.7.2 · -12 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12",
+            "title": "11.7.2 · 12 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "tch",
+        "title": "11.7.3 · Touch — how much the strength of a strike changes the sound. With TCH up a soft note is duller as well as quieter.\nOn the panel, press a key near its foot for a hard strike and near its top for a soft one. The computer keyboard always strikes hard.\nAt 0 the panel's keys are all as loud, and a MIDI keyboard's strength changes only the loudness.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.7.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.7.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "aftr",
+        "title": "11.8.1 · Aftertouch — what pressing harder on a key you hold does. A DPTH is how much, and at 0 there is none.\nOn the panel, hold a key and pull the pointer down: half a key's length is all of it. On a MIDI keyboard, lean on the keys. The whole keyboard moves together, by its hardest pressed key.",
+        "positions": [
+          {
+            "label": "vibr",
+            "title": "11.8.1 · vibrato — the note begins to waver, at the speed and in the shape of the LFO over the keys"
+          },
+          {
+            "label": "ptch",
+            "title": "11.8.1 · pitch — the note bends"
+          },
+          {
+            "label": "filt",
+            "title": "11.8.1 · filter — brighter. Bring BRGT and DARK down to about 8 first: at 48 the filter is already wide open"
+          },
+          {
+            "label": "lvl",
+            "title": "11.8.1 · level — louder, a swell"
+          },
+          {
+            "label": "indx",
+            "title": "11.8.1 · FM index — the bell bites harder. Heard only while FM is up"
+          },
+          {
+            "label": "rato",
+            "title": "11.8.1 · FM ratio — the bell bends against itself. Heard only while FM is up"
+          },
+          {
+            "label": "strk",
+            "title": "11.8.1 · strike — the hammer moves along the string, and the tone goes round or hollow. Heard only while STR is up"
+          },
+          {
+            "label": "inhm",
+            "title": "11.8.1 · stretch — the overtones move apart, from string to bell. Heard only while STR is up"
+          },
+          {
+            "label": "tilt",
+            "title": "11.8.1 · tilt — the overtones come up, and the string gets brighter. Heard only while STR is up"
+          }
+        ]
+      },
+      {
+        "label": "a dpth",
+        "title": "11.8.2 · Aftertouch depth — how far pressing harder moves what AFTR says. Below 0 it moves the other way: the note gets quieter, or darker, or bends down.\nRaised from 0, it is heard from the next note on.",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "11.8.2 · -1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.8.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "sync",
+        "title": "11.8.3 · Sync — the first wave starts the second one again every time it comes round, so the two always agree in pitch. SYNC is how many semitones higher the second would like to be, and it changes the tone, not the note: a hard, vocal edge.\nTurn WAV2 up to hear it, best with SHAPE at sawtooth. DET2 adds to it. It works on sine, triangle, square and sawtooth, and is heard from the next note on. 0 is off.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.8.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "36",
+            "title": "11.8.3 · 36 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "drive",
+        "title": "11.9.1 · Drive — turns the notes up until their peaks are flattened, as an amplifier does. It gets thicker and rougher, and a chord growls. A single note stays about as loud.\nIt works on all the notes together, before the echo and the reverb. At 0 it is out of the way.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.9.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.9.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fold",
+        "title": "11.9.2 · Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. A plain sine gets bright and metallic.\nIt comes after DRIVE. Try it with SHAPE at sine, and with DECY long: the sound changes as the note dies away. At 0 it is out of the way.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.9.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.9.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "ring",
+        "title": "11.9.3 · Ring — the first and the second wave multiplied, which gives the sums and the differences of their tones instead of the tones themselves.\nDET2 is how far apart they are: at 0 it is an octave up, and at 300 to 900 a bell or a robot. WAVE and WAV2 may be at 0. It works on sine, triangle, square and sawtooth, and is heard from the next note on.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.9.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.9.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "feedback",
+        "title": "11.10.3 · Feedback — sends the figure's own sound back into the synth: Model Out's X to the left and Y to the right, through DRIVE, FOLD and VOWL, and out with the Keys. No key need be down.\nA guard keeps it no louder than a held chord, wherever the knobs are. Off is silent at once. A figure with no Model Out has nothing to send."
+      },
+      {
+        "label": "vowl",
+        "title": "11.12.1 · Vowel — puts a mouth over the notes, so that they sing a vowel. It is how much of the sound goes through it, and at 0 none does.\nIt comes after DRIVE and FOLD, and works best on a bright sound: SHAPE at sawtooth with WAVE up, or the organ.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.12.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.12.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mouth",
+        "title": "11.12.2 · Mouth — the shape of the mouth: ah at 0, eh in the middle and ee at 1. Turn it slowly and the notes seem to speak. It does nothing while VOWL is at 0.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.12.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.12.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "feed",
+        "title": "11.12.3 · Feedback level — how loud the figure is beside the notes. It counts only with the feedback switch on, and LVL over the keys turns it down too. The figure's own SPD, by its Model Out, is its pitch.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "11.12.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "11.12.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "mixer",
     "label": "Mixer",
     "title": "12.1 · Mixer — every sound on the rack, and where it goes.\nEach column is a source (the capture, the generators, the model's x, y and z, the instruments);\neach row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured.\nA pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain;\na negative gain inverts it.\nSeveral pins on a row are mixed.\nThe capture has no speaker pins: it is the system's own audio, already playing.",

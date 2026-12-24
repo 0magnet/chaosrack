@@ -28,6 +28,7 @@ type trial struct {
 	model string
 	sets  []string // id, value, id, value…
 	keys  bool     // a chord is played on the Keys
+	lean  bool     // softly, and then pressed down on
 	held  bool     // a chord is held on the Keys from the start
 	again bool     // the chord after the turn is the one before it
 	hits  bool     // and the Drums are struck
@@ -95,12 +96,16 @@ func (tr trial) run(id, value string) (out outcome) {
 	half := cmp.Or(tr.size, trialFrames)
 	strike := func(f int) {
 		var notes []notesched.Note
+		vel := 96
+		if tr.lean {
+			vel = 40
+		}
 		if tr.keys {
 			for k, n := range []int{48, 55, 64} {
 				if f > 0 && !tr.again {
 					n += 2 // a note still ringing would keep the voice it began with
 				}
-				notes = append(notes, notesched.Note{Key: n, Velocity: 96, Start: 0.01 * float64(k), Dur: 0.3})
+				notes = append(notes, notesched.Note{Key: n, Velocity: vel, Start: 0.01 * float64(k), Dur: 0.3})
 			}
 		}
 		if tr.hits {
@@ -115,6 +120,11 @@ func (tr trial) run(id, value string) (out outcome) {
 		for _, n := range []int{48, 55, 64} {
 			o.r.sound.keys.down(n, 0)
 		}
+		o.r.sound.mu.Unlock()
+	}
+	if tr.lean {
+		o.r.sound.mu.Lock()
+		o.r.sound.keys.touch.press = 1
 		o.r.sound.mu.Unlock()
 	}
 	if tr.pads {
