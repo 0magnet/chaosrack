@@ -132,7 +132,22 @@ const panelGLSource = `(function (sheet) {
   });
   // The page's LED color and skin are set on the box's ancestors, which
   // the observer above does not see.
-  var outside = new win.MutationObserver(function () { layoutDirty = true; stats.layoutCause = "an ancestor's style"; ask(); });
+  // A window only moved, as it is dragged or a scene raises it, takes what is
+  // drawn along: it is measured once it stops.
+  function windowMoved(r) {
+    if (r.attributeName !== "style") return false;
+    var still = /\s*transform:\s*translate[^;]*;?/;
+    return (r.oldValue || "").replace(still, "").trim() === (r.target.getAttribute("style") || "").replace(still, "").trim();
+  }
+  var movedTimer = 0;
+  var outside = new win.MutationObserver(function (records) {
+    if (records.every(windowMoved)) {
+      win.clearTimeout(movedTimer);
+      movedTimer = win.setTimeout(function () { layoutDirty = true; stats.layoutCause = "a move"; ask(); }, 150);
+      return;
+    }
+    layoutDirty = true; stats.layoutCause = "an ancestor's style"; ask();
+  });
 
   // The scroll box the visible rack is in.
   function findBox() {
@@ -167,7 +182,7 @@ const panelGLSource = `(function (sheet) {
     var mods = box.querySelectorAll(".sect, .runit, .modules");
     for (var i = 0; i < mods.length; i++) resizes.observe(mods[i]);
     for (var a = box.parentElement; a; a = a.parentElement)
-      outside.observe(a, {attributes: true, attributeFilter: ["class", "style"]});
+      outside.observe(a, {attributes: true, attributeOldValue: true, attributeFilter: ["class", "style"]});
     box.addEventListener("scroll", scrolled, {passive: true});
     box.addEventListener("pointerover", hovered, {passive: true});
     box.addEventListener("pointerleave", unhovered, {passive: true});
@@ -1094,6 +1109,12 @@ const panelGLSource = `(function (sheet) {
 
   function draw() {
     frameAsked = false;
+    // A scene has the panel out of sight (scenerack_js.go), which asks when it
+    // comes.
+    if (doc.body.classList.contains("rack-unseen")) {
+      if (!canvas) makeCanvas(); // the slow part, before anything plays
+      return;
+    }
     if (failed || lost) return;
     if (layoutDirty) { layoutDirty = false; measure(); }
     if (!box || !gl) return;
