@@ -711,6 +711,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* A selector's name display that opens its whole list (ledPick, rackbank_js.go):
    the list is a select laid over the display and not seen until it opens. */
 .ledpickwrap{position:relative;display:inline-block;}
+/* The list of a selector with no display, over its printed name: that is
+   beside its dial, and over it on the model selector (legendlist_js.go). */
+.ledpickwrap.legendpick{position:absolute;z-index:4;left:0;top:0;width:calc(22px*var(--kscale,1));height:calc(76px*var(--kscale,1));}
+.ledpickwrap.legendpick-inner,.catcell>.ledpickwrap.legendpick{left:calc(26px*var(--kscale,1));width:calc(66px*var(--kscale,1));height:calc(24px*var(--kscale,1));}
 .knobhold{display:contents;}
 .ledpick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;}
 

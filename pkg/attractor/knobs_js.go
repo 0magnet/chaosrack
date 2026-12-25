@@ -296,6 +296,8 @@ func (k *selectorKnob) initSelKnobDrag() {
 func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	knob := dom.Doc.Call("createElement", "span")
 	knob.Set("className", "knob knobsel")
+	knob.Set("knobSel", sel) // whose list it turns through (legendLists)
+	legendListsSoon()
 	knob.Call("setAttribute", "data-no-drag", "")
 	// Name the knob from the select it drives (single source: set the title on
 	// the <select> once and every knob/label built from it inherits it), so each

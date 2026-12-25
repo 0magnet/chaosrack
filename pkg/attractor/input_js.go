@@ -494,7 +494,10 @@ func wirePageTextPress() {
 		switch e.Get("type").String() {
 		case "mousedown", "touchstart":
 			selecting = pressTakesText(e.Get("target"))
-
+			// A list opens as the press's default too.
+			if touchClosest(e.Get("target"), "select").Truthy() {
+				e.Call("stopPropagation")
+			}
 		case "mousemove":
 			selecting = selecting && e.Get("buttons").Int()&1 != 0
 		}

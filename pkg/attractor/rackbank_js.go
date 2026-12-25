@@ -1027,18 +1027,43 @@ func ledPickWire() {
 	fill := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		if pick, s := sel(a[0]); s.Truthy() {
 			ledPickTitle(pick, s)
-			pick.Set("innerHTML", s.Get("innerHTML"))
+			// Not written again as it is: a list being opened closes for that.
+			if list := s.Get("innerHTML"); !pick.Get("innerHTML").Equal(list) {
+				pick.Set("innerHTML", list)
+			}
 			pick.Set("selectedIndex", s.Get("selectedIndex"))
 		}
 		return nil
 	})
 	doc := dom.Doc
+	// At the first event of a press: a tablet has opened the list by the
+	// mousedown it sends after the finger has left.
+	doc.Call("addEventListener", "pointerdown", fill, true)
 	doc.Call("addEventListener", "mousedown", fill, true)
+	// What had the keyboard gets it back from a list a press opened, once
+	// something is chosen. A finger's brought up no keyboard and brings none.
+	had, pressed := js.Null(), false
+	doc.Call("addEventListener", "pointerdown", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if _, s := sel(a[0]); s.Truthy() {
+			pressed, had = true, js.Null()
+			if a[0].Get("pointerType").String() != "touch" {
+				had = doc.Get("activeElement")
+			}
+		}
+		return nil
+	}), true)
 	doc.Call("addEventListener", "focusin", fill)
 	doc.Call("addEventListener", "change", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		if pick, s := sel(a[0]); s.Truthy() {
 			s.Set("value", pick.Get("value"))
 			dom.Fire(s, "change")
+			if pressed {
+				pressed = false
+				pick.Call("blur")
+				if had.Truthy() && had.Get("isConnected").Bool() && !had.Equal(pick) {
+					had.Call("focus", map[string]any{"preventScroll": true})
+				}
+			}
 		}
 		return nil
 	}))
