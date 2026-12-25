@@ -2033,6 +2033,7 @@ func wireFullscreenSwitch() {
 	wireModelInput()
 	wirePageTextPress()
 	wireTouchKnobs()
+	wireTouchKeyboard()
 
 }
 
