@@ -41,8 +41,9 @@ type Player struct {
 // layer is one layer's rack and what it was last told, so a control is only
 // turned when the scene changes it.
 type layer struct {
-	o     *rackhost.Offline
-	model string
+	o      *rackhost.Offline
+	model  string
+	shader string
 	// masked keeps the layer's mask levels.
 	masked MaskLevels
 	set    map[string]string
@@ -140,7 +141,7 @@ func (p *Player) Frame(ctx context.Context, l, r []float32) (px []byte, sl, sr [
 		fail := func(err error) ([]byte, []float32, []float32, error) {
 			return nil, nil, nil, fmt.Errorf("scene %s: layer %d: %w", p.Source(), i, err)
 		}
-		if err := lr.apply(ly); err != nil {
+		if err := lr.apply(ly, p.assetRead); err != nil {
 			return fail(err)
 		}
 		listen := ly.Listen
@@ -259,7 +260,7 @@ func (p *Player) layer(i int) (*layer, error) {
 }
 
 // apply turns the rack to what the scene says of the layer this frame.
-func (lr *layer) apply(ly scenekit.Layer) error {
+func (lr *layer) apply(ly scenekit.Layer, read func(name string) ([]byte, error)) error {
 	if ly.Model != "" && ly.Model != lr.model {
 		if err := lr.o.SelectModel(ly.Model); err != nil {
 			return err
@@ -293,10 +294,22 @@ func (lr *layer) apply(ly scenekit.Layer) error {
 		}
 		lr.routes[id] = spec
 	}
+	if ly.Shader != "" && ly.Shader != lr.shader {
+		if err := lr.o.SceneShader(ly.Shader, read); err != nil {
+			return fmt.Errorf("shader %s: %w", ly.Shader, err)
+		}
+		lr.shader = ly.Shader
+	}
+	lr.o.SceneShaderSet(ly.ShaderSet)
 	if ly.Pose != nil {
 		lr.o.SetPose(*ly.Pose)
 	}
 	return nil
+}
+
+// assetRead is a file the scene carries.
+func (p *Player) assetRead(name string) ([]byte, error) {
+	return p.Asset(context.Background(), name)
 }
 
 // lit is how lit layer lr's mask m is at each pixel of a w by h frame.

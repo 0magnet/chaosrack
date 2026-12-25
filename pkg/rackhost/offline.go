@@ -15,6 +15,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
+	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
 // The rack off the clock, for `chaosrack render` to make a video of: every
@@ -303,6 +304,34 @@ func (o *Offline) ShaderPaintSet(paint func(s *sceneframe.Shader, w, h int) (*im
 // ShaderLoad reads a shader file for the Shader model, as Rack.ShaderLoad.
 func (o *Offline) ShaderLoad(name string, src []byte, read func(name string) ([]byte, error)) error {
 	return o.r.ShaderLoad(name, src, read)
+}
+
+// SceneShader puts a scene layer's shader on SHDR and leaves the model as it is:
+// a carried one by name, or the file read gives.
+func (o *Offline) SceneShader(name string, read func(name string) ([]byte, error)) error {
+	if i := slices.Index(shader.BundledNames, name); i >= 0 {
+		return o.r.Set("shader-pick", strconv.Itoa(i))
+	}
+	src, err := read(name)
+	if err != nil {
+		return err
+	}
+	p, err := shader.ParseReadingVertex(name, src, read)
+	if err != nil {
+		return err
+	}
+	o.r.mu.Lock()
+	o.r.shaders.loaded = p
+	o.r.mu.Unlock()
+	return o.r.Set("shader-pick", strconv.Itoa(len(shader.BundledNames)))
+}
+
+// SceneShaderSet turns the shader's own controls by their names, over what the
+// knobs say, until the next call.
+func (o *Offline) SceneShaderSet(set map[string]float64) {
+	o.r.mu.Lock()
+	o.r.shaders.sceneSet = set
+	o.r.mu.Unlock()
 }
 
 // SeedSet starts what the rack picks at random again from seed, so a render

@@ -31,11 +31,13 @@ type shaderView struct {
 	clock   float64
 	last    time.Time
 	loaded  *shader.Program
-	bundled map[string]*shader.Program
-	shown   *shader.Program      // the program the knobs were last put at the defaults of
-	pointer shader.Pointer       // the mouse on the scene while the shader is the model
-	model   string               // the model the feedback was drawn under (FeedbackClear)
-	live    attractor.ShaderLive // its controls' motion and its script.js
+	// sceneSet is the scene layer's ShaderSet, over what the knobs say.
+	sceneSet map[string]float64
+	bundled  map[string]*shader.Program
+	shown    *shader.Program      // the program the knobs were last put at the defaults of
+	pointer  shader.Pointer       // the mouse on the scene while the shader is the model
+	model    string               // the model the feedback was drawn under (FeedbackClear)
+	live     attractor.ShaderLive // its controls' motion and its script.js
 	// notice says once what a newly loaded shader does without, on the
 	// status line until noticeUntil.
 	notice      string
@@ -152,6 +154,7 @@ func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
 	}
 	f.Mouse = v.pointer.Mouse()
 	f.Values = attractor.ShaderKnobValues(p, knobs)
+	attractor.ShaderValuesSet(p, f.Values, v.sceneSet)
 	turned, _ := v.live.ShaderStep(p, &f, dt*speed)
 	for k, x := range turned {
 		if id := attractor.ShaderKnobs[k]; r.hasControl(id) {

@@ -2,8 +2,8 @@
 // own shader (rings.fs, carried in the scene) ride out on the bass behind
 // the Lorenz attractor, their hue turning on each beat, and in the
 // scene's second half the rack's plasma shader takes the whole screen.
-// Shaders draw on the GPU, so play it in the page; chaosrack render
-// leaves the shader out (docs/shaders.md).
+// Shaders draw on the GPU, so play it in the page, or render it with the Gio
+// build (docs/shaders.md).
 //
 //	GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o glowfield.wasm .
 //	chaosrack serve --scene glowfield.wasm

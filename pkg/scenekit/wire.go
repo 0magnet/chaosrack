@@ -443,7 +443,8 @@ type Layer struct {
 	// carries by name (plasma, tunnel, scope, kaleido) or a shader file in
 	// the scene's Assets (docs/shaders.md). It is drawn as the model when
 	// Model is "shader", and behind another model with Set's "bg-visual"
-	// at "shader". On the GPU only: chaosrack render leaves it out.
+	// at "shader". On the GPU only: chaosrack render draws it in the Gio
+	// build on Linux and leaves it black in others.
 	Shader string `json:"shader,omitempty"`
 	// ShaderSet turns the shader's own controls by their names, each in the
 	// control's own range: a switch at 0 or 1, a long at its value, a point

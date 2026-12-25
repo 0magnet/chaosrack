@@ -274,8 +274,8 @@ leaves out keeps what it had, so a scene names only what moves.
   (`plasma`) or a shader file in the scene's `Assets`. It is the model with
   `Model: "shader"`, and behind another with `Set: {"bg-visual": "shader"}`.
   `ShaderSet` turns the shader's own controls by name. Shaders draw on the
-  GPU, in the page, and `render` leaves them out; docs/shaders.md has the
-  format. `scenes/glowfield` puts one behind Lorenz.
+  GPU: in the page, and in `render` with the Gio build on Linux, as
+  docs/shaders.md says, which has the format too. `scenes/glowfield` puts one behind Lorenz.
 
 ## Playing the Keys
 
