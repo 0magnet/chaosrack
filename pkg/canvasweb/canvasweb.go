@@ -37,6 +37,8 @@ const (
 	// for the rack's sound: a Float32Array of n interleaved stereo frames
 	// at audioRateGlobal, silence while nothing plays.
 	audioOutGlobal = "chaosrackAudioOut"
+	// audioPlayingGlobal tells the page whether there is any sound to come.
+	audioPlayingGlobal = "chaosrackAudioPlaying"
 	// statsGlobal gives the canvas's frame statistics as JSON.
 	statsGlobal = "chaosrackFrameStats"
 )
@@ -329,26 +331,28 @@ func keyOf(e js.Value) (glterm.KeyEvent, bool) {
 // second at 48 kHz.
 const audioOutMax = 48000
 
-// audioOutBind gives the page chaosrackAudioOut: n frames of the rack's
-// sound out, as a Float32Array of interleaved stereo frames. The page plays
-// them; this package never touches Web Audio.
+// audioOutBind gives the page chaosrackAudioOut: up to n frames of the rack's
+// sound out, as many as are made, as a Float32Array of interleaved stereo
+// frames, and chaosrackAudioPlaying. The page plays them; this package never
+// touches Web Audio.
 func audioOutBind(r *canvasrack.Rack) {
 	g := js.Global()
 	var frames []float32
+	g.Set(audioPlayingGlobal, js.FuncOf(func(js.Value, []js.Value) any { return r.AudioPlaying() }))
 	g.Set(audioOutGlobal, js.FuncOf(func(_ js.Value, args []js.Value) any {
 		n := 0
 		if len(args) > 0 && args[0].Type() == js.TypeNumber {
 			n = min(max(args[0].Int(), 0), audioOutMax)
 		}
-		out := g.Get("Float32Array").New(2 * n)
-		if n == 0 {
-			return out
-		}
 		if cap(frames) < 2*n {
 			frames = make([]float32, 2*n)
 		}
 		frames = frames[:2*n]
-		r.AudioOut(frames)
+		n = r.AudioOut(frames)
+		out := g.Get("Float32Array").New(2 * n)
+		if n == 0 {
+			return out
+		}
 		view := g.Get("Uint8Array").New(out.Get("buffer"), 0, 8*n)
 		js.CopyBytesToJS(view, unsafe.Slice((*byte)(unsafe.Pointer(&frames[0])), 8*n)) //nolint:gosec // frames' own bytes, little-endian as wasm is
 		return out

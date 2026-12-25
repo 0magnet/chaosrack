@@ -13,9 +13,6 @@ func TestAKeyComesOutOfAudioOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go r.outRun(ctx)
 	frames := make([]float32, 2*1024)
 	peak := func() float32 {
 		var p float32
@@ -52,7 +49,6 @@ func TestTheModelsHearTheKeys(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	go r.outRun(ctx)
 	go r.audioRun(ctx)
 	if err := r.Rack().ModelSelect("xy"); err != nil {
 		t.Fatal(err)

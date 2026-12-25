@@ -18,6 +18,7 @@ import (
 	"image/color"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/0magnet/progterm/glterm"
@@ -67,11 +68,10 @@ type Rack struct {
 	audioMu    sync.Mutex
 	audioWrite func([]float32) error
 
-	// Sound out (audioout.go), under outMu.
-	outMu      sync.Mutex
-	outPlaying bool
-	outQueued  []float32
-	outPoke    chan struct{}
+	// Sound out (audioout.go).
+	outMu             sync.Mutex // one AudioOut at a time
+	outPlaying        atomic.Bool
+	outLeft, outRight [outChunk]float32
 
 	// Fingers on the canvas (touch.go).
 	touchMu sync.Mutex
@@ -88,7 +88,6 @@ func New(gl GL, store Store) (*Rack, error) {
 		events:    make(chan glterm.TabSurfaceEvent, eventsQueued),
 		sceneTick: make(chan struct{}, 1),
 		audio:     make(chan []float32, audioQueued),
-		outPoke:   make(chan struct{}, 1),
 		scale:     1,
 	}
 	rackhost.CaptureStartSet(r.captureStart)
@@ -121,7 +120,6 @@ func (r *Rack) Run(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	go r.audioRun(ctx)
-	go r.outRun(ctx)
 	go r.settingsRun(ctx)
 	// The panel stops on its quit keys (Q, Ctrl+C), which on a page with
 	// nothing else to go back to start it again.

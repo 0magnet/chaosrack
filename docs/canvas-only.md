@@ -122,17 +122,19 @@ from or written to the URL.
 
 The rack's sound comes out through one function, the mirror of the one it
 comes in by. The rack is its own `rackhost.Speaker`: Play and Pause only
-record whether anything is heard, and a goroutine keeps 50 ms of
-`Rack.Fill` made ahead while it is. `Rack.AudioOut(frames []float32)` takes
-interleaved stereo frames from that and gives silence for the rest, so it
-never waits on the rack. pkg/canvasweb gives the page
+record whether anything is heard, and while it is
+`Rack.AudioOut(frames []float32)` has `Rack.Fill` make the interleaved stereo
+frames asked for, there and then. pkg/canvasweb gives the page
 `chaosrackAudioOut(n)`, which returns a Float32Array of n frames at
-`chaosrackSampleRate`.
+`chaosrackSampleRate`, or of none while nothing plays, and
+`chaosrackAudioPlaying()`.
 
 The page plays them. assets/canvaswasm/index.html starts an AudioContext
 at the rack's rate on the first press or key on the canvas, as browsers
 require, and an AudioWorklet plays what the page pulls every 10 ms, keeping
-80 ms queued. Where there is no AudioWorklet (an origin that is not secure)
+80 ms queued. The rack makes its sound on the page's one thread, so on a busy
+computer that can run dry: each time it does, more is kept, up to 400 ms, and
+the gap is faded. A key is then heard that much later. Where there is no AudioWorklet (an origin that is not secure)
 it uses a ScriptProcessor. The Go side never touches Web Audio, and a port
 plays the same frames however its runtime can.
 
