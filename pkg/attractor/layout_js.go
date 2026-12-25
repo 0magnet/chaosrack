@@ -30,6 +30,10 @@ type panelLayout struct {
 	// fixed-height 3-row grid (a plain height drag could only clip it).
 	scale float64
 
+	// zoom is how much bigger than fits the panel the rack is drawn, which
+	// two fingers on it set (panelpinch_js.go).
+	zoom float64
+
 	// Float mode geometry, persisted across sessions. The window itself is
 	// winbox-go now (panelwindow_js.go); these are what it is created with and what
 	// its move and resize callbacks write back.
@@ -48,6 +52,7 @@ var layout = panelLayout{
 	dockEdge:  "bottom",
 	dockSizeW: 360.0,
 	scale:     1.0,
+	zoom:      1.0,
 	floatX:    floatDefX,
 	floatY:    floatDefY,
 	floatW:    floatDefW,

@@ -559,8 +559,9 @@ func unitOpeningWidthPx() float64 {
 // which is a whole mechanism (and was). Scaling the frame touches nothing
 // else and needs nothing remembered.
 //
-// Never larger than 1: a rack in a wide window stays its own size and sits
-// in the middle, the way it does on a bench.
+// Never larger than 1 by itself: a rack in a wide window stays its own size
+// and sits in the middle, the way it does on a bench. Two fingers draw it at
+// layout.zoom of that (panelpinch_js.go).
 func fitFrameToWidth(f js.Value) {
 	if phone.on {
 		return // phonePlace scales the frame to one module
@@ -568,7 +569,8 @@ func fitFrameToWidth(f js.Value) {
 	st := f.Get("style")
 	avail := frameAvailWidthPx(f)
 	want := unitFrameWidthPx()
-	if avail <= 0 || want <= 0 || avail >= want {
+	fits := avail <= 0 || want <= 0 || avail >= want
+	if fits && (layout.zoom == 1 || avail <= 0 || want <= 0) {
 		if frameFit.sig != "-" {
 			// Its own size, in the middle, the way it sits on a bench.
 			st.Set("transform", "")
@@ -580,13 +582,18 @@ func fitFrameToWidth(f js.Value) {
 		}
 		return
 	}
-	k := avail / want
+	k := min(avail/want, 1)
 	// Below this the legends stop being readable and a scrollbar is the
 	// lesser evil — the same floor the interface size has.
 	if k < 0.6 {
 		k = 0.6
 	}
-	sig := strconv.FormatFloat(k, 'f', 4, 64) + "|" + strconv.FormatFloat(want, 'f', 2, 64)
+	k *= layout.zoom
+	left := "0"
+	if over := avail - want*k; over > 0 { // zoomed down it is narrower than the panel
+		left = strconv.FormatFloat(over/2, 'f', 2, 64) + "px"
+	}
+	sig := strconv.FormatFloat(k, 'f', 4, 64) + "|" + strconv.FormatFloat(want, 'f', 2, 64) + "|" + left
 	if sig == frameFit.sig {
 		return // as it is already: writing it again would only lay it out again
 	}
@@ -602,7 +609,7 @@ func fitFrameToWidth(f js.Value) {
 	// rack does not fit, and then it fills the width anyway.
 	st.Set("transformOrigin", "top left")
 	st.Set("transform", "scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
-	st.Set("marginLeft", "0")
+	st.Set("marginLeft", left)
 	st.Set("marginRight", strconv.FormatFloat(-want*(1-k), 'f', 2, 64)+"px")
 	// A transform does not change the space the element takes in the flow,
 	// so a scaled rack would leave the height it was NOT drawn at as a gap

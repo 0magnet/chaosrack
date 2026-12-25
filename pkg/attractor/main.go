@@ -322,6 +322,7 @@ func wireStyleKnobs() {
 		}
 	}
 	layout.setKScale(kscale)
+	panelZoomRestore()
 }
 
 // wireKnobFace is the knob face, on a lone labeled ring.
@@ -2034,6 +2035,7 @@ func wireFullscreenSwitch() {
 	wirePageTextPress()
 	wireTouchKnobs()
 	wireTouchKeyboard()
+	wirePanelPinch()
 
 }
 
