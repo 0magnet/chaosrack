@@ -124,8 +124,8 @@ func (r *synthRoom) reverbHandOver(ctx js.Value) {
 		}
 		node.Call("connect", out)
 		if r.verbing {
-			r.from.Call("connect", node)
-			r.from.Call("disconnect", convolver)
+			r.verbFed.Call("connect", node)
+			r.verbFed.Call("disconnect", convolver)
 		}
 		r.verb = node
 		return nil

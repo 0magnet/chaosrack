@@ -17,7 +17,7 @@ type keysInsertKind struct {
 }
 
 // worklet is the processor. It says when it first runs, and passes its input
-// on until the knobs' values come.
+// on until the knobs' values come. Sent 0 it ends.
 func (k *keysInsertKind) worklet() string {
 	return "const Core = " + k.core + `
 registerProcessor('` + k.name + `', class extends AudioWorkletProcessor {
@@ -25,14 +25,14 @@ registerProcessor('` + k.name + `', class extends AudioWorkletProcessor {
     super();
     this.core = new Core(opts.processorOptions);
     this.silence = new Float32Array(128); this.told = false;
-    this.port.onmessage = (e) => { this.core.to = e.data; };
+    this.port.onmessage = (e) => { if (e.data === 0) this.over = true; else this.core.to = e.data; };
   }
   process(inputs, outputs) {
     const x = inputs[0], y = outputs[0], n = y[0].length;
     if (this.silence.length !== n) this.silence = new Float32Array(n);
     this.core.run(x[0] || this.silence, x[1] || x[0] || this.silence, y[0], y[1]);
     if (!this.told) { this.told = true; this.port.postMessage(1); }
-    return true;
+    return !this.over;
   }
 });
 `
@@ -47,7 +47,7 @@ node.onaudioprocess = (e) => {
   const x = e.inputBuffer, y = e.outputBuffer;
   core.run(x.getChannelData(0), x.getChannelData(1), y.getChannelData(0), y.getChannelData(1));
 };
-node.port = { postMessage(p) { core.to = p; } };
+node.port = { postMessage(p) { if (p === 0) node.onaudioprocess = null; else core.to = p; } };
 return node;
 `
 }
@@ -62,6 +62,7 @@ type keysInsert struct {
 	node                js.Value
 	asked               bool
 	alone               bool // the sound is heard through it or not at all
+	over                bool // ended
 }
 
 // connect makes the way from in, which it answers, to to.
@@ -116,9 +117,25 @@ func (s *keysInsert) update() {
 	k.loaded.Call("then", ok, fail)
 }
 
+// end lets go of the insert, for a way that is no longer used.
+func (s *keysInsert) end() {
+	s.over = true
+	if s.node.Truthy() {
+		s.node.Get("port").Call("postMessage", 0)
+		s.node.Call("disconnect")
+	}
+	if s.in.Truthy() {
+		s.in.Call("disconnect")
+	}
+	s.in, s.node = js.Undefined(), js.Undefined()
+}
+
 // workletStart puts the worklet beside the way straight on, and has the
 // sound go through it once it runs.
 func (s *keysInsert) workletStart(ctx js.Value, rate float64) {
+	if s.over {
+		return
+	}
 	node := js.Global().Get("AudioWorkletNode").New(ctx, s.kind.name, map[string]any{
 		"numberOfInputs": 1, "numberOfOutputs": 1, "outputChannelCount": []any{2},
 		"channelCount": 2, "channelCountMode": "explicit", "processorOptions": s.kind.options(rate),
@@ -137,6 +154,9 @@ func (s *keysInsert) workletStart(ctx js.Value, rate float64) {
 
 // scriptStart is workletStart on the page's thread.
 func (s *keysInsert) scriptStart(ctx js.Value, rate float64) {
+	if s.over {
+		return
+	}
 	node := js.Global().Get("Function").New("ctx", "o", s.kind.script()).Invoke(ctx, s.kind.options(rate))
 	s.in.Call("connect", node)
 	node.Call("connect", s.through)
@@ -148,8 +168,18 @@ func (s *keysInsert) scriptStart(ctx js.Value, rate float64) {
 const keysInsertCross = 0.01
 
 // goThrough has the sound go through node, now running, and node follow the
-// knobs.
+// knobs once it does: before, the two ways would differ as they change over.
 func (s *keysInsert) goThrough(ctx, node js.Value) {
+	ended := func() bool {
+		if s.over {
+			node.Get("port").Call("postMessage", 0)
+			node.Call("disconnect")
+		}
+		return s.over
+	}
+	if ended() {
+		return
+	}
 	t := ctx.Get("currentTime").Float() + keysInsertCross
 	for _, w := range []struct {
 		way      js.Value
@@ -159,6 +189,14 @@ func (s *keysInsert) goThrough(ctx, node js.Value) {
 		g.Call("setValueAtTime", w.from, t)
 		g.Call("linearRampToValueAtTime", w.to, t+keysInsertCross)
 	}
-	s.node = node
-	s.update()
+	var follow js.Func
+	follow = js.FuncOf(func(js.Value, []js.Value) any {
+		follow.Release()
+		if !ended() {
+			s.node = node
+			s.update()
+		}
+		return nil
+	})
+	js.Global().Call("setTimeout", follow, 3000*keysInsertCross)
 }

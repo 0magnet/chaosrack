@@ -28,6 +28,10 @@ type synthRoom struct {
 	echoWaits              bool // a timer will set it to a newer TIME
 	echoing, verbing       bool
 	size                   float64 // of the reverb the convolver holds
+	// fades has what goes into a half just switched on fade in, for a sound
+	// that never stops: cut in half way it would come back as a click.
+	fades            bool
+	echoFed, verbFed js.Value // what each half is fed by, from itself without fades
 }
 
 // connect puts the room between from and to and sets it as the knobs are.
@@ -60,13 +64,13 @@ func (r *synthRoom) update() {
 		gainSet(r.turns, p.Feedback)
 		sendSet(r.echoOut, p.Echo)
 	}
-	r.echoing = r.wire(r.echoing, p.Echo > 0, r.echoIn, r.echoOut)
+	r.echoing = r.wire(r.echoing, p.Echo > 0, &r.echoFed, r.echoIn, r.echoOut)
 	if p.Verb > 0 && r.size != p.Size {
 		// A new convolver for each size: one that is playing crackles when
 		// its buffer is changed. The old one is given nothing more, and fades.
 		if r.verbing {
 			gainGlide(r.verbOut, "gain", 0, keysynth.RoomTailFade/3)
-			r.wireLater(r.verb, r.verbOut, 2*keysynth.RoomTailFade)
+			r.wireLater(r.verbFed, r.verb, r.verbOut, 2*keysynth.RoomTailFade)
 			r.verbing = false
 		} else {
 			reverbEnd(r.verb)
@@ -81,30 +85,54 @@ func (r *synthRoom) update() {
 	if r.verbOut.Truthy() {
 		sendSet(r.verbOut, p.Verb)
 	}
-	r.verbing = r.wire(r.verbing, p.Verb > 0, r.verb, r.verbOut)
+	r.verbing = r.wire(r.verbing, p.Verb > 0, &r.verbFed, r.verb, r.verbOut)
+}
+
+// feed is what a half switched on now is fed by.
+func (r *synthRoom) feed() js.Value {
+	if !r.fades {
+		return r.from
+	}
+	fed := r.from.Get("context").Call("createGain")
+	r.from.Call("connect", fed)
+	gainSet(fed, 0)
+	gainSet(fed, 1)
+	return fed
 }
 
 // wire connects one half of the room, in to out, when it is wanted and not
 // yet, and takes it away, once it has faded, when it is there and not wanted.
 // It answers whether it is there.
-func (r *synthRoom) wire(there, wanted bool, in, out js.Value) bool {
+func (r *synthRoom) wire(there, wanted bool, fed *js.Value, in, out js.Value) bool {
 	switch {
 	case wanted && !there:
-		r.from.Call("connect", in)
+		*fed = r.feed()
+		fed.Call("connect", in)
 		out.Call("connect", r.to)
 	case there && !wanted:
-		r.wireLater(in, out, 2*keysynth.RoomTailFade)
+		r.wireLater(*fed, in, out, 2*keysynth.RoomTailFade)
 	}
 	return wanted
 }
 
 // wireLater takes in and out away: what goes in now, and what comes out in
 // seconds, once it has faded.
-func (r *synthRoom) wireLater(in, out js.Value, seconds float64) {
-	r.from.Call("disconnect", in)
+func (r *synthRoom) wireLater(fed, in, out js.Value, seconds float64) {
+	if r.fades {
+		gainSet(fed, 0)
+	} else {
+		fed.Call("disconnect", in)
+	}
+	from, fades := r.from, r.fades
 	var done js.Func
 	done = js.FuncOf(func(js.Value, []js.Value) any {
 		done.Release()
+		if fades {
+			fed.Call("disconnect")
+			if r.from.Truthy() {
+				from.Call("disconnect", fed)
+			}
+		}
 		if out.Equal(r.echoOut) && r.echoing || out.Equal(r.verbOut) && r.verbing {
 			return nil // wanted again meanwhile
 		}
@@ -115,6 +143,17 @@ func (r *synthRoom) wireLater(in, out js.Value, seconds float64) {
 		return nil
 	})
 	js.Global().Call("setTimeout", done, 1000*seconds)
+}
+
+// end lets go of the room, for a way that is no longer used.
+func (r *synthRoom) end() {
+	reverbEnd(r.verb)
+	for _, n := range []js.Value{r.echoIn, r.turns, r.echoOut, r.verb, r.verbOut, r.echoFed, r.verbFed} {
+		if n.Truthy() {
+			n.Call("disconnect")
+		}
+	}
+	r.from, r.verb, r.verbing, r.echoing = js.Undefined(), js.Undefined(), false, false
 }
 
 // reverbEnd ends the worklet verb is, if it is one.
@@ -199,10 +238,10 @@ type synthImpulse struct {
 }
 
 // synthImpulses keeps the last reverbs made, the newest last: the Synth bay's,
-// and one for each of the Looper's layers.
+// one for each of the Looper's layers, and the Effects bay's.
 var synthImpulses []synthImpulse
 
-const synthImpulsesMost = 1 + looper.LayersMost
+const synthImpulsesMost = 2 + looper.LayersMost
 
 // synthImpulseOf is the reverb's impulse at size, as a buffer.
 func synthImpulseOf(ctx js.Value, size float64) js.Value {

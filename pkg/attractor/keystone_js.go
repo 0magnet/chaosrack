@@ -100,7 +100,7 @@ const keysToneCore = `class {
       return;
     }
     this.ran = true;
-    if (this.bent === 0) { this.drive = t.drive; this.fold = t.fold; this.driveDown = this.down(t.drive); this.foldDown = this.down(t.fold); }
+    if (this.bent === 0) { this.level = t.level; this.drive = t.drive; this.fold = t.fold; this.driveDown = this.down(t.drive); this.foldDown = this.down(t.fold); }
     for (let i = 0; i < outL.length; i++) {
       if (this.drive !== t.drive) this.driveDown = this.down(this.drive = this.toward(this.drive, t.drive));
       if (this.fold !== t.fold) this.foldDown = this.down(this.fold = this.toward(this.fold, t.fold));
