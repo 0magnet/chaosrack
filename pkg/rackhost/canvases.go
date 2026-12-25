@@ -16,7 +16,6 @@ import (
 	"golang.org/x/image/math/fixed"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
-	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/wander"
@@ -32,14 +31,22 @@ const (
 	canvasMonitor = iota // the model bay's: the model, or STANDBY
 	canvasRecord         // the Record module's: what would be recorded
 	canvasScope          // a scope's tube
-	canvasWander         // Wander's: where its flow is
-	canvasVoice          // the Voice module's: its drive and fold
+	canvasModule         // one of moduleScreens
 	canvasView           // the display bay's Monitor: the picture, beside the View knobs
 )
 
 // panelCanvas is what one of the picture's canvases is: its kind, and for a
-// scope which.
-type panelCanvas struct{ kind, n int }
+// scope which, or for a module of moduleScreens its screen's id.
+type panelCanvas struct {
+	kind, n int
+	id      string
+}
+
+// moduleScreens draw the screens modules have (attractor.ModuleScreen), by id.
+var moduleScreens = map[string]func(r *Rack, w, h int) *image.RGBA{
+	wander.Screen:              (*Rack).wanderFrame,
+	attractor.VoiceCurveScreen: (*Rack).voiceCurveFrame,
+}
 
 // canvasesOf is what each canvas of the picture is, by its item: each is
 // told by the control nearest under it — the monitor's power switch, a
@@ -49,9 +56,14 @@ func (r *Rack) canvasesOf() map[int]panelCanvas {
 	if r.canvasKinds != nil || r.pic == nil {
 		return r.canvasKinds
 	}
-	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}, wander.ControlFreeze: {kind: canvasWander}, keysynth.FeedSwitch: {kind: canvasVoice}}
+	under := map[string]panelCanvas{"bay-visual-0-mon-on": {kind: canvasMonitor}, "view-mon-on": {kind: canvasView}}
 	for n := range scopeCount {
 		under[attractor.ScopePrefix(n)+"-volts"] = panelCanvas{kind: canvasScope, n: n}
+	}
+	for _, m := range attractor.RackModules() {
+		if foot := m.ScreenFoot(); foot != "" {
+			under[foot] = panelCanvas{kind: canvasModule, id: m.Screen.ID}
+		}
 	}
 	r.canvasKinds = map[int]panelCanvas{}
 	for i, it := range r.pic.Items {
@@ -89,10 +101,8 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 		switch k.kind {
 		case canvasScope:
 			m = r.scopeFrame(k.n, w.W, w.H)
-		case canvasWander:
-			m = r.wanderFrame(w.W, w.H)
-		case canvasVoice:
-			m = r.voiceCurveFrame(w.W, w.H)
+		case canvasModule:
+			m = moduleScreens[k.id](r, w.W, w.H)
 		case canvasMonitor:
 			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", "")
 		case canvasView:

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -218,5 +219,19 @@ func TestTheMonitorAndADragDoNotDeadlock(t *testing.T) {
 			t.Fatal("the monitor and a drag are stuck")
 		default:
 		}
+	}
+}
+
+// A module's screen is drawn natively, and is found on the panel's picture.
+func TestEveryModuleScreenIsDrawn(t *testing.T) {
+	r, _ := idleRack(t, "lorenz")
+	for _, m := range attractor.RackModules() {
+		if m.ScreenFoot() == "" {
+			continue
+		}
+		if moduleScreens[m.Screen.ID] == nil {
+			t.Errorf("moduleScreens has nothing to draw %s's screen %s", m.Title, m.Screen.ID)
+		}
+		canvasOf(t, r, panelCanvas{kind: canvasModule, id: m.Screen.ID})
 	}
 }
