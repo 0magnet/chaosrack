@@ -31,19 +31,19 @@ func effectsLevel(x []float32, hz, rate float64) float64 {
 // effectsUp are the effects, each up by itself.
 var effectsUp = map[string]func(e *Effects){
 	"wobbulator": func(e *Effects) { e.Wob.SetBypass(false) },
-	"drive":      func(e *Effects) { e.Set("fx-driv", 0.7) },
-	"fold":       func(e *Effects) { e.Set("fx-fold", 0.7) },
-	"vowel":      func(e *Effects) { e.Set("fx-vowl", 1) },
-	"echo":       func(e *Effects) { e.Set("fx-echo", 0.6); e.Set("fx-etim", 0.02) },
-	"reverb":     func(e *Effects) { e.Set("fx-verb", 0.6) },
+	"drive":      func(e *Effects) { e.Switch(true); e.Set("fx-driv", 0.7) },
+	"fold":       func(e *Effects) { e.Switch(true); e.Set("fx-fold", 0.7) },
+	"vowel":      func(e *Effects) { e.Switch(true); e.Set("fx-vowl", 1) },
+	"echo":       func(e *Effects) { e.Switch(true); e.Set("fx-echo", 0.6); e.Set("fx-etim", 0.02) },
+	"reverb":     func(e *Effects) { e.Switch(true); e.Set("fx-verb", 0.6) },
 }
 
 func TestAtRestTheEffectsChangeNothing(t *testing.T) {
 	const rate = 48000.0
 	for name, set := range map[string]func(e *Effects){
 		"as it opens": func(*Effects) {},
-		"bypass":      func(e *Effects) { e.Set("fx-driv", 1); e.Bypass = true },
-		"dry":         func(e *Effects) { e.Set("fx-driv", 1); e.Wet = 0 },
+		"off":         func(e *Effects) { e.Set("fx-driv", 1); e.Set("fx-echo", 1); e.Set("fx-verb", 1) },
+		"dry":         func(e *Effects) { e.Switch(true); e.Set("fx-driv", 1); e.Wet = 0 },
 	} {
 		e, s := NewEffects(), NewEffectsSound(rate)
 		set(e)
@@ -81,9 +81,10 @@ func TestEachEffectChangesBothSides(t *testing.T) {
 		if changed := run(0, 96*block); changed[0] < 0.01 || changed[1] < 0.01 {
 			t.Errorf("%s changes left by %g and right by %g", name, changed[0], changed[1])
 		}
-		e.Bypass = true
+		e.Switch(false)
+		e.Wob.SetBypass(true)
 		if changed := run(96*block, 160*block); changed != [2]float64{} {
-			t.Errorf("%s is still in it by %v after BYPASS", name, changed)
+			t.Errorf("%s is still in it by %v after it is off", name, changed)
 		}
 	}
 }
@@ -123,9 +124,10 @@ func TestSwitchingTheEffectsDoesNotClick(t *testing.T) {
 		}
 		return step
 	}
+	e.Switch(true)
 	run(20)
 	for _, do := range []func(){
-		func() { e.Set("fx-driv", 0.5) }, func() { e.Bypass = true }, func() { e.Bypass = false },
+		func() { e.Set("fx-driv", 0.5) }, func() { e.Switch(false) }, func() { e.Switch(true) },
 		func() { e.Wet = 0.3 }, func() { e.Set("fx-vowl", 0.5) }, func() { e.Set("fx-driv", 0) },
 		func() { e.Set("fx-echo", 0.5) }, func() { e.Set("fx-echo", 0) }, func() { e.Set("fx-vowl", 0) },
 	} {
@@ -138,7 +140,22 @@ func TestSwitchingTheEffectsDoesNotClick(t *testing.T) {
 	}
 }
 
-// MIX and FX glide in the wobbulator itself.
+// The two modules are on or off each by itself.
+func TestEachEffectsModuleHasItsOwnSwitch(t *testing.T) {
+	e := NewEffects()
+	e.Set("fx-driv", 1)
+	e.Wob.SetBypass(false)
+	if !e.Up() || e.Sound.Voicing.Shapes() {
+		t.Error("the wobbulator's switch does not work alone")
+	}
+	e.Wob.SetBypass(true)
+	e.Switch(true)
+	if !e.Up() || e.Sound.Voicing.Drive != 1 {
+		t.Error("DRIVE turned up while off is not there once on")
+	}
+}
+
+// MIX and the switch glide in the wobbulator itself.
 func TestTheWobbulatorsSwitchGlides(t *testing.T) {
 	w := NewWobbulator()
 	w.SetBypass(true)
@@ -146,12 +163,13 @@ func TestTheWobbulatorsSwitchGlides(t *testing.T) {
 	p.Process(1)
 	w.SetBypass(false)
 	if got := p.Process(-1); math.Abs(float64(got)+1) > 0.01 {
-		t.Errorf("a sample after FX the sound is %g, want nearly -1", got)
+		t.Errorf("a sample after it is on the sound is %g, want nearly -1", got)
 	}
 }
 
 func TestEveryEffectsControlIsTheBays(t *testing.T) {
 	e := NewEffects()
+	e.Switch(true)
 	for _, m := range []*RackModule{&moduleEffects, &moduleWobbulator} {
 		for d := range m.Controls {
 			if d.ID != EffectsSourceID && !e.Set(d.ID, 1) {

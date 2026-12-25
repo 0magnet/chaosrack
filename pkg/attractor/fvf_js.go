@@ -32,7 +32,7 @@ func (w *wobbulator) modParams() []paramDef {
 	return out
 }
 
-// modDests are they while there is something for a route to turn: FX is on, or
+// modDests are they while there is something for a route to turn: it is on, or
 // a route to one is there already.
 func (w *wobbulator) modDests() []paramDef {
 	ps := w.modParams()
@@ -99,7 +99,7 @@ func setFVFRoute(on bool) {
 }
 
 // syncFVFRoute puts the switch where the machine actually is, at boot and as
-// FX is turned on.
+// it is turned on.
 func syncFVFRoute() {
 	if !fvfRouteOffered() {
 		// A server that cannot route has no switch to set, and one that has

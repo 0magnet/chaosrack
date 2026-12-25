@@ -72,7 +72,7 @@ var foldedModes = map[string]string{
 }
 
 // wobbulatorModel was the wobbulator while it was a model: the spectrogram of
-// what it made of the rack's signal, which is the Spectrogram with FX on now.
+// what it made of the rack's signal, which is the Spectrogram with it on now.
 const wobbulatorModel, wobbulatorPicture = "fvf", "spectrogram"
 
 // ModelNow is what model key is called now, and the switch that has to be on
@@ -85,7 +85,7 @@ func ModelNow(key string) (model, on string) {
 }
 
 // wobbulatorLink is a link to that model, its parts after the name, as it is
-// now. Its knobs had keys without the fvf-, and its FX was on unless said.
+// now. Its knobs had keys without the fvf-, and its switch, FX, was on unless said.
 func wobbulatorLink(parts []string) string {
 	out := []string{wobbulatorPicture}
 	fx := false
@@ -272,7 +272,7 @@ var panelCtls = []permaCtl{
 const (
 	LinkRackBay   = "hb"  // the frame's ears and rails, Console's Rack bay
 	LinkBifSweep  = "bfs" // the constant the bifurcation diagram sweeps, by its id
-	LinkFVFEffect = "fvx" // the wobbulator's FX switch
+	LinkFVFEffect = "fvx" // the wobbulator's switch, once named FX
 	LinkFVFWave   = "fvw" // and its two selectors
 	LinkFVFMod    = "fvm"
 	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64

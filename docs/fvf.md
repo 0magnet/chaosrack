@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-The **Wobbulator** in the Effects bay (bay 13) is a software analog of the
+The **Wobbulator** in the Effects bay (bay 5) is a software analog of the
 Frequency→Voltage→Frequency converter with balanced modulator designed at
 [bunkerofdoom.com](https://bunkerofdoom.com) (hardware built 1984):
 it tracks the pitch of a sound, scales/offsets it into a new carrier
@@ -13,14 +13,14 @@ waveform (square/pulse/sub-÷2) and modulator (ring/AM) selectors. Left and
 right go through one each.
 
 **Hear it on the rack's own sound** (no setup): tune the
-[Radio](audio.md), or play the Keys, and turn **FX** on. SRC, on the Effects
+[Radio](audio.md), or play the Keys, and turn it **On**. SRC, on the Effects
 module beside it, says which sound goes through: all of it, or the radio, the
 Keys, the Drums, the Matrix, the Looper or a scene. What you hear is the
-wobbulated sound in place of the plain one, and the models draw it. BYPASS
-there is an instant A/B of all the effects, FX of this one.
+wobbulated sound in place of the plain one, and the models draw it. The
+switch is an instant A/B.
 
 It was a model once, the picture being the spectrogram of what came out. The
-**Spectrogram** shows the same thing now, with FX on. Old links to `#fvf` open
+**Spectrogram** shows the same thing now, with the Wobbulator on. Old links to `#fvf` open
 it so, with their settings.
 
 ## Other programs' sound

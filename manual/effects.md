@@ -4,7 +4,7 @@
 
 <!-- key: effects -->
 Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it.
-What you hear is the changed sound in place of the plain one, and the models and meters draw it. As the panel opens it does nothing at all.
+What you hear is the changed sound in place of the plain one, and the models and meters draw it. It is off as the panel opens.
 The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB.
 These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
 
@@ -26,10 +26,10 @@ Source — which sound the effects are on. The others pass as they are. A sound 
 <!-- key: fx-wet -->
 Wet — how much of what you hear is the changed sound. At 1 it is all of it, at 0 the plain sound alone, and between them some of each.
 
-### Bypass
+### On
 
-<!-- key: fx-byp -->
-Bypass — on, the plain sound passes and every knob stays where it is, to hear the one against the other.
+<!-- key: fx-on -->
+On — on, the sound of SRC goes through the effects whose knobs are up. Off, as the rack opens, it passes as it is and every knob stays where it is. ECHO and VERB start turned up a little, so there is something to hear at once. The Wobbulator has a switch of its own.
 
 ### Drive
 
@@ -81,12 +81,12 @@ Reverb — how loud the room around the sound is. At 0 there is none.
 <!-- key: wobbulator -->
 Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two.
 It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each.
-The first of the effects: SRC, WET and BYPASS beside it are its own too. To see what it does, choose the Spectrogram. While FX is on, its knobs are on the Mod matrix as well.
+The first of the effects: SRC and WET beside it are its own too, but not their switch, so it can be on alone. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
 
-### FX
+### On
 
 <!-- key: fvf-fx -->
-FX — on, the sound of SRC goes through the wobbulator. Off, it does not, wherever MIX is.
+On — on, the sound of SRC goes through the wobbulator. Off, as the rack opens, it does not, wherever MIX is.
 
 ### Wave
 

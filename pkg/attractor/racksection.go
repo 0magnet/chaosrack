@@ -66,7 +66,7 @@ const (
 // ROUTING, so the Mixer and the Mod matrix stay side by side, whatever the bay
 // before them has room for.
 //
-// EFFECTS, after it, so that the bays before keep their numbers.
+// EFFECTS, under the Radio, whose sound it is most often on.
 var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
@@ -76,8 +76,9 @@ var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadi
 //	DISPLAY: the capture monitor and what places and colors the picture
 //	the console
 //	RADIO, the tuner: the first source of sound
+//	EFFECTS, what is done to it and to the rest of the rack's sound
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
-//	EFFECTS, UTILITY
+//	UTILITY
 //
 // Computed rather than written out, so a category added to modeGroups gets
 // its row with no second list to keep in step.
@@ -88,7 +89,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secRadio, secGen, secMod, secEffects, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secRadio, secEffects, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model

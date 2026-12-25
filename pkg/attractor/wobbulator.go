@@ -32,7 +32,7 @@ type Wobbulator struct {
 	glide  float32 // pitch smoothing (low = snappy/glitchy = faithful)
 	wave   int     // 0 square, 1 pulse, 2 sub (÷2)
 	mod    int     // 0 ring, 1 AM
-	bypass bool    // true = pass raw input through (FX switch off)
+	bypass bool    // true = pass raw input through (the switch is off)
 }
 
 // NewWobbulator is a wobbulator at the page's defaults.
@@ -97,7 +97,7 @@ func (w *Wobbulator) Set(id string, v float32) bool {
 	return true
 }
 
-// Bypassed reports whether the FX switch is off: the input passes as it is.
+// Bypassed reports whether its switch is off: the input passes as it is.
 func (w *Wobbulator) Bypassed() bool { return w.bypass }
 
 // SetBypass throws the FX switch: off passes the input through.
@@ -112,7 +112,7 @@ type FVFProcessor struct {
 	lastPos           bool
 	sinceCross        int
 	fIn, phase, subPh float64
-	// amount is MIX as it glides there, 0 while FX is off, and share how much
+	// amount is MIX as it glides there, 0 while it is off, and share how much
 	// of the way a sample covers.
 	amount keysynth.LevelGlide
 	share  float64
@@ -126,7 +126,7 @@ func (w *Wobbulator) Processor(sr float64) *FVFProcessor {
 // Process is one sample through the wobbulator.
 func (p *FVFProcessor) Process(x float32) float32 {
 	w := p.w
-	// With FX off the sound passes as it is, wherever MIX is.
+	// Off, the sound passes as it is, wherever MIX is.
 	amount := float64(w.mix)
 	if w.bypass {
 		amount = 0

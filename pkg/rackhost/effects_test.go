@@ -44,7 +44,7 @@ func effectsRackOf(t *testing.T, sets ...string) *Rack {
 
 func TestAtRestTheEffectsBayChangesNothing(t *testing.T) {
 	l, rt, rack := effectsHeard(effectsRackOf(t), 0.5)
-	for _, sets := range [][]string{{"fx-driv", "1", "fx-byp", "1"}, {"fx-driv", "1", "fx-wet", "0"}, {"fx-driv", "1", "fx-src", "radio"}, {"fvf-gain", "3"}} {
+	for _, sets := range [][]string{{"fx-driv", "1", "fx-echo", "1"}, {"fx-on", "1", "fx-driv", "1", "fx-wet", "0"}, {"fx-on", "1", "fx-driv", "1", "fx-src", "radio"}, {"fvf-gain", "3"}} {
 		l2, r2, rack2 := effectsHeard(effectsRackOf(t, sets...), 0.5)
 		if effectsDiffer(l, l2) != 0 || effectsDiffer(rt, r2) != 0 || effectsDiffer(rack, rack2) != 0 {
 			t.Errorf("%q changes the sound", sets)
@@ -55,7 +55,7 @@ func TestAtRestTheEffectsBayChangesNothing(t *testing.T) {
 func TestTheEffectsAreHeardAndDrawn(t *testing.T) {
 	_, _, rack := effectsHeard(effectsRackOf(t), 0.5)
 	l, rt, _ := effectsHeard(effectsRackOf(t), 0.5)
-	for _, sets := range [][]string{{"fx-driv", "0.6"}, {"fx-fold", "0.6"}, {"fx-vowl", "1"}, {"fx-echo", "0.6", "fx-etim", "0.1"}, {"fx-verb", "0.6"}, {attractor.WobbulatorSwitch, "1"}} {
+	for _, sets := range [][]string{{"fx-on", "1", "fx-driv", "0.6"}, {"fx-on", "1", "fx-fold", "0.6"}, {"fx-on", "1", "fx-vowl", "1"}, {"fx-on", "1", "fx-echo", "0.6", "fx-etim", "0.1"}, {"fx-on", "1", "fx-verb", "0.6"}, {attractor.WobbulatorSwitch, "1"}} {
 		l2, r2, rack2 := effectsHeard(effectsRackOf(t, sets...), 0.5)
 		if effectsDiffer(l, l2) < 0.01 || effectsDiffer(rt, r2) < 0.01 {
 			t.Errorf("%q is not heard", sets)
@@ -72,7 +72,7 @@ func TestTheEffectsAreHeardAndDrawn(t *testing.T) {
 // SRC on the Keys leaves the generator as it was.
 func TestTheEffectsAreOnTheirSourceAlone(t *testing.T) {
 	quiet, _, _ := effectsHeard(effectsRackOf(t), 0.5)
-	set1 := []string{"fx-src", "keys", "fx-driv", "0.8"}
+	set1 := []string{"fx-on", "1", "fx-src", "keys", "fx-driv", "0.8"}
 	still, _, _ := effectsHeard(effectsRackOf(t, set1...), 0.5)
 	if d := effectsDiffer(quiet, still); d != 0 {
 		t.Errorf("the generator is changed by %g with SRC on the Keys", d)
@@ -92,7 +92,7 @@ func TestTheEffectsAreOnTheirSourceAlone(t *testing.T) {
 
 // The highest settings do not build up.
 func TestTheEffectsDoNotRunAway(t *testing.T) {
-	r := effectsRackOf(t, "fx-driv", "1", "fx-fold", "1", "fx-vowl", "1", "fx-echo", "1", "fx-efbk", "0.95", "fx-verb", "1", attractor.WobbulatorSwitch, "1")
+	r := effectsRackOf(t, "fx-on", "1", "fx-driv", "1", "fx-fold", "1", "fx-vowl", "1", "fx-echo", "1", "fx-efbk", "0.95", "fx-verb", "1", attractor.WobbulatorSwitch, "1")
 	effectsHeard(r, 5)
 	early, _, _ := effectsHeard(r, 2)
 	effectsHeard(r, 10)

@@ -27,7 +27,7 @@ var EffectsSources = []string{EffectsAll, EffectsRadio, EffectsKeys, EffectsDrum
 const (
 	EffectsSourceID  = "fx-src"
 	EffectsWetID     = "fx-wet"
-	EffectsBypassID  = "fx-byp"
+	EffectsSwitch    = "fx-on"
 	EffectsRoomID    = "fx-vsiz"
 	WobbulatorSwitch = "fvf-fx"
 	WobbulatorRoute  = "fvf-rout"
@@ -37,18 +37,31 @@ const (
 type Effects struct {
 	Source string
 	Wet    float64 // how much of the source is the effects', the rest being as it was
-	Bypass bool
 	Wob    *Wobbulator
-	Sound  keysynth.Params // of which it has the Voicing and the Room
+	Sound  keysynth.Params // what is heard, of which it has the Voicing and the Room
+	knobs  keysynth.Params // where the knobs stand, on or off
+	on     bool
 }
 
-// NewEffects is the bay as the rack starts, with no effect up.
+// NewEffects is the bay as the rack starts, with both its modules off. An echo and
+// some reverb are up, for the switch to be heard.
 func NewEffects() *Effects {
 	w := NewWobbulator()
 	w.SetBypass(true)
 	e := &Effects{Source: EffectsAll, Wet: 1, Wob: w}
-	e.Sound.Room = keysynth.Room{Time: 0.3, Feedback: 0.35, Size: 1.8}
+	e.knobs.Room = keysynth.Room{Echo: 0.35, Time: 0.3, Feedback: 0.35, Verb: 0.25, Size: 1.8}
+	e.Switch(false)
 	return e
+}
+
+// Switch turns the Effects module on or off. The wobbulator has a switch of
+// its own.
+func (e *Effects) Switch(on bool) {
+	e.on, e.Sound = on, e.knobs
+	if !on {
+		e.Sound.Voicing.Drive, e.Sound.Voicing.Fold, e.Sound.Voicing.Vowel = 0, 0, 0
+		e.Sound.Room.Echo, e.Sound.Room.Verb = 0, 0
+	}
 }
 
 // knob is what knob id sets, or nil.
@@ -57,23 +70,23 @@ func (e *Effects) knob(id string) *float64 {
 	case EffectsWetID:
 		return &e.Wet
 	case "fx-driv":
-		return &e.Sound.Voicing.Drive
+		return &e.knobs.Voicing.Drive
 	case "fx-fold":
-		return &e.Sound.Voicing.Fold
+		return &e.knobs.Voicing.Fold
 	case "fx-vowl":
-		return &e.Sound.Voicing.Vowel
+		return &e.knobs.Voicing.Vowel
 	case "fx-mout":
-		return &e.Sound.Voicing.Mouth
+		return &e.knobs.Voicing.Mouth
 	case "fx-echo":
-		return &e.Sound.Room.Echo
+		return &e.knobs.Room.Echo
 	case "fx-etim":
-		return &e.Sound.Room.Time
+		return &e.knobs.Room.Time
 	case "fx-efbk":
-		return &e.Sound.Room.Feedback
+		return &e.knobs.Room.Feedback
 	case "fx-verb":
-		return &e.Sound.Room.Verb
+		return &e.knobs.Room.Verb
 	case EffectsRoomID:
-		return &e.Sound.Room.Size
+		return &e.knobs.Room.Size
 	}
 	return nil
 }
@@ -82,6 +95,7 @@ func (e *Effects) knob(id string) *float64 {
 func (e *Effects) Set(id string, v float64) bool {
 	if k := e.knob(id); k != nil {
 		*k = v
+		e.Switch(e.on)
 		return true
 	}
 	return e.Wob.Set(id, float32(v))
@@ -92,10 +106,9 @@ func (e *Effects) Up() bool {
 	return !e.Wob.Bypassed() || e.Sound.Voicing.Shapes() || !e.Sound.Room.Off()
 }
 
-// Heard is how much of a source is the effects', 0 while none is up or BYPASS
-// is on.
+// Heard is how much of a source is the effects', 0 while none is up.
 func (e *Effects) Heard() float64 {
-	if e.Bypass || !e.Up() {
+	if !e.Up() {
 		return 0
 	}
 	return e.Wet

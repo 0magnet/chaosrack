@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Effects module](../img/module/effects.jpg)
 
-13.1 · Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it. What you hear is the changed sound in place of the plain one, and the models and meters draw it. As the panel opens it does nothing at all. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
+5.1 · Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it. What you hear is the changed sound in place of the plain one, and the models and meters draw it. It is off as the panel opens. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
 
 <details><summary>Controls</summary>
 
@@ -28,7 +28,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `loop` — looper — the Looper's four layers, each by itself
   - `scne` — scene — a playing scene's own sound
 - **wet** — Wet — how much of what you hear is the changed sound. At 1 it is all of it, at 0 the plain sound alone, and between them some of each.
-- **Bypass** — Bypass — on, the plain sound passes and every knob stays where it is, to hear the one against the other.
+- **On** — On — on, the sound of SRC goes through the effects whose knobs are up. Off, as the rack opens, it passes as it is and every knob stays where it is. ECHO and VERB start turned up a little, so there is something to hear at once. The Wobbulator has a switch of its own.
 - **drive** — Drive — turns the sound up until its peaks are flattened, as an amplifier does. It gets thicker and rougher. At 0 it is out of the way.
 - **fold** — Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. The sound gets bright and metallic. It comes after DRIVE. At 0 it is out of the way.
 - **vowl** — Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says which. At 0 it is out of the way.
@@ -45,11 +45,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Wobbulator module](../img/module/wobbulator.jpg)
 
-13.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects: SRC, WET and BYPASS beside it are its own too. To see what it does, choose the Spectrogram. While FX is on, its knobs are on the Mod matrix as well.
+5.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects: SRC and WET beside it are its own too, but not their switch, so it can be on alone. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
 
 <details><summary>Controls</summary>
 
-- **FX** — FX — on, the sound of SRC goes through the wobbulator. Off, it does not, wherever MIX is.
+- **On** — On — on, the sound of SRC goes through the wobbulator. Off, as the rack opens, it does not, wherever MIX is.
 - **gain** — gain — how far the new tune moves when yours does: 1 follows it note for note, 2 makes every step twice as large. The voltage-to-frequency slope: output pitch = gain × input pitch + offset.
 - **offset** — offset — moves every note of the new tune up by the same amount, in hertz. A transposition, and a floor.
 - **fmin** — lowest frequency — the new sound never goes below this, in hertz. It is the carrier's floor: a V/F converter cannot reach 0 Hz.

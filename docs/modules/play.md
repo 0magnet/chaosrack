@@ -34,7 +34,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Keys module](../img/module/keys.jpg)
 
-7.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
+8.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
 
 <details><summary>Controls</summary>
 
@@ -83,7 +83,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Matrix module](../img/module/tm.jpg)
 
-8.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
+9.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
 
 <details><summary>Controls</summary>
 
@@ -120,7 +120,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/mp.jpg" alt="The Player module" width="147" height="498" align="left">
 
-9.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
+10.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
 
 <details><summary>Controls</summary>
 
@@ -138,7 +138,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Drums module](../img/module/drums.jpg)
 
-9.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
+10.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
 
 <details><summary>Controls</summary>
 
@@ -161,7 +161,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Looper module](../img/module/looper.jpg)
 
-10.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
+11.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
 
 <details><summary>Controls</summary>
 

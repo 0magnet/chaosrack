@@ -129,8 +129,8 @@ func (r *Rack) effectsSet(id string) (more [][2]string) {
 	switch id {
 	case attractor.EffectsSourceID:
 		b.Source = r.value(id)
-	case attractor.EffectsBypassID:
-		b.Bypass = on
+	case attractor.EffectsSwitch:
+		b.Switch(on)
 	case attractor.WobbulatorSwitch:
 		b.Wob.SetBypass(!on)
 	case attractor.WobbulatorRoute:
@@ -146,7 +146,7 @@ func (r *Rack) effectsSet(id string) (more [][2]string) {
 }
 
 // wobbulatorDests are the wobbulator's knobs as the Mod matrix has them,
-// while FX is on or a route to one is there. Called with r.mu held.
+// while it is on or a route to one is there. Called with r.mu held.
 func (r *Rack) wobbulatorDests() []attractor.ModelParam {
 	ps := attractor.WobbulatorParams()
 	if r.value(attractor.WobbulatorSwitch) == "1" {

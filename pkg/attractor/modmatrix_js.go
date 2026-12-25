@@ -66,7 +66,7 @@ func modMxParamCols() int {
 			n = max(n, len(ps))
 		}
 	}
-	n += len(wobbulatorKnobs) // which follow the model's while its FX is on
+	n += len(wobbulatorKnobs) // which follow the model's while it is on
 	return (n + modMxBlockRows - 1) / modMxBlockRows * modMxBlockRows
 }
 

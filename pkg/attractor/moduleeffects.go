@@ -19,11 +19,11 @@ var moduleEffects = RackModule{
 		{ID: "fx-mout", Label: "mouth", Max: 1, Step: 0.01, PermaKey: "exm"},
 		{ID: "fx-etim", Label: "time", Min: 0.02, Max: 1.5, Step: 0.01, Def: 0.3, PermaKey: "ext"},
 		{ID: "fx-efbk", Label: "fbk", Max: 0.95, Step: 0.01, Def: 0.35, PermaKey: "exk"},
-		{ID: "fx-echo", Label: "echo", Max: 1, Step: 0.01, PermaKey: "exe"},
+		{ID: "fx-echo", Label: "echo", Max: 1, Step: 0.01, Def: 0.35, PermaKey: "exe"},
 		{ID: EffectsRoomID, Label: "size", Min: 0.3, Max: 6, Step: 0.1, Def: 1.8, PermaKey: "exz"},
-		{ID: "fx-verb", Label: "verb", Max: 1, Step: 0.01, PermaKey: "exr"},
+		{ID: "fx-verb", Label: "verb", Max: 1, Step: 0.01, Def: 0.25, PermaKey: "exr"},
 	},
-	Switches: []ModuleSwitch{{ID: EffectsBypassID, Label: "Bypass", LinkKey: "exb", Cell: 3}},
+	Switches: []ModuleSwitch{{ID: EffectsSwitch, Label: "On", LinkKey: "exo", Cell: 3}},
 }
 
 var moduleWobbulator = RackModule{
@@ -36,7 +36,7 @@ var moduleWobbulator = RackModule{
 		wobbulatorCell("fvf-mix"),
 	},
 	Switches: []ModuleSwitch{
-		{ID: WobbulatorSwitch, Label: "FX", LinkKey: LinkFVFEffect, Cell: 1},
+		{ID: WobbulatorSwitch, Label: "On", LinkKey: LinkFVFEffect, Cell: 1},
 		// How the machine is wired, so neither a link nor Reset All moves it.
 		{ID: WobbulatorRoute, Label: "Rout", Kept: true, Cell: 11},
 	},

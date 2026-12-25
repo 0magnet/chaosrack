@@ -131,7 +131,8 @@ audio or microphone) have no speaker pins: the speakers already carry that
 signal, and routing it back to them would form a feedback loop.
 
 The **Effects** bay changes a sound on its way: one source before its pins, or
-with SRC on all the speakers and the rack bus after theirs. At rest it is a
+with SRC on all the speakers and the rack bus after theirs. Its two modules
+are off until switched on, and it is then a
 straight wire.
 
 The **Mod** matrix converts signals into control movement. Its columns are

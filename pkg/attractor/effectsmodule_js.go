@@ -18,8 +18,8 @@ func (e *effectsRack) page() modulePage {
 			e.Source = v
 			e.update()
 		}},
-		switched: map[string]func(bool){EffectsBypassID: func(on bool) {
-			e.Bypass = on
+		switched: map[string]func(bool){EffectsSwitch: func(on bool) {
+			e.Switch(on)
 			e.update()
 		}},
 	}

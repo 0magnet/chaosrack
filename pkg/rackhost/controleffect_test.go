@@ -349,7 +349,8 @@ var trialRules = []trialRule{
 	{"stereo-span", trial{model: "stereo", sets: []string{"stereo-axes", "1"}}},
 	{"stereo-tau", trial{model: "stereo", sets: []string{"stereo-axes", "0"}}},
 	{"stereo-tsrc stereo-tcpl stereo-lvl stereo-hyst stereo-trun stereo-hold stereo-tpos", trial{model: "stereo", sets: []string{"stereo-axes", "1", "stereo-trig", "1", "stereo-win", "30"}, size: 20}},
-	{"fx-src fx-wet fx-byp", trial{sets: effectsOn("fx-driv", "0.6"), keys: true, mute: true, size: 20}},
+	{"fx-on", trial{sets: effectsOn("fx-on", "0", "fx-driv", "0.6"), keys: true, mute: true, size: 20}},
+	{"fx-src fx-wet", trial{sets: effectsOn("fx-driv", "0.6"), keys: true, mute: true, size: 20}},
 	{"fx-mout", trial{sets: effectsOn("fx-vowl", "1"), keys: true, mute: true, size: 20}},
 	{"fx-etim fx-efbk", trial{sets: effectsOn("fx-echo", "0.6", "fx-etim", "0.1"), keys: true, mute: true, size: 20}},
 	{"fx-vsiz", trial{sets: effectsOn("fx-verb", "0.6"), keys: true, mute: true, size: 20}},
@@ -403,7 +404,7 @@ var trialRules = []trialRule{
 
 // effectsOn is the Keys through the Effects bay with this on it.
 func effectsOn(sets ...string) []string {
-	return append([]string{"syn-wave", "1", "syn-sus", "0.8"}, sets...)
+	return append([]string{"syn-wave", "1", "syn-sus", "0.8", "fx-on", "1"}, sets...)
 }
 
 // loopLoaded sets the Looper to a loop of a second with this many layers, a

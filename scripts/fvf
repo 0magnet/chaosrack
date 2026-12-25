@@ -4,7 +4,7 @@
 # ON  : starts `chaosrack --audio --wobbulate` in the background. All system
 #       audio is routed through a temporary null sink and captured, and the
 #       page's own output is auto-moved back to your real speakers.
-#       Open http://127.0.0.1:$FVF_PORT/#spectrogram&fvx=1, which has FX on.
+#       Open http://127.0.0.1:$FVF_PORT/#spectrogram&fvx=1, which has the Wobbulator on.
 # OFF : SIGTERM, which makes the server restore your previous default sink and
 #       remove the null sink — i.e. normal audio, exactly as before. If a
 #       previous run was KILLED rather than asked to stop, its null sink is
@@ -75,7 +75,7 @@ start() {
     exit 1
   fi
   echo "FVF wobbulate ON — all system audio now runs through the effect."
-  echo "  Open http://127.0.0.1:$PORT/#spectrogram&fvx=1 (FX A/Bs raw vs processed)."
+  echo "  Open http://127.0.0.1:$PORT/#spectrogram&fvx=1 (its On switch A/Bs raw vs processed)."
   echo "  Play music in any app; log: $LOGFILE"
   echo "  Run '$0 off' to restore normal audio — or use the 'route' switch on the page."
 }
