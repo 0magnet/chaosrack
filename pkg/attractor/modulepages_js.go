@@ -1,0 +1,35 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import "github.com/0magnet/chaosrack/pkg/dom"
+
+// modulePages is what the page does for each module it builds, by the module's
+// ID.
+func modulePages() map[string]modulePage {
+	engine := synthPage()
+	return map[string]modulePage{
+		moduleSynth.ID:      engine,
+		moduleString.ID:     engine,
+		moduleWave.ID:       engine,
+		moduleNoise.ID:      engine,
+		moduleFilter.ID:     engine,
+		moduleAmp.ID:        engine,
+		modulePlayer.ID:     player.page(),
+		moduleDrums.ID:      drums.page(),
+		moduleLooper.ID:     loops.page(),
+		moduleWander.ID:     wandering.page(),
+		moduleVoice.ID:      voicePage(),
+		moduleEffects.ID:    effects.page(),
+		moduleWobbulator.ID: effects.wobbulatorPage(),
+	}
+}
+
+// buildInstruments builds the modules after the Matrix. Called once from Run,
+// before the link is applied.
+func buildInstruments() {
+	matrix := dom.Doc.Call("getElementById", "tm-module")
+	if matrix.Truthy() {
+		modulesBuild("matrix", "", matrix.Get("parentNode"), matrix.Get("nextSibling"))
+	}
+}

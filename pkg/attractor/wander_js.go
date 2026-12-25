@@ -4,7 +4,6 @@ package attractor
 
 import (
 	"strconv"
-	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -167,111 +166,24 @@ func wanderBlock(ctx, from js.Value) js.Value {
 
 // ── the module ───────────────────────────────────────────────────────────
 
-// swayDestOpts is the positions of selector id, a destination.
-func swayDestOpts(id string) []synthOpt {
-	out := make([]synthOpt, len(keysynth.LFODests))
-	for i, d := range keysynth.LFODests {
-		out[i] = synthOpt{d, keysynth.LFODestLabels[i], doc(id + "=" + d)}
+// page is what the module's controls do.
+func (w *wanderRack) page() modulePage {
+	p := modulePage{
+		turned: map[string]func(float64){wander.ControlRate: func(v float64) { w.player.RateSet(wander.RateOfKnob(v)) }},
+		picked: map[string]func(string){
+			wander.ControlFlow: w.player.FlowSet,
+			wander.ControlLoop: func(v string) { w.player.LoopSet(int(parseOr0(v))) },
+		},
+		switched: map[string]func(bool){wander.ControlFreeze: w.player.FreezeSet},
+		pressed:  map[string]func(){wander.ControlRestart: w.player.Restart},
+		screened: func(screen js.Value) { w.screen = screen },
+		frame:    w.frame,
 	}
-	return out
-}
-
-// swayCells are the three voltages' routes to the notes: where, and how far.
-func swayCells() (dests, depths []any) {
 	for i, c := range keysynth.SwayControls {
-		axis := string(rune('X' + i))
-		def := keysynth.SwayDefaults[i]
-		dests = append(dests, synthSelect{id: c.Dest, label: strings.ToLower(axis) + " dest", def: def.Dest, key: "y" + strings.ToLower(axis) + "t",
-			help: docf("syn-wdest", "axis", axis), opts: swayDestOpts("syn-wdest"),
-			apply: func(v string) { synth.Sway[i].Dest = v; lfo.update() }})
-		depths = append(depths, synthKnob{id: c.Depth, label: strings.ToLower(axis) + " dpth", min: -1, max: 1, step: 0.01, key: "y" + strings.ToLower(axis) + "d", signed: true,
-			help: docf("syn-wdpth", "axis", axis), then: func(float64) { lfo.update() }})
+		p.picked[c.Dest] = func(v string) { synth.Sway[i].Dest = v; lfo.update() }
+		p.turned[c.Depth] = func(float64) { lfo.update() }
 	}
-	return dests, depths
-}
-
-// buildModule puts the module in parent before before.
-func (w *wanderRack) buildModule(parent, before js.Value) {
-	mod := loopEl("div", "sect gen-osc keys-sect", "")
-	mod.Set("id", "wander-module")
-	hdr := loopEl("div", "sect-hdr", doc("wander"))
-	hdr.Set("textContent", "Wander")
-	mod.Call("appendChild", hdr)
-	presses := loopEl("span", "", "")
-	presses.Set("hidden", true)
-	mod.Call("appendChild", presses)
-	parent.Call("insertBefore", mod, before) // in the page first: the cells are found by id
-	flex := loopEl("div", "row keysflex", "")
-	mod.Call("appendChild", flex)
-
-	row := loopEl("div", "vmrow", "")
-	flex.Call("appendChild", row)
-	flow := synthSelect{id: wander.ControlFlow, label: "flow", def: wander.Flows[0].Key, key: "wnf", help: doc(wander.ControlFlow),
-		apply: w.player.FlowSet}
-	for i := range wander.Flows {
-		f := &wander.Flows[i]
-		flow.opts = append(flow.opts, synthOpt{f.Key, f.Label, doc(wander.ControlFlow + "=" + f.Key)})
-	}
-	synthSelectCell(row, flow)
-	w.rateCell(row)
-	loop := synthSelect{id: wander.ControlLoop, label: "loop", def: "0", key: "wnl", help: doc(wander.ControlLoop),
-		apply: func(v string) { w.player.LoopSet(int(parseOr0(v))) }}
-	for n := range wander.Loops + 1 {
-		v := strconv.Itoa(n)
-		o := synthOpt{v, v, docf(wander.ControlLoop+"=n", "n", v)}
-		if n == 0 {
-			o = synthOpt{v, "free", doc(wander.ControlLoop + "=0")}
-		}
-		loop.opts = append(loop.opts, o)
-	}
-	synthSelectCell(row, loop)
-
-	body := loopEl("div", "wander-body", "")
-	flex.Call("appendChild", body)
-	w.screen = loopEl("canvas", "wander-screen", doc(wander.Screen))
-	w.screen.Set("id", wander.Screen)
-	body.Call("appendChild", w.screen)
-	under := loopEl("div", "wander-under", "")
-	body.Call("appendChild", under)
-	frz := loopEl("label", "grp", doc(wander.ControlFreeze))
-	in := loopEl("input", "sw", "")
-	in.Set("type", "checkbox")
-	in.Set("id", wander.ControlFreeze)
-	frz.Call("appendChild", in)
-	frz.Call("appendChild", dom.Doc.Call("createTextNode", " freeze"))
-	under.Call("appendChild", frz)
-	wireSwitch(wander.ControlFreeze, w.player.FreezeSet)
-	rst := loopEl("span", "grp btn-row", "")
-	rst.Call("appendChild", pressButton(presses, wander.ControlRestart, "pushbtn", doc(wander.ControlRestart), w.player.Restart))
-	name := loopEl("span", "btn-lbl", "")
-	name.Set("textContent", "restart")
-	rst.Call("appendChild", name)
-	under.Call("appendChild", rst)
-
-	routes := loopEl("div", "vmrow", "")
-	flex.Call("appendChild", routes)
-	dests, depths := swayCells()
-	synthCellsBuild(routes, dests)
-	synthCellsBuild(routes, depths)
-}
-
-// rateCell is RATE's, whose knob is in semitones and whose readout is in turns
-// a second.
-func (w *wanderRack) rateCell(row js.Value) {
-	k := synthKnob{id: wander.ControlRate, label: "rate", min: wander.RateKnobLeast, max: wander.RateKnobMost, step: 1, def: wander.RateKnobDefault,
-		help: doc(wander.ControlRate)}
-	cell, top, stack := synthCell(row, k.id, k.label, k.help)
-	sl, led := k.build()
-	top.Call("appendChild", led)
-	cell.Call("insertBefore", sl, top.Get("nextSibling"))
-	stack.Call("appendChild", makeKnob(sl, led, true, false, true))
-	adoptDescControl(ControlDesc{
-		ID: k.id, Label: k.label, Min: k.min, Max: k.max, Step: k.step, Def: k.def,
-		PermaKey: "wnr", LEDID: k.id + "-led", ResetID: "rst-" + k.id,
-		Apply:       func(v float64) { w.player.RateSet(wander.RateOfKnob(v)) },
-		SliderToVal: wander.RateOfKnob, ValToSlider: wander.RateKnobOf,
-		LEDMax: 1000, LEDStep: 1, LEDFloat: true,
-	})
+	return p
 }
 
 // draw shows the path and the beam, when either has changed.

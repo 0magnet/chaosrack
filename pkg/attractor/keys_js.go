@@ -28,10 +28,6 @@ import (
 // (off / L / R / L+R) as the Gen oscillators, so the module reads as one of
 // them.
 
-// noteNames spells midi pitch classes for tooltips (shared with the
-// Tonematrix module's row labels).
-var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
-
 // keyboard is the Keys module: its voices, its audio graph and the key being
 // held.
 type keyboard struct {

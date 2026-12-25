@@ -26,7 +26,7 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 	}
 	// Keys applyStateFrom and applyControl read before any control does.
 	seen := map[string]string{}
-	for _, k := range []string{"rot", "drag", "q", "pl", "am", "bk", "eq", "fr", "mx", LinkBifSweep, LinkFVFEffect, LinkFVFWave, LinkFVFMod, LinkRackBay} {
+	for _, k := range []string{"rot", "drag", "q", "pl", "am", "bk", "eq", "fr", "mx", LinkBifSweep, LinkRackBay} {
 		seen[k] = "the restore itself"
 	}
 	add := func(key, where string) {
@@ -38,7 +38,7 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 	}
 	fset := token.NewFileSet()
 	for _, f := range files {
-		if strings.HasSuffix(f, "_test.go") {
+		if strings.HasSuffix(f, "_test.go") || strings.HasPrefix(f, "module") { // a module's are read below
 			continue
 		}
 		file, err := parser.ParseFile(fset, f, nil, 0)
@@ -47,15 +47,18 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 		}
 		scanLinkKeys(fset, file, add)
 	}
+	for _, k := range moduleLinkKeys() {
+		add(k[0], "module control "+k[1]+"'s")
+	}
 	if len(seen) < 90 {
 		t.Fatalf("found only %d link keys: the scan has stopped seeing where they are declared", len(seen))
 	}
 	// And none of the written ones lands in a family made at run time: the
 	// generators' g1f…, the scopes' inputs si1a… and settings s2v…, the routes
-	// and parameters.
+	// and parameters, where the wobbulator's knobs kept their places.
 	made := regexp.MustCompile(`^(g[1-4][a-z]|si[1-4][ab]|s[1-4][a-z]|p\.|m\.|vm\.|cp\.)`)
 	for k, where := range seen {
-		if made.MatchString(k) {
+		if made.MatchString(k) && moduleWobbulator.control(strings.TrimPrefix(k, "p.")) == nil {
 			t.Errorf("link key %q (%s) is one a family of keys made at run time can take", k, where)
 		}
 	}
@@ -75,19 +78,6 @@ func scanLinkKeys(fset *token.FileSet, file *ast.File, add func(key, where strin
 	str := stringLit
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch n := n.(type) {
-		case *ast.CompositeLit:
-			// The synth's tables name their keys "key".
-			if id, ok := n.Type.(*ast.Ident); ok && (id.Name == "synthKnob" || id.Name == "synthSelect") {
-				for _, e := range n.Elts {
-					if kv, ok := e.(*ast.KeyValueExpr); ok {
-						if k, ok := kv.Key.(*ast.Ident); ok && k.Name == "key" {
-							if s, ok := str(kv.Value); ok {
-								add(s, "the synth's at "+fset.Position(kv.Pos()).String())
-							}
-						}
-					}
-				}
-			}
 		case *ast.KeyValueExpr:
 			if id, ok := n.Key.(*ast.Ident); ok && id.Name == "PermaKey" {
 				if s, ok := str(n.Value); ok {
@@ -110,11 +100,11 @@ func scanLinkKeys(fset *token.FileSet, file *ast.File, add func(key, where strin
 					continue
 				}
 				switch name.Name {
-				case "permaCtls":
+				case "panelCtls":
 					for _, e := range lit.Elts {
 						if row, ok := e.(*ast.CompositeLit); ok && len(row.Elts) > 0 {
 							if s, ok := str(row.Elts[0]); ok {
-								add(s, "permaCtls at "+fset.Position(row.Pos()).String())
+								add(s, "panelCtls at "+fset.Position(row.Pos()).String())
 							}
 						}
 					}
@@ -129,4 +119,19 @@ func scanLinkKeys(fset *token.FileSet, file *ast.File, add func(key, where strin
 		}
 		return true
 	})
+}
+
+// moduleLinkKeys are the link keys of rackModules, each with its control.
+func moduleLinkKeys() (out [][2]string) {
+	for i := range rackModules {
+		for d := range rackModules[i].Controls {
+			out = append(out, [2]string{d.PermaKey, d.ID})
+		}
+	}
+	for _, s := range moduleSwitches() {
+		if s.LinkKey != "" {
+			out = append(out, [2]string{s.LinkKey, s.ID})
+		}
+	}
+	return out
 }

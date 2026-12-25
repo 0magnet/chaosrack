@@ -7,9 +7,9 @@ import (
 	"unicode"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/led"
 	"github.com/0magnet/chaosrack/pkg/racktui"
-	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // readout is a control's display in the picture — the LED a dial's value is
@@ -40,8 +40,9 @@ func (ro readout) show(c *racktui.Control) string {
 	}
 	// A generator's FREQ spans tenths of a hertz to tens of thousands: the page
 	// moves its point to keep four figures (led.Floating), and so does this.
-	if c.ID == wander.ControlRate {
-		return strings.Repeat(" ", ro.lead) + led.Floating(v, wander.RateDigits, 1, false) + ro.suffix
+	if d := attractor.ModuleControl(c.ID); d != nil && d.LEDFloat {
+		digits, dec := led.IntDigits(d.LEDMin, d.LEDMax), led.Decimals(d.LEDStep, controlhand.FineRatio)
+		return strings.Repeat(" ", ro.lead) + led.Floating(v, digits, dec, d.Signed) + ro.suffix
 	}
 	if _, part := genOf(c.ID); part == "freq" && ro.width > 0 {
 		return strings.Repeat(" ", ro.lead) + led.Floating(v, ro.width, ro.dec, false) + ro.suffix
@@ -160,9 +161,9 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 // not the value itself: a generator's frequency knob counts semitones and
 // its LED says hertz.
 func shown(id, value string) string {
-	if id == wander.ControlRate {
+	if d := attractor.ModuleControl(id); d != nil && d.SliderToVal != nil {
 		if v, err := strconv.ParseFloat(value, 64); err == nil {
-			return strconv.FormatFloat(wander.RateOfKnob(v), 'f', -1, 64)
+			return strconv.FormatFloat(d.SliderToVal(v), 'f', -1, 64)
 		}
 	}
 	if _, part := genOf(id); part == "freq" {

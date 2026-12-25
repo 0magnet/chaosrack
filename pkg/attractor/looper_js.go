@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/drumkit"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/looper"
+	"github.com/0magnet/chaosrack/pkg/rhythm"
 )
 
 // The Looper on the page: pkg/looper keeps what is played on the Keys and the
@@ -424,54 +425,65 @@ func (l *loopRack) linkSet(v string) {
 	l.show()
 }
 
-// buildModule puts the Looper module in parent before before.
-func (l *loopRack) buildModule(parent, before js.Value) {
-	l.loop.Voice = loopVoice
-	mod := loopEl("div", "sect gen-osc keys-sect", "")
-	mod.Set("id", "looper-module")
-	hdr := loopEl("div", "sect-hdr", doc("looper"))
-	hdr.Set("textContent", "Looper")
-	mod.Call("appendChild", hdr)
-	l.presses = loopEl("span", "", "")
-	l.presses.Set("hidden", true)
-	mod.Call("appendChild", l.presses)
-	parent.Call("insertBefore", mod, before) // in the page first: the cells are found by id
-	flex := loopEl("div", "row keysflex", "")
-	mod.Call("appendChild", flex)
+// page is what the module's controls do, with DUCK's and the clock's.
+func (l *loopRack) page() modulePage {
+	p := modulePage{
+		turned: map[string]func(float64){
+			rhythm.DuckID:        func(v float64) { duck.Amount = v; duck.update() },
+			rhythm.DuckReleaseID: func(v float64) { duck.Release = v },
+		},
+		picked: map[string]func(string){
+			looper.ControlSnap: func(v string) { l.loop.Snap = int(parseOr0(v)) },
+			"tm-clock":         func(v string) { tm.clock = v == "1" },
+			"syn-lfon":         func(v string) { synth.LFO.Note = keysynth.ClockNoteOf(v) },
+			"syn-enot":         func(v string) { synth.Room.Note = keysynth.ClockNoteOf(v); synthRoomsUpdate(0) },
+			rhythm.DuckFromID:  func(v string) { duck.From = v },
+		},
+		switched: map[string]func(bool){},
+		face:     l.face,
+	}
+	for i := range l.layers {
+		v, n := &l.layers[i], strconv.Itoa(i+1)
+		p.turned[looper.ControlLevel+n] = func(to float64) { v.level = to / 100; v.gainSet() }
+		p.switched[looper.ControlMute+n] = func(on bool) { v.mute = on; v.gainSet() }
+	}
+	return p
+}
 
-	row := loopEl("div", "vmrow", "")
-	flex.Call("appendChild", row)
+// face is the module: the buttons and SNAP, and beside them the status and the
+// picture over the layers and the clock.
+func (l *loopRack) face(p modulePage, m *RackModule, mod js.Value) {
+	l.loop.Voice = loopVoice
+	l.presses = moduleHolder(mod)
+	columns := moduleColumns(mod)
+
+	row := moduleAppend(columns, "vmrow")
 	big := l.pushCell(row, looper.ControlPress, "loop")
 	big.Get("classList").Call("add", "loop-big")
 	l.press = big.Call("querySelector", "button")
 	l.press.Set("className", "loop-press")
-	snap := synthSelect{id: looper.ControlSnap, label: "snap", help: doc(looper.ControlSnap), def: looper.SnapOptions[0], key: "lsn",
-		apply: func(v string) { l.loop.Snap = int(parseOr0(v)) }}
-	for _, o := range looper.SnapOptions {
-		snap.opts = append(snap.opts, synthOpt{value: o, text: map[string]string{"0": "off", "1": "1/4", "2": "1/8", "4": "1/16"}[o], help: doc(looper.ControlSnap + "=" + o)})
-	}
-	synthSelectCell(row, snap)
+	p.cells(row, m.Cells[:1])
 	for _, b := range [][2]string{{looper.ControlUndo, "undo"}, {looper.ControlStop, "stop"}, {looper.ControlClear, "clear"}} {
 		l.pushCell(row, b[0], b[1])
 	}
 
-	body := loopEl("div", "loop-body", "")
+	body := moduleAppend(columns, "loop-body")
 	body.Get("style").Set("width", rowRestWidth(2))
-	flex.Call("appendChild", body)
 	l.screen = dotDisplayN(l.loop.Status(), false, dispFullChars)
 	l.screen.Set("id", looper.ControlStatus)
 	l.screen.Call("setAttribute", "data-meter", "")
-
 	l.screen.Set("title", doc(looper.ControlStatus))
 	body.Call("appendChild", l.screen)
 	l.buildPicture(body)
 
-	own := loopEl("div", "vmrow loop-layers", "")
-	body.Call("appendChild", own)
+	own := moduleAppend(body, "vmrow loop-layers")
+	levels := m.Cells[1:]
 	for i := range l.layers {
-		l.buildLayerCell(own, i)
+		p.cells(own, levels[i:i+1])
+		l.layerCellDress(own.Get("lastElementChild"), i, m.Switches[i])
+		wireSwitch(m.Switches[i].ID, p.switched[m.Switches[i].ID])
 	}
-	synthCellsBuild(own, clockCells())
+	p.cells(own, levels[len(l.layers):])
 	l.show()
 
 	keyCapture(func(e js.Value) {
@@ -483,21 +495,11 @@ func (l *loopRack) buildModule(parent, before js.Value) {
 	}, func(js.Value) {})
 }
 
-// loopEl is a new element of class cls with the tooltip help.
-func loopEl(tag, cls, help string) js.Value {
-	e := dom.Doc.Call("createElement", tag)
-	e.Set("className", cls)
-	if help != "" {
-		e.Set("title", help)
-	}
-	return e
-}
-
 // pushCell is a cell with one button, id.
 func (l *loopRack) pushCell(row js.Value, id, label string) js.Value {
-	cell := loopEl("span", "pcell axcol vmcell gen-cell", doc(id))
-	top := loopEl("span", "punit-top", "")
-	name := loopEl("span", "plabel", "")
+	cell := moduleEl("span", "pcell axcol vmcell gen-cell", doc(id))
+	top := moduleEl("span", "punit-top", "")
+	name := moduleEl("span", "plabel", "")
 	name.Set("textContent", label)
 	top.Call("appendChild", name)
 	cell.Call("appendChild", top)
@@ -517,9 +519,9 @@ func (l *loopRack) pushButton(id, cls string) js.Value {
 // pressButton is the face of the press id, whose switch goes in holder out of
 // sight, and press what it does.
 func pressButton(holder js.Value, id, cls, help string, press func()) js.Value {
-	b := loopEl("button", cls, help)
+	b := moduleEl("button", cls, help)
 	b.Call("setAttribute", "data-sets", id+"=1")
-	sw := loopEl("input", "sw", help)
+	sw := moduleEl("input", "sw", help)
 	sw.Set("type", "checkbox")
 	sw.Set("id", id)
 	holder.Call("appendChild", sw)
@@ -548,13 +550,13 @@ func pressButton(holder js.Value, id, cls, help string, press func()) js.Value {
 
 // buildPicture puts the loop's picture in body, a row for each layer.
 func (l *loopRack) buildPicture(body js.Value) {
-	pic := loopEl("div", "loop-picture", doc("loop-picture"))
+	pic := moduleEl("div", "loop-picture", doc("loop-picture"))
 	for i := range l.layers {
-		row := loopEl("div", "loop-row "+loopLayerClass[i], "")
-		mark := loopEl("span", "loop-name", "")
+		row := moduleEl("div", "loop-row "+loopLayerClass[i], "")
+		mark := moduleEl("span", "loop-name", "")
 		mark.Set("textContent", strconv.Itoa(i+1))
 		row.Call("appendChild", mark)
-		cells := loopEl("div", "loop-cells", "")
+		cells := moduleEl("div", "loop-cells", "")
 		var b strings.Builder
 		for c := range looper.PictureColumns {
 			if c > 0 && c%(looper.PictureColumns/4) == 0 {
@@ -572,37 +574,13 @@ func (l *loopRack) buildPicture(body js.Value) {
 	body.Call("appendChild", pic)
 }
 
-// buildLayerCell is layer i's level, its mute and SND.
-func (l *loopRack) buildLayerCell(row js.Value, i int) {
-	n := strconv.Itoa(i + 1)
-	v := &l.layers[i]
-	id := looper.ControlLevel + n
-	drumKnobCellApply(row, synthKnob{id: id, label: "lvl " + n, max: 100, step: 1, def: looper.LevelDefault, key: "ll" + n, help: doc(looper.ControlLevel)},
-		func(to float64) {
-			v.level = to / 100
-			v.gainSet()
-		})
-	cell := row.Get("lastElementChild")
+// layerCellDress puts layer i's color, its mute and SND on its level's cell.
+func (l *loopRack) layerCellDress(cell js.Value, i int, mute ModuleSwitch) {
 	cell.Get("classList").Call("add", loopLayerClass[i])
-	own := loopEl("span", "loop-own", "")
-	mute := loopEl("label", "grp", doc(looper.ControlMute))
-	in := loopEl("input", "sw", "")
-	in.Set("type", "checkbox")
-	in.Set("id", looper.ControlMute+n)
-	mute.Call("appendChild", in)
-	mute.Call("appendChild", dom.Doc.Call("createTextNode", " mute"))
-	own.Call("appendChild", mute)
-	snd := loopEl("span", "grp btn-row", "")
-	snd.Call("appendChild", l.pushButton(looper.ControlVoice+n, "pushbtn"))
-	name := loopEl("span", "btn-lbl", "")
-	name.Set("textContent", "snd")
-	snd.Call("appendChild", name)
-	own.Call("appendChild", snd)
+	own := moduleEl("span", "loop-own", "")
 	cell.Call("appendChild", own)
-	wireSwitch(looper.ControlMute+n, func(on bool) {
-		v.mute = on
-		v.gainSet()
-	})
+	own.Call("appendChild", moduleSwitchLabel(mute))
+	own.Call("appendChild", modulePressLabel(l.pushButton(looper.ControlVoice+strconv.Itoa(i+1), "pushbtn"), "snd"))
 }
 
 // loopKey is the button a keydown presses, and whether it presses one

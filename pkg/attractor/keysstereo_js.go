@@ -6,7 +6,6 @@ import (
 	"math"
 	"syscall/js"
 
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
@@ -236,34 +235,6 @@ func (s *keysStereo) fanDeal(ctx js.Value, k *voicePool, t float64, also []int) 
 			v.fanJoin(ctx, k.master, s)
 		}
 	}
-}
-
-// synthPairCell is the cell of two knobs on one shaft, the outer's value
-// over it and the inner's under it, with one reset.
-func synthPairCell(row js.Value, p synthPair) {
-	cell, top, stack := synthCell(row, p.outer.id, p.outer.label, p.outer.help)
-	outer, outerLED := p.outer.build()
-	inner, innerLED := p.inner.build()
-	top.Call("appendChild", outerLED)
-	cell.Call("insertBefore", outer, top.Get("nextSibling"))
-	knob := makeKnob(outer, outerLED, false, false, true)
-	knob.Get("classList").Call("add", "syn-pair")
-	small := makeKnob(inner, innerLED, true, false, false)
-	small.Get("classList").Call("add", "knob-inner")
-	// The inner knob is its range's part, as Fore is Zoom's (main.go).
-	small.Call("appendChild", inner)
-	small.Call("setAttribute", "data-ctl-part", "")
-	knob.Call("appendChild", small)
-	stack.Call("appendChild", knob)
-	under := dom.Doc.Call("createElement", "span")
-	under.Set("className", "syn-rate")
-	name := dom.Doc.Call("createElement", "span")
-	name.Set("className", "btn-lbl")
-	name.Set("textContent", p.inner.label)
-	under.Call("append", name, innerLED)
-	cell.Call("appendChild", under)
-	p.outer.adopt("rst-" + p.outer.id)
-	p.inner.adopt("rst-" + p.outer.id)
 }
 
 // keysStereoUpdate has the chorus and the pan follow their knobs.

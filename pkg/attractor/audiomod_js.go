@@ -86,7 +86,7 @@ func (p *paramModulation) signal(id string, m paramMod) float32 {
 		p.shapers[id] = s
 	}
 	f := af.eqModValue(m.channel, m.bands)
-	if m.shape == ModShapeWave && !isModelModSource(m.channel) && !isCameraModSource(m.channel) && !IsWanderModSource(m.channel) {
+	if m.shape == ModShapeWave && modSourceSounds(m.channel) {
 		f = af.wave.Value(m.channel)
 	}
 	v := s.Signal(m.shape, m.channel, f, followK)

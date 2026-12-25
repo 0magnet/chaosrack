@@ -92,7 +92,7 @@ func wobbulatorLink(parts []string) string {
 	for _, p := range parts {
 		k, v, _ := strings.Cut(p, "=")
 		for _, kind := range []string{"p.", "m."} {
-			if name, ok := strings.CutPrefix(k, kind); ok && slices.Contains(WobbulatorKnobs, "fvf-"+name) {
+			if name, ok := strings.CutPrefix(k, kind); ok && moduleWobbulator.control("fvf-"+name) != nil {
 				p = kind + "fvf-" + name + "=" + v
 			}
 		}
@@ -215,7 +215,10 @@ type permaCtl struct {
 // only the kinds the registry can't express yet: selects, colors, checkboxes.
 //
 // It is the native rack's too (LinkControls), so it is outside the page's files.
-var permaCtls = []permaCtl{
+var permaCtls = slices.Concat(panelCtls, moduleSwitchCtls(), []permaCtl{{LinkRackBay, "handles-on", true}})
+
+// panelCtls are the rows for the controls of the panel's markup.
+var panelCtls = []permaCtl{
 	// The backdrop was carried by nothing at all while it was four switches —
 	// none of them was ever enrolled here, so a link with a spectrogram behind
 	// the model arrived without one. It is a select now, which is a kind this
@@ -263,16 +266,6 @@ var permaCtls = []permaCtl{
 	{"in", "show-info", true},
 	// Which measure MODE is armed for. The points already picked stay out.
 	{"me", "measure-mode", false},
-	{"lp", "mp-loop", true},
-	{"lm1", "loop-mute1", true},
-	{"lm2", "loop-mute2", true},
-	{"lm3", "loop-mute3", true},
-	{"lm4", "loop-mute4", true},
-	{"wnz", "wander-frz", true},
-	{"yfs", "syn-fdsw", true},
-	{"exb", EffectsBypassID, true},
-	{LinkFVFEffect, WobbulatorSwitch, true},
-	{LinkRackBay, "handles-on", true},
 }
 
 // Link keys the page and the native rack both read by name.
@@ -286,6 +279,16 @@ const (
 	LinkLoop      = "loop" // the Looper's layers (pkg/looper Encode), in base64
 
 )
+
+// moduleSwitchCtls are the rows for the modules' own switches.
+func moduleSwitchCtls() (out []permaCtl) {
+	for _, s := range moduleSwitches() {
+		if s.LinkKey != "" {
+			out = append(out, permaCtl{s.LinkKey, s.ID, true})
+		}
+	}
+	return out
+}
 
 // LinkControls are the controls a link carries by the table above, by key,
 // and Model Out's two (modelOutKeys).

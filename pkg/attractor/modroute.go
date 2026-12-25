@@ -60,6 +60,12 @@ func ModChannels() []ModChannel {
 	return out
 }
 
+// modSourceSounds reports whether a route's source is the sound, and not the
+// model, the camera or Wander, which have no spectrum for a band to be cut from.
+func modSourceSounds(name string) bool { //nolint:unused // only the js build maps the sound
+	return !isModelModSource(name) && !isCameraModSource(name) && !IsWanderModSource(name)
+}
+
 // IsModelModSource reports whether a route's source is the model itself
 // rather than the sound (modelmod.go).
 func IsModelModSource(name string) bool { return isModelModSource(name) }

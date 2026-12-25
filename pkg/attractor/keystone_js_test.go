@@ -47,8 +47,8 @@ func TestTheToneWorkletSoundsAsTheNativeRack(t *testing.T) {
 func TestPresetsHoldTheVoiceModule(t *testing.T) {
 	held := map[string]bool{}
 	for _, c := range synthCells() {
-		if k, ok := c.(synthKnob); ok {
-			held[k.id] = true
+		if !c.IsSelect {
+			held[c.ID] = true
 		}
 	}
 	for _, id := range []string{"syn-glid", "syn-tch", "syn-atd", "syn-sync", "syn-driv", "syn-fold", "syn-ring", "syn-vowl", "syn-mout"} {

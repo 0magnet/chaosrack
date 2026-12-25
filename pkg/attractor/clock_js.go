@@ -15,26 +15,6 @@ import (
 // plays nothing, and the LFO and the echo follow it by their NOTE, at the foot
 // of the Looper with DUCK.
 
-// clockCells are the cells beside the layers' levels.
-func clockCells() []any {
-	return []any{
-		synthSelect{id: "tm-clock", label: "clock", def: "0", key: "mck", help: doc("tm-clock"),
-			opts:  []synthOpt{{"0", "off", doc("tm-clock=0")}, {"1", "on", doc("tm-clock=1")}},
-			apply: func(v string) { tm.clock = v == "1" }},
-		synthSelect{id: "syn-lfon", label: "lfo", def: keysynth.ClockFree, key: "yln", help: doc("syn-lfon"), opts: clockNoteOpts(keysynth.LFONotes),
-			apply: func(v string) { synth.LFO.Note = keysynth.ClockNoteOf(v) }},
-		synthSelect{id: "syn-enot", label: "echo", def: keysynth.ClockFree, key: "yen", help: doc("syn-enot"), opts: clockNoteOpts(keysynth.EchoNotes),
-			apply: func(v string) { synth.Room.Note = keysynth.ClockNoteOf(v); synthRoomsUpdate(0) }},
-		duckKnob(rhythm.DuckID, "duck", "mdk", -1, 0, true, func(v float64) { duck.Amount = v; duck.update() }),
-		duckKnob(rhythm.DuckReleaseID, "rel", "mdr", 0.05, rhythm.DuckDefault.Release, false, func(v float64) { duck.Release = v }),
-		synthSelect{id: rhythm.DuckFromID, label: "from", def: rhythm.DuckDefault.From, key: "mdf", help: doc(rhythm.DuckFromID),
-			opts: synthOptsOf(rhythm.DuckFromID, rhythm.DuckFroms), apply: func(v string) { duck.From = v }},
-	}
-}
-
-// clockNoteOpts are a NOTE's positions, which mean the same for both.
-func clockNoteOpts(notes []string) []synthOpt { return synthOptsOf("clock-note", notes) }
-
 // clockNow is where the Matrix's clock is at audio time now.
 func (to *tonematrix) clockNow(now float64) keysynth.Clock {
 	_, running := to.beat(now)
@@ -168,11 +148,6 @@ func (l *synthSway) oscSwap(src js.Value, at float64) {
 }
 
 // ── DUCK ─────────────────────────────────────────────────────────────────
-
-// duckKnob is one of DUCK's knobs.
-func duckKnob(id, label, key string, least, def float64, signed bool, apply func(float64)) synthKnob {
-	return synthKnob{id: id, label: label, min: least, max: 1, step: 0.01, def: def, key: key, help: doc(id), signed: signed, then: apply}
-}
 
 // ducking is DUCK on the page: every source but the drums reaches the
 // speakers through rest, whose gain the envelope moves.

@@ -36,20 +36,42 @@ func TestEveryBayNamesAModuleThatExists(t *testing.T) {
 	have := map[string]bool{
 		// Built at runtime by code of their own rather than declared in the
 		// markup: the Mod matrix (buildModMatrix), Custom's Equation editor
-		// (buildCustomPanel), the Mixer (mixModule), the instruments and the effects.
-		"player": true, "drums": true, "looper": true, "wander": true, "voice": true, "effects": true, "wobbulator": true,
+		// (buildCustomPanel) and the Mixer (mixModule).
 		"mod": true, "equation": true, "mixer": true,
 	}
 	for _, k := range declaredModuleKeys(t) {
 		have[k] = true
 	}
-	for _, m := range synthModules {
-		have[strings.ToLower(m.title)] = true
-	}
+	pages := modulePages()
 	for i := range rackModules {
 		m := &rackModules[i]
-		if !have[m.Key()] {
+		if _, built := pages[m.ID]; !built && !have[m.Key()] {
 			t.Errorf("rackModules has %q, which nothing builds", m.Key())
+		}
+	}
+}
+
+// Every control of a module the page builds does something.
+func TestEveryModuleControlHasItsPart(t *testing.T) {
+	pages := modulePages()
+	pages[moduleKeys.ID] = synthPage()
+	for i := range rackModules {
+		m := &rackModules[i]
+		p := pages[m.ID]
+		for d := range m.Controls {
+			if d.IsSelect && p.picked[d.ID] == nil || !d.IsSelect && p.turned[d.ID] == nil && synth.Field(d.ID) == nil {
+				t.Errorf("%s does nothing: modulePages has no part for it", d.ID)
+			}
+		}
+		for _, s := range m.Switches {
+			if p.switched[s.ID] == nil {
+				t.Errorf("switch %s does nothing", s.ID)
+			}
+		}
+		for _, b := range m.Presses {
+			if p.pressed[b.ID] == nil {
+				t.Errorf("press %s does nothing", b.ID)
+			}
 		}
 	}
 }
@@ -101,8 +123,8 @@ func TestEveryModuleWithAScreenSaysSo(t *testing.T) {
 		if s := screen.FindStringSubmatch(body); s != nil {
 			has = s[1]
 		}
-		if mod := ModuleOf(k); mod != nil && mod.Screen != has {
-			t.Errorf("module %q has screen %q in the markup and %q in rackModules", k, has, mod.Screen)
+		if mod := ModuleOf(k); mod != nil && mod.Screen.ID != has {
+			t.Errorf("module %q has screen %q in the markup and %q in rackModules", k, has, mod.Screen.ID)
 		}
 	}
 }

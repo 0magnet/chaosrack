@@ -152,14 +152,11 @@ func TestTheWobbulatorsSwitchGlides(t *testing.T) {
 
 func TestEveryEffectsControlIsTheBays(t *testing.T) {
 	e := NewEffects()
-	for _, id := range append(EffectsKnobs, WobbulatorKnobs...) {
-		if !EffectsControl(id) || !e.Set(id, 1) {
-			t.Errorf("%s is not one of the bay's", id)
-		}
-	}
-	for _, s := range EffectsSources {
-		if EffectsSourceLabels[s] == "" {
-			t.Errorf("SOURCE has nothing printed at %s", s)
+	for _, m := range []*RackModule{&moduleEffects, &moduleWobbulator} {
+		for d := range m.Controls {
+			if d.ID != EffectsSourceID && !e.Set(d.ID, 1) {
+				t.Errorf("%s sets nothing of the bay's", d.ID)
+			}
 		}
 	}
 	if e.Sound.Voicing.Shapes() != true || e.Sound.Room == (keysynth.Room{}) {

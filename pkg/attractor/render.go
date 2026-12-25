@@ -631,8 +631,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 
 	// Refresh audio features (no-op unless audio-reactive is on); Phase 2
 	// mappings read these to modulate the attractors.
-	wandering.frame()
-	voiceCurveDraw()
+	for _, frame := range moduleFrames {
+		frame()
+	}
 	af.updateAudioFeatures()
 	effects.wobbulatorFollow()
 	counter.tick() // frequency-counter gate (no-op unless the module is on)

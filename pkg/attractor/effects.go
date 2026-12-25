@@ -1,8 +1,6 @@
 package attractor
 
 import (
-	"slices"
-
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
@@ -22,24 +20,18 @@ const (
 	EffectsAll    = "all" // what the speakers play, and the rack's signal
 )
 
-// EffectsSources are they, in order.
+// EffectsSources are they, in order, as moduleEffects prints them.
 var EffectsSources = []string{EffectsAll, EffectsRadio, EffectsKeys, EffectsDrums, EffectsMatrix, EffectsLooper, EffectsScene}
-
-// EffectsSourceLabels are what SOURCE's knob has printed at each.
-var EffectsSourceLabels = map[string]string{EffectsAll: "all", EffectsRadio: "rdio", EffectsKeys: "keys", EffectsDrums: "drum",
-	EffectsMatrix: "mtrx", EffectsLooper: "loop", EffectsScene: "scne"}
 
 // The bay's controls.
 const (
 	EffectsSourceID  = "fx-src"
 	EffectsWetID     = "fx-wet"
 	EffectsBypassID  = "fx-byp"
+	EffectsRoomID    = "fx-vsiz"
 	WobbulatorSwitch = "fvf-fx"
 	WobbulatorRoute  = "fvf-rout"
 )
-
-// EffectsKnobs are the knobs of the effects but the wobbulator's.
-var EffectsKnobs = []string{EffectsWetID, "fx-driv", "fx-fold", "fx-vowl", "fx-mout", "fx-echo", "fx-etim", "fx-efbk", "fx-verb", "fx-vsiz"}
 
 // Effects is how the bay is set.
 type Effects struct {
@@ -80,7 +72,7 @@ func (e *Effects) knob(id string) *float64 {
 		return &e.Sound.Room.Feedback
 	case "fx-verb":
 		return &e.Sound.Room.Verb
-	case "fx-vsiz":
+	case EffectsRoomID:
 		return &e.Sound.Room.Size
 	}
 	return nil
@@ -118,13 +110,7 @@ func (e *Effects) On(source string) float64 {
 }
 
 // EffectsControl reports whether id is a control of the bay.
-func EffectsControl(id string) bool {
-	switch id {
-	case EffectsSourceID, EffectsBypassID, WobbulatorSwitch, WobbulatorRoute:
-		return true
-	}
-	return slices.Contains(EffectsKnobs, id) || slices.Contains(WobbulatorKnobs, id)
-}
+func EffectsControl(id string) bool { return moduleEffects.Has(id) || moduleWobbulator.Has(id) }
 
 // EffectsSound is one sound, left and right, going through the effects.
 type EffectsSound struct {

@@ -62,12 +62,7 @@ func synthPresetSave() {
 	name := keysynth.UserPresetSaveName(field.Get("value").String(), synthControlValue("syn-preset"), saved)
 	var ids []string
 	for _, c := range synthCells() {
-		switch c := c.(type) {
-		case synthKnob:
-			ids = append(ids, c.id)
-		case synthSelect:
-			ids = append(ids, c.id)
-		}
+		ids = append(ids, c.ID)
 	}
 	ids = append(ids, OutlineFrozenID)
 	lsSet(keysynth.UserPresetsKey, saved.Put(name, keysynth.UserPresetState(ids, synthControlValue)).Encode())
@@ -96,21 +91,20 @@ func synthPresetRecall(name string) {
 	vals := keysynth.UserPresetValues(p.State)
 	outlineFrozenSet(vals[OutlineFrozenID])
 	for _, c := range synthCells() {
-		switch c := c.(type) {
-		case synthKnob:
-			v := c.def
-			if f, err := strconv.ParseFloat(vals[c.id], 64); err == nil {
-				v = f
+		if c.IsSelect {
+			if v, ok := vals[c.ID]; ok {
+				setSelect(c.ID, v)
+			} else if keysynth.UserPresetHolds(c.ID) {
+				setSelect(c.ID, c.SelectDef)
 			}
-			if keysynth.UserPresetHolds(c.id) {
-				setParamSlider(c.id, v)
-			}
-		case synthSelect:
-			if v, ok := vals[c.id]; ok {
-				setSelect(c.id, v)
-			} else if keysynth.UserPresetHolds(c.id) {
-				setSelect(c.id, c.def)
-			}
+			continue
+		}
+		v := c.Def
+		if f, err := strconv.ParseFloat(vals[c.ID], 64); err == nil {
+			v = f
+		}
+		if keysynth.UserPresetHolds(c.ID) {
+			setParamSlider(c.ID, v)
 		}
 	}
 }

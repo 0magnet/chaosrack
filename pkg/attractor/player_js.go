@@ -332,92 +332,79 @@ func (p *midiPlayer) loadFile(f js.Value) {
 	}()
 }
 
-// buildModule puts the Player module in parent before before: PLAY and
-// LOOP, the tempo scale, where
-// the song is, STOP and LOAD.
-func (p *midiPlayer) buildModule(parent, before js.Value) {
-	mod, row := newCellModule("mp-module", "Player", doc("player"))
-	parent.Call("insertBefore", mod, before) // in the page first: the cells are found by id
-
-	sw := dom.Doc.Call("createElement", "span")
-	sw.Set("className", "pcell axcol vmcell gen-cell")
-	for _, s := range [][3]string{{"mp-play", "Play", doc("mp-play")}, {"mp-loop", "Loop", doc("mp-loop")}} {
-		l := dom.Doc.Call("createElement", "label")
-		l.Set("className", "grp")
-		l.Get("style").Set("cursor", "pointer")
-		l.Set("title", s[2])
-		in := dom.Doc.Call("createElement", "input")
-		in.Set("type", "checkbox")
-		in.Set("className", "sw")
-		in.Set("id", s[0])
-		l.Call("appendChild", in)
-		l.Call("appendChild", dom.Doc.Call("createTextNode", " "+s[1]))
-		sw.Call("appendChild", l)
-	}
-	row.Call("appendChild", sw)
-
-	drumKnobCellApply(row, synthKnob{id: "mp-rate", label: "rate", min: 25, max: 400, step: 1, def: 100, key: "pr", help: doc("mp-rate")},
-		func(v float64) {
+// page is what the module's controls do.
+func (p *midiPlayer) page() modulePage {
+	return modulePage{
+		turned: map[string]func(float64){modulePlayer.Cells[0].ID: func(v float64) {
 			if p.song != nil && sharedAudioCtx.Truthy() {
 				p.song.ScaleSet(v/100, sharedAudioCtx.Get("currentTime").Float())
 			} else if p.song != nil {
 				p.song.ScaleSet(v/100, 0)
 			}
-		})
+		}},
+		switched: map[string]func(bool){modulePlayer.Switches[0].ID: func(on bool) {
+			if p.song != nil {
+				p.song.LoopSet(on)
+			}
+		}},
+		face: p.face,
+	}
+}
 
-	cell := dom.Doc.Call("createElement", "span")
-	cell.Set("className", "pcell axcol vmcell gen-cell")
-	bay := dom.Doc.Call("createElement", "span")
-	bay.Set("className", "grp vmbay")
-	lbl := dom.Doc.Call("createElement", "span")
-	lbl.Set("className", "ledlbl")
+// face is the module: PLAY and LOOP, RATE, and a cell with the position, STOP
+// and LOAD.
+func (p *midiPlayer) face(page modulePage, m *RackModule, mod js.Value) {
+	row := moduleAppend(mod, "row vmrow")
+	sw := moduleEl("span", "pcell axcol vmcell gen-cell", "")
+	row.Call("appendChild", sw)
+	for _, s := range append([]ModuleSwitch{{ID: "mp-play", Label: "Play"}}, m.Switches...) {
+		l := moduleSwitchLabel(s)
+		l.Get("style").Set("cursor", "pointer")
+		sw.Call("appendChild", l)
+	}
+	page.cells(row, m.Cells)
+
+	cell := moduleEl("span", "pcell axcol vmcell gen-cell", "")
+	bay := moduleEl("span", "grp vmbay", "")
+	lbl := moduleEl("span", "ledlbl", "")
 	lbl.Set("textContent", "pos")
 	bay.Call("appendChild", lbl)
-	p.pos = dom.Doc.Call("createElement", "span")
-	p.pos.Set("className", "led")
+	p.pos = moduleEl("span", "led", doc("mp-pos-led"))
 	p.pos.Set("id", "mp-pos-led")
 	p.pos.Call("setAttribute", "data-meter", "")
-	p.pos.Set("title", doc("mp-pos-led"))
 	p.pos.Set("textContent", notesched.Clock(0))
 	bay.Call("appendChild", p.pos)
 	cell.Call("appendChild", bay)
-	picker := dom.Doc.Call("createElement", "input")
-	picker.Set("type", "file")
-	picker.Set("accept", ".mid,.midi,.smf,audio/midi")
-	picker.Get("style").Set("display", "none")
-	picker.Set("id", "mp-file")
-	cell.Call("appendChild", picker)
-	for _, b := range [][3]string{{"mp-stop", "Stop", doc("mp-stop")}, {"mp-load", "Load", doc("mp-load")}} {
-		g := dom.Doc.Call("createElement", "span")
-		g.Set("className", "grp btn-row demo-btn")
-		btn := dom.Doc.Call("createElement", "button")
-		btn.Set("className", "pushbtn")
-		btn.Set("id", b[0])
-		btn.Set("title", b[2])
+	p.picker = dom.Doc.Call("createElement", "input")
+	p.picker.Set("type", "file")
+	p.picker.Set("accept", ".mid,.midi,.smf,audio/midi")
+	p.picker.Get("style").Set("display", "none")
+	p.picker.Set("id", "mp-file")
+	cell.Call("appendChild", p.picker)
+	for _, b := range []struct {
+		id, label string
+		press     func()
+	}{{"mp-stop", "Stop", p.halt}, {"mp-load", "Load", func() { p.picker.Call("click") }}} {
+		btn := moduleEl("button", "pushbtn", doc(b.id))
+		btn.Set("id", b.id)
 		btn.Call("setAttribute", "data-press", "")
-		g.Call("appendChild", btn)
-		bl := dom.Doc.Call("createElement", "span")
-		bl.Set("className", "btn-lbl")
-		bl.Set("textContent", b[1])
-		g.Call("appendChild", bl)
+		dom.On(btn, "click", func(js.Value, []js.Value) any {
+			b.press()
+			return nil
+		})
+		g := modulePressLabel(btn, b.label)
+		g.Get("classList").Call("add", "demo-btn")
 		cell.Call("appendChild", g)
 	}
 	row.Call("appendChild", cell)
 
-	dom.On(picker, "change", func(js.Value, []js.Value) any {
-		if fs := picker.Get("files"); fs.Truthy() && fs.Get("length").Int() > 0 {
+	dom.On(p.picker, "change", func(js.Value, []js.Value) any {
+		if fs := p.picker.Get("files"); fs.Truthy() && fs.Get("length").Int() > 0 {
 			p.loadFile(fs.Index(0))
 		}
-		picker.Set("value", "")
+		p.picker.Set("value", "")
 		return nil
 	})
-	p.picker = picker
-	p.boot()
-}
-
-// wire wires the Player's switches and buttons, once its module is in the
-// page.
-func (p *midiPlayer) wire() {
 	wireSwitch("mp-play", func(on bool) {
 		if on {
 			p.start()
@@ -427,19 +414,10 @@ func (p *midiPlayer) wire() {
 			p.song.Pause(sharedAudioCtx.Get("currentTime").Float())
 		}
 	})
-	wireSwitch("mp-loop", func(on bool) {
-		if p.song != nil {
-			p.song.LoopSet(on)
-		}
-	})
-	dom.On(dom.Doc.Call("getElementById", "mp-stop"), "click", func(js.Value, []js.Value) any {
-		p.halt()
-		return nil
-	})
-	dom.On(dom.Doc.Call("getElementById", "mp-load"), "click", func(js.Value, []js.Value) any {
-		p.picker.Call("click")
-		return nil
-	})
+	for _, s := range m.Switches {
+		wireSwitch(s.ID, page.switched[s.ID])
+	}
+	p.boot()
 }
 
 // boot takes MIDI files dropped on the page, and gives window.rackmidi:

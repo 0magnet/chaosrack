@@ -39,9 +39,9 @@ const (
 	RateKnobLeast   = -99
 	RateKnobMost    = 105
 	RateKnobDefault = -28
-	// RateDigits is the digits before the point on its readout, which moves
-	// its point for the slow ones.
-	RateDigits = 4
+	// RateShownMost is the most its readout has room for. It moves its point for
+	// the slow ones.
+	RateShownMost = 1000
 )
 
 // RateOfKnob is the turns a second RATE at v is.

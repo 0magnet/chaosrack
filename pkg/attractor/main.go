@@ -655,17 +655,17 @@ func resetAll() {
 	// runs this function first, so listing the Presets module here would make
 	// every recall close the drawer the recall was made from — unless the
 	// preset happened to have been saved with it open.
-	swDefaults := []struct {
+	type switchDefault struct {
 		id  string
 		def bool
-	}{
+	}
+	swDefaults := []switchDefault{
 		{"spect-fill", false},
 		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
-		{"jam-sw", false}, {EffectsBypassID, false}, {WobbulatorSwitch, false},
+		{"jam-sw", false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
 		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 		{"persist-model", false}, {"persist-sweep", false},
-		{"loop-mute1", false}, {"loop-mute2", false}, {"loop-mute3", false}, {"loop-mute4", false}, {"wander-frz", false}, {"syn-fdsw", false},
 		// Through their change, as a press would: their P-unit buttons light
 		// from it (POINTS +, TRAIL +, MAP I).
 		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
@@ -682,6 +682,11 @@ func resetAll() {
 		// for. Without this it was the one piece of screen furniture the button
 		// could not remove.
 		{"rec-region-sw", false},
+	}
+	for _, s := range moduleSwitches() {
+		if !s.Kept {
+			swDefaults = append(swDefaults, switchDefault{s.ID, false})
+		}
 	}
 	for _, s := range swDefaults {
 		if sw := dom.Doc.Call("getElementById", s.id); sw.Truthy() && sw.Get("checked").Bool() != s.def {
@@ -1304,7 +1309,7 @@ func wirePanelSwitches() {
 	keys.wireKeysModule()
 	tm.wireTonematrixModule()
 	rhy.wireRhythmModule()
-	drums.wireDrumsModule() // the Player and the Drums, after the Matrix
+	buildInstruments() // the Player to the Voice, after the Matrix
 	wirePresetModule()
 	buildDemoModules()
 

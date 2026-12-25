@@ -214,67 +214,44 @@ func (d *drumKit) light(note int, lead, dur float64) {
 // retune is a knob turned: every hit is rendered again when next struck.
 func (d *drumKit) retune() { clear(d.bufs) }
 
-// drumKnobs are the bay's knobs: the level, then each group's TUNE and DEC.
-func drumKnobs() []synthKnob {
-	out := []synthKnob{{id: drumkit.LevelID, label: "lvl", min: 0, max: 100, step: 1, def: 80, key: "dl", help: doc(drumkit.LevelID)}}
-	for g := range drumkit.GroupCount {
-		n := drumkit.GroupNames[g]
-		out = append(out,
-			synthKnob{id: drumkit.TuneID(g), label: n, min: drumkit.TuneMin, max: drumkit.TuneMax, step: drumkit.TuneStep, def: 0,
-				key: "dt" + n[:1], help: doc("drm-tune")},
-			synthKnob{id: drumkit.DecayID(g), label: n[:1] + "dec", min: drumkit.DecMin, max: drumkit.DecMax, step: drumkit.DecStep, def: 1,
-				key: "dd" + n[:1], help: doc("drm-dec")})
-	}
-	return append(out, synthKnob{id: drumkit.FlowID, label: "flow", min: 0, max: flowdrum.RateMax, step: 10, def: 0, key: "df", help: doc(drumkit.FlowID)})
-}
-
-// drumKnobCell is one of the bay's knobs.
-func drumKnobCell(row js.Value, k synthKnob) {
-	if k.id == drumkit.FlowID {
-		drumKnobCellApply(row, k, func(v float64) { drums.flow.Rate = v })
-		return
-	}
-	f := drums.p.Field(k.id)
-	if k.id == drumkit.LevelID {
-		drumKnobCellApply(row, k, func(v float64) {
-			*f = v / 100
-			if drums.master.Truthy() {
-				gainSet(drums.master, drums.p.Level*drumkit.Headroom)
+// page is what the bay's knobs do.
+func (d *drumKit) page() modulePage {
+	p := modulePage{face: d.face, turned: map[string]func(float64){
+		drumkit.LevelID: func(v float64) {
+			d.p.Level = v / 100
+			if d.master.Truthy() {
+				gainSet(d.master, d.p.Level*drumkit.Headroom)
 			}
-		})
-		return
+		},
+		drumkit.FlowID: func(v float64) { d.flow.Rate = v },
+	}}
+	for g := range drumkit.GroupCount {
+		p.turned[drumkit.TuneID(g)] = func(v float64) { d.p.Tune[g] = v; d.retune() }
+		p.turned[drumkit.DecayID(g)] = func(v float64) { d.p.Decay[g] = v; d.retune() }
 	}
-	drumKnobCellApply(row, k, func(v float64) {
-		*f = v
-		drums.retune()
-	})
+	return p
 }
 
-// drumKnobCellApply is a knob's cell in row: readout, knob, reset, and
-// apply run as it turns.
-func drumKnobCellApply(row js.Value, k synthKnob, apply func(float64)) {
-	cell, top, stack := synthCell(row, k.id, k.label, k.help)
-	led := dom.Doc.Call("createElement", "input")
-	led.Set("type", "number")
-	led.Set("className", "numin")
-	led.Set("id", k.id+"-led")
-	led.Set("title", k.help)
-	top.Call("appendChild", led)
-	sl := dom.Doc.Call("createElement", "input")
-	sl.Set("type", "range")
-	sl.Set("id", k.id)
-	for _, a := range [][2]any{{"min", k.min}, {"max", k.max}, {"step", k.step}, {"value", k.def}} {
-		sl.Call("setAttribute", a[0], a[1])
-	}
-	sl.Set("title", k.help)
-	sl.Get("style").Set("display", "none")
-	cell.Call("insertBefore", sl, top.Get("nextSibling"))
-	stack.Call("appendChild", makeKnob(sl, led, true, false, true))
-	adoptDescControl(ControlDesc{
-		ID: k.id, Label: k.label, Min: k.min, Max: k.max, Step: k.step, Def: k.def, Signed: k.min < 0,
-		PermaKey: k.key, LEDID: k.id + "-led", ResetID: "rst-" + k.id,
-		Apply: apply,
-	})
+// face is the module: its knobs, and the pads beside them. It listens to the
+// keypad.
+func (d *drumKit) face(p modulePage, m *RackModule, mod js.Value) {
+	columns := moduleColumns(mod)
+	p.cells(moduleAppend(columns, "vmrow"), m.Cells)
+	pads := moduleEl("div", "drm-pads", doc("drm-pads"))
+	pads.Set("id", "drm-pads")
+	pads.Call("setAttribute", "data-no-drag", "")
+	// The rest of the row beside the knob columns and the Player's one.
+	pads.Get("style").Set("width", rowRestWidth((len(m.Cells)+2)/3+1))
+	columns.Call("appendChild", pads)
+	d.buildDrumPads(pads)
+
+	keyCapture(func(e js.Value) {
+		if n, ok := keypadHit(e); ok {
+			e.Call("preventDefault")
+			e.Call("stopPropagation") // nor the panel's, in the instrument's terminal
+			d.hit(n, drumkit.KeypadVelocity)
+		}
+	}, func(js.Value) {})
 }
 
 // buildDrumPads puts the pads in host: four rows of six, each printed with
@@ -338,59 +315,6 @@ func keypadHit(e js.Value) (int, bool) {
 		return 0, false
 	}
 	return drumkit.KeypadNote(e.Get("code").String())
-}
-
-// wireDrumsModule builds the Player and the Drums after the Matrix, and
-// listens to the keypad. Called once from Run, before the link is applied.
-func (d *drumKit) wireDrumsModule() {
-	tmMod := dom.Doc.Call("getElementById", "tm-module")
-	if !tmMod.Truthy() {
-		return
-	}
-	parent, after := tmMod.Get("parentNode"), tmMod.Get("nextSibling")
-	player.buildModule(parent, after)
-
-	mod := dom.Doc.Call("createElement", "div")
-	mod.Set("className", "sect gen-osc keys-sect")
-	mod.Set("id", "drums-module")
-	hdr := dom.Doc.Call("createElement", "div")
-	hdr.Set("className", "sect-hdr")
-	hdr.Set("textContent", "Drums")
-	hdr.Set("title", doc("drums"))
-	mod.Call("appendChild", hdr)
-	parent.Call("insertBefore", mod, after) // in the page first: the cells are found by id
-	flex := dom.Doc.Call("createElement", "div")
-	flex.Set("className", "row keysflex")
-	mod.Call("appendChild", flex)
-	cells := dom.Doc.Call("createElement", "div")
-	cells.Set("className", "vmrow")
-	flex.Call("appendChild", cells)
-	knobs := drumKnobs()
-	for _, k := range knobs {
-		drumKnobCell(cells, k)
-	}
-	pads := dom.Doc.Call("createElement", "div")
-	pads.Set("className", "drm-pads")
-	pads.Set("id", "drm-pads")
-	pads.Call("setAttribute", "data-no-drag", "")
-	pads.Set("title", doc("drm-pads"))
-	// The rest of the row beside the knob columns and the Player's one.
-	pads.Get("style").Set("width", rowRestWidth((len(knobs)+2)/3+1))
-	flex.Call("appendChild", pads)
-	d.buildDrumPads(pads)
-	player.wire()
-	loops.buildModule(parent, after)
-	wandering.buildModule(parent, after)
-	buildVoiceModule(parent, after)
-	effects.buildModules(parent, after)
-
-	keyCapture(func(e js.Value) {
-		if n, ok := keypadHit(e); ok {
-			e.Call("preventDefault")
-			e.Call("stopPropagation") // nor the panel's, in the instrument's terminal
-			d.hit(n, drumkit.KeypadVelocity)
-		}
-	}, func(js.Value) {})
 }
 
 // keypadCode reports whether e is a key of the numeric keypad, which plays

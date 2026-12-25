@@ -94,6 +94,39 @@ type ControlDesc struct {
 	LEDMax      float64
 	LEDStep     float64 // display step driving LED decimals (0 ⇒ Step)
 	LEDFloat    bool    // LED keeps its width and moves its point for small values (led.Floating)
+
+	// Inner is a second control on the same shaft, inside this one, which the
+	// reset of this one resets too.
+	Inner *ControlDesc
+	// Options are a selector's positions. OptionShown is that the one it is on is
+	// written on a display rather than the positions printed round it.
+	Options     []ControlOption
+	OptionShown bool
+	// Doc is its entry in the manual where that is not its ID's, and DocWords the
+	// names and values of what the entry leaves to say.
+	Doc      string
+	DocWords []string
+}
+
+// ControlOption is a selector's position: its value, and what is printed for it.
+// Doc is its entry in the manual where that is not its control's, =Value.
+type ControlOption struct {
+	Value, Text string
+	Doc         string
+	DocWords    []string
+}
+
+// controlOptions are the positions values, printed as texts, or as they are when
+// it is nil.
+func controlOptions(values, texts []string) []ControlOption {
+	if texts == nil {
+		texts = values
+	}
+	out := make([]ControlOption, len(values))
+	for i, v := range values {
+		out[i] = ControlOption{Value: v, Text: texts[i]}
+	}
+	return out
 }
 
 // ── The surface, enumerable ──────────────────────────────────────────────

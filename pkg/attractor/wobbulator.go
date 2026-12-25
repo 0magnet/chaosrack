@@ -59,9 +59,6 @@ func WobbulatorParams() (out []ModelParam) {
 	return out
 }
 
-// WobbulatorKnobs are the wobbulator's knobs and selectors, by the page's ids.
-var WobbulatorKnobs = []string{"fvf-gain", "fvf-offset", "fvf-fmin", "fvf-fmax", "fvf-duty", "fvf-mix", "fvf-glide", "fvf-wave", "fvf-mod"}
-
 // knob is what knob id sets, or nil.
 func (w *Wobbulator) knob(id string) *float32 {
 	switch id {

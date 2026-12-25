@@ -10,9 +10,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/shader"
-	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
 // linkDocumentJS is a document of the elements added to it, which hold a
@@ -111,7 +109,7 @@ func TestALinkCarriesASavedPresetsName(t *testing.T) {
 // the Looper's, Wander's, the Voice module's and the Effects bay's are built
 // with their modules.
 func linkBuiltInGo(id string) bool {
-	return id == "mp-loop" || id == wander.ControlFreeze || id == keysynth.FeedSwitch || EffectsControl(id) || strings.HasPrefix(id, "loop-mute")
+	return slices.ContainsFunc(moduleSwitches(), func(s ModuleSwitch) bool { return s.ID == id })
 }
 
 // linkMarkupControls are the controls permaCtls names, as the panel's markup

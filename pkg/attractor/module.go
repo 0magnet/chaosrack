@@ -1,13 +1,21 @@
 package attractor
 
-import "strings"
+import (
+	"slices"
+	"strings"
+	"sync"
+)
 
-// RackModule describes one module of the rack: which bay it stands in, and where
-// there. The packer, the audio rack and every drawing of the rack read it.
+// RackModule describes one module of the rack: where it stands and, for a module
+// the page builds from here (moduleface_js.go), what is on it. The page, the
+// native rack, links, Reset All, the packer and the module pages read it, so a
+// module is described here and nowhere else. AGENTS.md has the steps for adding
+// one. What its controls do is the page's (modulePages) and pkg/rackhost's.
 type RackModule struct {
 	// Title is its header. In lower case it is the key the rack names it by.
 	Title   string
 	Section string // the bay it belongs in
+	Page    string // the page of docs/modules it is on (pkg/uitool)
 	// Leads is that it starts a bay, however much room the one before has.
 	Leads bool
 	// Dragged is that the modules of its bay with it stand as they were last
@@ -20,76 +28,147 @@ type RackModule struct {
 	// InAudioRack is that the audio rack keeps it.
 	InAudioRack bool
 
-	// Screen is the id of the picture on it, if any.
-	Screen string
+	// ID is its element's id, and Doc its entry in the manual. A module without
+	// an ID is in the panel's markup (panelhtml_js.go) or is built by code of
+	// its own.
+	ID, Doc string
+	// Cells are its knobs and selectors, three to a column.
+	Cells []ControlDesc
+	// Screen is a picture between its cells, over its Switches and Presses.
+	Screen ModuleScreen
+	// Switches start off. Presses are buttons that work as they go down.
+	Switches []ModuleSwitch
+	Presses  []ModulePress
 }
+
+// ModuleScreen is a module's screen, none without an ID.
+type ModuleScreen struct {
+	ID    string
+	After int    // how many of the module's cells come before it
+	Class string // what the stylesheet sizes its column by, beside screen-body
+}
+
+// ModuleSwitch is a switch on a module.
+type ModuleSwitch struct {
+	ID, Label string
+	LinkKey   string // none for one no link carries
+	Doc       string // its entry in the manual where that is not its ID's
+	Kept      bool   // Reset All leaves it as it is
+	// Cell is its place among the cells, from 1, with one to itself, or 0 under
+	// the screen.
+	Cell int
+}
+
+// ModulePress is a button on a module.
+type ModulePress struct{ ID, Label string }
 
 // Key is what the rack names the module by.
 func (m *RackModule) Key() string { return strings.ToLower(m.Title) }
+
+// ScreenFoot is the control nearest under the module's screen, which is how a
+// native rack tells one screen of the panel's picture from another.
+func (m *RackModule) ScreenFoot() string {
+	switch {
+	case m.Screen.ID == "":
+		return ""
+	case len(m.Switches) > 0:
+		return m.Switches[0].ID
+	case len(m.Presses) > 0:
+		return m.Presses[0].ID
+	}
+	return ""
+}
+
+// Controls yields the module's knobs and selectors, the inner ones after the ones
+// they are in.
+func (m *RackModule) Controls(yield func(*ControlDesc) bool) {
+	for i := range m.Cells {
+		for d := &m.Cells[i]; d != nil; d = d.Inner {
+			if !yield(d) {
+				return
+			}
+		}
+	}
+}
+
+// control is the module's knob or selector id, or nil.
+func (m *RackModule) control(id string) *ControlDesc {
+	for d := range m.Controls {
+		if d.ID == id {
+			return d
+		}
+	}
+	return nil
+}
+
+// Has reports whether id is one of the module's knobs, selectors and switches.
+func (m *RackModule) Has(id string) bool {
+	return m.control(id) != nil || slices.ContainsFunc(m.Switches, func(s ModuleSwitch) bool { return s.ID == id })
+}
 
 // rackModules are the modules of the rack but for the models' own, bay by bay,
 // each bay's in order.
 var rackModules = []RackModule{
 	// The model's own panel. moduleSection turns secModel into the running
 	// model's row.
-	{Title: "Equation", Section: secModel, Dragged: true},
+	{Title: "Equation", Section: secModel, Page: "model", Dragged: true},
 
 	// What places the model on screen, then how it is colored, then the Console,
 	// where the model is chosen, in the slot the others leave.
-	{Title: "Monitor", Section: secDisplay, Heads: true, Screen: "view-preview", InAudioRack: true},
-	{Title: "View", Section: secDisplay, InAudioRack: true},
-	{Title: "Grid", Section: secDisplay, InAudioRack: true},
-	{Title: "Display", Section: secDisplay, InAudioRack: true},
-	{Title: "Layers · Colors", Section: secDisplay, InAudioRack: true},
-	{Title: "Console", Section: secDisplay, InAudioRack: true},
+	{Title: "Monitor", Section: secDisplay, Page: "display", Heads: true, Screen: ModuleScreen{ID: "view-preview"}, InAudioRack: true},
+	{Title: "View", Section: secDisplay, Page: "display", InAudioRack: true},
+	{Title: "Grid", Section: secDisplay, Page: "display", InAudioRack: true},
+	{Title: "Display", Section: secDisplay, Page: "display", InAudioRack: true},
+	{Title: "Layers · Colors", Section: secDisplay, Page: "display", InAudioRack: true},
+	{Title: "Console", Section: secDisplay, Page: "display", InAudioRack: true},
 
 	// The capture monitor leads its bay, as it carries a screen. Then the rack
 	// itself, and the meters, with Timing, the rack's own, last.
-	{Title: "Record", Section: secConsole, Heads: true, Screen: "rec-preview", InAudioRack: true},
-	{Title: "Style", Section: secConsole},
-	{Title: "Presets", Section: secConsole, InAudioRack: true},
-	{Title: "Counter", Section: secConsole},
-	{Title: "Distortion", Section: secConsole},
-	{Title: "Loudness", Section: secConsole, InAudioRack: true},
-	{Title: "Wow & Flutter", Section: secConsole},
-	{Title: "Features", Section: secConsole, InAudioRack: true},
-	{Title: "Timing", Section: secConsole},
+	{Title: "Record", Section: secConsole, Page: "record-and-measure", Heads: true, Screen: ModuleScreen{ID: "rec-preview"}, InAudioRack: true},
+	{Title: "Style", Section: secConsole, Page: "record-and-measure"},
+	{Title: "Presets", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
+	{Title: "Counter", Section: secConsole, Page: "record-and-measure"},
+	{Title: "Distortion", Section: secConsole, Page: "record-and-measure"},
+	{Title: "Loudness", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
+	{Title: "Wow & Flutter", Section: secConsole, Page: "record-and-measure"},
+	{Title: "Features", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
+	{Title: "Timing", Section: secConsole, Page: "record-and-measure"},
 
-	{Title: "Radio", Section: secRadio, Dragged: true, InAudioRack: true},
+	{Title: "Radio", Section: secRadio, Page: "play", Dragged: true, InAudioRack: true},
 
 	// Everything that makes a signal: each scope beside the generator it starts
 	// on, the keyboard's synthesizer, and the instruments.
-	{Title: "Scope 1", Section: secGen, Heads: true, Screen: "scope-screen"},
-	{Title: "Gen 1", Section: secGen},
-	{Title: "Scope 2", Section: secGen, Screen: "scope2-screen"},
-	{Title: "Gen 2", Section: secGen},
-	{Title: "Scope 3", Section: secGen, Screen: "scope3-screen"},
-	{Title: "Gen 3", Section: secGen},
-	{Title: "Scope 4", Section: secGen, Screen: "scope4-screen"},
-	{Title: "Gen 4", Section: secGen},
-	{Title: "Synth", Section: secGen, Leads: true},
-	{Title: "String · Stereo", Section: secGen},
-	{Title: "Wave · FM · Fan", Section: secGen},
-	{Title: "Noise", Section: secGen},
-	{Title: "Filter · Tune", Section: secGen},
-	{Title: "Amp", Section: secGen},
-	{Title: "Keys", Section: secGen, Leads: true, Dragged: true},
-	{Title: "Matrix", Section: secGen, Leads: true, Dragged: true},
-	{Title: "Player", Section: secGen, Leads: true, Dragged: true},
-	{Title: "Drums", Section: secGen, Dragged: true},
-	{Title: "Looper", Section: secGen, Leads: true, Dragged: true},
-	{Title: "Wander", Section: secGen, Leads: true, Dragged: true},
-	{Title: "Voice", Section: secGen, Dragged: true},
+	{Title: "Scope 1", Section: secGen, Page: "scopes-and-generators", Heads: true, Screen: ModuleScreen{ID: "scope-screen"}},
+	{Title: "Gen 1", Section: secGen, Page: "scopes-and-generators"},
+	{Title: "Scope 2", Section: secGen, Page: "scopes-and-generators", Screen: ModuleScreen{ID: "scope2-screen"}},
+	{Title: "Gen 2", Section: secGen, Page: "scopes-and-generators"},
+	{Title: "Scope 3", Section: secGen, Page: "scopes-and-generators", Screen: ModuleScreen{ID: "scope3-screen"}},
+	{Title: "Gen 3", Section: secGen, Page: "scopes-and-generators"},
+	{Title: "Scope 4", Section: secGen, Page: "scopes-and-generators", Screen: ModuleScreen{ID: "scope4-screen"}},
+	{Title: "Gen 4", Section: secGen, Page: "scopes-and-generators"},
+	moduleSynth,
+	moduleString,
+	moduleWave,
+	moduleNoise,
+	moduleFilter,
+	moduleAmp,
+	moduleKeys,
+	{Title: "Matrix", Section: secGen, Page: "play", Leads: true, Dragged: true},
+	modulePlayer,
+	moduleDrums,
+	moduleLooper,
+	moduleWander,
+	moduleVoice,
 
 	// The Mixer, where every sound goes, beside the Mod matrix, where the rack's
 	// signal goes to the controls.
-	{Title: "Mixer", Section: secMod},
-	{Title: "Mod", Section: secMod},
+	{Title: "Mixer", Section: secMod, Page: "mix-and-modulate"},
+	{Title: "Mod", Section: secMod, Page: "mix-and-modulate"},
 
 	// What is done to the sound on its way out, after the bays before so that they
 	// keep their numbers.
-	{Title: "Effects", Section: secEffects, Dragged: true},
-	{Title: "Wobbulator", Section: secEffects, Dragged: true},
+	moduleEffects,
+	moduleWobbulator,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.
@@ -134,4 +213,28 @@ func moduleHeads(key string) bool {
 func moduleOfModel(key string) bool {
 	m := ModuleOf(key)
 	return m != nil && m.Section == secModel
+}
+
+// RackModules are the modules of the rack but for the models' own.
+func RackModules() []RackModule { return rackModules }
+
+// ModuleControl is the knob or selector id of whichever module has it, or nil.
+func ModuleControl(id string) *ControlDesc { return moduleControls()[id] }
+
+var moduleControls = sync.OnceValue(func() map[string]*ControlDesc {
+	out := map[string]*ControlDesc{}
+	for i := range rackModules {
+		for d := range rackModules[i].Controls {
+			out[d.ID] = d
+		}
+	}
+	return out
+})
+
+// moduleSwitches are the modules' switches, in rack order.
+func moduleSwitches() (out []ModuleSwitch) {
+	for i := range rackModules {
+		out = append(out, rackModules[i].Switches...)
+	}
+	return out
 }

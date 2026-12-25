@@ -242,7 +242,7 @@ func modHearsSound() bool {
 		return true
 	}
 	for _, m := range pmod.params {
-		if m.channel != "" && m.level != 0 && !isModelModSource(m.channel) && !isCameraModSource(m.channel) && !IsWanderModSource(m.channel) {
+		if m.channel != "" && m.level != 0 && modSourceSounds(m.channel) {
 			return true
 		}
 	}
