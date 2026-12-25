@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Spectrogram](#spectrogram) · [FVF Wobbulator](#fvf-wobbulator) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Harmony Torus](#harmony-torus) · [Song Sphere](#song-sphere) · [Played String](#played-string) · [Shader](#shader)
+[Spectrogram](#spectrogram) · [Recurrence Plot](#recurrence-plot) · [RTA — Octave Bands](#rta--octave-bands) · [Transfer Function](#transfer-function) · [Waterfall — Spectral Decay](#waterfall--spectral-decay) · [Pitch Spiral](#pitch-spiral) · [Harmony Torus](#harmony-torus) · [Song Sphere](#song-sphere) · [Played String](#played-string) · [Shader](#shader)
 
 ## Spectrogram
 
@@ -20,21 +20,6 @@ It is a display inspired by Vanya Sergeev's audioprism, written in Go (github.co
 Its controls in the model bank expose the whole chain: transform size, overlap, window function, channel, magnitude scale and limits.
 
 `#spectrogram` · audio
-
-## FVF Wobbulator
-
-[![FVF Wobbulator parameters](../img/model/fvf-params.jpg)](https://chaosrack.magnetosphere.net/#fvf)
-
-| FVF Wobbulator | moving |
-| --- | --- |
-| [![FVF Wobbulator](../img/model/fvf.jpg)](https://chaosrack.magnetosphere.net/#fvf) | [![FVF Wobbulator, moving](https://chaosrack.magnetosphere.net/docs/img/model/fvf.gif)](https://chaosrack.magnetosphere.net/#fvf) |
-
-FVF — Harmonic Wobbulator.
-A software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984).
-The live audio's pitch is tracked, scaled/offset into a new carrier frequency, and ring- or AM-modulated back by the original signal — the metallic, glitchy 'very strange' timbre.
-Shown here as the processed spectrogram.
-
-`#fvf` · audio
 
 ## Recurrence Plot
 

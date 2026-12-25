@@ -2,49 +2,47 @@
 
 [← README](../README.md)
 
-The **FVF Wobbulator** mode is a software analog of the
+The **Wobbulator** in the Effects bay (bay 13) is a software analog of the
 Frequency→Voltage→Frequency converter with balanced modulator designed at
 [bunkerofdoom.com](https://bunkerofdoom.com) (hardware built 1984):
-it tracks the pitch of the incoming audio, scales/offsets it into a new
-carrier frequency, and ring- or AM-modulates that carrier back with the
-original signal — the metallic, glitchy timbre that "made guitar/voice sound
-very strange." The processed audio is shown on the spectrogram and, with the
-**🔊 Listen** switch, played back out. Knobs: gain, offset, fmin, fmax, duty,
-mix (dry↔wet), glide, plus waveform (square/pulse/sub-÷2) and modulator
-(ring/AM) selectors.
+it tracks the pitch of a sound, scales/offsets it into a new carrier
+frequency, and ring- or AM-modulates that carrier back with the original
+signal — the metallic, glitchy timbre that "made guitar/voice sound very
+strange." Knobs: gain, offset, fmin, fmax, duty, mix (dry↔wet), glide, plus
+waveform (square/pulse/sub-÷2) and modulator (ring/AM) selectors. Left and
+right go through one each.
 
-The **🎛 FX** switch is an instant A/B between the raw incoming audio (off) and
-the wobbulated signal (on), independent of the `mix` knob; `mix` itself sweeps
-dry↔wet continuously.
+**Hear it on the rack's own sound** (no setup): tune the
+[Radio](audio.md), or play the Keys, and turn **FX** on. SRC, on the Effects
+module beside it, says which sound goes through: all of it, or the radio, the
+Keys, the Drums, the Matrix, the Looper or a scene. What you hear is the
+wobbulated sound in place of the plain one, and the models draw it. BYPASS
+there is an instant A/B of all the effects, FX of this one.
 
-**Hear it with a microphone** (no setup):
-open the page in mic mode (the default when the server was started without
-`--audio`; `?audio=mic` asks for it explicitly when the server does capture),
-choose **FVF Wobbulator**, turn on **Listen**, and use **headphones** (mic-in
-and speaker-out are different devices, so there's no loop; headphones stop
-acoustic feedback).
+It was a model once, the picture being the spectrogram of what came out. The
+**Spectrogram** shows the same thing now, with FX on. Old links to `#fvf` open
+it so, with their settings.
 
-**See/hear it react to *any* app (system audio).** `--audio` captures the
-default sink's monitor by default (`--audio-source monitor`), so — exactly like
-audioprism — it picks up whatever is playing (VLC, a browser tab, anything)
-with no per-app routing:
+## Other programs' sound
+
+`--audio` captures the default sink's monitor by default
+(`--audio-source monitor`), so it picks up whatever is playing (VLC, a browser
+tab, anything) with no per-app routing:
 
 ```
 go run github.com/0magnet/chaosrack@main serve --audio
-# open http://127.0.0.1:8080/#fvf  → (with headphones) Listen
+# open http://127.0.0.1:8080/#spectrogram&fvx=1
 ```
 
-That alone is perfect for the spectrogram and for **Listen over headphones**.
-To hear the wobbulated result **out the speakers** you must break the feedback
-loop — the speaker output being captured and wobbulated again, one buffer
-later, forever. Breaking it means putting the source app and the browser's own
-output on different sinks, and there are two ways to ask for that.
+With SRC on all, the models draw that sound wobbulated. It is not played: the
+program is heard already, and playing it again out of the same speakers would
+be captured and wobbulated again, one buffer later, forever. To hear it, the
+program and the page have to be on different sinks, and there are two ways to
+ask for that.
 
-**The `route` switch**, in the FVF parameter cells beside FX and Listen, is the
-one to reach for: it installs and removes the routing while the server runs, so
-A/B-ing normal audio against wobbulated audio is a click rather than a restart.
-It appears only on a page served by a server that can actually do it — one
-started with `--audio`, on a machine with `pactl` — and only a page on that same
+**The `Rout` switch** on the Wobbulator installs and removes the routing while
+the server runs. It works only on a page served by a server that can do it, one
+started with `--audio` on a machine with `pactl`, and only a page on that same
 machine can operate it. Unlike every other switch on the panel it reflects the
 *machine's* state, not the page's, so it asks the server where it stands when
 the panel is built and moves back if a request is refused.
@@ -57,14 +55,24 @@ go run github.com/0magnet/chaosrack@main serve --audio --wobbulate
 ```
 
 Either way: a temporary null sink is inserted and made the default, so *every*
-app routes into it and can be captured, and the page's own Listen output is
-moved back to your real speakers automatically — the server watches for the
-browser's playback stream on the null sink and moves it off, so there is no
-pavucontrol step (`--wobbulate-apps` controls which app names count as "the
-browser"; the app you are wobbulating should be a *different* one, e.g. VLC).
+app routes into it and can be captured, and the page's own output is moved back
+to your real speakers automatically — the server watches for the browser's
+playback stream on the null sink and moves it off, so there is no pavucontrol
+step (`--wobbulate-apps` controls which app names count as "the browser"; the
+app you are wobbulating should be a *different* one, e.g. VLC).
 
-Flow: any app → null sink (silent) → its monitor → server → browser wobbulates
-→ real speakers (never captured, so no loop).
+Flow: any app → null sink (silent) → its monitor → server → page, through the
+effects → real speakers (never captured, so no loop).
+
+While the routing is on the page plays the capture, whatever effect is up, and
+as it came with none. It is as loud as the SOUNDS pins on the Mixer's speaker
+rows. A page on another machine, and a page with MIC on or a station playing,
+does not play it.
+
+**A microphone** is drawn through the effects like any capture, and not played:
+its own speakers would feed back into it. With **headphones** on, add
+`hear=mic` to the page's address, as in `/?audio=mic&hear=mic#spectrogram&fvx=1`,
+and it is heard.
 
 The live capture is dropped when the routing changes, on purpose: a capture
 resolves "the default sink's monitor" once, when it opens, so one that was
@@ -72,7 +80,7 @@ already running would go on recording the sink the audio no longer goes to. The
 page reconnects two seconds later against the new default, which is why the
 switch needs no reload.
 
-**Reverting** is automatic — turning `route` off, or stopping the server
+**Reverting** is automatic — turning `Rout` off, or stopping the server
 (Ctrl-C included), restores the previous default sink and removes the null
 sink — and non-destructive; it is runtime-only anyway, so a logout or reboot
 also clears it. A run that is *killed* rather than asked to stop cannot clean up
@@ -107,7 +115,7 @@ audio in ─▶ level ─▶ hard amp/limiter ─▶ F/V (9400) ─▶ gain(.01�
 
 1. **Limiter** — amplify until the input clips to a square-ish wave. Amplitude
    is thrown away and only the zero-crossing rate survives: the audio becomes a
-   bare *frequency*. `fvf_js.go` does this directly as a zero-crossing count.
+   bare *frequency*. `wobbulator.go` does this directly as a zero-crossing count.
 2. **F/V** — square wave → DC voltage proportional to frequency (pitch → CV).
 3. **Gain + offset** — scale (0.01–100×) and shift the voltage; the `gain` and
    `offset` knobs. The hardware constraint is that the voltage into the V/F must

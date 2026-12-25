@@ -16,6 +16,7 @@ it.
 | Model Out: three copies of the model (heard, the rack's, the scopes') | `pkg/attractor/sonify_js.go` |
 | the scopes' window on the bus | `pkg/attractor/rackscope_js.go` (`drawRackScopes`) |
 | the modulation matrix | `pkg/attractor/modmatrix_js.go`, `audiomod_js.go`, `modelmod.go` |
+| the Effects bay: its lanes beside the sources, its worklets, its two modules, the capture heard | `pkg/attractor/effects_js.go`, `wobbulatorcore_js.go`, `effectsmodule_js.go`, `replay_js.go` |
 
 The bus mixes the sources Go makes itself; the instruments that only exist in
 Web Audio (keys, drums, tone matrix, the models' own sounds) are summed in
@@ -27,6 +28,22 @@ The bus has three clocks. The capture and the return have a backlog, and
 whichever of them is in the mix (the capture first) decides how many samples
 a drain is; the generators and the model are made to match. A return at a
 different rate from the capture is resampled.
+
+## The Effects bay cannot feed back
+
+A source on its way to its pins passes a gain, at 1 while the bay is at rest.
+An effect up puts a lane beside it: the source taken before the gain, through
+the wobbulator, the tone and the room, and back in after it, with WET on the
+lane and what is left on the gain. Nothing a lane gives reaches what feeds it,
+whatever the knobs say.
+
+With SRC on all the lane stands between the speakers' sum and the limiter,
+beside a station's own way out. What the models read is taken before it and
+processed once in Go (`Bus.Effect`), so it is not in there twice. The MOD rows
+have the sources as SRC on one of them leaves them, and not SRC on all.
+
+A station is heard past the limiter, as it always was, but for what the effects
+make of it.
 
 ## The tap is a distribution amplifier, and it was added for the reason one is
 

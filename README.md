@@ -1,7 +1,7 @@
 # chaosrack
 
 Chaosrack draws sound and plays shapes.
-It is a rack of 38 instruments and **119 models** to look at, listen to and turn by hand, and it runs in your web browser.
+It is a rack of 40 instruments and **118 models** to look at, listen to and turn by hand, and it runs in your web browser.
 
 <p align="center">
 <a href="https://chaosrack.magnetosphere.net/"><img src="https://chaosrack.magnetosphere.net/docs/img/model/takens.gif" width="420" alt="Chords played one after another, each drawn as a moving figure by its own sound"></a>
@@ -105,7 +105,7 @@ All three come from the same Go code. The program also [draws pictures and video
 - [MIDI files and the drums](docs/midi.md), and [control over OSC](docs/osc.md).
 - <a name="recording"></a>[Recording and rendering](docs/recording.md), [live video out](docs/video-out.md) and [streaming to Twitch](docs/stream.md).
 - <a name="synesthesia-scenes"></a>[Shaders and Synesthesia scenes](docs/shaders.md), [your own scenes in Go](docs/scenes.md), and <a name="camera"></a>[the camera](docs/camera.md).
-- <a name="fvf--harmonic-wobbulator"></a>[The FVF Harmonic Wobbulator](docs/fvf.md), a machine from 1984.
+- <a name="fvf--harmonic-wobbulator"></a>[The FVF Harmonic Wobbulator](docs/fvf.md), a machine from 1984, now an effect on the rack's own sound.
 
 **Run it and change it**
 

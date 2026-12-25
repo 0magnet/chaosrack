@@ -10,12 +10,12 @@ them do nothing on some models and the panel does not say so. This is the map.
 
 | Control | What it sets | Where it does nothing |
 |---|---|---|
-| **Speed** (View) | The integration rate: sub-steps per frame at ×1 and above, a dt multiplier below it | Everything that is not integrated — the maps, all four audio-driven models (XY Scope, Takens, Stereo, Polar), Spectrogram, FVF, Recurrence, Bifurcation, Scope Clock, the polyhedra and the solids |
-| **Trail** (Colors) | The **vertex budget**: how many points a model may draw into. On an integrated model that is also a length; on an audio embedding it is a resolution (below) | Hidden on the modes that are a texture rather than a trail — Spectrogram, XY Scope, FVF, Recurrence |
+| **Speed** (View) | The integration rate: sub-steps per frame at ×1 and above, a dt multiplier below it | Everything that is not integrated — the maps, all four audio-driven models (XY Scope, Takens, Stereo, Polar), Spectrogram, Recurrence, Bifurcation, Scope Clock, the polyhedra and the solids |
+| **Trail** (Colors) | The **vertex budget**: how many points a model may draw into. On an integrated model that is also a length; on an audio embedding it is a resolution (below) | Hidden on the modes that are a texture rather than a trail — Spectrogram, XY Scope, Recurrence |
 | **Persist** (TRAIL's +, and PERSIST's M in Layers · Colors) | TRAIL's + stops the color buffer being cleared, so successive frames pile up; PERSIST's M keeps the traced lines themselves instead (below). One or the other | Forced off while a backdrop visualizer is painting, and while the Fore knob is splitting the draw across two canvases |
 | **Points** (Trace) | Draws the trail as separated points rather than a joined line | The texture-plane modes |
 | **Line** (Display) | `gl.lineWidth`, which most browsers and drivers cap at 1 — so usually nothing, anywhere | — |
-| **Phosphor** (Style) | Trace color plus per-channel afterglow; on an integrated model, also a short advancing beam instead of the whole curve | The afterglow needs a frame that is not cleared, so the audio modes (Spectrogram, FVF, Recurrence) take the color and not the glow — the XY Scope has its own **glow** knob instead. The beam is skipped on the three audio embeddings, where the budget is a resolution and shortening it would decimate the window rather than the figure |
+| **Phosphor** (Style) | Trace color plus per-channel afterglow; on an integrated model, also a short advancing beam instead of the whole curve | The afterglow needs a frame that is not cleared, so the audio modes (Spectrogram, Recurrence) take the color and not the glow — the XY Scope has its own **glow** knob instead. The beam is skipped on the three audio embeddings, where the budget is a resolution and shortening it would decimate the window rather than the figure |
 | **src** (Colors) | Which quantity the gradient follows: an axis, trail age, or the sound | `aud` needs an audio source. Where the trail is a time axis it paints the spectrum ALONG the figure; everywhere else it tints the whole figure with one feature |
 | **Zoom / X / Y** (Position) | The camera | Fixed face-on on the texture-plane modes |
 
@@ -33,7 +33,7 @@ spin another model left are not carried over. Only the choosing does this,
 so a drag, the rotation knobs or the rate knobs still turn the figure on
 purpose afterwards, and a permalink with `rot=` keeps the pose it saved
 and holds it still, unless the link also has `ar=1`. The
-texture-plane models (Spectrogram, FVF, Recurrence) have their own fixed
+texture-plane models (Spectrogram, Recurrence) have their own fixed
 face-on camera.
 
 The pose is also a set of controls for agents and scenes, though not on the
@@ -66,9 +66,9 @@ there: a louder sound is drawn larger. Only for a sound that stays outside for a
 few seconds does the view stand back, once. GAIN sizes the
 figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
 run, a figure's to its size, again when a knob of the model is turned, and
-otherwise it only makes room for one that leaves it. The Spectrogram and the
-Wobbulator, in their opening view, show the last eight seconds and every
-frequency. The Recurrence Plot alone follows the level, in its threshold, which
+otherwise it only makes room for one that leaves it. The Spectrogram, in its
+opening view, shows the last eight seconds and every frequency.
+The Recurrence Plot alone follows the level, in its threshold, which
 is a share of the sound's own swing, unless a link or a scene says a zoom or the
 threshold (pkg/attractor/soundfit.go).
 

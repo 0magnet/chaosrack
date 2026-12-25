@@ -4109,5 +4109,351 @@
         "title": "12.12.3 · SHAPE — which way the source moves the selected control.\npush: one way, the further the louder, as a route always has.\nA steady tone holds it at one place however slow it is, so to have a control follow a slow generator, use wave.\nswing: both ways around the control's setting — louder than the music has lately been one way, quieter the other — so it sits at its setting on average.\nflip: out on a beat, the other way on the next, back between them.\nwave: the signal itself, not how loud it is — the source's newest sample, either side of the setting, as an X-Y scope's beam moves;\na frame takes one sample, so a slow signal (a generator turned down to a few hertz) is traced, and a fast one lands anywhere in its swing.\nHead x, y and z are centered under every shape: the model at the middle moves nothing."
       }
     ]
+  },
+  {
+    "id": "effects",
+    "label": "Effects",
+    "title": "13.1 · Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it.\nWhat you hear is the changed sound in place of the plain one, and the models and meters draw it. As the panel opens it does nothing at all.\nThe sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB.\nThese knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.",
+    "image": "docs/img/module/effects.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "src",
+        "title": "13.1.1 · Source — which sound the effects are on. The others pass as they are. A sound still has to be on the speakers, at its pins on the Mixer, to be heard.",
+        "positions": [
+          {
+            "label": "all",
+            "title": "13.1.1 · all — everything the speakers play, and everything the rack's signal has in it: the capture and the generators are drawn changed too, though they may not be heard"
+          },
+          {
+            "label": "rdio",
+            "title": "13.1.1 · radio — the station playing, or the stream the page was opened with"
+          },
+          {
+            "label": "keys",
+            "title": "13.1.1 · keys — the Keys"
+          },
+          {
+            "label": "drum",
+            "title": "13.1.1 · drums — the Drums"
+          },
+          {
+            "label": "mtrx",
+            "title": "13.1.1 · matrix — the Matrix's own notes. What it plays on the Keys and the Drums is theirs"
+          },
+          {
+            "label": "loop",
+            "title": "13.1.1 · looper — the Looper's four layers, each by itself"
+          },
+          {
+            "label": "scne",
+            "title": "13.1.1 · scene — a playing scene's own sound"
+          }
+        ]
+      },
+      {
+        "label": "wet",
+        "title": "13.1.2 · Wet — how much of what you hear is the changed sound. At 1 it is all of it, at 0 the plain sound alone, and between them some of each.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.1.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.1.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "Bypass",
+        "title": "13.1.3 · Bypass — on, the plain sound passes and every knob stays where it is, to hear the one against the other."
+      },
+      {
+        "label": "Bypass",
+        "title": "13.1.3 · Bypass — on, the plain sound passes and every knob stays where it is, to hear the one against the other."
+      },
+      {
+        "label": "drive",
+        "title": "13.2.1 · Drive — turns the sound up until its peaks are flattened, as an amplifier does. It gets thicker and rougher. At 0 it is out of the way.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.2.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.2.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fold",
+        "title": "13.2.2 · Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. The sound gets bright and metallic. It comes after DRIVE. At 0 it is out of the way.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.2.2 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.2.2 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "vowl",
+        "title": "13.2.3 · Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says which. At 0 it is out of the way.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.2.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.2.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mouth",
+        "title": "13.3.1 · Mouth — the vowel, from one to the next as it is turned: a, e, i, o, u. Does nothing while VOWL is 0.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.3.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.3.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "time",
+        "title": "13.3.2 · Echo time — how many seconds after the sound its echo comes.",
+        "positions": [
+          {
+            "label": "0.02",
+            "title": "13.3.2 · 0.02 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1.5",
+            "title": "13.3.2 · 1.5 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fbk",
+        "title": "13.3.3 · Feedback — how much of each echo is echoed again. At 0 there is one, and near the top they go on for a long time. They always die away.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.3.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "0.95",
+            "title": "13.3.3 · 0.95 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "echo",
+        "title": "13.4.1 · Echo — how loud the echoes are beside the sound. At 0 there are none.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.4.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.4.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "size",
+        "title": "13.4.2 · Size — how many seconds the reverb rings: a small room at the bottom, a cathedral at the top. A new size is made once the knob has been still for a moment.",
+        "positions": [
+          {
+            "label": "0.3",
+            "title": "13.4.2 · 0.3 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "6",
+            "title": "13.4.2 · 6 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "verb",
+        "title": "13.4.3 · Reverb — how loud the room around the sound is. At 0 there is none.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.4.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.4.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wobbulator",
+    "label": "Wobbulator",
+    "title": "13.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two.\nIt is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each.\nThe first of the effects: SRC, WET and BYPASS beside it are its own too. To see what it does, choose the Spectrogram. While FX is on, its knobs are on the Mod matrix as well.",
+    "image": "docs/img/module/wobbulator.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "FX",
+        "title": "13.5.1 · FX — on, the sound of SRC goes through the wobbulator. Off, it does not, wherever MIX is."
+      },
+      {
+        "label": "FX",
+        "title": "13.5.1 · FX — on, the sound of SRC goes through the wobbulator. Off, it does not, wherever MIX is."
+      },
+      {
+        "label": "gain",
+        "title": "13.5.2 · gain — how far the new tune moves when yours does: 1 follows it note for note, 2 makes every step twice as large.\nThe voltage-to-frequency slope: output pitch = gain × input pitch + offset.",
+        "positions": [
+          {
+            "label": "0.01",
+            "title": "13.5.2 · 0.01 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "20",
+            "title": "13.5.2 · 20 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "offset",
+        "title": "13.5.3 · offset — moves every note of the new tune up by the same amount, in hertz.\nA transposition, and a floor.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.5.3 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4k",
+            "title": "13.5.3 · 4k — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fmin",
+        "title": "13.6.1 · lowest frequency — the new sound never goes below this, in hertz.\nIt is the carrier's floor: a V/F converter cannot reach 0 Hz.",
+        "positions": [
+          {
+            "label": "10",
+            "title": "13.6.1 · 10 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "2k",
+            "title": "13.6.1 · 2k — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "fmax",
+        "title": "13.6.2 · highest frequency — the new sound never goes above this, in hertz.\nIt is the carrier's ceiling.",
+        "positions": [
+          {
+            "label": "500",
+            "title": "13.6.2 · 500 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "12k",
+            "title": "13.6.2 · 12k — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "glide",
+        "title": "13.6.3 · glide — how smoothly the pitch follows: low jumps and glitches, high slides.\nLow is the faithful behavior.",
+        "positions": [
+          {
+            "label": "0.01",
+            "title": "13.6.3 · 0.01 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.6.3 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "wave",
+        "title": "13.7.1 · Wave — the shape of the new tone, and so how it sounds. It is the carrier's waveform.",
+        "positions": [
+          {
+            "label": "square",
+            "title": "13.7.1 · square — hollow"
+          },
+          {
+            "label": "pulse",
+            "title": "13.7.1 · pulse — a thin buzz. DUTY is how thin"
+          },
+          {
+            "label": "sub/2",
+            "title": "13.7.1 · sub/2 — a square an octave lower"
+          }
+        ]
+      },
+      {
+        "label": "duty",
+        "title": "13.7.2 · duty — how thin and bright the tone is: small is a buzz, large is fuller.\nThe width of each output pulse, as a fraction of its period.",
+        "positions": [
+          {
+            "label": "0.01",
+            "title": "13.7.2 · 0.01 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "0.5",
+            "title": "13.7.2 · 0.5 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "mod",
+        "title": "13.7.3 · Mod — how the new tone and the sound are combined. It is the modulator's topology.",
+        "positions": [
+          {
+            "label": "ring",
+            "title": "13.7.3 · ring — the two multiplied (four-quadrant). It clangs like a bell"
+          },
+          {
+            "label": "AM",
+            "title": "13.7.3 · AM — the tone turns the sound up and down (balanced), which keeps more of the original"
+          }
+        ]
+      },
+      {
+        "label": "mix",
+        "title": "13.8.1 · mix — how much of the new sound there is: 0 is the sound going in, 1 the changed one alone.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "13.8.1 · 0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "13.8.1 · 1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "Rout",
+        "title": "13.8.2 · Rout — brings the sound of every other program here, to be put through the effects and heard. The programs play to a sink nobody hears, this page plays what it captures of them, and its own sound stays on the speakers, so none of it goes round.\nWith SRC on all it goes through the effects. With none up it is heard as it was. It is as loud as the SOUNDS pins on the Mixer's two SPK rows.\nOff puts the sound back as it was, and so does stopping the server.\nIt works on a page opened on the machine whose sound it is, from chaosrack serve --audio with pactl there."
+      },
+      {
+        "label": "Rout",
+        "title": "13.8.2 · Rout — brings the sound of every other program here, to be put through the effects and heard. The programs play to a sink nobody hears, this page plays what it captures of them, and its own sound stays on the speakers, so none of it goes round.\nWith SRC on all it goes through the effects. With none up it is heard as it was. It is as loud as the SOUNDS pins on the Mixer's two SPK rows.\nOff puts the sound back as it was, and so does stopping the server.\nIt works on a page opened on the machine whose sound it is, from chaosrack serve --audio with pactl there."
+      }
+    ]
   }
 ]

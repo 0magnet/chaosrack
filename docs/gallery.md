@@ -16,9 +16,9 @@ Every model in turn, with the rainbow gradient, Persist on, rotating:
 
 ![The four scopes and four generators, each scope's inputs named under VOLTS and TIME](img/ui/generators-scopes.jpg)
 
-| FVF Wobbulator bank | XY oscilloscope |
+| FVF Wobbulator module | XY oscilloscope |
 |---|---|
-| ![The FVF Wobbulator's knobs on the model bank](img/model/fvf-params.jpg) | ![The XY scope's Lissajous trace of Gen 1 against Gen 2, a fifth apart](img/ui/xy-scope.jpg) |
+| ![The FVF Wobbulator and its knobs](img/module/wobbulator.jpg) | ![The XY scope's Lissajous trace of Gen 1 against Gen 2, a fifth apart](img/ui/xy-scope.jpg) |
 
 ## Animated tour
 

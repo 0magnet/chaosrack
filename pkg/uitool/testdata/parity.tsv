@@ -427,3 +427,26 @@ tm-clock	4.5
 tm-duck	4.5	
 tm-duckr	4.5	
 tm-duckf	4.5	
+fx-src	5.0	
+fx-wet	5.0	
+fx-driv	5.0	
+fx-fold	5.0	
+fx-vowl	5.0	
+fx-mout	5.0	
+fx-etim	5.0	
+fx-efbk	5.0	
+fx-echo	5.0	
+fx-vsiz	5.0	
+fx-verb	5.0	
+fvf-gain	5.0	
+fvf-offset	5.0	
+fvf-fmin	5.0	
+fvf-fmax	5.0	
+fvf-glide	5.0	
+fvf-wave	5.0	
+fvf-duty	5.0	
+fvf-mod	5.0	
+fvf-mix	5.0	
+mix-mb-wx	11.5	mixer pin drawn a pixel lower natively
+mix-mb-wy	11.5	mixer pin drawn a pixel lower natively
+mix-mb-wz	11.5	mixer pin drawn a pixel lower natively

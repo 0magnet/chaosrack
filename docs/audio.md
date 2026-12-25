@@ -10,7 +10,7 @@
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
 | a radio station | the Radio module, a bay of its own: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so. HLS stations are offered where the browser plays HLS itself (Chromium, Safari), not in Firefox. `chaosrack serve` relays the directory at `/radiobrowser`, waiting out its busy spells and keeping answers; a static copy of the page asks it directly. The station on air is in the link (`#…&station=<id>`), so a link opens on it |
 
-`?models=audio` makes it an audio rack: the model knobs offer only the twelve
+`?models=audio` makes it an audio rack: the model knobs offer only the eleven
 models drawn from sound (Audio, Embeddings, the Shader and the XY scope), it starts on
 the spectrogram, and only the modules they use stay: the model bank, how the
 picture is drawn, the Console, Record, Presets, Loudness and Features.
@@ -46,6 +46,24 @@ A page on another machine plays into other speakers, so there is nothing to
 leave out. On Windows and macOS everything is sent. Several tabs at one server
 each get everything but their own. A muted tab has no stream to leave out, and
 its notes are drawn all the same.
+
+## Effects on what is heard
+
+The [Effects bay](modules/effects.md) changes the sound of the page itself, with
+nothing to set up on the machine: the radio, the Keys, the Drums, the Matrix,
+the Looper, a scene, or everything at once. What is heard is changed, and the
+models draw the changed sound. With no effect up the bay does nothing.
+
+The captured sound of the machine is drawn and not played, since it is playing
+already. It is heard through the effects in two cases:
+
+- `chaosrack serve --wobbulate`, or ROUT on the Wobbulator, sends the machine's
+  sound to an output nobody hears, and the page plays it back
+  ([fvf.md](fvf.md)). Only a page on the same machine does.
+- `?hear=mic` in the address plays the microphone while it is the input. Wear
+  headphones, or the microphone hears the speakers and howls.
+
+SOUNDS in the Mixer (its speaker pins) is how loud either is.
 
 ## How late the picture is
 
