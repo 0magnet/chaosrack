@@ -122,7 +122,8 @@ func dotApart(dots []dragsPoint) dragsPoint {
 
 type dragsCheck struct {
 	pageCheck
-	tab string // the tab c is on
+	tab    string // the tab c is on
+	screen [2]int // its size, the phone's if not said
 }
 
 // touch sends the fingers down, moved, or up (none left).
@@ -194,8 +195,11 @@ func (d *dragsCheck) phone() {
 		fail("drags: a tab: %v", err)
 	}
 	d.tab, d.c.Timeout = t.ID, time.Minute
+	if d.screen == [2]int{} {
+		d.screen = [2]int{dragsW, dragsH}
+	}
 	for method, params := range map[string]map[string]any{
-		"Emulation.setDeviceMetricsOverride": {"width": dragsW, "height": dragsH, "deviceScaleFactor": dragsScale, "mobile": true},
+		"Emulation.setDeviceMetricsOverride": {"width": d.screen[0], "height": d.screen[1], "deviceScaleFactor": dragsScale, "mobile": true},
 		"Emulation.setTouchEmulationEnabled": {"enabled": true, "maxTouchPoints": 5},
 	} {
 		if _, err := d.c.Call(method, params); err != nil {

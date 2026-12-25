@@ -14,6 +14,8 @@
 //	chaosrack uitool lint   [flags]   panel faults found by measurement, named by address (see lint.go)
 //	chaosrack uitool spec   [flags]   WAV → spectrogram PNG, and PNG diff (see spec.go)
 //	chaosrack uitool parity [flags]   the page's panel against the native rack's, control by control (see parity.go)
+//	chaosrack uitool drags  [flags]   fingers on a phone's screen, on the model and its keys (see drags.go)
+//	chaosrack uitool touches [flags]  a tablet's fingers on the rack (see touches.go)
 //	chaosrack uitool panelrise [flags] a panel raised by a scene against one rebuilt at once (see panelrise.go)
 //
 // They talk to an already-open tab in a Chromium/Brave started with
@@ -39,12 +41,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "panelrise"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|panelrise>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -66,6 +68,9 @@ func runSub(sub string) {
 	case "panelrise":
 		panelRisePrepare()
 	case "drags":
+		dragsPrepare()
+	case "touches":
+		browserLook.angle = "gl-egl"
 		dragsPrepare()
 	}
 	if err := setUp(); err != nil {
@@ -111,8 +116,10 @@ func runSub(sub string) {
 		runPanelRise()
 	case "drags":
 		runDrags()
+	case "touches":
+		runTouches()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|panelrise> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise> [flags]")
 		os.Exit(2)
 	}
 	exit(0)

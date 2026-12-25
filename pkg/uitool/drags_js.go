@@ -7,6 +7,9 @@ import (
 
 func dragsPrepare() {}
 
+// runTouches needs a browser, as runDrags does.
+func runTouches() { runDrags() }
+
 // runDrags needs a browser to touch and a window to press in, which a page
 // has no way to start.
 func runDrags() {
