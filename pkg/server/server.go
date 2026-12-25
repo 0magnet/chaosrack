@@ -150,6 +150,7 @@ panel), ctl and rack reach it.`,
 				HostConfig:    hostConfigJS(c.Request),
 				AudioFeed:     pageAudioFeed(c.Request),
 				WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
+				Routed:        routedUnasked(),
 				Title:         "Go",
 				CanonicalPath: "",
 				Debug:         debugMode,
@@ -236,6 +237,7 @@ panel), ctl and rack reach it.`,
 				Debug:         debugMode,
 				AudioFeed:     pageAudioFeed(c.Request),
 				WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
+				Routed:        routedUnasked(),
 			})
 		}
 		r1.GET("/go/", goPage)
@@ -253,6 +255,7 @@ panel), ctl and rack reach it.`,
 					Debug:         debugMode,
 					AudioFeed:     pageAudioFeed(c.Request),
 					WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
+					Routed:        routedUnasked(),
 				})
 			}
 			r1.GET("/tinygo/", tinyPage)
@@ -465,6 +468,7 @@ type htmlTemplateData struct {
 	HostConfig    htmpl.JS
 	AudioFeed     string // the transport the page should prefer ("wt", "ws" or none); see audio.go
 	WobbulateCtl  bool   // the page may offer the FVF routing switch; see audio.go
+	Routed        bool   // the routing is on, and the page has no switch to learn it by
 	// Dual mode: embed BOTH runtimes, default to Go, switch via ?wasm=tinygo.
 	Dual           bool
 	GoWasmExecJs   htmpl.JS

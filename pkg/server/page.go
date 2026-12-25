@@ -72,6 +72,10 @@ type PageOptions struct {
 	// pactl the routing is made of. A static host produces false, which is right
 	// -- there is nothing there to switch.
 	WobbulateCtl bool
+
+	// Routed says the machine's sound goes to a sink nobody hears, for a page
+	// that has no routing switch to ask: it plays what it captures.
+	Routed bool
 }
 
 // RenderPage returns the finished HTML for a single-runtime page.
@@ -95,6 +99,7 @@ func RenderPage(o PageOptions) ([]byte, error) {
 		HostConfig:    o.HostConfig,
 		AudioFeed:     o.AudioFeed,
 		WobbulateCtl:  o.WobbulateCtl,
+		Routed:        o.Routed,
 	})
 }
 

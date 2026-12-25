@@ -168,6 +168,7 @@ func run(ctx context.Context) error {
 		WasmExecJs:    htmpl.JS(gowasm.WasmExec), //nolint:gosec // embedded asset
 		Title:         "Go",
 		CanonicalPath: "",
+		Routed:        wobbulate,
 	})
 	if err != nil {
 		return fmt.Errorf("rendering the page: %w", err)

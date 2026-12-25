@@ -71,7 +71,7 @@ func init() {
 	runCmd.Flags().BoolVar(&audioAll, "audio-all", false, "send a page its own sound too, late, as it comes back from the speakers. Without it --audio sends a page everything but its own sound, which the page draws by itself at once (Linux only; other systems always send all)")
 	runCmd.Flags().BoolVar(&wobbulateOn, "wobbulate", false, "start with the FVF routing on: all system audio through a temporary null sink so the wobbulated result can be heard out the speakers (restored on exit)")
 	runCmd.Flags().StringVar(&wobbulateSink, "wobbulate-sink", audioroute.DefaultSinkName, "name of the null sink --wobbulate creates")
-	runCmd.Flags().StringVar(&wobbulateApps, "wobbulate-apps", audioroute.DefaultOutApps, "app-name substrings whose playback --wobbulate moves back to the real speakers (the page's own Listen output)")
+	runCmd.Flags().StringVar(&wobbulateApps, "wobbulate-apps", audioroute.DefaultOutApps, "app-name substrings whose playback --wobbulate moves back to the real speakers (the page's own output)")
 	runCmd.Flags().BoolVar(&wobbulateCtl, "wobbulate-ctl", true, "let the page turn the FVF routing on and off (requests from this machine only)")
 	runCmd.Flags().BoolVar(&audioWT, "audio-wt", true, "also offer --audio over WebTransport (HTTP/3 over QUIC, UDP), which the page prefers and falls back from to /ws by itself")
 	runCmd.Flags().IntVar(&audioWTPort, "audio-wt-port", 0, "UDP port for --audio-wt (0 = the same number as --port; QUIC is UDP, so the numbers can be shared)")
@@ -245,6 +245,10 @@ type wobbulateStatus struct {
 	Sink      string `json:"sink"`
 	PrevSink  string `json:"prevSink,omitempty"`
 	Error     string `json:"error,omitempty"`
+
+	// Here is whether the page asking is on this machine, and so the one to
+	// play what is routed away from the speakers.
+	Here bool `json:"here,omitempty"`
 }
 
 func currentWobbulateStatus() wobbulateStatus {
@@ -266,6 +270,9 @@ func wobbulateCtlOffered() bool {
 	return audioOn && wobbulateCtl && audioroute.Available()
 }
 
+// routedUnasked reports whether the routing is on and the page cannot ask.
+func routedUnasked() bool { return !wobbulateCtlOffered() && currentWobbulateStatus().On }
+
 // mountWobbulateCtl adds the routing switch's endpoints.
 //
 // GET is readable by anything that can reach the server; it says what the
@@ -285,7 +292,9 @@ func mountWobbulateCtl(r *gin.Engine) {
 		return
 	}
 	r.GET("/audio/wobbulate", func(c *gin.Context) {
-		c.JSON(http.StatusOK, currentWobbulateStatus())
+		st := currentWobbulateStatus()
+		st.Here = pairing.Loopback(c.Request.RemoteAddr)
+		c.JSON(http.StatusOK, st)
 	})
 	r.POST("/audio/wobbulate", func(c *gin.Context) {
 		if !pairing.Loopback(c.Request.RemoteAddr) {
@@ -316,7 +325,9 @@ func mountWobbulateCtl(r *gin.Engine) {
 			c.JSON(http.StatusConflict, st)
 			return
 		}
-		c.JSON(http.StatusOK, currentWobbulateStatus())
+		st := currentWobbulateStatus()
+		st.Here = true
+		c.JSON(http.StatusOK, st)
 	})
 	log.Printf("chaosrack: the FVF routing switch is on the page (POST /audio/wobbulate, from this machine only)")
 }
