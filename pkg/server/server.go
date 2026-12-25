@@ -63,6 +63,7 @@ func init() {
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
+	runCmd.Flags().StringVar(&musicDir, "music", "", "put the songs in this folder on the Radio's FILE band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/audio.md)")
 }
 
 var runCmd = &cobra.Command{
@@ -97,6 +98,7 @@ Optional flags give the page access to this machine:
   --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm;
                several play as a playlist (--each, --crossfade, --transition)
   --shader     start the Shader model on a shader file (docs/shaders.md)
+  --music      put a folder's songs on the Radio's FILE band
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
 page by its name: localhost, 127.0.0.0/8, ::1, or one given with --host.
@@ -151,6 +153,7 @@ panel), ctl and rack reach it.`,
 				AudioFeed:     pageAudioFeed(c.Request),
 				WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
 				Routed:        routedUnasked(),
+				Music:         musicOffered(c.Request),
 				Title:         "Go",
 				CanonicalPath: "",
 				Debug:         debugMode,
@@ -238,6 +241,7 @@ panel), ctl and rack reach it.`,
 				AudioFeed:     pageAudioFeed(c.Request),
 				WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
 				Routed:        routedUnasked(),
+				Music:         musicOffered(c.Request),
 			})
 		}
 		r1.GET("/go/", goPage)
@@ -256,6 +260,7 @@ panel), ctl and rack reach it.`,
 					AudioFeed:     pageAudioFeed(c.Request),
 					WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
 					Routed:        routedUnasked(),
+					Music:         musicOffered(c.Request),
 				})
 			}
 			r1.GET("/tinygo/", tinyPage)
@@ -321,6 +326,10 @@ panel), ctl and rack reach it.`,
 		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
+		if err := mountMusic(r1); err != nil {
+			_ = ln.Close() //nolint:errcheck // not served yet
+			return err
+		}
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
 		if err := pageMCPStart(ctx, hub); err != nil {
@@ -341,6 +350,9 @@ panel), ctl and rack reach it.`,
 		fmt.Printf("  Canvas only: http://%s%s\n", at, canvasURL)
 		if streamSource != "" {
 			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
+		}
+		if musicDir != "" {
+			fmt.Printf("  Music:       on the Radio's FILE band, from %s\n", musicDir)
 		}
 		if shaderFile != "" {
 			fmt.Printf("  Shader:      http://%s%s\n", at, shaderURL())
@@ -469,6 +481,7 @@ type htmlTemplateData struct {
 	AudioFeed     string // the transport the page should prefer ("wt", "ws" or none); see audio.go
 	WobbulateCtl  bool   // the page may offer the FVF routing switch; see audio.go
 	Routed        bool   // the routing is on, and the page has no switch to learn it by
+	Music         bool   // --music is on, and the page may read it; see music.go
 	// Dual mode: embed BOTH runtimes, default to Go, switch via ?wasm=tinygo.
 	Dual           bool
 	GoWasmExecJs   htmpl.JS
