@@ -39,12 +39,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "firstminute", "drags", "panelrise"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "panelrise"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags|panelrise>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|panelrise>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -63,8 +63,6 @@ func runSub(sub string) {
 		picturesPrepare()
 	case "parity":
 		parityPrepare()
-	case "firstminute":
-		firstMinutePrepare()
 	case "panelrise":
 		panelRisePrepare()
 	case "drags":
@@ -109,14 +107,12 @@ func runSub(sub string) {
 		runCatalog()
 	case "parity":
 		runParity()
-	case "firstminute":
-		runFirstMinute()
 	case "panelrise":
 		runPanelRise()
 	case "drags":
 		runDrags()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|firstminute|drags|panelrise> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|panelrise> [flags]")
 		os.Exit(2)
 	}
 	exit(0)

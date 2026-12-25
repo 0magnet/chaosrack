@@ -11,6 +11,5 @@ import (
 
 func main() {
 	attractor.Command = commands.Shell
-	attractor.FirstMinute = true
 	attractor.Run()
 }

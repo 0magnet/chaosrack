@@ -152,7 +152,7 @@ func quantizeModuleWidths() {
 		owed.quantize = true
 		return
 	}
-	if firstMinute.unseen() || ensureRack() == nil {
+	if ensureRack() == nil {
 		return
 	}
 	// What the panels must be at least as wide as, before asking how wide

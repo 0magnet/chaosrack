@@ -3,8 +3,8 @@
 package uitool
 
 // Subcommand drags: one finger on a phone's screen drags the dots of the
-// Rubber Bands and turns the figures, two fingers zoom the model or play two
-// of the first minute's keys, and the page itself neither scrolls nor zooms.
+// Rubber Bands and turns the figures, two fingers zoom the model,
+// and the page itself neither scrolls nor zooms.
 // Then the mouse drags a dot in the native rack's window.
 //
 // The touches are the browser's own (Input.dispatchTouchEvent), so its
@@ -121,7 +121,7 @@ func dotApart(dots []dragsPoint) dragsPoint {
 }
 
 type dragsCheck struct {
-	firstMinuteCheck
+	pageCheck
 	tab string // the tab c is on
 }
 
@@ -207,7 +207,7 @@ func (d *dragsCheck) phone() {
 // openFigure opens the rack on link and holds the figure still.
 func (d *dragsCheck) openFigure(link string) {
 	d.phone()
-	d.open("/?first=0#" + link)
+	d.open("/#" + link)
 	d.c.Eval(dragsWatchJS)
 	d.c.Eval(dragsLongJS)
 	time.Sleep(time.Second)
@@ -308,54 +308,6 @@ func (d *dragsCheck) figureTurned(name, link string, middle dragsPoint) {
 	d.stayed(name + ": two fingers zoom it")
 }
 
-// keysHeldJS are the first minute's keys that are down.
-const keysHeldJS = `[].map.call(document.querySelectorAll('#fm-keys .held'),function(e){return e.dataset.key}).sort().join(' ')`
-
-// keysPlayed plays two of the first minute's keys at once.
-func (d *dragsCheck) keysPlayed() {
-	d.phone()
-	d.open("/?first=1")
-	d.c.Eval(dragsWatchJS)
-	d.touch("touchStart", d.middleOf("#fm-start"))
-	d.touch("touchEnd")
-	d.expect(d.within(30*time.Second, `getComputedStyle(document.getElementById('fm-tries')).pointerEvents!=='none'&&`+firstMinuteSeenJS+`('#fm-tries')`), "keys: the suggestions come up")
-	d.touch("touchStart", d.middleOf("[data-try=keys]"))
-	d.touch("touchEnd")
-	d.expect(d.within(20*time.Second, firstMinuteSeenJS+`('#fm-keys')`), "keys: there are keys")
-	time.Sleep(time.Second)
-	d.c.Eval(`window.__taken=0;window.__fingers=[]`)
-	low, high, next := d.lowOf("60"), d.lowOf("64"), d.lowOf("67")
-	d.touch("touchStart", low)
-	d.touch("touchStart", low, high)
-	d.expect(d.within(3*time.Second, keysHeldJS+`==='60 64'`), "keys: two fingers hold two keys")
-	d.expect(d.within(5*time.Second, `__loud()>0.005`), "keys: and they sound")
-	d.slide([]dragsPoint{low, high}, []dragsPoint{low, next})
-	d.picture("keys-held")
-	d.expect(d.yes(keysHeldJS+`==='60 67'`), "keys: a finger that slides takes its note along and leaves the other")
-	// DevTools lifts all its fingers or none, so this one's own event is sent.
-	d.c.Eval(`document.dispatchEvent(new PointerEvent('pointerup',{pointerId:__fingers[1],bubbles:true}))`)
-	d.expect(d.within(3*time.Second, keysHeldJS+`==='60'`), "keys: one lifted leaves the other held")
-	d.touch("touchEnd")
-	d.expect(d.within(3*time.Second, keysHeldJS+`===''`), "keys: and none are held after")
-	d.stayed("keys: two fingers play")
-}
-
-// middleOf is the middle of the element sel names.
-func (d *dragsCheck) middleOf(sel string) dragsPoint {
-	p := d.c.EvalJSON(fmt.Sprintf(`(function(){var e=document.querySelector(%q);if(!e)return '{}';var r=e.getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2,b:r.bottom})})()`, sel))
-	x, okX := p["x"].(float64)
-	y, okY := p["y"].(float64)
-	d.expect(okX && okY && x > 0, sel+" is there to touch")
-	return dragsPoint{x, y}
-}
-
-// lowOf is the low end of a key, where no black one is.
-func (d *dragsCheck) lowOf(key string) dragsPoint {
-	p := d.middleOf("#fm-keys [data-key='" + key + "']")
-	p.y += 35
-	return p
-}
-
 func runDrags() {
 	c, err := dial()
 	if err != nil {
@@ -370,7 +322,6 @@ func runDrags() {
 	d.figureTurned("unitdist", "unitdist&ar=0", middle)
 	d.figureTurned("lorenz", "lorenz&ar=0", middle)
 	d.figureTurned("polyhedron", "polyhedron&ar=0", middle)
-	d.keysPlayed()
 	native := *parityNative
 	if native == "" {
 		native = *serveBin

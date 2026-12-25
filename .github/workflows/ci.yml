@@ -233,9 +233,6 @@ jobs:
       - run: '"$RUNNER_TEMP/chaosrack-gio" uitool parity --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome --parity-out parity-out'
         env:
           FONTCONFIG_FILE: ${{ github.workspace }}/pkg/uitool/testdata/parity-fonts.conf
-      # Who is shown the first minute, and that one press there makes a sound
-      # (pkg/uitool/firstminute.go): no other test opens a plain address.
-      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool firstminute --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome'
       # Fingers on a phone's screen, and the mouse in the native window
       # (pkg/uitool/drags.go).
       - run: '"$RUNNER_TEMP/chaosrack-gio" uitool drags --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome --drags-out parity-out'

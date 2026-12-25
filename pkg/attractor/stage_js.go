@@ -78,9 +78,6 @@ func panelCover() (left, top, right, bottom float64, ok bool) {
 	if panelCtx.IsUndefined() {
 		panelCtx = dom.Doc.Call("getElementsByClassName", "cp-ctx")
 	}
-	if left, top, right, bottom, ok = firstMinute.cover(); ok {
-		return left, top, right, bottom, ok
-	}
 	n := panelCtx.Length()
 	for i := -1; i < n; i++ {
 		var el js.Value

@@ -716,10 +716,8 @@ func buildParamPanelNow(mode string) {
 		rebindParamWheel()
 	}
 	quantizeModuleWidths() // param count changed → re-snap module widths
-	if !firstMinute.unseen() {
-		if !scenePanel.unseen() {
-			annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
-		}
+	if !scenePanel.unseen() {
+		annotateControlTooltips() // role-aware tooltips (labels/readouts/swatches)
 	}
 	syncSweptMarks() // a rebuilt row has lost its swept marking
 	cellsShowNow()   // and is the cell's in focus, with its marks

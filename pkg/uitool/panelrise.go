@@ -64,7 +64,7 @@ func runPanelRise() {
 		fmt.Println(err)
 		exit(1)
 	}
-	f := &firstMinuteCheck{c: c}
+	f := &pageCheck{c: c}
 	const model = `document.getElementById('mode-select').value`
 	f.c.Eval(panelRiseStateJS)
 	f.expect(f.within(60*time.Second, model+`==='clifford'`), "the scene plays")
