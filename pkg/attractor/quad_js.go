@@ -2,6 +2,8 @@
 
 package attractor
 
+import "github.com/0magnet/chaosrack/pkg/quad"
+
 // The Quad Embedding (quad.go) on the page: reading the tap, and drawing the
 // trail through the attractors' own pipeline.
 
@@ -83,7 +85,7 @@ func (q *quadMode) generate() {
 	// The figure's middle is the origin, whatever is playing.
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	nv := q.Frame(dt, sim.vertBuf[:4*min(sim.steps, len(sim.vertBuf)/4)])
-	gpu.uploadVerticesOnly(sim.vertBuf[:4*nv], gpu.drawMode, nv)
+	gpu.soundUpload(sim.vertBuf[:4*nv], quad.Size)
 	if reach := q.Reach(); reach != q.reach {
 		q.reach = reach
 		view.autoFitCamera()

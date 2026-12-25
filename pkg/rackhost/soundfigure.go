@@ -58,11 +58,20 @@ func (r *Rack) soundFigureOf(key string, v *soundFigureView, fresh func() [4][]f
 	v.fig.Hear(fresh(), sampleRate)
 
 	attractor.FigureSeenFrom(v.fig, poseOf(r.viewAngle))
-	fig := v.fig.FigureNext(float64(v.clock.frames(r.sound.now())) / 60)
+	fig := r.beamRested(v.fig, v.fig.FigureNext(float64(v.clock.frames(r.sound.now()))/60))
 	if o, ok := v.fig.(attractor.Outlined); ok {
 		fig.Outline = o.Outline()
 	}
 	return fig, axes(v.fig.Reach())
+}
+
+// beamRested is f, a frame of v: one drawn by the beam goes with its sound
+// (attractor.Figure.BeamRested).
+func (r *Rack) beamRested(v attractor.SoundFigure, f attractor.Figure) attractor.Figure {
+	if f.Kind != attractor.FigurePath {
+		return f
+	}
+	return f.BeamRested(reachOf(f.Points)/v.Reach(), r.beamRest())
 }
 
 // soundFigureCell is model key's figure as it stands, at the knobs over has
@@ -72,7 +81,7 @@ func (r *Rack) soundFigureCell(key string, over map[string]float64) attractor.Fi
 	for id, v := range over {
 		fig.Set(id, float32(v))
 	}
-	f := fig.FigureNext(0)
+	f := r.beamRested(fig, fig.FigureNext(0))
 	if f.Surface != nil {
 		// The model draws every cell on the one surface; this cell keeps its own.
 		f.Surface = f.Surface.Copy()

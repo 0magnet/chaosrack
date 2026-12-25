@@ -67,7 +67,7 @@ func TestSpreadDealsAChordAcrossTheRows(t *testing.T) {
 	}
 }
 
-// Every sound figure is drawn from a chord and at rest, with no NaN and
+// Every sound figure is drawn from a chord, and at rest unless a beam draws it, with no NaN and
 // inside its reach, or struck no more than a quarter past it.
 func TestSoundFiguresHoldTogether(t *testing.T) {
 	for _, key := range attractor.SoundFigures {
@@ -78,8 +78,9 @@ func TestSoundFiguresHoldTogether(t *testing.T) {
 			o.r.mu.Lock()
 			fig, fit := o.r.soundFigure(key)
 			o.r.mu.Unlock()
-			if len(fig.Points) == 0 || len(fit) == 0 {
-				t.Errorf("%s of %v draws nothing", key, notes)
+			blanked := notes == nil && (key == "quad" || key == "soundtube")
+			if len(fig.Points) == 0 != blanked || len(fit) == 0 {
+				t.Errorf("%s of %v draws %d points", key, notes, len(fig.Points))
 			}
 			reach := math.Abs(fit[0][0]) * 1.25
 			for _, p := range fig.Points {

@@ -724,7 +724,7 @@ Any stereo sound works too, and generators can be pinned to the rows by hand.
 XW, YW and ZW turn the figure into the fourth dimension, which no turn of the camera does, and TURN keeps it turning.
 VIEW is the perspective from there: at 0 the fourth dimension is flattened, and near its top what is close in it is drawn much larger.
 The color is where a point is in the fourth dimension, until another source is chosen.
-In silence it rests as a small ring.
+In silence nothing is drawn, as on a scope with its beam blanked, or a spot with Z on LINE.
 
 ### Song Sphere
 
@@ -1143,7 +1143,7 @@ The path is the Quad Embedding's. One signal is drawn against itself a quarter a
 One note is a ring. For chords, turn SPREAD on beside the Mixer: each note gets a row to itself and every kind of chord is a knot of its own that stands still while you hold it.
 
 The coil is what a scope shows when a small fast circle, as large as the sound is loud, is added to the slow path. It goes round 56 times in each turn of the lowest note, so it stands still when the note does.
-As a note dies away the coil grows narrow while the figure keeps its size, and in silence a small ring is left.
+As a note dies away the coil grows narrow while the figure keeps its size, and in silence it is gone.
 
 The colors of the MAP the panel is on go across the figure from one side to the other, so where turns meet they have the same color. LOOK solid draws a shaded tube in place of the coil.
 

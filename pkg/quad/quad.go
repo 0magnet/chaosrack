@@ -6,7 +6,8 @@
 // the past of those that sound, so one note is a ring, two are a knot on a
 // torus, and four are a figure of their own. Each signal is leveled, so a
 // quiet one draws as large as a loud one, and held in step with its own last
-// frame, so a held chord stands still.
+// frame, so a held chord stands still. In silence there is no figure: every point
+// is in the middle.
 package quad
 
 import (
@@ -43,10 +44,11 @@ const (
 	quietShare  = 0.03   // the same as a share of the loudest signal
 	twinAlike   = 0.985  // two signals this alike count as one
 	twinApart   = 0.96   // and count as two again below this
-	restRadius  = 0.3    // the ring drawn in silence
 	releaseTime = 0.08   // seconds the leveling takes to let go
 	mixTime     = 0.08   // seconds an axis takes to change its signal
 	lagTime     = 0.12   // seconds a lag takes to follow the pitch
+	lagHeld     = 0.005  // and as near as this to it, a held note's, it is as good as there
+	lagHeldTime = 1.0    // and takes this long, not to shake with the measuring
 
 	stepBackMax  = 0.03 // the furthest back in seconds that is looked for
 	templateSize = 160  // points of the last frame a signal is held to
@@ -241,16 +243,13 @@ func (q *Embedding) Frame(dt float64, dst []float32) int {
 	span := q.span(sr)
 	q.step(span, sr)
 	q.drawn = span / (4 * q.low)
-	// Source points: every sample, or fewer when they would not fit.
-	n := int(span) + 1
-	stride := 1.0
-	if limit := (most-1)/smooth + 1; n > limit {
-		stride = float64(n-1) / float64(max(limit-1, 1))
-		n = limit
-	}
+	// Source points: one a sample, or fewer when they would not fit, from one
+	// end of the window to the other, wherever between samples that is.
+	n := min(int(span)+1, (most-1)/smooth+1)
 	if n < 2 {
 		return 0
 	}
+	stride := span / float64(n-1)
 
 	q.route(dt)
 	q.spun = math.Mod(q.spun+q.Spin*dt, 360)
@@ -285,12 +284,18 @@ func (q *Embedding) listen(dt, sr float64) {
 	var rms [Channels]float64
 	loudest := 0.0
 	for c := range rms {
+		// Over whole turns, or a steady tone would be louder and quieter as
+		// a part of one came and went.
+		over := looks
+		if turn := 4 * q.lag[c] / step; q.sounds[c] && turn < looks {
+			over = int(math.Floor(looks/turn)*turn + 0.5)
+		}
 		sum := 0.0
-		for i := range looks {
+		for i := range over {
 			x := heard(c, i)
 			sum += x * x
 		}
-		rms[c] = math.Sqrt(sum / looks)
+		rms[c] = math.Sqrt(sum / float64(over))
 		loudest = max(loudest, rms[c])
 	}
 	release := 1 - math.Exp(-dt/releaseTime)
@@ -317,16 +322,17 @@ func (q *Embedding) listen(dt, sr float64) {
 			if !q.sounds[c] || !q.sounds[o] || q.alike[o] {
 				continue
 			}
-			sum := 0.0
+			var sum, a, b float64
 			for i := range looks {
-				sum += heard(c, i) * heard(o, i)
+				x, y := heard(c, i), heard(o, i)
+				sum, a, b = sum+x*y, a+x*x, b+y*y
 			}
-			if math.Abs(sum)/looks > bar*rms[c]*rms[o] {
+			if math.Abs(sum) > bar*math.Sqrt(a*b) {
 				q.alike[c] = true
 			}
 		}
 	}
-	follow := 1 - math.Exp(-dt/lagTime)
+	follow, settle := 1-math.Exp(-dt/lagTime), 1-math.Exp(-dt/lagHeldTime)
 	for c := range rms {
 		if !q.sounds[c] {
 			continue
@@ -335,7 +341,12 @@ func (q *Embedding) listen(dt, sr float64) {
 			if !q.started || !q.lastOK[c] {
 				q.lag[c] = quarter
 			}
-			q.lag[c] *= math.Pow(quarter/q.lag[c], follow)
+			by := quarter / q.lag[c]
+			if math.Abs(by-1) < lagHeld {
+				q.lag[c] *= math.Pow(by, settle)
+			} else {
+				q.lag[c] *= math.Pow(by, follow)
+			}
 		}
 	}
 	q.started = true
@@ -363,20 +374,21 @@ func (q *Embedding) step(span, sr float64) {
 const levelLooks = 400
 
 // nearLevel is the RMS of signal c over the window as it is drawn, and
-// ringLevel as it came in.
+// ringLevel as it came in. Both leave out what is not rounded yet, which is
+// more or less of the level as the tone is elsewhere in its turn.
 func (q *Embedding) nearLevel(c int, span float64) float64 {
-	sum := 0.0
+	sum, from := 0.0, q.fresh(c)
 	for i := range levelLooks {
-		x := q.at(c, float64(i)*span/levelLooks)
+		x := q.at(c, from+float64(i)*span/levelLooks)
 		sum += x * x
 	}
 	return math.Sqrt(sum / levelLooks)
 }
 
 func (q *Embedding) ringLevel(c int, span float64) float64 {
-	sum := 0.0
+	sum, from := 0.0, q.fresh(c)
 	for i := range levelLooks {
-		x := float64(q.ring[c][(q.made-1-int(float64(i)*span/levelLooks)+2*ringSize)%ringSize])
+		x := float64(q.ring[c][(q.made-1-int(from+float64(i)*span/levelLooks)+2*ringSize)%ringSize])
 		sum += x * x
 	}
 	return math.Sqrt(sum / levelLooks)
@@ -389,12 +401,13 @@ func (q *Embedding) quarterTurn(c int, sr float64) (float64, bool) {
 	const looks, step = 400, 5
 	longest := int(sr/80)*5 + 1
 	x := q.newest(c, looks*step+longest)
+	over := looks * step
 	like := func(lag int) float64 {
 		if lag >= longest {
 			return 0
 		}
 		sum := 0.0
-		for i, past := 0, x[lag:]; i < looks*step; i += step {
+		for i, past := 0, x[lag:]; i < over; i += step {
 			sum += x[i] * past[i]
 		}
 		return sum
@@ -429,10 +442,26 @@ func (q *Embedding) quarterTurn(c int, sr float64) (float64, bool) {
 		}
 		a, b = b, now
 	}
-	if best > 0 {
-		return period / 4, true
+	if best == 0 {
+		return zero, true
 	}
-	return zero, true
+	// Again near there, over whole turns: a part of one leans the answer
+	// to one side or the other as the tone is elsewhere in its turn.
+	if period < looks*step {
+		over = int(math.Floor(looks*step/period) * period)
+	}
+	near, to := int(period+0.5), max(int(period/16), 1)
+	a, b = like(near-to), like(near)
+	if now := like(near + to); b > a && b >= now {
+		period = float64(near) + float64(to)*0.5*(a-now)/(a-2*b+now)
+	}
+	return period / 4, true
+}
+
+// fresh is how many of signal c's newest samples have not yet their other side
+// to be rounded with, in both of the averages.
+func (q *Embedding) fresh(c int) float64 {
+	return 2 * math.Ceil(min(max(q.Round, 0), 1)*q.lag[c])
 }
 
 // keepStep finds how far back signal c is drawn from: where it rises through
@@ -455,8 +484,7 @@ func (q *Embedding) keepStep(c int, span, sr float64) {
 		}
 		return sum / math.Sqrt(a*b)
 	}
-	// The newest half turn has not yet its other side to be rounded with.
-	newest := q.Round * q.lag[c]
+	newest := q.fresh(c)
 	back := newest
 	if q.Lock {
 		mid, best := span/2, -1.0
@@ -526,7 +554,6 @@ func (q *Embedding) sample(n int, stride float64) {
 	q.points = q.points[:n]
 	type source struct{ gain, back float64 }
 	var from [Channels][Channels]([Channels]source)
-	loud := 0.0
 	for a := range from {
 		for c := range from[a] {
 			// Full size down to quietLevel or so, then shrinking to nothing.
@@ -534,11 +561,9 @@ func (q *Embedding) sample(n int, stride float64) {
 			for k := range from[a][c] {
 				m := q.mix[a][c][k]
 				from[a][c][k] = source{m * gain, q.back[c] + float64(k)*q.lag[c]*q.Lag/90}
-				loud += m * q.level[c] / (q.level[c] + quietLevel) / Channels
 			}
 		}
 	}
-	rest := restRadius * max(1-loud, 0)
 	turns := [3][2]float64{}
 	for i := range turns {
 		deg := q.Turn[i]
@@ -561,11 +586,6 @@ func (q *Embedding) sample(n int, stride float64) {
 				}
 			}
 			p[axisOf[a]] = x * half
-		}
-		if rest > 0 {
-			s, c := math.Sincos(2 * math.Pi * float64(i) / float64(n-1))
-			p[0] += rest * c
-			p[1] += rest * s
 		}
 		for t, sc := range turns {
 			p[t], p[3] = p[t]*sc[1]-p[3]*sc[0], p[t]*sc[0]+p[3]*sc[1]

@@ -23,6 +23,7 @@ const (
 	riseTau = 0.02  // seconds the thickness takes to grow
 	fallTau = 0.15  // and to shrink
 	tip     = 0.02  // of the path that each end is rounded over
+	gone    = 0.1   // of a full figure, the size under which it thins to nothing
 )
 
 // Tube is the figure and what it remembers.
@@ -156,6 +157,13 @@ func (t *Tube) ribbed(n int) []rib {
 	// how far out it is, which is the sound's strength there.
 	loud := min(max(t.Loud, 0), 1)
 	now := 1 - loud + loud*(thinned+(1-thinned)*t.loudness)
+	// It goes with its path, which in silence is all in the middle.
+	far := 0.0
+	for i := range n {
+		p := at(i)
+		far = max(far, p.dot(p))
+	}
+	now *= min(math.Sqrt(far)/(gone*quad.Size), 1)
 	along, side := vec{0, 0, 1}, vec{1, 0, 0}
 	for i := range n {
 		p := at(i)

@@ -66,6 +66,12 @@ func TestTubeHoldsTogether(t *testing.T) {
 	tube := New()
 	sound(t, "never heard", tube, tube.Next(1.0/60).Verts)
 	sound(t, "silence", tube, hear(tube, 1, 0, false))
+	v := tube.verts
+	for i := 0; i < len(v); i += 5 {
+		if r := math.Hypot(math.Hypot(float64(v[i]), float64(v[i+1])), float64(v[i+2])); r > 1e-3 {
+			t.Fatalf("in silence a point is %v out", r)
+		}
+	}
 	sound(t, "a note", tube, hear(tube, 1, 0.2, false, 60))
 	sound(t, "a chord", tube, hear(tube, 1, 0.1, false, 60, 64, 67))
 	sound(t, "a chord spread", tube, hear(tube, 1, 0.1, true, 60, 64, 67))

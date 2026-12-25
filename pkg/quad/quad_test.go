@@ -95,6 +95,28 @@ func TestAHeldChordStandsStill(t *testing.T) {
 	}
 }
 
+// A note held on is the same figure in every frame, wherever in its turn the
+// frame comes and however many samples it brings.
+func TestAHeldNoteDoesNotShake(t *testing.T) {
+	for _, hz := range []float64{65.41, 130.81, 220, 440, 880} {
+		q, from := New(), 0
+		dst := make([]float32, 4*pointsMax)
+		var was []float32
+		for f := range 180 {
+			n := []int{800, 768, 896, 640, 896}[f%5]
+			q.Push(tones(from, n, 0.2, [Channels]float64{hz, hz, hz, hz}))
+			from += n
+			now := append([]float32(nil), dst[:4*q.Frame(1.0/60, dst)]...)
+			if f > 60 {
+				if d := apart(was, now); d > 0.006 {
+					t.Fatalf("%.0f Hz moves %.4f of its size in frame %d", hz, d, f)
+				}
+			}
+			was = now
+		}
+	}
+}
+
 func TestAChordIsItsOwnFigureInEveryKeyAndAtEveryMoment(t *testing.T) {
 	c := play(t, New(), 0, 60, 0.2, chord(261.63, 0, 4, 7))
 	for _, o := range []struct {
@@ -118,8 +140,8 @@ func TestSilenceRestsAndNothingComesInRests(t *testing.T) {
 	q := New()
 	v := play(t, q, 0, 5, 0, [Channels]float64{})
 	for i := 0; i < len(v); i += 4 {
-		if r := math.Hypot(float64(v[i]), float64(v[i+1])); r < 0.1*Size || r > 0.5*Size {
-			t.Fatalf("at rest a point is %.2f out", r)
+		if r := math.Hypot(float64(v[i]), float64(v[i+1])); r > 1e-6 {
+			t.Fatalf("in silence a point is %.2g out", r)
 		}
 	}
 	// A chord whose samples stop coming goes to rest rather than freezing.
