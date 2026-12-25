@@ -275,7 +275,7 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 		h.quad = r.spectrogram(now)
 		h.fill = r.value("spect-fill") == "1"
 		if r.opening.on() && !h.fill && r.gridNow(w, w).n <= 1 {
-			h.quad = r.analyzers.spect.opened()
+			h.quad = r.analyzers.spect.opened(w)
 			h.wide = true
 		}
 	case key == "termanim" && on:
@@ -467,9 +467,9 @@ func (r *Rack) spectrogram(nowMs float64) *rasterview.Quad {
 	if over := len(x) - sp.feed.Room(); over > 0 {
 		x = x[over:] // the newest, as the page's bounded drain keeps
 	}
-	sp.feed.Add(x)
-	sp.feed.Step(sp.ctl, sampleRate, attractor.SpectroPixel(r.mapNow()))
-	sp.feed.Flush(nowMs, sampleRate, func(col []byte) {
+	sp.feed.Add(x, sampleRate)
+	sp.feed.Step(sp.ctl, attractor.SpectroPixel(r.mapNow()))
+	sp.feed.Flush(nowMs, func(col []byte) {
 		// The column's first row is 0 Hz, at the bottom.
 		for y := 0; y < rows && 4*y+3 < len(col); y++ {
 			o := sp.pic.PixOffset(sp.col, rows-1-y)

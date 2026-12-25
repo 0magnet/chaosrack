@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	"github.com/0magnet/chaosrack/pkg/resample"
 )
 
 // The native captures on Windows and macOS hand over whatever the device
@@ -155,108 +157,11 @@ func channelsMix(p []float32, in, out int) []float32 {
 	return res
 }
 
-// The resampler's windowed-sinc kernel: taps either side of the point, and
-// how many fractional positions between two input samples get a table row.
-const (
-	resampleHalfTaps = 24
-	resamplePhases   = 256
-)
-
-// resampler converts interleaved frames from one rate to another as they
-// stream in, with a Blackman-windowed sinc. The output position is kept as a
-// whole input frame plus a numerator over the output rate, so it never drifts.
-type resampler struct {
-	in, out, channels int
-	kernel            [][]float32 // [phase][tap], taps summing to one
-	pending           []float32   // input frames not yet behind the kernel
-	base              int64       // input frame index of pending[0]
-	at                int64       // input frame the next output sits at or after
-	frac              int         // the next output's offset past at, over out
-}
-
-func resamplerNew(in, out, channels int) *resampler {
-	r := &resampler{in: in, out: out, channels: channels, kernel: sincKernel(in, out)}
-	// History of silence ahead of the first frame, so the first output can be
-	// centered on it like every other.
-	r.pending = make([]float32, resampleHalfTaps*channels)
-	r.at = resampleHalfTaps
-	return r
-}
-
-// sincKernel builds the table. The cutoff sits a little under the lower of
-// the two Nyquist rates, so a downsample does not fold the top octave back.
-func sincKernel(in, out int) [][]float32 {
-	cutoff := 0.92 * math.Min(1, float64(out)/float64(in))
-	width := float64(resampleHalfTaps)
-	table := make([][]float32, resamplePhases)
-	for p := range table {
-		frac := float64(p) / resamplePhases
-		row := make([]float64, 2*resampleHalfTaps)
-		sum := 0.0
-		for j := range row {
-			x := float64(j-resampleHalfTaps+1) - frac
-			w := 0.0
-			if t := (x + width) / (2 * width); t > 0 && t < 1 {
-				w = 0.42 - 0.5*math.Cos(2*math.Pi*t) + 0.08*math.Cos(4*math.Pi*t)
-			}
-			row[j] = sinc(cutoff*x) * w
-			sum += row[j]
-		}
-		table[p] = make([]float32, len(row))
-		for j, v := range row {
-			table[p][j] = float32(v / sum)
-		}
-	}
-	return table
-}
-
-func sinc(x float64) float64 {
-	if x == 0 {
-		return 1
-	}
-	return math.Sin(math.Pi*x) / (math.Pi * x)
-}
-
-// push takes interleaved frames and returns every output frame they complete.
-func (r *resampler) push(p []float32) []float32 {
-	r.pending = append(r.pending, p...)
-	end := r.base + int64(len(r.pending)/r.channels)
-	var res []float32
-	for {
-		at, phase := r.at, (r.frac*resamplePhases+r.out/2)/r.out
-		if phase == resamplePhases {
-			at, phase = at+1, 0
-		}
-		first := at - resampleHalfTaps + 1
-		if at+resampleHalfTaps >= end {
-			break
-		}
-		taps := r.kernel[phase]
-		for c := range r.channels {
-			var acc float32
-			for j, w := range taps {
-				acc += w * r.pending[int(first-r.base+int64(j))*r.channels+c]
-			}
-			res = append(res, acc)
-		}
-		r.frac += r.in
-		r.at += int64(r.frac / r.out)
-		r.frac %= r.out
-	}
-	// Drop what no later output can reach.
-	if drop := r.at - resampleHalfTaps + 1 - r.base; drop > 0 {
-		n := int(drop) * r.channels
-		r.pending = append(r.pending[:0], r.pending[n:]...)
-		r.base += drop
-	}
-	return res
-}
-
 // converter is a device format to Options' rate and channels, as a stream.
 type converter struct {
 	from     deviceFormat
 	channels int
-	resample *resampler // nil when the rates match
+	resample *resample.Resampler // nil when the rates match
 }
 
 func converterNew(from deviceFormat, rate, channels int) (*converter, error) {
@@ -265,7 +170,7 @@ func converterNew(from deviceFormat, rate, channels int) (*converter, error) {
 	}
 	c := &converter{from: from, channels: channels}
 	if from.rate != rate {
-		c.resample = resamplerNew(from.rate, rate, channels)
+		c.resample = resample.New(from.rate, rate, channels)
 	}
 	return c, nil
 }
@@ -275,7 +180,7 @@ func converterNew(from deviceFormat, rate, channels int) (*converter, error) {
 func (c *converter) convert(raw []byte) []float32 {
 	p := channelsMix(samplesDecode(c.from, raw), c.from.channels, c.channels)
 	if c.resample != nil {
-		p = c.resample.push(p)
+		p = c.resample.Push(p)
 	}
 	return p
 }

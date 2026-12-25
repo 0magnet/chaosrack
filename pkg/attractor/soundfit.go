@@ -114,13 +114,9 @@ func (f Figure) BeamRested(peak float64, shown bool) Figure {
 // LinkZoom is the link key of the View module's Zoom.
 const LinkZoom = "z"
 
-// spectroSeconds is how much of the time the spectrogram's opening view shows.
-const spectroSeconds = 8.0
-
 // SpectroOpened is how much of the spectrogram's picture, at its newest end, its
-// opening view shows: the same stretch of time throughout, of width columns of a
-// sound at rate sr.
-func SpectroOpened(width, sr int) float64 {
-	perSecond := float64(sr) / float64(max(SpectroStep(), 1))
-	return min(spectroSeconds*perSecond/float64(max(width, 1)), 1)
+// opening view shows: of its width columns one a pixel of the view, as
+// audioprism draws them.
+func SpectroOpened(width, pixels int) float64 {
+	return min(float64(max(pixels, 1))/float64(max(width, 1)), 1)
 }

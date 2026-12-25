@@ -83,16 +83,12 @@ func TestTheBeamAtRest(t *testing.T) {
 	}
 }
 
-// The opening view shows the same stretch of time whatever sounds, and no more
-// than there is.
-func TestSpectroOpenedIsAStretchOfTime(t *testing.T) {
-	NewSpectroControls().Apply()
-	const sr = 48000
-	perSecond := float64(sr) / float64(SpectroStep())
-	if got, want := SpectroOpened(1<<20, sr), spectroSeconds*perSecond/(1<<20); math.Abs(got-want) > 1e-9 {
-		t.Errorf("it shows %v of the picture, want %v", got, want)
+// The opening view has a column a pixel, and no more than there are.
+func TestSpectroOpenedIsAColumnAPixel(t *testing.T) {
+	if got := SpectroOpened(2048, 1024); got != 0.5 {
+		t.Errorf("it shows %v of the picture, want half", got)
 	}
-	if got := SpectroOpened(16, sr); got != 1 {
+	if got := SpectroOpened(16, 1024); got != 1 {
 		t.Errorf("of a short picture it shows %v", got)
 	}
 }

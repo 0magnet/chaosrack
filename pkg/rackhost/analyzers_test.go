@@ -210,9 +210,9 @@ func TestTheSpectrogramOfATone(t *testing.T) {
 	sp := &r.analyzers.spect
 	from := sp.col
 	watch(t, r, c, 1)
-	// A 1024-point transform at 50% overlap is a column every 512 samples.
-	if got := (sp.col - from + spectroTexW) % spectroTexW; got < 85 || got > 103 {
-		t.Errorf("a second scrolled %d columns, want about 94", got)
+	// A 1024-point transform at 50% overlap is a column every 512 samples, of audioprism's 24000 a second.
+	if got := (sp.col - from + spectroTexW) % spectroTexW; got < 42 || got > 52 {
+		t.Errorf("a second scrolled %d columns, want about 47", got)
 	}
 	l, _ := r.sound.window(sampleRate / 2)
 	hz, _ := pitch(l)
@@ -225,7 +225,7 @@ func TestTheSpectrogramOfATone(t *testing.T) {
 			best, bright = y, v
 		}
 	}
-	if bin := hz * 1024 / sampleRate; math.Abs(float64(best)-bin) > 1.5 {
+	if bin := hz * 1024 / 24000; math.Abs(float64(best)-bin) > 1.5 {
 		t.Errorf("the newest column is brightest at bin %d; the %.0f Hz tone is bin %.1f", best, hz, bin)
 	}
 }

@@ -5,7 +5,6 @@ package audiocap
 import (
 	"encoding/binary"
 	"math"
-	"math/rand/v2"
 	"slices"
 	"testing"
 )
@@ -127,54 +126,6 @@ func sine(freq float64, rate, n int) []float32 {
 	return p
 }
 
-func TestResamplerKeepsAPassbandTone(t *testing.T) {
-	for _, rates := range [][2]int{{48000, 24000}, {44100, 24000}, {24000, 48000}, {96000, 24000}} {
-		in, out := rates[0], rates[1]
-		got := resamplerNew(in, out, 1).push(sine(1000, in, in/2))
-		if want := in / 2 * out / in; abs(len(got)-want) > 2*resampleHalfTaps {
-			t.Errorf("%d to %d: %d samples, want about %d", in, out, len(got), want)
-		}
-		// The first outputs mix in the silence ahead of the stream.
-		worst := 0.0
-		for k := 2 * resampleHalfTaps; k < len(got); k++ {
-			ideal := math.Sin(2 * math.Pi * 1000 * float64(k) / float64(out))
-			worst = math.Max(worst, math.Abs(float64(got[k])-ideal))
-		}
-		if worst > 2e-3 {
-			t.Errorf("%d to %d: 1 kHz off by up to %g", in, out, worst)
-		}
-	}
-}
-
-func TestResamplerStopsATonePastNyquist(t *testing.T) {
-	// 18 kHz is past 24 kHz's Nyquist rate. Let through, it would fold back to
-	// 6 kHz and draw a tone that was never playing.
-	got := resamplerNew(48000, 24000, 1).push(sine(18000, 48000, 24000))
-	if r := rms(got[2*resampleHalfTaps:]); r > 0.005 {
-		t.Errorf("18 kHz through a 48 to 24 kHz resample: rms %g, want under 0.005", r)
-	}
-}
-
-func TestResamplerChunkingDoesNotChangeTheOutput(t *testing.T) {
-	stereo := channelsMix(sine(440, 48000, 9000), 1, 2)
-	for i := 1; i < len(stereo); i += 2 {
-		stereo[i] *= -0.5
-	}
-	whole := resamplerNew(48000, 22050, 2).push(stereo)
-
-	r := resamplerNew(48000, 22050, 2)
-	rng := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // chunk sizes, not a secret
-	var pieces []float32
-	for rest := stereo; len(rest) > 0; {
-		n := min(2*rng.IntN(300), len(rest))
-		pieces = append(pieces, r.push(rest[:n])...)
-		rest = rest[n:]
-	}
-	if !slices.Equal(whole, pieces) {
-		t.Fatalf("chunked output differs: %d samples whole, %d in pieces", len(whole), len(pieces))
-	}
-}
-
 func TestConverterInt16StereoToMono24k(t *testing.T) {
 	from := deviceFormat{rate: 48000, channels: 2, bits: 16}
 	c, err := converterNew(from, 24000, 1)
@@ -191,7 +142,7 @@ func TestConverterInt16StereoToMono24k(t *testing.T) {
 	if len(got) < 2300 || len(got) > 2400 {
 		t.Fatalf("%d samples, want about 2400", len(got))
 	}
-	if r := rms(got[2*resampleHalfTaps:]); math.Abs(r-0.5/math.Sqrt2) > 0.01 {
+	if r := rms(got[96:]); math.Abs(r-0.5/math.Sqrt2) > 0.01 {
 		t.Errorf("rms %g, want %g", r, 0.5/math.Sqrt2)
 	}
 }
@@ -221,11 +172,4 @@ func rms(p []float32) float64 {
 		sum += float64(v) * float64(v)
 	}
 	return math.Sqrt(sum / float64(len(p)))
-}
-
-func abs(n int) int {
-	if n < 0 {
-		return -n
-	}
-	return n
 }

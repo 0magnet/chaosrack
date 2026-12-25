@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"math"
 	"strings"
 	"syscall/js"
 
@@ -91,12 +92,11 @@ func (s *soundViewing) spectroDraw() bool {
 	if opening.off || spect.fill || grid.n() != 1 || !texp.ready {
 		return false
 	}
-	sr := 24000
-	if src := aud.activeAudioSource(); src.SampleRate() > 0 {
-		sr = src.SampleRate()
-	}
 	hw, hh := float32(planeHalfH)*stageAspect(gpu.width, gpu.height), float32(planeHalfH)
-	u := float32(1 - SpectroOpened(spectTexW, sr))
+	sx, _, _, _ := stageClip()
+	// The pixels across the plane, at the camera's distance and 45 degrees.
+	pixels := float64(gpu.width) * float64(sx) * planeHalfH / (float64(view.initDist) * math.Tan(math.Pi/8))
+	u := float32(1 - SpectroOpened(spectTexW, int(math.Round(pixels))))
 	corners := []float32{
 		-hw, -hh, 0, u, 0,
 		hw, -hh, 0, 1, 0,

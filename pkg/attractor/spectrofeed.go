@@ -7,6 +7,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/colormap"
+	"github.com/0magnet/chaosrack/pkg/resample"
 	"github.com/0magnet/chaosrack/pkg/spectcol"
 
 	sg "github.com/0magnet/audioprism-go/pkg/spectrogram"
@@ -230,6 +231,12 @@ const (
 // overlapping STFT whose columns are produced as the samples arrive (bursty)
 // and handed on at a steady wall-clock rate, so the scroll never stutters.
 type SpectroFeed struct {
+	// Rate is the samples a second the transform is taken at, whatever rate
+	// the sound comes at: 0 is audioprism's own. A column of so many samples
+	// is then as long, and a row as many hertz, as audioprism's.
+	Rate int
+	from int // the rate to is from
+	to   *resample.Resampler
 	// accum buffers samples until a full StepSize hop is available; overlap
 	// is the sliding window.
 	overlap []float32
@@ -254,13 +261,31 @@ func (f *SpectroFeed) Reset(size int) {
 // Room is how many more samples the feed takes before Step.
 func (f *SpectroFeed) Room() int { return SpectroMaxAccum - len(f.accum) }
 
-// Add takes samples in.
-func (f *SpectroFeed) Add(x []float32) { f.accum = append(f.accum, x...) }
+// rate is Rate, or audioprism's.
+func (f *SpectroFeed) rate() int {
+	if f.Rate > 0 {
+		return f.Rate
+	}
+	return sg.SampleRate
+}
+
+// Add takes in samples that came at sr a second.
+func (f *SpectroFeed) Add(x []float32, sr int) {
+	rate := f.rate()
+	if sr <= 0 || sr == rate {
+		f.accum, f.to = append(f.accum, x...), nil
+		return
+	}
+	if f.to == nil || f.from != sr {
+		f.to, f.from = resample.New(sr, rate, 1), sr
+	}
+	f.accum = append(f.accum, f.to.Push(x)...)
+}
 
 // Step turns every full hop taken in into a column rows high, colored by
 // pixel, and queues it. With ctl's AXIS on notes the columns are of the note
-// analyzer, for a signal at sr.
-func (f *SpectroFeed) Step(ctl *SpectroControls, sr int, pixel func(float64) color.Color) {
+// analyzer.
+func (f *SpectroFeed) Step(ctl *SpectroControls, pixel func(float64) color.Color) {
 	rows, notes := ctl.Rows(), ctl.Notes()
 	size, step := len(f.overlap), sg.S.StepSize()
 	if step < 1 {
@@ -272,7 +297,7 @@ func (f *SpectroFeed) Step(ctl *SpectroControls, sr int, pixel func(float64) col
 	consumed := 0
 	for len(f.accum)-consumed >= step {
 		if notes {
-			f.queue = append(f.queue, f.notes.column(f.accum[consumed:consumed+step], sr, pixel))
+			f.queue = append(f.queue, f.notes.column(f.accum[consumed:consumed+step], f.rate(), pixel))
 			consumed += step
 			continue
 		}
@@ -291,10 +316,10 @@ func (f *SpectroFeed) Step(ctl *SpectroControls, sr int, pixel func(float64) col
 }
 
 // Flush hands put the queued columns due by nowMs at the audio column rate
-// (sr/StepSize per second), paced by wall-clock time rather than frame or
+// (rate/StepSize per second), paced by wall-clock time rather than frame or
 // burst timing. A backlog beyond spectMaxQueue is fast-forwarded so the
 // display never falls permanently behind.
-func (f *SpectroFeed) Flush(nowMs float64, sr int, put func(col []byte)) {
+func (f *SpectroFeed) Flush(nowMs float64, put func(col []byte)) {
 	if f.lastMs == 0 {
 		f.lastMs = nowMs
 	}
@@ -302,7 +327,7 @@ func (f *SpectroFeed) Flush(nowMs float64, sr int, put func(col []byte)) {
 	f.lastMs = nowMs
 
 	step := max(sg.S.StepSize(), 1)
-	colsPerMs := float64(sr) / float64(step) / 1000.0
+	colsPerMs := float64(f.rate()) / float64(step) / 1000.0
 
 	f.colFrac += elapsed * colsPerMs
 	toFlush := int(f.colFrac)

@@ -10,10 +10,10 @@ import (
 
 // opened is the part of the spectrogram its opening view shows (attractor.
 // SpectroOpened), on the page's plane. Its rows are run together, as a texture's
-// are on the page: they are drawn much larger than they are.
-func (sp *spectroView) opened() *rasterview.Quad {
+// are on the page: they are drawn larger than they are. The scene is pixels wide.
+func (sp *spectroView) opened(pixels int) *rasterview.Quad {
 	cols, rows := sp.pic.Rect.Dx(), sp.pic.Rect.Dy()
-	w := max(int(math.Round(attractor.SpectroOpened(cols, sampleRate)*float64(cols))), 1)
+	w := max(int(math.Round(attractor.SpectroOpened(cols, int(attractor.GridFill*float64(pixels)))*float64(cols))), 1)
 	h := 2 * rows
 	if sp.part == nil || sp.part.Rect.Dx() != w || sp.part.Rect.Dy() != h {
 		sp.part = image.NewRGBA(image.Rect(0, 0, w, h))

@@ -150,6 +150,7 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 	// the fold it was written with.
 	applySpectChannel()
 	if src := aud.activeAudioSource(); src.Ready() {
+		s.feed.Rate = wsSampleRate()
 		// BOUNDED, because "drain until the source runs dry" assumes the source
 		// can run dry. A GENERATOR CANNOT: FuncGen.Drain synthesizes on demand
 		// and always returns a full buffer, so a loop that only stops on a
@@ -159,7 +160,7 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 		// feature. Switching the test tone on and then the spectrogram backdrop
 		// was the whole reproduction.
 		//
-		// The cap is what one call can use. flushSpectColumns is paced by the
+		// The cap is what one call can use. SpectroFeed.Flush is paced by the
 		// wall clock and fast-forwards anything past spectMaxQueue, so samples
 		// drained beyond about a frame's worth become columns that are thrown
 		// away as they arrive.
@@ -168,7 +169,7 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 			if n == 0 {
 				break
 			}
-			s.feed.Add(s.drainBuf[:n])
+			s.feed.Add(s.drainBuf[:n], src.SampleRate())
 			if n < len(s.drainBuf) {
 				break
 			}
@@ -179,19 +180,9 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 		// hand meant the spectrogram and the trace beside it could disagree
 		// about what a value looks like — which is the one thing sharing the
 		// library's tables was for.
-		s.feed.Step(&spectCtl, src.SampleRate(), spectrogramPixel)
+		s.feed.Step(&spectCtl, spectrogramPixel)
 	}
-	s.flushSpectColumns(nowMs)
-}
-
-// flushSpectColumns pushes queued columns onto the texture at the audio
-// column rate (SpectroFeed.Flush).
-func (s *spectrogram) flushSpectColumns(nowMs float64) {
-	sampleRate := 24000
-	if src := aud.activeAudioSource(); src.SampleRate() > 0 {
-		sampleRate = src.SampleRate()
-	}
-	s.feed.Flush(nowMs, sampleRate, s.uploadSpectColumn)
+	s.feed.Flush(nowMs, s.uploadSpectColumn)
 }
 
 // uploadSpectColumn writes one prepared RGBA column at the current write

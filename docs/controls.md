@@ -67,7 +67,9 @@ few seconds does the view stand back, once. GAIN sizes the
 figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
 run, a figure's to its size, again when a knob of the model is turned, and
 otherwise it only makes room for one that leaves it. The Spectrogram, in its
-opening view, shows the last eight seconds and every frequency.
+opening view, draws a column a pixel, as audioprism does: the last half minute
+of a wide window. It is taken at 24000 samples a second whatever rate the sound
+comes at, unless a server or `?wsrate=` says another.
 The Recurrence Plot alone follows the level, in its threshold, which
 is a share of the sound's own swing, unless a link or a scene says a zoom or the
 threshold (pkg/attractor/soundfit.go).

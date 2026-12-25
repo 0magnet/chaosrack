@@ -12,7 +12,7 @@ import (
 
 // chordFrame is the last frame of model key's scene two seconds into a chord on the
 // Keys, with controls set on it and no other sound.
-func chordFrame(t *testing.T, link string, opening bool, set ...[2]string) *rackpic.Image {
+func chordFrame(t *testing.T, link string, seconds, w int, opening bool, set ...[2]string) *rackpic.Image {
 	t.Helper()
 	const fps = 20
 	o, err := NewOffline(fps)
@@ -39,8 +39,8 @@ func chordFrame(t *testing.T, link string, opening bool, set ...[2]string) *rack
 		t.Fatal(err)
 	}
 	var m *rackpic.Image
-	for range 2 * fps {
-		if m, _, _, err = o.Frame(480, 270, nil, nil); err != nil {
+	for range seconds * fps {
+		if m, _, _, err = o.Frame(w, w*9/16, nil, nil); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -114,18 +114,19 @@ func TestAChordsPicturesShowIt(t *testing.T) {
 		return float64(n) / float64(m.W*m.H)
 	}
 	for _, c := range []struct {
-		key, fx string
-		least   float64
-	}{{"spectrogram", "0", 0.005}, {"spectrogram", "1", 0.02}, {"recurrence", "0", 0.01}} {
-		m := chordFrame(t, c.key, true, [2]string{attractor.WobbulatorSwitch, c.fx})
+		key, fx    string
+		seconds, w int // a spectrogram takes a second to cross 47 pixels
+		least      float64
+	}{{"spectrogram", "0", 4, 160, 0.005}, {"spectrogram", "1", 4, 160, 0.02}, {"recurrence", "0", 2, 480, 0.01}} {
+		m := chordFrame(t, c.key, c.seconds, c.w, true, [2]string{attractor.WobbulatorSwitch, c.fx})
 		if got := lit(m); got < c.least || got > 0.7 {
-			t.Errorf("%s with FX at %s: %.2f of the scene is lit", c.key, c.fx, got)
+			t.Errorf("%s with the wobbulator at %s: %.2f of the scene is lit", c.key, c.fx, got)
 		}
 		if got := filled(m); got < 0.85 {
-			t.Errorf("%s with FX at %s reaches over %.2f of the scene", c.key, c.fx, got)
+			t.Errorf("%s with the wobbulator at %s reaches over %.2f of the scene", c.key, c.fx, got)
 		}
 	}
-	if got := lit(chordFrame(t, "recurrence&p.rec-eps=0.2", false)); got < 0.2 {
+	if got := lit(chordFrame(t, "recurrence&p.rec-eps=0.2", 2, 480, false)); got < 0.2 {
 		t.Errorf("a link's own threshold is of full scale: %.2f of the scene is lit", got)
 	}
 }
