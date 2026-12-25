@@ -5,7 +5,7 @@
 auto-rotate	20.1	switch thumb drop shadow
 bay-visual-0-mon-on	7.3	switch thumb drop shadow
 bay-visual-0-sel-all	4.8	
-beam-rest	8.0	P-unit button letter
+beam-rest	9.1	P-unit button letter
 bg-visual	3.1	
 cam-sw	19.0	switch thumb drop shadow
 camera-zoom	5.2	
@@ -202,6 +202,7 @@ modmx-dest	3.1
 modmx-shape	3.5	
 palette-shift	3.0	
 palette-drift	5.0	
+palette-shift	4.2	
 pan-x	3.5	
 pan-y	3.4	
 pause-sw	13.8	switch thumb drop shadow

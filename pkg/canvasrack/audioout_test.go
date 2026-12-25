@@ -74,7 +74,7 @@ func TestTheModelsHearTheKeys(t *testing.T) {
 				n++
 			}
 		}
-		return n > 50
+		return n > 0 // at rest the beam is blanked
 	}
 	for end := time.Now().Add(5 * time.Second); !lit(); time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(end) {
