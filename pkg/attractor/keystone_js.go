@@ -42,12 +42,12 @@ const keysToneCore = `class {
   down(gain) { return this.knee / Math.tanh(gain * this.knee); }
   bend(c, x) {
     if (this.drive > this.least) {
-      const u = this.drive * x, m = Math.abs(u), area = m + Math.log1p(Math.exp(-2 * m)), d = u - c.dx;
+      const u = this.drive * x, m = Math.abs(u), area = m + Math.log1p(Math.exp(-2 * m)) - Math.LN2, d = u - c.dx;
       x = (Math.abs(d) < 1e-5 ? Math.tanh(u - d / 2) : (area - c.da) / d) * this.driveDown;
       c.dx = u; c.da = area;
     }
     if (this.fold > this.least) {
-      const u = this.fold * x, area = -Math.cos(u), d = u - c.fx;
+      const u = this.fold * x, area = 1 - Math.cos(u), d = u - c.fx;
       x = (Math.abs(d) < 1e-5 ? Math.sin(u - d / 2) : (area - c.fa) / d) * this.foldDown;
       c.fx = u; c.fa = area;
     }

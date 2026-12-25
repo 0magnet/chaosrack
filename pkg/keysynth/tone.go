@@ -206,9 +206,13 @@ func (s *ToneSound) next(c *toneSide, x float64) float64 {
 	return x + s.bent*((a+b)/2-x)
 }
 
-// toneTanhArea and toneSinArea are the areas under the two curves.
-func toneTanhArea(x float64) float64 { x = math.Abs(x); return x + math.Log1p(math.Exp(-2*x)) }
-func toneSinArea(x float64) float64  { return -math.Cos(x) }
+// toneTanhArea and toneSinArea are the areas under the two curves from 0, where a
+// toneBend starts.
+func toneTanhArea(x float64) float64 {
+	x = math.Abs(x)
+	return x + math.Log1p(math.Exp(-2*x)) - math.Ln2
+}
+func toneSinArea(x float64) float64 { return 1 - math.Cos(x) }
 
 // field is Params.Field for the Voice module's knobs.
 func (t *Voicing) field(id string) *float64 {

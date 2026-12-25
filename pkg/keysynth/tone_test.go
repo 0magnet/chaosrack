@@ -133,3 +133,23 @@ func TestTheMouthSingsItsVowel(t *testing.T) {
 		}
 	}
 }
+
+// A drive or a fold that comes on while a note sounds starts from the note, with
+// no sample past what it ends at.
+func TestTheToneComesOnWithoutASpike(t *testing.T) {
+	for _, v := range []Voicing{{Drive: 0.25}, {Fold: 0.55}, {Drive: 0.5, Fold: 0.5}} {
+		for start := range 100 {
+			s := NewToneSound(toneRate)
+			x, levels := make([]float32, 4800), make([]float64, 4800)
+			for i := range x {
+				x[i], levels[i] = float32(0.2*math.Sin(0.05*float64(i+start))), 0.25
+			}
+			s.Run(v, levels, x, nil)
+			for i, y := range x {
+				if math.Abs(float64(y)) > 0.3 {
+					t.Fatalf("%+v begun at sample %d of a note at 0.2: sample %d is %v", v, start, i, y)
+				}
+			}
+		}
+	}
+}
