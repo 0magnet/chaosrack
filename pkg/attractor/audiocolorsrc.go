@@ -371,3 +371,14 @@ func fillFlat(out []float32, v float32) {
 		out[i] = v
 	}
 }
+
+// RainbowFlow is how far the rainbow moves along a figure in a second, in
+// crossings of it: the page's 0.003 a frame at 60 frames a second.
+const RainbowFlow = 0.18
+
+// RainbowFlows reports whether the rainbow moves along model's figure when its
+// color follows source: not along a turtle's path, whose colors each stand for
+// something, and not where the color is the sound's.
+func RainbowFlows(model string, source int) bool {
+	return (model != "turtle" || source != 3) && !gradientSourceIsAudio(source)
+}

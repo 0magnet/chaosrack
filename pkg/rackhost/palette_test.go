@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"testing"
+	"time"
 )
 
 // The Palette's color knobs dial the gradient's swatches: the start knob at
@@ -91,5 +92,29 @@ func TestTheLyapunovRemeasureButton(t *testing.T) {
 	watch(t, r, c, 0.1)
 	if got := shows(t, r, "lyap-led"); got != val {
 		t.Errorf("measured again, Lorenz reads %q, before %q", got, val)
+	}
+}
+
+// The rainbow moves along the figure with time as it does on the page, and
+// stands still while paused.
+func TestTheRainbowMovesAlongTheFigure(t *testing.T) {
+	r := newRack(t)
+	phase := func() float32 {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return r.look().gradient.Phase
+	}
+	set(t, r, "gradient-source", "3")
+	from := phase()
+	time.Sleep(50 * time.Millisecond)
+	moved := phase()
+	if moved <= from {
+		t.Errorf("the rainbow stands at %v after 50 ms from %v", moved, from)
+	}
+	set(t, r, "pause-sw", "1")
+	from = phase()
+	time.Sleep(20 * time.Millisecond)
+	if still := phase(); still != from {
+		t.Errorf("paused, the rainbow moved from %v to %v", from, still)
 	}
 }

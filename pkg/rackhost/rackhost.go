@@ -184,6 +184,8 @@ type Rack struct {
 	shaders shaderView
 	// drift is the palette's turn with time (look.go).
 	drift paletteDriftClock
+	// rainbow is how far the rainbow has moved along the figure (look.go).
+	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
 	cam camFeed
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and

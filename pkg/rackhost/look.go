@@ -50,6 +50,11 @@ func (r *Rack) look() sceneLook {
 	}
 	g.Shift = float32(r.number("palette-shift"))
 	g.Drift = r.drift.turn(r.number("palette-drift"), r.sound.now())
+	flow := 0.0
+	if r.value("pause-sw") != "1" && attractor.RainbowFlows(r.model(), int(r.number("gradient-source"))) {
+		flow = attractor.RainbowFlow
+	}
+	g.Phase = r.rainbow.turn(flow, r.sound.now())
 	var bg [3]float32
 	g.Base, g.Mid, g.Top, bg = r.swatches()
 	return sceneLook{
