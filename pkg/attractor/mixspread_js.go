@@ -84,6 +84,9 @@ func mixSpreadSet(on bool) {
 		}
 	}
 	mixApply()
+	if aud.tuned != "" {
+		mixSpreadHearsRadio()
+	}
 	// The link is left to the sync a changed control asks for: written now,
 	// while a link is being read, it would hold the half that was.
 	mixShowSelected()
@@ -163,4 +166,17 @@ func adoptMixSpread() {
 		ID: MixSpreadID, Label: "spread", IsSelect: true, SelectDef: "0", PermaKey: MixSpreadKey, ResetID: "rst-" + MixSpreadID,
 		SelectApply: func(v string) { mixSpreadSet(v == "1") },
 	})
+}
+
+// mixSpreadHearsRadio puts the capture back on RACK for a station played while
+// SPREAD is on, which took it off, or the models would not hear the station.
+// The Keys come along whole with it, as the capture hears all that plays.
+func mixSpreadHearsRadio() {
+	l, r := &mixer.pin[mixRackL][mixSrcIndex("cl")], &mixer.pin[mixRackR][mixSrcIndex("cr")]
+	if !mixSpread.on || *l != 0 || *r != 0 {
+		return
+	}
+	*l, *r = 1, 1
+	mixApply()
+	mixShowSelected()
 }

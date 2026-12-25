@@ -45,6 +45,8 @@ type radioTuner struct {
 	// is wired and can put it on air; wired says it is.
 	linked string
 	wired  bool
+	// linking is set while the station a link named is put on air.
+	linking bool
 }
 
 var radio = radioTuner{playing: -1}
@@ -675,6 +677,9 @@ func (r *radioTuner) tune(s radiobrowser.Station) {
 	r.now.Set("title", strings.TrimSpace(s.Name+"\n"+s.Homepage))
 	r.say("tuning", "", "tuning")
 	aud.tune(s.URL)
+	if !r.linking {
+		mixSpreadHearsRadio()
+	}
 	r.power.Set("checked", true)
 	r.lightPresets()
 	if s.UUID != "" {
@@ -738,7 +743,9 @@ func (r *radioTuner) tuneLinkedNow(uuid string) {
 		r.say("gone", "the linked station is no longer in the directory", "fail")
 		return
 	}
+	r.linking = true // the link has the pins as they were
 	r.tuneStation(ss[0])
+	r.linking = false
 }
 
 // step seeks the station by from the one on air, round the dial.
