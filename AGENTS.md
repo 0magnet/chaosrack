@@ -138,5 +138,52 @@ generator on the page (`registerGenerate`), the variables its controls write
 `Native` way it names. A model that the spectrogram skin can cover needs a
 mesh in `buildSkinMesh`.
 
+A model drawn from the sound that remembers what it has heard (`SoundFigure`)
+needs none of that when it is a `BeamFigure`. Its `Model` names the function that
+makes the figure and its `Readouts`, whose texts are the figure's
+(`ReadoutFigure`), and the page, the native rack and `chaosrack render` run it. A
+Math model says so by `mathModel`.
+
 Knobs added to a model later go at the end of its list, with `Unswept` set, so
 that the positions links hold stay where they are.
+
+## Adding a module
+
+A module of the rack is described once, by a `RackModule` value in pkg/attractor
+(module.go says what each field means). The page builds its panel from it. Its
+bay and place, its links, Reset All, the native rack's screens and readouts and
+the pages of `docs/modules` read it too.
+
+1. Write one new file in pkg/attractor with a `RackModule`: its title, section
+   and page, its element's `ID`, and its `Cells`, one `ControlDesc` for each knob
+   or selector with its id, range, default and `PermaKey`. A picture goes in
+   `Screen`, and the switches and buttons under it in `Switches` and `Presses`. A
+   switch with a cell to itself says which with `Cell`.
+   Ids and link keys are never changed later, because links hold them.
+2. Add the value to `rackModules` in module.go. That line is its place in the
+   rack.
+3. Write what its controls do on the page, a `modulePage` by control id, in one
+   file, and name it in `modulePages` (modulepages_js.go). A module that is more
+   than cells and a screen builds the rest in its `face`. What moves by itself
+   goes in `frame`, and `screened` is given its canvas.
+4. Write what they do in the native rack, in a file of pkg/rackhost, and name it
+   in `moduleSounds` (sound.go) with `attractor.ModuleOf(key).Has`, which says
+   which controls are its own. Its screen goes in `moduleScreens`
+   (canvases.go). Mathematics and sound that both racks need go in a package of
+   their own, as pkg/wander is, so that the two agree.
+5. Write its entries in the manual: the module's `Doc`, one for each control by
+   its id, and one for each position as `ID=VALUE`. Add its place to
+   manual/bays.md. Tests fail until the entries are there.
+6. Run `make catalog`, which captures the panel for the native rack, `chaosrack
+   uitool modules` for its picture, and `chaosrack uitool readme`. Raise the
+   counts in rackcatalog_test.go. A control with no effect until another is
+   turned needs a line in `trialRules` (rackhost's controleffect_test.go).
+
+A knob added to a module is a line in its `Cells`, what it does on the page and
+natively, its entry in the manual, and `make catalog`. A knob of the synth's needs
+a case in `Params.Field` and, for a Looper's layer to keep it, a line in
+`stateNumbers`, both in pkg/keysynth.
+
+A module that is a column of the Mixer or a source of the Mod matrix is named
+there too: `mixSources` (mixer_js.go) with `mixKeys` (rackhost's sound.go), and
+`modChannels` (modroute.go).
