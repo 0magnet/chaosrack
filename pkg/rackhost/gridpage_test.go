@@ -127,15 +127,15 @@ func TestNumericColorSweepsColorTheCells(t *testing.T) {
 	}
 }
 
-// Shift moves a colormap and leaves the hue sweep alone, as on the page.
-func TestPaletteShiftMovesOnlyTheColormaps(t *testing.T) {
-	for cmap, moves := range map[int]bool{4: false, 8: true} {
+// Shift moves the colors of every map, as on the page.
+func TestPaletteShiftMovesEveryMap(t *testing.T) {
+	for _, cmap := range []int{2, 3, 4, 8} {
 		r := newRack(t)
 		set(t, r, "auto-rotate", "0", "pause-sw", "1", r.selector, "torus", "gradient-colors", strconv.Itoa(cmap))
 		before := string(gridShot(t, r).Px)
 		set(t, r, "palette-shift", "0.4")
-		if got := string(gridShot(t, r).Px) != before; got != moves {
-			t.Errorf("map %d: shift changes the picture: %v, want %v", cmap, got, moves)
+		if string(gridShot(t, r).Px) == before {
+			t.Errorf("map %d: shift leaves the picture as it is", cmap)
 		}
 	}
 }

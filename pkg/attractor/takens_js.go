@@ -169,7 +169,7 @@ func (t *takensMode) generateTakens() {
 	nv := takensVerts(n)
 	if avail < span+1 {
 		t.fitGain = 0 // camera was fitted to silence — refit on real data
-		gpu.uploadVerticesOnly(sim.vertBuf[:nv*4], gpu.drawMode, nv)
+		gpu.soundUpload(sim.vertBuf[:nv*4], t.gain)
 		return
 	}
 	// A different SRC is a different signal, so the τ measured from the last
@@ -216,7 +216,7 @@ func (t *takensMode) generateTakens() {
 	}
 	vertices := sim.vertBuf[:nv*4]
 	takens.Spline(vertices, points, takensSmooth(), g)
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
+	gpu.soundUpload(vertices, g)
 	level := t.fitLevel
 	if !opening.off {
 		level = soundView.level("takens", vertsPeak(vertices)/g)

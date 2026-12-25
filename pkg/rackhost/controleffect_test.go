@@ -248,6 +248,7 @@ var trialRules = []trialRule{
 	// Trails.
 	{"density-sw", trial{model: "henon"}},
 
+	{"beam-rest", trial{model: "takens", mute: true, size: 30}},
 	{"sect-sw", trial{sets: []string{"trail-slider", "8000"}, size: 40}},
 	{"sect-", trial{sets: []string{"sect-sw", "1"}, size: 40}},
 	// The Grid.

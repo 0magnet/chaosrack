@@ -21,18 +21,32 @@ func TestSoundLevelStated(t *testing.T) {
 	}
 }
 
-// The frame holds for a note, whose stroke is much louder than the rest, and for
-// any sound within it. One that stays outside is given room once.
+// The first sound is given its room at once and the frame holds from there, for
+// a note, whose stroke is much louder than the rest, and for any sound within it.
+// One that stays outside is given room once.
 func TestSoundFrameHolds(t *testing.T) {
-	var f SoundFrame
-	for _, fade := range []float64{0.9, 0.9, 0.9, 0.985} { // three taps and a held key
-		for i := range 200 {
-			if got := f.Take(float32(0.03+0.4*math.Pow(fade, float64(i))), 1); got != soundFrameStart {
-				t.Fatalf("a note moved the frame to %v", got)
+	stroke := func(i int, top, fade float64) float32 { return float32(0.03 + top*math.Pow(fade, float64(i))) }
+	for _, top := range []float64{0.28, 0.6} { // a key, and a chord
+		var f SoundFrame
+		for range 100 { // the rack is quiet as it opens
+			f.Take(0, 1)
+		}
+		first := f.Take(stroke(0, top, 1), 1)
+		if want := max(soundFrameStart, stroke(0, top, 1)); first*soundFrameEdge < want {
+			t.Errorf("a first note at %v is framed for %v", want, first)
+		}
+		for _, fade := range []float64{0.9, 0.9, 0.9, 0.985} { // three taps and a held key
+			for i := range 200 {
+				if got := f.Take(stroke(i, top, fade), 1); got != first {
+					t.Fatalf("a note moved the frame from %v to %v", first, got)
+				}
 			}
 		}
 	}
-	f = SoundFrame{}
+	var f SoundFrame
+	for range 60 {
+		f.Take(0.05, 1)
+	}
 	moves, last := 0, f.Take(0, 1)
 	for i := range 6000 {
 		peak := float32(0.4)
@@ -51,6 +65,21 @@ func TestSoundFrameHolds(t *testing.T) {
 	}
 	if f.level != last {
 		t.Errorf("the frame closed in to %v on a quiet sound", f.level)
+	}
+}
+
+// With no signal the beam is blanked, or a spot, and a figure that sounds is left
+// as it is.
+func TestTheBeamAtRest(t *testing.T) {
+	still := Figure{Kind: FigurePath, Points: make([][3]float64, 100)}
+	if got := still.BeamRested(0, false); len(got.Points) != 0 {
+		t.Errorf("blanked, the beam is drawn with %d points", len(got.Points))
+	}
+	if got := still.BeamRested(0, true); got.Kind != FigurePoints || len(got.Points) != 1 {
+		t.Errorf("shown, the beam is %d points of kind %v, want a spot", len(got.Points), got.Kind)
+	}
+	if got := still.BeamRested(0.01, false); len(got.Points) != 100 {
+		t.Errorf("of a quiet sound's figure %d points are left", len(got.Points))
 	}
 }
 

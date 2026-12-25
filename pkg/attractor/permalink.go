@@ -207,6 +207,7 @@ var permaCtls = []permaCtl{
 	{"wp", "sweep-p", false},
 	{"w2", "sweep2-p", false},
 	{"sg", "scope-grat", true},
+	{"zb", "beam-rest", true},
 	{"rm", "rec-mon-on", true},
 	{"vm", "view-mon-on", true},
 

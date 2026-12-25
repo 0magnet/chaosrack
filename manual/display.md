@@ -232,11 +232,11 @@ Reset palette drift to 0
 ### Palette shift
 
 <!-- key: grp-pshift -->
-Palette shift — where the window sits on the colormap.
+Palette shift — where the window sits on the colormap, or how far the 2-color, 3-color and hue maps are moved along.
 Turn the period down to a slice and this sweeps that slice along heat / blue / gray / turbo / viridis / magma;
 route it from audio in the Mod module and the sound moves the figure THROUGH the map instead of only tinting it.
 Past either end the map turns back rather than wrapping — turbo's two ends are different colors, and joining them puts a hard seam across the figure — so ±1 is the reversed map, not a dead stop.
-Used with MAP on a colormap, heat to diverge; on 2-color, 3-color and the hue sweep it changes nothing. For those, DRIFT moves the colors.
+It turns every MAP. DRIFT turns it with time.
 
 ### Palette shift value
 
@@ -302,7 +302,7 @@ Model persistence — keeps the traced lines where they were drawn on the figure
 It is PERSIST's M button, and turns TRAIL's + off.
 
 <!-- key: persist-sweep -->
-Sweep — the rotation knobs turn the figure inside the lines it leaves, so a turning ring fills out a solid shape. It needs M on.
+Sweep — the rotation knobs turn the figure inside the lines it leaves, so a turning ring fills out a solid shape. Turning it on turns M on, and turning M off turns it off.
 It is PERSIST's S button.
 
 <!-- key: persist-export -->
@@ -314,7 +314,7 @@ It is PERSIST's E button; the files are an STL and an OBJ.
 The module's switches are buttons on the P-units they concern.
 
 - <!-- key: trio.persist-fade=0 --> M (PERSIST): model — keep the traced lines in the model's coordinates, fading over the knob's seconds. Turns TRAIL's + off.
-- <!-- key: trio.persist-fade=1 --> S (PERSIST): sweep — with M on, the rotation knobs and auto-rotate turn the model inside what is kept, so the kept lines are what it swept through: a torus turning about one axis becomes a solid. A drag turns the view of all of it. Off, the rotation turns the view as always.
+- <!-- key: trio.persist-fade=1 --> S (PERSIST): sweep — turns M on; the rotation knobs and auto-rotate turn the model inside what is kept, so the kept lines are what it swept through: a torus turning about one axis becomes a solid. A drag turns the view of all of it. Off, the rotation turns the view as always.
 - <!-- key: trio.persist-fade=2 --> E (PERSIST): export — what is kept, as an STL to print and an OBJ.
   When the sweep turned the model a full turn about one axis (S on, auto-rotate or one rotation knob), the export is that surface of revolution, closed so it prints.
   It is the figure's profile against the axis, revolved, so a chestahedron turning becomes a bell.
@@ -885,6 +885,7 @@ Reset line width
 
 - <!-- key: trio.line-width=0 --> S: Poincaré section overlay
 - <!-- key: trio.line-width=1 --> G: graticule behind a scope trace
+- <!-- key: trio.line-width=2 --> Z: the beam at rest — a spot while there is no signal, as a scope shows with its Z axis not blanked
 
 ### POINTS
 
@@ -981,6 +982,13 @@ The Poincaré Section model (Maps) shows the same section as a separate display,
 Graticule — the scale behind a scope trace: 8 × 10 divisions, heavier center axes, minor ticks at fifths of a division, and the 0/10/90/100 % rise-time markers.
 On by default.
 Drawn only on Lissajous and Graphic Artist, and on any other model while a phosphor is chosen on Style.
+
+### Beam at rest
+
+<!-- key: beam-rest-cell -->
+Beam at rest — with no signal the beam of XY, Takens, Stereo and Polar stands still in the middle of the screen.
+Off, it is blanked, as a scope's Z axis blanks it: nothing is drawn, in lines or in points. On, it is a spot.
+It is the Z button on LINE, and off by default.
 
 ### Grid SWEEP positions
 

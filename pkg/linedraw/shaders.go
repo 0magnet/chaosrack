@@ -121,9 +121,9 @@ const FragmentShader = `#version 300 es
 		// The drift keeps its way along the figure whichever way the map runs.
 		float drift = uGradientReverse == 1 ? -uPaletteDrift : uPaletteDrift;
 		if (uGradientReverse == 1) t = 1.0 - t;
-		// The two- and three-color mixes turned by the drift, folded back at
+		// The two- and three-color mixes turned by SHIFT and the drift, folded back at
 		// each end as the colormaps are, so no seam crosses the figure.
-		float td = t + drift;
+		float td = t + uPaletteShift + drift;
 		td = abs(td - 2.0 * floor(td * 0.5 + 0.5));
 		vec3 color;
 		if (uGradientColors == 1) {
@@ -142,7 +142,7 @@ const FragmentShader = `#version 300 es
 			pt = abs(pt - 2.0 * floor(pt * 0.5 + 0.5));
 			color = texture(uPalette, vec2(pt, 0.5)).rgb;
 		} else if (uGradientColors == 4) {
-			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase + drift, 1.0, 1.0));
+			color = hsv2rgb(vec3(t * uGradientFreq + uGradientPhase + uPaletteShift + drift, 1.0, 1.0));
 		} else {
 			color = mix(uBaseColor, uTopColor, td);
 		}

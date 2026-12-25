@@ -169,6 +169,7 @@ type GridModelFrame struct {
 	Text   string
 	Follow bool // the Lissajous follows the keys
 	Dots   bool
+	Rest   bool // the beam is shown at rest, with no signal
 	// Rows are the picture's directions in the model's axes (FigureSeenFrom).
 	Rows [3][3]float64
 }
@@ -444,6 +445,7 @@ func (g *GridModel) soundNext(f *GridModelFrame, value func(id string) float64) 
 	}
 	peak := gridModelPeak(fig.Points)
 	level := float64(g.frame.Take(float32(peak), float32(f.frames())))
+	fig = fig.BeamRested(peak, f.Rest)
 	gain := value(g.Model + "-gain")
 	if gain <= 0 {
 		gain = 1
@@ -492,9 +494,10 @@ func (g *GridModel) stereoNext(f *GridModelFrame, value func(id string) float64)
 		g.figure = StereoFigure(v)
 	}
 	gain := max(value("stereo-gain"), 1e-3)
-	level := float64(g.frame.Take(float32(gridModelPeak(g.figure.Points)/gain), float32(f.frames())))
+	peak := gridModelPeak(g.figure.Points) / gain
+	level := float64(g.frame.Take(float32(peak), float32(f.frames())))
 	g.fitReach(float64(TakensFitExtent(float32(gain))) * level)
-	return g.figure
+	return g.figure.BeamRested(peak, f.Rest)
 }
 
 func (g *GridModel) fallNext(f *GridModelFrame) Figure {

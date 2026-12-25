@@ -55,6 +55,19 @@ func (s *soundViewing) level(mode string, peak float32) float32 {
 	return s.shown
 }
 
+// soundUpload draws a sound's figure, made at GAIN gain. With the beam at rest
+// that is a spot if Z on LINE shows it, and nothing if not.
+func (r *renderer) soundUpload(vertices []float32, gain float32) {
+	mode, n := r.drawMode, len(vertices)/4
+	if BeamRests(vertsPeak(vertices) / max(gain, 1e-3)) {
+		mode, n = glctx.Types.Points, 0
+		if style.beamRest {
+			n = 1
+		}
+	}
+	r.uploadVerticesOnly(vertices, mode, n)
+}
+
 // vertsPeak is the largest coordinate of vertices, of four numbers each.
 func vertsPeak(vertices []float32) float32 {
 	peak := float32(0)

@@ -88,11 +88,10 @@ func updateGradientUI() {
 		style.gradientSource == GradientSourceOff) // end in 2- / 3-color
 	// The period is the map WINDOW's width, and a window is something the hue
 	// sweep and the colormaps both have — it stopped being the rainbow's private
-	// knob when the colormaps gained a shift to slide along it. The shift itself
-	// stays a colormap control: the hue sweep's offset is uGradientPhase, which
-	// already exists and already animates.
+	// knob when the colormaps gained a shift to slide along it. The shift, as
+	// the drift, turns every map.
 	dim("grp-rainbow", style.gradientColors != 4 && style.gradientColors < colormap.First)
-	dim("grp-pshift", style.gradientColors < colormap.First)
+	dim("grp-pshift", style.gradientSource == GradientSourceOff)
 	dim("grp-foam", !waterActive()) // foam floats on the water, and only there
 	// The two rings, blank when the model on screen cannot use them.
 	//

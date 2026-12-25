@@ -14,9 +14,19 @@ const persistFadeDefault = 10
 
 // persistModeSync keeps PERSIST's M (the lines kept in the model's
 // coordinates) and TRAIL's + (the screen kept) one or the other, as the
-// page does. Called with r.mu held.
+// page does, and M on while S, which sweeps what it keeps, is. Called with r.mu
+// held.
 func (r *Rack) persistModeSync(id, v string) {
+	if id == "persist-model" && v != "1" && r.value("persist-sweep") == "1" {
+		_ = r.set("persist-sweep", "0") //nolint:errcheck // a switch's own value
+	}
 	if v != "1" {
+		return
+	}
+	if id == "persist-sweep" {
+		if r.value("persist-model") != "1" {
+			_ = r.set("persist-model", "1") //nolint:errcheck // a switch's own value
+		}
 		return
 	}
 	other := map[string]string{"persist-model": "persist-trail", "persist-trail": "persist-model"}[id]
@@ -145,7 +155,7 @@ func (s *scene) persistFrame(frame *sceneframe.Frame, key string, pl persistLook
 // persistSet is what turning id to v does to the kept trail and its exports.
 func (r *Rack) persistSet(id, v string) {
 	switch id {
-	case "persist-model", "persist-trail":
+	case "persist-model", "persist-trail", "persist-sweep":
 		r.persistModeSync(id, v)
 	case "persist-export":
 		if v != "0" {

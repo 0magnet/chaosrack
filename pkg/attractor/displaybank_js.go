@@ -82,18 +82,19 @@ func init() {
 		drive: []string{"persist-model", "persist-sweep"},
 	}
 	// LINE: what is drawn over the trace, each a switch of its own: S the
-	// Poincaré section, G the graticule behind a scope trace.
-	over := []string{"sect-sw", "scope-grat"}
+	// Poincaré section, G the graticule behind a scope trace, Z the beam at
+	// rest while there is no signal (a scope's Z axis blanks it).
+	over := []string{"sect-sw", "scope-grat", "beam-rest"}
 	trioPrograms["line-width"] = trioProgram{
-		keys:     []string{"S", "G", ""},
+		keys:     []string{"S", "G", "Z"},
 		switches: over,
-		help:     []string{doc("trio.line-width=0"), doc("trio.line-width=1")},
+		help:     []string{doc("trio.line-width=0"), doc("trio.line-width=1"), doc("trio.line-width=2")},
 		press: func(i int) {
 			if i < len(over) {
 				setSwitch(over[i], !checkedOn(over[i]))
 			}
 		},
-		lits:  func() []bool { return []bool{checkedOn(over[0]), checkedOn(over[1]), false} },
+		lits:  func() []bool { return []bool{checkedOn(over[0]), checkedOn(over[1]), checkedOn(over[2])} },
 		drive: over,
 	}
 }

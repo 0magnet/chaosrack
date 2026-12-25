@@ -183,7 +183,7 @@ func (s *stereoInst) generate() {
 		// audio arrives, since the mode-entry fit saw whatever was here.
 		s.fitGain = 0
 		s.noteState(false, false, 0)
-		gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
+		gpu.soundUpload(vertices, s.gain)
 		return
 	}
 	// The whole window, every frame. There is no accumulation to get wrong and
@@ -198,10 +198,10 @@ func (s *stereoInst) generate() {
 	latProbe.saw("stereo", l, sr)
 	if !s.Frame(l, r, sr, sim.steps, smooth, vertices) {
 		// The trigger holds the last frame: re-upload it as it was.
-		gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
+		gpu.soundUpload(vertices, s.gain)
 		return
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
+	gpu.soundUpload(vertices, s.gain)
 	// The reference lines go up after the trace, as the Poincaré overlay
 	// does: a separate draw call over the finished figure.
 	s.drawGraticule()

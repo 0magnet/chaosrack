@@ -48,18 +48,21 @@ func SoundLevelStated(link string) bool {
 }
 
 // SoundFrame is the share of full scale that a sound's figure is framed for. It
-// starts as for a note on the Keys, whose stroke leaves the view for a moment.
-// A sound that stays outside is given room, once.
+// starts as for a key played on the Keys, so that one does not move it. The first
+// sound, if louder, is given its room at once, before there is a view of it to
+// hold still. A later one that stays outside is given room, once.
 type SoundFrame struct {
 	level   float32
+	heard   float32 // for how long there has been a sound, in sixtieths of a second
 	outside float32 // how long the sound has been outside, in sixtieths of a second
 	most    float32 // and the most it reached there
 }
 
 const (
-	soundFrameStart = 1.0 / 16
-	soundFrameEdge  = 1.3 // a figure a little larger than its frame is still seen
-	soundFrameWait  = 150 // longer than a held key takes to fade into the frame
+	soundFrameStart = 1.0 / 4 // a key's stroke is a third of full scale
+	soundFrameFirst = 30      // how long the first sound is given its room at once
+	soundFrameEdge  = 1.3     // a figure a little larger than its frame is still seen
+	soundFrameWait  = 150     // longer than a held key takes to fade into the frame
 	soundFrameRoom  = 1.2
 )
 
@@ -67,6 +70,13 @@ const (
 // second after the last.
 func (f *SoundFrame) Take(peak, frames float32) float32 {
 	f.level = max(f.level, soundFrameStart)
+	if f.heard < soundFrameFirst && !BeamRests(peak) {
+		f.heard += frames
+		if peak > f.level*soundFrameEdge {
+			f.level = min(peak, 1)
+		}
+		return f.level
+	}
 	if peak <= f.level*soundFrameEdge {
 		// A beat's gap does not start the wait again.
 		if f.outside = max(f.outside-frames/2, 0); f.outside == 0 {
@@ -76,9 +86,29 @@ func (f *SoundFrame) Take(peak, frames float32) float32 {
 	}
 	f.outside, f.most = f.outside+frames, max(f.most, peak)
 	if f.outside >= soundFrameWait {
-		*f = SoundFrame{level: min(f.most*soundFrameRoom, 1)}
+		*f = SoundFrame{level: min(f.most*soundFrameRoom, 1), heard: f.heard}
 	}
 	return f.level
+}
+
+// beamRestPeak is the peak, a share of full scale, under which a sound's figure
+// is smaller than a pixel.
+const beamRestPeak = 1e-4
+
+// BeamRests reports whether a sound that peaks at peak leaves the beam at rest,
+// in the middle of the screen. A scope blanks it then (its Z input).
+func BeamRests(peak float32) bool { return peak < beamRestPeak }
+
+// BeamRested is f, the figure of a sound that peaks at peak, or with the beam at
+// rest a spot if that is shown and nothing if not.
+func (f Figure) BeamRested(peak float64, shown bool) Figure {
+	if !BeamRests(float32(peak)) || len(f.Points) == 0 {
+		return f
+	}
+	if !shown {
+		return Figure{Kind: FigurePath}
+	}
+	return Figure{Kind: FigurePoints, Points: make([][3]float64, 1)}
 }
 
 // LinkZoom is the link key of the View module's Zoom.

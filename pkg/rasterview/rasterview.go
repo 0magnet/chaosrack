@@ -285,12 +285,13 @@ func (g Gradient) colorAt(x, y, z float32, minV, maxV [3]float32, age float32) [
 		if g.Reverse {
 			drift = -drift
 		}
-		return colorspace.FromHSV(t*g.Freq+g.Phase+drift, 1, 1)
+		return colorspace.FromHSV(t*g.Freq+g.Phase+g.Shift+drift, 1, 1)
 	}
 	if g.Colors >= 5 {
-		t = t*g.Freq + g.Shift // the colormap's window, folded below
+		t *= g.Freq // the colormap's window, folded below
 	}
-	if g.Drift != 0 || g.Colors >= 5 {
+	t += g.Shift
+	if g.Drift != 0 || g.Shift != 0 || g.Colors >= 5 {
 		t = colormap.DriftIndex(t, g.Drift, g.Reverse)
 	}
 	switch g.Colors {

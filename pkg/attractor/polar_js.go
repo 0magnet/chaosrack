@@ -167,7 +167,7 @@ func (p *polarMode) generatePolar() {
 	nv := takensVerts(n)
 	if avail < span+1 {
 		p.fitGain = 0 // camera was fitted to silence — refit on real data
-		gpu.uploadVerticesOnly(sim.vertBuf[:nv*4], gpu.drawMode, nv)
+		gpu.soundUpload(sim.vertBuf[:nv*4], p.gain)
 		return
 	}
 	latProbe.sawRing("polar", p.ring, p.w, span+1, sr)
@@ -230,7 +230,7 @@ func (p *polarMode) generatePolar() {
 		// The trail ramp, which is also what acolor.window's table indexes.
 		vertices[j+3] = float32(m) * invN
 	}
-	gpu.uploadVerticesOnly(vertices, gpu.drawMode, nv)
+	gpu.soundUpload(vertices, g)
 	if level := soundView.level("polar", vertsPeak(vertices)/g); p.fitGain == 0 || level != p.fitLevel {
 		// Fitted to the fixed scale's worst case rather than to this window's
 		// extent, and only when GAIN moves that case — see generateTakens for

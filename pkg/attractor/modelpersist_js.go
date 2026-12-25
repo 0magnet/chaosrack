@@ -52,6 +52,9 @@ func wirePersistControls() {
 			if mpersist.model && screen.Get("checked").Bool() {
 				setSwitch("persist-trail", false)
 			}
+			if !mpersist.model && checkedOn("persist-sweep") {
+				setSwitch("persist-sweep", false)
+			}
 			return nil
 		})
 		dom.On(screen, "change", func(js.Value, []js.Value) any {
@@ -73,6 +76,9 @@ func wirePersistControls() {
 	if sw := dom.Doc.Call("getElementById", "persist-sweep"); sw.Truthy() {
 		dom.On(sw, "change", func(js.Value, []js.Value) any {
 			mpersist.sweep = sw.Get("checked").Bool()
+			if mpersist.sweep && !checkedOn("persist-model") { // it sweeps what M keeps
+				setSwitch("persist-model", true)
+			}
 			return nil
 		})
 	}

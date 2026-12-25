@@ -60,10 +60,10 @@ recordings.
 
 ### The view holds still
 
-No view zooms by itself. XY, Takens, Stereo and Polar are framed for a
-note on the Keys, and a louder sound is drawn larger: the stroke of a note may
-leave the view for a moment. Only for a sound that stays outside for a few seconds
-does the view stand back, once. GAIN sizes the
+No view zooms by itself. XY, Takens, Stereo and Polar are framed for the
+stroke of a key on the Keys, or for the first sound if that is louder, and hold
+there: a louder sound is drawn larger. Only for a sound that stays outside for a
+few seconds does the view stand back, once. GAIN sizes the
 figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
 run, a figure's to its size, again when a knob of the model is turned, and
 otherwise it only makes room for one that leaves it. The Spectrogram and the
@@ -82,7 +82,7 @@ now. Turning the view turns the kept lines with it, so nothing smears. Each line
 fades out over the knob's seconds (1 to 60, default 10) and is added to what is
 under it. M and TRAIL's + (the screen kept) are one or the other.
 
-PERSIST's **S** button is the **sweep**. With it on, the rotation knobs and
+PERSIST's **S** button is the **sweep**, and turns M on. With it on, the rotation knobs and
 auto-rotate turn the model inside the kept frame, so what is kept is everything
 the model swept through, and a drag turns the view of all of it. With it off,
 rotation turns the view as it always has.

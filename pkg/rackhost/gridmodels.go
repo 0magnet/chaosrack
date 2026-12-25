@@ -61,7 +61,7 @@ func (g *gridStages) frameNow(r *Rack) {
 	f.Sweep, f.Feeds = s.sweepPos(), r.graphicArtistFeeds()
 	f.Text = strings.ToUpper(r.value("stext-in"))
 	f.Follow = r.value(attractor.LissajousKeysID) == "1"
-	f.Dots = r.value("use-points") == "1"
+	f.Dots, f.Rest = r.value("use-points") == "1", r.beamRest()
 }
 
 // cellStage is what a cell with a model of its own is drawn by.

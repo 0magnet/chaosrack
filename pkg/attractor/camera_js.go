@@ -92,8 +92,9 @@ type traceStyle struct {
 	bgColor         [3]float32
 	usePoints       bool
 	persistTrail    bool
-	gradientSource  int // gradient parameter source: 0=X,1=Y,2=Z,3=trail
-	gradientColors  int // palette: 1=mono,2=two-color,3=three-color,4=rainbow
+	beamRest        bool // the beam is shown at rest, with no signal (LINE's Z)
+	gradientSource  int  // gradient parameter source: 0=X,1=Y,2=Z,3=trail
+	gradientColors  int  // palette: 1=mono,2=two-color,3=three-color,4=rainbow
 	gradientReverse bool
 	gradientFreq    float32 // rainbow gradient cycles over the range (period control)
 	gradientPhase   float32 // animated rainbow hue offset (flows through the spectrum)

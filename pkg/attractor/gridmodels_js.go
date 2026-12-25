@@ -83,7 +83,7 @@ func (g *gridStages) frameBegin() {
 	}
 	f.Trail, f.Steps, f.Scale = sim.steps, sim.speedSteps, float64(sim.speedScale)
 	f.Cells = grid.n()
-	f.Window, f.Feeds, f.Text, f.Follow = g.window, gaFeeds, ftext.str, lissKeysOn
+	f.Window, f.Feeds, f.Text, f.Follow, f.Rest = g.window, gaFeeds, ftext.str, lissKeysOn, style.beamRest
 }
 
 // window is the newest n samples the frame shows.

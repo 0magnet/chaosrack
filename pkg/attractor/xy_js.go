@@ -373,6 +373,9 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 		x.noteState(false, false, 0)
 	}
 
+	if clearFirst {
+		drawn = x.rest(drawn)
+	}
 	// Draw as a flat 2D trace (no depth), so as a background it never occludes
 	// or z-fights the attractor layered on top.
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
@@ -429,6 +432,22 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	// same.
 	glctx.GL.Call("drawArraysInstanced", glctx.Types.LineStrip, 0, drawn, xyPassCount)
 	glctx.GL.Call("disable", glctx.Types.Blend)
+}
+
+// rest is how many of the line's drawn points are drawn: with no signal none, or
+// with Z on LINE a line as long as it is wide, the beam at rest.
+func (x *xyScope) rest(drawn int) int {
+	for _, v := range x.line[:2*drawn] {
+		if !BeamRests(abs32(v)) {
+			return drawn
+		}
+	}
+	if !style.beamRest || drawn < 2 {
+		return 0
+	}
+	wide := linedraw.PointSize(1) / float32(max(gpu.width, 1))
+	x.line[0], x.line[1], x.line[2], x.line[3] = -wide, 0, wide, 0
+	return 2
 }
 
 // xyPassCount is how many passes xyPasses draws.

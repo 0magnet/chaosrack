@@ -629,6 +629,7 @@ func resetAll() {
 	dom.Doc.Call("getElementById", "show-info").Set("checked", false)
 	info.hideInfoWindow()
 	style.persistTrail = false
+	style.beamRest = false
 	// The source and map rings are registry-owned, so the loop above has already
 	// put them back — including gradientSource / gradientColors and the blanking,
 	// because resetting a Control dispatches the change its own handler listens
@@ -678,7 +679,7 @@ func resetAll() {
 		{"color-key-sw", false}, // MAP K: the color key (colorkey_js.go), off until asked for
 		{"water-touch", true},   // DRIVE P: a drag makes waves (water_js.go)
 		{"cell-clear", false},
-		{"scope-grat", true}, // the graticule is what makes the trace measurable
+		{"beam-rest", false}, {"scope-grat", true}, // the graticule is what makes the trace measurable
 		// Back to recording the full canvas. This one is here because of what
 		// it LEAVES BEHIND: choosing a region draws a dashed outline that dims
 		// everything outside it, and the outline stays after the selection is
@@ -1061,6 +1062,13 @@ func wireColorAndViewControls() {
 		style.persistTrail = dom.Doc.Call("getElementById", "persist-trail").Get("checked").Bool()
 		return nil
 	})
+
+	if rest := dom.Doc.Call("getElementById", "beam-rest"); rest.Truthy() {
+		dom.On(rest, "change", func(js.Value, []js.Value) any {
+			style.beamRest = rest.Get("checked").Bool()
+			return nil
+		})
+	}
 
 	// Event: show info checkbox. The text lives in a window now (see
 	// infowindow_js.go) rather than in a caption pinned over the canvas, so

@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"strconv"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/notesched"
@@ -130,12 +131,42 @@ func TestAChordsPicturesShowIt(t *testing.T) {
 func TestTheSoundModelsAreFramedForANote(t *testing.T) {
 	for _, key := range []string{"xy", "takens", "stereo", "polar"} {
 		r, _ := idleRack(t, key)
-		if got := r.soundLevel(nil, 1); got != 1.0/16 {
-			t.Errorf("%s opens framed for %v of full scale, want 1/16", key, got)
+		if got := r.soundLevel(nil, 1); got != 1.0/4 {
+			t.Errorf("%s opens framed for %v of full scale, want 1/4", key, got)
 		}
 		r.opening.off = true
 		if got := r.soundLevel(nil, 1); got != 1 {
 			t.Errorf("%s in a link's own view is framed for %v, want full scale", key, got)
 		}
+	}
+}
+
+// With no signal the sound models draw nothing, in points as in lines, and a spot
+// with the beam shown at rest.
+func TestTheBeamIsBlankedInSilence(t *testing.T) {
+	for _, key := range []string{"xy", "takens", "stereo", "polar"} {
+		r, c := idleRack(t, key)
+		for _, dots := range []string{"0", "1"} {
+			for rest, want := range []int{0, 1} {
+				set(t, r, "use-points", dots, "beam-rest", strconv.Itoa(rest))
+				looks(t, r, c, 0.2)
+				if fig, _, _ := r.audioFigure(key); len(fig.Points) != want {
+					t.Errorf("%s, points %s, rest %d: %d points are drawn, want %d", key, dots, rest, len(fig.Points), want)
+				}
+			}
+		}
+	}
+}
+
+// S sweeps what M keeps, so it is never on alone.
+func TestSweepKeepsWhatItSweeps(t *testing.T) {
+	r, _ := idleRack(t, "globe")
+	set(t, r, "persist-sweep", "1")
+	if r.value("persist-model") != "1" {
+		t.Error("S leaves M off")
+	}
+	set(t, r, "persist-model", "0")
+	if r.value("persist-sweep") != "0" {
+		t.Error("M off leaves S on")
 	}
 }

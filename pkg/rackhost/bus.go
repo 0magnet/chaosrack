@@ -462,6 +462,7 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 		fig.Points[i] = [3]float64{p[0] * gain, p[1] * gain, p[2] * gain}
 	}
 	level := r.soundLevel(fig.Points, gain)
+	fig = fig.BeamRested(reachOf(fig.Points)/max(gain, 1e-3), r.beamRest())
 	switch key {
 	case "xy":
 		r.analyzers.deflected = level
@@ -585,8 +586,13 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 		st.fig = attractor.StereoFigure(st.v[:4*nv])
 	}
 	framed()
-	return st.fig, grat, fit
+	gain := max(r.number("stereo-gain"), 1e-3)
+	return st.fig.BeamRested(reachOf(st.fig.Points)/gain, r.beamRest()), grat, fit
 }
+
+// beamRest reports whether the beam is shown at rest, with no signal: LINE's Z.
+// Called with r.mu held.
+func (r *Rack) beamRest() bool { return r.value("beam-rest") == "1" }
 
 // stereoBudget is the Stereo Embedding's point budget, the page's default.
 const stereoBudget = 20000
