@@ -49,7 +49,7 @@ Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says whic
 ### Mouth
 
 <!-- key: fx-mout -->
-Mouth — the vowel, from one to the next as it is turned: a, e, i, o, u. Does nothing while VOWL is 0.
+Mouth — the vowel: ah at 0, eh in the middle and ee at 1. Does nothing while VOWL is 0.
 
 ### Echo time
 

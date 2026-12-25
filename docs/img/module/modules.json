@@ -4217,7 +4217,7 @@
       },
       {
         "label": "mouth",
-        "title": "13.3.1 · Mouth — the vowel, from one to the next as it is turned: a, e, i, o, u. Does nothing while VOWL is 0.",
+        "title": "13.3.1 · Mouth — the vowel: ah at 0, eh in the middle and ee at 1. Does nothing while VOWL is 0.",
         "positions": [
           {
             "label": "0",

@@ -32,7 +32,7 @@ The number in front is the module's place on the panel: bay, column. Open
 - **drive** — Drive — turns the sound up until its peaks are flattened, as an amplifier does. It gets thicker and rougher. At 0 it is out of the way.
 - **fold** — Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. The sound gets bright and metallic. It comes after DRIVE. At 0 it is out of the way.
 - **vowl** — Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says which. At 0 it is out of the way.
-- **mouth** — Mouth — the vowel, from one to the next as it is turned: a, e, i, o, u. Does nothing while VOWL is 0.
+- **mouth** — Mouth — the vowel: ah at 0, eh in the middle and ee at 1. Does nothing while VOWL is 0.
 - **time** — Echo time — how many seconds after the sound its echo comes.
 - **fbk** — Feedback — how much of each echo is echoed again. At 0 there is one, and near the top they go on for a long time. They always die away.
 - **echo** — Echo — how loud the echoes are beside the sound. At 0 there are none.
