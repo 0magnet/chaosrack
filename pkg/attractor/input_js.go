@@ -160,6 +160,7 @@ func wireModelInput() {
 	// rationale as mouse. Do NOT preventDefault here unconditionally — that
 	// breaks tap+drag on host-page links/buttons. Only preventDefault when
 	// we're actually starting a gesture (target isn't interactive).
+	fingers := modelFingers{}
 	pinching := false
 	pinchDist := 0.0
 	touchDist := func(touches js.Value) float64 {
@@ -174,7 +175,8 @@ func wireModelInput() {
 			return nil
 		}
 		e.Call("preventDefault")
-		touches := e.Get("touches")
+		fingers.land(e)
+		touches := fingers.of(e)
 		if run.selectedMode == "pong" {
 			// Every finger drives the paddle on its side — two players on
 			// one phone works.
@@ -205,7 +207,10 @@ func wireModelInput() {
 	})
 	dom.On(dom.Doc, "touchmove", func(this js.Value, args []js.Value) any {
 		e := args[0]
-		touches := e.Get("touches")
+		touches := fingers.of(e)
+		if touches.Length() == 0 {
+			return nil
+		}
 		if run.selectedMode == "pong" && !isInteractiveDragTarget(e.Get("target")) {
 			e.Call("preventDefault")
 			for i := range touches.Get("length").Int() {
@@ -240,11 +245,14 @@ func wireModelInput() {
 		dragMove(t.Get("clientX").Float(), t.Get("clientY").Float())
 		return nil
 	})
-	dom.On(dom.Doc, "touchend", func(this js.Value, args []js.Value) any {
-		if args[0].Get("touches").Get("length").Int() < 2 {
+	lifted := func(this js.Value, args []js.Value) any {
+		if !fingers.lift(args[0]) {
+			return nil
+		}
+		if len(fingers) < 2 {
 			pinching = false
 		}
-		if args[0].Get("touches").Get("length").Int() == 0 {
+		if len(fingers) == 0 {
 			grab.grabEnd() // last finger up: let go of the figure
 			beadHand.letGo()
 			playHand.letGo()
@@ -252,7 +260,9 @@ func wireModelInput() {
 		}
 		dragging = false
 		return nil
-	})
+	}
+	dom.On(dom.Doc, "touchend", lifted)
+	dom.On(dom.Doc, "touchcancel", lifted)
 
 	wireModelWheel()
 }
@@ -484,6 +494,7 @@ func wirePageTextPress() {
 		switch e.Get("type").String() {
 		case "mousedown", "touchstart":
 			selecting = pressTakesText(e.Get("target"))
+
 		case "mousemove":
 			selecting = selecting && e.Get("buttons").Int()&1 != 0
 		}

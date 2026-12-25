@@ -158,11 +158,13 @@ func TestAPianoKeyTakesTheKeyboardFromAField(t *testing.T) {
 		name            string
 		tag             string
 		running         bool
+		touched         bool
 		blurs, instGets bool
 	}{
-		{"a field, no instrument", "INPUT", false, true, false},
-		{"a field, the instrument running", "INPUT", true, true, true},
-		{"the page", "BODY", true, false, false},
+		{"a field, no instrument", "INPUT", false, false, true, false},
+		{"a field, the instrument running", "INPUT", true, false, true, true},
+		{"a field, by a finger", "INPUT", true, true, true, false},
+		{"the page", "BODY", true, false, false, false},
 	} {
 		keysState(t)
 		instrumentRunning = c.running
@@ -178,7 +180,7 @@ func TestAPianoKeyTakesTheKeyboardFromAField(t *testing.T) {
 		d.Set("activeElement", el)
 		d.Set("querySelector", query)
 		old := dom.Swap(d)
-		keyboardTake()
+		keyboardTake(c.touched)
 		dom.Swap(old)
 		blur.Release()
 		focus.Release()

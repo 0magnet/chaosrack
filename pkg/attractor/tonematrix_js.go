@@ -209,7 +209,8 @@ func tmPadAt(t js.Value) (c, r int, ok bool) {
 // paint, moving over a pad with the button down paints it, and a touch
 // follows the finger (touchmove keeps targeting the pad it started on, so
 // the pad under the finger is asked for, the keybed glissando pattern) and
-// can cross from the grid to the lanes.
+// can cross from the grid to the lanes. Each finger paints what the pad it
+// began on became.
 func (to *tonematrix) wirePads(body js.Value) {
 	press := func(c, r int) {
 		on := !to.isOn(c, r)
@@ -247,31 +248,36 @@ func (to *tonematrix) wirePads(body js.Value) {
 		to.setPad(c, r, to.paint == 1)
 		return nil
 	})
+	fingers := map[int]bool{} // what each finger paints, by its touch
 	body.Call("addEventListener", "touchstart", dom.FuncOf(func(_ js.Value, a []js.Value) any {
-		c, r, ok := tmPadAt(a[0].Get("target"))
-		if !ok {
-			return nil
-		}
-		a[0].Call("preventDefault")
-		to.touchAt = js.Global().Get("performance").Call("now").Float()
-		press(c, r)
+		touchesChanged(a[0], func(id int, t js.Value) {
+			c, r, ok := tmPadAt(t.Get("target"))
+			if !ok {
+				return
+			}
+			a[0].Call("preventDefault")
+			to.touchAt = js.Global().Get("performance").Call("now").Float()
+			press(c, r)
+			fingers[id], to.paint = to.paint == 1, -1
+		})
 		return nil
 	}), map[string]any{"passive": false})
 	body.Call("addEventListener", "touchmove", dom.FuncOf(func(_ js.Value, a []js.Value) any {
-		if to.paint < 0 {
-			return nil
-		}
-		e := a[0]
-		e.Call("preventDefault")
-		t := e.Get("touches").Index(0)
-		if c, r, ok := tmPadAt(dom.Doc.Call("elementFromPoint", t.Get("clientX").Float(), t.Get("clientY").Float())); ok {
-			to.setPad(c, r, to.paint == 1)
-		}
+		touchesChanged(a[0], func(id int, t js.Value) {
+			on, painting := fingers[id]
+			if !painting {
+				return
+			}
+			a[0].Call("preventDefault")
+			if c, r, ok := tmPadAt(dom.Doc.Call("elementFromPoint", t.Get("clientX").Float(), t.Get("clientY").Float())); ok {
+				to.setPad(c, r, on)
+			}
+		})
 		return nil
 	}), map[string]any{"passive": false})
 	for _, ev := range []string{"touchend", "touchcancel"} {
-		dom.On(body, ev, func(js.Value, []js.Value) any {
-			to.paint = -1
+		dom.On(body, ev, func(_ js.Value, a []js.Value) any {
+			touchesChanged(a[0], func(id int, _ js.Value) { delete(fingers, id) })
 			return nil
 		})
 	}

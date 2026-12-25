@@ -294,8 +294,7 @@ func (d *drumKit) buildDrumPads(host js.Value) {
 		d.pads[n] = pad
 		host.Call("appendChild", pad)
 	}
-	strike := func(e js.Value, vel int) {
-		el := e.Get("target")
+	strike := func(e, el js.Value, vel int) {
 		if el.Truthy() && !el.Call("hasAttribute", "data-drum").Bool() {
 			el = el.Call("closest", "[data-drum]")
 		}
@@ -320,11 +319,11 @@ func (d *drumKit) buildDrumPads(host js.Value) {
 				vel = int(127 - 87*min(max(f, 0), 1))
 			}
 		}
-		strike(e, vel)
+		strike(e, e.Get("target"), vel)
 		return nil
 	})
 	dom.On(host, "touchstart", func(_ js.Value, a []js.Value) any {
-		strike(a[0], drumkit.KeypadVelocity)
+		touchesChanged(a[0], func(_ int, t js.Value) { strike(a[0], t.Get("target"), drumkit.KeypadVelocity) })
 		return nil
 	})
 }

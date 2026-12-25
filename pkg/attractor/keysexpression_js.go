@@ -19,8 +19,6 @@ type keysHand struct {
 	bend, press js.Value
 	force       float64         // the pressure, 0 to 1
 	keys        map[int]float64 // what a MIDI keyboard says of each key
-	y           float64         // where a pointer went down on a key
-	level       float64         // and how hard, which a glissando goes on at
 }
 
 var hand keysHand
@@ -81,22 +79,22 @@ func (h *keysHand) keyPressed(midi int, x float64) {
 	h.pressSet(most)
 }
 
-// down is the level a pointer at p strikes the key el at.
-func (h *keysHand) down(el, p js.Value) float64 {
-	h.y, h.level = p.Get("clientY").Float(), 1
+// strikeLevel is the level a finger at y strikes the key el at.
+func (h *keysHand) strikeLevel(el js.Value, y float64) float64 {
 	if synth.Expression.Touch == 0 {
-		return h.level
+		return 1
 	}
 	box := el.Call("getBoundingClientRect")
-	h.level = synth.Expression.TouchVelocity((h.y - box.Get("top").Float()) / box.Get("height").Float())
-	return h.level
+	return synth.Expression.TouchVelocity((y - box.Get("top").Float()) / box.Get("height").Float())
 }
 
-// pulled is the pointer at p on the key el it holds.
-func (h *keysHand) pulled(el, p js.Value) {
-	if synth.Expression.Press.Depth != 0 && el.Truthy() {
-		h.pressSet(keysynth.PressPulled(p.Get("clientY").Float()-h.y, el.Get("offsetHeight").Float()))
+// pulled is the pressure a finger at p, that went down at downY, puts on the
+// key el it holds, if the keys take one.
+func (h *keysHand) pulled(el js.Value, downY float64, p js.Value) (float64, bool) {
+	if synth.Expression.Press.Depth == 0 || !el.Truthy() {
+		return 0, false
 	}
+	return keysynth.PressPulled(p.Get("clientY").Float()-downY, el.Get("offsetHeight").Float()), true
 }
 
 // follows adds the voltage from, in cents, to the pitch of the sources.

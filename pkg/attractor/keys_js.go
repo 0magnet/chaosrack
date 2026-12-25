@@ -36,23 +36,21 @@ var noteNames = []string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "
 // held.
 type keyboard struct {
 	voicePool
-	room      synthRoom
-	stereo    keysStereo
-	tone      keysTone
-	arp       keyArp
-	pedal     keyPedal
-	hand      harmony.ChordHand // the chords held (figurehand_js.go)
-	on        bool
-	ctx       js.Value          // shared ctx while the lease is held
-	voices    map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
-	strikes   StrikeLog
-	keyEls    map[int]js.Value // midi note → key element (highlight)
-	anchor    int              // midi note the Z row's C lands on
-	mouseNote int              // note held by the current mouse drag
-	touchNote int              // note held by the current touch (glissando)
-	// Where and when the drag or touch was last seen, for the glide between
-	// that and the next event (glide).
-	lastX, lastY, lastT float64
+	room    synthRoom
+	stereo  keysStereo
+	tone    keysTone
+	arp     keyArp
+	pedal   keyPedal
+	hand    harmony.ChordHand // the chords held (figurehand_js.go)
+	on      bool
+	ctx     js.Value          // shared ctx while the lease is held
+	voices  map[int]*keyVoice // held midi note → its voice (keysvoice_js.go)
+	strikes StrikeLog
+	keyEls  map[int]js.Value // midi note → key element (highlight)
+	anchor  int              // midi note the Z row's C lands on
+	mouse   keyFinger        // the note held by the current mouse drag
+	// fingers are the notes held by touch, by the touch's identifier.
+	fingers map[int]*keyFinger
 	// Made once and shared by every note: the organ's waveform, and the
 	// burst of noise that is the piano's hammer.
 	organWave, hammerBuf js.Value
@@ -65,8 +63,8 @@ var keys = keyboard{
 	voicePool: voicePool{sourcesMost: keysSourcesMost},
 	voices:    map[int]*keyVoice{},
 	keyEls:    map[int]js.Value{},
-	mouseNote: -1,
-	touchNote: -1,
+	mouse:     keyFinger{note: -1},
+	fingers:   map[int]*keyFinger{},
 }
 
 // keysRange returns the keybed's midi range: the whole piano, A0..C8. It was
@@ -163,66 +161,30 @@ func (k *keyboard) buildKeysBed() {
 			e := a[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
-			keyboardTake()
-			k.mouseNote = midi
-			k.markDrag(e)
-			k.noteOnAt(midi, 0, hand.down(el, e))
+			keyboardTake(false)
+			k.land(&k.mouse, midi, el, e)
 			return nil
 		})
-		dom.On(el, "touchstart", func(this js.Value, a []js.Value) any {
-			a[0].Call("preventDefault")
-			keyboardTake()
-			k.touchNote = midi
-			k.markDrag(a[0].Get("touches").Index(0))
-			k.noteOnAt(midi, 0, hand.down(el, a[0].Get("touches").Index(0)))
-			return nil
-		})
-		for _, ev := range []string{"touchend", "touchcancel"} {
-			dom.On(el, ev, func(this js.Value, a []js.Value) any {
-				// The touch may have slid to another key (glissando below) —
-				// release whichever note the finger ended on, and the origin.
-				k.noteOff(midi)
-				if k.touchNote >= 0 && k.touchNote != midi {
-					k.noteOff(k.touchNote)
-				}
-				k.touchNote = -1
-				hand.pressSet(0)
-				return nil
-			})
-		}
 	}
 	bed.Call("appendChild", whites)
 	bed.Call("appendChild", blacks)
 	// Glissando, by the bed rather than by each key: a key only hears about
 	// the pointer when it lands on it, and a fast drag lands on few of the
 	// keys it crosses (glide). Mouse only while a drag is in progress with the
-	// button still down (buttons==0 heals a mouseup we never saw); touchmove
-	// keeps targeting the starting key, so the finger is tracked the same way.
+	// button still down (buttons==0 heals a mouseup we never saw).
 	dom.On(bed, "mousemove", func(this js.Value, a []js.Value) any {
 		e := a[0]
-		if k.mouseNote < 0 {
+		if k.mouse.note < 0 {
 			return nil
 		}
 		if int(e.Get("buttons").Float())&1 == 0 {
-			k.noteOff(k.mouseNote)
-			k.mouseNote = -1
+			k.lift(&k.mouse)
 			return nil
 		}
-		k.glide(e.Get("clientX").Float(), e.Get("clientY").Float(), &k.mouseNote)
-		hand.pulled(k.keyEls[k.mouseNote], e)
+		k.slide(&k.mouse, e)
 		return nil
 	})
-	dom.On(bed, "touchmove", func(this js.Value, a []js.Value) any {
-		e := a[0]
-		e.Call("preventDefault")
-		if k.touchNote < 0 {
-			return nil
-		}
-		t := e.Get("touches").Index(0)
-		k.glide(t.Get("clientX").Float(), t.Get("clientY").Float(), &k.touchNote)
-		hand.pulled(k.keyEls[k.touchNote], t)
-		return nil
-	})
+	k.wireKeyFingers(bed)
 }
 
 // ── Voice engine ─────────────────────────────────────────────────────────
@@ -326,8 +288,8 @@ func (k *keyboard) passNote(midi int, t0, dur, level float64) {
 	}
 }
 
-// glide moves a drag's note to the key under (x, y), sounding every key on
-// the straight line from where the pointer was last seen.
+// glide moves a finger's note to the key under (x, y), sounding every key on
+// the straight line from where the finger was last seen.
 //
 // One key per event was what played. A pointer moving faster than a key per
 // frame crosses several between two events, and only the one it landed on
@@ -335,56 +297,57 @@ func (k *keyboard) passNote(midi int, t0, dur, level float64) {
 // walked a few pixels at a time, every key on it is collected in order, and
 // the ones before the last are played as passing notes spread across the time
 // since the last event — a run, not a chord, at the speed the hand went.
-func (k *keyboard) glide(x, y float64, note *int) {
+func (k *keyboard) glide(x, y float64, f *keyFinger) {
 	now := js.Global().Get("performance").Call("now").Float() / 1000
-	x0, y0, dt := k.lastX, k.lastY, now-k.lastT
-	k.lastX, k.lastY, k.lastT = x, y, now
-	path := keysynth.GlidePath(x0, y0, x, y, *note, k.midiAt)
+	x0, y0, dt := f.x, f.y, now-f.t
+	f.x, f.y, f.t = x, y, now
+	path := keysynth.GlidePath(x0, y0, x, y, f.note, k.midiAt)
 	if len(path) == 0 {
 		return
 	}
 	last := path[len(path)-1]
-	if *note >= 0 {
-		k.noteOff(*note)
+	was := f.note
+	f.note = last
+	if was >= 0 && !k.fingered(was) {
+		k.noteOff(was)
 	}
-	*note = last
 	passing := path[:len(path)-1]
 	ctx := k.ensureGraph()
 	if len(passing) == 0 || !ctx.Truthy() || synth.Arp.On() || keyChord().Notes > 0 {
-		k.noteOnAt(last, 0, hand.level)
+		k.noteOnAt(last, 0, f.level)
 		return
 	}
 	per := keysynth.GlideSpan(dt) / float64(len(path))
 	t := ctx.Get("currentTime").Float()
 	for i, m := range passing {
-		k.passNote(m, t+float64(i)*per, per, hand.level)
+		if !k.fingered(m) { // it sounds already, under another finger
+			k.passNote(m, t+float64(i)*per, per, f.level)
+		}
 	}
 	// The key it lands on is heard after the run, not under it: struck at
 	// the end of the run, on the audio clock.
-	k.noteOnAt(last, t+float64(len(passing))*per, hand.level)
-}
-
-// markDrag records where a drag or touch began, which is where the first
-// glide is walked from.
-func (k *keyboard) markDrag(p js.Value) {
-	k.lastX, k.lastY = p.Get("clientX").Float(), p.Get("clientY").Float()
-	k.lastT = js.Global().Get("performance").Call("now").Float() / 1000
+	k.noteOnAt(last, t+float64(len(passing))*per, f.level)
 }
 
 // midiAt is the key under a point on the page.
 func (k *keyboard) midiAt(x, y float64) (int, bool) {
-	el := dom.Doc.Call("elementFromPoint", x, y)
+	m, _, ok := keyOf(dom.Doc.Call("elementFromPoint", x, y))
+	return m, ok
+}
+
+// keyOf is the key el is, or is in, and its element.
+func keyOf(el js.Value) (int, js.Value, bool) {
 	if !el.Truthy() {
-		return 0, false
+		return 0, el, false
 	}
 	if !el.Call("hasAttribute", "data-midi").Bool() {
 		el = el.Call("closest", "[data-midi]")
 		if !el.Truthy() {
-			return 0, false
+			return 0, el, false
 		}
 	}
 	m, err := strconv.Atoi(el.Call("getAttribute", "data-midi").String())
-	return m, err == nil
+	return m, el, err == nil
 }
 
 func (k *keyboard) soundOff(midi int) {
@@ -412,7 +375,8 @@ func (k *keyboard) allOff() {
 	}
 	k.hand.Clear()
 	clear(k.pedal.kept)
-	k.mouseNote = -1
+	k.mouse = keyFinger{note: -1}
+	clear(k.fingers)
 }
 
 // keyNote is the note a keydown plays, and whether it plays one: a tracker
@@ -450,14 +414,15 @@ func keyTargetTakesText(t js.Value) bool {
 
 // keyboardTake gives the computer keyboard to the Keys as a piano key is
 // pressed. The press keeps the focus where it was, so a text field clicked
-// earlier went on taking the letters.
-func keyboardTake() {
+// earlier went on taking the letters. By a finger the instrument's terminal
+// is not given the keyboard: an on-screen one would stay up for it.
+func keyboardTake(touched bool) {
 	el := dom.Doc.Get("activeElement")
 	if !keyTargetTakesText(el) {
 		return
 	}
 	el.Call("blur")
-	if !instrumentRunning || instrumentTextTaking {
+	if touched || !instrumentRunning || instrumentTextTaking {
 		return
 	}
 	if ta := dom.Doc.Call("querySelector", "#instrument textarea.xterm-helper-textarea"); ta.Truthy() {
@@ -524,10 +489,8 @@ func (k *keyboard) wireKeysModule() {
 	// Release the mouse-drag note anywhere; silence everything on tab blur
 	// so no note can stick when focus leaves.
 	dom.On(dom.Doc, "mouseup", func(this js.Value, a []js.Value) any {
-		if k.mouseNote >= 0 {
-			k.noteOff(k.mouseNote)
-			k.mouseNote = -1
-			hand.pressSet(0)
+		if k.mouse.note >= 0 {
+			k.lift(&k.mouse)
 		}
 		return nil
 	})
