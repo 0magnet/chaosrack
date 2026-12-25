@@ -159,17 +159,13 @@ func DrawRackFrom(keys, cats []string, slots []int, capacity int, monitors map[s
 	return drawRack(om, items, packBySection(items, capacity, monitors), capacity, monitors)
 }
 
-// bayScreenKeys is which modules carry a screen of their own, mirroring
-// bayScreens in the js half — the pure side needs it to draw the same bays.
-var bayScreenKeys = map[string]bool{"monitor": true, "record": true, "scope 1": true}
-
 // drawLead is whether a measured module must open a bay, by the same rule
 // the page applies: it carries a screen, or it is a model row's head. A head
 // is a card whose name is its own category's, "Attractors" or "Attractors 2";
 // the Analysis meter shares a name with a category but is not a card, so it
 // is not taken for one.
 func drawLead(key string, cats []string, i int) bool {
-	if bayScreenKeys[key] {
+	if moduleHeads(key) {
 		return true
 	}
 	if i >= len(cats) || cats[i] == "" {

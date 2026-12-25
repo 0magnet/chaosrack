@@ -69,12 +69,6 @@ const (
 // EFFECTS, after it, so that the bays before keep their numbers.
 var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true}
 
-// bayLeadModules each start a bay: an instrument wide enough to be one, the
-// keyboard's synthesizer, the keyboard, the tone matrix, and the Player
-// with the Drums after it, the Looper, and Wander, rather than two things half-way along a row of
-// generators.
-var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true, "player": true, "looper": true, "wander": true}
-
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
 //
@@ -125,115 +119,20 @@ var sectionTitle = map[string]string{
 	secEffects: "EFFECTS",
 }
 
-// moduleSections maps a module's key — its header text, lowercased, which is
-// what rack-go names it by — to the bay it belongs in.
-//
-// A table rather than a class on each element because the grouping is a
-// statement about the INSTRUMENT, not about the markup: it is the same
-// grouping manual/routing.md draws, and the two should be read together.
-// A module missing from here is caught by a test rather than quietly
-// landing in whatever bay it was declared next to.
-var moduleSections = map[string]string{
-	// The Console module ends the display bay, in the slot its five modules
-	// leave: where the model is chosen, beside how it is drawn. Filed under
-	// CONSOLE it packed into the spare slot at the end of the bay after,
-	// among the modules that only some models bring into play.
-	"console": secDisplay,
-	// The capture monitor leads the Console bay: it carries a screen, so it
-	// leads a bay wherever it goes, and capture is the Console's, as saving
-	// and recalling the rack is. See moduleOrder.
-	"record": secConsole,
-	// Saving and recalling the whole rack is the Console's job.
-	"presets": secConsole,
-	// Timing measures the INSTRUMENT, not the signal: how fast the rack
-	// draws. (The Lyapunov readout, which said whether the running model is
-	// chaotic, is on the Visual head now, with the model.) A global fact, at
-	// the top where it is found without hunting.
-	"timing": secConsole,
-	// How the whole rack looks: interface size, knob faces, LED color, the
-	// rack's metalwork. About the instrument, not about the picture.
-	"style": secConsole,
-
-	// The meters, together in the Console bay: the scope bay above the
-	// generators is its tube, its knobs and the oscillators now, and the
-	// meters that shared a bay with the test signals moved here, where the
-	// Console and Timing already were (moduleOrder).
-	"counter":       secConsole,
-	"distortion":    secConsole,
-	"loudness":      secConsole,
-	"wow & flutter": secConsole,
-	"features":      secConsole,
-
-	"radio": secRadio,
-
-	// The rack-wide patch panel: any audio feature to any knob, on either
-	// side of the line. Global like the Console it sits beside.
-
-	// The model's own controls (the demo models' panels are in its bank now).
-	// secModel means "part of the instrument rather than of the rack", and
-	// moduleSection turns that into the running model's category row.
-	"equation": secModel,
-
-	"grid":            secDisplay,
-	"monitor":         secDisplay,
-	"view":            secDisplay,
-	"display":         secDisplay,
-	"layers · colors": secDisplay,
-	// (What is switched on over the picture — the section through a flow, the
-	// water in front of it, the weight of a Turtle walk, the spectrogram, the
-	// lattice — is in the model bank, in the room the model's constants leave:
-	// homedmods_js.go, latticebank_js.go.)
-
-	// Everything that MAKES a signal, under the scope that draws one.
-	"scope 1": secGen,
-	"scope 2": secGen,
-	"scope 3": secGen,
-	"scope 4": secGen,
-	"gen 1":   secGen,
-	"gen 2":   secGen,
-	"gen 3":   secGen,
-	"gen 4":   secGen,
-	// The keyboard's synthesizer, a bay of its own above it (synth_js.go).
-	"synth":           secGen,
-	"string · stereo": secGen,
-	"wave · fm · fan": secGen,
-	"noise":           secGen,
-	"filter · tune":   secGen,
-	"amp":             secGen,
-	"keys":            secGen,
-	"matrix":          secGen,
-	// The MIDI file player and the drum pads it and the keypad play, a bay
-	// of their own under the Matrix (drums_js.go, player_js.go).
-	"player": secGen,
-	"drums":  secGen,
-	"looper": secGen,
-	"wander": secGen,
-	"voice":  secGen,
-
-	// The routing bay: the Mixer, where every sound goes, and the Mod matrix,
-	// where the rack's signal goes to the controls. Side by side, because
-	// the one makes the signal the other reads.
-	"mixer": secMod,
-	"mod":   secMod,
-
-	"effects":    secEffects,
-	"wobbulator": secEffects,
-}
-
 // moduleSection is the bay a module belongs in. A module nobody has placed
 // goes to UTILITY rather than to the front: an unplaced module is a mistake
 // to notice, and the last bay is where it will be noticed without being in
 // the way of the signal path.
 func moduleSection(key string) string {
-	if s, ok := moduleSections[key]; ok {
+	if m := ModuleOf(key); m != nil {
 		// The model's own panels go wherever the model is, which is its
 		// category's row. secModel in the table is a statement about what the
 		// module IS — part of the instrument rather than of the rack — and
 		// modelRowSection turns that into which row it is in today.
-		if s == secModel {
+		if m.Section == secModel {
 			return modelRowSection()
 		}
-		return s
+		return m.Section
 	}
 	// A category row names itself: its module's header IS the category, so
 	// there is nothing to write in the table above and nothing that can
@@ -279,13 +178,13 @@ func packBySection(items []packItem, capacity int, monitor map[string]int) [][]i
 
 // markBayLeads is the items with this rack's own breaks marked: the first
 // module with any width in each of bayOpeningSections, and every one of
-// bayLeadModules. Here rather than where the items are read off the page, so
+// the modules that say so. Here rather than where the items are read off the page, so
 // the page and every drawing of the rack (rackascii.go) pack the same bays.
 func markBayLeads(items []packItem) []packItem {
 	out := slices.Clone(items)
 	opened := map[string]bool{}
 	for i, it := range out {
-		if bayLeadModules[it.Key] {
+		if moduleLeads(it.Key) {
 			out[i].Break = true
 		}
 		if bayOpeningSections[it.Section] && !opened[it.Section] && it.Slots > 0 {
@@ -310,7 +209,7 @@ var bayMonitorSlots = map[string]int{}
 // sectionOrderOf is the order the packer takes items in: section by section
 // in sectionOrder, and anything in no known section last.
 //
-// Within a section the running model's own panels (a module the table files
+// Within a section the running model's own panels (a module rackModules files
 // under secModel, such as Parameters or Loader) come after the category's
 // own modules. Document order put Custom's Parameters BEFORE the Custom
 // head, so the module packed into the bay before its head and the head
@@ -321,7 +220,7 @@ func sectionOrderOf(items []packItem) []int {
 		for _, panel := range []bool{false, true} {
 			from := len(order)
 			for i, it := range items {
-				if it.Section == s && (moduleSections[it.Key] == secModel) == panel {
+				if it.Section == s && moduleOfModel(it.Key) == panel {
 					order = append(order, i)
 				}
 			}
@@ -338,38 +237,6 @@ func sectionOrderOf(items []packItem) []int {
 		}
 	}
 	return order
-}
-
-// moduleOrder is the order within a section where it matters more than the
-// order the modules were declared in. The display bay: what places the model
-// on screen (its pose, its position, the lattice it may be drawn in, how many
-// views, how it is drawn), then how it is colored, then the Console module,
-// where the model is chosen.
-//
-// The Console bay reads left to right from the capture monitor, which leads
-// it, and the rack itself (Style, Presets) to the meters, with Timing,
-// the rack's own meter, last. (Model Out, the model as sound, is in the
-// model's own bank now: modelOutParams.)
-//
-// The scope bays are each scope beside the generator it starts on, and
-// they are listed so they come before Keys and the Matrix, which open bays
-// of their own.
-//
-// Anything not listed keeps its declared order, after these.
-var moduleOrder = []string{
-	"monitor", "view", "grid", "display", "layers · colors", "console",
-	"record", "style", "presets", "counter", "distortion", "loudness", "wow & flutter", "features", "timing",
-	"scope 1", "gen 1", "scope 2", "gen 2", "scope 3", "gen 3", "scope 4", "gen 4",
-	"synth", "string · stereo", "wave · fm · fan", "noise", "filter · tune", "amp",
-	"mixer", "mod",
-}
-
-// moduleRank is a module's place in moduleOrder, or after all of it.
-func moduleRank(key string) int {
-	if i := slices.Index(moduleOrder, key); i >= 0 {
-		return i
-	}
-	return len(moduleOrder)
 }
 
 // BayTitle is bay n as its heading names it: its number and its section, as

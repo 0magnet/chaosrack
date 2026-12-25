@@ -68,7 +68,8 @@ func TestAnOversizedModuleDoesNotSwallowTheNextSection(t *testing.T) {
 // silently; one with no title draws a blank label.
 func TestEverySectionIsOrderedAndNamed(t *testing.T) {
 	seen := map[string]bool{}
-	for key, s := range moduleSections {
+	for _, m := range rackModules {
+		key, s := m.Key(), m.Section
 		seen[s] = true
 		if sectionRank(s) >= len(sectionOrder) {
 			t.Errorf("module %q is in section %q, which has no place in the stack", key, s)
@@ -82,7 +83,7 @@ func TestEverySectionIsOrderedAndNamed(t *testing.T) {
 	// And every declared section is actually used, or it is a bay that will
 	// never appear and a name nobody will see. A model row is used by its
 	// own category module, which is generated rather than listed in
-	// moduleSections, so it is matched by name instead. UTILITY is where an
+	// rackModules, so it is matched by name instead. UTILITY is where an
 	// unplaced module lands, so it is right for it to be empty.
 	for _, s := range sectionOrder {
 		if seen[s] || isCategorySection(s) || s == secUtility {

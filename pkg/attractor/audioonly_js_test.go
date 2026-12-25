@@ -2,16 +2,16 @@
 
 package attractor
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
-func TestTheAudioRackKeepsOnlyModulesThatExist(t *testing.T) {
-	have := map[string]bool{"visual": true, "visual · model": true}
-	for _, k := range declaredModuleKeys(t) {
-		have[k] = true
-	}
-	for k := range audioRackModules {
-		if !have[k] {
-			t.Errorf("audioRackModules keeps %q, which the panel does not declare", k)
+func TestTheAudioRackKeepsThePictureAndItsMeters(t *testing.T) {
+	want := []string{"visual", "visual · model", "monitor", "view", "grid", "display", "layers · colors", "console", "record", "presets", "loudness", "features", "radio"}
+	for _, k := range append(declaredModuleKeys(t), "visual", "visual · model", "mixer", "synth", "wander") {
+		if got := audioRackModule(k); got != slices.Contains(want, k) {
+			t.Errorf("the audio rack keeping %q is %v", k, got)
 		}
 	}
 }

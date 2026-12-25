@@ -11,16 +11,17 @@ func audioRackModel(mode string) bool { return ModelOf(mode).Sound }
 // audioRackStartModel is the model the audio rack starts on.
 const audioRackStartModel = "spectrogram"
 
-// audioRackModules are the modules the audio rack keeps, by header: the
+// audioRackModule reports whether the audio rack keeps module key: the
 // models and their bank, how the picture is drawn, the console, saving and
 // recording, and the meters that read a program rather than a test signal.
 // The generators, the synth, the scopes, the Mixer and the Mod matrix are
 // what makes or routes a signal, and the stream is the signal.
-var audioRackModules = map[string]bool{ //nolint:unused // only the js build has a panel
-	"visual": true, "visual · model": true,
-	"monitor": true, "view": true, "grid": true, "display": true, "layers · colors": true,
-	"console": true, "record": true, "presets": true,
-	"loudness": true, "features": true, "radio": true,
+func audioRackModule(key string) bool { //nolint:unused // only the js build has a panel
+	if key == "visual" || key == "visual · model" {
+		return true
+	}
+	m := ModuleOf(key)
+	return m != nil && m.InAudioRack
 }
 
 // audioRackGroups is modeGroups with only the audio rack's models, and the

@@ -35,6 +35,6 @@ func audioRackCut(els js.Value) {
 	for i := range els.Get("length").Int() {
 		m := els.Index(i)
 		key := moduleKeyOf(m)
-		m.Get("classList").Call("toggle", audioRackCutClass, key != "" && !audioRackModules[key])
+		m.Get("classList").Call("toggle", audioRackCutClass, key != "" && !audioRackModule(key))
 	}
 }

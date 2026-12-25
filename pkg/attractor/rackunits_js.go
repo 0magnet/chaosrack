@@ -216,26 +216,6 @@ func moduleSlots(m js.Value) int {
 // not about appearance, and because the drag code rewrites className.
 const bayHeadAttr = "data-bayhead"
 
-// bayScreens are the modules OUTSIDE the model rows that carry a screen,
-// and so lead a bay for the same reason a model row's head does.
-//
-// Two of them lead (the desk's monitor went with the Desk module): the
-// capture preview, and the first scope, which the other three follow in its
-// bay, each beside its generator — named here too, as screens that do not
-// lead. A test keeps the list honest: every module in the rack with a canvas
-// in it is either a row head or named here. It is a list and not a query because the
-// packer runs on slot counts before anything has been laid out, and because
-// a module acquiring a canvas should be a decision about where it goes
-// rather than a silent relayout.
-var bayScreens = map[string]bool{
-	"monitor": true, // the picture, at the head of the display bay
-	"record":  true, // the capture preview
-	"scope 1": true, // the tube, at the head of the generators
-	"scope 2": false,
-	"scope 3": false,
-	"scope 4": false,
-}
-
 // relayoutUnits is the whole of the new level: measure, pack, and put each
 // module in the unit it belongs to.
 //
@@ -302,7 +282,7 @@ func relayoutUnits() {
 		// element as a category card does, so anything that reads the rack
 		// off the page (chaosrack rack, the terminal panel) files it in the
 		// same bay rather than guessing without knowing what is running.
-		if moduleSections[key] == secModel {
+		if moduleOfModel(key) {
 			if activeCategory != "" {
 				m.Call("setAttribute", "data-cat", activeCategory)
 			} else {
@@ -313,7 +293,7 @@ func relayoutUnits() {
 			Key:     key,
 			Slots:   w,
 			Section: sectionOfModule(m),
-			Lead:    m.Call("getAttribute", bayHeadAttr).Truthy() || bayScreens[key],
+			Lead:    m.Call("getAttribute", bayHeadAttr).Truthy() || moduleHeads(key),
 		})
 	}
 	if len(mods) == 0 {
@@ -721,7 +701,7 @@ func frameAvailWidthPx(f js.Value) float64 {
 }
 
 // moduleKeyOf is a module's key: its header text, lowercased, which is what
-// rack-go names it by and what moduleSections is keyed on.
+// rack-go names it by and what rackModules is known by.
 func moduleKeyOf(m js.Value) string {
 	h := m.Call("querySelector", ".sect-hdr")
 	if !h.Truthy() {

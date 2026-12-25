@@ -23,36 +23,33 @@ func TestEveryDeclaredModuleHasABay(t *testing.T) {
 		t.Fatalf("only found %d modules in the markup — the parser has stopped matching", len(keys))
 	}
 	for _, k := range keys {
-		if _, ok := moduleSections[k]; !ok {
-			t.Errorf("module %q has no bay; add it to moduleSections (see manual/routing.md)", k)
+		if ModuleOf(k) == nil {
+			t.Errorf("module %q has no bay; add it to rackModules (see manual/routing.md)", k)
 		}
 	}
 }
 
-// And every bay names modules that exist. A key that matches nothing is a
+// And rackModules names modules that exist. A key that matches nothing is a
 // module that was renamed or removed, and the entry left behind is a
 // grouping decision about a thing that is not there.
 func TestEveryBayNamesAModuleThatExists(t *testing.T) {
-	have := map[string]bool{}
-	for _, k := range declaredModuleKeys(t) {
-		have[k] = true
+	have := map[string]bool{
+		// Built at runtime by code of their own rather than declared in the
+		// markup: the Mod matrix (buildModMatrix), Custom's Equation editor
+		// (buildCustomPanel), the Mixer (mixModule), the instruments and the effects.
+		"player": true, "drums": true, "looper": true, "wander": true, "voice": true, "effects": true, "wobbulator": true,
+		"mod": true, "equation": true, "mixer": true,
 	}
-	// Built at runtime rather than declared in the markup, so the parser
-	// below cannot see them: the two model selectors (buildCategoryModules),
-	// the Mod module (buildModMatrix), Custom's Equation editor
-	// (buildCustomPanel), the Synth bay's modules (synthModules), the Player,
-	// the Drums (wireDrumsModule), the Looper (buildModule), the Effects bay's
-	// two (effectsmodule_js.go) and the
-	// Mixer (mixModule).
-	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper", "wander", "voice", "effects", "wobbulator"} {
+	for _, k := range declaredModuleKeys(t) {
 		have[k] = true
 	}
 	for _, m := range synthModules {
 		have[strings.ToLower(m.title)] = true
 	}
-	for k := range moduleSections {
-		if !have[k] {
-			t.Errorf("moduleSections places %q, which the panel does not declare", k)
+	for i := range rackModules {
+		m := &rackModules[i]
+		if !have[m.Key()] {
+			t.Errorf("rackModules has %q, which nothing builds", m.Key())
 		}
 	}
 }
@@ -73,26 +70,22 @@ func declaredModuleKeys(t *testing.T) []string {
 	return out
 }
 
-// A module with a screen in it leads a bay, and bayScreens is how the
-// packer knows which those are outside the model rows.
-//
-// The list is two entries and could have been a query — "does this module
-// contain a canvas" — except that the packer runs on slot counts before
-// anything has been laid out, and a module quietly acquiring a canvas
-// should move it in the rack only on purpose. So: a list, and this, which
-// fails if the markup and the list stop agreeing.
-func TestEveryModuleWithAScreenLeadsABay(t *testing.T) {
+// A module in the markup with a screen in it says so, and whether that heads a
+// bay. It is said and not looked for because the packer runs on slot counts
+// before anything has been laid out, and a module acquiring a canvas should
+// move it in the rack only on purpose.
+func TestEveryModuleWithAScreenSaysSo(t *testing.T) {
 	// Every module starts at a .sect (the scope was once an instrument panel
 	// outside them, and its tube was not the Console's screen; it is two
 	// modules now, and the first carries its own header and canvas).
 	start := regexp.MustCompile(`<div class="sect[" ]`)
 	hdr := regexp.MustCompile(`<div class="sect-hdr"[^>]*>([^<]*)</div>`)
+	screen := regexp.MustCompile(`<canvas id="([^"]+)"`)
 	markup := withRackScopes(controlsBody)
 	at := start.FindAllStringIndex(markup, -1)
 	if len(at) < 20 {
 		t.Fatalf("only found %d modules in the markup — the parser has stopped matching", len(at))
 	}
-	var withScreen []string
 	for i, m := range at {
 		end := len(markup)
 		if i+1 < len(at) {
@@ -100,24 +93,16 @@ func TestEveryModuleWithAScreenLeadsABay(t *testing.T) {
 		}
 		body := markup[m[0]:end]
 		h := hdr.FindStringSubmatch(body)
-		if h == nil || !strings.Contains(body, "<canvas") {
+		if h == nil {
 			continue
 		}
 		k := strings.ToLower(strings.TrimSpace(html.UnescapeString(h[1])))
-		withScreen = append(withScreen, k)
-		if _, ok := bayScreens[k]; !ok {
-			t.Errorf("module %q has a screen in it but is not in bayScreens: add it, leading a bay or not", k)
+		has := ""
+		if s := screen.FindStringSubmatch(body); s != nil {
+			has = s[1]
 		}
-	}
-	for k := range bayScreens {
-		found := false
-		for _, s := range withScreen {
-			if s == k {
-				found = true
-			}
-		}
-		if !found {
-			t.Errorf("bayScreens names %q, which has no screen in it", k)
+		if mod := ModuleOf(k); mod != nil && mod.Screen != has {
+			t.Errorf("module %q has screen %q in the markup and %q in rackModules", k, has, mod.Screen)
 		}
 	}
 }
