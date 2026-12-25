@@ -26,6 +26,7 @@ type Model struct {
 	Clocked bool // an animation, which plays at the Speed control's rate; every flow runs on it
 	Sound   bool // its picture is the sound, so the audio rack offers it
 	Window  bool // its trail is a window of the live audio (isAudioEmbedding)
+	Silent  bool // its picture is one with nothing to hear too
 
 	// Native is how the native rack draws it. A new one with Lines, Figure or a
 	// flow's equations needs nothing here.
@@ -45,6 +46,13 @@ type Model struct {
 	// same at every setting: knob is a control's value, and roll the torus tube's
 	// phase. False when the knobs make none.
 	Figure func(knob func(id string) float64, roll float64) (Figure, bool)
+
+	// SoundFigure makes its figure, for one drawn from the sound that remembers
+	// what it has heard.
+	SoundFigure func() SoundFigure
+	// Readouts are the labels of what the figure counts, beside the picture and
+	// not in it (ReadoutFigure).
+	Readouts []string
 
 	// Equation is what the Equation module says of it at its knobs' values, four
 	// lines of a label and a text. Extent is how far either side of the center it

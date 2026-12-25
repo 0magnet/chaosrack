@@ -11,34 +11,34 @@ import (
 
 // More of the Math models (mathfigures.go), all of them only a beam's path.
 
-var modelFoldlessMap = mathModel("foldless", "Foldless Map", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true},
+var modelFoldlessMap = mathModel("foldless", "Foldless Map", soundFigureOf(newFoldlessGrid), modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true},
 	modelKnob("foldless-bend", "bend", 1, 0, 1, 0.01),
 	modelKnob("foldless-sheets", "sheets", 1, 1, foldless.SheetsMax, 1),
 	modelKnob("foldless-wide", "wide", 1.05, foldless.WideMin, foldless.WideMax, 0.01),
 )
 
-var modelBilliards = mathModel("billiard", "Billiards", modelColors(3, 8), ModelOpening{Still: true},
+var modelBilliards = mathModel("billiard", "Billiards", soundFigureOf(newBilliardBall), modelColors(3, 8), ModelOpening{Still: true},
 	modelDial("billiard-table", "table", float32(billiard.TableEllipse), billiard.TableNames, []string{"tri", "ellip", "stad", "smth"}),
 	modelKnob("billiard-bend", "shape", 0.5, 0, 1, 0.01),
 	modelKnob("billiard-start", "start", 0.3, 0, 1, 0.005),
 	modelKnob("billiard-aim", "aim", 20, 0, 360, 0.5),
 	modelKnob("billiard-bounces", "bounce", 90, 1, billiard.BouncesMax, 1),
-)
+).reads("home")
 
-var modelFlatChord = mathModel("flatchord", "Flat Chords", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "flatchord-dim"},
+var modelFlatChord = mathModel("flatchord", "Flat Chords", soundFigureOf(newFlatChord), modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "flatchord-dim"},
 	modelKnob("flatchord-count", "count", 23, flatchord.CountMin, flatchord.CountMax, 1),
 	modelDial("flatchord-beside", "beside", float32(flatchord.BesidePlain), flatchord.BesideNames, []string{"off", "plain", "rand", "shap"}),
 	modelKnob("flatchord-pick", "throw", 1, 1, flatchord.PickMax, 1),
 	modelDial("flatchord-hear", "hear", 0, []string{"flat", "beside"}, nil),
 	modelDial("flatchord-dim", "dim", 0, flatOrSolid, nil),
-)
+).reads("peak", "side")
 
-var modelDoubleCover = mathModel("dcover", "Double Cover", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "dcover-dim"},
+var modelDoubleCover = mathModel("dcover", "Double Cover", soundFigureOf(newCoverLoops), modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "dcover-dim"},
 	modelDial("dcover-net", "net", 5, doubleCoverNames, []string{"tetra", "cube", "dodec", "k5", "k3,3", "peter", "heawd", "snark"}),
 	modelKnob("dcover-loop", "loop", 0, 0, doublecover.LoopsMax, 1),
 	modelKnob("dcover-gap", "apart", 0.5, 0, 1, 0.05),
 	modelDial("dcover-dim", "dim", 0, flatOrSolid, nil),
-)
+).reads("loops")
 
 // doubleCoverNames are the networks of the Double Cover.
 var doubleCoverNames = func() (out []string) {

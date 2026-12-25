@@ -5,14 +5,14 @@ import (
 	"github.com/0magnet/chaosrack/pkg/billiard"
 )
 
-var modelBilliardRoom = mathModel("billiard3", "Billiard Room", modelColors(3, 8), ModelOpening{Pose: [3]float64{10, 350, 0}, Links: true},
+var modelBilliardRoom = mathModel("billiard3", "Billiard Room", soundFigureOf(newBilliardRoom), modelColors(3, 8), ModelOpening{Pose: [3]float64{10, 350, 0}, Links: true},
 	modelDial("billiard3-room", "room", float32(billiard.RoomEllipsoid), billiard.RoomNames, []string{"ellip", "box", "tetra", "caps"}),
 	modelKnob("billiard3-bend", "shape", 0.09, 0, 1, 0.01),
 	modelKnob("billiard3-start", "start", 0.8, 0, 1, 0.005),
 	modelKnob("billiard3-turn", "turn", 38, 0, 360, 0.5),
 	modelKnob("billiard3-tilt", "tilt", -63, -90, 90, 0.5),
 	modelKnob("billiard3-bounces", "bounce", 300, 1, billiard.RoomBouncesMax, 1),
-)
+).reads("home")
 
 // billiardRoom is the Billiard Room (pkg/billiard) at a panel's knobs.
 type billiardRoom struct {

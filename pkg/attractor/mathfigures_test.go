@@ -83,10 +83,14 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 	}
 }
 
-// The curve and the zeta path have a waveform, which Model Out plays at SPD's
+// Every figure with a waveform of its own has one that Model Out plays at SPD's
 // rate and the Keys take as an outline, and a singular curve has none.
 func TestMathCycles(t *testing.T) {
-	for _, key := range []string{"zeta", "elliptic", "billiard", "billiard3", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert"} {
+	for _, key := range SoundFigures {
+		cycled, own := NewSoundFigure(key).(CycledFigure)
+		if !own {
+			continue
+		}
 		defaults := map[string]float64{}
 		for _, k := range ModelOf(key).Knobs {
 			defaults[k.ID] = float64(k.Def)
@@ -96,7 +100,7 @@ func TestMathCycles(t *testing.T) {
 		if err != nil || c == nil {
 			t.Errorf("%s has no outline: %v", key, err)
 		}
-		cycle := NewSoundFigure(key).(CycledFigure).Cycle()
+		cycle := cycled.Cycle()
 		const rate, speed = 48000, 0.25
 		period := rate / (cycle.Hz * speed)
 		var out [3][]float32

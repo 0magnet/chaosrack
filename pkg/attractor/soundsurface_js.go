@@ -44,7 +44,11 @@ type surfaceMode struct {
 // surfaceModes are the models drawn this way.
 var surfaceModes = func() map[string]*surfaceMode {
 	out := map[string]*surfaceMode{}
-	for _, m := range []*Model{&modelSoundTube, &modelHarmony, &modelSongSphere, &modelNumberTree, &modelRubberBands, &modelUnitDistances, &modelChairTiling, &modelZetaPath, &modelEllipticCurve, &modelFoldlessMap, &modelBilliards, &modelBilliardRoom, &modelFlatChord, &modelDoubleCover, &modelMandelbrotLoop, &modelHopfRings, &modelHilbertCurve, &modelPlayedString} {
+	for _, key := range SoundFigures {
+		if key == modelQuad.Key || key == modelCoupledPair.Key {
+			continue // drawn by their own (quad_js.go, coupledpair_js.go)
+		}
+		m := ModelOf(key)
 		s := &surfaceMode{key: m.Key, knobs: map[string]*float32{}, cursor: tapUnjoined}
 		for _, k := range m.Knobs {
 			v := k.Def

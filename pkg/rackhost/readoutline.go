@@ -93,7 +93,7 @@ func (r *Rack) showReadouts(key string, nowMs float64) {
 	put("hold-nudge", ro.hold[1])
 	if v := a.figures[key]; v != nil {
 		texts := attractor.FigureReadoutTexts(v.fig)
-		for i, label := range attractor.FigureReadouts(key) {
+		for i, label := range attractor.ModelOf(key).Readouts {
 			put(label, texts[i])
 		}
 	}

@@ -20,12 +20,19 @@ import (
 var flatOrSolid = []string{"2-D", "3-D"}
 
 // mathModel is what the Math models have in common.
-func mathModel(key, label string, colors ModelColors, opens ModelOpening, knobs ...ModelKnob) Model {
+func mathModel(key, label string, figure func() SoundFigure, colors ModelColors, opens ModelOpening, knobs ...ModelKnob) Model {
 	opens.Links = true
 	return Model{
-		Key: key, Label: label, Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
-		Colors: colors, Opens: opens, Knobs: knobs,
+		Key: key, Label: label, Class: ClassParametric, Sound: true, Window: true, Traced: true, Silent: true, Native: NativeMoving,
+		Colors: colors, Opens: opens, Knobs: knobs, SoundFigure: figure,
 	}
+}
+
+// reads is m with readouts of the labels, whose texts are its figure's
+// (ReadoutFigure).
+func (m Model) reads(labels ...string) Model {
+	m.Readouts = labels
+	return m
 }
 
 // lookDial is LOOK, which has a figure drawn by the beam or as solid shapes.
@@ -40,7 +47,7 @@ func unswept(k ModelKnob) ModelKnob {
 	return k
 }
 
-var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Flat: "padic-dim"},
+var modelNumberTree = mathModel("padic", "Number Tree", soundFigureOf(newNumberTree), modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Flat: "padic-dim"},
 	modelDial("padic-prime", "prime", 0, []string{"2", "3", "5", "7"}, nil),
 	modelKnob("padic-slide", "slide", 1, 0, 1, 0.01),
 	modelKnob("padic-levels", "level", 7, 1, 8, 1),
@@ -51,7 +58,7 @@ var modelNumberTree = mathModel("padic", "Number Tree", modelColors(3, 8), Model
 	lookDial("padic-look"),
 )
 
-var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "bands-dim"},
+var modelRubberBands = mathModel("bands", "Rubber Bands", soundFigureOf(newRubberBands), modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "bands-dim"},
 	modelKnob("bands-dots", "dots", 7, hullcost.BeadsMin, hullcost.BeadsMax, 1),
 	modelDial("bands-share", "share", 0, hullcost.SharingNames, []string{"mix", "all", "2", "3"}),
 	modelKnob("bands-values", "vals", 2, 2, 16, 1),
@@ -60,9 +67,9 @@ var modelRubberBands = mathModel("bands", "Rubber Bands", modelColors(3, 8), Mod
 	modelDial("bands-notes", "notes", 1, []string{"off", "on"}, nil),
 	modelDial("bands-names", "name", 0, []string{"off", "on"}, nil),
 	lookDial("bands-look"),
-)
+).reads("cost")
 
-var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 4), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "unitdist-dim"},
+var modelUnitDistances = mathModel("unitdist", "Unit Distances", soundFigureOf(newUnitDistances), modelColors(3, 4), ModelOpening{Pose: [3]float64{20, 25, 0}, Flat: "unitdist-dim"},
 	modelDial("unitdist-set", "set", float32(unitdistance.PatternField), unitdistance.PatternNames, []string{"sqr", "tri", "field", "sum"}),
 	modelKnob("unitdist-step", "step", 3, 1, unitdistance.StepCount, 1),
 	modelKnob("unitdist-size", "size", 8, 1, unitdistance.SizeMax, 1),
@@ -70,25 +77,25 @@ var modelUnitDistances = mathModel("unitdist", "Unit Distances", modelColors(3, 
 	unswept(modelKnob("unitdist-sweep", "sweep", 0, 0, 1, 0.05)),
 	modelDial("unitdist-names", "name", 0, []string{"off", "on"}, nil),
 	lookDial("unitdist-look"),
-)
+).reads("pts", "pair", "step")
 
-var modelChairTiling = mathModel("chair", "Chair Tiling", modelColors(3, 8), ModelOpening{Pose: [3]float64{25, 325, 0}, Links: true},
+var modelChairTiling = mathModel("chair", "Chair Tiling", soundFigureOf(newChairTiling), modelColors(3, 8), ModelOpening{Pose: [3]float64{25, 325, 0}, Links: true},
 	modelKnob("chair-levels", "level", 2, 0, chairtiling.LevelsMax, 1),
 	modelKnob("chair-lit", "lit", 1, 0, chairtiling.LevelsMax, 1),
 	modelKnob("chair-spread", "apart", 0.3, 0, 1, 0.05),
 	modelKnob("chair-shift", "shift", 0, 0, chairtiling.ShiftMax, 1),
 	modelDial("chair-marks", "marks", 0, []string{"off", "on"}, nil),
-)
+).reads("pcs", "fit")
 
-var modelZetaPath = mathModel("zeta", "Zeta Path", modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "zeta-dim"},
+var modelZetaPath = mathModel("zeta", "Zeta Path", soundFigureOf(newZetaPath), modelColors(3, 8), ModelOpening{Pose: [3]float64{12, 25, 0}, Links: true, Flat: "zeta-dim"},
 	modelKnob("zeta-from", "from", 0, 0, zetapath.FromMax, 0.1),
 	modelKnob("zeta-long", "long", 54, zetapath.LongMin, zetapath.LongMax, 1),
 	modelKnob("zeta-sigma", "sigma", 0.5, 0, 1.5, 0.01),
 	modelDial("zeta-dim", "dim", 0, flatOrSolid, nil),
 	modelDial("zeta-names", "name", 0, []string{"off", "on"}, nil),
-)
+).reads("zero", "gap")
 
-var modelEllipticCurve = mathModel("elliptic", "Elliptic Curve", modelColors(3, 8), ModelOpening{Still: true},
+var modelEllipticCurve = mathModel("elliptic", "Elliptic Curve", soundFigureOf(newEllipticAdder), modelColors(3, 8), ModelOpening{Still: true},
 	modelKnob("elliptic-a", "a", -3, -8, 8, 0.1),
 	modelKnob("elliptic-b", "b", 1, -8, 8, 0.1),
 	modelKnob("elliptic-point", "point", 0.35, 0, 1, 0.005),
@@ -96,7 +103,7 @@ var modelEllipticCurve = mathModel("elliptic", "Elliptic Curve", modelColors(3, 
 	modelDial("elliptic-over", "over", 0, []string{"real numbers", "prime"}, []string{"real", "prime"}),
 	modelDial("elliptic-prime", "prime", 4, ellipticPrimes, nil),
 	modelDial("elliptic-names", "name", 0, []string{"off", "on"}, nil),
-)
+).reads("pts", "turn")
 
 // ellipticPrimes are the primes the Elliptic Curve can be drawn over.
 var ellipticPrimes = func() (out []string) {
@@ -244,15 +251,7 @@ func (u unitDistances) FigureNext(dt float64) Figure {
 
 // SilentFigure reports whether a sound figure is a picture with nothing to
 // hear too, so that a renderer needs no signal for it.
-func SilentFigure(key string) bool {
-	switch key {
-	case modelNumberTree.Key, modelRubberBands.Key, modelUnitDistances.Key, modelChairTiling.Key, modelZetaPath.Key, modelEllipticCurve.Key,
-		modelFoldlessMap.Key, modelBilliards.Key, modelFlatChord.Key, modelDoubleCover.Key,
-		modelMandelbrotLoop.Key, modelHopfRings.Key, modelHilbertCurve.Key, modelCoupledPair.Key, modelPlayedString.Key:
-		return true
-	}
-	return false
-}
+func SilentFigure(key string) bool { return ModelOf(key).Silent }
 
 // SeenFrom is the side each is seen from, for its names.
 func (t numberTree) SeenFrom(v beampath.View)    { t.View = v }

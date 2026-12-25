@@ -22,58 +22,45 @@ type PacedFigure interface {
 	Pace(trail int, speed float64)
 }
 
+// ReadoutFigure is a SoundFigure of a model with Readouts.
+type ReadoutFigure interface {
+	// ReadoutTexts are what they say now, in their order.
+	ReadoutTexts() []string
+}
+
+// FigureReadoutTexts are what f's readouts say now, none for one without any.
+func FigureReadoutTexts(f SoundFigure) []string {
+	if r, ok := f.(ReadoutFigure); ok {
+		return r.ReadoutTexts()
+	}
+	return nil
+}
+
+// soundFigureOf is newFigure for a descriptor.
+func soundFigureOf[F SoundFigure](newFigure func() F) func() SoundFigure {
+	return func() SoundFigure { return newFigure() }
+}
+
 // SoundFigures are the models that are a SoundFigure, in the selector's order.
-var SoundFigures = []string{"quad", "soundtube", "harmony", "songsphere", "string", "padic", "bands", "unitdist", "chair", "zeta", "elliptic", "foldless", "billiard", "billiard3", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert", "coupled"}
+var SoundFigures = func() (out []string) {
+	for _, g := range modelGroups {
+		for _, m := range g.Models {
+			if m.SoundFigure != nil {
+				out = append(out, m.Key)
+			}
+		}
+	}
+	return out
+}()
 
 // NewSoundFigure is model key at its defaults, or as a renderer's --set has
 // it (SetFigureKnob), or nil if it is not one of SoundFigures.
 func NewSoundFigure(key string) SoundFigure {
-	var f SoundFigure
-	switch key {
-	case "quad":
-		f = NewQuadEmbedding()
-	case "soundtube":
-		f = newSoundTube()
-	case "harmony":
-		f = newHarmonyTorus()
-	case "songsphere":
-		f = newSongSphere()
-	case "string":
-		f = newPlayedString()
-	case "padic":
-		f = newNumberTree()
-	case "bands":
-		f = newRubberBands()
-	case "unitdist":
-		f = newUnitDistances()
-	case modelCoupledPair.Key:
-		f = NewCoupledPair()
-	case "chair":
-		f = newChairTiling()
-	case "zeta":
-		f = newZetaPath()
-	case "elliptic":
-		f = newEllipticAdder()
-	case "foldless":
-		f = newFoldlessGrid()
-	case "billiard":
-		f = newBilliardBall()
-	case "billiard3":
-		f = newBilliardRoom()
-	case "flatchord":
-		f = newFlatChord()
-	case "dcover":
-		f = newCoverLoops()
-	case "mandelbrot":
-		f = newMandelbrotOrbit()
-	case "hopf":
-		f = newHopfRings()
-	case "hilbert":
-		f = newHilbertCurve()
-	default:
+	m := ModelOf(key)
+	if m.SoundFigure == nil {
 		return nil
 	}
-	m := ModelOf(key)
+	f := m.SoundFigure()
 	for _, k := range m.Knobs {
 		f.Set(k.ID, float32(m.figureKnob(k.ID)))
 	}

@@ -25,8 +25,9 @@ type paramDef struct {
 }
 
 // paramValues is the variable each parameter's control writes. A model the
-// page draws from its descriptor alone (lineModels) has none here: its
-// variables are its own.
+// page draws from its descriptor alone (lineModels), or by the figure its
+// descriptor makes (surfaceModes, coupledPage), has none here: its variables are
+// its own.
 var paramValues = map[string]*float32{
 	"bif-depth": &bif.depth,
 
@@ -42,14 +43,6 @@ var paramValues = map[string]*float32{
 
 	"globe-dim": &globe.dimF, "globe-lat": &globe.latF, "globe-lon": &globe.lonF,
 	"globe-par": &globe.spiralF, "globe-rev": &globe.revF, "globe-twist": &globe.twistF,
-
-	"harmony-fat": surfaceKnob("harmony", "harmony-fat"), "harmony-follow": surfaceKnob("harmony", "harmony-follow"),
-	"harmony-look": surfaceKnob("harmony", "harmony-look"), "songsphere-look": surfaceKnob("songsphere", "songsphere-look"),
-	"harmony-names": surfaceKnob("harmony", "harmony-names"), "harmony-path": surfaceKnob("harmony", "harmony-path"),
-	"harmony-chord": surfaceKnob("harmony", "harmony-chord"), "harmony-key": surfaceKnob("harmony", "harmony-key"),
-	"string-play": surfaceKnob("string", "string-play"), "string-note": surfaceKnob("string", "string-note"), "string-ring": surfaceKnob("string", "string-ring"),
-	"string-stiff": surfaceKnob("string", "string-stiff"), "string-slow": surfaceKnob("string", "string-slow"),
-	"harmony-scale": surfaceKnob("harmony", "harmony-scale"), "harmony-play": surfaceKnob("harmony", "harmony-play"),
 
 	"lattice-shape": &lat.shapeF, "lattice-spin": &lat.spinF, "lattice-tilt": &lat.tiltF,
 
@@ -75,82 +68,6 @@ var paramValues = map[string]*float32{
 
 	"rta-avg": &rta.avgF, "rta-chan": &rta.chanF, "rta-frac": &rta.fracF,
 	"rta-hold": &rta.holdF, "rta-range": &rta.rangeF, "rta-top": &rta.topF,
-
-	"soundtube-loud": surfaceKnob("soundtube", "soundtube-loud"), "soundtube-round": surfaceKnob("soundtube", "soundtube-round"),
-	"soundtube-thick": surfaceKnob("soundtube", "soundtube-thick"), "soundtube-turn": surfaceKnob("soundtube", "soundtube-turn"),
-	"soundtube-win": surfaceKnob("soundtube", "soundtube-win"), "soundtube-look": surfaceKnob("soundtube", "soundtube-look"),
-
-	"songsphere-apart": surfaceKnob("songsphere", "songsphere-apart"), "songsphere-fade": surfaceKnob("songsphere", "songsphere-fade"),
-	"songsphere-follow": surfaceKnob("songsphere", "songsphere-follow"), "songsphere-keep": surfaceKnob("songsphere", "songsphere-keep"),
-	"songsphere-lag": surfaceKnob("songsphere", "songsphere-lag"), "songsphere-wide": surfaceKnob("songsphere", "songsphere-wide"),
-
-	"bands-dim": surfaceKnob("bands", "bands-dim"), "bands-dots": surfaceKnob("bands", "bands-dots"),
-	"bands-drift": surfaceKnob("bands", "bands-drift"), "bands-names": surfaceKnob("bands", "bands-names"),
-	"bands-notes": surfaceKnob("bands", "bands-notes"), "bands-share": surfaceKnob("bands", "bands-share"),
-	"bands-look": surfaceKnob("bands", "bands-look"), "bands-values": surfaceKnob("bands", "bands-values"),
-
-	"coupled-couple": coupledPage.knobs["coupled-couple"], "coupled-differ": coupledPage.knobs["coupled-differ"],
-	"coupled-flow": coupledPage.knobs["coupled-flow"], "coupled-listen": coupledPage.knobs["coupled-listen"],
-	"coupled-nudge": coupledPage.knobs["coupled-nudge"], "coupled-view": coupledPage.knobs["coupled-view"],
-
-	"padic-look": surfaceKnob("padic", "padic-look"), "padic-slew": surfaceKnob("padic", "padic-slew"),
-	"padic-dim": surfaceKnob("padic", "padic-dim"), "padic-levels": surfaceKnob("padic", "padic-levels"),
-	"padic-move": surfaceKnob("padic", "padic-move"), "padic-names": surfaceKnob("padic", "padic-names"),
-	"padic-prime": surfaceKnob("padic", "padic-prime"), "padic-slide": surfaceKnob("padic", "padic-slide"),
-
-	"unitdist-look": surfaceKnob("unitdist", "unitdist-look"),
-	"unitdist-dim":  surfaceKnob("unitdist", "unitdist-dim"), "unitdist-names": surfaceKnob("unitdist", "unitdist-names"),
-	"unitdist-set": surfaceKnob("unitdist", "unitdist-set"), "unitdist-size": surfaceKnob("unitdist", "unitdist-size"),
-	"unitdist-step": surfaceKnob("unitdist", "unitdist-step"), "unitdist-sweep": surfaceKnob("unitdist", "unitdist-sweep"),
-
-	"chair-levels": surfaceKnob("chair", "chair-levels"), "chair-lit": surfaceKnob("chair", "chair-lit"),
-	"chair-marks": surfaceKnob("chair", "chair-marks"), "chair-shift": surfaceKnob("chair", "chair-shift"),
-	"chair-spread": surfaceKnob("chair", "chair-spread"),
-
-	"zeta-dim": surfaceKnob("zeta", "zeta-dim"), "zeta-from": surfaceKnob("zeta", "zeta-from"),
-	"zeta-long": surfaceKnob("zeta", "zeta-long"), "zeta-names": surfaceKnob("zeta", "zeta-names"),
-	"zeta-sigma": surfaceKnob("zeta", "zeta-sigma"),
-
-	"elliptic-a": surfaceKnob("elliptic", "elliptic-a"), "elliptic-b": surfaceKnob("elliptic", "elliptic-b"),
-	"elliptic-names": surfaceKnob("elliptic", "elliptic-names"), "elliptic-over": surfaceKnob("elliptic", "elliptic-over"),
-	"elliptic-point": surfaceKnob("elliptic", "elliptic-point"), "elliptic-prime": surfaceKnob("elliptic", "elliptic-prime"),
-	"elliptic-steps": surfaceKnob("elliptic", "elliptic-steps"),
-
-	"foldless-bend":   surfaceKnob("foldless", "foldless-bend"),
-	"foldless-sheets": surfaceKnob("foldless", "foldless-sheets"), "foldless-wide": surfaceKnob("foldless", "foldless-wide"),
-
-	"billiard-aim": surfaceKnob("billiard", "billiard-aim"), "billiard-bend": surfaceKnob("billiard", "billiard-bend"),
-	"billiard-bounces": surfaceKnob("billiard", "billiard-bounces"), "billiard-start": surfaceKnob("billiard", "billiard-start"),
-	"billiard-table": surfaceKnob("billiard", "billiard-table"),
-
-	"billiard3-bend": surfaceKnob("billiard3", "billiard3-bend"), "billiard3-bounces": surfaceKnob("billiard3", "billiard3-bounces"),
-	"billiard3-room": surfaceKnob("billiard3", "billiard3-room"), "billiard3-start": surfaceKnob("billiard3", "billiard3-start"),
-	"billiard3-tilt": surfaceKnob("billiard3", "billiard3-tilt"), "billiard3-turn": surfaceKnob("billiard3", "billiard3-turn"),
-
-	"flatchord-beside": surfaceKnob("flatchord", "flatchord-beside"), "flatchord-count": surfaceKnob("flatchord", "flatchord-count"),
-	"flatchord-dim": surfaceKnob("flatchord", "flatchord-dim"), "flatchord-hear": surfaceKnob("flatchord", "flatchord-hear"),
-	"flatchord-pick": surfaceKnob("flatchord", "flatchord-pick"),
-
-	"dcover-dim": surfaceKnob("dcover", "dcover-dim"), "dcover-gap": surfaceKnob("dcover", "dcover-gap"),
-	"dcover-loop": surfaceKnob("dcover", "dcover-loop"), "dcover-net": surfaceKnob("dcover", "dcover-net"),
-
-	"mandelbrot-x":     surfaceKnob("mandelbrot", "mandelbrot-x"),
-	"mandelbrot-y":     surfaceKnob("mandelbrot", "mandelbrot-y"),
-	"mandelbrot-bulb":  surfaceKnob("mandelbrot", "mandelbrot-bulb"),
-	"mandelbrot-edge":  surfaceKnob("mandelbrot", "mandelbrot-edge"),
-	"mandelbrot-round": surfaceKnob("mandelbrot", "mandelbrot-round"),
-	"mandelbrot-steps": surfaceKnob("mandelbrot", "mandelbrot-steps"),
-	"mandelbrot-dim":   surfaceKnob("mandelbrot", "mandelbrot-dim"),
-	"hopf-rings":       surfaceKnob("hopf", "hopf-rings"),
-	"hopf-torus":       surfaceKnob("hopf", "hopf-torus"),
-	"hopf-tori":        surfaceKnob("hopf", "hopf-tori"),
-	"hopf-turn":        surfaceKnob("hopf", "hopf-turn"),
-	"hopf-ring":        surfaceKnob("hopf", "hopf-ring"),
-	"hilbert-order":    surfaceKnob("hilbert", "hilbert-order"),
-	"hilbert-bend":     surfaceKnob("hilbert", "hilbert-bend"),
-	"hilbert-dim":      surfaceKnob("hilbert", "hilbert-dim"),
-	"hilbert-show":     surfaceKnob("hilbert", "hilbert-show"),
-	"hilbert-names":    surfaceKnob("hilbert", "hilbert-names"),
 
 	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
@@ -216,6 +133,10 @@ func init() {
 			value := paramValues[k.ID]
 			if lm := lineModels[mode]; lm != nil {
 				value = &lm.knobs[i]
+			} else if s := surfaceModes[mode]; s != nil {
+				value = s.knobs[k.ID]
+			} else if mode == modelCoupledPair.Key {
+				value = coupledPage.knobs[k.ID]
 			}
 			rows = append(rows, paramDef{k.ID, k.Label, value, k.Def, k.Min, k.Max, k.Step})
 			if k.Names != nil {

@@ -146,3 +146,23 @@ func writeSoundFigure(name string, fig attractor.Figure, reach float64) error {
 	defer f.Close() //nolint:errcheck // the encode error below is the one that matters
 	return encode(f)
 }
+
+// renderSilentHelp is the help's line on the models that notes light, but for
+// the Played String, which it has another for.
+func renderSilentHelp() string {
+	var keys []string
+	for _, key := range attractor.SoundFigures {
+		if m := attractor.ModelOf(key); m.Silent && m.Sound && key != "string" {
+			keys = append(keys, key)
+		}
+	}
+	last := len(keys) - 1
+	line, out := "-", ""
+	for _, w := range strings.Fields(strings.Join(keys[:last], ", ") + " and " + keys[last] + " are drawn with no signal at all, and with one its notes light them.") {
+		if len(line)+1+len(w) > 78 {
+			out, line = out+line+"\n", " "
+		}
+		line += " " + w
+	}
+	return out + line
+}

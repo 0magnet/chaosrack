@@ -108,7 +108,7 @@ func (r *Rack) planStage(p *cellPlan, i int, model string) {
 		r.cycleSet(model, c.Cycle())
 	}
 	texts := attractor.FigureReadoutTexts(run.Sound)
-	for k, label := range attractor.FigureReadouts(model) {
+	for k, label := range attractor.ModelOf(model).Readouts {
 		if at, ok := r.analyzers.ro.item[label]; ok {
 			r.write(at, texts[k])
 		}

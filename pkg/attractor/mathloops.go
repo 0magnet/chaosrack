@@ -11,7 +11,7 @@ import (
 
 // The last of the Math models (mathfigures.go), beams' paths too.
 
-var modelMandelbrotLoop = mathModel("mandelbrot", "Mandelbrot Loop", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "mandelbrot-dim"},
+var modelMandelbrotLoop = mathModel("mandelbrot", "Mandelbrot Loop", soundFigureOf(newMandelbrotOrbit), modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "mandelbrot-dim"},
 	modelKnob("mandelbrot-x", "x", -0.17, mandelbrot.XMin, mandelbrot.XMax, 0.005),
 	modelKnob("mandelbrot-y", "y", 0.69, -mandelbrot.YMax, mandelbrot.YMax, 0.005),
 	modelKnob("mandelbrot-bulb", "bulb", 0, 0, mandelbrot.BulbMax, 1),
@@ -19,23 +19,23 @@ var modelMandelbrotLoop = mathModel("mandelbrot", "Mandelbrot Loop", modelColors
 	modelKnob("mandelbrot-round", "round", 90, 0, 360, 1),
 	modelKnob("mandelbrot-steps", "steps", 60, 1, mandelbrot.StepsMax, 1),
 	modelDial("mandelbrot-dim", "dim", 0, flatOrSolid, nil),
-)
+).reads("loop", "out")
 
-var modelHopfRings = mathModel("hopf", "Hopf Rings", modelColors(3, 8), ModelOpening{Pose: [3]float64{30, 25, 0}, Links: true},
+var modelHopfRings = mathModel("hopf", "Hopf Rings", soundFigureOf(newHopfRings), modelColors(3, 8), ModelOpening{Pose: [3]float64{30, 25, 0}, Links: true},
 	modelKnob("hopf-rings", "rings", 24, 1, hopf.CountMax, 1),
 	modelKnob("hopf-torus", "torus", 0, -hopf.LatitudeMax, hopf.LatitudeMax, 1),
 	modelKnob("hopf-tori", "tori", 1, 1, hopf.ToriMax, 1),
 	modelKnob("hopf-turn", "4-D", 0, 0, 360, 1),
 	modelKnob("hopf-ring", "ring", 1, 0, hopf.CountMax*hopf.ToriMax, 1),
-)
+).reads("links")
 
-var modelHilbertCurve = mathModel("hilbert", "Hilbert Curve", modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "hilbert-dim"},
+var modelHilbertCurve = mathModel("hilbert", "Hilbert Curve", soundFigureOf(newHilbertCurve), modelColors(3, 8), ModelOpening{Pose: [3]float64{20, 25, 0}, Links: true, Flat: "hilbert-dim"},
 	modelKnob("hilbert-order", "order", 5, 1, hilbert.OrderMaxSquare, 1),
 	modelKnob("hilbert-bend", "bend", 1, 0, 1, 0.01),
 	modelDial("hilbert-dim", "dim", 0, flatOrSolid, nil),
 	modelDial("hilbert-show", "show", 0, []string{"sound", "notes"}, nil),
 	modelDial("hilbert-names", "name", 0, []string{"off", "on"}, nil),
-)
+).reads("cells", "long")
 
 // mandelbrotOrbit is the Mandelbrot Loop (pkg/mandelbrot) at a panel's knobs.
 type mandelbrotOrbit struct {
@@ -75,9 +75,9 @@ func (o mandelbrotOrbit) Hear(signals [4][]float32, rate int) {
 
 func (o mandelbrotOrbit) FigureNext(dt float64) Figure { return o.figureNext(o, dt) }
 
-// mandelbrotReadouts are how many places the loop has, and the step the point
+// ReadoutTexts are how many places the loop has, and the step the point
 // runs away on.
-func mandelbrotReadouts(o mandelbrotOrbit) []string {
+func (o mandelbrotOrbit) ReadoutTexts() []string {
 	out := []string{FigureReadoutBlank, FigureReadoutBlank}
 	loop, away := o.Counts()
 	if loop > 0 {

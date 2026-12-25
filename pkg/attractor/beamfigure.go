@@ -76,85 +76,61 @@ func KeysPressed(f SoundFigure, held, struck []int) {
 	}
 }
 
-// FigureReadouts are the readouts of model key's figure, by their labels: what
-// it counts, beside the picture and not in it.
-func FigureReadouts(key string) []string {
-	switch key {
-	case "bands":
-		return []string{"cost"}
-	case "unitdist":
-		return []string{"pts", "pair", "step"}
-	case modelCoupledPair.Key:
-		return []string{"apart"}
-	case "chair":
-		return []string{"pcs", "fit"}
-	case "zeta":
-		return []string{"zero", "gap"}
-	case "elliptic":
-		return []string{"pts", "turn"}
-	case "billiard", "billiard3":
-		return []string{"home"}
-	case "flatchord":
-		return []string{"peak", "side"}
-	case "dcover":
-		return []string{"loops"}
-	case "mandelbrot":
-		return []string{"loop", "out"}
-	case "hopf":
-		return []string{"links"}
-	case "hilbert":
-		return []string{"cells", "long"}
-	}
-	return nil
-}
-
 // FigureReadoutBlank is what a readout shows until there is something to say.
 const FigureReadoutBlank = "--"
 
-// FigureReadoutTexts are what f's readouts say now, in FigureReadouts' order.
-func FigureReadoutTexts(f SoundFigure) []string {
-	switch f := f.(type) {
-	case rubberBands:
-		return []string{strconv.FormatFloat(f.Total(), 'f', 2, 64)}
-	case unitDistances:
-		dots, pairs := f.Counts()
-		return []string{strconv.Itoa(dots), strconv.Itoa(pairs), f.StepShown()}
-	case *CoupledPair:
-		return []string{coupledApartText(f.Apart())}
-	case chairTiling:
-		solids, repeating := f.Counts()
-		fit := FigureReadoutBlank
-		if f.Shifted() {
-			fit = strconv.Itoa(100*repeating/solids) + "%"
-		}
-		return []string{strconv.Itoa(solids), fit}
-	case zetaPath:
-		return []string{strconv.Itoa(f.Zeros()), strconv.FormatFloat(f.Nearest(), 'f', 2, 64)}
-	case ellipticAdder:
-		return ellipticReadouts(f)
-	case flatChord:
-		return flatChordReadouts(f)
-	case coverLoops:
-		return []string{strconv.Itoa(f.LoopCount())}
-	case mandelbrotOrbit:
-		return mandelbrotReadouts(f)
-	case hopfRings:
-		return []string{strconv.Itoa(f.LinkCount())}
-	case hilbertCurve:
-		cells, long := f.Counts()
-		return []string{strconv.Itoa(cells), strconv.FormatFloat(long, 'f', 1, 64)}
-	case billiardBall:
-		return billiardReadouts(f.Home())
-	case billiardRoom:
-		return billiardReadouts(f.Home())
-	}
-	return nil
+// ReadoutTexts is what the bands come to together.
+func (b rubberBands) ReadoutTexts() []string {
+	return []string{strconv.FormatFloat(b.Total(), 'f', 2, 64)}
 }
 
-// ellipticReadouts are the Elliptic Curve's: over a prime how many points there
+// ReadoutTexts are the dots, the pairs one apart and the step.
+func (u unitDistances) ReadoutTexts() []string {
+	dots, pairs := u.Counts()
+	return []string{strconv.Itoa(dots), strconv.Itoa(pairs), u.StepShown()}
+}
+
+// ReadoutTexts is how far apart the two are.
+func (p *CoupledPair) ReadoutTexts() []string { return []string{coupledApartText(p.Apart())} }
+
+// ReadoutTexts are the pieces, and how many of them fall on one of a shifted
+// copy's.
+func (c chairTiling) ReadoutTexts() []string {
+	solids, repeating := c.Counts()
+	fit := FigureReadoutBlank
+	if c.Shifted() {
+		fit = strconv.Itoa(100*repeating/solids) + "%"
+	}
+	return []string{strconv.Itoa(solids), fit}
+}
+
+// ReadoutTexts are the zeros passed and how near the path is to one.
+func (z zetaPath) ReadoutTexts() []string {
+	return []string{strconv.Itoa(z.Zeros()), strconv.FormatFloat(z.Nearest(), 'f', 2, 64)}
+}
+
+// ReadoutTexts is how many loops there are.
+func (c coverLoops) ReadoutTexts() []string { return []string{strconv.Itoa(c.LoopCount())} }
+
+// ReadoutTexts is how many pairs of rings are linked.
+func (h hopfRings) ReadoutTexts() []string { return []string{strconv.Itoa(h.LinkCount())} }
+
+// ReadoutTexts are the cells and how long the curve through them is.
+func (h hilbertCurve) ReadoutTexts() []string {
+	cells, long := h.Counts()
+	return []string{strconv.Itoa(cells), strconv.FormatFloat(long, 'f', 1, 64)}
+}
+
+// ReadoutTexts is HOME.
+func (b billiardBall) ReadoutTexts() []string { return billiardReadouts(b.Home()) }
+
+// ReadoutTexts is HOME.
+func (b billiardRoom) ReadoutTexts() []string { return billiardReadouts(b.Home()) }
+
+// ReadoutTexts are the Elliptic Curve's: over a prime how many points there
 // are and how many steps bring the point round, and over the real numbers how
 // many degrees one step turns.
-func ellipticReadouts(e ellipticAdder) []string {
+func (e ellipticAdder) ReadoutTexts() []string {
 	points, order, turn, singular := e.Counts()
 	switch {
 	case singular:
@@ -165,9 +141,9 @@ func ellipticReadouts(e ellipticAdder) []string {
 	return []string{strconv.Itoa(points), strconv.Itoa(order)}
 }
 
-// flatChordReadouts are how loud the flat chord gets and the one beside it, in
+// ReadoutTexts are how loud the flat chord gets and the one beside it, in
 // their mean.
-func flatChordReadouts(c flatChord) []string {
+func (c flatChord) ReadoutTexts() []string {
 	flat, beside := c.Peaks()
 	out := []string{strconv.FormatFloat(flat, 'f', 2, 64), FigureReadoutBlank}
 	if beside > 0 {

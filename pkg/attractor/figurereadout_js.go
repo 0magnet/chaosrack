@@ -5,7 +5,7 @@ package attractor
 import "syscall/js"
 
 // figureReadouts are the displays of the running figure's readouts
-// (FigureReadouts), and what they show.
+// (Model.Readouts), and what they show.
 var figureReadouts struct {
 	els   []js.Value
 	texts []string
@@ -15,7 +15,7 @@ var figureReadouts struct {
 func figureReadoutsAppend(mode string, host js.Value) {
 	r := &figureReadouts
 	r.els, r.texts = nil, nil
-	for _, label := range FigureReadouts(mode) {
+	for _, label := range ModelOf(mode).Readouts {
 		r.els = append(r.els, liveReadout(host, label, dispHalfChars, FigureReadoutBlank, doc("ro."+label)))
 		r.texts = append(r.texts, FigureReadoutBlank)
 	}

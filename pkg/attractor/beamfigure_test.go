@@ -7,7 +7,11 @@ import (
 	"testing"
 )
 
-var beamFigureKeys = []string{"padic", "bands", "unitdist", "harmony", "songsphere", "string", "chair", "zeta", "elliptic", "foldless", "billiard", "billiard3", "flatchord", "dcover", "mandelbrot", "hopf", "hilbert", "soundtube"}
+// beamFigureKeys are the models whose figure is a BeamFigure.
+var beamFigureKeys = slices.DeleteFunc(slices.Clone(SoundFigures), func(key string) bool {
+	_, beam := NewSoundFigure(key).(BeamFigure)
+	return !beam
+})
 
 // At rest a figure stands still, in the beam look and in the solid one.
 func TestBeamFiguresStandStill(t *testing.T) {

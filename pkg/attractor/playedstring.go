@@ -5,7 +5,7 @@ import "github.com/0magnet/chaosrack/pkg/playedstring"
 // The Played String (pkg/playedstring): a string to pluck, bow or strike with
 // the pointer.
 
-var modelPlayedString = mathModel("string", "Played String", modelColors(3, 8), ModelOpening{Still: true, Links: true},
+var modelPlayedString = mathModel("string", "Played String", soundFigureOf(newPlayedString), modelColors(3, 8), ModelOpening{Still: true, Links: true},
 	unswept(modelDial("string-play", "play", 0, playedstring.Names, nil)),
 	unswept(modelKnob("string-note", "note", 48, 24, 84, 1)),
 	unswept(modelKnob("string-ring", "ring", 4, 0.5, 10, 0.1)),

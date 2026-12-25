@@ -15,7 +15,8 @@ import (
 // modelCoupledPair is the Coupled Pair. Its knobs rebuild nothing: the pair
 // runs on at what they say.
 var modelCoupledPair = Model{
-	Key: "coupled", Label: "Coupled Pair", Class: ClassParametric, Clocked: true, Native: NativeMoving,
+	Key: "coupled", Label: "Coupled Pair", Class: ClassParametric, Clocked: true, Silent: true, Native: NativeMoving,
+	SoundFigure: soundFigureOf(newCoupledPair), Readouts: []string{"apart"},
 	Colors: modelColors(3, 8), Opens: ModelOpening{Pose: [3]float64{10, 25, 0}, Links: true, Flat: "coupled-view"},
 	Equation: coupledEquation,
 	Knobs: []ModelKnob{
@@ -87,9 +88,12 @@ type CoupledPair struct {
 	outlineCross bool
 }
 
+// newCoupledPair is the pair before its knobs are set.
+func newCoupledPair() *CoupledPair { return &CoupledPair{trail: 20000, speed: 1} }
+
 // NewCoupledPair is the pair at the model's defaults.
 func NewCoupledPair() *CoupledPair {
-	p := &CoupledPair{trail: 20000, speed: 1}
+	p := newCoupledPair()
 	for _, k := range modelCoupledPair.Knobs {
 		p.Set(k.ID, k.Def)
 	}

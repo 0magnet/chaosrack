@@ -103,7 +103,8 @@ var modelPolar = Model{
 // is where a point is in the fourth, so its color says what no axis can.
 var modelQuad = Model{
 	Key: "quad", Label: "Quad Embedding", Class: ClassParametric, Sound: true, Window: true, Native: NativeMoving,
-	Colors: modelColors(3, 4),
+	SoundFigure: soundFigureOf(NewQuadEmbedding),
+	Colors:      modelColors(3, 4),
 	Knobs: []ModelKnob{
 		modelKnob("quad-win", "win", 8, 1, quad.TurnsMax, 1),
 		modelKnob("quad-lag", "lag", 90, 10, 180, 5),
@@ -124,7 +125,8 @@ var modelQuad = Model{
 // the figure by the panel's map.
 var modelSoundTube = Model{
 	Key: "soundtube", Label: "Sound Tube", Class: ClassParametric, Sound: true, Window: true, Traced: true, Colors: modelColors(3, 4), Native: NativeMoving,
-	Opens: opens(20, -45, 0, 3, 4),
+	SoundFigure: soundFigureOf(newSoundTube),
+	Opens:       opens(20, -45, 0, 3, 4),
 	Knobs: []ModelKnob{
 		{ID: "soundtube-win", Label: "win", Def: 4, Min: 1, Max: 24, Step: 0.5, Unswept: true},
 		{ID: "soundtube-round", Label: "rnd", Def: 0.9, Max: 1, Step: 0.05, Unswept: true},
@@ -139,7 +141,8 @@ var modelSoundTube = Model{
 // its own hue, which the beam's place along the colors is.
 var modelHarmony = Model{
 	Key: "harmony", Label: "Harmony Torus", Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
-	Colors: modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{31.5, 0, 0}, Links: true},
+	SoundFigure: soundFigureOf(newHarmonyTorus),
+	Colors:      modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{31.5, 0, 0}, Links: true},
 	Knobs: []ModelKnob{
 		// Unswept: the path and the turning go on from the last frame.
 		{ID: "harmony-path", Label: "path", Def: 6, Max: 24, Step: 1, Unswept: true},
@@ -158,7 +161,8 @@ var modelHarmony = Model{
 // chords before (pkg/harmony). The same keep going between frames.
 var modelSongSphere = Model{
 	Key: "songsphere", Label: "Song Sphere", Class: ClassParametric, Sound: true, Window: true, Traced: true, Native: NativeMoving,
-	Colors: modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{12, 0, 0}, Links: true},
+	SoundFigure: soundFigureOf(newSongSphere),
+	Colors:      modelColors(3, 4), Opens: ModelOpening{Pose: [3]float64{12, 0, 0}, Links: true},
 	Knobs: []ModelKnob{
 		{ID: "songsphere-lag", Label: "lag", Def: 90, Min: 10, Max: 170, Step: 5, Unswept: true},
 		{ID: "songsphere-wide", Label: "wide", Def: 3.5, Min: 1, Max: 12, Step: 0.5, Unswept: true},

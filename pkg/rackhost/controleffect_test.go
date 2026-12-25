@@ -382,7 +382,6 @@ var trialRules = []trialRule{
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
 	{"hilbert-show hilbert-names", trial{keys: true, mute: true, sets: chordHeard, size: 40}},
-	{"chair- zeta- elliptic- foldless- billiard- billiard3- flatchord- dcover- mandelbrot- hopf- hilbert-", trial{mute: true, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
@@ -445,6 +444,9 @@ func trialFor(c *racktui.Control, owner map[string][]string) trial {
 				tr, ruled = r.with, true
 			}
 		}
+	}
+	if o := owner[c.ID]; !ruled && len(o) == 1 && attractor.SilentFigure(o[0]) {
+		tr = trial{mute: true, size: 40}
 	}
 	if strings.HasPrefix(c.ID, "mix-") {
 		tr = pinTrial(c.ID)
