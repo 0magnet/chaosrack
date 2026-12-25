@@ -112,6 +112,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   padding: 0; margin: 0; box-sizing: border-box;
   background: linear-gradient(rgba(120,150,180,0.12), rgba(150,180,210,0.55), rgba(120,150,180,0.12));
 }
+/* A finger has more of it than is drawn, out over the model. */
+@media (pointer: coarse) {
+  #dock-resize::after { content: ""; position: absolute; inset: -16px 0 0; }
+}
 #panel-shell.dk-bottom #dock-resize { left: 0; right: 0; top: -6px; height: 12px; cursor: ns-resize; }/* Floating has its own corner grip, and the footer is placed by the host. */
 /* The dock cluster clips onto the end of that bar, protruding into the canvas,
  * so no top chrome bar is needed to hold it when docked. */

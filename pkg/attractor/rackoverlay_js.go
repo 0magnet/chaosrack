@@ -321,6 +321,118 @@ var gripAt = {
   sw: 'bottom:-3px;left:-3px;width:11px;height:11px;cursor:nesw-resize'
 };
 
+// follow has move and up hear the rest of the drag that press e began: the
+// mouse's, or the one finger's.
+function follow(e, move, up) {
+  var finger = e.pointerType === 'touch', last = e;
+  function own(m) { return !finger || m.pointerId === e.pointerId; }
+  function moved(m) { if (own(m)) { last = m; move(m); } }
+  function done(m) {
+    if (!own(m)) return;
+    doc.removeEventListener(finger ? 'pointermove' : 'mousemove', moved);
+    doc.removeEventListener(finger ? 'pointerup' : 'mouseup', done);
+    doc.removeEventListener('pointercancel', done);
+    up(m.type === 'pointercancel' ? last : m);
+  }
+  doc.addEventListener(finger ? 'pointermove' : 'mousemove', moved);
+  doc.addEventListener(finger ? 'pointerup' : 'mouseup', done);
+  if (finger) doc.addEventListener('pointercancel', done);
+}
+
+// How far outside the window, and inside it, a finger has its edge, and how
+// far from a title bar button it still presses it, in pixels. The edges and
+// the buttons are drawn for a mouse, 7 and 20 px across.
+var FINGER_OUT = 22, FINGER_IN = 7, FINGER_BUTTON = 14, FINGER_TAP = 8;
+
+// fingerOn is what a finger at x, y has of the window: an edge or a corner
+// (dir), the title bar (dir ''), and the button nearest it, or null.
+function fingerOn(x, y) {
+  var r = P.el.getBoundingClientRect(), b = P.bar.getBoundingClientRect();
+  if (!r.width || x < r.left - FINGER_OUT || x > r.right + FINGER_OUT || y < r.top - FINGER_OUT || y > r.bottom + FINGER_OUT) return null;
+  var at = (L && L.Dock) || 'float', dir = '';
+  var n = y < r.top, s = y > r.bottom - FINGER_IN, w = x < r.left + FINGER_IN, e = x > r.right - FINGER_IN;
+  // On an edge the corner reaches as far along it as it does outside.
+  if (n || s) { w = w || x < r.left + FINGER_OUT; e = e || x > r.right - FINGER_OUT; }
+  if (w || e) { s = s || y > r.bottom - FINGER_OUT; }
+  dir = (n ? 'n' : s ? 's' : '') + (w ? 'w' : e ? 'e' : '');
+  if (at !== 'float') {
+    var inner = { bottom: 'n', top: 's', left: 'e', right: 'w' }[at];
+    dir = dir.indexOf(inner) >= 0 ? inner : '';
+  }
+  var button = null, near = FINGER_BUTTON;
+  P.buttons.forEach(function (k) {
+    var q = k.getBoundingClientRect();
+    var off = Math.hypot(Math.max(q.left - x, 0, x - q.right), Math.max(q.top - y, 0, y - q.bottom));
+    if (off < near) { near = off; button = k; }
+  });
+  var bar = y >= b.top && y <= b.bottom && x >= b.left && x <= b.right;
+  if (bar && at === 'float' && y - b.top > 0) dir = '';
+  if (!dir && !bar && !button) return null;
+  return { dir: dir, button: button };
+}
+
+// finger has fingers move, size and dock the window. Its press is taken on
+// its way down, before the model or a control under it hears of it.
+var fingerHeld = false, barTapped = 0;
+doc.addEventListener('pointerdown', function (e) {
+  fingerHeld = false;
+  if (e.pointerType !== 'touch' || !e.isTrusted || !P || !P.el.isConnected) return;
+  // Only over the instrument, as the page's own windows lie above it, and
+  // not on the rack, whose controls reach the window's edges. Bare rack just
+  // under a title button is still that button's.
+  var under = e.target;
+  if (!under.closest || !(P.el.contains(under) || under.closest('[data-websh-page],.xterm'))) return;
+  var on = fingerOn(e.clientX, e.clientY), rack = under.closest('.rack-frame');
+  if (!on || rack && (!on.button || under.closest('.knob,.stepknob,button,input,select,label,canvas,.knob-dial-lab,[data-midi],[data-drum],[data-tmc]'))) return;
+  e.stopPropagation();
+  fingerHeld = true;
+  var started = false, at = (L && L.Dock) || 'float';
+  follow(e, function (m) {
+    if (started || Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < FINGER_TAP) return;
+    started = true;
+    if (on.dir) size(P.el, e, on.dir);
+    else drag(P.el, e);
+  }, function () {
+    if (started) return;
+    if (on.button) { on.button.click(); return; }
+    var now = performance.now();
+    if (now - barTapped < 400) { barTapped = 0; act('full', 0, 0); } else barTapped = now;
+  });
+}, true);
+doc.addEventListener('touchstart', function (e) {
+  if (!fingerHeld) return;
+  fingerHeld = false;
+  e.preventDefault(); e.stopPropagation();
+}, { capture: true, passive: false });
+
+// drag moves the window el by its title bar from the press e: the placement
+// follows the pointer, and where it is let go the terminal puts the window,
+// on whole cells. Docked it stays put: across the top or the bottom the bar
+// is the drawer's handle, pulled in and out; at a side it is only a bar
+// (the ⧉ button floats it).
+function drag(el, e) {
+  if (e.button !== 0) return;
+  var at = (L && L.Dock) || 'float';
+  if (at === 'bottom') return size(el, e, 'n');
+  if (at === 'top') return size(el, e, 's');
+  if (at !== 'float') return;
+  e.preventDefault();
+  var x0 = e.clientX, y0 = e.clientY, l0 = el.offsetLeft, t0 = el.offsetTop;
+  var moved = false;
+  follow(e, function (m) {
+    if (m.buttons === 0) return; // no button held: not this drag
+    if (Math.abs(m.clientX - x0) + Math.abs(m.clientY - y0) > 3) moved = true;
+    if (!moved) return;
+    el.style.left = (l0 + m.clientX - x0) + 'px';
+    el.style.top = (t0 + m.clientY - y0) + 'px';
+  }, function () {
+    // A click on the title is no move: docked, it would float it.
+    if (!moved) return;
+    var c = cell(el, L && L.Window);
+    if (c[0] > 0 && c[1] > 0) act('move', Math.round(el.offsetLeft / c[0]), Math.round(el.offsetTop / c[1]));
+  });
+}
+
 // size drags the dir sides (some of n, s, e, w) of the window el from the
 // press e, kept inside the terminal. Let go, the window goes back to its
 // cells and the size is sent: the page keeps it as its own window's, as its
@@ -352,8 +464,6 @@ function size(el, e, dir) {
     st.left = b[0] + 'px'; st.top = b[1] + 'px'; st.width = b[2] + 'px'; st.height = b[3] + 'px';
   }
   function up(m) {
-    doc.removeEventListener('mousemove', move);
-    doc.removeEventListener('mouseup', up);
     var b = box(m);
     st.left = was[0]; st.top = was[1]; st.width = was[2]; st.height = was[3];
     if (b[2] === w0 && b[3] === h0) return;
@@ -365,8 +475,7 @@ function size(el, e, dir) {
       act('move', Math.round(b[0] / c[0]), Math.round(b[1] / c[1]));
     }
   }
-  doc.addEventListener('mousemove', move);
-  doc.addEventListener('mouseup', up);
+  follow(e, move, up);
 }
 
 return {
@@ -402,12 +511,14 @@ return {
     el.style.background = panel ? getComputedStyle(panel).backgroundColor : '#000';
     el.style.boxShadow = '0 4px 18px rgba(0,0,0,.55)';
 
-    var bar = doc.createElement('div');
+    var bar = doc.createElement('div'), buttons = [];
+    bar.className = 'rack-bar';
     bar.style.cssText = 'flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;' +
       'background:#0066ff;color:#fff;font:13px/1 system-ui,sans-serif;cursor:move;user-select:none;white-space:nowrap;overflow:hidden';
     var title = doc.createElement('span');
     title.textContent = window.__crPanelTitle || 'chaosrack';
-    title.style.flex = '1';
+    // The title gives way in a narrow window, not the buttons after it.
+    title.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis';
     bar.appendChild(title);
     // The page's DOCK buttons, which are the shell's and stay with it: here
     // they dock the terminal's window, against the terminal's edges.
@@ -424,6 +535,7 @@ return {
       k.addEventListener('mousedown', function (e) { e.stopPropagation(); });
       k.addEventListener('click', function () { press('dock', b[1]); });
       bar.appendChild(k);
+      buttons.push(k);
       docks.push({ k: k, edge: b[1] });
     });
     [['–', 'hide', 'hide (the page\'s ▤ button brings it back)'], ['□', 'full', 'the whole terminal, or back']].forEach(function (b) {
@@ -433,9 +545,12 @@ return {
       k.addEventListener('mousedown', function (e) { e.stopPropagation(); });
       k.addEventListener('click', function () { press(b[1]); });
       bar.appendChild(k);
+      buttons.push(k);
     });
     var body = doc.createElement('div');
-    body.style.cssText = 'flex:1;min-height:0;overflow:auto;position:relative';
+    // A finger scrolls it, and two size the rack in it (panelpinch_js.go),
+    // which the browser's own zoom of the page would take.
+    body.style.cssText = 'flex:1;min-height:0;overflow:auto;position:relative;touch-action:pan-x pan-y;overscroll-behavior:contain';
     var wrap = doc.createElement('div');
     wrap.className = ctxClass();
     // As wide as the window, as #controls-panel is in the page's window: the
@@ -446,38 +561,7 @@ return {
     el.appendChild(bar);
     el.appendChild(body);
 
-    // The title bar moves the floating window: the placement follows the
-    // pointer, and where it is let go the terminal puts the window, on whole
-    // cells. Docked it stays put: across the top or the bottom the bar is
-    // the drawer's handle, pulled in and out; at a side it is only a bar
-    // (the ⧉ button floats it).
-    bar.addEventListener('mousedown', function (e) {
-      if (e.button !== 0) return;
-      var at = (L && L.Dock) || 'float';
-      if (at === 'bottom') return size(el, e, 'n');
-      if (at === 'top') return size(el, e, 's');
-      if (at !== 'float') return;
-      e.preventDefault();
-      var x0 = e.clientX, y0 = e.clientY, l0 = el.offsetLeft, t0 = el.offsetTop;
-      var moved = false;
-      function move(m) {
-        if (m.buttons === 0) return; // no button held: not this drag
-        if (Math.abs(m.clientX - x0) + Math.abs(m.clientY - y0) > 3) moved = true;
-        if (!moved) return;
-        el.style.left = (l0 + m.clientX - x0) + 'px';
-        el.style.top = (t0 + m.clientY - y0) + 'px';
-      }
-      function up(m) {
-        doc.removeEventListener('mousemove', move);
-        doc.removeEventListener('mouseup', up);
-        // A click on the title is no move: docked, it would float it.
-        if (!moved) return;
-        var c = cell(el, L && L.Window);
-        if (c[0] > 0 && c[1] > 0) act('move', Math.round(el.offsetLeft / c[0]), Math.round(el.offsetTop / c[1]));
-      }
-      doc.addEventListener('mousemove', move);
-      doc.addEventListener('mouseup', up);
-    });
+    bar.addEventListener('mousedown', function (e) { drag(el, e); });
     bar.addEventListener('dblclick', function () { act('full', 0, 0); });
 
     // The edges and corners size the window (size); docked() shows the
@@ -493,7 +577,7 @@ return {
       return { el: g, dir: dir };
     });
 
-    var p = P = { el: el, bar: bar, wrap: wrap, docks: docks, grips: grips, frame: take(frame) };
+    var p = P = { el: el, bar: bar, wrap: wrap, docks: docks, buttons: buttons, grips: grips, frame: take(frame) };
     wrap.appendChild(frame);
     if (away && held(el)) home(p.frame); else refit();
     fit();

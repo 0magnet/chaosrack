@@ -200,7 +200,7 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261225122444-75912f7c076f
+# github.com/0magnet/winbox-go v0.0.1-0.20261225174623-76a162a1120e
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm

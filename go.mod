@@ -18,7 +18,7 @@ require (
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261225123542-2a34a4677dab
 	github.com/0magnet/websh v0.0.1-0.20261225122653-d56416f06a18
-	github.com/0magnet/winbox-go v0.0.1-0.20261225122444-75912f7c076f
+	github.com/0magnet/winbox-go v0.0.1-0.20261225174623-76a162a1120e
 	github.com/0magnet/winbox-go/gio v0.0.0-20261225122444-75912f7c076f
 	github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
 	github.com/andybalholm/brotli v1.3.0
