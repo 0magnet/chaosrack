@@ -2,108 +2,63 @@
 
 package attractor
 
-// FVF ("harmonic wobbulator") mode — a software analog of the
-// Frequency→Voltage→Frequency converter with balanced modulator designed at
-// bunkerofdoom.com, ported from
-// the 0magnet/FVF prototype into chaosrack so it reuses the audio source,
-// the spectrogram display, and the knob control surface. In this mode the
-// live audio is run through the FVF DSP and the PROCESSED result is shown on
-// the spectrogram, so you can see (and, once audio-out lands, hear) the
-// transformation while tweaking the F→V→F chain with knobs.
-//
-// Signal flow per sample: crude zero-crossing pitch track (f_in) → clamp(
-// gain·f_in + offset, fmin, fmax) = carrier freq → carrier oscillator
-// (pulse / square / ÷2 sub) → ring or AM modulation by the original audio.
-
 import (
-	"strconv"
+	"strings"
 	"syscall/js"
-	"unsafe"
-
-	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
-// wobbulator is the FVF harmonic wobbulator: its audio graph, its knobs and
-// the running state of its processor.
+// The FVF wobbulator (wobbulator.go) on the page: its knobs, which the Mod
+// matrix can turn, and the switch that routes the machine's sound here.
+
+// wobbulator is the wobbulator as its knobs are, before the Mod matrix.
 type wobbulator struct {
-	Wobbulator // the knobs and the switches (wobbulator.go)
-	proc       *FVFProcessor
+	Wobbulator
 
 	// routed is where the machine's audio routing stands, as the server last
-	// said; routeNote is why the last attempt to change it failed, if it did.
-	// The routing is not this page's state to remember: another tab, the
-	// --wobbulate flag, or the operator's own pactl can all have changed it.
-	routed       bool
-	routeNote    string
-	listen       bool
-	audioCtx     js.Value
-	audioNode    js.Value
-	audioFn      js.Func
-	audioProc    *FVFProcessor
-	audioActive  bool
-	drainScratch []float32 // source-rate: drained input, then processed output
-	outScratch   []float32 // context-rate: upsampled playback samples
-	srcAcc       float64   // fractional source samples owed to the resampler
-	resampLast   float32   // last processed sample (interp continuity across callbacks)
-	vis          *fvfRing  // ~1s of processed samples for the spectrogram
+	// said, and here whether this page is on that machine. The routing is not
+	// this page's state to remember: another tab, the --wobbulate flag, or the
+	// operator's own pactl can all have changed it.
+	routed, here bool
 }
 
-var fvf = wobbulator{
-	Wobbulator: *NewWobbulator(),
-	vis:        newFVFRing(48000),
-}
+var fvf = wobbulator{Wobbulator: *NewWobbulator()}
 
-// ensureFVFProc keeps the spectrogram's stream through the wobbulator at the
-// source's rate.
-func (w *wobbulator) ensureFVFProc() {
-	sr := 24000.0
-	if src := aud.activeAudioSource(); src.SampleRate() > 0 {
-		sr = float64(src.SampleRate())
+// modParams are its knobs, for the Mod matrix.
+func (w *wobbulator) modParams() []paramDef {
+	out := make([]paramDef, len(wobbulatorKnobs))
+	for i, k := range wobbulatorKnobs {
+		out[i] = paramDef{ID: k.ID, Label: k.Label, Value: w.knob(k.ID), Def: k.Def, Min: k.Min, Max: k.Max, Step: k.Step}
 	}
-	if w.proc == nil || w.proc.Rate() != sr {
-		w.proc = w.Processor(sr)
-	}
+	return out
 }
 
-// wireFVFCells wires WAVE and MOD, the two FVF positions in the Visual bank
-// (the cells in the #model-parts holder, marked data-bank-of). The FX, Listen
-// and Route switches are the head's programmable switches (fvfSwitches).
-func (w *wobbulator) wireFVFCells() {
-	adoptDescControl(ControlDesc{
-		ID: "fvf-wave", Label: "wave", IsSelect: true, SelectDef: "1", PermaKey: "fvw", ResetID: "rst-fvf-wave",
-		SelectApply: func(v string) {
-			if n, err := strconv.Atoi(v); err == nil {
-				w.wave = n
-			}
-		},
-	})
-	adoptDescControl(ControlDesc{
-		ID: "fvf-mod", Label: "mod", IsSelect: true, SelectDef: "0", PermaKey: "fvm", ResetID: "rst-fvf-mod",
-		SelectApply: func(v string) {
-			if n, err := strconv.Atoi(v); err == nil {
-				w.mod = n
-			}
-		},
-	})
+// modDests are they while there is something for a route to turn: FX is on, or
+// a route to one is there already.
+func (w *wobbulator) modDests() []paramDef {
+	ps := w.modParams()
+	if !w.bypass {
+		return ps
+	}
+	for _, p := range ps {
+		if m := pmod.params[p.ID]; m.channel != "" && m.level != 0 {
+			return ps
+		}
+	}
+	return nil
 }
 
-// fvfSwitches is what the head's switches do for the wobbulator.
-func (w *wobbulator) fvfSwitches() []modelSwitch {
-	return []modelSwitch{
-		{legend: "fx", tip: doc("sw.fvf.fx"),
-			on: func() bool { return !w.bypass }, set: func(v bool) { w.bypass = !v }},
-		{legend: "lstn", tip: doc("sw.fvf.lstn"),
-			on: func() bool { return w.listen }, set: w.setFVFListen},
-		// Live only on a server that can do it (chaosrack --audio on a machine
-		// with pactl). It is unlike the other two: they change what the page
-		// does, this one changes how the MACHINE is wired, which is why it
-		// asks the server what is true instead of starting from a default of
-		// its own.
-		{legend: "rout", tip: fvfRouteTip + w.routeNote,
-			on:   func() bool { return w.routed },
-			set:  setFVFRoute,
-			live: func() bool { return js.Global().Get("__crWobbulate").Truthy() }},
+// modulated is the wobbulator with the routes to it as they are now.
+func (w *wobbulator) modulated() Wobbulator {
+	out := w.Wobbulator
+	if !audioMod || w.bypass {
+		return out
 	}
+	for _, p := range w.modParams() {
+		if m := pmod.params[p.ID]; m.channel != "" && m.level != 0 {
+			*out.knob(p.ID) = ModTarget(*p.Value, m.level, pmod.signal(p.ID, m), p.Min, p.Max, p.Step, 0, false)
+		}
+	}
+	return out
 }
 
 // ── the routing switch ───────────────────────────────────────────────────
@@ -119,10 +74,14 @@ func (w *wobbulator) fvfSwitches() []modelSwitch {
 
 const fvfRouteURL = "/audio/wobbulate"
 
-var fvfRouteTip = doc("sw.fvf.rout")
+// fvfRouteOffered reports whether the server the page is from can do it.
+func fvfRouteOffered() bool { return js.Global().Get("__crWobbulate").Truthy() }
 
 // setFVFRoute asks the server to install or remove the routing.
 func setFVFRoute(on bool) {
+	if on == fvf.routed || !fvfRouteOffered() {
+		return // the switch was moved to where the machine is
+	}
 	body := `{"on":false}`
 	if on {
 		body = `{"on":true}`
@@ -136,16 +95,23 @@ func setFVFRoute(on bool) {
 	opts.Set("method", "POST")
 	opts.Set("headers", headers)
 	opts.Set("body", body)
-	fetchJSONOnce(fvfRouteURL, opts, func(ok bool, b js.Value) { fvf.applyFVFRoute(ok, b, on) })
+	fetchJSONOnce(fvfRouteURL, opts, fvf.applyFVFRoute)
 }
 
 // syncFVFRoute puts the switch where the machine actually is, at boot and as
-// the wobbulator comes up.
+// FX is turned on.
 func syncFVFRoute() {
-	if !js.Global().Get("__crWobbulate").Truthy() {
-		return // a server that cannot route has no switch to set
+	if !fvfRouteOffered() {
+		// A server that cannot route has no switch to set, and one that has
+		// routed all the same says so in the page.
+		if js.Global().Get("__crRouted").Truthy() {
+			host := js.Global().Get("location").Get("hostname").String()
+			fvf.routed, fvf.here = true, host == "localhost" || host == "[::1]" || strings.HasPrefix(host, "127.")
+			setSwitch(WobbulatorRoute, true)
+		}
+		return
 	}
-	fetchJSONOnce(fvfRouteURL, js.Undefined(), func(ok bool, b js.Value) { fvf.applyFVFRoute(ok, b, false) })
+	fetchJSONOnce(fvfRouteURL, js.Undefined(), fvf.applyFVFRoute)
 }
 
 // applyFVFRoute moves the switch to whatever the server reports, and puts it
@@ -154,18 +120,17 @@ func syncFVFRoute() {
 // Back matters. A switch that stays where the click left it claims a routing
 // that was never installed, and the symptom of believing that is silence with
 // no explanation -- the exact failure this whole feature exists to avoid.
-func (w *wobbulator) applyFVFRoute(ok bool, body js.Value, wanted bool) {
-	defer syncModelParts(run.selectedMode) // the switch shows what came back
+func (w *wobbulator) applyFVFRoute(ok bool, body js.Value) {
+	defer func() { setSwitch(WobbulatorRoute, w.routed) }()
 	if ok && body.Truthy() {
-		w.routed, w.routeNote = body.Get("on").Bool(), ""
+		w.routed, w.here = body.Get("on").Bool(), body.Get("here").Truthy()
 		return
 	}
-	w.routed = !wanted
 	msg := "no answer from the server"
 	if body.Truthy() && body.Get("error").Truthy() {
 		msg = body.Get("error").String()
 	}
-	w.routeNote = "\n\nlast attempt failed: " + msg
+	aud.showAudioStatus("The machine's sound was not routed: " + msg)
 	js.Global().Get("console").Call("warn", "[chaosrack] audio routing: "+msg)
 }
 
@@ -215,160 +180,4 @@ func fetchJSONOnce(url string, opts js.Value, done func(ok bool, body js.Value))
 		return nil
 	})
 	js.Global().Call("fetch", url, opts).Call("then", onResp).Call("catch", onErr)
-}
-
-// ── FVF audio output engine ──────────────────────────────────────────────
-// So the wobbulation can be HEARD (not just seen): a WebAudio ScriptProcessor
-// on the SHARED context drains the current audio source, runs the FVF DSP per
-// source-rate sample, and linearly upsamples the processed stream to the
-// context rate for playback (the shared context runs at the hardware rate, so
-// a 24 kHz ws feed can't get a private matched-rate context any more). The
-// processed source-rate samples also feed the spectrogram (fvf.vis) so the
-// display matches the sound. Works for any source — the microphone, or the
-// PulseAudio/WebSocket stream (music), the latter via a null-sink so the
-// browser's output isn't re-captured.
-
-// fvfRing is a minimal single-producer/single-consumer float32 ring.
-type fvfRing struct {
-	buf  []float32
-	w, r int // monotonic counters
-}
-
-func newFVFRing(n int) *fvfRing { return &fvfRing{buf: make([]float32, n)} }
-
-func (rr *fvfRing) write(s []float32) {
-	n := len(rr.buf)
-	for _, v := range s {
-		rr.buf[rr.w%n] = v
-		rr.w++
-	}
-}
-
-func (rr *fvfRing) drain(dst []float32) int {
-	n := len(rr.buf)
-	if rr.w-rr.r > n {
-		rr.r = rr.w - n
-	}
-	c := min(rr.w-rr.r, len(dst))
-	for i := range c {
-		dst[i] = rr.buf[(rr.r+i)%n]
-	}
-	rr.r += c
-	return c
-}
-
-// setFVFListen starts/stops the audio-output engine.
-func (w *wobbulator) setFVFListen(on bool) {
-	w.listen = on
-	if on {
-		w.startFVFAudio()
-	} else {
-		w.stopFVFAudio()
-	}
-}
-
-func (w *wobbulator) startFVFAudio() {
-	src := aud.ensureAudioSource()
-	sr := 24000
-	if src.SampleRate() > 0 {
-		sr = src.SampleRate()
-	}
-	if w.audioActive {
-		acquireAudioCtx("fvf")
-		return
-	}
-	w.audioCtx = acquireAudioCtx("fvf")
-	if !w.audioCtx.Truthy() {
-		return
-	}
-	w.audioProc = w.Processor(float64(sr))
-	const bufSize = 2048
-	// The source-rate scratch must hold bufSize·(srcRate/ctxRate) samples;
-	// 2× covers any plausible rate pair (e.g. 96 kHz source on a 48 kHz ctx).
-	w.drainScratch = make([]float32, 2*bufSize)
-	w.outScratch = make([]float32, bufSize)
-	w.srcAcc, w.resampLast = 0, 0
-	w.audioNode = w.audioCtx.Call("createScriptProcessor", bufSize, 1, 1)
-	w.audioFn = dom.FuncOf(w.audioProcess)
-	w.audioNode.Set("onaudioprocess", w.audioFn)
-	mixEnsure(w.audioCtx)
-	w.audioNode.Call("connect", mixIn("fx")) // the Mixer's SOUNDS column
-	w.audioActive = true
-}
-
-func (w *wobbulator) stopFVFAudio() {
-	if !w.audioActive {
-		return
-	}
-	if w.audioNode.Truthy() {
-		w.audioNode.Set("onaudioprocess", js.Null())
-		w.audioNode.Call("disconnect")
-	}
-	w.audioNode, w.audioCtx = js.Undefined(), js.Undefined()
-	w.audioFn.Release() // symmetric with startFVFAudio's FuncOf (was leaked per Listen toggle)
-	w.audioActive = false
-	releaseAudioCtx("fvf")
-}
-
-// audioProcess is the ScriptProcessor callback (runs in Go): drain the
-// source, run FVF per source-rate sample, then upsample the processed block
-// to the context rate for playback. fvf.vis gets the source-rate stream (the
-// spectrogram's scroll pacing is derived from the source rate). Underflow
-// samples are processed as silence so the carrier keeps running.
-func (w *wobbulator) audioProcess(_ js.Value, args []js.Value) any {
-	if !w.audioActive || w.audioProc == nil {
-		return nil
-	}
-	out := args[0].Get("outputBuffer")
-	outData := out.Call("getChannelData", 0)
-	n := min(outData.Get("length").Int(), len(w.outScratch))
-
-	// How many source-rate samples this context-rate block spans. The source
-	// rate can settle late (ws connect after Listen), so track it live.
-	srcRate := 24000.0
-	if src := aud.activeAudioSource(); src.SampleRate() > 0 {
-		srcRate = float64(src.SampleRate())
-	}
-	w.audioProc.SetRate(srcRate)
-	ctxRate := out.Get("sampleRate").Float()
-	w.srcAcc += srcRate / ctxRate * float64(n)
-	m := min(int(w.srcAcc), len(w.drainScratch))
-	w.srcAcc -= float64(m)
-
-	got := 0
-	if src := aud.activeAudioSource(); src.Ready() {
-		got = src.Drain(w.drainScratch[:m])
-	}
-	for i := range m {
-		var x float32
-		if i < got {
-			x = w.drainScratch[i]
-		}
-		w.drainScratch[i] = w.audioProc.Process(x)
-	}
-	w.vis.write(w.drainScratch[:m])
-
-	// Linear-interpolate the m processed samples up to n output samples,
-	// with fvf.resampLast carrying continuity across callback boundaries.
-	seq := func(k int) float32 {
-		if k <= 0 {
-			return w.resampLast
-		}
-		return w.drainScratch[k-1]
-	}
-	step := float64(m) / float64(n)
-	for i := range n {
-		pos := float64(i) * step
-		j := int(pos)
-		frac := float32(pos - float64(j))
-		a := seq(j)
-		w.outScratch[i] = a + frac*(seq(j+1)-a)
-	}
-	if m > 0 {
-		w.resampLast = w.drainScratch[m-1]
-	}
-	b := unsafe.Slice((*byte)(unsafe.Pointer(&w.outScratch[0])), n*4) //nolint:gosec // reinterpreting a typed slice as its backing bytes to cross into JS without a second copy
-	u8 := js.Global().Get("Uint8Array").New(outData.Get("buffer"))
-	js.CopyBytesToJS(u8, b)
-	return nil
 }

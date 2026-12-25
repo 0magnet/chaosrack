@@ -3,16 +3,17 @@
 package attractor
 
 import (
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
-	"syscall/js"
 
 	"github.com/0magnet/websh/web"
 )
 
 // A terminal, as a model.
 //
-// The spectrogram, the FVF wobbulator and the recurrence plot are all a
+// The spectrogram and the recurrence plot are both a
 // texture on a quad drawn through the shared 3-D pipeline, so they rotate,
 // zoom and pose like anything else. This is a fourth, and what is on the
 // texture is a live terminal.

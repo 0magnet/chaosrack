@@ -55,6 +55,10 @@ type Bus struct {
 	ModWhole   func() Source
 	ModWholeOn bool
 
+	// Effect, when set, changes the rack's pair as it is drained, before
+	// anything reads it.
+	Effect func(l, r []float32)
+
 	// SendsKept has every drain make the sends' samples too (Sends).
 	SendsKept bool
 
@@ -367,6 +371,7 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		n = ret.DrainStereo(b.retL, b.retR)
 		b.retL, b.retR = b.retL[:n], b.retR[:n]
 		gens := b.render(l, r, n, mix, true)
+		b.effect(l[:n], r[:n])
 		b.pacedMade(n, false)
 		b.keep(l, r, n, gens)
 		b.sendsMake(n)
@@ -391,11 +396,18 @@ func (b *Bus) DrainStereo(l, r []float32) int {
 		clear(b.retR)
 	}
 	gens := b.render(l, r, n, mix, true)
+	b.effect(l[:n], r[:n])
 	b.pacedMade(n, own)
 	b.keep(l, r, n, gens)
 	b.sendsMake(n)
 	b.recordKeep(l, r, n)
 	return n
+}
+
+func (b *Bus) effect(l, r []float32) {
+	if b.Effect != nil && len(l) > 0 {
+		b.Effect(l, r)
+	}
 }
 
 // TimeDomainStereo is the mix's latest window: what was drained, up to the

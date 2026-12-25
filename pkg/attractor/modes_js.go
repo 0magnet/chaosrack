@@ -55,7 +55,7 @@ func init() {
 	registerGenerate("torus", torus.generate)
 	registerGenerate("magnetosphere", generateMagnetosphere)
 	registerGenerate("stlfile", generateSTLFile)
-	// spectrogram / fvf / xy are dispatched before the generate lookup
+	// spectrogram / xy are dispatched before the generate lookup
 	// (textured plane / bypass paths in generateForMode).
 }
 

@@ -652,10 +652,6 @@ func buildParamPanelNow(mode string) {
 		bif.syncDepthCell()
 	}
 
-	if mode == "fvf" {
-		syncFVFRoute() // the machine may have been rewired while it was away
-	}
-
 	if mode == "stereo" {
 		// The correlation readout, on the line over the equation like takens'.
 		stereo.appendReadout(liveReadoutHost(mode, grid))

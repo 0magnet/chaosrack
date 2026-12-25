@@ -156,7 +156,7 @@ const recoverJS = `(function(){
   return JSON.stringify({shown:shown(f), above:cov<0.8, cov:Math.round(cov*100)});
 })()`
 
-var modes = []string{"rossler", "lorenz", "aizawa", "thomas", "chua", "polyhedron", "torus", "magnetosphere", "lissajou", "graphicartist", "spectrogram", "xy", "fvf", "custom", "sprotta"}
+var modes = []string{"rossler", "lorenz", "aizawa", "thomas", "chua", "polyhedron", "torus", "magnetosphere", "lissajou", "graphicartist", "spectrogram", "xy", "custom", "sprotta"}
 var docks = []string{"bottom", "top", "left", "right", "float"}
 
 type violation struct {

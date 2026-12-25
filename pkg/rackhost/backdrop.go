@@ -24,7 +24,7 @@ func (r *Rack) backdrop(key string, on bool, w, h int) *image.RGBA {
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	switch kind {
 	case "spectrogram":
-		if q := r.spectrogram(nowMs, false); q != nil {
+		if q := r.spectrogram(nowMs); q != nil {
 			return drawFlat(q, w, h)
 		}
 	case "xy":

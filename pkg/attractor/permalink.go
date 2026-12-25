@@ -3,6 +3,7 @@ package attractor
 import (
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -70,6 +71,40 @@ var foldedModes = map[string]string{
 	"sphere":       "globe&p.lat=0",
 }
 
+// wobbulatorModel was the wobbulator while it was a model: the spectrogram of
+// what it made of the rack's signal, which is the Spectrogram with FX on now.
+const wobbulatorModel, wobbulatorPicture = "fvf", "spectrogram"
+
+// ModelNow is what model key is called now, and the switch that has to be on
+// for it to be what it was, "" for none.
+func ModelNow(key string) (model, on string) {
+	if key == wobbulatorModel {
+		return wobbulatorPicture, WobbulatorSwitch
+	}
+	return key, ""
+}
+
+// wobbulatorLink is a link to that model, its parts after the name, as it is
+// now. Its knobs had keys without the fvf-, and its FX was on unless said.
+func wobbulatorLink(parts []string) string {
+	out := []string{wobbulatorPicture}
+	fx := false
+	for _, p := range parts {
+		k, v, _ := strings.Cut(p, "=")
+		for _, kind := range []string{"p.", "m."} {
+			if name, ok := strings.CutPrefix(k, kind); ok && slices.Contains(WobbulatorKnobs, "fvf-"+name) {
+				p = kind + "fvf-" + name + "=" + v
+			}
+		}
+		fx = fx || k == LinkFVFEffect
+		out = append(out, p)
+	}
+	if !fx {
+		out = append(out, LinkFVFEffect+"=1")
+	}
+	return strings.Join(out, "&")
+}
+
 // foldedKeys renames a folded model's own parameter keys to the ones they
 // became. The Sphere's meridian count is the Globe's lon, and its stacks and
 // radius have no counterpart (the Globe's meridians are already smooth; zoom
@@ -104,6 +139,9 @@ func tubeLinkSolid(h string) string {
 func migrateHash(h string) string {
 	body := strings.TrimPrefix(h, "#")
 	parts := strings.Split(body, "&")
+	if parts[0] == wobbulatorModel {
+		return h[:len(h)-len(body)] + wobbulatorLink(parts[1:])
+	}
 	to, ok := foldedModes[parts[0]]
 	if !ok {
 		return tubeLinkSolid(h)
@@ -232,14 +270,18 @@ var permaCtls = []permaCtl{
 	{"lm4", "loop-mute4", true},
 	{"wnz", "wander-frz", true},
 	{"yfs", "syn-fdsw", true},
+	{"exb", EffectsBypassID, true},
+	{LinkFVFEffect, WobbulatorSwitch, true},
 	{LinkRackBay, "handles-on", true},
 }
 
 // Link keys the page and the native rack both read by name.
 const (
-	LinkRackBay   = "hb"   // the frame's ears and rails, Console's Rack bay
-	LinkBifSweep  = "bfs"  // the constant the bifurcation diagram sweeps, by its id
-	LinkFVFEffect = "fvx"  // the wobbulator's FX switch, 0 when it is bypassed
+	LinkRackBay   = "hb"  // the frame's ears and rails, Console's Rack bay
+	LinkBifSweep  = "bfs" // the constant the bifurcation diagram sweeps, by its id
+	LinkFVFEffect = "fvx" // the wobbulator's FX switch
+	LinkFVFWave   = "fvw" // and its two selectors
+	LinkFVFMod    = "fvm"
 	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64
 	LinkLoop      = "loop" // the Looper's layers (pkg/looper Encode), in base64
 

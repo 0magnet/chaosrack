@@ -130,6 +130,10 @@ A source may be pinned to any number of buses. The capture inputs (system
 audio or microphone) have no speaker pins: the speakers already carry that
 signal, and routing it back to them would form a feedback loop.
 
+The **Effects** bay changes a sound on its way: one source before its pins, or
+with SRC on all the speakers and the rack bus after theirs. At rest it is a
+straight wire.
+
 The **Mod** matrix converts signals into control movement. Its columns are
 sources (the rack bus, MOD A or B, or the model's own x, y, z and r at the
 head of its trail); its rows are destination parameters.

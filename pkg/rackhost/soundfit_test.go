@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -112,13 +113,16 @@ func TestAChordsPicturesShowIt(t *testing.T) {
 		}
 		return float64(n) / float64(m.W*m.H)
 	}
-	for key, least := range map[string]float64{"spectrogram": 0.005, "fvf": 0.02, "recurrence": 0.01} {
-		m := chordFrame(t, key, true)
-		if got := lit(m); got < least || got > 0.7 {
-			t.Errorf("%s: %.2f of the scene is lit", key, got)
+	for _, c := range []struct {
+		key, fx string
+		least   float64
+	}{{"spectrogram", "0", 0.005}, {"spectrogram", "1", 0.02}, {"recurrence", "0", 0.01}} {
+		m := chordFrame(t, c.key, true, [2]string{attractor.WobbulatorSwitch, c.fx})
+		if got := lit(m); got < c.least || got > 0.7 {
+			t.Errorf("%s with FX at %s: %.2f of the scene is lit", c.key, c.fx, got)
 		}
 		if got := filled(m); got < 0.85 {
-			t.Errorf("%s reaches over %.2f of the scene", key, got)
+			t.Errorf("%s with FX at %s reaches over %.2f of the scene", c.key, c.fx, got)
 		}
 	}
 	if got := lit(chordFrame(t, "recurrence&p.rec-eps=0.2", false)); got < 0.2 {

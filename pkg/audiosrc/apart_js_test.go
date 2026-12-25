@@ -15,7 +15,7 @@ func (f *apartFeed) Told() OwnWord { return f.word }
 func (f *apartFeed) Sessions() int { return 1 }
 
 // The page is added to a feed that leaves it out, at the feed's rate, once,
-// while music plays in it too; a page that plays what is read is not. A sound
+// while music plays in it too. A sound
 // of its own is there within apartDelayMost of the page having it.
 func TestThePageIsAddedToAFeedThatLeavesItOut(t *testing.T) {
 	const apartDelayMost = 300 // samples at 24 kHz: 12.5 ms
@@ -34,12 +34,6 @@ func TestThePageIsAddedToAFeedThatLeavesItOut(t *testing.T) {
 	if l[255] < 0.299 || l[255] > 0.301 {
 		t.Errorf("the window ends at %g, want both", l[255])
 	}
-	d.b.Capture().(*direct).LoopsSet(true)
-	d.run(1, 0)
-	if _, heard, _ := d.run(60, 0.1); heard < 23900 {
-		t.Errorf("%d samples of the feed alone while the page plays it, want 24000", heard)
-	}
-	d.b.Capture().(*direct).LoopsSet(false)
 	feed.word = OwnIn
 	d.run(60, 0)
 	if _, heard, _ := d.run(60, 0.1); heard < 23900 {

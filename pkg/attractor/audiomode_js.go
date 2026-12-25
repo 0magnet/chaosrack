@@ -3,11 +3,12 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/glctx"
 	"strconv"
 	"strings"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/pairing"
@@ -107,7 +108,9 @@ func (au *audioModes) ensureCapture() {
 	if u := audioStreamURL(); u != "" {
 		// A stream plays through the shared context for the session, as the
 		// mic's capture does.
-		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: acquireAudioCtx("stream")})
+		ctx := acquireAudioCtx("stream")
+		mixEnsure(ctx)
+		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Way: effects.stationJoin})
 		return
 	}
 	switch audioBackendKind() {
@@ -445,7 +448,7 @@ func (au *audioModes) tune(u string) {
 	}
 	ctx := acquireAudioCtx("stream")
 	mixEnsure(ctx)
-	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk})
+	au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk, Way: effects.stationJoin})
 	mixOutSync()
 }
 

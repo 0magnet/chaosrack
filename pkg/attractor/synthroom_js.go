@@ -282,6 +282,7 @@ func synthRoomsResize(float64) {
 	if r.fn.IsUndefined() {
 		r.fn = js.FuncOf(func(js.Value, []js.Value) any {
 			synthRoomsUpdate(0)
+			effects.update()
 			return nil
 		})
 	}

@@ -558,8 +558,10 @@ func (c *GridCells) LinkRead(shared, text string) {
 		}
 		i := int(name[0] - 'A')
 		for pair := range strings.SplitSeq(vals, ",") {
-			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel && knownMode(val) {
-				c.models[i] = val
+			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel {
+				if val, _ = ModelNow(val); knownMode(val) {
+					c.models[i] = val
+				}
 			}
 		}
 		model, knobs := c.Model(i, shared), c.knobs(i, shared)
@@ -606,8 +608,10 @@ func GridCellsNamed(shared, text string) (cells GridCells, err error) {
 			return cells, fmt.Errorf("%s: no cell %q, A to %s", GridCellsControl, name, GridCellName(GridMax-1))
 		}
 		for pair := range strings.SplitSeq(vals, ",") {
-			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel && !GridModelStands(val) {
-				return cells, fmt.Errorf("%s: cell %s cannot draw model %q", GridCellsControl, name, val)
+			if key, val, _ := strings.Cut(pair, ":"); key == linkGridCellModel {
+				if now, _ := ModelNow(val); !GridModelStands(now) {
+					return cells, fmt.Errorf("%s: cell %s cannot draw model %q", GridCellsControl, name, val)
+				}
 			}
 		}
 	}

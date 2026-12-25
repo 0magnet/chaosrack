@@ -25,6 +25,7 @@ var modulePageList = []modulePage{
 	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer.", []string{"6"}},
 	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.", []string{"4", "7", "8", "9", "10"}},
 	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats.", []string{"11", "12"}},
+	{"effects.md", "Effects", "The rack's own sound changed as it plays: the wobbulator, drive, fold, vowel, echo and reverb.", []string{"13"}},
 }
 
 // panelModule is one entry of the manifest `uitool modules` writes.

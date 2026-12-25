@@ -173,6 +173,7 @@ var unfelt = []struct{ ids, why string }{
 	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's"},
 	{"stlfile-path", "names a file"},
 	{"string-play string-note", "waits for a hand on the figure (handsound_test.go)"},
+	{"fvf-rout", "asks a server, and the native rack has none"},
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
 	{"measure-mode water-touch grid-back", "waits for the mouse on the picture"},
@@ -348,7 +349,13 @@ var trialRules = []trialRule{
 	{"stereo-span", trial{model: "stereo", sets: []string{"stereo-axes", "1"}}},
 	{"stereo-tau", trial{model: "stereo", sets: []string{"stereo-axes", "0"}}},
 	{"stereo-tsrc stereo-tcpl stereo-lvl stereo-hyst stereo-trun stereo-hold stereo-tpos", trial{model: "stereo", sets: []string{"stereo-axes", "1", "stereo-trig", "1", "stereo-win", "30"}, size: 20}},
-	{"fvf-", trial{model: "fvf", sets: []string{"fvf-mix", "0.8"}, size: 20}},
+	{"fx-src fx-wet fx-byp", trial{sets: effectsOn("fx-driv", "0.6"), keys: true, mute: true, size: 20}},
+	{"fx-mout", trial{sets: effectsOn("fx-vowl", "1"), keys: true, mute: true, size: 20}},
+	{"fx-etim fx-efbk", trial{sets: effectsOn("fx-echo", "0.6", "fx-etim", "0.1"), keys: true, mute: true, size: 20}},
+	{"fx-vsiz", trial{sets: effectsOn("fx-verb", "0.6"), keys: true, mute: true, size: 20}},
+	{"fx-", trial{sets: effectsOn(), keys: true, mute: true, size: 20}},
+	{"fvf-fx", trial{model: "spectrogram", size: 20}},
+	{"fvf-", trial{model: "spectrogram", sets: []string{"fvf-fx", "1", "fvf-mix", "0.8"}, size: 20}},
 	{"rec-dim", trial{model: "recurrence", sets: []string{"rec-src", "1"}, size: 20}},
 	{"rec-src rec-win rec-eps", trial{model: "recurrence", size: 20}},
 	{"spect-", trial{model: "spectrogram", size: 30}},
@@ -374,6 +381,7 @@ var trialRules = []trialRule{
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
+	{"hilbert-show hilbert-names", trial{keys: true, mute: true, sets: chordHeard, size: 40}},
 	{"chair- zeta- elliptic- foldless- billiard- billiard3- flatchord- dcover- mandelbrot- hopf- hilbert-", trial{mute: true, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
@@ -392,6 +400,11 @@ var trialRules = []trialRule{
 	{"mp-loop", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 32}},
 	{"mp-play", trial{file: true, mute: true, size: 16}},
 	{"mp-", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 16}},
+}
+
+// effectsOn is the Keys through the Effects bay with this on it.
+func effectsOn(sets ...string) []string {
+	return append([]string{"syn-wave", "1", "syn-sus", "0.8"}, sets...)
 }
 
 // loopLoaded sets the Looper to a loop of a second with this many layers, a

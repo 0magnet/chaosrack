@@ -18,7 +18,6 @@ dejong: dejong-a dejong-b dejong-c dejong-d
 dequanli: dequan-dt dequan-a dequan-b dequan-c dequan-d dequan-e dequan-f
 duffing: duffing-dt duffing-delta duffing-alpha duffing-beta duffing-gamma duffing-omega
 finance: finance-dt finance-a finance-b finance-c
-fvf: fvf-gain fvf-offset fvf-fmin fvf-fmax fvf-duty fvf-mix fvf-glide
 genesiotesi: genesio-dt genesio-a genesio-b genesio-c
 globe: globe-lat globe-lon globe-par globe-rev globe-twist globe-dim
 globe~ globe-lat globe-lon globe-twist globe-dim

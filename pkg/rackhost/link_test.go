@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -190,9 +191,6 @@ func TestLinkLoadTakesThePagesOwnKeys(t *testing.T) {
 		t.Errorf("the diagram sweeps %s", id)
 	}
 	r.mu.Unlock()
-	if !r.sound.wob.Bypassed() {
-		t.Error("fvx=0 left the wobbulator's FX on")
-	}
 	if _, _, _, err := r.LinkLoad("#spectrogram", false); err != nil {
 		t.Fatal(err)
 	}
@@ -205,14 +203,65 @@ func TestLinkLoadTakesThePagesOwnKeys(t *testing.T) {
 			t.Errorf("after a bare link %s is %q, want %q", id, got, v)
 		}
 	}
-	if r.sound.wob.Bypassed() {
-		t.Error("a bare link left the wobbulator bypassed")
+}
+
+// The wobbulator was a model, and links to it open the Spectrogram with it on.
+func TestALinkToTheWobbulatorAsAModel(t *testing.T) {
+	for link, want := range map[string]map[string]string{
+		"#fvf":                                 {attractor.WobbulatorSwitch: "1", "fvf-wave": "1", "fvf-mod": "0", "fvf-gain": "1"},
+		"#fvf&p.gain=2&p.fmin=100&fvw=2&fvm=1": {attractor.WobbulatorSwitch: "1", "fvf-gain": "2", "fvf-fmin": "100", "fvf-wave": "2", "fvf-mod": "1"},
+		"#fvf&fvx=0&p.mix=0.5":                 {attractor.WobbulatorSwitch: "0", "fvf-mix": "0.5"},
+		"#fvf&m.gain=L~1,0,0,0,0,0,0,0~0.4":    {attractor.WobbulatorSwitch: "1"},
+	} {
+		r := newRack(t)
+		if _, skipped, _, err := r.LinkLoad(link, false); err != nil || len(skipped) > 0 {
+			t.Fatalf("%s: skipped %q: %v", link, skipped, err)
+		}
+		if r.value(r.selector) != "spectrogram" {
+			t.Errorf("%s opens %s", link, r.value(r.selector))
+		}
+		for id, v := range want {
+			if got := r.value(id); got != v {
+				t.Errorf("%s has %s at %q, want %q", link, id, got, v)
+			}
+		}
+		if routed := r.mod.routes["fvf-gain"].on(); routed != strings.Contains(link, "m.gain") {
+			t.Errorf("%s has a route to the gain: %v", link, routed)
+		}
+		if on := r.sound.effects.Heard() > 0; on != (want[attractor.WobbulatorSwitch] == "1") {
+			t.Errorf("%s has the effects heard: %v", link, on)
+		}
+		// The next link leaves nothing of it.
+		if _, _, _, err := r.LinkLoad("#lorenz", false); err != nil || r.value(attractor.WobbulatorSwitch) != "0" {
+			t.Errorf("after %s a bare link has FX at %q: %v", link, r.value(attractor.WobbulatorSwitch), err)
+		}
+	}
+	r := newRack(t)
+	if _, _, _, err := r.LinkLoad("#takens&cs=B:.m:fvf", false); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A scene names it still, and has it for as long as it is the model.
+func TestAModelByItsOldName(t *testing.T) {
+	r := newRack(t)
+	for _, c := range [][3]string{{"fvf", "spectrogram", "1"}, {"lorenz", "lorenz", "0"}} {
+		if err := r.ModelSelect(c[0]); err != nil {
+			t.Fatal(err)
+		}
+		if r.value(r.selector) != c[1] || r.value(attractor.WobbulatorSwitch) != c[2] {
+			t.Errorf("%s gives %s with FX at %s", c[0], r.value(r.selector), r.value(attractor.WobbulatorSwitch))
+		}
+	}
+	set(t, r, r.selector, "fvf")
+	if r.value(r.selector) != "spectrogram" || r.value(attractor.WobbulatorSwitch) != "1" {
+		t.Errorf("the selector at fvf gives %s with FX at %s", r.value(r.selector), r.value(attractor.WobbulatorSwitch))
 	}
 }
 
 // A plane figure comes up still, and turns when its link says so.
 func TestALinkTurnsAFlatModel(t *testing.T) {
-	for link, turns := range map[string]bool{"#fvf": false, "#fvf&ar=1": true, "#bifurcation": false, "#bifurcation&ar=1": true, "#lorenz": true} {
+	for link, turns := range map[string]bool{"#spectrogram": false, "#fvf": false, "#fvf&ar=1": true, "#bifurcation": false, "#bifurcation&ar=1": true, "#lorenz": true} {
 		r, c := idleRack(t, "torus")
 		if _, _, _, err := r.LinkLoad(link, false); err != nil {
 			t.Fatal(err)

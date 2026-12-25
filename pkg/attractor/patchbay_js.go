@@ -64,12 +64,13 @@ func recallSerializedState(snapshot string) {
 	// the snapshot cannot be trusted to still mean the same thing either, so the
 	// recall is refused whole rather than half-applied — and said out loud,
 	// because a slot that does nothing is indistinguishable from a broken one.
+	snapshot = migrateHash(snapshot)
 	if gone, refused := recallRefusedMode(snapshot, knownMode); refused {
 		aud.showAudioStatus("that patch was saved for \"" + gone +
 			"\", which this build does not have — nothing was changed")
 		return
 	}
-	recallLink(tubeLinkSolid(snapshot), true)
+	recallLink(snapshot, true)
 }
 
 // recallLink puts a link's state on the page, from every control's default

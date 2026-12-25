@@ -40,7 +40,7 @@ package attractor
 // The Pitch Spiral goes round once an octave, and so do the hues: each note
 // has its own by the NOTE source, the same as on the embeddings.
 //
-// The spectrogram and FVF are a magnitude painted on a plane, and open on
+// The spectrogram is a magnitude painted on a plane, and opens on
 // heat, the colormap the spectrogram had before its knob became the MAP ring.
 type ModelColors struct{ Src, Map string }
 

@@ -1147,14 +1147,6 @@ As a note dies away the coil grows narrow while the figure keeps its size, and i
 
 The colors of the MAP the panel is on go across the figure from one side to the other, so where turns meet they have the same color. LOOK solid draws a shaded tube in place of the coil.
 
-### FVF
-
-<!-- key: model.fvf -->
-FVF — Harmonic Wobbulator.
-A software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984).
-The live audio's pitch is tracked, scaled/offset into a new carrier frequency, and ring- or AM-modulated back by the original signal — the metallic, glitchy 'very strange' timbre.
-Shown here as the processed spectrogram.
-
 ### Graphic Artist
 
 <!-- key: model.graphicartist -->

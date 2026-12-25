@@ -49,16 +49,23 @@ func NewStream(url string, opts MicOptions) Source {
 	m.src = m.audioCtx.Call("createMediaElementSource", m.media)
 	// The element's own output goes into the graph and nowhere else, so it is
 	// heard only through this.
-	m.src.Call("connect", m.audioCtx.Get("destination"))
+	leave := func() {}
+	if opts.Way != nil {
+		m.src, leave = opts.Way(m.src)
+		m.unpatch = leave
+	} else {
+		m.src.Call("connect", m.audioCtx.Get("destination"))
+	}
 	if opts.Also.Truthy() {
-		media := m.src
-		m.mediaNode = media
+		captured := m.src
+		m.mediaNode = captured
 		m.src = m.audioCtx.Call("createGain")
-		media.Call("connect", m.src)
+		captured.Call("connect", m.src)
 		opts.Also.Call("connect", m.src)
 		m.unpatch = func() {
-			media.Call("disconnect")
+			captured.Call("disconnect")
 			opts.Also.Call("disconnect", m.src)
+			leave()
 		}
 	}
 	m.channels = 2
@@ -67,7 +74,7 @@ func NewStream(url string, opts MicOptions) Source {
 	return m
 }
 
-// StreamNode is what plays the stream s captures along with another node
+// StreamNode is what is captured of the stream s captures along with another node
 // (MicOptions.Also), or undefined.
 func StreamNode(s Source) js.Value {
 	if m, ok := s.(*micSource); ok && !m.closed {

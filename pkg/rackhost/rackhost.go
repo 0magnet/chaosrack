@@ -12,7 +12,7 @@
 // with the Synth bay, and the scope games' blips (games.go), through the
 // Mixer's speaker pins. The Mixer's RACK rows mix them, and the capture of
 // the machine's audio, into the rack's signal, which the audio models draw
-// (bus.go). FVF is the page's still.
+// (bus.go). The Effects bay (effects.go) is on its way to both.
 package rackhost
 
 import (
@@ -29,6 +29,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/0magnet/lattice"
+
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -41,7 +43,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/takens"
-	"github.com/0magnet/lattice"
 )
 
 // Rack is a rack held in this process.
@@ -85,7 +86,10 @@ type Rack struct {
 	// link. A plane figure turns only then, as the page switches it off when
 	// one is chosen.
 	flatTurning string
-	selector    string
+	// modelSwitchOn is the switch a model chosen by a name it had once has
+	// turned on (modelNamed), "" for none.
+	modelSwitchOn string
+	selector      string
 	// opening is whether and how it shows models in their opening view.
 	opening opening
 
@@ -413,6 +417,9 @@ func (r *Rack) setHeld(id, value string) error {
 	if id == attractor.GridCellsControl {
 		return r.cellsNamed(value)
 	}
+	if _, on := attractor.ModelNow(value); on != "" && id == r.ModelControl() {
+		return r.ModelSelect(value)
+	}
 	if id == attractor.LinkLoop { // a loop as a link carries it, for a scene
 		return r.linkLoopLoad(value)
 	}
@@ -519,6 +526,8 @@ func (r *Rack) set(id, value string) error {
 	}
 	r.persistSet(id, v)
 	switch id {
+	case attractor.WobbulatorSwitch:
+		r.modRetarget(r.panelModel())
 	case "led-color", "knob-style":
 		r.lookSet(id)
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:

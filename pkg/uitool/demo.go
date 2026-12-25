@@ -25,6 +25,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 
 	"github.com/0magnet/cdp"
+
 	"github.com/0magnet/chaosrack/pkg/gifenc"
 )
 
@@ -45,7 +46,7 @@ var demoModes = []string{"lorenz", "rossler", "chua", "aizawa", "sprott", "thoma
 	"halvorsen", "chen", "dadras", "rabinovich", "burkeshaw", "lu", "newtonleipnik",
 	"arneodo", "chenlee", "dequanli", "threescroll", "wangsun", "lorenzmod2", "simone",
 	"hyperrossler", "sprottb", "sprottf", "sprottl", "sprottp", "lissajou", "graphicartist",
-	"spectrogram", "xy", "fvf", "polyhedron", "torus", "globe", "magnetosphere",
+	"spectrogram", "xy", "polyhedron", "torus", "globe", "magnetosphere",
 	"nestedcube"}
 
 func runDemo() {
@@ -62,7 +63,7 @@ func runDemo() {
 	c.Eval(`Object.keys(localStorage).filter(function(k){return k.indexOf('wasmstuff-')===0;}).forEach(function(k){localStorage.removeItem(k);})`)
 	c.Eval(`location.hash='#lorenz&ar=1&rot=20,0,0'`)
 	c.Reload(3 * time.Second)
-	// A test signal on for the whole run so the spectrogram / xy / FVF modes
+	// A test signal on for the whole run so the spectrogram / xy modes
 	// and the audio backdrops have live content even on a silent feed.
 	//
 	// A generator's sweep (Gen 3 on both sides of the rack's signal in place

@@ -233,11 +233,6 @@ func (pe *permalinkState) serializeState() string {
 	if run.selectedMode == "bifurcation" {
 		bif.linkSweepWrite(&b)
 	}
-	// The wobbulator's FX. LSTN beside it is left out: it opens the
-	// microphone, which nobody should get from a link they were sent.
-	if fvf.Bypassed() {
-		b.WriteString("&" + LinkFVFEffect + "=0")
-	}
 
 	// Custom mode: the equations + their parameters.
 	if run.selectedMode == "custom" {
@@ -385,7 +380,7 @@ func writePose(b *strings.Builder) {
 // model's own by the key without its prefix, or by its whole id where the
 // model's parameters are not named for it (the graphic artist's ga-).
 func modRouteParamID(mode, k string) string {
-	for _, p := range modParams(mode) {
+	for _, p := range modRoutable(mode) {
 		if p.ID == k {
 			return k
 		}
@@ -397,7 +392,7 @@ func modRouteParamID(mode, k string) string {
 // knobs', and between them what the Grid's cells have for themselves.
 func writeRoutes(b *strings.Builder) {
 	// Per-parameter audio-mod routing: channel~band0,band1,…~level.
-	for _, p := range modParams(run.selectedMode) {
+	for _, p := range modRoutable(run.selectedMode) {
 		if m := pmod.params[p.ID]; m.channel != "" && m.level != 0 {
 			b.WriteString("&m." + paramKey(p.ID) + "=" + formatModRoute(m))
 		}
@@ -712,7 +707,6 @@ func linkOnlyReset() {
 	bif.lastFlowMode, bif.paramIdx = bifFlowDefault, -1
 	bif.invalidate()
 	bif.syncSweepCell()
-	fvf.SetBypass(false)
 	syncModelParts(run.selectedMode)
 	setSwitch("mp-loop", false)
 
@@ -787,9 +781,6 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			}
 		case key == LinkBifSweep:
 			bif.linkSweepSet(val)
-		case key == LinkFVFEffect:
-			fvf.SetBypass(val == "0")
-			syncModelParts(run.selectedMode)
 		case key == "bk":
 			back.applyPerma(val)
 		case key == "eq":

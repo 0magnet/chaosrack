@@ -3,13 +3,14 @@
 package attractor
 
 import (
+	"math"
+	"strconv"
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
-	"math"
-	"strconv"
-	"syscall/js"
 
 	"github.com/go-gl/mathgl/mgl32"
 )
@@ -633,6 +634,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	wandering.frame()
 	voiceCurveDraw()
 	af.updateAudioFeatures()
+	effects.wobbulatorFollow()
 	counter.tick() // frequency-counter gate (no-op unless the module is on)
 	// The three window analyzers, here or elsewhere. mc.workerTick hands
 	// the audio to the worker and reports that it owns them; when there is no

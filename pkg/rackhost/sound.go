@@ -86,19 +86,16 @@ type sound struct {
 	outlineErr    error   // why the Keys have no outline to play, or FREEZE took none
 	wav           wavTake // the take of the sound running (recordwav.go)
 	mat           matrix
-	// wob is the FVF wobbulator, and listen whether its Listen switch plays
-	// the capture through it into the FX column (modelsw.go).
-	wob    *attractor.Wobbulator
-	listen struct {
-		on, shown bool
-		proc      *attractor.FVFProcessor
-	}
-	vals [audiosrc.OscCount]float64
-	mo   [3][]float32
-	bus  [2][]float32 // the Matrix's pads and drums, a buffer's worth
-	keys keyBank
-	feed keyFeed
-	ky   []float32 // the Keys, a buffer's worth
+	// effects is the Effects bay (effects.go), and columns a buffer's worth
+	// of what the Mixer takes, on its way through it.
+	effects effectsBank
+	columns []soundMade
+	vals    [audiosrc.OscCount]float64
+	mo      [3][]float32
+	bus     [2][]float32 // the Matrix's pads and drums, a buffer's worth
+	keys    keyBank
+	feed    keyFeed
+	ky      []float32 // the Keys, a buffer's worth
 	// drums is the Drums bay (drums.go), dr a buffer's worth of it, and player
 	// the MIDI file player that plays it and the Keys (player.go).
 	duck   ducking // DUCK (duck.go)
@@ -152,7 +149,7 @@ func newSound(c *chance) *sound {
 		// The level is applied here, where it can glide.
 		fg.SetAmp(i, 1)
 	}
-	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), wob: attractor.NewWobbulator(), wander: newWanderBank(), now: time.Now}
+	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
 	s.wireGames()
 	s.loopWire()
 	s.loopKit()
@@ -219,8 +216,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.gameSet(id)
 	case strings.HasPrefix(id, "model-sw-"):
 		more = r.modelSwitchSet(id)
-	case strings.HasPrefix(id, "fvf-"):
-		s.wob.Set(id, float32(r.number(id)))
+	case attractor.EffectsControl(id):
+		more = r.effectsSet(id)
 	case id == micSwitch:
 		r.micSet()
 	case id == attractor.MixEchoID:
@@ -245,8 +242,6 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.genSet(i, part)
 	case id == r.selector || isFamily(id) || id == "mo-spd" || id == "mo-lvl" || strings.HasPrefix(id, "coupled-"):
 		r.modelSet()
-		// Listen plays only while FVF, whose switch it is, is on show.
-		s.listen.shown = r.model() == "fvf"
 	default:
 		if side, src, ok := pinOf(id); ok {
 			s.spk[side][src] = r.number(id)
@@ -330,6 +325,9 @@ func (r *Rack) soundStart() {
 		if wander.Control(c.ID) {
 			r.wanderSet(c.ID)
 		}
+		if attractor.EffectsControl(c.ID) {
+			r.effectsSet(c.ID)
+		}
 		if isGameControl(c.ID) && c.ID != "model-sw-0" && !strings.HasPrefix(c.ID, "pong-pad-") {
 			r.gameSet(c.ID)
 		}
@@ -372,7 +370,7 @@ func (s *sound) heard() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.listening() && s.pinned(srcFX) {
+	if s.effects.ringing() {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {
@@ -511,6 +509,24 @@ func (s *sound) modelUsed() bool {
 	return on
 }
 
+// matRender makes the Matrix's next n samples, if it sounds.
+func (s *sound) matRender(n int) bool {
+	if !s.mat.ticking() && !s.mat.sounding() {
+		return false
+	}
+	s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
+	s.mat.synth.touch.press = s.keys.touch.press
+	s.mat.synth.p.Stereo = keysynth.Stereo{} // the Keys alone
+	if low, ok := s.keys.tuningLowest(s.keys.clock); ok {
+		s.mat.chord = low
+	}
+	for b := range s.bus {
+		s.bus[b] = grown(s.bus[b], n)
+	}
+	s.mat.render(s.bus[busTM], s.bus[busDR], n)
+	return true
+}
+
 // render makes the next len(left) samples of every source: the speakers'
 // mix into left and right, and the rack's signal into its ring. Called with
 // the sound's lock held.
@@ -526,20 +542,7 @@ func (s *sound) render(left, right []float32) {
 	s.due(n)
 	s.clockShare()
 	s.keys.arpClock(&s.mat)
-	matOn := s.mat.ticking() || s.mat.sounding()
-	if matOn {
-		s.mat.synth.p, s.mat.tuning, s.mat.chord = s.keys.p, s.keys.p.Tuning, -1
-		s.mat.synth.touch.press = s.keys.touch.press
-		s.mat.synth.p.Stereo = keysynth.Stereo{} // the Keys alone
-		if low, ok := s.keys.tuningLowest(s.keys.clock); ok {
-			s.mat.chord = low
-		}
-
-		for b := range s.bus {
-			s.bus[b] = grown(s.bus[b], n)
-		}
-		s.mat.render(s.bus[busTM], s.bus[busDR], n)
-	}
+	matOn := s.matRender(n)
 	keysOn := s.keys.sounding()
 	if keysOn {
 		s.ky = grown(s.ky, n)
@@ -556,21 +559,17 @@ func (s *sound) render(left, right []float32) {
 	}
 	s.loopRender(n)
 	busOn, modOn := s.rack.on(), s.mod.on()
-	listening := s.listening()
 	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
-	if busOn && s.rack.capOn() || modOn && s.mod.capOn() || listening || s.observedCapture() {
+	if busOn && s.rack.capOn() || modOn && s.mod.capOn() || s.observedCapture() {
 		s.capt.take(s.capL, s.capR, n)
 	} else {
 		clear(s.capL)
 		clear(s.capR)
 	}
-	fxOn := s.games.sounding() || listening
+	fxOn := s.games.sounding()
 	if fxOn {
 		s.fx = grown(s.fx, n)
 		s.games.render(s.fx, n)
-		if listening {
-			s.listenInto(s.fx, n)
-		}
 	}
 	observing := s.observed.on
 	if observing {
@@ -586,10 +585,13 @@ func (s *sound) render(left, right []float32) {
 	}
 	s.rack.own, s.mod.own = own, own
 	passes, speakers := s.capt.passes(s), speakersOwn{spk: &s.spkNow}
-	var layers [looper.LayersMost][2]float64
-	s.rack.layers, s.mod.layers = &layers, &layers
+	if cap(s.columns) < n {
+		s.columns = make([]soundMade, n)
+	}
+	s.columns = s.columns[:n]
+	clear(s.columns)
 	for j := range n {
-		var v [nSources]float64
+		v := &s.columns[j].v
 		s.fg.Next(&s.vals)
 		for i, x := range s.vals {
 			s.gain[i] += (s.level[i] - s.gain[i]) * k
@@ -606,24 +608,30 @@ func (s *sound) render(left, right []float32) {
 		if drumsOn {
 			v[srcDR] += float64(s.dr[j])
 		}
-		var ky [2]float64
+		ky := &s.columns[j].keys
 		if keysOn {
 			v[srcKY] = float64(s.ky[j])
 			ky[0], ky[1] = s.keys.stereo.at(v[srcKY], j)
 		}
-		s.feed.add(j, &v[srcKY], &ky)
-		s.rack.keys, s.mod.keys = ky, ky
-		if dealing {
-			for side := range 2 {
-				s.rack.keys[side] = float64(s.keys.spread.dealt[side][j])
-				s.mod.keys[side] = float64(s.keys.spread.dealt[2+side][j])
-			}
-		}
+		s.feed.add(j, &v[srcKY], ky)
 		if fxOn {
 			v[srcFX] = float64(s.fx[j])
 		}
+		s.loopNext(j, k, v, &s.columns[j].layers)
+	}
+	s.effects.columns(s.columns)
+	looping := s.loop.looping || s.effects.looping()
+	for j := range n {
+		v, ky, layers := &s.columns[j].v, s.columns[j].keys, &s.columns[j].layers
+		s.rack.layers, s.mod.layers = layers, layers
+		s.rack.keys, s.mod.keys = ky, ky
+		if dealing {
+			dealt := &s.keys.spread.dealt
+			s.rack.keys = [2]float64{float64(dealt[0][j]), float64(dealt[1][j])}
+			s.mod.keys = [2]float64{float64(dealt[2][j]), float64(dealt[3][j])}
+		}
 		s.pinsFollow()
-		volts, l, rt := s.wanderNext(j, &v)
+		volts, l, rt := s.wanderNext(j, v)
 		for i, x := range v[:srcW] {
 			xl, xr := x, x
 			if i == srcKY {
@@ -632,8 +640,14 @@ func (s *sound) render(left, right []float32) {
 			l += xl * s.spkNow[0][i]
 			rt += xr * s.spkNow[1][i]
 		}
-		ll, lr := s.loopNext(j, k, ky, &v, &layers)
-		l, rt = s.ducked(l+ll, rt+lr, v[srcDR])
+		if looping {
+			for i := range layers {
+				l += layers[i][0] * s.spk[0][srcL1+i]
+				rt += layers[i][1] * s.spk[1][srcL1+i]
+			}
+		}
+		s.loopWatched(ky, layers)
+		l, rt = s.ducked(l, rt, v[srcDR])
 		left[j], right[j] = float32(l), float32(rt)
 
 		loopback := s.capt.loopback
@@ -644,15 +658,19 @@ func (s *sound) render(left, right []float32) {
 		if observing {
 			s.heardKY[j], s.heardDR[j] = float32(v[srcKY]*kyPin), float32(v[srcDR]*drPin)
 			if tapping {
-				s.tapL[j], s.tapR[j] = s.tapSample(&v, ky, cl, cr)
+				s.tapL[j], s.tapR[j] = s.tapSample(v, ky, cl, cr)
 			}
 		}
 		if busOn {
-			s.rack.push(&v, cl, cr)
+			s.rack.push(v, cl, cr)
 		}
 		if modOn {
-			s.mod.push(&v, cl, cr)
+			s.mod.push(v, cl, cr)
 		}
+	}
+	s.effects.whole(left, right, &s.rack)
+	if tapping && s.observed.tap == "rack" && busOn {
+		s.rack.last(s.tapL[:n], s.tapR[:n])
 	}
 	if s.capt.loopback {
 		// The rack hears its own speakers, as a monitor hears the machine's.

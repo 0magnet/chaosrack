@@ -269,34 +269,6 @@ sweep: the diagram alone. audio: the envelope moves a cursor along it.
 <!-- key: rst-bif-drive -->
 Reset drive (sweep)
 
-### Wave
-
-<!-- key: fvf-wave-cell -->
-Wave — the carrier waveform: square, pulse, or a sub-octave square (divided by two)
-
-### Wave
-
-<!-- key: fvf-wave -->
-Wave — the shape of the new sound's wave, and so how it sounds: square is hollow, pulse a thin buzz, sub/2 an octave lower.
-It is the carrier's waveform.
-
-<!-- key: rst-fvf-wave -->
-Reset wave (pulse)
-
-### Mod
-
-<!-- key: fvf-mod-cell -->
-Mod — the modulator topology: ring (four-quadrant) or AM (balanced)
-
-### Mod
-
-<!-- key: fvf-mod -->
-Mod — how the new sound and yours are combined: ring makes it clang like a bell, AM keeps more of the original.
-It is the modulator's topology.
-
-<!-- key: rst-fvf-mod -->
-Reset mod (ring)
-
 ### Built-in solids
 
 <!-- key: stlfile-builtin-cell -->

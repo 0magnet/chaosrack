@@ -82,7 +82,7 @@ type speakersOwn struct {
 
 // next takes the speakers' next sample, the Keys' ky, Wander's volts and the two sides, and
 // gives the capture to mix beside it: none in loopback, where it is the
-// speakers as they were, for Listen.
+// speakers as they were.
 func (o *speakersOwn) next(ky [2]float64, volts [3]float64, left, right, capL, capR float32, loopback bool) (l, r float32) {
 	if o == nil {
 		return capL, capR
@@ -129,6 +129,14 @@ func (b *rackBus) push(v *[nSources]float64, cl, cr float32) {
 	b.at = (b.at + 1) % busRing
 	b.n = min(b.n+1, busRing)
 	b.made++
+}
+
+// last puts the newest samples of the mix in l and r.
+func (b *rackBus) last(l, r []float32) {
+	for j := range l {
+		i := (b.at - len(l) + j + busRing) % busRing
+		l[j], r[j] = b.ring[0][i], b.ring[1][i]
+	}
 }
 
 // keep adds a sample made already, for a bus that is one source's.
@@ -353,7 +361,7 @@ func (r *Rack) needCapture() {
 	// takes it, since the capture's writer takes only its own lock.
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	want := s.rack.capOn() && (r.modelsAny(listens) || r.model() == "ruttetra" && attractor.RuttListens(r.number)) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.listening() || s.observedCapture()
+	want := s.rack.capOn() && (r.modelsAny(listens) || r.model() == "ruttetra" && attractor.RuttListens(r.number)) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.observedCapture()
 	c := &s.capt
 	switch {
 	case want && r.fed:

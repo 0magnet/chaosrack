@@ -300,12 +300,19 @@ func mixReset() {
 // stays good (audioctx_js.go). users is how many are heard through it, the
 // lease it holds on the context.
 var mixOut struct {
-	ctx   js.Value
-	in    []js.Value
-	sides []js.Value // what each input's pins hear: itself, or the Keys' splitter
+	ctx js.Value
+	in  []js.Value
+	// dry is each source's own way past the effects, for one they can take, and
+	// sides what its pins hear: after that, or the splitter of a stereo one.
+	dry   []js.Value
+	sides []js.Value
 	send  [mixRows][]js.Value
-	spk   js.Value
-	out   js.Value // what the browser plays: spk, limited
+	spk   js.Value // what the pins put on the speakers
+	// spkDry is that and replay, a capture that is heard (replay_js.go), past
+	// the effects, and play it with what the effects give.
+	spkDry, replay, play js.Value
+
+	out   js.Value // what the browser plays: play, limited
 	ret   js.Value // the rack's return: RACK L and R
 	mret  js.Value // the sends' return: MOD A and B
 	tap   audiosrc.Source
@@ -373,14 +380,19 @@ func mixIn(key string) js.Value {
 func mixBuild(ctx js.Value) {
 	mixOut.ctx = ctx
 	mixOut.spk = ctx.Call("createChannelMerger", 2)
-	mixOut.out = ctx.Call("createGain")
-	mixOut.spk.Call("connect", mixOut.out)
+	for _, g := range []*js.Value{&mixOut.spkDry, &mixOut.replay, &mixOut.play, &mixOut.out} {
+		*g = ctx.Call("createGain")
+	}
+	mixOut.spk.Call("connect", mixOut.spkDry)
+	mixOut.replay.Call("connect", mixOut.spkDry)
+	mixOut.spkDry.Call("connect", mixOut.play)
+	mixOut.play.Call("connect", mixOut.out)
 	mixOut.out.Call("connect", ctx.Get("destination"))
-	audiosrc.LimiterJoin(ctx, mixOut.spk, mixOut.out)
+	audiosrc.LimiterJoin(ctx, mixOut.play, mixOut.out)
 	rest := duck.join(ctx, mixOut.spk)
 	mixOut.ret = ctx.Call("createChannelMerger", 2)
 	mixOut.mret = ctx.Call("createChannelMerger", 2)
-	mixOut.in, mixOut.sides = make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources))
+	mixOut.in, mixOut.dry, mixOut.sides = make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources)), make([]js.Value, len(mixSources))
 	for r := range mixOut.send {
 		mixOut.send[r] = make([]js.Value, len(mixSources))
 	}
@@ -388,15 +400,26 @@ func mixBuild(ctx js.Value) {
 		if src.noSpk && src.in >= 0 {
 			continue // the capture: Go has it, and the speakers never do
 		}
-		in := ctx.Call("createGain")
 		ch := mixChannels(s)
-		in.Set("channelCount", ch)
-		in.Set("channelCountMode", "explicit")
+		column := func() js.Value {
+			g := ctx.Call("createGain")
+			g.Set("channelCount", ch)
+			g.Set("channelCountMode", "explicit")
+			return g
+		}
+		in := column()
 		mixOut.in[s] = in
 		from := in
+		if effectsTakes(src.key) {
+			mixOut.dry[s] = column()
+			in.Call("connect", mixOut.dry[s])
+			from = column()
+			mixOut.dry[s].Call("connect", from)
+		}
 		if ch == 2 {
+			at := from
 			from = ctx.Call("createChannelSplitter", 2)
-			in.Call("connect", from)
+			at.Call("connect", from)
 		}
 		mixOut.sides[s] = from
 		for r := range mixRows {
@@ -425,6 +448,7 @@ func mixBuild(ctx js.Value) {
 	}
 	mixOutSync()
 	duck.update()
+	effects.update()
 }
 
 // mixOutSync sets the graph's gains from the pins, and makes a return's tap

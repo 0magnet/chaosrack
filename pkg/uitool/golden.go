@@ -66,7 +66,6 @@ var states = []state{
 	{name: "lissajou", hash: "#lissajou&ar=0&rot=25,40,0"},
 	{name: "spectrogram", hash: "#spectrogram&ar=0", blankOK: true, noGold: true},
 	{name: "xy", hash: "#xy&ar=0", blankOK: true, noGold: true},
-	{name: "fvf", hash: "#fvf&ar=0", blankOK: true, noGold: true},
 }
 
 func runGolden() {

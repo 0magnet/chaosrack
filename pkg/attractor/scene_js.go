@@ -86,6 +86,9 @@ type scenePlayer struct {
 	rackRises bool
 	// waiting is that the first picture is up while the sound is locked.
 	waiting bool
+	// modelSwitchOn is the switch the layer's model has on, being one by a
+	// name it had once (ModelNow), "" for none.
+	modelSwitchOn string
 }
 
 // sceneMoment is a frame's answer and the context time its sound is heard at.
@@ -398,6 +401,10 @@ func (s *scenePlayer) stop() {
 	s.trans, s.playlist = scene.TransitionTracker{}, nil
 	s.fadeIn, s.fadeOut = math.Inf(-1), math.Inf(1)
 	sceneTransition.stop()
+	if s.modelSwitchOn != "" {
+		rackSetControl(s.modelSwitchOn, "0")
+		s.modelSwitchOn = ""
+	}
 	clear(s.set)
 	clear(s.routes)
 	if s.bar.Truthy() {
@@ -524,6 +531,7 @@ func (s *scenePlayer) show(out scenekit.Out) {
 		return
 	}
 	ly := out.Layers[i]
+	ly.Model = s.modelNamed(ly.Model)
 	opening.off = true
 	came := ly.Model != "" && ly.Model != run.selectedMode
 	if !s.modelShow(i, ly) {
@@ -563,6 +571,23 @@ func (s *scenePlayer) show(out scenekit.Out) {
 		view.updateModelMatrix()
 		rotKnobs.update()
 	}
+}
+
+// modelNamed is what a layer's model is called now. What makes one by an old
+// name what it was is on for as long as it is the model.
+func (s *scenePlayer) modelNamed(key string) string {
+	now, on := ModelNow(key)
+	if key == "" || on == s.modelSwitchOn {
+		return now
+	}
+	if s.modelSwitchOn != "" {
+		rackSetControl(s.modelSwitchOn, "0")
+	}
+	if on != "" {
+		rackSetControl(on, "1")
+	}
+	s.modelSwitchOn = on
+	return now
 }
 
 // modelShow puts the rack on layer i's model, and is false when it cannot.

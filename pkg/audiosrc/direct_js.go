@@ -35,7 +35,6 @@ type direct struct {
 	silent       float64 // seconds the page has given nothing but zeros
 	quiet        float64 // and nothing that counts as sounding
 	soundedAfter float64 // the silence before the sound that began last
-	loops        bool    // what is read is played by the page (LoopsSet)
 }
 
 // NewDirect is feed with the page's own sound read past it. pageOpen opens
@@ -55,10 +54,6 @@ func (d *direct) told() bool {
 	t, ok := d.Source.(OwnTalker)
 	return ok && t.Told() == OwnOut
 }
-
-// LoopsSet says whether the page plays what is read here. Its own sound is
-// then not added, or it would go round.
-func (d *direct) LoopsSet(on bool) { d.loops = on }
 
 // Apart reports whether what is read is the feed and the page added together.
 func (d *direct) Apart() bool { return d.page != nil && d.told() && !d.pageRead() }
@@ -203,9 +198,6 @@ func (d *direct) add(l, r []float32, n int, page Source, dt float64) {
 	}
 	d.own.take(page, n, d.SampleRate(), &d.ownL, &d.ownR, &d.tmpL, &d.tmpR)
 	d.pageHeard(peakOf(d.ownL[:n], d.ownR[:n]), dt)
-	if d.loops {
-		return
-	}
 	for i := range n {
 		l[i] += d.ownL[i]
 		r[i] += d.ownR[i]
@@ -226,7 +218,7 @@ func (d *direct) Drain(dst []float32) int {
 func (d *direct) TimeDomainStereo(l, r []float32) {
 	if !d.pageRead() {
 		d.Source.TimeDomainStereo(l, r)
-		if d.Apart() && !d.loops && d.page.Ready() {
+		if d.Apart() && d.page.Ready() {
 			d.ownL, d.ownR = grow(d.ownL, len(l)), grow(d.ownR, len(l))
 			d.pageWindow(d.ownL, d.ownR)
 			for i := range l {

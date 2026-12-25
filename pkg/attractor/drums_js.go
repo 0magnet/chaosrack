@@ -382,6 +382,7 @@ func (d *drumKit) wireDrumsModule() {
 	loops.buildModule(parent, after)
 	wandering.buildModule(parent, after)
 	buildVoiceModule(parent, after)
+	effects.buildModules(parent, after)
 
 	keyCapture(func(e js.Value) {
 		if n, ok := keypadHit(e); ok {

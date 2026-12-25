@@ -41,9 +41,10 @@ func TestEveryBayNamesAModuleThatExists(t *testing.T) {
 	// below cannot see them: the two model selectors (buildCategoryModules),
 	// the Mod module (buildModMatrix), Custom's Equation editor
 	// (buildCustomPanel), the Synth bay's modules (synthModules), the Player,
-	// the Drums (wireDrumsModule), the Looper (buildModule) and the
+	// the Drums (wireDrumsModule), the Looper (buildModule), the Effects bay's
+	// two (effectsmodule_js.go) and the
 	// Mixer (mixModule).
-	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper", "wander", "voice"} {
+	for _, k := range []string{"models", "model", "mod", "equation", "mixer", "player", "drums", "looper", "wander", "voice", "effects", "wobbulator"} {
 		have[k] = true
 	}
 	for _, m := range synthModules {

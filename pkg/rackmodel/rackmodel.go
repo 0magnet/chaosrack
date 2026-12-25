@@ -74,7 +74,12 @@ func Choice(ctls []racktui.Control, selector, key string) ([]Setting, error) {
 	if !ok {
 		return nil, fmt.Errorf("the rack has no control %q", selector)
 	}
-	return choice(ctls, sel, key)
+	key, on := attractor.ModelNow(key)
+	sets, err := choice(ctls, sel, key)
+	if on != "" && err == nil {
+		sets = append(sets, Setting{on, "1"})
+	}
+	return sets, err
 }
 
 func choice(ctls []racktui.Control, sel racktui.Control, key string) ([]Setting, error) {

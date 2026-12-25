@@ -78,7 +78,7 @@ Sequences — the Turtle Path: an integer sequence read as turn-and-step
 Solids — what is drawn on a surface: the STL viewer's file from disk, a terminal, a terminal animation, the host's shell, the whole desk, and the Lattice
 
 <!-- key: cat.Audio -->
-Audio — displays of the live signal: the spectrogram, the FVF wobbulator, the recurrence plot, the RTA, the transfer function and the waterfall
+Audio — displays of the live signal: the spectrogram, the recurrence plot, the RTA, the transfer function and the waterfall
 
 <!-- key: cat.Math -->
 Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Billiard Room, the Flat Chords, the Double Cover, the Mandelbrot Loop, the Hopf Rings, the Hilbert Curve and the Coupled Pair. Notes light all but the last

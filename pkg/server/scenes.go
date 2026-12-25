@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackmcp"
 	"github.com/0magnet/chaosrack/pkg/rackmodel"
@@ -170,6 +171,9 @@ func (h *sceneHosting) Run(r rackmcp.Rack, name string, wasm []byte) error {
 // from set, what was set before.
 func sceneLayerSet(r rackmcp.Rack, ly scenekit.Layer, set map[string]string) {
 	if ly.Model != "" && ly.Model != set[" model"] {
+		if _, on := attractor.ModelNow(set[" model"]); on != "" {
+			_ = r.Set(on, "0") //nolint:errcheck // as below
+		}
 		if ctls, err := r.Controls(); err == nil {
 			if sets, err := rackmodel.Choice(ctls, r.ModelControl(), ly.Model); err == nil {
 				for _, s := range sets {

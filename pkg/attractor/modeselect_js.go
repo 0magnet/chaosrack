@@ -266,17 +266,8 @@ func onModeChange(this js.Value, args []js.Value) any {
 	// After that fit, which was made to one frame: the next frame of an
 	// audio embedding fits its own bound again.
 	armAudioFits()
-	// FVF audio-out follows the mode: resume if re-entering FVF with Listen
-	// on; stop when leaving so no stray audio plays under other models.
-	if run.selectedMode == "fvf" {
-		if fvf.listen {
-			fvf.startFVFAudio()
-		}
-	} else {
-		fvf.stopFVFAudio()
-	}
-	// Model Out likewise: suspend in modes it can't sonify (geometry,
-	// spectrogram…) instead of streaming zeros ~23×/s, resume in trail modes.
+	// Model Out: suspend in modes it can't sonify (geometry, spectrogram…)
+	// instead of streaming zeros ~23×/s, resume in trail modes.
 	son.sync()
 	// The model's own row shows it and every other row shows off, whatever
 	// moved the model — this knob, a permalink, a preset, the jam performer.

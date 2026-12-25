@@ -108,9 +108,10 @@ func TestALinkCarriesASavedPresetsName(t *testing.T) {
 }
 
 // linkBuiltInGo reports whether switch id is not in the markup: the Player's,
-// the Looper's, Wander's and the Voice module's are built with their modules.
+// the Looper's, Wander's, the Voice module's and the Effects bay's are built
+// with their modules.
 func linkBuiltInGo(id string) bool {
-	return id == "mp-loop" || id == wander.ControlFreeze || id == keysynth.FeedSwitch || strings.HasPrefix(id, "loop-mute")
+	return id == "mp-loop" || id == wander.ControlFreeze || id == keysynth.FeedSwitch || EffectsControl(id) || strings.HasPrefix(id, "loop-mute")
 }
 
 // linkMarkupControls are the controls permaCtls names, as the panel's markup
@@ -300,7 +301,7 @@ func TestALinkSaysAFlatModelTurns(t *testing.T) {
 		turning bool
 		want    string
 	}{
-		{"fvf", true, "fvf&ar=1"}, {"fvf", false, "fvf"},
+		{"spectrogram", true, "spectrogram&ar=1"}, {"spectrogram", false, "spectrogram"},
 		{"bifurcation", true, "bifurcation&ar=1"}, {"bifurcation", false, "bifurcation"},
 		{"lorenz", true, "lorenz"}, {"lorenz", false, "lorenz&ar=0"},
 	} {
@@ -326,12 +327,11 @@ func TestALinkSaysAFlatModelTurns(t *testing.T) {
 }
 
 // What the bifurcation diagram sweeps is in its link, with the flow it is of
-// and that flow's other constants, and so is the wobbulator's FX.
-func TestALinkCarriesTheSweepAndTheEffect(t *testing.T) {
+// and that flow's other constants.
+func TestALinkCarriesTheSweep(t *testing.T) {
 	was, flow, idx := run.selectedMode, bif.lastFlowMode, bif.paramIdx
 	defer func() {
 		run.selectedMode, bif.lastFlowMode, bif.paramIdx = was, flow, idx
-		fvf.SetBypass(false)
 	}()
 	linkDocument(t)
 	a := attractorParams["rossler"][0]
@@ -344,9 +344,8 @@ func TestALinkCarriesTheSweepAndTheEffect(t *testing.T) {
 	run.selectedMode, *a.Value = "bifurcation", 0.3
 	_, at, _ := BifSweepOf("rossler-c")
 	bif.lastFlowMode, bif.paramIdx = "rossler", at
-	fvf.SetBypass(true)
 	link := perma.serializeState()
-	if want := "bifurcation&bfs=rossler-c&p.rossler-a=0.3&fvx=0"; link != want {
+	if want := "bifurcation&bfs=rossler-c&p.rossler-a=0.3"; link != want {
 		t.Errorf("written %s, want %s", link, want)
 	}
 	*a.Value = a.Def
@@ -355,8 +354,8 @@ func TestALinkCarriesTheSweepAndTheEffect(t *testing.T) {
 		t.Errorf("reset, it is written %s", got)
 	}
 	perma.applyStateFrom("#" + link)
-	if bif.lastFlowMode != "rossler" || bif.paramIdx != at || *a.Value != 0.3 || !fvf.Bypassed() {
-		t.Errorf("came back sweeping %s %d with a=%v, FX bypassed %v", bif.lastFlowMode, bif.paramIdx, *a.Value, fvf.Bypassed())
+	if bif.lastFlowMode != "rossler" || bif.paramIdx != at || *a.Value != 0.3 {
+		t.Errorf("came back sweeping %s %d with a=%v", bif.lastFlowMode, bif.paramIdx, *a.Value)
 	}
 }
 

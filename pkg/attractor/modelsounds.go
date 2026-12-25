@@ -206,19 +206,6 @@ var modelSpectrogram = Model{
 	},
 }
 
-var modelFVF = Model{
-	Key: "fvf", Label: "FVF Wobbulator", NeedsRack: true, Class: ClassAudio, Sound: true, Plane: true, Colors: colorsHeat, Native: NativeAnalyzer,
-	Knobs: []ModelKnob{
-		modelKnob("fvf-gain", "gain", 1, 0.01, 20, 0.01),
-		modelKnob("fvf-offset", "offset", 0, 0, 4000, 10),
-		modelKnob("fvf-fmin", "fmin", 30, 10, 2000, 10),
-		modelKnob("fvf-fmax", "fmax", 6000, 500, 12000, 50),
-		modelKnob("fvf-duty", "duty", 0.12, 0.01, 0.5, 0.01),
-		modelKnob("fvf-mix", "mix", 1, 0, 1, 0.01),
-		modelKnob("fvf-glide", "glide", 0.25, 0.01, 1, 0.01),
-	},
-}
-
 // recurrence is Audio for the same reason the spectrogram is: it is a
 // texture drawn on a plane, with no trail to persist, gradient or scan.
 var modelRecurrence = Model{

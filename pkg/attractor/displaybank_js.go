@@ -105,7 +105,7 @@ func init() {
 // switch of its own, lit independently.
 func init() {
 	toggle := func(id string) { setSwitch(id, !checkedOn(id)) }
-	// BEHIND: F fills the screen with a spectrogram or FVF backdrop, face
+	// BEHIND: F fills the screen with a spectrogram backdrop, face
 	// on; B points the Colors module at the backdrop's colors instead of the
 	// model's. Both are about what is behind, so they are its buttons.
 	trioPrograms["bg-visual"] = trioProgram{

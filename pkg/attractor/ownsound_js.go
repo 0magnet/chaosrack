@@ -24,7 +24,7 @@ type ownFeed interface {
 	PageQuiet() float64
 	PageSounded(seconds float64) bool
 	HoldSet(seconds float64)
-	LoopsSet(on bool)
+	audiosrc.Replayer
 }
 
 // ownSound is what has been said, and the next trial.
@@ -114,7 +114,6 @@ func (o *ownSound) frame(ms float64) {
 			}
 		}
 	}
-	f.LoopsSet(tapPumpUpstream() == tapFromFVF)
 	if f.PageSounded(ownSilence) {
 		f.Say(audiosrc.OwnSounding)
 	}
@@ -127,7 +126,7 @@ func (o *ownSound) frame(ms float64) {
 		}
 	}
 	if o.told == audiosrc.OwnUnclear && !o.trying && !o.keep && o.tries < ownTriesMost &&
-		ms >= o.nextMs && f.PageQuiet() >= ownQuiet && o.playing() && !recActive() {
+		ms >= o.nextMs && f.PageQuiet() >= ownQuiet && o.playing() && !recActive() && !replay.on() {
 		o.trial(ms)
 	}
 }

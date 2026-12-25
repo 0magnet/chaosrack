@@ -154,6 +154,10 @@ func (o *Offline) SelectModel(key string) error { return o.r.ModelSelect(key) }
 // ModelSelect puts the model selector on key, or, for a member of a family
 // (Sprott B–S), on the family's position with its lettered dial on key.
 func (r *Rack) ModelSelect(key string) error {
+	key, err := r.modelNamed(key)
+	if err != nil {
+		return err
+	}
 	r.mu.Lock()
 	sel := r.selector
 	if sel == "" {
@@ -234,10 +238,13 @@ func (r *Rack) Route(id, spec string) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(id) < 0 {
+	if r.modRow(id) < 0 && !wobbulatorKnob(id) {
 		return fmt.Errorf("the Mod matrix has no row %q for this model", id)
 	}
 	r.mod.routes[id] = m
+	if wobbulatorKnob(id) {
+		r.modRetarget(r.panelModel())
+	}
 	return nil
 }
 

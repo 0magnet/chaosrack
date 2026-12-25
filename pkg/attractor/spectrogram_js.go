@@ -150,17 +150,6 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 	// the fold it was written with.
 	applySpectChannel()
 	if src := aud.activeAudioSource(); src.Ready() {
-		fvfOn := run.selectedMode == "fvf"
-		// When the FVF audio engine is running it is the single drainer of the
-		// source (and plays it out), and the tap switches its upstream to that
-		// engine's already-processed output so display matches sound. Reading
-		// the tap therefore covers both states, and this no longer reaches into
-		// fvf.vis itself — doing that was what made the spectrogram the only
-		// display FVF worked with.
-		listening := fvfOn && fvf.audioActive
-		if fvfOn && !listening {
-			fvf.ensureFVFProc()
-		}
 		// BOUNDED, because "drain until the source runs dry" assumes the source
 		// can run dry. A GENERATOR CANNOT: FuncGen.Drain synthesizes on demand
 		// and always returns a full buffer, so a loop that only stops on a
@@ -176,13 +165,6 @@ func (s *spectrogram) updateSpectrogramTexture(nowMs float64) {
 		// away as they arrive.
 		for s.feed.Room() > 0 {
 			n := tapRead(&spectCursor, s.drainBuf)
-			// Under FVF the tap already carries processed samples, so only the
-			// not-listening case still has to run the filter here.
-			if fvfOn && !listening && fvf.proc != nil {
-				for i := range n {
-					s.drainBuf[i] = fvf.proc.Process(s.drainBuf[i])
-				}
-			}
 			if n == 0 {
 				break
 			}

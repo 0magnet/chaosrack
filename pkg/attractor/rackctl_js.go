@@ -4,10 +4,11 @@ package attractor
 
 import (
 	"encoding/json"
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/memreport"
-	"syscall/js"
 )
 
 // The rack, drivable from outside it.
@@ -117,6 +118,12 @@ const rackNoControl = "no such control"
 func rackSetControl(id, v string) string {
 	if handled, p := viewControlSet(id, v); handled {
 		return p
+	}
+	if now, on := ModelNow(v); on != "" && id == "mode-select" {
+		if p := rackSetControl(id, now); p != "" {
+			return p
+		}
+		return rackSetControl(on, "1")
 	}
 	if id == GridCellsControl {
 		return grid.cellsNamed(v)

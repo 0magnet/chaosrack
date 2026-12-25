@@ -477,7 +477,7 @@ var turnOnly = map[string]string{
 // fullFrame are the pictures that reach the edges of the frame because what
 // they show is a whole screen.
 var fullFrame = map[string]bool{
-	"spectrogram": true, "recurrence": true, "fvf": true, "shader": true, "rta": true, "xfer": true,
+	"spectrogram": true, "recurrence": true, "shader": true, "rta": true, "xfer": true,
 	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true,
 }
 
@@ -549,7 +549,6 @@ const roomSeconds = 7
 var pagePictures = map[string]string{
 	"lattice":     "the page draws the cells' edges and faces, the native rack their points",
 	"spectrogram": "it takes minutes of music to fill, and was photographed over a song",
-	"fvf":         "as the spectrogram, of what the wobbulator makes of the song",
 }
 
 // pageLink is the link a reader opens: without the camera move closer, which

@@ -414,9 +414,8 @@ func wireControlsAndRestoreLink() {
 			SelectApply: desks.setDeskStyle,
 		})
 	}
-	// Bifurcation's, the wobbulator's and the terminal animation's bank positions, from the same holder.
+	// Bifurcation's and the terminal animation's bank positions, from the same holder.
 	bif.wireBifCells()
-	fvf.wireFVFCells()
 	custom.wireIntegratorCell()
 	anim.fillTermAnimPicker()
 	syncFVFRoute()
@@ -471,7 +470,7 @@ func chooseStartMode() {
 	if hash := js.Global().Get("location").Get("hash").String(); len(hash) > 1 {
 		hashMode := hashModeToken()
 		// Validate against the mode registry. (The old params-map + hardcoded
-		// list pair silently rejected several real modes, e.g. sphere and fvf.)
+		// list pair silently rejected several real modes, e.g. sphere.)
 		if knownMode(hashMode) && audioRackOffers(hashMode) {
 			run.selectedMode = hashMode
 		}
@@ -662,7 +661,7 @@ func resetAll() {
 	}{
 		{"spect-fill", false},
 		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
-		{"jam-sw", false},
+		{"jam-sw", false}, {EffectsBypassID, false}, {WobbulatorSwitch, false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
 		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 		{"persist-model", false}, {"persist-sweep", false},

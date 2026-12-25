@@ -1,11 +1,16 @@
 package attractor
 
-import "math"
+import (
+	"math"
 
-// The FVF wobbulator's knobs and its signal processing, shared by the page
-// (fvf_js.go, where the file comment says what it is a model of) and a
-// native rack. Where the samples come from and where the processed ones go
-// are each side's own.
+	"github.com/0magnet/chaosrack/pkg/keysynth"
+)
+
+// The FVF harmonic wobbulator, one of the Effects bay's (effects.go): its
+// knobs and its signal processing. It is a software analog of the
+// Frequency→Voltage→Frequency converter with balanced modulator designed at
+// bunkerofdoom.com, from the 0magnet/FVF prototype. The page's speakers have
+// it in a worklet (fvf_js.go).
 //
 // Signal flow per sample: crude zero-crossing pitch track (f_in) → clamp(
 // gain·f_in + offset, fmin, fmax) = carrier freq → carrier oscillator
@@ -35,26 +40,56 @@ func NewWobbulator() *Wobbulator {
 	return &Wobbulator{gain: 1, fMin: 30, fMax: 6000, duty: 0.12, mix: 1, glide: 0.25, wave: 1}
 }
 
+// wobbulatorKnobs are its knobs' names and ranges.
+var wobbulatorKnobs = []ModelKnob{
+	modelKnob("fvf-gain", "gain", 1, 0.01, 20, 0.01),
+	modelKnob("fvf-offset", "offset", 0, 0, 4000, 10),
+	modelKnob("fvf-fmin", "fmin", 30, 10, 2000, 10),
+	modelKnob("fvf-fmax", "fmax", 6000, 500, 12000, 50),
+	modelKnob("fvf-duty", "duty", 0.12, 0.01, 0.5, 0.01),
+	modelKnob("fvf-mix", "mix", 1, 0, 1, 0.01),
+	modelKnob("fvf-glide", "glide", 0.25, 0.01, 1, 0.01),
+}
+
+// WobbulatorParams are the knobs of it a route of the Mod matrix can turn.
+func WobbulatorParams() (out []ModelParam) {
+	for _, k := range wobbulatorKnobs {
+		out = append(out, ModelParam{k.ID, k.Label})
+	}
+	return out
+}
+
 // WobbulatorKnobs are the wobbulator's knobs and selectors, by the page's ids.
 var WobbulatorKnobs = []string{"fvf-gain", "fvf-offset", "fvf-fmin", "fvf-fmax", "fvf-duty", "fvf-mix", "fvf-glide", "fvf-wave", "fvf-mod"}
 
-// Set turns knob id to v, reporting whether the wobbulator has it.
-func (w *Wobbulator) Set(id string, v float32) bool {
+// knob is what knob id sets, or nil.
+func (w *Wobbulator) knob(id string) *float32 {
 	switch id {
 	case "fvf-gain":
-		w.gain = v
+		return &w.gain
 	case "fvf-offset":
-		w.offset = v
+		return &w.offset
 	case "fvf-fmin":
-		w.fMin = v
+		return &w.fMin
 	case "fvf-fmax":
-		w.fMax = v
+		return &w.fMax
 	case "fvf-duty":
-		w.duty = v
+		return &w.duty
 	case "fvf-mix":
-		w.mix = v
+		return &w.mix
 	case "fvf-glide":
-		w.glide = v
+		return &w.glide
+	}
+	return nil
+}
+
+// Set turns knob id to v, reporting whether the wobbulator has it.
+func (w *Wobbulator) Set(id string, v float32) bool {
+	if k := w.knob(id); k != nil {
+		*k = v
+		return true
+	}
+	switch id {
 	case "fvf-wave":
 		w.wave = int(v + 0.5)
 	case "fvf-mod":
@@ -80,26 +115,26 @@ type FVFProcessor struct {
 	lastPos           bool
 	sinceCross        int
 	fIn, phase, subPh float64
+	// amount is MIX as it glides there, 0 while FX is off, and share how much
+	// of the way a sample covers.
+	amount keysynth.LevelGlide
+	share  float64
 }
 
 // Processor is a fresh stream through w at sample rate sr.
 func (w *Wobbulator) Processor(sr float64) *FVFProcessor {
-	return &FVFProcessor{w: w, sampleRate: sr}
+	return &FVFProcessor{w: w, sampleRate: sr, share: keysynth.LevelGlideShare(sr, keysynth.LevelGlideSeconds)}
 }
-
-// Rate is the stream's sample rate.
-func (p *FVFProcessor) Rate() float64 { return p.sampleRate }
-
-// SetRate changes it, for a source whose rate is only known later.
-func (p *FVFProcessor) SetRate(sr float64) { p.sampleRate = sr }
 
 // Process is one sample through the wobbulator.
 func (p *FVFProcessor) Process(x float32) float32 {
 	w := p.w
-	// Bypass = pass the raw incoming audio straight through, so the "FX"
-	// switch is an instant A/B between the untouched signal and the
-	// wobbulated one (independent of the mix knob's position).
+	// With FX off the sound passes as it is, wherever MIX is.
+	amount := float64(w.mix)
 	if w.bypass {
+		amount = 0
+	}
+	if amount = p.amount.Next(amount, p.share); amount == 0 && w.bypass {
 		return x
 	}
 	xf := float64(x)
@@ -169,11 +204,5 @@ func (p *FVFProcessor) Process(x float32) float32 {
 	} else { // ring (four-quadrant)
 		wet = xf * carrier
 	}
-	out := float64(w.mix)*wet + (1-float64(w.mix))*xf
-	if out > 1 {
-		out = 1
-	} else if out < -1 {
-		out = -1
-	}
-	return float32(out)
+	return float32(xf + amount*(wet-xf)) // no louder than x
 }

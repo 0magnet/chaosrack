@@ -9,7 +9,7 @@ import (
 
 // gridModelRefusedModels are those a cell cannot have. The manual lists them.
 var gridModelRefusedModels = strings.Fields(`custom bifurcation poincare stlfile terminal termanim hostterm desk lattice
-	pong bounceball spectrogram fvf recurrence rta xfer shader ruttetra`)
+	pong bounceball spectrogram recurrence rta xfer shader ruttetra`)
 
 func gridModelRefuses(model string) bool {
 	for _, m := range gridModelRefusedModels {

@@ -107,8 +107,6 @@ func modelSwitchesFor(mode string) []modelSwitch {
 		return []modelSwitch{{legend: "rset", tip: doc("sw.pong.rset"), press: clickPart("pong-restart")}}
 	case "bounceball":
 		return []modelSwitch{{legend: "drop", tip: doc("sw.bounceball.drop"), press: clickPart("bounce-drop")}}
-	case "fvf":
-		return fvf.fvfSwitches()
 	case "recurrence":
 		return []modelSwitch{{legend: "trnd", tip: rqaTrendTip,
 			on:  func() bool { return rqaTrendOn },

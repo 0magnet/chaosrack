@@ -176,7 +176,7 @@ func (k *colorKeyView) draw(key colorKey, co traceColoring) {
 // keyApplies reports whether mode draws a trace colored by the SRC ring, the
 // thing the key explains. The spectrogram, the RTA and the transfer function
 // map a quantity of their own (modeUsesGradientSource), and the pictures on a
-// plane — the FVF, the recurrence plot, the terminals and the desk — have no
+// plane — the recurrence plot, the terminals and the desk — have no
 // trace: over them a key titled "Z" named a source nothing was colored by.
 func keyApplies(mode string) bool {
 	return modeUsesGradientSource(mode) && !isTexturePlane(mode)

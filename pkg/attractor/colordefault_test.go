@@ -14,7 +14,6 @@ func TestModelsComeUpOnTheirOwnColors(t *testing.T) {
 		{"stereo", ModelColors{"7", "11"}},
 		{"polar", ModelColors{"4", "8"}},
 		{"spectrogram", ModelColors{"2", "5"}},
-		{"fvf", ModelColors{"2", "5"}},
 		{"lorenz", ModelColors{"2", "2"}},
 		{"globe", ModelColors{"2", "2"}},
 	} {

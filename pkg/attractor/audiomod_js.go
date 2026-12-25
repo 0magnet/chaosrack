@@ -3,11 +3,13 @@
 package attractor
 
 import (
+	"slices"
+	"strconv"
+	"syscall/js"
+
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/led"
-	"strconv"
-	"syscall/js"
 )
 
 // Per-parameter audio modulation. Any attractor-specific parameter can be
@@ -418,6 +420,12 @@ func modParams(mode string) []paramDef {
 		return custom.modDefs
 	}
 	return constantsOnly(attractorParams[mode])
+}
+
+// modRoutable is modParams and the wobbulator's, which a route can turn
+// whatever the model.
+func modRoutable(mode string) []paramDef {
+	return append(slices.Clip(modParams(mode)), fvf.modParams()...)
 }
 
 // modReadsSends reports whether any route reads MOD A or B: the only reason

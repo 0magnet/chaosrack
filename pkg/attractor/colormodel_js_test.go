@@ -146,7 +146,7 @@ func TestResetHandlesBothControlVariants(t *testing.T) {
 // TestTheKeyIsOnlyOverATrace: the color key explains the SRC ring, so it is
 // not shown where nothing is colored by it.
 func TestTheKeyIsOnlyOverATrace(t *testing.T) {
-	for _, m := range []string{"spectrogram", "fvf", "rta", "xfer", "recurrence", "terminal", "desk"} {
+	for _, m := range []string{"spectrogram", "rta", "xfer", "recurrence", "terminal", "desk"} {
 		if keyApplies(m) {
 			t.Errorf("%s: the key is shown, but nothing there is colored by SRC", m)
 		}

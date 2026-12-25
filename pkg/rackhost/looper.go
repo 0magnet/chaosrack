@@ -70,28 +70,33 @@ func (s *sound) loopRender(n int) {
 	}
 }
 
-// loopNext puts sample j of each layer in v and layers, and gives what they
-// add to the two speakers. k is the glide of their levels, and ky the Keys.
-func (s *sound) loopNext(j int, k float64, ky [2]float64, v *[nSources]float64, layers *[looper.LayersMost][2]float64) (left, right float64) {
+// loopNext puts sample j of each layer in v and layers. k is the glide of
+// their levels.
+func (s *sound) loopNext(j int, k float64, v *[nSources]float64, layers *[looper.LayersMost][2]float64) {
 	b := s.loop
-	if b.looping {
-		for i := range layers {
-			l, r := b.layers[i].at(j, k)
-			layers[i], v[srcL1+i] = [2]float64{l, r}, (l+r)/2
-			left += l * s.spk[0][srcL1+i]
-			right += r * s.spk[1][srcL1+i]
-		}
+	if !b.looping {
+		return
 	}
-	if b.watching {
-		for i := range layers {
-			l, r := layers[i][0], layers[i][1]
-			if i == b.hand {
-				l, r = l+ky[0], r+ky[1]
-			}
-			b.layers[i].heard.keep(float32(l), float32(r))
-		}
+	for i := range layers {
+		l, r := b.layers[i].at(j, k)
+		layers[i], v[srcL1+i] = [2]float64{l, r}, (l+r)/2
 	}
-	return left, right
+}
+
+// loopWatched keeps a sample of each layer for the figures that draw one, ky
+// being the Keys, with the layer they are played into.
+func (s *sound) loopWatched(ky [2]float64, layers *[looper.LayersMost][2]float64) {
+	b := s.loop
+	if !b.watching {
+		return
+	}
+	for i := range layers {
+		l, r := layers[i][0], layers[i][1]
+		if i == b.hand {
+			l, r = l+ky[0], r+ky[1]
+		}
+		b.layers[i].heard.keep(float32(l), float32(r))
+	}
 }
 
 // loopHeard is layer i's own sound, kept from the first look on. Called with

@@ -34,9 +34,6 @@ var paramValues = map[string]*float32{
 
 	"chestahedron-detail": &chest.detailF, "chestahedron-form": &chest.formF, "chestahedron-morph": &chest.morphF,
 
-	"fvf-duty": &fvf.duty, "fvf-fmax": &fvf.fMax, "fvf-fmin": &fvf.fMin, "fvf-gain": &fvf.gain,
-	"fvf-glide": &fvf.glide, "fvf-mix": &fvf.mix, "fvf-offset": &fvf.offset,
-
 	"ga-la": &ga.levelA, "ga-lb": &ga.levelB, "ga-ld": &ga.levelD,
 	"ga-hb": &ga.harmB, "ga-hc": &ga.harmC, "ga-hd": &ga.harmD,
 	"ga-wa": &ga.waveA, "ga-wb": &ga.waveB, "ga-wc": &ga.waveC, "ga-wd": &ga.waveD,

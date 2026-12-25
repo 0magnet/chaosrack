@@ -14,7 +14,7 @@ const (
 	ClassFlow4D                      // 4-D flow (hidden state) — equation-engine or bespoke
 	ClassParametric                  // parametric curve traced in time (lissajou, graphic artist)
 	ClassGeometry                    // static geometry (polyhedra, spheres, field lines)
-	ClassAudio                       // audio display modes (spectrogram, xy scope, fvf)
+	ClassAudio                       // audio display modes (spectrogram, xy scope)
 	ClassMap                         // discrete map: x_{n+1} = f(x_n), drawn as points
 )
 
@@ -84,7 +84,7 @@ var modelGroups = []modelGroup{
 	// whose knobs were in front of it.
 	{"Embeddings", []Model{modelTakens, modelStereo, modelPolar, modelQuad, modelSoundTube}},
 	{"Audio", []Model{
-		modelSpectrogram, modelFVF, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
+		modelSpectrogram, modelRecurrence, modelRTA, modelTransfer, modelWaterfall,
 		modelPitchSpiral, modelHarmony, modelSongSphere, modelPlayedString, modelShader,
 	}},
 	// Ideas from mathematics, drawn. The notes light all but the last
@@ -153,7 +153,7 @@ func isAttractorMode(mode string) bool {
 func isSkinnable(mode string) bool { return modeInfo[mode].Skin } //nolint:unused // only the js build draws, so the native one never calls it
 
 // isSpectroSurface: audio modes drawn as the textured spectrogram plane.
-func isSpectroSurface(mode string) bool { return mode == "spectrogram" || mode == "fvf" } //nolint:unused // only the js build draws, so the native one never calls it
+func isSpectroSurface(mode string) bool { return mode == "spectrogram" } //nolint:unused // only the js build draws, so the native one never calls it
 
 // isTexturePlane: every mode that is a texture on a quad rather than geometry
 // — the spectrogram family and the recurrence plot. They share a camera: face

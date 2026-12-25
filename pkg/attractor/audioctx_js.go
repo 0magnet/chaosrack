@@ -9,7 +9,7 @@ import (
 )
 
 // The single shared AudioContext. Before this file, five features each built
-// (and tore down) a private context: Model Out, the FVF listen engine, the
+// (and tore down) a private context: Model Out, the replayed capture, the
 // test tone, the function generators, and microphone capture. Browsers cap
 // concurrent AudioContexts (each costs an audio thread), and the per-feature
 // close/recreate churn made the autoplay policy a per-feature battle. Now:

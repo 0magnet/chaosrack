@@ -153,7 +153,7 @@ Source — what decides the color at each place of the figure, such as its heigh
   A chord takes one color, and noise keeps the color of the last note. Along the trail on Takens, Stereo and Polar; other models have no time along them and take one tint from the brightness
 - <!-- key: gradient-source=14 --> CAM — the camera (CAM, on the Console): each line takes the color of the camera where it lands on the screen, the picture cut to the stage as BEHIND's camera is. With CAM off the lines are colored by Z.
 
-Each model comes up on its own colors: Z through 2-color for a figure in space, AUDIO through turbo for Takens and polar, which draw one channel, and CORRELATION through diverge for stereo, which draws two and is a goniometer: there Z is a delayed channel or the time sweep, an axis already drawn, while the correlation is the reading the drawing can lose (WIDE squeezes it out of the figure, and side-on the L/R plane is edge on). Correlation is on a fixed scale — red agreeing, gray unrelated, blue out of phase — so a color always means the same thing; audio is auto-ranged, so it says which parts of the trail were brighter than which. Neither map reaches black, where heat would lose quiet passages and draw out-of-phase material invisibly, and heat for the spectrogram and FVF. The rings follow the model only until you turn a knob in this module — from then on a change of model leaves them where you put them, until Reset All. A ring's reset button returns it to the running model's position.
+Each model comes up on its own colors: Z through 2-color for a figure in space, AUDIO through turbo for Takens and polar, which draw one channel, and CORRELATION through diverge for stereo, which draws two and is a goniometer: there Z is a delayed channel or the time sweep, an axis already drawn, while the correlation is the reading the drawing can lose (WIDE squeezes it out of the figure, and side-on the L/R plane is edge on). Correlation is on a fixed scale — red agreeing, gray unrelated, blue out of phase — so a color always means the same thing; audio is auto-ranged, so it says which parts of the trail were brighter than which. Neither map reaches black, where heat would lose quiet passages and draw out-of-phase material invisibly, and heat for the spectrogram. The rings follow the model only until you turn a knob in this module — from then on a change of model leaves them where you put them, until Reset All. A ring's reset button returns it to the running model's position.
 
 ### Map
 
@@ -321,8 +321,8 @@ The module's switches are buttons on the P-units they concern.
   Anything else, an attractor or a sweep about more than one axis, is the kept lines as thin six-sided prisms (at most 10000 lines, radius 0.4% of the figure's size), or its points as small octahedra.
   The STL is fitted to 100 mm across; the OBJ is in the model's own units and holds the kept lines too.
   The page downloads both; a native rack saves them in its working directory, beside its recordings, and the Record module's log says where.
-- <!-- key: trio.bg-visual=0 --> F (BEHIND): fill — the Spectrogram or FVF model drawn as the whole screen, face-on, instead of on a plane that turns.
-  Only those two models;
+- <!-- key: trio.bg-visual=0 --> F (BEHIND): fill — the Spectrogram model drawn as the whole screen, face-on, instead of on a plane that turns.
+  Only that model;
   a spectrogram behind another model always fills.
 - <!-- key: trio.bg-visual=1 --> B (BEHIND): back — Layers · Colors edits the backdrop's colors instead of the model's, and the bank shows the backdrop's controls.
   Applies to a flat backdrop, and to the shader BEHIND or on SKIN.
@@ -333,7 +333,7 @@ The module's switches are buttons on the P-units they concern.
 ### Fill
 
 <!-- key: spect-fill-cell -->
-Fill the screen with the spectrogram / FVF display (face-on) instead of the rotatable plane
+Fill the screen with the spectrogram (face-on) instead of the rotatable plane
 
 <!-- key: gradient-reverse-cell -->
 Reverse the color-gradient direction (swap start and end)
@@ -374,7 +374,7 @@ Color range — auto keeps stretching the colors to fit the sound, held keeps th
 ## Spectro
 
 <!-- key: spectro -->
-Spectro — the spectrogram's own controls, wherever it is: the model (Spectrogram, or FVF's surface), the skin painted on a surface (SKIN on spectrogram), or the backdrop filling the canvas behind the model (BEHIND on spectrogram).
+Spectro — the spectrogram's own controls, wherever it is: the model (Spectrogram), the skin painted on a surface (SKIN on spectrogram), or the backdrop filling the canvas behind the model (BEHIND on spectrogram).
 They are positions in the model bank, the same for every model, and change nothing until one of those three puts a spectrogram on screen.
 
 ## Record
@@ -833,7 +833,7 @@ MODEL turned with a cell chosen gives that cell a model of its own, with all of 
 Each model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.
 Every cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.
 Some models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,
-and Bifurcation, Poincaré Section, Spectrogram, FVF, Recurrence Plot, Rutt-Etra, RTA and Transfer Function.
+and Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Rutt-Etra, RTA and Transfer Function.
 Two or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.
 What is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.
 The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.

@@ -45,21 +45,6 @@ func (r *Rack) modelSwitches(model string) []modelSwitch {
 		}}}
 	case "stlfile":
 		return []modelSwitch{{legend: "load", press: func() { r.prompt = stlPath }}}
-	case "fvf":
-		return []modelSwitch{
-			{legend: "fx", on: func() bool { return !s.wob.Bypassed() }, set: func(v bool) { s.wob.SetBypass(!v) }},
-			{legend: "lstn", on: func() bool { return s.listen.on }, set: func(v bool) {
-				s.listen.on = v
-				if v {
-					s.listen.proc = s.wob.Processor(sampleRate)
-				}
-			}},
-			// The page asks its server to route the machine's audio through
-			// the wobbulator; a rack with no server has nothing to ask, so
-			// the switch stays down, as the page's does on a server that
-			// cannot route.
-			{legend: "rout", on: func() bool { return false }, set: func(bool) {}},
-		}
 	}
 	return nil
 }
@@ -164,21 +149,6 @@ func abs(v float64) float64 {
 		return -v
 	}
 	return v
-}
-
-// listenInto plays the capture through the wobbulator into fx, n samples,
-// while FVF's Listen switch is up. Called with the sound's lock held.
-func (s *sound) listenInto(fx []float32, n int) {
-	p := s.listen.proc
-	for j := range n {
-		fx[j] += p.Process((s.capL[j] + s.capR[j]) * 0.5)
-	}
-}
-
-// listening reports whether FVF's Listen is playing: its switch up, with
-// FVF on show. Called with the sound's lock held.
-func (s *sound) listening() bool {
-	return s.listen.on && s.listen.shown && s.listen.proc != nil
 }
 
 // modelSwitchFadedOpacity is how faded the page draws a model switch the

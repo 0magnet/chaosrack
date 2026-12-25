@@ -2055,25 +2055,6 @@ Drop — release the ball again from the height knob's setting with a fresh drif
 <!-- key: sw.stlfile.load -->
 Load — open an .stl file from disk, binary or ASCII (springs back)
 
-#### FX (FVF)
-
-<!-- key: sw.fvf.fx -->
-FX — on: wobbulated (processed) audio; off: the raw incoming audio straight through (instant A/B, independent of the MIX knob; affects both sound and spectrogram)
-
-#### LSTN (FVF)
-
-<!-- key: sw.fvf.lstn -->
-Listen — play the wobbulated audio out the speakers (mic: use headphones; music: see the null-sink setup)
-
-#### ROUT (FVF)
-
-<!-- key: sw.fvf.rout -->
-Route — send ALL system audio through a temporary null sink on the server's machine, so the wobbulated result can be played out the speakers without being captured and wobbulated again.
-Turn it on, play something in any app, then turn on Listen.
-Off restores the previous default sink;
-so does stopping the server.
-Only a page on the same machine can switch it.
-
 #### TRND (Recurrence)
 
 <!-- key: sw.recurrence.trnd -->

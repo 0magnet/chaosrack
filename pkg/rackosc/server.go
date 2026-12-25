@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/rackmodel"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -285,6 +286,13 @@ func (s *Server) model(address, op string, args []any) ([]Message, error) {
 	}
 	if op == "" && len(args) == 0 {
 		return []Message{{Address: address, Args: []any{c.Value}}}, nil
+	}
+	if len(args) == 1 && op == "" {
+		if name, ok := args[0].(string); ok {
+			if _, on := attractor.ModelNow(name); on != "" {
+				c.Options = append(c.Options, name) // a name a model had once
+			}
+		}
 	}
 	v, err := settingOf(c, op, args)
 	if err != nil {

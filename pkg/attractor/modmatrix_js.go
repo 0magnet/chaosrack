@@ -30,6 +30,7 @@ package attractor
 import (
 	"encoding/json"
 	"html"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -65,6 +66,7 @@ func modMxParamCols() int {
 			n = max(n, len(ps))
 		}
 	}
+	n += len(wobbulatorKnobs) // which follow the model's while its FX is on
 	return (n + modMxBlockRows - 1) / modMxBlockRows * modMxBlockRows
 }
 
@@ -86,6 +88,7 @@ type modMxRow struct {
 
 // modMx is the module's live parts.
 var modMx struct {
+	params  []paramDef // the running model's
 	sel     string     // the selected row's pmod key
 	nParams int        // how many places the parameters have, over every page
 	cols    []modMxCol // every destination, blanks included
@@ -120,7 +123,16 @@ func buildModMatrix(params []paramDef) {
 	registerControl(ControlDesc{ID: "modmx-dest", Label: "dest", IsSelect: true}, moduleOfControl("modmx-dest"))
 	registerControl(ControlDesc{ID: "modmx-depth", Label: "dpth", Min: -4, Max: 4, Step: 0.01}, moduleOfControl("modmx-depth"))
 	registerControl(ControlDesc{ID: "modmx-shape", Label: "shape", IsSelect: true, SelectDef: ModShapePush}, moduleOfControl("modmx-shape"))
-	modMxRetarget(params)
+	modMx.params = params
+	modMxDestsFollow()
+}
+
+// modMxDestsFollow points the matrix at the running model's parameters, and
+// the wobbulator's while it is on.
+func modMxDestsFollow() {
+	if modMx.dest.Truthy() {
+		modMxRetarget(append(slices.Clip(modMx.params), fvf.modDests()...))
+	}
 }
 
 // modMxModule builds the module: the matrix with the selected route's EQ

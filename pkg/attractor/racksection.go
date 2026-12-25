@@ -36,6 +36,7 @@ const (
 	secGen     = "gen"     // the signal sources: oscillators, keys, sequencers
 	secUtility = "utility" // where a module nobody has placed lands, to be noticed
 	secRadio   = "radio"   // the Radio module: stations to play into the rack
+	secEffects = "effects" // what is done to the rack's sound on its way out
 )
 
 // The rack opens with the instrument: the model rows, with the running
@@ -64,7 +65,9 @@ const (
 //
 // ROUTING, so the Mixer and the Mod matrix stay side by side, whatever the bay
 // before them has room for.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true}
+//
+// EFFECTS, after it, so that the bays before keep their numbers.
+var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true}
 
 // bayLeadModules each start a bay: an instrument wide enough to be one, the
 // keyboard's synthesizer, the keyboard, the tone matrix, and the Player
@@ -80,7 +83,7 @@ var bayLeadModules = map[string]bool{"synth": true, "keys": true, "matrix": true
 //	the console
 //	RADIO, the tuner: the first source of sound
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
-//	UTILITY
+//	EFFECTS, UTILITY
 //
 // Computed rather than written out, so a category added to modeGroups gets
 // its row with no second list to keep in step.
@@ -91,7 +94,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secRadio, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secRadio, secGen, secMod, secEffects, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -119,6 +122,7 @@ var sectionTitle = map[string]string{
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
 	secRadio:   "RADIO",
+	secEffects: "EFFECTS",
 }
 
 // moduleSections maps a module's key — its header text, lowercased, which is
@@ -211,6 +215,9 @@ var moduleSections = map[string]string{
 	// the one makes the signal the other reads.
 	"mixer": secMod,
 	"mod":   secMod,
+
+	"effects":    secEffects,
+	"wobbulator": secEffects,
 }
 
 // moduleSection is the bay a module belongs in. A module nobody has placed

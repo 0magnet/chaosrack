@@ -31,11 +31,6 @@ type audioTap struct {
 	// read cursor into what was drained. Each consumer then sees the whole stream,
 	// which is what each of them was written to assume.
 	//
-	// This is the same shape as the existing fvf.vis ring, which was added for the
-	// same reason: when FVF is on it drains the source in the audio callback, so
-	// the spectrogram reads fvf.vis rather than draining a second time. That case
-	// stays as it is — it is a different clock, not a frame-loop consumer.
-	//
 	// THE TAP CARRIES BOTH CHANNELS. It used to carry one — Source.Drain's, which
 	// is the primary channel folded — and every consumer got the same mono stream
 	// whether or not that was the signal it wanted. A consumer that wants the left
@@ -56,7 +51,6 @@ type audioTap struct {
 	scratch  []float32
 	scratchR []float32
 	src      audiosrc.Source // source the cursors below are relative to
-	upstream tapUpstreamKind
 	// back is how many of the newest samples the frame does not show yet: the
 	// capture's or the return's lead over the sound heard (pace).
 	back int
@@ -87,33 +81,6 @@ const tapDrainCap = 16384
 // is what should happen — a mode that was off has no claim on old audio.
 const tapRingSize = 1 << 15
 
-// tapUpstreamKind names where the tap is pulling from. A change of upstream
-// invalidates the cursors exactly the way a change of source does.
-type tapUpstreamKind int
-
-const (
-	tapFromSource tapUpstreamKind = iota // Source.Drain
-	tapFromFVF                           // fvf.vis, the FVF engine's processed output
-)
-
-// tapPumpUpstream reports where this frame's audio should come from.
-//
-// When the FVF audio engine is running it OWNS the source: it drains it in the
-// audio callback and publishes the processed result to fvf.vis. Draining the
-// source here too would take samples out from under it, and in that state the
-// processed stream is what every display should show anyway — it is the sound
-// actually coming out. So the tap switches upstream rather than competing.
-//
-// The spectrogram used to reach into fvf.vis itself, which is precisely why it
-// was the ONLY display that worked while FVF was listening. Routing fvf.vis
-// through the tap gives every consumer the same stream.
-func tapPumpUpstream() tapUpstreamKind {
-	if run.selectedMode == "fvf" && fvf.audioActive {
-		return tapFromFVF
-	}
-	return tapFromSource
-}
-
 // pump fills the tap once per frame. Call it before anything that reads
 // audio — the backdrop, the model, the counter — and exactly once.
 func (a *audioTap) pump() {
@@ -123,20 +90,19 @@ func (a *audioTap) pump() {
 	if ModelOf(run.selectedMode).Sound || grid.apartNow() && grid.modelsAny(GridModelHears) {
 		src = aud.ensureAudioSource() // it reads the tap alone
 	}
-	up := tapPumpUpstream()
-	if src != a.src || up != a.upstream {
-		// Switching source (mic -> generator, say) or upstream (source -> FVF)
-		// invalidates every cursor, because they index a stream that no longer
-		// exists. Start clean and let tapRead fast-forward each consumer on its
-		// next call.
-		a.src, a.upstream = src, up
+	replay.update()
+	if src != a.src {
+		// Switching source (mic -> generator, say) invalidates every cursor,
+		// because they index a stream that no longer exists. Start clean and
+		// let tapRead fast-forward each consumer on its next call.
+		a.src = src
 		a.w = 0
 		// τ is a property of WHAT IS PLAYING, so a new source needs a new
 		// measurement: the one taken from the old stream describes a signal
 		// that is no longer there. This is the re-arm that matters, and it is
 		// here rather than beside the source switch itself because every way of
-		// changing the source — the backend selector, the generator switch, FVF
-		// taking the stream over — arrives at this comparison.
+		// changing the source — the backend selector, the generator switch —
+		// arrives at this comparison.
 		emb.armAutoMeasure()
 	}
 	bus, _ := src.(*audiosrc.Bus)
@@ -157,22 +123,12 @@ func (a *audioTap) pump() {
 		a.scratchR = make([]float32, 4096)
 	}
 	for drained := 0; drained < tapDrainCap; {
-		var n int
-		if up == tapFromFVF {
-			// The FVF engine's output is one processed signal — it is what is
-			// coming out of the speakers, and there is no second channel of it
-			// — so it goes into both rings. A consumer asking for "side" of it
-			// then gets silence, which is the true answer.
-			n = fvf.vis.drain(a.scratch)
-			copy(a.scratchR[:n], a.scratch[:n])
-		} else {
-			n = src.DrainStereo(a.scratch, a.scratchR)
-		}
+		n := src.DrainStereo(a.scratch, a.scratchR)
 		if n <= 0 {
 			break
 		}
 		var sendA, sendB []float32
-		if bus != nil && bus.SendsKept && up == tapFromSource {
+		if bus != nil && bus.SendsKept {
 			sendA, sendB = bus.Sends()
 		}
 		for i := range n {

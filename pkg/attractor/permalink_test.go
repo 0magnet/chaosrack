@@ -62,7 +62,15 @@ func TestALinkToAFoldedModelOpensWhatItIsNow(t *testing.T) {
 		"#soundtube&p.soundtube-look=0": "#soundtube&p.soundtube-look=0",
 		"#soundtube":                    "#soundtube",
 		"#about":                        "#about",
-		"":                              "",
+		// The wobbulator was a model, with FX on as it opened.
+		"#fvf":                         "#spectrogram&fvx=1",
+		"fvf":                          "spectrogram&fvx=1",
+		"#fvf&fvx=0&ar=1":              "#spectrogram&fvx=0&ar=1",
+		"#fvf&fvw=2&fvm=1&bd=takens":   "#spectrogram&fvw=2&fvm=1&bd=takens&fvx=1",
+		"#fvf&p.gain=2&p.mix=0.5&op=1": "#spectrogram&p.fvf-gain=2&p.fvf-mix=0.5&op=1&fvx=1",
+		"#fvf&m.fmin=L~1~0.4&z=2":      "#spectrogram&m.fvf-fmin=L~1~0.4&z=2&fvx=1",
+		"#fvf&p.fvf-duty=0.3":          "#spectrogram&p.fvf-duty=0.3&fvx=1",
+		"":                             "",
 	} {
 		if got := migrateHash(in); got != want {
 			t.Errorf("migrateHash(%q) = %q, want %q", in, got, want)

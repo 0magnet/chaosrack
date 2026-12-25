@@ -146,30 +146,3 @@ func TestTapSurvivesASourceSwitch(t *testing.T) {
 		t.Fatalf("after the switch read %d, want 128", got)
 	}
 }
-
-// Under FVF the tap must pull from the engine's processed output, and the
-// switch has to invalidate the cursors — they index a different stream.
-func TestTapSwitchesUpstreamForFVF(t *testing.T) {
-	resetTap(t)
-	tap.upstream = tapFromSource
-
-	savedMode, savedActive := run.selectedMode, fvf.audioActive
-	defer func() { run.selectedMode, fvf.audioActive = savedMode, savedActive }()
-
-	run.selectedMode, fvf.audioActive = "lorenz", false
-	if got := tapPumpUpstream(); got != tapFromSource {
-		t.Fatalf("upstream = %v with FVF off, want tapFromSource", got)
-	}
-
-	// FVF selected but its audio engine not started: it is not draining the
-	// source yet, so the tap must stay on the source.
-	run.selectedMode, fvf.audioActive = "fvf", false
-	if got := tapPumpUpstream(); got != tapFromSource {
-		t.Fatalf("upstream = %v with the FVF engine stopped, want tapFromSource", got)
-	}
-
-	run.selectedMode, fvf.audioActive = "fvf", true
-	if got := tapPumpUpstream(); got != tapFromFVF {
-		t.Fatalf("upstream = %v with the FVF engine running, want tapFromFVF", got)
-	}
-}

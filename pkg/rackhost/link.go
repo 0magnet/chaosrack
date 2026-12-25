@@ -104,9 +104,6 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				continue
 			}
 			applied = append(applied, p)
-		case k == attractor.LinkFVFEffect:
-			r.linkEffectSet(v != "0")
-			applied = append(applied, p)
 		case linkColorKnobs[k] != "":
 			if serr := r.linkColorSet(linkColorKnobs[k], v); serr != nil {
 				skipped = append(skipped, p+" ("+serr.Error()+")")
@@ -199,7 +196,7 @@ func (r *Rack) linkRouteRow(k string) string {
 	name := strings.TrimPrefix(k, "m.")
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(name) >= 0 {
+	if r.modRow(name) >= 0 || wobbulatorKnob(name) {
 		return name
 	}
 	return r.model() + "-" + name
@@ -347,16 +344,6 @@ func (r *Rack) linkMIDILoad(v string) error {
 	return err
 }
 
-// linkEffectSet turns the wobbulator's FX on, or lets the sound past it.
-func (r *Rack) linkEffectSet(on bool) {
-	r.sound.mu.Lock()
-	r.sound.wob.SetBypass(!on)
-	r.sound.mu.Unlock()
-	r.mu.Lock()
-	r.showModelSwitches(r.panelModel())
-	r.mu.Unlock()
-}
-
 // linkForget puts the controls back at their defaults, what no control holds
 // where the rack opens, and the rings back to following the model.
 func (r *Rack) linkForget(defaults map[string]string) {
@@ -370,9 +357,6 @@ func (r *Rack) linkForget(defaults map[string]string) {
 	r.analyzers.colors.Forget()
 	r.analyzers.lastFlow = "lorenz"
 	clear(r.mod.routes)
-	r.sound.mu.Lock()
-	defer r.sound.mu.Unlock()
-	r.sound.wob.SetBypass(false)
 }
 
 // linkModelSet selects the model a link names, posed as the link opens it.
