@@ -184,6 +184,16 @@ func pinOf(id string) (side, src int, ok bool) {
 // pinID is the control of column src's pin to speaker side.
 func pinID(side, src int) string { return "mix-" + spkRows[side] + "-" + mixKeys[src] }
 
+// moduleSounds are the modules whose sound takes each of their controls by itself,
+// as it is turned and as the rack starts.
+var moduleSounds = []struct {
+	takes func(id string) bool
+	set   func(r *Rack, id string) (more [][2]string)
+}{
+	{wander.Control, (*Rack).wanderSet},
+	{attractor.EffectsControl, (*Rack).effectsSet},
+}
+
 // soundSet puts a control's new value into the sound, if the sound uses it,
 // and says which other controls to set as well, to what: a generator's OUT
 // sets its pins, and its pins turn its OUT, as the page's do (mixSetGenOut,
@@ -193,6 +203,11 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	for _, m := range moduleSounds {
+		if m.takes(id) {
+			return m.set(r, id)
+		}
+	}
 	switch i, part := genOf(id); {
 	case isMatrixControl(id):
 		more = r.matrixSet(id)
@@ -208,16 +223,12 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.playerSet(id)
 	case looper.Control(id):
 		more = r.loopSet(id)
-	case wander.Control(id):
-		more = r.wanderSet(id)
 	case isKeysControl(id):
 		more = r.keysSet(id)
 	case isGameControl(id):
 		r.gameSet(id)
 	case strings.HasPrefix(id, "model-sw-"):
 		more = r.modelSwitchSet(id)
-	case attractor.EffectsControl(id):
-		more = r.effectsSet(id)
 	case id == micSwitch:
 		r.micSet()
 	case id == attractor.MixEchoID:
@@ -322,11 +333,10 @@ func (r *Rack) soundStart() {
 		if isKeysControl(c.ID) && c.ID != "syn-preset" {
 			r.keysSet(c.ID)
 		}
-		if wander.Control(c.ID) {
-			r.wanderSet(c.ID)
-		}
-		if attractor.EffectsControl(c.ID) {
-			r.effectsSet(c.ID)
+		for _, m := range moduleSounds {
+			if m.takes(c.ID) {
+				m.set(r, c.ID)
+			}
 		}
 		if isGameControl(c.ID) && c.ID != "model-sw-0" && !strings.HasPrefix(c.ID, "pong-pad-") {
 			r.gameSet(c.ID)
