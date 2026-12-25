@@ -13,6 +13,8 @@ The picture is the sound itself, drawn by the [Takens model](docs/models/embeddi
 
 **[Open it now](https://chaosrack.magnetosphere.net/?first=1)**. There is nothing to install.
 
+Give it some music, and it can draw the same sound sixteen ways at once: [a grid of sixteen embeddings](https://chaosrack.magnetosphere.net/#takens&vw=4&cs=A:win:85,tau:218;B:.m:polar,win:140,drive:3,.gs:4,.gc:4,.ps:0.15;C:win:18,tau:120,smooth:12,.ps:0.3;D:win:200,tau:300,.gs:12,.ps:0.1;E:win:60,tau:40,smooth:10,.rf:2;F:.m:stereo,axes:0,gain:26,win:60,.gs:13,.gc:4;G:win:120,tau:480,.gs:12,.rf:1.5;H:.m:polar,win:40,map:3,.gs:4,.gc:4,.ps:0.5;I:.m:polar,win:85,drive:8,.gs:12,.gc:4;J:win:85,tau:150,dim:5,axes:5,.ps:0.6;K:.m:stereo,axes:2,gain:26,win:120,.gs:4,.gc:4;L:win:35,tau:260,smooth:10,.gs:6,.ps:0.2;M:win:300,tau:218,.gs:4,.rf:3;N:win:50,tau:360,dim:5,axes:8,.gs:12,.ps:0.7;O:win:85,tau:90,chan:4,gain:38,.ps:0.4;P:.m:polar,win:220,map:2,drive:2,.gs:12,.gc:4,.ps:0.3&gs=4&gc=4&vt=0&pt=1&ar=0&rot=35.5,22.9,0&p.win=85&p.tau=218&p.gain=15), each cell with settings of its own. Click a cell to turn the knobs for that one alone, and set FOCUS back to all to clear the box around it.
+
 ## Try this first
 
 Each picture opens the page doing what the line under it says.
