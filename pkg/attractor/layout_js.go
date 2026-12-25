@@ -22,6 +22,7 @@ type panelLayout struct {
 	dockSizeW    float64 // panel width (px) when docked left/right
 	resizeHandle js.Value
 	resizing     bool
+	resizeHand   int // the pointer that does it
 
 	// scale mirrors the CSS --kscale (interface size). Both the Size knob and
 	// the bottom/top dock resize-drag drive it, so "resize the panel" scales the
@@ -383,7 +384,7 @@ func (pa *panelLayout) initDockResize() {
 	}
 	dom.On(pa.resizeHandle, "pointerdown", func(this js.Value, a []js.Value) any {
 		a[0].Call("preventDefault")
-		pa.resizing = true
+		pa.resizing, pa.resizeHand = true, pointerOf(a[0])
 		return nil
 	})
 	// The "DOCK" label doubles as a resize grip (a bigger, obvious touch target
@@ -395,12 +396,12 @@ func (pa *panelLayout) initDockResize() {
 		dom.On(dl, "pointerdown", func(this js.Value, a []js.Value) any {
 			a[0].Call("preventDefault")
 			a[0].Call("stopPropagation")
-			pa.resizing = true
+			pa.resizing, pa.resizeHand = true, pointerOf(a[0])
 			return nil
 		})
 	}
 	onPointerMove(func(e js.Value) {
-		if !pa.resizing {
+		if !pa.resizing || pointerOf(e) != pa.resizeHand {
 			return
 		}
 		switch pa.dockEdge {
@@ -429,8 +430,8 @@ func (pa *panelLayout) initDockResize() {
 		pa.dockSizeW = clampDock(pa.dockSizeW, grip, winW())
 		pa.applyDock(pa.dockEdge)
 	})
-	dom.On(dom.Doc, "pointerup", func(this js.Value, a []js.Value) any {
-		if pa.resizing {
+	settle := func(this js.Value, a []js.Value) any {
+		if pa.resizing && pointerOf(a[0]) == pa.resizeHand {
 			pa.resizing = false
 			// Settle exactly, now that the once-a-frame path is done with, and
 			// let the monitor start drawing again.
@@ -438,7 +439,9 @@ func (pa *panelLayout) initDockResize() {
 			pa.positionResizeHandle()
 		}
 		return nil
-	})
+	}
+	dom.On(dom.Doc, "pointerup", settle)
+	dom.On(dom.Doc, "pointercancel", settle)
 	// Keep the bar on the panel's edge as its content height changes
 	// (audio-mod rows, section collapse, mode switches, window resize).
 	if ro := js.Global().Get("ResizeObserver"); ro.Truthy() {

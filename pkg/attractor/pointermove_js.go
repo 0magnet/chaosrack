@@ -33,6 +33,7 @@ var (
 	pointerMoveFns  []func(e js.Value)
 	pointerMoveFunc js.Func
 	pointerMoveOn   bool
+	pointersDown    = map[int]bool{} // a finger let go leaves the others' gestures going
 )
 
 // onPointerMove registers a document-level pointermove handler. The handler
@@ -60,15 +61,21 @@ func initPointerMove() {
 	})
 	// Capture phase, so the move listener is on the document before any
 	// pointerdown handler that starts a gesture has run.
-	dom.Doc.Call("addEventListener", "pointerdown", js.FuncOf(func(js.Value, []js.Value) any {
+	dom.Doc.Call("addEventListener", "pointerdown", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) > 0 {
+			pointersDown[pointerOf(a[0])] = true
+		}
 		if !pointerMoveOn {
 			dom.Doc.Call("addEventListener", "pointermove", pointerMoveFunc)
 			pointerMoveOn = true
 		}
 		return nil
 	}), true)
-	off := js.FuncOf(func(js.Value, []js.Value) any {
-		if pointerMoveOn {
+	off := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) > 0 {
+			delete(pointersDown, pointerOf(a[0]))
+		}
+		if pointerMoveOn && len(pointersDown) == 0 {
 			dom.Doc.Call("removeEventListener", "pointermove", pointerMoveFunc)
 			pointerMoveOn = false
 		}

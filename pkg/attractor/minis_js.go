@@ -171,7 +171,7 @@ func lendReadout(col, led js.Value, giveBack func()) *readoutLoan {
 // show puts legend and value on the display, if a hand is on the minis: a
 // reset or a restored link turns them without anyone looking at the cell.
 func (l *readoutLoan) show(legend, value string) {
-	turning := kb.active && kb.knobEl.Truthy() && l.col.Call("contains", kb.knobEl).Bool()
+	turning := knobTurned(func(kb *knobTurn) bool { return kb.knobEl.Truthy() && l.col.Call("contains", kb.knobEl).Bool() })
 	if !l.led.Truthy() || !l.legend.Truthy() || !turning && (l.touched == 0 || frameNowMs-l.touched > 1500) {
 		return
 	}

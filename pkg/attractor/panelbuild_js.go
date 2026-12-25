@@ -415,10 +415,12 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 		}
 		return nil
 	})
-	dom.On(knob, "pointerup", func(js.Value, []js.Value) any {
-		dragging = false
-		return nil
-	})
+	for _, ev := range []string{"pointerup", "pointercancel"} {
+		dom.On(knob, ev, func(js.Value, []js.Value) any {
+			dragging = false
+			return nil
+		})
+	}
 
 	// The step's own reset, back to the step the parameter was built with.
 	rst := dom.Doc.Call("createElement", "button")

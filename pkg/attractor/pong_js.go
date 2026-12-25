@@ -81,7 +81,7 @@ func (p *pongGame) syncScoreboard() {
 			sl  js.Value
 			pad float64
 		}{{pongPot("l"), p.PadL}, {pongPot("r"), p.PadR}} {
-			if !s.sl.Truthy() || (kb.active && kb.slider.Equal(s.sl)) {
+			if !s.sl.Truthy() || knobTurned(func(kb *knobTurn) bool { return kb.slider.Equal(s.sl) }) {
 				continue
 			}
 			s.sl.Set("value", strconv.FormatFloat(s.pad/pongH, 'f', 2, 64))

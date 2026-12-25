@@ -1650,6 +1650,7 @@ func buildPanelKnobs() {
 	// leaves the small knob, without setPointerCapture (a JS throw there
 	// would panic the Go callback).
 	knobAxis := -1 // which axis is being turned (-1 = none)
+	knobHand := 0  // and the pointer that turns it
 	var knobCX, knobCY, knobPrevAng float64
 	knobAngleAt := func(e js.Value) float64 {
 		return math.Atan2(e.Get("clientY").Float()-knobCY, e.Get("clientX").Float()-knobCX)
@@ -1666,7 +1667,7 @@ func buildPanelKnobs() {
 			knobCX = r.Get("left").Float() + r.Get("width").Float()/2
 			knobCY = r.Get("top").Float() + r.Get("height").Float()/2
 			knobPrevAng = knobAngleAt(e)
-			knobAxis = axis
+			knobAxis, knobHand = axis, pointerOf(e)
 			// Grabbing the knob holds the pose: stop this axis's spin
 			// ("the speed obeys the knob").
 			spin.Set("value", "0")
@@ -1696,7 +1697,7 @@ func buildPanelKnobs() {
 	attachKnob("knob-y", 1, camPanel.rotationControlsY, camPanel.sliderY)
 	attachKnob("knob-z", 2, camPanel.rotationControlsZ, camPanel.sliderZ)
 	onPointerMove(func(e js.Value) {
-		if knobAxis < 0 {
+		if knobAxis < 0 || pointerOf(e) != knobHand {
 			return
 		}
 		cur := knobAngleAt(e)
@@ -1711,7 +1712,9 @@ func buildPanelKnobs() {
 		addAngleAxis(knobAxis, float32(d))
 	})
 	knobRelease := dom.FuncOf(func(this js.Value, args []js.Value) any {
-		knobAxis = -1
+		if pointerOf(args[0]) == knobHand {
+			knobAxis = -1
+		}
 		return nil
 	})
 	dom.Doc.Call("addEventListener", "pointerup", knobRelease)
@@ -2029,6 +2032,7 @@ func wireFullscreenSwitch() {
 
 	wireModelInput()
 	wirePageTextPress()
+	wireTouchKnobs()
 
 }
 

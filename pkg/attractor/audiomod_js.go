@@ -404,6 +404,7 @@ func makeEQStrip(id, label string) js.Value {
 		return nil
 	})
 	wrap.Call("addEventListener", "pointerup", stop)
+	wrap.Call("addEventListener", "pointercancel", stop)
 	wrap.Call("addEventListener", "pointerleave", stop)
 	return wrap
 }

@@ -28,23 +28,20 @@ import (
 // An optional nested inner disc gives fine trim (lower drag sensitivity), the
 // way scope/lab gear stacks a fine knob inside the coarse one.
 
-// Shared drag state (only one knob turns at a time). Document-level move/up
-// listeners (initKnobDrag) drive whichever knob grabbed last.
-// kb is the active knob-drag gesture — one grouped singleton instead of ten
-// loose globals (the grouping pattern for per-feature state clusters).
-var kb struct {
-	slider   js.Value
-	knobEl   js.Value // the knob element being turned (for the grab highlight)
-	min      float64
-	max      float64
-	fine     bool
-	sweep    float64 // degrees the knob turns across its range (knobSweep)
-	taper    float64 // how its travel is bent (controlhand.Taper)
-	turned   float64 // how far round it is, 0 to 1: a bent knob's turn can be less than a step
-	cx, cy   float64
-	prevAng  float64
-	active   bool
-	dragInit bool
+// knobTurn is a knob being turned, by the mouse or by one finger.
+// Document-level move/up listeners (initKnobDrag) turn it.
+type knobTurn struct {
+	slider  js.Value
+	knobEl  js.Value // the knob element being turned (for the grab highlight)
+	min     float64
+	max     float64
+	fine    bool
+	sweep   float64 // degrees the knob turns across its range (knobSweep)
+	taper   float64 // how its travel is bent (controlhand.Taper)
+	turned  float64 // how far round it is, 0 to 1: a bent knob's turn can be less than a step
+	cx, cy  float64
+	prevAng float64
+	hub     float64 // how near its middle a move turns nothing (touchHub)
 
 	// A bank position is an encoder, not a potentiometer: turning it is
 	// detents, each one step of whatever it is programmed to, accelerated
@@ -54,6 +51,42 @@ var kb struct {
 	enc     encoder.Encoder
 	step    float64 // the coarse step one detent moves an encoder knob
 }
+
+// knobTurns are the knobs being turned, by the pointer that turns each: the
+// mouse one, and a hand as many as it has fingers on.
+var knobTurns = map[int]*knobTurn{}
+
+// knobTurned is whether a hand is on a knob that turned picks.
+func knobTurned(turned func(*knobTurn) bool) bool {
+	for _, kb := range knobTurns {
+		if turned(kb) {
+			return true
+		}
+	}
+	return false
+}
+
+// pointerOf is the pointer a pointer event is of.
+func pointerOf(e js.Value) int {
+	if id := e.Get("pointerId"); id.Type() == js.TypeNumber {
+		return id.Int()
+	}
+	return 0
+}
+
+// touchHubPx is how near a knob's middle a finger turns nothing: its bearing
+// there swings half way round for a hair's movement.
+const touchHubPx = 9
+
+// touchHub is the hub of the pointer event e's hand: none for a mouse.
+func touchHub(e js.Value) float64 {
+	if t := e.Get("pointerType"); t.Type() == js.TypeString && t.String() == "touch" {
+		return touchHubPx
+	}
+	return 0
+}
+
+var knobDragInit bool
 
 // fineRatio is the fine disc's step and drag sensitivity as a fraction of
 // the knob's coarse step (controlhand, shared with the native rack).
@@ -95,17 +128,22 @@ func knobAngleForValue(taper, v, lo, hi, sweep float64) float64 {
 // initKnobDrag wires the one-time document listeners that turn the active
 // bounded knob. Called from Run after the DOM exists.
 func initKnobDrag() {
-	if kb.dragInit {
+	if knobDragInit {
 		return
 	}
-	kb.dragInit = true
+	knobDragInit = true
 	onPointerMove(func(e js.Value) {
-		if !kb.active {
+		kb := knobTurns[pointerOf(e)]
+		if kb == nil {
 			return
 		}
-		cur := math.Atan2(e.Get("clientY").Float()-kb.cy, e.Get("clientX").Float()-kb.cx)
+		dx, dy := e.Get("clientX").Float()-kb.cx, e.Get("clientY").Float()-kb.cy
+		cur := math.Atan2(dy, dx)
 		d := controlhand.AngleStep(kb.prevAng, cur)
 		kb.prevAng = cur
+		if math.Hypot(dx, dy) < kb.hub {
+			return
+		}
 		v := dom.Num(kb.slider)
 		scale := 1.0
 		if kb.fine {
@@ -134,15 +172,20 @@ func initKnobDrag() {
 		dom.Fire(kb.slider, "input")
 	})
 	release := dom.FuncOf(func(this js.Value, args []js.Value) any {
+		id := pointerOf(args[0])
+		kb := knobTurns[id]
+		if kb == nil {
+			return nil
+		}
+		delete(knobTurns, id)
 		// A switch-pot let go in the gap comes to rest where its pointer
 		// already shows it: in the detent or at the bottom of the range.
-		if kb.active && kb.slider.Truthy() {
+		if kb.slider.Truthy() {
 			if sp, ok := switchPots[kb.slider.Get("id").String()]; ok {
 				v := dom.Num(kb.slider)
 				kb.slider.Set("value", strconv.FormatFloat(sp.snap(v), 'g', -1, 64))
 			}
 		}
-		kb.active = false
 		if kb.knobEl.Truthy() {
 			kb.knobEl.Get("classList").Call("remove", "knob-grab")
 		}
@@ -164,24 +207,29 @@ func syncKnobs() {
 	}
 }
 
-// selectorKnob is the selector-knob drag in progress.
+// selectorKnob is the selector-knob drags in progress.
 type selectorKnob struct {
 	// ── Multi-position selector knobs (rotary encoder over a <select>) ───────────
 	// Shared drag state + one-time document listeners, so per-parameter selector
 	// knobs rebuilt with the panel don't accumulate listeners.
-	active       bool
+	turns    map[int]*selectorKnobTurn // by the pointer that turns each
+	dragInit bool
+}
+
+// selectorKnobTurn is one selector knob being turned.
+type selectorKnobTurn struct {
 	sel, knob    js.Value
 	cx, cy, prev float64
+	hub          float64 // as a knobTurn's
 	turn         controlhand.SelectorTurn
-	dragInit     bool
 	// parked: the drag landed on no position (a merged bay's model ring at
 	// OFF) and turns nothing more until it is let go.
 	parked bool
 }
 
-var selk selectorKnob
+var selk = selectorKnob{turns: map[int]*selectorKnobTurn{}}
 
-func (s *selectorKnob) step(dir int) {
+func (s *selectorKnobTurn) step(dir int) {
 	if s.sel.Truthy() {
 		selStep(s.sel, dir, true)
 	}
@@ -190,25 +238,30 @@ func (s *selectorKnob) step(dir int) {
 // initSelKnobDrag wires the one-time document move/up listeners that turn the
 // active selector knob. Recomputes the center each move and resyncs on a
 // panel reflow so one detent = one step. Called once from Run.
-func (s *selectorKnob) initSelKnobDrag() {
-	if s.dragInit {
+func (k *selectorKnob) initSelKnobDrag() {
+	if k.dragInit {
 		return
 	}
-	s.dragInit = true
+	k.dragInit = true
 	onPointerMove(func(e js.Value) {
-		if !s.active || s.parked {
+		s := k.turns[pointerOf(e)]
+		if s == nil || s.parked {
 			return
 		}
 		r := s.knob.Call("getBoundingClientRect")
 		cx := r.Get("left").Float() + r.Get("width").Float()/2
 		cy := r.Get("top").Float() + r.Get("height").Float()/2
-		cur := math.Atan2(e.Get("clientY").Float()-cy, e.Get("clientX").Float()-cx)
+		dx, dy := e.Get("clientX").Float()-cx, e.Get("clientY").Float()-cy
+		cur := math.Atan2(dy, dx)
 		if math.Abs(cx-s.cx) > 1 || math.Abs(cy-s.cy) > 1 {
 			s.cx, s.cy, s.prev = cx, cy, cur
 			return
 		}
 		d := controlhand.AngleStep(s.prev, cur)
 		s.prev = cur
+		if math.Hypot(dx, dy) < s.hub {
+			return
+		}
 		// The pointer isn't turned freely here — it snaps to the selected slot
 		// via the select's 'change' handler each time a detent steps it.
 		// One full turn = one pass through the options (controlhand).
@@ -231,7 +284,7 @@ func (s *selectorKnob) initSelKnobDrag() {
 		}
 	})
 	rel := dom.FuncOf(func(this js.Value, args []js.Value) any {
-		s.active, s.parked = false, false
+		delete(k.turns, pointerOf(args[0]))
 		return nil
 	})
 	dom.Doc.Call("addEventListener", "pointerup", rel)
@@ -240,7 +293,7 @@ func (s *selectorKnob) initSelKnobDrag() {
 
 // makeSelectorKnob builds a rotary-encoder knob that steps sel's options,
 // like the model selector. Returns the knob element to place before sel.
-func (s *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
+func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	knob := dom.Doc.Call("createElement", "span")
 	knob.Set("className", "knob knobsel")
 	knob.Call("setAttribute", "data-no-drag", "")
@@ -288,12 +341,11 @@ func (s *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
 		r := knob.Call("getBoundingClientRect")
-		s.cx = r.Get("left").Float() + r.Get("width").Float()/2
-		s.cy = r.Get("top").Float() + r.Get("height").Float()/2
-		s.prev = math.Atan2(e.Get("clientY").Float()-s.cy, e.Get("clientX").Float()-s.cx)
-		s.sel, s.knob = sel, knob
-		s.turn.Reset()
-		s.active = true
+		t := &selectorKnobTurn{sel: sel, knob: knob, hub: touchHub(e)}
+		t.cx = r.Get("left").Float() + r.Get("width").Float()/2
+		t.cy = r.Get("top").Float() + r.Get("height").Float()/2
+		t.prev = math.Atan2(e.Get("clientY").Float()-t.cy, e.Get("clientX").Float()-t.cx)
+		k.turns[pointerOf(e)] = t
 		return nil
 	})
 	// One step of the selection, shared by the wheel and the arrow keys, for
@@ -703,20 +755,19 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
 			r := knob.Call("getBoundingClientRect")
+			kb := &knobTurn{slider: slider, min: lo, max: hi, fine: fineMode, knobEl: el, hub: touchHub(e)}
+			knobTurns[pointerOf(e)] = kb
 			kb.cx = r.Get("left").Float() + r.Get("width").Float()/2
 			kb.cy = r.Get("top").Float() + r.Get("height").Float()/2
 			kb.prevAng = math.Atan2(e.Get("clientY").Float()-kb.cy, e.Get("clientX").Float()-kb.cx)
-			kb.slider, kb.min, kb.max, kb.fine, kb.active = slider, lo, hi, fineMode, true
 			kb.sweep, kb.taper = sweep, taper
 			kb.turned = controlhand.TurnOf(taper, dom.Num(slider), lo, hi)
-			kb.knobEl = el
 			// In a bank it is an encoder (see kb). Asked at the grab, because
 			// the cell is made before the bank it is mounted in.
 			// So is a knob given detents of its own (knobDetents).
 			kb.enc.PerRev = knobDetents[id]
 			kb.encoder = kb.enc.PerRev > 0 || knob.Call("closest", ".dmdcell").Truthy()
 			kb.step = cs.step // the step trim's, now
-			kb.enc.Reset()
 			el.Get("classList").Call("add", "knob-grab")
 			return nil
 		})
