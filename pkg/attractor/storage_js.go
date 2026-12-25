@@ -103,21 +103,3 @@ func lsSet(key, val string) {
 	}
 	ls.Call("setItem", key, val)
 }
-
-// lsRemove deletes a key.
-func lsRemove(key string) {
-	defer func() {
-		if recover() != nil {
-			lsNote("remove", key)
-		}
-	}()
-	if st := crStore(); st.Truthy() {
-		if !st.Call("del", key).Bool() {
-			lsNote("remove", key)
-		}
-		return
-	}
-	if ls := js.Global().Get("localStorage"); ls.Truthy() {
-		ls.Call("removeItem", key)
-	}
-}

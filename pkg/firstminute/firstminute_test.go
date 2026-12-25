@@ -7,37 +7,22 @@ import (
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
-func TestOpensForAStrangerAndNobodyElse(t *testing.T) {
-	stranger := Visit{Storage: true}
-	with := func(change func(*Visit)) Visit {
-		v := stranger
-		change(&v)
-		return v
-	}
-	for name, c := range map[string]struct {
-		visit Visit
-		want  bool
+// The page opens with the rack; only its own address shows the first minute.
+func TestOpensOnlyWhenAskedFor(t *testing.T) {
+	for _, c := range []struct {
+		search, hash string
+		want         bool
 	}{
-		"never here":                    {stranger, true},
-		"a bare hash":                   {with(func(v *Visit) { v.Hash = "#" }), true},
-		"here, and still at it":         {with(func(v *Visit) { v.Settings, v.Kept = true, KeptOpen }), true},
-		"here, suggestions put away":    {with(func(v *Visit) { v.Settings, v.Kept = true, KeptDismissed }), true},
-		"here, with the knobs":          {with(func(v *Visit) { v.Settings, v.Kept = true, KeptDone }), false},
-		"here before there was one":     {with(func(v *Visit) { v.Settings = true }), false},
-		"a link":                        {with(func(v *Visit) { v.Hash = "#lorenz&z=3" }), false},
-		"a link while still at it":      {with(func(v *Visit) { v.Hash, v.Kept = "#lorenz", KeptOpen }), false},
-		"a scene":                       {with(func(v *Visit) { v.Search = "?scene=/scene.wasm" }), false},
-		"a kiosk":                       {with(func(v *Visit) { v.Search = "?panel=none" }), false},
-		"the panel asked for":           {with(func(v *Visit) { v.Search = "?panel=shown" }), false},
-		"the harnesses":                 {with(func(v *Visit) { v.Search = "?arenacheck" }), false},
-		"inside a page or OBS":          {with(func(v *Visit) { v.Framed = true }), false},
-		"a server with this machine's":  {with(func(v *Visit) { v.Feed = true }), false},
-		"a browser that keeps nothing":  {Visit{}, false},
-		"asked for by name":             {with(func(v *Visit) { v.Settings, v.Kept, v.Search = true, KeptDone, "?first=1" }), true},
-		"asked for by name with a link": {with(func(v *Visit) { v.Hash, v.Search = "#globe", "?first=1" }), false},
+		{"", "", false},
+		{"", "#", false},
+		{"", "#lorenz", false},
+		{"?panel=none", "", false},
+		{"?first=0", "", false},
+		{"?first=1", "", true},
+		{"?first=1", "#globe", false},
 	} {
-		if got := Opens(c.visit); got != c.want {
-			t.Errorf("%s: Opens = %v, want %v", name, got, c.want)
+		if got := Opens(c.search, c.hash); got != c.want {
+			t.Errorf("%q %q: Opens = %v, want %v", c.search, c.hash, got, c.want)
 		}
 	}
 }

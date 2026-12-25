@@ -16,13 +16,13 @@ import (
 	"github.com/0magnet/chaosrack/pkg/notesched"
 )
 
-// The first minute (pkg/firstminute): someone who has never been here gets
+// The first minute (pkg/firstminute): an address that asks for it gets
 // the figure on the whole stage and a strip under it with one thing to press,
 // and then three things to try. The rack is built behind it as on any visit
 // and only kept out of sight, so bringing the knobs in is taking a class off
 // the body.
 
-// FirstMinute lets the page open on the first minute. A page that embeds the
+// FirstMinute lets an address ask for the first minute. A page that embeds the
 // rack leaves it unset and never has it.
 var FirstMinute bool
 
@@ -53,14 +53,7 @@ func (f *firstMinuteStage) decide() {
 	w := js.Global()
 	loc := w.Get("location")
 	f.kept, _ = lsGet(firstminute.StoreKey)
-	_, dock := lsGet("wasmstuff-dock")
-	v := firstminute.Visit{
-		Hash: loc.Get("hash").String(), Search: loc.Get("search").String(),
-		Kept: f.kept, Settings: dock, Storage: lsKeeps(),
-		Framed: !w.Get("top").Equal(w.Get("self")) || w.Get("obsstudio").Truthy(),
-		Feed:   w.Get("__crAudio").Truthy() || w.Get("__deskHost").Truthy(),
-	}
-	if f.on = firstminute.Opens(v); !f.on {
+	if f.on = firstminute.Opens(loc.Get("search").String(), loc.Get("hash").String()); !f.on {
 		return
 	}
 	if f.kept != firstminute.KeptDismissed {
@@ -69,15 +62,6 @@ func (f *firstMinuteStage) decide() {
 	if m := w.Get("matchMedia"); m.Truthy() {
 		f.still = w.Call("matchMedia", "(prefers-reduced-motion: reduce)").Get("matches").Bool()
 	}
-}
-
-// lsKeeps reports whether the browser's storage keeps what it is given.
-func lsKeeps() bool {
-	const key = "wasmstuff-storage"
-	lsSet(key, "1")
-	_, ok := lsGet(key)
-	lsRemove(key)
-	return ok
 }
 
 func (f *firstMinuteStage) keep(how string) {

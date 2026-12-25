@@ -1,9 +1,10 @@
-// Subcommand firstminute: who is shown the first minute (pkg/firstminute) and
-// who is not, in a browser with nothing kept, and what a press does there.
+// Subcommand firstminute: that the page opens with the rack and shows the first
+// minute (pkg/firstminute) only when asked, and what a press does there.
 //
-// One browser profile is taken through a stranger's visits: the first, a
-// link and a kiosk opened in between, the press that starts the sound, the
-// suggestions put away, the knobs brought in, and the visit after that. The
+// One browser profile with nothing kept is taken through the visits: a plain
+// one, links and a kiosk, the first minute asked for, the press that starts the
+// sound, the suggestions put away, the knobs brought in, and a plain visit
+// after that. The
 // sound is measured on its way to the speakers, which are muted, and the
 // browser wants a real press before it plays any.
 //
@@ -133,19 +134,16 @@ func runFirstMinute() {
 		return fmt.Sprintf("localStorage.getItem(%q)===%q", firstminute.StoreKey, v)
 	}
 
-	f.expect(f.within(20*time.Second, firstMinuteOnJS), "a stranger sees the figure and not the knobs")
-	f.expect(f.yes(firstMinuteSeenJS+`('#fm-start')`), "and one thing to press")
-	f.expect(f.yes(`location.hash===''`), "and the address stays plain")
-	f.expect(f.within(10*time.Second, `document.activeElement.id==='fm-start'`), "and the keyboard starts there")
-
-	for _, path := range []string{"/#globe", "/?panel=none", "/?panel=hidden", "/?panel=shown", "/?arenacheck"} {
+	for _, path := range []string{"/", "/#globe", "/?panel=none", "/?panel=hidden", "/?panel=shown", "/?arenacheck"} {
 		f.open(path)
 		f.expect(f.yes(firstMinuteNoneJS), "not at "+path)
 		f.expect(f.yes(`__loud()===-1`), "and nothing sounds at "+path)
 	}
 
-	f.open("/")
-	f.expect(f.yes(firstMinuteOnJS), "the next visit is still the first minute")
+	f.open("/?first=1")
+	f.expect(f.yes(firstMinuteOnJS), "asked for, the figure and not the knobs")
+	f.expect(f.yes(firstMinuteSeenJS+`('#fm-start')`), "and one thing to press")
+	f.expect(f.within(10*time.Second, `document.activeElement.id==='fm-start'`), "and the keyboard starts there")
 	f.expect(f.yes(`__loud()===-1`), "nothing sounds before a press")
 	f.press("#fm-start")
 	f.expect(f.within(20*time.Second, `__loud()>0.005`), "one press starts the sound")
@@ -160,7 +158,7 @@ func runFirstMinute() {
 	f.press("#fm-more")
 	f.expect(!f.yes(firstMinuteSeenJS+`('#fm-tries')`), "the suggestions can be put away")
 
-	f.open("/")
+	f.open("/?first=1")
 	f.press("#fm-start")
 	f.expect(f.within(20*time.Second, `__loud()>0.005`), "the next visit plays")
 	time.Sleep(14 * time.Second)
@@ -172,12 +170,7 @@ func runFirstMinute() {
 	f.expect(f.within(10*time.Second, `__loud()<0.002`), "and the sound stops")
 
 	f.open("/")
-	f.expect(f.yes(firstMinuteNoneJS), "the visit after that has the rack from the start")
-	f.open("/?first=1")
-	f.expect(f.yes(firstMinuteOnJS), "?first=1 shows it again")
-	f.c.Eval(fmt.Sprintf(`localStorage.removeItem(%q)`, firstminute.StoreKey))
-	f.open("/")
-	f.expect(f.yes(firstMinuteNoneJS), "a visitor from before there was one never sees it")
+	f.expect(f.yes(firstMinuteNoneJS), "a plain visit after that has the rack")
 	if f.failed > 0 {
 		fmt.Println(f.failed, "failed")
 		exit(1)

@@ -29,15 +29,11 @@ highlights the tag of the control it describes.
 
 ## The first minute
 
-Someone who has never opened the page sees one figure on the whole screen and
-one button. The button plays a short tune, and the figure is that sound. Then
-three suggestions come up, one press each. The rack is there all along, out of
-sight, until **▤ All the knobs** is pressed. From then on the page opens with
-the rack, as it does for everybody who has been here before. A link always
-opens on what it names.
-
-To see it again, add `?first=1` to the address:
-[the first minute](https://chaosrack.magnetosphere.net/?first=1).
+The page opens with the rack. A short introduction for someone new to it is at
+an address of its own, [`?first=1`](https://chaosrack.magnetosphere.net/?first=1):
+one figure on the whole screen and one button. The button plays a short tune,
+and the figure is that sound. Then three suggestions come up, one press each.
+**▤ All the knobs** brings in the rack.
 
 - <!-- key: fm-start --> Start the music — plays a short tune for four voices, about 80 seconds round, and has the Sound Tube draw it
 - <!-- key: fm-keys --> Play your own notes — eight white keys and five black ones over a held C, drawn by the Sound Tube. The letters on the keys play them from a computer's keyboard
@@ -45,18 +41,13 @@ To see it again, add `?first=1` to the address:
 - <!-- key: fm-cube --> Hear a cube turn — a cube whose edges are the wave of one held note. Drag it, and the tone changes with the side you see
 - <!-- key: fm-sound --> Stops the sound, or plays the tune from its start
 - <!-- key: fm-more --> Puts the three suggestions away, or brings them back. The page remembers it. Escape puts them away too
-- <!-- key: fm-knobs --> Brings in the whole rack, with every knob. The sound stops. The page opens this way from now on
+- <!-- key: fm-knobs --> Brings in the whole rack, with every knob. The sound stops
 - <!-- key: fm-back --> Puts the knobs away and gives the figure the whole screen again, until you leave the page
 
 The page keeps one word about this in the browser's own storage and sends
 nothing anywhere.
 
-Only this page has a first minute. The native racks, in a window or a
-terminal, and the [canvas rack](https://chaosrack.magnetosphere.net/canvas/)
-open with every knob in sight. Someone who follows a link here may not know
-what it leads to. Those are started or chosen by a person who already wants
-the rack. The Sound Tube, the Lorenz flow and the cube are in them as models
-like any other.
+Only this page has a first minute, not the native racks or the canvas rack.
 
 ## On a phone
 

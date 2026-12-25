@@ -58,7 +58,7 @@ func TestLocalStorageGoesThroughTheHelpers(t *testing.T) {
 				strings.Contains(code, `"getItem"`) ||
 				strings.Contains(code, `"removeItem"`) {
 				t.Errorf("%s reaches localStorage directly:\n\t%s\n"+
-					"use lsGet/lsSet/lsRemove — a throw from a full or blocked store "+
+					"use lsGet/lsSet — a throw from a full or blocked store "+
 					"is a panic, and a panic in wasm takes the whole app down", name, strings.TrimSpace(line))
 			}
 		}

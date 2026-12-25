@@ -1,7 +1,7 @@
-// Package firstminute is what someone who opens the rack for the first time is
-// shown: one press that plays a short tune and draws it, and then three things
-// to try. It says who sees it, and holds the words, the links and the notes;
-// the page draws it (pkg/attractor's firstminute_js.go).
+// Package firstminute is a short way into the rack for someone new to it, shown
+// only when the address asks for it: one press that plays a short tune and
+// draws it, and then three things to try. It holds the words, the links and the
+// notes; the page draws it (pkg/attractor's firstminute_js.go).
 package firstminute
 
 import (
@@ -13,50 +13,21 @@ import (
 // StoreKey is where the browser keeps how far a visitor has got.
 const StoreKey = "wasmstuff-firstminute"
 
-// What StoreKey holds. A visitor stays in the first minute from one visit to
-// the next until they ask for the knobs.
+// What StoreKey holds.
 const (
 	KeptOpen      = "open"
 	KeptDismissed = "dismissed" // and the suggestions put away
-	KeptDone      = "done"      // the knobs were asked for: the page as it always was
+	KeptDone      = "done"      // the knobs were asked for
 )
 
 // Query is the name in the address that asks for the first minute, whoever
 // opens it: ?first=1.
 const Query = "first"
 
-// Visit is what the page knows as it opens.
-type Visit struct {
-	// Hash and Search are the address's, with their # and ?.
-	Hash, Search string
-	// Kept is StoreKey's value, and Settings whether this browser kept
-	// anything of an earlier visit's.
-	Kept     string
-	Settings bool
-	// Storage is whether the browser keeps anything at all.
-	Storage bool
-	// Framed is a page inside another page or a stream's browser source, and
-	// Feed one whose server hands it this machine's sound, files or shell.
-	Framed, Feed bool
-}
-
-// Opens reports whether v is shown the first minute. Any link does what it
-// says instead, so any hash or query but Query's own is a no, and so is a
-// browser that could not remember having been here.
-func Opens(v Visit) bool {
-	if v.Search == "?"+Query+"=1" && len(v.Hash) < 2 {
-		return true
-	}
-	if len(v.Hash) > 1 || len(v.Search) > 1 || v.Framed || v.Feed || !v.Storage {
-		return false
-	}
-	switch v.Kept {
-	case KeptOpen, KeptDismissed:
-		return true
-	case "":
-		return !v.Settings
-	}
-	return false
+// Opens reports whether an address, by its query and its hash, is shown the
+// first minute. A link always does what it says instead.
+func Opens(search, hash string) bool {
+	return search == "?"+Query+"=1" && len(hash) < 2
 }
 
 // Scene is one thing to see and hear: the link that sets the rack up for it,
