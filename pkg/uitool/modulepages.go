@@ -5,27 +5,29 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// modulePage is a page of the module reference and the bays it tells, by the
-// number each address on the panel begins with.
+// modulePage is a page of the module reference, which its modules name by its
+// file (attractor.RackModule).
 type modulePage struct {
 	name, title, about string
-	bays               []string
 }
 
-// modulePageList are the pages in the panel's order. A bay on none of them is
-// an error, so that a new one is given its place.
+// modulePageList are the pages in the panel's order. The first has the models' own
+// modules, which no list names.
 var modulePageList = []modulePage{
-	{"model.md", "Model", "What is drawn, and the knobs of its own.", []string{"1"}},
-	{"display.md", "Display", "How the picture is turned, drawn and colored.", []string{"2"}},
-	{"record-and-measure.md", "Record and measure", "Recording, presets, the look of the panel, and the meters.", []string{"3"}},
-	{"scopes-and-generators.md", "Scopes and generators", "Four oscilloscopes, and four generators to feed them or anything else.", []string{"5"}},
-	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer.", []string{"6"}},
-	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.", []string{"4", "7", "8", "9", "10"}},
-	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats.", []string{"11", "12"}},
-	{"effects.md", "Effects", "The rack's own sound changed as it plays: the wobbulator, drive, fold, vowel, echo and reverb.", []string{"13"}},
+	{"model.md", "Model", "What is drawn, and the knobs of its own."},
+	{"display.md", "Display", "How the picture is turned, drawn and colored."},
+	{"record-and-measure.md", "Record and measure", "Recording, presets, the look of the panel, and the meters."},
+	{"scopes-and-generators.md", "Scopes and generators", "Four oscilloscopes, and four generators to feed them or anything else."},
+	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer."},
+	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper."},
+	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats."},
+	{"effects.md", "Effects", "The rack's own sound changed as it plays: the wobbulator, drive, fold, vowel, echo and reverb."},
 }
 
 // panelModule is one entry of the manifest `uitool modules` writes.
@@ -79,18 +81,18 @@ func modulePages() (map[string]string, error) {
 	if err := json.Unmarshal(data, &mods); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	pageOf := map[string]int{}
-	for i, p := range modulePageList {
-		for _, bay := range p.bays {
-			pageOf[bay] = i
+	pageOf := func(m *panelModule) int {
+		name := strings.TrimSuffix(modulePageList[0].name, ".md")
+		if d := attractor.ModuleOf(strings.ToLower(m.Label)); d != nil {
+			name = d.Page
 		}
+		return slices.IndexFunc(modulePageList, func(p modulePage) bool { return p.name == name+".md" })
 	}
 	onPage := make([][]panelModule, len(modulePageList))
 	for _, m := range mods {
-		bay, _, _ := strings.Cut(m.Title, ".")
-		i, ok := pageOf[bay]
-		if !ok {
-			return nil, fmt.Errorf("module %s is in bay %q, which modulePageList gives no page", m.ID, bay)
+		i := pageOf(&m)
+		if i < 0 {
+			return nil, fmt.Errorf("module %s is on a page modulePageList has not", m.ID)
 		}
 		onPage[i] = append(onPage[i], m)
 	}
