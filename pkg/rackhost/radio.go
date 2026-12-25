@@ -210,7 +210,7 @@ func radioDialItems(x, y, w, h float64, d radiobrowser.Dial) []*rackpic.Item {
 		out = append(out, &rackpic.Item{X: left, Y: top + 3*mm, W: 120 * px, H: 12 * px, Text: sp.Band.String() + unit,
 			Ink: radioMix(0xd9a441, 0.9, radioGround), FontFace: "chakra", FontSize: 9 * px, FontBold: 1, LetterSpacing: px})
 	}
-	for _, at := range d.At {
+	for _, at := range d.Ticks {
 		out = append(out, &rackpic.Item{X: x + at*w - px/2, Y: bottom - 5*mm, W: px, H: 5 * mm,
 			Fill: radioMix(0xcfc8b6, 0.45, radioSpanGround)})
 	}

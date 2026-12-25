@@ -18,11 +18,13 @@ import (
 // Band is a band of the dial.
 type Band int
 
-// The bands, in the order they are printed left to right.
+// The bands, in the order they are printed left to right. BandFile holds songs
+// and no station (DialSongs).
 const (
 	BandFM Band = iota
 	BandAM
 	BandNet
+	BandFile
 )
 
 func (b Band) String() string {
@@ -31,6 +33,8 @@ func (b Band) String() string {
 		return "FM"
 	case BandAM:
 		return "AM"
+	case BandFile:
+		return "FILE"
 	}
 	return "NET"
 }
@@ -179,10 +183,12 @@ type DialFigure struct {
 	At   float64
 }
 
-// Dial is where everything on the dial stands: each station, in the order
-// given, the bands that have stations, and the figures printed over them.
+// Dial is where everything on the dial stands: each station or song, in the order
+// given, the ticks printed for them, the bands that have any, and the figures
+// printed over them.
 type Dial struct {
 	At      []float64
+	Ticks   []float64
 	Spans   []DialSpan
 	Figures []DialFigure
 }
@@ -279,6 +285,7 @@ func DialLayout(stations []Station, gap float64) Dial {
 			}
 		}
 	}
+	d.Ticks = d.At
 	return d
 }
 

@@ -553,7 +553,7 @@ func (r *radioTuner) drawScale() {
 		b.WriteString(`<i class="radio-span" style="left:` + pc(sp.From) + `;width:` + pc(sp.To-sp.From) + `"></i>`)
 		b.WriteString(`<b class="radio-band" style="left:` + pc(sp.From) + `">` + sp.Band.String() + radioBandUnit[sp.Band] + `</b>`)
 	}
-	for _, at := range d.At {
+	for _, at := range d.Ticks {
 		b.WriteString(`<i class="radio-tick" style="left:` + pc(at) + `"></i>`)
 	}
 	for _, f := range d.Figures {
