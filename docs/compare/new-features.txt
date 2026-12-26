@@ -174,7 +174,7 @@ like | Nothing found. The [bird-song attractors](https://sites.google.com/view/b
 
 Minimal Surfaces
 link | https://chaosrack.magnetosphere.net/#gyroid
-what | The gyroid and eight relatives, each blending into the next
+what | The gyroid and eight relatives, each blending into the next; the sound can ripple through them and a chord can stretch them
 like | [MathMod](https://github.com/parisolab/mathmod): draws surfaces from formulas, many of them ready made.
 
 Soap Films
@@ -206,3 +206,28 @@ Quasicrystal
 link | https://chaosrack.magnetosphere.net/#quasicrystal
 what | Tilings that never repeat, flat and solid, whose tiles flip as a knob is turned
 like | [Pattern Collider](https://aatishb.com/patterncollider/): makes such tilings of many symmetries on a web page. Flat only.
+
+Fractal Flame
+link | https://chaosrack.magnetosphere.net/#flame
+what | Fractal flames in eight forms that blend into each other, worked out on the graphics card while the knobs turn
+like | [JWildfire](https://jwildfire.overwhale.com/): an editor for flames with far more kinds and settings, for finished pictures and animations.
+
+Basins of Attraction
+link | https://chaosrack.magnetosphere.net/#basins
+what | Every start of a system colored by where it ends up, with the way there to see and hear
+like | [Attractors.jl](https://github.com/JuliaDynamics/Attractors.jl): finds attractors and basins of any system, for people who write Julia.
+
+Random settings and variations
+link | https://github.com/0magnet/chaosrack/blob/main/manual/display.md
+what | A model's settings changed at random, much or a little, and sixteen variations side by side to choose from
+like | [Chaoscope](https://www.chaoscope.org/): a key that tries random settings and keeps the chaotic ones.
+
+Drawn shapes
+link | https://github.com/0magnet/chaosrack/blob/main/docs/features.md
+what | A curve or a surface typed in as x, y and z in terms of u and v, and the built-in shapes opened that way to edit
+like | [MathMod](https://github.com/parisolab/mathmod): draws surfaces from formulas, many of them ready made.
+
+Video bay
+link | https://github.com/0magnet/chaosrack/blob/main/manual/video.md
+what | Public TV stations, your own videos, a shared tab and the camera on one monitor, and on the models
+like | [Hypnotix](https://github.com/linuxmint/hypnotix): a player for TV over the internet, on Linux. It has no models to put the picture on.

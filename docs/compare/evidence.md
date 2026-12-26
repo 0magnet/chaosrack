@@ -2,7 +2,7 @@
 
 # Sources of the comparison page
 
-The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/compare.html), checked on 2026-12-25. Text in quotation marks is the source's own. For ⚒ the source is that of the parts it is built from. A line for – or ? says what was looked at. Mistakes can be reported as [an issue](https://github.com/0magnet/chaosrack/issues).
+The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/compare.html), checked on 2026-12-26. Text in quotation marks is the source's own. For ⚒ the source is that of the parts it is built from. A line for – or ? says what was looked at. Mistakes can be reported as [an issue](https://github.com/0magnet/chaosrack/issues).
 
 ## chaosrack
 
@@ -29,6 +29,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Modular patching ◐ | [manual/routing.md](../../manual/routing.md) | "A pin where they cross puts the source there" |
 | GPU shader engine ✓<br>Reads ISF / Shadertoy ✓ | [docs/shaders.md](../shaders.md) | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export |
 | Camera input ✓<br>Video clip playback ◐ | [docs/camera.md](../camera.md) | "The rack can read a camera"; a video or a picture is "played in its place, looping" |
+| Video clip playback ◐ | [manual/video.md](../../manual/video.md) | the Video bay, its bands and its monitor |
 | Many models side by side ✓ | [manual/display.md](../../manual/display.md) | the Grid module |
 | Recording (video/GIF) ✓<br>Very large offline renders ◐ | [docs/recording.md](../recording.md) | WebM and GIF, and rendering to a file |
 | Video to a pipe / virtual camera ✓ | [docs/video-out.md](../video-out.md) | a pipe, or "straight to a V4L2 output device" |
@@ -37,6 +38,8 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | OSC ✓ | [docs/osc.md](../osc.md) | "--osc serves the native rack's controls over Open Sound Control" |
 | Scripting / programmable scenes ✓<br>Modules by other makers ◐ | [docs/scenes.md](../scenes.md) | "A scene is a small Go program, compiled to wasm" |
 | Live coding ◐ | [docs/features.md](../features.md) | custom equations |
+| Fractal flames ✓<br>Basins of attraction ✓ | [docs/models/README.md](../models/README.md) | the Fractal Flame under maps, the Basins of Attraction under math |
+| Random settings / mutation ✓ | [manual/display.md](../../manual/display.md) | RANDOM, MUTATE and sixteen variations in the Grid |
 | Timeline / keyframes ◐ | [docs/scenes.md](../scenes.md) | interpolated keys and the page's key editor |
 | Pitch or note tracking ◐ | [docs/models/audio.md](../models/audio.md) | "The notes heard in the sound say where the ribbon lies and what color it has" |
 | Projection mapping ✗<br>DMX / lighting ✗<br>The other columns | [docs/features.md](../features.md) | everything the rack does is listed there, and these are not in it |

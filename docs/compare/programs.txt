@@ -11,23 +11,23 @@
 # e ids | where | what it says    the source of the answers named; `rest` stands for the columns not named
 #
 # Every answer but - and q needs a source. Text in quotation marks is the source's own.
-checked | 2026-12-25
+checked | 2026-12-26
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx radio bands xy sgram octave xfer lufs thd decay shader isf grid midi rec
+y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx radio bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
 ios p: Runs in an iPad's browser, with no app. The touch controls of 25 December have been tried in an emulated tablet only.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, or a picture or video played in its place, on the globe, the nested cube and the torus. The spectrogram, a shader or a terminal can go there too, and the manual lists the polyhedron and the chestahedron as taking a skin as well.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
-clip p: A dropped or linked video loops as the camera picture. It is an input for shaders and models, not a clip player with decks.
+clip p: The Video bay plays your own videos, public TV stations, a shared tab and the camera, one after another. It is not a clip player with decks and layers.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
 pipe y: Streaming to ffmpeg or OBS through a pipe is verified. Writing to a v4l2 virtual camera is built but untested. The page itself can't send video.
 ndi p: Not these three, but it sends and receives Open Media Transport, an open alternative to NDI, natively.
 osc y: In the native rack (desktop window, terminal, MCP), not on the page.
 dmx n: DMX is the control signal for stage lights and LED strips. A program that has it can make the lights follow the music.
-livecode p: An equation can be retyped while it runs. Scenes are compiled first.
+livecode p: Equations of flows, maps and drawn shapes can be retyped while they run. Scenes are compiled first.
 soundnet p: An AI agent can play notes and turn knobs over MCP, and OSC turns knobs. It is not a separate sound engine.
 modules p: Scenes and shaders made by others load. The rack takes no new modules.
 timeline p: Scenes have keyframes, and a key editor sets them against the music. The rack itself has no timeline.
@@ -55,6 +55,7 @@ e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
 e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
 e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture is "played in its place, looping"
+e clip | manual/video.md | the Video bay, its bands and its monitor
 e grid | manual/display.md | the Grid module
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
@@ -63,6 +64,8 @@ e midi | docs/features.md | keys and knobs from MIDI
 e osc | docs/osc.md | "--osc serves the native rack's controls over Open Sound Control"
 e script modules | docs/scenes.md | "A scene is a small Go program, compiled to wasm"
 e livecode | docs/features.md | custom equations
+e flame basin | docs/models/README.md | the Fractal Flame under maps, the Basins of Attraction under math
+e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
 e mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
