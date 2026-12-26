@@ -19,6 +19,9 @@ type Surface struct {
 	Painting *Painting
 	// PicChange is another number whenever Pic has been painted again.
 	PicChange int
+	// Paint makes the picture in the colors of the gradient the surface is drawn
+	// in, for one that goes on being made: Pic and PicChange, as they are now.
+	Paint func(Gradient) (*image.RGBA, int)
 	// Whitened has the gradient's picture keep its last WhiteShare for white,
 	// lit by v, for a surface that is not all in the palette's colors.
 	Whitened bool
@@ -99,7 +102,7 @@ func SurfacesJoined(surfaces []*Surface, gradients []Gradient) (joined *Surface,
 	joined = &Surface{Pic: image.NewRGBA(image.Rect(0, 0, n*gradientPictureW, gradientPictureH))}
 	for i, s := range surfaces {
 		base := len(joined.Verts) / 5
-		if s.Pic != nil || s.Painting != nil || s.Over > 0 || base+len(s.Verts)/5 > math.MaxUint16 {
+		if s.Pic != nil || s.Painting != nil || s.Paint != nil || s.Over > 0 || base+len(s.Verts)/5 > math.MaxUint16 {
 			return nil, false
 		}
 		at := image.Rect(i*gradientPictureW, 0, (i+1)*gradientPictureW, gradientPictureH)

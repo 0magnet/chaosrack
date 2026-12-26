@@ -2,6 +2,7 @@ package rasterview
 
 import (
 	"image"
+	"image/color"
 	"math"
 	"sort"
 )
@@ -64,10 +65,19 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 				vv := wa*float64(verts[5*a+4]) + wc*float64(verts[5*c+4]) + we*float64(verts[5*e+4])
 				col := min(max(int(u*float64(tw)), 0), tw-1)
 				row := min(max(int((1-vv)*float64(th)), 0), th-1)
-				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row))
+				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, over(pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row), dst.RGBAAt(b.Min.X+x, b.Min.Y+y)))
 			}
 		}
 	}
+}
+
+// over is c drawn over what is there, both with their alpha in them.
+func over(c, was color.RGBA) color.RGBA {
+	if c.A == 255 {
+		return c
+	}
+	part := func(a, b uint8) uint8 { return uint8(min(int(a)+(int(b)*int(255-c.A)+127)/255, 255)) } //nolint:gosec // 255 at most
+	return color.RGBA{part(c.R, was.R), part(c.G, was.G), part(c.B, was.B), part(c.A, was.A)}
 }
 
 // MeshTriangles is the mesh verts and idx, as RenderMesh takes them, where
