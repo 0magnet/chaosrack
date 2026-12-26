@@ -163,14 +163,19 @@ const controlsBody = `
 </div>
 <div class="sect" id="monitor-module"><div class="sect-hdr" data-doc="view-monitor">Monitor</div>
 <!-- The picture beside the knobs that turn and move it (viewmonitor_js.go):
-     the Record monitor's screen, without the recording's marks. -->
+     the screen of bay 1's monitor, two rows high, and under it AMOUNT and the
+     buttons of mutate_js.go. -->
 <div class="recgrid">
   <div class="rec-screen-unit" data-no-drag>
-    <span class="monbezel" data-doc="view-preview-cell"><canvas id="view-preview" width="244" height="230"></canvas></span>
+    <span class="monbezel" data-doc="view-preview-cell"><canvas id="view-preview" width="232" height="250"></canvas></span>
   <label class="grp" style="cursor:pointer;" data-doc="view-mon-on-cell"><input type="checkbox" class="sw" id="view-mon-on" checked> Monitor</label>
   </div>
 </div>
-<div class="row vmrow" id="mutate-row"></div>
+<div class="punit-grid catgrid" id="mutate-bank">
+  <div class="punit" id="mutate-amount-cell" data-param="mutate-amount" data-stops data-doc="mutate-amount" style="grid-row:1;grid-column:1"><span class="punit-top"><span class="u-lbl">amount</span><input type="text" inputmode="decimal" id="mutate-amount-led" class="numin u-val" data-doc="mutate-amount" value="10"></span><input type="range" id="mutate-amount" min="1" max="50" value="10" step="1" data-doc="mutate-amount"><button class="rst" id="rst-mutate-amount" data-doc="rst-mutate-amount">↺</button></div>
+  <div class="mutate-btns" id="mutate-btns" style="grid-row:1;grid-column:2"></div>
+</div>
+<input type="checkbox" class="sw" id="mutate-sheet" hidden data-doc="mutate-sheet">
 </div>
 <div class="sect"><div class="sect-hdr" data-doc="view">View</div>
 <div class="row vmrow vmaxrow">

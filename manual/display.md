@@ -640,7 +640,7 @@ Reset zoom and Fore
 <!-- key: view-monitor -->
 Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay.
 Turn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.
-Under it are the buttons that give the model other settings: at random, a little changed, or sixteen to pick from.
+Under it are the knob and the buttons that give the model other settings: at random, a little changed, or sixteen to pick from.
 
 ### Screen
 
@@ -672,6 +672,12 @@ With Focus on a cell of the Grid, only that cell changes. While Vary is on, the 
 
 <!-- key: mutate-amount -->
 Amount — how far Mutate and Vary may move a knob, in percent of its range. At 10 a knob that goes from 1 to 60 moves by up to about 6 either way. A knob that covers a wide span of sizes, such as 0.01 to 1, moves by a share of its doublings.
+The V button beside it switches Vary on and off.
+
+- <!-- key: trio.mutate-amount=0 --> vary — sixteen cells, the present settings and fifteen others up to Amount away from them; click the one you like best and the next fifteen are made from it. Lit while the sixteen are shown. Press again to go back to one picture with the settings of the first cell
+
+<!-- key: rst-mutate-amount -->
+Reset Amount (10)
 
 ### Vary
 

@@ -1461,6 +1461,8 @@ func initDrawState() {
 func wireViewGridStack() {
 	// The Grid's P-units, before its dials are filled (gridbank_js.go).
 	buildGridBank()
+	buildPUnitModule("mutate-bank")
+	mutateButtonsSync()
 	buildPUnitModule("display-bank")
 	buildPUnitModule("layers-bank")
 	// The sweep dial: what varies across the grid. Its options are the
@@ -1752,6 +1754,7 @@ func buildPanelKnobs() {
 	knobifyFixed("trail-slider", "slider-value-trail", true)
 	knobifyFixed("persist-fade", "slider-value-fade", true)
 	knobifyFixed("rainbow-freq", "slider-value-rfreq", true)
+	knobifyFixed("mutate-amount", "mutate-amount-led", true)
 	knobifyFixed("sweep-lo", "slider-value-swlo", true)
 	knobifyFixed("sweep-hi", "slider-value-swhi", true)
 	knobifyFixed("palette-shift", "slider-value-pshift", true)

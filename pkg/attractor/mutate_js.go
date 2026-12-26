@@ -79,14 +79,29 @@ var mutatePresses = map[string]func(){
 	MutateBackID:   gridBack,
 }
 
-// wireMutate builds the controls under the Monitor's screen.
+// wireMutate builds the buttons under the Monitor's screen and wires AMOUNT,
+// beside them. VARY is the first of AMOUNT's three buttons.
 func wireMutate() {
-	row := dom.Doc.Call("getElementById", "mutate-row")
-	if !row.Truthy() {
+	buttons := dom.Doc.Call("getElementById", "mutate-btns")
+	if !buttons.Truthy() {
 		return
 	}
-	modulePage{}.knobCell(row, &MutateAmountKnob)
-	buttons, holder := moduleAppend(row, "mutate-btns"), moduleHolder(row)
+	amount := MutateAmountKnob
+	amount.LEDID, amount.ResetID = MutateAmountID+"-led", "rst-"+MutateAmountID
+	adoptDescControl(amount)
+	trioPrograms[MutateAmountID] = trioProgram{
+		keys:     []string{"V", "", ""},
+		switches: []string{MutateSheetID},
+		help:     []string{doc("trio.mutate-amount=0"), "", ""},
+		press: func(i int) {
+			if i == 0 && MutateControlRefusal(MutateSheetID, run.selectedMode, &grid.hand.cells) == "" {
+				setSwitch(MutateSheetID, !checkedOn(MutateSheetID))
+			}
+		},
+		lits:  func() []bool { return []bool{checkedOn(MutateSheetID), false, false} },
+		drive: []string{MutateSheetID},
+	}
+	holder := moduleHolder(buttons.Get("parentNode"))
 	for _, b := range MutatePresses {
 		buttons.Call("appendChild", modulePressLabel(pressButton(holder, b.ID, "pushbtn", doc(b.ID), func() {
 			if MutateControlRefusal(b.ID, run.selectedMode, &grid.hand.cells) == "" {
@@ -94,7 +109,6 @@ func wireMutate() {
 			}
 		}), b.Label))
 	}
-	buttons.Call("appendChild", moduleSwitchLabel(ModuleSwitch{ID: MutateSheetID, Label: "vary"}))
 	wireSwitch(MutateSheetID, func(on bool) { mutations.SheetSet(mutatePageRack{}, on, mutateAmountNow()) })
 	mutateButtonsSync()
 }
@@ -110,23 +124,27 @@ func mutateButtonsSync() {
 	if key == mutateButtonsShown {
 		return
 	}
+	cell := dom.Doc.Call("getElementById", "mutate-amount-cell")
+	if !cell.Truthy() || !cell.Call("querySelector", ".trio").Truthy() {
+		return // not built yet
+	}
 	for id, w := range why {
-		sw := dom.Doc.Call("getElementById", id)
-		if !sw.Truthy() {
-			return // not built yet
-		}
 		text := doc(id)
+		if id == MutateSheetID {
+			text = doc("trio.mutate-amount=0")
+		}
 		if w != "" {
 			text += "\n\n" + docf("mutate-why", "why", w)
 		}
-		sw.Set("title", text)
-		face := sw
-		if id != MutateSheetID {
-			face = dom.Doc.Call("querySelector", `[data-sets="`+id+`=1"]`)
-			face.Set("title", text)
-		} else {
-			sw.Get("parentNode").Set("title", text)
+		if id == MutateSheetID {
+			trioPrograms[MutateAmountID].help[0] = text
+			syncTriosIn(cell, ".trio")
+			dimTrioButton(MutateAmountID, 0, w != "")
+			continue
 		}
+		dom.Doc.Call("getElementById", id).Set("title", text)
+		face := dom.Doc.Call("querySelector", `[data-sets="`+id+`=1"]`)
+		face.Set("title", text)
 		face.Set("disabled", w != "")
 		face.Get("parentNode").Get("classList").Call("toggle", "mutate-dead", js.ValueOf(w != ""))
 	}
