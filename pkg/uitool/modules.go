@@ -271,6 +271,21 @@ func listModules(c *cdp.Client) []panelModule {
 	return mods
 }
 
+// stationsAwait gives the Radio, which looks for its stations once it is seen, up
+// to 15 seconds to count them.
+func stationsAwait(c *cdp.Client, stamp string) {
+	for range 60 {
+		searching, _ := c.Eval(fmt.Sprintf(`(function(){
+		  var n = document.querySelector("[data-uitool=" + %q + "] #radio-count");
+		  return !!n && !/[0-9]|---/.test(n.textContent);
+		})()`, stamp)).(bool)
+		if !searching {
+			return
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+}
+
 // shootModule scrolls one module into view and crops it out of a screenshot.
 func shootModule(c *cdp.Client, stamp string) (image.Image, bool) {
 	raw, _ := c.Eval(fmt.Sprintf(`(function(){
@@ -294,6 +309,7 @@ func shootModule(c *cdp.Client, stamp string) (image.Image, bool) {
 	// scrollIntoView is not instant — it may animate, and the rect above was
 	// read before the scroll settled, so re-read it after a beat.
 	time.Sleep(400 * time.Millisecond)
+	stationsAwait(c, stamp)
 	raw2, _ := c.Eval(fmt.Sprintf(`(function(){
 	  var e = document.querySelector("[data-uitool=" + %q + "]"); if (!e) return "";
 	  var r = e.getBoundingClientRect();
