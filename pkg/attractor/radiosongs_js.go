@@ -318,6 +318,11 @@ func (r *radioTuner) playSong(i int) {
 	if s.startsOver(i) {
 		s.from = 0
 	}
+	if !rackPowered() {
+		s.at = i
+		r.power.Set("checked", true) // on the air as the rack's power comes
+		return
+	}
 	addr, release := s.address(i)
 	if s.onAir && audiosrc.StreamTurn(aud.source, addr) {
 		aud.tuned = addr

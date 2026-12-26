@@ -142,7 +142,7 @@ func (o *ownSound) trial(ms float64) {
 			o.trying = false
 			if len(audioCtxUsers) > 0 && sharedAudioCtx.Get("state").String() == "suspended" {
 				o.say(audiosrc.OwnStarting)
-				sharedAudioCtx.Call("resume")
+				audioCtxResume()
 			}
 			return nil
 		})

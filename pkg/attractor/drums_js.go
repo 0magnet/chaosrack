@@ -26,7 +26,8 @@ import (
 type drumKit struct {
 	p      drumkit.Params
 	ctx    js.Value
-	master js.Value         // the level, into the Mixer's DR
+	master js.Value // the level, into the Mixer's DR
+	hits   hitBus
 	bufs   map[int]js.Value // each note's hit, rendered at the context's rate
 	pads   map[int]js.Value // note → its pad
 	open   []drumSounding   // the hits a choke may cut, while they sound
@@ -141,7 +142,7 @@ func (d *drumKit) strikeAt(note, vel int, t float64) (js.Value, float64, bool) {
 	if !ctx.Truthy() {
 		return js.Undefined(), 0, false
 	}
-	return d.strikeInto(d.master, &d.open, note, vel, t, false)
+	return d.strikeInto(d.hits.into(d.master), &d.open, note, vel, t, false)
 }
 
 // strikeInto strikes note into out at audio time t, answering its source and

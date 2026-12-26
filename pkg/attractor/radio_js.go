@@ -724,6 +724,10 @@ func (r *radioTuner) play(i int) {
 // tune puts s on air, and counts the play with the directory.
 func (r *radioTuner) tune(s radiobrowser.Station) {
 	r.onAir = s
+	if !rackPowered() {
+		r.power.Set("checked", true) // on the air as the rack's power comes
+		return
+	}
 	setDotText(r.now, displayText(s.Name))
 	r.now.Set("title", strings.TrimSpace(s.Name+"\n"+s.Homepage))
 	r.say("tuning", "", "tuning")
@@ -823,6 +827,7 @@ func (r *radioTuner) step(by int) {
 // one the needle stands on.
 func (r *radioTuner) resume() {
 	switch {
+	case !rackPowered():
 	case r.airing():
 	case r.onAir.URL != "" && !r.filing():
 		r.tuneStation(r.onAir)
@@ -852,7 +857,7 @@ func (r *radioTuner) stop() {
 
 // watch says how the station on air is doing, once a second.
 func (r *radioTuner) watch() {
-	if r.stationURL() == "" || aud.source == nil || !r.status.Truthy() {
+	if !rackPowered() || r.stationURL() == "" || aud.source == nil || !r.status.Truthy() {
 		return
 	}
 	switch src := aud.source; {

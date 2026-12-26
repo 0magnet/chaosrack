@@ -60,7 +60,7 @@ func enableManualMode() {
 		manualRefresh() // signs each module as written
 		wireManualWindows(page)
 		// The rack is on as the page opens it, so the manual opens with the
-		// model in its window; closing the window powers the rack down.
+		// model in its window; closing the window is MODEL's OFF.
 		if !run.stopped {
 			toggleModelWindow()
 		}

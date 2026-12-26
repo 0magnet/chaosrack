@@ -137,9 +137,9 @@ func addPianoKeys(freq js.Value) js.Value {
 			lit := el.Call("getAttribute", "data-pc").String() == want
 			el.Get("classList").Call("toggle", "lit", lit)
 			if lit {
-				el.Get("style").Set("background", grad)
+				el.Get("style").Call("setProperty", "--tuned", grad)
 			} else {
-				el.Get("style").Set("background", "")
+				el.Get("style").Call("removeProperty", "--tuned")
 			}
 		}
 	}

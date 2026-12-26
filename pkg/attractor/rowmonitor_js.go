@@ -84,7 +84,9 @@ func wireRowMonitors() {
 		}
 	}
 	tick := dom.FuncOf(func(js.Value, []js.Value) any {
-		drawRowMonitors()
+		if rackPowered() {
+			drawRowMonitors()
+		}
 		return nil
 	})
 	js.Global().Call("setInterval", tick, 1000/rowMonFPS)
@@ -115,8 +117,8 @@ func drawRowMonitors() {
 		}
 		driving := !run.stopped && live != nil && live.Label == b.Label && live.N == b.N
 		// A standby screen is not off — it is powered and showing nothing,
-		// which is one paint and then silence until it is driving again. The
-		// whole rack powered down puts every screen here.
+		// which is one paint and then silence until it is driving again.
+		// MODEL's OFF puts every screen here.
 		if !driving || !p.on(cv) {
 			if !rowMonBlanked[key] {
 				rowMonStandby(cv, ctx, b)

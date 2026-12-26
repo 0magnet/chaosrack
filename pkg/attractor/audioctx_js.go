@@ -26,6 +26,9 @@ var (
 // Undefined when Web Audio is unavailable.
 func audioCtxRef() js.Value {
 	if !sharedAudioCtx.Truthy() {
+		if !rackPowered() {
+			return js.Undefined() // a new one would run
+		}
 		ctor := js.Global().Get("AudioContext")
 		if !ctor.Truthy() {
 			ctor = js.Global().Get("webkitAudioContext")
@@ -42,8 +45,12 @@ func audioCtxRef() js.Value {
 
 // acquireAudioCtx registers user as an active subgraph and returns the
 // (resumed) shared context. First call should happen inside a user-gesture
-// handler so the autoplay policy lets the context start.
+// handler so the autoplay policy lets the context start. A rack without power
+// has no sound, as a browser without Web Audio has none.
 func acquireAudioCtx(user string) js.Value {
+	if !rackPowered() {
+		return js.Undefined()
+	}
 	ctx := audioCtxRef()
 	if ctx.Truthy() {
 		audioCtxUsers[user] = true

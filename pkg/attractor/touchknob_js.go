@@ -163,7 +163,7 @@ func wireTouchKnobs() {
 	// press asked for is asked for again.
 	listen("touchend", func(js.Value) {
 		if !own.trying && len(audioCtxUsers) > 0 && sharedAudioCtx.Truthy() && sharedAudioCtx.Get("state").String() != "running" {
-			sharedAudioCtx.Call("resume")
+			audioCtxResume()
 		}
 	})
 }

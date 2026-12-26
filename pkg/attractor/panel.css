@@ -1065,7 +1065,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .knob-dial-dot.dot-active{box-shadow:0 0 0 1.5px #fff,0 0 5px currentColor;outline:1px solid rgba(255,255,255,0.5);}
 /* Phosphor CRT-trace streaks: color + persistence-length per phosphor. */
 .ph-dial{pointer-events:none;z-index:3;}
-.ph-trace{position:absolute;height:calc(3px*var(--kscale,1));transform-origin:0 50%;border-radius:2px;pointer-events:auto;cursor:pointer;z-index:3;}
+.ph-trace{position:absolute;height:calc(3px*var(--kscale,1));transform-origin:0 50%;border-radius:2px;pointer-events:auto;cursor:pointer;z-index:3;box-shadow:0 0 5px var(--trace);}
 
 /* ═══ 12. Layers · Colors ═══════════════════════════════════════════════════ */
 #gradient-source,#gradient-colors{background:#222;color:#ccc;border:1px solid #555;font-family:'B612 Mono',monospace;font-size:12px;padding:2px 4px;}
@@ -1605,8 +1605,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .gen-piano .pk-whites{display:flex;height:100%;width:100%;}
 .gen-piano .pk-blacks{position:absolute;inset:0;pointer-events:none;} /* keys re-enable below */
 .gen-piano .pk-key{cursor:pointer;}
-.gen-piano .pk-white{flex:1;margin:0 .5px;background:linear-gradient(#e6e6e6,#c2c2c2);border:1px solid #2a2a2a;border-top:none;border-radius:0 0 2px 2px;box-shadow:inset 0 -2px 2px #a8a8a8;}
-.gen-piano .pk-black{position:absolute;top:0;height:58%;width:9%;pointer-events:auto;background:linear-gradient(#3a3a3a,#0a0a0a);border:1px solid #000;border-radius:0 0 2px 2px;box-shadow:0 1px 2px #000;z-index:2;}
+.gen-piano .pk-white{flex:1;margin:0 .5px;background:var(--tuned,linear-gradient(#e6e6e6,#c2c2c2));border:1px solid #2a2a2a;border-top:none;border-radius:0 0 2px 2px;box-shadow:inset 0 -2px 2px #a8a8a8;}
+.gen-piano .pk-black{position:absolute;top:0;height:58%;width:9%;pointer-events:auto;background:var(--tuned,linear-gradient(#3a3a3a,#0a0a0a));border:1px solid #000;border-radius:0 0 2px 2px;box-shadow:0 1px 2px #000;z-index:2;}
 /* Lit key: the green→red tuning gradient is set inline (per detune); here just
    a bright neutral outline + glow so it pops whether it's reading green or red. */
 .gen-piano .pk-key.lit{border-color:#fff;box-shadow:inset 0 0 5px #fff,inset 0 0 0 1px #fff;}
@@ -2004,6 +2004,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 
 /* ═══ 22. Equation and model readouts ═══════════════════════════════════════ */
 /* The Equation module's lines, the running model's system. */
+.eq-in{color:#cde;}
 .eqview{width:180px;background:#0a1420;color:#cde;border:1px solid #345;font-family:monospace;font-size:12px;padding:2px 4px;}
 .eqview:disabled{opacity:0.45;}
 /* Under a bank row's monitor (mountEquation): the row the MODEL knob and
@@ -2148,3 +2149,58 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .scene-keys-ruler{flex:1;height:18px;cursor:ew-resize;}
 .scene-keys-lane{flex:1;height:34px;cursor:crosshair;}
 .sect.rack-cut{display:none;}
+
+/* The rack without power (rackpower_js.go puts .rack-unpowered on the body):
+   every part that gives light is as its own glass, lamp or key is unlit. Print,
+   caps, buttons and what stands where a hand put it are left alone. No element
+   has the ids: they are there for their weight, over every rule of a lit part. */
+:is(.rack-unpowered,#rack #power) .modules *,:is(.rack-unpowered,#rack #power) .modules *::before,:is(.rack-unpowered,#rack #power) .modules *::after{text-shadow:none;animation:none;}
+:is(.rack-unpowered,#rack #power) .modules :not(:focus-visible){outline-color:transparent;}
+:is(.rack-unpowered,#rack #power) .modules .ph-trace{box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules #ledcolor-stack .knob-ring>.knob-ptr{--pcol:#f0f0f0;--pglow:#fff;}
+/* Screens: the picture is moved off the glass, which stays. */
+:is(.rack-unpowered,#rack #power) .modules :is(canvas,video,img){object-position:-20000px 0;}
+:is(.rack-unpowered,#rack #power) :is(#gocanvas,#gocanvas-front,#crt-overlay,#grid-labels,#grid-outline){opacity:0;transition:opacity .12s;}
+:is(.rack-unpowered,#rack #power) .modules .monread{visibility:hidden;}
+/* Displays: the segments and the dots, unlit. */
+:is(.rack-unpowered,#rack #power) .modules :is(.led,.numin,.stext-in,.eqview,.rec-counter,.rec-logline,.mixpair,select,input){color:transparent;caret-color:transparent;}
+:is(.rack-unpowered,#rack #power) .modules .stext-in::placeholder{color:transparent;}
+:is(.rack-unpowered,#rack #power) .modules .dmd .dmd-on{opacity:.07;filter:none;}
+/* LEDs and lamps. */
+:is(.rack-unpowered,#rack #power) .modules :is(.dmdcell,.ledsel,.ledring) .value-dial .vdial-tick{background:var(--led-bg,#170000);box-shadow:inset 0 0 0 1px var(--led-bd,#3a0000);}
+:is(.rack-unpowered,#rack #power) .modules :is(.counter-gate,.rhythm-beat)::after{opacity:0;}
+:is(.rack-unpowered,#rack #power) .modules .lamp{background:#0c1a0d;box-shadow:inset 0 0 2px #000;}
+:is(.rack-unpowered,#rack #power) .modules .radio-lamp{background:#06140a;box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules .rec-tally{background:#33202a;box-shadow:inset 0 0 0 1px #000;}
+:is(.rack-unpowered,#rack #power) .modules .trio-lamp{color:#8d959c;}
+:is(.rack-unpowered,#rack #power) .modules .knob-dial-lab.lab-active{color:#7fd0ff;opacity:.85;-webkit-text-stroke:0;}
+:is(.rack-unpowered,#rack #power) .modules .knob-dial-wave.wave-active{color:#5f7f8f;filter:none;}
+:is(.rack-unpowered,#rack #power) .modules .knob-dial-dot.dot-active{box-shadow:0 0 3px rgba(0,0,0,.8);outline:0;}
+:is(.rack-unpowered,#rack #power) .modules .sw:checked{background:linear-gradient(#141414,#242424);box-shadow:inset 0 2px 4px #000,inset 0 -1px 0 #3a3a3a;}
+:is(.rack-unpowered,#rack #power) .modules .sw:checked::before{background:linear-gradient(#efefef,#b4b4b4 48%,#7c7c7c);border-color:#3a3a3a;}
+:is(.rack-unpowered,#rack #power) .modules .rec-legend{color:#4e5f6d;}
+:is(.rack-unpowered,#rack #power) .modules :is(.sweptmark,.cellmark){visibility:hidden;}
+:is(.rack-unpowered,#rack #power) .modules :is(.punit,.pcell):is(.swept,.cellable,.cellset){box-shadow:none;outline-color:transparent;}
+/* Lit keys, pads and pins. */
+:is(.rack-unpowered,#rack #power) .modules .recbtn.armed{background:radial-gradient(circle at 35% 28%,#8f8f8f,#3a3a3a 68%,#202020);}
+:is(.rack-unpowered,#rack #power) .modules .recbtn-rec::after{background:#5a2a2a;box-shadow:inset 0 0 0 1px #000;}
+:is(.rack-unpowered,#rack #power) .modules .recbtn-wav.armed::after{color:#9aa7b2;}
+:is(.rack-unpowered,#rack #power) .modules .pslot{color:#9ab;border-color:#555;box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules .mxpin{background:#141a21;border-color:#4a5560;box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules .mxpage{border-color:#4a5560;color:#8fa6bb;background:#1a2028;}
+:is(.rack-unpowered,#rack #power) .modules .rhythm-tab.down{color:#5b6670;}
+:is(.rack-unpowered,#rack #power) .modules .tm-cell{background:#10151a;border-color:#232b33;box-shadow:none;transition:none;}
+:is(.rack-unpowered,#rack #power) .modules .loop-cell{background:#10151a;border-color:#232b33;}
+:is(.rack-unpowered,#rack #power) .modules .loop-press{background:linear-gradient(#5a5f66,#26292e);}
+:is(.rack-unpowered,#rack #power) .modules .pk-white{background:linear-gradient(#ececec,#c2c6ca);}
+:is(.rack-unpowered,#rack #power) .modules .pk-black{background:linear-gradient(#4a4a4a,#0b0b0b);}
+:is(.rack-unpowered,#rack #power) .modules .gen-piano .pk-key.lit{border-color:#2a2a2a;box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules .keys-bed .pk-white.held{box-shadow:inset 0 -4px 5px #9aa0a6;}
+:is(.rack-unpowered,#rack #power) .modules .keys-bed .pk-black.held{box-shadow:0 2px 3px #000;}
+/* Bars, needles and colors. */
+:is(.rack-unpowered,#rack #power) .modules :is(.eqfill,.rec-meter-fill){background:none;}
+:is(.rack-unpowered,#rack #power) .modules .radio-needle{opacity:.25;box-shadow:none;}
+:is(.rack-unpowered,#rack #power) .modules .radio-marks{opacity:.4;}
+:is(.rack-unpowered,#rack #power) .modules .colorknob :is(.ck-hue,.ck-level){background:#171c21;}
+:is(.rack-unpowered,#rack #power) .modules input[type=color]::-webkit-color-swatch{box-shadow:inset 0 0 0 40px #0c1014;}
+:is(.rack-unpowered,#rack #power) .modules input[type=color]::-moz-color-swatch{box-shadow:inset 0 0 0 40px #0c1014;}

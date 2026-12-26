@@ -320,7 +320,8 @@ func (c *customEquation) buildCustomPanel(paramsDiv js.Value) {
 		registerControl(ControlDesc{ID: "custom-eq-" + strconv.Itoa(i), Label: c.eqLabel(i), IsText: true}, "equation")
 		inp.Set("value", c.eq[i])
 		inp.Set("spellcheck", false)
-		inp.Set("style", "width:180px;background:#0a1420;color:#cde;border:1px solid #345;font-family:monospace;font-size:12px;padding:2px 4px;")
+		inp.Set("className", "eq-in")
+		inp.Set("style", "width:180px;background:#0a1420;border:1px solid #345;font-family:monospace;font-size:12px;padding:2px 4px;")
 		vars := "x, y, z" + map[bool]string{true: ", w", false: ""}[c.flavorW()] +
 			map[bool]string{true: "", false: ", t"}[c.iterate || c.surface]
 		what := map[bool]string{true: "the NEXT value of " + c.eqLabel(i)[:1], false: c.eqLabel(i)}[c.iterate]

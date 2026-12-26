@@ -52,10 +52,8 @@ import (
 // and for the same reason: the rack draws one model, so one row is driving
 // it and the rest are showing what they would play. Choosing a model on any
 // row puts every other row's rotary to OFF. Choosing OFF on the row that IS
-// driving powers the rack down — which is what OFF on the model selector has
-// always meant here, it being the first detent of the Console's old category
-// knob. It used to snap back instead, and a detent you cannot reach is a
-// broken control whatever the argument for it.
+// driving draws no model, and the rest of the rack stays on: its power is the
+// Console's Power switch (rackpower_js.go).
 
 // categoryOffLabel is OFF: the category ring's position at the bottom, and the
 // first of the model selector's on a bay that has no category ring.
@@ -771,10 +769,8 @@ func onBayCategory(label string, bay int) {
 	}
 	cat := catSel.Get("value").String()
 	if cat == "" {
-		// OFF, at the bottom of the ring, and it means off: the rack powers
-		// down, which is what OFF on the model selector has always meant.
-		setPowerState(false)
-		setPowerSwitch(false)
+		// OFF, at the bottom of the ring: no model.
+		setModelShown(false)
 		syncCategoryRotaries()
 		return
 	}
@@ -825,7 +821,7 @@ func onBayModelOverflow(label string, bay int, dir int) {
 	for range cats {
 		at += dir
 		if at < 0 || at >= len(cats) {
-			catSel.Set("value", "") // OFF (onBayCategory powers down)
+			catSel.Set("value", "") // OFF (onBayCategory)
 			dom.Fire(catSel, "change")
 			dom.Fire(catSel, "input")
 			return
@@ -878,17 +874,14 @@ func onBayRotary(label string, bay int) {
 	}
 	mode := sel.Get("value").String()
 	if mode == "" {
-		// OFF, and it means off: the rack powers down, which is what OFF on
-		// a model selector has always meant here.
-		setPowerState(false)
-		setPowerSwitch(false)
+
+		setModelShown(false)
 		syncCategoryRotaries()
 		return
 	}
 	bayModel[bayID(label, bay)] = mode
 	bayCatModel[bayID(label, bay)+"/"+categoryOf(mode)] = mode
-	setPowerState(true)
-	setPowerSwitch(true)
+	setModelShown(true)
 	// The Lattice: back to what its SRC was on (latticebank_js.go). Any other
 	// position takes the running model out of it. Not while the knob is on the
 	// backdrop, which the lattice has nothing to do with.
@@ -914,15 +907,6 @@ func onBayRotary(label string, bay int) {
 	}
 	ms.Set("value", mode)
 	dom.Fire(ms, "change")
-}
-
-// setPowerSwitch moves the Console's Power switch without firing it, so the
-// switch and the selectors always say the same thing about whether the rack
-// is running.
-func setPowerSwitch(on bool) {
-	if sw := dom.Doc.Call("getElementById", "power-sw"); sw.Truthy() {
-		sw.Set("checked", on)
-	}
 }
 
 // syncCategoryRotaries puts every bay's selector where the current model
@@ -1012,7 +996,7 @@ func syncCategoryRotaries() {
 // something. Without this the rows are a reference rather than an instrument:
 // you can read every model's settings and not see which ones are live.
 func lightLiveParamCells() {
-	// Nothing is lit while the rack is powered down, which is the same answer
+	// Nothing is lit at MODEL's OFF, which is the same answer
 	// the rotaries give: no model is running, so no front panel on the rack is
 	// the one in the signal path. A bank's shared cell is the running model's
 	// too if it is one of the models the cell serves. One pass in the page:
@@ -1165,7 +1149,7 @@ func bayPickerCounts(p js.Value, families bool) {
 
 // onBayPick turns a merged bay to model m from its list: the category ring
 // to m's category, which brings the model ring with it to m; or, for OFF,
-// the category ring to OFF, which powers the rack down.
+// the category ring to OFF, which draws no model.
 func onBayPick(label string, bay int, m string) {
 	sel := dom.Doc.Call("getElementById", baySelectID(label, bay))
 	catSel := dom.Doc.Call("getElementById", bayCatSelectID(label, bay))

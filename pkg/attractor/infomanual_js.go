@@ -206,7 +206,7 @@ func bayTitle(n int) string {
 
 // infoRackOff reports whether no model is on screen, which is when Info is
 // the manual.
-func infoRackOff() bool { return run.stopped || editMode() == "" }
+func infoRackOff() bool { return run.stopped || !rackPowered() || editMode() == "" }
 
 // infoEntryHTML is a control's page in the manual: its entry rendered, when
 // one of keys is the entry its tooltip says (tip), else the tooltip as it

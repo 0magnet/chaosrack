@@ -44,7 +44,11 @@ func registerKnobHover(el js.Value, nudge func(up bool)) {
 		return
 	}
 	dom.On(el, "pointerenter", func(js.Value, []js.Value) any {
-		hoverNudge = nudge
+		hoverNudge = func(up bool) {
+			if !rackPowerRefuses(el) {
+				nudge(up)
+			}
+		}
 		return nil
 	})
 	dom.On(el, "pointerleave", func(js.Value, []js.Value) any {

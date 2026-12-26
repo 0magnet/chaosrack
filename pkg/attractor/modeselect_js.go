@@ -10,21 +10,13 @@ import (
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
-// setPowerState stops or resumes the model. Off blanks the canvas but keeps
-// the panel, and the frame loop goes on for the rack's own work — the scopes,
-// the audio tap, the meters (renderLoop) — so on has no loop to restart.
-//
-// Driven by the Console's Power switch. It used to be the first detent of
-// the model category knob — powering the rack down looked like choosing a
-// model called OFF — and when that knob went to the rows, the rack's own
-// power came back to the Rack group where the frame's other controls are.
-func setPowerState(on bool) {
+// setModelShown has the model drawn or not. Not, which is MODEL's OFF, blanks
+// the canvas and leaves the rest of the rack on: the frame loop goes on for
+// the scopes and the meters. The rack's power is rackpower_js.go's.
+func setModelShown(on bool) {
 	defer func() {
-		if manualPowerHook != nil && !modelWin.moving {
-			manualPowerHook(on) // on the manual page, the model's window
-		}
-		if sw := dom.Doc.Call("getElementById", "power-sw"); sw.Truthy() && sw.Get("checked").Bool() != on {
-			sw.Set("checked", on)
+		if manualModelHook != nil && !modelWin.moving {
+			manualModelHook(on) // on the manual page, the model's window
 		}
 	}()
 	if on {

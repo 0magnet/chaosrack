@@ -41,6 +41,7 @@ type tonematrix struct {
 	clock  bool     // CLOCK: the beat goes on while nothing plays (clock_js.go)
 	ctx    js.Value // shared ctx while the lease is held
 	master js.Value // master gain (the level), into the Mixer's MATRIX
+	pings  hitBus   // the pads that are not the Synth bay's
 	pat    [tmMaxSteps][tmRows]bool
 	// The drum lanes, by lane step: perBeat of them to the beat, so a lane
 	// step is a sixteenth or a triplet.
@@ -422,6 +423,7 @@ func movePH(cols []js.Value, from, to int) int {
 func (to *tonematrix) ensureGraph() {
 	ctx := acquireAudioCtx("tmx")
 	if !ctx.Truthy() {
+		rackPower.untouched = false // RUN was moved without power
 		return
 	}
 	rhy.ensureGraph() // the drum lanes' own chain, on the same context
@@ -532,7 +534,7 @@ func (to *tonematrix) scheduleCol(c int, t float64) {
 		gg.Call("linearRampToValueAtTime", peak, t+0.006)
 		gg.Call("exponentialRampToValueAtTime", 0.001*peak, t+dur)
 		osc.Call("connect", g)
-		g.Call("connect", to.master)
+		g.Call("connect", to.pings.into(to.master))
 		osc.Call("start", t)
 		osc.Call("stop", t+dur+0.02)
 	}

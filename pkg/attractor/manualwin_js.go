@@ -11,9 +11,8 @@ package attractor
 // bay, and a module on its own put some of those out of reach. A bay in a
 // window is the same modules the page held (manuallive_js.go), moved, not
 // copied; its place on the page says so and offers it back. The
-// model's window holds the rack's own canvas, sized to the window, and is the
-// rack switched on: opening it powers the rack up, closing it powers it down,
-// and the Console's Power switch, in the manual, opens and closes it.
+// model's window holds the rack's own canvas, sized to the window. Closing it
+// is MODEL's OFF, and MODEL turned to OFF or off it closes and opens it.
 
 import (
 	"strconv"
@@ -58,7 +57,7 @@ func wireManualWindows(page js.Value) {
 		}
 		return nil
 	})
-	manualPowerHook = func(on bool) {
+	manualModelHook = func(on bool) {
 		if on != (modelWin.win != nil) {
 			toggleModelWindow()
 		}
@@ -171,14 +170,14 @@ var modelWin struct {
 	body   js.Value
 	home   js.Value // the canvas's own parent
 	style  string   // the canvas's style before it moved
-	moving bool     // the window is opening or closing the rack's power
+	moving bool     // the window is showing or hiding the model
 }
 
-// manualPowerHook is told when the rack's power changes, on the manual page.
-var manualPowerHook func(on bool)
+// manualModelHook is told when the model is shown or not, on the manual page.
+var manualModelHook func(on bool)
 
-// toggleModelWindow opens the model's window, powering the rack up, or
-// closes it, powering it down.
+// toggleModelWindow opens the model's window, which shows the model, or
+// closes it, which is MODEL's OFF.
 func toggleModelWindow() {
 	if modelWin.moving {
 		return
@@ -225,9 +224,9 @@ func toggleModelWindow() {
 		}
 		prev := modelWin.moving
 		modelWin.moving = true
-		setPowerState(false)
+		setModelShown(false)
 		modelWin.moving = prev
 	})
 	resize(modelWin.win)
-	setPowerState(true)
+	setModelShown(true)
 }

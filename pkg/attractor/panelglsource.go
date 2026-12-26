@@ -13,6 +13,8 @@ const panelGLSource = `(function (sheet) {
   // fallbacks, the inset band and the glow. panelgl_test.go holds the
   // stylesheet to these.
   var DARK = ".modules .dmdcell:is(.cell-blank,.dormant,.cell-off,[data-mode]:not(.live)) .value-dial";
+  // A rack without power has every ring dark (panel.css, .rack-unpowered).
+  var UNPOWERED = ".rack-unpowered .value-dial";
   var LED_BAND = 1, LED_GLOW = 4;
   var DEFAULTS = {"--led-bg": "#170000", "--led-bd": "#3a0000", "--led-col": "#ff3b30", "--led-glow": "#ff2a20"};
 
@@ -842,7 +844,7 @@ const panelGLSource = `(function (sheet) {
   function readState(e) {
     var lit = e.dial.getAttribute("data-lit"), under = e.dial.getAttribute("data-under");
     var n = e.leds.length / 2, st = new Uint8Array(n);
-    if (!e.dial.matches(DARK)) {
+    if (!e.dial.matches(DARK) && !e.dial.matches(UNPOWERED)) {
       var mark = function (list, v) {
         if (!list) return;
         var p = list.split(" ");

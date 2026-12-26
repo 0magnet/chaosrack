@@ -80,7 +80,9 @@ func (r *recordModule) wireRecordModule() {
 	wireStillButton()
 
 	tick := dom.FuncOf(func(js.Value, []js.Value) any {
-		r.drawRecPreview()
+		if rackPowered() {
+			r.drawRecPreview()
+		}
 		return nil
 	})
 	js.Global().Call("setInterval", tick, 1000/recPreviewFPS)

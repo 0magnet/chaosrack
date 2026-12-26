@@ -87,7 +87,7 @@ func (au *audioModes) ensureAudioSource() audiosrc.Source {
 // Mixer's MIC is on, else the feed the server offers, or with none the
 // page's own speakers, as a monitor of them.
 func (au *audioModes) ensureCapture() {
-	if au.source != nil {
+	if au.source != nil || !rackPowered() {
 		return
 	}
 	if au.sourceTried {

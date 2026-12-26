@@ -168,7 +168,7 @@ func presentRack() {
 // instrument's terminal: the model and its panel with it.
 func instrumentProgram(running bool) {
 	instrumentRunning = running
-	setPowerState(running)
+	setModelShown(running)
 	syncCategoryRotaries()
 	presentRack()
 }

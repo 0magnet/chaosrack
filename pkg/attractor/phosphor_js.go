@@ -65,7 +65,7 @@ func addPhosphorTraces(stack, sel js.Value) {
 		st.Set("width", strconv.FormatFloat(length, 'f', 1, 64)+"px")
 		st.Set("transform", "translate(0,-50%) rotate("+strconv.FormatFloat(phi, 'f', 1, 64)+"deg)")
 		st.Set("background", "linear-gradient(to right,"+col+","+col+" "+strconv.FormatFloat(hold, 'f', 0, 64)+"%,transparent)")
-		st.Set("box-shadow", "0 0 5px "+col)
+		st.Call("setProperty", "--trace", col)
 		idx := i
 		dom.On(s, "click", func(this js.Value, a []js.Value) any {
 			sel.Set("selectedIndex", idx)

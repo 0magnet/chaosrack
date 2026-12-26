@@ -55,6 +55,10 @@ type screenPower struct {
 // el is the screen's own element, so that a module scrolled out of the
 // drawer or taken away by a mode still costs nothing.
 func (p *screenPower) on(el js.Value) bool {
+	if !rackPowered() {
+		p.live, p.checkAt = false, 0
+		return false
+	}
 	if frameNowMs-p.checkAt < screenPowerEveryMs && p.checkAt != 0 {
 		return p.live
 	}

@@ -35,6 +35,9 @@ func mixPairWatch(mod js.Value) {
 		return
 	}
 	js.Global().Call("setInterval", js.FuncOf(func(js.Value, []js.Value) any {
+		if !rackPowered() {
+			return nil
+		}
 		silent := mixPairSilent()
 		if silent && !mixPair.cell.Truthy() {
 			mixPairBuild(mod)

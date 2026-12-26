@@ -145,7 +145,7 @@ func (e *effectsRack) stationJoin(media js.Value) (capture js.Value, leave func(
 	s.media, s.out, s.captured, s.capture = media, ctx.Call("createGain"), ctx.Call("createGain"), ctx.Call("createGain")
 	media.Call("connect", s.out)
 	media.Call("connect", s.captured)
-	s.out.Call("connect", ctx.Get("destination"))
+	s.out.Call("connect", speakers.into(ctx))
 	s.captured.Call("connect", s.capture)
 	mine := *s
 	e.update()

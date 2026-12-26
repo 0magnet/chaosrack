@@ -13,7 +13,6 @@ import (
 	"github.com/gdamore/tcell/v3/tty"
 	"mvdan.cc/sh/v3/interp"
 
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -81,8 +80,8 @@ func instrumentCommand(ctx context.Context, args []string) (int, bool) {
 
 // Panel runs the panel on the terminal ctx's command was typed in: chaosrack
 // tui, in the page. In the instrument's terminal it also owns
-// the model's lifetime: powered while the panel runs, and powered down when
-// it quits, panel and model being one program.
+// the model's lifetime: drawn while the panel runs, and not when it quits,
+// panel and model being one program.
 func Panel(ctx context.Context) error {
 	hc := interp.HandlerCtx(ctx)
 	if owns, _ := ctx.Value(ownsKey{}).(bool); owns {
@@ -147,13 +146,12 @@ func runRackPanel(sess *web.Session, stdin io.Reader, stdout io.Writer) error {
 	defer release()
 	// A panel with the page's parts and no instrument running is the program
 	// as much as the instrument's is: the model runs while it does, as the
-	// host's panel powers the rack (racktui.PowerOn), and goes back to how it
-	// was. Unpowered, its scene was a black, frozen canvas.
-	if sw := dom.Doc.Call("getElementById", "power-sw"); ok && !instrumentRunning && sw.Truthy() && !sw.Get("checked").Bool() {
-		setPowerState(true)
+	// host's panel has it (racktui.ModelOn), and goes back to how it was.
+	if ok && !instrumentRunning && run.stopped {
+		setModelShown(true)
 		syncCategoryRotaries()
 		defer func() {
-			setPowerState(false)
+			setModelShown(false)
 			syncCategoryRotaries()
 		}()
 	}

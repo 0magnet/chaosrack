@@ -124,7 +124,7 @@ func camStillName(u string) bool {
 
 // set is CAM: on, the camera, or the file given last; off, nothing.
 func (c *webcam) set(on bool) {
-	if on == c.on {
+	if on == c.on || on && !rackPowered() {
 		return
 	}
 	c.on = on

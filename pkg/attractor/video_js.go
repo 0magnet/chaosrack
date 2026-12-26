@@ -330,6 +330,11 @@ func (b *videoBay) play(i int) {
 	if b.playing.band == "" && b.playing.at == i && b.playing.clip.name == clips[i].name {
 		from = b.playing.from
 	}
+	if !rackPowered() {
+		b.setQuietly(b.list, strconv.Itoa(i))
+		b.powerShow(true) // on as the rack's power comes
+		return
+	}
 	b.dialed++
 	b.playing = videoPlaying{band: b.band, at: i, clip: clips[i], from: from}
 	b.setQuietly(b.list, strconv.Itoa(i))
@@ -361,6 +366,9 @@ func (b *videoBay) search() {
 
 // resume is POWER turned on.
 func (b *videoBay) resume() {
+	if !rackPowered() {
+		return
+	}
 	switch b.band {
 	case videodeck.BandScreen:
 		b.powerShow(b.playing.band != "")

@@ -29,7 +29,9 @@ func wireViewMonitor() {
 	}
 	viewMonitor.ctx = viewMonitor.cv.Call("getContext", "2d")
 	tick := dom.FuncOf(func(js.Value, []js.Value) any {
-		drawViewMonitor()
+		if rackPowered() {
+			drawViewMonitor()
+		}
 		return nil
 	})
 	js.Global().Call("setInterval", tick, 1000/recPreviewFPS)

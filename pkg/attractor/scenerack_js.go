@@ -265,7 +265,7 @@ func (p *scenePanelRise) moduleOpen() bool {
 }
 
 // promptShow asks for the press a browser wants before it lets a page sound.
-func (p *scenePanelRise) promptShow(ctx js.Value) {
+func (p *scenePanelRise) promptShow() {
 	if p.prompt.Truthy() {
 		return
 	}
@@ -274,7 +274,7 @@ func (p *scenePanelRise) promptShow(ctx js.Value) {
 	p.prompt.Set("textContent", "click to begin")
 	dom.Body.Call("appendChild", p.prompt)
 	p.wake = js.FuncOf(func(js.Value, []js.Value) any {
-		ctx.Call("resume")
+		audioCtxResume()
 		return nil
 	})
 	for _, kind := range []string{"pointerdown", "keydown"} {

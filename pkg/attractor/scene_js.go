@@ -27,6 +27,7 @@ import (
 	"strings"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/frametrace"
@@ -119,7 +120,7 @@ func (s *scenePlayer) tick() {
 	}
 	if s.ctx.Get("state").String() != "running" {
 		if s.rackRises {
-			scenePanel.promptShow(s.ctx)
+			scenePanel.promptShow()
 			if !s.waiting {
 				s.waiting = true
 				s.preview()
@@ -620,6 +621,7 @@ func (s *scenePlayer) controlsShow(ly scenekit.Layer) {
 			continue
 		}
 		s.set[id] = v
+		id = controlspec.SceneID(id)
 		paramGlide = true
 		if p := rackSetControl(id, v); p != "" && p != rackNoControl {
 			s.say(fmt.Sprintf("%s=%s: %s", id, v, p))

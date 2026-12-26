@@ -387,7 +387,7 @@ func mixBuild(ctx js.Value) {
 	mixOut.replay.Call("connect", mixOut.spkDry)
 	mixOut.spkDry.Call("connect", mixOut.play)
 	mixOut.play.Call("connect", mixOut.out)
-	mixOut.out.Call("connect", ctx.Get("destination"))
+	mixOut.out.Call("connect", speakers.into(ctx))
 	audiosrc.LimiterJoin(ctx, mixOut.play, mixOut.out)
 	rest := duck.join(ctx, mixOut.spk)
 	mixOut.ret = ctx.Call("createChannelMerger", 2)

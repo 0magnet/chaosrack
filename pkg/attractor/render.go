@@ -601,6 +601,10 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// When the page last drew, for a picture to say it is stale
 		// (pkg/rackpic collect.js, stamp).
 		js.Global().Set("__chaosFrameAt", args[0])
+		if !rackPowered() { // nothing computed, nothing drawn
+			js.Global().Call("requestAnimationFrame", renderFrame)
+			return nil
+		}
 		followFrame(frameNowMs)     // what the audio followers advance by
 		tpanel.frame(frameNowMs)    // the rack's own frame meter; see timing.go
 		frameProbeFrame(frameNowMs) // smoothness_probe's timeline (frameprobe_js.go)
@@ -670,11 +674,11 @@ func renderLoop(this js.Value, args []js.Value) any {
 	drawRackScopes()
 	tpanel.budget.Scope += scopeMark.ms()
 
-	// Powered down (the Power switch, or the manual, which draws no model):
+	// MODEL at OFF (or the manual, which draws no model):
 	// no model, but the loop goes on, because everything above is the rack's
 	// own and a scope that stops with the model is no instrument. The loop
 	// used to end here, and the manual's scopes and meters stood still.
-	// setPowerState cleared the canvas.
+	// setModelShown cleared the canvas.
 	if run.stopped {
 		js.Global().Call("requestAnimationFrame", renderFrame)
 		return nil

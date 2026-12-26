@@ -268,7 +268,7 @@ const fastSource = `(function () {
     },
     // lightLive marks the cells of model live, and every other model's not:
     // its own, and the shared ones whose list names it. With model empty
-    // (the rack powered down) nothing is live.
+    // (MODEL at OFF) nothing is live.
     lightLive: function (model) {
       var cs = doc.querySelectorAll(".punit[data-mode]");
       for (var i = 0; i < cs.length; i++) {

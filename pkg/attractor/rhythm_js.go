@@ -31,7 +31,8 @@ type rhythmSection struct {
 	preset string
 	ctx    js.Value
 	master js.Value // the drums' level, into the Mixer's DRUMS
-	lampAt int      // which beat lamp is currently lit
+	hits   hitBus
+	lampAt int // which beat lamp is currently lit
 }
 
 var rhy = rhythmSection{
@@ -92,7 +93,7 @@ func (r *rhythmSection) voice(v int, t float64) {
 	ctx := r.ctx
 	g := ctx.Call("createGain")
 	gain := g.Get("gain")
-	g.Call("connect", r.master)
+	g.Call("connect", r.hits.into(r.master))
 
 	switch v {
 	case rhythm.Bass:

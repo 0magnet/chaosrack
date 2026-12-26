@@ -1532,23 +1532,6 @@ func clearScreen() {
 	glctx.GL.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
 }
 
-// wirePowerSwitch is the rack's own power: off stops the model and clears
-// the canvas, and the loop goes on, so the scopes and meters still read what
-// plays; every setting is still there to read and to change. A switch again:
-// it had been folded into the model category knob's first detent, and when
-// that knob moved to the rows it would have gone with it.
-func wirePowerSwitch() {
-	if sw := dom.Doc.Call("getElementById", "power-sw"); sw.Truthy() {
-		dom.On(sw, "change", func(this js.Value, args []js.Value) any {
-			setPowerState(sw.Get("checked").Bool())
-			// The rotaries say the same thing the switch does: powered down,
-			// every row reads off, because no model is being drawn.
-			syncCategoryRotaries()
-			return nil
-		})
-	}
-}
-
 // wirePhysSwitch is the Physics switch, the ON on the Physics group's GRAV, in the model bank.
 func wirePhysSwitch() {
 	// The figure's weight is not one of its parameters: it is the same figure

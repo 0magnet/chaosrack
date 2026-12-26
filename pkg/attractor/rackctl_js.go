@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/frametrace"
 	"github.com/0magnet/chaosrack/pkg/memreport"
@@ -127,6 +128,11 @@ func rackSetControl(id, v string) string {
 			return p
 		}
 		return rackSetControl(on, "1")
+	}
+	if id == controlspec.ModelOnID {
+		setModelShown(v != "0")
+		syncCategoryRotaries()
+		return ""
 	}
 	if id == GridCellsControl {
 		return grid.cellsNamed(v)
