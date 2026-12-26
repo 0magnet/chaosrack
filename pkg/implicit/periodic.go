@@ -139,28 +139,48 @@ func cos2(c *coord) float64 { return 2*c.cos*c.cos - 1 }
 // feature, the Lidinoid's necks, several cells.
 const periodicRes = 28
 
-// Periodic draws a triply periodic surface.
-func Periodic(s PeriodicShape) geom.Lines {
-	s = s.settled()
+// res is the grid s is drawn on, for as many periods as it has at the most.
+func (s PeriodicShape) res() int {
+	c := s.cellsAcross()
+	return max(40, min(112, int(periodicRes*max(c[0], c[1], c[2]))))
+}
+
+// phases is what a coordinate is multiplied by for its phase, along x, y and z.
+func (s PeriodicShape) phases() (p [3]float64) {
+	for i, c := range s.cellsAcross() {
+		p[i] = math.Pi * c / Half
+	}
+	return p
+}
+
+// field is s's function less no level, and its least and greatest value.
+func (s PeriodicShape) field() (at func(x, y, z *coord) float64, lo, hi float64) {
 	a := &periodicForms[formIndex(s.Form, NumPeriodic)]
 	b := &periodicForms[periodicNext(formIndex(s.Form, NumPeriodic))]
 	m := s.Morph
 	// Both functions on one scale, so that a blend is halfway between the
 	// shapes at one half.
 	ka, kb := (1-m)*2/(a.hi-a.lo), m*2/(b.hi-b.lo)
+	at = func(x, y, z *coord) float64 { return ka * a.at(x, y, z) }
+	if m > 0 {
+		at = func(x, y, z *coord) float64 { return ka*a.at(x, y, z) + kb*b.at(x, y, z) }
+	}
+	return at, ka*a.lo + kb*b.lo, ka*a.hi + kb*b.hi
+}
+
+// Periodic draws a triply periodic surface.
+func Periodic(s PeriodicShape) geom.Lines {
+	s = s.settled()
+	at, lo, hi := s.field()
 	level := s.Level
 	if level < 0 {
-		level *= -(ka*a.lo + kb*b.lo)
+		level *= -lo
 	} else {
-		level *= ka*a.hi + kb*b.hi
+		level *= hi
 	}
-	at := func(x, y, z *coord) float64 { return ka*a.at(x, y, z) - level }
-	if m > 0 {
-		at = func(x, y, z *coord) float64 { return ka*a.at(x, y, z) + kb*b.at(x, y, z) - level }
-	}
-	field := at
+	field := func(x, y, z *coord) float64 { return at(x, y, z) - level }
 	if s.Wall > 0 {
-		field = func(x, y, z *coord) float64 { return math.Abs(at(x, y, z)) - s.Wall }
+		field = func(x, y, z *coord) float64 { return math.Abs(at(x, y, z)-level) - s.Wall }
 	}
-	return s.draw(field, 1, math.Pi*s.Cells/Half, max(40, min(112, int(periodicRes*s.Cells))))
+	return s.draw(field, 1, s.phases(), s.res())
 }

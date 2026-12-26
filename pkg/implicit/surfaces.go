@@ -49,6 +49,9 @@ type PeriodicShape struct {
 	Wall float64
 	// Cells is how many periods cross the cube.
 	Cells float64
+	// Across is how the periods along x, y and z stand to one another, their
+	// size left to Cells. All 0 is alike.
+	Across [3]float64
 }
 
 // draftPoints is how many grid points a drawing made while a knob moves may
@@ -57,26 +60,16 @@ const draftPoints = 90_000
 
 // draw traces field, whose surface at each level is told apart on the scale
 // unit, on a grid of res cells or as fine as fits the vertices.
-func (s Shape) draw(field func(x, y, z *coord) float64, unit, phase float64, res int) geom.Lines {
-	const b = Half * solidFill
+func (s Shape) draw(field func(x, y, z *coord) float64, unit float64, phase [3]float64, res int) geom.Lines {
+	t := tracer{r: Half, phase: phase, slices: s.Lines, field: field}
+	if s.Cut == CutBall {
+		t.ball = Half
+	}
 	// Distances, brought to the function's own scale so that the crossing of
 	// the two is interpolated evenly.
-	k := unit / Half
-	solid := field
-	t := tracer{r: Half, phase: phase, slices: s.Lines}
-	switch s.Cut {
-	case CutBall:
-		t.ball = Half
-	case CutBlock:
-		solid = func(x, y, z *coord) float64 {
-			return max(field(x, y, z), k*(max(math.Abs(x.at), math.Abs(y.at), math.Abs(z.at))-b))
-		}
-	case CutSolidBall:
-		solid = func(x, y, z *coord) float64 {
-			return max(field(x, y, z), k*(math.Sqrt(x.at*x.at+y.at*y.at+z.at*z.at)-b))
-		}
+	if side := s.side(); side != nil {
+		t.field = func(x, y, z *coord) float64 { return max(field(x, y, z), unit*side(x, y, z)) }
 	}
-	t.field = solid
 	if s.Draft {
 		res = min(res, int(math.Sqrt(draftPoints/float64(3*max(s.Lines, 1)))))
 	}
@@ -91,6 +84,23 @@ func (s Shape) draw(field func(x, y, z *coord) float64, unit, phase float64, res
 		}
 		res = res * 3 / 4
 	}
+}
+
+// side is how far a point is past the side of the solid the cut closes, as a
+// part of Half, or nil for a cut that leaves the surface open.
+func (s Shape) side() func(x, y, z *coord) float64 {
+	const b = Half * solidFill
+	switch s.Cut {
+	case CutBlock:
+		return func(x, y, z *coord) float64 {
+			return (max(math.Abs(x.at), math.Abs(y.at), math.Abs(z.at)) - b) / Half
+		}
+	case CutSolidBall:
+		return func(x, y, z *coord) float64 {
+			return (math.Sqrt(x.at*x.at+y.at*y.at+z.at*z.at) - b) / Half
+		}
+	}
+	return nil
 }
 
 // most is how far past its knob's travel a modulator may take a setting that
@@ -121,6 +131,17 @@ func (s PeriodicShape) settled() PeriodicShape {
 	s.Wall = zeroed(max(0, s.Wall))
 	s.Cells = max(0.1, min(mostCells, s.Cells))
 	return s
+}
+
+// cellsAcross are the periods across the cube along x, y and z: in Across's
+// ratio, with Cells for their geometric mean.
+func (s PeriodicShape) cellsAcross() [3]float64 {
+	a := s.Across
+	if !(a[0] > 0 && a[1] > 0 && a[2] > 0) {
+		return [3]float64{s.Cells, s.Cells, s.Cells}
+	}
+	k := s.Cells / math.Cbrt(a[0]*a[1]*a[2])
+	return [3]float64{k * a[0], k * a[1], k * a[2]}
 }
 
 func (s AlgebraicShape) settled() AlgebraicShape {

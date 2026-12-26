@@ -55,8 +55,9 @@ func coordOf(at, phase float64) coord {
 type tracer struct {
 	field func(x, y, z *coord) float64
 	// r is half the cube's side, and phase what a coordinate is multiplied by
-	// for its sine and cosine.
-	r, phase    float64
+	// for its sine and cosine, along x, y and z.
+	r           float64
+	phase       [3]float64
 	slices, res int
 	// ball leaves out what is drawn past this distance from the center; 0
 	// keeps the whole cube.
@@ -65,18 +66,19 @@ type tracer struct {
 	lines geom.Lines
 	full  bool // the drawing ran out of vertices and is not whole
 
-	grid []float64
+	grid  []float64
+	along [3][]coord // the grid's lines, along x, y and z
 	// across and up are the vertex on each grid edge of the plane being
 	// traced, by the edge's first corner: a crossing is shared by the two
 	// cells beside it, and drawn from one vertex. -1 is none yet.
 	across, up []int32
 }
 
-func (t *tracer) coord(v float64) coord {
-	if t.phase == 0 {
+func (t *tracer) coord(axis int, v float64) coord {
+	if t.phase[axis] == 0 {
 		return coord{at: v}
 	}
-	return coordOf(v, t.phase)
+	return coordOf(v, t.phase[axis])
 }
 
 // trace draws the surface into t.lines.
@@ -85,48 +87,82 @@ func (t *tracer) trace() {
 	if t.slices < 1 || t.res < 2 || !(t.r > 0) {
 		return
 	}
+	t.eachPlane(func(axis int, at float64) bool {
+		t.squares(axis, at)
+		return !t.full
+	})
+}
+
+// planeAt is where plane s across an axis is. The planes sit between the
+// grid's own lines, so a cut never falls exactly on a face of a box aligned
+// with the axes, where a solid's side would be all zeros and trace as noise.
+func (t *tracer) planeAt(s int) float64 {
+	return -t.r + 2*t.r*(float64(s)+0.5)/float64(t.slices)
+}
+
+// eachPlane fills the grid with the field on each plane in turn, for next to
+// use, until next has had enough.
+func (t *tracer) eachPlane(next func(axis int, at float64) bool) {
 	w := t.res + 1
-	t.grid = make([]float64, w*w)
-	t.across, t.up = make([]int32, w*w), make([]int32, w*w)
-	along := make([]coord, w)
-	for i := range along {
-		along[i] = t.coord(-t.r + float64(i)*2*t.r/float64(t.res))
+	if len(t.grid) != w*w {
+		t.grid = make([]float64, w*w)
+		t.across, t.up = make([]int32, w*w), make([]int32, w*w)
 	}
-	// The planes sit between the grid's own lines, so a cut never falls
-	// exactly on a face of a box aligned with the axes, where a solid's side
-	// would be all zeros and trace as noise.
+	for a := range t.along {
+		if len(t.along[a]) != w {
+			t.along[a] = make([]coord, w)
+		}
+		for i := range t.along[a] {
+			t.along[a][i] = t.coord(a, -t.r+float64(i)*2*t.r/float64(t.res))
+		}
+	}
+	xs, ys, zs := t.along[0], t.along[1], t.along[2]
 	for axis := range 3 {
 		for s := range t.slices {
-			c := t.coord(-t.r + 2*t.r*(float64(s)+0.5)/float64(t.slices))
-			for j := range along {
-				v := &along[j]
+			c := t.coord(axis, t.planeAt(s))
+			for j := range w {
 				row := t.grid[j*w : j*w+w]
 				switch axis {
 				case 0:
-					for i := range along {
-						row[i] = t.field(&c, &along[i], v)
+					for i := range ys {
+						row[i] = t.field(&c, &ys[i], &zs[j])
 					}
 				case 1:
-					for i := range along {
-						row[i] = t.field(&along[i], &c, v)
+					for i := range xs {
+						row[i] = t.field(&xs[i], &c, &zs[j])
 					}
 				default:
-					for i := range along {
-						row[i] = t.field(&along[i], v, &c)
+					for i := range xs {
+						row[i] = t.field(&xs[i], &ys[j], &c)
 					}
 				}
 			}
-			for i := range t.across {
-				t.across[i], t.up[i] = -1, -1
+			if !next(axis, c.at) {
+				return
 			}
-			for j := range t.res {
-				for i := range t.res {
-					t.square(axis, c.at, i, j)
-					if t.full {
-						return
-					}
+		}
+	}
+}
+
+// squares traces the plane the grid holds, at c across axis.
+func (t *tracer) squares(axis int, c float64) {
+	for i := range t.across {
+		t.across[i], t.up[i] = -1, -1
+	}
+	w := t.res + 1
+	for j := range t.res {
+		low, high := t.grid[j*w:j*w+w], t.grid[(j+1)*w:(j+2)*w]
+		high = high[:len(low)]
+		left, leftHigh := low[0] < 0, high[0] < 0
+		for i := 1; i < len(low); i++ {
+			right, rightHigh := low[i] < 0, high[i] < 0
+			if left != right || left != leftHigh || left != rightHigh {
+				t.square(axis, c, i-1, j)
+				if t.full {
+					return
 				}
 			}
+			left, leftHigh = right, rightHigh
 		}
 	}
 }
@@ -150,31 +186,31 @@ func (t *tracer) compact() {
 // edges running counterclockwise from the bottom one.
 func (t *tracer) crossing(axis int, c float64, i, j, k int) int32 {
 	w := t.res + 1
-	a := j*w + i
-	made, b := t.across, a+1
+	made, next := t.across, 1
 	switch k {
 	case 1:
-		a++
-		made, b = t.up, a+w
+		i++
+		made, next = t.up, w
 	case 2:
-		a += w
-		b = a + 1
+		j++
 	case 3:
-		made, b = t.up, a+w
+		made, next = t.up, w
 	}
-	if made[a] >= 0 {
-		return made[a]
+	a := j*w + i
+	if n := made[a]; n >= 0 {
+		return n
 	}
 	step := 2 * t.r / float64(t.res)
-	f := t.grid[a] / (t.grid[a] - t.grid[b])
-	u, v := -t.r+float64(a%w)*step, -t.r+float64(a/w)*step
-	if b == a+1 {
+	f := t.grid[a] / (t.grid[a] - t.grid[a+next])
+	u, v := -t.r+float64(i)*step, -t.r+float64(j)*step
+	if next == 1 {
 		u += f * step
 	} else {
 		v += f * step
 	}
-	made[a] = t.vertex(axis, c, u, v)
-	return made[a]
+	n := t.vertex(axis, c, u, v)
+	made[a] = n
+	return n
 }
 
 // vertex adds the point (u, v) of the plane at c across axis.
@@ -211,41 +247,38 @@ func (t *tracer) square(axis int, c float64, i, j int) {
 	if idx == 0 || idx == 15 {
 		return
 	}
-	for _, x := range v {
-		if math.IsNaN(x) || math.IsInf(x, 0) {
-			return
-		}
+	sum := v[0] + v[1] + v[2] + v[3]
+	if sum-sum != 0 { // one is no number, or infinite
+		return
 	}
-	seg := func(e1, e2 int) {
-		a, b := t.crossing(axis, c, i, j, e1), t.crossing(axis, c, i, j, e2)
-		if !t.full {
-			t.join(a, b)
-		}
-	}
-	switch idx {
-	case 1, 14:
-		seg(3, 0)
-	case 2, 13:
-		seg(0, 1)
-	case 3, 12:
-		seg(3, 1)
-	case 4, 11:
-		seg(1, 2)
-	case 6, 9:
-		seg(0, 2)
-	case 7, 8:
-		seg(2, 3)
-	case 5, 10:
+	if idx == 5 || idx == 10 {
 		// A saddle: two opposite corners inside. Which pair of crossings
 		// joins is decided by the center, as the surface there decides it.
-		center := (v[0] + v[1] + v[2] + v[3]) / 4
-		if (center < 0) == (idx == 5) {
-			seg(3, 2)
-			seg(0, 1)
+		if (sum < 0) == (idx == 5) {
+			t.segment(axis, c, i, j, 3, 2)
+			t.segment(axis, c, i, j, 0, 1)
 		} else {
-			seg(3, 0)
-			seg(1, 2)
+			t.segment(axis, c, i, j, 3, 0)
+			t.segment(axis, c, i, j, 1, 2)
 		}
+		return
+	}
+	e := squareEdges[idx]
+	t.segment(axis, c, i, j, e[0], e[1])
+}
+
+// squareEdges are the edges a line goes in and out by, for the corners inside a
+// cell, one bit each.
+var squareEdges = [16][2]int{
+	1: {3, 0}, 14: {3, 0}, 2: {0, 1}, 13: {0, 1}, 3: {3, 1}, 12: {3, 1},
+	4: {1, 2}, 11: {1, 2}, 6: {0, 2}, 9: {0, 2}, 7: {2, 3}, 8: {2, 3},
+}
+
+// segment joins the crossings of two edges of cell (i, j).
+func (t *tracer) segment(axis int, c float64, i, j, e1, e2 int) {
+	a, b := t.crossing(axis, c, i, j, e1), t.crossing(axis, c, i, j, e2)
+	if !t.full {
+		t.join(a, b)
 	}
 }
 

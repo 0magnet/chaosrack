@@ -115,5 +115,5 @@ func Algebraic(s AlgebraicShape) geom.Lines {
 	k := f.extent * s.Size / Half
 	return s.draw(func(x, y, z *coord) float64 {
 		return f.at(k*x.at, k*y.at, k*z.at) - s.Level*f.level
-	}, f.level, 0, algebraicRes)
+	}, f.level, [3]float64{}, algebraicRes)
 }
