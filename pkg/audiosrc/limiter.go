@@ -25,6 +25,9 @@ const (
 	// limiterQuiet is a peak that is taken for none, long before the numbers
 	// are so small that they are slow to reckon with.
 	limiterQuiet = 1e-9
+	// limiterInputMost is the loudest sample taken for sound, 60 dB over full
+	// scale. An infinite peak would turn everything after it down for good.
+	limiterInputMost = 1000
 )
 
 // Limit turns l and r down where they need it, at rate samples a second.
@@ -33,6 +36,9 @@ func (m *Limiter) Limit(l, r []float32, rate int) {
 	for i := range l {
 		x := max(math.Abs(float64(l[i])), math.Abs(float64(r[i])))
 		switch {
+		case !(x <= limiterInputMost):
+			l[i], r[i] = 0, 0
+			continue
 		case x >= m.peak:
 			m.peak, m.hold = x, hold
 		case m.hold > 0:

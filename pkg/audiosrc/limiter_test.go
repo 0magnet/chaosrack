@@ -62,3 +62,15 @@ func TestLimiterTurnsPeaksDown(t *testing.T) {
 		t.Errorf("it ends at %v, the sound at %v", l[last], wl[last])
 	}
 }
+
+// A sample that is no sound is silence, and the sound after it as loud as ever.
+func TestTheLimiterForgetsASampleThatIsNoSound(t *testing.T) {
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e30} {
+		l, r := []float32{0.5, float32(bad), 0.5}, []float32{0.5, 0.5, 0.5}
+		var m Limiter
+		m.Limit(l, r, 48000)
+		if l[0] != 0.5 || l[1] != 0 || r[1] != 0 || l[2] != 0.5 || r[2] != 0.5 {
+			t.Errorf("around %g the limiter gives %v and %v", bad, l, r)
+		}
+	}
+}

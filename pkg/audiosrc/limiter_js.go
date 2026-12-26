@@ -21,6 +21,7 @@ var LimiterWorklet = `class ChaosrackLimiter extends AudioWorkletProcessor {
 		const il = inp[0], ir = inp.length > 1 ? inp[1] : il;
 		for (let i = 0; i < il.length; i++) {
 			const x = Math.max(Math.abs(il[i]), Math.abs(ir[i]));
+			if (!(x <= ` + limiterNumber(limiterInputMost) + `)) { ol[i] = or[i] = 0; continue; }
 			if (x >= this.peak) { this.peak = x; this.left = this.hold; }
 			else if (this.left > 0) this.left--;
 			else if ((this.peak *= this.fall) < ` + limiterNumber(limiterQuiet) + `) this.peak = 0;
