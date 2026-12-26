@@ -20,9 +20,9 @@ control here operates the instrument. **⧉ window** beside a bay's heading
 detaches the bay into a resizable window, which stays in place while the
 text scrolls beneath it; closing the window returns the bay to the page.
 The page opens with the rack on and the display in a window of its own.
-Closing that window powers the rack off; **⧉ the model**, at the top of the
-side bar, opens it again and powers the rack on, as the Console's Power
-switch does.
+Closing that window turns the MODEL knob to OFF; **⧉ the model**, at the top
+of the side bar, opens it again and brings the model back. The rest of the
+rack stays on until the Console's Power switch is turned off.
 
 Each control carries an address tag. Pointing at an entry in the text
 highlights the tag of the control it describes.

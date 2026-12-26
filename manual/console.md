@@ -52,10 +52,17 @@ Rack — Power, Rack bay, Info, Fullscreen and Desk: the frame itself and the wi
 ### Power
 
 <!-- key: power-sw-cell -->
-Power — the model.
-Off stops it and clears the canvas, which is what the GPU costs;
-the scopes and meters still read what plays, and every setting is still there to read and to change.
-OFF on the MODEL knob is the same switch.
+Power — the power of the whole rack.
+Off, every display, lamp and screen goes dark, nothing sounds, and nothing is worked out, so the rack costs next to nothing.
+Every setting is as it was when the power comes back. Notes and echoes that were sounding are gone, the Matrix goes on from its first step, the Looper keeps its layers and stands stopped, the Player is at the start of its song, and a scene stands paused where it was.
+
+Without power you can still move what stays where you put it: the switches and the knobs with a pointer. They count when the power comes back.
+A knob with a ring of LEDs has no position of its own, so it does nothing, and nor do the buttons, Reset All among them.
+
+A module with a switch of its own, such as a scope, a monitor, the Radio or the Video, comes back as that switch then stands. A radio that was playing plays again. A shared screen does not: the browser asks for it anew.
+A recording under way is finished and saved as the power goes.
+
+To have no model and the rest of the rack on, turn the MODEL knob to OFF instead.
 
 ### Rack bay
 
@@ -479,7 +486,7 @@ Take this bay out into a window of its own, to keep in view while you read on; c
 This bay is in a window.
 
 <!-- key: manual-model -->
-The model, in a window of its own: opening it switches the rack on, and closing it switches the rack off, as the Console's Power switch does
+The model, in a window of its own: closing it is OFF on the MODEL knob, and opening it brings the model back
 
 ## The reaction strip
 

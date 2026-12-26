@@ -7,7 +7,7 @@ knobs beside it, headed by the MODEL knob that chooses which model is playing.
 
 <!-- key: bay-monitor -->
 Monitor — the model on a screen of its own, a copy of the picture.
-It stands by while the rack is off.
+It stands by while the MODEL knob is at OFF, and is dark while the rack has no power.
 The scrn switch under it turns the copy off, and with it what the copy costs.
 
 ### scrn
@@ -21,7 +21,7 @@ Its picture is a copy out of the drawing buffer every frame; off, the glass goes
 <!-- key: bay-model-cell -->
 Model — the model playing.
 The outer ring picks the category and the inner ring the model in it;
-OFF at the bottom of the outer ring powers the rack down, the same as the Console's Power switch, and every setting stays as it was.
+At OFF, at the bottom of the outer ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
 
 <!-- key: bay-model -->
 Model — pick a model from the list, or turn the knob above it
@@ -33,7 +33,7 @@ Category — which kind of model the inner ring chooses among
 Model — every model, by category. The number beside each is how many of the bank's controls it has.
 
 <!-- key: bay-rings -->
-Outer ring: which category, or OFF at the bottom, which powers the rack down.
+Outer ring: which category, or OFF at the bottom, for no model.
 Inner ring: which model in it; turned past the last it goes on into the next category.
 
 ## Families
