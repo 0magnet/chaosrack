@@ -527,7 +527,7 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 	if old := dom.Doc.Call("getElementById", "eqn-module"); old.Truthy() {
 		old.Get("parentNode").Call("removeChild", old)
 	}
-	paramsSect := paramsDiv.Call("closest", ".sect")
+	paramsSect := paramsDiv.Call("closest", "#params-module")
 	if !paramsSect.Truthy() {
 		return
 	}
