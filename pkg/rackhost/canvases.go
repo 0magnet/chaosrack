@@ -46,6 +46,7 @@ type panelCanvas struct {
 var moduleScreens = map[string]func(r *Rack, w, h int) *image.RGBA{
 	wander.Screen:              (*Rack).wanderFrame,
 	attractor.VoiceCurveScreen: (*Rack).voiceCurveFrame,
+	attractor.VideoScreen:      (*Rack).videoFrame,
 }
 
 // canvasesOf is what each canvas of the picture is, by its item: each is

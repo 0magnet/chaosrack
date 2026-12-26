@@ -115,6 +115,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
 	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
 	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
+	fs.Var(&rackVideos, "videos", "a folder whose videos stand on the Video bay's HOST band, picture and sound through ffmpeg, which must be installed (docs/camera.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 	fs.StringVar(&rackScenes, "scenes", "", "the directory the MCP tool scene_write keeps scenes in (default: scenes inside --recordings)")
 }
@@ -259,6 +260,9 @@ func controlsStart(r *rackhost.Rack) error {
 	if err := musicStart(r); err != nil {
 		return err
 	}
+	if err := videosStart(r); err != nil {
+		return err
+	}
 	if s, err := rackStoreOpen(); err == nil {
 		r.StoreSet(s)
 	}
@@ -320,6 +324,33 @@ func musicStart(r *rackhost.Rack) error {
 		return fmt.Errorf("--music: %w", err)
 	}
 	r.SongsSet(songs, func(name string, percent float64) rackhost.SongPlaying { return folder.Open(name, percent) })
+	return nil
+}
+
+// rackVideos is --videos of a rack run here: a folder of videos for the Video bay.
+var rackVideos folderPath
+
+// videosStart puts --videos' videos on r's Video bay.
+func videosStart(r *rackhost.Rack) error {
+	if rackVideos.shaderPath == "" {
+		return nil
+	}
+	folder, err := songplay.VideosOpen(rackVideos.String(), r.SampleRate())
+	if err != nil {
+		return fmt.Errorf("--videos: %w", err)
+	}
+	videos, err := folder.Songs()
+	if err != nil {
+		return fmt.Errorf("--videos: %w", err)
+	}
+	r.VideosSet(videos, func(name string, percent float64) rackhost.SongPlaying { return folder.Open(name, percent) },
+		func(name string, seconds float64) (videoin.Source, error) {
+			path, err := folder.Path(name)
+			if err != nil {
+				return nil, err
+			}
+			return videoin.OpenOnce(path, seconds)
+		})
 	return nil
 }
 

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -159,5 +160,37 @@ func TestFFmpegReadsTheOthers(t *testing.T) {
 func TestNothingOutsideTheFolderPlays(t *testing.T) {
 	if _, _, err := songRead(t, folderWith(t, "a.wav", nil).Open("../a.wav", 0)); err == nil {
 		t.Error("a song outside the folder was opened")
+	}
+}
+
+// A video with no sound is as long in silence as its picture, and one that is
+// none is refused.
+func TestASilentVideoLastsAsLongAsItsPicture(t *testing.T) {
+	if _, err := exec.LookPath(ffmpegNamed); err != nil {
+		t.Skip("no ffmpeg here")
+	}
+	dir := t.TempDir()
+	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=64x36:r=10:d=2", filepath.Join(dir, "a.mkv")).CombinedOutput(); err != nil { //nolint:gosec // the test's own file
+		t.Skipf("ffmpeg writes no video: %s", out)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "b.mp4"), make([]byte, 4000), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f, err := VideosOpen(dir, songTestRate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if names, err := f.Songs(); err != nil || !slices.Equal(names, []string{"a.mkv", "b.mp4"}) {
+		t.Fatalf("%q, %v", names, err)
+	}
+	l, _, err := songRead(t, f.Open("a.mkv", 25))
+	if err != nil || math.Abs(float64(len(l))-1.5*songTestRate) > 2000 {
+		t.Errorf("%d samples, %v, want a second and a half", len(l), err)
+	}
+	if _, _, err := songRead(t, f.Open("b.mp4", 0)); err == nil {
+		t.Error("a file of zeros is a video")
+	}
+	if _, err := f.Path("../b.mp4"); err == nil {
+		t.Error("the folder names a file outside it")
 	}
 }

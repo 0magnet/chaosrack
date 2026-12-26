@@ -71,6 +71,10 @@ func (c *camFeed) closeLocked() {
 // with the reason when it cannot open or it stops. Called with r.mu held,
 // once a frame.
 func (r *Rack) camSync() {
+	r.videoSync()
+	if r.videoIn.camera {
+		return
+	}
 	want := r.number(CameraSwitch) > 0.5
 	c := &r.cam
 	c.mu.Lock()
@@ -117,6 +121,9 @@ func (r *Rack) camFrame() *videoin.Frame {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if r.videoIn.src != nil {
+		return r.videoIn.src.Frame()
+	}
 	if !c.on {
 		return nil
 	}
@@ -146,6 +153,7 @@ func (r *Rack) CameraClose() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.closeLocked()
+	c.videoClose(&r.videoIn)
 }
 
 // ruttFigure is the Rutt-Etra model's lines from the camera's newest

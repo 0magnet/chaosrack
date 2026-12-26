@@ -193,7 +193,8 @@ type Rack struct {
 	// rainbow is how far the rainbow has moved along the figure (look.go).
 	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
-	cam camFeed
+	cam     camFeed
+	videoIn videoFeed // the Video bay's picture (video.go)
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim
@@ -878,6 +879,7 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.showDrums()
 	r.showPlayer()
 	r.showSongs()
+	r.showVideo()
 	r.showLooper()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
 	p := *r.pic
@@ -900,6 +902,7 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	r.showDrums()
 	r.showPlayer()
 	r.showSongs()
+	r.showVideo()
 	r.showLooper()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)

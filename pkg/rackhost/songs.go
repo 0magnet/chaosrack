@@ -52,6 +52,9 @@ type songBank struct {
 	failed  error
 	failing int
 	way     int // which way along the dial the hand went last
+	starts  int // counts the starts, for the Video bay's picture to follow
+	mute    bool
+	round   bool // after the last the first is played, as the Video bay does
 	seek    songdeck.SeekHand
 	effects *attractor.EffectsSound
 	// l and r are the samples made last, and heard whether there are any.
@@ -85,6 +88,7 @@ func (b *songBank) start(i int, percent float64) {
 	b.song = b.open(b.names[i], percent)
 	b.on, b.at, b.from, b.taken = true, i, percent, 0
 	b.failed, b.failing = nil, 0
+	b.starts++
 }
 
 // stop takes the song off air, to go on from there.
@@ -136,6 +140,9 @@ func (b *songBank) render(e *attractor.Effects, now float64, n int) bool {
 		b.taken += got
 		b.next(n)
 	}
+	if b.mute {
+		got = 0
+	}
 	clear(b.l[got:])
 	clear(b.r[got:])
 	if b.effects.Resting(on) {
@@ -176,6 +183,10 @@ func (b *songBank) next(n int) {
 		b.start(i, 0)
 		return
 	}
+	if b.round && err == nil {
+		b.start(0, 0)
+		return
+	}
 	b.stop()
 	b.from = 0
 }
@@ -202,6 +213,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 		if r.value(id) != "1" {
 			b.stop()
 		} else if !b.on {
+			r.videoQuiet()
 			b.start(b.at, b.from)
 		}
 	case id == radioPos && len(b.names) > 0:
@@ -236,6 +248,7 @@ func (r *Rack) radioPress(id string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.songs.names) > 0 {
+		r.videoQuiet()
 		s.songs.step(by)
 	}
 	return true

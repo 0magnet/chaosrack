@@ -166,8 +166,10 @@ func (r *Rack) radioCount(n int) {
 }
 
 // radioLamp lights TUNED, or puts it out.
-func (r *Rack) radioLamp(on bool) {
-	i := r.itemTitled("4.2.1 · Tuned")
+func (r *Rack) radioLamp(on bool) { r.lampLight(r.itemTitled("4.2.1 · Tuned"), on) }
+
+// lampLight lights the lamp that is item i, or puts it out.
+func (r *Rack) lampLight(i int, on bool) {
 	if i < 0 {
 		return
 	}

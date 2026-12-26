@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -43,7 +44,13 @@ func Open(spec string) (Source, error) {
 	case ".png", ".jpg", ".jpeg", ".gif":
 		return stillOpen(spec)
 	}
-	return ffmpegOpen(spec)
+	return ffmpegOpen(spec, "-stream_loop", "-1")
+}
+
+// OpenOnce plays the video at path through ffmpeg, from start seconds into it to
+// its end, where its last frame stays.
+func OpenOnce(path string, start float64) (Source, error) {
+	return ffmpegOpen(path, "-ss", strconv.FormatFloat(start, 'f', 3, 64))
 }
 
 // still is one picture as a camera that never changes.
@@ -163,8 +170,8 @@ func y4mFileOpen(path string) (Source, error) {
 }
 
 // ffmpegOpen plays any video file ffmpeg reads, converted to y4m in a
-// pipe, scaled to fit, looping.
-func ffmpegOpen(path string) (Source, error) {
+// pipe, scaled to fit, read as the options how say.
+func ffmpegOpen(path string, how ...string) (Source, error) {
 	if _, err := os.Stat(path); err != nil {
 		return nil, err
 	}
@@ -174,8 +181,9 @@ func ffmpegOpen(path string) (Source, error) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	scale := fmt.Sprintf("scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease", WidthMax, HeightMax)
-	cmd := exec.CommandContext(ctx, bin, "-loglevel", "error", "-stream_loop", "-1", "-i", path, //nolint:gosec // the file the operator named, as one argument
-		"-vf", scale, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", "-")
+	args := append([]string{"-nostdin", "-loglevel", "error"}, how...)
+	args = append(args, "-i", path, "-vf", scale, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", "-")
+	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // the file the operator named, as one argument
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		cancel()

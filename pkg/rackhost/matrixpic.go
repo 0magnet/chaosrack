@@ -397,7 +397,7 @@ func (r *Rack) press(mark string) bool {
 			r.playerHalt()
 			return true
 		}
-		if len(f) > 1 && r.radioPress(f[1]) {
+		if len(f) > 1 && (r.radioPress(f[1]) || r.videoPress(f[1])) {
 			return true
 		}
 		if len(f) > 1 && f[1] == synthPresetSaveID {

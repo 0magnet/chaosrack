@@ -103,6 +103,8 @@ type sound struct {
 	dr     []float32
 	player player
 	songs  songBank   // the Radio's FILE band (songs.go)
+	video  songBank   // the Video bay's HOST band (video.go)
+	air    *songBank  // which of the two was made last
 	loop   *loopBank  // the Looper (looper.go)
 	wander wanderBank // Wander (wander.go)
 	games  games
@@ -152,6 +154,8 @@ func newSound(c *chance) *sound {
 	}
 	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
 	s.songs = songBank{way: 1, effects: attractor.NewEffectsSound(sampleRate)}
+	s.video = songBank{way: 1, effects: s.songs.effects, round: true}
+	s.air = &s.songs
 	s.wireGames()
 	s.loopWire()
 	s.loopKit()
@@ -225,6 +229,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.playerSet(id)
 	case id == radioPower || id == radioLoop || id == radioPos:
 		more = r.songsSet(id)
+	case strings.HasPrefix(id, attractor.VideoControls):
+		more = r.videoSet(id)
 	case looper.Control(id):
 		more = r.loopSet(id)
 	case isKeysControl(id):
@@ -386,7 +392,7 @@ func (s *sound) heard() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.effects.ringing() || s.songs.sounding(s.effects.Effects) {
+	if s.effects.ringing() || s.video.on || s.songs.sounding(s.effects.Effects) {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {
@@ -548,9 +554,9 @@ func (s *sound) matRender(n int) bool {
 // speakers, and passes whether they may be read past it.
 func (s *sound) captured(n int, heard bool) (own *speakersOwn, passes bool) {
 	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
-	if s.songs.render(s.effects.Effects, s.nowMS(), n) {
-		copy(s.capL, s.songs.l)
-		copy(s.capR, s.songs.r)
+	if s.airRender(n) {
+		copy(s.capL, s.air.l)
+		copy(s.capR, s.air.r)
 		return nil, false
 	}
 	if heard {
@@ -675,7 +681,7 @@ func (s *sound) render(left, right []float32) {
 				rt += layers[i][1] * s.spk[1][srcL1+i]
 			}
 		}
-		l, rt = s.songs.beside(j, l, rt)
+		l, rt = s.air.beside(j, l, rt)
 		s.loopWatched(ky, layers)
 		l, rt = s.ducked(l, rt, v[srcDR])
 		left[j], right[j] = float32(l), float32(rt)

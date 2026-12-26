@@ -15,6 +15,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/resample"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
 // Folder is a folder of songs to play at Rate samples a second.
@@ -22,6 +23,7 @@ type Folder struct {
 	dir    string
 	folder *songdeck.Folder
 	rate   int
+	videos bool // whose sound this is, which may be none
 }
 
 // FolderOpen opens the folder dir.
@@ -31,6 +33,24 @@ func FolderOpen(dir string, rate int) (*Folder, error) {
 		return nil, err
 	}
 	return &Folder{dir: dir, folder: f, rate: rate}, nil
+}
+
+// VideosOpen opens the folder dir of videos, to play their sound.
+func VideosOpen(dir string, rate int) (*Folder, error) {
+	f, err := videodeck.FolderOpen(dir)
+	if err != nil {
+		return nil, err
+	}
+	return &Folder{dir: dir, folder: f, rate: rate, videos: true}, nil
+}
+
+// Path is where file name of the folder is, for another reader.
+func (f *Folder) Path(name string) (string, error) {
+	file, _, err := f.folder.Open(name)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(f.dir, filepath.FromSlash(name)), file.Close()
 }
 
 // Songs are the songs in the folder, by their paths in it.
@@ -65,7 +85,11 @@ func (f *Folder) read(ctx context.Context, name string, from float64, s *Song) e
 			return s.wavRead(ctx, w, from, f.rate)
 		}
 	}
-	return s.ffmpegRead(ctx, filepath.Join(f.dir, filepath.FromSlash(name)), from, f.rate)
+	path := filepath.Join(f.dir, filepath.FromSlash(name))
+	if err := s.ffmpegRead(ctx, path, from, f.rate); !f.videos || errors.Is(err, ErrNoDecoder) || ctx.Err() != nil {
+		return err
+	}
+	return s.quietRest(ctx, filepath.Base(path), f.rate)
 }
 
 // songAhead is how many seconds of a song are read before they are played.
@@ -73,14 +97,15 @@ const songAhead = 1
 
 // Song is a song being read. Its samples are taken with Take.
 type Song struct {
-	stop   context.CancelFunc
-	room   chan struct{} // told that samples were taken
-	mu     sync.Mutex
-	ahead  []float32 // left and right in turn
-	length float64
-	start  float64
-	done   bool
-	err    error
+	stop    context.CancelFunc
+	room    chan struct{} // told that samples were taken
+	mu      sync.Mutex
+	ahead   []float32 // left and right in turn
+	brought int       // samples read
+	length  float64
+	start   float64
+	done    bool
+	err     error
 }
 
 // Take fills l and r with the next samples and answers how many there were: the
@@ -133,6 +158,7 @@ func (s *Song) put(ctx context.Context, p []float32, rate int) error {
 		s.mu.Lock()
 		if len(s.ahead) < 2*songAhead*rate {
 			s.ahead = append(s.ahead, p...)
+			s.brought += len(p) / 2
 			s.mu.Unlock()
 			return nil
 		}
@@ -143,6 +169,24 @@ func (s *Song) put(ctx context.Context, p []float32, rate int) error {
 		case <-s.room:
 		}
 	}
+}
+
+// quietRest goes on in silence to the end of a video, whose sound is shorter than
+// its picture or is not there.
+func (s *Song) quietRest(ctx context.Context, name string, rate int) error {
+	length, start := s.Length()
+	if length == 0 {
+		return fmt.Errorf("%s is not a video ffmpeg reads", name)
+	}
+	s.mu.Lock()
+	rest := int((length-start)*float64(rate)) - s.brought
+	s.mu.Unlock()
+	for quiet := make([]float32, 2*4096); rest > 0; rest -= 4096 {
+		if err := s.put(ctx, quiet[:2*min(rest, 4096)], rate); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // wavRead reads w to its end.
