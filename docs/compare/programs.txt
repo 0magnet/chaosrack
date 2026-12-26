@@ -19,7 +19,7 @@ ios p: Runs in an iPad's browser, with no app. The touch controls of 25 December
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
-skin y: The SKIN control puts the camera, or a picture or video played in its place, on the globe, the nested cube and the torus. The spectrogram, a shader or a terminal can go there too, and the manual lists the polyhedron and the chestahedron as taking a skin as well.
+skin y: The SKIN control puts the camera, a video or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
 clip p: The Video bay plays your own videos, public TV stations, a shared tab and the camera, one after another. It is not a clip player with decks and layers.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
@@ -42,7 +42,7 @@ e takens | docs/models/embeddings.md | "Takens Embedding"
 e chaosm recur equation | docs/features.md | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in
 e octave xfer lufs thd decay | docs/measurements.md | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay
 e stl | docs/dimensions.md | "chaosrack stlgen" writes the solid models
-e skin | docs/camera.md | "wraps the camera round a solid model: the globe by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles"
+e skin | docs/camera.md | "wraps the camera round a model that has a surface"
 e synth | manual/synth.md | "Four layers make a note: String, Wave, FM and Noise"
 e modelsound | docs/features.md | "Model Out runs the model's equations at audio rate"
 e keyb | manual/keys.md | "The bed is the whole piano, A0 to C8"
@@ -215,7 +215,7 @@ presets y: Public patches that others can open and copy.
 link y: A public patch has its own address, and its site keeps it.
 attract b: Made with its math blocks. None ships by name.
 equation p: It has blocks for a typed formula. The flow has to be built round them.
-skin y: Camera and video pictures go on its models.
+
 stl p: Saves OBJ, not STL.
 synth p: It has filters, a delay and a sound effect maker. Its oscillator blocks are marked deprecated.
 keyb y: Played from the computer's keyboard.

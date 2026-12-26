@@ -16,7 +16,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Chaos measures (Lyapunov…) ✓<br>Recurrence plot ✓<br>Your own equation typed in ✓ | [docs/features.md](../features.md) | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in |
 | Octave bands (RTA) ✓<br>Transfer function ✓<br>Loudness (LUFS) ✓<br>Distortion (THD) ✓<br>Spectral decay waterfall ✓ | [docs/measurements.md](../measurements.md) | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay |
 | 3D export (STL) ✓ | [docs/dimensions.md](../dimensions.md) | "chaosrack stlgen" writes the solid models |
-| Picture or live video as a model's skin ✓ | [docs/camera.md](../camera.md) | "wraps the camera round a solid model: the globe by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles" |
+| Picture or live video as a model's skin ✓ | [docs/camera.md](../camera.md) | "wraps the camera round a model that has a surface" |
 | Sound synthesis ✓ | [manual/synth.md](../../manual/synth.md) | "Four layers make a note: String, Wave, FM and Noise" |
 | A model or figure played as sound ✓ | [docs/features.md](../features.md) | "Model Out runs the model's equations at audio rate" |
 | Playable keyboard on screen ✓ | [manual/keys.md](../../manual/keys.md) | "The bed is the whole piano, A0 to C8" |
@@ -166,7 +166,7 @@ Nothing found (–): native desktop; runs in a terminal; runs as an audio plugin
 | Whole setup saved in a link ✓ | https://github.com/cables-gl/cables_docs userlicence.md | "you have the choice of making patches public or not" |
 | 3D geometry models ✓ | https://cables.gl/op/Ops.Gl.GLTF.GltfScene_v5 | "Load GLTF/GLB 3d files" |
 | GPU shader engine ✓ | https://cables.gl/op/Ops.Gl.Shader.CustomShader_v2 | "Write your own custom shader" |
-| Camera input ✓<br>Video clip playback ✓<br>MIDI ✓<br>Picture or live video as a model's skin ✓ | https://cables.gl/ops | WebcamTexture, VideoTexture and MidiNote are in the list of operators; materials take a texture |
+| Camera input ✓<br>Video clip playback ✓<br>MIDI ✓<br>Picture or live video as a model's skin – | https://cables.gl/ops | WebcamTexture, VideoTexture and MidiNote are in the list of operators; materials take a texture |
 | Recording (video/GIF) ✓ | https://cables.gl/op/Ops.Gl.MediaRecorder_v2 | "Record the renderer-output to video" |
 | Strange attractors ⚒<br>Your own equation typed in ◐ | https://cables.gl/op/Ops.Array.Math.ArrayMathExpression | "Calculate a user-defined mathematical expression" |
 | Drum machine ⚒ | https://cables.gl/op/Ops.WebAudio.ClockSequencerPattern | "sequence triggers by defining a pattern (like a drum machine)" |
@@ -180,7 +180,7 @@ Nothing found (–): native desktop; runs in a terminal; runs as an audio plugin
 | Timeline / keyframes ✓ | https://github.com/cables-gl/cables_docs animation.md | "true keyframing" |
 | OSC ✓ | https://cables.gl/ops | Ops.Extension.Standalone.Net.Osc |
 
-Nothing found (–): runs as an audio plugin (VST/AU); aI agent control (MCP); takens embedding of live sound; chaos measures (Lyapunov…); recurrence plot; a model or figure played as sound; looper; internet radio; octave bands (RTA); transfer function; loudness (LUFS); distortion (THD); spectral decay waterfall; pitch or note tracking; reads ISF / Shadertoy; many models side by side; projection mapping; video to a pipe / virtual camera; nDI / Spout / Syphon; dMX / lighting; a language for sound; sound engine controlled over a network; hosts VST/AU plugins; ableton Link; notes and marks on a recording; vamp analysis plugins; lines up several recordings; fractal flames; very large offline renders; random settings / mutation; basins of attraction.
+Nothing found (–): runs as an audio plugin (VST/AU); aI agent control (MCP); takens embedding of live sound; chaos measures (Lyapunov…); recurrence plot; picture or live video as a model's skin; a model or figure played as sound; looper; internet radio; octave bands (RTA); transfer function; loudness (LUFS); distortion (THD); spectral decay waterfall; pitch or note tracking; reads ISF / Shadertoy; many models side by side; projection mapping; video to a pipe / virtual camera; nDI / Spout / Syphon; dMX / lighting; a language for sound; sound engine controlled over a network; hosts VST/AU plugins; ableton Link; notes and marks on a recording; vamp analysis plugins; lines up several recordings; fractal flames; very large offline renders; random settings / mutation; basins of attraction.
 
 ## modV
 
