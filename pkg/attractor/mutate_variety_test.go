@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"runtime"
 	"strconv"
 	"testing"
 	"time"
@@ -156,6 +157,9 @@ func varietyNumber(s string) float64 {
 // told from the rest, these sheets had 34 loops and 86 twins of their 176 cells at
 // AMOUNT 10, and 49 and 81 at 30.
 func TestMutateSheetHasFiguresToChooseFrom(t *testing.T) {
+	if runtime.GOOS == "js" {
+		t.Skip("the same code as on the host, and slow here")
+	}
 	for _, c := range []struct {
 		amount               float64
 		plainMost, twinsMost int

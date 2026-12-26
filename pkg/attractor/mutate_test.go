@@ -4,6 +4,7 @@ import (
 	"maps"
 	"math"
 	"math/rand/v2"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -118,6 +119,9 @@ func mutateModels(t *testing.T) (out []string) {
 // Whatever is picked is on the knob's own steps and within its range, and of a
 // flow or a map it is a figure.
 func TestMutatePicksWithinTheKnobs(t *testing.T) {
+	if runtime.GOOS == "js" {
+		t.Skip("the same code as on the host, and slow here")
+	}
 	for _, model := range mutateModels(t) {
 		b := newMutateBench(model, 3)
 		knobs := MutateKnobs(model)
