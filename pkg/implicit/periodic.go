@@ -14,9 +14,15 @@ import (
 // (arXiv:2604.07160), which agree with Wikipedia's articles Gyroid, Schwarz
 // minimal surface and Lidinoid. The one difference is Schwarz D, which is
 // Wikipedia's cos x cos y cos z − sin x sin y sin z.
+//
+// For Schwarz's H and CLP we found none published. Theirs are the shortest sums
+// that have the surface's symmetry (R. Nesper and H. G. von Schnering, "Nodal
+// surfaces of Fourier series", Z. Phys. B 83, 1991, is the method), with the
+// weights that make the mean curvature least. They come nearer to a minimal
+// surface than the others here do (TestThePeriodicSurfacesAreNearlyMinimal).
 
 // PeriodicForms are the surfaces in FORM's order. MORPH blends each into the
-// next, and the last into the first.
+// next (periodicNext).
 const (
 	Gyroid = iota
 	SchwarzP
@@ -25,11 +31,22 @@ const (
 	SchoenIWP
 	FischerKochS
 	Lidinoid
+	SchwarzH
+	SchwarzCLP
 	NumPeriodic
 )
 
 // PeriodicNames are the knob's names for them.
-var PeriodicNames = []string{"gyroid", "schwarz-p", "schwarz-d", "neovius", "i-wp", "fischer-koch-s", "lidinoid"}
+var PeriodicNames = []string{"gyroid", "schwarz-p", "schwarz-d", "neovius", "i-wp", "fischer-koch-s", "lidinoid", "schwarz-h", "schwarz-clp"}
+
+// periodicNext is the form that MORPH blends form i into. The lidinoid's stays
+// the gyroid, as it was in links from before there were forms after it.
+func periodicNext(i int) int {
+	if i == Lidinoid {
+		return Gyroid
+	}
+	return (i + 1) % NumPeriodic
+}
 
 // periodicForm is one surface: its function, and the least and greatest value
 // that takes, which are where its level runs out.
@@ -38,6 +55,7 @@ type periodicForm struct {
 	lo, hi   float64
 	title    string
 	equation string // as the Custom model's editor takes it
+	repeats  string // its period, where that is not 2π along x, y and z
 }
 
 var periodicForms = [NumPeriodic]periodicForm{
@@ -91,6 +109,27 @@ var periodicForms = [NumPeriodic]periodicForm{
 		title:    "the lidinoid (Sven Lidin)",
 		equation: "0.5*(sin(2*x)*cos(y)*sin(z) + sin(2*y)*cos(z)*sin(x) + sin(2*z)*cos(x)*sin(y)) - 0.5*(cos(2*x)*cos(2*y) + cos(2*y)*cos(2*z) + cos(2*z)*cos(2*x)) + 0.15",
 	},
+	// Levels of cos 2z = 0 hold a net of straight lines, equal triangles, and a
+	// neck joins each triangle to the one above it, by turns up and down.
+	SchwarzH: {
+		at: func(x, y, z *coord) float64 {
+			triangles := 2 * x.sin * (x.cos - y.cosRoot3)
+			corners := cos2(x) + 2*x.cos*y.cosRoot3
+			return cos2(z)*(1+0.25*corners) + 0.75*triangles
+		},
+		lo: -2.5725, hi: 2.5725,
+		title:    "Schwarz H, hexagonal (H. A. Schwarz)",
+		equation: "cos(2*z)*(1 + 0.25*(cos(2*x) + 2*cos(x)*cos(1.7320508*y))) + 1.5*sin(x)*(cos(x) - cos(1.7320508*y))",
+		repeats:  "every 2π along x, 2π/√3 along y and π along z",
+	},
+	// Two sets of parallel planes that cross, y = nπ and z = nπ, with tunnels
+	// where they would meet, on one side and the other by turns along x.
+	SchwarzCLP: {
+		at: func(x, y, z *coord) float64 { return y.sin*z.sin + 2./3*x.sin*y.cos*z.cos },
+		lo: -1, hi: 1,
+		title:    "Schwarz CLP, crossed layers of parallels (H. A. Schwarz)",
+		equation: "sin(y)*sin(z) + 0.6666667*sin(x)*cos(y)*cos(z)",
+	},
 }
 
 // cos2 is the cosine of twice the phase.
@@ -104,7 +143,7 @@ const periodicRes = 28
 func Periodic(s PeriodicShape) geom.Lines {
 	s = s.settled()
 	a := &periodicForms[formIndex(s.Form, NumPeriodic)]
-	b := &periodicForms[(formIndex(s.Form, NumPeriodic)+1)%NumPeriodic]
+	b := &periodicForms[periodicNext(formIndex(s.Form, NumPeriodic))]
 	m := s.Morph
 	// Both functions on one scale, so that a blend is halfway between the
 	// shapes at one half.

@@ -9,7 +9,7 @@ import (
 
 // The descriptors (Model) of what is built rather than integrated: the solids
 // and terminals of the Solids group, and the shapes of the Geometry group.
-// The Gyroid's and the Algebraic Surface's are in implicitsurface.go.
+// The Minimal Surfaces' and the Algebraic Surface's are in implicitsurface.go.
 
 var modelSTLFile = Model{Key: "stlfile", Label: "STL File", Class: ClassGeometry, Opens: opens(-20, 30, 0, 1, 3), Solid: true}
 

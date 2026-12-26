@@ -160,7 +160,7 @@ func formAngle(key string, f formPreset) string {
 // gyroidForms is every periodic surface at the number of periods it reads
 // best at, then what the other knobs make of the gyroid.
 func gyroidForms() []formPreset {
-	cells := map[string]string{"schwarz-p": "2", "neovius": "1.5", "fischer-koch-s": "1", "lidinoid": "1", "schwarz-d": "1"}
+	cells := map[string]string{"schwarz-p": "2", "neovius": "1.5", "fischer-koch-s": "1", "lidinoid": "1", "schwarz-d": "1", "schwarz-h": "1", "schwarz-clp": "1"}
 	var out []formPreset
 	for i, n := range implicit.PeriodicNames {
 		c, ok := cells[n]

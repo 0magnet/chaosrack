@@ -394,7 +394,8 @@ The golden rectangles become three at right angles, whose corners are the icosah
 form — which of the endless curved surfaces is drawn.
 gyroid: Schoen's, with no straight line in it. schwarz-p: a room with a round door in each of its six walls. schwarz-d: tunnels along the diamond's bonds, four meeting at each joint.
 neovius: Schwarz P's doors with twelve more tunnels between them, out along the edges. i-wp: Schoen's, tunnels from each center to the eight corners round it. fischer-koch-s: a tighter weave, its tunnels meeting in threes. lidinoid: the gyroid's cousin, with finer necks.
-morph blends it into the next one, and the last into the gyroid.
+schwarz-h: floors of triangles, each joined by a neck to the floor above or below it. schwarz-clp: walls that cross walls, with tunnels where they would meet, first on one side and then on the other.
+morph blends it into the next one. The lidinoid and the last go to the gyroid.
 
 ### morph
 

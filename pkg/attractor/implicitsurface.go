@@ -5,12 +5,12 @@ import (
 	"github.com/0magnet/chaosrack/pkg/implicit"
 )
 
-// The Gyroid and the Algebraic Surface (pkg/implicit). These descriptors are
+// The Minimal Surfaces and the Algebraic Surface (pkg/implicit). These descriptors are
 // all there is to them here: the page, the native rack and `chaosrack render`
 // draw their Lines.
 
 var modelGyroid = Model{
-	Key: "gyroid", Label: "Gyroid", Class: ClassGeometry, Opens: opens(10, 300, 0, 2, 8), Solid: true,
+	Key: "gyroid", Label: "Minimal Surfaces", Class: ClassGeometry, Opens: opens(10, 300, 0, 2, 8), Solid: true,
 	// Its sheets stand one behind another seen along an axis.
 	Picture:  ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "gyroid-morph", From: 0, To: 1},
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Periodic(periodicShape(k, draft)) },
@@ -18,7 +18,7 @@ var modelGyroid = Model{
 	Extent:   func(k []float64) float64 { return implicit.PeriodicExtent(periodicShape(k, false)) },
 	// The gyroid alone, a period and a half across the cube.
 	Knobs: []ModelKnob{
-		modelDial("gyroid-form", "form", implicit.Gyroid, implicit.PeriodicNames, []string{"gyr", "P", "D", "neo", "iwp", "S", "lid"}),
+		modelDial("gyroid-form", "form", implicit.Gyroid, implicit.PeriodicNames, nil), // more names than a ring holds
 		modelKnob("gyroid-morph", "morph", 0, 0, 1, 0.01),
 		modelKnob("gyroid-level", "level", 0, -1, 1, 0.01),
 		modelKnob("gyroid-wall", "wall", 0, 0, 1, 0.01),

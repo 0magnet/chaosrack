@@ -9,7 +9,7 @@ import (
 )
 
 func atPoint(f func(x, y, z *coord) float64) Field {
-	c := func(v float64) *coord { s, c := math.Sincos(v); return &coord{v, s, c} }
+	c := func(v float64) *coord { c := coordOf(v, 1); return &c }
 	return func(x, y, z float64) float64 { return f(c(x), c(y), c(z)) }
 }
 
@@ -242,5 +242,78 @@ func BenchmarkPeriodic(b *testing.B) {
 func BenchmarkAlgebraic(b *testing.B) {
 	for b.Loop() {
 		Algebraic(AlgebraicShape{Shape: Shape{Form: BarthSextic, Cut: CutBall, Lines: 18}, Size: 1})
+	}
+}
+
+// eulerOf is the Euler characteristic of the surface f = 0 in a box that it
+// repeats in. It is twice that of the space on one side of it, which is counted
+// over a grid whose cubes are cut into tetrahedra.
+func eulerOf(f Field, box [3]float64) int {
+	const n = 36
+	inside := make([]bool, n*n*n)
+	index := func(i, j, k int) int { return ((i%n)*n+j%n)*n + k%n }
+	for i := range n {
+		for j := range n {
+			for k := range n {
+				const off = 0.37 // clear of the planes that the surface holds
+				inside[index(i, j, k)] = f(box[0]*(float64(i)+off)/n, box[1]*(float64(j)+off)/n, box[2]*(float64(k)+off)/n) < 0
+			}
+		}
+	}
+	// Each simplex of the cutting has one least corner, and goes from there by
+	// steps along the axes in some order, one or more at a time.
+	steps := [][3]int{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 0}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}}
+	above := func(a, b [3]int) bool {
+		return a != b && a[0] <= b[0] && a[1] <= b[1] && a[2] <= b[2]
+	}
+	euler := 0
+	for i := range n {
+		for j := range n {
+			for k := range n {
+				in := func(s [3]int) bool { return inside[index(i+s[0], j+s[1], k+s[2])] }
+				if !in([3]int{}) {
+					continue
+				}
+				euler++
+				for _, a := range steps {
+					if !in(a) {
+						continue
+					}
+					euler--
+					for _, b := range steps {
+						if !above(a, b) || !in(b) {
+							continue
+						}
+						euler++
+						for _, c := range steps {
+							if above(b, c) && in(c) {
+								euler--
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return 2 * euler
+}
+
+// Schwarz's four surfaces and the gyroid have three handles for each repeat of
+// the pattern, which is an Euler characteristic of -4.
+func TestTheSurfacesHaveThreeHandles(t *testing.T) {
+	const cube = 2 * math.Pi
+	for _, s := range []struct {
+		form, repeats int
+		box           [3]float64
+	}{
+		{SchwarzP, 1, [3]float64{cube, cube, cube}},
+		{SchwarzD, 4, [3]float64{cube, cube, cube}},
+		{Gyroid, 2, [3]float64{cube, cube, cube}},
+		{SchwarzCLP, 2, [3]float64{cube, cube, cube}},
+		{SchwarzH, 2, [3]float64{cube, cube / math.Sqrt(3), math.Pi}},
+	} {
+		if got := eulerOf(atPoint(periodicForms[s.form].at), s.box); got != -4*s.repeats {
+			t.Errorf("%s has Euler characteristic %d in %d repeats, want %d", PeriodicNames[s.form], got, s.repeats, -4*s.repeats)
+		}
 	}
 }

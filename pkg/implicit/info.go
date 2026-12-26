@@ -27,7 +27,7 @@ func offset(f string, v float64) string {
 func PeriodicEquation(s PeriodicShape) string {
 	s = s.settled()
 	i := formIndex(s.Form, NumPeriodic)
-	a, b := &periodicForms[i], &periodicForms[(i+1)%NumPeriodic]
+	a, b := &periodicForms[i], &periodicForms[periodicNext(i)]
 	m := s.Morph
 	f, scale, lo, hi := a.equation, (a.hi-a.lo)/2, a.lo, a.hi
 	if m > 0 {
@@ -53,7 +53,11 @@ func PeriodicEquationLines(s PeriodicShape) [4][2]string {
 	what := periodicForms[i].title
 	if s.Morph > 0 {
 		what = strconv.Itoa(int(math.Round(100*min(1, s.Morph)))) + "% of the way from " + PeriodicNames[i] +
-			" to " + PeriodicNames[(i+1)%NumPeriodic]
+			" to " + PeriodicNames[periodicNext(i)]
+	}
+	repeats := periodicForms[i].repeats
+	if repeats == "" {
+		repeats = "every 2π along x, y and z"
 	}
 	sides := "one surface, two labyrinths: its two sides never meet"
 	if s.Wall > 0 {
@@ -63,7 +67,7 @@ func PeriodicEquationLines(s PeriodicShape) [4][2]string {
 		{"form", what},
 		{"F(x,y,z)", PeriodicEquation(s)},
 		{"holds", sides},
-		{"repeats", "every 2π along x, y and z, " + number(s.Cells) + " times across"},
+		{"repeats", repeats + "; " + number(s.Cells) + " times 2π across"},
 	}
 }
 

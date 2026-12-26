@@ -8,8 +8,8 @@
 // traced (marching squares). A sphere is rings of circles, a cube squares,
 // a gyroid woven curves; the lines are the shape without a mesh in between.
 //
-// Contours traces any function. Periodic and Algebraic are the rack's Gyroid
-// and Algebraic Surface models, catalogs of known surfaces drawn that way.
+// Contours traces any function. Periodic and Algebraic are the rack's Minimal
+// Surfaces and Algebraic Surface models, catalogs of known surfaces drawn that way.
 package implicit
 
 import (
@@ -42,8 +42,14 @@ func Contours(f Field, r float64, slices, res int) []float32 {
 
 // coord is one coordinate of a point with the sine and cosine of its phase,
 // worked out once for each grid line rather than at every point: a periodic
-// surface is nothing but these.
-type coord struct{ at, sin, cos float64 }
+// surface is nothing but these. cosRoot3 is the cosine of √3 times the phase,
+// for a surface on a lattice of triangles.
+type coord struct{ at, sin, cos, cosRoot3 float64 }
+
+func coordOf(at, phase float64) coord {
+	s, c := math.Sincos(at * phase)
+	return coord{at, s, c, math.Cos(math.Sqrt(3) * at * phase)}
+}
 
 // tracer is one drawing of a surface by its contours.
 type tracer struct {
@@ -70,8 +76,7 @@ func (t *tracer) coord(v float64) coord {
 	if t.phase == 0 {
 		return coord{at: v}
 	}
-	s, c := math.Sincos(v * t.phase)
-	return coord{v, s, c}
+	return coordOf(v, t.phase)
 }
 
 // trace draws the surface into t.lines.

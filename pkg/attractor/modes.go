@@ -42,7 +42,7 @@ var modelGroups = []modelGroup{
 	// with knobs between them now (conway_js.go), and the Sphere was the
 	// Globe without its parallels. The Chestahedron sits beside it: Frank
 	// Chester's seven-faced solid and its forms (chester_js.go).
-	// The Gyroid and the Algebraic Surface are the surfaces given by an
+	// The Minimal Surfaces and the Algebraic Surface are those given by an
 	// equation (implicitsurface.go), several to a model on its FORM knob.
 	{"Geometry", []Model{
 		modelPolyhedron, modelChestahedron, modelSacred, modelGyroid, modelAlgebraic,

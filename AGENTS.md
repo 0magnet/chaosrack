@@ -110,7 +110,7 @@ what each field means). The selector, the panel, the Mod matrix, the Grid's
 sweeps, the native rack, `chaosrack render` and the pages of `docs/models` read
 it from there.
 
-For a model drawn as lines, such as the Gyroid (implicitsurface.go):
+For a model drawn as lines, such as the Minimal Surfaces (implicitsurface.go):
 
 1. Write one new file in pkg/attractor with a `Model`: its key, label, class
    and flags, its `Knobs`, and `Lines`, a function from the knobs' values to a

@@ -242,15 +242,17 @@ penrose is Penrose's tiling of thick and thin rhombs, grown by cutting triangles
 sriyantra is the Sri Yantra, whose nine triangles must meet three at a time, an over-determined construction drawn here from solved coordinates (after Kulaichev); in dim 3 it is the Meru, the yantra raised as a mountain.
 The Equation module gives each figure's numbers, Kepler's spheres against the planets' real orbits among them.
 
-### Gyroid
+### Minimal Surfaces
 
 <!-- key: model.gyroid -->
-Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S, the lidinoid,
+Schwarz's H (floors of triangles joined by necks) and Schwarz's CLP (two sets of walls that cross, with doors where they would meet). morph blends each into the next.
 Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
-form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S and the lidinoid. morph blends each into the next.
 level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
 cells is how many periods there are across, and lines how closely it is drawn.
-Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid). Drag through it, or modulate level or morph from the sound.
+Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid).
+The sums for H and CLP are our own: we chose the terms by the symmetry Schwarz's surfaces have, and the weights so that the surface bends the least from a true one. Drag through it, or modulate level or morph from the sound.
 
 ### Algebraic Surface
 
