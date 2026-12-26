@@ -11,7 +11,7 @@ func TestTheCatalogIsAWholeRack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const modules, bays = 43, 13
+	const modules, bays = 47, 15
 	if len(c.Modules) != modules {
 		t.Errorf("%d modules, want %d", len(c.Modules), modules)
 	}

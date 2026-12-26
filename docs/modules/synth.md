@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-synth.jpg" alt="The Synth module" width="147" height="498" align="left">
 
-7.1 · Synth — the sound of the Keys, and of the Matrix with its WAVE on syn. PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does. Four layers make a note: String, Wave, FM and Noise, each silent while its level is 0. Filter and Amp shape them together. It is heard on the Mixer's KY column.
+9.1 · Synth — the sound of the Keys, and of the Matrix with its WAVE on syn. PRST sets every knob on the bay to an instrument, as a place to start from; LVL is how loud; RSTK what a key struck again while it sounds does. Four layers make a note: String, Wave, FM and Noise, each silent while its level is 0. Filter and Amp shape them together. It is heard on the Mixer's KY column.
 
 <details><summary>Controls</summary>
 
@@ -35,7 +35,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-string.jpg" alt="The String · Stereo module" width="419" height="498" align="right">
 
-7.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob of the string's is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring. CHOR and PAN are not the string's: they move all of the Keys left and right.
+9.2 · String — the additive voice that is the piano: partials not quite harmonic, each fading at its own rate. Every knob of the string's is silent while STR is 0, where most presets put it. PART, TILT and STRK choose the overtones, INHM and UNI put them out of tune, DAMP darkens them as they ring. CHOR and PAN are not the string's: they move all of the Keys left and right.
 
 <details><summary>Controls</summary>
 
@@ -57,7 +57,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-wave.jpg" alt="The Wave · FM · Fan module" width="419" height="498" align="left">
 
-7.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0. FAN is not theirs: it spreads the notes of a chord from left to right.
+9.5 · Wave · FM — two layers. WAVE is an oscillator of the SHP shape and WAV2 a second one of the same shape, DET2 cents away. FM is a sine modulated by another, the electric piano: RATO is the modulator's pitch, INDX how deep, IDEC how fast that fades. Each is silent while its level is 0. FAN is not theirs: it spreads the notes of a chord from left to right.
 
 <details><summary>Controls</summary>
 
@@ -88,7 +88,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-noise.jpg" alt="The Noise module" width="147" height="498" align="right">
 
-7.8 · Noise — a burst of filtered noise at the start of each note: a hammer, a quill, a tine's click. NSE is its level, TONE its pitch and NDEC its length. All silent while NSE is 0.
+9.8 · Noise — a burst of filtered noise at the start of each note: a hammer, a quill, a tine's click. NSE is its level, TONE its pitch and NDEC its length. All silent while NSE is 0.
 
 <details><summary>Controls</summary>
 
@@ -104,7 +104,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-filter.jpg" alt="The Filter · Tune module" width="282" height="498" align="left">
 
-7.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first. TUNE and the SCAL and ROOT rings are not the filter's: they tune every note to exact ratios, so that a chord's figure stands still.
+9.9 · Filter — a lowpass on each note that opens at BRGT times the note and closes towards DARK times it over FDEC: a plucked string brightest at the pluck. RESO is its resonance. At 48, where the piano has both, it is wide open and hardly heard. Turn DARK down first. TUNE and the SCAL and ROOT rings are not the filter's: they tune every note to exact ratios, so that a chord's figure stands still.
 
 <details><summary>Controls</summary>
 
@@ -127,7 +127,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/synth-amp.jpg" alt="The Amp module" width="282" height="498" align="right">
 
-7.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC, which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass. REL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.
+9.11 · Amp — the envelope every layer follows: ATK up, then towards SUS with time constant DEC, which KTRK shortens up the keyboard and lengthens down it, as a piano's strings ring longer in the bass. REL is how long letting go takes, and PHAS where RSTK stack starts a key struck again.
 
 <details><summary>Controls</summary>
 
