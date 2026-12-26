@@ -192,11 +192,11 @@ type walker struct {
 	dropped     int // iterations still to drop
 }
 
-// Section 2: the first twenty iterations are not drawn. farAway is where a point
-// is taken to have run off, and starts again.
+// Dropped is how many of the first iterations are not drawn (section 2), and farAway where
+// a point has run off and starts again.
 const (
-	walkerDropped = 20
-	farAway       = 1e8
+	Dropped = 20
+	farAway = 1e8
 )
 
 // walkerSeed is where the numbers begin, the same for every flame: the same knobs
@@ -222,7 +222,7 @@ func (w *walker) random() uint64 {
 func (w *walker) begin() {
 	r := w.random()
 	w.x, w.y = float64(r&0xffff)/0x8000-1, float64(r>>16&0xffff)/0x8000-1
-	w.color, w.dropped = float64(r>>32&0xffff)/0x10000, walkerDropped
+	w.color, w.dropped = float64(r>>32&0xffff)/0x10000, Dropped
 }
 
 // next takes the point through one map picked at random.

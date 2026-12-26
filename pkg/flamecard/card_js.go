@@ -1,6 +1,6 @@
 //go:build js && wasm
 
-package flame
+package flamecard
 
 import (
 	"fmt"
@@ -8,6 +8,7 @@ import (
 	"strings"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/flame"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/shaderdraw"
 )
@@ -22,7 +23,7 @@ type Card struct {
 
 	step, plot, widen, tone cardProgram
 
-	places [LivePlaces]*cardPicture
+	places [flame.LivePlaces]*cardPicture
 	pace   pace
 }
 
@@ -34,8 +35,6 @@ const (
 	cardPointsCell     = 256
 	// cardEnough is how many steps a cell a picture is done after.
 	cardEnough = 100
-	// cardMapsMost is how many maps the shader has room for.
-	cardMapsMost = 8
 	// cardKept is how long a Grid cell's picture is kept with nobody looking, in
 	// milliseconds.
 	cardKept = 3000
@@ -56,6 +55,12 @@ type cardProgram struct {
 type cardTarget struct {
 	texture, buffer js.Value
 	w, h            int
+}
+
+// asked is what a picture is of.
+type asked struct {
+	shape flame.Shape
+	light flame.Light
 }
 
 // cardPicture is one flame on the card.
@@ -85,8 +90,8 @@ const (
 	cardColorBuffer = 0x1800
 )
 
-// NewCard is a Card on gl, or nil if it cannot count in floats.
-func NewCard(gl js.Value) *Card {
+// New is a Card on gl, or nil if it cannot count in floats.
+func New(gl js.Value) *Card {
 	if !gl.Call("getExtension", "EXT_color_buffer_float").Truthy() || !gl.Call("getExtension", "EXT_float_blend").Truthy() {
 		return nil
 	}
@@ -160,7 +165,7 @@ func (c *Card) target(w, h int, format int) cardTarget {
 func (c *Card) picture(place int) *cardPicture {
 	w, h, side := cardWide, cardHigh, cardPoints
 	if place > 0 {
-		w, h, side = cellWide, cellHigh, cardPointsCell
+		w, h, side = flame.CellWide, flame.CellHigh, cardPointsCell
 	}
 	p := &cardPicture{side: side}
 	for i := range p.points {
@@ -168,7 +173,7 @@ func (c *Card) picture(place int) *cardPicture {
 	}
 	p.counts = [3]cardTarget{c.target(w, h, cardRGBA32F), c.target(w/2, h/2, cardRGBA16F), c.target(w/4, h/4, cardRGBA16F)}
 	p.toned = c.target(w, h, cardRGBA8)
-	p.palette = c.target(paletteSteps, 1, cardRGBA8).texture
+	p.palette = c.target(flame.PaletteSteps, 1, cardRGBA8).texture
 	return p
 }
 
@@ -186,7 +191,7 @@ func (c *Card) drop(place int) {
 // Show is the texture of the picture at a place, of shape in light, a frame further
 // on: now is the frame's time in milliseconds, and asked again in one frame it stands.
 // Its first row is the bottom one.
-func (c *Card) Show(place int, shape Shape, light *Light, now float64) js.Value {
+func (c *Card) Show(place int, shape flame.Shape, light *flame.Light, now float64) js.Value {
 	if c.pace.frame(now) {
 		for i, p := range c.places[1:] {
 			if p != nil && now-p.seen > cardKept {
@@ -194,7 +199,7 @@ func (c *Card) Show(place int, shape Shape, light *Light, now float64) js.Value 
 			}
 		}
 	}
-	place = min(max(place, 0), LivePlaces-1)
+	place = min(max(place, 0), flame.LivePlaces-1)
 	p := c.places[place]
 	want := asked{shape, *light}
 	fresh := p == nil || p.made != want
@@ -210,7 +215,7 @@ func (c *Card) Show(place int, shape Shape, light *Light, now float64) js.Value 
 	}
 	p.seen = now
 	c.gl.Call("bindVertexArray", c.bare)
-	g := gameOf(shape)
+	g := flame.NumbersOf(shape)
 	if fresh {
 		c.anew(p, want)
 	}
@@ -235,7 +240,7 @@ func (c *Card) Done(place int) bool {
 func (c *Card) anew(p *cardPicture, want asked) {
 	gl, t := c.gl, &glctx.Types
 	if p.hits == 0 || p.made.light.Palette != want.light.Palette {
-		colors := make([]byte, 0, paletteSteps*4)
+		colors := make([]byte, 0, flame.PaletteSteps*4)
 		for _, rgb := range want.light.Palette {
 			for _, v := range rgb {
 				colors = append(colors, uint8(min(max(v, 0), 1)*255+0.5))
@@ -244,7 +249,7 @@ func (c *Card) anew(p *cardPicture, want asked) {
 		}
 		gl.Call("activeTexture", t.Texture0)
 		gl.Call("bindTexture", t.Texture2D, p.palette)
-		gl.Call("texSubImage2D", t.Texture2D, 0, 0, 0, paletteSteps, 1, t.RGBA, t.UnsignedByte, glctx.SliceToTypedArray(colors))
+		gl.Call("texSubImage2D", t.Texture2D, 0, 0, 0, flame.PaletteSteps, 1, t.RGBA, t.UnsignedByte, glctx.SliceToTypedArray(colors))
 	}
 	// The points go on from where they are, near where the new flame has them, and to
 	// the same throws as before.
@@ -267,20 +272,20 @@ func (c *Card) from(p *cardProgram, uniform string, unit int, texture js.Value) 
 }
 
 // play takes every point of p rounds steps on, and counts where each comes to.
-func (c *Card) play(p *cardPicture, g *game, rounds int) {
+func (c *Card) play(p *cardPicture, g *flame.Numbers, rounds int) {
 	gl, t := c.gl, &glctx.Types
 	gl.Call("useProgram", c.step.program)
 	c.game(g)
 	gl.Call("useProgram", c.plot.program)
 	gl.Call("uniform1i", c.plot.at["uSide"], p.side)
-	gl.Call("uniform2f", c.plot.at["uMid"], g.x, g.y)
-	gl.Call("uniform2f", c.plot.at["uScale"], g.scale/HalfWide, g.scale/HalfHigh)
+	gl.Call("uniform2f", c.plot.at["uMid"], g.X, g.Y)
+	gl.Call("uniform2f", c.plot.at["uScale"], g.Scale/flame.HalfWide, g.Scale/flame.HalfHigh)
 	c.from(&c.plot, "uPalette", 1, p.palette)
 	for range rounds {
 		steps, anew := 1, 0
 		switch {
 		case p.fresh:
-			steps, anew = walkerDropped+1, 1
+			steps, anew = flame.Dropped+1, 1
 			p.fresh, p.begun = false, true
 		case p.round == 0:
 			steps = cardSettle
@@ -308,22 +313,12 @@ func (c *Card) play(p *cardPicture, g *game, rounds int) {
 }
 
 // game gives the step's program g.
-func (c *Card) game(g *game) {
-	var affine, shift [cardMapsMost * 4]float32
-	var blend [cardMapsMost * variationCount]float32
-	for i := range cardMapsMost {
-		s := &g.steps[min(i, len(g.steps)-1)]
-		copy(affine[4*i:], []float32{float32(s.a), float32(s.b), float32(s.d), float32(s.e)})
-		copy(shift[4*i:], []float32{float32(s.c), float32(s.f), float32(s.color), float32(s.below)})
-		for _, t := range s.terms {
-			blend[i*int(variationCount)+int(t.v)] = float32(t.much)
-		}
-	}
+func (c *Card) game(g *flame.Numbers) {
 	gl := c.gl
-	gl.Call("uniform4fv", c.step.at["uAffine"], glctx.SliceToTypedArray(affine[:]))
-	gl.Call("uniform4fv", c.step.at["uShift"], glctx.SliceToTypedArray(shift[:]))
-	gl.Call("uniform4fv", c.step.at["uBlend"], glctx.SliceToTypedArray(blend[:]))
-	gl.Call("uniform4f", c.step.at["uTurns"], g.rounds[0], g.rounds[1], g.times, g.part)
+	gl.Call("uniform4fv", c.step.at["uAffine"], glctx.SliceToTypedArray(g.Affine[:]))
+	gl.Call("uniform4fv", c.step.at["uShift"], glctx.SliceToTypedArray(g.Shift[:]))
+	gl.Call("uniform4fv", c.step.at["uBlend"], glctx.SliceToTypedArray(g.Blend[:]))
+	gl.Call("uniform4f", c.step.at["uTurns"], g.Turns[0], g.Turns[1], g.Turns[2], g.Turns[3])
 }
 
 // light makes the picture of p's counts.
@@ -421,7 +416,7 @@ void main() {
 		if (!(abs(p.x) < 1e8 && abs(p.y) < 1e8)) p = begun(r);
 	}
 	point = p;
-}`, cardMapsMost, walkerDropped)
+}`, flame.NumbersMaps, flame.Dropped)
 
 const cardPlotVertex = cardHead + `
 uniform sampler2D uPoints, uPalette;
@@ -480,4 +475,4 @@ void main() {
 	vec3 own = c.rgb / c.w;
 	vec3 to = min(mix(pow(own * lit, vec3(uGamma)), own * pow(lit, uGamma), uVibrancy), 1.0);
 	light = vec4(to, max(to.r, max(to.g, to.b)));
-}`, float64(fewHits), logFrom, math.Log1p(logFrom*logFull), edgeFrom)
+}`, float64(flame.FewHits), flame.LogFrom, math.Log1p(flame.LogFrom*flame.LogFull), flame.EdgeFrom)

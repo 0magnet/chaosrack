@@ -24,8 +24,10 @@ type Live struct {
 const LivePlaces = 1 + 16
 
 const (
-	// cellWide and cellHigh are a Grid cell's picture.
-	cellWide, cellHigh = 480, 320
+	// CellWide is how many cells across a Grid cell's picture is.
+	CellWide = 480
+	// CellHigh is how many it is high.
+	CellHigh = 320
 	// playedSettled is how many steps a settled picture has.
 	playedSettled = 8_000_000
 	// liveRest is how long a picture goes unasked for before no more is made of it.
@@ -66,7 +68,7 @@ func (l *Live) Show(place int, shape Shape, light *Light) (pic *image.RGBA, chan
 	if p == nil {
 		p = &livePlace{picture: NewPicture(0, 0), made: want}
 		if place > 0 {
-			p.picture = NewPicture(cellWide, cellHigh)
+			p.picture = NewPicture(CellWide, CellHigh)
 		}
 		l.places[place] = p
 		p.picture.Set(shape, light)

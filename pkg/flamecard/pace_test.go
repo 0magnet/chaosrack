@@ -1,4 +1,4 @@
-package flame
+package flamecard
 
 import "testing"
 

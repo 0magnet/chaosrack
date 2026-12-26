@@ -55,9 +55,13 @@ type flamePicture struct {
 	cycle  beampath.Cycle
 }
 
+// flameStands is how large a form is made: a page's camera comes no nearer than three
+// times this (fitDistFor), so a smaller one would leave most of the view empty.
+const flameStands = 5.0 / 3
+
 func newFlamePicture() *flamePicture {
 	f := &flamePicture{shape: flame.ShapeDefault(), gamma: 2.4, vibrancy: 0.8}
-	const w, h = flame.HalfWide, flame.HalfHigh
+	const w, h = flameStands * flame.HalfWide, flameStands * flame.HalfHigh
 	f.surface.Verts = []float32{-w, -h, 0, 0, 0, w, -h, 0, 1, 0, -w, h, 0, 0, 1, w, h, 0, 1, 1}
 	f.surface.Faces = []uint16{0, 1, 2, 1, 3, 2}
 	return f
@@ -93,9 +97,9 @@ func (f *flamePicture) Set(id string, v float32) bool {
 // Hear does nothing: a flame is what its knobs make of it, and they can be routed.
 func (*flamePicture) Hear([4][]float32, int) {}
 
-// Reach has the forms fill the view as far as the thin light about them allows,
-// which runs off the sides of a narrow one.
-func (*flamePicture) Reach() float64 { return 0.8 }
+// Reach is how far a form goes from the middle. The thin light outside it runs off
+// the sides of a narrow view.
+func (*flamePicture) Reach() float64 { return flameStands }
 
 // CellAt is the place its next picture is for (cellular).
 func (f *flamePicture) CellAt(place int) { f.place = place }

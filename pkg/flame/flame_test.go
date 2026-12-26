@@ -117,7 +117,7 @@ func TestRunaway(t *testing.T) {
 	again := 0
 	for range 10_000 {
 		w.next(&g)
-		if w.dropped == walkerDropped {
+		if w.dropped == Dropped {
 			again++
 		} else if w.dropped > 0 {
 			w.dropped--
@@ -133,7 +133,7 @@ func TestRunaway(t *testing.T) {
 	h := &histogram{half: [2]float64{HalfWide, HalfHigh}}
 	h.fine.sized(48, 32)
 	still := gameBetween(triangle, triangle, ShapeDefault())
-	h.play(&w, &still, &white().Palette, walkerDropped)
+	h.play(&w, &still, &white().Palette, Dropped)
 	for _, c := range h.fine.cell {
 		if c[3] != 0 {
 			t.Fatal("one of the first steps was drawn")

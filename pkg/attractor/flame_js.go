@@ -5,7 +5,7 @@ package attractor
 import (
 	"syscall/js"
 
-	"github.com/0magnet/chaosrack/pkg/flame"
+	"github.com/0magnet/chaosrack/pkg/flamecard"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -13,7 +13,7 @@ import (
 // Where the card cannot count in floats, card stays nil and the page makes them
 // itself, as the native rack does (flame.Live).
 var flameCards struct {
-	card  *flame.Card
+	card  *flamecard.Card
 	tried bool
 }
 
@@ -21,7 +21,7 @@ var flameCards struct {
 func flameTexture(f *flamePicture) (texture js.Value, ok bool) {
 	c := &flameCards
 	if !c.tried {
-		c.tried, c.card = true, flame.NewCard(glctx.GL)
+		c.tried, c.card = true, flamecard.New(glctx.GL)
 	}
 	if c.card == nil {
 		f.CellAt(viewPass + 1)

@@ -10,7 +10,7 @@ func benchPlayed(bend float64, v Variation, hits int) *histogram {
 	s.Bend, s.Variation = bend, v
 	g, h, w := gameOf(s), &histogram{half: [2]float64{HalfWide, HalfHigh}}, newWalker()
 	h.fine.sized(960, 640)
-	h.play(&w, &g, &[paletteSteps][3]float32{}, hits)
+	h.play(&w, &g, &[PaletteSteps][3]float32{}, hits)
 	return h
 }
 

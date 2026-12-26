@@ -39,7 +39,7 @@ func TestLive(t *testing.T) {
 	})
 	waits(t, "the picture did not fill in", func() bool {
 		p, _ := l.Show(1, s, light)
-		return p.Rect.Dx() == cellWide
+		return p.Rect.Dx() == CellWide
 	})
 	if !bytes.Equal(pic.Pix, kept) {
 		t.Error("a picture that was handed out was painted on")
@@ -51,7 +51,7 @@ func TestLive(t *testing.T) {
 func TestLiveSettled(t *testing.T) {
 	l := Live{Settled: true}
 	pic, _ := l.Show(1, ShapeDefault(), white())
-	if pic.Rect.Dx() != cellWide || l.atWork() {
+	if pic.Rect.Dx() != CellWide || l.atWork() {
 		t.Errorf("a settled picture is %v wide and at work: %v", pic.Rect.Dx(), l.atWork())
 	}
 }

@@ -1,4 +1,6 @@
-package flame
+// Package flamecard plays the game of package flame on the graphics card of a page,
+// with very many points at once. It is apart from flame because only a page may link it.
+package flamecard
 
 // pace is how many rounds of the game the graphics card is given in a frame: as many
 // as it keeps up with.
