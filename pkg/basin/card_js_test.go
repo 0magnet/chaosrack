@@ -1,4 +1,4 @@
-//go:build js && wasm
+//go:build js && wasm && !canvasonly
 
 package basin
 
@@ -37,6 +37,13 @@ func TestCardMakesTheMap(t *testing.T) {
 		if !there.Finished() {
 			t.Fatalf("%s: the card has not finished in a minute", Systems[i].Name)
 		}
+		began = time.Now()
+		whole := newChart(v, known, CardSide, 16)
+		for time.Since(began) < time.Minute && !whole.Finished() {
+			card.Settle(whole)
+			frameWait()
+		}
+		t.Logf("%s: %d points across in %v, %.0f at a time", Systems[i].Name, CardSide, time.Since(began), card.laws[Systems[i].Name].points)
 		apart, late := 0, 0
 		for k := range here.Ends {
 			switch {

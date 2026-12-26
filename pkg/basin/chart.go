@@ -38,6 +38,7 @@ type Chart struct {
 	done  bool
 	next  int // the next point to run, counted along the rows
 	left  int // how many there are
+	out   int // how many are being run (Next) and not back yet (Put)
 	known int // how many ends were known when this round of them began
 
 	asked   time.Time
@@ -70,7 +71,7 @@ func newChart(v View, known *Ends, most, first int) *Chart {
 // round has every point be run, side across and up. Until they are, each ends
 // as the one of the last round there does.
 func (c *Chart) round(side int) {
-	c.done, c.next, c.left, c.known = false, 0, side*side, len(c.Known.List)
+	c.done, c.next, c.left, c.out, c.known = false, 0, side*side, 0, len(c.Known.List)
 	if side == c.Side {
 		return
 	}
@@ -96,6 +97,7 @@ func (c *Chart) Next(count int) Span {
 	s := Span{c.Side, c.next, min(count, c.left)}
 	c.next += s.Count
 	c.left -= s.Count
+	c.out += s.Count
 	return s
 }
 
@@ -142,7 +144,8 @@ func (c *Chart) Put(s Span, ends []uint8, ticks []float32) {
 		}
 	}
 	c.Change++
-	if c.left > 0 {
+	c.out -= s.Count
+	if c.left > 0 || c.out > 0 {
 		return
 	}
 	if c.Side <= shadeAcross || !c.Begun() {

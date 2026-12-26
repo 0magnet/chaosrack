@@ -1,4 +1,4 @@
-//go:build js && wasm
+//go:build js && wasm && !canvasonly
 
 package basin
 
@@ -18,7 +18,6 @@ type Card struct {
 	under              []*cardRun // what the card is at, the first given first
 	free               []js.Value // buffers for the next
 	bytes              js.Value
-	points             float64 // how many points it is given at a time
 	frame              time.Time
 	given              float64  // how much of this frame's share is given away
 	none               bool     // there is no card, or it cannot do this
@@ -32,6 +31,7 @@ type cardLaw struct {
 	shaders []js.Value
 	where   map[string]js.Value // nil until it is ready
 	broken  bool
+	points  float64 // how many it is given at a time
 }
 
 // cardRun is points a card has been given.
@@ -56,7 +56,9 @@ const (
 	// cardFew is the least it is given at a time, and cardShare how many
 	// milliseconds of a frame it is to take.
 	cardFew   = 1024
-	cardShare = 5.0
+	cardShare = 6.0
+	// cardAhead is how many runs of a map it may be given before the first is back.
+	cardAhead = 2
 	// cardLate is after how long it is given less, where it has no clock.
 	cardLate = 40 * time.Millisecond
 )
@@ -83,7 +85,7 @@ func (d *Card) Ready() bool {
 	d.gl, d.none = gl, false
 	d.aside = gl.Call("getExtension", "KHR_parallel_shader_compile")
 	d.clock = gl.Call("getExtension", "EXT_disjoint_timer_query_webgl2")
-	d.laws, d.points = map[string]*cardLaw{}, cardFirst*cardFirst
+	d.laws = map[string]*cardLaw{}
 	d.texture = gl.Call("createTexture")
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), d.texture)
 	gl.Call("texStorage2D", gl.Get("TEXTURE_2D"), 1, gl.Get("RGBA8"), cardWide, cardHigh)
@@ -112,7 +114,7 @@ func (d *Card) Settle(c *Chart) bool {
 	}
 	d.frameNote()
 	d.take()
-	if c.Finished() || d.at(c) {
+	if c.Finished() || c.left == 0 || d.at(c) >= cardAhead {
 		return true
 	}
 	law := d.law(c)
@@ -124,19 +126,19 @@ func (d *Card) Settle(c *Chart) bool {
 	}
 	if !c.Begun() && c.next == 0 {
 		first := cardFirst
-		for first > c.Side && first*first > 2*int(d.points) {
+		for first > c.Side && first*first > 2*int(law.points) {
 			first /= 2
 		}
 		c.round(first)
 	}
-	want := int(d.points)
+	want := int(law.points)
 	if want < c.left && c.Begun() {
 		want = max(want/c.Side, 1) * c.Side
 	} else if !c.Begun() {
 		want = c.left // a whole map, however coarse, at once
 	}
 	s := c.Next(min(want, cardWide*cardHigh))
-	d.given += float64(s.Count) / d.points
+	d.given += float64(s.Count) / law.points
 	d.give(c, law, s)
 	return true
 }
@@ -159,14 +161,14 @@ func (d *Card) frameNote() {
 	d.frame, d.given = now, 0
 }
 
-// at reports whether the card is at c.
-func (d *Card) at(c *Chart) bool {
+// at is how many runs of c the card is at.
+func (d *Card) at(c *Chart) (n int) {
 	for _, r := range d.under {
 		if r.chart == c {
-			return true
+			n++
 		}
 	}
-	return false
+	return n
 }
 
 // law is the program for c's system, or nil while it is being compiled and
@@ -175,7 +177,7 @@ func (d *Card) law(c *Chart) *cardLaw {
 	name, gl := SystemOf(c.View).Name, d.gl
 	law := d.laws[name]
 	if law == nil {
-		law = &cardLaw{program: gl.Call("createProgram")}
+		law = &cardLaw{program: gl.Call("createProgram"), points: cardFirst * cardFirst}
 		d.laws[name] = law
 		for _, part := range [2][2]string{{"VERTEX_SHADER", cardVertex}, {"FRAGMENT_SHADER", cardHead + cardLaws[name] + cardMain}} {
 			shader := gl.Call("createShader", gl.Get(part[0]))
@@ -309,7 +311,7 @@ func (d *Card) take() {
 			return
 		}
 		d.under = d.under[1:]
-		d.share(r)
+		d.share(r, d.laws[SystemOf(r.chart.View).Name])
 		gl.Call("deleteSync", r.fence)
 		got := make([]byte, 4*r.span.Count)
 		part := d.bytes.Call("subarray", 0, len(got))
@@ -329,7 +331,7 @@ func (d *Card) take() {
 
 // share has the next points be as many as the card runs in cardShare, going by r,
 // or fewer where nothing says how long that took and it was not soon back.
-func (d *Card) share(r *cardRun) {
+func (d *Card) share(r *cardRun, law *cardLaw) {
 	more := 1.25
 	if time.Since(r.given) > cardLate {
 		more = 0.6
@@ -337,11 +339,11 @@ func (d *Card) share(r *cardRun) {
 	if gl := d.gl; r.query.Truthy() {
 		if gl.Call("getQueryParameter", r.query, gl.Get("QUERY_RESULT_AVAILABLE")).Bool() && !gl.Call("getParameter", d.clock.Get("GPU_DISJOINT_EXT")).Bool() {
 			took := gl.Call("getQueryParameter", r.query, gl.Get("QUERY_RESULT")).Float() * 1e-6
-			more = float64(r.span.Count) * cardShare / max(took, 1e-3) / d.points
+			more = float64(r.span.Count) * cardShare / max(took, 1e-3) / law.points
 		}
 		gl.Call("deleteQuery", r.query)
 	}
-	d.points = min(max(d.points*min(max(more, 0.4), 1.6), cardFew), cardWide*cardHigh)
+	law.points = min(max(law.points*min(max(more, 0.4), 1.6), cardFew), cardWide*cardHigh)
 }
 
 // texels are b as a texture has them, a byte a box.
