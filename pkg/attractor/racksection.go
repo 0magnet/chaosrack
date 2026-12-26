@@ -42,7 +42,8 @@ const (
 
 // The rack opens with the instrument: the model rows, with the running
 // model's own panels after them, then the controls for how a model is drawn
-// and the console. Below them is the auditory half, the generators that make
+// and the console, then the pictures played into the rack: the visual half.
+// Below them is the auditory half, the generators that make
 // signals, the sequencers that play them and the meters that measure them,
 // headed by the scope, because it is both: a picture whose axes are two
 // signals. Its tube and knobs come first in the GENERATORS bay, then the
@@ -69,7 +70,7 @@ const (
 //
 // EFFECTS, under the Radio, whose sound it is most often on.
 //
-// VIDEO, a tuner as wide as the Radio, under what its sound goes through too.
+// VIDEO, a tuner as wide as the Radio, at the foot of the visual half.
 var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true, secVideo: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
@@ -78,9 +79,9 @@ var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadi
 //	the model rows, then the running model's own panels: the instrument first
 //	DISPLAY: the capture monitor and what places and colors the picture
 //	the console
-//	RADIO, the tuner: the first source of sound
+//	VIDEO, the tuner whose picture is the camera's, and what is done to it
+//	RADIO, the other tuner: the first source of sound
 //	EFFECTS, what is done to it and to the rest of the rack's sound
-//	VIDEO, the other tuner, whose picture is the camera's
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
 //	UTILITY
 //
@@ -93,7 +94,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secRadio, secEffects, secVideo, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secVideo, secRadio, secEffects, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model

@@ -39,7 +39,7 @@ func arrangeUnits(items []packItem, units [][]int) [][]int {
 		secs[i] = unitSection(items, idx)
 	}
 	keys := bayKeys(secs)
-	order := arrangeBays(keys, savedBayOrder())
+	order := arrangeBays(keys, bayOrderOwn(keys, savedBayOrder()))
 	out := make([][]int, 0, len(units))
 	for _, k := range order {
 		out = append(out, units[slices.Index(keys, k)])
@@ -73,7 +73,7 @@ func wireBayScrews(f js.Value) {
 			return nil
 		}
 		moved := bayOrderNow[i]
-		lsSet(bayOrderKey, strings.Join(moveBay(bayOrderNow, i, dir), ","))
+		lsSet(bayOrderKey, bayOrderMark+","+strings.Join(moveBay(bayOrderNow, i, dir), ","))
 		relayoutUnits()
 		layoutRackHandles()
 		lastRack.sig = fastDOM().Call("rackSig").String()

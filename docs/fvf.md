@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-The **Wobbulator** in the Effects bay (bay 5) is a software analog of the
+The **Wobbulator** in the Effects bay is a software analog of the
 Frequency→Voltage→Frequency converter with balanced modulator designed at
 [bunkerofdoom.com](https://bunkerofdoom.com) (hardware built 1984):
 it tracks the pitch of a sound, scales/offsets it into a new carrier

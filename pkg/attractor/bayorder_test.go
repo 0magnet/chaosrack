@@ -54,3 +54,30 @@ func TestMoveBayStepsAndComesRound(t *testing.T) {
 		t.Errorf("moveBay changed the order it was given: %v", o)
 	}
 }
+
+// Moving the Video's bays up in the factory order leaves an order somebody made
+// as it is, and one that was only the old factory order is the new one.
+func TestASavedBayOrderOutlivesTheVideosMove(t *testing.T) {
+	factory := []string{"display#0", "console#0", "video#0", "video#1", "radio#0", "effects#0", "gen#0", "mod#0"}
+	before := []string{"display#0", "console#0", "radio#0", "effects#0", "video#0", "video#1", "gen#0", "mod#0"}
+	if got := bayOrderVideoLast(factory); !slices.Equal(got, before) {
+		t.Fatalf("the order before is %v, want %v", got, before)
+	}
+	own := []string{"display#0", "console#0", "gen#0", "radio#0", "effects#0", "video#0", "video#1", "mod#0"}
+	marked := func(o []string) []string { return append([]string{bayOrderMark}, o...) }
+	for _, c := range []struct {
+		saved, want []string
+		why         string
+	}{
+		{nil, factory, "nothing saved"},
+		{before, factory, "a bay moved and moved back, before"},
+		{own, own, "an order of one's own, from before"},
+		{marked(own), own, "an order of one's own, since"},
+		{marked(before), before, "the Video's bays moved down again by hand"},
+		{marked(factory), factory, "a bay moved and moved back, since"},
+	} {
+		if got := arrangeBays(factory, bayOrderOwn(factory, c.saved)); !slices.Equal(got, c.want) {
+			t.Errorf("%s: %v, want %v", c.why, got, c.want)
+		}
+	}
+}

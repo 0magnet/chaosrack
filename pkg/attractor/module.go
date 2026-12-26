@@ -165,8 +165,8 @@ var rackModules = []RackModule{
 	{Title: "Mixer", Section: secMod, Page: "mix-and-modulate"},
 	{Title: "Mod", Section: secMod, Page: "mix-and-modulate"},
 
-	// What is done to the sound on its way out, after the bays before so that they
-	// keep their numbers.
+	// What is done to the sound on its way out. Which bay comes where is
+	// sectionOrder's to say, not this list's.
 	moduleEffects,
 	moduleWobbulator,
 	moduleSweep,

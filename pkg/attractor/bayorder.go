@@ -3,6 +3,7 @@ package attractor
 import (
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // The order of the rack's bays, as somebody has rearranged it: the screws on
@@ -41,6 +42,45 @@ func arrangeBays(factory, saved []string) []string {
 		}
 	}
 	return out
+}
+
+// bayOrderMark opens every order saved since the Video's bays went up to follow
+// the Console. It names no bay, so arrangeBays passes over it.
+const bayOrderMark = "order2"
+
+// bayOrderOwn is what a saved order asks for with the bays named factory: itself,
+// or nothing if all it says is the factory order. An order without the mark was
+// saved when the Video's bays stood under the Effects', so that one is meant too.
+func bayOrderOwn(factory, saved []string) []string {
+	if len(saved) == 0 {
+		return nil
+	}
+	was := factory
+	if saved[0] != bayOrderMark {
+		was = bayOrderVideoLast(factory)
+	}
+	if slices.Equal(arrangeBays(was, saved), was) {
+		return nil
+	}
+	return saved
+}
+
+// bayOrderVideoLast is order as the factory's was at first: the Video's bays
+// after the Effects', above the Generators.
+func bayOrderVideoLast(order []string) []string {
+	var video, rest []string
+	for _, k := range order {
+		if strings.HasPrefix(k, secVideo+"#") {
+			video = append(video, k)
+		} else {
+			rest = append(rest, k)
+		}
+	}
+	at := slices.IndexFunc(rest, func(k string) bool { return strings.HasPrefix(k, secGen+"#") })
+	if at < 0 {
+		at = len(rest)
+	}
+	return slices.Insert(rest, at, video...)
 }
 
 // moveBay moves the bay at i one place, up for dir < 0 and down for dir > 0.

@@ -38,7 +38,7 @@ the page, the error line natively.
 
 ## The Video bay
 
-The Video module, a bay of its own under the Effects, has a monitor and a
+The Video module, a bay of its own under the Console, has a monitor and a
 tuner. BAND says where the picture comes from.
 
 - **TV** has public stations from the list of
