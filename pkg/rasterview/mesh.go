@@ -60,7 +60,6 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 				if z <= depth[y*pw+x] {
 					continue
 				}
-				depth[y*pw+x] = z
 				u := wa*float64(verts[5*a+3]) + wc*float64(verts[5*c+3]) + we*float64(verts[5*e+3])
 				vv := wa*float64(verts[5*a+4]) + wc*float64(verts[5*c+4]) + we*float64(verts[5*e+4])
 				if u < 0 || u > 1 {
@@ -68,7 +67,15 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 				}
 				col := min(max(int(u*float64(tw)), 0), tw-1)
 				row := min(max(int((1-vv)*float64(th)), 0), th-1)
-				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, over(pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row), dst.RGBAAt(b.Min.X+x, b.Min.Y+y)))
+				c := pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row)
+				if v.Holes && c.A < HoleAlpha {
+					continue
+				}
+				depth[y*pw+x] = z
+				if c.A < 255 {
+					c = over(c, dst.RGBAAt(b.Min.X+x, b.Min.Y+y))
+				}
+				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, c)
 			}
 		}
 	}
@@ -121,4 +128,15 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 		}
 	}
 	return out
+}
+
+// HoleAlpha is how opaque a picture's pixel is, of 255, at the least to hide what
+// is behind it.
+const HoleAlpha = 13
+
+// over is c, whose colors are premultiplied, over under.
+func over(c, under color.RGBA) color.RGBA {
+	left := 255 - uint32(c.A)
+	mix := func(a, b uint8) uint8 { return uint8(uint32(a) + (uint32(b)*left+127)/255) } //nolint:gosec // no more than 255, as a is no more than c.A
+	return color.RGBA{mix(c.R, under.R), mix(c.G, under.G), mix(c.B, under.B), mix(c.A, under.A)}
 }

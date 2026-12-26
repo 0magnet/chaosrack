@@ -70,6 +70,8 @@ func DefaultGradient() Gradient {
 // View is a pose and projection. Angles compose Rx·Ry·Rz like the WebGL
 // renderer's rebuildModelMatrix; auto-rotate is advancing AngleY.
 type View struct {
+	// Holes lets what is behind a mesh be seen where its picture is transparent.
+	Holes                  bool
 	AngleX, AngleY, AngleZ float64
 	Dist                   float64 // camera distance in model units; 0 = orthographic
 	Scale                  float64 // model fills Scale of the half-frame; 0 = 0.85

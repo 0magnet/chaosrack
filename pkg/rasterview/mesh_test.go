@@ -80,3 +80,17 @@ func TestMeshTrianglesFarthestFirst(t *testing.T) {
 		t.Fatalf("far %v near %v", far[:2], near[:2])
 	}
 }
+
+func TestRenderMeshHoles(t *testing.T) {
+	for _, holes := range []bool{false, true} {
+		dst := image.NewRGBA(image.Rect(0, 0, 20, 20))
+		for i := range dst.Pix {
+			dst.Pix[i] = 255
+		}
+		clear := image.NewRGBA(image.Rect(0, 0, 2, 2))
+		View{Scale: 1, Holes: holes}.RenderMesh(dst, []float32{-1, -1, 0, 0, 0, 3, -1, 0, 1, 0, -1, 3, 0, 0, 1}, []uint16{0, 1, 2}, clear, 2)
+		if seen := dst.RGBAAt(10, 10).R == 255; seen != holes {
+			t.Errorf("with Holes %t what is behind is seen: %t", holes, seen)
+		}
+	}
+}
