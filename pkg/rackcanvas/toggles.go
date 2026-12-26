@@ -63,13 +63,17 @@ func toggleShaped(it *rackpic.Item) bool {
 	return it.W >= 10 && math.Abs(it.H-it.W*toggleH/toggleW) < max(1, 0.06*it.H)
 }
 
+// toggleShown is how a toggle was drawn.
+type toggleShown struct{ on, powered bool }
+
 // pageToggleDamage is where the toggles whose switch changed since they
 // were drawn are.
 func (c *Canvas) pageToggleDamage() []image.Rectangle {
 	var out []image.Rectangle
+	powered := c.surf.Powered()
 	for item, ci := range c.page.toggles {
-		on := controlsurface.SwitchOn(&c.surf.Controls[ci])
-		if drawn, ok := c.toggleOn[item]; ok && drawn != on {
+		now := toggleShown{on: controlsurface.SwitchOn(&c.surf.Controls[ci]), powered: powered}
+		if drawn, ok := c.toggles[item]; ok && drawn != now {
 			it := c.surf.Picture.Items[item]
 			out = append(out, c.pageToDevice(it.X, it.Y, it.W, it.H).Inset(-1))
 		}
@@ -85,14 +89,17 @@ func (c *Canvas) pageToggle(item int, r, clip image.Rectangle) bool {
 		return false
 	}
 	on := controlsurface.SwitchOn(&c.surf.Controls[ci])
-	if c.toggleOn == nil {
-		c.toggleOn = map[int]bool{}
+	if c.toggles == nil {
+		c.toggles = map[int]toggleShown{}
 	}
-	c.toggleOn[item] = on
+	c.toggles[item] = toggleShown{on: on, powered: c.surf.Powered()}
 	k := float64(r.Dx()) / toggleW // device pixels a CSS pixel of the toggle
 	track, thumbInk, edge, x := toggleTrackOff, toggleThumbOffInk, toggleThumbEdge[0], toggleThumbOff
-	if on {
+	switch {
+	case on && c.surf.Powered():
 		track, thumbInk, edge, x = toggleTrackOn, toggleThumbOnInk, toggleThumbEdge[1], toggleThumbOn
+	case on: // where it was put, and unlit
+		x = toggleThumbOn
 	}
 	rad := 4 * k
 	roundBox(c.Image, r, rad, func(float64) color.RGBA { return toggleBorder }, clip)

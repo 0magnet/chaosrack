@@ -117,8 +117,8 @@ type Canvas struct {
 	titleAt     image.Point
 	titleGen    int
 	title       string
-	// toggleOn is each toggle as last drawn, on or off (toggles.go).
-	toggleOn map[int]bool
+	// toggles is each toggle as last drawn (toggles.go).
+	toggles map[int]toggleShown
 	// infoBay is the bay the Info window's manual is about, 0 until one is
 	// pressed in (infobay.go).
 	infoBay int
@@ -497,6 +497,7 @@ func (c *Canvas) repaint(d image.Rectangle) {
 func (c *Canvas) cellKey(ci int) uint64 {
 	h := fnv.New64a()
 	cell := &c.surf.Layout.Cells[ci]
+	fmt.Fprint(h, c.surf.Powered()) //nolint:errcheck // as below
 	n, at := 0, 0
 	if cell.Kind == controlsurface.CellDial {
 		i := c.surf.Shown(ci)
@@ -540,13 +541,14 @@ func (c *Canvas) drawCell(ci int, d image.Rectangle) {
 	}
 	var labels []label
 	c.sprites = c.sprites[:0]
+	powered := c.surf.Powered()
 	switch cell.Kind {
 	case controlsurface.CellDial:
 		c.sprites = c.dialSprites(c.sprites, ci, x, y)
 	case controlsurface.CellLamps:
 		for k, i := range cell.Members {
 			ctl := &c.surf.Controls[i]
-			c.sprites = append(c.sprites, c.atlas.PinSprite(x+2, y+float64(k*controlsurface.LampPitch)+2, controlsurface.SwitchOn(ctl)))
+			c.sprites = append(c.sprites, c.atlas.PinSprite(x+2, y+float64(k*controlsurface.LampPitch)+2, powered && controlsurface.SwitchOn(ctl)))
 			at := c.toDevicePoint(image.Pt(cell.Rect.Min.X+14, cell.Rect.Min.Y+k*controlsurface.LampPitch))
 			labels = append(labels, label{at, 9 * c.scale, strings.ToLower(ctl.Label)})
 		}
@@ -561,7 +563,7 @@ func (c *Canvas) drawCell(ci int, d image.Rectangle) {
 				}
 				px := x + float64(controlsurface.PinLabelW+col*controlsurface.PinPitch)
 				py := y + float64((row+1)*controlsurface.PinPitch)
-				c.sprites = append(c.sprites, c.atlas.PinSprite(px, py, controlsurface.SwitchOn(&c.surf.Controls[i])))
+				c.sprites = append(c.sprites, c.atlas.PinSprite(px, py, powered && controlsurface.SwitchOn(&c.surf.Controls[i])))
 			}
 		}
 		for col, name := range g.ColumnNames {
@@ -581,7 +583,7 @@ func (c *Canvas) drawCell(ci int, d image.Rectangle) {
 			for k := range n {
 				d := image.Rect(r.Min.X+int(float64(4+5*k)*c.scale), r.Max.Y-int(3*c.scale), r.Min.X+int(float64(7+5*k)*c.scale), r.Max.Y-int(1*c.scale))
 				col := colorPlateEdge
-				if k == at {
+				if k == at && powered {
 					col = colorActive
 				}
 				fill(c.Image, d.Intersect(clip), col)
@@ -608,6 +610,15 @@ func (c *Canvas) dialSprites(out []panelatlas.Sprite, cell int, x, y float64) []
 	}
 	ctl := &c.surf.Controls[i]
 	switch {
+	case !c.surf.Powered() && ctl.IsSwitch:
+		return c.atlas.SwitchSprites(out, x, y, "", "", false)
+	case !c.surf.Powered():
+		// The windows dark, no ring, and the knob where it stands.
+		s := c.atlas.DialSprites(out, x, y, panelatlas.Dial{Turn: controlsurface.Turn(ctl)})
+		if n := len(s); !ctl.IsText {
+			return append(s[:n-2], s[n-1])
+		}
+		return s[:len(s)-2]
 	case ctl.IsSwitch:
 		return c.atlas.SwitchSprites(out, x, y, controlsurface.Legend(ctl), controlsurface.Readout(ctl), controlsurface.SwitchOn(ctl))
 	case ctl.IsText:

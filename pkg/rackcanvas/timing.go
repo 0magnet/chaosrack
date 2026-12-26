@@ -92,6 +92,9 @@ func (c *Canvas) TimingTake(says map[string]string) {
 // timingText is what a Timing display says now: its reading, or the page's
 // blank before the first.
 func (c *Canvas) timingText(label string) string {
+	if !c.surf.Powered() {
+		return ""
+	}
 	if s, ok := c.timing[label]; ok {
 		return s
 	}
