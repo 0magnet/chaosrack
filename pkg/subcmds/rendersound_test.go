@@ -20,6 +20,9 @@ func TestSoundFigureFramesDiffer(t *testing.T) {
 		note[i] = float32(0.3 * math.Sin(2*math.Pi*hz*float64(i)/renderSampleRate))
 	}
 	for _, key := range attractor.SoundFigures {
+		if key == "flame" {
+			continue // it stands still, whatever is heard
+		}
 		if key == "string" {
 			continue // at rest until a hand plays it
 		}

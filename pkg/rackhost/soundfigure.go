@@ -74,14 +74,17 @@ func (r *Rack) beamRested(v attractor.SoundFigure, f attractor.Figure) attractor
 	return f.BeamRested(reachOf(f.Points)/v.Reach(), r.beamRest())
 }
 
-// soundFigureCell is model key's figure as it stands, at the knobs over has
-// beside the panel's, which it is left at. Called with r.mu and cellOver held.
-func (r *Rack) soundFigureCell(key string, over map[string]float64) attractor.Figure {
+// soundFigureCell is model key's figure in the Grid's cell place, from 1, as it
+// stands, at the knobs over has beside the panel's, which it is left at. Called
+// with r.mu and cellOver held.
+func (r *Rack) soundFigureCell(key string, place int, over map[string]float64) attractor.Figure {
 	fig := r.analyzers.figures[key].fig
 	for id, v := range over {
 		fig.Set(id, float32(v))
 	}
+	attractor.FigureCell(fig, place)
 	f := r.beamRested(fig, fig.FigureNext(0))
+	attractor.FigureCell(fig, 0)
 	if f.Surface != nil {
 		// The model draws every cell on the one surface; this cell keeps its own.
 		f.Surface = f.Surface.Copy()

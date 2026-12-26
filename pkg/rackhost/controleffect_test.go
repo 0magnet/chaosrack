@@ -243,6 +243,7 @@ var trialRules = []trialRule{
 	{"ck-color-bg-hue", trial{sets: []string{"ck-color-bg-lvl", "60"}}},
 	{"rainbow-freq palette-", trial{sets: []string{"gradient-colors", "5"}}},
 	{"gradient-reverse", trial{sets: []string{"gradient-colors", "5"}}},
+	{"flame-var", trial{model: "flame", mute: true, sets: []string{"flame-bend", "0.6"}, size: 40}},
 	{"persist-fade", trial{sets: []string{"persist-model", "1", "persist-fade", "2", "rotation-controls-y", "1"}, size: 60}},
 	{"color-lock", trial{model: "takens", rise: true, sets: []string{"gradient-source", "6"}, size: 30}},
 	{"skin-visual", trial{model: "globe"}},

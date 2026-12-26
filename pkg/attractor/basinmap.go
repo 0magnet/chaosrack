@@ -50,16 +50,8 @@ func newBasinMap() basinMap {
 	return m
 }
 
-// Unhurried has every picture drawn whole, however long that takes.
-func (m basinMap) Unhurried() { m.Budget = math.MaxInt64 }
-
-// FigureUnhurried has f, where it draws some of its picture later, take the time
-// to draw all of it: a renderer shows no frame twice.
-func FigureUnhurried(f SoundFigure) {
-	if u, ok := f.(interface{ Unhurried() }); ok {
-		u.Unhurried()
-	}
-}
+// Settle has every picture drawn whole, however long that takes.
+func (m basinMap) Settle() { m.Budget = math.MaxInt64 }
 
 func (m basinMap) Set(id string, v float32) bool {
 	x := knobSteps(v)

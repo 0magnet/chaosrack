@@ -1455,6 +1455,16 @@ Thin branches are periodic orbits, fan-outs are period-doubling cascades, filled
 Pick the swept parameter on the sweep selector in the model bank, with drive beside it;
 visit an attractor and tune it to change the source system.
 
+### Fractal Flame
+
+<!-- key: model.flame -->
+Fractal Flame — a point thrown from place to place by a few simple maps, one of them picked at random every time, and where it has been shown as light.
+Each map turns, stretches and moves the plane, and then bends it by a blend of curves. Every place the point comes to is counted, and the picture is as bright there as the logarithm of the count, which shows the fine threads beside the bright ones. Every map has a color, and the point takes on a little of it with each throw.
+form picks one of eight flames made for this rack, and morph takes it to the next. vari and bend bend all its maps by one more curve, apart and turn move and turn them, and sym repeats the flame round its middle.
+A turned knob begins the picture again, coarse at once, and it fills in within a few seconds. Then it stands: it moves only as a knob does. The dice always fall the same way, so the same settings make the same picture, and all of the knobs can be turned from the sound on the Mod matrix.
+Its sound on Model Out is the first 64 places the point comes to, round and round: a steady tone at rest, and another for every setting.
+The algorithm is Scott Draves's, written here from S. Draves and E. Reckase, "The Fractal Flame Algorithm" (2008).
+
 ### Poincaré Section
 
 <!-- key: model.poincare -->

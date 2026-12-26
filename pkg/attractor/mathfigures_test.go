@@ -69,7 +69,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"basins", 708, 1762.46},
 	} {
 		fig := NewSoundFigure(c.key)
-		FigureUnhurried(fig)
+		FigureSettle(fig)
 		for _, k := range ModelOf(c.key).Knobs {
 			if !fig.Set(k.ID, k.Def) {
 				t.Errorf("%s has no use for its knob %s", c.key, k.ID)

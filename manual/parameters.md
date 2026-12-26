@@ -15,6 +15,58 @@ a third is enough to cross a bifurcation without every drum hit crossing all of 
 At 0 the cursor stays on the knob.
 It changes nothing unless DRIVE is on audio.
 
+### form
+
+<!-- key: p.flame-form -->
+form — which flame is drawn, one of eight made for this rack.
+galaxy: four arms wound round a ring. veil: sheets that hang and fold. star: three blades in a wheel. crescent: a bright curl in a dark one.
+trefoil: three rings through one another. heart: two hollows that meet in a point. fern: leaves of leaves. rings: a chain of circles, smaller and smaller.
+morph blends it into the next one, and the last into the first.
+
+### morph
+
+<!-- key: p.flame-morph -->
+morph — blends the flame into the next one on form: 0 is form's own, 1 the next one's.
+The maps themselves go from the one to the other, so on the way there are flames that neither of them has.
+
+### variation
+
+<!-- key: p.flame-var -->
+vari — which curve bend bends the maps by. It works with bend up.
+linear bends nothing and leaves straight edges. sinusoidal folds everything into a square, spherical turns it inside out, swirl winds it up, horseshoe doubles its angle.
+handkerchief, heart, disc, spiral and diamond are made of the angle and the distance, julia takes a square root, and bubble puts the plane on a ball.
+
+### bend
+
+<!-- key: p.flame-bend -->
+bend — how much of vari every map is bent by: 0 is the flame as form has it, at 1 there is nothing else in it.
+
+### apart
+
+<!-- key: p.flame-apart -->
+apart — how far each map moves the plane: 1 is as form has it, less draws the flame together and more spreads it.
+
+### turn
+
+<!-- key: p.flame-turn -->
+turn — how many degrees further each map turns the plane. A few change the whole flame.
+
+### symmetry
+
+<!-- key: p.flame-sym -->
+sym — how many times the flame is repeated round its middle. 1 leaves it as it is.
+The repeats are part of the throws, and not copies of the picture, so they run into one another.
+
+### gamma
+
+<!-- key: p.flame-gamma -->
+gamma — how much what is dim is lifted: up shows the faintest threads, down leaves only the bright ones.
+
+### vibrancy
+
+<!-- key: p.flame-vib -->
+vib — how colorful the bright places are when gamma lifts them: at 1 they keep their colors, at 0 they go toward white.
+
 ### latitude lines
 
 <!-- key: p.globe-lat -->

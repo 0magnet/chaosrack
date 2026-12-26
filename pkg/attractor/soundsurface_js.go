@@ -157,7 +157,13 @@ func (s *surfaceMode) drawSurface(surface *rasterview.Surface) {
 	gl.Call("bufferData", t.ArrayBuffer, glctx.SliceToTypedArray(surface.Verts), t.DynamicDraw)
 	gl.Call("bindBuffer", t.ElementArrayBuffer, s.iBuf)
 	gl.Call("bufferData", t.ElementArrayBuffer, glctx.SliceToTypedArray(surface.Faces), t.DynamicDraw)
+	if f, ok := s.figure.(*flamePicture); ok && flameDraw(f, s.mesh, len(surface.Faces)) {
+		s.reachFit()
+		return
+	}
 	switch {
+	case surface.Paint != nil:
+		s.upload(surface.Paint(surfaceGradient()))
 	case surface.Pic != nil:
 		s.upload(surface.Pic, surface.PicChange)
 	case surface.Painting != nil:

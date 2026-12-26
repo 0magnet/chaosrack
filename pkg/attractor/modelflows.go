@@ -121,6 +121,7 @@ var modelMaps = []Model{
 	{Key: "standardmap", Label: "Chirikov Standard Map", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8), Equations: builtinEq{[4]string{"x + y + K*sin(x) - tau*floor((x + y + K*sin(x))/tau)", "y + K*sin(x) - tau*floor((y + K*sin(x))/tau)", "0", ""}, map[string]float32{"K": 0.971635}, false, 0.005}},
 	modelBifurcation,
 	modelPoincare,
+	modelFlame,
 }
 
 // miraEquations write the map's new x out in its y, which needs it: once in the
