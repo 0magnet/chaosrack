@@ -29,21 +29,13 @@ type gridPointer struct {
 	held, moved   bool
 	clickCell     int
 	clickAt       float64 // performance.now of the last click, ms
-	back          []gridBackStep
+	back          []GridBackStep
 	outline       cellOutline
 	labelsEl      js.Value
 	labelsShown   string // what the labels show now, to touch the DOM only on a change
 	pagerEl       js.Value
 	pagerShown    string // what the next-page button shows and where, "" hidden
 	readoutQueued bool
-}
-
-// gridBackStep is what one press changed: the controls as they were, and with
-// cellsKept what the cells had for themselves.
-type gridBackStep struct {
-	set       map[string]string
-	cells     GridCells
-	cellsKept bool
 }
 
 // gridClickSlop is how far, in CSS pixels, a press may move and still be a
@@ -364,7 +356,8 @@ func gridCellAtClient(x, y float64) int {
 // gridClick is a click at client point x, y: on a cell it focuses the
 // cell, on the one in focus all of them; with shift it narrows FROM and TO round it; a second on the same
 // cell, as the browser counts it or soon after, makes it the model's own
-// setting.
+// setting. On a sheet of variations a click takes the cell for the next ones'
+// parent, and a second closes the sheet with it.
 func gridClick(x, y float64, shift bool, count int) {
 	i := gridCellAtClient(x, y)
 	if i < 0 {
@@ -385,6 +378,11 @@ func gridClick(x, y float64, shift bool, count int) {
 				"sweep-hi": strconv.FormatFloat(float64(hi), 'f', 4, 32),
 			})
 		}
+	case mutations.Sheet() && double: // the first click has taken it
+		vi.point.clickCell = -1
+		mutations.SheetSet(mutatePageRack{}, false, 0)
+	case mutations.Sheet():
+		mutations.Take(mutatePageRack{}, i, mutateAmountNow())
 	case double:
 		vi.point.clickCell = -1
 		set, ok := vi.hand.cells.Promote(sw, i, n, cols)
@@ -393,7 +391,7 @@ func gridClick(x, y float64, shift bool, count int) {
 		}
 		set["view-n"] = "0"
 		if vi.hand.cells.Apart(i, run.selectedMode) {
-			set[gridModelSelect] = vi.hand.cells.OwnModel(i)
+			set[GridModelControl] = vi.hand.cells.OwnModel(i)
 		}
 		gridChange(set)
 	default:
@@ -404,9 +402,6 @@ func gridClick(x, y float64, shift bool, count int) {
 		_ = inPageRack{}.Set("grid-focus", strconv.Itoa(at)) //nolint:errcheck // a position the dial has
 	}
 }
-
-// gridModelSelect is the control that holds the model.
-const gridModelSelect = "mode-select"
 
 // gridChange sets the controls as a hand would, keeping what they were for
 // BACK. The grid's size first, so a promoted cell's values land on the one
@@ -424,17 +419,17 @@ func gridChange(set map[string]string) {
 	for id := range set {
 		keep(id)
 	}
-	if _, ok := set[gridModelSelect]; ok {
+	if _, ok := set[GridModelControl]; ok {
 		for _, id := range GridCellColorIDs() {
 			keep(id) // a model brings its colors
 		}
 	}
 	gridSetAll(set)
-	gridBackKeep(gridBackStep{set: was})
+	gridBackKeep(GridBackStep{Set: was})
 }
 
 // gridBackKeep keeps a step for BACK.
-func gridBackKeep(step gridBackStep) {
+func gridBackKeep(step GridBackStep) {
 	p := &grid.point
 	p.back = append(p.back, step)
 	if len(p.back) > gridBackDepth {
@@ -447,11 +442,11 @@ func gridSetAll(set map[string]string) {
 	if v, ok := set["view-n"]; ok {
 		_ = inPageRack{}.Set("view-n", v) //nolint:errcheck // a value the dial has
 	}
-	if v, ok := set[gridModelSelect]; ok {
-		_ = inPageRack{}.Set(gridModelSelect, v) //nolint:errcheck // a model a cell had
+	if v, ok := set[GridModelControl]; ok {
+		_ = inPageRack{}.Set(GridModelControl, v) //nolint:errcheck // a model a cell had
 	}
 	for id, v := range set {
-		if id != "view-n" && id != gridModelSelect {
+		if id != "view-n" && id != GridModelControl {
 			_ = inPageRack{}.Set(id, v) //nolint:errcheck // a value the cell was drawn with
 		}
 	}
@@ -466,10 +461,14 @@ func gridBack() {
 	}
 	was := p.back[len(p.back)-1]
 	p.back = p.back[:len(p.back)-1]
-	if was.cellsKept {
+	if was.Mutated {
+		mutations.Back(mutatePageRack{}, was)
+		return
+	}
+	if was.CellsKept {
 		vi := &grid
 		focus := vi.hand.cells.Focus
-		vi.hand.cells = was.cells
+		vi.hand.cells = was.Cells
 		vi.hand.cells.Focus = focus
 		vi.modelFollow()
 		vi.cellChanged()
@@ -477,10 +476,10 @@ func gridBack() {
 		perma.syncPermalinkNow()
 		return
 	}
-	if _, ok := was.set["view-n"]; ok {
+	if _, ok := was.Set["view-n"]; ok {
 		grid.focusAll()
 	}
-	gridSetAll(was.set)
+	gridSetAll(was.Set)
 }
 
 // ── FROM and TO in the parameter's units ────────────────────────────────

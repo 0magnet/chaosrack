@@ -342,23 +342,35 @@ func (c *GridCells) GridCellColored(i int) bool {
 }
 
 // Letters are the cells of n that have control id for themselves, as FOCUS
-// names them: "BD".
+// names them: "BD", and "B-P" for more than three in a row.
 func (c *GridCells) Letters(id string, n int) string {
-	var b strings.Builder
-	for i := range min(n, len(c.own)) {
-		if _, ok := c.own[i][id]; ok {
-			b.WriteString(GridCellName(i))
-		}
-	}
-	return b.String()
+	return gridCellNames(min(n, len(c.own)), func(i int) bool {
+		_, ok := c.own[i][id]
+		return ok
+	})
 }
 
 // ModelLetters are the cells of n that have a model of their own.
 func (c *GridCells) ModelLetters(n int) string {
+	return gridCellNames(min(n, len(c.models)), func(i int) bool { return c.models[i] != "" })
+}
+
+// gridCellNames names the cells of n that named picks, short enough for a mark
+// over a knob.
+func gridCellNames(n int, named func(i int) bool) string {
 	var b strings.Builder
-	for i := range min(n, len(c.models)) {
-		if c.models[i] != "" {
-			b.WriteString(GridCellName(i))
+	for i := 0; i < n; i++ {
+		if !named(i) {
+			continue
+		}
+		b.WriteString(GridCellName(i))
+		last := i
+		for last+1 < n && named(last+1) {
+			last++
+		}
+		if last-i > 2 {
+			b.WriteString("-" + GridCellName(last))
+			i = last
 		}
 	}
 	return b.String()

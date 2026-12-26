@@ -170,6 +170,7 @@ const controlsBody = `
   <label class="grp" style="cursor:pointer;" data-doc="view-mon-on-cell"><input type="checkbox" class="sw" id="view-mon-on" checked> Monitor</label>
   </div>
 </div>
+<div class="row vmrow" id="mutate-row"></div>
 </div>
 <div class="sect"><div class="sect-hdr" data-doc="view">View</div>
 <div class="row vmrow vmaxrow">

@@ -761,7 +761,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			// Read above.
 		case key == "q":
 			// Legacy quaternion pose (pre-euler links); ignored.
-		case key == LinkGridCells, key == LinkGridFocus:
+		case key == LinkGridCells, key == LinkGridFocus, key == LinkMutateSheet:
 			// Below, once the grid is made (cellsLinked).
 		case key == LinkGridShared, key == LinkGridFocusOld, key == "pl":
 			// The Grid of older links (GridCellsOld). pl was a set of controls

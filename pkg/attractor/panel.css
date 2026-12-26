@@ -1260,6 +1260,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   gap: 9px 12px; align-items: start; justify-items: center;
 }
 .rec-unit { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+/* Under the Monitor: AMOUNT, and beside it what gives the model other settings. */
+.mutate-btns { display: flex; flex-direction: column; justify-content: center; gap: calc(5px*var(--kscale,1)); width: var(--kcol); height: var(--krow); }
+.mutate-dead { opacity: 0.45; }
+.mutate-dead .pushbtn, .mutate-dead .sw { cursor: default; }
 /* Horizontal labels: the panel writes .u-lbl vertically, which suits a column
    of narrow parameter cells and not a control under a screen. */
 .recgrid .u-lbl { writing-mode: horizontal-tb; text-orientation: mixed; text-align: center; }

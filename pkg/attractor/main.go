@@ -673,7 +673,7 @@ func resetAll() {
 		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
 		{"color-key-sw", false}, // MAP K: the color key (colorkey_js.go), off until asked for
 		{"water-touch", true},   // DRIVE P: a drag makes waves (water_js.go)
-		{"cell-clear", false},
+		{"cell-clear", false}, {MutateSheetID, false},
 		{"beam-rest", false}, {"scope-grat", true}, // the graticule is what makes the trace measurable
 		// Back to recording the full canvas. This one is here because of what
 		// it LEAVES BEHIND: choosing a region draws a dashed outline that dims
@@ -1053,6 +1053,7 @@ func wireColorAndViewControls() {
 	wireBeamSwitches()
 	grid.wireViewGridDial()
 	grid.wireGridSwitches()
+	wireMutate()
 	wireBackLayer()       // the Back switch: the panel on the model behind (backlayer_js.go)
 	wirePersistControls() // Layers' PERSIST (modelpersist_js.go)
 	grid.wireSweepDial()

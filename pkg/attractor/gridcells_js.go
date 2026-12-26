@@ -94,7 +94,7 @@ func (vi *viewGrid) cellsClear() {
 	if !h.cells.Clearable(h.cells.Cell(), run.selectedMode) {
 		return
 	}
-	gridBackKeep(gridBackStep{cells: h.cells.Copy(), cellsKept: true})
+	gridBackKeep(GridBackStep{Cells: h.cells.Copy(), CellsKept: true})
 	h.cells.Clear(h.cells.Cell(), run.selectedMode)
 	vi.modelFollow()
 	vi.cellChanged()
@@ -141,6 +141,8 @@ func (vi *viewGrid) focusAway() (back func()) {
 func (vi *viewGrid) cellsForget() {
 	vi.focusAll()
 	vi.hand.cells.Forget()
+	mutations.SheetLinked(false)
+	setSwitch(MutateSheetID, false)
 	vi.hand.oldUnlinked = false
 	vi.cellMarksSync()
 }
@@ -410,6 +412,7 @@ func (vi *viewGrid) cellMarksSync() {
 	if !dom.Doc.Truthy() {
 		return
 	}
+	mutateButtonsSync()
 	h := &vi.hand
 	n, i := vi.n(), h.cells.Cell()
 	type mark struct{ id, text, class string }
@@ -522,7 +525,7 @@ func gridOldControl(id, v string) (handled bool) {
 // them, once the grid it describes is made.
 func (vi *viewGrid) cellsLinked(h string) {
 	cells, old := GridCellsOld(h)
-	focus := 0
+	focus, sheet := 0, false
 	if !old {
 		for part := range strings.SplitSeq(h, "&") {
 			switch key, val, _ := strings.Cut(part, "="); key {
@@ -532,11 +535,15 @@ func (vi *viewGrid) cellsLinked(h string) {
 				if n, err := strconv.Atoi(val); err == nil {
 					focus = n
 				}
+			case LinkMutateSheet:
+				sheet = val == "1" && vi.n() > 1
 			}
 		}
 	}
 	cells.Focus = 0
 	vi.hand.cells = cells
+	mutations.SheetLinked(sheet)
+	setSwitch(MutateSheetID, sheet)
 	vi.cellChanged()
 	son.sync()
 	if focus > 0 && focus <= vi.n() && vi.n() > 1 {
@@ -566,6 +573,9 @@ func (vi *viewGrid) cellsLink(b *strings.Builder) {
 	}
 	if c.Focus > 0 {
 		b.WriteString("&" + LinkGridFocus + "=" + strconv.Itoa(c.Focus))
+	}
+	if mutations.Sheet() {
+		b.WriteString("&" + LinkMutateSheet + "=1")
 	}
 }
 

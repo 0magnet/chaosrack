@@ -78,6 +78,17 @@ func (g *gridPaths) invalidate() {
 	}
 }
 
+// forget has cell i's path, or with i below 0 every cell's, be made anew: where it
+// is put in its cell too.
+func (g *gridPaths) forget(i int) {
+	g.sharedRest.Reset() // the cells are placed by the shared path's box
+	for k := range g.cells {
+		if i < 0 || i == k {
+			g.cells[k].mode = ""
+		}
+	}
+}
+
 // restart has a path begin again where its model starts.
 func (c *gridPath) restart() {
 	c.started, c.way, c.catch, c.hold = false, false, TrailCatch{}, dynamics.HoldRun{}

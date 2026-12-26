@@ -640,6 +640,7 @@ Reset zoom and Fore
 <!-- key: view-monitor -->
 Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay.
 Turn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas.
+Under it are the buttons that give the model other settings: at random, a little changed, or sixteen to pick from.
 
 ### Screen
 
@@ -650,6 +651,52 @@ Screen — the picture as the Record monitor frames it (its area), fitted, a cop
 
 <!-- key: view-mon-on-cell -->
 Monitor — power to this screen. Off, it goes dark and costs nothing; the copy out of the drawing buffer is not free.
+
+### Random
+
+<!-- key: mutate-random -->
+Random — new settings for the model that is running. Only its own settings change: a flow's or a map's constants, or the numbers that make a shape. The figure or form chosen by a selector stays, and so do the view, the colors, the sound and the routes.
+A flow's constants are picked around their usual values, as most of a constant's range gives no figure at all. A shape's are picked from anywhere on their knobs.
+Each pick is run out of sight first. One that flies off, comes to rest or fills next to nothing is passed over and another is tried, up to sixteen. If none is good, nothing changes. A model drawn from the sound is not judged this way, as it has no figure until there is a sound.
+The view stays where it is, unless the new figure would run off the picture, or is less than half as large as the one the view was fitted to. Then it is fitted once.
+With Focus on a cell of the Grid, only that cell changes. While Vary is on, the new settings become the first cell and the others are made from it.
+The settings go into the link like any others, so a find can be shared. Back undoes it.
+
+### Mutate
+
+<!-- key: mutate-near -->
+Mutate — moves each of the model's settings a little, up or down. Amount says how far at most. It changes the same knobs as Random and passes over the same bad picks, and it never moves the view.
+With Focus on a cell of the Grid, only that cell changes. While Vary is on, the changed settings become the first cell and the others are made from it.
+
+### Amount
+
+<!-- key: mutate-amount -->
+Amount — how far Mutate and Vary may move a knob, in percent of its range. At 10 a knob that goes from 1 to 60 moves by up to about 6 either way. A knob that covers a wide span of sizes, such as 0.01 to 1, moves by a share of its doublings.
+
+### Vary
+
+<!-- key: mutate-sheet -->
+Vary — sixteen cells: the present settings in the first one, top left, and fifteen others a little away from them, by up to Amount.
+Click the cell you like best. It moves to the first place, its settings go onto the knobs, and fifteen new ones are made from it. A few clicks lead a long way, and as the first cell is always the one you had, nothing good is lost. A second click soon after the first keeps the cell and closes the sheet.
+Without a pointer, pick the cell with Focus and press Take.
+While a cell is in focus its knobs can be turned by hand, as in any grid. Set Grid to another size and the next Take fills that many cells.
+Switched off, the Grid goes back to what it was before, and the model keeps the settings of the first cell. Choosing another model switches it off too.
+The link carries all sixteen cells.
+
+### Take
+
+<!-- key: mutate-take -->
+Take — makes the cell that Focus is on the first of the next sixteen, as a click on it does while Vary is on. With Focus on all, it makes sixteen others from the same settings. On a grid that shows something else, such as a sweep, it switches Vary on with that cell as the first.
+
+### Back
+
+<!-- key: mutate-back -->
+Back — goes back to the settings before the last Random, Mutate, Take or Vary, up to 32 presses deep. It is the same Back as the B button on from, so it also undoes a click on a cell of the Grid.
+
+### Settings that cannot be changed at random
+
+<!-- key: mutate-why -->
+Not on this model: {why}.
 
 ## Grid
 
@@ -837,7 +884,7 @@ Some models stand only once, and are shown with Focus on all. A cell that asks f
 and Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Rutt-Etra, RTA and Transfer Function.
 Two or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.
 What is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.
-The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.
+The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.
 A knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.
 Of the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.
 A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.

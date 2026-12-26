@@ -173,6 +173,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		return nil // the cell in focus has it for its own
 	}
 	grid.focusAll() // the model is every cell's
+	mutations.ModelChosen(mutatePageRack{})
 	defer func() { grid.hand.panelOf, grid.hand.written = "", "" }()
 	if sel.Truthy() {
 		// A model the audio rack does not offer, asked for by a scene or a
@@ -270,6 +271,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 	// No refreshGradient here. Armed above and taken by the first frame that
 	// actually uploads: scanning now would scan the previous model whenever this
 	// mode's generate has not drawn yet, which is every audio mode.
+	mutateButtonsSync()
 	perma.syncPermalinkNow() // reflect the new mode in the URL immediately
 	return nil
 }

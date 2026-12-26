@@ -660,6 +660,7 @@ func (vi *viewGrid) wireViewGridDial() {
 		if vi.hand.cells.Focus != was {
 			vi.cellsShow()
 		}
+		mutations.GridSized(mutatePageRack{}, vi.n())
 		buildParamPanel(run.selectedMode)
 		// After the rebuild, or the marking goes onto rows that are
 		// about to be replaced.

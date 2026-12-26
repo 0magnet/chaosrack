@@ -22,6 +22,7 @@ var framing viewFraming
 // anew has the model framed again as it is drawn next.
 func (f *viewFraming) anew() {
 	f.owed = true
+	mutations.FitForget()
 	sim.centerHeld = false
 	opening.of, grid.snug.of = "", ""
 	custom.surfFit = 0
