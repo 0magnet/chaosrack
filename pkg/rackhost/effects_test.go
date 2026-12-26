@@ -3,6 +3,7 @@ package rackhost
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
@@ -36,10 +37,15 @@ func effectsDiffer(a, b []float32) (d float64) {
 // effectsRackOf is a rack with GEN 1 and the Keys sounding, and the controls
 // of sets.
 func effectsRackOf(t *testing.T, sets ...string) *Rack {
-	r, _ := idleRack(t, "xy")
+	r, _ := effectsRackAndClock(t, sets...)
+	return r
+}
+
+func effectsRackAndClock(t *testing.T, sets ...string) (*Rack, *clock) {
+	r, c := idleRack(t, "lorenz")
 	set(t, r, "gen-x-wave", "0", "gen-x-lvl", "60", "mix-sl-g1", "1", "mix-sr-g1", "1", "mix-rl-g1", "1", "mix-rl-cl", "0", "mix-rr-cr", "0", "syn-sus", "1", "syn-wave", "1")
 	set(t, r, sets...)
-	return r
+	return r, c
 }
 
 func TestAtRestTheEffectsBayChangesNothing(t *testing.T) {
@@ -115,7 +121,7 @@ func TestRoutStaysDown(t *testing.T) {
 	}
 }
 
-// The wobbulator's knobs are on the Mod matrix while FX is on.
+// The wobbulator's knobs are on the Mod matrix while it is on.
 func TestTheWobbulatorIsOnTheModMatrix(t *testing.T) {
 	r := newRack(t)
 	set(t, r, r.selector, "lorenz")
@@ -129,5 +135,97 @@ func TestTheWobbulatorIsOnTheModMatrix(t *testing.T) {
 	}
 	if !found {
 		t.Error("the wobbulator has no rows with FX on")
+	}
+}
+
+// chainSwitches are the switches of the effects of pkg/effectchain.
+func chainSwitches() (out []string) {
+	for _, e := range attractor.EffectsRoutes()[1:] {
+		out = append(out, e.Switch)
+	}
+	return out
+}
+
+func TestTheChainsEffectsAreHeardAndDrawn(t *testing.T) {
+	l, rt, rack := effectsHeard(effectsRackOf(t), 1)
+	for _, id := range chainSwitches() {
+		l2, r2, rack2 := effectsHeard(effectsRackOf(t, id, "1"), 1)
+		if effectsDiffer(l, l2) < 0.01 || effectsDiffer(rt, r2) < 0.01 {
+			t.Errorf("%s is not heard", id)
+		}
+		if effectsDiffer(rack, rack2) < 0.01 {
+			t.Errorf("%s is not in the rack's signal", id)
+		}
+		if p := effectsLoudest(l2); p > 1 || p < 0.02 {
+			t.Errorf("%s reaches %.3f", id, p)
+		}
+		l3, _, _ := effectsHeard(effectsRackOf(t, id, "1", "fx-src", "drums"), 1)
+		if d := effectsDiffer(l, l3); d != 0 {
+			t.Errorf("%s changes the generator by %g with SRC on the Drums", id, d)
+		}
+	}
+}
+
+func TestEveryEffectAtOnceIsBoundedAndGoneOnceOff(t *testing.T) {
+	var on, off []string
+	for _, id := range chainSwitches() {
+		on, off = append(on, id, "1"), append(off, id, "0")
+	}
+	r := effectsRackOf(t, on...)
+	if l, _, _ := effectsHeard(r, 4); effectsLoudest(l) > 1 {
+		t.Errorf("all at once they reach %.2f", effectsLoudest(l))
+	}
+	plain := effectsRackOf(t)
+	effectsHeard(plain, 4)
+	set(t, r, off...)
+	effectsHeard(r, 0.5)
+	effectsHeard(plain, 0.5)
+	l, _, _ := effectsHeard(r, 0.2)
+	want, _, _ := effectsHeard(plain, 0.2)
+	if d := effectsDiffer(l, want); d != 0 {
+		t.Errorf("half a second after they are off the sound is %g from the plain one", d)
+	}
+}
+
+// The strings are the chord held on the Keys, and still are once it is let go.
+func TestTheStringsAreTunedToTheKeys(t *testing.T) {
+	r := effectsRackOf(t, "fx-str-on", "1")
+	was := r.sound.effects.Chain.Chord
+	if err := r.NotePlay(0, 57, 100, 0.2); err != nil {
+		t.Fatal(err)
+	}
+	effectsHeard(r, 1)
+	got := r.sound.effects.Chain.Chord
+	if got == was || math.Abs(got[0]-220) > 0.01 {
+		t.Errorf("with A held the strings are at %.2f", got)
+	}
+}
+
+// A route of the Mod matrix turns an effect's knob in the sound.
+func TestARouteTurnsAnEffect(t *testing.T) {
+	r, c := effectsRackAndClock(t, "fx-flt-on", "1", "wander-rate", "60")
+	knobs := r.sound.effects.Chain.Knobs
+	if err := r.Route("fx-flt-freq", "wx~1,1,1,1,1,1,1,1~1"); err != nil {
+		t.Fatal(err)
+	}
+	drawn := func(frames int) {
+		for range frames {
+			effectsHeard(r, 0.05)
+			c.t = c.t.Add(50 * time.Millisecond)
+			r.mu.Lock()
+			r.modulate(r.panelModel())
+			r.mu.Unlock()
+		}
+	}
+	drawn(20)
+	if r.sound.effects.Chain.Knobs == knobs {
+		t.Error("the route leaves the filter where it was")
+	}
+	if err := r.Route("fx-flt-freq", "wx~1,1,1,1,1,1,1,1~0"); err != nil {
+		t.Fatal(err)
+	}
+	drawn(2)
+	if r.sound.effects.Chain.Knobs != knobs {
+		t.Error("the filter does not go back to its knob once the route is gone")
 	}
 }

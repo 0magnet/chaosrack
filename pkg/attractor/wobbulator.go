@@ -51,14 +51,6 @@ var wobbulatorKnobs = []ModelKnob{
 	modelKnob("fvf-glide", "glide", 0.25, 0.01, 1, 0.01),
 }
 
-// WobbulatorParams are the knobs of it a route of the Mod matrix can turn.
-func WobbulatorParams() (out []ModelParam) {
-	for _, k := range wobbulatorKnobs {
-		out = append(out, ModelParam{k.ID, k.Label})
-	}
-	return out
-}
-
 // knob is what knob id sets, or nil.
 func (w *Wobbulator) knob(id string) *float32 {
 	switch id {

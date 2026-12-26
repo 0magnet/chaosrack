@@ -1,7 +1,11 @@
 package rackhost
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/effectchain"
 	"github.com/0magnet/chaosrack/pkg/looper"
 )
 
@@ -23,7 +27,11 @@ type effectsBank struct {
 	keys, drums, matrix *attractor.EffectsSound
 	layers              [looper.LayersMost]*attractor.EffectsSound
 	speakers, rack      *attractor.EffectsSound
+	ways                []*attractor.EffectsSound // all of them
 	l, r                []float32
+	// sides are what some effects listen to: the model and the Keys as they are
+	// before any effect.
+	sides effectchain.Sides
 }
 
 func newEffectsBank() effectsBank {
@@ -32,6 +40,7 @@ func newEffectsBank() effectsBank {
 	for i := range b.layers {
 		b.layers[i] = way()
 	}
+	b.ways = append([]*attractor.EffectsSound{b.keys, b.drums, b.matrix, b.speakers, b.rack}, b.layers[:]...)
 	return b
 }
 
@@ -55,8 +64,32 @@ func (b *effectsBank) through(way *attractor.EffectsSound, source string, made [
 	}
 }
 
+// sidesTake keeps the model and the Keys of made, as far as an effect listens.
+func (b *effectsBank) sidesTake(made []soundMade) {
+	take := func(to *[]float32, heard bool, at func(m *soundMade) float64) {
+		if !heard {
+			*to = (*to)[:0]
+			return
+		}
+		*to = grown(*to, len(made))
+		for j := range made {
+			(*to)[j] = float32(at(&made[j]))
+		}
+	}
+	for c := range b.sides.Model {
+		take(&b.sides.Model[c], b.ModelHeard(), func(m *soundMade) float64 { return m.v[srcModel+c] })
+	}
+	for c := range b.sides.Keys {
+		take(&b.sides.Keys[c], b.KeysHeard(), func(m *soundMade) float64 { return m.keys[c] })
+	}
+	for _, way := range b.ways {
+		way.Sides = b.sides
+	}
+}
+
 // columns puts the instruments' columns through the effects.
 func (b *effectsBank) columns(made []soundMade) {
+	b.sidesTake(made)
 	b.through(b.keys, attractor.EffectsKeys, made, func(m *soundMade) (l, r *float64) { return &m.keys[0], &m.keys[1] })
 	if !b.keys.Resting(b.On(attractor.EffectsKeys)) {
 		for j := range made {
@@ -88,16 +121,25 @@ func (b *effectsBank) looping() bool {
 	return false
 }
 
-// ringing reports whether an echo or a reverb may still be heard.
+// ringing reports whether an effect may still be heard with nothing coming in.
 func (b *effectsBank) ringing() bool {
 	if b.Heard() == 0 {
 		return false
 	}
-	on := false
-	for _, way := range append([]*attractor.EffectsSound{b.keys, b.drums, b.matrix, b.speakers}, b.layers[:]...) {
-		on = on || way.Ringing(b.Effects)
+	return slices.ContainsFunc(b.ways, func(way *attractor.EffectsSound) bool { return way != b.rack && way.Ringing(b.Effects) })
+}
+
+// effectsChord has the effects take the chord held on the Keys: the
+// arpeggiator's keys while it has any.
+func (s *sound) effectsChord() {
+	if !s.effects.ChordHeard() {
+		return
 	}
-	return on
+	held := slices.Collect(maps.Keys(s.keys.arp.held))
+	if len(held) == 0 {
+		held = slices.Collect(maps.Keys(s.keys.lit()))
+	}
+	s.effects.ChordHear(held, s.keys.seconds(s.keys.clock))
 }
 
 // whole puts the speakers' left and right, and the last of the rack's signal
@@ -110,6 +152,12 @@ func (b *effectsBank) whole(left, right []float32, rack *rackBus) {
 		return
 	}
 	n := min(len(left), busRing)
+	for c, x := range b.sides.Model {
+		b.rack.Sides.Model[c] = x[max(0, len(x)-n):]
+	}
+	for c, x := range b.sides.Keys {
+		b.rack.Sides.Keys[c] = x[max(0, len(x)-n):]
+	}
 	b.l, b.r = grown(b.l, n), grown(b.r, n)
 	from := rack.at - n + busRing
 	for j := range n {
@@ -145,29 +193,18 @@ func (r *Rack) effectsSet(id string) (more [][2]string) {
 	return more
 }
 
-// wobbulatorDests are the wobbulator's knobs as the Mod matrix has them,
-// while it is on or a route to one is there. Called with r.mu held.
-func (r *Rack) wobbulatorDests() []attractor.ModelParam {
-	ps := attractor.WobbulatorParams()
-	if r.value(attractor.WobbulatorSwitch) == "1" {
-		return ps
-	}
-	for _, p := range ps {
-		if r.mod.routes[p.ID].on() {
-			return ps
+// effectsDests are the effects' knobs as the Mod matrix has them, each effect's
+// while it is on or a route to one of them is there. Called with r.mu held.
+func (r *Rack) effectsDests() (out []attractor.ModelParam) {
+	for _, e := range attractor.EffectsRoutes() {
+		if r.value(e.Switch) != "1" && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
+			continue
+		}
+		for _, k := range e.Knobs {
+			out = append(out, attractor.ModelParam{ID: k.ID, Label: k.Label})
 		}
 	}
-	return nil
-}
-
-// wobbulatorKnob reports whether id is a knob a route can turn.
-func wobbulatorKnob(id string) bool {
-	for _, p := range attractor.WobbulatorParams() {
-		if p.ID == id {
-			return true
-		}
-	}
-	return false
+	return out
 }
 
 // modelNamed is what model key is called now, with the switch on that makes

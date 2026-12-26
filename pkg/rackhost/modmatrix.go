@@ -236,7 +236,7 @@ func (r *Rack) modRetarget(model string) {
 	} else {
 		ps = attractor.ModelParams(model)
 	}
-	ps = append(slices.Clip(ps), r.wobbulatorDests()...)
+	ps = append(slices.Clip(ps), r.effectsDests()...)
 	mv.dests = nil
 	for _, p := range ps[:min(len(ps), max(1, len(mv.pages))*attractor.ModBlockRows)] {
 		mv.dests = append(mv.dests, modDest{p.ID, p.Label})
@@ -681,7 +681,7 @@ func (r *Rack) modulate(model string) {
 	// The routes of the models that are drawn but have no row now, with a cell
 	// of another in focus.
 	for id, m := range mv.routes {
-		if !m.on() || slices.Contains(mv.rows, id) || !wobbulatorKnob(id) && !r.modelsAny(func(model string) bool {
+		if !m.on() || slices.Contains(mv.rows, id) || !attractor.EffectsKnob(id) && !r.modelsAny(func(model string) bool {
 			return slices.ContainsFunc(attractor.ModelParams(model), func(p attractor.ModelParam) bool { return p.ID == id })
 		}) {
 			continue
@@ -702,7 +702,7 @@ func (r *Rack) modulate(model string) {
 }
 
 // modSounding puts the knobs of moved that the sound keeps a copy of, the
-// games' and the wobbulator's, into it again: at their routes' values, or their own once
+// games' and the effects', into it again: at their routes' values, or their own once
 // a route lets go. Called with r.mu held.
 func (r *Rack) modSounding(moved map[string]float64) {
 	s := r.sound
@@ -716,7 +716,7 @@ func (r *Rack) modSounding(moved map[string]float64) {
 			s.mu.Lock()
 			r.modelSet()
 			s.mu.Unlock()
-		case wobbulatorKnob(id):
+		case attractor.EffectsKnob(id):
 			s.mu.Lock()
 			r.effectsSet(id)
 			s.mu.Unlock()

@@ -527,9 +527,10 @@ func (r *Rack) set(id, value string) error {
 		r.refigure.Store(true)
 	}
 	r.persistSet(id, v)
-	switch id {
-	case attractor.WobbulatorSwitch:
+	if attractor.EffectsRouted(id) {
 		r.modRetarget(r.panelModel())
+	}
+	switch id {
 	case "led-color", "knob-style":
 		r.lookSet(id)
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:

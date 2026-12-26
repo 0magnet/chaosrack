@@ -201,7 +201,7 @@ func (r *Rack) linkRouteRow(k string) string {
 	name := strings.TrimPrefix(k, "m.")
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(name) >= 0 || wobbulatorKnob(name) {
+	if r.modRow(name) >= 0 || attractor.EffectsKnob(name) {
 		return name
 	}
 	return r.model() + "-" + name

@@ -238,11 +238,11 @@ func (r *Rack) Route(id, spec string) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(id) < 0 && !wobbulatorKnob(id) {
+	if r.modRow(id) < 0 && !attractor.EffectsKnob(id) {
 		return fmt.Errorf("the Mod matrix has no row %q for this model", id)
 	}
 	r.mod.routes[id] = m
-	if wobbulatorKnob(id) {
+	if attractor.EffectsKnob(id) {
 		r.modRetarget(r.panelModel())
 	}
 	return nil

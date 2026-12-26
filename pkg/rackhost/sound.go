@@ -512,7 +512,7 @@ func grown[T float32 | float64](b []T, n int) []T {
 
 // modelUsed reports whether anything hears Model Out.
 func (s *sound) modelUsed() bool {
-	on := s.feed.sounding() || strings.HasPrefix(s.observed.tap, "model-") && s.observed.tapping()
+	on := s.feed.sounding() || s.effects.ModelHeard() || strings.HasPrefix(s.observed.tap, "model-") && s.observed.tapping()
 	for c := range 3 {
 		on = on || s.uses(srcModel+c)
 	}
@@ -629,6 +629,7 @@ func (s *sound) render(left, right []float32) {
 		}
 		s.loopNext(j, k, v, &s.columns[j].layers)
 	}
+	s.effectsChord()
 	s.effects.columns(s.columns)
 	looping := s.loop.looping || s.effects.looping()
 	for j := range n {
