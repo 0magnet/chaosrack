@@ -138,8 +138,10 @@ func (r *Rack) songsClose() {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.songs.stop()
-	s.songs.names, s.songs.open = nil, nil
+	for _, b := range []*songBank{&s.songs, &s.video} {
+		b.stop()
+		b.names, b.open = nil, nil
+	}
 }
 
 // start puts song i on air, percent of the way through it.
@@ -163,6 +165,7 @@ func (b *songBank) playing() bool { return b.on || b.tuning }
 
 // stop takes the song off air, to go on from there.
 func (b *songBank) stop() {
+	b.tuning = false
 	if b.song == nil {
 		return
 	}
@@ -277,6 +280,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 		}
 	case id == radioTune:
 		if i, err := strconv.Atoi(r.value(id)); err == nil && i <= len(b.names) {
+			r.videoQuiet()
 			b.tune(i-1, r.sound.nowMS())
 		}
 	case id == radioLoop:
@@ -289,7 +293,6 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 	case id == radioPower:
 		if r.value(id) != "1" {
 			b.stop()
-			b.tuning = false
 		} else if !b.on {
 			r.videoQuiet()
 			b.start(b.at, b.from)

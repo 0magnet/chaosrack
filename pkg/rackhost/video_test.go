@@ -161,3 +161,28 @@ func TestAVideoThatDoesNotOpenSaysWhy(t *testing.T) {
 	}
 	t.Error("the bay does not say why")
 }
+
+// TUNE puts a song on air in place of a video's sound, and the video's sound
+// ends a turn of TUNE that has not come to rest.
+func TestTUNEAndTheVideoTakeTurns(t *testing.T) {
+	r, _ := videosOn(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	radioTurn(t, r, videoPower, "1")
+	radioTurn(t, r, radioTune, "2")
+	now = now.Add(time.Second)
+	fill(r, 0.1)
+	if !r.sound.songs.on || r.sound.songs.at != 1 || !r.sound.video.mute || r.value(videoSound) != "0" {
+		t.Errorf("the song on %t at %d, the video muted %t, SOUND at %s", r.sound.songs.on, r.sound.songs.at, r.sound.video.mute, r.value(videoSound))
+	}
+	radioTurn(t, r, radioTune, "1")
+	radioTurn(t, r, videoSound, "1")
+	now = now.Add(time.Second)
+	if p := peakOf(fill(r, 0.1)); math.Abs(p-0.5) > 1e-3 || r.sound.songs.playing() {
+		t.Errorf("with SOUND on after TUNE it peaks at %g, a song playing %t", p, r.sound.songs.playing())
+	}
+	r.Close()
+	if r.sound.video.on || r.sound.video.song != nil {
+		t.Error("the video's sound is open after the rack is closed")
+	}
+}

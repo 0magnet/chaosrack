@@ -575,7 +575,7 @@ func (s *sound) airThrough() {
 	if !s.air.heard {
 		return
 	}
-	s.effects.air.Run(s.effects.Effects, s.effects.On(attractor.EffectsRadio), s.air.l, s.air.r)
+	s.effects.songs.Run(s.effects.Effects, s.effects.On(attractor.EffectsRadio), s.air.l, s.air.r)
 	copy(s.capL, s.air.l)
 	copy(s.capR, s.air.r)
 }
