@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // handPoint is the middle of the first item marked mark inside control
@@ -128,5 +130,35 @@ func TestAResetPutsBackEveryControlItResets(t *testing.T) {
 		if got := r.ctls[r.byID[id]].Value; got != want {
 			t.Errorf("after the resets %s is %s, not %s", id, got, want)
 		}
+	}
+}
+
+// The + 0 − buttons of a selector turn it on, back and home, and hold at the ends
+// of its list, as the page's do.
+func TestTheButtonsOfASelectorTurnIt(t *testing.T) {
+	r := newRack(t)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	list := r.ctls[r.byID["modmx-shape"]].Options
+	for _, step := range []struct{ button, want string }{
+		{attractor.SelectPrevious, list[0]},
+		{attractor.SelectNext, list[1]},
+		{attractor.SelectNext, list[2]},
+		{attractor.SelectPrevious, list[1]},
+		{attractor.SelectHome, list[0]},
+	} {
+		if !r.press("set modmx-shape=" + step.button) {
+			t.Fatalf("%s does nothing", step.button)
+		}
+		if got := r.value("modmx-shape"); got != step.want {
+			t.Errorf("%s turns SHAPE to %s, want %s", step.button, got, step.want)
+		}
+	}
+	if err := r.set("modmx-shape", list[len(list)-1]); err != nil {
+		t.Fatal(err)
+	}
+	r.press("set modmx-shape=" + attractor.SelectNext)
+	if got := r.value("modmx-shape"); got != list[len(list)-1] {
+		t.Errorf("past the end of its list SHAPE is %s", got)
 	}
 }

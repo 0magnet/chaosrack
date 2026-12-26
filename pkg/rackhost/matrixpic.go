@@ -411,6 +411,9 @@ func (r *Rack) press(mark string) bool {
 		// A button that is the face of several controls: each to its value.
 		for _, kv := range f[1:] {
 			id, v, _ := strings.Cut(kv, "=")
+			if i, ok := r.byID[id]; ok {
+				v = selectorTurned(&r.ctls[i], v)
+			}
 			if err := r.set(id, v); err != nil {
 				return false
 			}

@@ -126,8 +126,7 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 		}
 	}
 	rs.stations = radiobrowser.DialBand(found, rs.band)
-	r.radioText("4.1.1 · Radio / band / reset", rs.band.String())
-	r.radioBandKeys()
+	r.radioText("1.1 · Radio / band / reset", rs.band.String())
 	r.radioCount(len(rs.stations))
 	tune := ""
 	if len(rs.stations) > 0 {
@@ -138,7 +137,7 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 			tune = radiobrowser.DialName(s.Name)
 		}
 	}
-	r.radioText("4.11.2 · Radio / tune / reset", tune)
+	r.radioText("11.2 · Radio / tune / reset", tune)
 	r.radioDial(radiobrowser.DialLayout(rs.stations, radiobrowser.DialLabelGap), -1, false)
 }
 
@@ -147,7 +146,7 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 func (r *Rack) radioDial(d radiobrowser.Dial, at int, lit bool) {
 	rs := &r.radio
 	rs.dial, rs.sig = nil, ""
-	if i := r.itemTitled("4.2.1 · The dial"); i >= 0 {
+	if i := r.radioItem("2.1 · The dial"); i >= 0 {
 		box := r.pic.Items[i]
 		rs.dial = radioDialItems(box.X, box.Y, box.W, box.H, d)
 		needle := rs.dial[len(rs.dial)-1]
@@ -164,7 +163,7 @@ func (r *Rack) radioDial(d radiobrowser.Dial, at int, lit bool) {
 
 // radioCount shows how many stations or songs are on the dial.
 func (r *Rack) radioCount(n int) {
-	if i := r.itemTitled("4.2.1 · Radio / LED readout / How many"); i >= 0 {
+	if i := r.radioItem("2.1 · Radio / LED readout / How many"); i >= 0 {
 		it := *r.pic.Items[i]
 		it.Text = fmt.Sprintf("%3d", min(n, 999))
 		r.setItemAlways(i, &it)
@@ -172,7 +171,7 @@ func (r *Rack) radioCount(n int) {
 }
 
 // radioLamp lights TUNED, or puts it out.
-func (r *Rack) radioLamp(on bool) { r.lampLight(r.itemTitled("4.2.1 · Tuned"), on) }
+func (r *Rack) radioLamp(on bool) { r.lampLight(r.radioItem("2.1 · Tuned"), on) }
 
 // lampLight lights the lamp that is item i, or puts it out.
 func (r *Rack) lampLight(i int, on bool) {
@@ -187,25 +186,6 @@ func (r *Rack) lampLight(i int, on bool) {
 	r.setItemAlways(i, &it)
 }
 
-// radioBandKeys lights the key of the band shown, and puts the others out. A
-// key's letters are the item after it.
-func (r *Rack) radioBandKeys() {
-	letters := map[radiobrowser.Band]int{}
-	for _, b := range radioBands {
-		if i := r.itemTitled("4.1.1 · " + b.String() + " — "); i >= 0 && r.pic.Items[i+1] != nil {
-			letters[b] = i + 1
-		}
-	}
-	for b, i := range letters {
-		it := *r.pic.Items[i]
-		it.Ink, it.TextGlow = radioMix(0x8d959c, 1, radioGround), nil
-		if b == r.radio.band {
-			it.Ink, it.TextGlow = radioMix(0xff3b30, 1, radioGround), radioMix(0xff2a20, 1, radioGround)
-		}
-		r.setItemAlways(i, &it)
-	}
-}
-
 // The Radio's two dot displays, by how many characters they hold
 // (panelhtml_js.go data-chars): the station's name, and how it is doing.
 const (
@@ -218,8 +198,9 @@ func (r *Rack) radioSay(said string) { r.radioDots(radioStatusChars, said) }
 
 // radioDots writes text on the dot display of the dial that holds chars.
 func (r *Rack) radioDots(chars int, text string) {
+	face := r.radioBay() + "2.1 · "
 	for i, it := range r.pic.Items[:r.outside] {
-		if it != nil && it.DotChars == chars && strings.HasPrefix(it.Title, "4.2.1 · ") {
+		if it != nil && it.DotChars == chars && strings.HasPrefix(it.Title, face) {
 			shown := *it
 			shown.Text = attractor.DisplayText(text)
 			r.setItemAlways(i, &shown)
@@ -228,10 +209,28 @@ func (r *Rack) radioDots(chars int, text string) {
 	}
 }
 
+// radioBay is what the addresses in the Radio's bay begin with: the bay's number
+// and a point.
+func (r *Rack) radioBay() string {
+	const dial = ".2.1 · The dial"
+	for _, it := range r.pic.Items[:r.outside] {
+		if it != nil {
+			if bay, _, ok := strings.Cut(it.Title, dial); ok && !strings.ContainsAny(bay, ". ") {
+				return bay + "."
+			}
+		}
+	}
+	return ""
+}
+
+// radioItem is the first item in the Radio's bay whose title, after the bay,
+// starts with prefix, or -1.
+func (r *Rack) radioItem(prefix string) int { return r.itemTitled(r.radioBay() + prefix) }
+
 // radioText sets the setting display of the knob whose reset is titled
 // reset: the dot-matrix display just left of the reset, on its line.
 func (r *Rack) radioText(reset, text string) {
-	ri := r.itemTitled(reset)
+	ri := r.radioItem(reset)
 	if ri < 0 {
 		return
 	}

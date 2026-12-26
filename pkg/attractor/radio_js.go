@@ -508,6 +508,7 @@ func radioSelect(sel js.Value, prefix string) {
 func radioStepTrio(sel js.Value, next, home, prev string, toHome func()) trioProgram {
 	return trioProgram{
 		help: []string{next, home, prev},
+		sets: selectStepSets(sel.Get("id").String()),
 		press: func(i int) {
 			switch i {
 			case 0:

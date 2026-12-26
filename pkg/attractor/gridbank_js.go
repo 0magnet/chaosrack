@@ -103,6 +103,7 @@ func selectAt(id string) int {
 func selectorTrio(id, key string) trioProgram {
 	return trioProgram{
 		help: []string{doc(key + "=0"), doc(key + "=1"), doc(key + "=2")},
+		sets: selectStepSets(id),
 		press: func(i int) {
 			stepSelect(id, []int{1, 0, -1}[i])
 		},
@@ -114,6 +115,11 @@ func selectorTrio(id, key string) trioProgram {
 		},
 		drive: []string{id},
 	}
+}
+
+// selectStepSets is what the + 0 − buttons of selector id set.
+func selectStepSets(id string) [][]string {
+	return [][]string{{id + "=" + SelectNext}, {id + "=" + SelectHome}, {id + "=" + SelectPrevious}}
 }
 
 func init() {

@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -9,6 +10,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/led"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -142,7 +144,11 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			// A bank is captured with a family's position on its first member.
 			t := strings.TrimSpace(it.Text)
 			model := c.ID == r.selector && value != "" && (t == r.modelName(value) || t == r.familyFirstName(value))
-			if t != "" && (model || value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, labelOf(c, value))) {
+			label := labelOf(c, value)
+			if label == "—" {
+				label = "none" // as the page's display has it
+			}
+			if t != "" && (model || value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, label)) && !r.onButton(it) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}
 			continue
@@ -155,6 +161,14 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 		best, bestLen = ro, len(it.Text)
 	}
 	return best, best.item >= 0
+}
+
+// onButton reports whether it is the letter on a button that sets controls, as the
+// 0 beside a selector is, which reads like the selector's first position.
+func (r *Rack) onButton(it *rackpic.Item) bool {
+	return slices.ContainsFunc(r.pic.Items, func(b *rackpic.Item) bool {
+		return b != nil && strings.HasPrefix(b.Mark, "set ") && inside(it, [4]float64{b.X, b.Y, b.W, b.H})
+	})
 }
 
 // shown is the number a control's display writes for value, where that is

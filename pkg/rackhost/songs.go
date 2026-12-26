@@ -85,8 +85,7 @@ func (r *Rack) SongsSet(names []string, open func(name string, percent float64) 
 	s.mu.Unlock()
 	r.radio.band, r.radio.filing = radiobrowser.BandFile, true
 	r.radioKnobs(len(names))
-	r.radioText("4.1.1 · Radio / band / reset", r.radio.band.String())
-	r.radioBandKeys()
+	r.radioText("1.1 · Radio / band / reset", r.radio.band.String())
 	r.radioCount(len(names))
 	r.showSongs()
 }
@@ -101,14 +100,16 @@ func (r *Rack) radioKnobs(n int) {
 	for i := range songs {
 		songs[i] = strconv.Itoa(i + 1)
 	}
-	r.radioKnob(radioBand, "band", "4.1.1", "Band", bands, radiobrowser.BandFile.String())
+	r.radioKnob(radioBand, "band", "1.1", "Band", bands, radiobrowser.BandFile.String())
 	if n > 0 {
-		r.radioKnob(radioTune, "tune", "4.11.2", "Tune", songs, songs[0])
+		r.radioKnob(radioTune, "tune", "11.2", "Tune", songs, songs[0])
 	}
 }
 
-// radioKnob makes the cell titled title at loc the selector id, at value.
+// radioKnob makes the cell titled title at loc in the Radio's bay the selector id,
+// at value.
 func (r *Rack) radioKnob(id, label, loc, title string, options []string, value string) {
+	loc = r.radioBay() + loc
 	at := r.itemTitled(loc + " · " + title + " — ")
 	if at < 0 {
 		return
@@ -400,9 +401,9 @@ func (r *Rack) showSongs() {
 		r.radioDots(radioNameChars, title)
 		r.radioSay(said)
 		if n > 0 {
-			r.radioText("4.11.2 · Radio / tune / reset", strconv.Itoa(i+1))
+			r.radioText("11.2 · Radio / tune / reset", strconv.Itoa(i+1))
 		}
-		r.radioText("4.11.3 · Radio / pos / reset", songdeck.Clock(at))
+		r.radioText("11.3 · Radio / pos / reset", songdeck.Clock(at))
 	}
 	if needle := fmt.Sprint(on, tuning, i, n); needle != r.radio.needle {
 		r.radio.needle = needle

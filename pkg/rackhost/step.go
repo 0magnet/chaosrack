@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -181,4 +182,21 @@ func defaultOf(c *racktui.Control) string {
 		return c.Value
 	}
 	return strconv.FormatFloat(c.Def, 'f', -1, 64)
+}
+
+// selectorTurned is what c is set to by v, which is a value or, from the
+// buttons of a selector, which way to turn it: held at the ends, as the page's.
+func selectorTurned(c *racktui.Control, v string) string {
+	at := slices.Index(c.Options, c.Value)
+	switch {
+	case v == attractor.SelectHome:
+		return defaultOf(c)
+	case v == attractor.SelectNext && at+1 < len(c.Options):
+		return c.Options[at+1]
+	case v == attractor.SelectPrevious && at > 0:
+		return c.Options[at-1]
+	case v == attractor.SelectNext || v == attractor.SelectPrevious:
+		return c.Value
+	}
+	return v
 }
