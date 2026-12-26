@@ -81,16 +81,24 @@ func TestMeshTrianglesFarthestFirst(t *testing.T) {
 	}
 }
 
+// Through a triangle the picture has nothing on, the ground is seen, and one of
+// the same mesh farther off only with Holes.
 func TestRenderMeshHoles(t *testing.T) {
 	for _, holes := range []bool{false, true} {
 		dst := image.NewRGBA(image.Rect(0, 0, 20, 20))
 		for i := range dst.Pix {
 			dst.Pix[i] = 255
 		}
-		glass := image.NewRGBA(image.Rect(0, 0, 2, 2))
-		View{Scale: 1, Holes: holes}.RenderMesh(dst, []float32{-1, -1, 0, 0, 0, 3, -1, 0, 1, 0, -1, 3, 0, 0, 1}, []uint16{0, 1, 2}, glass, 2)
-		if seen := dst.RGBAAt(10, 10).R == 255; seen != holes {
-			t.Errorf("with Holes %t what is behind is seen: %t", holes, seen)
+		pic := image.NewRGBA(image.Rect(0, 0, 2, 1)) // clear on the left, red on the right
+		pic.SetRGBA(1, 0, color.RGBA{255, 0, 0, 255})
+		verts := []float32{-1, -1, 0.5, 0, 0, 3, -1, 0.5, 0, 0, -1, 3, 0.5, 0, 0, -1, -1, -0.5, 1, 0, 3, -1, -0.5, 1, 0, -1, 3, -0.5, 1, 0}
+		View{Scale: 1, Holes: holes}.RenderMesh(dst, verts, []uint16{0, 1, 2, 3, 4, 5}, pic, 2)
+		want := color.RGBA{255, 255, 255, 255}
+		if holes {
+			want = color.RGBA{255, 0, 0, 255}
+		}
+		if got := dst.RGBAAt(10, 10); got != want {
+			t.Errorf("with Holes %t it is %v, want %v", holes, got, want)
 		}
 	}
 }

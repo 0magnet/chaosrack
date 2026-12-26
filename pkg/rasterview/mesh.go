@@ -133,10 +133,3 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 // HoleAlpha is how opaque a picture's pixel is, of 255, at the least to hide what
 // is behind it.
 const HoleAlpha = 13
-
-// over is c, whose colors are premultiplied, over under.
-func over(c, under color.RGBA) color.RGBA {
-	left := 255 - uint32(c.A)
-	mix := func(a, b uint8) uint8 { return uint8(uint32(a) + (uint32(b)*left+127)/255) } //nolint:gosec // no more than 255, as a is no more than c.A
-	return color.RGBA{mix(c.R, under.R), mix(c.G, under.G), mix(c.B, under.B), mix(c.A, under.A)}
-}
