@@ -390,6 +390,34 @@ The golden rectangles become three at right angles, whose corners are the icosah
 
 ### form
 
+<!-- key: p.polychora-form -->
+form — which of the six regular solids of four dimensions is drawn.
+5-cell: five tetrahedra, the simplest. tesseract: eight cubes. 16-cell: sixteen tetrahedra. 24-cell: twenty-four octahedra. 120-cell: 120 dodecahedra, with 600 corners. 600-cell: 600 tetrahedra.
+
+### xw
+
+<!-- key: p.polychora-xw -->
+xw — turns the solid from left and right into the fourth direction, in degrees.
+What was near in the fourth direction goes off to the side, and what was at the side comes near.
+
+### yw
+
+<!-- key: p.polychora-yw -->
+yw — turns the solid from up and down into the fourth direction, in degrees.
+
+### zw
+
+<!-- key: p.polychora-zw -->
+zw — turns the solid from front and back into the fourth direction, in degrees.
+
+### view
+
+<!-- key: p.polychora-view -->
+view — how much larger what is near in the fourth direction is drawn.
+At 0 there is no perspective, and the near and the far side of the solid lie on each other. The figure never goes farther out than its corners do.
+
+### form
+
 <!-- key: p.gyroid-form -->
 form — which of the endless curved surfaces is drawn.
 gyroid: Schoen's, with no straight line in it. schwarz-p: a room with a round door in each of its six walls. schwarz-d: tunnels along the diamond's bonds, four meeting at each joint.

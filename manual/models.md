@@ -242,6 +242,15 @@ penrose is Penrose's tiling of thick and thin rhombs, grown by cutting triangles
 sriyantra is the Sri Yantra, whose nine triangles must meet three at a time, an over-determined construction drawn here from solved coordinates (after Kulaichev); in dim 3 it is the Meru, the yantra raised as a mountain.
 The Equation module gives each figure's numbers, Kepler's spheres against the planets' real orbits among them.
 
+### 4-D Solids
+
+<!-- key: model.polychora -->
+4-D Solids — The regular solids of four dimensions, turned there and seen from there. A cube drawn on paper is a square in a square; the tesseract drawn in space is a cube in a cube, the inner one farther off in the fourth direction.
+In our space there are five regular solids. In four dimensions there are six, and form picks among them: the 5-cell, the tesseract, the 16-cell, the 24-cell, the 120-cell and the 600-cell, named for how many solids each is made of.
+xw, yw and zw turn it from one of our three directions into the fourth: its inside comes out through itself, and no edge ever changes length but for how far off it is. view is how strong the perspective is.
+The 24-cell is the odd one. It has nothing like it in our space.
+The corners are H. S. M. Coxeter's (Regular Polytopes, 1973). Put a slow LFO on xw, or the sound.
+
 ### Minimal Surfaces
 
 <!-- key: model.gyroid -->
