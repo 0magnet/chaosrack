@@ -320,6 +320,8 @@ modmx-shape	3.5
 mp-loop	4.6	
 mp-play	4.6	
 mp-rate	4.1	
+mutate-amount	4.2	
+mutate-sheet	11.9	switch thumb drop shadow, label typeface
 palette-drift	5.0	
 palette-shift	4.2	
 pan-x	3.5	
@@ -499,6 +501,12 @@ tm-tempo	4.4
 tm-wave	3.5	
 trail-slider	3.0	
 use-points	5.5	
+video-all	24.8	switch thumb drop shadow, label typeface
+video-band	4.1	
+video-loop	16.8	switch thumb drop shadow, label typeface
+video-pos	3.7	
+video-power	16.6	switch thumb drop shadow, label typeface
+video-sound	24.4	switch thumb drop shadow, label typeface
 view-mon-on	25.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
 view-n	3.0	
 wander-flow	4.5	
