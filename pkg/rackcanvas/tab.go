@@ -395,7 +395,7 @@ func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
 	lines := c.equationLines()
 	var key strings.Builder
 	for _, l := range lines {
-		key.WriteString(l.ID + "=" + l.Text + "\x00")
+		key.WriteString(l.ID + l.Label + l.Text + "\x00")
 	}
 	switch {
 	case key.String() == s.equations:

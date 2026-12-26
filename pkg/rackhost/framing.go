@@ -99,7 +99,10 @@ func (r *Rack) sheetOf(key string, g gridSet, inLat bool) string {
 		for i := range 4 {
 			of += "|" + r.custom.Equation(i)
 		}
-		of += fmt.Sprint(r.custom.Flavor())
+		of += fmt.Sprint(r.custom.Kind())
+		if _, _, w := r.custom.Flavor(); w {
+			of += "|w"
+		}
 	case "stlfile":
 		of += "|" + r.stl.label + "|" + r.value("stlfile-builtin")
 	case "scopetext":

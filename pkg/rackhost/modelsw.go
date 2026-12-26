@@ -75,9 +75,13 @@ func (r *Rack) modelSwitchSet(id string) (more [][2]string) {
 		return more
 	}
 	sw.set(down)
-	// Every latching switch stands where its state does now: this one, if it
-	// would not go, and the others, which one switch can move (Custom's
-	// flavors are one at a time).
+	return modelSwitchesStand(r, sws)
+}
+
+// modelSwitchesStand puts every latching switch where its state is: the one
+// thrown, if it would not go, and the others, which one switch can move
+// (Custom's flavors are one at a time).
+func modelSwitchesStand(r *Rack, sws []modelSwitch) (more [][2]string) {
 	for i, o := range sws {
 		if o.on == nil {
 			continue

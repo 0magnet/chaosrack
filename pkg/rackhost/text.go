@@ -118,9 +118,19 @@ func (r *Rack) stlFileSet(path string) error {
 	return r.set(stlPath, path)
 }
 
-// customControls gives each constant the equations name a knob, and a surface
-// its size, as the page builds them, seeded with the value. Called with r.mu
+// customControls gives each constant the equations name a knob, a surface its
+// size and a shape its ranges, as the page builds them, seeded with the value.
+// Called with r.mu held.
 func (r *Rack) customControls() {
+	for _, k := range r.custom.ShapeKnobsNow() {
+		r.addControl(racktui.Control{
+			ControlInfo: controlspec.ControlInfo{
+				ID: k.ID, Label: k.Label, Module: modelModule,
+				Min: float64(k.Min), Max: float64(k.Max), Step: float64(k.Step), Def: float64(k.Def),
+			},
+			Value: strconv.FormatFloat(float64(r.custom.ShapeValue(k)), 'g', -1, 32),
+		})
+	}
 	if _, surface, _ := r.custom.Flavor(); surface {
 		r.addControl(racktui.Control{
 			ControlInfo: controlspec.ControlInfo{

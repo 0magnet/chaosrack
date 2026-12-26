@@ -6,6 +6,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlspec"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -38,6 +39,11 @@ func (r *Rack) customKnobsPut() {
 	if v, ok := r.knobValue("custom-extent"); ok {
 		c.SetExtent(float32(v))
 	}
+	for _, k := range attractor.ShapeKnobs {
+		if v, ok := r.knobValue(k.ID); ok {
+			c.ShapeValueSet(k, float32(v))
+		}
+	}
 }
 
 // customFigure is Custom's figure at its flavor. Called with r.mu held.
@@ -47,7 +53,10 @@ func (r *Rack) customFigure() (attractor.Figure, error) {
 	if err := c.Err(); err != "" {
 		return attractor.Figure{}, errors.New("custom: " + err)
 	}
-	if _, surface, _ := c.Flavor(); surface {
+	switch c.Kind() {
+	case attractor.CustomShape:
+		return c.ShapeFigure(), nil
+	case attractor.CustomSurface:
 		_, pv := c.SurfaceKey()
 		v := c.SurfaceLines(pv, surfaceSlices, surfaceRes)
 		f := attractor.Figure{Kind: attractor.FigureLines}
@@ -72,30 +81,61 @@ const surfaceSlices, surfaceRes = 18, 56
 // a flow. Called with r.mu and the sound's lock held.
 func (r *Rack) customSwitches() []modelSwitch {
 	c := r.custom
-	flavor := func(set func(iter, surf, w *bool)) func(bool) {
-		return func(bool) {
-			i, s, w := c.Flavor()
-			set(&i, &s, &w)
-			r.params.Use(func() { c.SetFlavor(i, s, w) })
-			r.customControls() // a surface has a size
-			r.refigure.Store(true)
+	kind := func(k attractor.CustomKind) modelSwitch {
+		return modelSwitch{
+			legend: attractor.CustomKindNames[k],
+			on:     func() bool { return c.Kind() == k },
+			set: func(v bool) {
+				if v {
+					r.customKindSet(k)
+				} else if c.Kind() == k {
+					r.customKindSet(attractor.CustomFlow)
+				}
+			},
 		}
 	}
 	return []modelSwitch{
-		{legend: "iter",
-			on: func() bool { i, _, _ := c.Flavor(); return i },
-			set: func(v bool) {
-				flavor(func(i, s, _ *bool) { *i = v; *s = *s && !v })(v)
-			}},
-		{legend: "surf",
-			on: func() bool { _, s, _ := c.Flavor(); return s },
-			set: func(v bool) {
-				flavor(func(i, s, _ *bool) { *s = v; *i = *i && !v })(v)
-			}},
+		kind(attractor.CustomMap), kind(attractor.CustomSurface),
 		{legend: "4d w",
-			on:  func() bool { _, _, w := c.Flavor(); return w },
-			set: func(v bool) { flavor(func(_, _, w *bool) { *w = v })(v) }},
+			on: func() bool { _, _, w := c.Flavor(); return w },
+			set: func(v bool) {
+				k := c.Kind()
+				c.SetFlavor(false, false, v)
+				r.customKindSet(k)
+			}},
 	}
+}
+
+// customKindSet has the equations read as k, and gives that kind's knobs a
+// place. Called with r.mu held.
+func (r *Rack) customKindSet(k attractor.CustomKind) {
+	r.custom.KindSet(k)
+	r.params.Use(r.custom.Compile)
+	r.customControls()
+	for n := range 4 {
+		if i, ok := r.byID["custom-eq-"+strconv.Itoa(n)]; ok {
+			r.ctls[i].Label = attractor.CustomEquationLabel(k, n)
+		}
+	}
+	if i, ok := r.byID[attractor.CustomKindID]; ok {
+		r.ctls[i].Value = strconv.Itoa(int(k))
+		r.turn(&r.ctls[i])
+	}
+	r.refigure.Store(true)
+}
+
+// customKindTurned is the KIND selector turned. Called with r.mu and the
+// sound's lock held.
+func (r *Rack) customKindTurned() (more [][2]string) {
+	k := attractor.CustomKindOf(r.value(attractor.CustomKindID))
+	if k == r.custom.Kind() {
+		return nil
+	}
+	r.customKindSet(k)
+	if r.panelModel() != dynamics.CustomKey {
+		return nil // the switches are another model's
+	}
+	return modelSwitchesStand(r, r.customSwitches())
 }
 
 // knobValue is a control's value as a number, a route's or a grid cell's where

@@ -53,7 +53,7 @@ type EquationLine struct {
 const equationPrefix = "custom-eq-"
 
 // equationLines are the custom equations the model takes now, labeled as
-// the page labels them (pkg/attractor equation_js.go).
+// the rack labels them.
 func (c *Canvas) equationLines() []EquationLine {
 	var out []EquationLine
 	for _, i := range c.surf.TextInUse() {
@@ -62,7 +62,7 @@ func (c *Canvas) equationLines() []EquationLine {
 		if !ok || len(n) != 1 || n[0] < '0' || n[0] > '3' {
 			continue
 		}
-		label := "d" + string("xyzw"[n[0]-'0']) + "/dt ="
+		label := ctl.Label + " ="
 		out = append(out, EquationLine{ID: ctl.ID, Label: label, Text: ctl.Value})
 	}
 	return out

@@ -233,6 +233,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.gameSet(id)
 	case strings.HasPrefix(id, "model-sw-"):
 		more = r.modelSwitchSet(id)
+	case id == attractor.CustomKindID:
+		more = r.customKindTurned()
 	case id == micSwitch:
 		r.micSet()
 	case id == attractor.MixEchoID:
