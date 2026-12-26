@@ -47,6 +47,12 @@ var modelForms = map[string][]formPreset{
 	"knots": formsOf("knots-form", knottube.FormNames,
 		formPreset{"torus-3-5", [][2]string{{"knots-around", "3"}, {"knots-through", "5"}, {"knots-thick", "0.08"}}},
 		formPreset{"torus-3-6", [][2]string{{"knots-around", "3"}, {"knots-through", "6"}, {"knots-thick", "0.08"}}}),
+	"vibration": {
+		{"square", nil},
+		{"round", [][2]string{{"vibration-form", "1"}, {"vibration-a", "3"}}},
+		{"ball", [][2]string{{"vibration-form", "2"}, {"vibration-a", "3"}}},
+		{"sand", [][2]string{{"vibration-a", "7"}, {"vibration-b", "3"}, {"vibration-show", "1"}}},
+	},
 }
 
 // formsOf is a still of every form on the FORM knob id, then more.

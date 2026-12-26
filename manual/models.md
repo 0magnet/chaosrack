@@ -355,6 +355,17 @@ dim 2 is the annulus, the band a segment sweeps around a point, with the torus's
 Magnetosphere — A visualization of magnetic field lines surrounding a dipole, similar to Earth's magnetosphere that shields the planet from solar wind.
 It takes the gradient like any model, by height (Z) unless SRC says otherwise. Seen from a pole the default two-color map can look like one color: a many-color map such as magma, on Layers · Colors, shows it plainly.
 
+### Vibrating Shapes
+
+<!-- key: model.vibration -->
+Vibrating Shapes — How a plate or a ball bends while it rings. E. Chladni strewed sand on brass plates and bowed them (1787): the sand jumps away from what moves and gathers on the lines that stay still.
+form picks a square plate, a round plate or a ball. a and b pick the mode, which is one of the ways it can ring, each with a pitch of its own. MODE under the knobs says which it is.
+Nothing moves by itself. phase is where in its swing the shape is: farthest at 0, flat at 90 and farthest the other way at 180, so a fast LFO or the sound on phase makes it ring.
+show draws the shape as a net, the still lines alone, or both. twin adds the mode's twin, which sounds the same pitch and has its lines elsewhere.
+With foll on, the loudest note chooses the mode whose pitch is nearest to it, counted from C1 as the lowest, and bends the shape as strongly as it sounds. In silence it lies flat.
+The round plate is worked out for a free edge (A. Leissa, Vibration of Plates, NASA SP-160, 1969), and the ball's shapes are the spherical harmonics.
+The square plate is the usual near enough formula (P. Bourke, Chladni plate interference surfaces), for a true one has no short formula.
+
 ### STL File
 
 <!-- key: model.stlfile -->

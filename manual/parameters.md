@@ -581,6 +581,58 @@ Past where two strands meet, the tubes run into each other.
 <!-- key: p.knots-lines -->
 lines — how closely the tube is ruled: more lines show its shape better.
 
+### form
+
+<!-- key: p.vibration-form -->
+form — what rings: a square plate, a round plate or a ball.
+
+### a
+
+<!-- key: p.vibration-a -->
+a — the first number of the mode.
+On a square plate it is how many half waves there are along one side. On a round plate it is how many still lines go through the middle, and on a ball how many go through the poles.
+
+### b
+
+<!-- key: p.vibration-b -->
+b — the second number of the mode.
+On a square plate it is how many half waves there are along the other side. On a round plate and a ball it is how many still circles go round the middle or the axis.
+Where a and b name no way to ring, the nearest that is one is taken, and MODE shows it.
+
+### twin
+
+<!-- key: p.vibration-twin -->
+twin — how much of the mode's twin is added, or taken away below 0.
+On a square plate the twin has a and b changed about, and the still lines join and part as it is turned. On the others it is the same mode turned, so the lines go round.
+
+### phase
+
+<!-- key: p.vibration-phase -->
+phase — where in its swing the shape is, in degrees: 0 is farthest, 90 flat, 180 farthest the other way.
+Modulate it for the shape to ring.
+
+### depth
+
+<!-- key: p.vibration-depth -->
+depth — how far the shape bends. A real plate bends less than you could see.
+
+### show
+
+<!-- key: p.vibration-show -->
+show — what is drawn.
+net: the shape itself. sand: the lines that stay still, where sand gathers. both: one on the other.
+
+### lines
+
+<!-- key: p.vibration-lines -->
+lines — how closely the net is ruled.
+
+### follow
+
+<!-- key: p.vibration-follow -->
+follow — has the loudest note choose the mode and bend the shape.
+A higher note chooses a mode with more lines, by the pitch the shape itself would have: the lowest mode is at C1, and notes close together may choose the same one. a and b are left alone meanwhile, and take over again when it is off.
+
 ### Quad window
 
 <!-- key: p.quad-win -->

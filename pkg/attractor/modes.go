@@ -46,7 +46,7 @@ var modelGroups = []modelGroup{
 	// equation (implicitsurface.go), several to a model on its FORM knob.
 	{"Geometry", []Model{
 		modelPolyhedron, modelChestahedron, modelSacred, modelPolychora, modelGyroid, modelSoapFilm, modelAlgebraic, modelOneSided, modelKnots,
-		modelNestedCube, modelGlobe, modelTorus, modelMagnetosphere,
+		modelNestedCube, modelGlobe, modelTorus, modelMagnetosphere, modelVibration,
 	}},
 	// The turtle is not geometry. It is an integer sequence read as
 	// turn-and-step — arithmetic that happens to draw — with its own camera,
