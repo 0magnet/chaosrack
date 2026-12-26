@@ -159,7 +159,7 @@ func (s Shape) tube(strand, rings, sides int) []sheet.Point {
 // Draw is the knot's lines.
 func Draw(s Shape) geom.Lines {
 	strands := s.Strands()
-	rings, sides, fine := max(s.Lines, 3)*8/strands, max(s.Lines/2, 3), 1
+	rings, sides := max(s.Lines, 3)*8/strands, max(s.Lines/2, 3)
 	if s.Draft {
 		rings, sides = rings/2, max(sides*2/3, 3)
 	}
@@ -174,7 +174,7 @@ func Draw(s Shape) geom.Lines {
 			curve(&out, func(t float64) sheet.Point { return s.At(strand, t) }, 2*rings)
 			continue
 		}
-		sheet.Sheet{Along: rings, Across: sides, Fine: fine, ClosedU: true, ClosedV: true}.DrawPoints(&out, s.tube(strand, rings, sides))
+		sheet.Sheet{Along: rings, Across: sides, Fine: 1, ClosedU: true, ClosedV: true}.DrawPoints(&out, s.tube(strand, rings, sides))
 	}
 	return out
 }
