@@ -82,7 +82,7 @@ The UI is tested in a real browser over the Chrome DevTools Protocol
 | `golden` | fixed states: render sanity, permalink round-trip, golden images |
 | `sweep` | every model and switch in order, with the monkey's invariants (`make sweep`) |
 | `lint` | panel faults (overflow, overlap, centering, tooltips) by address (`make lint-panel`) |
-| `layout` · `html` · `css` | geometry invariants · DOM validity · unused and conflicting CSS |
+| `layout` · `html` · `css` | geometry invariants, and with `--serve` that nothing on the panel moves · DOM validity · unused and conflicting CSS |
 | `modules` · `portraits` · `shots` · `gifs` | capture the module reference, model images, hero/contact sheets, animations |
 | `readme` · `site` | write the pages of `docs/models` and `docs/modules` · the website's model pages (`--check` and `--site-check` to verify) |
 | `catalog` | capture the native rack's panel |

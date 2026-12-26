@@ -68,6 +68,8 @@ func runSub(sub string) {
 		picturesPrepare()
 	case "parity":
 		parityPrepare()
+	case "layout":
+		surfacePrepare()
 	case "panelrise":
 		panelRisePrepare()
 	case "drags":

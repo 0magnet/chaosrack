@@ -41,6 +41,7 @@ var (
 	headless    = fs.Bool("headless", false, "run in a private headless browser instead of attaching to one (nothing on screen, fresh storage)")
 	serveBin    = fs.String("serve", "", "start this chaosrack binary on a free port and test it, rather than a server already running at --target")
 	browser     = fs.String("browser", "", "browser for --headless (default: $CHROME, then brave, chromium, google-chrome)")
+	parityAngle = fs.String("parity-angle", "swiftshader", "parity, and layout: the browser's ANGLE backend (gl-egl on a desktop with a GPU)")
 	browserPort = fs.Int("browser-port", 0, "--headless: the browser's debugging port (default a free one)")
 )
 

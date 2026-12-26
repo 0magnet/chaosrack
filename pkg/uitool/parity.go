@@ -47,7 +47,6 @@ var (
 	parityOut      = fs.String("parity-out", "parity-out", "parity: where the ranked differences, the worst crops and both stitched panels go")
 	parityBaseline = fs.String("parity-baseline", "pkg/uitool/testdata/parity.tsv", "parity: each control's accepted difference")
 	parityUpdate   = fs.Bool("parity-update", false, "parity: write the baseline from this run instead of checking against it")
-	parityAngle    = fs.String("parity-angle", "swiftshader", "parity: the browser's ANGLE backend (gl-egl on a desktop with a GPU)")
 	parityCrops    = fs.Int("parity-crops", 24, "parity: how many of the worst controls to write side by side")
 	parityLimit    = fs.Float64("parity-limit", 3, "parity: the limit of a control the baseline does not name")
 )
