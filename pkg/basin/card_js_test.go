@@ -1,0 +1,74 @@
+//go:build js && wasm
+
+package basin
+
+import (
+	"syscall/js"
+	"testing"
+	"time"
+)
+
+// A card's maps against those made here, in a browser: under Node there is no
+// WebGL and it skips. make test-browser runs it.
+func TestCardMakesTheMap(t *testing.T) {
+	card := &Card{}
+	if !card.Ready() {
+		t.Skip("no WebGL 2: run under a browser (make test-browser)")
+	}
+	const side = 128
+	for i := range Systems {
+		v := View{System: i}
+		if Systems[i].Name == "leipnik" {
+			v.Slice = 0.3 // at 0 the edge of the map is a line of its own
+		}
+		known := NewEnds(&Systems[i], 0, 0, v.Slice)
+		known.Seed(v, time.Hour)
+		here, there := newChart(v, known, side, cardFirst), newChart(v, known, side, cardFirst)
+		began := time.Now()
+		for !here.Finished() {
+			here.Work(time.Hour)
+		}
+		cpu := time.Since(began)
+		began = time.Now()
+		for time.Since(began) < time.Minute && !there.Finished() {
+			card.Settle(there)
+			frameWait()
+		}
+		if !there.Finished() {
+			t.Fatalf("%s: the card has not finished in a minute", Systems[i].Name)
+		}
+		apart, late := 0, 0
+		for k := range here.Ends {
+			switch {
+			case here.Ends[k] != there.Ends[k]:
+				apart++
+			case abs(here.Ticks[k]-there.Ticks[k]) > 1+0.05*here.Ticks[k]:
+				late++
+			}
+		}
+		t.Logf("%s: %v here and %v on the card, %.2f%% end elsewhere and %.2f%% at another time", Systems[i].Name, cpu, time.Since(began),
+			100*float64(apart)/side/side, 100*float64(late)/side/side)
+		if part := float64(apart) / side / side; part > cardApart[Systems[i].Name] {
+			t.Errorf("%s: %.3f of the points end elsewhere on the card, %v at the most", Systems[i].Name, part, cardApart[Systems[i].Name])
+		}
+	}
+}
+
+// cardApart is how much of each map may end elsewhere in single precision: what
+// lies in the finest of its borders, or was about a strange set for long.
+var cardApart = map[string]float64{"magnets": 0.02, "newton": 0.001, "duffing": 0.3, "henon": 0.05, "leipnik": 0.1, "lorenz": 0.05}
+
+func abs(x float32) float32 { return max(x, -x) }
+
+// frameWait lets the browser go on to its next frame.
+func frameWait() {
+	done := make(chan struct{})
+	var f js.Func
+	f = js.FuncOf(func(js.Value, []js.Value) any {
+		close(done)
+		f.Release()
+		return nil
+	})
+	js.Global().Call("setTimeout", f, 16)
+	<-done
+}

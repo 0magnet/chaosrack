@@ -1,0 +1,153 @@
+//go:build js && wasm
+
+package basin
+
+// The graphics card's twin of Settle, a pixel a point, in single precision.
+// card_js_test.go holds the two together.
+
+const cardVertex = `#version 300 es
+void main() {
+  gl_Position = vec4(vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+// cardPlaces is how many places of rests and cycles there is room for, and
+// cardSets how many sets.
+const (
+	cardPlaces = 64
+	cardSets   = 4
+)
+
+const cardHead = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler3D;
+uniform vec4 grid;    // step, side, first point, points a row
+uniform vec3 view;    // the middle and half the side
+uniform float slice;
+uniform vec2 k;       // the constants
+uniform int ticks;
+uniform vec4 unit;
+uniform float far;
+uniform int places;
+uniform vec4 place[64];
+uniform vec2 near[64]; // one over how near, squared, and which end
+uniform int sets;
+uniform vec3 low[4];
+uniform vec3 per[4];
+uniform float setEnd[4];
+uniform usampler3D boxes;
+uniform float drive[97];
+out vec4 color;
+`
+
+const cardMain = `
+void main() {
+  float at = grid.z + floor(gl_FragCoord.y) * grid.w + floor(gl_FragCoord.x);
+  float row = floor(at / grid.w);
+  vec2 p = (vec2(at - row * grid.w, row) * grid.x + 0.5) * 2.0 / grid.y - 1.0;
+  vec4 v = start(view.xy + view.z * vec2(p.x, -p.y));
+  ivec4 stay = ivec4(0);
+  float before = -1.0;
+  float end = 255.0, took = float(ticks);
+  for (int tick = 0; tick < ticks && end == 255.0; tick++) {
+    float closest = -1.0;
+    for (int i = 0; i < places; i++) {
+      vec4 a = (v - place[i]) * unit;
+      float d = dot(a, a) * near[i].x;
+      if (d < 1.0) {
+        end = near[i].y;
+        took = float(tick);
+        if (before > 1.0 && d > 0.0) took -= clamp(log(d) / log(d / before), 0.0, 1.0);
+        break;
+      }
+      closest = closest < 0.0 ? d : min(closest, d);
+    }
+    if (end != 255.0) break;
+    before = closest;
+    for (int i = 0; i < sets; i++) {
+      vec3 b = (v.xyz - low[i]) * per[i];
+      if (any(lessThan(b, vec3(0.0))) || any(greaterThanEqual(b, vec3(64.0))) ||
+          texelFetch(boxes, ivec3(b) + ivec3(0, 0, 64 * i), 0).r == 0u) {
+        stay[i] = 0;
+      } else if (++stay[i] == 40) {
+        end = setEnd[i];
+        took = float(tick - 39);
+        break;
+      }
+    }
+    if (end != 255.0) break;
+    go(v);
+    vec4 f = v * unit;
+    if (!(dot(f, f) < far)) {
+      end = 254.0;
+      took = float(tick);
+    }
+  }
+  float part = floor(clamp(took / float(ticks), 0.0, 1.0) * 65535.0 + 0.5);
+  color = vec4(end, floor(part / 256.0), mod(part, 256.0), 255.0) / 255.0;
+}`
+
+// cardFlow is go for a flow with a field of its own, steps of h a tick.
+const cardFlow = `
+void go(inout vec4 v) {
+  for (int i = 0; i < steps; i++) {
+    vec4 a = field(v), b = field(v + h / 2.0 * a), c = field(v + h / 2.0 * b), d = field(v + h * c);
+    v += h / 6.0 * (a + 2.0 * b + 2.0 * c + d);
+  }
+}`
+
+const cardPlain = `
+vec4 start(vec2 p) { return vec4(p, 0.0, 0.0); }`
+
+const cardSliced = `
+vec4 start(vec2 p) { return vec4(p, slice, 0.0); }`
+
+// cardLaws are the systems, by System.Name.
+var cardLaws = map[string]string{
+	"magnets": `
+const int steps = 2;
+const float h = 0.05;
+vec4 start(vec2 p) { return vec4(p, slice * vec2(-p.y, p.x)); }
+vec2 pull(vec2 at, vec2 magnet) {
+  vec2 d = magnet - at;
+  float r = dot(d, d) + k.x * k.x;
+  return d / (r * sqrt(r));
+}
+vec4 field(vec4 v) {
+  return vec4(v.zw, -0.25 * v.xy - k.y * v.zw + pull(v.xy, vec2(0.57735026919, 0.0)) +
+    pull(v.xy, vec2(-0.28867513459, -0.5)) + pull(v.xy, vec2(-0.28867513459, 0.5)));
+}` + cardFlow,
+	"newton": cardPlain + `
+void go(inout vec4 v) {
+  vec2 b = vec2(1.0, 0.0);
+  for (int i = 1; i < int(k.x); i++) b = vec2(b.x * v.x - b.y * v.y, b.x * v.y + b.y * v.x);
+  float s = dot(b, b);
+  if (s < 1e-30) {
+    v.x = 1e30;
+    return;
+  }
+  v.xy -= k.y / k.x * (v.xy - vec2(b.x, -b.y) / s);
+}`,
+	"duffing": cardPlain + `
+vec2 field(vec2 v, float push) { return vec2(v.y, v.x - v.x * v.x * v.x - k.y * v.y + push); }
+void go(inout vec4 v) {
+  const float h = 0.11382583889;
+  for (int i = 0; i < 48; i++) {
+    vec2 a = field(v.xy, drive[2 * i]), b = field(v.xy + h / 2.0 * a, drive[2 * i + 1]);
+    vec2 c = field(v.xy + h / 2.0 * b, drive[2 * i + 1]), d = field(v.xy + h * c, drive[2 * i + 2]);
+    v.xy += h / 6.0 * (a + 2.0 * b + 2.0 * c + d);
+  }
+}`,
+	"henon": cardPlain + `
+void go(inout vec4 v) { v.xy = vec2(1.0 - k.x * v.x * v.x + v.y, -k.y * v.x); }`,
+	"leipnik": cardSliced + `
+const int steps = 2;
+const float h = 0.05;
+vec4 field(vec4 v) {
+  return vec4(-k.x * v.x + v.y + 10.0 * v.y * v.z, -v.x - 0.4 * v.y + 5.0 * v.x * v.z, k.y * v.z - 5.0 * v.x * v.y, 0.0);
+}` + cardFlow,
+	"lorenz": cardSliced + `
+const int steps = 5;
+const float h = 0.01;
+vec4 field(vec4 v) { return vec4(10.0 * (v.y - v.x), v.x * (k.x - v.z) - v.y, v.x * v.y - k.y * v.z, 0.0); }` + cardFlow,
+}
