@@ -1409,6 +1409,25 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .radio-seek{display:flex;gap:calc(3*var(--mm));}
 #radio-module .demo-btn{margin-top:calc(1*var(--mm));}
 
+/* Video module: the Radio's columns, with a monitor in place of the dial. What
+   is on lies over the canvas as the element it plays in, so a picture the page
+   may show but not read is seen here all the same. */
+#video-module .video-setcell{grid-row:1 / span 3;grid-column:span 9;width:calc(8*var(--kpitch) + var(--kcol));height:calc(3*var(--krow));
+  display:flex;flex-direction:row;align-items:stretch;box-sizing:border-box;
+  background:linear-gradient(#14181d,#0e1115);border:1px solid #232a31;border-radius:4px;box-shadow:inset 0 1px 0 #2a323b;
+  gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
+.video-set{display:flex;flex-direction:column;flex:0 0 auto;justify-content:space-between;}
+#video-module .video-face{flex:0 0 auto;box-sizing:border-box;width:calc(704px*var(--kscale,1));}
+#video-module .video-face canvas{width:100%;height:auto;aspect-ratio:16/9;}
+.video-face>:is(video,img){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
+  border-radius:2px;pointer-events:none;}
+.video-side{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;gap:calc(3*var(--mm));}
+#video-module .radio-name.dmdwin{width:auto;max-width:100%;flex:0 0 auto;align-self:flex-start;justify-content:flex-start;}
+#video-module #video-now.dmdwin{--dmd-pitch:calc(3px*var(--kscale,1));height:auto;padding:calc(6px*var(--kscale,1)) calc(7px*var(--kscale,1));}
+#video-module .radio-name.fail{--led-col:#e0805a;--led-glow:#a04a2a;}
+.video-under{display:flex;align-items:center;justify-content:space-around;gap:calc(3*var(--mm));}
+#video-module .demo-btn{margin-top:calc(1*var(--mm));}
+
 /* Patchbay program bank: two columns down the panel rather than a line of
    nine across it. Nine buttons in a row were 270px and made the module two
    slots wide on their own. STO spans both columns, as the odd one out. */

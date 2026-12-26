@@ -35,7 +35,7 @@ Video — the camera, which the rack reads as a picture: behind the model, on it
 <!-- key: cam-sw-cell -->
 CAM — the camera. Off as the rack opens, so nothing watches the room until asked;
 on, the page asks the browser for it, and the native rack opens /dev/video0 on Linux or the file its --camera flag names.
-A video or a picture dropped on the page, or named with ?camera=, plays as the camera instead.
+What the Video bay has on is the camera too, and CAM is on with it; so is a picture dropped on the page, or a video or picture named with ?camera=.
 A refusal or no camera puts CAM back off and says why. Not on Android yet.
 
 ### Solo

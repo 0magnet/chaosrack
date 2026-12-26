@@ -29,6 +29,8 @@ type audioModes struct {
 	// tuned is the stream the Radio module put on in place of the capture,
 	// "" when it has none.
 	tuned string
+	// video is that it is the sound of what the Video bay has on (videoplayer_js.go).
+	video bool
 	// micOn is the Mixer's MIC switch: the capture is the microphone
 	// (mic_js.go). Off, it is the server's feed or the page's own speakers.
 	micOn      bool
@@ -435,6 +437,10 @@ func (au *audioModes) showAudioStatus(msg string) {
 // there. What the rack plays is captured with it, so the models still draw
 // the instruments. "" puts the capture back as it was.
 func (au *audioModes) tune(u string) {
+	if au.video && u != "" {
+		video.soundTaken()
+	}
+	au.video = false
 	if au.source != nil {
 		au.source.Close()
 	}

@@ -7,7 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/songdeck"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -38,6 +38,7 @@ type webcam struct {
 	stream  js.Value // the camera's MediaStream, while it is the source
 	fileURL string   // a dropped or linked file's URL, while it is the source
 	still   bool     // media is a picture, not a video
+	given   bool     // media is the Video bay's (video_js.go), to stop and let go of there
 
 	tex   js.Value
 	texAt float64 // the frame the texture was last filled in
@@ -74,18 +75,25 @@ func camBoot() {
 			return js.Value{}, false
 		}
 		t := f.Get("type").String()
-		if songdeck.Song(f.Get("name").String(), t) {
-			return f, false // the Radio's, though a browser may call an ogg a video
-		}
-		return f, strings.HasPrefix(t, "video/") || strings.HasPrefix(t, "image/")
+		return f, strings.HasPrefix(t, "image/")
 	}
 	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if dt := a[0].Get("dataTransfer"); dt.Truthy() && len(droppedFolders(dt)) == 0 {
+			clips := videosAmong(dt.Get("files"), false)
+			if len(clips) > 0 && len(songsAmong(dt.Get("files"), false)) > 0 {
+				setSwitch(videoSound, false) // the songs are what is heard
+			}
+			if video.load(clips) {
+				a[0].Call("preventDefault")
+				return nil
+			}
+		}
 		f, ok := files(a[0])
 		if !ok {
 			return nil
 		}
 		a[0].Call("preventDefault")
-		cam.fileSet(js.Global().Get("URL").Call("createObjectURL", f).String(), strings.HasPrefix(f.Get("type").String(), "image/"))
+		cam.fileSet(js.Global().Get("URL").Call("createObjectURL", f).String(), true)
 		return nil
 	}))
 	js.Global().Set("rackcamera", js.FuncOf(func(_ js.Value, a []js.Value) any {
@@ -122,14 +130,20 @@ func (c *webcam) set(on bool) {
 	c.on = on
 	c.failed = false
 	if !on {
+		given := c.given
 		c.fileURL = ""
 		c.release()
+		if given {
+			video.stop()
+		}
 		return
 	}
+	video.clear()
 	if c.fileURL != "" {
 		c.mediaStart()
 		return
 	}
+	c.still = false // the picture given before is gone
 	nav := js.Global().Get("navigator").Get("mediaDevices")
 	if !nav.Truthy() || !nav.Get("getUserMedia").Truthy() {
 		c.fail("this browser gives the page no camera")
@@ -174,6 +188,9 @@ func (c *webcam) set(on bool) {
 
 // fileSet makes a video or picture at url the camera, and CAM on.
 func (c *webcam) fileSet(url string, still bool) {
+	if c.given {
+		video.clear()
+	}
 	if c.on {
 		c.release()
 		c.on = false
@@ -192,12 +209,12 @@ func (c *webcam) mediaStart() {
 		img.Set("crossOrigin", "anonymous")
 		img.Set("src", c.fileURL)
 		c.media = img
+		video.cameraShown(img, "Picture")
 		return
 	}
 	v := dom.Doc.Call("createElement", "video")
 	v.Set("muted", true)
 	v.Set("playsInline", true)
-	v.Set("autoplay", true)
 	v.Set("crossOrigin", "anonymous")
 	if c.stream.Truthy() {
 		v.Set("srcObject", c.stream)
@@ -206,6 +223,11 @@ func (c *webcam) mediaStart() {
 		v.Set("src", c.fileURL)
 	}
 	c.media = v
+	if c.stream.Truthy() {
+		video.cameraShown(v, "Camera")
+	} else {
+		video.cameraShown(v, "Video by its address")
+	}
 	if p := v.Call("play"); p.Truthy() && p.Get("catch").Truthy() {
 		var catch js.Func
 		catch = js.FuncOf(func(_ js.Value, a []js.Value) any {
@@ -227,6 +249,7 @@ func (c *webcam) fail(why string) {
 	setSwitch(camSwitch, false)
 	c.on = false
 	c.release()
+	video.cameraFailed(why)
 }
 
 // release stops the camera and lets the file go.
@@ -234,15 +257,62 @@ func (c *webcam) release() {
 	if c.stream.Truthy() {
 		camStreamStop(c.stream)
 	}
-	if c.media.Truthy() {
+	if c.media.Truthy() && !c.given {
 		if !c.still {
 			c.media.Call("pause")
 			c.media.Set("srcObject", js.Null())
 		}
 		c.media.Call("removeAttribute", "src")
+		video.cameraGone()
 	}
-	c.stream, c.media = js.Undefined(), js.Undefined()
+	c.stream, c.media, c.given = js.Undefined(), js.Undefined(), false
 	c.frame, c.texAt, c.readAt = nil, 0, 0
+}
+
+// give makes media, which the Video bay plays, the camera, and CAM on.
+func (c *webcam) give(media js.Value) {
+	c.release()
+	c.media, c.given, c.still, c.fileURL = media, true, false, ""
+	c.on, c.failed = true, false
+	setSwitch(camSwitch, true)
+}
+
+// take is the Video bay taking back what it gave, and CAM off.
+func (c *webcam) take() {
+	if !c.given {
+		return
+	}
+	c.release()
+	c.on = false
+	setSwitch(camSwitch, false)
+}
+
+// webcamUpload fills the texture bound on gl with media, and webcamPixels answers
+// the pixels of media drawn w by h on ctx, null where the browser will not have
+// them read. In JS, as it throws.
+var (
+	webcamUpload = videoJS("gl, media", `
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media); return true; } catch (e) { return false; }
+finally { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }`)
+	webcamPixels = videoJS("ctx, media, w, h", `
+try { ctx.drawImage(media, 0, 0, w, h); return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer); } catch (e) { return null; }`)
+)
+
+// barred is the browser no longer letting the page read what it did.
+func (c *webcam) barred() {
+	c.read = js.Undefined() // it may not be read again either
+	c.bar()
+	video.barred()
+}
+
+// bar is the Video bay having a picture on that the page may not read: there is
+// none for what reads the camera, which it has said already.
+func (c *webcam) bar() {
+	c.release()
+	c.on = false
+	setSwitch(camSwitch, false)
+	c.failed = true
 }
 
 func camStreamStop(s js.Value) {
@@ -281,7 +351,11 @@ func (c *webcam) texture() (js.Value, bool) {
 		return js.Undefined(), false
 	}
 	if c.texAt != frameNowMs || !c.tex.Truthy() {
-		uploadCanvasTexture(&c.tex, c.media)
+		canvasTextureBind(&c.tex)
+		if !webcamUpload(glctx.GL, c.media).Bool() {
+			c.barred()
+			return js.Undefined(), false
+		}
 		c.texAt = frameNowMs
 	}
 	return c.tex, true

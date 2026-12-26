@@ -1354,6 +1354,7 @@ func wirePanelSwitches() {
 	wireRegionSwitch()
 	recmod.wireRecordModule()
 	radio.wireRadioModule()
+	video.wireVideoModule()
 	wireViewMonitor()
 	wireJamSwitch()
 	wireMIDISwitch()

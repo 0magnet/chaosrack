@@ -37,6 +37,7 @@ const (
 	secUtility = "utility" // where a module nobody has placed lands, to be noticed
 	secRadio   = "radio"   // the Radio module: stations to play into the rack
 	secEffects = "effects" // what is done to the rack's sound on its way out
+	secVideo   = "video"   // the Video module: pictures to play into the rack
 )
 
 // The rack opens with the instrument: the model rows, with the running
@@ -67,7 +68,9 @@ const (
 // before them has room for.
 //
 // EFFECTS, under the Radio, whose sound it is most often on.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true}
+//
+// VIDEO, a tuner as wide as the Radio, under what its sound goes through too.
+var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true, secVideo: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -77,6 +80,7 @@ var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadi
 //	the console
 //	RADIO, the tuner: the first source of sound
 //	EFFECTS, what is done to it and to the rest of the rack's sound
+//	VIDEO, the other tuner, whose picture is the camera's
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
 //	UTILITY
 //
@@ -89,7 +93,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secRadio, secEffects, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secRadio, secEffects, secVideo, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -118,6 +122,7 @@ var sectionTitle = map[string]string{
 	secUtility: "UTILITY",
 	secRadio:   "RADIO",
 	secEffects: "EFFECTS",
+	secVideo:   "VIDEO",
 }
 
 // moduleSection is the bay a module belongs in. A module nobody has placed

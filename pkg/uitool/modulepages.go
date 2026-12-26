@@ -25,7 +25,7 @@ var modulePageList = []modulePage{
 	{"record-and-measure.md", "Record and measure", "Recording, presets, the look of the panel, and the meters."},
 	{"scopes-and-generators.md", "Scopes and generators", "Four oscilloscopes, and four generators to feed them or anything else."},
 	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer."},
-	{"play.md", "Play", "What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper."},
+	{"play.md", "Play", "What plays: the radio, the video bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper."},
 	{"mix-and-modulate.md", "Mix and modulate", "Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats."},
 	{"effects.md", "Effects", "The rack's own sound changed as it plays: the wobbulator, drive and echo, and thirteen more, from a filter sweep to a tape that stops."},
 }

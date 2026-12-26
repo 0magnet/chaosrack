@@ -7,10 +7,12 @@ never turned on by itself, as MIC is not.
 ## Where the picture comes from
 
 - **On the page**, CAM asks the browser for the camera (`getUserMedia`,
-  640 by 480 at 30 frames a second if the camera offers it). A video or a
-  picture dropped on the page, or named in the address as `?camera=URL`, is
-  played in its place, looping. `window.rackcamera("")` goes back to the
-  camera.
+  640 by 480 at 30 frames a second if the camera offers it). A picture
+  dropped on the page, or a video or picture named in the address as
+  `?camera=URL`, is shown in its place, a video looping and silent.
+  `window.rackcamera("")` lets go of it.
+- **The Video bay**, below: whatever it has on is the camera, and CAM is on
+  with it.
 - **Natively** (`chaosrack gio start`, the X11 window and `chaosrack tui`),
   CAM opens `/dev/video0`, or what `--camera` names:
   - `/dev/videoN`, a V4L2 camera on Linux, read in Go with no library:
@@ -33,6 +35,51 @@ never turned on by itself, as MIC is not.
 If the camera is refused, missing or busy, CAM turns off again and the
 reason shows where the rack shows why its sound is off: the status line on
 the page, the error line natively.
+
+## The Video bay
+
+The Video module, a bay of its own under the Effects, has a monitor and a
+tuner. BAND says where the picture comes from.
+
+- **TV** has public stations from the list of
+  [iptv-org](https://github.com/iptv-org/iptv), by COUNTRY and KIND, or by
+  name with FIND. The page asks for the list when the band is first chosen, and
+  plays each station from where it is. A station that gives no picture within
+  8 seconds is passed over, and left out until the page is opened again.
+- **FILE** has videos of your own: press LOAD, or drop videos or a folder on
+  the page. They stay on this device, and no link names one. Which files play
+  is up to the browser.
+- **SCREEN** shows a screen, a window or a tab, once SHARE is pressed and the
+  browser has asked which.
+- **CAM** is the camera, as CAM on the Console turns it on.
+- **HOST** has the videos in a folder of the server's:
+
+      chaosrack serve --videos ~/Videos
+
+  Only a page of this server, in a browser on this machine, can read them:
+  nothing else in the folder is listed or served, and links in it are not
+  followed. `chaosrack gio start --videos ~/Videos`, the X11 window and
+  `chaosrack tui` play them on the native rack, through `ffmpeg`.
+
+**What TV leaves out.** A station is on the band if the list has an entry for its
+channel. The channels the list marks as adult, by `is_nsfw` or the category `xxx`,
+are dropped as the list is read, and so are streams at the same address and
+unlisted ones with such a channel's name. No control, link, scene or agent can
+bring them back. The switch ALL, off as the rack opens, adds the streams
+with no entry and the channels that are for grown-ups though not marked, such as
+Adult Swim and Music Box Sexy. No link or scene turns it on. The list is other
+people's work, and a channel it does not mark is taken at its word.
+
+**Sound.** What is on is heard where the Radio is, with the Effects on it, and the
+models can draw it. The Radio and the bay take turns: the one put on last is
+heard. With SOUND off a video plays silently beside the Radio. A tab's sound
+comes with it if the browser can silence the tab itself. The sound of a window or
+a whole screen is left out, as this page's own would be in it.
+
+**What does not work.** Some stations let no page read their picture (CORS). The
+monitor shows it without sound and says so, and the models have no camera. TV
+streams are HLS, which Chromium, Brave, Edge and Safari play by themselves and
+Firefox does not. On an https page only https stations are there.
 
 ## What reads it
 

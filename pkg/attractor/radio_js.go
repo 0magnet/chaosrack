@@ -284,7 +284,7 @@ func (r *radioTuner) lookup() {
 	find := strings.TrimSpace(r.find.Get("value").String())
 	if !r.filing() {
 		r.count.Set("textContent", "...")
-		if aud.tuned == "" {
+		if !r.airing() {
 			r.say("searching", "", "")
 		}
 	}
@@ -390,7 +390,7 @@ func (r *radioTuner) showBand() {
 	r.drawScale()
 	r.lightBands()
 	switch {
-	case aud.tuned != "":
+	case r.airing():
 	case len(r.found) == 0:
 		r.say("no stations", "nothing found here that this page can play", "")
 	case len(on) == 0:
@@ -486,7 +486,7 @@ func (r *radioTuner) tuneTrio() trioProgram {
 			}
 		},
 		lit: func() int {
-			if aud.tuned != "" {
+			if r.airing() {
 				return 1
 			}
 			return -1
@@ -823,7 +823,7 @@ func (r *radioTuner) step(by int) {
 // one the needle stands on.
 func (r *radioTuner) resume() {
 	switch {
-	case aud.tuned != "":
+	case r.airing():
 	case r.onAir.URL != "" && !r.filing():
 		r.tuneStation(r.onAir)
 	default:
@@ -840,7 +840,7 @@ func (r *radioTuner) resume() {
 func (r *radioTuner) stop() {
 	r.dialed++ // a dial still settling is not put on air after the power is off
 	r.power.Set("checked", false)
-	if aud.tuned == "" {
+	if !r.airing() {
 		return
 	}
 	r.songs.stopNote()
@@ -993,7 +993,7 @@ func radioFetch(path string) ([]byte, error) {
 	err := fmt.Errorf("no server")
 	for round := 0; round <= len(radioRetries); round++ {
 		if round > 0 {
-			if aud.tuned == "" && !radio.filing() {
+			if !radio.airing() && !radio.filing() {
 				radio.say("directory busy", "the directory is busy, trying again", "tuning")
 			}
 			time.Sleep(radioRetries[round-1])

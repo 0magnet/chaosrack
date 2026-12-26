@@ -173,6 +173,8 @@ var rackModules = []RackModule{
 	moduleCrush,
 	moduleBlend,
 	moduleFreeze,
+
+	moduleVideo,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

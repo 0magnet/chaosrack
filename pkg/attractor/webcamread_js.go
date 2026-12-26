@@ -33,15 +33,18 @@ func (c *webcam) pixels() *videoin.Frame {
 		c.read.Set("width", rw)
 		c.read.Set("height", rh)
 	}
-	c.readCtx.Call("drawImage", c.media, 0, 0, rw, rh)
-	data := c.readCtx.Call("getImageData", 0, 0, rw, rh).Get("data")
+	data := webcamPixels(c.readCtx, c.media, rw, rh)
+	if !data.Truthy() {
+		c.barred()
+		return nil
+	}
 	f := c.frame
 	if f == nil || f.W != rw || f.H != rh {
 		f = &videoin.Frame{W: rw, H: rh, Pix: make([]byte, 4*rw*rh)}
 	} else {
 		f = &videoin.Frame{W: rw, H: rh, Pix: f.Pix}
 	}
-	js.CopyBytesToGo(f.Pix, js.Global().Get("Uint8Array").New(data.Get("buffer")))
+	js.CopyBytesToGo(f.Pix, data)
 	c.frameSeq++
 	f.Seq = c.frameSeq
 	c.frame = f

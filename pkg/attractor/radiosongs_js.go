@@ -71,9 +71,13 @@ func (s *radioSongs) song(i int) radioSong {
 // filing reports whether the dial shows songs.
 func (r *radioTuner) filing() bool { return r.band == radiobrowser.BandFile }
 
+// airing reports whether a station or a song is on air. The Video bay plays by the
+// same way.
+func (r *radioTuner) airing() bool { return aud.tuned != "" && !aud.video }
+
 // stationURL is the station on air, "" for none and for a song.
 func (r *radioTuner) stationURL() string {
-	if aud.tuned == "" || r.songs.onAir {
+	if !r.airing() || r.songs.onAir {
 		return ""
 	}
 	return r.onAir.URL
@@ -182,16 +186,13 @@ func (r *radioTuner) songsPicked(files js.Value) {
 	r.songsLoad(songs)
 }
 
-// foldersDropped loads the songs in folders dropped on the page, the first of
-// them read already as first, and loose, dropped with them. It answers whether
-// there were any.
-func (r *radioTuner) foldersDropped(folders []js.Value, first, loose map[string]js.Value) bool {
-	var songs []radioSong
+// foldersFiles are the files in folders dropped on the page, by their paths, the
+// first of them read already as first, and loose, dropped with them.
+func foldersFiles(folders []js.Value, first, loose map[string]js.Value) map[string]js.Value {
+	all := map[string]js.Value{}
 	add := func(files map[string]js.Value, in string) {
 		for name, f := range files {
-			if len(songs) < songdeck.SongsMost && songdeck.Song(name, f.Get("type").String()) {
-				songs = append(songs, radioSong{name: in + name, file: f})
-			}
+			all[in+name] = f
 		}
 	}
 	add(loose, "")
@@ -202,6 +203,18 @@ func (r *radioTuner) foldersDropped(folders []js.Value, first, loose map[string]
 			continue // one that cannot be read leaves the others
 		}
 		add(files, folder.Get("name").String()+"/")
+	}
+	return all
+}
+
+// foldersDropped loads the songs among files, by path, of folders dropped on the
+// page. It answers whether there were any.
+func (r *radioTuner) foldersDropped(files map[string]js.Value) bool {
+	var songs []radioSong
+	for name, f := range files {
+		if len(songs) < songdeck.SongsMost && songdeck.Song(name, f.Get("type").String()) {
+			songs = append(songs, radioSong{name: name, file: f})
+		}
 	}
 	if len(songs) == 0 {
 		return false
@@ -264,7 +277,7 @@ func (r *radioTuner) showSongs() {
 	r.drawScale()
 	r.lightBands()
 	switch {
-	case aud.tuned != "":
+	case r.airing():
 	case s.count() == 0:
 		r.say("press LOAD, or drop songs here", "songs or a folder of them from this device; nothing is sent anywhere", "")
 	default:

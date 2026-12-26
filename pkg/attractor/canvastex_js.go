@@ -24,6 +24,15 @@ func uploadCanvasTexture(tex *js.Value, src js.Value) {
 	if !src.Truthy() {
 		return
 	}
+	canvasTextureBind(tex)
+	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, true)
+	glctx.GL.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA,
+		glctx.Types.RGBA, glctx.Types.UnsignedByte, src)
+	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, false)
+}
+
+// canvasTextureBind binds tex, made on first use.
+func canvasTextureBind(tex *js.Value) {
 	if !tex.Truthy() {
 		*tex = glctx.GL.Call("createTexture")
 		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, *tex)
@@ -33,8 +42,4 @@ func uploadCanvasTexture(tex *js.Value, src js.Value) {
 		glctx.GL.Call("texParameteri", glctx.Types.Texture2D, glctx.Types.TextureWrapT, glctx.Types.ClampToEdge)
 	}
 	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, *tex)
-	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, true)
-	glctx.GL.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA,
-		glctx.Types.RGBA, glctx.Types.UnsignedByte, src)
-	glctx.GL.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, false)
 }

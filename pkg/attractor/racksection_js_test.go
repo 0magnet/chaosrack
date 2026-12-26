@@ -58,6 +58,14 @@ func TestEveryModuleControlHasItsPart(t *testing.T) {
 	for i := range rackModules {
 		m := &rackModules[i]
 		p := pages[m.ID]
+		if m.ID == "" { // in the markup, and wired there by id
+			for _, id := range moduleMarkupIDs(m) {
+				if !strings.Contains(controlsBody, `id="`+id+`"`) {
+					t.Errorf("%s is not in the panel", id)
+				}
+			}
+			continue
+		}
 		for d := range m.Controls {
 			if d.IsSelect && p.picked[d.ID] == nil || !d.IsSelect && p.turned[d.ID] == nil && synth.Field(d.ID) == nil {
 				t.Errorf("%s does nothing: modulePages has no part for it", d.ID)
@@ -74,6 +82,20 @@ func TestEveryModuleControlHasItsPart(t *testing.T) {
 			}
 		}
 	}
+}
+
+// moduleMarkupIDs are the ids of the screen, the switches and the presses of m.
+func moduleMarkupIDs(m *RackModule) (ids []string) {
+	if m.Screen.ID != "" && !strings.HasPrefix(m.Screen.ID, "scope") { // the scopes are copied from the first
+		ids = append(ids, m.Screen.ID)
+	}
+	for _, s := range m.Switches {
+		ids = append(ids, s.ID)
+	}
+	for _, b := range m.Presses {
+		ids = append(ids, b.ID)
+	}
+	return ids
 }
 
 // declaredModuleKeys is every module header in the panel (controlsBody, its
