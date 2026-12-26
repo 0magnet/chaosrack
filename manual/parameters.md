@@ -492,6 +492,30 @@ cut — what shape the endless surface is cut to: a cube or a ball.
 It bounds the surface, which itself runs on forever.
 cube and ball leave it open at the edge, a sheet. solid block and solid ball close it there, so that it is the outside of a solid: the labyrinth level fills, or the wall when wall is up.
 
+### ripple
+
+<!-- key: p.gyroid-ripple -->
+ripple — how far the sound swells the surface: each beat and each syllable is a ring that goes out from the middle. 0 is off.
+It adds to level, from place to place: where a ring is, one labyrinth is wider, by as much as the sound was loud when the ring set out. In silence the surface stands still at level.
+The rings are of how loud the rack's sound is, not of the sound's own wave, which goes too fast to be seen. The bass and what is above it are measured apart and the louder one counts, each against its own loudest of the last seconds, so that a voice makes rings beside a drum.
+A note that is held swells the whole surface alike.
+
+### speed
+
+<!-- key: p.gyroid-speed -->
+speed — how fast the rings of ripple go out, and so how far apart they are.
+The cube's sides are 1.5 from the middle, and the number is how far a ring goes in a second. At the top a beat fills the whole cube, and at the bottom the last five seconds stand in it, a ring for each beat.
+It does nothing while ripple is 0.
+
+### chord
+
+<!-- key: p.gyroid-chord -->
+chord — on, the notes you hold set how many times the pattern repeats across, up and in depth, each apart.
+They stand in the notes' ratio, the nearest small whole numbers, by the rule of the Lissajous's keys switch: a major triad is 4:5:6 and a minor one 10:12:15.
+The lowest three notes count. One note is 1:1:2, and two are their ratio with the lower note an octave up in depth. The last chord stays while no key sounds.
+cells is still how many there are, as the mean of the three. form, morph, level and wall stay yours.
+The Equation panel keeps the formula of the even pattern.
+
 ### form
 
 <!-- key: p.soapfilm-form -->

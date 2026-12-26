@@ -1078,6 +1078,8 @@ type scene struct {
 	// cloud is the swarm and the density view, Display's POINTS S and D
 	// (cloud.go).
 	cloud cloudState
+	// heard is what draws a model with Lines that the sound shapes this frame.
+	heard *heardLinesView
 	// framing is what the view is fitted to (framing.go).
 	framing sceneFraming
 	// scale is how much of the view the last frame gave what it was framed to,
@@ -1188,6 +1190,24 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 	return m, err
 }
 
+// sceneFigure is model key's figure as its knobs stand, with what heard has
+// of the sound in it.
+func (r *Rack) sceneFigure(key string, heard *heardLinesView) (attractor.Figure, error) {
+	switch {
+	case key == dynamics.CustomKey:
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return r.customFigure()
+	case key == "stlfile":
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return r.stlFigure()
+	case heard != nil:
+		return attractor.HeardFigure(heard.lines, heard.knobs, heard.still), nil
+	}
+	return figureFor(r.params, key, r.knobs(), r.scene.roll)
+}
+
 // drawScene is the model as w x h pixels, each shape times as tall as wide.
 // With rec set, a model the GPU can draw has its lines recorded in rec
 // instead (SceneFrame), and the image is nil.
@@ -1227,6 +1247,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.sound.busLook()
 	audio := figureEachFrame(key)
 	heard := r.hear(key, on, w)
+	heardLines, heardAnew := r.heardLinesNow(key)
+	refigure = refigure || heardAnew
 	// The Grid's cells, each worked out from what the models were just
 	// fed (grid.go).
 	r.gridDrift()
@@ -1304,6 +1326,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.pathFigures(key, sheet, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 		return flatPicture(heard, v, g, w, h, look.bg, rec, r.stagesBeside(plans, look, shape, w)), nil
 	}
+	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
+	framed := s.framedAlready(key, framingOf)
+	if s.heard = heardLines; heardLines != nil {
+		heardLines.still = !framed
+	}
 	game := isGame(key)
 	var gameFit [][3]float64
 	switch {
@@ -1319,18 +1346,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		s.key, s.err = key, nil
 	case key != s.key || refigure:
 		s.key = key
-		switch key {
-		case "custom":
-			r.mu.Lock()
-			s.fig, s.err = r.customFigure()
-			r.mu.Unlock()
-		case "stlfile":
-			r.mu.Lock()
-			s.fig, s.err = r.stlFigure()
-			r.mu.Unlock()
-		default:
-			s.fig, s.err = figureFor(r.params, key, r.knobs(), s.roll)
-		}
+		s.fig, s.err = r.sceneFigure(key, heardLines)
 	}
 	if s.err != nil {
 		// Dark, and why: the panel shows the reason on its status line.
@@ -1355,8 +1371,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		Background: sceneBack,
 	}
 	fig := s.fig
-	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
-	framed := s.framedAlready(key, framingOf)
 	var reached [][3]float64 // what an opening view is fitted to
 	if game || audio {
 		// Framed to its court or its full scale, not to what it draws now.

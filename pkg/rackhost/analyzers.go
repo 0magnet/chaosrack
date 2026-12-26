@@ -33,6 +33,7 @@ type analyzers struct {
 	spiral spiralView
 	// figures are the models that remember what they heard (soundfigure.go).
 	figures map[string]*soundFigureView
+	lines   heardLinesView
 	morph   morphView
 	scope   scopeModels
 	bif     bifView

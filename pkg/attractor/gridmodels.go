@@ -216,6 +216,8 @@ type GridModel struct {
 	morph   *SprottMorph
 	morphed int // the trail the morph was entered at
 	owed    float64
+	lines   HeardLines // what a model with Lines hears with, or nil
+	rung    int        // the drawings lines has made with the sound in them
 }
 
 // NewGridModel is model for a cell, or nil for one that GridModelStands
@@ -224,7 +226,7 @@ func NewGridModel(model string) *GridModel {
 	if !GridModelStands(model) || GridPathed(model) {
 		return nil
 	}
-	g := &GridModel{Model: model}
+	g := &GridModel{Model: model, lines: NewHeardLines(model)}
 	if gridModelSound(model) {
 		g.Sound = NewSoundFigure(model)
 	}
@@ -415,10 +417,28 @@ func (g *GridModel) shapeNext(f *GridModelFrame, value func(id string) float64) 
 		g.roll += value("torus-roll") * SpinPerUnit * f.Seconds
 	}
 	of := strconv.FormatFloat(g.roll, 'g', 6, 64)
+	knobs := make([]float64, 0, 16)
 	for _, k := range ModelOf(g.Model).Knobs {
+		knobs = append(knobs, value(k.ID))
 		of += "," + strconv.FormatFloat(value(k.ID), 'g', 6, 32)
 	}
+	listens := g.lines != nil && g.lines.Listens(knobs)
+	if listens {
+		g.lines.Keys(f.Held)
+		if f.Seconds > 0 {
+			g.lines.Hear(FoldChan(0, f.Fresh[0], f.Fresh[1]), f.Rate, f.Seconds)
+			if g.lines.Moves(knobs) {
+				g.rung++
+			}
+		}
+		of += "|" + g.lines.Held(knobs) + "|" + strconv.Itoa(g.rung)
+	}
 	if of == g.madeOf {
+		return g.figure
+	}
+	if listens {
+		g.figure, g.madeOf = HeardFigure(g.lines, knobs, !g.framed), of
+		g.fitPoints(g.figure.Points)
 		return g.figure
 	}
 	fig, ok := ShapeFigure(g.Model, value, g.roll)

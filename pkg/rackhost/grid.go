@@ -440,12 +440,23 @@ func (r *Rack) cellShape(key string, p cellPlan, roll float64) (attractor.Figure
 		sig += "," + strconv.FormatFloat(knob(id.ID), 'g', 6, 64)
 	}
 	gv := &r.grid
+	if v := r.scene.heard; v != nil {
+		if v.moved {
+			return v.cell(knob), true
+		}
+		sig += "|" + v.held
+	}
 	if f, ok := gv.shapes[sig]; ok {
 		return f, true
 	}
-	f, err := figureFor(r.params, key, knob, roll)
-	if err != nil {
-		return attractor.Figure{}, false
+	var f attractor.Figure
+	if v := r.scene.heard; v != nil {
+		f = v.cell(knob)
+	} else {
+		var err error
+		if f, err = figureFor(r.params, key, knob, roll); err != nil {
+			return attractor.Figure{}, false
+		}
 	}
 	if gv.shapes == nil || len(gv.shapes) > 4*attractor.GridMax {
 		gv.shapes = map[string]attractor.Figure{} // the knobs have moved on

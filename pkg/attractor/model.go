@@ -42,6 +42,9 @@ type Model struct {
 	// of Knobs. draft asks for a coarse drawing, while a knob is moving. The page
 	// draws a model that has this and no generator of its own from it (lineModel).
 	Lines func(k []float64, draft bool) geom.Lines
+	// Heard makes what draws it instead while its knobs have the sound or the
+	// keys shape it, for a model with Lines that has such knobs.
+	Heard func() HeardLines
 	// Figure is a rack's figure of a model without Lines, for one that is not the
 	// same at every setting: knob is a control's value, and roll the torus tube's
 	// phase. False when the knobs make none.

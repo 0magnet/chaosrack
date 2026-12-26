@@ -361,7 +361,7 @@ func (r *Rack) needCapture() {
 	// takes it, since the capture's writer takes only its own lock.
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	want := s.rack.capOn() && (r.modelsAny(listens) || r.model() == "ruttetra" && attractor.RuttListens(r.number)) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.observedCapture()
+	want := s.rack.capOn() && (r.modelsAny(listens) || r.model() == "ruttetra" && attractor.RuttListens(r.number) || r.linesListen(r.model())) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.observedCapture()
 	c := &s.capt
 	switch {
 	case want && r.fed:

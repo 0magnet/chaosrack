@@ -331,6 +331,8 @@ var trialRules = []trialRule{
 	{"globe-rev", trial{model: "globe", sets: []string{"globe-par", "1", "globe-lat", "9"}}},
 	{"globe-par", trial{model: "globe"}},
 	{"custom-", trial{model: "custom"}},
+	{"gyroid-ripple gyroid-speed", trial{model: "gyroid", keys: true, mute: true, sets: append([]string{"gyroid-ripple", "1"}, chordHeard...), size: 20}},
+	{"gyroid-chord", trial{model: "gyroid", held: true, mute: true, size: 20}},
 	{"hyperrossler-", trial{model: "hyperrossler", sets: []string{"trail-slider", "20000"}, size: 20}},
 	{"smorph-rate", trial{model: "sprottmorph", sets: []string{"smorph-rate", "10"}, size: 60}},
 	{"turtle-grav turtle-fric turtle-bounce turtle-spin", trial{model: "turtle", sets: []string{"turtle-mod", "11", "phys-sw", "1"}, size: 40}},

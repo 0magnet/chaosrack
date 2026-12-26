@@ -270,6 +270,7 @@ Schwarz's H (floors of triangles joined by necks) and Schwarz's CLP (two sets of
 Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
 level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
 cells is how many periods there are across, and lines how closely it is drawn.
+ripple lets the sound swell the surface in rings that go out from the middle, and with chord on the notes you hold set how often it repeats each way.
 Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid).
 The sums for H and CLP are our own: we chose the terms by the symmetry Schwarz's surfaces have, and the weights so that the surface bends the least from a true one. Drag through it, or modulate level or morph from the sound.
 

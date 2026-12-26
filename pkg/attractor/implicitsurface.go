@@ -16,6 +16,7 @@ var modelGyroid = Model{
 	Lines:    func(k []float64, draft bool) geom.Lines { return implicit.Periodic(periodicShape(k, draft)) },
 	Equation: func(k []float64) [4][2]string { return implicit.PeriodicEquationLines(periodicShape(k, false)) },
 	Extent:   func(k []float64) float64 { return implicit.PeriodicExtent(periodicShape(k, false)) },
+	Heard:    func() HeardLines { return &periodicHeard{} },
 	// The gyroid alone, a period and a half across the cube.
 	Knobs: []ModelKnob{
 		modelDial("gyroid-form", "form", implicit.Gyroid, implicit.PeriodicNames, nil), // more names than a ring holds
@@ -25,6 +26,10 @@ var modelGyroid = Model{
 		modelKnob("gyroid-cells", "cells", 1.5, 0.5, 4, 0.25),
 		modelKnob("gyroid-lines", "lines", 18, 4, 40, 1),
 		modelDial("gyroid-cut", "cut", implicit.CutCube, implicit.CutNames, implicitCutRing),
+		// Added later, so no sweep has them.
+		unswept(modelKnob("gyroid-ripple", "ripple", 0, 0, 1, 0.01)),
+		unswept(modelKnob("gyroid-speed", "speed", 2.5, 0.5, 8, 0.1)),
+		unswept(modelDial("gyroid-chord", "chord", 0, []string{"off", "on"}, nil)),
 	},
 }
 
