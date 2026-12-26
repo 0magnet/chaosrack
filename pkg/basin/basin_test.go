@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
@@ -352,5 +353,47 @@ func TestABorderIsNoEnd(t *testing.T) {
 	known := NewEnds(SystemOf(v), v.A, 0, 0)
 	if known.Learn(State{0.7, 0.7}) {
 		t.Errorf("the diagonal is taken for an end: %d places", len(known.List[0].Places))
+	}
+}
+
+// BenchmarkPointTurned is a frame in which the point has moved.
+func BenchmarkPointTurned(b *testing.B) {
+	for i := range Systems {
+		b.Run(Systems[i].Name, func(b *testing.B) {
+			e := NewExplorer()
+			e.View.System = i
+			e.Finish()
+			var path beampath.Path
+			for n := 0; b.Loop(); n++ {
+				e.X = float64(n%800)/500 - 0.8
+				e.Advance(1.0 / 60)
+				e.Beam(&path)
+				e.Surface()
+				e.Cycle()
+			}
+		})
+	}
+}
+
+// While a knob goes on turning, the map shown is of a moment ago and not of
+// before, though each is only ready some frames after it was asked for.
+func TestATurningKnobShowsMaps(t *testing.T) {
+	e := NewExplorer()
+	e.Atlas = Atlas{Side: 32, First: 32}
+	e.View.System = systemAt("newton")
+	var asked []*Chart
+	e.Settler = func(c *Chart) bool { // three frames late
+		asked = append(asked, c)
+		if n := len(asked) - 3; n >= 0 && !asked[n].Finished() {
+			asked[n].Work(time.Hour)
+		}
+		return true
+	}
+	for i := range 40 {
+		e.View.MidX = float64(i) / 100
+		e.Advance(1.0 / 60)
+		if late := e.View.MidX - e.Chart().View.MidX; i > 5 && late > 0.05 {
+			t.Fatalf("frame %d shows the map of %.0f frames ago", i, late*100)
+		}
 	}
 }

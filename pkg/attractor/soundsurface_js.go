@@ -40,9 +40,9 @@ type surfaceMode struct {
 	gradientPic    *image.RGBA
 	gradientChange int
 
-	// The Painting in the texture, and as of which change.
-	painting       *rasterview.Painting
-	paintingChange int
+	// The Painting in the texture, and as it was painted when.
+	painting        *rasterview.Painting
+	paintingPainted int
 }
 
 // surfaceModes are the models drawn this way.
@@ -207,12 +207,12 @@ func (s *surfaceMode) reachFit() {
 
 // paintingPaint has the texture be p in the panel's palette.
 func (s *surfaceMode) paintingPaint(p *rasterview.Painting) {
-	g := surfaceGradient()
-	if p != s.painting || p.Change != s.paintingChange || g != s.gradient {
-		s.painting, s.paintingChange, s.gradient = p, p.Change, g
+	pic := p.Picture(surfaceGradient(), true)
+	if p != s.painting || p.Painted != s.paintingPainted {
+		s.painting, s.paintingPainted = p, p.Painted
 		s.gradientChange++
 	}
-	s.upload(p.Picture(g, true), s.gradientChange)
+	s.upload(pic, s.gradientChange)
 }
 
 // surfaceGradient is the panel's palette, or that of the pass being drawn.

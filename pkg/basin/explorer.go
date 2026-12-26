@@ -39,8 +39,9 @@ type Explorer struct {
 	// Prepare, if there is one, is called before the first map is made.
 	Prepare func(e *Explorer)
 
-	chart *Chart // the map of View
-	shown *Chart // the last of them that there was a whole one of
+	chart *Chart   // the map of View
+	shown *Chart   // the last of them that there was a whole one of
+	begun []*Chart // those asked for since, which a card is still at
 	way   way
 	ends  endLines
 	mesh  terrain
@@ -102,6 +103,9 @@ func (e *Explorer) Chart() *Chart {
 	return e.shown
 }
 
+// begunMost is how many maps behind the knobs the one shown may be.
+const begunMost = 8
+
 // follow has the map and the way be those of the knobs.
 func (e *Explorer) follow() {
 	if e.Prepare != nil {
@@ -110,9 +114,16 @@ func (e *Explorer) follow() {
 	}
 	if e.chart == nil || e.chart.View != e.View {
 		e.chart = e.Atlas.Chart(e.View)
+		e.begun = append(e.begun[max(len(e.begun)-begunMost, 0):], e.chart)
 	}
-	if e.shown == nil || e.chart.Begun() {
+	if e.shown == nil {
 		e.shown = e.chart
+	}
+	for i := len(e.begun) - 1; i >= 0; i-- {
+		if e.begun[i].Begun() {
+			e.shown, e.begun = e.begun[i], e.begun[i+1:]
+			break
+		}
 	}
 	e.wayFollow()
 }

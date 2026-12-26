@@ -292,8 +292,8 @@ func (d *Card) give(c *Chart, law *cardLaw, s Span) {
 	} else {
 		r.buffer = gl.Call("createBuffer")
 		gl.Call("bindBuffer", pack, r.buffer)
-		gl.Call("bufferData", pack, 4*cardWide*cardHigh, gl.Get("STREAM_READ"))
 	}
+	gl.Call("bufferData", pack, 4*across*rows, gl.Get("STREAM_READ"))
 	gl.Call("readPixels", 0, 0, across, rows, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), 0)
 	r.fence = gl.Call("fenceSync", gl.Get("SYNC_GPU_COMMANDS_COMPLETE"), 0)
 	gl.Call("flush")
