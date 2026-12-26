@@ -34,6 +34,7 @@ const (
 	unitOpenCls  = "runit-open"
 	unitEarCls   = "runit-ear"
 	unitBlankCls = "runit-blank"
+	unitPlaceCls = "runit-place"
 )
 
 // unitRacks is one rack-go instance per subrack opening, in unit order.
@@ -399,11 +400,18 @@ func clearUnitBlanks(f js.Value) {
 	}
 }
 
-// unitBlank is one blank panel, one slot wide.
+// unitBlank is one blank panel, one slot wide, with a place in it for each of the
+// bay's rows, whose tooltip designate puts the address on.
 func unitBlank() js.Value {
 	b := dom.Doc.Call("createElement", "div")
 	b.Set("className", unitBlankCls)
 	b.Get("style").Set("width", strconv.FormatFloat(moduleSlot*layout.scale, 'f', 2, 64)+"px")
+	for range rackspec.RowsPerPanel() {
+		place := dom.Doc.Call("createElement", "div")
+		place.Set("className", unitPlaceCls)
+		place.Set("title", doc("empty-place"))
+		b.Call("appendChild", place)
+	}
 	return b
 }
 

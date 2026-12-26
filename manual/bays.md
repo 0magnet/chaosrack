@@ -3,6 +3,14 @@
 Bay 1 holds the models: a monitor, the switches under it, and the bank of
 knobs beside it, headed by the MODEL knob that chooses which model is playing.
 
+## Empty places
+
+<!-- key: empty-place -->
+Empty — no module is here
+
+<!-- key: empty-place-control -->
+Empty — no control is here
+
 ## Monitor
 
 <!-- key: bay-monitor -->

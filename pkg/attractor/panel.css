@@ -229,6 +229,13 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   border:1px solid rgba(0,0,0,0.5);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);}
 
+/* The places of a blank, one to each of the bay's rows, for their tooltips; the
+   first holds the height of the modules' headers too. */
+.runit-blank{display:flex;flex-direction:column;}
+.runit-place{flex:1 1 var(--krow);}
+.vmrow>.runit-place{width:var(--kcol);height:var(--krow);}
+.runit-place:first-child{flex-basis:calc(var(--krow) + 24px*var(--kscale,1));}
+
 /* With the metalwork off, the LAYOUT does not change — only the paint.
 
    It used to fall back to a plain wrapped flow, which moved every module

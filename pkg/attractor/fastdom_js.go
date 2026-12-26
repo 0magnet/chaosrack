@@ -710,7 +710,7 @@ const fastSource = `(function () {
         }
         return Math.min(n, Math.max(1, Math.floor(((a + b) / 2 - o) / step) + 1));
       }
-      var found = [], units = [], modWrites = [], basePitch = 0;
+      var found = [], units = [], modWrites = [], placeWrites = [], basePitch = 0;
       // What is addressed: every numbered bay, by its modules.
       var opens = frame.querySelectorAll(".runit-open");
       for (i = 0; i < opens.length; i++) {
@@ -722,7 +722,7 @@ const fastSource = `(function () {
           if (kids[j].classList.contains("sect") && kids[j].offsetWidth > 0) mods.push(kids[j]);
         }
         var ow = open.getBoundingClientRect().width;
-        units.push({bay: bay, mods: mods, pitch: ow / (cap - gapRatio)});
+        units.push({bay: bay, open: open, mods: mods, pitch: ow / (cap - gapRatio)});
         // The slot pitch at the rack's own size, for a module drawn elsewhere.
         if (!basePitch && open.offsetWidth) basePitch = ow / (cap - gapRatio) / (ow / open.offsetWidth);
       }
@@ -748,6 +748,12 @@ const fastSource = `(function () {
         var m0 = mods[0].getBoundingClientRect(), h0 = mods[0].querySelector(":scope > .sect-hdr");
         var y0 = h0 ? h0.getBoundingClientRect().bottom : m0.top;
         var rowH = (m0.bottom - y0) / rows;
+        // The empty places at the end of a bay have an address too.
+        var places = u.open ? u.open.querySelectorAll(".runit-place") : [];
+        for (j = 0; j < places.length; j++) {
+          var pr = places[j].getBoundingClientRect();
+          placeWrites.push({ el: places[j], loc: bay + "." + span(pr.left, pr.right, x0, pitch, cap) + "." + span(pr.top, pr.bottom, y0, rowH, rows) });
+        }
         for (j = 0; j < mods.length; j++) {
           var m = mods[j], acts = actuators(m), seen = new Set(), cells = [];
           // A module is addressed by the first column of the bay it stands in.
@@ -819,6 +825,10 @@ const fastSource = `(function () {
             found.push(cells[k]);
           }
         }
+      }
+      for (i = 0; i < placeWrites.length; i++) {
+        var pw = placeWrites[i].el;
+        pw.setAttribute("title", placeWrites[i].loc + " · " + pw.getAttribute("title").replace(PREFIX, ""));
       }
       for (i = 0; i < modWrites.length; i++) {
         var mw = modWrites[i], mm = mw.m, hdr = mm.querySelector(":scope > .sect-hdr");

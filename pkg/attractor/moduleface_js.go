@@ -8,6 +8,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/rackspec"
 )
 
 // The modules the page builds from their descriptors (module.go): the element,
@@ -157,6 +158,10 @@ func (p modulePage) row(mod js.Value, m *RackModule) {
 			p.cells(row, cells[:1])
 			cells = cells[1:]
 		}
+	}
+	// A place left at the foot of the last column says that it is one.
+	for place := len(m.Cells) + len(m.Switches); place%rackspec.RowsPerPanel() != 0; place++ {
+		row.Call("appendChild", moduleEl("div", unitPlaceCls, doc("empty-place-control")))
 	}
 }
 
