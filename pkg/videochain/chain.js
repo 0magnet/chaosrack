@@ -132,7 +132,7 @@ return (picture, wide, high, step, goes) => {
 	if (picture) {
 		try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture); } catch (e) { return false; }
 	}
-	if (wide != w || high != h) {
+	if (!w || wide != canvas.width || high != canvas.height) {
 		for (const l of [shaped, ...(kept || [])]) if (l) { gl.deleteTexture(l.t); gl.deleteFramebuffer(l.f); }
 		w = canvas.width = wide;
 		h = canvas.height = high;

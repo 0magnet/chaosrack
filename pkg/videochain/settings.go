@@ -3,11 +3,12 @@
 //
 // The page runs it on the graphics card (Script) and a native rack on its
 // processor (Chain). Both take the same numbers a picture (Settings.Step), and
-// TestPageMatchesNative of uitool's videochain compares the two.
+// "uitool videochain" compares the two.
 //
 // The feedback and the trail each mix the picture before into the new one where it
-// was brighter, and the brighter of the two is kept. The result is always between the two, so neither can run away to
-// white, and both die out once the picture they came from is gone.
+// was brighter, and the brighter of the two is kept. What comes out is never
+// brighter than what went in, so neither can run away to white, and both die out
+// once the picture they came from is gone.
 package videochain
 
 import "math"
@@ -216,6 +217,6 @@ func (s *Seconds) Next(place float64) (seconds float64, another bool) {
 // Forget is the next picture being the first.
 func (s *Seconds) Forget() { *s = Seconds{} }
 
-// StillSteps is how many pictures' time a still picture is run for after a knob
-// has moved, until the feedback and the trail have come to rest.
-const StillSteps = 60
+// StillSeconds is how long a still picture is run for once a knob has moved, in
+// which the feedback and the trail come to rest.
+const StillSeconds = 5.0
