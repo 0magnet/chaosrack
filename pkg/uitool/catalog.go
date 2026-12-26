@@ -34,7 +34,7 @@ var (
 // ?panelgl=off: a panel drawn in WebGL leaves the page's knobs transparent,
 // and the capture finds no knob bodies.
 func runCatalog() {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Minute)
 	defer cancel()
 	c, err := racklink.Dial(ctx, *catalogServer, racklink.ViaAuto)
 	if err != nil {
