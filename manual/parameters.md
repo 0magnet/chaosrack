@@ -1245,6 +1245,71 @@ steps — how many steps are drawn from the start, before the loop they lead to.
 <!-- key: p.mandelbrot-dim -->
 dim — the steps in the plane, or drawn upward one after another.
 
+### Basins system
+
+<!-- key: p.basins-system -->
+system — what the map is of: a pendulum over three magnets, Newton's method, the driven Duffing oscillator, the Hénon map, the Newton-Leipnik system or the Lorenz system.
+
+### Basins point across
+
+<!-- key: p.basins-x -->
+x — where the picked start is across the map, from the left edge, -1, to the right one, 1.
+
+### Basins point up
+
+<!-- key: p.basins-y -->
+y — where the picked start is up the map, from the bottom, -1, to the top, 1.
+
+### Basins first constant
+
+<!-- key: p.basins-a -->
+a — the system's first constant, with the published value at 0: how high the pendulum hangs over the magnets, Newton's power, the Duffing drive, the Hénon map's bend, a of Newton-Leipnik, r of Lorenz. The model's page has the ranges, and A in the readouts the value.
+
+### Basins second constant
+
+<!-- key: p.basins-b -->
+b — the system's second constant, with the published value at 0: the drag of the pendulum and of the Duffing oscillator, how much of its step Newton's method takes, how much the Hénon map keeps, b of Newton-Leipnik and of Lorenz.
+
+### Basins slice
+
+<!-- key: p.basins-slice -->
+slice — which slice through all the starts the map is: the push the pendulum gets around the middle, where in its round the Duffing drive begins, or the third coordinate of Newton-Leipnik and Lorenz. Newton's method and the Hénon map have only the one map, and it does nothing there.
+
+### Basins middle across
+
+<!-- key: p.basins-midx -->
+mid x — the middle of the map across, in halves of the map as it opens.
+
+### Basins middle up
+
+<!-- key: p.basins-midy -->
+mid y — the middle of the map up, in halves of the map as it opens.
+
+### Basins zoom
+
+<!-- key: p.basins-zoom -->
+zoom — how far the map is magnified: each 1 doubles it, and at -1 it takes in twice as much.
+
+### Basins shade
+
+<!-- key: p.basins-shade -->
+shade — how much darker a start is the longer it takes to settle. At 0 all are alike.
+
+### Basins dimensions
+
+<!-- key: p.basins-dim -->
+dim — the map flat, or as hills: the longer a start takes to settle, the higher.
+
+### Basins hear
+
+<!-- key: p.basins-hear -->
+hear — what Model Out plays: way is all of the path from the point into its final pattern, end the final pattern alone. An end that is one place is silent.
+
+### Basins hand
+
+<!-- key: p.basins-hand -->
+hand — what a hand on the map does: pick puts the point where you press and drag, turn turns the view as on other models. Beside the map a hand always turns.
+
 ### Hopf Rings count
 
 <!-- key: p.hopf-rings -->
@@ -2077,7 +2142,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Hopf Rings and the Hilbert Curve have a waveform of their own, which plays
+the Basins of Attraction, the Hopf Rings and the Hilbert Curve have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -2580,6 +2645,17 @@ How many places the point goes round between in the end. Blank if it runs away o
 
 <!-- key: ro.out -->
 The step on which the point is farther than 2 from the middle and runs away. Blank if it stays.
+
+### Basins of Attraction readouts
+
+<!-- key: ro.a -->
+The system's first constant, as knob A has it.
+
+<!-- key: ro.b -->
+The system's second constant, as knob B has it.
+
+<!-- key: ro.ends -->
+How many final patterns there are, with one more where some starts fly away for good. A + after it says that more than one start in a hundred on the map has not settled in its time.
 
 ### Hopf Rings readouts
 

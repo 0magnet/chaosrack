@@ -204,8 +204,11 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 
 // surfacePicture is the picture s is drawn with, g's where it has none.
 func surfacePicture(s *rasterview.Surface, g rasterview.Gradient) *image.RGBA {
-	if s.Pic != nil {
+	switch {
+	case s.Pic != nil:
 		return s.Pic
+	case s.Painting != nil:
+		return s.Painting.Picture(g, false)
 	}
 	return rasterview.GradientPicture(g, nil, s.Whitened)
 }

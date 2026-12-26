@@ -128,6 +128,10 @@ func figureSound(f PlayedFigure) {
 	switch f := f.(type) {
 	case ChordFigure:
 		keys.chordTouch(f.ChordTouched())
+	case KnobFigure:
+		for _, k := range f.KnobsTouched() {
+			setParamSlider(k.ID, k.Value)
+		}
 	case StringFigure:
 		stringSound.play(f.Stroke())
 	}

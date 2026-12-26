@@ -103,3 +103,46 @@ func TestAHandWalksTheTorus(t *testing.T) {
 		t.Error("with PLAY off a drag did not turn the torus")
 	}
 }
+
+// TestAHandPicksABasin presses on the map, drags over its edge and turns it.
+func TestAHandPicksABasin(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "mode-select", "basins", "auto-rotate", "0")
+	sceneDraw(t, r)
+	act := func(x, y float64, kind string) {
+		if err := r.SceneAct(240, 160, 1, x, y, kind, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	point := func() [2]float64 {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return [2]float64{r.number("basins-x"), r.number("basins-y")}
+	}
+	pose := r.viewAngle
+	act(120, 80, "down")
+	if p := point(); max(p[0], -p[0], p[1], -p[1]) > 0.02 {
+		t.Errorf("a press in the middle picks %v", p)
+	}
+	act(140, 70, "move")
+	if p := point(); p[0] < 0.1 || p[1] < 0.05 {
+		t.Errorf("a drag to the right and up picks %v", p)
+	}
+	act(239, 80, "move")
+	if p := point(); p[0] != 1 {
+		t.Errorf("a drag over the edge picks %v", p)
+	}
+	act(239, 80, "up")
+	sceneDraw(t, r)
+	if r.viewAngle != pose {
+		t.Error("picking turned the map")
+	}
+	was := point()
+	set(t, r, "basins-hand", "1")
+	act(120, 80, "down")
+	act(150, 90, "move")
+	act(150, 90, "up")
+	if p := point(); p != was {
+		t.Errorf("a hand that turns picked %v", p)
+	}
+}

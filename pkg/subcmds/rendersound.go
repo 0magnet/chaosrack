@@ -64,6 +64,7 @@ func axesOf(reach float64) [][3]float64 {
 // renderSoundFigure writes renderModel, one of attractor.SoundFigures.
 func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 	f := attractor.NewSoundFigure(renderModel)
+	attractor.FigureUnhurried(f)
 	if len(l) == 0 {
 		return fmt.Errorf("%s needs a signal", renderModel)
 	}

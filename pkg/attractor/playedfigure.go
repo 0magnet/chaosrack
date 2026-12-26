@@ -23,6 +23,18 @@ type ChordFigure interface {
 	KeyChord() harmony.KeyChord
 }
 
+// KnobFigure is a PlayedFigure whose touch turns knobs of its own.
+type KnobFigure interface {
+	// KnobsTouched are the knobs the hand on it has turned, none when it is off.
+	KnobsTouched() []KnobTouched
+}
+
+// KnobTouched is a knob, by its id, and what it is turned to.
+type KnobTouched struct {
+	ID    string
+	Value float64
+}
+
 // ChordTouchKey stands for the hand on the figure among the keys held down.
 const ChordTouchKey = -1
 

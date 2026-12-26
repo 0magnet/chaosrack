@@ -401,6 +401,7 @@ var trialRules = []trialRule{
 	{"chair-marks", trial{mute: true, sets: []string{"chair-levels", "1"}, size: 40}},
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
+	{"basins-", trial{model: "basins", mute: true, size: 40}},
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
 	{"hilbert-show hilbert-names", trial{keys: true, mute: true, sets: chordHeard, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},

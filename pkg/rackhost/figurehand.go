@@ -1,6 +1,8 @@
 package rackhost
 
 import (
+	"strconv"
+
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -136,6 +138,10 @@ func (r *Rack) figureSound(f attractor.PlayedFigure) {
 	switch f := f.(type) {
 	case attractor.ChordFigure:
 		r.chordTouch(f.ChordTouched())
+	case attractor.KnobFigure:
+		for _, k := range f.KnobsTouched() {
+			_ = r.set(k.ID, strconv.FormatFloat(k.Value, 'f', 3, 64)) //nolint:errcheck // the model's own knobs
+		}
 	case attractor.StringFigure:
 		r.sound.mu.Lock()
 		r.sound.games.strokePlay(f.Stroke())

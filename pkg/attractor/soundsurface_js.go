@@ -39,6 +39,10 @@ type surfaceMode struct {
 	gradient       rasterview.Gradient
 	gradientPic    *image.RGBA
 	gradientChange int
+
+	// The Painting in the texture, and as of which change.
+	painting       *rasterview.Painting
+	paintingChange int
 }
 
 // surfaceModes are the models drawn this way.
@@ -129,7 +133,12 @@ func (s *surfaceMode) frame(dt float64) {
 		e.EyeAt(away)
 	}
 	surface := s.figure.SurfaceNext(dt)
+	s.reachFit()
+	s.drawSurface(surface)
+}
 
+// drawSurface draws surface through the skins' pipeline.
+func (s *surfaceMode) drawSurface(surface *rasterview.Surface) {
 	gl, t := glctx.GL, &glctx.Types
 	if s.mesh.IsUndefined() {
 		s.mesh, s.vBuf, s.iBuf = glctx.VertexArrayCreate(), gl.Call("createBuffer"), gl.Call("createBuffer")
@@ -148,13 +157,15 @@ func (s *surfaceMode) frame(dt float64) {
 	gl.Call("bufferData", t.ArrayBuffer, glctx.SliceToTypedArray(surface.Verts), t.DynamicDraw)
 	gl.Call("bindBuffer", t.ElementArrayBuffer, s.iBuf)
 	gl.Call("bufferData", t.ElementArrayBuffer, glctx.SliceToTypedArray(surface.Faces), t.DynamicDraw)
-	if surface.Pic != nil {
+	switch {
+	case surface.Pic != nil:
 		s.upload(surface.Pic, surface.PicChange)
-	} else {
+	case surface.Painting != nil:
+		s.paintingPaint(surface.Painting)
+	default:
 		s.gradientPaint(surface.Whitened)
 		s.upload(s.gradientPic, s.gradientChange)
 	}
-	s.reachFit()
 	faces, over := surface.Layers()
 	texp.drawTexturedMesh(s.mesh, len(faces), s.texture, 0)
 	if len(over) > 0 {
@@ -174,6 +185,10 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 	b.Advance(dt)
 	b.SeenFrom(viewBeam())
 	b.Beam(&s.path)
+	if u, ok := b.(BackedBeam); ok {
+		s.drawSurface(u.UnderBeam())
+		glctx.GL.Call("useProgram", gpu.program)
+	}
 	// Its middle is the model's own, whatever is lit.
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	r := float32(b.Reach())
@@ -190,17 +205,31 @@ func (s *surfaceMode) reachFit() {
 	}
 }
 
-// gradientPaint paints the panel's palette, if it is not the one painted.
-func (s *surfaceMode) gradientPaint(whitened bool) {
-	g := rasterview.Gradient{
+// paintingPaint has the texture be p in the panel's palette.
+func (s *surfaceMode) paintingPaint(p *rasterview.Painting) {
+	g := surfaceGradient()
+	if p != s.painting || p.Change != s.paintingChange || g != s.gradient {
+		s.painting, s.paintingChange, s.gradient = p, p.Change, g
+		s.gradientChange++
+	}
+	s.upload(p.Picture(g, true), s.gradientChange)
+}
+
+// surfaceGradient is the panel's palette, or that of the pass being drawn.
+func surfaceGradient() rasterview.Gradient {
+	if passTint != nil {
+		return rasterview.Gradient{Colors: passTint.Colors, Base: passTint.Base, Mid: passTint.Mid, Top: passTint.Top}
+	}
+	return rasterview.Gradient{
 		Colors: gradientColorsUniform(), Base: style.baseColor, Mid: style.midColor, Top: style.topColor,
 		Freq: style.gradientFreq, Phase: style.gradientPhase, Shift: gradientShift, Reverse: style.gradientReverse,
 		Drift: float32(paletteDrift.phase),
 	}
-	if passTint != nil {
-		g = rasterview.Gradient{Colors: passTint.Colors, Base: passTint.Base, Mid: passTint.Mid, Top: passTint.Top}
-	}
+}
 
+// gradientPaint paints the panel's palette, if it is not the one painted.
+func (s *surfaceMode) gradientPaint(whitened bool) {
+	g := surfaceGradient()
 	if s.gradientPic != nil && g == s.gradient {
 		return
 	}

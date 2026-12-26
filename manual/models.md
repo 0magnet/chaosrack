@@ -1153,6 +1153,36 @@ What is only our picture: the notes, the rests in the sound, and its loudness.
 Sources: Publications Mathématiques de l'IHÉS, https://doi.org/10.5802/pmihes.2 and arXiv:2309.02107. D. Dudko, a survey for the congress of 2026, arXiv:2512.24171.
 A. Douady and J. Hubbard, Comptes Rendus 294 (1982), pages 123 to 126.
 
+### Basins of Attraction
+
+<!-- key: model.basins -->
+Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.
+The cross is one start, and the bright line its way. X and Y move it, or press on the map and drag. The darker a place, the longer it takes to settle, as far as SHADE says. Gray has not settled in the time given, and nearly black flies away for good.
+
+SYSTEM chooses what is mapped, A and B its constants, and SLICE which cut through the starts you see:
+Magnets: a pendulum hangs over three magnets and stops at one of them. A is how high it hangs, 0.1 to 0.6, B the drag, 0.08 to 0.6. The map is where you let go, and SLICE a push around the middle, up to 2 either way.
+Newton's method: guess a solution of z to the power A = 1, from 2 to 8, and let each step improve the guess. B is how much of the step is taken, 0.3 to 1.9, 1 being Newton's own. The map is the first guess.
+Duffing: a weight between two wells, shaken. A is the shaking, 0 to 0.4, B the drag, 0.03 to 0.4. The map is where it starts across and how fast up, and SLICE where in its round the shaking begins. Four different swings are possible as it opens.
+Hénon: x becomes 1 - A x² + y and y becomes -B x. A is 0.2 to 1.5, B 0.3 to 0.98. As it opens it can end in one place, go round three or round nine, or fly away.
+Newton-Leipnik: a turning rigid body with two strange attractors at once. A is 0.3 to 0.8, B 0.1 to 0.2. The map is x and y, and SLICE is z, -1 to 1.
+Lorenz: at r = 24.2, where it can go round for ever or come to rest in the middle of either wing. A is r, 14 to 28, B is b, 1.6 to 3.4. The map is x and y, and SLICE is z, -20 to 66.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the starts that take long stand high.
+Notes light the ends, each the next semitone from C, and the way, its beginning at C.
+
+The sound: Model Out plays the way over and over, across on X and up on Y, with z on Z for the last two.
+A pendulum's long hunt is a long rough round, and a quick one a buzz that is higher. HEAR at end plays the final pattern alone: silence for a place, a steady note for a swing or a loop, noise for a strange attractor. The Keys play it with SHP on outline.
+
+What is proved: that Newton's basins for the powers from 3 up share one border, so that wherever two of them meet, all do. For the magnets it is known that the border only looks like a fractal: magnified far enough it is lines again (Motter and others, 2013).
+What we checked by computer: the final patterns are not written in but found, by running the system from places all over the map, and an end counts only if everything placed close around it falls in. We find what the sources have: 3 magnets, 4 swings, loops of 1, 3 and 9, 2 strange attractors, and for Lorenz 2 rests beside one that never rests.
+The maps turn into themselves as the systems do, by a third for the magnets and by a half for Lorenz, and away from the borders a step four times finer ends the same.
+What to be careful with: at a fractal border one more digit can change the color, so there a single dot means little, and the page, whose graphics card counts in fewer digits, has other dots there than the native rack. A strange attractor is told by the small boxes it goes through, so a start can be taken for settled a little early.
+Close to where a pattern is born or dies, starts can take longer than they are given, and stay gray.
+What is only our picture: the colors, the notes, the speed of the sound and that small swings are played louder than they are.
+
+Sources: A. Motter, M. Gruiz, G. Károlyi and T. Tél, Physical Review Letters 111, 194101 (2013), arXiv:1310.4209, for the magnets. A. Cayley, American Journal of Mathematics 2 (1879), page 97, asked which guess leads where.
+A. Wagemakers, Basins of Attraction: A Dynamical Zoo, arXiv:2504.01580, for the Duffing and Hénon constants. M. Hénon, Communications in Mathematical Physics 50 (1976), page 69.
+R. Leipnik and T. Newton, Physics Letters A 86 (1981), page 63. J. Kaplan and J. Yorke, Communications in Mathematical Physics 67 (1979), page 93, for Lorenz between r = 24.06 and 24.74.
+
 ### Hopf Rings
 
 <!-- key: model.hopf -->

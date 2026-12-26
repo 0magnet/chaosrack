@@ -63,7 +63,8 @@ func TestBeamFiguresLook(t *testing.T) {
 	for _, key := range beamFigureKeys {
 		f := NewSoundFigure(key)
 		fig := f.FigureNext(1.0 / 60)
-		if fig.Kind != FigurePath || fig.Surface != nil || len(fig.Lights) != len(fig.Points) || len(fig.Ages) != len(fig.Points) {
+		_, backed := f.(BackedBeam)
+		if fig.Kind != FigurePath || (fig.Surface != nil) != backed || len(fig.Lights) != len(fig.Points) || len(fig.Ages) != len(fig.Points) {
 			t.Errorf("%s comes up as kind %v with %d points, %d ages and %d lights", key, fig.Kind, len(fig.Points), len(fig.Ages), len(fig.Lights))
 		}
 		for i, age := range fig.Ages {

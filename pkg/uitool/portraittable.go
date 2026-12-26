@@ -308,6 +308,13 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("mandelbrot-bulb", 2+int(at), "mandelbrot-round", int(360*round))
 		},
 	},
+	"basins": {
+		link: "lw=2", seconds: 12, still: 3, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // the start goes once round the middle
+			sin, cos := math.Sincos(2 * math.Pi * s)
+			return knobs("basins-x", 0.7*cos, "basins-y", 0.7*sin)
+		},
+	},
 	"hopf": {
 		link: "lw=2&rot=30,25,0&p.hopf-ring=0", seconds: 12, loopPx: 360,
 		move: func(s float64) [][2]string { return knobs("hopf-turn", int(360*s+0.5)) },
