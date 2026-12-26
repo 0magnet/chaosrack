@@ -228,6 +228,10 @@ ROWS {first} to {last} — show these parameters of the model in the block above
 <!-- key: mod-dest -->
 DEST — which control the route here is for. The matrix's row names say the same; this knob steps through them, on every page.
 
+- <!-- key: trio.modmx-dest=0 --> the next control in the list
+- <!-- key: trio.modmx-dest=1 --> the first control in the list
+- <!-- key: trio.modmx-dest=2 --> the control before it in the list
+
 ### DPTH
 
 <!-- key: mod-depth -->
@@ -239,6 +243,10 @@ How loud the source is does not matter: each band is measured against its own re
 Depth of the selected route — type or scroll
 
 ### SHAPE
+
+- <!-- key: trio.modmx-shape=0 --> the next shape
+- <!-- key: trio.modmx-shape=1 --> push, the first shape
+- <!-- key: trio.modmx-shape=2 --> the shape before it
 
 <!-- key: mod-shape -->
 SHAPE — which way the source moves the selected control.

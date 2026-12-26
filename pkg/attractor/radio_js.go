@@ -98,7 +98,9 @@ func (r *radioTuner) wireRadioModule() {
 			return ""
 		}
 	}
-	radioKnob(byID("radio-band-hold"), r.bandSel, optionText(r.bandSel), r.bandTrio(), func() { r.chooseBand(r.firstBand()) })
+	toFirst := func() { r.chooseBand(r.firstBand()) }
+	radioKnob(byID("radio-band-hold"), r.bandSel, optionText(r.bandSel),
+		radioStepTrio(r.bandSel, "the next band", "the first band with stations found", "the band before", toFirst), toFirst)
 	radioKnob(byID("radio-country-hold"), r.country, optionText(r.country),
 		radioStepTrio(r.country, "the next country", "the United States, where the directory has the most stations", "the country before",
 			func() { radioSelect(r.country, "US|") }),
@@ -428,10 +430,7 @@ var radioBandTitle = map[radiobrowser.Band]string{
 	radiobrowser.BandFile: "FILE, songs of your own",
 }
 
-// radioKnob builds sel's cell as the bank's P-unit, part for part: its
-// label on a display down the left, its setting on a display on top, the
-// knob with a ring of LEDs, the reset, the step field, knob and reset
-// (inert, as on every selector), and the three buttons, which prog
+// radioKnob builds sel's cell as a standard cell whose three buttons prog
 // programs. name says the setting; reset is what the reset button does.
 func radioKnob(holder, sel js.Value, name func() string, prog trioProgram, reset func()) {
 	selectorReadoutBy(holder, sel, name)
@@ -439,34 +438,11 @@ func radioKnob(holder, sel js.Value, name func() string, prog trioProgram, reset
 	if !cell.Truthy() {
 		return
 	}
-	uniformBankCell(cell)
-	radioLabel(cell)
 	trioPrograms[sel.Get("id").String()] = prog
-	cell.Call("appendChild", trioColumn(prog.legends()))
+	standardCell(cell, radioLabelChars)
 	if rst := cell.Call("querySelector", ".rst:not(.steprst)"); rst.Truthy() {
 		dom.On(rst, "click", func(js.Value, []js.Value) any { reset(); return nil })
 	}
-}
-
-// radioLabel puts cell's label on a display down its left, as a bank's is.
-func radioLabel(cell js.Value) {
-	cell.Get("classList").Call("add", "dmdcell", "pu")
-	if l := cell.Call("querySelector", ".plabel"); l.Truthy() {
-		l.Get("classList").Call("add", "dmdlbl")
-		l.Get("parentNode").Call("insertBefore", dotDisplayN(l.Get("textContent").String(), true, radioLabelChars), l)
-	}
-}
-
-// bandTrio is BAND's buttons: one for each band, the one shown lit.
-func (r *radioTuner) bandTrio() trioProgram {
-	p := trioProgram{
-		press: func(i int) { r.chooseBand(radioBands[i]) },
-		lit:   func() int { return int(r.band) },
-	}
-	for _, b := range radioBands {
-		p.keys, p.help = append(p.keys, b.String()), append(p.help, radioBandTitle[b])
-	}
-	return p
 }
 
 // tuneTrio is TUNE's three buttons: the next station, the power, lit while

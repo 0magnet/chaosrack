@@ -17,7 +17,7 @@ A native rack plays no stations. On FILE it plays the folder given with --music,
 Band — FM, AM, NET or FILE: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations; FILE holds songs of your own. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there
 
 <!-- key: rst-radio-band -->
-Reset — the first band with stations found. The buttons beside the knob choose FM, AM, NET or FILE; the band shown is lit
+Reset — the first band with stations found. Of the three buttons, + and − turn to the next band and the one before, and 0 goes to the first band with stations found
 
 ### Country
 

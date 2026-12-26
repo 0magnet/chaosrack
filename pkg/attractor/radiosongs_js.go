@@ -515,10 +515,8 @@ func radioCount(n int) string {
 func radioRangeKnob(holder, slider js.Value) (display js.Value) {
 	cell := holder.Call("closest", ".punit")
 	holder.Call("appendChild", makeKnob(slider, js.Undefined(), true, false, true))
-	bankStepNone(cell)
-	radioLabel(cell)
-	display = dotDisplayN("", false, bankValChars)
-	display.Get("classList").Call("add", "dmdval")
-	cell.Call("querySelector", ".punit-top").Call("appendChild", display)
-	return display
+	trioPrograms[slider.Get("id").String()] = trioNone
+	cell.Call("setAttribute", "data-stops", "") // the song's start and its end
+	standardCell(cell, radioLabelChars)
+	return cell.Call("querySelector", ".dmdval")
 }

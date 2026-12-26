@@ -64,7 +64,7 @@ func withStepField(c js.Value) {
 		return
 	}
 	label := ""
-	if l := c.Call("querySelector", ".u-lbl"); l.Truthy() {
+	if l := c.Call("querySelector", ".u-lbl, .plabel"); l.Truthy() {
 		label = l.Get("textContent").String()
 	}
 	c.Call("appendChild", buildStepField(sl, label, specOf(sl).stepText()))
@@ -97,9 +97,10 @@ func selectAt(id string) int {
 	return -1
 }
 
-// gridTrio is the three buttons of a selector P-unit on the Grid: + the next
-// position, 0 the first, − the one before, lit on 0 when it is there.
-func gridTrio(id, key string) trioProgram {
+// selectorTrio is the three buttons of a selector: + the next position, 0 the
+// first, − the one before, lit on 0 when it is there. key is their entries' in the
+// manual.
+func selectorTrio(id, key string) trioProgram {
 	return trioProgram{
 		help: []string{doc(key + "=0"), doc(key + "=1"), doc(key + "=2")},
 		press: func(i int) {
@@ -170,8 +171,8 @@ func init() {
 		},
 		drive: []string{"sweep-drift"},
 	}
-	trioPrograms["sweep-p"] = gridTrio("sweep-p", "trio.sweep-p")
-	trioPrograms["sweep2-p"] = gridTrio("sweep2-p", "trio.sweep-p")
+	trioPrograms["sweep-p"] = selectorTrio("sweep-p", "trio.sweep-p")
+	trioPrograms["sweep2-p"] = selectorTrio("sweep2-p", "trio.sweep-p")
 	// FOCUS: + and − take the knobs to the next cell or the one before; C
 	// clears what was set by hand in the one in focus, and is lit while there
 	// is something to clear.

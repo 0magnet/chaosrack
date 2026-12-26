@@ -327,6 +327,7 @@ func buildFamilyCell(f *modelFamily) js.Value {
 	top.Call("appendChild", lbl)
 	cell.Call("appendChild", top)
 	cell.Call("appendChild", sel)
+	resetButton(cell, sel, "sys", func() { stepSelect("fam-"+f.Key, 0) })
 	return cell
 }
 

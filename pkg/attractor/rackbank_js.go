@@ -88,7 +88,7 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 	var free []string
 	for _, mode := range own {
 		if s, ok := steps[mode]; ok {
-			programLegends(s)
+			programLegends(s, bankChars)
 			makeTurning(s)
 			s.Get("classList").Call("add", "pu") // a P-unit with no buttons: a step has none
 			some = s
@@ -261,16 +261,7 @@ func newPUnit(mode string, p paramDef) js.Value { return buildCategoryParamCellA
 
 // bankPosition makes c a P-unit, one of the bank's positions: the one part, its
 // legend display, and its three buttons.
-func bankPosition(c js.Value) {
-	if c.Get("classList").Call("contains", "pu").Bool() {
-		return // one already
-	}
-	uniformBankCell(c)
-	programLegends(c)
-	c.Call("appendChild", trioColumn(trioKeys[:]))
-	makeTurning(c)
-	c.Get("classList").Call("add", "pu")
-}
+func bankPosition(c js.Value) { standardCell(c, bankChars) }
 
 // bankColumns is how many columns a bank has: the rest of its bay, after the
 // head. As many as the model with the most controls would need is fewer, and
@@ -372,7 +363,7 @@ func buildBankModule(label string, modes []string, cells map[string][]js.Value) 
 // a second display that reads the option it is on: a bank selector serves
 // several models with different options, so the ring of printed option names
 // it had is not on the panel, and the display says the setting instead.
-func programLegends(c js.Value) {
+func programLegends(c js.Value, legendChars int) {
 	c.Get("classList").Call("add", "dmdcell")
 	if v := c.Call("querySelector", ".u-val"); v.Truthy() {
 		// Fixed by the bank's CSS: a readout that sized itself to its
@@ -383,7 +374,7 @@ func programLegends(c js.Value) {
 	for i := range ls.Get("length").Int() {
 		l := ls.Index(i)
 		l.Get("classList").Call("add", "dmdlbl")
-		l.Get("parentNode").Call("insertBefore", dotDisplay(l.Get("textContent").String(), true), l)
+		l.Get("parentNode").Call("insertBefore", dotDisplayN(l.Get("textContent").String(), true, legendChars), l)
 	}
 	if v := c.Call("querySelector", ".punit-top>.u-val:not(.swhidden):not(.dmdmirror)"); v.Truthy() && v.Get("style").Get("display").String() != "none" {
 		mirrorReadout(v)
@@ -489,17 +480,11 @@ func dotPaths(text string, vertical bool, n int) (lit, dark string) {
 	return dotmatrix.Paths(text, n)
 }
 
-// dotDisplay is one character display: bankChars characters of 5×7 dots,
-// every dot drawn, the lit ones in the LED color. A legend's display is
-// vertical, down the left edge of its cell where a printed label was, so the
-// readout keeps the top of the cell to itself, centered over the knob; a
-// setting's readout is horizontal, in the readout's own place.
-func dotDisplay(text string, vertical bool) js.Value {
-	return dotDisplayN(text, vertical, bankChars)
-}
-
-// dotDisplayN is dotDisplay with n characters, for a display outside a bank:
-// a readout that has words to say as well as numbers.
+// dotDisplayN is one character display: n characters of 5×7 dots, every dot
+// drawn, the lit ones in the LED color. A legend's display is vertical, down
+// the left edge of its cell where a printed label was, so the readout keeps the
+// top of the cell to itself, centered over the knob; a setting's readout is
+// horizontal, in the readout's own place.
 func dotDisplayN(text string, vertical bool, n int) js.Value {
 	win := dom.Doc.Call("createElement", "span")
 	cls := "dmdwin"
@@ -685,10 +670,15 @@ func uniformBankCell(c js.Value) {
 	// Every knob carries the fine-trim ring; where the parameter moves in
 	// whole steps it is there and turns nothing, as on the other positions.
 	if k := c.Call("querySelector", ".knob.knobb"); k.Truthy() && !k.Call("querySelector", ".knob-fine").Truthy() {
-		fine := dom.Doc.Call("createElement", "span")
-		fine.Set("className", "knob-fine finenone")
-		k.Call("appendChild", fine)
+		k.Call("appendChild", fineTrimNone())
 	}
+}
+
+// fineTrimNone is the center trim of a knob that moves in whole steps.
+func fineTrimNone() js.Value {
+	fine := dom.Doc.Call("createElement", "span")
+	fine.Set("className", "knob-fine finenone")
+	return fine
 }
 
 // bankStepNone puts a step's readout, knob and reset in c, dark.
@@ -849,7 +839,7 @@ func bankCustomCells(defs []paramDef) bool {
 		row, col := bankStepRow, 1
 		if d.ID == "custom-dt" {
 			uniformBankCell(c) // the bank's part, without the buttons a step has none of
-			programLegends(c)
+			programLegends(c, bankChars)
 			makeTurning(c)
 			c.Get("classList").Call("add", "pu")
 		} else {
@@ -900,6 +890,7 @@ func ledSelector(sel js.Value) js.Value {
 	wrap.Call("setAttribute", "data-no-drag", "")
 	knob := selk.makeSelectorKnob(sel)
 	knob.Get("classList").Call("add", "knobb")
+	knob.Call("appendChild", fineTrimNone())
 	wrap.Call("appendChild", knob)
 	addValueDial(wrap, 1, 0, 1)
 	if dial := wrap.Call("querySelector", ".value-dial"); dial.Truthy() {

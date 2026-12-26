@@ -482,7 +482,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* ═══ 5. Cells ═════════════════════════════════════════════════════════════ */
 /* Standard cell template: the reset button sits on the header line (with the
    LED readout), pinned to the cell's top-right — not tucked in the knob corner. */
-.punit-grid .punit>.rst,.radio-row>.radio-knob>.rst,.vmcell>.rst,.axcol.axrot .rst{position:absolute;top:3px;right:3px;bottom:auto;left:auto;z-index:6;font-size:calc(12px*var(--kscale,1));line-height:1;}
+.punit-grid .punit>.rst,:is(.radio-row,.modmx-edit)>.radio-knob>.rst,.vmcell>.rst,.axcol.axrot .rst{position:absolute;top:3px;right:3px;bottom:auto;left:auto;z-index:6;font-size:calc(12px*var(--kscale,1));line-height:1;}
 /* .rstcell is the same template for a selector cell that is not a .vmcell:
    .pcell is not a positioned ancestor by default, so the cell has to become
    one before its reset button can be pinned to the corner like every other. */
@@ -564,10 +564,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* Label to the LEFT of the LED (like the View module), LED centered over the
    knob: pin the label to the cell's left edge, center the numeric. Uniform
    across params / Position / Display. */
-.punit-grid .punit>.punit-top,.radio-row>.radio-knob>.punit-top{flex-direction:row;align-items:center;justify-content:center;gap:0;width:auto;}
-.punit-grid .punit>.punit-top>.u-lbl,.radio-row>.radio-knob>.punit-top>.u-lbl{position:absolute;left:4px;top:3px;transform:none;}
-.punit-grid .punit>.punit-top>.numin,.radio-row>.radio-knob>.punit-top>.numin{position:static;}
-.punit-grid .punit>.u-step,.radio-row>.radio-knob>.u-step{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);}
+.punit-grid .punit>.punit-top,:is(.radio-row,.modmx-edit)>.radio-knob>.punit-top{flex-direction:row;align-items:center;justify-content:center;gap:0;width:auto;}
+.punit-grid .punit>.punit-top>.u-lbl,:is(.radio-row,.modmx-edit)>.radio-knob>.punit-top>.u-lbl{position:absolute;left:4px;top:3px;transform:none;}
+.punit-grid .punit>.punit-top>.numin,:is(.radio-row,.modmx-edit)>.radio-knob>.punit-top>.numin{position:static;}
+.punit-grid .punit>.u-step,:is(.radio-row,.modmx-edit)>.radio-knob>.u-step{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);}
 /* Position / Speed / Line / Size: numeric below the knob (label · knob · value),
    spread to fill the module height. */
 .vmrow .vmbay{flex-direction:column;align-items:center;gap:1px;}
@@ -613,7 +613,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 
 /* The step knob on the step readout's left; its reset where the knob was, on
    the right, as the value's reset is on the value's right. */
-.punit-grid .punit>.stepknob,.radio-row>.radio-knob>.stepknob{position:absolute;bottom:calc(3px*var(--kscale,1));}
+.punit-grid .punit>.stepknob,:is(.radio-row,.modmx-edit)>.radio-knob>.stepknob{position:absolute;bottom:calc(3px*var(--kscale,1));}
 /* A cell with nothing to do for this model or at these settings (setCellLive):
    on the panel, dark, turning nothing; its title still answers a hover. */
 /* A blank cell (setCellBlank) is bright and turns; only its readouts are
@@ -673,7 +673,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    doing the same, so the fallback is correct rather than something each new
    hand-built card has to remember a wrapper for. .plabel too: a punit should
    carry a .u-lbl, but one that does not still has to line up. */
-.punit-grid .punit>.u-lbl,.punit-grid .punit>.plabel,.radio-row>.radio-knob>.plabel{position:absolute;top:3px;left:calc(5px - var(--kgpad));right:auto;margin:0;z-index:3;transform:none;}
+.punit-grid .punit>.u-lbl,.punit-grid .punit>.plabel,:is(.radio-row,.modmx-edit)>.radio-knob>.plabel{position:absolute;top:3px;left:calc(5px - var(--kgpad));right:auto;margin:0;z-index:3;transform:none;}
 
 /* ═══ 7. Readouts ══════════════════════════════════════════════════════════ */
 /* ── Uniform DSEG7 readout size: every numeric LED (params, View angles,
@@ -1377,8 +1377,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   background:linear-gradient(#14181d,#0e1115);border:1px solid #232a31;border-radius:4px;box-shadow:inset 0 1px 0 #2a323b;
   justify-content:flex-start;gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
 .radio-row{grid-auto-flow:column;}
-.radio-row>.radio-knob{position:relative;width:var(--kcol);height:var(--krow);box-sizing:border-box;justify-content:center;}
-.radio-row>.radio-knob>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
+:is(.radio-row,.modmx-edit)>.radio-knob{position:relative;width:var(--kcol);height:var(--krow);box-sizing:border-box;justify-content:center;}
+:is(.radio-row,.modmx-edit)>.radio-knob>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
 .radio-window{display:flex;flex-direction:column;align-self:stretch;flex:1 1 auto;gap:calc(3*var(--mm));
   padding:calc(3*var(--mm)) calc(4*var(--mm));background:linear-gradient(#06080a,#0c1014);
   border:1px solid #05070a;border-top-color:#020304;border-radius:4px;

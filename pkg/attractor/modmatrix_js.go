@@ -333,14 +333,15 @@ func modMxEQCell() js.Value {
 	return ec
 }
 
-// modMxEditCol is the selected route beside the matrix: DEST, a knob that
-// steps through the destinations with the selected one's name on a display;
-// DPTH, its depth; and SHAPE, which way it moves.
+// modMxEditCol is the selected route beside the matrix, in standard cells: DEST,
+// a knob that steps through the destinations; DPTH, its depth; and SHAPE, which
+// way it moves.
 func modMxEditCol() js.Value {
 	col := dom.Doc.Call("createElement", "div")
 	col.Set("className", "modmx-edit")
 	cell := func(label, title string) (js.Value, js.Value) {
 		c, top := modMxCell(label, title)
+		c.Set("className", "punit radio-knob")
 		col.Call("appendChild", c)
 		return c, top
 	}
@@ -355,11 +356,6 @@ func modMxEditCol() js.Value {
 	sel.Set("style", "display:none")
 	sel.Set("id", "modmx-dest")
 	dc.Call("appendChild", sel)
-	hold := dom.Doc.Call("createElement", "span")
-	hold.Set("className", "grp vmbay")
-	hold.Call("appendChild", ledSelector(sel))
-	dc.Call("appendChild", hold)
-	dc.Get("classList").Call("add", "ledsel")
 	name := dotDisplayN("", false, dispFullChars)
 	name.Get("classList").Call("add", "dmdval")
 	dtop.Call("appendChild", name)
@@ -381,6 +377,7 @@ func modMxEditCol() js.Value {
 	// under full scale, so ±1 could only overdrive on rare peaks.
 	pc, ptop := cell("dpth", doc("mod-depth"))
 	pc.Call("setAttribute", "data-param", "modmx-depth")
+	pc.Call("setAttribute", "data-stops", "") // 4 is the most a route may have
 	rng := dom.Doc.Call("createElement", "input")
 	rng.Set("type", "range")
 	rng.Set("id", "modmx-depth")
@@ -393,7 +390,7 @@ func modMxEditCol() js.Value {
 	ro := dom.Doc.Call("createElement", "input")
 	ro.Set("type", "text")
 	ro.Set("inputmode", "decimal")
-	ro.Set("className", "numin")
+	ro.Set("className", "numin u-val")
 	ro.Set("title", doc("mod-depth.field"))
 	ptop.Call("appendChild", ro)
 	sizeLEDField(ro, -4, 4, 2, true)
@@ -439,11 +436,6 @@ func modMxEditCol() js.Value {
 	}
 	shp.Set("innerHTML", opts.String())
 	sc.Call("appendChild", shp)
-	shold := dom.Doc.Call("createElement", "span")
-	shold.Set("className", "grp vmbay")
-	shold.Call("appendChild", ledSelector(shp))
-	sc.Call("appendChild", shold)
-	sc.Get("classList").Call("add", "ledsel")
 	sname := dotDisplayN("", false, dispFullChars)
 	sname.Get("classList").Call("add", "dmdval")
 	stop.Call("appendChild", sname)
@@ -469,6 +461,19 @@ func modMxEditCol() js.Value {
 		return nil
 	})
 	modMx.shape = shp
+
+	resetButton(dc, sel, "dest", func() { stepSelect("modmx-dest", 0) })
+	resetButton(pc, rng, "dpth", func() { setParamSlider("modmx-depth", 0) })
+	resetButton(sc, shp, "shape", func() { stepSelect("modmx-shape", 0) })
+	withStepField(pc)
+	trioPrograms["modmx-dest"] = selectorTrio("modmx-dest", "trio.modmx-dest")
+	trioPrograms["modmx-depth"] = trioNone
+	trioPrograms["modmx-shape"] = selectorTrio("modmx-shape", "trio.modmx-shape")
+	for _, c := range [...]js.Value{dc, pc, sc} {
+		standardCell(c, radioLabelChars)
+	}
+	wireTrios()
+	syncTriosIn(col, ".trio")
 	return col
 }
 
