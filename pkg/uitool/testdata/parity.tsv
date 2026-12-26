@@ -501,6 +501,21 @@ tm-tempo	4.4
 tm-wave	3.5	
 trail-slider	3.0	
 use-points	5.5	
+vfx-col-hue	3.6	
+vfx-col-splt	3.3	
+vfx-edg-gain	3.3	
+vfx-edg-mix	3.4	
+vfx-fbk-gain	3.6	
+vfx-fbk-hue	3.8	
+vfx-fbk-side	3.8	
+vfx-fbk-turn	3.9	
+vfx-fbk-zoom	3.6	
+vfx-key-hue	3.2	
+vfx-key-wide	3.4	
+vfx-mir-angl	4.1	
+vfx-mir-fold	3.5	
+vfx-trl-hue	3.9	
+vfx-trl-time	3.7	
 video-all	24.8	switch thumb drop shadow, label typeface
 video-band	4.1	
 video-loop	16.8	switch thumb drop shadow, label typeface
