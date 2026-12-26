@@ -374,6 +374,7 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 		r.mutate.SheetSet(mutateRack{r}, false, 0)
 	case r.mutate.Sheet():
 		r.mutate.Take(mutateRack{r}, i, attractor.MutateAmount(r.number(attractor.MutateAmountID)))
+		r.grid.clicked.at = time.Now() // filling a sheet may take longer than a double click
 	case double:
 		r.grid.clicked = gridLastClick{cell: -1}
 		set, ok := g.cells.Promote(g.sweep, i, g.n, g.cols)
