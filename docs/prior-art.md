@@ -2,6 +2,10 @@
 
 [← README](../README.md)
 
+[The comparison page](https://chaosrack.magnetosphere.net/docs/compare.html) sets
+chaosrack beside other software, feature by feature. [Its sources](compare/evidence.md)
+say where each answer comes from.
+
 Browser attractor visualizers and audio tools:
 
 - [ibiblio e-notes — Lorenz / Rössler (WebGL, incl. GPU 1M-point)](https://www.ibiblio.org/e-notes/webgl/gpu/chaos/lorenz_gpu.html)
