@@ -192,7 +192,7 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 }
 
 // camSkin is bd with SKIN's camera drawn under the model: the newest frame
-// on model key's surface (attractor.SkinMesh), posed and framed as fig is
+// on model key's surface (skinMesh), posed and framed as fig is
 // under o. bd as it was while there is no frame or no surface.
 func (r *Rack) camSkin(key string, fig attractor.Figure, o attractor.DrawOptions, bd *image.RGBA, w, h int, roll float64) *image.RGBA {
 	f := r.camFrame()

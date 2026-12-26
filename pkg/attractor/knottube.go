@@ -8,13 +8,14 @@ import (
 // The Knots (pkg/knottube).
 
 var modelKnots = Model{
-	Key: "knots", Label: "Knots", Class: ClassGeometry, Opens: opens(-20, 20, 0, 1, 4), Solid: true,
+	Key: "knots", Label: "Knots", Class: ClassGeometry, Skin: true, Opens: opens(-20, 20, 0, 1, 4), Solid: true,
 	Picture: ModelPicture{Pose: [3]float64{0.3, 0.3, 0}, Knob: "knots-depth", From: 0.15, To: 0.6},
 	Lines: func(k []float64, draft bool) geom.Lines {
 		s := knotShape(k)
 		s.Draft = draft
 		return knottube.Draw(s)
 	},
+	Skinned:  func(k []float64) geom.Skin { return knottube.Skin(knotShape(k)) },
 	Equation: func(k []float64) [4][2]string { return knottube.EquationLines(knotShape(k)) },
 	Shape:    shapeKnot,
 	// The trefoil.

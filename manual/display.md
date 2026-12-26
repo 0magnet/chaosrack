@@ -39,7 +39,7 @@ Backdrop — what is drawn behind the model
 <!-- key: skin-cell -->
 Skin — what is painted ON the model's own surface, wrapped round it, for the models that have a surface to take it: the live spectrogram, a terminal, a terminal animation, the whole desk, the shader or the camera.
 Off leaves the wireframe.
-Only five models have a surface to take one: the polyhedron, the chestahedron, the nested cube, the globe and the torus. On any other, every position looks like off.
+The globe, the torus, the cube, the Polyhedron and the Chestahedron have a surface to take one, and so do the 4-D Solids, the One-Sided Surfaces, the Soap Films, the Knots, the Vibrating Shapes and Custom's drawn shapes that use v. On any other, every position looks like off.
 The same pictures the Behind knob draws in the background;
 this puts one on the object instead.
 
@@ -57,7 +57,7 @@ Skin — what is painted on the model's surface
 - <!-- key: skin-visual=termanim --> animation — a terminal animation (the Program picker's, matrix rain by default) is wrapped round the model's surface
 - <!-- key: skin-visual=desk --> desk — the whole 3-D desktop is wrapped round the model's surface
 - <!-- key: skin-visual=shader --> shader — the shader that BEHIND and the Shader model draw, square, wrapped round the surface as the camera is. It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on the CPU says so on its status line. BEHIND's B button shows the shader's knobs in the bank
-- <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles
+- <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles, a soap film without bending an angle, a knot's tube as often as fits along it, each face of a 4-D Solid
 
 ### Background color behind the model
 

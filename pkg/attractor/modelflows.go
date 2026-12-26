@@ -93,7 +93,7 @@ var modelFlows = []Model{
 	// head was a screen and a knob with one position on it; here it is
 	// one more position on the Attractors 2 knob, and its Equation and
 	// Parameters panels come up in that bay when it runs.
-	{Key: "custom", Label: "Custom equation", Class: ClassFlow4D, Opens: opens(0, 0, 0, 2, 8)},
+	{Key: customKey, Label: "Custom equation", Class: ClassFlow4D, Opens: opens(0, 0, 0, 2, 8)},
 }
 
 // modelMaps are the discrete maps, and the two plots that read a system as

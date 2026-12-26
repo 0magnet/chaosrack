@@ -152,6 +152,7 @@ type Rack struct {
 	analyzers analyzers
 	// legendItem is each programmable switch's legend display (modelsw.go).
 	legendItem map[string]int
+	skinKept   skinMade // SKIN's mesh (skinmesh.go)
 	// custom is Custom's system, compiled and registered (custom.go).
 	custom *attractor.CustomSystem
 	// stl is the STL File model's wireframe (stl.go).

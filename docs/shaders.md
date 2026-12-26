@@ -68,7 +68,7 @@ EGL cannot start, says why once and draws the shader black.
 SKIN's `shader` position wraps the shader round the model's surface as the
 camera is wrapped: round the sphere by longitude and latitude, the whole
 picture on each face of the cube (Nested Cube), and round the torus by its
-two angles. The page also skins the Polyhedron and the Chestahedron. It is
+two angles. [camera.md](camera.md) says how it lies on the other models. It is
 the one shader BEHIND and the Shader model draw, on the same knobs, carried
 and imported shaders alike (ISF, Shadertoy, Synesthesia scenes). Where
 BEHIND draws it too, SKIN wears that frame; on its own it is drawn as a

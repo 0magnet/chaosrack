@@ -379,3 +379,9 @@ func (e ellipticAdder) FigureNext(dt float64) Figure { return e.figureNext(e, dt
 // SeenFrom is the side each is seen from, for its names.
 func (z zetaPath) SeenFrom(v beampath.View)      { z.View = v }
 func (e ellipticAdder) SeenFrom(v beampath.View) { e.View = v }
+
+// skinned is m for SKIN to paint, its figure being a SkinnedFigure.
+func (m Model) skinned() Model {
+	m.Skin = true
+	return m
+}

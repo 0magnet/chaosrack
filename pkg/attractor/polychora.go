@@ -8,9 +8,10 @@ import (
 // The 4-D Solids (pkg/polychora).
 
 var modelPolychora = Model{
-	Key: "polychora", Label: "4-D Solids", Class: ClassGeometry, Opens: opens(-15, 25, 0, 1, 3), Solid: true,
+	Key: "polychora", Label: "4-D Solids", Class: ClassGeometry, Skin: true, Opens: opens(-15, 25, 0, 1, 3), Solid: true,
 	Picture:  ModelPicture{Pose: [3]float64{0.3, 0.4, 0}, Knob: "polychora-xw", From: 0, To: 90},
 	Lines:    func(k []float64, _ bool) geom.Lines { return polychora.Draw(polychoronShape(k)) },
+	Skinned:  func(k []float64) geom.Skin { return polychora.Skin(polychoronShape(k)) },
 	Equation: func(k []float64) [4][2]string { return polychora.EquationLines(polychoronShape(k)) },
 	Knobs: []ModelKnob{
 		modelDial("polychora-form", "form", polychora.Tesseract, polychora.FormNames, []string{"5", "8", "16", "24", "120", "600"}),

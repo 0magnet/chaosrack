@@ -18,7 +18,7 @@ type Model struct {
 	Label string
 	Class ModeClass
 
-	Skin    bool // the spectrogram skin can be painted onto it
+	Skin    bool // SKIN can paint it
 	Solid   bool // a mesh of lines, which Model Out has only a beam's sound for
 	Traced  bool // a parametric figure a beam can trace (hasBeam)
 	FaceOn  bool // a plane figure that comes up face-on and still; every map is one
@@ -42,6 +42,9 @@ type Model struct {
 	// of Knobs. draft asks for a coarse drawing, while a knob is moving. The page
 	// draws a model that has this and no generator of its own from it (lineModel).
 	Lines func(k []float64, draft bool) geom.Lines
+	// Skinned is its surface for SKIN to paint, for a model with Skin whose surface
+	// its knobs alone make.
+	Skinned func(k []float64) geom.Skin
 	// Heard makes what draws it instead while its knobs have the sound or the
 	// keys shape it, for a model with Lines that has such knobs.
 	Heard func() HeardLines

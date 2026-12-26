@@ -100,10 +100,22 @@ Firefox does not. On an https page only https stations are there.
   or by the picture. With CAM off it scans a test picture. The lines are a
   wireframe like the globe's, so they turn, persist (PERSIST's model
   position) and export to STL as its do.
-- **SKIN = camera** (Layers module) wraps the camera round a solid model:
-  the globe by longitude and latitude, the whole picture on each face of
-  the cube, the torus by its two angles. Natively the rack paints it on the
-  CPU, so it shows in the Gio rack, the X11 window and the terminal alike.
+- **SKIN = camera** (Layers module) wraps the camera round a model that has a
+  surface. The globe takes it by longitude and latitude, the torus by its two
+  angles, a cube on each face, the Polyhedron and the Chestahedron as if they
+  were round. The knots' tube and the One-Sided Surfaces have it as often along
+  them as leaves its shape right. A soap film has it from the plane its
+  equation is of, which keeps every angle as the film bends. Each face of a 4-D
+  Solid is a pane with the picture on it, and what is behind shows between the
+  panes; the 120-cell and the 600-cell have one picture round the whole solid.
+  A vibrating plate has it whole, and Custom's drawn shapes once across u and
+  once up v.
+- Models without a surface stay as they are: the Minimal Surfaces and the
+  Algebraic Surface are found by their contours and have no coordinates to lay
+  a picture on, and Sacred Geometry, the Quasicrystal, the Magnetosphere, the
+  flows and the scopes are lines.
+- Natively the skin is painted on the CPU, so it shows in the Gio rack, the X11
+  window and the terminal alike.
 - **SRC = cam** (the gradient's source, Layers module) colors any line
   model by the camera: each point takes the camera's color where it lands
   on the screen, the picture cut to the stage as BEHIND's is. With CAM off

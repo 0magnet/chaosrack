@@ -42,7 +42,8 @@ var modelLattice = Model{
 
 var modelPolyhedron = Model{
 	Key: "polyhedron", Label: "Polyhedron", Class: ClassGeometry, Opens: opens(-10, 70, 0, 1, 3), Skin: true, Solid: true,
-	Figure: figurePolyhedron,
+	Figure:  figurePolyhedron,
+	Skinned: polyhedronSkinned,
 	Knobs: []ModelKnob{
 		// {p,q} on two knobs, then what is done to the solid. See conway_js.go.
 		// The operator keeps the id the five seeds shared.
@@ -58,6 +59,7 @@ var modelPolyhedron = Model{
 var modelChestahedron = Model{
 	Key: "chestahedron", Label: "Chestahedron", Class: ClassGeometry, Opens: opens(-10, 100, 0, 1, 3), Skin: true, Solid: true,
 	Lines:    linesChestahedron,
+	Skinned:  chestahedronSkinned,
 	Equation: func(k []float64) [4][2]string { return chester.Info(knobInt(k[0]), k[1], k[2]) },
 	Knobs: []ModelKnob{
 		// Which of Frank Chester's forms, how far through its transformation

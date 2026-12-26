@@ -19,7 +19,7 @@ var modelVibration = mathModel("vibration", "Vibrating Shapes", soundFigureOf(ne
 	modelDial("vibration-show", "show", float32(vibration.ShowBoth), vibration.ShowNames, nil),
 	modelKnob("vibration-lines", "lines", 24, 4, vibration.LinesNetMax, 1),
 	unswept(modelDial("vibration-follow", "foll", 0, []string{"off", "on"}, nil)),
-).reads("mode")
+).reads("mode").skinned()
 
 // vibratingShape is the Vibrating Shapes at a panel's knobs.
 type vibratingShape struct {

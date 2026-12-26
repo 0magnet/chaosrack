@@ -8,10 +8,14 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/equation"
 	"github.com/0magnet/chaosrack/pkg/geom"
+	"github.com/0magnet/chaosrack/pkg/sheet"
 )
 
 // Custom's fourth flavor, a drawn shape: x, y and z in terms of u and v. It is a
 // curve while none of the three reads v, and else a net of lines. It holds still.
+
+// customKey is the Custom model.
+const customKey = "custom"
 
 // CustomKindID is Custom's KIND selector, and CustomFlow and the rest its values.
 const CustomKindID = "custom-kind-select"
@@ -283,4 +287,47 @@ func ShapeReach(l geom.Lines) float32 {
 		return slices.Max(far)
 	}
 	return 0
+}
+
+// ShapeSkinned reports whether the shape is a surface, for SKIN to paint.
+func (c *CustomSystem) ShapeSkinned() bool { return c.shape && c.err == "" && c.shapeNet() }
+
+// shapeSkinSteps is how fine a skin on the shape is, each way.
+const shapeSkinSteps = 128
+
+// ShapeSkin is the shape with a picture once across its u and up its v. Where a
+// pole throws it far out it is cut, as its lines are.
+func (c *CustomSystem) ShapeSkin() (out geom.Skin) {
+	if !c.ShapeSkinned() {
+		return out
+	}
+	at, u, v := c.shapeAt(), shapeSpan(c.ranges.U), shapeSpan(c.ranges.V)
+	net := sheet.Sheet{
+		At:    func(a, b float64) [3]float64 { return at(u(a), v(b)) },
+		Along: shapeSkinSteps, Across: shapeSkinSteps,
+		Trim: float64(ShapeReach(c.ShapeLines(true))),
+	}
+	mesh := net.Mesh()
+	points := make([][3]float64, len(mesh))
+	for i, m := range mesh {
+		if points[i] = net.At(m[0], m[1]); !shapeSomewhere(points[i]) {
+			points[i] = [3]float64{math.NaN(), 0, 0}
+		}
+	}
+	// A little over, for what is flat against the rim not to be cut in shreds.
+	net.Trim *= 1.0001
+	net.Skin(&out, points, func(a, b float64) (float64, float64) { return a, b })
+	out.Triangles = skinSomewhere(out)
+	return out
+}
+
+// skinSomewhere are the triangles of s with every corner at a place.
+func skinSomewhere(s geom.Skin) []uint16 {
+	kept := s.Triangles[:0]
+	for t := s.Triangles; len(t) >= 3; t = t[3:] {
+		if !slices.ContainsFunc(t[:3], func(n uint16) bool { return s.Vertices[5*int(n)] != s.Vertices[5*int(n)] }) {
+			kept = append(kept, t[:3]...)
+		}
+	}
+	return kept
 }

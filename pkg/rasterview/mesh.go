@@ -63,6 +63,9 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 				depth[y*pw+x] = z
 				u := wa*float64(verts[5*a+3]) + wc*float64(verts[5*c+3]) + we*float64(verts[5*e+3])
 				vv := wa*float64(verts[5*a+4]) + wc*float64(verts[5*c+4]) + we*float64(verts[5*e+4])
+				if u < 0 || u > 1 {
+					u -= math.Floor(u) // the picture begins again, as in the page's shader
+				}
 				col := min(max(int(u*float64(tw)), 0), tw-1)
 				row := min(max(int((1-vv)*float64(th)), 0), th-1)
 				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, over(pic.RGBAAt(pic.Rect.Min.X+col, pic.Rect.Min.Y+row), dst.RGBAAt(b.Min.X+x, b.Min.Y+y)))

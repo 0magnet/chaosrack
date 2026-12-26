@@ -495,11 +495,11 @@ func generateForMode(mode string) {
 	// Spectrogram skin: paint the live texture onto a surface model
 	// instead of its wireframe, drawn through the same textured pipeline.
 	surface := surfaceModes[mode]
-	if surface != nil && !surface.beamed() {
+	if surface != nil && (skin.skinned(mode) || !surface.beamed()) {
 		surface.draw()
 		return
 	}
-	if skin.spectroSkin() && isSkinnable(mode) {
+	if surface == nil && skin.skinned(mode) {
 		skin.renderSkinnedMode(mode, frameNowMs)
 		return
 	}

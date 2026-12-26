@@ -8,13 +8,14 @@ import (
 // The One-Sided Surfaces (pkg/onesided).
 
 var modelOneSided = Model{
-	Key: "onesided", Label: "One-Sided Surfaces", Class: ClassGeometry, Opens: opens(-30, 30, 0, 2, 8), Solid: true,
+	Key: "onesided", Label: "One-Sided Surfaces", Class: ClassGeometry, Skin: true, Opens: opens(-30, 30, 0, 2, 8), Solid: true,
 	Picture: ModelPicture{Pose: [3]float64{0.5, 0.5, 0}, Knob: "onesided-morph", From: 0, To: 1},
 	Lines: func(k []float64, draft bool) geom.Lines {
 		s := oneSidedShape(k)
 		s.Draft = draft
 		return onesided.Draw(s)
 	},
+	Skinned:  func(k []float64) geom.Skin { return onesided.Skin(oneSidedShape(k)) },
 	Equation: func(k []float64) [4][2]string { return onesided.EquationLines(oneSidedShape(k)) },
 	Shape:    shapeOneSided,
 	Knobs: []ModelKnob{

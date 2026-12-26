@@ -8,13 +8,14 @@ import (
 // The Soap Films (pkg/soapfilm).
 
 var modelSoapFilm = Model{
-	Key: "soapfilm", Label: "Soap Films", Class: ClassGeometry, Opens: opens(-20, 30, 0, 2, 8), Solid: true,
+	Key: "soapfilm", Label: "Soap Films", Class: ClassGeometry, Skin: true, Opens: opens(-20, 30, 0, 2, 8), Solid: true,
 	Picture: ModelPicture{Pose: [3]float64{0.4, 0.5, 0}, Knob: "soapfilm-bend", From: 0, To: 1},
 	Lines: func(k []float64, draft bool) geom.Lines {
 		s := soapFilmShape(k)
 		s.Draft = draft
 		return soapfilm.Draw(s)
 	},
+	Skinned:  func(k []float64) geom.Skin { return soapfilm.Skin(soapFilmShape(k)) },
 	Equation: func(k []float64) [4][2]string { return soapfilm.EquationLines(soapFilmShape(k)) },
 	Knobs: []ModelKnob{
 		modelDial("soapfilm-form", "form", soapfilm.Catenoid, soapfilm.FormNames, []string{"cat", "enn", "schk", "cost"}),

@@ -110,7 +110,7 @@ func syncLayersModule(mode string) {
 		}
 		w.Get("classList").Call("toggle", "layer-dim", !applies)
 	}
-	dimIn("skin-visual", ".punit", isSkinnable(mode))
+	dimIn("skin-visual", ".punit", skinnable(mode))
 	// Fill is BEHIND's F button now: the button dims.
 	dimTrioButton("bg-visual", 0, !isSpectroSurface(mode))
 }

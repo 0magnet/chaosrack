@@ -14,13 +14,13 @@ import (
 var errSkinShaderNeedsGPU = errors.New("SKIN's shader draws on the GPU: it needs GL ES 3 (the Gio window) or WebGL 2 (the page)")
 
 // skinPaint is bd with pic drawn under the model: on model key's surface
-// (attractor.SkinMesh), posed and framed as fig is under o. bd as it was
+// (skinMesh), posed and framed as fig is under o. bd as it was
 // where key has no surface.
 func (r *Rack) skinPaint(key string, fig attractor.Figure, o attractor.DrawOptions, bd, pic *image.RGBA, w, h int, roll float64) *image.RGBA {
 	if pic == nil || w <= 0 || h <= 0 {
 		return bd
 	}
-	verts, idx, ok := attractor.SkinMesh(key, r.knobs(), roll)
+	verts, idx, ok := r.skinMesh(key, roll)
 	if !ok {
 		return bd
 	}
@@ -39,7 +39,7 @@ func (r *Rack) skinPaint(key string, fig attractor.Figure, o attractor.DrawOptio
 // shaderSkinTriangles is SKIN's shader's mesh on model key for the GPU,
 // posed and framed as fig is under o (sceneframe.Cell's Skin), or nil.
 func (r *Rack) shaderSkinTriangles(key string, fig attractor.Figure, o attractor.DrawOptions, roll float64) []float32 {
-	verts, idx, ok := attractor.SkinMesh(key, r.knobs(), roll)
+	verts, idx, ok := r.skinMesh(key, roll)
 	if !ok {
 		return nil
 	}
@@ -68,7 +68,7 @@ func (r *Rack) shaderSkinPaint(key string, fig attractor.Figure, o attractor.Dra
 // triangles for the GPU while recording, or bd with it painted under the
 // model.
 func (r *Rack) shaderSkin(key string, shd *sceneframe.Shader, recording bool, fig attractor.Figure, o attractor.DrawOptions, bd *image.RGBA, w, h int, roll float64) ([]float32, *image.RGBA, error) {
-	if shd == nil || !attractor.SkinMeshKnown(key) {
+	if shd == nil || !r.skinnableNow(key) {
 		return nil, bd, nil
 	}
 	if recording {

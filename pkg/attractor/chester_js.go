@@ -33,15 +33,3 @@ func generateChestahedron() {
 	g := chester.Form(chestKnobs()).Geom()
 	gpu.uploadBuffersIndexed(g.Vertices, g.Indices, glctx.Types.Line)
 }
-
-// chestahedronSkinMesh wraps the spectrogram onto the solid the form is
-// built on.
-func chestahedronSkinMesh() ([]float32, []uint16) {
-	form, morph, _ := chestKnobs()
-	p := chester.Faces(form, morph)
-	verts := make([]float32, 0, len(p.V)*3)
-	for _, v := range p.V {
-		verts = append(verts, float32(v[0]), float32(v[1]), float32(v[2]))
-	}
-	return faceSkinMesh(verts, p.F, false)
-}

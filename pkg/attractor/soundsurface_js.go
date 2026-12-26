@@ -121,6 +121,13 @@ func (s *surfaceMode) draw() {
 
 // frame draws the figure dt seconds on from what it has heard.
 func (s *surfaceMode) frame(dt float64) {
+	if b, ok := s.figure.(BeamFigure); ok && !s.cell && !s.layer && skin.skinned(s.key) {
+		b.Advance(dt)
+		skin.dirty = true // it is another shape each frame
+		skin.renderSkinnedMode(s.key, frameNowMs)
+		s.reachFit()
+		return
+	}
 	if b, ok := s.figure.(BeamFigure); ok && b.beamed() {
 		s.drawPath(b, dt)
 		return

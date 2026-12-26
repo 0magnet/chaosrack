@@ -150,9 +150,6 @@ func isAttractorMode(mode string) bool {
 	return false
 }
 
-// isSkinnable: the spectrogram skin can be painted onto it.
-func isSkinnable(mode string) bool { return modeInfo[mode].Skin } //nolint:unused // only the js build draws, so the native one never calls it
-
 // isSpectroSurface: audio modes drawn as the textured spectrogram plane.
 func isSpectroSurface(mode string) bool { return mode == "spectrogram" } //nolint:unused // only the js build draws, so the native one never calls it
 

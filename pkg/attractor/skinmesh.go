@@ -3,6 +3,10 @@ package attractor
 import (
 	"image"
 	"math"
+
+	"github.com/0magnet/chaosrack/pkg/chester"
+	"github.com/0magnet/chaosrack/pkg/conway"
+	"github.com/0magnet/chaosrack/pkg/geom"
 )
 
 // The meshes a skin is drawn on: a position and a place in the picture
@@ -136,7 +140,7 @@ func abs32(x float32) float32 { return float32(math.Abs(float64(x))) }
 
 // SkinMesh is the mesh a skin is drawn on for model key, as the page builds
 // it, with knob giving the model's knobs and roll the torus tube's phase;
-// false for a model the native rack does not skin.
+// false for a model whose knobs alone do not make one.
 func SkinMesh(key string, knob func(id string) float64, roll float64) ([]float32, []uint16, bool) {
 	switch key {
 	case "globe":
@@ -149,6 +153,10 @@ func SkinMesh(key string, knob func(id string) float64, roll float64) ([]float32
 		v, i := cubeSkinMesh(verticesCube, indicesCube)
 		return v, i, true
 	}
+	if m := ModelOf(key); m.Skinned != nil {
+		s := m.Skinned(m.knobValues(knob))
+		return s.Vertices, s.Triangles, true
+	}
 	return nil, nil, false
 }
 
@@ -159,11 +167,6 @@ func SkinDraw(dst *image.RGBA, f Figure, o DrawOptions, verts []float32, idx []u
 	o = o.withDefaults()
 	v, view := o.place(f.Points)
 	view.RenderMesh(dst, skinShifted(f, o, verts), idx, pic, reach(v))
-}
-
-// SkinMeshKnown reports whether the native rack skins model key (SkinMesh).
-func SkinMeshKnown(key string) bool {
-	return key == "globe" || key == "torus" || key == "nestedcube"
 }
 
 // SkinTriangles is the mesh verts and idx (SkinMesh) posed and framed as
@@ -191,4 +194,108 @@ func skinShifted(f Figure, o DrawOptions, verts []float32) []float32 {
 		}
 	}
 	return shifted
+}
+
+// faceSkinMesh wraps the spectrogram onto a polyhedron given its faces, each
+// fan-triangulated. UVs use a spherical projection (u = longitude / time,
+// v = latitude / frequency) matching the sphere skin, with a per-triangle
+// seam fix so faces spanning the u-wrap don't smear — or, planar, the x and y
+// of a flat figure. Vertices are duplicated per triangle (non-indexed soup)
+// to keep UVs independent.
+func faceSkinMesh(verts []float32, faces [][]int, planar bool) ([]float32, []uint16) {
+	out := make([]float32, 0, 256)
+	var idx []uint16
+	emit := func(vi int, u, v float32) {
+		out = append(out, verts[vi*3], verts[vi*3+1], verts[vi*3+2], u, v)
+		idx = append(idx, uint16(len(idx))) //nolint:gosec // a mesh index, bounded by pkg/conway's patch cap
+	}
+	if planar {
+		for _, face := range faces {
+			for t := 1; t < len(face)-1; t++ {
+				for _, vi := range [3]int{face[0], face[t], face[t+1]} {
+					emit(vi, (verts[vi*3]+1)/2, (verts[vi*3+1]+1)/2)
+				}
+			}
+		}
+		return out, idx
+	}
+	for _, face := range faces {
+		for t := 1; t < len(face)-1; t++ {
+			tri := [3]int{face[0], face[t], face[t+1]}
+			var us, vs [3]float32
+			for a, vi := range tri {
+				us[a], vs[a] = sphericalUV(verts[vi*3], verts[vi*3+1], verts[vi*3+2])
+			}
+			// Seam fix: if the triangle straddles the u=0/1 wrap, lift the
+			// low-u corners by 1 so interpolation stays local.
+			mn, mx := us[0], us[0]
+			for _, u := range us {
+				if u < mn {
+					mn = u
+				}
+				if u > mx {
+					mx = u
+				}
+			}
+			if mx-mn > 0.5 {
+				for a := range us {
+					if us[a] < 0.5 {
+						us[a]++
+					}
+				}
+			}
+			for a, vi := range tri {
+				emit(vi, us[a], vs[a])
+			}
+		}
+	}
+	return out, idx
+}
+
+// sphericalUV projects a point onto the unit sphere and returns texture
+// coordinates: u from longitude (atan2), v from latitude (z axis pole),
+// matching sphereSkinMesh so all skins share one mapping convention.
+func sphericalUV(x, y, z float32) (float32, float32) {
+	r := math.Sqrt(float64(x*x + y*y + z*z))
+	if r == 0 {
+		return 0, 0
+	}
+	phi := math.Acos(math.Max(-1, math.Min(1, float64(z)/r))) // 0 at +z pole
+	v := 1 - float32(phi/math.Pi)
+	u := float32(math.Atan2(float64(y), float64(x))/(2*math.Pi)) + 0.5
+	return u, v
+}
+
+// polyhedronSkinned is the Polyhedron's own faces, which MORPH and KIS can make
+// anything but convex. A tiling is flat, and is mapped flat.
+func polyhedronSkinned(k []float64) geom.Skin {
+	p, q := knobInt(k[0]), knobInt(k[1])
+	s, solid := PolyShape(p, q, k[2], knobInt(k[3]), k[4], knobInt(k[5]))
+	verts := make([]float32, 0, len(s.Verts)*3)
+	for _, v := range s.Verts {
+		verts = append(verts, float32(v.X), float32(v.Y), float32(v.Z))
+	}
+	faces := s.Faces
+	if !solid && len(faces) > 0 && conway.CurvatureOf(p, q) == conway.Hyperbolic {
+		faces = faces[:len(faces)-1] // the disk's rim is drawn, not a face
+	}
+	v, i := faceSkinMesh(verts, faces, !solid)
+	return geom.Skin{Vertices: v, Triangles: i}
+}
+
+// chestahedronSkinned is the solid that the form is built on.
+func chestahedronSkinned(k []float64) geom.Skin {
+	p := chester.Faces(knobInt(k[0]), k[1])
+	verts := make([]float32, 0, len(p.V)*3)
+	for _, v := range p.V {
+		verts = append(verts, float32(v[0]), float32(v[1]), float32(v[2]))
+	}
+	v, i := faceSkinMesh(verts, p.F, false)
+	return geom.Skin{Vertices: v, Triangles: i}
+}
+
+// SkinnedFigure is a SoundFigure that SKIN can paint.
+type SkinnedFigure interface {
+	// Skin is its surface as the figure stands.
+	Skin() geom.Skin
 }
