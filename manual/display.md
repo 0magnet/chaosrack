@@ -619,6 +619,7 @@ Zoom, in degrees of the knob's turn — type or scroll
 <!-- key: camera-zoom -->
 Zoom — how near you are to the model.
 It is the camera's distance.
+The view is framed when a model is chosen, and then nothing but your hand moves it: a figure that a knob makes larger is drawn larger. ↺ frames the figure as it is now.
 
 ### Fore
 
@@ -839,7 +840,7 @@ What is set for a cell by hand beats the sweep there. So a dial can be at positi
 The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own.
 A knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.
 Of the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.
-A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when it or its knobs change, and then holds. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.
+A flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.
 A route moves a knob in every cell, each about its own setting.
 The knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.
 Links, presets and scenes keep the settings of the cells shown.

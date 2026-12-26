@@ -94,12 +94,7 @@ func (p *poincareSection) points(view, room int) ([]float32, int) {
 
 // run is Run for a frame of the page's.
 func (p *poincareSection) run(mode string) bool {
-	before := p.sig
-	ok := p.Run(mode, sim.speedScale, 1)
-	if p.sig != before {
-		p.fit = false // a new section is framed anew
-	}
-	return ok
+	return p.Run(mode, sim.speedScale, 1)
 }
 
 // ── The overlay (LINE S (Display)) ───────────────────────────────────────────

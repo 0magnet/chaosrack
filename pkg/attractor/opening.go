@@ -117,39 +117,21 @@ func OpeningReach(run [][3]float64) [][3]float64 {
 	})
 }
 
-// OpeningFrame is the box that an opening view is fitted to. It holds: it grows
-// for a figure that leaves it and never closes in, so that the picture does not
-// change its size as the figure moves. Other constants have a new one.
+// OpeningFrame is the box that an opening view is fitted to. It is made when the
+// model is chosen and holds, whatever the figure does after.
 type OpeningFrame struct {
 	Low, High [3]float64
-	// Reached is the part of a flow's run it is fitted to, and what its trail
-	// has left the box by since.
+	// Reached are the outermost points of the figure, or of the part of a
+	// flow's run that it is fitted to.
 	Reached [][3]float64
-	// low and high are how far the trail is followed: an excursion beyond
-	// leaves the view for a moment.
-	low, high [3]float64
-	started   bool
 }
 
-// NewOpeningFrame is the frame of a flow that has run so, or with no run of
-// a figure that is all there from the start.
-func NewOpeningFrame(run [][3]float64) *OpeningFrame {
-	f := &OpeningFrame{}
-	if len(run) == 0 {
-		return f
-	}
-	f.Reached = outermost(OpeningReach(run))
-	f.box()
-	for a := range 3 {
-		room := (f.High[a] - f.Low[a]) / 2
-		f.low[a], f.high[a] = f.Low[a]-room, f.High[a]+room
-	}
-	return f
-}
+// NewOpeningFrame is the frame of a flow that has run so.
+func NewOpeningFrame(run [][3]float64) *OpeningFrame { return NewOpeningWhole(OpeningReach(run)) }
 
 // box is the box Reached fills.
 func (f *OpeningFrame) box() {
-	f.Low, f.High, f.started = f.Reached[0], f.Reached[0], true
+	f.Low, f.High = f.Reached[0], f.Reached[0]
 	for _, p := range f.Reached {
 		for a := range 3 {
 			f.Low[a], f.High[a] = min(f.Low[a], p[a]), max(f.High[a], p[a])
@@ -160,81 +142,6 @@ func (f *OpeningFrame) box() {
 // BifurcationBox is the box a whole bifurcation diagram fills, as two of its
 // corners. Its opening view is fitted to that from the first column on.
 var BifurcationBox = [][3]float64{{-20, -12, 0}, {20, 12, 0}}
-
-// newOpeningBox is the frame of a figure in a box of a known size, whose low and
-// high corners are the first two of box.
-func newOpeningBox(box [][3]float64) *OpeningFrame { //nolint:unused // the page's
-	return &OpeningFrame{Reached: box, Low: box[0], High: box[1], low: box[0], high: box[1], started: true}
-}
-
-// Takes reports whether a point of the trail is one the view is to hold.
-func (f *OpeningFrame) Takes(p [3]float64) bool {
-	if f.Reached == nil {
-		return true
-	}
-	for a := range 3 {
-		if p[a] < f.low[a] || p[a] > f.high[a] {
-			return false
-		}
-	}
-	return true
-}
-
-// openingLeave is how far out of the box a flow's trail has to go, in widths of
-// it, for the box to follow: every orbit is a little unlike the last.
-const openingLeave = 0.1
-
-// Follow takes in pts, the figure now. One whose reach was worked out leaves the
-// frame as it is, unless its constants are moving, as a route moves them: then
-// the frame holds what they make of it.
-func (f *OpeningFrame) Follow(pts [][3]float64, moving bool) {
-	if f.Reached != nil {
-		if moving {
-			f.followOut(pts)
-		}
-		return
-	}
-	var lo, hi [3]float64
-	filled := false
-	take := func(p [3]float64) {
-		if !filled {
-			lo, hi, filled = p, p, true
-		}
-		for a := range 3 {
-			lo[a], hi[a] = min(lo[a], p[a]), max(hi[a], p[a])
-		}
-	}
-	for _, p := range pts {
-		take(p)
-	}
-	if !filled {
-		return
-	}
-	if !f.started {
-		f.Low, f.High, f.started = lo, hi, true
-	}
-	for a := range 3 {
-		f.Low[a], f.High[a] = min(f.Low[a], lo[a]), max(f.High[a], hi[a])
-	}
-}
-
-// followOut is Follow whose box is there from the start.
-func (f *OpeningFrame) followOut(pts [][3]float64) {
-	low, high := f.Low, f.High
-	for a := range 3 {
-		room := openingLeave * (high[a] - low[a])
-		low[a], high[a] = low[a]-room, high[a]+room
-	}
-	for _, p := range pts {
-		if !f.Takes(p) || p[0] >= low[0] && p[0] <= high[0] && p[1] >= low[1] && p[1] <= high[1] && p[2] >= low[2] && p[2] <= high[2] {
-			continue
-		}
-		f.Reached = append(f.Reached, p)
-		for a := range 3 {
-			f.Low[a], f.High[a] = min(f.Low[a], p[a]), max(f.High[a], p[a])
-		}
-	}
-}
 
 // Middle is the point the view turns about.
 func (f *OpeningFrame) Middle() (mid [3]float64) {

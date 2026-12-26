@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -15,7 +16,8 @@ type gridPath struct {
 	mode string
 	rest GridPathRest
 	box  GridPathBox
-	fit  GridPathFit
+	// frame is what box was when the sheet was framed.
+	frame GridPathFraming
 
 	// A flow's run and the trail behind it.
 	state   [4]float64
@@ -59,6 +61,9 @@ type gridPaths struct {
 	sharedRest GridPathRest
 	sharedMode string
 
+	// framed counts the times the view was framed anew, for the cells to be.
+	framed int
+
 	at      []float32 // scratch: the constants
 	jsBytes js.Value  // scratch: what is sent to the GPU, jsRoom floats of it
 	jsRoom  int
@@ -86,6 +91,9 @@ func (c *gridPath) restart() {
 // Called with the shared constants in force. apart are those of other models.
 func (g *gridPaths) frame(mode string, count, apart int) {
 	g.count = count + apart
+	if framing.owed {
+		g.framed++
+	}
 	if count == 0 {
 		return
 	}
@@ -108,7 +116,7 @@ func (g *gridPaths) begin(mode string, i int, alone bool) (end func()) {
 	if c.mode != mode {
 		c.restart()
 		c.rest.Reset()
-		c.mode, c.fit = mode, GridPathFit{}
+		c.mode, c.frame = mode, GridPathFraming{}
 	}
 	g.at = GridConstants(mode, g.at)
 	changed, due := c.rest.Due(g.at)
@@ -125,11 +133,11 @@ func (g *gridPaths) begin(mode string, i int, alone bool) (end func()) {
 			c.started = false
 		}
 	}
+	sheet, shared := grid.sheetAs(run.selectedMode)+strconv.Itoa(g.framed), &g.shared
 	if c.alone = alone; alone {
-		c.fit = GridPathAlone(c.box)
-	} else {
-		c.fit = c.fit.Toward(GridPathFitted(c.box, g.shared))
+		shared = nil
 	}
+	c.frame.Follow(sheet, c.box, shared)
 	g.now = c
 
 	was := gpu
@@ -155,13 +163,13 @@ func (g *gridPaths) draw(mode string) bool {
 	if m, ok := dynamics.MapFor(mode); ok {
 		c.cloudRun(mode, m, n)
 		c.ring.few = GridCloudFew(&c.ring.distinct, c.ring.newest)
-		c.ring.draw(glctx.Types.Points, false, c.fit)
+		c.ring.draw(glctx.Types.Points, false, c.frame.Fit)
 		return true
 	}
 	if !c.way && !c.trailRun(mode, n) {
 		return false
 	}
-	c.ring.draw(gpu.drawMode, !gpu.drawMode.Equal(glctx.Types.Points), c.fit)
+	c.ring.draw(gpu.drawMode, !gpu.drawMode.Equal(glctx.Types.Points), c.frame.Fit)
 	return true
 }
 

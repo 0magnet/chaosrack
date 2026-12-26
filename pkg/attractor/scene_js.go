@@ -903,6 +903,7 @@ func (s *scenePlayer) cutPass() {
 		return
 	}
 	s.cut = false
+	framing.whole = framing.whole || !dynamics.HasFlow(run.selectedMode) // a flow's is FlowFit's
 	if len(viewRects()) > 1 {
 		return
 	}

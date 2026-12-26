@@ -83,11 +83,6 @@ func generateMap(mode string) {
 	// kept for the next frame must not move again.
 	drawn := sim.vertBuf[:copy(sim.vertBuf, vertices[:r.filled*4])]
 	gpu.uploadVerticesOnly(drawn, glctx.Types.Points, r.filled)
-	// Density just switched off: back to the points' own fit.
-	if density.refit && !centerWarm.on {
-		density.refit = false
-		view.autoFitCamera()
-	}
 }
 
 // mapDrawMode is the draw mode for a model that may be a map: points for one

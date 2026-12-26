@@ -182,10 +182,10 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 	s.reachFit()
 }
 
-// reachFit fits the camera to the figure's reach when that has changed.
+// reachFit fits the camera to the figure's reach, once (framing.anew).
 func (s *surfaceMode) reachFit() {
-	if reach := s.figure.Reach(); reach != s.reach && !s.cell {
-		s.reach = reach
+	if s.reach == 0 && !s.cell {
+		s.reach = s.figure.Reach()
 		view.autoFitCamera()
 	}
 }
@@ -236,6 +236,9 @@ func (s *surfaceMode) upload(pic *image.RGBA, change int) {
 func surfacesFit() {
 	for _, s := range surfaceModes {
 		s.reach = 0
+		if s.figure != nil {
+			FigureRefit(s.figure)
+		}
 	}
 }
 

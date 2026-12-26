@@ -22,8 +22,7 @@ func TestSoundLevelStated(t *testing.T) {
 }
 
 // The first sound is given its room at once and the frame holds from there, for
-// a note, whose stroke is much louder than the rest, and for any sound within it.
-// One that stays outside is given room once.
+// a note, whose stroke is much louder than the rest, and for any sound after it.
 func TestSoundFrameHolds(t *testing.T) {
 	stroke := func(i int, top, fade float64) float32 { return float32(0.03 + top*math.Pow(fade, float64(i))) }
 	for _, top := range []float64{0.28, 0.6} { // a key, and a chord
@@ -47,24 +46,15 @@ func TestSoundFrameHolds(t *testing.T) {
 	for range 60 {
 		f.Take(0.05, 1)
 	}
-	moves, last := 0, f.Take(0, 1)
+	first := f.Take(0, 1)
 	for i := range 6000 {
 		peak := float32(0.4)
 		if i%30 > 20 {
 			peak = 0.05
 		}
-		if got := f.Take(peak, 1); got != last {
-			moves, last = moves+1, got
+		if got := f.Take(peak, 1); got != first {
+			t.Fatalf("music at 0.4 moved the frame from %v to %v", first, got)
 		}
-	}
-	if moves != 1 || math.Abs(float64(last)-0.48) > 1e-3 {
-		t.Errorf("music at 0.4 moved the frame %d times, to %v", moves, last)
-	}
-	for range 6000 {
-		f.Take(0.01, 1)
-	}
-	if f.level != last {
-		t.Errorf("the frame closed in to %v on a quiet sound", f.level)
 	}
 }
 

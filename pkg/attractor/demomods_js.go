@@ -61,6 +61,9 @@ func buildDemoModules() {
 		in.Set("value", ftext.str)
 		dom.On(in, "input", func(this js.Value, a []js.Value) any {
 			ftext.str = strings.ToUpper(in.Get("value").String())
+			if run.selectedMode == "scopetext" {
+				framing.anewWhole() // another text is another figure
+			}
 			perma.syncPermalinkNow() // kept by the link, so a reload keeps it
 			return nil
 		})

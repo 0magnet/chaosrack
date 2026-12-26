@@ -22,6 +22,22 @@ type PacedFigure interface {
 	Pace(trail int, speed float64)
 }
 
+// FittedFigure is a SoundFigure that is fitted to the picture once and then held
+// so (beampath.Fitting).
+type FittedFigure interface {
+	// Refit has it fitted again.
+	Refit()
+	// FitTimes is how often it was fitted.
+	FitTimes() int
+}
+
+// FigureRefit has f fitted to the picture again, if it is a FittedFigure.
+func FigureRefit(f SoundFigure) {
+	if f, ok := f.(FittedFigure); ok {
+		f.Refit()
+	}
+}
+
 // ReadoutFigure is a SoundFigure of a model with Readouts.
 type ReadoutFigure interface {
 	// ReadoutTexts are what they say now, in their order.

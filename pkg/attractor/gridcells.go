@@ -477,19 +477,13 @@ func (c *GridCells) texts(model string, i int) []string {
 	return out
 }
 
-// Signature changes with what the cells of model's figure are set to, so that
-// what is fitted or built from them is made anew.
-func (c *GridCells) Signature(model string, n int) string {
+// SheetAs names the cells of model's sheet that have a figure of their own, and
+// not the values it has: a camera fitted to them holds while those are turned.
+func (c *GridCells) SheetAs(model string, n int) string {
 	var b strings.Builder
 	for i := range min(n, len(c.own)) {
-		if len(c.own[i]) == 0 || c.Apart(i, model) {
-			continue
-		}
-		b.WriteString(GridCellName(i))
-		for _, p := range GridCellKnobs(model) {
-			if v, ok := c.own[i][p.ID]; ok {
-				b.WriteString(p.ID + ":" + strconv.FormatFloat(v, 'g', -1, 32) + ",")
-			}
+		if c.Figure(model, i) {
+			b.WriteString(GridCellName(i))
 		}
 	}
 	return b.String()

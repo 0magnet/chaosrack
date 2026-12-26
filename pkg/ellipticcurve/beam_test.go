@@ -52,7 +52,7 @@ func TestChordEndsAcrossFromTheSum(t *testing.T) {
 		var path beampath.Path
 		d.chord(&path, n, 1)
 		p := d.smooth.At(d.spot().Times(n))
-		at, across := d.frame.place(p.X, p.Y), d.frame.place(p.X, -p.Y)
+		at, across := d.framed().place(p.X, p.Y), d.framed().place(p.X, -p.Y)
 		if math.Abs(at[1]) > frameSide || math.Abs(at[0]) > frameSide {
 			continue
 		}

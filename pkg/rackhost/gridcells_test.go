@@ -113,8 +113,8 @@ func TestAFlowRunsAPathOfItsOwnInACell(t *testing.T) {
 	if h.paths[1].key != "" || p.key != "lorenz" || len(p.trail.pts) == 0 {
 		t.Fatalf("cell C's path has %d points, cell B's is of %q", len(p.trail.pts), h.paths[1].key)
 	}
-	if !(p.fit.Scale < 0.9) {
-		t.Errorf("the larger figure is drawn at %v", p.fit.Scale)
+	if !(p.framing.Fit.Scale < 0.9) {
+		t.Errorf("the larger figure is drawn at %v", p.framing.Fit.Scale)
 	}
 	r.mu.Lock()
 	shared := r.knob("lorenz-r")

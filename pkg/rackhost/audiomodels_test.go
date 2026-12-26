@@ -204,6 +204,9 @@ func TestTheStereoGraticule(t *testing.T) {
 		t.Fatal("a graticule with the grid off")
 	}
 	set(t, r, "stereo-grat", "2")
+	r.mu.Lock()
+	r.frameAnew() // the graticule is at full scale, beyond a view framed to a sound
+	r.mu.Unlock()
 	_, grat, fit := r.audioFigure("stereo")
 	if len(grat.Edges) != 16 || grat.Points[0][0] != fit[0][0] {
 		t.Errorf("the full graticule is %d endpoints from %v; want 16 at the gain, %v", len(grat.Edges), grat.Points[0], fit[0])

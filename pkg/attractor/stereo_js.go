@@ -126,6 +126,7 @@ type stereoInst struct {
 	// off the screen with only Zoom to bring it back.
 	fitGain  float32
 	fitLevel float32 // and the share of full scale
+	fitWhole bool    // which is all of it, for the graticule
 
 	readEl   js.Value // the readout in the parameter grid
 	readText string   // last text written to it (DOM write only on change)
@@ -179,9 +180,7 @@ func (s *stereoInst) generate() {
 	vertices := sim.vertBuf[:nv*4]
 	if !src.Ready() {
 		// Re-upload the previous frame rather than a cleared buffer, so the
-		// model does not flicker while the source spins up — and refit when
-		// audio arrives, since the mode-entry fit saw whatever was here.
-		s.fitGain = 0
+		// model does not flicker while the source spins up.
 		s.noteState(false, false, 0)
 		gpu.soundUpload(vertices, s.gain)
 		return
@@ -212,19 +211,25 @@ func (s *stereoInst) generate() {
 	corr, ok := stereoCorrelation(l, r)
 	s.noteState(src.Channels() < 2, ok, corr)
 
-	level := soundView.level("stereo", vertsPeak(vertices)/max(s.gain, 1e-3))
-	if s.gratMode() != gratOff {
+	level := soundView.level("stereo", float32(PairPeak(float64(vertsPeak(vertices)/max(s.gain, 1e-3)), l, r)))
+	if s.fitGain == 0 {
+		s.fitWhole = s.gratMode() != gratOff
+	}
+	if s.fitWhole {
 		level = 1 // the graticule is at full scale
 	}
-	if (s.fitGain != s.gain || s.fitLevel != level) && !pmod.paramIsModulated("stereo-gain") {
+	if s.fitGain == 0 || s.fitLevel != level {
 		// Fitted to the FIXED scale's worst case, not to this window — see the
 		// same block in generateTakens for why fitting the instantaneous
 		// figure is what put loud passages off the screen. Every coordinate
 		// here is bounded by gain (samples are bounded to ±1; mid and side by
 		// construction; the time ramp by its own mapping), so the Takens
 		// mode's √3 cube-corner extent is the right bound unchanged.
-		s.fitGain, s.fitLevel = s.gain, level
-		view.fitOverride = TakensFitExtent(s.gain) * level
+		if s.fitGain == 0 {
+			s.fitGain = s.gain
+		}
+		s.fitLevel = level
+		view.fitOverride = TakensFitExtent(s.fitGain) * level
 		view.autoFitCamera()
 	}
 }

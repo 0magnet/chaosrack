@@ -31,12 +31,12 @@ type Orbit struct {
 	Steps    int     // how many are drawn before the loop it settles on
 	Solid    bool    // the steps drawn upward
 
-	made  orbitMade
-	c     complex128
-	fate  Fate
-	way   []complex128 // the first places, from 0
-	mid   complex128   // the middle of the picture
-	scale float64
+	made orbitMade
+	c    complex128
+	fate Fate
+	way  []complex128 // the first places, from 0
+
+	beampath.Fitting[orbitFrame]
 
 	shape []beampath.Point // a round of the sound, its swing 1
 	hz    float64
@@ -108,13 +108,18 @@ func (o *Orbit) follow() {
 		z = z*z + o.c
 		o.way = append(o.way, z)
 	}
-	o.frame()
 	o.sound()
+}
+
+// orbitFrame is the middle of the picture and its scale.
+type orbitFrame struct {
+	mid   complex128
+	scale float64
 }
 
 // frame fits the picture to the outline and the places the point goes to
 // before it runs away.
-func (o *Orbit) frame() {
+func (o *Orbit) frame() orbitFrame {
 	left, right, high := -2.0, 0.48, 1.13
 	low := -high
 	for _, places := range [][]complex128{o.way, o.fate.Loop} {
@@ -126,8 +131,7 @@ func (o *Orbit) frame() {
 			low, high = min(low, imag(z)), max(high, imag(z))
 		}
 	}
-	o.mid = complex((left+right)/2, (low+high)/2)
-	o.scale = 0.93 * Extent / (max(right-left, high-low) / 2)
+	return orbitFrame{complex((left+right)/2, (low+high)/2), 0.93 * Extent / (max(right-left, high-low) / 2)}
 }
 
 // The sound.
@@ -219,7 +223,8 @@ func (o *Orbit) Counts() (loop, out int) {
 
 // place is where z is in the picture, part of the way up.
 func (o *Orbit) place(z complex128, part float64) beampath.Point {
-	z = (z - o.mid) * complex(o.scale, 0)
+	fit := o.Held(nil, o.frame)
+	z = (z - fit.mid) * complex(fit.scale, 0)
 	if !o.Solid {
 		return beampath.Point{real(z), imag(z), 0}
 	}

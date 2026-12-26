@@ -27,11 +27,12 @@ type Adder struct {
 	Names    bool
 	View     beampath.View // the side it is seen from, for its names
 
+	beampath.Fitting[smoothFrame]
+
 	made   adderMade
 	smooth *Smooth
 	prime  *Prime
 	round  []Remainders // the point's multiples over the prime, the last at infinity
-	frame  smoothFrame
 	cycle  beampath.Cycle
 	heard  float64
 	labels beampath.Labels
@@ -79,7 +80,6 @@ func (d *Adder) make() {
 	d.made, d.smooth, d.prime, d.round, d.cycle = now, nil, nil, nil, beampath.Cycle{}
 	if !now.dotted {
 		d.smooth = SmoothOf(now.a, now.b)
-		d.frame = frameOf(d.smooth)
 		d.cycleSmooth()
 		return
 	}
@@ -120,7 +120,29 @@ func frameOf(c *Smooth) smoothFrame {
 	return f
 }
 
+// framed is the part of the plane that the picture was fitted to.
+func (d *Adder) framed() smoothFrame {
+	return d.Held(nil, func() smoothFrame { return frameOf(d.smooth) })
+}
+
 const frameSide = Extent * 0.88
+
+// end is how far right c's open branch is followed: to where it leaves the
+// picture.
+func (f smoothFrame) end(c *Smooth) float64 {
+	low, high := c.Roots[len(c.Roots)-1], f.right
+	if low >= high || c.Height(high) <= f.high {
+		return high
+	}
+	for range 40 {
+		if mid := (low + high) / 2; c.Height(mid) > f.high {
+			high = mid
+		} else {
+			low = mid
+		}
+	}
+	return low
+}
 
 func (f smoothFrame) place(x, y float64) beampath.Point {
 	return beampath.Point{frameSide * (2*(x-f.left)/(f.right-f.left) - 1), frameSide * y / f.high}
@@ -188,8 +210,9 @@ func (d *Adder) steps() int { return min(max(d.Steps, 1), StepsMax) }
 const curveSteps = 160
 
 func (d *Adder) beamSmooth(path *beampath.Path, rest float64) {
-	c, f := d.smooth, d.frame
+	c, f := d.smooth, d.framed()
 	last := c.Roots[len(c.Roots)-1]
+	end := max(f.end(c), last)
 	if c.Pieces() == 2 {
 		low, high := c.Roots[0], c.Roots[1]
 		if high-low < 1e-3 {
@@ -209,7 +232,7 @@ func (d *Adder) beamSmooth(path *beampath.Path, rest float64) {
 	for i := range curveSteps + 1 {
 		// Even steps of the square root, for the turn at the mirror to be round.
 		s := 2*float64(i)/curveSteps - 1
-		x := last + (f.right-last)*s*s
+		x := last + (end-last)*s*s
 		at := f.place(x, math.Copysign(c.Height(x), s))
 		if i == 0 {
 			path.Begin(at, curveHue, rest)
@@ -266,7 +289,7 @@ func (d *Adder) beamSmooth(path *beampath.Path, rest float64) {
 // or the tangent, on to the third place it meets the curve, and from there
 // straight across the mirror.
 func (d *Adder) chord(path *beampath.Path, n int, light float64) {
-	c, f := d.smooth, d.frame
+	c, f := d.smooth, d.framed()
 	first, before, now := c.At(d.spot()), c.At(d.spot().Times(n-1)), c.At(d.spot().Times(n))
 	if before.Infinite { // and adding to it leaves the point as it was
 		return
@@ -402,10 +425,11 @@ func (d *Adder) cycleSmooth() {
 	if d.smooth.Singular {
 		return
 	}
+	f := frameOf(d.smooth)
 	c := beampath.Cycle{Hz: cycleHz, Places: make([]beampath.Point, cyclePlaces)}
 	for i := range c.Places {
 		p := d.smooth.At(Spot{(float64(i) + 0.5) / cyclePlaces, d.smooth.Pieces() == 2})
-		c.Places[i] = beampath.Point{min(p.X, d.frame.right), min(max(p.Y, -d.frame.high), d.frame.high)}
+		c.Places[i] = beampath.Point{min(p.X, f.right), min(max(p.Y, -f.high), f.high)}
 	}
 	d.cycle = c.Fitted()
 }

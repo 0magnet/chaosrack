@@ -17,6 +17,7 @@
 //	chaosrack uitool drags  [flags]   fingers on a phone's screen, on the model and its keys (see drags.go)
 //	chaosrack uitool touches [flags]  a tablet's fingers on the rack (see touches.go)
 //	chaosrack uitool panelrise [flags] a panel raised by a scene against one rebuilt at once (see panelrise.go)
+//	chaosrack uitool viewhold [flags] every parameter knob of every model, with a camera that is to stay (see viewhold.go)
 //
 // They talk to an already-open tab in a Chromium/Brave started with
 // --remote-debugging-port (default 9222), or with --headless (and --serve) to a
@@ -41,12 +42,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise", "viewhold"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -72,6 +73,8 @@ func runSub(sub string) {
 	case "touches":
 		browserLook.angle = "gl-egl"
 		dragsPrepare()
+	case "viewhold":
+		browserLook.angle = "gl-egl"
 	}
 	if err := setUp(); err != nil {
 		fmt.Fprintln(os.Stderr, "uitool:", err)
@@ -114,12 +117,14 @@ func runSub(sub string) {
 		runParity()
 	case "panelrise":
 		runPanelRise()
+	case "viewhold":
+		runViewHold()
 	case "drags":
 		runDrags()
 	case "touches":
 		runTouches()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold> [flags]")
 		os.Exit(2)
 	}
 	exit(0)

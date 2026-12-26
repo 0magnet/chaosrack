@@ -43,7 +43,7 @@ func (b *Bands) Beam(path *beampath.Path) {
 		places := make([]Point, len(band.Places))
 		var middle Point
 		for k, p := range band.Places {
-			places[k] = b.shown(p)
+			places[k] = b.shown(p, b.playing)
 			middle = add(middle, scale(places[k], 1/float64(len(places))))
 		}
 		h := HullOf(places)
@@ -75,7 +75,7 @@ func (b *Bands) Beam(path *beampath.Path) {
 		if i == b.held {
 			r, light = r*1.5, 2.7
 		}
-		at := b.shown(d.at)
+		at := b.shown(d.at, d.note >= 0)
 		path.Rest(at, r*d.size, 0.5, light*d.size)
 		if b.Names {
 			// Every dot is one for a cost to keep clear of.
@@ -132,7 +132,7 @@ func (b *Bands) circleBeam(path *beampath.Path) {
 				break
 			}
 		}
-		at := b.shown(noteAt((fifths*7+7*harmony.Classes)%harmony.Classes, b.Solid))
+		at := b.shown(noteAt((fifths*7+7*harmony.Classes)%harmony.Classes, b.Solid), true)
 		if k == 0 {
 			path.Begin(at, 0.5, 0.6*size)
 		} else {

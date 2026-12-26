@@ -1,10 +1,8 @@
 package rackhost
 
 import (
-	"fmt"
 	"math"
 	"slices"
-	"strconv"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -114,27 +112,6 @@ func (o *Offline) OpeningSet() {
 	o.r.mu.Unlock()
 }
 
-// openedFrame is what the figure on show is framed to in its opening view, and
-// what of.
-type openedFrame struct {
-	frame *attractor.OpeningFrame
-	of    string
-	at    []float64 // the constants at the last frame, as a route has them
-}
-
-// follow is the box, as two of its corners, that holds what of reaches, framed by
-// made when of is new, and the points it is made of. Its trail now moves the box
-// only while the constants at do.
-func (f *openedFrame) follow(of string, at []float64, made func() *attractor.OpeningFrame, trail [][3]float64) (fit, held [][3]float64) {
-	if f.of != of || f.frame == nil {
-		f.of, f.frame = of, made()
-	}
-	moving := f.at != nil && !slices.Equal(at, f.at)
-	f.at = at
-	f.frame.Follow(trail, moving)
-	return [][3]float64{f.frame.Low, f.frame.High}, f.frame.Reached
-}
-
 // quietWindow is how many samples back a sound is looked for.
 const quietWindow = 2048
 
@@ -185,62 +162,60 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	return gridMark{text: text, x: max((w-size.X)/2, 0), y: h*9/10 - size.Y, right: w, px: px, ink: [3]uint8{235, 238, 245}}, true
 }
 
-// openingConstants are the constants of key now, as its routes have them. Called
-// without r.mu.
-func (r *Rack) openingConstants(key string) (out []float64) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	for _, c := range dynamics.Constants(key) {
-		out = append(out, r.number(c.ID))
-	}
-	return out
+// openingFit is what frames flow or map key, a cloud of trail points, at the
+// rack's constants in its opening view: two corners of its box, and the points
+// it is of. Called with s.mu held and not r.mu.
+func (r *Rack) openingFit(key string, trail int) (fit, reached [][3]float64) {
+	var f *attractor.OpeningFrame
+	r.params.Use(func() {
+		if dynamics.IsMap(key) {
+			f = attractor.NewOpeningMap(key, trail)
+		} else {
+			f = attractor.NewOpeningFrame(attractor.OpeningRun(key, r.params.Yield))
+		}
+	})
+	return openingBox(f)
 }
 
-// openingMade makes the frame of flow or map key, a cloud of trail points, at the
-// rack's constants. Called with s.mu held and not r.mu.
-func (r *Rack) openingMade(key string, trail int) func() *attractor.OpeningFrame {
-	return func() (f *attractor.OpeningFrame) {
-		r.params.Use(func() {
-			if dynamics.IsMap(key) {
-				f = attractor.NewOpeningMap(key, trail)
-			} else {
-				f = attractor.NewOpeningFrame(attractor.OpeningRun(key, r.params.Yield))
-			}
-		})
-		return f
-	}
+// openingBox is f as two corners of its box and the points it is of.
+func openingBox(f *attractor.OpeningFrame) (fit, reached [][3]float64) {
+	return [][3]float64{f.Low, f.High}, f.Reached
 }
 
-// runningFit is what frames the figure pts of key, a flow or a beam that runs on,
-// whose whole run at its constants is fit, and the points an opening view is
-// fitted to. Called with s.mu held and not r.mu.
-func (r *Rack) runningFit(key, consts string, fit, pts [][3]float64, trail int, opening bool) (framed, reached [][3]float64) {
-	s := &r.scene
+// mapFit is what frames the points of map key, as openingFit in its opening view.
+// In another it is own, the box of the attractor. It is nil for a view framed
+// already.
+func (r *Rack) mapFit(key string, framed, opening bool, own, pts [][3]float64, trail int) (fit, reached [][3]float64) {
 	switch {
-	case !opening:
-	case dynamics.HasFlow(key) && len(fit) > 0:
-		return s.opened.follow(consts, r.openingConstants(key), r.openingMade(key, trail), pts)
-	case key == "lissajou":
-		a, b, c := s.liss.Knobs()
-		keys := r.knobs()(attractor.LissajousKeysID) == 1
-		return s.opened.follow(fmt.Sprint(key, a, b, c, keys), nil, func() *attractor.OpeningFrame {
-			return attractor.NewOpeningWhole(s.liss.Reach(keys))
-		}, pts)
-	default:
-		reached = append(slices.Clone(fit), pts...)
+	case framed:
+		return nil, nil
+	case opening:
+		return r.openingFit(key, trail)
 	}
-	return s.grown.follow(consts, pts, fit), reached
+	return fitGrown(own, pts), nil
 }
 
-// mappedFit is runningFit for a map's cloud pts, whose own figure is fit, or for
-// its density view.
-func (r *Rack) mappedFit(key, consts string, fit, pts [][3]float64, trail int, opening, density bool) (framed, reached [][3]float64) {
-	s := &r.scene
-	if opening && !density {
-		whole := strconv.Itoa(attractor.OpeningMapWhole(key, trail))
-		return s.opened.follow(consts+"|"+whole, r.openingConstants(key), r.openingMade(key, trail), pts)
+// trailFit is mapFit for any figure pts that runs on.
+func (r *Rack) trailFit(key string, framed, opening bool, own, pts [][3]float64, trail int) (fit, reached [][3]float64) {
+	switch {
+	case framed:
+		return nil, nil
+	case opening:
+		return r.runningFit(key, own, pts, trail)
 	}
-	return s.grown.follow(consts, pts, fit), append(slices.Clone(fit), pts...)
+	return fitGrown(own, pts), nil
+}
+
+// runningFit is openingFit for any figure pts that runs on, a flow or a beam,
+// whose whole run at its constants is fit.
+func (r *Rack) runningFit(key string, fit, pts [][3]float64, trail int) (framed, reached [][3]float64) {
+	switch {
+	case dynamics.HasFlow(key) && len(fit) > 0:
+		return r.openingFit(key, trail)
+	case key == "lissajou":
+		return openingBox(attractor.NewOpeningWhole(r.scene.liss.Reach(r.knobs()(attractor.LissajousKeysID) == 1)))
+	}
+	return fit, append(slices.Clone(fit), pts...)
 }
 
 // fitIn is what frames h, framed to fit in a grid of so many cells, and the

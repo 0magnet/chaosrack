@@ -96,7 +96,6 @@ func recallLink(snapshot string, reset bool) {
 		buildParamPanel(run.selectedMode)
 	})
 	perma.syncPermalinkNow() // canonicalize the URL to the recalled state
-	fitRecheckArm()          // the recalled values may draw a much bigger figure
 }
 
 // buildPatchBank (re)builds the patch memories' cell on the Presets module.

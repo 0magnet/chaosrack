@@ -166,7 +166,6 @@ func (p *polarMode) generatePolar() {
 	avail := min(p.w, len(p.ring))
 	nv := takensVerts(n)
 	if avail < span+1 {
-		p.fitGain = 0 // camera was fitted to silence — refit on real data
 		gpu.soundUpload(sim.vertBuf[:nv*4], p.gain)
 		return
 	}

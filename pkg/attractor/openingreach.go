@@ -72,9 +72,6 @@ func NewOpeningWhole(points [][3]float64) *OpeningFrame {
 	}
 	f.Reached = outermost(points)
 	f.box()
-	for a := range 3 {
-		f.low[a], f.high[a] = math.Inf(-1), math.Inf(1)
-	}
 	return f
 }
 
@@ -170,9 +167,6 @@ func (p *PoincareSection) Reach(mode string) (out [][3]float64) {
 	}
 	return out
 }
-
-// Seeds counts the times the section was begun.
-func (p *PoincareSection) Seeds() int { return p.seeds }
 
 // Iterates looked at to see how large a map gets: a typed one's are slower.
 const (

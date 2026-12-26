@@ -113,7 +113,7 @@ func buildSTLFileModule() {
 		if run.selectedMode == "stlfile" {
 			gpu.staticDirty = true
 			generateForMode("stlfile")
-			view.autoFitCamera()
+			framing.anewWhole()
 		}
 		input.Set("value", "")
 		return nil
@@ -195,7 +195,7 @@ func buildSTLBuiltInPicker() {
 		if run.selectedMode == "stlfile" {
 			gpu.staticDirty = true
 			generateForMode("stlfile")
-			view.autoFitCamera()
+			framing.anewWhole()
 		}
 		return nil
 	})

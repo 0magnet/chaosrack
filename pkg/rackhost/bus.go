@@ -546,6 +546,10 @@ type stereoView struct {
 	scope *attractor.StereoScope
 	v     []float32
 	fig   attractor.Figure
+	// gainFit is the GAIN it was framed at, 0 for not yet, and wholeFit that
+	// it was framed at full scale, for the graticule.
+	gainFit  float64
+	wholeFit bool
 }
 
 // stereoFigure draws the Stereo Embedding as audioFigure draws the others,
@@ -564,8 +568,11 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	}
 	smooth := takens.Smooth(float32(r.number("takens-smooth")))
 	snap, nv := st.scope.Window(sampleRate, stereoBudget, smooth)
-	fit = cube(r.number("stereo-gain"))
 	grat = st.scope.Graticule()
+	if st.gainFit == 0 {
+		st.gainFit, st.wholeFit = r.number("stereo-gain"), len(grat.Edges) > 0
+	}
+	fit = cube(st.gainFit)
 	l, rt := r.cellWindow(snap)
 
 	r.trailAudio("stereo", l, rt)
@@ -574,11 +581,15 @@ func (r *Rack) stereoFigureOf(st *stereoView) (fig, grat attractor.Figure, fit [
 	r.analyzers.ro.corr = attractor.StereoReadout(l, rt)
 	framed := func() {
 		if gain := r.number("stereo-gain"); gain > 0 {
-			level := r.soundLevel(st.fig.Points, gain)
-			if len(grat.Edges) > 0 {
+			sounding := st.fig.Points
+			if attractor.PairPeak(1, l, rt) == 0 {
+				sounding = nil
+			}
+			level := r.soundLevel(sounding, gain)
+			if st.wholeFit {
 				level = 1 // the graticule is at full scale
 			}
-			fit = cube(gain * level)
+			fit = cube(st.gainFit * level)
 		}
 	}
 	if len(l) < snap {

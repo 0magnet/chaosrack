@@ -71,9 +71,9 @@ func GridModelFlat(model string, value func(id string) float64) bool {
 	return isFlatScope(model) || OpeningFlat(model, value) || m.Window && m.Opens.Still && m.Opens.Pose == [3]float64{}
 }
 
-// GridModelFit is what a cell's own model is framed by. It is of the model and
-// its knobs, and of how loud the sound has been (SoundFrame), and holds
-// whatever the figure does.
+// GridModelFit is what a cell's own model is framed by. It is of the model as it
+// was when the cell got it, and of how loud its first sound was (SoundFrame), and
+// holds whatever the figure does.
 type GridModelFit struct {
 	Mid [3]float64
 	// Reach is how far the figure goes from Mid.
@@ -192,31 +192,30 @@ type GridModel struct {
 	Sound SoundFigure
 
 	fit    GridModelFit
+	framed bool         // fit holds, until Reframe
 	window [3][]float32 // what the figure is drawn from: the signal, left, right
 	frame  SoundFrame
 	figure Figure
 	madeOf string // the knobs figure was made at
 
-	// knobs are where Set last had them, turns how often one has been turned,
-	// and outline the fit to a sound's Outline, at that reach and turn.
-	knobs     []float32
-	turns     int
-	stood     int // the turns a figure held through a pause was made at
-	outlineOf [2]float64
-	outline   GridModelFit
-	roll      float64
-	stereo    *StereoScope
-	turning   takens.Turning
-	spiral    *PitchSpiral
-	fall      *Waterfall
-	heard     [2][]float32 // the waterfall's window
-	artist    *GraphicArtist
-	text      *FourierText
-	turtle    TurtleRun
-	beam      LissajousBeam
-	morph     *SprottMorph
-	morphed   int // the trail the morph was entered at
-	owed      float64
+	// knobs are where Set last had them, and turns how often one has been turned.
+	knobs   []float32
+	turns   int
+	stood   int // the turns a figure held through a pause was made at
+	roll    float64
+	stereo  *StereoScope
+	gainFit float64 // the stereo embedding's GAIN when it was framed
+	turning takens.Turning
+	spiral  *PitchSpiral
+	fall    *Waterfall
+	heard   [2][]float32 // the waterfall's window
+	artist  *GraphicArtist
+	text    *FourierText
+	turtle  TurtleRun
+	beam    LissajousBeam
+	morph   *SprottMorph
+	morphed int // the trail the morph was entered at
+	owed    float64
 }
 
 // NewGridModel is model for a cell, or nil for one that GridModelStands
@@ -257,6 +256,32 @@ func (g *GridModel) Heard() (signal, left, right []float32) {
 
 // Fit is what the figure is framed by.
 func (g *GridModel) Fit() GridModelFit { return g.fit }
+
+// Reframe has the figure framed anew.
+func (g *GridModel) Reframe() {
+	g.framed, g.frame, g.gainFit = false, SoundFrame{}, 0
+	FigureRefit(g.Sound)
+	if g.text != nil {
+		g.madeOf = ""
+	}
+	g.fitPoints(g.figure.Points)
+}
+
+// fitPoints frames pts by their own bounds, unless the figure is framed.
+func (g *GridModel) fitPoints(pts [][3]float64) {
+	if !g.framed && len(pts) > 0 {
+		g.fit.fitPoints(pts)
+		g.framed = true
+	}
+}
+
+// fitReachOnce is fitReach, unless the figure is framed.
+func (g *GridModel) fitReachOnce(reach float64) {
+	if !g.framed {
+		g.fitReach(reach)
+		g.framed = true
+	}
+}
 
 // Changed counts the figures made, so that one that stands is sent once.
 func (g *GridModel) Changed() string { return g.madeOf }
@@ -310,18 +335,11 @@ func (g *GridModel) Hear(f *GridModelFrame) {
 		g.Sound.Hear(f.Fresh, f.Rate)
 	}
 	FigureSeenFrom(g.Sound, f.Rows)
-	reach := g.Sound.Reach()
-	g.fit = GridModelFit{Reach: reach, Flat: g.fit.Flat, Half: [2]float64{reach, reach}, Low: [3]float64{-reach, -reach, -reach}, High: [3]float64{reach, reach, reach}}
 	if o, ok := g.Sound.(Outlined); ok {
 		// Only what it takes up at its largest: Reach is a ball round that.
-		if of := [2]float64{reach, float64(g.turns)}; of != g.outlineOf {
-			g.outlineOf = of
-			g.outline.fitPoints(o.Outline())
-		}
-		flat := g.fit.Flat
-		g.fit = g.outline
-		g.fit.Flat = flat
+		g.fitPoints(o.Outline())
 	}
+	g.fitReachOnce(g.Sound.Reach())
 }
 
 // Next is the model's figure for the frame, at value's knobs.
@@ -334,7 +352,7 @@ func (g *GridModel) Next(f *GridModelFrame, value func(id string) float64) Figur
 	case g.spiral != nil:
 		g.spiral.Push(g.spiral.Fold(f.Fresh[0], f.Fresh[1]), f.Rate)
 		g.spiral.Advance(f.frames())
-		g.fitReach(g.spiral.Reach())
+		g.fitReachOnce(g.spiral.Reach())
 		return g.spiral.Figure()
 	case g.fall != nil:
 		return g.fallNext(f)
@@ -408,7 +426,7 @@ func (g *GridModel) shapeNext(f *GridModelFrame, value func(id string) float64) 
 		fig, _ = StaticFigure(g.Model, 0)
 	}
 	g.figure, g.madeOf = fig, of
-	g.fit.fitPoints(fig.Points)
+	g.fitPoints(fig.Points)
 	return fig
 }
 
@@ -495,8 +513,11 @@ func (g *GridModel) stereoNext(f *GridModelFrame, value func(id string) float64)
 	}
 	gain := max(value("stereo-gain"), 1e-3)
 	peak := gridModelPeak(g.figure.Points) / gain
-	level := float64(g.frame.Take(float32(peak), float32(f.frames())))
-	g.fitReach(float64(TakensFitExtent(float32(gain))) * level)
+	level := float64(g.frame.Take(float32(PairPeak(peak, left, right)), float32(f.frames())))
+	if g.gainFit == 0 {
+		g.gainFit = gain
+	}
+	g.fitReach(float64(TakensFitExtent(float32(g.gainFit))) * level)
 	return g.figure.BeamRested(peak, f.Rest)
 }
 
@@ -596,7 +617,7 @@ func (g *GridModel) turtleNext(f *GridModelFrame, value func(id string) float64)
 func (g *GridModel) morphNext(f *GridModelFrame) Figure {
 	steps := max(f.Trail, 2)
 	if !g.morph.Active() || steps != g.morphed {
-		g.fitReach(g.morph.Enter(steps))
+		g.fitReachOnce(g.morph.Enter(steps))
 		g.morphed, g.owed = steps, 0
 	}
 	g.owed += f.frames()

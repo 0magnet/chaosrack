@@ -60,13 +60,22 @@ recordings.
 
 ### The view holds still
 
-No view zooms by itself. XY, Takens, Stereo and Polar are framed for the
-stroke of a key on the Keys, or for the first sound if that is louder, and hold
-there: a louder sound is drawn larger. Only for a sound that stays outside for a
-few seconds does the view stand back, once. GAIN sizes the
-figure and Zoom frames it by hand. A flow's opening view is fitted to its whole
-run, a figure's to its size, again when a knob of the model is turned, and
-otherwise it only makes room for one that leaves it. The Spectrogram, in its
+No view zooms by itself. A model is framed once: when it is chosen, when a link
+or a patch is opened, and when Reset All or Zoom's own reset, ↺, is pressed. After
+that a knob, a route, a scene or a sound may make the figure larger or smaller,
+and the camera stays where it is. A flow is framed to its whole run and a figure
+to its size, as their knobs stood then. A grid is framed again when what its
+cells differ by changes, and not when from, to or a cell's knob is turned. A new
+STL file, a new equation in Custom, a new text in Fourier Text and Rutt-Etra's
+source are other figures, and are framed. So are another table of the Billiard,
+another prime of the Number Tree, another pattern of the Unit Distances, and
+those that have it in 2-D or 3-D. Two things are always as wide as the picture,
+whatever is turned: the Hilbert Curve's line, which BEND would otherwise make
+thirty times as long, and the walk of a turtle whose camera is set to fit.
+
+XY, Takens, Stereo and Polar are framed for the stroke of a key on the Keys, or
+for the first sound if that is louder, and hold there: a louder sound is drawn
+larger. GAIN sizes the figure and Zoom frames it by hand. The Spectrogram, in its
 opening view, draws a column a pixel, as audioprism does: the last half minute
 of a wide window. It is taken at 24000 samples a second whatever rate the sound
 comes at, unless a server or `?wsrate=` says another.
@@ -166,11 +175,9 @@ Several pairs change the same thing on screen by different means, which is worth
 knowing before reaching for the second one.
 
 - **GAIN and Zoom** both make the figure bigger. GAIN scales the model against
-  the fixed bound the camera is framed to; Zoom moves the camera. Turning GAIN
-  re-frames, so the figure keeps its place and changes its size relative to what
-  full scale can reach; Zoom leaves the model alone and changes how much of the
-  frame you are looking at. Reach for Zoom unless it is the headroom you want to
-  change.
+  the fixed bound the camera is framed to; Zoom moves the camera, and changes how
+  much of the frame you are looking at. Reach for Zoom unless it is the headroom
+  you want to change.
 - **WIN and Trail** both change how much is on screen: WIN adds signal, Trail
   adds resolution. A dense tangle wants less WIN; a coarse, angular figure wants
   more Trail.

@@ -117,7 +117,10 @@ type Net struct {
 	Names    bool
 	View     beampath.View // the side it is seen from, for its caption (beam.go)
 
+	beampath.Fitting[float64]
+
 	clock   float64
+	refit   bool
 	made    settings
 	set     *Set
 	places  []beadmesh.Point // fitted to the model
@@ -128,6 +131,12 @@ type Net struct {
 	arrived float64   // 0 to 1, since the set changed
 	heard   float64   // how much any note sounds
 	mesh    beadmesh.Mesh
+}
+
+// Refit has the net laid out again, to fit the picture.
+func (n *Net) Refit() {
+	n.Fitting.Refit()
+	n.refit = true
 }
 
 type settings struct {
@@ -159,7 +168,7 @@ func (n *Net) Reach() float64 { return Extent }
 // Advance moves the net on dt seconds.
 func (n *Net) Advance(dt float64) {
 	now := settings{n.Pattern, n.Step, n.Size, n.Solid}
-	if n.set == nil || now != n.made {
+	if n.set == nil || now != n.made || n.refit {
 		first := n.set == nil
 		n.make(now)
 		n.arrived = 0
@@ -190,7 +199,7 @@ func (n *Net) Counts() (dots, pairs int) {
 }
 
 func (n *Net) make(now settings) {
-	n.made = now
+	n.made, n.refit = now, false
 	n.set = SetOf(now.pattern, now.solid, now.size)
 	n.places = n.places[:0]
 	var middle beadmesh.Point
@@ -213,7 +222,7 @@ func (n *Net) make(now settings) {
 			far = max(far, math.Abs(p[0]), math.Abs(p[1]))
 		}
 	}
-	k := Extent * 0.93 / max(far, 1e-9)
+	k := n.Held([2]any{now.pattern, now.solid}, func() float64 { return Extent * 0.93 / max(far, 1e-9) })
 	for i := range n.places {
 		for a := range 3 {
 			n.places[i][a] *= k

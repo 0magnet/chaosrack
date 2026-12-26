@@ -57,14 +57,6 @@ type gridView struct {
 	// markCells their pictures (gridMarkCells).
 	marks     []gridMark
 	markCells []sceneframe.Cell
-	// fittedAs is the sweep the cells were last fitted for, and fitted the
-	// figure size they were (cellsFit).
-	fittedAs string
-	fitted   cellsBox
-	// spanOf is what the cells' figures were last measured for, and span how
-	// much of a cell they took (cellsScale).
-	spanOf string
-	span   float64
 	// press is a press on the scene that has not yet moved, and clicked the
 	// last click on a cell and when, for a second to make a double click
 	// (gridPress).
@@ -465,7 +457,6 @@ func (r *Rack) cellShape(key string, p cellPlan, roll float64) (attractor.Figure
 // cellsBox is what a swept grid's figures take up between them.
 type cellsBox struct {
 	lo, hi [3]float64
-	far    float64 // how far from its middle any figure reaches
 	filled bool
 }
 
@@ -489,34 +480,19 @@ func (b *cellsBox) middle() (mid [3]float64) {
 	return mid
 }
 
-// grownFit is the fit of a figure that runs on, and what it is of.
-type grownFit struct {
-	of  string
-	far float64 // the farthest the figure has reached from the fit's middle
-}
-
-// follow is fit made larger, once pts have run past it, to hold them: a
-// map's orbit or a wandering flow goes on beyond the run it was framed by.
-// It only grows, until the model or its constants, of, change. A run that
+// fitGrown is fit made larger, once pts run past it, to hold them: the trail of
+// a map or a wandering flow begins beyond the run it is framed by. A run that
 // blows up is not followed.
-func (f *grownFit) follow(of string, pts, fit [][3]float64) [][3]float64 {
-	if of != f.of {
-		*f = grownFit{of: of}
-	}
-	if len(fit) == 0 || len(pts) == 0 {
+func fitGrown(fit, pts [][3]float64) [][3]float64 {
+	if len(fit) == 0 {
 		return fit
 	}
-	var b cellsBox
-	b.add(fit)
-	mid := b.middle()
-	near := farthest(fit, mid)
-	if now := farthest(pts, mid); now <= 20*near {
-		f.far = max(f.far, now)
-	}
-	if f.far <= near*1.02 {
+	mid := attractor.BoundsMid(fit)
+	near, far := farthest(fit, mid), farthest(pts, mid)
+	if far <= near*1.02 || far > 20*near {
 		return fit
 	}
-	return fitAround(mid, f.far)
+	return fitAround(mid, far)
 }
 
 // farthest is how far from mid any of pts lies.
@@ -538,12 +514,9 @@ func fitAround(mid [3]float64, far float64) [][3]float64 {
 // cellsFit is what frames the cells of a grid swept over one of the model's
 // own parameters, so the largest figure fits its cell: two points as far
 // apart as it is wide, through the middle of them all. Nil for a grid with
-// figures all of one size. It is measured afresh when the sweep changes and
-// only grows after, so a drifting sheet does not breathe. Called with s.mu
-// held and not r.mu.
-func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.Figure, fit [][3]float64) [][3]float64 {
-	gv := &r.grid
-	as, shared := "", false
+// figures all of one size. Called with s.mu held and not r.mu.
+func (r *Rack) cellsFit(key string, plans []cellPlan, fig attractor.Figure, fit [][3]float64) [][3]float64 {
+	shared := false
 	var figs [][][3]float64
 	for _, p := range plans {
 		switch {
@@ -558,13 +531,7 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 			}
 		}
 	}
-	if len(figs) > 0 {
-		as = g.sweep.FittedAs(g.n) + g.cells.Signature(key, g.n) + strconv.FormatBool(g.sweep.Log)
-	}
-	if as != gv.fittedAs {
-		gv.fittedAs, gv.fitted = as, cellsBox{}
-	}
-	if as == "" {
+	if len(figs) == 0 {
 		return nil
 	}
 	if attractor.ModelOf(key).Window || shared {
@@ -575,40 +542,36 @@ func (r *Rack) cellsFit(key string, g gridSet, plans []cellPlan, fig attractor.F
 		}
 		figs = append(figs, fit)
 	}
-	b := &gv.fitted
+	var b cellsBox
 	for _, pts := range figs {
 		b.add(pts)
 	}
-	mid := b.middle()
+	mid, far := b.middle(), 0.0
 	for _, pts := range figs {
-		b.far = max(b.far, farthest(pts, mid))
+		far = max(far, farthest(pts, mid))
 	}
-	return fitAround(mid, b.far)
+	return fitAround(mid, far)
 }
 
-// snugScale is the View.Scale at which what the scene draws fills its view as
+// sceneSnug is the View.Scale at which what the scene draws fills its view as
 // it is seen (attractor.GridSpan): the largest of a grid's figures its cell, or
 // a figure with an outline its view, or, in its opening view, a figure on its
-// own and what it has reached. It is own, the scale the model's reach gives it,
-// for any other. o frames the whole frame, zoom is the View module's, reach the
-// model's, and turning says which axes the model turns about. Called with s.mu
-// held and not r.mu.
-func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat bool, zoom, reach float64, opening bool, reached [][3]float64) float64 {
-	own := o.View.Scale
-	gv := &r.grid
+// own and what it has reached. It is 0 for any other, which is seen at the scale
+// its reach gives it. o frames the whole frame, and turning says which axes the
+// model turns about. Called with s.mu held and not r.mu.
+func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat, opening bool, reached [][3]float64) float64 {
 	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
 	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
 	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
 	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
-		gv.spanOf = ""
-		return own
+		return 0
 	}
 	at := image.Rect(0, 0, o.Width, o.Height)
 	if g.n > 1 {
 		at = gridCells(g, o.Width, o.Height)[0]
 	}
 	if at.Empty() {
-		return own
+		return 0
 	}
 	aspect := float64(at.Dx()) / float64(at.Dy())
 	if o.View.PixelAspect > 0 {
@@ -629,7 +592,7 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 			s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))
 		}
 	}
-	fill, keep := attractor.GridFill, attractor.GridSpanKeep
+	fill := attractor.GridFill
 	switch {
 	case outlined:
 		fill = attractor.OutlineFill
@@ -639,34 +602,14 @@ func (r *Rack) snugScale(key string, g gridSet, plans []cellPlan, fig attractor.
 			reached = append(slices.Clone(fit), fig.Points...)
 		}
 		add(reached)
-		keep = 1 // it holds, whatever the figure does
 	default:
 		add(r.cellsPoints(key, plans, fit, fig.Points))
 	}
 	if s.Span() <= 0 || far <= 0 {
-		return own
+		return 0
 	}
-	// A trail reaches out and comes back: what it has reached is kept, and let
-	// go of slowly, so the cells do not breathe with it.
-	as := key + g.sweep.FittedAs(g.n) + g.cells.Signature(key, g.n) + strconv.FormatFloat(aspect, 'f', 3, 64)
-	for a, on := range turning {
-		if !on {
-			as += strconv.FormatFloat(pose[a], 'f', 2, 64)
-		}
-	}
-	if gv.spanOf != as {
-		gv.spanOf, gv.span = as, 0
-	}
-	if r.value("pause-sw") == "1" {
-		keep = 1
-	}
-	gv.span = max(float64(s.Span()), gv.span*keep)
 	// The renderer makes far reach Scale of the view's lesser half.
-	snug := fill * far / (gv.span * min(aspect, 1))
-	if zoom <= 0 {
-		return snug * zoomGrow(zoom, reach)
-	}
-	return max(own, snug*zoomGrow(zoom*attractor.SnugZoom, reach))
+	return fill * far / (float64(s.Span()) * min(aspect, 1))
 }
 
 // cellsPoints are the points of the figures the cells show: each one's that has
@@ -691,7 +634,7 @@ func (r *Rack) cellsPoints(key string, plans []cellPlan, fit, now [][3]float64) 
 	return out
 }
 
-// snugScalePoints is about how many points snugScale measures.
+// snugScalePoints is about how many points sceneSnug measures.
 const snugScalePoints = 12000
 
 // startFigures are a start sweep's cells: one trajectory of the flow a cell,

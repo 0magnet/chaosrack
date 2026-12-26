@@ -27,6 +27,7 @@ type gridStage struct {
 	color   AudioColor
 	beam    beamPath // the figure as Model Out goes round it
 	fit     GridModelFit
+	framed  int // the framing (gridPaths.framed) that run is of
 }
 
 // gridStages are every cell's, and what they are given for a frame.
@@ -133,6 +134,10 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 	if s.run == nil && !GridPathed(model) {
 		return // one that stands only once: the label says so
 	}
+	if s.run != nil && s.framed != paths.framed {
+		s.run.Reframe()
+	}
+	s.framed = paths.framed
 	aspect := float64(rect[2]) / float64(max(rect[3], 1))
 	value := func(id string) float64 {
 		if p := cellParam(model, id); p != nil {
@@ -197,7 +202,7 @@ func (g *gridStages) path(s *gridStage, i int, model string, aspect float64) {
 	end := paths.begin(model, i, true)
 	defer end()
 	defer restoreAudioModulation(pmod.collectAudioModulation(model))
-	s.fit = GridPathModelFit(model, paths.cells[i].box)
+	s.fit = GridPathModelFit(model, paths.cells[i].frame.Box)
 	defer view.cellPose(s.fit, aspect)()
 	s.traceBegin(s.fit)
 	paths.draw(model)

@@ -168,7 +168,6 @@ func (t *takensMode) generateTakens() {
 	avail := min(t.w, len(t.ring))
 	nv := takensVerts(n)
 	if avail < span+1 {
-		t.fitGain = 0 // camera was fitted to silence — refit on real data
 		gpu.soundUpload(sim.vertBuf[:nv*4], t.gain)
 		return
 	}
@@ -231,7 +230,7 @@ func (t *takensMode) generateTakens() {
 		// zoom and never moves with the signal. It is made at AudioGainFit,
 		// not at GAIN, so GAIN sizes the figure, and to AudioFitLevel of the
 		// first window's peak, so a key at -30 dBFS is not a dot. In an opening
-		// view it stands back for a sound that stays outside it (SoundFrame).
+		// view it gives the first sound its room (SoundFrame).
 		if opening.off {
 			level = AudioFitLevel(vertsPeak(vertices) / g)
 		}

@@ -25,12 +25,9 @@ var density struct {
 	key   string // the map the counts are for; "" counts afresh
 	frame int
 
-	tex    js.Value
-	pix    []byte
-	levels []byte
-	// refit asks for the camera to be fitted again on the next frame drawn,
-	// to the box (density on) or to the points (density off).
-	refit     bool
+	tex       js.Value
+	pix       []byte
+	levels    []byte
 	pixJS     js.Value
 	quad      js.Value
 	quadArray js.Value // the vertex array drawing quad through texp.program
@@ -98,10 +95,8 @@ func generateDensity(mode string, m dynamics.MapSys) {
 	if centerWarm.on {
 		return
 	}
-	// Switched on: fit the camera to the box, which takes in the sparse outer
-	// reaches a frame of points does not.
-	if density.refit {
-		density.refit = false
+	// The box takes in the sparse outer reaches a frame of points does not.
+	if framing.owed {
 		view.autoFitCamera()
 	}
 	if density.frame%densityToneEvery == 0 {
@@ -260,7 +255,6 @@ func wireDensity() {
 	}
 	dom.On(sw, "change", func(this js.Value, _ []js.Value) any {
 		density.on = sw.Get("checked").Bool()
-		density.refit = true
 		densityInvalidate()
 		return nil
 	})

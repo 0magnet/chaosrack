@@ -608,6 +608,8 @@ func resetAll() {
 		}
 	}
 	buildParamPanel(run.selectedMode)
+	framing.anewWhole()
+	resetAttractorState()
 
 	// Reset auto-rotate, draw mode. (Speed / line width / trail — values,
 	// LEDs, buffer realloc — are registry-owned above.)
@@ -932,6 +934,7 @@ func registerViewControls() {
 		SliderToVal: degreesOf(95), ValToSlider: fromDegrees(95), LEDMin: -180, LEDMax: 180, LEDStep: 1,
 		Apply: func(v float64) { view.ctl.zoom = float32(v) },
 		ResetExtra: func() {
+			framing.anewWhole()
 			view.defaultDist = view.initDist
 			view.updateViewMatrix()
 			syncKnobs()

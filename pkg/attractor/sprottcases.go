@@ -152,11 +152,15 @@ func hyperRosslerWarmup() {
 		}
 	}
 	sim.x, sim.y, sim.z, dynamics.HyperW = float32(xf), float32(yf), float32(zf), float32(wf)
+	if sim.centerHeld {
+		sim.centerReady = true // framed already, and a knob has turned
+		return
+	}
 	// Freeze centering on the structure's true middle and hand autoFitCamera
 	// its true half-extent (both in display coordinates, i.e. ×dynamics.HyperScale).
 	cx, cy, cz := (minX+maxX)/2, (minY+maxY)/2, (minZ+maxZ)/2
 	sim.centerOffset = [3]float32{float32(cx) * dynamics.HyperScale, float32(cy) * dynamics.HyperScale, float32(cz) * dynamics.HyperScale}
-	sim.centerReady = true
+	sim.centerReady, sim.centerHeld = true, true
 	ext := maxX - cx
 	for _, e := range []float64{maxY - cy, maxZ - cz} {
 		if e > ext {

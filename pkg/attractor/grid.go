@@ -418,10 +418,10 @@ func (s GridSweep) PagedAs(n int) string {
 	return fmt.Sprintf("%s|%s|%s|%d|%g|%g", s.Model, s.Across, s.Down, n, s.Lo, s.Hi)
 }
 
-// FittedAs says what the cells show, for a camera fitted to them: PagedAs, and
-// the layers there are.
-func (s GridSweep) FittedAs(n int) string {
-	as := s.PagedAs(n)
+// SheetAs says what the cells differ by, for a camera fitted to them, and not
+// between which values: that holds while FROM and TO are turned.
+func (s GridSweep) SheetAs(n, cols int) string {
+	as := fmt.Sprintf("%s|%s|%s|%d|%d", s.Model, s.Across, s.Down, n, s.PageNow(n, cols))
 	if s.Across == SweepLoop || s.Down == SweepLoop {
 		as += fmt.Sprint(s.Loops)
 	}

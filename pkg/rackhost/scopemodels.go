@@ -19,10 +19,13 @@ type scopeModels struct {
 	ga     *attractor.GraphicArtist
 	text   *attractor.FourierText
 	turtle attractor.TurtleRun
-	opened openedFrame
 	// cycleAt is when CYCLE next steps the Turtle's modulus.
 	cycleAt time.Time
 	last    time.Time
+	// reached is what the Graphic Artist reaches, as of the framing it was made
+	// at (Rack.framings), nil for not yet.
+	reached [][3]float64
+	framing int
 }
 
 func newScopeModels() scopeModels {
@@ -59,15 +62,10 @@ func (r *Rack) scopeFigure(key string, running bool) (fig attractor.Figure, fit,
 		f := attractor.Figure{Kind: attractor.FigurePath, Points: make([][3]float64, steps)}
 		sm.ga.Trace(steps, func(i int, x, y, z float64) { f.Points[i] = [3]float64{x, y, z} })
 		if r.opening.on() {
-			of := key
-			var at []float64
-			for _, id := range attractor.GraphicArtistKnobs {
-				of += "|" + r.value(id)
-				at = append(at, r.number(id))
+			if sm.reached == nil || sm.framing != r.framings {
+				sm.framing, sm.reached = r.framings, attractor.NewOpeningWhole(sm.ga.Reach()).Reached
 			}
-			_, reached = sm.opened.follow(of, at, func() *attractor.OpeningFrame {
-				return attractor.NewOpeningWhole(sm.ga.Reach())
-			}, f.Points)
+			reached = sm.reached
 		}
 		return f, [][3]float64{{-1.5, 0, 0}, {1.5, 0, 0}}, reached
 	case "turtle":

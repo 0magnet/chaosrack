@@ -1,7 +1,6 @@
 package rackhost
 
 import (
-	"fmt"
 	"math"
 	"time"
 
@@ -12,13 +11,13 @@ import (
 // PoincareSection) of the last flow shown, as its own model, and as the
 // LINE S overlay over a running flow.
 
-// sectView is the native section: its crossings, when it last ran, and the
-// frame the model was fitted to once it had enough.
+// sectView is the native section: its crossings, when it last ran, and what the
+// model is fitted to.
 type sectView struct {
-	sect   *attractor.PoincareSection
-	last   time.Time
-	fit    [][3]float64
-	opened openedFrame
+	sect    *attractor.PoincareSection
+	last    time.Time
+	opened  *attractor.OpeningFrame // of the section now, nil for not yet
+	framing int                     // the framing (Rack.framings) opened is of
 }
 
 // runSection brings the section of flow up to now, while running. Called
@@ -43,38 +42,27 @@ func (r *Rack) runSection(flow string, running bool) {
 }
 
 // sectionFigure is the Poincaré model: the section of the last flow in the
-// view its knob picks. Framed once there is a section worth framing, as the
-// page fits its camera once. Called with r.mu held.
+// view its knob picks, framed to the whole of the section it was framed at.
+// Called with r.mu held.
 func (r *Rack) sectionFigure(running bool) (fig attractor.Figure, fit, reached [][3]float64) {
 	sv := &r.analyzers.sect
-	before := sv.sect.Crossings()
 	r.runSection(r.analyzers.lastFlow, running)
 	f := attractor.Figure{Kind: attractor.FigurePoints}
 	sv.sect.Points(sv.sect.View(), math.MaxInt32, func(x, y, z, _ float32) {
 		f.Points = append(f.Points, [3]float64{float64(x), float64(y), float64(z)})
 	})
-	if sv.sect.Crossings() < before {
-		sv.fit = nil // a new section: the plane or the system moved
+	if len(f.Points) == 0 {
+		return f, nil, nil
 	}
-	if sv.fit == nil && sv.sect.Crossings() > 256 {
-		lo, hi := f.Points[0], f.Points[0]
-		for _, p := range f.Points {
-			for a := range 3 {
-				lo[a], hi[a] = math.Min(lo[a], p[a]), math.Max(hi[a], p[a])
-			}
-		}
-		sv.fit = [][3]float64{lo, hi}
+	if sv.opened == nil || sv.framing != r.framings {
+		sv.framing, sv.sect.Pause = r.framings, r.params.Yield
+		r.params.Use(func() { sv.opened = attractor.NewOpeningWhole(sv.sect.Reach(r.analyzers.lastFlow)) })
 	}
-	if r.opening.on() && len(f.Points) > 0 {
-		flow := r.analyzers.lastFlow
-		of := fmt.Sprint(flow, "|", sv.sect.Seeds(), "|", sv.sect.View(), "|", r.constantsAt(flow, ""))
-		_, reached = sv.opened.follow(of, nil, func() (o *attractor.OpeningFrame) {
-			sv.sect.Pause = r.params.Yield
-			r.params.Use(func() { o = attractor.NewOpeningWhole(sv.sect.Reach(flow)) })
-			return o
-		}, f.Points)
+	fit, reached = openingBox(sv.opened)
+	if !r.opening.on() {
+		reached = nil
 	}
-	return f, sv.fit, reached
+	return f, fit, reached
 }
 
 // sectionOverlay is LINE S over a running flow: the crossings in place, to

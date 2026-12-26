@@ -105,6 +105,9 @@ func exposeRackControl() {
 	// (memreport.Report).
 	o.Set("mem", dom.FuncOf(func(js.Value, []js.Value) any { return memreport.JSON() }))
 
+	// view() → what the camera is fitted to: what `uitool viewhold` watches.
+	o.Set("view", dom.FuncOf(func(js.Value, []js.Value) any { return framing.report() }))
+
 	js.Global().Set("rackctl", o)
 	startRackLink()
 }

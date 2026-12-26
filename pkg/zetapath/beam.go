@@ -31,6 +31,8 @@ type Trace struct {
 	Names    bool
 	View     beampath.View // the side it is seen from, for its names
 
+	beampath.Fitting[float64] // how far from the middle the picture goes
+
 	made    traceMade
 	heights []float64
 	values  []complex128
@@ -155,7 +157,7 @@ func (z *Trace) Nearest() float64 {
 
 // place is where value i is in the picture.
 func (z *Trace) place(i int) beampath.Point {
-	k := Extent * 0.93 / z.wide
+	k := Extent * 0.93 / z.Held(nil, func() float64 { return z.wide })
 	v := z.values[i]
 	if z.Solid {
 		k *= 0.75

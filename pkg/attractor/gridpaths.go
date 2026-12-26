@@ -176,27 +176,28 @@ func GridPathFitted(own, shared GridPathBox) GridPathFit {
 	return GridPathFit{From: own.Mid, To: shared.Mid, Scale: scale}
 }
 
-// Toward is f moved on to want for one frame. It starts where want is, and is
-// want once it is close: a trail at a new fit is sent to the GPU whole.
-func (f GridPathFit) Toward(want GridPathFit) GridPathFit {
-	const step, near = 0.35, 0.002
-	if f.Scale == 0 || want.Scale == 0 {
-		return want
+// GridPathFraming is what a cell's path is framed by: the box it filled when the
+// sheet it is on was made, which holds while its constants are turned.
+type GridPathFraming struct {
+	sheet string
+	Box   GridPathBox
+	// Fit puts it where the shared path is, or in a ball of its own.
+	Fit GridPathFit
+}
+
+// Follow frames the path, which fills box now, if sheet is another than it was
+// framed on. shared is the box of the cells' shared path, nil for a cell of a
+// model of its own.
+func (f *GridPathFraming) Follow(sheet string, box GridPathBox, shared *GridPathBox) {
+	if f.sheet == sheet {
+		return
 	}
-	off := math.Abs(want.Scale/f.Scale - 1)
-	for a := range 3 {
-		size := (math.Abs(want.From[a]) + math.Abs(want.To[a])) + 1e-9
-		off = max(off, math.Abs(want.From[a]-f.From[a])/size, math.Abs(want.To[a]-f.To[a])/size)
+	f.sheet, f.Box = sheet, box
+	if shared == nil {
+		f.Fit = GridPathAlone(box)
+	} else {
+		f.Fit = GridPathFitted(box, *shared)
 	}
-	if off < near {
-		return want
-	}
-	for a := range 3 {
-		f.From[a] += (want.From[a] - f.From[a]) * step
-		f.To[a] += (want.To[a] - f.To[a]) * step
-	}
-	f.Scale *= math.Pow(want.Scale/f.Scale, step)
-	return f
 }
 
 // At is where point p of the figure is drawn.

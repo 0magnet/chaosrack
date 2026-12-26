@@ -23,10 +23,11 @@ type Ball struct {
 	Aim      float64 // the way it goes first, in degrees from the right
 	Bounces  int
 
+	beampath.Fitting[ballFrame]
+
 	made  ballMade
 	run   Run
 	wall  []Place
-	frame ballFrame
 	cycle beampath.Cycle
 	heard float64
 }
@@ -85,13 +86,13 @@ func (b *Ball) roll() {
 	sin, cos := math.Sincos(now.aim * math.Pi / 180)
 	b.run = RunOf(now.table, now.bend, now.table.Inside(now.bend, now.start), Place{cos, sin}, now.bounces)
 	b.wall = wallOf(now.table, now.bend)
-	b.frame = frameOf(b.wall)
+	whole := frameOf(b.wall)
 	way := make([]beampath.Point, len(b.run.Places))
 	for i, p := range b.run.Places {
 		way[i] = beampath.Point{p[0], p[1]}
 	}
 	b.cycle = cycleOf(way, b.run.Home, func(p beampath.Point) beampath.Point {
-		p = b.frame.place(Place{p[0], p[1]})
+		p = whole.place(Place{p[0], p[1]})
 		return beampath.Point{p[0] / frameSide, p[1] / frameSide}
 	})
 }
@@ -175,20 +176,21 @@ const (
 // Beam puts the wall and the path now in path.
 func (b *Ball) Beam(path *beampath.Path) {
 	b.roll()
+	frame := b.Held(b.made.table, func() ballFrame { return frameOf(b.wall) })
 	path.Reset()
 	for i, p := range b.wall {
 		if i == 0 {
-			path.Begin(b.frame.place(p), wallHue, wallLight)
+			path.Begin(frame.place(p), wallHue, wallLight)
 		}
-		path.To(b.frame.place(p), wallHue, wallLight)
+		path.To(frame.place(p), wallHue, wallLight)
 	}
 	rest := restLight + (underNote-restLight)*b.heard
 	places, lit := b.run.Places, b.Listener.Level
 	for i := 1; i < len(places); i++ {
 		hue := 0.02 + 0.8*float64(i-1)/float64(max(len(places)-2, 1))
-		path.Line(b.frame.place(places[i-1]), b.frame.place(places[i]), hue, rest+noteLight*lit[(i-1)%harmony.Classes])
+		path.Line(frame.place(places[i-1]), frame.place(places[i]), hue, rest+noteLight*lit[(i-1)%harmony.Classes])
 	}
-	path.Rest(b.frame.place(places[0]), Extent*0.018, ballHue, 2.2)
+	path.Rest(frame.place(places[0]), Extent*0.018, ballHue, 2.2)
 }
 
 const (

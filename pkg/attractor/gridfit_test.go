@@ -94,7 +94,7 @@ func TestLoopSweepFillsTheStage(t *testing.T) {
 	if none.Empty(0, 4, 1) || none.Tint(0, 4, 1, false) != nil {
 		t.Error("no layer: the cell is not the model as it is")
 	}
-	if one := (GridSweep{Model: "takens", Across: SweepLoop, Hi: 1, Loops: []int{0}}); one.FittedAs(4) == none.FittedAs(4) {
+	if one := (GridSweep{Model: "takens", Across: SweepLoop, Hi: 1, Loops: []int{0}}); one.SheetAs(4, 2) == none.SheetAs(4, 2) {
 		t.Error("a layer more does not fit the cells again")
 	}
 }

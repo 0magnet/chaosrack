@@ -55,6 +55,11 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 		}
 		applied = append(applied, "model="+model)
 	}
+	defer func() { // framed at what the link sets
+		r.mu.Lock()
+		r.frameAnew()
+		r.mu.Unlock()
+	}()
 	for _, p := range parts {
 		if p == "" {
 			continue

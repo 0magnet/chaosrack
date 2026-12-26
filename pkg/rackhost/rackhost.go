@@ -92,6 +92,8 @@ type Rack struct {
 	selector      string
 	// opening is whether and how it shows models in their opening view.
 	opening opening
+	// framings counts the times the view was asked to be framed anew.
+	framings int
 
 	scene scene
 	// caption is narration over the scene (caption.go).
@@ -566,7 +568,7 @@ func (r *Rack) set(id, value string) error {
 		// Takens measures τ once on entry, as the page re-arms it on every
 		// mode change: the signal may have changed while it was away.
 		r.analyzers.tau.Arm()
-		r.analyzers.takensFit, r.analyzers.frame = 0, attractor.SoundFrame{}
+		r.frameAnew()
 		if m != "sprottmorph" {
 			r.analyzers.morph.run.Leave() // coming back enters it afresh, as the page does
 		}
@@ -1070,17 +1072,13 @@ type scene struct {
 	// cloud is the swarm and the density view, Display's POINTS S and D
 	// (cloud.go).
 	cloud cloudState
-	// grown is the fit of the figure as it runs on (grid.go).
-	grown grownFit
-	// snugOf is the model and its constants the scene's view is fitted to.
-	snugOf string
+	// framing is what the view is fitted to (framing.go).
+	framing sceneFraming
 	// scale is how much of the view the last frame gave what it was framed to,
 	// framed, or a picture on the whole view (Offline.CameraScale). 0 is a frame
 	// with no camera.
 	scale  float64
 	framed [][3]float64
-	// opened is the frame of a figure in its opening view.
-	opened openedFrame
 	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
 	bands bandsDrag
 	// persist is model persistence (modelpersist.go).
@@ -1232,6 +1230,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if g.n > 1 {
 		plans = r.planCells(key, g)
 	}
+	sheet := r.sheetOf(key, g, inLat)
 	src := r.gradientSource(g)
 	bd := r.backdrop(key, on, w, h)
 	shd, shdErr := r.shaderFrame(key, on)
@@ -1296,7 +1295,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		heard.snugView(&v, w, h)
 		s.scale = v.Scale
 		stagesPose(plans, drawn, zoom)
-		r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
+		r.pathFigures(key, sheet, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 		return flatPicture(heard, v, g, w, h, look.bg, rec, r.stagesBeside(plans, look, shape, w)), nil
 	}
 	game := isGame(key)
@@ -1350,6 +1349,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		Background: sceneBack,
 	}
 	fig := s.fig
+	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
+	framed := s.framedAlready(key, framingOf)
 	var reached [][3]float64 // what an opening view is fitted to
 	if game || audio {
 		// Framed to its court or its full scale, not to what it draws now.
@@ -1374,36 +1375,32 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 			o.View.BackDim = 0.5
 		case mapped:
 			fig = mfig
-			o.Fit, reached = r.mappedFit(key, densConsts, mfit, mfig.Points, run, inOpening, densOn)
+			o.Fit, reached = r.mapFit(key, framed, inOpening && !densOn, mfit, mfig.Points, run)
 		default:
 			fig, o.Fit = s.running(fig, o.Fit, key, r.knobs, r.sound.keysSounding, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-			o.Fit, reached = r.runningFit(key, densConsts, o.Fit, fig.Points, run, inOpening)
+			o.Fit, reached = r.trailFit(key, framed, inOpening, o.Fit, fig.Points, run)
 		}
 	}
 	stagesPose(plans, drawn, zoom)
-	r.pathFigures(key, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
+	r.pathFigures(key, sheet, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
 	if inLat {
 		// SRC: the model drawn by the Lattice instead (latticefig.go).
 		r.mu.Lock()
 		fig, o.Fit = r.latticeOf(fig, key)
 		r.mu.Unlock()
 	}
-	cellsFit := r.cellsFit(key, g, plans, fig, o.Fit)
+	if !framed {
+		r.sceneFrame(framingOf, key, plans, fig, o, func(o attractor.DrawOptions) float64 {
+			return r.sceneSnug(key, g, plans, fig, o, turning, inLat, inOpening, reached)
+		})
+	}
+	o.Fit = s.framing.fit
 	r.mu.Lock()
 	r.analyzers.ro.hold = *holdTexts
 	r.modFollow(fig.Points, o.Fit)
-	if cellsFit != nil {
-		o.Fit = cellsFit
-	}
-	framed := fig.Points
-	if o.Fit != nil {
-		framed = o.Fit
-	}
-	o.View.Scale = sceneScale(o.View.Scale, key, inLat, zoom, reachOf(framed))
+	o.View.Scale = s.framing.scale(sceneScale(o.View.Scale, key, inLat, zoom, s.framing.reach), zoom)
 	r.mu.Unlock()
-	r.fitAnew(key, densConsts)
-	o.View.Scale = r.snugScale(key, g, plans, fig, o, turning, inLat, zoom, reachOf(framed), inOpening, reached)
-	s.scale, s.framed = o.View.Scale, framed
+	s.scale, s.framed = o.View.Scale, o.Fit
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)

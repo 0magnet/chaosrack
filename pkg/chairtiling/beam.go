@@ -26,6 +26,8 @@ type Blocks struct {
 	Shift    int     // the tiling laid over itself, moved so many cubes along x
 	Marks    bool    // the pyramids, on one solid or eight
 
+	beampath.Fitting[float64]
+
 	made    blocksMade
 	solids  []Chair
 	repeats []bool // whether each lies on its like in the shifted tiling
@@ -254,7 +256,7 @@ func (b *Blocks) Beam(path *beampath.Path) {
 	if lit < levels {
 		reach += spread * (side - float64(int(1)<<lit))
 	}
-	fit.scale = Extent * 0.62 / reach
+	fit.scale = Extent * 0.62 / side / b.Held(nil, func() float64 { return reach / side })
 	index := 0
 	var draw func(c Chair, off beampath.Point)
 	draw = func(c Chair, off beampath.Point) {

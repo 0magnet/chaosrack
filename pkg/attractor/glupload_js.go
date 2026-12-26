@@ -102,9 +102,10 @@ func warmCenter(gen func()) {
 	}
 	centerWarm.on = false
 	if centerWarm.n > 0 {
-		inv := 1 / float64(centerWarm.n)
-		sim.centerOffset = [3]float32{float32(centerWarm.sum[0] * inv), float32(centerWarm.sum[1] * inv), float32(centerWarm.sum[2] * inv)}
-		sim.centerReady = true
+		if inv := 1 / float64(centerWarm.n); !sim.centerHeld {
+			sim.centerOffset = [3]float32{float32(centerWarm.sum[0] * inv), float32(centerWarm.sum[1] * inv), float32(centerWarm.sum[2] * inv)}
+		}
+		sim.centerReady, sim.centerHeld = true, true
 		return
 	}
 	// Nothing came through uploadVerticesOnly: centered the old way, and
@@ -139,6 +140,9 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 	if n > 0 {
 		// A model warmCenter could not run ahead: centered on each frame's
 		// trail until it settles, as before.
+		if sim.centerHeld {
+			sim.centerReady = true
+		}
 		if !sim.centerReady {
 			sim.centerWarmup++
 			var cx, cy, cz float32
@@ -150,7 +154,7 @@ func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, cou
 			inv := 1.0 / float32(n)
 			sim.centerOffset = [3]float32{cx * inv, cy * inv, cz * inv}
 			if sim.centerWarmup >= 30 {
-				sim.centerReady = true
+				sim.centerReady, sim.centerHeld = true, true
 			}
 		}
 		for i := 0; i < len(vertices); i += 4 {

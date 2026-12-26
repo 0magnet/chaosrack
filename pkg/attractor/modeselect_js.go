@@ -218,12 +218,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		// swapped while the mode was away, leaving a measurement of a signal that
 		// is no longer playing.
 		emb.armAutoMeasure()
-		wfall.armFit()
-		pspiral.armFit()
-		quadEmb.armFit()
-		surfacesFit()
-		lat.armFit()
-		rutt.armFit()
+		framing.anew()
 		resetAttractorState()
 		// The panel rebuild and the four mode-dependent visibility passes, as
 		// one layout.

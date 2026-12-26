@@ -731,6 +731,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 	pe.linked = h
+	defer framing.anewLinked()
 	grid.cellsForget()
 	opening.off = !LinkOpens(h)
 	soundView.linked(h)

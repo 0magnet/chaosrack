@@ -73,13 +73,12 @@ const (
 type treeFit struct {
 	slide, depth float64
 	sag, wide    float64 // how much the crown sags, and how wide it is
-	k, up        float64 // the scales across and up
-	middle       float64
+	treeScale
 }
 
 // fit is the tree's, from where all its numbers are.
 func (t *Tree) fit(pushes [][]push) treeFit {
-	f := treeFit{slide: t.slid(), depth: t.depth, k: 1, up: 1}
+	f := treeFit{slide: t.slid(), depth: t.depth}
 	ends := []beampath.Point{{}}
 	for _, digit := range pushes {
 		next := make([]beampath.Point, 0, len(ends)*len(digit))
@@ -100,17 +99,20 @@ func (t *Tree) fit(pushes [][]push) treeFit {
 		}
 	}
 	f.sag = treeSag * height
-	var low, high, side float64
-	for _, a := range ends {
-		y := f.sagged(a)
-		low, high = min(low, y), max(high, y)
-		side = max(side, math.Abs(a[0]), math.Abs(a[2]))
-	}
-	low -= treeTrunk * height
-	f.middle = (low + high) / 2 * t.depth
-	tall := max(high-f.middle, f.middle-low, 1e-9)
-	even := Extent * 0.95 / max(tall, side)
-	f.k, f.up = min(Extent*0.95/side, 1.3*even), min(Extent*0.95/tall, 1.3*even)
+	f.treeScale = t.beamed.Held(t.kind(), func() treeScale {
+		var low, high, side float64
+		for _, a := range ends {
+			y := f.sagged(a)
+			low, high = min(low, y), max(high, y)
+			side = max(side, math.Abs(a[0]), math.Abs(a[2]))
+		}
+		low -= treeTrunk * height
+		s := treeScale{middle: (low + high) / 2 * t.depth}
+		tall := max(high-s.middle, s.middle-low, 1e-9)
+		even := Extent * 0.95 / max(tall, side)
+		s.k, s.up = min(Extent*0.95/side, 1.3*even), min(Extent*0.95/tall, 1.3*even)
+		return s
+	})
 	return f
 }
 

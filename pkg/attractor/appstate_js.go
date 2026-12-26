@@ -33,6 +33,8 @@ type simulation struct {
 	centerOffset [3]float32
 	centerReady  bool
 	centerWarmup int
+	// centerHeld keeps centerOffset as it is until the model is framed anew.
+	centerHeld bool
 }
 
 var sim = simulation{

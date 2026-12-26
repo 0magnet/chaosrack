@@ -86,8 +86,8 @@ func (q *quadMode) generate() {
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	nv := q.Frame(dt, sim.vertBuf[:4*min(sim.steps, len(sim.vertBuf)/4)])
 	gpu.soundUpload(sim.vertBuf[:4*nv], quad.Size)
-	if reach := q.Reach(); reach != q.reach {
-		q.reach = reach
+	if q.reach == 0 {
+		q.reach = q.Reach()
 		view.autoFitCamera()
 	}
 }

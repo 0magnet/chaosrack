@@ -30,9 +30,33 @@ type Tree struct {
 	tops         []numberTop // where the beam last stood on each number (beam.go)
 	labels       beampath.Labels
 
+	// How the beam's tree and the solid look's two are fitted to the picture.
+	beamed, flat, solid beampath.Fitting[treeScale]
+
 	places  []namePlace // where each number's name stands (names.go)
 	written []nameWritten
 }
+
+// treeScale is how a tree is put in the picture: its scales across and up and the
+// height of its middle.
+type treeScale struct{ k, up, middle float64 }
+
+// kind is what a tree is fitted to the picture for: its prime, and whether it is
+// flat, solid or on the way.
+func (t *Tree) kind() any {
+	p, _, _ := t.size()
+	return [2]any{p, t.depth}
+}
+
+// Refit has the tree fitted to the picture again.
+func (t *Tree) Refit() {
+	t.beamed.Refit()
+	t.flat.Refit()
+	t.solid.Refit()
+}
+
+// FitTimes is how often one of its looks was fitted.
+func (t *Tree) FitTimes() int { return max(t.beamed.FitTimes(), t.flat.FitTimes(), t.solid.FitTimes()) }
 
 // frame is a branch's direction, and one across it.
 type frame struct{ along, across beadmesh.Point }
@@ -179,9 +203,18 @@ func cross(a, b beadmesh.Point) beadmesh.Point {
 	return beadmesh.Point{a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]}
 }
 
-// fitted scales the levels to the model's size: the flat tree about its root,
+// scaled puts the levels in the picture.
+func (s treeScale) scaled(levels [][]beadmesh.Point) {
+	for _, level := range levels {
+		for i, a := range level {
+			level[i] = beadmesh.Point{a[0] * s.k, (a[1] - s.middle) * s.up, a[2] * s.k}
+		}
+	}
+}
+
+// scaleFitting has the levels as large as the model: the flat tree about its root,
 // the solid one about its middle, its trunk on the axis it turns on.
-func fitted(levels [][]beadmesh.Point, solid bool) {
+func scaleFitting(levels [][]beadmesh.Point, solid bool) treeScale {
 	var low, high, wide float64
 	for _, level := range levels {
 		for _, a := range level {
@@ -201,12 +234,7 @@ func fitted(levels [][]beadmesh.Point, solid bool) {
 	}
 	even := Extent * 0.97 / max(tall, wide)
 	// A tree is wider than it is tall or the other way about: let it fill both.
-	k, up := min(Extent*0.97/wide, 1.25*even), min(Extent*0.97/tall, 1.25*even)
-	for _, level := range levels {
-		for i, a := range level {
-			level[i] = beadmesh.Point{a[0] * k, (a[1] - middle) * up, a[2] * k}
-		}
-	}
+	return treeScale{min(Extent*0.97/wide, 1.25*even), min(Extent*0.97/tall, 1.25*even), middle}
 }
 
 // trunk is the length of the solid tree's trunk, of its first branches' 1.
@@ -221,8 +249,8 @@ func (t *Tree) Surface() *rasterview.Surface {
 	m.Reset()
 	p, levels, count := t.size()
 	flat, solid := t.grow(p, levels)
-	fitted(flat, false)
-	fitted(solid, true)
+	t.flat.Held(p, func() treeScale { return scaleFitting(flat, false) }).scaled(flat)
+	t.solid.Held(p, func() treeScale { return scaleFitting(solid, true) }).scaled(solid)
 	slid := t.slid()
 	// at is where number n's branch of level k ends.
 	line := func(n int) beadmesh.Point {

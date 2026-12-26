@@ -250,7 +250,8 @@ type gridPath struct {
 	cloud  cloudState
 	rest   attractor.GridPathRest
 	box    attractor.GridPathBox
-	fit    attractor.GridPathFit
+	// framing is what box was when the sheet was framed.
+	framing attractor.GridPathFraming
 }
 
 // pathed reports whether cell i of g runs a path of its own: one with a
@@ -264,8 +265,9 @@ func (r *Rack) pathed(key string, g gridSet, i int) bool {
 }
 
 // pathFigures gives each cell of plans with constants of its own the figure of
-// its own path, run on for the frame. Called with s.mu held and not r.mu.
-func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, speed, frames float64, dots bool) {
+// its own path, run on for the frame, on sheet (Rack.sheetOf). Called with s.mu
+// held and not r.mu.
+func (r *Rack) pathFigures(key, sheet string, plans []cellPlan, paused bool, run int, speed, frames float64, dots bool) {
 	h := &r.grid.hand
 	count := 0
 	for _, p := range plans {
@@ -314,10 +316,11 @@ func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, s
 		})
 		if stage != nil {
 			c.cloud.within = c.box
-			c.fit, stage.fit = attractor.GridPathAlone(c.box), attractor.GridPathModelFit(key, c.box)
+			c.framing.Follow(sheet, c.box, nil)
+			stage.fit = attractor.GridPathModelFit(key, c.framing.Box)
 		} else {
 			c.cloud.within = attractor.GridPathBox{}
-			c.fit = c.fit.Toward(attractor.GridPathFitted(c.box, h.sharedBox))
+			c.framing.Follow(sheet, c.box, &h.sharedBox)
 		}
 		fig := attractor.Figure{Kind: attractor.FigurePath}
 		var pts [][3]float64
@@ -338,7 +341,7 @@ func (r *Rack) pathFigures(key string, plans []cellPlan, paused bool, run int, s
 		}
 		fig.Points = make([][3]float64, len(pts))
 		for k, p := range pts {
-			fig.Points[k] = c.fit.Point(p)
+			fig.Points[k] = c.framing.Fit.Point(p)
 		}
 		plans[i].path = &fig
 	}

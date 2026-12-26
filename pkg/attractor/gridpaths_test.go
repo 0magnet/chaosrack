@@ -1,7 +1,6 @@
 package attractor
 
 import (
-	"math"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -43,16 +42,11 @@ func TestAGridPathFitsTheSharedBox(t *testing.T) {
 	if f := GridPathFitted(GridPathBox{Size: 1e-9}, shared); f.Scale != gridPathScaleMost {
 		t.Errorf("a point is blown up %v times", f.Scale)
 	}
-	at := GridPathFit{}.Toward(f)
-	if at != f {
-		t.Error("a new figure eases in")
-	}
-	want := GridPathFitted(own, GridPathBox{Size: 40})
-	for range 60 {
-		at = at.Toward(want)
-	}
-	if math.Abs(at.Scale-want.Scale) > 1e-3 {
-		t.Errorf("it came to scale %v, want %v", at.Scale, want.Scale)
+	var framing GridPathFraming
+	framing.Follow("A", own, &shared)
+	framing.Follow("A", GridPathBox{Size: 40}, &shared)
+	if framing.Fit != GridPathFitted(own, shared) {
+		t.Errorf("a turned constant moved the fit to %v", framing.Fit)
 	}
 }
 
@@ -79,17 +73,6 @@ func TestAMapOnACycleIsFewPlaces(t *testing.T) {
 	}
 	if GridCloudFew(&places, cycle(3000)) {
 		t.Error("3000 places are taken for a cycle")
-	}
-}
-
-func TestAGridFitComesToRest(t *testing.T) {
-	fit := GridPathFit{From: [3]float64{1, 2, 3}, Scale: 1}
-	want := GridPathFit{From: [3]float64{2, 0, 9}, To: [3]float64{1, 1, 1}, Scale: 3}
-	for range 40 {
-		fit = fit.Toward(want)
-	}
-	if fit != want {
-		t.Errorf("still at %v after 40 frames, want %v", fit, want)
 	}
 }
 

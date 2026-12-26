@@ -49,7 +49,6 @@ type Bands struct {
 
 	clock     float64
 	depth     float64 // 0 flat to 1 solid, on the way to Solid; under 0 before the first
-	scale     float64 // from units to the model's size, on the way
 	home      [BeadsMax]Point
 	homeFor   int // the beads home is laid out for
 	homeSolid bool
@@ -60,9 +59,12 @@ type Bands struct {
 	quiet     float64 // seconds since the last note
 	mesh      beadmesh.Mesh
 
-	labels  []int           // which way each cost has stepped aside
-	names   beampath.Labels // where the beam wrote them (beam.go)
-	written [][3]float64    // where the costs were last written, x and y, and how wide
+	labels []int           // which way each cost has stepped aside
+	names  beampath.Labels // where the beam wrote them (beam.go)
+
+	beampath.Fitting[float64] // from units to the model's size, for the beads of its own
+
+	written [][3]float64 // where the costs were last written, x and y, and how wide
 }
 
 // bead is a place now.
@@ -200,14 +202,20 @@ func noteAt(c int, solid bool) Point {
 	return Point{k * sin, k * rise * (float64(fifths) - 0.5), k * cos}
 }
 
-// reachOf is how far the beads go from the middle, in units.
-func (b *Bands) reachOf() float64 {
-	if b.playing {
-		if b.Solid {
-			return 1.6
-		}
-		return 2.2
+// scaleOf is from units to the model's size. The notes' beads lie farther out than
+// those they take the place of, and have a scale of their own.
+func (b *Bands) scaleOf(notes bool) float64 {
+	switch {
+	case !notes:
+		return b.Held(b.Solid, func() float64 { return Extent / b.reachOf() })
+	case b.Solid:
+		return Extent / 1.6
 	}
+	return Extent / 2.2
+}
+
+// reachOf is how far the beads of its own go from the middle, in units.
+func (b *Bands) reachOf() float64 {
 	drift := min(max(b.Drift, 0), 1)
 	r := 0.35 + 0.42*drift
 	for _, p := range b.home[:b.count()] {
@@ -231,7 +239,7 @@ func (b *Bands) Advance(dt float64) {
 		b.held = -1
 	}
 	if first {
-		b.depth, b.scale = deep, Extent/b.reachOf()
+		b.depth = deep
 	}
 	if dt <= 0 && !first {
 		return
@@ -248,7 +256,6 @@ func (b *Bands) Advance(dt float64) {
 		b.quiet = 0
 	}
 	b.playing = b.Notes && b.quiet < 1.2
-	b.scale += (Extent/b.reachOf() - b.scale) * (1 - math.Exp(-dt/0.35))
 	for i := range b.beads {
 		d := &b.beads[i]
 		there := false
@@ -345,13 +352,14 @@ func (b *Bands) raised() Point {
 	return Point{0, Extent * 0.1, 0}
 }
 
-// shown is place p on the model, and placed undoes it.
-func (b *Bands) shown(p Point) Point {
-	return add(scale(p, b.scale), b.raised())
+// shown is place p on the model, of the notes' beads or of its own, and placed
+// undoes it for its own.
+func (b *Bands) shown(p Point, notes bool) Point {
+	return add(scale(p, b.scaleOf(notes)), b.raised())
 }
 
 func (b *Bands) placed(p Point) Point {
-	return scale(sub(p, b.raised()), 1/b.scale)
+	return scale(sub(p, b.raised()), 1/b.scaleOf(false))
 }
 
 // BeadsShown are where the beads that may be dragged are on the model: none
@@ -362,14 +370,14 @@ func (b *Bands) BeadsShown() []Point {
 	}
 	out := make([]Point, b.count())
 	for i := range out {
-		out[i] = b.shown(b.beads[i].at)
+		out[i] = b.shown(b.beads[i].at, false)
 	}
 	return out
 }
 
 // Drag holds bead i at p on the model.
 func (b *Bands) Drag(i int, p Point) {
-	if i < 0 || i >= b.count() || b.scale == 0 {
+	if i < 0 || i >= b.count() || b.depth < 0 {
 		return
 	}
 	q := b.placed(p)
@@ -418,7 +426,7 @@ func (b *Bands) Surface() *rasterview.Surface {
 		var middle Point
 		nearest := math.Inf(-1)
 		for k, p := range band.Places {
-			places[k] = b.shown(p)
+			places[k] = b.shown(p, b.playing)
 			middle = add(middle, scale(places[k], 1/float64(len(places))))
 			nearest = max(nearest, places[k][2])
 		}
@@ -444,7 +452,7 @@ func (b *Bands) Surface() *rasterview.Surface {
 		if i == b.held {
 			r *= 1.35
 		}
-		at := b.shown(d.at)
+		at := b.shown(d.at, d.note >= 0)
 		m.Bead(at, r, beadmesh.White, 1.05, true)
 		if d.note >= 0 && b.Names {
 			out := at
@@ -528,7 +536,7 @@ func (b *Bands) write(marks []mark, high float64) {
 	front := 0.0
 	for _, d := range b.beads {
 		if d.size > 0.05 {
-			p := b.shown(d.at)
+			p := b.shown(d.at, d.note >= 0)
 			beads = append(beads, p)
 			front = max(front, p[2])
 		}
@@ -650,7 +658,7 @@ func (b *Bands) circle() {
 				break
 			}
 		}
-		at := b.shown(noteAt((fifths*7+7*harmony.Classes)%harmony.Classes, b.Solid))
+		at := b.shown(noteAt((fifths*7+7*harmony.Classes)%harmony.Classes, b.Solid), true)
 		at[2] -= Extent * 0.02
 		if k > 0 {
 			b.mesh.Rod(last, at, [2]float64{0.012, 0.012}, [2]float64{beadmesh.White, beadmesh.White}, [2]float64{0.42 * size, 0.42 * size}, 3)

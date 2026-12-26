@@ -61,7 +61,7 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		if r.cellRelease(id) {
 			return true, nil
 		}
-		return true, r.set(id, defaultOf(c))
+		return true, r.reset(c)
 	case word == "steprst" && kind == "click":
 		if base, ok := r.stepBase(id); ok && stepped(c) {
 			r.stepTo(c, base)
@@ -88,11 +88,19 @@ func (r *Rack) resetAll(ids []string) (bool, error) {
 		if r.cellRelease(id) {
 			continue
 		}
-		if err := r.set(id, defaultOf(&r.ctls[i])); err != nil {
+		if err := r.reset(&r.ctls[i]); err != nil {
 			return true, err
 		}
 	}
 	return found, nil
+}
+
+// reset puts c back to its default. Zoom's reset frames the view anew.
+func (r *Rack) reset(c *racktui.Control) error {
+	if c.ID == "camera-zoom" {
+		r.frameAnew()
+	}
+	return r.set(c.ID, defaultOf(c))
 }
 
 // stepped reports whether c has a step to set: a quantity, not a setting.

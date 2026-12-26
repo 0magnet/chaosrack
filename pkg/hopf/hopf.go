@@ -47,9 +47,10 @@ type Rings struct {
 	Turn     float64 // in four dimensions, in degrees
 	Picked   int     // the ring heard, from 1, or 0 for all
 
+	beampath.Fitting[float64] // the scale
+
 	made  ringsMade
 	rings []Ring
-	scale float64
 	cycle beampath.Cycle
 	heard float64
 }
@@ -97,7 +98,7 @@ const (
 	latitudeEdge = 75
 )
 
-// lay lays the rings out and fits the picture to them, if a knob has moved.
+// lay lays the rings out, if a knob has moved.
 func (r *Rings) lay() {
 	now := ringsMade{
 		min(max(r.Count, 1), CountMax), min(max(r.Tori, 1), ToriMax), 0,
@@ -116,14 +117,18 @@ func (r *Rings) lay() {
 			r.rings = append(r.rings, Ring{float64(i) / float64(now.count), latitude / 360})
 		}
 	}
+	r.cycle = r.sound()
+}
+
+// scale fits the picture to the rings.
+func (r *Rings) scale() float64 {
 	far := 0.0
 	for _, ring := range r.rings {
 		for k := range ringSteps {
-			far = max(far, length(ring.At(float64(k)/ringSteps, now.turn/360)))
+			far = max(far, length(ring.At(float64(k)/ringSteps, r.made.turn/360)))
 		}
 	}
-	r.scale = 0.95 * Extent / min(far, farMost)
-	r.cycle = r.sound()
+	return 0.95 * Extent / min(far, farMost)
 }
 
 func length(p beampath.Point) float64 { return math.Sqrt(p[0]*p[0] + p[1]*p[1] + p[2]*p[2]) }
@@ -169,6 +174,7 @@ func (r *Rings) Beam(path *beampath.Path) {
 	r.lay()
 	path.Reset()
 	lit := r.lit()
+	scale := r.Held(nil, r.scale)
 	for i, ring := range r.rings {
 		light := restLight
 		if i == r.made.picked-1 {
@@ -185,7 +191,7 @@ func (r *Rings) Beam(path *beampath.Path) {
 				continue
 			}
 			for a := range at {
-				at[a] *= r.scale
+				at[a] *= scale
 			}
 			// It goes dark toward where it is no longer followed.
 			now := light * min((1-far)/0.25, 1)

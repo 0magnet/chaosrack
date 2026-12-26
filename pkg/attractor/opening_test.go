@@ -54,32 +54,6 @@ func TestOpeningFrame(t *testing.T) {
 	if f.High[1] > 2.01 {
 		t.Errorf("an excursion is in the frame: it reaches %v", f.High)
 	}
-	was := *f
-	for i := range 600 {
-		f.Follow([][3]float64{{10, 2.3 * math.Sin(float64(i)/9), 0}}, true) // no orbit is quite like the last
-	}
-	if f.Low != was.Low || f.High != was.High || len(f.Reached) != len(was.Reached) {
-		t.Errorf("the frame moved with the trail, from %v to %v", was.High, f.High)
-	}
-	f.Follow([][3]float64{{10, 3.5, 0}}, false)
-	if f.High != was.High {
-		t.Errorf("a figure at rest moved the frame to %v", f.High)
-	}
-	f.Follow([][3]float64{{10, 3.5, 0}}, true)
-	if f.High[1] != 3.5 {
-		t.Errorf("the trail reached 3.5 and the frame %v", f.High[1])
-	}
-	f.Follow([][3]float64{{10, 0, 0}}, true)
-	if f.High[1] != 3.5 {
-		t.Errorf("the frame closed in to %v", f.High[1])
-	}
-	g := NewOpeningFrame(nil)
-	for _, r := range []float64{1, 4, 2} {
-		g.Follow([][3]float64{{-r, 0, 0}, {r, r, 0}}, false)
-	}
-	if g.High[0] != 4 || g.Low[0] != -4 {
-		t.Errorf("a figure that reached 4 has the frame %v to %v", g.Low, g.High)
-	}
 }
 
 func TestQuietHint(t *testing.T) {

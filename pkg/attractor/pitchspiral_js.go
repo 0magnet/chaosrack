@@ -53,9 +53,9 @@ func (p *pitchSpiral) generate() {
 	r := float32(spiralSpine + spiralReach)
 	h := float32(max(p.rise(), 0.01) * 4)
 	gpu.setGradientRange(-r, r, -h, h, -r, r)
-	if reach := p.Reach(); reach != p.reach {
-		p.reach = reach
-		view.fitOverride = float32(reach)
+	if p.reach == 0 {
+		p.reach = p.Reach()
+		view.fitOverride = float32(p.reach)
 		view.autoFitCamera()
 	}
 }

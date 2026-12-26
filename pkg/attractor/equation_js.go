@@ -47,8 +47,9 @@ var custom = customEquation{CustomSystem: *NewCustomSystem()}
 // parseCustom is CustomSystem's. What is compiled anew is framed anew: a surface
 // by generateSurface, and the opening view by the figure there is now.
 func (c *customEquation) parseCustom() {
-	c.surfFit = 0
-	opening.of = ""
+	if run.selectedMode == dynamics.CustomKey {
+		framing.anew()
+	}
 	c.CustomSystem.parseCustom()
 }
 
@@ -213,7 +214,7 @@ func (c *customEquation) generateSurface() {
 	e := c.extent
 	o := sim.centerOffset
 	gpu.setGradientRange(-e+o[0], e+o[0], -e+o[1], e+o[1], -e+o[2], e+o[2])
-	if c.surfFit != e {
+	if c.surfFit == 0 {
 		c.surfFit = e
 		dist := fitDistFor(e * 1.8) // the region's corners reach √3 of its half-width
 		view.initDist, view.defaultDist = dist, dist
