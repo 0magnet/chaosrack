@@ -254,6 +254,17 @@ cells is how many periods there are across, and lines how closely it is drawn.
 Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid).
 The sums for H and CLP are our own: we chose the terms by the symmetry Schwarz's surfaces have, and the weights so that the surface bends the least from a true one. Drag through it, or modulate level or morph from the sound.
 
+### Soap Films
+
+<!-- key: model.soapfilm -->
+Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller. These do not repeat, as the Minimal Surfaces do.
+form picks one: the catenoid (the film between two rings), Enneper's surface (a sheet that curls up until it meets itself), Scherk's (a saddle between four walls) and Costa's (three sheets joined by tunnels).
+bend curls the film into another film without stretching it anywhere, as a sheet of paper is rolled up. The catenoid becomes the helicoid, a spiral ramp, and Scherk's saddle becomes a piece of a tower of saddles.
+Enneper's only turns about its axis, as it is the same film all the way. Costa's cannot bend whole, so it comes apart into four pieces that stay joined in the middle.
+size is how much of the film there is, and lines how closely it is drawn.
+The formulas are K. Weierstrass's, 1866, as MathWorld has them (Catenoid, Helicoid, Enneper's Minimal Surface, Scherk's Minimal Surfaces, Costa Minimal Surface).
+Drag through it, or modulate bend from the sound.
+
 ### Algebraic Surface
 
 <!-- key: model.algebraic -->

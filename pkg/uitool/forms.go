@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/implicit"
 	"github.com/0magnet/chaosrack/pkg/sacred"
+	"github.com/0magnet/chaosrack/pkg/soapfilm"
 )
 
 // Some models are many figures behind one knob — the Chestahedron's FORM
@@ -32,6 +33,18 @@ var modelForms = map[string][]formPreset{
 	"sacred":       sacredForms(),
 	"gyroid":       gyroidForms(),
 	"algebraic":    algebraicForms(),
+	"soapfilm": formsOf("soapfilm-form", soapfilm.FormNames,
+		formPreset{"helicoid", [][2]string{{"soapfilm-bend", "1"}}},
+		formPreset{"scherk-tower", [][2]string{{"soapfilm-form", strconv.Itoa(soapfilm.Scherk)}, {"soapfilm-bend", "1"}}}),
+}
+
+// formsOf is a still of every form on the FORM knob id, then more.
+func formsOf(id string, names []string, more ...formPreset) []formPreset {
+	out := make([]formPreset, 0, len(names)+len(more))
+	for i, n := range names {
+		out = append(out, formPreset{n, [][2]string{{id, strconv.Itoa(i)}}})
+	}
+	return append(out, more...)
 }
 
 // chestForms is every FORM at the MORPH and DETAIL that show it best: the

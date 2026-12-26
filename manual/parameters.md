@@ -438,6 +438,29 @@ cube and ball leave it open at the edge, a sheet. solid block and solid ball clo
 
 ### form
 
+<!-- key: p.soapfilm-form -->
+form — which film is drawn.
+catenoid: what a film between two rings takes, narrow in the middle. enneper: a sheet whose corners curl up and down and pass through one another. scherk: a saddle that runs up two walls and down the other two.
+costa: a flat sheet with a trumpet above it and one below, and tunnels between them. C. Costa found it in 1982, when nobody had found a new one of its kind for two hundred years.
+
+### bend
+
+<!-- key: p.soapfilm-bend -->
+bend — curls the film into its partner without stretching it: 0 is the film form names, 1 the partner.
+Every length and every angle drawn on the film stays as it was. From the catenoid to the helicoid, from Scherk's saddle to a piece of his tower.
+
+### size
+
+<!-- key: p.soapfilm-size -->
+size — how much of the film is drawn: more goes farther out, where these films run on forever.
+
+### lines
+
+<!-- key: p.soapfilm-lines -->
+lines — how closely the film is ruled: more lines show its shape better.
+
+### form
+
 <!-- key: p.algebraic-form -->
 form — which of the famous curved surfaces is drawn.
 tanglecube: a cube of eight lobes with a tunnel through each face. clebsch: the cubic with 27 real straight lines. cayley: the cubic with four nodes, points where it pinches to a cone. kummer: the quartic with sixteen. barth: the sextic with sixty-five.
