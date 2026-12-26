@@ -26,8 +26,8 @@ func (c *Chain) Forget() { *c = Chain{} }
 
 // Next is the picture of w by h pixels, 4 bytes each with row 0 the top, with the
 // effects on it, as step says. While goes is false no time goes by: it is the last
-// picture again at other knobs. The colors are premultiplied. It is the chain's own
-// until the next.
+// picture again at other knobs. The colors are premultiplied. The bytes are new each
+// time.
 func (c *Chain) Next(pix []byte, w, h int, step Step, goes bool) []byte {
 	if len(pix) < 4*w*h || w <= 0 || h <= 0 {
 		return nil

@@ -87,8 +87,8 @@ func TestRenderMeshHoles(t *testing.T) {
 		for i := range dst.Pix {
 			dst.Pix[i] = 255
 		}
-		clear := image.NewRGBA(image.Rect(0, 0, 2, 2))
-		View{Scale: 1, Holes: holes}.RenderMesh(dst, []float32{-1, -1, 0, 0, 0, 3, -1, 0, 1, 0, -1, 3, 0, 0, 1}, []uint16{0, 1, 2}, clear, 2)
+		glass := image.NewRGBA(image.Rect(0, 0, 2, 2))
+		View{Scale: 1, Holes: holes}.RenderMesh(dst, []float32{-1, -1, 0, 0, 0, 3, -1, 0, 1, 0, -1, 3, 0, 0, 1}, []uint16{0, 1, 2}, glass, 2)
 		if seen := dst.RGBAAt(10, 10).R == 255; seen != holes {
 			t.Errorf("with Holes %t what is behind is seen: %t", holes, seen)
 		}

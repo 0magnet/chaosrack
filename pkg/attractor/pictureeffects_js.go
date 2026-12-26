@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -33,6 +34,9 @@ type pictureRack struct {
 	lookAt  float64             // the frame it was last looked at in
 	resting float64             // how long a still picture still runs for, in seconds
 }
+
+// pictureKnob is control id's place in the effects' settings, or -1.
+func pictureKnob(id string) int { return slices.Index(pictureControls[:], id) }
 
 var pictures = pictureRack{knobs: func() (out [videochain.KnobCount]float32) {
 	for k, id := range pictureControls {

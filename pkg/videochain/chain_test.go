@@ -2,6 +2,7 @@ package videochain
 
 import (
 	"math"
+	"slices"
 	"testing"
 )
 
@@ -76,7 +77,7 @@ func TestMirrorAndKaleidoscope(t *testing.T) {
 	const n = 64
 	pix := make([]byte, 4*n*n)
 	for i := range pix {
-		pix[i] = byte(i * i / 7)
+		pix[i] = byte(i * i / 7 % 256)
 	}
 	out = c.Next(pix, n, n, set(MirrorOn, 1, MirrorFold, 4).Step(0, n, n), true)
 	for y := range n {
@@ -222,15 +223,29 @@ func TestSeconds(t *testing.T) {
 	}
 }
 
-func BenchmarkAll(b *testing.B) {
+func BenchmarkChain(b *testing.B) {
 	const w, h = 640, 480
 	pix := make([]byte, 4*w*h)
 	for i := range pix {
-		pix[i] = byte(i / 5)
+		pix[i] = byte(i / 5 % 256)
 	}
-	s := set(MirrorOn, 1, MirrorFold, 6, KeyOn, 1, KeyHue, 120, ColorOn, 1, ColorHue, 90, ColorSplit, 0.3, EdgesOn, 1, EdgesMix, 1, FeedbackOn, 1, FeedbackZoom, 1, FeedbackHue, 90, TrailsOn, 1, TrailsHue, 90)
-	var c Chain
-	for b.Loop() {
-		c.Next(pix, w, h, s.Step(1./30, w, h), true)
+	mirror, key := []float64{MirrorOn, 1, MirrorFold, 6}, []float64{KeyOn, 1, KeyHue, 120}
+	color, edges := []float64{ColorOn, 1, ColorHue, 90, ColorSplit, 0.3}, []float64{EdgesOn, 1, EdgesMix, 1}
+	feedback := []float64{FeedbackOn, 1, FeedbackZoom, 1, FeedbackHue, 90}
+	trails := []float64{TrailsOn, 1, TrailsHue, 90}
+	for _, one := range []struct {
+		name  string
+		knobs []float64
+	}{
+		{"mirror", mirror}, {"key", key}, {"color", color}, {"edges", edges}, {"feedback", feedback}, {"trails", trails},
+		{"all", slices.Concat(mirror, key, color, edges, feedback, trails)},
+	} {
+		b.Run(one.name, func(b *testing.B) {
+			var c Chain
+			s := set(one.knobs...)
+			for b.Loop() {
+				c.Next(pix, w, h, s.Step(1./30, w, h), true)
+			}
+		})
 	}
 }

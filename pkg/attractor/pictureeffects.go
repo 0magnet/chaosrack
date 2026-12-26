@@ -1,7 +1,6 @@
 package attractor
 
 import (
-	"slices"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/videochain"
@@ -70,6 +69,3 @@ func pictureRoutes() (out []EffectRoutes) {
 func routedKnob(d *ControlDesc) ModelKnob {
 	return modelKnob(d.ID, strings.Split(d.ID, "-")[1]+" "+d.Label, float32(d.Def), float32(d.Min), float32(d.Max), float32(d.Step))
 }
-
-// pictureKnob is control id's place in the effects' settings, or -1.
-func pictureKnob(id string) int { return slices.Index(pictureControls[:], id) }

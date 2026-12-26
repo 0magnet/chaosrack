@@ -7,7 +7,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/conway"
 	"github.com/0magnet/chaosrack/pkg/geom"
-	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
 // The meshes a skin is drawn on: a position and a place in the picture
@@ -300,6 +299,3 @@ type SkinnedFigure interface {
 	// Skin is its surface as the figure stands.
 	Skin() geom.Skin
 }
-
-// skinHole is how opaque a skin's picture is at the least to hide what is behind it.
-const skinHole = rasterview.HoleAlpha / 255.0
