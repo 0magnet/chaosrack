@@ -5,6 +5,8 @@ package attractor
 import (
 	"slices"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/effectchain"
 )
 
 // The Effects bay in the page's sound. Each source SOURCE can name has a gain
@@ -26,9 +28,20 @@ type effectsRack struct {
 	// to the capture by, and what the capture has.
 	station struct{ media, out, captured, capture js.Value }
 	sound   *EffectsSound // the rack's signal
+	sides   effectChainSides
+	// chainKnobs are the chain's knobs and switches as they stand, before the
+	// Mod matrix.
+	chainKnobs [effectchain.KnobCount]float32
+	modelOn    bool // whether an effect has the model played
 }
 
-var effects = effectsRack{Effects: NewEffects()}
+var effects = func() effectsRack {
+	e := effectsRack{Effects: NewEffects()}
+	for k, v := range e.Chain.Knobs {
+		e.chainKnobs[k] = float32(v)
+	}
+	return e
+}()
 
 // effectsColumns are the Mixer's columns each source is, one list a lane.
 var effectsColumns = map[string][][]string{
@@ -64,6 +77,7 @@ type effectsLane struct {
 	wob            keysInsert
 	tone           keysTone
 	room           synthRoom
+	chain          keysInsert
 }
 
 // effectsLaneOver is how long after a lane is turned down it is taken away,
@@ -95,6 +109,7 @@ func (e *effectsRack) update() {
 		l.wob.update()
 		l.tone.update()
 		l.room.update()
+		l.chain.update()
 		gainSet(l.wet, heard)
 	}
 	e.drySet()
@@ -155,9 +170,11 @@ func (e *effectsRack) rackSignal() {
 			e.sound = NewEffectsSound(rate)
 		}
 		on := e.On(EffectsAll)
+		e.sound.Sides = e.sides.next(e.Effects, len(l), b.SampleRate())
 		e.sound.Run(e.Effects, on, l, r)
 		if e.sound.Resting(on) {
 			e.sound, b.Effect = nil, nil
+			e.sides.close()
 		}
 	}
 }
@@ -177,7 +194,8 @@ func (e *effectsRack) laneMake(source string, keys []string) *effectsLane {
 	l.into.Call("connect", l.wob.connect(ctx, toned))
 	l.tone.sound, l.room.sound = &e.Sound, &e.Sound
 	l.room.fades = true
-	l.tone.join(ctx, toned, l.wet, &l.room, 1)
+	l.chain = effectChainInsert(e.Chain)
+	l.tone.join(ctx, toned, l.chain.connect(ctx, l.wet), &l.room, 1)
 	gainSet(l.wet, 0)
 	l.join(ctx)
 	return l
@@ -250,6 +268,7 @@ func (l *effectsLane) over() {
 		l.wob.end()
 		l.tone.end()
 		l.room.end()
+		l.chain.end()
 		return nil
 	})
 	js.Global().Call("setTimeout", done, 1000*effectsLaneOver)

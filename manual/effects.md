@@ -5,7 +5,7 @@
 <!-- key: effects -->
 Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it.
 What you hear is the changed sound in place of the plain one, and the models and meters draw it. It is off as the panel opens.
-The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB.
+The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB, and then through Sweep, Crush, Blend and Freeze. SRC and WET here are for all of them.
 These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
 
 ### Source
@@ -112,3 +112,308 @@ Rout — brings the sound of every other program here, to be put through the eff
 With SRC on all it goes through the effects. With none up it is heard as it was. It is as loud as the SOUNDS pins on the Mixer's two SPK rows.
 Off puts the sound back as it was, and so does stopping the server.
 It works on a page opened on the machine whose sound it is, from `chaosrack serve --audio` with pactl there.
+
+## Sweep
+
+<!-- key: sweep -->
+Sweep — three effects that a slow wave moves by itself: a filter, a phaser and a flanger. Each has a switch of its own, and is off as the rack opens.
+They come after the Effects module and the Wobbulator, on the same SRC and with the same WET, and need neither of them on. The sound goes through the modules of the bay in this order: Sweep, Crush, Blend, Freeze, and through each from left to right.
+While an effect is on, its knobs are on the Mod matrix, by its first letters: FLT, PHS and FLG here.
+
+### Filter
+
+<!-- key: fx-flt-on -->
+Filter — on, only part of the sound gets through, and which part goes slowly up and down. It is the "wah" of a synthesizer.
+
+### Filter type
+
+<!-- key: fx-flt-type -->
+Filter type — which part of the sound gets through.
+
+- <!-- key: fx-flt-type=0 --> low — what is below FREQ. The sound gets dark and opens up again
+- <!-- key: fx-flt-type=1 --> band — what is around FREQ, thin as a telephone
+- <!-- key: fx-flt-type=2 --> high — what is above FREQ. The bass goes
+
+### Filter frequency
+
+<!-- key: fx-flt-freq -->
+Filter frequency — where the filter's edge is, in hertz, in the middle of its sweep.
+
+### Resonance
+
+<!-- key: fx-flt-reso -->
+Resonance — how much the filter rings at its edge. Low is smooth. High whistles as it sweeps.
+
+### Filter rate
+
+<!-- key: fx-flt-rate -->
+Filter rate — how many times a second the edge goes up and down.
+
+### Filter depth
+
+<!-- key: fx-flt-dpth -->
+Filter depth — how far it goes: at 1 three octaves up and three down, at 0 it stays at FREQ.
+
+### Phaser
+
+<!-- key: fx-phs-on -->
+Phaser — on, three narrow gaps move through the sound. It swirls, as an old electric piano or a jet far away does.
+
+### Phaser rate
+
+<!-- key: fx-phs-rate -->
+Phaser rate — how many times a second the gaps go up and down.
+
+### Phaser depth
+
+<!-- key: fx-phs-dpth -->
+Phaser depth — how far they go: at 1 two octaves up and two down, at 0 they stand still.
+
+### Phaser feedback
+
+<!-- key: fx-phs-fbk -->
+Phaser feedback — how much of the result goes round again. The more, the sharper and more vocal it is.
+
+### Phaser frequency
+
+<!-- key: fx-phs-freq -->
+Phaser frequency — where the middle gap is, in hertz, in the middle of its way.
+
+### Phaser width
+
+<!-- key: fx-phs-wide -->
+Phaser width — how far apart left and right are. At 0 the gaps move alike, at 1 the ones on the left are up when the ones on the right are down.
+
+### Flanger
+
+<!-- key: fx-flg-on -->
+Flanger — on, the sound is added to itself a few thousandths of a second late, and how late keeps changing. It whooshes like a plane going over.
+
+### Flanger rate
+
+<!-- key: fx-flg-rate -->
+Flanger rate — how many times a second it goes up and down.
+
+### Flanger depth
+
+<!-- key: fx-flg-dpth -->
+Flanger depth — how far it goes. At 0 it stands still and the sound is only hollow.
+
+### Flanger feedback
+
+<!-- key: fx-flg-fbk -->
+Flanger feedback — how much of the result goes round again. High sounds like a metal pipe.
+
+### Flanger time
+
+<!-- key: fx-flg-time -->
+Flanger time — how late the copy is on average, in thousandths of a second. Short is thin and sharp, long is a chorus.
+
+### Flanger width
+
+<!-- key: fx-flg-wide -->
+Flanger width — how far apart left and right are, as WIDE on the phaser.
+
+## Crush
+
+<!-- key: crush -->
+Crush — three effects that take the sound to pieces: a bit crusher, a frequency shifter and a stutter. Each has a switch of its own, and is off as the rack opens.
+They come after Sweep, on the bay's SRC and with its WET. On the Mod matrix they are CRU, SHF and STU.
+
+### Bit crusher
+
+<!-- key: fx-cru-on -->
+Bit crusher — on, the sound is made of few steps and few samples, as an old computer's or game's was. It is rough and buzzes.
+
+### Bits
+
+<!-- key: fx-cru-bits -->
+Bits — how many steps there are: twice as many for each bit. 1 is only up, down and nothing, 12 is hard to tell from the original. The steps are measured against the sound's own loudness, so quiet sound is crushed as much as loud sound.
+
+### Crusher rate
+
+<!-- key: fx-cru-rate -->
+Crusher rate — how many samples a second are kept. Low brings in high tones that were never played.
+
+### Frequency shifter
+
+<!-- key: fx-shf-on -->
+Frequency shifter — on, every tone in the sound moves by the same number of hertz. Notes go out of tune with themselves and sound like bells or robots. That is not a new pitch: PTCH, on Blend, does that.
+
+### Shift
+
+<!-- key: fx-shf-hz -->
+Shift — by how many hertz, up or down. A few make the sound beat slowly, and a hundred or more make it metallic.
+
+### Shifter feedback
+
+<!-- key: fx-shf-fbk -->
+Shifter feedback — how much of the result is shifted again, a moment later. Each echo is further away than the last, so it climbs or falls without end.
+
+### Stutter
+
+<!-- key: fx-stu-on -->
+Stutter — on, a short piece of the sound plays, is repeated, and then the next piece is taken.
+
+### Stutter time
+
+<!-- key: fx-stu-time -->
+Stutter time — how long a piece is, in seconds. Very short pieces turn into a tone.
+
+### Repeats
+
+<!-- key: fx-stu-reps -->
+Repeats — how many times each piece is heard.
+
+## Blend
+
+<!-- key: blend -->
+Blend — four effects that mix something else into the sound: the running model, the Keys, tuned strings, and another pitch of the sound itself. Each has a switch of its own, and is off as the rack opens.
+They come after Crush, on the bay's SRC and with its WET. On the Mod matrix they are MDL, VOC, STR and PIT.
+
+### Model as an effect
+
+<!-- key: fx-mdl-on -->
+Model as an effect — on, the sound is multiplied by the signal of the model that is running, which is what Model Out plays. Each model sounds different: a chaotic one tears the sound, a steady one makes it ring.
+The model does not have to be on the speakers. SPD, on the model's own panel, is how fast its signal runs, and changes this effect the most. LVL there makes no difference. A model without a signal leaves the sound as it is.
+
+### Model depth
+
+<!-- key: fx-mdl-dpth -->
+Model depth — how much. At 1 only the multiplied sound is heard, below that some of the plain sound is left.
+
+### Model signal
+
+<!-- key: fx-mdl-sig -->
+Model signal — which two of the model's three outputs are used, the first on the left and the second on the right.
+
+- <!-- key: fx-mdl-sig=0 --> xy — X on the left and Y on the right
+- <!-- key: fx-mdl-sig=1 --> yz — Y on the left and Z on the right
+- <!-- key: fx-mdl-sig=2 --> zx — Z on the left and X on the right
+
+### Vocoder
+
+<!-- key: fx-voc-on -->
+Vocoder — on, the Keys speak with the sound: a voice on the radio becomes a talking synthesizer that sings the notes you hold. Sounds with a lot in them, such as a sawtooth, are the clearest.
+While no key sounds, it plays the last chord held by itself, C major at first. The Keys are still heard beside it, unless they are taken off the speakers on the Mixer.
+
+### Formant
+
+<!-- key: fx-voc-frmt -->
+Formant — makes the voice smaller, to the right, or bigger, to the left. The notes stay the same.
+
+### Response
+
+<!-- key: fx-voc-resp -->
+Response — how fast it follows, in seconds. Short is clear speech, long smears the words together.
+
+### Strings
+
+<!-- key: fx-str-on -->
+Strings — on, the sound sets six strings ringing, tuned to the chord held on the Keys, and to C major before one was held. Drums turn into chords. A chord let go stays until the next.
+
+### String ring
+
+<!-- key: fx-str-ring -->
+String ring — how many seconds the strings ring on.
+
+### String tone
+
+<!-- key: fx-str-tone -->
+String tone — how bright they are. Low is a soft hum, high is wire.
+
+### Pitch
+
+<!-- key: fx-pit-on -->
+Pitch — on, the sound is played higher or lower at the same speed, with a second note beside it.
+
+### Pitch tune
+
+<!-- key: fx-pit-tune -->
+Pitch tune — by how many semitones, up to an octave either way. At 0 it stays where it is.
+
+### Harmony
+
+<!-- key: fx-pit-harm -->
+Harmony — how many semitones the second note is from the original: 7 is a fifth, 12 an octave. At 0 there is none.
+
+## Freeze
+
+<!-- key: freeze -->
+Freeze — three effects that remember the sound: one holds a moment of it, one scatters it in grains, and one plays it off a tape. Each has a switch of its own, and is off as the rack opens.
+They come last in the bay, after Blend, on its SRC and with its WET. On the Mod matrix they are FRZ, GRN and TAP.
+
+### Freeze a moment
+
+<!-- key: fx-frz-on -->
+Freeze a moment — on, the sound of right now goes on and on like a held chord, whatever comes after. Off and on again takes another moment. In silence it waits for a sound.
+
+### Every
+
+<!-- key: fx-frz-evry -->
+Every — takes a new moment every so many seconds. At 0 the first one stays.
+
+### Freeze mix
+
+<!-- key: fx-frz-mix -->
+Freeze mix — how much of the held sound there is. At 1 it is all you hear, below that the sound goes on under it.
+
+### Grains
+
+<!-- key: fx-grn-on -->
+Grains — on, the last second or two is played again as a cloud of short pieces. A melody turns into a shimmer.
+
+### Grain size
+
+<!-- key: fx-grn-size -->
+Grain size — how long a piece is, in thousandths of a second.
+
+### Density
+
+<!-- key: fx-grn-dens -->
+Density — how many pieces begin each second. Few are drops, many are a cloud.
+
+### Spray
+
+<!-- key: fx-grn-spry -->
+Spray — how far back the pieces are taken from by chance. At 0 all are of the sound just now, at 1 from up to a second and a half ago.
+
+### Grain tune
+
+<!-- key: fx-grn-tune -->
+Grain tune — plays the pieces higher or lower, in semitones.
+
+### Grain mix
+
+<!-- key: fx-grn-mix -->
+Grain mix — how much of what you hear is grains. At 0 it is the plain sound.
+
+### Tape
+
+<!-- key: fx-tap-on -->
+Tape — on, the sound comes off a tape that does not run quite evenly. STOP and BACK work while it is on.
+
+### Wobble
+
+<!-- key: fx-tap-wobl -->
+Wobble — how unevenly it runs. A little is an old cassette, a lot makes you seasick.
+
+### Wobble rate
+
+<!-- key: fx-tap-rate -->
+Wobble rate — how many times a second the pitch goes up and down.
+
+### Tape time
+
+<!-- key: fx-tap-time -->
+Tape time — how many seconds the tape takes to run down after STOP, and how long the pieces are that BACK plays.
+
+### Stop
+
+<!-- key: fx-tap-stop -->
+Stop — on, the tape slows down to a stop and is silent. Off, it runs up again and is back at what plays now. Does nothing while TAPE is off.
+
+### Backwards
+
+<!-- key: fx-tap-back -->
+Backwards — on, the tape runs backwards, a piece at a time, so it never falls far behind. Does nothing while TAPE is off or STOP is on.

@@ -54,6 +54,13 @@ nothing to set up on the machine: the radio, the Keys, the Drums, the Matrix,
 the Looper, a scene, or everything at once. What is heard is changed, and the
 models draw the changed sound. With no effect up the bay does nothing.
 
+Beside the wobbulator, the drive and fold, the vowel, the echo and the reverb
+there are a filter sweep, a phaser and a flanger, a bit crusher, a frequency
+shifter and a stutter, a freeze, grains and a tape, a vocoder that speaks with
+the Keys, strings tuned to the chord held, a pitch shifter with a harmony, and
+the running model itself, whose signal the sound is multiplied by. Each has its
+own On switch.
+
 The captured sound of the machine is drawn and not played, since it is playing
 already. It is heard through the effects in two cases:
 

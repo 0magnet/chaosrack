@@ -1,11 +1,15 @@
 package attractor
 
 import (
+	"slices"
+
+	"github.com/0magnet/chaosrack/pkg/effectchain"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
 
 // The Effects bay: the wobbulator, the synth's drive, fold and vowel, and its
-// echo and reverb, on the rack's own live sound. SOURCE says on which of it.
+// echo and reverb, then the effects of pkg/effectchain, on the rack's own live
+// sound. SOURCE says on which of it.
 // What is here the page and a native rack share: the knobs, and the effects
 // in Go. The page's speakers have the same effects in worklets (effects_js.go).
 
@@ -41,14 +45,17 @@ type Effects struct {
 	Sound  keysynth.Params // what is heard, of which it has the Voicing and the Room
 	knobs  keysynth.Params // where the knobs stand, on or off
 	on     bool
+	// Chain is the effects after those, each with a switch of its own.
+	Chain *effectchain.Settings
+	chord heldChord
 }
 
-// NewEffects is the bay as the rack starts, with both its modules off. An echo and
+// NewEffects is the bay as the rack starts, with every effect off. An echo and
 // some reverb are up, for the switch to be heard.
 func NewEffects() *Effects {
 	w := NewWobbulator()
 	w.SetBypass(true)
-	e := &Effects{Source: EffectsAll, Wet: 1, Wob: w}
+	e := &Effects{Source: EffectsAll, Wet: 1, Wob: w, Chain: chainSettings()}
 	e.knobs.Room = keysynth.Room{Echo: 0.35, Time: 0.3, Feedback: 0.35, Verb: 0.25, Size: 1.8}
 	e.Switch(false)
 	return e
@@ -98,12 +105,35 @@ func (e *Effects) Set(id string, v float64) bool {
 		e.Switch(e.on)
 		return true
 	}
+	if k := chainKnob(id); k >= 0 {
+		e.Chain.Knobs[k] = v
+		return true
+	}
 	return e.Wob.Set(id, float32(v))
+}
+
+// ChordHear takes the notes held on the Keys at now, in seconds, reporting
+// whether the chain is on another chord with them.
+func (e *Effects) ChordHear(notes []int, now float64) bool {
+	return e.Chain.ChordSet(e.chord.next(notes, now))
 }
 
 // Up reports whether any effect is up.
 func (e *Effects) Up() bool {
-	return !e.Wob.Bypassed() || e.Sound.Voicing.Shapes() || !e.Sound.Room.Off()
+	return !e.Wob.Bypassed() || e.Sound.Voicing.Shapes() || !e.Sound.Room.Off() || e.Chain.Up()
+}
+
+// ModelHeard reports whether an effect listens to the running model's signal.
+func (e *Effects) ModelHeard() bool { return e.Heard() > 0 && e.Chain.Knobs[effectchain.ModelOn] > 0.5 }
+
+// ChordHeard reports whether an effect plays the chord held on the Keys.
+func (e *Effects) ChordHeard() bool {
+	return e.Heard() > 0 && (e.Chain.Knobs[effectchain.VocoderOn] > 0.5 || e.Chain.Knobs[effectchain.StringsOn] > 0.5)
+}
+
+// KeysHeard reports whether an effect listens to the Keys.
+func (e *Effects) KeysHeard() bool {
+	return e.Heard() > 0 && e.Chain.Knobs[effectchain.VocoderOn] > 0.5
 }
 
 // Heard is how much of a source is the effects', 0 while none is up.
@@ -123,7 +153,9 @@ func (e *Effects) On(source string) float64 {
 }
 
 // EffectsControl reports whether id is a control of the bay.
-func EffectsControl(id string) bool { return moduleEffects.Has(id) || moduleWobbulator.Has(id) }
+func EffectsControl(id string) bool {
+	return moduleEffects.Has(id) || moduleWobbulator.Has(id) || slices.Contains(chainControls[:], id)
+}
 
 // EffectsSound is one sound, left and right, going through the effects.
 type EffectsSound struct {
@@ -131,9 +163,13 @@ type EffectsSound struct {
 	wob        [2]*FVFProcessor
 	tone       *keysynth.ToneSound
 	room       [2]*keysynth.RoomSound
+	chain      *effectchain.Chain // once an effect of it has been on
 	wet        keysynth.LevelGlide
 	dryL, dryR []float32
 	levels     []float64
+	// Sides are what some of the effects listen to beside the sound, as long as
+	// what Run is given next.
+	Sides effectchain.Sides
 }
 
 // NewEffectsSound is a sound at rest, at rate samples a second.
@@ -143,10 +179,10 @@ func NewEffectsSound(rate float64) *EffectsSound { return &EffectsSound{rate: ra
 // left as it is.
 func (s *EffectsSound) Resting(heard float64) bool { return heard == 0 && s.wet.At() == 0 }
 
-// Ringing reports whether something put in may still be heard in an echo or
-// the reverb of e.
+// Ringing reports whether something put in may still be heard in an echo, the
+// reverb or another effect of e.
 func (s *EffectsSound) Ringing(e *Effects) bool {
-	return s.tone != nil && (s.room[0].Ringing(e.Sound.Room) || s.room[1].Ringing(e.Sound.Room))
+	return s.tone != nil && (s.room[0].Ringing(e.Sound.Room) || s.room[1].Ringing(e.Sound.Room)) || s.chain != nil && s.chain.Ringing()
 }
 
 // Run puts the effects as e has them on l and r, which are given that much of
@@ -176,6 +212,12 @@ func (s *EffectsSound) Run(e *Effects, heard float64, l, r []float32) {
 	s.tone.Run(e.Sound.Voicing, s.levels[:len(l)], l, r)
 	s.room[0].Add(e.Sound.Room, l)
 	s.room[1].Add(e.Sound.Room, r)
+	if s.chain == nil && e.Chain.Up() {
+		s.chain = effectchain.NewChain(s.rate)
+	}
+	if s.chain != nil {
+		s.chain.Run(e.Chain, &s.Sides, l, r)
+	}
 	share := keysynth.LevelGlideShare(s.rate, keysynth.LevelGlideSeconds)
 	for i := range l {
 		wet := float32(s.wet.Next(heard, share))

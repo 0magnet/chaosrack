@@ -2,13 +2,18 @@
 
 package attractor
 
-import "syscall/js"
+import (
+	"strconv"
+	"syscall/js"
+)
 
 // keysInsertKind is one kind of thing an instrument's sound can go through in
 // the audio thread: the JavaScript class core that does it, with run(inL, inR,
-// outL, outR) and to, what the knobs say, and what one is made with.
+// outL, outR) and to, what the knobs say, and what one is made with. With
+// channels the sound is the first two of that many, and run is given them all.
 type keysInsertKind struct {
 	name, core string
+	channels   int
 	options    func(rate float64) map[string]any
 
 	// loaded is the promise of the kind's worklet on ctx, which takes a name
@@ -30,7 +35,7 @@ registerProcessor('` + k.name + `', class extends AudioWorkletProcessor {
   process(inputs, outputs) {
     const x = inputs[0], y = outputs[0], n = y[0].length;
     if (this.silence.length !== n) this.silence = new Float32Array(n);
-    this.core.run(x[0] || this.silence, x[1] || x[0] || this.silence, y[0], y[1]);
+    this.core.run(x[0] || this.silence, x[1] || x[0] || this.silence, y[0], y[1], x);
     if (!this.told) { this.told = true; this.port.postMessage(1); }
     return !this.over;
   }
@@ -42,15 +47,18 @@ registerProcessor('` + k.name + `', class extends AudioWorkletProcessor {
 // is one not on https or this machine.
 func (k *keysInsertKind) script() string {
 	return "const Core = " + k.core + `
-const node = ctx.createScriptProcessor(1024, 2, 2), core = new Core(o);
+const node = ctx.createScriptProcessor(1024, ` + strconv.Itoa(k.inputs()) + `, 2), core = new Core(o);
 node.onaudioprocess = (e) => {
-  const x = e.inputBuffer, y = e.outputBuffer;
-  core.run(x.getChannelData(0), x.getChannelData(1), y.getChannelData(0), y.getChannelData(1));
+  const x = Array.from({ length: e.inputBuffer.numberOfChannels }, (_, c) => e.inputBuffer.getChannelData(c)), y = e.outputBuffer;
+  core.run(x[0], x[1], y.getChannelData(0), y.getChannelData(1), x);
 };
 node.port = { postMessage(p) { if (p === 0) node.onaudioprocess = null; else core.to = p; } };
 return node;
 `
 }
+
+// inputs is how many channels the node takes.
+func (k *keysInsertKind) inputs() int { return max(k.channels, 2) }
 
 // keysInsert is one of a kind in an instrument's way: the sound goes straight
 // on, and once a knob of it has been up, through it.
@@ -63,12 +71,20 @@ type keysInsert struct {
 	asked               bool
 	alone               bool // the sound is heard through it or not at all
 	over                bool // ended
+	// beside puts what the core hears beside the sound into merger, from its
+	// third input on, and answers how it is taken out again.
+	beside func(merger js.Value) (leave func())
+	leave  func()
 }
 
 // connect makes the way from in, which it answers, to to.
 func (s *keysInsert) connect(ctx, to js.Value) js.Value {
 	s.in, s.direct, s.through = ctx.Call("createGain"), ctx.Call("createGain"), ctx.Call("createGain")
 	s.through.Get("gain").Set("value", 0)
+	if s.beside != nil {
+		s.in.Set("channelCount", 2) // so that there is a right to split off
+		s.in.Set("channelCountMode", "explicit")
+	}
 	s.in.Call("connect", s.direct)
 	if !s.alone {
 		s.direct.Call("connect", to)
@@ -124,10 +140,29 @@ func (s *keysInsert) end() {
 		s.node.Get("port").Call("postMessage", 0)
 		s.node.Call("disconnect")
 	}
+	if s.leave != nil {
+		s.leave()
+		s.leave = nil
+	}
 	if s.in.Truthy() {
 		s.in.Call("disconnect")
 	}
 	s.in, s.node = js.Undefined(), js.Undefined()
+}
+
+// join has the sound go into node, with what is beside it.
+func (s *keysInsert) join(ctx, node js.Value) {
+	if s.beside == nil {
+		s.in.Call("connect", node)
+		return
+	}
+	sides := ctx.Call("createChannelSplitter", 2)
+	merger := ctx.Call("createChannelMerger", s.kind.inputs())
+	s.in.Call("connect", sides)
+	sides.Call("connect", merger, 0, 0)
+	sides.Call("connect", merger, 1, 1)
+	s.leave = s.beside(merger)
+	merger.Call("connect", node)
 }
 
 // workletStart puts the worklet beside the way straight on, and has the
@@ -138,8 +173,11 @@ func (s *keysInsert) workletStart(ctx js.Value, rate float64) {
 	}
 	node := js.Global().Get("AudioWorkletNode").New(ctx, s.kind.name, map[string]any{
 		"numberOfInputs": 1, "numberOfOutputs": 1, "outputChannelCount": []any{2},
-		"channelCount": 2, "channelCountMode": "explicit", "processorOptions": s.kind.options(rate),
+		"channelCount": s.kind.inputs(), "channelCountMode": "explicit", "processorOptions": s.kind.options(rate),
 	})
+	if s.kind.channels > 0 {
+		node.Set("channelInterpretation", "discrete")
+	}
 	var ready js.Func
 	ready = js.FuncOf(func(js.Value, []js.Value) any {
 		ready.Release()
@@ -148,7 +186,7 @@ func (s *keysInsert) workletStart(ctx js.Value, rate float64) {
 		return nil
 	})
 	node.Get("port").Set("onmessage", ready)
-	s.in.Call("connect", node)
+	s.join(ctx, node)
 	node.Call("connect", s.through)
 }
 
@@ -158,7 +196,7 @@ func (s *keysInsert) scriptStart(ctx js.Value, rate float64) {
 		return
 	}
 	node := js.Global().Get("Function").New("ctx", "o", s.kind.script()).Invoke(ctx, s.kind.options(rate))
-	s.in.Call("connect", node)
+	s.join(ctx, node)
 	node.Call("connect", s.through)
 	s.goThrough(ctx, node)
 }

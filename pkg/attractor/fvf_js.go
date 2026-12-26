@@ -23,40 +23,14 @@ type wobbulator struct {
 
 var fvf = wobbulator{Wobbulator: *NewWobbulator()}
 
-// modParams are its knobs, for the Mod matrix.
-func (w *wobbulator) modParams() []paramDef {
-	out := make([]paramDef, len(wobbulatorKnobs))
-	for i, k := range wobbulatorKnobs {
-		out[i] = paramDef{ID: k.ID, Label: k.Label, Value: w.knob(k.ID), Def: k.Def, Min: k.Min, Max: k.Max, Step: k.Step}
-	}
-	return out
-}
-
-// modDests are they while there is something for a route to turn: it is on, or
-// a route to one is there already.
-func (w *wobbulator) modDests() []paramDef {
-	ps := w.modParams()
-	if !w.bypass {
-		return ps
-	}
-	for _, p := range ps {
-		if m := pmod.params[p.ID]; m.channel != "" && m.level != 0 {
-			return ps
-		}
-	}
-	return nil
-}
-
 // modulated is the wobbulator with the routes to it as they are now.
 func (w *wobbulator) modulated() Wobbulator {
 	out := w.Wobbulator
-	if !audioMod || w.bypass {
+	if w.bypass {
 		return out
 	}
-	for _, p := range w.modParams() {
-		if m := pmod.params[p.ID]; m.channel != "" && m.level != 0 {
-			*out.knob(p.ID) = ModTarget(*p.Value, m.level, pmod.signal(p.ID, m), p.Min, p.Max, p.Step, 0, false)
-		}
+	for id, v := range effectsRoutes[0].routed {
+		*out.knob(id) = v
 	}
 	return out
 }

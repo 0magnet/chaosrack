@@ -393,7 +393,7 @@ func modelIsHeard() bool {
 // sync starts the speaker path while the model is heard and stops it when
 // it is not. Called whenever a pin or the model changes.
 func (so *sonifier) sync() {
-	if modelIsHeard() || feed.on && hasModelOut(grid.modelHeard()) {
+	if modelIsHeard() || (feed.on || effects.ModelHeard()) && hasModelOut(grid.modelHeard()) {
 		so.start(sonifierPlays{
 			render: modelHeard.render, stats: "chaosrackModelOut", least: modelOutLead,
 			into: func(_ js.Value, c int) js.Value { return mixIn(modelOutKeysMix[c]) },

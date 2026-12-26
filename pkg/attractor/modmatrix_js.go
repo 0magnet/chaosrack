@@ -66,7 +66,7 @@ func modMxParamCols() int {
 			n = max(n, len(ps))
 		}
 	}
-	n += len(wobbulatorKnobs) // which follow the model's while it is on
+	n += len(effectsParams()) // which follow the model's while they are on
 	return (n + modMxBlockRows - 1) / modMxBlockRows * modMxBlockRows
 }
 
@@ -128,10 +128,10 @@ func buildModMatrix(params []paramDef) {
 }
 
 // modMxDestsFollow points the matrix at the running model's parameters, and
-// the wobbulator's while it is on.
+// those of the effects that are on.
 func modMxDestsFollow() {
 	if modMx.dest.Truthy() {
-		modMxRetarget(append(slices.Clip(modMx.params), fvf.modDests()...))
+		modMxRetarget(append(slices.Clip(modMx.params), effectsDests()...))
 	}
 }
 

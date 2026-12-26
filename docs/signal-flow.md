@@ -16,7 +16,8 @@ it.
 | Model Out: three copies of the model (heard, the rack's, the scopes') | `pkg/attractor/sonify_js.go` |
 | the scopes' window on the bus | `pkg/attractor/rackscope_js.go` (`drawRackScopes`) |
 | the modulation matrix | `pkg/attractor/modmatrix_js.go`, `audiomod_js.go`, `modelmod.go` |
-| the Effects bay: its lanes beside the sources, its worklets, its two modules, the capture heard | `pkg/attractor/effects_js.go`, `wobbulatorcore_js.go`, `effectsmodule_js.go`, `replay_js.go` |
+| the Effects bay: its lanes beside the sources, its worklets, its modules, the capture heard | `pkg/attractor/effects_js.go`, `wobbulatorcore_js.go`, `effectsmodule_js.go`, `effectchain_js.go`, `replay_js.go` |
+| the thirteen effects of its Sweep, Crush, Blend and Freeze modules, for the page and the native rack | `pkg/effectchain` |
 
 The bus mixes the sources Go makes itself; the instruments that only exist in
 Web Audio (keys, drums, tone matrix, the models' own sounds) are summed in
@@ -33,7 +34,8 @@ different rate from the capture is resampled.
 
 A source on its way to its pins passes a gain, at 1 while the bay is at rest.
 An effect up puts a lane beside it: the source taken before the gain, through
-the wobbulator, the tone and the room, and back in after it, with WET on the
+the wobbulator, the tone, the room and the chain of `pkg/effectchain`, and back
+in after it, with WET on the
 lane and what is left on the gain. Nothing a lane gives reaches what feeds it,
 whatever the knobs say.
 
@@ -41,6 +43,14 @@ With SRC on all the lane stands between the speakers' sum and the limiter,
 beside a station's own way out. What the models read is taken before it and
 processed once in Go (`Bus.Effect`), so it is not in there twice. The MOD rows
 have the sources as SRC on one of them leaves them, and not SRC on all.
+
+The chain also listens to the model's three signals and to the Keys, taken at
+their inputs on the Mixer, before any gain or pin. They only shape the sound
+that is in the lane, so that is no way round either.
+
+The chain is written once, in Go. `go generate ./pkg/effectchain` turns that
+source into the script the page's audio thread runs
+(`internal/workletscript`), and tests compare the two sample by sample.
 
 A station is heard past the limiter, as it always was, but for what the effects
 make of it.

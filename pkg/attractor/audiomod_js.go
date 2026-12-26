@@ -422,10 +422,10 @@ func modParams(mode string) []paramDef {
 	return constantsOnly(attractorParams[mode])
 }
 
-// modRoutable is modParams and the wobbulator's, which a route can turn
+// modRoutable is modParams and the effects', which a route can turn
 // whatever the model.
 func modRoutable(mode string) []paramDef {
-	return append(slices.Clip(modParams(mode)), fvf.modParams()...)
+	return append(slices.Clip(modParams(mode)), effectsParams()...)
 }
 
 // modReadsSends reports whether any route reads MOD A or B: the only reason

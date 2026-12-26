@@ -1779,8 +1779,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .modmx-eq>.vmbay{align-self:stretch;}
 .modmx-eq .eqstrip{width:100%;height:calc(25*var(--mm));box-sizing:border-box;}
 /* The pages of a model with more parameters than the block has rows. */
-.modmx-pages{grid-column:1/-1;justify-self:stretch;display:flex;gap:calc(2*var(--mm));}
-.mxpage{width:calc(14*var(--mm));font-size:11px;}
+.modmx-pages{grid-column:1/-1;justify-self:stretch;width:0;min-width:100%;display:flex;gap:calc(2*var(--mm));}
+.mxpage{flex:0 1 calc(14*var(--mm));min-width:0;padding-left:0;padding-right:0;font-size:11px;}
 .mxpage.on{background:#2c3a47;border-color:#8ac;color:#e6e9ec;}
 .mxpage.mxpage-routed{border-color:#ffd23c;}
 /* A row's name, on a full character display: pressed, it selects the row,

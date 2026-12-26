@@ -169,6 +169,10 @@ var rackModules = []RackModule{
 	// keep their numbers.
 	moduleEffects,
 	moduleWobbulator,
+	moduleSweep,
+	moduleCrush,
+	moduleBlend,
+	moduleFreeze,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

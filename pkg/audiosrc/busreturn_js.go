@@ -199,3 +199,16 @@ func (b *Bus) feedWindow(s Source, n int) {
 		p.FeedWindow(b.feedL, b.feedR)
 	}
 }
+
+// ReturnReader reads a source for something other than the bus, as the bus
+// reads its returns.
+type ReturnReader struct {
+	in           busReturn
+	l, r, tl, tr []float32
+}
+
+// Next is the next n samples of from at rate samples a second.
+func (r *ReturnReader) Next(from Source, n, rate int) (left, right []float32) {
+	r.in.take(from, n, rate, &r.l, &r.r, &r.tl, &r.tr)
+	return r.l[:n], r.r[:n]
+}

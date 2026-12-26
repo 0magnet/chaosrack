@@ -22,6 +22,10 @@ func modulePages() map[string]modulePage {
 		moduleVoice.ID:      voicePage(),
 		moduleEffects.ID:    effects.page(),
 		moduleWobbulator.ID: effects.wobbulatorPage(),
+		moduleSweep.ID:      effects.chainPage(&moduleSweep),
+		moduleCrush.ID:      effects.chainPage(&moduleCrush),
+		moduleBlend.ID:      effects.chainPage(&moduleBlend),
+		moduleFreeze.ID:     effects.chainPage(&moduleFreeze),
 	}
 }
 

@@ -636,6 +636,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	}
 	af.updateAudioFeatures()
 	effects.wobbulatorFollow()
+	effects.chainFollow()
 	counter.tick() // frequency-counter gate (no-op unless the module is on)
 	// The three window analyzers, here or elsewhere. mc.workerTick hands
 	// the audio to the worker and reports that it owns them; when there is no
