@@ -18,7 +18,7 @@ var modelFlame = Model{
 	Knobs: []ModelKnob{
 		modelDial("flame-form", "form", 0, flame.FormNames, []string{"glxy", "veil", "star", "cres", "tref", "hart", "fern", "ring"}),
 		modelKnob("flame-morph", "morph", 0, 0, 1, 0.01),
-		modelDial("flame-var", "vari", float32(flame.Swirl), flame.VariationNames, flame.VariationShort),
+		modelDial("flame-var", "vari", float32(flame.Swirl), flame.VariationNames, nil),
 		modelKnob("flame-bend", "bend", 0, 0, 1, 0.01),
 		modelKnob("flame-apart", "apart", 1, flame.ApartMin, flame.ApartMax, 0.01),
 		modelKnob("flame-turn", "turn", 0, -180, 180, 1),

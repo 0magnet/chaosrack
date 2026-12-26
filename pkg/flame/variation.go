@@ -29,9 +29,6 @@ var VariationNames = []string{
 	"heart", "disc", "spiral", "diamond", "julia", "bubble",
 }
 
-// VariationShort are the names short enough for a dial.
-var VariationShort = []string{"lin", "sin", "sph", "swrl", "hors", "hank", "hrt", "disc", "spir", "diam", "jul", "bub"}
-
 // variationNear keeps 1/r finite at the middle of the plane.
 const variationNear = 1e-12
 
