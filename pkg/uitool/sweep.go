@@ -114,6 +114,9 @@ type sweeper struct {
 	steps    int
 }
 
+// sweepModelOffJS turns MODEL to OFF.
+const sweepModelOffJS = `(function(){if(window.rackctl)rackctl.set('model-on','0');})()`
+
 func runSweep() {
 	c, err := dial()
 	if err != nil {
@@ -131,10 +134,10 @@ func runSweep() {
 	}
 	// The picture is not what the sweep checks, and headless it is drawn by
 	// SwiftShader on the CPU: a Lorenz trajectory every frame held two to
-	// five cores for the whole run. Power off stops the render loop and
-	// leaves every control working.
+	// five cores for the whole run. MODEL's OFF stops it and leaves every
+	// control working.
 	if !*sweepRender {
-		c.Eval(`(function(){var p=document.getElementById('power-sw');if(p&&p.checked){p.checked=false;p.dispatchEvent(new Event('change'));}})()`)
+		c.Eval(sweepModelOffJS)
 	}
 	s.check("load", "")
 

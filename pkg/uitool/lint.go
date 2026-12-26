@@ -247,7 +247,7 @@ func runLint() {
 	defer c.Close() //nolint:errcheck // the process is ending
 	c.Eval(setupJS)
 	if !*sweepRender {
-		c.Eval(`(function(){var p=document.getElementById('power-sw');if(p&&p.checked){p.checked=false;p.dispatchEvent(new Event('change'));}})()`)
+		c.Eval(sweepModelOffJS)
 	}
 	var models []string
 	if *shotModels != "" {
