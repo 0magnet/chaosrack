@@ -54,6 +54,7 @@ func (s *Song) ffmpegRead(ctx context.Context, path string, from float64, rate i
 		for i := range p {
 			p[i] = math.Float32frombits(binary.LittleEndian.Uint32(buf[4*i:]))
 		}
+		samplesClean(p)
 		brought = brought || len(p) > 0
 		if perr := s.put(ctx, p, rate); perr != nil {
 			return perr

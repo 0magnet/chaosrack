@@ -152,6 +152,20 @@ func (s *Song) lengthSet(length, from float64) (start float64) {
 	return s.start
 }
 
+// sampleMost is the loudest sample let through, 12 dB over full scale: what the
+// effects take one as at most.
+const sampleMost = 4
+
+// samplesClean leaves out of p what is no sound, which a float file can hold.
+func samplesClean(p []float32) {
+	for i, v := range p {
+		if v != v {
+			v = 0
+		}
+		p[i] = min(max(v, -sampleMost), sampleMost)
+	}
+}
+
 // put adds samples, left and right in turn, once there is room for them.
 func (s *Song) put(ctx context.Context, p []float32, rate int) error {
 	for {
@@ -200,6 +214,7 @@ func (s *Song) wavRead(ctx context.Context, w *wavFile, from float64, rate int) 
 	}
 	for {
 		p, err := w.next()
+		samplesClean(p) // before the filter of rs, which would spread one
 		if rs != nil {
 			p = rs.Push(p)
 		}

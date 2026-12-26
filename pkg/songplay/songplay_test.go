@@ -22,7 +22,7 @@ func wavMade(format, bits, rate, channels int, seconds float64) []byte {
 	frames := int(seconds * float64(rate))
 	size := frames * channels * bits / 8
 	b := append([]byte("RIFF"), 0, 0, 0, 0)
-	b = append(b, "WAVELIST\x03\x00\x00\x00abc\x00fmt "...) // an odd chunk first, padded
+	b = append(b, "WAVEJUNK\x03\x00\x00\x00abc\x00fmt "...) // an odd chunk first, padded
 	b = binary.LittleEndian.AppendUint32(b, 16)
 	for _, v := range []int{format, channels} {
 		b = binary.LittleEndian.AppendUint16(b, uint16(v)) //nolint:gosec // small
@@ -145,7 +145,7 @@ func TestFFmpegReadsTheOthers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-i", wav, "file:"+filepath.Join(f.dir, "a: b.flac")).CombinedOutput(); err != nil { //nolint:gosec // the test's own files
-		t.Skipf("ffmpeg writes no flac: %s", out)
+		t.Fatalf("ffmpeg writes no flac: %s", out)
 	}
 	s := f.Open("a: b.flac", 50)
 	l, _, err := songRead(t, s)
@@ -192,5 +192,36 @@ func TestASilentVideoLastsAsLongAsItsPicture(t *testing.T) {
 	}
 	if _, err := f.Path("../b.mp4"); err == nil {
 		t.Error("the folder names a file outside it")
+	}
+}
+
+// A float file can hold anything. What is no sound must not get to the filters,
+// which would keep it.
+func TestSamplesThatAreNoSoundAreLeftOut(t *testing.T) {
+	for _, c := range []struct{ bits, rate int }{{32, songTestRate}, {64, songTestRate}, {32, 44100}} {
+		b := wavMade(wavFloat, c.bits, c.rate, 1, 1)
+		from := len(b) - c.rate*c.bits/8
+		for i, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e30, -1e30} {
+			if at := b[from+(1000+100*i)*c.bits/8:]; c.bits == 32 {
+				binary.LittleEndian.PutUint32(at, math.Float32bits(float32(v)))
+			} else {
+				binary.LittleEndian.PutUint64(at, math.Float64bits(v))
+			}
+		}
+		names := []string{"a.wav"}
+		if _, err := exec.LookPath(ffmpegNamed); err == nil {
+			names = append(names, "a.wma") // which ffmpeg reads, whatever its name
+		}
+		for _, name := range names {
+			l, _, err := songRead(t, folderWith(t, name, b).Open(name, 0))
+			if err != nil || len(l) < songTestRate*9/10 {
+				t.Fatalf("%s %+v: %d samples, %v", name, c, len(l), err)
+			}
+			for i, v := range l {
+				if !(math.Abs(float64(v)) <= sampleMost*1.5) {
+					t.Fatalf("%s %+v: sample %d is %g", name, c, i, v)
+				}
+			}
+		}
 	}
 }
