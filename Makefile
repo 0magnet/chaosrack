@@ -406,6 +406,7 @@ catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG
 	@# the native rack, and an origin keeps its last session's settings.
 	@# ?panelgl=off, because with the panel drawn in WebGL the page's own knobs
 	@# are transparent and the capture finds no knob bodies.
+	@# The window is 1920x1080: a narrower one makes every control smaller.
 	go run . uitool catalog --catalog-server $(CATALOG_PAGE)
 
 pages: ## Regenerate the deployed index.html / go/index.html / tinygo/index.html
