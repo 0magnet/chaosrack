@@ -103,14 +103,14 @@ func (w *scriptWriter) file(f *ast.File) {
 				w.line("}")
 			}
 		case *ast.GenDecl:
-			w.declaration(f, d)
+			w.declaration(d)
 		}
 	}
 }
 
 // declaration writes a package's types and variables. Its constants are written
 // where they are used.
-func (w *scriptWriter) declaration(_ *ast.File, d *ast.GenDecl) {
+func (w *scriptWriter) declaration(d *ast.GenDecl) {
 	for _, s := range d.Specs {
 		switch s := s.(type) {
 		case *ast.TypeSpec:
