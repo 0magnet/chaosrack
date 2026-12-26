@@ -293,6 +293,15 @@ part draws only a part of the way round, which opens the closed ones to see how 
 The Roman surface and Boy's are the same sheet, a disk whose edge is sewn to itself, each point to the one across from it. Roman has six places where it is pinched, and Boy's has none.
 The equations are MathWorld's and Wikipedia's (Möbius Strip, Klein Bottle, Roman Surface, Boy Surface). Modulate part or morph from the sound.
 
+### Knots
+
+<!-- key: model.knots -->
+Knots — Closed loops of tube that no pulling makes into a plain ring.
+form picks one: a torus knot, which winds on a doughnut, or the figure eight, the three-twist, the stevedore or the square knot.
+A torus knot goes round the hole of the doughnut round times and through it thru times. 2 and 3 is the trefoil, the simplest knot of all. When one of them is 1 there is no knot, and when both can be divided by the same number there are that many loops, linked.
+depth is how far the strands pass one behind another, and thick is the tube's radius. At 0 only the line is left, which reads best as one trace.
+The curves are MathWorld's and Wikipedia's (Torus Knot, Figure-eight knot, Lissajous knot). Modulate thick or depth from the sound.
+
 ### Nested Cube
 
 <!-- key: model.nestedcube -->

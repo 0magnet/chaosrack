@@ -547,6 +547,40 @@ part — how much of the way round is drawn: 1 is the whole surface, less leaves
 <!-- key: p.onesided-lines -->
 lines — how closely the surface is ruled: more lines show its shape better.
 
+### form
+
+<!-- key: p.knots-form -->
+form — which knot is drawn.
+torus: one that winds on a doughnut, as round and thru say. figure-eight: the simplest after the trefoil, and the same as its mirror image. three-twist: a loop twisted three half turns and hooked through itself.
+stevedore: a stopper at the end of a rope. square: the reef knot, two trefoils that mirror each other on one string.
+
+### round
+
+<!-- key: p.knots-around -->
+round — how many times a torus knot goes round the hole. The other knots leave it alone.
+
+### through
+
+<!-- key: p.knots-through -->
+through — how many times a torus knot goes through the hole. The other knots leave it alone.
+If round and thru share a factor, there are that many loops, each linked with the others.
+
+### depth
+
+<!-- key: p.knots-depth -->
+depth — how far the strands pass one behind another where they cross. For a torus knot it is how fat the doughnut is.
+
+### thick
+
+<!-- key: p.knots-thick -->
+thick — the radius of the tube. At 0 the knot is a bare line.
+Past where two strands meet, the tubes run into each other.
+
+### lines
+
+<!-- key: p.knots-lines -->
+lines — how closely the tube is ruled: more lines show its shape better.
+
 ### Quad window
 
 <!-- key: p.quad-win -->

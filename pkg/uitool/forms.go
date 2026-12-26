@@ -10,6 +10,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/implicit"
+	"github.com/0magnet/chaosrack/pkg/knottube"
 	"github.com/0magnet/chaosrack/pkg/onesided"
 	"github.com/0magnet/chaosrack/pkg/polychora"
 	"github.com/0magnet/chaosrack/pkg/sacred"
@@ -43,6 +44,9 @@ var modelForms = map[string][]formPreset{
 	"onesided": formsOf("onesided-form", onesided.FormNames,
 		formPreset{"mobius-3", [][2]string{{"onesided-twists", "3"}}},
 		formPreset{"roman-to-boy", [][2]string{{"onesided-form", strconv.Itoa(onesided.Roman)}, {"onesided-morph", "0.5"}}}),
+	"knots": formsOf("knots-form", knottube.FormNames,
+		formPreset{"torus-3-5", [][2]string{{"knots-around", "3"}, {"knots-through", "5"}, {"knots-thick", "0.08"}}},
+		formPreset{"torus-3-6", [][2]string{{"knots-around", "3"}, {"knots-through", "6"}, {"knots-thick", "0.08"}}}),
 }
 
 // formsOf is a still of every form on the FORM knob id, then more.
