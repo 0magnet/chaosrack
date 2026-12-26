@@ -24,35 +24,124 @@ counter-gatesel	3.2
 counter-trig	3.9	
 dash-duty	3.5	
 desk-contain	11.7	switch thumb drop shadow
+drm-cym-dec	4.0	
+drm-cym-tune	3.8	
+drm-flow	3.8	
+drm-hat-dec	4.8	
+drm-hat-tune	3.9	
+drm-kick-dec	4.7	
+drm-kick-tune	4.0	
+drm-lvl	3.5	
+drm-snr-dec	3.9	
+drm-snr-tune	3.8	
+drm-tom-dec	3.8	
+drm-tom-tune	3.8	
 edit-back	4.9	
 fullscreen-sw	19.9	switch thumb drop shadow
-gen-v-atk	10.8	mini knob: ring LEDs and letter
+fvf-duty	5.0	
+fvf-fmax	5.0	
+fvf-fmin	5.0	
+fvf-fx	3.0	
+fvf-gain	5.0	
+fvf-glide	5.0	
+fvf-mix	5.0	
+fvf-mod	5.0	
+fvf-offset	5.0	
+fvf-rout	3.0	
+fvf-wave	5.0	
+fx-cru-bits	3.2	
+fx-cru-on	3.0	
+fx-cru-rate	4.0	
+fx-driv	5.0	
+fx-echo	5.0	
+fx-efbk	5.0	
+fx-etim	5.0	
+fx-flg-dpth	3.8	
+fx-flg-fbk	3.9	
+fx-flg-on	3.0	
+fx-flg-rate	4.2	
+fx-flg-time	3.9	
+fx-flg-wide	4.0	
+fx-flt-dpth	3.8	
+fx-flt-freq	4.1	
+fx-flt-on	3.0	
+fx-flt-rate	4.0	
+fx-flt-reso	3.8	
+fx-flt-type	3.0	
+fx-fold	5.0	
+fx-frz-evry	3.9	
+fx-frz-mix	3.8	
+fx-frz-on	3.0	
+fx-grn-dens	4.3	
+fx-grn-mix	4.0	
+fx-grn-on	3.0	
+fx-grn-size	4.3	
+fx-grn-spry	4.2	
+fx-grn-tune	4.2	
+fx-mdl-dpth	4.3	
+fx-mdl-on	3.0	
+fx-mdl-sig	3.0	
+fx-mout	5.0	
+fx-on	3.0	
+fx-phs-dpth	3.7	
+fx-phs-fbk	4.0	
+fx-phs-freq	4.1	
+fx-phs-on	3.0	
+fx-phs-rate	4.0	
+fx-phs-wide	3.9	
+fx-pit-harm	4.3	
+fx-pit-on	3.0	
+fx-pit-tune	4.1	
+fx-shf-fbk	3.9	
+fx-shf-hz	3.8	
+fx-shf-on	3.0	
+fx-src	5.0	
+fx-str-on	3.0	
+fx-str-ring	4.1	
+fx-str-tone	4.1	
+fx-stu-on	3.0	
+fx-stu-reps	3.9	
+fx-stu-time	4.1	
+fx-tap-back	3.0	
+fx-tap-on	3.0	
+fx-tap-rate	4.2	
+fx-tap-stop	3.0	
+fx-tap-time	3.7	
+fx-tap-wobl	4.4	
+fx-verb	5.0	
+fx-voc-frmt	3.8	
+fx-voc-on	3.0	
+fx-voc-resp	4.8	
+fx-vowl	5.0	
+fx-vsiz	5.0	
+fx-wet	5.0	
+gen-v-atk	13.2	mini knob: ring LEDs and letter
 gen-v-dcy	12.7	mini knob: ring LEDs and letter
 gen-v-env	5.2	
 gen-v-freq	9.7	
 gen-v-lvl	5.2	
-gen-v-out	9.7	mini knob: ring LEDs and letter
+gen-v-out	13.5	mini knob: ring LEDs and letter
 gen-v-wave	5.4	
-gen-x-atk	10.1	mini knob: ring LEDs and letter
-gen-x-dcy	10.7	mini knob: ring LEDs and letter
+gen-x-atk	12.4	mini knob: ring LEDs and letter
+gen-x-dcy	12.1	mini knob: ring LEDs and letter
 gen-x-env	4.6	
 gen-x-freq	8.9	
 gen-x-lvl	4.6	
-gen-x-out	8.5	mini knob: ring LEDs and letter
+gen-x-out	12.6	mini knob: ring LEDs and letter
 gen-x-wave	5.0	
-gen-y-atk	9.9	mini knob: ring LEDs and letter
-gen-y-dcy	10.3	mini knob: ring LEDs and letter
+gen-y-atk	11.0	mini knob: ring LEDs and letter
+gen-y-dcy	11.6	mini knob: ring LEDs and letter
 gen-y-env	4.7	
 gen-y-freq	8.8	
 gen-y-lvl	4.7	
-gen-y-out	8.4	mini knob: ring LEDs and letter
+gen-y-out	13.2	mini knob: ring LEDs and letter
 gen-y-wave	4.7	
-gen-z-atk	9.8	mini knob: ring LEDs and letter
+gen-z-atk	11.0	mini knob: ring LEDs and letter
 gen-z-dcy	11.1	mini knob: ring LEDs and letter
 gen-z-env	5.0	
 gen-z-freq	8.8	
 gen-z-lvl	5.0	
-gen-z-out	9.1	mini knob: ring LEDs and letter
+gen-z-out	13.2	mini knob: ring LEDs and letter
 gen-z-wave	4.8	
 globe-dim	3.2	
 globe-lat	3.3	
@@ -73,6 +162,15 @@ keys-lvl	3.7
 knob-style	4.2	
 led-color	5.1	
 line-width	3.3	
+loop-lvl1	5.9	level knob, with the mute and SND
+loop-lvl2	5.9	level knob, with the mute and SND
+loop-lvl3	5.9	level knob, with the mute and SND
+loop-lvl4	5.9	level knob, with the mute and SND
+loop-mute1	5.9	level knob, with the mute and SND
+loop-mute2	5.9	level knob, with the mute and SND
+loop-mute3	5.9	level knob, with the mute and SND
+loop-mute4	5.9	level knob, with the mute and SND
+loop-snap	3.8	
 lufs-rate	5.1	
 lufs-target	3.6	
 measure-mode	3.0	
@@ -96,6 +194,9 @@ mix-ma-mz	12.2	mixer pin drawn a pixel lower natively
 mix-ma-scl	12.0	mixer pin drawn a pixel lower natively
 mix-ma-scr	12.7	mixer pin drawn a pixel lower natively
 mix-ma-tm	11.6	mixer pin drawn a pixel lower natively
+mix-ma-wx	11.5	mixer pin drawn a pixel lower natively
+mix-ma-wy	11.5	mixer pin drawn a pixel lower natively
+mix-ma-wz	11.5	mixer pin drawn a pixel lower natively
 mix-mb-cl	11.6	mixer pin drawn a pixel lower natively
 mix-mb-cr	11.1	mixer pin drawn a pixel lower natively
 mix-mb-dr	9.8	mixer pin drawn a pixel lower natively
@@ -115,6 +216,9 @@ mix-mb-mz	10.7	mixer pin drawn a pixel lower natively
 mix-mb-scl	10.7	mixer pin drawn a pixel lower natively
 mix-mb-scr	11.4	mixer pin drawn a pixel lower natively
 mix-mb-tm	8.6	mixer pin drawn a pixel lower natively
+mix-mb-wx	11.5	mixer pin drawn a pixel lower natively
+mix-mb-wy	11.5	mixer pin drawn a pixel lower natively
+mix-mb-wz	11.5	mixer pin drawn a pixel lower natively
 mix-rl-cl	23.2	mixer pin drawn a pixel lower natively
 mix-rl-cr	11.0	mixer pin drawn a pixel lower natively
 mix-rl-dr	9.3	mixer pin drawn a pixel lower natively
@@ -134,6 +238,9 @@ mix-rl-mz	10.6	mixer pin drawn a pixel lower natively
 mix-rl-scl	10.5	mixer pin drawn a pixel lower natively
 mix-rl-scr	11.3	mixer pin drawn a pixel lower natively
 mix-rl-tm	10.5	mixer pin drawn a pixel lower natively
+mix-rl-wx	11.5	mixer pin drawn a pixel lower natively
+mix-rl-wy	11.5	mixer pin drawn a pixel lower natively
+mix-rl-wz	11.5	mixer pin drawn a pixel lower natively
 mix-rr-cl	13.5	mixer pin drawn a pixel lower natively
 mix-rr-cr	25.3	mixer pin drawn a pixel lower natively
 mix-rr-dr	9.9	mixer pin drawn a pixel lower natively
@@ -153,6 +260,9 @@ mix-rr-mz	11.5	mixer pin drawn a pixel lower natively
 mix-rr-scl	11.3	mixer pin drawn a pixel lower natively
 mix-rr-scr	12.0	mixer pin drawn a pixel lower natively
 mix-rr-tm	10.2	mixer pin drawn a pixel lower natively
+mix-rr-wx	11.5	mixer pin drawn a pixel lower natively
+mix-rr-wy	11.5	mixer pin drawn a pixel lower natively
+mix-rr-wz	11.5	mixer pin drawn a pixel lower natively
 mix-sl-dr	22.6	mixer pin drawn a pixel lower natively
 mix-sl-fx	22.7	mixer pin drawn a pixel lower natively
 mix-sl-g1	11.7	mixer pin drawn a pixel lower natively
@@ -170,6 +280,9 @@ mix-sl-mz	11.5	mixer pin drawn a pixel lower natively
 mix-sl-scl	25.0	mixer pin drawn a pixel lower natively
 mix-sl-scr	12.0	mixer pin drawn a pixel lower natively
 mix-sl-tm	22.8	mixer pin drawn a pixel lower natively
+mix-sl-wx	11.5	mixer pin drawn a pixel lower natively
+mix-sl-wy	11.5	mixer pin drawn a pixel lower natively
+mix-sl-wz	11.5	mixer pin drawn a pixel lower natively
 mix-sr-dr	18.7	mixer pin drawn a pixel lower natively
 mix-sr-fx	18.8	mixer pin drawn a pixel lower natively
 mix-sr-g1	11.4	mixer pin drawn a pixel lower natively
@@ -187,8 +300,12 @@ mix-sr-mz	11.1	mixer pin drawn a pixel lower natively
 mix-sr-scl	11.0	mixer pin drawn a pixel lower natively
 mix-sr-scr	22.3	mixer pin drawn a pixel lower natively
 mix-sr-tm	18.7	mixer pin drawn a pixel lower natively
+mix-sr-wx	11.5	mixer pin drawn a pixel lower natively
+mix-sr-wy	11.5	mixer pin drawn a pixel lower natively
+mix-sr-wz	11.5	mixer pin drawn a pixel lower natively
 mixer-echo	4.2	switch and label a pixel off natively
 mixer-mic	3.0	
+mixer-spread	5.2	
 mo-beam	5.2	
 mo-cam	7.9	
 mo-lvl	3.3	
@@ -200,15 +317,24 @@ model-sw-2	3.2
 modmx-depth	4.1	
 modmx-dest	3.1	
 modmx-shape	3.5	
+mp-loop	4.6	
+mp-play	4.6	
+mp-rate	4.1	
 palette-drift	5.0	
 palette-shift	4.2	
 pan-x	3.5	
 pan-y	3.4	
 pause-sw	13.8	switch thumb drop shadow
+persist-export	7.9	
+persist-fade	3.8	
+persist-model	7.8	
+persist-sweep	8.1	
 persist-trail	5.8	
 phosphor	9.0	
 power-sw	13.1	switch thumb drop shadow
-radio-power	3.0	
+radio-loop	16.8	
+radio-pos	3.3	
+radio-power	16.3	
 rainbow-freq	3.1	
 rec-gif-sw	14.9	switch thumb drop shadow
 rec-mon-on	22.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
@@ -219,12 +345,12 @@ rotation-controls-x	4.8
 rotation-controls-y	4.9	
 rotation-controls-z	4.7	
 scope-chan	11.0	
-scope-focus	10.9	mini knob: ring LEDs and letter
+scope-focus	12.5	mini knob: ring LEDs and letter
 scope-grat	7.9	
-scope-hpos	5.8	mini knob: ring LEDs and letter
-scope-illum	8.5	mini knob: ring LEDs and letter
-scope-in1	5.9	
-scope-in2	6.8	
+scope-hpos	8.2	mini knob: ring LEDs and letter
+scope-illum	10.4	mini knob: ring LEDs and letter
+scope-in1	9.4	
+scope-in2	11.5	
 scope-intens	4.1	
 scope-slope	3.9	
 scope-time	6.3	
@@ -233,12 +359,12 @@ scope-trig	3.9
 scope-volts	6.0	
 scope-vpos	12.0	mini knob: ring LEDs and letter
 scope2-chan	10.1	
-scope2-focus	10.4	mini knob: ring LEDs and letter
-scope2-hpos	7.2	mini knob: ring LEDs and letter
-scope2-illum	8.1	mini knob: ring LEDs and letter
-scope2-in1	6.7	
-scope2-in2	8.2	
-scope2-intens	4.0	
+scope2-focus	12.6	mini knob: ring LEDs and letter
+scope2-hpos	8.8	mini knob: ring LEDs and letter
+scope2-illum	10.5	mini knob: ring LEDs and letter
+scope2-in1	10.4	
+scope2-in2	12.0	
+scope2-intens	4.7	
 scope2-slope	4.1	
 scope2-time	6.3	
 scope2-tmode	4.1	
@@ -246,11 +372,11 @@ scope2-trig	4.1
 scope2-volts	5.9	
 scope2-vpos	12.2	mini knob: ring LEDs and letter
 scope3-chan	9.2	
-scope3-focus	12.1	mini knob: ring LEDs and letter
-scope3-hpos	7.8	mini knob: ring LEDs and letter
-scope3-illum	8.8	mini knob: ring LEDs and letter
-scope3-in1	5.6	
-scope3-in2	9.4	
+scope3-focus	13.2	mini knob: ring LEDs and letter
+scope3-hpos	9.2	mini knob: ring LEDs and letter
+scope3-illum	10.7	mini knob: ring LEDs and letter
+scope3-in1	9.0	
+scope3-in2	13.0	
 scope3-intens	4.2	
 scope3-slope	4.2	
 scope3-time	6.4	
@@ -260,10 +386,10 @@ scope3-volts	5.8
 scope3-vpos	12.3	mini knob: ring LEDs and letter
 scope4-chan	9.5	
 scope4-focus	12.8	mini knob: ring LEDs and letter
-scope4-hpos	6.4	mini knob: ring LEDs and letter
-scope4-illum	10.6	mini knob: ring LEDs and letter
-scope4-in1	7.2	
-scope4-in2	7.8	
+scope4-hpos	8.2	mini knob: ring LEDs and letter
+scope4-illum	11.7	mini knob: ring LEDs and letter
+scope4-in1	10.6	
+scope4-in2	12.6	
 scope4-intens	4.7	
 scope4-slope	3.9	
 scope4-time	6.2	
@@ -283,7 +409,10 @@ sweep2-p	3.2
 syn-arp	4.5	
 syn-arpo	4.5	
 syn-arpr	4.5	
+syn-atd	4.5	
 syn-atk	4.3	
+syn-att	4.5	
+syn-bend	4.5	
 syn-brgt	3.9	
 syn-chor	5.8	
 syn-crat	11.6	mini knob: half a pixel at its rim and pointer
@@ -291,21 +420,29 @@ syn-damp	3.9
 syn-dark	4.0	
 syn-dec	4.2	
 syn-det2	4.5	
+syn-driv	4.5	
 syn-echo	4.5	
 syn-efbk	4.5	
+syn-enot	4.5	
 syn-etim	4.5	
 syn-fan	4.5	
 syn-fdec	3.8	
+syn-fdsw	20.3	switch thumb drop shadow
+syn-feed	4.5	
 syn-fm	3.2	
+syn-fold	4.5	
 syn-frz	5.3	the hint in the empty field is not drawn natively
+syn-glid	4.5	
 syn-idec	3.8	
 syn-indx	3.5	
 syn-inhm	3.8	
 syn-ktrk	3.9	
 syn-lfod	4.5	
+syn-lfon	4.5	
 syn-lfor	4.5	
 syn-lfot	4.5	
 syn-lfow	4.5	
+syn-mout	4.5	
 syn-name	6.0	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
@@ -318,6 +455,7 @@ syn-preset	6.0	the hint in the empty field is not drawn natively
 syn-rato	4.1	
 syn-rel	3.8	
 syn-reso	4.0	
+syn-ring	4.5	
 syn-root	4.5	
 syn-rstk	3.5	
 syn-scal	4.5	
@@ -325,20 +463,33 @@ syn-shape	5.3	the hint in the empty field is not drawn natively
 syn-str	3.5	
 syn-strk	4.0	
 syn-sus	3.9	
+syn-sync	4.5	
+syn-tch	4.5	
 syn-tilt	3.1	
 syn-tone	3.7	
 syn-tune	4.5	
 syn-uni	3.4	
 syn-verb	4.5	
+syn-vowl	4.5	
 syn-vsiz	4.5	
 syn-wav2	4.5	
 syn-wave	3.8	
+syn-wxd	4.5	
+syn-wxt	4.5	
+syn-wyd	4.5	
+syn-wyt	4.5	
+syn-wzd	4.5	
+syn-wzt	4.5	
 tbc-sw	8.0	switch thumb drop shadow
 thd-chan	3.1	
 thd-harm	3.8	
 thd-rate	3.4	
 tm-accent	4.5	
+tm-clock	4.5	
 tm-decay	4.5	
+tm-duck	4.5	
+tm-duckf	4.5	
+tm-duckr	4.5	
 tm-lvl	4.2	
 tm-root	5.1	
 tm-run	4.4	
@@ -350,103 +501,12 @@ trail-slider	3.0
 use-points	5.5	
 view-mon-on	25.2	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
 view-n	3.0	
+wander-flow	4.5	
+wander-frz	19.0	switch thumb drop shadow
+wander-loop	4.5	
+wander-rate	4.5	
 water-foam	3.0	
 water-touch	5.4	
 wf-nom	4.1	
 wf-rate	3.6	
 wf-win	3.8	
-persist-sweep	8.1	
-persist-model	7.8	
-persist-export	7.9	
-persist-fade	3.8	
-mp-play	3.9	
-mp-loop	3.9	
-mp-rate	4.1	
-drm-lvl	3.5	
-drm-kick-tune	4.0	
-drm-kick-dec	4.0	
-drm-snr-tune	3.8	
-drm-snr-dec	3.9	
-drm-tom-tune	3.8	
-drm-tom-dec	3.8	
-drm-hat-tune	3.9	
-drm-hat-dec	4.1	
-drm-cym-tune	3.8	
-drm-cym-dec	4.0	
-drm-flow	3.8	
-loop-lvl1	5.9	level knob, with the mute and SND
-loop-mute1	5.9	level knob, with the mute and SND
-loop-lvl2	5.9	level knob, with the mute and SND
-loop-mute2	5.9	level knob, with the mute and SND
-loop-lvl3	5.9	level knob, with the mute and SND
-loop-mute3	5.9	level knob, with the mute and SND
-loop-lvl4	5.9	level knob, with the mute and SND
-loop-mute4	5.9	level knob, with the mute and SND
-mixer-spread	4.3	
-mix-sl-wx	11.5	mixer pin drawn a pixel lower natively
-mix-sl-wy	11.5	mixer pin drawn a pixel lower natively
-mix-sl-wz	11.5	mixer pin drawn a pixel lower natively
-mix-sr-wx	11.5	mixer pin drawn a pixel lower natively
-mix-sr-wy	11.5	mixer pin drawn a pixel lower natively
-mix-sr-wz	11.5	mixer pin drawn a pixel lower natively
-mix-rl-wx	11.5	mixer pin drawn a pixel lower natively
-mix-rl-wy	11.5	mixer pin drawn a pixel lower natively
-mix-rl-wz	11.5	mixer pin drawn a pixel lower natively
-mix-rr-wx	11.5	mixer pin drawn a pixel lower natively
-mix-rr-wy	11.5	mixer pin drawn a pixel lower natively
-mix-rr-wz	11.5	mixer pin drawn a pixel lower natively
-mix-ma-wx	11.5	mixer pin drawn a pixel lower natively
-mix-ma-wy	11.5	mixer pin drawn a pixel lower natively
-mix-ma-wz	11.5	mixer pin drawn a pixel lower natively
-syn-wxt	4.5	
-syn-wyt	4.5	
-syn-wzt	4.5	
-syn-wxd	4.5	
-syn-wyd	4.5	
-syn-wzd	4.5	
-wander-flow	4.5	
-wander-rate	4.5	
-wander-loop	4.5	
-wander-frz	19.0	switch thumb drop shadow
-syn-glid	4.5	
-syn-bend	4.5	
-syn-tch	4.5	
-syn-att	4.5	
-syn-atd	4.5	
-syn-sync	4.5	
-syn-driv	4.5	
-syn-fold	4.5	
-syn-ring	4.5	
-syn-vowl	4.5	
-syn-mout	4.5	
-syn-feed	4.5	
-syn-fdsw	20.3	switch thumb drop shadow
-syn-lfon	4.5	
-syn-enot	4.5	
-tm-clock	4.5	
-tm-duck	4.5	
-tm-duckr	4.5	
-tm-duckf	4.5	
-fx-src	5.0	
-fx-wet	5.0	
-fx-driv	5.0	
-fx-fold	5.0	
-fx-vowl	5.0	
-fx-mout	5.0	
-fx-etim	5.0	
-fx-efbk	5.0	
-fx-echo	5.0	
-fx-vsiz	5.0	
-fx-verb	5.0	
-fvf-gain	5.0	
-fvf-offset	5.0	
-fvf-fmin	5.0	
-fvf-fmax	5.0	
-fvf-glide	5.0	
-fvf-wave	5.0	
-fvf-duty	5.0	
-fvf-mod	5.0	
-fvf-mix	5.0	
-mix-mb-wx	11.5	mixer pin drawn a pixel lower natively
-mix-mb-wy	11.5	mixer pin drawn a pixel lower natively
-mix-mb-wz	11.5	mixer pin drawn a pixel lower natively

@@ -23,7 +23,11 @@ func TestSoundFigureFramesDiffer(t *testing.T) {
 		if key == "string" {
 			continue // at rest until a hand plays it
 		}
-		figs := soundFigureFrames(attractor.NewSoundFigure(key), note, note, 3, len(note))
+		figure := attractor.NewSoundFigure(key)
+		if key == "vibration" {
+			figure.Set("vibration-follow", 1) // off, it rings in the mode its knobs say
+		}
+		figs := soundFigureFrames(figure, note, note, 3, len(note))
 		for i := 1; i < len(figs); i++ {
 			if slices.Equal(figs[i].Points, figs[i-1].Points) && slices.Equal(figs[i].Lights, figs[i-1].Lights) {
 				t.Errorf("%s: frame %d is frame %d again", key, i, i-1)
