@@ -251,6 +251,16 @@ xw, yw and zw turn it from one of our three directions into the fourth: its insi
 The 24-cell is the odd one. It has nothing like it in our space.
 The corners are H. S. M. Coxeter's (Regular Polytopes, 1973). Put a slow LFO on xw, or the sound.
 
+### Quasicrystal
+
+<!-- key: model.quasicrystal -->
+Quasicrystal — Tiles that fill the plane, or space, without a gap and never repeat. A repeating pattern can have a turn of two, three, four or six in it and no other. These have five, eight or twelve.
+form picks one: Penrose's tiling, the Ammann-Beenker tiling, a twelvefold one, and the solid one of two kinds of leaning box that the first quasicrystals are built like. D. Shechtman found those in 1982, and got a Nobel prize for it.
+Each is a slice through a plain grid of cubes in four, five or six dimensions. shift moves the slice, and tiles here and there flip to another place while the pattern stays one of its kind.
+cells is how many tiles there are from the middle out. roof lifts a flat tiling to the height the grid has there, a landscape of equal tiles, and apart draws the tiles in from each other.
+Sacred Geometry's Penrose tilings are made another way, by cutting tiles into smaller ones, and cannot be shifted.
+The way is N. G. de Bruijn's (Algebraic theory of Penrose's non-periodic tilings, 1981). Modulate shift from the sound, and the tiles flip with it.
+
 ### Minimal Surfaces
 
 <!-- key: model.gyroid -->

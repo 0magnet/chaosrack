@@ -418,6 +418,34 @@ At 0 there is no perspective, and the near and the far side of the solid lie on 
 
 ### form
 
+<!-- key: p.quasicrystal-form -->
+form — which tiling is drawn.
+penrose: two rhombs, with a turn of five. octagonal: a square and a rhomb, with a turn of eight. dodecagonal: a square and two rhombs, with a turn of twelve. icosahedral: two leaning boxes that fill space, with the turns of an icosahedron.
+
+### cells
+
+<!-- key: p.quasicrystal-cells -->
+cells — how many edges of a tile there are from the middle to the rim.
+More makes the tiles smaller, not the picture larger. The solid one stops at 5.
+
+### shift
+
+<!-- key: p.quasicrystal-shift -->
+shift — moves the slice across the grid that the tiling is cut from.
+A few tiles at a time change places, three rhombs or four boxes turning over in the outline they had. It never comes back to the same tiling.
+
+### roof
+
+<!-- key: p.quasicrystal-roof -->
+roof — lifts each corner of a flat tiling by its height in the grid, so the tiles make a landscape. The solid tiling leaves it alone.
+
+### apart
+
+<!-- key: p.quasicrystal-apart -->
+apart — draws each tile in from its neighbors, so that each can be seen by itself.
+
+### form
+
 <!-- key: p.gyroid-form -->
 form — which of the endless curved surfaces is drawn.
 gyroid: Schoen's, with no straight line in it. schwarz-p: a room with a round door in each of its six walls. schwarz-d: tunnels along the diamond's bonds, four meeting at each joint.
