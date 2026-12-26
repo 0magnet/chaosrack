@@ -131,7 +131,7 @@ func (p *pictureRack) start() bool {
 }
 
 // of is what reads the camera c is to read: its media or, with an effect on, the
-// monitor's canvas.
+// monitor's canvas, and undefined when the page turns out not to be let read it.
 func (p *pictureRack) of(c *webcam) js.Value {
 	s := p.settings()
 	if !s.Up() || !p.start() {
@@ -180,7 +180,8 @@ func (p *pictureRack) of(c *webcam) js.Value {
 	}
 	if !p.run.Invoke(media, w, h, p.floats, another).Bool() {
 		p.leave()
-		return c.media // which says that it may not be read
+		c.barred()
+		return js.Undefined()
 	}
 	p.as = s
 	p.made++

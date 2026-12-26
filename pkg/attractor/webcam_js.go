@@ -354,6 +354,9 @@ func (c *webcam) texture() (js.Value, bool) {
 	}
 	if c.texAt != frameNowMs || !c.tex.Truthy() {
 		picture := pictures.of(c)
+		if !picture.Truthy() {
+			return js.Undefined(), false
+		}
 		canvasTextureBind(&c.tex)
 		if !webcamUpload(glctx.GL, picture, !picture.Equal(c.media)).Bool() {
 			c.barred()
