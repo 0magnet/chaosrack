@@ -9,7 +9,7 @@ A station plays here only if it lets other sites read its sound (CORS), as most 
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
 FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit.
-A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed.
+A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
 ### Band
 
