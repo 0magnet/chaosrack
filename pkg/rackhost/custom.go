@@ -21,26 +21,29 @@ func (r *Rack) customKnobs() { r.params.Use(r.customKnobsPut) }
 
 // customKnobsPut is customKnobs with the rack's constants in force, as Model
 // Out reads the system on the speaker's goroutine.
-func (r *Rack) customKnobsPut() {
+func (r *Rack) customKnobsPut() { r.customKnobsFrom(r.knobValue) }
+
+// customKnobsFrom writes the knobs into the system as value has them.
+func (r *Rack) customKnobsFrom(value func(id string) (float64, bool)) {
 	c := r.custom
 	for _, name := range c.Params() {
-		if v, ok := r.knobValue("custom-" + name); ok {
+		if v, ok := value("custom-" + name); ok {
 			c.SetParam(name, float32(v))
 		}
 	}
-	if v, ok := r.knobValue("custom-dt"); ok {
+	if v, ok := value("custom-dt"); ok {
 		c.SetDt(float32(v))
 	}
 	// The integrator, every flow's: the trail, the figure and the readouts
 	// all step by it.
-	if v, ok := r.knobValue("custom-int-select"); ok {
+	if v, ok := value("custom-int-select"); ok {
 		c.SetRK4(v == 1)
 	}
-	if v, ok := r.knobValue("custom-extent"); ok {
+	if v, ok := value("custom-extent"); ok {
 		c.SetExtent(float32(v))
 	}
 	for _, k := range attractor.ShapeKnobs {
-		if v, ok := r.knobValue(k.ID); ok {
+		if v, ok := value(k.ID); ok {
 			c.ShapeValueSet(k, float32(v))
 		}
 	}
@@ -87,9 +90,9 @@ func (r *Rack) customSwitches() []modelSwitch {
 			on:     func() bool { return c.Kind() == k },
 			set: func(v bool) {
 				if v {
-					r.customKindSet(k)
+					r.customKindTurn(k)
 				} else if c.Kind() == k {
-					r.customKindSet(attractor.CustomFlow)
+					r.customKindTurn(attractor.CustomFlow)
 				}
 			},
 		}
@@ -131,7 +134,7 @@ func (r *Rack) customKindTurned() (more [][2]string) {
 	if k == r.custom.Kind() {
 		return nil
 	}
-	r.customKindSet(k)
+	r.customKindTurn(k)
 	if r.panelModel() != dynamics.CustomKey {
 		return nil // the switches are another model's
 	}
@@ -181,5 +184,43 @@ func (r *Rack) seedCustomKnobs() {
 		if j := r.byID[id]; r.ctls[j].Value == "" {
 			r.ctls[j].Value = r.custom.Equation(i)
 		}
+	}
+}
+
+// customKindTurn has the equations read as k by hand (attractor's KindTurn), and
+// shows the text that comes with it. Called with r.mu held.
+func (r *Rack) customKindTurn(k attractor.CustomKind) {
+	c := r.custom
+	// As the knobs stand, and not as a route has them.
+	r.params.Use(func() {
+		r.customKnobsFrom(func(id string) (float64, bool) {
+			i, ok := r.byID[id]
+			if !ok {
+				return 0, false
+			}
+			v, err := strconv.ParseFloat(r.ctls[i].Value, 64)
+			return v, err == nil
+		})
+	})
+	other := c.KindTurn(k)
+	r.customKindSet(k)
+	if !other {
+		return
+	}
+	for i := range 4 {
+		if j, ok := r.byID["custom-eq-"+strconv.Itoa(i)]; ok {
+			r.ctls[j].Value = c.Equation(i)
+		}
+	}
+	show := func(id string, v float32) { r.linkNumberSet(id, strconv.FormatFloat(float64(v), 'g', -1, 32)) }
+	for _, name := range c.Params() {
+		if v, ok := c.Param(name); ok {
+			show("custom-"+name, v)
+		}
+	}
+	show("custom-dt", c.Dt())
+	show("custom-extent", c.Extent())
+	for _, knob := range attractor.ShapeKnobs {
+		show(knob.ID, c.ShapeValue(knob))
 	}
 }

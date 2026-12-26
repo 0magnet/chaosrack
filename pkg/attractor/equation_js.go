@@ -493,6 +493,7 @@ func (c *customEquation) serializeCustom(b *strings.Builder) {
 // applyCustomEq / applyCustomParam restore permalinked custom state.
 func (c *customEquation) applyCustomEq(val string) {
 	parts := strings.Split(val, ";")
+	c.KindsForget()
 	c.useW = len(parts) >= 4
 	for i := range 4 {
 		if i < len(parts) {
@@ -685,11 +686,11 @@ func (c *customEquation) wireSelectorCells() {
 				return
 			}
 			if editMode() != dynamics.CustomKey { // turned from outside, with another model's knobs up
-				c.KindSet(k)
+				c.KindTurn(k)
 				c.parseCustom()
 				return
 			}
-			c.setFlavor(func() { c.KindSet(k) })
+			c.kindTurned(k)
 			syncModelParts(dynamics.CustomKey)
 		},
 	})

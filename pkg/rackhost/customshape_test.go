@@ -94,3 +94,46 @@ func TestCustomKindSelector(t *testing.T) {
 	set(t, r, "model-sw-0", "0")
 	stands("0", "0", "0")
 }
+
+// Turned by hand, KIND brings the new kind's example with its constants, and finds
+// what was typed again.
+func TestCustomKindBringsItsOwnText(t *testing.T) {
+	o, err := NewOffline(30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := o.r
+	set(t, r, r.selector, "custom")
+	framesFor(t, o, 0.2)
+	flow := r.value("custom-eq-0")
+	for _, kind := range []string{"1", "2", "3"} {
+		set(t, r, attractor.CustomKindID, kind)
+		framesFor(t, o, 0.2)
+		if len(r.scene.fig.Points) < 1000 || r.value("custom-eq-0") != r.custom.Equation(0) || r.value("custom-eq-0") == flow {
+			t.Errorf("kind %s draws %d points of %q", kind, len(r.scene.fig.Points), r.value("custom-eq-0"))
+		}
+	}
+	if a, v := r.value("custom-R"), r.value("custom-r"); a != "1" || v != "0.35" {
+		t.Errorf("R is %s and r %s", a, v)
+	}
+	set(t, r, "custom-r", "0.5")
+	set(t, r, "custom-eq-2", "r*sin(v)")
+	set(t, r, "model-sw-0", "1")
+	if a := r.value("custom-a"); a != "-1.4" {
+		t.Errorf("a is %s", a)
+	}
+	set(t, r, "model-sw-1", "1") // the surface's own a
+	if a := r.value("custom-a"); a != "1" {
+		t.Errorf("a is %s", a)
+	}
+	set(t, r, attractor.CustomKindID, "3")
+	framesFor(t, o, 0.1)
+	if eq, v := r.value("custom-eq-2"), r.value("custom-r"); eq != "r*sin(v)" || v != "0.5" {
+		t.Errorf("the shape typed is %q with r %s", eq, v)
+	}
+	set(t, r, attractor.CustomKindID, "0")
+	framesFor(t, o, 0.1)
+	if v, rho := r.value("custom-eq-0"), r.value("custom-rho"); v != flow || rho != "28" {
+		t.Errorf("the flow is %q with rho %s", v, rho)
+	}
+}

@@ -2314,6 +2314,8 @@ KIND — what the lines you type are read as: how fast a point moves, where it g
 
 <!-- key: custom-kind-select -->
 KIND — what the typed lines are read as. The iter and surf switches under the monitor are two of its settings.
+Each kind has an example to start with. Turn KIND before you type, and the example of the new kind is there: the Lorenz system, a map of Clifford Pickover's, a cube with holes, a wavy ring.
+Once you have typed, your lines stay and are read as the new kind. Each kind also keeps its own lines while the rack is open, so turning KIND back finds them.
 
 - <!-- key: custom-kind-select=0 --> flow — how fast x, y and z change: a point runs along by them and leaves its trail
 - <!-- key: custom-kind-select=1 --> iter — the next x, y and z: a map, drawn as points

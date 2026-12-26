@@ -80,6 +80,7 @@ func (r *Rack) linkCustomSet(l customLink) {
 		return
 	}
 	if l.equations != "" {
+		r.custom.KindsForget()
 		eqs := strings.Split(l.equations, ";")
 		for i, eq := range eqs[:min(len(eqs), 4)] {
 			eq = attractor.LinkTextUnescape(eq)

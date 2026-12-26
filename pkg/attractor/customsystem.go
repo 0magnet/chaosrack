@@ -35,22 +35,17 @@ type CustomSystem struct {
 	stack     []float64 // reused eval scratch
 	t         float64   // running t for time-dependent systems
 	w         float32   // 4th state when useW
+	// texts are what each kind had when KIND was last turned from it, and brought
+	// the lines that are there from another kind (KindTurn).
+	texts   [customKinds]*customText
+	brought *[4]string
 }
 
 // NewCustomSystem is the default template, Lorenz, with its parameters
 // seeded so Custom shows a real attractor before any editing.
 func NewCustomSystem() *CustomSystem {
-	c := &CustomSystem{
-		eq:       [4]string{"sigma*(y - x)", "x*(rho - z) - y", "x*y - beta*z", "-w"},
-		dt:       0.005,
-		extent:   1.5,
-		ranges:   shapeRangeDefault(),
-		paramVal: map[string]*float32{},
-	}
-	for n, v := range map[string]float32{"sigma": 10, "rho": 28, "beta": 2.6667} {
-		vv := v
-		c.paramVal[n] = &vv
-	}
+	c := &CustomSystem{}
+	c.textSet(customStart(CustomFlow))
 	return c
 }
 

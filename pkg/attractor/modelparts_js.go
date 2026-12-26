@@ -114,7 +114,17 @@ func (c *customEquation) kindThrow(k CustomKind, on bool) {
 		}
 		k = CustomFlow
 	}
-	c.setFlavor(func() { c.KindSet(k) })
+	c.kindTurned(k)
+}
+
+// kindTurned is the equations read as k by hand. Another text with that is another
+// figure, and the camera is fitted to it.
+func (c *customEquation) kindTurned(k CustomKind) {
+	c.setFlavor(func() {
+		if c.KindTurn(k) {
+			framing.anewWhole()
+		}
+	})
 }
 
 // setFlavor changes Custom's flavor or its 4D switch and rebuilds what

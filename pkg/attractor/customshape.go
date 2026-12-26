@@ -29,6 +29,7 @@ const (
 	CustomMap
 	CustomSurface
 	CustomShape
+	customKinds
 )
 
 // CustomKindNames are the KIND selector's positions.
