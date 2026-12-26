@@ -40,6 +40,7 @@ type trial struct {
 	look  bool     // the panel is looked at every frame, not only after the last
 	rise  bool     // the recording gets louder and higher as it goes
 	file  bool     // a MIDI file is loaded into the player
+	video bool     // a video plays: a white bar crossing green
 	tries []string // what the control is turned to, where its ends do not say
 	then  []string // id, value set right after the turn, or MODEL and a model
 }
@@ -115,30 +116,17 @@ func (tr trial) run(id, value string) (out outcome) {
 		}
 		o.NotesQueue(notes)
 	}
-	if tr.held {
-		o.r.sound.mu.Lock()
-		for _, n := range []int{48, 55, 64} {
-			o.r.sound.keys.down(n, 0)
-		}
-		o.r.sound.mu.Unlock()
-	}
-	if tr.lean {
-		o.r.sound.mu.Lock()
-		o.r.sound.keys.touch.press = 1
-		o.r.sound.mu.Unlock()
-	}
-	if tr.pads {
-		m := &o.r.sound.mat
-		o.r.sound.mu.Lock()
-		m.armed, m.run = true, true
-		for c := range rhythm.GridSteps {
-			m.pat[c][(c*5)%8] = true
-		}
-		o.r.sound.mu.Unlock()
-	}
+	tr.handsOn(o.r)
 	var l, r []float32
 	at := 0
+	video := &videoMade{closed: make(chan struct{})}
+	if tr.video {
+		o.r.mu.Lock()
+		o.r.videoIn.src = video
+		o.r.mu.Unlock()
+	}
 	for f := range 2 * half {
+		video.frame = pictureFrame(uint64(f+1), 4+3*f%50) //nolint:gosec // f counts up from 0
 		if f == half {
 			if err := o.Set(id, value); id != "" && err != nil {
 				return fail(fmt.Errorf("%s=%s: %w", id, value, err))
@@ -189,6 +177,31 @@ func (tr trial) run(id, value string) (out outcome) {
 		return fail(err)
 	}
 	return out
+}
+
+// handsOn holds the keys and lights the pads the trial wants from the start.
+func (tr trial) handsOn(r *Rack) {
+	if tr.held {
+		r.sound.mu.Lock()
+		for _, n := range []int{48, 55, 64} {
+			r.sound.keys.down(n, 0)
+		}
+		r.sound.mu.Unlock()
+	}
+	if tr.lean {
+		r.sound.mu.Lock()
+		r.sound.keys.touch.press = 1
+		r.sound.mu.Unlock()
+	}
+	if tr.pads {
+		m := &r.sound.mat
+		r.sound.mu.Lock()
+		m.armed, m.run = true, true
+		for c := range rhythm.GridSteps {
+			m.pat[c][(c*5)%8] = true
+		}
+		r.sound.mu.Unlock()
+	}
 }
 
 // readPanel adds what the panel says and shows now, but for control id's own

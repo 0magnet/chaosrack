@@ -326,6 +326,14 @@ var trialRules = []trialRule{
 	{"scope2-", trial{sets: scopeSets("scope2", "0")}},
 	{"scope3-", trial{sets: scopeSets("scope3", "0")}},
 	{"scope4-", trial{sets: scopeSets("scope4", "0")}},
+	// The Video bay's live effects.
+	{"vfx-mir-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mir-on", "1"}, size: 20}},
+	{"vfx-key-wide", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-key-on", "1", "vfx-key-hue", "80"}, size: 20}},
+	{"vfx-key-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-key-on", "1"}, size: 20}},
+	{"vfx-col-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-col-on", "1"}, size: 20}},
+	{"vfx-edg-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-edg-on", "1"}, size: 20}},
+	{"vfx-fbk-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-fbk-on", "1"}, size: 20}},
+	{"vfx-trl-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-trl-on", "1"}, size: 20}},
 	// The Mod matrix.
 	{"modmx-dest", trial{sets: []string{"modmx-dest", "lorenz-r"}, tries: []string{"view-spinx"}, route: "lorenz-r=mono~1,1,1,1,1,1,1,1~0.3", then: []string{"modmx-depth", "1"}}},
 	{"modmx-", trial{sets: []string{"modmx-dest", "lorenz-r"}, route: "lorenz-r=mono~1,1,1,1,1,1,1,1~0.3"}},
