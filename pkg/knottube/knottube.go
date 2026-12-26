@@ -206,3 +206,23 @@ func EquationLines(s Shape) [4][2]string {
 	}
 	return [4][2]string{{"knot", title}, {"x, y, z", equation}, {"loops", loops}, {"tube", fmt.Sprintf("radius %.3g", s.Thick)}}
 }
+
+// Skin is the tube with a picture on it, wrapped once round it and as often along
+// it as leaves its shape right. A bare curve has none.
+func Skin(s Shape) geom.Skin {
+	var out geom.Skin
+	if s.Thick <= 0 {
+		return out
+	}
+	const sides = 24
+	strands := s.Strands()
+	rings := min(80*max(winding(s.Around), winding(s.Through), 3), (geom.MaxVertices-1)/(sides+1)-1) / strands
+	tube := sheet.Sheet{Along: rings, Across: sides}
+	for strand := range strands {
+		points := s.tube(strand, rings, sides)
+		place := tube.Wrapped(points)
+		// Upright from outside: the sides go round the other way.
+		tube.Skin(&out, points, func(u, v float64) (float64, float64) { return place(u, 1-v) })
+	}
+	return out
+}

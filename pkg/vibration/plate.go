@@ -5,7 +5,9 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/beampath"
+	"github.com/0magnet/chaosrack/pkg/geom"
 	"github.com/0magnet/chaosrack/pkg/harmony"
+	"github.com/0magnet/chaosrack/pkg/sheet"
 )
 
 // Extent is half the side of the picture.
@@ -275,3 +277,35 @@ func (s *Shape) net(path *beampath.Path, f *face, bent float64) {
 
 // LinesNetMax is the most of a Shape's Lines.
 const LinesNetMax = 48
+
+// skinSteps is how fine a skin is, each way: enough for the highest mode.
+const skinSteps = 96
+
+// Skin is the body as it is bent now with a picture on it, whole on a plate and
+// once round on the ball.
+func (s *Shape) Skin() (out geom.Skin) {
+	f, bent := s.face(), s.swing()*bendMost
+	along, across := f.sampled(skinSteps)
+	body := sheet.Sheet{Along: skinSteps, Across: skinSteps}
+	mesh := body.Mesh()
+	points := make([]beampath.Point, len(mesh))
+	for n, at := range mesh {
+		rest, to := f.at(at[0], at[1])
+		w := f.sum(along, across, n/(skinSteps+1), n%(skinSteps+1))
+		for k := range rest {
+			points[n][k] = rest[k] + bent*w*to[k]
+		}
+	}
+	place := func(u, v float64) (float64, float64) { return u, 1 - v }
+	switch s.body() {
+	case Ball: // unmirrored from outside, its middle to the front
+		place = func(u, v float64) (float64, float64) { return 1.75 - u, 1 - v }
+	case RoundPlate:
+		place = func(u, v float64) (float64, float64) {
+			sin, cos := math.Sincos(2 * math.Pi * u)
+			return (1 + v*cos) / 2, (1 - v*sin) / 2
+		}
+	}
+	body.Skin(&out, points, place)
+	return out
+}

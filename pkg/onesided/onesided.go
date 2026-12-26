@@ -145,8 +145,8 @@ func (s Shape) At(u, v float64) sheet.Point {
 	return p
 }
 
-// Draw is the surface's lines.
-func Draw(s Shape) geom.Lines {
+// sheet is the surface with its lines.
+func (s Shape) sheet() sheet.Sheet {
 	form := formOf(s.Form)
 	along, across, fine := max(s.Lines, 3)*2, max(s.Lines, 3), 2
 	if form == Mobius && s.Morph == 0 {
@@ -156,7 +156,7 @@ func Draw(s Shape) geom.Lines {
 		fine = 1
 	}
 	part := min(max(s.Part, 0), 1)
-	whole := sheet.Sheet{
+	return sheet.Sheet{
 		At:    func(u, v float64) sheet.Point { return s.At(u*part, v) },
 		Along: along, Across: across, Fine: fine,
 		// Where a one-sided surface closes along u its last line is its first one,
@@ -164,8 +164,20 @@ func Draw(s Shape) geom.Lines {
 		ClosedU: part == 1 && (s.Morph == 0 || form == Roman),
 		ClosedV: surfaces[form].closedAcross && (s.Morph == 0 || surfaces[(form+1)%NumForms].closedAcross),
 	}
+}
+
+// Draw is the surface's lines.
+func Draw(s Shape) geom.Lines {
 	var out geom.Lines
-	whole.Draw(&out)
+	s.sheet().Draw(&out)
+	return out
+}
+
+// Skin is the surface with a picture on it, as often along it as leaves its
+// shape right.
+func Skin(s Shape) geom.Skin {
+	var out geom.Skin
+	s.sheet().SkinWrapped(&out)
 	return out
 }
 

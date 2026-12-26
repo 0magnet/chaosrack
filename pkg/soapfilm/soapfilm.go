@@ -59,9 +59,11 @@ type film struct {
 	scale float64
 	// trim is how far out the film is cut, in its own measure, for one that goes
 	// on for ever, or 0.
-	trim            float64
-	along, across   float64 // lines each way for one of LINES
-	round           bool    // u goes round, so that 1 is where 0 is, unbent
+	trim          float64
+	along, across float64 // lines each way for one of LINES
+	round         bool    // u goes round, so that 1 is where 0 is, unbent
+	// picture is where in a skin's picture a place in the complex plane is.
+	picture         func(re, im, size float64) (across, up float64)
 	title, equation string
 }
 
@@ -74,6 +76,7 @@ var films = [NumForms]film{
 			at: func(w complex128) [3]complex128 { return [3]complex128{cmplx.Cosh(w), -1i * cmplx.Sinh(w), w} },
 		}},
 		scale: 0.3, along: 2, across: 1, round: true,
+		picture:  func(re, im, size float64) (float64, float64) { return 0.5 + im/(2*math.Pi), 0.5 + re/(4*size) },
 		title:    "the catenoid, a chain's curve turned about a line (Euler, 1744), which bends into the helicoid, a spiral ramp (Meusnier, 1776)",
 		equation: "x, y, z = Re e^(-iθ) (cosh w, -i sinh w, w)",
 	},
@@ -85,6 +88,7 @@ var films = [NumForms]film{
 			},
 		}},
 		scale: 0.42, along: 2, across: 0.7, round: true,
+		picture:  func(re, im, size float64) (float64, float64) { return 0.5 + re/(3*size), 0.5 - im/(3*size) },
 		title:    "Enneper's surface (1864), which bending only turns, as its family is itself",
 		equation: "x, y, z = Re e^(-iθ) (w - w³/3, i(w + w³/3), w²)",
 	},
@@ -97,12 +101,14 @@ var films = [NumForms]film{
 			},
 		}},
 		scale: 0.4, trim: 3.2, along: 2, across: 1, round: true,
+		picture:  func(re, im, _ float64) (float64, float64) { return 0.5 + re/2, 0.5 - im/2 },
 		title:    "Scherk's first surface (1834), one tile of an endless checkerboard, which bends into his second, one floor of an endless tower",
 		equation: "x, y, z = Re e^(-iθ) (2 arctan w, 2i artanh w, 2 artanh w²); unbent, e^z = cos y / cos x",
 	},
 	Costa: {
 		pieces: []piece{costaPiece(0, 0), costaPiece(1, 0), costaPiece(1, 1), costaPiece(0, 1)},
 		scale:  0.42, trim: 2.9, along: 0.7, across: 0.7,
+		picture:  func(re, im, _ float64) (float64, float64) { return re, im },
 		title:    "Costa's surface (1982), a torus with three holes that open to a plane and two trumpets. It cannot bend whole, so it comes apart into four, joined in the middle",
 		equation: "sums of Weierstrass's ζ and the logarithm of (℘ - e₁)/(℘ + e₁) on the unit square",
 	},
@@ -186,4 +192,30 @@ func EquationLines(s Shape) [4][2]string {
 		{"bend", fmt.Sprintf("θ = %.1f°, with every length on the film as it was", 90*s.Bend)},
 		{"curvature", "as much one way as the other, everywhere"},
 	}
+}
+
+// Skin is the film with a picture on it. The picture lies on the plane that the
+// film's functions are of, from which a minimal surface keeps every angle: what is
+// square in the picture is square on the film, and stays so as it bends.
+func Skin(s Shape) geom.Skin {
+	f := formOf(s.Form)
+	s.Lines, s.Draft = -1, false // as fine as a skin is, whatever the lines
+	each := sheet.Sheet{Along: 1, Across: 1, Fine: 1, Trim: f.trim * f.scale * s.Size}.Skinned()
+	if f.round {
+		each.Along *= 2
+	}
+	mesh := each.Mesh()
+	points := make([]sheet.Point, len(mesh))
+	phase := cmplx.Rect(f.scale, -math.Pi/2*s.Bend)
+	var out geom.Skin
+	for i, at := range functions(s, f, mesh) {
+		for k := range at {
+			points[k] = bent(at[k], phase)
+		}
+		each.Skin(&out, points, func(u, v float64) (float64, float64) {
+			w := f.pieces[i].place(u, v, s.Size)
+			return f.picture(real(w), imag(w), s.Size)
+		})
+	}
+	return out
 }
