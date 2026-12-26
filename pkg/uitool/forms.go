@@ -10,6 +10,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/chester"
 	"github.com/0magnet/chaosrack/pkg/implicit"
+	"github.com/0magnet/chaosrack/pkg/onesided"
 	"github.com/0magnet/chaosrack/pkg/polychora"
 	"github.com/0magnet/chaosrack/pkg/sacred"
 	"github.com/0magnet/chaosrack/pkg/soapfilm"
@@ -39,6 +40,9 @@ var modelForms = map[string][]formPreset{
 		formPreset{"scherk-tower", [][2]string{{"soapfilm-form", strconv.Itoa(soapfilm.Scherk)}, {"soapfilm-bend", "1"}}}),
 	"polychora": formsOf("polychora-form", polychora.FormNames,
 		formPreset{"tesseract-turned", [][2]string{{"polychora-xw", "30"}, {"polychora-yw", "15"}}}),
+	"onesided": formsOf("onesided-form", onesided.FormNames,
+		formPreset{"mobius-3", [][2]string{{"onesided-twists", "3"}}},
+		formPreset{"roman-to-boy", [][2]string{{"onesided-form", strconv.Itoa(onesided.Roman)}, {"onesided-morph", "0.5"}}}),
 }
 
 // formsOf is a still of every form on the FORM knob id, then more.

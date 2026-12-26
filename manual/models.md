@@ -283,6 +283,16 @@ The others hold the record of their degree too: Kummer's quartic with 16 such no
 form picks the surface. level adds a constant to the polynomial, which opens every node into a neck or parts it into two. size is how much of the surface is in the frame, lines how closely it is drawn and cut what bounds it.
 The equations are MathWorld's (Tanglecube, Clebsch Diagonal Cubic, Cayley Cubic, Kummer Surface, Barth Sextic). Edit the one in the Equation module to make your own.
 
+### One-Sided Surfaces
+
+<!-- key: model.onesided -->
+One-Sided Surfaces — Surfaces with no back: walk along one far enough and you stand where you set out, on the other side of the sheet.
+form picks one: the Möbius strip, Klein's bottle as a figure eight swept in a ring, Klein's bottle as it is usually shown, Steiner's Roman surface and Boy's surface. morph blends each into the next.
+twist is how many half turns the strip has. With an odd number it has one side and one edge, with an even number two of each.
+part draws only a part of the way round, which opens the closed ones to see how they pass through themselves. In our space they have to: without an edge, no surface with one side can do without it.
+The Roman surface and Boy's are the same sheet, a disk whose edge is sewn to itself, each point to the one across from it. Roman has six places where it is pinched, and Boy's has none.
+The equations are MathWorld's and Wikipedia's (Möbius Strip, Klein Bottle, Roman Surface, Boy Surface). Modulate part or morph from the sound.
+
 ### Nested Cube
 
 <!-- key: model.nestedcube -->

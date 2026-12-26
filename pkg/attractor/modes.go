@@ -45,7 +45,7 @@ var modelGroups = []modelGroup{
 	// The Minimal Surfaces and the Algebraic Surface are those given by an
 	// equation (implicitsurface.go), several to a model on its FORM knob.
 	{"Geometry", []Model{
-		modelPolyhedron, modelChestahedron, modelSacred, modelPolychora, modelGyroid, modelSoapFilm, modelAlgebraic,
+		modelPolyhedron, modelChestahedron, modelSacred, modelPolychora, modelGyroid, modelSoapFilm, modelAlgebraic, modelOneSided,
 		modelNestedCube, modelGlobe, modelTorus, modelMagnetosphere,
 	}},
 	// The turtle is not geometry. It is an integer sequence read as

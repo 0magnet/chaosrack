@@ -517,6 +517,36 @@ How many planes cut the surface along each of the three axes. Each line drawn is
 cut — what shape the surface is cut to, for all of them but the tanglecube run on forever.
 cube and ball leave it open at the edge. solid block and solid ball close it there, so that it is the outside of a solid, the side where the polynomial is negative.
 
+### form
+
+<!-- key: p.onesided-form -->
+form — which one-sided surface is drawn.
+mobius: a band closed after a half turn. klein-eight: a figure eight swept round in a ring and turned over on the way. klein-bottle: a bottle whose neck goes in through its own wall and opens at the bottom.
+roman: three hollows that meet in a point, found by J. Steiner in Rome in 1844. boy: W. Boy's of 1901, three lobes round an axis, smooth everywhere.
+morph blends it into the next one, and the last into the first.
+
+### morph
+
+<!-- key: p.onesided-morph -->
+morph — blends the surface into the next one on form: 0 is form's own, 1 the next one's.
+From roman to boy every surface on the way is one of their kind. Between the others each point goes straight to its new place.
+
+### twist
+
+<!-- key: p.onesided-twists -->
+twist — how many half turns the strip and the figure eight make on the way round.
+Odd numbers give one side and even numbers two. The other surfaces have no twist to count.
+
+### part
+
+<!-- key: p.onesided-part -->
+part — how much of the way round is drawn: 1 is the whole surface, less leaves it open.
+
+### lines
+
+<!-- key: p.onesided-lines -->
+lines — how closely the surface is ruled: more lines show its shape better.
+
 ### Quad window
 
 <!-- key: p.quad-win -->
