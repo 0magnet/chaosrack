@@ -181,3 +181,26 @@ func TestEveryEffectsControlIsTheBays(t *testing.T) {
 		t.Error("the knobs set nothing")
 	}
 }
+
+// One sample that is no sound, from a capture or a file, is gone a moment later.
+func TestASampleThatIsNoSoundDoesNotStayInTheEffects(t *testing.T) {
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e30} {
+		e, s := NewEffects(), NewEffectsSound(48000)
+		e.Switch(true)
+		e.Wob.SetBypass(false)
+		l, r := make([]float32, 480), make([]float32, 480)
+		for block := range 1000 {
+			clear(l)
+			clear(r)
+			if block == 0 {
+				l[100], r[200] = float32(bad), float32(bad)
+			}
+			s.Run(e, 1, l, r)
+		}
+		for i := range l {
+			if !(math.Abs(float64(l[i])) < 0.01 && math.Abs(float64(r[i])) < 0.01) {
+				t.Fatalf("ten seconds after %g the effects give %g and %g", bad, l[i], r[i])
+			}
+		}
+	}
+}

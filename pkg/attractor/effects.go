@@ -185,6 +185,23 @@ func (s *EffectsSound) Ringing(e *Effects) bool {
 	return s.tone != nil && (s.room[0].Ringing(e.Sound.Room) || s.room[1].Ringing(e.Sound.Room)) || s.chain != nil && s.chain.Ringing()
 }
 
+// effectsInputMost is the loudest sample the effects take, 60 dB over full scale.
+const effectsInputMost = 1000
+
+// effectsInput is v, held to that, or silence for what is no number: a filter
+// would keep it.
+func effectsInput(v float32) float32 {
+	switch {
+	case v >= -effectsInputMost && v <= effectsInputMost:
+		return v
+	case v > 0:
+		return effectsInputMost
+	case v < 0:
+		return -effectsInputMost
+	}
+	return 0
+}
+
 // Run puts the effects as e has them on l and r, which are given that much of
 // them that heard says.
 func (s *EffectsSound) Run(e *Effects, heard float64, l, r []float32) {
@@ -201,6 +218,9 @@ func (s *EffectsSound) Run(e *Effects, heard float64, l, r []float32) {
 			s.room[side] = keysynth.NewRoomSound(s.rate)
 		}
 		s.wet.Rise()
+	}
+	for i := range l {
+		l[i], r[i] = effectsInput(l[i]), effectsInput(r[i])
 	}
 	s.dryL, s.dryR = append(s.dryL[:0], l...), append(s.dryR[:0], r...)
 	for i := range l {
