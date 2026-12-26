@@ -91,17 +91,17 @@ func (c *counts) widen(to *counts) {
 }
 
 const (
-	// LogFrom is how much brighter a count of the picture's mean is than the
-	// straight part of the logarithm, and LogFull how many times the mean is fully
+	// logFrom is how much brighter a count of the picture's mean is than the
+	// straight part of the logarithm, and logFull how many times the mean is fully
 	// lit.
-	LogFrom = 4.0
-	LogFull = 400.0
-	// FewHits is a count that is taken as it is. A lower one is made up from the
+	logFrom = 4.0
+	logFull = 400.0
+	// fewHits is a count that is taken as it is. A lower one is made up from the
 	// wider cells round it, as section 8's filter is wider where hits are few.
-	FewHits = 12
-	// EdgeFrom is how far out the picture is whole, 1 being its edge, where it has
+	fewHits = 12
+	// edgeFrom is how far out the picture is whole, 1 being its edge, where it has
 	// faded to nothing: a flame has no end, and would be cut off by a rectangle.
-	EdgeFrom = 0.72
+	edgeFrom = 0.72
 
 	gammaSteps = 1024
 	logCounts  = 2048
@@ -139,7 +139,7 @@ func (p *painter) begin(h *histogram, light *Light, whole bool) (int, int) {
 
 // bright is how bright a count is, 0 to 1 (section 4).
 func (p *painter) bright(count float64) float64 {
-	return min(math.Log1p(LogFrom*count/max(p.mean, 1e-9))/math.Log1p(LogFrom*LogFull), 1)
+	return min(math.Log1p(logFrom*count/max(p.mean, 1e-9))/math.Log1p(logFrom*logFull), 1)
 }
 
 // lifted is brightness b after gamma.
@@ -163,7 +163,7 @@ func (p *painter) rows(pic *image.RGBA, from, to int) {
 		line := l.cell[j*l.w:][:l.w]
 		for i := range line {
 			c := line[i]
-			if c[3] < FewHits {
+			if c[3] < fewHits {
 				c = p.spread(c, i, j)
 			}
 			o := out[4*i:][:4]
@@ -179,7 +179,7 @@ func (p *painter) rows(pic *image.RGBA, from, to int) {
 			} else {
 				lit = float32(p.bright(float64(n)))
 			}
-			if out := up + across[i]; out > EdgeFrom*EdgeFrom*EdgeFrom*EdgeFrom {
+			if out := up + across[i]; out > edgeFrom*edgeFrom*edgeFrom*edgeFrom {
 				lit *= edge(out)
 			}
 			keep, top, after := 1/n, float32(0), p.lifted(lit)
@@ -203,7 +203,7 @@ func (p *painter) rows(pic *image.RGBA, from, to int) {
 // it making up for how few they are.
 func (p *painter) spread(c cell, i, j int) cell {
 	w := p.above[0].between(2*i+1, 2*j+1, 4)
-	if p.above[1] != nil && w[3] < FewHits {
+	if p.above[1] != nil && w[3] < fewHits {
 		w = share(w, p.above[1].between(2*i+1, 2*j+1, 8))
 	}
 	return share(c, w)
@@ -213,7 +213,7 @@ func (p *painter) spread(c cell, i, j int) cell {
 // cell round it, that would be its own where not. It is once it has enough hits, or
 // would have if it were like the cells round it: it is then empty for a reason.
 func share(c, w cell) cell {
-	own := min(max(c[3], w[3]/4)/FewHits, 1)
+	own := min(max(c[3], w[3]/4)/fewHits, 1)
 	for k := range c {
 		c[k] = c[k]*own + w[k]*(1-own)/4
 	}
@@ -249,7 +249,7 @@ func outward(i, n int) float32 {
 
 // edge is how much is left of the light so far out, by outward's two parts.
 func edge(out float32) float32 {
-	at := (1 - float32(math.Sqrt(math.Sqrt(float64(out))))) / (1 - EdgeFrom)
+	at := (1 - float32(math.Sqrt(math.Sqrt(float64(out))))) / (1 - edgeFrom)
 	at = min(max(at, 0), 1)
 	return at * at * (3 - 2*at)
 }

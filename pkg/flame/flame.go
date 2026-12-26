@@ -85,10 +85,12 @@ type game struct {
 	steps []step
 	// turns are the sines and cosines of the repeats of the two forms it is between,
 	// and part how often one of the second's is picked. None are for no repeat.
-	turns [2][][2]float64
-	part  float64
-	x, y  float64 // the middle of the picture
-	scale float64 // and how much larger it is than the plane
+	turns  [2][][2]float64
+	part   float64
+	rounds [2]int  // how many ways each is symmetric by itself, from 1
+	times  int     // and how many times the knob repeats either
+	x, y   float64 // the middle of the picture
+	scale  float64 // and how much larger it is than the plane
 }
 
 // blendMaps are the maps of a on their way to b's. A map that only one of them has
@@ -167,8 +169,9 @@ func gameBetween(a, b Form, s Shape) game {
 	}
 	g.steps[len(g.steps)-1].below = 2 // the last takes what rounding left
 	times := min(max(s.Symmetry, 1), SymmetryMax)
-	if g.part = part; times > 1 || a.Round > 1 || b.Round > 1 {
-		g.turns = [2][][2]float64{turnsOf(max(a.Round, 1), times), turnsOf(max(b.Round, 1), times)}
+	g.part, g.times, g.rounds = part, times, [2]int{max(a.Round, 1), max(b.Round, 1)}
+	if times > 1 || g.rounds != [2]int{1, 1} {
+		g.turns = [2][][2]float64{turnsOf(g.rounds[0], times), turnsOf(g.rounds[1], times)}
 	}
 	return g
 }
@@ -222,9 +225,8 @@ func (w *walker) begin() {
 	w.color, w.dropped = float64(r>>32&0xffff)/0x10000, walkerDropped
 }
 
-// next takes the point through one map picked at random, and returns the number it
-// was picked by, whose low bits are still unused.
-func (w *walker) next(g *game) uint64 {
+// next takes the point through one map picked at random.
+func (w *walker) next(g *game) {
 	r := w.random()
 	pick := float64(r>>32) / (1 << 32)
 	i := 0
@@ -256,5 +258,7 @@ func (w *walker) next(g *game) uint64 {
 	if !(math.Abs(x) < farAway && math.Abs(y) < farAway) {
 		w.begin()
 	}
-	return r
 }
+
+// MapCount is how many maps draw s.
+func MapCount(s Shape) int { return len(gameOf(s).steps) }

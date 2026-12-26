@@ -2,6 +2,7 @@ package flame
 
 import (
 	"image"
+	"math"
 
 	"github.com/0magnet/chaosrack/pkg/beampath"
 )
@@ -132,21 +133,35 @@ const (
 	cycleHz = 440
 )
 
-// CycleOf is s as a signal: the first places the point comes to, in their order. The
-// numbers are always the same, so it is a steady tone that is bent as the knobs are.
+// CycleOf is s as a signal: the first places the point comes to, in their order,
+// about their middle and as large as goes. The numbers are always the same, so it is
+// a steady tone that is bent as the knobs are.
 func CycleOf(s Shape) beampath.Cycle {
 	g, w := gameOf(s), newWalker()
 	c := beampath.Cycle{Hz: cycleHz}
+	var mid beampath.Point
 	for len(c.Places) < cyclePlaces {
 		w.next(&g)
 		if w.dropped > 0 {
 			w.dropped--
 			continue
 		}
-		x, y := (w.x-g.x)*g.scale, (w.y-g.y)*g.scale
-		c.Places = append(c.Places, beampath.Point{
-			min(max(x/HalfWide, -1), 1), min(max(y/HalfWide, -1), 1),
-		})
+		// One that is thrown far out would leave the rest too small to hear.
+		x := min(max((w.x-g.x)*g.scale/HalfWide, -1), 1)
+		y := min(max((w.y-g.y)*g.scale/HalfWide, -1), 1)
+		c.Places = append(c.Places, beampath.Point{x, y})
+		mid[0] += x / cyclePlaces
+		mid[1] += y / cyclePlaces
+	}
+	reach := 1e-3 // so that a flame drawn together to a dot is silent
+	for i := range c.Places {
+		p := &c.Places[i]
+		p[0], p[1] = p[0]-mid[0], p[1]-mid[1]
+		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]))
+	}
+	for i := range c.Places {
+		c.Places[i][0] /= reach
+		c.Places[i][1] /= reach
 	}
 	return c
 }
