@@ -13,7 +13,7 @@ import (
 // where its point has been. It is a parametric figure and not a map to the rack,
 // which has one map's constants to reach for in those.
 var modelFlame = Model{
-	Key: "flame", Label: "Fractal Flame", Class: ClassParametric, Opens: opens(0, 0, 0, 3, 8), FaceOn: true, Silent: true, Native: NativeMoving,
+	Key: "flame", Label: "Fractal Flame", Class: ClassParametric, Window: true, Opens: opens(0, 0, 0, 3, 8), FaceOn: true, Silent: true, Native: NativeMoving,
 	Picture: ModelPicture{Knob: "flame-turn", From: -12, To: 12},
 	Knobs: []ModelKnob{
 		modelDial("flame-form", "form", 0, flame.FormNames, []string{"glxy", "veil", "star", "cres", "tref", "hart", "fern", "ring"}),
