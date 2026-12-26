@@ -735,6 +735,9 @@ func (r *Rack) findPointer(c *racktui.Control, value string, box [4]float64, lo,
 		if !it.Pointer() || !inside(it, box) {
 			continue
 		}
+		if i > 0 && r.pic.Items[i-1] != nil && r.pic.Items[i-1].Mark == "stepknob" {
+			continue // the step's pointer (stepShow), not the value's
+		}
 		d := math.Hypot(it.X+it.W/2-mx, it.Y+it.H/2-my)
 		f := math.Abs(it.W - box[2])
 		if d < dist-1 || math.Abs(d-dist) <= 1 && f < fit {

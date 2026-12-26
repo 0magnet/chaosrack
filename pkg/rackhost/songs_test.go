@@ -3,6 +3,7 @@ package rackhost
 import (
 	"errors"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -225,5 +226,29 @@ func TestTheKeyAndTheLampFollowTheSongs(t *testing.T) {
 	}
 	if lamp() == off {
 		t.Error("TUNED is dark with a song on air")
+	}
+}
+
+// A song's place moves the ring, not the small step knob below it.
+func TestThePositionLeavesTheStepKnobAlone(t *testing.T) {
+	r := newRack(t)
+	box, ok := r.pic.Ctls[radioPos]
+	if !ok {
+		t.Skip("the catalog has no position knob")
+	}
+	pointers := func() (at []float64) {
+		for _, it := range r.pic.Items {
+			if it != nil && it.Pointer() && inside(it, box) {
+				at = append(at, *it.Angle)
+			}
+		}
+		return at
+	}
+	was := pointers()
+	r.mu.Lock()
+	err := r.set(radioPos, "70")
+	r.mu.Unlock()
+	if now := pointers(); err != nil || len(was) == 0 || !slices.Equal(was, now) {
+		t.Errorf("the pointers went from %v to %v, %v", was, now, err)
 	}
 }

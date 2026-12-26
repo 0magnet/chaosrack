@@ -103,9 +103,10 @@ func (r *Rack) reset(c *racktui.Control) error {
 	return r.set(c.ID, defaultOf(c))
 }
 
-// stepped reports whether c has a step to set: a quantity, not a setting.
+// stepped reports whether c has a step to set: a quantity, not a setting. The
+// place in a song has none on the page either (bankStepNone).
 func stepped(c *racktui.Control) bool {
-	return !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0
+	return c.ID != radioPos && !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0
 }
 
 // stepBase is the step control id was built with.

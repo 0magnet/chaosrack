@@ -168,7 +168,7 @@ const controlShare = 5
 var unfelt = []struct{ ids, why string }{
 	{"mixer-echo", "needs a capture of the speakers (apart_test.go)"},
 	{"cam-sw jam-sw mixer-mic midi-sw", "opens the camera, a microphone or the network"},
-	{"radio-", "plays the songs of --music, and there are none"},
+	{"radio-pos radio-loop", "plays the songs of --music, and there are none"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},
 	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's"},
