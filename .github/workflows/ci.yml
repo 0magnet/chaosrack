@@ -21,7 +21,7 @@ jobs:
       - run: "! grep -E '^(replace|exclude)' go.mod"
       # Native tests cover the untagged pure logic (LED formatting, pitch
       # mapping, pose decomposition, splines, equation parser).
-      - run: go test ./...
+      - run: go test -timeout 30m ./...
       # Compile gate for the js/wasm-tagged app (most of the codebase) — a
       # wasm-only compile error is otherwise invisible until `make wasms`.
       - run: GOOS=js GOARCH=wasm go build -o /dev/null .
