@@ -65,3 +65,49 @@ func TestTryoutPoints(t *testing.T) {
 		t.Errorf("a triangle is %+v", got)
 	}
 }
+
+// A closed orbit is told from a chaotic one and from a winding that never closes.
+func TestTryoutTellsALoop(t *testing.T) {
+	// Lorenz at ρ 160 is a closed orbit, one of the wide windows of them (Sparrow,
+	// The Lorenz Equations, 1982, chapter 4).
+	if got := tryoutAt(t, "lorenz", "lorenz-r", 160); got.Lap == 0 {
+		t.Errorf("Lorenz at ρ 160 traces %d places and does not close", got.Traced)
+	}
+	if got := tryoutAt(t, "lorenz", "lorenz-r", 28); got.Lap != 0 {
+		t.Errorf("Lorenz at ρ 28 closes after %g", got.Lap)
+	}
+	wound := func(turn float64) [][3]float64 {
+		run := make([][3]float64, 4000)
+		for i := range run {
+			a := float64(i) * 0.05
+			ring := 1 + 0.3*math.Cos(turn*a)
+			run[i] = [3]float64{ring * math.Cos(a), ring * math.Sin(a), 0.3 * math.Sin(turn*a)}
+		}
+		return run
+	}
+	if lap := lapOf(wound(2), 1.4); lap < 6 || lap > 12 {
+		t.Errorf("a ring that closes after one turn is %g long", lap)
+	}
+	if lap := lapOf(wound((1+math.Sqrt(5))/2), 1.4); lap != 0 {
+		t.Errorf("a winding of a torus closes after %g", lap)
+	}
+}
+
+func TestTryoutShapeApart(t *testing.T) {
+	ring := func(points int, size, high float64) *TryoutShape {
+		run := make([][3]float64, points)
+		for i := range run {
+			sin, cos := math.Sincos(2 * math.Pi * float64(i) / float64(points))
+			run[i] = [3]float64{size * cos, size * sin, high * size * math.Sin(3*math.Atan2(sin, cos))}
+		}
+		shape := TryoutPoints(run).Shape
+		return &shape
+	}
+	flat := ring(500, 1, 0)
+	if d := flat.Apart(ring(701, 7, 0.02)); d > 0.02 {
+		t.Errorf("a larger ring is %g away from a ring", d)
+	}
+	if d := flat.Apart(ring(500, 1, 0.8)); d < 0.4 {
+		t.Errorf("a bent ring is only %g away from a flat one", d)
+	}
+}

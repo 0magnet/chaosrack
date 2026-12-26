@@ -657,7 +657,7 @@ Monitor — power to this screen. Off, it goes dark and costs nothing; the copy 
 <!-- key: mutate-random -->
 Random — new settings for the model that is running. Only its own settings change: a flow's or a map's constants, or the numbers that make a shape. The figure or form chosen by a selector stays, and so do the view, the colors, the sound and the routes.
 A flow's constants are picked around their usual values, as most of a constant's range gives no figure at all. A shape's are picked from anywhere on their knobs.
-Each pick is run out of sight first. One that flies off, comes to rest or fills next to nothing is passed over and another is tried, up to sixteen. If none is good, nothing changes. A model drawn from the sound is not judged this way, as it has no figure until there is a sound.
+Each pick is run out of sight first. One that flies off, comes to rest or fills next to nothing is passed over and another is tried, up to sixteen. A plain loop is taken only when the model has nothing fuller to give. If none is good, nothing changes. A model drawn from the sound is not judged this way, as it has no figure until there is a sound.
 The view stays where it is, unless the new figure would run off the picture, or is less than half as large as the one the view was fitted to. Then it is fitted once.
 With Focus on a cell of the Grid, only that cell changes. While Vary is on, the new settings become the first cell and the others are made from it.
 The settings go into the link like any others, so a find can be shared. Back undoes it.
@@ -677,6 +677,7 @@ Amount — how far Mutate and Vary may move a knob, in percent of its range. At 
 
 <!-- key: mutate-sheet -->
 Vary — sixteen cells: the present settings in the first one, top left, and fifteen others a little away from them, by up to Amount.
+More are tried than are shown. One that looks like another cell, or is a plain loop when yours is not, is left out for a better one. Where a small change hardly shows, as on the Lorenz, turn Amount up for cells that differ more.
 Click the cell you like best. It moves to the first place, its settings go onto the knobs, and fifteen new ones are made from it. A few clicks lead a long way, and as the first cell is always the one you had, nothing good is lost. A second click soon after the first keeps the cell and closes the sheet.
 Without a pointer, pick the cell with Focus and press Take.
 While a cell is in focus its knobs can be turned by hand, as in any grid. Set Grid to another size and the next Take fills that many cells.

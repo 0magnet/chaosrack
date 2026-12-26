@@ -40,13 +40,24 @@ var MutatePresses = []ModulePress{
 }
 
 const (
-	// mutateTries is how many settings are tried before the press gives up, and
-	// in the first half of them a figure must be as good as mutateFill says.
-	mutateTries = 16
-	// mutateFill is the share of the places the model's own figure fills that
-	// another must, and mutateFillLeast how many it must however late it comes.
-	mutateFill      = 0.25
+	// mutateTries is how many settings are tried for one figure, and
+	// mutateSheetTries for each cell of a sheet, all of them sharing the lot.
+	mutateTries      = 16
+	mutateSheetTries = 6
+	// mutateFill is the share of the places another figure traces that this one
+	// must to be taken at once, and mutateFillLeast how many it must fill at all.
+	mutateFill      = 0.4
 	mutateFillLeast = 8
+	// mutateLap is how long a closed loop is to be for more than a plain one, as
+	// Tryout.Lap says, and mutatePlain what a plain one is worth.
+	mutateLap   = 10
+	mutatePlain = 0.45
+	// mutateReach is how many times larger or smaller than the figure it is to be
+	// like another may be: a point not quite at rest is drawn as large as any.
+	mutateReach = 6
+	// mutateApart is how far from every cell before it, as TryoutShape.Apart says,
+	// a figure must be to be taken at once.
+	mutateApart = 0.12
 	// mutateSpread is the standard deviation of a flow's or a map's new constants
 	// about their defaults, as a share of the knob's range, and mutateNarrow what
 	// each try multiplies it by: most of the range is dead.
@@ -373,10 +384,15 @@ func (m *Mutate) turn(r MutateRack, amount float64) {
 	if !alone {
 		m.fitFind(r, model, now)
 	}
-	set, found, ok := m.pick(r, model, knobs, now, amount, nil)
-	if !ok {
+	like := m.usual
+	if amount > 0 {
+		like = m.parentOf(r, model, now)
+	}
+	picks := m.picks(r, model, knobs, now, like, amount, 1)
+	if len(picks) == 0 {
 		return
 	}
+	set, found := picks[0].set, picks[0].figure
 	step := m.step(r, nil)
 	texts := mutateTexts(set)
 	if alone {
@@ -509,16 +525,12 @@ func (m *Mutate) sheetFill(r MutateRack, amount float64) {
 	now := mutateShown(r, knobs)
 	m.usualFind(r, model, knobs)
 	m.fitFind(r, model, now)
-	cells, seen := GridCells{}, map[string]bool{mutateKey(knobs, now): true}
-	for i := 1; i < min(r.CellCount(), GridMax); i++ {
-		set, _, ok := m.pick(r, model, knobs, now, amount, seen)
-		if !ok {
-			continue // the parent once more
-		}
-		seen[mutateKey(knobs, set)] = true
-		for id, v := range set {
+	cells := GridCells{}
+	picks := m.picks(r, model, knobs, now, m.parentOf(r, model, now), amount, min(r.CellCount(), GridMax)-1)
+	for i, p := range picks { // a cell without one is the parent once more
+		for id, v := range p.set {
 			if v != now[id] {
-				cells.Set(i, id, v)
+				cells.Set(i+1, id, v)
 			}
 		}
 	}
@@ -529,34 +541,123 @@ func (m *Mutate) sheetFill(r MutateRack, amount float64) {
 // MutateAmount is the AMOUNT knob, a percentage, as a share of a knob's range.
 func MutateAmount(knob float64) float64 { return min(max(knob, 1), 100) / 100 }
 
-// pick finds settings of knobs whose figure is worth showing: new ones with
-// amount 0, or some near now. It leaves out those of seen while it can. Not ok
-// when none is found in mutateTries.
-func (m *Mutate) pick(r MutateRack, model string, knobs []MutateKnob, now map[string]float64, amount float64, seen map[string]bool) (set map[string]float64, found dynamics.Tryout, ok bool) {
-	free := !dynamics.HasFlow(model) && !dynamics.IsMap(model)
-	for try := range mutateTries {
-		narrow := math.Pow(mutateNarrow, float64(try))
-		if amount > 0 {
-			set = m.near(knobs, now, amount*narrow)
-		} else {
-			set = m.anew(knobs, narrow, free)
-		}
-		key, early := mutateKey(knobs, set), try < mutateTries/2
-		if key == mutateKey(knobs, now) || early && seen[key] {
-			continue
-		}
-		if m.usual.Reach == 0 {
-			return set, found, true // nothing to judge it by without a sound
-		}
-		t := m.tryout(r, model, set)
-		if !t.Kept || !t.Moving || t.Filled < min(mutateFillLeast, m.usual.Filled) ||
-			early && float64(t.Filled) < mutateFill*float64(m.usual.Filled) ||
-			early && amount > 0 && m.fitOf == model && !m.fits(t) {
-			continue
-		}
-		return set, t, true
+// mutatePick is settings, the figure they give, and what that is worth: apart is
+// how far it is from the nearest figure picked, and full 1 for one as full as asked.
+type mutatePick struct {
+	set         map[string]float64
+	figure      dynamics.Tryout
+	apart, full float64
+}
+
+// parentOf is the figure at now that others are to be as full as. One fuller than
+// the model's own asks no more of them than that, and one that is no figure nothing.
+func (m *Mutate) parentOf(r MutateRack, model string, now map[string]float64) dynamics.Tryout {
+	parent := m.tryout(r, model, now)
+	if !parent.Kept || !parent.Moving {
+		parent = m.usual
+		parent.Moving = false
+		return parent
 	}
-	return nil, found, false
+	parent.Traced = min(parent.Traced, m.usual.Traced)
+	return parent
+}
+
+// picks finds up to count settings of knobs whose figures are worth showing: new
+// ones with amount 0, or some near now. Those as full as like and unlike each other
+// are taken as they come. When the tries are used up the best of the rest follow.
+func (m *Mutate) picks(r MutateRack, model string, knobs []MutateKnob, now map[string]float64, like dynamics.Tryout, amount float64, count int) (out []mutatePick) {
+	free := !dynamics.HasFlow(model) && !dynamics.IsMap(model)
+	tries := mutateTries
+	if count > 1 {
+		tries = mutateSheetTries * count
+		if free {
+			tries /= 3 // few of its settings are bad, and some take long to draw
+		}
+	}
+	var rest []mutatePick
+	seen := map[string]bool{mutateKey(knobs, now): true}
+	for drawn, dead := 0, 0; (tries > 0 || len(out)+len(rest) < count) && len(out) < count && drawn < mutateTries*count; drawn++ {
+		p := mutatePick{apart: 1}
+		narrow := math.Pow(mutateNarrow, float64(dead))
+		if !like.Moving {
+			narrow = 1 // nearer the parent there is less to find
+		}
+		if amount > 0 {
+			p.set = m.near(knobs, now, amount*narrow)
+		} else {
+			p.set = m.anew(knobs, narrow, free)
+		}
+		key := mutateKey(knobs, p.set)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		if m.usual.Reach == 0 {
+			out = append(out, p) // nothing to judge it by without a sound
+			continue
+		}
+		tries--
+		p.figure = m.tryout(r, model, p.set)
+		plain := like.Lap == 0 && p.figure.Lap > 0 && (p.figure.Lap < mutateLap || 2*p.figure.Filled < like.Filled)
+		dead++
+		if !p.figure.Kept || !p.figure.Moving || p.figure.Filled < min(mutateFillLeast, m.usual.Filled) ||
+			!free && (p.figure.Reach > mutateReach*like.Reach || p.figure.Reach*mutateReach < like.Reach) {
+			continue
+		}
+		p.full = min(1, float64(p.figure.Traced)/max(1, mutateFill*float64(like.Traced)))
+		if plain {
+			p.full = min(p.full, mutatePlain)
+		} else {
+			dead = 0
+		}
+		if amount > 0 && m.fitOf == model && !m.fits(p.figure) {
+			p.full *= 0.8 // it would run off the picture, or be lost in it
+		}
+		if count > 1 {
+			p.apart = mutateApartOf(&p.figure, &like, free)
+			for i := range out {
+				p.apart = min(p.apart, mutateApartOf(&p.figure, &out[i].figure, free))
+			}
+		}
+		if p.full >= 1 && p.apart >= mutateApart {
+			out = append(out, p)
+			for i := range rest {
+				rest[i].apart = min(rest[i].apart, mutateApartOf(&rest[i].figure, &p.figure, free))
+			}
+			continue
+		}
+		rest = append(rest, p)
+	}
+	for len(out) < count && len(rest) > 0 {
+		best := 0
+		for i := range rest {
+			if rest[i].worth() > rest[best].worth() {
+				best = i
+			}
+		}
+		p := rest[best]
+		out, rest = append(out, p), slices.Delete(rest, best, best+1)
+		for i := range rest {
+			rest[i].apart = min(rest[i].apart, mutateApartOf(&rest[i].figure, &p.figure, free))
+		}
+	}
+	return out
+}
+
+// worth orders the picks that are not as good as asked. Past mutateApart figures
+// are different, and it is the fuller that is better.
+func (p *mutatePick) worth() float64 {
+	return (min(p.apart, mutateApart) + 0.01) * p.full * p.full * p.full
+}
+
+// mutateApartOf is how unlike two figures are. A cell shows a flow or a map in a box
+// of its own, and with sized the size counts too.
+func mutateApartOf(a, b *dynamics.Tryout, sized bool) float64 {
+	apart := a.Shape.Apart(&b.Shape)
+	if sized && a.Reach > 0 && b.Reach > 0 {
+		apart = max(apart, math.Abs(math.Log(a.Reach/b.Reach)))
+	}
+	return apart
 }
 
 // anew is new settings: all over the range for a figure that has one everywhere,
