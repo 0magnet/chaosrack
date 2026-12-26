@@ -4,6 +4,7 @@
 package songdeck
 
 import (
+	"math"
 	"path"
 	"slices"
 	"strconv"
@@ -123,9 +124,24 @@ func Clock(seconds float64) string {
 	return strconv.Itoa(s/60) + ":" + strconv.Itoa(s%60/10) + strconv.Itoa(s%10)
 }
 
+// Known reports whether length, in seconds, is one to seek in. A stream's is
+// infinite, and an unread file's is not a number.
+func Known(length float64) bool { return length > 0 && !math.IsInf(length, 1) }
+
+// Times is where in a song length seconds long at is, as the dial writes it.
+func Times(at, length float64) string {
+	switch {
+	case Known(length):
+		return Clock(at) + " of " + Clock(length)
+	case math.IsInf(length, 1):
+		return Clock(at) + " length not known"
+	}
+	return Clock(at)
+}
+
 // Share is how far at is through a song length seconds long, in percent.
 func Share(at, length float64) float64 {
-	if !(length > 0) || !(at > 0) {
+	if !Known(length) || !(at > 0) {
 		return 0
 	}
 	return min(100*at/length, 100)

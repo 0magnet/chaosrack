@@ -5,6 +5,7 @@ package attractor
 import (
 	"encoding/json"
 	"html"
+	"math"
 	"net/url"
 	"slices"
 	"strconv"
@@ -227,7 +228,7 @@ func (r *radioTuner) foldersDropped(files map[string]js.Value) bool {
 // first of them on air.
 func (r *radioTuner) songsLoad(songs []radioSong) {
 	songdeck.Sort(songs, func(s radioSong) string { return s.name })
-	r.songs.loaded, r.songs.at = songs, -1
+	r.songs.loaded, r.songs.at, r.songs.from = songs, -1, 0
 	r.chooseBand(radiobrowser.BandFile)
 	r.play(0)
 }
@@ -307,10 +308,14 @@ func (s *radioSongs) address(i int) (addr string, release func()) {
 	return songdeck.ServedPath + strings.Join(parts, "/"), release
 }
 
+// startsOver reports whether song i starts at its beginning, and not where POS
+// or the last Power off left the one the needle is on: the first, before any.
+func (s *radioSongs) startsOver(i int) bool { return s.onAir || i != max(s.at, 0) }
+
 // playSong puts song i on air, from its start or from where the power went off.
 func (r *radioTuner) playSong(i int) {
 	s := &r.songs
-	if i != s.at || s.onAir {
+	if s.startsOver(i) {
 		s.from = 0
 	}
 	addr, release := s.address(i)
@@ -382,16 +387,19 @@ func (r *radioTuner) songHeard(event string, media js.Value) {
 		s.from = 0
 		s.follow(0, 0)
 	default:
-		if s.from > 0 && length > 0 {
-			at, s.from = s.from/100*length, 0
-			media.Set("currentTime", at)
+		s.length = 0
+		if songdeck.Known(length) {
+			s.length = length
+			if s.from > 0 {
+				at, s.from = s.from/100*length, 0
+				media.Set("currentTime", at)
+			}
 		}
-		s.length = length
 		if !s.seek.On(perfNowMS()) && !knobTurned(func(k *knobTurn) bool { return k.slider.Equal(s.position) }) {
 			s.follow(at, length)
 		}
 		if event == "timeupdate" {
-			if msg := songdeck.Clock(at) + " of " + songdeck.Clock(length); msg != s.said {
+			if msg := songdeck.Times(at, length); msg != s.said {
 				r.say(msg, "", "on")
 				s.said = msg
 			}
@@ -473,11 +481,16 @@ func (r *radioTuner) songSeek(share float64) {
 		if !ok {
 			return
 		}
-		if m := s.media(); m.Truthy() && m.Get("duration").Float() > 0 {
-			m.Set("currentTime", share/100*m.Get("duration").Float())
-			return
+		length := math.NaN()
+		if m := s.media(); m.Truthy() {
+			if length = m.Get("duration").Float(); songdeck.Known(length) {
+				m.Set("currentTime", share/100*length)
+				return
+			}
 		}
-		s.from = share
+		if !math.IsInf(length, 1) { // else there is nowhere to go, and the knob follows the song again
+			s.from = share
+		}
 	}()
 }
 

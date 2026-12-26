@@ -145,7 +145,9 @@ func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
 	b.l, b.r = grown(b.l, n), grown(b.r, n)
 	got := 0
 	if b.on {
-		if share, rested := b.seek.Rested(now); rested {
+		// A file read from that has not said how long it is has nowhere to go to.
+		_, length := b.place()
+		if share, rested := b.seek.Rested(now); rested && (length > 0 || b.taken == 0) {
 			b.start(b.at, share)
 		}
 		got = b.song.Take(b.l, b.r)
@@ -294,7 +296,7 @@ func (r *Rack) showSongs() {
 	case failed != nil:
 		said = failed.Error()
 	case on:
-		said = songdeck.Clock(at) + " of " + songdeck.Clock(length)
+		said = songdeck.Times(at, length)
 	}
 	if shown := fmt.Sprint(on, i, n, title, said); shown != r.radio.shown {
 		r.radio.shown = shown

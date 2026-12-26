@@ -77,3 +77,16 @@ func TestASongIsNeverInTheLink(t *testing.T) {
 		t.Error("a song puts a station in the link")
 	}
 }
+
+func TestASongStartsWherePOSWasLeft(t *testing.T) {
+	for _, c := range []struct {
+		at, play int
+		onAir    bool
+		over     bool
+	}{{-1, 0, false, false}, {-1, 2, false, true}, {2, 2, false, false}, {2, 0, false, true}, {2, 2, true, true}} {
+		s := radioSongs{at: c.at, onAir: c.onAir}
+		if got := s.startsOver(c.play); got != c.over {
+			t.Errorf("song %d after %d, on air %v, starts over: %v", c.play, c.at, c.onAir, got)
+		}
+	}
+}

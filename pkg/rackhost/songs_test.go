@@ -345,3 +345,23 @@ func TestAClosedRackClosesItsSong(t *testing.T) {
 		t.Errorf("closed %v, %d songs opened", (*opened)[0].closed, len(*opened))
 	}
 }
+
+// A song that never says how long it is plays on when POS is turned.
+func TestPOSLeavesASongWithNoLengthAlone(t *testing.T) {
+	r := newRack(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	opened := 0
+	r.SongsSet([]string{"a.weba"}, func(string, float64) SongPlaying {
+		opened++
+		return &songMade{left: 60 * sampleRate, level: 0.1}
+	})
+	radioTurn(t, r, radioPower, "1")
+	songsRun(r, 0.1)
+	radioTurn(t, r, radioPos, "50")
+	now = now.Add(time.Second)
+	songsRun(r, 0.1)
+	if _, err := r.Picture(); err != nil || opened != 1 || r.value(radioPos) != "0" {
+		t.Errorf("%d starts, POS at %s, %v", opened, r.value(radioPos), err)
+	}
+}

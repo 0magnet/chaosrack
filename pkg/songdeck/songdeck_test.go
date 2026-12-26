@@ -89,3 +89,14 @@ func TestTheSongSeeksOnceTheKnobRests(t *testing.T) {
 		t.Error("the knob follows too soon, or never again")
 	}
 }
+
+func TestALengthThatIsNotKnownIsSaid(t *testing.T) {
+	for length, want := range map[float64]string{200: "0:05 of 3:20", math.Inf(1): "0:05 length not known", 0: "0:05"} {
+		if got := Times(5, length); got != want {
+			t.Errorf("5 s of %g reads %q, want %q", length, got, want)
+		}
+	}
+	if Times(5, math.NaN()) != "0:05" || Known(math.NaN()) || Known(0) || Known(math.Inf(1)) || !Known(1) || Share(5, math.Inf(1)) != 0 {
+		t.Error("a length that is no length is taken for one")
+	}
+}
