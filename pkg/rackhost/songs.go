@@ -123,12 +123,15 @@ func (b *songBank) step(by int) {
 }
 
 // render makes the next n samples of the song at now, in milliseconds, through
-// the effects e if they are on the Radio, and reports whether there are any.
+// the effects e if they are on the Radio, and reports whether there are any:
+// with no song on air, only until the effects have rung out.
 func (b *songBank) render(e *attractor.Effects, now float64, n int) bool {
 	on := e.On(attractor.EffectsRadio)
-	b.heard = b.on || !b.effects.Resting(on)
+	b.heard = b.on || !b.effects.Resting(on) && b.effects.Ringing(e)
 	if !b.heard {
-		b.effects.Run(e, on, nil, nil)
+		if b.effects.Resting(on) {
+			b.effects.Run(e, on, nil, nil)
+		}
 		return false
 	}
 	b.l, b.r = grown(b.l, n), grown(b.r, n)

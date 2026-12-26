@@ -253,6 +253,28 @@ func TestThePositionLeavesTheStepKnobAlone(t *testing.T) {
 	}
 }
 
+// An effect on the Radio is on the song: with none on air, what the machine
+// plays is heard as it was.
+func TestAnEffectOnTheRadioLeavesTheCaptureAlone(t *testing.T) {
+	heard := func(sets ...string) float64 {
+		f := &fakeCapture{}
+		withCapture(t, f)
+		r, c := idleRack(t, "xy")
+		set(t, r, sets...)
+		look(t, r)
+		for range 20 {
+			f.feed(sampleRate/20, 300)
+			looks(t, r, c, 0.05)
+		}
+		l, _ := r.sound.rack.window(sampleRate / 10)
+		return rmsOf(l)
+	}
+	want := heard()
+	if got := heard("fx-src", "radio", "fx-on", "1"); want < 0.1 || math.Abs(got-want) > 0.01 {
+		t.Errorf("the capture is at %.3f with an effect on the Radio, %.3f without", got, want)
+	}
+}
+
 // Off again before the file has said how long it is, a song goes on from where
 // it was to start.
 func TestPowerOffBeforeTheLengthIsKnownKeepsThePlace(t *testing.T) {
