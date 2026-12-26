@@ -874,6 +874,7 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.showKeys()
 	r.showDrums()
 	r.showPlayer()
+	r.showSongs()
 	r.showLooper()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
 	p := *r.pic
@@ -895,6 +896,7 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	r.showKeys()
 	r.showDrums()
 	r.showPlayer()
+	r.showSongs()
 	r.showLooper()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)

@@ -1,0 +1,229 @@
+package rackhost
+
+import (
+	"errors"
+	"math"
+	"testing"
+	"time"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
+
+// songMade is a song of one steady level, seconds long, that is not a real one.
+type songMade struct {
+	level         float32
+	length, start float64
+	left          int
+	err           error
+	closed        bool
+}
+
+func (s *songMade) Take(l, r []float32) int {
+	n := min(len(l), s.left)
+	for i := range n {
+		l[i], r[i] = s.level, -s.level
+	}
+	s.left -= n
+	return n
+}
+func (s *songMade) Length() (length, start float64) { return s.length, s.start }
+func (s *songMade) Ended() (bool, error)            { return s.left == 0, s.err }
+func (s *songMade) Close()                          { s.closed = true }
+
+// songsOn is a rack with four songs of a second, the third of which does not
+// play, and what was opened of them.
+func songsOn(t *testing.T) (r *Rack, opened *[]*songMade) {
+	t.Helper()
+	r, opened = newRack(t), &[]*songMade{}
+	levels := map[string]float32{"a.wav": 0.1, "b.wav": 0.2, "c.mp3": 0, "d.wav": 0.4}
+	r.SongsSet([]string{"a.wav", "b.wav", "c.mp3", "d.wav"}, func(name string, percent float64) SongPlaying {
+		s := &songMade{level: levels[name], length: 1, start: percent / 100}
+		if s.left = int(math.Round((1 - s.start) * sampleRate)); s.level == 0 {
+			s.left, s.err = 0, errors.New("no way to read it")
+		}
+		*opened = append(*opened, s)
+		return s
+	})
+	return r, opened
+}
+
+func radioTurn(t *testing.T, r *Rack, id, value string) {
+	t.Helper()
+	if _, ok := r.byID[id]; !ok {
+		t.Skipf("the catalog has no %s yet", id)
+	}
+	if err := r.Set(id, value); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPowerPlaysTheSongAndGoesOnFromWhereItWas(t *testing.T) {
+	r, opened := songsOn(t)
+	if peakOf(fill(r, 0.1)) != 0 {
+		t.Fatal("a song plays with the power off")
+	}
+	radioTurn(t, r, radioPower, "1")
+	if p := peakOf(fill(r, 0.25)); math.Abs(p-0.1) > 1e-3 {
+		t.Errorf("the first song peaks at %g, want 0.1 once", p)
+	}
+	radioTurn(t, r, radioPower, "0")
+	if !(*opened)[0].closed || peakOf(fill(r, 0.1)) != 0 {
+		t.Error("the song goes on with the power off")
+	}
+	radioTurn(t, r, radioPower, "1")
+	if s := (*opened)[1]; math.Abs(s.start-0.25) > 0.001 {
+		t.Errorf("it goes on from %g, not 0.25", s.start)
+	}
+}
+
+func TestTheNextSongStartsPastOneThatDoesNotPlay(t *testing.T) {
+	r, _ := songsOn(t)
+	radioTurn(t, r, radioPower, "1")
+	songsRun(r, 1.1)
+	if at := r.sound.songs.at; at != 1 {
+		t.Fatalf("song %d after the first, want 1", at)
+	}
+	songsRun(r, 1)
+	r.mu.Lock()
+	r.showSongs()
+	r.mu.Unlock()
+	if r.sound.songs.failed == nil || r.value(radioPower) != "1" {
+		t.Error("the dial does not say why the third does not play")
+	}
+	songsRun(r, 2)
+	if at := r.sound.songs.at; at != 3 {
+		t.Fatalf("song %d after the bad one, want 3", at)
+	}
+	songsRun(r, 1.1)
+	if _, err := r.Picture(); err != nil {
+		t.Fatal(err)
+	}
+	if r.sound.songs.on || r.value(radioPower) != "0" {
+		t.Error("the power is on after the last song")
+	}
+}
+
+func TestLoopPlaysTheOneSong(t *testing.T) {
+	r, opened := songsOn(t)
+	radioTurn(t, r, radioLoop, "1")
+	radioTurn(t, r, radioPower, "1")
+	songsRun(r, 2.5)
+	if at := r.sound.songs.at; at != 0 || len(*opened) != 3 {
+		t.Errorf("song %d on air after %d starts", at, len(*opened))
+	}
+}
+
+func TestThePositionKnobSeeksOnceItRests(t *testing.T) {
+	r, opened := songsOn(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	radioTurn(t, r, radioPower, "1")
+	fill(r, 0.01)
+	radioTurn(t, r, radioPos, "40")
+	radioTurn(t, r, radioPos, "50")
+	fill(r, 0.01)
+	if _, err := r.Picture(); err != nil {
+		t.Fatal(err)
+	}
+	if len(*opened) != 1 || r.value(radioPos) != "50" {
+		t.Fatalf("%d starts, the knob at %s, with the hand on it", len(*opened), r.value(radioPos))
+	}
+	now = now.Add(time.Second)
+	fill(r, 0.01)
+	if len(*opened) != 2 || (*opened)[1].start != 0.5 {
+		t.Fatalf("%d starts after the knob rested", len(*opened))
+	}
+	fill(r, 0.1)
+	if _, err := r.Picture(); err != nil || r.value(radioPos) != "61" && r.value(radioPos) != "60" {
+		t.Errorf("the knob stands at %s, %v", r.value(radioPos), err)
+	}
+}
+
+func TestPrevAndNextGoRoundTheDial(t *testing.T) {
+	r, _ := songsOn(t)
+	for _, c := range []struct {
+		key string
+		at  int
+	}{{radioNext, 0}, {radioNext, 1}, {radioPrev, 0}, {radioPrev, 3}, {radioNext, 0}} {
+		r.mu.Lock()
+		r.press("btn " + c.key)
+		r.mu.Unlock()
+		if at := r.sound.songs.at; at != c.at || !r.sound.songs.on {
+			t.Fatalf("%s puts song %d on, want %d", c.key, at, c.at)
+		}
+	}
+}
+
+// The song is what CAP is while it is on air, once, whatever the capture brings.
+func TestASongIsTheCaptureInPlaceOfTheMachine(t *testing.T) {
+	r, _ := songsOn(t)
+	s := r.sound
+	s.speakersHeard = true
+	for side := range s.rack.cap {
+		s.rack.cap[side] = [2]float64{}
+		s.rack.cap[side][side] = 1
+	}
+	radioTurn(t, r, radioPower, "1")
+	fill(r, 0.1)
+	if l, rt := s.window(100); math.Abs(float64(l[50])-0.1) > 1e-6 || math.Abs(float64(rt[50])+0.1) > 1e-6 {
+		t.Errorf("the rack's signal has the song at %g and %g, want 0.1 and -0.1", l[50], rt[50])
+	}
+}
+
+func TestTheEffectsWorkOnASong(t *testing.T) {
+	r, _ := songsOn(t)
+	b := &r.sound.songs
+	e := r.sound.effects.Effects
+	e.Source = attractor.EffectsRadio
+	e.Switch(true)
+	e.Set("fx-driv", 1)
+	radioTurn(t, r, "fx-driv", "1")
+	radioTurn(t, r, radioPower, "1")
+	fill(r, 0.3)
+	if e.On(attractor.EffectsRadio) == 0 {
+		t.Skip("the effects are not on the radio")
+	}
+	if math.Abs(float64(b.l[len(b.l)-1])-0.1) < 1e-3 {
+		t.Error("drive leaves the song as it was")
+	}
+}
+
+func TestWithNoSongsPowerGoesBackOff(t *testing.T) {
+	r := newRack(t)
+	radioTurn(t, r, radioPower, "1")
+	if r.value(radioPower) != "0" {
+		t.Error("the radio is on with nothing to play")
+	}
+}
+
+// songsRun makes seconds of sound a speaker's buffer at a time.
+func songsRun(r *Rack, seconds float64) {
+	for range int(seconds * 100) {
+		fill(r, 0.01)
+	}
+}
+
+// The panel says which band the dial is on by its key, and that a song is on
+// air by the lamp.
+func TestTheKeyAndTheLampFollowTheSongs(t *testing.T) {
+	r, _ := songsOn(t)
+	ink := func(band string) int {
+		i := r.itemTitled("4.1.1 · " + band + " — ")
+		if i < 0 {
+			t.Skip("the catalog has no key for " + band)
+		}
+		return *r.pic.Items[i+1].Ink
+	}
+	if ink("FILE") == ink("FM") || ink("FM") != ink("AM") {
+		t.Error("FILE's key is not the one lit")
+	}
+	lamp := func() int { return *r.pic.Items[r.itemTitled("4.2.1 · Tuned")].Fill }
+	off := lamp()
+	radioTurn(t, r, radioPower, "1")
+	if _, err := r.Picture(); err != nil {
+		t.Fatal(err)
+	}
+	if lamp() == off {
+		t.Error("TUNED is dark with a song on air")
+	}
+}

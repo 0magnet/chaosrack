@@ -1,0 +1,172 @@
+//go:build !js
+
+// Package songplay reads song files for the native rack: WAV by itself, and any
+// other kind through ffmpeg where that is installed.
+package songplay
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"github.com/0magnet/chaosrack/pkg/resample"
+	"github.com/0magnet/chaosrack/pkg/songdeck"
+)
+
+// Folder is a folder of songs to play at Rate samples a second.
+type Folder struct {
+	dir    string
+	folder *songdeck.Folder
+	rate   int
+}
+
+// FolderOpen opens the folder dir.
+func FolderOpen(dir string, rate int) (*Folder, error) {
+	f, err := songdeck.FolderOpen(dir)
+	if err != nil {
+		return nil, err
+	}
+	return &Folder{dir: dir, folder: f, rate: rate}, nil
+}
+
+// Songs are the songs in the folder, by their paths in it.
+func (f *Folder) Songs() ([]string, error) { return f.folder.Songs() }
+
+// Open starts reading song name, from percent through it, on a goroutine of its
+// own: what is wrong with it is in the song's Err.
+func (f *Folder) Open(name string, from float64) *Song {
+	ctx, stop := context.WithCancel(context.Background())
+	s := &Song{stop: stop, room: make(chan struct{}, 1)}
+	go func() {
+		err := f.read(ctx, name, from, s)
+		if ctx.Err() != nil {
+			return
+		}
+		s.mu.Lock()
+		s.done, s.err = true, err
+		s.mu.Unlock()
+	}()
+	return s
+}
+
+// read reads the song into s until its end.
+func (f *Folder) read(ctx context.Context, name string, from float64, s *Song) error {
+	file, _, err := f.folder.Open(name)
+	if err != nil {
+		return err
+	}
+	defer file.Close() //nolint:errcheck // read only
+	if strings.EqualFold(filepath.Ext(name), ".wav") {
+		if w, err := wavOpen(file); err == nil {
+			return s.wavRead(ctx, w, from, f.rate)
+		}
+	}
+	return s.ffmpegRead(ctx, filepath.Join(f.dir, filepath.FromSlash(name)), from, f.rate)
+}
+
+// songAhead is how many seconds of a song are read before they are played.
+const songAhead = 1
+
+// Song is a song being read. Its samples are taken with Take.
+type Song struct {
+	stop   context.CancelFunc
+	room   chan struct{} // told that samples were taken
+	mu     sync.Mutex
+	ahead  []float32 // left and right in turn
+	length float64
+	start  float64
+	done   bool
+	err    error
+}
+
+// Take fills l and r with the next samples and answers how many there were: the
+// file may be slow, and it never waits.
+func (s *Song) Take(l, r []float32) int {
+	s.mu.Lock()
+	n := min(len(l), len(s.ahead)/2)
+	for i := range n {
+		l[i], r[i] = s.ahead[2*i], s.ahead[2*i+1]
+	}
+	s.ahead = s.ahead[2*n:]
+	s.mu.Unlock()
+	select {
+	case s.room <- struct{}{}:
+	default:
+	}
+	return n
+}
+
+// Length is how long the song is and Start where in it the reading began, in
+// seconds, 0 while that is not known.
+func (s *Song) Length() (length, start float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.length, s.start
+}
+
+// Ended reports whether every sample has been taken, and why there were no more
+// if that was not the song's end.
+func (s *Song) Ended() (ended bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.done && len(s.ahead) == 0, s.err
+}
+
+// Close stops the reading.
+func (s *Song) Close() { s.stop() }
+
+// lengthSet is the song's length found, and the seconds from percent of it are.
+func (s *Song) lengthSet(length, from float64) (start float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.length, s.start = length, length*min(max(from, 0), 100)/100
+	return s.start
+}
+
+// put adds samples, left and right in turn, once there is room for them.
+func (s *Song) put(ctx context.Context, p []float32, rate int) error {
+	for {
+		s.mu.Lock()
+		if len(s.ahead) < 2*songAhead*rate {
+			s.ahead = append(s.ahead, p...)
+			s.mu.Unlock()
+			return nil
+		}
+		s.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-s.room:
+		}
+	}
+}
+
+// wavRead reads w to its end.
+func (s *Song) wavRead(ctx context.Context, w *wavFile, from float64, rate int) error {
+	if err := w.seek(s.lengthSet(w.length(), from)); err != nil {
+		return err
+	}
+	var rs *resample.Resampler
+	if w.rate != rate {
+		rs = resample.New(w.rate, rate, 2)
+	}
+	for {
+		p, err := w.next()
+		if rs != nil {
+			p = rs.Push(p)
+		}
+		if perr := s.put(ctx, p, rate); perr != nil {
+			return perr
+		}
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("reading it: %w", err)
+		}
+	}
+}

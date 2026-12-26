@@ -33,6 +33,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/shader"
+	"github.com/0magnet/chaosrack/pkg/songplay"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -113,6 +114,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
 	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
 	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
+	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 	fs.StringVar(&rackScenes, "scenes", "", "the directory the MCP tool scene_write keeps scenes in (default: scenes inside --recordings)")
 }
@@ -254,6 +256,9 @@ var rackSets []string
 
 // controlsStart puts r's controls at --set's values.
 func controlsStart(r *rackhost.Rack) error {
+	if err := musicStart(r); err != nil {
+		return err
+	}
 	if s, err := rackStoreOpen(); err == nil {
 		r.StoreSet(s)
 	}
@@ -290,6 +295,31 @@ func controlsStart(r *rackhost.Rack) error {
 			return fmt.Errorf("--set %s: %w", s, err)
 		}
 	}
+	return nil
+}
+
+// rackMusic is --music of a rack run here: a folder of songs for the Radio, made
+// absolute as --shader's is.
+var rackMusic folderPath
+
+type folderPath struct{ shaderPath }
+
+func (p *folderPath) Type() string { return "folder" }
+
+// musicStart puts --music's songs on r's Radio.
+func musicStart(r *rackhost.Rack) error {
+	if rackMusic.shaderPath == "" {
+		return nil
+	}
+	folder, err := songplay.FolderOpen(rackMusic.String(), r.SampleRate())
+	if err != nil {
+		return fmt.Errorf("--music: %w", err)
+	}
+	songs, err := folder.Songs()
+	if err != nil {
+		return fmt.Errorf("--music: %w", err)
+	}
+	r.SongsSet(songs, func(name string, percent float64) rackhost.SongPlaying { return folder.Open(name, percent) })
 	return nil
 }
 

@@ -17,7 +17,7 @@ func TestTheRadioShowsTheStationsFound(t *testing.T) {
 	})
 	r.mu.Lock()
 	r.radioShow(found)
-	count := r.pic.Items[r.itemTitled("4.2.1 · Radio / LED readout / How many stations")].Text
+	count := r.pic.Items[r.itemTitled("4.2.1 · Radio / LED readout / How many")].Text
 	dial := len(r.radio.dial)
 	r.mu.Unlock()
 	if count != "  3" {

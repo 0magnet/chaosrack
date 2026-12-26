@@ -102,6 +102,7 @@ type sound struct {
 	drums  drumBank
 	dr     []float32
 	player player
+	songs  songBank   // the Radio's FILE band (songs.go)
 	loop   *loopBank  // the Looper (looper.go)
 	wander wanderBank // Wander (wander.go)
 	games  games
@@ -150,6 +151,7 @@ func newSound(c *chance) *sound {
 		fg.SetAmp(i, 1)
 	}
 	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
+	s.songs = songBank{way: 1, effects: attractor.NewEffectsSound(sampleRate)}
 	s.wireGames()
 	s.loopWire()
 	s.loopKit()
@@ -221,6 +223,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.drumSet(id)
 	case isPlayerControl(id):
 		more = r.playerSet(id)
+	case id == radioPower || id == radioLoop || id == radioPos:
+		more = r.songsSet(id)
 	case looper.Control(id):
 		more = r.loopSet(id)
 	case isKeysControl(id):
@@ -380,7 +384,7 @@ func (s *sound) heard() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.effects.ringing() {
+	if s.effects.ringing() || s.songs.sounding(s.effects.Effects) {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {
@@ -537,6 +541,28 @@ func (s *sound) matRender(n int) bool {
 	return true
 }
 
+// captured makes the capture's next n samples, if they are heard: the song on
+// air, or what the machine plays. own is there where that is the rack's own
+// speakers, and passes whether they may be read past it.
+func (s *sound) captured(n int, heard bool) (own *speakersOwn, passes bool) {
+	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
+	if s.songs.render(s.effects.Effects, s.nowMS(), n) {
+		copy(s.capL, s.songs.l)
+		copy(s.capR, s.songs.r)
+		return nil, false
+	}
+	if heard {
+		s.capt.take(s.capL, s.capR, n)
+	} else {
+		clear(s.capL)
+		clear(s.capR)
+	}
+	if s.speakersHeard || s.capt.loopback {
+		own = &speakersOwn{spk: &s.spkNow}
+	}
+	return own, s.capt.passes(s)
+}
+
 // render makes the next len(left) samples of every source: the speakers'
 // mix into left and right, and the rack's signal into its ring. Called with
 // the sound's lock held.
@@ -569,13 +595,7 @@ func (s *sound) render(left, right []float32) {
 	}
 	s.loopRender(n)
 	busOn, modOn := s.rack.on(), s.mod.on()
-	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
-	if busOn && s.rack.capOn() || modOn && s.mod.capOn() || s.observedCapture() {
-		s.capt.take(s.capL, s.capR, n)
-	} else {
-		clear(s.capL)
-		clear(s.capR)
-	}
+	own, passes := s.captured(n, busOn && s.rack.capOn() || modOn && s.mod.capOn() || s.observedCapture())
 	fxOn := s.games.sounding()
 	if fxOn {
 		s.fx = grown(s.fx, n)
@@ -589,12 +609,8 @@ func (s *sound) render(left, right []float32) {
 	kyPin := (s.spk[0][srcKY] + s.spk[1][srcKY]) / 2
 	drPin := (s.spk[0][srcDR] + s.spk[1][srcDR]) / 2
 	k := levelShare
-	var own *speakersOwn
-	if s.speakersHeard || s.capt.loopback {
-		own = &speakersOwn{spk: &s.spkNow}
-	}
 	s.rack.own, s.mod.own = own, own
-	passes, speakers := s.capt.passes(s), speakersOwn{spk: &s.spkNow}
+	speakers := speakersOwn{spk: &s.spkNow}
 	if cap(s.columns) < n {
 		s.columns = make([]soundMade, n)
 	}
@@ -657,6 +673,7 @@ func (s *sound) render(left, right []float32) {
 				rt += layers[i][1] * s.spk[1][srcL1+i]
 			}
 		}
+		l, rt = s.songs.beside(j, l, rt)
 		s.loopWatched(ky, layers)
 		l, rt = s.ducked(l, rt, v[srcDR])
 		left[j], right[j] = float32(l), float32(rt)
