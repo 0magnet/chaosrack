@@ -65,6 +65,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"mandelbrot", 7836, 21455.22},
 		{"hopf", 3550, 10748.36},
 		{"hilbert", 1168, 4322.73},
+		{"vibration", 4479, 14863.06},
 	} {
 		fig := NewSoundFigure(c.key)
 		for _, k := range ModelOf(c.key).Knobs {

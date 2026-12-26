@@ -316,6 +316,10 @@ var rackPortraits = map[string]rackPortrait{
 		link: played("lw=2&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
 		whole: true, caption: chordNames(songChords),
 	},
+	"vibration": {
+		link: "lw=2&rot=35,30,0", seconds: 6, loopPx: 360,
+		move: func(s float64) [][2]string { return knobs("vibration-phase", int(360*s+0.5)) },
+	},
 	// Scope figures and games.
 	"lissajou": {link: "lw=3&gs=3&gc=4&rot=20,30,0", seconds: 8, turn: wholeTurn,
 		move: func(s float64) [][2]string {
