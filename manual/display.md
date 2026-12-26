@@ -57,7 +57,7 @@ Skin — what is painted on the model's surface
 - <!-- key: skin-visual=termanim --> animation — a terminal animation (the Program picker's, matrix rain by default) is wrapped round the model's surface
 - <!-- key: skin-visual=desk --> desk — the whole 3-D desktop is wrapped round the model's surface
 - <!-- key: skin-visual=shader --> shader — the shader that BEHIND and the Shader model draw, square, wrapped round the surface as the camera is. It needs WebGL 2 (the page) or GL ES 3 (the Gio window). The rack drawn on the CPU says so on its status line. BEHIND's B button shows the shader's knobs in the bank
-- <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles, a soap film without bending an angle, a knot's tube as often as fits along it, each face of a 4-D Solid
+- <!-- key: skin-visual=camera --> camera — the camera (CAM) wrapped round the surface: round the sphere by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles, a soap film without bending an angle, a knot's tube as often as fits along it, the faces of a 4-D Solid, with one picture round the 120-cell and the 600-cell
 
 ### Background color behind the model
 
