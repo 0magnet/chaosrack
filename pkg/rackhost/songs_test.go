@@ -421,7 +421,8 @@ func TestTUNEPicksTheSong(t *testing.T) {
 	}
 	radioTurned(t, r, reset, 0)
 	now = now.Add(time.Second)
-	if fill(r, 0.05); r.sound.songs.at != 0 || !r.sound.songs.on {
+	fill(r, 0.05)
+	if r.sound.songs.at != 0 || !r.sound.songs.on {
 		t.Errorf("TUNE's reset leaves the needle on song %d", r.sound.songs.at)
 	}
 	// Prev and Next turn the knob with them.
@@ -432,7 +433,8 @@ func TestTUNEPicksTheSong(t *testing.T) {
 	radioTurned(t, r, knob, 1)
 	radioTurn(t, r, radioPower, "0")
 	now = now.Add(time.Second)
-	if fill(r, 0.05); r.sound.songs.playing() {
+	fill(r, 0.05)
+	if r.sound.songs.playing() {
 		t.Error("a song starts after Power is off")
 	}
 }
