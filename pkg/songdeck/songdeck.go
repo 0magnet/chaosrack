@@ -4,7 +4,6 @@
 package songdeck
 
 import (
-	"cmp"
 	"path"
 	"slices"
 	"strconv"
@@ -60,43 +59,44 @@ func Title(name string) string {
 // Sort puts songs in the order of the dial, by nameOf's paths: folder by folder
 // and by name, with a number in one read as a number.
 func Sort[S any](songs []S, nameOf func(S) string) {
-	slices.SortStableFunc(songs, func(a, b S) int { return nameCompare(nameOf(a), nameOf(b)) })
+	type keyed struct {
+		song S
+		key  string
+	}
+	order := make([]keyed, len(songs))
+	for i, s := range songs {
+		order[i] = keyed{s, nameKey(nameOf(s))}
+	}
+	slices.SortStableFunc(order, func(a, b keyed) int { return strings.Compare(a.key, b.key) })
+	for i, k := range order {
+		songs[i] = k.song
+	}
 }
 
-// nameCompare orders two paths, with 2 before 10 and no regard to case. A
-// folder's end sorts before any letter, so its songs stay together.
-func nameCompare(a, b string) int {
-	fold := func(s string) []rune { return []rune(strings.ReplaceAll(strings.ToLower(s), "/", "\x00")) }
-	x, y := fold(a), fold(b)
-	for len(x) > 0 && len(y) > 0 {
-		if unicode.IsDigit(x[0]) && unicode.IsDigit(y[0]) {
-			var m, n []rune
-			m, x = numberCut(x)
-			n, y = numberCut(y)
-			if c := cmp.Or(cmp.Compare(len(m), len(n)), slices.Compare(m, n)); c != 0 {
-				return c
-			}
+// nameKey is what sorts path name: 2 before 10, no regard to case, and the end
+// of a folder's name before any letter, so that its songs stay together.
+func nameKey(name string) string {
+	var key strings.Builder
+	in := []rune(strings.ReplaceAll(strings.ToLower(name), "/", "\x00"))
+	for len(in) > 0 {
+		if !unicode.IsDigit(in[0]) {
+			key.WriteRune(in[0])
+			in = in[1:]
 			continue
 		}
-		if x[0] != y[0] {
-			return cmp.Compare(x[0], y[0])
+		n := 0
+		for n < len(in) && unicode.IsDigit(in[n]) {
+			n++
 		}
-		x, y = x[1:], y[1:]
+		number := in[:n]
+		for len(number) > 1 && number[0] == '0' {
+			number = number[1:]
+		}
+		// The longer number is the larger, so its length goes first.
+		key.WriteString("0" + string(rune(len(number))) + string(number)) //nolint:gosec // a name is short
+		in = in[n:]
 	}
-	return cmp.Compare(len(x), len(y))
-}
-
-// numberCut is the number r starts with, without its leading zeros, and the rest.
-func numberCut(r []rune) (number, rest []rune) {
-	n := 0
-	for n < len(r) && unicode.IsDigit(r[n]) {
-		n++
-	}
-	number, rest = r[:n], r[n:]
-	for len(number) > 1 && number[0] == '0' {
-		number = number[1:]
-	}
-	return number, rest
+	return key.String()
 }
 
 // After is the song by along from song at of count, and not ok past either end.
