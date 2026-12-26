@@ -29,6 +29,9 @@ var radioPage = radiobrowser.Page{Secure: true, HLS: true}
 // radioRetries are the waits between rounds of the mirrors, as the page's.
 var radioRetries = []time.Duration{2 * time.Second, 3 * time.Second, 5 * time.Second, 8 * time.Second, 12 * time.Second}
 
+// radioBands are the bands, as BAND has them.
+var radioBands = []radiobrowser.Band{radiobrowser.BandFM, radiobrowser.BandAM, radiobrowser.BandNet, radiobrowser.BandFile}
+
 // radioShown is what the Radio shows, and the overlay items of its dial.
 type radioShown struct {
 	band     radiobrowser.Band
@@ -38,6 +41,9 @@ type radioShown struct {
 	// filing is whether the dial has songs (songs.go), and showing whether the
 	// rack is turning the Radio's own controls to where the song is.
 	filing, showing bool
+	// told is what the status line says until toldUntil (radioTell).
+	told      string
+	toldUntil time.Time
 	// shown and needle are what the readouts and the dial were last drawn from.
 	shown, needle string
 }
@@ -185,7 +191,7 @@ func (r *Rack) lampLight(i int, on bool) {
 // key's letters are the item after it.
 func (r *Rack) radioBandKeys() {
 	letters := map[radiobrowser.Band]int{}
-	for _, b := range []radiobrowser.Band{radiobrowser.BandFM, radiobrowser.BandAM, radiobrowser.BandNet, radiobrowser.BandFile} {
+	for _, b := range radioBands {
 		if i := r.itemTitled("4.1.1 · " + b.String() + " — "); i >= 0 && r.pic.Items[i+1] != nil {
 			letters[b] = i + 1
 		}

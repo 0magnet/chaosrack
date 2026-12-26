@@ -227,7 +227,7 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.drumSet(id)
 	case isPlayerControl(id):
 		more = r.playerSet(id)
-	case id == radioPower || id == radioLoop || id == radioPos:
+	case id == radioPower || id == radioLoop || id == radioPos || id == radioBand || id == radioTune:
 		more = r.songsSet(id)
 	case strings.HasPrefix(id, attractor.VideoControls):
 		more = r.videoSet(id)
@@ -392,7 +392,7 @@ func (s *sound) heard() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.effects.ringing() || s.video.on || s.songs.on {
+	if s.effects.ringing() || s.video.on || s.songs.playing() {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {

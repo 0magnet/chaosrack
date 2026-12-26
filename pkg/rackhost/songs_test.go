@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -363,5 +364,89 @@ func TestPOSLeavesASongWithNoLengthAlone(t *testing.T) {
 	songsRun(r, 0.1)
 	if _, err := r.Picture(); err != nil || opened != 1 || r.value(radioPos) != "0" {
 		t.Errorf("%d starts, POS at %s, %v", opened, r.value(radioPos), err)
+	}
+}
+
+// radioStatus is what the Radio's status line says.
+func radioStatus(t *testing.T, r *Rack) string {
+	t.Helper()
+	p, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range p.Items {
+		if it != nil && it.DotChars == radioStatusChars && strings.HasPrefix(it.Title, "4.2.1 · ") {
+			return it.Text
+		}
+	}
+	t.Fatal("the Radio has no status line")
+	return ""
+}
+
+// radioTurned is a turn of the wheel by delta, or a click with none, on part
+// title of the Radio.
+func radioTurned(t *testing.T, r *Rack, title string, delta float64) {
+	t.Helper()
+	i := r.itemTitled(title)
+	if i < 0 {
+		t.Fatalf("no %q", title)
+	}
+	kind := "wheel"
+	if delta == 0 {
+		kind = "click"
+	}
+	it := r.pic.Items[i]
+	if err := r.Act(0, it.X+it.W/2, it.Y+it.H/2, kind, delta); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTUNEPicksTheSong(t *testing.T) {
+	r, opened := songsOn(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	const knob, reset = "4.11.2 · Radio / tune / selector knob", "4.11.2 · Radio / tune / reset"
+	radioTurned(t, r, knob, 1)
+	radioTurned(t, r, knob, 1)
+	radioTurned(t, r, knob, 1)
+	if p := peakOf(fill(r, 0.05)); p != 0 || len(*opened) != 0 {
+		t.Fatalf("a song plays before the knob rests: %g, %d opened", p, len(*opened))
+	}
+	now = now.Add(time.Second)
+	if p := peakOf(fill(r, 0.05)); math.Abs(p-0.4) > 1e-3 || len(*opened) != 1 {
+		t.Fatalf("at the fourth song the rack plays %g, %d opened", p, len(*opened))
+	}
+	if _, err := r.Picture(); err != nil || r.value(radioTune) != "4" || r.value(radioPower) != "1" {
+		t.Errorf("TUNE at %s, Power at %s, %v", r.value(radioTune), r.value(radioPower), err)
+	}
+	radioTurned(t, r, reset, 0)
+	now = now.Add(time.Second)
+	if fill(r, 0.05); r.sound.songs.at != 0 || !r.sound.songs.on {
+		t.Errorf("TUNE's reset leaves the needle on song %d", r.sound.songs.at)
+	}
+	// Prev and Next turn the knob with them.
+	r.radioPress(radioNext)
+	if _, err := r.Picture(); err != nil || r.value(radioTune) != "2" {
+		t.Errorf("after Next TUNE stands at %s, %v", r.value(radioTune), err)
+	}
+	radioTurned(t, r, knob, 1)
+	radioTurn(t, r, radioPower, "0")
+	now = now.Add(time.Second)
+	if fill(r, 0.05); r.sound.songs.playing() {
+		t.Error("a song starts after Power is off")
+	}
+}
+
+func TestBANDSaysThatOnlyFILEPlays(t *testing.T) {
+	r, _ := songsOn(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	radioTurned(t, r, "4.1.1 · Radio / Band / selector knob", 1)
+	if said := radioStatus(t, r); !strings.Contains(said, "only FILE") || r.value(radioBand) != "FILE" {
+		t.Errorf("BAND at %s, and the dial says %q", r.value(radioBand), said)
+	}
+	now = now.Add(radioTold + time.Second)
+	if said := radioStatus(t, r); said != "off" {
+		t.Errorf("later the dial says %q", said)
 	}
 }
