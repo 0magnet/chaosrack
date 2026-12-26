@@ -31,14 +31,14 @@ gen-v-dcy	12.7	mini knob: ring LEDs and letter
 gen-v-env	5.2	
 gen-v-freq	9.7	
 gen-v-lvl	5.2	
-gen-v-out	8.9	mini knob: ring LEDs and letter
+gen-v-out	9.7	mini knob: ring LEDs and letter
 gen-v-wave	5.4	
 gen-x-atk	10.1	mini knob: ring LEDs and letter
 gen-x-dcy	10.7	mini knob: ring LEDs and letter
 gen-x-env	4.6	
 gen-x-freq	8.9	
 gen-x-lvl	4.6	
-gen-x-out	7.5	mini knob: ring LEDs and letter
+gen-x-out	8.5	mini knob: ring LEDs and letter
 gen-x-wave	5.0	
 gen-y-atk	9.9	mini knob: ring LEDs and letter
 gen-y-dcy	10.3	mini knob: ring LEDs and letter
@@ -52,7 +52,7 @@ gen-z-dcy	11.1	mini knob: ring LEDs and letter
 gen-z-env	5.0	
 gen-z-freq	8.8	
 gen-z-lvl	5.0	
-gen-z-out	8.3	mini knob: ring LEDs and letter
+gen-z-out	9.1	mini knob: ring LEDs and letter
 gen-z-wave	4.8	
 globe-dim	3.2	
 globe-lat	3.3	
@@ -218,13 +218,13 @@ ring-sw	5.3	switch thumb drop shadow
 rotation-controls-x	4.8	
 rotation-controls-y	4.9	
 rotation-controls-z	4.7	
-scope-chan	10.1	
+scope-chan	11.0	
 scope-focus	10.9	mini knob: ring LEDs and letter
 scope-grat	7.9	
 scope-hpos	5.8	mini knob: ring LEDs and letter
 scope-illum	8.5	mini knob: ring LEDs and letter
 scope-in1	5.9	
-scope-in2	6.1	
+scope-in2	6.8	
 scope-intens	4.1	
 scope-slope	3.9	
 scope-time	6.3	
@@ -232,12 +232,12 @@ scope-tmode	3.9
 scope-trig	3.9	
 scope-volts	6.0	
 scope-vpos	12.0	mini knob: ring LEDs and letter
-scope2-chan	9.2	
+scope2-chan	10.1	
 scope2-focus	10.4	mini knob: ring LEDs and letter
-scope2-hpos	6.3	mini knob: ring LEDs and letter
+scope2-hpos	7.2	mini knob: ring LEDs and letter
 scope2-illum	8.1	mini knob: ring LEDs and letter
-scope2-in1	5.8	
-scope2-in2	7.1	
+scope2-in1	6.7	
+scope2-in2	8.2	
 scope2-intens	4.0	
 scope2-slope	4.1	
 scope2-time	6.3	
@@ -247,7 +247,7 @@ scope2-volts	5.9
 scope2-vpos	12.2	mini knob: ring LEDs and letter
 scope3-chan	9.2	
 scope3-focus	12.1	mini knob: ring LEDs and letter
-scope3-hpos	7.1	mini knob: ring LEDs and letter
+scope3-hpos	7.8	mini knob: ring LEDs and letter
 scope3-illum	8.8	mini knob: ring LEDs and letter
 scope3-in1	5.6	
 scope3-in2	9.4	
@@ -258,9 +258,9 @@ scope3-tmode	4.2
 scope3-trig	4.2	
 scope3-volts	5.8	
 scope3-vpos	12.3	mini knob: ring LEDs and letter
-scope4-chan	8.6	
+scope4-chan	9.5	
 scope4-focus	12.8	mini knob: ring LEDs and letter
-scope4-hpos	5.7	mini knob: ring LEDs and letter
+scope4-hpos	6.4	mini knob: ring LEDs and letter
 scope4-illum	10.6	mini knob: ring LEDs and letter
 scope4-in1	7.2	
 scope4-in2	7.8	
@@ -306,16 +306,16 @@ syn-lfod	4.5
 syn-lfor	4.5	
 syn-lfot	4.5	
 syn-lfow	4.5	
-syn-name	5.3	the hint in the empty field is not drawn natively
+syn-name	6.0	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
 syn-outl	5.3	the hint in the empty field is not drawn natively
 syn-pan	5.6	
 syn-part	3.3	
 syn-phas	4.2	
-syn-prat	10.9	mini knob: half a pixel at its rim and pointer
-syn-preset	5.3	the hint in the empty field is not drawn natively
-syn-rato	3.4	
+syn-prat	11.7	mini knob: half a pixel at its rim and pointer
+syn-preset	6.0	the hint in the empty field is not drawn natively
+syn-rato	4.1	
 syn-rel	3.8	
 syn-reso	4.0	
 syn-root	4.5	
