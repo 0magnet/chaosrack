@@ -21,7 +21,7 @@ const cardHead = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp usampler3D;
-uniform vec4 grid;    // step, side, first point, points a row
+uniform vec2 grid;    // points a side, and the first of these
 uniform vec3 view;    // the middle and half the side
 uniform float slice;
 uniform vec2 k;       // the constants
@@ -42,9 +42,9 @@ out vec4 color;
 
 const cardMain = `
 void main() {
-  float at = grid.z + floor(gl_FragCoord.y) * grid.w + floor(gl_FragCoord.x);
-  float row = floor(at / grid.w);
-  vec2 p = (vec2(at - row * grid.w, row) * grid.x + 0.5) * 2.0 / grid.y - 1.0;
+  float at = grid.y + floor(gl_FragCoord.y) * grid.x + floor(gl_FragCoord.x);
+  float row = floor((at + 0.5) / grid.x);
+  vec2 p = (vec2(at - row * grid.x, row) + 0.5) * 2.0 / grid.x - 1.0;
   vec4 v = start(view.xy + view.z * vec2(p.x, -p.y));
   ivec4 stay = ivec4(0);
   float before = -1.0;

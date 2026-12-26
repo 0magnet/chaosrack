@@ -446,7 +446,7 @@ func (e *Explorer) Under(see func(p [3]float64) (sx, sy, near float64), sx, sy f
 		}
 	}
 	for range 12 {
-		const nudge = 1e-4
+		const nudge = 0.02 // the page's view counts in single precision
 		px, py, _ := see(e.lift(x, y, level))
 		ax, ay, _ := see(e.lift(x+nudge, y, level))
 		bx, by, _ := see(e.lift(x, y+nudge, level))
@@ -457,7 +457,7 @@ func (e *Explorer) Under(see func(p [3]float64) (sx, sy, near float64), sx, sy f
 		}
 		dx, dy := ((sx-px)*by-(sy-py)*bx)/turn, ((sy-py)*ax-(sx-px)*ay)/turn
 		x, y = x+dx, y+dy
-		if math.Abs(dx)+math.Abs(dy) < 1e-7 {
+		if math.Abs(dx)+math.Abs(dy) < 1e-4 {
 			return x, y, true
 		}
 	}

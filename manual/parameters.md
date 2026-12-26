@@ -2654,7 +2654,7 @@ The system's first constant, as knob A has it.
 <!-- key: ro.b -->
 The system's second constant, as knob B has it.
 
-<!-- key: ro.ends -->
+<!-- key: ro.n -->
 How many final patterns there are, with one more where some starts fly away for good. A + after it says that more than one start in a hundred on the map has not settled in its time.
 
 ### Hopf Rings readouts

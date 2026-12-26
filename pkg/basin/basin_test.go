@@ -247,7 +247,7 @@ func TestWorkIsEveryPointRun(t *testing.T) {
 			c.Work(0)
 		}
 		for k := range c.Ends {
-			p := c.startAt(k%c.Side, k/c.Side)
+			p := c.startAt(k)
 			if end, took := c.Known.Settle(&p); end != c.Ends[k] || end != EndNone && math.Abs(took-float64(c.Ticks[k])) > 1 {
 				t.Errorf("%s: point %d ends in %d after %v, not %d after %v", Systems[i].Name, k, end, took, c.Ends[k], c.Ticks[k])
 				break
@@ -300,7 +300,8 @@ func TestWayGoesWhereTheMapSays(t *testing.T) {
 func TestUnderIsWhereThePointIs(t *testing.T) {
 	sin, cos := math.Sincos(0.6)
 	see := func(p [3]float64) (x, y, near float64) { // from above the front, far off
-		return 100 + 30*p[0], 100 - 30*(cos*p[1]-sin*p[2]), sin*p[1] + cos*p[2]
+		x, y = 100+30*p[0], 100-30*(cos*p[1]-sin*p[2])
+		return float64(float32(x)), float64(float32(y)), sin*p[1] + cos*p[2]
 	}
 	e := NewExplorer()
 	e.Atlas = Atlas{Side: 64, First: 8}

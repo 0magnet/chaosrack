@@ -23,9 +23,9 @@ type View struct {
 // Chart is a map being made, coarse at first and then finer.
 type Chart struct {
 	View View
-	// Side is how many points there are across and up in the end.
-	Side  int
-	Known *Ends
+	// Side is how many points there are across and up now, and Most in the end.
+	Side, Most int
+	Known      *Ends
 	// Ends is what the points end in, by rows from the top: a number in
 	// Known.List, EndNone or EndGone. One not run yet has the nearest one's.
 	Ends  []uint8
@@ -35,8 +35,8 @@ type Chart struct {
 	// Change is another number whenever a point has been run.
 	Change int
 
-	step  int // how far apart the points being run now are
-	next  int // the next of them, counted along the rows
+	done  bool
+	next  int // the next point to run, counted along the rows
 	left  int // how many there are
 	known int // how many ends were known when this round of them began
 
@@ -53,54 +53,50 @@ type chartCount struct {
 	gone               bool
 }
 
-// Span is some of the points of a Chart: every Step across and down, Count of
-// them from the one numbered From, along the rows.
-type Span struct{ Step, From, Count int }
+// Span is some of the points of a Chart with Side of them across and up: Count
+// from the one numbered From, along the rows.
+type Span struct{ Side, From, Count int }
 
 // SystemOf is the system v is of.
 func SystemOf(v View) *System { return &Systems[min(max(v.System, 0), len(Systems)-1)] }
 
-// newChart is a map with side points a side, begun with first across.
-func newChart(v View, known *Ends, side, first int) *Chart {
-	c := &Chart{View: v, Side: side, Known: known, Ends: make([]uint8, side*side), Ticks: make([]float32, side*side)}
-	for i := range c.Ends {
-		c.Ends[i] = EndNone
-	}
-	c.fresh = [2]int{0, side}
-	c.level(side / first)
+// newChart is a map with most points a side in the end, begun with first across.
+func newChart(v View, known *Ends, most, first int) *Chart {
+	c := &Chart{View: v, Most: most, Known: known}
+	c.round(first)
 	return c
 }
 
-func (c *Chart) level(step int) {
-	c.step, c.next, c.left, c.known = step, 0, 0, len(c.Known.List)
-	if step > 0 {
-		c.left = (c.Side / step) * (c.Side / step)
+// round has every point be run, side across and up. Until they are, each ends
+// as the one of the last round there does.
+func (c *Chart) round(side int) {
+	c.done, c.next, c.left, c.known = false, 0, side*side, len(c.Known.List)
+	if side == c.Side {
+		return
 	}
+	ends, ticks := make([]uint8, side*side), make([]float32, side*side)
+	for i := range ends {
+		if ends[i] = EndNone; c.Side > 0 {
+			from := i/side*c.Side/side*c.Side + i%side*c.Side/side
+			ends[i], ticks[i] = c.Ends[from], c.Ticks[from]
+		}
+	}
+	c.Side, c.Ends, c.Ticks, c.painted = side, ends, ticks, nil
+	c.Change++
 }
 
-// Across is how many points a row of s has.
-func (c *Chart) Across(s Span) int { return c.Side / s.Step }
-
-// Finished reports whether every point has been run, and Begun whether there is
-// a whole map, however coarse.
-func (c *Chart) Finished() bool { return c.step == 0 }
+// Finished reports whether every point has been run, as many as there will be.
+func (c *Chart) Finished() bool { return c.done }
 
 // Begun is whether there is a whole map, however coarse.
 func (c *Chart) Begun() bool { return c.Slow > 0 }
 
 // Next is the next count points to run, or fewer where a round of them ends.
 func (c *Chart) Next(count int) Span {
-	s := Span{c.step, c.next, min(count, c.left)}
+	s := Span{c.Side, c.next, min(count, c.left)}
 	c.next += s.Count
 	c.left -= s.Count
 	return s
-}
-
-// At is where in the map point i of s is.
-func (c *Chart) At(s Span, i int) (x, y int) {
-	across := c.Across(s)
-	at := s.From + i
-	return at % across * s.Step, at / across * s.Step
 }
 
 // Place is where the point at x, y of the map is in the system's own numbers.
@@ -124,38 +120,42 @@ func (v View) Start(x, y float64) State {
 	return s.Start(px, py, s.Slice.At(v.Slice))
 }
 
-// startAt is the state point x, y of the chart starts from.
-func (c *Chart) startAt(x, y int) State {
+// startAt is the state point i of the chart starts from.
+func (c *Chart) startAt(i int) State {
 	k := 2 / float64(c.Side)
-	return c.View.Start((float64(x)+0.5)*k-1, 1-(float64(y)+0.5)*k)
+	return c.View.Start((float64(i%c.Side)+0.5)*k-1, 1-(float64(i/c.Side)+0.5)*k)
 }
 
-// Put has the points of s end in ends after ticks, which it may change where
-// one that ended in nothing shows an end that was not known.
+// Put has the points of s end in ends after ticks, but where one that ended in
+// nothing shows an end that was not known.
 func (c *Chart) Put(s Span, ends []uint8, ticks []float32) {
-	_, first := c.At(s, 0)
-	_, last := c.At(s, s.Count-1)
-	c.fresh = [2]int{min(c.fresh[0], first-s.Step), max(c.fresh[1], last+s.Step)}
+	if s.Side != c.Side || s.Count == 0 {
+		return
+	}
+	copy(c.Ends[s.From:], ends[:s.Count])
+	copy(c.Ticks[s.From:], ticks[:s.Count])
+	c.fresh = [2]int{min(c.fresh[0], s.From/c.Side), max(c.fresh[1], (s.From+s.Count-1)/c.Side+1)}
 	begin := time.Now()
-	for i := range s.Count {
-		x, y := c.At(s, i)
-		if ends[i] == EndNone && time.Since(begin) < putLong {
-			ends[i], ticks[i] = c.Known.found(c.startAt(x, y), ticks[i])
+	for i := s.From; i < s.From+s.Count; i++ {
+		if c.Ends[i] == EndNone && time.Since(begin) < putLong {
+			c.Ends[i], c.Ticks[i] = c.Known.found(c.startAt(i), c.Ticks[i])
 		}
-		c.fill(s.Step, x, y, ends[i], ticks[i])
 	}
 	c.Change++
 	if c.left > 0 {
 		return
 	}
-	if s.Step >= c.Side/shadeAcross || !c.Begun() {
-		c.shadeFit(s.Step)
+	if c.Side <= shadeAcross || !c.Begun() {
+		c.shadeFit()
 	}
-	step := s.Step / 2
-	if c.outgrown() {
-		step = s.Step // again, for those that ended in what was not known yet
+	switch {
+	case c.outgrown():
+		c.round(c.Side) // for those that ended in what was not known yet
+	case c.Side < c.Most:
+		c.round(min(2*c.Side, c.Most))
+	default:
+		c.done = true
 	}
-	c.level(step)
 }
 
 // putLong is how long the points of a Put that ended in nothing are looked at.
@@ -173,7 +173,7 @@ func (c *Chart) Renew() {
 	switch {
 	case !c.Finished():
 	case c.outgrown():
-		c.level(1)
+		c.round(c.Side)
 	default:
 		c.known = len(c.Known.List)
 	}
@@ -183,15 +183,13 @@ func (c *Chart) Renew() {
 // would change while the picture is being filled in.
 const shadeAcross = 64
 
-// shadeFit takes the shade's range from the points a step apart: from the
-// quickest to the slowest but a few.
-func (c *Chart) shadeFit(step int) {
+// shadeFit takes the shade's range from the points, from the quickest to the
+// slowest but a few.
+func (c *Chart) shadeFit() {
 	var all []float32
-	for y := 0; y < c.Side; y += step {
-		for x := 0; x < c.Side; x += step {
-			if i := y*c.Side + x; c.Ends[i] != EndNone {
-				all = append(all, c.Ticks[i])
-			}
+	for i, end := range c.Ends {
+		if end != EndNone {
+			all = append(all, c.Ticks[i])
 		}
 	}
 	c.Quick, c.Slow = 0, 1
@@ -218,21 +216,6 @@ func (e *Ends) found(v State, ticks float32) (uint8, float32) {
 	return EndNone, ticks
 }
 
-// ran reports whether the round before s ran the point at x, y.
-func (c *Chart) ran(s Span, x, y int) bool {
-	return c.Begun() && (x|y)&(2*s.Step-1) == 0 && c.Ends[y*c.Side+x] != EndNone
-}
-
-// fill has the square around x, y end as that does.
-func (c *Chart) fill(step, x, y int, end uint8, ticks float32) {
-	for row := max(y-step/2, 0); row < min(y+(step+1)/2, c.Side); row++ {
-		from, to := row*c.Side+max(x-step/2, 0), row*c.Side+min(x+(step+1)/2, c.Side)
-		for i := from; i < to; i++ {
-			c.Ends[i], c.Ticks[i] = end, ticks
-		}
-	}
-}
-
 // Work runs points for about as long as given, and until there is a whole map.
 func (c *Chart) Work(long time.Duration) {
 	begin := time.Now()
@@ -242,12 +225,7 @@ func (c *Chart) Work(long time.Duration) {
 		s := c.Next(len(ends))
 		run := func(from int) {
 			for i := from; i < s.Count; i += workers {
-				x, y := c.At(s, i)
-				if c.ran(s, x, y) {
-					ends[i], ticks[i] = c.Ends[y*c.Side+x], c.Ticks[y*c.Side+x]
-					continue
-				}
-				v := c.startAt(x, y)
+				v := c.startAt(s.From + i)
 				end, took := c.Known.Settle(&v)
 				ends[i], ticks[i] = end, float32(took)
 			}
@@ -358,7 +336,7 @@ func (c *Chart) Painting(shade float64) *rasterview.Painting {
 // several settings at once and for a knob turned back.
 type Atlas struct {
 	// Side is how many points across the maps have in the end, and First how
-	// many they begin with.
+	// many they begin with, which doubles to it.
 	Side, First int
 
 	charts []*Chart // the one asked for last at the end

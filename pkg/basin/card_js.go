@@ -23,6 +23,7 @@ type Card struct {
 	given              float64  // how much of this frame's share is given away
 	none               bool     // there is no card, or it cannot do this
 	aside              js.Value // the extension that compiles without waiting
+	clock              js.Value // and the one that says how long the card took
 }
 
 // cardLaw is a system's program.
@@ -39,7 +40,8 @@ type cardRun struct {
 	span   Span
 	buffer js.Value
 	fence  js.Value
-	frames int // how many frames it has been there
+	query  js.Value // what it took the card
+	given  time.Time
 }
 
 const (
@@ -51,8 +53,12 @@ const (
 	// cardHigh how high.
 	cardWide = 512
 	cardHigh = 512
-	// cardFew is the least it is given at a time.
-	cardFew = 2048
+	// cardFew is the least it is given at a time, and cardShare how many
+	// milliseconds of a frame it is to take.
+	cardFew   = 1024
+	cardShare = 5.0
+	// cardLate is after how long it is given less, where it has no clock.
+	cardLate = 40 * time.Millisecond
 )
 
 // Ready reports whether there is a card for it, and makes it ready.
@@ -76,6 +82,7 @@ func (d *Card) Ready() bool {
 	}
 	d.gl, d.none = gl, false
 	d.aside = gl.Call("getExtension", "KHR_parallel_shader_compile")
+	d.clock = gl.Call("getExtension", "EXT_disjoint_timer_query_webgl2")
 	d.laws, d.points = map[string]*cardLaw{}, cardFirst*cardFirst
 	d.texture = gl.Call("createTexture")
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), d.texture)
@@ -116,12 +123,15 @@ func (d *Card) Settle(c *Chart) bool {
 		return true // the card has its share of this frame
 	}
 	if !c.Begun() && c.next == 0 {
-		c.level(min(c.step, c.Side/cardFirst))
+		first := cardFirst
+		for first > c.Side && first*first > 2*int(d.points) {
+			first /= 2
+		}
+		c.round(first)
 	}
 	want := int(d.points)
-	across := c.Side / c.step
 	if want < c.left && c.Begun() {
-		want = max(want/across, 1) * across
+		want = max(want/c.Side, 1) * c.Side
 	} else if !c.Begun() {
 		want = c.left // a whole map, however coarse, at once
 	}
@@ -135,7 +145,7 @@ func (d *Card) Settle(c *Chart) bool {
 func (d *Card) lost() {
 	d.none = true
 	for _, r := range d.under {
-		r.chart.level(r.span.Step)
+		r.chart.round(r.span.Side)
 	}
 	d.under = nil
 }
@@ -147,9 +157,6 @@ func (d *Card) frameNote() {
 		return // the same one, another cell of the Grid
 	}
 	d.frame, d.given = now, 0
-	for _, r := range d.under {
-		r.frames++
-	}
 }
 
 // at reports whether the card is at c.
@@ -229,7 +236,6 @@ func (d *Card) give(c *Chart, law *cardLaw, s Span) {
 	slice := system.Slice.At(c.View.Slice)
 	a, b := system.A.At(c.View.A), system.B.At(c.View.B)
 	midX, midY := c.View.Place(0, 0)
-	set("grid", "uniform4fv", float64(s.Step), float64(c.Side), 0, float64(c.Across(s)))
 	set("view", "uniform3fv", midX, midY, system.Half*math.Pow(2, -c.View.Zoom))
 	set("slice", "uniform1fv", slice)
 	set("k", "uniform2fv", a, b)
@@ -264,15 +270,21 @@ func (d *Card) give(c *Chart, law *cardLaw, s Span) {
 		set("drive", "uniform1fv", driven.push[:]...)
 	}
 
-	// The points one after another along the texture's rows, and the last of
-	// them maybe only part of one.
-	across := min(c.Across(s), cardWide)
+	// The points one after another along the texture's rows.
+	across := min(c.Side, cardWide)
 	rows := (s.Count + across - 1) / across
-	set("grid", "uniform4fv", float64(s.Step), float64(c.Side), float64(s.From), float64(c.Across(s)))
+	set("grid", "uniform2fv", float64(c.Side), float64(s.From))
 	gl.Call("viewport", 0, 0, across, rows)
+	r := &cardRun{chart: c, span: s, given: time.Now()}
+	if d.clock.Truthy() {
+		r.query = gl.Call("createQuery")
+		gl.Call("beginQuery", d.clock.Get("TIME_ELAPSED_EXT"), r.query)
+	}
 	gl.Call("drawArrays", gl.Get("TRIANGLES"), 0, 3)
+	if d.clock.Truthy() {
+		gl.Call("endQuery", d.clock.Get("TIME_ELAPSED_EXT"))
+	}
 
-	r := &cardRun{chart: c, span: s}
 	pack := gl.Get("PIXEL_PACK_BUFFER")
 	if n := len(d.free); n > 0 {
 		r.buffer, d.free = d.free[n-1], d.free[:n-1]
@@ -297,12 +309,7 @@ func (d *Card) take() {
 			return
 		}
 		d.under = d.under[1:]
-		switch {
-		case r.frames <= 1:
-			d.points = min(d.points*1.3, cardWide*cardHigh)
-		case r.frames > 2:
-			d.points = max(d.points/2, cardFew)
-		}
+		d.share(r)
 		gl.Call("deleteSync", r.fence)
 		got := make([]byte, 4*r.span.Count)
 		part := d.bytes.Call("subarray", 0, len(got))
@@ -318,6 +325,23 @@ func (d *Card) take() {
 		}
 		r.chart.Put(r.span, ends, ticks)
 	}
+}
+
+// share has the next points be as many as the card runs in cardShare, going by r,
+// or fewer where nothing says how long that took and it was not soon back.
+func (d *Card) share(r *cardRun) {
+	more := 1.25
+	if time.Since(r.given) > cardLate {
+		more = 0.6
+	}
+	if gl := d.gl; r.query.Truthy() {
+		if gl.Call("getQueryParameter", r.query, gl.Get("QUERY_RESULT_AVAILABLE")).Bool() && !gl.Call("getParameter", d.clock.Get("GPU_DISJOINT_EXT")).Bool() {
+			took := gl.Call("getQueryParameter", r.query, gl.Get("QUERY_RESULT")).Float() * 1e-6
+			more = float64(r.span.Count) * cardShare / max(took, 1e-3) / d.points
+		}
+		gl.Call("deleteQuery", r.query)
+	}
+	d.points = min(max(d.points*min(max(more, 0.4), 1.6), cardFew), cardWide*cardHigh)
 }
 
 // texels are b as a texture has them, a byte a box.

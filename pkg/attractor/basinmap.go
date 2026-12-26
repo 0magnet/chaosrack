@@ -25,7 +25,7 @@ var modelBasins = mathModel("basins", "Basins of Attraction", soundFigureOf(newB
 	modelDial("basins-dim", "dim", 0, flatOrSolid, nil),
 	modelDial("basins-hear", "hear", 0, []string{"way", "end"}, nil),
 	unswept(modelDial("basins-hand", "hand", 0, []string{"pick", "turn"}, nil)),
-).reads("a", "b", "ends")
+).reads("a", "b", "n")
 
 // basinNames are the systems of the Basins of Attraction.
 var basinNames = []string{"magnets", "Newton's method", "Duffing", "Hénon", "Newton-Leipnik", "Lorenz"}
