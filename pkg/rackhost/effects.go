@@ -25,6 +25,7 @@ type effectsBank struct {
 	*attractor.Effects
 	keys, drums, matrix *attractor.EffectsSound
 	layers              [looper.LayersMost]*attractor.EffectsSound
+	songs               *attractor.EffectsSound // the Radio's (songs.go)
 	speakers, rack      *attractor.EffectsSound
 	ways                []*attractor.EffectsSound // all of them
 	l, r                []float32
@@ -35,11 +36,11 @@ type effectsBank struct {
 
 func newEffectsBank() effectsBank {
 	way := func() *attractor.EffectsSound { return attractor.NewEffectsSound(sampleRate) }
-	b := effectsBank{Effects: attractor.NewEffects(), keys: way(), drums: way(), matrix: way(), speakers: way(), rack: way()}
+	b := effectsBank{Effects: attractor.NewEffects(), keys: way(), drums: way(), matrix: way(), songs: way(), speakers: way(), rack: way()}
 	for i := range b.layers {
 		b.layers[i] = way()
 	}
-	b.ways = append([]*attractor.EffectsSound{b.keys, b.drums, b.matrix, b.speakers, b.rack}, b.layers[:]...)
+	b.ways = append([]*attractor.EffectsSound{b.keys, b.drums, b.matrix, b.songs, b.speakers, b.rack}, b.layers[:]...)
 	return b
 }
 

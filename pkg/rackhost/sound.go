@@ -153,8 +153,8 @@ func newSound(c *chance) *sound {
 		fg.SetAmp(i, 1)
 	}
 	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
-	s.songs = songBank{way: 1, effects: attractor.NewEffectsSound(sampleRate)}
-	s.video = songBank{way: 1, effects: s.songs.effects, round: true}
+	s.songs = songBank{way: 1, effects: s.effects.songs}
+	s.video = songBank{way: 1, effects: s.effects.songs, round: true}
 	s.air = &s.songs
 	s.wireGames()
 	s.loopWire()
@@ -392,7 +392,7 @@ func (s *sound) heard() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.effects.ringing() || s.video.on || s.songs.sounding(s.effects.Effects) {
+	if s.effects.ringing() || s.video.on || s.songs.on {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {
@@ -554,10 +554,8 @@ func (s *sound) matRender(n int) bool {
 // speakers, and passes whether they may be read past it.
 func (s *sound) captured(n int, heard bool) (own *speakersOwn, passes bool) {
 	s.capL, s.capR = grown(s.capL, n), grown(s.capR, n)
-	if s.airRender(n) {
-		copy(s.capL, s.air.l)
-		copy(s.capR, s.air.r)
-		return nil, false
+	if s.airTake(n) {
+		return nil, false // airThrough puts it in capL and capR
 	}
 	if heard {
 		s.capt.take(s.capL, s.capR, n)
@@ -569,6 +567,17 @@ func (s *sound) captured(n int, heard bool) (own *speakersOwn, passes bool) {
 		own = &speakersOwn{spk: &s.spkNow}
 	}
 	return own, s.capt.passes(s)
+}
+
+// airThrough puts the song or video on air through the effects, which listen to the
+// other columns, and in the capture's place.
+func (s *sound) airThrough() {
+	if !s.air.heard {
+		return
+	}
+	s.effects.air.Run(s.effects.Effects, s.effects.On(attractor.EffectsRadio), s.air.l, s.air.r)
+	copy(s.capL, s.air.l)
+	copy(s.capR, s.air.r)
 }
 
 // render makes the next len(left) samples of every source: the speakers'
@@ -655,6 +664,7 @@ func (s *sound) render(left, right []float32) {
 	}
 	s.effectsChord()
 	s.effects.columns(s.columns)
+	s.airThrough()
 	looping := s.loop.looping || s.effects.looping()
 	for j := range n {
 		v, ky, layers := &s.columns[j].v, s.columns[j].keys, &s.columns[j].layers

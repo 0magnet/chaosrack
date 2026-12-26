@@ -210,9 +210,9 @@ func (r *Rack) videoPress(id string) bool {
 	return true
 }
 
-// airRender makes the next n samples of what is on the air, a song or a video,
+// airTake reads the next n samples of what is on the air, a song or a video,
 // and reports whether there are any. Called with the sound's lock held.
-func (s *sound) airRender(n int) bool {
+func (s *sound) airTake(n int) bool {
 	s.air = &s.songs
 	if s.video.on {
 		if !s.video.mute {
@@ -221,7 +221,7 @@ func (s *sound) airRender(n int) bool {
 			s.video.pass(s.nowMS(), n)
 		}
 	}
-	return s.air.render(s.effects.Effects, s.nowMS(), n)
+	return s.air.take(s.effects.Effects, s.nowMS(), n)
 }
 
 // pass is n samples of a muted video going by.

@@ -122,10 +122,9 @@ func (b *songBank) step(by int) {
 	b.start(((b.at+by)%n+n)%n, 0)
 }
 
-// render makes the next n samples of the song at now, in milliseconds, through
-// the effects e if they are on the Radio, and reports whether there are any:
-// with no song on air, only until the effects have rung out.
-func (b *songBank) render(e *attractor.Effects, now float64, n int) bool {
+// take reads the next n samples of the song at now, in milliseconds, and reports
+// whether there are any: with none on air, only until the effects e ring out.
+func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
 	on := e.On(attractor.EffectsRadio)
 	b.heard = b.on || !b.effects.Resting(on) && b.effects.Ringing(e)
 	if !b.heard {
@@ -149,11 +148,6 @@ func (b *songBank) render(e *attractor.Effects, now float64, n int) bool {
 	}
 	clear(b.l[got:])
 	clear(b.r[got:])
-	if b.effects.Resting(on) {
-		b.effects.Run(e, on, nil, nil)
-	} else {
-		b.effects.Run(e, on, b.l, b.r)
-	}
 	return true
 }
 
@@ -195,10 +189,6 @@ func (b *songBank) next(n int) {
 	b.from = 0
 }
 
-// sounding reports whether a song, or the end of its echo, is to be heard.
-func (b *songBank) sounding(e *attractor.Effects) bool {
-	return b.on || e.Heard() != 0 && b.effects.Ringing(e)
-}
 
 // songsSet puts control id of the Radio into the songs. Called with r.mu and the
 // sound's lock held.

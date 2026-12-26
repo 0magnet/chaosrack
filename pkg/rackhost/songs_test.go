@@ -275,6 +275,48 @@ func TestAnEffectOnTheRadioLeavesTheCaptureAlone(t *testing.T) {
 	}
 }
 
+// songTone is a song of a steady tone without an end.
+type songTone struct {
+	songMade
+	at int
+}
+
+func (s *songTone) Take(l, r []float32) int {
+	for i := range l {
+		l[i] = float32(0.3 * math.Sin(2*math.Pi*220*float64(s.at)/sampleRate))
+		r[i] = l[i]
+		s.at++
+	}
+	return len(l)
+}
+func (s *songTone) Ended() (bool, error) { return false, nil }
+
+// The Model effect and the vocoder listen to more than the song they are on.
+func TestASongsEffectsHearTheModelAndTheKeys(t *testing.T) {
+	played := func(sets ...string) []float32 {
+		r, c := idleRack(t, "lorenz")
+		r.SongsSet([]string{"a.wav"}, func(string, float64) SongPlaying { return &songTone{} })
+		set(t, r, "fx-src", "radio", "mix-sl-ky", "0", "mix-sr-ky", "0", radioPower, "1")
+		set(t, r, sets...)
+		if err := r.NotePlay(0, 57, 100, 9); err != nil {
+			t.Fatal(err)
+		}
+		var out []float32
+		for range 20 {
+			out = append(out, fill(r, 0.05)...)
+			c.t = c.t.Add(50 * time.Millisecond)
+			look(t, r)
+		}
+		return out[len(out)/2:]
+	}
+	if d := effectsDiffer(played(), played("fx-mdl-on", "1")); d < 0.01 {
+		t.Errorf("the Model effect changes the song by %g", d)
+	}
+	if d := effectsDiffer(played("fx-voc-on", "1", "syn-wave", "0"), played("fx-voc-on", "1", "syn-wave", "1")); d < 0.01 {
+		t.Errorf("another wave on the Keys changes the vocoder by %g", d)
+	}
+}
+
 // Off again before the file has said how long it is, a song goes on from where
 // it was to start.
 func TestPowerOffBeforeTheLengthIsKnownKeepsThePlace(t *testing.T) {
