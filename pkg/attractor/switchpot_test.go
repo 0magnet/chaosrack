@@ -30,3 +30,15 @@ func TestASwitchPotStepsInAndOutOfOff(t *testing.T) {
 		t.Errorf("a click inside the range = %v, want 0.49", got)
 	}
 }
+
+func TestASwitchPotsRangeCanBeginAnywhere(t *testing.T) {
+	s := switchPot{off: 0, low: 1}
+	for _, c := range []struct{ in, want float64 }{{0.4, 0}, {0.6, 1}, {1, 1}, {7, 7}} {
+		if got := s.snap(c.in); got != c.want {
+			t.Errorf("snap(%v) = %v, want %v", c.in, got, c.want)
+		}
+	}
+	if down, up := s.step(1, 0.9), s.step(0, 0.1); down != 0 || up != 1 {
+		t.Errorf("a click down from 1 = %v and up from off = %v, want 0 and 1", down, up)
+	}
+}
