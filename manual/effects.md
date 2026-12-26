@@ -3,7 +3,7 @@
 ## Effects
 
 <!-- key: effects -->
-Effects — changes the sound the rack is making while it plays: the radio, the instruments, or all of it. Nothing on the system has to be set up for it.
+Effects — changes the sound the rack is making while it plays: the radio, your songs, the instruments, or all of it. Nothing on the system has to be set up for it.
 What you hear is the changed sound in place of the plain one, and the models and meters draw it. It is off as the panel opens.
 The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB, and then through Sweep, Crush, Blend and Freeze. SRC and WET here are for all of them.
 These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
@@ -14,7 +14,7 @@ These knobs are apart from the ones of the same names in the Synth bay and the V
 Source — which sound the effects are on. The others pass as they are. A sound still has to be on the speakers, at its pins on the Mixer, to be heard.
 
 - <!-- key: fx-src=all --> all — everything the speakers play, and everything the rack's signal has in it: the capture and the generators are drawn changed too, though they may not be heard
-- <!-- key: fx-src=radio --> radio — the station playing, or the stream the page was opened with
+- <!-- key: fx-src=radio --> radio — the station or the song playing, or the stream the page was opened with
 - <!-- key: fx-src=keys --> keys — the Keys
 - <!-- key: fx-src=drums --> drums — the Drums
 - <!-- key: fx-src=matrix --> matrix — the Matrix's own notes. What it plays on the Keys and the Drums is theirs

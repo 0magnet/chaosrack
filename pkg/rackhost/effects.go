@@ -9,9 +9,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/looper"
 )
 
-// The Effects bay (attractor's effects.go) on this rack's sound. A native rack
-// has no radio and no scene's sound on its Mixer, so SOURCE at either changes
-// nothing.
+// The Effects bay (attractor's effects.go) on this rack's sound. SOURCE at radio
+// is a song of --music here, and a scene's sound is not on a native rack's Mixer.
 
 // soundMade is one sample of every column, before the pins.
 type soundMade struct {
