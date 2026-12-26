@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Polyhedron](#polyhedron) · [Chestahedron](#chestahedron) · [Sacred Geometry](#sacred-geometry) · [Gyroid](#gyroid) · [Algebraic Surface](#algebraic-surface) · [Nested Cube](#nested-cube) · [Globe](#globe) · [Torus](#torus) · [Magnetosphere](#magnetosphere)
+[Polyhedron](#polyhedron) · [Chestahedron](#chestahedron) · [Sacred Geometry](#sacred-geometry) · [4-D Solids](#4-d-solids) · [Quasicrystal](#quasicrystal) · [Minimal Surfaces](#minimal-surfaces) · [Soap Films](#soap-films) · [Algebraic Surface](#algebraic-surface) · [One-Sided Surfaces](#one-sided-surfaces) · [Knots](#knots) · [Nested Cube](#nested-cube) · [Globe](#globe) · [Torus](#torus) · [Magnetosphere](#magnetosphere) · [Vibrating Shapes](#vibrating-shapes)
 
 ## Polyhedron
 
@@ -84,31 +84,109 @@ Its forms, each opening the page with that form up:
 
 `#sacred` · geometry
 
-## Gyroid
+## 4-D Solids
 
-[![Gyroid parameters](../img/model/gyroid-params.jpg)](https://chaosrack.magnetosphere.net/#gyroid)
+[![4-D Solids parameters](../img/model/polychora-params.jpg)](https://chaosrack.magnetosphere.net/#polychora)
 
-| Gyroid | moving |
+| 4-D Solids | moving |
 | --- | --- |
-| [![Gyroid](../img/model/gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) | [![Gyroid, moving](https://chaosrack.magnetosphere.net/docs/img/model/gyroid.gif)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) |
+| [![4-D Solids](../img/model/polychora.jpg)](https://chaosrack.magnetosphere.net/#polychora&gc=4&rot=17,23,0) | [![4-D Solids, moving](https://chaosrack.magnetosphere.net/docs/img/model/polychora.gif)](https://chaosrack.magnetosphere.net/#polychora&gc=4&rot=17,23,0) |
 
-Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+4-D Solids — The regular solids of four dimensions, turned there and seen from there. A cube drawn on paper is a square in a square; the tesseract drawn in space is a cube in a cube, the inner one farther off in the fourth direction.
+In our space there are five regular solids. In four dimensions there are six, and form picks among them: the 5-cell, the tesseract, the 16-cell, the 24-cell, the 120-cell and the 600-cell, named for how many solids each is made of.
+xw, yw and zw turn it from one of our three directions into the fourth: its inside comes out through itself, and no edge ever changes length but for how far off it is. view is how strong the perspective is.
+The 24-cell is the odd one. It has nothing like it in our space.
+The corners are H. S. M. Coxeter's (Regular Polytopes, 1973). Put a slow LFO on xw, or the sound.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![5-cell](../img/model/polychora-form-5-cell.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=0)<br>[5-cell](https://chaosrack.magnetosphere.net/#polychora&p.form=0) | [![tesseract](../img/model/polychora-form-tesseract.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=1)<br>[tesseract](https://chaosrack.magnetosphere.net/#polychora&p.form=1) | [![16-cell](../img/model/polychora-form-16-cell.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=2)<br>[16-cell](https://chaosrack.magnetosphere.net/#polychora&p.form=2) | [![24-cell](../img/model/polychora-form-24-cell.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=3)<br>[24-cell](https://chaosrack.magnetosphere.net/#polychora&p.form=3) |
+| [![120-cell](../img/model/polychora-form-120-cell.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=4)<br>[120-cell](https://chaosrack.magnetosphere.net/#polychora&p.form=4) | [![600-cell](../img/model/polychora-form-600-cell.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.form=5)<br>[600-cell](https://chaosrack.magnetosphere.net/#polychora&p.form=5) | [![tesseract-turned](../img/model/polychora-form-tesseract-turned.jpg)](https://chaosrack.magnetosphere.net/#polychora&p.xw=30&p.yw=15)<br>[tesseract-turned](https://chaosrack.magnetosphere.net/#polychora&p.xw=30&p.yw=15) |  |
+
+
+`#polychora` · geometry
+
+## Quasicrystal
+
+[![Quasicrystal parameters](../img/model/quasicrystal-params.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal)
+
+| Quasicrystal | moving |
+| --- | --- |
+| [![Quasicrystal](../img/model/quasicrystal.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&gc=4&rot=17,17,0) | [![Quasicrystal, moving](https://chaosrack.magnetosphere.net/docs/img/model/quasicrystal.gif)](https://chaosrack.magnetosphere.net/#quasicrystal&gc=4&rot=17,17,0) |
+
+Quasicrystal — Tiles that fill the plane, or space, without a gap and never repeat. A repeating pattern can have a turn of two, three, four or six in it and no other. These have five, eight or twelve.
+form picks one: Penrose's tiling, the Ammann-Beenker tiling, a twelvefold one, and the solid one of two kinds of leaning box that the first quasicrystals are built like. D. Shechtman found those in 1982, and got a Nobel prize for it.
+Each is a slice through a plain grid of cubes in four, five or six dimensions. shift moves the slice, and tiles here and there flip to another place while the pattern stays one of its kind.
+cells is how many tiles there are from the middle out. roof lifts a flat tiling to the height the grid has there, a landscape of equal tiles, and apart draws the tiles in from each other.
+Sacred Geometry's Penrose tilings are made another way, by cutting tiles into smaller ones, and cannot be shifted.
+The way is N. G. de Bruijn's (Algebraic theory of Penrose's non-periodic tilings, 1981). Modulate shift from the sound, and the tiles flip with it.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![penrose](../img/model/quasicrystal-form-penrose.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=0)<br>[penrose](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=0) | [![octagonal](../img/model/quasicrystal-form-octagonal.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=1)<br>[octagonal](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=1) | [![dodecagonal](../img/model/quasicrystal-form-dodecagonal.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=2)<br>[dodecagonal](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=2) | [![icosahedral](../img/model/quasicrystal-form-icosahedral.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=3&p.cells=3)<br>[icosahedral](https://chaosrack.magnetosphere.net/#quasicrystal&p.form=3&p.cells=3) |
+| [![penrose-roof](../img/model/quasicrystal-form-penrose-roof.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&p.roof=0.6)<br>[penrose-roof](https://chaosrack.magnetosphere.net/#quasicrystal&p.roof=0.6) |  |  |  |
+
+
+`#quasicrystal` · geometry
+
+## Minimal Surfaces
+
+[![Minimal Surfaces parameters](../img/model/gyroid-params.jpg)](https://chaosrack.magnetosphere.net/#gyroid)
+
+| Minimal Surfaces | moving |
+| --- | --- |
+| [![Minimal Surfaces](../img/model/gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) | [![Minimal Surfaces, moving](https://chaosrack.magnetosphere.net/docs/img/model/gyroid.gif)](https://chaosrack.magnetosphere.net/#gyroid&gc=4&rot=23,29,0) |
+
+Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S, the lidinoid,
+Schwarz's H (floors of triangles joined by necks) and Schwarz's CLP (two sets of walls that cross, with doors where they would meet). morph blends each into the next.
 Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
-form picks the surface: the gyroid, Schwarz's P (a room with a round door in every wall) and D (the diamond's bonds as tunnels), Neovius's, Schoen's I-WP, the Fischer-Koch S and the lidinoid. morph blends each into the next.
 level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
 cells is how many periods there are across, and lines how closely it is drawn.
-Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid). Drag through it, or modulate level or morph from the sound.
+Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid).
+The sums for H and CLP are our own: we chose the terms by the symmetry Schwarz's surfaces have, and the weights so that the surface bends the least from a true one. Drag through it, or modulate level or morph from the sound.
 
 Its forms, each opening the page with that form up:
 
 |   |   |   |   |
 | --- | --- | --- | --- |
 | [![gyroid](../img/model/gyroid-form-gyroid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=0&p.cells=1.5)<br>[gyroid](https://chaosrack.magnetosphere.net/#gyroid&p.form=0&p.cells=1.5) | [![schwarz-p](../img/model/gyroid-form-schwarz-p.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=1&p.cells=2)<br>[schwarz-p](https://chaosrack.magnetosphere.net/#gyroid&p.form=1&p.cells=2) | [![schwarz-d](../img/model/gyroid-form-schwarz-d.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=2&p.cells=1)<br>[schwarz-d](https://chaosrack.magnetosphere.net/#gyroid&p.form=2&p.cells=1) | [![neovius](../img/model/gyroid-form-neovius.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=3&p.cells=1.5)<br>[neovius](https://chaosrack.magnetosphere.net/#gyroid&p.form=3&p.cells=1.5) |
-| [![i-wp](../img/model/gyroid-form-i-wp.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5)<br>[i-wp](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5) | [![fischer-koch-s](../img/model/gyroid-form-fischer-koch-s.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1)<br>[fischer-koch-s](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1) | [![lidinoid](../img/model/gyroid-form-lidinoid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1)<br>[lidinoid](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1) | [![gyroid-to-p](../img/model/gyroid-form-gyroid-to-p.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5)<br>[gyroid-to-p](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5) |
-| [![cheese](../img/model/gyroid-form-cheese.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2)<br>[cheese](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2) | [![cheese-ball](../img/model/gyroid-form-cheese-ball.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3)<br>[cheese-ball](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3) | [![wall](../img/model/gyroid-form-wall.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2)<br>[wall](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2) |  |
+| [![i-wp](../img/model/gyroid-form-i-wp.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5)<br>[i-wp](https://chaosrack.magnetosphere.net/#gyroid&p.form=4&p.cells=1.5) | [![fischer-koch-s](../img/model/gyroid-form-fischer-koch-s.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1)<br>[fischer-koch-s](https://chaosrack.magnetosphere.net/#gyroid&p.form=5&p.cells=1) | [![lidinoid](../img/model/gyroid-form-lidinoid.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1)<br>[lidinoid](https://chaosrack.magnetosphere.net/#gyroid&p.form=6&p.cells=1) | [![schwarz-h](../img/model/gyroid-form-schwarz-h.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=7&p.cells=1)<br>[schwarz-h](https://chaosrack.magnetosphere.net/#gyroid&p.form=7&p.cells=1) |
+| [![schwarz-clp](../img/model/gyroid-form-schwarz-clp.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.form=8&p.cells=1)<br>[schwarz-clp](https://chaosrack.magnetosphere.net/#gyroid&p.form=8&p.cells=1) | [![gyroid-to-p](../img/model/gyroid-form-gyroid-to-p.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5)<br>[gyroid-to-p](https://chaosrack.magnetosphere.net/#gyroid&p.morph=0.5) | [![cheese](../img/model/gyroid-form-cheese.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2)<br>[cheese](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.5&p.cells=2&p.cut=2) | [![cheese-ball](../img/model/gyroid-form-cheese-ball.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3)<br>[cheese-ball](https://chaosrack.magnetosphere.net/#gyroid&p.level=0.2&p.cut=3) |
+| [![wall](../img/model/gyroid-form-wall.jpg)](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2)<br>[wall](https://chaosrack.magnetosphere.net/#gyroid&p.wall=0.2&p.cells=1&p.cut=2) |  |  |  |
 
 
 `#gyroid` · geometry
+
+## Soap Films
+
+[![Soap Films parameters](../img/model/soapfilm-params.jpg)](https://chaosrack.magnetosphere.net/#soapfilm)
+
+| Soap Films | moving |
+| --- | --- |
+| [![Soap Films](../img/model/soapfilm.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&gc=4&rot=23,29,0) | [![Soap Films, moving](https://chaosrack.magnetosphere.net/docs/img/model/soapfilm.gif)](https://chaosrack.magnetosphere.net/#soapfilm&gc=4&rot=23,29,0) |
+
+Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller. These do not repeat, as the Minimal Surfaces do.
+form picks one: the catenoid (the film between two rings), Enneper's surface (a sheet that curls up until it meets itself), Scherk's (a saddle between four walls) and Costa's (three sheets joined by tunnels).
+bend curls the film into another film without stretching it anywhere, as a sheet of paper is rolled up. The catenoid becomes the helicoid, a spiral ramp, and Scherk's saddle becomes a piece of a tower of saddles.
+Enneper's only turns about its axis, as it is the same film all the way. Costa's cannot bend whole, so it comes apart into four pieces that stay joined in the middle.
+size is how much of the film there is, and lines how closely it is drawn.
+The formulas are K. Weierstrass's, 1866, as MathWorld has them (Catenoid, Helicoid, Enneper's Minimal Surface, Scherk's Minimal Surfaces, Costa Minimal Surface).
+Drag through it, or modulate bend from the sound.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![catenoid](../img/model/soapfilm-form-catenoid.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.form=0)<br>[catenoid](https://chaosrack.magnetosphere.net/#soapfilm&p.form=0) | [![enneper](../img/model/soapfilm-form-enneper.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.form=1)<br>[enneper](https://chaosrack.magnetosphere.net/#soapfilm&p.form=1) | [![scherk](../img/model/soapfilm-form-scherk.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.form=2)<br>[scherk](https://chaosrack.magnetosphere.net/#soapfilm&p.form=2) | [![costa](../img/model/soapfilm-form-costa.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.form=3)<br>[costa](https://chaosrack.magnetosphere.net/#soapfilm&p.form=3) |
+| [![helicoid](../img/model/soapfilm-form-helicoid.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.bend=1)<br>[helicoid](https://chaosrack.magnetosphere.net/#soapfilm&p.bend=1) | [![scherk-tower](../img/model/soapfilm-form-scherk-tower.jpg)](https://chaosrack.magnetosphere.net/#soapfilm&p.form=2&p.bend=1)<br>[scherk-tower](https://chaosrack.magnetosphere.net/#soapfilm&p.form=2&p.bend=1) |  |  |
+
+
+`#soapfilm` · geometry
 
 ## Algebraic Surface
 
@@ -133,6 +211,55 @@ Its forms, each opening the page with that form up:
 
 
 `#algebraic` · geometry
+
+## One-Sided Surfaces
+
+[![One-Sided Surfaces parameters](../img/model/onesided-params.jpg)](https://chaosrack.magnetosphere.net/#onesided)
+
+| One-Sided Surfaces | moving |
+| --- | --- |
+| [![One-Sided Surfaces](../img/model/onesided.jpg)](https://chaosrack.magnetosphere.net/#onesided&gc=4&rot=29,29,0) | [![One-Sided Surfaces, moving](https://chaosrack.magnetosphere.net/docs/img/model/onesided.gif)](https://chaosrack.magnetosphere.net/#onesided&gc=4&rot=29,29,0) |
+
+One-Sided Surfaces — Surfaces with no back: walk along one far enough and you stand where you set out, on the other side of the sheet.
+form picks one: the Möbius strip, Klein's bottle as a figure eight swept in a ring, Klein's bottle as it is usually shown, Steiner's Roman surface and Boy's surface. morph blends each into the next.
+twist is how many half turns the strip has. With an odd number it has one side and one edge, with an even number two of each.
+part draws only a part of the way round, which opens the closed ones to see how they pass through themselves. In our space they have to: without an edge, no surface with one side can do without it.
+The Roman surface and Boy's are the same sheet, a disk whose edge is sewn to itself, each point to the one across from it. Roman has six places where it is pinched, and Boy's has none.
+The equations are MathWorld's and Wikipedia's (Möbius Strip, Klein Bottle, Roman Surface, Boy Surface). Modulate part or morph from the sound.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![mobius](../img/model/onesided-form-mobius.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=0)<br>[mobius](https://chaosrack.magnetosphere.net/#onesided&p.form=0) | [![klein-eight](../img/model/onesided-form-klein-eight.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=1)<br>[klein-eight](https://chaosrack.magnetosphere.net/#onesided&p.form=1) | [![klein-bottle](../img/model/onesided-form-klein-bottle.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=2)<br>[klein-bottle](https://chaosrack.magnetosphere.net/#onesided&p.form=2) | [![roman](../img/model/onesided-form-roman.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=3)<br>[roman](https://chaosrack.magnetosphere.net/#onesided&p.form=3) |
+| [![boy](../img/model/onesided-form-boy.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=4)<br>[boy](https://chaosrack.magnetosphere.net/#onesided&p.form=4) | [![mobius-3](../img/model/onesided-form-mobius-3.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.twists=3)<br>[mobius-3](https://chaosrack.magnetosphere.net/#onesided&p.twists=3) | [![roman-to-boy](../img/model/onesided-form-roman-to-boy.jpg)](https://chaosrack.magnetosphere.net/#onesided&p.form=3&p.morph=0.5)<br>[roman-to-boy](https://chaosrack.magnetosphere.net/#onesided&p.form=3&p.morph=0.5) |  |
+
+
+`#onesided` · geometry
+
+## Knots
+
+[![Knots parameters](../img/model/knots-params.jpg)](https://chaosrack.magnetosphere.net/#knots)
+
+| Knots | moving |
+| --- | --- |
+| [![Knots](../img/model/knots.jpg)](https://chaosrack.magnetosphere.net/#knots&gc=4&rot=17,17,0) | [![Knots, moving](https://chaosrack.magnetosphere.net/docs/img/model/knots.gif)](https://chaosrack.magnetosphere.net/#knots&gc=4&rot=17,17,0) |
+
+Knots — Closed loops of tube that no pulling makes into a plain ring.
+form picks one: a torus knot, which winds on a doughnut, or the figure eight, the three-twist, the stevedore or the square knot.
+A torus knot goes round the hole of the doughnut round times and through it thru times. 2 and 3 is the trefoil, the simplest knot of all. When one of them is 1 there is no knot, and when both can be divided by the same number there are that many loops, linked.
+depth is how far the strands pass one behind another, and thick is the tube's radius. At 0 only the line is left, which reads best as one trace.
+The curves are MathWorld's and Wikipedia's (Torus Knot, Figure-eight knot, Lissajous knot). Modulate thick or depth from the sound.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![torus](../img/model/knots-form-torus.jpg)](https://chaosrack.magnetosphere.net/#knots&p.form=0)<br>[torus](https://chaosrack.magnetosphere.net/#knots&p.form=0) | [![figure-eight](../img/model/knots-form-figure-eight.jpg)](https://chaosrack.magnetosphere.net/#knots&p.form=1)<br>[figure-eight](https://chaosrack.magnetosphere.net/#knots&p.form=1) | [![three-twist](../img/model/knots-form-three-twist.jpg)](https://chaosrack.magnetosphere.net/#knots&p.form=2)<br>[three-twist](https://chaosrack.magnetosphere.net/#knots&p.form=2) | [![stevedore](../img/model/knots-form-stevedore.jpg)](https://chaosrack.magnetosphere.net/#knots&p.form=3)<br>[stevedore](https://chaosrack.magnetosphere.net/#knots&p.form=3) |
+| [![square](../img/model/knots-form-square.jpg)](https://chaosrack.magnetosphere.net/#knots&p.form=4)<br>[square](https://chaosrack.magnetosphere.net/#knots&p.form=4) | [![torus-3-5](../img/model/knots-form-torus-3-5.jpg)](https://chaosrack.magnetosphere.net/#knots&p.around=3&p.through=5&p.thick=0.08)<br>[torus-3-5](https://chaosrack.magnetosphere.net/#knots&p.around=3&p.through=5&p.thick=0.08) | [![torus-3-6](../img/model/knots-form-torus-3-6.jpg)](https://chaosrack.magnetosphere.net/#knots&p.around=3&p.through=6&p.thick=0.08)<br>[torus-3-6](https://chaosrack.magnetosphere.net/#knots&p.around=3&p.through=6&p.thick=0.08) |  |
+
+
+`#knots` · geometry
 
 ## Nested Cube
 
@@ -184,3 +311,28 @@ Magnetosphere — A visualization of magnetic field lines surrounding a dipole, 
 It takes the gradient like any model, by height (Z) unless SRC says otherwise. Seen from a pole the default two-color map can look like one color: a many-color map such as magma, on Layers · Colors, shows it plainly.
 
 `#magnetosphere` · geometry
+
+## Vibrating Shapes
+
+[![Vibrating Shapes parameters](../img/model/vibration-params.jpg)](https://chaosrack.magnetosphere.net/#vibration)
+
+| Vibrating Shapes | moving |
+| --- | --- |
+| [![Vibrating Shapes](../img/model/vibration.jpg)](https://chaosrack.magnetosphere.net/#vibration&lw=2&rot=35,30,0) | [![Vibrating Shapes, moving](https://chaosrack.magnetosphere.net/docs/img/model/vibration.gif)](https://chaosrack.magnetosphere.net/#vibration&lw=2&rot=35,30,0) |
+
+Vibrating Shapes — How a plate or a ball bends while it rings. E. Chladni strewed sand on brass plates and bowed them (1787): the sand jumps away from what moves and gathers on the lines that stay still.
+form picks a square plate, a round plate or a ball. a and b pick the mode, which is one of the ways it can ring, each with a pitch of its own. MODE under the knobs says which it is.
+Nothing moves by itself. phase is where in its swing the shape is: farthest at 0, flat at 90 and farthest the other way at 180, so a fast LFO or the sound on phase makes it ring.
+show draws the shape as a net, the still lines alone, or both. twin adds the mode's twin, which sounds the same pitch and has its lines elsewhere.
+With foll on, the loudest note chooses the mode whose pitch is nearest to it, counted from C1 as the lowest, and bends the shape as strongly as it sounds. In silence it lies flat.
+The round plate is worked out for a free edge (A. Leissa, Vibration of Plates, NASA SP-160, 1969), and the ball's shapes are the spherical harmonics.
+The square plate is the usual near enough formula (P. Bourke, Chladni plate interference surfaces), for a true one has no short formula.
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![square](../img/model/vibration-form-square.jpg)](https://chaosrack.magnetosphere.net/#vibration)<br>[square](https://chaosrack.magnetosphere.net/#vibration) | [![round](../img/model/vibration-form-round.jpg)](https://chaosrack.magnetosphere.net/#vibration&p.form=1&p.a=3)<br>[round](https://chaosrack.magnetosphere.net/#vibration&p.form=1&p.a=3) | [![ball](../img/model/vibration-form-ball.jpg)](https://chaosrack.magnetosphere.net/#vibration&p.form=2&p.a=3)<br>[ball](https://chaosrack.magnetosphere.net/#vibration&p.form=2&p.a=3) | [![sand](../img/model/vibration-form-sand.jpg)](https://chaosrack.magnetosphere.net/#vibration&p.a=7&p.b=3&p.show=1)<br>[sand](https://chaosrack.magnetosphere.net/#vibration&p.a=7&p.b=3&p.show=1) |
+
+
+`#vibration` · parametric
