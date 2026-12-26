@@ -53,9 +53,9 @@ const (
 	// cardHigh how high.
 	cardWide = 512
 	cardHigh = 512
-	// cardFew is the least it is given at a time, and cardShare how many
-	// milliseconds of a frame it is to take.
-	cardFew   = 1024
+	// cardFew is the least it is given at a time: with fewer it is not quicker, as
+	// the slowest of them takes as long. cardShare is its milliseconds of a frame.
+	cardFew   = 4096
 	cardShare = 6.0
 	// cardAhead is how many runs of a map it may be given before the first is back.
 	cardAhead = 2

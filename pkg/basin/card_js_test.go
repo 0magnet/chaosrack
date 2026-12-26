@@ -37,6 +37,7 @@ func TestCardMakesTheMap(t *testing.T) {
 		if !there.Finished() {
 			t.Fatalf("%s: the card has not finished in a minute", Systems[i].Name)
 		}
+		gpu := time.Since(began)
 		began = time.Now()
 		whole := newChart(v, known, CardSide, 16)
 		for time.Since(began) < time.Minute && !whole.Finished() {
@@ -53,7 +54,7 @@ func TestCardMakesTheMap(t *testing.T) {
 				late++
 			}
 		}
-		t.Logf("%s: %v here and %v on the card, %.2f%% end elsewhere and %.2f%% at another time", Systems[i].Name, cpu, time.Since(began),
+		t.Logf("%s: %v here and %v on the card, %.2f%% end elsewhere and %.2f%% at another time", Systems[i].Name, cpu, gpu,
 			100*float64(apart)/side/side, 100*float64(late)/side/side)
 		if part := float64(apart) / side / side; part > cardApart[Systems[i].Name] {
 			t.Errorf("%s: %.3f of the points end elsewhere on the card, %v at the most", Systems[i].Name, part, cardApart[Systems[i].Name])

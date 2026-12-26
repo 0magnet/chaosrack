@@ -66,8 +66,10 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"hopf", 3550, 10748.36},
 		{"hilbert", 1168, 4322.73},
 		{"vibration", 4479, 14863.06},
+		{"basins", 708, 1762.46},
 	} {
 		fig := NewSoundFigure(c.key)
+		FigureUnhurried(fig)
 		for _, k := range ModelOf(c.key).Knobs {
 			if !fig.Set(k.ID, k.Def) {
 				t.Errorf("%s has no use for its knob %s", c.key, k.ID)
