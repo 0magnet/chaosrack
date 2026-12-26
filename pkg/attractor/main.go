@@ -416,7 +416,7 @@ func wireControlsAndRestoreLink() {
 	}
 	// Bifurcation's and the terminal animation's bank positions, from the same holder.
 	bif.wireBifCells()
-	custom.wireIntegratorCell()
+	custom.wireSelectorCells()
 	anim.fillTermAnimPicker()
 	syncFVFRoute()
 	wireColorAndViewControls()

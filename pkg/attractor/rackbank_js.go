@@ -773,11 +773,13 @@ func clearCustomBankCells() {
 	if !dom.Doc.Truthy() {
 		return
 	}
-	// The integrator cell is built once, in the holder, and goes back there.
-	if ic := dom.Doc.Call("getElementById", customIntCell); ic.Truthy() {
-		if holder := dom.Doc.Call("getElementById", "model-parts"); holder.Truthy() {
-			ic.Call("removeAttribute", "data-bank")
-			holder.Call("appendChild", ic)
+	// Its selectors are built once, in the holder, and go back there.
+	for _, id := range []string{customIntCell, customKindCell} {
+		if ic := dom.Doc.Call("getElementById", id); ic.Truthy() {
+			if holder := dom.Doc.Call("getElementById", "model-parts"); holder.Truthy() {
+				ic.Call("removeAttribute", "data-bank")
+				holder.Call("appendChild", ic)
+			}
 		}
 	}
 	olds := dom.Doc.Call("querySelectorAll", `.catbank [data-bank="custom"]`)
@@ -857,16 +859,25 @@ func bankCustomCells(defs []paramDef) bool {
 		}
 		place(c, row, col)
 	}
-	// And, for a flow, its integrator, after the constants.
-	if ic := dom.Doc.Call("getElementById", customIntCell); ic.Truthy() && !custom.iterate && !custom.surface {
+	// And its selectors after the constants: KIND, and a flow's integrator.
+	selectors := []string{customKindCell}
+	if custom.Kind() == CustomFlow {
+		selectors = []string{customIntCell, customKindCell}
+	}
+	for _, id := range selectors {
+		ic := dom.Doc.Call("getElementById", id)
+		if !ic.Truthy() {
+			continue
+		}
 		ic.Get("classList").Call("add", "bankcell")
 		ic.Call("setAttribute", "data-bank", "custom")
 		ic.Call("setAttribute", "data-mode", "custom")
 		bankPosition(ic)
 		row, col := bankCell(i)
 		place(ic, row, col)
-		custom.showIntegrator()
+		i++
 	}
+	custom.showSelectors()
 	// And the lattice's after them, when Custom is in it.
 	syncLatticeBank(run.selectedMode)
 	syncBankCells()

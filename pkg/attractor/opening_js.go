@@ -91,7 +91,7 @@ func openingFrameOf(mode string) *OpeningFrame {
 	case mode == "bounceball":
 		const r = scopegames.BallWall + 0.1
 		return NewOpeningWhole([][3]float64{{-r, -r, 0}, {r, r, 0}})
-	case mode == dynamics.CustomKey && custom.surface:
+	case mode == dynamics.CustomKey && (custom.surface || custom.shape):
 		return nil
 	}
 	if run := OpeningRun(mode, nil); len(run) > 0 {

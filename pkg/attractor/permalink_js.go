@@ -5,6 +5,7 @@ package attractor
 import (
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -834,7 +835,7 @@ func applyLinkedCustom(eqVal string, haveCustom, haveFlavor, haveRK4 bool) {
 		// to CLEAR the flavor. Leaving whatever the editor was last set to
 		// would reinterpret somebody else's derivatives as a map.
 		if !haveFlavor {
-			custom.iterate, custom.surface = false, false
+			custom.KindSet(CustomFlow)
 		}
 		// crk, the integrator, is omitted at its default too: a link without
 		// it is an Euler link.
@@ -888,10 +889,10 @@ func migrateLocationHash() {
 // what they mean).
 func isCustomLinkKey(key string) bool {
 	switch key {
-	case "cit", "csf", "cex", "cdt", "crk":
+	case "cit", "csf", "csh", "cex", "cdt", "crk":
 		return true
 	}
-	return strings.HasPrefix(key, "cp.")
+	return strings.HasPrefix(key, "cp.") || slices.ContainsFunc(ShapeKnobs, func(k ShapeKnob) bool { return k.LinkKey == key })
 }
 
 // applyLinkKey applies one of the Custom model's link keys, and reports
@@ -902,17 +903,16 @@ func (c *customEquation) applyLinkKey(key, val string) (isCustom, isFlavor bool)
 	switch key {
 	case "cit":
 		// Iterate: a discrete map rather than a flow.
-		c.iterate = val == "1"
-		if c.iterate {
-			c.surface = false // one flavor at a time
-		}
+		c.kindLinked(CustomMap, val == "1")
 		return true, true
 	case "csf":
 		// A surface, F(x,y,z) = 0: the first equation is the function.
-		c.surface = val == "1"
-		if c.surface {
-			c.iterate = false
-		}
+		c.kindLinked(CustomSurface, val == "1")
+		return true, true
+	case "csh":
+		// A shape, x, y and z of u and v, once round both ways unless told.
+		c.kindLinked(CustomShape, val == "1")
+		c.ranges = shapeRangeDefault()
 		return true, true
 	case "cex":
 		if v, ok := linkFloat(val); ok && v > 0 {
@@ -930,8 +930,25 @@ func (c *customEquation) applyLinkKey(key, val string) (isCustom, isFlavor bool)
 		}
 		return false, false
 	}
+	for _, k := range ShapeKnobs {
+		if k.LinkKey == key {
+			if v, ok := linkFloat(val); ok {
+				c.ShapeValueSet(k, float32(v))
+			}
+			return true, false
+		}
+	}
 	c.applyCustomParam(strings.TrimPrefix(key, "cp."), val)
 	return true, false
+}
+
+// kindLinked is a link's flavor key: one at a time, and off is a flow.
+func (c *customEquation) kindLinked(k CustomKind, on bool) {
+	if on {
+		c.KindSet(k)
+	} else if c.Kind() == k {
+		c.KindSet(CustomFlow)
+	}
 }
 
 // refitRestoredCustom centers and frames the camera on the equations a link

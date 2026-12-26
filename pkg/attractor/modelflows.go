@@ -59,7 +59,9 @@ var modelFlows = []Model{
 	{Key: "hindmarshrose", Label: "Hindmarsh-Rose", Class: ClassFlow3D, Opens: opensHeld(-10, 0, 270, 2, 8), Equations: builtinEq{[4]string{"y - x^3 + 3*x^2 - z + I", "1 - 5*x^2 - y", "r*(s*(x + 1.6) - z)", ""}, map[string]float32{"I": 3.25, "r": 0.006, "s": 4}, false, 0.01}},
 	{Key: "wei", Label: "Wei (no equilibrium)", Class: ClassFlow3D, Opens: opens(-10, 140, 225, 2, 8), Equations: builtinEq{[4]string{"-y", "x + z", "2*y^2 + x*z - a", ""}, map[string]float32{"a": 0.35}, false, 0.005}},
 	{Key: "sprottjerk", Label: "Sprott Jerk", Class: ClassFlow3D, Opens: opens(-10, 130, 0, 2, 8), Equations: builtinEq{[4]string{"y", "z", "-A*z + y^2 - x", ""}, map[string]float32{"A": 2.017}, false, 0.005}},
-	{Key: "duffing", Label: "Duffing Oscillator", Class: ClassFlow3D, Opens: opens(-10, 320, 0, 2, 8)},
+	// On the ring it is drawn round, 4 out from the axis, so that what is typed is
+	// the same figure: x and x′ of the oscillator are sqrt(x^2 + z^2) - 4 and y.
+	{Key: "duffing", Label: "Duffing Oscillator", Class: ClassFlow3D, Opens: opens(-10, 320, 0, 2, 8), Equations: builtinEq{[4]string{"y*x/sqrt(x^2 + z^2) - omega*z", "-delta*y - alpha*(sqrt(x^2 + z^2) - 4) - beta*(sqrt(x^2 + z^2) - 4)^3 + gamma*x/sqrt(x^2 + z^2)", "y*z/sqrt(x^2 + z^2) + omega*x", ""}, map[string]float32{"delta": 0.3, "alpha": -1, "beta": 1, "gamma": 0.5, "omega": 1.2}, false, 0.01}},
 	{Key: "hyperrossler", Label: "Hyper-Rössler (4D)", Class: ClassFlow4D, Opens: opensHeld(0, 20, 40, 0, 8), Equations: builtinEq{[4]string{"-y - z", "x + a*y + w", "b + x*z", "-c*z + d*w"}, map[string]float32{"a": 0.25, "b": 3, "c": 0.5, "d": 0.05}, true, 0.001}},
 	{Key: "sprottmorph", Label: "Sprott Morph", Class: ClassFlow3D, Opens: opens(-10, 270, 45, 2, 8), Native: NativeMoving, Knobs: []ModelKnob{
 		// Position in the A…S catalog cycle + self-step rate.
@@ -108,17 +110,25 @@ var modelFlows = []Model{
 // own, and Maps and Analysis were thirteen slots between them, one more
 // than a bay; under one head they share one.
 var modelMaps = []Model{
-	{Key: "henon", Label: "Henon", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8)},
-	{Key: "ikeda", Label: "Ikeda", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)},
-	{Key: "clifford", Label: "Clifford", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8)},
-	{Key: "dejong", Label: "Peter de Jong", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)},
-	{Key: "mira", Label: "Gumowski-Mira", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8)},
-	{Key: "tinkerbell", Label: "Tinkerbell", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)},
-	{Key: "hopalong", Label: "Hopalong", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8)},
-	{Key: "standardmap", Label: "Chirikov Standard Map", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)},
+	{Key: "henon", Label: "Henon", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8), Equations: builtinEq{[4]string{"1 - a*x^2 + y", "b*x", "0", ""}, map[string]float32{"a": 1.4, "b": 0.3}, false, 0.005}},
+	{Key: "ikeda", Label: "Ikeda", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8), Equations: builtinEq{[4]string{"1 + u*(x*cos(0.4 - 6/(1 + x^2 + y^2)) - y*sin(0.4 - 6/(1 + x^2 + y^2)))", "u*(x*sin(0.4 - 6/(1 + x^2 + y^2)) + y*cos(0.4 - 6/(1 + x^2 + y^2)))", "0", ""}, map[string]float32{"u": 0.9}, false, 0.005}},
+	{Key: "clifford", Label: "Clifford", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8), Equations: builtinEq{[4]string{"sin(a*y) + c*cos(a*x)", "sin(b*x) + d*cos(b*y)", "0", ""}, map[string]float32{"a": -1.4, "b": 1.6, "c": 1, "d": 0.7}, false, 0.005}},
+	{Key: "dejong", Label: "Peter de Jong", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8), Equations: builtinEq{[4]string{"sin(a*y) - cos(b*x)", "sin(c*x) - cos(d*y)", "0", ""}, map[string]float32{"a": 1.641, "b": 1.902, "c": 0.316, "d": 1.525}, false, 0.005}},
+	{Key: "mira", Label: "Gumowski-Mira", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8), Equations: miraEquations},
+	{Key: "tinkerbell", Label: "Tinkerbell", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8), Equations: builtinEq{[4]string{"x^2 - y^2 + a*x + b*y", "2*x*y + c*x + d*y", "0", ""}, map[string]float32{"a": 0.9, "b": -0.6013, "c": 2, "d": 0.5}, false, 0.005}},
+	// sign(sign(x) + 0.5) is the sign with that of 0 as 1, where its orbit starts.
+	{Key: "hopalong", Label: "Hopalong", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8), Equations: builtinEq{[4]string{"y - sign(sign(x) + 0.5)*sqrt(abs(b*x - c))", "a - x", "0", ""}, map[string]float32{"a": -30, "b": 2, "c": -40}, false, 0.005}},
+	{Key: "standardmap", Label: "Chirikov Standard Map", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8), Equations: builtinEq{[4]string{"x + y + K*sin(x) - tau*floor((x + y + K*sin(x))/tau)", "y + K*sin(x) - tau*floor((y + K*sin(x))/tau)", "0", ""}, map[string]float32{"K": 0.971635}, false, 0.005}},
 	modelBifurcation,
 	modelPoincare,
 }
+
+// miraEquations write the map's new x out in its y, which needs it: once in the
+// line it adds and once in the bend.
+var miraEquations = func() builtinEq {
+	const next = "y + a*(1 - b*y^2)*y + mu*x + 2*(1 - mu)*x^2/(1 + x^2)"
+	return builtinEq{[4]string{next, "-x + mu*(" + next + ") + 2*(1 - mu)*(1 - 1/(1 + (" + next + ")^2))", "0", ""}, map[string]float32{"a": 0.008, "b": 0.05, "mu": -0.496}, false, 0.005}
+}()
 
 // modelBifurcation renders a progressive 2D scatter through the trail
 // pipeline; Parametric so persist/gradient/points sizing apply. It is a plot,

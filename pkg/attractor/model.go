@@ -63,6 +63,9 @@ type Model struct {
 	// can draw.
 	Equation func(k []float64) [4][2]string
 	Extent   func(k []float64) float64
+	// Shape is it as x, y and z of u and v at its knobs' values, for the Custom
+	// model to draw, or false where it is no such formula.
+	Shape func(k []float64) (ShapeEquation, bool)
 
 	// Opens is how it looks when it is simply chosen.
 	Opens ModelOpening

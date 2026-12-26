@@ -2190,6 +2190,44 @@ INTG — the integrator every flow is stepped by: euler or rk4
 <!-- key: rst-custom-int-select -->
 Reset INTG (rk4)
 
+### What Custom's lines are
+
+<!-- key: custom-kind-cell -->
+KIND — what the lines you type are read as: how fast a point moves, where it goes next, a surface, or a shape.
+
+<!-- key: custom-kind-select -->
+KIND — what the typed lines are read as. The iter and surf switches under the monitor are two of its settings.
+
+- <!-- key: custom-kind-select=0 --> flow — how fast x, y and z change: a point runs along by them and leaves its trail
+- <!-- key: custom-kind-select=1 --> iter — the next x, y and z: a map, drawn as points
+- <!-- key: custom-kind-select=2 --> surf — a surface: where the first line, F(x, y, z), is zero
+- <!-- key: custom-kind-select=3 --> shape — a shape: where x, y and z are at each u and v
+
+<!-- key: rst-custom-kind-select -->
+Reset KIND (flow)
+
+### Custom shape
+
+<!-- key: p.custom-u-from -->
+u from — where the shape begins. Turn it toward u to and the shape is drawn from later on.
+u runs from here to u to, in radians: from 0 to 6.28 is once round.
+
+<!-- key: p.custom-u-to -->
+u to — where the shape ends. Less than once round leaves a gap in a ring, and more goes round again.
+u runs from u from to here, in radians. A spiral or a helix wants more than 6.28.
+
+<!-- key: p.custom-v-from -->
+v from — where the surface begins across. Turn it toward v to and a tube opens along its side.
+v runs from here to v to. It is there only when a line has v in it.
+
+<!-- key: p.custom-v-to -->
+v to — where the surface ends across.
+v runs from v from to here. For a tube that is once round, 6.28, and for a band its edges are v from and v to.
+
+<!-- key: p.custom-net-lines -->
+lines — how close the net is that the surface is drawn with: this many meshes each way.
+A curve has no net, and no such knob.
+
 ### Holding chaos
 
 <!-- key: p.hold -->
@@ -2236,13 +2274,13 @@ Type 1 - 1.4x^2 + y and 0.3x for Henon.
 <!-- key: sw.custom.surf -->
 surface — read the first expression as F(x, y, z) and draw the surface where it is zero, by its contours: slices across each axis, traced where each meets it.
 Try x^2 + y^2 + z^2 - 1 (a sphere), max(abs(x), abs(y), abs(z)) - 0.6 (a cube), or sin(3x)cos(3y) + sin(3y)cos(3z) + sin(3z)cos(3x) (a gyroid).
-Edit a Polyhedron's equation to start from a solid.
+Edit a Polyhedron's equation to start from a solid. For a shape given by u and v, see kind.
 
 #### 4D W (Custom)
 
 <!-- key: sw.custom.4d -->
 4D — add a fourth state variable w with its own dw/dt equation (hidden from the 3D plot, fed back through the others).
-Flows only: a map or a surface has no fourth state.
+Flows only: a map, a surface or a shape has no fourth state.
 
 #### PASS (Desk)
 
@@ -2320,6 +2358,9 @@ Equation — the editable system: one expression per state variable giving its N
 
 <!-- key: equation.surface -->
 Equation — the editable surface: F(x, y, z), drawn where it is zero; commits on Enter/blur
+
+<!-- key: equation.shape -->
+Equation — the editable shape: x, y and z in terms of u, and of v too for a surface; commits on Enter/blur
 
 <!-- key: equation.running -->
 Equation — the running model's system, one derivative per state variable. Edit a line to make it your own (Custom).
@@ -2616,6 +2657,15 @@ Edit it to make your own: the rack switches to Custom, drawing your surface.
 
 <!-- key: equation.no-w -->
 d{v}/dt — {mode} has three states, so there is no fourth equation.
+
+<!-- key: equation.no-w-map -->
+{v}′ — {mode} is a map of x and y, so there is no fourth equation.
+
+<!-- key: equation.next -->
+{v}′ is the next {v} of {mode}. Edit it to make your own: the rack switches to Custom with iter on, seeded with this map and your change.
+
+<!-- key: equation.shape-line -->
+Where {v} is on {mode} at each u and v, with its knobs as constants. Edit it to make your own: the rack switches to Custom, drawing your shape.
 
 <!-- key: equation.not-system -->
 d{v}/dt — {mode} is not a system of equations the editor can show: it is built, measured or played rather than integrated.

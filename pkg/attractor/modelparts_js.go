@@ -65,25 +65,11 @@ func modelSwitchesFor(mode string) []modelSwitch {
 		c := &custom
 		return []modelSwitch{
 			{legend: "iter", tip: doc("sw.custom.iter"),
-				on: func() bool { return c.iterate },
-				set: func(v bool) {
-					c.setFlavor(func() {
-						c.iterate = v
-						if v {
-							c.surface = false // one flavor at a time
-						}
-					})
-				}},
+				on:  func() bool { return c.iterate },
+				set: func(v bool) { c.kindThrow(CustomMap, v) }},
 			{legend: "surf", tip: doc("sw.custom.surf"),
-				on: func() bool { return c.surface },
-				set: func(v bool) {
-					c.setFlavor(func() {
-						c.surface = v
-						if v {
-							c.iterate = false
-						}
-					})
-				}},
+				on:  func() bool { return c.surface },
+				set: func(v bool) { c.kindThrow(CustomSurface, v) }},
 			// A map has no hidden 4th state here: the 3-D map machinery cannot
 			// carry one, and the Lyapunov estimator runs two copies of the step
 			// side by side, which a package-var w would have them share. The
@@ -91,7 +77,7 @@ func modelSwitchesFor(mode string) []modelSwitch {
 			{legend: "4d w", tip: doc("sw.custom.4d"),
 				on:   func() bool { return c.useW },
 				set:  func(v bool) { c.setFlavor(func() { c.useW = v }) },
-				live: func() bool { return !c.iterate && !c.surface }},
+				live: func() bool { return c.Kind() == CustomFlow }},
 		}
 	case "desk":
 		return []modelSwitch{{legend: "pass",
@@ -117,6 +103,18 @@ func modelSwitchesFor(mode string) []modelSwitch {
 		return []modelSwitch{{legend: "load", tip: doc("sw.stlfile.load"), press: clickPart("stlfile-load")}}
 	}
 	return nil
+}
+
+// kindThrow is a switch of the head that reads the equations as k while it is
+// on, and as a flow when it is thrown back.
+func (c *customEquation) kindThrow(k CustomKind, on bool) {
+	if !on {
+		if c.Kind() != k {
+			return
+		}
+		k = CustomFlow
+	}
+	c.setFlavor(func() { c.KindSet(k) })
 }
 
 // setFlavor changes Custom's flavor or its 4D switch and rebuilds what

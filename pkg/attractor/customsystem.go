@@ -22,8 +22,11 @@ type CustomSystem struct {
 	// surface is the third flavor: the first expression is F(x, y, z), and
 	// what is drawn is the surface F = 0, by its contours (pkg/implicit),
 	// across the cube extent wide either side of the center.
-	surface   bool
-	extent    float32
+	surface bool
+	extent  float32
+	// shape is the fourth flavor: x, y and z in terms of u and v (customshape.go).
+	shape     bool
+	ranges    ShapeRange
 	expr      [4]*equation.Expr
 	dt        float32
 	paramVal  map[string]*float32
@@ -41,6 +44,7 @@ func NewCustomSystem() *CustomSystem {
 		eq:       [4]string{"sigma*(y - x)", "x*(rho - z) - y", "x*y - beta*z", "-w"},
 		dt:       0.005,
 		extent:   1.5,
+		ranges:   shapeRangeDefault(),
 		paramVal: map[string]*float32{},
 	}
 	for n, v := range map[string]float32{"sigma": 10, "rho": 28, "beta": 2.6667} {
@@ -50,23 +54,13 @@ func NewCustomSystem() *CustomSystem {
 	return c
 }
 
-// eqLabel names row i of the editor in the current flavor. A map's rows are
-// not derivatives and must not be labeled as though they were: x' = 1 − ax² + y
-// is Henon, dx/dt = 1 − ax² + y is something else entirely.
-func (c *CustomSystem) eqLabel(i int) string {
-	if c.surface {
-		return "F"
-	}
-	if c.iterate {
-		return [4]string{"x'", "y'", "z'", "w'"}[i]
-	}
-	return [4]string{"dx/dt", "dy/dt", "dz/dt", "dw/dt"}[i]
-}
+// eqLabel names row i of the editor in the current flavor.
+func (c *CustomSystem) eqLabel(i int) string { return CustomEquationLabel(c.Kind(), i) }
 
 // flavorW reports whether the 4th state is in play: iterate is 3-D, so
 // the w equation is not compiled there even when the toggle is left on (which
 // keeps a typed dw/dt safe across a flavor round-trip).
-func (c *CustomSystem) flavorW() bool { return c.useW && !c.iterate && !c.surface }
+func (c *CustomSystem) flavorW() bool { return c.useW && c.Kind() == CustomFlow }
 
 // parseCustom (re)compiles the equation strings, refreshes the parameter list
 // (keeping existing values), and records any parse error in custom.err.
@@ -89,7 +83,11 @@ func (c *CustomSystem) parseCustom() {
 		if i > 0 && c.surface {
 			continue // a surface is one function; the other lines are kept, not compiled
 		}
-		e, err := equation.ParseExpr(c.eq[i])
+		parse := equation.ParseExpr
+		if c.shape {
+			parse = equation.ParseShape
+		}
+		e, err := parse(c.eq[i])
 		if err != nil {
 			c.err = c.eqLabel(i) + ": " + err.Error()
 			return
@@ -158,8 +156,8 @@ func (c *CustomSystem) paramPtrs(exprs []*equation.Expr) [][]*float32 {
 func (c *CustomSystem) registerCustomSystem() {
 	dynamics.Unregister4(dynamics.CustomKey)
 	dynamics.ClearCustomMap()
-	if c.err != "" || c.expr[0] == nil || c.surface {
-		return // a surface is drawn, not run: nothing to register
+	if c.err != "" || c.expr[0] == nil || c.surface || c.shape {
+		return // a surface and a shape are drawn, not run: nothing to register
 	}
 	if c.iterate {
 		pp := c.paramPtrs(c.expr[:3])
@@ -284,8 +282,8 @@ func (c *CustomSystem) SetDt(v float32) {
 	}
 }
 
-// Flavor is which of the three the equations are read as, and whether the
-// fourth state is in play.
+// Flavor is whether the equations are read as a map or as a surface, and whether
+// the fourth state is in play. Kind has the shape too.
 func (c *CustomSystem) Flavor() (iterate, surface, useW bool) { return c.iterate, c.surface, c.useW }
 
 // SetFlavor reads the equations as a flow, a map (iterate) or a surface,
@@ -294,7 +292,7 @@ func (c *CustomSystem) SetFlavor(iterate, surface, useW bool) {
 	if surface {
 		iterate = false
 	}
-	c.iterate, c.surface, c.useW = iterate, surface, useW
+	c.iterate, c.surface, c.shape, c.useW = iterate, surface, false, useW
 	c.parseCustom()
 }
 

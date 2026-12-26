@@ -62,7 +62,7 @@ func syncIntegratorCells() {
 			dom.Fire(s, "input")
 		}
 	}
-	custom.showIntegrator()
+	custom.showSelectors()
 }
 
 // isIntegratorParam reports whether id is a flow's INTG position.

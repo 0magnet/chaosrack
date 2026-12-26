@@ -16,6 +16,7 @@ var modelOneSided = Model{
 		return onesided.Draw(s)
 	},
 	Equation: func(k []float64) [4][2]string { return onesided.EquationLines(oneSidedShape(k)) },
+	Shape:    shapeOneSided,
 	Knobs: []ModelKnob{
 		modelDial("onesided-form", "form", onesided.Mobius, onesided.FormNames, []string{"mob", "kl8", "klbt", "rom", "boy"}),
 		modelKnob("onesided-morph", "morph", 0, 0, 1, 0.01),

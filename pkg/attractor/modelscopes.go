@@ -34,6 +34,7 @@ var modelTurtle = Model{
 var modelLissajous = Model{
 	Key: "lissajou", Label: "Lissajous", Class: ClassParametric, Opens: opens(-15, 30, 0, 3, 4), Traced: true, Clocked: true,
 	Figure: figureLissajous,
+	Shape:  shapeLissajous,
 	Knobs: []ModelKnob{
 		modelKnob("lissajou-a", "a", 3, 1, 20, 1),
 		modelKnob("lissajou-b", "b", 2, 1, 20, 1),

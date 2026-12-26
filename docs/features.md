@@ -19,7 +19,7 @@ What the rack can do, how it does it, and where the methods come from.
   driven by the signal; Model Out plays the model's own equations.
 - **Measurement.** Largest Lyapunov exponent, bifurcation, recurrence; THD+N,
   RTA, transfer function, LUFS, wow & flutter, waterfall.
-- **Custom systems** typed as derivatives or maps; permalinks and presets;
+- **Custom systems** typed as derivatives, maps, surfaces or shapes; permalinks and presets;
   WebM/GIF recording.
 
 ## One by one
@@ -32,7 +32,10 @@ What the rack can do, how it does it, and where the methods come from.
   ensemble of orbits; its invariant curves break up as K passes 0.9716.
 - **Custom equations**: type `dx/dt`, `dy/dt`, `dz/dt` (optional 4th
   dimension); every named parameter gets a knob. **iterate** reads the same
-  expressions as a map.
+  expressions as a map, **surf** draws F(x, y, z) = 0, and **shape** draws a
+  curve or a surface from x, y and z in terms of `u` and `v`. Editing the
+  equation of a built-in flow, map, torus, one-sided surface, knot or
+  Lissajous figure starts from that model.
 - **Turtle Path** walks an integer sequence mod *m* (period: the Pisano
   period) in 2-D or 3-D, classifies the result (closed, drifting, helical), and
   can be given mass and dropped into a box. Built on

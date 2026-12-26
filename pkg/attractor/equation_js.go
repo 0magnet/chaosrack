@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/geom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -40,6 +41,7 @@ type customEquation struct {
 	surfDraft bool    // the drawing is the coarse one made while a knob moves
 	surfAt    float64 // when the surface last changed, ms
 	surfFit   float32 // the extent the camera was last fitted to; 0 until a surface is drawn
+	shapeLast geom.Lines
 }
 
 var custom = customEquation{CustomSystem: *NewCustomSystem()}
@@ -60,6 +62,10 @@ func (c *customEquation) parseCustom() {
 func (c *customEquation) generateCustom() {
 	if c.surface {
 		c.generateSurface()
+		return
+	}
+	if c.shape {
+		c.generateShape()
 		return
 	}
 	if c.err != "" || c.expr[0] == nil {
@@ -222,13 +228,67 @@ func (c *customEquation) generateSurface() {
 	}
 }
 
+// generateShape draws the shape when it has changed, coarser while a knob moves,
+// and fits the view to it once. While a line does not parse, the last shape stays.
+func (c *customEquation) generateShape() {
+	if c.err != "" {
+		if !gpu.staticGeomCached(glctx.Types.Line) {
+			gpu.staticDirty = true
+			gpu.uploadBuffersIndexed(c.shapeLast.Vertices, c.shapeLast.Indices, glctx.Types.Line)
+		}
+		return
+	}
+	key, now := c.ShapeKey(), js.Global().Get("performance").Call("now").Float()
+	changed := key != c.surfKey
+	due := c.surfDraft && now-c.surfAt > surfaceSettleMs
+	if !changed && !due && gpu.staticGeomCached(glctx.Types.Line) {
+		return
+	}
+	if changed || due || len(c.shapeLast.Vertices) == 0 {
+		c.surfDraft = changed && c.surfFit != 0 // the first drawing is whole
+		c.shapeLast = c.ShapeLines(c.surfDraft)
+		if changed {
+			c.surfKey, c.surfAt = key, now
+		}
+	}
+	gpu.staticDirty = true
+	gpu.uploadBuffersIndexed(c.shapeLast.Vertices, c.shapeLast.Indices, glctx.Types.Line)
+	if reach := ShapeReach(c.shapeLast); c.surfFit == 0 && reach > 0 {
+		c.surfFit = reach
+		dist := fitDistFor(reach)
+		view.initDist, view.defaultDist = dist, dist
+		view.updateViewMatrix()
+	}
+	if r, o := c.surfFit, sim.centerOffset; r > 0 {
+		gpu.setGradientRange(-r+o[0], r+o[0], -r+o[1], r+o[1], -r+o[2], r+o[2])
+	}
+}
+
+// seedCustomShape loads a built-in model's shape into the editor.
+func (c *customEquation) seedCustomShape(s ShapeEquation) {
+	c.KindSet(CustomShape)
+	c.useW, c.ranges = false, s.Ranges
+	c.eq = [4]string{s.Lines[0], s.Lines[1], s.Lines[2], ""}
+	c.constantsSet(s.Constants)
+	c.parseCustom()
+}
+
+// constantsSet has the equations' constants be these alone, from the start.
+func (c *customEquation) constantsSet(to map[string]float32) {
+	c.paramVal = map[string]*float32{}
+	for name, val := range to {
+		c.paramVal[name] = &val
+	}
+	c.t, c.w = 0, 0
+}
+
 // seedCustomSurface loads F into the editor as a surface: what editing the
 // Polyhedron's equation does.
 func (c *customEquation) seedCustomSurface(f string) {
-	c.surface, c.iterate, c.useW = true, false, false
+	c.KindSet(CustomSurface)
+	c.useW = false
 	c.eq[0] = f
-	c.paramVal = map[string]*float32{}
-	c.t, c.w = 0, 0
+	c.constantsSet(nil)
 	c.parseCustom()
 }
 
@@ -266,6 +326,9 @@ func (c *customEquation) buildCustomPanel(paramsDiv js.Value) {
 		what := map[bool]string{true: "the NEXT value of " + c.eqLabel(i)[:1], false: c.eqLabel(i)}[c.iterate]
 		if c.surface {
 			what = "F, the surface's function: the surface is where it is zero"
+		}
+		if c.shape {
+			what, vars = "where the shape's "+c.eqLabel(i)+" is", "u, for a curve, or u and v, for a surface"
 		}
 		inp.Set("title", what+" — expression in "+vars+"; any other letters become knobbed parameters (e / pi / tau are constants)")
 		// Commit on change (blur/Enter) to avoid rebuilding mid-keystroke.
@@ -318,6 +381,9 @@ func (c *customEquation) buildCustomPanel(paramsDiv js.Value) {
 		if c.surface {
 			hdrTip = doc("equation.surface")
 		}
+		if c.shape {
+			hdrTip = doc("equation.shape")
+		}
 		hdr.Set("title", hdrTip)
 		eqMod.Call("appendChild", hdr)
 		body := dom.Doc.Call("createElement", "div")
@@ -339,6 +405,7 @@ func (c *customEquation) buildCustomPanel(paramsDiv js.Value) {
 	case c.surface:
 		// How far the surface is drawn, either side of the center.
 		defs = append(defs, paramDef{"custom-extent", "size", &c.extent, 1.5, 0.2, 10, 0.1})
+	case c.shape: // its ranges come after its constants
 	case !c.iterate:
 		defs = append(defs, paramDef{"custom-dt", "dt", &c.dt, 0.005, 0.0001, 0.05, 0.0001})
 	}
@@ -346,6 +413,9 @@ func (c *customEquation) buildCustomPanel(paramsDiv js.Value) {
 		if ptr := c.paramVal[name]; ptr != nil {
 			defs = append(defs, paramDef{"custom-" + name, name, ptr, 1, -10, 10, 0.01})
 		}
+	}
+	for _, k := range c.ShapeKnobsNow() {
+		defs = append(defs, paramDef{k.ID, k.Label, k.value(&c.ranges), k.Def, k.Min, k.Max, k.Step})
 	}
 	c.modDefs = defs
 	buildModMatrix(defs)
@@ -374,17 +444,9 @@ func (c *customEquation) seedCustomFromMode(mode string) {
 	c.eq = be.eq
 	c.useW = be.useW
 	c.dt = be.dt
-	// Every seed in the table is a FLOW (the guard in chaos_test.go checks each
-	// one against the mode's vector field), so seeding leaves the iterate
-	// flavor: read as a map, Lorenz's dx/dt is not Lorenz.
-	c.iterate, c.surface = false, false
-	c.paramVal = map[string]*float32{}
-	for name, val := range be.params {
-		v := val
-		c.paramVal[name] = &v
-	}
-	c.t = 0
-	c.w = 0
+	// Read as what the model is: Lorenz's dx/dt read as a map is not Lorenz.
+	c.KindSet(be.kind(mode))
+	c.constantsSet(be.params)
 	c.parseCustom()
 }
 
@@ -398,6 +460,12 @@ func (c *customEquation) serializeCustom(b *strings.Builder) {
 	}
 	if c.surface {
 		b.WriteString("&csf=1&cex=" + permaFmt(c.extent))
+	}
+	if c.shape {
+		b.WriteString("&csh=1")
+		for _, k := range c.ShapeKnobsNow() {
+			b.WriteString("&" + k.LinkKey + "=" + permaFmt(c.ShapeValue(k)))
+		}
 	}
 	b.WriteString("&eq=")
 	n := 3
@@ -414,7 +482,7 @@ func (c *customEquation) serializeCustom(b *strings.Builder) {
 			b.WriteString("&cp." + name + "=" + permaFmt(*ptr))
 		}
 	}
-	if !c.iterate && !c.surface {
+	if c.Kind() == CustomFlow {
 		b.WriteString("&cdt=" + permaFmt(c.dt))
 		if c.RK4() {
 			b.WriteString("&crk=1")
@@ -469,7 +537,8 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 	// follow its knobs (equationLinesRefresh, by the ids below).
 	// The Chestahedron's are four read-only lines the same way: its form,
 	// its exact numbers and the near misses (chester.Info).
-	polyLines, polyRun, lined := equationLines(mode)
+	polyLines, linesRun, lined := equationLines(mode)
+	isMap := be.kind(mode) == CustomMap
 	col := dom.Doc.Call("createElement", "span")
 	col.Set("className", "pcell")
 	col.Set("style", "gap:2px;")
@@ -477,7 +546,7 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 		row := dom.Doc.Call("createElement", "span")
 		row.Set("className", "grp")
 		lbl := dom.Doc.Call("createElement", "span")
-		lbl.Set("textContent", "d"+v+"/dt =")
+		lbl.Set("textContent", map[bool]string{true: v + "' =", false: "d" + v + "/dt ="}[isMap])
 		lbl.Set("style", "color:#8cf;min-width:44px;")
 		inp := dom.Doc.Call("createElement", "input")
 		inp.Set("type", "text")
@@ -488,10 +557,25 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 		if lined {
 			lbl.Set("textContent", polyLines[i][0])
 			inp.Set("value", polyLines[i][1])
-			if i != 1 || !polyRun {
+			switch {
+			case !linesRun.line(i):
 				inp.Set("disabled", true)
 				inp.Set("title", doc("equation.readonly"))
-			} else {
+			case linesRun == equationsShape:
+				inp.Set("title", docf("equation.shape-line", "v", v, "mode", modeLabel(mode)))
+				dom.On(inp, "change", func(js.Value, []js.Value) any {
+					shape, ok := ModelOf(mode).Shape(panelKnobValues(mode))
+					if !ok { // its knobs have made another thing of it since
+						equationLinesRefresh(mode)
+						return nil
+					}
+					shape.Lines[i] = inp.Get("value").String()
+					grid.focusAll() // Custom stands only once
+					c.seedCustomShape(shape)
+					customChoose()
+					return nil
+				})
+			default:
 				inp.Set("title", doc("equation.solid"))
 				dom.On(inp, "change", func(js.Value, []js.Value) any {
 					if extent := ModelOf(mode).Extent; extent != nil { // framed as it is here
@@ -499,10 +583,7 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 					}
 					grid.focusAll() // Custom stands only once
 					c.seedCustomSurface(inp.Get("value").String())
-					if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
-						ms.Set("value", "custom")
-						dom.Fire(ms, "change")
-					}
+					customChoose()
 					return nil
 				})
 			}
@@ -516,23 +597,23 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 		}
 		if !known || (i == 3 && !be.useW) {
 			inp.Set("disabled", true)
-			if known {
-				inp.Set("title", docf("equation.no-w", "v", v, "mode", modeLabel(mode)))
-			} else {
-				inp.Set("title", docf("equation.not-system", "v", v, "mode", modeLabel(mode)))
+			key := "equation.no-w"
+			switch {
+			case !known:
+				key = "equation.not-system"
+			case isMap:
+				key = "equation.no-w-map"
 			}
+			inp.Set("title", docf(key, "v", v, "mode", modeLabel(mode)))
 		} else {
 			n := i
-			inp.Set("title", docf("equation.line", "v", v, "mode", modeLabel(mode)))
+			inp.Set("title", docf(map[bool]string{true: "equation.next", false: "equation.line"}[isMap], "v", v, "mode", modeLabel(mode)))
 			dom.On(inp, "change", func(js.Value, []js.Value) any {
 				grid.focusAll() // Custom stands only once
 				c.seedCustomFromMode(mode)
 				c.eq[n] = inp.Get("value").String()
 				c.parseCustom()
-				if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
-					ms.Set("value", "custom")
-					dom.Fire(ms, "change")
-				}
+				customChoose()
 				return nil
 			})
 		}
@@ -556,6 +637,14 @@ func (c *customEquation) buildEquationView(mode string, paramsDiv js.Value) {
 	mountEquation(eqMod, paramsSect)
 }
 
+// customChoose turns the rack to Custom.
+func customChoose() {
+	if ms := dom.Doc.Call("getElementById", "mode-select"); ms.Truthy() {
+		ms.Set("value", "custom")
+		dom.Fire(ms, "change")
+	}
+}
+
 // mountEquation puts the Equation panel where the running model's row keeps a
 // place for it, under the bay's monitor (buildBayHead), and anywhere else as
 // a module of its own before Parameters.
@@ -577,13 +666,33 @@ func mountEquation(eqMod, paramsSect js.Value) {
 	slot.Call("appendChild", eqMod)
 }
 
-// customIntCell is the bank position that chooses the flow's integrator:
-// built once in the #model-parts holder and placed by bankCustomCells while
-// Custom is a flow.
-const customIntCell = "custom-int-cell"
+// customIntCell and customKindCell are the bank positions that choose the flow's
+// integrator and what the equations are read as. They are built once in the
+// #model-parts holder and placed by bankCustomCells.
+const (
+	customIntCell  = "custom-int-cell"
+	customKindCell = "custom-kind-cell"
+)
 
-// wireIntegratorCell adopts the integrator selector: euler or rk4.
-func (c *customEquation) wireIntegratorCell() {
+// wireSelectorCells adopts the two selectors.
+func (c *customEquation) wireSelectorCells() {
+	adoptDescControl(ControlDesc{
+		// Reset All leaves what is typed, and so what it is read as.
+		ID: CustomKindID, Label: "kind", IsSelect: true, SelectDef: "0", ResetID: "rst-" + CustomKindID, SkipResetAll: true,
+		SelectApply: func(v string) {
+			k := CustomKindOf(v)
+			if k == c.Kind() {
+				return
+			}
+			if editMode() != dynamics.CustomKey { // turned from outside, with another model's knobs up
+				c.KindSet(k)
+				c.parseCustom()
+				return
+			}
+			c.setFlavor(func() { c.KindSet(k) })
+			syncModelParts(dynamics.CustomKey)
+		},
+	})
 	adoptDescControl(ControlDesc{
 		ID: "custom-int-select", Label: "intg", IsSelect: true, SelectDef: "1", ResetID: "rst-custom-int-select",
 		SelectApply: func(v string) { c.setIntegrator(v == "1") },
@@ -602,16 +711,16 @@ func (c *customEquation) setIntegrator(rk4 bool) {
 	perma.syncPermalinkNow()
 }
 
-// showIntegrator turns the selector to the integrator in force, which a link
-// may have set without it.
-func (c *customEquation) showIntegrator() {
-	sel := dom.Doc.Call("getElementById", "custom-int-select")
-	if !sel.Truthy() {
-		return
-	}
-	want := map[bool]string{true: "1", false: "0"}[c.RK4()]
-	if sel.Get("value").String() != want {
-		sel.Set("value", want)
-		dom.Fire(sel, "change") // the knob follows; setIntegrator has nothing to do
+// showSelectors turns the selectors to what is in force, which a link or a
+// switch may have set without them. What they apply is so already.
+func (c *customEquation) showSelectors() {
+	for id, want := range map[string]string{
+		"custom-int-select": map[bool]string{true: "1", false: "0"}[c.RK4()],
+		CustomKindID:        strconv.Itoa(int(c.Kind())),
+	} {
+		if sel := dom.Doc.Call("getElementById", id); sel.Truthy() && sel.Get("value").String() != want {
+			sel.Set("value", want)
+			dom.Fire(sel, "change")
+		}
 	}
 }

@@ -16,6 +16,7 @@ var modelKnots = Model{
 		return knottube.Draw(s)
 	},
 	Equation: func(k []float64) [4][2]string { return knottube.EquationLines(knotShape(k)) },
+	Shape:    shapeKnot,
 	// The trefoil.
 	Knobs: []ModelKnob{
 		modelDial("knots-form", "form", knottube.Torus, knottube.FormNames, []string{"tor", "fig8", "3tw", "stev", "sqr"}),

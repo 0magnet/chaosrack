@@ -110,6 +110,7 @@ var modelGlobe = Model{
 var modelTorus = Model{
 	Key: "torus", Label: "Torus", Class: ClassGeometry, Opens: opens(-10, 160, 0, 1, 4), Skin: true, Solid: true,
 	Figure: figureTorus,
+	Shape:  shapeTorus,
 	Knobs: []ModelKnob{
 		modelKnob("torus-R", "R", 1.5, 0.1, 5, 0.1),
 		modelKnob("torus-r", "r", 0.5, 0.1, 3, 0.1),

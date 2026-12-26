@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -149,26 +150,50 @@ func panelKnobValues(mode string) []float64 {
 	return out
 }
 
+// equationsRun is what the Custom model can make of the Equation module's lines
+// for a model that is no system of equations.
+type equationsRun int
+
+const (
+	equationsRead    equationsRun = iota // nothing: they are to read
+	equationsSurface                     // the second is F, a surface
+	equationsShape                       // the first three are x, y and z of a shape
+)
+
+// line reports whether line i is one to edit.
+func (r equationsRun) line(i int) bool {
+	return r == equationsSurface && i == 1 || r == equationsShape && i < 3
+}
+
 // equationLines are the Equation module's four lines for a model that is no
-// system of equations, as label and text, and whether the second is a
-// function the Custom model can run; false for a model with none.
-func equationLines(mode string) (lines [4][2]string, runnable, ok bool) {
+// system of equations, as label and text, and what can be made of them; false
+// for a model with none.
+func equationLines(mode string) (lines [4][2]string, run equationsRun, ok bool) {
 	m := ModelOf(mode)
+	runnable := false
 	switch {
 	case mode == "polyhedron":
 		lines, runnable = polyEquationLines()
 	case m.Equation != nil:
 		lines, runnable = m.Equation(panelKnobValues(mode)), m.Extent != nil
-	default:
-		return lines, false, false
+	case m.Shape == nil:
+		return lines, equationsRead, false
 	}
-	return lines, runnable, true
+	if m.Shape != nil {
+		if s, is := m.Shape(panelKnobValues(mode)); is {
+			return shapeEquationLines(s, lines), equationsShape, true
+		}
+	}
+	if runnable {
+		run = equationsSurface
+	}
+	return lines, run, true
 }
 
 // equationLinesRefresh rewrites the Equation module's lines, if it is showing
 // mode's: its knobs have moved.
 func equationLinesRefresh(mode string) {
-	lines, runnable, _ := equationLines(mode)
+	lines, run, _ := equationLines(mode)
 	for i, l := range lines {
 		inp := dom.Doc.Call("getElementById", "eqv-"+strconv.Itoa(i))
 		if !inp.Truthy() || inp.Call("getAttribute", "data-model").String() != mode {
@@ -180,6 +205,22 @@ func equationLinesRefresh(mode string) {
 		if inp.Get("value").String() != l[1] {
 			inp.Set("value", l[1])
 		}
-		inp.Set("disabled", i != 1 || !runnable)
+		inp.Set("disabled", !run.line(i))
 	}
+}
+
+// shapeEquationLines are the Equation module's lines for a shape: x, y and z,
+// and under them all that said said of it but its formula, which they are.
+func shapeEquationLines(s ShapeEquation, said [4][2]string) [4][2]string {
+	var rest []string
+	for i, l := range said {
+		switch {
+		case i == 1 || l[1] == "":
+		case len(rest) == 0:
+			rest = append(rest, l[1])
+		default:
+			rest = append(rest, l[0]+": "+l[1])
+		}
+	}
+	return [4][2]string{{"x =", s.Lines[0]}, {"y =", s.Lines[1]}, {"z =", s.Lines[2]}, {said[0][0], strings.Join(rest, "; ")}}
 }

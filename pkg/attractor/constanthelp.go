@@ -81,8 +81,11 @@ func quotedConstantHelp(mode, label string) string {
 		return loopHelp
 	}
 	be, ok := builtinEquations[mode]
+	if h := printedConstantHelp(mode, label); h != "" && (!ok || equationsWrittenOut(mode)) {
+		return h
+	}
 	if !ok {
-		return printedConstantHelp(mode, label)
+		return ""
 	}
 	var lines []string
 	for _, name := range equationNames(label) {
@@ -101,8 +104,15 @@ func quotedConstantHelp(mode, label string) string {
 	return label + constantPlain + "It is a constant of the " + modeLabel(mode) + " system. It enters\n" + strings.Join(lines, "\n")
 }
 
+// equationsWrittenOut reports whether mode's parseable equations repeat what the
+// manual gives a name: a map's, and a flow's that is not drawn in its own state.
+func equationsWrittenOut(mode string) bool {
+	_, elsewhere := dynamics.SignalsFor(mode)
+	return elsewhere || dynamics.IsMap(mode)
+}
+
 // printedConstantHelp quotes a constant from the equations printed in its
-// model's manual entry, for the models with no parseable table: the maps.
+// model's manual entry, for the maps and what else is easier to read there.
 // Their equations are written for reading (x' = 1 − a·x² + y), so a name is
 // matched between non-letters rather than at \b, which is ASCII-only and
 // would never find μ.
