@@ -4,6 +4,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -26,7 +27,9 @@ type gridHand struct {
 	oldUnlinked bool
 	// paths are the cells' own paths of a flow or a map, and sharedBox the
 	// box the shared one fills.
-	paths      [attractor.GridMax]gridPath
+	paths [attractor.GridMax]gridPath
+	// pathsAnew has a bit for each cell whose path is to be made anew.
+	pathsAnew  atomic.Uint32
 	sharedBox  attractor.GridPathBox
 	sharedRest attractor.GridPathRest
 	sharedKey  string
@@ -68,6 +71,7 @@ func (r *Rack) focusAway() (back func()) {
 func (r *Rack) cellsForget() {
 	r.focusAll()
 	r.grid.hand.cells.Forget()
+	r.sheetLinked(false)
 	r.grid.hand.oldUnlinked = false
 	r.cellsChanged()
 }
@@ -162,7 +166,7 @@ func (r *Rack) cellsClear() {
 	if !h.cells.Clearable(h.cells.Cell(), r.grid.model) {
 		return
 	}
-	r.gridBackKeep(gridBackStep{cells: h.cells.Copy(), cellsKept: true})
+	r.gridBackKeep(attractor.GridBackStep{Cells: h.cells.Copy(), CellsKept: true})
 	h.cells.Clear(h.cells.Cell(), r.grid.model)
 	r.cellsShow()
 }
@@ -193,7 +197,7 @@ func (r *Rack) gridOldControl(id, v string) (handled bool) {
 // describes is made. Called with r.mu held.
 func (r *Rack) cellsLinked(link string) {
 	cells, old := attractor.GridCellsOld(link)
-	focus := 0
+	focus, sheet := 0, false
 	if !old {
 		for part := range strings.SplitSeq(link, "&") {
 			switch key, val, _ := strings.Cut(part, "="); key {
@@ -203,10 +207,13 @@ func (r *Rack) cellsLinked(link string) {
 				if n, err := strconv.Atoi(val); err == nil {
 					focus = n
 				}
+			case attractor.LinkMutateSheet:
+				sheet = val == "1" && attractor.GridCount(float32(r.number("view-n"))) > 1
 			}
 		}
 	}
 	cells.Focus = 0
+	r.sheetLinked(sheet)
 	r.grid.hand.cells = cells
 	r.cellsChanged()
 	if focus > 0 {
@@ -233,7 +240,7 @@ func (r *Rack) cellsNamed(text string) error {
 // of controls that stayed shared, and drew nothing.
 func linkGridKey(k string) bool {
 	switch k {
-	case attractor.LinkGridCells, attractor.LinkGridFocus, attractor.LinkGridShared, attractor.LinkGridFocusOld, "pl":
+	case attractor.LinkGridCells, attractor.LinkGridFocus, attractor.LinkMutateSheet, attractor.LinkGridShared, attractor.LinkGridFocusOld, "pl":
 		return true
 	}
 	return false
@@ -269,6 +276,12 @@ func (r *Rack) pathed(key string, g gridSet, i int) bool {
 // held and not r.mu.
 func (r *Rack) pathFigures(key, sheet string, plans []cellPlan, paused bool, run int, speed, frames float64, dots bool) {
 	h := &r.grid.hand
+	anew := h.pathsAnew.Swap(0)
+	for i := range h.paths {
+		if anew>>i&1 != 0 {
+			h.paths[i] = gridPath{}
+		}
+	}
 	count := 0
 	for _, p := range plans {
 		if p.consts != nil {
@@ -278,7 +291,7 @@ func (r *Rack) pathFigures(key, sheet string, plans []cellPlan, paused bool, run
 	if count == 0 || len(plans) <= 1 {
 		return
 	}
-	if h.sharedKey != key {
+	if h.sharedKey != key || anew != 0 {
 		h.sharedKey = key
 		h.sharedRest.Reset()
 	}
@@ -460,8 +473,12 @@ func (r *Rack) focusMarks(w, h int) []gridMark {
 // gridControlSet does what the Grid's control id does at v. Called with r.mu
 // held.
 func (r *Rack) gridControlSet(id, v string) {
+	if r.mutateSet(id, v) {
+		return
+	}
 	switch id {
 	case "view-n":
+		r.mutate.GridSized(mutateRack{r}, attractor.GridCount(float32(r.number(id))))
 		r.gridCells()
 		r.placeSweptMarks()
 	case "sweep-p", "sweep2-p", "sweep-lo", "sweep-hi", "grid-log", "grid-page":

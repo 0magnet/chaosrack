@@ -107,6 +107,10 @@ type Rack struct {
 	// since the figure was built.
 	flow     map[string]dynamics.Param
 	refigure atomic.Bool
+	// trailAnew has the model's own trail start again.
+	trailAnew atomic.Bool
+	// mutate is RANDOM, MUTATE and the sheet of variations (mutate.go).
+	mutate attractor.Mutate
 
 	sound    *sound
 	chance   *chance    // what it picks at random draws from (random.go)
@@ -222,6 +226,7 @@ func New() (*Rack, error) {
 	c := newChance()
 	r := &Rack{
 		chance:      c,
+		mutate:      attractor.Mutate{Chance: c.Float64},
 		cat:         cat,
 		ctls:        append([]racktui.Control(nil), cat.Controls...),
 		byID:        map[string]int{},
@@ -496,7 +501,7 @@ func (r *Rack) set(id, value string) error {
 		return fmt.Errorf("the rack has no control %q", id)
 	}
 	c := &r.ctls[i]
-	v, err := settle(c, value)
+	v, err := r.settled(c, value)
 	if err != nil {
 		return fmt.Errorf("%s: %w", id, err)
 	}
@@ -511,6 +516,7 @@ func (r *Rack) set(id, value string) error {
 	}
 	if id == r.selector || isFamily(id) || id == "lattice-src" {
 		r.focusAll() // the model is every cell's
+		r.mutate.ModelChosen(mutateRack{r})
 	}
 	c.Value = v
 	r.mirrorIntegrator(id, v)
@@ -1270,7 +1276,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.poseTo = nil
 	var consts map[*float32]float32
 	if refigure {
-		consts = r.flowValues()
+		consts = r.trailValues()
 	}
 	r.mu.Unlock()
 

@@ -263,6 +263,9 @@ var trialRules = []trialRule{
 	{"grid-ovl grid-log", trial{model: "torus", sets: []string{"view-n", "2", "sweep-p", "1"}}},
 	{"grid-focus", trial{model: "torus", sets: []string{"view-n", "2"}, tries: []string{"1"}, then: []string{"gradient-source", "0"}}},
 	{"cell-clear", trial{model: "torus", sets: []string{"view-n", "2", "grid-focus", "1", "gradient-source", "0"}}},
+	{"mutate-amount", trial{model: "torus", then: []string{"mutate-near", "1"}}},
+	{"mutate-back", trial{model: "torus", sets: []string{"mutate-random", "1"}}},
+	{"mutate-", trial{model: "torus"}},
 	{"lissajou-keys", trial{model: "lissajou", held: true, mute: true, size: 20}},
 	// Sources of sound.
 	{"gen-x-atk gen-x-dcy", trial{sets: []string{"gen-x-out", "4", "gen-x-wave", "0", "gen-x-env", "rpt", "mix-sl-g1", "1"}, mute: true}},

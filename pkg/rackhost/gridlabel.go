@@ -336,8 +336,9 @@ func (r *Rack) gridPointer(w, h int, x, y float64, kind string) {
 
 // gridClick is a click at x, y of a w by h scene: on a cell of a tiled grid
 // it focuses the cell, on the one in focus all of them; with shift it narrows
-// FROM and TO round it; a second on the same cell soon after makes it the model's own setting. Called with
-// r.mu held.
+// FROM and TO round it; a second on the same cell soon after makes it the model's own setting. On a sheet of
+// variations a click takes the cell for the next ones' parent, and a second closes
+// the sheet with it. Called with r.mu held.
 func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 	g := r.gridNow(w, h)
 	if _, box, ok := g.gridPager(w, h); ok && image.Pt(int(x), int(y)).In(box) {
@@ -368,6 +369,11 @@ func (r *Rack) gridClick(w, h int, x, y float64, shift bool) {
 				"sweep-hi": strconv.FormatFloat(float64(hi), 'f', 4, 32),
 			})
 		}
+	case r.mutate.Sheet() && double: // the first click has taken it
+		r.grid.clicked = gridLastClick{cell: -1}
+		r.mutate.SheetSet(mutateRack{r}, false, 0)
+	case r.mutate.Sheet():
+		r.mutate.Take(mutateRack{r}, i, attractor.MutateAmount(r.number(attractor.MutateAmountID)))
 	case double:
 		r.grid.clicked = gridLastClick{cell: -1}
 		set, ok := g.cells.Promote(g.sweep, i, g.n, g.cols)
@@ -398,43 +404,22 @@ func (r *Rack) gridChange(set map[string]string) {
 	for id := range set {
 		was[id] = r.value(id)
 	}
-	model, chosen := set[r.selector]
-	if chosen {
+	if _, chosen := set[r.selector]; chosen {
 		was[r.selector] = r.model()
 		for _, id := range attractor.GridCellColorIDs() {
 			was[id] = r.value(id) // a model brings its colors
 		}
 	}
-	// The grid's size first, as a link's are, so a promoted cell's values
-	// are set on the one cell the grid is left with.
-	if v, ok := set["view-n"]; ok {
-		_ = r.set("view-n", v) //nolint:errcheck // a value the dial has
-	}
-	if chosen {
-		_ = r.playModel(model) //nolint:errcheck // a model a cell had
-	}
-	for id, v := range set {
-		if id != "view-n" && id != r.selector {
-			_ = r.set(id, v) //nolint:errcheck // a value the cell was drawn with
-		}
-	}
-	r.gridBackKeep(gridBackStep{set: was})
+	r.gridSetAll(set)
+	r.gridBackKeep(attractor.GridBackStep{Set: was})
 }
 
 // gridBackKeep keeps a step for BACK. Called with r.mu held.
-func (r *Rack) gridBackKeep(step gridBackStep) {
+func (r *Rack) gridBackKeep(step attractor.GridBackStep) {
 	r.grid.back = append(r.grid.back, step)
 	if len(r.grid.back) > gridBackDepth {
 		r.grid.back = r.grid.back[len(r.grid.back)-gridBackDepth:]
 	}
-}
-
-// gridBackStep is what one press changed: the controls as they were, and with
-// cellsKept what the cells had for themselves.
-type gridBackStep struct {
-	set       map[string]string
-	cells     attractor.GridCells
-	cellsKept bool
 }
 
 // gridBackDepth is how many presses BACK can undo.
@@ -449,26 +434,19 @@ func (r *Rack) gridBack() {
 	}
 	step := gv.back[len(gv.back)-1]
 	gv.back = gv.back[:len(gv.back)-1]
-	if step.cellsKept {
+	if step.Mutated {
+		r.mutate.Back(mutateRack{r}, step)
+		return
+	}
+	if step.CellsKept {
 		focus := gv.hand.cells.Focus
-		gv.hand.cells = step.cells
+		gv.hand.cells = step.Cells
 		gv.hand.cells.Focus = focus
 		r.cellsShow()
 		return
 	}
-	was := step.set
-	if _, ok := was["view-n"]; ok {
+	if _, ok := step.Set["view-n"]; ok {
 		r.focusAll()
 	}
-	if v, ok := was["view-n"]; ok {
-		_ = r.set("view-n", v) //nolint:errcheck // the value it had
-	}
-	if v, ok := was[r.selector]; ok {
-		_ = r.playModel(v) //nolint:errcheck // the model it was
-	}
-	for id, v := range was {
-		if id != "view-n" && id != r.selector {
-			_ = r.set(id, v) //nolint:errcheck // the value it had
-		}
-	}
+	r.gridSetAll(step.Set)
 }

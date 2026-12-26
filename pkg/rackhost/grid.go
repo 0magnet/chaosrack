@@ -64,7 +64,7 @@ type gridView struct {
 	clicked gridLastClick
 	// back is what presses on the cells changed, as it was before, newest
 	// last, for BACK to put back (gridBack).
-	back []gridBackStep
+	back []attractor.GridBackStep
 	// offline is a render's rack, whose every frame is a recording.
 	offline bool
 	// stages run the cells' own models, and cols is how many cells there were

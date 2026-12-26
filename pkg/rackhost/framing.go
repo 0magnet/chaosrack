@@ -75,6 +75,7 @@ func framePoints(pts [][3]float64) [][3]float64 {
 // held.
 func (r *Rack) frameAnew() {
 	r.framings++
+	r.mutate.FitForget()
 	r.analyzers.takensFit, r.analyzers.frame, r.stereo.gainFit = 0, attractor.SoundFrame{}, 0
 	for _, v := range r.analyzers.figures {
 		attractor.FigureRefit(v.fig)
