@@ -171,3 +171,20 @@ func Magnetosphere() Lines {
 
 	return Lines{allVerts, allIdx}
 }
+
+// Skin is a surface as triangles with a picture on it: Vertices are x, y, z and
+// then u and v, the picture's place there, and Triangles three corners each. v is
+// 0 at the picture's bottom, and past u = 1 the picture begins again.
+type Skin struct {
+	Vertices  []float32
+	Triangles []uint16
+}
+
+// Room reports whether n more vertices fit.
+func (s *Skin) Room(n int) bool { return len(s.Vertices)/5+n <= MaxVertices }
+
+// Add puts a corner at p with the picture's place u and v, and is its number.
+func (s *Skin) Add(p [3]float64, u, v float64) uint16 {
+	s.Vertices = append(s.Vertices, float32(p[0]), float32(p[1]), float32(p[2]), float32(u), float32(v))
+	return uint16(len(s.Vertices)/5 - 1) //nolint:gosec // Room is asked first
+}
