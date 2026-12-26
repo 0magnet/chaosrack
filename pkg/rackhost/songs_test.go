@@ -252,3 +252,21 @@ func TestThePositionLeavesTheStepKnobAlone(t *testing.T) {
 		t.Errorf("the pointers went from %v to %v, %v", was, now, err)
 	}
 }
+
+// Off again before the file has said how long it is, a song goes on from where
+// it was to start.
+func TestPowerOffBeforeTheLengthIsKnownKeepsThePlace(t *testing.T) {
+	r := newRack(t)
+	var from []float64
+	r.SongsSet([]string{"a.mp3"}, func(_ string, percent float64) SongPlaying {
+		from = append(from, percent)
+		return &songMade{left: sampleRate}
+	})
+	for _, turn := range [][2]string{{radioPos, "50"}, {radioPower, "1"}, {radioPower, "0"}, {radioPower, "1"}} {
+		radioTurn(t, r, turn[0], turn[1])
+		fill(r, 0.02)
+	}
+	if !slices.Equal(from, []float64{50, 50}) {
+		t.Errorf("it started at %v percent, want 50 and 50", from)
+	}
+}

@@ -96,8 +96,9 @@ func (b *songBank) stop() {
 	if b.song == nil {
 		return
 	}
-	at, length := b.place()
-	b.from = songdeck.Share(at, length)
+	if at, length := b.place(); length > 0 { // else it is still where it started
+		b.from = songdeck.Share(at, length)
+	}
 	b.song.Close()
 	b.on, b.song = false, nil
 }
