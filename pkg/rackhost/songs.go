@@ -82,6 +82,15 @@ func (r *Rack) SongsSet(names []string, open func(name string, percent float64) 
 	r.showSongs()
 }
 
+// songsClose takes the song off air and the songs off the rack.
+func (r *Rack) songsClose() {
+	s := r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.songs.stop()
+	s.songs.names, s.songs.open = nil, nil
+}
+
 // start puts song i on air, percent of the way through it.
 func (b *songBank) start(i int, percent float64) {
 	b.stop()
@@ -188,7 +197,6 @@ func (b *songBank) next(n int) {
 	b.stop()
 	b.from = 0
 }
-
 
 // songsSet puts control id of the Radio into the songs. Called with r.mu and the
 // sound's lock held.

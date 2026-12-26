@@ -145,25 +145,11 @@ func Panel(ctx context.Context) error {
 	ctx, _ = racktui.WithShellScreen(ctx)
 	servePprof()
 	if !remote() {
-		r, err := rackhost.New()
+		r, rackStop, err := rackStart()
 		if err != nil {
 			return err
 		}
-		r.SetAudioSource(audioSource)
-		if err := shaderStart(r); err != nil {
-			return err
-		}
-		videoStop, err := videoOutStart(r)
-		if err != nil {
-			return err
-		}
-		defer videoStop()
-		if err := cameraStart(r); err != nil {
-			return err
-		}
-		if err := controlsStart(r); err != nil {
-			return err
-		}
+		defer rackStop()
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
 		if err := remoteControlStart(ctx, r); err != nil {
@@ -175,7 +161,6 @@ func Panel(ctx context.Context) error {
 		sp := hostaudio.New(r.Fill, r.SampleRate())
 		defer sp.Close()
 		r.SetSpeaker(speakerFor(r, sp))
-		defer r.CameraClose()
 		return racktui.Run(ctx, r)
 	}
 	if tuiVia == "" {
@@ -254,6 +239,33 @@ var rackMIDI shaderPath
 
 // rackSets is --set: the controls the rack starts on, each id=value.
 var rackSets []string
+
+// rackStart is a rack with what the flags give it, and what lets go of it all,
+// which is done already where it fails.
+func rackStart() (r *rackhost.Rack, stop func(), err error) {
+	if r, err = rackhost.New(); err != nil {
+		return nil, nil, err
+	}
+	stop = r.Close
+	r.SetAudioSource(audioSource)
+	err = shaderStart(r)
+	if err == nil {
+		var videoStop func()
+		if videoStop, err = videoOutStart(r); err == nil {
+			stop = func() { r.Close(); videoStop() }
+		}
+	}
+	for _, start := range []func(*rackhost.Rack) error{cameraStart, controlsStart} {
+		if err == nil {
+			err = start(r)
+		}
+	}
+	if err != nil {
+		stop()
+		return nil, nil, err
+	}
+	return r, stop, nil
+}
 
 // controlsStart puts r's controls at --set's values.
 func controlsStart(r *rackhost.Rack) error {

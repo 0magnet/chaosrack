@@ -147,8 +147,14 @@ func (r *Rack) camBehind(w, h int) *image.RGBA {
 	return c.behind
 }
 
-// CameraClose lets the camera go, for a front end closing the rack.
-func (r *Rack) CameraClose() {
+// Close lets go what the rack holds outside itself, the camera and the song on
+// air, for a front end that is done with it.
+func (r *Rack) Close() {
+	r.cameraClose()
+	r.songsClose()
+}
+
+func (r *Rack) cameraClose() {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()

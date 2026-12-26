@@ -176,27 +176,13 @@ func mcpRackServe(ctx context.Context, attach string, t mcp.Transport, silent bo
 		return errors.New("--video-out - would write into the MCP messages on standard output: name a file, a device or pipewire")
 	}
 	servePprof()
-	r, err := rackhost.New()
-	if err != nil {
-		return err
-	}
-	r.SetAudioSource(audioSource)
 	// The page draws its model on black, as the window does (TabRack).
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
-	if err := shaderStart(r); err != nil {
-		return err
-	}
-	videoStop, err := videoOutStart(r)
+	r, rackStop, err := rackStart()
 	if err != nil {
 		return err
 	}
-	defer videoStop()
-	for _, start := range []func(*rackhost.Rack) error{cameraStart, controlsStart} {
-		if err := start(r); err != nil {
-			return err
-		}
-	}
-	defer r.CameraClose()
+	defer rackStop()
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	if err := remoteControlStart(ctx, r); err != nil {

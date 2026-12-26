@@ -334,3 +334,14 @@ func TestPowerOffBeforeTheLengthIsKnownKeepsThePlace(t *testing.T) {
 		t.Errorf("it started at %v percent, want 50 and 50", from)
 	}
 }
+
+func TestAClosedRackClosesItsSong(t *testing.T) {
+	r, opened := songsOn(t)
+	radioTurn(t, r, radioPower, "1")
+	r.Close()
+	radioTurn(t, r, radioPower, "0")
+	radioTurn(t, r, radioPower, "1")
+	if !(*opened)[0].closed || len(*opened) != 1 || peakOf(fill(r, 0.1)) != 0 {
+		t.Errorf("closed %v, %d songs opened", (*opened)[0].closed, len(*opened))
+	}
+}

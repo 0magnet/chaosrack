@@ -30,30 +30,12 @@ func TabRack(ctx context.Context) (bool, error) {
 		return false, nil //nolint:nilerr // not a window's tab
 	}
 	servePprof()
-	r, err := rackhost.New()
+	r, rackStop, err := rackStart()
 	if err != nil {
 		ts.Close()
 		return true, err
 	}
-	r.SetAudioSource(audioSource)
-	if err := shaderStart(r); err != nil {
-		ts.Close()
-		return true, err
-	}
-	videoStop, err := videoOutStart(r)
-	if err != nil {
-		ts.Close()
-		return true, err
-	}
-	defer videoStop()
-	if err := cameraStart(r); err != nil {
-		ts.Close()
-		return true, err
-	}
-	if err := controlsStart(r); err != nil {
-		ts.Close()
-		return true, err
-	}
+	defer rackStop()
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	if err := remoteControlStart(ctx, r); err != nil {
@@ -65,7 +47,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	// switched on, and is silent again when it stops.
 	sp := hostaudio.New(r.Fill, r.SampleRate())
 	defer sp.Close()
-	defer r.CameraClose()
+
 	r.SetSpeaker(speakerFor(r, sp))
 	// The page draws its model on black; the terminal panel's near-black
 	// is for a terminal's cells.
