@@ -39,7 +39,7 @@ func NewStream(url string, opts MicOptions) Source {
 	m.media.Set("crossOrigin", "anonymous")
 	m.media.Set("preload", "auto")
 	m.onMedia = js.FuncOf(func(_ js.Value, _ []js.Value) any {
-		if !m.closed {
+		if !m.closed && m.media.Get("error").Truthy() { // not of what it played before
 			m.err = errors.New("the stream " + url + " did not load: it may not exist, or not allow other sites to read it (CORS), which chaosrack serve --stream gets around")
 		}
 		return nil
@@ -74,6 +74,27 @@ func NewStream(url string, opts MicOptions) Source {
 	return m
 }
 
+// StreamMedia is the audio element the stream s plays in, or undefined.
+func StreamMedia(s Source) js.Value {
+	if m, ok := s.(*micSource); ok && !m.closed {
+		return m.media
+	}
+	return js.Undefined()
+}
+
+// StreamTurn has the stream s play url next, in the element it plays in, which a
+// browser lets start without another click. It reports whether s is a stream.
+func StreamTurn(s Source, url string) bool {
+	m, ok := s.(*micSource)
+	if !ok || m.closed || !m.media.Truthy() {
+		return false
+	}
+	m.err = nil
+	m.media.Set("src", url)
+	m.play()
+	return true
+}
+
 // StreamNode is what is captured of the stream s captures along with another node
 // (MicOptions.Also), or undefined.
 func StreamNode(s Source) js.Value {
@@ -85,6 +106,10 @@ func StreamNode(s Source) js.Value {
 
 // play starts the stream, or, refused without a click, on the first one.
 func (m *micSource) play() {
+	if m.onGesture.Truthy() {
+		m.media.Call("play").Call("catch", m.onRefused)
+		return
+	}
 	m.onGesture = js.FuncOf(func(_ js.Value, _ []js.Value) any {
 		if m.closed {
 			return nil
@@ -93,7 +118,10 @@ func (m *micSource) play() {
 		m.media.Call("play").Call("catch", m.onRefused)
 		return nil
 	})
-	m.onRefused = js.FuncOf(func(_ js.Value, _ []js.Value) any {
+	m.onRefused = js.FuncOf(func(_ js.Value, why []js.Value) any {
+		if why[0].Get("name").String() == "AbortError" {
+			return nil // another was put on before it started
+		}
 		opts := js.Global().Get("Object").New()
 		opts.Set("once", true)
 		opts.Set("capture", true)

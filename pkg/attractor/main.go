@@ -664,7 +664,7 @@ func resetAll() {
 	swDefaults := []switchDefault{
 		{"spect-fill", false},
 		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
-		{"jam-sw", false},
+		{"jam-sw", false}, {"radio-loop", false},
 		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
 		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 		{"persist-model", false}, {"persist-sweep", false},

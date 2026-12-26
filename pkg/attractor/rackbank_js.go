@@ -680,20 +680,7 @@ func uniformBankCell(c js.Value) {
 		// No step: a setting has positions, not a resolution. The readout,
 		// its knob and its reset are there, dark, because they are there on
 		// every position of the bank.
-		step := dom.Doc.Call("createElement", "input")
-		step.Set("className", "numin u-step")
-		step.Set("disabled", true)
-		c.Call("appendChild", step)
-		sk := dom.Doc.Call("createElement", "span")
-		sk.Set("className", "stepknob stepnone")
-		sk.Call("appendChild", dom.Doc.Call("createElement", "i"))
-		c.Call("appendChild", sk)
-		sr := dom.Doc.Call("createElement", "button")
-		sr.Set("className", "rst steprst stepnone")
-		sr.Set("disabled", true)
-		sr.Set("title", doc("bank-step-none"))
-		sr.Set("textContent", "↺")
-		c.Call("appendChild", sr)
+		bankStepNone(c)
 	}
 	// Every knob carries the fine-trim ring; where the parameter moves in
 	// whole steps it is there and turns nothing, as on the other positions.
@@ -702,6 +689,24 @@ func uniformBankCell(c js.Value) {
 		fine.Set("className", "knob-fine finenone")
 		k.Call("appendChild", fine)
 	}
+}
+
+// bankStepNone puts a step's readout, knob and reset in c, dark.
+func bankStepNone(c js.Value) {
+	step := dom.Doc.Call("createElement", "input")
+	step.Set("className", "numin u-step")
+	step.Set("disabled", true)
+	c.Call("appendChild", step)
+	sk := dom.Doc.Call("createElement", "span")
+	sk.Set("className", "stepknob stepnone")
+	sk.Call("appendChild", dom.Doc.Call("createElement", "i"))
+	c.Call("appendChild", sk)
+	sr := dom.Doc.Call("createElement", "button")
+	sr.Set("className", "rst steprst stepnone")
+	sr.Set("disabled", true)
+	sr.Set("title", doc("bank-step-none"))
+	sr.Set("textContent", "↺")
+	c.Call("appendChild", sr)
 }
 
 // switchAsSelect is a two-position select that stands for a switch: turning

@@ -766,9 +766,9 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			kb.turned = controlhand.TurnOf(taper, dom.Num(slider), lo, hi)
 			// In a bank it is an encoder (see kb). Asked at the grab, because
 			// the cell is made before the bank it is mounted in.
-			// So is a knob given detents of its own (knobDetents).
+			// So is a knob given detents of its own (knobDetents). One with data-pot stays a pot.
 			kb.enc.PerRev = knobDetents[id]
-			kb.encoder = kb.enc.PerRev > 0 || knob.Call("closest", ".dmdcell").Truthy()
+			kb.encoder = kb.enc.PerRev > 0 || knob.Call("closest", ".dmdcell:not([data-pot])").Truthy()
 			kb.step = cs.step // the step trim's, now
 			el.Get("classList").Call("add", "knob-grab")
 			return nil

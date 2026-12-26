@@ -20,6 +20,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/shaderdraw"
+	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
 
 // The Shader model on the page (shadermodel.go): drawn by pkg/shaderdraw on
@@ -93,19 +94,7 @@ func (m *shaderModel) boot() {
 		if !dt.Truthy() || dt.Get("files").Get("length").Int() == 0 {
 			return nil
 		}
-		// A dropped folder, an SSF scene, comes as an entry to read; the
-		// items are gone once the event returns, so take them now.
-		var folders []js.Value
-		if items := dt.Get("items"); items.Truthy() {
-			for i := range items.Get("length").Int() {
-				it := items.Index(i)
-				if it.Get("webkitGetAsEntry").Truthy() {
-					if e := it.Call("webkitGetAsEntry"); e.Truthy() && e.Get("isDirectory").Bool() {
-						folders = append(folders, e)
-					}
-				}
-			}
-		}
+		folders := droppedFolders(dt)
 		files := map[string]js.Value{}
 		for i := range dt.Get("files").Get("length").Int() {
 			fi := dt.Get("files").Index(i)
@@ -121,13 +110,16 @@ func (m *shaderModel) boot() {
 		a[0].Call("preventDefault")
 		go func() {
 			if len(folders) > 0 {
+				loose := files
 				files = map[string]js.Value{}
 				if err := folderFiles(folders[0], "", files); err != nil {
 					m.fail(err)
 					return
 				}
 				if name = shaderDropPick(files); name == "" {
-					m.fail(fmt.Errorf("%s: no shader in it", folders[0].Get("name").String()))
+					if !radio.foldersDropped(folders, files, loose) {
+						m.fail(fmt.Errorf("%s: no shader and no songs in it", folders[0].Get("name").String()))
+					}
 					return
 				}
 			}
@@ -182,6 +174,24 @@ func shaderDropPick(files map[string]js.Value) string {
 	return names[0]
 }
 
+// droppedFolders are the folders dropped with dt, an SSF scene or one of songs,
+// as entries to read. They are gone once the event returns.
+func droppedFolders(dt js.Value) (folders []js.Value) {
+	items := dt.Get("items")
+	if !items.Truthy() {
+		return nil
+	}
+	for i := range items.Get("length").Int() {
+		it := items.Index(i)
+		if it.Get("webkitGetAsEntry").Truthy() {
+			if e := it.Call("webkitGetAsEntry"); e.Truthy() && e.Get("isDirectory").Bool() {
+				folders = append(folders, e)
+			}
+		}
+	}
+	return folders
+}
+
 // folderFiles puts the files of a dropped folder entry, and of the
 // folders in it, in files by their paths inside it.
 func folderFiles(dir js.Value, prefix string, files map[string]js.Value) error {
@@ -198,7 +208,7 @@ func folderFiles(dir js.Value, prefix string, files map[string]js.Value) error {
 			e := entries.Index(i)
 			n := prefix + e.Get("name").String()
 			if e.Get("isDirectory").Bool() {
-				if len(files) < 256 {
+				if len(files) < songdeck.SongsMost {
 					if err := folderFiles(e, n+"/", files); err != nil {
 						return err
 					}

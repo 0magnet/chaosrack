@@ -1358,7 +1358,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* Radio module, laid out as a rack tuner (TASCAM TU-690, Denon TU-767):
    BAND, COUNTRY and AREA on the left, then a dial window nine slots wide
    with the station's name over a slide-rule scale and the preset keys
-   under it, then TUNE in the middle row of its column, then FIND, SEEK
+   under it, then LOAD, TUNE and POS, then FIND, SEEK
    and POWER, so the module fills its bay. Each knob is the bank's P-unit
    (rackbank_js.go bankPosition), part for part. The dial shows one band:
    FM and AM by frequency, NET by letter. */
@@ -1368,7 +1368,6 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .radio-row{grid-auto-flow:column;}
 .radio-row>.radio-knob{position:relative;width:var(--kcol);height:var(--krow);box-sizing:border-box;justify-content:center;}
 .radio-row>.radio-knob>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
-.radio-row>.radio-knob.radio-tunecell{margin:var(--krow) 0;}
 .radio-window{display:flex;flex-direction:column;align-self:stretch;flex:1 1 auto;gap:calc(3*var(--mm));
   padding:calc(3*var(--mm)) calc(4*var(--mm));background:linear-gradient(#06080a,#0c1014);
   border:1px solid #05070a;border-top-color:#020304;border-radius:4px;

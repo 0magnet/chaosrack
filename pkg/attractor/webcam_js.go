@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/songdeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -73,6 +74,9 @@ func camBoot() {
 			return js.Value{}, false
 		}
 		t := f.Get("type").String()
+		if songdeck.Song(f.Get("name").String(), t) {
+			return f, false // the Radio's, though a browser may call an ogg a video
+		}
 		return f, strings.HasPrefix(t, "video/") || strings.HasPrefix(t, "image/")
 	}
 	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
