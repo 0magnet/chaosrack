@@ -91,7 +91,7 @@ func TestTheDesktopsInSpaceDraw(t *testing.T) {
 		set(t, r, "desk-style", style)
 		watch(t, r, c, 0.1)
 		r.mu.Lock()
-		h := r.hear("desk", true, 80)
+		h := r.hear("desk", 80)
 		r.mu.Unlock()
 		if len(h.quads) != 2 {
 			t.Errorf("%s: %d quads for 2 windows", style, len(h.quads))

@@ -62,7 +62,9 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
 	r.mu.Lock()
 	p, on := r.phosphor()
-	if r.waterOn() {
+	powered := r.powered()
+	on = on && powered
+	if r.waterOn() && powered {
 		d := r.waterSettings()
 		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
 		f.Water = r.water.surface(w, h, d)
@@ -85,7 +87,9 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		}
 	}
 	r.mu.Unlock()
-	f.Cells = append(f.Cells, r.gridMarkCells(w, h, recording)...)
+	if powered {
+		f.Cells = append(f.Cells, r.gridMarkCells(w, h, recording)...)
+	}
 	now := r.sound.now()
 	r.scene.mu.Lock()
 	r.scene.crt = crtState{} // the GPU keeps the afterglow

@@ -232,19 +232,20 @@ type heard struct {
 }
 
 // hear measures what model key draws from the rack's signal, in a frame w
-// wide, while the rack is on. Called with r.mu held.
-func (r *Rack) hear(key string, on bool, w int) (h heard) {
+// wide. Called with r.mu held.
+func (r *Rack) hear(key string, w int) (h heard) {
+	runs := r.value("pause-sw") != "1"
 	if r.panelModel() == key {
 		defer r.showReadouts(key, float64(r.sound.now().UnixNano())/1e6)
 	}
 	r.color.model = key
 	r.color.w, r.color.l, r.color.r = nil, nil, nil // until a model draws a window of the signal
-	if (key != "termanim" && r.value("bg-visual") != "termanim") || !on {
+	if key != "termanim" && r.value("bg-visual") != "termanim" {
 		r.anim.close() // a demo runs only while it is on show, or behind
 	}
 	if r.flowKnown(key) {
 		r.analyzers.lastFlow = key
-		h.overlay = r.sectionOverlay(key, on && r.value("pause-sw") != "1")
+		h.overlay = r.sectionOverlay(key, runs)
 	}
 	switch {
 	case attractor.IsAudioModel(key):
@@ -253,25 +254,25 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 			h.glow = r.number("xy-persist")
 		}
 	case isScopeModel(key):
-		h.fig, h.fit, h.reached = r.scopeFigure(key, on && r.value("pause-sw") != "1")
-	case key == "lattice" && on:
+		h.fig, h.fit, h.reached = r.scopeFigure(key, runs)
+	case key == "lattice":
 		h.fig, h.fit = r.latticeFigure(nil)
 	case key == "poincare":
-		h.fig, h.fit, h.reached = r.sectionFigure(on && r.value("pause-sw") != "1")
+		h.fig, h.fit, h.reached = r.sectionFigure(runs)
 	case key == "bifurcation":
-		h.fig, h.fit = r.bifFigure(on && r.value("pause-sw") != "1")
+		h.fig, h.fit = r.bifFigure(runs)
 		h.overlay, r.analyzers.bif.cur = r.bifCursor()
 	case key == "ruttetra":
 		h.fig, h.fit = r.ruttFigure()
 	case key == "sprottmorph":
-		h.fig, h.fit = r.morphFigure(on && r.value("pause-sw") != "1")
+		h.fig, h.fit = r.morphFigure(runs)
 	case key == "waterfall":
 		h.fig, h.fit = r.waterfallFigure(float64(r.sound.now().UnixNano()) / 1e6)
 	case key == "pitchspiral":
 		h.fig, h.fit = r.spiralFigure()
 	case r.analyzers.figures[key] != nil:
 		h.fig, h.fit = r.soundFigure(key)
-	case key == "spectrogram" && on:
+	case key == "spectrogram":
 		now := float64(r.sound.now().UnixNano()) / 1e6
 		h.quad = r.spectrogram(now)
 		h.fill = r.value("spect-fill") == "1"
@@ -279,17 +280,17 @@ func (r *Rack) hear(key string, on bool, w int) (h heard) {
 			h.quad = r.analyzers.spect.opened(w)
 			h.wide = true
 		}
-	case key == "termanim" && on:
+	case key == "termanim":
 		h.quad = r.animFigure()
-	case key == "desk" && on:
+	case key == "desk":
 		r.desk.sync()
 		h.quads = r.desk.quads(r.deskStyle())
-	case (key == "hostterm" || key == "terminal") && on:
+	case (key == "hostterm" || key == "terminal"):
 		h.quad = r.shellOf(key).figure()
-	case key == "recurrence" && on:
+	case key == "recurrence":
 		h.quad = r.recurrencePlot(float64(r.sound.now().UnixNano()) / 1e6)
 		h.snug = r.opening.on()
-	case isAnalyzer(key) && on:
+	case isAnalyzer(key):
 		h.plot = r.analyzerPlot(key, w)
 	}
 	return h

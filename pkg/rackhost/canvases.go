@@ -93,12 +93,19 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 	defer r.mu.Unlock()
 	kinds := r.canvasesOf()
 	out := map[int]*rackpic.Image{}
+	powered := r.powered()
 	for _, w := range want {
 		k, ok := kinds[w.Index]
 		if !ok || w.W <= 0 || w.H <= 0 {
 			continue
 		}
 		var m *image.RGBA
+		if !powered {
+			m = image.NewRGBA(image.Rect(0, 0, w.W, w.H))
+			fillRGBA(m, scopeDark, 1)
+			out[w.Index] = toRackImage(m)
+			continue
+		}
 		switch k.kind {
 		case canvasScope:
 			m = r.scopeFrame(k.n, w.W, w.H)
@@ -119,14 +126,14 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 }
 
 // monitorFrame is a monitor w by h: the model as last drawn, fitted and
-// captioned, or with the rack off or the screen's switch down, standing by
+// captioned, or at MODEL's OFF or with the screen's switch down, standing by
 // with the model its bay would play. tally, when set, is burned in at the
 // top right. Called with r.mu held.
 func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	fillRGBA(m, scopeDark, 1)
 	name := r.modelName(r.model())
-	if !power || r.value("power-sw") == "0" {
+	if !power || r.model() == "" {
 		drawCentered(m, h/2-7, "STANDBY", color.RGBA{42, 74, 58, 255})
 		drawCentered(m, h/2+8, name, color.RGBA{58, 106, 82, 255})
 		return m

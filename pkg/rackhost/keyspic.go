@@ -188,6 +188,9 @@ func (r *Rack) glide(x, y float64) {
 // from key down to key up (pkg/attractor keys_js.go). It reports whether
 // the key played anything.
 func (r *Rack) KeyPlay(key string, down bool) bool {
+	if down && !r.poweredNow() {
+		return false
+	}
 	if r.GameKey(key, down) {
 		return true
 	}

@@ -51,7 +51,7 @@ func (g *gridStages) frameNow(r *Rack) {
 		}
 	}
 	g.last = now
-	if r.value("pause-sw") == "1" || r.value("power-sw") == "0" {
+	if r.value("pause-sw") == "1" {
 		f.Seconds = 0
 	}
 	f.Now, f.Rate, f.Window = now, sampleRate, s.window

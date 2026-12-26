@@ -117,6 +117,9 @@ func (r *Rack) MIDIPlay(name string, data []byte) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
+	if !r.poweredNow() {
+		return 0, errUnpowered
+	}
 	r.playerStart()
 	return length, nil
 }
@@ -172,6 +175,9 @@ func (r *Rack) playerHalt() {
 // song is doing: channel 10 (9 counted from zero) on the Drums, the rest on
 // the Keys. It replaces notes sent before that have not yet sounded.
 func (r *Rack) NotesPlay(notes []notesched.Note) error {
+	if !r.poweredNow() {
+		return errUnpowered
+	}
 	s := r.sound
 	s.mu.Lock()
 	t := notesched.New(notes, 0)
@@ -229,7 +235,7 @@ func (r *Rack) playerSet(id string) (more [][2]string) {
 	switch id {
 	case playerPlay:
 		on := r.value(id) == "1"
-		if p.song == nil {
+		if p.song == nil || s.unpowered {
 			if on {
 				return [][2]string{{playerPlay, "0"}}
 			}
@@ -271,6 +277,9 @@ func (r *Rack) showPlayer() {
 func (r *Rack) NotePlay(channel, note, vel int, dur float64) error {
 	if note < 0 || note > 127 {
 		return fmt.Errorf("note %d is not 0 to 127", note)
+	}
+	if !r.poweredNow() {
+		return errUnpowered
 	}
 	if channel == notesched.DrumChannel {
 		return r.DrumHit(note, vel)

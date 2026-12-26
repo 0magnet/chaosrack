@@ -351,7 +351,7 @@ func TestTheBifurcationsAudioCursor(t *testing.T) {
 	looks(t, r, c, 0.3)
 	watch(t, r, c, 1)
 	r.mu.Lock()
-	h := r.hear("bifurcation", true, 80)
+	h := r.hear("bifurcation", 80)
 	cur := r.analyzers.bif.cur
 	r.mu.Unlock()
 	if len(h.overlay.Points) < 96 {
@@ -364,7 +364,7 @@ func TestTheBifurcationsAudioCursor(t *testing.T) {
 	}
 	set(t, r, "bif-drive", "0")
 	r.mu.Lock()
-	h = r.hear("bifurcation", true, 80)
+	h = r.hear("bifurcation", 80)
 	cur = r.analyzers.bif.cur
 	r.mu.Unlock()
 	if len(h.overlay.Points) != 0 || cur != "sweep" {

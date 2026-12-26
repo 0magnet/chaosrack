@@ -160,6 +160,7 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 	case id == videoPower && r.value(id) != "1":
 		b.stop()
 		return [][2]string{{CameraSwitch, "0"}}
+	case id == videoPower && r.sound.unpowered:
 	case id == videoPower:
 		switch band := r.value(videoBand); {
 		case band == videodeck.BandCamera:

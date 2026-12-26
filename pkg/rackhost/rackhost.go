@@ -33,6 +33,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/preset"
@@ -147,6 +148,8 @@ type Rack struct {
 	// caps are the letters on knobs' caps that turn with each pointer
 	// item (findCaps).
 	caps map[int][]int
+	// modelWas is the model MODEL's OFF left (modelOnSet).
+	modelWas string
 	// analyzers are the flat analyzers, which keep their meters and averages
 	// from frame to frame (analyzers.go).
 	analyzers analyzers
@@ -420,8 +423,11 @@ func (r *Rack) Set(id, value string) error {
 // setHeld is Set's work, which takes the rack's locks itself.
 func (r *Rack) setHeld(id, value string) error {
 	r.sound.hand()
-	if id == stlPath {
+	switch id {
+	case stlPath:
 		return r.stlFileSet(value)
+	case controlspec.ModelOnID:
+		return r.modelOnSet(value != "0")
 	}
 	if id == attractor.GridCellsControl {
 		return r.cellsNamed(value)
@@ -539,6 +545,8 @@ func (r *Rack) set(id, value string) error {
 		r.modRetarget(r.panelModel())
 	}
 	switch id {
+	case controlspec.PowerID:
+		r.powerSet()
 	case "led-color", "knob-style":
 		r.lookSet(id)
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
@@ -880,6 +888,9 @@ func (r *Rack) showAngles(angle [3]float64) {
 func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if !r.powered() {
+		return r.panel(), nil
+	}
 	r.playGames()
 	r.showMatrix()
 	r.showKeys()
@@ -889,9 +900,7 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.showVideo()
 	r.showLooper()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
-	p := *r.pic
-	p.Items = append([]*rackpic.Item(nil), r.pic.Items...)
-	return &p, nil
+	return r.panel(), nil
 }
 
 // PictureChanges is what changed since the picture of generation gen.
@@ -901,6 +910,27 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	defer r.sound.settle()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.powered() {
+		r.panelRun()
+	}
+	if gen < r.full {
+		// The picture was rebuilt since: a new model's bank. All of it.
+		return &rackpic.Patch{Gen: r.pic.Gen, Full: r.panel()}, nil
+	}
+	d := &rackpic.Patch{Gen: r.pic.Gen}
+	for i, g := range r.changed {
+		if g > gen {
+			if d.Items == nil {
+				d.Items = map[int]*rackpic.Item{}
+			}
+			d.Items[i] = r.seen(i)
+		}
+	}
+	return d, nil
+}
+
+// panelRun brings the panel up to now. Called with r.mu held.
+func (r *Rack) panelRun() {
 	r.playGames()
 	r.needCapture()
 	r.sound.busLook()
@@ -917,22 +947,6 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 	// Before the picture is handed over: a hop puts up a new bank, and the
 	// full picture goes with it.
 	r.jamTick(nowMs)
-	if gen < r.full {
-		// The picture was rebuilt since: a new model's bank. All of it.
-		p := *r.pic
-		p.Items = append([]*rackpic.Item(nil), r.pic.Items...)
-		return &rackpic.Patch{Gen: r.pic.Gen, Full: &p}, nil
-	}
-	d := &rackpic.Patch{Gen: r.pic.Gen}
-	for i, g := range r.changed {
-		if g > gen {
-			if d.Items == nil {
-				d.Items = map[int]*rackpic.Item{}
-			}
-			d.Items[i] = r.pic.Items[i]
-		}
-	}
-	return d, nil
 }
 
 // Act does what a click or a turn of the wheel at x, y of the picture does to
@@ -943,6 +957,10 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 	r.sound.hand()
 	r.mu.Lock()
+	if !r.powered() && !r.unpoweredTakes(x, y, kind) {
+		r.mu.Unlock()
+		return nil
+	}
 	if r.keysAct(x, y, kind) {
 		r.mu.Unlock()
 		r.sound.tell()
@@ -1156,7 +1174,9 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 	m, err := r.drawScene(dw, dh, dshape, nil)
 	r.mu.Lock()
 	p, on := r.phosphor()
-	if r.waterOn() && m != nil {
+	powered := r.powered()
+	on = on && powered // and no afterglow goes on without it
+	if r.waterOn() && m != nil && powered {
 		// The finished frame, seen through the water (water.go).
 		d := r.waterSettings()
 		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
@@ -1179,6 +1199,9 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 		if now := r.sound.now(); v.due(now) {
 			v.keep(m, now)
 		}
+	}
+	if !powered {
+		return m, err
 	}
 	// After the video monitor keeps the frame, so narration is not fed back.
 	// The Grid's labels under it, in a take only with their own switch.
@@ -1224,6 +1247,10 @@ func (r *Rack) sceneFigure(key string, heard *heardLinesView) (attractor.Figure,
 func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Image, error) {
 	r.frames.drawn(time.Now())
 	r.mu.Lock()
+	if !r.powered() {
+		r.mu.Unlock()
+		return r.sceneUnlit(w, h, rec), nil
+	}
 	key := "globe"
 	if r.selector != "" {
 		key = r.model()
@@ -1232,7 +1259,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.modulate(key)
 	r.camSync()
 	r.pictureSync()
-	on := r.value("power-sw") != "0"
 	auto := r.value("auto-rotate") != "0"
 	flatTurning := r.flatTurning == key
 	tbc := r.value("tbc-sw") != "0"
@@ -1257,7 +1283,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.needCapture()
 	r.sound.busLook()
 	audio := figureEachFrame(key)
-	heard := r.hear(key, on, w)
+	heard := r.hear(key, w)
 	heardLines, heardAnew := r.heardLinesNow(key)
 	refigure = refigure || heardAnew
 	// The Grid's cells, each worked out from what the models were just
@@ -1271,8 +1297,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	sheet := r.sheetOf(key, g, inLat)
 	src := r.gradientSource(g)
-	bd := r.backdrop(key, on, w, h)
-	shd, shdErr := r.shaderFrame(key, on)
+	bd := r.backdrop(key, true, w, h)
+	shd, shdErr := r.shaderFrame(key, true)
 	bd = r.shaderBehind(bd, key, shd, rec, w, h)
 	poseTo := r.poseTo
 	r.poseTo = nil
@@ -1300,7 +1326,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	posed, flat, poseTo := r.poseWanted(key, s.posed, poseTo)
 	flat = flat || heard.quad != nil || len(heard.quads) > 0
 	turns, turning := turningAxes(auto, flat, flatTurning, rate)
-	s.pose(posed, flat, on && !paused, turns, rate, dt)
+	s.pose(posed, flat, !paused, turns, rate, dt)
 	if poseTo != nil {
 		s.angle = *poseTo
 	}
@@ -1314,9 +1340,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 
 	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
 	recording := rec != nil
-	// Nothing drawn with the rack off, and the Shader model drawn on the GPU
+	// Nothing drawn at MODEL's OFF, and the Shader model drawn on the GPU
 	// alone (shader.go).
-	if img, shown, err := r.shaderScene(key, on, shd, shdErr, rec, look.bg, w, h); shown {
+	if img, shown, err := r.shaderScene(key, true, shd, shdErr, rec, look.bg, w, h); shown {
 		return img, err
 	}
 	if isAnalyzer(key) || isTerminalModel(key) {
@@ -1655,6 +1681,9 @@ func figureFree(id string) bool {
 // A click, a press that comes up where it went down, points at a cell of
 // the Grid; "up-shift" is a release with Shift held.
 func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delta float64) error {
+	if kind != "up" && kind != "up-shift" && !r.poweredNow() {
+		return nil
+	}
 	s := &r.scene
 	if kind != "wheel" {
 		s.mu.Lock()

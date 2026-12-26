@@ -196,7 +196,7 @@ type gameShown struct {
 func (r *Rack) playGames() {
 	r.wavLook()
 	model := r.model()
-	on := r.value("power-sw") != "0" && r.value("pause-sw") != "1"
+	on := r.powered() && r.value("pause-sw") != "1"
 	trail := int(r.number("trail-slider"))
 	sub, scale := speedSteps(r.number("speed-slider"))
 	s := r.sound

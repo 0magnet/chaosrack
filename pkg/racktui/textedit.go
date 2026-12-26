@@ -43,6 +43,9 @@ func (p *panel) editKey(ev *tcell.EventKey) {
 		p.msg = e.id + " left as it was"
 	case tcell.KeyEnter:
 		p.edit = nil
+		if !HandTakes(p.src, e.id) {
+			return
+		}
 		if err := p.src.Set(e.id, e.buf); err != nil {
 			p.err = err.Error()
 			return

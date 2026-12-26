@@ -147,6 +147,9 @@ func (s *sound) tapSample(v *[nSources]float64, ky [2]float64, cl, cr float32) (
 // ObserveStart starts keeping what the speakers play, keeps them playing,
 // and plays notes, their times from the clock time it answers.
 func (r *Rack) ObserveStart(notes []notesched.Note) (float64, error) {
+	if !r.poweredNow() {
+		return 0, errUnpowered
+	}
 	s := r.sound
 	s.mu.Lock()
 	s.observed = observedSound{on: true, tap: s.observeTap}

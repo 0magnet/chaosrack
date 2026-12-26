@@ -12,6 +12,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racksurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -279,10 +280,16 @@ func (s *Surface) Cycle(cell, dir int) {
 	s.chosen[s.Controls[s.Layout.Cells[cell].Members[0]].ID] = s.Controls[next].ID
 }
 
-// Set turns control i to value on the rack, and shows the value at once
-// rather than at the next Refresh.
+// Powered reports whether the rack's Power switch is on.
+func (s *Surface) Powered() bool {
+	i, ok := s.byID[controlspec.PowerID]
+	return !ok || SwitchOn(&s.Controls[i])
+}
+
+// Set turns control i to value on the rack, as a hand does, and shows the
+// value at once rather than at the next Refresh.
 func (s *Surface) Set(i int, value string) error {
-	if i < 0 || i >= len(s.Controls) {
+	if i < 0 || i >= len(s.Controls) || !racktui.HandTakes(s.rack, s.Controls[i].ID) {
 		return nil
 	}
 	if err := s.rack.Set(s.Controls[i].ID, value); err != nil {

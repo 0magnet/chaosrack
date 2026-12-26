@@ -25,7 +25,7 @@ func (r *Rack) TextScene(w, h int) (cells []racktui.TextCell, cols, rows int, ok
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	key := r.model()
-	if r.value("power-sw") == "0" || !isTerminalModel(key) {
+	if !r.powered() || !isTerminalModel(key) {
 		return nil, 0, 0, false
 	}
 	w = min(max(w, textMinCols), textMaxCols)

@@ -587,6 +587,9 @@ func (p *panel) at() (Control, bool) {
 // control can clamp, quantize to a detent, or refuse, and showing what was
 // asked for rather than what was taken is how a panel comes to lie.
 func (p *panel) apply(c Control, v string) {
+	if !HandTakes(p.src, c.ID) {
+		return
+	}
 	if err := p.src.Set(c.ID, v); err != nil {
 		p.err = err.Error()
 		return
@@ -711,7 +714,11 @@ func (p *panel) drawRack(sc tcell.Screen, w, h int) {
 		}
 		p.shown = c.ID
 	}
-	DrawSurface(screenPainter{sc: sc, w: vw, h: vh}, p.surf, p.view, p.mods, cur)
+	var on Painter = screenPainter{sc: sc, w: vw, h: vh}
+	if !p.powered() {
+		on = unpoweredPainter{on}
+	}
+	DrawSurface(on, p.surf, p.view, p.mods, cur)
 
 	// Where in the rack this is. The bars are the whole reason a fixed
 	// surface is navigable: without them a window onto a rack six times the

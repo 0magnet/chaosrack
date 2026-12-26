@@ -78,7 +78,7 @@ func (r *Rack) camSync() {
 	if r.videoIn.camera {
 		return
 	}
-	want := r.number(CameraSwitch) > 0.5
+	want := r.number(CameraSwitch) > 0.5 && r.powered()
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()

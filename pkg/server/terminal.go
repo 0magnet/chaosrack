@@ -174,7 +174,7 @@ func Panel(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		defer racktui.PowerOn(c)()
+		defer racktui.ModelOn(c)()
 		return racktui.Run(ctx, c)
 	}
 	switch tuiVia {
@@ -191,7 +191,7 @@ func Panel(ctx context.Context) error {
 		return fmt.Errorf("reaching the rack at %s: %w (is chaosrack serve running, with its page open?)", server, err)
 	}
 	defer c.Close() //nolint:errcheck // on the way out
-	defer racktui.PowerOn(c)()
+	defer racktui.ModelOn(c)()
 	return racktui.Run(ctx, c)
 }
 

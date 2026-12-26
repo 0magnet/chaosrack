@@ -186,6 +186,9 @@ func (r *Rack) drumSet(id string) {
 // DrumHit strikes General MIDI percussion note at velocity vel (1..127) on
 // the Drums, as a pad, the keypad or channel 10 does.
 func (r *Rack) DrumHit(note, vel int) error {
+	if !r.poweredNow() {
+		return errUnpowered
+	}
 	s := r.sound
 	s.mu.Lock()
 	s.touched = true

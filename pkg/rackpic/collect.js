@@ -56,7 +56,10 @@
     }
     return k;
   }
-  function layoutKey(f) { return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f); }
+  function layoutKey(f) { return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f) + (unpowered() ? " off" : ""); }
+  // unpowered reports whether the rack is without power (the page's
+  // rackpower_js.go): every item is read again as that changes.
+  function unpowered() { return document.body.classList.contains("rack-unpowered"); }
 
   // A CSS color as 0xRRGGBB, or -1 for none (absent, or all but transparent).
   // A color with some transparency is mixed with black at its alpha: the panel
@@ -365,7 +368,7 @@
       }
     }
     // A color input shows its color in a swatch the style does not reach.
-    if (e.tagName === "INPUT" && e.type === "color" && /^#[0-9a-f]{6}$/i.test(e.value)) { it.b = parseInt(e.value.slice(1), 16); any = true; }
+    if (e.tagName === "INPUT" && e.type === "color" && /^#[0-9a-f]{6}$/i.test(e.value)) { it.b = unpowered() ? 0x0c1014 : parseInt(e.value.slice(1), 16); any = true; }
     var m = mark(e);
     if (m) { it.m = m; any = true; }
     // A dial's tick is a short bar turned round the dial's middle: sent as
@@ -598,7 +601,7 @@
     g.imageSmoothingQuality = "high";
     g.fillStyle = "#000";
     g.fillRect(0, 0, w, h);
-    try { g.drawImage(src, sx, sy, sw, sh, 0, 0, w, h); } catch (e) { return null; }
+    try { if (!unpowered()) g.drawImage(src, sx, sy, sw, sh, 0, 0, w, h); } catch (e) { return null; }
     var d = g.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
     for (var i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
     var s = "";
@@ -787,7 +790,7 @@
     var k = crop(c, w, h, shape);
     c = withNear(c, k);
     var key = [w, h, shape, c.width, c.height].concat(k).join(" ");
-    if (fresh) return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
+    if (fresh || unpowered()) return stamp(JSON.stringify(sample(c, k[0], k[1], k[2], k[3], w, h) || { err: "the scene could not be read" }));
     var had = later.key === key ? later.json : "";
     laterStart(c, k, w, h, key);
     if (had) return stamp(had);

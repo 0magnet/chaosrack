@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackmcp"
 	"github.com/0magnet/chaosrack/pkg/rackmodel"
+
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
@@ -188,7 +190,7 @@ func sceneLayerSet(r rackmcp.Rack, ly scenekit.Layer, set map[string]string) {
 		if err != nil || set[id] == s {
 			continue
 		}
-		if r.Set(id, s) == nil {
+		if r.Set(controlspec.SceneID(id), s) == nil {
 			set[id] = s
 		}
 	}

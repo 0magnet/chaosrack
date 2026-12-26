@@ -155,6 +155,9 @@ func (r *Rack) RecordStart() error {
 	if r.rec.on {
 		return errors.New("a take is already running")
 	}
+	if !r.powered() {
+		return errUnpowered
+	}
 	r.recordPress("rec-btn")
 	return nil
 }

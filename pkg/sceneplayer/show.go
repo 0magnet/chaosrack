@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
@@ -120,7 +121,7 @@ func (p *Player) layerShow(lr *layerRack, ly scenekit.Layer) {
 			continue
 		}
 		s.set[id] = v
-		if err := lr.rack.Set(id, v); err != nil {
+		if err := lr.rack.Set(controlspec.SceneID(id), v); err != nil {
 			p.warn(fmt.Sprintf("%s=%s: %v", id, v, err))
 		}
 	}

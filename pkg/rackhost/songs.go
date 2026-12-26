@@ -281,6 +281,10 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 	case id == radioTune:
 		if i, err := strconv.Atoi(r.value(id)); err == nil && i <= len(b.names) {
 			r.videoQuiet()
+			if r.sound.unpowered {
+				b.at, b.from = i-1, 0 // on the air as the power comes
+				return nil
+			}
 			b.tune(i-1, r.sound.nowMS())
 		}
 	case id == radioLoop:
@@ -293,7 +297,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 	case id == radioPower:
 		if r.value(id) != "1" {
 			b.stop()
-		} else if !b.on {
+		} else if !b.on && !r.sound.unpowered {
 			r.videoQuiet()
 			b.start(b.at, b.from)
 		}

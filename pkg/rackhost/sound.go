@@ -66,10 +66,14 @@ type sound struct {
 	mu sync.Mutex
 	// limiter is the last thing the speakers' samples go through.
 	limiter audiosrc.Limiter
-	fg      *audiosrc.FuncGen
-	level   [audiosrc.OscCount]float64 // each generator's level, 0..1
-	gain    [audiosrc.OscCount]float64 // the level as it glides there
-	on      [audiosrc.OscCount]bool    // its wave is not off
+	// unpowered is the rack without power, and power how much of the sound it
+	// still lets through, 0 to 1 (power.go).
+	unpowered bool
+	power     float64
+	fg        *audiosrc.FuncGen
+	level     [audiosrc.OscCount]float64 // each generator's level, 0..1
+	gain      [audiosrc.OscCount]float64 // the level as it glides there
+	on        [audiosrc.OscCount]bool    // its wave is not off
 	// spk is each column's pin to the left and right speaker: the Mixer's
 	// SPK rows, as the mix-sl-* and mix-sr-* controls hold them.
 	spk [2][nSources]float64
@@ -152,7 +156,7 @@ func newSound(c *chance) *sound {
 		// The level is applied here, where it can glide.
 		fg.SetAmp(i, 1)
 	}
-	s := &sound{fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
+	s := &sound{power: 1, fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
 	s.songs = songBank{way: 1, effects: s.effects.songs}
 	s.video = songBank{way: 1, effects: s.effects.songs, round: true}
 	s.air = &s.songs
@@ -361,12 +365,21 @@ func (r *Rack) soundStart() {
 // pinned reports whether column src is on either speaker.
 func (s *sound) pinned(src int) bool { return s.spk[0][src] != 0 || s.spk[1][src] != 0 }
 
-// heard reports whether anything reaches a speaker: a generator switched
+// heard reports whether anything reaches a speaker: without power, what is
+// still fading. Called with the sound's lock held.
+func (s *sound) heard() bool {
+	if s.unpowered {
+		return s.held || s.told && s.power > 0
+	}
+	return s.heardPowered()
+}
+
+// heardPowered is heard with the power on: a generator switched
 // on, let through by the solo and pinned to one, a model with equations to
 // play whose output is pinned, a Matrix running with pads or drum steps
 // lit and pinned, a key sounding while the Keys are pinned, or an agent
 // observing the rack. Called with the sound's lock held.
-func (s *sound) heard() bool {
+func (s *sound) heardPowered() bool {
 	if s.held || s.wav.on {
 		return true
 	}
@@ -494,10 +507,29 @@ func (r *Rack) Fill(left, right []float32) {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.render(left, right)
-	s.limiter.Limit(left, right, sampleRate)
 	s.filled = s.now()
 	s.made = s.filled
+	if s.unpowered {
+		n := min(int(math.Ceil(s.power*powerFade)), len(left))
+		clear(left[n:])
+		clear(right[n:])
+		if n == 0 {
+			if s.tap != nil {
+				s.tap(left, right)
+			}
+			return
+		}
+		s.renderFaded(left[:n], right[:n])
+		return
+	}
+	s.renderFaded(left, right)
+}
+
+// renderFaded is Fill's work with the power on or going.
+func (s *sound) renderFaded(left, right []float32) {
+	s.render(left, right)
+	s.limiter.Limit(left, right, sampleRate)
+	s.powerShare(left, right)
 	if s.observed.tapping() {
 		s.observed.add(s.tapL[:len(left)], s.tapR[:len(left)], s.heardKY, s.heardDR, s.player.clock)
 	} else {

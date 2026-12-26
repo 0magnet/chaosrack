@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
 	"github.com/0magnet/chaosrack/pkg/notesched"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -279,7 +280,7 @@ func (lr *layer) apply(ly scenekit.Layer, read func(name string) ([]byte, error)
 		if lr.set[id] == v {
 			continue
 		}
-		if err := lr.o.Set(id, v); err != nil {
+		if err := lr.o.Set(controlspec.SceneID(id), v); err != nil {
 			return err
 		}
 		lr.set[id] = v

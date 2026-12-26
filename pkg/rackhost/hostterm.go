@@ -182,7 +182,7 @@ func (sh *shellView) figure() *rasterview.Quad {
 func (r *Rack) TypeKey(ev *tcell.EventKey) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.value("power-sw") == "0" {
+	if !r.powered() {
 		return false
 	}
 	key := r.model()
