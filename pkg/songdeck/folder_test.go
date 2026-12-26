@@ -46,7 +46,7 @@ func folderMade(t *testing.T, names ...string) *Folder {
 
 func TestAFolderListsItsSongsAlone(t *testing.T) {
 	f := folderMade(t, "b.flac", "a.mp3", "sub/2.ogg", "notes.txt", ".hidden.mp3", ".git/x.mp3", "cover.jpg")
-	got, err := f.Songs()
+	got, err := f.Files()
 	if want := []string{"a.mp3", "b.flac", "sub/2.ogg"}; err != nil || !slices.Equal(got, want) {
 		t.Errorf("%q, %v, want %q", got, err, want)
 	}

@@ -7,25 +7,31 @@ import (
 	"strings"
 )
 
-// Folder is a folder of songs. Nothing but the songs in it can be listed or
+// Folder is a folder of songs, or of videos. Nothing but those in it can be listed or
 // opened: no other file, nothing hidden, no link, and nothing outside.
-type Folder struct{ root *os.Root }
+type Folder struct {
+	root   *os.Root
+	typeOf func(name string) string // "" for a file that is neither listed nor opened
+}
 
-// FolderOpen opens the folder dir.
-func FolderOpen(dir string) (*Folder, error) {
+// FolderOpen opens the folder of songs dir.
+func FolderOpen(dir string) (*Folder, error) { return FolderOf(dir, Type) }
+
+// FolderOf opens the folder dir of the files typeOf has a media type for.
+func FolderOf(dir string, typeOf func(name string) string) (*Folder, error) {
 	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return nil, err
 	}
-	return &Folder{root: root}, nil
+	return &Folder{root: root, typeOf: typeOf}, nil
 }
 
 // Close lets the folder go.
 func (f *Folder) Close() error { return f.root.Close() }
 
-// Songs are the songs in the folder and the folders in it, by their paths inside
+// Files are the songs in the folder and the folders in it, by their paths inside
 // it with forward slashes, in the order of the dial.
-func (f *Folder) Songs() ([]string, error) {
+func (f *Folder) Files() ([]string, error) {
 	var songs []string
 	err := fs.WalkDir(f.root.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
 		switch {
@@ -35,7 +41,7 @@ func (f *Folder) Songs() ([]string, error) {
 			if entry.IsDir() {
 				return fs.SkipDir
 			}
-		case entry.Type().IsRegular() && Type(name) != "":
+		case entry.Type().IsRegular() && f.typeOf(name) != "":
 			if songs = append(songs, name); len(songs) == SongsMost {
 				return fs.SkipAll
 			}
@@ -46,10 +52,10 @@ func (f *Folder) Songs() ([]string, error) {
 	return songs, err
 }
 
-// Open opens song name as Songs has it. Any other name is fs.ErrNotExist.
+// Open opens song name as Files has it. Any other name is fs.ErrNotExist.
 func (f *Folder) Open(name string) (*os.File, fs.FileInfo, error) {
 	missing := &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
-	if !fs.ValidPath(name) || !filepath.IsLocal(filepath.FromSlash(name)) || Type(name) == "" {
+	if !fs.ValidPath(name) || !filepath.IsLocal(filepath.FromSlash(name)) || f.typeOf(name) == "" {
 		return nil, nil, missing
 	}
 	// The way there is looked at first: a link is not followed, nor a pipe opened.

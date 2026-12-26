@@ -34,7 +34,7 @@ func FolderOpen(dir string, rate int) (*Folder, error) {
 }
 
 // Songs are the songs in the folder, by their paths in it.
-func (f *Folder) Songs() ([]string, error) { return f.folder.Songs() }
+func (f *Folder) Songs() ([]string, error) { return f.folder.Files() }
 
 // Open starts reading song name, from percent through it, on a goroutine of its
 // own: what is wrong with it is in the song's Err.
