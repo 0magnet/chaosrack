@@ -287,16 +287,18 @@ func (c *webcam) take() {
 	setSwitch(camSwitch, false)
 }
 
-// webcamUpload fills the texture bound on gl with media, and webcamPixels answers
+// webcamUpload fills the texture bound on gl with media, its colors premultiplied
+// as a canvas of WebGL has them or as they are, and webcamPixels answers
 // the pixels of media drawn w by h on ctx, null where the browser will not have
 // them read. In JS, as it throws.
 var (
-	webcamUpload = videoJS("gl, media", `
+	webcamUpload = videoJS("gl, media, premultiplied", `
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiplied);
 try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media); return true; } catch (e) { return false; }
-finally { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }`)
+finally { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }`)
 	webcamPixels = videoJS("ctx, media, w, h", `
-try { ctx.drawImage(media, 0, 0, w, h); return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer); } catch (e) { return null; }`)
+try { ctx.fillRect(0, 0, w, h); ctx.drawImage(media, 0, 0, w, h); return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer); } catch (e) { return null; }`)
 )
 
 // barred is the browser no longer letting the page read what it did.
@@ -351,8 +353,9 @@ func (c *webcam) texture() (js.Value, bool) {
 		return js.Undefined(), false
 	}
 	if c.texAt != frameNowMs || !c.tex.Truthy() {
+		picture := pictures.of(c)
 		canvasTextureBind(&c.tex)
-		if !webcamUpload(glctx.GL, c.media).Bool() {
+		if !webcamUpload(glctx.GL, picture, !picture.Equal(c.media)).Bool() {
 			c.barred()
 			return js.Undefined(), false
 		}

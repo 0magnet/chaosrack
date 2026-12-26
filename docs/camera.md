@@ -76,6 +76,18 @@ heard. With SOUND off a video plays silently beside the Radio. A tab's sound
 comes with it if the browser can silence the tab itself. The sound of a window or
 a whole screen is left out, as this page's own would be in it.
 
+**Effects on the picture.** The modules Picture and Feedback, beside the monitor,
+have six, each with a switch, all off as the rack opens. In the picture's order:
+MIRROR folds it into a kaleidoscope, KEY makes one color of it transparent, COLOR
+turns its colors and pulls red and blue apart, EDGES leaves its outlines, FEEDBACK
+films its own monitor, and TRAILS lets what moves fade behind it. They work on
+whatever the camera has, from any band, and everything under "What reads it" gets
+what they make. The page runs them on the graphics card, at up to 1280 pixels
+across, and a native rack on the CPU at the camera's size. The two do the same
+sums (`pkg/videochain`). FEEDBACK and TRAILS go by the picture's own time, so
+they stand while it is paused. The knobs are on the Mod matrix while their effect
+is on. A picture that no page may read goes without them.
+
 **What does not work.** Some stations let no page read their picture (CORS). The
 monitor shows it without sound and says so, and the models have no camera. TV
 streams are HLS, which Chromium, Brave, Edge and Safari play by themselves and

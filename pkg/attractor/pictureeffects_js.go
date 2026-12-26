@@ -1,0 +1,198 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import (
+	"math"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/videochain"
+)
+
+// The effects of pkg/videochain on the page: a WebGL context of their own on the
+// Video bay's monitor, which is what reads the camera then in place of the video.
+
+// pictureLongest is the most that the effects work at, across or down, in pixels.
+const pictureLongest = 1280
+
+// pictureRack is the effects, and the picture they last made.
+type pictureRack struct {
+	knobs [videochain.KnobCount]float32 // as the panel has them
+
+	canvas, run js.Value // the monitor, and the script's function on it
+	floats      js.Value // a Step on its way there
+	failed      bool     // the script does not run here
+
+	media   js.Value // what the last picture was of
+	seconds videochain.Seconds
+	since   float64             // how long after the one before it came
+	as      videochain.Settings // how the effects stood for it
+	made    int                 // counts the pictures made
+	lookAt  float64             // the frame it was last looked at in
+	resting float64             // how long a still picture still runs for, in seconds
+}
+
+var pictures = pictureRack{knobs: func() (out [videochain.KnobCount]float32) {
+	for k, id := range pictureControls {
+		out[k] = float32(pictureDefault(id))
+	}
+	return out
+}()}
+
+var pictureScript = videoJS("canvas", videochain.Script)
+
+// page is what module m of the effects does.
+func (p *pictureRack) page(m *RackModule) modulePage {
+	out := modulePage{turned: map[string]func(float64){}, switched: map[string]func(bool){}}
+	for d := range m.Controls {
+		out.turned[d.ID] = func(v float64) { p.knobs[pictureKnob(d.ID)] = float32(v) }
+	}
+	for _, s := range m.Switches {
+		out.switched[s.ID] = func(on bool) {
+			p.knobs[pictureKnob(s.ID)] = 0
+			if on {
+				p.knobs[pictureKnob(s.ID)] = 1
+			}
+			modMxDestsFollow()
+			video.barredSay()
+		}
+	}
+	if m.ID == modulePicture.ID {
+		out.frame = p.frame
+	}
+	return out
+}
+
+// settings are the knobs as the Mod matrix has them.
+func (p *pictureRack) settings() (s videochain.Settings) {
+	for k, v := range p.knobs {
+		s.Knobs[k] = float64(v)
+	}
+	for _, r := range effectsRoutes {
+		if pictureKnob(r.Switch) >= 0 && r.up() {
+			for id, v := range r.routed {
+				s.Knobs[pictureKnob(id)] = float64(v)
+			}
+		}
+	}
+	return s
+}
+
+// up reports whether an effect is on.
+func (p *pictureRack) up() bool {
+	s := p.settings()
+	return s.Up()
+}
+
+// keyed reports whether the camera's picture has holes in it now.
+func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
+
+// frame keeps the monitor's picture up while an effect is on, whoever reads it.
+func (p *pictureRack) frame() {
+	if cam.ready() {
+		p.of(&cam)
+	} else {
+		p.leave()
+	}
+}
+
+// leave gives the monitor back to the video.
+func (p *pictureRack) leave() {
+	if !p.media.Truthy() {
+		return
+	}
+	p.media.Get("style").Set("opacity", "")
+	p.media = js.Undefined()
+	p.canvas.Set("width", 1) // dark, and no feedback of it is left
+}
+
+// start makes the script's function, the first time, and reports whether there is
+// one.
+func (p *pictureRack) start() bool {
+	if p.run.Truthy() || p.failed {
+		return !p.failed
+	}
+	if p.canvas = dom.Doc.Call("getElementById", VideoScreen); !p.canvas.Truthy() {
+		p.canvas = dom.Doc.Call("createElement", "canvas")
+	}
+	if p.run = pictureScript(p.canvas); !p.run.Truthy() {
+		p.failed = true
+		aud.showAudioStatus("The picture's effects need WebGL 2, which this browser does not have.")
+		return false
+	}
+	p.floats = js.Global().Get("Float32Array").New(videochain.StepCount)
+	return true
+}
+
+// of is what reads the camera c is to read: its media or, with an effect on, the
+// monitor's canvas.
+func (p *pictureRack) of(c *webcam) js.Value {
+	s := p.settings()
+	if !s.Up() || !p.start() {
+		p.leave()
+		return c.media
+	}
+	first := !p.media.Truthy() || !p.media.Equal(c.media)
+	if !first && p.lookAt == frameNowMs {
+		return p.canvas
+	}
+	if first {
+		p.leave()
+		p.media = c.media
+		p.media.Get("style").Set("opacity", "0")
+		p.seconds.Forget()
+		p.lookAt = frameNowMs
+	}
+	turned := first || s != p.as
+	waited := (frameNowMs - p.lookAt) / 1000
+	p.lookAt = frameNowMs
+
+	since, another := waited, true
+	if at := c.media.Get("currentTime"); at.Type() == js.TypeNumber {
+		since, another = p.seconds.Next(at.Float())
+	} else if c.still {
+		if turned {
+			p.resting = videochain.StillSeconds
+		}
+		another = p.resting > 0
+		p.resting -= waited
+	}
+	if !turned && !another {
+		return p.canvas
+	}
+	if another {
+		p.since = since
+	}
+	w, h := c.size()
+	k := min(pictureLongest/float64(max(w, h)), 1)
+	w, h = max(int(math.Round(float64(w)*k)), 1), max(int(math.Round(float64(h)*k)), 1)
+	step := s.Step(p.since, w, h)
+	p.floats.Call("set", glctx.SliceToTypedArray(step[:]))
+	media := js.Null()
+	if first || another && !c.still {
+		media = c.media
+	}
+	if !p.run.Invoke(media, w, h, p.floats, another).Bool() {
+		p.leave()
+		return c.media // which says that it may not be read
+	}
+	p.as = s
+	p.made++
+	return p.canvas
+}
+
+// holesBlend draws a picture over what is there, where it has holes.
+func holesBlend(holes bool, draw func()) {
+	if !holes {
+		draw()
+		return
+	}
+	gl, t := glctx.GL, &glctx.Types
+	gl.Call("enable", t.Blend)
+	gl.Call("blendFunc", t.One, t.OneMinusSrcAlpha)
+	draw()
+	gl.Call("blendFunc", t.SrcAlpha, t.OneMinusSrcAlpha)
+	gl.Call("disable", t.Blend)
+}

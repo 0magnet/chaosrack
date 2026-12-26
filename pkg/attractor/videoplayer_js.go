@@ -332,7 +332,7 @@ func (b *videoBay) soundSync() {
 	switch {
 	case !p.readable:
 		p.soundLeave()
-		b.noteSay("shown here only: the station lets no page read it")
+		b.barredSay()
 		return
 	case p.silent:
 		p.soundLeave()
@@ -517,4 +517,17 @@ func (au *audioModes) tuneNode(node js.Value) {
 	au.source = audiosrc.NewNode(node, audiosrc.MicOptions{Context: ctx, Also: mixOut.spk, Way: effects.stationJoin})
 	au.sourceTried, au.tuned, au.video = true, "video", true
 	mixOutSync()
+}
+
+// barredSay says that the page may not read what is on, if so, and what goes
+// without it.
+func (b *videoBay) barredSay() {
+	p := &b.player
+	switch {
+	case !p.el.Truthy() || p.readable:
+	case pictures.up():
+		b.noteSay("no effects on it: the station lets no page read it")
+	default:
+		b.noteSay("shown here only: the station lets no page read it")
+	}
 }

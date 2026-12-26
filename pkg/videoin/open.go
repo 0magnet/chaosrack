@@ -70,7 +70,9 @@ func stillOpen(path string) (Source, error) {
 	draw.Draw(rgba, rgba.Rect, m, m.Bounds().Min, draw.Src)
 	w, h := FitSize(rgba.Rect.Dx(), rgba.Rect.Dy())
 	s := &still{}
-	s.put(Scaled(rgba, w, h))
+	only := Scaled(rgba, w, h)
+	only.Still = true
+	s.put(only)
 	return s, nil
 }
 

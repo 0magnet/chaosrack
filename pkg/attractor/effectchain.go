@@ -3,7 +3,6 @@ package attractor
 import (
 	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/effectchain"
 )
@@ -74,7 +73,8 @@ type EffectRoutes struct {
 	Knobs  []ModelKnob
 }
 
-// EffectsRoutes are those of every effect that has any, in the order of its sound.
+// EffectsRoutes are those of every effect that has any, in the order of its sound,
+// and then the picture's.
 func EffectsRoutes() []EffectRoutes { return effectsRoutes }
 
 var effectsRoutes = func() []EffectRoutes {
@@ -87,11 +87,11 @@ var effectsRoutes = func() []EffectRoutes {
 		for _, m := range chainModules {
 			if d := m.control(id); d != nil && !d.IsSelect {
 				last := &out[len(out)-1]
-				last.Knobs = append(last.Knobs, modelKnob(id, strings.Split(id, "-")[1]+" "+d.Label, float32(d.Def), float32(d.Min), float32(d.Max), float32(d.Step)))
+				last.Knobs = append(last.Knobs, routedKnob(d))
 			}
 		}
 	}
-	return out
+	return append(out, pictureRoutes()...)
 }()
 
 // EffectsKnob reports whether a route can turn control id of the bay.

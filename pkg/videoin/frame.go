@@ -22,6 +22,9 @@ const (
 type Frame struct {
 	W, H int
 	Pix  []byte
+	// Still is that no other frame comes, and Holes that parts of it may be
+	// transparent, its colors premultiplied.
+	Still, Holes bool
 	// Seq counts the frames a source has made, from 1.
 	Seq uint64
 }

@@ -125,6 +125,9 @@ func (s *effectChainSides) close() {
 
 // knobValue is the number knob id of the bay sets, before the Mod matrix.
 func (e *effectsRack) knobValue(id string) *float32 {
+	if k := pictureKnob(id); k >= 0 {
+		return &pictures.knobs[k]
+	}
 	if k := chainKnob(id); k >= 0 {
 		return &e.chainKnobs[k]
 	}
@@ -156,6 +159,9 @@ func (r EffectRoutes) routed(yield func(id string, v float32) bool) {
 
 // up reports whether the effect of r is on.
 func (r EffectRoutes) up() bool {
+	if k := pictureKnob(r.Switch); k >= 0 {
+		return pictures.knobs[k] > 0.5
+	}
 	if k := chainKnob(r.Switch); k >= 0 {
 		return effects.chainKnobs[k] > 0.5
 	}

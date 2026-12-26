@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/effectchain"
@@ -35,6 +36,9 @@ func TestEveryKnobOfTheChainIsOnAModule(t *testing.T) {
 func TestEachEffectOfTheChainIsHeardAsItOpens(t *testing.T) {
 	const rate, n = 48000.0, 48000
 	for _, r := range EffectsRoutes()[1:] {
+		if strings.HasPrefix(r.Switch, PictureEffectControls) {
+			continue
+		}
 		e, s := NewEffects(), NewEffectsSound(rate)
 		for c := range s.Sides.Model {
 			s.Sides.Model[c] = effectsTone([]float64{61, 83, 47}[c], 0, n)

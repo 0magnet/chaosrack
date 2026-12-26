@@ -1422,7 +1422,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
 .video-set{display:flex;flex-direction:column;flex:0 0 auto;justify-content:space-between;}
 #video-module .video-face{flex:0 0 auto;box-sizing:border-box;width:calc(704px*var(--kscale,1));}
-#video-module .video-face canvas{width:100%;height:auto;aspect-ratio:16/9;}
+#video-module .video-face canvas{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;}
 .video-face>:is(video,img){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
   border-radius:2px;pointer-events:none;}
 .video-side{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;gap:calc(3*var(--mm));}

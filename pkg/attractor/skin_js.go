@@ -61,7 +61,14 @@ func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
 		s.buildSkinMesh(mode)
 		s.dirty, s.built = false, want
 	}
-	texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
+	draw := func() { texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset) }
+	if s.source != "camera" || !pictures.keyed() {
+		draw()
+		return
+	}
+	texp.holeSet(skinHole)
+	holesBlend(true, draw)
+	texp.holeSet(0)
 }
 
 // skinMeshKey is a skinned model and the knobs its mesh is built from.

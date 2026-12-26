@@ -119,3 +119,124 @@ Power — off, nothing is on and the camera is let go of. On, it plays what TUNE
 
 <!-- key: video-loop -->
 Loop — on, the video plays again and again. Off, the next one starts when one ends, and after the last the first. It is for videos, not stations
+
+## Picture
+
+<!-- key: picture -->
+Picture — four effects on whatever the camera has: a station, a video, a screen or the camera itself. Each has a switch of its own, and is off as the rack opens. With all of them off the picture is as it came.
+What they make is on the monitor and is what the models get: BEHIND, SKIN, SRC's cam, the Rutt-Etra and the shaders.
+The picture goes through them from left to right, and then through the Feedback module.
+While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col and edg here, fbk and trl on the Feedback module.
+A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
+
+### Mirror
+
+<!-- key: vfx-mir-on -->
+Mirror — on, the picture is folded about its middle, as in a kaleidoscope.
+
+### Fold
+
+<!-- key: vfx-mir-fold -->
+Fold — how many mirrors there are. With 1 the right half is seen on the left as well. With 6 there are twelve pieces round the middle.
+
+### Mirror angle
+
+<!-- key: vfx-mir-angl -->
+Mirror angle — how far round the mirrors stand, in degrees. It chooses which part of the picture is folded.
+
+### Key
+
+<!-- key: vfx-key-on -->
+Key — on, one color of the picture becomes transparent, as the green behind a weather map does. BEHIND and SKIN show what is behind it. Anywhere else it is dark.
+
+### Key hue
+
+<!-- key: vfx-key-hue -->
+Key hue — which color goes, in degrees round the color circle: 0 is red, 60 yellow, 120 green, 180 cyan, 240 blue and 300 magenta.
+
+### Key width
+
+<!-- key: vfx-key-wide -->
+Key width — how far from HUE a color may be and still go. Greys always stay.
+
+### Color
+
+<!-- key: vfx-col-on -->
+Color — on, the colors are turned round the color circle, and red and blue are pulled apart. Everything stays as bright as it was.
+
+### Color hue
+
+<!-- key: vfx-col-hue -->
+Color hue — how far the colors are turned, in degrees. At 120 red is green, green is blue and blue is red.
+
+### Color split
+
+<!-- key: vfx-col-splt -->
+Color split — how far red goes to one side and blue to the other. At 0 they are where they were.
+
+### Edges
+
+<!-- key: vfx-edg-on -->
+Edges — on, only the outlines are left, in the colors of what they are round.
+
+### Edge gain
+
+<!-- key: vfx-edg-gain -->
+Edge gain — how bright the outlines are. Turned up, faint ones are seen too.
+
+### Edge mix
+
+<!-- key: vfx-edg-mix -->
+Edge mix — how much of the picture is left under its outlines.
+
+## Feedback
+
+<!-- key: feedback -->
+Feedback — two effects made of the pictures before this one: a camera that films its own monitor, and trails. Each has a switch of its own, and is off as the rack opens.
+They come after the Picture module's. They go by the picture's own time, so they stand still when the video is paused.
+However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
+
+### Feedback switch
+
+<!-- key: vfx-fbk-on -->
+Feedback — on, the last picture is seen in this one, wherever it is brighter, and the one before in that, as when a camera is pointed at its own monitor.
+
+### Feedback gain
+
+<!-- key: vfx-fbk-gain -->
+Feedback gain — how much of the last picture is left in the next. The more, the deeper the tunnel.
+
+### Feedback hue
+
+<!-- key: vfx-fbk-hue -->
+Feedback hue — how fast the colors turn as they go round, in degrees a second.
+
+### Feedback zoom
+
+<!-- key: vfx-fbk-zoom -->
+Feedback zoom — how fast the picture before grows, in doublings a second. Below 0 it shrinks into the middle.
+
+### Feedback turn
+
+<!-- key: vfx-fbk-turn -->
+Feedback turn — how fast the picture before turns, in degrees a second. With ZOOM it makes a spiral.
+
+### Feedback side
+
+<!-- key: vfx-fbk-side -->
+Feedback side — how fast the picture before goes to the side, in widths of the picture a second.
+
+### Trails
+
+<!-- key: vfx-trl-on -->
+Trails — on, what is bright and moves leaves a trail where it was.
+
+### Trail time
+
+<!-- key: vfx-trl-time -->
+Trail time — how long a trail takes to fade to half, in seconds.
+
+### Trail hue
+
+<!-- key: vfx-trl-hue -->
+Trail hue — how fast the colors of a trail turn as it fades, in degrees a second.

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/draw"
 	"runtime"
 	"sync"
 
@@ -40,6 +41,8 @@ type camFeed struct {
 	soundClock followClock
 	// meter measures the frames for the camera's modulation sources.
 	meter videoin.Meter
+	// picture is the effects on it (pictureeffects.go).
+	picture pictureBank
 }
 
 // errCamAndroid is CAM's answer on Android, which this round leaves out.
@@ -115,12 +118,21 @@ func (r *Rack) camErr() error {
 	return c.err
 }
 
-// camFrame is the camera's newest frame, nil while CAM is off or before
-// the first.
+// camFrame is the camera's newest frame with the effects on it, nil while CAM is off
+// or before the first.
 func (r *Rack) camFrame() *videoin.Frame {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if f := r.camRaw(); f == nil || c.picture.shown == nil {
+		return f
+	}
+	return c.picture.shown
+}
+
+// camRaw is the frame as it came. Called with the camera's lock held.
+func (r *Rack) camRaw() *videoin.Frame {
+	c := &r.cam
 	if r.videoIn.src != nil {
 		return r.videoIn.src.Frame()
 	}
@@ -144,6 +156,12 @@ func (r *Rack) camBehind(w, h int) *image.RGBA {
 		return c.behind
 	}
 	c.behind, c.behindSeq = videoin.Cover(f, w, h), f.Seq
+	if f.Holes {
+		solid := image.NewRGBA(c.behind.Rect)
+		draw.Draw(solid, solid.Rect, image.NewUniform(sceneBack), image.Point{}, draw.Src)
+		draw.Draw(solid, solid.Rect, c.behind, image.Point{}, draw.Over)
+		c.behind = solid
+	}
 	return c.behind
 }
 
@@ -199,6 +217,7 @@ func (r *Rack) camSkin(key string, fig attractor.Figure, o attractor.DrawOptions
 	if f == nil {
 		return bd
 	}
+	o.View.Holes = f.Holes
 	return r.skinPaint(key, fig, o, bd, f.RGBA(), w, h, roll)
 }
 

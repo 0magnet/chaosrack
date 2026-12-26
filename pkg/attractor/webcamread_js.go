@@ -33,7 +33,7 @@ func (c *webcam) pixels() *videoin.Frame {
 		c.read.Set("width", rw)
 		c.read.Set("height", rh)
 	}
-	data := webcamPixels(c.readCtx, c.media, rw, rh)
+	data := webcamPixels(c.readCtx, pictures.of(c), rw, rh)
 	if !data.Truthy() {
 		c.barred()
 		return nil

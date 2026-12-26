@@ -3,6 +3,7 @@ package rackhost
 import (
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/effectchain"
@@ -172,6 +173,9 @@ func (b *effectsBank) whole(left, right []float32, rack *rackBus) {
 // effectsSet puts control id of the bay into it. Called with r.mu and the
 // sound's lock held.
 func (r *Rack) effectsSet(id string) (more [][2]string) {
+	if strings.HasPrefix(id, attractor.PictureEffectControls) {
+		return nil // read as each picture is made (pictureeffects.go)
+	}
 	b := &r.sound.effects
 	on := r.value(id) == "1"
 	switch id {

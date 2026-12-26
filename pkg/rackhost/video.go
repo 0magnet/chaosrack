@@ -398,6 +398,10 @@ func (r *Rack) videoFrame(w, h int) *image.RGBA {
 		return m
 	}
 	fit := videoin.Cover(f, dw, dh)
-	draw.Draw(m, fit.Rect.Add(image.Pt((w-dw)/2, (h-dh)/2)), fit, image.Point{}, draw.Src)
+	op := draw.Src
+	if f.Holes {
+		op = draw.Over
+	}
+	draw.Draw(m, fit.Rect.Add(image.Pt((w-dw)/2, (h-dh)/2)), fit, image.Point{}, op)
 	return m
 }

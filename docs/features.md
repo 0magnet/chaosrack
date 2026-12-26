@@ -78,7 +78,8 @@ What the rack can do, how it does it, and where the methods come from.
   and internet radio.
 - **Video bay**: public TV stations, your own videos, a screen or a window, and
   the camera, on a monitor in the rack. What is on goes behind a model, onto it or
-  through a shader, and its sound through the Effects ([how](camera.md#the-video-bay)).
+  through a shader, and its sound through the Effects. The picture has effects of
+  its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Looper**: play, press LOOP, and it repeats while you play over it, in up
   to four layers. Each keeps its own sound, has its own Mixer column and can be
   drawn as a figure of its own ([how](modules/play.md#looper)).
