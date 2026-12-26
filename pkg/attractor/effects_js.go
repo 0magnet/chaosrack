@@ -71,7 +71,8 @@ type effectsLane struct {
 	source    string
 	keys      []string
 	into, wet js.Value
-	sides     js.Value // what the scene's two columns go in and out by
+	held      keysInsert // what comes in, without what is no sound
+	sides     js.Value   // what the scene's two columns go in and out by
 	// media is the station feeding it, and capture what then hears it.
 	media, capture js.Value
 	wob            keysInsert
@@ -191,7 +192,8 @@ func (e *effectsRack) laneMake(source string, keys []string) *effectsLane {
 	l := &effectsLane{source: source, keys: keys, into: gain(), wet: gain()}
 	l.wob = keysInsert{kind: &wobbulatorKind, used: func() bool { return !e.Wob.Bypassed() }, targets: e.Wob.targets}
 	toned := gain()
-	l.into.Call("connect", l.wob.connect(ctx, toned))
+	l.held = effectsInputInsert(source)
+	l.into.Call("connect", l.held.connect(ctx, l.wob.connect(ctx, toned)))
 	l.tone.sound, l.room.sound = &e.Sound, &e.Sound
 	l.room.fades = true
 	l.chain = effectChainInsert(e.Chain)
@@ -265,6 +267,7 @@ func (l *effectsLane) over() {
 			l.media.Call("disconnect", l.into) // one gone is disconnected whole
 		}
 		l.wet.Call("disconnect")
+		l.held.end()
 		l.wob.end()
 		l.tone.end()
 		l.room.end()
