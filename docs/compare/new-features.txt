@@ -143,8 +143,13 @@ like | [Pink Trombone](https://dood.al/pinktrombone/): a mouth and throat to sha
 
 Effects bay
 link | https://github.com/0magnet/chaosrack/blob/main/manual/effects.md
-what | Drive, fold, vowels, echo, reverb and the Wobbulator on the sound the rack is making, the radio included
+what | Echo, reverb, the Wobbulator and thirteen more on the sound the rack is making: filter, phaser, flanger, bit crusher, frequency shifter, stutter, vocoder, strings, pitch, freeze, grains, tape, and the running model as an effect
 like | [Easy Effects](https://github.com/wwmm/easyeffects): echo, reverb and more on any sound the computer plays, on Linux.
+
+Songs on the Radio
+link | https://github.com/0magnet/chaosrack/blob/main/manual/radio.md
+what | Your own sound files as a band of the Radio, tuned like stations
+like | [Webamp](https://github.com/captbaritone/webamp): the player Winamp in a browser, with your own files.
 
 Sound to a file
 link | 
@@ -165,3 +170,39 @@ Sound Tube
 link | https://chaosrack.magnetosphere.net/#soundtube
 what | The same path wound as a coil, as wide as the sound is loud
 like | Nothing found. The [bird-song attractors](https://sites.google.com/view/bird-song-attractors/demos) draw the path itself in 3D, without the coil.
+
+
+Minimal Surfaces
+link | https://chaosrack.magnetosphere.net/#gyroid
+what | The gyroid and eight relatives, each blending into the next
+like | [MathMod](https://github.com/parisolab/mathmod): draws surfaces from formulas, many of them ready made.
+
+Soap Films
+link | https://chaosrack.magnetosphere.net/#soapfilm
+what | The catenoid bending into a helicoid without stretching, and the surfaces of Enneper, Scherk and Costa
+like | [Virtual Math Museum](https://virtualmathmuseum.org/Surface/gallery_m.html): a gallery with these and many more.
+
+4-D Solids
+link | https://chaosrack.magnetosphere.net/#polychora
+what | The six regular solids of four dimensions, turned through the fourth
+like | [Jenn 3d](https://github.com/fritzo/jenn3d): draws Coxeter polytopes, on the desktop.
+
+One-Sided Surfaces
+link | https://chaosrack.magnetosphere.net/#onesided
+what | The Möbius strip, two Klein bottles, the Roman surface and Boy's, each blending into the next
+like | [Virtual Math Museum](https://virtualmathmuseum.org/Surface/gallery_o.html): a gallery with these and more.
+
+Knots
+link | https://chaosrack.magnetosphere.net/#knots
+what | Torus knots and links, the figure eight and others, as tubes or as one line
+like | [KnotPlot](https://knotplot.com/): a program all about knots, with a large collection of them.
+
+Vibrating Shapes
+link | https://chaosrack.magnetosphere.net/#vibration
+what | How a plate or a ball bends as it rings, and the lines where sand would gather. A note can choose the mode.
+like | [Rectangular Membrane](https://www.falstad.com/membrane/): a drum skin's modes, chosen and mixed by hand.
+
+Quasicrystal
+link | https://chaosrack.magnetosphere.net/#quasicrystal
+what | Tilings that never repeat, flat and solid, whose tiles flip as a knob is turned
+like | [Pattern Collider](https://aatishb.com/patterncollider/): makes such tilings of many symmetries on a web page. Flat only.

@@ -22,8 +22,8 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Playable keyboard on screen ✓ | [manual/keys.md](../../manual/keys.md) | "The bed is the whole piano, A0 to C8" |
 | Drum machine ✓<br>MIDI file playback ✓ | [docs/midi.md](../midi.md) | the Player and the Drums |
 | Looper ✓ | [manual/looper.md](../../manual/looper.md) | record a phrase and play over it |
-| Live effects on the sound ✓ | [manual/effects.md](../../manual/effects.md) | the Wobbulator, then drive, fold and vowels, then echo and reverb |
-| Internet radio ✓ | [manual/radio.md](../../manual/radio.md) | the Radio module |
+| Live effects on the sound ✓ | [manual/effects.md](../../manual/effects.md) | the Wobbulator, then drive, fold and vowels, echo and reverb, and thirteen more in four modules |
+| Internet radio ✓ | [manual/radio.md](../../manual/radio.md) | the Radio module, with stations and your own songs |
 | Audio analysis (bands, beat) ✓<br>Spectrogram ✓ | [docs/features.md](../features.md) | the audio analyzers |
 | XY oscilloscope ✓ | [manual/scopes.md](../../manual/scopes.md) | the four scopes |
 | Modular patching ◐ | [manual/routing.md](../../manual/routing.md) | "A pin where they cross puts the source there" |

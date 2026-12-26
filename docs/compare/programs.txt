@@ -48,8 +48,8 @@ e modelsound | docs/features.md | "Model Out runs the model's equations at audio
 e keyb | manual/keys.md | "The bed is the whole piano, A0 to C8"
 e drum midifile | docs/midi.md | the Player and the Drums
 e looper | manual/looper.md | record a phrase and play over it
-e fx | manual/effects.md | the Wobbulator, then drive, fold and vowels, then echo and reverb
-e radio | manual/radio.md | the Radio module
+e fx | manual/effects.md | the Wobbulator, then drive, fold and vowels, echo and reverb, and thirteen more in four modules
+e radio | manual/radio.md | the Radio module, with stations and your own songs
 e bands sgram | docs/features.md | the audio analyzers
 e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
