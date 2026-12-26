@@ -37,13 +37,22 @@ var songTypes = map[string]string{
 // a song.
 func Type(name string) string { return songTypes[strings.ToLower(path.Ext(name))] }
 
+// notSongs are in the audio types that are no sound: MIDI, which is the
+// Player's, and playlists.
+var notSongs = []string{"mid", "mpegurl", "scpls"}
+
 // Song reports whether a file is a song: by its name, or by the type a browser
-// gives it, where the name says nothing. MIDI files are the Player's.
+// gives it, where the name says nothing. A hidden file is none: macOS keeps
+// notes on a song beside it as "._" and its name.
 func Song(name, mediaType string) bool {
+	if strings.HasPrefix(path.Base(name), ".") {
+		return false
+	}
 	if Type(name) != "" {
 		return true
 	}
-	return strings.HasPrefix(mediaType, "audio/") && !strings.Contains(mediaType, "mid")
+	return strings.HasPrefix(mediaType, "audio/") &&
+		!slices.ContainsFunc(notSongs, func(part string) bool { return strings.Contains(mediaType, part) })
 }
 
 // Title is a song's name on the dial: its file's, without the folders and the

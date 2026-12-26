@@ -15,6 +15,8 @@ func TestSongsAreToldFromOtherFiles(t *testing.T) {
 		{"noending", "audio/mpeg", true}, {"clip.mp4", "video/mp4", false}, {"clip.webm", "video/webm", false},
 		{"tune.mid", "audio/midi", false}, {"tune.mid", "audio/mid", false}, {"cover.jpg", "image/jpeg", false},
 		{"list.m3u", "", false}, {"notes.txt", "text/plain", false}, {".mp3x", "", false},
+		{"list.m3u", "audio/x-mpegurl", false}, {"list.m3u8", "audio/mpegurl", false}, {"list.pls", "audio/x-scpls", false},
+		{"Album/._x.mp3", "audio/mpeg", false}, {".x", "audio/mpeg", false}, {"x", "audio/mpeg", true},
 	} {
 		if got := Song(c.name, c.mediaType); got != c.want {
 			t.Errorf("%s as %q is a song: %v", c.name, c.mediaType, got)
