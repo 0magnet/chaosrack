@@ -47,27 +47,7 @@ func NewStream(url string, opts MicOptions) Source {
 	m.media.Call("addEventListener", "error", m.onMedia)
 	m.media.Set("src", url)
 	m.src = m.audioCtx.Call("createMediaElementSource", m.media)
-	// The element's own output goes into the graph and nowhere else, so it is
-	// heard only through this.
-	leave := func() {}
-	if opts.Way != nil {
-		m.src, leave = opts.Way(m.src)
-		m.unpatch = leave
-	} else {
-		m.src.Call("connect", m.audioCtx.Get("destination"))
-	}
-	if opts.Also.Truthy() {
-		captured := m.src
-		m.mediaNode = captured
-		m.src = m.audioCtx.Call("createGain")
-		captured.Call("connect", m.src)
-		opts.Also.Call("connect", m.src)
-		m.unpatch = func() {
-			captured.Call("disconnect")
-			opts.Also.Call("disconnect", m.src)
-			leave()
-		}
-	}
+	m.patch()
 	m.channels = 2
 	m.capture()
 	m.play()
@@ -146,4 +126,43 @@ func (m *micSource) closeMedia() {
 		doc.Call("removeEventListener", "pointerdown", m.onGesture, true)
 		doc.Call("removeEventListener", "keydown", m.onGesture, true)
 	}
+}
+
+// patch has m.src heard, and captured with opts.Also. What plays into it goes into
+// the graph and nowhere else, so it is heard only through this.
+func (m *micSource) patch() {
+	opts := m.opts
+	leave := func() {}
+	if opts.Way != nil {
+		m.src, leave = opts.Way(m.src)
+		m.unpatch = leave
+	} else {
+		m.src.Call("connect", m.audioCtx.Get("destination"))
+	}
+	if opts.Also.Truthy() {
+		captured := m.src
+		m.mediaNode = captured
+		m.src = m.audioCtx.Call("createGain")
+		captured.Call("connect", m.src)
+		opts.Also.Call("connect", m.src)
+		m.unpatch = func() {
+			captured.Call("disconnect")
+			opts.Also.Call("disconnect", m.src)
+			leave()
+		}
+	}
+}
+
+// NewNode captures node, of opts.Context, as NewStream does what it plays: heard
+// by opts.Way and captured with opts.Also. What plays into node is the caller's,
+// and goes on after Close, which lets go of node.
+func NewNode(node js.Value, opts MicOptions) Source {
+	if opts.RingSize == 0 {
+		opts.RingSize = DefaultRingSize
+	}
+	m := &micSource{opts: opts, ringL: newRing(opts.RingSize), audioCtx: opts.Context, src: node, channels: 2}
+	m.sampleRate = m.audioCtx.Get("sampleRate").Int()
+	m.patch()
+	m.capture()
+	return m
 }
