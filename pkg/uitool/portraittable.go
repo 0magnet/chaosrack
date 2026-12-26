@@ -315,6 +315,12 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("basins-x", 0.7*cos, "basins-y", 0.7*sin)
 		},
 	},
+	"flame": {
+		link: "gs=3&gc=4", seconds: 6, still: 0.05, loopPx: 360, whole: true, aspect: 16.0 / 9,
+		move: func(s float64) [][2]string { // its maps turn a little there and back
+			return knobs("flame-turn", 12*math.Sin(2*math.Pi*s))
+		},
+	},
 	"hopf": {
 		link: "lw=2&rot=30,25,0&p.hopf-ring=0", seconds: 12, loopPx: 360,
 		move: func(s float64) [][2]string { return knobs("hopf-turn", int(360*s+0.5)) },

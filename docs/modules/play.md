@@ -4,9 +4,9 @@
 
 [← All modules](README.md)
 
-What plays sound: the radio, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
+What plays: the radio, the video bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
 
-[Radio](#radio) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
+[Radio](#radio) · [Video](#video) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
 
 The number in front is the module's place on the panel: bay, column. Open
 **Controls** for every control's tooltip.
@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Radio module](../img/module/radio.jpg)
 
-4.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station. FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed.
+4.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station. FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
 <details><summary>Controls</summary>
 
@@ -33,11 +33,35 @@ The number in front is the module's place on the panel: bay, column. Open
 
 </details>
 
+## Video
+
+![The Video module](../img/module/video.jpg)
+
+8.1 · Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, and a folder of the server's. What is on is the camera's picture to the whole rack: BEHIND, SKIN, SRC's cam, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy. Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last. TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest. Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so. TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them. A native rack plays the folder given with --videos on HOST, through ffmpeg, and has the camera on CAM. TV, FILE and SCREEN are for the page in a browser.
+
+<details><summary>Controls</summary>
+
+- **band** — Band — where the picture comes from: TV, public stations; FILE, videos of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos. What is on stays on until something is put on from the new band. The rack opens on FILE
+- **country** — Country — the country whose stations TUNE has, or all of them. Click its display for the list, which says how many there are in each. With ALL on, its last place is for the streams that have no entry in the list of channels
+- **kind** — Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. Click its display for the list
+- **All SoundShare tu** — The monitor — what is on, whole. A video that has just been chosen takes over once it has a picture
+- **All** — All — on, TV has the grown-up channels too, such as Adult Swim and Music Box Sexy, and the streams with no entry in the list, for which nothing says what they show. The channels the list marks as adult stay out. It is off as the rack opens, no link or scene can turn it on, and Reset All turns it off
+- **Sound** — Sound — the video is heard, in place of the Radio. Off, it plays silently and the Radio can play along. Putting a station on the Radio turns it off
+- **load** — Load — videos of your own on the FILE band, in place of those loaded before. They stay on this device: nothing is sent anywhere, and no link names them. Videos or folders dropped on the page do the same
+- **tune** — Tune — the station or the video. It goes on when the knob rests
+- **pos** — Position — where in the video it is, on the ring and on the display in minutes and seconds. Turn it to go somewhere else, which it does once the knob rests. It does nothing for a station, a screen or the camera
+- **find** — Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video with this in its name
+- **seek** — Seek — the station or video before or after the one on
+- **Power Loop** — Power — off, nothing is on and the camera is let go of. On, it plays what TUNE stands on, a video from where it was turned off, or on CAM opens the camera
+- **Loop** — Loop — on, the video plays again and again. Off, the next one starts when one ends, and after the last the first. It is for videos, not stations
+
+</details>
+
 ## Keys
 
 ![The Keys module](../img/module/keys.jpg)
 
-10.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
+11.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
 
 <details><summary>Controls</summary>
 
@@ -86,7 +110,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Matrix module](../img/module/tm.jpg)
 
-11.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
+12.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
 
 <details><summary>Controls</summary>
 
@@ -123,7 +147,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/mp.jpg" alt="The Player module" width="147" height="498" align="left">
 
-12.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
+13.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
 
 <details><summary>Controls</summary>
 
@@ -141,7 +165,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Drums module](../img/module/drums.jpg)
 
-12.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
+13.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
 
 <details><summary>Controls</summary>
 
@@ -164,7 +188,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Looper module](../img/module/looper.jpg)
 
-13.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
+14.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
 
 <details><summary>Controls</summary>
 

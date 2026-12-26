@@ -65,6 +65,9 @@ func NewOffline(fps int) (*Offline, error) {
 	r.scene.mu.Unlock()
 	r.mu.Lock()
 	r.fed = true
+	for _, v := range r.analyzers.figures {
+		attractor.FigureSettle(v.fig) // or a picture would be as far as this machine is quick
+	}
 	r.opening = opening{never: true, off: true} // a render is of what it is told
 	err = r.set("tbc-sw", "1")
 	r.mu.Unlock()

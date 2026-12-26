@@ -20,6 +20,7 @@ The number in front is the module's place on the panel: bay, column. Open
 <details><summary>Controls</summary>
 
 - **Monitor** — the model on a screen of its own, a copy of the picture. It stands by while the rack is off. The scrn switch under it turns the copy off, and with it what the copy costs.
+- **dx/dt =dy/dt =dz/dt =dw/** — dx/dt for Lorenz. Edit it to make your own: the rack switches to Custom, seeded with this system and your change.
 
 </details>
 

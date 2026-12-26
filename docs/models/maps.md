@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section)
+[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame)
 
 ## Henon
 
@@ -208,3 +208,26 @@ The crossing point is INTERPOLATED between the two samples that straddle the pla
 The same section is available as an overlay on any flow: the S button on LINE (Display), or ON on AXIS in the model bank.
 
 `#poincare` · parametric
+
+## Fractal Flame
+
+| Fractal Flame | moving |
+| --- | --- |
+| [![Fractal Flame](../img/model/flame.jpg)](https://chaosrack.magnetosphere.net/#flame&gs=3&gc=4) | [![Fractal Flame, moving](https://chaosrack.magnetosphere.net/docs/img/model/flame.gif)](https://chaosrack.magnetosphere.net/#flame&gs=3&gc=4) |
+
+Fractal Flame — a point thrown from place to place by a few simple maps, one of them picked at random every time, and where it has been shown as light.
+Each map turns, stretches and moves the plane, and then bends it by a blend of curves. Every place the point comes to is counted, and the picture is as bright there as the logarithm of the count, which shows the fine threads beside the bright ones. Every map has a color, and the point takes on a little of it with each throw.
+form picks one of eight flames made for this rack, and morph takes it to the next. vari and bend bend all its maps by one more curve, apart and turn move and turn them, and sym repeats the flame round its middle.
+A turned knob begins the picture again, coarse at once, and it fills in within a few seconds. Then it stands: it moves only as a knob does. The dice always fall the same way, so the same settings make the same picture, and all of the knobs can be turned from the sound on the Mod matrix.
+Its sound on Model Out is the first 64 places the point comes to, round and round: a steady tone at rest, and another for every setting.
+The algorithm is Scott Draves's, written here from S. Draves and E. Reckase, "The Fractal Flame Algorithm" (2008).
+
+Its forms, each opening the page with that form up:
+
+|   |   |   |   |
+| --- | --- | --- | --- |
+| [![galaxy](../img/model/flame-form-galaxy.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=0)<br>[galaxy](https://chaosrack.magnetosphere.net/#flame&p.form=0) | [![veil](../img/model/flame-form-veil.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=1)<br>[veil](https://chaosrack.magnetosphere.net/#flame&p.form=1) | [![star](../img/model/flame-form-star.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=2)<br>[star](https://chaosrack.magnetosphere.net/#flame&p.form=2) | [![crescent](../img/model/flame-form-crescent.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=3)<br>[crescent](https://chaosrack.magnetosphere.net/#flame&p.form=3) |
+| [![trefoil](../img/model/flame-form-trefoil.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=4)<br>[trefoil](https://chaosrack.magnetosphere.net/#flame&p.form=4) | [![heart](../img/model/flame-form-heart.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=5)<br>[heart](https://chaosrack.magnetosphere.net/#flame&p.form=5) | [![fern](../img/model/flame-form-fern.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=6)<br>[fern](https://chaosrack.magnetosphere.net/#flame&p.form=6) | [![rings](../img/model/flame-form-rings.jpg)](https://chaosrack.magnetosphere.net/#flame&p.form=7)<br>[rings](https://chaosrack.magnetosphere.net/#flame&p.form=7) |
+
+
+`#flame` · parametric

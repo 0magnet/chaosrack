@@ -672,9 +672,11 @@ Coefficients are extracted numerically from the catalog's own equations.
 Custom Equations — type your own system.
 The Equation module takes dx/dt, dy/dt and dz/dt (plus dw/dt for a 4-D system) as text and integrates them with forward Euler, the same way the classic attractors are stepped.
 The iter switch under the monitor reads the same expressions as a discrete MAP instead — x = f(x,y,z) rather than x += dt·f(x,y,z) — which has no dt and no path between iterates, so it draws as a cloud of points the way Henon and Ikeda do.
+The surf switch draws the surface where the first line is zero.
+kind has these and one more, shape: x, y and z in terms of u and v. A shape is drawn and not run, and holds still. cos(3u), sin(2u) and sin(5u) are a curve, and with v in any line it is a surface, drawn as a net.
 
 There is no eval: expressions are tokenized, converted to RPN and interpreted over a small value stack, so nothing but arithmetic can run.
-Grammar is + − × ÷ ^ with grouping and implicit multiplication (2x, 3(x+1)), the functions sin cos tan asin acos atan exp log ln sqrt abs sign sinh cosh tanh floor, the constants pi e tau, and the variables x y z w t.
+Grammar is + − × ÷ ^ with grouping and implicit multiplication (2x, 3(x+1)), the functions sin cos tan asin acos atan exp log ln sqrt abs sign sinh cosh tanh floor, the constants pi e tau, and the variables x y z w t, or u and v in a shape.
 Any other name becomes a free parameter and is auto-exposed as its own knob.
 
 `#custom` · 4-D flow
