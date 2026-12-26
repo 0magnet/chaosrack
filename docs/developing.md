@@ -65,6 +65,12 @@ descriptions and the panel's tooltips. A test in `pkg/uitool` follows every
 link and picture in every page of the repository. The manual under `manual/`
 is what the tooltips and the Info window show.
 
+`docs/compare.html` and `docs/compare/evidence.md` are written by
+`chaosrack uitool compare` from the text files in `docs/compare`, and
+`make compare-check` fails when they are out of date. To change an answer, edit
+the block of its program in `docs/compare/programs.txt` and the source line
+below it, then run the command. The top of the file explains its form.
+
 ## Testing & tooling
 
 The UI is tested in a real browser over the Chrome DevTools Protocol

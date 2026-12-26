@@ -7,6 +7,7 @@
 //	chaosrack uitool gifs   [flags]   animated gallery capture (see gifs.go)
 //	chaosrack uitool portraits [flags] per-model stills + loops for the model pages (see portraits.go)
 //	chaosrack uitool readme [flags]   write docs/models and docs/modules (see readme.go)
+//	chaosrack uitool compare [flags]  write docs/compare.html and its list of sources (see compare.go)
 //	chaosrack uitool site   [flags]   per-model HTML pages + sitemap (see site.go)
 //	chaosrack uitool demo   [flags]   chaos-monkey demo-reel recorder (see demo.go)
 //	chaosrack uitool layout [flags]   control-panel geometry invariants (see layout.go)
@@ -42,12 +43,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise", "viewhold"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise", "viewhold", "compare"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold|compare>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -103,6 +104,8 @@ func runSub(sub string) {
 		runSite()
 	case "readme":
 		runReadme()
+	case "compare":
+		runCompare()
 	case "modules":
 		runModules()
 	case "html":
@@ -124,7 +127,7 @@ func runSub(sub string) {
 	case "touches":
 		runTouches()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold|compare> [flags]")
 		os.Exit(2)
 	}
 	exit(0)

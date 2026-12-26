@@ -1,0 +1,167 @@
+# The third table: what is new in chaosrack. A name, its link (may be empty), what it is,
+# and something comparable elsewhere, where [text](address) makes a link.
+
+Harmony Torus
+link | https://chaosrack.magnetosphere.net/#harmony
+what | Notes and chords placed on a ring-shaped map, where notes that sound well together are neighbors
+like | [TonnetzViz](https://cifkao.github.io/tonnetz-viz): the same map of notes, played by MIDI or the computer's keyboard. Flat, not a ring.
+
+Song Sphere
+link | https://chaosrack.magnetosphere.net/#songsphere
+what | The notes being played, drawn round a sphere
+like | [MuSA.RT](https://kclpure.kcl.ac.uk/ws/files/266871545/ChewFrancois-MM03-957013.957106.pdf) places notes and chords on a spiral in space as they are played. It takes MIDI, not sound.
+
+Number Tree
+link | https://chaosrack.magnetosphere.net/#padic
+what | Whole numbers on a branching tree, close together when they share many factors of 2 (or 3, 5, 7)
+like | [Number Trees](https://echomoltinsson.github.io/number-trees/): interactive trees of numbers on a web page. Its trees follow other rules.
+
+Rubber Bands
+link | https://chaosrack.magnetosphere.net/#bands
+what | Dots with bands stretched round those that share information, and what each band costs
+like | [HyperNetX](https://github.com/pnnl/HyperNetX) draws groups of dots with bands round them. It doesn't work out what a band costs.
+
+Unit Distances
+link | https://chaosrack.magnetosphere.net/#unitdist
+what | Dots joined when they are exactly one unit apart, with the count
+like | [Moser Spindles, Golomb Graphs and Root 33](https://demonstrations.wolfram.com/MoserSpindlesGolombGraphsAndRoot33/): known unit distance figures, for the related question of how many colors they need.
+
+Chaos steering
+link | https://chaosrack.magnetosphere.net/?panel=hidden#lorenz&op=1&ar=0&lw=3&sp=-0.7&tr=10000&rot=0,-90,0&z=-5&p.hold=0.15
+what | HOLD settles a chaotic flow into one repeating loop with tiny pushes, and lets it go again
+like | [Caltech's chaos course](https://www.its.caltech.edu/~mcc/Chaos_Course/Map2D_docs/Control.html) has a program that does this for maps in two dimensions, not for flows.
+
+Hear the shape
+link | https://chaosrack.magnetosphere.net/?panel=hidden#polyhedron&op=1&p.p=4&ar=1&lw=4&yz=outline
+what | A model's outline is the waveform the Keys play, so turning it changes the tone
+like | [osci-render](https://osci-render.com) plays a 3D model as sound and draws it with that sound.
+
+Looper
+link | https://github.com/0magnet/chaosrack/blob/main/manual/looper.md
+what | Record a phrase and play over it; each layer draws its own figure
+like | [SooperLooper](https://github.com/essej/sooperlooper): a live looper with many layers, and no figures.
+
+Pure tuning
+link | 
+what | Notes tuned to exact ratios, so a chord's figure stands still
+like | [Tuning Lattice](https://lattice-3np.pages.dev/): build a tuning from exact ratios and play it on a web page.
+
+Synth
+link | 
+what | A second wave, a slow modulator (LFO), echo, reverb, an arpeggiator and saved presets
+like | [Surge XT](https://surge-synthesizer.github.io/): a free synth and plugin that has these too.
+
+Player and Drums
+link | https://github.com/0magnet/chaosrack/blob/main/docs/midi.md
+what | Plays MIDI files; a short one fits in the page's link
+like | [signal](https://signalmidi.app/): opens, edits and plays MIDI files on a web page.
+
+Canvas version
+link | https://chaosrack.magnetosphere.net/canvas/
+what | The whole rack drawn as one picture, as a page of its own
+like | [Cardinal on the web](https://cardinal.kx.studio/live): a whole rack drawn as one picture on a page.
+
+Chair Tiling
+link | https://chaosrack.magnetosphere.net/#chair&lw=2&rot=25,-35,0
+what | One solid that fills space without a gap, and only in a way that never repeats
+like | [A Rhino forum post](https://discourse.mcneel.com/t/chair-44-aperiodic-monotile/223504) shares a model of the same solid. For flat tiles that never repeat there is [the hat](https://cs.uwaterloo.ca/~csk/hat/), with an app.
+
+Zeta Path
+link | https://chaosrack.magnetosphere.net/#zeta&lw=2&rot=12,25,0&p.zeta-dim=1&p.zeta-names=1
+what | The Riemann zeta function as a path that goes through the middle at every zero
+like | [Critical Strip Explorer](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/CSExplorer/CSExplorer.htm): the sum behind each point, drawn as a chain that ends in the middle at a zero.
+
+Elliptic Curve
+link | https://chaosrack.magnetosphere.net/#elliptic&lw=2&p.elliptic-names=1
+what | How points on a curve are added, which is how many signing keys are made
+like | [Andrea Corbellini's demo](https://andrea.corbellini.name/ecc/interactive/reals-add.html): move two points and see their sum.
+
+Foldless Map
+link | https://chaosrack.magnetosphere.net/#foldless&lw=2&rot=20,25,0
+what | A way of bending space that folds it nowhere and still puts three points in one place
+like | [The Jacobian counterexample, explained](https://jacobianfun.org): the same discovery, with pictures to turn and settings to slide.
+
+Billiards
+link | https://chaosrack.magnetosphere.net/#billiard&lw=2
+what | A ball on four tables, some orderly and some chaotic
+like | [DynamicalBilliards.jl](https://juliadynamics.github.io/DynamicalBilliards.jl/dev/): many tables, animated, for people who write Julia.
+
+Billiard Room
+link | https://chaosrack.magnetosphere.net/#billiard3&lw=2&rot=10,350,0
+what | The same in a solid room: an ellipsoid, a box, a tetrahedron or a capsule
+like | [Conway's Billiard Ball Loop](https://demonstrations.wolfram.com/ConwaysBilliardBallLoop/): one closed path in a tetrahedron. No program with all four rooms was found.
+
+Flat Chords
+link | https://chaosrack.magnetosphere.net/#flatchord&lw=2&p.flatchord-beside=2&p.flatchord-dim=1&rot=12,25,0
+what | Many equal overtones whose signs keep the loudness nearly even
+like | [Multitone Signals with Low Crest Factor](https://stanford.edu/~boyd/papers/multitone_low_crest.html): the paper on the same idea. No program that plays and draws it was found.
+
+Double Cover
+link | https://chaosrack.magnetosphere.net/#dcover&lw=2
+what | Loops that run over every line of a network exactly twice
+like | [cycle-double-covers](https://github.com/gexahedron/cycle-double-covers): research code that finds such loops and draws them as still pictures.
+
+Mandelbrot Loop
+link | https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8
+what | The way one point takes under z² + c, with the set's outline
+like | [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explorer): click in the set to see and hear a point's path. For Windows.
+
+Hopf Rings
+link | https://chaosrack.magnetosphere.net/#hopf&lw=2&rot=30,25,0&p.hopf-ring=0
+what | Circles in space, any two of them linked
+like | [Hopf fibration](https://vlad0007.github.io/Hopf-fibration-quantum-rotations): the same circles on a web page, to explain quantum rotations. Silent.
+
+Hilbert Curve
+link | https://chaosrack.magnetosphere.net/#hilbert&lw=2
+what | One line that fills a square or a cube, with the pitches along it
+like | [hearing-images](https://github.com/jonas-scholz123/hearing-images) goes the other way: it turns a picture into sound along the same curve.
+
+Coupled Pair
+link | https://chaosrack.magnetosphere.net/#coupled&lw=2&rot=10,25,0
+what | Two copies of a chaotic flow that fall into step when they listen to each other closely enough
+like | [Coupled Lorenz Oscillators](https://demonstrations.wolfram.com/CoupledLorenzOscillators/): two linked Lorenz systems to experiment with.
+
+Played String
+link | https://chaosrack.magnetosphere.net/#string
+what | A string to pluck, bow or strike with the pointer
+like | [Loaded String](https://www.falstad.com/loadedstring/): shape or pluck a string with the mouse, see its overtones and hear it. No bow.
+
+A model for each cell of the Grid
+link | https://chaosrack.magnetosphere.net/#takens&vw=4&cs=A:win:85,tau:218;B:.m:polar,win:140,drive:3,.gs:4,.gc:4,.ps:0.15;C:win:18,tau:120,smooth:12,.ps:0.3;D:win:200,tau:300,.gs:12,.ps:0.1;E:win:60,tau:40,smooth:10,.rf:2;F:.m:stereo,axes:0,gain:26,win:60,.gs:13,.gc:4;G:win:120,tau:480,.gs:12,.rf:1.5;H:.m:polar,win:40,map:3,.gs:4,.gc:4,.ps:0.5;I:.m:polar,win:85,drive:8,.gs:12,.gc:4;J:win:85,tau:150,dim:5,axes:5,.ps:0.6;K:.m:stereo,axes:2,gain:26,win:120,.gs:4,.gc:4;L:win:35,tau:260,smooth:10,.gs:6,.ps:0.2;M:win:300,tau:218,.gs:4,.rf:3;N:win:50,tau:360,dim:5,axes:8,.gs:12,.ps:0.7;O:win:85,tau:90,chan:4,gain:38,.ps:0.4;P:.m:polar,win:220,map:2,drive:2,.gs:12,.gc:4,.ps:0.3&gs=4&gc=4&vt=0&pt=1&ar=0&rot=35.5,22.9,0&p.win=85&p.tau=218&p.gain=15
+what | Up to sixteen at once, each with its own model, settings and colors, all hearing the same sound
+like | Nothing found that shows sixteen different ones hearing the same sound. [Hydra](https://hydra.ojack.xyz/) shows its four outputs at once.
+
+Wander
+link | https://github.com/0magnet/chaosrack/blob/main/manual/wander.md
+what | Chaotic flows as slow voltages that turn other knobs
+like | [Sapphire Frolic](https://library.vcvrack.com/CosineKitty-Sapphire/Frolic) for VCV Rack: a chaotic flow as slow control voltages. The same idea.
+
+Voice
+link | https://github.com/0magnet/chaosrack/blob/main/manual/voice.md
+what | Bend, glide, drive, fold and vowels for the Keys, and the figure's own sound fed back through the synth
+like | [Pink Trombone](https://dood.al/pinktrombone/): a mouth and throat to shape by hand, for vowels. It has no keys.
+
+Effects bay
+link | https://github.com/0magnet/chaosrack/blob/main/manual/effects.md
+what | Drive, fold, vowels, echo, reverb and the Wobbulator on the sound the rack is making, the radio included
+like | [Easy Effects](https://github.com/wwmm/easyeffects): echo, reverb and more on any sound the computer plays, on Linux.
+
+Sound to a file
+link | 
+what | The sound recorded to a WAV file, and a moment of any sound frozen and played on the Keys
+like | [HISSTools Freeze](https://github.com/AlexHarker/HISSTools_Freeze) holds a moment of any sound. It is a plugin, with no keys of its own.
+
+Touch
+link | 
+what | Knobs, piano, window and lists worked by fingers on a tablet
+like | [miRack](https://mirack.app/): a rack of modules made for fingers on an iPad.
+
+Quad Embedding
+link | https://chaosrack.magnetosphere.net/#quad
+what | Four signals as one figure in four dimensions: a note is a ring, two are a knot
+like | Nothing found that shows four live signals this way. [Audio Visualization in Phase Space](https://archive.bridgesmathart.org/1999/bridges1999-137.html), a paper from 1999, is about drawing one sound so.
+
+Sound Tube
+link | https://chaosrack.magnetosphere.net/#soundtube
+what | The same path wound as a coil, as wide as the sound is loud
+like | Nothing found. The [bird-song attractors](https://sites.google.com/view/bird-song-attractors/demos) draw the path itself in 3D, without the coil.

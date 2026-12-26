@@ -1,0 +1,22 @@
+body{background:#0d1014;color:#d8dde3;font:14px/1.45 system-ui,sans-serif;margin:24px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 6px}p.lead,.small{color:#9aa4ae;max-width:1000px}.small{font-size:12.5px}
+.wrap{overflow:auto;max-height:80vh;border:1px solid #2a3038;width:fit-content;max-width:100%;scrollbar-gutter:stable;scrollbar-color:#3a424c #12161b}
+table{border-collapse:collapse}th,td{border:1px solid #232930;padding:3px 6px;text-align:center;white-space:nowrap}
+thead th{position:sticky;top:0;background:#161b21;height:185px;vertical-align:bottom;z-index:1}
+thead th div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500;color:#c3cad2}
+th.sw{position:sticky;left:0;background:#12161b;text-align:left;font-weight:500;z-index:1}thead th.sw{z-index:3}
+td.l{text-align:left;font-size:12.5px}
+tr.me th,tr.me td{background:#1b2230}tr.sec th{background:#1e242c;text-align:left;color:#9fb3c8;font-weight:600}
+table.att td{min-width:26px}
+a{color:#7fb6ff;text-decoration:none}a:hover{text-decoration:underline}
+.y{color:#46d17a;font-weight:700}.n{color:#e2575c}.p{color:#e8b84a;font-weight:700}.b{color:#c9a27a}.x{color:#5dade2}.q{color:#8a939c}
+sup a{color:#e8b84a;font-size:10px}
+.dot,.sq{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}.sq{border-radius:2px}.d{color:#e8b84a;font-weight:700}
+.legend{margin:6px 0 10px;color:#9aa4ae}.legend span{margin-left:12px}.legend span:first-child{margin-left:0}
+ol{columns:2;column-gap:40px;max-width:1300px;padding-left:22px}li{break-inside:avoid;margin-bottom:4px}li:target{background:#2a2410}
+.u{color:#8a939c}
+ol{padding-left:34px}h3{font-size:14px;margin:22px 0 6px}.g{border-left:2px solid #46505c}tr.sec td{background:#1e242c}
+table.new thead th{height:auto;text-align:left}td.t{white-space:normal;min-width:420px;max-width:640px}
+.one{max-height:92vh}.one table{border-collapse:separate;border-spacing:0}
+.one thead{position:sticky;top:0;z-index:4}.one thead th{position:static}.one thead th.sw{position:sticky;left:0;z-index:5}
+.one tr.groups th{height:auto;text-align:left;color:#9fb3c8;padding:4px 6px}.one tbody th.sw{z-index:2}

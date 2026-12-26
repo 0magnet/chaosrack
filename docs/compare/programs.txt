@@ -1,0 +1,766 @@
+# The first table, one block for each program. `chaosrack uitool compare` makes the page and evidence.md from it.
+#
+# checked | date
+# G | genre
+# P | name | address | language | license | mark ($ a paid edition exists, ◇ free for non-commercial use)
+# X: ids           answers without a note; X is one of
+#                  y has it, p partly, b you build it from its parts, x through an add-on, d paid edition only,
+#                  n doesn't have it, - nothing found, q not settled
+# id X: note       an answer with a note
+# rest X           every column that is not named
+# e ids | where | what it says    the source of the answers named; `rest` stands for the columns not named
+#
+# Every answer but - and q needs a source. Text in quotation marks is the source's own.
+checked | 2026-12-25
+
+P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
+y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx radio bands xy sgram octave xfer lufs thd decay shader isf grid midi rec
+ios p: Runs in an iPad's browser, with no app. The touch controls of 25 December have been tried in an emulated tablet only.
+script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
+patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
+presets p: Presets and permalinks, but no shared community library.
+skin y: The SKIN control puts the camera, or a picture or video played in its place, on the globe, the nested cube and the torus. The spectrogram, a shader or a terminal can go there too, and the manual lists the polyhedron and the chestahedron as taking a skin as well.
+camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
+clip p: A dropped or linked video loops as the camera picture. It is an input for shaders and models, not a clip player with decks.
+mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
+pipe y: Streaming to ffmpeg or OBS through a pipe is verified. Writing to a v4l2 virtual camera is built but untested. The page itself can't send video.
+ndi p: Not these three, but it sends and receives Open Media Transport, an open alternative to NDI, natively.
+osc y: In the native rack (desktop window, terminal, MCP), not on the page.
+dmx n: DMX is the control signal for stage lights and LED strips. A program that has it can make the lights follow the music.
+livecode p: An equation can be retyped while it runs. Scenes are compiled first.
+soundnet p: An AI agent can play notes and turn knobs over MCP, and OSC turns knobs. It is not a separate sound engine.
+modules p: Scenes and shaders made by others load. The rack takes no new modules.
+timeline p: Scenes have keyframes, and a key editor sets them against the music. The rack itself has no timeline.
+pitch p: The Song Sphere finds the notes in the sound it hears. There is no pitch reading.
+big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
+rest n
+e browser desktop android ios term | docs/install.md | the page, the native window, the Android app and the terminal panel, each with its command
+e mcp soundnet | docs/mcp.md | the MCP server and its tools, notes_play among them
+e link presets | docs/features.md | "permalinks carry the full state"; named presets
+e attract models3d | docs/models/README.md | every model, by group
+e takens | docs/models/embeddings.md | "Takens Embedding"
+e chaosm recur equation | docs/features.md | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in
+e octave xfer lufs thd decay | docs/measurements.md | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay
+e stl | docs/dimensions.md | "chaosrack stlgen" writes the solid models
+e skin | docs/camera.md | "wraps the camera round a solid model: the globe by longitude and latitude, the whole picture on each face of the cube, the torus by its two angles"
+e synth | manual/synth.md | "Four layers make a note: String, Wave, FM and Noise"
+e modelsound | docs/features.md | "Model Out runs the model's equations at audio rate"
+e keyb | manual/keys.md | "The bed is the whole piano, A0 to C8"
+e drum midifile | docs/midi.md | the Player and the Drums
+e looper | manual/looper.md | record a phrase and play over it
+e fx | manual/effects.md | the Wobbulator, then drive, fold and vowels, then echo and reverb
+e radio | manual/radio.md | the Radio module
+e bands sgram | docs/features.md | the audio analyzers
+e xy | manual/scopes.md | the four scopes
+e patch | manual/routing.md | "A pin where they cross puts the source there"
+e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
+e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture is "played in its place, looping"
+e grid | manual/display.md | the Grid module
+e rec big | docs/recording.md | WebM and GIF, and rendering to a file
+e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
+e ndi | docs/omt.md | "publishes the rack as an Open Media Transport" source
+e midi | docs/features.md | keys and knobs from MIDI
+e osc | docs/osc.md | "--osc serves the native rack's controls over Open Sound Control"
+e script modules | docs/scenes.md | "A scene is a small Go program, compiled to wasm"
+e livecode | docs/features.md | custom equations
+e timeline | docs/scenes.md | interpolated keys and the page's key editor
+e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
+e mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
+
+G | Live visuals and VJ
+P | Synesthesia | https://synesthesia.live/ | ? | Proprietary |
+y: desktop bands shader camera clip midi script presets
+models3d p: 3D forms exist only inside its shaders.
+isf y: Through its ISF and Shadertoy converters.
+osc y: In the Pro edition.
+ndi y: Syphon and Spout in the Standard edition, NDI in Pro.
+rec n: Its manual sends you to Syphon Recorder or OBS.
+livecode p: Its scene editor compiles a shader again as you change it.
+skin b: By writing a shader that wraps the picture round a shape.
+random y: A button sets every control to a new random value.
+rest -
+e desktop | https://app.synesthesia.live/docs/resources/syn_installers.html | installers for Windows and macOS
+e bands | https://app.synesthesia.live/docs/ssf/audio_uniforms.html | "These uniforms track the level (loudness) of specific frequency bands"
+e camera clip skin | https://app.synesthesia.live/docs/ssf/standard_uniforms.html | a shader reads the picture through syn_Media: 0 for none, 1 for an image, 2 for a video, 3 for the webcam
+e shader models3d | https://app.synesthesia.live/docs/ssf/ssf.html | a scene is a GLSL fragment shader with its settings
+e script | https://app.synesthesia.live/docs/ssf/script.html | "JavaScript Scripting"
+e midi | https://app.synesthesia.live/docs/faq/midi_osc.html | "MIDI & OSC"
+e presets | https://app.synesthesia.live/docs/manual/library.html | "Scene Library & Marketplace"
+e isf | https://app.synesthesia.live/docs/faq/index.html | "Use the Shadertoy or ISF converters to convert existing shaders"
+e rec pipe | https://app.synesthesia.live/docs/faq/video.html | sends you to Syphon Recorder or OBS; no virtual camera
+e osc ndi | https://app.synesthesia.live/docs/faq/license.html | "Adds advanced features like NDI, OSC", of the Pro edition
+e livecode | https://app.synesthesia.live/docs/manual/scene_editor.html | "Enable auto-compile to see changes automatically compile"
+e random | https://app.synesthesia.live/docs/manual/controls.html | "Random: Instantly sets every control to a new random value"
+e dmx | https://app.synesthesia.live/docs/ | no mention anywhere in the manual
+
+P | TouchDesigner | https://derivative.ca/ | C++ | Proprietary | ◇
+y: desktop models3d bands shader camera midi osc script ndi rec clip mapping dmx patch midifile vsthost ablink timeline
+b: attract takens xy isf equation sgram modelsound drum looper grid pitch octave random
+synth p: It has audio oscillators and filters, but it isn't built as a synth instrument.
+fx p: It has audio filters, equalizers and dynamics, and can load audio plugins.
+pipe p: Sends video over RTMP, SRT or RTSP. No virtual camera found.
+presets q: Its site has a community section. What is shared there couldn't be read.
+mcp y: An official server, in public beta since November 2026.
+stl p: Saves models as OBJ, PLY, FBX, glTF or Alembic, not STL.
+skin y: A material takes a picture or video as its color map.
+radio p: Reads RTSP and WebRTC streams, not web radio.
+livecode p: Shaders and Python can be changed while it runs.
+modules p: C++ operators can be added.
+rest -
+e desktop | https://docs.derivative.ca/Release_Notes | Windows and macOS
+e models3d | https://docs.derivative.ca/Geometry_COMP | "a 3D surface that you see and render in TouchDesigner"
+e bands sgram octave pitch | https://docs.derivative.ca/Audio_Spectrum_CHOP | "calculates and displays the frequency spectrum of the input channels"; no ready-made spectrogram, octave or pitch operator
+e bands | https://docs.derivative.ca/Palette:audioAnalysis | "Low-, Mid-, High-Level, Kick and Snare detection"
+e shader isf livecode | https://docs.derivative.ca/GLSL_TOP | "renders a GLSL shader into a TOP image"; ISF code has to be adapted
+e script livecode attract | https://docs.derivative.ca/Script_CHOP | "runs a script each time the Script CHOP cooks"
+e camera | https://docs.derivative.ca/Video_Device_In_TOP | "capture video from an external camera"
+e clip | https://docs.derivative.ca/Movie_File_In_TOP | "loads movies, still images, or a sequence of still images"
+e rec | https://docs.derivative.ca/Movie_File_Out_TOP | "saves a TOP stream out to a QuickTime or MP4 (.mp4) movie"
+e pipe | https://docs.derivative.ca/Video_Stream_Out_TOP | "acts as an RTMP or SRT sender, can create an RTSP server"
+e ndi | https://docs.derivative.ca/NDI_Out_TOP | "will send image and audio data over IP to other NDI ... enabled applications"
+e midi midifile | https://docs.derivative.ca/MIDI_In_CHOP | reads events "from both MIDI devices and files"
+e osc | https://docs.derivative.ca/OSC_In_CHOP | "accept Open Sound Control Messages"
+e dmx | https://docs.derivative.ca/DMX_Out_CHOP | "sends channels to DMX, Art-Net, or sACN devices"
+e mapping | https://docs.derivative.ca/Palette:kantanMapper | "overlaid on-top of an actual projection to enable the drawing, creation and placement of various shapes onto real life objects"
+e patch | https://docs.derivative.ca/Wire | "Wires are the colored lines that connect the output of a node to the inputs of other nodes in a network"
+e vsthost fx | https://docs.derivative.ca/Audio_VST_CHOP | "Loads VST3 Plugins"
+e synth | https://docs.derivative.ca/Audio_Oscillator_CHOP | "generates sounds in three ways"
+e fx | https://docs.derivative.ca/Audio_Filter_CHOP | "removes low frequencies, high frequencies, both low and high, or removes a mid-frequency range"
+e ablink | https://docs.derivative.ca/Ableton_Link_CHOP | "retrieves timing information from an Ableton Link supported network"
+e timeline | https://docs.derivative.ca/Animation_COMP | keyframe channels
+e takens | https://docs.derivative.ca/Delay_CHOP | "delays the input ... each channels can have a separate delay time"
+e xy takens attract | https://docs.derivative.ca/CHOP_to_SOP | "takes CHOP channels and generates 3D polygons"
+e modelsound | https://docs.derivative.ca/SOP_to_CHOP | makes channels out of a shape, which Audio Device Out can play
+e equation | https://docs.derivative.ca/Expression_CHOP | "modify input channels by using math expressions"
+e drum | https://docs.derivative.ca/Beat_CHOP | ramps, pulses and counters "timed to the beats per minute"; Audio Play plays the samples
+e looper | https://docs.derivative.ca/Record_CHOP | records channels and puts them out again
+e grid | https://docs.derivative.ca/Layout_TOP | "positions multiple input TOPs into rows, columns, or grids"
+e random | https://docs.derivative.ca/Noise_CHOP | "an irregular wave that never repeats"
+e modules | https://docs.derivative.ca/CPlusPlus_CHOP | "make custom CHOP operators by writing your own plugin using C++"
+e mcp | https://docs.derivative.ca/MCP | "It is the official TouchDesigner MCP, made by Derivative"
+e stl | https://docs.derivative.ca/File_Types | exports .gltf .glb .abc .fbx .obj .ply .e57; no .stl
+e skin | https://docs.derivative.ca/Phong_MAT | the Color Map "Specifies a TOP texture that is multiplied by the results of all of the lighting calculations"
+e radio | https://docs.derivative.ca/Audio_Stream_In_CHOP | "can stream audio into TouchDesigner from any rtsp server, or from a WebRTC peer"
+
+P | Resolume | https://resolume.com/ | ? | Proprietary |
+y: desktop bands shader camera clip midi osc ndi rec vsthost modules ablink timeline mcp
+isf y: Through Wire, its patching program. Shadertoy code has to be converted.
+pipe x: Over NDI, with NDI's own virtual camera.
+patch x: In Wire, a separate program.
+presets p: Its Juice Bar shop sells effects, sources and patches.
+mapping d: In the Arena edition.
+dmx d: In the Arena edition.
+fx x: Through VST plugins.
+skin p: Some effects put the clip on a drawn shape, such as Cube Tiles. It loads no 3D models.
+grid p: Layers can be placed side by side by hand.
+random p: Its autopilot can pick clips at random.
+rest -
+e desktop | https://resolume.com/support/en/tech-specs | Windows 10 and macOS 13.4 at least
+e bands patch | https://resolume.com/support/en/wire-introduction | "Wire is our node based programming environment to accompany Resolume Arena & Avenue"; it takes "FFT-signals from Resolume"
+e camera | https://resolume.com/support/en/live-inputs | "Capture Devices"
+e clip | https://resolume.com/support/en/preparing-media | playing video files
+e midi | https://resolume.com/support/en/midi-shortcuts | "Assigning MIDI Shortcuts"
+e osc | https://resolume.com/support/en/osc | "OSC Addresses"
+e ndi | https://resolume.com/support/en/NDI_inputs_and_outputs | "NDI Inputs and Outputs"
+e rec | https://resolume.com/support/en/recording | "Record Panel"
+e ablink | https://resolume.com/support/en/link | "Ableton Link"
+e presets | https://resolume.com/support/en/wire-saving-consolidating | "A common way to sell your patches is through the Juicebar"
+e mapping dmx | https://resolume.com/support/en/avenue-arena-difference | "the full list of features that are Arena only": Projection Mapping, DMX Control and DMX Fixture Output are in it
+e mcp | https://resolume.com/support/en/mcp-servers | "control Arena, Avenue and Wire in real time, all through natural language"
+e isf shader | https://resolume.com/support/en/isf | "Wire supports the ISF format and ISF even has its own nodes"
+e pipe | https://resolume.com/support/en/streaming | uses the NDI Tools Virtual Input
+e vsthost modules fx | https://resolume.com/support/en/effects | "For audio, Resolume supports VST plugins. For video, Resolume supports FFGL plugins"
+e skin | https://resolume.com/support/en/parameters | "the Cube Tiles effect has an event called Randomize, which randomly re-arranges how the tiles are distributed across the cube"
+e grid | https://resolume.com/support/en/layers | "a 7680x4320 composition, with four layers ... positioned in the four corners"
+e timeline | https://resolume.com/support/en/envelopes | "Adding and Removing Keyframes"
+e random | https://resolume.com/support/en/autopilot | random clip action
+
+P | Hydra | https://hydra.ojack.xyz/ | JavaScript | AGPL-3.0 |
+y: browser bands shader camera script clip livecode random link rec
+android p: Runs in a phone's browser, with no app.
+ios p: Runs in a phone's browser, with no app.
+patch p: Sources and effects are chained in code rather than patched visually.
+midi y: In the browser, by a short script.
+presets y: A public gallery of sketches.
+models3d x: By loading the Three.js library in a sketch.
+skin x: By loading the Three.js library in a sketch.
+grid p: Shows its four outputs at once.
+modules y: Extensions and any JavaScript library load by address.
+rest -
+e browser shader | https://github.com/hydra-synth/hydra README | works in Chrome or Chromium, "on machines with WebGL"
+e script livecode | https://github.com/hydra-synth/hydra README | "Set of tools for livecoding networked visuals"
+e bands | https://github.com/hydra-synth/hydra README | "FFT functionality is available via an audio object accessed via "a""
+e camera | https://github.com/hydra-synth/hydra README | "s0.initCam() // initialize a webcam"
+e clip | https://github.com/hydra-synth/hydra README | s0.initVideo() with the address of an .mp4
+e patch | https://github.com/hydra-synth/hydra README | "Coordinate and color transforms can be applied to each output via chained functions"
+e midi | https://github.com/hydra-synth/hydra README | "MIDI controllers can work with Hydra via WebMIDI"
+e grid | https://github.com/hydra-synth/hydra README | render() is "to show all render buffers at once"
+e modules | https://github.com/hydra-synth/hydra README | "The await loadScript() function lets you load other packaged javascript libraries within the hydra editor"
+e android ios presets | https://github.com/hydra-synth/hydra-docs README | opens "on a laptop or mobile device"; "a gallery of user-generated sketches"
+e random | https://github.com/hydra-synth/hydra src/views/toolbar.js | the dice button, "editor: randomize"
+e rec | https://hydra.ojack.xyz/docs/ | "Record Hydra's output": vidRecorder.start() and stop()
+e link | https://github.com/hydra-synth/hydra src/stores/gallery.js | searchParams.get('code') holds the sketch
+e models3d skin | https://github.com/hydra-synth/hydra README | "Here is an example using Three.js from the web editor"; the skin follows from it and was not tried
+e osc | https://github.com/hydra-synth/hydra-synth | no OSC in the source, the docs or the list of extensions
+
+P | cables.gl | https://cables.gl | JavaScript | MIT |
+y: browser desktop script patch models3d fx bands shader camera clip rec midi modules timeline
+android p: Runs in a phone's browser, with no app.
+ios p: Runs in a phone's browser, with no app.
+term p: Some patches run on the command line, without a picture.
+presets y: Public patches that others can open and copy.
+link y: A public patch has its own address, and its site keeps it.
+attract b: Made with its math blocks. None ships by name.
+equation p: It has blocks for a typed formula. The flow has to be built round them.
+skin y: Camera and video pictures go on its models.
+stl p: Saves OBJ, not STL.
+synth p: It has filters, a delay and a sound effect maker. Its oscillator blocks are marked deprecated.
+keyb y: Played from the computer's keyboard.
+drum b: From its pattern blocks.
+midifile p: After conversion to JSON.
+sgram p: A block makes a spectrogram texture. Showing it is up to the patch.
+xy b: From its waveform blocks.
+osc y: In the desktop version.
+livecode p: Its shader and script blocks can be edited while a patch runs.
+rest -
+e browser patch | https://cables.gl | "Visual Programming with cables", on a web page
+e desktop | https://cables.gl/standalone | "Download Standalone"
+e android ios | https://github.com/cables-gl/cables_docs md/faq/technical/technical.md | "a lot of amazing patches run on mobile devices"
+e script modules livecode | https://github.com/cables-gl/cables_docs md/faq/technical/technical.md | "Can I make my own custom ops?" is answered with yes; "press the e key to see the op code"
+e bands | https://github.com/cables-gl/cables_docs md/8_audio | "Real-Time Audio Analysis & Audio Visualization"
+e presets | https://cables.gl/patches | lists of all the patches, the latest and the featured ones
+e link | https://github.com/cables-gl/cables_docs userlicence.md | "you have the choice of making patches public or not"
+e models3d | https://cables.gl/op/Ops.Gl.GLTF.GltfScene_v5 | "Load GLTF/GLB 3d files"
+e shader | https://cables.gl/op/Ops.Gl.Shader.CustomShader_v2 | "Write your own custom shader"
+e camera clip midi skin | https://cables.gl/ops | WebcamTexture, VideoTexture and MidiNote are in the list of operators; materials take a texture
+e rec | https://cables.gl/op/Ops.Gl.MediaRecorder_v2 | "Record the renderer-output to video"
+e attract equation | https://cables.gl/op/Ops.Array.Math.ArrayMathExpression | "Calculate a user-defined mathematical expression"
+e drum | https://cables.gl/op/Ops.WebAudio.ClockSequencerPattern | "sequence triggers by defining a pattern (like a drum machine)"
+e midifile | https://cables.gl/op/Ops.Audio.MidiJson | "Get active MIDI note names, progress, and velocity at a given time"
+e sgram | https://cables.gl/op/Ops.WebAudio.AnalyzerTexture_v2 | "Creates a spectrogram texture from an audio FFT array"
+e xy | https://cables.gl/op/Ops.WebAudio.WaveformMesh | "Outputs the waveform of an audio file as a geometry"
+e keyb | https://cables.gl/op/Ops.WebAudio.KeyPiano | "Generates notes based on key presses"
+e synth fx | https://cables.gl/ops | Delay, Convolver, BiquadFilter and Sfxr; the Tone.js oscillators are under Deprecated
+e stl | https://cables.gl/op/Ops.Graphics.Geometry.GeometryToObj | "Generate an .obj file as string from a geometry"
+e term | https://github.com/cables-gl/cables_docs headless.md | "You can run some cables patches on the commandline, in headless mode"
+e timeline | https://github.com/cables-gl/cables_docs animation.md | "true keyframing"
+e osc | https://cables.gl/ops | Ops.Extension.Standalone.Net.Osc
+
+P | modV | https://github.com/vcync/modV | JavaScript | MIT |
+y: desktop bands shader isf camera midi script clip
+browser -: It is made with web technologies, but its releases are a desktop app.
+patch p: Layers or an effect chain, not a patching environment.
+ndi y: Takes NDI in. No sending found.
+models3d b: Its modules can be written with Three.js.
+skin b: Its modules can be written with Three.js.
+modules y: Modules written in JavaScript, GLSL or ISF can be added.
+rest -
+e desktop browser | https://github.com/vcync/modV README, package.json | "modular audio visualisation environment built upon web technologies"; "Find the latest modV binaries ... in the releases section"; Electron
+e bands | https://github.com/vcync/modV src/application/worker/store/modules/beats.js, meyda.js | beat detection, and sound features by Meyda
+e shader isf | https://github.com/vcync/modV src/application/renderers | renderers for shaders and for ISF
+e midi | https://github.com/vcync/modV src/application/worker/store/modules/midi.js | MIDI input
+e script modules | https://github.com/vcync/modV src/application/sample-modules | modules in JavaScript, GLSL and ISF
+e patch | https://github.com/vcync/modV src/application/worker/store/modules/groups.js | modules stand in groups
+e ndi | https://github.com/vcync/modV src/application/setup-grandiose.js | grandiose().find(...) and receiver options; no send
+e camera | https://github.com/vcync/modV src/application/sample-modules/Webcam.js | getUserMedia with a video source
+e clip | https://github.com/vcync/modV src/application/worker/store/modules/videos.js | video files as textures
+e osc rec pipe dmx presets | https://github.com/vcync/modV | no OSC, MediaRecorder, DMX or virtual camera code
+e models3d skin | https://github.com/vcync/modV src/application/renderers/three.js | a three.js renderer
+
+P | Fosfora | https://github.com/kevinraymond/fosfora | Rust | MIT or Apache-2.0 |
+y: desktop bands camera clip midi osc rec ndi pitch
+android p: Can be controlled from a phone, but doesn't run on one.
+ios p: Can be controlled from a phone, but doesn't run on one.
+term p: A mode without a window sends the sound's features over OSC.
+script p: Effects are written in WGSL. There is no scripting language.
+patch p: Layers or an effect chain, not a patching environment.
+attract y: One effect, Chaos, has the Lorenz, Rössler, Halvorsen, Thomas and Chen attractors.
+models3d p: Loads a mesh or a 3D scan and rebuilds its picture out of particles.
+shader y: Its shaders are WGSL (WebGPU's language), not GLSL.
+pipe y: A virtual camera, on Linux.
+sgram p: As a texture for its shaders, not as a display.
+lufs p: Measures loudness by the standard method to drive the picture. There is no LUFS meter.
+livecode y: A shader is compiled again each time it is saved.
+ablink b: Only when it is built from source with that option on.
+timeline p: A cue list of scenes with timed changes.
+random p: One panel has a button for a random rule.
+big p: Records at up to 8K.
+modules p: Effects written by others can be added.
+rest -
+e desktop | https://github.com/kevinraymond/fosfora README | "Vulkan on Linux and Windows, Metal on macOS"
+e midi osc camera ndi patch android ios | https://github.com/kevinraymond/fosfora README | "58 effects, an eight-layer stack, MIDI, OSC, ... your phone as a control surface, a webcam, and four ways out to your video mixer: NDI, Spout, Syphon, or a virtual camera"
+e clip | https://github.com/kevinraymond/fosfora README | video layers, which need ffmpeg
+e pipe rec big | https://github.com/kevinraymond/fosfora README | "record straight to a file — H.264, HEVC or AV1 in MP4 or MKV, up to 8K"; the virtual camera is for Linux
+e shader livecode script | https://github.com/kevinraymond/fosfora README | "Every effect is a WGSL shader you can open in the built-in editor and edit while it's running — it recompiles on save"
+e modules | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | "Effects are defined by .pfx files, JSON manifests that reference WGSL shaders"
+e sgram | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | spectrogram(uv), "for a scrolling waterfall"
+e timeline | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | "Scenes let you sequence presets into a cue list with timed or beat-synced transitions"
+e random | https://github.com/kevinraymond/fosfora crates/fosfora-app/src/ui/panels/lattice_panel.rs | the button "Randomise rule"
+e attract | https://github.com/kevinraymond/fosfora docs/GALLERY.md, CREDITS.md | Chaos effect: Lorenz, Rössler, Halvorsen, Thomas, Chen
+e models3d | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | "A model is rendered to a frame and then sampled exactly like a picture"
+e lufs | https://github.com/kevinraymond/fosfora docs/AUDIO-FEATURES.md | "K-weighting plus a 400 ms sliding window, mapped from −60..0 LUFS onto 0..1"
+e ablink term | https://github.com/kevinraymond/fosfora docs/SIGNAL.md | "Ableton Link (opt-in build: --features link)"; the --signal mode
+e pitch bands | https://github.com/kevinraymond/fosfora docs/AUDIO-FEATURES.md | "Follow a vocal or lead line: pitch + pitch_confidence"
+e mapping dmx | https://github.com/kevinraymond/fosfora README and docs | none found
+
+G | Music visualizers
+P | SoundVisualizer (CaYaDev) | https://github.com/CaYatur/SoundVisualizer | JavaScript | MIT |
+y: desktop android attract models3d bands xy shader isf camera midi osc rec clip mapping dmx mcp ndi sgram lufs pitch ablink timeline livecode
+browser y: The web version can't hear the computer's own sound, open more screens or connect to a phone.
+ios p: The web version opens in a browser, and there is no app. Not tried on an iPhone.
+script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+pipe p: A virtual camera for Windows is described on its page, for the release after 4.0.1.
+patch p: Layers or an effect chain, not a patching environment.
+random p: Plays presets in random order.
+big p: Exports video at up to 4K.
+rest -
+e desktop android browser ios | https://github.com/CaYatur/SoundVisualizer README | "Windows · macOS · Linux · Android · Web"
+e attract models3d shader | https://github.com/CaYatur/SoundVisualizer README | "Strange attractors (27)"; "98 formulas + 13 3D solids"; "44 built-in GLSL shaders"
+e xy | https://github.com/CaYatur/SoundVisualizer README | "Lissajous (XY oscilloscope)"
+e bands pitch | https://github.com/CaYatur/SoundVisualizer README | drum bands, key and chord; "Pitch tracking with YIN"
+e isf | https://github.com/CaYatur/SoundVisualizer README | "Shadertoy and ISF import"
+e camera clip patch ndi | https://github.com/CaYatur/SoundVisualizer README | "A webcam, video files, a screen or window, and other applications over Spout or Syphon as layers"
+e mapping | https://github.com/CaYatur/SoundVisualizer README | "Projection mapping and LED walls — Corner pin, mesh warp and soft-edge blending"
+e dmx midi osc | https://github.com/CaYatur/SoundVisualizer README | Art-Net input from a lighting desk, RGB lighting, MIDI and OSC
+e mcp | https://github.com/CaYatur/SoundVisualizer README | "AI control over MCP"
+e sgram | https://github.com/CaYatur/SoundVisualizer README | "Spectrogram"
+e rec big | https://github.com/CaYatur/SoundVisualizer README | frame-exact export "in 12 formats up to 4K"
+e script presets | https://github.com/CaYatur/SoundVisualizer README | .milk and .milk2 presets, and an editor for their equations
+e random | https://github.com/CaYatur/SoundVisualizer README | "random order is weighted by rating"
+e pipe | https://github.com/CaYatur/SoundVisualizer README | "It is not in v4.0.1; it comes with the next release"; later builds are marked as tests
+e lufs | https://github.com/CaYatur/SoundVisualizer README | "A LUFS meter (ITU-R BS.1770 / EBU R128): momentary, short-term and gated integrated loudness"
+e ablink | https://github.com/CaYatur/SoundVisualizer README | "tempo from Ableton Link or a MIDI clock"
+e timeline livecode | https://github.com/CaYatur/SoundVisualizer README | "A timeline with automation lanes"; "GLSL with a live preview"
+e decay | https://github.com/CaYatur/SoundVisualizer README | its 3D Waterfall shows the running spectrum, not how a sound dies away
+e skin | https://github.com/CaYatur/SoundVisualizer README | "load a Wavefront OBJ file"; no picture on a model is mentioned
+e equation | https://github.com/CaYatur/SoundVisualizer README | 98 formulas, all built in
+
+P | projectM | https://github.com/projectM-visualizer/projectm | C++ | LGPL-2.1 |
+y: desktop bands
+browser p: The library can be built for web pages. There is no page to open.
+android p: The library builds for it. The apps in the stores are made by others.
+ios p: The library builds for it. Its documents warn that store rules may not allow it.
+shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+rest -
+e desktop | https://github.com/projectM-visualizer/projectm docs/building.rst | builds for Linux, macOS and Windows
+e bands | https://github.com/projectM-visualizer/projectm README | "analyzing audio PCM data with beat detection and FFT"
+e shader script presets | https://github.com/projectM-visualizer/projectm README | "preset files define the visualizations via pixel shaders and Milkdrop-style equations and parameters"
+e browser | https://github.com/projectM-visualizer/projectm docs/emscripten.rst | Emscripten build guide
+e ios android | https://github.com/projectM-visualizer/projectm docs/building.rst, README | "macOS (iOS/tvOS as well, but be aware that Apple's TOS may prevent its use in Store apps!)"; the Play Store apps have their own author
+
+P | Butterchurn | https://github.com/jberg/butterchurn | JavaScript | MIT |
+y: browser bands
+android q: It needs a browser with WebGL 2. Its documents don't name phones.
+ios q: It needs a browser with WebGL 2. Its documents don't name phones.
+shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+rest -
+e browser android ios | https://github.com/jberg/butterchurn README | "Butterchurn requires the browser support WebGL 2"
+e shader script presets bands | https://github.com/jberg/butterchurn README | "WebGL implementation of the Milkdrop Visualizer"; the butterchurn-presets package; sound comes in through an audioContext
+
+P | osci-render | https://github.com/jameshball/osci-render | C++ | GPL-3.0 | $
+y: desktop xy synth midi plugin modelsound keyb fx
+browser p: A web oscilloscope was announced by its author. What it covers wasn't checked.
+models3d y: Loads .obj models and draws them as XY audio.
+script y: Lua scripts.
+patch p: Layers or an effect chain, not a patching environment.
+attract b: By a Lua script. None ships with it.
+equation b: By a Lua script.
+bands p: Can follow the loudness of a sound sent to it.
+livecode p: Its Lua scripts are edited in the program itself.
+timeline p: Animations and sound files have a timeline.
+ndi d: Syphon and Spout.
+rec d: Pictures and videos of the beam, in the premium edition.
+clip d: Videos in the premium edition, GIFs in the free one.
+rest -
+e desktop synth modelsound models3d | https://github.com/jameshball/osci-render README | "synthesizer for making music by drawing objects, text, and images on an oscilloscope using audio"; "3D rendering of .obj files"; Windows, macOS and Linux
+e plugin midi | https://github.com/jameshball/osci-render README | "a standalone application or ... a VST or AU plugin"; "MIDI control"
+e xy fx patch | https://github.com/jameshball/osci-render README | "Software oscilloscope"; effects such as "Bit Crush"
+e script equation attract | https://github.com/jameshball/osci-render README | sounds and effects "to be scripted using Lua"; the scripts that come with it hold no attractor
+e livecode | https://github.com/jameshball/osci-render Source/parser/FileFormatRegistry.h | Lua files are marked codeEditable
+e keyb | https://github.com/jameshball/osci-render Source/PluginProcessor.cpp | "The on-screen keyboard remains usable"
+e bands | https://github.com/jameshball/osci-render/releases | "sidechain modulation with transfer curve editor"
+e timeline | https://github.com/jameshball/osci-render/releases | "use the existing animation timeline and playback controls"
+e browser | https://jameshball.gumroad.com/p/osci-render-x-take-a-daytrip-new-merch-web-oscilloscope | the title: "New Merch + Web Oscilloscope!"
+e ndi clip rec | https://github.com/jameshball/osci-render Source/visualiser | recording and sharing by Syphon or Spout are compiled for the premium edition; the release notes give video import to it too
+e osc presets | https://github.com/jameshball/osci-render | no OSC receiver and no shared library found
+
+G | Modular synths and sound programming
+P | VCV Rack | https://vcvrack.com/ | C++ | GPL-3.0 | $
+y: desktop xy synth midi patch presets fx modules random
+keyb y: Played from the computer's keyboard.
+browser x: Through Cardinal, which runs VCV modules in WebAssembly.
+ios x: Through miRack, a separate port for iOS.
+attract x: Chaotic modules such as Hetrick's Chaotic Attractors and the Sapphire set.
+equation x: The Sapphire Zoo module takes three formulas.
+modelsound x: Chaotic modules can run fast enough to be heard.
+bands x: By free modules from its library.
+sgram x: By free modules from its library.
+xfer x: Bogaudio's Ranalyzer measures the response with a sweep.
+lufs x: Cella's Loudness Meter.
+pitch x: By a tuner module from its library.
+drum x: By modules from its library.
+looper x: By modules from its library.
+midifile x: Entrian's Player modules play MIDI files.
+radio x: AK Audio's Radio module.
+osc x: By modules from its library.
+rec x: The free VCV Recorder module.
+dmx x: By modules from its library.
+ablink x: Stellare's Link module.
+timeline x: Entrian's Timeline module.
+vsthost x: The VCV Host module, which is sold.
+script p: By the VCV Prototype module, which its library marks as unavailable now.
+soundlang p: By the VCV Prototype module, which its library marks as unavailable now.
+livecode p: By the VCV Prototype module, which its library marks as unavailable now.
+plugin d: In the Pro edition.
+mcp x: Servers made by users, not by VCV.
+rest -
+e desktop | https://vcvrack.com/manual/Installing | installing on Windows, macOS and Linux
+e xy | https://vcvrack.com/Free | VCV Scope's 2D mode: "the IN 1 signal controls the horizontal (X) position of the scope"
+e synth fx random | https://vcvrack.com/Free | oscillators, filters, VCV Delay and VCV Random
+e midi keyb | https://vcvrack.com/manual/Core | "The computer keyboard MIDI driver generates MIDI notes when keys are presses"
+e patch modules | https://library.vcvrack.com/ | modules by many makers, joined with cables
+e presets | https://patchstorage.com/platform/vcv-rack/ | patches shared by users
+e browser | https://github.com/DISTRHO/Cardinal README | a standalone app for "FreeBSD, Linux, macOS, Windows and the Web"
+e ios | https://mirack.app/ | "Virtual Eurorack environment for iOS and macOS"
+e attract modelsound | https://library.vcvrack.com/HetrickCV/ChaoticAttractors | "Multimode audio and modulation chaos generator"
+e equation | https://library.vcvrack.com/CosineKitty-Sapphire/Zoo | "programmable by the user with 3 configurable math formulas"
+e bands sgram | https://library.vcvrack.com/?query=spectrum | Bogaudio's Analyzer, "4-channel spectrum analyzer"; ArhythmeticUnits' Spectre, a spectrogram
+e pitch | https://library.vcvrack.com/?query=tuner | CV funk's Tuner, "Dual autocorrelation tuner"
+e drum | https://library.vcvrack.com/?query=drum | drum modules such as VCV Drum Machine
+e looper | https://library.vcvrack.com/?query=looper | Lilac Looper, "Stereo multi-track live looper"
+e osc | https://library.vcvrack.com/?query=osc+controller | "Remote-controls the whole Rack patch over OSC"
+e dmx | https://library.vcvrack.com/?query=dmx | factionoptions' DMX Fixture
+e ablink | https://library.vcvrack.com/?query=ableton+link | "Ableton Link synchronisation"
+e rec | https://library.vcvrack.com/VCV-Recorder/Recorder | "Records stereo audio and video to a file"
+e vsthost | https://library.vcvrack.com/VCV-Host/Host | "VST 2 / VST 3 instrument plugin host"
+e script soundlang livecode | https://library.vcvrack.com/VCV-Prototype/Prototype | marked "Unavailable"; "Run scripting languages for prototyping, learning, and live coding"
+e plugin | https://vcvrack.com/manual/RackPro | the VST2 and VST3 plugin
+e radio | https://library.vcvrack.com/akaudio/Radio | "Streaming internet radio source (Icecast/HTTP) feeding audio into a patch"
+e xfer | https://library.vcvrack.com/Bogaudio/Bogaudio-Ranalyzer | "Swept-sine frequency response analyzer"
+e lufs | https://library.vcvrack.com/?query=loudness | "Loudness meter based on EBU R128 standard"
+e midifile timeline | https://library.vcvrack.com/?query=midi+file | "Piano roll melody and chord player for MIDI files"; "DAW-style timeline player for MIDI files"
+e octave thd decay | https://library.vcvrack.com/ | searched for octave analyzer, real time analyzer, distortion analyzer and waterfall; no module says that it does these
+e mcp | https://github.com/sandraschi/vcv-rack-mcp, https://github.com/ColonelKernel/vcv-rack-mcp | community servers
+
+P | Cardinal | https://github.com/DISTRHO/Cardinal | C++ | GPL-3.0 |
+y: desktop xy synth midi patch keyb drum looper fx bands pitch attract equation random plugin
+browser y: The same rack, on a web page.
+term p: On Linux it runs without a window, and is controlled over OSC.
+presets y: Patches are shared on Patchstorage.
+modelsound y: Chaotic modules can run fast enough to be heard.
+xfer y: Bogaudio's Ranalyzer, built in.
+osc p: For remote control of the whole rack.
+soundnet p: A copy without a window can be controlled over OSC.
+modules p: Over a thousand modules by many makers are built in. No others can be loaded.
+vsthost p: Inside its Carla and Ildaeil modules. Its documents call this experimental.
+clip -: Its documents describe a video player module as made for development only.
+rest -
+e browser plugin desktop | https://github.com/DISTRHO/Cardinal README | "available in AudioUnit/CLAP/LV2/VST2/VST3 plugin formats and as a standalone app for FreeBSD, Linux, macOS, Windows and the Web"
+e midi vsthost | https://github.com/DISTRHO/Cardinal README | "All variants have MIDI input and output support"; VST3 hosting "mostly works but is considered experimental"
+e term modules patch | https://github.com/DISTRHO/Cardinal docs/DIFFERENCES.md | "Proper Linux headless mode" is answered with yes; does not load external modules
+e attract equation pitch looper drum xfer | https://github.com/DISTRHO/Cardinal plugins/plugins.cpp | ChaoticAttractors, SapphireFrolic, Glee, Lark, Zoo, RosslerRustler, AudioToCVPitch, LooperOne, SynthDrums, Ranalyzer
+e xy synth fx bands keyb | https://github.com/DISTRHO/Cardinal plugins/plugins.cpp | Scope, VCO, FreeVerb, Analyzer and TwelveKey
+e modelsound | https://library.vcvrack.com/HetrickCV/ChaoticAttractors | "Multimode audio and modulation chaos generator", one of the modules built in
+e random | https://github.com/DISTRHO/Cardinal src/override/ModuleWidget.cpp | randomizeAction()
+e presets | https://patchstorage.com/platform/cardinal/ | its page for patches; the program links to it
+e osc soundnet | https://github.com/DISTRHO/Cardinal docs/OSC-REMOTE-CONTROL.md | remote control
+e clip | https://github.com/DISTRHO/Cardinal docs/CARDINAL-MODULES.md | MPV is "purely experimental and made for development purposes"
+e dmx | https://github.com/DISTRHO/Cardinal plugins/plugins.cpp | its module called DMX is a drum voice, from the WSTD-Drums set
+
+P | Bespoke Synth | https://github.com/BespokeSynth/BespokeSynth | C++ | GPL-3.0 |
+y: desktop xy synth midi osc patch keyb drum looper midifile fx bands vsthost ablink livecode
+script y: Python.
+takens p: Its lissajous module can draw a sound against itself 90 samples earlier, a flat embedding in two dimensions.
+equation p: Typed formulas work on control values. A flow has to be built round them.
+attract b: From its formulas and modules. None ships by name.
+soundlang p: Python plays notes and turns knobs. The sound comes from its modules.
+soundnet p: Notes and knobs over OSC.
+timeline p: A canvas for events and one for songs.
+pitch y: A module turns a sung pitch into notes.
+random p: A snapshot module can set the controls it holds at random.
+mcp x: Servers made by users.
+rest -
+e desktop patch | https://github.com/BespokeSynth/BespokeSynth README | "the most recent builds for Mac/Windows/Linux"; "live-patchable environment"
+e vsthost midi osc soundnet script livecode soundlang | https://github.com/BespokeSynth/BespokeSynth README | "VST, VST3, LV2 hosting", "Python livecoding", "MIDI & OSC controller mapping"
+e xy | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "draw input audio as a lissajous curve"
+e synth fx bands | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | signalgenerator, "basic oscillator signal"; delay, "echoing delay"; spectrum, "display audio signal's spectral data"
+e pitch | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | notesinger, "output a note based on a detected pitch"
+e ablink | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "synchronizes transport with software and devices that support ableton link"
+e equation attract | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "shape modulation with a text-based mathematical expression"
+e timeline | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | eventcanvas, "schedule values to set over time"; songbuilder arranges scenes "and then sequence them"
+e takens | https://github.com/BespokeSynth/BespokeSynth Source/Lissajous.cpp | autocorrelationDelay = 90
+e keyb | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "allows you to click the keyboard to create notes"
+e random | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "randomize connected controls"
+e midifile looper drum | https://github.com/BespokeSynth/BespokeSynth Source | notecanvas loads and saves .mid; looper, drumplayer, drumsequencer
+e mcp | https://github.com/Wolvend/Bespoke-Synth-MCP | community server
+
+P | Max/MSP + Jitter | https://cycling74.com/ | C/C++ | Proprietary |
+y: desktop models3d xy synth bands shader camera midi osc script rec clip patch presets sgram pitch fx keyb midifile vsthost modules
+b: attract takens chaosm equation mapping modelsound drum looper grid random soundnet
+dmx x: Through the imp.dmx objects.
+browser p: RNBO can export Max patches to the web. The program itself is a desktop one.
+plugin x: Through Max for Live, inside Ableton Live.
+isf x: Through Vidvox's ISF package.
+ndi x: Through the Syphon and Spout packages.
+pipe x: Through Syphon or Spout to a program such as OBS.
+mcp x: Servers made by users.
+stl p: Saves a model's geometry to a file. The format isn't stated, and STL isn't named.
+skin y: Its 3D objects take a picture or video as a texture.
+lufs y: The loudness~ object, to EBU R 128.
+octave b: From its FFT or filter objects. No ready-made one was found.
+xfer b: From its FFT objects. No ready-made one was found.
+thd b: From its FFT objects. No ready-made one was found.
+decay b: From its FFT objects. No ready-made one was found.
+soundlang p: Its gen objects take typed code. The rest is patched.
+livecode p: Its gen objects are compiled again as they are changed.
+ablink x: Through the Link package.
+radio q: Its web page object has a sound output. Whether it can play a station wasn't tried.
+rest -
+e desktop patch | https://docs.cycling74.com/userguide/patching/ | patching, with the keys for macOS and for Windows
+e models3d | https://docs.cycling74.com/reference/jit.gl.model/ | "Read and draw various 3D model formats"
+e shader | https://docs.cycling74.com/reference/jit.gl.slab/ | runs a shader on a texture
+e camera | https://docs.cycling74.com/reference/jit.grab/ | "Digitize video from an external source"
+e clip | https://docs.cycling74.com/reference/jit.movie/ | "Play a movie file"
+e rec | https://docs.cycling74.com/reference/jit.record/ | "Record a movie"
+e synth | https://docs.cycling74.com/reference/cycle~/ | "Sinusoidal oscillator"
+e fx | https://docs.cycling74.com/reference/abl.device.reverb2~/ | "Feedback Delay Network Reverb"
+e bands octave | https://docs.cycling74.com/reference/fffb~/ | "Fast fixed filter bank"
+e xfer thd decay | https://docs.cycling74.com/reference/fft~/ | "Fast Fourier transform"
+e midi | https://docs.cycling74.com/reference/midiin/ | "Output raw MIDI data"
+e osc soundnet | https://docs.cycling74.com/reference/osc.codebox/ | "Display OSC packets as Dictionaries"; udpreceive takes messages over a network
+e script | https://docs.cycling74.com/reference/js/ | "Execute Javascript"
+e takens | https://docs.cycling74.com/reference/delay~/ | "Delay a signal"
+e attract chaosm equation | https://docs.cycling74.com/reference/expr/ | "Evaluate a mathematical expression"
+e modelsound | https://docs.cycling74.com/reference/jit.peek~/ | "Read matrix data as an audio signal"
+e drum | https://docs.cycling74.com/reference/abl.device.drumsampler~/ | "Drum sampler"
+e looper | https://docs.cycling74.com/reference/groove~/ | "Variable-rate looping sample playback"
+e grid | https://docs.cycling74.com/reference/jit.gl.multiple/ | "Create multiple object instances"
+e random | https://docs.cycling74.com/reference/random/ | "Generate a random number"
+e mapping | https://docs.cycling74.com/reference/jit.gl.cornerpin/ | "Map textures in a window"
+e vsthost | https://docs.cycling74.com/reference/vst~/ | "Host VST, VST3 and Audio Unit plug-ins"
+e soundlang livecode | https://docs.cycling74.com/userguide/gen/_gen_overview/ | "a Gen patcher is first used to generate code, which is then compiled and run"; "Auto-compile"
+e modules presets | https://docs.cycling74.com/userguide/packages/ | packages, and submitting one to the Package Manager
+e browser | https://rnbo.cycling74.com/learn/the-web-export-target | the web export target
+e plugin | https://www.ableton.com/en/live/max-for-live/ | "customize devices or even create your own from scratch"
+e dmx | https://cycling74.com/tools/imp-dmx-dmx-for-max | "imp.dmx - DMX for Max"
+e ndi pipe | https://cycling74.com/packages/syphon, https://cycling74.com/packages/spout | "sharing OpenGL textures with Syphon enabled applications"
+e isf | https://cycling74.com/packages/isf | "renders ISF files to OpenGL textures"
+e mcp | https://github.com/tiianhk/MaxMSP-MCP-Server | community server
+e stl skin | https://docs.cycling74.com/reference/jit.gl.model/ | export_geometry, export_material; texture attribute
+e lufs | https://docs.cycling74.com/reference/loudness~/ | momentary, short-term and integrated, EBU R 128
+e sgram | https://docs.cycling74.com/reference/spectroscope~/ | "Signal spectrogram or sonogram"
+e midifile | https://docs.cycling74.com/reference/seq/ | "Sequencer for recording and playing MIDI data"
+e keyb | https://docs.cycling74.com/reference/kslider/ | "Output numbers from an onscreen keyboard"
+e pitch | https://docs.cycling74.com/reference/fzero~/ | "Fundamental frequency and pitch estimator"
+e xy | https://docs.cycling74.com/reference/scope~/ | "scope~ operates in X-Y mode, plotting points whose horizontal position corresponds to the value of the signal coming into the left (X) inlet"
+e radio | https://docs.cycling74.com/reference/jweb~/ | web page object with audio out
+e ablink | https://cycling74.com/packages/link | "work with Ableton Link"
+
+P | Pure Data | https://puredata.info/ | C | BSD-3-Clause |
+y: desktop synth midi osc patch fx pitch soundnet livecode modules
+b: takens chaosm equation modelsound looper random
+browser x: Through libpd, a library made from it.
+android x: Through libpd, a library made from it.
+ios x: Through libpd, a library made from it.
+plugin x: Through plugdata, which runs Pd as a plugin.
+term y: The -nogui option.
+script x: Lua, through the pdlua package.
+presets p: Patches are shared on other sites, without a library in the program.
+attract x: The ELSE package has Lorenz, Hénon, Ikeda and more as sound sources.
+models3d x: Through the Gem package.
+skin x: Through the Gem package.
+keyb x: Through the ELSE package.
+drum x: Through the ELSE package.
+midifile x: Through the ELSE package.
+xy x: Through the ELSE package.
+sgram x: Through the ELSE package.
+bands y: Its fiddle~, sigmund~ and bonk~ objects find pitches and beats.
+octave b: From its FFT or filter objects. No ready-made one was found.
+xfer b: From its FFT objects. No ready-made one was found.
+thd b: From its FFT objects. No ready-made one was found.
+decay b: From its FFT objects. No ready-made one was found.
+shader x: Through the Gem package.
+camera x: Through the Gem package.
+clip x: Through the Gem package.
+rec x: Through the Gem package.
+dmx x: Through the artnetlib package.
+mcp x: Servers made by users.
+vsthost x: Through the vstplugin~ package.
+ablink x: Through the abl_link~ package.
+soundlang p: Its language is drawn as boxes and lines, not typed.
+rest -
+e desktop | https://github.com/pure-data/pure-data README.txt | "You can get Pd for Linux, macOS, or Microsoft Windows"
+e synth patch livecode soundlang | https://github.com/pure-data/pure-data doc/1.manual | "real-time graphical programming environment"; "computer music environment for audio analysis, synthesis and digital signal processing in real time"
+e modules | https://github.com/pure-data/pure-data doc/1.manual/2.theory.of.operation.htm | the "Find externals" window
+e midi osc soundnet | https://github.com/pure-data/pure-data doc/5.reference | the MIDI objects; netsend and netreceive, with oscparse and oscformat
+e equation chaosm random | https://github.com/pure-data/pure-data doc/5.reference/expr-help.pd | "A bang evaluates the expression"; "random values from 10 to 19"
+e takens fx modelsound | https://github.com/pure-data/pure-data doc/5.reference | delay lines, and tables that play as sound; examples G08.reverb and G02.delay.loop
+e looper | https://github.com/pure-data/pure-data doc/7.stuff/soundfile-tools/4.looper.pd | a looper patch
+e bands pitch | https://github.com/pure-data/pure-data extra | the sigmund~, fiddle~ and bonk~ objects; sigmund~: "output pitch continuously"
+e octave xfer thd decay | https://github.com/pure-data/pure-data doc/3.audio.examples | I01.Fourier.analysis, E01.spectrum, H10.measurement
+e presets | https://patchstorage.com/platform/pd-vanilla/ | a page for Pd patches
+e browser android ios | https://github.com/libpd/libpd | "Pure Data embeddable audio synthesis library"
+e plugin | https://plugdata.org | "Use it on its own, or as a plugin in your DAW"
+e term | https://github.com/pure-data/pure-data doc/1.manual/3.installing.configuring.htm | "-nogui -- suppress starting the GUI"
+e attract sgram xy keyb midifile drum | https://github.com/porres/pd-else Documentation/Help-files | lorenz~, henon~, ikeda~, spectrograph~, scope~, keyboard, midi, drum.seq
+e camera clip rec shader models3d skin | https://github.com/umlaeute/Gem help | pix_video, pix_film, pix_record, glsl_program, model, pix_texture
+e vsthost ablink dmx script | https://deken.puredata.info/ | vstplugin~, abl_link~, artnetlib, pdlua
+e mcp | https://github.com/chrisdonahue/pure-data-mcp | community server
+
+P | SuperCollider | https://supercollider.github.io/ | C++ | GPL-3.0 |
+y: desktop term script synth fx bands xy midi osc pitch soundlang livecode soundnet modules
+b: takens equation keyb drum looper random grid
+browser p: The sound engine and language have been built for web pages. The program itself is a desktop one.
+plugin p: A macOS build wraps the sound engine as an AU plugin.
+presets p: Code is shared on sccode.org. The program has no library of its own.
+attract y: As sound sources: Lorenz, Hénon, the standard map and others.
+modelsound y: Its chaotic sources are the sound itself.
+sgram x: Through the Spectrogram quark.
+lufs -: It has a loudness unit, which measures in sones.
+octave b: From its FFT or filter units. No ready-made one was found.
+xfer b: From its FFT units. No ready-made one was found.
+thd b: From its FFT units. No ready-made one was found.
+decay b: From its FFT units. No ready-made one was found.
+midifile x: Through the wslib quark.
+dmx x: Through a quark.
+mcp x: Servers made by users.
+vsthost x: Through the vstplugin extension.
+ablink y: Its LinkClock.
+timeline p: Scores and patterns are timed in code.
+rest -
+e desktop synth | https://github.com/supercollider/supercollider README | "platform for audio synthesis and algorithmic composition", for Windows, macOS, Linux and more
+e script soundlang equation | https://github.com/supercollider/supercollider README | sclang is "an interpreted programming language that controls the servers"
+e term | https://github.com/supercollider/supercollider HelpSource/Guides/Server-Guide.schelp | "The server application is a commandline program"
+e fx bands midi pitch | https://github.com/supercollider/supercollider HelpSource/Classes | FreeVerb; FreqScope, Onsets and BeatTrack; MIDIIn, "receive MIDI messages"; Pitch, "Autocorrelation pitch follower"
+e modules | https://github.com/supercollider/supercollider HelpSource/Classes/Quarks.schelp | "Package manager"
+e takens octave xfer thd decay | https://github.com/supercollider/supercollider HelpSource/Classes | the units they are built from: DelayN, BPF and FFT
+e keyb | https://github.com/supercollider/supercollider HelpSource/Classes/View.schelp | a view can act on the keys of the computer's keyboard
+e drum | https://github.com/supercollider/supercollider HelpSource/Tutorials/Getting-Started | "Sequencing with Patterns"
+e looper | https://github.com/supercollider/supercollider HelpSource/Classes/RecordBuf.schelp | "Record or overdub into a Buffer"
+e random | https://github.com/supercollider/supercollider HelpSource/Guides/Randomness.schelp | "Randomness"
+e grid | https://github.com/supercollider/supercollider HelpSource/Guides/GUI-Layout-Management.schelp | several scopes can be laid out in one window
+e timeline | https://github.com/supercollider/supercollider HelpSource/Classes/Score.schelp | a "score of timed OSC commands"
+e midifile | https://github.com/supercollider-quarks/wslib | SimpleMIDIFile/SimpleMIDIFile.sc
+e mcp | https://github.com/Tok/SuperColliderMCP | community server
+e browser | https://github.com/supercollider/supercollider README_WASM.md | WebAssembly port of scsynth
+e plugin | https://github.com/supercollider/supercollider HelpSource/Guides/SuperColliderAU.schelp | "wraps scsynth as an AudioUnits plugin"
+e attract modelsound | https://github.com/supercollider/supercollider HelpSource/Classes | LorenzL, HenonN, StandardL, LatoocarfianL, GbmanL
+e soundnet osc | https://github.com/supercollider/supercollider HelpSource/Reference/Server-Command-Reference.schelp | the server takes OSC commands
+e livecode | https://github.com/supercollider/supercollider HelpSource/Help.schelp | it leads to JITLib, for live coding
+e ablink | https://github.com/supercollider/supercollider HelpSource/Classes/LinkClock.schelp | "Scheduler synchronized with Ableton Link"
+e lufs | https://github.com/supercollider/supercollider HelpSource/Classes/Loudness.schelp | "instantaneous loudness in sones"
+e xy | https://github.com/supercollider/supercollider HelpSource/Classes/ScopeView.schelp | plotting style 2 is x/y
+e sgram dmx | https://github.com/supercollider-quarks/quarks | Spectrogram, dmx
+e vsthost | https://github.com/Spacechild1/vstplugin | VST host
+e presets | https://sccode.org | "SuperCollider Code"; its size was not counted
+
+G | Audio measurement and analysis
+P | Friture | https://friture.org | Python | GPL-3.0 |
+y: desktop bands sgram octave pitch
+xfer p: It finds the delay between two channels, not the whole response.
+rest -
+e desktop | https://friture.org | "It works on Windows, macOS and Linux"
+e bands sgram octave pitch | https://github.com/tlecomte/friture friture/widgetdict.py | Scope, FFT Spectrum, 2D Spectrogram, Octave Spectrum, Generator, Delay Estimator, Long-time levels, Pitch Tracker
+e xfer | https://github.com/tlecomte/friture friture/delay_estimator.py | the delay estimator
+e xy | https://github.com/tlecomte/friture friture/scope.py | time trace only
+
+P | Open Sound Meter | https://opensoundmeter.com | C++ | GPL-3.0 |
+y: desktop ios bands sgram octave xfer
+thd y: Distortion with noise (THD+N), as a number.
+lufs n: It has level and Leq meters, not LUFS.
+decay n: It has the impulse and step response, and no waterfall.
+align p: Several measurements can be laid over each other. It doesn't match music in time.
+mcp x: A server made by a user.
+rest -
+e desktop | https://github.com/psmokotnin/osm README | "Supported systems: macOS, Windows, Linux"
+e thd lufs | https://github.com/psmokotnin/osm src/chart/meterplot.cpp | the list of its meters: RMS, Peak, Crest, THD+N, Time, Leq, Gain, Delay
+e bands xfer sgram octave decay | https://github.com/psmokotnin/osm src/chart/type.h | the list of its charts: Spectrum (RTA), Magnitude, Phase, Scope, Impulse, Step, Coherence, Group Delay, Phase Delay, Spectrogram, Crest Factor, Nyquist, Level, Numeric
+e align | https://opensoundmeter.com/en/ | "Each stored measurement includes its settings, ready for comparison or further analysis"
+e ios | https://apps.apple.com/app/id1552933259 | iPhone and iPad app
+e mcp | https://github.com/rkdunlop/OpenSoundMeter-MCP | community server
+
+P | Sonic Visualiser | https://www.sonicvisualiser.org | C++ | GPL-2.0 |
+y: desktop bands sgram osc annotate vamp align
+pitch x: By a Vamp plugin.
+midifile p: Opens a MIDI file as a layer of notes and plays it with the recording.
+modules y: Vamp plugins from many makers.
+rest -
+e desktop | https://github.com/sonic-visualiser/sonic-visualiser README | "free, open source, cross-platform desktop application for music audio visualisation, annotation, and analysis"
+e bands sgram | https://github.com/sonic-visualiser/sonic-visualiser README | spectrogram views; "beat trackers, pitch detectors" as plugins
+e pitch modules | https://vamp-plugins.org/download.html | "Cepstral Pitch Tracker" and many more
+e annotate vamp osc | https://github.com/sonic-visualiser/sonic-visualiser README | annotations, Vamp plugins, OSC "if support is compiled in"
+e align | https://github.com/sonic-visualiser/sonic-visualiser CHANGELOG | "the Align button ... the appropriate alignment plugin is installed"
+e midifile | https://github.com/sonic-visualiser/sonic-visualiser README | "Import annotation data from various text formats and MIDI files"; plays "with synthesised annotations"
+
+G | Chaos, fractals and math
+P | TISEAN | https://www.pks.mpg.de/tisean/ | C, Fortran | GPL-2.0 or later |
+y: chaosm recur
+desktop y: Command-line programs.
+term y: Command-line programs.
+attract p: It makes the numbers of the Lorenz, Hénon and Ikeda systems. Another program has to draw them.
+takens p: Delay embedding of recorded data, offline, not live sound.
+rest -
+e desktop term | https://www.pks.mpg.de/tisean/Tisean_3.0.1/docs/indexf.html | its authors keep it to the command line, without a window of its own
+e takens | https://www.pks.mpg.de/tisean/Tisean_3.0.1/docs/contents.html | "For delay embeddings, use delay"
+e attract recur chaosm | https://www.pks.mpg.de/tisean/Tisean_3.0.1/docs/contents.html | henon, ikeda, lorenz, recurr, lyap_spec
+e license | https://www.pks.mpg.de/tisean/Tisean_3.0.1/docs/indexf.html | "licensed under the terms of the GPL (version 2 or later)"
+
+P | DynamicalSystems.jl | https://github.com/JuliaDynamics/DynamicalSystems.jl | Julia | MIT |
+y: desktop script attract chaosm recur equation modules basin
+term p: It is worked from Julia's command line. Its pictures open in windows.
+takens p: Delay embedding of recorded data, offline, not live sound.
+rec y: Animations saved as MP4.
+grid b: Several plots can be placed in one window.
+random p: Many random starting points at once, to find every attractor.
+rest -
+e desktop script term | https://github.com/JuliaDynamics/DynamicalSystems.jl README | "Julia-based general-purpose software library for the whole of nonlinear dynamics"
+e chaosm | https://juliadynamics.github.io/DynamicalSystemsDocs.jl/chaostools/stable/ | lyapunovspectrum and others
+e equation | https://juliadynamics.github.io/DynamicalSystemsDocs.jl/attractors/stable/ | systems "with known dynamic rule", written as a function
+e modules | https://github.com/JuliaDynamics | a family of packages that work together
+e takens | https://github.com/JuliaDynamics/DelayEmbeddings.jl | "delay coordinate embeddings"
+e attract | https://github.com/JuliaDynamics/PredefinedDynamicalSystems.jl | list of named systems in src
+e recur | https://github.com/JuliaDynamics/RecurrenceAnalysis.jl | recurrence matrices and plots
+e basin random | https://juliadynamics.github.io/DynamicalSystemsDocs.jl/attractors/stable/ | "find attractors and basins; nonlocal stability"
+e rec grid | https://juliadynamics.github.io/DynamicalSystemsDocs.jl/dynamicalsystems/dev/visualizations/ | record(fig, "thomas_cycl.mp4"); "allows building custom GUI apps"
+e license | https://github.com/JuliaDynamics/DynamicalSystems.jl LICENSE.md | MIT
+
+P | Chaoscope | https://www.chaoscope.org/ | ? | Freeware (closed source) |
+y: attract
+desktop y: Windows only. Version 0.3.1 is from 2006.
+chaosm p: It uses the fractal dimension and the Lyapunov exponent to choose good attractors.
+rec p: Saves still pictures. Whether it makes animations wasn't found.
+random y: One key gives every setting a random value and keeps only chaotic results.
+big q: Its site refused the check.
+rest -
+e attract | https://horo.ch/raytracing/tools/chsc_en.html | "a 3D renderer to visualise chaotic mathematical functions"; its author writes of "Finding strange attractors" with it (see below)
+e desktop rec | https://horo.ch/raytracing/tools/chsc_en.html | "The program runs under Windows from version 98"; exports "BMP 24-bit Windows Bitmap picture"
+e desktop | https://forest.watch.impress.co.jp/article/2008/05/29/okiniiri.html | v0.3.1, released in September 2006
+e chaosm random | https://www.freelists.org/post/chaoscope/Finding-worthy-attractors | the author, 2004: F3 sets random parameters, and keeps results with a dimension over 1.5 and a positive Lyapunov exponent
+e rest | https://www.chaoscope.org/ | the site answered 403, so its own feature list was not read
+
+P | JWildfire | https://jwildfire.overwhale.com | Java | LGPL-2.1 or later | $
+y: desktop attract equation models3d script modules rec flame timeline random
+term p: Command-line programs for rendering and for random flames.
+bands p: Its Dancing Flames move to a sound file, not to live sound.
+shader p: It renders on the graphics card, and some of its formulas come from shaders.
+skin y: A picture can color the surface of a loaded model. Pictures only, no live video.
+stl p: Saves the mesh as a list of points and faces (OBJ style), not STL.
+big y: A Quilt Renderer for very large pictures, made in pieces.
+grid p: Pages of small flames to pick from.
+rest -
+e desktop | https://github.com/thargor6/JWildfire README | "java-based and runs on almost any platform"
+e script modules | https://github.com/thargor6/JWildfire README | a "Java-based scripting-interface"
+e attract | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation | formulas named after Lorenz, Clifford, Hopalong, Svensson and others
+e equation modules | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/CustomWFFunc.java | a formula whose code is typed in
+e shader | https://github.com/thargor6/JWildfire README, GLSLBaseFunc.java | "An alternative GPU renderer is available"; formulas made from GLSL shaders
+e grid | https://github.com/thargor6/JWildfire FlameBrowserFrame.java | the flame browser
+e flame timeline random big bands | https://github.com/thargor6/JWildfire README | "Quilt Renderer: for rendering really huge images"; "motion-curves"; "random-flame-generators"; "Dancing Flames"
+e rec | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/swing/TinaSWFAnimatorController.java | saves animations as MP4
+e skin models3d | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/mesh | OBJ mesh with a colormap_filename setting
+e stl | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/meshgen/marchingcubes/MeshWriter.java | writes the lines v, vn and f of an OBJ file
+e term | https://github.com/thargor6/JWildfire cli | cliFlameRenderer.sh, cliRandomFlameGenerator.sh

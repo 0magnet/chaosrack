@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -185,7 +185,7 @@ cover: ## Report test coverage per package
 	fi
 	$(recurse)
 
-check: lint vet test readme-check check-names check-inits ## Run linters, vet, tests and the guards
+check: lint vet test readme-check compare-check check-names check-inits ## Run linters, vet, tests and the guards
 
 install-linters: ## Install the linters
 	${OPTS} go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
@@ -205,6 +205,9 @@ readme-check: ## Report whether docs/models and docs/modules are up to date
 	@# The pages are written from attractor.Catalog(), the manual's text and the
 	@# panel's own tooltips, and drift unnoticed when nothing compares them.
 	CGO_ENABLED=$(CGO) go run . uitool readme --check
+
+compare-check: ## Report whether docs/compare.html and its list of sources are up to date
+	CGO_ENABLED=$(CGO) go run . uitool compare --check
 
 site-check: ## Report whether models/ is up to date; change nothing
 	go run . uitool site --site-check

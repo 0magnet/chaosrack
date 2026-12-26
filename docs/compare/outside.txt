@@ -1,0 +1,5 @@
+# Features few of the programs have: feature | who else, outside the table
+Spectral decay waterfall | [Room EQ Wizard (REW)](https://www.roomeqwizard.com/features.html) draws waterfalls and decay plots, for measuring rooms and speakers. It also measures distortion and the transfer function.
+Internet radio | [cliamp](https://github.com/bjarneo/cliamp), a music player for the terminal, plays stations from the same Radio Browser list that chaosrack uses.
+Runs in a terminal, with pictures | [cava](https://github.com/karlstav/cava) draws the bars of a live sound in a terminal.
+Takens embedding | [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/demos) draws recorded bird song against its own past in 3D, on a web page.

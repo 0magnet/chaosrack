@@ -1,0 +1,74 @@
+# G | heading of a group of columns, then its columns: id | heading
+G | Where it runs
+browser | Runs in a browser
+desktop | Native desktop
+android | Android
+ios | iOS
+term | Runs in a terminal
+plugin | Runs as an audio plugin (VST/AU)
+G | Control and sharing
+script | Scripting / programmable scenes
+patch | Modular patching
+presets | Community preset library
+mcp | AI agent control (MCP)
+link | Whole setup saved in a link
+G | Chaos and math
+attract | Strange attractors
+takens | Takens embedding of live sound
+chaosm | Chaos measures (Lyapunov…)
+recur | Recurrence plot
+equation | Your own equation typed in
+G | 3D shapes
+models3d | 3D geometry models
+skin | Picture or live video as a model's skin
+stl | 3D export (STL)
+G | Sound
+synth | Sound synthesis
+modelsound | A model or figure played as sound
+keyb | Playable keyboard on screen
+drum | Drum machine
+looper | Looper
+midifile | MIDI file playback
+fx | Live effects on the sound
+radio | Internet radio
+G | Measuring
+bands | Audio analysis (bands, beat)
+xy | XY oscilloscope
+sgram | Spectrogram
+octave | Octave bands (RTA)
+xfer | Transfer function
+lufs | Loudness (LUFS)
+thd | Distortion (THD)
+decay | Spectral decay waterfall
+pitch | Pitch or note tracking
+G | Picture
+shader | GPU shader engine
+isf | Reads ISF / Shadertoy
+camera | Camera input
+clip | Video clip playback
+grid | Many models side by side
+mapping | Projection mapping
+G | Input and output
+rec | Recording (video/GIF)
+pipe | Video to a pipe / virtual camera
+ndi | NDI / Spout / Syphon
+midi | MIDI
+osc | OSC
+dmx | DMX / lighting
+G | Other programs: sound and music
+soundlang | A language for sound
+livecode | Live coding
+soundnet | Sound engine controlled over a network
+vsthost | Hosts VST/AU plugins
+modules | Modules by other makers
+ablink | Ableton Link
+timeline | Timeline / keyframes
+G | Other programs: recordings
+annotate | Notes and marks on a recording
+vamp | Vamp analysis plugins
+align | Lines up several recordings
+G | Other programs: fractals and math
+flame | Fractal flames
+big | Very large offline renders
+random | Random settings / mutation
+basin | Basins of attraction

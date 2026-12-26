@@ -1,0 +1,87 @@
+# The second table: which attractors and maps each program ships by name.
+# P | program | note, for each column in its order (the numbers are counted from the rows)
+# G | heading, then one row for each system: system | program; program
+P | chaosrack |
+P | SoundVisualizer | Read from its source code on 2026-12-25. Its “four wing” has the same equations as Wang-Sun, and its Nosé-Hoover is Sprott A when its knob is at 1.
+P | strange_attractor_visualizer |
+P | Shashank Tomar's post | The post's demo has fourteen systems. These are the ones named in its text and in chaosrack's credit to it; the other five weren't identified.
+P | ibiblio e-notes |
+P | KinnyTools |
+P | Fosfora |
+P | Cardinal | Read from its list of modules and from the modules' pages in VCV's library.
+P | SuperCollider |
+P | TISEAN |
+P | DynamicalSystems.jl | Read from PredefinedDynamicalSystems.jl, a package that belongs to it. It has about 60 systems.
+P | JWildfire | Its own formulas, used to bend a flame. Some are a step of the flow, not the whole path. Its Duffing is a map, so it isn't marked.
+
+G | Flows (differential equations)
+Rossler | chaosrack; SoundVisualizer; strange_attractor_visualizer; ibiblio e-notes; Fosfora; Cardinal; DynamicalSystems.jl
+Lorenz | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; ibiblio e-notes; KinnyTools; Fosfora; Cardinal; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire
+Chua | chaosrack; SoundVisualizer; strange_attractor_visualizer; DynamicalSystems.jl
+Aizawa | chaosrack; SoundVisualizer; strange_attractor_visualizer; Cardinal
+Sprott | chaosrack
+Thomas | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; Fosfora; DynamicalSystems.jl
+Halvorsen | chaosrack; SoundVisualizer; Fosfora; DynamicalSystems.jl
+Chen | chaosrack; SoundVisualizer; Fosfora
+Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer
+Rabinovich-Fabrikant | chaosrack; SoundVisualizer
+Burke-Shaw | chaosrack
+Lü | chaosrack
+Newton-Leipnik | chaosrack; strange_attractor_visualizer
+Arneodo | chaosrack; Shashank Tomar's post
+Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post
+Dequan Li | chaosrack; Shashank Tomar's post; Cardinal
+Three-Scroll | chaosrack; strange_attractor_visualizer; Shashank Tomar's post
+Wang-Sun | chaosrack; SoundVisualizer; Shashank Tomar's post
+Lorenz Mod 2 | chaosrack; Shashank Tomar's post
+Simone | chaosrack; Shashank Tomar's post
+Rucklidge | chaosrack; Cardinal
+Genesio-Tesi | chaosrack
+Shimizu-Morioka | chaosrack
+Rikitake Dynamo | chaosrack; SoundVisualizer; DynamicalSystems.jl
+Moore-Spiegel | chaosrack
+Bouali | chaosrack
+Lorenz-84 | chaosrack; SoundVisualizer
+Finance | chaosrack
+Hindmarsh-Rose | chaosrack; DynamicalSystems.jl
+Wei (no equilibrium) | chaosrack
+Sprott Jerk | chaosrack
+Hyper-Rössler (4D) | chaosrack; DynamicalSystems.jl
+Sprott Morph | chaosrack
+Sprott A | chaosrack; SoundVisualizer
+Sprott B | chaosrack; SoundVisualizer
+Sprott C | chaosrack
+Sprott D | chaosrack
+Sprott E | chaosrack
+Sprott F | chaosrack
+Sprott G | chaosrack
+Sprott H | chaosrack
+Sprott I | chaosrack
+Sprott J | chaosrack
+Sprott K | chaosrack
+Sprott L | chaosrack
+Sprott M | chaosrack
+Sprott N | chaosrack
+Sprott O | chaosrack
+Sprott P | chaosrack
+Sprott Q | chaosrack
+Sprott R | chaosrack
+Sprott S | chaosrack
+Custom equation | chaosrack; DynamicalSystems.jl; JWildfire
+Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl
+Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl
+Langford | SoundVisualizer
+
+G | Maps
+Henon | chaosrack; SoundVisualizer; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire
+Ikeda | chaosrack; SoundVisualizer; TISEAN; DynamicalSystems.jl; JWildfire
+Clifford | chaosrack; SoundVisualizer; Cardinal; JWildfire
+Peter de Jong | chaosrack; SoundVisualizer; Cardinal; JWildfire
+Gumowski-Mira | chaosrack; SoundVisualizer; JWildfire
+Tinkerbell | chaosrack; SoundVisualizer; Cardinal; JWildfire
+Hopalong | chaosrack; SoundVisualizer; JWildfire
+Chirikov Standard Map | chaosrack; SoundVisualizer; SuperCollider; DynamicalSystems.jl
+Bifurcation | chaosrack
+Poincaré Section | chaosrack
+Bedhead | SoundVisualizer; JWildfire
+Svensson | SoundVisualizer; JWildfire
