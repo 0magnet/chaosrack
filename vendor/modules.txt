@@ -11,7 +11,7 @@ gioui.org/shader/gio
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/audioprism-go v0.0.1-0.20261222125355-bf667350e208
+# github.com/0magnet/audioprism-go v0.0.1-0.20261226115108-3a5688239352
 ## explicit; go 1.26.10
 github.com/0magnet/audioprism-go/pkg/spectrogram
 github.com/0magnet/audioprism-go/pkg/wsaudio
@@ -25,11 +25,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261225123527-9f1c98124ca8
+# github.com/0magnet/desk v0.0.3-0.20261226120025-5ce2da055006
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261225123101-98115ef6f97e
+# github.com/0magnet/desk/panes v0.0.1-0.20261226115535-7dfc2f785d8e
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261224125610-4c5278412472
+# github.com/0magnet/pisano v0.0.0-20261226114836-1e0415dd3d61
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261225123345-b1a0b147db02
+# github.com/0magnet/progterm v0.0.0-20261226115850-cb6a693dbae1
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261225123440-7fec11ef6e06
+# github.com/0magnet/termanim v0.0.1-0.20261226115958-152e5c85ec6f
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261225123542-2a34a4677dab
+# github.com/0magnet/tuiwasm v0.0.0-20261226120121-75e4969f4749
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -192,7 +192,7 @@ github.com/0magnet/tuiwasm/xwrite
 # github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3
 ## explicit; go 1.27.0
 github.com/0magnet/u-root/pkg/ls
-# github.com/0magnet/websh v0.0.1-0.20261225122653-d56416f06a18
+# github.com/0magnet/websh v0.0.1-0.20261226115145-db2d6423c71e
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -200,11 +200,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261225174623-76a162a1120e
+# github.com/0magnet/winbox-go v0.0.1-0.20261226114950-4781ba1ead5d
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261225122444-75912f7c076f
+# github.com/0magnet/winbox-go/gio v0.0.0-20261226114950-4781ba1ead5d
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261222043803-6fa4fe1f35f3
@@ -235,7 +235,7 @@ github.com/benhoyt/goawk/internal/resolver
 github.com/benhoyt/goawk/interp
 github.com/benhoyt/goawk/lexer
 github.com/benhoyt/goawk/parser
-# github.com/bytedance/gopkg v0.1.4
+# github.com/bytedance/gopkg v0.2.0
 ## explicit; go 1.18
 github.com/bytedance/gopkg/lang/dirtmake
 # github.com/bytedance/sonic v1.16.0
@@ -415,13 +415,14 @@ github.com/gdamore/tcell/v3/vt
 # github.com/gin-contrib/sse v1.2.1
 ## explicit; go 1.26.10
 github.com/gin-contrib/sse
-# github.com/gin-gonic/gin v1.12.0
-## explicit; go 1.25.0
+# github.com/gin-gonic/gin v1.13.0
+## explicit; go 1.26.0
 github.com/gin-gonic/gin
 github.com/gin-gonic/gin/binding
 github.com/gin-gonic/gin/codec/json
 github.com/gin-gonic/gin/internal/bytesconv
 github.com/gin-gonic/gin/internal/fs
+github.com/gin-gonic/gin/internal/querybody
 github.com/gin-gonic/gin/render
 # github.com/go-gl/mathgl v1.2.0
 ## explicit; go 1.11
@@ -698,7 +699,7 @@ github.com/twitchyliquid64/golang-asm/unsafeheader
 # github.com/ugorji/go/codec v1.3.2
 ## explicit; go 1.21
 github.com/ugorji/go/codec
-# github.com/xo/terminfo v1.3.1
+# github.com/xo/terminfo v1.3.2
 ## explicit; go 1.25
 github.com/xo/terminfo
 # github.com/yosida95/uritemplate/v3 v3.0.2
