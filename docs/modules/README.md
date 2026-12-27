@@ -81,19 +81,19 @@ The sound of the Keys and the Matrix, layer by layer.
 
 ## [Play](play.md)
 
-What plays: the radio, the video bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
+What plays: the video and the radio, which share a bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
 
-<a href="play.md#video"><img src="../img/module/video.jpg" alt="Video" height="127"></a>
+<a href="play.md#video"><img src="../img/module/video.jpg" alt="Video" height="190"></a>
+<a href="play.md#radio"><img src="../img/module/radio.jpg" alt="Radio" height="200"></a>
 <a href="play.md#picture"><img src="../img/module/picture.jpg" alt="Picture" height="200"></a>
 <a href="play.md#video-scopes"><img src="../img/module/vscope.jpg" alt="Video scopes" height="127"></a>
-<a href="play.md#radio"><img src="../img/module/radio.jpg" alt="Radio" height="127"></a>
 <a href="play.md#keys"><img src="../img/module/keys.jpg" alt="Keys" height="127"></a>
 <a href="play.md#matrix"><img src="../img/module/tm.jpg" alt="Matrix" height="127"></a>
 <a href="play.md#player"><img src="../img/module/mp.jpg" alt="Player" height="200"></a>
 <a href="play.md#drums"><img src="../img/module/drums.jpg" alt="Drums" height="138"></a>
 <a href="play.md#looper"><img src="../img/module/looper.jpg" alt="Looper" height="127"></a>
 
-[Video](play.md#video) · [Picture](play.md#picture) · [Video scopes](play.md#video-scopes) · [Radio](play.md#radio) · [Keys](play.md#keys) · [Matrix](play.md#matrix) · [Player](play.md#player) · [Drums](play.md#drums) · [Looper](play.md#looper)
+[Video](play.md#video) · [Radio](play.md#radio) · [Picture](play.md#picture) · [Video scopes](play.md#video-scopes) · [Keys](play.md#keys) · [Matrix](play.md#matrix) · [Player](play.md#player) · [Drums](play.md#drums) · [Looper](play.md#looper)
 
 ## [Mix and modulate](mix-and-modulate.md)
 
