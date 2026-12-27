@@ -58,12 +58,12 @@ func (d *dragsCheck) touchesPainted(name string) {
 	d.c.Eval(touchesScrollJS + `.scrollTop=1e6`)
 	time.Sleep(600 * time.Millisecond)
 	l, t, w, h := d.boxOf(touchesScrollJS)
-	clear := 0
+	bare := 0
 	for i := range 40 {
 		p := dragsPoint{l + w*(0.1+0.02*float64(i)), t + h*(0.1+0.02*float64(i))}
 		if d.ink(p) == "none" {
-			clear++
+			bare++
 		}
 	}
-	d.expect(clear == 0, fmt.Sprintf("%s: the end of the panel is painted, but for %d places of 40", name, clear))
+	d.expect(bare == 0, fmt.Sprintf("%s: the end of the panel is painted, but for %d places of 40", name, bare))
 }

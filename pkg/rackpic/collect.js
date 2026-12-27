@@ -62,7 +62,10 @@
     }
     return k;
   }
-  function layoutKey(f) { return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f) + (unpowered() ? " off" : ""); }
+  function layoutKey(f) {
+    return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f) + (unpowered() ? " off" : "") +
+      (PAINT ? f.style.getPropertyValue("--open-w") + " " + f.style.getPropertyValue("--ear-w") : "");
+  }
   // unpowered reports whether the rack is without power (the page's
   // rackpower_js.go): every item is read again as that changes.
   function unpowered() { return document.body.classList.contains("rack-unpowered"); }
@@ -488,6 +491,8 @@
     R.obs = new MutationObserver(function (list) {
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
+        // Where the frame is and how big it is drawn is no part of a painting.
+        if (PAINT && m.target === f && m.attributeName === "style") continue;
         if (m.type === "childList") R.rescan.add(m.target);
         else if (m.type === "characterData") { if (m.target.parentElement) R.dirty.add(m.target.parentElement); }
         else if (m.attributeName === "aria-label") {
