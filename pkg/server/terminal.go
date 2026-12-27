@@ -114,7 +114,8 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
 	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
 	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
-	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
+	rackMusic = nil // a window's tab may start one rack after another
+	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band, again for more: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
 	fs.Var(&rackVideos, "videos", "a folder whose videos stand on the Video bay's HOST band, picture and sound through ffmpeg, which must be installed (docs/camera.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 	fs.StringVar(&rackScenes, "scenes", "", "the directory the MCP tool scene_write keeps scenes in (default: scenes inside --recordings)")
@@ -314,28 +315,63 @@ func controlsStart(r *rackhost.Rack) error {
 	return nil
 }
 
-// rackMusic is --music of a rack run here: a folder of songs for the Radio, made
-// absolute as --shader's is.
-var rackMusic folderPath
+// rackMusic is --music of a rack run here: folders of songs for the Radio, made
+// absolute as --shader's file is.
+var rackMusic folderPaths
+
+// folderPaths is a flag of folders that may be given again for more. It is a
+// pflag.SliceValue, so that a new window's tab is given each of them.
+type folderPaths []string
+
+func (p *folderPaths) String() string { return strings.Join(*p, ", ") }
+
+func (p *folderPaths) Type() string { return "folder" }
+
+func (p *folderPaths) Set(s string) error {
+	if s == "" {
+		return nil
+	}
+	abs, err := filepath.Abs(s)
+	*p = append(*p, abs)
+	return err
+}
+
+// Append is Set, for pflag.SliceValue.
+func (p *folderPaths) Append(s string) error { return p.Set(s) }
+
+// GetSlice is the folders.
+func (p *folderPaths) GetSlice() []string { return *p }
+
+// Replace has dirs in place of the folders.
+func (p *folderPaths) Replace(dirs []string) error {
+	*p = nil
+	for _, dir := range dirs {
+		if err := p.Set(dir); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 type folderPath struct{ shaderPath }
 
 func (p *folderPath) Type() string { return "folder" }
 
-// musicStart puts --music's songs on r's Radio.
+// musicStart puts --music's songs on r's Radio, those of a folder that is not there
+// left out.
 func musicStart(r *rackhost.Rack) error {
-	if rackMusic.shaderPath == "" {
+	if len(rackMusic) == 0 {
 		return nil
 	}
-	folder, err := songplay.FolderOpen(rackMusic.String(), r.SampleRate())
+	folders, err := songplay.FoldersOf(rackMusic, r.SampleRate())
 	if err != nil {
 		return fmt.Errorf("--music: %w", err)
 	}
-	songs, err := folder.Songs()
+	songs, err := folders.Songs()
 	if err != nil {
-		return fmt.Errorf("--music: %w", err)
+		musicWarn(os.Stderr, err, "when the rack is started again")
 	}
-	r.SongsSet(songs, func(name string, percent float64) rackhost.SongPlaying { return folder.Open(name, percent) })
+	r.SongsSet(songs, func(name string, percent float64) rackhost.SongPlaying { return folders.Open(name, percent) })
 	return nil
 }
 

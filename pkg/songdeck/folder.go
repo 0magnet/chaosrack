@@ -10,6 +10,7 @@ import (
 // Folder is a folder of songs, or of videos. Nothing but those in it can be listed or
 // opened: no other file, nothing hidden, no link, and nothing outside.
 type Folder struct {
+	dir    string
 	root   *os.Root
 	typeOf func(name string) string // "" for a file that is neither listed nor opened
 }
@@ -23,8 +24,11 @@ func FolderOf(dir string, typeOf func(name string) string) (*Folder, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Folder{root: root, typeOf: typeOf}, nil
+	return &Folder{dir: dir, root: root, typeOf: typeOf}, nil
 }
+
+// Place is where on this machine file name of the folder is, for another reader of it.
+func (f *Folder) Place(name string) string { return filepath.Join(f.dir, filepath.FromSlash(name)) }
 
 // Close lets the folder go.
 func (f *Folder) Close() error { return f.root.Close() }
@@ -80,11 +84,11 @@ func (f *Folder) Open(name string) (*os.File, fs.FileInfo, error) {
 
 func hidden(name string) bool { return strings.HasPrefix(name, ".") }
 
-// ServedPath is where chaosrack serve --music has the folder: its Listing there,
-// and each song under it by its path in the folder.
+// ServedPath is where chaosrack serve --music has the folders: their Listing there,
+// and each song under it by its path in that.
 const ServedPath = "/music/"
 
-// Listing is what a page is told of the folder.
+// Listing is what a page is told of the folders.
 type Listing struct {
 	Songs []string `json:"songs"`
 }

@@ -63,7 +63,7 @@ func init() {
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
-	runCmd.Flags().StringVar(&musicDir, "music", "", "put the songs in this folder on the Radio's FILE band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/audio.md)")
+	runCmd.Flags().StringArrayVar(&musicDirs, "music", nil, "put the songs in this folder on the Radio's FILE band on every visit from this machine; nothing else in it can be read, and links in it are not followed; repeat it for more folders. One that is not there, as on a drive not plugged in, is looked for each time the page is loaded (docs/audio.md)")
 	runCmd.Flags().StringVar(&videosDir, "videos", "", "put the videos in this folder on the Video bay's HOST band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/camera.md)")
 }
 
@@ -99,7 +99,7 @@ Optional flags give the page access to this machine:
   --scene      play a scene (docs/scenes.md) in the page, at /?scene=/scene.wasm;
                several play as a playlist (--each, --crossfade, --transition)
   --shader     start the Shader model on a shader file (docs/shaders.md)
-  --music      put a folder's songs on the Radio's FILE band
+  --music      put a folder's songs on the Radio's FILE band; again for more folders
   --videos     put a folder's videos on the Video bay's HOST band
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
@@ -331,7 +331,7 @@ panel), ctl and rack reach it.`,
 		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
-		if err := mountMusic(r1); err != nil {
+		if err := mountMusic(r1, os.Stderr); err != nil {
 			_ = ln.Close() //nolint:errcheck // not served yet
 			return err
 		}
@@ -360,8 +360,8 @@ panel), ctl and rack reach it.`,
 		if streamSource != "" {
 			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
 		}
-		if musicDir != "" {
-			fmt.Printf("  Music:       on the Radio's FILE band, from %s\n", musicDir)
+		for _, dir := range musicDirs {
+			fmt.Printf("  Music:       on the Radio's FILE band, from %s\n", dir)
 		}
 		if videosDir != "" {
 			fmt.Printf("  Videos:      on the Video bay's HOST band, from %s\n", videosDir)

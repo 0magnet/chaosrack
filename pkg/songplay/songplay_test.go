@@ -84,7 +84,7 @@ func folderWith(t *testing.T, name string, b []byte) *Folder {
 	if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	f, err := FolderOpen(dir, songTestRate)
+	f, err := FoldersOf([]string{dir}, songTestRate)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestFFmpegReadsTheOthers(t *testing.T) {
 	if err := os.WriteFile(wav, wavMade(wavPCM, 16, 44100, 2, 2), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-i", wav, "file:"+filepath.Join(f.dir, "a: b.flac")).CombinedOutput(); err != nil { //nolint:gosec // the test's own files
+	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-i", wav, "file:"+f.files.Place("a: b.flac")).CombinedOutput(); err != nil { //nolint:gosec // the test's own files
 		t.Fatalf("ffmpeg writes no flac: %s", out)
 	}
 	s := f.Open("a: b.flac", 50)

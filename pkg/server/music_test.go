@@ -4,6 +4,7 @@ package server
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -38,12 +39,12 @@ func musicServed(t *testing.T) (r *gin.Engine, dir string) {
 			t.Skip("no links here:", err)
 		}
 	}
-	was := musicDir
-	t.Cleanup(func() { musicDir = was })
-	musicDir = dir
+	was := musicDirs
+	t.Cleanup(func() { musicDirs = was })
+	musicDirs = []string{dir}
 	gin.SetMode(gin.TestMode)
 	r = gin.New()
-	if err := mountMusic(r); err != nil {
+	if err := mountMusic(r, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	return r, dir
@@ -133,11 +134,11 @@ func TestTheMusicIsThisMachinesPagesAlone(t *testing.T) {
 }
 
 func TestWithoutMusicThereIsNoFolder(t *testing.T) {
-	defer func(was string) { musicDir = was }(musicDir)
-	musicDir = ""
+	defer func(was []string) { musicDirs = was }(musicDirs)
+	musicDirs = []string{""}
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	if err := mountMusic(r); err != nil {
+	if err := mountMusic(r, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if rec := musicAsk(r, songdeck.ServedPath, nil); rec.Code != http.StatusNotFound {
@@ -148,8 +149,73 @@ func TestWithoutMusicThereIsNoFolder(t *testing.T) {
 	if musicOffered(q) {
 		t.Error("the page is told of a folder")
 	}
-	musicDir = filepath.Join(t.TempDir(), "none")
-	if err := mountMusic(gin.New()); err == nil {
-		t.Error("a folder that is not there is served")
+}
+
+// A drive not plugged in does not keep the server from starting, and its songs
+// are there on the next visit once it is.
+func TestAMusicFolderMayComeLater(t *testing.T) {
+	defer func(was []string) { musicDirs = was }(musicDirs)
+	top := t.TempDir()
+	put := func(dir string) {
+		if err := os.MkdirAll(filepath.Join(top, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(top, dir, "a.mp3"), []byte(dir), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("here")
+	musicDirs = []string{filepath.Join(top, "drive"), filepath.Join(top, "here")}
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	var warned strings.Builder
+	if err := mountMusic(r, &warned); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(warned.String(), filepath.Join(top, "drive")) || strings.Contains(warned.String(), filepath.Join(top, "here")) || strings.Count(warned.String(), "\n") != 1 {
+		t.Errorf("it warned %q", &warned)
+	}
+	for _, in := range []bool{false, true, false, true} {
+		want, code := `{"songs":["here/a.mp3"]}`, http.StatusNotFound
+		if in {
+			put("drive")
+			want, code = `{"songs":["drive/a.mp3","here/a.mp3"]}`, http.StatusOK
+		} else if err := os.RemoveAll(filepath.Join(top, "drive")); err != nil {
+			t.Fatal(err)
+		}
+		if rec := musicAsk(r, songdeck.ServedPath, nil); rec.Code != http.StatusOK || rec.Body.String() != want {
+			t.Errorf("with the drive in %v: %d %s", in, rec.Code, rec.Body)
+		}
+		if rec := musicAsk(r, "/music/drive/a.mp3", nil); rec.Code != code {
+			t.Errorf("with the drive in %v its song gives %d", in, rec.Code)
+		}
+	}
+	if rec := musicAsk(r, "/music/here/a.mp3", nil); rec.Body.String() != "here" {
+		t.Errorf("a song of the other folder is %q", rec.Body)
+	}
+	for _, target := range []string{"/music/a.mp3", "/music/here/../drive/../a.mp3", "/music/here", "/music/other/a.mp3"} {
+		if rec := musicAsk(r, target, nil); rec.Code != http.StatusNotFound {
+			t.Errorf("%s gives %d", target, rec.Code)
+		}
+	}
+}
+
+// The native rack starts too, with the songs that are there.
+func TestARackStartsWithoutAMusicFolder(t *testing.T) {
+	was := rackMusic
+	t.Cleanup(func() { rackMusic = was })
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.wav"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, dirs := range [][]string{{filepath.Join(dir, "none")}, {filepath.Join(dir, "none"), dir}} {
+		if err := rackMusic.Replace(dirs); err != nil {
+			t.Fatal(err)
+		}
+		_, stop, err := rackStart()
+		if err != nil {
+			t.Fatalf("%q: %v", dirs, err)
+		}
+		stop()
 	}
 }

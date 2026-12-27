@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -18,21 +20,27 @@ import (
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
-// Folder is a folder of songs to play at Rate samples a second.
+// folderFiles are the files of a songdeck.Folder, or of songdeck.Folders.
+type folderFiles interface {
+	Files() ([]string, error)
+	Open(name string) (*os.File, fs.FileInfo, error)
+	Place(name string) string
+}
+
+// Folder is a folder of songs, or several, to play at rate samples a second.
 type Folder struct {
-	dir    string
-	folder *songdeck.Folder
+	files  folderFiles
 	rate   int
 	videos bool // whose sound this is, which may be none
 }
 
-// FolderOpen opens the folder dir.
-func FolderOpen(dir string, rate int) (*Folder, error) {
-	f, err := songdeck.FolderOpen(dir)
+// FoldersOf are the folders dirs, which need not be there yet.
+func FoldersOf(dirs []string, rate int) (*Folder, error) {
+	f, err := songdeck.FoldersOf(dirs)
 	if err != nil {
 		return nil, err
 	}
-	return &Folder{dir: dir, folder: f, rate: rate}, nil
+	return &Folder{files: f, rate: rate}, nil
 }
 
 // VideosOpen opens the folder dir of videos, to play their sound.
@@ -41,20 +49,21 @@ func VideosOpen(dir string, rate int) (*Folder, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Folder{dir: dir, folder: f, rate: rate, videos: true}, nil
+	return &Folder{files: f, rate: rate, videos: true}, nil
 }
 
 // Path is where file name of the folder is, for another reader.
 func (f *Folder) Path(name string) (string, error) {
-	file, _, err := f.folder.Open(name)
+	file, _, err := f.files.Open(name)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(f.dir, filepath.FromSlash(name)), file.Close()
+	return f.files.Place(name), file.Close()
 }
 
-// Songs are the songs in the folder, by their paths in it.
-func (f *Folder) Songs() ([]string, error) { return f.folder.Files() }
+// Songs are the songs in the folder, by their paths in it, and what is wrong with
+// one that could not be read.
+func (f *Folder) Songs() ([]string, error) { return f.files.Files() }
 
 // Open starts reading song name, from percent through it, on a goroutine of its
 // own: what is wrong with it is in the song's Err.
@@ -75,7 +84,7 @@ func (f *Folder) Open(name string, from float64) *Song {
 
 // read reads the song into s until its end.
 func (f *Folder) read(ctx context.Context, name string, from float64, s *Song) error {
-	file, _, err := f.folder.Open(name)
+	file, _, err := f.files.Open(name)
 	if err != nil {
 		return err
 	}
@@ -85,7 +94,7 @@ func (f *Folder) read(ctx context.Context, name string, from float64, s *Song) e
 			return s.wavRead(ctx, w, from, f.rate)
 		}
 	}
-	path := filepath.Join(f.dir, filepath.FromSlash(name))
+	path := f.files.Place(name)
 	if err := s.ffmpegRead(ctx, path, from, f.rate); !f.videos || errors.Is(err, ErrNoDecoder) || ctx.Err() != nil {
 		return err
 	}

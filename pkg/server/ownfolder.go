@@ -3,14 +3,15 @@
 package server
 
 import (
+	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/0magnet/chaosrack/pkg/pairing"
-	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
 
 // The folders the operator gives the page of this machine alone: --music and
@@ -30,9 +31,15 @@ func ownFolderOffered(r *http.Request) bool {
 	return pairing.Loopback(r.RemoteAddr) && trustedPageHost(r)
 }
 
+// ownFolderFiles are the files of a songdeck.Folder, or of songdeck.Folders.
+type ownFolderFiles interface {
+	Files() ([]string, error)
+	Open(name string) (*os.File, fs.FileInfo, error)
+}
+
 // ownFolderMount serves folder at path: what listed makes of its files' names
 // there, and each file under it as typeOf says.
-func ownFolderMount(r *gin.Engine, path string, folder *songdeck.Folder, typeOf func(string) string, listed func(names []string) any) {
+func ownFolderMount(r *gin.Engine, path string, folder ownFolderFiles, typeOf func(string) string, listed func(names []string) any) {
 	serve := func(c *gin.Context) {
 		if !ownFolderAllowed(c.Request) {
 			c.Status(http.StatusForbidden)
@@ -45,10 +52,8 @@ func ownFolderMount(r *gin.Engine, path string, folder *songdeck.Folder, typeOf 
 			return
 		}
 		names, err := folder.Files()
-		if err != nil {
+		if err != nil { // the rest is listed all the same
 			log.Printf("%s: %v", path, err)
-			c.Status(http.StatusInternalServerError)
-			return
 		}
 		c.Header("Cache-Control", "no-store")
 		c.JSON(http.StatusOK, listed(names))
@@ -59,7 +64,7 @@ func ownFolderMount(r *gin.Engine, path string, folder *songdeck.Folder, typeOf 
 
 // ownFileServe answers with file name of folder, or the stretch of it asked for,
 // which is how a browser seeks.
-func ownFileServe(c *gin.Context, folder *songdeck.Folder, name, mediaType string) {
+func ownFileServe(c *gin.Context, folder ownFolderFiles, name, mediaType string) {
 	file, info, err := folder.Open(name)
 	if err != nil {
 		c.Status(http.StatusNotFound)
