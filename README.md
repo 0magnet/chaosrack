@@ -89,4 +89,6 @@ Every bay from top to bottom, with a test pattern on the Video bay and two gener
 
 [![All 17 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
 
+Questions, ideas and things you have made with it are welcome in the [discussions](https://github.com/0magnet/chaosrack/discussions).
+
 Chaosrack is a homage to the analog computers at [glensstuff.com](https://glensstuff.com).
