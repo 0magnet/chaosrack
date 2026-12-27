@@ -142,6 +142,11 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 - A switch is thrown when the finger lifts, so a pinch that begins on one
   leaves it.
 
+The page (pkg/attractor selectorfinger_js.go) turns by the same rules. Its lists
+are the browser's own, from a select laid unseen over the knob, because iPad
+Safari opens one only for a finger that taps the select itself. A tap on a
+printed category there turns to it.
+
 ### Sound out
 
 The rack's sound comes out through one function, the mirror of the one it

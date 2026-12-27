@@ -6,6 +6,7 @@ import (
 	"math"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
@@ -25,14 +26,14 @@ const touchOwnSel = "a,button,input,select,textarea,label,canvas,[data-midi],[da
 
 // touchReach is how far from a knob's edge a finger still turns it, in the
 // page's pixels: a fingertip's pad is about 20 px across.
-const touchReach = 14.0
+const touchReach = float64(controlhand.FingerRingReach)
 
 // touchFineMin is the smallest fine-trim disc a finger can mean. On a smaller
 // one it turns the knob, which a finger in its middle did at a tenth the rate.
 const touchFineMin = 24.0
 
 // touchTapMost is how far a finger wanders and has still only tapped.
-const touchTapMost = 8.0
+const touchTapMost = controlhand.FingerTapMost
 
 // touchLegendSel is a printed position round a knob. A finger that taps it
 // chooses it, and one that goes on from it turns the knob.
@@ -108,6 +109,9 @@ func touchKnob(el js.Value, x, y float64) js.Value {
 
 // wireTouchKnobs has fingers turn knobs. Called once from Run.
 func wireTouchKnobs() {
+	if js.Global().Call("matchMedia", "(any-pointer: coarse)").Get("matches").Bool() {
+		fingersNoted()
+	}
 	listen := func(name string, fn func(e js.Value)) {
 		dom.Doc.Call("addEventListener", name, js.FuncOf(func(_ js.Value, a []js.Value) any {
 			fn(a[0])
@@ -115,17 +119,23 @@ func wireTouchKnobs() {
 		}), map[string]any{"capture": true, "passive": false})
 	}
 	listen("pointerdown", func(e js.Value) {
-		if e.Get("pointerType").String() != "touch" || !e.Get("isTrusted").Bool() {
+		if !fingerOf(e) || !e.Get("isTrusted").Bool() {
 			return
 		}
+		fingersNoted()
+		touchTurned = false
 		el, x, y := e.Get("target"), e.Get("clientX").Float(), e.Get("clientY").Float()
 		knob := touchKnob(el, x, y)
 		if !knob.Truthy() {
 			return
 		}
-		touchTaken = true
+		touchTaken = !onKnobTap(e) // a list the browser opens for a tap
 		touchHolds[pointerOf(e)] = touchHold{knob, e.Get("timeStamp").Float(), touchClosest(el, touchTurnSel).Truthy()}
-		if l := touchClosest(el, touchLegendSel); l.Truthy() {
+		l := touchClosest(el, touchLegendSel)
+		if !l.Truthy() {
+			l = legendNear(knob, x, y)
+		}
+		if l.Truthy() {
 			touchLegends[pointerOf(e)] = touchPress{l, x, y}
 		}
 		if touchClosest(el, touchTurnSel).Equal(knob) {
@@ -161,7 +171,11 @@ func wireTouchKnobs() {
 	})
 	// WebKit lets sound start as a finger leaves, not as it lands: what the
 	// press asked for is asked for again.
-	listen("touchend", func(js.Value) {
+	listen("touchend", func(e js.Value) {
+		if touchTurned {
+			touchTurned = false
+			e.Call("preventDefault")
+		}
 		if !own.trying && len(audioCtxUsers) > 0 && sharedAudioCtx.Truthy() && sharedAudioCtx.Get("state").String() != "running" {
 			audioCtxResume()
 		}

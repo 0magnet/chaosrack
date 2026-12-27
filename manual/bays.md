@@ -43,6 +43,7 @@ Model — every model, by category. The number beside each is how many of the ba
 <!-- key: bay-rings -->
 Outer ring: which category, or OFF at the bottom, for no model.
 Inner ring: which model in it; turned past the last it goes on into the next category.
+By finger: a tap on the knob lists every model, and a turn draws the model once the finger rests.
 
 ## Families
 

@@ -628,7 +628,7 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 	// them means dragging through all the others while the rack re-renders
 	// at each. The list is how you go somewhere; the knob is how you walk.
 	knob := selk.makeSelectorKnob(sel)
-	var stack js.Value
+	var stack, catKnob js.Value
 	if cats := rowCategories(label); len(cats) > 1 {
 		// A merged row: the outer ring picks the category, the inner ring the
 		// model within it. The inner ring only ever holds one category's
@@ -657,7 +657,8 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 		}
 		catSel.Set("value", cats[0])
 		fillBayOptions(sel, modesOfCategory(modes, cats[0]), false)
-		stack = stackKnobs(selk.makeSelectorKnob(catSel), knob)
+		catKnob = selk.makeSelectorKnob(catSel)
+		stack = stackKnobs(catKnob, knob)
 		addSelectorLabels(stack, tags, catSel)
 		stack.Call("setAttribute", "title", doc("bay-rings"))
 		wrap.Call("appendChild", catSel)
@@ -684,10 +685,13 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 		picker = bayPicker(label, bay, sel, cats, modes)
 		sel.Get("style").Set("display", "none")
 		wrap.Call("appendChild", picker)
+		knobTapList(knob, picker)
+		knobTapList(catKnob, picker)
 	}
 	bay2.Call("appendChild", wrap)
 	cell.Call("appendChild", bay2)
 	attachSelMarquee(sel, picker)
+	displayTapAdd(picker.Get("parentNode"), picker)
 
 	lb, nb := label, bay
 	dom.On(sel, "change", func(js.Value, []js.Value) any {

@@ -33,7 +33,7 @@ func legendLists() {
 		return
 	}
 	listed := map[string]bool{}
-	picks := dom.Doc.Call("querySelectorAll", ".ledpick")
+	picks := dom.Doc.Call("querySelectorAll", ".ledpick:not(.knobtap)")
 	for i := range picks.Length() {
 		if s := picks.Index(i).Get("previousElementSibling").Get("ledSel"); s.Truthy() {
 			listed[s.Get("id").String()] = true

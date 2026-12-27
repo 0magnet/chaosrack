@@ -75,13 +75,24 @@ func pointerOf(e js.Value) int {
 }
 
 // touchHubPx is how near a knob's middle a finger turns nothing: its bearing
-// there swings half way round for a hair's movement.
-const touchHubPx = 9
+// there swings half way round for a hair's movement. On a small knob it is
+// touchHubShare of the knob's radius, so there is still a knob to turn.
+const (
+	touchHubPx    = 9.0
+	touchHubShare = 0.4
+)
 
-// touchHub is the hub of the pointer event e's hand: none for a mouse.
-func touchHub(e js.Value) float64 {
-	if t := e.Get("pointerType"); t.Type() == js.TypeString && t.String() == "touch" {
-		return touchHubPx
+// fingerOf reports whether pointer event e is a finger's, or a pen's.
+func fingerOf(e js.Value) bool {
+	t := e.Get("pointerType")
+	return t.Type() == js.TypeString && (t.String() == "touch" || t.String() == "pen")
+}
+
+// touchHub is the hub of the pointer event e's hand on a knob w wide: none for
+// a mouse.
+func touchHub(e js.Value, w float64) float64 {
+	if fingerOf(e) {
+		return min(touchHubPx, touchHubShare*w/2)
 	}
 	return 0
 }
@@ -220,11 +231,15 @@ type selectorKnob struct {
 type selectorKnobTurn struct {
 	sel, knob    js.Value
 	cx, cy, prev float64
-	hub          float64 // as a knobTurn's
 	turn         controlhand.SelectorTurn
 	// parked: the drag landed on no position (a merged bay's model ring at
 	// OFF) and turns nothing more until it is let go.
 	parked bool
+	// finger is a finger's turn, a step each detent degrees, and bay the merged
+	// bay's MODEL it turns, if it does (selectorfinger_js.go).
+	finger *controlhand.FingerTurn
+	detent float64
+	bay    *bayTurn
 }
 
 var selk = selectorKnob{turns: map[int]*selectorKnobTurn{}}
@@ -252,6 +267,10 @@ func (k *selectorKnob) initSelKnobDrag() {
 		cx := r.Get("left").Float() + r.Get("width").Float()/2
 		cy := r.Get("top").Float() + r.Get("height").Float()/2
 		dx, dy := e.Get("clientX").Float()-cx, e.Get("clientY").Float()-cy
+		if s.finger != nil {
+			s.fingerMoved(dx, dy)
+			return
+		}
 		cur := math.Atan2(dy, dx)
 		if math.Abs(cx-s.cx) > 1 || math.Abs(cy-s.cy) > 1 {
 			s.cx, s.cy, s.prev = cx, cy, cur
@@ -259,9 +278,6 @@ func (k *selectorKnob) initSelKnobDrag() {
 		}
 		d := controlhand.AngleStep(s.prev, cur)
 		s.prev = cur
-		if math.Hypot(dx, dy) < s.hub {
-			return
-		}
 		// The pointer isn't turned freely here — it snaps to the selected slot
 		// via the select's 'change' handler each time a detent steps it.
 		// One full turn = one pass through the options (controlhand).
@@ -284,7 +300,13 @@ func (k *selectorKnob) initSelKnobDrag() {
 		}
 	})
 	rel := dom.FuncOf(func(this js.Value, args []js.Value) any {
-		delete(k.turns, pointerOf(args[0]))
+		e := args[0]
+		if s := k.turns[pointerOf(e)]; s != nil {
+			delete(k.turns, pointerOf(e))
+			if s.finger != nil {
+				s.fingerLifted(e.Get("type").String() == "pointercancel")
+			}
+		}
 		return nil
 	})
 	dom.Doc.Call("addEventListener", "pointerup", rel)
@@ -311,6 +333,7 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	ptr := dom.Doc.Call("createElement", "i")
 	ptr.Set("className", "knob-ptr")
 	knob.Call("appendChild", ptr)
+	knobTapAdd(knob)
 	// The pointer snaps to the selected option's slot (270° spread over the
 	// options) — it only ever points at a position, never in between, or with
 	// none selected at the bottom, where OFF is.
@@ -340,13 +363,18 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	snap()
 	dom.On(knob, "pointerdown", func(this js.Value, args []js.Value) any {
 		e := args[0]
-		e.Call("preventDefault")
+		if !onKnobTap(e) {
+			e.Call("preventDefault") // the browser opens a list for a finger's tap
+		}
 		e.Call("stopPropagation")
 		r := knob.Call("getBoundingClientRect")
-		t := &selectorKnobTurn{sel: sel, knob: knob, hub: touchHub(e)}
+		t := &selectorKnobTurn{sel: sel, knob: knob}
 		t.cx = r.Get("left").Float() + r.Get("width").Float()/2
 		t.cy = r.Get("top").Float() + r.Get("height").Float()/2
 		t.prev = math.Atan2(e.Get("clientY").Float()-t.cy, e.Get("clientX").Float()-t.cx)
+		if fingerOf(e) {
+			t.fingerPressed(e.Get("clientX").Float()-t.cx, e.Get("clientY").Float()-t.cy, r.Get("width").Float()/2)
+		}
 		k.turns[pointerOf(e)] = t
 		return nil
 	})
@@ -757,7 +785,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
 			r := knob.Call("getBoundingClientRect")
-			kb := &knobTurn{slider: slider, min: lo, max: hi, fine: fineMode, knobEl: el, hub: touchHub(e)}
+			kb := &knobTurn{slider: slider, min: lo, max: hi, fine: fineMode, knobEl: el, hub: touchHub(e, r.Get("width").Float())}
 			knobTurns[pointerOf(e)] = kb
 			kb.cx = r.Get("left").Float() + r.Get("width").Float()/2
 			kb.cy = r.Get("top").Float() + r.Get("height").Float()/2
