@@ -186,6 +186,56 @@ Number sequences drawn as paths and circles (Turtle Path walks the remainders to
   cover the same with many figures, and [Oliver Knill's page](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html)
   draws a new one each time it is opened
 
+Synthesizers, free to play in the browser or to download:
+
+- [Ableton Learning Synths](https://learningsynths.ableton.com/) (browser) — a guided
+  synth tour, with a playground at its end
+- [WebSynths Microtonal](https://www.websynths.com/microtonal/) (browser) — a large
+  synth whose keys can each be tuned; TUNE on chaosrack's Synth bay has four scales
+- [Chisper](https://chisper.qvantor.org/) ([source](https://github.com/qvantor/chisper),
+  browser, PolyForm Noncommercial) — two wavetable oscillators whose waves change
+  shape as a note sounds, with a patch in a link
+- [Web Audio Modules](https://webaudiomodules.org/wamsynths/) (browser) — a DX7, OB-Xd
+  and Yoshimi, native synths made to run in a page
+- [Web Synth](https://synth.ameo.dev/) ([source](https://github.com/Ameobea/web-synth),
+  browser, GPL) — patches, code and a looper; its
+  [FM synth](https://synth.ameo.dev/fm.html) with eight operators has a page of its own
+- [Viktor NV-1](https://nicroto.github.io/viktor/)
+  ([source](https://github.com/nicroto/viktor), browser, MIT) — oscillators, a filter
+  and envelopes on one panel
+- [Minimoog](https://www.minimoog.app/)
+  ([source](https://github.com/stevebarakat/Minimoog), browser, MIT with third-party
+  terms) — an unofficial emulation of the Model D, drawn as its panel
+- [Pink Trombone](https://dood.al/pinktrombone/) (browser, MIT) — Neil Thapen's model of
+  a throat and mouth, bent by hand; VOWEL in chaosrack has only the way from ah to ee
+- [BeepBox](https://www.beepbox.co/) ([source](https://github.com/johnnesky/beepbox),
+  browser, MIT) — a song sketchpad that keeps the whole song in the link, as a
+  chaosrack link keeps a short MIDI file
+- [Strudel](https://strudel.cc/) ([source](https://codeberg.org/uzu/strudel), browser,
+  AGPL) — music written as code that changes while it plays, with synths to play it
+- [Surge XT](https://surge-synth-team.org/surge-xt/)
+  ([source](https://github.com/surge-synthesizer/surge), native, GPL-3.0) — twelve kinds
+  of oscillator, strings among them, drawn envelopes and any tuning from a Scala file
+- [Odin 2](https://thewavewarden.com/odin2)
+  ([source](https://github.com/TheWaveWarden/odin2), native, GPL-3.0) — three oscillators,
+  each of a kind you choose, with waves you can draw yourself
+- [Six Sines](https://github.com/baconpaul/six-sines) (native, MIT) — six sines that
+  modulate each other and themselves; chaosrack's FM layer has two
+- [Dexed](https://asb2m10.github.io/dexed/)
+  ([source](https://github.com/asb2m10/dexed), native, GPL-3.0) — modeled closely on the
+  Yamaha DX7, and reads its patches
+- [Yoshimi](https://yoshimi.sourceforge.io/)
+  ([source](https://github.com/Yoshimi/yoshimi), native, for Linux) — additive,
+  subtractive and pad engines in one, forked from
+  [ZynAddSubFX](https://zynaddsubfx.sourceforge.io/)
+- [OB-Xf](https://surge-synth-team.org/ob-xf/)
+  ([source](https://github.com/surge-synthesizer/OB-Xf), native, GPL-3.0) — inspired by
+  the Oberheim OB-X, and carries on from the last open source OB-Xd
+- [Geonkick](https://quamplex.com/geonkick/)
+  ([source](https://github.com/quamplex/geonkick), native, GPL-3.0) — builds drum sounds
+  and draws them. The ready-made free version has one instrument, the full one is
+  sold or built from source
+
 Instrument panels and controls in the browser:
 
 - [webaudio-controls](https://github.com/webmusicdevelopersjp/webaudio-controls)
@@ -196,7 +246,6 @@ Instrument panels and controls in the browser:
 - [precision-inputs](https://www.npmjs.com/package/precision-inputs) and
   [NexusUI](https://github.com/nexus-js/ui) — knob, dial and matrix widgets
 - [iO-808](https://io808.com/) — a TR-808 in Web Audio
-- [Ableton Learning Synths](https://learningsynths.ableton.com/) — a guided synth tour
 - [Audiotool](https://www.audiotool.com/devices/heisenberg) — hardware-style devices patched with cables
 - [Cardinal](https://minicardinal.kx.studio/) (VCV Rack in WebAssembly),
   [Patchcab](https://github.com/spectrome/patchcab),
