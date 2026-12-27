@@ -375,6 +375,7 @@ var rackPortraits = map[string]rackPortrait{
 	"magnetosphere": {link: "lw=3&gc=4&rot=20,20,0", turn: wholeTurn, seconds: 6},
 	"turtle":        {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":       {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
+	"video":         {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"ruttetra":      {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
 	"shader":        {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
 	// Others, and the terminals.
@@ -495,7 +496,7 @@ var turnOnly = map[string]string{
 // they show is a whole screen.
 var fullFrame = map[string]bool{
 	"spectrogram": true, "recurrence": true, "shader": true, "rta": true, "xfer": true,
-	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true,
+	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true, "video": true,
 }
 
 // openingStills are the flows whose still is their opening view: at the render's

@@ -3,9 +3,6 @@
 package attractor
 
 import (
-	"syscall/js"
-
-	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/soundraster"
@@ -30,19 +27,16 @@ type ruttModel struct {
 	last              float64 // when the last frame was, in milliseconds
 	buf, verts        []float32
 	listened          bool
-
-	// testTex is the test picture as a texture, for color=image with no
-	// camera; testCanvas is what it is uploaded from.
-	testTex, testCanvas, testCtx js.Value
 }
 
 var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThreshDef, contrastF: ruttContrastDef,
 	winF: ruttWindowDef, stepF: ruttStepDef, cursor: tapUnjoined}
 
-// ruttModelRegister puts the model and its knobs in the registry, as Run
-// does before the panel is built.
+// ruttModelRegister puts the models of the camera's picture in the registry, as
+// Run does before the panel is built.
 func ruttModelRegister() {
 	registerGenerate("ruttetra", rutt.generate)
+	registerGenerate(modelVideo.Key, videoPlane.generate)
 }
 
 // knob is a Rutt-Etra knob's value, for RuttEtraOf.
@@ -81,7 +75,7 @@ func (m *ruttModel) generate() {
 	}
 	l := RuttEtraOf(m.knob).Scan(f, &m.lines)
 	a, z := l.Aspect, max(m.dispF/2, 0.05)
-	if m.colorF >= RuttColorImage-0.5 && m.colorBind(f, live) {
+	if m.colorF >= RuttColorImage-0.5 && m.colorBind(live) {
 		gpu.u.gradientSource.set1i(linedraw.CameraSource)
 		glctx.GL.Call("uniform3f", gpu.u.cameraMap, 0.5/a, 0.5, 1)
 		glctx.GL.Call("uniform3f", gpu.u.cameraShift, 0.5, 0.5, 0)
@@ -151,25 +145,14 @@ func (m *ruttModel) soundLines() {
 }
 
 // colorBind binds what color=image reads to camUnit: the camera, or the
-// test picture f while there is none.
-func (m *ruttModel) colorBind(f *videoin.Frame, live bool) bool {
+// test picture while there is none.
+func (m *ruttModel) colorBind(live bool) bool {
 	if live {
 		return cam.traceBind()
 	}
-	if !m.testCanvas.Truthy() {
-		m.testCanvas = dom.Doc.Call("createElement", "canvas")
-		m.testCtx = m.testCanvas.Call("getContext", "2d")
-	}
-	if m.testCanvas.Get("width").Int() != f.W || m.testCanvas.Get("height").Int() != f.H {
-		m.testCanvas.Set("width", f.W)
-		m.testCanvas.Set("height", f.H)
-	}
-	px := js.Global().Get("Uint8ClampedArray").New(len(f.Pix))
-	js.CopyBytesToJS(px, f.Pix)
-	m.testCtx.Call("putImageData", js.Global().Get("ImageData").New(px, f.W, f.H), 0, 0)
 	gl := glctx.GL
 	gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
-	uploadCanvasTexture(&m.testTex, m.testCanvas)
+	gl.Call("bindTexture", glctx.Types.Texture2D, cam.testTexture())
 	gl.Call("activeTexture", glctx.Types.Texture0)
 	return true
 }

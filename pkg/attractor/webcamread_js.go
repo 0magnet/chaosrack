@@ -57,11 +57,38 @@ func (c *webcam) picture() (f *videoin.Frame, live bool) {
 	if f := c.pixels(); f != nil {
 		return f, true
 	}
-	if c.testAt != frameNowMs {
+	return c.testPicture(), false
+}
+
+// testPicture is the picture that the models of the camera show while there is
+// none, made once a frame.
+func (c *webcam) testPicture() *videoin.Frame {
+	if c.testAt != frameNowMs || c.test == nil {
 		c.test = videoin.TestPicture(frameNowMs/1000, 160, 120, c.test)
 		c.testAt = frameNowMs
 	}
-	return c.test, false
+	return c.test
+}
+
+// testTexture is testPicture as a texture, bound to the active unit.
+func (c *webcam) testTexture() js.Value {
+	f := c.testPicture()
+	if c.testTex.Truthy() && c.testTexAt == frameNowMs {
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, c.testTex)
+		return c.testTex
+	}
+	c.testTexAt = frameNowMs
+	if !c.testCanvas.Truthy() {
+		c.testCanvas = dom.Doc.Call("createElement", "canvas")
+		c.testCanvas.Set("width", f.W)
+		c.testCanvas.Set("height", f.H)
+		c.testCtx = c.testCanvas.Call("getContext", "2d")
+	}
+	px := js.Global().Get("Uint8ClampedArray").New(len(f.Pix))
+	js.CopyBytesToJS(px, f.Pix)
+	c.testCtx.Call("putImageData", js.Global().Get("ImageData").New(px, f.W, f.H), 0, 0)
+	uploadCanvasTexture(&c.testTex, c.testCanvas)
+	return c.testTex
 }
 
 // measures are the camera's modulation sources this frame, all at rest
@@ -96,13 +123,13 @@ func (c *webcam) traceBind() bool {
 	return ok
 }
 
-// traceScreen gives the trace the camera for SRC's cam position: each
+// traceScreen gives the trace the camera for SRC's video position: each
 // fragment reads it where it lands on the stage, the picture cut to the
 // stage's shape as BEHIND's is. With no camera the trace is colored by Z
 // and the page says how to turn the camera on.
 func (c *webcam) traceScreen() {
 	if !c.traceBind() {
-		c.offSay("SRC cam")
+		c.offSay("SRC video")
 		gpu.u.gradientSource.set1i(2)
 		return
 	}

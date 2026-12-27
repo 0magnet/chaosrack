@@ -96,7 +96,8 @@ func drawSpectrogramBackground(nowMs float64) {
 }
 
 // syncLayersModule marks the layer controls the current model cannot take: SKIN
-// goes blank with no surface to paint on, and Fill's button dims off a spectrogram.
+// goes blank with no surface to paint on, and Fill's button dims off a model it
+// does not fill the screen with.
 func syncLayersModule(mode string) {
 	// The skin selector is a P-unit, so its cell takes the mark.
 	dimIn := func(id, wrapper string, applies bool) {
@@ -112,7 +113,7 @@ func syncLayersModule(mode string) {
 	}
 	dimIn("skin-visual", ".punit", skinnable(mode))
 	// Fill is BEHIND's F button now: the button dims.
-	dimTrioButton("bg-visual", 0, !isSpectroSurface(mode))
+	dimTrioButton("bg-visual", 0, !planeFills(mode))
 }
 
 // paintBackdrop paints the backdrop behind the model, then hands the

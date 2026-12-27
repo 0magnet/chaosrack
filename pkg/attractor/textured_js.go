@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 
 	"github.com/go-gl/mathgl/mgl32"
 )
@@ -367,6 +368,17 @@ func (t *texturedPipe) setAverage(texture js.Value) {
 		w = spectTexW
 	}
 	glctx.GL.Call("uniform1f", t.uAverageLoc, w)
+}
+
+// holesDraw draws a picture that has holes, or as it is where it has none.
+func (t *texturedPipe) holesDraw(holes bool, draw func()) {
+	if !holes {
+		draw()
+		return
+	}
+	t.holeSet(rasterview.HoleAlpha / 255.0)
+	holesBlend(true, draw)
+	t.holeSet(0)
 }
 
 // holeSet leaves out of what is drawn next all that is less opaque than least, so

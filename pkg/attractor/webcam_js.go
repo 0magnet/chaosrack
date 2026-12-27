@@ -56,6 +56,9 @@ type webcam struct {
 	test   *videoin.Frame // the test picture, with no camera
 	testAt float64
 
+	testTex, testCanvas, testCtx js.Value // it as a texture, and what that is uploaded from
+	testTexAt                    float64
+
 	bg webcamBackdrop
 }
 
@@ -372,5 +375,5 @@ func (c *webcam) offSay(what string) {
 	if c.on || c.failed {
 		return
 	}
-	aud.showAudioStatus(what + " shows the camera: turn CAM on (Console, Video).")
+	aud.showAudioStatus(what + " shows the Video bay's picture: put a video or a station on there, or turn CAM on (Console, Video).")
 }

@@ -1345,7 +1345,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if img, shown, err := r.shaderScene(key, true, shd, shdErr, rec, look.bg, w, h); shown {
 		return img, err
 	}
-	if isAnalyzer(key) || isTerminalModel(key) {
+	if isAnalyzer(key) || isTerminalModel(key) || isPicture(key) {
 		// A flat analyzer, or a terminal animation's screen, drawn over the whole scene as the page draws it
 		// over its canvas (analyzers.go).
 		s.key, s.err = key, nil
@@ -1361,7 +1361,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		s.scale = v.Scale
 		stagesPose(plans, drawn, zoom)
 		r.pathFigures(key, sheet, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-		return flatPicture(heard, v, g, w, h, look.bg, rec, r.stagesBeside(plans, look, shape, w)), nil
+		own := r.stagesBeside(plans, look, shape, w)
+		if isPicture(key) {
+			return videoPicture(heard, v, g, w, h, look.bg, bd, rec, own), nil
+		}
+		return flatPicture(heard, v, g, w, h, look.bg, rec, own), nil
 	}
 	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
 	framed := s.framedAlready(key, framingOf)

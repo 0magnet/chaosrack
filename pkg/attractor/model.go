@@ -150,6 +150,9 @@ const (
 	NativeAnalyzer
 	// NativeTerminal is a terminal's screen, laid flat the same way.
 	NativeTerminal
+	// NativePicture is the camera's picture on a plane, which BEHIND is seen
+	// behind.
+	NativePicture
 )
 
 // ModelPicture is a model's picture on the model pages: its pose, turned about x,

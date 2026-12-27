@@ -85,6 +85,8 @@ type Quad struct {
 	// Average makes a pixel over several of the picture's columns their
 	// average, so scrolling detail does not flicker.
 	Average bool
+	// Smooth runs the picture's texels together, as a photograph's are.
+	Smooth bool
 }
 
 // Water is a water surface the picture is seen through (rackhost's

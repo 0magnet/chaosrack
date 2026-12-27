@@ -1343,12 +1343,25 @@ The levels are a constant-Q spectrum from C1 to B8 with three readings a semiton
 TOP is the level of a full-length spike and RNGE how far under it a spike has shrunk to nothing. AVG steadies them. RISE is the height of a turn: at 0 the octaves lie on one circle and only the note is left.
 It comes up colored by NOTE through the hue sweep, a hue for each of the twelve; the same setting gives Takens, Stereo and Polar the same colors.
 
+### Video
+
+<!-- key: model.video -->
+Video — what the Video bay has on, as it is, on a flat plane in space: a station, a video of your own, a shared screen or the camera, from whichever BAND.
+The bay's effects are on it. What KEY makes transparent is seen through, to what BEHIND has there.
+Drag it to turn it. From behind it is seen the other way round, as a slide is.
+The plane has the picture's own shape and is never stretched. The view is framed to a box that holds pictures of any shape, so another video does not move it.
+F, beside BEHIND, fills the screen with it face-on, cut to the screen's shape.
+Its colors are the picture's own, so the Colors module does nothing to it. It has no knobs: the bay has them.
+With nothing on it shows a test picture, color bars under a disc going round, and says how to put something on. A station that lets no page read its picture is on the bay's monitor only, and the line under the status there says so.
+
+BEHIND and SKIN put the same picture behind any other model and on a model's surface, and Rutt-Etra beside this one stands its lines out by how bright it is.
+
 ### Rutt-Etra
 
 <!-- key: model.ruttetra -->
-Rutt-Etra — the camera scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
-It reads the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).
-With CAM off it scans a test picture, color bars under a disc going round, and says how to turn the camera on.
+Rutt-Etra — the picture scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
+It scans what the Video bay has on, or the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).
+With neither it scans a test picture, color bars under a disc going round, and says how to put something on.
 LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, CONT the contrast the brightness is read with, and COL colors the lines by the rack's gradient or by the picture itself.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
 
@@ -1357,7 +1370,7 @@ Each is held in step with the one before, so a note is a row of even ridges, and
 DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and COL on image gives each chord the hue of its lowest note.
 Tip it back with X for a landscape.
 In silence the lines lie flat.
-docs/camera.md has the camera.
+docs/camera.md has more on the picture.
 
 ### Transfer Function
 

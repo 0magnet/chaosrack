@@ -77,8 +77,8 @@ What the rack can do, how it does it, and where the methods come from.
   computer's keyboard or MIDI; the Drums; a tone matrix; a MIDI file player;
   and internet radio.
 - **Video bay**: public TV stations, your own videos, a screen or a window, and
-  the camera, on a monitor in the rack. What is on goes behind a model, onto it or
-  through a shader, and its sound through the Effects. The picture has effects of
+  the camera, on a monitor in the rack. What is on is a model of its own, on a plane that
+  turns, and goes behind a model, onto it or through a shader, and its sound through the Effects. The picture has effects of
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Looper**: play, press LOOP, and it repeats while you play over it, in up
   to four layers. Each keeps its own sound, has its own Mixer column and can be

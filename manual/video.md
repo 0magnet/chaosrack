@@ -3,7 +3,7 @@
 ## Video
 
 <!-- key: video -->
-Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, and a folder of the server's. What is on is the camera's picture to the whole rack: BEHIND, SKIN, SRC's cam, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.
+Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, and a folder of the server's. What is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.
 Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.
 TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.
 Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.
@@ -124,7 +124,7 @@ Loop — on, the video plays again and again. Off, the next one starts when one 
 
 <!-- key: picture -->
 Picture — four effects on whatever the camera has: a station, a video, a screen or the camera itself. Each has a switch of its own, and is off as the rack opens. With all of them off the picture is as it came.
-What they make is on the monitor and is what the models get: BEHIND, SKIN, SRC's cam, the Rutt-Etra and the shaders.
+What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.
 The picture goes through them from left to right, and then through the Feedback module.
 While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col and edg here, fbk and trl on the Feedback module.
 A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.

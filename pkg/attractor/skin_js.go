@@ -6,7 +6,6 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
-	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
 // Spectrogram "skin": paint the live spectrogram texture onto a surface
@@ -60,14 +59,9 @@ func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
 		s.buildSkinMesh(mode)
 		s.dirty, s.built = false, want
 	}
-	draw := func() { texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset) }
-	if s.source != "camera" || !pictures.keyed() {
-		draw()
-		return
-	}
-	texp.holeSet(rasterview.HoleAlpha / 255.0)
-	holesBlend(true, draw)
-	texp.holeSet(0)
+	texp.holesDraw(s.source == "camera" && pictures.keyed(), func() {
+		texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
+	})
 }
 
 // skinMeshKey is a skinned model and the knobs its mesh is built from.

@@ -512,6 +512,9 @@ const fovTan = 0.41421356
 // figureOutline is the outline of mode's figure at its largest (Outlined), or
 // nil for one that has none to say.
 func figureOutline(mode string) [][3]float64 {
+	if mode == modelVideo.Key {
+		return videoPlaneOutline
+	}
 	if mode == modelCoupledPair.Key && coupledPage.pair != nil {
 		return coupledPage.pair.Outline()
 	}
@@ -613,6 +616,9 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 	if s != nil && s.Span() > 0 {
 		view.snug = min(max(s.Span()/(fill*fovTan), 2), fitDistMost)
 		vi.snug = snugCamera{vi.snugOf(mode), sim.centerOffset}
+	}
+	if mode == modelVideo.Key {
+		view.initDist = max(view.snug, texturePlaneDist) // a tall view has the box farther off
 	}
 }
 

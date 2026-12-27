@@ -95,7 +95,16 @@ Firefox does not. On an https page only https stations are there.
 
 ## What reads it
 
-- **BEHIND = camera** (Layers module) draws the camera behind the model,
+The panel calls the picture "video", whichever band it comes from. In links and
+in `--set` its value is still `camera`.
+
+- **Video**, in the MODEL selector's Video category, is the picture itself on a
+  plane that turns and zooms, at its own shape and in its own colors. What KEY
+  makes transparent is seen through. F, beside BEHIND, fills the screen with it.
+  The view is framed to a box of 16 to 9 that every picture is fitted into, so
+  another picture does not move it. With nothing on it shows a test picture. It
+  has nothing to export to STL: it is flat.
+- **BEHIND = video** (Layers module) draws the picture behind the model,
   filling the stage and cut to its shape rather than stretched.
 - **Shaders.** `rackCamera` is the camera as a texture, and `rackCameraOn`
   is 1 while there is one. ISF `image` inputs read the camera while CAM is
@@ -112,7 +121,7 @@ Firefox does not. On an https page only https stations are there.
   or by the picture. With CAM off it scans a test picture. The lines are a
   wireframe like the globe's, so they turn, persist (PERSIST's model
   position) and export to STL as its do.
-- **SKIN = camera** (Layers module) wraps the camera round a model that has a
+- **SKIN = video** (Layers module) wraps the picture round a model that has a
   surface. The globe takes it by longitude and latitude, the torus by its two
   angles, a cube on each face, the Polyhedron and the Chestahedron as if they
   were round. The knots' tube and the One-Sided Surfaces have it as often along
@@ -128,14 +137,14 @@ Firefox does not. On an https page only https stations are there.
   flows and the scopes are lines.
 - Natively the skin is painted on the CPU, so it shows in the Gio rack, the X11
   window and the terminal alike.
-- **SRC = cam** (the gradient's source, Layers module) colors any line
-  model by the camera: each point takes the camera's color where it lands
+- **SRC = video** (the gradient's source, Layers module) colors any line
+  model by the picture: each point takes the picture's color where it lands
   on the screen, the picture cut to the stage as BEHIND's is. With CAM off
   the lines are colored by Z.
 
 ## The camera as a modulation source
 
-The Mod matrix has a CAM group of four sources, routed as the sound's are:
+The Mod matrix has a VIDEO group of four sources, routed as the sound's are:
 
 - **br**, how bright the picture is;
 - **mv**, how much of it changed since the last frame;

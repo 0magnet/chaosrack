@@ -229,6 +229,10 @@ type heard struct {
 	wide bool
 	// snug has it fill the scene.
 	snug bool
+	// boxed has it framed as the Video model's plane, holes says that parts of
+	// it may be transparent, and behind is what is seen there.
+	boxed, holes bool
+	behind       *image.RGBA
 }
 
 // hear measures what model key draws from the rack's signal, in a frame w
@@ -280,6 +284,10 @@ func (r *Rack) hear(key string, w int) (h heard) {
 			h.quad = r.analyzers.spect.opened(w)
 			h.wide = true
 		}
+	case isPicture(key):
+		h.quad, h.holes = r.videoPlane()
+		h.boxed = true
+		h.fill = r.value("spect-fill") == "1"
 	case key == "termanim":
 		h.quad = r.animFigure()
 	case key == "desk":
@@ -362,11 +370,15 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 func drawQuads(qs []*rasterview.Quad, v rasterview.View, w, h int) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(m, m.Bounds(), &image.Uniform{sceneBack}, image.Point{}, draw.Src)
+	quadsOver(m, qs, v)
+	return m
+}
+
+func quadsOver(m *image.RGBA, qs []*rasterview.Quad, v rasterview.View) {
 	order, reach := quadsOrder(qs, v)
 	for _, i := range order {
 		v.RenderQuad(m, *qs[i], reach)
 	}
-	return m
 }
 
 // quadsOrder is qs's order to draw in, in view v, farthest first, and how
@@ -390,9 +402,16 @@ func quadsOrder(qs []*rasterview.Quad, v rasterview.View) ([]int, float64) {
 	return order, reach
 }
 
-// picture is an analyzer's frame, w by h: its picture posed in view v, or
+// picture is an analyzer's picture in cell at of the frame: posed in view v, or
 // its lines laid flat.
-func (h heard) picture(v rasterview.View, w, ht int) *image.RGBA {
+func (h heard) picture(v rasterview.View, at image.Rectangle) *image.RGBA {
+	w, ht := at.Dx(), at.Dy()
+	if h.quad != nil && h.boxed {
+		q, v := h.planePosed(v, at)
+		m := h.ground(at)
+		quadsOver(m, []*rasterview.Quad{q}, v)
+		return m
+	}
 	if h.quad != nil && h.fill {
 		return drawFlat(h.quad, w, ht)
 	}
@@ -652,6 +671,10 @@ func (r *Rack) morphFigure(running bool) (attractor.Figure, [][3]float64) {
 // drawn at.
 func (h heard) pictureRecord(v rasterview.View, at image.Rectangle) []sceneframe.Cell {
 	w, ht := float32(at.Dx()), float32(at.Dy())
+	if h.quad != nil && h.boxed {
+		h.quad, v = h.planePosed(v, at)
+		h.fill = false
+	}
 	switch {
 	case h.quad != nil && h.fill:
 		if h.quad.Pic == nil {
@@ -674,7 +697,7 @@ func (h heard) pictureRecord(v rasterview.View, at image.Rectangle) []sceneframe
 			}
 			bl, br, tl := v.QuadCorners(*q, at.Dx(), at.Dy(), reach)
 			c.Quads = append(c.Quads, sceneframe.Quad{
-				Pic: q.Pic, Shift: float32(q.Shift), Average: q.Average,
+				Pic: q.Pic, Shift: float32(q.Shift), Average: q.Average, Smooth: q.Smooth,
 				BL: [2]float32{float32(bl[0]), float32(bl[1])},
 				BR: [2]float32{float32(br[0]), float32(br[1])},
 				TL: [2]float32{float32(tl[0]), float32(tl[1])},

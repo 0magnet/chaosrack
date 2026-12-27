@@ -854,9 +854,10 @@ func surfacesWeave(plans []cellPlan) {
 // whether i is one.
 func pictureCells(h heard, v rasterview.View, g gridSet, w, ht int, own stageDraw) *image.RGBA {
 	if g.n <= 1 {
-		return h.picture(v, w, ht)
+		return h.picture(v, image.Rect(0, 0, w, ht))
 	}
 	drawn := false
+	cells := gridCells(g, w, ht)
 	return gridFrame(g, w, ht, func(i, cw, ch int) *image.RGBA {
 		if m, ok := own(i, cw, ch, nil); ok {
 			return m
@@ -865,7 +866,7 @@ func pictureCells(h heard, v rasterview.View, g gridSet, w, ht int, own stageDra
 			return nil
 		}
 		drawn = true
-		return h.picture(v, cw, ch)
+		return h.picture(v, cells[i])
 	})
 }
 

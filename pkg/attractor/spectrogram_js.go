@@ -197,6 +197,9 @@ func (s *spectrogram) uploadSpectColumn(col []byte) {
 	s.texCol = (s.texCol + 1) % spectTexW
 }
 
+// texturePlaneDist is how far off the camera stands from a textured plane.
+const texturePlaneDist = 4.5
+
 // setSpectrogramCamera frames the plane at a sensible default distance,
 // faces it toward the camera (identity pose), and stops it tumbling —
 // randomizeOrientation's random pose + per-axis spin rates are great for
@@ -205,8 +208,8 @@ func (s *spectrogram) uploadSpectColumn(col []byte) {
 // stays available via drag, the X/Y/Z sliders, and the auto-rotate box.
 // Used instead of autoFitCamera (which reads attractor vertices).
 func (s *spectrogram) setSpectrogramCamera() {
-	view.initDist = 4.5
-	view.defaultDist = 4.5
+	view.initDist = texturePlaneDist
+	view.defaultDist = texturePlaneDist
 	view.ctl.zoom = 0
 	if camPanel.cameraControl.Truthy() {
 		camPanel.cameraControl.Set("value", "0")

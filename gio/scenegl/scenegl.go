@@ -149,6 +149,7 @@ type quadGL struct {
 	vertices []byte
 	shift    float32
 	averageW float32
+	filter   int
 }
 
 // FrameSet hands the layer a new frame, which it draws at Gio's next frame.
@@ -258,6 +259,10 @@ func (g *cellGL) prepare(c *sceneframe.Cell, models bool) {
 		qg := quadGL{n: len(v) / 4, pic: rgbaBytes(q.Pic), size: q.Pic.Rect.Size(), vertices: floatBytes(v), shift: q.Shift}
 		if q.Average {
 			qg.averageW = float32(qg.size.X)
+		}
+		qg.filter = glNearest
+		if q.Smooth {
+			qg.filter = glLinear
 		}
 		g.quads = append(g.quads, qg)
 	}
@@ -452,8 +457,10 @@ func (l *Layer) quadsDraw(f *glimage.Functions, qs []quadGL, size image.Point) {
 	for i := range qs {
 		q := &qs[i]
 		t := &l.quadTex[i]
-		t.ensureTexture(f, q.size, glNearest)
+		t.ensureTexture(f, q.size, q.filter)
 		upload(f, *t, q.pic, q.size)
+		f.TexParameteri(glTexture2D, glTextureMinFilter, q.filter)
+		f.TexParameteri(glTexture2D, glTextureMagFilter, q.filter)
 		f.Uniform1f(p.u["uShift"], q.shift)
 		f.Uniform1f(p.u["uAverageW"], q.averageW)
 		f.BufferData(glArrayBuffer, len(q.vertices), glStreamDraw, q.vertices)

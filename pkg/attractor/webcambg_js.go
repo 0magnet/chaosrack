@@ -9,8 +9,9 @@ import (
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
-// BEHIND's camera: the picture over the stage, cut to the stage's
-// shape rather than stretched, as a camera's view is shown.
+// BEHIND's video, and the Video model filling the screen: the picture over the
+// stage, cut to the stage's shape rather than stretched, as a camera's view is
+// shown.
 
 const webcamBackdropVertex = `#version 300 es
 out vec2 vUV;
@@ -37,7 +38,7 @@ void main() {
 }
 `
 
-// webcamBackdrop is the program BEHIND's camera is drawn with.
+// webcamBackdrop is the program the picture is drawn over the stage with.
 type webcamBackdrop struct {
 	prog, vao, uCam, uScale, uStage, uHoles js.Value
 }
@@ -49,6 +50,14 @@ func (c *webcam) drawBehind() {
 		c.offSay("BEHIND")
 		return
 	}
+	glctx.GL.Call("disable", glctx.Types.DepthTest)
+	w, h := c.size()
+	c.coverDraw(tex, w, h, pictures.keyed())
+}
+
+// coverDraw draws tex, a w by h picture, over the stage, or over the Grid's cell
+// that is being drawn.
+func (c *webcam) coverDraw(tex js.Value, w, h int, holes bool) {
 	b := &c.bg
 	gl := glctx.GL
 	if !b.prog.Truthy() {
@@ -59,17 +68,18 @@ func (c *webcam) drawBehind() {
 		b.uStage = gl.Call("getUniformLocation", b.prog, "uStage")
 		b.uHoles = gl.Call("getUniformLocation", b.prog, "uHoles")
 	}
-	w, h := c.size()
-	sx, sy := videoin.CoverScale(float32(w)/float32(h), stageAspect(gpu.width, gpu.height))
-	gl.Call("disable", glctx.Types.DepthTest)
+	x0, y0, x1, y1, aspect := stage.x0, stage.y0, stage.x1, stage.y1, stageAspect(gpu.width, gpu.height)
+	if viewPass >= 0 && !grid.overlay {
+		x0, y0, x1, y1, aspect = 0, 0, 1, 1, float32(gpu.vpW)/float32(max(gpu.vpH, 1))
+	}
+	sx, sy := videoin.CoverScale(float32(w)/float32(max(h, 1)), aspect)
 	gl.Call("useProgram", b.prog)
 	glctx.VertexArrayBind(b.vao)
 	gl.Call("activeTexture", glctx.Types.Texture0)
 	gl.Call("bindTexture", glctx.Types.Texture2D, tex)
 	gl.Call("uniform1i", b.uCam, 0)
 	gl.Call("uniform2f", b.uScale, sx, sy)
-	gl.Call("uniform4f", b.uStage, stage.x0, 1-stage.y1, stage.x1-stage.x0, stage.y1-stage.y0)
-	holes := pictures.keyed()
+	gl.Call("uniform4f", b.uStage, x0, 1-y1, x1-x0, y1-y0)
 	gl.Call("uniform1i", b.uHoles, holes)
 	holesBlend(holes, func() { gl.Call("drawArrays", glctx.Types.Triangles, 0, 3) })
 	glctx.VertexArrayBind(js.Null())

@@ -31,7 +31,7 @@ type camFeed struct {
 	// are the same.
 	behind    *image.RGBA
 	behindSeq uint64
-	// test is the picture the Rutt-Etra model scans while CAM is off, and
+	// test is the picture Video and Rutt-Etra have while CAM is off, and
 	// lines its last scan.
 	test  *videoin.Frame
 	lines videoin.RuttEtraLines
@@ -199,13 +199,8 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.lines = *c.sound.Scan(scan, &c.lines)
 		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
 	}
-	f := r.camFrame()
-	if f == nil {
-		c.test = videoin.TestPicture(float64(r.sound.now().UnixNano())/1e9, 160, 120, c.test)
-		f = c.test
-	}
 	scan := attractor.RuttEtraOf(r.number)
-	c.lines = *scan.Scan(f, &c.lines)
+	c.lines = *scan.Scan(r.camPicture(), &c.lines)
 	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
 }
 
