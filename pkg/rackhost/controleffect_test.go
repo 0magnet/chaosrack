@@ -179,7 +179,7 @@ var unfelt = []struct{ ids, why string }{
 	{"fvf-rout", "asks a server, and the native rack has none"},
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
-	{"measure-mode water-touch grid-back", "waits for the mouse on the picture"},
+	{"measure-mode water-touch grid-back basins-hand", "waits for the mouse on the picture"},
 	{"xy-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
@@ -278,6 +278,7 @@ var trialRules = []trialRule{
 	{"gen-v-", trial{sets: []string{"gen-v-lvl", "80", "gen-v-out", "4", "gen-v-wave", "0", "mix-sl-g4", "1"}, mute: true}},
 	{"gen-solo", trial{sets: []string{"gen-x-out", "4", "gen-x-wave", "0", "gen-y-out", "4", "gen-y-wave", "1", "mix-sl-g1", "1", "mix-sl-g2", "1"}, mute: true}},
 	{"mo-spd mo-lvl mo-beam", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1"}, mute: true}},
+	{"basins-hear", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1", "mo-lvl", "100"}, mute: true}},
 	{"mixer-", trial{sets: append([]string{"mix-rl-ky", "1", "mix-rr-ky", "1", "mix-ma-ky", "1", "mix-mb-ky", "1"}, mixerSources...), keys: true, model: "xy", mute: true}},
 	// The Synth.
 	{"syn-part syn-tilt syn-inhm syn-strk syn-uni syn-damp", trial{sets: synthHeld("syn-str", "1"), keys: true, mute: true}},
