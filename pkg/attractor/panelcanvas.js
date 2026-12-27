@@ -132,8 +132,10 @@
     var key = [at.x, at.y, k, x, y, w, h].join(" ");
     if (el.boxKey === key) return;
     el.boxKey = key;
-    el.style.transform = "translate(" + css(at.x + x * k) + "," + css(at.y + y * k) + ")";
-    el.style.width = css(w * k); el.style.height = css(h * k);
+    // Scaled by the transform, not by its size: a third of a pixel is not kept
+    // there, and shows as a seam between tiles.
+    el.style.transform = "translate(" + css(at.x + x * k) + "," + css(at.y + y * k) + ") scale(" + k + ")";
+    el.style.width = css(w); el.style.height = css(h);
   }
 
   function tilesPlace(p, at, want) {
@@ -180,8 +182,20 @@
         host.insertBefore(s.el, host.firstChild);
         screens.set(h[0], s);
       }
-      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; }
+      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; s.back = null; }
     });
+  }
+
+  // backOf is what the panel has behind the screen of hole h, which its clear
+  // parts show: a color where it is all one, or else a canvas.
+  function backOf(h) {
+    var img = sheet.paintBehind(h[0], h[1], h[2], h[3], h[4]), pix = new Uint32Array(img.data.buffer);
+    var c = img.data, one = pix.every(function (p) { return p === pix[0]; });
+    if (one) return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+    var el = document.createElement("canvas");
+    el.width = img.width; el.height = img.height;
+    el.getContext("2d").putImageData(img, 0, 0);
+    return el;
   }
 
   // screensDraw copies the panel's screens that show, as the page last drew
@@ -192,8 +206,8 @@
       var s = screens.get(h[0]), src = R.els[h[0]];
       boxSet(s.el, at, k, h[1], h[2], h[3], h[4]);
       if (h[1] * k > at.right || (h[1] + h[3]) * k < at.left || h[2] * k > at.bottom || (h[2] + h[4]) * k < at.top) return;
-      s.g.fillStyle = "#000";
-      s.g.fillRect(0, 0, h[3], h[4]);
+      if (!s.back) s.back = backOf(h);
+      if (typeof s.back === "string") { s.g.fillStyle = s.back; s.g.fillRect(0, 0, h[3], h[4]); } else s.g.drawImage(s.back, 0, 0);
       if (off || !src || !src.isConnected || !src.width || !src.height) return;
       try { s.g.drawImage(src, 0, 0, h[3], h[4]); } catch (e) { return; }
       stats.copies++;
@@ -214,7 +228,13 @@
     if (rects === true) return true;
     if (rects && rects.length && painting) {
       holesTake();
-      for (var i = 0; i < rects.length; i += 4) put(painting, rects.slice(i, i + 4));
+      for (var i = 0; i < rects.length; i += 4) {
+        var r = rects.slice(i, i + 4);
+        put(painting, r);
+        holes.forEach(function (h) {
+          if (r[0] < h[1] + h[3] && h[1] < r[0] + r[2] && r[1] < h[2] + h[4] && h[2] < r[1] + r[3]) screens.get(h[0]).back = null;
+        });
+      }
     }
     return false;
   }

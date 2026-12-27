@@ -30,7 +30,10 @@ type textGlyph struct {
 
 // textFace draws one face, each glyph rasterized once.
 type textFace struct {
-	face   font.Face
+	face font.Face
+	// src is the typeface, and other the Go font's face for letters it lacks.
+	src    *opentype.Font
+	other  *textFace
 	ascent int
 	glyphs map[rune]textGlyph
 }
@@ -69,7 +72,10 @@ func (tf textFaces) faceOf(family string, px float64, bold bool) *textFace {
 	if err != nil {
 		return nil
 	}
-	f := &textFace{face: face, ascent: face.Metrics().Ascent.Ceil(), glyphs: map[rune]textGlyph{}}
+	f := &textFace{face: face, src: src, ascent: face.Metrics().Ascent.Ceil(), glyphs: map[rune]textGlyph{}}
+	if src != fontRegular && src != fontBold {
+		f.other = tf.faceOf("", px, bold)
+	}
 	tf[k] = f
 	return f
 }
@@ -78,6 +84,9 @@ func (tf textFaces) faceOf(family string, px float64, bold bool) *textFace {
 func (f *textFace) glyph(r rune) textGlyph {
 	if g, ok := f.glyphs[r]; ok {
 		return g
+	}
+	if i, err := f.src.GlyphIndex(nil, r); err == nil && i == 0 && f.other != nil {
+		return f.other.glyph(r)
 	}
 	var g textGlyph
 	dr, mask, mp, adv, ok := f.face.Glyph(fixed.Point26_6{}, r)

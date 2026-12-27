@@ -114,3 +114,41 @@ func TestSheetPaintsWhatAPatchChanges(t *testing.T) {
 		t.Error("a new picture does not ask for all of the panel")
 	}
 }
+
+// Behind a screen is the panel up to it: no hole, and nothing drawn over it.
+func TestSheetPaintsBehindAScreen(t *testing.T) {
+	face, over := 0x102030, 0xffffff
+	s, err := SheetNew(&rackpic.Picture{W: 100, H: 100, Items: []*rackpic.Item{
+		{W: 100, H: 100, Fill: &face, Inlays: []float64{20, 20, 10, 10, 0, 0x405060}},
+		{X: 10, Y: 10, W: 50, H: 50, Canvas: 1},
+		{X: 40, Y: 40, W: 5, H: 5, Fill: &over},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	holes := s.Holes()
+	if len(holes) != 1 {
+		t.Fatalf("%d screens, want 1", len(holes))
+	}
+	img := s.PaintBehind(holes[0])
+	for at, want := range map[image.Point]int{{X: 12, Y: 12}: face, {X: 42, Y: 42}: face, {X: 25, Y: 25}: 0x405060} {
+		if got := img.RGBAAt(at.X, at.Y); got != rackpic.RGB(want) {
+			t.Errorf("behind the screen at %v is %v, want %06x", at, got, want)
+		}
+	}
+	if got := s.Paint(holes[0].Rect).RGBAAt(12, 12); got.A != 0 {
+		t.Error("the sheet itself lost its hole")
+	}
+}
+
+// A letter a typeface lacks is drawn from the Go font, as a browser falls back.
+func TestTextFaceFallsBack(t *testing.T) {
+	faces := textFaces{}
+	f := faces.faceOf("chakra", 16, false)
+	if f.glyph('ω').mask == nil || f.glyph('ω').mask != faces.faceAt(16, false).glyph('ω').mask {
+		t.Error("a Greek letter is not the Go font's")
+	}
+	if f.glyph('A').mask == faces.faceAt(16, false).glyph('A').mask {
+		t.Error("a Latin letter is not the typeface's own")
+	}
+}

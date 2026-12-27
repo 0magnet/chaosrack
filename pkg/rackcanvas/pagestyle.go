@@ -495,3 +495,18 @@ func textTurned(dst *image.RGBA, f *textFace, text string, ink color.RGBA, cx, c
 		}
 	}
 }
+
+// pageInlays paints the boxes laid in the item at r.
+func (c *Canvas) pageInlays(it *rackpic.Item, r, clip image.Rectangle) {
+	for in := it.Inlays; len(in) >= 6; in = in[6:] {
+		x, y, w, h := in[0]*c.scale, in[1]*c.scale, in[2]*c.scale, in[3]*c.scale
+		ink := int(in[5])
+		if in[4] != 0 {
+			c.pageDisc(&rackpic.Item{X: it.X + in[0], Y: it.Y + in[1], W: in[2], H: in[3], Fill: &ink}, clip)
+			continue
+		}
+		at := func(v float64) int { return int(math.Round(v)) }
+		box := image.Rect(r.Min.X+at(x), r.Min.Y+at(y), r.Min.X+at(x+w), r.Min.Y+at(y+h))
+		fill(c.Image, box.Intersect(clip), rackpic.RGB(ink))
+	}
+}

@@ -230,6 +230,12 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 		pointers = pointers[:0]
 	}
 	for _, i := range c.pageItemsIn(d) {
+		if c.behind > 0 && i >= c.behind {
+			if back := pic.Items[c.behind]; back != nil && back.Fill != nil {
+				fill(c.Image, d, rackpic.RGB(*back.Fill))
+			}
+			break
+		}
 		it := pic.Items[i]
 		if it == nil {
 			continue
@@ -407,6 +413,9 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 		} else {
 			frame(c.Image, r, 1, rackpic.RGB(*it.Border), clip)
 		}
+	}
+	if len(it.Inlays) > 0 {
+		c.pageInlays(it, r, clip)
 	}
 	if (it.Text == "↺" || it.Text == "↻") && it.Ink != nil {
 		c.pageResetArrow(it, r, clip)

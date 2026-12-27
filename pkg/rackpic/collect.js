@@ -173,6 +173,38 @@
     return a;
   }
 
+  // wordStart is where the words of text node n start across the picture.
+  function wordStart(n, fr, k) {
+    var range = document.createRange();
+    range.selectNodeContents(n);
+    return (range.getBoundingClientRect().left - fr.left) / k;
+  }
+
+  // over is color a of 1 on color b.
+  function over(color, a, b) {
+    var mix = function (shift) { return Math.round(((color >> shift) & 255) * a + ((b >> shift) & 255) * (1 - a)) << shift; };
+    return mix(16) | mix(8) | mix(0);
+  }
+
+  // inlaysOf is what the stylesheet lays in e by ::before and ::after, u of the
+  // picture's pixels to one of e's: a transport key's shape, a meter's segments.
+  function inlaysOf(e, u) {
+    var out = [], w = e.offsetWidth, h = e.offsetHeight;
+    var put = function (x, y, iw, ih, round, color) { out.push(round2(x * u), round2(y * u), round2(iw * u), round2(ih * u), round, color); };
+    if (e.classList.contains("recbtn")) {
+      var a = getComputedStyle(e, "::after"), c = rgb(a.backgroundColor), aw = parseFloat(a.width), ah = parseFloat(a.height);
+      if (c >= 0 && aw > 0 && ah > 0) put((w - aw) / 2, (h - ah) / 2, aw, ah, a.borderRadius.indexOf("50%") >= 0 ? 1 : 0, c);
+    }
+    if (e.classList.contains("lad-bar")) {
+      var bw = e.clientWidth - 4, bh = e.clientHeight - 4, ground = rgb(getComputedStyle(e).backgroundColor);
+      for (var i = 0; bh > 40 && i < 20; i++) {
+        var lit = i < 14 ? 0x37d457 : i < 18 ? 0xf0b429 : 0xff3b2f;
+        put(e.clientLeft + 2, e.clientTop + 2 + bh * (1 - (i + 1) / 20) + 2, bw, bh / 20 - 2, 0, over(lit, 0.12, ground));
+      }
+    }
+    return out;
+  }
+
   // item is what one element contributes to the picture, or null.
   function item(e, fr, k) {
     // The page's own controls, as the TinyGo switch: no other front end has them.
@@ -277,7 +309,15 @@
       }
     }
 
+    if (PAINT) {
+      var inlays = inlaysOf(e, u);
+      if (inlays.length) { it.in = inlays; any = true; }
+    }
+
     var t = textOf(e);
+    // The sound key's wave is its ::after's, a letter no face here has.
+    var wave = PAINT && e.classList.contains("recbtn-wav");
+    if (wave) t = "~";
     // DSEG7, the LED displays' face, spells an unlit digit "!".
     if (t && cs.fontFamily.indexOf("DSEG") >= 0) t = t.replace(/!/g, " ");
     var dmdInk = -1;
@@ -317,7 +357,7 @@
       var tt = e.classList.contains("dmdwin") ? "none" : cs.textTransform;
       if (tt === "uppercase") t = t.toUpperCase();
       else if (tt === "lowercase") t = t.toLowerCase();
-      var fg = dmdInk >= 0 ? dmdInk : rgb(cs.color);
+      var fg = dmdInk >= 0 ? dmdInk : rgb(wave ? getComputedStyle(e, "::after").color : cs.color);
       if (fg >= 0) {
         it.t = t.slice(0, 40);
         it.f = fg;
@@ -328,6 +368,9 @@
         // A left-aligned text sits in by its padding (a module's name, 8px).
         var pl = parseFloat(cs.paddingLeft);
         if (!it.al && !it.v && pl >= 1) it.pl = round1(pl * u);
+        // A word before parts of its own is where the page sets it, not after them.
+        var first = PAINT && !it.v && e.firstElementChild && e.firstChild.nodeType === 3 && e.firstChild.data.trim() ? wordStart(e.firstChild, fr, k) : null;
+        if (first !== null) { it.al = "l"; it.pl = Math.max(0, round1(first - it.x)); }
         // A right-aligned one stops short by its padding and border (a
         // readout's 5px and 1px).
         var pr = parseFloat(cs.paddingRight) + (parseFloat(cs.borderRightWidth) || 0);
@@ -486,6 +529,14 @@
     return b[2] < 0.5 || b[3] < 0.5 ? null : b;
   }
 
+  // wordsRead reads e again, and what words it stands among, which make room for
+  // it: a reading grows to the left at the end of its line.
+  function wordsRead(e) {
+    R.dirty.add(e);
+    var p = e.parentElement;
+    if (PAINT && p && p !== R.frame && textOf(p)) R.dirty.add(p);
+  }
+
   function watch(f) {
     if (R.obs) R.obs.disconnect();
     R.obs = new MutationObserver(function (list) {
@@ -493,8 +544,8 @@
         var m = list[i];
         // Where the frame is and how big it is drawn is no part of a painting.
         if (PAINT && m.target === f && m.attributeName === "style") continue;
-        if (m.type === "childList") R.rescan.add(m.target);
-        else if (m.type === "characterData") { if (m.target.parentElement) R.dirty.add(m.target.parentElement); }
+        if (m.type === "childList") { R.rescan.add(m.target); if (PAINT && m.target !== f) wordsRead(m.target); }
+        else if (m.type === "characterData") { if (m.target.parentElement) wordsRead(m.target.parentElement); }
         else if (m.attributeName === "aria-label") {
           // A display was rewritten: its words are the display's item.
           var w = m.target.closest && m.target.closest(".dmdwin");

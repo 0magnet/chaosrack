@@ -27,7 +27,7 @@ var panelCaretSource string
 // as its picture is read once, when it changes.
 const panelCanvasCSS = `
 .panel-canvas{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
-.panel-canvas canvas{position:absolute;left:0;top:0;display:block;pointer-events:none;will-change:transform;}
+.panel-canvas canvas{position:absolute;left:0;top:0;transform-origin:0 0;display:block;pointer-events:none;will-change:transform;}
 .panel-drawn .rack-frame{opacity:0;}
 .panel-caret{position:fixed;z-index:2147483000;pointer-events:none;}
 .panel-selection{opacity:.4;}
@@ -94,6 +94,11 @@ func panelCanvasStart() bool {
 			out = append(out, []any{h.Item, h.Rect.Min.X, h.Rect.Min.Y, h.Rect.Dx(), h.Rect.Dy()})
 		}
 		return out
+	}))
+	sheet.Set("paintBehind", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		x, y := a[1].Int(), a[2].Int()
+		img := panelSheet.PaintBehind(rackcanvas.SheetHole{Item: a[0].Int(), Rect: image.Rect(x, y, x+a[3].Int(), y+a[4].Int())})
+		return imageDataOf(img.Pix, img.Rect.Dx())
 	}))
 	sheet.Set("paint", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		x, y := a[0].Int(), a[1].Int()

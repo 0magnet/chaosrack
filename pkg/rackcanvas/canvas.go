@@ -43,6 +43,8 @@ type Canvas struct {
 
 	// sheet is a Sheet's: its screens are holes in it.
 	sheet bool
+	// behind is the item a painting stops before, of a Sheet (PaintBehind).
+	behind int
 
 	// Image is the window's pixels, opaque.
 	Image *image.RGBA

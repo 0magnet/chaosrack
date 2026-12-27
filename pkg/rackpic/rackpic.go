@@ -180,6 +180,9 @@ type Item struct {
 	// Switch is a switch's track in a PaintScript picture, 1 off and 2 on,
 	// which its thumb is drawn from.
 	Switch int `json:"sw,omitempty"`
+	// Inlays are boxes laid in the item in a PaintScript picture, as ::before
+	// and ::after draw them: x, y from its corner, w, h, 1 for round, color.
+	Inlays []float64 `json:"in,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.

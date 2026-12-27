@@ -99,6 +99,14 @@ func (s *Sheet) Paint(r image.Rectangle) *image.RGBA {
 	return c.Image
 }
 
+// PaintBehind is what the panel has behind the screen hole: a screen that is
+// clear in places shows it there, or its own ground.
+func (s *Sheet) PaintBehind(hole SheetHole) *image.RGBA {
+	s.canvas.behind = hole.Item
+	defer func() { s.canvas.behind = 0 }()
+	return s.Paint(hole.Rect)
+}
+
 // Holes are the panel's screens.
 func (s *Sheet) Holes() []SheetHole {
 	var out []SheetHole
