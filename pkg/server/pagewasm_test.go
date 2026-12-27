@@ -15,6 +15,7 @@ import (
 
 	"github.com/0magnet/chaosrack/assets/canvaswasm"
 	"github.com/0magnet/chaosrack/assets/gowasm"
+	"github.com/0magnet/chaosrack/assets/hybridwasm"
 	"github.com/0magnet/chaosrack/pkg/wasmfile"
 	"github.com/0magnet/chaosrack/pkg/wasmfile/wasmfiletest"
 )
@@ -34,9 +35,9 @@ func wasmFile(t *testing.T, program string, functions ...string) string {
 // wasm_exec.js, as every checkout has.
 func pageNone(t *testing.T) {
 	t.Helper()
-	gw, ge, cw := gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm
-	t.Cleanup(func() { gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm = gw, ge, cw })
-	gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm = nil, []byte(`gojs: "runtime.wasmExit"`), nil
+	gw, ge, cw, hw := gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm, hybridwasm.Wasm
+	t.Cleanup(func() { gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm, hybridwasm.Wasm = gw, ge, cw, hw })
+	gowasm.Wasm, gowasm.WasmExec, canvaswasm.Wasm, hybridwasm.Wasm = nil, []byte(`gojs: "runtime.wasmExit"`), nil, nil
 }
 
 // --wasm serves the file as the page and downloads nothing: what was not
@@ -51,25 +52,25 @@ func TestAGivenPageIsServedAloneAndOffline(t *testing.T) {
 	if !b.offline || !b.page.present() || len(b.page.stamp) != 16 {
 		t.Errorf("the page's build is wrong: offline %v, stamp %q", b.offline, b.page.stamp)
 	}
-	if b.tiny.present() || b.meters.present() || b.canvas.present() {
+	if b.tiny.present() || b.meters.present() || b.canvas.present() || b.hybrid.present() {
 		t.Error("a build nobody gave is served")
 	}
 	if !strings.Contains(b.from, p) || !strings.Contains(b.from, "go1.99.0") {
 		t.Errorf("the start-up line is %q", b.from)
 	}
-	if a := b.absent(); !strings.Contains(a, "TinyGo") || !strings.Contains(a, "meters") || !strings.Contains(a, "/canvas/") {
+	if a := b.absent(); !strings.Contains(a, "TinyGo") || !strings.Contains(a, "meters") || !strings.Contains(a, canvasURL) || !strings.Contains(a, hybridURL) {
 		t.Errorf("what is absent is said as %q", a)
 	}
-	if _, err := canvasSourceOf(b).load(); !errors.Is(err, errors.New("x")) {
+	if _, err := canvasSourceOf(b).load(); err == nil || !strings.Contains(err.Error(), "downloads nothing") {
 		t.Errorf("/canvas/ gave %v, want a refusal to download", err)
 	}
 
-	b, err = pageBuildsOf([]string{p, wasmFile(t, programMeters, "runtime.wasmExit"), wasmFile(t, programCanvas, "runtime.wasmExit")}, wasmfile.Toolchains{}, "")
+	b, err = pageBuildsOf([]string{p, wasmFile(t, programMeters, "runtime.wasmExit"), wasmFile(t, programCanvas, "runtime.wasmExit"), wasmFile(t, programHybrid, "runtime.wasmExit")}, wasmfile.Toolchains{}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !b.meters.present() || !b.canvas.present() || b.absent() != "the TinyGo build" {
-		t.Errorf("with all three given, absent is %q", b.absent())
+	if !b.meters.present() || !b.canvas.present() || !b.hybrid.present() || b.absent() != "the TinyGo build" {
+		t.Errorf("with all four given, absent is %q", b.absent())
 	}
 }
 

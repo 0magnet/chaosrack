@@ -3,10 +3,12 @@
 // own elements, which are there unseen, for hands, fields and screen readers.
 (function (sheet, caretPlace) {
   var R = window.__rackpaint;
-  // A band is as wide as the panel and this deep, in the screen's pixels.
-  var BAND = 256;
-  // How far past what shows bands are painted ahead, and kept, in screenfuls.
-  var AHEAD = 1, KEPT = 3;
+  // The size of a tile, in the screen's pixels.
+  var WIDE = 512, HIGH = 256;
+  // How far past what shows tiles are painted ahead, and kept, in tiles.
+  var AHEAD = 2, KEPT = 5;
+  // How long a frame goes on painting tiles, in ms, where others stand in.
+  var BUDGET = 10;
   // How long a size holds before the panel is painted at it, and how often
   // fields are read that nothing tells of, in ms.
   var SETTLED = 160, FIELDS = 100;
@@ -16,10 +18,11 @@
   var host = document.createElement("div");
   host.className = "panel-canvas";
   host.setAttribute("aria-hidden", "true");
-  var bands = new Map();    // number -> {el, top}
-  var screens = new Map();  // item -> {el, box, at}
+  // A painting is the sheet at one scale: its tiles by "column,row". The one
+  // before stays under it until what shows is painted anew.
+  var painting = null, before = null;
+  var screens = new Map();  // item -> {el, g}
   var holes = [];           // [item, x, y, w, h] in the sheet's pixels
-  var width = 0, height = 0, scale = 0;
   var wantScale = 0, wantAt = 0, fieldsAt = 0, shown = false;
   var stats = { paints: 0, pixels: 0, paintMs: 0, reads: 0, readMs: 0, copies: 0, longest: 0 };
 
@@ -39,8 +42,8 @@
     return [p[0], p.length > 1 ? p[1] : p[0], p.length > 2 ? p[2] : p[0], p.length > 3 ? p[3] : p.length > 1 ? p[1] : p[0]];
   }
 
-  // place keeps the host where the frame is, and answers where the frame is on
-  // screen, how big it is drawn, and what part of the window it shows in.
+  // place keeps the host where the frame is, and answers where the frame is
+  // in it, how big it is drawn, and what of it shows, from the frame's corner.
   function place(frame) {
     if (host.parentNode !== frame.parentNode || host.nextSibling !== frame) frame.parentNode.insertBefore(host, frame);
     var fr = frame.getBoundingClientRect();
@@ -57,39 +60,41 @@
     // Whole pixels of the screen, or every line of the panel would be soft.
     var x = Math.round(fr.left * d) / d - hr.left, y = Math.round(fr.top * d) / d - hr.top;
     var see = { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
-    if (clip) { see.top = hr.top; see.bottom = hr.bottom; } else {
+    var within = function (r) {
+      see.top = Math.max(see.top, r.top); see.bottom = Math.min(see.bottom, r.bottom);
+      see.left = Math.max(see.left, r.left); see.right = Math.min(see.right, r.right);
+    };
+    if (clip) { within(hr); } else {
       for (var e = frame.parentElement; e && e !== document.body; e = e.parentElement) {
-        var o = getComputedStyle(e).overflowY;
-        if (o === "auto" || o === "scroll" || o === "hidden") {
-          var r = e.getBoundingClientRect();
-          see.top = Math.max(see.top, r.top); see.bottom = Math.min(see.bottom, r.bottom);
-        }
+        if (getComputedStyle(e).overflowY !== "visible") within(e.getBoundingClientRect());
       }
     }
-    return { x: x, y: y, z: z, see: [see.top - fr.top, see.bottom - fr.top] };
+    return { x: x, y: y, z: z, left: see.left - fr.left, right: see.right - fr.left, top: see.top - fr.top, bottom: see.bottom - fr.top };
   }
 
-  // put paints r, [x, y, w, h] of the sheet, onto the bands it touches.
-  function put(r) {
-    for (var n = Math.floor(r[1] / BAND); n * BAND < r[1] + r[3]; n++) {
-      var b = bands.get(n);
-      if (!b) continue;
-      var y0 = Math.max(r[1], n * BAND), y1 = Math.min(r[1] + r[3], n * BAND + b.el.height);
-      if (y1 <= y0) continue;
-      var t = performance.now();
-      var px = sheet.paint(r[0], y0, r[2], y1 - y0);
-      b.g.putImageData(px, r[0], y0 - n * BAND);
-      var took = performance.now() - t;
-      stats.paints++; stats.pixels += r[2] * (y1 - y0); stats.paintMs += took; stats.longest = Math.max(stats.longest, took);
+  // put paints r, [x, y, w, h] of the sheet, onto the tiles it touches.
+  function put(p, r) {
+    for (var row = Math.floor(r[1] / HIGH); row * HIGH < r[1] + r[3]; row++) {
+      for (var col = Math.floor(r[0] / WIDE); col * WIDE < r[0] + r[2]; col++) {
+        var t = p.tiles.get(col + "," + row);
+        if (!t) continue;
+        var x0 = Math.max(r[0], t.x), x1 = Math.min(r[0] + r[2], t.x + t.el.width);
+        var y0 = Math.max(r[1], t.y), y1 = Math.min(r[1] + r[3], t.y + t.el.height);
+        if (x1 <= x0 || y1 <= y0) continue;
+        var from = performance.now();
+        t.g.putImageData(sheet.paint(x0, y0, x1 - x0, y1 - y0), x0 - t.x, y0 - t.y);
+        var took = performance.now() - from;
+        stats.paints++; stats.pixels += (x1 - x0) * (y1 - y0); stats.paintMs += took; stats.longest = Math.max(stats.longest, took);
+      }
     }
   }
 
-  function bandAdd(n) {
-    var el = document.createElement("canvas");
-    el.width = width; el.height = Math.min(BAND, height - n * BAND);
-    host.appendChild(el);
-    bands.set(n, { el: el, g: el.getContext("2d"), n: n });
-    put([0, n * BAND, width, el.height]);
+  function tileAdd(p, col, row) {
+    var x = col * WIDE, y = row * HIGH, el = document.createElement("canvas");
+    el.width = Math.min(WIDE, p.width - x); el.height = Math.min(HIGH, p.height - y);
+    p.layer.appendChild(el);
+    p.tiles.set(col + "," + row, { el: el, g: el.getContext("2d"), x: x, y: y, col: col, row: row });
+    put(p, [x, y, el.width, el.height]);
   }
 
   // drop frees a canvas's memory at once, which WebKit counts.
@@ -99,12 +104,20 @@
     c.el.remove();
     map.delete(key);
   }
-  function dropAll() {
-    Array.from(bands.keys()).forEach(function (n) { drop(bands, n); });
-    Array.from(screens.keys()).forEach(function (n) { drop(screens, n); });
+  function dropPainting(p) {
+    if (!p) return;
+    Array.from(p.tiles.keys()).forEach(function (k) { drop(p.tiles, k); });
+    p.layer.remove();
   }
 
-  // boxSet lays c where x, y, w, h of the sheet is.
+  function paintingNew(scale) {
+    var size = sheet.scaleSet(scale);
+    var p = { scale: scale, width: size[0], height: size[1], tiles: new Map(), layer: document.createElement("div") };
+    host.appendChild(p.layer);
+    return p;
+  }
+
+  // boxSet lays el where x, y, w, h of a painting is, k to its pixel.
   function boxSet(el, at, k, x, y, w, h) {
     var key = [at.x, at.y, k, x, y, w, h].join(" ");
     if (el.boxKey === key) return;
@@ -113,24 +126,54 @@
     el.style.width = css(w * k); el.style.height = css(h * k);
   }
 
+  function tilesPlace(p, at, want) {
+    var k = want / p.scale / dpr();
+    p.tiles.forEach(function (t) { boxSet(t.el, at, k, t.x, t.y, t.el.width, t.el.height); });
+  }
+
+  // tilesPaint paints the tiles of p that show and are not yet, then a few
+  // round them, and drops those far away. It answers whether all shown are.
+  function tilesPaint(p, at, k) {
+    if (at.right <= at.left || at.bottom <= at.top) return true;
+    var cols = Math.ceil(p.width / WIDE), rows = Math.ceil(p.height / HIGH);
+    var c0 = Math.floor(at.left / k / WIDE), c1 = Math.floor((at.right - 0.01) / k / WIDE);
+    var r0 = Math.floor(at.top / k / HIGH), r1 = Math.floor((at.bottom - 0.01) / k / HIGH);
+    var until = performance.now() + BUDGET;
+    for (var ring = 0; ring <= AHEAD; ring++) {
+      for (var row = Math.max(0, r0 - ring); row <= Math.min(rows - 1, r1 + ring); row++) {
+        for (var col = Math.max(0, c0 - ring); col <= Math.min(cols - 1, c1 + ring); col++) {
+          if (p.tiles.has(col + "," + row)) continue;
+          // With nothing standing in for it, a tile that shows is not put off.
+          if (performance.now() > until && (ring > 0 || before)) return ring > 0;
+          tileAdd(p, col, row);
+          if (ring > 0) return true;
+        }
+      }
+    }
+    p.tiles.forEach(function (t, key) {
+      if (t.col < c0 - KEPT || t.col > c1 + KEPT || t.row < r0 - KEPT || t.row > r1 + KEPT) drop(p.tiles, key);
+    });
+    return true;
+  }
+
   // screensDraw copies the panel's screens that show, as the page last drew
   // them, under the holes left for them.
-  function screensDraw(at, k, see) {
+  function screensDraw(at, k) {
     var off = document.body.classList.contains("rack-unpowered");
     holes.forEach(function (h) {
       var s = screens.get(h[0]), src = R.els[h[0]];
       if (!src || !src.isConnected || !src.width || !src.height || h[3] < 2 || h[4] < 2 ||
-          h[2] * k > see[1] || (h[2] + h[4]) * k < see[0]) {
+          h[1] * k > at.right || (h[1] + h[3]) * k < at.left || h[2] * k > at.bottom || (h[2] + h[4]) * k < at.top) {
         if (s) drop(screens, h[0]);
         return;
       }
       if (!s) {
         s = { el: document.createElement("canvas") };
-        s.el.width = h[3]; s.el.height = h[4];
         s.g = s.el.getContext("2d");
         host.insertBefore(s.el, host.firstChild);
         screens.set(h[0], s);
       }
+      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; }
       boxSet(s.el, at, k, h[1], h[2], h[3], h[4]);
       s.g.fillStyle = "#000";
       s.g.fillRect(0, 0, h[3], h[4]);
@@ -138,6 +181,20 @@
       try { s.g.drawImage(src, 0, 0, h[3], h[4]); } catch (e) { return; }
       stats.copies++;
     });
+  }
+
+  // panelRead takes in what changed, and is whether all is to be painted anew.
+  function panelRead(now) {
+    if (!R.stale() && now - fieldsAt < FIELDS) return false;
+    fieldsAt = now;
+    var from = performance.now(), rects = sheet.read();
+    stats.reads++; stats.readMs += performance.now() - from;
+    if (rects === true) return true;
+    if (rects && rects.length && painting) {
+      holes = sheet.holes();
+      for (var i = 0; i < rects.length; i += 4) put(painting, rects.slice(i, i + 4));
+    }
+    return false;
   }
 
   // step brings the canvases up to the panel, once a frame.
@@ -149,43 +206,22 @@
     var at = place(frame);
     if (!at) return;
 
-    if (R.stale() || now - fieldsAt >= FIELDS) {
-      fieldsAt = now;
-      var t = performance.now(), rects = sheet.read();
-      stats.reads++; stats.readMs += performance.now() - t;
-      if (rects === true) { width = 0; } else if (rects) {
-        if (rects.length) holes = sheet.holes();
-        for (var i = 0; i < rects.length; i += 4) put(rects.slice(i, i + 4));
-      }
-    }
-
+    var anew = panelRead(now);
     var want = at.z * dpr() * interfaceScale();
     if (want !== wantScale) { wantScale = want; wantAt = now; }
-    if (!width || (want !== scale && (!shown || now - wantAt > SETTLED))) {
-      scale = want;
-      var size = sheet.scaleSet(scale);
-      width = size[0]; height = size[1];
+    if (!painting || anew || (want !== painting.scale && now - wantAt > SETTLED)) {
+      if (before && painting) dropPainting(painting); else before = painting;
+      // A size the hand is still changing is not painted at.
+      painting = paintingNew(painting && now - wantAt <= SETTLED ? painting.scale : want);
       holes = sheet.holes();
-      dropAll();
     }
-    // A pixel of the sheet on the screen, which is less or more than one while
-    // the panel's size changes under two fingers.
-    var k = want / scale / dpr();
-    var first = Math.floor(at.see[0] / k / BAND), last = Math.floor((at.see[1] - 0.01) / k / BAND);
-    var most = Math.ceil(height / BAND) - 1, deep = last - first + 1;
-    if (deep > 0) {
-      for (var n = Math.max(first, 0); n <= Math.min(last, most); n++) if (!bands.has(n)) bandAdd(n);
-      // One a frame ahead of the hand, the nearest first.
-      for (var d = 1; d <= deep * AHEAD; d++) {
-        var next = [last + d, first - d].find(function (n) { return n >= 0 && n <= most && !bands.has(n); });
-        if (next !== undefined) { bandAdd(next); break; }
-      }
-      Array.from(bands.keys()).forEach(function (n) {
-        if (n < first - deep * KEPT || n > last + deep * KEPT) drop(bands, n);
-      });
-    }
-    bands.forEach(function (b, n) { boxSet(b.el, at, k, 0, n * BAND, width, b.el.height); });
-    screensDraw(at, k, at.see);
+    // A pixel of the painting on the screen, which is less or more than one
+    // while the panel's size changes under two fingers.
+    var k = want / painting.scale / dpr();
+    if (tilesPaint(painting, at, k) && before) { dropPainting(before); before = null; }
+    if (before) tilesPlace(before, at, want);
+    tilesPlace(painting, at, want);
+    screensDraw(at, k);
     if (!shown) {
       shown = true;
       document.documentElement.classList.add("panel-drawn");

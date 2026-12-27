@@ -13,7 +13,6 @@ import (
 
 	"github.com/0magnet/chaosrack/assets/canvaswasm"
 	"github.com/0magnet/chaosrack/assets/gowasm"
-	"github.com/0magnet/chaosrack/assets/hybridwasm"
 	"github.com/0magnet/chaosrack/assets/metersworker"
 	"github.com/0magnet/chaosrack/assets/tinywasm"
 	"github.com/0magnet/chaosrack/pkg/wasmfetch"
@@ -76,7 +75,7 @@ func pageBuildsLoad(files []string) (pageBuilds, error) {
 // here is the commit of this program, "" where it is not known.
 func pageBuildsOf(files []string, t wasmfile.Toolchains, here string) (pageBuilds, error) {
 	b := pageBuilds{offline: true, canvas: wasmBuild{wasm: canvaswasm.Wasm, exec: canvaswasm.WasmExec},
-		hybrid: wasmBuild{wasm: hybridwasm.Wasm, exec: hybridwasm.WasmExec}}
+		hybrid: hybridOwn()}
 	var pageGo, metersGo string
 	var meters wasmfile.Build
 	for _, name := range files {
@@ -107,8 +106,8 @@ func pageBuildsOf(files []string, t wasmfile.Toolchains, here string) (pageBuild
 		if wasmfile.CommitsDiffer(w.Commit, here) {
 			log.Printf("warning: --wasm %s is of commit %.12s and this program of %.12s, so the page may not match its server; install both again from the same version", name, w.Commit, here)
 		}
-		sum := sha256.Sum256(wasm)
-		build := wasmBuild{wasm: wasm, exec: exec, stamp: []byte(hex.EncodeToString(sum[:8]))}
+
+		build := wasmBuild{wasm: wasm, exec: exec, stamp: wasmStamp(wasm)}
 		if w.Program == programHybrid {
 			b.hybrid = build
 			continue
@@ -163,4 +162,11 @@ func pathShown(name string) string {
 		return abs
 	}
 	return name
+}
+
+// wasmStamp is what a page asks for the build wasm by, where nothing beside it
+// says: its hash.
+func wasmStamp(wasm []byte) []byte {
+	sum := sha256.Sum256(wasm)
+	return []byte(hex.EncodeToString(sum[:8]))
 }

@@ -106,3 +106,15 @@ func TestAPictureOfASlowPageSaysItIsSlowNotPaused(t *testing.T) {
 		}
 	}
 }
+
+// The panel's painter reads the page by a collector of its own, so the one a
+// cable asks keeps its place in the page's changes.
+func TestPaintScriptIsACollectorOfItsOwn(t *testing.T) {
+	s := PaintScript()
+	if strings.Contains(s, "window.__rackpic") || !strings.Contains(s, "window.__rackpaint = R") {
+		t.Error("the painter's collector is the cable's")
+	}
+	if strings.Contains(s, "__RACKPIC_USE__") || strings.Contains(Script(), `"paint" === "paint"`) {
+		t.Error("the collectors do not know which they are")
+	}
+}

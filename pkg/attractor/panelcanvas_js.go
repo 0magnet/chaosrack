@@ -27,7 +27,7 @@ var panelCaretSource string
 // as its picture is read once, when it changes.
 const panelCanvasCSS = `
 .panel-canvas{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
-.panel-canvas>canvas{position:absolute;display:block;pointer-events:none;}
+.panel-canvas canvas{position:absolute;display:block;pointer-events:none;}
 .panel-drawn .rack-frame{opacity:0;}
 .panel-caret{position:fixed;z-index:2147483000;pointer-events:none;}
 .panel-selection{opacity:.4;}

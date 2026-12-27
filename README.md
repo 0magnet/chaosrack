@@ -47,13 +47,14 @@ Then open http://127.0.0.1:8080/ in a browser.
 With `--audio` the rack hears what your machine is playing.
 Nobody has tested that part on Windows yet. On macOS it needs [another build](docs/install.md#--audio-on-windows-and-macos).
 
-## Three versions
+## Four versions
 
 - **The page** is the one in the picture at the top, with everything in it. [Open it](https://chaosrack.magnetosphere.net/#lorenz), or the [smaller TinyGo build](https://chaosrack.magnetosphere.net/tinygo/) of it.
 - **The desktop window** runs without a browser. On Linux type `chaosrack x11 start`, or use [the Gio build](docs/native-window.md) and type `chaosrack gio start`. The Android app is this one. You can [see it in a browser](https://chaosrack.magnetosphere.net/gio/) too.
 - **The canvas version** draws the whole rack as one picture. [Open it](https://chaosrack.magnetosphere.net/canvas/), or read [what it is for](docs/canvas-only.md).
+- **The hybrid version** is the page with its panel drawn as a picture, for tablets. [Open it](https://chaosrack.magnetosphere.net/hybrid/), or read [how it works](docs/hybrid.md).
 
-All three come from the same Go code. The program also [draws pictures and videos](docs/recording.md) from the command line.
+All four come from the same Go code. The program also [draws pictures and videos](docs/recording.md) from the command line.
 
 ## Where to read more
 

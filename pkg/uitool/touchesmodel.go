@@ -22,7 +22,7 @@ const modelRingsJS = `(function(){
   document.getElementById('mode-select').addEventListener('change',function(){__drawn++;if(!__up&&performance.now()-__moved<170)__early++});
   window.__up=true;document.addEventListener('pointerdown',function(){__up=false},true);document.addEventListener('pointerup',function(){__up=true},true);
   c.scrollIntoView({block:'center',inline:'center'});
-  window.__open=function(){return [].some.call(document.querySelectorAll('select'),function(s){try{return s.matches(':open')}catch(e){return false}})};
+  window.__open=function(){return !!document.querySelector(".panel-list")||[].some.call(document.querySelectorAll('select'),function(s){try{return s.matches(':open')}catch(e){return false}})};
 })()`
 
 // modelPosition is where the MODEL list stands, and modelName what it says.

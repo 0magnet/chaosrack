@@ -84,6 +84,21 @@ jobs:
           rm canvas.tar.gz
           cp assets/canvaswasm/index.html canvas/
           ls -l canvas
+      # The page with its panel on canvases, served at /hybrid/
+      # (docs/hybrid.md): the page at /go/ with a build of its own.
+      - name: add the hybrid page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mine="chaosrack-hybrid-$(git rev-parse --short=12 HEAD).tar.gz"
+          gh release download wasm --repo "$GITHUB_REPOSITORY" -p "$mine" -O "$RUNNER_TEMP/hybrid.tar.gz" \
+            || gh release download wasm --repo "$GITHUB_REPOSITORY" -p chaosrack-hybrid.tar.gz -O "$RUNNER_TEMP/hybrid.tar.gz"
+          mkdir -p hybrid
+          tar -xzf "$RUNNER_TEMP/hybrid.tar.gz" --strip-components=1 -C hybrid
+          sh scripts/hybrid-page.sh > hybrid/index.html
+          sha256sum hybrid/chaosrack-hybrid.wasm | cut -c1-16 > hybrid/built-from.txt
+          ls -l hybrid
       # chaosrack-gio built for a browser, served at /gio/ (docs/gio-wasm.md).
       - uses: actions/setup-go@v6
         with:

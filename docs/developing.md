@@ -32,7 +32,8 @@ chaosrack serve --audio
 ```
 
 `make tinywasm` (needs TinyGo; slow), `make metersworker` (the analyzers' Web
-Worker), `make canvas-wasm` (`/canvas/`) and `make wasms` (all of them) build the
+Worker), `make canvas-wasm` (`/canvas/`), `make hybrid-wasm` (`/hybrid/`) and
+`make wasms` (all of them) build the
 others. The builds are ignored
 by git. One left in `assets/` is what a binary built there serves, so a test
 fails when it is older than the source; delete it to go back to the published

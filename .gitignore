@@ -63,7 +63,9 @@
 /assets/sceneplayer/wasm_exec.js
 /assets/sceneplayer/player-tiny.wasm
 /assets/sceneplayer/tinygo_wasm_exec.js
-# make canvas-wasm likewise, for /canvas/.
+# make canvas-wasm and hybrid-wasm likewise, for /canvas/ and /hybrid/.
+/assets/hybridwasm/chaosrack-hybrid.wasm
+/assets/hybridwasm/wasm_exec.js
 /assets/canvaswasm/chaosrack-canvas.wasm
 /assets/canvaswasm/chaosrack-canvas.size
 /assets/canvaswasm/wasm_exec.js

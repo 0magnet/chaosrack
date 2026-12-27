@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -235,6 +235,11 @@ canvas-wasm: ## Build the canvas-only rack chaosrack serve has at /canvas/, into
 	@wc -c < "$(CANVASWASM)/chaosrack-canvas.wasm" | tr -d ' ' > "$(CANVASWASM)/chaosrack-canvas.size"
 	@ls -l "$(CANVASWASM)/chaosrack-canvas.wasm"
 
+hybrid-wasm: ## Build the page chaosrack serve has at /hybrid/, its panel drawn on canvases, into assets/hybridwasm (docs/hybrid.md)
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags hybrid -o assets/hybridwasm/chaosrack-hybrid.wasm ./cmd/chaosrack-hybrid
+	@cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/hybridwasm/wasm_exec.js
+	@ls -l assets/hybridwasm/chaosrack-hybrid.wasm
+
 # The Android app: chaosrack gio start in a Gio window, built by gogio from
 # the 0magnet fork. Needs ANDROID_HOME and ANDROID_NDK_ROOT. ANDROID_KEYSTORE
 # signs it, with its password in GOGIO_SIGNPASS; without one gogio signs it
@@ -397,7 +402,7 @@ tinysceneplayer: ## Rebuild the TinyGo scene player scene export --tinygo writes
 	@sh scripts/fix-sleepticks.sh assets/sceneplayer/tinygo_wasm_exec.js
 	@ls -l assets/sceneplayer/player-tiny.wasm
 
-wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer canvas-wasm ## Rebuild every embedded wasm binary
+wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer canvas-wasm hybrid-wasm ## Rebuild every embedded wasm binary
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
 control-check: ## Turn every control of the native rack and want something to change (about 13 minutes of CPU; go test takes one control in five)

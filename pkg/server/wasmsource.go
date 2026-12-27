@@ -52,7 +52,7 @@ func (s *wasmSource) load() (wasmBuild, error) {
 	if err != nil {
 		return wasmBuild{}, err
 	}
-	s.build = wasmBuild{wasm: wasm, exec: exec}
+	s.build = wasmBuild{wasm: wasm, exec: exec, stamp: wasmStamp(wasm)}
 	return s.build, nil
 }
 

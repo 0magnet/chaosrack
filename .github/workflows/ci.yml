@@ -110,9 +110,9 @@ jobs:
           go-version: stable
       # The standalone scene player rides in the bundle too, for scene export
       # in a release binary (docs/scenes.md "Standalone pages").
-      # The canvas-only rack is an asset of its own, so the page's bundle stays
-      # as small as it is (docs/canvas-only.md).
-      - run: make wasm metersworker sceneplayer canvas-wasm WASM_LDFLAGS="-s -w"
+      # The canvas-only rack and the hybrid page are assets of their own, so the
+      # page's bundle stays as small as it is (docs/canvas-only.md, hybrid.md).
+      - run: make wasm metersworker sceneplayer canvas-wasm hybrid-wasm WASM_LDFLAGS="-s -w"
       # The 0magnet/tinygo toolchain (develop, rebuilt on every push there),
       # not a release: it has the fixes this build depends on — finished
       # goroutine stacks handed back (tinygo-org/tinygo fb9b49d6; before it
@@ -189,13 +189,17 @@ jobs:
           gh release upload wasm chaosrack-wasm.tar.gz --clobber
           tar -czf chaosrack-canvas.tar.gz -C assets \
             canvaswasm/chaosrack-canvas.wasm canvaswasm/chaosrack-canvas.size canvaswasm/wasm_exec.js
-          canvas="chaosrack-canvas-${GITHUB_SHA::12}.tar.gz"
-          cp chaosrack-canvas.tar.gz "$canvas"
-          gh release upload wasm "$canvas" --clobber
-          gh release upload wasm chaosrack-canvas.tar.gz --clobber
+          tar -czf chaosrack-hybrid.tar.gz -C assets \
+            hybridwasm/chaosrack-hybrid.wasm hybridwasm/wasm_exec.js
+          for kind in canvas hybrid; do
+            own="chaosrack-$kind-${GITHUB_SHA::12}.tar.gz"
+            cp "chaosrack-$kind.tar.gz" "$own"
+            gh release upload wasm "$own" --clobber
+            gh release upload wasm "chaosrack-$kind.tar.gz" --clobber
+          done
           # Keep the twenty newest commits' bundles. A binary older than that
           # is served the newest, and told so.
-          for kind in wasm canvas; do
+          for kind in wasm canvas hybrid; do
             gh release view wasm --json assets \
               --jq '[.assets[] | select(.name | test("^chaosrack-'"$kind"'-[0-9a-f]{12}\\.tar\\.gz$"))] | sort_by(.createdAt) | reverse | .[20:] | .[].name' |
               while read -r old; do gh release delete-asset wasm "$old" --yes; done

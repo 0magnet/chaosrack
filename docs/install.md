@@ -41,6 +41,7 @@ Or without installing: `go run github.com/0magnet/chaosrack@main serve --audio`.
 | [127.0.0.1:8080/](http://127.0.0.1:8080/) | the rack, built with Go |
 | [127.0.0.1:8080/tinygo/](http://127.0.0.1:8080/tinygo/) | the same, built with TinyGo |
 | [127.0.0.1:8080/canvas/](http://127.0.0.1:8080/canvas/) | the rack drawn on a single canvas ([canvas-only.md](canvas-only.md)). Its wasm is downloaded only when that page is opened |
+| [127.0.0.1:8080/hybrid/](http://127.0.0.1:8080/hybrid/) | the rack with its panel drawn on canvases ([hybrid.md](hybrid.md)). Its wasm is downloaded only when that page is opened |
 
 `--audio` records the default PulseAudio/PipeWire monitor, which is whatever
 this machine is playing, and the page connects to it by itself. Without it the
@@ -116,6 +117,9 @@ With `--wasm` these are missing unless you add them:
 - `/canvas/`. Compile it with
   `GOENV=off GOBIN= GOOS=js GOARCH=wasm go install -tags canvasonly github.com/0magnet/chaosrack/cmd/chaosrack-canvas@main`
   and add `--wasm "$(go env GOPATH)/bin/js_wasm/chaosrack-canvas"`.
+- `/hybrid/`. Compile it with
+  `GOENV=off GOBIN= GOOS=js GOARCH=wasm go install -tags hybrid github.com/0magnet/chaosrack/cmd/chaosrack-hybrid@main`
+  and add `--wasm "$(go env GOPATH)/bin/js_wasm/chaosrack-hybrid"`.
 
 `chaosrack scene export` needs the standalone scene player, which `go install`
 does not include either. Run `make sceneplayer` and `go install .` in a checkout

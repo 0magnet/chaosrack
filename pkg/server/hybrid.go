@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/0magnet/chaosrack/assets/hybridwasm"
 	"github.com/0magnet/chaosrack/pkg/wasmfetch"
 )
 
@@ -38,6 +39,7 @@ func mountHybrid(r *gin.Engine, s *wasmSource, exec []byte, data func(*gin.Conte
 	r.GET(hybridURL, page)
 	r.GET(hybridURL+"index.html", page)
 	r.GET(hybridWasmURL, s.file("application/wasm", func(b wasmBuild) []byte { return b.wasm }))
+	r.GET(hybridURL+"built-from.txt", s.file("text/plain; charset=utf-8", func(b wasmBuild) []byte { return b.stamp }))
 }
 
 // exec is the wasm_exec.js of a build that is here already.
@@ -45,4 +47,12 @@ func (s *wasmSource) exec() []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.build.exec
+}
+
+// hybridOwn is the build this binary holds, if it does.
+func hybridOwn() wasmBuild {
+	if len(hybridwasm.Wasm) == 0 {
+		return wasmBuild{}
+	}
+	return wasmBuild{wasm: hybridwasm.Wasm, exec: hybridwasm.WasmExec, stamp: wasmStamp(hybridwasm.Wasm)}
 }

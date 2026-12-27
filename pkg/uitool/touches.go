@@ -8,7 +8,9 @@ package uitool
 // the edges move and size the window, a tap elsewhere and Enter let a text
 // field go, a list opens, a tap on the MODEL knob lists the models and a turn
 // steps them, and two fingers size the rack. On the canvas-only
-// rack (/canvas/) a tap lists the models and a turn steps them.
+// rack (/canvas/) a tap lists the models and a turn steps them. The page with
+// its panel on canvases (/hybrid/) has all that the page at / has, and what a
+// finger does shows on them.
 //
 // The touches are the browser's own (Input.dispatchTouchEvent), in Chromium.
 // What an iPad's WebKit does with them is not shown by this.
@@ -25,6 +27,8 @@ import (
 )
 
 var touchesOnly = fs.String("touches-only", "", "touches: the checks whose names begin so, all when empty")
+
+var touchesPages = fs.String("touches-pages", "/ /hybrid/ /canvas/", "touches: the pages checked")
 
 // touchesScreens are an iPad's screen, both ways round.
 var touchesScreens = [][2]int{{1024, 768}, {768, 1024}}
@@ -273,7 +277,13 @@ func (d *dragsCheck) touchesLists(name string) {
 	at := d.seen("#touches-list")
 	d.c.Eval(`window.__mouse=[]`)
 	d.tap(at)
-	d.expect(d.yes(`__mouse.some(function(m){return m[0].id==='touches-list'&&!m[1]})`), name+": a tap on a display's list is left to open it")
+	if d.yes(`!!document.querySelector('.panel-canvas')`) {
+		d.expect(d.yes(`!!document.querySelector('.panel-list')`), name+": a tap on a display opens the list on a canvas")
+		d.escape()
+		d.expect(d.yes(`!document.querySelector('.panel-list')`), name+": and Escape closes it")
+	} else {
+		d.expect(d.yes(`__mouse.some(function(m){return m[0].id==='touches-list'&&!m[1]})`), name+": a tap on a display's list is left to open it")
+	}
 	d.expect(d.yes(`document.querySelector('#touches-list').options.length>1`), name+": with its positions in it")
 	d.c.Eval(`(function(){var l=document.querySelector('#touches-list');l.selectedIndex=1;l.dispatchEvent(new Event('change',{bubbles:true}))})()`)
 	d.expect(d.yes(`document.activeElement!==document.querySelector('#touches-list')&&document.querySelector('#touches-list').previousElementSibling.ledSel.selectedIndex===1`), name+": a choice from it is taken, and it lets the keyboard go")
@@ -343,6 +353,12 @@ func (d *dragsCheck) touchesDesk(name string) {
 	d.picture(strings.ReplaceAll(name, " ", "-"))
 }
 
+// touchesCheck is one of the checks, by its name.
+type touchesCheck struct {
+	name string
+	run  func(string)
+}
+
 func runTouches() {
 	c, err := dial()
 	if err != nil {
@@ -350,38 +366,51 @@ func runTouches() {
 	}
 	_ = c.Close() //nolint:errcheck // every check has a tab of its own
 	d := &dragsCheck{}
+	page := []touchesCheck{
+		{"keys", d.touchesKeys}, {"knobs", d.touchesKnobs}, {"scroll", d.touchesScroll}, {"keyboard", d.touchesKeyboard},
+		{"lists", d.touchesLists}, {"pinch", d.touchesPinch}, {"window", d.touchesWindow}, {"desk", d.touchesDesk},
+		{"model", d.touchesModel},
+	}
+	checks := map[string][]touchesCheck{
+		"/": page, hybridPage: append(page[:len(page):len(page)], touchesCheck{"painted", d.touchesPainted}),
+		"/canvas/": {{"canvas", d.touchesCanvas}},
+	}
 	for _, screen := range touchesScreens {
 		d.screen = screen
-		for _, check := range []struct {
-			name string
-			run  func(string)
-		}{
-			{"keys", d.touchesKeys}, {"knobs", d.touchesKnobs}, {"scroll", d.touchesScroll}, {"keyboard", d.touchesKeyboard},
-			{"lists", d.touchesLists}, {"pinch", d.touchesPinch}, {"window", d.touchesWindow}, {"desk", d.touchesDesk},
-			{"model", d.touchesModel}, {"canvas", d.touchesCanvas},
-		} {
-			if !strings.HasPrefix(check.name, *touchesOnly) {
-				continue
-			}
-			d.phone()
-			if check.name == "canvas" {
-				d.visit("/canvas/")
-				d.expect(d.within(60*time.Second, canvasModelJS+`!==''`), "canvas: the rack runs")
-				check.run(fmt.Sprintf("%dx%d %s", screen[0], screen[1], check.name))
+		for _, path := range strings.Fields(*touchesPages) {
+			for _, check := range checks[path] {
+				if !strings.HasPrefix(check.name, *touchesOnly) {
+					continue
+				}
+				d.phone()
+				if path == "/canvas/" {
+					d.visit(path)
+				} else {
+					d.open(path)
+				}
+				d.touchesUp(path, check.name)
+				check.run(strings.TrimSpace(fmt.Sprintf("%s %dx%d %s", strings.Trim(path, "/"), screen[0], screen[1], check.name)))
 				d.c.Eval(`localStorage.clear()`)
-				continue
 			}
-			d.open("/")
-			d.expect(d.within(60*time.Second, `!!window.__crBootDone&&!!`+touchesWindowJS), check.name+": the rack is up")
-			d.c.Eval(touchesSetUpJS)
-			d.c.Eval(`document.querySelector('#tm-tempo').closest('.pcell').querySelector('.knob').id='touches-tempo'`)
-			time.Sleep(2 * time.Second)
-			check.run(fmt.Sprintf("%dx%d %s", screen[0], screen[1], check.name))
-			d.c.Eval(`localStorage.clear()`)
 		}
 	}
 	if d.failed > 0 {
 		fmt.Println(d.failed, "failed")
 		exit(1)
 	}
+}
+
+// touchesUp waits for the page at path, and sets it up for a check.
+func (d *dragsCheck) touchesUp(path, name string) {
+	if path == "/canvas/" {
+		d.expect(d.within(60*time.Second, canvasModelJS+`!==''`), "canvas: the rack runs")
+		return
+	}
+	d.expect(d.within(60*time.Second, `!!window.__crBootDone&&!!`+touchesWindowJS), name+": the rack is up")
+	if path == hybridPage {
+		d.expect(d.within(20*time.Second, `document.documentElement.classList.contains('panel-drawn')`), name+": and drawn")
+	}
+	d.c.Eval(touchesSetUpJS)
+	d.c.Eval(`document.querySelector('#tm-tempo').closest('.pcell').querySelector('.knob').id='touches-tempo'`)
+	time.Sleep(2 * time.Second)
 }

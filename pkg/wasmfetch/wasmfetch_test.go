@@ -258,33 +258,38 @@ func TestAnAppReadsTheBundleInItsAPK(t *testing.T) {
 	}
 }
 
-// The canvas-only rack is a bundle of its own: asking for one kind never
-// downloads the other.
-func TestTheCanvasOnlyRackIsItsOwnBundle(t *testing.T) {
-	now := time.Now()
-	files := map[string]string{}
-	for _, n := range canvasNames {
-		files[n] = "canvas:" + n
-	}
-	rel := &served{bundles: map[string][]byte{
-		Latest: pack(t, whole("page")), canvasArchive.name("aaaaaaaaaaaabbbb"): pack(t, files),
-	}}
-	src, _ := source(t, rel, &now)
-	if _, err := src.Bundle(""); err != nil {
-		t.Fatal(err)
-	}
-	if len(rel.asked) != 1 || rel.asked[0] != Latest {
-		t.Errorf("the page's bundle asked for %v", rel.asked)
-	}
-	rel.asked = nil
-	b, err := src.archive(canvasArchive, "aaaaaaaaaaaabbbb")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(rel.asked) != 1 || rel.asked[0] != "chaosrack-canvas-aaaaaaaaaaaa.tar.gz" {
-		t.Errorf("the canvas-only bundle asked for %v", rel.asked)
-	}
-	if len(b) != 2 || string(b[canvasNames[0]]) != "canvas:"+canvasNames[0] {
-		t.Errorf("the canvas-only bundle read as %d files", len(b))
+// The canvas-only rack and the hybrid page are bundles of their own: asking for
+// one kind never
+// downloads another.
+func TestAPageWithItsOwnBuildHasItsOwnBundle(t *testing.T) {
+	const commit = "aaaaaaaaaaaabbbb"
+	for want, a := range map[string]archive{
+		"chaosrack-canvas-aaaaaaaaaaaa.tar.gz": canvasArchive,
+		"chaosrack-hybrid-aaaaaaaaaaaa.tar.gz": hybridArchive,
+	} {
+		now := time.Now()
+		files := map[string]string{}
+		for _, n := range a.files {
+			files[n] = "own:" + n
+		}
+		rel := &served{bundles: map[string][]byte{Latest: pack(t, whole("page")), a.name(commit): pack(t, files)}}
+		src, _ := source(t, rel, &now)
+		if _, err := src.Bundle(""); err != nil {
+			t.Fatal(err)
+		}
+		if len(rel.asked) != 1 || rel.asked[0] != Latest {
+			t.Errorf("the page's bundle asked for %v", rel.asked)
+		}
+		rel.asked = nil
+		b, err := src.archive(a, commit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(rel.asked) != 1 || rel.asked[0] != want {
+			t.Errorf("asked for %v, want %s", rel.asked, want)
+		}
+		if len(b) != 2 || string(b[a.files[0]]) != "own:"+a.files[0] {
+			t.Errorf("%s read as %d files", want, len(b))
+		}
 	}
 }
