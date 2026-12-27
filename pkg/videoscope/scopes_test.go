@@ -487,8 +487,90 @@ func TestScriptHasTheSameSizes(t *testing.T) {
 		t.Errorf("the script has not %q", want)
 	}
 	set := Settings{HD: true, Line: 7, Gain: 2}
-	step := set.Step(Look{Beam: 1, Tinted: true})
-	if step[1] != 7 || step[12] != 1 || math.Abs(float64(step[2])-2*VectorSize/1.4) > 1e-3 {
+	step := set.Step(Look{Beam: 0.5}, Look{Beam: 2, Tinted: true})
+	if step[1] != 7 || step[12] != 1 || step[3] != 0.5 || step[15] != 2 || step[16] != 1 || math.Abs(float64(step[2])-2*VectorSize/1.4) > 1e-3 {
 		t.Errorf("a step is %v", step)
+	}
+}
+
+// TestKnobsMoveTheTraces has gain, position and turn put a color where they say, on
+// either way of counting, and what leaves the screen be left out.
+func TestKnobsMoveTheTraces(t *testing.T) {
+	top := func(s *Scopes) int {
+		for i, n := range s.wave[0][:WaveformWide*WaveformHigh] {
+			if n > 0 {
+				return i / WaveformWide
+			}
+		}
+		return -1
+	}
+	row := func(level float64) int { return int(math.Floor((levelTop - 255*level) / levelsRow)) }
+	f := filled(64, 48, 51, 51, 51) // 20%
+	for _, show := range []Show{ShowLuma, ShowParade, ShowOverlay} {
+		var s Scopes
+		for _, c := range []struct{ gain, position, at float64 }{{0, 0, 0.2}, {2, 0, 0.4}, {0.5, 0, 0.1}, {5, -0.5, 0.5}, {1, 0.7, 0.9}} {
+			s.Read(f, Settings{Show: show, WaveGain: c.gain, WavePosition: c.position})
+			if got, want := top(&s), row(c.at); got < want-1 || got > want+1 {
+				t.Errorf("show %d: 20%% at gain %v and position %v is in row %d, not %d", show, c.gain, c.position, got, want)
+			}
+		}
+		for _, off := range []Settings{{WaveGain: 5, WavePosition: 1}, {WaveGain: 0.1, WavePosition: -1}} {
+			off.Show = show
+			s.Read(f, off)
+			if top(&s) != -1 {
+				t.Errorf("show %d: what is off the screen is in row %d", show, top(&s))
+			}
+		}
+	}
+	red := filled(64, 48, 255, 0, 0)
+	x, y := SD.VectorAt(1, 0, 0)
+	for _, turn := range []float64{0, 90, -45, 180} {
+		var s Scopes
+		s.Read(red, Settings{Turn: turn, Gain: 0.8})
+		sin, cos := math.Sincos(turn * math.Pi / 180)
+		cx, cy := cellOf(0.8*(x*cos-y*sin), 0.8*(x*sin+y*cos))
+		var near uint32
+		for dy := -1; dy <= 1; dy++ {
+			for dx := -1; dx <= 1; dx++ {
+				near += s.vector[(cy+dy)*VectorSize+cx+dx]
+			}
+		}
+		if near == 0 {
+			t.Errorf("red turned by %v is not at %d, %d", turn, cx, cy)
+		}
+		if p := s.PaintVector(nil, Look{Beam: 1, Tinted: true})[4*(cy*VectorSize+cx):]; p[0] < 200 || p[1] > 90 || p[2] > 90 {
+			t.Errorf("red turned by %v is tinted %v", turn, p[:3])
+		}
+	}
+}
+
+// TestOlderWaveformsAreFewerAndDimmer has a still picture's depth not be a plain block.
+func TestOlderWaveformsAreFewerAndDimmer(t *testing.T) {
+	var c Cloud
+	f := photo(160, 120)
+	for range 80 {
+		c.ReadWaveform(f, Settings{}, ShapeTime, 1./30)
+	}
+	points, light := map[float32]int{}, map[float32]float32{}
+	for i, l := range c.Lights {
+		z := c.Points[3*i+2]
+		points[z]++
+		light[z] = max(light[z], l)
+	}
+	if len(points) != timeSheets {
+		t.Fatalf("%d sheets", len(points))
+	}
+	if points[-1]*3 > points[1] || light[-1] > 0.3*light[1] {
+		t.Errorf("the oldest has %d points as bright as %v, and the newest %d and %v", points[-1], light[-1], points[1], light[1])
+	}
+	wide := testpattern.Draw(testpattern.Ramp, 0, 640, 100, nil)
+	for shape := range ShapeCount {
+		c = Cloud{}
+		c.ReadWaveform(wide, Settings{}, shape, 0)
+		for i := 0; i < len(c.Points); i += 3 {
+			if x := c.Points[i]; x < -WaveformHalfWide || x > WaveformHalfWide {
+				t.Fatalf("shape %d: a wide picture's waveform goes to %v", shape, x)
+			}
+		}
 	}
 }

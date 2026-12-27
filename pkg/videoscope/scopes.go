@@ -28,6 +28,8 @@ const (
 	vectorReach = 0.7
 	// GainMost is the most that the vectorscope is turned up.
 	GainMost = 8
+	// WaveGainMost is the most of the waveform's.
+	WaveGainMost = 5
 	// samplesMost bounds how many of a picture's pixels are read. A larger picture
 	// has some left out, others in each row.
 	samplesMost = 1 << 16
@@ -53,8 +55,12 @@ type Settings struct {
 	Line int
 	// HD is to use the HD matrix, not SD's.
 	HD bool
-	// Gain turns the vectorscope up, for a pale picture. 0 is 1.
-	Gain float64
+	// WaveGain turns the waveform up from black, 0 is 1, and WavePosition moves it up
+	// by a part of the way from black to white, from -1 to 1.
+	WaveGain, WavePosition float64
+	// Gain turns the vectorscope up, for a pale picture. 0 is 1. Turn turns it, in
+	// degrees against the clock.
+	Gain, Turn float64
 }
 
 // Matrix is the one that s asks for.
@@ -72,14 +78,27 @@ func (s *Settings) gain() float64 {
 	return min(s.Gain, GainMost)
 }
 
+func (s *Settings) waveGain() float64 {
+	if s.WaveGain <= 0 {
+		return 1
+	}
+	return min(s.WaveGain, WaveGainMost)
+}
+
+func (s *Settings) wavePosition() float64 { return min(max(s.WavePosition, -1), 1) }
+
+// sameLanes reports whether s puts every color where of does.
+func (s *Settings) sameLanes(of *Settings) bool {
+	return s.HD == of.HD && s.gain() == of.gain() && s.Turn == of.Turn && s.waveGain() == of.waveGain() && s.wavePosition() == of.wavePosition()
+}
+
 // A signal's row on the waveform and its place on the vectorscope lie in one number,
 // 21 bits each with 10 of them for the part of a cell, so one sum makes all three.
 const (
 	laneBits  = 21
 	laneParts = 10
 	laneMask  = 1<<(laneBits-laneParts) - 1
-	// laneMiddle is added to the place across and down the vectorscope, which keeps
-	// what is off its screen above 0.
+	// laneMiddle is added to all three, which keeps what is off a screen above 0.
 	laneMiddle = 1 << (laneBits - laneParts - 1)
 )
 
@@ -92,7 +111,7 @@ type Scopes struct {
 	counts int // how many pixels were read
 
 	// lanes are what a level of red, of green and of blue adds to the three places,
-	// and rows the row of a level by itself.
+	// and rows the row of a level by itself, WaveformHigh for one off the screen.
 	lanes    [3][256]uint64
 	rows     [256]int
 	lanesFor Settings
@@ -104,7 +123,7 @@ type Scopes struct {
 	wavesTone  [3]toneTable
 	vectorTone toneTable
 	tint       []byte // the color of each place on the vectorscope
-	tintHD     bool
+	tintFor    Settings
 }
 
 // place is where a pixel of a row begins in its bytes, and the waveform's column.
@@ -115,26 +134,24 @@ func (s *Scopes) start() {
 		return
 	}
 	for i := range s.wave {
-		s.wave[i] = make([]uint32, WaveformWide*WaveformHigh)
+		s.wave[i] = make([]uint32, WaveformWide*(WaveformHigh+1)) // the last row for what is off it
 	}
 	s.vector = make([]uint32, VectorSize*VectorSize)
-	for l := range s.rows {
-		s.rows[l] = int((levelTop - float64(l)) / levelsRow)
-	}
 	s.lanesSet(Settings{})
 }
 
 // lanesSet works out the lanes for the matrix and gain of set.
 func (s *Scopes) lanesSet(set Settings) {
-	m, k := set.Matrix(), set.gain()*VectorSize/2/vectorReach
+	m, k, wave := set.Matrix(), set.gain()*VectorSize/2/vectorReach, set.waveGain()
+	turn, up := math.Sincos(set.Turn * math.Pi / 180)
 	for c := range s.lanes {
 		for l := range 256 {
 			var one [3]float64
 			one[c] = float64(l) / 255
 			y, u, v := m.YUV(one[0], one[1], one[2])
-			row, across, down := -y*255/levelsRow, u*k, -v*k
+			row, across, down := -y*wave*255/levelsRow, (u*up-v*turn)*k, -(u*turn+v*up)*k
 			if c == 0 {
-				row += levelTop / levelsRow
+				row += laneMiddle + (levelTop-255*set.wavePosition())/levelsRow
 				across += laneMiddle + VectorSize/2.
 				down += laneMiddle + VectorSize/2.
 			}
@@ -142,6 +159,13 @@ func (s *Scopes) lanesSet(set Settings) {
 				return uint64(int64(math.Round(x * (1 << laneParts)))) //nolint:gosec // less than 0 is to wrap, for the sum to be right
 			}
 			s.lanes[c][l] = part(row) + part(across)<<laneBits + part(down)<<(2*laneBits)
+		}
+	}
+	for l := range s.rows {
+		row := math.Floor((levelTop - float64(l)*wave - 255*set.wavePosition()) / levelsRow)
+		s.rows[l] = WaveformHigh
+		if row >= 0 && row < WaveformHigh {
+			s.rows[l] = int(row)
 		}
 	}
 	s.lanesFor = set
@@ -174,7 +198,7 @@ func (s *Scopes) Read(f *videoin.Frame, set Settings) {
 	if f == nil || f.W <= 0 || f.H <= 0 || len(f.Pix) < 4*f.W*f.H {
 		return
 	}
-	if set.HD != s.lanesFor.HD || set.gain() != s.lanesFor.gain() {
+	if !set.sameLanes(&s.lanesFor) {
 		s.lanesSet(set)
 	}
 	s.placesSet(f.W)
@@ -200,12 +224,12 @@ func (s *Scopes) Read(f *videoin.Frame, set Settings) {
 }
 
 func (s *Scopes) rowLuma(row []byte, i, step int) {
-	wave, vector, red, green, blue := s.wave[0][:WaveformWide*WaveformHigh], s.vector[:VectorSize*VectorSize], &s.lanes[0], &s.lanes[1], &s.lanes[2]
+	wave, vector, red, green, blue := s.wave[0][:WaveformWide*(WaveformHigh+1)], s.vector[:VectorSize*VectorSize], &s.lanes[0], &s.lanes[1], &s.lanes[2]
 	for ; i < len(s.places); i += step {
 		at := s.places[i]
 		c := binary.LittleEndian.Uint32(row[at.at:])
 		sum := red[c&255] + green[c>>8&255] + blue[c>>16&255]
-		wave[int(sum>>laneParts&laneMask)*WaveformWide+at.column]++
+		wave[min(uint32(sum>>laneParts&laneMask)-laneMiddle, WaveformHigh)*WaveformWide+uint32(at.column)]++ //nolint:gosec // a column is 0 to 255
 		across, down := uint32(sum>>(laneBits+laneParts)&laneMask)-laneMiddle, uint32(sum>>(2*laneBits+laneParts))-laneMiddle
 		if across < VectorSize && down < VectorSize {
 			vector[down*VectorSize+across]++

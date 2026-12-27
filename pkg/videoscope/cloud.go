@@ -185,6 +185,9 @@ func (m *Matrix) Cage(gain float64) []float32 {
 	return out
 }
 
+// WaveformHalfWide is the most of a waveform's half width, that of a picture 16 to 9.
+const WaveformHalfWide = 16. / 9
+
 // Shape is what the waveform has as its depth.
 type Shape int
 
@@ -206,6 +209,8 @@ const (
 	timeSheets           = 24
 	// timeStep is the seconds from a sheet to the next.
 	timeStep = 0.1
+	// thinSheets is how many sheets go by for one point fewer to be left of each.
+	thinSheets = 5
 )
 
 // sheet is the points of one waveform, without their depth.
@@ -216,7 +221,7 @@ type sheet struct {
 }
 
 // ReadWaveform makes c the waveform of a picture as shape says, seconds after the
-// last. It is 2 high, and as wide as the picture then is.
+// last. It is 2 high, and as wide as the picture then is, up to WaveformHalfWide.
 func (c *Cloud) ReadWaveform(f *videoin.Frame, set Settings, shape Shape, seconds float64) {
 	c.empty()
 	m := set.Matrix()
@@ -244,11 +249,12 @@ func (c *Cloud) ReadWaveform(f *videoin.Frame, set Settings, shape Shape, second
 	}
 }
 
+// aspect is half the waveform's width, a unit for half its height.
 func aspect(f *videoin.Frame) float32 {
 	if f == nil || f.H <= 0 {
 		return 1
 	}
-	return float32(f.W) / float32(f.H)
+	return min(float32(f.W)/float32(f.H), WaveformHalfWide)
 }
 
 // time keeps a sheet each timeStep, and puts them all.
@@ -270,8 +276,13 @@ func (c *Cloud) time(f *videoin.Frame, m *Matrix, seconds float64) {
 	for age := range timeSheets {
 		s := &c.sheets[(c.next-age+timeSheets)%timeSheets]
 		z := 1 - 2*float32(age)/(timeSheets-1)
-		for i, at := range s.at {
-			c.put(at[0], at[1], z, s.colors[i], s.lights[i]*(1-0.7*float32(age)/timeSheets))
+		// An older one is dimmer, and has only each second point, then each third.
+		fresh, every := 1-float32(age)/timeSheets, 1+age/thinSheets
+		if age > 0 {
+			fresh *= 0.7 * fresh
+		}
+		for i := age % every; i < len(s.at); i += every {
+			c.put(s.at[i][0], s.at[i][1], z, s.colors[i], s.lights[i]*fresh)
 		}
 	}
 }

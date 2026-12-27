@@ -1,6 +1,9 @@
 package videoscope
 
-import _ "embed" // the script
+import (
+	_ "embed" // the script
+	"math"
+)
 
 // Script is both scopes on a graphics card, as the body of a JavaScript function of a
 // canvas: PaintWaveform's picture at its left and PaintVector's beside it.
@@ -12,23 +15,28 @@ import _ "embed" // the script
 var Script string
 
 // StepCount is how many numbers a Step has.
-const StepCount = 16
+const StepCount = 20
 
 // Step is what Script is told besides the picture.
 type Step [StepCount]float32
 
-// Step is s and look for Script. s.Line is to be no more than the picture has.
-func (s *Settings) Step(look Look) (out Step) {
+// Step is s for Script, with the looks that the waveform and the vectorscope are painted
+// with. s.Line is to be no more than the picture has.
+func (s *Settings) Step(waveform, vector Look) (out Step) {
 	m := s.Matrix()
+	tinted := 0.
+	if vector.Tinted {
+		tinted = 1
+	}
+	turn, up := math.Sincos(s.Turn * math.Pi / 180)
 	for i, x := range [...]float64{
-		float64(s.Show), float64(s.Line), s.gain() * VectorSize / 2 / vectorReach, max(look.Beam, 0),
+		float64(s.Show), float64(s.Line), s.gain() * VectorSize / 2 / vectorReach, max(waveform.Beam, 0),
 		m.red, m.green, m.blue, m.u,
-		m.v, float64(look.Color[0]) / 255, float64(look.Color[1]) / 255, float64(look.Color[2]) / 255,
+		m.v, float64(waveform.Color[0]) / 255, float64(waveform.Color[1]) / 255, float64(waveform.Color[2]) / 255,
+		tinted, s.waveGain(), 255 * s.wavePosition(), max(vector.Beam, 0),
+		up, turn,
 	} {
 		out[i] = float32(x)
-	}
-	if look.Tinted {
-		out[12] = 1
 	}
 	return out
 }

@@ -216,7 +216,7 @@ func (s *Scopes) PaintVector(dst []byte, look Look) []byte {
 	want := toneFor{look.Color, max(look.Beam, 0), spotWhole * float64(s.counts), vectorRange}
 	if look.Tinted {
 		want.color = [3]byte{255, 255, 255}
-		s.tintSet(s.read.HD)
+		s.tintSet(s.read)
 	}
 	s.vectorTone.set(want)
 	s.spots.set(s.vector, VectorSize, VectorSize)
@@ -244,18 +244,21 @@ func (s *Scopes) PaintVector(dst []byte, look Look) []byte {
 }
 
 // tintSet works out the color of each place on the vectorscope: its hue as bright as
-// a screen has it, paler toward the middle.
-func (s *Scopes) tintSet(hd bool) {
-	if s.tint != nil && s.tintHD == hd {
+// a screen has it, paler toward the middle. It turns with the picture.
+func (s *Scopes) tintSet(set Settings) {
+	if s.tint != nil && s.tintFor.HD == set.HD && s.tintFor.Turn == set.Turn {
 		return
 	}
-	s.tint, s.tintHD = make([]byte, 3*VectorSize*VectorSize), hd
-	set := Settings{HD: hd}
+	if s.tint == nil {
+		s.tint = make([]byte, 3*VectorSize*VectorSize)
+	}
+	s.tintFor = set
 	m := set.Matrix()
+	turn, up := math.Sincos(set.Turn * math.Pi / 180)
 	for i := range VectorSize * VectorSize {
 		u := (float64(i%VectorSize) - VectorSize/2) / (VectorSize / 2)
 		v := (VectorSize/2 - float64(i/VectorSize)) / (VectorSize / 2)
-		r, g, b := m.RGB(0, u, v)
+		r, g, b := m.RGB(0, u*up+v*turn, v*up-u*turn)
 		low := min(r, g, b)
 		wide := max(r, g, b) - low
 		pale := 1 - min(math.Hypot(u, v)*2.5, 0.85)

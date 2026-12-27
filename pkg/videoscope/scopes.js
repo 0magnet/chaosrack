@@ -8,7 +8,7 @@ precision highp int;
 precision highp sampler2D;
 const int waveWide = ${waveWide}, waveHigh = ${waveHigh}, side = ${side}, paradeWide = ${paradeWide};
 const vec2 size = vec2(${wide}, ${high});
-uniform vec4 s[4]; // show, line, cells for a U or V of 1, beam; the brightness's weights and U's; V's, the phosphor's color; tinted
+uniform vec4 s[5]; // show, line, cells for a U or V of 1, the waveform's beam; the brightness's weights and U's; V's, the phosphor's color; tinted, the waveform's gain and position, the vectorscope's beam; its turn's cosine and sine
 `;
 // Every pixel that is read is a point, which adds 1 to the cell it falls on.
 const count = head + `
@@ -35,9 +35,11 @@ void main() {
 				one = vec4(1);
 			}
 		}
-		at = ivec2(column, int((280.5 - l) / 2.));
+		at = ivec2(column, floor((280.5 - l * s[3].y - s[3].z) / 2.));
+		if (at.y < 0 || at.y >= waveHigh) return;
 	} else {
-		vec2 uv = vec2(s[1].w, -s[2].x) * (c.br - l) / 255. * s[0].z + float(side) / 2.;
+		vec2 uv = vec2(s[1].w, s[2].x) * (c.br - l) / 255. * s[0].z;
+		uv = vec2(uv.x * s[4].x - uv.y * s[4].y, -uv.x * s[4].y - uv.y * s[4].x) + float(side) / 2.;
 		at = ivec2(floor(uv));
 		if (min(at.x, at.y) < 0 || max(at.x, at.y) >= side) return;
 		at.x += waveWide;
@@ -56,8 +58,8 @@ const paint = head + `
 uniform sampler2D cells;
 uniform float counts;
 out vec4 o;
-vec3 bright(vec3 n, float all, float reach) {
-	return min(log(1. + reach * s[0].w * n / (64. * all)) / log(1. + reach), 1.);
+vec3 bright(vec3 n, float beam, float all, float reach) {
+	return min(log(1. + reach * beam * n / (64. * all)) / log(1. + reach), 1.);
 }
 vec3 lit(vec3 color, float b) {
 	float white = 2.4 * max(b - .75, 0.);
@@ -85,14 +87,15 @@ void main() {
 	const vec3 red = vec3(255, 72, 60) / 255., green = vec3(70, 235, 90) / 255., blue = vec3(80, 130, 255) / 255.;
 	if (!wave) {
 		vec2 at = vec2(p.x - waveWide - side / 2, side / 2 - p.y) / float(side / 2);
-		float b = bright(n, counts, 50000.).r;
+		at = vec2(at.x * s[4].x + at.y * s[4].y, at.y * s[4].x - at.x * s[4].y);
+		float b = bright(n, s[3].w, counts, 50000.).r;
 		o.rgb = s[3].x > 0. ? tint(at) * lit(vec3(1), b) : lit(s[2].yzw, b);
 	} else if (s[0].x == 0.) {
-		o.rgb = lit(s[2].yzw, bright(n, counts / float(waveWide), 5000.).r);
+		o.rgb = lit(s[2].yzw, bright(n, s[0].w, counts / float(waveWide), 5000.).r);
 	} else if (s[0].x == 1.) {
-		o.rgb = lit(p.x < paradeWide ? red : p.x < 2 * paradeWide ? green : blue, bright(n, counts / float(paradeWide), 5000.).r);
+		o.rgb = lit(p.x < paradeWide ? red : p.x < 2 * paradeWide ? green : blue, bright(n, s[0].w, counts / float(paradeWide), 5000.).r);
 	} else {
-		vec3 b = bright(n, counts / float(waveWide), 5000.);
+		vec3 b = bright(n, s[0].w, counts / float(waveWide), 5000.);
 		o.rgb = min(lit(red, b.r) + lit(green, b.g) + lit(blue, b.b), 1.);
 	}
 }`;
