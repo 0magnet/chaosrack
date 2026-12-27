@@ -34,6 +34,8 @@ const (
 	// fingerJumpMost is the most one move turns, in radians: more is a finger
 	// that crossed the middle.
 	fingerJumpMost = math.Pi / 2
+	// fingerRestMost is how far, in screen pixels, a finger strays and still rests.
+	fingerRestMost = 2
 )
 
 // FingerDetentDeg is how far a finger turns a selector of n options a step,
@@ -61,16 +63,27 @@ type FingerTurn struct {
 	last   [2]float64
 	turned float64
 	moving bool
+	rest   [2]float64 // where it last rested
 }
 
 // FingerPress is a finger down at dx, dy screen pixels from the middle of a
 // knob, on a ring of radius.
 func FingerPress(dx, dy, radius float64) FingerTurn {
-	return FingerTurn{radius: radius, from: [2]float64{dx, dy}, last: [2]float64{dx, dy}}
+	return FingerTurn{radius: radius, from: [2]float64{dx, dy}, last: [2]float64{dx, dy}, rest: [2]float64{dx, dy}}
 }
 
 // Moving reports whether the finger has gone further than a tap.
 func (f *FingerTurn) Moving() bool { return f.moving }
+
+// Strayed reports whether the finger has gone on from where it rested, which
+// is where it is now. A turn settles once it has not for FingerSettle.
+func (f *FingerTurn) Strayed() bool {
+	if math.Hypot(f.last[0]-f.rest[0], f.last[1]-f.rest[1]) <= fingerRestMost {
+		return false
+	}
+	f.rest = f.last
+	return true
+}
 
 // Move takes the finger to dx, dy, on the knob or off it, and gathers the turn.
 func (f *FingerTurn) Move(dx, dy float64) {

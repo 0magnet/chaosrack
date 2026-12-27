@@ -193,6 +193,9 @@ func (c *Canvas) fingerMove(x, y float64) {
 			f.value = controlsurface.OptionStepped(&ctl, dir, true)
 		}
 	}
+	if headings != nil && (f.turn.Strayed() || f.value != before) {
+		f.settleAt = c.now().Add(controlhand.FingerSettle)
+	}
 	if f.value == before {
 		return
 	}
@@ -200,7 +203,6 @@ func (c *Canvas) fingerMove(x, y float64) {
 		c.set(c.drag.control, f.value)
 		return
 	}
-	f.settleAt = c.now().Add(controlhand.FingerSettle)
 	c.optionShow(c.drag.control, f.value)
 }
 

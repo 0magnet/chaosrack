@@ -74,3 +74,16 @@ func TestAFingersDetentIsWideEnough(t *testing.T) {
 		t.Errorf("4 options step every %v degrees, want the mouse's 90", d)
 	}
 }
+
+func TestFingerStrayed(t *testing.T) {
+	f := FingerPress(10, 0, 12)
+	for _, at := range []struct {
+		x, y    float64
+		strayed bool
+	}{{11, 0, false}, {11, 1, false}, {10, 3, true}, {10, 4, false}, {10, 6, true}} {
+		f.Move(at.x, at.y)
+		if got := f.Strayed(); got != at.strayed {
+			t.Errorf("at %v, %v strayed is %v", at.x, at.y, got)
+		}
+	}
+}
