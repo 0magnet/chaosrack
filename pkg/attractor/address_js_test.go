@@ -139,7 +139,8 @@ func TestALinkHasTheAddressOnAirAndDoesNotPlayIt(t *testing.T) {
 		t.Errorf("a link's address is on air %v, asked %q, and the link has %q", linked.airing(), asked(), linked.linkAddress())
 	}
 	linked = &radioTuner{}
-	if linked.addressLinked("https://me:secret@a.example/x.mp3"); linked.address.waiting != "" {
+	linked.addressLinked("https://me:secret@a.example/x.mp3")
+	if linked.address.waiting != "" {
 		t.Error("a link with a password in it is taken")
 	}
 }
