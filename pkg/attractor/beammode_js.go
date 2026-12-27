@@ -223,9 +223,15 @@ func beamModelFrame() beamFrame {
 	if e := float64(view.fitExtent); e > 0 {
 		s = 1 / e
 	}
-	return func(p [3]float32) [3]float64 {
+	return beamFrame{of: s, place: func(p [3]float32) [3]float64 {
 		return [3]float64{float64(p[0]) * s, float64(p[1]) * s, float64(p[2]) * s}
-	}
+	}}
+}
+
+// beamCameraOf is all that beamCameraFrame places a point by.
+type beamCameraOf struct {
+	eye, screen  mgl32.Mat4
+	aspect, half float64
 }
 
 // beamCameraFrame is the figure as the camera sees it: x and y where the
@@ -242,7 +248,7 @@ func beamCameraFrame() beamFrame {
 	if !(half > 0) {
 		half = 1
 	}
-	return func(p [3]float32) [3]float64 {
+	return beamFrame{of: beamCameraOf{mv, mvp, aspect, half}, place: func(p [3]float32) [3]float64 {
 		v := mgl32.Vec4{p[0], p[1], p[2], 1}
 		c := mvp.Mul4x1(v)
 		w := float64(c[3])
@@ -251,7 +257,7 @@ func beamCameraFrame() beamFrame {
 		}
 		e := mv.Mul4x1(v)
 		return [3]float64{float64(c[0]) / w * aspect, float64(c[1]) / w, (float64(e[2]) + float64(view.defaultDist)) / half}
-	}
+	}}
 }
 
 // drawBeam draws the beam's lines for this frame. The buffer is the one the

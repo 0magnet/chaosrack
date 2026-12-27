@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"sort"
 	"strconv"
 )
 
@@ -24,6 +25,9 @@ import (
 type beamPath struct {
 	pts [][3]float32
 	lit []bool
+
+	ends   []float64 // as measured last, in a frame of endsOf
+	endsOf any
 }
 
 // beamBlankSpeed is how many times faster than the beam the retrace crosses
@@ -90,7 +94,7 @@ func (p *beamPath) fromLines(v []float32, stride int, idx []uint16, count int) {
 
 // reset empties p, keeping its arrays: a figure is rebuilt every frame it
 // moves, and TinyGo's collector makes that much garbage visible as stutter.
-func (p *beamPath) reset() { p.pts, p.lit = p.pts[:0], p.lit[:0] }
+func (p *beamPath) reset() { p.pts, p.lit, p.ends = p.pts[:0], p.lit[:0], p.ends[:0] }
 
 // beamWalker is a beam's place on a path: on segment seg, at frac of the
 // way along it.
@@ -100,27 +104,53 @@ type beamWalker struct {
 }
 
 // beamFrame places a point of the path in the coordinates the beam is
-// measured and heard in.
-type beamFrame func([3]float32) [3]float64
+// measured and heard in. of is comparable, and frames of the same of measure
+// every path alike.
+type beamFrame struct {
+	place func([3]float32) [3]float64
+	of    any
+}
 
-// segLen is segment i's length in frame f, a blanked one shortened by
-// the retrace's speed.
-func (p *beamPath) segLen(i int, f beamFrame) float64 {
-	a, b := f(p.pts[i]), f(p.pts[(i+1)%len(p.pts)])
-	d := math.Sqrt((b[0]-a[0])*(b[0]-a[0]) + (b[1]-a[1])*(b[1]-a[1]) + (b[2]-a[2])*(b[2]-a[2]))
-	if !p.lit[i] {
-		d /= beamBlankSpeed
+// measured is how far round the circuit each segment ends in frame f, a
+// blanked one shortened by the retrace's speed. It is worked out anew only when
+// the path or the frame has changed.
+func (p *beamPath) measured(f beamFrame) []float64 {
+	n := len(p.pts)
+	if len(p.ends) == n && p.endsOf == f.of {
+		return p.ends
 	}
-	return d
+	p.ends, p.endsOf = p.ends[:0], f.of
+	if n == 0 {
+		return p.ends
+	}
+	t, a := 0.0, f.place(p.pts[0])
+	for i := range n {
+		b := f.place(p.pts[(i+1)%n])
+		d := math.Sqrt((b[0]-a[0])*(b[0]-a[0]) + (b[1]-a[1])*(b[1]-a[1]) + (b[2]-a[2])*(b[2]-a[2]))
+		if !p.lit[i] {
+			d /= beamBlankSpeed
+		}
+		t += d
+		p.ends = append(p.ends, t)
+		a = b
+	}
+	return p.ends
+}
+
+// segSpan is where segment i begins and ends, of the ends measured.
+func segSpan(ends []float64, i int) (from, to float64) {
+	if i > 0 {
+		from = ends[i-1]
+	}
+	return from, ends[i]
 }
 
 // length is the time round the circuit, as a distance at the beam's speed.
 func (p *beamPath) length(f beamFrame) float64 {
-	t := 0.0
-	for i := range p.pts {
-		t += p.segLen(i, f)
+	if len(p.pts) == 0 {
+		return 0
 	}
-	return t
+	return p.measured(f)[len(p.pts)-1]
 }
 
 // walk moves w dist along p, measured in frame f, calling visit with each
@@ -128,14 +158,7 @@ func (p *beamPath) length(f beamFrame) float64 {
 // the way along their segment. A walk of a whole circuit or more draws the
 // whole figure once.
 func (w *beamWalker) walk(p *beamPath, f beamFrame, dist float64, visit func(seg int, f0, f1 float64)) {
-	w.advance(p, f, dist, p.length(f), visit)
-}
-
-// advance is walk with the circuit's length already measured, for a caller
-// that moves the beam a sample at a time and cannot afford to measure the
-// whole figure for each.
-func (w *beamWalker) advance(p *beamPath, f beamFrame, dist, total float64, visit func(seg int, f0, f1 float64)) {
-	n := len(p.pts)
+	n, total := len(p.pts), p.length(f)
 	if n < 2 || !(dist > 0) || !(total > 0) {
 		return
 	}
@@ -143,34 +166,56 @@ func (w *beamWalker) advance(p *beamPath, f beamFrame, dist, total float64, visi
 		w.seg, w.frac = 0, 0
 	}
 	if dist >= total {
-		if visit != nil {
-			for i := range n {
-				if p.lit[i] {
-					visit(i, 0, 1)
-				}
+		for i := range n {
+			if p.lit[i] {
+				visit(i, 0, 1)
 			}
 		}
 		dist = math.Mod(dist, total)
 	}
-	// Bounded: dist is under one circuit, so this passes each segment at
-	// most once and a zero-length one costs a step.
+	from := *w
+	w.advance(p.ends, dist)
+	// What it crossed, each segment at most once but the one it began on.
 	for range n + 1 {
-		l := p.segLen(w.seg, f)
-		left := l * (1 - w.frac)
-		if dist < left {
-			f1 := w.frac + dist/l
-			if visit != nil && p.lit[w.seg] {
-				visit(w.seg, w.frac, f1)
-			}
-			w.frac = f1
+		last := from.seg == w.seg && from.frac <= w.frac
+		to := 1.0
+		if last {
+			to = w.frac
+		}
+		if p.lit[from.seg] && from.frac < to {
+			visit(from.seg, from.frac, to)
+		}
+		if last {
 			return
 		}
-		if visit != nil && p.lit[w.seg] && w.frac < 1 {
-			visit(w.seg, w.frac, 1)
-		}
-		dist -= left
-		w.seg, w.frac = (w.seg+1)%n, 0
+		from.seg, from.frac = (from.seg+1)%n, 0
 	}
+}
+
+// advance is walk with nothing drawn, round a path whose segments end at ends, for
+// the sound, which moves the beam a sample at a time: however many segments that
+// passes, it costs about the same.
+func (w *beamWalker) advance(ends []float64, dist float64) {
+	n := len(ends)
+	if n < 2 || !(dist > 0) || !(ends[n-1] > 0) {
+		return
+	}
+	if w.seg >= n {
+		w.seg, w.frac = 0, 0
+	}
+	from, to := segSpan(ends, w.seg)
+	total := ends[n-1]
+	at, first := from+w.frac*(to-from)+math.Mod(dist, total), w.seg
+	if at >= total {
+		at, first = at-total, 0
+	}
+	w.seg = first + sort.Search(n-first, func(i int) bool { return ends[first+i] > at })
+	if w.seg >= n { // all but there, by the rounding
+		w.seg, w.frac = 0, 0
+		return
+	}
+	from, to = segSpan(ends, w.seg)
+	w.frac = max(at-from, 0) / (to - from)
 }
 
 // at is where the beam is, in frame f.
@@ -182,7 +227,7 @@ func (w *beamWalker) at(p *beamPath, f beamFrame) [3]float64 {
 	if w.seg >= n {
 		w.seg, w.frac = 0, 0
 	}
-	a, b := f(p.pts[w.seg]), f(p.pts[(w.seg+1)%n])
+	a, b := f.place(p.pts[w.seg]), f.place(p.pts[(w.seg+1)%n])
 	t := w.frac
 	return [3]float64{a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t}
 }

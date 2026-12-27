@@ -26,6 +26,7 @@ type gridStage struct {
 	verts   []float32
 	color   AudioColor
 	beam    beamPath // the figure as Model Out goes round it
+	traced  bool     // beam is of what upload holds
 	fit     GridModelFit
 	framed  int // the framing (gridPaths.framed) that run is of
 }
@@ -181,6 +182,7 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 		g.frame.Rows = [3][3]float64{v.Across, v.Up, v.Toward}
 	}
 	if s.surface != nil {
+		s.traced = false
 		s.run.Hear(&g.frame)
 		s.fit = s.run.Fit()
 		defer view.cellPose(s.fit, aspect)()
@@ -256,6 +258,7 @@ func (s *gridStage) figureDraw(fig Figure) {
 	}
 	if fig.Kind == FigureLines && len(fig.Ages) == 0 {
 		if of := s.run.Changed(); of == "" || of != s.sent || gpu.staticDirty {
+			s.traced = false
 			s.sent = of
 			s.verts = s.verts[:0]
 			for _, p := range fig.Points {
@@ -269,6 +272,7 @@ func (s *gridStage) figureDraw(fig Figure) {
 		gpu.uploadBuffersIndexed(gpu.verts, gpu.indices, t.Line)
 		return
 	}
+	s.traced = false
 	mode := gpu.drawMode
 	if fig.Kind == FigurePoints {
 		mode = t.Points
@@ -457,6 +461,7 @@ func (v *modelVoice) stageOut(out *[3][]float32, n int, sr float64, mode string)
 		return
 	}
 	switch {
+	case s.traced:
 	case u.stride == 3:
 		s.beam.fromLines(u.verts, 3, u.indices, len(u.indices))
 	case u.dwell.even:
@@ -464,11 +469,12 @@ func (v *modelVoice) stageOut(out *[3][]float32, n int, sr float64, mode string)
 	default:
 		s.beam.fromStrip(u.verts, u.lights, 0, len(u.verts)/4)
 	}
+	s.traced = true
 	if len(s.beam.pts) < 2 {
 		return
 	}
 	mid, size := s.fit.Mid, 1/max(s.fit.Reach, 1e-9)
-	v.beamRound(out, n, sr, &s.beam, func(p [3]float32) [3]float64 {
+	v.beamRound(out, n, sr, &s.beam, beamFrame{of: size, place: func(p [3]float32) [3]float64 {
 		return [3]float64{(float64(p[0]) - mid[0]) * size, (float64(p[1]) - mid[1]) * size, (float64(p[2]) - mid[2]) * size}
-	})
+	}})
 }

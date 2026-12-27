@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func flat(p [3]float32) [3]float64 { return [3]float64{float64(p[0]), float64(p[1]), float64(p[2])} }
+var flat = beamFrame{place: func(p [3]float32) [3]float64 { return [3]float64{float64(p[0]), float64(p[1]), float64(p[2])} }}
 
 // Two separate unit squares, as a mesh lists them (pairs by index): each
 // chains into one stroke, and the strokes are joined by blanked jumps.
@@ -44,7 +44,10 @@ func TestBeamWalkDrawsWhatItCrosses(t *testing.T) {
 	p := twoSquares()
 	var w beamWalker
 	drawn := 0.0
-	visit := func(seg int, f0, f1 float64) { drawn += (f1 - f0) * p.segLen(seg, flat) }
+	visit := func(seg int, f0, f1 float64) {
+		from, to := segSpan(p.measured(flat), seg)
+		drawn += (f1 - f0) * (to - from)
+	}
 	w.walk(&p, flat, 2.5, visit)
 	if math.Abs(drawn-2.5) > 1e-9 || w.seg != 2 || math.Abs(w.frac-0.5) > 1e-9 {
 		t.Errorf("drew %v, at %d+%v", drawn, w.seg, w.frac)
@@ -87,6 +90,33 @@ func TestBeamHzFitsItsDisplay(t *testing.T) {
 		}
 		if len(got) > dispFullChars {
 			t.Errorf("beamHzText(%v) = %q: longer than a full display", c.hz, got)
+		}
+	}
+}
+
+// A step over many segments lands where as many small ones do, those with no
+// length and the jumps between strokes passed on the way.
+func TestBeamStepsPastManySegments(t *testing.T) {
+	var v []float32
+	for i := range 400 {
+		a := float64(i/2) / 200 * 2 * math.Pi // every point twice
+		v = append(v, float32(math.Cos(a)), float32(math.Sin(3*a)), float32(i%7), 0)
+	}
+	var p beamPath
+	p.fromLines(v, 4, nil, 400)
+	ends := p.measured(flat)
+	total := p.length(flat)
+	for _, dist := range []float64{total / 500, total / 7, total * 0.999, total * 2.3} {
+		var w beamWalker
+		at := 0.0
+		for k := range 50 {
+			w.advance(ends, dist)
+			at = math.Mod(at+dist, total)
+			from, to := segSpan(ends, w.seg)
+			off := math.Abs(from + w.frac*(to-from) - at)
+			if min(off, total-off) > 1e-9*total || w.frac < 0 || w.frac > 1 {
+				t.Fatalf("step %d of %v is at %d+%v, %v from where it belongs", k, dist, w.seg, w.frac, off)
+			}
 		}
 	}
 }

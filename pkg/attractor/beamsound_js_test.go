@@ -65,3 +65,65 @@ func TestFigureCyclesSound(t *testing.T) {
 		t.Errorf("it reaches %v at full level", high)
 	}
 }
+
+// Playing the beam costs about the same however many segments the figure has
+// and however fast the beam goes, or a mesh takes longer to play than it lasts
+// and the page never has a moment for anything else.
+func TestTheBeamOfAMeshIsCheapToPlay(t *testing.T) {
+	savedSpd := modelOut.speed
+	defer func() { modelOut.speed = savedSpd }()
+	modelOut.speed = 36
+	const segments, chunks = 60000, 94
+	var line []float32
+	for i := range segments {
+		a := float64(i) / 50
+		line = append(line, float32(math.Cos(a)), float32(math.Sin(a)), float32(i)/segments, 0)
+	}
+	var p beamPath
+	p.fromStrip(line, nil, 0, segments)
+	placed := 0
+	f := beamFrame{place: func(p [3]float32) [3]float64 {
+		placed++
+		return [3]float64{float64(p[0]), float64(p[1]), float64(p[2])}
+	}}
+	var v modelVoice
+	var out [3][]float32
+	for c := range out {
+		out[c] = make([]float32, modelOutChunk)
+	}
+	for range chunks {
+		v.beamRound(&out, modelOutChunk, 48000, &p, f)
+	}
+	if most := segments + 1 + 2*chunks*modelOutChunk; placed > most {
+		t.Errorf("a second of it placed %d points, want no more than %d", placed, most)
+	}
+}
+
+// A cell's own still solid is gone round as it was, until it is drawn anew.
+func TestACellsStillSolidIsTracedOnce(t *testing.T) {
+	i := max(grid.hand.cells.Cell(), 0)
+	saved := stages.cells[i]
+	defer func() { stages.cells[i] = saved }()
+	s := &gridStage{model: "globe", run: NewGridModel("globe")}
+	s.upload.stride, s.upload.verts, s.upload.indices = 3, []float32{0, 0, 0, 1, 0, 0, 1, 1, 0}, []uint16{0, 1, 1, 2, 2, 0}
+	stages.cells[i] = s
+	var v modelVoice
+	var out [3][]float32
+	for c := range out {
+		out[c] = make([]float32, 64)
+	}
+	v.stageOut(&out, 64, 48000, "globe")
+	if len(s.beam.pts) < 4 {
+		t.Fatalf("%d points of the beam", len(s.beam.pts))
+	}
+	s.beam.pts[1][0] = 9
+	v.stageOut(&out, 64, 48000, "globe")
+	if s.beam.pts[1][0] != 9 {
+		t.Error("it was made anew with nothing drawn")
+	}
+	s.traced = false
+	v.stageOut(&out, 64, 48000, "globe")
+	if s.beam.pts[1][0] == 9 {
+		t.Error("it was not made anew once drawn")
+	}
+}

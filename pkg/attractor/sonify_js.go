@@ -223,11 +223,11 @@ func (v *modelVoice) beamOut(out *[3][]float32, n int, sr float64) {
 
 // beamRound is beamOut of path p, measured in frame f.
 func (v *modelVoice) beamRound(out *[3][]float32, n int, sr float64, p *beamPath, f beamFrame) {
-	total := p.length(f)
+	ends := p.measured(f)
 	step := beamSpeed() / sr
 	g := float64(modelOut.level) / 100
 	for i := range n {
-		v.bw.advance(p, f, step, total, nil)
+		v.bw.advance(ends, step)
 		at := v.bw.at(p, f)
 		for c := range out {
 			out[c][i] = float32(math.Max(-1, math.Min(1, at[c]*g)))
