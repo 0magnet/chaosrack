@@ -27,7 +27,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"syscall/js"
 
-	"github.com/0magnet/pisano/pkg/pisano"
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -253,7 +252,7 @@ func setCanvasCursor(name string) {
 // one — an arm that got weaker as the walk got longer would be a worse
 // interface, and there is no claim here that a lattice point weighs anything in
 // particular.
-func (b *turtleBody) grabForce(t *turtleWalk, pts []pisano.Pt3, mass, inertia float32) (fx, fy, torque float32) {
+func (b *turtleBody) grabForce(t *turtleWalk, pts []turtlePoint, mass, inertia float32) (fx, fy, torque float32) {
 	if !grab.grabState.held {
 		return 0, 0, 0
 	}

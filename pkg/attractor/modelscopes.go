@@ -18,9 +18,9 @@ var modelTurtle = Model{
 		// trail, cycle. MOD 0 means no modulus at all: the sequence unreduced.
 		// CAP 0 lets the modulus pick its own term limit.
 		modelKnob("turtle-mod", "mod", 25, 0, turtleModMax, 1),
-		modelDial("turtle-seq", "seq", 0, turtleSeqNames(), []string{"fib", "luc", "tri", "nat", "prm"}),
+		modelDial("turtle-seq", "seq", 0, turtleSeqNames(), nil),
 		modelKnob("turtle-mul", "mul", 1, 1, 12, 1),
-		modelKnob("turtle-cap", "cap", 0, 0, 20000, 100),
+		modelKnob("turtle-cap", "cap", 0, 0, turtleCapMost, 100),
 		modelKnob("turtle-dim", "dim", 3, 2, 3, 1),
 		modelDial("turtle-tint", "tint", 0, turtleTintNames(), []string{"step", "pass", "vis", "head", "turn", "term", "age"}),
 		modelDial("turtle-trail", "trail", 0, turtleTrailNames(), []string{"whol", "long", "shrt", "comt"}),
@@ -28,6 +28,8 @@ var modelTurtle = Model{
 		modelDial("turtle-view", "view", 0, turtleViewNames(), []string{"free", "end", "back", "acrs", "up"}),
 		modelKnob("turtle-cycle", "cycle", 0, 0, 30, 1),
 		modelDial("turtle-turn", "turn", 0, []string{"square", "arc"}, TurtleTurns),
+		unswept(modelKnob("turtle-angle", "angle", turtleAngleSquare, 0, 180, 1)),
+		unswept(modelDial("turtle-step", "step", 0, turtleStrides, []string{"one", "term", "spir"})),
 	},
 }
 

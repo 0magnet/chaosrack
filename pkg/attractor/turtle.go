@@ -56,17 +56,19 @@ type turtleMode struct {
 	// --paused its Pause switch; --max-points is the Trail slider, which is what
 	// bounds the walk here. DIM is the one knob with no flag behind it: pisano
 	// draws in a terminal, which has no third dimension to offer.
-	modF   float32 // 0 draws the sequence unreduced
-	seqF   float32 // index into turtleSequences
-	mulF   float32 // multiply the Fibonacci sequence by this
-	capF   float32 // term limit; 0 lets the modulus choose its own
-	dimF   float32
-	tintF  float32 // index into pisano.TintModes()
-	trailF float32 // index into turtleTrails
-	camF   float32 // index into turtleCams
-	viewF  float32 // index into turtleViews: which way to face the axis
-	cycleF float32 // seconds between moduli; 0 stays on one
-	turnF  float32 // index into TurtleTurns: square corners or arcs
+	modF    float32 // 0 draws the sequence unreduced
+	seqF    float32 // index into turtleSequences
+	mulF    float32 // multiply the Fibonacci sequence by this
+	capF    float32 // term limit; 0 lets the modulus choose its own
+	dimF    float32
+	tintF   float32 // index into pisano.TintModes()
+	trailF  float32 // index into turtleTrails
+	camF    float32 // index into turtleCams
+	viewF   float32 // index into turtleViews: which way to face the axis
+	cycleF  float32 // seconds between moduli; 0 stays on one
+	turnF   float32 // index into TurtleTurns: square corners or arcs
+	angleF  float32 // degrees a turn
+	strideF float32 // index into turtleStrides
 
 	// Weight. PHYS is the switch — gravity cannot be it now that pulling upward
 	// is a thing you can ask for, and zero gravity inside a box is a perfectly
@@ -76,6 +78,7 @@ type turtleMode struct {
 	bounceF float32
 	spinF   float32 // how hard the figure is to turn
 	state   *turtleWalk
+	struck  int          // the keys struck it was told of (StrikeLog)
 	placed  [][4]float32 // the trail placed, before TURN draws it
 
 	// body is where the figure has got to when it has weight (turtlebody.go),
@@ -94,6 +97,7 @@ type turtleMode struct {
 
 var turtle = turtleMode{
 	modF:    25,
+	angleF:  turtleAngleSquare,
 	mulF:    1,
 	dimF:    3,
 	gravF:   3,
@@ -115,6 +119,9 @@ func (tu *turtleMode) generateTurtle() {
 	t := tu.state
 	t.trailF, t.camF, t.budget = tu.trailF, tu.camF, sim.steps
 	tu.cycle()
+	if notes := keys.strikes.Since(&tu.struck); !run.paused {
+		t.play(notes)
+	}
 
 	// The upload path centers a trail on the running mean of what it is handed,
 	// which for an attractor is the whole orbit but here would fight the camera
@@ -229,7 +236,7 @@ func (tu *turtleMode) cycle() {
 }
 
 func (tu *turtleMode) keyNow() turtleKey {
-	return turtleKeyOf(tu.modF, tu.seqF, tu.mulF, tu.capF, tu.dimF, tu.tintF)
+	return turtleKeyOf(tu.modF, tu.seqF, tu.mulF, tu.capF, tu.dimF, tu.tintF, tu.angleF, tu.strideF)
 }
 
 // shapeLabel is what the Info overlay adds for this mode: which figure is

@@ -46,16 +46,6 @@ func latticeScaleFor(span float64, rows int) int {
 	return -int(math.Ceil(span / room))
 }
 
-// floorDiv is a/b rounded down, for b > 0: the voxel a lattice coordinate is
-// in when b steps make one.
-func floorDiv(a, b int) int {
-	q := a / b
-	if a%b != 0 && a < 0 {
-		q--
-	}
-	return q
-}
-
 // onLattice is the trail's n points from base on the voxel centers of a
 // lattice rows to a side, the repeated voxels dropped, with each point's tint.
 func (t *turtleWalk) onLattice(base, n, rows int, out []lattice.Vec3, tints []float32) ([]lattice.Vec3, []float32) {
@@ -64,12 +54,8 @@ func (t *turtleWalk) onLattice(base, n, rows int, out []lattice.Vec3, tints []fl
 		return out, tints
 	}
 	pts := t.pts[base : base+n]
-	lo, hi := pts[0], pts[0]
-	for _, p := range pts {
-		lo.X, lo.Y, lo.Z = min(lo.X, p.X), min(lo.Y, p.Y), min(lo.Z, p.Z)
-		hi.X, hi.Y, hi.Z = max(hi.X, p.X), max(hi.Y, p.Y), max(hi.Z, p.Z)
-	}
-	span := float64(max(hi.X-lo.X, hi.Y-lo.Y, hi.Z-lo.Z))
+	lo, hi := turtleBounds(pts)
+	span := max(hi.X-lo.X, hi.Y-lo.Y, hi.Z-lo.Z)
 	fit, roomy := latticeScaleFor(span, rows), latticeScaleFor(span*9/8, rows)
 	switch {
 	case t.latQ == 0 || latticeRes(t.latQ) > latticeRes(fit):
@@ -79,16 +65,17 @@ func (t *turtleWalk) onLattice(base, n, rows int, out []lattice.Vec3, tints []fl
 	}
 	q := t.latQ
 	// pisano's Y grows downward, matching a terminal; here up is up.
-	vox := func(p int) int {
+	// A walk off the grid (ANGLE, STEP) stands on the nearest voxels to it.
+	vox := func(p float64) int {
 		if q > 0 {
-			return p * q
+			return int(math.Round(p * float64(q)))
 		}
-		return floorDiv(p, -q)
+		return int(math.Floor(p / float64(-q)))
 	}
-	at := func(p [3]int) [3]int { return [3]int{vox(p[0]), vox(-p[1]), vox(p[2])} }
+	at := func(p turtlePoint) [3]int { return [3]int{vox(p.X), vox(-p.Y), vox(p.Z)} }
 	// Centered: the voxels the walk reaches, put in the middle of the rows.
-	vlo := at([3]int{lo.X, hi.Y, lo.Z})
-	vhi := at([3]int{hi.X, lo.Y, hi.Z})
+	vlo := at(turtlePoint{lo.X, hi.Y, lo.Z})
+	vhi := at(turtlePoint{hi.X, lo.Y, hi.Z})
 	var off [3]int
 	for a := range 3 {
 		off[a] = (rows-1-(vhi[a]-vlo[a]))/2 - vlo[a]
@@ -96,7 +83,7 @@ func (t *turtleWalk) onLattice(base, n, rows int, out []lattice.Vec3, tints []fl
 	center := func(i int) float64 { return (float64(i)+0.5)/float64(rows)*2 - 1 }
 	last := [3]int{math.MinInt, 0, 0}
 	for i, p := range pts {
-		v := at([3]int{p.X, p.Y, p.Z})
+		v := at(p)
 		if v == last {
 			continue
 		}

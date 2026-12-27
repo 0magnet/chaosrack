@@ -13,24 +13,35 @@ import (
 // tints, and the camera that holds it in frame. Where the points are drawn,
 // and the weight a figure can be given, are the page's.
 
-// turtleSequences is the SEQ knob's dial, in the order pisano lists them. Only
-// the Fibonacci sequence takes a multiplier — "fib×k" is a sequence, where
-// "lucas×k" is not one pisano offers — so the others ignore it, exactly as the
-// --mul flag does.
-var turtleSequences = []struct {
-	name  string
-	build func(mul int) pisano.Sequence
-}{
-	{"fib", func(mul int) pisano.Sequence {
+// turtleSequence is one of the SEQ dial's: build makes pisano's, and term is
+// term n, from 0, of one that pisano has not got (turtlesequence.go).
+type turtleSequence struct {
+	name    string
+	told    string // what the walk's label says it is
+	build   func(mul int) pisano.Sequence
+	term    func(n int) int
+	reading turtleReading
+}
+
+// turtleSequences is the SEQ knob's dial, in the order pisano lists them and
+// then our own. Only the Fibonacci sequence takes a multiplier — "fib×k" is a
+// sequence, where "lucas×k" is not one pisano offers — so the others ignore
+// it, exactly as the --mul flag does.
+var turtleSequences = []turtleSequence{
+	{name: "fib", build: func(mul int) pisano.Sequence {
 		if mul > 1 {
 			return pisano.Scaled(mul)
 		}
 		return pisano.Fibonacci()
 	}},
-	{"lucas", func(int) pisano.Sequence { return pisano.Lucas() }},
-	{"tri", func(int) pisano.Sequence { return pisano.Triangular() }},
-	{"nat", func(int) pisano.Sequence { return pisano.Naturals() }},
-	{"prime", func(int) pisano.Sequence { return pisano.Primes() }},
+	{name: "lucas", build: func(int) pisano.Sequence { return pisano.Lucas() }},
+	{name: "tri", build: func(int) pisano.Sequence { return pisano.Triangular() }},
+	{name: "nat", build: func(int) pisano.Sequence { return pisano.Naturals() }},
+	{name: "prime", build: func(int) pisano.Sequence { return pisano.Primes() }},
+	{name: "fold", told: "paper folding", term: foldTerm},
+	{name: "thue", told: "Thue-Morse", term: thueTerm, reading: turtleReadsApart},
+	{name: "pi", told: "digits of pi", term: piTerm},
+	{name: "keys", told: "notes on the Keys", reading: turtleReadsKeys},
 }
 
 // turtleTrails is how much of the path stays on screen — pisano's --trail, with
@@ -104,7 +115,7 @@ const turtleMaxSeen = 300000
 // cycle are not in here: shortening a trail should crop what is on screen, not
 // throw the walk away and start it again from the beginning.
 type turtleKey struct {
-	mod, seq, mul, cap, dim, tint int
+	mod, seq, mul, cap, dim, tint, angle, stride int
 }
 
 // turtleWalk is a turtle held mid-stride, and the trail behind it.
@@ -123,15 +134,17 @@ type turtleWalk struct {
 	closed bool
 	label  string
 
-	w2     *pisano.Walker // one of these is nil; DIM says which
+	w2     *pisano.Walker // one of these three is there: DIM says which on the grid
 	w3     *pisano.Walker3
 	tinter *pisano.Tinter
+	free   *turtleFree // off it, or for a sequence of our own
+	hue    *turtleTinter
 	span   int // steps in one circuit, for the age tint's sweep
 
-	pts     []pisano.Pt3 // the trail in lattice coordinates, oldest first
-	tint    []float32    // what the tinter said about the step that arrived at each
-	dropped int          // points that have scrolled off the far end
-	pending float64      // steps owed at speeds below one a frame
+	pts     []turtlePoint // the trail in lattice coordinates, oldest first
+	tint    []float32     // what the tinter said about the step that arrived at each
+	dropped int           // points that have scrolled off the far end
+	pending float64       // steps owed at speeds below one a frame
 
 	// Which way the figure propagates, for the view modes that aim down it.
 	// axisDir is the direction; the lock point below is where that line sits.
@@ -163,19 +176,15 @@ type turtleWalk struct {
 // dot that grows for the first few seconds.
 func newTurtleWalk(k turtleKey, trailF, camF float32, budget int) *turtleWalk {
 	t := &turtleWalk{key: k, trailF: trailF, camF: camF, budget: budget}
-	build := turtleSequences[clampIndex(k.seq, len(turtleSequences))].build
-
-	if k.mod <= 0 {
-		// Unreduced: the sequence itself, saturating rather than wrapping. The
-		// figure is the plus sign the video ends on.
-		u, err := pisano.UnreducedPeriod(build(k.mul))
-		if err != nil {
-			t.label = "no unreduced period: " + err.Error()
-			return t
-		}
-		t.period = u
-	} else {
-		t.period = pisano.Compute(build(k.mul), k.mod, k.cap)
+	seq := turtleSequences[clampIndex(k.seq, len(turtleSequences))]
+	if seq.build == nil || k.angle != turtleAngleSquare || k.stride != turtleStrideOne {
+		t.startFree(seq)
+		return t
+	}
+	var err error
+	if t.period, err = k.periodOf(seq); err != nil {
+		t.label = "no unreduced period: " + err.Error()
+		return t
 	}
 	if len(t.period.Terms) == 0 {
 		t.label = "no period"
@@ -262,6 +271,10 @@ func (t *turtleWalk) movesPerPass() int {
 
 func (t *turtleWalk) newTinter() {
 	mode := pisano.TintModes()[clampIndex(t.key.tint, len(pisano.TintModes()))]
+	if t.free != nil {
+		t.hue = newTurtleTinter(mode, t.free.sweep)
+		return
+	}
 	t.tinter = pisano.NewTinter(mode, turtlePalette, t.span)
 }
 
@@ -287,34 +300,50 @@ func (t *turtleWalk) trailLen() int {
 
 // advance walks n terms and drops whatever has aged out of the trail.
 func (t *turtleWalk) advance(n int) {
-	const inv = 1.0 / float32(turtlePalette)
 	for range n {
-		var to pisano.Pt3
+		var to turtlePoint
 		var idx int
 		switch {
+		case t.free != nil:
+			m, moved := t.free.next()
+			if !moved {
+				continue
+			}
+			to, idx = m.to, t.hue.tint(m)
 		case t.w3 != nil:
 			s, moved := t.w3.Next()
 			if !moved {
 				continue
 			}
-			to, idx = s.To, t.tinter.Tint3(s)
+			to, idx = turtlePointOf(s.To), t.tinter.Tint3(s)
 		case t.w2 != nil:
 			s, moved := t.w2.Next()
 			if !moved {
 				continue
 			}
-			to, idx = pisano.Pt3{X: s.To.X, Y: s.To.Y}, t.tinter.Tint(s)
+			to, idx = turtlePoint{X: float64(s.To.X), Y: float64(s.To.Y)}, t.tinter.Tint(s)
 		default:
 			return
 		}
-		if idx < 0 {
-			idx = 0 // pisano leaves the run-in uncolored; here it takes the first color
-		}
-		t.pts = append(t.pts, to)
-		t.tint = append(t.tint, (float32(idx)+0.5)*inv)
+		t.lay(to, idx)
 	}
+	t.settle()
+}
+
+// lay puts the next point on the end of the trail, in color idx of the tints'.
+func (t *turtleWalk) lay(to turtlePoint, idx int) {
+	const inv = 1.0 / float32(turtlePalette)
+	if idx < 0 {
+		idx = 0 // pisano leaves the run-in uncolored; here it takes the first color
+	}
+	t.pts = append(t.pts, to)
+	t.tint = append(t.tint, (float32(idx)+0.5)*inv)
+}
+
+// settle ends a stretch of the walk: what has aged out goes.
+func (t *turtleWalk) settle() {
 	t.trim()
-	if t.tinter.Len() > turtleMaxSeen {
+	if t.tinter != nil && t.tinter.Len() > turtleMaxSeen || t.hue != nil && len(t.hue.seen) > turtleMaxSeen {
 		// It has remembered more path than can ever be walked again.
 		t.newTinter()
 	}
@@ -357,7 +386,7 @@ func (t *turtleWalk) aim(drawn int) {
 		// and walking every point of a long trail to get it is the most
 		// expensive thing this mode does per frame — so it is only walked when
 		// the answer is going to be used.
-		lo, hi := pisano.Bounds3(t.pts)
+		lo, hi := turtleBounds(t.pts)
 		span := float32(max(hi.X-lo.X, hi.Y-lo.Y, hi.Z-lo.Z))
 		if span <= 0 {
 			span = 1
@@ -425,13 +454,13 @@ func (t *turtleWalk) drifted(drawn int) (x, y, z float32) {
 		// A figure with no net turn has no axis to be found, so where it sits is
 		// worked back from where the trail actually is — once, when the trail
 		// has filled, so the picture does not shift again afterwards.
-		lo, hi := pisano.Bounds3(t.pts)
+		lo, hi := turtleBounds(t.pts)
 		t.lock = [3]float32{
 			float32(lo.X+hi.X)/2 - t.vel[0]*mid,
 			float32(lo.Y+hi.Y)/2 - t.vel[1]*mid,
 			float32(lo.Z+hi.Z)/2 - t.vel[2]*mid,
 		}
-		t.lockSet = len(t.pts) >= t.trailLen()
+		t.lockSet = len(t.pts) >= t.trailLen() && !t.played()
 	}
 	return t.lock[0] + t.vel[0]*mid,
 		t.lock[1] + t.vel[1]*mid,
@@ -470,7 +499,7 @@ func (t *turtleWalk) camera() int {
 	if c != camAuto {
 		return c
 	}
-	if t.closed {
+	if t.closed || t.played() {
 		return camFit
 	}
 	return camLock
@@ -484,24 +513,25 @@ func clampIndex(i, n int) int {
 }
 
 // turtleKeyOf is the walk the knobs ask for.
-func turtleKeyOf(mod, seq, mul, capF, dim, tint float32) turtleKey {
+func turtleKeyOf(mod, seq, mul, capF, dim, tint, angle, stride float32) turtleKey {
 	return turtleKey{
-		mod:  int(mod),
-		seq:  clampIndex(int(seq), len(turtleSequences)),
-		mul:  max(1, int(mul)),
-		cap:  max(0, int(capF)),
-		dim:  int(dim),
-		tint: clampIndex(int(tint), len(pisano.TintModes())),
+		mod:   int(mod),
+		seq:   clampIndex(int(seq), len(turtleSequences)),
+		mul:   max(1, int(mul)),
+		cap:   max(0, int(capF)),
+		dim:   int(dim),
+		tint:  clampIndex(int(tint), len(pisano.TintModes())),
+		angle: int(math.Round(float64(angle))), stride: clampIndex(int(stride), len(turtleStrides)),
 	}
 }
 
 // TurtleKnobs are the Turtle's knobs that make and show its walk, by the
 // page's ids, in the order TurtleRun.Step takes them.
-var TurtleKnobs = []string{"turtle-mod", "turtle-seq", "turtle-mul", "turtle-cap", "turtle-dim", "turtle-tint", "turtle-trail", "turtle-cam", "turtle-turn"}
+var TurtleKnobs = []string{"turtle-mod", "turtle-seq", "turtle-mul", "turtle-cap", "turtle-dim", "turtle-tint", "turtle-trail", "turtle-cam", "turtle-turn", "turtle-angle", "turtle-step"}
 
 // TurtleDefaults are the knobs at the page's defaults (paramdefs_js.go), in
 // TurtleKnobs' order: modulus 25 of the Fibonacci numbers, in 3-D.
-var TurtleDefaults = [9]float32{25, 0, 1, 0, 3, 0, 0, 0, 0}
+var TurtleDefaults = [11]float32{25, 0, 1, 0, 3, 0, 0, 0, 0, turtleAngleSquare}
 
 // TurtleRun is a Turtle walked for a rack without the page: the walk, made
 // again when the knobs ask for a different one.
@@ -526,8 +556,8 @@ type TurtlePhysics struct {
 // trail budget of budget, and hands put the trail on screen, oldest first,
 // with each point's tint: placed as the walk's camera holds it, or with
 // phys, where its weight has carried it.
-func (r *TurtleRun) Step(k [9]float32, budget int, frames float64, steps int, scale float32, running bool, phys *TurtlePhysics, put func(x, y, z, tint float32)) int {
-	key := turtleKeyOf(k[0], k[1], k[2], k[3], k[4], k[5])
+func (r *TurtleRun) Step(k [11]float32, budget int, frames float64, steps int, scale float32, running bool, phys *TurtlePhysics, put func(x, y, z, tint float32)) int {
+	key := turtleKeyOf(k[0], k[1], k[2], k[3], k[4], k[5], k[9], k[10])
 	if r.walk == nil || r.walk.key != key {
 		r.walk = newTurtleWalk(key, k[6], k[7], budget)
 		r.body = turtleBody{} // a new figure is dropped afresh, as the page drops it
@@ -565,6 +595,14 @@ func (r *TurtleRun) Step(k [9]float32, budget int, frames float64, steps int, sc
 	}
 	r.buf = t.placed(&r.body, base, n, phys != nil, r.buf)
 	return drawTurtle(r.buf, k[8], budget, func(v [4]float32) { put(v[0], v[1], v[2], v[3]) })
+}
+
+// Struck walks the notes struck on the Keys, by their MIDI numbers, for the SEQ
+// position that reads them. The others do not hear them.
+func (r *TurtleRun) Struck(notes []int) {
+	if r.walk != nil {
+		r.walk.play(notes)
+	}
 }
 
 // placed is the trail's n points from base, x, y, z and tint each, in buf's

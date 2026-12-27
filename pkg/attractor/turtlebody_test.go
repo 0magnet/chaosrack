@@ -3,8 +3,6 @@ package attractor
 import (
 	"math"
 	"testing"
-
-	"github.com/0magnet/pisano/pkg/pisano"
 )
 
 // The Turtle's body stays a body: whatever the walk and however long it
@@ -15,7 +13,7 @@ func TestTheTurtlesBodyStaysFinite(t *testing.T) {
 	for _, mod := range []float32{7, 10, 25, 40} {
 		for _, bounce := range []float32{0, 0.2, 0.8} {
 			var r TurtleRun
-			r.Step([9]float32{mod, 0, 1, 0, 3, 0, 0, 0, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
+			r.Step([11]float32{mod, 0, 1, 0, 3, 0, 0, 0, 0, 90, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
 			w := turtleWorld{halfW: 1.88, halfH: 1.176, camDist: 1e4, grav: 3, fric: 0.6, bounce: bounce, spin: 1, dt: 0.016}
 			for f := range 900 {
 				r.walk.advance(2)
@@ -38,7 +36,7 @@ func TestTheTurtlesBodyStaysFinite(t *testing.T) {
 // or be dragged. With weight, every point stays inside the room.
 func TestAGrowingWalkStaysSmallerThanItsRoom(t *testing.T) {
 	var r TurtleRun
-	r.Step([9]float32{25, 0, 1, 0, 3, 0, 0, 0, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
+	r.Step([11]float32{25, 0, 1, 0, 3, 0, 0, 0, 0, 90, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
 	w := turtleWorld{halfW: 1.88, halfH: 1.176, camDist: 1e4, grav: 3, fric: 0.6, bounce: 0.2, spin: 1, dt: 0.016}
 	for range 3000 {
 		r.walk.advance(8) // a long, drifting walk, all of it kept
@@ -70,7 +68,7 @@ func TestAGrowingWalkStaysSmallerThanItsRoom(t *testing.T) {
 func TestAHeldPointGoesToTheHand(t *testing.T) {
 	for _, dt := range []float32{1.0 / 60, 1.0 / 144, 0.05} {
 		var r TurtleRun
-		r.Step([9]float32{25, 0, 1, 0, 3, 0, 0, 0, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
+		r.Step([11]float32{25, 0, 1, 0, 3, 0, 0, 0, 0, 90, 0}, 4000, 1, 1, 1, true, nil, func(_, _, _, _ float32) {})
 		w := turtleWorld{halfW: 1.88, halfH: 1.176, camDist: 1e4, grav: 3, fric: 0.6, bounce: 0.2, spin: 1, dt: dt}
 		for range 600 {
 			r.walk.advance(1)
@@ -81,7 +79,7 @@ func TestAHeldPointGoesToTheHand(t *testing.T) {
 		x0, y0, _ := r.body.place(r.walk, r.walk.pts[held-r.walk.dropped])
 		const tx1, ty1 = -0.5, 0.6
 		var tx, ty float32
-		w.grab = func(b *turtleBody, tw *turtleWalk, _ []pisano.Pt3, mass, inertia float32) (fx, fy, torque float32) {
+		w.grab = func(b *turtleBody, tw *turtleWalk, _ []turtlePoint, mass, inertia float32) (fx, fy, torque float32) {
 			x, y, _ := b.place(tw, tw.pts[held-tw.dropped])
 			return b.handForce(x, y, tx, ty, mass, inertia)
 		}

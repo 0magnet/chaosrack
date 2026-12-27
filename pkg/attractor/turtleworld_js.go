@@ -3,7 +3,6 @@
 package attractor
 
 import (
-	"github.com/0magnet/pisano/pkg/pisano"
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -70,7 +69,7 @@ func pageTurtleWorld() turtleWorld {
 		// 2.4 times as fast on a 144 Hz display, and slowly in a throttled tab.
 		// step holds it to 0.05 either way.
 		dt: followK / followHz * float32(sim.speedSteps) * sim.speedScale,
-		grab: func(b *turtleBody, t *turtleWalk, pts []pisano.Pt3, mass, inertia float32) (fx, fy, torque float32) {
+		grab: func(b *turtleBody, t *turtleWalk, pts []turtlePoint, mass, inertia float32) (fx, fy, torque float32) {
 			return b.grabForce(t, pts, mass, inertia)
 		},
 	}

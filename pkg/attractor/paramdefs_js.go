@@ -103,7 +103,7 @@ var paramValues = map[string]*float32{
 
 	"turtle-cam": &turtle.camF, "turtle-cap": &turtle.capF, "turtle-cycle": &turtle.cycleF, "turtle-dim": &turtle.dimF,
 	"turtle-mod": &turtle.modF, "turtle-mul": &turtle.mulF, "turtle-seq": &turtle.seqF, "turtle-tint": &turtle.tintF,
-	"turtle-trail": &turtle.trailF, "turtle-turn": &turtle.turnF, "turtle-view": &turtle.viewF,
+	"turtle-trail": &turtle.trailF, "turtle-turn": &turtle.turnF, "turtle-angle": &turtle.angleF, "turtle-step": &turtle.strideF, "turtle-view": &turtle.viewF,
 
 	"wfall-chan": &wfall.chanF, "wfall-depth": &wfall.depthF, "wfall-fft": &wfall.fftF, "wfall-lines": &wfall.linesF, "wfall-range": &wfall.rangeF,
 	"wfall-src": &wfall.srcF, "wfall-step": &wfall.stepF, "wfall-swap": &wfall.swapF, "wfall-top": &wfall.topF,

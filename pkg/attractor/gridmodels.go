@@ -630,13 +630,16 @@ func (g *GridModel) turtleNext(f *GridModelFrame, value func(id string) float64)
 		return g.figure // its camera still eases after the walk
 	}
 	g.stood = g.turns
-	var k [9]float32
+	var k [11]float32
 	for i, id := range TurtleKnobs {
 		k[i] = float32(value(id))
 	}
 	kind := FigurePath
 	if f.Dots {
 		kind = FigurePoints
+	}
+	if f.Seconds > 0 {
+		g.turtle.Struck(f.Struck)
 	}
 	fig := Figure{Kind: kind}
 	g.turtle.Step(k, f.Trail, f.frames(), f.Steps, float32(f.Scale), f.Seconds > 0, nil, func(x, y, z, tint float32) {

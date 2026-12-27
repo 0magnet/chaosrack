@@ -19,6 +19,7 @@ type scopeModels struct {
 	ga     *attractor.GraphicArtist
 	text   *attractor.FourierText
 	turtle attractor.TurtleRun
+	struck int // the keys struck the Turtle was told of
 	// cycleAt is when CYCLE next steps the Turtle's modulus.
 	cycleAt time.Time
 	last    time.Time
@@ -70,11 +71,19 @@ func (r *Rack) scopeFigure(key string, running bool) (fig attractor.Figure, fit,
 		return f, [][3]float64{{-1.5, 0, 0}, {1.5, 0, 0}}, reached
 	case "turtle":
 		r.turtleCycle(now, running)
-		var k [9]float32
+		k := attractor.TurtleDefaults
 		for i, id := range attractor.TurtleKnobs {
-			k[i] = float32(r.number(id))
+			if _, ok := r.byID[id]; ok { // as for the Graphic Artist
+				k[i] = float32(r.number(id))
+			}
 		}
 		f := attractor.Figure{Kind: attractor.FigurePath}
+		r.sound.mu.Lock()
+		struck := r.sound.keys.strikes.Since(&sm.struck)
+		r.sound.mu.Unlock()
+		if running {
+			sm.turtle.Struck(struck)
+		}
 		phys := r.turtlePhysics(sub, scale)
 		sm.turtle.Step(k, steps, frames, sub, float32(scale), running, phys, func(x, y, z, tint float32) {
 			f.Points = append(f.Points, [3]float64{float64(x), float64(y), float64(z)})

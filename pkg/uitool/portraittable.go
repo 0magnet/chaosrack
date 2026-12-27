@@ -464,7 +464,11 @@ type portraitVariant struct {
 // pisano.Classify for m = 2..40 says the default 25 is one of the open ones,
 // which drift. 30 closes after two passes with a half turn, 120 terms.
 var modelVariants = map[string][]portraitVariant{
-	"turtle":       {{"2d", "in 2-D (mod 30, closed)", rackPortrait{link: "z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0", warm: 20}}},
+	"turtle": {
+		{"2d", "in 2-D (mod 30, closed)", rackPortrait{link: "z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0", warm: 20}},
+		{"dragon", "folding paper: the dragon curve", rackPortrait{link: "p.turtle-seq=5&p.turtle-dim=2&p.turtle-tint=6&p.turtle-turn=1&lw=2&gs=3&gc=8&z=-30&rot=0,0,0", warm: 4}},
+		{"koch", "the Thue-Morse sequence at 60 degrees: the Koch curve", rackPortrait{link: "p.turtle-seq=6&p.turtle-dim=2&p.turtle-angle=60&p.turtle-tint=6&lw=2&gs=3&gc=8&z=-30&rot=0,0,0", warm: 4}},
+	},
 	"remainder":    {{"order", "the Fibonacci numbers, MOD 25", rackPortrait{link: "lw=2"}}},
 	"lorenz":       {{"swarm", "as a swarm (POINTS S)", rackPortrait{link: "sw=1&gc=4&rot=20,60,0", warm: 8}}},
 	"hopalong":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},

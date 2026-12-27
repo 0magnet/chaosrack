@@ -1499,6 +1499,7 @@ Each term of the sequence is reduced modulo this before it turns the turtle; 0 w
 
 <!-- key: p.turtle-seq -->
 sequence — which list of numbers says how the path turns.
+Fibonacci, Lucas, triangular, natural and prime numbers; the folds of a strip of paper, the Thue-Morse sequence and the digits of pi; or the notes played on the Keys.
 
 ### multiplier
 
@@ -1510,6 +1511,7 @@ It multiplies the Fibonacci sequence.
 
 <!-- key: p.turtle-cap -->
 cap — how many steps are drawn. 0 draws until the pattern repeats.
+Paper folding, Thue-Morse and pi never repeat, and 0 draws 1024 terms of them.
 With 0 the modulus chooses: one full period.
 
 ### dimensions
@@ -1552,6 +1554,17 @@ turn — how the path takes its corners: square, as the turtle walks them, or ea
 Only the drawing changes;
 the walk is the same.
 With a trail long enough to fill the line, the oldest of it is left off to make room for the arcs.
+
+### turn angle
+
+<!-- key: p.turtle-angle -->
+turn angle — how far the turtle turns at a term, in degrees; 90 keeps it on a square grid.
+
+### step length
+
+<!-- key: p.turtle-step -->
+step length — whether every step is one long, as long as its term, or as long as its term with every turn to the right.
+The Thue-Morse sequence always steps by one, as its terms are only 0 and 1.
 
 ### gravity
 

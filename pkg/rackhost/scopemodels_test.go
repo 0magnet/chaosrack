@@ -226,6 +226,33 @@ func TestTheTurtleTurnsOnArcs(t *testing.T) {
 	}
 }
 
+// With SEQ on keys the Turtle takes a step at each note struck, and none by
+// itself.
+func TestTheTurtleWalksToTheKeys(t *testing.T) {
+	r, c := idleRack(t, "turtle")
+	set(t, r, "turtle-seq", "8")
+	if r.value("turtle-seq") != "8" {
+		t.Skip("the catalog is from before SEQ had keys")
+	}
+	points := func() int {
+		watch(t, r, c, 0.3)
+		r.scene.mu.Lock()
+		defer r.scene.mu.Unlock()
+		return len(r.scene.fig.Points)
+	}
+	if n := points(); n > 1 {
+		t.Errorf("before a note there are %d points", n)
+	}
+	r.sound.mu.Lock()
+	for _, midi := range []int{60, 64, 67, 72} {
+		r.sound.keys.strikes.Add(midi)
+	}
+	r.sound.mu.Unlock()
+	if n := points(); n != 5 {
+		t.Errorf("four notes make %d points, want 5", n)
+	}
+}
+
 // Custom draws its typed system natively: the default template, its
 // constants as knobs, and the flavors its switches pick.
 func TestCustomDrawsItsSystem(t *testing.T) {

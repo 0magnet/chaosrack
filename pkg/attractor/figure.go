@@ -309,7 +309,7 @@ func SetFigureKnob(id string, v float32) bool {
 }
 
 // figureTurtleKnobs is TurtleDefaults with figureSets over it.
-func figureTurtleKnobs() [9]float32 {
+func figureTurtleKnobs() [11]float32 {
 	k := TurtleDefaults
 	for i, id := range TurtleKnobs {
 		if v, ok := figureSets[id]; ok {

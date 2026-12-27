@@ -3,7 +3,6 @@ package attractor
 import (
 	"math"
 
-	"github.com/0magnet/pisano/pkg/pisano"
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -78,7 +77,7 @@ func (b *turtleBody) ensureTilt() {
 // (pisano's grows downward), and turned by the figure's 3-D orientation. Every
 // part of the physics reads points through here, so the mass, the contacts, the
 // reach and the drawing all agree about what shape the body currently is.
-func (b *turtleBody) tiltPoint(p pisano.Pt3, sc float32) (x, y, z float32) {
+func (b *turtleBody) tiltPoint(p turtlePoint, sc float32) (x, y, z float32) {
 	b.ensureTilt()
 	v := b.tilt.Mul4x1(mgl32.Vec4{float32(p.X) * sc, -float32(p.Y) * sc, float32(p.Z) * sc, 1})
 	return v.X(), v.Y(), v.Z()
@@ -151,7 +150,7 @@ type turtleWorld struct {
 	camDist                  float32
 	grav, fric, bounce, spin float32
 	dt                       float32
-	grab                     func(b *turtleBody, t *turtleWalk, pts []pisano.Pt3, mass, inertia float32) (fx, fy, torque float32)
+	grab                     func(b *turtleBody, t *turtleWalk, pts []turtlePoint, mass, inertia float32) (fx, fy, torque float32)
 }
 
 // step advances the body one frame, given the trail it is made of.
@@ -164,7 +163,7 @@ type turtleWorld struct {
 // The step is w.dt, held to 0.05: a slow frame must not launch it. It is
 // taken in steps of no more than a 60th (stepOnce): the hand's spring and
 // the floor's are stiff, and one long step of a slow frame overshot them.
-func (b *turtleBody) step(t *turtleWalk, pts []pisano.Pt3, w turtleWorld) {
+func (b *turtleBody) step(t *turtleWalk, pts []turtlePoint, w turtleWorld) {
 	dt := min(w.dt, 0.05)
 	n := max(1, int(math.Ceil(float64(dt*followHz))))
 	w.dt = dt / float32(n)
@@ -174,7 +173,7 @@ func (b *turtleBody) step(t *turtleWalk, pts []pisano.Pt3, w turtleWorld) {
 }
 
 // stepOnce advances the body one step of w.dt.
-func (b *turtleBody) stepOnce(t *turtleWalk, pts []pisano.Pt3, w turtleWorld) {
+func (b *turtleBody) stepOnce(t *turtleWalk, pts []turtlePoint, w turtleWorld) {
 	n := len(pts)
 	if n < 2 {
 		return
@@ -197,7 +196,7 @@ func (b *turtleBody) stepOnce(t *turtleWalk, pts []pisano.Pt3, w turtleWorld) {
 	// figure are the size of the figure, however far it has walked.
 	// The room first: the figure's diagonal at most turtleRoomFit of the
 	// room's shorter side, so it can turn over in it (physScale).
-	if lo, hi := pisano.Bounds3(pts); w.halfH > 0 && w.halfW > 0 {
+	if lo, hi := turtleBounds(pts); w.halfH > 0 && w.halfW > 0 {
 		dx, dy, dz := float64(hi.X-lo.X), float64(hi.Y-lo.Y), float64(hi.Z-lo.Z)
 		if d := float32(math.Sqrt(dx*dx + dy*dy + dz*dz)); d > 0 {
 			t.physMax = turtleRoomFit * 2 * min(w.halfW, w.halfH) / d
@@ -518,7 +517,7 @@ func (b *turtleBody) stepOnce(t *turtleWalk, pts []pisano.Pt3, w turtleWorld) {
 }
 
 // place maps a lattice point into the world through the body's transform.
-func (b *turtleBody) place(t *turtleWalk, p pisano.Pt3) (x, y, z float32) {
+func (b *turtleBody) place(t *turtleWalk, p turtlePoint) (x, y, z float32) {
 	sc := t.physScale()
 	tx, ty, tz := b.tiltPoint(p, sc)
 	rx := tx - b.local[0]
@@ -549,7 +548,7 @@ func sinf(a float32) float32 { return float32(math.Sin(float64(a))) }
 // but the projection at the end of the step needs it again after the body has
 // turned — a reach taken before the rotation is the wrong reach to put a
 // rotated body back inside its room with.
-func (b *turtleBody) extent(pts []pisano.Pt3, sc, lx, ly float32) (loX, hiX, loY, hiY float32) {
+func (b *turtleBody) extent(pts []turtlePoint, sc, lx, ly float32) (loX, hiX, loY, hiY float32) {
 	cos, sin := cosf(b.ang), sinf(b.ang)
 	loX, hiX = float32(1e9), float32(-1e9)
 	loY, hiY = float32(1e9), float32(-1e9)
@@ -593,7 +592,7 @@ func (b *turtleBody) depthGain(z, camDist float32) float32 {
 // roomFix returns how far the body must move along each axis for every point of
 // it to be drawn inside the room — perspective included. The corrections are
 // what the hard projection at the end of a step applies.
-func (b *turtleBody) roomFix(pts []pisano.Pt3, sc, lx, ly, cxR, cyR, halfW, halfH, camDist float32) (up, down, right, left float32) {
+func (b *turtleBody) roomFix(pts []turtlePoint, sc, lx, ly, cxR, cyR, halfW, halfH, camDist float32) (up, down, right, left float32) {
 	cos, sin := cosf(b.ang), sinf(b.ang)
 	for _, p := range pts {
 		tx, ty, tz := b.tiltPoint(p, sc)

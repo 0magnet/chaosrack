@@ -340,6 +340,23 @@ TINT is what a color means — step, pass, visits, heading, turn, term, age — 
 
 MUL multiplies the Fibonacci sequence, CAP limits the terms read for sequences that may not repeat, CYCLE steps to the next modulus every so many seconds, and MOD 0 draws the sequence unreduced.
 
+ANGLE is how far a turn goes. At 90 the turtle stays on a square grid.
+At another whole number of degrees every flat walk that comes back turned closes, after 360 degrees over what they share with the turn of one round.
+In space the turtle still turns about its own up or its own right, by ANGLE. Few such walks come back to where they were: most screw away along an axis, which is worked out from one round.
+
+STEP makes each step as long as its term. spir turns the same way at every step as well: with SEQ on nat and MOD one more than n, the steps are 1 to n over and over.
+These are Frank Odds's spirolaterals (Mathematics Teacher 66, 1973, 121–124).
+One closes unless its round turns by a whole number of full turns.
+
+Four SEQ positions are ours and not pisano's. fold, thue and pi never repeat, so CAP terms of them, or 1024 with CAP at 0, are walked there and back.
+fold is the way the creases of a strip of paper go that is folded in half over and over. At DIM 2 and ANGLE 90 it draws the Heighway dragon, which never crosses itself or walks a step twice (C. Davis and D. E. Knuth, Number representations and dragon curves, 1970).
+thue is the Thue-Morse sequence, whether a number has an odd count of ones in binary. It is read its own way: 0 is a step and 1 is a turn to the left on the spot.
+At DIM 2 and ANGLE 60 it draws nearer and nearer to the Koch curve as the terms go up by fours, which J. Ma and J. Holdener proved (When Thue-Morse meets Koch, Fractals 13, 2005, 191–206).
+pi turns by the digits of pi, odd left and even right, and a 0 does neither. Nobody has proved that the digits are as good as random, though they look it.
+
+With SEQ on keys the notes played on the Keys are the terms, each by its MIDI number less MOD as often as it goes. Each note is a step, odd left and even right, so a tune draws its path, and the path stands still when nobody plays.
+A note that leaves 0 counts as MOD, so that no note of a tune is left out. In space the note before says whether a turn is a yaw or a pitch, as the next is not known yet.
+
 Physics gives the figure weight, with ON on GRAV, the first of its four positions in the model bank after the Turtle's own:
 it becomes a rigid body in the plane of the screen — three degrees of freedom, the figure's own shape as its mass — inside a solid box the size of the frame, where GRAV (either way up), FRIC, BOUNCE and SPIN say how it behaves.
 Press on the figure and you can pick it up and throw it;

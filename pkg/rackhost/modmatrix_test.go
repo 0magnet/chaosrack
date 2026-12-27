@@ -2,7 +2,9 @@ package rackhost
 
 import (
 	"bytes"
+	"fmt"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -293,9 +295,10 @@ func TestModPagesShowTheRestOfTheParameters(t *testing.T) {
 			t.Errorf("torus shows %q", mark)
 		}
 	}
-	set(t, r, r.selector, "turtle") // eleven
+	set(t, r, r.selector, "turtle") // more than one page
 	clickMark(t, r, "btn mxpage-1", 0.5)
-	if r.mod.rows[1] != "turtle-turn" || r.mod.rows[2] != "" || partShown(t, r, "led mxleg-2") {
+	last := slices.Index(r.mod.rows[:attractor.ModBlockRows], "")
+	if r.mod.rows[1] != "turtle-turn" || last < 2 || partShown(t, r, fmt.Sprintf("led mxleg-%d", last)) {
 		t.Errorf("turtle's second page has rows %q", r.mod.rows[:attractor.ModBlockRows])
 	}
 	clickMark(t, r, "btn mxpin-1-0", 0.5) // turn from the rack's mono
