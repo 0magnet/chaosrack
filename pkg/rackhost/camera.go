@@ -43,6 +43,7 @@ type camFeed struct {
 	meter videoin.Meter
 	// picture is the effects on it (pictureeffects.go).
 	picture pictureBank
+	clouds  pictureClouds
 }
 
 // errCamAndroid is CAM's answer on Android, which this round leaves out.

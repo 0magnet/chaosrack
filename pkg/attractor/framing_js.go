@@ -33,6 +33,7 @@ func (f *viewFraming) anew() {
 	surfacesFit()
 	lat.armFit()
 	rutt.armFit()
+	cloudModelsFit()
 	armAudioFits()
 }
 

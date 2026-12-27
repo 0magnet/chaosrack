@@ -410,6 +410,10 @@ func (r *Rack) cellAudioFigure(key string, i int, over map[string]float64) *attr
 		}
 		r.cellOver = over
 	default:
+		if attractor.PictureClouded(key) {
+			f = r.pictureCloudCell(key, i)
+			break
+		}
 		if r.analyzers.figures[key] != nil {
 			f = r.soundFigureCell(key, i+1, over)
 			break

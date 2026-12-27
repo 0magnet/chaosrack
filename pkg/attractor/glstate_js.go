@@ -75,6 +75,10 @@ type renderer struct {
 	// were left beyond its own.
 	lastDrawn int
 
+	// ownColors is set while the vertices have colors of their own (linedraw.OwnColorSource),
+	// and ownColorsNext by a model that is about to upload such.
+	ownColors, ownColorsNext bool
+
 	// lastTrace is the last trace drawn from uploadVerticesOnly: what a Grid
 	// cell redraws when it shows the frame another cell just drew
 	// (drawViewPasses). ok is cleared before the cells are drawn.

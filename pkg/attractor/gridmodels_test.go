@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // gridModelRefusedModels are those a cell cannot have. The manual lists them.
@@ -36,9 +38,10 @@ func gridModelTone(at int) *GridModelFrame {
 	fresh := tone(from, n)
 	return &GridModelFrame{
 		Seconds: 1.0 / 60, Now: time.Unix(1000, int64(from)*int64(time.Second)/rate), Rate: rate,
-		Fresh:  [4][]float32{fresh, fresh, fresh, fresh},
-		Window: func(k int) (l, r []float32) { l = tone(from+n-k, k); return l, l },
-		Held:   []int{60, 64, 67}, Trail: 2000, Steps: 1, Scale: 1, Sweep: -1,
+		Fresh:   [4][]float32{fresh, fresh, fresh, fresh},
+		Window:  func(k int) (l, r []float32) { l = tone(from+n-k, k); return l, l },
+		Picture: func() *videoin.Frame { return videoin.TestPicture(0, 160, 120, nil) },
+		Held:    []int{60, 64, 67}, Trail: 2000, Steps: 1, Scale: 1, Sweep: -1,
 		Rows: [3][3]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}},
 	}
 }

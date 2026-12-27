@@ -93,6 +93,10 @@ func lineWidth(line float64, w int) int {
 // dotted is an audio model's path drawn as DOTS has it, every vertex a point
 // of the page's size, and any other figure, a game's too, as it was.
 func (l sceneLook) dotted(f attractor.Figure, o attractor.DrawOptions, audio, game bool) (attractor.Figure, attractor.DrawOptions) {
+	if f.DotSize > 1 {
+		o.View.LineWidth = f.DotSize * int(linedraw.PointSize(o.View.LineWidth))
+		return f, o
+	}
 	spot := len(f.Points) == 1 && f.Kind == attractor.FigurePoints // the beam at rest
 	if !l.dots && !spot || !audio || game || f.Kind != attractor.FigurePath && f.Kind != attractor.FigurePoints {
 		return f, o
@@ -223,6 +227,9 @@ func (l sceneLook) beaded(f attractor.Figure, o attractor.DrawOptions) (attracto
 		if line.Colors != nil {
 			f.Colors[i] = line.Colors[at]
 		}
+	}
+	if f.DotSize > 1 {
+		o.View.LineWidth *= f.DotSize
 	}
 	return f, o
 }

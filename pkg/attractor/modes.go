@@ -92,7 +92,7 @@ var modelGroups = []modelGroup{
 	// (mathfigures.go, coupledpair.go).
 	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelMandelbrotLoop, modelBasins, modelHopfRings, modelHilbertCurve, modelCoupledPair}},
 	// What the Video bay or the camera shows (docs/camera.md).
-	{"Video", []Model{modelVideo, modelRuttEtra}},
+	{"Video", []Model{modelVideo, modelRuttEtra, modelColorCloud, modelWaveform3D}},
 }
 
 // modeGroups are modelGroups' headings and keys. The audio rack leaves only

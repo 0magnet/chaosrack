@@ -129,6 +129,8 @@ var mutateRefusals = map[string]string{
 	"waterfall":        mutateHeard,
 	"pitchspiral":      mutateHeard,
 	"ruttetra":         "it is a picture of the camera or the sound, and its settings are how that is read",
+	"colorcloud":       "it is a picture of the camera, and its settings are how that is read",
+	"waveform3d":       "it is a picture of the camera, and its settings are how that is read",
 }
 
 const (

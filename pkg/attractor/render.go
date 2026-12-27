@@ -370,7 +370,7 @@ func soundReach(mode string) float32 {
 	if mode == modelCoupledPair.Key && coupledPage.pair != nil {
 		return float32(coupledPage.pair.Reach())
 	}
-	return 0
+	return float32(pictureCloudReach(mode))
 }
 
 // autoFitCamera fits the camera to what was last uploaded. The zoom stays, on
@@ -457,6 +457,7 @@ const (
 )
 
 func generateForMode(mode string) {
+	gpu.ownColors = false
 	// Spectrogram is a textured plane drawn through the shared 3D pipeline
 	// (texp.program); update its texture and draw it, then bail out of the
 	// attractor path.
@@ -1063,6 +1064,9 @@ func (r *renderer) traceDrawElements(mode js.Value, n int) {
 func (r *renderer) tracePasses(mode js.Value, elements bool, first, n int) {
 	gl := glctx.GL
 	defer r.litBegin()()
+	if r.ownColors && !elements {
+		defer r.ownColorsBegin()()
+	}
 	draw := func() {
 		if elements {
 			gl.Call("drawElements", mode, n, glctx.Types.UnsignedShort, 0)

@@ -326,9 +326,10 @@ var trialRules = []trialRule{
 	{"scope2-", trial{sets: scopeSets("scope2", "0")}},
 	{"scope3-", trial{sets: scopeSets("scope3", "0")}},
 	{"scope4-", trial{sets: scopeSets("scope4", "0")}},
-	// The Video scopes.
+	// The Video scopes, and the two of them that are models.
 	{"vsc-level vsc-rate", trial{model: "ruttetra", mute: true, sets: []string{"video-band", "TEST", "video-power", "1", "vsc-rate", "0.5"}, size: 20}},
 	{"vsc-", trial{video: true, mute: true, size: 20}},
+	{"ccloud- wave3d-", trial{video: true, mute: true, size: 20}},
 	// The Video bay's live effects.
 	{"vfx-mir-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mir-on", "1"}, size: 20}},
 	{"vfx-key-wide", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-key-on", "1", "vfx-key-hue", "80"}, size: 20}},

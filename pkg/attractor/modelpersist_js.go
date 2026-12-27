@@ -155,6 +155,9 @@ func persistFrame(push bool) {
 	gl.Call("uniform1f", p.u.now, now)
 	gl.Call("uniform1f", p.u.life, p.life)
 	gl.Call("uniform1f", p.u.gain, linedraw.PersistGain)
+	if gpu.ownColors {
+		defer gpu.ownColorsBegin()()
+	}
 	gl.Call("disable", glctx.Types.DepthTest)
 	p.gl.BlendAdd(true)
 	p.ring.Draw(p.gl, now-float32(p.life))
@@ -181,6 +184,9 @@ func persistExport() {
 		kept = nil
 	}
 	ex, err := linemesh.Build(mode, kept, linemesh.OptionsDefault())
+	if PictureClouded(run.selectedMode) {
+		err = ErrPictureCloudLoose
+	}
 	if err == nil {
 		var stl, obj []byte
 		if stl, obj, err = ex.Files(linemesh.FitMMDefault); err == nil {

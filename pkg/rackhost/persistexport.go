@@ -45,9 +45,13 @@ func (r *Rack) persistExport(life, fit float64, dir string) {
 		kept = nil
 	}
 	kept = append(kept[:0:0], kept...)
+	clouded := attractor.PictureClouded(s.key)
 	s.mu.Unlock()
 	line, saved := "", ""
 	ex, err := linemesh.Build(m, kept, linemesh.OptionsDefault())
+	if clouded {
+		err = attractor.ErrPictureCloudLoose
+	}
 	if err == nil {
 		var stl, obj []byte
 		if stl, obj, err = ex.Files(fit); err == nil {

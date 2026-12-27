@@ -54,6 +54,8 @@ type Figure struct {
 	// Outline is what a sound's figure takes up at its largest (Outlined), or
 	// nil: a view is then framed by Points.
 	Outline [][3]float64
+	// DotSize is how many times as wide its points are as another's, 0 for as wide.
+	DotSize int
 }
 
 // StaticFigure builds a model that is not a flow. points is the point budget

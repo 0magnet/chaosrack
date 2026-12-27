@@ -82,6 +82,7 @@ func (g *gridStages) frameBegin() {
 	if run.paused {
 		f.Seconds = 0
 	}
+	f.Picture = cameraPicture
 	f.Trail, f.Steps, f.Scale = sim.steps, sim.speedSteps, float64(sim.speedScale)
 	f.Cells = grid.n()
 	f.Window, f.Feeds, f.Text, f.Follow, f.Rest = g.window, gaFeeds, ftext.str, lissKeysOn, style.beamRest
@@ -244,7 +245,10 @@ func (s *gridStage) figureDraw(fig Figure) {
 		return
 	}
 	t := &glctx.Types
-	if len(fig.Colors) > 0 && passTint == nil && !phos.active() {
+	own := PictureClouded(s.model)
+	if own {
+		gpu.ownColorsNext = true
+	} else if len(fig.Colors) > 0 && passTint == nil && !phos.active() {
 		c := fig.Colors[0]
 		gpu.u.gradientColors.set1i(1)
 		gradientEndsSet(c, c, c)
@@ -275,6 +279,9 @@ func (s *gridStage) figureDraw(fig Figure) {
 		age := float32(k) * inv
 		if k < len(fig.Ages) {
 			age = fig.Ages[k]
+		}
+		if own {
+			age = colorPacked(fig.Colors[k])
 		}
 		p := fig.Points[k]
 		s.verts = append(s.verts, float32(p[0]), float32(p[1]), float32(p[2]), age)

@@ -37,6 +37,7 @@ var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThre
 func ruttModelRegister() {
 	registerGenerate("ruttetra", rutt.generate)
 	registerGenerate(modelVideo.Key, videoPlane.generate)
+	cloudModelsRegister()
 }
 
 // knob is a Rutt-Etra knob's value, for RuttEtraOf.

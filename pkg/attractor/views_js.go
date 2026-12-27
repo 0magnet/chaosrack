@@ -330,6 +330,7 @@ func (p *pausedGrid) draw(mode string, i int, replay bool) {
 	setTraceUniforms(false)
 	center, ready := sim.centerOffset, sim.centerReady
 	sim.centerOffset, sim.centerReady = [3]float32{}, true // they were centered when they were kept
+	gpu.ownColorsNext = PictureClouded(mode)
 	gpu.uploadVerticesOnly(p.verts[i], p.mode[i], len(p.verts[i])/4)
 	sim.centerOffset, sim.centerReady = center, ready
 }
@@ -514,6 +515,9 @@ const fovTan = 0.41421356
 func figureOutline(mode string) [][3]float64 {
 	if mode == modelVideo.Key {
 		return videoPlaneOutline
+	}
+	if PictureClouded(mode) {
+		return PictureCloudOutline(mode)
 	}
 	if mode == modelCoupledPair.Key && coupledPage.pair != nil {
 		return coupledPage.pair.Outline()

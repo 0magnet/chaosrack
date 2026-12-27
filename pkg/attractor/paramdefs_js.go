@@ -33,6 +33,9 @@ var paramValues = map[string]*float32{
 
 	"bounce-drift": &ball.Drift, "bounce-grav": &ball.Grav, "bounce-height": &ball.Height, "bounce-rest": &ball.Rest,
 
+	ColorCloudGain: &cloudKnobs.gain, ColorCloudWays: &cloudKnobs.ways, ColorCloudCage: &cloudKnobs.cage, ColorCloudMatrix: &cloudKnobs.cloudMatrix,
+	Waveform3DDepth: &cloudKnobs.depth, Waveform3DMatrix: &cloudKnobs.waveMatrix,
+
 	"chestahedron-detail": &chest.detailF, "chestahedron-form": &chest.formF, "chestahedron-morph": &chest.morphF,
 
 	"ga-la": &ga.levelA, "ga-lb": &ga.levelB, "ga-ld": &ga.levelD,

@@ -59,6 +59,7 @@ func (g *gridStages) frameNow(r *Rack) {
 	f.Steps, f.Scale = speedSteps(r.number("speed-slider"))
 	f.Cells = r.cellCount()
 	f.Sweep, f.Feeds = s.sweepPos(), r.graphicArtistFeeds()
+	f.Picture = r.camPicture
 	f.Text = strings.ToUpper(r.value("stext-in"))
 	f.Follow = r.value(attractor.LissajousKeysID) == "1"
 	f.Dots, f.Rest = r.value("use-points") == "1", r.beamRest()

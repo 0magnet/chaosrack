@@ -1856,6 +1856,36 @@ win — with SRC on sound, how many milliseconds of the wave a line holds: fewer
 <!-- key: p.rutt-step -->
 step — with SRC on sound, the milliseconds from one line to the next: LINE times this is how much of the past is on show. Does nothing with the camera.
 
+### Color Cloud gain
+
+<!-- key: p.ccloud-gain -->
+gain — how far apart the colors stand: 1 has them at their true places, more spreads weak ones out. The view stays, so strong ones then go out of it.
+
+### Color Cloud ways
+
+<!-- key: p.ccloud-ways -->
+ways — how bright the beam is on its way from one color to the next along each line of the picture: 0 shows the colors alone.
+
+### Color Cloud cage
+
+<!-- key: p.ccloud-cage -->
+cage — the outline of all the colors a screen can show, a box on its corner from black to white.
+
+### Color Cloud matrix
+
+<!-- key: p.ccloud-matrix -->
+matrix — how brightness and color are worked out from red, green and blue: sd as standard television has it, hd as high definition does.
+
+### Waveform 3-D depth
+
+<!-- key: p.wave3d-depth -->
+depth — what goes into the distance: the picture's lines, red, green and blue, or the last seconds.
+
+### Waveform 3-D matrix
+
+<!-- key: p.wave3d-matrix -->
+matrix — how brightness is worked out from red, green and blue: sd as standard television has it, hd as high definition does.
+
 ### source
 
 <!-- key: p.wfall-src -->
@@ -2581,6 +2611,27 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-src=0 --> video — what the Video bay has on, or the camera, or a test picture with neither
 - <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
+
+### Color Cloud CAGE positions
+
+- <!-- key: p.ccloud-cage=0 --> off — the colors alone
+- <!-- key: p.ccloud-cage=1 --> on — with the outline of all the colors there are
+
+### Color Cloud MATRIX positions
+
+- <!-- key: p.ccloud-matrix=0 --> sd — BT.601, standard television
+- <!-- key: p.ccloud-matrix=1 --> hd — BT.709, high definition
+
+### Waveform 3-D DEPTH positions
+
+- <!-- key: p.wave3d-depth=0 --> lines — the picture's lines, the top one farthest
+- <!-- key: p.wave3d-depth=1 --> rgb — red in front, then green, then blue
+- <!-- key: p.wave3d-depth=2 --> time — the last seconds, the newest in front
+
+### Waveform 3-D MATRIX positions
+
+- <!-- key: p.wave3d-matrix=0 --> sd — BT.601, standard television
+- <!-- key: p.wave3d-matrix=1 --> hd — BT.709, high definition
 
 ### Quad LOCK positions
 

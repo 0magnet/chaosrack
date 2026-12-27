@@ -1372,6 +1372,27 @@ Tip it back with X for a landscape.
 In silence the lines lie flat.
 docs/camera.md has more on the picture.
 
+### Color Cloud
+
+<!-- key: model.colorcloud -->
+Color Cloud — every color of the picture at its own place in space, in that color. It is the vectorscope of the Video scopes with a depth.
+Height is brightness, black at the bottom and white at the top. The colors stand round that line by their hue, and the stronger a color is the farther out it is. Seen from straight above it is the vectorscope itself, so tip it with X.
+It is of what the Video bay has on, or the camera, with the picture's effects on it, or of a test picture with neither.
+CAGE is the outline of all the colors a screen can show, GAIN spreads weak colors out, WAYS lights the way from each color to the next one along a line of the picture, and MATRIX is how brightness and color are taken apart.
+A picture without color is a straight line up the middle. The color bars of BAND's TEST are eight points, joined where one bar meets the next.
+The view is framed for the cage at GAIN 1 and holds, so with more GAIN the strong colors go out of it.
+It is loose points, so it has no STL: PNG and GIF take it as it looks.
+
+### Waveform 3-D
+
+<!-- key: model.waveform3d -->
+Waveform 3-D — the waveform monitor of the Video scopes with a depth, each point in the picture's color. Across is the picture's width, and height is brightness, black at the bottom.
+DEPTH is what goes into the distance. On lines it is the picture's lines, the top one farthest, so from straight above you see the picture itself and from the front its waveform.
+On rgb the waveforms of red, green and blue stand one behind the other, and on time those of the last seconds, the newest in front and the older ones thinner and darker.
+It is of what the Video bay has on, or the camera, with the picture's effects on it, or of a test picture with neither.
+MATRIX is how brightness is worked out from red, green and blue.
+It is loose points, so it has no STL: PNG and GIF take it as it looks.
+
 ### Transfer Function
 
 <!-- key: model.xfer -->

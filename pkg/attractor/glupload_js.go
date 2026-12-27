@@ -126,6 +126,7 @@ func (r *renderer) vertRoomMake(n int) {
 // Uses persistent JS typed arrays for zero per-frame JS allocation.
 func (r *renderer) uploadVerticesOnly(vertices []float32, drawMode js.Value, count int) {
 	r.lights = r.lightsNext
+	r.ownColors, r.ownColorsNext = r.ownColorsNext, false
 	n := len(vertices) / 4
 	// A frame of warmCenter's: measured, not drawn.
 	if centerWarm.on {
@@ -376,9 +377,10 @@ func (r *renderer) uploadPath(vertices, lights []float32) {
 const blendMax = 0x8008
 
 // litBegin has what is drawn next stand out where it is brighter than what is
-// there, whichever is nearer, for a path with lights; the answer undoes it.
+// there, whichever is nearer, for a path with lights or points with colors of their own;
+// the answer undoes it.
 func (r *renderer) litBegin() func() {
-	if r.lights == nil {
+	if r.lights == nil && !r.ownColors {
 		return func() {}
 	}
 	gl := glctx.GL

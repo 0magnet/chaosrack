@@ -7,6 +7,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/takens"
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // A cell of the Grid can have a model of its own (GridCells.ModelSet). A flow
@@ -27,7 +28,7 @@ func GridModelStands(model string) bool {
 		return true
 	}
 	m := ModelOf(model)
-	return m.Lines != nil || m.Figure != nil || gridModelSound(model)
+	return m.Lines != nil || m.Figure != nil || gridModelSound(model) || PictureClouded(model)
 }
 
 // gridModelSound reports whether model is one of SoundFigures.
@@ -170,6 +171,8 @@ type GridModelFrame struct {
 	Follow bool // the Lissajous follows the keys
 	Dots   bool
 	Rest   bool // the beam is shown at rest, with no signal
+	// Picture is what the camera has, or the test picture.
+	Picture func() *videoin.Frame
 	// Rows are the picture's directions in the model's axes (FigureSeenFrom).
 	Rows [3][3]float64
 }
@@ -217,7 +220,8 @@ type GridModel struct {
 	morphed int // the trail the morph was entered at
 	owed    float64
 	lines   HeardLines // what a model with Lines hears with, or nil
-	rung    int        // the drawings lines has made with the sound in them
+	cloud   *PictureCloud
+	rung    int // the drawings lines has made with the sound in them
 }
 
 // NewGridModel is model for a cell, or nil for one that GridModelStands
@@ -229,6 +233,9 @@ func NewGridModel(model string) *GridModel {
 	g := &GridModel{Model: model, lines: NewHeardLines(model)}
 	if gridModelSound(model) {
 		g.Sound = NewSoundFigure(model)
+	}
+	if PictureClouded(model) {
+		g.cloud = NewPictureCloud(model)
 	}
 	switch model {
 	case "stereo":
@@ -304,6 +311,8 @@ func (g *GridModel) Set(value func(id string) float64) {
 		switch {
 		case g.Sound != nil:
 			g.Sound.Set(k.ID, v)
+		case g.cloud != nil:
+			g.cloud.Set(k.ID, v)
 		case g.stereo != nil:
 			g.stereo.Set(k.ID, v)
 		case g.spiral != nil:
@@ -358,6 +367,12 @@ func (g *GridModel) Next(f *GridModelFrame, value func(id string) float64) Figur
 		return g.spiral.Figure()
 	case g.fall != nil:
 		return g.fallNext(f)
+	case g.cloud != nil:
+		g.fitPoints(PictureCloudOutline(g.Model))
+		if f.Picture != nil {
+			g.cloud.Take(f.Picture(), f.Seconds)
+		}
+		return g.cloud.Figure()
 	case g.artist != nil:
 		g.artist.FeedsSet(f.Feeds)
 		g.artist.Drift(f.frames(), float32(f.Scale))
