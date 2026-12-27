@@ -12,6 +12,8 @@
   // How long a size holds before the panel is painted at it, and how often
   // fields are read that nothing tells of, in ms.
   var SETTLED = 160, FIELDS = 100;
+  // How long after a press nothing is painted ahead of need: the press comes first.
+  var PRESSED = 400;
   // What looks another way under a hand.
   var HAND = "button,input,select,a,.knob,.knob-fine,.stepknob,.ctrl-btn,.pushbtn,.drm-pad,.loop-press,.pslot,.mxpin,.rst,.rhythm-tab,.trio-btn,.recbtn,.clickable,.sect-hdr";
 
@@ -23,7 +25,7 @@
   var painting = null, before = null;
   var screens = new Map();  // item -> {el, g}
   var holes = [];           // [item, x, y, w, h] in the sheet's pixels
-  var wantScale = 0, wantAt = 0, fieldsAt = 0, shown = false;
+  var wantScale = 0, wantAt = 0, fieldsAt = 0, pressedAt = -PRESSED, shown = false;
   var stats = { paints: 0, pixels: 0, paintMs: 0, reads: 0, readMs: 0, copies: 0, longest: 0 };
 
   function dpr() { return window.devicePixelRatio || 1; }
@@ -151,9 +153,13 @@
     var cols = Math.ceil(p.width / WIDE), rows = Math.ceil(p.height / HIGH);
     var c0 = Math.floor(at.left / k / WIDE), c1 = Math.floor((at.right - 0.01) / k / WIDE);
     var r0 = Math.floor(at.top / k / HIGH), r1 = Math.floor((at.bottom - 0.01) / k / HIGH);
+    // As many as the view can touch wherever it is, so scrolling makes none.
+    var across = function (from, to, size, all) { return Math.min(all, Math.ceil((to - from) / k / size) + 1 + 2 * KEPT); };
+    var enough = across(at.left, at.right, WIDE, cols) * across(at.top, at.bottom, HIGH, rows);
     var until = performance.now() + BUDGET;
     for (var ring = 0; ring <= AHEAD; ring++) {
-      if (ring === 1 && !before) tilesStock(p, Math.min(cols, c1 - c0 + 1 + 2 * KEPT) * Math.min(rows, r1 - r0 + 1 + 2 * KEPT));
+      if (ring > 0 && performance.now() - pressedAt < PRESSED) break;
+      if (ring === 1 && !before) tilesStock(p, enough);
       for (var row = Math.max(0, r0 - ring); row <= Math.min(rows - 1, r1 + ring); row++) {
         for (var col = Math.max(0, c0 - ring); col <= Math.min(cols - 1, c1 + ring); col++) {
           if (p.tiles.has(col + "," + row)) continue;
@@ -284,6 +290,9 @@
   // A field typed in or set by a hand is read in the same frame.
   ["input", "change"].forEach(function (name) {
     document.addEventListener(name, function () { fieldsAt = 0; }, true);
+  });
+  ["pointerdown", "pointerup", "touchstart", "touchend"].forEach(function (name) {
+    document.addEventListener(name, function () { pressedAt = performance.now(); }, { capture: true, passive: true });
   });
   // What a hand is on looks another way (:hover, :active, :focus), which no
   // mutation tells of: the part it came to and the one it left are read again.

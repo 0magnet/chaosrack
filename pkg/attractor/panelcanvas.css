@@ -8,3 +8,4 @@
 .panel-list{position:fixed;inset:0;z-index:2147483001;touch-action:none;}
 .panel-list>canvas{position:absolute;box-shadow:0 4px 24px #000;}
 .rack-frame *,.rack-frame *::before,.rack-frame *::after{transition:none!important;animation:none!important;}
+.panel-drawn .stepknob>i,.panel-drawn .miniknob .knob-ptr{transform:translate(-50%,-100%)!important;}

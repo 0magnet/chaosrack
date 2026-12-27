@@ -429,10 +429,12 @@
     var pe = e.parentElement;
     if (pe && pe.classList.contains("stepknob")) {
       var mt = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
-      if (mt) {
+      // Turned by its --a alone where the styles leave it still (panelcanvas.css).
+      var turn = PAINT ? parseFloat(cs.getPropertyValue("--a") || -135) : null;
+      if (mt || turn !== null) {
         var pb = box(pe, fr, k);
         it.x = round1(pb[0]); it.y = round1(pb[1]); it.w = round1(pb[2]); it.h = round1(pb[3]);
-        it.a = round1(Math.atan2(parseFloat(mt[2]), parseFloat(mt[1])) * 180 / Math.PI);
+        it.a = turn !== null ? round1(turn) : round1(Math.atan2(parseFloat(mt[2]), parseFloat(mt[1])) * 180 / Math.PI);
         delete it.rr; delete it.r;
         any = true;
       }

@@ -21,7 +21,7 @@ func (c *Canvas) pageCenter(it *rackpic.Item) (x, y float64) {
 // so where a pixel is small on the page, or every knob would need its own sprite.
 func spritePhasesAt(scale float64) float64 {
 	if scale >= 3 {
-		return 2
+		return 1
 	}
 	return 8
 }
