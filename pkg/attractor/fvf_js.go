@@ -72,7 +72,7 @@ func setFVFRoute(on bool) {
 	fetchJSONOnce(fvfRouteURL, opts, fvf.applyFVFRoute)
 }
 
-// syncFVFRoute puts the switch where the machine actually is, at boot and as
+// syncFVFRoute has the switch and SOURCE say where the machine actually is, at boot and as
 // it is turned on.
 func syncFVFRoute() {
 	if !fvfRouteOffered() {
@@ -82,30 +82,30 @@ func syncFVFRoute() {
 			host := js.Global().Get("location").Get("hostname").String()
 			fvf.routed, fvf.here = true, host == "localhost" || host == "[::1]" || strings.HasPrefix(host, "127.")
 			setSwitch(WobbulatorRoute, true)
+			effects.sourceRouted(true)
 		}
 		return
 	}
 	fetchJSONOnce(fvfRouteURL, js.Undefined(), fvf.applyFVFRoute)
 }
 
-// applyFVFRoute moves the switch to whatever the server reports, and puts it
-// BACK when a request was refused.
-//
-// Back matters. A switch that stays where the click left it claims a routing
-// that was never installed, and the symptom of believing that is silence with
-// no explanation -- the exact failure this whole feature exists to avoid.
+// applyFVFRoute has the switch and SOURCE say what the server reports, and says
+// so when a request was refused: a control that claims a routing that was never
+// installed is silence with no explanation.
 func (w *wobbulator) applyFVFRoute(ok bool, body js.Value) {
-	defer func() { setSwitch(WobbulatorRoute, w.routed) }()
-	if ok && body.Truthy() {
+	ok = ok && body.Truthy()
+	if ok {
 		w.routed, w.here = body.Get("on").Bool(), body.Get("here").Truthy()
-		return
+	} else {
+		msg := "no answer from the server"
+		if body.Truthy() && body.Get("error").Truthy() {
+			msg = body.Get("error").String()
+		}
+		aud.showAudioStatus("The machine's sound was not routed: " + msg)
+		js.Global().Get("console").Call("warn", "[chaosrack] audio routing: "+msg)
 	}
-	msg := "no answer from the server"
-	if body.Truthy() && body.Get("error").Truthy() {
-		msg = body.Get("error").String()
-	}
-	aud.showAudioStatus("The machine's sound was not routed: " + msg)
-	js.Global().Get("console").Call("warn", "[chaosrack] audio routing: "+msg)
+	setSwitch(WobbulatorRoute, w.routed)
+	effects.sourceRouted(ok)
 }
 
 // fetchJSONOnce runs one fetch and calls done exactly once with the decoded

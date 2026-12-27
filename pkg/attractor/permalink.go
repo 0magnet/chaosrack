@@ -134,9 +134,13 @@ func tubeLinkSolid(h string) string {
 	return h + "&" + tubeLook + "=1"
 }
 
-// migrateHash rewrites a link to a folded model as a link to what it is now,
+// migrateHash is link h as it is written now: to what a folded model has become,
+// and with the effects as their knobs have them.
+func migrateHash(h string) string { return effectLinkMigrate(foldedLink(h)) }
+
+// foldedLink rewrites a link to a folded model as a link to what it is now,
 // keeping everything else it carries. Anything else comes back unchanged.
-func migrateHash(h string) string {
+func foldedLink(h string) string {
 	body := strings.TrimPrefix(h, "#")
 	parts := strings.Split(body, "&")
 	if parts[0] == wobbulatorModel {

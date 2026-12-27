@@ -23,13 +23,14 @@ var pictureControls = [videochain.KnobCount]string{
 	videochain.TrailsOn: "vfx-trl-on", videochain.TrailsTime: "vfx-trl-time", videochain.TrailsHue: "vfx-trl-hue",
 }
 
-var pictureModules = []*RackModule{&modulePicture, &moduleFeedback}
-
 // PictureEffectsFrom are the effects as the rack has them: value is a control's
 // value, as far as it has the control.
 func PictureEffectsFrom(value func(id string) (float64, bool)) (s videochain.Settings) {
 	for k, id := range pictureControls {
 		if v, ok := value(id); ok {
+			if d := modulePicture.control(id); d != nil {
+				v = max(v, d.Lowest())
+			}
 			s.Knobs[k] = v
 		} else {
 			s.Knobs[k] = pictureDefault(id)
@@ -40,10 +41,8 @@ func PictureEffectsFrom(value func(id string) (float64, bool)) (s videochain.Set
 
 // pictureDefault is where control id stands as the rack opens, 0 for a switch.
 func pictureDefault(id string) float64 {
-	for _, m := range pictureModules {
-		if d := m.control(id); d != nil {
-			return d.Def
-		}
+	if d := modulePicture.control(id); d != nil {
+		return d.resting()
 	}
 	return 0
 }
@@ -53,19 +52,16 @@ func pictureRoutes() (out []EffectRoutes) {
 	for k, id := range pictureControls {
 		if videochain.KnobSwitch(k) {
 			out = append(out, EffectRoutes{Switch: id})
-			continue
-		}
-		for _, m := range pictureModules {
-			if d := m.control(id); d != nil {
-				last := &out[len(out)-1]
-				last.Knobs = append(last.Knobs, routedKnob(d))
-			}
+		} else if d := modulePicture.control(id); d != nil {
+			last := &out[len(out)-1]
+			last.Knobs = append(last.Knobs, routedKnob(d))
 		}
 	}
 	return out
 }
 
-// routedKnob is an effect's knob d as a route has it: named by the effect first.
+// routedKnob is an effect's knob d as a route has it: named by the effect first,
+// and with none of its range where the effect is off.
 func routedKnob(d *ControlDesc) ModelKnob {
-	return modelKnob(d.ID, strings.Split(d.ID, "-")[1]+" "+d.Label, float32(d.Def), float32(d.Min), float32(d.Max), float32(d.Step))
+	return modelKnob(d.ID, strings.Split(d.ID, "-")[1]+" "+d.routeLabel(), float32(d.resting()), float32(d.Lowest()), float32(d.Max), float32(d.Step))
 }

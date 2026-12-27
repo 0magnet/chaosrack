@@ -144,9 +144,11 @@ func rackSetControl(id, v string) string {
 	if !el.Truthy() {
 		return rackNoControl
 	}
+	v = SettleText(id, v)
 	if p := controlValueProblem(el, v); p != "" {
 		return p
 	}
+	effects.panel.Asked(id)
 	if controlHolds(el, v) {
 		return ""
 	}

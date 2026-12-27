@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/effectchain"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -22,15 +23,20 @@ const (
 	EffectsLooper = "looper"
 	EffectsScene  = "scene"
 	EffectsAll    = "all" // what the speakers play, and the rack's signal
+	// EffectsSystem is the sound of the machine's other programs, and EffectsBoth
+	// that beside what EffectsAll is.
+	EffectsSystem = "system"
+	EffectsBoth   = "both"
 )
 
 // EffectsSources are they, in order, as moduleEffects prints them.
-var EffectsSources = []string{EffectsAll, EffectsRadio, EffectsKeys, EffectsDrums, EffectsMatrix, EffectsLooper, EffectsScene}
+var EffectsSources = []string{EffectOff, EffectsAll, EffectsSystem, EffectsBoth, EffectsRadio, EffectsKeys, EffectsDrums, EffectsMatrix, EffectsLooper, EffectsScene}
 
 // The bay's controls.
 const (
 	EffectsSourceID  = "fx-src"
 	EffectsWetID     = "fx-wet"
+	EffectsLevelID   = "fx-gain"
 	EffectsSwitch    = "fx-on"
 	EffectsRoomID    = "fx-vsiz"
 	WobbulatorSwitch = "fvf-fx"
@@ -41,34 +47,21 @@ const (
 type Effects struct {
 	Source string
 	Wet    float64 // how much of the source is the effects', the rest being as it was
+	Level  float64 // how loud the effects are beside it
 	Wob    *Wobbulator
-	Sound  keysynth.Params // what is heard, of which it has the Voicing and the Room
-	knobs  keysynth.Params // where the knobs stand, on or off
-	on     bool
-	// Chain is the effects after those, each with a switch of its own.
+	Sound  keysynth.Params // of which it has the Voicing and the Room
+	// Chain is the effects after those.
 	Chain *effectchain.Settings
 	chord heldChord
 }
 
-// NewEffects is the bay as the rack starts, with every effect off. An echo and
-// some reverb are up, for the switch to be heard.
+// NewEffects is the bay as the rack starts, with every effect off.
 func NewEffects() *Effects {
 	w := NewWobbulator()
 	w.SetBypass(true)
-	e := &Effects{Source: EffectsAll, Wet: 1, Wob: w, Chain: chainSettings()}
-	e.knobs.Room = keysynth.Room{Echo: 0.35, Time: 0.3, Feedback: 0.35, Verb: 0.25, Size: 1.8}
-	e.Switch(false)
+	e := &Effects{Source: EffectOff, Wet: 1, Level: 1, Wob: w, Chain: chainSettings()}
+	e.Sound.Room = keysynth.Room{Time: 0.3, Feedback: 0.35, Size: 1.8}
 	return e
-}
-
-// Switch turns the Effects module on or off. The wobbulator has a switch of
-// its own.
-func (e *Effects) Switch(on bool) {
-	e.on, e.Sound = on, e.knobs
-	if !on {
-		e.Sound.Voicing.Drive, e.Sound.Voicing.Fold, e.Sound.Voicing.Vowel = 0, 0, 0
-		e.Sound.Room.Echo, e.Sound.Room.Verb = 0, 0
-	}
 }
 
 // knob is what knob id sets, or nil.
@@ -76,33 +69,40 @@ func (e *Effects) knob(id string) *float64 {
 	switch id {
 	case EffectsWetID:
 		return &e.Wet
+	case EffectsLevelID:
+		return &e.Level
 	case "fx-driv":
-		return &e.knobs.Voicing.Drive
+		return &e.Sound.Voicing.Drive
 	case "fx-fold":
-		return &e.knobs.Voicing.Fold
+		return &e.Sound.Voicing.Fold
 	case "fx-vowl":
-		return &e.knobs.Voicing.Vowel
+		return &e.Sound.Voicing.Vowel
 	case "fx-mout":
-		return &e.knobs.Voicing.Mouth
+		return &e.Sound.Voicing.Mouth
 	case "fx-echo":
-		return &e.knobs.Room.Echo
+		return &e.Sound.Room.Echo
 	case "fx-etim":
-		return &e.knobs.Room.Time
+		return &e.Sound.Room.Time
 	case "fx-efbk":
-		return &e.knobs.Room.Feedback
+		return &e.Sound.Room.Feedback
 	case "fx-verb":
-		return &e.knobs.Room.Verb
+		return &e.Sound.Room.Verb
 	case EffectsRoomID:
-		return &e.knobs.Room.Size
+		return &e.Sound.Room.Size
 	}
 	return nil
 }
 
-// Set turns knob id to v, reporting whether the bay has it.
+// Set turns knob id to v, reporting whether the bay has it. A lead turned off
+// leaves its effect as it was for as long as it fades (EffectPanel says it is off).
 func (e *Effects) Set(id string, v float64) bool {
+	if d := ModuleControl(id); d != nil {
+		if v = d.Settle(v); d.OffApart && d.OffValue(controlValue(v)) {
+			return true
+		}
+	}
 	if k := e.knob(id); k != nil {
 		*k = v
-		e.Switch(e.on)
 		return true
 	}
 	if k := chainKnob(id); k >= 0 {
@@ -110,6 +110,21 @@ func (e *Effects) Set(id string, v float64) bool {
 		return true
 	}
 	return e.Wob.Set(id, float32(v))
+}
+
+// Take has the bay as control id is at v, a knob, a selector or a name.
+func (e *Effects) Take(id, v string) {
+	switch id {
+	case EffectsSourceID:
+		e.Source = v
+	case WobbulatorSwitch:
+		e.Wob.SetBypass(v != "1")
+	case EffectsSwitch, EffectsTape, WobbulatorRoute: // of the panel only
+	default:
+		if x, err := strconv.ParseFloat(v, 64); err == nil {
+			e.Set(id, x)
+		}
+	}
 }
 
 // ChordHear takes the notes held on the Keys at now, in seconds, reporting
@@ -136,9 +151,10 @@ func (e *Effects) KeysHeard() bool {
 	return e.Heard() > 0 && e.Chain.Knobs[effectchain.VocoderOn] > 0.5
 }
 
-// Heard is how much of a source is the effects', 0 while none is up.
+// Heard is how much of a source is the effects', 0 while none is up or SOURCE is
+// off.
 func (e *Effects) Heard() float64 {
-	if !e.Up() {
+	if e.Source == EffectOff || !e.Up() {
 		return 0
 	}
 	return e.Wet
@@ -146,7 +162,7 @@ func (e *Effects) Heard() float64 {
 
 // On is Heard for source, one of EffectsSources.
 func (e *Effects) On(source string) float64 {
-	if e.Source != source {
+	if e.Source != source && (e.Source != EffectsBoth || source != EffectsAll && source != EffectsSystem) {
 		return 0
 	}
 	return e.Heard()
@@ -154,7 +170,7 @@ func (e *Effects) On(source string) float64 {
 
 // EffectsControl reports whether id is a control of the bay.
 func EffectsControl(id string) bool {
-	return moduleEffects.Has(id) || moduleWobbulator.Has(id) || slices.Contains(chainControls[:], id)
+	return moduleEffects.Has(id) || moduleWobbulator.Has(id) || slices.ContainsFunc(chainModules, func(m *RackModule) bool { return m.Has(id) })
 }
 
 // EffectsSound is one sound, left and right, going through the effects.
@@ -165,6 +181,7 @@ type EffectsSound struct {
 	room       [2]*keysynth.RoomSound
 	chain      *effectchain.Chain // once an effect of it has been on
 	wet        keysynth.LevelGlide
+	level      float64
 	dryL, dryR []float32
 	levels     []float64
 	// Sides are what some of the effects listen to beside the sound, as long as
@@ -218,6 +235,7 @@ func (s *EffectsSound) Run(e *Effects, heard float64, l, r []float32) {
 			s.room[side] = keysynth.NewRoomSound(s.rate)
 		}
 		s.wet.Rise()
+		s.level = e.Level
 	}
 	for i := range l {
 		l[i], r[i] = effectsInput(l[i]), effectsInput(r[i])
@@ -241,7 +259,9 @@ func (s *EffectsSound) Run(e *Effects, heard float64, l, r []float32) {
 	share := keysynth.LevelGlideShare(s.rate, keysynth.LevelGlideSeconds)
 	for i := range l {
 		wet := float32(s.wet.Next(heard, share))
-		l[i] = s.dryL[i] + wet*(l[i]-s.dryL[i])
-		r[i] = s.dryR[i] + wet*(r[i]-s.dryR[i])
+		s.level += (e.Level - s.level) * share
+		level := float32(s.level)
+		l[i] = s.dryL[i] + wet*(level*l[i]-s.dryL[i])
+		r[i] = s.dryR[i] + wet*(level*r[i]-s.dryR[i])
 	}
 }

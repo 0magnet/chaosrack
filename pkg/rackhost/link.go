@@ -149,7 +149,7 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 				r.flatTurning = r.model()
 				r.mu.Unlock()
 			}
-			applied = append(applied, p)
+			applied = append(applied, strings.Replace(p, "="+attractor.EffectLinkRemembered, "=", 1))
 		}
 	}
 	r.linkCustomSet(custom)
@@ -221,7 +221,7 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 			continue
 		}
 		byKey[key] = id
-		if d, ok := r.calib[id]; ok && d != r.ctls[i].Value && key != "gs" && key != "gc" {
+		if d, ok := r.calib[id]; ok && d != r.ctls[i].Value && key != "gs" && key != "gc" && !attractor.EffectName(id) {
 			defaults[id] = d
 		}
 	}
@@ -238,10 +238,12 @@ func (r *Rack) linkKeys() (byKey, defaults map[string]string) {
 				defaults[c.ID] = d
 			}
 		}
-		if c.PermaKey == "" {
+		if c.PermaKey == "" && !attractor.EffectLead(c.ID) { // the tape's is in a link by its names
 			continue
 		}
-		byKey[c.PermaKey] = c.ID
+		if c.PermaKey != "" {
+			byKey[c.PermaKey] = c.ID
+		}
 		if d, ok := r.calib[c.ID]; ok && d != c.Value {
 			defaults[c.ID] = d
 		}
@@ -294,7 +296,13 @@ func (r *Rack) linkSet(id, value string) error {
 	r.mu.Lock()
 	follow, noted := r.analyzers.colors, maps.Clone(r.opening.set)
 	r.mu.Unlock()
-	err := r.Set(id, value)
+	if at, found := strings.CutPrefix(value, attractor.EffectLinkRemembered); found && attractor.EffectLead(id) {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		r.effectsPut(r.effectPanel.Remember(id, at))
+		return nil
+	}
+	err := r.setPlain(id, value)
 	r.mu.Lock()
 	r.opening.set = noted // the link as a whole says how it is framed
 	r.mu.Unlock()
@@ -358,6 +366,7 @@ func (r *Rack) linkForget(defaults map[string]string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.cellsForget()
+	r.effectPanel.ForgetAll()
 	r.outline.Forget()
 	r.analyzers.colors.Forget()
 	r.analyzers.lastFlow = "lorenz"

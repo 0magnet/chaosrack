@@ -61,12 +61,12 @@ there are a filter sweep, a phaser and a flanger, a bit crusher, a frequency
 shifter and a stutter, a freeze, grains and a tape, a vocoder that speaks with
 the Keys, strings tuned to the chord held, a pitch shifter with a harmony, and
 the running model itself, whose signal the sound is multiplied by. Each has its
-own On switch.
+own knob that turns it on, and off at the end of its travel.
 
 The captured sound of the machine is drawn and not played, since it is playing
 already. It is heard through the effects in two cases:
 
-- `chaosrack serve --wobbulate`, or ROUT on the Wobbulator, sends the machine's
+- `chaosrack serve --wobbulate`, or SOURCE on `system`, sends the machine's
   sound to an output nobody hears, and the page plays it back
   ([fvf.md](fvf.md)). Only a page on the same machine does.
 - `?hear=mic` in the address plays the microphone while it is the input. Wear

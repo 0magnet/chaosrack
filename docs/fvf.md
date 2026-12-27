@@ -13,11 +13,11 @@ waveform (square/pulse/sub-÷2) and modulator (ring/AM) selectors. Left and
 right go through one each.
 
 **Hear it on the rack's own sound** (no setup): tune the
-[Radio](audio.md), or play the Keys, and turn it **On**. SRC, on the Effects
-module beside it, says which sound goes through: all of it, or the radio, the
-Keys, the Drums, the Matrix, the Looper or a scene. What you hear is the
-wobbulated sound in place of the plain one, and the models draw it. The
-switch is an instant A/B.
+[Radio](audio.md), or play the Keys, turn **SOURCE** on the Effects module to
+all, and **WAVE** from off to one of its three tones. SOURCE says which sound goes
+through: all of it, or the radio, the Keys, the Drums, the Matrix, the Looper or a
+scene. What you hear is the wobbulated sound in place of the plain one, and the
+models draw it. The middle button beside WAVE is an instant A/B.
 
 It was a model once, the picture being the spectrogram of what came out. The
 **Spectrogram** shows the same thing now, with the Wobbulator on. Old links to `#fvf` open
@@ -34,18 +34,20 @@ go run github.com/0magnet/chaosrack@main serve --audio
 # open http://127.0.0.1:8080/#spectrogram&fvx=1
 ```
 
-With SRC on all, the models draw that sound wobbulated. It is not played: the
+With SOURCE on all, the models draw that sound wobbulated. It is not played: the
 program is heard already, and playing it again out of the same speakers would
 be captured and wobbulated again, one buffer later, forever. To hear it, the
 program and the page have to be on different sinks, and there are two ways to
 ask for that.
 
-**The `Rout` switch** on the Wobbulator installs and removes the routing while
-the server runs. It works only on a page served by a server that can do it, one
-started with `--audio` on a machine with `pactl`, and only a page on that same
-machine can operate it. Unlike every other switch on the panel it reflects the
-*machine's* state, not the page's, so it asks the server where it stands when
-the panel is built and moves back if a request is refused.
+**SOURCE on `system`**, on the Effects module, installs the routing while the
+server runs, once the knob has stood there for a moment, and any other place
+removes it. `all+sys` is that together with all the rack plays. It works only on a
+page served by a server that can do it, one started with `--audio` on a machine
+with `pactl`, and only a page on that same machine can operate it. Anywhere else
+the display says `no sys` and nothing happens. Unlike every other knob on the panel
+it reflects the *machine's* state, not the page's, so it asks the server where it
+stands when the panel is built. A link or Reset All never moves it.
 
 **The `--wobbulate` flag** is the same thing at start-up, for when you know you
 want it:
@@ -78,9 +80,9 @@ The live capture is dropped when the routing changes, on purpose: a capture
 resolves "the default sink's monitor" once, when it opens, so one that was
 already running would go on recording the sink the audio no longer goes to. The
 page reconnects two seconds later against the new default, which is why the
-switch needs no reload.
+knob needs no reload.
 
-**Reverting** is automatic — turning `Rout` off, or stopping the server
+**Reverting** is automatic — turning SOURCE elsewhere, or stopping the server
 (Ctrl-C included), restores the previous default sink and removes the null
 sink — and non-destructive; it is runtime-only anyway, so a logout or reboot
 also clears it. A run that is *killed* rather than asked to stop cannot clean up

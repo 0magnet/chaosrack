@@ -76,8 +76,8 @@ heard. With SOUND off a video plays silently beside the Radio. A tab's sound
 comes with it if the browser can silence the tab itself. The sound of a window or
 a whole screen is left out, as this page's own would be in it.
 
-**Effects on the picture.** The modules Picture and Feedback, beside the monitor,
-have six, each with a switch, all off as the rack opens. In the picture's order:
+**Effects on the picture.** The module Picture, beside the monitor, has
+six, each with a knob that turns it on, all off as the rack opens. In their order:
 MIRROR folds it into a kaleidoscope, KEY makes one color of it transparent, COLOR
 turns its colors and pulls red and blue apart, EDGES leaves its outlines, FEEDBACK
 films its own monitor, and TRAILS lets what moves fade behind it. They work on

@@ -43,6 +43,7 @@ const (
 	VocoderOn
 	VocoderFormant
 	VocoderResponse
+	VocoderMix
 
 	StringsOn
 	StringsRing
@@ -62,6 +63,7 @@ const (
 	GrainsSpray
 	GrainsTune
 	GrainsMix
+	GrainsWidth
 
 	TapeOn
 	TapeWobble

@@ -176,9 +176,7 @@ func TestTheEffectsWorkOnASong(t *testing.T) {
 	r, _ := songsOn(t)
 	b := &r.sound.songs
 	e := r.sound.effects.Effects
-	e.Source = attractor.EffectsRadio
-	e.Switch(true)
-	e.Set("fx-driv", 1)
+	radioTurn(t, r, "fx-src", "radio")
 	radioTurn(t, r, "fx-driv", "1")
 	radioTurn(t, r, radioPower, "1")
 	fill(r, 0.3)

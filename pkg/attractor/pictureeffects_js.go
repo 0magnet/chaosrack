@@ -47,24 +47,18 @@ var pictures = pictureRack{knobs: func() (out [videochain.KnobCount]float32) {
 
 var pictureScript = videoJS("canvas", videochain.Script)
 
-// page is what module m of the effects does.
-func (p *pictureRack) page(m *RackModule) modulePage {
-	out := modulePage{turned: map[string]func(float64){}, switched: map[string]func(bool){}}
-	for d := range m.Controls {
-		out.turned[d.ID] = func(v float64) { p.knobs[pictureKnob(d.ID)] = float32(v) }
+// page is what the Picture module does.
+func (p *pictureRack) page() modulePage {
+	out := modulePage{turned: map[string]func(float64){}, switched: map[string]func(bool){}, frame: p.frame}
+	for d := range modulePicture.Controls {
+		out.turned[d.ID] = effects.leadTurned(d, func(v float64) { p.knobs[pictureKnob(d.ID)] = float32(max(v, d.Lowest())) })
 	}
-	for _, s := range m.Switches {
-		out.switched[s.ID] = func(on bool) {
-			p.knobs[pictureKnob(s.ID)] = 0
-			if on {
-				p.knobs[pictureKnob(s.ID)] = 1
-			}
+	for _, s := range modulePicture.Switches {
+		out.switched[s.ID] = effects.nameSwitched(s.ID, func(on bool) {
+			p.knobs[pictureKnob(s.ID)] = float32(parseOr0(switchValue(on)))
 			modMxDestsFollow()
 			video.barredSay()
-		}
-	}
-	if m.ID == modulePicture.ID {
-		out.frame = p.frame
+		})
 	}
 	return out
 }

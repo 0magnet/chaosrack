@@ -65,15 +65,17 @@ type Rack struct {
 	synthPresets     preset.List
 	synthPresetQuiet bool
 
-	pic      *rackpic.Picture
-	ptrs     map[string]pointer    // each dial's pointer, by control id
-	reads    map[string]readout    // each control's display, by control id
-	lamps    map[string]int        // each Mixer pin's lamp, by control id
-	rings    map[string]ledRing    // each knob's LED ring, by control id
-	optRings map[string]optionRing // each selector's ring of option words, by control id
-	ladders  featureLadders        // the Features module's ladders
-	changed  map[int]int           // item index → the generation it last changed in
-	full     int                   // the generation the picture was last rebuilt in
+	pic   *rackpic.Picture
+	ptrs  map[string]pointer // each dial's pointer, by control id
+	reads map[string]readout // each control's display, by control id
+
+	effectPanel *attractor.EffectPanel // the effects' knobs that have an off
+	lamps       map[string]int         // each Mixer pin's lamp, by control id
+	rings       map[string]ledRing     // each knob's LED ring, by control id
+	optRings    map[string]optionRing  // each selector's ring of option words, by control id
+	ladders     featureLadders         // the Features module's ladders
+	changed     map[int]int            // item index → the generation it last changed in
+	full        int                    // the generation the picture was last rebuilt in
 
 	// The model bank. The picture's items are those outside the bank region
 	// (the first outside of them, in the catalog's order, never moved) and
@@ -247,6 +249,7 @@ func New() (*Rack, error) {
 		lattice:     attractor.NewLatticeStack(),
 		desk:        newDesk(),
 		meters:      newMeterBank(),
+		effectPanel: attractor.NewEffectPanel(),
 		params:      dynamics.NewParamSet(),
 	}
 	r.scene.trail.params, r.scene.cloud.params, r.grid.params = r.params, r.params, r.params
@@ -256,6 +259,7 @@ func New() (*Rack, error) {
 	r.addFlowParams()
 	r.addViewControls()
 	r.addLissajousKeys()
+	r.effectsSourceName()
 	r.calib = map[string]string{}
 	for _, c := range r.ctls {
 		r.calib[c.ID] = c.Value
@@ -417,6 +421,14 @@ func (r *Rack) Controls() ([]racktui.Control, error) {
 // refused, as the page refuses it: a select takes one of its options, a
 // switch 1 or 0, and a dial a number, held to its travel.
 func (r *Rack) Set(id, value string) error {
+	r.mu.Lock()
+	r.effectPanel.Asked(id)
+	r.mu.Unlock()
+	return r.setPlain(id, value)
+}
+
+// setPlain is Set for what does not ask for that control in so many words.
+func (r *Rack) setPlain(id, value string) error {
 	return r.setProbed(id, func() error { return r.setHeld(id, value) })
 }
 
@@ -610,7 +622,7 @@ func settle(c *racktui.Control, value string) (string, error) {
 	if c.IsText {
 		return value, nil // as it was typed
 	}
-	value = strings.TrimSpace(value)
+	value = attractor.SettleText(c.ID, strings.TrimSpace(value))
 	switch {
 	case c.IsSwitch:
 		switch strings.ToLower(value) {
@@ -1028,7 +1040,11 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		if delta > 0 {
 			s = -s
 		}
-		return r.Set(id, strconv.FormatFloat(f+s, 'f', -1, 64))
+		to := f + s
+		if d := attractor.ModuleControl(id); d != nil {
+			to = d.Stepped(f, to)
+		}
+		return r.Set(id, strconv.FormatFloat(to, 'f', -1, 64))
 	}
 	return nil
 }

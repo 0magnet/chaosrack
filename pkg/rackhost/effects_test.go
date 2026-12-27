@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -51,7 +52,7 @@ func effectsRackAndClock(t *testing.T, sets ...string) (*Rack, *clock) {
 
 func TestAtRestTheEffectsBayChangesNothing(t *testing.T) {
 	l, rt, rack := effectsHeard(effectsRackOf(t), 0.5)
-	for _, sets := range [][]string{{"fx-driv", "1", "fx-echo", "1"}, {"fx-on", "1", "fx-driv", "1", "fx-wet", "0"}, {"fx-on", "1", "fx-driv", "1", "fx-src", "radio"}, {"fvf-gain", "3"}} {
+	for _, sets := range [][]string{{"fx-driv", "1", "fx-echo", "1"}, {"fx-src", "all"}, {"fx-src", "system", "fx-driv", "1"}, {"fx-on", "1", "fx-driv", "1", "fx-wet", "0"}, {"fx-on", "1", "fx-driv", "1", "fx-src", "radio"}, {"fvf-gain", "3"}, {"fx-src", "all", "fx-flt-freq", "300", "fx-gain", "2"}} {
 		l2, r2, rack2 := effectsHeard(effectsRackOf(t, sets...), 0.5)
 		if effectsDiffer(l, l2) != 0 || effectsDiffer(rt, r2) != 0 || effectsDiffer(rack, rack2) != 0 {
 			t.Errorf("%q changes the sound", sets)
@@ -232,4 +233,111 @@ func TestARouteTurnsAnEffect(t *testing.T) {
 	if r.sound.effects.Chain.Knobs != knobs {
 		t.Error("the filter does not go back to its knob once the route is gone")
 	}
+}
+
+// A link of when the effects had switches opens as it did, and one of now with
+// what its knobs are found at.
+func TestALinkOfTheEffectsSwitches(t *testing.T) {
+	r := newRack(t)
+	if _, _, _, err := r.LinkLoad("#lorenz&exo=1&exs=keys&exd=0.6&zft=2&zfo=1&zpd=0.4&xkw=0.3&xko=1&zto=1&ztb=1", false); err != nil {
+		t.Fatal(err)
+	}
+	want := func(pairs ...string) {
+		t.Helper()
+		for pair := range slices.Chunk(pairs, 2) {
+			if got := r.value(pair[0]); got != pair[1] {
+				t.Errorf("%s is at %s, want %s", pair[0], got, pair[1])
+			}
+		}
+	}
+	want("fx-src", "keys", "fx-driv", "0.6", "fx-echo", "0.35", "fx-flt-type", "2", "fx-flt-on", "1", "fx-phs-dpth", "-0.01", "fx-phs-on", "0", "vfx-key-wide", "0.3", "fx-tap-play", "back")
+	set(t, r, "fx-phs-on", "1")
+	want("fx-phs-dpth", "0.4")
+	set(t, r, "fx-phs-dpth", "off", "fx-frz-evry", "hold")
+	want("fx-phs-on", "0", "fx-frz-evry", "0", "fx-frz-on", "1")
+	if _, _, reset, err := r.LinkLoad("#lorenz", false); err != nil || slices.Contains(reset, "fx-frz-on") {
+		t.Errorf("reset %q, %v", reset, err)
+	}
+	want("fx-src", "off", "fx-driv", "0", "fx-frz-evry", "-0.1", "fx-tap-play", "off", "vfx-key-on", "0")
+	set(t, r, "fx-phs-on", "1")
+	want("fx-phs-dpth", "0.7")
+}
+
+// The machine's sound is not to be had here: SOURCE says so.
+func TestThereIsNoSoundOfTheMachine(t *testing.T) {
+	r := newRack(t)
+	c := r.ctls[r.byID["fx-src"]]
+	if a, b := labelOf(&c, attractor.EffectsSystem), labelOf(&c, attractor.EffectsBoth); a != "no sys" || b != "all only" {
+		t.Errorf("SOURCE says %q and %q", a, b)
+	}
+	all, _, _ := effectsHeard(effectsRackOf(t, "fx-src", "all", "fx-driv", "0.6"), 0.5)
+	both, _, _ := effectsHeard(effectsRackOf(t, "fx-src", "both", "fx-driv", "0.6"), 0.5)
+	if effectsDiffer(all, both) != 0 {
+		t.Error("with the machine's sound added everything sounds different")
+	}
+}
+
+// A route turns the knob of an effect, and does not turn the effect on.
+func TestARouteDoesNotTurnAnEffectOn(t *testing.T) {
+	r, c := effectsRackAndClock(t, "fx-src", "all", "wander-rate", "60")
+	if err := r.Route("fx-phs-dpth", "wx~1,1,1,1,1,1,1,1~1"); err != nil {
+		t.Fatal(err)
+	}
+	plain, _ := effectsRackAndClock(t, "wander-rate", "60")
+	for range 20 {
+		a, _, _ := effectsHeard(r, 0.05)
+		b, _, _ := effectsHeard(plain, 0.05)
+		if effectsDiffer(a, b) != 0 {
+			t.Fatal("a route to PHASER is heard with the phaser off")
+		}
+		c.t = c.t.Add(50 * time.Millisecond)
+		r.mu.Lock()
+		r.modulate(r.panelModel())
+		r.mu.Unlock()
+	}
+}
+
+// The readout has the words, and the wheel goes in and out of off however fine it
+// is turned.
+func TestAnEffectsKnobSaysOff(t *testing.T) {
+	r := newRack(t)
+	says := func(id string) string {
+		c := r.ctls[r.byID[id]]
+		return strings.TrimSpace(readout{}.show(&c))
+	}
+	if got := says("fx-phs-dpth"); got != "off" {
+		t.Errorf("PHASER says %q", got)
+	}
+	set(t, r, "fx-frz-on", "1")
+	if got := says("fx-frz-evry"); got != "hold" {
+		t.Errorf("FREEZE says %q", got)
+	}
+	d := attractor.ModuleControl("fx-phs-dpth")
+	if up, down := d.Stepped(d.Min, d.Min+0.001), d.Stepped(0, -0.001); up != 0 || down != d.Min {
+		t.Errorf("a fine step goes to %g and %g", up, down)
+	}
+}
+
+// The three buttons beside an effect's knob turn it as the page's do.
+func TestTheButtonsBesideAnEffectsKnob(t *testing.T) {
+	r := newRack(t)
+	press := func(id, way, want string) {
+		t.Helper()
+		r.mu.Lock()
+		r.press("set " + id + "=" + way)
+		got := r.value(id)
+		r.mu.Unlock()
+		if got != want {
+			t.Errorf("%s of %s leaves it at %s, want %s", way, id, got, want)
+		}
+	}
+	press("fx-phs-dpth", attractor.EffectSwitched, "0.7")
+	press("fx-phs-dpth", attractor.SelectPrevious, "0.69")
+	press("fx-phs-dpth", attractor.EffectSwitched, "-0.01")
+	press("fx-phs-dpth", attractor.SelectNext, "0")
+	press("fx-tap-play", attractor.SelectNext, "run")
+	press("fx-tap-play", attractor.SelectNext, "stop")
+	press("fx-tap-play", attractor.EffectSwitched, "off")
+	press("fx-tap-play", attractor.EffectSwitched, "stop")
+	press("fvf-mod", attractor.SelectNext, "1")
 }

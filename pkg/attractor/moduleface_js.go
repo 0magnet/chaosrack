@@ -32,6 +32,8 @@ type modulePage struct {
 	face func(p modulePage, m *RackModule, mod js.Value)
 	// frame runs every frame, before the meters and the instruments.
 	frame func()
+	// built runs once the module is whole.
+	built func()
 }
 
 // moduleFrames are the built modules' frames, in rack order.
@@ -58,6 +60,9 @@ func modulesBuild(after, until string, parent, before js.Value) {
 		} else {
 			p.build(m, mod)
 		}
+		if p.built != nil {
+			p.built()
+		}
 		if p.frame != nil {
 			moduleFrames = append(moduleFrames, p.frame)
 		}
@@ -66,7 +71,11 @@ func modulesBuild(after, until string, parent, before js.Value) {
 
 // moduleElement is m with only its header.
 func moduleElement(m *RackModule) js.Value {
-	mod := moduleEl("div", "sect gen-osc", "")
+	cls := "sect gen-osc"
+	if m.Standard {
+		cls = "sect"
+	}
+	mod := moduleEl("div", cls, "")
 	mod.Set("id", m.ID)
 	hdr := moduleEl("div", "sect-hdr", doc(m.Doc))
 	hdr.Set("textContent", m.Title)
@@ -109,6 +118,10 @@ func moduleHolder(mod js.Value) js.Value {
 
 // build puts m's cells and its screen in mod.
 func (p modulePage) build(m *RackModule, mod js.Value) {
+	if m.Standard {
+		p.standard(m, mod)
+		return
+	}
 	if m.Screen.ID == "" {
 		p.row(mod, m)
 		p.switchesWire(m)
@@ -164,6 +177,69 @@ func (p modulePage) row(mod js.Value, m *RackModule) {
 		row.Call("appendChild", moduleEl("div", unitPlaceCls, doc("empty-place-control")))
 	}
 }
+
+// standard puts m's cells in mod as standard cells, three to a column, and out of
+// sight the switches that are only names.
+func (p modulePage) standard(m *RackModule, mod js.Value) {
+	grid := moduleAppend(mod, "punit-grid modgrid")
+	for i := range m.Cells {
+		d := &m.Cells[i]
+		cell := moduleEl("div", "punit", d.help())
+		for _, edge := range m.cellEdges(i) {
+			cell.Call("appendChild", moduleEl("i", "cell-edge "+edge, ""))
+		}
+		cell.Call("setAttribute", "data-param", d.ID)
+		cell.Call("setAttribute", "data-stops", "") // the effects take no more than the range
+		top := moduleAppend(cell, "punit-top")
+		label := moduleEl("span", "u-lbl", "")
+		label.Set("textContent", d.Label)
+		top.Call("appendChild", label)
+		grid.Call("appendChild", cell)
+		var control js.Value
+		if d.IsSelect {
+			control, _ = d.selectorParts()
+			control.Set("value", d.SelectDef)
+			cell.Call("appendChild", control)
+		} else {
+			var readout js.Value
+			control, readout = d.knobParts()
+			readout.Get("classList").Call("add", "u-val")
+			top.Call("appendChild", readout)
+			cell.Call("appendChild", control)
+			if d.OffApart {
+				switchPots[d.ID] = switchPot{off: d.Min, low: d.Lowest()}
+			}
+			cell.Call("appendChild", makeKnob(control, readout, true, false, true))
+		}
+		rst := moduleEl("button", "rst", docf("reset", "label", d.Label))
+		rst.Set("id", "rst-"+d.ID)
+		rst.Set("textContent", "↺")
+		cell.Call("appendChild", rst)
+		p.adopt(d, d.ID)
+		withStepField(cell)
+		if EffectLead(d.ID) {
+			trioPrograms[d.ID] = effectTrio(d)
+		} else if d.IsSelect {
+			trioPrograms[d.ID] = selectorTrio(d.ID, "trio.effect-list")
+		} else {
+			trioPrograms[d.ID] = trioNone
+		}
+		standardCell(cell, standardLabelChars)
+	}
+	holder := moduleHolder(mod)
+	for _, s := range m.Switches {
+		in := moduleEl("input", "sw", doc(cmp.Or(s.Doc, s.ID)))
+		in.Set("type", "checkbox")
+		in.Set("id", s.ID)
+		holder.Call("appendChild", in)
+	}
+	p.switchesWire(m)
+	wireTrios()
+	syncTriosIn(grid, ".trio")
+}
+
+// standardLabelChars is how long the name display of these cells is.
+const standardLabelChars = 8
 
 // switchesWire has m's switches do what they do.
 func (p modulePage) switchesWire(m *RackModule) {
@@ -355,6 +431,9 @@ func (d *ControlDesc) selectorParts() (sel js.Value, texts []string) {
 func (p modulePage) adopt(d *ControlDesc, cell string) {
 	c := *d
 	c.ResetID = "rst-" + cell
+	if EffectLead(c.ID) {
+		c.ResetExtra = func() { effects.panel.Forget(c.ID) }
+	}
 	if c.IsSelect {
 		c.SelectApply = p.picked[c.ID]
 		c.SelectApply(c.SelectDef)

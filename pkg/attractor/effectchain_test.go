@@ -27,37 +27,25 @@ func TestEveryKnobOfTheChainIsOnAModule(t *testing.T) {
 			t.Errorf("%s is not the bay's", id)
 		}
 	}
-	if len(on) != effectchain.KnobCount {
-		t.Errorf("the modules have %d controls and the chain %d", len(on), effectchain.KnobCount)
+	if on[EffectsTape] != 1 || len(on) != effectchain.KnobCount+1 {
+		t.Errorf("the modules have %d controls, one of them the tape's, and the chain %d", len(on), effectchain.KnobCount)
 	}
 }
 
-// Switched on as the rack opens, each effect is heard, and off it is not.
+// Turned on as the rack opens, each effect is heard, and off it is not.
 func TestEachEffectOfTheChainIsHeardAsItOpens(t *testing.T) {
-	const rate, n = 48000.0, 48000
 	for _, r := range EffectsRoutes()[1:] {
 		if strings.HasPrefix(r.Switch, PictureEffectControls) {
 			continue
 		}
-		e, s := NewEffects(), NewEffectsSound(rate)
-		for c := range s.Sides.Model {
-			s.Sides.Model[c] = effectsTone([]float64{61, 83, 47}[c], 0, n)
+		b := newEffectsBay()
+		b.set(r.Switch, "1")
+		b.run(48, 307, 500)
+		if _, changed := b.run(48, 307, 500); changed[0] < 0.05 {
+			t.Errorf("%s changes a sound of 0.3 by %.3f at the most", r.Switch, changed[0])
 		}
-		l, right := effectsTone(307, 0, n), effectsTone(500, 0, n)
-		e.Set(r.Switch, 1)
-		s.Run(e, e.Heard(), l, right)
-		var changed, was float64
-		for i, v := range effectsTone(307, 0, n) {
-			if i > n/2 {
-				changed += float64((l[i] - v) * (l[i] - v))
-				was += float64(v * v)
-			}
-		}
-		if changed < 0.03*was {
-			t.Errorf("%s changes the sound by %.3f of its power", r.Switch, changed/was)
-		}
-		e.Set(r.Switch, 0)
-		if e.Up() {
+		b.set(r.Switch, "0")
+		if b.Up() {
 			t.Errorf("%s does not switch off", r.Switch)
 		}
 	}

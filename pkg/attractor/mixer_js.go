@@ -310,7 +310,7 @@ var mixOut struct {
 	spk   js.Value // what the pins put on the speakers
 	// spkDry is that and replay, a capture that is heard (replay_js.go), past
 	// the effects, and play it with what the effects give.
-	spkDry, replay, play js.Value
+	spkDry, replay, replayDry, play js.Value
 
 	out   js.Value // what the browser plays: play, limited
 	ret   js.Value // the rack's return: RACK L and R
@@ -380,11 +380,12 @@ func mixIn(key string) js.Value {
 func mixBuild(ctx js.Value) {
 	mixOut.ctx = ctx
 	mixOut.spk = ctx.Call("createChannelMerger", 2)
-	for _, g := range []*js.Value{&mixOut.spkDry, &mixOut.replay, &mixOut.play, &mixOut.out} {
+	for _, g := range []*js.Value{&mixOut.spkDry, &mixOut.replay, &mixOut.replayDry, &mixOut.play, &mixOut.out} {
 		*g = ctx.Call("createGain")
 	}
 	mixOut.spk.Call("connect", mixOut.spkDry)
-	mixOut.replay.Call("connect", mixOut.spkDry)
+	mixOut.replay.Call("connect", mixOut.replayDry)
+	mixOut.replayDry.Call("connect", mixOut.spkDry)
 	mixOut.spkDry.Call("connect", mixOut.play)
 	mixOut.play.Call("connect", mixOut.out)
 	mixOut.out.Call("connect", speakers.into(ctx))

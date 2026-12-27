@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 
@@ -82,7 +83,7 @@ func (inPageRack) LinkLoad(link string, merge bool) (applied, skipped, reset []s
 		k, _, _ := strings.Cut(p, "=")
 		carried[k] = true
 		if linkKeyTaken(k) {
-			applied = append(applied, p)
+			applied = append(applied, strings.Replace(p, "="+EffectLinkRemembered, "=", 1))
 		} else {
 			skipped = append(skipped, p+" (the page does not read this key)")
 		}
@@ -109,13 +110,14 @@ func controlValuesNow() map[string]string {
 func linkResetOf(before map[string]string, mixBefore string, carried map[string]bool, model string) []string {
 	reset := []string{}
 	keyOf := map[string]string{}
+	effectSaid := slices.ContainsFunc(slices.Collect(maps.Keys(carried)), func(k string) bool { return effectSwitchKeys[k] != "" || effectLeadKeys[k] != "" })
 	for _, c := range rackControls() {
 		keyOf[c.ID] = c.PermaKey
 	}
 	after, sel := controlValuesNow(), (inPageRack{}).ModelControl()
 	for id, v := range after {
 		was, ok := before[id]
-		if !ok || was == v {
+		if !ok || was == v || effectSaid && (EffectLead(id) || EffectName(id)) {
 			continue
 		}
 		if k := keyOf[id]; (k != "" && carried[k]) || carried["p."+strings.TrimPrefix(id, model+"-")] || id == "mode-select" || id == sel || (id == "auto-rotate" && carried["rot"]) {

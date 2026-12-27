@@ -3,11 +3,11 @@
 package attractor
 
 import (
-	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/led"
 	"strconv"
 	"strings"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
 // builtControls holds Controls constructed from descriptors (persistent, unlike
@@ -35,22 +35,15 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 	if !slider.Truthy() {
 		return nil
 	}
-	// LED format derives from the DISPLAY domain (differs from the slider
-	// domain only for mapped controls like Speed's log slider).
-	ledStep, ledMin, ledMax := d.Step, d.Min, d.Max
-	if d.LEDStep != 0 {
-		ledStep = d.LEDStep
-	}
-	if d.LEDMax != 0 {
-		ledMin, ledMax = d.LEDMin, d.LEDMax
-	}
-	dec := led.Decimals(ledStep, fineRatio)
-	intDig := led.IntDigits(ledMin, ledMax)
+	intDig, dec := d.readoutDigits()
 
 	ctl := &Control{
 		module: "", kind: kindGeneric, slider: slider, def: float32(d.Def),
 		ledInt: intDig, ledDec: dec, ledSign: d.Signed, ledFloat: d.LEDFloat, permaKey: d.PermaKey,
 		resetHook: d.ResetExtra,
+	}
+	if d.Off != "" || d.Words != nil {
+		ctl.word = func(v float64) string { return d.Word(d.Settle(v)) }
 	}
 
 	disp := func(s float64) float64 {
@@ -74,7 +67,8 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 		for _, a := range []string{"min", "max", "step"} {
 			led.Call("removeAttribute", a)
 		}
-		sizeLEDField(led, ledMin, ledMax, dec, d.Signed)
+		low, high := d.readoutRange()
+		sizeLEDField(led, low, high, dec, d.Signed)
 		if v, err := strconv.ParseFloat(slider.Get("value").String(), 64); err == nil {
 			led.Set("value", ctl.formatValue(disp(v)))
 		}
@@ -95,7 +89,7 @@ func adoptDescControl(d ControlDesc) *Control { //nolint:unparam // callers will
 		// Typed entry commits on Enter/blur ("change", not "input", so the
 		// slider handler's formatted write-back doesn't fight typing).
 		dom.On(led, "change", func(this js.Value, a []js.Value) any {
-			if v, err := parseReadout(led.Get("value").String()); err == nil {
+			if v, err := d.readoutValue(led.Get("value").String()); err == nil {
 				if d.ValToSlider != nil {
 					v = d.ValToSlider(v)
 				}

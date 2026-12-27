@@ -194,6 +194,9 @@ func (pe *permalinkState) serializeState() string {
 	b.WriteString(run.selectedMode)
 
 	writeBuiltControls(&b)
+	for _, s := range effects.panel.Link() {
+		b.WriteString("&" + s.ID + "=" + s.Value)
+	}
 
 	// The Mixer's pins, those that differ from the rack as it starts.
 	if v := mixLinkValue(); v != "" {
@@ -210,6 +213,9 @@ func (pe *permalinkState) serializeState() string {
 
 	// Residual table-driven controls that differ from their captured defaults.
 	for _, c := range permaCtls {
+		if EffectName(c.id) {
+			continue // said above
+		}
 		el := dom.Doc.Call("getElementById", c.id)
 		if !el.Truthy() {
 			continue
@@ -277,7 +283,7 @@ func (pe *permalinkState) serializeState() string {
 func writeBuiltControls(b *strings.Builder) {
 	// Registry-owned numeric controls that differ from their defaults.
 	for _, ctl := range builtControls {
-		if ctl.permaKey == "" {
+		if ctl.permaKey == "" || effectLeadKeys[ctl.permaKey] != "" {
 			continue
 		}
 		// A selector carries a named value, so "same as the default" is a string
@@ -542,6 +548,10 @@ func eventFor(c permaCtl, el js.Value) string {
 }
 
 func applyControl(key, val string) {
+	if v, remembered := strings.CutPrefix(val, EffectLinkRemembered); remembered && effectLeadKeys[key] != "" {
+		effectsSet(effects.panel.Remember(effectLeadKeys[key], v))
+		return
+	}
 	// A link that names a ring names a choice: the rings stay where it puts
 	// them through every change of model after (colordefault.go). One that
 	// does not leaves them following the model.
@@ -733,6 +743,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	}
 	pe.linked = h
 	defer framing.anewLinked()
+	defer effects.sourceHold()()
 	grid.cellsForget()
 	opening.off = !LinkOpens(h)
 	soundView.linked(h)

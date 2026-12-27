@@ -53,10 +53,6 @@ type layoutDebts struct {
 
 var owed layoutDebts
 
-// parseReadout reads a typed-in readout's value, its blank sign slot included
-// (led.Blank). By this name where a variable called led is in scope.
-var parseReadout = led.Parse
-
 // sizeLEDField sizes a numeric readout for the widest value it can show
 // (sign + max integer digits + dot + dec), full or half, and right-aligns it,
 // so unsigned and positive values reserve the sign column as a blank.

@@ -101,7 +101,9 @@ func (r *Rack) reset(c *racktui.Control) error {
 	if c.ID == "camera-zoom" {
 		r.frameAnew()
 	}
-	return r.set(c.ID, defaultOf(c))
+	err := r.set(c.ID, defaultOf(c))
+	r.effectPanel.Forget(c.ID)
+	return err
 }
 
 // stepped reports whether c has a step to set: a quantity, not a setting. The

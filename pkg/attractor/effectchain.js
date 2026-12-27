@@ -154,8 +154,8 @@ function NewChain(rate) {
     c.b.keys[i] = new Float64Array(32);
   }
   c.b.chord = new Float64Array(6);
-  c.b.was = new Float64Array(54);
-  c.b.now = new Float64Array(54);
+  c.b.was = new Float64Array(56);
+  c.b.now = new Float64Array(56);
   c.dryL = new Float64Array(32);
   c.dryR = new Float64Array(32);
   c.glide = (1 - Math.exp(((-32) / (0.015 * rate))));
@@ -171,11 +171,11 @@ function NewChain(rate) {
   c.links[5] = newLink(rate, 24, newStutter(rate));
   c.links[6] = newLink(rate, 27, newModel(rate));
   c.links[7] = newLink(rate, 30, newVocoder(rate));
-  c.links[8] = newLink(rate, 33, newStrings(rate));
-  c.links[9] = newLink(rate, 36, newPitch(rate));
-  c.links[10] = newLink(rate, 39, newFreeze(rate));
-  c.links[11] = newLink(rate, 42, newGrains(rate));
-  c.links[12] = newLink(rate, 48, newTape(rate));
+  c.links[8] = newLink(rate, 34, newStrings(rate));
+  c.links[9] = newLink(rate, 37, newPitch(rate));
+  c.links[10] = newLink(rate, 40, newFreeze(rate));
+  c.links[11] = newLink(rate, 43, newGrains(rate));
+  c.links[12] = newLink(rate, 50, newTape(rate));
   return c;
 }
 function newLink(rate, on, fx) {
@@ -185,7 +185,7 @@ function newLink(rate, on, fx) {
   return k;
 }
 function KnobSwitch(i) {
-  return (((((((((((((i === 0) || (i === 6)) || (i === 12)) || (i === 18)) || (i === 21)) || (i === 24)) || (i === 27)) || (i === 30)) || (i === 33)) || (i === 36)) || (i === 39)) || (i === 42)) || (i === 48));
+  return (((((((((((((i === 0) || (i === 6)) || (i === 12)) || (i === 18)) || (i === 21)) || (i === 24)) || (i === 27)) || (i === 30)) || (i === 34)) || (i === 37)) || (i === 40)) || (i === 43)) || (i === 50));
 }
 function take(to, x, at, n) {
   for (let i = 0, i$n = n; i < i$n; i++) {
@@ -204,7 +204,7 @@ function take(to, x, at, n) {
 }
 class Settings {
   constructor() {
-    this.Knobs = new Float64Array(54);
+    this.Knobs = new Float64Array(56);
     this.Chord = new Float64Array(6);
   }
   Up() {
@@ -800,8 +800,9 @@ class vocoder {
         r += (this.right[k].next(kr) * g);
         tilt *= 1.13;
       }
-      b.l[i] = (14 * l);
-      b.r[i] = (14 * r);
+      let mix = b.at(33, i);
+      b.l[i] += (mix * ((14 * l) - b.l[i]));
+      b.r[i] += (mix * ((14 * r) - b.r[i]));
     }
   }
   loudAt(k) {
@@ -916,7 +917,7 @@ class strings {
       const k = this.rung[i];
       k.tune(b, b.chord[i]);
     }
-    this.loud.fall = Math.pow(0.001, (1 / (b.rate * Math.max(b.now[34], 0.05))));
+    this.loud.fall = Math.pow(0.001, (1 / (b.rate * Math.max(b.now[35], 0.05))));
     for (let i = 0, i$n = b.n; i < i$n; i++) {
       let x = ((b.l[i] + b.r[i]) / 2);
       let in$ = Math.max(Math.abs(b.l[i]), Math.abs(b.r[i]));
@@ -964,8 +965,8 @@ class resonator {
     if ((this.hz === 0)) {
       return;
     }
-    this.round = Math.pow(0.001, (1 / (Math.max(this.hz, 25) * Math.max(b.now[34], 0.05))));
-    this.damping = (0.5 * (1 - b.now[35]));
+    this.round = Math.pow(0.001, (1 / (Math.max(this.hz, 25) * Math.max(b.now[35], 0.05))));
+    this.damping = (0.5 * (1 - b.now[36]));
     this.late = ((b.rate / Math.max(this.hz, 25)) - this.damping);
     this.in = (0.8 * Math.sqrt((1 - (this.round * this.round))));
   }
@@ -1007,13 +1008,13 @@ class pitch {
     }
   }
   run(b) {
-    let tune = semitones(b.now[37]);
-    let harmony = semitones(b.now[38]);
+    let tune = semitones(b.now[38]);
+    let harmony = semitones(b.now[39]);
     for (let i = 0, i$n = b.n; i < i$n; i++) {
       this.l.put(b.l[i]);
       this.r.put(b.r[i]);
       this.both.put((b.l[i] + b.r[i]));
-      let second = Math.min(1, Math.abs(b.at(38, i)));
+      let second = Math.min(1, Math.abs(b.at(39, i)));
       let gain = (1 / Math.sqrt((1 + (second * second))));
       this.move(this.voices[0], tune);
       this.move(this.voices[1], harmony);
@@ -1128,7 +1129,7 @@ class freeze {
     this.outR.fill(0);
   }
   run(b) {
-    let every = b.now[40];
+    let every = b.now[41];
     for (let i = 0, i$n = b.n; i < i$n; i++) {
       this.l.put(b.l[i]);
       this.r.put(b.r[i]);
@@ -1147,7 +1148,7 @@ class freeze {
       }
       this.due--;
       this.in = Math.min(1, (this.in + this.step));
-      let mix = (b.at(41, i) * smooth(this.in));
+      let mix = (b.at(42, i) * smooth(this.in));
       b.l[i] += (mix * (this.outL[this.at] - b.l[i]));
       b.r[i] += (mix * (this.outR[this.at] - b.r[i]));
       this.outL[this.at] = 0;
@@ -1272,8 +1273,8 @@ class grains {
     this.due = 0;
   }
   run(b) {
-    let density = Math.max(b.now[44], 0.5);
-    let gain = (1.4 / Math.sqrt(Math.max(1, ((density * b.now[43]) / 1000))));
+    let density = Math.max(b.now[45], 0.5);
+    let gain = (1.4 / Math.sqrt(Math.max(1, ((density * b.now[44]) / 1000))));
     for (let i = 0, i$n = b.n; i < i$n; i++) {
       this.l.put(b.l[i]);
       this.r.put(b.r[i]);
@@ -1297,7 +1298,7 @@ class grains {
         p.late += (1 - p.run);
         p.at++;
       }
-      let mix = b.at(47, i);
+      let mix = b.at(48, i);
       b.l[i] += (mix * ((gain * l) - b.l[i]));
       b.r[i] += (mix * ((gain * r) - b.r[i]));
     }
@@ -1309,10 +1310,10 @@ class grains {
         continue;
       }
       p.at = 0;
-      p.size = Math.trunc(((b.now[43] / 1000) * b.rate));
-      p.run = semitones(b.now[46]);
-      p.late = ((3 + (Math.max(0, (p.run - 1)) * p.size)) + (((this.luck.next() * b.now[45]) * 1.5) * b.rate));
-      let side = (1.5707963267948966 * (0.2 + (0.6 * this.luck.next())));
+      p.size = Math.trunc(((b.now[44] / 1000) * b.rate));
+      p.run = semitones(b.now[47]);
+      p.late = ((3 + (Math.max(0, (p.run - 1)) * p.size)) + (((this.luck.next() * b.now[46]) * 1.5) * b.rate));
+      let side = (1.5707963267948966 * (0.5 + (b.now[49] * (this.luck.next() - 0.5))));
       p.toL = (1.4142135623730951 * Math.cos(side));
       p.toR = (1.4142135623730951 * Math.sin(side));
       return;
@@ -1361,18 +1362,18 @@ class tape {
   }
   run(b) {
     if ((b.from === 0)) {
-      this.slow.next(b.now[50], 0, b.rate);
-      this.quick.next((b.now[50] * 7.3), 0, b.rate);
-      this.wobble.next((((0.004 * b.rate) * b.now[49]) * ((0.94 * this.slow.now) + (0.06 * this.quick.now))));
+      this.slow.next(b.now[52], 0, b.rate);
+      this.quick.next((b.now[52] * 7.3), 0, b.rate);
+      this.wobble.next((((0.004 * b.rate) * b.now[51]) * ((0.94 * this.slow.now) + (0.06 * this.quick.now))));
     }
-    let seconds = Math.min(Math.max(b.now[51], 0.05), 2);
+    let seconds = Math.min(Math.max(b.now[53], 0.05), 2);
     let to = 1;
     let step = (1 / (0.12 * b.rate));
-    if ((b.now[52] > 0.5)) {
+    if ((b.now[54] > 0.5)) {
       to = 0;
       step = (1 / (seconds * b.rate));
     } else {
-      if ((b.now[53] > 0.5)) {
+      if ((b.now[55] > 0.5)) {
         to = (-1);
       }
     }

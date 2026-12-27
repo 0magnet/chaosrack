@@ -102,6 +102,17 @@ type ControlDesc struct {
 	// written on a display rather than the positions printed round it.
 	Options     []ControlOption
 	OptionShown bool
+	// Off is the value at which its effect is off, "" for a control without one,
+	// and OffApart that nothing is between it and the lowest over it. First is
+	// where the control is found when it is first turned on by a button or a name.
+	Off, First string
+	OffApart   bool
+	// OnNearest is what a link that has the effect on at Off means now.
+	OnNearest string
+	// Words are the values a knob reads in words.
+	Words []ControlOption
+	// Route is its name on the Mod matrix where that is not Label.
+	Route string
 	// Doc is its entry in the manual where that is not its ID's, and DocWords the
 	// names and values of what the entry leaves to say.
 	Doc      string

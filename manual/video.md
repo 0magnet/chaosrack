@@ -123,88 +123,57 @@ Loop — on, the video plays again and again. Off, the next one starts when one 
 ## Picture
 
 <!-- key: picture -->
-Picture — four effects on whatever the camera has: a station, a video, a screen or the camera itself. Each has a switch of its own, and is off as the rack opens. With all of them off the picture is as it came.
+Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.
+There are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.
 What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.
-The picture goes through them from left to right, and then through the Feedback module.
-While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col and edg here, fbk and trl on the Feedback module.
+The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. These two are made of the pictures before this one. They go by the picture's own time, so they stand still when the video is paused. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
+While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.
 A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
 
 ### Mirror
 
-<!-- key: vfx-mir-on -->
-Mirror — on, the picture is folded about its middle, as in a kaleidoscope.
-
-### Fold
-
 <!-- key: vfx-mir-fold -->
-Fold — how many mirrors there are. With 1 the right half is seen on the left as well. With 6 there are twelve pieces round the middle.
+Mirror — folds the picture about its middle, as in a kaleidoscope. The knob is how many mirrors there are. With 1 the right half is seen on the left as well. With 6 there are twelve pieces round the middle. Below 1 it is off.
 
 ### Mirror angle
 
 <!-- key: vfx-mir-angl -->
 Mirror angle — how far round the mirrors stand, in degrees. It chooses which part of the picture is folded.
 
-### Key
-
-<!-- key: vfx-key-on -->
-Key — on, one color of the picture becomes transparent, as the green behind a weather map does. BEHIND and SKIN show what is behind it. Anywhere else it is dark.
-
 ### Key hue
 
 <!-- key: vfx-key-hue -->
 Key hue — which color goes, in degrees round the color circle: 0 is red, 60 yellow, 120 green, 180 cyan, 240 blue and 300 magenta.
 
-### Key width
+### Key
 
 <!-- key: vfx-key-wide -->
-Key width — how far from HUE a color may be and still go. Greys always stay.
-
-### Color
-
-<!-- key: vfx-col-on -->
-Color — on, the colors are turned round the color circle, and red and blue are pulled apart. Everything stays as bright as it was.
+Key — makes one color of the picture transparent, as the green behind a weather map is. BEHIND and SKIN show what is behind it. Anywhere else it is dark. The knob is how far from HUE a color may be and still go, and below 0 it is off. Greys always stay.
 
 ### Color hue
 
 <!-- key: vfx-col-hue -->
 Color hue — how far the colors are turned, in degrees. At 120 red is green, green is blue and blue is red.
 
-### Color split
+### Color
 
 <!-- key: vfx-col-splt -->
-Color split — how far red goes to one side and blue to the other. At 0 they are where they were.
+Color — turns the colors round the color circle by HUE, and pulls red and blue apart. The knob is how far red goes to one side and blue to the other. At 0 they are where they were, and below that it is off. Everything stays as bright as it was.
 
 ### Edges
 
-<!-- key: vfx-edg-on -->
-Edges — on, only the outlines are left, in the colors of what they are round.
-
-### Edge gain
-
 <!-- key: vfx-edg-gain -->
-Edge gain — how bright the outlines are. Turned up, faint ones are seen too.
+Edges — leaves only the outlines, in the colors of what they are round. The knob is how bright they are: turned up, faint ones are seen too. Below 0 it is off.
 
 ### Edge mix
 
 <!-- key: vfx-edg-mix -->
 Edge mix — how much of the picture is left under its outlines.
 
-## Feedback
-
-<!-- key: feedback -->
-Feedback — two effects made of the pictures before this one: a camera that films its own monitor, and trails. Each has a switch of its own, and is off as the rack opens.
-They come after the Picture module's. They go by the picture's own time, so they stand still when the video is paused.
-However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
-
-### Feedback switch
-
-<!-- key: vfx-fbk-on -->
-Feedback — on, the last picture is seen in this one, wherever it is brighter, and the one before in that, as when a camera is pointed at its own monitor.
-
-### Feedback gain
+### Feedback
 
 <!-- key: vfx-fbk-gain -->
-Feedback gain — how much of the last picture is left in the next. The more, the deeper the tunnel.
+Feedback — shows the last picture in this one, wherever it is brighter, and the one before in that, as when a camera is pointed at its own monitor. The knob is how much of the last picture is left in the next. The more, the deeper the tunnel. At 0 it is off.
 
 ### Feedback hue
 
@@ -228,13 +197,8 @@ Feedback side — how fast the picture before goes to the side, in widths of the
 
 ### Trails
 
-<!-- key: vfx-trl-on -->
-Trails — on, what is bright and moves leaves a trail where it was.
-
-### Trail time
-
 <!-- key: vfx-trl-time -->
-Trail time — how long a trail takes to fade to half, in seconds.
+Trails — what is bright and moves leaves a trail where it was. The knob is how long a trail takes to fade to half, in seconds. At 0 it is off.
 
 ### Trail hue
 

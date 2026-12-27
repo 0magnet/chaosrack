@@ -557,6 +557,7 @@ func onResetAll(js.Value, []js.Value) any {
 }
 
 func resetAll() {
+	defer effects.sourceHold()()
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.
 	colorFollow.Forget()
@@ -686,7 +687,7 @@ func resetAll() {
 		{"rec-region-sw", false},
 	}
 	for _, s := range moduleSwitches() {
-		if !s.Kept {
+		if !s.Kept && !EffectName(s.ID) { // a name follows its knob
 			swDefaults = append(swDefaults, switchDefault{s.ID, false})
 		}
 	}

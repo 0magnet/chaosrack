@@ -222,6 +222,9 @@ func TestALinkCarriesEveryMarkupControl(t *testing.T) {
 	set := map[string]string{}
 	value := func(c permaCtl) string { return ctlValue(c, d.Call("getElementById", c.id)) }
 	for _, c := range permaCtls {
+		if EffectName(c.id) {
+			continue // its knob is in the link (effectpanel_test.go)
+		}
 		el := d.Call("getElementById", c.id)
 		switch {
 		case c.check:
@@ -237,6 +240,9 @@ func TestALinkCarriesEveryMarkupControl(t *testing.T) {
 	linkMarkupControls(t, d)
 	pe.applyStateFrom("#" + link)
 	for _, c := range permaCtls {
+		if EffectName(c.id) {
+			continue // its knob is in the link (effectpanel_test.go)
+		}
 		if got := value(c); got != set[c.id] {
 			t.Errorf("%s (%s) was set to %q and came back %q from %s", c.id, c.key, set[c.id], got, link)
 		}

@@ -30,7 +30,7 @@ var chainControls = [effectchain.KnobCount]string{
 
 	effectchain.ModelOn: "fx-mdl-on", effectchain.ModelDepth: "fx-mdl-dpth", effectchain.ModelSignals: "fx-mdl-sig",
 
-	effectchain.VocoderOn: "fx-voc-on", effectchain.VocoderFormant: "fx-voc-frmt", effectchain.VocoderResponse: "fx-voc-resp",
+	effectchain.VocoderOn: "fx-voc-on", effectchain.VocoderFormant: "fx-voc-frmt", effectchain.VocoderResponse: "fx-voc-resp", effectchain.VocoderMix: "fx-voc-mix",
 
 	effectchain.StringsOn: "fx-str-on", effectchain.StringsRing: "fx-str-ring", effectchain.StringsTone: "fx-str-tone",
 
@@ -39,7 +39,7 @@ var chainControls = [effectchain.KnobCount]string{
 	effectchain.FreezeOn: "fx-frz-on", effectchain.FreezeEvery: "fx-frz-evry", effectchain.FreezeMix: "fx-frz-mix",
 
 	effectchain.GrainsOn: "fx-grn-on", effectchain.GrainsSize: "fx-grn-size", effectchain.GrainsDensity: "fx-grn-dens",
-	effectchain.GrainsSpray: "fx-grn-spry", effectchain.GrainsTune: "fx-grn-tune", effectchain.GrainsMix: "fx-grn-mix",
+	effectchain.GrainsSpray: "fx-grn-spry", effectchain.GrainsTune: "fx-grn-tune", effectchain.GrainsMix: "fx-grn-mix", effectchain.GrainsWidth: "fx-grn-wide",
 
 	effectchain.TapeOn: "fx-tap-on", effectchain.TapeWobble: "fx-tap-wobl", effectchain.TapeRate: "fx-tap-rate",
 	effectchain.TapeTime: "fx-tap-time", effectchain.TapeStop: "fx-tap-stop", effectchain.TapeBackwards: "fx-tap-back",
@@ -56,14 +56,26 @@ func chainSettings() *effectchain.Settings {
 	s := effectchain.NewSettings()
 	for _, m := range chainModules {
 		for d := range m.Controls {
-			def := d.Def
-			if d.IsSelect {
-				def, _ = strconv.ParseFloat(d.SelectDef, 64) //nolint:errcheck // chainPlaces wrote it
+			if k := chainKnob(d.ID); k >= 0 {
+				s.Knobs[k] = d.resting()
 			}
-			s.Knobs[chainKnob(d.ID)] = def
 		}
 	}
 	return s
+}
+
+// resting is the number the control's effect has as the rack opens: one whose
+// off is no number of the effect's has where it is first turned on.
+func (d *ControlDesc) resting() float64 {
+	if !d.IsSelect && !d.OffApart {
+		return d.Def
+	}
+	at := d.First
+	if at == "" {
+		at = d.SelectDef
+	}
+	v, _ := strconv.ParseFloat(at, 64) //nolint:errcheck // chainPlaces or offUnder wrote it
+	return v
 }
 
 // EffectRoutes are the knobs of one of the bay's effects that a route of the

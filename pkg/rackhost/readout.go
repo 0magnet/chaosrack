@@ -40,6 +40,10 @@ func (ro readout) show(c *racktui.Control) string {
 	if err != nil {
 		return c.Value
 	}
+	// A knob with an off has its readout as its description has it, words and all.
+	if d := attractor.ModuleControl(c.ID); d != nil && d.Off != "" {
+		return d.Reading(v)
+	}
 	// A generator's FREQ spans tenths of a hertz to tens of thousands: the page
 	// moves its point to keep four figures (led.Floating), and so does this.
 	if d := attractor.ModuleControl(c.ID); d != nil && d.LEDFloat {
@@ -151,6 +155,10 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			if t != "" && (model || value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, label)) && !r.onButton(it) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}
+			continue
+		}
+		if d := attractor.ModuleControl(c.ID); d != nil && d.Off != "" && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
+			best, bestLen = readout{item: i}, len(it.Text)
 			continue
 		}
 		v, ro, ok := parseReadout(it.Text)

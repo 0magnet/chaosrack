@@ -478,6 +478,11 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .punit-grid{justify-content:center;align-items:start;}
 .vmrow{align-items:flex-start;}
 .vmaxrow{align-items:center;}
+/* The printed line between two effects of a module (cellEdges). It is an element,
+   which the native rack's picture of the panel has too. */
+.modgrid .punit>.cell-edge{position:absolute;z-index:4;background:#5d7183;pointer-events:none;}
+.modgrid .punit>.cell-edge.top{top:-1px;height:1px;left:calc(-1*var(--kgap)/2);right:calc(-1*var(--kgap)/2);}
+.modgrid .punit>.cell-edge.left{left:calc(-1*var(--kgap)/2 - 1px);width:2px;top:0;bottom:0;}
 
 /* ═══ 5. Cells ═════════════════════════════════════════════════════════════ */
 /* Standard cell template: the reset button sits on the header line (with the

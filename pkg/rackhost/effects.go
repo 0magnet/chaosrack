@@ -3,6 +3,7 @@ package rackhost
 import (
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -170,31 +171,64 @@ func (b *effectsBank) whole(left, right []float32, rack *rackBus) {
 	}
 }
 
-// effectsSet puts control id of the bay into it. Called with r.mu and the
-// sound's lock held.
+// effectsSet puts control id of the bay into it, and is what else goes with it.
+// Called with r.mu and the sound's lock held.
 func (r *Rack) effectsSet(id string) (more [][2]string) {
-	if strings.HasPrefix(id, attractor.PictureEffectControls) {
-		return nil // read as each picture is made (pictureeffects.go)
-	}
-	b := &r.sound.effects
-	on := r.value(id) == "1"
-	switch id {
-	case attractor.EffectsSourceID:
-		b.Source = r.value(id)
-	case attractor.EffectsSwitch:
-		b.Switch(on)
-	case attractor.WobbulatorSwitch:
-		b.Wob.SetBypass(!on)
-	case attractor.WobbulatorRoute:
+	r.effectsTake(id)
+	if id == attractor.WobbulatorRoute && r.value(id) == "1" {
 		// The page asks its server to route the machine's sound. There is
 		// nothing to ask here, so the switch stays down.
-		if on {
-			more = append(more, [2]string{id, "0"})
-		}
-	default:
-		b.Set(id, r.number(id))
+		return [][2]string{{id, "0"}}
 	}
-	return more
+	return r.effectTurned(id)
+}
+
+// effectsTake has the sound as control id is, as a route has it.
+func (r *Rack) effectsTake(id string) {
+	if strings.HasPrefix(id, attractor.PictureEffectControls) {
+		return // read as each picture is made (pictureeffects.go)
+	}
+	v := r.value(id)
+	if attractor.EffectsKnob(id) {
+		v = strconv.FormatFloat(r.number(id), 'g', -1, 64)
+	}
+	r.sound.effects.Take(id, v)
+}
+
+// effectTurned is what goes with control id, turned, where it is an effect's lead
+// or its name (attractor.EffectPanel). Called with r.mu held.
+func (r *Rack) effectTurned(id string) (more [][2]string) {
+	return effectPairs(r.effectPanel.Turn(id, r.value(id), float64(r.sound.now().UnixNano())/1e9))
+}
+
+func effectPairs(sets []attractor.EffectSet) (out [][2]string) {
+	for _, s := range sets {
+		out = append(out, [2]string{s.ID, s.Value})
+	}
+	return out
+}
+
+// effectsPut sets controls as a hand would. Called with r.mu held.
+func (r *Rack) effectsPut(sets []attractor.EffectSet) {
+	for _, s := range sets {
+		_ = r.set(s.ID, s.Value) //nolint:errcheck // a catalog of before has not all of them
+	}
+}
+
+// effectsSourceName has SOURCE's display say that there is no sound of the
+// machine to be had here, whatever the page of the catalog could do.
+func (r *Rack) effectsSourceName() {
+	i, ok := r.byID[attractor.EffectsSourceID]
+	if !ok {
+		return
+	}
+	c := &r.ctls[i]
+	c.Labels = slices.Clone(c.Labels)
+	for j, v := range c.Options {
+		if t := attractor.EffectsSourceUnrouted()[v]; t != "" && j < len(c.Labels) {
+			c.Labels[j] = t
+		}
+	}
 }
 
 // effectsDests are the effects' knobs as the Mod matrix has them, each effect's

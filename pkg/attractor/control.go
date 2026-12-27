@@ -49,14 +49,15 @@ type Control struct {
 	// constructs the Control (buildParamUnit). DOM-derived Controls leave these
 	// zero; the fields let a Control own its own reset / LED format / permalink
 	// key instead of that logic living in scattered per-id handlers and tables.
-	slider    js.Value // hidden <input type=range> — the value source of truth
-	def       float32  // reset-to value
-	ledInt    int      // LED integer digits
-	ledDec    int      // LED decimal places
-	ledSign   bool     // LED shows a sign
-	ledFloat  bool     // LED moves its point for small values (led.Floating)
-	permaKey  string   // permalink key (e.g. "p.sigma")
-	resetHook func()   // extra work a reset needs beyond restoring the value
+	slider    js.Value               // hidden <input type=range> — the value source of truth
+	def       float32                // reset-to value
+	ledInt    int                    // LED integer digits
+	ledDec    int                    // LED decimal places
+	ledSign   bool                   // LED shows a sign
+	ledFloat  bool                   // LED moves its point for small values (led.Floating)
+	permaKey  string                 // permalink key (e.g. "p.sigma")
+	resetHook func()                 // extra work a reset needs beyond restoring the value
+	word      func(v float64) string // what the readout says in words, "" for a number
 
 	// A SELECTOR-backed control instead of a slider-backed one: sel is the
 	// <select> that holds the value and selDef the option value a reset returns
@@ -77,6 +78,11 @@ type Control struct {
 // formatValue renders a value for this control's LED readout using its owned
 // integer/decimal/sign format.
 func (c *Control) formatValue(v float64) string {
+	if c.word != nil {
+		if w := c.word(v); w != "" {
+			return w
+		}
+	}
 	if c.ledFloat {
 		return led.Floating(v, c.ledInt, c.ledDec, c.ledSign)
 	}

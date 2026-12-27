@@ -120,8 +120,9 @@ func (v *vocoder) run(b *block) {
 			r += v.right[k].next(kr) * g
 			tilt *= 1.13
 		}
-		b.l[i] = 14 * l
-		b.r[i] = 14 * r
+		mix := b.at(VocoderMix, i)
+		b.l[i] += mix * (14*l - b.l[i])
+		b.r[i] += mix * (14*r - b.r[i])
 	}
 }
 

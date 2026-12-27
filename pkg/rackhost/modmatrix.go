@@ -657,7 +657,11 @@ func (r *Rack) modulate(model string) {
 		}
 		c := r.ctls[i]
 		v, err := strconv.ParseFloat(r.value(id), 64)
-		return v, c.Min, c.Max, c.Step, err == nil && c.Max > c.Min
+		lo = c.Min
+		if k := attractor.ModuleControl(id); k != nil {
+			lo = k.Lowest() // none of its off
+		}
+		return max(v, lo), lo, c.Max, c.Step, err == nil && c.Max > c.Min
 	}
 	for i, id := range mv.rows {
 		m := mv.routes[id]
@@ -718,7 +722,7 @@ func (r *Rack) modSounding(moved map[string]float64) {
 			s.mu.Unlock()
 		case attractor.EffectsKnob(id):
 			s.mu.Lock()
-			r.effectsSet(id)
+			r.effectsTake(id)
 			s.mu.Unlock()
 		}
 	}

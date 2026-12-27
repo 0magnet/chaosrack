@@ -224,24 +224,27 @@ func (e *effectsRack) chainFollow() {
 func (e *effectsRack) chainPage(m *RackModule) modulePage {
 	p := modulePage{turned: map[string]func(float64){}, picked: map[string]func(string){}, switched: map[string]func(bool){}}
 	set := func(id string, v float64) {
-		e.chainKnobs[chainKnob(id)] = float32(v)
-		e.chainFollow()
+		if k := chainKnob(id); k >= 0 {
+			e.chainKnobs[k] = float32(v)
+			e.chainFollow()
+		}
 	}
 	for d := range m.Controls {
-		p.turned[d.ID] = func(v float64) { set(d.ID, v) }
-		p.picked[d.ID] = func(v string) { set(d.ID, parseOr0(v)) }
+		turn := func(v float64) {
+			if !d.OffApart || !d.OffValue(controlValue(v)) { // it fades as it was
+				set(d.ID, v)
+			}
+		}
+		p.turned[d.ID] = e.leadTurned(d, turn)
+		p.picked[d.ID] = e.leadPicked(d, turn)
 	}
 	for _, s := range m.Switches {
-		p.switched[s.ID] = func(on bool) {
-			v := 0.0
-			if on {
-				v = 1
-			}
-			set(s.ID, v)
+		p.switched[s.ID] = e.nameSwitched(s.ID, func(on bool) {
+			set(s.ID, parseOr0(switchValue(on)))
 			if EffectsRouted(s.ID) {
 				modMxDestsFollow()
 			}
-		}
+		})
 	}
 	return p
 }

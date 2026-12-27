@@ -2,32 +2,21 @@
 
 package attractor
 
-import (
-	"syscall/js"
-
-	"github.com/0magnet/chaosrack/pkg/dom"
-)
-
 // The Effects bay's two modules (moduleeffects.go) on the page.
 
 // page is what the Effects module does.
 func (e *effectsRack) page() modulePage {
 	p := modulePage{
-		turned: map[string]func(float64){},
-		picked: map[string]func(string){EffectsSourceID: func(v string) {
-			e.Source = v
-			e.update()
-		}},
-		switched: map[string]func(bool){EffectsSwitch: func(on bool) {
-			e.Switch(on)
-			e.update()
-		}},
+		turned:   map[string]func(float64){},
+		picked:   map[string]func(string){EffectsSourceID: e.sourceTaken},
+		switched: map[string]func(bool){EffectsSwitch: e.nameSwitched(EffectsSwitch, nil)},
+		built:    e.sourceNames,
 	}
 	for d := range moduleEffects.Controls {
-		p.turned[d.ID] = func(v float64) {
+		p.turned[d.ID] = e.leadTurned(d, func(v float64) {
 			e.Set(d.ID, v)
 			e.update()
-		}
+		})
 	}
 	p.turned[EffectsRoomID] = func(v float64) {
 		e.Set(EffectsRoomID, v)
@@ -42,22 +31,15 @@ func (e *effectsRack) wobbulatorPage() modulePage {
 		turned: map[string]func(float64){},
 		picked: map[string]func(string){},
 		switched: map[string]func(bool){
-			WobbulatorSwitch: func(on bool) {
+			WobbulatorSwitch: e.nameSwitched(WobbulatorSwitch, func(on bool) {
 				fvf.SetBypass(!on)
 				e.wobbulatorFollow()
 				modMxDestsFollow()
 				if on {
 					syncFVFRoute() // the machine may have been rewired while it was off
 				}
-			},
+			}),
 			WobbulatorRoute: setFVFRoute,
-		},
-		face: func(p modulePage, m *RackModule, mod js.Value) {
-			p.row(mod, m)
-			route := dom.Doc.Call("getElementById", WobbulatorRoute)
-			route.Set("disabled", !fvfRouteOffered())
-			route.Set("checked", fvf.routed)
-			p.switchesWire(m)
 		},
 	}
 	for d := range moduleWobbulator.Controls {
@@ -66,7 +48,7 @@ func (e *effectsRack) wobbulatorPage() modulePage {
 			e.wobbulatorFollow()
 		}
 		p.turned[d.ID] = turn
-		p.picked[d.ID] = func(v string) { turn(parseOr0(v)) }
+		p.picked[d.ID] = e.leadPicked(d, turn)
 	}
 	return p
 }

@@ -20,11 +20,11 @@ var opened = []struct {
 	{"shifter", ShifterOn, map[int]float64{ShifterHertz: 150}},
 	{"stutter", StutterOn, map[int]float64{StutterTime: 0.12, StutterTimes: 4}},
 	{"model", ModelOn, map[int]float64{ModelDepth: 1}},
-	{"vocoder", VocoderOn, map[int]float64{VocoderResponse: 0.02}},
+	{"vocoder", VocoderOn, map[int]float64{VocoderResponse: 0.02, VocoderMix: 1}},
 	{"strings", StringsOn, map[int]float64{StringsRing: 3, StringsTone: 0.6}},
 	{"pitch", PitchOn, map[int]float64{PitchHarmony: 7}},
 	{"freeze", FreezeOn, map[int]float64{FreezeMix: 1}},
-	{"grains", GrainsOn, map[int]float64{GrainsSize: 90, GrainsDensity: 22, GrainsSpray: 0.5, GrainsMix: 0.8}},
+	{"grains", GrainsOn, map[int]float64{GrainsSize: 90, GrainsDensity: 22, GrainsSpray: 0.5, GrainsMix: 0.8, GrainsWidth: 0.6}},
 	{"tape", TapeOn, map[int]float64{TapeWobble: 0.5, TapeRate: 1, TapeTime: 0.8}},
 }
 
@@ -292,11 +292,11 @@ func TestNothingClicks(t *testing.T) {
 		"shifter": {{ShifterHertz: -200}, {ShifterFeedback: 0.6}},
 		"stutter": {{StutterTime: 0.06}, {StutterTimes: 2}, {StutterTimes: 1}, {StutterTimes: 8}},
 		"model":   {{ModelSignals: 1}, {ModelSignals: 2}, {ModelSignals: 0}, {ModelDepth: 0.3}},
-		"vocoder": {{VocoderFormant: 3}, {VocoderResponse: 0.2}},
+		"vocoder": {{VocoderFormant: 3}, {VocoderResponse: 0.2}, {VocoderMix: 0.5}},
 		"strings": {{StringsRing: 0.3}, {StringsTone: 0}, {StringsTone: 1}},
 		"pitch":   {{PitchTune: 5}, {PitchTune: -7}, {PitchHarmony: 0}, {PitchHarmony: -5}},
 		"freeze":  {{FreezeEvery: 0.2}, {FreezeMix: 0.2}, {FreezeEvery: 0}},
-		"grains":  {{GrainsSize: 40}, {GrainsTune: 7}, {GrainsMix: 0.1}, {GrainsDensity: 60}},
+		"grains":  {{GrainsSize: 40}, {GrainsTune: 7}, {GrainsMix: 0.1}, {GrainsDensity: 60}, {GrainsWidth: 1}},
 		"tape":    {{TapeStop: 1}, {TapeStop: 0}, {TapeBackwards: 1}, {TapeBackwards: 0}, {TapeWobble: 1}},
 	}
 	for name, does := range turns {

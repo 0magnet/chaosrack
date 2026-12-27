@@ -14,6 +14,9 @@ import (
 // beside it: the source taken before that gain, through the effects, and back
 // in after it. No lane is fed by what one gives.
 //
+// "system" is the capture on its way back out (replay_js.go), which "all" has in
+// it too: "both" is that with the machine routed here.
+//
 // "all" is what the speakers play, the station with it, just before the
 // limiter, and the rack's own signal, which the bus puts through the same
 // effects in Go (rackSignal). What the models read is taken off before that
@@ -33,10 +36,12 @@ type effectsRack struct {
 	// Mod matrix.
 	chainKnobs [effectchain.KnobCount]float32
 	modelOn    bool // whether an effect has the model played
+	panel      *EffectPanel
+	route      sourceRoute
 }
 
 var effects = func() effectsRack {
-	e := effectsRack{Effects: NewEffects()}
+	e := effectsRack{Effects: NewEffects(), panel: NewEffectPanel()}
 	for k, v := range e.Chain.Knobs {
 		e.chainKnobs[k] = float32(v)
 	}
@@ -52,6 +57,8 @@ var effectsColumns = map[string][][]string{
 	EffectsScene:  {{"scl", "scr"}},
 	EffectsRadio:  {nil},
 	EffectsAll:    {nil},
+	EffectsSystem: {nil},
+	EffectsBoth:   {nil},
 }
 
 // effectsTakes reports whether the bay can take the Mixer's column key.
@@ -92,7 +99,7 @@ func (e *effectsRack) update() {
 		return
 	}
 	heard := e.Heard()
-	silent := e.Source == EffectsRadio && !e.station.media.Truthy()
+	silent := e.Source == EffectsRadio && !e.station.media.Truthy() || e.Source == EffectsSystem && !fvf.routed
 	if len(e.lanes) > 0 && (heard == 0 || silent || e.laneOf != e.Source) {
 		for _, l := range e.lanes {
 			l.over()
@@ -111,7 +118,7 @@ func (e *effectsRack) update() {
 		l.tone.update()
 		l.room.update()
 		l.chain.update()
-		gainSet(l.wet, heard)
+		gainSet(l.wet, heard*e.Level)
 	}
 	e.drySet()
 }
@@ -131,9 +138,10 @@ func (e *effectsRack) drySet() {
 			}
 		}
 	}
-	gainSet(mixOut.spkDry, left(EffectsAll))
+	gainSet(mixOut.spkDry, left(EffectsAll, EffectsBoth))
+	gainSet(mixOut.replayDry, left(EffectsSystem))
 	if e.station.media.Truthy() {
-		gainSet(e.station.out, left(EffectsAll, EffectsRadio))
+		gainSet(e.station.out, left(EffectsAll, EffectsBoth, EffectsRadio))
 		gainSet(e.station.captured, left(EffectsRadio))
 	}
 }
@@ -206,8 +214,11 @@ func (e *effectsRack) laneMake(source string, keys []string) *effectsLane {
 // join puts the lane's ends where its source is.
 func (l *effectsLane) join(ctx js.Value) {
 	switch {
-	case l.source == EffectsAll:
+	case l.source == EffectsAll || l.source == EffectsBoth:
 		mixOut.spk.Call("connect", l.into)
+		mixOut.replay.Call("connect", l.into)
+		l.wet.Call("connect", mixOut.play)
+	case l.source == EffectsSystem:
 		mixOut.replay.Call("connect", l.into)
 		l.wet.Call("connect", mixOut.play)
 	case l.source == EffectsRadio:
@@ -229,7 +240,7 @@ func (l *effectsLane) join(ctx js.Value) {
 
 // stationSet has a lane that takes the station take media, and be in capture.
 func (l *effectsLane) stationSet(media, capture js.Value) {
-	if l.source != EffectsAll && l.source != EffectsRadio || l.media.Equal(media) {
+	if l.source != EffectsAll && l.source != EffectsBoth && l.source != EffectsRadio || l.media.Equal(media) {
 		return
 	}
 	if l.capture.Truthy() {
@@ -253,8 +264,10 @@ func (l *effectsLane) over() {
 	done = js.FuncOf(func(js.Value, []js.Value) any {
 		done.Release()
 		switch {
-		case l.source == EffectsAll:
+		case l.source == EffectsAll || l.source == EffectsBoth:
 			mixOut.spk.Call("disconnect", l.into)
+			mixOut.replay.Call("disconnect", l.into)
+		case l.source == EffectsSystem:
 			mixOut.replay.Call("disconnect", l.into)
 		case l.sides.Truthy():
 			for _, k := range l.keys {

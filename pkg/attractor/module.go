@@ -32,6 +32,8 @@ type RackModule struct {
 	// an ID is in the panel's markup (panelhtml_js.go) or is built by code of
 	// its own.
 	ID, Doc string
+	// Standard is that its cells are the standard cell of the bank (standardCell).
+	Standard bool
 	// Cells are its knobs and selectors, three to a column.
 	Cells []ControlDesc
 	// Screen is a picture between its cells, over its Switches and Presses.
@@ -54,6 +56,9 @@ type ModuleSwitch struct {
 	LinkKey   string // none for one no link carries
 	Doc       string // its entry in the manual where that is not its ID's
 	Kept      bool   // Reset All leaves it as it is
+	// Unseen is that the panel has no part for it: links, scenes and scripts name
+	// by it what a knob does now (effectpanel.go).
+	Unseen bool
 	// Cell is its place among the cells, from 1, with one to itself, or 0 under
 	// the screen.
 	Cell int
@@ -176,7 +181,6 @@ var rackModules = []RackModule{
 
 	moduleVideo,
 	modulePicture,
-	moduleFeedback,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

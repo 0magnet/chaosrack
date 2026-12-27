@@ -84,7 +84,7 @@ func (g *grains) begin(b *block) {
 		p.size = int(b.now[GrainsSize] / 1000 * b.rate)
 		p.run = semitones(b.now[GrainsTune])
 		p.late = 3 + max(0, p.run-1)*float64(p.size) + g.luck.next()*b.now[GrainsSpray]*grainsBackSeconds*b.rate
-		side := math.Pi / 2 * (0.2 + 0.6*g.luck.next())
+		side := math.Pi / 2 * (0.5 + b.now[GrainsWidth]*(g.luck.next()-0.5))
 		p.toL = math.Sqrt2 * math.Cos(side)
 		p.toR = math.Sqrt2 * math.Sin(side)
 		return
