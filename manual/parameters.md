@@ -1412,6 +1412,31 @@ show — what a sound lights: all its pitches, overtones too, or only its notes.
 <!-- key: p.hilbert-names -->
 name — writes the names of the eight Cs beside the line.
 
+### Remainder Circle modulus
+
+<!-- key: p.remainder-mod -->
+mod — how many points the circle has, and what the remainders are taken of.
+
+### Remainder Circle sequence
+
+<!-- key: p.remainder-seq -->
+seq — whose remainders are joined, one after another. At kn each point is joined to the one K times as far round.
+
+### Remainder Circle multiplier
+
+<!-- key: p.remainder-mul -->
+mul — multiplies the sequence by a whole number before the remainders are taken. It does nothing at kn, which has K.
+
+### Remainder Circle k
+
+<!-- key: p.remainder-times -->
+k — how many times as far round each line goes, with SEQ at kn. 2 is a cardioid and 3 a nephroid, and between whole numbers one turns into the other. Turn it, or route a sound to it.
+
+### Remainder Circle lift
+
+<!-- key: p.remainder-lift -->
+lift — raises each line a little above the last, so that the circle becomes a tower. 0 is flat.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -2219,7 +2244,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Hopf Rings and the Hilbert Curve have a waveform of their own, which plays
+the Basins of Attraction, the Hopf Rings, the Hilbert Curve and the Remainder Circle have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -2705,10 +2730,15 @@ How many of the solids, of a hundred, lie exactly on another when the pattern is
 ### Zeta Path readouts
 
 <!-- key: ro.zero -->
-How many zeros the line at one half has in the stretch drawn, whatever SIGMA is.
+How many zeros the line at one half has in the stretch drawn, whatever SIGMA is. On the Remainder Circle how many of the remainders in a round are 0.
 
 <!-- key: ro.gap -->
 How far from the middle the path stays: 0.00 is through it.
+
+### Remainder Circle readouts
+
+<!-- key: ro.round -->
+After how many numbers the remainders repeat. Blank where they do not.
 
 ### Elliptic Curve readouts
 

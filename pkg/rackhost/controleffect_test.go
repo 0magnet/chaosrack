@@ -417,6 +417,7 @@ var trialRules = []trialRule{
 	{"coupled-listen", trial{model: "coupled", mute: true, sets: []string{"coupled-couple", "0.5"}, size: 40}},
 	{"coupled-", trial{model: "coupled", mute: true, size: 40}},
 	{"chair-marks", trial{mute: true, sets: []string{"chair-levels", "1"}, size: 40}},
+	{"remainder-times", trial{mute: true, sets: []string{"remainder-seq", "5"}, size: 40}},
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
 	{"basins-", trial{model: "basins", mute: true, size: 40}},

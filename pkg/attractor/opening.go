@@ -35,7 +35,7 @@ type ModelOpening struct {
 // values.
 func OpeningFlat(key string, value func(id string) float64) bool {
 	id := ModelOf(key).Opens.Flat
-	return id != "" && value(id) < 0.5
+	return id != "" && value(id) < 0.005
 }
 
 // opens is an opening at a pose in degrees, colored by source src through map

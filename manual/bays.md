@@ -81,7 +81,7 @@ All three are steered by the delay τ
 Geometry — built, not integrated: the Platonic solids under a Conway operator (17 of them, most of the Archimedeans and their duals), and the globe (the sphere too, at lat 0), the torus, the nested cube and the magnetosphere
 
 <!-- key: cat.Sequences -->
-Sequences — the Turtle Path: an integer sequence read as turn-and-step
+Sequences — whole numbers, drawn: the Turtle Path, which reads a sequence as turn-and-step, and the Remainder Circle, which joins its remainders on a circle
 
 <!-- key: cat.Solids -->
 Solids — what is drawn on a surface: the STL viewer's file from disk, a terminal, a terminal animation, the host's shell, the whole desk, and the Lattice

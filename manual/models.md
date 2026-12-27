@@ -347,6 +347,36 @@ press beside it and you are turning the view as usual.
 The walk keeps extruding while it lies there, new points arriving at the head and old ones dropping off the tail, so the figure slides through its own body and marches.
 Switched off, CAM places the figure again.
 
+### Remainder Circle
+
+<!-- key: model.remainder -->
+Remainder Circle — the remainders of a sequence, joined as chords of a circle.
+MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock. Count the Fibonacci numbers 0, 1, 1, 2, 3, 5, 8 round this clock, and the beam goes from each one's point to the next one's.
+A remainder is what is left of a number when MOD is taken away as often as it goes. After a while the remainders repeat, and the figure closes. For the Fibonacci numbers this round is the Pisano period, which the Turtle Path walks. ROUND under the knobs says how long it is, and ZERO how many times it goes through 0.
+
+SEQ picks the numbers: Fibonacci, Lucas, triangular, natural or prime. MUL multiplies them. The natural numbers make a polygon, and multiplied a star: MOD 5 and MUL 2 is the five-pointed one.
+The primes never repeat, as far as anyone can tell, so they are followed for six times MOD, and ROUND is blank.
+
+SEQ at kn is another rule, and no sequence: every point n is joined to the point K times as far round. At K 2 the lines leave out a heart, the cardioid, and at 3 a nephroid with two cusps. A whole number K gives K less 1 cusps, and 100 leaves room for many a surprise, as K 34 at MOD 200.
+K turns smoothly. Between whole numbers a line ends between two points, so one figure grows into the next, and a seam opens at 0.
+
+LIFT is off at the left. Turned up, each line starts a little above the last, and the circle becomes a tower with the way round climbing in it. Then two lines that lie on each other in the circle stand apart.
+
+The sound: Model Out goes from remainder to remainder, across on X and up on Y, 12000 a second at the default SPD. So a round of 100 is a tone of 120 Hz, and a longer round a lower one.
+With kn it goes along the curve the lines leave out, 110 Hz at the default SPD. That is a tone with a second one K times as high and K times as weak: at 2 an octave, at 1.5 a fifth. The Keys play either with SHP on outline.
+Notes light lines: the circle is the octave, with C from the top on, and a note lights the lines that start in its twelfth of it.
+
+What is proved: a round of the Fibonacci numbers is never longer than 6 times MOD, and that long only at 10, 50, 250 and so on (P. Freyd and K. Brown, 1992). It goes through 0 once, twice or four times (D. D. Wall, 1960, and others).
+That the lines n to K times n all touch one curve, an epicycloid, is old too, and L. Cremona drew the heart this way. It holds for any K. Cut the line into K and 1 equal parts, and it touches the curve one part from the end it starts at.
+That four zeros make a figure with a mirror line, which J. Yatsko's video wonders about: half a round on, every remainder has turned into what is missing from it to MOD, by an identity of J. D. Cassini. So the figure is its own mirror image, left and right.
+What we checked by computer: the rounds at every MOD here against the bound, the first 24 against the published list, and the lines against the curve, the cardioid's and the nephroid's own equations.
+Also the other half of the video's question, that one zero makes a figure without a mirror line: so it is at every MOD up to 150, and we know of no proof.
+What is only ours: LIFT, the tower, is our own addition and stands for nothing in the arithmetic but the order. So are the notes.
+
+Sources: the figures are those of [pisano](https://github.com/0magnet/pisano), after J. Yatsko's video, A New Way to Look at Fibonacci Numbers (https://www.youtube.com/watch?v=o1eLKODSCqw). The On-Line Encyclopedia of Integer Sequences, A001175.
+D. D. Wall, Fibonacci series modulo m, American Mathematical Monthly 67 (1960), pages 525 to 532. P. Freyd and K. S. Brown, Periods of Fibonacci sequences mod m (E3410), American Mathematical Monthly 99 (1992), pages 278 and 279.
+A. F. Beardon and L. A. Beardon, Circles, chords and epicycloids, The Mathematical Gazette 73 (1989). A. J. Simoson, The trochoid as a tack in a bungee cord, Mathematics Magazine 73 (2000), pages 171 to 184.
+
 ### Globe
 
 <!-- key: model.globe -->

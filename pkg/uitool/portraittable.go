@@ -373,13 +373,17 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("torus-roll", fmt.Sprintf("%.2f", 2*math.Sin(2*math.Pi*s)), "torus-r", fmt.Sprintf("%.2f", swing(0.5, 1.1, s)))
 		}},
 	"magnetosphere": {link: "lw=3&gc=4&rot=20,20,0", turn: wholeTurn, seconds: 6},
-	"turtle":        {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
-	"stlfile":       {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
-	"video":         {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
-	"ruttetra":      {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
-	"colorcloud":    {link: "z=-60&rot=18,30,0", turn: wholeTurn, seconds: 6},
-	"waveform3d":    {link: "rot=22,32,0", turn: [3]float64{0.15, 0.6, 0}, rock: true, seconds: 5, aspect: 1.4},
-	"shader":        {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
+	"remainder": {
+		link: "lw=2&p.remainder-seq=5&p.remainder-mod=200", seconds: 12, still: 0, loopPx: 360, whole: true,
+		move: swingKnob("remainder-times", 2, 5),
+	},
+	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
+	"stlfile":    {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
+	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
+	"ruttetra":   {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
+	"colorcloud": {link: "z=-60&rot=18,30,0", turn: wholeTurn, seconds: 6},
+	"waveform3d": {link: "rot=22,32,0", turn: [3]float64{0.15, 0.6, 0}, rock: true, seconds: 5, aspect: 1.4},
+	"shader":     {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
 	// Others, and the terminals.
 	"recurrence": {sound: bandSound, warm: 3, seconds: 6, still: 3},
 	"termanim":   {link: "rot=0,0,0&tn=flow", realTime: true, warm: 3, seconds: 6, still: 3, aspect: 1.62},
@@ -461,6 +465,7 @@ type portraitVariant struct {
 // which drift. 30 closes after two passes with a half turn, 120 terms.
 var modelVariants = map[string][]portraitVariant{
 	"turtle":       {{"2d", "in 2-D (mod 30, closed)", rackPortrait{link: "z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0", warm: 20}}},
+	"remainder":    {{"order", "the Fibonacci numbers, MOD 25", rackPortrait{link: "lw=2"}}},
 	"lorenz":       {{"swarm", "as a swarm (POINTS S)", rackPortrait{link: "sw=1&gc=4&rot=20,60,0", warm: 8}}},
 	"hopalong":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},
 	"clifford":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},

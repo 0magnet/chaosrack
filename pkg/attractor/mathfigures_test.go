@@ -67,6 +67,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"hilbert", 1168, 4322.73},
 		{"vibration", 4479, 14863.06},
 		{"basins", 708, 1762.46},
+		{"remainder", 823, 3728.94},
 	} {
 		fig := NewSoundFigure(c.key)
 		FigureSettle(fig)
