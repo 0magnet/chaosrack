@@ -11,17 +11,17 @@
 # e ids | where | what it says    the source of the answers named; `rest` stands for the columns not named
 #
 # Every answer but - and q needs a source. Text in quotation marks is the source's own.
-checked | 2026-12-26
+checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
 y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx radio bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
-ios p: Runs in an iPad's browser, with no app. The touch controls of 25 December have been tried in an emulated tablet only.
+ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, a video or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
-clip p: The Video bay plays your own videos, public TV stations, a shared tab and the camera, one after another. It is not a clip player with decks and layers.
+clip y: The Video bay plays your own videos, a whole folder of them, and videos at a web address, with looping, a position knob and live effects. It also shows public TV stations, a shared tab, the camera and test patterns. It plays one at a time, without the decks and layers of a VJ program.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
 pipe y: Streaming to ffmpeg or OBS through a pipe is verified. Writing to a v4l2 virtual camera is built but untested. The page itself can't send video.
 ndi p: Not these three, but it sends and receives Open Media Transport, an open alternative to NDI, natively.
@@ -34,7 +34,8 @@ timeline p: Scenes have keyframes, and a key editor sets them against the music.
 pitch p: The Song Sphere finds the notes in the sound it hears. There is no pitch reading.
 big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
 rest n
-e browser desktop android ios term | docs/install.md | the page, the native window, the Android app and the terminal panel, each with its command
+e browser desktop android term | docs/install.md | the page, the native window, the Android app and the terminal panel, each with its command
+e ios | docs/install.md | apps for the desktop and for Android, and none for iOS
 e mcp soundnet | docs/mcp.md | the MCP server and its tools, notes_play among them
 e link presets | docs/features.md | "permalinks carry the full state"; named presets
 e attract models3d | docs/models/README.md | every model, by group
@@ -180,8 +181,8 @@ e random | https://resolume.com/support/en/autopilot | random clip action
 
 P | Hydra | https://hydra.ojack.xyz/ | JavaScript | AGPL-3.0 |
 y: browser bands shader camera script clip livecode random link rec
-android p: Runs in a phone's browser, with no app.
-ios p: Runs in a phone's browser, with no app.
+android n: There is no app. It runs in a phone's browser, which counts under Runs in a browser.
+ios n: There is no app. It runs in a phone's browser, which counts under Runs in a browser.
 patch p: Sources and effects are chained in code rather than patched visually.
 midi y: In the browser, by a short script.
 presets y: A public gallery of sketches.
@@ -208,8 +209,8 @@ e osc | https://github.com/hydra-synth/hydra-synth | no OSC in the source, the d
 
 P | cables.gl | https://cables.gl | JavaScript | MIT |
 y: browser desktop script patch models3d fx bands shader camera clip rec midi modules timeline
-android p: Runs in a phone's browser, with no app.
-ios p: Runs in a phone's browser, with no app.
+android n: There is no app. It runs in a phone's browser, which counts under Runs in a browser.
+ios n: There is no app. It runs in a phone's browser, which counts under Runs in a browser.
 term p: Some patches run on the command line, without a picture.
 presets y: Public patches that others can open and copy.
 link y: A public patch has its own address, and its site keeps it.
@@ -272,8 +273,8 @@ e models3d skin | https://github.com/vcync/modV src/application/renderers/three.
 
 P | Fosfora | https://github.com/kevinraymond/fosfora | Rust | MIT or Apache-2.0 |
 y: desktop bands camera clip midi osc rec ndi pitch
-android p: Can be controlled from a phone, but doesn't run on one.
-ios p: Can be controlled from a phone, but doesn't run on one.
+android n: There is no app that runs it. A phone can control it.
+ios n: There is no app that runs it. A phone can control it.
 term p: A mode without a window sends the sound's features over OSC.
 script p: Effects are written in WGSL. There is no scripting language.
 patch p: Layers or an effect chain, not a patching environment.
@@ -310,7 +311,7 @@ G | Music visualizers
 P | SoundVisualizer (CaYaDev) | https://github.com/CaYatur/SoundVisualizer | JavaScript | MIT |
 y: desktop android attract models3d bands xy shader isf camera midi osc rec clip mapping dmx mcp ndi sgram lufs pitch ablink timeline livecode
 browser y: The web version can't hear the computer's own sound, open more screens or connect to a phone.
-ios p: The web version opens in a browser, and there is no app. Not tried on an iPhone.
+ios n: There is no app. The web version opens in a browser.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 pipe p: A virtual camera for Windows is described on its page, for the release after 4.0.1.
@@ -343,7 +344,7 @@ P | projectM | https://github.com/projectM-visualizer/projectm | C++ | LGPL-2.1 
 y: desktop bands
 browser p: The library can be built for web pages. There is no page to open.
 android p: The library builds for it. The apps in the stores are made by others.
-ios p: The library builds for it. Its documents warn that store rules may not allow it.
+ios n: No app is offered. The library can be built for iOS, and its documents warn that store rules may not allow it.
 shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
@@ -356,8 +357,8 @@ e ios android | https://github.com/projectM-visualizer/projectm docs/building.rs
 
 P | Butterchurn | https://github.com/jberg/butterchurn | JavaScript | MIT |
 y: browser bands
-android q: It needs a browser with WebGL 2. Its documents don't name phones.
-ios q: It needs a browser with WebGL 2. Its documents don't name phones.
+android n: There is no app. It is a library for web pages.
+ios n: There is no app. It is a library for web pages.
 shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.

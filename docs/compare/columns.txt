@@ -2,8 +2,8 @@
 G | Where it runs
 browser | Runs in a browser
 desktop | Native desktop
-android | Android
-ios | iOS
+android | Android app
+ios | iOS app
 term | Runs in a terminal
 plugin | Runs as an audio plugin (VST/AU)
 G | Control and sharing
