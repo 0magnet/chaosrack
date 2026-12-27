@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -40,8 +41,13 @@ var (
 
 func cssClasses(t *testing.T) map[string]bool {
 	t.Helper()
+	return cssClassesOf(readPanelCSS(t))
+}
+
+// cssClassesOf is the classes the rules of css are for.
+func cssClassesOf(css string) map[string]bool {
 	out := map[string]bool{}
-	for block := range strings.SplitSeq(readPanelCSS(t), "}") {
+	for block := range strings.SplitSeq(css, "}") {
 		sel, _, ok := strings.Cut(block, "{")
 		if !ok {
 			continue
@@ -108,6 +114,11 @@ func TestEveryStyledClassIsEmitted(t *testing.T) {
 func TestEveryEmittedClassIsStyled(t *testing.T) {
 	const budget = 0
 	styled := cssClasses(t)
+	hybrid, err := os.ReadFile("panelcanvas.css") // the styles of /hybrid/ alone
+	if err != nil {
+		t.Fatal(err)
+	}
+	maps.Copy(styled, cssClassesOf(string(hybrid)))
 	var unstyled []string
 	for c := range goClasses(t) {
 		if !styled[c] && !classAllowed(c) {

@@ -17,17 +17,23 @@ func (c *Canvas) pageCenter(it *rackpic.Item) (x, y float64) {
 		float64(c.rack.Min.Y) + (it.Y+it.H/2)*c.scale - c.offset[1]
 }
 
-// spritePhases is how finely a sprite's middle is placed between pixels.
-const spritePhases = 8
+// spritePhasesAt is how finely a sprite's middle is placed between pixels: less
+// so where a pixel is small on the page, or every knob would need its own sprite.
+func spritePhasesAt(scale float64) float64 {
+	if scale >= 3 {
+		return 2
+	}
+	return 8
+}
 
 // spritePlace is where a sprite side pixels square goes for its middle to
 // be at cx, cy: its top left corner, and how far past it, under a pixel and
-// in steps of 1/spritePhases, the middle still is.
-func spritePlace(cx, cy float64, side int) (at image.Point, phaseX, phaseY float64) {
+// in steps of 1/phases, the middle still is.
+func spritePlace(cx, cy float64, side int, phases float64) (at image.Point, phaseX, phaseY float64) {
 	place := func(v float64) (int, float64) {
 		o := v - float64(side)/2
 		f := math.Floor(o)
-		p := math.Round((o-f)*spritePhases) / spritePhases
+		p := math.Round((o-f)*phases) / phases
 		if p >= 1 {
 			f, p = f+1, 0
 		}
@@ -71,7 +77,7 @@ func (c *Canvas) pageDisc(it *rackpic.Item, clip image.Rectangle) {
 	}
 	cx, cy := c.pageCenter(it)
 	side := discSide(d, k.glowBlur, c.scale)
-	at, px, py := spritePlace(cx, cy, side)
+	at, px, py := spritePlace(cx, cy, side, spritePhasesAt(c.scale))
 	k.phaseX, k.phaseY = px, py
 	s, ok := c.discs[k]
 	if !ok {

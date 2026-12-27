@@ -2,6 +2,7 @@ package rackcanvas
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 )
 
 // sheetBench is a sheet of the catalog's panel, at two pixels to one.
-func sheetBench(t *testing.T) (*Sheet, *rackpic.Picture) {
+func sheetBench(t testing.TB) (*Sheet, *rackpic.Picture) {
 	t.Helper()
 	cat, err := rackcatalog.Load()
 	if err != nil {
@@ -150,5 +151,31 @@ func TestTextFaceFallsBack(t *testing.T) {
 	}
 	if f.glyph('A').mask == faces.faceAt(16, false).glyph('A').mask {
 		t.Error("a Latin letter is not the typeface's own")
+	}
+}
+
+// A view of the page's panel in tiles, at a tablet's scale and pinched to four
+// times that.
+func BenchmarkSheetView(b *testing.B) {
+	for _, scale := range []float64{2, 8} {
+		b.Run(fmt.Sprint(scale), func(b *testing.B) {
+			s, _ := sheetBench(b)
+			for b.Loop() {
+				s.ScaleSet(scale)
+				for y := range 4 {
+					for x := range 4 {
+						s.Paint(image.Rect(x*512, y*256, (x+1)*512, (y+1)*256))
+					}
+				}
+			}
+		})
+	}
+}
+
+// A reading that changed, as many do each second.
+func BenchmarkSheetReading(b *testing.B) {
+	s, _ := sheetBench(b)
+	for b.Loop() {
+		s.Paint(image.Rect(1500, 700, 1560, 720))
 	}
 }

@@ -23,18 +23,8 @@ var panelCanvasSource string
 //go:embed panelcaret.js
 var panelCaretSource string
 
-// panelCanvasCSS hides what the canvases show. Nothing eases to a new look,
-// as its picture is read once, when it changes.
-const panelCanvasCSS = `
-.panel-canvas{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
-.panel-canvas canvas{position:absolute;left:0;top:0;transform-origin:0 0;display:block;pointer-events:none;will-change:transform;}
-.panel-drawn .rack-frame{opacity:0;}
-.panel-caret{position:fixed;z-index:2147483000;pointer-events:none;}
-.panel-selection{opacity:.4;}
-.panel-list{position:fixed;inset:0;z-index:2147483001;touch-action:none;}
-.panel-list>canvas{position:absolute;box-shadow:0 4px 24px #000;}
-.rack-frame *,.rack-frame *::before,.rack-frame *::after{transition:none!important;animation:none!important;}
-`
+//go:embed panelcanvas.css
+var panelCanvasCSS string
 
 // panelSheet paints the panel. It is nil until the panel was read once.
 var panelSheet *rackcanvas.Sheet

@@ -171,16 +171,35 @@ func (c *Canvas) pageIndexAdd(i int, it *rackpic.Item) {
 	}
 }
 
+// pageReach is how far past its box, on the page, an item may be drawn: a glow,
+// a shadow, a word too long for it.
+func pageReach(it *rackpic.Item) float64 {
+	reach := 16 + it.GlowBlur + 4*float64(len(it.Text))
+	if it.TextTurn != nil {
+		reach += 0.3 * max(it.W, it.H)
+	}
+	return reach
+}
+
 // pageItemsIn is the items that may touch the image's rectangle d, in the
 // page's order.
 func (c *Canvas) pageItemsIn(d image.Rectangle) []int {
-	_, y0 := c.deviceToPage(0, float64(d.Min.Y))
-	_, y1 := c.deviceToPage(0, float64(d.Max.Y))
+	x0, y0 := c.deviceToPage(float64(d.Min.X), float64(d.Min.Y))
+	x1, y1 := c.deviceToPage(float64(d.Max.X), float64(d.Max.Y))
 	b0 := max(0, int(y0/pageBand)-1)
 	b1 := min(len(c.page.bands)-1, int(y1/pageBand)+1)
+	items := c.surf.Picture.Items
 	var out []int
 	for b := b0; b <= b1; b++ {
-		out = append(out, c.page.bands[b]...)
+		for _, i := range c.page.bands[b] {
+			it := items[i]
+			if it == nil {
+				continue
+			}
+			if reach := pageReach(it); it.X-reach < x1 && it.X+it.W+reach > x0 {
+				out = append(out, i)
+			}
+		}
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
@@ -605,7 +624,7 @@ func (c *Canvas) pageKnob(it *rackpic.Item, r, clip image.Rectangle) {
 	// left of the LEDs round it and covered them on that side.
 	cx, cy := c.pageCenter(it)
 	s := c.knobSpriteAt(k, it.W)
-	at, px, py := spritePlace(cx, cy, s.Rect.Dx())
+	at, px, py := spritePlace(cx, cy, s.Rect.Dx(), spritePhasesAt(c.scale))
 	if px != 0 || py != 0 {
 		k.phaseX, k.phaseY = px, py
 		s = c.knobSpriteAt(k, it.W)

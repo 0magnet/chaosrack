@@ -42,6 +42,7 @@ func SheetNew(pic *rackpic.Picture) (*Sheet, error) {
 func (s *Sheet) ScaleSet(scale float64) {
 	c := s.canvas
 	c.baseScale, c.scale = scale, scale
+	c.knobs, c.discs = nil, nil // drawn for the scale before
 	s.placesSet()
 }
 

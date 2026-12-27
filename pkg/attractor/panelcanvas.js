@@ -6,7 +6,7 @@
   // The size of a tile, in the screen's pixels.
   var WIDE = 512, HIGH = 256;
   // How far past what shows tiles are painted ahead, and kept, in tiles.
-  var AHEAD = 2, KEPT = 3;
+  var AHEAD = 1, KEPT = 2;
   // How long a frame goes on painting tiles, in ms, where others stand in.
   var BUDGET = 10;
   // How long a size holds before the panel is painted at it, and how often
@@ -89,9 +89,10 @@
     }
   }
 
-  // tilesStock makes all the tiles p will need, before a hand scrolls to them:
+  // tilesStock has as many tiles as p will need, before a hand scrolls to them:
   // the browser lays out its layers again for any new canvas.
   function tilesStock(p, count) {
+    while (p.spare.length && p.tiles.size + p.spare.length > count) free(p.spare.pop().el);
     while (p.tiles.size + p.spare.length < count) {
       var el = document.createElement("canvas");
       el.width = WIDE; el.height = HIGH;
@@ -169,6 +170,13 @@
     return true;
   }
 
+  // screenSize is how big the canvas under hole h is: a large one no bigger than
+  // the page's own, whose pixels are all there is to show.
+  function screenSize(h) {
+    var src = R.els[h[0]], k = h[3] * h[4] < 250000 || !src ? 1 : Math.min(1, Math.max(src.width / h[3], src.height / h[4], 0.25));
+    return [Math.ceil(h[3] * k), Math.ceil(h[4] * k)];
+  }
+
   // screensStock has a canvas for every hole, and for nothing else. All are made
   // at once, seen or not, as for the tiles.
   function screensStock() {
@@ -182,7 +190,8 @@
         host.insertBefore(s.el, host.firstChild);
         screens.set(h[0], s);
       }
-      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; s.back = null; }
+      var size = screenSize(h);
+      if (s.el.width !== size[0] || s.el.height !== size[1]) { s.el.width = size[0]; s.el.height = size[1]; s.back = null; }
     });
   }
 
@@ -207,9 +216,10 @@
       boxSet(s.el, at, k, h[1], h[2], h[3], h[4]);
       if (h[1] * k > at.right || (h[1] + h[3]) * k < at.left || h[2] * k > at.bottom || (h[2] + h[4]) * k < at.top) return;
       if (!s.back) s.back = backOf(h);
-      if (typeof s.back === "string") { s.g.fillStyle = s.back; s.g.fillRect(0, 0, h[3], h[4]); } else s.g.drawImage(s.back, 0, 0);
+      var w = s.el.width, tall = s.el.height;
+      if (typeof s.back === "string") { s.g.fillStyle = s.back; s.g.fillRect(0, 0, w, tall); } else s.g.drawImage(s.back, 0, 0, w, tall);
       if (off || !src || !src.isConnected || !src.width || !src.height) return;
-      try { s.g.drawImage(src, 0, 0, h[3], h[4]); } catch (e) { return; }
+      try { s.g.drawImage(src, 0, 0, w, tall); } catch (e) { return; }
       stats.copies++;
     });
   }
