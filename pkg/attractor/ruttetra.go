@@ -24,7 +24,7 @@ const (
 )
 
 // RuttSourceNames label RuttSource's positions.
-var RuttSourceNames = []string{"cam", "sound"}
+var RuttSourceNames = []string{"video", "sound"}
 
 // RuttListens reports whether the Rutt-Etra knobs ask for the sound rather
 // than the camera.

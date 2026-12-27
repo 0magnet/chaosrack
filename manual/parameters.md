@@ -1844,7 +1844,7 @@ col — what colors the lines: grad, the rack's gradient as every model has it, 
 ### Rutt-Etra source
 
 <!-- key: p.rutt-src -->
-src — what the lines are drawn from: cam, the camera's picture, or sound, the rack's signal, each line the wave of one moment.
+src — what the lines are drawn from: video, the Video bay's picture or the camera's, or sound, the rack's signal, each line the wave of one moment.
 
 ### Rutt-Etra window
 
@@ -2579,7 +2579,7 @@ Step size for {label} — turn for ten times finer or coarser
 
 ### Rutt-Etra SRC positions
 
-- <!-- key: p.rutt-src=0 --> cam — the camera, or a test picture while CAM is off
+- <!-- key: p.rutt-src=0 --> video — what the Video bay has on, or the camera, or a test picture with neither
 - <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
 
 ### Quad LOCK positions

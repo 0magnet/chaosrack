@@ -23,7 +23,7 @@ func TestCameraModValueReadsEachMeasure(t *testing.T) {
 		}
 	}
 	for _, c := range modChannels {
-		if (c.group == "cam") != isCameraModSource(c.name) {
+		if (c.group == "video") != isCameraModSource(c.name) {
 			t.Errorf("%s in group %s", c.name, c.group)
 		}
 	}

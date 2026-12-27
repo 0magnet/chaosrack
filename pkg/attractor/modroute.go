@@ -36,11 +36,11 @@ var modChannels = []struct{ key, name, group string }{
 	{"y", modSrcModelY, "head"},
 	{"z", modSrcModelZ, "head"},
 	{"r", modSrcModelR, "head"},
-	// The camera (cameramod.go): what it sees moving the knobs.
-	{"br", modSrcCamBrightness, "cam"},
-	{"mv", modSrcCamMotion, "cam"},
-	{"cx", modSrcCamX, "cam"},
-	{"cy", modSrcCamY, "cam"},
+	// The Video bay's picture (cameramod.go): what is in it moving the knobs.
+	{"br", modSrcCamBrightness, "video"},
+	{"mv", modSrcCamMotion, "video"},
+	{"cx", modSrcCamX, "video"},
+	{"cy", modSrcCamY, "video"},
 	// Wander's three voltages (pkg/wander).
 	{"wx", "wx", "wander"},
 	{"wy", "wy", "wander"},
