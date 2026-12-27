@@ -44,12 +44,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelrise", "viewhold", "power", "videochain", "compare"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelsame", "panelrise", "viewhold", "power", "videochain", "compare"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold|power|videochain|compare>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -74,7 +74,7 @@ func runSub(sub string) {
 		panelRisePrepare()
 	case "drags":
 		dragsPrepare()
-	case "touches":
+	case "touches", "panelsame":
 		browserLook.angle = "gl-egl"
 		dragsPrepare()
 	case "viewhold", "videochain", "power":
@@ -133,8 +133,10 @@ func runSub(sub string) {
 		runDrags()
 	case "touches":
 		runTouches()
+	case "panelsame":
+		runPanelSame()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelrise|viewhold|power|videochain|compare> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare> [flags]")
 		os.Exit(2)
 	}
 	exit(0)
