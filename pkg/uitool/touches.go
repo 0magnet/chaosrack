@@ -6,7 +6,8 @@ package uitool
 // 768x1024. Three fingers play a chord and two glide apart, a finger turns a
 // knob from on it and from beside it, bare panel scrolls, the title bar and
 // the edges move and size the window, a tap elsewhere and Enter let a text
-// field go, a list opens, and two fingers size the rack.
+// field go, a list opens, and two fingers size the rack. On the canvas-only
+// rack (/canvas/) a tap lists the models and a turn steps them.
 //
 // The touches are the browser's own (Input.dispatchTouchEvent), in Chromium.
 // What an iPad's WebKit does with them is not shown by this.
@@ -356,11 +357,19 @@ func runTouches() {
 		}{
 			{"keys", d.touchesKeys}, {"knobs", d.touchesKnobs}, {"scroll", d.touchesScroll}, {"keyboard", d.touchesKeyboard},
 			{"lists", d.touchesLists}, {"pinch", d.touchesPinch}, {"window", d.touchesWindow}, {"desk", d.touchesDesk},
+			{"canvas", d.touchesCanvas},
 		} {
 			if !strings.HasPrefix(check.name, *touchesOnly) {
 				continue
 			}
 			d.phone()
+			if check.name == "canvas" {
+				d.visit("/canvas/")
+				d.expect(d.within(60*time.Second, canvasModelJS+`!==''`), "canvas: the rack runs")
+				check.run(fmt.Sprintf("%dx%d %s", screen[0], screen[1], check.name))
+				d.c.Eval(`localStorage.clear()`)
+				continue
+			}
 			d.open("/")
 			d.expect(d.within(60*time.Second, `!!window.__crBootDone&&!!`+touchesWindowJS), check.name+": the rack is up")
 			d.c.Eval(touchesSetUpJS)

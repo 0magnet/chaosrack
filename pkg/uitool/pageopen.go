@@ -28,9 +28,9 @@ const pageTapJS = `(function(){
   };
 })()`
 
-// open goes to path and waits for the rack. By way of a blank page, since a
-// new hash on the same page is not a visit.
-func (p *pageCheck) open(path string) {
+// visit goes to path, by way of a blank page, since a new hash on the same page
+// is not a visit.
+func (p *pageCheck) visit(path string) {
 	for _, url := range []string{"about:blank", "http://" + *target + path} {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		err := p.c.Navigate(ctx, url)
@@ -42,6 +42,11 @@ func (p *pageCheck) open(path string) {
 			p.within(10*time.Second, `location.href==='about:blank'`)
 		}
 	}
+}
+
+// open goes to path and waits for the rack.
+func (p *pageCheck) open(path string) {
+	p.visit(path)
 	if !p.within(90*time.Second, `!!window.__crBootDone||!!document.querySelector('.rack-frame .sect')`) {
 		p.expect(false, path+" never built the rack")
 	}
