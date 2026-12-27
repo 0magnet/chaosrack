@@ -17,7 +17,6 @@ const (
 	RuttDisplace = "rutt-disp"
 	RuttThresh   = "rutt-thresh"
 	RuttContrast = "rutt-contrast"
-	RuttColor    = "rutt-color"
 	RuttSource   = "rutt-src"
 	RuttWindow   = "rutt-win"
 	RuttStep     = "rutt-step"
@@ -35,12 +34,13 @@ func RuttRasterSet(s *soundraster.Raster, knob func(id string) float64) {
 	s.Window, s.Step = knob(RuttWindow)/1000, knob(RuttStep)/1000
 }
 
-// RuttColorImage is RuttColor's position that colors each point as the
-// picture is colored there; 0 leaves the rack's gradient to color it.
-const RuttColorImage = 1
+// RuttPictured reports whether the Colors module's SRC, at src, gives each point
+// the color the scanned picture has there: at video, with the picture scanned.
+func RuttPictured(src int, listens bool) bool { return !listens && src == gradientSourceCamera }
 
-// RuttColorNames label RuttColor's positions.
-var RuttColorNames = []string{"grad", "image"}
+// RuttNoted reports whether SRC gives each of the sound's lines the color of
+// its own lowest note: at note, with the sound drawn.
+func RuttNoted(src int, listens bool) bool { return listens && src == gradientSourceNote }
 
 // RuttEtraOf is the scan the Rutt-Etra knobs ask for, knob giving each
 // knob's value.
@@ -54,8 +54,8 @@ func RuttEtraOf(knob func(id string) float64) videoin.RuttEtra {
 }
 
 // RuttEtraFigure is a scanned frame as a figure of lines, each point in the
-// picture's color when color is set, and the box it fits in.
-func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, color bool) (Figure, [][3]float64) {
+// picture's color or by its line's note as SRC at src asks, and the box it fits in.
+func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, src int, listens bool) (Figure, [][3]float64) {
 	f := Figure{Kind: FigureLines}
 	n := len(l.Vertices) / 3
 	f.Points = make([][3]float64, n)
@@ -64,8 +64,11 @@ func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, color bool) (Fig
 	}
 	f.Edges = append([]uint16(nil), l.Indices...)
 	f.Ages = append([]float32(nil), l.Ages...)
-	if color {
+	switch {
+	case RuttPictured(src, listens):
 		f.Colors = append([][3]float32(nil), l.Colors...)
+	case RuttNoted(src, listens):
+		f.Ages, f.Noted = append([]float32(nil), l.Hues...), true
 	}
 	box := ruttEtraBox(float64(l.Aspect), displace)
 	if len(l.Ages) > 0 { // the sound's, which are larger

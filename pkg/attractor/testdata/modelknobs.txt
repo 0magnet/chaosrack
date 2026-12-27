@@ -55,7 +55,7 @@ rikitake: rikitake-dt rikitake-mu rikitake-a
 rossler: rossler-dt rossler-a rossler-b rossler-c
 rta: rta-frac rta-chan rta-top rta-range rta-avg rta-hold
 rucklidge: rucklidge-dt rucklidge-k rucklidge-l
-ruttetra: rutt-lines rutt-disp rutt-thresh rutt-contrast rutt-color
+ruttetra: rutt-lines rutt-disp rutt-thresh rutt-contrast
 ruttetra~ rutt-lines rutt-disp rutt-thresh rutt-contrast
 sacred: sacred-form sacred-morph sacred-detail sacred-dim
 sacred~ sacred-morph sacred-detail sacred-dim

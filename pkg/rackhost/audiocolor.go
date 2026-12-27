@@ -76,6 +76,10 @@ func (r *Rack) audioColored(fig attractor.Figure, g *rasterview.Gradient, src, i
 	if !attractor.IsAudioSource(src) || len(fig.Colors) == len(fig.Points) && len(fig.Points) > 0 {
 		return fig
 	}
+	if fig.Noted && attractor.RuttNoted(src, true) {
+		g.Source = rasterview.SourceTrail
+		return fig
+	}
 	c := &r.color
 	t := &c.tables[i]
 	if attractor.NoteColored(c.model, src) {

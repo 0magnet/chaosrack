@@ -38,12 +38,13 @@ BEHIND and SKIN put the same picture behind any other model and on a model's sur
 Rutt-Etra — the picture scanned line by line, each line drawn in depth, pushed toward you as far as the picture is bright under it, after the Rutt/Etra Scan Processor of the 1970s.
 It scans what the Video bay has on, or the camera CAM turns on (Console, Video): the browser's on the page, a V4L2 device or a video file natively (--camera).
 With neither it scans a test picture, color bars under a disc going round, and says how to put something on.
-LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, CONT the contrast the brightness is read with, and COL colors the lines by the rack's gradient or by the picture itself.
+LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, and CONT the contrast the brightness is read with.
+SRC in the Colors module colors the lines, as on every model. On VIDEO each point has the color of the picture under it.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
 
 SRC on sound draws what the rack hears instead, with no camera: each line is the wave of one moment, WIN milliseconds of it across, and a new one comes in at the bottom every STEP and moves up.
 Each is held in step with the one before, so a note is a row of even ridges, and a chord is ridges that cross and lean where its notes slide past one another.
-DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and COL on image gives each chord the hue of its lowest note.
+DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and the Colors module's SRC on NOTE gives each line the color of its lowest note.
 Tip it back with X for a landscape.
 In silence the lines lie flat.
 docs/camera.md has more on the picture.

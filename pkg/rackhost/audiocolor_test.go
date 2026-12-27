@@ -72,3 +72,20 @@ func TestCoordinateSourcesAreNotTheTables(t *testing.T) {
 		t.Error("source Y was colored from the table")
 	}
 }
+
+// A figure whose ages are its notes keeps them under SRC's note, and is colored
+// from the table by the other sources.
+func TestNotedFigureKeepsItsNotes(t *testing.T) {
+	r := newRack(t)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	noted := path(3)
+	noted.Ages, noted.Noted = []float32{0.1, 0.5, 0.9}, true
+	g := rasterview.DefaultGradient()
+	if f := r.audioColored(noted, &g, 15, 0); g.Source != rasterview.SourceTrail || f.Ages[0] != 0.1 || f.Ages[2] != 0.9 {
+		t.Errorf("source %d, ages %v", g.Source, f.Ages)
+	}
+	if f := r.audioColored(noted, &g, 6, 0); f.Ages[0] == 0.1 && f.Ages[2] == 0.9 {
+		t.Error("the level left the notes as they were")
+	}
+}

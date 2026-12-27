@@ -189,7 +189,7 @@ func (r *Rack) cameraClose() {
 // Called with r.mu held.
 func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 	c := &r.cam
-	color := r.number(attractor.RuttColor) >= attractor.RuttColorImage-0.5
+	src := int(r.number("gradient-source"))
 	if attractor.RuttListens(r.number) {
 		if c.sound == nil {
 			c.sound = soundraster.New()
@@ -201,11 +201,11 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.sound.Advance(float64(c.soundClock.frames(r.sound.now())) / 60)
 		scan := attractor.RuttEtraOf(r.number)
 		c.lines = *c.sound.Scan(scan, &c.lines)
-		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
+		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, true)
 	}
 	scan := attractor.RuttEtraOf(r.number)
 	c.lines = *scan.Scan(r.camPicture(), &c.lines)
-	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), color)
+	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, false)
 }
 
 // camSkin is bd with SKIN's camera drawn under the model: the newest frame

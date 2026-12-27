@@ -1836,11 +1836,6 @@ thr — the brightness below which a line is not drawn, so the dark of the pictu
 cont — how strongly bright and dark are told apart: above 1 the bright parts stand further out and the dark ones fall back.
 It is the contrast the brightness is read with, about the middle gray.
 
-### color
-
-<!-- key: p.rutt-color -->
-col — what colors the lines: grad, the rack's gradient as every model has it, or image, each point the color of the picture under it. With SRC on sound, image is the hue of the chord's lowest note.
-
 ### Rutt-Etra source
 
 <!-- key: p.rutt-src -->
@@ -2601,11 +2596,6 @@ Step size for {label} — how much one knob step changes the value
 
 <!-- key: param-step-knob -->
 Step size for {label} — turn for ten times finer or coarser
-
-### Rutt-Etra COL positions
-
-- <!-- key: p.rutt-color=0 --> grad — the rack's gradient colors the lines
-- <!-- key: p.rutt-color=1 --> image — each point the color of the picture under it
 
 ### Rutt-Etra SRC positions
 

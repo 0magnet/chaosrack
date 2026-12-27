@@ -995,6 +995,9 @@ func setTraceUniforms(advance bool) {
 	// while the spectrum only sometimes moves, the drift is what the eye
 	// picks up. It reads as "the rainbow is cycling", which is precisely
 	// the reading that hides the feature.
+	if run.selectedMode == modelRuttEtra.Key {
+		rutt.colorsSet()
+	}
 	if advance && RainbowFlows(run.selectedMode, style.gradientSource) {
 		style.gradientPhase += 0.003
 		if style.gradientPhase >= 1 {

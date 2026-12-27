@@ -9,7 +9,7 @@ func TestRuttEtraDrawsTheTestPictureWithCAMOff(t *testing.T) {
 	if err := r.Set(r.modelControl(), "ruttetra"); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.Set("rutt-color", "1"); err != nil {
+	if err := r.Set("gradient-source", "14"); err != nil {
 		t.Fatal(err)
 	}
 	m, err := r.Scene(160, 90, 1)

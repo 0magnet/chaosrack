@@ -317,7 +317,6 @@ var modelRuttEtra = Model{
 		modelKnob(RuttDisplace, "disp", ruttDispDef, 0, 2, 0.05),
 		modelKnob(RuttThresh, "thr", ruttThreshDef, 0, 1, 0.01),
 		modelKnob(RuttContrast, "cont", ruttContrastDef, 0.2, 4, 0.05),
-		modelDial(RuttColor, "col", 0, RuttColorNames, nil),
 		// Unswept: a cell is the scan of one source at its own knobs.
 		{ID: RuttSource, Label: "src", Max: 1, Step: 1, Names: RuttSourceNames, Unswept: true},
 		{ID: RuttWindow, Label: "win", Def: ruttWindowDef, Min: 4, Max: 150, Step: 1, Unswept: true},

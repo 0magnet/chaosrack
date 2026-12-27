@@ -125,9 +125,9 @@ in `--set` its value is still `camera`.
   line by line and pushes each line toward the viewer as far as the picture
   is bright under it, after the Rutt/Etra Scan Processor. LINE is the
   number of lines (4 to 240), DISP how far the brightest point stands out,
-  THR the darkness below which a line is left out, CONT the contrast the
-  brightness is read with, and COL colors the lines by the rack's gradient
-  or by the picture. With CAM off it scans a test picture. The lines are a
+  THR the darkness below which a line is left out, and CONT the contrast
+  the brightness is read with. SRC on video, in the Colors module, gives
+  each point the color of the picture under it. With CAM off it scans a test picture. The lines are a
   wireframe like the globe's, so they turn, persist (PERSIST's model
   position) and export to STL as its do.
 - **SKIN = video** (Layers module) wraps the picture round a model that has a
@@ -149,7 +149,8 @@ in `--set` its value is still `camera`.
 - **SRC = video** (the gradient's source, Layers module) colors any line
   model by the picture: each point takes the picture's color where it lands
   on the screen, the picture cut to the stage as BEHIND's is. With CAM off
-  the lines are colored by Z.
+  the lines are colored by Z. Rutt-Etra takes the color of the place it
+  scanned instead, wherever the line has gone, and of its test picture.
 
 ## The camera as a modulation source
 

@@ -15,9 +15,9 @@ import (
 
 // ruttModel is the Rutt-Etra knobs and what the last scan made.
 type ruttModel struct {
-	linesF, dispF, threshF, contrastF, colorF float32
-	lines                                     videoin.RuttEtraLines
-	fitted                                    bool
+	linesF, dispF, threshF, contrastF float32
+	lines                             videoin.RuttEtraLines
+	fitted                            bool
 
 	// With SRC on the sound (soundLines): its knobs, its lines, its place in
 	// the tap, and the lines as the trails' vertices.
@@ -76,13 +76,8 @@ func (m *ruttModel) generate() {
 	}
 	l := RuttEtraOf(m.knob).Scan(f, &m.lines)
 	a, z := l.Aspect, max(m.dispF/2, 0.05)
-	if m.colorF >= RuttColorImage-0.5 && m.colorBind(live) {
-		gpu.u.gradientSource.set1i(linedraw.CameraSource)
-		glctx.GL.Call("uniform3f", gpu.u.cameraMap, 0.5/a, 0.5, 1)
-		glctx.GL.Call("uniform3f", gpu.u.cameraShift, 0.5, 0.5, 0)
-	} else {
-		gpu.setGradientRange(-a, a, -1, 1, -z, z)
-	}
+	gpu.setGradientRange(-a, a, -1, 1, -z, z)
+	m.colorsSet() // again, for the picture just scanned
 	// Drawn once its colors are set: the upload draws it.
 	gpu.staticDirty = true
 	gpu.uploadBuffersIndexed(l.Vertices, l.Indices, glctx.Types.Line)
@@ -113,11 +108,11 @@ func (m *ruttModel) soundLines() {
 	m.sound.Advance(max(frameNowMs-m.last, 0) / 1000)
 	m.last = frameNowMs
 	l := m.sound.Scan(RuttEtraOf(m.knob), &m.lines)
-	image := m.colorF >= RuttColorImage-0.5
+	noted := RuttNoted(style.gradientSource, true)
 	m.verts = m.verts[:0]
 	for _, i := range l.Indices {
 		age := l.Ages[i]
-		if image {
+		if noted {
 			age = l.Hues[i]
 		}
 		m.verts = append(m.verts, l.Vertices[3*i], l.Vertices[3*i+1], l.Vertices[3*i+2], age)
@@ -126,15 +121,7 @@ func (m *ruttModel) soundLines() {
 	const size = soundraster.Size
 	z := size * max(m.dispF/2, 0.05)
 	gpu.setGradientRange(-size*l.Aspect, size*l.Aspect, -size, size, -z, z)
-	if image {
-		// Each note its own hue, as the note source has them.
-		gpu.u.gradientSource.set1i(3)
-		gpu.u.gradientColors.set1i(4)
-		gpu.u.gradientFreq.set1f(1)
-		gpu.u.gradientPhase.set1f(0)
-		gpu.u.paletteDrift.set1f(0)
-		gpu.u.gradientReverse.set1i(0)
-	}
+	m.colorsSet()
 	gpu.dwell.even = true
 	gpu.uploadVerticesOnly(m.verts, glctx.Types.Lines, len(m.verts)/4)
 	gpu.dwell.even = false
@@ -145,17 +132,23 @@ func (m *ruttModel) soundLines() {
 	}
 }
 
-// colorBind binds what color=image reads to camUnit: the camera, or the
-// test picture while there is none.
-func (m *ruttModel) colorBind(live bool) bool {
-	if live {
-		return cam.traceBind()
+// colorsSet has the trace read SRC's video at each point's own place in the
+// scanned picture, the test picture without a camera, and SRC's note from the
+// lines' ages, which soundLines makes their notes. Other positions are any model's.
+func (m *ruttModel) colorsSet() {
+	switch gl := glctx.GL; {
+	case RuttNoted(style.gradientSource, m.listened):
+		gpu.u.gradientSource.set1i(3)
+	case RuttPictured(style.gradientSource, m.listened) && m.lines.Aspect > 0:
+		if !cam.traceBind() {
+			gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
+			gl.Call("bindTexture", glctx.Types.Texture2D, cam.testTexture())
+			gl.Call("activeTexture", glctx.Types.Texture0)
+		}
+		gpu.u.gradientSource.set1i(linedraw.CameraSource)
+		gl.Call("uniform3f", gpu.u.cameraMap, 0.5/m.lines.Aspect, 0.5, 1)
+		gl.Call("uniform3f", gpu.u.cameraShift, 0.5, 0.5, 0)
 	}
-	gl := glctx.GL
-	gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
-	gl.Call("bindTexture", glctx.Types.Texture2D, cam.testTexture())
-	gl.Call("activeTexture", glctx.Types.Texture0)
-	return true
 }
 
 // armFit makes the next frame frame the camera on the picture.

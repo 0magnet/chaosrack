@@ -54,6 +54,8 @@ type Figure struct {
 	// Outline is what a sound's figure takes up at its largest (Outlined), or
 	// nil: a view is then framed by Points.
 	Outline [][3]float64
+	// Noted has Ages be notes, C at 0 round to C at 1, as SRC's note colors by.
+	Noted bool
 	// DotSize is how many times as wide its points are as another's, 0 for as wide.
 	DotSize int
 }

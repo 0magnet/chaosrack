@@ -72,7 +72,7 @@ var paramValues = map[string]*float32{
 	"rta-avg": &rta.avgF, "rta-chan": &rta.chanF, "rta-frac": &rta.fracF,
 	"rta-hold": &rta.holdF, "rta-range": &rta.rangeF, "rta-top": &rta.topF,
 
-	RuttColor: &rutt.colorF, RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
+	RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 
 	"sacred-detail": &sacredK.detailF, "sacred-dim": &sacredK.dimF, "sacred-form": &sacredK.formF, "sacred-morph": &sacredK.morphF,
