@@ -60,7 +60,7 @@ func (c *cloudModel) generate() {
 	gpu.dwell.even = false
 	if !c.fitted {
 		c.fitted = true
-		view.fitOverride = float32(pictureCloudReach(c.model))
+		view.fitOverride = pictureCloudRoom * float32(pictureCloudReach(c.model))
 		view.autoFitCamera()
 	}
 }
@@ -95,6 +95,10 @@ func cameraPicture() *videoin.Frame {
 	f, _ := cam.picture()
 	return f
 }
+
+// pictureCloudRoom is what the view leaves about them: a corner near the eye is drawn
+// farther out than one in the middle.
+const pictureCloudRoom = 1.12
 
 // pictureCloudReach is how far model's outline goes from the middle, 0 for any but the two.
 func pictureCloudReach(model string) (reach float64) {
