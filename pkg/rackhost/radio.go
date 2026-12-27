@@ -126,8 +126,8 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 		}
 	}
 	rs.stations = radiobrowser.DialBand(found, rs.band)
-	r.radioText("1.1 · Radio / band / reset", rs.band.String())
-	r.radioCount(len(rs.stations))
+	r.receiverKnobText("Radio", "band", rs.band.String())
+	r.receiverCount("Radio", len(rs.stations))
 	tune := ""
 	if len(rs.stations) > 0 {
 		s := rs.stations[0]
@@ -137,7 +137,7 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 			tune = radiobrowser.DialName(s.Name)
 		}
 	}
-	r.radioText("11.2 · Radio / tune / reset", tune)
+	r.receiverKnobText("Radio", "tune", tune)
 	r.radioDial(radiobrowser.DialLayout(rs.stations, radiobrowser.DialLabelGap), -1, false)
 }
 
@@ -146,32 +146,38 @@ func (r *Rack) radioShow(found []radiobrowser.Station) {
 func (r *Rack) radioDial(d radiobrowser.Dial, at int, lit bool) {
 	rs := &r.radio
 	rs.dial, rs.sig = nil, ""
-	if i := r.radioItem("2.1 · The dial"); i >= 0 {
-		box := r.pic.Items[i]
-		rs.dial = radioDialItems(box.X, box.Y, box.W, box.H, d)
-		needle := rs.dial[len(rs.dial)-1]
+	if i := r.itemNamed("The dial — the band"); i >= 0 {
+		box, needle := r.pic.Items[i], 0.0
+		r.radioParkedNeedleRemove(i)
 		if at >= 0 && at < len(d.At) {
-			needle.X += d.At[at] * box.W
+			needle = d.At[at]
 		}
+		rs.dial = radioDialItems(box.X, box.Y, box.W, box.H, d, needle)
 		if lit {
-			needle.Fill = radioMix(0xff3b30, 1, radioGround)
+			rs.dial[len(rs.dial)-1].Fill = radioMix(0xff3b30, 1, radioGround)
 		}
 		rs.sig = fmt.Sprintf("radio%d%s %d%t", len(d.At), rs.band, at, lit)
 	}
 	r.placeSweptMarks()
 }
 
-// radioCount shows how many stations or songs are on the dial.
-func (r *Rack) radioCount(n int) {
-	if i := r.radioItem("2.1 · Radio / LED readout / How many"); i >= 0 {
-		it := *r.pic.Items[i]
-		it.Text = fmt.Sprintf("%3d", min(n, 999))
-		r.setItemAlways(i, &it)
+// radioParkedNeedleRemove takes the page's own needle off the dial, item i: the
+// catalog has it where it was parked, and radioDial prints one that moves.
+func (r *Rack) radioParkedNeedleRemove(i int) {
+	box := r.pic.Items[i]
+	for k := i + 1; k < r.outside; k++ {
+		it := r.pic.Items[k]
+		if it == nil {
+			continue
+		}
+		if it.X < box.X || it.X+it.W > box.X+box.W+1 || it.Y < box.Y || it.Y > box.Y+box.H {
+			return
+		}
+		if it.Title == "" && it.Text == "" && it.H < 3 {
+			r.setItemAlways(k, nil)
+		}
 	}
 }
-
-// radioLamp lights TUNED, or puts it out.
-func (r *Rack) radioLamp(on bool) { r.lampLight(r.radioItem("2.1 · Tuned"), on) }
 
 // lampLight lights the lamp that is item i, or puts it out.
 func (r *Rack) lampLight(i int, on bool) {
@@ -186,55 +192,15 @@ func (r *Rack) lampLight(i int, on bool) {
 	r.setItemAlways(i, &it)
 }
 
-// The Radio's two dot displays, by how many characters they hold
-// (panelhtml_js.go data-chars): the station's name, and how it is doing.
-const (
-	radioNameChars   = 26
-	radioStatusChars = 40
-)
-
-// radioSay writes on the Radio's status line.
-func (r *Rack) radioSay(said string) { r.radioDots(radioStatusChars, said) }
-
-// radioDots writes text on the dot display of the dial that holds chars.
-func (r *Rack) radioDots(chars int, text string) {
-	face := r.radioBay() + "2.1 · "
-	for i, it := range r.pic.Items[:r.outside] {
-		if it != nil && it.DotChars == chars && strings.HasPrefix(it.Title, face) {
-			shown := *it
-			shown.Text = attractor.DisplayText(text)
-			r.setItemAlways(i, &shown)
-			return
-		}
-	}
+// radioSay writes on the Radio's status lines.
+func (r *Rack) radioSay(said string) {
+	r.receiverSay(receiverRadio, attractor.ReceiverStatusChars, said)
 }
 
-// radioBay is what the addresses in the Radio's bay begin with: the bay's number
-// and a point.
-func (r *Rack) radioBay() string {
-	const dial = ".2.1 · The dial"
-	for _, it := range r.pic.Items[:r.outside] {
-		if it != nil {
-			if bay, _, ok := strings.Cut(it.Title, dial); ok && !strings.ContainsAny(bay, ". ") {
-				return bay + "."
-			}
-		}
-	}
-	return ""
-}
-
-// radioItem is the first item in the Radio's bay whose title, after the bay,
-// starts with prefix, or -1.
-func (r *Rack) radioItem(prefix string) int { return r.itemTitled(r.radioBay() + prefix) }
-
-// radioText sets the setting display of the knob whose reset is titled
+// resetNeighborText sets the setting display of the knob whose reset is item
 // reset: the dot-matrix display just left of the reset, on its line.
-func (r *Rack) radioText(reset, text string) {
-	ri := r.radioItem(reset)
-	if ri < 0 {
-		return
-	}
-	at := r.pic.Items[ri]
+func (r *Rack) resetNeighborText(reset int, text string) {
+	at := r.pic.Items[reset]
 	best := -1
 	for i, it := range r.pic.Items[:r.outside] {
 		if it == nil || it.FontFace != "dmd" || it.X+it.W > at.X || at.X-(it.X+it.W) > 10 || it.Y-at.Y > 6 || at.Y-it.Y > 6 {
@@ -282,35 +248,36 @@ func radioMix(c int, op float64, ground [3]float64) *int {
 	return &v
 }
 
-// radioDialItems prints dial d on the dial box x, y, w, h: each band's span
-// and name, a tick for every station, a longer one under every figure, the
-// figures, and the needle parked unlit at the left end.
-func radioDialItems(x, y, w, h float64, d radiobrowser.Dial) []*rackpic.Item {
-	const mm = 4 * radioScale
-	px := radioScale
-	top, bottom := y+px, y+h-px
+// How far the dial's marks stand in from its top and bottom, in CSS pixels
+// (panel.css .radio-marks).
+const (
+	radioMarksTop    = 34
+	radioMarksBottom = 14
+)
+
+// radioDialItems prints dial d on the dial box x, y, w, h from the bottom up, and
+// last its needle, unlit, at needle of the way up.
+func radioDialItems(x, y, w, h float64, d radiobrowser.Dial, needle float64) []*rackpic.Item {
+	const px = radioScale
+	const mm = 4 * px
+	left, top, bottom := x+px, y+px+radioMarksTop*px, y+h-px-radioMarksBottom*px
+	up := func(at float64) float64 { return bottom - at*(bottom-top) }
 	var out []*rackpic.Item
 	for _, sp := range d.Spans {
-		left := x + sp.From*w
-		out = append(out, &rackpic.Item{X: left, Y: bottom - 11*mm, W: (sp.To - sp.From) * w, H: 11 * mm,
-			Fill: radioMix(0xcfc8b6, 0.045, radioGround)})
-		out = append(out, &rackpic.Item{X: left, Y: bottom - 11*mm, W: (sp.To - sp.From) * w, H: px,
-			Fill: radioMix(0xcfc8b6, 0.4, radioGround)})
+		from, to := up(sp.From), up(sp.To)
+		out = append(out, &rackpic.Item{X: left, Y: to, W: 12 * mm, H: from - to, Fill: radioMix(0xcfc8b6, 0.045, radioGround)})
+		out = append(out, &rackpic.Item{X: left + 12*mm, Y: to, W: px, H: from - to, Fill: radioMix(0xcfc8b6, 0.4, radioGround)})
 		unit := map[radiobrowser.Band]string{radiobrowser.BandFM: " MHz", radiobrowser.BandAM: " kHz"}[sp.Band]
-		out = append(out, &rackpic.Item{X: left, Y: top + 3*mm, W: 120 * px, H: 12 * px, Text: sp.Band.String() + unit,
-			Ink: radioMix(0xd9a441, 0.9, radioGround), FontFace: "chakra", FontSize: 9 * px, FontBold: 1, LetterSpacing: px})
+		out = append(out, &rackpic.Item{X: left, Y: top - 24*px, W: w - 2*px, H: 12 * px, Text: sp.Band.String() + unit,
+			Ink: radioMix(0xd9a441, 0.9, radioGround), FontFace: "chakra", FontSize: 9 * px, FontBold: 1, LetterSpacing: px, Align: "c"})
 	}
 	for _, at := range d.Ticks {
-		out = append(out, &rackpic.Item{X: x + at*w - px/2, Y: bottom - 5*mm, W: px, H: 5 * mm,
-			Fill: radioMix(0xcfc8b6, 0.45, radioSpanGround)})
+		out = append(out, &rackpic.Item{X: left, Y: up(at) - px/2, W: 6 * mm, H: px, Fill: radioMix(0xcfc8b6, 0.45, radioSpanGround)})
 	}
 	for _, f := range d.Figures {
-		out = append(out, &rackpic.Item{X: x + f.At*w - px/2, Y: bottom - 10*mm, W: px, H: 10 * mm,
-			Fill: radioMix(0xcfc8b6, 0.85, radioSpanGround)})
-		out = append(out, &rackpic.Item{X: x + f.At*w - 30*px, Y: bottom - 12*mm - 13*px, W: 60 * px, H: 13 * px, Text: f.Text,
-			Ink: radioMix(0xcfc8b6, 0.85, radioGround), FontFace: "chakra", FontSize: 10 * px, FontBold: 1, Align: "c"})
+		out = append(out, &rackpic.Item{X: left, Y: up(f.At) - px/2, W: 11 * mm, H: px, Fill: radioMix(0xcfc8b6, 0.85, radioSpanGround)})
+		out = append(out, &rackpic.Item{X: left + 14*mm, Y: up(f.At) - 6.5*px, W: 58 * px, H: 13 * px, Text: f.Text,
+			Ink: radioMix(0xcfc8b6, 0.85, radioGround), FontFace: "chakra", FontSize: 10 * px, FontBold: 1})
 	}
-	out = append(out, &rackpic.Item{X: x - px, Y: top - 2*px, W: 2 * px, H: bottom - top + 4*px,
-		Fill: radioMix(0xff3b30, 0.25, radioGround)})
-	return out
+	return append(out, &rackpic.Item{X: left, Y: up(needle) - px, W: w - 2*px, H: 2 * px, Fill: radioMix(0xff3b30, 0.25, radioGround)})
 }

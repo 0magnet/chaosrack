@@ -207,7 +207,7 @@ func songsRun(r *Rack, seconds float64) {
 // The lamp says that a song is on air.
 func TestTheLampFollowsTheSongs(t *testing.T) {
 	r, _ := songsOn(t)
-	lamp := func() int { return *r.pic.Items[r.radioItem("2.1 · Tuned")].Fill }
+	lamp := func() int { return *r.pic.Items[r.receiverLampItem("Radio")].Fill }
 	off := lamp()
 	radioTurn(t, r, radioPower, "1")
 	if _, err := r.Picture(); err != nil {
@@ -362,20 +362,18 @@ func radioStatus(t *testing.T, r *Rack) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, it := range p.Items {
-		if it != nil && it.DotChars == radioStatusChars && strings.HasPrefix(it.Title, r.radioBay()+"2.1 · ") {
-			return it.Text
-		}
+	first, second := r.receiverLines(receiverRadio, attractor.ReceiverStatusChars)
+	if first < 0 {
+		t.Fatal("the Radio has no status lines")
 	}
-	t.Fatal("the Radio has no status line")
-	return ""
+	return strings.TrimSpace(p.Items[first].Text + " " + p.Items[second].Text)
 }
 
 // radioTurned is a turn of the wheel by delta, or a click with none, on part
 // title of the Radio.
 func radioTurned(t *testing.T, r *Rack, title string, delta float64) {
 	t.Helper()
-	i := r.itemTitled(title)
+	i := r.itemNamed(title)
 	if i < 0 {
 		t.Fatalf("no %q", title)
 	}
@@ -393,7 +391,7 @@ func TestTUNEPicksTheSong(t *testing.T) {
 	r, opened := songsOn(t)
 	now := time.Unix(1000, 0)
 	r.sound.now = func() time.Time { return now }
-	knob, reset := r.radioBay()+"11.2 · Radio / tune / selector knob", r.radioBay()+"11.2 · Radio / tune / reset"
+	const knob, reset = "Radio / tune / selector knob", "Radio / tune / reset"
 	radioTurned(t, r, knob, 1)
 	radioTurned(t, r, knob, 1)
 	radioTurned(t, r, knob, 1)
@@ -431,7 +429,7 @@ func TestBANDSaysThatOnlyFILEPlays(t *testing.T) {
 	r, _ := songsOn(t)
 	now := time.Unix(1000, 0)
 	r.sound.now = func() time.Time { return now }
-	radioTurned(t, r, r.radioBay()+"1.1 · Radio / Band / selector knob", 1)
+	radioTurned(t, r, "Radio / Band / selector knob", 1)
 	if said := radioStatus(t, r); !strings.Contains(said, "only FILE") || r.value(radioBand) != "FILE" {
 		t.Errorf("BAND at %s, and the dial says %q", r.value(radioBand), said)
 	}

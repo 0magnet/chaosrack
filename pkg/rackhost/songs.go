@@ -91,8 +91,8 @@ func (r *Rack) SongsSet(names []string, open func(name string, percent float64) 
 	s.mu.Unlock()
 	r.radio.band, r.radio.filing = radiobrowser.BandFile, true
 	r.radioKnobs(len(names))
-	r.radioText("1.1 · Radio / band / reset", r.radio.band.String())
-	r.radioCount(len(names))
+	r.receiverKnobText("Radio", "band", r.radio.band.String())
+	r.receiverCount("Radio", len(names))
 	r.showSongs()
 }
 
@@ -106,16 +106,20 @@ func (r *Rack) radioKnobs(n int) {
 	for i := range songs {
 		songs[i] = strconv.Itoa(i + 1)
 	}
-	r.radioKnob(radioBand, "band", "1.1", "Band", bands, radiobrowser.BandFile.String())
+	r.radioKnob(radioBand, "band", "Band", bands, radiobrowser.BandFile.String())
 	if n > 0 {
-		r.radioKnob(radioTune, "tune", "11.2", "Tune", songs, songs[0])
+		r.radioKnob(radioTune, "tune", "Tune", songs, songs[0])
 	}
 }
 
-// radioKnob makes the cell titled title at loc in the Radio's bay the selector id,
-// at value.
-func (r *Rack) radioKnob(id, label, loc, title string, options []string, value string) {
-	loc = r.radioBay() + loc
+// radioKnob makes the Radio's cell under label, titled title, the selector id, at
+// value.
+func (r *Rack) radioKnob(id, label, title string, options []string, value string) {
+	reset := r.itemNamed("Radio / " + label + " / reset")
+	if reset < 0 {
+		return
+	}
+	loc := r.itemPlace(reset)
 	at := r.itemTitled(loc + " · " + title + " — ")
 	if at < 0 {
 		return
@@ -456,16 +460,16 @@ func (r *Rack) showSongs() {
 	}
 	if shown := fmt.Sprint(on, i, n, title, said); shown != r.radio.shown {
 		r.radio.shown = shown
-		r.radioDots(radioNameChars, title)
+		r.receiverSay(receiverRadio, attractor.ReceiverNameChars, title)
 		r.radioSay(said)
 		if n > 0 {
-			r.radioText("11.2 · Radio / tune / reset", strconv.Itoa(i+1))
+			r.receiverKnobText("Radio", "tune", strconv.Itoa(i+1))
 		}
-		r.radioText("11.3 · Radio / pos / reset", songdeck.Clock(at))
+		r.receiverKnobText("Radio", "pos", songdeck.Clock(at))
 	}
 	if needle := fmt.Sprint(on, tuning, i, n); needle != r.radio.needle {
 		r.radio.needle = needle
-		r.radioLamp(on && !tuning && failed == nil)
+		r.receiverLamp("Radio", on && !tuning && failed == nil)
 		r.radioDial(radiobrowser.DialSongs(n, radiobrowser.DialLabelGap), i, on)
 	}
 }

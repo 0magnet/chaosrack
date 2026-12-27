@@ -54,8 +54,8 @@ var moduleScreens = map[string]func(r *Rack, w, h int) *image.RGBA{
 
 // canvasesOf is what each canvas of the picture is, by its item: each is
 // told by the control nearest under it — the monitor's power switch, a
-// scope's VOLTS — and the one with neither is the Record module's. Called
-// with r.mu held.
+// scope's VOLTS — and the one with neither is the Record module's. The receiver's,
+// with its switches to the side, is told by its title. Called with r.mu held.
 func (r *Rack) canvasesOf() map[int]panelCanvas {
 	if r.canvasKinds != nil || r.pic == nil {
 		return r.canvasKinds
@@ -72,6 +72,10 @@ func (r *Rack) canvasesOf() map[int]panelCanvas {
 	r.canvasKinds = map[int]panelCanvas{}
 	for i, it := range r.pic.Items {
 		if it == nil || it.Canvas == 0 {
+			continue
+		}
+		if _, title, _ := strings.Cut(it.Title, " · "); strings.HasPrefix(title, receiverMonitorTitle) {
+			r.canvasKinds[i] = panelCanvas{kind: canvasModule, id: attractor.VideoScreen}
 			continue
 		}
 		bx, by := it.X+it.W/2, it.Y+it.H

@@ -170,6 +170,7 @@ var unfelt = []struct{ ids, why string }{
 	{"cam-sw jam-sw mixer-mic midi-sw", "opens the camera, a microphone or the network"},
 	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none"},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none"},
+	{"video-monitor", "shows what the Video has on, and nothing is"},
 	{"video-all video-country video-kind", "chooses among the TV stations, which only the page has"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},

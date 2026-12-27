@@ -74,6 +74,11 @@ func TestAVideoIsTheCameraAndIsHeardOnce(t *testing.T) {
 	if m := r.videoFrame(64, 64); m.RGBAAt(32, 32).R != 100 || m.RGBAAt(32, 2).R == 100 {
 		t.Error("the monitor does not have it whole")
 	}
+	radioTurn(t, r, attractor.VideoMonitor, "0")
+	if m := r.videoFrame(64, 64); m.RGBAAt(32, 32).R == 100 || videoGray(r) != 100 || peakOf(fill(r, 0.1)) == 0 {
+		t.Error("MONITOR off leaves the screen lit, or puts the video out")
+	}
+	radioTurn(t, r, attractor.VideoMonitor, "1")
 	if _, err := r.Picture(); err != nil { // the Radio's POWER goes off
 		t.Fatal(err)
 	}
@@ -88,7 +93,7 @@ func TestAVideoIsTheCameraAndIsHeardOnce(t *testing.T) {
 	if _, err := r.Picture(); err != nil {
 		t.Fatal(err)
 	}
-	if lamp := r.pic.Items[r.itemTitled(r.videoFace()+"Tuned")]; lamp.Fill == nil || *lamp.Fill != *radioMix(0x4fe07a, 1, radioGround) {
+	if lamp := r.pic.Items[r.receiverLampItem("Video")]; lamp.Fill == nil || *lamp.Fill != *radioMix(0x4fe07a, 1, radioGround) {
 		t.Error("TUNED is out")
 	}
 	first := <-pictures
@@ -132,7 +137,7 @@ func TestTheBandsAHostHasNotSaySo(t *testing.T) {
 		if _, err := r.Picture(); err != nil {
 			t.Fatal(err)
 		}
-		i := r.videoDisplay(videoStatusChars)
+		i, _ := r.receiverLines(receiverVideo, attractor.ReceiverStatusChars)
 		if want := attractor.DisplayText(band + " is on the page alone"); i < 0 || r.pic.Items[i].Text != want {
 			t.Errorf("%s: the bay does not say %q", band, want)
 		}
@@ -148,7 +153,7 @@ func TestAVideoThatDoesNotOpenSaysWhy(t *testing.T) {
 		r.mu.Lock()
 		r.camSync()
 		r.showVideo()
-		i := r.videoDisplay(videoStatusChars)
+		i, _ := r.receiverLines(receiverVideo, attractor.ReceiverStatusChars)
 		said := ""
 		if i >= 0 {
 			said = r.pic.Items[i].Text

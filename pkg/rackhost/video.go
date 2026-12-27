@@ -63,70 +63,6 @@ func (r *Rack) VideosSet(names []string, sound func(name string, percent float64
 	}
 }
 
-// videoNamed is the item of the bay's whose title begins, after its number, with
-// name, or -1.
-func (r *Rack) videoNamed(name string) int {
-	for i, it := range r.pic.Items[:r.outside] {
-		if it == nil {
-			continue
-		}
-		if _, title, ok := strings.Cut(it.Title, " · "); ok && strings.HasPrefix(title, name) {
-			return i
-		}
-	}
-	return -1
-}
-
-// The bay's dot displays by how many characters they hold (panelhtml_js.go
-// data-chars), the status above the note, and what its other parts are titled.
-const (
-	videoNameChars   = 26
-	videoStatusChars = 50
-	videoCountTitle  = "Video / LED readout / How many"
-	videoResetTitle  = "Video / %s / reset"
-)
-
-// videoFace is what the titles of the monitor's part of the bay begin with, "" on
-// a rack without one.
-func (r *Rack) videoFace() string {
-	count := r.videoNamed(videoCountTitle)
-	if count < 0 {
-		return ""
-	}
-	place, _, _ := strings.Cut(r.pic.Items[count].Title, " · ")
-	return place + " · "
-}
-
-// videoDisplay is the first dot display of the bay that holds chars, or -1.
-func (r *Rack) videoDisplay(chars int) int {
-	face := r.videoFace()
-	if face == "" {
-		return -1
-	}
-	for i, it := range r.pic.Items[:r.outside] {
-		if it != nil && it.DotChars == chars && strings.HasPrefix(it.Title, face) {
-			return i
-		}
-	}
-	return -1
-}
-
-// videoDots writes text on the bay's display that holds chars.
-func (r *Rack) videoDots(chars int, text string) {
-	if i := r.videoDisplay(chars); i >= 0 {
-		shown := *r.pic.Items[i]
-		shown.Text = attractor.DisplayText(text)
-		r.setItemAlways(i, &shown)
-	}
-}
-
-// videoKnobText writes on the display of the bay's knob.
-func (r *Rack) videoKnobText(knob, text string) {
-	if i := r.videoNamed(fmt.Sprintf(videoResetTitle, knob)); i >= 0 {
-		r.radioText(r.pic.Items[i].Title, text)
-	}
-}
-
 // videoIdle is what the bay says of band with nothing on.
 func (r *Rack) videoIdle(band string, videos int) string {
 	switch {
@@ -391,33 +327,30 @@ func (r *Rack) showVideo() {
 	}
 	if shown := fmt.Sprint(on, i, count, title, said, band, test); shown != v.shown {
 		v.shown = shown
-		r.videoDots(videoNameChars, title)
-		r.videoDots(videoStatusChars, said)
+		r.receiverSay(receiverVideo, attractor.ReceiverNameChars, title)
+		r.receiverSay(receiverVideo, attractor.ReceiverStatusChars, said)
 		if count > 0 {
 			tune := strconv.Itoa(i + 1)
 			if band == videodeck.BandTest {
 				tune = pattern.Name()
 			}
-			r.videoKnobText("tune", tune)
+			r.receiverKnobText("Video", "tune", tune)
 		}
-		r.videoKnobText("band", band)
-		if face := r.videoFace(); face != "" {
-			r.lampLight(r.itemTitled(face+"Tuned"), camera || test || on && failed == nil)
-		}
-		r.videoKnobText("pos", songdeck.Clock(at))
-		if i := r.videoNamed(videoCountTitle); i >= 0 {
-			it := *r.pic.Items[i]
-			it.Text = fmt.Sprintf("%3d", min(count, 999))
-			r.setItemAlways(i, &it)
-		}
+		r.receiverKnobText("Video", "band", band)
+		r.receiverLamp("Video", camera || test || on && failed == nil)
+		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
+		r.receiverCount("Video", count)
 	}
 }
 
-// videoFrame is the bay's monitor w by h: the camera's newest frame, whole.
-// Called with r.mu held.
+// videoFrame is the bay's monitor w by h: the camera's newest frame, whole, or dark
+// with MONITOR off. Called with r.mu held.
 func (r *Rack) videoFrame(w, h int) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(m, m.Rect, image.NewUniform(color.RGBA{5, 7, 10, 255}), image.Point{}, draw.Src)
+	if r.value(attractor.VideoMonitor) == "0" {
+		return m
+	}
 	f := r.camFrame()
 	if f == nil || f.W <= 0 || f.H <= 0 {
 		return m
