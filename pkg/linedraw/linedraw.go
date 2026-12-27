@@ -80,6 +80,13 @@ const CameraUnit = 3
 // (docs/camera.md): Uniforms.CameraMap says where each point reads it.
 const CameraSource = 14
 
+// OwnColorSource is the gradient source that has each vertex in its own color, given in
+// place of its trail: red, green and blue, 0 to 255 each, as one number of 24 bits.
+const OwnColorSource = 16
+
+// OwnColorDot is how many times as wide a point of OwnColorSource is as another.
+const OwnColorDot = 2
+
 // Uniforms are what the shaders are told for a draw: the pose, the
 // gradient, the dashes and points, the split plane, and persistence.
 type Uniforms struct {

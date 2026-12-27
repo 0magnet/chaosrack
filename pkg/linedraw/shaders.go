@@ -60,6 +60,7 @@ const FragmentShader = `#version 300 es
 	in float vTrailT;
 	in float vDwell;
 	in float vViewZ;
+	in vec3 vOwnColor;
 	out vec4 fragColor;
 
 	vec3 hsv2rgb(vec3 c) {
@@ -94,6 +95,10 @@ const FragmentShader = `#version 300 es
 		// everywhere else).
 		// uGradientColors picks the palette: 1=monochrome, 2=two-color,
 		// 3=three-color, 4=rainbow (HSV, animated via uGradientPhase).
+		if (uGradientSource == 16) {
+			fragColor = vec4(vOwnColor * vDwell, 1.0);
+			return;
+		}
 		if (uGradientSource == 14) {
 			vec2 cp = uCameraMap.z > 0.5 ? vPosition.xy : gl_FragCoord.xy;
 			vec2 cuv = cp * uCameraMap.xy + uCameraShift.xy;
@@ -186,6 +191,8 @@ const VertexShader = `#version 300 es
 	out float vDwell;
 	out float vViewZ;
 	out float vAudioT;
+	// The vertex's own color, for source 16 (OwnColorSource), whose aTrailT it is in.
+	out vec3 vOwnColor;
 	void main(void) {
 		// The view-space position is computed on its own so the fragment stage
 		// can be told how far from the camera it is. Projected depth would not
@@ -208,5 +215,6 @@ const VertexShader = `#version 300 es
 		}
 		vDwell = aDwell * mix(1.0, 0.25 + 0.75 * nearness, uDepthCue) * fade;
 		vAudioT = uAudioLUT[int(clamp(aTrailT, 0.0, 1.0) * 31.0 + 0.5)];
+		vOwnColor = mod(floor(aTrailT / vec3(65536.0, 256.0, 1.0)), 256.0) / 255.0;
 	}
 `
