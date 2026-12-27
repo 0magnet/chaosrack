@@ -19,12 +19,14 @@
     rects: [],            // their boxes, in frame pixels, for hit tests
     inputs: [],           // indexes of the inputs and selects, read every time
     texts: [],            // the text last sent for each of those
+    places: [],           // where in the order those put in later are painted
     at: new WeakMap(),    // element -> index
     dirty: new Set(),     // elements whose look changed since the last read
     rescan: new Set(),    // elements whose children changed
     full: true,           // the next read starts again
     frame: null,
-    key: ""               // size and scale of the frame at the last full read
+    key: "",              // size and scale of the frame at the last full read
+    settle: false         // the next read looks at where every part is
   };
   window.__rackpic = R;
 
@@ -32,6 +34,10 @@
   // out what is not drawn: titles, the controls' places, the frame's fit.
   var PAINT = "__RACKPIC_USE__" === "paint";
   R.stale = function () { return R.full || R.dirty.size > 0 || R.rescan.size > 0; };
+  // WATCHED are the attributes a part's look follows: those the panel's
+  // stylesheet asks for (TestCollectorWatchesTheStylesheet), and what it says.
+  var WATCHED = ["class", "style", "hidden", "disabled", "placeholder", "type", "aria-label", "data-lit", "data-under",
+    "data-mode", "data-param", "data-bay", "data-section", "data-doc"];
 
   function frameEl() { return document.querySelector(".rack-frame"); }
   // kscale is the screen's pixels per picture pixel: the interface scale,
@@ -62,8 +68,17 @@
     }
     return k;
   }
+  // styleAbove is what the page sets on the panel round the frame for all in it:
+  // the knobs' and the LEDs' looks, as classes and custom properties.
+  function styleAbove(f) {
+    var p = PAINT && f.closest("#controls-panel,.cp-ctx");
+    if (!p) return "";
+    var key = " " + p.className.replace(/\bdk-\w+/g, "");
+    for (var i = 0; i < p.style.length; i++) if (p.style[i].indexOf("--") === 0) key += " " + p.style[i] + p.style.getPropertyValue(p.style[i]);
+    return key;
+  }
   function layoutKey(f) {
-    return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f) + (unpowered() ? " off" : "") +
+    return f.offsetWidth + "x" + f.offsetHeight + "@" + cssScale() + "/" + ownScale(f) + (unpowered() ? " off" : "") + styleAbove(f) +
       (PAINT ? f.style.getPropertyValue("--open-w") + " " + f.style.getPropertyValue("--ear-w") : "");
   }
   // unpowered reports whether the rack is without power (the page's
@@ -155,6 +170,16 @@
     return t.trim();
   }
 
+  // hintOf is what an empty field says in its own place.
+  function hintOf(e) { return PAINT && e.tagName === "INPUT" && !e.value ? e.placeholder || "" : ""; }
+
+  // screenUnseen is whether e is a picture laid over the Video monitor's screen,
+  // which the screen's own item stands for (attractor panelcanvas.js).
+  function screenUnseen(e) { return PAINT && e.classList.contains("video-pattern"); }
+
+  // svgPart is whether e is inside a drawing, whose shapes no item is made of.
+  function svgPart(e) { return !!e.ownerSVGElement && e.tagName !== "text"; }
+
   // readingOf is what a field stands at, which no mutation tells of.
   function readingOf(e) {
     if (PAINT && e.type === "checkbox") return String(e.checked);
@@ -188,7 +213,7 @@
 
   // inlaysOf is what the stylesheet lays in e by ::before and ::after, u of the
   // picture's pixels to one of e's: a transport key's shape, a meter's segments.
-  function inlaysOf(e, u) {
+  function inlaysOf(e, cs, u) {
     var out = [], w = e.offsetWidth, h = e.offsetHeight;
     var put = function (x, y, iw, ih, round, color) { out.push(round2(x * u), round2(y * u), round2(iw * u), round2(ih * u), round, color); };
     if (e.classList.contains("recbtn")) {
@@ -196,23 +221,43 @@
       if (c >= 0 && aw > 0 && ah > 0) put((w - aw) / 2, (h - ah) / 2, aw, ah, a.borderRadius.indexOf("50%") >= 0 ? 1 : 0, c);
     }
     if (e.classList.contains("lad-bar")) {
-      var bw = e.clientWidth - 4, bh = e.clientHeight - 4, ground = rgb(getComputedStyle(e).backgroundColor);
+      var bw = e.clientWidth - 4, bh = e.clientHeight - 4, ground = rgb(cs.backgroundColor);
       for (var i = 0; bh > 40 && i < 20; i++) {
         var lit = i < 14 ? 0x37d457 : i < 18 ? 0xf0b429 : 0xff3b2f;
         put(e.clientLeft + 2, e.clientTop + 2 + bh * (1 - (i + 1) / 20) + 2, bw, bh / 20 - 2, 0, over(lit, 0.12, ground));
       }
     }
+    // A border at a side and not on top, as a key's, which no item has.
+    if (cs.borderTopStyle === "none") {
+      var line = function (name) {
+        var wide = parseFloat(cs["border" + name + "Width"]), color = rgb(cs["border" + name + "Color"]);
+        return wide >= 1 && color >= 0 && cs["border" + name + "Style"] !== "none" ? [wide, color] : null;
+      };
+      var left = line("Left"), right = line("Right"), foot = left && right && line("Bottom");
+      if (left) put(0, 0, left[0], h, 0, left[1]);
+      if (right) put(w - right[0], 0, right[0], h, 0, right[1]);
+      if (foot) put(0, h - foot[0], w, foot[0], 0, foot[1]);
+    }
     return out;
+  }
+
+  // pressShade is a push-button's shaded cap as the two colors of a shade down it.
+  function pressShade(img) {
+    var c = img.indexOf("radial-gradient") === 0 && img.match(/rgba?\([^)]+\)/g);
+    return c && c.length > 2 ? [over(rgb(c[0]), 0.6, rgb(c[1])), over(rgb(c[1]), 0.7, rgb(c[2]))] : null;
   }
 
   // item is what one element contributes to the picture, or null.
   function item(e, fr, k) {
     // The page's own controls, as the TinyGo switch: no other front end has them.
     if (!PAINT && e.closest && e.closest("[data-page-only]")) return null;
+    if (PAINT && (svgPart(e) || screenUnseen(e))) return null;
     var b = box(e, fr, k);
     if (b[2] < 0.5 || b[3] < 0.5) return null;
     var cs = getComputedStyle(e);
-    if (cs.visibility === "hidden" || cs.display === "none" || (e !== R.frame && parseFloat(cs.opacity) === 0)) return null;
+    // The Video monitor put dark is a dark screen, not a hole in the panel.
+    var dark = PAINT && e.tagName === "CANVAS" && !!e.closest(".monitor-off");
+    if (cs.visibility === "hidden" && !dark || cs.display === "none" || (e !== R.frame && parseFloat(cs.opacity) === 0)) return null;
     var it = { x: round1(b[0]), y: round1(b[1]), w: round1(b[2]), h: round1(b[3]) };
     // How faded the page draws it: its own opacity and its parents' in the frame.
     var op = fadeOf(e);
@@ -267,6 +312,8 @@
     var u = ue.offsetWidth ? ue.getBoundingClientRect().width / k / ue.offsetWidth : 1 / cssScale();
     var lg = /^linear-gradient\((rgba?\([^)]+\)), (rgba?\([^)]+\))\)$/.exec(img);
     if (lg && rgb(lg[1]) >= 0 && rgb(lg[2]) >= 0) { it.g = [rgb(lg[1]), rgb(lg[2])]; any = true; }
+    var cap = PAINT && e.classList.contains("pushbtn") ? pressShade(img) : null;
+    if (cap) { it.g = cap; any = true; }
     var rad = parseFloat(cs.borderTopLeftRadius);
     if (!it.r && rad >= 1) it.rr = round1(rad * u);
     if (parseFloat(cs.borderBottomWidth) >= 1 && cs.borderBottomStyle !== "none" && !(parseFloat(cs.borderTopWidth) >= 1)) {
@@ -310,7 +357,11 @@
     }
 
     if (PAINT) {
-      var inlays = inlaysOf(e, u);
+      if (cs.outlineStyle !== "none" && cs.outlineStyle !== "auto" && parseFloat(cs.outlineWidth) > 0 && rgb(cs.outlineColor) >= 0) {
+        it.ol = rgb(cs.outlineColor);
+        any = true;
+      }
+      var inlays = inlaysOf(e, cs, u);
       if (inlays.length) { it.in = inlays; any = true; }
     }
 
@@ -318,6 +369,8 @@
     // The sound key's wave is its ::after's, a letter no face here has.
     var wave = PAINT && e.classList.contains("recbtn-wav");
     if (wave) t = "~";
+    var hint = t ? "" : hintOf(e);
+    if (hint) t = hint;
     // DSEG7, the LED displays' face, spells an unlit digit "!".
     if (t && cs.fontFamily.indexOf("DSEG") >= 0) t = t.replace(/!/g, " ");
     var dmdInk = -1;
@@ -357,7 +410,7 @@
       var tt = e.classList.contains("dmdwin") ? "none" : cs.textTransform;
       if (tt === "uppercase") t = t.toUpperCase();
       else if (tt === "lowercase") t = t.toLowerCase();
-      var fg = dmdInk >= 0 ? dmdInk : rgb(wave ? getComputedStyle(e, "::after").color : cs.color);
+      var fg = dmdInk >= 0 ? dmdInk : rgb(wave ? getComputedStyle(e, "::after").color : hint ? getComputedStyle(e, "::placeholder").color : cs.color);
       if (fg >= 0) {
         it.t = t.slice(0, 40);
         it.f = fg;
@@ -393,8 +446,8 @@
         var kp = e.closest && e.closest(".knob-ptr");
         var kt = kp && getComputedStyle(kp).transform;
         if (kt && kt !== "none") {
-          var km = new DOMMatrix(kt);
-          it.tt = Math.round(Math.atan2(km.b, km.a) * 1800 / Math.PI) / 10;
+          var km = new DOMMatrix(kt), ka = PAINT ? parseFloat(kp.style.getPropertyValue("--a")) : NaN;
+          it.tt = isNaN(ka) ? Math.round(Math.atan2(km.b, km.a) * 1800 / Math.PI) / 10 : round1(ka);
         }
         any = true;
       }
@@ -464,6 +517,16 @@
         }
       }
     }
+    // A phosphor's mark lies from the knob outward: a bar about its middle too.
+    if (PAINT && e.classList.contains("ph-trace")) {
+      var pm = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
+      var pw = parseFloat(cs.height) * u, ph = parseFloat(cs.width) * u, px = it.x + it.w / 2, py = it.y + it.h / 2;
+      if (pm) {
+        it.x = round2(px - pw / 2); it.y = round2(py - ph / 2); it.w = round2(pw); it.h = round2(ph);
+        it.tn = round1(Math.atan2(parseFloat(pm[2]), parseFloat(pm[1])) * 180 / Math.PI + 90);
+        delete it.r; delete it.rr; delete it.g;
+      }
+    }
     // The tooltip the browser shows over the element.
     if (e.title && !PAINT) { it.ti = e.title.slice(0, 1200); any = true; }
     return any ? it : null;
@@ -526,6 +589,24 @@
     return "";
   }
 
+  // rectNote is what a read keeps of where e is: its box, for a hand to hit, or
+  // for a painter, whose hands are the page's, that of what shows.
+  function rectNote(e, it, fr, k) { return PAINT && !it ? null : hit(e, fr, k); }
+
+  // shiftsNote looks at where the next count of the parts are. One that moved
+  // because another beside it grew has nothing of its own changed to tell of it.
+  var shiftAt = 0;
+  function shiftsNote(count, fr, k) {
+    var far = function (p, q) { return Math.abs(p - q) > 0.15; };
+    for (var n = Math.min(count, R.els.length); n > 0; n--) {
+      shiftAt = (shiftAt + 1) % R.els.length;
+      var was = R.rects[shiftAt], e = R.els[shiftAt], now = was && e.isConnected ? box(e, fr, k) : null;
+      if (now && (far(now[0], was[0]) || far(now[1], was[1]) || far(now[2], was[2]) || far(now[3], was[3]))) R.dirty.add(e);
+    }
+  }
+  // SHIFTS is how many are looked at in a read: all of them in some seconds.
+  var SHIFTS = 600;
+
   function hit(e, fr, k) {
     var b = box(e, fr, k);
     return b[2] < 0.5 || b[3] < 0.5 ? null : b;
@@ -539,14 +620,24 @@
     if (PAINT && p && p !== R.frame && textOf(p)) R.dirty.add(p);
   }
 
+  // goneNote has e and all in it read again, which finds them gone. No scan of
+  // what a part has in it now meets what was taken out of it.
+  function goneNote(e) {
+    if (e.nodeType !== 1) return;
+    if (R.at.has(e)) R.dirty.add(e);
+    var d = e.getElementsByTagName("*");
+    for (var i = 0; i < d.length; i++) if (R.at.has(d[i])) R.dirty.add(d[i]);
+  }
+
   function watch(f) {
     if (R.obs) R.obs.disconnect();
-    R.obs = new MutationObserver(function (list) {
+    R.obs = new MutationObserver(function (list) { R.noted(list); });
+    R.noted = function (list) {
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
         // Where the frame is and how big it is drawn is no part of a painting.
         if (PAINT && m.target === f && m.attributeName === "style") continue;
-        if (m.type === "childList") { R.rescan.add(m.target); if (PAINT && m.target !== f) wordsRead(m.target); }
+        if (m.type === "childList") { R.rescan.add(m.target); Array.prototype.forEach.call(m.removedNodes, goneNote); if (PAINT && m.target !== f) wordsRead(m.target); }
         else if (m.type === "characterData") { if (m.target.parentElement) wordsRead(m.target.parentElement); }
         else if (m.attributeName === "aria-label") {
           // A display was rewritten: its words are the display's item.
@@ -561,8 +652,8 @@
           else { R.dirty.add(t); var d = t.getElementsByTagName("*"); for (var j = 0; j < d.length; j++) R.dirty.add(d[j]); }
         }
       }
-    });
-    R.obs.observe(f, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden", "aria-label"] });
+    };
+    R.obs.observe(f, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: WATCHED });
   }
 
   // add indexes an element not seen before, or returns the index it has.
@@ -576,20 +667,42 @@
     return i;
   }
 
+  // R.places is where an element put in since the last full read is painted,
+  // for one that is not after all the others: between its neighbors.
+  function placeOf(i) { return R.places[i] === undefined ? i : R.places[i]; }
+  function placeNote(e, i) {
+    var p = e, n = e;
+    do {
+      if (p.previousElementSibling) { p = p.previousElementSibling; while (p.lastElementChild) p = p.lastElementChild; }
+      else p = p.parentElement;
+    } while (p && p !== R.frame && R.at.get(p) === undefined);
+    do {
+      while (n && n !== R.frame && !n.nextElementSibling) n = n.parentElement;
+      n = n && n !== R.frame ? n.nextElementSibling : null;
+    } while (n && R.at.get(n) === undefined);
+    var after = p && p !== R.frame ? placeOf(R.at.get(p)) : 0;
+    if (n && placeOf(R.at.get(n)) > after) R.places[i] = after + (placeOf(R.at.get(n)) - after) / 256;
+  }
+  function itemPlaced(e, i, fr, k) {
+    var it = item(e, fr, k);
+    if (it && R.places[i] !== undefined) it.z = R.places[i];
+    return it;
+  }
+
   R.picture = function () {
     var f = frameEl();
     if (!f) return JSON.stringify({ err: "the page has no rack panel" });
     var fr = f.getBoundingClientRect(), k = kscale(f);
     R.gen++;
-    R.els = []; R.rects = []; R.inputs = []; R.texts = []; R.at = new WeakMap();
+    R.els = []; R.rects = []; R.places = []; R.inputs = []; R.texts = []; R.at = new WeakMap();
     R.dirty.clear(); R.rescan.clear(); R.full = false;
     R.frame = f; R.key = layoutKey(f); R.fades = new Map();
     var items = [];
     var all = f.getElementsByTagName("*");
     for (var i = 0; i < all.length; i++) {
       var e = all[i], n = add(e);
-      R.rects[n] = hit(e, fr, k);
       items[n] = item(e, fr, k);
+      R.rects[n] = rectNote(e, items[n], fr, k);
     }
     watch(f);
     return JSON.stringify({ gen: R.gen, w: round1(fr.width / k), h: round1(fr.height / k), items: items, ctls: PAINT ? undefined : ctls(fr, k) });
@@ -635,6 +748,8 @@
     if (R.full || gen !== R.gen || f !== R.frame || R.key !== layoutKey(f)) {
       return JSON.stringify({ full: JSON.parse(R.picture()) });
     }
+    R.noted(R.obs.takeRecords());
+    if (PAINT) shiftsNote(R.settle ? R.els.length : SHIFTS, fr, k);
     var touched = new Set(R.dirty);
     R.rescan.forEach(function (t) {
       touched.add(t);
@@ -645,14 +760,22 @@
     var items = {}, n = 0;
     // Gone: an element of the last picture taken out of the panel.
     touched.forEach(function (e) {
+      var i = R.at.get(e);
       if (!f.contains(e)) {
-        var i = R.at.get(e);
         if (i !== undefined && R.rects[i]) { R.rects[i] = null; items[i] = null; n++; }
         return;
       }
-      var i = add(e);
-      R.rects[i] = hit(e, fr, k);
-      items[i] = item(e, fr, k);
+      var it = itemPlaced(e, i, fr, k);
+      // A painter needs no index for what shows nothing, and a display's dots
+      // are new elements each time it is written.
+      if (PAINT && i === undefined && !it && e.tagName !== "INPUT" && e.tagName !== "SELECT") return;
+      if (i === undefined) {
+        i = add(e);
+        if (PAINT) { placeNote(e, i); if (it && R.places[i] !== undefined) it.z = R.places[i]; }
+      }
+      R.rects[i] = rectNote(e, it, fr, k);
+      items[i] = it;
+      if (R.texts[i] !== undefined) R.texts[i] = readingOf(e);
       n++;
     });
     // Typing into a field, or a program setting its value, is not a
@@ -661,9 +784,26 @@
       var i = R.inputs[j], e = R.els[i];
       if (!e || i in items || !f.contains(e)) continue;
       var t = readingOf(e);
-      if (t !== R.texts[i]) { R.texts[i] = t; items[i] = item(e, fr, k); n++; }
+      if (t === R.texts[i]) continue;
+      R.texts[i] = t; items[i] = itemPlaced(e, i, fr, k); n++;
+      // What stands beside a switch may be styled by it (:checked).
+      if (PAINT && e.type === "checkbox") Array.prototype.forEach.call(e.parentElement.children, function (c) { if (c !== e) R.dirty.add(c); });
     }
     return JSON.stringify({ gen: R.gen, items: n ? items : undefined });
+  };
+
+  // fresh is the picture read anew under the indexes it has, as a patch, with
+  // nothing taken note of: what changes should have told by now. A part that
+  // shows and has no index is counted in R.unindexed.
+  R.fresh = function () {
+    var f = R.frame, fr = f.getBoundingClientRect(), k = kscale(f), items = {}, seen = new Set();
+    R.fades = new Map(); R.unindexed = [];
+    Array.prototype.forEach.call(f.getElementsByTagName("*"), function (e) {
+      var i = R.at.get(e), it = itemPlaced(e, i, fr, k);
+      if (i !== undefined) { items[i] = it; seen.add(i); } else if (it) R.unindexed.push(e);
+    });
+    for (var i = 0; i < R.els.length; i++) if (!seen.has(i)) items[i] = null;
+    return JSON.stringify({ gen: R.gen, items: items });
   };
 
   // ── canvases ──

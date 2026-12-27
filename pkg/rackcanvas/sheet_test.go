@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"strings"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
@@ -177,5 +178,48 @@ func BenchmarkSheetReading(b *testing.B) {
 	s, _ := sheetBench(b)
 	for b.Loop() {
 		s.Paint(image.Rect(1500, 700, 1560, 720))
+	}
+}
+
+// A part put in later is painted where the page has it, not over all the rest.
+func TestSheetPaintsALaterPartInItsPlace(t *testing.T) {
+	red, green, blue := 0xff0000, 0x00ff00, 0x0000ff
+	box := func(ink *int) *rackpic.Item { return &rackpic.Item{X: 10, Y: 10, W: 20, H: 20, Fill: ink} }
+	s, err := SheetNew(&rackpic.Picture{W: 60, H: 60, Items: []*rackpic.Item{box(&red), box(&green)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	between := box(&blue)
+	between.Place = 0.5
+	s.PatchTake(&rackpic.Patch{Items: map[int]*rackpic.Item{2: between}})
+	if got := s.Paint(image.Rect(0, 0, 60, 60)).RGBAAt(20, 20); got.G < 200 || got.B > 50 {
+		t.Errorf("the part under another shows as %v", got)
+	}
+}
+
+// What the sheet was not told of is named, and what it has is not.
+func TestSheetUnlikeNamesWhatChanged(t *testing.T) {
+	s, pic := sheetBench(t)
+	patch := &rackpic.Patch{Items: map[int]*rackpic.Item{}}
+	lit := -1
+	for i, it := range pic.Items {
+		if it == nil {
+			continue
+		}
+		now := *it
+		now.X += 0.1 // as the panel scrolls
+		if lit < 0 && it.Fill != nil {
+			lit = i
+			ink := *it.Fill ^ 0xffffff
+			now.Fill = &ink
+		}
+		patch.Items[i] = &now
+	}
+	if got := s.Unlike(patch); len(got) != 1 || got[0].Item != lit {
+		t.Errorf("%d items named, want item %d alone: %v", len(got), lit, got)
+	}
+	patch.Items[lit] = nil
+	if got := s.Unlike(patch); len(got) != 1 || !strings.HasSuffix(got[0].Says, "is now nothing") {
+		t.Errorf("an item that went: %v", got)
 	}
 }

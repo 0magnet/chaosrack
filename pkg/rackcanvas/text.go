@@ -63,6 +63,13 @@ func (tf textFaces) faceOf(family string, px float64, bold bool) *textFace {
 	if bold {
 		src = fontBold
 	}
+	if family == "mono" {
+		// The page's generic monospace (a .grp label's), a plain face the system
+		// picks, 0.6em wide: the panel's own monospace, 0.65em wide, at that width.
+		f := tf.faceOf("b612", px*12/13, bold)
+		tf[k] = f
+		return f
+	}
 	if family != "" {
 		if pf := panelFont(family, bold); pf != nil {
 			src = pf
@@ -80,13 +87,21 @@ func (tf textFaces) faceOf(family string, px float64, bold bool) *textFace {
 	return f
 }
 
+// glyphLike are letters the Go font lacks and the nearest it has.
+var glyphLike = map[rune]rune{'▸': '►', '▾': '▼', '▴': '▲', '◂': '◄'}
+
 // glyph is r's mask, drawn the first time it is asked.
 func (f *textFace) glyph(r rune) textGlyph {
 	if g, ok := f.glyphs[r]; ok {
 		return g
 	}
-	if i, err := f.src.GlyphIndex(nil, r); err == nil && i == 0 && f.other != nil {
-		return f.other.glyph(r)
+	if i, err := f.src.GlyphIndex(nil, r); err == nil && i == 0 {
+		if f.other != nil {
+			return f.other.glyph(r)
+		}
+		if like, ok := glyphLike[r]; ok {
+			return f.glyph(like)
+		}
 	}
 	var g textGlyph
 	dr, mask, mp, adv, ok := f.face.Glyph(fixed.Point26_6{}, r)

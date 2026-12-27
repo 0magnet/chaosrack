@@ -2,6 +2,8 @@ package rackpic
 
 import (
 	"encoding/json"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -116,5 +118,29 @@ func TestPaintScriptIsACollectorOfItsOwn(t *testing.T) {
 	}
 	if strings.Contains(s, "__RACKPIC_USE__") || strings.Contains(Script(), `"paint" === "paint"`) {
 		t.Error("the collectors do not know which they are")
+	}
+}
+
+// A look that follows an attribute the collector does not watch goes stale
+// without a word, as the lit LEDs of the rings did (data-lit).
+func TestCollectorWatchesTheStylesheet(t *testing.T) {
+	css, err := os.ReadFile("../attractor/panel.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	watched := regexp.MustCompile(`(?s)var WATCHED = \[(.*?)\]`).FindStringSubmatch(Script())
+	if watched == nil {
+		t.Fatal("the collector has no WATCHED")
+	}
+	seen := 0
+	for _, m := range regexp.MustCompile(`\[([a-z-]+)[~^$*|]?(?:=|\])`).FindAllStringSubmatch(string(css), -1) {
+		// data-gl is the page's WebGL layer's own, which no other front end has.
+		seen++
+		if m[1] != "data-gl" && !strings.Contains(watched[1], `"`+m[1]+`"`) {
+			t.Errorf("panel.css styles by [%s], which the collector does not watch", m[1])
+		}
+	}
+	if seen < 10 {
+		t.Errorf("found only %d attributes in panel.css", seen)
 	}
 }

@@ -1,9 +1,11 @@
 package rackcanvas
 
 import (
+	"encoding/json"
 	"image"
 	"math"
 	"reflect"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -89,6 +91,56 @@ func (s *Sheet) PatchTake(patch *rackpic.Patch) (changed []image.Rectangle, whol
 	}
 	c.pageIndexBuild()
 	return rectsMerge(append(changed, c.pageChangedRects(moved)...), c.content), false
+}
+
+// SheetUnlike is an item that is not as the sheet paints it.
+type SheetUnlike struct {
+	Item int
+	Says string
+}
+
+// Unlike is what of patch the sheet does not have. PatchTake would take it in,
+// but a patch of the whole panel as it is now should hold nothing new.
+func (s *Sheet) Unlike(patch *rackpic.Patch) []SheetUnlike {
+	items := s.canvas.surf.Picture.Items
+	var out []SheetUnlike
+	for i, now := range patch.Items {
+		var was *rackpic.Item
+		if i >= 0 && i < len(items) {
+			was = items[i]
+		}
+		if !itemsLike(was, now) {
+			out = append(out, SheetUnlike{Item: i, Says: itemSays(was) + " is now " + itemSays(now)})
+		}
+	}
+	slices.SortFunc(out, func(a, b SheetUnlike) int { return a.Item - b.Item })
+	return out
+}
+
+// itemsLike is whether a and b look the same. Where a part is gets rounded to a
+// tenth of a pixel, which goes either way as the panel scrolls.
+func itemsLike(a, b *rackpic.Item) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	moved := func(p, q float64) bool { return math.Abs(p-q) > 0.15 }
+	if moved(a.X, b.X) || moved(a.Y, b.Y) || moved(a.W, b.W) || moved(a.H, b.H) {
+		return false
+	}
+	at := *b
+	at.X, at.Y, at.W, at.H = a.X, a.Y, a.W, a.H
+	return reflect.DeepEqual(a, &at)
+}
+
+func itemSays(it *rackpic.Item) string {
+	if it == nil {
+		return "nothing"
+	}
+	says, err := json.Marshal(it)
+	if err != nil {
+		return err.Error()
+	}
+	return string(says)
 }
 
 // Paint is r of the sheet, whose pixels are the image's own bytes from its

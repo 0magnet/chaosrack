@@ -1,6 +1,7 @@
 package rackcanvas
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"image/color"
@@ -201,8 +202,18 @@ func (c *Canvas) pageItemsIn(d image.Rectangle) []int {
 			}
 		}
 	}
-	slices.Sort(out)
+	slices.SortFunc(out, func(i, j int) int {
+		return cmp.Or(cmp.Compare(itemPlace(items, i), itemPlace(items, j)), i-j)
+	})
 	return slices.Compact(out)
+}
+
+// itemPlace is where in the page's order item i is painted.
+func itemPlace(items []*rackpic.Item, i int) float64 {
+	if i < len(items) && items[i] != nil && items[i].Place != 0 {
+		return items[i].Place
+	}
+	return float64(i)
 }
 
 // pageChangedRects is where the picture's changed items are in the image.
@@ -249,7 +260,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 		pointers = pointers[:0]
 	}
 	for _, i := range c.pageItemsIn(d) {
-		if c.behind > 0 && i >= c.behind {
+		if c.behind > 0 && itemPlace(pic.Items, i) >= itemPlace(pic.Items, c.behind) {
 			if back := pic.Items[c.behind]; back != nil && back.Fill != nil {
 				fill(c.Image, d, rackpic.RGB(*back.Fill))
 			}
@@ -308,7 +319,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 // bareWord reports whether an item is only words: no box, border, ticks or
 // pointer of its own.
 func bareWord(it *rackpic.Item) bool {
-	return it.Text != "" && it.Ink != nil && it.Fill == nil && it.Border == nil && len(it.Ticks) == 0 && !it.Pointer() && it.Canvas == 0
+	return it.Text != "" && it.Ink != nil && it.Fill == nil && it.Border == nil && it.Outline == nil && len(it.Ticks) == 0 && !it.Pointer() && it.Canvas == 0
 }
 
 // pageControlRect is control i's box in the image, outset a pixel, or empty.
@@ -435,6 +446,10 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 	}
 	if len(it.Inlays) > 0 {
 		c.pageInlays(it, r, clip)
+	}
+	if it.Outline != nil {
+		wide := max(1, int(math.Round(c.scale)))
+		frame(c.Image, r.Inset(-wide), wide, rackpic.RGB(*it.Outline), clip)
 	}
 	if (it.Text == "↺" || it.Text == "↻") && it.Ink != nil {
 		c.pageResetArrow(it, r, clip)

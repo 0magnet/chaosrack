@@ -153,6 +153,9 @@ type Item struct {
 	// Clear, "led ID" a model readout's display, "mro" the rest of its
 	// readout line, and "btn ID" the ↻ beside a readout that measures again.
 	Mark string `json:"m,omitempty"`
+	// Place is where in the page's order the item is painted, in a PaintScript
+	// picture, for one put in later among others; 0 is at its index.
+	Place float64 `json:"z,omitempty"`
 	// Title is the element's title, the tooltip the page shows over it.
 	Title string `json:"ti,omitempty"`
 	// Opacity is how opaque the page draws the item when it is less than
@@ -183,6 +186,9 @@ type Item struct {
 	// Inlays are boxes laid in the item in a PaintScript picture, as ::before
 	// and ::after draw them: x, y from its corner, w, h, 1 for round, color.
 	Inlays []float64 `json:"in,omitempty"`
+	// Outline is the color of a line round the outside of the box, in a
+	// PaintScript picture: what is chosen, or has the keyboard.
+	Outline *int `json:"ol,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.
