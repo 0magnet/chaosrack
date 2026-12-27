@@ -16,7 +16,7 @@ func at(f *videoin.Frame, x, y int) [3]byte {
 func TestPatternsHaveNamesAndPurposes(t *testing.T) {
 	var names []string
 	for p := range Count {
-		if p.Name() == "" || len(p.Name()) > 8 || p.Purpose() == "" || slices.Contains(names, p.Name()) {
+		if p.Name() == "" || len(p.Name()) > 8 || p.Purpose() == "" || p.Brief() == "" || len(p.Brief()) > 46 || slices.Contains(names, p.Name()) {
 			t.Errorf("pattern %d is called %q, for %q", p, p.Name(), p.Purpose())
 		}
 		names = append(names, p.Name())
@@ -121,5 +121,41 @@ func TestFinestBurstIsOnePixel(t *testing.T) {
 		if a, b := at(f, x, 0)[0], at(f, x+1, 0)[0]; max(a, b)-min(a, b) < 200 {
 			t.Fatalf("the last burst has %d beside %d", a, b)
 		}
+	}
+}
+
+// TestShownSlidesAndDims has a pattern slide round to itself, and a level take each
+// pixel down alike.
+func TestShownSlidesAndDims(t *testing.T) {
+	f := Draw(Ramp, 0, 64, 4, nil)
+	if g := Shown(f, 1, 1, nil); !slices.Equal(g.Pix, f.Pix) {
+		t.Error("a whole width on is another picture")
+	}
+	g := Shown(f, 0.25, 1, nil)
+	for x := range 64 {
+		if g.Pix[4*((x+16)%64)] != f.Pix[4*x] {
+			t.Fatalf("the pixel at %d is not at %d", x, (x+16)%64)
+		}
+	}
+	g = Shown(f, 0, 0.5, g)
+	if g.Pix[4*63] != 128 || g.Pix[4*63+3] != 255 || f.Pix[4*63] != 255 {
+		t.Errorf("white at half is %v, and was %v", g.Pix[4*63:4*64], f.Pix[4*63:4*64])
+	}
+	var m Motion
+	m.Advance(Ramp, 0.5, 0.5)
+	if m.Slide != 0.25 {
+		t.Errorf("half a picture a second is at %v after half a second", m.Slide)
+	}
+	m.Advance(Ramp, -1, 0.5)
+	if m.Slide != 0.75 {
+		t.Errorf("backwards it is at %v", m.Slide)
+	}
+	m.Advance(Ramp, 0, 1)
+	if m.Slide != 0 {
+		t.Error("a pattern at no rate does not stand where it was drawn")
+	}
+	m.Advance(Orbit, -1./orbitSeconds, 3)
+	if m.Slide != 0 || m.Seconds > 1e-9 {
+		t.Errorf("the disk held still is at %v", m)
 	}
 }

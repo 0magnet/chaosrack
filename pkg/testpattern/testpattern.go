@@ -36,24 +36,24 @@ const (
 )
 
 // description is a pattern's name, short enough for a display of the panel, and
-// what it is for.
-type description struct{ name, purpose string }
+// what it is for, in a few words for a line of the panel and in full.
+type description struct{ name, brief, purpose string }
 
 var descriptions = [Count]description{
-	BarsSMPTE:  {"smpte", "SMPTE color bars at 75%, with the chroma set bars, -I, white, +Q and PLUGE below: every target of the vectorscope and both of its axes"},
-	BarsHD:     {"hd bars", "the wide color bars of high definition: 75% bars, 100% colors at the sides, a ramp, -I, +Q and PLUGE"},
-	Bars75:     {"75 bars", "the EBU's color bars, white at 100% and the colors at 75%: a clean staircase, and one dot in each small target"},
-	Bars100:    {"100 bars", "color bars all at 100%: the farthest that a picture's colors go"},
-	Ramp:       {"ramp", "black to white in a straight slope: a bent diagonal shows what an effect does to the tones"},
-	Steps:      {"steps", "eleven grays, 10% apart: each a level on the waveform's lines"},
-	Pluge:      {"pluge", "stripes just above black, and four grays: sets a screen's brightness and contrast"},
-	Flat:       {"flat", "an even gray at 50%: one line and one dot, and whatever an effect adds to them"},
-	Hues:       {"hues", "every hue, from white through its full color to black: fills the vectorscope, and in 3-D is the whole surface of the color solid"},
-	Crosshatch: {"hatch", "white lines in squares on black: shows what bends, turns or folds a picture"},
-	Checker:    {"checker", "black and white squares: hard edges and even areas together"},
-	Multiburst: {"burst", "stripes ever finer, to one pixel each: a scan or a scaler that loses detail narrows a band on the waveform"},
-	ZonePlate:  {"zone", "rings ever finer toward the edges: where detail folds back, rings show that are not there"},
-	Orbit:      {"orbit", "a disk going round on black, its hue turning: leaves tails in the trails and the feedback, and draws a ring on the vectorscope"},
+	BarsSMPTE:  {"smpte", "every target of the vectorscope, and PLUGE", "SMPTE color bars at 75%, with the chroma set bars, -I, white, +Q and PLUGE below: every target of the vectorscope and both of its axes"},
+	BarsHD:     {"hd bars", "high definition: bars, sides, ramp and PLUGE", "the wide color bars of high definition: 75% bars, 100% colors at the sides, a ramp, -I, +Q and PLUGE"},
+	Bars75:     {"75 bars", "a staircase, and a dot in each target", "the EBU's color bars, white at 100% and the colors at 75%: a clean staircase, and one dot in each small target"},
+	Bars100:    {"100 bars", "the farthest that colors go", "color bars all at 100%: the farthest that a picture's colors go"},
+	Ramp:       {"ramp", "black to white: what bends the tones", "black to white in a straight slope: a bent diagonal shows what an effect does to the tones"},
+	Steps:      {"steps", "eleven grays, 10% apart", "eleven grays, 10% apart: each a level on the waveform's lines"},
+	Pluge:      {"pluge", "sets a screen's brightness and contrast", "stripes just above black, and four grays: sets a screen's brightness and contrast"},
+	Flat:       {"flat", "an even gray: one line and one dot", "an even gray at 50%: one line and one dot, and whatever an effect adds to them"},
+	Hues:       {"hues", "every hue, from white to black", "every hue, from white through its full color to black: fills the vectorscope, and in 3-D is the whole surface of the color solid"},
+	Crosshatch: {"hatch", "shows what bends, turns or folds", "white lines in squares on black: shows what bends, turns or folds a picture"},
+	Checker:    {"checker", "hard edges and even areas together", "black and white squares: hard edges and even areas together"},
+	Multiburst: {"burst", "ever finer stripes: shows lost detail", "stripes ever finer, to one pixel each: a scan or a scaler that loses detail narrows a band on the waveform"},
+	ZonePlate:  {"zone", "ever finer rings: shows detail folded back", "rings ever finer toward the edges: where detail folds back, rings show that are not there"},
+	Orbit:      {"orbit", "a disk going round, for trails and feedback", "a disk going round on black, its hue turning: leaves tails in the trails and the feedback, and draws a ring on the vectorscope"},
 }
 
 func (p Pattern) known() bool { return p >= 0 && p < Count }
@@ -64,6 +64,14 @@ func (p Pattern) Name() string {
 		return ""
 	}
 	return descriptions[p].name
+}
+
+// Brief says what p is for in a few words.
+func (p Pattern) Brief() string {
+	if !p.known() {
+		return ""
+	}
+	return descriptions[p].brief
 }
 
 // Purpose says what p is for.
@@ -239,8 +247,10 @@ func pluge(w, h int) painter {
 
 func solid(v float64) painter { return func(int, int) rgb { return gray(v) } }
 
-// orbit's disk is a seventh of the height wide, goes round once in 6 seconds, and
-// has every hue in 10.
+// orbitSeconds is how long orbit's disk takes to go round.
+const orbitSeconds = 6
+
+// orbit's disk is a seventh of the height wide, and has every hue in 10 seconds.
 func orbit(seconds float64, f *videoin.Frame) {
 	for i := range f.Pix {
 		f.Pix[i] = 0
@@ -249,7 +259,7 @@ func orbit(seconds float64, f *videoin.Frame) {
 		f.Pix[i] = 255
 	}
 	w, h := float64(f.W), float64(f.H)
-	sin, cos := math.Sincos(2 * math.Pi * math.Mod(seconds, 6) / 6)
+	sin, cos := math.Sincos(2 * math.Pi * math.Mod(seconds, orbitSeconds) / orbitSeconds)
 	cx, cy, rad := w/2+0.3*min(w, h)*cos, h/2+0.3*min(w, h)*sin, max(min(w, h)/14, 1)
 	c := hue(math.Mod(math.Mod(seconds, 10)/10+1, 1))
 	for y := max(int(cy-rad), 0); y <= min(int(cy+rad), f.H-1); y++ {
