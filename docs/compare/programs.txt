@@ -14,16 +14,22 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx radio bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
+y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, a video or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
-clip y: The Video bay plays your own videos, a whole folder of them, and videos at a web address, with looping, a position knob and live effects. It also shows public TV stations, a shared tab, the camera and test patterns. It plays one at a time, without the decks and layers of a VJ program.
+video3d y: The Rutt-Etra. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness.
+radio y: On the page only.
+songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds. It plays no addresses.
+clip y: Your own videos, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg.
+stream y: On the page only: public TV stations and HLS addresses. Some stations show on the monitor but not on the models. Firefox does not play them.
+videofx y: Six: mirror, a color cut out, color shift, edges, feedback and trails. A VJ program has far more.
+videoscope y: With an RGB parade and test patterns.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
-pipe y: Streaming to ffmpeg or OBS through a pipe is verified. Writing to a v4l2 virtual camera is built but untested. The page itself can't send video.
+pipe y: Tested with ffmpeg and PipeWire, not with OBS itself. Writing directly to a v4l2 virtual camera is untested. The page can't send video.
 ndi p: Not these three, but it sends and receives Open Media Transport, an open alternative to NDI, natively.
 osc y: In the native rack (desktop window, terminal, MCP), not on the page.
 dmx n: DMX is the control signal for stage lights and LED strips. A program that has it can make the lights follow the music.
@@ -31,7 +37,7 @@ livecode p: Equations of flows, maps and drawn shapes can be retyped while they 
 soundnet p: An AI agent can play notes and turn knobs over MCP, and OSC turns knobs. It is not a separate sound engine.
 modules p: Scenes and shaders made by others load. The rack takes no new modules.
 timeline p: Scenes have keyframes, and a key editor sets them against the music. The rack itself has no timeline.
-pitch p: The Song Sphere finds the notes in the sound it hears. There is no pitch reading.
+pitch p: Colors can follow the note being played, and the Song Sphere finds the notes of a chord. There is no tuner that names the note.
 big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
 rest n
 e browser desktop android term | docs/install.md | the page, the native window, the Android app and the terminal panel, each with its command
@@ -50,13 +56,17 @@ e keyb | manual/keys.md | "The bed is the whole piano, A0 to C8"
 e drum midifile | docs/midi.md | the Player and the Drums
 e looper | manual/looper.md | record a phrase and play over it
 e fx | manual/effects.md | the Wobbulator, then drive, fold and vowels, echo and reverb, and thirteen more in four modules
-e radio | manual/radio.md | the Radio module, with stations and your own songs
+e radio songs | manual/radio.md | the Radio module, with stations and your own songs
+e songs | docs/audio.md | "WAV plays by itself, other kinds need ffmpeg installed"; "The native rack plays no addresses"
 e bands sgram | docs/features.md | the audio analyzers
 e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
 e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
 e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture is "played in its place, looping"
-e clip | manual/video.md | the Video bay, its bands and its monitor
+e clip stream | manual/video.md | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser"
+e videofx | manual/video.md | the Picture module and the effects after it
+e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it
+e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"
 e grid | manual/display.md | the Grid module
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
@@ -69,6 +79,7 @@ e flame basin | docs/models/README.md | the Fractal Flame under maps, the Basins
 e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
+e pitch | manual/display.md | NOTE, "the note being played", as a source of color
 e mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
 
 G | Live visuals and VJ
@@ -82,7 +93,11 @@ rec n: Its manual sends you to Syphon Recorder or OBS.
 livecode p: Its scene editor compiles a shader again as you change it.
 skin b: By writing a shader that wraps the picture round a shape.
 random y: A button sets every control to a new random value.
+videofx y: Scenes work the video into their picture.
+songs n: It listens to a sound input. Another program plays the music.
 rest -
+e videofx | https://app.synesthesia.live/docs/faq/video.html | media can be "mixed into the active scene's math in unique and stunning ways"
+e songs | https://app.synesthesia.live/docs/faq/audio.html | "Synesthesia requires an audio input device in order to get a live audio feed to analyze"
 e desktop | https://app.synesthesia.live/docs/resources/syn_installers.html | installers for Windows and macOS
 e bands | https://app.synesthesia.live/docs/ssf/audio_uniforms.html | "These uniforms track the level (loudness) of specific frequency bands"
 e camera clip skin | https://app.synesthesia.live/docs/ssf/standard_uniforms.html | a shader reads the picture through syn_Media: 0 for none, 1 for an image, 2 for a video, 3 for the webcam
@@ -110,7 +125,15 @@ skin y: A material takes a picture or video as its color map.
 radio p: Reads RTSP and WebRTC streams, not web radio.
 livecode p: Shaders and Python can be changed while it runs.
 modules p: C++ operators can be added.
+y: songs videofx videoscope
+stream y: RTSP, HLS, SRT and WebRTC.
+video3d b: By raising points by the brightness of a picture. No ready-made Rutt-Etra was found.
 rest -
+e songs | https://docs.derivative.ca/Audio_File_In_CHOP | "reads audio from files on disk or at http:// addresses"
+e stream | https://docs.derivative.ca/Video_Stream_In_TOP | receives "video and audio across the network from RTSP, HLS, or SRT protocol sources"
+e videofx | https://docs.derivative.ca/Feedback_TOP | "can be used to create feedback effects in TOPs"
+e videoscope | https://docs.derivative.ca/Palette:waveformMonitor, https://docs.derivative.ca/Palette:vectorScope | "displays the color values of each row of the input texture superimposed"; the vectorScope component beside it
+e video3d | https://docs.derivative.ca/TOP_to_POP | takes a picture's pixels as "depth maps, point clouds, height maps"
 e desktop | https://docs.derivative.ca/Release_Notes | Windows and macOS
 e models3d | https://docs.derivative.ca/Geometry_COMP | "a 3D surface that you see and render in TouchDesigner"
 e bands sgram octave pitch | https://docs.derivative.ca/Audio_Spectrum_CHOP | "calculates and displays the frequency spectrum of the input channels"; no ready-made spectrogram, octave or pitch operator
@@ -158,7 +181,14 @@ fx x: Through VST plugins.
 skin p: Some effects put the clip on a drawn shape, such as Cube Tiles. It loads no 3D models.
 grid p: Layers can be placed side by side by hand.
 random p: Its autopilot can pick clips at random.
+y: videofx
+songs y: A sound file can be joined to a video in one clip.
+stream x: Over NDI, from OBS.
 rest -
+e videofx | https://resolume.com/support/en/effects | "Resolume has over a 100 built-in video effects"
+e songs | https://resolume.com/support/en/preparing-media | "rendering the audio and video in separate files and joining them together in a clip"
+e stream | https://resolume.com/support/en/streaming | "Getting streams into Resolume": a browser source in OBS, sent on over NDI
+e video3d | https://resolume.com/forum/viewtopic.php?p=51656 | a user asks for a Rutt-Etra plugin; no finished one was found
 e desktop | https://resolume.com/support/en/tech-specs | Windows 10 and macOS 13.4 at least
 e bands patch | https://resolume.com/support/en/wire-introduction | "Wire is our node based programming environment to accompany Resolume Arena & Avenue"; it takes "FFT-signals from Resolume"
 e camera | https://resolume.com/support/en/live-inputs | "Capture Devices"
@@ -190,7 +220,11 @@ models3d x: By loading the Three.js library in a sketch.
 skin x: By loading the Three.js library in a sketch.
 grid p: Shows its four outputs at once.
 modules y: Extensions and any JavaScript library load by address.
+y: videofx
+stream p: Shows the picture of another Hydra window over the internet. Nothing was found for TV.
 rest -
+e videofx | https://github.com/hydra-synth/hydra-docs getting_started.md | src(s0).color(-1, 1).kaleid().out(), on the webcam
+e stream | https://github.com/hydra-synth/hydra-docs additional_topics.md | "Hydra uses webrtc (real time webstreaming) under the hood to share video streams between open windows"
 e browser shader | https://github.com/hydra-synth/hydra README | works in Chrome or Chromium, "on machines with WebGL"
 e script livecode | https://github.com/hydra-synth/hydra README | "Set of tools for livecoding networked visuals"
 e bands | https://github.com/hydra-synth/hydra README | "FFT functionality is available via an audio object accessed via "a""
@@ -226,7 +260,16 @@ sgram p: A block makes a spectrogram texture. Showing it is up to the patch.
 xy b: From its waveform blocks.
 osc y: In the desktop version.
 livecode p: Its shader and script blocks can be edited while a patch runs.
+y: songs videofx
+video3d b: By moving a shape's points by the brightness of a picture. No ready-made Rutt-Etra was found.
+stream -: A YouTube player can stand on the page. Nothing was found that brings a stream into the picture.
+videoscope p: A histogram of a picture's colors. No waveform or vectorscope.
 rest -
+e songs | https://cables.gl/op/Ops.Audio.AudioPlayer | "Simple Audio Player, using HTML5 Audio"
+e videofx | https://cables.gl/op/Ops.Gl.ImageCompose.Kaleidoscope_v2 | one of the ImageCompose operators, which work on any texture, a video too
+e video3d | https://cables.gl/op/Ops.Gl.ShaderEffects.VertexDisplacementMap_v5 | "Displace the vertices of a mesh with the pixels brightness values from a texture"
+e stream | https://github.com/cables-gl/cables src/ops/base/Ops.Html.Utils.YoutubePlayer | a player on the page, not a texture
+e videoscope | https://cables.gl/op/Ops.Gl.Textures.Histogram | "graphical representation of distribution of color in a texture"
 e browser patch | https://cables.gl | "Visual Programming with cables", on a web page
 e desktop | https://cables.gl/standalone | "Download Standalone"
 e android ios | https://github.com/cables-gl/cables_docs md/faq/technical/technical.md | "a lot of amazing patches run on mobile devices"
@@ -258,7 +301,9 @@ ndi y: Takes NDI in. No sending found.
 models3d b: Its modules can be written with Three.js.
 skin b: Its modules can be written with Three.js.
 modules y: Modules written in JavaScript, GLSL or ISF can be added.
+y: videofx
 rest -
+e videofx | https://github.com/vcync/modV src/application/sample-modules | ChromaticAbberation, Fisheye, Pixelate and Wobble change the picture under them
 e desktop browser | https://github.com/vcync/modV README, package.json | "modular audio visualisation environment built upon web technologies"; "Find the latest modV binaries ... in the releases section"; Electron
 e bands | https://github.com/vcync/modV src/application/worker/store/modules/beats.js, meyda.js | beat detection, and sound features by Meyda
 e shader isf | https://github.com/vcync/modV src/application/renderers | renderers for shaders and for ISF
@@ -290,7 +335,14 @@ timeline p: A cue list of scenes with timed changes.
 random p: One panel has a button for a random rule.
 big p: Records at up to 8K.
 modules p: Effects written by others can be added.
+y: videofx
+stream y: RTMP, and what else FFmpeg opens by address.
+video3d -: Its Raster and Etch redraw a video as particles or strokes. The picture stays flat.
 rest -
+e videofx | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | node chains with Mirror, Kaleidoscope, Color Key, Edge, Feedback and more; "put echo trails on a video"
+e stream | https://github.com/kevinraymond/fosfora CHANGELOG.md | "RTMP streams as cameras"
+e stream | https://github.com/kevinraymond/fosfora crates/fosfora-app/src/media/stream.rs | "A network stream (RTMP, or anything else ffmpeg opens by URL) read as a camera"
+e video3d | https://github.com/kevinraymond/fosfora docs/GALLERY.md | Raster: "particles map to image pixels"; Etch: "scratched into aluminium powder one stroke at a time"
 e desktop | https://github.com/kevinraymond/fosfora README | "Vulkan on Linux and Windows, Metal on macOS"
 e midi osc camera ndi patch android ios | https://github.com/kevinraymond/fosfora README | "58 effects, an eight-layer stack, MIDI, OSC, ... your phone as a control surface, a webcam, and four ways out to your video mixer: NDI, Spout, Syphon, or a virtual camera"
 e clip | https://github.com/kevinraymond/fosfora README | video layers, which need ffmpeg
@@ -318,7 +370,14 @@ pipe p: A virtual camera for Windows is described on its page, for the release a
 patch p: Layers or an effect chain, not a patching environment.
 random p: Plays presets in random order.
 big p: Exports video at up to 4K.
+y: songs videofx
+stream p: A layer can hold any web page. Streams have no input of their own.
+videoscope -: It has color bars to line up a projector. No scopes were found.
 rest -
+e songs | https://github.com/CaYatur/SoundVisualizer README | "Play an audio file", on the web; an "in-app player" on Android
+e videofx | https://github.com/CaYatur/SoundVisualizer README | "47 GPU effects", for each layer; a color key for the camera and videos
+e stream | https://github.com/CaYatur/SoundVisualizer README | "Web page layer — any web page as a layer"
+e videoscope | https://github.com/CaYatur/SoundVisualizer README | "alignment grids, crosses, colour bars and focus rings"
 e desktop android browser ios | https://github.com/CaYatur/SoundVisualizer README | "Windows · macOS · Linux · Android · Web"
 e attract models3d shader | https://github.com/CaYatur/SoundVisualizer README | "Strange attractors (27)"; "98 formulas + 13 3D solids"; "44 built-in GLSL shaders"
 e xy | https://github.com/CaYatur/SoundVisualizer README | "Lissajous (XY oscilloscope)"
@@ -348,7 +407,9 @@ ios n: No app is offered. The library can be built for iOS, and its documents wa
 shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+songs n: It is a library. The program that uses it plays the music.
 rest -
+e songs | https://github.com/projectM-visualizer/projectm README | "This repository now only contains the projectM shared/static library"
 e desktop | https://github.com/projectM-visualizer/projectm docs/building.rst | builds for Linux, macOS and Windows
 e bands | https://github.com/projectM-visualizer/projectm README | "analyzing audio PCM data with beat detection and FFT"
 e shader script presets | https://github.com/projectM-visualizer/projectm README | "preset files define the visualizations via pixel shaders and Milkdrop-style equations and parameters"
@@ -362,7 +423,9 @@ ios n: There is no app. It is a library for web pages.
 shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
+songs p: Its demo page plays files you choose. The library takes its sound from the page it is in.
 rest -
+e songs | https://github.com/jberg/butterchurn examples/demo.html | a button for local files, "audio/*"
 e browser android ios | https://github.com/jberg/butterchurn README | "Butterchurn requires the browser support WebGL 2"
 e shader script presets bands | https://github.com/jberg/butterchurn README | "WebGL implementation of the Milkdrop Visualizer"; the butterchurn-presets package; sound comes in through an audioContext
 
@@ -380,7 +443,13 @@ timeline p: Animations and sound files have a timeline.
 ndi d: Syphon and Spout.
 rec d: Pictures and videos of the beam, in the premium edition.
 clip d: Videos in the premium edition, GIFs in the free one.
+songs y: Meant for music made for an XY oscilloscope.
+videofx d: Its effects bend the lines it traces from a video.
+video3d -: A video is traced as flat lines.
 rest -
+e songs | https://github.com/jameshball/osci-render Source/parser/FileFormatRegistry.h | wav, aiff, ogg, flac and mp3 among the files it opens
+e videofx | https://github.com/jameshball/osci-render Source/parser/FileFormatRegistry.h, README | mp4 and mov in the premium edition; "Applying image effects", such as Image Wobble
+e video3d | https://github.com/jameshball/osci-render Source/parser/img/ImageParser.cpp | follows the pixels over a threshold, as x and y only
 e desktop synth modelsound models3d | https://github.com/jameshball/osci-render README | "synthesizer for making music by drawing objects, text, and images on an oscilloscope using audio"; "3D rendering of .obj files"; Windows, macOS and Linux
 e plugin midi | https://github.com/jameshball/osci-render README | "a standalone application or ... a VST or AU plugin"; "MIDI control"
 e xy fx patch | https://github.com/jameshball/osci-render README | "Software oscilloscope"; effects such as "Bit Crush"
@@ -422,7 +491,18 @@ soundlang p: By the VCV Prototype module, which its library marks as unavailable
 livecode p: By the VCV Prototype module, which its library marks as unavailable now.
 plugin d: In the Pro edition.
 mcp x: Servers made by users, not by VCV.
+songs x: By modules from its library.
+skin x: Theia's Perspective puts a picture or a video on a cube or a ball.
+video3d x: Theia's Perspective raises the bright parts of a picture off its surface.
+clip x: Theia's Source module plays videos.
+videofx x: By the Theia modules, a video synthesizer.
+videoscope p: Through Theia, whose Trace draws a frame of video as a waveform. No vectorscope for color was found.
 rest -
+e songs | https://library.vcvrack.com/voxglitch/wavbank | "Sample player that can load and switch between all .wav files in a folder"
+e songs clip | https://library.vcvrack.com/Theia/Image | "Image, video and audio file player"
+e videofx | https://library.vcvrack.com/Theia | Mirror, Keyer, Feedback, Edges and more
+e skin video3d | https://github.com/jayhill90/Theia docs/manual.md | Perspective: "a card you can tilt", "a cube or a ball"; "raises the bright parts of the picture off the surface"
+e videoscope | https://github.com/jayhill90/Theia docs/manual.md | Trace: "It shows one video frame of the input from left to right"
 e desktop | https://vcvrack.com/manual/Installing | installing on Windows, macOS and Linux
 e xy | https://vcvrack.com/Free | VCV Scope's 2D mode: "the IN 1 signal controls the horizontal (X) position of the scope"
 e synth fx random | https://vcvrack.com/Free | oscillators, filters, VCV Delay and VCV Random
@@ -463,7 +543,9 @@ soundnet p: A copy without a window can be controlled over OSC.
 modules p: Over a thousand modules by many makers are built in. No others can be loaded.
 vsthost p: Inside its Carla and Ildaeil modules. Its documents call this experimental.
 clip -: Its documents describe a video player module as made for development only.
+songs y: Its Audio File module.
 rest -
+e songs | https://github.com/DISTRHO/Cardinal docs/CARDINAL-MODULES.md | "a simple audio file player plugin"
 e browser plugin desktop | https://github.com/DISTRHO/Cardinal README | "available in AudioUnit/CLAP/LV2/VST2/VST3 plugin formats and as a standalone app for FreeBSD, Linux, macOS, Windows and the Web"
 e midi vsthost | https://github.com/DISTRHO/Cardinal README | "All variants have MIDI input and output support"; VST3 hosting "mostly works but is considered experimental"
 e term modules patch | https://github.com/DISTRHO/Cardinal docs/DIFFERENCES.md | "Proper Linux headless mode" is answered with yes; does not load external modules
@@ -488,7 +570,9 @@ timeline p: A canvas for events and one for songs.
 pitch y: A module turns a sung pitch into notes.
 random p: A snapshot module can set the controls it holds at random.
 mcp x: Servers made by users.
+y: songs
 rest -
+e songs | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | sampleplayer, "sample playback with triggerable cue points"
 e desktop patch | https://github.com/BespokeSynth/BespokeSynth README | "the most recent builds for Mac/Windows/Linux"; "live-patchable environment"
 e vsthost midi osc soundnet script livecode soundlang | https://github.com/BespokeSynth/BespokeSynth README | "VST, VST3, LV2 hosting", "Python livecoding", "MIDI & OSC controller mapping"
 e xy | https://github.com/BespokeSynth/BespokeSynth resource/tooltips_eng.txt | "draw input audio as a lissajous curve"
@@ -524,7 +608,16 @@ soundlang p: Its gen objects take typed code. The rest is patched.
 livecode p: Its gen objects are compiled again as they are changed.
 ablink x: Through the Link package.
 radio q: Its web page object has a sound output. Whether it can play a station wasn't tried.
+y: songs videofx
+video3d x: Through v001 Rutt Etra, a patch shared on its forum.
+stream p: RTSP only. Some users report that it freezes.
+videoscope y: The jit.scope object.
 rest -
+e songs | https://docs.cycling74.com/reference/sfplay~/ | "Use the sfplay~ object to play audio files from disk"
+e videofx | https://docs.cycling74.com/reference/jit.chromakey/ | "Key images based on chromatic distance", one of many objects for the picture
+e video3d | https://cycling74.com/forums/sharing-is-fun-v001-rutt-etra | "a Rutt Etra emulator that is pretty decently fast"
+e stream | https://cycling74.com/forums/rtsp-stream-into-jittermax-8 | "I added rtsp stream support to viddll"; reports of freezing below it
+e videoscope | https://docs.cycling74.com/reference/jit.scope/ | displays values "as waveform, vectorscope, histogram or parade visual data"
 e desktop patch | https://docs.cycling74.com/userguide/patching/ | patching, with the keys for macOS and for Windows
 e models3d | https://docs.cycling74.com/reference/jit.gl.model/ | "Read and draw various 3D model formats"
 e shader | https://docs.cycling74.com/reference/jit.gl.slab/ | runs a shader on a texture
@@ -597,7 +690,19 @@ mcp x: Servers made by users.
 vsthost x: Through the vstplugin~ package.
 ablink x: Through the abl_link~ package.
 soundlang p: Its language is drawn as boxes and lines, not typed.
+y: songs
+video3d x: Through the Gem package, as a landscape of a picture's brightness.
+stream x: Through the Gem package, with VLC.
+videofx x: Through the Gem package.
+videoscope p: Through the Gem package, a histogram only.
+ndi x: Through the Gem package. NDI only.
 rest -
+e songs | https://github.com/pure-data/pure-data doc/5.reference/readsf~-help.pd | plays a sound file
+e video3d | https://github.com/umlaeute/Gem help/imageVert-help.pd | "brighter pixels will be taller, while darker pixels are shorter"
+e stream | https://github.com/umlaeute/Gem plugins/VLC/vlc-videoplugin.pd | "you can open whatever VLC can as long as it's a video : a file, a stream"
+e videofx | https://github.com/umlaeute/Gem help | pix_kaleidoscope, pix_chroma_key, pix_delay and more
+e videoscope | https://github.com/umlaeute/Gem help/pix_histo-help.pd | "will get the histogram (density function) of an image"
+e ndi | https://github.com/umlaeute/Gem plugins/NDI | "receive NDI video streams"; "send NDI video streams"
 e desktop | https://github.com/pure-data/pure-data README.txt | "You can get Pd for Linux, macOS, or Microsoft Windows"
 e synth patch livecode soundlang | https://github.com/pure-data/pure-data doc/1.manual | "real-time graphical programming environment"; "computer music environment for audio analysis, synthesis and digital signal processing in real time"
 e modules | https://github.com/pure-data/pure-data doc/1.manual/2.theory.of.operation.htm | the "Find externals" window
@@ -636,7 +741,9 @@ mcp x: Servers made by users.
 vsthost x: Through the vstplugin extension.
 ablink y: Its LinkClock.
 timeline p: Scores and patterns are timed in code.
+songs y: With a line of code.
 rest -
+e songs | https://github.com/supercollider/supercollider HelpSource/Classes/DiskIn.schelp | "Stream in audio from a file"
 e desktop synth | https://github.com/supercollider/supercollider README | "platform for audio synthesis and algorithmic composition", for Windows, macOS, Linux and more
 e script soundlang equation | https://github.com/supercollider/supercollider README | sclang is "an interpreted programming language that controls the servers"
 e term | https://github.com/supercollider/supercollider HelpSource/Guides/Server-Guide.schelp | "The server application is a commandline program"
@@ -693,7 +800,9 @@ y: desktop bands sgram osc annotate vamp align
 pitch x: By a Vamp plugin.
 midifile p: Opens a MIDI file as a layer of notes and plays it with the recording.
 modules y: Vamp plugins from many makers.
+y: songs
 rest -
+e songs | https://github.com/sonic-visualiser/sonic-visualiser README | "Play back the original audio with synthesised annotations"
 e desktop | https://github.com/sonic-visualiser/sonic-visualiser README | "free, open source, cross-platform desktop application for music audio visualisation, annotation, and analysis"
 e bands sgram | https://github.com/sonic-visualiser/sonic-visualiser README | spectrogram views; "beat trackers, pitch detectors" as plugins
 e pitch modules | https://vamp-plugins.org/download.html | "Cepstral Pitch Tracker" and many more
@@ -756,7 +865,11 @@ skin y: A picture can color the surface of a loaded model. Pictures only, no liv
 stl p: Saves the mesh as a list of points and faces (OBJ style), not STL.
 big y: A Quilt Renderer for very large pictures, made in pieces.
 grid p: Pages of small flames to pick from.
+songs p: Only the sound file that a Dancing Flame moves to.
+video3d p: Raises a picture, or a row of pictures, by its brightness, as part of a flame. No live video.
 rest -
+e songs | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/dance/DancingFractalsController.java | jLayer.play(project.getSoundFilename())
+e video3d | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/AbstractColorMapWFFunc.java | scale_z times a pixel's brightness is added to z; is_sequence
 e desktop | https://github.com/thargor6/JWildfire README | "java-based and runs on almost any platform"
 e script modules | https://github.com/thargor6/JWildfire README | a "Java-based scripting-interface"
 e attract | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation | formulas named after Lorenz, Clifford, Hopalong, Svensson and others

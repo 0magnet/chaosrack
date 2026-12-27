@@ -3,3 +3,4 @@ Spectral decay waterfall | [Room EQ Wizard (REW)](https://www.roomeqwizard.com/f
 Internet radio | [cliamp](https://github.com/bjarneo/cliamp), a music player for the terminal, plays stations from the same Radio Browser list that chaosrack uses.
 Runs in a terminal, with pictures | [cava](https://github.com/karlstav/cava) draws the bars of a live sound in a terminal.
 Takens embedding | [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/demos) draws recorded bird song against its own past in 3D, on a web page.
+Video scopes | [Color Monitor](https://github.com/norihiro/obs-color-monitor), a plugin for OBS Studio, shows a vectorscope, waveform and histogram of a live picture.

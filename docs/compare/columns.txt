@@ -21,6 +21,7 @@ equation | Your own equation typed in
 G | 3D shapes
 models3d | 3D geometry models
 skin | Picture or live video as a model's skin
+video3d | Video as a 3D shape (Rutt-Etra)
 stl | 3D export (STL)
 G | Sound
 synth | Sound synthesis
@@ -31,6 +32,7 @@ looper | Looper
 midifile | MIDI file playback
 fx | Live effects on the sound
 radio | Internet radio
+songs | Plays your own music files
 G | Measuring
 bands | Audio analysis (bands, beat)
 xy | XY oscilloscope
@@ -41,11 +43,14 @@ lufs | Loudness (LUFS)
 thd | Distortion (THD)
 decay | Spectral decay waterfall
 pitch | Pitch or note tracking
+videoscope | Video scopes (waveform, vectorscope)
 G | Picture
 shader | GPU shader engine
 isf | Reads ISF / Shadertoy
 camera | Camera input
 clip | Video clip playback
+stream | Live TV or video streams
+videofx | Live effects on the video
 grid | Many models side by side
 mapping | Projection mapping
 G | Input and output
