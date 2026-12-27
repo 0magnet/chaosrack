@@ -53,9 +53,8 @@ return JSON.stringify([box(s)].concat([].map.call(s.querySelectorAll('canvas'),b
 	panelSameBareJS = `(function(bare){document.querySelector('.panel-canvas').hidden=bare;document.documentElement.classList.toggle('panel-drawn',!bare)})(%v)`
 	// panelSameMoveJS has every control of module n that starts nothing outside
 	// the panel stand elsewhere, and panelSameBackJS puts them back. Four of the
-	// Mixer's many alike knobs will do: each costs the sound engine a while. The
-	// Voice's feedback switch (syn-fdsw) can stall the engine, on / too.
-	panelSameMoveJS = `(function(n){window.__sameBack=[];var s=document.querySelector('[data-same="'+n+'"]');if(!s)return;[].filter.call(s.querySelectorAll('select,input'),function(e){return e.id&&!e.disabled&&!/^(power-sw|fullscreen|desk|term|mixer-mic|syn-fdsw|mix-(?!sl-g)|video-|radio-|webcam|aud-|src-|rec-)/.test(e.id)}).forEach(function(e){
+	// Mixer's many alike knobs will do: each costs the sound engine a while.
+	panelSameMoveJS = `(function(n){window.__sameBack=[];var s=document.querySelector('[data-same="'+n+'"]');if(!s)return;[].filter.call(s.querySelectorAll('select,input'),function(e){return e.id&&!e.disabled&&!/^(power-sw|fullscreen|desk|term|mixer-mic|mix-(?!sl-g)|video-|radio-|webcam|aud-|src-|rec-)/.test(e.id)}).forEach(function(e){
 __sameBack.push([e,e.value,e.checked]);
 if(e.tagName==='SELECT')e.selectedIndex=(e.selectedIndex+1+(e.options.length>>1))%%e.options.length;
 else if(e.type==='checkbox')e.checked=!e.checked;
