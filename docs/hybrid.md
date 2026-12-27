@@ -5,6 +5,10 @@ engine, the models, the links, the presets, the desk and everything else are the
 page's own. Only what paints the panel is another program: the painter of the
 [canvas-only rack](canvas-only.md).
 
+It is an experiment. On a laptop it draws fewer frames than the page at /, about
+half as many while a knob turns, because the browser lays the panel's elements out
+as well as showing the canvases. It has not been measured on a real tablet.
+
 ## Open it
 
 - On the website: https://chaosrack.magnetosphere.net/hybrid/
