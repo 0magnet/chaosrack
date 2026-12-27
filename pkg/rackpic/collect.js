@@ -604,8 +604,9 @@
       if (now && (far(now[0], was[0]) || far(now[1], was[1]) || far(now[2], was[2]) || far(now[3], was[3]))) R.dirty.add(e);
     }
   }
-  // SHIFTS is how many are looked at in a read: all of them in some seconds.
-  var SHIFTS = 600;
+  // SHIFTS is how many are looked at in a read: all of them in some seconds,
+  // and fewer while something changes, as a knob a hand turns.
+  var SHIFTS = 600, SHIFTSBUSY = 60;
 
   function hit(e, fr, k) {
     var b = box(e, fr, k);
@@ -749,7 +750,7 @@
       return JSON.stringify({ full: JSON.parse(R.picture()) });
     }
     R.noted(R.obs.takeRecords());
-    if (PAINT) shiftsNote(R.settle ? R.els.length : SHIFTS, fr, k);
+    if (PAINT) shiftsNote(R.settle ? R.els.length : R.dirty.size ? SHIFTSBUSY : SHIFTS, fr, k);
     var touched = new Set(R.dirty);
     R.rescan.forEach(function (t) {
       touched.add(t);
