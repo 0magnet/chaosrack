@@ -8,10 +8,10 @@
 | generators | synthesized in the page, no buffer |
 | system audio | `chaosrack serve --audio`: the PulseAudio/PipeWire monitor (WASAPI loopback on Windows, ScreenCaptureKit on macOS, both untested), as float32 over WebSocket, or WebTransport datagrams (`?audio=wt`) on lossy links |
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
-| a radio station | the Radio module, a bay of its own: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so. HLS stations are offered where the browser plays HLS itself (Chromium, Safari), not in Firefox. `chaosrack serve` relays the directory at `/radiobrowser`, waiting out its busy spells and keeping answers; a static copy of the page asks it directly. The station on air is in the link (`#…&station=<id>`), so a link opens on it |
+| a radio station | the Radio module, the right half of the receiver under the Console, beside the Video: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so. HLS stations are offered where the browser plays HLS itself (Chromium, Safari), not in Firefox. `chaosrack serve` relays the directory at `/radiobrowser`, waiting out its busy spells and keeping answers; a static copy of the page asks it directly. The station on air is in the link (`#…&station=<id>`), so a link opens on it |
 | an address | paste the address of a sound or a stream into the Radio's FIND and press Enter ([below](#an-address-in-find)) |
 | songs of your own | the Radio's FILE band: press LOAD, or drop songs or a folder on the page, and they stand on the dial in place of stations. They stay on this device, no link names one, and the page has to be given them again on its next visit. `chaosrack serve --music <folder>` has that folder's songs on the dial on every visit. Give `--music` again for more folders: the dial has them one after another, by name. A folder that is not there, as on a drive not plugged in, is looked for again each time the page is loaded. Shuffle, under Loop, plays the songs in a random order without end. Only a page of this server, in a browser on this machine, can read them; other files in the folder, hidden ones and links are never served. What plays depends on the browser: MP3, AAC, FLAC, Ogg and WAV do nearly everywhere. On a native rack, `chaosrack tui --music <folder>`: WAV plays by itself, other kinds need ffmpeg installed, and the dial says so when it is missing |
-| a video, a TV station or a shared tab | the Video module, the bay under the Console: what is on its monitor is heard where the Radio is, one of the two at a time ([camera.md](camera.md#the-video-bay)) |
+| a video, a TV station or a shared tab | the Video module, the left half of the same bay: what is on its monitor is heard where the Radio is, one of the two at a time ([camera.md](camera.md#the-video-bay)) |
 
 `?models=audio` makes it an audio rack: the model knobs offer only the eleven
 models drawn from sound (Audio, Embeddings, the Shader and the XY scope), it starts on
@@ -21,8 +21,8 @@ picture is drawn, the Console, Record, Presets, Loudness and Features.
 
 ## An address in FIND
 
-FIND in the Radio bay takes the address of a sound or of a stream as well as a
-name, and FIND in the [Video bay](camera.md#the-video-bay) that of a video or an
+The Radio's FIND takes the address of a sound or of a stream as well as a
+name, and the FIND of the [Video](camera.md#the-video-bay) that of a video or an
 HLS stream (`.m3u8`). It has to begin with `http://` or `https://`, or at least
 look like an address, as `example.com/live` does. What looks like one is never
 sent to the station directory, a half typed one included.

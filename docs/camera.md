@@ -38,8 +38,10 @@ the page, the error line natively.
 
 ## The Video bay
 
-The Video module, a bay of its own under the Console, has a monitor and a
-tuner. BAND says where the picture comes from.
+The bay under the Console is a receiver: the Video module, with a monitor and a
+tuner, and the Radio beside it, with a dial and a tuner of its own. The two work
+apart, so the Radio can play while the monitor shows a test pattern. BAND says
+where the picture comes from.
 
 - **TV** has public stations from the list of
   [iptv-org](https://github.com/iptv-org/iptv), by COUNTRY and KIND, or by
@@ -73,8 +75,12 @@ with no entry and the channels that are for grown-ups though not marked, such as
 Adult Swim and Music Box Sexy. No link or scene turns it on. The list is other
 people's work, and a channel it does not mark is taken at its word.
 
+**Monitor.** The switch MONITOR turns the screen off and nothing else: what is on
+goes on being the camera, for the skin, the models and the Video scopes, and is
+heard as before. Links and presets keep it off (`vmn=0`).
+
 **Sound.** What is on is heard where the Radio is, with the Effects on it, and the
-models can draw it. The Radio and the bay take turns: the one put on last is
+models can draw it. The Radio and the Video take turns: the one put on last is
 heard. With SOUND off a video plays silently beside the Radio. A tab's sound
 comes with it if the browser can silence the tab itself. The sound of a window or
 a whole screen is left out, as this page's own would be in it.

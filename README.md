@@ -7,7 +7,7 @@ It draws the sound it hears and plays the shapes it draws, with **129 models** t
 
 [![The Halvorsen attractor in color, and the panel of knobs, displays and scopes under it](docs/img/hero.jpg)](https://chaosrack.magnetosphere.net/#halvorsen&ar=0&rot=30,40,0&py=0.35&z=-10&lw=2&gs=1&gc=4&tr=40000)
 
-That is one bay of seventeen. [See the whole rack](#whole-rack).
+That is one bay of sixteen. [See the whole rack](#whole-rack).
 
 ## <a name="run"></a>Install and run
 
@@ -87,7 +87,7 @@ All three come from the same Go code. The program also [draws pictures and video
 
 Every bay from top to bottom, with a test pattern on the Video bay and two generators on the scopes. Click it for full size.
 
-[![All 17 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
+[![All 16 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
 
 Questions, ideas and things you have made with it are welcome in the [discussions](https://github.com/0magnet/chaosrack/discussions).
 
