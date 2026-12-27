@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Wander module](../img/module/wander.jpg)
 
-15.1 · Wander — three slow voltages that move like an LFO's but never quite repeat. They come from a chaotic flow going round and round, and the screen shows where it is. Nothing hears them until you send them somewhere. There are three ways: Turn X DPTH, Y DPTH or Z DPTH, and the notes of the Keys are moved by what DEST says. It is heard from the next note on. Pin WX, WY or WZ in the Mod matrix, and a knob of the model follows it. Pin X, Y or Z under WANDER in the Mixer, to see it on a scope, or to hear it when RATE is high enough to be a tone. While nothing uses it, it stands still. Turn LOOP from free to 1 and the wandering becomes a pattern that repeats exactly. Turn it back to free and the pattern comes apart again.
+16.1 · Wander — three slow voltages that move like an LFO's but never quite repeat. They come from a chaotic flow going round and round, and the screen shows where it is. Nothing hears them until you send them somewhere. There are three ways: Turn X DPTH, Y DPTH or Z DPTH, and the notes of the Keys are moved by what DEST says. It is heard from the next note on. Pin WX, WY or WZ in the Mod matrix, and a knob of the model follows it. Pin X, Y or Z under WANDER in the Mixer, to see it on a scope, or to hear it when RATE is high enough to be a tone. While nothing uses it, it stands still. Turn LOOP from free to 1 and the wandering becomes a pattern that repeats exactly. Turn it back to free and the pattern comes apart again.
 
 <details><summary>Controls</summary>
 
@@ -67,7 +67,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Voice module](../img/module/voice.jpg)
 
-15.7 · Voice — how the notes of the Keys answer your hand, and what is done to them after the Synth bay has made them. As the panel opens it does nothing at all. It works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND and the feedback.
+16.7 · Voice — how the notes of the Keys answer your hand, and what is done to them after the Synth bay has made them. As the panel opens it does nothing at all. It works on the Matrix too, with its WAVE on syn. The built-in presets leave it as it is, and a saved one keeps all of it but BEND and the feedback.
 
 <details><summary>Controls</summary>
 
@@ -100,7 +100,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Mixer module](../img/module/mixer.jpg)
 
-16.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
+17.1 · Mixer — every sound on the rack, and where it goes. Each column is a source (the capture, the generators, the model's x, y and z, the instruments); each row is a destination: SPK L and R are the speakers, RACK L and R the rack's own signal, which the meters, the audio models, the scopes and the Mod matrix read, and MOD A and B two sends only the Mod matrix reads, for a source that should turn a knob without being heard or measured. A pin where they cross puts the source there: press it to pin at full level, press again to take it away, and turn the wheel over it, or LVL beside the matrix, to set its gain; a negative gain inverts it. Several pins on a row are mixed. The capture has no speaker pins: it is the system's own audio, already playing.
 
 <details><summary>Controls</summary>
 
@@ -118,7 +118,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Mod module](../img/module/mod-matrix.jpg)
 
-16.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
+17.6 · Mod — audio modulation: the rack's signal turning the rack's knobs. Each column is a source: RACK — the rack's signal, as the Mixer makes it, both sides summed (st) or one (L, R) — SEND, the Mixer's MOD A and B, which only modulation reads — or HEAD, where the model is drawn now (x, y, z, and r, its distance from the center). Each row is a control: the running model's parameters, then the view's. A pin routes the column to the row; another pin in the same row moves the route; a lit pin pressed again takes it away. DEST, DPTH and SHAPE beside it and EQ under it are the selected row's route: which control, how deep, which way it moves, and which frequency bands drive it.
 
 <details><summary>Controls</summary>
 
