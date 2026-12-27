@@ -19,7 +19,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <details><summary>Controls</summary>
 
-- **Monitor** — the model on a screen of its own, a copy of the picture. It stands by while the rack is off. The scrn switch under it turns the copy off, and with it what the copy costs.
+- **Monitor** — the model on a screen of its own, a copy of the picture. It stands by while the MODEL knob is at OFF, and is dark while the rack has no power. The scrn switch under it turns the copy off, and with it what the copy costs.
 - **dx/dt =dy/dt =dz/dt =dw/** — dx/dt for Lorenz. Edit it to make your own: the rack switches to Custom, seeded with this system and your change.
 
 </details>
@@ -54,7 +54,7 @@ The number in front is the module's place on the panel: bay, column. Open
 - **spd** — Model Out SPD — how high the model sounds: every 12 up is twice as fast, an octave higher. It is how fast the model runs as a signal, in semitones. For a system of equations, integrator steps per sample, 0 being one step a sample; the pitch is the system's own. For a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows.
 - **lvl** — Model Out LVL — how loud the model itself is, once the Mixer sends it somewhere (0–100). It is the level of the model's x, y and z, as the Mixer takes them.
 - **speed** — SPEED — the model's time base, at 1.12.3 below Model Out. For a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1; for an animated model (Lissajous, turtle, pong, morph) it sets the playback rate. Models with no time base of their own (geometry, maps, analysis displays) take nothing from it.
-- **model** — Model — the model playing. The outer ring picks the category and the inner ring the model in it; OFF at the bottom of the outer ring powers the rack down, the same as the Console's Power switch, and every setting stays as it was.
+- **model** — Model — the model playing. The outer ring picks the category and the inner ring the model in it; At OFF, at the bottom of the outer ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
   - `off` · `Attractors` · `Maps` · `Solids` · `Geometry` · `Sequences` · `Scope` · `Embeddings` · `Audio` · `Math` · `Video`
 - **dt** — Lorenz — dt — how far the drawing jumps at each step. Smaller draws a finer line and moves more slowly. It is the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
 

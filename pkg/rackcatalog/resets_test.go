@@ -14,10 +14,7 @@ import (
 // patterns, and why.
 var resetless = map[string]string{
 	"bay-visual-0-sel-all": "it chooses the model, and none is the one to go back to",
-	"fam-*":                "it chooses the model, as MODEL does",
-	"stlfile-builtin":      "its first position is the file a person loaded, which may not be there",
 	"mix-??-*":             "it is a pin: a press takes it out",
-	"modmx-*":              "it shows the route of the cell chosen on the Mod matrix, not a setting of its own",
 	"gen-?-wave":           "off is its first detent, and it shares its cell with the output's dial",
 	"gen-?-out":            "off is its first detent, and it shares its cell with the wave's dial",
 	"scope*-tmode":         "one of the trigger's three small dials, in a cell whose reset is the level's",

@@ -6,38 +6,16 @@
 
 What plays: the radio, the video bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
 
-[Radio](#radio) · [Video](#video) · [Picture](#picture) · [Feedback](#feedback) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
+[Video](#video) · [Picture](#picture) · [Radio](#radio) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
 
 The number in front is the module's place on the panel: bay, column. Open
 **Controls** for every control's tooltip.
-
-## Radio
-
-![The Radio module](../img/module/radio.jpg)
-
-4.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station. FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
-
-<details><summary>Controls</summary>
-
-- **band** — Band — FM, AM, NET or FILE: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations; FILE holds songs of your own. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there
-- **country** — Country — the country to look in. Turn it, or click its display for the list, which says how many stations the directory has in each
-- **area** — Area — narrow the country to one state or region, or all of it. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
-- **tuned--- mem** — Dial — the station's name, the dial and how the station is doing, with the preset keys under them
-- **load** — Load — songs of your own on the FILE band, in place of those loaded before. The first starts at once. Songs and folders dropped anywhere on the page load too. A page cannot keep them: load them again on the next visit
-- **tune** — Tune — turn to move the needle along the dial a station at a time; its display reads the frequency, the name on NET, or the song's number on FILE. The station or song is put on air when the knob rests on it
-- **pos** — Position — where the song on air is, on the ring and on the display in minutes and seconds. Turn it to go somewhere else in the song, which moves once the knob rests. It does nothing for a station
-- **find** — Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
-- **seek** — Seek — the station or song before or after the one on air
-- **Power Loop** — Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on. On FILE it plays the song the needle is on, and goes on from where it was turned off
-- **Loop** — Loop — on, the song on air plays again and again. Off, the next song starts when one ends, and after the last one the Radio goes off. It is for songs, not stations
-
-</details>
 
 ## Video
 
 ![The Video module](../img/module/video.jpg)
 
-8.1 · Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, and a folder of the server's. What is on is the camera's picture to the whole rack: BEHIND, SKIN, SRC's cam, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy. Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last. TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest. Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so. TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them. A native rack plays the folder given with --videos on HOST, through ffmpeg, and has the camera on CAM. TV, FILE and SCREEN are for the page in a browser.
+4.1 · Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, and a folder of the server's. What is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy. Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last. TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest. Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so. TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them. A native rack plays the folder given with --videos on HOST, through ffmpeg, and has the camera on CAM. TV, FILE and SCREEN are for the page in a browser.
 
 <details><summary>Controls</summary>
 
@@ -61,52 +39,55 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Picture module](../img/module/picture.jpg)
 
-9.1 · Picture — four effects on whatever the camera has: a station, a video, a screen or the camera itself. Each has a switch of its own, and is off as the rack opens. With all of them off the picture is as it came. What they make is on the monitor and is what the models get: BEHIND, SKIN, SRC's cam, the Rutt-Etra and the shaders. The picture goes through them from left to right, and then through the Feedback module. While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col and edg here, fbk and trl on the Feedback module. A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
+5.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays. There are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came. What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders. The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. These two are made of the pictures before this one. They go by the picture's own time, so they stand still when the video is paused. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone. While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off. A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
 
 <details><summary>Controls</summary>
 
-- **Mirr** — Mirror — on, the picture is folded about its middle, as in a kaleidoscope.
-- **fold** — Fold — how many mirrors there are. With 1 the right half is seen on the left as well. With 6 there are twelve pieces round the middle.
-- **angl** — Mirror angle — how far round the mirrors stand, in degrees. It chooses which part of the picture is folded.
-- **Key** — Key — on, one color of the picture becomes transparent, as the green behind a weather map does. BEHIND and SKIN show what is behind it. Anywhere else it is dark.
+- **mirror** — Mirror — folds the picture about its middle, as in a kaleidoscope. The knob is how many mirrors there are. With 1 the right half is seen on the left as well. With 6 there are twelve pieces round the middle. Below 1 it is off.
+- **angle** — Mirror angle — how far round the mirrors stand, in degrees. It chooses which part of the picture is folded.
+- **feedback** — Feedback — shows the last picture in this one, wherever it is brighter, and the one before in that, as when a camera is pointed at its own monitor. The knob is how much of the last picture is left in the next. The more, the deeper the tunnel. At 0 it is off.
+- **key** — Key — makes one color of the picture transparent, as the green behind a weather map is. BEHIND and SKIN show what is behind it. Anywhere else it is dark. The knob is how far from HUE a color may be and still go, and below 0 it is off. Greys always stay.
 - **hue** — Key hue — which color goes, in degrees round the color circle: 0 is red, 60 yellow, 120 green, 180 cyan, 240 blue and 300 magenta.
-- **wide** — Key width — how far from HUE a color may be and still go. Greys always stay.
-- **Colr** — Color — on, the colors are turned round the color circle, and red and blue are pulled apart. Everything stays as bright as it was.
+- **zoom** — Feedback zoom — how fast the picture before grows, in doublings a second. Below 0 it shrinks into the middle.
+- **color** — Color — turns the colors round the color circle by HUE, and pulls red and blue apart. The knob is how far red goes to one side and blue to the other. At 0 they are where they were, and below that it is off. Everything stays as bright as it was.
 - **hue** — Color hue — how far the colors are turned, in degrees. At 120 red is green, green is blue and blue is red.
-- **splt** — Color split — how far red goes to one side and blue to the other. At 0 they are where they were.
-- **Edge** — Edges — on, only the outlines are left, in the colors of what they are round.
-- **gain** — Edge gain — how bright the outlines are. Turned up, faint ones are seen too.
+- **turn** — Feedback turn — how fast the picture before turns, in degrees a second. With ZOOM it makes a spiral.
+- **edges** — Edges — leaves only the outlines, in the colors of what they are round. The knob is how bright they are: turned up, faint ones are seen too. Below 0 it is off.
 - **mix** — Edge mix — how much of the picture is left under its outlines.
+- **side** — Feedback side — how fast the picture before goes to the side, in widths of the picture a second.
+- **trails** — Trails — what is bright and moves leaves a trail where it was. The knob is how long a trail takes to fade to half, in seconds. At 0 it is off.
+- **hue** — Trail hue — how fast the colors of a trail turn as it fades, in degrees a second.
+- **hue** — Feedback hue — how fast the colors turn as they go round, in degrees a second.
 
 </details>
 
-## Feedback
+## Radio
 
-<img src="../img/module/feedback.jpg" alt="The Feedback module" width="419" height="498" align="left">
+![The Radio module](../img/module/radio.jpg)
 
-9.5 · Feedback — two effects made of the pictures before this one: a camera that films its own monitor, and trails. Each has a switch of its own, and is off as the rack opens. They come after the Picture module's. They go by the picture's own time, so they stand still when the video is paused. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
+6.1 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station. FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
 <details><summary>Controls</summary>
 
-- **Fdbk** — Feedback — on, the last picture is seen in this one, wherever it is brighter, and the one before in that, as when a camera is pointed at its own monitor.
-- **gain** — Feedback gain — how much of the last picture is left in the next. The more, the deeper the tunnel.
-- **hue** — Feedback hue — how fast the colors turn as they go round, in degrees a second.
-- **zoom** — Feedback zoom — how fast the picture before grows, in doublings a second. Below 0 it shrinks into the middle.
-- **turn** — Feedback turn — how fast the picture before turns, in degrees a second. With ZOOM it makes a spiral.
-- **side** — Feedback side — how fast the picture before goes to the side, in widths of the picture a second.
-- **Trls** — Trails — on, what is bright and moves leaves a trail where it was.
-- **time** — Trail time — how long a trail takes to fade to half, in seconds.
-- **hue** — Trail hue — how fast the colors of a trail turn as it fades, in degrees a second.
+- **band** — Band — FM, AM, NET or FILE: the band on the dial. FM and AM hold the stations whose names give a frequency, as WRR 101.1 FM does; NET holds the internet-only stations; FILE holds songs of your own. Click its display for the list, which says how many were found on each. A preset or a link on another band turns it there
+- **country** — Country — the country to look in. Turn it, or click its display for the list, which says how many stations the directory has in each
+- **area** — Area — narrow the country to one state or region, or all of it. The directory's states are typed in by whoever added each station, so only those with a few stations are offered
+- **tuned--- mem** — Dial — the station's name, the dial and how the station is doing, with the preset keys under them
+- **load** — Load — songs of your own on the FILE band, in place of those loaded before. The first starts at once. Songs and folders dropped anywhere on the page load too. A page cannot keep them: load them again on the next visit
+- **tune** — Tune — turn to move the needle along the dial a station at a time; its display reads the frequency, the name on NET, or the song's number on FILE. The station or song is put on air when the knob rests on it
+- **pos** — Position — where the song on air is, on the ring and on the display in minutes and seconds. Turn it to go somewhere else in the song, which moves once the knob rests. It does nothing for a station
+- **find** — Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
+- **seek** — Seek — the station or song before or after the one on air
+- **Power Loop** — Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on. On FILE it plays the song the needle is on, and goes on from where it was turned off
+- **Loop** — Loop — on, the song on air plays again and again. Off, the next song starts when one ends, and after the last one the Radio goes off. It is for songs, not stations
 
 </details>
-
-<br clear="all">
 
 ## Keys
 
 ![The Keys module](../img/module/keys.jpg)
 
-12.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
+11.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
 
 <details><summary>Controls</summary>
 
@@ -155,7 +136,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Matrix module](../img/module/tm.jpg)
 
-13.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
+12.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
 
 <details><summary>Controls</summary>
 
@@ -190,9 +171,9 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Player
 
-<img src="../img/module/mp.jpg" alt="The Player module" width="147" height="498" align="right">
+<img src="../img/module/mp.jpg" alt="The Player module" width="147" height="498" align="left">
 
-14.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
+13.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
 
 <details><summary>Controls</summary>
 
@@ -210,7 +191,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Drums module](../img/module/drums.jpg)
 
-14.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
+13.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
 
 <details><summary>Controls</summary>
 
@@ -233,7 +214,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Looper module](../img/module/looper.jpg)
 
-15.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
+14.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
 
 <details><summary>Controls</summary>
 

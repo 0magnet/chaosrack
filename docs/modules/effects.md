@@ -15,108 +15,87 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Effects module](../img/module/effects.jpg)
 
-5.1 · Effects — changes the sound the rack is making while it plays: the radio, your songs, the instruments, or all of it. Nothing on the system has to be set up for it. What you hear is the changed sound in place of the plain one, and the models and meters draw it. It is off as the panel opens. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWL, then ECHO and VERB, and then through Sweep, Crush, Blend and Freeze. SRC and WET here are for all of them. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
+7.1 · Effects — changes the sound the rack is making while it plays: the radio, your songs, the instruments, the other programs of the machine, or all of it. This bay is for sound. The effects for the video are on Picture, in the Video bay. What you hear is the changed sound in place of the plain one, and the models and meters draw it. All of it is off as the panel opens. There are no switches. SOURCE says which sound goes through, and each effect has one knob that turns it on: the first of its knobs, with the effect's name on it. At the end of its travel, or in the middle where it goes both ways, the readout says off, and then the effect costs nothing. The middle button beside it turns it off, and on again where it was. Lines show which knobs are of one effect. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWEL, then ECHO and REVERB, and then through Sweep, Crush, Blend and Freeze. SOURCE, WET and LEVEL here are for all of them. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
 
 <details><summary>Controls</summary>
 
-- **src** — Source — which sound the effects are on. The others pass as they are. A sound still has to be on the speakers, at its pins on the Mixer, to be heard.
-  - `all` — all — everything the speakers play, and everything the rack's signal has in it: the capture and the generators are drawn changed too, though they may not be heard
-  - `rdio` — radio — the station or the song playing, or the stream the page was opened with
-  - `keys` — keys — the Keys
-  - `drum` — drums — the Drums
-  - `mtrx` — matrix — the Matrix's own notes. What it plays on the Keys and the Drums is theirs
-  - `loop` — looper — the Looper's four layers, each by itself
-  - `scne` — scene — a playing scene's own sound
+- **source** — Source — which sound the effects are on. The others pass as they are. A sound still has to be on the speakers, at its pins on the Mixer, to be heard. For the machine's sound this page has to be open on that machine, from chaosrack serve --audio with pactl there. Where it can not be had the display says so, and system does nothing. The programs then play to a sink nobody hears, this page plays what it captures of them, and its own sound stays on the speakers, so none of it goes round. It is as loud as the SOUNDS pins on the Mixer's two SPK rows. Turn past these places and nothing changes: the machine is rewired once the knob has stood there for a moment. Any other place puts it back, and so does stopping the server. No link and no Reset All rewires it.
 - **wet** — Wet — how much of what you hear is the changed sound. At 1 it is all of it, at 0 the plain sound alone, and between them some of each.
-- **On** — On — on, the sound of SRC goes through the effects whose knobs are up. Off, as the rack opens, it passes as it is and every knob stays where it is. ECHO and VERB start turned up a little, so there is something to hear at once. The Wobbulator has a switch of its own.
-- **drive** — Drive — turns the sound up until its peaks are flattened, as an amplifier does. It gets thicker and rougher. At 0 it is out of the way.
-- **fold** — Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. The sound gets bright and metallic. It comes after DRIVE. At 0 it is out of the way.
-- **vowl** — Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says which. At 0 it is out of the way.
-- **mouth** — Mouth — the vowel: ah at 0, eh in the middle and ee at 1. Does nothing while VOWL is 0.
-- **time** — Echo time — how many seconds after the sound its echo comes.
-- **fbk** — Feedback — how much of each echo is echoed again. At 0 there is one, and near the top they go on for a long time. They always die away.
-- **echo** — Echo — how loud the echoes are beside the sound. At 0 there are none.
+- **level** — Level — how loud the changed sound is. Some effects make it louder and some quieter, and this evens it out. 1 leaves it as it is.
+- **drive** — Drive — turns the sound up until its peaks are flattened, as an amplifier does. It gets thicker and rougher. At 0 it is off.
+- **vowel** — Vowel — puts a mouth over the sound, so that it sings a vowel. MOUTH says which. At 0 it is off.
+- **mouth** — Mouth — the vowel: ah at 0, eh in the middle and ee at 1. Does nothing while VOWEL is off.
+- **fold** — Fold — turns the peaks back down instead of cutting them off, again and again as it goes up. The sound gets bright and metallic. It comes after DRIVE. At 0 it is off.
+- **reverb** — Reverb — how loud the room around the sound is. At 0 it is off.
 - **size** — Size — how many seconds the reverb rings: a small room at the bottom, a cathedral at the top. A new size is made once the knob has been still for a moment.
-- **verb** — Reverb — how loud the room around the sound is. At 0 there is none.
+- **echo** — Echo — how loud the echoes are beside the sound. At 0 it is off.
+- **time** — Echo time — how many seconds after the sound its echo comes.
+- **feedback** — Feedback — how much of each echo is echoed again. At 0 there is one, and near the top they go on for a long time. They always die away.
 
 </details>
 
 ## Wobbulator
 
-![The Wobbulator module](../img/module/wobbulator.jpg)
+<img src="../img/module/wobbulator.jpg" alt="The Wobbulator module" width="419" height="498" align="left">
 
-5.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects: SRC and WET beside it are its own too, but not their switch, so it can be on alone. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
+7.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects, on the sound of SOURCE beside it. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
 
 <details><summary>Controls</summary>
 
-- **On** — On — on, the sound of SRC goes through the wobbulator. Off, as the rack opens, it does not, wherever MIX is.
+- **wave** — Wave — the shape of the new tone, and so how it sounds. It is the carrier's waveform.
+- **duty** — duty — how thin and bright the tone is: small is a buzz, large is fuller. The width of each output pulse, as a fraction of its period.
+- **mod** — Mod — how the new tone and the sound are combined. It is the modulator's topology.
+- **mix** — mix — how much of the new sound there is: 0 is the sound going in, 1 the changed one alone.
 - **gain** — gain — how far the new tune moves when yours does: 1 follows it note for note, 2 makes every step twice as large. The voltage-to-frequency slope: output pitch = gain × input pitch + offset.
 - **offset** — offset — moves every note of the new tune up by the same amount, in hertz. A transposition, and a floor.
 - **fmin** — lowest frequency — the new sound never goes below this, in hertz. It is the carrier's floor: a V/F converter cannot reach 0 Hz.
 - **fmax** — highest frequency — the new sound never goes above this, in hertz. It is the carrier's ceiling.
 - **glide** — glide — how smoothly the pitch follows: low jumps and glitches, high slides. Low is the faithful behavior.
-- **wave** — Wave — the shape of the new tone, and so how it sounds. It is the carrier's waveform.
-  - `square` — square — hollow
-  - `pulse` — pulse — a thin buzz. DUTY is how thin
-  - `sub/2` — sub/2 — a square an octave lower
-- **duty** — duty — how thin and bright the tone is: small is a buzz, large is fuller. The width of each output pulse, as a fraction of its period.
-- **mod** — Mod — how the new tone and the sound are combined. It is the modulator's topology.
-  - `ring` — ring — the two multiplied (four-quadrant). It clangs like a bell
-  - `AM` — AM — the tone turns the sound up and down (balanced), which keeps more of the original
-- **mix** — mix — how much of the new sound there is: 0 is the sound going in, 1 the changed one alone.
-- **Rout** — Rout — brings the sound of every other program here, to be put through the effects and heard. The programs play to a sink nobody hears, this page plays what it captures of them, and its own sound stays on the speakers, so none of it goes round. With SRC on all it goes through the effects. With none up it is heard as it was. It is as loud as the SOUNDS pins on the Mixer's two SPK rows. Off puts the sound back as it was, and so does stopping the server. It works on a page opened on the machine whose sound it is, from chaosrack serve --audio with pactl there.
 
 </details>
+
+<br clear="all">
 
 ## Sweep
 
 ![The Sweep module](../img/module/sweep.jpg)
 
-6.1 · Sweep — three effects that a slow wave moves by itself: a filter, a phaser and a flanger. Each has a switch of its own, and is off as the rack opens. They come after the Effects module and the Wobbulator, on the same SRC and with the same WET, and need neither of them on. The sound goes through the modules of the bay in this order: Sweep, Crush, Blend, Freeze, and through each from left to right. While an effect is on, its knobs are on the Mod matrix, by its first letters: FLT, PHS and FLG here.
+7.8 · Sweep — three effects that a slow wave moves by itself, a row each: a filter, a phaser and a flanger. The first knob of a row turns its effect on. They come after the Effects module and the Wobbulator, on the same SOURCE and with the same WET, and need neither of them on. The sound goes through the modules of the bays in this order: Sweep, Crush, Blend, Freeze, and through each effect by effect. While an effect is on, its knobs are on the Mod matrix, by its first letters: FLT, PHS and FLG here. A route never turns on an effect that is off.
 
 <details><summary>Controls</summary>
 
-- **Filt** — Filter — on, only part of the sound gets through, and which part goes slowly up and down. It is the "wah" of a synthesizer.
-- **type** — Filter type — which part of the sound gets through.
-  - `low` — low — what is below FREQ. The sound gets dark and opens up again
-  - `band` — band — what is around FREQ, thin as a telephone
-  - `high` — high — what is above FREQ. The bass goes
+- **filter** — Filter — lets only part of the sound through, and which part goes slowly up and down. It is the "wah" of a synthesizer.
+- **phaser** — Phaser — three narrow gaps move through the sound. It swirls, as an old electric piano or a jet far away does. The knob is how far they go: at 1 two octaves up and two down, at 0 they stand still, and below that it is off.
+- **flanger** — Flanger — adds the sound to itself a few thousandths of a second late, and how late keeps changing. It whooshes like a plane going over. The knob is how far it goes: at 0 it stands still and the sound is only hollow, and below that it is off.
 - **freq** — Filter frequency — where the filter's edge is, in hertz, in the middle of its sweep.
-- **reso** — Resonance — how much the filter rings at its edge. Low is smooth. High whistles as it sweeps.
-- **rate** — Filter rate — how many times a second the edge goes up and down.
-- **dpth** — Filter depth — how far it goes: at 1 three octaves up and three down, at 0 it stays at FREQ.
-- **Phas** — Phaser — on, three narrow gaps move through the sound. It swirls, as an old electric piano or a jet far away does.
-- **rate** — Phaser rate — how many times a second the gaps go up and down.
-- **dpth** — Phaser depth — how far they go: at 1 two octaves up and two down, at 0 they stand still.
-- **fbk** — Phaser feedback — how much of the result goes round again. The more, the sharper and more vocal it is.
 - **freq** — Phaser frequency — where the middle gap is, in hertz, in the middle of its way.
-- **wide** — Phaser width — how far apart left and right are. At 0 the gaps move alike, at 1 the ones on the left are up when the ones on the right are down.
-- **Flng** — Flanger — on, the sound is added to itself a few thousandths of a second late, and how late keeps changing. It whooshes like a plane going over.
-- **rate** — Flanger rate — how many times a second it goes up and down.
-- **dpth** — Flanger depth — how far it goes. At 0 it stands still and the sound is only hollow.
-- **fbk** — Flanger feedback — how much of the result goes round again. High sounds like a metal pipe.
 - **time** — Flanger time — how late the copy is on average, in thousandths of a second. Short is thin and sharp, long is a chorus.
+- **reso** — Resonance — how much the filter rings at its edge. Low is smooth. High whistles as it sweeps.
+- **feedback** — Phaser feedback — how much of the result goes round again. The more, the sharper and more vocal it is.
+- **feedback** — Flanger feedback — how much of the result goes round again. High sounds like a metal pipe.
+- **rate** — Filter rate — how many times a second the edge goes up and down.
+- **rate** — Phaser rate — how many times a second the gaps go up and down.
+- **rate** — Flanger rate — how many times a second it goes up and down.
+- **depth** — Filter depth — how far it goes: at 1 three octaves up and three down, at 0 it stays at FREQ.
+- **wide** — Phaser width — how far apart left and right are. At 0 the gaps move alike, at 1 the ones on the left are up when the ones on the right are down.
 - **wide** — Flanger width — how far apart left and right are, as WIDE on the phaser.
 
 </details>
 
 ## Crush
 
-<img src="../img/module/crush.jpg" alt="The Crush module" width="419" height="498" align="left">
+<img src="../img/module/crush.jpg" alt="The Crush module" width="282" height="498" align="right">
 
-6.7 · Crush — three effects that take the sound to pieces: a bit crusher, a frequency shifter and a stutter. Each has a switch of its own, and is off as the rack opens. They come after Sweep, on the bay's SRC and with its WET. On the Mod matrix they are CRU, SHF and STU.
+8.1 · Crush — three effects that take the sound to pieces, a row each: a bit crusher, a frequency shifter and a stutter. The first knob of a row turns its effect on. They come after Sweep, on the bay's SOURCE and with its WET. On the Mod matrix they are CRU, SHF and STU.
 
 <details><summary>Controls</summary>
 
-- **Crsh** — Bit crusher — on, the sound is made of few steps and few samples, as an old computer's or game's was. It is rough and buzzes.
-- **bits** — Bits — how many steps there are: twice as many for each bit. 1 is only up, down and nothing, 12 is hard to tell from the original. The steps are measured against the sound's own loudness, so quiet sound is crushed as much as loud sound.
+- **crush** — Crush — the sound is made of few steps and few samples, as an old computer's or game's was. It is rough and buzzes. The knob is how many bits there are, twice as many steps for each: 1 is only up, down and nothing, 12 is hard to tell from the original, and below 1 it is off. The steps are measured against the sound's own loudness, so quiet sound is crushed as much as loud sound.
+- **shift** — Shift — moves every tone in the sound by the same number of hertz, up or down. Notes go out of tune with themselves and sound like bells or robots. A few make the sound beat slowly, and a hundred or more make it metallic. In the middle, at 0, it is off. That is not a new pitch: PITCH, on Blend, does that.
+- **stutter** — Stutter — a short piece of the sound plays, is repeated, and then the next piece is taken. The knob is how many times each piece is heard. Below 2 it is off.
 - **rate** — Crusher rate — how many samples a second are kept. Low brings in high tones that were never played.
-- **Shft** — Frequency shifter — on, every tone in the sound moves by the same number of hertz. Notes go out of tune with themselves and sound like bells or robots. That is not a new pitch: PTCH, on Blend, does that.
-- **hz** — Shift — by how many hertz, up or down. A few make the sound beat slowly, and a hundred or more make it metallic.
-- **fbk** — Shifter feedback — how much of the result is shifted again, a moment later. Each echo is further away than the last, so it climbs or falls without end.
-- **Sttr** — Stutter — on, a short piece of the sound plays, is repeated, and then the next piece is taken.
+- **feedback** — Shifter feedback — how much of the result is shifted again, a moment later. Each echo is further away than the last, so it climbs or falls without end.
 - **time** — Stutter time — how long a piece is, in seconds. Very short pieces turn into a tone.
-- **reps** — Repeats — how many times each piece is heard.
 
 </details>
 
@@ -124,52 +103,45 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Blend
 
-![The Blend module](../img/module/blend.jpg)
+<img src="../img/module/blend.jpg" alt="The Blend module" width="419" height="498" align="left">
 
-7.1 · Blend — four effects that mix something else into the sound: the running model, the Keys, tuned strings, and another pitch of the sound itself. Each has a switch of its own, and is off as the rack opens. They come after Crush, on the bay's SRC and with its WET. On the Mod matrix they are MDL, VOC, STR and PIT.
+8.3 · Blend — four effects that mix something else into the sound: the Keys, the running model, tuned strings, and another pitch of the sound itself. The vocoder has the first column. The others have a row each. They come after Crush, on the bay's SOURCE and with its WET. On the Mod matrix they are VOC, MDL, STR and PIT.
 
 <details><summary>Controls</summary>
 
-- **Modl** — Model as an effect — on, the sound is multiplied by the signal of the model that is running, which is what Model Out plays. Each model sounds different: a chaotic one tears the sound, a steady one makes it ring. The model does not have to be on the speakers. SPD, on the model's own panel, is how fast its signal runs, and changes this effect the most. LVL there makes no difference. A model without a signal leaves the sound as it is.
-- **dpth** — Model depth — how much. At 1 only the multiplied sound is heard, below that some of the plain sound is left.
-- **sig** — Model signal — which two of the model's three outputs are used, the first on the left and the second on the right.
-  - `xy` — xy — X on the left and Y on the right
-  - `yz` — yz — Y on the left and Z on the right
-  - `zx` — zx — Z on the left and X on the right
-- **Vocd** — Vocoder — on, the Keys speak with the sound: a voice on the radio becomes a talking synthesizer that sings the notes you hold. Sounds with a lot in them, such as a sawtooth, are the clearest. While no key sounds, it plays the last chord held by itself, C major at first. The Keys are still heard beside it, unless they are taken off the speakers on the Mixer.
-- **frmt** — Formant — makes the voice smaller, to the right, or bigger, to the left. The notes stay the same.
-- **resp** — Response — how fast it follows, in seconds. Short is clear speech, long smears the words together.
-- **Strg** — Strings — on, the sound sets six strings ringing, tuned to the chord held on the Keys, and to C major before one was held. Drums turn into chords. A chord let go stays until the next.
-- **ring** — String ring — how many seconds the strings ring on.
+- **vocoder** — Vocoder — the Keys speak with the sound: a voice on the radio becomes a talking synthesizer that sings the notes you hold. Sounds with a lot in them, such as a sawtooth, are the clearest. The knob is how much of it there is over the plain sound: at 1 it is all you hear, and at 0 it is off. While no key sounds, it plays the last chord held by itself, C major at first. The Keys are still heard beside it, unless they are taken off the speakers on the Mixer.
+- **formant** — Formant — makes the voice smaller, to the right, or bigger, to the left. The notes stay the same.
+- **response** — Response — how fast it follows, in seconds. Short is clear speech, long smears the words together.
+- **model** — Model — multiplies the sound by the signal of the model that is running, which is what Model Out plays. Each model sounds different: a chaotic one tears the sound, a steady one makes it ring. The knob is how much: at 1 only the multiplied sound is heard, below that some of the plain sound is left, and at 0 it is off. The model does not have to be on the speakers. SPD, on the model's own panel, is how fast its signal runs, and changes this effect the most. LVL there makes no difference. A model without a signal leaves the sound as it is.
+- **strings** — Strings — the sound sets six strings ringing, tuned to the chord held on the Keys, and to C major before one was held. Drums turn into chords. A chord let go stays until the next. The knob is how many seconds the strings ring on, and below 0.2 it is off.
+- **harmony** — Harmony — a second note beside the sound, so many semitones from it: 7 is a fifth, 12 an octave. In the middle, at 0, there is none. It is heard with PITCH off as well.
+- **signal** — Model signal — which two of the model's three outputs MODEL uses, the first on the left and the second on the right.
 - **tone** — String tone — how bright they are. Low is a soft hum, high is wire.
-- **Ptch** — Pitch — on, the sound is played higher or lower at the same speed, with a second note beside it.
-- **tune** — Pitch tune — by how many semitones, up to an octave either way. At 0 it stays where it is.
-- **harm** — Harmony — how many semitones the second note is from the original: 7 is a fifth, 12 an octave. At 0 there is none.
+- **pitch** — Pitch — plays the sound higher or lower at the same speed, by so many semitones, up to an octave either way. In the middle, at 0, it is off.
 
 </details>
+
+<br clear="all">
 
 ## Freeze
 
 ![The Freeze module](../img/module/freeze.jpg)
 
-7.5 · Freeze — three effects that remember the sound: one holds a moment of it, one scatters it in grains, and one plays it off a tape. Each has a switch of its own, and is off as the rack opens. They come last in the bay, after Blend, on its SRC and with its WET. On the Mod matrix they are FRZ, GRN and TAP.
+8.6 · Freeze — three effects that remember the sound: one holds a moment of it, one scatters it in grains, and one plays it off a tape. FREEZE, GRAINS and TAPE turn them on. The tape's other knobs are the rest of the bottom row. They come last in the bays, after Blend, on the SOURCE and with the WET of the Effects module. On the Mod matrix they are FRZ, GRN and TAP.
 
 <details><summary>Controls</summary>
 
-- **Frez** — Freeze a moment — on, the sound of right now goes on and on like a held chord, whatever comes after. Off and on again takes another moment. In silence it waits for a sound.
-- **evry** — Every — takes a new moment every so many seconds. At 0 the first one stays.
+- **freeze** — Freeze a moment — on hold, the sound of right now goes on and on like a held chord, whatever comes after. Further up it takes a new moment every so many seconds. At the bottom it is off. The middle button beside it is the one to play: a press holds this moment, another lets go. In silence it waits for a sound.
 - **mix** — Freeze mix — how much of the held sound there is. At 1 it is all you hear, below that the sound goes on under it.
-- **Grns** — Grains — on, the last second or two is played again as a cloud of short pieces. A melody turns into a shimmer.
+- **tape** — Tape — the sound comes off a tape that does not run quite evenly. The button in the middle starts it and takes it off, and the ones above and below go a place up and down.
+- **grains** — Grains — plays the last second or two again as a cloud of short pieces. A melody turns into a shimmer. The knob is how much of what you hear is grains, and at 0 it is off.
+- **spray** — Spray — how far back the pieces are taken from by chance. At 0 all are of the sound just now, at 1 from up to a second and a half ago.
+- **wobble** — Wobble — how unevenly it runs. A little is an old cassette, a lot makes you seasick.
 - **size** — Grain size — how long a piece is, in thousandths of a second.
-- **dens** — Density — how many pieces begin each second. Few are drops, many are a cloud.
-- **spry** — Spray — how far back the pieces are taken from by chance. At 0 all are of the sound just now, at 1 from up to a second and a half ago.
 - **tune** — Grain tune — plays the pieces higher or lower, in semitones.
-- **mix** — Grain mix — how much of what you hear is grains. At 0 it is the plain sound.
-- **Tape** — Tape — on, the sound comes off a tape that does not run quite evenly. STOP and BACK work while it is on.
-- **wobl** — Wobble — how unevenly it runs. A little is an old cassette, a lot makes you seasick.
 - **rate** — Wobble rate — how many times a second the pitch goes up and down.
-- **time** — Tape time — how many seconds the tape takes to run down after STOP, and how long the pieces are that BACK plays.
-- **Stop** — Stop — on, the tape slows down to a stop and is silent. Off, it runs up again and is back at what plays now. Does nothing while TAPE is off.
-- **Back** — Backwards — on, the tape runs backwards, a piece at a time, so it never falls far behind. Does nothing while TAPE is off or STOP is on.
+- **density** — Density — how many pieces begin each second. Few are drops, many are a cloud.
+- **wide** — Grain width — how far to the left and the right the pieces are. At 0 all are in the middle.
+- **time** — Tape time — how many seconds the tape takes to run down on stop, and how long the pieces are that it plays backwards.
 
 </details>
