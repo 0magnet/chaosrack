@@ -104,6 +104,9 @@ func TestMathCycles(t *testing.T) {
 			t.Errorf("%s has no outline: %v", key, err)
 		}
 		cycle := cycled.Cycle()
+		if again := cycled.Cycle(); len(cycle.Places) > 0 && &again.Places[0] != &cycle.Places[0] {
+			t.Errorf("%s makes its waveform anew at every look, and so has it measured", key)
+		}
 		const rate, speed = 48000, 0.25
 		period := rate / (cycle.Hz * speed)
 		var out [3][]float32

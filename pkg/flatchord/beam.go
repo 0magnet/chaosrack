@@ -38,12 +38,13 @@ type Chord struct {
 	Solid    bool // time drawn upward
 	Other    bool // the sound is the one beside
 
-	made  chordMade
-	sums  [][]complex128 // the chords drawn, the flat one first
-	peaks []float64      // how loud each gets, 1 being the mean
-	mids  []float64      // where across the picture each has its middle
-	scale float64
-	heard float64
+	made   chordMade
+	sums   [][]complex128 // the chords drawn, the flat one first
+	peaks  []float64      // how loud each gets, 1 being the mean
+	mids   []float64      // where across the picture each has its middle
+	scale  float64
+	heard  float64
+	cycles [2]beampath.Cycle // the flat chord's sound and the other's, once asked for
 }
 
 type chordMade struct {
@@ -108,6 +109,7 @@ func (c *Chord) add() {
 		choices = append(choices, SignsShapiro(now.count))
 	}
 	c.sums, c.peaks, c.mids = nil, nil, nil
+	c.cycles = [2]beampath.Cycle{}
 	mean := math.Sqrt(float64(now.count))
 	across, high := -apartRoom*mean, 0.0
 	for _, s := range choices {
@@ -206,10 +208,14 @@ const cycleHz = 440
 // power, and the louder of the two peaks just fits.
 func (c *Chord) Cycle() beampath.Cycle {
 	c.add()
-	sum := c.sums[0]
+	picked := 0
 	if c.Other {
-		sum = c.sums[len(c.sums)-1]
+		picked = len(c.sums) - 1
 	}
+	if len(c.cycles[picked].Places) > 0 {
+		return c.cycles[picked]
+	}
+	sum := c.sums[picked]
 	k := 0.0
 	for _, p := range c.peaks {
 		k = max(k, p)
@@ -219,5 +225,6 @@ func (c *Chord) Cycle() beampath.Cycle {
 	for i, v := range sum {
 		out.Places[i] = beampath.Point{k * real(v), k * imag(v)}
 	}
+	c.cycles[picked] = out
 	return out
 }
