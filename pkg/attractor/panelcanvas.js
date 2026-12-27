@@ -6,7 +6,7 @@
   // The size of a tile, in the screen's pixels.
   var WIDE = 512, HIGH = 256;
   // How far past what shows tiles are painted ahead, and kept, in tiles.
-  var AHEAD = 2, KEPT = 5;
+  var AHEAD = 2, KEPT = 3;
   // How long a frame goes on painting tiles, in ms, where others stand in.
   var BUDGET = 10;
   // How long a size holds before the panel is painted at it, and how often
@@ -89,30 +89,40 @@
     }
   }
 
-  function tileAdd(p, col, row) {
-    var x = col * WIDE, y = row * HIGH, el = document.createElement("canvas");
-    el.width = Math.min(WIDE, p.width - x); el.height = Math.min(HIGH, p.height - y);
-    p.layer.appendChild(el);
-    p.tiles.set(col + "," + row, { el: el, g: el.getContext("2d"), x: x, y: y, col: col, row: row });
-    put(p, [x, y, el.width, el.height]);
+  // tilesStock makes all the tiles p will need, before a hand scrolls to them:
+  // the browser lays out its layers again for any new canvas.
+  function tilesStock(p, count) {
+    while (p.tiles.size + p.spare.length < count) {
+      var el = document.createElement("canvas");
+      el.width = WIDE; el.height = HIGH;
+      p.layer.appendChild(el);
+      p.spare.push({ el: el, g: el.getContext("2d") });
+    }
   }
 
-  // drop frees a canvas's memory at once, which WebKit counts.
-  function drop(map, key) {
-    var c = map.get(key);
-    c.el.width = c.el.height = 0;
-    c.el.remove();
-    map.delete(key);
+  // tileAdd paints the tile at col, row of p, on one that is to spare.
+  function tileAdd(p, col, row) {
+    if (!p.spare.length) tilesStock(p, p.tiles.size + 1);
+    var t = p.spare.shift();
+    t.x = col * WIDE; t.y = row * HIGH; t.col = col; t.row = row;
+    t.g.clearRect(0, 0, WIDE, HIGH);
+    p.tiles.set(col + "," + row, t);
+    put(p, [t.x, t.y, Math.min(WIDE, p.width - t.x), Math.min(HIGH, p.height - t.y)]);
   }
+
+  // free gives up a canvas's memory at once, which WebKit counts.
+  function free(el) { el.width = el.height = 0; el.remove(); }
+
   function dropPainting(p) {
     if (!p) return;
-    Array.from(p.tiles.keys()).forEach(function (k) { drop(p.tiles, k); });
+    p.tiles.forEach(function (t) { free(t.el); });
+    p.spare.forEach(function (t) { free(t.el); });
     p.layer.remove();
   }
 
   function paintingNew(scale) {
     var size = sheet.scaleSet(scale);
-    var p = { scale: scale, width: size[0], height: size[1], tiles: new Map(), layer: document.createElement("div") };
+    var p = { scale: scale, width: size[0], height: size[1], tiles: new Map(), spare: [], layer: document.createElement("div") };
     host.appendChild(p.layer);
     return p;
   }
@@ -122,7 +132,7 @@
     var key = [at.x, at.y, k, x, y, w, h].join(" ");
     if (el.boxKey === key) return;
     el.boxKey = key;
-    el.style.left = css(at.x + x * k); el.style.top = css(at.y + y * k);
+    el.style.transform = "translate(" + css(at.x + x * k) + "," + css(at.y + y * k) + ")";
     el.style.width = css(w * k); el.style.height = css(h * k);
   }
 
@@ -132,7 +142,7 @@
   }
 
   // tilesPaint paints the tiles of p that show and are not yet, then a few
-  // round them, and drops those far away. It answers whether all shown are.
+  // round them, and spares those out of reach. It answers whether all shown are.
   function tilesPaint(p, at, k) {
     if (at.right <= at.left || at.bottom <= at.top) return true;
     var cols = Math.ceil(p.width / WIDE), rows = Math.ceil(p.height / HIGH);
@@ -140,6 +150,7 @@
     var r0 = Math.floor(at.top / k / HIGH), r1 = Math.floor((at.bottom - 0.01) / k / HIGH);
     var until = performance.now() + BUDGET;
     for (var ring = 0; ring <= AHEAD; ring++) {
+      if (ring === 1 && !before) tilesStock(p, Math.min(cols, c1 - c0 + 1 + 2 * KEPT) * Math.min(rows, r1 - r0 + 1 + 2 * KEPT));
       for (var row = Math.max(0, r0 - ring); row <= Math.min(rows - 1, r1 + ring); row++) {
         for (var col = Math.max(0, c0 - ring); col <= Math.min(cols - 1, c1 + ring); col++) {
           if (p.tiles.has(col + "," + row)) continue;
@@ -151,9 +162,26 @@
       }
     }
     p.tiles.forEach(function (t, key) {
-      if (t.col < c0 - KEPT || t.col > c1 + KEPT || t.row < r0 - KEPT || t.row > r1 + KEPT) drop(p.tiles, key);
+      if (t.col < c0 - KEPT || t.col > c1 + KEPT || t.row < r0 - KEPT || t.row > r1 + KEPT) { p.tiles.delete(key); p.spare.push(t); }
     });
     return true;
+  }
+
+  // screensStock has a canvas for every hole, and for nothing else. All are made
+  // at once, seen or not, as for the tiles.
+  function screensStock() {
+    var kept = new Set(holes.map(function (h) { return h[0]; }));
+    screens.forEach(function (s, item) { if (!kept.has(item)) { free(s.el); screens.delete(item); } });
+    holes.forEach(function (h) {
+      var s = screens.get(h[0]);
+      if (!s) {
+        s = { el: document.createElement("canvas") };
+        s.g = s.el.getContext("2d");
+        host.insertBefore(s.el, host.firstChild);
+        screens.set(h[0], s);
+      }
+      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; }
+    });
   }
 
   // screensDraw copies the panel's screens that show, as the page last drew
@@ -162,25 +190,19 @@
     var off = document.body.classList.contains("rack-unpowered");
     holes.forEach(function (h) {
       var s = screens.get(h[0]), src = R.els[h[0]];
-      if (!src || !src.isConnected || !src.width || !src.height || h[3] < 2 || h[4] < 2 ||
-          h[1] * k > at.right || (h[1] + h[3]) * k < at.left || h[2] * k > at.bottom || (h[2] + h[4]) * k < at.top) {
-        if (s) drop(screens, h[0]);
-        return;
-      }
-      if (!s) {
-        s = { el: document.createElement("canvas") };
-        s.g = s.el.getContext("2d");
-        host.insertBefore(s.el, host.firstChild);
-        screens.set(h[0], s);
-      }
-      if (s.el.width !== h[3] || s.el.height !== h[4]) { s.el.width = h[3]; s.el.height = h[4]; }
       boxSet(s.el, at, k, h[1], h[2], h[3], h[4]);
+      if (h[1] * k > at.right || (h[1] + h[3]) * k < at.left || h[2] * k > at.bottom || (h[2] + h[4]) * k < at.top) return;
       s.g.fillStyle = "#000";
       s.g.fillRect(0, 0, h[3], h[4]);
-      if (off) return;
+      if (off || !src || !src.isConnected || !src.width || !src.height) return;
       try { s.g.drawImage(src, 0, 0, h[3], h[4]); } catch (e) { return; }
       stats.copies++;
     });
+  }
+
+  function holesTake() {
+    holes = sheet.holes().filter(function (h) { return h[3] > 1 && h[4] > 1; });
+    screensStock();
   }
 
   // panelRead takes in what changed, and is whether all is to be painted anew.
@@ -191,7 +213,7 @@
     stats.reads++; stats.readMs += performance.now() - from;
     if (rects === true) return true;
     if (rects && rects.length && painting) {
-      holes = sheet.holes();
+      holesTake();
       for (var i = 0; i < rects.length; i += 4) put(painting, rects.slice(i, i + 4));
     }
     return false;
@@ -213,7 +235,7 @@
       if (before && painting) dropPainting(painting); else before = painting;
       // A size the hand is still changing is not painted at.
       painting = paintingNew(painting && now - wantAt <= SETTLED ? painting.scale : want);
-      holes = sheet.holes();
+      holesTake();
     }
     // A pixel of the painting on the screen, which is less or more than one
     // while the panel's size changes under two fingers.
