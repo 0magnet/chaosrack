@@ -61,5 +61,5 @@ func (h *heard) snugView(v *rasterview.View, w, ht int) {
 	h.quad = &q
 	halfW, halfH := q.BR[0], q.TL[1]
 	size := attractor.GridFill * min(aspect/halfW, 1/halfH) / min(aspect, 1)
-	v.Scale *= size * math.Hypot(halfW, halfH) / zoomScale(0, 0)
+	v.Scale *= size * math.Hypot(halfW, halfH) / zoomScale(0)
 }

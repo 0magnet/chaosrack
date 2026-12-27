@@ -1345,14 +1345,14 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if img, shown, err := r.shaderScene(key, true, shd, shdErr, rec, look.bg, w, h); shown {
 		return img, err
 	}
-	if isAnalyzer(key) || isTerminalModel(key) || isPicture(key) {
+	if drawnFlat(key) {
 		// A flat analyzer, or a terminal animation's screen, drawn over the whole scene as the page draws it
 		// over its canvas (analyzers.go).
 		s.key, s.err = key, nil
 		s.setShown(nil)
 		v := rasterview.View{
 			AngleX: drawn[0], AngleY: drawn[1], AngleZ: drawn[2],
-			Scale:       zoomScale(zoom, 0),
+			Scale:       zoomScale(zoom),
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
@@ -1361,11 +1361,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		s.scale = v.Scale
 		stagesPose(plans, drawn, zoom)
 		r.pathFigures(key, sheet, plans, paused, run, speed, attractor.FramesElapsed(dt*1000), look.dots)
-		own := r.stagesBeside(plans, look, shape, w)
-		if isPicture(key) {
-			return videoPicture(heard, v, g, w, h, look.bg, bd, rec, own), nil
-		}
-		return flatPicture(heard, v, g, w, h, look.bg, rec, own), nil
+		return flatPicture(heard, v, g, w, h, look.bg, bd, rec, r.stagesBeside(plans, look, shape, w)), nil
 	}
 	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
 	framed := s.framedAlready(key, framingOf)
@@ -1577,11 +1573,11 @@ func toPixels(img *rackpic.Image, bg [3]float32, m *image.RGBA) {
 	}
 }
 
-// zoomScale is the fraction of the frame a model reaching reach fills at the
-// View module's Zoom: 0.85 at zero, grown as the page's camera grows it by
-// coming nearer (zoomGrow).
-func zoomScale(zoom, reach float64) float64 {
-	return 0.85 * zoomGrow(zoom, reach)
+// zoomScale is the fraction of the frame a model fills at the View module's
+// Zoom: 0.85 at zero, grown as the page's camera grows it by coming nearer
+// (zoomGrow).
+func zoomScale(zoom float64) float64 {
+	return 0.85 * zoomGrow(zoom, 0)
 }
 
 // zoomGrow is how much larger the model's middle shows at zoom than at

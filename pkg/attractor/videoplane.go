@@ -28,12 +28,6 @@ func VideoPlaneHalves(w, h int) (halfW, halfH float64) {
 	return halfH * aspect, halfH
 }
 
-// videoPlaneOutline is the box's corners, for the view to be fitted to.
-var videoPlaneOutline = [][3]float64{
-	{-VideoPlaneHalfW, -VideoPlaneHalfH, 0}, {VideoPlaneHalfW, -VideoPlaneHalfH, 0},
-	{-VideoPlaneHalfW, VideoPlaneHalfH, 0}, {VideoPlaneHalfW, VideoPlaneHalfH, 0},
-}
-
 // planeFills reports whether F, BEHIND's first button, has model mode fill the
 // screen face-on.
 func planeFills(mode string) bool { return isSpectroSurface(mode) || mode == modelVideo.Key } //nolint:unused // only the js build has the button

@@ -285,9 +285,7 @@ func (r *Rack) hear(key string, w int) (h heard) {
 			h.wide = true
 		}
 	case isPicture(key):
-		h.quad, h.holes = r.videoPlane()
-		h.boxed = true
-		h.fill = r.value("spect-fill") == "1"
+		r.videoPlaneHear(&h)
 	case key == "termanim":
 		h.quad = r.animFigure()
 	case key == "desk":

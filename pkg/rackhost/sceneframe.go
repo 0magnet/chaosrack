@@ -158,7 +158,10 @@ func (r *Rack) recordOne(key string, fig attractor.Figure, o attractor.DrawOptio
 
 // flatPicture is a flat model's picture w by h on bg (pictureCells), or,
 // with rec set, the picture recorded in rec for the GPU and no image.
-func flatPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float32, rec *sceneRecord, own stageDraw) *rackpic.Image {
+func flatPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float32, bd *image.RGBA, rec *sceneRecord, own stageDraw) *rackpic.Image {
+	if h.boxed {
+		return videoPicture(h, v, g, w, ht, bg, bd, rec, own)
+	}
 	if rec != nil {
 		recordPictureCells(h, v, g, w, ht, rec.frame, own)
 		rec.used, rec.tint = true, bg

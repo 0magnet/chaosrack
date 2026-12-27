@@ -31,17 +31,18 @@ func (r *Rack) camPicture() *videoin.Frame {
 	return c.test
 }
 
-// videoPlane is the Video model's plane, and whether parts of it may be
-// transparent. Called with r.mu held.
-func (r *Rack) videoPlane() (q *rasterview.Quad, holes bool) {
-	f := r.camPicture()
-	return planeOf(f.RGBA(), f.Holes), f.Holes
+// drawnFlat reports whether model key is a picture and not a figure.
+func drawnFlat(key string) bool {
+	return isAnalyzer(key) || isTerminalModel(key) || isPicture(key)
 }
 
-// planeOf is pic on a plane as large as the Video model's box holds it.
-func planeOf(pic *image.RGBA, holes bool) *rasterview.Quad {
-	w, h := attractor.VideoPlaneHalves(pic.Rect.Dx(), pic.Rect.Dy())
-	return planeQuad(pic, w, h, holes)
+// videoPlaneHear puts the Video model's plane in h, as large as the box holds
+// it. Called with r.mu held.
+func (r *Rack) videoPlaneHear(h *heard) {
+	f := r.camPicture()
+	halfW, halfH := attractor.VideoPlaneHalves(f.W, f.H)
+	h.quad = planeQuad(f.RGBA(), halfW, halfH, f.Holes)
+	h.boxed, h.holes, h.fill = true, f.Holes, r.value("spect-fill") == "1"
 }
 
 func planeQuad(pic *image.RGBA, halfW, halfH float64, holes bool) *rasterview.Quad {
@@ -67,7 +68,7 @@ func (h heard) planePosed(v rasterview.View, at image.Rectangle) (*rasterview.Qu
 		return q, rasterview.View{Scale: math.Hypot(aspect, 1) / min(aspect, 1), PixelAspect: v.PixelAspect}
 	}
 	size := attractor.GridFill * min(aspect/attractor.VideoPlaneHalfW, 1/attractor.VideoPlaneHalfH) / min(aspect, 1)
-	v.Scale *= size * math.Hypot(h.quad.BR[0], h.quad.TL[1]) / zoomScale(0, 0)
+	v.Scale *= size * math.Hypot(h.quad.BR[0], h.quad.TL[1]) / zoomScale(0)
 	return h.quad, v
 }
 
@@ -91,7 +92,7 @@ func (h heard) ground(at image.Rectangle) *image.RGBA {
 	return m
 }
 
-// videoPicture is flatPicture for the Video model, whose bd is what BEHIND has.
+// videoPicture is flatPicture for the Video model. BEHIND's bd is seen behind it.
 func videoPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float32, bd *image.RGBA, rec *sceneRecord, own stageDraw) *rackpic.Image {
 	h.behind = bd
 	if rec == nil {
@@ -105,5 +106,7 @@ func videoPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float3
 		h = heard{quad: &rasterview.Quad{Pic: pictureCells(h, v, g, w, ht, own)}, fill: true}
 		g = gridSet{n: 1}
 	}
-	return flatPicture(h, v, g, w, ht, bg, rec, own)
+	recordPictureCells(h, v, g, w, ht, rec.frame, own)
+	rec.used, rec.tint = true, bg
+	return nil
 }

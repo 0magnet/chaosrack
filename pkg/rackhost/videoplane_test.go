@@ -140,7 +140,7 @@ func TestVideoIsSeenThroughWhereItIsTransparent(t *testing.T) {
 		behind.Pix[i+1], behind.Pix[i+3] = 180, 255
 	}
 	r.mu.Lock()
-	h := r.hear("video", true, 160)
+	h := r.hear("video", 160)
 	r.mu.Unlock()
 	v0 := rasterFront()
 	m := videoPicture(h, v0, gridSet{n: 1}, 160, 90, [3]float32{}, behind, nil, nil)
@@ -175,7 +175,7 @@ func TestVideoIsRecordedForTheGPUAsAPlane(t *testing.T) {
 }
 
 func rasterFront() rasterview.View {
-	return rasterview.View{Scale: zoomScale(0, 0), PixelAspect: 1}
+	return rasterview.View{Scale: zoomScale(0), PixelAspect: 1}
 }
 
 func newRecordFrame() *sceneframe.Frame { return &sceneframe.Frame{Size: image.Pt(160, 90)} }
