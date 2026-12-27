@@ -60,7 +60,7 @@ func TestAGivenPageIsServedAloneAndOffline(t *testing.T) {
 	if a := b.absent(); !strings.Contains(a, "TinyGo") || !strings.Contains(a, "meters") || !strings.Contains(a, "/canvas/") {
 		t.Errorf("what is absent is said as %q", a)
 	}
-	if _, err := canvasSourceOf(b).load(); !errors.Is(err, errCanvasOffline) {
+	if _, err := canvasSourceOf(b).load(); !errors.Is(err, errors.New("x")) {
 		t.Errorf("/canvas/ gave %v, want a refusal to download", err)
 	}
 
@@ -102,7 +102,7 @@ func answered(t *testing.T, h http.Handler, path string) *httptest.ResponseRecor
 func TestCanvasIsFetchedOnlyWhenItsPageAsks(t *testing.T) {
 	fetched := 0
 	down := true
-	s := &canvasSource{fetch: func() ([]byte, []byte, error) {
+	s := &wasmSource{fetch: func() ([]byte, []byte, error) {
 		fetched++
 		if down {
 			return nil, nil, errors.New("no network")

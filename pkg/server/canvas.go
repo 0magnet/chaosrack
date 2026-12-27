@@ -4,11 +4,8 @@ package server
 
 import (
 	"bytes"
-	"errors"
-	"log"
 	"net/http"
 	"strconv"
-	"sync"
 
 	"github.com/gin-gonic/gin"
 
@@ -19,64 +16,21 @@ import (
 // canvasURL is where the canvas-only rack is served, here and on the site.
 const canvasURL = "/canvas/"
 
-// errCanvasOffline is /canvas/ on a serve that may download nothing.
-var errCanvasOffline = errors.New("this server was started with --wasm, which downloads nothing. " +
-	"Compile the canvas-only rack too and give it with a second --wasm (docs/canvas-only.md)")
-
-// canvasSource gives the canvas-only rack's build, which this binary may have
-// to download when it is first asked for.
-type canvasSource struct {
-	mu    sync.Mutex
-	build wasmBuild
-	fetch func() (wasm, wasmExec []byte, err error)
-}
-
-// load is the build. Requests during a download wait for that one, and one
-// that failed is tried again by the next request.
-func (s *canvasSource) load() (wasmBuild, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.build.present() {
-		return s.build, nil
-	}
-	wasm, exec, err := s.fetch()
-	if err != nil {
-		return wasmBuild{}, err
-	}
-	s.build = wasmBuild{wasm: wasm, exec: exec}
-	return s.build, nil
-}
-
 // canvasSourceOf is where b's serve gets the canvas-only rack.
-func canvasSourceOf(b pageBuilds) *canvasSource {
-	s := &canvasSource{build: b.canvas, fetch: func() ([]byte, []byte, error) { return wasmfetch.CanvasEnsure(log.Printf) }}
-	if b.offline {
-		s.fetch = func() ([]byte, []byte, error) { return nil, nil, errCanvasOffline }
-	}
-	return s
+func canvasSourceOf(b pageBuilds) *wasmSource {
+	return wasmSourceOf(b.canvas, wasmfetch.CanvasEnsure, b.errOffline(canvasURL, "cmd/chaosrack-canvas", "canvas-only.md"))
 }
 
 // mountCanvas serves the canvas-only rack (docs/canvas-only.md). Its build is
 // asked for by its own page only.
-func mountCanvas(r *gin.Engine, s *canvasSource) {
+func mountCanvas(r *gin.Engine, s *wasmSource) {
 	page := func(c *gin.Context) {
 		c.Data(http.StatusOK, "text/html;charset=utf-8", canvasPage(pageAudioFeed(c.Request) != ""))
 	}
 	r.GET(canvasURL, page)
 	r.GET(canvasURL+"index.html", page)
-	file := func(contentType string, of func(wasmBuild) []byte) gin.HandlerFunc {
-		return func(c *gin.Context) {
-			b, err := s.load()
-			if err != nil {
-				log.Printf("canvas: %v", err)
-				c.String(http.StatusServiceUnavailable, "%s", err.Error())
-				return
-			}
-			serveAsset(c, contentType, of(b))
-		}
-	}
-	r.GET(canvasURL+"wasm_exec.js", file("application/javascript", func(b wasmBuild) []byte { return b.exec }))
-	r.GET(canvasURL+"chaosrack-canvas.wasm", file("application/wasm", func(b wasmBuild) []byte { return b.wasm }))
+	r.GET(canvasURL+"wasm_exec.js", s.file("application/javascript", func(b wasmBuild) []byte { return b.exec }))
+	r.GET(canvasURL+"chaosrack-canvas.wasm", s.file("application/wasm", func(b wasmBuild) []byte { return b.wasm }))
 }
 
 // canvasPage is the page, told to take this computer's sound from /ws when

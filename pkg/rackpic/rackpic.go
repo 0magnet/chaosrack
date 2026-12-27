@@ -43,6 +43,13 @@ var (
 	scriptMade string
 )
 
+// PaintScript defines window.__rackpaint, a collector of its own for the
+// page to draw its panel from (attractor panelcanvas_js.go): what Script's
+// has less what is not drawn, and with each switch's state.
+func PaintScript() string {
+	return strings.NewReplacer("__RACKPIC_USE__", "paint", "window.__rackpic", "window.__rackpaint").Replace(Script())
+}
+
 //go:embed collect.js
 var script string
 
@@ -170,6 +177,9 @@ type Item struct {
 	// right draws them (panel.css .punit-grid): the period, then from, to
 	// and color of each band, from the box's left edge.
 	Stripes []float64 `json:"st,omitempty"`
+	// Switch is a switch's track in a PaintScript picture, 1 off and 2 on,
+	// which its thumb is drawn from.
+	Switch int `json:"sw,omitempty"`
 }
 
 // Pointer reports whether the item is a knob's pointer.

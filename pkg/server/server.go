@@ -59,7 +59,7 @@ func init() {
 	runCmd.Flags().StringVarP(&bindAddr, "bind", "b", "", "address to bind (default 127.0.0.1, this machine only; 0.0.0.0 to serve the LAN)")
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
-	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (docs/install.md, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters and cmd/chaosrack-canvas")
+	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (docs/install.md, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters, cmd/chaosrack-canvas and cmd/chaosrack-hybrid")
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
@@ -77,6 +77,8 @@ var runCmd = &cobra.Command{
   /tinygo/    the TinyGo build only (when this binary includes it)
   /canvas/    the rack drawn on one canvas (docs/canvas-only.md), downloaded
               when it is first opened if this binary does not include it
+  /hybrid/    the Go build with its panel drawn on canvases (docs/hybrid.md),
+              downloaded in the same way
 
 The page fetches its wasm by default. Use --inline to put the wasm in the HTML
 instead, so a saved copy of the page runs by itself.
@@ -150,21 +152,9 @@ panel), ctl and rack reach it.`,
 		// static HTML picks the runtime from the query, so it works on GitHub
 		// Pages). Falls back to Go-only if this build has no TinyGo asset.
 		dualPage := func(c *gin.Context) {
-			d := htmlTemplateData{
-				HostConfig:    hostConfigJS(c.Request),
-				AudioFeed:     pageAudioFeed(c.Request),
-				WobbulateCtl:  wobbulateCtlOffered() && trustedPageHost(c.Request),
-				Routed:        routedUnasked(),
-				Music:         musicOffered(c.Request),
-				Videos:        videosOffered(c.Request),
-				Relay:         ownFolderOffered(c.Request),
-				Title:         "Go",
-				CanonicalPath: "",
-				Debug:         debugMode,
-				Dual:          hasTinygo,
-				WasmSwitch:    dualSwitch,
-				GoWasmExecJs:  htmpl.JS(builds.page.exec), //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
-			}
+			d := pageOffered(c)
+			d.Dual, d.WasmSwitch = hasTinygo, dualSwitch
+			d.GoWasmExecJs = htmpl.JS(builds.page.exec) //nolint:gosec // a wasm_exec.js of this binary or of a Go toolchain — not request data
 			// Inlined, the dual page carries BOTH runtimes — 9.5 MB transferred
 			// to run one of them. Fetched, only the one selected is asked for.
 			if inlineWasm {
@@ -329,6 +319,7 @@ panel), ctl and rack reach it.`,
 		bc := broadcastMount(r1)
 		hub := mountRackLink(r1, bc)
 		mountCanvas(r1, canvasSourceOf(builds))
+		mountHybrid(r1, hybridSourceOf(builds), builds.page.exec, pageOffered)
 		mountPairing(ctx)
 		mountScene(r1)
 		mountShader(r1)
@@ -361,6 +352,7 @@ panel), ctl and rack reach it.`,
 			fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
 		}
 		fmt.Printf("  Canvas only: http://%s%s\n", at, canvasURL)
+		fmt.Printf("  Hybrid:      http://%s%s\n", at, hybridURL)
 		if streamSource != "" {
 			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
 		}
@@ -404,6 +396,22 @@ func fetchedFrom(url string) string {
 		return ""
 	}
 	return url
+}
+
+// pageOffered is what this server has for the page c asks for, whichever
+// build it runs.
+func pageOffered(c *gin.Context) htmlTemplateData {
+	return htmlTemplateData{
+		HostConfig:   hostConfigJS(c.Request),
+		AudioFeed:    pageAudioFeed(c.Request),
+		WobbulateCtl: wobbulateCtlOffered() && trustedPageHost(c.Request),
+		Routed:       routedUnasked(),
+		Music:        musicOffered(c.Request),
+		Videos:       videosOffered(c.Request),
+		Relay:        ownFolderOffered(c.Request),
+		Title:        "Go",
+		Debug:        debugMode,
+	}
 }
 
 func serveInlineWasm(c *gin.Context, data htmlTemplateData) {

@@ -41,6 +41,9 @@ type Canvas struct {
 	// scrollbarOff leaves the panel's scrollbar out, for a picture nobody turns.
 	scrollbarOff bool
 
+	// sheet is a Sheet's: its screens are holes in it.
+	sheet bool
+
 	// Image is the window's pixels, opaque.
 	Image *image.RGBA
 

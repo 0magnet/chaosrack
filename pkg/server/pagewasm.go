@@ -13,6 +13,7 @@ import (
 
 	"github.com/0magnet/chaosrack/assets/canvaswasm"
 	"github.com/0magnet/chaosrack/assets/gowasm"
+	"github.com/0magnet/chaosrack/assets/hybridwasm"
 	"github.com/0magnet/chaosrack/assets/metersworker"
 	"github.com/0magnet/chaosrack/assets/tinywasm"
 	"github.com/0magnet/chaosrack/pkg/wasmfetch"
@@ -28,6 +29,7 @@ const (
 	programPage   = "github.com/0magnet/chaosrack"
 	programMeters = programPage + "/cmd/wasmmeters"
 	programCanvas = programPage + "/cmd/chaosrack-canvas"
+	programHybrid = programPage + "/cmd/chaosrack-hybrid"
 )
 
 // wasmBuild is one wasm file with the wasm_exec.js that starts it and the
@@ -42,6 +44,7 @@ type pageBuilds struct {
 	// meters is the analyzers' worker; its exec is the script that loads it.
 	meters wasmBuild
 	canvas wasmBuild
+	hybrid wasmBuild
 	// offline is set by --wasm: what is not here is not downloaded.
 	offline bool
 	// from says which page this is, in one line.
@@ -72,7 +75,8 @@ func pageBuildsLoad(files []string) (pageBuilds, error) {
 // pageBuildsOf is the builds in files, told apart by the program each records.
 // here is the commit of this program, "" where it is not known.
 func pageBuildsOf(files []string, t wasmfile.Toolchains, here string) (pageBuilds, error) {
-	b := pageBuilds{offline: true, canvas: wasmBuild{wasm: canvaswasm.Wasm, exec: canvaswasm.WasmExec}}
+	b := pageBuilds{offline: true, canvas: wasmBuild{wasm: canvaswasm.Wasm, exec: canvaswasm.WasmExec},
+		hybrid: wasmBuild{wasm: hybridwasm.Wasm, exec: hybridwasm.WasmExec}}
 	var pageGo, metersGo string
 	var meters wasmfile.Build
 	for _, name := range files {
@@ -89,9 +93,9 @@ func pageBuildsOf(files []string, t wasmfile.Toolchains, here string) (pageBuild
 			meters, metersGo = w, w.Go
 			continue
 		}
-		if w.Program != programPage && w.Program != programCanvas {
-			return b, fmt.Errorf("--wasm %s: it is the program %q, and serve takes %s, %s and %s",
-				name, w.Program, programPage, programMeters, programCanvas)
+		if w.Program != programPage && w.Program != programCanvas && w.Program != programHybrid {
+			return b, fmt.Errorf("--wasm %s: it is the program %q, and serve takes %s, %s, %s and %s",
+				name, w.Program, programPage, programMeters, programCanvas, programHybrid)
 		}
 		exec, execFrom, warning, err := w.Shim(t, gowasm.WasmExec)
 		if err != nil {
@@ -105,6 +109,10 @@ func pageBuildsOf(files []string, t wasmfile.Toolchains, here string) (pageBuild
 		}
 		sum := sha256.Sum256(wasm)
 		build := wasmBuild{wasm: wasm, exec: exec, stamp: []byte(hex.EncodeToString(sum[:8]))}
+		if w.Program == programHybrid {
+			b.hybrid = build
+			continue
+		}
 		if w.Program == programCanvas {
 			b.canvas = build
 			continue
@@ -141,7 +149,10 @@ func (b pageBuilds) absent() string {
 		out = append(out, "the meters worker (the page runs its analyzers itself)")
 	}
 	if !b.canvas.present() {
-		out = append(out, "/canvas/")
+		out = append(out, canvasURL)
+	}
+	if !b.hybrid.present() {
+		out = append(out, hybridURL)
 	}
 	return strings.Join(out, ", ")
 }

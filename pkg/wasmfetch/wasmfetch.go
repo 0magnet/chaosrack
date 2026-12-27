@@ -15,8 +15,9 @@
 // is the one that commit's source makes; where CI has not published that one
 // (not yet, or no longer), the newest is used and Ensure says so.
 //
-// The canvas-only rack is a bundle of its own, which CanvasEnsure fetches
-// when its page is first asked for, so the page's download does not hold it.
+// The canvas-only rack and the hybrid page are bundles of their own, which
+// CanvasEnsure and HybridEnsure fetch
+// when their pages are first asked for, so the page's download holds neither.
 package wasmfetch
 
 import (
@@ -35,6 +36,7 @@ import (
 
 	"github.com/0magnet/chaosrack/assets/canvaswasm"
 	"github.com/0magnet/chaosrack/assets/gowasm"
+	"github.com/0magnet/chaosrack/assets/hybridwasm"
 	"github.com/0magnet/chaosrack/assets/metersworker"
 	"github.com/0magnet/chaosrack/assets/tinywasm"
 	"github.com/0magnet/chaosrack/pkg/wasmfile"
@@ -66,6 +68,7 @@ type archive struct {
 var (
 	pageArchive   = archive{base: "chaosrack-wasm", files: names, needs: names[:2]}
 	canvasArchive = archive{base: "chaosrack-canvas", files: canvasNames, needs: canvasNames}
+	hybridArchive = archive{base: "chaosrack-hybrid", files: hybridNames, needs: hybridNames}
 )
 
 // name is the bundle's name for commit, or the newest's for none.
@@ -93,6 +96,9 @@ var names = []string{
 
 // canvasNames are the files of the canvas-only rack's bundle.
 var canvasNames = []string{"canvaswasm/chaosrack-canvas.wasm", "canvaswasm/wasm_exec.js"}
+
+// hybridNames are the files of the hybrid page's bundle.
+var hybridNames = []string{"hybridwasm/chaosrack-hybrid.wasm", "hybridwasm/wasm_exec.js"}
 
 // Read is the page's bundle in a gzipped tar.
 func Read(r io.Reader) (Bundle, error) { return pageArchive.read(r) }
@@ -293,14 +299,25 @@ func Ensure(logf func(format string, a ...any)) (from string, err error) {
 // CanvasEnsure is the canvas-only rack's wasm and its wasm_exec.js: this
 // binary's, or the published build, downloaded once.
 func CanvasEnsure(logf func(format string, a ...any)) (wasm, wasmExec []byte, err error) {
-	if len(canvaswasm.Wasm) > 0 && len(canvaswasm.WasmExec) > 0 {
-		return canvaswasm.Wasm, canvaswasm.WasmExec, nil
+	return ensureOwn(logf, "the canvas-only rack", canvaswasm.Wasm, canvaswasm.WasmExec, canvasArchive)
+}
+
+// HybridEnsure is the same for the page with its panel on canvases.
+func HybridEnsure(logf func(format string, a ...any)) (wasm, wasmExec []byte, err error) {
+	return ensureOwn(logf, "the hybrid page", hybridwasm.Wasm, hybridwasm.WasmExec, hybridArchive)
+}
+
+// ensureOwn is wasm and wasmExec, or where this binary has none what is
+// published as a, whose files are those two.
+func ensureOwn(logf func(format string, a ...any), what string, wasm, wasmExec []byte, a archive) ([]byte, []byte, error) {
+	if len(wasm) > 0 && len(wasmExec) > 0 {
+		return wasm, wasmExec, nil
 	}
-	b, err := DefaultSource(logf).archive(canvasArchive, Commit())
+	b, err := DefaultSource(logf).archive(a, Commit())
 	if err != nil {
-		return nil, nil, fmt.Errorf("this binary was built without the canvas-only rack, and it could not be downloaded: %w", err)
+		return nil, nil, fmt.Errorf("this binary was built without %s, and it could not be downloaded: %w", what, err)
 	}
-	return b[canvasNames[0]], b[canvasNames[1]], nil
+	return b[a.files[0]], b[a.files[1]], nil
 }
 
 // Fill gives each package that has no build the bundle's, whole: a wasm with

@@ -28,6 +28,11 @@
   };
   window.__rackpic = R;
 
+  // PAINT is a collector for the page's own canvas (PaintScript), which leaves
+  // out what is not drawn: titles, the controls' places, the frame's fit.
+  var PAINT = "__RACKPIC_USE__" === "paint";
+  R.stale = function () { return R.full || R.dirty.size > 0 || R.rescan.size > 0; };
+
   function frameEl() { return document.querySelector(".rack-frame"); }
   // kscale is the screen's pixels per picture pixel: the interface scale,
   // times any transform the frame is drawn under from OUTSIDE it — a terminal
@@ -44,6 +49,7 @@
     return !!m && Math.abs(parseFloat(m[2])) > 1e-6;
   }
   function ownScale(f) {
+    if (PAINT) return 1;
     var m = /^matrix\(([-\d.e]+)/.exec(getComputedStyle(f).transform || "");
     return m ? parseFloat(m[1]) || 1 : 1;
   }
@@ -146,18 +152,36 @@
     return t.trim();
   }
 
+  // readingOf is what a field stands at, which no mutation tells of.
+  function readingOf(e) {
+    if (PAINT && e.type === "checkbox") return String(e.checked);
+    return PAINT && e.type === "color" ? e.value : textOf(e);
+  }
+
+  // fadeOf is how opaque e is drawn in the frame, whatever fades the frame.
+  // Each element's is worked out once a read, as its parts ask for it again.
+  function fadeOf(e) {
+    if (!e || e === R.frame) return 1;
+    var a = R.fades.get(e);
+    if (a === undefined) {
+      a = parseFloat(getComputedStyle(e).opacity) * fadeOf(e.parentElement);
+      R.fades.set(e, a);
+    }
+    return a;
+  }
+
   // item is what one element contributes to the picture, or null.
   function item(e, fr, k) {
     // The page's own controls, as the TinyGo switch: no other front end has them.
-    if (e.closest && e.closest("[data-page-only]")) return null;
+    if (!PAINT && e.closest && e.closest("[data-page-only]")) return null;
     var b = box(e, fr, k);
     if (b[2] < 0.5 || b[3] < 0.5) return null;
     var cs = getComputedStyle(e);
-    if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) === 0) return null;
+    if (cs.visibility === "hidden" || cs.display === "none" || (e !== R.frame && parseFloat(cs.opacity) === 0)) return null;
     var it = { x: round1(b[0]), y: round1(b[1]), w: round1(b[2]), h: round1(b[3]) };
-    // How faded the page draws it: its own opacity and its parents'.
-    var op = 1;
-    for (var q = e; q && q !== document.body; q = q.parentElement) op *= parseFloat(getComputedStyle(q).opacity);
+    // How faded the page draws it: its own opacity and its parents' in the frame.
+    var op = fadeOf(e);
+    if (PAINT && op < 0.01) return null;
     if (op < 0.99) it.op = Math.round(op * 100) / 100;
     var any = false;
 
@@ -367,6 +391,8 @@
         any = true;
       }
     }
+    // A switch's thumb is a part of its track, which only its state tells.
+    if (PAINT && e.tagName === "INPUT" && e.type === "checkbox" && e.classList.contains("sw")) { it.sw = e.checked && !unpowered() ? 2 : 1; any = true; }
     // A color input shows its color in a swatch the style does not reach.
     if (e.tagName === "INPUT" && e.type === "color" && /^#[0-9a-f]{6}$/i.test(e.value)) { it.b = unpowered() ? 0x0c1014 : parseInt(e.value.slice(1), 16); any = true; }
     var m = mark(e);
@@ -391,7 +417,7 @@
       }
     }
     // The tooltip the browser shows over the element.
-    if (e.title) { it.ti = e.title.slice(0, 1200); any = true; }
+    if (e.title && !PAINT) { it.ti = e.title.slice(0, 1200); any = true; }
     return any ? it : null;
   }
 
@@ -488,7 +514,7 @@
     i = R.els.length;
     R.els.push(e);
     R.at.set(e, i);
-    if (e.tagName === "INPUT" || e.tagName === "SELECT") { R.inputs.push(i); R.texts[i] = textOf(e); }
+    if (e.tagName === "INPUT" || e.tagName === "SELECT") { R.inputs.push(i); R.texts[i] = readingOf(e); }
     return i;
   }
 
@@ -499,7 +525,7 @@
     R.gen++;
     R.els = []; R.rects = []; R.inputs = []; R.texts = []; R.at = new WeakMap();
     R.dirty.clear(); R.rescan.clear(); R.full = false;
-    R.frame = f; R.key = layoutKey(f);
+    R.frame = f; R.key = layoutKey(f); R.fades = new Map();
     var items = [];
     var all = f.getElementsByTagName("*");
     for (var i = 0; i < all.length; i++) {
@@ -508,7 +534,7 @@
       items[n] = item(e, fr, k);
     }
     watch(f);
-    return JSON.stringify({ gen: R.gen, w: round1(fr.width / k), h: round1(fr.height / k), items: items, ctls: ctls(fr, k) });
+    return JSON.stringify({ gen: R.gen, w: round1(fr.width / k), h: round1(fr.height / k), items: items, ctls: PAINT ? undefined : ctls(fr, k) });
   };
 
   // ctls is where each control's part is: the addressed cell it sits in, or
@@ -557,7 +583,7 @@
       var d = t.getElementsByTagName("*");
       for (var j = 0; j < d.length; j++) touched.add(d[j]);
     });
-    R.dirty.clear(); R.rescan.clear();
+    R.dirty.clear(); R.rescan.clear(); R.fades = new Map();
     var items = {}, n = 0;
     // Gone: an element of the last picture taken out of the panel.
     touched.forEach(function (e) {
@@ -576,7 +602,7 @@
     for (var j = 0; j < R.inputs.length; j++) {
       var i = R.inputs[j], e = R.els[i];
       if (!e || i in items || !f.contains(e)) continue;
-      var t = textOf(e);
+      var t = readingOf(e);
       if (t !== R.texts[i]) { R.texts[i] = t; items[i] = item(e, fr, k); n++; }
     }
     return JSON.stringify({ gen: R.gen, items: n ? items : undefined });

@@ -84,11 +84,10 @@ func (c *Canvas) pageToggleDamage() []image.Rectangle {
 // pageToggle draws item's toggle at r for its switch's value, and reports
 // whether the item is a toggle's track.
 func (c *Canvas) pageToggle(item int, r, clip image.Rectangle) bool {
-	ci, ok := c.page.toggles[item]
+	on, ok := c.pageToggleOn(item)
 	if !ok {
 		return false
 	}
-	on := controlsurface.SwitchOn(&c.surf.Controls[ci])
 	if c.toggles == nil {
 		c.toggles = map[int]toggleShown{}
 	}
@@ -115,4 +114,14 @@ func (c *Canvas) pageToggle(item int, r, clip image.Rectangle) bool {
 		return mix(thumbInk[1], thumbInk[2], (t-0.48)/0.52)
 	}, clip)
 	return true
+}
+
+// pageToggleOn is whether item's switch is on, by its control or as the page
+// says of it (rackpic.Item.Switch), and whether item is a switch.
+func (c *Canvas) pageToggleOn(item int) (on, ok bool) {
+	if ci, ok := c.page.toggles[item]; ok {
+		return controlsurface.SwitchOn(&c.surf.Controls[ci]), true
+	}
+	it := c.surf.Picture.Items[item]
+	return it.Switch == 2, it.Switch != 0
 }

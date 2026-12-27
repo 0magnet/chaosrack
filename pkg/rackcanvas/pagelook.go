@@ -237,6 +237,11 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 		if len(pointers) > 0 && !pageItemCap(it, pic.Items[pointers[0]]) {
 			pointersDraw()
 		}
+		if c.sheet && it.Canvas != 0 {
+			pointersDraw()
+			holeCut(c.Image, c.pageToDevice(it.X, it.Y, it.W, it.H), d, it.CornerRadius*c.scale)
+			continue
+		}
 		if p, ok := c.partOf[i]; ok {
 			if r := c.partRect(&c.parts[p]); r.Overlaps(d) {
 				c.drawPart(&c.parts[p], r, d)
