@@ -26,6 +26,8 @@ stl | 3D export (STL)
 G | Sound
 synth | Sound synthesis
 modelsound | A model or figure played as sound
+picsound | Picture played as sound (spectrogram)
+sstv | Slow-scan TV (a picture sent as sound)
 keyb | Playable keyboard on screen
 drum | Drum machine
 looper | Looper
@@ -51,6 +53,7 @@ camera | Camera input
 clip | Video clip playback
 stream | Live TV or video streams
 videofx | Live effects on the video
+analogtv | Analog TV faults (snow, hold, ghosts)
 grid | Many models side by side
 mapping | Projection mapping
 G | Input and output

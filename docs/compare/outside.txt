@@ -4,3 +4,6 @@ Internet radio | [cliamp](https://github.com/bjarneo/cliamp), a music player for
 Runs in a terminal, with pictures | [cava](https://github.com/karlstav/cava) draws the bars of a live sound in a terminal.
 Takens embedding | [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/demos) draws recorded bird song against its own past in 3D, on a web page.
 Video scopes | [Color Monitor](https://github.com/norihiro/obs-color-monitor), a plugin for OBS Studio, shows a vectorscope, waveform and histogram of a live picture.
+Analog TV faults | [ntsc-rs](https://ntsc.rs/), a free program and plugin, puts a recorded video through a model of NTSC television and VHS tape.
+Slow-scan TV | [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends and receives pictures as sound, as radio amateurs do. [Robot36](https://github.com/xdsopl/robot36) receives them on an Android phone.
+Picture played as sound | [Virtual ANS](https://warmplace.ru/soft/ans/) is a painting program whose picture is played as a spectrogram, after the ANS synthesizer. It also turns a sound into such a picture.

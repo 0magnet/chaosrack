@@ -14,14 +14,15 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: browser desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
+y: desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
+browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, a video or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
-video3d y: The Rutt-Etra. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness.
+video3d y: The Rutt-Etra, which can draw the sound the same way. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness.
 radio y: On the page only.
 songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds. It plays no addresses.
 clip y: Your own videos, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg.
@@ -39,8 +40,11 @@ modules p: Scenes and shaders made by others load. The rack takes no new modules
 timeline p: Scenes have keyframes, and a key editor sets them against the music. The rack itself has no timeline.
 pitch p: Colors can follow the note being played, and the Song Sphere finds the notes of a chord. There is no tuner that names the note.
 big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
+analogtv n: Being built.
+sstv n: Planned.
+picsound n: Planned.
 rest n
-e browser desktop android term | docs/install.md | the page, the native window, the Android app and the terminal panel, each with its command
+e browser desktop android term | docs/install.md | the pages, the native window, the Android app and the terminal panel, each with its address or command
 e ios | docs/install.md | apps for the desktop and for Android, and none for iOS
 e mcp soundnet | docs/mcp.md | the MCP server and its tools, notes_play among them
 e link presets | docs/features.md | "permalinks carry the full state"; named presets
@@ -49,7 +53,7 @@ e takens | docs/models/embeddings.md | "Takens Embedding"
 e chaosm recur equation | docs/features.md | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in
 e octave xfer lufs thd decay | docs/measurements.md | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay
 e stl | docs/dimensions.md | "chaosrack stlgen" writes the solid models
-e skin | docs/camera.md | "wraps the camera round a model that has a surface"
+e skin | docs/camera.md | "wraps the picture round a model that has a surface"
 e synth | manual/synth.md | "Four layers make a note: String, Wave, FM and Noise"
 e modelsound | docs/features.md | "Model Out runs the model's equations at audio rate"
 e keyb | manual/keys.md | "The bed is the whole piano, A0 to C8"
@@ -62,11 +66,11 @@ e bands sgram | docs/features.md | the audio analyzers
 e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
 e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
-e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture is "played in its place, looping"
+e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture "is shown in its place, a video looping and silent"
 e clip stream | manual/video.md | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser"
 e videofx | manual/video.md | the Picture module and the effects after it
 e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it
-e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"
+e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead"
 e grid | manual/display.md | the Grid module
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
@@ -80,7 +84,7 @@ e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
 e pitch | manual/display.md | NOTE, "the note being played", as a source of color
-e mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
+e analogtv sstv picsound mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
 
 G | Live visuals and VJ
 P | Synesthesia | https://synesthesia.live/ | ? | Proprietary |
@@ -128,7 +132,11 @@ modules p: C++ operators can be added.
 y: songs videofx videoscope
 stream y: RTSP, HLS, SRT and WebRTC.
 video3d b: By raising points by the brightness of a picture. No ready-made Rutt-Etra was found.
+analogtv x: Through components that users share, such as TD-VHShader.
+picsound b: From its parts. A shared tutorial plays a picture's rows as waves, not as a spectrogram.
 rest -
+e analogtv | https://github.com/ogrew/td-vhshader | "Retro VHS effects combined with 12 little shaders for TouchDesigner"
+e picsound | https://derivative.ca/community-post/tutorial/turn-any-image-sound-wavetable-sonification-touchdesigner/74808 | "how to turn still images and moving video into playable sound using wavetable sonification"
 e songs | https://docs.derivative.ca/Audio_File_In_CHOP | "reads audio from files on disk or at http:// addresses"
 e stream | https://docs.derivative.ca/Video_Stream_In_TOP | receives "video and audio across the network from RTSP, HLS, or SRT protocol sources"
 e videofx | https://docs.derivative.ca/Feedback_TOP | "can be used to create feedback effects in TOPs"
@@ -184,7 +192,9 @@ random p: Its autopilot can pick clips at random.
 y: videofx
 songs y: A sound file can be joined to a video in one clip.
 stream x: Over NDI, from OBS.
+analogtv x: Through a plugin by another maker, which is sold. Whether its own effects do it wasn't settled.
 rest -
+e analogtv | https://vjtembak.gumroad.com/l/FX_TV_TMBK | "screen glitches, VHS noise, scanlines, static bursts, and CRT distortion"
 e videofx | https://resolume.com/support/en/effects | "Resolume has over a 100 built-in video effects"
 e songs | https://resolume.com/support/en/preparing-media | "rendering the audio and video in separate files and joining them together in a clip"
 e stream | https://resolume.com/support/en/streaming | "Getting streams into Resolume": a browser source in OBS, sent on over NDI
@@ -264,7 +274,10 @@ y: songs videofx
 video3d b: By moving a shape's points by the brightness of a picture. No ready-made Rutt-Etra was found.
 stream -: A YouTube player can stand on the page. Nothing was found that brings a stream into the picture.
 videoscope p: A histogram of a picture's colors. No waveform or vectorscope.
+analogtv p: One effect for scan lines. Some patches by users imitate VHS.
 rest -
+e analogtv | https://cables.gl/op/Ops.Gl.ImageCompose.Interlace | "Tv scanlines effect"
+e analogtv | https://cables.gl/p/VVNS0H | "VHS glitch feedback", a user's patch: "Analog imitation"
 e songs | https://cables.gl/op/Ops.Audio.AudioPlayer | "Simple Audio Player, using HTML5 Audio"
 e videofx | https://cables.gl/op/Ops.Gl.ImageCompose.Kaleidoscope_v2 | one of the ImageCompose operators, which work on any texture, a video too
 e video3d | https://cables.gl/op/Ops.Gl.ShaderEffects.VertexDisplacementMap_v5 | "Displace the vertices of a mesh with the pixels brightness values from a texture"
@@ -302,7 +315,9 @@ models3d b: Its modules can be written with Three.js.
 skin b: Its modules can be written with Three.js.
 modules y: Modules written in JavaScript, GLSL or ISF can be added.
 y: videofx
+analogtv y: One ready-made shader, in the style of a VHS tape.
 rest -
+e analogtv | https://github.com/vcync/modV src/application/sample-modules/isf/VHS Glitch.fs | "VHS Glitch Style"
 e videofx | https://github.com/vcync/modV src/application/sample-modules | ChromaticAbberation, Fisheye, Pixelate and Wobble change the picture under them
 e desktop browser | https://github.com/vcync/modV README, package.json | "modular audio visualisation environment built upon web technologies"; "Find the latest modV binaries ... in the releases section"; Electron
 e bands | https://github.com/vcync/modV src/application/worker/store/modules/beats.js, meyda.js | beat detection, and sound features by Meyda
@@ -338,7 +353,9 @@ modules p: Effects written by others can be added.
 y: videofx
 stream y: RTMP, and what else FFmpeg opens by address.
 video3d -: Its Raster and Etch redraw a video as particles or strokes. The picture stays flat.
+analogtv p: An old picture tube, scan lines and a torn picture. No snow, hold or ghosts.
 rest -
+e analogtv | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | CRT, "A tube monitor"; Glitch, "Tears the picture into sliding strips and jumping blocks"; Scanlines
 e videofx | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | node chains with Mirror, Kaleidoscope, Color Key, Edge, Feedback and more; "put echo trails on a video"
 e stream | https://github.com/kevinraymond/fosfora CHANGELOG.md | "RTMP streams as cameras"
 e stream | https://github.com/kevinraymond/fosfora crates/fosfora-app/src/media/stream.rs | "A network stream (RTMP, or anything else ffmpeg opens by URL) read as a camera"
@@ -373,7 +390,9 @@ big p: Exports video at up to 4K.
 y: songs videofx
 stream p: A layer can hold any web page. Streams have no input of their own.
 videoscope -: It has color bars to line up a projector. No scopes were found.
+analogtv y: The look of a VHS tape: colors that bleed, noise, wobble and a torn bottom edge.
 rest -
+e analogtv | https://github.com/CaYatur/SoundVisualizer README, src/visualizer/postfx-extra.js | "VHS / Analogue Tape", with the settings bleed, noise, wobble and headswitch
 e songs | https://github.com/CaYatur/SoundVisualizer README | "Play an audio file", on the web; an "in-app player" on Android
 e videofx | https://github.com/CaYatur/SoundVisualizer README | "47 GPU effects", for each layer; a color key for the camera and videos
 e stream | https://github.com/CaYatur/SoundVisualizer README | "Web page layer — any web page as a layer"
@@ -446,7 +465,9 @@ clip d: Videos in the premium edition, GIFs in the free one.
 songs y: Meant for music made for an XY oscilloscope.
 videofx d: Its effects bend the lines it traces from a video.
 video3d -: A video is traced as flat lines.
+picsound p: It plays a picture as sound by tracing it for an XY scope, not as a spectrogram.
 rest -
+e picsound | https://github.com/jameshball/osci-render README | "making music by drawing objects, text, and images on an oscilloscope using audio"
 e songs | https://github.com/jameshball/osci-render Source/parser/FileFormatRegistry.h | wav, aiff, ogg, flac and mp3 among the files it opens
 e videofx | https://github.com/jameshball/osci-render Source/parser/FileFormatRegistry.h, README | mp4 and mov in the premium edition; "Applying image effects", such as Image Wobble
 e video3d | https://github.com/jameshball/osci-render Source/parser/img/ImageParser.cpp | follows the pixels over a threshold, as x and y only
@@ -497,7 +518,11 @@ video3d x: Theia's Perspective raises the bright parts of a picture off its surf
 clip x: Theia's Source module plays videos.
 videofx x: By the Theia modules, a video synthesizer.
 videoscope p: Through Theia, whose Trace draws a frame of video as a waveform. No vectorscope for color was found.
+analogtv x: Theia has modules for static, for the color fringes of a worn tape and for an old picture tube.
+picsound x: Bidoo's EMILE.
 rest -
+e analogtv | https://github.com/jayhill90/Theia docs/manual.md | Noise, "Video static"; Fringe, "as through a cheap lens or on a worn tape"; Tube, "Makes the picture look as if it were on an old picture tube"
+e picsound | https://library.vcvrack.com/Bidoo | EMILE: "An image played as sound: each row a waveform's harmonics at the V/O note, or a spectrum"
 e songs | https://library.vcvrack.com/voxglitch/wavbank | "Sample player that can load and switch between all .wav files in a folder"
 e songs clip | https://library.vcvrack.com/Theia/Image | "Image, video and audio file player"
 e videofx | https://library.vcvrack.com/Theia | Mirror, Keyer, Feedback, Edges and more
@@ -544,7 +569,10 @@ modules p: Over a thousand modules by many makers are built in. No others can be
 vsthost p: Inside its Carla and Ildaeil modules. Its documents call this experimental.
 clip -: Its documents describe a video player module as made for development only.
 songs y: Its Audio File module.
+picsound y: Bidoo's EMILE, built in.
 rest -
+e picsound | https://github.com/DISTRHO/Cardinal plugins/plugins.cpp | EMILE
+e picsound | https://github.com/CardinalModules/Bidoo src/EMILE.cpp | reads a PNG and takes its columns through an inverse Fourier transform
 e songs | https://github.com/DISTRHO/Cardinal docs/CARDINAL-MODULES.md | "a simple audio file player plugin"
 e browser plugin desktop | https://github.com/DISTRHO/Cardinal README | "available in AudioUnit/CLAP/LV2/VST2/VST3 plugin formats and as a standalone app for FreeBSD, Linux, macOS, Windows and the Web"
 e midi vsthost | https://github.com/DISTRHO/Cardinal README | "All variants have MIDI input and output support"; VST3 hosting "mostly works but is considered experimental"
@@ -612,7 +640,13 @@ y: songs videofx
 video3d x: Through v001 Rutt Etra, a patch shared on its forum.
 stream p: RTSP only. Some users report that it freezes.
 videoscope y: The jit.scope object.
+analogtv y: The look of a VHS tape.
+picsound b: From its parts. An example patch and several on its forum do it.
+sstv -: A thread on its forum asks for it. No finished patch was found.
 rest -
+e analogtv | https://docs.cycling74.com/reference/jit.fx.vhs | "Simulates the look of VHS playback, adding analog distortion and instability"
+e picsound | https://cycling74.com/forums/image-to-additive-synth | a patch that will "take a BMP image and interpret it as spectral data for a sound"; it names the example that comes with the program
+e sstv | https://cycling74.com/forums/slow-scan-television-anybody | "I would like to broadcast images via modulated sound"
 e songs | https://docs.cycling74.com/reference/sfplay~/ | "Use the sfplay~ object to play audio files from disk"
 e videofx | https://docs.cycling74.com/reference/jit.chromakey/ | "Key images based on chromatic distance", one of many objects for the picture
 e video3d | https://cycling74.com/forums/sharing-is-fun-v001-rutt-etra | "a Rutt Etra emulator that is pretty decently fast"
@@ -696,7 +730,9 @@ stream x: Through the Gem package, with VLC.
 videofx x: Through the Gem package.
 videoscope p: Through the Gem package, a histogram only.
 ndi x: Through the Gem package. NDI only.
+picsound b: From oscillators and the pixels that the Gem package reads.
 rest -
+e picsound | https://github.com/umlaeute/Gem help/pix_pix2sig~-help.pd, help/pix_data-help.pd | a picture's pixels as signals, or read one at a time
 e songs | https://github.com/pure-data/pure-data doc/5.reference/readsf~-help.pd | plays a sound file
 e video3d | https://github.com/umlaeute/Gem help/imageVert-help.pd | "brighter pixels will be taller, while darker pixels are shorter"
 e stream | https://github.com/umlaeute/Gem plugins/VLC/vlc-videoplugin.pd | "you can open whatever VLC can as long as it's a video : a file, a stream"
@@ -742,7 +778,9 @@ vsthost x: Through the vstplugin extension.
 ablink y: Its LinkClock.
 timeline p: Scores and patterns are timed in code.
 songs y: With a line of code.
+picsound b: From oscillators and a picture's pixels. No ready-made one was found.
 rest -
+e picsound | https://github.com/supercollider/supercollider HelpSource/Classes/Image.schelp | getPixel: "retrieve the pixel value at x @ y"
 e songs | https://github.com/supercollider/supercollider HelpSource/Classes/DiskIn.schelp | "Stream in audio from a file"
 e desktop synth | https://github.com/supercollider/supercollider README | "platform for audio synthesis and algorithmic composition", for Windows, macOS, Linux and more
 e script soundlang equation | https://github.com/supercollider/supercollider README | sclang is "an interpreted programming language that controls the servers"
