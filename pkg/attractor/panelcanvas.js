@@ -1,7 +1,7 @@
 // The panel of /hybrid/ on canvases (docs/hybrid.md). Go paints a rectangle
 // of it when asked (sheet.paint); this keeps what is painted under the panel's
 // own elements, which are there unseen, for hands, fields and screen readers.
-(function (sheet) {
+(function (sheet, caretPlace) {
   var R = window.__rackpaint;
   // A band is as wide as the panel and this deep, in the screen's pixels.
   var BAND = 256;
@@ -10,6 +10,8 @@
   // How long a size holds before the panel is painted at it, and how often
   // fields are read that nothing tells of, in ms.
   var SETTLED = 160, FIELDS = 100;
+  // What looks another way under a hand.
+  var HAND = "button,input,select,a,.knob,.knob-fine,.stepknob,.ctrl-btn,.pushbtn,.drm-pad,.loop-press,.pslot,.mxpin,.rst,.rhythm-tab,.trio-btn,.recbtn,.clickable,.sect-hdr";
 
   var host = document.createElement("div");
   host.className = "panel-canvas";
@@ -76,7 +78,7 @@
       if (y1 <= y0) continue;
       var t = performance.now();
       var px = sheet.paint(r[0], y0, r[2], y1 - y0);
-      b.g.putImageData(new ImageData(px, r[2]), r[0], y0 - n * BAND);
+      b.g.putImageData(px, r[0], y0 - n * BAND);
       var took = performance.now() - t;
       stats.paints++; stats.pixels += r[2] * (y1 - y0); stats.paintMs += took; stats.longest = Math.max(stats.longest, took);
     }
@@ -141,6 +143,7 @@
   // step brings the canvases up to the panel, once a frame.
   function step(now) {
     requestAnimationFrame(step);
+    caretPlace(now);
     var frame = document.querySelector(".rack-frame");
     if (!frame || !frame.parentNode || document.hidden) return;
     var at = place(frame);
@@ -193,6 +196,22 @@
   // A field typed in or set by a hand is read in the same frame.
   ["input", "change"].forEach(function (name) {
     document.addEventListener(name, function () { fieldsAt = 0; }, true);
+  });
+  // What a hand is on looks another way (:hover, :active, :focus), which no
+  // mutation tells of: the part it came to and the one it left are read again.
+  var handOn = null;
+  function handAt(e) {
+    var el = e.target && e.target.closest && e.target.closest(HAND);
+    if (el === handOn && e.type === "pointerover") return;
+    [handOn, el].forEach(function (p) {
+      if (!p || !p.closest(".rack-frame")) return;
+      R.dirty.add(p);
+      if (p.childElementCount && p.childElementCount < 12) Array.prototype.forEach.call(p.children, function (c) { R.dirty.add(c); });
+    });
+    handOn = el;
+  }
+  ["pointerover", "pointerdown", "pointerup", "pointercancel", "focusin", "focusout"].forEach(function (name) {
+    document.addEventListener(name, handAt, { capture: true, passive: true });
   });
   window.chaosrackPanelStats = function () { return JSON.stringify(stats); };
   requestAnimationFrame(step);

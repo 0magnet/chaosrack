@@ -20,12 +20,19 @@ import (
 //go:embed panelcanvas.js
 var panelCanvasSource string
 
+//go:embed panelcaret.js
+var panelCaretSource string
+
 // panelCanvasCSS hides what the canvases show. Nothing eases to a new look,
 // as its picture is read once, when it changes.
 const panelCanvasCSS = `
 .panel-canvas{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
 .panel-canvas>canvas{position:absolute;display:block;pointer-events:none;}
 .panel-drawn .rack-frame{opacity:0;}
+.panel-caret{position:fixed;z-index:2147483000;pointer-events:none;}
+.panel-selection{opacity:.4;}
+.panel-list{position:fixed;inset:0;z-index:2147483001;touch-action:none;}
+.panel-list>canvas{position:absolute;box-shadow:0 4px 24px #000;}
 .rack-frame *,.rack-frame *::before,.rack-frame *::after{transition:none!important;animation:none!important;}
 `
 
@@ -91,10 +98,16 @@ func panelCanvasStart() bool {
 	sheet.Set("paint", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		x, y := a[0].Int(), a[1].Int()
 		img := panelSheet.Paint(image.Rect(x, y, x+a[2].Int(), y+a[3].Int()))
-		px := js.Global().Get("Uint8ClampedArray").New(len(img.Pix))
-		js.CopyBytesToJS(px, img.Pix)
-		return px
+		return imageDataOf(img.Pix, img.Rect.Dx())
 	}))
-	js.Global().Call("eval", panelCanvasSource).Invoke(sheet)
+	js.Global().Call("eval", panelCanvasSource).Invoke(sheet, js.Global().Call("eval", panelCaretSource))
+	wirePanelLists()
 	return true
+}
+
+// imageDataOf is pix, rows of width pixels, as the page's ImageData.
+func imageDataOf(pix []byte, width int) js.Value {
+	bytes := js.Global().Get("Uint8ClampedArray").New(len(pix))
+	js.CopyBytesToJS(bytes, pix)
+	return js.Global().Get("ImageData").New(bytes, width)
 }
