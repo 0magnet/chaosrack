@@ -108,4 +108,4 @@ the larger picture to open it running in the browser.
 
 |   |   |   |   |   |
 | :---: | :---: | :---: | :---: | :---: |
-| <a href="video.md#video"><img src="../img/model/video.jpg" alt="Video" width="130"></a><br>[Video](video.md#video) | <a href="video.md#rutt-etra"><img src="../img/model/ruttetra.jpg" alt="Rutt-Etra" width="130"></a><br>[Rutt-Etra](video.md#rutt-etra) | [Color Cloud](video.md#color-cloud) | [Waveform 3-D](video.md#waveform-3-d) |  |
+| <a href="video.md#video"><img src="../img/model/video.jpg" alt="Video" width="130"></a><br>[Video](video.md#video) | <a href="video.md#rutt-etra"><img src="../img/model/ruttetra.jpg" alt="Rutt-Etra" width="130"></a><br>[Rutt-Etra](video.md#rutt-etra) | <a href="video.md#color-cloud"><img src="../img/model/colorcloud.jpg" alt="Color Cloud" width="130"></a><br>[Color Cloud](video.md#color-cloud) | <a href="video.md#waveform-3-d"><img src="../img/model/waveform3d.jpg" alt="Waveform 3-D" width="130"></a><br>[Waveform 3-D](video.md#waveform-3-d) |  |

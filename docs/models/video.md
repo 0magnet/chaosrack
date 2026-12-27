@@ -52,6 +52,12 @@ docs/camera.md has more on the picture.
 
 ## Color Cloud
 
+[![Color Cloud parameters](../img/model/colorcloud-params.jpg)](https://chaosrack.magnetosphere.net/#colorcloud)
+
+| Color Cloud | moving |
+| --- | --- |
+| [![Color Cloud](../img/model/colorcloud.jpg)](https://chaosrack.magnetosphere.net/#colorcloud&z=-60&rot=18,30,0) | [![Color Cloud, moving](https://chaosrack.magnetosphere.net/docs/img/model/colorcloud.gif)](https://chaosrack.magnetosphere.net/#colorcloud&z=-60&rot=18,30,0) |
+
 Color Cloud — every color of the picture at its own place in space, in that color. It is the vectorscope of the Video scopes with a depth.
 Height is brightness, black at the bottom and white at the top. The colors stand round that line by their hue, and the stronger a color is the farther out it is. Seen from straight above it is the vectorscope itself, so tip it with X.
 It is of what the Video bay has on, or the camera, with the picture's effects on it, or of a test picture with neither.
@@ -63,6 +69,12 @@ It is loose points, so it has no STL: PNG and GIF take it as it looks.
 `#colorcloud` · geometry
 
 ## Waveform 3-D
+
+[![Waveform 3-D parameters](../img/model/waveform3d-params.jpg)](https://chaosrack.magnetosphere.net/#waveform3d)
+
+| Waveform 3-D | moving |
+| --- | --- |
+| [![Waveform 3-D](../img/model/waveform3d.jpg)](https://chaosrack.magnetosphere.net/#waveform3d&rot=22,32,0) | [![Waveform 3-D, moving](https://chaosrack.magnetosphere.net/docs/img/model/waveform3d.gif)](https://chaosrack.magnetosphere.net/#waveform3d&rot=22,32,0) |
 
 Waveform 3-D — the waveform monitor of the Video scopes with a depth, each point in the picture's color. Across is the picture's width, and height is brightness, black at the bottom.
 DEPTH is what goes into the distance. On lines it is the picture's lines, the top one farthest, so from straight above you see the picture itself and from the front its waveform.
