@@ -230,7 +230,8 @@ func (b *videoBay) arrived() {
 		}
 		b.playing.from = 0
 	}
-	p.readable = videoReadable(p.el).Bool()
+	// Brave 156 lets the picture of an HLS stream like that be read, but gives no sound.
+	p.readable = !(p.bare && b.playing.clip.address) && videoReadable(p.el).Bool()
 	if p.readable {
 		cam.give(p.el)
 	} else {
