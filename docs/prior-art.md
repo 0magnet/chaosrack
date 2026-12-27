@@ -80,6 +80,14 @@ Analog oscillographics and scan processors:
   (1962), stick figures on a CRT driven by a dancer's sensors, and its
   successor [Scanimate](https://en.wikipedia.org/wiki/Scanimate), which bent
   a picture's deflection with an analog computer
+- [Scanimate Central](http://scanimate.com/) — by Dave Sieg, once chief engineer
+  at a studio that ran them; his [article](http://scanimate.com/article.html)
+  says how oscillators and ramps bent the picture's scan. He
+  [still runs two](https://hackaday.com/2021/03/31/scanimate-analog-video-synths-produced-oceans-of-motion-graphics),
+  with a film of one at work. Bending a picture this way is planned for chaosrack
+- Nam June Paik's Wobbulator — a television whose picture sound bends through
+  extra coils: [how to build one](https://www.videohistoryproject.org/raster-manipulation-unit-operation-and-construction)
+  (1980), and [the one at the Smithsonian](https://americanart.si.edu/blog/nam-june-paik-wobbulator)
 - [Scan processors](https://www.videohistoryproject.org/node/7044) and
   [Rutt/Etra: notes on development](https://www.videohistoryproject.org/node/6910)
   — the Video History Project on the deflection-bending machines
@@ -96,6 +104,45 @@ Video synthesis and cameras:
   — scan lines displaced by brightness
 - [LZX Industries](https://lzxindustries.net/) — modular analog video synthesis
 
+Television as a signal (planned for chaosrack):
+
+- [ntsc-rs](https://ntsc.rs/) ([source](https://github.com/ntsc-rs/ntsc-rs)) — a
+  model of NTSC television and VHS tape, as a program, a plugin and a web page
+- [composite-video-simulator](https://github.com/joncampbell123/composite-video-simulator)
+  — puts a video file through a simulated composite signal, slowly, to be accurate;
+  ntsc-rs builds on it
+- [NTSC-CRT](https://github.com/LMP88959/NTSC-CRT) — encodes a picture to an NTSC
+  signal and decodes it again, in C with whole numbers only
+- [AnalogTV](https://hackaday.io/project/206639-analogtv-signal-domain-analog-tv-simulator)
+  — notes on a simulator that goes from the camera tube through radio
+  interference to the screen
+- [Slow-scan television](https://en.wikipedia.org/wiki/Slow-scan_television) — a
+  still picture sent as sound, by radio amateurs since Copthorne Macdonald's
+  first system of 1957–58
+- [Proposal for SSTV Mode Specifications](https://www.darc.de/fileadmin/filemounts/distrikte/q/ortsverbaende/01/images/SSTV/Dayton_Paper.pdf)
+  — JL Barber's paper of 2000, with the timings of the Martin, Scottie, Robot and
+  other modes
+- [Robot36](https://github.com/xdsopl/robot36) (Android),
+  [slowrx](https://github.com/windytan/slowrx) (Linux, no longer maintained) and
+  [colaclanth/sstv](https://github.com/colaclanth/sstv) (sound files) — free
+  decoders; [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends as well
+
+Sound as a picture, and a picture as sound (planned for chaosrack):
+
+- Atari Video Music (model C240, 1976–77) — a box between the stereo and the
+  television that drew the two channels as colored diamonds:
+  [Robert J. Brown's patent](https://patents.google.com/patent/US4081829A/en),
+  [the one at the Computer History Museum](https://www.computerhistory.org/collections/catalog/102667151),
+  [its history and a restoration](https://ctrl-alt-rees.com/2022-01-30-atari-video-music-history-s-video-mod-uk-230v-power-mod-restoration.html)
+  and [a film of one running](https://www.youtube.com/watch?v=wle0eqBwtL8)
+- [Pixelmusic 3000](https://ctrl-alt-rees.com/2020-11-26-pixelmusic-3000-modern-atari-video-music-clone-parallax.html)
+  — an open source copy of the Atari box on a microcontroller
+- [The ANS synthesizer](https://en.wikipedia.org/wiki/ANS_synthesizer) — Evgeny
+  Murzin's machine, finished in the 1950s, that plays a spectrogram scratched
+  into a coated glass plate
+- [Virtual ANS](https://warmplace.ru/soft/ans/) — a program after it, which also
+  turns any sound into such a picture
+
 Delay embedding of sound:
 
 - [TISEAN](https://arxiv.org/abs/chao-dyn/9810005) — the nonlinear time series
@@ -106,6 +153,38 @@ Delay embedding of sound:
   — delay embedding of audio, and the delays that fold a signal flat
 - [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/home)
   — embedding dimension and lag explored in 3D
+
+Number sequences drawn as paths and circles (Turtle Path walks the remainders today; the rest is planned for chaosrack):
+
+- [0magnet/pisano](https://github.com/0magnet/pisano)
+  ([gallery](https://pisano.magnetosphere.net/gallery/)) — Fibonacci remainders
+  joined up on a circle and walked as a turtle's path; Turtle Path is built on it
+- [A New Way to Look at Fibonacci Numbers](https://www.youtube.com/watch?v=o1eLKODSCqw)
+  — Jacob Yatsko's video, which pisano was built after
+- [Pisano periods](https://oeis.org/A001175) — how soon the remainders repeat,
+  for each modulus
+- [How Much String to String a Cardioid?](https://arxiv.org/abs/2311.15101) —
+  David Richeson on times-table circles: join each point k to a·k and the lines
+  outline a cardioid or another epicycloid
+- [Mathologer's multiplication on a circle](https://www.redblobgames.com/x/1847-mathologer-modulo-circle/)
+  — the same to play with, after
+  [his video](https://www.youtube.com/watch?v=qhbuKbxJsk8)
+- [Introduction to Spirolaterals](https://www.mi.sanu.ac.rs/vismath/krawczyk/spdesc01.htm)
+  — Robert Krawczyk on Frank Odds's figures: steps of 1, 2, 3 and so on with the
+  same turn after each
+- [The paperfolding sequence](https://en.wikipedia.org/wiki/Regular_paperfolding_sequence)
+  — the folds of a strip of paper, which as turns draw the
+  [dragon curve](https://en.wikipedia.org/wiki/Dragon_curve)
+- [Von Koch and Thue–Morse revisited](https://arxiv.org/abs/math/0610791) —
+  Allouche and Skordev on the link between that sequence and the Koch curve
+- [Walking on Real Numbers](https://www.davidhbailey.com/dhbpapers/tools-walk.pdf)
+  — Aragón Artacho, Bailey and the Borweins draw the digits of pi and other
+  numbers as walks
+- [Renormalisation of curlicues](https://iopscience.iop.org/article/10.1088/0951-7715/1/1/001)
+  — Berry and Goldberg, 1988: the spirals within spirals that the partial sums of
+  exp(iπθn²) draw. [Moore and van der Poorten](https://maths.anu.edu.au/files/CMAProcVol22-MoorePoorten.pdf)
+  cover the same with many figures, and [Oliver Knill's page](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html)
+  draws a new one each time it is opened
 
 Instrument panels and controls in the browser:
 
