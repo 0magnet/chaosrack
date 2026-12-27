@@ -61,3 +61,16 @@ func TestTheGLLayerDrawsTheBarsTheStylesheetTurns(t *testing.T) {
 		t.Error("the layer no longer looks for the step knobs and minis")
 	}
 }
+
+// The layer lies over the rack only where the rack is one stacking context.
+// A rack scaled to its window is one anyway, so a missing rule shows only
+// where the rack is at its full size, with every display's words covered.
+func TestTheGLLayerLiesOverTheDisplays(t *testing.T) {
+	css, err := os.ReadFile("panel.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(css), ".panelgl .modules{isolation:isolate;}") {
+		t.Error("panel.css does not keep the rack's raised parts under the layer")
+	}
+}

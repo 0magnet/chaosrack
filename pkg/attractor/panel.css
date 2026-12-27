@@ -2004,6 +2004,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    pointer and its :hover. The dial skips its contents: restyling
    the LEDs on every data-lit change cost 12 ms a frame, and its labels are
    hidden in this family anyway. */
+/* The rack is one layer under the canvas. Without this its raised parts, the
+   displays' windows, cover what the canvas draws wherever the rack is at its
+   full size, since only a scaled rack is a layer by itself. */
+.panelgl .modules{isolation:isolate;}
 .panelgl [data-gl]>.knob.knobb{opacity:0;}
 .panelgl [data-gl]>.value-dial{content-visibility:hidden;}
 /* A dot display the layer draws keeps its window and paints its dots clear,
