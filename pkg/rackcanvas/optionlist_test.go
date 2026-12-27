@@ -359,7 +359,7 @@ func TestAClosedListLeavesThePanel(t *testing.T) {
 	b.draw()
 	got := append([]byte(nil), b.c.Image.Pix...)
 	b.c.drawnView = viewKey{}
-	b.draw()
+	b.c.Draw(b.size, 1) // not b.draw, which reads the live displays again
 	for i := range got {
 		if got[i] != b.c.Image.Pix[i] {
 			t.Fatalf("pixel %d,%d differs", i/4%b.size.X, i/4/b.size.X)
