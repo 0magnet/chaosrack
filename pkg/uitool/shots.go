@@ -231,7 +231,7 @@ func picturesPrepare() {
 // captureHero: panel docked to the bottom with the model raised above it
 // (pan-y lifts the model clear of the panel).
 func captureHero(c *cdp.Client) {
-	shotPage(c, "lorenz&ar=0&rot=25,40,0&py=0.35&z=-5&lw=2&gs=3&gc=4", "", "hero.jpg")
+	shotPage(c, "halvorsen&ar=0&rot=30,40,0&py=0.35&z=-10&lw=2&gs=1&gc=4&tr=40000", "", "hero.jpg")
 }
 
 // capturePanels takes the docs' pictures of parts of the panel: the

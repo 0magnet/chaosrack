@@ -1,44 +1,11 @@
 # chaosrack
 
-Chaosrack draws sound and plays shapes.
-It is a rack of 47 instruments and **129 models** to look at, listen to and turn by hand, and it runs in your web browser.
+A rack of synthesizers, oscilloscopes and video gear that runs in your web browser.
+It draws the sound it hears and plays the shapes it draws, with **129 models** to choose from, from chaotic attractors to live video.
 
-<p align="center">
-<a href="https://chaosrack.magnetosphere.net/"><img src="https://chaosrack.magnetosphere.net/docs/img/model/takens.gif" width="420" alt="Chords played one after another, each drawn as a moving figure by its own sound"></a>
-</p>
+**[Open chaosrack](https://chaosrack.magnetosphere.net/)**. There is nothing to install.
 
-One note is a ring.
-Two notes make a knot, and each chord makes its own.
-The picture is the sound itself, drawn by the [Takens model](docs/models/embeddings.md#takens-embedding).
-
-**[Open it now](https://chaosrack.magnetosphere.net/)**. There is nothing to install.
-
-Give it some music, and it can draw the same sound sixteen ways at once: [a grid of sixteen embeddings](https://chaosrack.magnetosphere.net/#takens&vw=4&cs=A:win:85,tau:218;B:.m:polar,win:140,drive:3,.gs:4,.gc:4,.ps:0.15;C:win:18,tau:120,smooth:12,.ps:0.3;D:win:200,tau:300,.gs:12,.ps:0.1;E:win:60,tau:40,smooth:10,.rf:2;F:.m:stereo,axes:0,gain:26,win:60,.gs:13,.gc:4;G:win:120,tau:480,.gs:12,.rf:1.5;H:.m:polar,win:40,map:3,.gs:4,.gc:4,.ps:0.5;I:.m:polar,win:85,drive:8,.gs:12,.gc:4;J:win:85,tau:150,dim:5,axes:5,.ps:0.6;K:.m:stereo,axes:2,gain:26,win:120,.gs:4,.gc:4;L:win:35,tau:260,smooth:10,.gs:6,.ps:0.2;M:win:300,tau:218,.gs:4,.rf:3;N:win:50,tau:360,dim:5,axes:8,.gs:12,.ps:0.7;O:win:85,tau:90,chan:4,gain:38,.ps:0.4;P:.m:polar,win:220,map:2,drive:2,.gs:12,.gc:4,.ps:0.3&gs=4&gc=4&vt=0&pt=1&ar=0&rot=35.5,22.9,0&p.win=85&p.tau=218&p.gain=15), each cell with settings of its own. Click a cell to turn the knobs for that one alone, and set FOCUS back to all to clear the box around it.
-
-## Try this first
-
-Each picture opens the page doing what the line under it says.
-Three of them can make sound. They stay silent until you click or press a key.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#takens&amp;op=1&amp;yz=tri&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky"><img src="https://chaosrack.magnetosphere.net/docs/img/model/takens.gif" alt="A chord drawn as a moving figure by its own sound"></a><br><b>Sound as a shape.</b> Hold down one of the keys from Z to M and see its ring. Then hold two or three.</td>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#soundtube&amp;op=1&amp;ar=0&amp;rot=20,-45,0&amp;yz=tri&amp;ytn=1&amp;ysp=1&amp;mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky,ma.ky,mb.ky"><img src="docs/img/front/chord.jpg" alt="A chord drawn as a tube in many colors"></a><br><b>A chord you can see.</b> Hold down the keys Z, C and B. The three notes are tuned exactly, so their knot stands still.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#polyhedron&amp;op=1&amp;p.p=4&amp;ar=1&amp;lw=4&amp;yz=outline"><img src="docs/img/front/cube.jpg" alt="A cube of colored lines"></a><br><b>A cube you can hear.</b> Hold down Z and drag the cube. Its edges are the sound, so the tone changes as it turns.</td>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#lorenz&amp;op=1&amp;ar=0&amp;lw=3&amp;sp=-0.7&amp;tr=10000&amp;rot=0,-90,0&amp;z=-5&amp;p.hold=0.15"><img src="docs/img/front/lorenz.jpg" alt="The Lorenz flow, caught on one loop"></a><br><b>Chaos, tamed.</b> The Lorenz flow never repeats by itself. Watch tiny pushes settle it into one loop and hold it there.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#padic&amp;op=1&amp;ar=1&amp;lw=2"><img src="docs/img/front/number-tree.jpg" alt="A tree with whole numbers on its branches"></a><br><b>A tree of numbers.</b> Whole numbers sit close together when they share many factors of 2. Drag to walk around it.</td>
-<td width="50%" valign="top"><a href="https://chaosrack.magnetosphere.net/?panel=hidden#algebraic&amp;op=1&amp;vw=3&amp;wp=1&amp;ar=1&amp;gc=4&amp;lw=2"><img src="docs/img/front/grid.jpg" alt="Nine versions of one surface, each at another value of one number"></a><br><b>One shape, nine ways.</b> Only one number differs from picture to picture. Drag one and they all turn.</td>
-</tr>
-</table>
-
-Z, C and B are keys of a computer keyboard.
-
-In these the knobs are out of sight.
-Move the pointer to the bottom left corner and press **▤** to bring them in.
+[![The Halvorsen attractor in color, and the panel of knobs, displays and scopes under it](docs/img/hero.jpg)](https://chaosrack.magnetosphere.net/#halvorsen&ar=0&rot=30,40,0&py=0.35&z=-10&lw=2&gs=1&gc=4&tr=40000)
 
 ## <a name="run"></a>Install and run
 
@@ -80,9 +47,7 @@ Nobody has tested that part on Windows yet. On macOS it needs [another build](do
 
 ## Three versions
 
-[![The Lorenz attractor above a panel of knobs](docs/img/hero.jpg)](https://chaosrack.magnetosphere.net/#lorenz)
-
-- **The page** is the one in the picture, with everything in it. [Open it](https://chaosrack.magnetosphere.net/#lorenz), or the [smaller TinyGo build](https://chaosrack.magnetosphere.net/tinygo/) of it.
+- **The page** is the one in the picture at the top, with everything in it. [Open it](https://chaosrack.magnetosphere.net/#lorenz), or the [smaller TinyGo build](https://chaosrack.magnetosphere.net/tinygo/) of it.
 - **The desktop window** runs without a browser. On Linux type `chaosrack x11 start`, or use [the Gio build](docs/native-window.md) and type `chaosrack gio start`. The Android app is this one. You can [see it in a browser](https://chaosrack.magnetosphere.net/gio/) too.
 - **The canvas version** draws the whole rack as one picture. [Open it](https://chaosrack.magnetosphere.net/canvas/), or read [what it is for](docs/canvas-only.md).
 
