@@ -6,7 +6,8 @@ package uitool
 // 768x1024. Three fingers play a chord and two glide apart, a finger turns a
 // knob from on it and from beside it, bare panel scrolls, the title bar and
 // the edges move and size the window, a tap elsewhere and Enter let a text
-// field go, a list opens, and two fingers size the rack. On the canvas-only
+// field go, a list opens, a tap on the MODEL knob lists the models and a turn
+// steps them, and two fingers size the rack. On the canvas-only
 // rack (/canvas/) a tap lists the models and a turn steps them.
 //
 // The touches are the browser's own (Input.dispatchTouchEvent), in Chromium.
@@ -259,7 +260,7 @@ func (d *dragsCheck) touchesKeyboard(name string) {
 
 // touchesUnlistedJS are the selectors with no list of their positions, by id.
 const touchesUnlistedJS = `(function(){
-  var listed=[].map.call(document.querySelectorAll('.ledpick'),function(p){return p.previousElementSibling&&p.previousElementSibling.ledSel});
+  var listed=[].map.call(document.querySelectorAll('.ledpick:not(.knobtap)'),function(p){return p.previousElementSibling&&p.previousElementSibling.ledSel});
   return [].filter.call(document.querySelectorAll('.rack-frame .knobsel'),function(k){
     return k.knobSel&&listed.indexOf(k.knobSel)<0&&!(k.closest('.catcell')&&k.classList.contains('knob-inner'));
   }).map(function(k){return k.knobSel.id}).join(' ')})()`
@@ -268,7 +269,7 @@ func (d *dragsCheck) touchesLists(name string) {
 	d.expect(d.yes(`!![].find.call(document.querySelectorAll('.knobsel'),function(k){return k.knobSel})`), name+": a knob says what it selects")
 	un := d.text(touchesUnlistedJS)
 	d.expect(un == "", name+": every selector has a list, without: "+un)
-	d.c.Eval(`[].find.call(document.querySelectorAll('#radio-module .ledpick'),function(){return true}).id='touches-list'`)
+	d.c.Eval(`[].find.call(document.querySelectorAll('#radio-module .ledpick:not(.knobtap)'),function(){return true}).id='touches-list'`)
 	at := d.seen("#touches-list")
 	d.c.Eval(`window.__mouse=[]`)
 	d.tap(at)
@@ -357,7 +358,7 @@ func runTouches() {
 		}{
 			{"keys", d.touchesKeys}, {"knobs", d.touchesKnobs}, {"scroll", d.touchesScroll}, {"keyboard", d.touchesKeyboard},
 			{"lists", d.touchesLists}, {"pinch", d.touchesPinch}, {"window", d.touchesWindow}, {"desk", d.touchesDesk},
-			{"canvas", d.touchesCanvas},
+			{"model", d.touchesModel}, {"canvas", d.touchesCanvas},
 		} {
 			if !strings.HasPrefix(check.name, *touchesOnly) {
 				continue
