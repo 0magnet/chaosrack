@@ -315,7 +315,7 @@ models3d b: Its modules can be written with Three.js.
 skin b: Its modules can be written with Three.js.
 modules y: Modules written in JavaScript, GLSL or ISF can be added.
 y: videofx
-analogtv y: One ready-made shader, in the style of a VHS tape.
+analogtv p: One ready-made shader, in the style of a VHS tape.
 rest -
 e analogtv | https://github.com/vcync/modV src/application/sample-modules/isf/VHS Glitch.fs | "VHS Glitch Style"
 e videofx | https://github.com/vcync/modV src/application/sample-modules | ChromaticAbberation, Fisheye, Pixelate and Wobble change the picture under them
@@ -390,7 +390,7 @@ big p: Exports video at up to 4K.
 y: songs videofx
 stream p: A layer can hold any web page. Streams have no input of their own.
 videoscope -: It has color bars to line up a projector. No scopes were found.
-analogtv y: The look of a VHS tape: colors that bleed, noise, wobble and a torn bottom edge.
+analogtv p: The look of a VHS tape: colors that bleed, noise, wobble and a torn bottom edge. No hold or ghosts.
 rest -
 e analogtv | https://github.com/CaYatur/SoundVisualizer README, src/visualizer/postfx-extra.js | "VHS / Analogue Tape", with the settings bleed, noise, wobble and headswitch
 e songs | https://github.com/CaYatur/SoundVisualizer README | "Play an audio file", on the web; an "in-app player" on Android
@@ -640,7 +640,7 @@ y: songs videofx
 video3d x: Through v001 Rutt Etra, a patch shared on its forum.
 stream p: RTSP only. Some users report that it freezes.
 videoscope y: The jit.scope object.
-analogtv y: The look of a VHS tape.
+analogtv p: The look of a VHS tape, without hold or ghosts.
 picsound b: From its parts. An example patch and several on its forum do it.
 sstv -: A thread on its forum asks for it. No finished patch was found.
 rest -

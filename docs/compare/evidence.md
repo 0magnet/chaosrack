@@ -215,7 +215,7 @@ Nothing found (–): runs as an audio plugin (VST/AU); aI agent control (MCP); t
 
 | Feature | Where | What it says |
 | --- | --- | --- |
-| Analog TV faults (snow, hold, ghosts) ✓ | https://github.com/vcync/modV src/application/sample-modules/isf/VHS Glitch.fs | "VHS Glitch Style" |
+| Analog TV faults (snow, hold, ghosts) ◐ | https://github.com/vcync/modV src/application/sample-modules/isf/VHS Glitch.fs | "VHS Glitch Style" |
 | Live effects on the video ✓ | https://github.com/vcync/modV src/application/sample-modules | ChromaticAbberation, Fisheye, Pixelate and Wobble change the picture under them |
 | Native desktop ✓<br>Runs in a browser – | https://github.com/vcync/modV README, package.json | "modular audio visualisation environment built upon web technologies"; "Find the latest modV binaries ... in the releases section"; Electron |
 | Audio analysis (bands, beat) ✓ | https://github.com/vcync/modV src/application/worker/store/modules/beats.js, meyda.js | beat detection, and sound features by Meyda |
@@ -262,7 +262,7 @@ Nothing found (–): runs in a browser; runs as an audio plugin (VST/AU); commun
 
 | Feature | Where | What it says |
 | --- | --- | --- |
-| Analog TV faults (snow, hold, ghosts) ✓ | https://github.com/CaYatur/SoundVisualizer README, src/visualizer/postfx-extra.js | "VHS / Analogue Tape", with the settings bleed, noise, wobble and headswitch |
+| Analog TV faults (snow, hold, ghosts) ◐ | https://github.com/CaYatur/SoundVisualizer README, src/visualizer/postfx-extra.js | "VHS / Analogue Tape", with the settings bleed, noise, wobble and headswitch |
 | Plays your own music files ✓ | https://github.com/CaYatur/SoundVisualizer README | "Play an audio file", on the web; an "in-app player" on Android |
 | Live effects on the video ✓ | https://github.com/CaYatur/SoundVisualizer README | "47 GPU effects", for each layer; a color key for the camera and videos |
 | Live TV or video streams ◐ | https://github.com/CaYatur/SoundVisualizer README | "Web page layer — any web page as a layer" |
@@ -422,7 +422,7 @@ Nothing found (–): runs in a browser; android app; iOS app; runs in a terminal
 
 | Feature | Where | What it says |
 | --- | --- | --- |
-| Analog TV faults (snow, hold, ghosts) ✓ | https://docs.cycling74.com/reference/jit.fx.vhs | "Simulates the look of VHS playback, adding analog distortion and instability" |
+| Analog TV faults (snow, hold, ghosts) ◐ | https://docs.cycling74.com/reference/jit.fx.vhs | "Simulates the look of VHS playback, adding analog distortion and instability" |
 | Picture played as sound (spectrogram) ⚒ | https://cycling74.com/forums/image-to-additive-synth | a patch that will "take a BMP image and interpret it as spectral data for a sound"; it names the example that comes with the program |
 | Slow-scan TV (a picture sent as sound) – | https://cycling74.com/forums/slow-scan-television-anybody | "I would like to broadcast images via modulated sound" |
 | Plays your own music files ✓ | https://docs.cycling74.com/reference/sfplay~/ | "Use the sfplay~ object to play audio files from disk" |
