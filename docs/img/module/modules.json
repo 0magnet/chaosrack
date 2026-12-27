@@ -1037,23 +1037,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "004.0250.0",
+        "label": "000.17366.4",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "250.0250.0",
+        "label": "7366.47366.4",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0227.70",
+        "label": "000.07337.00",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "20.6500.30",
+        "label": "24.2003.50",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "01.35 TBC",
+        "label": "01.70 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
