@@ -128,11 +128,18 @@ type dragsCheck struct {
 
 // touch sends the fingers down, moved, or up (none left).
 func (d *dragsCheck) touch(kind string, fingers ...dragsPoint) {
+	d.touchAt(time.Now(), kind, fingers...)
+}
+
+// touchAt is touch at a time of the fingers' own, as a hand keeps it: the browser
+// answers an event only when a busy page has taken it.
+func (d *dragsCheck) touchAt(at time.Time, kind string, fingers ...dragsPoint) {
 	points := []map[string]any{}
 	for i, f := range fingers {
 		points = append(points, map[string]any{"x": f.x, "y": f.y, "id": i, "radiusX": 8, "radiusY": 8, "force": 1})
 	}
-	if _, err := d.c.Call("Input.dispatchTouchEvent", map[string]any{"type": kind, "touchPoints": points}); err != nil {
+	event := map[string]any{"type": kind, "touchPoints": points, "timestamp": float64(at.UnixMilli()) / 1000}
+	if _, err := d.c.Call("Input.dispatchTouchEvent", event); err != nil {
 		d.expect(false, kind+": "+err.Error())
 	}
 }

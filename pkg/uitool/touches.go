@@ -317,11 +317,13 @@ func (d *dragsCheck) touchesPinch(name string) {
 	y, okY = p["y"].(float64)
 	d.expect(okX && okY, name+": and still room for two fingers")
 	near = []dragsPoint{{x, y}, {x + 60, y}}
+	tap := time.Now()
 	for range 2 {
-		d.touch("touchStart", near...)
+		d.touchAt(tap, "touchStart", near...)
 		time.Sleep(40 * time.Millisecond)
-		d.touch("touchEnd")
+		d.touchAt(tap.Add(40*time.Millisecond), "touchEnd")
 		time.Sleep(150 * time.Millisecond)
+		tap = tap.Add(190 * time.Millisecond)
 	}
 	time.Sleep(500 * time.Millisecond)
 	d.expect(math.Abs(d.number(width)-was) < 2, fmt.Sprintf("%s: two taps of two fingers put it back, %.0f wide", name, d.number(width)))
