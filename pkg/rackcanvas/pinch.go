@@ -50,6 +50,7 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 	x, y := float64(e.X), float64(e.Y)
 	switch e.Phase {
 	case glterm.PinchStart:
+		c.listClose()
 		c.touched = true
 		if c.keyDown >= 0 {
 			c.act(&c.parts[c.keyDown], x, y, "release")
@@ -87,7 +88,7 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 	}
 }
 
-// touchSlop is how far, in device pixels, a finger on a switch may move and
+// touchSlop is how far, in screen pixels, a finger on a switch may move and
 // still throw it when let go.
 const touchSlop = 12
 
@@ -103,25 +104,25 @@ type touchPress struct {
 }
 
 // switchThrow throws switch i, at once with a mouse and when the finger
-// lifts with touch first, so a pinch that begins on a switch leaves it.
+// lifts, so a pinch that begins on a switch leaves it.
 func (c *Canvas) switchThrow(i int, x, y float64) {
-	if !touchFirst {
+	if !c.finger {
 		c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
 		return
 	}
 	c.touchDown = touchPress{tap: true, control: i, at: [2]float64{x, y}}
 }
 
-// touchPressNote remembers the knob a press began to turn, with touch first.
+// touchPressNote remembers the knob a finger began to turn.
 func (c *Canvas) touchPressNote() {
-	if touchFirst && c.dragTurning() && c.drag.control >= 0 {
+	if c.finger && c.dragTurning() && c.drag.control >= 0 {
 		c.touchDown = touchPress{knob: true, control: c.drag.control, value: c.surf.Controls[c.drag.control].Value}
 	}
 }
 
 // touchMove drops a switch's throw once the finger slides off it.
 func (c *Canvas) touchMove(x, y float64) {
-	if c.touchDown.tap && math.Hypot(x-c.touchDown.at[0], y-c.touchDown.at[1]) > touchSlop {
+	if c.touchDown.tap && math.Hypot(x-c.touchDown.at[0], y-c.touchDown.at[1]) > touchSlop*max(1, c.baseScale) {
 		c.touchDown = touchPress{}
 	}
 }
@@ -137,6 +138,7 @@ func (c *Canvas) touchLift() {
 // touchUndo takes back what the first finger of a pinch did: no switch is
 // thrown, and a knob it began to turn goes back.
 func (c *Canvas) touchUndo() {
+	c.fingerUndo()
 	if t := c.touchDown; t.knob && c.surf.Controls[t.control].Value != t.value {
 		c.set(t.control, t.value)
 	}
@@ -154,7 +156,7 @@ func (c *Canvas) touchZoomFloor(w int) float64 {
 
 // touchHint is how to drive the rack by touch: the status line's, and the
 // tooltip over the panel until it is first touched.
-const touchHint = "drag a knob up or down, tap a switch · pinch to zoom, two fingers or a drag off the knobs to scroll · KBD in the panel's bar brings up the keyboard · ■ or Back stops the rack"
+const touchHint = "turn a knob, tap a selector for its list, tap a switch · pinch to zoom, two fingers or a drag off the knobs to scroll · KBD in the panel's bar brings up the keyboard · ■ or Back stops the rack"
 
 // touchHintTip is the hint as a tooltip at the panel's top left, while touch
 // comes first and the panel has not been touched.

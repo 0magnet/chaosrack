@@ -46,16 +46,24 @@ type dragState struct {
 	// fine is a knob held by its fine cap (panel.css .knob-fine), which
 	// turns it a tenth as far.
 	fine bool
+	// finger is a finger on a selector (fingerturn.go).
+	finger *fingerDrag
 }
 
 // Pointer acts on a pointer event at device pixels of the image.
 func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	// The tooltip follows the pointer at once, not at the next redraw.
 	defer c.tipUpdate()
+	c.finger = touchFirst || e.Mods&ModFinger != 0
+	e.Mods &^= ModFinger
 	x, y := float64(e.X), float64(e.Y)
 	at := c.toSurface(x, y)
 	c.pointerAt = image.Pt(int(x), int(y))
 	c.pointerOver = c.pointerAt.In(c.content)
+	if c.list != nil {
+		c.listPointer(e)
+		return
+	}
 	switch {
 	case e.Button == glterm.WheelUp || e.Button == glterm.WheelDown:
 		notches := 1
@@ -140,11 +148,17 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.act(&c.parts[c.keyDown], x, y, "release")
 			c.keyDown = -1
 		}
-		if c.dragTurning() && !c.drag.moved {
-			// A click on a selector steps it on, as a press on the page's
-			// rotary does.
+		if c.drag.finger != nil {
+			c.fingerLift(x, y)
+		} else if c.dragTurning() && !c.drag.moved {
+			// A click on a selector steps it on, as a press on the page's rotary
+			// does, or on its display opens its list.
 			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
-				c.set(c.drag.control, controlsurface.Toggled(ctl))
+				if c.clickLists(x, y) {
+					c.listOpen(c.drag.control, -1)
+				} else {
+					c.set(c.drag.control, controlsurface.Toggled(ctl))
+				}
 			}
 		}
 		if c.phone.on && c.drag.pan {
@@ -282,6 +296,10 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 			c.editDamage()
 		}
 	default:
+		if c.finger && ctl.IsSelect {
+			c.fingerPress(i, x, y)
+			return
+		}
 		c.drag = dragState{active: true, cell: -1, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
 		c.knobDragStart(ctl, x, y)
 		mark, _ := c.pageHandAt(x, y)
@@ -318,8 +336,17 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 		c.stepDragTo(y)
 		return
 	}
+	if c.drag.finger != nil {
+		c.fingerMove(x, y)
+		return
+	}
 	dx, dy := x-c.drag.start[0], y-c.drag.start[1]
-	if dx*dx+dy*dy > dragTurnSlop {
+	slop := float64(dragTurnSlop)
+	if c.finger && c.dragTurning() && c.surf.Controls[c.drag.control].IsSelect {
+		tap := controlhand.FingerTapMost * c.baseScale
+		slop = tap * tap
+	}
+	if dx*dx+dy*dy > slop {
 		c.drag.moved = true
 	}
 	if c.drag.pan && c.phone.on {
@@ -331,6 +358,9 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 	if c.drag.pan {
 		c.offset = [2]float64{c.drag.startOff[0] - dx, c.drag.startOff[1] - dy}
 		return
+	}
+	if ctl := &c.surf.Controls[c.drag.control]; c.finger && ctl.IsSelect && !c.drag.moved {
+		return // still a tap
 	}
 	ctl := &c.surf.Controls[c.drag.control]
 	if c.drag.rotary {
@@ -394,6 +424,10 @@ func (c *Canvas) zoomTo(z, x, y float64) {
 
 // Key acts on a key, and reports whether it asks the rack to stop (Alt+Q).
 func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
+	if c.list != nil {
+		c.listKey(e)
+		return false
+	}
 	if c.edit != nil {
 		c.editKey(e)
 		return false
@@ -479,4 +513,11 @@ func (c *Canvas) arrowNudge(e glterm.KeyEvent) bool {
 	}
 	c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
 	return true
+}
+
+// clickLists reports whether a click at x, y of the selector pressed opens its
+// list rather than stepping it: one on its display, or a finger's.
+func (c *Canvas) clickLists(x, y float64) bool {
+	return image.Pt(int(x), int(y)).In(c.selectorReadout(c.drag.control)) ||
+		c.finger && len(c.surf.Controls[c.drag.control].Options) > 2
 }

@@ -227,7 +227,8 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			opt.ScenePaneSet(paneTold)
 		}
 		screensWanted.set(surf.Picture.Gen, c.ScreenWants())
-		dirty = false
+		dirty = c.nextFrameArm(next)
+		armed = dirty
 	}
 }
 
@@ -446,4 +447,14 @@ func (c *Canvas) tabEventsQueuedTake(events <-chan glterm.TabSurfaceEvent) bool 
 		}
 	}
 	return false
+}
+
+// nextFrameArm has next fire for another frame while the picture moves by
+// itself, and reports whether it does.
+func (c *Canvas) nextFrameArm(next *time.Timer) bool {
+	if !c.Moving() {
+		return false
+	}
+	next.Reset(frameGap)
+	return true
 }

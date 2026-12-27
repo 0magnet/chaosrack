@@ -12,6 +12,7 @@ import (
 	"image/color"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
@@ -90,6 +91,9 @@ type Canvas struct {
 	keysHeld   map[string]bool     // the keys played and not yet let go (keyPlay)
 	keyDown    int                 // the part of the key the pointer holds, or -1
 	edit       *textEdit           // the text control being typed into
+	list       *optionList         // the list of a selector's options, when open
+	finger     bool                // the last pointer event was a finger's
+	now        func() time.Time    // the clock, for a finger's rest and a thrown list
 	timing     map[string]string   // what the Timing displays say, by label
 
 	// The page look (pagelook.go): the picture drawn as the page draws it,
@@ -144,7 +148,7 @@ type viewKey struct {
 func New(surf *controlsurface.Surface, scene bool) *Canvas {
 	c := &Canvas{surf: surf, faces: textFaces{}, zoom: 1, zoomFit: true, pageLook: true, textLast: -1, hover: -1, hoverControl: -1,
 		sceneOn: scene, sceneAvailable: scene, held: map[int]bool{},
-		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1, phone: phoneStateNew()}
+		partOf: map[int]int{}, screens: map[int]*image.RGBA{}, keyDown: -1, phone: phoneStateNew(), now: time.Now}
 	if a, ok := surf.Rack().(SceneActor); ok {
 		c.sceneActor = a
 	}
@@ -303,6 +307,14 @@ func (c *Canvas) toSurface(x, y float64) image.Point {
 // Draw brings Image up to the surface in a window of size device pixels,
 // scale of them to a logical pixel, and returns the rectangles it redrew.
 func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
+	now := c.now()
+	c.fingerSettle(now)
+	c.listRun(now)
+	return c.listDraw(c.panelDraw(size, scale))
+}
+
+// panelDraw is Draw without the list over it.
+func (c *Canvas) panelDraw(size image.Point, scale float64) []image.Rectangle {
 	if touchFirst && !c.touched {
 		defer c.tipUpdate() // the touch hint, until the panel is touched
 	}
@@ -721,6 +733,9 @@ func barOf(offset, window, total, track int) (pos, length int) {
 // statusText is what the status line says: the control being turned or
 // under the pointer, or how to drive the rack.
 func (c *Canvas) statusText() string {
+	if c.list != nil {
+		return c.listStatus()
+	}
 	if c.edit != nil {
 		return c.editStatus()
 	}
@@ -744,7 +759,11 @@ func (c *Canvas) statusText() string {
 		return "drag a knob up or down (Shift: fine), wheel to step, click a legend for the next control in its cell, Ctrl+click to reset, Enter to type a value · M model · L look · T text · +/- zoom, 0 fit · arrows, wheel or drag to scroll · Ctrl+C or Q stops the rack"
 	}
 	ctl := &c.surf.Controls[i]
-	msg := fmt.Sprintf("%s · %s = %s", ctl.Module, ctl.Label, ctl.Value)
+	value := ctl.Value
+	if c.drag.finger != nil {
+		value = c.drag.finger.value
+	}
+	msg := fmt.Sprintf("%s · %s = %s", ctl.Module, ctl.Label, value)
 	if ctl.IsSelect {
 		msg += fmt.Sprintf("  [%s]", strings.Join(ctl.Options, " "))
 	} else if !ctl.IsSwitch && !ctl.IsText && ctl.Max > ctl.Min {
