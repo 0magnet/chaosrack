@@ -1,6 +1,10 @@
 package rackhost
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
 
 func openingRack(t *testing.T) *Rack {
 	t.Helper()
@@ -58,5 +62,16 @@ func TestOpeningNever(t *testing.T) {
 	}
 	if got := srcMap(r); got != "2,2" {
 		t.Errorf("in a scene Lorenz is colored %s, want 2,2", got)
+	}
+}
+
+// A model that is held still opens in its pose, and not face-on for being still.
+func TestAStillModelOpensInItsPose(t *testing.T) {
+	r := newRack(t)
+	const model = "ruttetra"
+	set(t, r, r.modelControl(), model)
+	scenePicture(t, r, 80, 60)
+	if want, _ := attractor.OpeningPose(model, false); r.scene.angle != want || want == [3]float64{} {
+		t.Errorf("%s opens at %v, want %v", model, r.scene.angle, want)
 	}
 }

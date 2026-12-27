@@ -1975,7 +1975,8 @@ func (r *Rack) poseWanted(key, was string, to *[3]float64) (posed string, flat b
 		r.openingPose(key)
 		to, r.poseTo = r.poseTo, nil
 	}
-	if flat && to == r.opening.posed {
+	held := posed == key && attractor.ModelOf(key).Opens.Pose != [3]float64{} // still, and not face-on
+	if flat && !held && to == r.opening.posed {
 		to = nil // chosen in space, and laid flat before it was drawn
 	}
 	return posed, flat, to
