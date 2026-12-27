@@ -143,6 +143,8 @@ katakana := regexp2.MustCompile(`\p{Katakana}+`)
 notEmoji := regexp2.MustCompile(`\P{Emoji}+`)
 ```
 
+The [named blocks of .NET](https://learn.microsoft.com/dotnet/standard/base-types/character-classes-in-regular-expressions#supported-named-blocks) are supported there as well, for example `\p{IsGreek}` or `\p{IsCJKUnifiedIdeographs}`. Unlike `\p{Greek}`, which is the script, a block is a fixed range of characters. The names are case-sensitive, as in .NET.
+
 Outside ECMAScript mode, `\p{Any}` matches any character, and a leading `^` negates the class, as in RE2 and PCRE. For example, `\p{^L}` is equivalent to `\P{L}`. ECMAScript behavior is unchanged: with the `Unicode` option, `\p{Any}` is supported, but `\p{^L}` is invalid.
 
 Outside `ECMAScript|Unicode` mode, `regexp2` also supports Unicode property selection syntax in the form `\p{property=value}`. Property and value aliases are matched loosely: case, hyphens, and underscores are ignored. For example, `\p{GCB=RI}`, `\p{grapheme_cluster_break=regional_indicator}`, and `\p{grapheme-cluster-break=regional-indicator}` all refer to the same class.
@@ -270,6 +272,7 @@ For pooled buffer cache options, set `n` to `0` to disable pooling, or `-1` to a
 ## RE2 compatibility mode
 The default mode uses .NET-style syntax and matching features subject to the [compatibility and case-folding policy](#compatibility-and-unicode-case-folding). The `RE2` option increases compatibility with Go's RE2-based `regexp` package. Using the `RE2` option when compiling a regexp will not take away any features, but will change the following behaviors:
 * add support for named ascii character classes (e.g. `[[:foo:]]`)
+* read a hyphen before a named ascii character class as a character instead of the start of a .NET class subtraction (e.g. `[\w-[:space:]]` matches word characters, `-` and whitespace). Other subtractions still work (e.g. `[a-z-[aeiou]]` and `[\w-[[:digit:]]]`). After a single character the hyphen makes a range, as in Go, so `[a-[:word:]]` is an error.
 * add support for python-style capture groups (e.g. `(?P<name>re)`)
 * add support for python-style named backreferences (e.g. `(?P=name)`)
 * change singleline behavior for `$` to only match end of string (like RE2) (see [#24](https://github.com/dlclark/regexp2/issues/24))

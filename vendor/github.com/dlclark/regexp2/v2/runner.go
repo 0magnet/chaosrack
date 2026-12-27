@@ -869,11 +869,22 @@ func executeDefault(r *Runner) error {
 			ch := rune(r.operand(0))
 			i := c
 
-			for ; i > 0; i-- {
-				if r.forwardcharnext() != ch {
-					r.backwardnext()
-					break
+			if r.rightToLeft {
+				text := r.Runtext[r.Runtextpos-c : r.Runtextpos]
+				for i = len(text); i > 0; i-- {
+					if text[i-1] != ch {
+						break
+					}
 				}
+				r.Runtextpos -= c - i
+			} else {
+				for _, next := range r.Runtext[r.Runtextpos : r.Runtextpos+c] {
+					if next != ch {
+						break
+					}
+					i--
+				}
+				r.Runtextpos += c - i
 			}
 
 			if c > i && r.operator == syntax.Oneloop {
@@ -894,11 +905,22 @@ func executeDefault(r *Runner) error {
 			ch := rune(r.operand(0))
 			i := c
 
-			for ; i > 0; i-- {
-				if r.forwardcharnext() == ch {
-					r.backwardnext()
-					break
+			if r.rightToLeft {
+				text := r.Runtext[r.Runtextpos-c : r.Runtextpos]
+				for i = len(text); i > 0; i-- {
+					if text[i-1] == ch {
+						break
+					}
 				}
+				r.Runtextpos -= c - i
+			} else {
+				for _, next := range r.Runtext[r.Runtextpos : r.Runtextpos+c] {
+					if next == ch {
+						break
+					}
+					i--
+				}
+				r.Runtextpos += c - i
 			}
 
 			if c > i && r.operator == syntax.Notoneloop {
@@ -919,11 +941,22 @@ func executeDefault(r *Runner) error {
 			set := r.code.Sets[r.operand(0)]
 			i := c
 
-			for ; i > 0; i-- {
-				if !set.Contains(r.forwardcharnext()) {
-					r.backwardnext()
-					break
+			if r.rightToLeft {
+				text := r.Runtext[r.Runtextpos-c : r.Runtextpos]
+				for i = len(text); i > 0; i-- {
+					if !set.Contains(text[i-1]) {
+						break
+					}
 				}
+				r.Runtextpos -= c - i
+			} else {
+				for _, next := range r.Runtext[r.Runtextpos : r.Runtextpos+c] {
+					if !set.Contains(next) {
+						break
+					}
+					i--
+				}
+				r.Runtextpos += c - i
 			}
 
 			if c > i && r.operator == syntax.Setloop {
@@ -1079,6 +1112,12 @@ func executeDefault(r *Runner) error {
 
 			case syntax.ResetCapture | syntax.Back:
 				r.uncapture()
+
+			case syntax.Nestedloop, syntax.Nestedloop | syntax.Back:
+				if r.runNestedLoop(r.operator&syntax.Back != 0) {
+					r.advance(6)
+					continue
+				}
 
 			default:
 				return fmt.Errorf("unknown state in regex runner: %v", r.operator)
@@ -1247,6 +1286,12 @@ func (r *Runner) trackPush3(I1, I2, I3 int) {
 	r.runtrack[r.Runtrackpos] = I3
 	r.Runtrackpos--
 	r.runtrack[r.Runtrackpos] = r.codepos
+}
+
+func (r *Runner) trackPush5(I1, I2, I3, I4, I5 int) {
+	r.Runtrackpos -= 6
+	frame := r.runtrack[r.Runtrackpos:]
+	frame[0], frame[1], frame[2], frame[3], frame[4], frame[5] = r.codepos, I5, I4, I3, I2, I1
 }
 
 func (r *Runner) trackPushNeg1(I1 int) {
@@ -1498,14 +1543,6 @@ func (r *Runner) refmatch(index, length int) bool {
 	}
 	r.Runtextpos = pos
 	return true
-}
-
-func (r *Runner) backwardnext() {
-	if r.rightToLeft {
-		r.Runtextpos++
-	} else {
-		r.Runtextpos--
-	}
 }
 
 func (r *Runner) charAt(j int) rune {
