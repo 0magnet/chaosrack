@@ -83,6 +83,12 @@ type Quad struct {
 	// average of the texels under it, not the nearest one, so fine detail
 	// that scrolls does not flicker as it crosses the pixel grid.
 	Average bool
+	// Smooth runs a picture's texels together, as a photograph's are, and has
+	// none wrap round at its edges.
+	Smooth bool
+	// Holes is that the picture may be transparent, its colors premultiplied:
+	// it is drawn over what is there.
+	Holes bool
 }
 
 // QuadCorners are where q's bottom-left, bottom-right and top-left corners
@@ -101,8 +107,8 @@ func (v View) QuadCorners(q Quad, pw, ph int, maxLen float64) (bl, br, tl [2]flo
 // RenderQuad draws q, posed and framed as Render poses and frames a model
 // reaching maxLen from the origin: the quad's corners land where Render would
 // put them as vertices. Each pixel takes the nearest of pic's, as the page samples a
-// texture of yes-or-no cells. A quad seen from behind is drawn mirrored, as
-// WebGL draws it with no culling.
+// texture of yes-or-no cells, unless q is Smooth. A quad seen from behind is drawn
+// mirrored, as WebGL draws it with no culling.
 //
 // The quad is mapped as a parallelogram, which is exact for an orthographic
 // view (Dist 0, every native scene's) and close for a distant camera.
@@ -137,6 +143,13 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 	fu := (math.Abs(vy) + math.Abs(vx)) / math.Abs(det) * float64(tw)
 	fv := (math.Abs(uy) + math.Abs(ux)) / math.Abs(det) * float64(th)
 	average := q.Average && (fu > 1 || fv > 1)
+	smaller := fu > 1 || fv > 1
+	put := func(x, y int, c color.RGBA) {
+		if q.Holes && c.A < 255 {
+			c = over(c, dst.RGBAAt(b.Min.X+x, b.Min.Y+y))
+		}
+		dst.SetRGBA(b.Min.X+x, b.Min.Y+y, c)
+	}
 	for y := max(int(math.Floor(y0)), 0); y < min(int(math.Ceil(y1)), ph); y++ {
 		for x := max(int(math.Floor(x0)), 0); x < min(int(math.Ceil(x1)), pw); x++ {
 			// The pixel's center as s along bl–br and t along bl–tl.
@@ -148,23 +161,59 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 			}
 			u := s + q.Shift
 			u -= math.Floor(u)
+			if q.Smooth {
+				if smaller {
+					put(x, y, areaAverage(pic, u*float64(tw), (1-t)*float64(th), fu, fv, false))
+				} else {
+					put(x, y, texelsBetween(pic, u*float64(tw), (1-t)*float64(th)))
+				}
+				continue
+			}
 			if average {
-				dst.SetRGBA(b.Min.X+x, b.Min.Y+y, areaAverage(pic, u*float64(tw), (1-t)*float64(th), fu, fv))
+				put(x, y, areaAverage(pic, u*float64(tw), (1-t)*float64(th), fu, fv, true))
 				continue
 			}
 			c := pic.RGBAAt(pic.Rect.Min.X+min(int(u*float64(tw)), tw-1), pic.Rect.Min.Y+th-1-int(t*float64(th)))
-			dst.SetRGBA(b.Min.X+x, b.Min.Y+y, c)
+			put(x, y, c)
 		}
 	}
 }
 
+// texelsBetween is pic at column u and row v from the top, run together from the
+// four texels round it, as a texture sampled linearly and clamped is.
+func texelsBetween(pic *image.RGBA, u, v float64) color.RGBA {
+	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
+	u, v = min(max(u-0.5, 0), float64(tw-1)), min(max(v-0.5, 0), float64(th-1))
+	col, row := int(u), int(v)
+	fu, fv := int((u-float64(col))*256), int((v-float64(row))*256)
+	a := row*pic.Stride + 4*col
+	right, down := 0, 0
+	if col+1 < tw {
+		right = 4
+	}
+	if row+1 < th {
+		down = pic.Stride
+	}
+	p := pic.Pix[a : a+down+right+4]
+	mix := func(c int) uint8 {
+		top := int(p[c])*(256-fu) + int(p[right+c])*fu
+		low := int(p[down+c])*(256-fu) + int(p[down+right+c])*fu
+		return uint8((top*(256-fv) + low*fv) >> 16) //nolint:gosec // between four bytes
+	}
+	return color.RGBA{R: mix(0), G: mix(1), B: mix(2), A: mix(3)}
+}
+
 // areaAverage is the average of pic over the box fu by fv texels centered on
 // column u and row v from the top, each texel weighted by how much of it the
-// box covers. Columns wrap round, as Shift scrolls them; rows stop at the edges.
-func areaAverage(pic *image.RGBA, u, v, fu, fv float64) color.RGBA {
+// box covers. Columns wrap round if wrap says, as Shift scrolls them, and stop
+// at the edges as the rows do if not.
+func areaAverage(pic *image.RGBA, u, v, fu, fv float64, wrap bool) color.RGBA {
 	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
 	fu, fv = max(fu, 1), max(fv, 1)
 	u0, u1 := u-fu/2, u+fu/2
+	if !wrap {
+		u0, u1 = max(u0, 0), min(u1, float64(tw))
+	}
 	v0, v1 := max(v-fv/2, 0), min(v+fv/2, float64(th))
 	var r, g, bl, a, sum float64
 	for row := int(math.Floor(v0)); float64(row) < v1; row++ {
