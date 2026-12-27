@@ -9,6 +9,7 @@ A station plays here only if it lets other sites read its sound (CORS), as most 
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
 FIND also takes the address of a sound or of a stream, and plays it as a station.
+It shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.
 FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.
 A native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
@@ -47,20 +48,14 @@ Search — look for stations in the country and area, matching what Find says, o
 ### Dial
 
 <!-- key: radio-dial -->
-Dial — the station's name, the dial and how the station is doing, with the preset keys under them
+Dial — the band from the bottom up, and the needle across it. The station's name and how it is doing are on the lines under the monitor, beside the Video's
 
 <!-- key: radio-now -->
-The station the needle is on
-
-<!-- key: radio-tuned -->
-Tuned — lit while a station is on air, blinking while it is tuning
-
-<!-- key: radio-count -->
-How many songs are on the dial, up to 999, or how many stations: those found on the band shown that this page can play. Plain http streams on an https page are left out, and HLS streams in a browser that does not play them, such as Firefox
+The station the needle is on, or the song, on two lines. The pointer resting on it shows a longer name whole
 
 <!-- key: radio-scale -->
-The dial — the band BAND is on, with a tick for each station. FM and AM are printed in MHz and kHz, with each station at its frequency. NET, for stations with none, is lettered where the names that start with each letter begin. FILE is numbered, song by song.
-Press or drag along it to tune to the nearest station, or turn the wheel over it a station at a time
+The dial — the band BAND is on, from the bottom up, with a tick for each station. FM and AM are printed in MHz and kHz, with each station at its frequency. NET, for stations with none, is lettered where the names that start with each letter begin. FILE is numbered, song by song.
+Press or drag along it to tune to the nearest station, or turn the wheel over it a station at a time, up the dial as it turns up
 
 <!-- key: radio-status -->
 How the station on air is doing: tuning, on air with its bit rate and codec, or why it will not play here. For a song, how far it is and how long. A song this browser cannot play says so, and after two seconds the next one starts
@@ -84,6 +79,12 @@ Songs — pick one song or several on this device
 
 <!-- key: radio-load-folder -->
 Folder — pick a folder: every song in it and in the folders inside it, up to 10,000
+
+<!-- key: radio-tuned -->
+Tuned — lit while a station is on air, blinking while it is tuning
+
+<!-- key: radio-count -->
+How many songs are on the dial, up to 999, or how many stations: those found on the band shown that this page can play. Plain http streams on an https page are left out, and HLS streams in a browser that does not play them, such as Firefox
 
 ### Tune
 

@@ -4,6 +4,7 @@
 
 <!-- key: video -->
 Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.
+It shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.
 What is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.
 Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.
 TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.
@@ -42,19 +43,16 @@ Reset — every kind
 The monitor — what is on, whole. A video that has just been chosen takes over once it has a picture
 
 <!-- key: video-now -->
-The name of the station or the video, or of the test pattern
+The name of the station or the video, or of the test pattern, on two lines under the monitor. The Radio's name is beside it. The pointer resting on it shows a longer one whole
 
 <!-- key: video-status -->
 How it is doing: the time, the size of the picture and what the station shows, or why it does not play. For a test pattern it is what the pattern is for, in full when the pointer rests on it. A station that gives no picture within 8 seconds is passed over, and left out until the page is opened again
 
 <!-- key: video-note -->
-What to know of the picture on: that it is only shown here, that the Radio has the sound, or why a shared screen is silent
+What to know of the picture on: that it is only shown here, that the Radio has the sound, or why a shared screen is silent. With nothing to say of it, the rest of a long status
 
-<!-- key: video-tuned -->
-Tuned — lit while there is a picture, and blinking while one is on its way
-
-<!-- key: video-count -->
-How many stations or videos TUNE has, up to 999
+<!-- key: video-monitor -->
+Monitor — the screen of the bay. Off, the screen is dark and nothing is drawn on it. What is on stays on: its sound, the skin, the models and the Video scopes go on with it, and so does the Radio. It is on as the rack opens, and links and presets keep it off
 
 <!-- key: video-all -->
 All — on, TV has the grown-up channels too, such as Adult Swim and Music Box Sexy, and the streams with no entry in the list, for which nothing says what they show. The channels the list marks as adult stay out. It is off as the rack opens, no link or scene can turn it on, and Reset All turns it off
@@ -75,6 +73,12 @@ Videos — pick one video or several on this device
 
 <!-- key: video-load-folder -->
 Folder — pick a folder: every video in it and in the folders inside it, up to 10,000
+
+<!-- key: video-tuned -->
+Tuned — lit while there is a picture, and blinking while one is on its way
+
+<!-- key: video-count -->
+How many stations or videos TUNE has, up to 999
 
 ### Tune
 

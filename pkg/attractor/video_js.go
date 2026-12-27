@@ -20,10 +20,12 @@ import (
 // (webcam_js.go), and its sound is on the air as a station's is.
 type videoBay struct {
 	bandSel, country, kind, list, find, power js.Value
-	face, count, now, status, note, lamp      js.Value
+	face, count, lamp                         js.Value
+	now, status                               linePair
 
 	band           string
 	quiet          bool // the module moves a selector itself
+	dark           bool // MONITOR is off
 	loaded, served []videoClip
 	tv             videoTV
 
@@ -37,6 +39,10 @@ type videoBay struct {
 	clock    js.Value
 	clocked  string
 	said     string // the time on the status line, while that is what is there
+
+	told, note string // what the two lines under the name say
+	tip        string // and what a mouse over the first says
+	noteTip    string // and over the second
 }
 
 // videoClip is something to play: a file picked or dropped, one of the server's
@@ -71,7 +77,9 @@ func (b *videoBay) wireVideoModule() {
 	}
 	b.bandSel, b.country, b.kind, b.list = byID("video-band"), byID("video-country"), byID("video-kind"), byID("video-list")
 	b.find, b.power, b.face, b.count = byID("video-find"), byID(videoPower), byID("video-face"), byID("video-count")
-	b.now, b.status, b.note, b.lamp = byID("video-now"), byID("video-status"), byID("video-note"), byID("video-tuned")
+	b.lamp = byID("video-tuned")
+	b.now = linePairByID("video-now", "video-now-more", ReceiverNameChars)
+	b.status = linePairByID("video-status", "video-note", ReceiverStatusChars)
 	b.band, b.way = videodeck.BandFile, 1
 	chosen := func(sel js.Value) func() string {
 		return func() string {
@@ -97,7 +105,7 @@ func (b *videoBay) wireVideoModule() {
 	b.wirePosition()
 	wireTrios()
 	syncTriosIn(mod, ".trio")
-	setDotText(b.now, "")
+	b.now.write("", "")
 	b.noteSay("")
 	changed := func(sel js.Value, do func()) {
 		dom.On(sel, "change", func(js.Value, []js.Value) any {
@@ -139,6 +147,7 @@ func (b *videoBay) wireVideoModule() {
 	dom.On(byID(videoAll), "change", func(js.Value, []js.Value) any { b.allSet(checkedOn(videoAll)); return nil })
 	dom.On(byID(videoSound), "change", func(js.Value, []js.Value) any { b.soundSync(); return nil })
 	dom.On(byID(videoLoop), "change", func(js.Value, []js.Value) any { b.loopSync(); return nil })
+	b.wireMonitor()
 	b.wireFiles()
 	js.Global().Call("setInterval", js.FuncOf(func(js.Value, []js.Value) any { b.watch(); return nil }), 1000)
 	b.show()
@@ -494,24 +503,40 @@ func (b *videoBay) powerShow(on bool) {
 
 func (b *videoBay) nameShow(c videoClip) {
 	name := c.title()
-	setDotText(b.now, displayText(name))
-	b.now.Set("title", strings.TrimSpace(name+"\n"+c.about))
+	b.now.write(name, strings.TrimSpace(name+"\n"+c.about))
 }
 
 // say writes msg on the status line, and lights the lamp by how, as the Radio's
 // say does.
 func (b *videoBay) say(msg, how string) {
-	b.said = ""
-	setDotText(b.status, displayText(msg))
-	b.status.Set("title", msg)
+	b.tellSay(msg, msg, how)
+}
+
+// tellSay is say with tip as the line's tooltip.
+func (b *videoBay) tellSay(msg, tip, how string) {
+	b.said, b.told, b.tip = "", msg, tip
+	b.linesShow()
 	cl := b.lamp.Get("classList")
 	cl.Call("toggle", "lit", how == "on")
 	cl.Call("toggle", "blink", how == "tuning")
-	b.status.Get("classList").Call("toggle", "fail", how == "fail")
+	b.status.first.Get("classList").Call("toggle", "fail", how == "fail")
 }
 
 // noteSay writes msg on the line under it, which stays until the next picture.
-func (b *videoBay) noteSay(msg string) {
-	setDotText(b.note, displayText(msg))
-	b.note.Set("title", msg)
+func (b *videoBay) noteSay(msg string) { b.noteTell(msg, msg) }
+
+// noteTell is noteSay with tip as the line's tooltip.
+func (b *videoBay) noteTell(msg, tip string) {
+	b.note, b.noteTip = msg, tip
+	b.linesShow()
+}
+
+// linesShow writes the status over the note, or over the rest of itself where
+// there is no note.
+func (b *videoBay) linesShow() {
+	b.status.write(b.told, b.tip)
+	if b.note != "" {
+		setDotText(b.status.second, displayText(b.note))
+		b.status.second.Set("title", b.noteTip)
+	}
 }

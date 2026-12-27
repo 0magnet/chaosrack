@@ -89,13 +89,14 @@ func (p *pictureRack) up() bool {
 func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 
 // frame has a test pattern go on, and keeps the monitor's picture up while an effect
-// is on, whoever reads it.
+// is on, whoever reads it. With the monitor off it is made only for who does.
 func (p *pictureRack) frame() {
 	videoTests.advance()
-	if cam.ready() {
-		p.of(&cam)
-	} else {
+	switch {
+	case !cam.ready():
 		p.leave()
+	case video.monitorOn():
+		p.of(&cam)
 	}
 }
 

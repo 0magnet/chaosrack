@@ -57,8 +57,7 @@ func (t *videoTest) show(b *videoBay, p testpattern.Pattern) {
 	t.advance()
 	b.faceShow(t.canvas)
 	cam.givePattern(t.canvas)
-	b.say(p.Brief(), "on")
-	b.status.Set("title", p.Purpose())
+	b.tellSay(p.Brief(), p.Purpose(), "on")
 }
 
 // advance has the pattern as it is in this frame of the page.

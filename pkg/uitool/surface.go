@@ -19,10 +19,10 @@ import (
 // surfaceKnobsOff are the places whose big knob is off its column or row.
 var surfaceKnobsOff = strings.Fields(`
 	3.8.3
-	15.3.3 15.4.3 15.5.3 15.6.3 15.7.3 15.8.3 15.9.3 15.10.3 15.11.3 15.12.3
-	16.12.1 16.12.2 16.12.3
-	17.5.1 17.5.3
-	17.12.1 17.12.2 17.12.3`)
+	14.3.3 14.4.3 14.5.3 14.6.3 14.7.3 14.8.3 14.9.3 14.10.3 14.11.3 14.12.3
+	15.12.1 15.12.2 15.12.3
+	16.5.1 16.5.3
+	16.12.1 16.12.2 16.12.3`)
 
 // surfaceCellsShort are the standard cells that lack a part, and which.
 var surfaceCellsShort = map[string]string{
@@ -37,8 +37,8 @@ var surfaceMoves = []string{
 	"1.7.1 button", "1.12.1 button", "1.12.3 button", // letters
 	"2.7.2 button",                                       // SKIN's letters
 	"2.9.1 print",                                        // START, with SRC on its last position
-	"17.6.1 readout", "17.6.2 readout", "17.6.3 readout", // the Mod matrix's rows
-	"17.6.3 button", // its pages
+	"16.6.1 readout", "16.6.2 readout", "16.6.3 readout", // the Mod matrix's rows
+	"16.6.3 button", // its pages
 }
 
 // surfaceKnobOff is how far, in pixels, a knob may be off its column or row.

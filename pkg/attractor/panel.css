@@ -1382,30 +1382,37 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    is two cells wide and not five. */
 #preset-module .demo-btn{margin-top:calc(1*var(--mm));}
 
-/* Radio module, laid out as a rack tuner (TASCAM TU-690, Denon TU-767):
-   BAND, COUNTRY and AREA on the left, then a dial window nine slots wide
-   with the station's name over a slide-rule scale and the preset keys
-   under it, then LOAD, TUNE and POS, then FIND, SEEK
-   and POWER, so the module fills its bay. Each knob is the bank's P-unit
-   (rackbank_js.go bankPosition), part for part. The dial shows one band:
-   FM and AM by frequency, NET by letter. */
-#radio-module .radio-dialcell{grid-row:1 / span 3;grid-column:span 9;width:calc(8*var(--kpitch) + var(--kcol));height:calc(3*var(--krow));
-  background:linear-gradient(#14181d,#0e1115);border:1px solid #232a31;border-radius:4px;box-shadow:inset 0 1px 0 #2a323b;
-  justify-content:flex-start;gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
+/* The receiver: the Video module and the Radio module side by side in one bay, as
+   one front panel. Each half reads alike from left to right, its window (the
+   monitor, the dial), what it is to play, what plays, how it plays. What both
+   have on stands in one strip under the monitor. Each knob is the bank's P-unit
+   (rackbank_js.go bankPosition), part for part. */
+#video-module:has(+#radio-module){border-right:0;border-radius:6px 0 0 6px;box-shadow:inset 0 1px 0 #2f3944,2px 0 0 #11151a;}
+#video-module+#radio-module{border-left:0;border-radius:0 6px 6px 0;box-shadow:inset 0 1px 0 #2f3944;}
 .radio-row{grid-auto-flow:column;}
 :is(.radio-row,.modmx-edit)>.radio-knob{position:relative;width:var(--kcol);height:var(--krow);box-sizing:border-box;justify-content:center;}
 :is(.radio-row,.modmx-edit)>.radio-knob>.punit-top{position:absolute;top:2px;left:0;right:0;margin:0;z-index:3;}
-.radio-window{display:flex;flex-direction:column;align-self:stretch;flex:1 1 auto;gap:calc(3*var(--mm));
-  padding:calc(3*var(--mm)) calc(4*var(--mm));background:linear-gradient(#06080a,#0c1014);
-  border:1px solid #05070a;border-top-color:#020304;border-radius:4px;
+#video-module .video-setcell{grid-row:1 / span 3;grid-column:span 5;width:calc(4*var(--kpitch) + var(--kcol));height:calc(3*var(--krow));
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:0;gap:0;background:linear-gradient(#14181d,#0e1115);}
+/* What is on lies over the canvas as the element it plays in, so a picture the
+   page may show but not read is seen here all the same. */
+#video-module .video-face{flex:0 0 auto;box-sizing:border-box;width:calc(656px*var(--kscale,1));}
+#video-module .video-face canvas:not(.video-pattern){width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;}
+.video-face>:is(video,img,.video-pattern){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
+  border-radius:2px;pointer-events:none;}
+/* MONITOR off: the glass, and nothing on it. What plays there plays on. */
+.video-face.monitor-off::after{content:"";position:absolute;inset:3px;border-radius:2px;background:#05070a;box-shadow:inset 0 0 8px rgba(0,0,0,.9);}
+.video-face.monitor-off>*{visibility:hidden;}
+.receiver-strip{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;flex:0 0 auto;box-sizing:border-box;height:calc(100px*var(--kscale,1));
+  background:linear-gradient(#06080a,#0c1014);border:1px solid #05070a;border-top-color:#020304;border-radius:4px;
   box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 #2a3138;}
-.radio-head{display:flex;align-items:center;gap:calc(3*var(--mm));}
-#radio-module .radio-name.dmdwin{width:auto;flex:0 0 auto;justify-content:flex-start;}
-.radio-head>.radio-lamps{margin-left:auto;}
-#radio-module #radio-now.dmdwin{--dmd-pitch:calc(3.6px*var(--kscale,1));height:auto;padding:calc(6px*var(--kscale,1)) calc(7px*var(--kscale,1));}
-#radio-module #radio-status.dmdwin{align-self:flex-start;}
-#radio-module .radio-name.fail{--led-col:#e0805a;--led-glow:#a04a2a;}
+.receiver-lines{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;min-width:0;}
+.receiver-lines+.receiver-lines{border-left:1px solid #2a3036;}
+.receiver-lines .radio-name.dmdwin{width:calc(334px*var(--kscale,1));height:calc(16px*var(--kscale,1));flex:0 0 auto;justify-content:flex-start;}
+.receiver-lines :is(#video-now,#video-now-more,#radio-now,#radio-now-more).dmdwin{--dmd-pitch:calc(3px*var(--kscale,1));height:calc(25px*var(--kscale,1));}
+.receiver-lines .radio-name.fail{--led-col:#e0805a;--led-glow:#a04a2a;}
 .radio-lamps{display:inline-flex;align-items:center;gap:calc(1.5*var(--mm));}
+.radio-row .pcell>.radio-lamps{margin-top:calc(3*var(--mm));}
 .radio-lamp{position:relative;width:calc(8px*var(--kscale,1));height:calc(8px*var(--kscale,1));border-radius:50%;
   background:#06140a;border:1px solid #143a1e;}
 .radio-lamp.lit{background:#4fe07a;box-shadow:0 0 7px #2fd060;}
@@ -1413,49 +1420,36 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 @keyframes radio-blink{to{background:#4fe07a;box-shadow:0 0 7px #2fd060;}}
 .radio-lamplbl{font-family:'Chakra Petch',sans-serif;font-size:calc(8px*var(--kscale,1));letter-spacing:1px;
   text-transform:uppercase;color:#7c93a8;}
-.radio-scale{position:relative;flex:1 1 auto;min-height:calc(30*var(--mm));cursor:ew-resize;touch-action:none;
-  border-top:1px solid #2a3036;border-bottom:1px solid #2a3036;
-  background:linear-gradient(rgba(255,240,210,.035),rgba(255,240,210,.01));}
-.radio-marks{position:absolute;inset:0;}
-.radio-tick{position:absolute;bottom:0;width:1px;height:calc(5*var(--mm));background:#cfc8b6;opacity:.45;transform:translateX(-.5px);}
-.radio-tick-major{height:calc(10*var(--mm));opacity:.85;}
-.radio-span{position:absolute;bottom:0;height:calc(11*var(--mm));border-top:1px solid rgba(207,200,182,.4);
+/* The dial stands on end, a slot wide and as tall as the bay, and reads from the
+   bottom up. It shows one band: FM and AM by frequency, NET by letter, FILE by
+   number. */
+#radio-module .radio-dialcell{grid-row:1 / span 3;width:var(--kcol);height:calc(3*var(--krow));display:flex;box-sizing:border-box;padding:0;}
+.radio-scale{position:relative;flex:1 1 auto;align-self:stretch;cursor:ns-resize;touch-action:none;overflow:hidden;
+  background:linear-gradient(#06080a,#0c1014);border:1px solid #05070a;border-top-color:#020304;border-radius:4px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 #2a3138;}
+:is(.radio-marks,.radio-travel){position:absolute;left:0;right:0;top:calc(34px*var(--kscale,1));bottom:calc(14px*var(--kscale,1));}
+.radio-tick{position:absolute;left:0;height:1px;width:calc(6*var(--mm));background:#cfc8b6;opacity:.45;transform:translateY(.5px);}
+.radio-tick-major{width:calc(11*var(--mm));opacity:.85;}
+.radio-span{position:absolute;left:0;width:calc(12*var(--mm));border-right:1px solid rgba(207,200,182,.4);
   background:rgba(207,200,182,.045);pointer-events:none;}
-.radio-band{position:absolute;top:calc(3*var(--mm));font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:1px;
-  font-size:calc(9px*var(--kscale,1));color:#d9a441;opacity:.9;pointer-events:none;white-space:nowrap;}
-.radio-mark{position:absolute;bottom:calc(12*var(--mm));transform:translateX(-50%);font-family:'Chakra Petch',sans-serif;font-weight:600;
-  font-size:calc(10px*var(--kscale,1));color:#cfc8b6;opacity:.85;pointer-events:none;}
-.radio-needle{position:absolute;top:-2px;bottom:-2px;width:2px;transform:translateX(-1px);
-  background:var(--led-col,#ff3b30);opacity:.25;transition:left .12s ease-out;pointer-events:none;}
+.radio-band{position:absolute;bottom:calc(100% + 13px*var(--kscale,1));left:0;right:0;text-align:center;font-family:'Chakra Petch',sans-serif;font-weight:600;letter-spacing:1px;
+  font-size:calc(9px*var(--kscale,1));line-height:1;color:#d9a441;opacity:.9;pointer-events:none;white-space:nowrap;}
+.radio-mark{position:absolute;left:calc(14*var(--mm));transform:translateY(50%);font-family:'Chakra Petch',sans-serif;font-weight:600;
+  font-size:calc(10px*var(--kscale,1));line-height:1;color:#cfc8b6;opacity:.85;pointer-events:none;}
+.radio-travel{pointer-events:none;}
+.radio-needle{position:absolute;left:0;right:0;height:2px;transform:translateY(1px);
+  background:var(--led-col,#ff3b30);opacity:.25;transition:bottom .12s ease-out;pointer-events:none;}
 .radio-needle.lit{opacity:1;box-shadow:0 0 6px var(--led-glow,#ff2a20);}
-#radio-module .radio-presets{display:grid;grid-template-columns:repeat(7,1fr);align-self:stretch;gap:calc(2*var(--mm));}
-#radio-module .radio-presets .rhythm-tab{padding:calc(11px*var(--kscale,1)) 0 calc(14px*var(--kscale,1));font-size:calc(10px*var(--kscale,1));}
-#radio-module .radio-presets .radio-mem{background:linear-gradient(#e7c9a0,#b98f5c);}
+#radio-module .radio-presets{display:grid;grid-template-columns:repeat(4,1fr);align-self:stretch;gap:calc(1.5*var(--mm));margin-top:calc(2*var(--mm));}
+#radio-module .radio-presets .rhythm-tab{padding:calc(6px*var(--kscale,1)) 0 calc(8px*var(--kscale,1));font-size:calc(10px*var(--kscale,1));text-align:center;}
+#radio-module .radio-presets .radio-mem{grid-column:span 2;background:linear-gradient(#e7c9a0,#b98f5c);}
 #radio-module .radio-presets .radio-mem.down{background:linear-gradient(#1b2026,#0c1014);}
 #radio-module .radio-presets .radio-empty{color:#8a8578;}
 .radio-seek{display:flex;gap:calc(3*var(--mm));}
-/* The three switches one under another, by their left edges. */
-#radio-module [data-doc="radio-power"].vmcell{display:grid;justify-items:start;align-content:center;}
-#radio-module .demo-btn{margin-top:calc(1*var(--mm));}
-
-/* Video module: the Radio's columns, with a monitor in place of the dial. What
-   is on lies over the canvas as the element it plays in, so a picture the page
-   may show but not read is seen here all the same. */
-#video-module .video-setcell{grid-row:1 / span 3;grid-column:span 9;width:calc(8*var(--kpitch) + var(--kcol));height:calc(3*var(--krow));
-  display:flex;flex-direction:row;align-items:stretch;box-sizing:border-box;
-  background:linear-gradient(#14181d,#0e1115);border:1px solid #232a31;border-radius:4px;box-shadow:inset 0 1px 0 #2a323b;
-  gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
-.video-set{display:flex;flex-direction:column;flex:0 0 auto;justify-content:space-between;}
-#video-module .video-face{flex:0 0 auto;box-sizing:border-box;width:calc(704px*var(--kscale,1));}
-#video-module .video-face canvas:not(.video-pattern){width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;}
-.video-face>:is(video,img,.video-pattern){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
-  border-radius:2px;pointer-events:none;}
-.video-side{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;gap:calc(3*var(--mm));}
-#video-module .radio-name.dmdwin{width:auto;max-width:100%;flex:0 0 auto;align-self:flex-start;justify-content:flex-start;}
-#video-module #video-now.dmdwin{--dmd-pitch:calc(3px*var(--kscale,1));height:auto;padding:calc(6px*var(--kscale,1)) calc(7px*var(--kscale,1));}
-#video-module .radio-name.fail{--led-col:#e0805a;--led-glow:#a04a2a;}
-.video-under{display:flex;align-items:center;justify-content:space-around;gap:calc(3*var(--mm));}
-#video-module .demo-btn{margin-top:calc(1*var(--mm));}
+.radio-row [data-doc$="-seek"].vmcell{justify-content:flex-start;padding-top:calc(6*var(--mm));}
+/* The switches one under another, by their left edges and from one height. */
+.radio-row [data-doc$="-power"].vmcell{display:grid;justify-items:start;align-content:start;padding-top:calc(3*var(--mm));}
+.radio-row .demo-btn{margin-top:calc(1*var(--mm));}
 
 /* Patchbay program bank: two columns down the panel rather than a line of
    nine across it. Nine buttons in a row were 270px and made the module two

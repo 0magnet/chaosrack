@@ -552,8 +552,8 @@ func (b *videoBay) barredSay() {
 	switch {
 	case !p.el.Truthy() || p.readable:
 	case pictures.up():
-		b.noteSay("no effects on it: the " + from + " lets no page read it")
+		b.noteTell("no effects: no page may read it", "no effects on it: the "+from+" lets no page read it")
 	default:
-		b.noteSay("shown here only: the " + from + " lets no page read it")
+		b.noteTell("shown here only: no page may read it", "shown here only: the "+from+" lets no page read it")
 	}
 }

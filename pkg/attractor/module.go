@@ -41,7 +41,7 @@ type RackModule struct {
 	// Switches and Presses.
 	Screens []ModuleScreen
 	Screen  ModuleScreen
-	// Switches start off. Presses are buttons that work as they go down.
+	// Presses are buttons that work as they go down.
 	Switches []ModuleSwitch
 	Presses  []ModulePress
 }
@@ -58,6 +58,7 @@ type ModuleSwitch struct {
 	ID, Label string
 	LinkKey   string // none for one no link carries
 	Doc       string // its entry in the manual where that is not its ID's
+	FirstOn   bool   // on in a rack as it starts, where the others are off
 	Kept      bool   // Reset All leaves it as it is
 	// Unseen is that the panel has no part for it: links, scenes and scripts name
 	// by it what a knob does now (effectpanel.go).
@@ -149,8 +150,6 @@ var rackModules = []RackModule{
 	{Title: "Features", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
 	{Title: "Timing", Section: secConsole, Page: "record-and-measure"},
 
-	{Title: "Radio", Section: secRadio, Page: "play", Dragged: true, InAudioRack: true},
-
 	// Everything that makes a signal: each scope beside the generator it starts
 	// on, the keyboard's synthesizer, and the instruments.
 	{Title: "Scope 1", Section: secGen, Page: "scopes-and-generators", Heads: true, Screen: ModuleScreen{ID: "scope-screen"}},
@@ -189,7 +188,10 @@ var rackModules = []RackModule{
 	moduleBlend,
 	moduleFreeze,
 
+	// The receiver, the two halves of one bay, then what is done to its picture and
+	// what measures it.
 	moduleVideo,
+	{Title: "Radio", Section: secVideo, Page: "play", InAudioRack: true},
 	modulePicture,
 	moduleVideoScope,
 }

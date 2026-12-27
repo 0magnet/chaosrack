@@ -60,16 +60,19 @@ func TestTheTVListIsReadWithTheAdultChannelsLeftOut(t *testing.T) {
 }
 
 // ALL, the band and the sound are a hand's: no link has them, and a scene, which
-// a link can name, sets nothing on the bay.
+// a link can name, sets nothing on the bay. MONITOR changes nothing but the screen.
 func TestNoLinkAndNoSceneTurnsTheVideoBay(t *testing.T) {
 	for key, id := range LinkControls() {
-		if strings.HasPrefix(id, VideoControls) && id != videoLoop {
+		if strings.HasPrefix(id, VideoControls) && id != videoLoop && id != VideoMonitor {
 			t.Errorf("a link has %s as %s", id, key)
 		}
 	}
 	for _, s := range moduleVideo.Switches {
 		if s.ID == videoAll && (s.LinkKey != "" || s.Kept) {
 			t.Error("ALL is in a link, or Reset All leaves it on")
+		}
+		if s.FirstOn != (s.ID == VideoMonitor) || s.ID == VideoMonitor && (s.LinkKey == "" || s.Kept) {
+			t.Errorf("%s is %+v: MONITOR alone starts on, a link has it and Reset All puts it on", s.ID, s)
 		}
 	}
 	s := scenePlayer{set: map[string]string{}}

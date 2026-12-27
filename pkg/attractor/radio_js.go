@@ -17,13 +17,13 @@ import (
 	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
 
-// radioTuner is the Radio module, laid out as a rack tuner: BAND and AREA
-// selectors, a dial window with the station's name over a scale and a
-// needle, preset keys under it, and the tuning knob, seek and power beside
-// it. The station on air plays into the rack in place of the capture.
+// radioTuner is the Radio module, the receiver's right half: a dial on end with
+// a needle across it, the selectors, the tuning knob, seek, preset keys and
+// power. The station on air plays into the rack in place of the capture.
 type radioTuner struct {
-	country, state, find, search, list, count, now, status js.Value
-	scale, marks, needle, lamp, power, presets, bandSel    js.Value
+	country, state, find, search, list, count           js.Value
+	scale, marks, needle, lamp, power, presets, bandSel js.Value
+	now, status                                         linePair
 
 	found    []radiobrowser.Station // every station the search found, in dial order
 	band     radiobrowser.Band      // the band the dial shows
@@ -86,7 +86,8 @@ func (r *radioTuner) wireRadioModule() {
 	}
 	r.country, r.state, r.find = byID("radio-country"), byID("radio-state"), byID("radio-find")
 	r.search, r.list, r.count = byID("radio-search"), byID("radio-list"), byID("radio-count")
-	r.now, r.status = byID("radio-now"), byID("radio-status")
+	r.now = linePairByID("radio-now", "radio-now-more", ReceiverNameChars)
+	r.status = linePairByID("radio-status", "radio-status-more", ReceiverStatusChars)
 	r.scale, r.marks, r.needle = byID("radio-scale"), byID("radio-marks"), byID("radio-needle")
 	r.lamp, r.power, r.presets = byID("radio-tuned"), byID("radio-power"), byID("radio-presets")
 
@@ -114,7 +115,7 @@ func (r *radioTuner) wireRadioModule() {
 	r.wireSongs()
 	wireTrios()
 	syncTriosIn(mod, ".trio")
-	setDotText(r.now, "")
+	r.now.write("", "")
 	r.say("off", "", "")
 	r.drawScale()
 	if v, ok := lsGet(radioBandKey); ok {
@@ -555,10 +556,9 @@ func (r *radioTuner) tuneReadout() string {
 	return displayText(radiobrowser.DialName(s.Name))
 }
 
-// drawScale prints the dial: each band with stations gets its stretch of
-// the scale, named at its left end, with its frequencies (or, on NET, its
-// letters) printed over a tick for every station; and the needle. Songs are
-// numbered.
+// drawScale prints the dial from the bottom up: the band's stretch of the scale,
+// named over its top end, a tick for every station, and beside them the
+// frequencies (or, on NET, the letters); and the needle. Songs are numbered.
 func (r *radioTuner) drawScale() {
 	var d radiobrowser.Dial
 	if r.filing() {
@@ -570,15 +570,15 @@ func (r *radioTuner) drawScale() {
 	pc := func(x float64) string { return strconv.FormatFloat(100*x, 'f', 2, 64) + "%" }
 	var b strings.Builder
 	for _, sp := range d.Spans {
-		b.WriteString(`<i class="radio-span" style="left:` + pc(sp.From) + `;width:` + pc(sp.To-sp.From) + `"></i>`)
-		b.WriteString(`<b class="radio-band" style="left:` + pc(sp.From) + `">` + sp.Band.String() + radioBandUnit[sp.Band] + `</b>`)
+		b.WriteString(`<i class="radio-span" style="bottom:` + pc(sp.From) + `;height:` + pc(sp.To-sp.From) + `"></i>`)
+		b.WriteString(`<b class="radio-band">` + sp.Band.String() + radioBandUnit[sp.Band] + `</b>`)
 	}
 	for _, at := range d.Ticks {
-		b.WriteString(`<i class="radio-tick" style="left:` + pc(at) + `"></i>`)
+		b.WriteString(`<i class="radio-tick" style="bottom:` + pc(at) + `"></i>`)
 	}
 	for _, f := range d.Figures {
-		b.WriteString(`<i class="radio-tick radio-tick-major" style="left:` + pc(f.At) + `"></i>`)
-		b.WriteString(`<b class="radio-mark" style="left:` + pc(f.At) + `">` + f.Text + `</b>`)
+		b.WriteString(`<i class="radio-tick radio-tick-major" style="bottom:` + pc(f.At) + `"></i>`)
+		b.WriteString(`<b class="radio-mark" style="bottom:` + pc(f.At) + `">` + f.Text + `</b>`)
 	}
 	r.marks.Set("innerHTML", b.String())
 	r.moveNeedle(r.playing)
@@ -587,27 +587,27 @@ func (r *radioTuner) drawScale() {
 // radioBandUnit is printed after each band's name, as a dial prints it.
 var radioBandUnit = map[radiobrowser.Band]string{radiobrowser.BandFM: " MHz", radiobrowser.BandAM: " kHz"}
 
-// moveNeedle stands the needle over station i, or parks it at the left end
-// of the scale, unlit, for none.
+// moveNeedle stands the needle at station i, or parks it at the foot of the
+// scale, unlit, for none.
 func (r *radioTuner) moveNeedle(i int) {
 	lit := i >= 0 && i < len(r.dialAt)
-	left := "0%"
+	bottom := "0%"
 	if lit {
-		left = strconv.FormatFloat(100*r.dialAt[i], 'f', 2, 64) + "%"
+		bottom = strconv.FormatFloat(100*r.dialAt[i], 'f', 2, 64) + "%"
 	}
-	r.needle.Get("style").Set("left", left)
+	r.needle.Get("style").Set("bottom", bottom)
 	r.needle.Get("classList").Call("toggle", "lit", lit)
 }
 
 // wireScale lets a hand tune on the dial itself: press or drag along it to
 // move the needle to the nearest station, or turn the wheel over it a
-// station at a time.
+// station at a time, up the dial as it turns up.
 func (r *radioTuner) wireScale() {
 	down := false
 	at := func(e js.Value) {
-		rc := r.scale.Call("getBoundingClientRect")
-		x := (e.Get("clientX").Float() - rc.Get("left").Float()) / rc.Get("width").Float()
-		i := radiobrowser.DialNearest(r.dialAt, x)
+		rc := r.marks.Call("getBoundingClientRect")
+		up := (rc.Get("bottom").Float() - e.Get("clientY").Float()) / rc.Get("height").Float()
+		i := radiobrowser.DialNearest(r.dialAt, up)
 		if i < 0 {
 			return
 		}
@@ -637,9 +637,9 @@ func (r *radioTuner) wireScale() {
 		e := a[0]
 		e.Call("preventDefault")
 		if e.Get("deltaY").Float() < 0 {
-			r.turn(-1)
-		} else {
 			r.turn(1)
+		} else {
+			r.turn(-1)
 		}
 		return nil
 	})
@@ -681,7 +681,7 @@ func (r *radioTuner) dial(i int) {
 	} else {
 		name = r.stations[i].Name
 	}
-	setDotText(r.now, displayText(name))
+	r.now.write(name, name)
 	r.say("tuning", "", "tuning")
 	r.songs.way = 1
 	r.dialed++
@@ -716,8 +716,7 @@ func (r *radioTuner) tune(s radiobrowser.Station) {
 		r.power.Set("checked", true) // on the air as the rack's power comes
 		return
 	}
-	setDotText(r.now, displayText(s.Name))
-	r.now.Set("title", strings.TrimSpace(s.Name+"\n"+s.Homepage))
+	r.now.write(s.Name, strings.TrimSpace(s.Name+"\n"+s.Homepage))
 	r.say("tuning", "", "tuning")
 	aud.tune(s.URL)
 	r.songs.songsLeave()
@@ -859,7 +858,7 @@ func (r *radioTuner) stop() {
 
 // watch says how the station on air is doing, once a second.
 func (r *radioTuner) watch() {
-	if !rackPowered() || r.stationURL() == "" || aud.source == nil || !r.status.Truthy() {
+	if !rackPowered() || r.stationURL() == "" || aud.source == nil || !r.status.first.Truthy() {
 		return
 	}
 	switch src := aud.source; {
@@ -871,27 +870,26 @@ func (r *radioTuner) watch() {
 	}
 }
 
-// say writes msg on the status line under the dial, with detail as its
+// say writes msg on the status lines under the name, with detail as its
 // tooltip, and lights the TUNED lamp by how: "on" lit, "tuning" blinking,
 // "fail" or "" dark.
 func (r *radioTuner) say(msg, detail, how string) {
-	if !r.status.Truthy() || (how == "on" || how == "") && r.address.refusing() {
+	if !r.status.first.Truthy() || (how == "on" || how == "") && r.address.refusing() {
 		return
 	}
 	r.songs.said = ""
-	setDotText(r.status, displayText(msg))
 	lightTrios("radio-list") // TUNE's 0 is the power, lit while on air
 	if detail == "" {
 		detail = msg
 	}
-	r.status.Set("title", detail)
+	r.status.write(msg, detail)
 	cl := r.lamp.Get("classList")
 	cl.Call("toggle", "lit", how == "on")
 	cl.Call("toggle", "blink", how == "tuning")
-	r.status.Get("classList").Call("toggle", "fail", how == "fail")
+	r.status.failShow(how == "fail")
 }
 
-// buildPresets puts the preset keys under the dial: MEM, then one key for
+// buildPresets puts the preset keys under SEEK: MEM, then one key for
 // each preset. MEM then a key stores the station on air there; a key alone
 // puts its station on air.
 func (r *radioTuner) buildPresets() {

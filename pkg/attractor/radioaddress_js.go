@@ -184,8 +184,7 @@ func (r *radioTuner) addressLinked(text string) {
 	r.stop()
 	r.addressDial(a)
 	r.onAir = r.found[0]
-	setDotText(r.now, displayText(r.onAir.Name))
-	r.now.Set("title", r.onAir.URL)
+	r.now.write(r.onAir.Name, r.onAir.URL)
 }
 
 // addressWaits says how to play the address waiting.

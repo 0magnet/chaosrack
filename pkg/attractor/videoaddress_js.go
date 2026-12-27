@@ -38,8 +38,7 @@ func (b *videoBay) findAddress() bool {
 }
 
 func (b *videoBay) troubleSay(why mediaaddress.Trouble) {
-	b.say(why.Short, "fail")
-	b.status.Set("title", why.Detail)
+	b.tellSay(why.Short, why.Detail, "fail")
 }
 
 // addressFallsBack is the browser not having got the address: it goes through

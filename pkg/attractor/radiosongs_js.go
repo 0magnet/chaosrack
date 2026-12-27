@@ -384,8 +384,7 @@ func (r *radioTuner) playSong(i int) {
 		s.follow(0, 0)
 	}
 	name := songdeck.Title(s.song(i).name)
-	setDotText(r.now, displayText(name))
-	r.now.Set("title", name)
+	r.now.write(name, name)
 	r.say("reading", "", "tuning")
 	r.power.Set("checked", true)
 	r.lightPresets()

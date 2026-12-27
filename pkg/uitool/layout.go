@@ -105,7 +105,7 @@ const layoutProbe = `JSON.stringify((() => {
 
 // How many cell footprints and knob positions within the cell there may be.
 const (
-	layoutFootprints = 14
+	layoutFootprints = 15
 	layoutKnobPlaces = 4
 )
 

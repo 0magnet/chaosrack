@@ -35,9 +35,9 @@ const (
 	secDisplay = "display" // how the picture is drawn: pose, color, grid, style
 	secGen     = "gen"     // the signal sources: oscillators, keys, sequencers
 	secUtility = "utility" // where a module nobody has placed lands, to be noticed
-	secRadio   = "radio"   // the Radio module: stations to play into the rack
+
 	secEffects = "effects" // what is done to the rack's sound on its way out
-	secVideo   = "video"   // the Video module: pictures to play into the rack
+	secVideo   = "video"   // the receiver: pictures and stations to play into the rack
 )
 
 // The rack opens with the instrument: the model rows, with the running
@@ -62,16 +62,13 @@ const (
 // than spilling one module into the spare slot at the end of the display
 // modules.
 //
-// RADIO, so the tuner is a bay of its own at the head of the auditory half:
-// a station is a signal source, like the generators under it.
-//
 // ROUTING, so the Mixer and the Mod matrix stay side by side, whatever the bay
 // before them has room for.
 //
-// EFFECTS, under the Radio, whose sound it is most often on.
+// EFFECTS, at the head of the auditory half.
 //
-// VIDEO, a tuner as wide as the Radio, at the foot of the visual half.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadio: true, secMod: true, secEffects: true, secVideo: true}
+// VIDEO, the Video and the Radio as one receiver, at the foot of the visual half.
+var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -79,9 +76,9 @@ var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secRadi
 //	the model rows, then the running model's own panels: the instrument first
 //	DISPLAY: the capture monitor and what places and colors the picture
 //	the console
-//	VIDEO, the tuner whose picture is the camera's, and what is done to it
-//	RADIO, the other tuner: the first source of sound
-//	EFFECTS, what is done to it and to the rest of the rack's sound
+//	VIDEO, the receiver: the Video, whose picture is the camera's, the Radio
+//	beside it, and what is done to the picture
+//	EFFECTS, what is done to the Radio's sound and to the rest of the rack's
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
 //	UTILITY
 //
@@ -94,7 +91,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secVideo, secRadio, secEffects, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secConsole, secVideo, secEffects, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -121,7 +118,7 @@ var sectionTitle = map[string]string{
 	secDisplay: "DISPLAY",
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
-	secRadio:   "RADIO",
+
 	secEffects: "EFFECTS",
 	secVideo:   "VIDEO",
 }

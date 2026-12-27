@@ -688,7 +688,7 @@ func resetAll() {
 	}
 	for _, s := range moduleSwitches() {
 		if !s.Kept && !EffectName(s.ID) { // a name follows its knob
-			swDefaults = append(swDefaults, switchDefault{s.ID, false})
+			swDefaults = append(swDefaults, switchDefault{s.ID, s.FirstOn})
 		}
 	}
 	for _, s := range swDefaults {
