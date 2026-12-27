@@ -333,10 +333,11 @@ func TestALinkSaysAFlatModelTurns(t *testing.T) {
 // What the bifurcation diagram sweeps is in its link, with the flow it is of
 // and that flow's other constants.
 func TestALinkCarriesTheSweep(t *testing.T) {
-	was, flow, idx := run.selectedMode, bif.lastFlowMode, bif.paramIdx
+	was, flow, idx, off := run.selectedMode, bif.lastFlowMode, bif.paramIdx, opening.off
 	defer func() {
-		run.selectedMode, bif.lastFlowMode, bif.paramIdx = was, flow, idx
+		run.selectedMode, bif.lastFlowMode, bif.paramIdx, opening.off = was, flow, idx, off
 	}()
+	opening.off = true // else the link says it is the opening view
 	linkDocument(t)
 	a := attractorParams["rossler"][0]
 	for _, p := range attractorParams["rossler"] {
