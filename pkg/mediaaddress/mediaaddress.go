@@ -175,6 +175,9 @@ var sitesOfPages = []string{"soundcloud.com", "youtube.com", "youtu.be", "spotif
 
 // Page reports whether it is known to be a web page, and not a sound or a video.
 func (a Address) Page() bool {
+	if a.ending() == ".html" || a.ending() == ".htm" {
+		return true
+	}
 	host := strings.ToLower(a.at.Hostname())
 	for _, site := range sitesOfPages {
 		if host == site || strings.HasSuffix(host, "."+site) {

@@ -66,7 +66,7 @@ func TestAnAddressIsNamedByItsFileOrItsHost(t *testing.T) {
 
 func TestAPageOfAKnownSiteIsNoSound(t *testing.T) {
 	for text, want := range map[string]bool{
-		"https://soundcloud.com/a/b": true, "https://m.youtube.com/watch?v=x": true, "https://youtu.be/x": true,
+		"https://soundcloud.com/a/b": true, "https://m.youtube.com/watch?v=x": true, "https://youtu.be/x": true, "https://a.example/watch.HTML?v=1": true, "https://a.example/live": false,
 		"https://notsoundcloud.com/a": false, "https://a.example/soundcloud.com": false, "https://a.bandcamp.com/x.mp3": false,
 	} {
 		if a, _ := Read(text); a.Page() != want {
