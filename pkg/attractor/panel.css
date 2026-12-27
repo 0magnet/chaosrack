@@ -1428,6 +1428,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 #radio-module .radio-presets .radio-mem.down{background:linear-gradient(#1b2026,#0c1014);}
 #radio-module .radio-presets .radio-empty{color:#8a8578;}
 .radio-seek{display:flex;gap:calc(3*var(--mm));}
+/* The three switches one under another, by their left edges. */
+#radio-module [data-doc="radio-power"].vmcell{display:grid;justify-items:start;align-content:center;}
 #radio-module .demo-btn{margin-top:calc(1*var(--mm));}
 
 /* Video module: the Radio's columns, with a monitor in place of the dial. What

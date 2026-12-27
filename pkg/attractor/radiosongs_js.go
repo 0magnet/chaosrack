@@ -44,6 +44,9 @@ type radioSongs struct {
 	from    float64
 	started int // counts the songs put on, to tell a later one is on
 
+	shuffled bool // SHUFFLE is on
+	order    songdeck.Shuffle
+
 	seek     songdeck.SeekHand
 	length   float64  // of the song on air, or taken off it last, in seconds
 	position js.Value // POS
@@ -125,6 +128,10 @@ func (r *radioTuner) wireSongs() {
 		if m := s.media(); m.Truthy() {
 			m.Set("loop", checkedOn(radioLoop))
 		}
+		return nil
+	})
+	dom.On(dom.Doc.Call("getElementById", radioShuffle), "change", func(js.Value, []js.Value) any {
+		s.shuffle(checkedOn(radioShuffle))
 		return nil
 	})
 	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
@@ -224,13 +231,39 @@ func (r *radioTuner) foldersDropped(files map[string]js.Value) bool {
 	return true
 }
 
-// songsLoad puts songs on the FILE band in place of those loaded before, and the
-// first of them on air.
+// songsLoad puts songs on the FILE band in place of those loaded before, and one
+// of them on air.
 func (r *radioTuner) songsLoad(songs []radioSong) {
 	songdeck.Sort(songs, func(s radioSong) string { return s.name })
 	r.songs.loaded, r.songs.at, r.songs.from = songs, -1, 0
+	r.songs.order.Fresh(r.songs.count(), -1)
 	r.chooseBand(radiobrowser.BandFile)
-	r.play(0)
+	r.playFirst()
+}
+
+// playFirst puts on air the first song of the dial, or of Shuffle's order.
+func (r *radioTuner) playFirst() {
+	i := 0
+	if r.songs.shuffled {
+		i, _ = r.songs.order.Next()
+	}
+	r.play(i)
+}
+
+// shuffle is SHUFFLE turned. The song on air plays on.
+func (s *radioSongs) shuffle(on bool) {
+	if on && !s.shuffled {
+		s.order.Round()
+	}
+	s.shuffled, s.way = on, 1
+}
+
+// shuffledTo is the song before or after the one on air, by Shuffle.
+func (s *radioSongs) shuffledTo(by int) (i int, ok bool) {
+	if by < 0 {
+		return s.order.Prev()
+	}
+	return s.order.Next()
 }
 
 // songsServed asks the page's server for the songs of its folder.
@@ -250,6 +283,7 @@ func (r *radioTuner) songsServed() {
 	for _, name := range list.Songs {
 		r.songs.served = append(r.songs.served, radioSong{name: name})
 	}
+	r.songs.order.Fresh(r.songs.count(), r.songs.at)
 	if r.filing() {
 		r.showBand()
 		return
@@ -315,6 +349,7 @@ func (s *radioSongs) startsOver(i int) bool { return s.onAir || i != max(s.at, 0
 // playSong puts song i on air, from its start or from where the power went off.
 func (r *radioTuner) playSong(i int) {
 	s := &r.songs
+	s.order.On(i)
 	if s.startsOver(i) {
 		s.from = 0
 	}
@@ -385,7 +420,7 @@ func (r *radioTuner) songHeard(event string, media js.Value) {
 			r.songFailed()
 		}
 	case "ended":
-		if r.songFollows(1) {
+		if r.songGoesOn(s.songAfter(1, !(at > 0))) { // one with no sound in it is dead
 			return
 		}
 		r.stop()
@@ -404,6 +439,9 @@ func (r *radioTuner) songHeard(event string, media js.Value) {
 			s.follow(at, length)
 		}
 		if event == "timeupdate" {
+			if at > 0 {
+				s.order.Heard()
+			}
 			if msg := songdeck.Times(at, length); msg != s.said {
 				r.say(msg, "", "on")
 				s.said = msg
@@ -432,7 +470,7 @@ func (r *radioTuner) songFailed() {
 		if tried != s.started || !s.onAir {
 			return
 		}
-		if r.songFollows(s.way) {
+		if r.songGoesOn(s.songAfter(s.way, true)) {
 			return
 		}
 		r.stop()
@@ -440,10 +478,21 @@ func (r *radioTuner) songFailed() {
 	}()
 }
 
-// songFollows puts the song by along from the one on air on, if there is one,
-// whatever band the dial has been turned to meanwhile.
-func (r *radioTuner) songFollows(by int) bool {
-	next, ok := songdeck.After(r.songs.at, r.songs.count(), by)
+// songAfter is the song to go on to from the one on air: along the dial by, or
+// with Shuffle the one after it in that order, or in place of one that is dead.
+func (s *radioSongs) songAfter(by int, dead bool) (next int, ok bool) {
+	switch {
+	case !s.shuffled:
+		return songdeck.After(s.at, s.count(), by)
+	case dead:
+		return s.order.Dead()
+	}
+	return s.order.Next()
+}
+
+// songGoesOn puts song next on, if there is one, whatever band the dial has been
+// turned to meanwhile.
+func (r *radioTuner) songGoesOn(next int, ok bool) bool {
 	switch {
 	case !ok:
 	case r.filing():
@@ -499,8 +548,11 @@ func (r *radioTuner) songSeek(share float64) {
 	}()
 }
 
-// radioLoop is LOOP.
-const radioLoop = "radio-loop"
+// radioLoop is LOOP, and radioShuffle SHUFFLE.
+const (
+	radioLoop    = "radio-loop"
+	radioShuffle = "radio-shuffle"
+)
 
 // radioCount is n as the count's three figures show it.
 func radioCount(n int) string {

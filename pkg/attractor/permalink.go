@@ -246,6 +246,7 @@ var panelCtls = []permaCtl{
 	{LissajousKeysLink, LissajousKeysID, true},
 	{"vo", "grid-ovl", true},
 	{"rlp", "radio-loop", true},
+	{"rsh", "radio-shuffle", true},
 	{"vt", "grid-lbl", true},
 	{"vq", "grid-log", true},
 	{"vr", "grid-lbl-rec", true},

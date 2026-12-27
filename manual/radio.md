@@ -8,8 +8,8 @@ Choose a country and an area, and optionally a name or genre. The stations found
 A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
-FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit.
-A native rack plays no stations. On FILE it plays the folder given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
+FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.
+A native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
 ### Band
 
@@ -74,7 +74,7 @@ A preset — puts the station stored here on air. Its tooltip names it
 ### Load
 
 <!-- key: radio-load -->
-Load — songs of your own on the FILE band, in place of those loaded before. The first starts at once. Songs and folders dropped anywhere on the page load too. A page cannot keep them: load them again on the next visit
+Load — songs of your own on the FILE band, in place of those loaded before. The first starts at once, or any of them with Shuffle on. Songs and folders dropped anywhere on the page load too. A page cannot keep them: load them again on the next visit
 
 <!-- key: radio-load-songs -->
 Songs — pick one song or several on this device
@@ -105,13 +105,16 @@ Reset — the start of the song
 Seek — the station or song before or after the one on air
 
 <!-- key: radio-prev -->
-Prev — the station or song before this one on the dial
+Prev — the station or song before this one on the dial. With Shuffle on, back through the songs that were played
 
 <!-- key: radio-next -->
-Next — the station or song after this one on the dial
+Next — the station or song after this one on the dial. With Shuffle on, the next in its order
 
 <!-- key: radio-power -->
 Power — off takes the station off air and gives the rack back what it was listening to; on puts the last one back on. On FILE it plays the song the needle is on, and goes on from where it was turned off
 
 <!-- key: radio-loop -->
 Loop — on, the song on air plays again and again. Off, the next song starts when one ends, and after the last one the Radio goes off. It is for songs, not stations
+
+<!-- key: radio-shuffle -->
+Shuffle — on, the songs play in a random order without end: each comes once before any comes again. The song on air plays on. Prev goes back through what was played, and Power starts with any song. TUNE and its + and − still go along the dial, and Loop still repeats the one song. Off, the dial's order goes on from the song on air

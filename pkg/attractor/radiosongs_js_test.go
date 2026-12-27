@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"math/rand/v2"
 	"slices"
 	"syscall/js"
 	"testing"
@@ -88,5 +89,63 @@ func TestASongStartsWherePOSWasLeft(t *testing.T) {
 		if got := s.startsOver(c.play); got != c.over {
 			t.Errorf("song %d after %d, on air %v, starts over: %v", c.play, c.at, c.onAir, got)
 		}
+	}
+}
+
+// shuffledSongs are count songs with SHUFFLE on, in an order that is theirs.
+func shuffledSongs(count, at int) *radioSongs {
+	s := &radioSongs{at: at, onAir: at >= 0, way: 1, served: make([]radioSong, count)}
+	s.order.Pick = rand.New(rand.NewPCG(1, 2)).IntN //nolint:gosec // a test's order
+	s.order.Fresh(count, at)
+	s.shuffle(true)
+	return s
+}
+
+func TestShuffleSaysWhatFollows(t *testing.T) {
+	s := shuffledSongs(5, 3)
+	got := []int{3}
+	for range 4 {
+		i, ok := s.songAfter(1, false)
+		if !ok {
+			t.Fatal("nothing follows")
+		}
+		s.at, got = i, append(got, i)
+	}
+	if i, _ := s.shuffledTo(-1); i != got[3] {
+		t.Errorf("Prev is %d, want %d", i, got[3])
+	}
+	if i, _ := s.shuffledTo(1); i != got[4] {
+		t.Errorf("Next is %d, want %d", i, got[4])
+	}
+	sorted := slices.Sorted(slices.Values(got))
+	if !slices.Equal(sorted, []int{0, 1, 2, 3, 4}) || slices.Equal(got, sorted) {
+		t.Errorf("the round is %v", got)
+	}
+	s.at = 1
+	s.shuffle(false)
+	if i, ok := s.songAfter(1, false); !ok || i != 2 {
+		t.Errorf("with Shuffle off song %d follows 1, %v", i, ok)
+	}
+	s.at = 4
+	if _, ok := s.songAfter(1, false); ok {
+		t.Error("with Shuffle off a song follows the last")
+	}
+}
+
+func TestShuffleStopsWithNoneThatPlays(t *testing.T) {
+	s := shuffledSongs(4, -1)
+	s.at, _ = s.shuffledTo(1)
+	for tried := 1; ; tried++ {
+		i, ok := s.songAfter(1, true)
+		if !ok {
+			if tried != 4 {
+				t.Errorf("it stops after %d songs, want 4", tried)
+			}
+			return
+		}
+		if tried > 4 {
+			t.Fatal("it goes on without end")
+		}
+		s.at = i
 	}
 }

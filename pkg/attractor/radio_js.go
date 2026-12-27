@@ -166,8 +166,8 @@ func (r *radioTuner) wireRadioModule() {
 		return nil
 	})
 	r.wireScale()
-	dom.On(byID("radio-prev"), "click", func(js.Value, []js.Value) any { r.step(-1); return nil })
-	dom.On(byID("radio-next"), "click", func(js.Value, []js.Value) any { r.step(1); return nil })
+	dom.On(byID("radio-prev"), "click", func(js.Value, []js.Value) any { r.seek(-1); return nil })
+	dom.On(byID("radio-next"), "click", func(js.Value, []js.Value) any { r.seek(1); return nil })
 	dom.On(r.power, "change", func(js.Value, []js.Value) any {
 		if r.power.Get("checked").Bool() {
 			r.resume()
@@ -781,6 +781,17 @@ func (r *radioTuner) tuneLinkedNow(uuid string) {
 	r.linking = false
 }
 
+// seek is Prev or Next: along the dial, or with Shuffle through its order.
+func (r *radioTuner) seek(by int) {
+	if !r.filing() || !r.songs.shuffled {
+		r.step(by)
+		return
+	}
+	if i, ok := r.songs.shuffledTo(by); ok {
+		r.play(i)
+	}
+}
+
 // step seeks the station by from the one on air, round the dial.
 func (r *radioTuner) step(by int) {
 	n := r.dialCount()
@@ -808,6 +819,8 @@ func (r *radioTuner) resume() {
 	case r.airing():
 	case r.onAir.URL != "" && !r.filing():
 		r.tuneStation(r.onAir)
+	case r.filing() && r.songs.shuffled && !r.songs.order.Begun() && r.songs.count() > 0:
+		r.playFirst()
 	default:
 		i, err := strconv.Atoi(r.list.Get("value").String())
 		if err != nil || i < 0 || i >= r.dialCount() {
