@@ -7,6 +7,8 @@ It draws the sound it hears and plays the shapes it draws, with **129 models** t
 
 [![The Halvorsen attractor in color, and the panel of knobs, displays and scopes under it](docs/img/hero.jpg)](https://chaosrack.magnetosphere.net/#halvorsen&ar=0&rot=30,40,0&py=0.35&z=-10&lw=2&gs=1&gc=4&tr=40000)
 
+That is one bay of seventeen. [See the whole rack](#whole-rack).
+
 ## <a name="run"></a>Install and run
 
 You only need this to run it on your own machine, or to have it draw what your machine is playing.
@@ -80,5 +82,11 @@ All three come from the same Go code. The program also [draws pictures and video
 - <a name="physical-dimensions"></a><a name="solid-models-stl"></a>[Sizes in millimeters](docs/dimensions.md), and the rack as solid models.
 - <a name="build"></a><a name="the-wasm-and-the-host-binary"></a><a name="layout"></a><a name="testing--tooling"></a><a name="dependency-graph"></a>[Build it and test it](docs/developing.md).
 - <a name="related--prior-art"></a>[Related work](docs/prior-art.md), and [a table that compares chaosrack with other software](https://chaosrack.magnetosphere.net/docs/compare.html).
+
+## <a name="whole-rack"></a>The whole rack
+
+Every bay from top to bottom, with a test pattern on the Video bay and two generators on the scopes. Click it for full size.
+
+[![All 17 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
 
 Chaosrack is a homage to the analog computers at [glensstuff.com](https://glensstuff.com).

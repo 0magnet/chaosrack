@@ -35,6 +35,7 @@ var (
 	shotModels = fs.String("models", "", "comma-separated model filter (default: all attractors; for sweep, every model, and the list is walked in its own order)")
 	shotHero   = fs.Bool("hero", true, "capture the hero shot and the panel shots of docs/img/ui")
 	shotSheets = fs.Bool("sheets", true, "capture the contact sheets")
+	shotRack   = fs.Bool("rack", true, "capture every bay of the rack in one picture, docs/img/ui/rack.jpg")
 	cellPx     = fs.Int("cell", 320, "contact-sheet cell size in px")
 )
 
@@ -69,6 +70,13 @@ func runShots() {
 	if *shotHero {
 		captureHero(c)
 		capturePanels(c)
+	}
+
+	if *shotRack {
+		if err := captureRack(c); err != nil {
+			fmt.Fprintln(os.Stderr, "shots: the rack:", err)
+			os.Exit(1)
+		}
 	}
 
 	models := shotModelList
