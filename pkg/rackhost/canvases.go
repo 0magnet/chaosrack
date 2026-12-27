@@ -44,9 +44,12 @@ type panelCanvas struct {
 
 // moduleScreens draw the screens modules have (attractor.ModuleScreen), by id.
 var moduleScreens = map[string]func(r *Rack, w, h int) *image.RGBA{
-	wander.Screen:              (*Rack).wanderFrame,
-	attractor.VoiceCurveScreen: (*Rack).voiceCurveFrame,
-	attractor.VideoScreen:      (*Rack).videoFrame,
+	wander.Screen:                 (*Rack).wanderFrame,
+	attractor.VoiceCurveScreen:    (*Rack).voiceCurveFrame,
+	attractor.VideoScreen:         (*Rack).videoFrame,
+	attractor.VideoWaveformScreen: (*Rack).videoWaveformFrame,
+	attractor.VideoVectorScreen:   (*Rack).videoVectorFrame,
+	attractor.VideoPictureScreen:  (*Rack).videoLineFrame,
 }
 
 // canvasesOf is what each canvas of the picture is, by its item: each is
@@ -62,8 +65,8 @@ func (r *Rack) canvasesOf() map[int]panelCanvas {
 		under[attractor.ScopePrefix(n)+"-volts"] = panelCanvas{kind: canvasScope, n: n}
 	}
 	for _, m := range attractor.RackModules() {
-		if foot := m.ScreenFoot(); foot != "" {
-			under[foot] = panelCanvas{kind: canvasModule, id: m.Screen.ID}
+		for foot, screen := range m.ScreenFeet {
+			under[foot] = panelCanvas{kind: canvasModule, id: screen}
 		}
 	}
 	r.canvasKinds = map[int]panelCanvas{}

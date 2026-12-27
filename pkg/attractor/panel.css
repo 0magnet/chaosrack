@@ -1439,8 +1439,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
   gap:calc(3*var(--mm));padding:calc(3*var(--mm)) calc(2*var(--mm));}
 .video-set{display:flex;flex-direction:column;flex:0 0 auto;justify-content:space-between;}
 #video-module .video-face{flex:0 0 auto;box-sizing:border-box;width:calc(704px*var(--kscale,1));}
-#video-module .video-face canvas{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;}
-.video-face>:is(video,img){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
+#video-module .video-face canvas:not(.video-pattern){width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;}
+.video-face>:is(video,img,.video-pattern){position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;
   border-radius:2px;pointer-events:none;}
 .video-side{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;gap:calc(3*var(--mm));}
 #video-module .radio-name.dmdwin{width:auto;max-width:100%;flex:0 0 auto;align-self:flex-start;justify-content:flex-start;}
@@ -1761,6 +1761,9 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .screen-body{display:flex;flex-direction:column;height:calc(3*var(--krow));margin:0 4px 0 calc(8px*var(--kscale,1));}
 .screen-face{flex:1;min-height:0;width:calc(3*var(--krow) - 60px*var(--kscale,1));margin-top:calc(8px*var(--kscale,1));background:#05070a;border:1px solid #232b33;border-radius:4px;box-sizing:border-box;}
 .screen-under{display:flex;align-items:center;justify-content:center;gap:calc(18px*var(--kscale,1));height:calc(26px*var(--kscale,1));font-size:calc(11px*var(--kscale,1));}
+/* The Video scopes: a row of screens over one row of cells (moduleface_js.go). */
+.modgrid .screen-place{grid-row:1 / span 2;justify-self:stretch;display:flex;flex-direction:column;height:calc(2*var(--krow));padding:calc(6px*var(--kscale,1)) 0;box-sizing:border-box;}
+.modgrid .screen-place .screen-face{width:100%;margin-top:0;}
 /* Voice: a square screen, with the feedback switch under it (voice_js.go). */
 .voice-body{justify-content:center;gap:calc(14px*var(--kscale,1));}
 .voice-body .screen-face{flex:none;margin-top:0;width:calc(3*var(--krow) - 212px*var(--kscale,1));height:calc(3*var(--krow) - 212px*var(--kscale,1));}

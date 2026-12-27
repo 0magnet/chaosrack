@@ -41,7 +41,7 @@ func (ro readout) show(c *racktui.Control) string {
 		return c.Value
 	}
 	// A knob with an off has its readout as its description has it, words and all.
-	if d := attractor.ModuleControl(c.ID); d != nil && d.Off != "" {
+	if d := attractor.ModuleControl(c.ID); d != nil && (d.Off != "" || d.Words != nil) {
 		return d.Reading(v)
 	}
 	// A generator's FREQ spans tenths of a hertz to tens of thousands: the page
@@ -157,7 +157,7 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			}
 			continue
 		}
-		if d := attractor.ModuleControl(c.ID); d != nil && d.Off != "" && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
+		if d := attractor.ModuleControl(c.ID); d != nil && (d.Off != "" || d.Words != nil) && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
 			best, bestLen = readout{item: i}, len(it.Text)
 			continue
 		}

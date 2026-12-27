@@ -137,6 +137,10 @@ func (p *videoPlayer) shut(b *videoBay) {
 	p.nextDrop()
 	p.soundLeave()
 	cam.take()
+	if videoTests.on {
+		videoTests.on = false
+		b.faceShow(js.Undefined())
+	}
 	if p.el.Truthy() {
 		b.faceShow(js.Undefined())
 		videoDrop(p.el)
@@ -200,6 +204,7 @@ func (b *videoBay) arrived() {
 	p := &b.player
 	was := p.el
 	p.el, p.next, p.node = p.next, js.Undefined(), js.Undefined()
+	videoTests.on = false
 	b.faceShow(p.el)
 	if was.Truthy() {
 		videoDrop(was)

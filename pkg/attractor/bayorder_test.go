@@ -81,3 +81,26 @@ func TestASavedBayOrderOutlivesTheVideosMove(t *testing.T) {
 		}
 	}
 }
+
+// The Video scopes' bay is new: an order from before has it after the Picture's, wherever
+// that is, and needs no mark for it.
+func TestASavedBayOrderTakesTheVideoScopesIn(t *testing.T) {
+	factory := []string{"display#0", "console#0", "video#0", "video#1", "video#2", "radio#0", "effects#0", "gen#0", "mod#0"}
+	last := []string{"display#0", "console#0", "radio#0", "effects#0", "video#0", "video#1", "gen#0", "mod#0"}
+	marked := func(o ...string) []string { return append([]string{bayOrderMark}, o...) }
+	for _, c := range []struct {
+		saved, want []string
+		why         string
+	}{
+		{marked("display#0", "console#0", "video#0", "video#1", "radio#0", "effects#0", "gen#0", "mod#0"), factory, "the factory's order"},
+		{last, factory, "the factory's order at first"},
+		{
+			marked("gen#0", "display#0", "console#0", "video#0", "video#1", "radio#0", "effects#0", "mod#0"),
+			[]string{"gen#0", "display#0", "console#0", "video#0", "video#1", "video#2", "radio#0", "effects#0", "mod#0"}, "the Generators at the top",
+		},
+	} {
+		if got := arrangeBays(factory, bayOrderOwn(factory, c.saved)); !slices.Equal(got, c.want) {
+			t.Errorf("%s: %v, want %v", c.why, got, c.want)
+		}
+	}
+}

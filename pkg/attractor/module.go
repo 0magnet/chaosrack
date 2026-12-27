@@ -36,8 +36,11 @@ type RackModule struct {
 	Standard bool
 	// Cells are its knobs and selectors, three to a column.
 	Cells []ControlDesc
-	// Screen is a picture between its cells, over its Switches and Presses.
-	Screen ModuleScreen
+	// Screens are pictures side by side over its cells, which then stand in one row,
+	// screenCells of them under each. Screen is one between its columns, over its
+	// Switches and Presses.
+	Screens []ModuleScreen
+	Screen  ModuleScreen
 	// Switches start off. Presses are buttons that work as they go down.
 	Switches []ModuleSwitch
 	Presses  []ModulePress
@@ -70,18 +73,25 @@ type ModulePress struct{ ID, Label string }
 // Key is what the rack names the module by.
 func (m *RackModule) Key() string { return strings.ToLower(m.Title) }
 
-// ScreenFoot is the control nearest under the module's screen, which is how a
-// native rack tells one screen of the panel's picture from another.
-func (m *RackModule) ScreenFoot() string {
+// screenCells is how many cells wide one of a row of screens is.
+const screenCells = 4
+
+// ScreenFeet yields the controls right under the module's screens, each with its
+// screen's id, which is how a native rack tells one screen of the panel's picture from
+// another.
+func (m *RackModule) ScreenFeet(yield func(foot, screen string) bool) {
+	for i := range min(len(m.Cells), screenCells*len(m.Screens)) {
+		if !yield(m.Cells[i].ID, m.Screens[i/screenCells].ID) {
+			return
+		}
+	}
 	switch {
 	case m.Screen.ID == "":
-		return ""
 	case len(m.Switches) > 0:
-		return m.Switches[0].ID
+		yield(m.Switches[0].ID, m.Screen.ID)
 	case len(m.Presses) > 0:
-		return m.Presses[0].ID
+		yield(m.Presses[0].ID, m.Screen.ID)
 	}
-	return ""
 }
 
 // Controls yields the module's knobs and selectors, the inner ones after the ones
@@ -181,6 +191,7 @@ var rackModules = []RackModule{
 
 	moduleVideo,
 	modulePicture,
+	moduleVideoScope,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

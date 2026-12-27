@@ -89,6 +89,9 @@ func moduleMarkupIDs(m *RackModule) (ids []string) {
 	if m.Screen.ID != "" && !strings.HasPrefix(m.Screen.ID, "scope") { // the scopes are copied from the first
 		ids = append(ids, m.Screen.ID)
 	}
+	for _, s := range m.Screens {
+		ids = append(ids, s.ID)
+	}
 	for _, s := range m.Switches {
 		ids = append(ids, s.ID)
 	}

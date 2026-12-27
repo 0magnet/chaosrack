@@ -226,12 +226,11 @@ func TestTheMonitorAndADragDoNotDeadlock(t *testing.T) {
 func TestEveryModuleScreenIsDrawn(t *testing.T) {
 	r, _ := idleRack(t, "lorenz")
 	for _, m := range attractor.RackModules() {
-		if m.ScreenFoot() == "" {
-			continue
+		for _, screen := range m.ScreenFeet {
+			if moduleScreens[screen] == nil {
+				t.Errorf("moduleScreens has nothing to draw %s's screen %s", m.Title, screen)
+			}
+			canvasOf(t, r, panelCanvas{kind: canvasModule, id: screen})
 		}
-		if moduleScreens[m.Screen.ID] == nil {
-			t.Errorf("moduleScreens has nothing to draw %s's screen %s", m.Title, m.Screen.ID)
-		}
-		canvasOf(t, r, panelCanvas{kind: canvasModule, id: m.Screen.ID})
 	}
 }

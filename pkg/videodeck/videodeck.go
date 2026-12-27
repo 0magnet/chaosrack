@@ -16,10 +16,11 @@ const (
 	BandScreen = "SCREEN"
 	BandCamera = "CAM"
 	BandHost   = "HOST"
+	BandTest   = "TEST"
 )
 
 // Bands are those positions as the selector has them.
-var Bands = []string{BandTV, BandFile, BandScreen, BandCamera, BandHost}
+var Bands = []string{BandTV, BandFile, BandScreen, BandCamera, BandHost, BandTest}
 
 // videoTypes are the files taken for videos, by their endings, and the types
 // they are served as.

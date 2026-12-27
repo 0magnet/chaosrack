@@ -203,8 +203,9 @@ type Rack struct {
 	// rainbow is how far the rainbow has moved along the figure (look.go).
 	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
-	cam     camFeed
-	videoIn videoFeed // the Video bay's picture (video.go)
+	cam         camFeed
+	videoIn     videoFeed      // the Video bay's picture (video.go)
+	videoScopes videoScopeBank // the scopes on it (videoscopes.go)
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim

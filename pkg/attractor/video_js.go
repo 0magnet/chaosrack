@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
+	"github.com/0magnet/chaosrack/pkg/testpattern"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
@@ -145,6 +146,7 @@ func (b *videoBay) wireVideoModule() {
 // from there.
 func (b *videoBay) bandChoose(band string) {
 	b.band = band
+	defer modMxDestsFollow() // LEVEL and RATE have rows on TEST
 	if b.bandSel.Get("value").String() != band {
 		b.setQuietly(b.bandSel, band)
 	}
@@ -172,6 +174,8 @@ func (b *videoBay) clips() []videoClip {
 		return b.loaded
 	case videodeck.BandHost:
 		return b.served
+	case videodeck.BandTest:
+		return videoTestClips
 	}
 	return nil
 }
@@ -220,6 +224,8 @@ func (b *videoBay) idle() string {
 		return "press SHARE, then choose what to show"
 	case videodeck.BandCamera:
 		return "POWER turns the camera on"
+	case videodeck.BandTest:
+		return "TUNE or POWER puts a pattern on"
 	case videodeck.BandHost:
 		if len(b.served) == 0 {
 			return "start chaosrack serve with --videos FOLDER"
@@ -232,14 +238,14 @@ func (b *videoBay) idle() string {
 	return "off"
 }
 
-// tuneReadout is TUNE's display: the number of what it stands on, or a station's
-// name.
+// tuneReadout is TUNE's display: the number of what it stands on, or a station's or a
+// pattern's name.
 func (b *videoBay) tuneReadout() string {
 	i, clips := b.list.Get("selectedIndex").Int(), b.clips()
 	if i < 0 || i >= len(clips) {
 		return ""
 	}
-	if b.band == videodeck.BandTV {
+	if b.band == videodeck.BandTV || b.band == videodeck.BandTest {
 		return displayText(clips[i].name)
 	}
 	return strconv.Itoa(i + 1)
@@ -342,6 +348,10 @@ func (b *videoBay) play(i int) {
 	b.powerShow(true)
 	b.say("reading", "tuning")
 	b.noteSay("")
+	if b.band == videodeck.BandTest {
+		videoTests.show(b, testpattern.Pattern(i))
+		return
+	}
 	b.player.open(b, clips[i])
 }
 
@@ -455,7 +465,7 @@ func (b *videoBay) faceShow(media js.Value) {
 	if !b.face.Truthy() {
 		return
 	}
-	if was := b.face.Call("querySelector", "video,img"); was.Truthy() && !was.Equal(media) {
+	if was := b.face.Call("querySelector", "video,img,.video-pattern"); was.Truthy() && !was.Equal(media) {
 		was.Call("remove")
 	}
 	if media.Truthy() && !b.face.Equal(media.Get("parentNode")) {

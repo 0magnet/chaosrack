@@ -28,7 +28,8 @@ func bayKeys(sections []string) []string {
 
 // arrangeBays is the order to show the bays named factory in: the order saved,
 // for the bays it names, and any bay it does not name — a bay that is new, or
-// was never moved — at its place in the factory order.
+// was never moved — after the bay before it of its section, or for a section's first at
+// its place in the factory order.
 func arrangeBays(factory, saved []string) []string {
 	var out []string
 	for _, k := range saved {
@@ -38,11 +39,18 @@ func arrangeBays(factory, saved []string) []string {
 	}
 	for i, k := range factory {
 		if !slices.Contains(out, k) {
-			out = slices.Insert(out, min(i, len(out)), k)
+			at := i
+			if before := factory[max(i-1, 0)]; baySection(k) == baySection(before) {
+				at = slices.Index(out, before) + 1
+			}
+			out = slices.Insert(out, min(at, len(out)), k)
 		}
 	}
 	return out
 }
+
+// baySection is the section of the bay key names.
+func baySection(key string) string { return key[:max(strings.LastIndexByte(key, '#'), 0)] }
 
 // bayOrderMark opens every order saved since the Video's bays went up to follow
 // the Console. It names no bay, so arrangeBays passes over it.

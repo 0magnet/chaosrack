@@ -213,6 +213,12 @@ func effectOf(id string) string {
 // and another begins: its left, and its top.
 func (m *RackModule) cellEdges(i int) (out []string) {
 	of := func(i int) string { return effectOf(m.Cells[i].ID) }
+	if len(m.Screens) > 0 {
+		if i > 0 && of(i) != of(i-1) {
+			out = append(out, "left")
+		}
+		return out
+	}
 	if i >= moduleRows && of(i) != of(i-moduleRows) {
 		out = append(out, "left")
 	}

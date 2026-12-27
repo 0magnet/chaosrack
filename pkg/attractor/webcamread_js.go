@@ -10,6 +10,39 @@ import (
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
+// webcamShown is which picture the camera has: a video's by the count of its frames, and
+// a test pattern's or an effect's by what was painted.
+type webcamShown struct {
+	media js.Value
+	at    float64
+	made  int
+}
+
+// webcamReadAgain is how long, in ms, a picture that is counted as the same is not read
+// again: a video's frame is counted a little before it is shown.
+const webcamReadAgain = 250
+
+// webcamFrame is a number that is another for each frame of media, and never the same
+// where that cannot be told, as of a live camera.
+var webcamFrame = videoJS("media", `
+if (media.tagName === "CANVAS") return 0;
+if (media.tagName !== "VIDEO" || media.srcObject || !media.getVideoPlaybackQuality) return NaN;
+if (media.paused || media.seeking) return media.currentTime + (media.seeking ? 1e9 : 0);
+return -1 - media.getVideoPlaybackQuality().totalVideoFrames;`)
+
+func (c *webcam) shown() webcamShown {
+	return webcamShown{c.media, webcamFrame(c.media).Float(), pictures.made + videoTests.made}
+}
+
+// stands reports whether it is still what it was at, and need not be read again.
+func (s *webcamShown) stands(was *webcamShown, at float64) bool {
+	return s.same(was) && (s.at >= 0 || frameNowMs-at < webcamReadAgain)
+}
+
+func (s *webcamShown) same(as *webcamShown) bool {
+	return s.at == as.at && s.made == as.made && s.media.Equal(as.media)
+}
+
 // pixels is the camera's picture as pixels, about camReadW by camReadH,
 // read once a frame; nil while there is no picture.
 func (c *webcam) pixels() *videoin.Frame {
@@ -20,7 +53,11 @@ func (c *webcam) pixels() *videoin.Frame {
 	if c.readAt == frameNowMs && c.frame != nil {
 		return c.frame
 	}
-	c.readAt = frameNowMs
+	shown := c.shown()
+	if c.frame != nil && shown.stands(&c.readOf, c.readAt) {
+		return c.frame
+	}
+	c.readAt, c.readOf = frameNowMs, shown
 	rw, rh := camReadW, camReadW*h/w
 	if rh > camReadH {
 		rw, rh = camReadH*w/h, camReadH

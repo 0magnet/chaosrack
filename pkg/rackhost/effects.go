@@ -235,7 +235,7 @@ func (r *Rack) effectsSourceName() {
 // while it is on or a route to one of them is there. Called with r.mu held.
 func (r *Rack) effectsDests() (out []attractor.ModelParam) {
 	for _, e := range attractor.EffectsRoutes() {
-		if r.value(e.Switch) != "1" && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
+		if !e.UpAt(r.value(e.Switch)) && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
 			continue
 		}
 		for _, k := range e.Knobs {

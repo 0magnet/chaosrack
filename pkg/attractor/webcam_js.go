@@ -39,6 +39,7 @@ type webcam struct {
 	fileURL string   // a dropped or linked file's URL, while it is the source
 	still   bool     // media is a picture, not a video
 	given   bool     // media is the Video bay's (video_js.go), to stop and let go of there
+	pattern bool     // media is one of its test patterns, a canvas (videotest_js.go)
 
 	tex   js.Value
 	texAt float64 // the frame the texture was last filled in
@@ -46,6 +47,7 @@ type webcam struct {
 	read     js.Value // a 2D canvas the pixels are read from
 	readCtx  js.Value
 	readAt   float64
+	readOf   webcamShown // what was read then
 	frame    *videoin.Frame
 	frameSeq uint64
 
@@ -268,7 +270,7 @@ func (c *webcam) release() {
 		c.media.Call("removeAttribute", "src")
 		video.cameraGone()
 	}
-	c.stream, c.media, c.given = js.Undefined(), js.Undefined(), false
+	c.stream, c.media, c.given, c.pattern = js.Undefined(), js.Undefined(), false, false
 	c.frame, c.texAt, c.readAt = nil, 0, 0
 }
 
@@ -278,6 +280,12 @@ func (c *webcam) give(media js.Value) {
 	c.media, c.given, c.still, c.fileURL = media, true, false, ""
 	c.on, c.failed = true, false
 	setSwitch(camSwitch, true)
+}
+
+// givePattern is give for a test pattern's canvas.
+func (c *webcam) givePattern(canvas js.Value) {
+	c.give(canvas)
+	c.pattern = true
 }
 
 // take is the Video bay taking back what it gave, and CAM off.
@@ -332,6 +340,9 @@ func (c *webcam) ready() bool {
 	if !c.on || !c.media.Truthy() {
 		return false
 	}
+	if c.pattern {
+		return true
+	}
 	if c.still {
 		return c.media.Get("complete").Bool() && c.media.Get("naturalWidth").Int() > 0
 	}
@@ -342,6 +353,9 @@ func (c *webcam) ready() bool {
 func (c *webcam) size() (int, int) {
 	if !c.ready() {
 		return 0, 0
+	}
+	if c.pattern {
+		return c.media.Get("width").Int(), c.media.Get("height").Int()
 	}
 	if c.still {
 		return c.media.Get("naturalWidth").Int(), c.media.Get("naturalHeight").Int()

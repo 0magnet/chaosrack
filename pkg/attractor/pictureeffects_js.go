@@ -33,6 +33,7 @@ type pictureRack struct {
 	made    int                 // counts the pictures made
 	lookAt  float64             // the frame it was last looked at in
 	resting float64             // how long a still picture still runs for, in seconds
+	card    int                 // which test pattern that was (videoTest.made)
 }
 
 // pictureKnob is control id's place in the effects' settings, or -1.
@@ -87,8 +88,10 @@ func (p *pictureRack) up() bool {
 // keyed reports whether the camera's picture has holes in it now.
 func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 
-// frame keeps the monitor's picture up while an effect is on, whoever reads it.
+// frame has a test pattern go on, and keeps the monitor's picture up while an effect
+// is on, whoever reads it.
 func (p *pictureRack) frame() {
+	videoTests.advance()
 	if cam.ready() {
 		p.of(&cam)
 	} else {
@@ -150,9 +153,9 @@ func (p *pictureRack) of(c *webcam) js.Value {
 	since, another := waited, true
 	if at := c.media.Get("currentTime"); at.Type() == js.TypeNumber {
 		since, another = p.seconds.Next(at.Float())
-	} else if c.still {
-		if turned {
-			p.resting = videochain.StillSeconds
+	} else if card := videoTests.made; c.still || c.pattern {
+		if turned || c.pattern && card != p.card {
+			p.resting, p.card = videochain.StillSeconds, card
 		}
 		another = p.resting > 0
 		p.resting -= waited

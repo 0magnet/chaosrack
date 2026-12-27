@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 
@@ -79,10 +80,12 @@ func (d *ControlDesc) resting() float64 {
 }
 
 // EffectRoutes are the knobs of one of the bay's effects that a route of the
-// Mod matrix can turn, and the switch it is on by.
+// Mod matrix can turn, and the control it is on by.
 type EffectRoutes struct {
 	Switch string
-	Knobs  []ModelKnob
+	// On is where Switch has it on, "" for a switch.
+	On    string
+	Knobs []ModelKnob
 }
 
 // EffectsRoutes are those of every effect that has any, in the order of its sound,
@@ -90,7 +93,7 @@ type EffectRoutes struct {
 func EffectsRoutes() []EffectRoutes { return effectsRoutes }
 
 var effectsRoutes = func() []EffectRoutes {
-	out := []EffectRoutes{{WobbulatorSwitch, wobbulatorKnobs}}
+	out := []EffectRoutes{{Switch: WobbulatorSwitch, Knobs: wobbulatorKnobs}}
 	for k, id := range chainControls {
 		if effectchain.KnobSwitch(k) {
 			out = append(out, EffectRoutes{Switch: id})
@@ -103,7 +106,7 @@ var effectsRoutes = func() []EffectRoutes {
 			}
 		}
 	}
-	return append(out, pictureRoutes()...)
+	return append(append(out, pictureRoutes()...), videoTestRouting)
 }()
 
 // EffectsKnob reports whether a route can turn control id of the bay.
@@ -112,6 +115,9 @@ func EffectsKnob(id string) bool {
 		return slices.ContainsFunc(r.Knobs, func(k ModelKnob) bool { return k.ID == id })
 	})
 }
+
+// UpAt reports whether the effect is on with its Switch at value.
+func (r EffectRoutes) UpAt(value string) bool { return value == cmp.Or(r.On, switchValue(true)) }
 
 // EffectsRouted reports whether control id is the switch of an effect with knobs
 // a route can turn, which has rows on the matrix while it is on.

@@ -5,6 +5,7 @@ package attractor
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -178,13 +179,23 @@ func (p modulePage) row(mod js.Value, m *RackModule) {
 	}
 }
 
-// standard puts m's cells in mod as standard cells, three to a column, and out of
-// sight the switches that are only names.
+// standard puts m's cells in mod as standard cells, three to a column or in a row
+// under its screens, and out of sight the switches that are only names.
 func (p modulePage) standard(m *RackModule, mod js.Value) {
 	grid := moduleAppend(mod, "punit-grid modgrid")
+	for i, s := range m.Screens {
+		place := moduleAppend(grid, "screen-place")
+		place.Get("style").Set("gridColumn", strconv.Itoa(1+screenCells*i)+" / span "+strconv.Itoa(screenCells))
+		screen := moduleEl("canvas", "screen-face", doc(s.ID))
+		screen.Set("id", s.ID)
+		place.Call("appendChild", screen)
+	}
 	for i := range m.Cells {
 		d := &m.Cells[i]
 		cell := moduleEl("div", "punit", d.help())
+		if len(m.Screens) > 0 {
+			cell.Get("style").Set("gridArea", strconv.Itoa(moduleRows)+" / "+strconv.Itoa(1+i))
+		}
 		for _, edge := range m.cellEdges(i) {
 			cell.Call("appendChild", moduleEl("i", "cell-edge "+edge, ""))
 		}

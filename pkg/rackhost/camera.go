@@ -133,6 +133,9 @@ func (r *Rack) camFrame() *videoin.Frame {
 // camRaw is the frame as it came. Called with the camera's lock held.
 func (r *Rack) camRaw() *videoin.Frame {
 	c := &r.cam
+	if f := r.videoIn.test.frame(); f != nil {
+		return f
+	}
 	if r.videoIn.src != nil {
 		return r.videoIn.src.Frame()
 	}

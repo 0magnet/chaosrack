@@ -11,14 +11,15 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
+	"github.com/0magnet/chaosrack/pkg/testpattern"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // The Video bay on this rack: the videos of a folder, from chaosrack tui
 // --videos, and the camera. A video's sound is played as a song is, by a bank of
-// its own (songs.go), and its picture is what CAM's is (camera.go). The other
-// bands are the page's, in a browser.
+// its own (songs.go), and its picture is what CAM's is (camera.go), as a test pattern is
+// (videotest.go). The other bands are the page's, in a browser.
 
 // The Video bay's controls, as the page has them.
 const (
@@ -41,7 +42,9 @@ type videoFeed struct {
 	// showing is set while the rack turns the bay's own controls to where the
 	// video is, and camera while CAM is on for its picture.
 	showing, camera bool
-	shown           string
+	// test is the test pattern (videotest.go).
+	test  videoTest
+	shown string
 }
 
 // VideosSet puts videos on the Video bay's HOST band, by their paths in order.
@@ -129,6 +132,8 @@ func (r *Rack) videoIdle(band string, videos int) string {
 	switch {
 	case band == videodeck.BandHost && r.videoIn.open == nil:
 		return "start with --videos FOLDER"
+	case band == videodeck.BandTest:
+		return "NEXT or POWER puts a pattern on"
 	case band == videodeck.BandHost && videos == 0:
 		return "no videos in the folder"
 	case band == videodeck.BandHost || band == videodeck.BandCamera:
@@ -159,13 +164,19 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		}
 	case id == videoPower && r.value(id) != "1":
 		b.stop()
+		r.videoTestStop()
 		return [][2]string{{CameraSwitch, "0"}}
 	case id == videoPower && r.sound.unpowered:
 	case id == videoPower:
 		switch band := r.value(videoBand); {
 		case band == videodeck.BandCamera:
 			b.stop()
+			r.videoTestStop()
 			return [][2]string{{CameraSwitch, "1"}}
+		case band == videodeck.BandTest:
+			if !r.videoIn.test.on {
+				r.videoTestStart(r.videoIn.test.pattern)
+			}
 		case band == videodeck.BandHost && len(b.names) > 0:
 			if !b.on {
 				r.videoStart(func() { b.start(b.at, b.from) })
@@ -183,6 +194,7 @@ func (r *Rack) videoStart(start func()) {
 		r.sound.songs.stop()
 	}
 	r.videoIn.failed = nil
+	r.videoTestStop()
 	start()
 }
 
@@ -205,6 +217,9 @@ func (r *Rack) videoPress(id string) bool {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if by != 0 && r.videoOnTest() {
+		r.videoTestStep(by)
+	}
 	if by != 0 && len(s.video.names) > 0 && r.value(videoBand) == videodeck.BandHost {
 		r.videoStart(func() { s.video.step(by) })
 	}
@@ -239,6 +254,7 @@ func (b *songBank) pass(now float64, n int) {
 // one before. Its picture is the camera's, so CAM is on with it, and a hand that
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
+	test := r.videoTestSync()
 	s, v := r.sound, &r.videoIn
 	s.mu.Lock()
 	b := &s.video
@@ -255,7 +271,7 @@ func (r *Rack) videoSync() {
 			on = false // until its length says where that is
 		}
 	}
-	playing := b.on
+	playing := b.on || test
 	s.mu.Unlock()
 
 	c := &r.cam
@@ -277,6 +293,9 @@ func (r *Rack) videoSync() {
 		if i, ok := r.byID[CameraSwitch]; ok {
 			r.ctls[i].Value = "1"
 		}
+	}
+	if test && v.on {
+		c.videoClose(v)
 	}
 	if !on || v.on && v.starts == starts || v.open == nil {
 		return
@@ -327,6 +346,7 @@ func (r *Rack) showVideo() {
 	if on {
 		share = songdeck.Share(at, length)
 	}
+	test, pattern := v.test.on, v.test.pattern // written under r.mu alone
 	title := ""
 	if on {
 		title = songdeck.Title(b.names[i])
@@ -340,7 +360,7 @@ func (r *Rack) showVideo() {
 	r.cam.mu.Unlock()
 
 	v.showing = true
-	if power := map[bool]string{true: "1", false: "0"}[on || camera]; r.value(videoPower) != power {
+	if power := map[bool]string{true: "1", false: "0"}[on || camera || test]; r.value(videoPower) != power {
 		_ = r.set(videoPower, power) //nolint:errcheck // the switch is the rack's own
 	}
 	if !hand && n > 0 {
@@ -355,25 +375,34 @@ func (r *Rack) showVideo() {
 		said = failed.Error()
 	case on:
 		said = songdeck.Clock(at) + " of " + songdeck.Clock(length)
+	case test:
+		title, said = pattern.Name(), pattern.Brief()
 	case camera:
 		title, said = "Camera", "on"
 	case band == videodeck.BandCamera && camErr != nil:
 		said = camErr.Error()
 	}
 	count := 0
-	if band == videodeck.BandHost {
+	switch band {
+	case videodeck.BandHost:
 		count = n
+	case videodeck.BandTest:
+		count, i = int(testpattern.Count), int(pattern)
 	}
-	if shown := fmt.Sprint(on, i, count, title, said, band); shown != v.shown {
+	if shown := fmt.Sprint(on, i, count, title, said, band, test); shown != v.shown {
 		v.shown = shown
 		r.videoDots(videoNameChars, title)
 		r.videoDots(videoStatusChars, said)
 		if count > 0 {
-			r.videoKnobText("tune", strconv.Itoa(i+1))
+			tune := strconv.Itoa(i + 1)
+			if band == videodeck.BandTest {
+				tune = pattern.Name()
+			}
+			r.videoKnobText("tune", tune)
 		}
 		r.videoKnobText("band", band)
 		if face := r.videoFace(); face != "" {
-			r.lampLight(r.itemTitled(face+"Tuned"), camera || on && failed == nil)
+			r.lampLight(r.itemTitled(face+"Tuned"), camera || test || on && failed == nil)
 		}
 		r.videoKnobText("pos", songdeck.Clock(at))
 		if i := r.videoNamed(videoCountTitle); i >= 0 {
