@@ -138,7 +138,7 @@ func runPower() {
 	swatches := func() (lit int) {
 		found := toList(anyJSON(c.Eval(powerSwatchesJS)))
 		wait(500 * time.Millisecond)
-		m, err := parityPageShot(c)
+		m, err := pageShot(c)
 		if err != nil {
 			fault("no picture of the page: %v", err)
 			return 0

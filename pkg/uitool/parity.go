@@ -37,8 +37,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/0magnet/cdp"
-
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
@@ -275,7 +273,7 @@ func parityPageCapture() (*parityPage, error) {
 		for top := 0; ; top += step {
 			top = min(top, int(geo.Max))
 			got, _ := c.Eval(fmt.Sprintf(`new Promise(function(ok){window.__parityScroll.scrollTop=%d;requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){ok(window.__parityScroll.scrollTop)},250)})})})`, top)).(float64)
-			shot, err := parityPageShot(c)
+			shot, err := pageShot(c)
 			if err != nil {
 				return nil, err
 			}
@@ -286,23 +284,6 @@ func parityPageCapture() (*parityPage, error) {
 		}
 	}
 	return p, nil
-}
-
-func parityPageShot(c *cdp.Client) (*image.RGBA, error) {
-	m, err := c.Screenshot()
-	if err != nil {
-		return nil, err
-	}
-	return rgbaOf(m), nil
-}
-
-func rgbaOf(m image.Image) *image.RGBA {
-	if r, ok := m.(*image.RGBA); ok && r.Rect.Min == (image.Point{}) {
-		return r
-	}
-	r := image.NewRGBA(image.Rect(0, 0, m.Bounds().Dx(), m.Bounds().Dy()))
-	draw.Draw(r, r.Rect, m, m.Bounds().Min, draw.Src)
-	return r
 }
 
 // parityRegister finds the screen row at which the frame's top sits in a
