@@ -187,9 +187,9 @@ func inputBind(canvas js.Value, r *canvasrack.Rack) {
 			Button: button, Action: action, Mods: modsOf(e),
 		}})
 	}
-	// A finger is the rack's (Rack.Touch), which makes two of them a pinch.
+	// A finger, or a pen, is the rack's (Rack.Touch), which makes two of them a pinch.
 	touch := func(e js.Value, phase canvasrack.TouchPhase) bool {
-		if e.Get("pointerType").String() != "touch" {
+		if t := e.Get("pointerType").String(); t != "touch" && t != "pen" {
 			return false
 		}
 		s := scale()

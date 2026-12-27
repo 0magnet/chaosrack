@@ -5,6 +5,8 @@ import (
 	"slices"
 
 	"github.com/0magnet/progterm/glterm"
+
+	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 )
 
 // Fingers on the canvas. One finger is the pointer, pressed with the left
@@ -107,9 +109,9 @@ func (t *touches) pinch(phase glterm.PinchPhase) glterm.TabSurfaceEvent {
 	}}
 }
 
-// touchPointer is one finger as the pointer, the left button held.
+// touchPointer is one finger as the pointer, marked as one, the left button held.
 func touchPointer(x, y float32, action glterm.Action) glterm.TabSurfaceEvent {
 	return glterm.TabSurfaceEvent{Kind: glterm.TabSurfacePointer, Mouse: glterm.MouseEvent{
-		X: x, Y: y, Button: glterm.ButtonLeft, Action: action,
+		X: x, Y: y, Button: glterm.ButtonLeft, Action: action, Mods: rackcanvas.ModFinger,
 	}}
 }
