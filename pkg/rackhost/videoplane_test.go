@@ -15,8 +15,8 @@ import (
 func videoRack(t *testing.T, v *videoMade, pairs ...string) *Rack {
 	t.Helper()
 	r := newRack(t)
-	if !slices.Contains(r.ctls[r.byID[r.modelControl()]].Options, "video") {
-		t.Skip("the catalog has no Video model yet")
+	if c := &r.ctls[r.byID[r.modelControl()]]; !slices.Contains(c.Options, "video") {
+		c.Options = append(slices.Clone(c.Options), "video") // a catalog from before the model
 	}
 	if v != nil {
 		r.mu.Lock()
