@@ -109,6 +109,9 @@ func categoryOf(mode string) string {
 	return ""
 }
 
+// ModelCategory is the category a model is listed under, "" for none.
+func ModelCategory(mode string) string { return categoryOf(mode) }
+
 // ── Which row is the instrument ────────────────────────────────────────────
 //
 // A row per category is only half of it. Eleven rows each holding one rotary
