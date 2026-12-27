@@ -58,6 +58,21 @@ func panelRead() any {
 	return out
 }
 
+// panelUnseen is what the panel looks like now that the sheet does not have,
+// each as an item and how the two differ.
+func panelUnseen() any {
+	fresh, err := rackpic.ParsePatch(js.Global().Get("__rackpaint").Call("fresh").String())
+	if err != nil {
+		return panelCanvasProblem(err)
+	}
+	unlike := panelSheet.Unlike(fresh)
+	out := make([]any, 0, len(unlike))
+	for _, u := range unlike {
+		out = append(out, []any{u.Item, u.Says})
+	}
+	return out
+}
+
 // panelCanvasProblem says once why the panel could not be read.
 func panelCanvasProblem(err error) any {
 	js.Global().Get("console").Call("warn", "panelcanvas: "+err.Error())
@@ -77,6 +92,7 @@ func panelCanvasStart() bool {
 		size := panelSheet.Size()
 		return []any{size.X, size.Y}
 	}))
+	sheet.Set("unseen", js.FuncOf(func(js.Value, []js.Value) any { return panelUnseen() }))
 	sheet.Set("holes", js.FuncOf(func(js.Value, []js.Value) any {
 		holes := panelSheet.Holes()
 		out := make([]any, 0, len(holes))

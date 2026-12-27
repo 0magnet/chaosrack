@@ -52,15 +52,20 @@
     if (!frame.offsetWidth || !fr.width) return null;
     var z = fr.width / frame.offsetWidth, clip = clipOf(frame), st = host.style;
     if (clip) {
-      st.position = "fixed"; st.overflow = "hidden";
+      st.position = "fixed";
       st.left = css(fr.left + clip[3] * z); st.top = css(fr.top + clip[0] * z);
       st.width = css(fr.width - (clip[1] + clip[3]) * z); st.height = css(fr.height - (clip[0] + clip[2]) * z);
     } else if (st.position) {
-      st.position = st.overflow = st.left = st.top = st.width = st.height = "";
+      st.position = st.left = st.top = "";
     }
     var hr = host.getBoundingClientRect(), d = dpr();
     // Whole pixels of the screen, or every line of the panel would be soft.
     var x = Math.round(fr.left * d) / d - hr.left, y = Math.round(fr.top * d) / d - hr.top;
+    if (!clip) {
+      // As far as the frame reaches: a tile past its end would be room to scroll.
+      var wide = css(fr.right - hr.left), high = css(fr.bottom - hr.top);
+      if (st.width !== wide || st.height !== high) { st.width = wide; st.height = high; }
+    }
     var see = { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
     var within = function (r) {
       see.top = Math.max(see.top, r.top); see.bottom = Math.min(see.bottom, r.bottom);
@@ -176,10 +181,29 @@
     return true;
   }
 
+  // monitorOf is the Video monitor that src is the screen of, or null. What is on
+  // lies over that canvas as an element of its own (panel.css .video-face).
+  function monitorOf(src) { return src && src.closest ? src.closest(".video-face") : null; }
+
+  // monitorDraw draws what lies over the monitor's screen, which fills g: the
+  // picture that is on, whole and in the middle, or the glass put dark.
+  function monitorDraw(face, g, w, tall) {
+    if (face.classList.contains("monitor-off")) {
+      g.fillStyle = "#05070a";
+      g.fillRect(0, 0, w, tall);
+      return;
+    }
+    var on = face.querySelector("video,img,.video-pattern");
+    var wide = on && (on.videoWidth || on.naturalWidth || on.width), high = on && (on.videoHeight || on.naturalHeight || on.height);
+    if (!wide || !high) return;
+    var k = Math.min(w / wide, tall / high);
+    g.drawImage(on, (w - wide * k) / 2, (tall - high * k) / 2, wide * k, high * k);
+  }
+
   // screenSize is how big the canvas under hole h is: a large one no bigger than
   // the page's own, whose pixels are all there is to show.
   function screenSize(h) {
-    var src = R.els[h[0]], k = h[3] * h[4] < 250000 || !src ? 1 : Math.min(1, Math.max(src.width / h[3], src.height / h[4], 0.25));
+    var src = R.els[h[0]], k = h[3] * h[4] < 250000 || !src || monitorOf(src) ? 1 : Math.min(1, Math.max(src.width / h[3], src.height / h[4], 0.25));
     return [Math.ceil(h[3] * k), Math.ceil(h[4] * k)];
   }
 
@@ -225,7 +249,11 @@
       var w = s.el.width, tall = s.el.height;
       if (typeof s.back === "string") { s.g.fillStyle = s.back; s.g.fillRect(0, 0, w, tall); } else s.g.drawImage(s.back, 0, 0, w, tall);
       if (off || !src || !src.isConnected || !src.width || !src.height) return;
-      try { s.g.drawImage(src, 0, 0, w, tall); } catch (e) { return; }
+      var face = monitorOf(src);
+      try {
+        s.g.drawImage(src, 0, 0, w, tall);
+        if (face) monitorDraw(face, s.g, w, tall);
+      } catch (e) { return; }
       stats.copies++;
     });
   }
@@ -311,5 +339,21 @@
     document.addEventListener(name, handAt, { capture: true, passive: true });
   });
   window.chaosrackPanelStats = function () { return JSON.stringify(stats); };
+  // chaosrackPanelUnseen names the parts that look another way than they are
+  // painted, which nothing told of (uitool panelsame).
+  window.chaosrackPanelUnseen = function () {
+    fieldsAt = 0;
+    // What only moved is found in a few seconds: here at once.
+    R.settle = true;
+    var anew = panelRead(performance.now());
+    R.settle = false;
+    if (anew) { R.full = true; return "[]"; }
+    var named = function (e) {
+      var at = e.closest("[id]");
+      return (at && at !== e ? "#" + at.id + " " : "") + e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + e.className;
+    };
+    var out = sheet.unseen().map(function (u) { return named(R.els[u[0]]) + ": " + u[1]; });
+    return JSON.stringify(out.concat(R.unindexed.map(function (e) { return named(e) + ": not known"; })));
+  };
   requestAnimationFrame(step);
 })
