@@ -281,8 +281,9 @@ const (
 	LinkFVFEffect = "fvx" // the wobbulator's switch, once named FX
 	LinkFVFWave   = "fvw" // and its two selectors
 	LinkFVFMod    = "fvm"
-	LinkMIDI      = "midi" // the Player's tune, a small MIDI file in base64
-	LinkLoop      = "loop" // the Looper's layers (pkg/looper Encode), in base64
+	LinkRadio     = "radio" // the address on air (radioaddress_js.go)
+	LinkMIDI      = "midi"  // the Player's tune, a small MIDI file in base64
+	LinkLoop      = "loop"  // the Looper's layers (pkg/looper Encode), in base64
 
 )
 

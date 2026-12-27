@@ -45,6 +45,8 @@ type videoClip struct {
 	name string
 	file js.Value
 	url  string
+	// address is that FIND was given url (videoaddress_js.go).
+	address bool
 	// about is what the list says of a station.
 	about string
 }
@@ -212,7 +214,15 @@ func (c videoClip) label(i int) string {
 	if c.about != "" {
 		return c.name + "  " + c.about
 	}
-	return strconv.Itoa(i+1) + "  " + songdeck.Title(c.name)
+	return strconv.Itoa(i+1) + "  " + c.title()
+}
+
+// title is what the displays call c.
+func (c videoClip) title() string {
+	if c.about != "" || c.address {
+		return c.name
+	}
+	return songdeck.Title(c.name)
 }
 
 // idle is what the status line says of the band with nothing on.
@@ -358,6 +368,9 @@ func (b *videoBay) play(i int) {
 // search finds stations by name, or on another band the next clip whose name has
 // what FIND says.
 func (b *videoBay) search() {
+	if b.findAddress() {
+		return
+	}
 	find := strings.ToLower(strings.TrimSpace(b.find.Get("value").String()))
 	if b.band == videodeck.BandTV {
 		b.show()
@@ -480,10 +493,7 @@ func (b *videoBay) powerShow(on bool) {
 }
 
 func (b *videoBay) nameShow(c videoClip) {
-	name := c.name
-	if c.about == "" {
-		name = songdeck.Title(name)
-	}
+	name := c.title()
 	setDotText(b.now, displayText(name))
 	b.now.Set("title", strings.TrimSpace(name+"\n"+c.about))
 }

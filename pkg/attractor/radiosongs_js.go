@@ -43,6 +43,10 @@ type radioSongs struct {
 	// from is where in the song it is to start, in percent, until it has.
 	from    float64
 	started int // counts the songs put on, to tell a later one is on
+	// addressed is that POS and LOOP are those of an address on air, or last on
+	// it, addressFrom where that is to start (radioaddress_js.go).
+	addressed   bool
+	addressFrom float64
 
 	shuffled bool // SHUFFLE is on
 	order    songdeck.Shuffle
@@ -371,7 +375,7 @@ func (r *radioTuner) playSong(i int) {
 		}
 	}
 	release()
-	s.onAir, s.at, s.started = true, i, s.started+1
+	s.onAir, s.at, s.started, s.addressed = true, i, s.started+1, false
 	if m := s.media(); m.Truthy() {
 		m.Set("loop", checkedOn(radioLoop))
 	}
@@ -401,7 +405,7 @@ func (s *radioSongs) songsLeave() {
 
 // media is the element the song on air plays in, undefined with none.
 func (s *radioSongs) media() js.Value {
-	if !s.onAir {
+	if !s.onAir && !(s.addressed && aud.tuned != "" && !aud.video) {
 		return js.Undefined()
 	}
 	return audiosrc.StreamMedia(aud.source)
@@ -413,47 +417,62 @@ func (r *radioTuner) songHeard(event string, media js.Value) {
 	if m := s.media(); !m.Truthy() || !m.Equal(media) {
 		return // it went off air
 	}
-	at, length := media.Get("currentTime").Float(), media.Get("duration").Float()
 	switch event {
 	case "error":
 		if media.Get("error").Truthy() {
 			r.songFailed()
 		}
 	case "ended":
-		if r.songGoesOn(s.songAfter(1, !(at > 0))) { // one with no sound in it is dead
+		if r.songGoesOn(s.songAfter(1, !(media.Get("currentTime").Float() > 0))) { // one with no sound in it is dead
 			return
 		}
 		r.stop()
 		s.from = 0
 		s.follow(0, 0)
 	default:
-		s.length = 0
-		if songdeck.Known(length) {
-			s.length = length
-			if s.from > 0 {
-				at, s.from = s.from/100*length, 0
-				media.Set("currentTime", at)
-			}
-		}
-		if !s.seek.On(perfNowMS()) && !knobTurned(func(k *knobTurn) bool { return k.slider.Equal(s.position) }) {
-			s.follow(at, length)
-		}
-		if event == "timeupdate" {
-			if at > 0 {
-				s.order.Heard()
-			}
-			if msg := songdeck.Times(at, length); msg != s.said {
-				r.say(msg, "", "on")
-				s.said = msg
-			}
+		r.songPlaced(event, media)
+	}
+}
+
+// songPlaced has POS and the status line say where in media it is, and starts it
+// where it was to start.
+func (r *radioTuner) songPlaced(event string, media js.Value) {
+	s := &r.songs
+	at, length := media.Get("currentTime").Float(), media.Get("duration").Float()
+	s.length = 0
+	if songdeck.Known(length) {
+		s.length = length
+		if from := s.fromNow(); *from > 0 {
+			at, *from = *from/100*length, 0
+			media.Set("currentTime", at)
 		}
 	}
+	if !s.seek.On(perfNowMS()) && !knobTurned(func(k *knobTurn) bool { return k.slider.Equal(s.position) }) {
+		s.follow(at, length)
+	}
+	if event == "timeupdate" {
+		if at > 0 && !s.addressed {
+			s.order.Heard()
+		}
+		if msg := songdeck.Times(at, length); msg != s.said {
+			r.say(msg, "", "on")
+			s.said = msg
+		}
+	}
+}
+
+// fromNow is where what POS is of is to start.
+func (s *radioSongs) fromNow() *float64 {
+	if s.addressed {
+		return &s.addressFrom
+	}
+	return &s.from
 }
 
 // stopNote remembers where the song on air is, for the power to go on from.
 func (s *radioSongs) stopNote() {
 	if m := s.media(); m.Truthy() {
-		s.from = songdeck.Share(m.Get("currentTime").Float(), m.Get("duration").Float())
+		*s.fromNow() = songdeck.Share(m.Get("currentTime").Float(), m.Get("duration").Float())
 	}
 }
 
@@ -543,7 +562,7 @@ func (r *radioTuner) songSeek(share float64) {
 			}
 		}
 		if !math.IsInf(length, 1) { // else there is nowhere to go, and the knob follows the song again
-			s.from = share
+			*s.fromNow() = share
 		}
 	}()
 }

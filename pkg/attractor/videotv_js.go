@@ -150,7 +150,7 @@ func (t *videoTV) pick(b *videoBay) {
 	}
 	country = b.country.Get("value").String()
 	stations := videodeck.TVStations(t.list, videodeck.TVPick{
-		Country: country, Kind: b.kind.Get("value").String(), Find: b.find.Get("value").String(), All: all,
+		Country: country, Kind: b.kind.Get("value").String(), Find: findName(b.find), All: all,
 	})
 	t.shown = make([]videoClip, len(stations))
 	for i, s := range stations {

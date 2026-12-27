@@ -8,6 +8,7 @@ Choose a country and an area, and optionally a name or genre. The stations found
 A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.
 Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.
 The station on air is in the page's link, as station= and its directory id, so a link opens on that station.
+FIND also takes the address of a sound or of a stream, and plays it as a station.
 FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.
 A native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
@@ -36,10 +37,12 @@ Reset — every area, the whole country. Of the three buttons, + and − turn to
 ### Find
 
 <!-- key: radio-find -->
-Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches
+Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches.
+Or paste the address of a sound, such as https://example.com/song.mp3 or a station's stream, and press Enter: it goes on air, by itself on the dial. A file has POS and LOOP and goes off at its end. A stream runs on. MEM stores it on a preset, and the page's link carries it as radio=. A link's address waits until POWER is pressed.
+An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. The address of a web page, as a SoundCloud or YouTube page's, does not play, and the status line says so
 
 <!-- key: radio-search -->
-Search — look for stations in the country and area, matching what Find says
+Search — look for stations in the country and area, matching what Find says, or play the address in Find
 
 ### Dial
 

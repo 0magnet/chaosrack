@@ -98,10 +98,12 @@ Reset — the start of the video
 ### Find
 
 <!-- key: video-find -->
-Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video with this in its name
+Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video with this in its name.
+Or paste the address of a video, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.
+An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models. The address of a web page, as a YouTube page's, does not play, and the status line says so
 
 <!-- key: video-search -->
-Search — look for what FIND says
+Search — look for what FIND says, or play the address in it
 
 ### Seek
 

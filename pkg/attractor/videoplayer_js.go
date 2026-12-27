@@ -20,6 +20,7 @@ type videoPlayer struct {
 	object   string   // the address the browser reads a picked file from
 	opened   int      // counts clips opened, to tell a later one is on
 	bare     bool     // next is asked for as a picture the page may not read
+	relayed  bool     // it comes through this page's server (videoaddress_js.go)
 	readable bool
 	missed   int // files that would not play since one did
 
@@ -63,17 +64,24 @@ func (p *videoPlayer) open(b *videoBay, c videoClip) {
 	} else {
 		p.object = ""
 	}
-	p.bare = false
+	p.bare, p.relayed = false, false
 	p.load(b, addr)
 	if was != "" {
 		js.Global().Get("URL").Call("revokeObjectURL", was)
 	}
-	if c.about == "" {
-		return
+	switch {
+	case c.about != "":
+		p.wait(b, videoWait)
+	case c.address:
+		p.wait(b, videoAddressWait)
 	}
+}
+
+// wait gives up on what was opened if it has no picture after long.
+func (p *videoPlayer) wait(b *videoBay, long time.Duration) {
 	opened := p.opened
 	go func() {
-		time.Sleep(videoWait)
+		time.Sleep(long)
 		if opened == p.opened && p.next.Truthy() {
 			b.failed("no picture in time")
 		}
@@ -166,6 +174,10 @@ func (b *videoBay) heard(event string, v js.Value) {
 	if p.next.Truthy() && v.Equal(p.next) {
 		switch {
 		case event == "error" && v.Get("error").Truthy():
+			if b.playing.clip.address {
+				go b.addressFallsBack()
+				return
+			}
 			if b.playing.clip.about != "" && !p.bare {
 				p.bare = true // it may be shown to a page that does not ask to read it
 				p.load(b, b.playing.clip.url)
@@ -254,6 +266,11 @@ func (b *videoBay) failed(why string) {
 	station := b.playing.clip.about != ""
 	if b.playing.band == videodeck.BandScreen {
 		b.stop()
+		return
+	}
+	if b.playing.clip.address {
+		b.stop()
+		b.say(why, "fail")
 		return
 	}
 	b.say(why, "fail")
@@ -410,7 +427,7 @@ func (b *videoBay) soundTaken() {
 // watch looks after what is on, once a second.
 func (b *videoBay) watch() {
 	p := &b.player
-	if !p.el.Truthy() || p.next.Truthy() || b.playing.clip.about == "" {
+	if !p.el.Truthy() || p.next.Truthy() || b.playing.clip.about == "" && !(b.playing.clip.address && b.lasting() == 0) {
 		return
 	}
 	now := perfNowMS()
@@ -423,7 +440,7 @@ func (b *videoBay) watch() {
 		return
 	}
 	if now-p.movedAt > videoStall {
-		b.failed("the station stopped")
+		b.failed("the stream stopped")
 	}
 }
 
@@ -527,12 +544,15 @@ func (au *audioModes) tuneNode(node js.Value) {
 // barredSay says that the page may not read what is on, if so, and what goes
 // without it.
 func (b *videoBay) barredSay() {
-	p := &b.player
+	p, from := &b.player, "station"
+	if b.playing.clip.address {
+		from = "site"
+	}
 	switch {
 	case !p.el.Truthy() || p.readable:
 	case pictures.up():
-		b.noteSay("no effects on it: the station lets no page read it")
+		b.noteSay("no effects on it: the " + from + " lets no page read it")
 	default:
-		b.noteSay("shown here only: the station lets no page read it")
+		b.noteSay("shown here only: the " + from + " lets no page read it")
 	}
 }

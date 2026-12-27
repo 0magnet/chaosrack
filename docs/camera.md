@@ -49,6 +49,9 @@ tuner. BAND says where the picture comes from.
 - **FILE** has videos of your own: press LOAD, or drop videos or a folder on
   the page. They stay on this device, and no link names one. Which files play
   is up to the browser.
+  FIND also takes the address of a video or of an HLS stream (`.m3u8`), which
+  plays here, after the videos loaded
+  ([audio.md](audio.md#an-address-in-find)).
 - **SCREEN** shows a screen, a window or a tab, once SHARE is pressed and the
   browser has asked which.
 - **CAM** is the camera, as CAM on the Console turns it on.

@@ -48,7 +48,8 @@ type radioTuner struct {
 	wired  bool
 	// linking is set while the station a link named is put on air.
 	linking bool
-	songs   radioSongs // the FILE band's
+	songs   radioSongs   // the FILE band's
+	address radioAddress // one given to FIND (radioaddress_js.go)
 }
 
 var radio = radioTuner{playing: -1}
@@ -149,10 +150,10 @@ func (r *radioTuner) wireRadioModule() {
 		go r.lookup()
 		return nil
 	})
-	dom.On(r.search, "click", func(js.Value, []js.Value) any { go r.lookup(); return nil })
+	dom.On(r.search, "click", func(js.Value, []js.Value) any { r.findGo(); return nil })
 	dom.On(r.find, "keydown", func(_ js.Value, a []js.Value) any {
 		if len(a) > 0 && a[0].Get("key").String() == "Enter" {
-			go r.lookup()
+			r.findGo()
 		}
 		return nil
 	})
@@ -184,6 +185,9 @@ func (r *radioTuner) wireRadioModule() {
 	if r.linked != "" {
 		go r.tuneLinkedNow(r.linked)
 	}
+	if r.address.waiting != "" {
+		r.addressLinked(r.address.waiting)
+	}
 }
 
 // setQuietly sets sel to value and fires its change for the knob and the
@@ -206,7 +210,9 @@ func (r *radioTuner) places() {
 		r.loadCountries()
 		st, _ := lsGet(radioStateKey)
 		r.loadStates(st)
-		r.lookup()
+		if r.address.waiting == "" && !r.addressOn() {
+			r.lookup()
+		}
 	}()
 }
 
@@ -275,7 +281,7 @@ func (r *radioTuner) lookup() {
 	}
 	r.busy = true
 	defer func() {
-		r.busy = false
+		r.busy, r.address.instead = false, false
 		if r.again {
 			r.again = false
 			go r.lookup()
@@ -283,7 +289,7 @@ func (r *radioTuner) lookup() {
 	}()
 	code, _, _ := strings.Cut(r.country.Get("value").String(), "|")
 	q := radiobrowser.Query{CountryCode: code, State: r.state.Get("value").String(), Limit: 200}
-	find := strings.TrimSpace(r.find.Get("value").String())
+	find := r.findName()
 	if !r.filing() {
 		r.count.Set("textContent", "...")
 		if !r.airing() {
@@ -293,6 +299,9 @@ func (r *radioTuner) lookup() {
 	found, err := r.searchFor(q, find, false)
 	if err == nil && len(found) == 0 && find != "" {
 		found, err = r.searchFor(q, find, true)
+	}
+	if r.address.instead {
+		return // an address was put on the dial meanwhile
 	}
 	if err != nil {
 		if !r.filing() {
@@ -393,6 +402,8 @@ func (r *radioTuner) showBand() {
 	r.lightBands()
 	switch {
 	case r.airing():
+	case r.address.waiting != "":
+		r.addressWaits()
 	case len(r.found) == 0:
 		r.say("no stations", "nothing found here that this page can play", "")
 	case len(on) == 0:
@@ -710,6 +721,7 @@ func (r *radioTuner) tune(s radiobrowser.Station) {
 	r.say("tuning", "", "tuning")
 	aud.tune(s.URL)
 	r.songs.songsLeave()
+	r.addressTuned(s)
 	if !r.linking {
 		mixSpreadHearsRadio()
 	}
@@ -851,6 +863,7 @@ func (r *radioTuner) watch() {
 		return
 	}
 	switch src := aud.source; {
+	case r.addressOn(): // its own events say
 	case src.Err() != nil:
 		r.say("will not play here", "the station does not let other sites read its sound, or is down", "fail")
 	case src.Ready():
@@ -862,7 +875,7 @@ func (r *radioTuner) watch() {
 // tooltip, and lights the TUNED lamp by how: "on" lit, "tuning" blinking,
 // "fail" or "" dark.
 func (r *radioTuner) say(msg, detail, how string) {
-	if !r.status.Truthy() {
+	if !r.status.Truthy() || (how == "on" || how == "") && r.address.refusing() {
 		return
 	}
 	r.songs.said = ""

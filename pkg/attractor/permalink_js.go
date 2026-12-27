@@ -253,6 +253,9 @@ func (pe *permalinkState) serializeState() string {
 	if id := radio.linkStation(); id != "" {
 		b.WriteString("&station=" + url.QueryEscape(id))
 	}
+	if a := radio.linkAddress(); a != "" {
+		b.WriteString("&" + LinkRadio + "=" + url.QueryEscape(a))
+	}
 	// A small MIDI file in the Player (player_js.go).
 	if s := player.linkValue(); s != "" {
 		b.WriteString("&" + LinkMIDI + "=" + s)
@@ -783,6 +786,10 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		case key == "station":
 			if id, err := url.QueryUnescape(val); err == nil {
 				radio.tuneLinked(id)
+			}
+		case key == LinkRadio:
+			if a, err := url.QueryUnescape(val); err == nil {
+				radio.addressLinked(a)
 			}
 		case key == LinkMIDI:
 			player.loadLinked(val)
