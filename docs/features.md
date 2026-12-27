@@ -40,6 +40,11 @@ What the rack can do, how it does it, and where the methods come from.
   period) in 2-D or 3-D, classifies the result (closed, drifting, helical), and
   can be given mass and dropped into a box. Built on
   [0magnet/pisano](https://github.com/0magnet/pisano).
+  It turns by any angle, reads paper folding, Thue-Morse and pi too, and walks
+  to the notes on the Keys.
+- **Remainder Circle** joins the remainders of a sequence, or *n* to *kn*, as
+  chords of a circle, and the **Curlicues** are a path whose turn grows by the
+  same amount at every step.
 - **Analysis**: largest Lyapunov exponent of whatever is on screen, per unit
   time for flows and per iterate for maps; a bifurcation explorer; a
   recurrence plot.

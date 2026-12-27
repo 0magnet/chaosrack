@@ -1437,6 +1437,21 @@ k — how many times as far round each line goes, with SEQ at kn. 2 is a cardioi
 <!-- key: p.remainder-lift -->
 lift — raises each line a little above the last, so that the circle becomes a tower. 0 is flat.
 
+### Curlicues turn
+
+<!-- key: p.curlicue-turn -->
+turn — how much more the path turns at each step than at the one before, as a part of a full turn.
+
+### Curlicues fine
+
+<!-- key: p.curlicue-fine -->
+fine — thousandths added to TURN, for the figures between its positions. Turn it slowly, or route a sound to it, and the curls wind through each other.
+
+### Curlicues steps
+
+<!-- key: p.curlicue-steps -->
+steps — how many steps are walked.
+
 ### Pitch Spiral source
 
 <!-- key: p.pitchspiral-chan -->
@@ -2257,7 +2272,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Hopf Rings, the Hilbert Curve and the Remainder Circle have a waveform of their own, which plays
+the Basins of Attraction, the Hopf Rings, the Hilbert Curve, the Remainder Circle and the Curlicues have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 

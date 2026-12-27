@@ -377,6 +377,10 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2&p.remainder-seq=5&p.remainder-mod=200", seconds: 12, still: 0, loopPx: 360, whole: true,
 		move: swingKnob("remainder-times", 2, 5),
 	},
+	"curlicue": {
+		link: "lw=2&p.curlicue-steps=5000", seconds: 12, still: 0, loopPx: 360, whole: true,
+		move: swingKnob("curlicue-fine", 0.1, 0.4),
+	},
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":    {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
 	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
@@ -470,6 +474,7 @@ var modelVariants = map[string][]portraitVariant{
 		{"koch", "the Thue-Morse sequence at 60 degrees: the Koch curve", rackPortrait{link: "p.turtle-seq=6&p.turtle-dim=2&p.turtle-angle=60&p.turtle-tint=6&lw=2&gs=3&gc=8&z=-30&rot=0,0,0", warm: 4}},
 	},
 	"remainder":    {{"order", "the Fibonacci numbers, MOD 25", rackPortrait{link: "lw=2"}}},
+	"curlicue":     {{"golden", "the turn growing by the golden ratio", rackPortrait{link: "lw=2&p.curlicue-turn=0.618&p.curlicue-fine=0.034&p.curlicue-steps=2000"}}},
 	"lorenz":       {{"swarm", "as a swarm (POINTS S)", rackPortrait{link: "sw=1&gc=4&rot=20,60,0", warm: 8}}},
 	"hopalong":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},
 	"clifford":     {{"density", "density (POINTS D)", rackPortrait{link: "dn=1&gc=4", warm: 8}}},

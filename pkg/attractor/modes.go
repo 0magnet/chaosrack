@@ -54,7 +54,7 @@ var modelGroups = []modelGroup{
 	// tinting, physics and closure classification. Filed next to "globe" and
 	// "torus" it read as one more primitive, which is the wrong thing to tell
 	// someone about the most distinctive model in the app.
-	{"Sequences", []Model{modelTurtle, modelRemainderCircle}},
+	{"Sequences", []Model{modelTurtle, modelRemainderCircle, modelCurlicues}},
 	// The scope is the line between the rack's two halves (domainLine in
 	// racksection.go): everything above is drawn in three dimensions, and
 	// everything below is signal. The generators are the bay under it.

@@ -394,6 +394,27 @@ Sources: the figures are those of [pisano](https://github.com/0magnet/pisano), a
 D. D. Wall, Fibonacci series modulo m, American Mathematical Monthly 67 (1960), pages 525 to 532. P. Freyd and K. S. Brown, Periods of Fibonacci sequences mod m (E3410), American Mathematical Monthly 99 (1992), pages 278 and 279.
 A. F. Beardon and L. A. Beardon, Circles, chords and epicycloids, The Mathematical Gazette 73 (1989). A. J. Simoson, The trochoid as a tack in a bungee cord, Mathematics Magazine 73 (2000), pages 171 to 184.
 
+### Curlicues
+
+<!-- key: model.curlicue -->
+Curlicues — a path of equal steps whose turn grows by the same amount at every step.
+The first step goes to the right. TURN is what the turn grows by from one step to the next, as a part of a full turn, and FINE adds thousandths of that. STEPS is how many steps are walked. The picture is always as large as fits.
+
+With a small TURN the path bends more and more, winds up into a tight spiral, and then unwinds again, because a turn of nearly a full one is a small one the other way. So spirals hang together on a string, and seen from afar the string curls up as well.
+Halfway, at 0.5, and at other simple fractions, the steps come in small groups that go round, and near them it is the groups that curl. FINE is for the way between: with thousands of steps a hair more is another figure.
+At 0.618 with FINE 0.034, the golden ratio, it never settles, and is as crumpled at every size.
+
+The sound: Model Out walks the path to its end and back, across on X and up on Y, 24000 steps a second at the default SPD. With a small TURN that is a tone that sweeps up and down again at every spiral. The Keys play it with SHP on outline.
+Notes light steps: a full turn is the octave, C is to the right and D♯ up, and a note lights the steps that go its way.
+
+What is proved: at a TURN of 2 out of L, L steps end a square root of L away from where they began if L is odd, and back there if it is 2, 6, 10 and so on. These are C. F. Gauss's sums.
+At a fraction with an odd top and an odd bottom, the path closes after twice the bottom's steps. At one with an even number in it, it repeats and walks off in a straight line.
+The curls are made of curls by a rule: the path at TURN is near to a shorter one, at 1 divided by TURN, enlarged and mirrored. M. V. Berry and J. Goldberg took that step over and over, and it leads through the continued fraction of TURN.
+What we checked by computer: the ends for every L up to 400, all the fractions with a bottom up to 40, and one step of the rule at three small TURNs.
+What is only ours: the notes.
+
+Sources: M. V. Berry and J. Goldberg, Renormalisation of curlicues, Nonlinearity 1 (1988), pages 1 to 26. F. M. Dekking and M. Mendès France, Uniform distribution modulo one: a geometrical viewpoint, Journal für die reine und angewandte Mathematik 329 (1981), pages 143 to 153.
+
 ### Globe
 
 <!-- key: model.globe -->
