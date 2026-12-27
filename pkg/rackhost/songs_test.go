@@ -3,6 +3,7 @@ package rackhost
 import (
 	"errors"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -437,5 +438,115 @@ func TestBANDSaysThatOnlyFILEPlays(t *testing.T) {
 	now = now.Add(radioTold + time.Second)
 	if said := radioStatus(t, r); said != "off" {
 		t.Errorf("later the dial says %q", said)
+	}
+}
+
+// shuffleOn is songsOn with SHUFFLE on, and an order that is always the same.
+func shuffleOn(t *testing.T) (r *Rack, opened *[]*songMade) {
+	t.Helper()
+	r, opened = songsOn(t)
+	r.sound.songs.order.Pick = rand.New(rand.NewPCG(7, 7)).IntN //nolint:gosec // a test's order
+	radioTurn(t, r, radioShuffle, "1")
+	return r, opened
+}
+
+func radioPressed(r *Rack, key string) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.press("btn " + key)
+	return r.sound.songs.at
+}
+
+func TestShufflePlaysOnWithoutEndPastTheOneThatDoesNot(t *testing.T) {
+	r, opened := shuffleOn(t)
+	radioTurn(t, r, radioPower, "1")
+	var heard []float32
+	for range 2400 {
+		songsRun(r, 0.01)
+		b := &r.sound.songs
+		if !b.on {
+			t.Fatal("it stops")
+		}
+		if l := b.song.(*songMade).level; l != 0 && (len(heard) == 0 || heard[len(heard)-1] != l) {
+			heard = append(heard, l)
+		}
+	}
+	if len(heard) < 9 {
+		t.Fatalf("%d songs in 24 seconds of %d opened", len(heard), len(*opened))
+	}
+	for round := range slices.Chunk(heard[:9], 3) {
+		slices.Sort(round)
+		if !slices.Equal(round, []float32{0.1, 0.2, 0.4}) {
+			t.Errorf("a round has %v", round)
+		}
+	}
+}
+
+func TestShuffleStartsWithAnySong(t *testing.T) {
+	firsts := map[int]bool{}
+	r, _ := songsOn(t)
+	names, open := r.sound.songs.names, r.sound.songs.open
+	radioTurn(t, r, radioShuffle, "1")
+	for range 60 {
+		radioTurn(t, r, radioPower, "0")
+		r.SongsSet(names, open)
+		radioTurn(t, r, radioPower, "1")
+		if firsts[r.sound.songs.at] = true; len(firsts) == 4 {
+			return
+		}
+	}
+	t.Errorf("the power starts songs %v alone", firsts)
+}
+
+func TestPrevUnderShuffleGoesBackThroughWhatPlayed(t *testing.T) {
+	r, _ := shuffleOn(t)
+	a, b, c := radioPressed(r, radioNext), radioPressed(r, radioNext), radioPressed(r, radioNext)
+	if x, y, z := radioPressed(r, radioPrev), radioPressed(r, radioPrev), radioPressed(r, radioNext); x != b || y != a || z != b || a == b || b == c || a == c {
+		t.Errorf("played %d %d %d, then back %d %d and on %d", a, b, c, x, y, z)
+	}
+}
+
+func TestShuffleTurnedWhileASongPlaysLeavesIt(t *testing.T) {
+	r, opened := songsOn(t)
+	radioTurn(t, r, radioPower, "1")
+	fill(r, 0.3)
+	for _, on := range []string{"1", "0"} {
+		radioTurn(t, r, radioShuffle, on)
+		fill(r, 0.1)
+		if len(*opened) != 1 || r.sound.songs.at != 0 {
+			t.Fatalf("Shuffle at %s starts another song", on)
+		}
+	}
+	songsRun(r, 0.8)
+	if at := r.sound.songs.at; at != 1 {
+		t.Errorf("with Shuffle off again song %d follows the first", at)
+	}
+}
+
+func TestLoopWinsOverShuffle(t *testing.T) {
+	r, opened := shuffleOn(t)
+	radioTurn(t, r, radioLoop, "1")
+	b := &r.sound.songs
+	if radioPressed(r, radioNext) == 2 { // the one that does not play
+		radioPressed(r, radioNext)
+	}
+	at, was := b.at, len(*opened)
+	songsRun(r, 2.5)
+	if b.at != at || len(*opened) != was+2 {
+		t.Errorf("song %d after %d, %d starts", b.at, at, len(*opened)-was)
+	}
+}
+
+// A dial where nothing plays, or nothing has a sound in it, comes to rest.
+func TestShuffleStopsWhereNothingPlays(t *testing.T) {
+	for _, wrong := range []error{errors.New("no way to read it"), nil} {
+		r, opened := newRack(t), 0
+		radioTurn(t, r, radioShuffle, "1")
+		r.SongsSet([]string{"a", "b", "c"}, func(string, float64) SongPlaying { opened++; return &songMade{err: wrong} })
+		radioTurn(t, r, radioPower, "1")
+		songsRun(r, 8)
+		if r.sound.songs.on || opened != 3 {
+			t.Errorf("with %v: on %t after %d songs", wrong, r.sound.songs.on, opened)
+		}
 	}
 }

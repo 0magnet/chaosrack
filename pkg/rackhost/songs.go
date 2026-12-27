@@ -24,6 +24,7 @@ const (
 	radioTune       = "radio-list"
 	radioPower      = "radio-power"
 	radioLoop       = "radio-loop"
+	radioShuffle    = "radio-shuffle"
 	radioPos        = "radio-pos"
 	radioPrev       = "radio-prev"
 	radioNext       = "radio-next"
@@ -60,6 +61,9 @@ type songBank struct {
 	starts  int // counts the starts, for the Video bay's picture to follow
 	mute    bool
 	round   bool // after the last the first is played, as the Video bay does
+	// shuffled is SHUFFLE on, which the Video bay has not, and order its order.
+	shuffled bool
+	order    songdeck.Shuffle
 	// tuning is TUNE turned to at, which goes on air once the knob rests.
 	tuning  bool
 	tuned   songdeck.SeekHand
@@ -82,6 +86,7 @@ func (r *Rack) SongsSet(names []string, open func(name string, percent float64) 
 	s := r.sound
 	s.mu.Lock()
 	s.songs.names, s.songs.open = names, open
+	s.songs.order.Fresh(len(names), -1)
 	s.mu.Unlock()
 	r.radio.band, r.radio.filing = radiobrowser.BandFile, true
 	r.radioKnobs(len(names))
@@ -142,6 +147,7 @@ func (r *Rack) songsClose() {
 	for _, b := range []*songBank{&s.songs, &s.video} {
 		b.stop()
 		b.names, b.open = nil, nil
+		b.order.Fresh(0, -1)
 	}
 }
 
@@ -152,6 +158,7 @@ func (b *songBank) start(i int, percent float64) {
 	b.on, b.at, b.from, b.taken = true, i, percent, 0
 	b.starts++
 	b.failed, b.failing, b.tuning = nil, 0, false
+	b.order.On(i)
 }
 
 // tune turns the needle to song i at now, in milliseconds.
@@ -159,6 +166,16 @@ func (b *songBank) tune(i int, now float64) {
 	b.stop()
 	b.at, b.from, b.way, b.failed, b.tuning = i, 0, 1, nil, true
 	b.tuned.Turn(0, now)
+}
+
+// powerOn puts the song on air that was, or with Shuffle and none yet the first
+// of its order.
+func (b *songBank) powerOn() {
+	if b.shuffled && !b.order.Begun() {
+		b.step(1)
+		return
+	}
+	b.start(b.at, b.from)
 }
 
 // playing reports whether a song is on air or about to be.
@@ -186,8 +203,19 @@ func (b *songBank) place() (at, length float64) {
 	return start + float64(b.taken)/sampleRate, length
 }
 
-// step puts the song by along on air, round the end of the dial.
+// step puts the song by along on air, round the end of the dial, or with Shuffle
+// the one before or after in that order.
 func (b *songBank) step(by int) {
+	if b.shuffled {
+		turn := b.order.Next
+		if by < 0 {
+			turn = b.order.Prev
+		}
+		if i, ok := turn(); ok {
+			b.start(i, 0)
+		}
+		return
+	}
 	n := len(b.names)
 	b.way = by
 	if !b.on {
@@ -220,6 +248,9 @@ func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
 		}
 		got = b.song.Take(b.l, b.r)
 		b.taken += got
+		if got > 0 {
+			b.order.Heard()
+		}
 		b.next(n)
 	}
 	if b.mute {
@@ -256,7 +287,8 @@ func (b *songBank) next(n int) {
 		b.start(b.at, 0)
 		return
 	}
-	if i, ok := songdeck.After(b.at, len(b.names), way); ok {
+	i, ok := b.after(way, err != nil || b.taken == 0 && b.from == 0)
+	if ok {
 		b.start(i, 0)
 		return
 	}
@@ -266,6 +298,18 @@ func (b *songBank) next(n int) {
 	}
 	b.stop()
 	b.from = 0
+}
+
+// after is the song to go on to from the one on air: along the dial by way, or
+// with Shuffle the one after it in that order, or in place of one that is dead.
+func (b *songBank) after(way int, dead bool) (i int, ok bool) {
+	switch {
+	case !b.shuffled:
+		return songdeck.After(b.at, len(b.names), way)
+	case dead:
+		return b.order.Dead()
+	}
+	return b.order.Next()
 }
 
 // songsSet puts control id of the Radio into the songs. Called with r.mu and the
@@ -284,12 +328,19 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 			r.videoQuiet()
 			if r.sound.unpowered {
 				b.at, b.from = i-1, 0 // on the air as the power comes
+				b.order.On(b.at)
 				return nil
 			}
 			b.tune(i-1, r.sound.nowMS())
 		}
 	case id == radioLoop:
 		b.loop = r.value(id) == "1"
+	case id == radioShuffle:
+		on := r.value(id) == "1"
+		if on && !b.shuffled {
+			b.order.Round() // the song on air plays on
+		}
+		b.shuffled, b.way = on, 1
 	case id == radioPower && len(b.names) == 0:
 		if r.value(id) == "1" {
 			r.radioTell(radioNoSongs)
@@ -300,7 +351,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 			b.stop()
 		} else if !b.on && !r.sound.unpowered {
 			r.videoQuiet()
-			b.start(b.at, b.from)
+			b.powerOn()
 		}
 	case id == radioPos && len(b.names) > 0:
 		share := r.number(id)

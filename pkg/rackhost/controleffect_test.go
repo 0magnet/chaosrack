@@ -168,7 +168,7 @@ const controlShare = 5
 var unfelt = []struct{ ids, why string }{
 	{"mixer-echo", "needs a capture of the speakers (apart_test.go)"},
 	{"cam-sw jam-sw mixer-mic midi-sw", "opens the camera, a microphone or the network"},
-	{"radio-pos radio-loop", "plays the songs of --music, and there are none"},
+	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none"},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none"},
 	{"video-all video-country video-kind", "chooses among the TV stations, which only the page has"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
