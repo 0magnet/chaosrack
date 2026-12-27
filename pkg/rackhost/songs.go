@@ -30,6 +30,7 @@ const (
 	radioNext       = "radio-next"
 	radioLoadSongs  = "radio-load-songs"
 	radioLoadFolder = "radio-load-folder"
+	radioSearch     = "radio-search"
 )
 
 // SongPlaying is a song being read (pkg/songplay's Song).
@@ -320,7 +321,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 	case r.radio.showing:
 	case id == radioBand:
 		if r.value(id) != radiobrowser.BandFile.String() {
-			r.radioTell("a native rack plays only FILE")
+			r.radioTell(radioFileOnly)
 			return [][2]string{{id, radiobrowser.BandFile.String()}}
 		}
 	case id == radioTune:
@@ -378,6 +379,9 @@ func (s *sound) nowMS() float64 { return float64(s.now().UnixNano()) / float64(t
 // radioNoSongs is what the dial says with no songs, wherever they would start.
 const radioNoSongs = "start the rack with --music FOLDER"
 
+// radioFileOnly is what it says of what only the page plays.
+const radioFileOnly = "a native rack plays only FILE"
+
 // radioPress is key id of the Radio pressed, and whether it is one. Called with
 // r.mu held.
 func (r *Rack) radioPress(id string) bool {
@@ -385,6 +389,9 @@ func (r *Rack) radioPress(id string) bool {
 	switch id {
 	case radioLoadSongs, radioLoadFolder:
 		r.radioTell(radioNoSongs)
+		return true
+	case radioSearch: // FIND's names and addresses are the page's
+		r.radioTell(radioFileOnly)
 		return true
 	case radioPrev, radioNext:
 	default:
