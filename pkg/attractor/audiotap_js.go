@@ -81,13 +81,18 @@ const tapDrainCap = 16384
 // is what should happen — a mode that was off has no claim on old audio.
 const tapRingSize = 1 << 15
 
+// modelListens reports whether mode is drawn from the sound at its knobs' settings.
+func modelListens(mode string) bool {
+	return ModelOf(mode).Sound || lineModels[mode].listens() || mode == modelRuttEtra.Key && RuttListens(rutt.knob)
+}
+
 // pump fills the tap once per frame. Call it before anything that reads
 // audio — the backdrop, the model, the counter — and exactly once.
 func (a *audioTap) pump() {
 	// The bus as it is (activeAudioSource): a per-frame call that made the
 	// capture asked a plain visit for the microphone at load.
 	src := aud.activeAudioSource()
-	if ModelOf(run.selectedMode).Sound || lineModels[run.selectedMode].listens() || grid.apartNow() && grid.modelsAny(GridModelHears) {
+	if modelListens(run.selectedMode) || grid.apartNow() && grid.modelsAny(GridModelHears) {
 		src = aud.ensureAudioSource() // it reads the tap alone
 	}
 	replay.update()
