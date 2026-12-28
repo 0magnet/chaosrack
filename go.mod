@@ -7,23 +7,23 @@ require (
 	github.com/0magnet/audioprism-go v0.0.1-0.20261226115108-3a5688239352
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
-	github.com/0magnet/desk v0.0.3-0.20261227121022-6977d69798fd
-	github.com/0magnet/desk/panes v0.0.1-0.20261227120607-20c9c83a0467
+	github.com/0magnet/desk v0.0.3-0.20261228144447-fdca748a8f27
+	github.com/0magnet/desk/panes v0.0.1-0.20261228144143-ec7073a8d116
 	github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261227115601-74b77f6c0c92
-	github.com/0magnet/progterm v0.0.0-20261227121004-89b5d489d1e7
+	github.com/0magnet/pisano v0.0.0-20261228143344-10e737141353
+	github.com/0magnet/progterm v0.0.0-20261228144603-2ae0c1d5c1bd
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261227121251-d3e3c86dd383
-	github.com/0magnet/websh v0.0.1-0.20261227120116-301571237ce7
-	github.com/0magnet/winbox-go v0.0.1-0.20261227115720-be84fef6b974
-	github.com/0magnet/winbox-go/gio v0.0.0-20261227115720-be84fef6b974
+	github.com/0magnet/tuiwasm v0.0.0-20261228144943-b074a7ec9288
+	github.com/0magnet/websh v0.0.1-0.20261228143718-e8b47a23b5c3
+	github.com/0magnet/winbox-go v0.0.1-0.20261228143456-ed2b73b421cc
+	github.com/0magnet/winbox-go/gio v0.0.0-20261228143456-ed2b73b421cc
 	github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839
 	github.com/andybalholm/brotli v1.3.0
 	github.com/creack/pty v1.1.24
-	github.com/dop251/goja v0.0.0-20261227120842-3189570005ad
+	github.com/dop251/goja v0.0.0-20261227223636-5aa26726fbbb
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/gin-gonic/gin v1.13.0
@@ -48,12 +48,12 @@ require (
 require (
 	charm.land/lipgloss/v2 v2.1.1 // indirect
 	gioui.org/shader v1.0.9 // indirect
-	github.com/0magnet/bottle v0.0.1-0.20261215212404-2f365bc61770 // indirect
+	github.com/0magnet/bottle v0.0.1-0.20261227191616-cd497bcd4e7d // indirect
 	github.com/0magnet/glamour v1.0.1-0.20261004193946-db176df590f5 // indirect
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261227121100-a1b252fe578c // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261228144842-2e285e9e5595 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
@@ -118,7 +118,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go/codec v1.3.2 // indirect
-	github.com/xo/terminfo v1.3.2 // indirect
+	github.com/xo/terminfo v1.4.0 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	github.com/yuin/goldmark-emoji v1.0.6 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
