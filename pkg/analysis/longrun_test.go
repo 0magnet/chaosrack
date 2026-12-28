@@ -34,13 +34,16 @@ func TestEveryFlowStaysChaotic(t *testing.T) {
 		t.Skip("measured by the native suite")
 	}
 	for _, k := range dynamics.Keys() {
-		for _, scale := range []float64{1, 0.25} {
-			r := MeasureLongRun(k, scale)
-			t.Logf("%-14s dt×%-4g λ %.3f  div %+.3f", k, scale, r.Lambda, r.Divergence)
-			if !r.Chaotic(longRunFloor, !conservative[k]) {
-				t.Errorf("%s at dt×%g: λ by window %.3f, divergence %+.3f — not chaotic for the whole run (an exponent below %g, or below 0.2 of the first), or not an attractor",
-					k, scale, r.Lambda, r.Divergence, longRunFloor)
+		t.Run(k, func(t *testing.T) {
+			t.Parallel()
+			for _, scale := range []float64{1, 0.25} {
+				r := MeasureLongRun(k, scale)
+				t.Logf("%-14s dt×%-4g λ %.3f  div %+.3f", k, scale, r.Lambda, r.Divergence)
+				if !r.Chaotic(longRunFloor, !conservative[k]) {
+					t.Errorf("%s at dt×%g: λ by window %.3f, divergence %+.3f — not chaotic for the whole run (an exponent below %g, or below 0.2 of the first), or not an attractor",
+						k, scale, r.Lambda, r.Divergence, longRunFloor)
+				}
 			}
-		}
+		})
 	}
 }
