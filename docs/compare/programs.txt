@@ -40,7 +40,7 @@ modules p: Scenes and shaders made by others load. The rack takes no new modules
 timeline p: Scenes have keyframes, and a key editor sets them against the music. The rack itself has no timeline.
 pitch p: Colors can follow the note being played, and the Song Sphere finds the notes of a chord. There is no tuner that names the note.
 big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
-analogtv n: Being built.
+analogtv y: The picture is sent as a real NTSC signal and received again, with snow, ghosts, hold and tint.
 sstv n: Planned.
 picsound n: Planned.
 rest n
@@ -69,6 +69,7 @@ e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Sha
 e camera clip | docs/camera.md | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video"
 e clip stream | manual/video.md | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser"
 e videofx | manual/video.md | the Picture module and the effects after it
+e analogtv | manual/video.md | "sends the video as television was sent, and receives it again"
 e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it
 e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead"
 e grid | manual/display.md | the Grid module
@@ -84,7 +85,7 @@ e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
 e pitch | manual/display.md | NOTE, "the note being played", as a source of color
-e analogtv sstv picsound mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
+e sstv picsound mapping dmx rest | docs/features.md | everything the rack does is listed there, and these are not in it
 
 G | Live visuals and VJ
 P | Synesthesia | https://synesthesia.live/ | ? | Proprietary |

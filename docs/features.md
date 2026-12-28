@@ -86,6 +86,8 @@ What the rack can do, how it does it, and where the methods come from.
   place of it. The monitor turns off by itself. What is on is a model of its own, on a plane that
   turns, and goes behind a model, onto it or through a shader, and its sound through the Effects. The picture has effects of
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
+- **Broadcast**: the picture sent as a real NTSC television signal and received
+  again, with snow, ghosts, a lost color and hold knobs to tear and roll it.
 - **Looper**: play, press LOOP, and it repeats while you play over it, in up
   to four layers. Each keeps its own sound, has its own Mixer column and can be
   drawn as a figure of its own ([how](modules/play.md#looper)).

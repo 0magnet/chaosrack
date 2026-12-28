@@ -123,7 +123,7 @@ Video synthesis and cameras:
   — scan lines displaced by brightness
 - [LZX Industries](https://lzxindustries.net/) — modular analog video synthesis
 
-Television as a signal (planned for chaosrack):
+Television as a signal (the Broadcast module; slow-scan television is planned for chaosrack):
 
 - [ntsc-rs](https://ntsc.rs/) ([source](https://github.com/ntsc-rs/ntsc-rs)) — a
   model of NTSC television and VHS tape, as a program, a plugin and a web page
