@@ -1,3 +1,5 @@
+//go:build js && wasm && !canvasonly
+
 package attractor
 
 import "testing"
