@@ -64,12 +64,12 @@ jobs:
           CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -tags gio -exec="$exec" ./gio/...
 
   # The rack's tests take as long as all the others together, so they go side
-  # by side: every fourth test in the order of the source, from each part.
+  # by side: every fifth test in the order of the source, from each part.
   test-wasm-rack:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3]
+        part: [0, 1, 2, 3, 4]
     env:
       GODEBUG: memprofilerate=0
     runs-on: ubuntu-latest
@@ -88,10 +88,11 @@ jobs:
           CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -c -o "$RUNNER_TEMP/rackhost.test" ./pkg/rackhost
           cd pkg/rackhost
           GOOS=js GOARCH=wasm "$exec" "$RUNNER_TEMP/rackhost.test" -test.list . | grep -E '^(Test|Example|Fuzz)' > "$RUNNER_TEMP/names"
-          names=$(awk 'NR % 4 == ${{ matrix.part }}' "$RUNNER_TEMP/names" | paste -sd'|')
+          names=$(awk 'NR % 5 == ${{ matrix.part }}' "$RUNNER_TEMP/names" | paste -sd'|')
           test -n "$names"
           echo "$(wc -l < "$RUNNER_TEMP/names") tests in all"
-          GOOS=js GOARCH=wasm "$exec" "$RUNNER_TEMP/rackhost.test" -test.timeout 30m -test.run "^($names)\$"
+          # The arguments and the environment have 8 KB together there.
+          env -i PATH="$PATH" HOME="$HOME" GODEBUG="$GODEBUG" "$exec" "$RUNNER_TEMP/rackhost.test" -test.timeout 30m -test.run "^($names)\$"
 
   lint:
     runs-on: ubuntu-latest
