@@ -43,14 +43,14 @@ func TestEveryPageModelIsOnTheNativeRack(t *testing.T) {
 // figures drawn in time.
 func TestAModelThatMovesOnThePageMoves(t *testing.T) {
 	moving := attractor.ModeKeys(attractor.ClassFlow3D, attractor.ClassFlow4D, attractor.ClassMap)
+	r, c := idleRack(t, "globe") // one for all: a rack each took longer than the frames
 	for _, key := range append(moving, "turtle", "lissajou", "graphicartist", "bounceball", "pong", "scopeclock") {
 		if key == "bifurcation" || key == "poincare" || key == "hopalong" {
 			// Built up a frame at a time, and then finished.
 			continue
 		}
 		t.Run(key, func(t *testing.T) {
-			r, c := idleRack(t, key)
-			set(t, r, "auto-rotate", "0", "rotation-controls-x", "0", "rotation-controls-y", "0", "rotation-controls-z", "0")
+			set(t, r, r.selector, key, "auto-rotate", "0", "rotation-controls-x", "0", "rotation-controls-y", "0", "rotation-controls-z", "0")
 			first := frame(t, r)
 			for range 30 { // the scope clock's hand steps once a second
 				c.t = c.t.Add(50 * time.Millisecond)

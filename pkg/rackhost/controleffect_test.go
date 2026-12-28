@@ -116,7 +116,8 @@ func controlTry(c *racktui.Control, tr trial, still outcome) controlTried {
 
 // TestControlsAreFelt turns every control of the rack in a state it matters
 // in, and wants the picture, the sound or a readout to change. By default it
-// takes one in controlShare of them; CONTROL_ALL=1 takes them all (make
+// takes one in controlShare of them, and fewer of the published flows' knobs,
+// which one table makes; CONTROL_ALL=1 takes them all (make
 // control-check), and CONTROL_TABLE=FILE writes what each changed.
 func TestControlsAreFelt(t *testing.T) {
 	if testing.Short() {
@@ -125,12 +126,20 @@ func TestControlsAreFelt(t *testing.T) {
 	table, only := os.Getenv("CONTROL_TABLE"), strings.Fields(os.Getenv("CONTROL_ONLY"))
 	all := os.Getenv("CONTROL_ALL") != "" || table != "" || len(only) > 0
 	r := newRack(t)
+	named := map[string]bool{}
+	for _, f := range dynamics.NamedFlows {
+		named[f.Key] = true
+	}
 	var ctls []racktui.Control
 	for i, c := range r.ctls {
+		share := controlShare
+		if key, _, _ := strings.Cut(c.ID, "-"); named[key] {
+			share *= 5
+		}
 		if len(only) > 0 && !slices.ContainsFunc(only, func(p string) bool { return strings.HasPrefix(c.ID, p) }) {
 			continue
 		}
-		if all || i%controlShare == 0 {
+		if all || i%share == 0 {
 			ctls = append(ctls, c)
 		}
 	}
