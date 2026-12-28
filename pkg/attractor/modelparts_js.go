@@ -283,7 +283,7 @@ func syncModelParts(mode string) {
 		// exponent): not while the panel is on the backdrop.
 		who := r.Call("getAttribute", "data-for").String()
 		// "hold" is a readout of every flow with a HOLD (holdreadout_js.go).
-		on := who == mode || (!back.editing && (who == "*" || who == "hold" && dynamics.HoldKnown(mode)))
+		on := who == mode || who == "scopetext" && mode == modelScanimate.Key || (!back.editing && (who == "*" || who == "hold" && dynamics.HoldKnown(mode)))
 		shown = shown || on
 		r.Get("style").Set("display", map[bool]string{true: "", false: "none"}[on])
 	}

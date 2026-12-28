@@ -76,6 +76,13 @@ var paramValues = map[string]*float32{
 	RuttContrast: &rutt.contrastF, RuttDisplace: &rutt.dispF, RuttLines: &rutt.linesF, RuttSource: &rutt.srcF,
 	RuttStep: &rutt.stepF, RuttThresh: &rutt.threshF, RuttWindow: &rutt.winF,
 
+	ScanimateArt: scanimates.knobs[ScanimateArt], ScanimateWave: scanimates.knobs[ScanimateWave],
+	ScanimateAcross: scanimates.knobs[ScanimateAcross], ScanimateWavesAcross: scanimates.knobs[ScanimateWavesAcross],
+	ScanimateUp: scanimates.knobs[ScanimateUp], ScanimateWavesUp: scanimates.knobs[ScanimateWavesUp],
+	ScanimateSize: scanimates.knobs[ScanimateSize], ScanimateWavesSize: scanimates.knobs[ScanimateWavesSize],
+	ScanimateDim: scanimates.knobs[ScanimateDim], ScanimateSections: scanimates.knobs[ScanimateSections],
+	ScanimatePhase: scanimates.knobs[ScanimatePhase], ScanimateRate: scanimates.knobs[ScanimateRate], ScanimateLines: scanimates.knobs[ScanimateLines],
+
 	"sacred-detail": &sacredK.detailF, "sacred-dim": &sacredK.dimF, "sacred-form": &sacredK.formF, "sacred-morph": &sacredK.morphF,
 
 	"sect-axis": &sect.axisF, "sect-dir": &sect.dirF, "sect-pos": &sect.posF, "sect-view": &sect.viewF,

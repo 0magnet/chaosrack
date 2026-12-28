@@ -2049,6 +2049,71 @@ win — with SRC on sound, how many milliseconds of the wave a line holds: fewer
 <!-- key: p.rutt-step -->
 step — with SRC on sound, the milliseconds from one line to the next: LINE times this is how much of the past is on show. Does nothing with the camera.
 
+### Scanimate artwork
+
+<!-- key: p.scanimate-art -->
+art — what is on the picture: the words of the TEXT field, or what the Video bay has on.
+
+### Scanimate wave
+
+<!-- key: p.scanimate-wave -->
+wave — what bends the picture: three oscillators with this wave, or the sound the rack hears.
+
+### Scanimate X
+
+<!-- key: p.scanimate-x -->
+x — how far the lines are moved sideways. At 1 it is half the picture's height each way.
+
+### Scanimate X waves
+
+<!-- key: p.scanimate-xw -->
+xwav — how many waves of X there are: above 0 down the picture, which bends it like a flag on its side, and below 0 along each line, which pulls letters apart and pushes others together. At 0 the whole picture is moved. With WAVE on sound a wave is a sixtieth of a second.
+
+### Scanimate Y
+
+<!-- key: p.scanimate-y -->
+y — how far the lines are moved up and down. At 1 it is half the picture's height each way.
+
+### Scanimate Y waves
+
+<!-- key: p.scanimate-yw -->
+ywav — how many waves of Y there are: below 0 along each line, which makes an arch or a flag of it, and above 0 down the picture, which folds the lines over each other. At 0 the whole picture is moved. With WAVE on sound a wave is a sixtieth of a second.
+
+### Scanimate size
+
+<!-- key: p.scanimate-size -->
+size — how much larger and smaller the picture is made, the machine's way to bring something nearer. At 1 it goes from nothing to twice its size.
+
+### Scanimate size waves
+
+<!-- key: p.scanimate-sizew -->
+swav — how many waves of SIZE there are: above 0 down the picture, so its top is wide and its bottom narrow, and below 0 along each line. At 0 the whole picture grows and shrinks.
+
+### Scanimate dim
+
+<!-- key: p.scanimate-dim -->
+dim — how much darker the beam is where the wave of SIZE is low, as if that part were farther off. With SRC on TRAIL it changes the color too, which shades a white text from one side to the other. It works with SIZE at 0 as well.
+
+### Scanimate sections
+
+<!-- key: p.scanimate-sect -->
+sect — how many sections the picture is cut into from top to bottom. Each is bent by itself, a part of a wave after the one above.
+
+### Scanimate phase
+
+<!-- key: p.scanimate-phase -->
+phase — where in their wave the oscillators begin, in whole waves. Turning it by hand, or from the Mod matrix, moves the waves through the picture.
+
+### Scanimate rate
+
+<!-- key: p.scanimate-rate -->
+rate — how many waves a second go through the picture, one way or the other. At 0 the oscillators are locked and it stands still.
+
+### Scanimate lines
+
+<!-- key: p.scanimate-lines -->
+line — how many lines the beam draws. Few show the raster, and many a smooth picture.
+
 ### Video Music left gain
 
 <!-- key: p.videomusic-gainl -->
@@ -2850,6 +2915,18 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-src=0 --> video — what the Video bay has on, or the camera, or a test picture with neither
 - <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
+
+### Scanimate ART positions
+
+- <!-- key: p.scanimate-art=0 --> text — white letters on black, a line for each word up to five
+- <!-- key: p.scanimate-art=1 --> video — what the Video bay has on, or the camera, or a test picture with neither
+
+### Scanimate WAVE positions
+
+- <!-- key: p.scanimate-wave=0 --> sine — round bends, the Scanimate's own
+- <!-- key: p.scanimate-wave=1 --> triangle — straight pieces with sharp turns
+- <!-- key: p.scanimate-wave=2 --> square — jumps from one side to the other, which cut the picture into strips
+- <!-- key: p.scanimate-wave=3 --> sound — the rack's sound, the left channel for X, the right one for Y and both for SIZE: the Wobbulator
 
 ### Video Music SHAPE positions
 

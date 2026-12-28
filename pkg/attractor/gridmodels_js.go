@@ -193,6 +193,7 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 		}
 		return
 	}
+	g.frame.Source = style.gradientSource
 	fig := s.run.Next(&g.frame, value)
 	s.fit = s.run.Fit()
 	defer view.cellPose(s.fit, aspect)()
@@ -247,7 +248,7 @@ func (s *gridStage) figureDraw(fig Figure) {
 		return
 	}
 	t := &glctx.Types
-	own := PictureClouded(s.model)
+	own := PictureClouded(s.model) || s.model == modelScanimate.Key && len(fig.Colors) > 0
 	if own {
 		gpu.ownColorsNext = true
 	} else if len(fig.Colors) > 0 && passTint == nil && !phos.active() {

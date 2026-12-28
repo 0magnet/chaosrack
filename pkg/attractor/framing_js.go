@@ -34,6 +34,7 @@ func (f *viewFraming) anew() {
 	lat.armFit()
 	rutt.armFit()
 	cloudModelsFit()
+	scanimates.fitted = false
 	armAudioFits()
 }
 

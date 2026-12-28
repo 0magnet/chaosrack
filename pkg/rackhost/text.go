@@ -168,7 +168,7 @@ func (r *Rack) TextInUse() map[string]string {
 				ids = append(ids, id)
 			}
 		}
-	case "scopetext":
+	case "scopetext", attractor.ScanimateModel:
 		ids = []string{"stext-in"}
 	case "stlfile":
 		ids = []string{stlPath}

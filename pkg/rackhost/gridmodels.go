@@ -99,6 +99,7 @@ func (r *Rack) planStage(p *cellPlan, i int, model string) {
 		pose = poseOf([3]float64{})
 	}
 	g.frame.Rows = pose
+	g.frame.Source = int(r.number("gradient-source"))
 	fig := run.Next(&g.frame, r.number)
 	p.fig, p.stage.fit = &fig, run.Fit()
 	p.sound[0], p.sound[1], p.sound[2] = run.Heard()

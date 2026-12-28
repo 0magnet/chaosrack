@@ -253,6 +253,8 @@ func SweepColorSources(model string) []int {
 	case "bifurcation":
 		return []int{y, trail, audio, level} // across is the parameter's own axis
 
+	case modelScanimate.Key:
+		return []int{trail, x, y, audio, level} // its trail is the brightness
 	case "sacred":
 		return []int{x, y, audio, level}
 	case "xy", "stlfile", "terminal", "termanim", "hostterm", "desk", "lattice", "shader",

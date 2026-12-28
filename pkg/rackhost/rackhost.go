@@ -207,6 +207,7 @@ type Rack struct {
 	videoIn     videoFeed        // the Video bay's picture (video.go)
 	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
 	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
+	scanimate   scanimateView
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim

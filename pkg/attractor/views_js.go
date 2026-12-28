@@ -513,8 +513,8 @@ const fovTan = 0.41421356
 // figureOutline is the outline of mode's figure at its largest (Outlined), or
 // nil for one that has none to say.
 func figureOutline(mode string) [][3]float64 {
-	if mode == modelVideo.Key || mode == modelSlowScan.Key {
-		return videoPlaneOutline
+	if mode == modelVideo.Key || mode == modelSlowScan.Key || mode == modelScanimate.Key {
+		return videoPlaneBox
 	}
 	if PictureClouded(mode) {
 		return PictureCloudOutline(mode)
@@ -589,7 +589,7 @@ func spanVerts(s *GridSpan, n int) {
 // stays there until the view is framed anew or is of another shape.
 func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 	outline := figureOutline(mode)
-	if latticeDraws(mode) || vi.sweepsShape(mode) {
+	if latticeDraws(mode) || vi.sweepsShape(mode) && mode != modelScanimate.Key {
 		outline = nil
 	}
 	if outline == nil && !opening.fits(mode) && !vi.fitsCells(mode) {

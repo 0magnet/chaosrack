@@ -162,13 +162,13 @@ How hard HOLD is pushing now, in percent of the flow's usual speed. Once the flo
 ### Text
 
 <!-- key: mro-scopetext -->
-Text — what Fourier Text's beam writes (A–Z, 0–9, dash, space).
-The harm knob in the bank sets how many harmonics each glyph keeps.
+Text — what Fourier Text's beam writes, and the artwork of the Scanimate (A–Z, 0–9, dash, space).
+In Fourier Text the harm knob in the bank sets how many harmonics each glyph keeps.
 
 ### The text field
 
 <!-- key: stext-in -->
-Text — what the beam writes; melt it with the harm knob
+Text — what the beam writes: melt it with Fourier Text's harm knob, or bend it with the Scanimate
 
 ### Score
 

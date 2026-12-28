@@ -19,12 +19,6 @@ type videoPlaneModel struct {
 
 var videoPlane videoPlaneModel
 
-// videoPlaneOutline is the box's corners, for the view to be fitted to.
-var videoPlaneOutline = [][3]float64{
-	{-VideoPlaneHalfW, -VideoPlaneHalfH, 0}, {VideoPlaneHalfW, -VideoPlaneHalfH, 0},
-	{-VideoPlaneHalfW, VideoPlaneHalfH, 0}, {VideoPlaneHalfW, VideoPlaneHalfH, 0},
-}
-
 func (v *videoPlaneModel) generate() {
 	tex, live := cam.texture()
 	w, h := cam.size()

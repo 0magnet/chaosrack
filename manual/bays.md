@@ -94,7 +94,8 @@ Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the U
 the Flat Chords, the Double Cover, the Mandelbrot Loop, the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing and the Coupled Pair. Notes light all but the last
 
 <!-- key: cat.Video -->
-Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright; and Color Cloud and Waveform 3-D, the two Video scopes with a depth; and Slow-scan TV, a picture sent as sound and drawn again from it
+Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright;
+and Scanimate, a text or the picture bent by three oscillators or by sound; and Color Cloud and Waveform 3-D, the two Video scopes with a depth; and Slow-scan TV, a picture sent as sound and drawn again from it
 
 ### The bay's head
 

@@ -410,6 +410,10 @@ func (r *Rack) cellAudioFigure(key string, i int, over map[string]float64) *attr
 		}
 		r.cellOver = over
 	default:
+		if key == attractor.ScanimateModel {
+			f = r.scanimateFigure()
+			break
+		}
 		if attractor.PictureClouded(key) {
 			f = r.pictureCloudCell(key, i)
 			break
@@ -576,7 +580,7 @@ func (r *Rack) cellsFit(key string, plans []cellPlan, fig attractor.Figure, fit 
 // model turns about. Called with s.mu held and not r.mu.
 func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat, opening bool, reached [][3]float64) float64 {
 	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
-	outlined := fig.Outline != nil && (g.n <= 1 || !swept)
+	outlined := fig.Outline != nil && (g.n <= 1 || !swept || key == attractor.ScanimateModel)
 	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
 	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
 		return 0

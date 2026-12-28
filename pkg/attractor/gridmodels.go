@@ -28,7 +28,7 @@ func GridModelStands(model string) bool {
 		return true
 	}
 	m := ModelOf(model)
-	return m.Lines != nil || m.Figure != nil || gridModelSound(model) || PictureClouded(model)
+	return m.Lines != nil || m.Figure != nil || gridModelSound(model) || PictureClouded(model) || model == modelScanimate.Key
 }
 
 // gridModelSound reports whether model is one of SoundFigures.
@@ -44,7 +44,7 @@ func gridModelSound(model string) bool {
 // GridModelHears reports whether a cell's own model is drawn from the sound.
 func GridModelHears(model string) bool {
 	switch model {
-	case "takens", "polar", "stereo", "xy", "waterfall", "pitchspiral":
+	case "takens", "polar", "stereo", "xy", "waterfall", "pitchspiral", modelScanimate.Key:
 		return true
 	}
 	return gridModelSound(model)
@@ -62,7 +62,7 @@ const gridModelRefused = "stands only once: FOCUS on all shows it"
 func GridModelFlat(model string, value func(id string) float64) bool {
 	m := ModelOf(model)
 	switch model {
-	case "xy":
+	case "xy", modelScanimate.Key:
 		return true
 	case "sacred":
 		return sacredDim(knobInt(value("sacred-dim"))) == 2
@@ -173,6 +173,8 @@ type GridModelFrame struct {
 	Rest   bool // the beam is shown at rest, with no signal
 	// Picture is what the camera has, or the test picture.
 	Picture func() *videoin.Frame
+	// Source is SRC of the Colors module for the cell.
+	Source int
 	// Rows are the picture's directions in the model's axes (FigureSeenFrom).
 	Rows [3][3]float64
 }
@@ -221,6 +223,7 @@ type GridModel struct {
 	owed    float64
 	lines   HeardLines // what a model with Lines hears with, or nil
 	cloud   *PictureCloud
+	scan    *Scanimate
 	rung    int // the drawings lines has made with the sound in them
 }
 
@@ -248,6 +251,8 @@ func NewGridModel(model string) *GridModel {
 		g.artist = NewGraphicArtist()
 	case "scopetext":
 		g.text = NewFourierText()
+	case modelScanimate.Key:
+		g.scan = &Scanimate{}
 	case "lissajou":
 		g.beam = NewLissajousBeam()
 	case "sprottmorph":
@@ -373,6 +378,11 @@ func (g *GridModel) Next(f *GridModelFrame, value func(id string) float64) Figur
 			g.cloud.Take(f.Picture(), f.Seconds)
 		}
 		return g.cloud.Figure()
+	case g.scan != nil:
+		g.fitPoints(ScanimateOutline)
+		g.scan.Step(f.Seconds, value)
+		g.scan.Draw(ScanimateFrame{Words: f.Text, Picture: f.Picture, Sound: f.Window, Rate: f.Rate, Source: f.Source}, value)
+		return g.scan.Figure(f.Source)
 	case g.artist != nil:
 		g.artist.FeedsSet(f.Feeds)
 		g.artist.Drift(f.frames(), float32(f.Scale))

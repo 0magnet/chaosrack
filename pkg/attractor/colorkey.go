@@ -36,7 +36,10 @@ func colorKeyFor(src int, model string, axes int, a *AudioColor) (colorKey, bool
 			return colorKey{Title: "Z · time", Lo: "older", Hi: "newer"}, true
 		}
 		return colorKey{Title: name, Lo: "low", Hi: "high"}, true
-	case 3:
+	case gradientSourceTrail:
+		if model == modelScanimate.Key {
+			return colorKey{Title: "brightness", Lo: "dark", Hi: "bright"}, true
+		}
 		return colorKey{Title: "trail age", Lo: "older", Hi: "newer"}, true
 	}
 	if gradientSourceNeedsStereo(src) && model != "stereo" {

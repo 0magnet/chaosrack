@@ -39,6 +39,7 @@ func ruttModelRegister() {
 	registerGenerate(modelVideo.Key, videoPlane.generate)
 	registerGenerate(modelSlowScan.Key, slowScan.generate)
 	cloudModelsRegister()
+	registerGenerate(modelScanimate.Key, scanimates.generate)
 }
 
 // knob is a Rutt-Etra knob's value, for RuttEtraOf.

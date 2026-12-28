@@ -268,6 +268,8 @@ func (r *Rack) hear(key string, w int) (h heard) {
 		h.overlay, r.analyzers.bif.cur = r.bifCursor()
 	case attractor.PictureClouded(key):
 		h.fig, h.fit = r.pictureCloudHeard(key, runs)
+	case key == attractor.ScanimateModel:
+		h.fig, h.fit = r.scanimateHeard(runs)
 	case key == "ruttetra":
 		h.fig, h.fit = r.ruttFigure()
 	case key == "sprottmorph":

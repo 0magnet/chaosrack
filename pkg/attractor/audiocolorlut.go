@@ -212,7 +212,10 @@ func (a *AudioColor) fillAudioColorLUTFlat(v float32) {
 // gradientSourceAudio is the uGradientSource value meaning "follow the sound".
 // Named because it is referenced from the render loop and the panel wiring, and
 // a bare 4 in two files is how those two drift apart.
-const gradientSourceAudio = 4
+const (
+	gradientSourceTrail = 3 // the place along the trail
+	gradientSourceAudio = 4
+)
 
 // ── coloring by LEVEL, which is what the spectrogram is painting ─────────
 //
