@@ -138,6 +138,9 @@ What the rack can do, how it does it, and where the methods come from.
   compiled to wasm) on a quad in the scene; a
   [desk](https://github.com/0magnet/desk) window manager over or inside the
   scene, with four reproduced 3-D desktops. See [desk.md](desk.md).
+- **Looks**: sixteen pads in four banks that each hold a whole look and bring it on the
+  beat over a crossfade, and a window with the picture alone for a projector
+  ([manual/looks.md](../manual/looks.md)).
 - **State**: permalinks carry the full state; named presets use the same
   serialization; the rack layout persists.
 - **Recording**: WebM via `MediaRecorder` or GIF encoded in Go, full canvas or

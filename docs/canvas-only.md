@@ -262,6 +262,8 @@ The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
 - Docking, floating, the desk, websh and the terminals. The Terminal, Host
   Shell and Desk models show a screen that says so.
 - Recording (the Record module reads the GPU's picture back) and permalinks.
+- The second window of the Looks and the crossfade over the picture. A pad brings its look
+  at once, and OUT shows the lines alone, as nothing reads the picture back.
 - Tooltips as boxes by the pointer. The page and the Gio window on a page
   show them through their windows (rackcanvas's Chrome), which this mode
   has none of. The page's title for what is under the pointer goes on the

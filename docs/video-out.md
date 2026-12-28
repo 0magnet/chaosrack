@@ -5,6 +5,8 @@ call, or anything else that takes a camera or a stream. It works in
 `chaosrack render` and in the native rack (`chaosrack gio start`; the
 X11 window and `chaosrack tui` take it too). The page cannot do it: a
 browser tab has no way to write a pipe or a device.
+For a projector on the same machine there is a window with the picture alone
+instead, on the page and in the desktop app ([Looks](../manual/looks.md)).
 
 ## Where it goes
 

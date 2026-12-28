@@ -161,6 +161,7 @@ draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 | Info windows, tooltips, manual | yes: `Manual`, catalog titles | an info pane, hover tooltips from the catalog | 3 |
 | Parts catalog | yes: rackcatalog | a picker for which modules show | 4 |
 | Skins: knob style, LED color, phosphor (Style module) | values yes; the looks are CSS in pkg/attractor | rebuild the atlas per style; needs the styles' computed CSS captured into the catalog (panelatlas.Round reads computed style already) | 3 |
+| Looks | yes: looks.go, linknow.go; the second window in the desktop app (gio/giooutput) | a phone has one window, and OUTPUT says so | 4 |
 | Presets, permalinks | page only (pkg/attractor permalink, storage) | serialize Controls to the same permalink format | 4 |
 | Record (Record module) | yes: record.go writes a take | done: its monitor, its state (STBY, REC) and its takes, from the picture | 2 |
 
