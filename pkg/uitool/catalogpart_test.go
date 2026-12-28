@@ -39,6 +39,7 @@ type fakeRack struct {
 	built  []string
 	locs   map[string]string
 	on     string
+	held   string // the model whose knobs stand there: off leaves the last one's
 	looks  int
 	waited time.Duration
 }
@@ -68,6 +69,9 @@ func (f *fakeRack) model(key string) fakeModel {
 
 func (f *fakeRack) choose(key string) {
 	f.on, f.waited = key, 0
+	if key != "" {
+		f.held = key
+	}
 	for _, k := range f.model(key).knobs {
 		if !slices.Contains(f.built, k) {
 			f.built = append(f.built, k)
@@ -78,7 +82,7 @@ func (f *fakeRack) choose(key string) {
 // wait is time for the page: it numbers the bank on show once it is idle.
 func (f *fakeRack) wait(d time.Duration) {
 	if f.waited += d; f.waited >= bankSettle {
-		for i, k := range f.model(f.on).knobs {
+		for i, k := range f.model(f.held).knobs {
 			f.locs[k] = fmt.Sprintf("1.%d.1", i)
 		}
 	}
@@ -165,7 +169,7 @@ func (f *fakeRack) Picture() (*rackpic.Picture, error) {
 			p.Items = append(p.Items, &rackpic.Item{X: 100, Y: 200, W: 9, H: 9, Angle: &angle})
 		}
 	}
-	for i, k := range f.model(f.on).knobs {
+	for i, k := range f.model(f.held).knobs {
 		box := [4]float64{100 + 110*float64(i), 100, f.wide, 200}
 		it := &rackpic.Item{X: box[0], Y: box[1], W: box[2], H: box[3], Text: k, Title: "knob of " + k}
 		// The addresses come last, and a slow bank has no knobs at first.
@@ -206,9 +210,9 @@ func (f *fakeRack) Manual(bay int) (racktui.ManualPage, error) {
 	}
 	switch bay {
 	case 1:
-		return page(fmt.Sprint("bank ", f.model(f.on).knobs))
+		return page(fmt.Sprint("bank ", f.model(f.held).knobs))
 	case 2:
-		return page(fmt.Sprint("view ", len(f.model(f.on).knobs) > 1))
+		return page(fmt.Sprint("view ", len(f.model(f.held).knobs) > 1))
 	case 3:
 		return page(f.bay3)
 	}
@@ -257,13 +261,16 @@ func TestCatalogPartIsTheWhole(t *testing.T) {
 	}{
 		{"nothing", "ruttetra", 1, nil},
 		{"a knob taken away", "ruttetra", 1, func(f *fakeRack) { f.models[3].knobs = []string{"src", "win"} }},
-		{"a knob of the model it opens on", "globe", 1, func(f *fakeRack) { f.models[1].knobs = []string{"lon", "lat", "twist"} }},
-		{"its only knob but one", "globe", 1, func(f *fakeRack) { f.models[1].knobs = []string{"lon"} }},
+		{"a knob of the model it opens on", "globe", 2, func(f *fakeRack) { f.models[1].knobs = []string{"lon", "lat", "twist"} }},
+		{"its only knob but one", "globe", 2, func(f *fakeRack) { f.models[1].knobs = []string{"lon"} }},
 		{"one of a family", "sprottb", 1, func(f *fakeRack) { f.family[1].knobs = []string{"dt", "c"} }},
 		{"a model not named", "ruttetra", 2, func(f *fakeRack) { f.models[2].knobs = []string{"weight", "vibrancy", "hue"} }},
 		// The flame has a list of the models, and is beside it in its group.
 		{"a new model", "mandelbrot", 4, func(f *fakeRack) {
 			f.models = slices.Insert(f.models, 2, fakeModel{"mandelbrot", "maps", []string{"r"}})
+		}},
+		{"a new model next to off", "torus", 4, func(f *fakeRack) {
+			f.models = slices.Insert(f.models, 1, fakeModel{"torus", "solids", []string{"tube"}})
 		}},
 		{"a model taken away", "ruttetra", 2, func(f *fakeRack) { f.models = slices.Delete(f.models, 3, 4) }},
 	} {

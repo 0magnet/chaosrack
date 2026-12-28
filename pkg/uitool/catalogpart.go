@@ -52,6 +52,9 @@ func (r *catalogRecorder) part(old *rackcatalog.Catalog, models []string) (*rack
 	if was := old.Banks[o.sel.Value]; was != nil && !bankSame(was, opening) {
 		p.add(o.sel.Value, "is what the panel opens on, and looks otherwise")
 	}
+	if slices.Contains(p.queue, o.sel.Value) {
+		p.add("", "has the knobs of the model the panel opens on")
+	}
 	for _, m := range p.queue {
 		if err := p.record(m); err != nil {
 			return nil, err
@@ -97,6 +100,12 @@ func (p *catalogPart) add(model, why string) {
 // record chooses a model and records its bank.
 func (p *catalogPart) record(model string) error {
 	r, sel := p.r, p.o.sel
+	if model == "" {
+		// Off leaves the knobs of the model before it, which is the opening one for whole.
+		if err := r.set(sel.ID, sel.Value); err != nil {
+			return err
+		}
+	}
 	if slices.Contains(sel.Options, model) {
 		if err := r.set(sel.ID, model); err != nil {
 			return err
