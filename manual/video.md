@@ -50,7 +50,8 @@ The name of the station, the video, the picture or the test pattern, on two line
 
 <!-- key: video-status -->
 How it is doing: the time, the size of the picture and what the station shows, or why it does not play. For a still picture it is its own size, and the pointer resting on it says what a large one was scaled to.
-For a test pattern it is what the pattern is for, in full when the pointer rests on it. A station that gives no picture within 8 seconds is passed over, and left out until the page is opened again
+For a test pattern it is what the pattern is for, in full when the pointer rests on it.
+A station that gives no picture within 15 seconds is passed over for three minutes, and one that refuses for an hour. When five of one site refuse and none plays, the rest of its stations are passed over too. One that stops is asked for once more. TUNE by hand tries any of them
 
 <!-- key: video-note -->
 What to know of the picture on: that it is only shown here, that the Radio has the sound, or why a shared screen is silent. With nothing to say of it, the rest of a long status

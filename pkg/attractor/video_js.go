@@ -62,10 +62,11 @@ type videoClip struct {
 
 // videoPlaying is what is on: a clip of a band, the screen or the camera.
 type videoPlaying struct {
-	band string // "" for nothing
-	at   int    // the clip, or the one that was on last
-	clip videoClip
-	from float64 // where in the clip to start, in percent
+	againAt float64 // when it had stopped and was last asked for again, for a station
+	band    string  // "" for nothing
+	at      int     // the clip, or the one that was on last
+	clip    videoClip
+	from    float64 // where in the clip to start, in percent
 }
 
 var video videoBay
@@ -341,7 +342,7 @@ func (b *videoBay) placeNow() int {
 // stepOn plays the first clip from at, going by, that is not a dead station.
 func (b *videoBay) stepOn(at, by int) bool {
 	clips := b.clips()
-	next, ok := b.tv.dead.Next(at, by, len(clips), func(i int) string { return clips[i].url })
+	next, ok := b.tv.dead.Next(at, by, len(clips), time.Now(), func(i int) string { return clips[i].url })
 	if ok {
 		b.play(next)
 	}

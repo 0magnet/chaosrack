@@ -40,8 +40,9 @@ type videoPlayer struct {
 
 // How long a station may go without a first picture, and stand still later.
 const (
-	videoWait  = 8 * time.Second
+	videoWait  = 15 * time.Second
 	videoStall = 12_000 // ms
+	videoAgain = 60_000 // ms between two times a station that stopped is asked for again
 )
 
 // videoReadable reports whether the page may read media: a picture from another
@@ -86,7 +87,7 @@ func (p *videoPlayer) wait(b *videoBay, long time.Duration) {
 	go func() {
 		time.Sleep(long)
 		if opened == p.opened && p.coming() {
-			b.failed("no picture in time")
+			b.passOver("no picture in time", false)
 		}
 	}()
 }
@@ -212,11 +213,11 @@ func (b *videoBay) heard(event string, v js.Value) {
 	switch event {
 	case "error":
 		if v.Get("error").Truthy() {
-			b.failed("it stopped playing")
+			b.lapsed("it stopped playing")
 		}
 	case "ended":
 		if b.playing.band == videodeck.BandScreen || b.playing.clip.about != "" {
-			b.failed("it ended")
+			b.lapsed("it ended")
 			return
 		}
 		b.follows()
@@ -240,7 +241,9 @@ func (b *videoBay) arrived() {
 		videoDrop(was)
 	}
 	p.missed = 0
-	b.tv.dead.Fresh()
+	if b.playing.band == videodeck.BandTV {
+		b.tv.dead.Played(b.playing.clip.url)
+	}
 	p.moved, p.movedAt = -1, perfNowMS()
 	if from := b.playing.from; from > 0 && !p.still {
 		if length := p.el.Get("duration").Float(); length > 0 {
@@ -286,9 +289,26 @@ func (b *videoBay) barred() {
 // videoSkipAfter is how long the status line says a clip will not play.
 const videoSkipAfter = 1500 * time.Millisecond
 
-// failed says why what was asked for is not on, and goes on to the next one: a
-// station is left out from then on.
-func (b *videoBay) failed(why string) {
+// lapsed is what is on having stopped, for the reason why. A station is asked for
+// once more: a live stream often comes back at once.
+func (b *videoBay) lapsed(why string) {
+	p := &b.player
+	now := perfNowMS()
+	if b.playing.clip.about == "" || b.playing.againAt > 0 && now-b.playing.againAt < videoAgain {
+		b.passOver(why, false)
+		return
+	}
+	b.playing.againAt = now
+	b.say(why+", asking again", "tuning")
+	p.open(b, b.playing.clip)
+}
+
+// failed is what was asked for refusing to play, for the reason why.
+func (b *videoBay) failed(why string) { b.passOver(why, true) }
+
+// passOver says why what was asked for is not on, and goes on to the next one. A
+// station that refused is left out for longer than one that was only late.
+func (b *videoBay) passOver(why string, refused bool) {
 	p := &b.player
 	station := b.playing.clip.about != ""
 	if b.playing.band == videodeck.BandScreen {
@@ -308,7 +328,11 @@ func (b *videoBay) failed(why string) {
 		b.say("no network", "fail")
 		return
 	case station:
-		another = b.tv.dead.Mark(b.playing.clip.url)
+		if refused {
+			another = b.tv.dead.Refused(b.playing.clip.url, time.Now())
+		} else {
+			another = b.tv.dead.Late(b.playing.clip.url, time.Now())
+		}
 	default:
 		p.missed++
 		another = p.missed < len(b.clipsOf(b.playing.band))
@@ -488,7 +512,7 @@ func (b *videoBay) watch() {
 		return
 	}
 	if now-p.movedAt > videoStall {
-		b.failed("the stream stopped")
+		b.lapsed("the stream stopped")
 	}
 }
 

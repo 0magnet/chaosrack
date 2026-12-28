@@ -2,8 +2,10 @@ package videodeck
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func tvMade() ([]TVChannel, []TVStream) {
@@ -138,22 +140,23 @@ func TestDeadStationsArePassedOver(t *testing.T) {
 	urls := []string{"a", "b", "c"}
 	at := func(i int) string { return urls[i] }
 	var d DeadList
-	d.Mark("b")
+	now := time.Unix(1000, 0)
+	d.Refused("b", now)
 	for _, c := range [][3]int{{1, 1, 2}, {1, -1, 0}, {3, 1, 0}, {-1, -1, 2}, {0, 1, 0}} {
-		if got, ok := d.Next(c[0], c[1], 3, at); !ok || got != c[2] {
+		if got, ok := d.Next(c[0], c[1], 3, now, at); !ok || got != c[2] {
 			t.Errorf("from %d by %d: %d %t, want %d", c[0], c[1], got, ok, c[2])
 		}
 	}
-	d.Mark("a")
-	d.Mark("c")
-	if _, ok := d.Next(0, 1, 3, at); ok {
+	d.Refused("a", now)
+	d.Refused("c", now)
+	if _, ok := d.Next(0, 1, 3, now, at); ok {
 		t.Error("a dead station is on")
 	}
-	if _, ok := d.Next(0, 1, 0, at); ok {
+	if _, ok := d.Next(0, 1, 0, now, at); ok {
 		t.Error("there is a station in an empty list")
 	}
 	d.Fresh()
-	for i := 1; d.Mark("x"); i++ {
+	for i := 1; d.Refused("x", now); i++ {
 		if i > DeadMost {
 			t.Fatal("it never stops looking")
 		}
@@ -167,6 +170,54 @@ func TestVideosAreToldFromSongs(t *testing.T) {
 	}{{"a.MP4", "", true}, {"a.webm", "video/webm", true}, {"a.ogg", "video/ogg", false}, {"a.ogv", "", true}, {"clip", "video/mp4", true}, {"a.mp3", "audio/mpeg", false}, {"a.txt", "", false}} {
 		if got := Video(c.name, c.media); got != c.want {
 			t.Errorf("%s %s: %t", c.name, c.media, got)
+		}
+	}
+}
+
+// A station that was only slow comes back soon, and one that refused much later:
+// a busy computer must not empty the dial.
+func TestASlowStationComesBack(t *testing.T) {
+	var d DeadList
+	now := time.Unix(1000, 0)
+	d.Late("http://a/slow", now)
+	d.Refused("http://b/gone", now)
+	for _, c := range []struct {
+		after      time.Duration
+		slow, gone bool
+	}{{0, true, true}, {deadLate, false, true}, {deadRefused, false, false}} {
+		at := now.Add(c.after)
+		if slow, gone := d.Has("http://a/slow", at), d.Has("http://b/gone", at); slow != c.slow || gone != c.gone {
+			t.Errorf("after %v: slow %t, gone %t", c.after, slow, gone)
+		}
+	}
+	d.Played("http://b/gone")
+	if d.Has("http://b/gone", now) {
+		t.Error("one that played is passed over")
+	}
+}
+
+// A site none of whose stations plays is passed over whole, and one with some
+// that do is not.
+func TestASiteThatRefusesIsPassedOver(t *testing.T) {
+	now := time.Unix(1000, 0)
+	for _, plays := range []bool{false, true} {
+		var d DeadList
+		if plays {
+			d.Played("https://site/one")
+		}
+		for i := range deadSiteMost {
+			if d.Has("https://site/next", now) {
+				t.Fatalf("passed over after %d", i)
+			}
+			address := "https://site/" + strconv.Itoa(i)
+			d.Refused(address, now)
+			d.Refused(address, now) // a second time says nothing new
+		}
+		if got := d.Has("https://site/next", now); got == plays {
+			t.Errorf("one played %t: passed over %t", plays, got)
+		}
+		if d.Has("https://other/next", now) {
+			t.Error("another site's is passed over")
 		}
 	}
 }
