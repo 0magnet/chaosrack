@@ -12,8 +12,9 @@ var modelVideoMusic = Model{
 	Opens:       ModelOpening{Pose: [3]float64{35, 25, 0}, Links: true, Flat: "videomusic-depth"},
 	Knobs: []ModelKnob{
 		// Unswept: they show in a sound that goes on from the last frame.
-		unswept(modelKnob("videomusic-gainl", "gainL", 0.7, 0, 1, 0.01)),
+		// The bank stands the first knob under the second, so left is over right.
 		unswept(modelKnob("videomusic-gainr", "gainR", 0.45, 0, 1, 0.01)),
+		unswept(modelKnob("videomusic-gainl", "gainL", 0.7, 0, 1, 0.01)),
 		unswept(modelKnob("videomusic-contl", "contL", 0.5, 0, 1, 0.01)),
 		unswept(modelKnob("videomusic-contr", "contR", 0.5, 0, 1, 0.01)),
 		unswept(modelDial("videomusic-shape", "shape", 1, []string{"off", "solid", "hole", "ring", "auto"}, nil)),
