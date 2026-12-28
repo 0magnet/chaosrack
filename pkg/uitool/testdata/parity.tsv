@@ -435,6 +435,7 @@ syn-feed	4.5
 syn-fm	3.2	
 syn-fold	4.5	
 syn-frz	5.3	the hint in the empty field is not drawn natively
+syn-frzb	5.3	the hint in the empty field is not drawn natively
 syn-glid	4.5	
 syn-idec	3.8	
 syn-indx	3.5	
@@ -446,6 +447,7 @@ syn-lfor	4.5
 syn-lfot	4.5	
 syn-lfow	4.5	
 syn-mout	4.5	
+syn-mrph	11.7	mini knob: half a pixel at its rim and pointer
 syn-name	6.0	the hint in the empty field is not drawn natively
 syn-ndec	4.3	
 syn-nse	3.5	
@@ -476,7 +478,7 @@ syn-verb	4.5
 syn-vowl	4.5	
 syn-vsiz	4.5	
 syn-wav2	4.5	
-syn-wave	3.8	
+syn-wave	5.8	
 syn-wxd	4.5	
 syn-wxt	4.5	
 syn-wyd	4.5	

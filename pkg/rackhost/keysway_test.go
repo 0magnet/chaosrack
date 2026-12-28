@@ -12,6 +12,7 @@ import (
 func swayBank(p keysynth.Params, w [3]float64) []float32 {
 	k := newKeyBank()
 	k.p, k.lvl = p, 1
+	k.lines.WaveSet(morphWave())
 	var volts [3][]float32
 	for c := range volts {
 		volts[c] = make([]float32, 480)
@@ -42,7 +43,7 @@ func sameSamples(a, b []float32) bool {
 // TestWanderMovesEachThingItCan wants every destination to change the note, and
 // a voltage of 0, a depth of 0 and nothing at all to be the same to the bit.
 func TestWanderMovesEachThingItCan(t *testing.T) {
-	p := keysynth.ParamsOfState("syn-fm=0.6&syn-indx=2")
+	p := keysynth.ParamsOfState("syn-fm=0.6&syn-indx=2&syn-wave=0.5&syn-shape=outline&syn-mrph=0.4")
 	plain := swayBank(p, [3]float64{})
 	if !sameSamples(plain, swayBank(p, [3]float64{1, -1, 0.5})) {
 		t.Error("a voltage routed nowhere moves the note")
@@ -62,7 +63,7 @@ func TestWanderMovesEachThingItCan(t *testing.T) {
 // its first half, and a voltage of 1.
 func TestTheLFODoesWhatAVoltageDoes(t *testing.T) {
 	for _, dest := range keysynth.LFODests {
-		a := keysynth.ParamsOfState("syn-fm=0.6&syn-indx=2")
+		a := keysynth.ParamsOfState("syn-fm=0.6&syn-indx=2&syn-wave=0.5&syn-shape=outline&syn-mrph=0.4")
 		b := a
 		a.LFO = keysynth.LFO{Rate: 0.05, Depth: 0.4, Shape: "square", Dest: dest}
 		b.Sway[0] = keysynth.SwayRoute{Dest: dest, Depth: 0.4}

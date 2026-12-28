@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"math"
 	"syscall/js"
 	"testing"
 
@@ -80,5 +81,52 @@ ctx.createPeriodicWave = () => ({});`).Invoke(ctx)
 	}
 	if last.Index(1).Float() == 0 {
 		t.Error("the turn leaves it silent")
+	}
+}
+
+// With two outlines a note runs an oscillator for each axis that has anything
+// on it, all from one moment, counts them, and lets go of them all.
+func TestANoteBetweenTwoOutlinesRunsBoth(t *testing.T) {
+	k, ctx := restrikeKeys(t, keysynth.RestrikePiano, 0)
+	old := keysLines
+	t.Cleanup(func() { keysLines = old })
+	keysLines = keysOutline{}
+	js.Global().Get("Function").New("ctx", `const node = { connect() { ctx.fed = (ctx.fed || 0) + 1; }, disconnect() { ctx.fed--; } };
+const gain = ctx.createGain;
+ctx.createConstantSource = () => ({ ...node, context: ctx, offset: gain().gain, start() {} });
+ctx.createChannelMerger = () => ({ connect() {} });
+ctx.createWaveShaper = () => ({ ...node });
+ctx.createPeriodicWave = () => ({});
+const osc = ctx.createOscillator;
+ctx.createOscillator = () => Object.assign(osc(), { detune: gain().gain });
+ctx.createGain = () => Object.assign(gain(), node, { context: ctx });`).Invoke(ctx)
+	synth.Str, synth.Nse, synth.Wave, synth.Shape, synth.Morph = 0, 0, 1, keysynth.ShapeOutline, 0.5
+	t.Cleanup(func() { synth.Morph = 0; lfo = synthSway{} })
+	circle := &outline.Cycle{Note: 1, Harmonics: [][3]complex128{{1, -1i, 0}}}
+	keysLines.source.outlineEnd.Cycle, keysLines.source.to.Cycle, keysLines.source.near = circle, circle, circle
+
+	v := k.strike(ctx, 60, 0, 1)
+	if n := len(v.srcs); n != 5 {
+		t.Errorf("a note runs %d oscillators, want three and the flat one's two", n)
+	}
+	if v.cost != 6 {
+		t.Errorf("it counts as %d sources", v.cost)
+	}
+	ctx.Set("currentTime", 1)
+	keysLines.next, keysLines.nextTo, keysLines.waiting = circle, nil, true
+	keysLines.move(1)
+	if v.cost != 4 || len(v.srcs) != 8 {
+		t.Errorf("back to one it counts as %d, with %d still there", v.cost, len(v.srcs))
+	}
+	// It goes on where it was: a whole number of turns after its beginning.
+	turns := (keysLines.notes[0].now.began - v.start) * keysynth.Hz(60)
+	if off := turns - math.Round(turns); math.Abs(off) > 1e-6 || keysLines.from < 1 {
+		t.Errorf("the one alone begins %v turns on", turns)
+	}
+	for _, n := range keysLines.notes {
+		n.leave()
+	}
+	if len(v.srcs) != 3 {
+		t.Errorf("%d oscillators are left, want the first outline's", len(v.srcs))
 	}
 }

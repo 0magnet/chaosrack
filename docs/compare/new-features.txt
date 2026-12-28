@@ -36,6 +36,11 @@ link | https://chaosrack.magnetosphere.net/?panel=hidden#polyhedron&op=1&p.p=4&a
 what | A model's outline, or the loop a flow is held on, is the waveform the Keys play, so turning it changes the tone
 like | [osci-render](https://osci-render.com) plays a 3D model as sound and draws it with that sound.
 
+Shape morph
+link | https://chaosrack.magnetosphere.net/#stereo&p.tau=92&p.win=70&p.gain=50&lw=2&gs=0&ar=0&z=95&rot=0,0,0&yz=outline&ymph=0.5&ylt=mrph&yld=1&ylr=0.2&yol=1.2ABBP-H_H_AA~1.2ABBH_P-P-H_DH_F9KBH_CH_I5I5H_DH_H5IFH_CH_IDIDH_DH_H0IKH_CH_IHIHH_DH_H-IAH_CH_IAIAH_DH_H7IDH_CH_ICICH_DH_H-IAH_CH_IAIAH_DH_H9IBH_CH_IBIBH_IH_H-IAH_CH_IAIAH_IH_H-IAH_CH_IAIAH_&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAADgCQMEaBlgCAMAAA_y8A
+what | One held key goes from one shape to another, such as a circle to a star, and the scope draws every shape between
+like | [Vector synthesis](https://en.wikipedia.org/wiki/Vector_synthesis), from the Prophet VS of 1986: a joystick mixes four waves as a note sounds. Its waves are not drawn as shapes.
+
 Looper
 link | https://github.com/0magnet/chaosrack/blob/main/manual/looper.md
 what | Record a phrase and play over it; each layer draws its own figure

@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"syscall/js"
@@ -30,14 +31,14 @@ type keysOutline struct {
 	live   int     // the set that is heard
 	from   float64 // the audio time it is heard from
 	quiet  float64 // the audio time the other is silent from
-	// next is what waits for that.
-	next    *outline.Cycle
-	waiting bool
-	turn    [3][3]float64
-	notes   []*keyOutline
-	press   error // why the last press of FREEZE took nothing
-	shown   string
-	last    float64 // when it was last looked at, in milliseconds
+	// next is what waits for that, and nextTo what MORPH then goes to.
+	next, nextTo *outline.Cycle
+	waiting      bool
+	turn         [3][3]float64
+	notes        []*keyOutline
+	press        error // why the last press of FREEZE took nothing
+	shown        string
+	last         float64 // when it was last looked at, in milliseconds
 }
 
 // keysOutlineSet is one outline as the notes play it.
@@ -46,6 +47,14 @@ type keysOutlineSet struct {
 	note  float64
 	waves [3]js.Value    // its axes, as periodic waves
 	mix   [2][3]js.Value // the six numbers, constant sources
+	extra int            // how many more sources than a plain wave a note's is
+	// pair is nil for one outline. With two, to and toNote are the second's, and
+	// the six numbers are the turn alone, which ways levels (keysmorph_js.go).
+	pair   *outline.PairLoudness
+	to     [3]js.Value
+	toNote float64
+	turn   [3][3]float64
+	ways   map[*synthSway]*keysOutlineWay
 }
 
 // keyOutline is one wave of one note.
@@ -53,12 +62,14 @@ type keyOutline struct {
 	voice *keyVoice
 	hz    float64
 	out   js.Value // where its left and right meet
+	next  float64  // the audio time the outline taking over starts at
 	// now is what plays it, and was what did until the last change over.
 	now, was keyOutlineOscs
 }
 
 // keyOutlineOscs is one outline on one note's wave.
 type keyOutlineOscs struct {
+	began  float64 // the audio time they start at
 	oscs   []js.Value
 	gains  []js.Value
 	routes []swayWire
@@ -94,26 +105,76 @@ func (o *keysOutline) ensure(ctx js.Value) {
 				s.mix[side][axis] = c
 			}
 		}
-		s.take(ctx, nil)
+		s.take(ctx, nil, nil)
 	}
-	o.next, o.waiting = o.source.Cycle, true
+	o.next, o.nextTo = o.source.Ends()
+	o.waiting = true
 	o.move(ctx.Get("currentTime").Float())
 }
 
-// take has the set play c, or nothing for nil.
-func (s *keysOutlineSet) take(ctx js.Value, c *outline.Cycle) {
+// keysOutlineExtra is how many more sources than a plain wave a note's is, to
+// being what MORPH goes to. An axis with nothing on it needs none there.
+func keysOutlineExtra(to *outline.Cycle) int {
+	n := keysOutlineCost
+	for axis := range 3 {
+		if to != nil && !to.AxisSilent(axis) {
+			n++
+		}
+	}
+	return n
+}
+
+// extra is that for a note struck now.
+func (o *keysOutline) extra() int {
+	_, to := o.source.Ends()
+	return keysOutlineExtra(to)
+}
+
+// take has the set play c, or nothing for nil, and MORPH go to to.
+func (s *keysOutlineSet) take(ctx js.Value, c, to *outline.Cycle) {
+	s.waysLeave()
 	s.loud, s.note = outline.Loudness{}, 1
+	s.pair, s.to, s.toNote, s.extra = nil, [3]js.Value{}, 1, keysOutlineExtra(to)
+	if c != nil && to != nil {
+		s.pair, s.toNote = outline.NewPairLoudness(c, to), float64(max(to.Note, 1))
+		for axis := range s.to {
+			if !to.AxisSilent(axis) {
+				s.to[axis] = axisWave(ctx, to, axis)
+			}
+		}
+	}
 	if c == nil {
 		c = &outline.Cycle{Note: 1, Harmonics: make([][3]complex128, 1)}
 	} else {
 		s.loud, s.note = c.Loudness(), float64(max(c.Note, 1))
 	}
 	for axis := range s.waves {
-		re, im := make([]float32, len(c.Harmonics)+1), make([]float32, len(c.Harmonics)+1)
-		for k, h := range c.Harmonics {
-			re[k+1], im[k+1] = float32(real(h[axis])), float32(-imag(h[axis]))
+		s.waves[axis] = axisWave(ctx, c, axis)
+	}
+}
+
+// axisWave is c along axis as a periodic wave.
+func axisWave(ctx js.Value, c *outline.Cycle, axis int) js.Value {
+	re, im := make([]float32, len(c.Harmonics)+1), make([]float32, len(c.Harmonics)+1)
+	for k, h := range c.Harmonics {
+		re[k+1], im[k+1] = float32(real(h[axis])), float32(-imag(h[axis]))
+	}
+	return ctx.Call("createPeriodicWave", float32ArrayOf(re), float32ArrayOf(im), map[string]any{"disableNormalization": true})
+}
+
+// turnTo has the set heard turned by turn from audio time t.
+func (s *keysOutlineSet) turnTo(turn [3][3]float64, t, glide float64) {
+	s.turn = turn
+	if s.pair == nil {
+		s.mixTo(s.loud.Mix(turn), t, glide)
+		return
+	}
+	s.mixTo(s.pair.Turned(turn), t, glide)
+	seen := s.pair.Seen(turn)
+	for _, w := range s.ways {
+		for i, g := range w.seen {
+			g.Get("gain").Call("setTargetAtTime", seen[i], t, glide)
 		}
-		s.waves[axis] = ctx.Call("createPeriodicWave", float32ArrayOf(re), float32ArrayOf(im), map[string]any{"disableNormalization": true})
 	}
 }
 
@@ -136,30 +197,61 @@ func (o *keysOutline) move(now float64) {
 	was := &o.sets[o.live]
 	o.live = 1 - o.live
 	s := &o.sets[o.live]
-	s.take(o.ctx, o.next)
-	live := o.notes[:0]
+	s.take(o.ctx, o.next, o.nextTo)
+	s.turn = o.turn
+	live, lead := o.notes[:0], now+keysOutlineLead
+	from := lead
 	for _, n := range o.notes {
 		if n.voice.end <= now {
 			continue
 		}
 		live = append(live, n)
+		n.next = lead
+		if was.pair != nil || s.pair != nil {
+			n.next = n.onward(was.note, lead)
+		}
+		from = max(from, n.next)
+	}
+	for _, n := range live {
 		n.leave()
 		n.was = n.now
-		n.play(o.ctx, s, now+keysOutlineLead)
+		n.voice.cost += s.extra - was.extra
+		n.play(o.ctx, s, n.next)
 		if slices.ContainsFunc(n.was.oscs, n.voice.watched.Equal) {
 			n.voice.endWatch(n.now.oscs[0]) // the note goes on past the ones that stop
 		}
 		n.follow(o.ctx)
 		for _, osc := range n.was.oscs {
-			osc.Call("stop", min(now+keysOutlineQuiet, n.voice.end))
+			osc.Call("stop", min(from-lead+now+keysOutlineQuiet, n.voice.end))
 		}
 	}
 	clear(o.notes[len(live):])
 	o.notes = live
-	was.mixTo(outline.Mix{}, now+keysOutlineLead, keysOutlineFade)
-	s.mixTo(s.loud.Mix(o.turn), now+keysOutlineLead, keysOutlineFade)
-	o.from, o.quiet = now+keysOutlineLead, now+keysOutlineLead+keysOutlineQuiet
+	was.mixTo(outline.Mix{}, from, keysOutlineFade)
+	s.turnTo(o.turn, from, keysOutlineFade)
+	o.from, o.quiet = from, from+keysOutlineQuiet
 }
+
+// onward is when the note, playing an outline of the given note, is next at
+// its beginning after audio time at: one that takes over there goes on where
+// it was, without a dip. With its pitch on the move that is not known, and it
+// is at.
+func (n *keyOutline) onward(note, at float64) float64 {
+	v := n.voice
+	began := max(n.now.began, v.start)
+	cents := v.tuning.Cents(began)
+	if began >= at || v.slide.Truthy() || v.bend.Truthy() || v.sway.moves(keysynth.LFODestPitch) || cents != v.tuning.Cents(at) {
+		return at
+	}
+	once := note / (n.hz * keysynth.CentsRatio(cents))
+	if once > keysOutlineWait {
+		return at
+	}
+	return began + math.Ceil((at-began)/once)*once
+}
+
+// keysOutlineWait is the longest a change over waits for that, in seconds.
+const keysOutlineWait = 0.08
 
 // keysOutlineLead is how far ahead new oscillators are set to start, so that a
 // note's three all do on the same sample.
@@ -170,25 +262,40 @@ func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
 	v := n.voice
 	t0 = max(t0, v.start)
 	p := &n.now
-	*p = keyOutlineOscs{}
-	for axis := range s.waves {
+	*p = keyOutlineOscs{began: t0}
+	if s.pair == nil {
+		n.playCurve(ctx, &s.waves, &s.mix, s.note)
+	} else {
+		w := s.way(ctx, v.sway)
+		n.playCurve(ctx, &s.waves, &w.ends[0], s.note)
+		n.playCurve(ctx, &s.to, &w.ends[1], s.toNote)
+	}
+	v.srcs = append(v.srcs, p.oscs...)
+	v.mods = append(v.mods, p.routes...) // swayLeave lets go of them
+}
+
+// playCurve has the wave play one curve through mix: an oscillator an axis.
+func (n *keyOutline) playCurve(ctx js.Value, waves *[3]js.Value, mix *[2][3]js.Value, note float64) {
+	p := &n.now
+	for axis, wave := range waves {
+		if !wave.Truthy() {
+			continue
+		}
 		osc := ctx.Call("createOscillator")
-		osc.Call("setPeriodicWave", s.waves[axis])
-		osc.Get("frequency").Set("value", n.hz/s.note)
-		for side := range s.mix {
+		osc.Call("setPeriodicWave", wave)
+		osc.Get("frequency").Set("value", n.hz/note)
+		for side := range mix {
 			g := ctx.Call("createGain")
 			g.Get("gain").Set("value", 0)
-			s.mix[side][axis].Call("connect", g.Get("gain"))
-			p.routes = append(p.routes, swayWire{s.mix[side][axis], g.Get("gain")})
+			mix[side][axis].Call("connect", g.Get("gain"))
+			p.routes = append(p.routes, swayWire{mix[side][axis], g.Get("gain")})
 			osc.Call("connect", g)
 			g.Call("connect", n.out, 0, side)
 			p.gains = append(p.gains, g)
 		}
-		osc.Call("start", t0)
+		osc.Call("start", p.began)
 		p.oscs = append(p.oscs, osc)
 	}
-	v.srcs = append(v.srcs, p.oscs...)
-	v.mods = append(v.mods, p.routes...) // swayLeave lets go of them
 }
 
 // follow has the oscillators just made bend and shake as the note's others do,
@@ -253,8 +360,7 @@ func (o *keysOutline) turnTo(turn [3][3]float64, now float64) {
 		return
 	}
 	o.turn = turn
-	s := &o.sets[o.live]
-	s.mixTo(s.loud.Mix(turn), max(now, o.from), keysOutlineTurn)
+	o.sets[o.live].turnTo(turn, max(now, o.from), keysOutlineTurn)
 }
 
 // tick follows the model: its curve, and how it is turned.
@@ -276,7 +382,8 @@ func (o *keysOutline) tick() {
 	}
 	if changed {
 		o.press = nil
-		o.next, o.waiting = o.source.Cycle, true
+		o.next, o.nextTo = o.source.Ends()
+		o.waiting = true
 	}
 	o.show(field)
 	if !o.ctx.Truthy() {
@@ -301,7 +408,7 @@ func (o *keysOutline) tick() {
 // outlineSceneNow is what the outline is taken from now.
 func outlineSceneNow(frozen string, playing bool) OutlineScene {
 	mode := run.selectedMode
-	return OutlineScene{Model: mode, Words: ftext.str, Frozen: frozen, Playing: playing,
+	return OutlineScene{Model: mode, Words: ftext.str, Frozen: frozen, Playing: playing, Morphing: keysLines.morphing(),
 		Knob: func(id string) float64 {
 			for _, p := range attractorParams[mode] {
 				if p.ID == id {
@@ -312,46 +419,52 @@ func outlineSceneNow(frozen string, playing bool) OutlineScene {
 		}}
 }
 
-// show has FREEZE and the field beside it say what there is to freeze, or why
-// there is nothing.
+// show has the FREEZE switches and the field over them say what there is to
+// freeze, or why there is nothing.
 func (o *keysOutline) show(field js.Value) {
 	why, word, dead := "", "model", false
+	from, to := outline.CodeSplit(o.scene.Frozen)
 	switch {
 	case o.press != nil:
 		why, word = o.press.Error(), "no figure"
-	case o.scene.Frozen != "" && o.source.Err != nil:
+	case from != "" && o.source.Err != nil:
 		why = o.source.Err.Error()
+	case to != "" && o.source.to.Err != nil:
+		why = o.source.to.Err.Error()
 	case o.source.Err != nil:
 		why, word, dead = o.source.Err.Error(), "none", !OutlineFreezes(o.scene.Model)
 		if !dead {
 			word = "a chord"
 		}
 	}
-	frozen := o.scene.Frozen != ""
+	frozen, frozenTo, deadTo := from != "", to != "", dead
 	if synth.Shape == keysynth.ShapeFrozen {
 		frozen, dead = keysFrozen.sound != nil, false
+		frozenTo, deadTo = false, true
 		if why = ""; o.press != nil {
 			why = o.press.Error()
 		}
 		word = "sound"
 	}
-	shown := why + "|" + word
-	if frozen {
-		shown += "|frozen"
-	}
+	shown := fmt.Sprint(why, "|", word, frozen, frozenTo, dead, deadTo)
 	if shown == o.shown {
 		return
 	}
 	o.shown = shown
-	sw := dom.Doc.Call("getElementById", OutlineFreezeID)
-	sw.Set("checked", frozen)
-	sw.Set("disabled", dead && !frozen)
 	field.Set("placeholder", word)
 	if why != "" {
 		why = "\n\n" + docf("syn-outl-why", "why", why)
 	}
 	field.Set("title", doc(OutlineFrozenID)+why)
-	sw.Get("parentNode").Set("title", doc(OutlineFreezeID)+why)
+	for _, s := range []struct {
+		id           string
+		frozen, dead bool
+	}{{OutlineFreezeID, frozen, dead}, {OutlineFreezeToID, frozenTo, deadTo}} {
+		sw := dom.Doc.Call("getElementById", s.id)
+		sw.Set("checked", s.frozen)
+		sw.Set("disabled", s.dead && !s.frozen)
+		sw.Get("parentNode").Set("title", doc(s.id)+why)
+	}
 }
 
 // outlineFrozenSet puts code in the field, as a hand would.
@@ -361,8 +474,8 @@ func outlineFrozenSet(code string) {
 	dom.Fire(field, "change")
 }
 
-// outlineFreezePress is a press of FREEZE.
-func outlineFreezePress() {
+// outlineFreezePress is a press of the FREEZE switch id.
+func outlineFreezePress(id string) {
 	o := &keysLines
 	field := dom.Doc.Call("getElementById", OutlineFrozenID)
 	if synth.Shape == keysynth.ShapeFrozen {
@@ -374,7 +487,7 @@ func outlineFreezePress() {
 		return
 	}
 	scene := outlineSceneNow(field.Get("value").String(), synth.Shape == keysynth.ShapeOutline)
-	p := o.source.Press(scene, func() (*outline.Cycle, error) {
+	p := o.source.Press(id, scene, func() (*outline.Cycle, error) {
 		c, _, err := outlineSounding(scene.Model)
 		return c, err
 	}, synth.Wave == 0 && synth.Wav2 == 0)
@@ -406,34 +519,35 @@ func outlineSounding(mode string) (*outline.Cycle, outline.Closing, error) {
 	})
 }
 
-// synthOutlineCell puts the frozen outline and FREEZE in SHP's cell.
+// synthOutlineCell puts the frozen outlines and their FREEZE switches in SHP's
+// cell.
 func synthOutlineCell(cell, top js.Value) {
 	cell.Get("classList").Call("add", "syn-prst")
 	field := dom.Doc.Call("createElement", "input")
 	field.Set("type", "text")
 	field.Set("id", OutlineFrozenID)
 	field.Set("className", "stext-in")
-	field.Set("maxLength", outline.CodeLettersMost)
+	field.Set("maxLength", outline.CodeTextMost)
 	field.Set("placeholder", "model")
 	field.Set("title", doc(OutlineFrozenID))
 	field.Set("spellcheck", false)
 	field.Call("setAttribute", "data-no-drag", "")
 	top.Call("appendChild", field)
-	row := dom.Doc.Call("createElement", "label")
-	row.Set("className", "grp syn-prst-btns syn-frz")
-	row.Set("title", doc(OutlineFreezeID))
-	sw := dom.Doc.Call("createElement", "input")
-	sw.Set("type", "checkbox")
-	sw.Set("className", "sw")
-	sw.Set("id", OutlineFreezeID)
-	dom.On(sw, "change", func(js.Value, []js.Value) any {
-		outlineFreezePress()
-		return nil
-	})
-	name := dom.Doc.Call("createElement", "span")
-	name.Set("className", "btn-lbl")
-	name.Set("textContent", "Freeze")
-	row.Call("append", sw, name)
+	row := moduleEl("span", "syn-prst-btns", "")
+	for _, s := range [][2]string{{OutlineFreezeID, "Freeze"}, {OutlineFreezeToID, "B"}} {
+		label := moduleEl("label", "grp syn-frz", doc(s[0]))
+		sw := moduleEl("input", "sw", "")
+		sw.Set("type", "checkbox")
+		sw.Set("id", s[0])
+		dom.On(sw, "change", func(js.Value, []js.Value) any {
+			outlineFreezePress(s[0])
+			return nil
+		})
+		name := moduleEl("span", "btn-lbl", "")
+		name.Set("textContent", s[1])
+		label.Call("append", sw, name)
+		row.Call("appendChild", label)
+	}
 	cell.Call("appendChild", row)
 }
 

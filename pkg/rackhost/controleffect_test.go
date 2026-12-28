@@ -295,6 +295,7 @@ var trialRules = []trialRule{
 	{"syn-crat", trial{sets: synthHeld("syn-chor", "1", "syn-wave", "1"), keys: true, mute: true}},
 	{"syn-prat", trial{sets: synthHeld("syn-pan", "1", "syn-wave", "1"), keys: true, mute: true}},
 	{"syn-shape syn-outl", trial{sets: synthHeld("syn-wave", "1"), keys: true, mute: true}},
+	{"syn-mrph", trial{model: "polyhedron", sets: synthHeld("syn-wave", "1", "syn-shape", "outline", "syn-outl", "1.2ABBP-H_H_AA"), keys: true, mute: true, size: 16}},
 	{"syn-frz", trial{model: "takens", sets: synthHeld("syn-wave", "1", "syn-shape", "outline"), keys: true, then: []string{"MODEL", "lorenz"}, size: 20}},
 	{"syn-det2", trial{sets: synthHeld("syn-wav2", "1"), keys: true, mute: true}},
 	{"syn-rato syn-indx syn-idec", trial{sets: synthHeld("syn-fm", "1"), keys: true, mute: true}},

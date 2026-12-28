@@ -29,10 +29,10 @@ func UserPresetOption(name string) string { return userPresetPrefix + name }
 func UserPresetName(option string) (string, bool) { return strings.CutPrefix(option, userPresetPrefix) }
 
 // UserPresetHolds reports whether a saved preset keeps control id: all of
-// the synth's but the level, the preset selector itself, BEND, and FREEZE, which
-// says whether there is a frozen outline.
+// the synth's but the level, the preset selector itself, BEND, and the two
+// FREEZE switches, which say whether there is a frozen outline.
 func UserPresetHolds(id string) bool {
-	return strings.HasPrefix(id, "syn-") && id != "syn-preset" && id != "syn-frz" && id != "syn-bend" &&
+	return strings.HasPrefix(id, "syn-") && id != "syn-preset" && id != "syn-frz" && id != "syn-frzb" && id != "syn-bend" &&
 		id != "syn-feed" && id != FeedSwitch
 }
 

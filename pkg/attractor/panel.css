@@ -1671,8 +1671,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 #keys-module .vmrow{grid-template-rows:var(--krow);}
 /* PRST's cell holds the saved presets' name field, where the other cells
    have their readout, and SAVE and DEL under its display; SHP's holds the
-   frozen outline, and FREEZE. */
-.syn-frz{cursor:pointer;}
+   frozen outlines, and the two FREEZE switches. */
+/* Two switches to a cell, as the switch rows have them. */
+.syn-prst-btns .syn-frz{cursor:pointer;gap:0;}
+.syn-frz .sw{transform:scale(0.85);transform-origin:left center;margin-right:-2px;}
 .syn-prst .stext-in{width:calc(76px*var(--kscale,1));box-sizing:border-box;padding:1px 4px;font-size:calc(10px*var(--kscale,1));text-transform:none;letter-spacing:0;}
 .syn-prst-btns{position:absolute;left:0;right:0;bottom:calc(2px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--kscale,1));}
 /* A knob on another's shaft: its name and its readout, under both. */

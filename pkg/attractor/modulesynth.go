@@ -40,7 +40,8 @@ var moduleWave = RackModule{
 			Options: controlOptions(
 				[]string{"sine", "triangle", "square", "sawtooth", "organ", "noise", keysynth.ShapeOutline, keysynth.ShapeFrozen},
 				[]string{"sine", "tri", "sqr", "saw", "org", "nse", "outl", "frzn"})},
-		{ID: "syn-wave", Label: "wave", Max: 1, Step: 0.01, PermaKey: "yv"},
+		{ID: "syn-wave", Label: "wave", Max: 1, Step: 0.01, PermaKey: "yv",
+			Inner: &ControlDesc{ID: "syn-mrph", Label: "morph", Max: 1, Step: 0.01, PermaKey: "ymph"}},
 		{ID: "syn-wav2", Label: "wav2", Max: 1, Step: 0.01, PermaKey: "ywb"},
 		{ID: "syn-det2", Label: "det2", Min: -1200, Max: 1200, Step: 1, Def: 7, PermaKey: "ydb", Signed: true},
 		{ID: "syn-fm", Label: "fm", Max: 1, Step: 0.01, PermaKey: "yf"},

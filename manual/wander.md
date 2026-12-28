@@ -64,6 +64,7 @@ Where the flow is now, drawn as a beam on a scope would: X runs across, and Z ru
 - <!-- key: syn-wdest=strk --> strike — the hammer moves along the string, and the tone goes from round to hollow
 - <!-- key: syn-wdest=inhm --> stretch — the overtones move apart from the note, from string to bell
 - <!-- key: syn-wdest=tilt --> tilt — the overtones come up and go down together
+- <!-- key: syn-wdest=mrph --> morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways
 
 ### Depth
 

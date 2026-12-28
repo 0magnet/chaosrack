@@ -532,8 +532,8 @@ func (r *Rack) set(id, value string) error {
 	if v == c.Value {
 		return nil
 	}
-	if id == attractor.OutlineFreezeID && !r.outlineQuiet {
-		return r.outlineFreeze() // which turns the switch if it froze anything
+	if attractor.OutlineFreezeSwitch(id) && !r.outlineQuiet {
+		return r.outlineFreeze(id) // which turns the switch if it froze anything
 	}
 	if id == r.selector || isFamily(id) || id == "lattice-src" {
 		r.focusAll() // the model is every cell's

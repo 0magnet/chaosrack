@@ -228,7 +228,7 @@ The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
 <!-- key: syn-outl -->
 Outline — the frozen curve that SHP's outline position plays, as text. FREEZE writes it; to pass a curve on, copy it and paste it here on another rack.
 Empty, the model's own curve is played as it changes, and the field says "model", or "none" when the model has none to give.
-The numbers before the dot are its strongest harmonics. SHP's reset empties it.
+The numbers before the dot are its strongest harmonics. After a ~ comes the second curve, which switch B keeps for MORPH. SHP's reset empties it.
 
 <!-- key: syn-outl-why -->
 Now: {why}
@@ -242,10 +242,25 @@ Press again to let go. On those three, a press while a chord sounds takes the ne
 Grey while the model has no closed curve; this tooltip then says why.
 With SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.
 
+### Freeze B
+
+<!-- key: syn-frzb -->
+Freeze B — keeps the closed curve on the screen as the second outline, the one MORPH goes to. It works as Freeze does, and a second press lets go.
+With only the first one frozen MORPH goes to the model on the screen, so you need this for two figures of sound, or to keep both.
+Freeze a curve here alone, and MORPH goes from the model on the screen to it.
+
 ### Wave level
 
 <!-- key: syn-wave -->
-Wave level — how much of the first oscillator is in the sound. SHP is its shape.
+Wave level — the outer knob: how much of the first oscillator is in the sound. SHP is its shape. MORPH, the knob inside it, is for SHP at outline.
+
+### Morph
+
+<!-- key: syn-mrph -->
+Morph — the knob inside WAVE: with SHP at outline, how far the Keys' curve has gone from one shape to another. You see and hear it change while a key is held.
+0 is the outline there is without it, and 1 the curve switch B keeps, or with only Freeze on the model on the screen.
+Both waves follow it. With nothing frozen it does nothing: there is only one curve. The LFO, Wander and AFTR move it at mrph.
+PRST turns it back to 0, except a preset you saved.
 
 ### Second wave level
 
@@ -544,6 +559,29 @@ The frozen figure is of the plain sound. The perspective of the fourth dimension
 A chord on a piano's tuning never quite repeats, as "Why a chord drifts" above says, so its figure has no end that meets its beginning. FREEZE looks for the shortest stretch that nearly does, and moves each note the little it takes to close it. For a major chord that is about a tenth of a semitone at most. A seventh chord can take a quarter. With TUNE at 1 there is next to nothing to move. A sound that does not repeat, such as noise, is refused.
 
 A frozen outline goes into the link and into a saved preset. It is kept as its 24 strongest harmonics, so sharp corners come back slightly rounder, and a Torus of many lines loses its finer ones. A chord of plain sine tones makes the link about 60 letters longer, and a piano chord or a solid up to 340.
+
+### From one shape to another
+
+MORPH, the knob inside WAVE, goes from one curve to a second while you hold a key.
+
+[A circle and a star](https://chaosrack.magnetosphere.net/#stereo&p.tau=92&p.win=70&p.gain=50&lw=2&gs=0&ar=0&z=95&rot=0,0,0&yz=outline&ymph=0.5&ylt=mrph&yld=1&ylr=0.2&yol=1.2ABBP-H_H_AA~1.2ABBH_P-P-H_DH_F9KBH_CH_I5I5H_DH_H5IFH_CH_IDIDH_DH_H0IKH_CH_IHIHH_DH_H-IAH_CH_IAIAH_DH_H7IDH_CH_ICICH_DH_H-IAH_CH_IAIAH_DH_H9IBH_CH_IBIBH_IH_H-IAH_CH_IAIAH_IH_H-IAH_CH_IAIAH_&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAADgCQMEaBlgCAMAAA_y8A) is ready to play, with the picture drawn from the sound. Press Play on the Player: the LFO goes from the one to the other and back every five seconds. Turn DPTH to 0 to do it by hand.
+
+With one press of FREEZE:
+
+1. Turn PRST to outline, choose a model with a closed curve and press FREEZE. That is the shape at MORPH 0.
+2. Choose another model, or turn this one's knobs. That is the shape at 1, and it follows the model.
+3. Hold a key and turn MORPH.
+
+To keep both, press switch B beside Freeze on the second one. Two chords need that, because Quad Embedding, Takens and Sound Tube have a curve only at the moment you press: hold one chord and press Freeze, hold the other and press B.
+
+- To have it move by itself, set DEST over the keys to mrph, MORPH to 0.5 and DPTH to 1: it then goes from end to end and back at the speed of LFO. Wander has mrph as well, and AFTR moves it by how hard you press.
+- Halfway, every point is halfway between its places on the two curves. So a square turns into a star without a jump, and each harmonic grows or fades by itself.
+- The rack first lines the two up. The second is gone round from the place where it lies nearest to the first, and the other way round if that is nearer. Otherwise the two would cancel, and the sound would go thin in the middle.
+- The loudness and the pitch stay the same all the way. A figure frozen from a chord sounds as that chord, so going to one is notes fading in.
+- To see it, choose the Stereo Embedding and look at it head on, with left and right as at the end of "Left, right and the effects".
+- Each note is up to twice the work while there are two curves, so very many notes at once give way to one another sooner.
+
+Both curves go into the link and into a saved preset. The second makes a link longer by as much as the first.
 
 ### Freeze any sound
 

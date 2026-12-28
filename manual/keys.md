@@ -90,6 +90,7 @@ LFO destination — what wavers: the pitch, the loudness, the brightness, or a k
 - <!-- key: syn-lfot=strk --> strike — the hammer moves along the string, and the tone goes from round to hollow
 - <!-- key: syn-lfot=inhm --> stretch — the overtones move apart from the note and back
 - <!-- key: syn-lfot=tilt --> tilt — the overtones come up and go down together
+- <!-- key: syn-lfot=mrph --> morph — the curve that SHP outline plays goes from one shape to the other and back. MORPH at 0.5 and DPTH at 1 is from end to end
 
 ### Echo time
 

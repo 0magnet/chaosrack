@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/outline"
 )
 
 // SHP's frozen position: a moment of the rack's signal, played by the Keys
@@ -50,16 +51,23 @@ func (r *Rack) frozenPress() error {
 	return r.freezeShow()
 }
 
-// freezeShow has the FREEZE switch say whether there is a frozen sound, or at
-// SHP's other positions a frozen outline. Called with r.mu held.
+// freezeShow has the FREEZE switches say whether there is a frozen sound, or at
+// SHP's other positions the frozen outlines. Called with r.mu held.
 func (r *Rack) freezeShow() error {
-	on := "0"
-	if r.frozenShape() && r.sound.keys.frozen != nil || !r.frozenShape() && r.value(attractor.OutlineFrozenID) != "" {
-		on = "1"
+	from, to := outline.CodeSplit(r.value(attractor.OutlineFrozenID))
+	on, onTo := from != "", to != ""
+	if r.frozenShape() {
+		on, onTo = r.sound.keys.frozen != nil, false
 	}
 	r.outlineQuiet = true
 	defer func() { r.outlineQuiet = false }()
-	return r.set(attractor.OutlineFreezeID, on)
+	value := map[bool]string{true: "1", false: "0"}
+	if _, ok := r.byID[attractor.OutlineFreezeToID]; ok { // not in a catalog from before MORPH
+		if err := r.set(attractor.OutlineFreezeToID, value[onTo]); err != nil {
+			return err
+		}
+	}
+	return r.set(attractor.OutlineFreezeID, value[on])
 }
 
 // keyBanks are all that play the Synth bay: the Keys, the Matrix's pads and

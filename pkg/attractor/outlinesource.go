@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"cmp"
 	"errors"
 	"strconv"
 	"strings"
@@ -14,21 +15,45 @@ import (
 // rack: the frozen one, or the model's own, which is followed as its knobs
 // turn.
 
-// OutlineFrozenID, OutlineFreezeID and OutlineShapeID are the frozen outline's
-// text, the FREEZE switch, and the selector that has the Keys play one.
+// OutlineFrozenID is the frozen outlines' text (outline.CodeJoin),
+// OutlineFreezeID the FREEZE switch, OutlineFreezeToID the one for what MORPH
+// goes to, and OutlineShapeID the selector that has the Keys play an outline.
 const (
-	OutlineFrozenID = "syn-outl"
-	OutlineFreezeID = "syn-frz"
-	OutlineShapeID  = "syn-shape"
+	OutlineFrozenID   = "syn-outl"
+	OutlineFreezeID   = "syn-frz"
+	OutlineFreezeToID = "syn-frzb"
+	OutlineShapeID    = "syn-shape"
 )
+
+// OutlineFreezeSwitch is whether the control id is one of the two switches.
+func OutlineFreezeSwitch(id string) bool { return id == OutlineFreezeID || id == OutlineFreezeToID }
 
 const (
 	outlineTurnMs = 90  // milliseconds between two outlines while a knob turns
 	outlineRestMs = 250 // and how long the knobs rest before one nobody hears is looked at
 )
 
-// OutlineSource is that outline.
+// OutlineSource is that outline, and the one MORPH goes to: the second frozen
+// one, or with only the first frozen the model's own.
 type OutlineSource struct {
+	outlineEnd
+	to    outlineEnd
+	near  *outline.Cycle // to's, lined up with the first
+	first *outline.Cycle // which that was
+	owed  bool           // a change is still to be reported
+}
+
+// Ends are the outline at MORPH 0 and the one at 1, nil for none. With only
+// the second to have, it is played wherever MORPH is.
+func (o *OutlineSource) Ends() (from, to *outline.Cycle) {
+	if o.Cycle == nil {
+		return o.to.Cycle, nil
+	}
+	return o.Cycle, o.near
+}
+
+// outlineEnd is one of the two outlines.
+type outlineEnd struct {
 	// Cycle is what plays, nil for nothing, and Err why not.
 	Cycle *outline.Cycle
 	Err   error
@@ -48,16 +73,44 @@ type OutlineScene struct {
 	// Held is the loop that a flow is held on, or nil for HeldOutlineOf with
 	// the constants as pkg/dynamics has them.
 	Held func() HeldOutline
-	// Frozen is the frozen outline's text, empty to follow the model, and
+	// Frozen is the frozen outlines' text, empty to follow the model, and
 	// Playing whether the Keys are set to play an outline.
 	Frozen  string
 	Playing bool
+	// Morphing is whether the first outline alone is not enough.
+	Morphing bool
 }
 
-// Look brings the source up to s at nowMs, and reports whether Cycle or Err
-// changed. While hold is not empty the outline is to be frozen as it: the
-// model that had it has given way to one that has none, and it plays on.
+// Look brings the source up to s at nowMs, and reports whether Ends or Err
+// changed. While hold is not empty the outlines are to be frozen as it: the
+// model that had one has given way to one that has none, and it plays on.
 func (o *OutlineSource) Look(s OutlineScene, nowMs float64) (changed bool, hold string) {
+	from, to := outline.CodeSplit(s.Frozen)
+	s.Frozen = from
+	changed, hold = o.look(s, nowMs)
+	toChanged, toHold := false, ""
+	if to != "" || from != "" && s.Morphing {
+		s.Frozen = to
+		toChanged, toHold = o.to.look(s, nowMs)
+	} else if o.to != (outlineEnd{}) {
+		o.to, toChanged = outlineEnd{}, true
+	}
+	if toChanged || o.first != o.Cycle {
+		o.near, o.first = nil, o.Cycle
+		if o.Cycle != nil && o.to.Cycle != nil {
+			o.near = o.to.Cycle.Toward(o.Cycle)
+		}
+	}
+	if hold != "" || toHold != "" {
+		hold = outline.CodeJoin(cmp.Or(hold, from), cmp.Or(toHold, to))
+	}
+	changed = changed || toChanged || o.owed
+	o.owed = changed && hold != ""
+	return changed, hold
+}
+
+// look is Look for one end, whose own text s has.
+func (o *outlineEnd) look(s OutlineScene, nowMs float64) (changed bool, hold string) {
 	if s.Frozen != "" {
 		if s.Frozen == o.frozen {
 			return false, ""
@@ -134,19 +187,25 @@ type OutlinePress struct {
 	Err error
 }
 
-// Press is a press of FREEZE on scene s: sounding is the closed figure of the
-// sound now, for a model that draws one. Frozen already, a model of its own
-// outline lets go, and one that draws the sound takes the new figure, or with
-// no sound lets go. silent is a wave layer turned right down.
-func (o *OutlineSource) Press(s OutlineScene, sounding func() (*outline.Cycle, error), silent bool) OutlinePress {
+// Press is a press of the FREEZE switch id on scene s: sounding is the closed
+// figure of the sound now, for a model that draws one. Frozen already, a model
+// of its own outline lets go, and one that draws the sound takes the new
+// figure, or with no sound lets go. silent is a wave layer turned right down.
+func (o *OutlineSource) Press(id string, s OutlineScene, sounding func() (*outline.Cycle, error), silent bool) OutlinePress {
+	from, to := outline.CodeSplit(s.Frozen)
+	mine := &from
+	if id == OutlineFreezeToID {
+		mine = &to
+	}
 	c, err := (*outline.Cycle)(nil), error(nil)
 	if OutlineFreezes(s.Model) {
 		c, err = sounding()
-	} else if s.Frozen == "" {
+	} else if *mine == "" {
 		c, err = s.outline(s.held())
 	}
-	if s.Frozen != "" && (c == nil || errors.Is(err, outline.ErrHeardSilent)) {
-		return OutlinePress{Set: [][2]string{{OutlineFrozenID, ""}}}
+	if *mine != "" && (c == nil || errors.Is(err, outline.ErrHeardSilent)) {
+		*mine = ""
+		return OutlinePress{Set: [][2]string{{OutlineFrozenID, outline.CodeJoin(from, to)}}}
 	}
 	if err != nil {
 		return OutlinePress{Err: err}
@@ -155,7 +214,8 @@ func (o *OutlineSource) Press(s OutlineScene, sounding func() (*outline.Cycle, e
 	if code == "" {
 		return OutlinePress{Err: errOutlineCurve}
 	}
-	p := OutlinePress{Set: [][2]string{{OutlineFrozenID, code}}}
+	*mine = code
+	p := OutlinePress{Set: [][2]string{{OutlineFrozenID, outline.CodeJoin(from, to)}}}
 	if silent {
 		// Nothing of the wave is up: the instrument that is only the outline.
 		return OutlinePress{Set: append(p.Set, [2]string{"syn-preset", keysynth.ShapeOutline})}

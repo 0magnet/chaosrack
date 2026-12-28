@@ -256,6 +256,12 @@ Synthesizers, free to play in the browser or to download:
 - [Dexed](https://asb2m10.github.io/dexed/)
   ([source](https://github.com/asb2m10/dexed), native, GPL-3.0) — modeled closely on the
   Yamaha DX7, and reads its patches
+- [Wavetable synthesis](https://en.wikipedia.org/wiki/Wavetable_synthesis) — a row of
+  waveforms that a held note moves along, by Wolfgang Palm in the late 1970s and then in
+  the synths of PPG and Waldorf. [Vector synthesis](https://en.wikipedia.org/wiki/Vector_synthesis),
+  in the Prophet VS of 1986, mixes four waves with a joystick. MORPH on chaosrack goes
+  between two, each the outline of a shape, lined up so that the figure on a scope turns
+  from the one into the other
 - [Yoshimi](https://yoshimi.sourceforge.io/)
   ([source](https://github.com/Yoshimi/yoshimi), native, for Linux) — additive,
   subtractive and pad engines in one, forked from

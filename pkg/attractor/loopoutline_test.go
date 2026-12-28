@@ -155,7 +155,7 @@ func TestTheOutlineFollowsTheHeldLoop(t *testing.T) {
 			t.Errorf("%v: changed with nothing turned", turned)
 		}
 	}
-	p := o.Press(s, nil, false)
+	p := o.Press(OutlineFreezeID, s, nil, false)
 	if p.Err != nil || p.Set[0] != [2]string{OutlineFrozenID, was} {
 		t.Errorf("FREEZE sets %v, %v", p.Set, p.Err)
 	}

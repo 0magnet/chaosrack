@@ -71,6 +71,8 @@ func TestPressingMovesEachThingItCan(t *testing.T) {
 	play := func(r keysynth.SwayRoute, press float64) []float32 {
 		k := handBank(keysynth.Expression{Press: r})
 		k.p.Str, k.p.FM, k.p.Brgt, k.p.Dark = 1, 0.5, 8, 8
+		k.p.Wave, k.p.Shape = 0.5, keysynth.ShapeOutline
+		k.lines.WaveSet(morphWave())
 		k.touch.press = press
 		k.strike(57, 0, 1, -1)
 		return handSamples(k, 24000)

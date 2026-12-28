@@ -73,3 +73,29 @@ func TestStateCarriesTheRoutes(t *testing.T) {
 		t.Errorf("a bad link gives %+v", got)
 	}
 }
+
+// MORPH goes from end to end about the middle under a full LFO, stays within
+// its ends, and pressing takes it from the one to the other.
+func TestMorphIsMovedByEachRoute(t *testing.T) {
+	var still [3]float64
+	p := stateBase
+	if p.Morphs() || p.MorphAt(1, &[3]float64{1, 1, 1}, 1) != 0 {
+		t.Error("it moves as the panel opens")
+	}
+	p.Morph, p.LFO = 0.5, LFO{Depth: 1, Dest: LFODestMorph}
+	for x, want := range map[float64]float64{-1: 0, 0: 0.5, 1: 1} {
+		if got := p.MorphAt(x, &still, 0); got != want {
+			t.Errorf("the LFO at %v has it at %v, want %v", x, got, want)
+		}
+	}
+	p = stateBase
+	p.Expression.Press = SwayRoute{LFODestMorph, 1}
+	if !p.Morphs() || p.MorphAt(1, &still, 0) != 0 || p.MorphAt(1, &still, 1) != 1 {
+		t.Error("pressing does not take it from end to end")
+	}
+	p = stateBase
+	p.Morph, p.Sway[1] = 0.9, SwayRoute{LFODestMorph, -1}
+	if a, b := p.MorphAt(0, &[3]float64{1, 0.8, 1}, 0), p.MorphAt(0, &[3]float64{0, -1, 0}, 0); math.Abs(a-0.5) > 1e-12 || b != 1 {
+		t.Errorf("a voltage has it at %v and %v", a, b)
+	}
+}

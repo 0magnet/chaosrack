@@ -21,6 +21,7 @@ type synthSway struct {
 	lanes [1 + 3 + 1]swayLane // the LFO's, the voltages', and a held key's pressure
 	// vibrato is how much of the LFO the pressure lets onto the pitch.
 	vibrato js.Value
+	morph   swayMorph
 	// shapes are the curves that move the partials one by one, for the strike
 	// position they were made for.
 	shapes *swayShapes
@@ -143,6 +144,8 @@ func swayDepth(i int, r keysynth.SwayRoute, dest string) float64 {
 		return r.Depth
 	case dest == keysynth.LFODestInhm:
 		return r.PartialCents(2, 1) / 3
+	case dest == keysynth.LFODestMorph:
+		return r.MorphReach(i == swayPress)
 	}
 	return r.Cents(1)
 }
@@ -158,6 +161,7 @@ func (l *synthSway) update() {
 	if l.osc.Truthy() {
 		l.oscUpdate()
 	}
+	l.morphUpdate()
 	for i := range l.lanes {
 		n, r := &l.lanes[i], l.route(i)
 		for dest, g := range n.depths {

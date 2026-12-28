@@ -280,7 +280,7 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	if s.Shape == keysynth.ShapeOutline {
 		for _, w := range s.Waves(hz) {
 			if w.Peak > 0 {
-				v.cost += keysOutlineCost
+				v.cost += keysLines.extra()
 			}
 		}
 	}

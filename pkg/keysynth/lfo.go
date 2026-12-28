@@ -11,6 +11,17 @@ type LFO struct {
 	Note string
 }
 
+// field is the setting the knob id holds, or nil.
+func (l *LFO) field(id string) *float64 {
+	switch id {
+	case "syn-lfor":
+		return &l.Rate
+	case "syn-lfod":
+		return &l.Depth
+	}
+	return nil
+}
+
 // What the LFO moves.
 const (
 	LFODestPitch  = "pitch"
@@ -23,11 +34,13 @@ const (
 	LFODestStrike = "strk"
 	LFODestInhm   = "inhm"
 	LFODestTilt   = "tilt"
+	// LFODestMorph is where between its two curves the outline is.
+	LFODestMorph = "mrph"
 )
 
 // LFODests are the destination selector's positions, in order.
 var LFODests = []string{LFODestPitch, LFODestFilter, LFODestLevel,
-	LFODestIndex, LFODestRatio, LFODestStrike, LFODestInhm, LFODestTilt}
+	LFODestIndex, LFODestRatio, LFODestStrike, LFODestInhm, LFODestTilt, LFODestMorph}
 
 // LFOShapes are the waveform selector's positions, in order.
 var LFOShapes = []string{"sine", "triangle", "square", "sawtooth"}
@@ -77,4 +90,4 @@ func (l LFO) Wave(phase float64) float64 {
 }
 
 // LFODestLabels are LFODests as printed round a selector.
-var LFODestLabels = []string{"ptch", "filt", "lvl", "indx", "rato", "strk", "inhm", "tilt"}
+var LFODestLabels = []string{"ptch", "filt", "lvl", "indx", "rato", "strk", "inhm", "tilt", "mrph"}

@@ -14,6 +14,7 @@ type Params struct {
 	Wave                                   float64 // WAVE level
 	Shape                                  string  // WAVE shape: an OscillatorNode type, "organ", "noise", ShapeOutline or ShapeFrozen
 	Wav2, Det2                             float64 // the second oscillator's level, and its detune in cents
+	Morph                                  float64 // how far ShapeOutline is from its first curve to its second
 	Nse, Tone, Ndec                        float64 // NOISE
 	Brgt, Dark, Fdec, Reso                 float64 // FILTER
 	Atk, Dec, Ktrk, Sus, Rel               float64 // AMP
@@ -64,6 +65,8 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Wav2
 	case "syn-det2":
 		return &p.Det2
+	case "syn-mrph":
+		return &p.Morph
 	case "syn-nse":
 		return &p.Nse
 	case "syn-tone":
@@ -92,10 +95,6 @@ func (p *Params) Field(id string) *float64 {
 		return &p.Phas
 	case "syn-tune":
 		return &p.Tuning.Amount
-	case "syn-lfor":
-		return &p.LFO.Rate
-	case "syn-lfod":
-		return &p.LFO.Depth
 	case "syn-echo":
 		return &p.Room.Echo
 	case "syn-etim":
@@ -109,6 +108,9 @@ func (p *Params) Field(id string) *float64 {
 	}
 	if i := SwayControl(id); i >= 0 && id == SwayControls[i].Depth {
 		return &p.Sway[i].Depth
+	}
+	if f := p.LFO.field(id); f != nil {
+		return f
 	}
 	if f := p.Stereo.field(id); f != nil {
 		return f

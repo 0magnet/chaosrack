@@ -1,6 +1,9 @@
 package keysynth
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // SwayRoute is one of the Wander module's voltages moving the notes: what
 // Dest says, as far as Depth says, which is negative to move it the other
@@ -110,6 +113,35 @@ const strikeFloor = 0.35
 // length wakes.
 func strikeWeight(n int, strk float64) float64 {
 	return strikeFloor + (1-strikeFloor)*math.Abs(math.Sin(math.Pi*float64(n)*strk))
+}
+
+// MorphReach is how far the route moves MORPH at full voltage. One that swings
+// both ways goes from end to end about the middle at full depth, and pressing,
+// which only adds, from the one to the other.
+func (r SwayRoute) MorphReach(pressing bool) float64 {
+	switch {
+	case !r.Moves(LFODestMorph):
+		return 0
+	case pressing:
+		return r.Depth
+	}
+	return r.Depth / 2
+}
+
+// MorphAt is where the outline is between its two curves, 0 to 1, with the
+// LFO's wave at x, Wander at w and the keys pressed by press.
+func (p *Params) MorphAt(x float64, w *[3]float64, press float64) float64 {
+	at := p.Morph + x*p.LFO.Route().MorphReach(false) + press*p.Expression.Press.MorphReach(true)
+	for i, r := range p.Sway {
+		at += w[i] * r.MorphReach(false)
+	}
+	return min(max(at, 0), 1)
+}
+
+// Morphs reports whether the outline is ever anywhere but at its first curve.
+func (p *Params) Morphs() bool {
+	return p.Morph != 0 || p.LFO.Moves(LFODestMorph) || p.Expression.Press.Moves(LFODestMorph) ||
+		slices.ContainsFunc(p.Sway[:], func(r SwayRoute) bool { return r.Moves(LFODestMorph) })
 }
 
 // ToPartials reports whether the route moves each partial by itself.

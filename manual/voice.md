@@ -41,6 +41,7 @@ On the panel, hold a key and pull the pointer down: half a key's length is all o
 - <!-- key: syn-att=strk --> strike — the hammer moves along the string, and the tone goes round or hollow. Heard only while STR is up
 - <!-- key: syn-att=inhm --> stretch — the overtones move apart, from string to bell. Heard only while STR is up
 - <!-- key: syn-att=tilt --> tilt — the overtones come up, and the string gets brighter. Heard only while STR is up
+- <!-- key: syn-att=mrph --> morph — the curve that SHP outline plays goes to the other shape. Heard only with two curves: see MORPH
 
 ### Aftertouch depth
 

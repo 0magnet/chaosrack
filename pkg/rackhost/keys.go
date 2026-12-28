@@ -514,8 +514,10 @@ type keyBank struct {
 	tone   *keysynth.ToneSound // the drive and the fold, once there have been any
 	// frozen is what the frozen shape plays, nil for nothing (keyfrozen.go).
 	frozen *attractor.FrozenSound
-	// lines is the outline that the outline shape plays, as it turns.
+	// lines is the outline that the outline shape plays, as it turns, and morph
+	// where between two it is.
 	lines *outline.Sound
+	morph keyMorph
 }
 
 // strike is voiceStrike with the note tuned to the chord held, and the chord
@@ -824,7 +826,7 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.lvl = r.number(id) / 100
 	case attractor.OutlineShapeID:
 		k.setShape(r.value(id))
-	case attractor.OutlineFrozenID, attractor.OutlineFreezeID:
+	case attractor.OutlineFrozenID, attractor.OutlineFreezeID, attractor.OutlineFreezeToID:
 		// The outline is looked at apart (keyoutline.go).
 	case "syn-body":
 		k.p.Body = r.value(id)

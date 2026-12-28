@@ -33,7 +33,7 @@ func synthPage() modulePage {
 			"syn-chor": keysStereoUpdate, "syn-crat": keysStereoUpdate, "syn-pan": keysStereoUpdate, "syn-prat": keysStereoUpdate,
 			"syn-fan":  func(float64) { keys.fanUpdate() },
 			"syn-tune": func(float64) { tuningSet(synth.Tuning) },
-			"syn-lfor": sway, "syn-lfod": sway,
+			"syn-lfor": sway, "syn-lfod": sway, "syn-mrph": sway,
 			"syn-etim": synthRoomsUpdate, "syn-efbk": synthRoomsUpdate, "syn-echo": synthRoomsUpdate, "syn-verb": synthRoomsUpdate,
 			"syn-vsiz": synthRoomsResize,
 		},
