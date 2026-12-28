@@ -41,15 +41,6 @@ out vec4 fragColor;
 void main() { fragColor = vec4(texture(uFrame, vUV).rgb, 1.0); }
 `
 
-// columnsFragment copies a picture pixel for pixel into the viewport it
-// is drawn over, for the slit scan's columns.
-const columnsFragment = `#version 300 es
-precision highp float;
-uniform sampler2D uFrame;
-out vec4 fragColor;
-void main() { fragColor = vec4(texelFetch(uFrame, ivec2(gl_FragCoord.xy), 0).rgb, 1.0); }
-`
-
 // drawTarget is a texture drawn into through its framebuffer.
 type drawTarget struct{ tex, fb any }
 
@@ -70,22 +61,19 @@ type drawer struct {
 	size   image.Point
 	empty  any // a vertex array with nothing in it, for the quad
 
-	copyPass, columns, layerPass, composite, bright, blur, add, transition framegl.Program
+	copyPass, layerPass, composite, bright, blur, add framegl.Program
+	// over lays the transition over the picture, and has the mask images' textures.
+	over *framegl.TransitionPass
 
-	layer, pic, bloom, mix, held, scan drawTarget
-	fx                                 [2]drawTarget
-	fxCur                              int
-	fxKept                             bool
-	glow                               [2]drawTarget
-	glowSize                           image.Point
+	layer, pic, bloom drawTarget
+	fx                [2]drawTarget
+	fxCur             int
+	fxKept            bool
+	glow              [2]drawTarget
+	glowSize          image.Point
 	// last is the texture shown last frame, which a transition starting
 	// holds.
 	last any
-	// scanned is how many columns from the left the slit scan holds.
-	scanned int
-	// images are the mask images' textures, and blank one for none.
-	images map[*scenemask.Image]any
-	blank  any
 }
 
 // init compiles the programs.
@@ -101,20 +89,17 @@ func (d *drawer) init() error {
 		}
 	}
 	link(&d.copyPass, copyFragment, []string{"uFrame"})
-	link(&d.columns, columnsFragment, []string{"uFrame"})
 	link(&d.layerPass, linedraw.LayerFragment, linedraw.LayerSamplers, linedraw.LayerUniformNames...)
 	link(&d.composite, linedraw.EffectsCompositeFragment, []string{"uScene", "uLast"}, "uRes", "uKeep", "uZoom", "uTurn", "uFold")
 	link(&d.bright, linedraw.EffectsBrightFragment, []string{"uFrame"}, "uTexel")
 	link(&d.blur, linedraw.EffectsBlurFragment, []string{"uGlow"}, "uStep")
 	link(&d.add, linedraw.EffectsAddFragment, []string{"uGlow"}, "uStrength")
-	link(&d.transition, linedraw.TransitionFragment, linedraw.TransitionSamplers, linedraw.TransitionUniformNames...)
 	if err != nil {
 		return err
 	}
-	d.images = map[*scenemask.Image]any{}
-	d.blank = g.TextureNew()
-	g.TextureAlloc(d.blank, 1, 1)
-	g.TextureSubUpload(d.blank, 0, 0, 1, 1, []byte{0, 0, 0, 255})
+	if d.over, err = framegl.TransitionPassNew(g); err != nil {
+		return err
+	}
 	d.empty = g.VertexArrayNew()
 	return nil
 }
@@ -130,23 +115,6 @@ func (d *drawer) model(i int) (*framegl.Drawer, error) {
 		d.models = append(d.models, f)
 	}
 	return d.models[i], nil
-}
-
-// imageTexture is img's texture, uploaded the first time, or a blank one
-// for nil.
-func (d *drawer) imageTexture(img *scenemask.Image) any {
-	if img == nil {
-		return d.blank
-	}
-	if t, ok := d.images[img]; ok {
-		return t
-	}
-	t := d.gl.TextureNew()
-	d.gl.TextureAlloc(t, img.W, img.H)
-	d.gl.TextureSubUpload(t, 0, 0, img.W, img.H, img.RGBA())
-	d.gl.TextureLinear(t)
-	d.images[img] = t
-	return t
 }
 
 // targetSize makes t w by h, sampled linearly.
@@ -170,7 +138,7 @@ func (d *drawer) resize(size image.Point) {
 		return
 	}
 	d.size = size
-	for _, t := range []*drawTarget{&d.layer, &d.pic, &d.bloom, &d.mix, &d.held, &d.scan, &d.fx[0], &d.fx[1]} {
+	for _, t := range []*drawTarget{&d.layer, &d.pic, &d.bloom, &d.fx[0], &d.fx[1]} {
 		d.targetSize(t, size.X, size.Y)
 	}
 	gw, gh := linedraw.EffectsGlowSize(size.X, size.Y)
@@ -178,9 +146,9 @@ func (d *drawer) resize(size image.Point) {
 	for i := range d.glow {
 		d.targetSize(&d.glow[i], gw, gh)
 	}
-	d.fxKept, d.last, d.scanned = false, nil, 0
-	d.gl.FramebufferBind(d.held.fb)
-	d.gl.Clear(0, 0, 0, 1)
+	d.fxKept, d.last = false, nil
+	d.over.Sized(size)
+	d.over.Hold(d.over.ImageTexture(nil)) // black, until something was shown
 }
 
 // persistAdd keeps layer i's f's model persistence for the next frame
@@ -206,28 +174,6 @@ func (d *drawer) pass(pr *framegl.Program, fb any, w, h int, textures ...any) {
 
 func (d *drawer) quad() { d.gl.DrawArrays(framegl.Triangles, 0, 3) }
 
-// maskSetter sets a program's mask uniforms.
-func (d *drawer) maskSetter(pr *framegl.Program) scenemask.UniformSetter {
-	g := d.gl
-	return scenemask.UniformSetter{
-		Int: func(name string, v int32) {
-			if l, ok := pr.Uniforms[name]; ok {
-				g.Uniform1i(l, int(v))
-			}
-		},
-		Float: func(name string, v float32) {
-			if l, ok := pr.Uniforms[name]; ok {
-				g.Uniform1f(l, v)
-			}
-		},
-		Float2: func(name string, a, b float32) {
-			if l, ok := pr.Uniforms[name]; ok {
-				g.Uniform2f(l, a, b)
-			}
-		},
-	}
-}
-
 // frame draws one frame on a canvas size pixels: the layers on back with
 // the effects fx, and the transition step over them, if one plays. hold
 // keeps the picture shown last frame for a transition starting now.
@@ -239,8 +185,7 @@ func (d *drawer) frame(size image.Point, layers []layerFrame, back [3]float32, f
 	w, h := size.X, size.Y
 	d.resize(size)
 	if hold && d.last != nil {
-		d.pass(&d.copyPass, d.held.fb, w, h, d.last)
-		d.quad()
+		d.over.Hold(d.last)
 	}
 
 	g.FramebufferBind(d.pic.fb)
@@ -257,14 +202,14 @@ func (d *drawer) frame(size image.Point, layers []layerFrame, back [3]float32, f
 		m.TargetSet(d.layer.fb)
 		m.Compose(size, image.Rectangle{Max: size}, ly.f, true)
 		lp := &d.layerPass
-		d.pass(lp, d.pic.fb, w, h, d.layer.tex, d.imageTexture(ly.image))
+		d.pass(lp, d.pic.fb, w, h, d.layer.tex, d.over.ImageTexture(ly.image))
 		src, dst, over := linedraw.LayerBlend(ly.blend)
 		g.Uniform1f(lp.Uniforms["uAlpha"], ly.alpha)
 		g.Uniform1i(lp.Uniforms["uOver"], intOf(over))
 		g.Uniform1i(lp.Uniforms["uMasked"], intOf(ly.mask != nil))
 		if ly.mask != nil {
 			u := scenemask.UniformsOf(*ly.mask, w, h)
-			u.Set(d.maskSetter(lp), scenemask.Threshold(ly.mask.Phase, u.Soft))
+			u.Set(framegl.MaskSetter(g, lp), scenemask.Threshold(ly.mask.Phase, u.Soft))
 		}
 		g.BlendFactorsSet(src, dst)
 		d.quad()
@@ -296,7 +241,7 @@ func (d *drawer) frame(size image.Point, layers []layerFrame, back [3]float32, f
 	}
 
 	if step != nil {
-		pic = d.transitionDraw(pic, w, h, *step, hold)
+		pic = d.over.Draw(pic, scene.TransitionUniforms(*step, w, h), step.MaskImage)
 	}
 
 	d.pass(&d.copyPass, nil, w, h, pic)
@@ -304,48 +249,6 @@ func (d *drawer) frame(size image.Point, layers []layerFrame, back [3]float32, f
 	g.VertexArrayBind(nil)
 	d.last = pic
 	return nil
-}
-
-// transitionDraw lays step over pic, the new picture, and answers the
-// texture it drew into. A slit scan first copies the columns its slit
-// passed since the last frame; start begins a new scan.
-func (d *drawer) transitionDraw(pic any, w, h int, step scene.TransitionStep, start bool) any {
-	g := d.gl
-	u := scene.TransitionUniforms(step, w, h)
-	if u.Kind == linedraw.TransitionKindSlitscan {
-		if start {
-			d.scanned = 0
-		}
-		upTo := min(int(float64(u.Edge)+0.5), w)
-		if upTo > d.scanned {
-			d.pass(&d.columns, d.scan.fb, w, h, pic)
-			g.Viewport(d.scanned, 0, upTo-d.scanned, h)
-			d.quad()
-			d.scanned = upTo
-		}
-	}
-	var maskImage *scenemask.Image
-	if u.Kind == linedraw.TransitionKindMask {
-		maskImage = step.MaskImage
-	}
-	t := &d.transition
-	d.pass(t, d.mix.fb, w, h, d.held.tex, pic, d.scan.tex, d.imageTexture(maskImage))
-	g.Uniform1i(t.Uniforms["uKind"], int(u.Kind))
-	g.Uniform1f(t.Uniforms["uMix"], u.Mix)
-	g.Uniform3f(t.Uniforms["uColor"], u.Color[0], u.Color[1], u.Color[2])
-	g.Uniform1f(t.Uniforms["uZoom"], u.Zoom)
-	g.Uniform2f(t.Uniforms["uRes"], float32(w), float32(h))
-	g.Uniform2f(t.Uniforms["uDir"], u.Dir[0], u.Dir[1])
-	g.Uniform1f(t.Uniforms["uEdge"], u.Edge)
-	g.Uniform1f(t.Uniforms["uSoft"], u.Soft)
-	g.Uniform1f(t.Uniforms["uBlock"], u.Block)
-	g.Uniform1f(t.Uniforms["uAmp"], u.Amp)
-	g.Uniform1f(t.Uniforms["uWave"], u.Wave)
-	g.Uniform1f(t.Uniforms["uPhase"], u.Phase)
-	g.Uniform1i(t.Uniforms["uStep"], int(u.Step))
-	u.Mask.Set(d.maskSetter(t), u.MaskThreshold)
-	d.quad()
-	return d.mix.tex
 }
 
 func intOf(b bool) int {

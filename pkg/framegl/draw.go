@@ -5,6 +5,7 @@ import (
 	"image"
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
@@ -24,6 +25,8 @@ type GL interface {
 	// TextureSubUpload writes w by h pixels of rgba, rows packed, at x, y
 	// of t, row 0 at the top.
 	TextureSubUpload(t any, x, y, w, h int, rgba []byte)
+	// TextureLinear samples t linearly from now on, for a pass that warps a picture.
+	TextureLinear(t any)
 	// FramebufferNew makes a framebuffer that draws into texture t.
 	FramebufferNew(t any) any
 	// FramebufferBind draws into fb from now on, the canvas for nil.
@@ -109,6 +112,7 @@ type Drawer struct {
 	linesBuf               any
 	staging                []byte
 	passes                 framePasses
+	crossed                crossfade
 	// target is the framebuffer Compose draws into, nil for the canvas.
 	target any
 }
@@ -222,6 +226,12 @@ func (d *Drawer) Compose(size image.Point, pane image.Rectangle, f *sceneframe.F
 	if f == nil || pane.Empty() {
 		return
 	}
+	if f.Crossfade != nil && d.crossed.draw(d, size, pane, f, fresh) {
+		d.crossed.last, d.crossed.passed = f, true
+		return
+	}
+	d.crossed.picture = nil
+	d.crossed.last, d.crossed.passed = f, f.Image == nil && framePassesWanted(f)
 	if f.Image != nil {
 		d.pictureDraw(size, pane, f)
 		return
@@ -299,11 +309,7 @@ func (d *Drawer) pictureDraw(size image.Point, pane image.Rectangle, f *scenefra
 	if m.W <= 0 || m.H <= 0 || len(m.Px) < 3*m.W*m.H {
 		return
 	}
-	px := d.staging[:0]
-	for i := range m.W * m.H {
-		px = append(px, m.Px[3*i], m.Px[3*i+1], m.Px[3*i+2], 255)
-	}
-	d.staging = px
+	px := d.pictureBytes(m)
 	if sz := image.Pt(m.W, m.H); sz != d.pictureSize {
 		d.pictureSize = sz
 		g.TextureAlloc(d.pictureTex, m.W, m.H)
@@ -328,4 +334,14 @@ func (d *Drawer) PersistAdd(f *sceneframe.Frame) {
 	if f != nil && f.Image == nil {
 		d.passes.persistQ.add(f)
 	}
+}
+
+// pictureBytes is a scene picture as RGBA, in the drawer's own memory.
+func (d *Drawer) pictureBytes(m *rackpic.Image) []byte {
+	px := d.staging[:0]
+	for i := range m.W * m.H {
+		px = append(px, m.Px[3*i], m.Px[3*i+1], m.Px[3*i+2], 255)
+	}
+	d.staging = px
+	return px
 }

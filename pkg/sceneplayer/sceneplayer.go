@@ -36,15 +36,12 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 )
 
-// GL is what the player draws with: framegl's GL, and linear sampling for
-// the passes that warp or shrink a picture.
+// GL is what the player draws with: framegl's GL, and the blends that layers have.
 type GL interface {
 	framegl.GL
 	// BlendFactorsSet blends what is drawn by src and what is there by dst,
 	// as gl.blendFunc, with blending on.
 	BlendFactorsSet(src, dst linedraw.BlendFactor)
-	// TextureLinear samples t linearly.
-	TextureLinear(t any)
 }
 
 // Options are what the player plays and how.

@@ -90,6 +90,7 @@ type Layer struct {
 	// modelsOff is set once the line shaders cannot be drawn with: the
 	// segments are drawn instead.
 	modelsOff atomic.Bool
+	crossed   crossfade
 	// ring keeps model persistence's lines (persist.go); persistQ is what
 	// FrameSet queued for it, and persistPush that taken to push.
 	ring        linedraw.Ring
@@ -297,15 +298,31 @@ func (l *Layer) DrawGL(f *glimage.Functions, fbo glimage.Framebuffer, size image
 		f.Clear(glColorBufferBit)
 		return
 	}
-	src := l.out[l.cur]
-	if l.shown.f.Image != nil {
-		src = l.pic
-	}
-	l.gl.showDraw(f, src, size, true)
+	l.gl.showDraw(f, *l.picture(l.shown), size, true)
 }
 
-// frameDraw draws a new frame into the layer's own textures.
+// frameDraw draws a new frame into the layer's own textures, with its crossfade over it.
 func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
+	size := g.f.Size
+	if g.f.Image != nil {
+		size = g.pictureSz
+	}
+	if x := g.f.Crossfade; x != nil && size.X > 0 && size.Y > 0 {
+		var before *target
+		if l.shown != nil {
+			before = l.picture(l.shown)
+		}
+		l.crossed.begin(f, x.Number, size, before)
+	}
+	l.modelDraw(f, g)
+	l.crossfadeDraw(f, g, size)
+	if fr := g.f; fr.Image == nil && fr.Capture != nil && fr.CaptureSize.X > 0 && fr.CaptureSize.Y > 0 {
+		l.captureRead(f, g)
+	}
+}
+
+// modelDraw draws a new frame but its crossfade.
+func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 	fr := g.f
 	if fr.Image != nil {
 		l.pic.ensure(f, g.pictureSz)
@@ -435,9 +452,6 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	l.gl.fullscreen(f)
 	f.ActiveTexture(glTexture0)
 	l.cur, l.histOK, l.outOK = next, true, fr.Phosphor != nil
-	if fr.Capture != nil && fr.CaptureSize.X > 0 && fr.CaptureSize.Y > 0 {
-		l.captureRead(f, fr)
-	}
 }
 
 // quadsDraw draws qs into the bound framebuffer, whose viewport is size.
@@ -489,13 +503,14 @@ func (l *Layer) skinDraw(f *glimage.Functions, c *cellGL, pic target, size image
 	f.BindVertexArray(glimage.VertexArray{})
 }
 
-// captureRead hands fr's Capture the picture just drawn, at its size.
-func (l *Layer) captureRead(f *glimage.Functions, fr *sceneframe.Frame) {
+// captureRead hands g's Capture the picture just drawn, at its size.
+func (l *Layer) captureRead(f *glimage.Functions, g *frameGL) {
+	fr := g.f
 	sz := fr.CaptureSize
 	l.capture.ensure(f, sz)
 	f.BindFramebuffer(glFramebuffer, l.capture.fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
-	l.gl.showDraw(f, l.out[l.cur], sz, false)
+	l.gl.showDraw(f, *l.picture(g), sz, false)
 	m := image.NewRGBA(image.Rectangle{Max: sz})
 	f.ReadPixels(0, 0, sz.X, sz.Y, glRGBA, glUnsignedByte, m.Pix)
 	fr.Capture(m)

@@ -51,6 +51,8 @@ type Frame struct {
 	// a take (the Record module). It is called on the GPU's goroutine.
 	Capture     func(*image.RGBA)
 	CaptureSize image.Point
+	// Crossfade, when set, gives up the picture shown before it over this one.
+	Crossfade *Crossfade
 	// ModelPersist, when set, is drawn over the first cell.
 	ModelPersist *ModelPersist
 }
@@ -144,4 +146,11 @@ type ModelPersist struct {
 	// Uniforms pose and color the kept lines: the figure's, with M the
 	// view and Now, Life and Gain set.
 	Uniforms linedraw.Uniforms
+}
+
+// Crossfade is a picture given up for another (the Looks bay): what the drawer showed
+// last, before the first frame with this Number, over the frame it comes with.
+type Crossfade struct {
+	Number   int
+	Uniforms linedraw.TransitionUniforms
 }

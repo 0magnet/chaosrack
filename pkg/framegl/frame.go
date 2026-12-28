@@ -63,10 +63,10 @@ func (t *drawTarget) ensure(gl GL, size image.Point) bool {
 // the afterglow kept in hist and the finished picture in out, each two
 // textures taken in turn.
 type framePasses struct {
-	compose, display, show Program
-	lines                  drawTarget
-	hist, out              [2]drawTarget
-	cur                    int
+	compose, display, shown Program
+	lines                   drawTarget
+	hist, out               [2]drawTarget
+	cur                     int
 	// histOK and outOK say hist[cur] and out[cur] hold a frame the next
 	// may build on; drawn says out[cur] holds one to show.
 	histOK, outOK, drawn bool
@@ -99,7 +99,7 @@ func (p *framePasses) programsNew(gl GL) error {
 	link(&p.display, linedraw.FrameDisplayFragment, []string{"uM", "uCrtOld", "uBackdrop", "uHeight"},
 		"uBackdropOK", "uBack", "uTint", "uSize", "uWater", "uAmount", "uAspect2", "uTexel",
 		"uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
-	link(&p.show, frameShowFragment, []string{"uPanel"}, "uSize", "uOrigin")
+	link(&p.shown, frameShowFragment, []string{"uPanel"}, "uSize", "uOrigin")
 	if err != nil {
 		return err
 	}
@@ -120,14 +120,18 @@ func (p *framePasses) draw(d *Drawer, size image.Point, pane image.Rectangle, f 
 	if !p.drawn {
 		return
 	}
+	p.show(d, size, pane, p.out[p.cur].tex, p.out[p.cur].size)
+}
+
+// show draws a finished picture, sized pixels, on the pane.
+func (p *framePasses) show(d *Drawer, size image.Point, pane image.Rectangle, picture any, sized image.Point) {
 	g := d.gl
 	g.FramebufferBind(d.target)
 	g.Viewport(pane.Min.X, size.Y-pane.Max.Y, pane.Dx(), pane.Dy())
-	g.ProgramUse(p.show.Prog)
-	t := &p.out[p.cur]
-	g.TextureBind(0, t.tex)
-	g.Uniform3f(p.show.Uniforms["uSize"], float32(t.size.X), float32(t.size.Y), 0)
-	g.Uniform3f(p.show.Uniforms["uOrigin"], float32(pane.Min.X), float32(size.Y-pane.Max.Y), 0)
+	g.ProgramUse(p.shown.Prog)
+	g.TextureBind(0, picture)
+	g.Uniform3f(p.shown.Uniforms["uSize"], float32(sized.X), float32(sized.Y), 0)
+	g.Uniform3f(p.shown.Uniforms["uOrigin"], float32(pane.Min.X), float32(size.Y-pane.Max.Y), 0)
 	g.VertexArrayBind(d.emptyArray)
 	g.DrawArrays(Triangles, 0, 3)
 	g.Viewport(0, 0, size.X, size.Y)

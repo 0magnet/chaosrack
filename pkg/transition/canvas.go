@@ -33,9 +33,9 @@ type Canvas struct {
 }
 
 // Blend draws step over px, a w by h RGB frame, with old the picture
-// held from before the switch.
+// held from before the switch. A step that is over leaves px as it is.
 func (tc *Canvas) Blend(px, old []byte, w, h int, step Step) {
-	if step.Kind == "" || step.Kind == scenekit.TransitionMorph || len(old) != len(px) || len(px) < w*h*3 {
+	if step.Kind == "" || step.Kind == scenekit.TransitionMorph || step.Progress >= 1 || len(old) != len(px) || len(px) < w*h*3 {
 		return
 	}
 	u := UniformsOf(step, w, h)
