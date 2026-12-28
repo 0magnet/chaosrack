@@ -33,6 +33,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Camera input ✓<br>Video clip playback ✓ | [docs/camera.md](../camera.md) | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video" |
 | Video clip playback ✓<br>Live TV or video streams ✓ | [manual/video.md](../../manual/video.md) | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser" |
 | Live effects on the video ✓ | [manual/video.md](../../manual/video.md) | the Picture module and the effects after it |
+| Analog TV faults (snow, hold, ghosts) ✓ | [manual/video.md](../../manual/video.md) | "sends the video as television was sent, and receives it again" |
 | Video scopes (waveform, vectorscope) ✓ | [manual/video.md](../../manual/video.md) | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it |
 | Video as a 3D shape (Rutt-Etra) ✓ | [docs/models/video.md](../models/video.md) | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead" |
 | Many models side by side ✓ | [manual/display.md](../../manual/display.md) | the Grid module |
@@ -48,7 +49,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Timeline / keyframes ◐ | [docs/scenes.md](../scenes.md) | interpolated keys and the page's key editor |
 | Pitch or note tracking ◐ | [docs/models/audio.md](../models/audio.md) | "The notes heard in the sound say where the ribbon lies and what color it has" |
 | Pitch or note tracking ◐ | [manual/display.md](../../manual/display.md) | NOTE, "the note being played", as a source of color |
-| Analog TV faults (snow, hold, ghosts) ✗<br>Slow-scan TV (a picture sent as sound) ✗<br>Picture played as sound (spectrogram) ✗<br>Projection mapping ✗<br>DMX / lighting ✗<br>The other columns | [docs/features.md](../features.md) | everything the rack does is listed there, and these are not in it |
+| Slow-scan TV (a picture sent as sound) ✗<br>Picture played as sound (spectrogram) ✗<br>Projection mapping ✗<br>DMX / lighting ✗<br>The other columns | [docs/features.md](../features.md) | everything the rack does is listed there, and these are not in it |
 
 ## Synesthesia
 
