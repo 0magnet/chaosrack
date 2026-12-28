@@ -9,7 +9,7 @@ var (
 	DequanB  float32 = 1.833
 	DequanC  float32 = 0.16
 	DequanD  float32 = 0.65
-	DequanE  float32 = 55.0
+	DequanE  float32 = 65.0
 	DequanF  float32 = 20.0
 )
 

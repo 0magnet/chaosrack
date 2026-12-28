@@ -29,16 +29,13 @@ type Deriv func(x, y, z float64) (float64, float64, float64)
 type flowSys struct {
 	dt func() float64 // the mode's BASE dt (live: reads the param var)
 	f  Deriv
-	// fine is f in double precision throughout, for a classic whose f rounds to
-	// float32 as its render loop does.
-	fine Deriv
 }
 
 var flowSystems = map[string]flowSys{}
 
 // classicSys is the native-float32 form of a classic system, used by the ONE
 // shared render loop (generateClassic) — no float64 round-trips in the hot
-// path, unlike the flowSystems wrapper the audio integrator uses.
+// path. What measures or plays a system reads flowSystems.
 type classicSys struct {
 	dt *float32
 	f  func(x, y, z float32) (float32, float32, float32)
@@ -46,19 +43,13 @@ type classicSys struct {
 
 var classicSystems = map[string]classicSys{}
 
-// registerFlow adds a classic float32 system to BOTH registries: native form
-// for the render loop, float64-wrapped for the audio integrator. dt is
-// captured by pointer so param edits are live.
-func registerFlow(mode string, dt *float32, f func(x, y, z float32) (float32, float32, float32), fine Deriv) {
-	classicSystems[mode] = classicSys{dt: dt, f: f}
-	flowSystems[mode] = flowSys{
-		dt: func() float64 { return float64(*dt) },
-		f: func(x, y, z float64) (float64, float64, float64) {
-			a, b, c := f(float32(x), float32(y), float32(z))
-			return float64(a), float64(b), float64(c)
-		},
-		fine: fine,
-	}
+// registerFlow adds a classic system to BOTH registries: its float32 form for
+// the render loop, and f in double precision for all that measures or plays it,
+// where float32's rounding would make a loop look like chaos. dt is captured by
+// pointer so param edits are live.
+func registerFlow(mode string, dt *float32, drawn func(x, y, z float32) (float32, float32, float32), f Deriv) {
+	classicSystems[mode] = classicSys{dt: dt, f: drawn}
+	registerFlow64(mode, dt, f)
 }
 
 // registerFlow64 adds a system whose field is already double precision — the
@@ -262,7 +253,7 @@ var InitCond = map[string][3]float32{
 	"rabinovich":  {-1.0, 0.0, 0.5},
 	"burkeshaw":   {0.6, 0.0, 0.0},
 	"chen":        {-3.0, 2.0, 20.0},
-	"sprott":      {0.63, 0.47, -0.54},
+	"sprott":      {2, 0, 0},
 	"thomas":      {1.0, 0.0, 0.0},
 	"halvorsen":   {-1.48, -1.51, 2.04},
 	"arneodo":     {0.1, 0, 0},

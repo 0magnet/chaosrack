@@ -99,7 +99,7 @@ var shots = []shot{
 	{from: at(11, 0), model: "halvorsen", colors: palette{hues: [3]float64{310, 345, 35}, source: alongX}, pose: [3]float64{0.615, -0.785, 0}, turn: [3]float64{0, 0, 0.12}, draw: longTrail(14000, 22)},
 	{from: at(12, 0), model: "thomas", colors: palette{hues: sea, source: alongZ}, pose: [3]float64{0.6, 0.78, 0}, turn: [3]float64{0.05, 0.1, 0}, draw: longTrail(8000, 18)},
 	{from: at(12, 2), model: "chua", colors: palette{hues: sea, source: alongX}, pose: [3]float64{0.75, 0.8, 0}, turn: [3]float64{0.03, 0.1, 0}, draw: longTrail(9000, 38)},
-	{from: at(13, 0), model: "threescroll", colors: palette{hues: [3]float64{285, 230, 180}, source: alongX}, pose: [3]float64{0.5, 0.6, 0}, turn: [3]float64{0.03, 0.08, 0}, draw: longTrail(12000, 20)},
+	{from: at(13, 0), model: "threescroll", colors: palette{hues: [3]float64{285, 230, 180}, source: alongX}, pose: [3]float64{0.5, 0.6, 0}, turn: [3]float64{0.03, 0.08, 0}, draw: threeScrollLoop},
 	{from: at(13, 2), model: "rossler", colors: palette{hues: [3]float64{230, 190, 140}, source: alongX}, pose: [3]float64{3.0, 0, 0}, turn: [3]float64{0.03, 0, 0.12}, draw: longTrail(12000, 40)},
 	// A map's sixty thousand points, other numbers on every half beat.
 	{from: at(14, 0), model: "clifford", draw: func(m moment, set map[string]any, out *scenekit.Out) {
@@ -268,4 +268,11 @@ func soloTau(beat int) float64 {
 	pitch := solos()[beat].Pitch
 	hz := 440 * math.Pow(2, (pitch-69)/12)
 	return math.Round(sampleRate / hz * soloShares[beat])
+}
+
+// threeScrollLoop is the Three-Scroll at the constant it opened at when this
+// was made, where it is a loop.
+func threeScrollLoop(m moment, set map[string]any, out *scenekit.Out) {
+	longTrail(12000, 20)(m, set, out)
+	set["tscroll-d"] = 0.65
 }

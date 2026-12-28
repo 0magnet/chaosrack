@@ -12,7 +12,7 @@ var (
 	ThreeScrollA  float32 = 40.0
 	ThreeScrollB  float32 = 0.833
 	ThreeScrollC  float32 = 0.6
-	ThreeScrollD  float32 = 0.65
+	ThreeScrollD  float32 = 0.7
 	ThreeScrollE  float32 = 20.0
 )
 

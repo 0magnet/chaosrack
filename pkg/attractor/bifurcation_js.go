@@ -282,7 +282,7 @@ func (b *bifurcation) linkSweepWrite(w *strings.Builder) {
 		w.WriteString("&" + LinkBifSweep + "=" + id)
 	}
 	for _, p := range attractorParams[b.lastFlowMode] {
-		if linkCarries(p) {
+		if linkCarries(p) || openingMoved(b.lastFlowMode, p.ID) {
 			w.WriteString("&p." + p.ID + "=" + permaFmt(*p.Value))
 		}
 	}

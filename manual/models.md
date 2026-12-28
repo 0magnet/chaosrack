@@ -56,6 +56,7 @@ dz/dt = c + az − z³/3 − (x² + y²)(1 + ez) + fzx³
 <!-- key: model.sprott -->
 Sprott Attractor — One of many simple chaotic systems cataloged by Julien Clinton Sprott.
 These systems were discovered through systematic computer searches for chaotic flows with minimal terms, demonstrating that chaos can arise from remarkably simple equations.
+This one holds [a strange attractor and, nested inside it, quiet tori](https://sprott.physics.wisc.edu/pubs/paper423.htm): where a path starts decides which it follows, and the rack starts on the attractor.
 
 ```text
 dx/dt = y + Axy + xz

@@ -532,6 +532,7 @@ const openingLink = "op=1&lw=2"
 // flowLinks are the flows whose loops drifted off or stayed small in the
 // figure renderer's frame, and those whose still needs a pose of its own.
 var flowLinks = map[string]string{
+	"dequanli":     "p.dequan-e=65&lw=2&gs=1&gc=4&rot=20,0,0",
 	"moorespiegel": "lw=2&gs=0&gc=4&rot=-90,50,90",
 	"chua":         "lw=2&gs=0&gc=4&rot=90,0,0", "arneodo": "lw=2&gs=0&gc=4&rot=20,0,0",
 	"finance": "z=-30&lw=2&gs=1&gc=4&rot=20,0,0", "bouali": "z=-55&lw=2&gs=1&gc=4&rot=20,0,0",

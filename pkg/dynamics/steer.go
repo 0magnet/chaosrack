@@ -301,9 +301,6 @@ func steerFieldOf(mode string) (Deriv4, bool) {
 		return nil, false
 	}
 	f := s.f
-	if s.fine != nil {
-		f = s.fine
-	}
 	return func(x, y, z, _ float64) (float64, float64, float64, float64) {
 		a, b, c := f(x, y, z)
 		return a, b, c, 0
@@ -424,9 +421,6 @@ func FlowHeld(mode string) (step HeldStep, ok bool) {
 	s := steerFor(mode, false)
 	if s == nil {
 		return nil, false
-	}
-	if fine := flowSystems[mode].fine; fine != nil {
-		f = fine
 	}
 	return s.heldStep(f), true
 }

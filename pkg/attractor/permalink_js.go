@@ -275,6 +275,9 @@ func (pe *permalinkState) serializeState() string {
 	if run.selectedMode == modelSoundTube.Key && b.Len() > len(run.selectedMode) && *surfaceKnob(modelSoundTube.Key, "soundtube-look") == 0 {
 		b.WriteString("&" + tubeLook + "=0") // see tubeLinkSolid
 	}
+	if b.Len() > len(run.selectedMode) {
+		writeOpeningsMoved(&b)
+	}
 	if !opening.off && b.Len() > len(run.selectedMode) {
 		b.WriteString("&" + LinkOpening + "=1")
 	}
@@ -990,3 +993,13 @@ func refitRestoredCustom() {
 
 // isColorKey is whether k carries a color, written without its #.
 func isColorKey(k string) bool { return k == "cb" || k == "cm" || k == "ct" || k == "cg" }
+
+// writeOpeningsMoved says the constants openingsWere names that writeParams
+// left out for being as the model opens.
+func writeOpeningsMoved(b *strings.Builder) {
+	for _, p := range attractorParams[run.selectedMode] {
+		if openingMoved(run.selectedMode, p.ID) && !linkCarries(p) {
+			b.WriteString("&p." + paramKey(p.ID) + "=" + permaFmt(*p.Value))
+		}
+	}
+}

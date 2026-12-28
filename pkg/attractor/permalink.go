@@ -136,7 +136,9 @@ func tubeLinkSolid(h string) string {
 
 // migrateHash is link h as it is written now: to what a folded model has become,
 // and with the effects as their knobs have them.
-func migrateHash(h string) string { return effectLinkMigrate(ruttColorLink(foldedLink(h))) }
+func migrateHash(h string) string {
+	return openingLink(effectLinkMigrate(ruttColorLink(foldedLink(h))))
+}
 
 // foldedLink rewrites a link to a folded model as a link to what it is now,
 // keeping everything else it carries. Anything else comes back unchanged.

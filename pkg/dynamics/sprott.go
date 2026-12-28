@@ -1,25 +1,19 @@
 package dynamics
 
-// The integration step and parameters of the Sprott system.
+// The integration step and parameters of the Sprott system: Sprott, A dynamical
+// system with a strange attractor and invariant tori, Phys. Lett. A 378 (2014).
 //
-// a=1.60, b=1.85, chosen by a Lyapunov-exponent parameter sweep (λ≈0.17)
-// with every sampled neighbor also chaotic. That sweep stepped forward Euler,
-// as the page did then, and under it the old 1.9/2.0 defaults and the
-// literature's 2.07/1.79 sat in periodic windows; those two have not been
-// measured under RK4. Measured again under RK4 (analysis.MeasureLongRun),
-// 1.60/1.85 holds: λ≈0.1–0.2 to t=9300, at this step and a quarter of it,
-// every neighbor 0.05 away too.
+// a=b=2 are the paper's, and which figure is drawn is up to the start: from
+// (2, 0, 0), its row in InitCond, the strange attractor (λ≈0.05), and from
+// nearer the middle one of the tori nested in it (λ=0).
 //
-// dt=0.04 rather than 0.005, which is how much of the attractor a trail shows
-// rather than which attractor it is: RK4 here agrees with a quarter of the
-// step. One circuit of this system takes tens of time units, and the page's
-// 20,000-point trail at 0.005 was 100 of them — two or three loops, a thin
-// figure that read as a collapsed one. At 0.04 the trail is 800, and the
-// swirl and the sheets folding through it are all there at once.
+// dt=0.04 rather than 0.005 is how much of the attractor a trail shows: one
+// circuit takes tens of time units, and the page's 20,000-point trail is 800 of
+// them at this step and 100 at that. λ is the same at both.
 var (
 	SprottDT float32 = 0.04
-	SprottA  float32 = 1.6
-	SprottB  float32 = 1.85
+	SprottA  float32 = 2
+	SprottB  float32 = 2
 )
 
 // sprottDeriv is the vector field — single definition shared with flowreg.

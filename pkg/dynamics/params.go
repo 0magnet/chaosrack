@@ -127,8 +127,8 @@ var params = map[string][]Param{
 	},
 	"sprott": {
 		{"sprott-dt", "dt", &SprottDT, 0.04, 0.001, 0.05, 0.001},
-		{"sprott-a", "a", &SprottA, 1.6, 0.1, 5, 0.01},
-		{"sprott-b", "b", &SprottB, 1.85, 0.1, 5, 0.01},
+		{"sprott-a", "a", &SprottA, 2, 0.1, 5, 0.01},
+		{"sprott-b", "b", &SprottB, 2, 0.1, 5, 0.01},
 	},
 	"thomas": {
 		{"thomas-dt", "dt", &ThomasDT, 0.05, 0.001, 0.1, 0.001},
@@ -181,7 +181,7 @@ var params = map[string][]Param{
 		{"dequan-b", "b", &DequanB, 1.833, 0.1, 5, 0.001},
 		{"dequan-c", "c", &DequanC, 0.16, 0.01, 1, 0.01},
 		{"dequan-d", "d", &DequanD, 0.65, 0.1, 2, 0.01},
-		{"dequan-e", "e", &DequanE, 55.0, 10, 80, 0.1},
+		{"dequan-e", "e", &DequanE, 65.0, 10, 80, 0.1},
 		{"dequan-f", "f", &DequanF, 20.0, 5, 30, 0.1},
 	},
 	"threescroll": {
@@ -189,7 +189,7 @@ var params = map[string][]Param{
 		{"tscroll-a", "a", &ThreeScrollA, 40.0, 10, 60, 0.1},
 		{"tscroll-b", "b", &ThreeScrollB, 0.833, 0.1, 3, 0.001},
 		{"tscroll-c", "c", &ThreeScrollC, 0.6, 0.01, 2, 0.01},
-		{"tscroll-d", "d", &ThreeScrollD, 0.65, 0.1, 2, 0.01},
+		{"tscroll-d", "d", &ThreeScrollD, 0.7, 0.1, 2, 0.01},
 		{"tscroll-e", "e", &ThreeScrollE, 20.0, 5, 30, 0.1},
 	},
 	"wangsun": {

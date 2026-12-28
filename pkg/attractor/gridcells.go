@@ -537,7 +537,7 @@ func (c *GridCells) Link(shared string, n int, value func(id string) (v float64,
 			key := strings.TrimPrefix(p.ID, model+"-")
 			if _, own := c.own[i][p.ID]; !own && model != shared && value != nil {
 				v, ok := value(p.ID)
-				if def, known := gridModelDefault(model, p.ID); ok && known && float32(v) != float32(def) {
+				if def, known := gridModelDefault(model, p.ID); ok && known && (float32(v) != float32(def) || openingMoved(model, p.ID)) {
 					vals = append(vals, key+":"+strconv.FormatFloat(v, 'g', -1, 32))
 				}
 				continue
