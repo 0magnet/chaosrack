@@ -34,18 +34,26 @@ Collections of chaotic systems, which also lead to the paper of each:
   dysts. It was the largest collection of named systems we knew of when we began
 - [Meier's pages on attractors](http://www.3d-meier.de/tut19/Seite0.html) — in German,
   over 100 flows and over 100 maps with formulas, constants and pictures, made with
-  plugins for Cinema 4D. The second source of many of chaosrack's flows
+  plugins for Cinema 4D. The second source of many of chaosrack's flows, and the only one
+  we have for 43 of its maps, each of which says so
 - [Meier's pages on curves and IFS](http://www.3d-meier.de/tut24/Seite1.html) — in German,
-  the tiles, the maple leaf and the labyrinth of the Chaos Game, and more of both
+  the tiles, the maple leaf, the labyrinth, the dendrites, the spirals and more of the Chaos
+  Game's figures
 - [Larry Riddle's Classic Iterated Function Systems](https://larryriddle.agnesscott.org/ifs/ifs.htm)
   — each with its construction, its dimension and its history: the source of most of the
   Fractal Curve's and the Chaos Game's figures. His
   [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/) draws your own, on Windows
 - [Wikipedia's list of fractals by dimension](https://en.wikipedia.org/wiki/List_of_fractals_by_Hausdorff_dimension)
   — the dimensions that chaosrack's curves are tested against
+- [Plane-filling curves on all uniform grids](https://arxiv.org/abs/1607.02433) by J. Arndt
+  and J. Handl, for Dekking's quintet curve, and
+  [Robert Dickau's L-systems](https://www.robertdickau.com/lsys2d.html), for the one of 32 segments
 - [Paul Bourke's pages on fractals](http://paulbourke.net/fractals/) — formulas and pictures
   of maps such as [Svensson's](https://paulbourke.net/fractals/peterdejong/), of ferns and of
   most rules of the Escape Map
+- [Kalles Fraktaler's manual](https://mathr.co.uk/kf/manual.html) and
+  [Ultra Fractal's](https://ultrafractal.com/help/formulas/standard/magnet.html) — many more
+  rules like the Escape Map's, for programs that zoom far deeper: its Buffalo and Magnet II
 - [Fractint](https://fractint.net/) — the fractal program of the 1990s, whose documentation
   has the formulas of the Popcorn, Martin's and Pickover's 3-D map, and
   [XaoS](https://xaos-project.github.io/), which zooms into such sets without a stop
@@ -53,6 +61,8 @@ Collections of chaotic systems, which also lead to the paper of each:
   [quasiperiodically forced maps](https://arxiv.org/abs/nlin/0506047) by Jalnine, Kuznetsov
   and Osbaldestin, and [maps that are zero far out](https://arxiv.org/abs/1310.5417) by Joshi
   and Blackmore — papers behind three of the maps
+- [Stirring by chaotic advection](https://doi.org/10.1017/s0022112084001233), H. Aref, 1984 —
+  the two whirls that take turns, chaosrack's Blinking Vortex
 - [New chaotic and hyperchaotic systems: a literature survey](https://doi.org/10.15388/NA.2016.6.3)
   — A. Lassoued and O. Boubaker's list of 2016, with equations and constants, and the
   second source of most of chaosrack's hyperchaotic flows

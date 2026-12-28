@@ -12,10 +12,10 @@ const longRunFloor = 0.005
 
 // conservative flows have no attractor to contract onto: Sprott A, the
 // Nosé–Hoover oscillator, fills a volume rather than collapsing onto a set, and
-// so do two steady flows of a fluid, Hénon–Heiles, the spring and the nucleus.
+// so do three flows of a fluid, Hénon–Heiles, the spring and the nucleus.
 var conservative = map[string]bool{
 	"sprotta": true, "stokesdrop": true, "stretchtwistfold": true, "henonheiles": true,
-	"drivenseventh": true, "quadrupole": true,
+	"drivenseventh": true, "quadrupole": true, "blinkingvortex": true,
 }
 
 // Every flow, at its defaults, is chaotic as the equations are, not as one

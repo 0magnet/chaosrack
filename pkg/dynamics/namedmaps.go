@@ -1,6 +1,9 @@
 package dynamics
 
-import "math"
+import (
+	"math"
+	"strconv"
+)
 
 // NamedMap is a published map, described in one place as a NamedFlow is.
 type NamedMap struct {
@@ -76,8 +79,16 @@ const lineOrbits = 400
 func lineMap(key, label, ring string, start float64, constants []FlowConstant, equation string, source string, step func(k []float32, a, y float64) float64) *NamedMap {
 	wide := 1.0
 	switch key {
-	case "rickermap":
+	case "rickermap", "rickerschreiber":
 		wide = 3
+	case "glendinningmap":
+		wide = 0.5
+	case "vghmap", "waveletmap", "sinesquaremap":
+		wide = 2
+	case "bellowsmap":
+		wide = 4
+	case "rickerclark":
+		wide = 5
 	case "rationalline":
 		wide = 8
 	}
@@ -98,10 +109,22 @@ func lineMap(key, label, ring string, start float64, constants []FlowConstant, e
 
 // lineBelow is 1 for a map that has a figure below 0 as above it.
 func lineBelow(key string) int {
-	if key == "cubicmap" {
+	if key == "cubicmap" || key == "wadamap" || key == "datmap" {
 		return 1
 	}
 	return 0
+}
+
+// meierPage is the source of a map read on one page of Jürgen Meier's and
+// nowhere else.
+func meierPage(part string, page int) string {
+	return "only on Jürgen Meier's page, http://www.3d-meier.de/" + part + "/Seite" + strconv.Itoa(page) + ".html"
+}
+
+// linePage is a lineMap that is only on that page.
+func linePage(page int, m *NamedMap) *NamedMap {
+	m.Source, m.Check = meierPage("tut19", page), FlowCheckPage
+	return m
 }
 
 // turnsPart is what is left of v without its whole part.
@@ -163,6 +186,91 @@ var NamedMaps = []*NamedMap{
 		[]FlowConstant{{"a", "a", 0.5, 0, 1, 0.001}, {"span", "span", 0.5, 0, 0.5, 0.001}}, "1/(0.1 + y^2) - (a + span*x/8)*y",
 		"Lu and others 2004, as quoted by E. Zeraoulia and J. C. Sprott, Int. J. Bifurcation Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325; as in Meier",
 		func(_ []float32, a, y float64) float64 { return 1/(0.1+y*y) - a*y }),
+	linePage(162, lineMap("intermittencymap", "Intermittency Map", "inter", 0.123,
+		[]FlowConstant{{"a", "a", 0.6, 0.01, 0.99, 0.001}, {"span", "span", 0.35, 0, 0.5, 0.001}, {"epsilon", "ε", 0.01, 0, 0.5, 0.001}},
+		"(1 + sign(a + span*x - y))/2*(epsilon + y + (1 - epsilon - a - span*x)*(y/(a + span*x))^2) + (1 + sign(y - a - span*x))/2*(y - a - span*x)/(1 - a - span*x)", "",
+		func(k []float32, a, y float64) float64 {
+			if y <= a {
+				e := float64(k[2])
+				return e + y + (1-e-a)*(y/a)*(y/a)
+			}
+			return (y - a) / (1 - a)
+		})),
+	linePage(163, lineMap("piecewisemap", "Piecewise Map", "piece", 0.123,
+		[]FlowConstant{{"a", "a", 0.26, 0.01, 0.49, 0.001}, {"span", "span", 0.2, 0, 0.24, 0.001}},
+		"(1 + sign(a + span*x - min(y, 1 - y)))/2*min(y, 1 - y)/(a + span*x) + (1 + sign(min(y, 1 - y) - a - span*x))/2*(min(y, 1 - y) - a - span*x)/(1/2 - a - span*x)", "",
+		func(_ []float32, a, y float64) float64 {
+			if y = min(y, 1-y); y < a {
+				return y / a
+			}
+			return (y - a) / (0.5 - a)
+		})),
+	linePage(164, lineMap("iterativesine", "Iterative Sine Map", "isin", 0.123,
+		[]FlowConstant{{"a", "a", 1.6, 0.1, 5, 0.001}, {"span", "span", 1.5, 0, 2, 0.001}}, "sin((a + span*x)*pi/y)", "",
+		func(_ []float32, a, y float64) float64 { return math.Sin(a * math.Pi / y) })),
+	linePage(172, lineMap("rickerclark", "Ricker-Clark Map", "clark", 0.51,
+		[]FlowConstant{{"a", "a", 6, 0, 10, 0.001}, {"span", "span", 3.5, 0, 5, 0.001}, {"b", "b", 0.5, 0, 1, 0.001}}, "b*y + (1 - b)*y*exp((a + span*x/5)*(1 - y))", "",
+		func(k []float32, a, y float64) float64 { b := float64(k[2]); return b*y + (1-b)*y*math.Exp(a*(1-y)) })),
+	linePage(173, lineMap("rickerschreiber", "Ricker-Schreiber Map", "schr", 0.51,
+		[]FlowConstant{{"a", "a", 4.4, 0, 6, 0.001}, {"span", "span", 0.55, 0, 3, 0.001}, {"b", "b", 0.9, 0, 2, 0.001}}, "b*y/(1 + b*y)*y*exp((a + span*x/3)*(1 - y))", "",
+		func(k []float32, a, y float64) float64 {
+			b := float64(k[2]) * y
+			return b / (1 + b) * y * math.Exp(a*(1-y))
+		})),
+	linePage(174, lineMap("bellowsmap", "Bellows Map", "bell", 0.51,
+		[]FlowConstant{{"a", "a", 6, 0, 40, 0.01}, {"span", "span", 5, 0, 10, 0.01}, {"b", "b", 6, 1, 12, 0.01}}, "(a + span*x/4)*y/(1 + y^b)", "",
+		func(k []float32, a, y float64) float64 { return a * y / (1 + math.Pow(y, float64(k[2]))) })),
+	linePage(175, lineMap("vghmap", "Varley-Gradwell-Hassell Map", "vgh", 0.51,
+		[]FlowConstant{{"b", "b", 3, 0, 6, 0.001}, {"span", "span", 2, 0, 3, 0.001}, {"a", "a", 3, 0.1, 5, 0.001}, {"c", "c", 1, 0.1, 2, 0.001}},
+		"a*y*((1 + sign(c - y))/2 + (1 + sign(y - c))/2*y^(-b - span*x/2))", "",
+		func(k []float32, b, y float64) float64 {
+			a := float64(k[2])
+			if y <= float64(k[3]) {
+				return a * y
+			}
+			return a * math.Pow(y, 1-b)
+		})),
+	linePage(177, lineMap("avrutinschanz", "Avrutin-Schanz Map", "avru", 0.1,
+		[]FlowConstant{{"c", "c", 0.55, -1, 1.5, 0.001}, {"span", "span", 0.45, 0, 1, 0.001}, {"a", "a", 0.05, 0.01, 1, 0.001}, {"b", "b", 2.1, -2, 3, 0.001}},
+		"(1 + sign(y))/2*(y - a) + (1 - sign(y))/2*(b*y + c + span*x)", "",
+		func(k []float32, c, y float64) float64 {
+			if y < 0 {
+				return float64(k[3])*y + c
+			}
+			return y - float64(k[2])
+		})),
+	linePage(180, lineMap("sinelogistic", "Squared Sine Logistic Map", "sqlog", 0.123,
+		[]FlowConstant{{"a", "a", 1.05, -0.5, 4, 0.001}, {"span", "span", 1.05, 0, 2, 0.001}, {"b", "b", 0.6, 0, 1, 0.001}}, "(a + span*x)*y*(1 - y) + b*sin(tau*y)^2", "",
+		func(k []float32, a, y float64) float64 {
+			s := math.Sin(2 * math.Pi * y)
+			return a*y*(1-y) + float64(k[2])*s*s
+		})),
+	linePage(185, lineMap("schustermap", "Schuster Map", "schu", 0.123,
+		[]FlowConstant{{"p", "p", 2, 0.5, 5, 0.001}, {"span", "span", 1, 0, 2, 0.001}, {"a", "a", 1, 0, 3, 0.001}}, "y + a*y^(p + span*x) - floor(y + a*y^(p + span*x))", "",
+		func(k []float32, z, y float64) float64 { return turnsPart(y + float64(k[2])*math.Pow(y, z)) })),
+	linePage(186, lineMap("glendinningmap", "Glendinning Map", "glen", 0.123,
+		[]FlowConstant{{"c", "c", 0.1, -1, 3, 0.001}, {"span", "span", 0.2, 0, 2, 0.001}, {"a", "a", 0.5, 0, 1, 0.001}, {"b", "b", 2, 0, 3, 0.001}},
+		"c + 2*span*x + a*min(y, 0) - b*sqrt(max(y, 0))", "",
+		func(k []float32, c, y float64) float64 {
+			return c + float64(k[2])*min(y, 0) - float64(k[3])*math.Sqrt(max(y, 0))
+		})),
+	linePage(195, lineMap("waveletmap", "Wavelet Map", "wave", 0.1,
+		[]FlowConstant{{"a", "a", -0.25, -2, 2, 0.001}, {"span", "span", 1.75, 0, 2, 0.001}, {"b", "b", 2.1, 0, 3, 0.001}}, "b*(1 - y^2)*exp(-(y + a + span*x/2)^2/2)", "",
+		func(k []float32, a, y float64) float64 { return float64(k[2]) * (1 - y*y) * math.Exp(-(y+a)*(y+a)/2) })),
+	linePage(196, lineMap("wadamap", "Wada-Kitatsuji-Nishio Map", "wada", 0.1,
+		[]FlowConstant{{"a", "a", 5.55, 4, 12, 0.001}, {"span", "span", 0.8, 0, 3, 0.001}, {"b", "b", 10, 9, 11, 0.001}, {"c", "c", 4.1, 3, 4.3, 0.001}}, "(a + span*x)*y^5 - b*y^3 + c*y", "",
+		func(k []float32, a, y float64) float64 {
+			s := y * y
+			return y * (a*s*s - float64(k[2])*s + float64(k[3]))
+		})),
+	linePage(201, lineMap("datmap", "Double Tent Map", "dat", 0.123,
+		[]FlowConstant{{"a", "a", 2.1, 0, 4, 0.001}, {"span", "span", 1.85, 0, 2, 0.001}}, "sign(y)*(1 - (a + span*x)*abs(abs(y) - 1/2))", "",
+		func(_ []float32, a, y float64) float64 {
+			return math.Copysign(1, y) * (1 - a*math.Abs(math.Abs(y)-0.5))
+		})),
+	linePage(203, lineMap("sinesquaremap", "Sine Square Map", "sinsq", 0.5,
+		[]FlowConstant{{"a", "a", 2.9, 0, 5, 0.001}, {"span", "span", 1.1, 0, 2, 0.001}, {"b", "b", 1.8, 0, 3.14, 0.001}}, "(a + span*x/2)*sin(y - b)^2", "",
+		func(k []float32, a, y float64) float64 { s := math.Sin(y - float64(k[2])); return a * s * s })),
 
 	{
 		Key: "lozi", Label: "Lozi Map", Set: "bend", Ring: "lozi",
@@ -224,6 +332,61 @@ var NamedMaps = []*NamedMap{
 		Start:  [3]float64{0.1, 0.1},
 		Source: "A. Yu. Jalnine, S. P. Kuznetsov and A. H. Osbaldestin, arXiv nlin/0506047", Check: FlowCheckRead,
 	},
+	{
+		Key: "modifiedlozi", Label: "Modified Lozi Map", Set: "bend", Ring: "mlozi",
+		Constants: []FlowConstant{{"a", "a", -1.8, -2, 1.5, 0.001}, {"b", "b", 0.3, -0.5, 0.5, 0.001}},
+		Equations: [3]string{"1 + a*(abs(x) - y^2) + y", "b*x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return 1 + a*(math.Abs(x)-y*y) + y, b * x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 55), Check: FlowCheckPage,
+	},
+	{
+		Key: "marottolorenz", Label: "Marotto-Lorenz Map", Set: "bend", Ring: "maro",
+		Constants: []FlowConstant{{"a", "a", 2.5, 0, 3, 0.001}, {"b", "b", 2, 0, 3, 0.001}},
+		Equations: [3]string{"(1 - a*x - b*y)*(a*x + b*y)", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return (1 - a*x - b*y) * (a*x + b*y), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 129), Check: FlowCheckPage,
+	},
+	{
+		Key: "businesscycle", Label: "Business Cycle Map", Set: "bend", Ring: "busi",
+		Constants: []FlowConstant{{"a", "a", 1.15, 0, 1.5, 0.001}, {"b", "b", 0.6, 0, 1.6, 0.001}},
+		Equations: [3]string{"x + y", "a*y - (a + 1)*y^3 - b*x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return x + y, a*y - (a+1)*y*y*y - b*x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 182), Check: FlowCheckPage,
+	},
+	{
+		Key: "belykhline", Label: "Belykh Map (Signs)", Set: "bend", Ring: "bely",
+		Constants: []FlowConstant{{"a", "a", 1.5, 0, 1.7, 0.001}, {"b", "b", 0.3, -0.5, 0.5, 0.001}},
+		Equations: [3]string{"sign(x) - a*x + b*y", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return math.Copysign(1, x) - a*x + b*y, x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 200), Check: FlowCheckPage,
+	},
+	{
+		Key: "kanekolozi", Label: "Kaneko's Map", Set: "bend", Ring: "kane",
+		Constants: []FlowConstant{{"a", "a", 0.1, -0.5, 0.9, 0.001}, {"d", "d", 1.23, 0, 2, 0.001}},
+		Equations: [3]string{"a*x + (1 - a)*(1 - d*abs(y))", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, d := float64(k[0]), float64(k[1])
+			return a*x + (1-a)*(1-d*math.Abs(y)), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut5", 18), Check: FlowCheckPage,
+	},
 
 	{
 		Key: "svensson", Label: "Svensson", Set: "sine", Ring: "sven",
@@ -277,6 +440,95 @@ var NamedMaps = []*NamedMap{
 		},
 		Start:  [3]float64{0.1, 0.1, 0.1},
 		Source: "C. A. Pickover, Computers, Pattern, Chaos and Beauty, 1990; as in Fractint's documentation", Check: FlowCheckSecond,
+	},
+	{
+		Key: "kakadumap", Label: "Kakadu Map", Set: "sine", Ring: "kaka",
+		Constants: []FlowConstant{{"a", "a", 0.7, -2, 2, 0.001}, {"b", "b", 1.2, 0, 2, 0.001}, {"c", "c", 0.21, -1, 1, 0.001}},
+		Equations: [3]string{"y*(1 + sin(a*x)) - b*sqrt(abs(x))", "c - x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b, c := float64(k[0]), float64(k[1]), float64(k[2])
+			return y*(1+math.Sin(a*x)) - b*math.Sqrt(math.Abs(x)), c - x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut5", 14), Check: FlowCheckPage,
+	},
+	{
+		Key: "popcornsquare", Label: "Popcorn (Square)", Set: "sine", Ring: "popq",
+		Constants: []FlowConstant{{"a", "a", 0.5, 0, 3, 0.001}, {"b", "b", 3, 0, 6, 0.001}},
+		Equations: [3]string{"a*sin(y + tan(b*y))", "a*sin(x + tan(b*x))"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return a * math.Sin(y+math.Tan(b*y)), a * math.Sin(x+math.Tan(b*x)), 0
+		},
+		Start:  [3]float64{0.1, 0.2},
+		Source: meierPage("tut19", 61), Check: FlowCheckPage,
+	},
+	{
+		Key: "sinedelay", Label: "Sine Map (2D)", Set: "sine", Ring: "sin2",
+		Constants: []FlowConstant{{"a", "a", 2.25, 0, 3, 0.001}, {"b", "b", 0.3, -0.9, 0.9, 0.001}},
+		Equations: [3]string{"y", "a*sin(x) + b*y"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return y, a*math.Sin(x) + b*y, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 114), Check: FlowCheckPage,
+	},
+	{
+		Key: "caolai", Label: "Cao-Lai Map", Set: "sine", Ring: "caol",
+		Constants: []FlowConstant{{"a", "a", 3.7, 0, 4, 0.001}, {"b", "b", 5, 0, 8, 0.001}},
+		Equations: [3]string{"a*x*(1 - x)", "b/tau*x*sin(tau*y)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return a * x * (1 - x), b / (2 * math.Pi) * x * math.Sin(2*math.Pi*y), 0
+		},
+		Start:  [3]float64{0.3, 0.3},
+		Source: meierPage("tut19", 120), Check: FlowCheckPage,
+	},
+	{
+		Key: "nishikawakaneko", Label: "Nishikawa-Kaneko Map", Set: "sine", Ring: "nish",
+		Constants: []FlowConstant{{"a", "a", 3, 0, 4, 0.001}, {"b", "b", 0.157, 0, 0.3, 0.001}},
+		Equations: [3]string{"a*x*(1 - x) + b*sin(tau*y)", "y + (sqrt(5) - 1)/2 - floor(y + (sqrt(5) - 1)/2)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return a*x*(1-x) + b*math.Sin(2*math.Pi*y), turnsPart(y + goldenTurn), 0
+		},
+		Start:   [3]float64{0.5, 0.1},
+		Regular: "its attractor is a fractal without chaos, as the forced logistic map's is",
+		Source:  meierPage("tut19", 122), Check: FlowCheckPage,
+	},
+	{
+		Key: "sinesine", Label: "Sine Sine Map", Set: "sine", Ring: "sins",
+		Constants: []FlowConstant{{"a", "a", 2.5, -6, 6, 0.001}},
+		Equations: [3]string{"sin(x) - sin(a*y)", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			return math.Sin(x) - math.Sin(a*y), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 187), Check: FlowCheckPage,
+	},
+	{
+		Key: "serpentinemap", Label: "Serpentine Map", Set: "sine", Ring: "serp",
+		Constants: []FlowConstant{{"a", "a", 4, 0, 14, 0.001}},
+		Equations: [3]string{"atan(1/tan(2^a*x))", "sin(2^(a + 1)*y)/2"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			return math.Atan(1 / math.Tan(math.Exp2(a)*x)), math.Sin(2*math.Exp2(a)*y) / 2, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 188), Check: FlowCheckPage,
+	},
+	{
+		Key: "crosschaotic", Label: "Cross Chaotic Map", Set: "sine", Ring: "cros",
+		Constants: []FlowConstant{{"a", "a", 2, 0, 2, 0.001}, {"b", "b", 4, 1, 8, 0.001}},
+		Equations: [3]string{"1 - a*y^2", "cos(b*acos(max(-1, min(1, x))))"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return 1 - a*y*y, math.Cos(b * math.Acos(max(-1, min(1, x)))), 0
+		},
+		Start:  [3]float64{0.15, 0.2},
+		Source: meierPage("tut19", 189), Check: FlowCheckPage,
 	},
 
 	{
@@ -380,6 +632,128 @@ var NamedMaps = []*NamedMap{
 		Start:  [3]float64{0.1, 0.2},
 		Source: "K. Kaneko, Prog. Theor. Phys. 69 (1983), 1427-1442; as in arXiv 1512.08947", Check: FlowCheckSecond,
 	},
+	{
+		Key: "metzlermap", Label: "Metzler Map", Set: "fold", Ring: "metzl",
+		Constants: []FlowConstant{{"h", "h", 0.684, 0, 0.7, 0.001}},
+		Equations: [3]string{"x + h*(x - x^2 + y)", "y + h*(y - y^2 + x)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			h := float64(k[0])
+			return x + h*(x-x*x+y), y + h*(y-y*y+x), 0
+		},
+		Start:  [3]float64{0.1, 0.2},
+		Source: meierPage("tut5", 12), Check: FlowCheckPage,
+	},
+	{
+		Key: "lauweriermap", Label: "Lauwerier Map", Set: "fold", Ring: "lauw",
+		Constants: []FlowConstant{{"a", "a", 3, 0, 3.2, 0.001}, {"b", "b", 2, 0, 3, 0.001}},
+		Equations: [3]string{"y", "x - y + a*x*y - b*y^2"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return y, x - y + a*x*y - b*y*y, 0
+		},
+		Start:  [3]float64{0.5, 0.5},
+		Source: meierPage("tut5", 15), Check: FlowCheckPage,
+	},
+	{
+		Key: "knitmap", Label: "Knitting Map", Set: "fold", Ring: "knit",
+		Constants: []FlowConstant{{"a", "a", 0.5, 0, 1, 0.001}, {"b", "b", 1.1, 0, 1.3, 0.001}},
+		Equations: [3]string{"a*x - b*y + (1 - a)*max(-1, min(1, 2*x))", "b*x + a*y - b*max(-1, min(1, 2*x))"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return a*x - b*y + (1-a)*max(-1, min(1, 2*x)), b*x + a*y - b*max(-1, min(1, 2*x)), 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut5", 24), Check: FlowCheckPage,
+	},
+	{
+		Key: "hourglassmap", Label: "Hourglass Map", Set: "fold", Ring: "hour",
+		Constants: []FlowConstant{{"a", "a", 1.85, 0, 2, 0.001}},
+		Equations: [3]string{"x*(a - y^2)", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			return x * (a - y*y), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 71), Check: FlowCheckPage,
+	},
+	{
+		Key: "sunflowermap", Label: "Sunflower Map", Set: "fold", Ring: "sunf",
+		Constants: []FlowConstant{{"a", "a", -1.76, -2, 0, 0.001}, {"b", "b", 2, 0, 3, 0.001}, {"c", "c", 0.1, 0, 1, 0.001}, {"d", "d", 0.75, 0.1, 2, 0.001}},
+		Equations: [3]string{"(a + b*x)*(x + y)/(1 + c*x^2 + d*y^2)", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b, c, d := float64(k[0]), float64(k[1]), float64(k[2]), float64(k[3])
+			return (a + b*x) * (x + y) / (1 + c*x*x + d*y*y), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 72), Check: FlowCheckPage,
+	},
+	{
+		Key: "flamesmap", Label: "Flames Map", Set: "fold", Ring: "flam",
+		Constants: []FlowConstant{{"a", "a", 2.5, 0, 4, 0.001}},
+		Equations: [3]string{"a*x/(1 + y^2) - y/(1 + x^2)", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			return a*x/(1+y*y) - y/(1+x*x), x, 0
+		},
+		Start:  [3]float64{0.1, 0.1},
+		Source: meierPage("tut19", 73), Check: FlowCheckPage,
+	},
+	{
+		Key: "ushikimap", Label: "Ushiki Map", Set: "fold", Ring: "ushi",
+		Constants: []FlowConstant{{"a", "a", 3.7, 0, 4, 0.001}, {"b", "b", 0.1, 0, 0.4, 0.001}, {"c", "c", 3.7, 0, 4, 0.001}, {"d", "d", 0.15, 0, 0.4, 0.001}},
+		Equations: [3]string{"(a - x - b*y)*x", "(c - y - d*x)*y"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b, c, d := float64(k[0]), float64(k[1]), float64(k[2]), float64(k[3])
+			return (a - x - b*y) * x, (c - y - d*x) * y, 0
+		},
+		Start:  [3]float64{0.5, 0.4},
+		Source: meierPage("tut19", 74), Check: FlowCheckPage,
+	},
+	{
+		Key: "wuyangmap", Label: "Wu-Yang Map", Set: "fold", Ring: "wuya",
+		Constants: []FlowConstant{{"r", "r", 1.18, 0, 1.2, 0.001}},
+		Equations: [3]string{"r*(3*y + 1)*x*(1 - x)", "r*(3*r*(3*y + 1)*x*(1 - x) + 1)*y*(1 - y)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			r := float64(k[0])
+			next := r * (3*y + 1) * x * (1 - x)
+			return next, r * (3*next + 1) * y * (1 - y), 0
+		},
+		Start:  [3]float64{0.3, 0.4},
+		Source: meierPage("tut19", 152), Check: FlowCheckPage,
+	},
+	{
+		Key: "provenzale", Label: "Provenzale-Balmforth Map", Set: "fold", Ring: "prov",
+		Constants: []FlowConstant{{"a", "a", 3.9, 0, 4, 0.001}, {"b", "b", 0.1, 0, 2.5, 0.001}},
+		Equations: [3]string{"3.99999999*x*(1 - x)", "(a*x + b)*y*(1 - y)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return 3.99999999 * x * (1 - x), (a*x + b) * y * (1 - y), 0
+		},
+		Start:  [3]float64{0.3, 0.3},
+		Source: meierPage("tut19", 194), Check: FlowCheckPage,
+	},
+	{
+		Key: "belykhmap", Label: "Belykh Map", Set: "fold", Ring: "bely",
+		Constants: []FlowConstant{{"a", "a", 0.8, 0, 0.9, 0.001}, {"b", "b", 1.3, 1, 2, 0.001}, {"k", "k", 0.5, -1, 1, 0.001}},
+		Equations: [3]string{"a*x + (1 - a)*(1 + sign(k*(2*x - 1) + 2*y - 1))/2", "b*y + (1 - b)*(1 + sign(k*(2*x - 1) + 2*y - 1))/2"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b, slant := float64(k[0]), float64(k[1]), float64(k[2])
+			return a*x + (1-a)*(1+math.Copysign(1, slant*(2*x-1)+2*y-1))/2, b*y + (1-b)*(1+math.Copysign(1, slant*(2*x-1)+2*y-1))/2, 0
+		},
+		Start:  [3]float64{0.3, 0.4},
+		Source: meierPage("tut19", 199), Check: FlowCheckPage,
+	},
+	{
+		Key: "rulkovmap", Label: "Rulkov Map", Set: "fold", Ring: "rulk",
+		Constants: []FlowConstant{{"a", "a", 4.1, 0, 6, 0.001}, {"b", "b", 0.004, 0, 0.02, 0.0001}, {"c", "c", 0.004, -0.02, 0.02, 0.0001}},
+		Equations: [3]string{"a/(1 + x^2) + y", "y - b*x - c"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b, c := float64(k[0]), float64(k[1]), float64(k[2])
+			return a/(1+x*x) + y, y - b*x - c, 0
+		},
+		Start:  [3]float64{-1, -3},
+		Source: meierPage("tut19", 207), Check: FlowCheckPage,
+	},
 
 	{
 		Key: "gingerbread", Label: "Gingerbreadman", Set: "keep", Ring: "ging",
@@ -424,5 +798,54 @@ var NamedMaps = []*NamedMap{
 		Start: [3]float64{0.51, 0.2}, Orbits: 48, Spread: around(0, 0, 0.44, 0.44),
 		Regular: "nearly all its orbits go round on closed curves and islands",
 		Source:  "R. I. Bogdanov, Selecta Math. Soviet. (1981); as in Wikipedia and dysts", Check: FlowCheckSecond,
+	},
+	{
+		Key: "elhadjsprott", Label: "Elhadj-Sprott Map", Set: "keep", Ring: "elha",
+		Constants: []FlowConstant{{"a", "a", 3.5, 0, 5, 0.001}, {"b", "b", 0.3, 0, 0.5, 0.001}},
+		Equations: [3]string{"y - a*x^2", "b - abs(x)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return y - a*x*x, b - math.Abs(x), 0
+		},
+		Start: [3]float64{0.1, 0.1}, Orbits: 24, Spread: around(0.1, 0.1, 0.123, 0.176),
+		Source: meierPage("tut19", 184), Check: FlowCheckPage,
+	},
+	{
+		Key: "cubichenon", Label: "Cubic Hénon Map", Set: "keep", Ring: "cube",
+		Constants: []FlowConstant{{"a", "a", 1.5, -1, 2.8, 0.001}},
+		Equations: [3]string{"a*x - x^3 - y", "x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			return a*x - x*x*x - y, x, 0
+		},
+		Start: [3]float64{0.5, 0.5}, Orbits: 48, Spread: around(0, 0, 0.77, 0.77),
+		Regular: "nearly all its orbits go round on closed curves and islands",
+		Source:  meierPage("tut19", 154), Check: FlowCheckPage,
+	},
+	{
+		Key: "separatrixmap", Label: "Separatrix Map", Set: "keep", Ring: "sepa",
+		Constants: []FlowConstant{{"a", "a", 1.2, 0, 3, 0.001}},
+		Equations: [3]string{"x + sin(tau*y/4)", "y + 4*a/tau*log(abs(x + sin(tau*y/4))) - 4*floor(y/4 + a/tau*log(abs(x + sin(tau*y/4))))"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a := float64(k[0])
+			next := x + math.Sin(math.Pi*y/2)
+			return next, 4 * turnsPart(y/4+a/(2*math.Pi)*math.Log(math.Abs(next))), 0
+		},
+		Start: [3]float64{0.1, 1.2}, Orbits: 48, Spread: around(0, 0, 1, 4),
+		Source: meierPage("tut19", 160), Check: FlowCheckPage,
+		Corrected: "The page prints the line for y with the x before the step. With that one it keeps no area and has none of the islands of its picture, which come with the x after it. A turn of y is 4 here, for the picture.",
+	},
+	{
+		Key: "modifiedmira", Label: "Modified Mira Map", Set: "keep", Ring: "mira",
+		Constants: []FlowConstant{{"a", "a", 0.08, -0.1, 0.3, 0.001}, {"b", "b", 1, 0.9, 1, 0.001}},
+		Equations: [3]string{"b*y + a*x - (3 - a)/(a + exp(b*x))", "a*(b*y + a*x - (3 - a)/(a + exp(b*x))) - (3 - a)/(a + exp(b*(b*y + a*x - (3 - a)/(a + exp(b*x))))) - x"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			f := func(x float64) float64 { return a*x - (3-a)/(a+math.Exp(b*x)) }
+			next := b*y + f(x)
+			return next, f(next) - x, 0
+		},
+		Start: [3]float64{-1, 8}, Orbits: 24, Spread: around(-1, 1, -1, 11),
+		Source: meierPage("tut19", 176), Check: FlowCheckPage,
 	},
 }

@@ -2502,6 +2502,21 @@ dx/dt = −x + 1/(1 + exp(1 − ax + ay − g cos ωt))
 dy/dt = −y + 1/(1 + exp(b − ax − dy))
 ```
 
+### Blinking Vortex
+
+<!-- key: model.blinkingvortex -->
+Blinking Vortex — how to stir with the least effort: a round dish of liquid with two whirls in it, b to either side of the middle, that turn by turns. H. Aref showed in 1984 that a speck in it goes everywhere, though each whirl alone only leads it round in a circle.
+x and y are where the speck is in the dish, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on, so the dish is what you see where you cut the ring.
+ω is how fast they take turns: the slower, the better it is stirred. CORE is how wide the still middle of a whirl is. Aref's whirls are points, and no step is short enough close to one.
+
+```text
+dx/dt = −∂ψ/∂y
+dy/dt = ∂ψ/∂x
+ψ = ½·ln(((x − b)² + y² + core²)/((1 − b·x)² + (b·y)² + core²)), and with −b for b in every other half turn
+```
+
+Source: H. Aref, Stirring by chaotic advection, Journal of Fluid Mechanics 143 (1984), pages 1 to 21, https://doi.org/10.1017/s0022112084001233.
+
 ### Injected Laser
 
 <!-- key: model.injectedlaser -->
@@ -3531,9 +3546,12 @@ TYPE is the rule for z, with a constant c:
 Mandelbrot is z² + c, and cubic z³ + c. Burning Ship takes the size of both parts of z first, and stands on its masts here. Celtic takes the size of z²'s first part, and Tricorn mirrors z. Spider changes c too, to half of it and the new z.
 Magnet is ((z² + c − 1)/(2z + c − 2))², from the theory of magnets near the heat where they stop being any. Lambda is c z (1 − z), the logistic map with complex numbers, and sine c sin z.
 McMullen's rings are z² + c/z², a carpet with a hole for every place that falls on 0. Glynn is z to the power 1.5, + c, a tree. Phoenix is z² + a + b times the z before.
+Buffalo takes the size of both parts of z², Burning Ship's idea a step later. Magnet II is the longer rule of the same theory, ((z³ + 3(c − 1)z + (c − 1)(c − 2))/(3z² + 3(c − 2)z + (c − 1)(c − 2) + 1))². Nova is one step of Newton's method for z³ = 1, + c. In both a place can also come to rest, and is colored by how soon.
+Collatz is (2 + 7z − (2 + 5z) cos πz)/4 + c. On whole numbers it halves the even ones and takes three times the odd ones and 1, the rule of a famous riddle: does every number get to 1?
+The teardrop is z² + 1/c, the Mandelbrot set inside out. The ringlets are z² + c/z, the twin discs z(c + (1 − c)z²), and √(z⁴) + c is z² with its first part never under 0.
 
 JULIA goes between the two maps such a rule has, which are two slices through the same four dimensions. In the first each place is its own c, and z starts at the same number everywhere: that is the Mandelbrot set. In the other each place is a start for z, and c is the same everywhere, A and B: that is a Julia set.
-At 0 a TYPE stands at the more beautiful of its two: the last four at a Julia set, the others at a Mandelbrot set, whose Julia sets are at JULIA 1. Phoenix has only the one.
+At 0 a TYPE stands at the more beautiful of its two: sine to Glynn, Collatz, the ringlets, the twin discs and √(z⁴) + c at a Julia set, whose Mandelbrot sets are at JULIA -1, and the others at a Mandelbrot set, whose Julia sets are at JULIA 1. Phoenix has only the one.
 MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the places that stay long stand high.
 The cross is one place, and the bright line the way z takes from there. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.
 
@@ -3542,7 +3560,9 @@ The sound: Model Out plays the way over and over, across on X and up on Y. A pla
 What to be careful with: a place gets 300 steps, so close to the edge some would still leave. The page's graphics card counts in fewer digits than the native rack, and far in, past ZOOM 7 or so, its picture gets coarse.
 What is only our picture: the colors, the slices between the two maps, and the sound's speed.
 
-Sources: Paul Bourke, https://paulbourke.net/fractals/, and Meier's pages, http://www.3d-meier.de/. M. Michelitsch and O. E. Rössler, The "burning ship" and its quasi-Julia sets, Computers & Graphics 16 (1992), pages 435 to 438. S. Ushiki, Phoenix, IEEE Transactions on Circuits and Systems 35 (1988), pages 788 and 789.
+Sources: Paul Bourke, https://paulbourke.net/fractals/, and Meier's pages, http://www.3d-meier.de/. M. Michelitsch and O. E. Rössler, The "burning ship" and its quasi-Julia sets, Computers & Graphics 16 (1992), pages 435 to 438.
+S. Ushiki, Phoenix, IEEE Transactions on Circuits and Systems 35 (1988), pages 788 and 789. Ultra Fractal's manual, https://ultrafractal.com/help/formulas/standard/magnet.html, for Magnet II, and Wikipedia, Collatz conjecture.
+Buffalo is as the manual of Kalles Fraktaler has it, https://mathr.co.uk/kf/manual.html. Another rule goes by the same name.
 
 ### Hopf Rings
 
@@ -3592,10 +3612,13 @@ J. Skilling, Programming the Hilbert curve, AIP Conference Proceedings 707 (2004
 
 <!-- key: model.fractalcurve -->
 Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.
-TYPE has sixteen patterns. Koch's of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro's has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
+TYPE has 21 kinds, and the first eighteen are such patterns. Koch's of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro's has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
 Lévy's C and Heighway's dragon replace a line by the two short sides of a right triangle, always on one side or on both in turn.
 Heighway's is what a strip of paper folded in half many times looks like when each fold is opened to a right angle. Two of them make the twindragon, and with sides in the golden ratio it is the golden dragon. The terdragon has three lines in a zigzag.
 Gosper's flowsnake and Peano's curve of 1890 go through all of a piece of the plane, and Sierpiński's arrowhead through all of his triangle. The pentadentrite and McWorter's pentigree have five-sided patterns.
+Dekking's quintet curve also goes through all of its piece of the plane, five short lines for each one, and the 32-segment curve has square teeth on its teeth.
+The last three go by other rules. The Moore curve is Hilbert's with its ends joined, through every cell of a square and home again. The Z-order curve takes the same cells by the digits of their number, as computers lay out pictures, and jumps.
+The Fibonacci word curve follows the letters of the word 0, 01, 010, 01001, where each is the last two joined: on at each letter, and a turn at each 0, left and right by turns of the count.
 
 BEND goes from the plain line at 0 to the curve at 1, and between them you see it fold up.
 The colors go along the line, and so do the notes: C lights the first twelfth of it, and each semitone the next.
@@ -3606,6 +3629,7 @@ What is known: how rough such a curve is, as a dimension between 1, a smooth lin
 What is only our picture: BEND, the notes and the sound. There is room for about 12000 lines, so a TYPE with many parts stops at a lower ORDER than 7.
 
 Sources: Wikipedia, List of fractals by Hausdorff dimension. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. H. von Koch, Arkiv för Matematik, Astronomi och Fysik 1 (1904), pages 681 to 702.
+J. Arndt and J. Handl, Plane-filling curves on all uniform grids, https://arxiv.org/abs/1607.02433, has Dekking's curve. R. Dickau, Two-dimensional L-systems, https://www.robertdickau.com/lsys2d.html, has the one of 32 segments. Wikipedia, Moore curve, Z-order curve and Fibonacci word fractal.
 
 ### Rough Wave
 
@@ -4213,6 +4237,209 @@ y' = 1/(0.1 + y²) − (a + span·x/8)·y
 
 Source: J. Lu and others, 2004, as quoted by E. Zeraoulia and J. C. Sprott, International Journal of Bifurcation and Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325.
 
+### Intermittency Map
+
+<!-- key: model.intermittencymap -->
+Intermittency Map — two lines, one that creeps upward just above the diagonal and one that throws it back down. The smaller ε is, the longer the calm stretches between the outbursts, which is called intermittency.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = ε + y + (1 − ε − A)·(y/A)²   for y ≤ A
+     (y − A)/(1 − A)   for y > A
+A = a + span·x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite162.html. He names where he has it from, which we haven't read.
+
+### Piecewise Map
+
+<!-- key: model.piecewisemap -->
+Piecewise Map — four straight lines up and down, two steep and two less so, whose place a sets. Every start goes everywhere, evenly, whatever a is, so the figure is a full rectangle.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = u/A   for u < A
+     (u − A)/(½ − A)   for u ≥ A
+u = min(y, 1 − y),  A = a + span·x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite163.html. He names where he has it from, which we haven't read.
+
+### Iterative Sine Map
+
+<!-- key: model.iterativesine -->
+Iterative Sine Map — a sine of one over y, which goes up and down without end near 0. Calm windows open in it, two of them wide ones.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = sin((a + span·x)·π/y)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite164.html. He names where he has it from, which we haven't read.
+
+### Ricker-Clark Map
+
+<!-- key: model.rickerclark -->
+Ricker-Clark Map — Ricker's map of a fish stock where a part b of the old ones lives on into the next year.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = b·y + (1 − b)·y·exp((a + span·x/5)·(1 − y))
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite172.html. He names where he has it from, which we haven't read.
+
+### Ricker-Schreiber Map
+
+<!-- key: model.rickerschreiber -->
+Ricker-Schreiber Map — Ricker's map where few animals have trouble finding a mate. Too few, and they die out: turn a up to 5 and the right side of the figure is empty.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = b·y/(1 + b·y) · y·exp((a + span·x/3)·(1 − y))
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite173.html. He names where he has it from, which we haven't read.
+
+### Bellows Map
+
+<!-- key: model.bellowsmap -->
+Bellows Map — insects that are more in each other's way the more there are. b is how suddenly that sets in.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = (a + span·x/4)·y/(1 + y^b)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite174.html. He names where he has it from, which we haven't read.
+
+### Varley-Gradwell-Hassell Map
+
+<!-- key: model.vghmap -->
+Varley-Gradwell-Hassell Map — insects again: they multiply freely up to a number c, and above it the losses set in at once, the more the larger b is. G. C. Varley, G. R. Gradwell and M. P. Hassell's.
+It is drawn as the Logistic Map is, from b less SPAN on the left to b and SPAN on the right.
+
+```text
+x' = x
+y' = a·y   for y ≤ c
+     a·y^(1 − b − span·x/2)   for y > c
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite175.html. He names where he has it from, which we haven't read.
+
+### Avrutin-Schanz Map
+
+<!-- key: model.avrutinschanz -->
+Avrutin-Schanz Map — a line that goes down by a at each step, and below 0 is thrown up again to near c.
+It is drawn as the Logistic Map is, from c less SPAN on the left to c and SPAN on the right.
+
+```text
+x' = x
+y' = b·y + c + span·x   for y < 0
+     y − a   for y ≥ 0
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite177.html. He names where he has it from, which we haven't read.
+
+### Squared Sine Logistic Map
+
+<!-- key: model.sinelogistic -->
+Squared Sine Logistic Map — the Logistic Map with a sine squared added to it, which gives its hump a dent. Chaos comes and goes twice over a.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = (a + span·x)·y·(1 − y) + b·sin²(2πy)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite180.html. He names where he has it from, which we haven't read.
+
+### Schuster Map
+
+<!-- key: model.schustermap -->
+Schuster Map — a line that leaves 0 very slowly and goes round when it is past 1. With a at 1 it is the map he has as Schuster's, and with others the one he has as Pomeau and Manneville's. The larger p, the longer it stays near 0.
+It is drawn as the Logistic Map is, from z less SPAN on the left to z and SPAN on the right.
+
+```text
+x' = x
+y' = y + a·y^(p + span·x), without its whole part
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite185.html. He names where he has it from, which we haven't read.
+
+### Glendinning Map
+
+<!-- key: model.glendinningmap -->
+Glendinning Map — a slope on one side of 0 and a square root on the other, which is steep without end where it begins. It stands for something that just touches a wall as it swings.
+It is drawn as the Logistic Map is, from c less SPAN on the left to c and SPAN on the right.
+
+```text
+x' = x
+y' = c + 2·span·x + a·y   for y < 0
+     c + 2·span·x − b·√y   for y ≥ 0
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite186.html. He names where he has it from, which we haven't read.
+
+### Wavelet Map
+
+<!-- key: model.waveletmap -->
+Wavelet Map — a hump between two dips, moved aside by a. Over a it branches and closes again in bubbles; turn b from 1 up to 3 to see them come.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = b·(1 − y²)·exp(−(y + a + span·x/2)²/2)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite195.html. He names where he has it from, which we haven't read.
+
+### Wada-Kitatsuji-Nishio Map
+
+<!-- key: model.wadamap -->
+Wada-Kitatsuji-Nishio Map — an odd curve of the fifth degree with four humps. Turn c down to 3.5 and a up to 8 for other bands.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = (a + span·x)·y⁵ − b·y³ + c·y
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite196.html. He names where he has it from, which we haven't read.
+
+### Double Tent Map
+
+<!-- key: model.datmap -->
+Double Tent Map — two tents, one above 0 and one hung below it. Up to a = 2 the point stays in the tent it began in, and past it, it goes between the two.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = 1 − (a + span·x)·|y − ½|   for y ≥ 0
+     −1 + (a + span·x)·|y + ½|   for y < 0
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite201.html. He names where he has it from, which we haven't read.
+
+### Sine Square Map
+
+<!-- key: model.sinesquaremap -->
+Sine Square Map — a sine squared, a times as high and moved aside by b.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = (a + span·x/2)·sin²(y − b)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite203.html. He names where he has it from, which we haven't read.
+
 ### Lozi Map
 
 <!-- key: model.lozi -->
@@ -4286,6 +4513,66 @@ z' = b·x
 
 Source: A. Yu. Jalnine, S. P. Kuznetsov and A. H. Osbaldestin, Dynamics of small perturbations of orbits on a torus in a quasiperiodically forced 2D dissipative map, arXiv:nlin/0506047.
 
+### Modified Lozi Map
+
+<!-- key: model.modifiedlozi -->
+Modified Lozi Map — the Lozi Map with y² taken from |x|. Its attractor is a narrow arrowhead.
+
+```text
+x' = 1 + a·(|x| − y²) + y
+y' = b·x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite55.html. He names where he has it from, which we haven't read.
+
+### Marotto-Lorenz Map
+
+<!-- key: model.marottolorenz -->
+Marotto-Lorenz Map — the Logistic Map with its step given the last two values mixed, a of one and b of the other. A sail with threads that cross.
+
+```text
+x' = (1 − a·x − b·y)·(a·x + b·y)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite129.html. He names where he has it from, which we haven't read.
+
+### Business Cycle Map
+
+<!-- key: model.businesscycle -->
+Business Cycle Map — an economy's ups and downs: x is the income and y its growth, which feeds itself and is held back by its own cube. Eight islands of chaos at first; b at 0.5 joins them to a ragged ring.
+
+```text
+x' = x + y
+y' = a·y − (a + 1)·y³ − b·x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite182.html. He names where he has it from, which we haven't read.
+
+### Belykh Map (Signs)
+
+<!-- key: model.belykhline -->
+Belykh Map (Signs) — a step of 1 up or down, by which side of 0 x is on, and straight lines for the rest. V. N. Belykh's other map.
+
+```text
+x' = sgn x − a·x + b·y
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite200.html. He names where he has it from, which we haven't read.
+
+### Kaneko's Map
+
+<!-- key: model.kanekolozi -->
+Kaneko's Map — K. Kaneko's map with a fold for its bend, a square of four woven bands. His other, with a square in place of the fold, is the Maynard Smith Map in other units, at a 0.3 and b 1.
+
+```text
+x' = a·x + (1 − a)·(1 − d·|y|)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut5/Seite18.html. He names where he has it from, which we haven't read.
+
 ### Svensson
 
 <!-- key: model.svensson -->
@@ -4348,6 +4635,102 @@ z' = sin x
 ```
 
 Source: C. A. Pickover, Computers, Pattern, Chaos and Beauty (1990), as in the documentation of Fractint.
+
+### Kakadu Map
+
+<!-- key: model.kakadumap -->
+Kakadu Map — Barry Martin's map of 1987 with the crest of a cockatoo, which is what the German name means.
+
+```text
+x' = y·(1 + sin(a·x)) − b·√|x|
+y' = c − x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut5/Seite14.html. He names where he has it from, which we haven't read.
+
+### Popcorn (Square)
+
+<!-- key: model.popcornsquare -->
+Popcorn (Square) — Pickover's popcorn without the memory of where it was: both numbers are new at each step. It fills a square with a plaid, and a sets how large.
+
+```text
+x' = a·sin(y + tan(b·y))
+y' = a·sin(x + tan(b·x))
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite61.html. He names where he has it from, which we haven't read.
+
+### Sine Map (2D)
+
+<!-- key: model.sinedelay -->
+Sine Map (2D) — a sine of the value before last and a part of the last one. At a 2 it is a closed curve, and further up it tears into veils.
+
+```text
+x' = y
+y' = a·sin x + b·y
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite114.html. He names where he has it from, which we haven't read.
+
+### Cao-Lai Map
+
+<!-- key: model.caolai -->
+Cao-Lai Map — the Logistic Map across, which drives a sine upward. The larger b, the higher it is thrown; at 1.5 nearly all lies on the line y = 0. Named by Meier after the authors of a paper on it.
+
+```text
+x' = a·x·(1 − x)
+y' = b/2π·x·sin(2πy)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite120.html. He names where he has it from, which we haven't read.
+
+### Nishikawa-Kaneko Map
+
+<!-- key: model.nishikawakaneko -->
+Nishikawa-Kaneko Map — the Logistic Map with a sine added to it whose turns never fit its own steps. The curve is torn at every place and yet isn't chaotic: its Lyapunov exponent is below 0. At b 0.1 it is still smooth.
+
+```text
+x' = a·x·(1 − x) + b·sin(2πy)
+y' = y + (√5 − 1)/2, without its whole part
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite122.html. He names where he has it from, which we haven't read.
+
+### Sine Sine Map
+
+<!-- key: model.sinesine -->
+Sine Sine Map — the difference of two sines, of the last value and of the one before. a 1.6 to 6 gives other veils.
+
+```text
+x' = sin x − sin(a·y)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite187.html. He names where he has it from, which we haven't read.
+
+### Serpentine Map
+
+<!-- key: model.serpentinemap -->
+Serpentine Map — two numbers that know nothing of each other, each stretched by 2ᵃ and folded back. Made to scramble pictures, so it fills its rectangle nearly evenly; at a 3.5 only two lines are left.
+
+```text
+x' = arctan(cot(2ᵃ·x))
+y' = sin(2ᵃ·y)·cos(2ᵃ·y)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite188.html. He names where he has it from, which we haven't read.
+
+### Cross Chaotic Map
+
+<!-- key: model.crosschaotic -->
+Cross Chaotic Map — a parabola and a Chebyshev curve, each fed with what the other gave. Also made to scramble pictures. It fills a square.
+
+```text
+x' = 1 − a·y²
+y' = cos(b·arccos x)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite189.html. He names where he has it from, which we haven't read.
 
 ### Burgers Map
 
@@ -4462,6 +4845,140 @@ y' = (1 − ε)·r·y·(1 − y) + ε·r·x·(1 − x)
 
 Source: K. Kaneko, Progress of Theoretical Physics 69 (1983), pages 1427 to 1442, as in arXiv:1512.08947.
 
+### Metzler Map
+
+<!-- key: model.metzlermap -->
+Metzler Map — two parabolas that each lean on the other, a flow taken in steps that are too long, h. An ellipse with a cone in it.
+
+```text
+x' = x + h·(x − x² + y)
+y' = y + h·(y − y² + x)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut5/Seite12.html. He names where he has it from, which we haven't read.
+
+### Lauwerier Map
+
+<!-- key: model.lauweriermap -->
+Lauwerier Map — a hook of threads after H. A. Lauwerier.
+
+```text
+x' = y
+y' = x − y + a·x·y − b·y²
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut5/Seite15.html. He names where he has it from, which we haven't read.
+
+### Knitting Map
+
+<!-- key: model.knitmap -->
+Knitting Map — turns about three places, by which side x is on or whether it is near 0: two rings knitted together. Meier calls it Strick, knitting.
+
+```text
+x' = a·x − b·y + (1 − a)·s
+y' = b·x + a·y − b·s
+s = 2x, but no less than −1 and no more than 1
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut5/Seite24.html. He names where he has it from, which we haven't read.
+
+### Hourglass Map
+
+<!-- key: model.hourglassmap -->
+Hourglass Map — the last value times a, less the square of the one before: an hourglass, tied in the middle.
+
+```text
+x' = x·(a − y²)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite71.html. He names where he has it from, which we haven't read.
+
+### Sunflower Map
+
+<!-- key: model.sunflowermap -->
+Sunflower Map — a fraction of the last two values. The petals open and close with a, from −1.9 to −1.3.
+
+```text
+x' = (a + b·x)·(x + y)/(1 + c·x² + d·y²)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite72.html. He names where he has it from, which we haven't read.
+
+### Flames Map
+
+<!-- key: model.flamesmap -->
+Flames Map — each of the last two values is held back by the square of the other. Four long flames and small ones between.
+
+```text
+x' = a·x/(1 + y²) − y/(1 + x²)
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite73.html. He names where he has it from, which we haven't read.
+
+### Ushiki Map
+
+<!-- key: model.ushikimap -->
+Ushiki Map — two kinds of animal, each a Logistic Map, in each other's way. S. Ushiki's. The two bands touch or part as b turns.
+
+```text
+x' = (a − x − b·y)·x
+y' = (c − y − d·x)·y
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite74.html. He names where he has it from, which we haven't read.
+
+### Wu-Yang Map
+
+<!-- key: model.wuyangmap -->
+Wu-Yang Map — two Logistic Maps that feed each other, the second with what the first has just become. A horn with veils in it.
+
+```text
+x' = r·(3y + 1)·x·(1 − x)
+y' = r·(3x' + 1)·y·(1 − y)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite152.html. He names where he has it from, which we haven't read.
+
+### Provenzale-Balmforth Map
+
+<!-- key: model.provenzale -->
+Provenzale-Balmforth Map — a Logistic Map x at its wildest, which sets the strength of another, y. With b small, y is nearly 0 for long times and then breaks out, which is called on-off intermittency. Named by Meier after the authors of a paper on it. His x and y are the other way round.
+
+```text
+x' = 4x·(1 − x)
+y' = (a·x + b)·y·(1 − y)
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite194.html. He names where he has it from, which we haven't read.
+
+### Belykh Map
+
+<!-- key: model.belykhmap -->
+Belykh Map — the plane cut by a slanted line, with each side drawn in across and stretched upward about its own corner. V. N. Belykh's.
+
+```text
+x' = a·x,  y' = b·y   for L ≤ 0
+x' = a·(x − 1) + 1,  y' = b·(y − 1) + 1   for L > 0
+L = k·(2x − 1) + 2y − 1
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite199.html. He names where he has it from, which we haven't read.
+
+### Rulkov Map
+
+<!-- key: model.rulkovmap -->
+Rulkov Map — a nerve cell in two lines, by N. F. Rulkov: x is its voltage, and y changes a thousand times more slowly. At a 4.1 it fires in bursts, seen here as a band along the top; at 2.2 it only swings.
+
+```text
+x' = a/(1 + x²) + y
+y' = y − b·x − c
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite207.html. He names where he has it from, which we haven't read.
+
 ### Gingerbreadman
 
 <!-- key: model.gingerbread -->
@@ -4512,17 +5029,70 @@ y' = (1 + ε)·y + k·x·(x − 1) + μ·x·y
 
 Source: R. I. Bogdanov, Bifurcations of a limit cycle for a family of vector fields on the plane, Selecta Mathematica Sovietica (1981), as in Wikipedia.
 
+### Elhadj-Sprott Map
+
+<!-- key: model.elhadjsprott -->
+Elhadj-Sprott Map — the Hénon Map with |x| for its second line and nothing lost: it keeps area. Many starts are drawn at once, rings in the middle and a star of chaos about them.
+
+```text
+x' = y − a·x²
+y' = b − |x|
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite184.html. He names where he has it from, which we haven't read.
+
+### Cubic Hénon Map
+
+<!-- key: model.cubichenon -->
+Cubic Hénon Map — the Hénon Map with a cube, and nothing lost. Many starts at once: rings, islands, and islands about the islands. It is the Duffing Map at b = 1.
+
+```text
+x' = a·x − x³ − y
+y' = x
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite154.html. He names where he has it from, which we haven't read.
+
+### Separatrix Map
+
+<!-- key: model.separatrixmap -->
+Separatrix Map — what happens close to the way that parts two kinds of motion, as a pendulum's that just goes over the top. Many starts at once, in a sea of chaos with islands.
+
+```text
+x' = x + sin(2πy/4)
+y' = y + 4·a/2π·ln|x'|, less 4 when it is past 4
+```
+
+The page prints the line for y with the x before the step. That keeps no area and has none of the islands of its picture. With the x after the step they are there, so that is what is drawn. A whole turn of y is 4 here, so that the picture isn't flat.
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite160.html. He names where he has it from, which we haven't read.
+
+### Modified Mira Map
+
+<!-- key: model.modifiedmira -->
+Modified Mira Map — Gumowski and Mira's idea with another bend. Foam: circles of islands of every size, and other foams for other a, 0.04 to 0.15.
+
+```text
+x' = b·y + f(x)
+y' = −x + f(x')
+f(x) = a·x − (3 − a)/(a + exp(b·x))
+```
+
+Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite176.html. He names where he has it from, which we haven't read.
+
 ### Chaos Game
 
 <!-- key: model.pointfractal -->
 Chaos Game — a figure made of smaller copies of itself, drawn by dice: a point jumps to its place in one of the copies, taken by chance, over and over. M. F. Barnsley showed how much can be drawn so.
-TYPE has 23 of them: Sierpiński's triangle, pentagon and carpet, Dürer's pentagon and Vicsek's cross; a pyramid and Menger's sponge, which are solid, so turn the view; Barnsley's fern and a maple leaf; Hata's tree; and tiles that fit together or curl up, such as the fudgeflake, the quintet and the tame twindragon.
+TYPE has 44 of them: Sierpiński's triangle, pentagon and carpet, Dürer's pentagon and Vicsek's cross; a pyramid and Menger's sponge, which are solid, so turn the view; Barnsley's fern and a maple leaf; Hata's tree; and tiles that fit together or curl up, such as the fudgeflake, the quintet and the tame twindragon.
+Then the hexagon and the hexaflake; the regular solids, built as the triangle is, and Vicsek's cross in space; three dendrites, a leaf and a triangle's flake; three spirals, two trees and a second fern; a ring of twelve circles; and two of G. de Rham's curves.
 
 SIZE makes the copies smaller, and the figure falls to dust, or larger, and they overlap. TURN turns every copy about the one place it leaves alone. At 1 and 0 it is the figure of its source.
 
 The dice are the last digits of where the point is, so the same settings always draw the same dots. It has no Lyapunov exponent: which way it goes is chance, not chaos.
 
-Sources: M. F. Barnsley, Fractals Everywhere (1988), and Wikipedia, Barnsley fern. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. The tiles, the maple leaf and the labyrinth are on Meier's pages of curves and IFS, http://www.3d-meier.de/tut24/Seite1.html.
+Sources: M. F. Barnsley, Fractals Everywhere (1988), and Wikipedia, Barnsley fern. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. Wikipedia, n-flake, has how large the copies in a polygon and in a solid are.
+The tiles, the maple leaf, the labyrinth, and all from the dendrites on are on Meier's pages of curves and IFS, http://www.3d-meier.de/tut24/Seite1.html.
 
 ### Terminal
 

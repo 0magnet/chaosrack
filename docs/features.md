@@ -30,7 +30,7 @@ What the rack can do, how it does it, and where the methods come from.
 - **Maps** have no dt and are drawn as points. Hénon's determinant (−b) and
   Chirikov's (1) are asserted in tests. The standard map is drawn as an
   ensemble of orbits; its invariant curves break up as K passes 0.9716.
-  34 published ones, from the logistic map to the gingerbreadman, stand in five
+  77 published ones, from the logistic map to the gingerbreadman, stand in five
   families. A map of one number is drawn over a range of its constant.
 - **Custom equations**: type `dx/dt`, `dy/dt`, `dz/dt` (optional 4th
   dimension); every named parameter gets a knob. **iterate** reads the same
@@ -47,10 +47,10 @@ What the rack can do, how it does it, and where the methods come from.
 - **Remainder Circle** joins the remainders of a sequence, or *n* to *kn*, as
   chords of a circle, and the **Curlicues** are a path whose turn grows by the
   same amount at every step.
-- **Fractals**: sixteen **Fractal Curves**, **Rough Waves** after Weierstrass and
+- **Fractals**: 21 **Fractal Curves**, **Rough Waves** after Weierstrass and
   Takagi, **Fractal Trees** and **Circle Packings** are drawn by the beam and are
-  waveforms for Model Out and the Keys. The **Chaos Game** draws 23 figures as
-  points. The **Escape Map** has the Mandelbrot set and eleven relatives, and goes
+  waveforms for Model Out and the Keys. The **Chaos Game** draws 44 figures as
+  points. The **Escape Map** has the Mandelbrot set and nineteen relatives, and goes
   from each to its Julia sets.
 - **Analysis**: largest Lyapunov exponent of whatever is on screen, per unit
   time for flows and per iterate for maps; a bifurcation explorer; a

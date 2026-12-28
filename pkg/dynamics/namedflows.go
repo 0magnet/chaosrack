@@ -96,6 +96,7 @@ const (
 	FlowCheckRead     FlowCheck = "read"          // the paper itself was read
 	FlowCheckSecond   FlowCheck = "second source" // another place prints the same
 	FlowCheckExponent FlowCheck = "exponent"      // only its Lyapunov exponent agrees
+	FlowCheckPage     FlowCheck = "one page"      // read on one page, which quotes a paper
 )
 
 // FlowPublished is what a paper gives as the largest Lyapunov exponent, for the

@@ -113,7 +113,7 @@ like | [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explore
 
 Fractal Curve
 link | https://chaosrack.magnetosphere.net/#fractalcurve
-what | Sixteen curves that are made of smaller copies of themselves, from Koch's snowflake to the dragons, folded up from a plain line and played as a sound
+what | 21 curves that are made of smaller copies of themselves, from Koch's snowflake to the dragons, folded up from a plain line and played as a sound
 like | [lindsvg](https://amphiluke.github.io/lindsvg/): draws such curves from rules that you can change, with many ready made. Silent.
 
 Rough Wave
@@ -128,12 +128,12 @@ like | [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/): a wor
 
 Chaos Game
 link | https://chaosrack.magnetosphere.net/#pointfractal
-what | 23 figures drawn by a point that jumps by chance, among them a fern, a sponge to turn in 3-D and tiles that curl up
+what | 44 figures drawn by a point that jumps by chance, among them a fern, a sponge to turn in 3-D and tiles that curl up
 like | [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/): lets you make the copies yourself, by hand or in numbers.
 
 Escape Map
 link | https://chaosrack.magnetosphere.net/#escape
-what | The Mandelbrot set and eleven relatives, each with its Julia sets and everything between the two, and the way of any point to see and hear
+what | The Mandelbrot set and nineteen relatives, each with its Julia sets and everything between the two, and the way of any point to see and hear
 like | [XaoS](https://xaos-project.github.io/): zooms smoothly and far deeper into many fractals, on computers and in the browser. [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explorer) plays the way of a point too, for Windows.
 
 Hopf Rings

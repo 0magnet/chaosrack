@@ -28,7 +28,8 @@ func TestEveryNamedMapIsWholeAndHasItsSource(t *testing.T) {
 			t.Errorf("%s: its name on the dial, %q, is missing or taken", m.Key, m.Ring)
 		}
 		sets[m.Set][m.Ring], last = true, m.Set
-		if m.Source == "" || !slices.Contains([]FlowCheck{FlowCheckRead, FlowCheckSecond}, m.Check) ||
+		if m.Source == "" || !slices.Contains([]FlowCheck{FlowCheckRead, FlowCheckSecond, FlowCheckPage}, m.Check) ||
+			m.Check == FlowCheckPage && !strings.HasPrefix(m.Source, "only on ") ||
 			m.Check == FlowCheckSecond && !strings.Contains(m.Source, "; as in ") {
 			t.Errorf("%s: no source, or not how it was checked", m.Key)
 		}

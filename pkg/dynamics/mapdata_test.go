@@ -134,6 +134,10 @@ func TestDissipativeMapsAreSensitive(t *testing.T) {
 		}
 	}
 	notChaotic[PointFractalKey] = true // it goes by dice
+	// Area is kept here too, and the start is close to the islands.
+	notChaotic["modifiedmira"] = true
+	// Only y stretches, and x is drawn in: two that differ in x alone meet.
+	notChaotic["belykhmap"] = true
 	for _, k := range MapKeys() {
 		if notChaotic[k] {
 			continue
