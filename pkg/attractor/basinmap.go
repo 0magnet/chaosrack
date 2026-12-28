@@ -19,7 +19,7 @@ var modelBasins = mathModel("basins", "Basins of Attraction", soundFigureOf(newB
 // The Escape Map is the same map of rules for one complex number (pkg/basin's
 // escape.go), whose points settle in nothing.
 var modelEscape = mathModel("escape", "Escape Map", soundFigureOf(newEscapeMap), modelColors(3, 8), ModelOpening{Pose: [3]float64{35, 25, 0}, Flat: "escape-dim"},
-	basinKnobs("escape-", modelDial("escape-type", "type", 0, escapeNames, []string{"mand", "cube", "ship", "celt", "tric", "spid", "magn", "lamb", "sine", "ring", "glyn", "phnx"}), 0.38, 0.4, "julia")...,
+	basinKnobs("escape-", modelDial("escape-type", "type", 0, escapeNames, []string{"mand", "cube", "ship", "celt", "tric", "spid", "magn", "lamb", "sine", "ring", "glyn", "phnx", "buff", "mag2", "nova", "coll", "drop", "rlet", "twin", "root"}), 0.38, 0.4, "julia")...,
 ).reads("a", "b")
 
 // modelBasinsOwn begins the ids of the Basins of Attraction.
@@ -51,7 +51,8 @@ func basinKnobs(own string, which ModelKnob, x, y float32, slice string) []Model
 var basinNames = []string{"magnets", "Newton's method", "Duffing", "Hénon", "Newton-Leipnik", "Lorenz", "Halley's method", "Chebyshev's method"}
 
 // escapeNames are the rules of the Escape Map.
-var escapeNames = []string{"Mandelbrot z² + c", "cubic z³ + c", "Burning Ship", "Celtic", "Tricorn", "Spider", "Magnet", "Lambda", "sine", "McMullen's rings", "Glynn", "Phoenix"}
+var escapeNames = []string{"Mandelbrot z² + c", "cubic z³ + c", "Burning Ship", "Celtic", "Tricorn", "Spider", "Magnet", "Lambda", "sine", "McMullen's rings", "Glynn", "Phoenix",
+	"Buffalo", "Magnet II", "Nova", "Collatz", "teardrop z² + 1/c", "ringlets z² + c/z", "twin discs", "√(z⁴) + c"}
 
 // basinMap is the Basins of Attraction at a panel's knobs.
 type basinMap struct {

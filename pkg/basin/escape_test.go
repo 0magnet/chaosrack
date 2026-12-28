@@ -30,6 +30,8 @@ func TestEscapesAreThoseKnown(t *testing.T) {
 		{"celtic", 0.2, 0, true}, {"tricorn", -1, 0, true}, {"tricorn", 0.3, 0, false},
 		{"lambda", 3.99, 0, true}, {"lambda", 4.05, 0, false}, {"lambda", -1.99, 0, true}, {"lambda", -2.05, 0, false},
 		{"lambda", 0.5, 0.5, true},
+		{"magnetsquare", 1, 0, true}, {"drop", -1, 0, true}, {"drop", 1, 0, false}, {"buffalo", -1, 0, true}, {"buffalo", 0.3, 0, false}, {"root", 0, 0, true}, {"root", 1.7, 0, false},
+		{"nova", 0, 0, false}, {"nova", 0.5, 0, false}, // both come to rest
 	} {
 		if got := stays(c.name, 0, 0, 0, c.x, c.y); got != c.stays {
 			t.Errorf("%s at %v, %v: stays %v", c.name, c.x, c.y, got)
@@ -68,7 +70,7 @@ func TestEscapeMapsHaveAPicture(t *testing.T) {
 				}
 			}
 			t.Logf("%s, slice %v: %d of %d gone, %d of them soon", s.Name, slice, gone, len(c.Ends), soon)
-			if gone < 200 || gone-soon < 50 {
+			if gone < 200 || gone-soon < 50 && s.Name != "collatz" { // whose z grows as an exponential does
 				t.Errorf("%s, slice %v: only %d gone and %d late", s.Name, slice, gone, gone-soon)
 			}
 		}

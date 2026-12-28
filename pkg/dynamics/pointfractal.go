@@ -3,6 +3,7 @@ package dynamics
 import (
 	"math"
 	"math/bits"
+	"math/cmplx"
 	"sync"
 )
 
@@ -90,6 +91,27 @@ func gridPlaces(flat bool, off int) (out [][3]float64) {
 	return out
 }
 
+// goldenPlaces are the places (a, ±b, ±c) and the two turns of each: a solid of
+// the golden ratio.
+func goldenPlaces(a, b, c float64) (out [][3]float64) {
+	for i := range 4 {
+		p := [3]float64{a, b * float64(1-i&1*2), c * float64(1-i&2)}
+		out = append(out, p, [3]float64{p[1], p[2], p[0]}, [3]float64{p[2], p[0], p[1]})
+	}
+	return out
+}
+
+// spiralArms are a copy r as large turned about the middle, and four small ones
+// about it, the first at (x, y).
+func spiralArms(r, degrees, small, x, y float64) []fractalPiece {
+	out := []fractalPiece{polar(r, degrees, false, 0, 0)}
+	for range 4 {
+		out = append(out, polar(small, 0, false, x, y))
+		x, y = -y, x
+	}
+	return out
+}
+
 const (
 	rootThird   = 0.5773502691896258
 	rootHalf    = math.Sqrt2 / 2
@@ -168,6 +190,79 @@ var PointFractals = []*PointFractal{
 	}},
 	{Name: "Cantor's labyrinth", Ring: "laby", pieces: func() []fractalPiece {
 		return []fractalPiece{{a: 1.0 / 3, d: 1.0 / 3, e: 1.0 / 3, f: 2.0 / 3}, {b: 1.0 / 3, c: 1, e: 2.0 / 3}, {b: -1.0 / 3, c: 1, e: 1.0 / 3}}
+	}},
+	{Name: "Sierpiński hexagon", Ring: "hex", pieces: func() []fractalPiece { return corners(1.0/3, ringPlaces(6)...) }},
+	{Name: "hexaflake", Ring: "flak", pieces: func() []fractalPiece {
+		return corners(1.0/3, append(ringPlaces(6), [3]float64{})...)
+	}},
+	{Name: "Sierpiński tetrahedron", Ring: "tetr", pieces: func() []fractalPiece {
+		return corners(0.5, solidSeen(0.3, 0.2, [][3]float64{{1, 1, 1}, {1, -1, -1}, {-1, 1, -1}, {-1, -1, 1}})...)
+	}},
+	{Name: "Sierpiński octahedron", Ring: "octa", pieces: func() []fractalPiece {
+		return corners(0.5, solidSeen(0.5, 0.35, [][3]float64{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}})...)
+	}},
+	{Name: "Sierpiński icosahedron", Ring: "icos", pieces: func() []fractalPiece {
+		return corners(pentaRatio, solidSeen(0.2, 0.15, goldenPlaces(0, 1, math.Phi))...)
+	}},
+	{Name: "Sierpiński dodecahedron", Ring: "dode", pieces: func() []fractalPiece {
+		places := goldenPlaces(0, math.Phi-1, math.Phi)
+		for i := range 8 {
+			places = append(places, [3]float64{float64(i&1*2 - 1), float64(i&2 - 1), float64(i&4/2 - 1)})
+		}
+		return corners(1/(2+math.Phi), solidSeen(0.2, 0.15, places)...)
+	}},
+	{Name: "Vicsek cross in space", Ring: "vic3", pieces: func() []fractalPiece {
+		return corners(1.0/3, solidSeen(0.5, 0.35, [][3]float64{{}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}})...)
+	}},
+	{Name: "dendrite", Ring: "dend", pieces: func() []fractalPiece {
+		return []fractalPiece{polar(0.5, 0, false, 0, 0), polar(rootHalf, 90, false, 1, 0)}
+	}},
+	{Name: "feathered dendrite", Ring: "feat", pieces: func() []fractalPiece {
+		return []fractalPiece{polar(math.Sqrt(0.3125), quintetTurn, true, 0, 0), polar(0.6875, 0, true, 0.3125, 0)}
+	}},
+	{Name: "twig dendrite", Ring: "twig", pieces: func() []fractalPiece {
+		return []fractalPiece{{a: -0.5, d: 0.5, e: 0.5}, {a: 0.5, d: -0.5, e: 0.5}, {b: 0.43, c: 0.43, e: 0.5}}
+	}},
+	{Name: "leaf", Ring: "leaf", pieces: func() []fractalPiece {
+		return []fractalPiece{
+			polar(0.5, 180, true, 1, 0), polar(0.5, 0, false, 0.5, 0), polar(rootHalf/2, 45, false, 0.5, 0),
+			polar(rootHalf/2, -45, false, 0.5, 0), polar(rootHalf/2, 135, true, 0.75, -0.25), polar(rootHalf/2, 225, true, 0.75, 0.25),
+		}
+	}},
+	{Name: "triangle's flake", Ring: "tfla", pieces: func() []fractalPiece {
+		return []fractalPiece{polar(0.5, 0, true, 0, 0), polar(0.5, 0, true, 1, 0), polar(0.5, 0, true, 0.5, halfRoot3)}
+	}},
+	{Name: "spiral of flowers", Ring: "spfl", pieces: func() []fractalPiece {
+		return []fractalPiece{polar(0.25, 0, false, -0.75, 0.3), polar(0.95, -40, false, 0, 0)}
+	}},
+	{Name: "spiral of four arms", Ring: "sp4", pieces: func() []fractalPiece { return spiralArms(0.85, -20, 0.2, 0.8, 0) }},
+	{Name: "wound spiral", Ring: "spwd", pieces: func() []fractalPiece { return spiralArms(0.95, -10, 0.1, 0.75, 0.75) }},
+	{Name: "bare tree", Ring: "tree", pieces: func() []fractalPiece {
+		return []fractalPiece{{a: 0.01, d: 0.45}, {a: -0.01, d: -0.45, f: 0.4}, {a: 0.42, b: -0.42, c: 0.42, d: 0.42, f: 0.4}, {a: 0.42, b: 0.42, c: -0.42, d: 0.42, f: 0.4}}
+	}},
+	{Name: "tree in leaf", Ring: "oak", pieces: func() (out []fractalPiece) {
+		for _, p := range [][4]float64{{0.05, 0.6, 0, 0}, {0.05, -0.5, 0, 1}, {0.6, 0.5, 0.698, 0.6}, {0.5, 0.45, 0.349, 1.1}, {0.5, 0.55, -0.524, 1}, {0.55, 0.4, -0.698, 0.7}} {
+			sin, cos := math.Sincos(p[2])
+			out = append(out, fractalPiece{a: p[0] * cos, b: -p[1] * sin, c: p[0] * sin, d: p[1] * cos, f: p[3]})
+		}
+		return out
+	}},
+	{Name: "fern on its stalk", Ring: "fern2", pieces: func() []fractalPiece {
+		return []fractalPiece{{b: 0.2439, d: 0.3053}, {a: 0.7248, b: 0.0337, c: -0.0253, d: 0.7426, e: 0.206, f: 0.2538}, {a: 0.1583, b: -0.1297, c: 0.355, d: 0.3676, e: 0.1383, f: 0.175}, {a: 0.3386, b: 0.3694, c: 0.2227, d: -0.0756, e: 0.0679, f: 0.0826}}
+	}},
+	{Name: "twelve circles", Ring: "12", pieces: func() (out []fractalPiece) {
+		for _, p := range ringPlaces(12) {
+			out = append(out, fractalPiece{a: -0.2 * p[1], b: -0.1 * p[0], c: 0.2 * p[0], d: -0.1 * p[1], e: p[0], f: p[1]})
+		}
+		return out
+	}},
+	{Name: "de Rham's rough curve", Ring: "rham", pieces: func() []fractalPiece {
+		r, turn := cmplx.Polar(complex(0.6, 0.37))
+		s, back := cmplx.Polar(complex(0.4, -0.37))
+		return []fractalPiece{polar(r, turn*180/math.Pi, true, 0, 0), polar(s, back*180/math.Pi, true, 0.6, 0.37)}
+	}},
+	{Name: "de Rham's mesh", Ring: "mesh", pieces: func() []fractalPiece {
+		return []fractalPiece{{a: 0.5, b: 0.25, c: 1, d: -0.47}, {a: 0.5, b: -0.25, c: -1, d: -0.47, e: 0.5, f: 1}}
 	}},
 }
 

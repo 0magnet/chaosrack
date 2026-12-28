@@ -43,6 +43,15 @@ func (s *System) escapeStart(x, y, a, b, julia float64) State {
 
 func square(z complex128) complex128 { return z * z }
 
+func squareOf(z complex128) float64 { return real(z)*real(z) + imag(z)*imag(z) }
+
+// stillNear is how near to rest a point is, squared, that is drawn by how soon it
+// came to rest, and wentAway where it is put to be counted as gone.
+const (
+	stillNear = 1e-8
+	wentAway  = 1e6
+)
+
 // escapeSystems are in the order of the Escape Map's TYPE knob. The formulas are
 // those of Paul Bourke's and Meier's pages.
 func escapeSystems() []System {
@@ -75,6 +84,46 @@ func escapeSystems() []System {
 		}),
 		escapes("glynn", -0.2, 0, 0, 0, 1.2, 10, 1, func(z, c complex128) (complex128, complex128) { return z*cmplx.Sqrt(z) + c, c }),
 		phoenix(),
+		escapes("buffalo", -1.2, 0.2, 0, -0.5, 1.8, 10, 0, func(z, c complex128) (complex128, complex128) {
+			z *= z
+			return complex(math.Abs(real(z)), math.Abs(imag(z))) + c, c
+		}),
+		escapes("magnetsquare", 1.2, 1.3, 0, 1.2, 2.2, 100, 0, func(z, c complex128) (complex128, complex128) {
+			both := (c - 1) * (c - 2)
+			if z = square((z*(z*z+3*(c-1)) + both) / (3*z*(z+c-2) + both + 1)); squareOf(z-1) < stillNear {
+				return wentAway, c // 1 is a place of rest as far away is
+			}
+			return z, c
+		}),
+		escapes("nova", -0.3, 0.1, 1, -0.3, 1, 1e3, 0, func(z, c complex128) (complex128, complex128) {
+			to := z - (z-1/(z*z))/3 + c
+			if squareOf(to-z) < stillNear {
+				return wentAway, c // it is drawn by how soon it comes to rest
+			}
+			return to, c
+		}),
+		escapes("collatz", 0, 0, 0, -0.1, 1, 100, 1, func(z, c complex128) (complex128, complex128) {
+			return (2+7*z-(2+5*z)*cmplx.Cos(math.Pi*z))/4 + c, c
+		}),
+		escapes("drop", -1.3, -0.2, 0, 1.3, 2.7, 10, 0, func(z, c complex128) (complex128, complex128) { return z*z + 1/c, c }),
+		escapes("ringlets", -0.2, 0, 0, 0, 1.4, 10, 1, func(z, c complex128) (complex128, complex128) {
+			if z == 0 { // as for the rings
+				z = cmplx.Pow(c/2, 1.0/3)
+			}
+			return z*z + c/z, c
+		}),
+		escapes("twin", 1.25, 0, 0, 0, 2.4, 100, 1, func(z, c complex128) (complex128, complex128) {
+			if z == 0 {
+				z = cmplx.Sqrt(c / (3 * (c - 1)))
+			}
+			return z * (c + (1-c)*z*z), c
+		}),
+		escapes("root", -1, 0, 0, 0, 1.7, 10, 1, func(z, c complex128) (complex128, complex128) {
+			if z *= z; real(z) < 0 {
+				z = -z
+			}
+			return z + c, c
+		}),
 	}
 }
 

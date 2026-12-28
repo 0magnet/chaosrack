@@ -1415,7 +1415,7 @@ name — writes the names of the eight Cs beside the line.
 ### Escape Map type
 
 <!-- key: p.escape-type -->
-type — the rule z goes through again and again: Mandelbrot's, the cubic, Burning Ship, Celtic, Tricorn, Spider, Magnet, Lambda, sine, McMullen's rings, Glynn or Phoenix.
+type — the rule z goes through again and again: Mandelbrot's, the cubic, Burning Ship, Celtic, Tricorn, Spider, Magnet, Lambda, sine, McMullen's rings, Glynn, Phoenix, Buffalo, Magnet II, Nova, Collatz, the teardrop, the ringlets, the twin discs or √(z⁴) + c.
 
 ### Escape Map x
 
@@ -1475,7 +1475,8 @@ hand — what a hand on the map does: pick puts the place where you press and dr
 ### Fractal Curve type
 
 <!-- key: p.fractalcurve-type -->
-type — the pattern each line is replaced by: Koch's curve, snowflake or anti-snowflake, Cesàro's, the quadratic one, the Minkowski sausage, Lévy's C, Heighway's dragon, the twindragon, the golden dragon, the terdragon, Gosper's flowsnake, Sierpiński's arrowhead, Peano's curve, the pentadentrite or McWorter's pentigree.
+type — the pattern each line is replaced by: Koch's curve, snowflake or anti-snowflake, Cesàro's, the quadratic one, the Minkowski sausage, Lévy's C, Heighway's dragon, the twindragon, the golden dragon, the terdragon, Gosper's flowsnake, Sierpiński's arrowhead, Peano's curve, the pentadentrite, McWorter's pentigree, Dekking's quintet curve, or the 32-segment curve.
+Or one that goes by another rule: the Moore, the Z-order or the Fibonacci word curve.
 
 ### Fractal Curve order
 
@@ -1545,7 +1546,8 @@ count — how many circles are drawn, the largest first.
 ### Chaos Game type
 
 <!-- key: p.pointfractal-type -->
-type — the figure whose smaller copies the point jumps between: Sierpiński's triangle, his pentagon, Dürer's pentagon, Vicsek's cross, Sierpiński's carpet and pyramid, Menger's sponge, Barnsley's fern, a maple leaf, Hata's tree, or one of the tiles from the fudgeflake to Cantor's labyrinth.
+type — the figure whose smaller copies the point jumps between: Sierpiński's triangle, his pentagon, Dürer's pentagon, Vicsek's cross, Sierpiński's carpet and pyramid, Menger's sponge, Barnsley's fern, a maple leaf, Hata's tree, one of the tiles from the fudgeflake to Cantor's labyrinth;
+a hexagon or hexaflake, one of the regular solids, Vicsek's cross in space, a dendrite, a leaf, a flake, a spiral, a tree, a second fern, twelve circles, or one of de Rham's curves.
 
 ### Chaos Game size
 

@@ -13,6 +13,9 @@ import (
 // the pentadentrite's is on Larry Riddle's page of it.
 func TestCurvesHaveThePublishedDimension(t *testing.T) {
 	for _, k := range CurveKinds {
+		if k.places != nil {
+			continue
+		}
 		if len(k.pattern) != len(k.ways)+1 || k.pattern[0] != 0 || cmplx.Abs(k.pattern[len(k.ways)]-1) > 1e-12 {
 			t.Fatalf("%s: the pattern does not go from 0 to 1 in %d parts", k.Name, len(k.ways))
 		}
@@ -29,7 +32,7 @@ func TestCurvesHaveThePublishedDimension(t *testing.T) {
 // A curve that fills the plane goes no line twice, and Gosper's, the terdragon
 // and Heighway's meet that; it tells a wrong turn in a pattern at once.
 func TestFillingCurvesDoNotRetrace(t *testing.T) {
-	for _, i := range []int{7, 8, 10, 11, 13} {
+	for _, i := range []int{7, 8, 10, 11, 13, 16} {
 		k := CurveKinds[i]
 		seen := map[[2]int]bool{}
 		line := k.Line(3*k.rounds, 1)
@@ -46,10 +49,50 @@ func TestFillingCurvesDoNotRetrace(t *testing.T) {
 	}
 }
 
+// The curves by places go to every cell of a square once, a cell a step for
+// Moore's, which closes, and the Fibonacci word's has its published counts.
+func TestCurvesByPlaces(t *testing.T) {
+	for _, k := range CurveKinds {
+		if k.places == nil {
+			continue
+		}
+		line := k.Line(k.most, 1)
+		if len(line) > linesMost+1 {
+			t.Errorf("%s has %d places", k.Name, len(line))
+		}
+		seen := map[complex128]bool{}
+		for i, p := range line {
+			if seen[p] && !(k.Ring == "moor" && i == len(line)-1 && p == line[0]) {
+				t.Fatalf("%s is at %v twice", k.Name, p)
+			}
+			seen[p] = true
+			if step := math.Ldexp(1, -k.most); k.Ring == "moor" && i > 0 && math.Abs(cmplx.Abs(p-line[i-1])-step) > 1e-12 {
+				t.Fatalf("%s makes a step of %v, want %v", k.Name, cmplx.Abs(p-line[i-1]), step)
+			}
+		}
+	}
+	line, turned := fibonacciPlaces(5), 0
+	for i := 2; i < len(line); i++ {
+		if line[i]-line[i-1] != line[i-1]-line[i-2] {
+			turned++
+		}
+	}
+	if len(line)-1 != 1597 || turned != 987 {
+		t.Errorf("the Fibonacci word's curve has %d lines and %d corners, want 1597 and 987", len(line)-1, turned)
+	}
+	far := func(rounds int) float64 { p := fibonacciPlaces(rounds); return cmplx.Abs(p[len(p)-1]) }
+	if grew := far(6) / far(5); math.Abs(grew-1-math.Sqrt2) > 0.02 {
+		t.Errorf("it grows by %v in a round, want the silver ratio", grew)
+	}
+}
+
 func TestUnbentCurvesAreTheirStart(t *testing.T) {
 	for _, k := range CurveKinds {
 		for _, p := range k.Line(3, 0) {
 			near := math.Inf(1)
+			if k.places != nil {
+				near = math.Abs(imag(p))
+			}
 			for i := 1; i < len(k.start); i++ {
 				a, way := k.start[i-1], k.start[i]-k.start[i-1]
 				at := (p - a) / way

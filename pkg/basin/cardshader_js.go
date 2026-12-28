@@ -181,6 +181,20 @@ var cardEscapes = map[string]string{
   else { z = times(z, z); z += over(c, z); }`,
 	"glynn":   `float r = length(z), t = 1.5 * atan(z.y, z.x); z = r * sqrt(r) * vec2(cos(t), sin(t)) + c;`,
 	"phoenix": `vec2 to = times(z, z) + vec2(k.x, 0.0) + k.y * c; c = z; z = to;`,
+	"buffalo": `z = abs(times(z, z)) + c;`,
+	"magnetsquare": `vec2 one = vec2(1.0, 0.0), both = times(c - one, c - 2.0 * one);
+  z = over(times(z, times(z, z) + 3.0 * (c - one)) + both, 3.0 * times(z, z + c - 2.0 * one) + both + one); z = times(z, z);
+  if (dot(z - one, z - one) < 1e-8) z = vec2(1e6, 0.0);`,
+	"nova": `vec2 to = z - (z - over(vec2(1.0, 0.0), times(z, z))) / 3.0 + c;
+  z = dot(to - z, to - z) < 1e-8 ? vec2(1e6, 0.0) : to;`,
+	"collatz": `vec2 t = 3.14159265359 * z, w = vec2(cos(t.x) * cosh(t.y), -sin(t.x) * sinh(t.y));
+  z = (vec2(2.0, 0.0) + 7.0 * z - times(vec2(2.0, 0.0) + 5.0 * z, w)) / 4.0 + c;`,
+	"drop": `z = times(z, z) + over(vec2(1.0, 0.0), c);`,
+	"ringlets": `if (z == vec2(0.0)) { float r = pow(length(c) / 2.0, 1.0 / 3.0), t = atan(c.y, c.x) / 3.0; z = r * vec2(cos(t), sin(t)); }
+  z = times(z, z) + over(c, z);`,
+	"twin": `if (z == vec2(0.0)) { vec2 q = over(c, 3.0 * (c - vec2(1.0, 0.0))); float r = sqrt(length(q)), t = atan(q.y, q.x) / 2.0; z = r * vec2(cos(t), sin(t)); }
+  z = times(z, c + times(vec2(1.0, 0.0) - c, times(z, z)));`,
+	"root": `z = times(z, z); z = (z.x < 0.0 ? -z : z) + c;`,
 }
 
 // cardLawOf is the shader's part of a system: cardLaws's, or a rule of the
