@@ -119,3 +119,14 @@ func TestDrawnSoundIsOnTheModMatrixWhileItPlays(t *testing.T) {
 		t.Errorf("it has %d rows", rows())
 	}
 }
+
+// LOW and HIGH are written in hertz as the page writes them, without zeros in front.
+func TestDrawnSoundReadsInHertz(t *testing.T) {
+	r, _ := drawnSoundRack(t)
+	set(t, r, "drawn-low", "0", "drawn-high", "48")
+	for id, want := range map[string]string{"drawn-low": "   27.50", "drawn-high": "   440.0"} {
+		if got := r.pic.Items[r.reads[id].item].Text; got != want {
+			t.Errorf("%s says %q, want %q", id, got, want)
+		}
+	}
+}

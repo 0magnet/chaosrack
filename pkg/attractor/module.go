@@ -278,6 +278,19 @@ var moduleControls = sync.OnceValue(func() map[string]*ControlDesc {
 	return out
 })
 
+// ModuleReadoutText is text as the readout of the module control id writes it: a
+// standard cell's has eight characters and no leading zeros.
+func ModuleReadoutText(id, text string) string {
+	for i := range rackModules {
+		for d := range rackModules[i].Controls {
+			if d.ID == id && rackModules[i].Standard {
+				return readoutText(text)
+			}
+		}
+	}
+	return text
+}
+
 // moduleSwitches are the modules' switches, in rack order.
 func moduleSwitches() (out []ModuleSwitch) {
 	for i := range rackModules {

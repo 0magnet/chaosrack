@@ -48,7 +48,8 @@ func (ro readout) show(c *racktui.Control) string {
 	// moves its point to keep four figures (led.Floating), and so does this.
 	if d := attractor.ModuleControl(c.ID); d != nil && d.LEDFloat {
 		digits, dec := led.IntDigits(d.LEDMin, d.LEDMax), led.Decimals(d.LEDStep, controlhand.FineRatio)
-		return strings.Repeat(" ", ro.lead) + led.Floating(v, digits, dec, d.Signed) + ro.suffix
+		text := strings.Repeat(" ", ro.lead) + led.Floating(v, digits, dec, d.Signed) + ro.suffix
+		return attractor.ModuleReadoutText(c.ID, text)
 	}
 	if _, part := genOf(c.ID); part == "freq" && ro.width > 0 {
 		return strings.Repeat(" ", ro.lead) + led.Floating(v, ro.width, ro.dec, false) + ro.suffix
