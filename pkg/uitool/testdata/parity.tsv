@@ -411,7 +411,7 @@ syn-atd	4.5
 syn-atk	4.3	
 syn-att	4.5	
 syn-bend	4.5	
-syn-body	4.0	
+syn-body	5.0	
 syn-brgt	3.9	
 syn-chor	5.8	
 syn-crat	11.6	mini knob: half a pixel at its rim and pointer
@@ -459,7 +459,7 @@ syn-root	4.5
 syn-rstk	3.5	
 syn-scal	4.5	
 syn-shape	5.3	the hint in the empty field is not drawn natively
-syn-str	3.5	
+syn-str	5.0	
 syn-strk	4.0	
 syn-sus	3.9	
 syn-sync	4.5	
@@ -525,6 +525,7 @@ view-n	3.0
 vsc-rate	3.5	
 vsc-vs-beam	3.4	
 vsc-vs-gain	3.4	
+vsc-vs-tint	3.6	
 vsc-wf-beam	4.1	
 vsc-wf-pos	3.3	
 wander-flow	4.5	
