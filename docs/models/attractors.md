@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Duffing Oscillator](#duffing-oscillator) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation) · [Malasoma](#malasoma) · [Sine Jerk](#sine-jerk) · [WINDMI](#windmi) · [Sprott HJ8](#sprott-hj8) · [Colpitts Oscillator](#colpitts-oscillator) · [Muthuswamy-Chua](#muthuswamy-chua) · [Noise Generator](#noise-generator) · [RF SQUID](#rf-squid) · [Liu Xing-Yun](#liu-xing-yun) · [Casas-García M7](#casas-garcía-m7) · [Sprott SL1](#sprott-sl1) · [Sprott SL4](#sprott-sl4) · [Sprott SL10](#sprott-sl10) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Sprott SE15](#sprott-se15) · [Sprott SE18](#sprott-se18) · [Sprott LE1](#sprott-le1) · [Sprott CE2](#sprott-ce2) · [Sprott ES8](#sprott-es8) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Stokes Drop](#stokes-drop) · [Stretch-Twist-Fold](#stretch-twist-fold) · [Field Reversals](#field-reversals) · [Symmetric Gyro](#symmetric-gyro) · [Spin Feedback](#spin-feedback) · [Injected Laser](#injected-laser) · [Laser with Feedback](#laser-with-feedback) · [Calcium Waves](#calcium-waves) · [Adapting Neurons](#adapting-neurons) · [Hyper-Xu (4D)](#hyper-xu-4d) · [Hyper-Lü (4D)](#hyper-lü-4d) · [Hyperjerk (4D)](#hyperjerk-4d) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Lorenz-96 (4D)](#lorenz-96-4d) · [Hénon-Heiles (4D)](#hénon-heiles-4d)
+[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Duffing Oscillator](#duffing-oscillator) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation) · [Malasoma](#malasoma) · [WINDMI](#windmi) · [Absolute Jerk](#absolute-jerk) · [Ramp Jerk](#ramp-jerk) · [Square Jerk](#square-jerk) · [Sign Jerk](#sign-jerk) · [Tanh Jerk](#tanh-jerk) · [Sine Jerk](#sine-jerk) · [Diode Jerk](#diode-jerk) · [Sprott HJ2](#sprott-hj2) · [Sprott HJ3](#sprott-hj3) · [Sprott HJ4](#sprott-hj4) · [Sprott HJ5](#sprott-hj5) · [Sprott HJ6](#sprott-hj6) · [Sprott HJ7](#sprott-hj7) · [Sprott HJ8](#sprott-hj8) · [Colpitts Oscillator](#colpitts-oscillator) · [Muthuswamy-Chua](#muthuswamy-chua) · [Noise Generator](#noise-generator) · [RF SQUID](#rf-squid) · [Anishchenko-Astakhov](#anishchenko-astakhov) · [Cellular Neural Network](#cellular-neural-network) · [Liu Xing-Yun](#liu-xing-yun) · [Tigan](#tigan) · [Liu](#liu) · [Zhou-Chen](#zhou-chen) · [Arneodo-Coullet-Tresser](#arneodo-coullet-tresser) · [Yu-Wang](#yu-wang) · [Yu-Wang Cosh](#yu-wang-cosh) · [Thin Butterfly](#thin-butterfly) · [Four Wings](#four-wings) · [Sprott VB5](#sprott-vb5) · [Sprott VB6](#sprott-vb6) · [Sprott VB14](#sprott-vb14) · [Sprott VB16](#sprott-vb16) · [Sprott VB17](#sprott-vb17) · [Sprott VB18](#sprott-vb18) · [Sprott VB19](#sprott-vb19) · [Sprott VB20](#sprott-vb20) · [Sprott VB21](#sprott-vb21) · [Sprott VB22](#sprott-vb22) · [Sprott VB23](#sprott-vb23) · [Sprott VB24](#sprott-vb24) · [Casas-García M1](#casas-garcía-m1) · [Casas-García M2](#casas-garcía-m2) · [Casas-García M3](#casas-garcía-m3) · [Casas-García M4](#casas-garcía-m4) · [Casas-García M6](#casas-garcía-m6) · [Casas-García M7](#casas-garcía-m7) · [Casas-García M8](#casas-garcía-m8) · [Casas-García M9](#casas-garcía-m9) · [Casas-García M10](#casas-garcía-m10) · [Sprott SL1](#sprott-sl1) · [Sprott SL2](#sprott-sl2) · [Sprott SL3](#sprott-sl3) · [Sprott SL4](#sprott-sl4) · [Sprott SL5](#sprott-sl5) · [Sprott SL6](#sprott-sl6) · [Sprott SL7](#sprott-sl7) · [Sprott SL8](#sprott-sl8) · [Sprott SL9](#sprott-sl9) · [Sprott SL10](#sprott-sl10) · [Sprott SL11](#sprott-sl11) · [Sprott SL12](#sprott-sl12) · [Sprott NE3](#sprott-ne3) · [Sprott NE4](#sprott-ne4) · [Sprott NE5](#sprott-ne5) · [Sprott NE6](#sprott-ne6) · [Sprott NE7](#sprott-ne7) · [Sprott NE8](#sprott-ne8) · [Sprott NE9](#sprott-ne9) · [Sprott NE10](#sprott-ne10) · [Sprott NE11](#sprott-ne11) · [Sprott NE12](#sprott-ne12) · [Sprott NE13](#sprott-ne13) · [Sprott NE14](#sprott-ne14) · [Sprott NE15](#sprott-ne15) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Sprott SE1](#sprott-se1) · [Sprott SE2](#sprott-se2) · [Sprott SE3](#sprott-se3) · [Sprott SE4](#sprott-se4) · [Sprott SE6](#sprott-se6) · [Sprott SE8](#sprott-se8) · [Sprott SE9](#sprott-se9) · [Sprott SE10](#sprott-se10) · [Sprott SE11](#sprott-se11) · [Sprott SE13](#sprott-se13) · [Sprott SE14](#sprott-se14) · [Sprott SE15](#sprott-se15) · [Sprott SE16](#sprott-se16) · [Sprott SE17](#sprott-se17) · [Sprott SE18](#sprott-se18) · [Sprott SE19](#sprott-se19) · [Sprott SE20](#sprott-se20) · [Sprott SE21](#sprott-se21) · [Sprott SE22](#sprott-se22) · [Sprott SE23](#sprott-se23) · [Sprott LE1](#sprott-le1) · [Sprott LE2](#sprott-le2) · [Sprott LE3](#sprott-le3) · [Sprott LE4](#sprott-le4) · [Sprott LE8](#sprott-le8) · [Sprott LE9](#sprott-le9) · [Sprott CE2](#sprott-ce2) · [Sprott CE3](#sprott-ce3) · [Sprott CE4](#sprott-ce4) · [Sprott ES2](#sprott-es2) · [Sprott ES3](#sprott-es3) · [Sprott ES4](#sprott-es4) · [Sprott ES5](#sprott-es5) · [Sprott ES6](#sprott-es6) · [Sprott ES8](#sprott-es8) · [Sprott ES9](#sprott-es9) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Sprott ES12](#sprott-es12) · [Sprott NHA](#sprott-nha) · [Sprott NHB](#sprott-nhb) · [Sprott NHC](#sprott-nhc) · [Sprott NHF](#sprott-nhf) · [Sprott NHG](#sprott-nhg) · [Sprott NHH](#sprott-nhh) · [Sprott NHI](#sprott-nhi) · [Faghani IE5](#faghani-ie5) · [Faghani IE7](#faghani-ie7) · [Rössler Prototype 4](#rössler-prototype-4) · [Wang-Chen](#wang-chen) · [San-Um-Srisuchinwong](#san-um-srisuchinwong) · [Sprott 2020](#sprott-2020) · [Circle of Rest](#circle-of-rest) · [Square of Rest](#square-of-rest) · [Crossed Lines](#crossed-lines) · [Kissing Pair](#kissing-pair) · [One Point of Rest](#one-point-of-rest) · [Hidden Symmetry](#hidden-symmetry) · [Adjustable Dimension](#adjustable-dimension) · [Stokes Drop](#stokes-drop) · [Stretch-Twist-Fold](#stretch-twist-fold) · [Field Reversals](#field-reversals) · [Symmetric Gyro](#symmetric-gyro) · [Spin Feedback](#spin-feedback) · [Ueda Oscillator](#ueda-oscillator) · [Driven Seventh Power](#driven-seventh-power) · [Ice Ages](#ice-ages) · [Driven Neurons](#driven-neurons) · [Wilson-Cowan](#wilson-cowan) · [Injected Laser](#injected-laser) · [Laser with Feedback](#laser-with-feedback) · [Calcium Waves](#calcium-waves) · [Adapting Neurons](#adapting-neurons) · [Tumor and Immunity](#tumor-and-immunity) · [Three Genes](#three-genes) · [Canard Spikes](#canard-spikes) · [Willamowski-Rössler](#willamowski-rössler) · [Hyper-Xu (4D)](#hyper-xu-4d) · [Hyper-Lü (4D)](#hyper-lü-4d) · [Hyperjerk (4D)](#hyperjerk-4d) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Lorenz-96 (4D)](#lorenz-96-4d) · [Hénon-Heiles (4D)](#hénon-heiles-4d) · [Hyperjerk 7 (4D)](#hyperjerk-7-4d) · [Hyperjerk 10a (4D)](#hyperjerk-10a-4d) · [Hyperjerk 12 (4D)](#hyperjerk-12-4d) · [Hyperjerk 13 (4D)](#hyperjerk-13-4d) · [Hyperjerk 15 (4D)](#hyperjerk-15-4d) · [Hyper-Li-Chen (4D)](#hyper-li-chen-4d) · [Hyper-Gao (4D)](#hyper-gao-4d) · [Hyper-Wang-Liu (4D)](#hyper-wang-liu-4d) · [Hyper-Lorenz (4D)](#hyper-lorenz-4d) · [Hyper-Gao 2 (4D)](#hyper-gao-2-4d) · [Hyper-Niu (4D)](#hyper-niu-4d) · [Hyper-Dadras (4D)](#hyper-dadras-4d) · [Hyper-Li (4D)](#hyper-li-4d) · [Hyper-Wan (4D)](#hyper-wan-4d) · [Hyper-Li-Xiong (4D)](#hyper-li-xiong-4d) · [Hyper-Pang (4D)](#hyper-pang-4d) · [Hyper-Bao (4D)](#hyper-bao-4d) · [Hyper-Cai (4D)](#hyper-cai-4d) · [Hyper-Qi (4D)](#hyper-qi-4d) · [Qi (4D)](#qi-4d) · [Lorenz-Stenflo (4D)](#lorenz-stenflo-4d) · [Nuclear Quadrupole (4D)](#nuclear-quadrupole-4d)
 
 ## Rossler
 
@@ -702,6 +702,121 @@ dz/dt = −az + xy² − x
 
 `#malasoma` · 3-D flow
 
+## WINDMI
+
+[![WINDMI parameters](../img/model/windmi-params.jpg)](https://chaosrack.magnetosphere.net/#windmi)
+
+| WINDMI | moving |
+| --- | --- |
+| [![WINDMI](../img/model/windmi.jpg)](https://chaosrack.magnetosphere.net/#windmi) | [![WINDMI, moving](https://chaosrack.magnetosphere.net/docs/img/model/windmi.gif)](https://chaosrack.magnetosphere.net/#windmi) |
+
+WINDMI — The solar wind blows on the Earth's magnetic field, which stores its energy and lets it go in substorms.
+W. Horton, R. S. Weigel and J. C. Sprott boiled their model of it down to this jerk equation in 2001: a slow climb, and an exponential that cuts it off.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b − eˣ
+```
+
+`#windmi` · 3-D flow
+
+## Absolute Jerk
+
+[![Absolute Jerk parameters](../img/model/circuitabs-params.jpg)](https://chaosrack.magnetosphere.net/#circuitabs)
+
+| Absolute Jerk | moving |
+| --- | --- |
+| [![Absolute Jerk](../img/model/circuitabs.jpg)](https://chaosrack.magnetosphere.net/#circuitabs) | [![Absolute Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/circuitabs.gif)](https://chaosrack.magnetosphere.net/#circuitabs) |
+
+Absolute Jerk — The simplest of the chaotic jerk equations with a corner in place of a curve, from S. J. Linz and J. C. Sprott, 1999.
+The only bend in it is |x|, which two diodes make in a circuit.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − |x| + b
+```
+
+`#circuitabs` · 3-D flow
+
+## Ramp Jerk
+
+[![Ramp Jerk parameters](../img/model/circuitmax-params.jpg)](https://chaosrack.magnetosphere.net/#circuitmax)
+
+| Ramp Jerk | moving |
+| --- | --- |
+| [![Ramp Jerk](../img/model/circuitmax.jpg)](https://chaosrack.magnetosphere.net/#circuitmax) | [![Ramp Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/circuitmax.gif)](https://chaosrack.magnetosphere.net/#circuitmax) |
+
+Ramp Jerk — One of the chaotic circuits J. C. Sprott found in 2000.
+Its bend is a ramp: nothing while x is below zero, and a straight slope above it, as one diode does it.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − b(x + |x|) + 1
+```
+
+`#circuitmax` · 3-D flow
+
+## Square Jerk
+
+[![Square Jerk parameters](../img/model/circuitsquare-params.jpg)](https://chaosrack.magnetosphere.net/#circuitsquare)
+
+| Square Jerk | moving |
+| --- | --- |
+| [![Square Jerk](../img/model/circuitsquare.jpg)](https://chaosrack.magnetosphere.net/#circuitsquare) | [![Square Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/circuitsquare.gif)](https://chaosrack.magnetosphere.net/#circuitsquare) |
+
+Square Jerk — Another of Sprott's circuits of 2000, with a square for its bend.
+The band goes round once and folds over itself where the curve turns back.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b(x² − 1)
+```
+
+`#circuitsquare` · 3-D flow
+
+## Sign Jerk
+
+[![Sign Jerk parameters](../img/model/circuitsignminus-params.jpg)](https://chaosrack.magnetosphere.net/#circuitsignminus)
+
+| Sign Jerk | moving |
+| --- | --- |
+| [![Sign Jerk](../img/model/circuitsignminus.jpg)](https://chaosrack.magnetosphere.net/#circuitsignminus) | [![Sign Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/circuitsignminus.gif)](https://chaosrack.magnetosphere.net/#circuitsignminus) |
+
+Sign Jerk — Another of Sprott's circuits of 2000, whose bend is no more than the sign of x, as a comparator gives it.
+The path winds out of one spiral, is caught by the other and winds out of that.
+The sign is a steep tanh here, not the paper's jump, so that a fixed step can follow it.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − bx + c tanh(100x)
+```
+
+`#circuitsignminus` · 3-D flow
+
+## Tanh Jerk
+
+[![Tanh Jerk parameters](../img/model/circuittanh-params.jpg)](https://chaosrack.magnetosphere.net/#circuittanh)
+
+| Tanh Jerk | moving |
+| --- | --- |
+| [![Tanh Jerk](../img/model/circuittanh.jpg)](https://chaosrack.magnetosphere.net/#circuittanh) | [![Tanh Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/circuittanh.gif)](https://chaosrack.magnetosphere.net/#circuittanh) |
+
+Tanh Jerk — Another of Sprott's circuits of 2000, with a tanh for its bend, the curve of an amplifier driven too far.
+Two wells lie in one broad band.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − b(x − c tanh(x))
+```
+
+`#circuittanh` · 3-D flow
+
 ## Sine Jerk
 
 [![Sine Jerk parameters](../img/model/circuitsine-params.jpg)](https://chaosrack.magnetosphere.net/#circuitsine)
@@ -721,24 +836,138 @@ dz/dt = −az − y + b sin x
 
 `#circuitsine` · 3-D flow
 
-## WINDMI
+## Diode Jerk
 
-[![WINDMI parameters](../img/model/windmi-params.jpg)](https://chaosrack.magnetosphere.net/#windmi)
+[![Diode Jerk parameters](../img/model/diodejerk-params.jpg)](https://chaosrack.magnetosphere.net/#diodejerk)
 
-| WINDMI | moving |
+| Diode Jerk | moving |
 | --- | --- |
-| [![WINDMI](../img/model/windmi.jpg)](https://chaosrack.magnetosphere.net/#windmi) | [![WINDMI, moving](https://chaosrack.magnetosphere.net/docs/img/model/windmi.gif)](https://chaosrack.magnetosphere.net/#windmi) |
+| [![Diode Jerk](../img/model/diodejerk.jpg)](https://chaosrack.magnetosphere.net/#diodejerk) | [![Diode Jerk, moving](https://chaosrack.magnetosphere.net/docs/img/model/diodejerk.gif)](https://chaosrack.magnetosphere.net/#diodejerk) |
 
-WINDMI — The solar wind blows on the Earth's magnetic field, which stores its energy and lets it go in substorms.
-W. Horton, R. S. Weigel and J. C. Sprott boiled their model of it down to this jerk equation in 2001: a slow climb, and an exponential that cuts it off.
+Diode Jerk — J. C. Sprott, 2011.
+One ordinary diode makes the bend in this circuit, and its exponential law is the only one in the equations that isn't a straight line. b is the voltage over which the diode's current grows by e.
 
 ```
 dx/dt = y
 dy/dt = z
-dz/dt = −az − y + b − eˣ
+dz/dt = −z − x − a exp(y/b − 20.72)
 ```
 
-`#windmi` · 3-D flow
+`#diodejerk` · 3-D flow
+
+## Sprott HJ2
+
+[![Sprott HJ2 parameters](../img/model/hj2-params.jpg)](https://chaosrack.magnetosphere.net/#hj2)
+
+| Sprott HJ2 | moving |
+| --- | --- |
+| [![Sprott HJ2](../img/model/hj2.jpg)](https://chaosrack.magnetosphere.net/#hj2) | [![Sprott HJ2, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj2.gif)](https://chaosrack.magnetosphere.net/#hj2) |
+
+Sprott HJ2 — From C. Li, J. C. Sprott and H. Xing's 2016 search for jerk systems with a number of points of rest that a switch decides.
+Only the sign of x is in it, so x pushes the path one way or the other and never harder.
+The sign is a steep tanh here, not the paper's jump, so that a fixed step can follow it.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −a tanh(100x) − y − bz − c
+```
+
+`#hj2` · 3-D flow
+
+## Sprott HJ3
+
+[![Sprott HJ3 parameters](../img/model/hj3-params.jpg)](https://chaosrack.magnetosphere.net/#hj3)
+
+| Sprott HJ3 | moving |
+| --- | --- |
+| [![Sprott HJ3](../img/model/hj3.jpg)](https://chaosrack.magnetosphere.net/#hj3) | [![Sprott HJ3, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj3.gif)](https://chaosrack.magnetosphere.net/#hj3) |
+
+Sprott HJ3 — Another of Li, Sprott and Xing's jerk systems of 2016, with the corner of |y| in its first line and no other bend.
+
+```
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = x − y − bz
+```
+
+`#hj3` · 3-D flow
+
+## Sprott HJ4
+
+[![Sprott HJ4 parameters](../img/model/hj4-params.jpg)](https://chaosrack.magnetosphere.net/#hj4)
+
+| Sprott HJ4 | moving |
+| --- | --- |
+| [![Sprott HJ4](../img/model/hj4.jpg)](https://chaosrack.magnetosphere.net/#hj4) | [![Sprott HJ4, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj4.gif)](https://chaosrack.magnetosphere.net/#hj4) |
+
+Sprott HJ4 — Another of Li, Sprott and Xing's jerk systems of 2016. x is driven only by the sign of y, and the path falls into small loops at the foot of one large one.
+The sign is a steep tanh here, not the paper's jump.
+
+```
+dx/dt = tanh(100y)
+dy/dt = z
+dz/dt = −ay − x − bxy − xz
+```
+
+`#hj4` · 3-D flow
+
+## Sprott HJ5
+
+[![Sprott HJ5 parameters](../img/model/hj5-params.jpg)](https://chaosrack.magnetosphere.net/#hj5)
+
+| Sprott HJ5 | moving |
+| --- | --- |
+| [![Sprott HJ5](../img/model/hj5.jpg)](https://chaosrack.magnetosphere.net/#hj5) | [![Sprott HJ5, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj5.gif)](https://chaosrack.magnetosphere.net/#hj5) |
+
+Sprott HJ5 — Another of Li, Sprott and Xing's jerk systems of 2016, with two corners, |x| and |y|, and straight lines between them.
+
+```
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = |x| − y − bz − c
+```
+
+`#hj5` · 3-D flow
+
+## Sprott HJ6
+
+[![Sprott HJ6 parameters](../img/model/hj6-params.jpg)](https://chaosrack.magnetosphere.net/#hj6)
+
+| Sprott HJ6 | moving |
+| --- | --- |
+| [![Sprott HJ6](../img/model/hj6.jpg)](https://chaosrack.magnetosphere.net/#hj6) | [![Sprott HJ6, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj6.gif)](https://chaosrack.magnetosphere.net/#hj6) |
+
+Sprott HJ6 — Another of Li, Sprott and Xing's jerk systems of 2016, with the corner of |y| and the sign of x.
+The sign is a steep tanh here, not the paper's jump.
+
+```
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = b tanh(100x) − y − cz − d
+```
+
+`#hj6` · 3-D flow
+
+## Sprott HJ7
+
+[![Sprott HJ7 parameters](../img/model/hj7-params.jpg)](https://chaosrack.magnetosphere.net/#hj7)
+
+| Sprott HJ7 | moving |
+| --- | --- |
+| [![Sprott HJ7](../img/model/hj7.jpg)](https://chaosrack.magnetosphere.net/#hj7) | [![Sprott HJ7, moving](https://chaosrack.magnetosphere.net/docs/img/model/hj7.gif)](https://chaosrack.magnetosphere.net/#hj7) |
+
+Sprott HJ7 — Another of Li, Sprott and Xing's jerk systems of 2016.
+Its loops hang below one another from a small ring.
+The sign of y is a steep tanh here, not the paper's jump.
+
+```
+dx/dt = tanh(100y)
+dy/dt = z
+dz/dt = −z + ay² − z² − b|x| + c
+```
+
+`#hj7` · 3-D flow
 
 ## Sprott HJ8
 
@@ -836,6 +1065,47 @@ dy/dt = −γy − x − β sin 2πx + dc + ac cos ωt
 
 `#squid` · 3-D flow
 
+## Anishchenko-Astakhov
+
+[![Anishchenko-Astakhov parameters](../img/model/anishchenko-params.jpg)](https://chaosrack.magnetosphere.net/#anishchenko)
+
+| Anishchenko-Astakhov | moving |
+| --- | --- |
+| [![Anishchenko-Astakhov](../img/model/anishchenko.jpg)](https://chaosrack.magnetosphere.net/#anishchenko) | [![Anishchenko-Astakhov, moving](https://chaosrack.magnetosphere.net/docs/img/model/anishchenko.gif)](https://chaosrack.magnetosphere.net/#anishchenko) |
+
+Anishchenko-Astakhov — The noise generator that V. S. Anishchenko and V. V. Astakhov built from an amplifier and a rectifier.
+The rectifier lets only the positive half of x through, so each swing winds outward until the last equation holds it back.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = mx + y − xz
+dy/dt = −x
+dz/dt = −gz + gmax(x,0)x
+```
+
+`#anishchenko` · 3-D flow
+
+## Cellular Neural Network
+
+[![Cellular Neural Network parameters](../img/model/cellneural-params.jpg)](https://chaosrack.magnetosphere.net/#cellneural)
+
+| Cellular Neural Network | moving |
+| --- | --- |
+| [![Cellular Neural Network](../img/model/cellneural.jpg)](https://chaosrack.magnetosphere.net/#cellneural) | [![Cellular Neural Network, moving](https://chaosrack.magnetosphere.net/docs/img/model/cellneural.gif)](https://chaosrack.magnetosphere.net/#cellneural) |
+
+Cellular Neural Network — Three cells of a network, each joined to the others, by P. Arena, R. Caponetto, L. Fortuna and D. Porto, 1998.
+Each cell's output follows its state between −1 and 1 and stays there beyond.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = −x + d f(x) − b(f(y) + f(z))
+dy/dt = −y − b f(x) + c f(y) − a f(z)
+dz/dt = −z − b f(x) + a f(y) + f(z)
+f(v) = (|v + 1| − |v − 1|)/2
+```
+
+`#cellneural` · 3-D flow
+
 ## Liu Xing-Yun
 
 [![Liu Xing-Yun parameters](../img/model/xingyun-params.jpg)](https://chaosrack.magnetosphere.net/#xingyun)
@@ -854,6 +1124,475 @@ dz/dt = −cz + dy + xyz
 ```
 
 `#xingyun` · 3-D flow
+
+## Tigan
+
+[![Tigan parameters](../img/model/tigan-params.jpg)](https://chaosrack.magnetosphere.net/#tigan)
+
+| Tigan | moving |
+| --- | --- |
+| [![Tigan](../img/model/tigan.jpg)](https://chaosrack.magnetosphere.net/#tigan) | [![Tigan, moving](https://chaosrack.magnetosphere.net/docs/img/model/tigan.gif)](https://chaosrack.magnetosphere.net/#tigan) |
+
+Tigan — The Tigan system, or T system, which G. Tigan made from Lorenz's by leaving one term out, and studied with D. Opris in 2008.
+It has the two wings, and a wide seam where they cross.
+
+```
+dx/dt = a(y − x)
+dy/dt = (c − a)x − axz
+dz/dt = −bz + xy
+```
+
+`#tigan` · 3-D flow
+
+## Liu
+
+[![Liu parameters](../img/model/liu-params.jpg)](https://chaosrack.magnetosphere.net/#liu)
+
+| Liu | moving |
+| --- | --- |
+| [![Liu](../img/model/liu.jpg)](https://chaosrack.magnetosphere.net/#liu) | [![Liu, moving](https://chaosrack.magnetosphere.net/docs/img/model/liu.gif)](https://chaosrack.magnetosphere.net/#liu) |
+
+Liu — A flow of 2004 by C. Liu, T. Liu, L. Liu and K. Liu, in which the square of x stands where Lorenz has the product of x and y.
+Two tall wings share one foot.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = bx − kxz
+dz/dt = −cz + hx²
+```
+
+`#liu` · 3-D flow
+
+## Zhou-Chen
+
+[![Zhou-Chen parameters](../img/model/zhouchen-params.jpg)](https://chaosrack.magnetosphere.net/#zhouchen)
+
+| Zhou-Chen | moving |
+| --- | --- |
+| [![Zhou-Chen](../img/model/zhouchen.jpg)](https://chaosrack.magnetosphere.net/#zhouchen) | [![Zhou-Chen, moving](https://chaosrack.magnetosphere.net/docs/img/model/zhouchen.gif)](https://chaosrack.magnetosphere.net/#zhouchen) |
+
+Zhou-Chen — A flow of 2004 by T. Zhou and G. Chen, whose attractor lies in three layers, one over the other.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = ax + by + yz
+dy/dt = cy − xz + dyz
+dz/dt = kz − xy
+```
+
+`#zhouchen` · 3-D flow
+
+## Arneodo-Coullet-Tresser
+
+[![Arneodo-Coullet-Tresser parameters](../img/model/act-params.jpg)](https://chaosrack.magnetosphere.net/#act)
+
+| Arneodo-Coullet-Tresser | moving |
+| --- | --- |
+| [![Arneodo-Coullet-Tresser](../img/model/act.jpg)](https://chaosrack.magnetosphere.net/#act) | [![Arneodo-Coullet-Tresser, moving](https://chaosrack.magnetosphere.net/docs/img/model/act.gif)](https://chaosrack.magnetosphere.net/#act) |
+
+Arneodo-Coullet-Tresser — A flow of 1981 by A. Arneodo, P. Coullet and C. Tresser, a possible way for turbulence to begin.
+Its two wings are long and narrow, and one is often far taller than the other.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(x − y)
+dy/dt = −4ay + xz + mx³
+dz/dt = −daz + xy + bz²
+```
+
+`#act` · 3-D flow
+
+## Yu-Wang
+
+[![Yu-Wang parameters](../img/model/yuwang-params.jpg)](https://chaosrack.magnetosphere.net/#yuwang)
+
+| Yu-Wang | moving |
+| --- | --- |
+| [![Yu-Wang](../img/model/yuwang.jpg)](https://chaosrack.magnetosphere.net/#yuwang) | [![Yu-Wang, moving](https://chaosrack.magnetosphere.net/docs/img/model/yuwang.gif)](https://chaosrack.magnetosphere.net/#yuwang) |
+
+Yu-Wang — F. Yu and C. Wang put an exponential of x times y into Lorenz's last equation in 2012.
+The path is thrown high whenever x and y grow together, so the figure is very tall and thin.
+
+```
+dx/dt = a(y − x)
+dy/dt = bx − cxz
+dz/dt = exp(xy) − dz
+```
+
+`#yuwang` · 3-D flow
+
+## Yu-Wang Cosh
+
+[![Yu-Wang Cosh parameters](../img/model/yuwang2-params.jpg)](https://chaosrack.magnetosphere.net/#yuwang2)
+
+| Yu-Wang Cosh | moving |
+| --- | --- |
+| [![Yu-Wang Cosh](../img/model/yuwang2.jpg)](https://chaosrack.magnetosphere.net/#yuwang2) | [![Yu-Wang Cosh, moving](https://chaosrack.magnetosphere.net/docs/img/model/yuwang2.gif)](https://chaosrack.magnetosphere.net/#yuwang2) |
+
+Yu-Wang Cosh — Yu and Wang's second system, of 2013, with a hyperbolic cosine where the first has the exponential.
+
+```
+dx/dt = a(y − x)
+dy/dt = bx − cxz
+dz/dt = cosh(xy) − dz
+```
+
+`#yuwang2` · 3-D flow
+
+## Thin Butterfly
+
+[![Thin Butterfly parameters](../img/model/thinbutterfly-params.jpg)](https://chaosrack.magnetosphere.net/#thinbutterfly)
+
+| Thin Butterfly | moving |
+| --- | --- |
+| [![Thin Butterfly](../img/model/thinbutterfly.jpg)](https://chaosrack.magnetosphere.net/#thinbutterfly) | [![Thin Butterfly, moving](https://chaosrack.magnetosphere.net/docs/img/model/thinbutterfly.gif)](https://chaosrack.magnetosphere.net/#thinbutterfly) |
+
+Thin Butterfly — A butterfly with one constant and one damping, by C. Li and J. C. Sprott, 2013.
+For some settings of its two knobs, points of rest and small loops lie beside the butterfly, and where the path starts decides which of them it finds.
+
+```
+dx/dt = y + yz
+dy/dt = −xz + yz
+dz/dt = −az − xy + b
+```
+
+`#thinbutterfly` · 3-D flow
+
+## Four Wings
+
+[![Four Wings parameters](../img/model/fourwings-params.jpg)](https://chaosrack.magnetosphere.net/#fourwings)
+
+| Four Wings | moving |
+| --- | --- |
+| [![Four Wings](../img/model/fourwings.jpg)](https://chaosrack.magnetosphere.net/#fourwings) | [![Four Wings, moving](https://chaosrack.magnetosphere.net/docs/img/model/fourwings.gif)](https://chaosrack.magnetosphere.net/#fourwings) |
+
+Four Wings — Four wings from four products, by C. Li, I. Pehlivan, J. C. Sprott and A. Akgul, 2015.
+Two of the wings are large and two are small, which are built another way.
+
+```
+dx/dt = ax + y + yz
+dy/dt = −xz + yz
+dz/dt = −z − mxy + b
+```
+
+`#fourwings` · 3-D flow
+
+## Sprott VB5
+
+[![Sprott VB5 parameters](../img/model/vb5-params.jpg)](https://chaosrack.magnetosphere.net/#vb5)
+
+| Sprott VB5 | moving |
+| --- | --- |
+| [![Sprott VB5](../img/model/vb5.jpg)](https://chaosrack.magnetosphere.net/#vb5) | [![Sprott VB5, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb5.gif)](https://chaosrack.magnetosphere.net/#vb5) |
+
+Sprott VB5 — C. Li and J. C. Sprott listed in 2016 the simplest flows in which one variable, here x, stands alone in one equation only.
+A constant added there moves the whole figure along x and changes nothing else.
+This one has two scrolls round a common stem.
+
+```
+dx/dt = ayz
+dy/dt = 1 − z²
+dz/dt = x + yz
+```
+
+`#vb5` · 3-D flow
+
+## Sprott VB6
+
+[![Sprott VB6 parameters](../img/model/vb6-params.jpg)](https://chaosrack.magnetosphere.net/#vb6)
+
+| Sprott VB6 | moving |
+| --- | --- |
+| [![Sprott VB6](../img/model/vb6.jpg)](https://chaosrack.magnetosphere.net/#vb6) | [![Sprott VB6, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb6.gif)](https://chaosrack.magnetosphere.net/#vb6) |
+
+Sprott VB6 — Another of Li and Sprott's movable flows of 2016, a disc with a fin that stands on its edge.
+
+```
+dx/dt = 1 − yz
+dy/dt = az² − yz
+dz/dt = x
+```
+
+`#vb6` · 3-D flow
+
+## Sprott VB14
+
+[![Sprott VB14 parameters](../img/model/vb14-params.jpg)](https://chaosrack.magnetosphere.net/#vb14)
+
+| Sprott VB14 | moving |
+| --- | --- |
+| [![Sprott VB14](../img/model/vb14.jpg)](https://chaosrack.magnetosphere.net/#vb14) | [![Sprott VB14, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb14.gif)](https://chaosrack.magnetosphere.net/#vb14) |
+
+Sprott VB14 — Another of Li and Sprott's movable flows of 2016.
+The path climbs in a stack of loose loops and falls back to a small one.
+
+```
+dx/dt = 1 − ayz
+dy/dt = z² − z
+dz/dt = x − bz
+```
+
+`#vb14` · 3-D flow
+
+## Sprott VB16
+
+[![Sprott VB16 parameters](../img/model/vb16-params.jpg)](https://chaosrack.magnetosphere.net/#vb16)
+
+| Sprott VB16 | moving |
+| --- | --- |
+| [![Sprott VB16](../img/model/vb16.jpg)](https://chaosrack.magnetosphere.net/#vb16) | [![Sprott VB16, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb16.gif)](https://chaosrack.magnetosphere.net/#vb16) |
+
+Sprott VB16 — Another of Li and Sprott's movable flows of 2016, one band that is folded along a straight edge.
+
+```
+dx/dt = y
+dy/dt = −az − yz
+dz/dt = x + y² − bz
+```
+
+`#vb16` · 3-D flow
+
+## Sprott VB17
+
+[![Sprott VB17 parameters](../img/model/vb17-params.jpg)](https://chaosrack.magnetosphere.net/#vb17)
+
+| Sprott VB17 | moving |
+| --- | --- |
+| [![Sprott VB17](../img/model/vb17.jpg)](https://chaosrack.magnetosphere.net/#vb17) | [![Sprott VB17, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb17.gif)](https://chaosrack.magnetosphere.net/#vb17) |
+
+Sprott VB17 — Another of Li and Sprott's movable flows of 2016, a wide shell with a small curl at its top.
+
+```
+dx/dt = yz
+dy/dt = az − y − z²
+dz/dt = x − bz
+```
+
+`#vb17` · 3-D flow
+
+## Sprott VB18
+
+[![Sprott VB18 parameters](../img/model/vb18-params.jpg)](https://chaosrack.magnetosphere.net/#vb18)
+
+| Sprott VB18 | moving |
+| --- | --- |
+| [![Sprott VB18](../img/model/vb18.jpg)](https://chaosrack.magnetosphere.net/#vb18) | [![Sprott VB18, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb18.gif)](https://chaosrack.magnetosphere.net/#vb18) |
+
+Sprott VB18 — Another of Li and Sprott's movable flows of 2016.
+The path never crosses the plane where y is 0, so the shell stands on a flat foot.
+
+```
+dx/dt = az + y² − 1
+dy/dt = byz
+dz/dt = −x − z
+```
+
+`#vb18` · 3-D flow
+
+## Sprott VB19
+
+[![Sprott VB19 parameters](../img/model/vb19-params.jpg)](https://chaosrack.magnetosphere.net/#vb19)
+
+| Sprott VB19 | moving |
+| --- | --- |
+| [![Sprott VB19](../img/model/vb19.jpg)](https://chaosrack.magnetosphere.net/#vb19) | [![Sprott VB19, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb19.gif)](https://chaosrack.magnetosphere.net/#vb19) |
+
+Sprott VB19 — Another of Li and Sprott's movable flows of 2016, a cone from which the path makes a few wide turns now and then.
+
+```
+dx/dt = z² − ay − yz
+dy/dt = z
+dz/dt = x − bz
+```
+
+`#vb19` · 3-D flow
+
+## Sprott VB20
+
+[![Sprott VB20 parameters](../img/model/vb20-params.jpg)](https://chaosrack.magnetosphere.net/#vb20)
+
+| Sprott VB20 | moving |
+| --- | --- |
+| [![Sprott VB20](../img/model/vb20.jpg)](https://chaosrack.magnetosphere.net/#vb20) | [![Sprott VB20, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb20.gif)](https://chaosrack.magnetosphere.net/#vb20) |
+
+Sprott VB20 — Another of Li and Sprott's movable flows of 2016.
+The path runs round a ring, and on one side of it shakes in a comb of quick loops.
+
+```
+dx/dt = z − 1
+dy/dt = az² − byz
+dz/dt = y² − x
+```
+
+`#vb20` · 3-D flow
+
+## Sprott VB21
+
+[![Sprott VB21 parameters](../img/model/vb21-params.jpg)](https://chaosrack.magnetosphere.net/#vb21)
+
+| Sprott VB21 | moving |
+| --- | --- |
+| [![Sprott VB21](../img/model/vb21.jpg)](https://chaosrack.magnetosphere.net/#vb21) | [![Sprott VB21, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb21.gif)](https://chaosrack.magnetosphere.net/#vb21) |
+
+Sprott VB21 — Another of Li and Sprott's movable flows of 2016, a flat spiral with a lip.
+
+```
+dx/dt = ayz − y²
+dy/dt = z − by − z²
+dz/dt = x
+```
+
+`#vb21` · 3-D flow
+
+## Sprott VB22
+
+[![Sprott VB22 parameters](../img/model/vb22-params.jpg)](https://chaosrack.magnetosphere.net/#vb22)
+
+| Sprott VB22 | moving |
+| --- | --- |
+| [![Sprott VB22](../img/model/vb22.jpg)](https://chaosrack.magnetosphere.net/#vb22) | [![Sprott VB22, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb22.gif)](https://chaosrack.magnetosphere.net/#vb22) |
+
+Sprott VB22 — Another of Li and Sprott's movable flows of 2016, a ring with one side bent up.
+
+```
+dx/dt = y − ay² − yz
+dy/dt = bz² − y
+dz/dt = x
+```
+
+`#vb22` · 3-D flow
+
+## Sprott VB23
+
+[![Sprott VB23 parameters](../img/model/vb23-params.jpg)](https://chaosrack.magnetosphere.net/#vb23)
+
+| Sprott VB23 | moving |
+| --- | --- |
+| [![Sprott VB23](../img/model/vb23.jpg)](https://chaosrack.magnetosphere.net/#vb23) | [![Sprott VB23, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb23.gif)](https://chaosrack.magnetosphere.net/#vb23) |
+
+Sprott VB23 — Another of Li and Sprott's movable flows of 2016, a spiral disc under a tall sail.
+
+```
+dx/dt = z² − 1
+dy/dt = az² + byz
+dz/dt = x − y²
+```
+
+`#vb23` · 3-D flow
+
+## Sprott VB24
+
+[![Sprott VB24 parameters](../img/model/vb24-params.jpg)](https://chaosrack.magnetosphere.net/#vb24)
+
+| Sprott VB24 | moving |
+| --- | --- |
+| [![Sprott VB24](../img/model/vb24.jpg)](https://chaosrack.magnetosphere.net/#vb24) | [![Sprott VB24, moving](https://chaosrack.magnetosphere.net/docs/img/model/vb24.gif)](https://chaosrack.magnetosphere.net/#vb24) |
+
+Sprott VB24 — The last of Li and Sprott's movable flows of 2016.
+The path winds up through a tower of flat loops and comes down outside it.
+
+```
+dx/dt = az² − yz
+dy/dt = z² − b
+dz/dt = x − z²
+```
+
+`#vb24` · 3-D flow
+
+## Casas-García M1
+
+[![Casas-García M1 parameters](../img/model/m1-params.jpg)](https://chaosrack.magnetosphere.net/#m1)
+
+| Casas-García M1 | moving |
+| --- | --- |
+| [![Casas-García M1](../img/model/m1.jpg)](https://chaosrack.magnetosphere.net/#m1) | [![Casas-García M1, moving](https://chaosrack.magnetosphere.net/docs/img/model/m1.gif)](https://chaosrack.magnetosphere.net/#m1) |
+
+Casas-García M1 — The first of ten flows that K. Casas-García and others found by trying random numbers and published in 2016.
+A stable point of rest lies outside the figure, and a path that starts near it never gets here.
+
+```
+dx/dt = xy − ay − bz − x − xz + y²
+dy/dt = x² + cx + y − dz − yz
+dz/dt = y² + ky − gx − z
+```
+
+`#m1` · 3-D flow
+
+## Casas-García M2
+
+[![Casas-García M2 parameters](../img/model/m2-params.jpg)](https://chaosrack.magnetosphere.net/#m2)
+
+| Casas-García M2 | moving |
+| --- | --- |
+| [![Casas-García M2](../img/model/m2.jpg)](https://chaosrack.magnetosphere.net/#m2) | [![Casas-García M2, moving](https://chaosrack.magnetosphere.net/docs/img/model/m2.gif)](https://chaosrack.magnetosphere.net/#m2) |
+
+Casas-García M2 — Another of Casas-García's ten flows of 2016.
+The loops grow in one sheet, which is folded over along an edge.
+
+```
+dx/dt = az − x − xy − x²
+dy/dt = −x² − xy − bx − y² + yz − cy + z²
+dz/dt = x² − dx − y² + kz
+```
+
+`#m2` · 3-D flow
+
+## Casas-García M3
+
+[![Casas-García M3 parameters](../img/model/m3-params.jpg)](https://chaosrack.magnetosphere.net/#m3)
+
+| Casas-García M3 | moving |
+| --- | --- |
+| [![Casas-García M3](../img/model/m3.jpg)](https://chaosrack.magnetosphere.net/#m3) | [![Casas-García M3, moving](https://chaosrack.magnetosphere.net/docs/img/model/m3.gif)](https://chaosrack.magnetosphere.net/#m3) |
+
+Casas-García M3 — Another of Casas-García's ten flows of 2016.
+One wide loop, and a smaller one at its corner.
+
+```
+dx/dt = ay − bx + cz − xz + y² − z²
+dy/dt = dx − ky + gz
+dz/dt = −y² − 50y − 55x
+```
+
+`#m3` · 3-D flow
+
+## Casas-García M4
+
+[![Casas-García M4 parameters](../img/model/m4-params.jpg)](https://chaosrack.magnetosphere.net/#m4)
+
+| Casas-García M4 | moving |
+| --- | --- |
+| [![Casas-García M4](../img/model/m4.jpg)](https://chaosrack.magnetosphere.net/#m4) | [![Casas-García M4, moving](https://chaosrack.magnetosphere.net/docs/img/model/m4.gif)](https://chaosrack.magnetosphere.net/#m4) |
+
+Casas-García M4 — Another of Casas-García's ten flows of 2016.
+Its bands go round one after the other with gaps between them.
+
+```
+dx/dt = ay − bx + cz
+dy/dt = xz − dy − z − kx + yz − x²
+dz/dt = gz − y − hx − xy
+```
+
+`#m4` · 3-D flow
+
+## Casas-García M6
+
+[![Casas-García M6 parameters](../img/model/m6-params.jpg)](https://chaosrack.magnetosphere.net/#m6)
+
+| Casas-García M6 | moving |
+| --- | --- |
+| [![Casas-García M6](../img/model/m6.jpg)](https://chaosrack.magnetosphere.net/#m6) | [![Casas-García M6, moving](https://chaosrack.magnetosphere.net/docs/img/model/m6.gif)](https://chaosrack.magnetosphere.net/#m6) |
+
+Casas-García M6 — Another of Casas-García's ten flows of 2016, a long flat drop with a hole near its thick end.
+
+```
+dx/dt = ay − bz
+dy/dt = cz − dx + xz
+dz/dt = −y² + x + xz
+```
+
+`#m6` · 3-D flow
 
 ## Casas-García M7
 
@@ -874,6 +1613,62 @@ dz/dt = z − cx + xy
 
 `#m7` · 3-D flow
 
+## Casas-García M8
+
+[![Casas-García M8 parameters](../img/model/m8-params.jpg)](https://chaosrack.magnetosphere.net/#m8)
+
+| Casas-García M8 | moving |
+| --- | --- |
+| [![Casas-García M8](../img/model/m8.jpg)](https://chaosrack.magnetosphere.net/#m8) | [![Casas-García M8, moving](https://chaosrack.magnetosphere.net/docs/img/model/m8.gif)](https://chaosrack.magnetosphere.net/#m8) |
+
+Casas-García M8 — Another of Casas-García's ten flows of 2016.
+Two flat bands turn round one opening.
+
+```
+dx/dt = x + ay + z + yz − y²
+dy/dt = bx − y − cz − xz − x²
+dz/dt = y² + dy + kx − gz
+```
+
+`#m8` · 3-D flow
+
+## Casas-García M9
+
+[![Casas-García M9 parameters](../img/model/m9-params.jpg)](https://chaosrack.magnetosphere.net/#m9)
+
+| Casas-García M9 | moving |
+| --- | --- |
+| [![Casas-García M9](../img/model/m9.jpg)](https://chaosrack.magnetosphere.net/#m9) | [![Casas-García M9, moving](https://chaosrack.magnetosphere.net/docs/img/model/m9.gif)](https://chaosrack.magnetosphere.net/#m9) |
+
+Casas-García M9 — Another of Casas-García's ten flows of 2016 and the fastest of them.
+Everything here is ten times the size and the speed of the others.
+
+```
+dx/dt = −ax − by − z − yz − y²
+dy/dt = cz − dx
+dz/dt = yz − ky
+```
+
+`#m9` · 3-D flow
+
+## Casas-García M10
+
+[![Casas-García M10 parameters](../img/model/m10-params.jpg)](https://chaosrack.magnetosphere.net/#m10)
+
+| Casas-García M10 | moving |
+| --- | --- |
+| [![Casas-García M10](../img/model/m10.jpg)](https://chaosrack.magnetosphere.net/#m10) | [![Casas-García M10, moving](https://chaosrack.magnetosphere.net/docs/img/model/m10.gif)](https://chaosrack.magnetosphere.net/#m10) |
+
+Casas-García M10 — Another of Casas-García's ten flows of 2016 and the calmest of them, one flat sheet like a leaf.
+
+```
+dx/dt = z − ay − bx − xy + yz + z²
+dy/dt = −z
+dz/dt = cy − dx + xz − x² + y²
+```
+
+`#m10` · 3-D flow
+
 ## Sprott SL1
 
 [![Sprott SL1 parameters](../img/model/sl1-params.jpg)](https://chaosrack.magnetosphere.net/#sl1)
@@ -892,6 +1687,44 @@ dz/dt = z² − xy
 ```
 
 `#sl1` · 3-D flow
+
+## Sprott SL2
+
+[![Sprott SL2 parameters](../img/model/sl2-params.jpg)](https://chaosrack.magnetosphere.net/#sl2)
+
+| Sprott SL2 | moving |
+| --- | --- |
+| [![Sprott SL2](../img/model/sl2.jpg)](https://chaosrack.magnetosphere.net/#sl2) | [![Sprott SL2, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl2.gif)](https://chaosrack.magnetosphere.net/#sl2) |
+
+Sprott SL2 — Another of Li and Sprott's flows with one linear term.
+The path winds inward in a wide disc and is thrown out again.
+
+```
+dx/dt = −ax + xy
+dy/dt = z² + xz
+dz/dt = y² − yz
+```
+
+`#sl2` · 3-D flow
+
+## Sprott SL3
+
+[![Sprott SL3 parameters](../img/model/sl3-params.jpg)](https://chaosrack.magnetosphere.net/#sl3)
+
+| Sprott SL3 | moving |
+| --- | --- |
+| [![Sprott SL3](../img/model/sl3.jpg)](https://chaosrack.magnetosphere.net/#sl3) | [![Sprott SL3, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl3.gif)](https://chaosrack.magnetosphere.net/#sl3) |
+
+Sprott SL3 — Another of Li and Sprott's flows with one linear term.
+One long loop runs round a tangle of small ones.
+
+```
+dx/dt = x + ay² − z²
+dy/dt = x² − y²
+dz/dt = xz
+```
+
+`#sl3` · 3-D flow
 
 ## Sprott SL4
 
@@ -912,6 +1745,97 @@ dz/dt = −axy + yz
 
 `#sl4` · 3-D flow
 
+## Sprott SL5
+
+[![Sprott SL5 parameters](../img/model/sl5-params.jpg)](https://chaosrack.magnetosphere.net/#sl5)
+
+| Sprott SL5 | moving |
+| --- | --- |
+| [![Sprott SL5](../img/model/sl5.jpg)](https://chaosrack.magnetosphere.net/#sl5) | [![Sprott SL5, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl5.gif)](https://chaosrack.magnetosphere.net/#sl5) |
+
+Sprott SL5 — Another of Li and Sprott's flows with one linear term, a wide funnel that a few stray loops leave.
+
+```
+dx/dt = −x + z²
+dy/dt = z² − axz
+dz/dt = xy − yz
+```
+
+`#sl5` · 3-D flow
+
+## Sprott SL6
+
+[![Sprott SL6 parameters](../img/model/sl6-params.jpg)](https://chaosrack.magnetosphere.net/#sl6)
+
+| Sprott SL6 | moving |
+| --- | --- |
+| [![Sprott SL6](../img/model/sl6.jpg)](https://chaosrack.magnetosphere.net/#sl6) | [![Sprott SL6, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl6.gif)](https://chaosrack.magnetosphere.net/#sl6) |
+
+Sprott SL6 — Another of Li and Sprott's flows with one linear term.
+Its strands cross from side to side one above the other like the rungs of a ladder.
+
+```
+dx/dt = y − z²
+dy/dt = −axz
+dz/dt = x² − yz
+```
+
+`#sl6` · 3-D flow
+
+## Sprott SL7
+
+[![Sprott SL7 parameters](../img/model/sl7-params.jpg)](https://chaosrack.magnetosphere.net/#sl7)
+
+| Sprott SL7 | moving |
+| --- | --- |
+| [![Sprott SL7](../img/model/sl7.jpg)](https://chaosrack.magnetosphere.net/#sl7) | [![Sprott SL7, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl7.gif)](https://chaosrack.magnetosphere.net/#sl7) |
+
+Sprott SL7 — Another of Li and Sprott's flows with one linear term, and an upright disc with a second small one before it.
+
+```
+dx/dt = −y − yz
+dy/dt = x² + axz
+dz/dt = z² + yz
+```
+
+`#sl7` · 3-D flow
+
+## Sprott SL8
+
+[![Sprott SL8 parameters](../img/model/sl8-params.jpg)](https://chaosrack.magnetosphere.net/#sl8)
+
+| Sprott SL8 | moving |
+| --- | --- |
+| [![Sprott SL8](../img/model/sl8.jpg)](https://chaosrack.magnetosphere.net/#sl8) | [![Sprott SL8, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl8.gif)](https://chaosrack.magnetosphere.net/#sl8) |
+
+Sprott SL8 — Another of Li and Sprott's flows with one linear term, a ring that is twisted once, and weakly chaotic.
+
+```
+dx/dt = y − y²
+dy/dt = az² + xy
+dz/dt = −x² − xy
+```
+
+`#sl8` · 3-D flow
+
+## Sprott SL9
+
+[![Sprott SL9 parameters](../img/model/sl9-params.jpg)](https://chaosrack.magnetosphere.net/#sl9)
+
+| Sprott SL9 | moving |
+| --- | --- |
+| [![Sprott SL9](../img/model/sl9.jpg)](https://chaosrack.magnetosphere.net/#sl9) | [![Sprott SL9, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl9.gif)](https://chaosrack.magnetosphere.net/#sl9) |
+
+Sprott SL9 — Another of Li and Sprott's flows with one linear term, a bent band, broad on one side and drawn thin on the other.
+
+```
+dx/dt = y
+dy/dt = ay² − xz
+dz/dt = x² + xy − xz
+```
+
+`#sl9` · 3-D flow
+
 ## Sprott SL10
 
 [![Sprott SL10 parameters](../img/model/sl10-params.jpg)](https://chaosrack.magnetosphere.net/#sl10)
@@ -929,6 +1853,283 @@ dz/dt = x² + bxy
 ```
 
 `#sl10` · 3-D flow
+
+## Sprott SL11
+
+[![Sprott SL11 parameters](../img/model/sl11-params.jpg)](https://chaosrack.magnetosphere.net/#sl11)
+
+| Sprott SL11 | moving |
+| --- | --- |
+| [![Sprott SL11](../img/model/sl11.jpg)](https://chaosrack.magnetosphere.net/#sl11) | [![Sprott SL11, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl11.gif)](https://chaosrack.magnetosphere.net/#sl11) |
+
+Sprott SL11 — Another of Li and Sprott's flows with one linear term, a shell of close arcs.
+
+```
+dx/dt = y + y² − ayz
+dy/dt = −z² + yz
+dz/dt = xy
+```
+
+`#sl11` · 3-D flow
+
+## Sprott SL12
+
+[![Sprott SL12 parameters](../img/model/sl12-params.jpg)](https://chaosrack.magnetosphere.net/#sl12)
+
+| Sprott SL12 | moving |
+| --- | --- |
+| [![Sprott SL12](../img/model/sl12.jpg)](https://chaosrack.magnetosphere.net/#sl12) | [![Sprott SL12, moving](https://chaosrack.magnetosphere.net/docs/img/model/sl12.gif)](https://chaosrack.magnetosphere.net/#sl12) |
+
+Sprott SL12 — Another of Li and Sprott's flows with one linear term and the weakest chaos of them.
+A wide spiral winds down into a small tube beside it.
+
+```
+dx/dt = −y + x² − y²
+dy/dt = −xz
+dz/dt = ax² + xy
+```
+
+`#sl12` · 3-D flow
+
+## Sprott NE3
+
+[![Sprott NE3 parameters](../img/model/ne3-params.jpg)](https://chaosrack.magnetosphere.net/#ne3)
+
+| Sprott NE3 | moving |
+| --- | --- |
+| [![Sprott NE3](../img/model/ne3.jpg)](https://chaosrack.magnetosphere.net/#ne3) | [![Sprott NE3, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne3.gif)](https://chaosrack.magnetosphere.net/#ne3) |
+
+Sprott NE3 — A flow with no equilibrium at all: there is no point where it could rest.
+S. Jafari, J. C. Sprott and S. Golpayegani listed seventeen in 2013, and this is the third.
+The path goes round a hole, folding once on the way.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −y + ax² + bxz + c
+```
+
+`#ne3` · 3-D flow
+
+## Sprott NE4
+
+[![Sprott NE4 parameters](../img/model/ne4-params.jpg)](https://chaosrack.magnetosphere.net/#ne4)
+
+| Sprott NE4 | moving |
+| --- | --- |
+| [![Sprott NE4](../img/model/ne4.jpg)](https://chaosrack.magnetosphere.net/#ne4) | [![Sprott NE4, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne4.gif)](https://chaosrack.magnetosphere.net/#ne4) |
+
+Sprott NE4 — Another of the flows of 2013 without a point of rest.
+A long jump out and back ends each time in a knot of small loops.
+
+```
+dx/dt = −ay + b
+dy/dt = x + z
+dz/dt = xz − cy
+```
+
+`#ne4` · 3-D flow
+
+## Sprott NE5
+
+[![Sprott NE5 parameters](../img/model/ne5-params.jpg)](https://chaosrack.magnetosphere.net/#ne5)
+
+| Sprott NE5 | moving |
+| --- | --- |
+| [![Sprott NE5](../img/model/ne5.jpg)](https://chaosrack.magnetosphere.net/#ne5) | [![Sprott NE5, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne5.gif)](https://chaosrack.magnetosphere.net/#ne5) |
+
+Sprott NE5 — Another of the flows of 2013 without a point of rest.
+It loses nothing, so it is no attractor: started elsewhere it draws another figure.
+
+```
+dx/dt = ay
+dy/dt = −bx − z
+dz/dt = −y² + z² + c
+```
+
+`#ne5` · 3-D flow
+
+## Sprott NE6
+
+[![Sprott NE6 parameters](../img/model/ne6-params.jpg)](https://chaosrack.magnetosphere.net/#ne6)
+
+| Sprott NE6 | moving |
+| --- | --- |
+| [![Sprott NE6](../img/model/ne6.jpg)](https://chaosrack.magnetosphere.net/#ne6) | [![Sprott NE6, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne6.gif)](https://chaosrack.magnetosphere.net/#ne6) |
+
+Sprott NE6 — Another of the flows of 2013 without a point of rest, a band that is drawn out long and thin at one end.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −y − xz − yz − a
+```
+
+`#ne6` · 3-D flow
+
+## Sprott NE7
+
+[![Sprott NE7 parameters](../img/model/ne7-params.jpg)](https://chaosrack.magnetosphere.net/#ne7)
+
+| Sprott NE7 | moving |
+| --- | --- |
+| [![Sprott NE7](../img/model/ne7.jpg)](https://chaosrack.magnetosphere.net/#ne7) | [![Sprott NE7, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne7.gif)](https://chaosrack.magnetosphere.net/#ne7) |
+
+Sprott NE7 — Another of the flows of 2013 without a point of rest, a flat fan of loops with one side bent up.
+
+```
+dx/dt = y
+dy/dt = −x + z
+dz/dt = −ax² + z² + b
+```
+
+`#ne7` · 3-D flow
+
+## Sprott NE8
+
+[![Sprott NE8 parameters](../img/model/ne8-params.jpg)](https://chaosrack.magnetosphere.net/#ne8)
+
+| Sprott NE8 | moving |
+| --- | --- |
+| [![Sprott NE8](../img/model/ne8.jpg)](https://chaosrack.magnetosphere.net/#ne8) | [![Sprott NE8, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne8.gif)](https://chaosrack.magnetosphere.net/#ne8) |
+
+Sprott NE8 — Another of the flows of 2013 without a point of rest.
+It winds about near z = 0 and shoots up in tall narrow loops.
+
+```
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = xy + ax² − b
+```
+
+`#ne8` · 3-D flow
+
+## Sprott NE9
+
+[![Sprott NE9 parameters](../img/model/ne9-params.jpg)](https://chaosrack.magnetosphere.net/#ne9)
+
+| Sprott NE9 | moving |
+| --- | --- |
+| [![Sprott NE9](../img/model/ne9.jpg)](https://chaosrack.magnetosphere.net/#ne9) | [![Sprott NE9, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne9.gif)](https://chaosrack.magnetosphere.net/#ne9) |
+
+Sprott NE9 — Another of the flows of 2013 without a point of rest, a tall loop on a wide foot.
+
+```
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = −xz + ax² − b
+```
+
+`#ne9` · 3-D flow
+
+## Sprott NE10
+
+[![Sprott NE10 parameters](../img/model/ne10-params.jpg)](https://chaosrack.magnetosphere.net/#ne10)
+
+| Sprott NE10 | moving |
+| --- | --- |
+| [![Sprott NE10](../img/model/ne10.jpg)](https://chaosrack.magnetosphere.net/#ne10) | [![Sprott NE10, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne10.gif)](https://chaosrack.magnetosphere.net/#ne10) |
+
+Sprott NE10 — Another of the flows of 2013 without a point of rest, and the weakest chaos of the ones here: three bands that hardly mix.
+
+```
+dx/dt = z
+dy/dt = z − y
+dz/dt = −ay − xy + xz + b
+```
+
+`#ne10` · 3-D flow
+
+## Sprott NE11
+
+[![Sprott NE11 parameters](../img/model/ne11-params.jpg)](https://chaosrack.magnetosphere.net/#ne11)
+
+| Sprott NE11 | moving |
+| --- | --- |
+| [![Sprott NE11](../img/model/ne11.jpg)](https://chaosrack.magnetosphere.net/#ne11) | [![Sprott NE11, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne11.gif)](https://chaosrack.magnetosphere.net/#ne11) |
+
+Sprott NE11 — Another of the flows of 2013 without a point of rest, two bands that cross in one turn.
+
+```
+dx/dt = y
+dy/dt = −x + z
+dz/dt = z − axy − bxz − c
+```
+
+`#ne11` · 3-D flow
+
+## Sprott NE12
+
+[![Sprott NE12 parameters](../img/model/ne12-params.jpg)](https://chaosrack.magnetosphere.net/#ne12)
+
+| Sprott NE12 | moving |
+| --- | --- |
+| [![Sprott NE12](../img/model/ne12.jpg)](https://chaosrack.magnetosphere.net/#ne12) | [![Sprott NE12, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne12.gif)](https://chaosrack.magnetosphere.net/#ne12) |
+
+Sprott NE12 — Another of the flows of 2013 without a point of rest, a sheet on two legs.
+
+```
+dx/dt = z
+dy/dt = x − y
+dz/dt = −ax² + bxy + yz + c
+```
+
+`#ne12` · 3-D flow
+
+## Sprott NE13
+
+[![Sprott NE13 parameters](../img/model/ne13-params.jpg)](https://chaosrack.magnetosphere.net/#ne13)
+
+| Sprott NE13 | moving |
+| --- | --- |
+| [![Sprott NE13](../img/model/ne13.jpg)](https://chaosrack.magnetosphere.net/#ne13) | [![Sprott NE13, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne13.gif)](https://chaosrack.magnetosphere.net/#ne13) |
+
+Sprott NE13 — Another of the flows of 2013 without a point of rest, a broad band round a three-cornered hole.
+
+```
+dx/dt = −y
+dy/dt = x + z
+dz/dt = xy + xz + ayz − b
+```
+
+`#ne13` · 3-D flow
+
+## Sprott NE14
+
+[![Sprott NE14 parameters](../img/model/ne14-params.jpg)](https://chaosrack.magnetosphere.net/#ne14)
+
+| Sprott NE14 | moving |
+| --- | --- |
+| [![Sprott NE14](../img/model/ne14.jpg)](https://chaosrack.magnetosphere.net/#ne14) | [![Sprott NE14, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne14.gif)](https://chaosrack.magnetosphere.net/#ne14) |
+
+Sprott NE14 — Another of the flows of 2013 without a point of rest.
+Wide rings run together into a small crooked knot.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = x² − y² + axz + yz + b
+```
+
+`#ne14` · 3-D flow
+
+## Sprott NE15
+
+[![Sprott NE15 parameters](../img/model/ne15-params.jpg)](https://chaosrack.magnetosphere.net/#ne15)
+
+| Sprott NE15 | moving |
+| --- | --- |
+| [![Sprott NE15](../img/model/ne15.jpg)](https://chaosrack.magnetosphere.net/#ne15) | [![Sprott NE15, moving](https://chaosrack.magnetosphere.net/docs/img/model/ne15.gif)](https://chaosrack.magnetosphere.net/#ne15) |
+
+Sprott NE15 — Another of the flows of 2013 without a point of rest, a flat sheet with a dent in one side.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = x² − y² + xy + axz + b
+```
+
+`#ne15` · 3-D flow
 
 ## Sprott NE16
 
@@ -968,6 +2169,211 @@ dz/dt = −x − y² + azx + b
 
 `#ne17` · 3-D flow
 
+## Sprott SE1
+
+[![Sprott SE1 parameters](../img/model/se1-params.jpg)](https://chaosrack.magnetosphere.net/#se1)
+
+| Sprott SE1 | moving |
+| --- | --- |
+| [![Sprott SE1](../img/model/se1.jpg)](https://chaosrack.magnetosphere.net/#se1) | [![Sprott SE1, moving](https://chaosrack.magnetosphere.net/docs/img/model/se1.gif)](https://chaosrack.magnetosphere.net/#se1) |
+
+Sprott SE1 — A chaotic flow whose one equilibrium is stable: started near it, it comes to rest there, and started here, never.
+M. Molaie, S. Jafari, J. C. Sprott and S. Golpayegani found twenty-three of them in 2013.
+Such an attractor is called hidden.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −x − ay − bz + z² − cxy
+```
+
+`#se1` · 3-D flow
+
+## Sprott SE2
+
+[![Sprott SE2 parameters](../img/model/se2-params.jpg)](https://chaosrack.magnetosphere.net/#se2)
+
+| Sprott SE2 | moving |
+| --- | --- |
+| [![Sprott SE2](../img/model/se2.jpg)](https://chaosrack.magnetosphere.net/#se2) | [![Sprott SE2, moving](https://chaosrack.magnetosphere.net/docs/img/model/se2.gif)](https://chaosrack.magnetosphere.net/#se2) |
+
+Sprott SE2 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a round band with a sharp edge.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −ax − y − bz − cz² − xz − yz
+```
+
+`#se2` · 3-D flow
+
+## Sprott SE3
+
+[![Sprott SE3 parameters](../img/model/se3-params.jpg)](https://chaosrack.magnetosphere.net/#se3)
+
+| Sprott SE3 | moving |
+| --- | --- |
+| [![Sprott SE3](../img/model/se3.jpg)](https://chaosrack.magnetosphere.net/#se3) | [![Sprott SE3, moving](https://chaosrack.magnetosphere.net/docs/img/model/se3.gif)](https://chaosrack.magnetosphere.net/#se3) |
+
+Sprott SE3 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Its band is twisted once.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −ax − y − bz + y² + xy
+```
+
+`#se3` · 3-D flow
+
+## Sprott SE4
+
+[![Sprott SE4 parameters](../img/model/se4-params.jpg)](https://chaosrack.magnetosphere.net/#se4)
+
+| Sprott SE4 | moving |
+| --- | --- |
+| [![Sprott SE4](../img/model/se4.jpg)](https://chaosrack.magnetosphere.net/#se4) | [![Sprott SE4, moving](https://chaosrack.magnetosphere.net/docs/img/model/se4.gif)](https://chaosrack.magnetosphere.net/#se4) |
+
+Sprott SE4 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a twisted band with one broad side.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −x − az + y² + bxy − c
+```
+
+`#se4` · 3-D flow
+
+## Sprott SE6
+
+[![Sprott SE6 parameters](../img/model/se6-params.jpg)](https://chaosrack.magnetosphere.net/#se6)
+
+| Sprott SE6 | moving |
+| --- | --- |
+| [![Sprott SE6](../img/model/se6.jpg)](https://chaosrack.magnetosphere.net/#se6) | [![Sprott SE6, moving](https://chaosrack.magnetosphere.net/docs/img/model/se6.gif)](https://chaosrack.magnetosphere.net/#se6) |
+
+Sprott SE6 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+It narrows to a strip on one side and opens into a fan on the other.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −x − az² + xy + bxz − c
+```
+
+`#se6` · 3-D flow
+
+## Sprott SE8
+
+[![Sprott SE8 parameters](../img/model/se8-params.jpg)](https://chaosrack.magnetosphere.net/#se8)
+
+| Sprott SE8 | moving |
+| --- | --- |
+| [![Sprott SE8](../img/model/se8.jpg)](https://chaosrack.magnetosphere.net/#se8) | [![Sprott SE8, moving](https://chaosrack.magnetosphere.net/docs/img/model/se8.gif)](https://chaosrack.magnetosphere.net/#se8) |
+
+Sprott SE8 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Its two sides are the same, turned about.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −z − ax² + y² − b
+```
+
+`#se8` · 3-D flow
+
+## Sprott SE9
+
+[![Sprott SE9 parameters](../img/model/se9-params.jpg)](https://chaosrack.magnetosphere.net/#se9)
+
+| Sprott SE9 | moving |
+| --- | --- |
+| [![Sprott SE9](../img/model/se9.jpg)](https://chaosrack.magnetosphere.net/#se9) | [![Sprott SE9, moving](https://chaosrack.magnetosphere.net/docs/img/model/se9.gif)](https://chaosrack.magnetosphere.net/#se9) |
+
+Sprott SE9 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a weakly chaotic one in two thin bands.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = ax − bz + y² − c
+```
+
+`#se9` · 3-D flow
+
+## Sprott SE10
+
+[![Sprott SE10 parameters](../img/model/se10-params.jpg)](https://chaosrack.magnetosphere.net/#se10)
+
+| Sprott SE10 | moving |
+| --- | --- |
+| [![Sprott SE10](../img/model/se10.jpg)](https://chaosrack.magnetosphere.net/#se10) | [![Sprott SE10, moving](https://chaosrack.magnetosphere.net/docs/img/model/se10.gif)](https://chaosrack.magnetosphere.net/#se10) |
+
+Sprott SE10 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Spirals grow to more than ten times their size before they are pulled back.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = x − ay − bz + xz − c
+```
+
+`#se10` · 3-D flow
+
+## Sprott SE11
+
+[![Sprott SE11 parameters](../img/model/se11-params.jpg)](https://chaosrack.magnetosphere.net/#se11)
+
+| Sprott SE11 | moving |
+| --- | --- |
+| [![Sprott SE11](../img/model/se11.jpg)](https://chaosrack.magnetosphere.net/#se11) | [![Sprott SE11, moving](https://chaosrack.magnetosphere.net/docs/img/model/se11.gif)](https://chaosrack.magnetosphere.net/#se11) |
+
+Sprott SE11 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a round hoop bent at one place.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −y − az + x² + bxz − c
+```
+
+`#se11` · 3-D flow
+
+## Sprott SE13
+
+[![Sprott SE13 parameters](../img/model/se13-params.jpg)](https://chaosrack.magnetosphere.net/#se13)
+
+| Sprott SE13 | moving |
+| --- | --- |
+| [![Sprott SE13](../img/model/se13.jpg)](https://chaosrack.magnetosphere.net/#se13) | [![Sprott SE13, moving](https://chaosrack.magnetosphere.net/docs/img/model/se13.gif)](https://chaosrack.magnetosphere.net/#se13) |
+
+Sprott SE13 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Two curved ends are joined by two thin straight bundles.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −az + by² + xy − c
+```
+
+`#se13` · 3-D flow
+
+## Sprott SE14
+
+[![Sprott SE14 parameters](../img/model/se14-params.jpg)](https://chaosrack.magnetosphere.net/#se14)
+
+| Sprott SE14 | moving |
+| --- | --- |
+| [![Sprott SE14](../img/model/se14.jpg)](https://chaosrack.magnetosphere.net/#se14) | [![Sprott SE14, moving](https://chaosrack.magnetosphere.net/docs/img/model/se14.gif)](https://chaosrack.magnetosphere.net/#se14) |
+
+Sprott SE14 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a sail with one straight edge.
+
+```
+dx/dt = z
+dy/dt = x + z
+dz/dt = −y − az² + xy + yz − b
+```
+
+`#se14` · 3-D flow
+
 ## Sprott SE15
 
 [![Sprott SE15 parameters](../img/model/se15-params.jpg)](https://chaosrack.magnetosphere.net/#se15)
@@ -988,6 +2394,42 @@ dz/dt = ay + bx² + xz + yz + c
 
 `#se15` · 3-D flow
 
+## Sprott SE16
+
+[![Sprott SE16 parameters](../img/model/se16-params.jpg)](https://chaosrack.magnetosphere.net/#se16)
+
+| Sprott SE16 | moving |
+| --- | --- |
+| [![Sprott SE16](../img/model/se16.jpg)](https://chaosrack.magnetosphere.net/#se16) | [![Sprott SE16, moving](https://chaosrack.magnetosphere.net/docs/img/model/se16.gif)](https://chaosrack.magnetosphere.net/#se16) |
+
+Sprott SE16 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a tall three-cornered loop.
+
+```
+dx/dt = −z
+dy/dt = −x + z
+dz/dt = −ay − bz + x² + xz − yz
+```
+
+`#se16` · 3-D flow
+
+## Sprott SE17
+
+[![Sprott SE17 parameters](../img/model/se17-params.jpg)](https://chaosrack.magnetosphere.net/#se17)
+
+| Sprott SE17 | moving |
+| --- | --- |
+| [![Sprott SE17](../img/model/se17.jpg)](https://chaosrack.magnetosphere.net/#se17) | [![Sprott SE17, moving](https://chaosrack.magnetosphere.net/docs/img/model/se17.gif)](https://chaosrack.magnetosphere.net/#se17) |
+
+Sprott SE17 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a tall smooth loop.
+
+```
+dx/dt = z
+dy/dt = x − y
+dz/dt = −ax − bxz + cyz + d
+```
+
+`#se17` · 3-D flow
+
 ## Sprott SE18
 
 [![Sprott SE18 parameters](../img/model/se18-params.jpg)](https://chaosrack.magnetosphere.net/#se18)
@@ -1007,6 +2449,97 @@ dz/dt = −ax − bz − y² + cxz + dyz
 
 `#se18` · 3-D flow
 
+## Sprott SE19
+
+[![Sprott SE19 parameters](../img/model/se19-params.jpg)](https://chaosrack.magnetosphere.net/#se19)
+
+| Sprott SE19 | moving |
+| --- | --- |
+| [![Sprott SE19](../img/model/se19.jpg)](https://chaosrack.magnetosphere.net/#se19) | [![Sprott SE19, moving](https://chaosrack.magnetosphere.net/docs/img/model/se19.gif)](https://chaosrack.magnetosphere.net/#se19) |
+
+Sprott SE19 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Two flat fans stand at a right angle.
+
+```
+dx/dt = z
+dy/dt = −y + z
+dz/dt = −x − axy + bxz − c
+```
+
+`#se19` · 3-D flow
+
+## Sprott SE20
+
+[![Sprott SE20 parameters](../img/model/se20-params.jpg)](https://chaosrack.magnetosphere.net/#se20)
+
+| Sprott SE20 | moving |
+| --- | --- |
+| [![Sprott SE20](../img/model/se20.jpg)](https://chaosrack.magnetosphere.net/#se20) | [![Sprott SE20, moving](https://chaosrack.magnetosphere.net/docs/img/model/se20.gif)](https://chaosrack.magnetosphere.net/#se20) |
+
+Sprott SE20 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, and the liveliest of them all, one broad band.
+
+```
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax + by − cy² − z² − yz
+```
+
+`#se20` · 3-D flow
+
+## Sprott SE21
+
+[![Sprott SE21 parameters](../img/model/se21-params.jpg)](https://chaosrack.magnetosphere.net/#se21)
+
+| Sprott SE21 | moving |
+| --- | --- |
+| [![Sprott SE21](../img/model/se21.jpg)](https://chaosrack.magnetosphere.net/#se21) | [![Sprott SE21, moving](https://chaosrack.magnetosphere.net/docs/img/model/se21.gif)](https://chaosrack.magnetosphere.net/#se21) |
+
+Sprott SE21 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a long loop with two square corners.
+
+```
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax + y − by² + xz − yz
+```
+
+`#se21` · 3-D flow
+
+## Sprott SE22
+
+[![Sprott SE22 parameters](../img/model/se22-params.jpg)](https://chaosrack.magnetosphere.net/#se22)
+
+| Sprott SE22 | moving |
+| --- | --- |
+| [![Sprott SE22](../img/model/se22.jpg)](https://chaosrack.magnetosphere.net/#se22) | [![Sprott SE22, moving](https://chaosrack.magnetosphere.net/docs/img/model/se22.gif)](https://chaosrack.magnetosphere.net/#se22) |
+
+Sprott SE22 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, much like the one before it, with other terms.
+
+```
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax − by² + xz − yz − c
+```
+
+`#se22` · 3-D flow
+
+## Sprott SE23
+
+[![Sprott SE23 parameters](../img/model/se23-params.jpg)](https://chaosrack.magnetosphere.net/#se23)
+
+| Sprott SE23 | moving |
+| --- | --- |
+| [![Sprott SE23](../img/model/se23.jpg)](https://chaosrack.magnetosphere.net/#se23) | [![Sprott SE23, moving](https://chaosrack.magnetosphere.net/docs/img/model/se23.gif)](https://chaosrack.magnetosphere.net/#se23) |
+
+Sprott SE23 — The last of the flows of 2013 whose one point of rest is stable, and a weakly chaotic one.
+
+```
+dx/dt = −z
+dy/dt = −y − z
+dz/dt = ax − bz² + xy − c
+```
+
+`#se23` · 3-D flow
+
 ## Sprott LE1
 
 [![Sprott LE1 parameters](../img/model/le1-params.jpg)](https://chaosrack.magnetosphere.net/#le1)
@@ -1025,6 +2558,104 @@ dz/dt = −x − axy − bxz
 ```
 
 `#le1` · 3-D flow
+
+## Sprott LE2
+
+[![Sprott LE2 parameters](../img/model/le2-params.jpg)](https://chaosrack.magnetosphere.net/#le2)
+
+| Sprott LE2 | moving |
+| --- | --- |
+| [![Sprott LE2](../img/model/le2.jpg)](https://chaosrack.magnetosphere.net/#le2) | [![Sprott LE2, moving](https://chaosrack.magnetosphere.net/docs/img/model/le2.gif)](https://chaosrack.magnetosphere.net/#le2) |
+
+Sprott LE2 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+A band bent into an arch.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −y − axy − bxz
+```
+
+`#le2` · 3-D flow
+
+## Sprott LE3
+
+[![Sprott LE3 parameters](../img/model/le3-params.jpg)](https://chaosrack.magnetosphere.net/#le3)
+
+| Sprott LE3 | moving |
+| --- | --- |
+| [![Sprott LE3](../img/model/le3.jpg)](https://chaosrack.magnetosphere.net/#le3) | [![Sprott LE3, moving](https://chaosrack.magnetosphere.net/docs/img/model/le3.gif)](https://chaosrack.magnetosphere.net/#le3) |
+
+Sprott LE3 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+The last line is squares and products only.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = x² − axy − bxz
+```
+
+`#le3` · 3-D flow
+
+## Sprott LE4
+
+[![Sprott LE4 parameters](../img/model/le4-params.jpg)](https://chaosrack.magnetosphere.net/#le4)
+
+| Sprott LE4 | moving |
+| --- | --- |
+| [![Sprott LE4](../img/model/le4.jpg)](https://chaosrack.magnetosphere.net/#le4) | [![Sprott LE4, moving](https://chaosrack.magnetosphere.net/docs/img/model/le4.gif)](https://chaosrack.magnetosphere.net/#le4) |
+
+Sprott LE4 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+The paper prints the term xy twice.
+The second is xz here, which gives the exponent it prints.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −axy − bxz − yz
+```
+
+`#le4` · 3-D flow
+
+## Sprott LE8
+
+[![Sprott LE8 parameters](../img/model/le8-params.jpg)](https://chaosrack.magnetosphere.net/#le8)
+
+| Sprott LE8 | moving |
+| --- | --- |
+| [![Sprott LE8](../img/model/le8.jpg)](https://chaosrack.magnetosphere.net/#le8) | [![Sprott LE8, moving](https://chaosrack.magnetosphere.net/docs/img/model/le8.gif)](https://chaosrack.magnetosphere.net/#le8) |
+
+Sprott LE8 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the y axis.
+The paper's signs in the last line are others, and with those the path flies off.
+These give the exponent it prints.
+
+```
+dx/dt = z
+dy/dt = −x − yz
+dz/dt = −ax² − xy + bxz
+```
+
+`#le8` · 3-D flow
+
+## Sprott LE9
+
+[![Sprott LE9 parameters](../img/model/le9-params.jpg)](https://chaosrack.magnetosphere.net/#le9)
+
+| Sprott LE9 | moving |
+| --- | --- |
+| [![Sprott LE9](../img/model/le9.jpg)](https://chaosrack.magnetosphere.net/#le9) | [![Sprott LE9, moving](https://chaosrack.magnetosphere.net/docs/img/model/le9.gif)](https://chaosrack.magnetosphere.net/#le9) |
+
+Sprott LE9 — The last of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the x axis.
+Wide rings close in on a small knot.
+The sign of xy here is the one that gives the exponent the paper prints.
+
+```
+dx/dt = z
+dy/dt = −ay + xz
+dz/dt = z − bz² − xy
+```
+
+`#le9` · 3-D flow
 
 ## Sprott CE2
 
@@ -1046,6 +2677,141 @@ dz/dt = x² − y² − a + z(y² − z²)
 
 `#ce2` · 3-D flow
 
+## Sprott CE3
+
+[![Sprott CE3 parameters](../img/model/ce3-params.jpg)](https://chaosrack.magnetosphere.net/#ce3)
+
+| Sprott CE3 | moving |
+| --- | --- |
+| [![Sprott CE3](../img/model/ce3.jpg)](https://chaosrack.magnetosphere.net/#ce3) | [![Sprott CE3, moving](https://chaosrack.magnetosphere.net/docs/img/model/ce3.gif)](https://chaosrack.magnetosphere.net/#ce3) |
+
+Sprott CE3 — Another of the four flows of 2016 with a curve of equilibria, here two straight lines, y = 1 and y = −1 where z is 0.
+
+```
+dx/dt = az
+dy/dt = z(by² + cxz)
+dz/dt = y² − 1 − xyz
+```
+
+`#ce3` · 3-D flow
+
+## Sprott CE4
+
+[![Sprott CE4 parameters](../img/model/ce4-params.jpg)](https://chaosrack.magnetosphere.net/#ce4)
+
+| Sprott CE4 | moving |
+| --- | --- |
+| [![Sprott CE4](../img/model/ce4.jpg)](https://chaosrack.magnetosphere.net/#ce4) | [![Sprott CE4, moving](https://chaosrack.magnetosphere.net/docs/img/model/ce4.gif)](https://chaosrack.magnetosphere.net/#ce4) |
+
+Sprott CE4 — Another of the four flows of 2016 with a curve of equilibria, here a parabola.
+A thin upright sheet.
+
+```
+dx/dt = −az
+dy/dt = −z³
+dz/dt = x² + y + z(z − xy)
+```
+
+`#ce4` · 3-D flow
+
+## Sprott ES2
+
+[![Sprott ES2 parameters](../img/model/es2-params.jpg)](https://chaosrack.magnetosphere.net/#es2)
+
+| Sprott ES2 | moving |
+| --- | --- |
+| [![Sprott ES2](../img/model/es2.jpg)](https://chaosrack.magnetosphere.net/#es2) | [![Sprott ES2, moving](https://chaosrack.magnetosphere.net/docs/img/model/es2.gif)](https://chaosrack.magnetosphere.net/#es2) |
+
+Sprott ES2 — A flow with a whole surface it could rest on, here the plane x = 0.
+Every line is multiplied by x, so the path slows as it comes near the plane and cannot pass it.
+From S. Jafari, J. C. Sprott, V.-T. Pham, C. Volos and C. Li, 2016.
+
+```
+dx/dt = xy
+dy/dt = x(−x + z)
+dz/dt = x(ay² − xz)
+```
+
+`#es2` · 3-D flow
+
+## Sprott ES3
+
+[![Sprott ES3 parameters](../img/model/es3-params.jpg)](https://chaosrack.magnetosphere.net/#es3)
+
+| Sprott ES3 | moving |
+| --- | --- |
+| [![Sprott ES3](../img/model/es3.jpg)](https://chaosrack.magnetosphere.net/#es3) | [![Sprott ES3, moving](https://chaosrack.magnetosphere.net/docs/img/model/es3.gif)](https://chaosrack.magnetosphere.net/#es3) |
+
+Sprott ES3 — Another of the twelve flows of 2016 with a surface of equilibria, here the plane x = 0.
+Two sheets of loops stand at an angle.
+
+```
+dx/dt = x(y² + axy)
+dy/dt = −xz
+dz/dt = x(b + xy)
+```
+
+`#es3` · 3-D flow
+
+## Sprott ES4
+
+[![Sprott ES4 parameters](../img/model/es4-params.jpg)](https://chaosrack.magnetosphere.net/#es4)
+
+| Sprott ES4 | moving |
+| --- | --- |
+| [![Sprott ES4](../img/model/es4.jpg)](https://chaosrack.magnetosphere.net/#es4) | [![Sprott ES4, moving](https://chaosrack.magnetosphere.net/docs/img/model/es4.gif)](https://chaosrack.magnetosphere.net/#es4) |
+
+Sprott ES4 — Another of the twelve flows of 2016 with a surface of equilibria, here the plane z = 0.
+The path keeps above it.
+
+```
+dx/dt = −zy
+dy/dt = z(x + z)
+dz/dt = z(ay² + xz − b)
+```
+
+`#es4` · 3-D flow
+
+## Sprott ES5
+
+[![Sprott ES5 parameters](../img/model/es5-params.jpg)](https://chaosrack.magnetosphere.net/#es5)
+
+| Sprott ES5 | moving |
+| --- | --- |
+| [![Sprott ES5](../img/model/es5.jpg)](https://chaosrack.magnetosphere.net/#es5) | [![Sprott ES5, moving](https://chaosrack.magnetosphere.net/docs/img/model/es5.gif)](https://chaosrack.magnetosphere.net/#es5) |
+
+Sprott ES5 — Another of the twelve flows of 2016 with a surface of equilibria, here two crossed planes, x = 0 and y = 0.
+The path keeps between them.
+
+```
+dx/dt = −afz
+dy/dt = f(b + z² − xy)
+dz/dt = f(x² − xy)
+f = xy
+```
+
+`#es5` · 3-D flow
+
+## Sprott ES6
+
+[![Sprott ES6 parameters](../img/model/es6-params.jpg)](https://chaosrack.magnetosphere.net/#es6)
+
+| Sprott ES6 | moving |
+| --- | --- |
+| [![Sprott ES6](../img/model/es6.jpg)](https://chaosrack.magnetosphere.net/#es6) | [![Sprott ES6, moving](https://chaosrack.magnetosphere.net/docs/img/model/es6.gif)](https://chaosrack.magnetosphere.net/#es6) |
+
+Sprott ES6 — Another of the twelve flows of 2016 with a surface of equilibria, here three crossed planes, x = 0, y = 0 and z = 0.
+The path keeps in one corner.
+
+```
+dx/dt = f(y + ayz)
+dy/dt = f(bz + y² + cz²)
+dz/dt = f(x² − y²)
+f = xyz
+```
+
+`#es6` · 3-D flow
+
 ## Sprott ES8
 
 [![Sprott ES8 parameters](../img/model/es8-params.jpg)](https://chaosrack.magnetosphere.net/#es8)
@@ -1066,6 +2832,25 @@ f = 1 − x² − y² − z²
 ```
 
 `#es8` · 3-D flow
+
+## Sprott ES9
+
+[![Sprott ES9 parameters](../img/model/es9-params.jpg)](https://chaosrack.magnetosphere.net/#es9)
+
+| Sprott ES9 | moving |
+| --- | --- |
+| [![Sprott ES9](../img/model/es9.jpg)](https://chaosrack.magnetosphere.net/#es9) | [![Sprott ES9, moving](https://chaosrack.magnetosphere.net/docs/img/model/es9.gif)](https://chaosrack.magnetosphere.net/#es9) |
+
+Sprott ES9 — Another of the twelve flows of 2016 with a surface of equilibria, here an upright round pipe, which the path stays inside of.
+
+```
+dx/dt = f(y² − axy)
+dy/dt = fxz
+dz/dt = f(1 − by²)
+f = 1 − x² − y²
+```
+
+`#es9` · 3-D flow
 
 ## Sprott ES10
 
@@ -1106,6 +2891,408 @@ f = z + x² + y²
 ```
 
 `#es11` · 3-D flow
+
+## Sprott ES12
+
+[![Sprott ES12 parameters](../img/model/es12-params.jpg)](https://chaosrack.magnetosphere.net/#es12)
+
+| Sprott ES12 | moving |
+| --- | --- |
+| [![Sprott ES12](../img/model/es12.jpg)](https://chaosrack.magnetosphere.net/#es12) | [![Sprott ES12, moving](https://chaosrack.magnetosphere.net/docs/img/model/es12.gif)](https://chaosrack.magnetosphere.net/#es12) |
+
+Sprott ES12 — The last of the twelve flows of 2016 with a surface of equilibria, here a saddle, and the weakest chaos of them.
+Now and then the path makes one high loop.
+
+```
+dx/dt = fyz
+dy/dt = −afx
+dz/dt = f(−z + by² + xz)
+f = z + x² − y²
+```
+
+`#es12` · 3-D flow
+
+## Sprott NHA
+
+[![Sprott NHA parameters](../img/model/nha-params.jpg)](https://chaosrack.magnetosphere.net/#nha)
+
+| Sprott NHA | moving |
+| --- | --- |
+| [![Sprott NHA](../img/model/nha.jpg)](https://chaosrack.magnetosphere.net/#nha) | [![Sprott NHA, moving](https://chaosrack.magnetosphere.net/docs/img/model/nha.gif)](https://chaosrack.magnetosphere.net/#nha) |
+
+Sprott NHA — A flow whose one equilibrium is neither stable nor not, as far as its straight-line part can say.
+Z. Wei, J. C. Sprott and H. Chen listed nine such jerk equations in 2015, and this is their first.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −ay + bz + x² + cxz
+```
+
+`#nha` · 3-D flow
+
+## Sprott NHB
+
+[![Sprott NHB parameters](../img/model/nhb-params.jpg)](https://chaosrack.magnetosphere.net/#nhb)
+
+| Sprott NHB | moving |
+| --- | --- |
+| [![Sprott NHB](../img/model/nhb.jpg)](https://chaosrack.magnetosphere.net/#nhb) | [![Sprott NHB, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhb.gif)](https://chaosrack.magnetosphere.net/#nhb) |
+
+Sprott NHB — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a flat sheet with a notch.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −y − z − ax² + by² − xz
+```
+
+`#nhb` · 3-D flow
+
+## Sprott NHC
+
+[![Sprott NHC parameters](../img/model/nhc-params.jpg)](https://chaosrack.magnetosphere.net/#nhc)
+
+| Sprott NHC | moving |
+| --- | --- |
+| [![Sprott NHC](../img/model/nhc.jpg)](https://chaosrack.magnetosphere.net/#nhc) | [![Sprott NHC, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhc.gif)](https://chaosrack.magnetosphere.net/#nhc) |
+
+Sprott NHC — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a sheet folded nearly in half.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −y + x² − ay² + xz
+```
+
+`#nhc` · 3-D flow
+
+## Sprott NHF
+
+[![Sprott NHF parameters](../img/model/nhf-params.jpg)](https://chaosrack.magnetosphere.net/#nhf)
+
+| Sprott NHF | moving |
+| --- | --- |
+| [![Sprott NHF](../img/model/nhf.jpg)](https://chaosrack.magnetosphere.net/#nhf) | [![Sprott NHF, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhf.gif)](https://chaosrack.magnetosphere.net/#nhf) |
+
+Sprott NHF — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a flat oval with a hole.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = y + az − x² − bxy − xz
+```
+
+`#nhf` · 3-D flow
+
+## Sprott NHG
+
+[![Sprott NHG parameters](../img/model/nhg-params.jpg)](https://chaosrack.magnetosphere.net/#nhg)
+
+| Sprott NHG | moving |
+| --- | --- |
+| [![Sprott NHG](../img/model/nhg.jpg)](https://chaosrack.magnetosphere.net/#nhg) | [![Sprott NHG, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhg.gif)](https://chaosrack.magnetosphere.net/#nhg) |
+
+Sprott NHG — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+Two bands lie one in the other.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −z + x² − y² + axz
+```
+
+`#nhg` · 3-D flow
+
+## Sprott NHH
+
+[![Sprott NHH parameters](../img/model/nhh-params.jpg)](https://chaosrack.magnetosphere.net/#nhh)
+
+| Sprott NHH | moving |
+| --- | --- |
+| [![Sprott NHH](../img/model/nhh.jpg)](https://chaosrack.magnetosphere.net/#nhh) | [![Sprott NHH, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhh.gif)](https://chaosrack.magnetosphere.net/#nhh) |
+
+Sprott NHH — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+It has no y term by itself, only z.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = az + bx² + cxy − dy² + xz
+```
+
+`#nhh` · 3-D flow
+
+## Sprott NHI
+
+[![Sprott NHI parameters](../img/model/nhi-params.jpg)](https://chaosrack.magnetosphere.net/#nhi)
+
+| Sprott NHI | moving |
+| --- | --- |
+| [![Sprott NHI](../img/model/nhi.jpg)](https://chaosrack.magnetosphere.net/#nhi) | [![Sprott NHI, moving](https://chaosrack.magnetosphere.net/docs/img/model/nhi.gif)](https://chaosrack.magnetosphere.net/#nhi) |
+
+Sprott NHI — The last of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+No term of its last line is linear.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = ax² + bxy − cy² + xz
+```
+
+`#nhi` · 3-D flow
+
+## Faghani IE5
+
+[![Faghani IE5 parameters](../img/model/ie5-params.jpg)](https://chaosrack.magnetosphere.net/#ie5)
+
+| Faghani IE5 | moving |
+| --- | --- |
+| [![Faghani IE5](../img/model/ie5.jpg)](https://chaosrack.magnetosphere.net/#ie5) | [![Faghani IE5, moving](https://chaosrack.magnetosphere.net/docs/img/model/ie5.gif)](https://chaosrack.magnetosphere.net/#ie5) |
+
+Faghani IE5 — Z. Faghani, F. Nazarimehr, S. Jafari and J. C. Sprott looked in 2020 for chaotic flows whose equilibrium has three equal eigenvalues, here all of them 0.
+This one draws a long, thin blade.
+
+```
+dx/dt = z
+dy/dt = z − y
+dz/dt = −y + z + ax² − bxy + cxz
+```
+
+`#ie5` · 3-D flow
+
+## Faghani IE7
+
+[![Faghani IE7 parameters](../img/model/ie7-params.jpg)](https://chaosrack.magnetosphere.net/#ie7)
+
+| Faghani IE7 | moving |
+| --- | --- |
+| [![Faghani IE7](../img/model/ie7.jpg)](https://chaosrack.magnetosphere.net/#ie7) | [![Faghani IE7, moving](https://chaosrack.magnetosphere.net/docs/img/model/ie7.gif)](https://chaosrack.magnetosphere.net/#ie7) |
+
+Faghani IE7 — Another of the flows of 2020 with three equal eigenvalues.
+Two rings lie across each other, and the path goes from one to the other.
+
+```
+dx/dt = −z
+dy/dt = −x + z
+dz/dt = −ax² + by² + cyz
+```
+
+`#ie7` · 3-D flow
+
+## Rössler Prototype 4
+
+[![Rössler Prototype 4 parameters](../img/model/rossler4-params.jpg)](https://chaosrack.magnetosphere.net/#rossler4)
+
+| Rössler Prototype 4 | moving |
+| --- | --- |
+| [![Rössler Prototype 4](../img/model/rossler4.jpg)](https://chaosrack.magnetosphere.net/#rossler4) | [![Rössler Prototype 4, moving](https://chaosrack.magnetosphere.net/docs/img/model/rossler4.gif)](https://chaosrack.magnetosphere.net/#rossler4) |
+
+Rössler Prototype 4 — O. E. Rössler is known for one attractor, but he gave four prototypes in 1979, and this is the last.
+Its only bend is y², and the path makes one spiral with a fold.
+
+```
+dx/dt = −y − z
+dy/dt = x
+dz/dt = a(y − y²) − bz
+```
+
+`#rossler4` · 3-D flow
+
+## Wang-Chen
+
+[![Wang-Chen parameters](../img/model/wangchen-params.jpg)](https://chaosrack.magnetosphere.net/#wangchen)
+
+| Wang-Chen | moving |
+| --- | --- |
+| [![Wang-Chen](../img/model/wangchen.jpg)](https://chaosrack.magnetosphere.net/#wangchen) | [![Wang-Chen, moving](https://chaosrack.magnetosphere.net/docs/img/model/wangchen.gif)](https://chaosrack.magnetosphere.net/#wangchen) |
+
+Wang-Chen — X. Wang and G. Chen, 2011.
+Its one point of rest is stable, so a path that starts near it comes to rest, and yet from other places the path is chaotic.
+No look at the point of rest alone would tell.
+
+```
+dx/dt = yz + a
+dy/dt = x² − y
+dz/dt = 1 − bx
+```
+
+`#wangchen` · 3-D flow
+
+## San-Um-Srisuchinwong
+
+[![San-Um-Srisuchinwong parameters](../img/model/sanum-params.jpg)](https://chaosrack.magnetosphere.net/#sanum)
+
+| San-Um-Srisuchinwong | moving |
+| --- | --- |
+| [![San-Um-Srisuchinwong](../img/model/sanum.jpg)](https://chaosrack.magnetosphere.net/#sanum) | [![San-Um-Srisuchinwong, moving](https://chaosrack.magnetosphere.net/docs/img/model/sanum.gif)](https://chaosrack.magnetosphere.net/#sanum) |
+
+San-Um-Srisuchinwong — W. San-um and B. Srisuchinwong, 2012.
+It is built from a tanh, a product and a corner, with one knob, and gives two wings.
+
+```
+dx/dt = y − x
+dy/dt = −z tanh(x)
+dz/dt = −a + xy + |y|
+```
+
+`#sanum` · 3-D flow
+
+## Sprott 2020
+
+[![Sprott 2020 parameters](../img/model/sprottmore-params.jpg)](https://chaosrack.magnetosphere.net/#sprottmore)
+
+| Sprott 2020 | moving |
+| --- | --- |
+| [![Sprott 2020](../img/model/sprottmore.jpg)](https://chaosrack.magnetosphere.net/#sprottmore) | [![Sprott 2020, moving](https://chaosrack.magnetosphere.net/docs/img/model/sprottmore.gif)](https://chaosrack.magnetosphere.net/#sprottmore) |
+
+Sprott 2020 — From J. C. Sprott's note of 2020, which asks whether more examples of chaos are needed.
+One term only ever has the sign of z, so the path turns a sharp corner each time it crosses the plane where z is 0.
+The sign is a steep tanh, whose steepness is the knob.
+
+```
+dx/dt = y
+dy/dt = −x − y tanh(kz)
+dz/dt = y² − exp(−x²)
+```
+
+`#sprottmore` · 3-D flow
+
+## Circle of Rest
+
+[![Circle of Rest parameters](../img/model/circlerest-params.jpg)](https://chaosrack.magnetosphere.net/#circlerest)
+
+| Circle of Rest | moving |
+| --- | --- |
+| [![Circle of Rest](../img/model/circlerest.jpg)](https://chaosrack.magnetosphere.net/#circlerest) | [![Circle of Rest, moving](https://chaosrack.magnetosphere.net/docs/img/model/circlerest.gif)](https://chaosrack.magnetosphere.net/#circlerest) |
+
+Circle of Rest — T. Gotthans, J. C. Sprott and J. Petržela, 2016.
+All its points of rest lie on a circle, so it has endlessly many.
+The path goes round without coming to rest on any of them.
+
+```
+dx/dt = z
+dy/dt = −z(ay + by² + xz)
+dz/dt = x² + y² − 1
+```
+
+`#circlerest` · 3-D flow
+
+## Square of Rest
+
+[![Square of Rest parameters](../img/model/squarerest-params.jpg)](https://chaosrack.magnetosphere.net/#squarerest)
+
+| Square of Rest | moving |
+| --- | --- |
+| [![Square of Rest](../img/model/squarerest.jpg)](https://chaosrack.magnetosphere.net/#squarerest) | [![Square of Rest, moving](https://chaosrack.magnetosphere.net/docs/img/model/squarerest.gif)](https://chaosrack.magnetosphere.net/#squarerest) |
+
+Square of Rest — The second flow of Gotthans, Sprott and Petržela, 2016, whose points of rest make a square.
+It has corners where the other has curves, which made it easier to build as a circuit.
+
+```
+dx/dt = z
+dy/dt = −z(ay + b|y|) − x|z|
+dz/dt = |x| + |y| − 1
+```
+
+`#squarerest` · 3-D flow
+
+## Crossed Lines
+
+[![Crossed Lines parameters](../img/model/crossedlines-params.jpg)](https://chaosrack.magnetosphere.net/#crossedlines)
+
+| Crossed Lines | moving |
+| --- | --- |
+| [![Crossed Lines](../img/model/crossedlines.jpg)](https://chaosrack.magnetosphere.net/#crossedlines) | [![Crossed Lines, moving](https://chaosrack.magnetosphere.net/docs/img/model/crossedlines.gif)](https://chaosrack.magnetosphere.net/#crossedlines) |
+
+Crossed Lines — A flow of J. C. Sprott's of 2015 which runs the same backwards in time when it is seen in a mirror.
+So it has an attractor on one side of the plane z = 0 and, on the other, its mirror image, which drives paths away.
+
+```
+dx/dt = −yz
+dy/dt = (ax + y + z²)z
+dz/dt = x − x³
+```
+
+`#crossedlines` · 3-D flow
+
+## Kissing Pair
+
+[![Kissing Pair parameters](../img/model/kisses-params.jpg)](https://chaosrack.magnetosphere.net/#kisses)
+
+| Kissing Pair | moving |
+| --- | --- |
+| [![Kissing Pair](../img/model/kisses.jpg)](https://chaosrack.magnetosphere.net/#kisses) | [![Kissing Pair, moving](https://chaosrack.magnetosphere.net/docs/img/model/kisses.gif)](https://chaosrack.magnetosphere.net/#kisses) |
+
+Kissing Pair — J. C. Sprott, 2014.
+The plane where x is 0 can't be crossed, so there are two attractors, one on each side, which come as close to each other as you like and never touch.
+This is the one on the right.
+
+```
+dx/dt = x − xy
+dy/dt = z
+dz/dt = −y − az + x²
+```
+
+`#kisses` · 3-D flow
+
+## One Point of Rest
+
+[![One Point of Rest parameters](../img/model/perpetual-params.jpg)](https://chaosrack.magnetosphere.net/#perpetual)
+
+| One Point of Rest | moving |
+| --- | --- |
+| [![One Point of Rest](../img/model/perpetual.jpg)](https://chaosrack.magnetosphere.net/#perpetual) | [![One Point of Rest, moving](https://chaosrack.magnetosphere.net/docs/img/model/perpetual.gif)](https://chaosrack.magnetosphere.net/#perpetual) |
+
+One Point of Rest — F. Nazarimehr, S. Jafari, S. M. R. H. Golpayegani and J. C. Sprott, 2017.
+It has one point of rest and no perpetual point, which is a place where the acceleration is zero and the speed is not.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = −x − ax²y − x²z
+```
+
+`#perpetual` · 3-D flow
+
+## Hidden Symmetry
+
+[![Hidden Symmetry parameters](../img/model/cs4-params.jpg)](https://chaosrack.magnetosphere.net/#cs4)
+
+| Hidden Symmetry | moving |
+| --- | --- |
+| [![Hidden Symmetry](../img/model/cs4.jpg)](https://chaosrack.magnetosphere.net/#cs4) | [![Hidden Symmetry, moving](https://chaosrack.magnetosphere.net/docs/img/model/cs4.gif)](https://chaosrack.magnetosphere.net/#cs4) |
+
+Hidden Symmetry — C. Li, J. C. Sprott and H. Xing, 2017, a flow made to be doubled.
+When x in its last line is replaced by |x| − 3, a second attractor appears that is its mirror image.
+Here is the one it starts from.
+
+```
+dx/dt = y² − az²
+dy/dt = −z² − by + c
+dz/dt = yz + x
+```
+
+`#cs4` · 3-D flow
+
+## Adjustable Dimension
+
+[![Adjustable Dimension parameters](../img/model/abslabyrinth-params.jpg)](https://chaosrack.magnetosphere.net/#abslabyrinth)
+
+| Adjustable Dimension | moving |
+| --- | --- |
+| [![Adjustable Dimension](../img/model/abslabyrinth.jpg)](https://chaosrack.magnetosphere.net/#abslabyrinth) | [![Adjustable Dimension, moving](https://chaosrack.magnetosphere.net/docs/img/model/abslabyrinth.gif)](https://chaosrack.magnetosphere.net/#abslabyrinth) |
+
+Adjustable Dimension — B. Munmuangsaen, J. C. Sprott and others, 2015.
+The knob b sets how much is lost on the way round, and with it the dimension of the attractor, which goes smoothly from 2 at one end to 3 at b = 0, where nothing is lost.
+
+```
+dx/dt = y − bx
+dy/dt = yz − x
+dz/dt = a − |y|
+```
+
+`#abslabyrinth` · 3-D flow
 
 ## Stokes Drop
 
@@ -1208,6 +3395,102 @@ dz/dt = y − γ sin c (x² + y²) − (z − 1)/T1
 
 `#blochfeedback` · 3-D flow
 
+## Ueda Oscillator
+
+[![Ueda Oscillator parameters](../img/model/ueda-params.jpg)](https://chaosrack.magnetosphere.net/#ueda)
+
+| Ueda Oscillator | moving |
+| --- | --- |
+| [![Ueda Oscillator](../img/model/ueda.jpg)](https://chaosrack.magnetosphere.net/#ueda) | [![Ueda Oscillator, moving](https://chaosrack.magnetosphere.net/docs/img/model/ueda.gif)](https://chaosrack.magnetosphere.net/#ueda) |
+
+Ueda Oscillator — The oscillator in which Y. Ueda saw a strange attractor in 1961, on an analog computer, and was not believed for years.
+It is a stiff spring with a little friction, pushed back and forth.
+The drive's phase runs round the big ring the figure is wound on, and Model Out plays x itself.
+
+```
+dx/dt = y
+dy/dt = −x³ − ky + b cos t
+```
+
+`#ueda` · 3-D flow
+
+## Driven Seventh Power
+
+[![Driven Seventh Power parameters](../img/model/drivenseventh-params.jpg)](https://chaosrack.magnetosphere.net/#drivenseventh)
+
+| Driven Seventh Power | moving |
+| --- | --- |
+| [![Driven Seventh Power](../img/model/drivenseventh.jpg)](https://chaosrack.magnetosphere.net/#drivenseventh) | [![Driven Seventh Power, moving](https://chaosrack.magnetosphere.net/docs/img/model/drivenseventh.gif)](https://chaosrack.magnetosphere.net/#drivenseventh) |
+
+Driven Seventh Power — H. P. W. Gottlieb and J. C. Sprott, 2001.
+A spring that pulls back with the seventh power of its length, which is close to a ball between two walls, pushed by a pure tone and with no friction.
+It has no attractor, and the path fills a region.
+The drive's phase runs round the big ring the figure is wound on.
+
+```
+dx/dt = y
+dy/dt = −x⁷ + a sin ωt
+```
+
+`#drivenseventh` · 3-D flow
+
+## Ice Ages
+
+[![Ice Ages parameters](../img/model/iceages-params.jpg)](https://chaosrack.magnetosphere.net/#iceages)
+
+| Ice Ages | moving |
+| --- | --- |
+| [![Ice Ages](../img/model/iceages.jpg)](https://chaosrack.magnetosphere.net/#iceages) | [![Ice Ages, moving](https://chaosrack.magnetosphere.net/docs/img/model/iceages.gif)](https://chaosrack.magnetosphere.net/#iceages) |
+
+Ice Ages — I. Daruka and P. D. Ditlevsen's model of the ice ages, 2016. x is the climate's hidden state and y its temperature, and the drive is the slow change of the Earth's tilt, every 41,000 years.
+The climate does not answer every turn of the drive in the same way.
+The drive's phase runs round the big ring the figure is wound on.
+
+```
+dx/dt = ly
+dy/dt = −(a − x + x³) − ky − gx sin ωt
+```
+
+`#iceages` · 3-D flow
+
+## Driven Neurons
+
+[![Driven Neurons parameters](../img/model/pulsedneurons-params.jpg)](https://chaosrack.magnetosphere.net/#pulsedneurons)
+
+| Driven Neurons | moving |
+| --- | --- |
+| [![Driven Neurons](../img/model/pulsedneurons.jpg)](https://chaosrack.magnetosphere.net/#pulsedneurons) | [![Driven Neurons, moving](https://chaosrack.magnetosphere.net/docs/img/model/pulsedneurons.gif)](https://chaosrack.magnetosphere.net/#pulsedneurons) |
+
+Driven Neurons — Endlessly many neurons that all hear one another, reduced to two numbers by E. Montbrió, D. Pazó and A. Roxin in 2015. x is how often they fire and y their mean voltage.
+A slow wave from outside makes them fire in bursts that never repeat.
+The drive's phase runs round the big ring the figure is wound on.
+
+```
+dx/dt = d/π + 2xy
+dy/dt = y² − h + jx + g sin ωt − (πx)²
+```
+
+`#pulsedneurons` · 3-D flow
+
+## Wilson-Cowan
+
+[![Wilson-Cowan parameters](../img/model/wilsoncowan-params.jpg)](https://chaosrack.magnetosphere.net/#wilsoncowan)
+
+| Wilson-Cowan | moving |
+| --- | --- |
+| [![Wilson-Cowan](../img/model/wilsoncowan.jpg)](https://chaosrack.magnetosphere.net/#wilsoncowan) | [![Wilson-Cowan, moving](https://chaosrack.magnetosphere.net/docs/img/model/wilsoncowan.gif)](https://chaosrack.magnetosphere.net/#wilsoncowan) |
+
+Wilson-Cowan — H. R. Wilson and J. D. Cowan's pair of 1972, neurons that excite and neurons that hold back, with a drive on the first.
+The constants are those of M. Yoshikawa, K. Ono and T. Ueta, 2023.
+The drive's phase runs round the big ring the figure is wound on.
+
+```
+dx/dt = −x + 1/(1 + exp(1 − ax + ay − g cos ωt))
+dy/dt = −y + 1/(1 + exp(b − ax − dy))
+```
+
+`#wilsoncowan` · 3-D flow
+
 ## Injected Laser
 
 [![Injected Laser parameters](../img/model/injectedlaser-params.jpg)](https://chaosrack.magnetosphere.net/#injectedlaser)
@@ -1287,6 +3570,81 @@ dz/dt = (−(1 + β)z + β(I + Jx)) / T
 ```
 
 `#neuronsadapting` · 3-D flow
+
+## Tumor and Immunity
+
+[![Tumor and Immunity parameters](../img/model/tumor-params.jpg)](https://chaosrack.magnetosphere.net/#tumor)
+
+| Tumor and Immunity | moving |
+| --- | --- |
+| [![Tumor and Immunity](../img/model/tumor.jpg)](https://chaosrack.magnetosphere.net/#tumor) | [![Tumor and Immunity, moving](https://chaosrack.magnetosphere.net/docs/img/model/tumor.gif)](https://chaosrack.magnetosphere.net/#tumor) |
+
+Tumor and Immunity — M. Itik and S. P. Banks, 2010. x is a tumor's cells, y the healthy ones and z the immune system's, which eat one another as animals do in a food chain.
+The tumor shrinks almost to nothing and comes back, at times nobody can tell long before.
+
+```
+dx/dt = x(1 − x) − axy − bxz
+dy/dt = ry(1 − y) − cxy
+dz/dt = sxz/(x + 1) − dxz − kz
+```
+
+`#tumor` · 3-D flow
+
+## Three Genes
+
+[![Three Genes parameters](../img/model/genemotif-params.jpg)](https://chaosrack.magnetosphere.net/#genemotif)
+
+| Three Genes | moving |
+| --- | --- |
+| [![Three Genes](../img/model/genemotif.jpg)](https://chaosrack.magnetosphere.net/#genemotif) | [![Three Genes, moving](https://chaosrack.magnetosphere.net/docs/img/model/genemotif.gif)](https://chaosrack.magnetosphere.net/#genemotif) |
+
+Three Genes — Three genes that switch one another on and off, one of the smallest networks with chaos that Z. Zhang and others found in 2012.
+The knob h sets how much of a protein it takes to switch a gene.
+
+```
+dx/dt = h/(y³ + h) − x
+dy/dt = x³h/((x³ + h)(z³ + h)) − y
+dz/dt = z³h/((z³ + h)(x³ + h)) − z
+```
+
+`#genemotif` · 3-D flow
+
+## Canard Spikes
+
+[![Canard Spikes parameters](../img/model/canard-params.jpg)](https://chaosrack.magnetosphere.net/#canard)
+
+| Canard Spikes | moving |
+| --- | --- |
+| [![Canard Spikes](../img/model/canard.jpg)](https://chaosrack.magnetosphere.net/#canard) | [![Canard Spikes, moving](https://chaosrack.magnetosphere.net/docs/img/model/canard.gif)](https://chaosrack.magnetosphere.net/#canard) |
+
+Canard Spikes — A nerve cell with inertia, by M. Ciszak, S. Balle, O. Piro and F. Marino, 2022.
+Small swings grow slowly until one of them turns into a full spike, and how many it takes is never the same.
+
+```
+dx/dt = z
+dy/dt = −f(x − a)
+dz/dt = (y + x − x³/3 − z)/k
+```
+
+`#canard` · 3-D flow
+
+## Willamowski-Rössler
+
+[![Willamowski-Rössler parameters](../img/model/willamowski-params.jpg)](https://chaosrack.magnetosphere.net/#willamowski)
+
+| Willamowski-Rössler | moving |
+| --- | --- |
+| [![Willamowski-Rössler](../img/model/willamowski.jpg)](https://chaosrack.magnetosphere.net/#willamowski) | [![Willamowski-Rössler, moving](https://chaosrack.magnetosphere.net/docs/img/model/willamowski.gif)](https://chaosrack.magnetosphere.net/#willamowski) |
+
+Willamowski-Rössler — K.-D. Willamowski and O. E. Rössler, 1980, a chemical reaction with chaos in which every step is one that molecules could really take, two at most at a time. x, y and z are amounts, which can't go below zero.
+
+```
+dx/dt = ax − bx² − xy − xz
+dy/dt = xy − cy
+dz/dt = −xz + dz − kz²
+```
+
+`#willamowski` · 3-D flow
 
 ## Hyper-Xu (4D)
 
@@ -1413,6 +3771,474 @@ dw/dt = −y − λ(x² − y²)
 ```
 
 `#henonheiles` · 4-D flow
+
+## Hyperjerk 7 (4D)
+
+[![Hyperjerk 7 (4D) parameters](../img/model/hyperjerk7-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk7)
+
+| Hyperjerk 7 (4D) | moving |
+| --- | --- |
+| [![Hyperjerk 7 (4D)](../img/model/hyperjerk7.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk7) | [![Hyperjerk 7 (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjerk7.gif)](https://chaosrack.magnetosphere.net/#hyperjerk7) |
+
+Hyperjerk 7 (4D) — K. E. Chlouverakis and J. C. Sprott's equations of 2006 have a fourth derivative on their left, one beyond the jerk.
+This is their equation 7, with a square for its bend.
+The plot is x, its speed and its acceleration.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − by + c(x² − 1)
+```
+
+`#hyperjerk7` · 4-D flow
+
+## Hyperjerk 10a (4D)
+
+[![Hyperjerk 10a (4D) parameters](../img/model/hyperjerk10a-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk10a)
+
+| Hyperjerk 10a (4D) | moving |
+| --- | --- |
+| [![Hyperjerk 10a (4D)](../img/model/hyperjerk10a.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk10a) | [![Hyperjerk 10a (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjerk10a.gif)](https://chaosrack.magnetosphere.net/#hyperjerk10a) |
+
+Hyperjerk 10a (4D) — Equation 10a of Chlouverakis and Sprott's hyperjerks, 2006.
+The acceleration is multiplied by x squared, and the path fills a round drum.
+The paper prints the terms with x and with x²x″ on the right with plus signs.
+With minus signs, as in its next equation, the path stays and has the exponent it gives.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − by − cx − x²z
+```
+
+`#hyperjerk10a` · 4-D flow
+
+## Hyperjerk 12 (4D)
+
+[![Hyperjerk 12 (4D) parameters](../img/model/hyperjerk12-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk12)
+
+| Hyperjerk 12 (4D) | moving |
+| --- | --- |
+| [![Hyperjerk 12 (4D)](../img/model/hyperjerk12.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk12) | [![Hyperjerk 12 (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjerk12.gif)](https://chaosrack.magnetosphere.net/#hyperjerk12) |
+
+Hyperjerk 12 (4D) — Equation 12 of Chlouverakis and Sprott's hyperjerks, 2006, with four bends and very little damping.
+Paths part in two directions at once, which is what hyperchaos means.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −aw + (bx − cz)z² − y³ − dx³
+```
+
+`#hyperjerk12` · 4-D flow
+
+## Hyperjerk 13 (4D)
+
+[![Hyperjerk 13 (4D) parameters](../img/model/hyperjerk13-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk13)
+
+| Hyperjerk 13 (4D) | moving |
+| --- | --- |
+| [![Hyperjerk 13 (4D)](../img/model/hyperjerk13.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk13) | [![Hyperjerk 13 (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjerk13.gif)](https://chaosrack.magnetosphere.net/#hyperjerk13) |
+
+Hyperjerk 13 (4D) — Equation 13 of Chlouverakis and Sprott's hyperjerks, 2006, with one knob and seven terms.
+They took it for the simplest hyperchaotic flow there is.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −x⁴w − az − y − x
+```
+
+`#hyperjerk13` · 4-D flow
+
+## Hyperjerk 15 (4D)
+
+[![Hyperjerk 15 (4D) parameters](../img/model/hyperjerk15-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk15)
+
+| Hyperjerk 15 (4D) | moving |
+| --- | --- |
+| [![Hyperjerk 15 (4D)](../img/model/hyperjerk15.jpg)](https://chaosrack.magnetosphere.net/#hyperjerk15) | [![Hyperjerk 15 (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjerk15.gif)](https://chaosrack.magnetosphere.net/#hyperjerk15) |
+
+Hyperjerk 15 (4D) — Equation 15 of Chlouverakis and Sprott's hyperjerks, 2006, with one knob, in which the speed is squared.
+It is one of the two they took for the simplest chaotic hyperjerks.
+
+```
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − y² − x
+```
+
+`#hyperjerk15` · 4-D flow
+
+## Hyper-Li-Chen (4D)
+
+[![Hyper-Li-Chen (4D) parameters](../img/model/hyperlichen-params.jpg)](https://chaosrack.magnetosphere.net/#hyperlichen)
+
+| Hyper-Li-Chen (4D) | moving |
+| --- | --- |
+| [![Hyper-Li-Chen (4D)](../img/model/hyperlichen.jpg)](https://chaosrack.magnetosphere.net/#hyperlichen) | [![Hyper-Li-Chen (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperlichen.gif)](https://chaosrack.magnetosphere.net/#hyperlichen) |
+
+Hyper-Li-Chen (4D) — Y. Li, W. K. S. Tang and G. Chen, 2005.
+A fourth variable is fed back into Chen's system, and paths then part in two directions at once.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x) + w
+dy/dt = dx + cy − xz
+dz/dt = xy − bz
+dw/dt = yz + rw
+```
+
+`#hyperlichen` · 4-D flow
+
+## Hyper-Gao (4D)
+
+[![Hyper-Gao (4D) parameters](../img/model/hypergao-params.jpg)](https://chaosrack.magnetosphere.net/#hypergao)
+
+| Hyper-Gao (4D) | moving |
+| --- | --- |
+| [![Hyper-Gao (4D)](../img/model/hypergao.jpg)](https://chaosrack.magnetosphere.net/#hypergao) | [![Hyper-Gao (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hypergao.gif)](https://chaosrack.magnetosphere.net/#hypergao) |
+
+Hyper-Gao (4D) — T. Gao, Z. Chen, Z. Yuan and G. Chen, 2006, another way to feed a fourth variable back into Chen's system.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = dx − xz + cy − w
+dz/dt = xy − bz
+dw/dt = x + k
+```
+
+`#hypergao` · 4-D flow
+
+## Hyper-Wang-Liu (4D)
+
+[![Hyper-Wang-Liu (4D) parameters](../img/model/hyperwangliu-params.jpg)](https://chaosrack.magnetosphere.net/#hyperwangliu)
+
+| Hyper-Wang-Liu (4D) | moving |
+| --- | --- |
+| [![Hyper-Wang-Liu (4D)](../img/model/hyperwangliu.jpg)](https://chaosrack.magnetosphere.net/#hyperwangliu) | [![Hyper-Wang-Liu (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperwangliu.gif)](https://chaosrack.magnetosphere.net/#hyperwangliu) |
+
+Hyper-Wang-Liu (4D) — F.-Q. Wang and C.-X. Liu's fourth variable of 2006 for Liu's system, whose two tall wings it keeps.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = bx − kxz + w
+dz/dt = −cz + hx²
+dw/dt = −dx
+```
+
+`#hyperwangliu` · 4-D flow
+
+## Hyper-Lorenz (4D)
+
+[![Hyper-Lorenz (4D) parameters](../img/model/hyperjia-params.jpg)](https://chaosrack.magnetosphere.net/#hyperjia)
+
+| Hyper-Lorenz (4D) | moving |
+| --- | --- |
+| [![Hyper-Lorenz (4D)](../img/model/hyperjia.jpg)](https://chaosrack.magnetosphere.net/#hyperjia) | [![Hyper-Lorenz (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperjia.gif)](https://chaosrack.magnetosphere.net/#hyperjia) |
+
+Hyper-Lorenz (4D) — Q. Jia, 2007.
+Lorenz's own equations with a fourth variable, whose knob r feeds it back.
+The butterfly keeps its two wings and grows a second skin.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x) + w
+dy/dt = cx − y − xz
+dz/dt = xy − bz
+dw/dt = −xz + rw
+```
+
+`#hyperjia` · 4-D flow
+
+## Hyper-Gao 2 (4D)
+
+[![Hyper-Gao 2 (4D) parameters](../img/model/hypergao2-params.jpg)](https://chaosrack.magnetosphere.net/#hypergao2)
+
+| Hyper-Gao 2 (4D) | moving |
+| --- | --- |
+| [![Hyper-Gao 2 (4D)](../img/model/hypergao2.jpg)](https://chaosrack.magnetosphere.net/#hypergao2) | [![Hyper-Gao 2 (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hypergao2.gif)](https://chaosrack.magnetosphere.net/#hypergao2) |
+
+Hyper-Gao 2 (4D) — T. Gao, G. Chen, Z. Chen and S. Cang, 2007, another fourth variable for Lorenz's system, which they also built as a circuit.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = cx + y − xz − w
+dz/dt = xy − bz
+dw/dt = kyz
+```
+
+`#hypergao2` · 4-D flow
+
+## Hyper-Niu (4D)
+
+[![Hyper-Niu (4D) parameters](../img/model/hyperniu-params.jpg)](https://chaosrack.magnetosphere.net/#hyperniu)
+
+| Hyper-Niu (4D) | moving |
+| --- | --- |
+| [![Hyper-Niu (4D)](../img/model/hyperniu.jpg)](https://chaosrack.magnetosphere.net/#hyperniu) | [![Hyper-Niu (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperniu.gif)](https://chaosrack.magnetosphere.net/#hyperniu) |
+
+Hyper-Niu (4D) — Y. Niu, X. Wang, M. Wang and H. Zhang, 2010, a fourth variable for a system with three products.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x) + yz
+dy/dt = cx − y − xz + w
+dz/dt = xy − bz
+dw/dt = −xz + rw
+```
+
+`#hyperniu` · 4-D flow
+
+## Hyper-Dadras (4D)
+
+[![Hyper-Dadras (4D) parameters](../img/model/hyperdadras-params.jpg)](https://chaosrack.magnetosphere.net/#hyperdadras)
+
+| Hyper-Dadras (4D) | moving |
+| --- | --- |
+| [![Hyper-Dadras (4D)](../img/model/hyperdadras.jpg)](https://chaosrack.magnetosphere.net/#hyperdadras) | [![Hyper-Dadras (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperdadras.gif)](https://chaosrack.magnetosphere.net/#hyperdadras) |
+
+Hyper-Dadras (4D) — S. Dadras, H. R. Momeni, G. Qi and Z. Wang, 2012.
+It has four wings and one point of rest.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = ax − yz + w
+dy/dt = xz − by
+dz/dt = xy − cz + xw
+dw/dt = −y
+```
+
+`#hyperdadras` · 4-D flow
+
+## Hyper-Li (4D)
+
+[![Hyper-Li (4D) parameters](../img/model/hyperli-params.jpg)](https://chaosrack.magnetosphere.net/#hyperli)
+
+| Hyper-Li (4D) | moving |
+| --- | --- |
+| [![Hyper-Li (4D)](../img/model/hyperli.jpg)](https://chaosrack.magnetosphere.net/#hyperli) | [![Hyper-Li (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperli.gif)](https://chaosrack.magnetosphere.net/#hyperli) |
+
+Hyper-Li (4D) — Y. Li, X. Liu, G. Chen and X. Liao, 2011, Lorenz's equations with a simple feedback through a fourth variable.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = −xz + bx − cy + w
+dz/dt = xy − dz
+dw/dt = −ky − rw
+```
+
+`#hyperli` · 4-D flow
+
+## Hyper-Wan (4D)
+
+[![Hyper-Wan (4D) parameters](../img/model/hyperwan-params.jpg)](https://chaosrack.magnetosphere.net/#hyperwan)
+
+| Hyper-Wan (4D) | moving |
+| --- | --- |
+| [![Hyper-Wan (4D)](../img/model/hyperwan.jpg)](https://chaosrack.magnetosphere.net/#hyperwan) | [![Hyper-Wan (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperwan.gif)](https://chaosrack.magnetosphere.net/#hyperwan) |
+
+Hyper-Wan (4D) — Z. Wan and others, 2014.
+It draws more wings or fewer, as its constants are set.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = −ax + yz + y
+dy/dt = cy − xz + dz − w
+dz/dt = bxy − hz + yw
+dw/dt = y
+```
+
+`#hyperwan` · 4-D flow
+
+## Hyper-Li-Xiong (4D)
+
+[![Hyper-Li-Xiong (4D) parameters](../img/model/hyperli14-params.jpg)](https://chaosrack.magnetosphere.net/#hyperli14)
+
+| Hyper-Li-Xiong (4D) | moving |
+| --- | --- |
+| [![Hyper-Li-Xiong (4D)](../img/model/hyperli14.jpg)](https://chaosrack.magnetosphere.net/#hyperli14) | [![Hyper-Li-Xiong (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperli14.gif)](https://chaosrack.magnetosphere.net/#hyperli14) |
+
+Hyper-Li-Xiong (4D) — C. Li, J. Xiong and W. Li, 2014, a hyperchaotic flow with two plain wings.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x) + yz
+dy/dt = cx − xz + kw
+dz/dt = −bz + xy + hw
+dw/dt = −dy
+```
+
+`#hyperli14` · 4-D flow
+
+## Hyper-Pang (4D)
+
+[![Hyper-Pang (4D) parameters](../img/model/hyperpang-params.jpg)](https://chaosrack.magnetosphere.net/#hyperpang)
+
+| Hyper-Pang (4D) | moving |
+| --- | --- |
+| [![Hyper-Pang (4D)](../img/model/hyperpang.jpg)](https://chaosrack.magnetosphere.net/#hyperpang) | [![Hyper-Pang (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperpang.gif)](https://chaosrack.magnetosphere.net/#hyperpang) |
+
+Hyper-Pang (4D) — S. Pang and Y. Liu, 2011, a fourth variable for Lü's system, which is fed by x and y together.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```
+dx/dt = a(y − x)
+dy/dt = cy − xz + w
+dz/dt = xy − bz
+dw/dt = −kx − hy
+```
+
+`#hyperpang` · 4-D flow
+
+## Hyper-Bao (4D)
+
+[![Hyper-Bao (4D) parameters](../img/model/hyperbao-params.jpg)](https://chaosrack.magnetosphere.net/#hyperbao)
+
+| Hyper-Bao (4D) | moving |
+| --- | --- |
+| [![Hyper-Bao (4D)](../img/model/hyperbao.jpg)](https://chaosrack.magnetosphere.net/#hyperbao) | [![Hyper-Bao (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperbao.gif)](https://chaosrack.magnetosphere.net/#hyperbao) |
+
+Hyper-Bao (4D) — B. Bao and Z. Liu, 2008, another fourth variable for Lü's system.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x) + w
+dy/dt = cy − xz
+dz/dt = xy − bz
+dw/dt = kx + dyz
+```
+
+`#hyperbao` · 4-D flow
+
+## Hyper-Cai (4D)
+
+[![Hyper-Cai (4D) parameters](../img/model/hypercai-params.jpg)](https://chaosrack.magnetosphere.net/#hypercai)
+
+| Hyper-Cai (4D) | moving |
+| --- | --- |
+| [![Hyper-Cai (4D)](../img/model/hypercai.jpg)](https://chaosrack.magnetosphere.net/#hypercai) | [![Hyper-Cai (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hypercai.gif)](https://chaosrack.magnetosphere.net/#hypercai) |
+
+Hyper-Cai (4D) — G. Cai and J. Huang, 2007, a chaotic model of a money market, in which the square of y takes the place of a product.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x)
+dy/dt = bx + cy − xz + w
+dz/dt = −dz + y²
+dw/dt = −kx
+```
+
+`#hypercai` · 4-D flow
+
+## Hyper-Qi (4D)
+
+[![Hyper-Qi (4D) parameters](../img/model/hyperqi-params.jpg)](https://chaosrack.magnetosphere.net/#hyperqi)
+
+| Hyper-Qi (4D) | moving |
+| --- | --- |
+| [![Hyper-Qi (4D)](../img/model/hyperqi.jpg)](https://chaosrack.magnetosphere.net/#hyperqi) | [![Hyper-Qi (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperqi.gif)](https://chaosrack.magnetosphere.net/#hyperqi) |
+
+Hyper-Qi (4D) — G. Qi, M. A. van Wyk, B. J. van Wyk and G. Chen, 2008.
+Its paths part faster than those of any other flow here, and it draws a tangle of rings.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x) + yz
+dy/dt = b(x + y) − xz
+dz/dt = −cz − kw + xy
+dw/dt = −dw + hz + xy
+```
+
+`#hyperqi` · 4-D flow
+
+## Qi (4D)
+
+[![Qi (4D) parameters](../img/model/qi4-params.jpg)](https://chaosrack.magnetosphere.net/#qi4)
+
+| Qi (4D) | moving |
+| --- | --- |
+| [![Qi (4D)](../img/model/qi4.jpg)](https://chaosrack.magnetosphere.net/#qi4) | [![Qi (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/qi4.gif)](https://chaosrack.magnetosphere.net/#qi4) |
+
+Qi (4D) — G. Qi, S. Du, G. Chen and others, 2005.
+Each of its four equations holds the product of the three other variables.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x) + yzw
+dy/dt = b(x + y) − xzw
+dz/dt = −cz + xyw
+dw/dt = −dw + xyz
+```
+
+`#qi4` · 4-D flow
+
+## Lorenz-Stenflo (4D)
+
+[![Lorenz-Stenflo (4D) parameters](../img/model/lorenzstenflo-params.jpg)](https://chaosrack.magnetosphere.net/#lorenzstenflo)
+
+| Lorenz-Stenflo (4D) | moving |
+| --- | --- |
+| [![Lorenz-Stenflo (4D)](../img/model/lorenzstenflo.jpg)](https://chaosrack.magnetosphere.net/#lorenzstenflo) | [![Lorenz-Stenflo (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/lorenzstenflo.gif)](https://chaosrack.magnetosphere.net/#lorenzstenflo) |
+
+Lorenz-Stenflo (4D) — L. Stenflo, 1996.
+Waves in the air that the Earth's turning takes part in, which gives Lorenz's equations a fourth.
+The knob d is that turning, and without it Lorenz's own three are left.
+The plot is its x, y and z.
+
+```
+dx/dt = a(y − x) + dw
+dy/dt = cx − xz − y
+dz/dt = xy − bz
+dw/dt = −x − aw
+```
+
+`#lorenzstenflo` · 4-D flow
+
+## Nuclear Quadrupole (4D)
+
+[![Nuclear Quadrupole (4D) parameters](../img/model/quadrupole-params.jpg)](https://chaosrack.magnetosphere.net/#quadrupole)
+
+| Nuclear Quadrupole (4D) | moving |
+| --- | --- |
+| [![Nuclear Quadrupole (4D)](../img/model/quadrupole.jpg)](https://chaosrack.magnetosphere.net/#quadrupole) | [![Nuclear Quadrupole (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/quadrupole.gif)](https://chaosrack.magnetosphere.net/#quadrupole) |
+
+Nuclear Quadrupole (4D) — V. Baran and A. A. Raduta, 1998, the shaking of an atomic nucleus that is no longer round. x and y are two ways of being out of round, z and w their speeds.
+Nothing is lost, so there is no attractor, and three walls hold the path in a triangle.
+The equations are as the library DynamicalSystems.jl prints them.
+
+```
+dx/dt = az
+dy/dt = aw
+dz/dt = −ax + b(x² − y²) − dx(x² + y²)
+dw/dt = −ay − 2bxy − dy(x² + y²)
+```
+
+`#quadrupole` · 4-D flow
 
 ## Sprott A to S
 
