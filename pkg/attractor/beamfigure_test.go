@@ -22,6 +22,9 @@ func TestBeamFiguresStandStill(t *testing.T) {
 			}
 			f := NewSoundFigure(key)
 			f.Set(key+"-look", look)
+			if s, slow := f.(interface{ Settle() }); slow {
+				s.Settle() // or a picture made bit by bit is finer after ten seconds
+			}
 			points := func() []float64 {
 				fig := f.FigureNext(1.0 / 60)
 				var out []float64
