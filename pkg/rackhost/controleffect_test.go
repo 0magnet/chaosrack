@@ -193,6 +193,7 @@ var unfelt = []struct{ ids, why string }{
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
 	{"measure-mode water-touch grid-back basins-hand escape-hand", "waits for the mouse on the picture"},
+	{"looks-", "says how a look comes, or is the projector's (looks_test.go)"},
 	{"xy-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},

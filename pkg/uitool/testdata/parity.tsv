@@ -157,6 +157,18 @@ keys-lvl	3.7
 knob-style	4.2	
 led-color	5.1	
 line-width	3.3	
+looks-bank	4.0	
+looks-carry	4.0	
+looks-chain	4.0	
+looks-change	4.0	
+looks-dim	4.0	
+looks-every	4.0	
+looks-hold	4.0	
+looks-length	4.0	
+looks-output	4.0	
+looks-shape	4.0	
+looks-start	4.0	
+looks-store	4.0	
 loop-lvl1	5.9	level knob, with the mute and SND
 loop-lvl2	5.9	level knob, with the mute and SND
 loop-lvl3	5.9	level knob, with the mute and SND
