@@ -2,12 +2,17 @@ package scene
 
 import "github.com/0magnet/chaosrack/pkg/transition"
 
-// A scene's transitions by the names its hosts use. They are pkg/transition's.
+// The pieces of a transition are those of pkg/transition, by the names that a
+// scene's hosts use.
 type (
-	TransitionStep   = transition.Step
+	// TransitionStep is a transition as it stands at a moment.
+	TransitionStep = transition.Step
+	// TransitionCanvas is what a transition is drawn on.
 	TransitionCanvas = transition.Canvas
-	MaskLevels       = transition.MaskLevels
-	MaskImages       = transition.MaskImages
+	// MaskLevels is a mask as levels.
+	MaskLevels = transition.MaskLevels
+	// MaskImages is a mask as pictures.
+	MaskImages = transition.MaskImages
 )
 
 // TransitionKinds are the kinds a transition may be.
