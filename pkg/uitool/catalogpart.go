@@ -27,14 +27,11 @@ func (r *catalogRecorder) part(old *rackcatalog.Catalog, models []string) (*rack
 		return nil, err
 	}
 	p := &catalogPart{r: r, old: old, o: o, locs: map[string]map[string]string{}}
-	b, err := r.banks(o, func(_ *catalogBanks, model string) error {
-		p.offered = append(p.offered, model)
-		return nil
-	})
+	b, err := r.banks(o, nil)
 	if err != nil {
 		return nil, err
 	}
-	p.b = b
+	p.b, p.offered = b, b.models
 	changed := controlsChanged(old.Controls, b.ctls)
 	for _, m := range models {
 		m = strings.TrimSpace(m)

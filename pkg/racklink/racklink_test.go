@@ -111,6 +111,9 @@ func TestATerminalDrivesThePageThroughTheHub(t *testing.T) {
 	if err := cl.Set("zoom", "2.5"); err != nil {
 		t.Fatal(err)
 	}
+	if err := cl.SetEach("zoom", []string{"4", "2.5"}); err != nil {
+		t.Fatal(err)
+	}
 	cs, err := cl.Controls()
 	if err != nil || len(cs) != 1 || cs[0].Value != "2.5" {
 		t.Fatalf("after set the page says %+v, %v", cs, err)

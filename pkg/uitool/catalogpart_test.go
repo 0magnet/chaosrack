@@ -128,6 +128,15 @@ func (f *fakeRack) Set(id, value string) error {
 	return nil
 }
 
+func (f *fakeRack) SetEach(id string, values []string) error {
+	for _, v := range values {
+		if err := f.Set(id, v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (f *fakeRack) Picture() (*rackpic.Picture, error) {
 	f.looks++
 	black := 0

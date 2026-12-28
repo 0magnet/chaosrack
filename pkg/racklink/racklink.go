@@ -50,7 +50,9 @@ const (
 	OpModules  = "modules"
 	OpControls = "controls"
 	OpSet      = "set"
-	OpPicture  = "picture"
+	// OpSetEach is one control through several values (args: setEach).
+	OpSetEach = "seteach"
+	OpPicture = "picture"
 	// OpWithin is the picture of a box of the panel (args: within).
 	OpWithin   = "picturewithin"
 	OpChanges  = "changes"

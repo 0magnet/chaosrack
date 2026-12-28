@@ -155,6 +155,7 @@ type catalogPage interface {
 	Modules() ([]racksurface.Item, int, error)
 	Controls() ([]racktui.Control, error)
 	Set(id, value string) error
+	SetEach(id string, values []string) error
 	Picture() (*rackpic.Picture, error)
 	PictureWithin(box [4]float64) (*rackpic.Picture, error)
 	Manual(bay int) (racktui.ManualPage, error)
@@ -263,8 +264,10 @@ func catalogSelector(ctls []racktui.Control) (sel racktui.Control) {
 
 // catalogBanks is what going through the models gives.
 type catalogBanks struct {
-	pics map[string]*rackpic.Picture
-	mans map[string][][]manual.Module
+	// models are those gone through, in order.
+	models []string
+	pics   map[string]*rackpic.Picture
+	mans   map[string][][]manual.Module
 	// ctls is every control, the models' too: the page builds a model's knobs
 	// the first time it is chosen.
 	ctls []racktui.Control
@@ -274,14 +277,8 @@ type catalogBanks struct {
 // one position of the MODEL knob). It leaves the page on the model it found.
 func (r *catalogRecorder) banks(o *catalogOpened, visit func(b *catalogBanks, model string) error) (*catalogBanks, error) {
 	b := &catalogBanks{pics: map[string]*rackpic.Picture{}, mans: map[string][][]manual.Module{}}
-	for i, model := range o.sel.Options {
-		if err := r.set(o.sel.ID, model); err != nil {
-			return nil, err
-		}
-		if err := visit(b, model); err != nil {
-			return nil, err
-		}
-		r.tell("\rcatalog: model %d of %d (%s)          ", i+1, len(o.sel.Options), model)
+	if err := r.each(b, o.sel.ID, o.sel.Options, visit); err != nil {
+		return nil, err
 	}
 	if err := r.set(o.sel.ID, o.sel.Value); err != nil {
 		return nil, err
@@ -300,17 +297,9 @@ func (r *catalogRecorder) banks(o *catalogOpened, visit func(b *catalogBanks, mo
 		if err := r.set(o.sel.ID, fam.Options[0]); err != nil {
 			return nil, err
 		}
-		for i, m := range fam.Options {
-			if slices.Contains(o.sel.Options, m) {
-				continue
-			}
-			if err := r.set(fam.ID, m); err != nil {
-				return nil, err
-			}
-			if err := visit(b, m); err != nil {
-				return nil, err
-			}
-			r.tell("\rcatalog: %s %d of %d (%s)          ", fam.ID, i+1, len(fam.Options), m)
+		others := slices.DeleteFunc(slices.Clone(fam.Options), func(m string) bool { return slices.Contains(o.sel.Options, m) })
+		if err := r.each(b, fam.ID, others, visit); err != nil {
+			return nil, err
 		}
 		if err := r.set(fam.ID, fam.Options[0]); err != nil {
 			return nil, err
@@ -323,6 +312,33 @@ func (r *catalogRecorder) banks(o *catalogOpened, visit func(b *catalogBanks, mo
 		return nil, fmt.Errorf("controls: %w", err)
 	}
 	return b, nil
+}
+
+// bankRun is how many models are chosen in one call when nobody looks at them.
+const bankRun = 8
+
+// each chooses the models with a selector, one after another, and has visit look at
+// each. With no visit the page draws and measures nothing of them, a tenth of the time.
+func (r *catalogRecorder) each(b *catalogBanks, selector string, models []string, visit func(b *catalogBanks, model string) error) error {
+	b.models = append(b.models, models...)
+	if visit == nil {
+		for run := range slices.Chunk(models, bankRun) {
+			if err := r.timed("choosing models", func() error { return r.page.SetEach(selector, run) }); err != nil {
+				return fmt.Errorf("%s through %q: %w", selector, run, err)
+			}
+		}
+		return nil
+	}
+	for i, m := range models {
+		if err := r.set(selector, m); err != nil {
+			return err
+		}
+		if err := visit(b, m); err != nil {
+			return err
+		}
+		r.tell("\rcatalog: %s %d of %d (%s)          ", selector, i+1, len(models), m)
+	}
+	return nil
 }
 
 const (

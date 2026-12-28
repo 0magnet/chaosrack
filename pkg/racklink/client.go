@@ -199,6 +199,17 @@ func (cl *Client) Set(id, value string) error {
 	return cl.call(OpSet, setArgs{ID: id, Value: value}, nil)
 }
 
+type setEachArgs struct {
+	ID     string   `json:"id"`
+	Values []string `json:"values"`
+}
+
+// SetEach moves one control through values. The page does nothing in between, so
+// it neither draws nor measures what the earlier ones show.
+func (cl *Client) SetEach(id string, values []string) error {
+	return cl.call(OpSetEach, setEachArgs{ID: id, Values: values}, nil)
+}
+
 // Picture is the panel as the page draws it.
 func (cl *Client) Picture() (*rackpic.Picture, error) {
 	var p rackpic.Picture
@@ -346,6 +357,17 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 			return nil, err
 		}
 		return nil, rack.Set(a.ID, a.Value)
+	case OpSetEach:
+		var a setEachArgs
+		if err := json.Unmarshal(r.Args, &a); err != nil {
+			return nil, err
+		}
+		for _, v := range a.Values {
+			if err := rack.Set(a.ID, v); err != nil {
+				return nil, err
+			}
+		}
+		return nil, nil
 	case OpPicture:
 		return raw(rack.PictureJSON())
 	case OpWithin:
