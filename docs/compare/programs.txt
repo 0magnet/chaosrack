@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -74,6 +74,7 @@ e videoscope | manual/video.md | "The waveform monitor, on the left, shows how b
 e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead"
 e video3d | manual/models.md | "Three oscillators do it: X moves the lines sideways, Y moves them up and down, and SIZE makes them wider and narrower"
 e grid | manual/display.md | the Grid module
+e looks lookfade output | manual/looks.md | sixteen pads, the crossfade that ends on the beat, and the window for a projector
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
 e ndi | docs/omt.md | "publishes the rack as an Open Media Transport" source
@@ -102,7 +103,9 @@ skin b: By writing a shader that wraps the picture round a shape.
 random y: A button sets every control to a new random value.
 videofx y: Scenes work the video into their picture.
 songs n: It listens to a sound input. Another program plays the music.
+looks p: A preset holds a scene, its knobs and its media, and a slot brings it. The sound is another program's.
 rest -
+e looks | https://synesthesia.live/docs/manual/presets.html | "A Preset stores the current values for all controls within a scene, meta controls, and the currently active media"
 e videofx | https://app.synesthesia.live/docs/faq/video.html | media can be "mixed into the active scene's math in unique and stunning ways"
 e songs | https://app.synesthesia.live/docs/faq/audio.html | "Synesthesia requires an audio input device in order to get a live audio feed to analyze"
 e desktop | https://app.synesthesia.live/docs/resources/syn_installers.html | installers for Windows and macOS
@@ -137,7 +140,13 @@ stream y: RTSP, HLS, SRT and WebRTC.
 video3d b: By raising points by the brightness of a picture. No ready-made Rutt-Etra was found.
 analogtv x: Through components that users share, such as TD-VHShader.
 picsound b: From its parts. A shared tutorial plays a picture's rows as waves, not as a spectrogram.
+looks b: From buttons and stored settings.
+lookfade b: From a cross of two pictures and the beat.
+output y: Its Perform window.
 rest -
+e output | https://docs.derivative.ca/Window_COMP | "a single large Perform Window" for the picture that is shown
+e lookfade | https://docs.derivative.ca/Cross_TOP | "blends between the two input images based on the value of the Cross parameter"
+e looks | https://docs.derivative.ca/Window_COMP | no ready made launcher was found; its nodes and stored values can build one
 e analogtv | https://github.com/ogrew/td-vhshader | "Retro VHS effects combined with 12 little shaders for TouchDesigner"
 e picsound | https://derivative.ca/community-post/tutorial/turn-any-image-sound-wavetable-sonification-touchdesigner/74808 | "how to turn still images and moving video into playable sound using wavetable sonification"
 e songs | https://docs.derivative.ca/Audio_File_In_CHOP | "reads audio from files on disk or at http:// addresses"
@@ -196,7 +205,12 @@ y: videofx
 songs y: A sound file can be joined to a video in one clip.
 stream x: Over NDI, from OBS.
 analogtv x: Through a plugin by another maker, which is sold. Whether its own effects do it wasn't settled.
+looks p: A pad holds a clip, with its picture, sound and effects. A column of them brings one for every layer.
+lookfade y: A layer has its fade, and Beat Snap has a clip wait for the beat or the bar.
+y: output
 rest -
+e looks lookfade | https://www.resolume.com/support/en/clips | "Triggering a clip is as simple as clicking its thumbnail"; "You can use the Beat Snap option to have clips wait until the next beat, the next bar"
+e output | https://www.resolume.com/support/en/output-setup | "Windowed output just fills the second output with a rectangle exactly the size of your composition"
 e analogtv | https://vjtembak.gumroad.com/l/FX_TV_TMBK | "screen glitches, VHS noise, scanlines, static bursts, and CRT distortion"
 e videofx | https://resolume.com/support/en/effects | "Resolume has over a 100 built-in video effects"
 e songs | https://resolume.com/support/en/preparing-media | "rendering the audio and video in separate files and joining them together in a clip"
@@ -357,7 +371,12 @@ y: videofx
 stream y: RTMP, and what else FFmpeg opens by address.
 video3d -: Its Raster and Etch redraw a video as particles or strokes. The picture stays flat.
 analogtv p: An old picture tube, scan lines and a torn picture. No snow, hold or ghosts.
+looks p: A preset holds the whole stack of layers, without sound of its own.
+y: lookfade
+output p: The same window can fill the screen without its panels.
 rest -
+e looks output | https://github.com/kevinraymond/fosfora README | "Presets store your whole layer stack"; "press F for the full output"
+e lookfade | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | "Scenes let you sequence presets into a cue list with timed or beat-synced transitions"
 e analogtv | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | CRT, "A tube monitor"; Glitch, "Tears the picture into sliding strips and jumping blocks"; Scanlines
 e videofx | https://github.com/kevinraymond/fosfora docs/TUTORIALS.md | node chains with Mirror, Kaleidoscope, Color Key, Edge, Feedback and more; "put echo trails on a video"
 e stream | https://github.com/kevinraymond/fosfora CHANGELOG.md | "RTMP streams as cameras"
@@ -430,7 +449,9 @@ shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equ
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 songs n: It is a library. The program that uses it plays the music.
+lookfade p: Presets run into one another over seconds, and a loud beat can cut to the next.
 rest -
+e lookfade | https://github.com/projectM-visualizer/projectm src/api/include/projectM-4/parameters.h | "Sets the time in seconds for a soft transition between two presets"; the "beat detection volume difference that must be surpassed to trigger a hard cut"
 e songs | https://github.com/projectM-visualizer/projectm README | "This repository now only contains the projectM shared/static library"
 e desktop | https://github.com/projectM-visualizer/projectm docs/building.rst | builds for Linux, macOS and Windows
 e bands | https://github.com/projectM-visualizer/projectm README | "analyzing audio PCM data with beat detection and FFT"
@@ -446,7 +467,9 @@ shader y: Runs MilkDrop presets, which carry their own shaders and per-frame equ
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 presets y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
 songs p: Its demo page plays files you choose. The library takes its sound from the page it is in.
+lookfade p: Presets run into one another over seconds. Nothing waits for the beat.
 rest -
+e lookfade | https://github.com/jberg/butterchurn README | "2nd argument is the number of seconds to blend presets"
 e songs | https://github.com/jberg/butterchurn examples/demo.html | a button for local files, "audio/*"
 e browser android ios | https://github.com/jberg/butterchurn README | "Butterchurn requires the browser support WebGL 2"
 e shader script presets bands | https://github.com/jberg/butterchurn README | "WebGL implementation of the Milkdrop Visualizer"; the butterchurn-presets package; sound comes in through an audioContext

@@ -301,3 +301,8 @@ Slow scan
 link | https://chaosrack.magnetosphere.net/#slowscan&svs=robot36
 what | A picture sent as sound, as radio amateurs send one, and drawn again from what the rack's effects leave of the sound
 like | [Robot36](https://github.com/xdsopl/robot36) draws such pictures from what a phone hears, and [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends them as well. They are made for radio and have no effects between the two.
+
+Looks
+link | https://chaosrack.magnetosphere.net/#thinbutterfly&lw=2
+what | Pads that each hold the whole rack as a link has it, model, colors, sound and video, and bring it on the bar with a crossfade
+like | [Resolume](https://www.resolume.com/support/en/clips) and other VJ programs launch clips that way, and [Fosfora](https://github.com/kevinraymond/fosfora) has cue lists of whole presets. In both the sound is a clip's or another program's, not a synthesizer's settings.

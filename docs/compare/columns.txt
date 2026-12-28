@@ -12,6 +12,8 @@ patch | Modular patching
 presets | Community preset library
 mcp | AI agent control (MCP)
 link | Whole setup saved in a link
+looks | Pads that each hold a whole look
+lookfade | Crossfade to the next look on the beat
 G | Chaos and math
 attract | Strange attractors
 takens | Takens embedding of live sound
@@ -57,6 +59,7 @@ analogtv | Analog TV faults (snow, hold, ghosts)
 grid | Many models side by side
 mapping | Projection mapping
 G | Input and output
+output | A window with the picture alone, for a projector
 rec | Recording (video/GIF)
 pipe | Video to a pipe / virtual camera
 ndi | NDI / Spout / Syphon

@@ -88,6 +88,23 @@ Audio-reactive visuals and VJ tools:
 - [pmiloslavsky/strange_attractor_visualizer](https://github.com/pmiloslavsky/strange_attractor_visualizer)
   — attractors with GPU trails and bloom in the browser
 
+Pads that launch a whole look, crossfades on the beat and a window for the
+projector (the Looks module):
+
+- [Resolume](https://www.resolume.com/support/en/clips) — a grid of clips
+  launched by their stills, with Beat Snap to wait for the beat or the bar, an
+  autopilot to the next clip or a random one, and a
+  [second output, full screen or windowed](https://www.resolume.com/support/en/output-setup)
+- [ArKaos GrandVJ](https://cdn.inmusicbrands.com/arkaos/downloads/ArKaos_GrandVJ_UserGuide.pdf)
+  — cells and two decks with a crossfader, beat synchronization and an autoplay
+- [VDMX](https://vidvox.net/) — clips and presets restored by any control, timed
+  by the beat it hears
+- [Synesthesia's presets](https://synesthesia.live/docs/manual/presets.html)
+  — a preset holds the scene, its controls and its media, and a playlist runs
+  through them
+- [MilkDrop](https://en.wikipedia.org/wiki/MilkDrop) — Ryan Geiss's visualizer
+  of 2001, whose presets run into one another
+
 Oscilloscope graphics:
 
 - [osci-render](https://github.com/jameshball/osci-render) — 3D objects, text
