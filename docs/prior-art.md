@@ -28,7 +28,9 @@ Collections of chaotic systems, which also lead to the paper of each:
 
 - [dysts](https://github.com/williamgilpin/dysts) — William Gilpin's Python library
   of 222 flows and 26 maps, each with its source, a start, a time step and measured
-  exponents ([paper](https://arxiv.org/abs/2110.05266)). The largest collection of
+  exponents ([paper](https://arxiv.org/abs/2110.05266)), under the Apache License 2.0. It
+  showed us which papers to look for. chaosrack takes the equations from the papers and
+  no code, constants or text from dysts. The largest collection of
   named systems we know of
 - [Meier's pages on attractors](http://www.3d-meier.de/tut19/Seite0.html) — in German,
   over 100 flows and over 100 maps with formulas, constants and pictures, made with
