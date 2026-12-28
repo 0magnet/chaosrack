@@ -139,6 +139,43 @@ func placeHomedGroups(used map[string]int, cells map[string][]js.Value, groups [
 	return orphans
 }
 
+// homedLate is how many of a model's last cells stand after the homed run
+// beside them, so that knobs added to a model leave that run where it was.
+var homedLate = map[string]int{"turtle": 2}
+
+// homedLateTake takes those cells out of the bank before the runs are placed.
+func homedLateTake(used map[string]int, cells map[string][]js.Value) map[string][]js.Value {
+	late := map[string][]js.Value{}
+	for m, n := range homedLate {
+		if used[m] < n {
+			continue
+		}
+		used[m] -= n
+		for i := used[m]; i < used[m]+n; i++ {
+			late[m] = append(late[m], cells[m][i])
+			cells[m][i] = js.Undefined()
+		}
+	}
+	return late
+}
+
+// homedLatePut puts them into the first free positions that hold them all.
+func homedLatePut(used map[string]int, cells, late map[string][]js.Value) {
+	for m, cs := range late {
+		p, free := used[m], 0
+		for ; free < len(cs); p++ {
+			for len(cells[m]) <= p {
+				cells[m] = append(cells[m], js.Undefined())
+			}
+			free++
+			if cells[m][p].Truthy() {
+				free = 0
+			}
+		}
+		copy(cells[m][p-len(cs):], cs)
+	}
+}
+
 // buildHomedModules wires the switches on their first positions: Physics's
 // own, and the section's, which LINE's S is the other face of.
 func buildHomedModules() {

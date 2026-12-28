@@ -180,7 +180,9 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 		bankControls[m] = n
 	}
 	// Then the homed modules' cells, which are no model's and so not counted.
+	late := homedLateTake(used, cells)
 	hidden = append(hidden, placeHomedGroups(used, cells, groups, gcells)...)
+	homedLatePut(used, cells, late)
 	// The bank first: the head's MODEL knob and step go into it.
 	bank := buildBankModule(label, own, cells)
 	var bankGrid js.Value
