@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basins of Attraction — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/basins.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Basins of Attraction — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/basins.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/basins.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Basins of Attraction — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/basins.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Basins of Attraction — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/basins.html",
+"description":"Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/basins.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Basins of Attraction</h1>
+<div class="class">parametric · <code>#basins</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#basins&amp;lw=2"><img src="../docs/img/model/basins.jpg" alt="Basins of Attraction drawn by chaosrack" loading="lazy"></a><figcaption>Basins of Attraction</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#basins&amp;lw=2"><img src="../docs/img/model/basins.gif" alt="Basins of Attraction, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+
+</div>
+<p>Basins of Attraction — where does it end up? Each place on the map is a start, and its color is the final pattern that start leads to. All that lead to one pattern are its basin.
+The cross is one start, and the bright line its way. X and Y move it, or press on the map and drag. The darker a place, the longer it takes to settle, as far as SHADE says. Gray has not settled in the time given, and nearly black flies away for good.</p>
+<p>SYSTEM chooses what is mapped, A and B its constants, and SLICE which cut through the starts you see:
+Magnets: a pendulum hangs over three magnets and stops at one of them. A is how high it hangs, 0.1 to 0.6, B the drag, 0.08 to 0.6. The map is where you let go, and SLICE a push around the middle, up to 2 either way.
+Newton&#39;s method: guess a solution of z to the power A = 1, from 2 to 8, and let each step improve the guess. B is how much of the step is taken, 0.3 to 1.9, 1 being Newton&#39;s own. The map is the first guess.
+Duffing: a weight between two wells, shaken. A is the shaking, 0 to 0.4, B the drag, 0.03 to 0.4. The map is where it starts across and how fast up, and SLICE where in its round the shaking begins. Four different swings are possible as it opens.
+Hénon: x becomes 1 - A x² &#43; y and y becomes -B x. A is 0.2 to 1.5, B 0.3 to 0.98. As it opens it can end in one place, go round three or round nine, or fly away.
+Newton-Leipnik: a turning rigid body with two strange attractors at once. A is 0.3 to 0.8, B 0.1 to 0.2. The map is x and y, and SLICE is z, -1 to 1.
+Lorenz: at r = 24.2, where it can go round for ever or come to rest in the middle of either wing. A is r, 14 to 28, B is b, 1.6 to 3.4. The map is x and y, and SLICE is z, -20 to 66.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the starts that take long stand high.
+Notes light the ends, each the next semitone from C, and the way, its beginning at C.</p>
+<p>The sound: Model Out plays the way over and over, across on X and up on Y, with z on Z for the last two.
+A pendulum&#39;s long hunt is a long rough round, and a quick one a buzz that is higher. HEAR at end plays the final pattern alone: silence for a place, a steady note for a swing or a loop, noise for a strange attractor. The Keys play it with SHP on outline.</p>
+<p>What is proved: that Newton&#39;s basins for the powers from 3 up share one border, so that wherever two of them meet, all do. For the magnets it is known that the border only looks like a fractal: magnified far enough it is lines again (Motter and others, 2013).
+What we checked by computer: the final patterns are not written in but found, by running the system from places all over the map, and an end counts only if everything placed close around it falls in. We find what the sources have: 3 magnets, 4 swings, loops of 1, 3 and 9, 2 strange attractors, and for Lorenz 2 rests beside one that never rests.
+The maps turn into themselves as the systems do, by a third for the magnets and by a half for Lorenz, and away from the borders a step four times finer ends the same.
+What to be careful with: at a fractal border one more digit can change the color, so there a single dot means little, and the page, whose graphics card counts in fewer digits, has other dots there than the native rack. A strange attractor is told by the small boxes it goes through, so a start can be taken for settled a little early.
+Close to where a pattern is born or dies, starts can take longer than they are given, and stay gray.
+What is only our picture: the colors, the notes, the speed of the sound and that small swings are played louder than they are.</p>
+<p>Sources: A. Motter, M. Gruiz, G. Károlyi and T. Tél, Physical Review Letters 111, 194101 (2013), arXiv:1310.4209, for the magnets. A. Cayley, American Journal of Mathematics 2 (1879), page 97, asked which guess leads where.
+A. Wagemakers, Basins of Attraction: A Dynamical Zoo, arXiv:2504.01580, for the Duffing and Hénon constants. M. Hénon, Communications in Mathematical Physics 50 (1976), page 69.
+R. Leipnik and T. Newton, Physics Letters A 86 (1981), page 63. J. Kaplan and J. Yorke, Communications in Mathematical Physics 67 (1979), page 93, for Lorenz between r = 24.06 and 24.74.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#basins">Open Basins of Attraction in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="mandelbrot.html">Mandelbrot Loop</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="hopf.html">Hopf Rings</a> →</span>
+</div>
+</div>
+</body>
+</html>

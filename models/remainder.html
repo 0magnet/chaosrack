@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remainder Circle — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Remainder Circle — the remainders of a sequence, joined as chords of a circle. MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/remainder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Remainder Circle — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Remainder Circle — the remainders of a sequence, joined as chords of a circle. MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/remainder.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/remainder.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Remainder Circle — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Remainder Circle — the remainders of a sequence, joined as chords of a circle. MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/remainder.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Remainder Circle — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/remainder.html",
+"description":"Remainder Circle — the remainders of a sequence, joined as chords of a circle. MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/remainder.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Sequences</nav></header>
+<h1>Remainder Circle</h1>
+<div class="class">parametric · <code>#remainder</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#remainder&amp;lw=2&amp;p.remainder-seq=5&amp;p.remainder-mod=200"><img src="../docs/img/model/remainder.jpg" alt="Remainder Circle drawn by chaosrack" loading="lazy"></a><figcaption>Remainder Circle</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#remainder&amp;lw=2&amp;p.remainder-seq=5&amp;p.remainder-mod=200"><img src="../docs/img/model/remainder.gif" alt="Remainder Circle, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/remainder-params.jpg" alt="The parameter knobs for Remainder Circle" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Remainder Circle — the remainders of a sequence, joined as chords of a circle.
+MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock. Count the Fibonacci numbers 0, 1, 1, 2, 3, 5, 8 round this clock, and the beam goes from each one&#39;s point to the next one&#39;s.
+A remainder is what is left of a number when MOD is taken away as often as it goes. After a while the remainders repeat, and the figure closes. For the Fibonacci numbers this round is the Pisano period, which the Turtle Path walks. ROUND under the knobs says how long it is, and ZERO how many times it goes through 0.</p>
+<p>SEQ picks the numbers: Fibonacci, Lucas, triangular, natural or prime. MUL multiplies them. The natural numbers make a polygon, and multiplied a star: MOD 5 and MUL 2 is the five-pointed one.
+The primes never repeat, as far as anyone can tell, so they are followed for six times MOD, and ROUND is blank.</p>
+<p>SEQ at kn is another rule, and no sequence: every point n is joined to the point K times as far round. At K 2 the lines leave out a heart, the cardioid, and at 3 a nephroid with two cusps. A whole number K gives K less 1 cusps, and 100 leaves room for many a surprise, as K 34 at MOD 200.
+K turns smoothly. Between whole numbers a line ends between two points, so one figure grows into the next, and a seam opens at 0.</p>
+<p>LIFT is off at the left. Turned up, each line starts a little above the last, and the circle becomes a tower with the way round climbing in it. Then two lines that lie on each other in the circle stand apart.</p>
+<p>The sound: Model Out goes from remainder to remainder, across on X and up on Y, 12000 a second at the default SPD. So a round of 100 is a tone of 120 Hz, and a longer round a lower one.
+With kn it goes along the curve the lines leave out, 110 Hz at the default SPD. That is a tone with a second one K times as high and K times as weak: at 2 an octave, at 1.5 a fifth. The Keys play either with SHP on outline.
+Notes light lines: the circle is the octave, with C from the top on, and a note lights the lines that start in its twelfth of it.</p>
+<p>What is proved: a round of the Fibonacci numbers is never longer than 6 times MOD, and that long only at 10, 50, 250 and so on (P. Freyd and K. Brown, 1992). It goes through 0 once, twice or four times (D. D. Wall, 1960, and others).
+That the lines n to K times n all touch one curve, an epicycloid, is old too, and L. Cremona drew the heart this way. It holds for any K. Cut the line into K and 1 equal parts, and it touches the curve one part from the end it starts at.
+That four zeros make a figure with a mirror line, which J. Yatsko&#39;s video wonders about: half a round on, every remainder has turned into what is missing from it to MOD, by an identity of J. D. Cassini. So the figure is its own mirror image, left and right.
+What we checked by computer: the rounds at every MOD here against the bound, the first 24 against the published list, and the lines against the curve, the cardioid&#39;s and the nephroid&#39;s own equations.
+Also the other half of the video&#39;s question, that one zero makes a figure without a mirror line: so it is at every MOD up to 150, and we know of no proof.
+What is only ours: LIFT, the tower, is our own addition and stands for nothing in the arithmetic but the order. So are the notes.</p>
+<p>Sources: the figures are those of pisano (https://github.com/0magnet/pisano), after J. Yatsko&#39;s video, A New Way to Look at Fibonacci Numbers (https://www.youtube.com/watch?v=o1eLKODSCqw). The On-Line Encyclopedia of Integer Sequences, A001175.
+D. D. Wall, Fibonacci series modulo m, American Mathematical Monthly 67 (1960), pages 525 to 532. P. Freyd and K. S. Brown, Periods of Fibonacci sequences mod m (E3410), American Mathematical Monthly 99 (1992), pages 278 and 279.
+A. F. Beardon and L. A. Beardon, Circles, chords and epicycloids, The Mathematical Gazette 73 (1989). A. J. Simoson, The trochoid as a tack in a bungee cord, Mathematics Magazine 73 (2000), pages 171 to 184.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#remainder">Open Remainder Circle in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="turtle.html">Turtle Path</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="curlicue.html">Curlicues</a> →</span>
+</div>
+</div>
+</body>
+</html>

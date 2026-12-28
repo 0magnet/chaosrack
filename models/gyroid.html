@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gyroid — geometry, drawn live in the browser · chaosrack</title>
-<meta name="description" content="Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as…">
+<title>Minimal Surfaces — geometry, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as…">
 <meta name="author" content="0magnet">
 <link rel="canonical" href="https://chaosrack.magnetosphere.net/models/gyroid.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="magnetosphere">
-<meta property="og:title" content="Gyroid — geometry, drawn live in the browser · chaosrack">
-<meta property="og:description" content="Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as…">
+<meta property="og:title" content="Minimal Surfaces — geometry, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as…">
 <meta property="og:url" content="https://chaosrack.magnetosphere.net/models/gyroid.html">
 <meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/gyroid.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gyroid — geometry, drawn live in the browser · chaosrack">
-<meta name="twitter:description" content="Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as…">
+<meta name="twitter:title" content="Minimal Surfaces — geometry, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as…">
 <meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/gyroid.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Gyroid — geometry, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/gyroid.html",
-"description":"Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as…","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/gyroid.jpg",
+{"@context":"https://schema.org","@type":"WebPage","name":"Minimal Surfaces — geometry, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/gyroid.html",
+"description":"Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as…","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/gyroid.jpg",
 "isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
 </script>
 <style>
@@ -64,28 +64,31 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <body>
 <div class="wrap">
 <header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Geometry</nav></header>
-<h1>Gyroid</h1>
+<h1>Minimal Surfaces</h1>
 <div class="class">geometry · <code>#gyroid</code></div>
 <div class="shots">
-<figure><a href="https://chaosrack.magnetosphere.net/#gyroid&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/gyroid.jpg" alt="Gyroid drawn by chaosrack" loading="lazy"></a><figcaption>Gyroid</figcaption></figure>
-<figure><a href="https://chaosrack.magnetosphere.net/#gyroid&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/gyroid.gif" alt="Gyroid, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
-<figure><img src="../docs/img/model/gyroid-params.jpg" alt="The parameter knobs for Gyroid" loading="lazy"><figcaption>parameters</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#gyroid&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/gyroid.jpg" alt="Minimal Surfaces drawn by chaosrack" loading="lazy"></a><figcaption>Minimal Surfaces</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#gyroid&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/gyroid.gif" alt="Minimal Surfaces, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/gyroid-params.jpg" alt="The parameter knobs for Minimal Surfaces" loading="lazy"><figcaption>parameters</figcaption></figure>
 </div>
-<p>Gyroid — The surface that looks like Swiss cheese, and its relatives: the triply periodic minimal surfaces, which repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+<p>Minimal Surfaces — The gyroid, which looks like Swiss cheese, and its relatives: surfaces that repeat forever in all three directions and at every point bend as much one way as the other, as a soap film does.
+form picks the surface: the gyroid, Schwarz&#39;s P (a room with a round door in every wall) and D (the diamond&#39;s bonds as tunnels), Neovius&#39;s, Schoen&#39;s I-WP, the Fischer-Koch S, the lidinoid,
+Schwarz&#39;s H (floors of triangles joined by necks) and Schwarz&#39;s CLP (two sets of walls that cross, with doors where they would meet). morph blends each into the next.
 Alan Schoen found the gyroid in 1970. It parts space into two labyrinths that wind through each other and never meet, and it has no straight line and no mirror in it. Butterfly wings get their green from it, and it is the infill of many 3D prints.
-form picks the surface: the gyroid, Schwarz&#39;s P (a room with a round door in every wall) and D (the diamond&#39;s bonds as tunnels), Neovius&#39;s, Schoen&#39;s I-WP, the Fischer-Koch S and the lidinoid. morph blends each into the next.
 level moves the surface off its middle, so one labyrinth swells and the other thins until it breaks into pieces. wall makes a sheet of it with two sides, and cut at solid block or solid ball closes it at the edges, which with level is a piece of cheese.
 cells is how many periods there are across, and lines how closely it is drawn.
-Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid). Drag through it, or modulate level or morph from the sound.</p>
+ripple lets the sound swell the surface in rings that go out from the middle, and with chord on the notes you hold set how often it repeats each way.
+Each is the short sum of sines and cosines whose zeros lie close to the true surface, which has no equation in x, y and z (M. Bernhard, The Josehedron, arXiv:2604.07160, Table 6; Wikipedia: Gyroid, Schwarz minimal surface, Lidinoid).
+The sums for H and CLP are our own: we chose the terms by the symmetry Schwarz&#39;s surfaces have, and the weights so that the surface bends the least from a true one. Drag through it, or modulate level or morph from the sound.</p>
 
 
-<a class="open" href="https://chaosrack.magnetosphere.net/#gyroid">Open Gyroid in chaosrack →</a>
+<a class="open" href="https://chaosrack.magnetosphere.net/#gyroid">Open Minimal Surfaces in chaosrack →</a>
 <p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
 zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
 <div class="pager">
-<span>← <a href="sacred.html">Sacred Geometry</a></span>
+<span>← <a href="quasicrystal.html">Quasicrystal</a></span>
 <span><a href="./">all models</a></span>
-<span><a href="algebraic.html">Algebraic Surface</a> →</span>
+<span><a href="soapfilm.html">Soap Films</a> →</span>
 </div>
 </div>
 </body>

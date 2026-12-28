@@ -7,15 +7,15 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Turtle Path](#turtle-path)
+[Turtle Path](#turtle-path) · [Remainder Circle](#remainder-circle) · [Curlicues](#curlicues)
 
 ## Turtle Path
 
 [![Turtle Path parameters](../img/model/turtle-params.jpg)](https://chaosrack.magnetosphere.net/#turtle)
 
-| Turtle Path | moving | in 2-D (mod 30, closed) |
-| --- | --- | --- |
-| [![Turtle Path](../img/model/turtle.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path, moving](https://chaosrack.magnetosphere.net/docs/img/model/turtle.gif)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path — in 2-D (mod 30, closed)](../img/model/turtle-2d.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0) |
+| Turtle Path | moving | in 2-D (mod 30, closed) | folding paper: the dragon curve | the Thue-Morse sequence at 60 degrees: the Koch curve |
+| --- | --- | --- | --- | --- |
+| [![Turtle Path](../img/model/turtle.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path, moving](https://chaosrack.magnetosphere.net/docs/img/model/turtle.gif)](https://chaosrack.magnetosphere.net/#turtle&z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0) | [![Turtle Path — in 2-D (mod 30, closed)](../img/model/turtle-2d.jpg)](https://chaosrack.magnetosphere.net/#turtle&z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0) | [![Turtle Path — folding paper: the dragon curve](../img/model/turtle-dragon.jpg)](https://chaosrack.magnetosphere.net/#turtle&p.turtle-seq=5&p.turtle-dim=2&p.turtle-tint=6&p.turtle-turn=1&lw=2&gs=3&gc=8&z=-30&rot=0,0,0) | [![Turtle Path — the Thue-Morse sequence at 60 degrees: the Koch curve](../img/model/turtle-koch.jpg)](https://chaosrack.magnetosphere.net/#turtle&p.turtle-seq=6&p.turtle-dim=2&p.turtle-angle=60&p.turtle-tint=6&lw=2&gs=3&gc=8&z=-30&rot=0,0,0) |
 
 Turtle Path — Reduce an integer sequence modulo m and the remainders repeat;
 the length of the repeat is the Pisano period.
@@ -35,6 +35,23 @@ TINT is what a color means — step, pass, visits, heading, turn, term, age — 
 
 MUL multiplies the Fibonacci sequence, CAP limits the terms read for sequences that may not repeat, CYCLE steps to the next modulus every so many seconds, and MOD 0 draws the sequence unreduced.
 
+ANGLE is how far a turn goes. At 90 the turtle stays on a square grid.
+At another whole number of degrees every flat walk that comes back turned closes, after 360 degrees over what they share with the turn of one round.
+In space the turtle still turns about its own up or its own right, by ANGLE. Few such walks come back to where they were: most screw away along an axis, which is worked out from one round.
+
+STEP makes each step as long as its term. spir turns the same way at every step as well: with SEQ on nat and MOD one more than n, the steps are 1 to n over and over.
+These are Frank Odds's spirolaterals (Mathematics Teacher 66, 1973, 121–124).
+One closes unless its round turns by a whole number of full turns.
+
+Four SEQ positions are ours and not pisano's. fold, thue and pi never repeat, so CAP terms of them, or 1024 with CAP at 0, are walked there and back.
+fold is the way the creases of a strip of paper go that is folded in half over and over. At DIM 2 and ANGLE 90 it draws the Heighway dragon, which never crosses itself or walks a step twice (C. Davis and D. E. Knuth, Number representations and dragon curves, 1970).
+thue is the Thue-Morse sequence, whether a number has an odd count of ones in binary. It is read its own way: 0 is a step and 1 is a turn to the left on the spot.
+At DIM 2 and ANGLE 60 it draws nearer and nearer to the Koch curve as the terms go up by fours, which J. Ma and J. Holdener proved (When Thue-Morse meets Koch, Fractals 13, 2005, 191–206).
+pi turns by the digits of pi, odd left and even right, and a 0 does neither. Nobody has proved that the digits are as good as random, though they look it.
+
+With SEQ on keys the notes played on the Keys are the terms, each by its MIDI number less MOD as often as it goes. Each note is a step, odd left and even right, so a tune draws its path, and the path stands still when nobody plays.
+A note that leaves 0 counts as MOD, so that no note of a tune is left out. In space the note before says whether a turn is a yaw or a pitch, as the next is not known yet.
+
 Physics gives the figure weight, with ON on GRAV, the first of its four positions in the model bank after the Turtle's own:
 it becomes a rigid body in the plane of the screen — three degrees of freedom, the figure's own shape as its mass — inside a solid box the size of the frame, where GRAV (either way up), FRIC, BOUNCE and SPIN say how it behaves.
 Press on the figure and you can pick it up and throw it;
@@ -43,3 +60,68 @@ The walk keeps extruding while it lies there, new points arriving at the head an
 Switched off, CAM places the figure again.
 
 `#turtle` · parametric
+
+## Remainder Circle
+
+[![Remainder Circle parameters](../img/model/remainder-params.jpg)](https://chaosrack.magnetosphere.net/#remainder)
+
+| Remainder Circle | moving | the Fibonacci numbers, MOD 25 |
+| --- | --- | --- |
+| [![Remainder Circle](../img/model/remainder.jpg)](https://chaosrack.magnetosphere.net/#remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200) | [![Remainder Circle, moving](https://chaosrack.magnetosphere.net/docs/img/model/remainder.gif)](https://chaosrack.magnetosphere.net/#remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200) | [![Remainder Circle — the Fibonacci numbers, MOD 25](../img/model/remainder-order.jpg)](https://chaosrack.magnetosphere.net/#remainder&lw=2) |
+
+Remainder Circle — the remainders of a sequence, joined as chords of a circle.
+MOD points stand on the circle, numbered from 0 at the top and on to the right, as on a clock. Count the Fibonacci numbers 0, 1, 1, 2, 3, 5, 8 round this clock, and the beam goes from each one's point to the next one's.
+A remainder is what is left of a number when MOD is taken away as often as it goes. After a while the remainders repeat, and the figure closes. For the Fibonacci numbers this round is the Pisano period, which the Turtle Path walks. ROUND under the knobs says how long it is, and ZERO how many times it goes through 0.
+
+SEQ picks the numbers: Fibonacci, Lucas, triangular, natural or prime. MUL multiplies them. The natural numbers make a polygon, and multiplied a star: MOD 5 and MUL 2 is the five-pointed one.
+The primes never repeat, as far as anyone can tell, so they are followed for six times MOD, and ROUND is blank.
+
+SEQ at kn is another rule, and no sequence: every point n is joined to the point K times as far round. At K 2 the lines leave out a heart, the cardioid, and at 3 a nephroid with two cusps. A whole number K gives K less 1 cusps, and 100 leaves room for many a surprise, as K 34 at MOD 200.
+K turns smoothly. Between whole numbers a line ends between two points, so one figure grows into the next, and a seam opens at 0.
+
+LIFT is off at the left. Turned up, each line starts a little above the last, and the circle becomes a tower with the way round climbing in it. Then two lines that lie on each other in the circle stand apart.
+
+The sound: Model Out goes from remainder to remainder, across on X and up on Y, 12000 a second at the default SPD. So a round of 100 is a tone of 120 Hz, and a longer round a lower one.
+With kn it goes along the curve the lines leave out, 110 Hz at the default SPD. That is a tone with a second one K times as high and K times as weak: at 2 an octave, at 1.5 a fifth. The Keys play either with SHP on outline.
+Notes light lines: the circle is the octave, with C from the top on, and a note lights the lines that start in its twelfth of it.
+
+What is proved: a round of the Fibonacci numbers is never longer than 6 times MOD, and that long only at 10, 50, 250 and so on (P. Freyd and K. Brown, 1992). It goes through 0 once, twice or four times (D. D. Wall, 1960, and others).
+That the lines n to K times n all touch one curve, an epicycloid, is old too, and L. Cremona drew the heart this way. It holds for any K. Cut the line into K and 1 equal parts, and it touches the curve one part from the end it starts at.
+That four zeros make a figure with a mirror line, which J. Yatsko's video wonders about: half a round on, every remainder has turned into what is missing from it to MOD, by an identity of J. D. Cassini. So the figure is its own mirror image, left and right.
+What we checked by computer: the rounds at every MOD here against the bound, the first 24 against the published list, and the lines against the curve, the cardioid's and the nephroid's own equations.
+Also the other half of the video's question, that one zero makes a figure without a mirror line: so it is at every MOD up to 150, and we know of no proof.
+What is only ours: LIFT, the tower, is our own addition and stands for nothing in the arithmetic but the order. So are the notes.
+
+Sources: the figures are those of pisano (https://github.com/0magnet/pisano), after J. Yatsko's video, A New Way to Look at Fibonacci Numbers (https://www.youtube.com/watch?v=o1eLKODSCqw). The On-Line Encyclopedia of Integer Sequences, A001175.
+D. D. Wall, Fibonacci series modulo m, American Mathematical Monthly 67 (1960), pages 525 to 532. P. Freyd and K. S. Brown, Periods of Fibonacci sequences mod m (E3410), American Mathematical Monthly 99 (1992), pages 278 and 279.
+A. F. Beardon and L. A. Beardon, Circles, chords and epicycloids, The Mathematical Gazette 73 (1989). A. J. Simoson, The trochoid as a tack in a bungee cord, Mathematics Magazine 73 (2000), pages 171 to 184.
+
+`#remainder` · parametric
+
+## Curlicues
+
+[![Curlicues parameters](../img/model/curlicue-params.jpg)](https://chaosrack.magnetosphere.net/#curlicue)
+
+| Curlicues | moving | the turn growing by the golden ratio |
+| --- | --- | --- |
+| [![Curlicues](../img/model/curlicue.jpg)](https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-steps=5000) | [![Curlicues, moving](https://chaosrack.magnetosphere.net/docs/img/model/curlicue.gif)](https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-steps=5000) | [![Curlicues — the turn growing by the golden ratio](../img/model/curlicue-golden.jpg)](https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-turn=0.618&p.curlicue-fine=0.034&p.curlicue-steps=2000) |
+
+Curlicues — a path of equal steps whose turn grows by the same amount at every step.
+The first step goes to the right. TURN is what the turn grows by from one step to the next, as a part of a full turn, and FINE adds thousandths of that. STEPS is how many steps are walked. The picture is always as large as fits.
+
+With a small TURN the path bends more and more, winds up into a tight spiral, and then unwinds again, because a turn of nearly a full one is a small one the other way. So spirals hang together on a string, and seen from afar the string curls up as well.
+Halfway, at 0.5, and at other simple fractions, the steps come in small groups that go round, and near them it is the groups that curl. FINE is for the way between: with thousands of steps a hair more is another figure.
+At 0.618 with FINE 0.034, the golden ratio, it never settles, and is as crumpled at every size.
+
+The sound: Model Out walks the path to its end and back, across on X and up on Y, 24000 steps a second at the default SPD. With a small TURN that is a tone that sweeps up and down again at every spiral. The Keys play it with SHP on outline.
+Notes light steps: a full turn is the octave, C is to the right and D♯ up, and a note lights the steps that go its way.
+
+What is proved: at a TURN of 2 out of L, L steps end a square root of L away from where they began if L is odd, and back there if it is 2, 6, 10 and so on. These are C. F. Gauss's sums.
+At a fraction with an odd top and an odd bottom, the path closes after twice the bottom's steps. At one with an even number in it, it repeats and walks off in a straight line.
+The curls are made of curls by a rule: the path at TURN is near to a shorter one, at 1 divided by TURN, enlarged and mirrored. M. V. Berry and J. Goldberg took that step over and over, and it leads through the continued fraction of TURN.
+What we checked by computer: the ends for every L up to 400, all the fractions with a bottom up to 40, and one step of the rule at three small TURNs.
+What is only ours: the notes.
+
+Sources: M. V. Berry and J. Goldberg, Renormalisation of curlicues, Nonlinearity 1 (1988), pages 1 to 26. F. M. Dekking and M. Mendès France, Uniform distribution modulo one: a geometrical viewpoint, Journal für die reine und angewandte Mathematik 329 (1981), pages 143 to 153.
+
+`#curlicue` · parametric

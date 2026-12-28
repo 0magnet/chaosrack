@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soap Films — geometry, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/soapfilm.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Soap Films — geometry, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/soapfilm.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/soapfilm.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Soap Films — geometry, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/soapfilm.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Soap Films — geometry, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/soapfilm.html",
+"description":"Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/soapfilm.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Geometry</nav></header>
+<h1>Soap Films</h1>
+<div class="class">geometry · <code>#soapfilm</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#soapfilm&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/soapfilm.jpg" alt="Soap Films drawn by chaosrack" loading="lazy"></a><figcaption>Soap Films</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#soapfilm&amp;gc=4&amp;rot=23,29,0"><img src="../docs/img/model/soapfilm.gif" alt="Soap Films, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/soapfilm-params.jpg" alt="The parameter knobs for Soap Films" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Soap Films — Surfaces as a film of soap takes them: at every point they bend as much one way as the other, so no part could be smaller. These do not repeat, as the Minimal Surfaces do.
+form picks one: the catenoid (the film between two rings), Enneper&#39;s surface (a sheet that curls up until it meets itself), Scherk&#39;s (a saddle between four walls) and Costa&#39;s (three sheets joined by tunnels).
+bend curls the film into another film without stretching it anywhere, as a sheet of paper is rolled up. The catenoid becomes the helicoid, a spiral ramp, and Scherk&#39;s saddle becomes a piece of a tower of saddles.
+Enneper&#39;s only turns about its axis, as it is the same film all the way. Costa&#39;s cannot bend whole, so it comes apart into four pieces that stay joined in the middle.
+size is how much of the film there is, and lines how closely it is drawn.
+The formulas are K. Weierstrass&#39;s, 1866, as MathWorld has them (Catenoid, Helicoid, Enneper&#39;s Minimal Surface, Scherk&#39;s Minimal Surfaces, Costa Minimal Surface).
+Drag through it, or modulate bend from the sound.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#soapfilm">Open Soap Films in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="gyroid.html">Minimal Surfaces</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="algebraic.html">Algebraic Surface</a> →</span>
+</div>
+</div>
+</body>
+</html>
