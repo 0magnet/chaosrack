@@ -108,13 +108,18 @@ func mountRelay(r *gin.Engine, client *http.Client) {
 	r.HEAD(mediaaddress.RelayPath, serve)
 }
 
-// relayServe answers c with what is at its address, or says why it does not by a
-// status and a word of mediaaddress.RelayRefusal.
+// relayServe answers c with what is at the address it asks for, or says why it does
+// not by a status and a word of mediaaddress.RelayRefusal.
 func relayServe(c *gin.Context, client *http.Client) (code int, why string) {
 	address, trouble := mediaaddress.Read(c.Query("url"))
 	if !trouble.None() {
 		return http.StatusBadRequest, mediaaddress.RefusalAddress
 	}
+	return relayAddressServe(c, client, address, nil)
+}
+
+// relayAddressServe is relayServe of address, whose site is told headers too.
+func relayAddressServe(c *gin.Context, client *http.Client, address mediaaddress.Address, headers map[string]string) (code int, why string) {
 	ctx, stop := context.WithCancel(c.Request.Context()) // the page going away ends it
 	defer stop()
 	req, err := http.NewRequestWithContext(ctx, c.Request.Method, address.String(), http.NoBody)
@@ -122,6 +127,9 @@ func relayServe(c *gin.Context, client *http.Client) (code int, why string) {
 		return http.StatusBadRequest, mediaaddress.RefusalAddress
 	}
 	req.Header.Set("User-Agent", "chaosrack")
+	for name, value := range headers {
+		req.Header.Set(name, value)
+	}
 	if stretch := c.GetHeader("Range"); stretch != "" && !address.HLS() { // a playlist is read whole
 		req.Header.Set("Range", stretch)
 	}

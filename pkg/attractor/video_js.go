@@ -29,10 +29,11 @@ type videoBay struct {
 	loaded, served []videoClip
 	tv             videoTV
 
-	playing videoPlaying
-	player  videoPlayer
-	dialed  int // counts turns of TUNE, to act on the last
-	way     int // which way along the list the hand went last
+	playing   videoPlaying
+	player    videoPlayer
+	dialed    int // counts turns of TUNE, to act on the last
+	pageAsked int // counts what FIND was given
+	way       int // which way along the list the hand went last
 
 	seek     songdeck.SeekHand
 	still    struct{ wide, high int } // the size of the picture that is on

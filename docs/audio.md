@@ -10,6 +10,7 @@
 | a stream | `?audio=<url>`: a station's stream or any audio URL, played and drawn; the URL must allow other sites to read it (CORS), or `chaosrack serve --stream <url>` relays it at `/stream` (`?audio=/stream`) |
 | a radio station | the Radio module, the right half of the receiver under the Console, beside the Video: stations from the [Radio Browser](https://www.radio-browser.info) directory by country, state, name or genre, played into the rack in place of the microphone. Most stations allow it; one that does not says so. HLS stations are offered where the browser plays HLS itself (Chromium, Safari), not in Firefox. `chaosrack serve` relays the directory at `/radiobrowser`, waiting out its busy spells and keeping answers; a static copy of the page asks it directly. The station on air is in the link (`#…&station=<id>`), so a link opens on it |
 | an address | paste the address of a sound or a stream into the Radio's FIND and press Enter ([below](#an-address-in-find)) |
+| a SoundCloud, Bandcamp or YouTube page | the same, on the page of `chaosrack serve --page-links` ([below](#the-page-of-a-track-or-a-video)) |
 | songs of your own | the Radio's FILE band: press LOAD, or drop songs or a folder on the page, and they stand on the dial in place of stations. They stay on this device, no link names one, and the page has to be given them again on its next visit. `chaosrack serve --music <folder>` has that folder's songs on the dial on every visit. Give `--music` again for more folders: the dial has them one after another, by name. A folder that is not there, as on a drive not plugged in, is looked for again each time the page is loaded. Shuffle, under Loop, plays the songs in a random order without end. Only a page of this server, in a browser on this machine, can read them; other files in the folder, hidden ones and links are never served. What plays depends on the browser: MP3, AAC, FLAC, Ogg and WAV do nearly everywhere. On a native rack, `chaosrack tui --music <folder>`: WAV plays by itself, other kinds need ffmpeg installed, and the dial says so when it is missing |
 | a video, a TV station or a shared tab | the Video module, the left half of the same bay: what is on its monitor is heard where the Radio is, one of the two at a time ([camera.md](camera.md#the-video-bay)) |
 
@@ -48,9 +49,38 @@ through its server, at `/relay`:
 - It does not use a proxy set in the environment.
 
 A copy of the page on another site has no relay, and says so when an address
-cannot be read. The page of a sound is not the sound: the address of a SoundCloud
-or a YouTube page does not play. A playlist (`.m3u`, `.pls`) does not either, but
-the addresses inside it do. The native rack plays no addresses.
+cannot be read. A playlist (`.m3u`, `.pls`) does not play, but the addresses inside it
+do. The native rack plays no addresses.
+
+### The page of a track or a video
+
+The page of a sound is not the sound, so the address of a SoundCloud, a Bandcamp or
+a YouTube page does not play by itself. With [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+installed, start the server with
+
+    chaosrack serve --page-links
+
+and FIND takes such addresses too: the Radio's plays the sound, the Video's the
+video with its sound. POS, LOOP and MEM work as with a file, and the link carries the
+address of the page. The tracks of an album or a set stand on the Radio's dial in
+their order and play one after another, up to 100 of them. Finding what is on
+a page takes a few seconds.
+
+- It is off unless asked for, and then for a page on this machine alone, as the
+  relay is.
+- It is played and not saved. yt-dlp only says where the sound is, and the relay
+  above fetches it, under the same rules.
+- yt-dlp runs without its own settings file, and is asked only about sites it knows.
+- What is copy protected or wants a login does not play, as Spotify's does not.
+  The status line says why.
+- Sites change often. When one stops working, a newer yt-dlp is the first thing to
+  try. What it said is in the server's terminal. A site's terms may have something
+  to say about playing it elsewhere.
+- YouTube's videos come as HLS with the sound apart, up to 720 lines, and need a browser
+  that plays HLS (Chromium, Brave, Edge, Safari). SoundCloud's sounds do too.
+
+Without yt-dlp there is SHARE on the Video: play the page in another tab and share that
+tab with its sound.
 
 ## The page's own sound
 

@@ -3,10 +3,12 @@
 package attractor
 
 import (
+	"cmp"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/pagelink"
 	"github.com/0magnet/chaosrack/pkg/radiobrowser"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
@@ -24,6 +26,7 @@ type radioAddress struct {
 	opened  int // counts those put on, to tell a later one is
 	// instead is that a search is out which an address has taken the place of.
 	instead bool
+	asked   int     // counts the pages asked about, to tell a later one is
 	refused float64 // when FIND last said why it does not play one
 	heard   js.Func
 }
@@ -43,6 +46,7 @@ func (r *radioTuner) findName() string { return findName(r.find) }
 // directory.
 func (r *radioTuner) findGo() {
 	r.address.refused = 0
+	r.address.asked++
 	text := r.find.Get("value").String()
 	if !mediaaddress.Recognized(text) {
 		go r.lookup()
@@ -55,16 +59,57 @@ func (r *radioTuner) findGo() {
 		return
 	}
 	r.songs.addressFrom = 0
+	if addressPaged(a.String()) {
+		go r.pageGo(a)
+		return
+	}
 	r.addressDial(a)
 	r.play(0)
+}
+
+// pageGo puts what is on the page a on the dial, an album's tracks in their order,
+// and the first of them on air.
+func (r *radioTuner) pageGo(a mediaaddress.Address) {
+	asked, opened := r.address.asked, r.address.opened
+	r.say("asking "+a.Name(), a.String(), "tuning")
+	p, why := pageTracks(a.String())
+	if asked != r.address.asked || opened != r.address.opened {
+		return // something else was chosen meanwhile
+	}
+	if !why.None() {
+		r.say(why.Short, why.Detail, "fail")
+		r.address.refused = perfNowMS()
+		return
+	}
+	tracks := make([]radiobrowser.Station, len(p.Tracks))
+	for i, t := range p.Tracks {
+		tracks[i] = radiobrowser.Station{Name: cmp.Or(t.Title, a.Name()), URL: t.URL, Track: true}
+	}
+	r.stationsDial(tracks)
+	r.play(0)
+}
+
+// trackNext plays what follows on the dial, for an album, and reports whether
+// anything does.
+func (r *radioTuner) trackNext() bool {
+	next := r.playing + 1
+	if !r.onAir.Track || r.playing < 0 || r.filing() || next >= len(r.stations) {
+		return false
+	}
+	r.songs.addressFrom = 0
+	r.play(next)
+	return true
 }
 
 // addressDial puts a on the dial, by itself, in place of what a search now out
 // would find.
 func (r *radioTuner) addressDial(a mediaaddress.Address) {
+	r.stationsDial([]radiobrowser.Station{{Name: a.Name(), URL: a.String()}})
+}
+
+func (r *radioTuner) stationsDial(s []radiobrowser.Station) {
 	r.address.instead, r.again = r.busy, false
-	s := radiobrowser.Station{Name: a.Name(), URL: a.String()}
-	r.found, r.band = []radiobrowser.Station{s}, radiobrowser.BandOf(s)
+	r.found, r.band = s, radiobrowser.BandOf(s[0])
 	r.showBand()
 }
 
@@ -78,7 +123,8 @@ func (r *radioTuner) addressOn() bool { return r.stationURL() != "" && radioAddr
 func (r *radioTuner) addressTuned(s radiobrowser.Station) {
 	a, songs := &r.address, &r.songs
 	a.opened++
-	a.waiting, a.relayed = "", false
+	a.waiting = ""
+	_, a.relayed = addressSource(s.URL, pagelink.KindSound, radioPlaysHLS)
 	songs.addressed = radioAddressed(s)
 	if !songs.addressed {
 		return
@@ -117,6 +163,9 @@ func (r *radioTuner) addressHeard(event string, media js.Value) {
 			go r.addressFallsBack()
 		}
 	case "ended":
+		if r.trackNext() {
+			return
+		}
 		r.stop()
 		r.songs.addressFrom = 0
 		r.songs.follow(0, 0)
@@ -138,7 +187,7 @@ func (r *radioTuner) addressHeard(event string, media js.Value) {
 // through this page's server, or the status line says why not.
 func (r *radioTuner) addressFallsBack() {
 	a, opened := &r.address, r.address.opened
-	by, _, why := addressOtherWay(r.onAir.URL, a.relayed)
+	by, _, why := addressOtherWay(r.onAir.URL, pagelink.KindSound, radioPlaysHLS, a.relayed)
 	switch {
 	case opened != a.opened || !r.addressOn():
 	case by != "":

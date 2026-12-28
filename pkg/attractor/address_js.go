@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/pagelink"
 	"github.com/0magnet/chaosrack/pkg/scene"
 )
 
@@ -30,7 +31,7 @@ func addressRead(text string, playsHLS func() bool) (a mediaaddress.Address, why
 	a, why = mediaaddress.Read(text)
 	switch {
 	case !why.None():
-	case a.Page():
+	case a.Page() && !addressFindsPages():
 		return a, mediaaddress.TroublePage
 	case a.Listing():
 		return a, mediaaddress.TroubleList
@@ -56,18 +57,18 @@ return fetch(url, {credentials: "omit", referrerPolicy: "no-referrer", cache: "n
   return said;
 });`)
 
-// addressOtherWay is where to read address from now that the browser could not,
+// addressOtherWay is where to read address, of kind media, from now that the browser could not,
 // "" for nowhere, and then why, and the media type its server says. relayed is that
 // it was the relay's.
-func addressOtherWay(address string, relayed bool) (by, kind string, why mediaaddress.Trouble) {
+func addressOtherWay(address, media string, playsHLS func() bool, relayed bool) (by, kind string, why mediaaddress.Trouble) {
 	switch {
 	case !js.Global().Get("navigator").Get("onLine").Bool() && !addressRelays():
 		return "", "", mediaaddress.Trouble{Short: "no network"}
-	case relayed:
+	case relayed && !addressPaged(address):
 		return "", kind, mediaaddress.TroubleKind
 	}
-	at := address
-	if addressRelays() {
+	at, paged := addressSource(address, media, playsHLS)
+	if addressRelays() && !paged {
 		at = mediaaddress.Relayed(address)
 	}
 	said, err := scene.Await(addressHead(at, mediaaddress.RelayRefusal))
@@ -81,10 +82,14 @@ func addressOtherWay(address string, relayed bool) (by, kind string, why mediaad
 	kind = mediaaddress.TypeOf(head[1])
 	status, refusal := head[0], head[2]
 	switch {
+	case refusal == mediaaddress.RefusalPage && addressFindsPages():
+		return pagelink.Media(address, media, playsHLS()), kind, why // of a site not known by name
 	case addressRelays() && refusal != "":
 		return "", kind, mediaaddress.Refused(refusal)
 	case !strings.HasPrefix(status, "2"):
 		return "", kind, mediaaddress.Answered(status)
+	case relayed:
+		return "", kind, mediaaddress.TroubleKind
 	case addressRelays():
 		return at, kind, why
 	case mediaaddress.PageType(kind):

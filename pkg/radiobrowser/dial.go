@@ -101,6 +101,9 @@ func dialNumber(s string) float64 {
 
 // BandOf is the band s stands on.
 func BandOf(s Station) Band {
+	if s.Track {
+		return BandNet
+	}
 	b, _ := Frequency(s.Name)
 	return b
 }

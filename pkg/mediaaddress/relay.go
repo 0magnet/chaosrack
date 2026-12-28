@@ -19,7 +19,7 @@ var (
 	TroubleScheme = Trouble{"only http and https addresses play", "nothing was searched for"}
 	TroubleSecret = Trouble{"no address with a password in it", "a browser plays no address with a user name or a password in it"}
 	TroubleLong   = Trouble{"the address is too long", "at most " + strconv.Itoa(LengthMost) + " characters"}
-	TroublePage   = Trouble{"a web page and not a sound or a video", "FIND plays the address of a sound, a video or a picture itself, not of a page that has one on it"}
+	TroublePage   = Trouble{"a web page and not a sound or a video", "FIND plays the address of a sound, a video or a picture itself. The page of chaosrack serve --page-links on your own machine plays those of SoundCloud, Bandcamp, YouTube and others too"}
 	TroubleList   = Trouble{"a playlist: paste an address inside it", "the file at this address lists the addresses of streams, and one of those plays here"}
 	TroublePlain  = Trouble{"an https page plays no http address", "try it with https:// in front, or in the page of chaosrack serve on your own machine"}
 	TroubleHLS    = Trouble{"this browser plays no HLS streams", "Chromium, Brave, Edge and Safari do"}
@@ -44,25 +44,37 @@ const RelayRefusal = "X-Chaosrack-Relay-Refusal"
 
 // The words of RelayRefusal.
 const (
-	RefusalAddress   = "address"   // not one that the relay takes
-	RefusalMachine   = "machine"   // of this machine itself
-	RefusalSilent    = "silent"    // no answer
-	RefusalRound     = "round"     // it sends on and on
-	RefusalPage      = "page"      // a web page
-	RefusalKind      = "kind"      // neither sound, video nor picture
-	RefusalList      = "list"      // a playlist that is not HLS
-	RefusalEncrypted = "encrypted" // a stream whose parts are
+	RefusalAddress       = "address"        // not one that the relay takes
+	RefusalMachine       = "machine"        // of this machine itself
+	RefusalSilent        = "silent"         // no answer
+	RefusalRound         = "round"          // it sends on and on
+	RefusalPage          = "page"           // a web page
+	RefusalKind          = "kind"           // neither sound, video nor picture
+	RefusalList          = "list"           // a playlist that is not HLS
+	RefusalEncrypted     = "encrypted"      // a stream whose parts are
+	RefusalPageUnknown   = "page-unknown"   // a page of a site that yt-dlp does not know
+	RefusalPageProtected = "page-protected" // copy protected
+	RefusalPageLogin     = "page-login"     // for those the site lets in
+	RefusalPageEmpty     = "page-empty"     // nothing on it to play
+	RefusalPageHLS       = "page-hls"       // nothing but HLS, which the browser does not play
+	RefusalPageFailed    = "page-failed"    // yt-dlp could not read it
 )
 
 var refusalTroubles = map[string]Trouble{
-	RefusalAddress:   TroubleHalf,
-	RefusalMachine:   {"it is on this machine and not relayed", "a server on this machine has to let other pages read it (CORS)"},
-	RefusalSilent:    TroubleSilent,
-	RefusalRound:     {"its server sends on and on", "it was followed five times"},
-	RefusalPage:      TroublePage,
-	RefusalKind:      {"not a sound, a video or a picture", "its server says that it is something else"},
-	RefusalList:      TroubleList,
-	RefusalEncrypted: {"an encrypted stream is not relayed", "the site lets no other page read it, and its parts are encrypted"},
+	RefusalAddress:       TroubleHalf,
+	RefusalMachine:       {"it is on this machine and not relayed", "a server on this machine has to let other pages read it (CORS)"},
+	RefusalSilent:        TroubleSilent,
+	RefusalRound:         {"its server sends on and on", "it was followed five times"},
+	RefusalPage:          TroublePage,
+	RefusalKind:          {"not a sound, a video or a picture", "its server says that it is something else"},
+	RefusalList:          TroubleList,
+	RefusalEncrypted:     {"an encrypted stream is not relayed", "the site lets no other page read it, and its parts are encrypted"},
+	RefusalPageUnknown:   {"a page of a site that is not known", "yt-dlp, which reads pages for chaosrack serve, does not know this site"},
+	RefusalPageProtected: {"copy protected: plays on its site", "a protected sound or video is not played here"},
+	RefusalPageLogin:     {"its site wants a login for it", "FIND plays what a site shows to anyone"},
+	RefusalPageEmpty:     {"nothing on the page plays here", "it may have a sound for the Radio and no video, or have been taken away"},
+	RefusalPageHLS:       TroubleHLS,
+	RefusalPageFailed:    {"the page could not be read", "what yt-dlp said of it is in the terminal of chaosrack serve; sites change, and a newer yt-dlp may read it"},
 }
 
 // Refused is what word of RelayRefusal means, a server's status being a number.

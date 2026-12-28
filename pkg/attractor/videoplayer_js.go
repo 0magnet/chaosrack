@@ -9,6 +9,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/pagelink"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
@@ -69,6 +70,9 @@ func (p *videoPlayer) open(b *videoBay, c videoClip) {
 		p.object = ""
 	}
 	p.bare, p.relayed = false, false
+	if c.address {
+		addr, p.relayed = addressSource(addr, pagelink.KindVideo, videoPlaysHLS)
+	}
 	p.load(b, addr)
 	if was != "" {
 		js.Global().Get("URL").Call("revokeObjectURL", was)

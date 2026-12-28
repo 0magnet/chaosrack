@@ -40,7 +40,8 @@ Reset — every area, the whole country. Of the three buttons, + and − turn to
 <!-- key: radio-find -->
 Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches.
 Or paste the address of a sound, such as https://example.com/song.mp3 or a station's stream, and press Enter: it goes on air, by itself on the dial. A file has POS and LOOP and goes off at its end. A stream runs on. MEM stores it on a preset, and the page's link carries it as radio=. A link's address waits until POWER is pressed.
-An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. The address of a web page, as a SoundCloud or YouTube page's, does not play, and the status line says so
+An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server.
+The address of a web page, as a SoundCloud, Bandcamp or YouTube page's, plays only on the page of chaosrack serve --page-links, which finds the sound on it. An album's tracks then stand on the dial in their order and play one after another. Elsewhere the status line says that it is a page
 
 <!-- key: radio-search -->
 Search — look for stations in the country and area, matching what Find says, or play the address in Find

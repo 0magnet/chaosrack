@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/pagelink"
 	"github.com/0magnet/chaosrack/pkg/radiobrowser"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
@@ -550,6 +551,9 @@ func (r *radioTuner) tuneReadout() string {
 		return ""
 	}
 	s := r.stations[i]
+	if s.Track {
+		return strconv.Itoa(i + 1)
+	}
 	if b, f := radiobrowser.Frequency(s.Name); b != radiobrowser.BandNet {
 		return strconv.FormatFloat(f, 'f', -1, 64)
 	}
@@ -563,6 +567,9 @@ func (r *radioTuner) drawScale() {
 	var d radiobrowser.Dial
 	if r.filing() {
 		d = radiobrowser.DialSongs(r.songs.count(), radiobrowser.DialLabelGap)
+	} else if len(r.stations) > 0 && r.stations[0].Track {
+		d = radiobrowser.DialSongs(len(r.stations), radiobrowser.DialLabelGap)
+		d.Spans[0].Band = radiobrowser.BandNet
 	} else {
 		d = radiobrowser.DialLayout(r.stations, radiobrowser.DialLabelGap)
 	}
@@ -718,7 +725,11 @@ func (r *radioTuner) tune(s radiobrowser.Station) {
 	}
 	r.now.write(s.Name, strings.TrimSpace(s.Name+"\n"+s.Homepage))
 	r.say("tuning", "", "tuning")
-	aud.tune(s.URL)
+	at := s.URL
+	if radioAddressed(s) {
+		at, _ = addressSource(at, pagelink.KindSound, radioPlaysHLS)
+	}
+	aud.tune(at)
 	r.songs.songsLeave()
 	r.addressTuned(s)
 	if !r.linking {

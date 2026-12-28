@@ -54,7 +54,8 @@ where the picture comes from.
   is up to the browser.
   FIND also takes the address of a video, of a picture or of an HLS stream (`.m3u8`), which
   plays here, after the videos loaded
-  ([audio.md](audio.md#an-address-in-find)).
+  ([audio.md](audio.md#an-address-in-find)). With `chaosrack serve --page-links` it takes
+  the page of a video too, as YouTube's.
 - **SCREEN** shows a screen, a window or a tab, once SHARE is pressed and the
   browser has asked which.
 - **CAM** is the camera, as CAM on the Console turns it on.

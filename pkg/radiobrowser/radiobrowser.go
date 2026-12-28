@@ -45,6 +45,8 @@ type Station struct {
 	CountryCode string `json:"countrycode"`
 	Votes       int    `json:"votes"`
 	Clicks      int    `json:"clickcount"`
+	// Track is that it is one of a page's (pkg/pagelink), numbered and not lettered.
+	Track bool `json:"track,omitempty"`
 }
 
 // Place is a country or a state, with how many stations it has.

@@ -238,6 +238,7 @@ panel), ctl and rack reach it.`,
 				Music:         musicOffered(c.Request),
 				Videos:        videosOffered(c.Request),
 				Relay:         ownFolderOffered(c.Request),
+				PageLinks:     pageLinksOffered(c.Request),
 			})
 		}
 		r1.GET("/go/", goPage)
@@ -259,6 +260,7 @@ panel), ctl and rack reach it.`,
 					Music:         musicOffered(c.Request),
 					Videos:        videosOffered(c.Request),
 					Relay:         ownFolderOffered(c.Request),
+					PageLinks:     pageLinksOffered(c.Request),
 				})
 			}
 			r1.GET("/tinygo/", tinyPage)
@@ -326,6 +328,10 @@ panel), ctl and rack reach it.`,
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
 		mountRelay(r1, relayClient(relayDialAllowed))
+		if err := mountPageLinks(r1, relayClient(relayDialAllowed)); err != nil {
+			_ = ln.Close() //nolint:errcheck // not served yet
+			return err
+		}
 		if err := mountMusic(r1, os.Stderr); err != nil {
 			_ = ln.Close() //nolint:errcheck // not served yet
 			return err
@@ -409,6 +415,7 @@ func pageOffered(c *gin.Context) htmlTemplateData {
 		Music:        musicOffered(c.Request),
 		Videos:       videosOffered(c.Request),
 		Relay:        ownFolderOffered(c.Request),
+		PageLinks:    pageLinksOffered(c.Request),
 		Title:        "Go",
 		Debug:        debugMode,
 	}
@@ -508,6 +515,7 @@ type htmlTemplateData struct {
 	Music         bool   // --music is on, and the page may read it; see music.go
 	Videos        bool   // --videos is on, and the page may read it; see videos.go
 	Relay         bool   // the page may use the relay; see relay.go
+	PageLinks     bool   // --page-links is on, and the page may use it; see pagelinks.go
 	// Dual mode: embed BOTH runtimes, default to Go, switch via ?wasm=tinygo.
 	Dual           bool
 	GoWasmExecJs   htmpl.JS

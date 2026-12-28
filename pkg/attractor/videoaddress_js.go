@@ -3,11 +3,13 @@
 package attractor
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/pagelink"
 	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
@@ -22,6 +24,7 @@ const videoAddressWait = 25 * time.Second
 // findAddress plays the address in FIND, and reports whether there is one.
 func (b *videoBay) findAddress() bool {
 	text := b.find.Get("value").String()
+	b.pageAsked++
 	if !mediaaddress.Recognized(text) {
 		return false
 	}
@@ -30,13 +33,41 @@ func (b *videoBay) findAddress() bool {
 		b.troubleSay(why)
 		return true
 	}
-	b.loaded = append(slices.DeleteFunc(slices.Clone(b.loaded), func(c videoClip) bool { return c.address }),
-		videoClip{name: a.Name(), url: a.String(), address: true, picture: videodeck.PictureType(a.Type())})
+	if addressPaged(a.String()) {
+		go b.pageGo(a)
+		return true
+	}
+	b.addressesPlay(videoClip{name: a.Name(), url: a.String(), address: true, picture: videodeck.PictureType(a.Type())})
+	return true
+}
+
+// addressesPlay puts clips after those loaded, in place of the addresses before, and
+// plays the first.
+func (b *videoBay) addressesPlay(clips ...videoClip) {
+	b.loaded = append(slices.DeleteFunc(slices.Clone(b.loaded), func(c videoClip) bool { return c.address }), clips...)
 	b.bandChoose(videodeck.BandFile)
 	b.way = 1
 	b.playing.from = 0
-	b.play(len(b.loaded) - 1)
-	return true
+	b.play(len(b.loaded) - len(clips))
+}
+
+// pageGo plays what is on the page a, the videos of a list one after another.
+func (b *videoBay) pageGo(a mediaaddress.Address) {
+	asked, dialed := b.pageAsked, b.dialed
+	b.tellSay("asking "+a.Name(), a.String(), "tuning")
+	p, why := pageTracks(a.String())
+	if asked != b.pageAsked || dialed != b.dialed {
+		return // something else was chosen meanwhile
+	}
+	if !why.None() {
+		b.troubleSay(why)
+		return
+	}
+	clips := make([]videoClip, len(p.Tracks))
+	for i, t := range p.Tracks {
+		clips[i] = videoClip{name: cmp.Or(t.Title, a.Name()), url: t.URL, address: true}
+	}
+	b.addressesPlay(clips...)
 }
 
 func (b *videoBay) troubleSay(why mediaaddress.Trouble) {
@@ -66,7 +97,7 @@ func (b *videoBay) addressFallsBack() {
 		}
 		return
 	}
-	by, kind, why := addressOtherWay(address, p.relayed)
+	by, kind, why := addressOtherWay(address, pagelink.KindVideo, videoPlaysHLS, p.relayed)
 	if opened != p.opened {
 		return
 	}
