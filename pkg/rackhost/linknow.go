@@ -214,9 +214,7 @@ func (r *Rack) lookForget(look string, part attractor.LookPart, defaults map[str
 	}
 	r.cellsForget()
 	r.outline.Forget()
-	if !keys["gs"] && !keys["gc"] {
-		r.analyzers.colors.Forget()
-	}
+	r.analyzers.colors.Forget()
 	r.analyzers.lastFlow = "lorenz"
 }
 

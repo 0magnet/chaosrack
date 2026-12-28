@@ -212,3 +212,27 @@ func TestEveryFactoryLookLoads(t *testing.T) {
 		}
 	}
 }
+
+// A look leaves nothing of the one before in the picture: every pad after another has the
+// colors that its own link has on a rack just opened.
+func TestALookKeepsNoColorsOfTheLast(t *testing.T) {
+	r, frame := looksRack(t, mapStore{})
+	for i, pad := range []string{"2", "11", "5", "12", "2", "4"} {
+		looksPadPress(t, r, pad)
+		frame(0.1)
+		frame(3)
+		look := r.looksBook().Pad(r.looks.deck.On())
+		alone := newRack(t)
+		if _, _, _, err := alone.LinkLoad("#"+look.State, false); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := alone.Scene(160, 90, 1); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []string{"gradient-source", "gradient-colors", "line-width", "auto-rotate", "camera-zoom"} {
+			if got, want := r.value(id), alone.value(id); got != want {
+				t.Errorf("press %d, %s: %s is %s, want %s", i, look.Name, id, got, want)
+			}
+		}
+	}
+}
