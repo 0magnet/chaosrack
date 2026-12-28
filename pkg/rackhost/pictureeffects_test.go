@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -110,4 +111,70 @@ func TestPictureEffectsAreOnTheModMatrix(t *testing.T) {
 		}
 	}
 	t.Errorf("the mirror has no rows in %s", attractor.PictureEffectControls)
+}
+
+// broadcastTurned is pictureTurned with a Broadcast in the catalog.
+func broadcastTurned(t *testing.T, pairs ...string) (*Rack, *videoMade) {
+	t.Helper()
+	r, v := pictureTurned(t)
+	if _, ok := r.byID[attractor.BroadcastDecoder]; !ok {
+		t.Skip("the catalog has no Broadcast module yet")
+	}
+	for i := 0; i+1 < len(pairs); i += 2 {
+		set(t, r, pairs[i], pairs[i+1])
+	}
+	return r, v
+}
+
+// broadcastNext is the next picture that comes off the air, after was.
+func (r *Rack) broadcastNext(t *testing.T, was *videoin.Frame) *videoin.Frame {
+	t.Helper()
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+		if f := r.pictureNow(); f != was {
+			return f
+		}
+	}
+	t.Fatal("no more pictures are sent")
+	return nil
+}
+
+func TestTheBroadcastSendsWhatReadsTheCamera(t *testing.T) {
+	r, v := broadcastTurned(t, "air-delay", "5")
+	if r.pictureNow() != v.frame {
+		t.Fatal("a delay by itself changes the picture")
+	}
+	set(t, r, "air-tint", "180")
+	f := r.broadcastNext(t, r.pictureNow()) // the first is as it came
+	if f == v.frame || f.Pix[4*(20*64+40)] < 40 {
+		t.Errorf("green sent with its burst the other way round is %v", f.Pix[4*(20*64+40):][:4])
+	}
+	f = r.broadcastNext(t, f) // a still picture is sent again and again
+	set(t, r, "vfx-mir-on", "1")
+	if g := r.pictureNow(); g == nil || len(g.Pix) != len(f.Pix) {
+		t.Error("the mirror does not have it")
+	}
+	set(t, r, "vfx-mir-on", "0")
+	set(t, r, "air-tint", "0")
+	if r.pictureNow() != v.frame {
+		t.Error("with every knob at rest it is not the picture that came")
+	}
+}
+
+func TestTheBroadcastIsOnTheModMatrixWhileItIsOn(t *testing.T) {
+	r, _ := broadcastTurned(t)
+	rows := func() (n int) {
+		for _, d := range r.mod.dests {
+			if strings.HasPrefix(d.id, attractor.BroadcastControls) {
+				n++
+			}
+		}
+		return n
+	}
+	if rows() != 0 {
+		t.Error("it has rows while it is off")
+	}
+	set(t, r, "air-decoder", "notch")
+	if rows() != 8 {
+		t.Errorf("it has %d rows", rows())
+	}
 }

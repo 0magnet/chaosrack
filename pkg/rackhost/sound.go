@@ -233,6 +233,8 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		more = r.playerSet(id)
 	case id == radioPower || id == radioLoop || id == radioShuffle || id == radioPos || id == radioBand || id == radioTune:
 		more = r.songsSet(id)
+	case strings.HasPrefix(id, attractor.BroadcastControls):
+		// Read as each picture is made (pictureeffects.go).
 	case strings.HasPrefix(id, attractor.PictureEffectControls):
 		// They are read as each picture is made (pictureeffects.go).
 		more = r.effectTurned(id)

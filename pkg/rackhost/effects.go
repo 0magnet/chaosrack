@@ -185,7 +185,7 @@ func (r *Rack) effectsSet(id string) (more [][2]string) {
 
 // effectsTake has the sound as control id is, as a route has it.
 func (r *Rack) effectsTake(id string) {
-	if strings.HasPrefix(id, attractor.PictureEffectControls) {
+	if strings.HasPrefix(id, attractor.PictureEffectControls) || strings.HasPrefix(id, attractor.BroadcastControls) {
 		return // read as each picture is made (pictureeffects.go)
 	}
 	v := r.value(id)
@@ -235,7 +235,7 @@ func (r *Rack) effectsSourceName() {
 // while it is on or a route to one of them is there. Called with r.mu held.
 func (r *Rack) effectsDests() (out []attractor.ModelParam) {
 	for _, e := range attractor.EffectsRoutes() {
-		if !e.UpAt(r.value(e.Switch)) && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
+		if !e.UpWith(r.value) && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
 			continue
 		}
 		for _, k := range e.Knobs {

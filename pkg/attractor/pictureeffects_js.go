@@ -34,6 +34,7 @@ type pictureRack struct {
 	lookAt  float64             // the frame it was last looked at in
 	resting float64             // how long a still picture still runs for, in seconds
 	card    int                 // which test pattern that was (videoTest.made)
+	aired   bool                // it was broadcast
 }
 
 // pictureKnob is control id's place in the effects' settings, or -1.
@@ -46,7 +47,7 @@ var pictures = pictureRack{knobs: func() (out [videochain.KnobCount]float32) {
 	return out
 }()}
 
-var pictureScript = videoJS("canvas", videochain.Script)
+var pictureScript = videoJS("canvas,broadcast", videochain.Script)
 
 // page is what the Picture module does.
 func (p *pictureRack) page() modulePage {
@@ -79,10 +80,10 @@ func (p *pictureRack) settings() (s videochain.Settings) {
 	return s
 }
 
-// up reports whether an effect is on.
+// up reports whether an effect is on, or the broadcast.
 func (p *pictureRack) up() bool {
 	s := p.settings()
-	return s.Up()
+	return s.Up() || broadcasts.on
 }
 
 // keyed reports whether the camera's picture has holes in it now.
@@ -107,6 +108,7 @@ func (p *pictureRack) leave() {
 	}
 	p.media.Get("style").Set("opacity", "")
 	p.media = js.Undefined()
+	p.made++                 // what is read now is another picture
 	p.canvas.Set("width", 1) // dark, and no feedback of it is left
 }
 
@@ -119,7 +121,7 @@ func (p *pictureRack) start() bool {
 	if p.canvas = dom.Doc.Call("getElementById", VideoScreen); !p.canvas.Truthy() {
 		p.canvas = dom.Doc.Call("createElement", "canvas")
 	}
-	if p.run = pictureScript(p.canvas); !p.run.Truthy() {
+	if p.run = pictureScript(p.canvas, broadcastScript()); !p.run.Truthy() {
 		p.failed = true
 		aud.showAudioStatus("The picture's effects need WebGL 2, which this browser does not have.")
 		return false
@@ -132,7 +134,7 @@ func (p *pictureRack) start() bool {
 // monitor's canvas, and undefined when the page turns out not to be let read it.
 func (p *pictureRack) of(c *webcam) js.Value {
 	s := p.settings()
-	if !s.Up() || !p.start() {
+	if !s.Up() && !broadcasts.on || !p.start() {
 		p.leave()
 		return c.media
 	}
@@ -147,12 +149,21 @@ func (p *pictureRack) of(c *webcam) js.Value {
 		p.seconds.Forget()
 		p.lookAt = frameNowMs
 	}
+	if p.aired != broadcasts.on {
+		p.aired = !p.aired
+		p.seconds.Forget()
+		p.resting = videochain.StillSeconds
+	}
 	turned := first || s != p.as
 	waited := (frameNowMs - p.lookAt) / 1000
 	p.lookAt = frameNowMs
 
 	since, another := waited, true
-	if at := c.media.Get("currentTime"); at.Type() == js.TypeNumber {
+	air := js.Null()
+	if broadcasts.on {
+		// The picture is sent over and over, whatever it does.
+		air, since, another = broadcasts.next()
+	} else if at := c.media.Get("currentTime"); at.Type() == js.TypeNumber {
 		since, another = p.seconds.Next(at.Float())
 	} else if card := videoTests.made; c.still || c.pattern {
 		if turned || c.pattern && card != p.card {
@@ -176,7 +187,7 @@ func (p *pictureRack) of(c *webcam) js.Value {
 	if first || another && !c.still {
 		media = c.media
 	}
-	if !p.run.Invoke(media, w, h, p.floats, another).Bool() {
+	if !p.run.Invoke(media, w, h, p.floats, another, air).Bool() {
 		p.leave()
 		c.barred()
 		return js.Undefined()

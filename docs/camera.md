@@ -97,6 +97,19 @@ sums (`pkg/videochain`). FEEDBACK and TRAILS go by the picture's own time, so
 they stand while it is paused. The knobs are on the Mod matrix while their effect
 is on. A picture that no page may read goes without them.
 
+**Broadcast.** The module Broadcast sends the picture as NTSC television and receives
+it again, before the effects of Picture. Its knobs are what goes wrong on the way:
+SNOW, GHOST and its DELAY, CUTOFF, H HOLD, V HOLD, TINT and COLOR, and DECODER is how
+the receiver finds the color. With all at rest nothing is sent. The signal is made as
+SMPTE 170M-2004 has it, 910 samples to a line, and `pkg/ntsc` does the same sums in Go
+for a native rack and as WebGL 2 passes on the page; `chaosrack uitool videochain`
+compares the two. It comes first because everything it does happens before the rack
+has the picture: what KEY makes transparent stays so, which no signal could carry,
+and the test bars show each fault by itself. Without WebGL 2 the page has neither it
+nor the effects. On a slow computer a native rack leaves some of the 29.97 frames a
+second out, so that no more than half of its time goes on them. The page at /canvas/
+shows a few a second.
+
 **What does not work.** Some stations let no page read their picture (CORS). The
 monitor shows it without sound and says so, and the models have no camera. TV
 streams are HLS, which Chromium, Brave, Edge and Safari play by themselves and

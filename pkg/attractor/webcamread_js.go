@@ -31,7 +31,15 @@ if (media.paused || media.seeking) return media.currentTime + (media.seeking ? 1
 return -1 - media.getVideoPlaybackQuality().totalVideoFrames;`)
 
 func (c *webcam) shown() webcamShown {
-	return webcamShown{c.media, webcamFrame(c.media).Float(), pictures.made + videoTests.made}
+	made := pictures.made + videoTests.made
+	if broadcasts.on {
+		// What is sent moves whatever is seen, at its own rate.
+		if broadcasts.air.Due(frameNowMs / 1000) {
+			made++
+		}
+		return webcamShown{c.media, 0, made}
+	}
+	return webcamShown{c.media, webcamFrame(c.media).Float(), made}
 }
 
 // stands reports whether it is still what it was at, and need not be read again.

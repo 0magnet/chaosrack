@@ -128,6 +128,79 @@ Power — off, nothing is on and the camera is let go of. On, it plays what TUNE
 <!-- key: video-loop -->
 Loop — on, the video plays again and again. Off, the next one starts when one ends, and after the last the first. It is for videos, not stations
 
+## Broadcast
+
+<!-- key: broadcast -->
+Broadcast — sends the video as television was sent, and receives it again.
+The picture of whatever band is on is made into one real signal, NTSC, the color television of North America and Japan: 525 lines, the brightness and on top of it the color on a carrier of 3.58 MHz, with a sync pulse and a burst of the carrier before each line.
+The signal goes through the air, and a receiver has to find the lines, the fields and the colors in it again. So nothing here is drawn onto the picture. Each fault is what the receiver makes of a signal that has something the matter with it.
+There is no switch. With every knob at its rest nothing is sent, and the picture is as it came. One knob turned is one fault, and any of them go together.
+The knobs of the first column and CUTOFF are the air's. H HOLD, V HOLD, TINT and COLOR are the receiver's, as on the sets of the time. The Picture module's effects come after it, and the Video scopes show what is left of the picture after both.
+Put the test bars on, band TEST, to see on the scopes what a fault does.
+Some things come by themselves. The edges of strong colors have dots that crawl along them, and fine stripes get colors that are not there, since both are at the carrier's frequency. DECODER says how much of that there is.
+The signal has 29.97 pictures a second, whatever the video has. It goes on while the video is paused, as a station that sends a still picture does.
+While the module is on its knobs are on the Mod matrix as air snow, air ghst, air dely, air cut, air hhld, air vhld, air tint and air colr. A route never turns it on by itself.
+The levels, the times and the colors of the signal are those of the standard, SMPTE 170M-2004, which is part A of ITU-R BT.1700.
+It leaves the receiver to its maker, so how firmly this one holds, how soon it gives the color up and how it tells color from brightness are ours, chosen to be like a plain set's.
+An echo is taken to be in step with the carrier or right against it, and the receiver to keep the peak of the carrier where it was, as a gain control does. So there is no knob for a weak signal by itself: what is left of that to see is the snow. There is no PAL.
+The Video scopes read the picture after the receiver, so the sync and the burst are not on them.
+
+### Snow
+
+<!-- key: air-snow -->
+Snow — noise on the signal, as of a station too far away. The number is how strong it is, in the units of the waveform monitor, where the picture goes from 7.5 to 100. At 10 there is grain, and it has color, since the receiver takes some of it for color.
+At 30 the lines no longer begin at the same place, because the sync is hard to find, and the color goes. Near 100 nothing holds. The waveform monitor's trace gets as wide as the snow is strong, and the vectorscope's dots become clouds. At 0 there is none
+
+### Ghost
+
+<!-- key: air-ghost -->
+Ghost — a second, weaker picture beside the first, from a signal that came a longer way round, off a hill or a tall building. The knob is how strong the echo is.
+Below 0 it is upside down, dark where the picture is bright, as an echo is that comes out of step with the station's carrier. The echo has a sync and a burst of its own: a strong one pulls the lines aside and turns the colors.
+The picture stays as bright as it was, since the receiver keeps the signal at one strength. On the waveform monitor the bars have a second set of steps. At 0 there is none
+
+### Delay
+
+<!-- key: air-delay -->
+Delay — how much later the echo comes, in millionths of a second. One of them is about 300 meters of a longer way, and 1/53 of the picture's width. It does nothing while GHOST is at 0
+
+### Cutoff
+
+<!-- key: air-cutoff -->
+Cutoff — how high the frequencies are that get through, in MHz. Turned down, the finest detail goes first. Below about 3.5 the color goes, because its carrier is there, and at 1 only the large shapes are left. At the top, 4.2, all of a station's signal gets through
+
+### Horizontal hold
+
+<!-- key: air-hhold -->
+Horizontal hold — how far off the receiver's own line oscillator runs, in lines a second. There should be 15734. The sync pulls it right as long as it can, and the picture only moves a little to the side.
+Past about 500 either way it cannot, and the picture tears into slanted bars. The color goes with it, since the burst is no longer where the receiver looks for it. To get the picture back, turn the knob to within about 350. At 0 the oscillator is right
+
+### Vertical hold
+
+<!-- key: air-vhold -->
+Vertical hold — how far off the receiver's field oscillator runs, in fields a second. At 0 it is a little slow, as it should be, so that the sync ends each field early. Above about 3.4 it no longer waits for the sync and the picture rolls, faster the further the knob is.
+Below about -3.7 it is so slow that it misses the sync, and rolls the other way. The dark bar that goes by is the time between two pictures
+
+### Decoder
+
+<!-- key: air-decoder -->
+Decoder — how the receiver tells the color from the brightness, which come in one signal
+
+- <!-- key: air-decoder=auto --> auto — nothing is sent until another knob is turned, and then it is notch
+- <!-- key: air-decoder=notch --> notch — what is near the color's carrier is color, and all the rest is brightness. The edges of colors have crawling dots, and fine stripes have false colors. Most sets did it this way
+- <!-- key: air-decoder=comb --> comb — each line is compared with the ones above and below, where the carrier is the other way round. Upright edges are clean and there are fewer false colors. What is left is where the picture changes from one line to the next
+
+### Tint
+
+<!-- key: air-tint -->
+Tint — the phase of the color burst, in degrees. The receiver has nothing but the burst to know the hues by, so one that is late turns every color by as much, and grays stay gray: at 40 yellow is green and red is orange.
+On the vectorscope all the dots go round together, away from their boxes. Turned far, some come nearer to the middle too, because the screen has no color that strong of that hue. This is what a tint knob was there to put right.
+The Video scopes' TURN turns only their trace, and the Picture module's COLOR comes after the receiver
+
+### Color
+
+<!-- key: air-color -->
+Color — how strong the receiver makes the colors. At 0 the picture is black and white, and at 2 the vectorscope's dots are twice as far out, where the screen has colors that strong. It is right at 1
+
 ## Picture
 
 <!-- key: picture -->
@@ -216,7 +289,7 @@ Trail hue — how fast the colors of a trail turn as it fades, in degrees a seco
 ## Video scopes
 
 <!-- key: video-scopes -->
-Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the effects of the Picture module leave it.
+Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the Broadcast and the effects of the Picture module leave it.
 The waveform monitor, on the left, shows how bright the picture is. Across is across the picture, and up is brighter: the line at 0 is black and the one at 100 is white. The vectorscope, in the middle, shows which colors there are: the hue is the direction from the middle and the strength is the distance. Grays are all at the middle.
 The knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are on the Video bay's band TEST. While that band is chosen the two are on the Mod matrix as tst lvl and tst rate.
 A film from the web has no sync and no color burst, as a signal on a cable has. The scopes show its numbers: 0 is the darkest that the screen can show and 100 the brightest, so nothing is ever beyond them until GAIN or POS moves it there.

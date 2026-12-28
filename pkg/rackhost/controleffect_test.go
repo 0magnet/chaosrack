@@ -332,6 +332,9 @@ var trialRules = []trialRule{
 	{"vsc-level vsc-rate", trial{model: "ruttetra", mute: true, sets: []string{"video-band", "TEST", "video-power", "1", "vsc-rate", "0.5"}, size: 20}},
 	{"vsc-", trial{video: true, mute: true, size: 20}},
 	{"ccloud- wave3d-", trial{video: true, mute: true, size: 20}},
+	// The Broadcast, on the test bars.
+	{"air-delay", trial{video: true, mute: true, model: "globe", sets: []string{"skin-visual", "camera", "air-ghost", "0.6"}, size: 20}},
+	{"air-", trial{video: true, mute: true, model: "globe", sets: []string{"skin-visual", "camera"}, size: 20}},
 	// The Video bay's live effects.
 	{"vfx-mir-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mir-on", "1"}, size: 20}},
 	{"vfx-key-wide", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-key-on", "1", "vfx-key-hue", "80"}, size: 20}},

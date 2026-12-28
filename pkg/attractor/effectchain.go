@@ -79,12 +79,23 @@ func (d *ControlDesc) resting() float64 {
 	return v
 }
 
+// rest is the control's value as the rack opens.
+func (d *ControlDesc) rest() string {
+	if d.IsSelect {
+		return d.SelectDef
+	}
+	return controlValue(d.Def)
+}
+
 // EffectRoutes are the knobs of one of the bay's effects that a route of the
 // Mod matrix can turn, and the control it is on by.
 type EffectRoutes struct {
 	Switch string
 	// On is where Switch has it on, "" for a switch.
-	On    string
+	On string
+	// Rests are the controls that have it on by standing anywhere but at their rest,
+	// where no one switch has.
+	Rests []*ControlDesc
 	Knobs []ModelKnob
 }
 
@@ -106,7 +117,7 @@ var effectsRoutes = func() []EffectRoutes {
 			}
 		}
 	}
-	return append(append(out, pictureRoutes()...), videoTestRouting)
+	return append(append(out, pictureRoutes()...), videoTestRouting, broadcastRouting)
 }()
 
 // EffectsKnob reports whether a route can turn control id of the bay.
@@ -116,13 +127,20 @@ func EffectsKnob(id string) bool {
 	})
 }
 
-// UpAt reports whether the effect is on with its Switch at value.
-func (r EffectRoutes) UpAt(value string) bool { return value == cmp.Or(r.On, switchValue(true)) }
+// UpWith reports whether the effect is on with its controls at their values.
+func (r EffectRoutes) UpWith(value func(id string) string) bool {
+	if r.Rests == nil {
+		return value(r.Switch) == cmp.Or(r.On, switchValue(true))
+	}
+	return slices.ContainsFunc(r.Rests, func(d *ControlDesc) bool { return !sameValue(cmp.Or(value(d.ID), d.rest()), d.rest()) })
+}
 
-// EffectsRouted reports whether control id is the switch of an effect with knobs
-// a route can turn, which has rows on the matrix while it is on.
+// EffectsRouted reports whether control id is one that has an effect with knobs a route
+// can turn on or off, which has rows on the matrix while it is on.
 func EffectsRouted(id string) bool {
-	return slices.ContainsFunc(effectsRoutes, func(r EffectRoutes) bool { return r.Switch == id })
+	return slices.ContainsFunc(effectsRoutes, func(r EffectRoutes) bool {
+		return r.Switch == id || slices.ContainsFunc(r.Rests, func(d *ControlDesc) bool { return d.ID == id })
+	})
 }
 
 // heldChord is the chord held on the Keys as the chain is told it. A chord let
