@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/smf"
 )
 
@@ -609,9 +610,14 @@ func poseLink(pose [3]float64) string {
 }
 
 // poseAngle is model key's own pose as render's --angle takes it, "" for a
-// model without one.
+// model without one. A published flow's is the side it opens on.
 func poseAngle(key string) string {
 	p := attractor.ModelOf(key).Picture.Pose
+	if f := dynamics.NamedFlowFor(key); f != nil {
+		for i, degrees := range f.Pose {
+			p[i] = degrees * math.Pi / 180
+		}
+	}
 	if p == [3]float64{} {
 		return ""
 	}
