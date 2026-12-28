@@ -152,12 +152,12 @@ func (p *pictureRack) of(c *webcam) js.Value {
 		p.seconds.Forget()
 		p.lookAt = frameNowMs
 	}
-	if p.aired != broadcasts.on {
+	switched := p.aired != broadcasts.on
+	if switched {
 		p.aired = !p.aired
 		p.seconds.Forget()
-		p.resting = videochain.StillSeconds
 	}
-	turned := first || s != p.as
+	turned := first || switched || s != p.as
 	waited := (frameNowMs - p.lookAt) / 1000
 	p.lookAt = frameNowMs
 
