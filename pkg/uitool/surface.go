@@ -34,7 +34,7 @@ var surfaceCellsShort = map[string]string{
 var surfaceMoves = []string{
 	"1.1.3 field", "1.1.3 readout", "1.2.3 field", "1.2.3 readout", // the equations, and LYAP and HZ over them
 	"1.3.3 button",                                   // dt's: come and go with the step
-	"1.7.1 button", "1.12.1 button", "1.12.3 button", // letters
+	"1.7.1 button", "1.8.1 button", "1.12.1 button", "1.12.3 button", // letters
 	"2.7.2 button",                                       // SKIN's letters
 	"2.9.1 print",                                        // START, with SRC on its last position
 	"16.6.1 readout", "16.6.2 readout", "16.6.3 readout", // the Mod matrix's rows
