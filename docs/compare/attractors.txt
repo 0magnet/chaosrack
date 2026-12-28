@@ -3,7 +3,7 @@
 #   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
 #   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack | 169 | 8 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
+P | chaosrack | 236 | 8 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
 P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover.
 P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, and Dequan Li and Three-Scroll are his TSUCS 2, one system.
 P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
@@ -80,6 +80,7 @@ Square Jerk | chaosrack
 Sign Jerk | chaosrack
 Tanh Jerk | chaosrack
 Sine Jerk | chaosrack
+Diode Jerk | chaosrack; dysts
 Sprott HJ2 | chaosrack
 Sprott HJ3 | chaosrack
 Sprott HJ4 | chaosrack
@@ -91,6 +92,8 @@ Colpitts Oscillator | chaosrack; dysts
 Muthuswamy-Chua | chaosrack; Meier; Gallery of Strange Attractors
 Noise Generator | chaosrack; dysts
 RF SQUID | chaosrack; dysts
+Anishchenko-Astakhov | chaosrack; dysts; Meier
+Cellular Neural Network | chaosrack; dysts; Meier
 Liu Xing-Yun | chaosrack; Meier; Gallery of Strange Attractors
 Casas-García M1 | chaosrack; Meier
 Casas-García M2 | chaosrack; Meier
@@ -113,6 +116,26 @@ Sprott SL9 | chaosrack
 Sprott SL10 | chaosrack
 Sprott SL11 | chaosrack
 Sprott SL12 | chaosrack
+Tigan | chaosrack; dysts
+Liu | chaosrack; dysts; Meier
+Zhou-Chen | chaosrack; dysts; Meier
+Arneodo-Coullet-Tresser | chaosrack; dysts; Meier
+Yu-Wang | chaosrack; dysts
+Yu-Wang Cosh | chaosrack; dysts
+Thin Butterfly | chaosrack
+Four Wings | chaosrack
+Sprott VB5 | chaosrack
+Sprott VB6 | chaosrack
+Sprott VB14 | chaosrack
+Sprott VB16 | chaosrack
+Sprott VB17 | chaosrack
+Sprott VB18 | chaosrack
+Sprott VB19 | chaosrack
+Sprott VB20 | chaosrack
+Sprott VB21 | chaosrack
+Sprott VB22 | chaosrack
+Sprott VB23 | chaosrack
+Sprott VB24 | chaosrack
 Sprott NE3 | chaosrack
 Sprott NE4 | chaosrack
 Sprott NE5 | chaosrack
@@ -174,21 +197,65 @@ Sprott NHF | chaosrack
 Sprott NHG | chaosrack
 Sprott NHH | chaosrack
 Sprott NHI | chaosrack
+Faghani IE5 | chaosrack
+Faghani IE7 | chaosrack
+Rössler Prototype 4 | chaosrack; dysts
+Wang-Chen | chaosrack; dysts
+San-Um-Srisuchinwong | chaosrack; dysts; Meier
+Sprott 2020 | chaosrack; dysts
+Circle of Rest | chaosrack
+Square of Rest | chaosrack
+Crossed Lines | chaosrack
+Kissing Pair | chaosrack
+One Point of Rest | chaosrack
+Hidden Symmetry | chaosrack
+Adjustable Dimension | chaosrack
 Stokes Drop | chaosrack; dysts
 Stretch-Twist-Fold | chaosrack; dysts
 Field Reversals | chaosrack; DynamicalSystems.jl; dysts
 Symmetric Gyro | chaosrack; dysts
 Spin Feedback | chaosrack; dysts
+Ueda Oscillator | chaosrack; dysts
+Driven Seventh Power | chaosrack
+Ice Ages | chaosrack; dysts
+Driven Neurons | chaosrack; dysts
+Wilson-Cowan | chaosrack; dysts
 Injected Laser | chaosrack; dysts
 Laser with Feedback | chaosrack; dysts
 Calcium Waves | chaosrack; dysts
 Adapting Neurons | chaosrack
+Tumor and Immunity | chaosrack; dysts
+Three Genes | chaosrack; dysts
+Canard Spikes | chaosrack; dysts
+Willamowski-Rössler | chaosrack; dysts
 Hyper-Xu (4D) | chaosrack; DynamicalSystems.jl; dysts
 Hyper-Lü (4D) | chaosrack; DynamicalSystems.jl; dysts
 Hyperjerk (4D) | chaosrack
 Hyperchaos Circuit (4D) | chaosrack; Meier
 Lorenz-96 (4D) | chaosrack; DynamicalSystems.jl; dysts
 Hénon-Heiles (4D) | chaosrack; DynamicalSystems.jl; dysts
+Hyperjerk 7 (4D) | chaosrack
+Hyperjerk 10a (4D) | chaosrack
+Hyperjerk 12 (4D) | chaosrack
+Hyperjerk 13 (4D) | chaosrack
+Hyperjerk 15 (4D) | chaosrack
+Hyper-Li-Chen (4D) | chaosrack
+Hyper-Gao (4D) | chaosrack
+Hyper-Wang-Liu (4D) | chaosrack; dysts; Meier
+Hyper-Lorenz (4D) | chaosrack; dysts; Meier
+Hyper-Gao 2 (4D) | chaosrack
+Hyper-Niu (4D) | chaosrack
+Hyper-Dadras (4D) | chaosrack
+Hyper-Li (4D) | chaosrack
+Hyper-Wan (4D) | chaosrack
+Hyper-Li-Xiong (4D) | chaosrack
+Hyper-Pang (4D) | chaosrack; dysts; Meier
+Hyper-Bao (4D) | chaosrack; dysts; Meier
+Hyper-Cai (4D) | chaosrack; dysts; Meier
+Hyper-Qi (4D) | chaosrack; dysts; Meier
+Qi (4D) | chaosrack; dysts; Meier
+Lorenz-Stenflo (4D) | chaosrack; dysts; Meier
+Nuclear Quadrupole (4D) | chaosrack; dysts
 Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
 Langford | SoundVisualizer; dysts
 

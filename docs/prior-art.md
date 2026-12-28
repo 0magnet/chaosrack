@@ -29,17 +29,20 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [dysts](https://github.com/williamgilpin/dysts) — William Gilpin's Python library
   of 222 flows and 26 maps, each with its source, a start, a time step and measured
   exponents ([paper](https://arxiv.org/abs/2110.05266)), under the Apache License 2.0. It
-  showed us which papers to look for. chaosrack takes the equations from the papers and
-  no code, constants or text from dysts. The largest collection of
-  named systems we know of
+  showed us which papers to look for. chaosrack takes the equations from the papers, or
+  from another place that prints them where a paper isn't free, and no code or text from
+  dysts. It was the largest collection of named systems we knew of when we began
 - [Meier's pages on attractors](http://www.3d-meier.de/tut19/Seite0.html) — in German,
   over 100 flows and over 100 maps with formulas, constants and pictures, made with
-  plugins for Cinema 4D
+  plugins for Cinema 4D. The second source of many of chaosrack's flows
+- [New chaotic and hyperchaotic systems: a literature survey](https://doi.org/10.15388/NA.2016.6.3)
+  — A. Lassoued and O. Boubaker's list of 2016, with equations and constants, and the
+  second source of most of chaosrack's hyperchaotic flows
 - [A Gallery of Strange Attractors in WebXR](https://analyticphysics.com/Catastrophe%20Theory/A%20Gallery%20of%20Strange%20Attractors%20in%20WebXR.htm)
   — 62 flows, each drawn in 3-D in the browser and in a headset
 - [J. C. Sprott's papers](https://sprott.physics.wisc.edu/pubs.htm) — free to read, and
-  the source of chaosrack's Sprott A to S. They hold about a hundred more simple
-  flows, such as [seventeen without any equilibrium](https://sprott.physics.wisc.edu/pubs/paper392.pdf)
+  the source of chaosrack's Sprott A to S and of its twelve other sets of simple flows,
+  such as [seventeen without any equilibrium](https://sprott.physics.wisc.edu/pubs/paper392.pdf)
 - [PredefinedDynamicalSystems.jl](https://github.com/JuliaDynamics/PredefinedDynamicalSystems.jl)
   — about 60 systems in Julia, for DynamicalSystems.jl
 - [Strange Attractors for Blender](https://extensions.blender.org/add-ons/strange-attractors/)
