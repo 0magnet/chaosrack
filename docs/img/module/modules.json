@@ -59,15 +59,15 @@
       },
       {
         "label": "axis",
-        "title": "1.7.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — which way the cutting plane stands across the figure. It works with LINE's S on.\nThe axis the section plane is perpendicular to."
+        "title": "1.8.1 · Section — where the Poincaré section's plane sits, and which way through it counts.\nIts three positions stand in the model bank after a flow's constants, and after the Poincaré Section model's (Maps).\nON (on AXIS) switches the section on over a running flow, as LINE's S does;\nthe knobs are live over a flow while it is on, and always under the Poincaré Section model, whose plane they are.\nAXIS and POS place it — POS as a fraction of the attractor's own reach along that axis, so 0 is through the middle whatever the system's size.\nDIR one way is the default: a bounded flow that goes up through a plane must come back down through it, so counting both superimposes two different sections.\nThe crossings draw in gold where they physically are;\nthe Poincaré Section model is the same section as a picture of its own, with the return map.\n\naxis — which way the cutting plane stands across the figure. It works with LINE's S on.\nThe axis the section plane is perpendicular to."
       },
       {
         "label": "pos",
-        "title": "1.7.2 · pos — slides the cutting plane through the figure; 0 is the middle. It works with LINE's S on.\nAs a fraction of the attractor's own reach, whatever the system's size."
+        "title": "1.8.2 · pos — slides the cutting plane through the figure; 0 is the middle. It works with LINE's S on.\nAs a fraction of the attractor's own reach, whatever the system's size."
       },
       {
         "label": "dir",
-        "title": "1.7.3 · dir — which passes through the plane are marked: those going up, those going down, or both. It works with LINE's S on.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
+        "title": "1.8.3 · dir — which passes through the plane are marked: those going up, those going down, or both. It works with LINE's S on.\nOne way is the default because a bounded flow that goes up through a plane must come back down, and keeping both superimposes two different sections."
       },
       {
         "label": "bend",
@@ -141,15 +141,15 @@
       },
       {
         "label": "a",
-        "title": "1.8.1 · Unassigned — Lorenz has no control in this position."
+        "title": "1.7.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "1.8.2 · Unassigned — Lorenz has no control in this position."
+        "title": "1.7.2 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
-        "title": "1.8.3 · Unassigned — Lorenz has no control in this position."
+        "title": "1.7.3 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "a",
@@ -428,7 +428,7 @@
       },
       {
         "label": "focus",
-        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nMODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.\nEach model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.\nEvery cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.\nSome models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,\nand Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Rutt-Etra, RTA and Transfer Function.\nTwo or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nOf the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nThe knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
+        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nMODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.\nEach model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.\nEvery cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.\nSome models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,\nand Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Slow-scan TV, Rutt-Etra, RTA and Transfer Function.\nTwo or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nOf the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nThe knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
       }
     ]
   },
@@ -1037,23 +1037,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "003.5283.4",
+        "label": "000.113382.7",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "266.6300.1",
+        "label": "13382.713382.7",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0261.00",
+        "label": "000.013349.80",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "21.2500.30",
+        "label": "25.1005.90",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "00.80 TBC",
+        "label": "01.90 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -1543,6 +1543,51 @@
           {
             "label": "2",
             "title": "2 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slow",
+    "label": "Slow scan",
+    "title": "5.9 · Slow scan — sends the picture as sound, and draws it again from the sound. Radio amateurs have sent pictures to each other like this since 1958, and the space station now and then does too. It is off as the rack opens.\nSEND takes one picture of what the Video bay has on, with its effects, and sends it line by line. A bright spot is a high tone and a dark one a low tone, with a short lower tone to mark each line. After the picture there is a short pause and then the next one, of what is on by then. With nothing on it sends the test picture.\nThe sound is on the Mixer's SOUNDS column, so it is heard, and the scopes, the embeddings and the spectrogram draw it.\nThe receiver hears only the sound of the rack, not the picture that was sent. So whatever happens to the sound on the way is seen: noise is snow, an echo leaves streaks, the crusher a grain, the tape's wobble makes the edges zigzag and the frequency shifter changes all the colors. Turn SOURCE of the Effects to all for that.\nIt finds pictures of others too, played on this machine or into the microphone. Each begins with a header that says its mode, and one that is joined halfway is known by its line pulses.\nThe model Slow-scan TV shows the received picture large. The receiver works while something is sent, while that model is on, or while RECEIVE is not at auto; otherwise nothing is worked out.\nThe times and the tones are those of JL Barber's Proposal for SSTV Mode Specifications of 2000. PD 50 to PD 180, Robot 12 and Robot 24 are as its tables and real transmissions have them.",
+    "image": "docs/img/module/slow.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "send",
+        "title": "5.9.3 · Send — sends the picture as sound, in the mode the knob stands at, over and over. The fastest mode is the first and the slowest the last. The faster it is the smaller the picture, or the easier it is spoiled"
+      },
+      {
+        "label": "level",
+        "title": "5.10.3 · Level — how loud the picture is sent, in percent. The receiver does not mind: only how loud it is beside everything else in the sound counts",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "receive",
+        "title": "5.11.3 · Receive — how the receiver knows what it hears"
+      },
+      {
+        "label": "tune",
+        "title": "5.12.3 · Tune — how much higher the receiver takes the sound to be than it is, in Hz, as when a radio is not quite on the station. Away from 0 the picture gets too bright or too dark and its colors go wrong, and far away it is lost",
+        "positions": [
+          {
+            "label": "-400",
+            "title": "-400 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "400",
+            "title": "400 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }
@@ -3805,8 +3850,12 @@
         "title": "10.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\nWith SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.\n\nNow: its path never closes. Turn HOLD up, and the loop it is held on is played"
       },
       {
+        "label": "B",
+        "title": "10.5.1 · Freeze B — keeps the closed curve on the screen as the second outline, the one MORPH goes to. It works as Freeze does, and a second press lets go.\nWith only the first one frozen MORPH goes to the model on the screen, so you need this for two figures of sound, or to keep both.\nFreeze a curve here alone, and MORPH goes from the model on the screen to it.\n\nNow: its path never closes. Turn HOLD up, and the loop it is held on is played"
+      },
+      {
         "label": "wave",
-        "title": "10.5.2 · Wave level — how much of the first oscillator is in the sound. SHP is its shape.",
+        "title": "10.5.2 · Wave level — the outer knob: how much of the first oscillator is in the sound. SHP is its shape. MORPH, the knob inside it, is for SHP at outline.",
         "positions": [
           {
             "label": "0",
@@ -4345,6 +4394,10 @@
           {
             "label": "tilt",
             "title": "11.7.1 · tilt — the overtones come up and go down together"
+          },
+          {
+            "label": "mrph",
+            "title": "11.7.1 · morph — the curve that SHP outline plays goes from one shape to the other and back. MORPH at 0.5 and DPTH at 1 is from end to end"
           }
         ]
       },
@@ -5184,6 +5237,10 @@
           {
             "label": "tilt",
             "title": "15.5.1 · tilt — the overtones come up and go down together"
+          },
+          {
+            "label": "mrph",
+            "title": "15.5.1 · morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways"
           }
         ]
       },
@@ -5222,6 +5279,10 @@
           {
             "label": "tilt",
             "title": "15.5.2 · tilt — the overtones come up and go down together"
+          },
+          {
+            "label": "mrph",
+            "title": "15.5.2 · morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways"
           }
         ]
       },
@@ -5260,6 +5321,10 @@
           {
             "label": "tilt",
             "title": "15.5.3 · tilt — the overtones come up and go down together"
+          },
+          {
+            "label": "mrph",
+            "title": "15.5.3 · morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways"
           }
         ]
       },
@@ -5395,6 +5460,10 @@
           {
             "label": "tilt",
             "title": "15.8.1 · tilt — the overtones come up, and the string gets brighter. Heard only while STR is up"
+          },
+          {
+            "label": "mrph",
+            "title": "15.8.1 · morph — the curve that SHP outline plays goes to the other shape. Heard only with two curves: see MORPH"
           }
         ]
       },

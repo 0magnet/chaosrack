@@ -6,7 +6,7 @@
 
 What plays: the video and the radio, which share a bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
 
-[Video](#video) · [Radio](#radio) · [Picture](#picture) · [Broadcast](#broadcast) · [Video scopes](#video-scopes) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
+[Video](#video) · [Radio](#radio) · [Picture](#picture) · [Broadcast](#broadcast) · [Slow scan](#slow-scan) · [Video scopes](#video-scopes) · [Keys](#keys) · [Matrix](#matrix) · [Player](#player) · [Drums](#drums) · [Looper](#looper)
 
 The number in front is the module's place on the panel: bay, column. Open
 **Controls** for every control's tooltip.
@@ -107,6 +107,21 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <br clear="all">
 
+## Slow scan
+
+![The Slow scan module](../img/module/slow.jpg)
+
+5.9 · Slow scan — sends the picture as sound, and draws it again from the sound. Radio amateurs have sent pictures to each other like this since 1958, and the space station now and then does too. It is off as the rack opens. SEND takes one picture of what the Video bay has on, with its effects, and sends it line by line. A bright spot is a high tone and a dark one a low tone, with a short lower tone to mark each line. After the picture there is a short pause and then the next one, of what is on by then. With nothing on it sends the test picture. The sound is on the Mixer's SOUNDS column, so it is heard, and the scopes, the embeddings and the spectrogram draw it. The receiver hears only the sound of the rack, not the picture that was sent. So whatever happens to the sound on the way is seen: noise is snow, an echo leaves streaks, the crusher a grain, the tape's wobble makes the edges zigzag and the frequency shifter changes all the colors. Turn SOURCE of the Effects to all for that. It finds pictures of others too, played on this machine or into the microphone. Each begins with a header that says its mode, and one that is joined halfway is known by its line pulses. The model Slow-scan TV shows the received picture large. The receiver works while something is sent, while that model is on, or while RECEIVE is not at auto; otherwise nothing is worked out. The times and the tones are those of JL Barber's Proposal for SSTV Mode Specifications of 2000. PD 50 to PD 180, Robot 12 and Robot 24 are as its tables and real transmissions have them.
+
+<details><summary>Controls</summary>
+
+- **send** — Send — sends the picture as sound, in the mode the knob stands at, over and over. The fastest mode is the first and the slowest the last. The faster it is the smaller the picture, or the easier it is spoiled
+- **level** — Level — how loud the picture is sent, in percent. The receiver does not mind: only how loud it is beside everything else in the sound counts
+- **receive** — Receive — how the receiver knows what it hears
+- **tune** — Tune — how much higher the receiver takes the sound to be than it is, in Hz, as when a radio is not quite on the station. Away from 0 the picture gets too bright or too dark and its colors go wrong, and far away it is lost
+
+</details>
+
 ## Video scopes
 
 ![The Video scopes module](../img/module/vscope.jpg)
@@ -171,6 +186,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
   - `inhm` — stretch — the overtones move apart from the note and back
   - `tilt` — tilt — the overtones come up and go down together
+  - `mrph` — morph — the curve that SHP outline plays goes from one shape to the other and back. MORPH at 0.5 and DPTH at 1 is from end to end
 - **time** — Echo time — how long after a note its echo comes, in seconds. Silent while ECHO is 0. The ECHO note on the Looper can have it follow the TEMPO instead.
 - **fbk** — Echo feedback — how much of each echo is echoed again: 0 is one echo, 0.95 dozens. Silent while ECHO is 0.
 - **echo** — Echo level — how loud the echoes are beside the notes; 0 is off. TIME is how far apart they come and FBK how many. Short notes show them best.

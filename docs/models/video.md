@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Video](#video) · [Rutt-Etra](#rutt-etra) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d)
+[Video](#video) · [Rutt-Etra](#rutt-etra) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv)
 
 ## Video
 
@@ -112,3 +112,16 @@ MATRIX is how brightness is worked out from red, green and blue.
 It is loose points, so it has no STL: PNG and GIF take it as it looks.
 
 `#waveform3d` · geometry
+
+## Slow-scan TV
+
+| Slow-scan TV | moving |
+| --- | --- |
+| [![Slow-scan TV](../img/model/slowscan.jpg)](https://chaosrack.magnetosphere.net/#slowscan&rot=-18,28,0&mx=rl.cl:0,rr.cr:0,rl.fx,rr.fx&svs=robot36) | [![Slow-scan TV, moving](https://chaosrack.magnetosphere.net/docs/img/model/slowscan.gif)](https://chaosrack.magnetosphere.net/#slowscan&rot=-18,28,0&mx=rl.cl:0,rr.cr:0,rl.fx,rr.fx&svs=robot36) |
+
+Slow-scan TV — a picture drawn from sound, line by line, as radio amateurs send them. The module Slow scan, beside the Broadcast, sends what the Video bay has on and has the receiver's knobs.
+Turn its SEND to robot36 and the picture comes in 37 seconds. A recording of a real transmission played on this machine is drawn as well.
+What the rack does to the sound is done to the picture: with SOURCE of the Effects at all, try the tape, the crusher or the frequency shifter. Until a signal comes the screen is dark, and then the last picture stays.
+It is a picture on a plane, which X, Y and Z turn and ZOOM brings nearer. It has no STL.
+
+`#slowscan` · geometry

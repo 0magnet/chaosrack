@@ -39,6 +39,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
   - `inhm` — stretch — the overtones move apart from the note, from string to bell
   - `tilt` — tilt — the overtones come up and go down together
+  - `mrph` — morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways
 - **y dest** — Y destination — what the Y voltage moves in the notes. Does nothing while Y DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is
   - `ptch` — pitch — the notes bend up and down
   - `filt` — filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
@@ -48,6 +49,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
   - `inhm` — stretch — the overtones move apart from the note, from string to bell
   - `tilt` — tilt — the overtones come up and go down together
+  - `mrph` — morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways
 - **z dest** — Z destination — what the Z voltage moves in the notes. Does nothing while Z DPTH is 0. INDX and RATO are heard only while FM is up, and STRK, INHM and TILT only while STR is
   - `ptch` — pitch — the notes bend up and down
   - `filt` — filter — brighter and darker. Bring BRGT and DARK down to about 8 first: at 48 the filter is too high to hear it move
@@ -57,6 +59,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes from round to hollow
   - `inhm` — stretch — the overtones move apart from the note, from string to bell
   - `tilt` — tilt — the overtones come up and go down together
+  - `mrph` — morph — the curve that SHP outline plays goes from one shape to the other. With MORPH at 0.5 it goes both ways
 - **x dpth** — X depth — how far the X voltage moves what X DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
 - **y dpth** — Y depth — how far the Y voltage moves what Y DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
 - **z dpth** — Z depth — how far the Z voltage moves what Z DEST says. 0 is not at all, and below 0 it moves the other way. At 1 that is a whole tone either way, two octaves of the filter, an octave of the FM ratio, or the level all the way down. Raised from 0, it is heard from the next note on. The built-in presets leave it as it is, and a saved one keeps it
@@ -84,6 +87,7 @@ The number in front is the module's place on the panel: bay, column. Open
   - `strk` — strike — the hammer moves along the string, and the tone goes round or hollow. Heard only while STR is up
   - `inhm` — stretch — the overtones move apart, from string to bell. Heard only while STR is up
   - `tilt` — tilt — the overtones come up, and the string gets brighter. Heard only while STR is up
+  - `mrph` — morph — the curve that SHP outline plays goes to the other shape. Heard only with two curves: see MORPH
 - **a dpth** — Aftertouch depth — how far pressing harder moves what AFTR says. Below 0 it moves the other way: the note gets quieter, or darker, or bends down. Raised from 0, it is heard from the next note on.
 - **sync** — Sync — the first wave starts the second one again every time it comes round, so the two always agree in pitch. SYNC is how many semitones higher the second would like to be, and it changes the tone, not the note: a hard, vocal edge. Turn WAV2 up to hear it, best with SHAPE at sawtooth. DET2 adds to it. It works on sine, triangle, square and sawtooth, and is heard from the next note on. 0 is off.
 - **drive** — Drive — turns the notes up until their peaks are flattened, as an amplifier does. It gets thicker and rougher, and a chord growls. A single note stays about as loud. It works on all the notes together, before the echo and the reverb. At 0 it is out of the way.
