@@ -306,3 +306,8 @@ Looks
 link | https://chaosrack.magnetosphere.net/#thinbutterfly&lw=2
 what | Pads that each hold the whole rack as a link has it, model, colors, sound and video, and bring it on the bar with a crossfade
 like | [Resolume](https://www.resolume.com/support/en/clips) and other VJ programs launch clips that way, and [Fosfora](https://github.com/kevinraymond/fosfora) has cue lists of whole presets. In both the sound is a clip's or another program's, not a synthesizer's settings.
+
+Drawn sound
+link | https://chaosrack.magnetosphere.net/#spectrogram&dsp=scan&dsr=hertz
+what | A picture or a video played as sound: left to right is time, low to high is pitch, bright is loud. The Spectrogram shows the picture again
+like | [Virtual ANS](https://warmplace.ru/soft/ans/) plays and draws such pictures, and turns sounds into them, with an editor to draw in. Its page names pictures and sounds, and no video.
