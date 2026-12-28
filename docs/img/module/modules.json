@@ -1037,23 +1037,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "002.4416.6",
+        "label": "003.5283.3",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "400.0433.2",
+        "label": "283.3283.3",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0389.80",
+        "label": "000.0259.15",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "24.2500.30",
+        "label": "21.1000.20",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "02.25 TBC",
+        "label": "02.85 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -1065,17 +1065,17 @@
   {
     "id": "video",
     "label": "Video",
-    "title": "4.1 · Video — a monitor for pictures of every kind: public TV stations, videos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA native rack plays the folder given with --videos on HOST, through ffmpeg, has the camera on CAM and the test patterns on TEST. TV, FILE and SCREEN are for the page in a browser.",
+    "title": "4.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.\nA photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.\nWhat follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.\nA native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM and the test patterns on TEST. AVIF there needs ffmpeg too. TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST alone.",
     "image": "docs/img/module/video.jpg",
     "mode": "lorenz",
     "controls": [
       {
         "label": "",
-        "title": "The monitor — what is on, whole. A video that has just been chosen takes over once it has a picture"
+        "title": "The monitor — what is on, whole. What has just been chosen takes over once it has a picture"
       },
       {
         "label": "band",
-        "title": "4.6.1 · Band — where the picture comes from: TV, public stations; FILE, videos of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;\nTEST, test patterns made by the rack itself, for the Video scopes and the picture's effects. What is on stays on until something is put on from the new band. The rack opens on FILE"
+        "title": "4.6.1 · Band — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;\nTEST, test patterns made by the rack itself, for the Video scopes and the picture's effects. What is on stays on until something is put on from the new band. The rack opens on FILE"
       },
       {
         "label": "country",
@@ -1087,15 +1087,15 @@
       },
       {
         "label": "load",
-        "title": "4.7.1 · Load — videos of your own on the FILE band, in place of those loaded before. They stay on this device: nothing is sent anywhere, and no link names them. Videos or folders dropped on the page do the same"
+        "title": "4.7.1 · Load — videos and pictures of your own on the FILE band, in place of those loaded before. They stay on this device: nothing is sent anywhere, and no link names them. Each is read only when TUNE comes to it.\nVideos, pictures or folders dropped on the page do the same, but a folder with songs in it goes to the Radio, its covers left out. SVG pictures are not taken, as they can hold script"
       },
       {
         "label": "tune",
-        "title": "4.7.2 · Tune — the station, the video or the test pattern. It goes on when the knob rests"
+        "title": "4.7.2 · Tune — the station, the video, the picture or the test pattern. It goes on when the knob rests"
       },
       {
         "label": "pos",
-        "title": "4.7.3 · Position — where in the video it is, on the ring and on the display in minutes and seconds. Turn it to go somewhere else, which it does once the knob rests. It does nothing for a station, a screen or the camera",
+        "title": "4.7.3 · Position — where in the video it is, on the ring and on the display in minutes and seconds. Turn it to go somewhere else, which it does once the knob rests. It does nothing for a station, a screen or the camera, and on a still picture it goes back to 0",
         "positions": [
           {
             "label": "0",
@@ -1109,11 +1109,11 @@
       },
       {
         "label": "find",
-        "title": "4.8.1 · Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video with this in its name.\nOr paste the address of a video, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models. The address of a web page, as a YouTube page's, does not play, and the status line says so"
+        "title": "4.8.1 · Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video or picture with this in its name.\nOr paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models. The address of a web page, as a YouTube page's, does not play, and the status line says so"
       },
       {
         "label": "seek",
-        "title": "4.8.2 · Seek — the station or video before or after the one on"
+        "title": "4.8.2 · Seek — the station, video or picture before or after the one on"
       },
       {
         "label": "Power Loop Sound All Mon",
@@ -1121,11 +1121,11 @@
       },
       {
         "label": "Loop",
-        "title": "4.8.3 · Loop — on, the video plays again and again. Off, the next one starts when one ends, and after the last the first. It is for videos, not stations"
+        "title": "4.8.3 · Loop — on, the video plays again and again. Off, the next video starts when one ends, and after the last the first. Pictures between them are passed over, as one would stay for good. It is for videos, not stations or pictures"
       },
       {
         "label": "Sound",
-        "title": "4.8.3 · Sound — the video is heard, in place of the Radio. Off, it plays silently and the Radio can play along. Putting a station on the Radio turns it off"
+        "title": "4.8.3 · Sound — the video is heard, in place of the Radio. Off, it plays silently and the Radio can play along. A still picture has no sound and leaves the Radio on. Putting a station on the Radio turns it off"
       },
       {
         "label": "All",
@@ -1207,7 +1207,7 @@
   {
     "id": "picture",
     "label": "Picture",
-    "title": "5.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.\nThere are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.\nWhat they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.\nThe picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. These two are made of the pictures before this one. They go by the picture's own time, so they stand still when the video is paused. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.\nWhile an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.\nA station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.",
+    "title": "5.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.\nThere are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.\nWhat they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.\nThe picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS.\nThese two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.\nWhile an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.\nA station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.",
     "image": "docs/img/module/picture.jpg",
     "mode": "lorenz",
     "controls": [
@@ -1424,9 +1424,134 @@
     ]
   },
   {
+    "id": "broadcast",
+    "label": "Broadcast",
+    "title": "5.6 · Broadcast — sends the video as television was sent, and receives it again.\nThe picture of whatever band is on is made into one real signal, NTSC, the color television of North America and Japan: 525 lines, the brightness and on top of it the color on a carrier of 3.58 MHz, with a sync pulse and a burst of the carrier before each line.\nThe signal goes through the air, and a receiver has to find the lines, the fields and the colors in it again. So nothing here is drawn onto the picture. Each fault is what the receiver makes of a signal that has something the matter with it.\nThere is no switch. With every knob at its rest nothing is sent, and the picture is as it came. One knob turned is one fault, and any of them go together.\nThe knobs of the first column and CUTOFF are the air's. H HOLD, V HOLD, TINT and COLOR are the receiver's, as on the sets of the time. The Picture module's effects come after it, and the Video scopes show what is left of the picture after both.\nPut the test bars on, band TEST, to see on the scopes what a fault does.\nSome things come by themselves. The edges of strong colors have dots that crawl along them, and fine stripes get colors that are not there, since both are at the carrier's frequency. DECODER says how much of that there is.\nThe signal has 29.97 pictures a second, whatever the video has. It goes on while the video is paused, as a station that sends a still picture does.\nWhile the module is on its knobs are on the Mod matrix as air snow, air ghst, air dely, air cut, air hhld, air vhld, air tint and air colr. A route never turns it on by itself.\nThe levels, the times and the colors of the signal are those of the standard, SMPTE 170M-2004, which is part A of ITU-R BT.1700.\nIt leaves the receiver to its maker, so how firmly this one holds, how soon it gives the color up and how it tells color from brightness are ours, chosen to be like a plain set's.\nAn echo is taken to be in step with the carrier or right against it, and the receiver to keep the peak of the carrier where it was, as a gain control does. So there is no knob for a weak signal by itself: what is left of that to see is the snow. There is no PAL.\nThe Video scopes read the picture after the receiver, so the sync and the burst are not on them.",
+    "image": "docs/img/module/broadcast.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "snow",
+        "title": "5.6.1 · Snow — noise on the signal, as of a station too far away. The number is how strong it is, in the units of the waveform monitor, where the picture goes from 7.5 to 100. At 10 there is grain, and it has color, since the receiver takes some of it for color.\nAt 30 the lines no longer begin at the same place, because the sync is hard to find, and the color goes. Near 100 nothing holds. The waveform monitor's trace gets as wide as the snow is strong, and the vectorscope's dots become clouds. At 0 there is none",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "ghost",
+        "title": "5.6.2 · Ghost — a second, weaker picture beside the first, from a signal that came a longer way round, off a hill or a tall building. The knob is how strong the echo is.\nBelow 0 it is upside down, dark where the picture is bright, as an echo is that comes out of step with the station's carrier. The echo has a sync and a burst of its own: a strong one pulls the lines aside and turns the colors.\nThe picture stays as bright as it was, since the receiver keeps the signal at one strength. On the waveform monitor the bars have a second set of steps. At 0 there is none",
+        "positions": [
+          {
+            "label": "-0.9",
+            "title": "-0.9 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "0.9",
+            "title": "0.9 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "delay",
+        "title": "5.6.3 · Delay — how much later the echo comes, in millionths of a second. One of them is about 300 meters of a longer way, and 1/53 of the picture's width. It does nothing while GHOST is at 0",
+        "positions": [
+          {
+            "label": "0.1",
+            "title": "0.1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "20",
+            "title": "20 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "cutoff",
+        "title": "5.7.1 · Cutoff — how high the frequencies are that get through, in MHz. Turned down, the finest detail goes first. Below about 3.5 the color goes, because its carrier is there, and at 1 only the large shapes are left. At the top, 4.2, all of a station's signal gets through",
+        "positions": [
+          {
+            "label": "0.5",
+            "title": "0.5 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "4.2",
+            "title": "4.2 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "h hold",
+        "title": "5.7.2 · Horizontal hold — how far off the receiver's own line oscillator runs, in lines a second. There should be 15734. The sync pulls it right as long as it can, and the picture only moves a little to the side.\nPast about 500 either way it cannot, and the picture tears into slanted bars. The color goes with it, since the burst is no longer where the receiver looks for it. To get the picture back, turn the knob to within about 350. At 0 the oscillator is right",
+        "positions": [
+          {
+            "label": "-1k",
+            "title": "-1k — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1k",
+            "title": "1k — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "v hold",
+        "title": "5.7.3 · Vertical hold — how far off the receiver's field oscillator runs, in fields a second. At 0 it is a little slow, as it should be, so that the sync ends each field early. Above about 3.4 it no longer waits for the sync and the picture rolls, faster the further the knob is.\nBelow about -3.7 it is so slow that it misses the sync, and rolls the other way. The dark bar that goes by is the time between two pictures",
+        "positions": [
+          {
+            "label": "-10",
+            "title": "-10 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "10",
+            "title": "10 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "decoder",
+        "title": "5.8.1 · Decoder — how the receiver tells the color from the brightness, which come in one signal"
+      },
+      {
+        "label": "tint",
+        "title": "5.8.2 · Tint — the phase of the color burst, in degrees. The receiver has nothing but the burst to know the hues by, so one that is late turns every color by as much, and grays stay gray: at 40 yellow is green and red is orange.\nOn the vectorscope all the dots go round together, away from their boxes. Turned far, some come nearer to the middle too, because the screen has no color that strong of that hue. This is what a tint knob was there to put right.\nThe Video scopes' TURN turns only their trace, and the Picture module's COLOR comes after the receiver",
+        "positions": [
+          {
+            "label": "-180",
+            "title": "-180 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "180",
+            "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "color",
+        "title": "5.8.3 · Color — how strong the receiver makes the colors. At 0 the picture is black and white, and at 2 the vectorscope's dots are twice as far out, where the screen has colors that strong. It is right at 1",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "2",
+            "title": "2 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "vscope",
     "label": "Video scopes",
-    "title": "6.1 · Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the effects of the Picture module leave it.\nThe waveform monitor, on the left, shows how bright the picture is. Across is across the picture, and up is brighter: the line at 0 is black and the one at 100 is white. The vectorscope, in the middle, shows which colors there are: the hue is the direction from the middle and the strength is the distance. Grays are all at the middle.\nThe knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are on the Video bay's band TEST. While that band is chosen the two are on the Mod matrix as tst lvl and tst rate.\nA film from the web has no sync and no color burst, as a signal on a cable has. The scopes show its numbers: 0 is the darkest that the screen can show and 100 the brightest, so nothing is ever beyond them until GAIN or POS moves it there.\nNothing is worked out while the bay is out of sight or no picture is on.",
+    "title": "6.1 · Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the Broadcast and the effects of the Picture module leave it.\nThe waveform monitor, on the left, shows how bright the picture is. Across is across the picture, and up is brighter: the line at 0 is black and the one at 100 is white. The vectorscope, in the middle, shows which colors there are: the hue is the direction from the middle and the strength is the distance. Grays are all at the middle.\nThe knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are on the Video bay's band TEST. While that band is chosen the two are on the Mod matrix as tst lvl and tst rate.\nA film from the web has no sync and no color burst, as a signal on a cable has. The scopes show its numbers: 0 is the darkest that the screen can show and 100 the brightest, so nothing is ever beyond them until GAIN or POS moves it there.\nNothing is worked out while the bay is out of sight or no picture is on.",
     "image": "docs/img/module/vscope.jpg",
     "mode": "lorenz",
     "controls": [
