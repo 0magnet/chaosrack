@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 	"syscall/js"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -62,7 +63,6 @@ type keyOutline struct {
 	voice *keyVoice
 	hz    float64
 	out   js.Value // where its left and right meet
-	next  float64  // the audio time the outline taking over starts at
 	// now is what plays it, and was what did until the last change over.
 	now, was keyOutlineOscs
 }
@@ -194,51 +194,57 @@ func (o *keysOutline) move(now float64) {
 		return
 	}
 	o.waiting = false
+	began := time.Now()
 	was := &o.sets[o.live]
 	o.live = 1 - o.live
 	s := &o.sets[o.live]
 	s.take(o.ctx, o.next, o.nextTo)
 	s.turn = o.turn
-	live, lead := o.notes[:0], now+keysOutlineLead
-	from := lead
+	live := o.notes[:0]
 	for _, n := range o.notes {
 		if n.voice.end <= now {
 			continue
 		}
 		live = append(live, n)
-		n.next = lead
-		if was.pair != nil || s.pair != nil {
-			n.next = n.onward(was.note, lead)
-		}
-		from = max(from, n.next)
-	}
-	for _, n := range live {
 		n.leave()
 		n.was = n.now
 		n.voice.cost += s.extra - was.extra
-		n.play(o.ctx, s, n.next)
+		n.build(o.ctx, s)
 		if slices.ContainsFunc(n.was.oscs, n.voice.watched.Equal) {
 			n.voice.endWatch(n.now.oscs[0]) // the note goes on past the ones that stop
 		}
 		n.follow(o.ctx)
+	}
+	clear(o.notes[len(live):])
+	o.notes = live
+	// That took a while. Only now is it known what is still to come.
+	now = max(o.ctx.Get("currentTime").Float(), now+time.Since(began).Seconds())
+	lead := now + keysOutlineLead
+	from := lead
+	for _, n := range live {
+		at := lead
+		if was.pair != nil || s.pair != nil {
+			at = n.onward(was.note, lead)
+		}
+		n.begin(at)
+		from = max(from, at)
+	}
+	for _, n := range live {
 		for _, osc := range n.was.oscs {
 			osc.Call("stop", min(from-lead+now+keysOutlineQuiet, n.voice.end))
 		}
 	}
-	clear(o.notes[len(live):])
-	o.notes = live
 	was.mixTo(outline.Mix{}, from, keysOutlineFade)
 	s.turnTo(o.turn, from, keysOutlineFade)
 	o.from, o.quiet = from, from+keysOutlineQuiet
 }
 
-// onward is when the note, playing an outline of the given note, is next at
-// its beginning after audio time at: one that takes over there goes on where
-// it was, without a dip. With its pitch on the move that is not known, and it
-// is at.
+// onward is when the note, having played an outline of the given note, is next
+// at its beginning after audio time at: one that takes over there goes on
+// without a dip. With its pitch on the move that is not known, and it is at.
 func (n *keyOutline) onward(note, at float64) float64 {
 	v := n.voice
-	began := max(n.now.began, v.start)
+	began := max(n.was.began, v.start)
 	cents := v.tuning.Cents(began)
 	if began >= at || v.slide.Truthy() || v.bend.Truthy() || v.sway.moves(keysynth.LFODestPitch) || cents != v.tuning.Cents(at) {
 		return at
@@ -257,12 +263,11 @@ const keysOutlineWait = 0.08
 // note's three all do on the same sample.
 const keysOutlineLead = 0.01
 
-// play has the wave play set s from audio time t0 on.
-func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
+// build has the wave ready to play set s.
+func (n *keyOutline) build(ctx js.Value, s *keysOutlineSet) {
 	v := n.voice
-	t0 = max(t0, v.start)
 	p := &n.now
-	*p = keyOutlineOscs{began: t0}
+	*p = keyOutlineOscs{}
 	if s.pair == nil {
 		n.playCurve(ctx, &s.waves, &s.mix, s.note)
 	} else {
@@ -272,6 +277,20 @@ func (n *keyOutline) play(ctx js.Value, s *keysOutlineSet, t0 float64) {
 	}
 	v.srcs = append(v.srcs, p.oscs...)
 	v.mods = append(v.mods, p.routes...) // swayLeave lets go of them
+}
+
+// begin has the wave play what is built from audio time t0 on. Nothing comes
+// between one start and the next: apart, two curves would undo each other.
+func (n *keyOutline) begin(t0 float64) {
+	n.now.began = max(t0, n.voice.start)
+	for _, osc := range n.now.oscs {
+		osc.Call("start", n.now.began)
+	}
+	if n.voice.released {
+		for _, osc := range n.now.oscs {
+			osc.Call("stop", n.voice.end)
+		}
+	}
 }
 
 // playCurve has the wave play one curve through mix: an oscillator an axis.
@@ -293,13 +312,11 @@ func (n *keyOutline) playCurve(ctx js.Value, waves *[3]js.Value, mix *[2][3]js.V
 			g.Call("connect", n.out, 0, side)
 			p.gains = append(p.gains, g)
 		}
-		osc.Call("start", p.began)
 		p.oscs = append(p.oscs, osc)
 	}
 }
 
-// follow has the oscillators just made bend and shake as the note's others do,
-// and stop with them.
+// follow has the oscillators just made bend and shake as the note's others do.
 func (n *keyOutline) follow(ctx js.Value) {
 	v := n.voice
 	for _, osc := range n.now.oscs {
@@ -308,9 +325,6 @@ func (n *keyOutline) follow(ctx js.Value) {
 		v.follows(v.bend, []js.Value{osc})
 		if v.sway.moves(keysynth.LFODestPitch) {
 			v.mods = append(v.mods, v.sway.cents(ctx, keysynth.LFODestPitch, osc.Get("detune"))...)
-		}
-		if v.released {
-			osc.Call("stop", v.end)
 		}
 	}
 }
@@ -341,12 +355,22 @@ func (n *keyOutline) leave() {
 	n.was = keyOutlineOscs{}
 }
 
+// strikeAt is when a note to be struck at audio time t0 is. One with two
+// outlines is struck a little ahead, so that both begin on the same sample.
+func (o *keysOutline) strikeAt(ctx js.Value, t0 float64) float64 {
+	if _, to := o.source.Ends(); to == nil {
+		return t0
+	}
+	return max(t0, ctx.Get("currentTime").Float()+keysOutlineLead)
+}
+
 // start is a wave of the note v at hz from audio time t0, its left and right
 // on one node.
 func (o *keysOutline) start(ctx js.Value, v *keyVoice, hz, t0 float64) js.Value {
 	o.ensure(ctx)
 	n := &keyOutline{voice: v, hz: hz, out: ctx.Call("createChannelMerger", 2)}
-	n.play(ctx, &o.sets[o.live], t0)
+	n.build(ctx, &o.sets[o.live])
+	n.begin(t0)
 	o.notes = append(o.notes, n)
 	v.sided = true
 	return n.out

@@ -260,6 +260,9 @@ func (k *voicePool) restrike(ctx js.Value, v *keyVoice, t0, level float64) {
 // set.
 func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVoice {
 	s := k.params()
+	if s.Shape == keysynth.ShapeOutline {
+		t0 = keysLines.strikeAt(ctx, t0)
+	}
 	hz := keysynth.Hz(midi)
 	nyq := ctx.Get("sampleRate").Float() / 2
 	v := &keyVoice{g: ctx.Call("createGain"), rel: s.Rel, end: math.Inf(1), start: t0, midi: midi,

@@ -98,7 +98,9 @@ ctx.createChannelMerger = () => ({ connect() {} });
 ctx.createWaveShaper = () => ({ ...node });
 ctx.createPeriodicWave = () => ({});
 const osc = ctx.createOscillator;
-ctx.createOscillator = () => Object.assign(osc(), { detune: gain().gain });
+ctx.createOscillator = () => { ctx.currentTime += ctx.slow || 0; return Object.assign(osc(), { detune: gain().gain,
+	start(t) { this.startAt = t; if (t < ctx.currentTime) ctx.late = true; },
+	stop(t) { if (this.startAt === undefined) throw new Error("stopped before it starts"); this.stopAt = t; } }); };
 ctx.createGain = () => Object.assign(gain(), node, { context: ctx });`).Invoke(ctx)
 	synth.Str, synth.Nse, synth.Wave, synth.Shape, synth.Morph = 0, 0, 1, keysynth.ShapeOutline, 0.5
 	t.Cleanup(func() { synth.Morph = 0; lfo = synthSway{} })
@@ -128,5 +130,22 @@ ctx.createGain = () => Object.assign(gain(), node, { context: ctx });`).Invoke(c
 	}
 	if len(v.srcs) != 3 {
 		t.Errorf("%d oscillators are left, want the first outline's", len(v.srcs))
+	}
+
+	// On a slow machine too the two begin together, and not in the past.
+	ctx.Set("currentTime", 2)
+	ctx.Set("slow", 0.005)
+	ctx.Set("late", false)
+	v.released, v.end = true, 3
+	keysLines.next, keysLines.nextTo, keysLines.waiting = circle, circle, true
+	keysLines.move(2)
+	oscs := keysLines.notes[0].now.oscs
+	for _, o := range oscs {
+		if o.Get("startAt").Float() != oscs[0].Get("startAt").Float() || o.Get("stopAt").Float() != 3 {
+			t.Errorf("one begins at %v, another at %v", o.Get("startAt"), oscs[0].Get("startAt"))
+		}
+	}
+	if len(oscs) != 5 || ctx.Get("late").Bool() {
+		t.Errorf("of %d some were to begin in the past", len(oscs))
 	}
 }
