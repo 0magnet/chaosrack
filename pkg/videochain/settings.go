@@ -217,6 +217,19 @@ func (s *Seconds) Next(place float64) (seconds float64, another bool) {
 // Forget is the next picture being the first.
 func (s *Seconds) Forget() { *s = Seconds{} }
 
-// StillSeconds is how long a still picture is run for once a knob has moved, in
-// which the feedback and the trail come to rest.
-const StillSeconds = 5.0
+// stillLeft is how much of a picture is too little for a step of its 255.
+const stillLeft = 1.0 / 512
+
+// StillSeconds is how long a still picture is run for once a knob has moved: until
+// what was there before is too faint to show. The feedback of a picture that does not
+// change comes to rest by then, and there is nothing more to work out.
+func (s *Settings) StillSeconds() float64 {
+	seconds := 0.0
+	if gain := s.Knobs[FeedbackGain]; s.on(FeedbackOn) && gain > 0 {
+		seconds = math.Log(stillLeft) / (feedbackRate * math.Log(min(gain, 0.999)))
+	}
+	if s.on(TrailsOn) {
+		seconds = max(seconds, -math.Log2(stillLeft)*s.Knobs[TrailsTime])
+	}
+	return seconds + secondsMost
+}

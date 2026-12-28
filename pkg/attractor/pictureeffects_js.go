@@ -110,6 +110,7 @@ func (p *pictureRack) leave() {
 	p.media = js.Undefined()
 	p.made++                 // what is read now is another picture
 	p.canvas.Set("width", 1) // dark, and no feedback of it is left
+	p.made++                 // what reads the camera has another picture
 }
 
 // start makes the script's function, the first time, and reports whether there is
@@ -127,6 +128,8 @@ func (p *pictureRack) start() bool {
 		return false
 	}
 	p.floats = js.Global().Get("Float32Array").New(videochain.StepCount)
+	// The card forgets the picture with everything else, and a still one comes once.
+	dom.On(p.canvas, "webglcontextrestored", func(js.Value, []js.Value) any { p.leave(); return nil })
 	return true
 }
 
@@ -167,7 +170,7 @@ func (p *pictureRack) of(c *webcam) js.Value {
 		since, another = p.seconds.Next(at.Float())
 	} else if card := videoTests.made; c.still || c.pattern {
 		if turned || c.pattern && card != p.card {
-			p.resting, p.card = videochain.StillSeconds, card
+			p.resting, p.card = s.StillSeconds(), card
 		}
 		another = p.resting > 0
 		p.resting -= waited

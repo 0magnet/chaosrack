@@ -249,3 +249,35 @@ func BenchmarkChain(b *testing.B) {
 		})
 	}
 }
+
+// The feedback and the trail go on over a still picture until they stand, and
+// StillSeconds is long enough for that at any setting.
+func TestAStillPicturesFeedbackGrowsAndComesToRest(t *testing.T) {
+	const fps = 30
+	pix := testPicture(0)
+	for name, s := range map[string]*Settings{
+		"as it opens":     set(FeedbackOn, 1, FeedbackGain, 0.93, FeedbackZoom, 1, FeedbackTurn, 15),
+		"turned up":       set(FeedbackOn, 1, FeedbackGain, 0.98, FeedbackZoom, 0.4, FeedbackTurn, 90, FeedbackHue, 200),
+		"with long trail": set(FeedbackOn, 1, FeedbackGain, 0.9, FeedbackZoom, 1, TrailsOn, 1, TrailsTime, 2, TrailsHue, 40),
+	} {
+		var c Chain
+		step := s.Step(1./fps, testW, testH)
+		first := c.Next(pix, testW, testH, step, true)
+		for range int(s.StillSeconds() * fps) {
+			c.Next(pix, testW, testH, step, true)
+		}
+		rested := c.Next(pix, testW, testH, step, true)
+		if d := apart(first, rested); d < 40 {
+			t.Errorf("%s: the still picture's feedback stands still from the first, %d of 255", name, d)
+		}
+		for range 2 * fps {
+			c.Next(pix, testW, testH, step, true)
+		}
+		if d := apart(rested, c.Next(pix, testW, testH, step, true)); d > 2 {
+			t.Errorf("%s: after %.1f s it still moves by %d of 255", name, s.StillSeconds(), d)
+		}
+	}
+	if s := set(EdgesOn, 1); s.StillSeconds() > 0.2 {
+		t.Errorf("with nothing to remember it runs for %g s", s.StillSeconds())
+	}
+}

@@ -86,7 +86,7 @@ func (r *Rack) pictureSync() {
 		another = b.receive(f, sent, now, r.grid.offline) || first
 	} else if f.Still {
 		if turned || another {
-			b.resting = videochain.StillSeconds
+			b.resting = s.StillSeconds()
 		}
 		another = b.resting > 0
 		b.resting -= now - b.looked
