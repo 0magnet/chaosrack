@@ -31,12 +31,16 @@ func sineWithNoise(n int, period, noise float64, seed int64) []float64 {
 	return x
 }
 
+// lorenzTime is how many time units the Lorenz tests measure. At 200, a third of
+// the attractor's stretches have their first minimum at 0.6; at 800 none of 24 had.
+const lorenzTime = 800
+
 // lorenzSeries is one observable of a Lorenz trajectory — the x coordinate,
 // which is the case the delay-embedding literature works with. Sampled at
-// 0.05 time units, close to the rate the app's own render loop draws it at.
+// 1/15 of a time unit, close to the rate the app's own render loop draws it at.
 func lorenzSeries(t *testing.T) []float64 {
 	t.Helper()
-	p := dynamics.Trajectory("lorenz", dynamics.TrajectoryOptions{Transient: 40, Duration: 200, MaxPoints: 4000})
+	p := dynamics.Trajectory("lorenz", dynamics.TrajectoryOptions{Transient: 40, Duration: lorenzTime, MaxPoints: 12000})
 	if len(p) < 2000 {
 		t.Fatalf("the Lorenz trajectory came back %d points long; the test needs a few thousand", len(p))
 	}
@@ -150,7 +154,7 @@ func TestLorenzEmbedsInThreeDimensions(t *testing.T) {
 	// And the delay itself: Fraser & Swinney's first minimum for Lorenz is a
 	// fifth of a time unit or so, not the several-time-unit delays that fold
 	// the reconstruction back over itself.
-	if tu := float64(r.Tau) * 200 / float64(len(x)); tu < 0.05 || tu > 0.5 {
+	if tu := float64(r.Tau) * lorenzTime / float64(len(x)); tu < 0.05 || tu > 0.5 {
 		t.Errorf("τ = %.2f time units, outside the published 0.1–0.2 neighborhood", tu)
 	}
 }
