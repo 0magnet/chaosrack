@@ -1475,8 +1475,9 @@ hand — what a hand on the map does: pick puts the place where you press and dr
 ### Fractal Curve type
 
 <!-- key: p.fractalcurve-type -->
-type — the pattern each line is replaced by: Koch's curve, snowflake or anti-snowflake, Cesàro's, the quadratic one, the Minkowski sausage, Lévy's C, Heighway's dragon, the twindragon, the golden dragon, the terdragon, Gosper's flowsnake, Sierpiński's arrowhead, Peano's curve, the pentadentrite, McWorter's pentigree, Dekking's quintet curve, or the 32-segment curve.
-Or one that goes by another rule: the Moore, the Z-order or the Fibonacci word curve.
+type — the pattern each line is replaced by: Koch's curve, snowflake or anti-snowflake, Cesàro's, the quadratic one, the Minkowski sausage, Lévy's C, Heighway's dragon, the twindragon, the golden dragon, the terdragon;
+or Gosper's flowsnake, Sierpiński's arrowhead, Peano's curve, the pentadentrite, McWorter's pentigree, Dekking's quintet curve, or the 32-segment curve;
+or one that goes by another rule: the Moore, the Z-order or the Fibonacci word curve.
 
 ### Fractal Curve order
 
