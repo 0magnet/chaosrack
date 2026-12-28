@@ -28,6 +28,7 @@ type keysOutline struct {
 	ctx    js.Value
 	sets   [2]keysOutlineSet
 	live   int     // the set that is heard
+	from   float64 // the audio time it is heard from
 	quiet  float64 // the audio time the other is silent from
 	// next is what waits for that.
 	next    *outline.Cycle
@@ -157,7 +158,7 @@ func (o *keysOutline) move(now float64) {
 	o.notes = live
 	was.mixTo(outline.Mix{}, now+keysOutlineLead, keysOutlineFade)
 	s.mixTo(s.loud.Mix(o.turn), now+keysOutlineLead, keysOutlineFade)
-	o.quiet = now + keysOutlineLead + keysOutlineQuiet
+	o.from, o.quiet = now+keysOutlineLead, now+keysOutlineLead+keysOutlineQuiet
 }
 
 // keysOutlineLead is how far ahead new oscillators are set to start, so that a
@@ -244,6 +245,18 @@ func (o *keysOutline) start(ctx js.Value, v *keyVoice, hz, t0 float64) js.Value 
 	return n.out
 }
 
+// turnTo has the outline heard turned by turn from audio time now on, but not
+// before a change over, which would undo it: a model that stands still never
+// says again how it is turned.
+func (o *keysOutline) turnTo(turn [3][3]float64, now float64) {
+	if turn == o.turn {
+		return
+	}
+	o.turn = turn
+	s := &o.sets[o.live]
+	s.mixTo(s.loud.Mix(turn), max(now, o.from), keysOutlineTurn)
+}
+
 // tick follows the model: its curve, and how it is turned.
 func (o *keysOutline) tick() {
 	field := dom.Doc.Call("getElementById", OutlineFrozenID)
@@ -275,13 +288,8 @@ func (o *keysOutline) tick() {
 			turn[row][col] = float64(view.modelMat.At(row, col))
 		}
 	}
-	turned := turn != o.turn
-	o.turn = turn
 	now := o.ctx.Get("currentTime").Float()
-	if turned {
-		s := &o.sets[o.live]
-		s.mixTo(s.loud.Mix(turn), now, keysOutlineTurn)
-	}
+	o.turnTo(turn, now)
 	o.move(now)
 	if now >= o.quiet {
 		for _, n := range o.notes {

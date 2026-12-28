@@ -59,3 +59,26 @@ ctx.createGain = () => Object.assign(gain(), { disconnect() {} });`
 		t.Errorf("after the change %d sources and %d gains, want 3 and 6", n, fed)
 	}
 }
+
+// The first key pressed makes the outline's sources, and only then is it known
+// how the model is turned: the turn must not be over before it begins.
+func TestTheFirstOutlineNoteIsHeardOnAStillModel(t *testing.T) {
+	_, ctx := restrikeKeys(t, keysynth.RestrikePiano, 0)
+	js.Global().Get("Function").New("ctx", `const gain = ctx.createGain;
+ctx.createConstantSource = () => ({ offset: gain().gain, start() {} });
+ctx.createPeriodicWave = () => ({});`).Invoke(ctx)
+	var o keysOutline
+	o.source.Cycle = &outline.Cycle{Note: 1, Harmonics: [][3]complex128{{1, -1i, 0}}}
+	o.ensure(ctx)
+	o.turnTo(outline.Facing, 0.002)
+	calls := o.sets[o.live].mix[0][0].Get("offset").Get("calls")
+	last := calls.Index(calls.Length() - 1)
+	for i := range calls.Length() {
+		if c := calls.Index(i); c.Index(0).String() == "setTargetAtTime" && c.Index(2).Float() > last.Index(2).Float() {
+			t.Errorf("it goes to %v at %v, after the turn at %v", c.Index(1).Float(), c.Index(2).Float(), last.Index(2).Float())
+		}
+	}
+	if last.Index(1).Float() == 0 {
+		t.Error("the turn leaves it silent")
+	}
+}
