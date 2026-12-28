@@ -6,11 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"image"
-	"image/draw"
-	_ "image/gif"  // a still to read as the camera
-	_ "image/jpeg" // a still to read as the camera
-	_ "image/png"  // a still to read as the camera
 	"io"
 	"os"
 	"os/exec"
@@ -18,13 +13,15 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
 // DeviceDefault is the camera CAM opens natively when none is named.
 const DeviceDefault = "/dev/video0"
 
 // Open starts the camera spec names: a V4L2 device (/dev/videoN, Linux
-// only), a y4m file, a still image (.png, .jpg, .gif), or any other video
+// only), a y4m file, a still image (OpenStill), or any other video
 // file through ffmpeg, which must be on the PATH, or an Open Media
 // Transport source, omt:ADDRESS (omt.go). A file plays at its own frame
 // rate, over again from the start at its end.
@@ -38,11 +35,11 @@ func Open(spec string) (Source, error) {
 	if strings.HasPrefix(spec, "/dev/") {
 		return deviceOpen(spec)
 	}
-	switch strings.ToLower(filepath.Ext(spec)) {
-	case ".y4m":
+	switch ext := strings.ToLower(filepath.Ext(spec)); {
+	case ext == ".y4m":
 		return y4mFileOpen(spec)
-	case ".png", ".jpg", ".jpeg", ".gif":
-		return stillOpen(spec)
+	case videodeck.Picture(spec, ""):
+		return OpenStill(spec)
 	}
 	return ffmpegOpen(spec, "-stream_loop", "-1")
 }
@@ -52,31 +49,6 @@ func Open(spec string) (Source, error) {
 func OpenOnce(path string, start float64) (Source, error) {
 	return ffmpegOpen(path, "-ss", strconv.FormatFloat(start, 'f', 3, 64))
 }
-
-// still is one picture as a camera that never changes.
-type still struct{ latest }
-
-func stillOpen(path string) (Source, error) {
-	f, err := os.Open(path) //nolint:gosec // the file the operator named
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close() //nolint:errcheck // read only
-	m, _, err := image.Decode(f)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	rgba := image.NewRGBA(m.Bounds())
-	draw.Draw(rgba, rgba.Rect, m, m.Bounds().Min, draw.Src)
-	w, h := FitSize(rgba.Rect.Dx(), rgba.Rect.Dy())
-	s := &still{}
-	only := Scaled(rgba, w, h)
-	only.Still = true
-	s.put(only)
-	return s, nil
-}
-
-func (s *still) Close() error { return nil }
 
 // player plays a y4m stream at its frame rate in a goroutine of its own.
 type player struct {

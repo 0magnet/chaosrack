@@ -3,7 +3,6 @@
 package videodeck
 
 import (
-	"path"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/songdeck"
@@ -41,24 +40,30 @@ var videoTypes = map[string]string{
 	".wmv":  "video/x-ms-wmv",
 }
 
-// Type is the media type the video name is served as, "" for a file that is not
-// a video.
-func Type(name string) string { return videoTypes[strings.ToLower(path.Ext(name))] }
+// Type is the media type the video or picture name is served as, "" for a file that
+// is neither.
+func Type(name string) string {
+	if t := videoTypes[ending(name)]; t != "" {
+		return t
+	}
+	return pictureTypes[ending(name)]
+}
 
 // Video reports whether a file is a video: by its name, or by the type a browser
 // gives it, where that is not one of the Radio's songs called a video.
 func Video(name, mediaType string) bool {
-	return Type(name) != "" || strings.HasPrefix(mediaType, "video/") && !songdeck.Song(name, mediaType)
+	return videoTypes[ending(name)] != "" || strings.HasPrefix(mediaType, "video/") && !songdeck.Song(name, mediaType)
 }
 
-// FolderOpen opens the folder of videos dir, with songdeck's guards.
+// FolderOpen opens the folder of videos and pictures dir, with songdeck's guards.
 func FolderOpen(dir string) (*songdeck.Folder, error) { return songdeck.FolderOf(dir, Type) }
 
 // ServedPath is where chaosrack serve --videos has the folder: its Listing
-// there, and each video under it by its path in the folder.
+// there, and each file under it by its path in the folder.
 const ServedPath = "/videos/"
 
-// Listing is what a page is told of the folder.
+// Listing is what a page is told of the folder: its videos, and its pictures
+// among them.
 type Listing struct {
 	Videos []string `json:"videos"`
 }
