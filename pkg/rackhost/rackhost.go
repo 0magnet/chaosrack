@@ -61,8 +61,10 @@ type Rack struct {
 
 	// store is where what is saved is kept, synthPresets the synth presets
 	// saved, and synthPresetQuiet while PRST turns and moves no knob.
-	store            Store
-	synthPresets     preset.List
+	store        Store
+	synthPresets preset.List
+	// looks is the Looks bay (looks.go).
+	looks            looksDeck
 	synthPresetQuiet bool
 
 	pic   *rackpic.Picture
@@ -268,6 +270,7 @@ func New() (*Rack, error) {
 		r.calib[c.ID] = c.Value
 	}
 	r.selector = r.modelControl()
+	r.looks.start(r)
 
 	p := *cat.Picture
 	p.Gen = 1
@@ -502,6 +505,12 @@ func (r *Rack) lookSet(id string) {
 
 // set is Set with r.mu held.
 func (r *Rack) set(id, value string) error {
+	if i, ok := attractor.LooksPadOf(id); ok {
+		if value == "0" {
+			return nil
+		}
+		return r.looksPress(i)
+	}
 	if id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
 	}
@@ -1180,6 +1189,17 @@ var ErrBrowserOnly = errors.New("draws only in a browser")
 // Scene is the model as w x h pixels, each shape times as tall as wide: on
 // the chosen phosphor's tube, when one is (crt.go).
 func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
+	return r.sceneMade(w, h, shape, true)
+}
+
+// ScenePlain is Scene without the crossfade of a look, for a caller that lays it itself
+// (SceneFrame, whose frame says it).
+func (r *Rack) ScenePlain(w, h int, shape float64) (*rackpic.Image, error) {
+	return r.sceneMade(w, h, shape, false)
+}
+
+func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image, error) {
+	r.looksStep()
 	r.mu.Lock()
 	rec := r.rec.on
 	r.mu.Unlock()
@@ -1212,10 +1232,17 @@ func (r *Rack) Scene(w, h int, shape float64) (*rackpic.Image, error) {
 		r.scene.mu.Unlock()
 	}
 	if m != nil {
+		if crossed && powered {
+			r.looksBlend(m)
+		}
 		r.mu.Lock()
 		v := r.video
 		r.mu.Unlock()
-		if now := r.sound.now(); v.due(now) {
+		now := r.sound.now()
+		if _, due := r.looksOutputWants(m.W, m.H, now); due && powered {
+			r.looksOutputTake(rgbaOfPic(m), now)
+		}
+		if v.due(now) {
 			v.keep(m, now)
 		}
 	}

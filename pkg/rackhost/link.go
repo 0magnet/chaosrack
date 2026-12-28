@@ -28,6 +28,15 @@ import (
 // the rest stay as they are. reset is the controls put back to their
 // defaults that the link does not then set.
 func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []string, err error) {
+	return r.linkLoad(link, merge, linkWhole)
+}
+
+// linkWhole has linkLoad take every key of a link, and not one part of a look.
+const linkWhole attractor.LookPart = -1
+
+// linkLoad is LinkLoad, or with a part of a look the change to that part of link alone:
+// the rack's other half stays as it is.
+func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (applied, skipped, reset []string, err error) {
 	if i := strings.IndexByte(link, '#'); i >= 0 {
 		link = link[i+1:]
 	}
@@ -40,9 +49,14 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	r.focusAll()
 	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()
-	if merge {
+	switch {
+	case part != linkWhole:
+		defaults = r.lookDefaults(link, part, byKey, defaults)
+		r.lookForget(link, part, defaults)
 		defaults = nil
-	} else {
+	case merge:
+		defaults = nil
+	default:
 		r.linkForget(defaults)
 	}
 
@@ -50,21 +64,28 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 	model := ""
 	if !strings.Contains(parts[0], "=") {
 		model, parts = parts[0], parts[1:]
-		if err := r.linkModelSet(link, model); err != nil {
-			return nil, nil, nil, err
+		if part != attractor.LookPartSound {
+			if err := r.linkModelSet(link, model); err != nil {
+				return nil, nil, nil, err
+			}
 		}
 		applied = append(applied, "model="+model)
 	}
-	defer func() { // framed at what the link sets
-		r.mu.Lock()
-		r.frameAnew()
-		r.mu.Unlock()
-	}()
+	if part != attractor.LookPartSound {
+		defer func() { // framed at what the link sets
+			r.mu.Lock()
+			r.frameAnew()
+			r.mu.Unlock()
+		}()
+	}
 	for _, p := range parts {
 		if p == "" {
 			continue
 		}
 		k, v, _ := strings.Cut(p, "=")
+		if part != linkWhole && attractor.LookPartOf(k) != part {
+			continue
+		}
 		if custom.read(k, v) {
 			applied = append(applied, p)
 			continue
@@ -151,6 +172,9 @@ func (r *Rack) LinkLoad(link string, merge bool) (applied, skipped, reset []stri
 			}
 			applied = append(applied, strings.Replace(p, "="+attractor.EffectLinkRemembered, "=", 1))
 		}
+	}
+	if part == attractor.LookPartSound {
+		return applied, skipped, nil, nil
 	}
 	r.linkCustomSet(custom)
 	applied = append(applied, r.linkCellsSet(link, parts, merge)...)
@@ -365,6 +389,7 @@ func (r *Rack) linkForget(defaults map[string]string) {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.looksReset() // what is on is the link, and no look
 	r.cellsForget()
 	r.effectPanel.ForgetAll()
 	r.outline.Forget()

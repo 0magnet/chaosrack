@@ -236,10 +236,10 @@ func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 	case picturesIn(f):
 		// framegl draws no picture planes, so the CPU draws these models.
 		var m *rackpic.Image
-		if m, err = r.rack.Scene(pane.Dx(), pane.Dy(), 1); err != nil {
+		if m, err = r.rack.ScenePlain(pane.Dx(), pane.Dy(), 1); err != nil {
 			f = nil
 		} else {
-			f = &sceneframe.Frame{Image: m, Size: f.Size}
+			f = &sceneframe.Frame{Image: m, Size: f.Size, Crossfade: f.Crossfade}
 		}
 	}
 	r.sceneSet(f)

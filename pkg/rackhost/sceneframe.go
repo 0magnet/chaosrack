@@ -46,6 +46,7 @@ func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) 
 // (pkg/sceneframe): its lines and pictures at that size, with what the CPU
 // scene does to a frame after drawing it, as Scene draws it.
 func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
+	r.looksStep()
 	if m := r.scene.captured.Swap(nil); m != nil {
 		// The GPU's last picture, for the take.
 		r.mu.Lock()
@@ -60,6 +61,7 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	rec := &sceneRecord{frame: f}
 	_, err := r.drawScene(w, h, 1, rec)
 	f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
+	f.Crossfade = r.looksCrossfade(w, h)
 	r.mu.Lock()
 	p, on := r.phosphor()
 	powered := r.powered()
@@ -72,12 +74,20 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	at := r.sound.now()
 	recording := r.rec.on
 	recDue, vid := r.rec.due(at), r.video
-	if vidDue := vid.due(at); recDue || vidDue {
-		f.CaptureSize = image.Pt(recSize(w, h, 1))
+	outSize, outDue := r.looksOutputWants(w, h, at)
+	if vidDue := vid.due(at); recDue || vidDue || outDue && powered {
+		if outDue = outDue && !recDue && !vidDue && powered; outDue {
+			f.CaptureSize = outSize
+		} else {
+			f.CaptureSize = image.Pt(recSize(w, h, 1))
+		}
 		if vidDue {
 			f.CaptureSize = image.Pt(fitSize(w, h, vid.w, vid.h)) // its shape kept, letterboxed after
 		}
 		f.Capture = func(m *image.RGBA) {
+			if outDue {
+				r.looksOutputTake(m, at)
+			}
 			if recDue {
 				r.scene.captured.Store(m)
 			}
