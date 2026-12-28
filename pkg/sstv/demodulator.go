@@ -71,17 +71,20 @@ func (d *demodulator) hear(sound []float32, room int) int {
 		re, im := float32(d.turnRe)*x, float32(d.turnIm)*x
 		d.heldRe[d.at], d.heldRe[d.at+n] = re, re
 		d.heldIm[d.at], d.heldIm[d.at+n] = im, im
-		if d.at++; d.at == n {
+		d.at++
+		if d.at == n {
 			d.at = 0
 		}
 		d.turnRe, d.turnIm = d.turnRe*d.stepRe-d.turnIm*d.stepIm, d.turnRe*d.stepIm+d.turnIm*d.stepRe
-		if d.turned++; d.turned == 1024 {
+		d.turned++
+		if d.turned == 1024 {
 			// It would grow or shrink in the long run.
 			d.turned = 0
 			k := 1 / math.Hypot(d.turnRe, d.turnIm)
 			d.turnRe, d.turnIm = d.turnRe*k, d.turnIm*k
 		}
-		if d.skip++; d.skip < d.every {
+		d.skip++
+		if d.skip < d.every {
 			continue
 		}
 		d.skip = 0

@@ -1,6 +1,7 @@
 package sstv
 
 import (
+	"cmp"
 	"image"
 	"math"
 )
@@ -17,12 +18,14 @@ const (
 	pulseBelow = (toneSync + toneBlack) / 2
 	// missedMost is how many lines without a pulse end a picture.
 	missedMost = 32
+	// missedSome is how many have the pulses looked for anew, as after a gap in the sound.
+	missedSome = 3
 	// speedMost is how far the speed of a sound may be off.
 	speedMost = 0.12
 	// lookEvery is how often a header or a pulse is looked for, in seconds.
 	lookEvery = 1 * ms
 	// pulseLook is how long a stretch of sound a pulse is looked for in.
-	pulseLook = 5 * ms
+	pulseLook = 3.5 * ms
 	// headerNear is how long after a header is seen its best place is looked for.
 	headerNear = 15 * ms
 	// edgeLong is how much of either end of a scan is not read, as the filter has the
@@ -119,7 +122,7 @@ func (r *Receiver) look() {
 		r.looked += every
 		at := float64(r.looked)
 		r.headerLook(at)
-		if r.mode == nil || r.forced != nil && !r.locked {
+		if r.mode == nil || r.forced != nil && !r.locked || r.missed > missedSome {
 			r.pulsesLook(at)
 		}
 	}
@@ -265,8 +268,9 @@ func (r *Receiver) pulsesLook(at float64) {
 	}
 	first := r.pulses[0].at - m.syncLong*d.second/2
 	if r.mode != nil {
-		// A forced mode has been drawing: its next line begins with a pulse now.
+		// It goes on where it is, and its next line begins with a pulse again.
 		r.sync, r.period = first+math.Ceil((r.sync-first)/apart-0.5)*apart, apart
+		r.missed, r.headed = 0, false
 	} else {
 		r.begin(m, first, m.line*d.second/apart)
 	}
@@ -294,9 +298,9 @@ func (r *Receiver) pulsesMode() (*Mode, float64) {
 		}
 		return math.Abs(apart/second/m.line - 1)
 	}
-	if r.forced != nil {
-		if fits(r.forced) < speedMost {
-			return r.forced, apart
+	if known := cmp.Or(r.mode, r.forced); known != nil {
+		if fits(known) < speedMost {
+			return known, apart
 		}
 		return nil, 0
 	}
@@ -354,7 +358,8 @@ func (r *Receiver) read() {
 		}
 		r.sync += r.period
 		if _, _, loud := r.sound.between(begins, begins+m.line*k); loud < quietest {
-			if r.silent++; r.silent > 2 {
+			r.silent++
+			if r.silent > 2 {
 				r.mode = nil
 				return
 			}
@@ -364,7 +369,8 @@ func (r *Receiver) read() {
 		r.lineRead(begins, k)
 		r.linePaint()
 		r.changes++
-		if r.line++; r.line*m.rows >= m.High {
+		r.line++
+		if r.line*m.rows >= m.High {
 			r.line = 0
 			if r.forced == nil {
 				r.mode = nil

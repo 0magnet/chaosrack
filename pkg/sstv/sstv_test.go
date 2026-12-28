@@ -24,7 +24,7 @@ func testPicture(wide, high int) *image.RGBA {
 			c := bars[8*x/wide]
 			switch v := float64(y) / float64(high); {
 			case v > 0.85:
-				g := byte(255 * x / wide)
+				g := byte(255 * x / wide) //nolint:gosec // at most 255
 				c = [3]byte{g, g, g}
 			case v > 0.5:
 				u, w := float64(x)/float64(wide)-0.5, (v-0.67)*float64(high)/float64(wide)
@@ -153,6 +153,7 @@ func TestReception(t *testing.T) {
 		{name: "no-header", mode: "scottie2", speed: 1, from: headerLong - 0.1, most: 12},
 		{name: "no-header-36", mode: "robot36", speed: 1, from: headerLong - 0.1, most: 12},
 		{name: "no-header-pd", mode: "pd90", speed: 1, from: headerLong - 0.1, most: 12},
+		{name: "no-header-m1", mode: "martin1", speed: 1, from: headerLong - 0.1, most: 12},
 		{name: "forced", mode: "robot8", speed: 1, set: func(r *Receiver) { r.Forced = ModeOf("robot8") }, most: 12},
 		{name: "forced-no-header", mode: "robot8", speed: 1, from: headerLong - 0.05, set: func(r *Receiver) { r.Forced = ModeOf("robot8") }, most: 60},
 	} {
@@ -212,7 +213,10 @@ func TestNothingOfNoise(t *testing.T) {
 // TestRecordings draws the 48000 Hz mono float sounds in SSTV_RECORDINGS, which are
 // not here since not all may be passed on.
 func TestRecordings(t *testing.T) {
-	names, _ := filepath.Glob(filepath.Join(os.Getenv("SSTV_RECORDINGS"), "*.f32"))
+	names, err := filepath.Glob(filepath.Join(os.Getenv("SSTV_RECORDINGS"), "*.f32"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if os.Getenv("SSTV_RECORDINGS") == "" {
 		t.Skip("no SSTV_RECORDINGS")
 	}
@@ -249,4 +253,38 @@ func BenchmarkReceive(b *testing.B) {
 		hear(&r, sound)
 	}
 	b.ReportMetric(float64(b.Elapsed().Milliseconds())/float64(b.N)/(float64(len(sound))/testRate), "ms/s")
+}
+
+// A picture goes on after a gap in the sound, a few lines short.
+func TestGap(t *testing.T) {
+	for _, key := range []string{"robot36", "martin2", "pd50"} {
+		m := ModeOf(key)
+		sound := sent(m, 1)
+		at := len(sound) / 2
+		var r Receiver
+		hear(&r, append(append([]float32(nil), sound[:at]...), sound[at+int(0.71*testRate):]...))
+		pix, _ := r.Picture()
+		save(t, "gap-"+key, pix)
+		want := testPicture(m.Wide, m.High)
+		lost := int(math.Round(0.71/m.line)) * m.rows
+		from := image.Rect(0, m.High*6/10, m.Wide, m.High*9/10)
+		sum := 0.0
+		for y := from.Min.Y; y < from.Max.Y; y++ {
+			p, q := pix.RGBAAt(m.Wide/3, y), want.RGBAAt(m.Wide/3, y+lost)
+			sum += math.Abs(float64(p.G) - float64(q.G))
+		}
+		if off := sum / float64(from.Dy()); r.Mode() != m || off > 25 {
+			t.Errorf("%s: after a gap the picture is %.1f apart", key, off)
+		}
+	}
+}
+
+func BenchmarkSend(b *testing.B) {
+	s := Sender{Take: testPicture}
+	s.Start(ModeOf("martin1"))
+	out := make([]float32, testRate)
+	for b.Loop() {
+		s.Next(out, 1./testRate)
+	}
+	b.ReportMetric(float64(b.Elapsed().Milliseconds())/float64(b.N), "ms/s")
 }
