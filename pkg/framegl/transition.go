@@ -7,9 +7,9 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
 
-// passVertex is one triangle over the whole target, with its texture coordinates, 0 to 1
+// crossVertex is one triangle over the whole target, with its texture coordinates, 0 to 1
 // over the target.
-const passVertex = `#version 300 es
+const crossVertex = `#version 300 es
 out vec2 vUV;
 void main() {
 	vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -18,8 +18,8 @@ void main() {
 }
 `
 
-// passCopyFragment is a picture as it is, or the other way up for uTurned 1.
-const passCopyFragment = `#version 300 es
+// crossCopyFragment is a picture as it is, or the other way up for uTurned 1.
+const crossCopyFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uFrame;
 uniform int uTurned;
@@ -28,9 +28,9 @@ out vec4 fragColor;
 void main() { fragColor = vec4(texture(uFrame, vec2(vUV.x, uTurned == 1 ? 1.0 - vUV.y : vUV.y)).rgb, 1.0); }
 `
 
-// passColumnsFragment copies a picture pixel for pixel into the viewport it is drawn
+// crossColumnsFragment copies a picture pixel for pixel into the viewport it is drawn
 // over, for the slit scan's columns.
-const passColumnsFragment = `#version 300 es
+const crossColumnsFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uFrame;
 out vec4 fragColor;
@@ -61,11 +61,11 @@ func TransitionPassNew(gl GL) (*TransitionPass, error) {
 	var err error
 	link := func(dst *Program, fragment string, samplers []string, uniforms ...string) {
 		if err == nil {
-			*dst, err = ProgramNew(gl, passVertex, fragment, samplers, uniforms)
+			*dst, err = ProgramNew(gl, crossVertex, fragment, samplers, uniforms)
 		}
 	}
-	link(&p.copied, passCopyFragment, []string{"uFrame"}, "uTurned")
-	link(&p.columns, passColumnsFragment, []string{"uFrame"})
+	link(&p.copied, crossCopyFragment, []string{"uFrame"}, "uTurned")
+	link(&p.columns, crossColumnsFragment, []string{"uFrame"})
 	link(&p.fade, linedraw.TransitionFragment, linedraw.TransitionSamplers, linedraw.TransitionUniformNames...)
 	if err != nil {
 		return nil, err

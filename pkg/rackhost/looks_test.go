@@ -67,7 +67,7 @@ func TestALookComesOverACrossfade(t *testing.T) {
 func TestALookStoredComesBackOnTheNextRack(t *testing.T) {
 	store := mapStore{}
 	r, frame := looksRack(t, store)
-	set(t, r, "MODEL", "torus", "camera-zoom", "12", "trail-width", "3", "gen-x-freq", "300", "looks-store", "store")
+	set(t, r, "MODEL", "torus", "camera-zoom", "12", "line-width", "3", "gen-x-freq", "300", "looks-store", "store")
 	frame(0.1)
 	looksPadPress(t, r, "16")
 	frame(0.1)
@@ -86,7 +86,7 @@ func TestALookStoredComesBackOnTheNextRack(t *testing.T) {
 	looksPadPress(t, next, "16")
 	frame(0.1)
 	frame(3)
-	for _, id := range []string{"camera-zoom", "trail-width", "gen-x-freq"} {
+	for _, id := range []string{"camera-zoom", "line-width", "gen-x-freq"} {
 		if got, want := next.value(id), r.value(id); got != want {
 			t.Errorf("%s comes back as %s, want %s", id, got, want)
 		}

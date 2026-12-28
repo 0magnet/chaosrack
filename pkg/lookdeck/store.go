@@ -41,7 +41,7 @@ func storeKey(pad int) string { return "chaosrack-look-" + PadName(pad) }
 
 // PadName is what a pad is called: its bank's letter, and its number from 1.
 func PadName(pad int) string {
-	return string(rune('A'+pad/BankPads)) + strconv.Itoa(1+pad%BankPads)
+	return "ABCDEFGH"[pad/BankPads:pad/BankPads+1] + strconv.Itoa(1+pad%BankPads)
 }
 
 // storeSep is between a look's name, its state and its still, none of which has one.

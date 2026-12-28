@@ -13,7 +13,9 @@ import (
 type LookPart int
 
 const (
+	// LookPartPicture is the model's, its knobs' and the colors'.
 	LookPartPicture LookPart = iota
+	// LookPartSound is the sound sources', the Synth's, the Mixer's and the effects'.
 	LookPartSound
 	// LookPartRack is the panel's, the meters' and the clock's: no look changes it.
 	LookPartRack
@@ -189,10 +191,6 @@ func LookChange(now, look string, part LookPart) (link string, gone []string, se
 	}
 	return linkJoin(model, out), gone, settled
 }
-
-// lookPasses is how often at most a look is laid over the rack: a preset sets knobs that
-// the look then has otherwise.
-const lookPasses = 3
 
 // LookKept reports whether what link key carries goes on under a look that says nothing of
 // it.

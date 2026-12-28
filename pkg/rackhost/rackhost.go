@@ -503,14 +503,23 @@ func (r *Rack) lookSet(id string) {
 	r.paintRings()
 }
 
-// set is Set with r.mu held.
-func (r *Rack) set(id, value string) error {
+// setElsewhere is set for what is no control of the catalog's: a pad of the Looks, the
+// view, and the Grid's old controls.
+func (r *Rack) setElsewhere(id, value string) (handled bool, err error) {
 	if i, ok := attractor.LooksPadOf(id); ok {
 		if value == "0" {
-			return nil
+			return true, nil
 		}
-		return r.looksPress(i)
+		return true, r.looksPress(i)
 	}
+	if handled, err = r.viewControlSet(id, value); handled {
+		return true, err
+	}
+	return r.gridOldControl(id, value), nil
+}
+
+// set is Set with r.mu held.
+func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
 	}
@@ -521,11 +530,8 @@ func (r *Rack) set(id, value string) error {
 			return r.playModel(value)
 		}
 	}
-	if handled, err := r.viewControlSet(id, value); handled {
+	if handled, err := r.setElsewhere(id, value); handled {
 		return err
-	}
-	if r.gridOldControl(id, value) {
-		return nil
 	}
 	i, ok := r.byID[id]
 	if !ok {

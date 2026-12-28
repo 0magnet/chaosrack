@@ -475,3 +475,7 @@ func imageDataOf(pix []byte, width int) js.Value {
 	js.CopyBytesToJS(bytes, pix)
 	return js.Global().Get("ImageData").New(bytes, width)
 }
+
+// lookPasses is how often at most a look is laid over the rack: a preset sets knobs that
+// the look then has otherwise.
+const lookPasses = 3

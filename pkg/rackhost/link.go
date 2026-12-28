@@ -49,16 +49,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	r.focusAll()
 	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()
-	switch {
-	case part != linkWhole:
-		defaults = r.lookDefaults(link, part, byKey, defaults)
-		r.lookForget(link, part, defaults)
-		defaults = nil
-	case merge:
-		defaults = nil
-	default:
-		r.linkForget(defaults)
-	}
+	defaults = r.linkDefaults(link, merge, part, byKey, defaults)
 
 	var custom customLink
 	model := ""
@@ -83,16 +74,14 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 			continue
 		}
 		k, v, _ := strings.Cut(p, "=")
-		if part != linkWhole && attractor.LookPartOf(k) != part {
+		if !linkPartHas(part, k) {
 			continue
 		}
 		if custom.read(k, v) {
 			applied = append(applied, p)
 			continue
 		}
-		if uv, uerr := url.QueryUnescape(v); uerr == nil {
-			v = uv
-		}
+		v = linkUnescaped(v)
 		k, v, says := attractor.LinkKeyCurrent(link, k, v)
 		if !says {
 			continue // it says nothing any more
@@ -135,9 +124,8 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 				skipped = append(skipped, p+" ("+serr.Error()+")")
 				continue
 			}
-			for _, knob := range []string{"-hue", "-lvl"} {
-				delete(defaults, linkColorKnobs[k]+knob)
-			}
+			delete(defaults, linkColorKnobs[k]+"-hue")
+			delete(defaults, linkColorKnobs[k]+"-lvl")
 			applied = append(applied, p)
 		case linkNotesLoad[k] != nil:
 			if merr := linkNotesLoad[k](r, v); merr != nil {
@@ -412,4 +400,30 @@ func (r *Rack) linkModelSet(link, model string) error {
 	r.openingPose(r.model())
 	r.flatTurning = ""
 	return nil
+}
+
+// linkDefaults puts back what a link is about to replace, and is what remains to be put
+// back of what it does not name.
+func (r *Rack) linkDefaults(link string, merge bool, part attractor.LookPart, byKey, defaults map[string]string) map[string]string {
+	switch {
+	case part != linkWhole:
+		r.lookForget(link, part, r.lookDefaults(link, part, byKey, defaults))
+	case !merge:
+		r.linkForget(defaults)
+		return defaults
+	}
+	return nil
+}
+
+// linkPartHas reports whether a load of part takes link key k.
+func linkPartHas(part attractor.LookPart, k string) bool {
+	return part == linkWhole || attractor.LookPartOf(k) == part
+}
+
+// linkUnescaped is a link's value as it is meant, or as it stands if it cannot be read.
+func linkUnescaped(v string) string {
+	if u, err := url.QueryUnescape(v); err == nil {
+		return u
+	}
+	return v
 }
