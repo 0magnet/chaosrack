@@ -204,8 +204,9 @@ type Rack struct {
 	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
 	cam         camFeed
-	videoIn     videoFeed      // the Video bay's picture (video.go)
-	videoScopes videoScopeBank // the scopes on it (videoscopes.go)
+	videoIn     videoFeed        // the Video bay's picture (video.go)
+	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
+	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim
@@ -1276,6 +1277,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.modulate(key)
 	r.camSync()
 	r.pictureSync()
+	r.slowScanSync()
 	auto := r.value("auto-rotate") != "0"
 	flatTurning := r.flatTurning == key
 	tbc := r.value("tbc-sw") != "0"

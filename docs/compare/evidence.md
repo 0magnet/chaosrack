@@ -49,7 +49,8 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Timeline / keyframes ◐ | [docs/scenes.md](../scenes.md) | interpolated keys and the page's key editor |
 | Pitch or note tracking ◐ | [docs/models/audio.md](../models/audio.md) | "The notes heard in the sound say where the ribbon lies and what color it has" |
 | Pitch or note tracking ◐ | [manual/display.md](../../manual/display.md) | NOTE, "the note being played", as a source of color |
-| Slow-scan TV (a picture sent as sound) ✗<br>Picture played as sound (spectrogram) ✗<br>Projection mapping ✗<br>DMX / lighting ✗<br>The other columns | [docs/features.md](../features.md) | everything the rack does is listed there, and these are not in it |
+| Slow-scan TV (a picture sent as sound) ✓ | [docs/camera.md](../camera.md) | "sends the picture as sound, as radio amateurs send one to each" |
+| Picture played as sound (spectrogram) ✗<br>Projection mapping ✗<br>DMX / lighting ✗<br>The other columns | [docs/features.md](../features.md) | everything the rack does is listed there, and these are not in it |
 
 ## Synesthesia
 

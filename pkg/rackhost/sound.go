@@ -112,7 +112,8 @@ type sound struct {
 	loop   *loopBank  // the Looper (looper.go)
 	wander wanderBank // Wander (wander.go)
 	games  games
-	fx     []float32 // the games' blips, a buffer's worth
+	fx     []float32     // the games' blips, a buffer's worth
+	slow   slowScanVoice // the Slow scan's, on the same column (slowscan.go)
 	// touched is a hand having been on the rack, which lets the ball's
 	// blips be heard, as a gesture lets the page's audio start.
 	touched bool
@@ -202,6 +203,7 @@ var moduleSounds = []struct {
 }{
 	{wander.Control, (*Rack).wanderSet},
 	{attractor.EffectsControl, (*Rack).effectsSet},
+	{attractor.SlowScanSounds, (*Rack).slowScanSet},
 }
 
 // soundSet puts a control's new value into the sound, if the sound uses it,
@@ -404,7 +406,7 @@ func (s *sound) heardPowered() bool {
 			return true
 		}
 	}
-	if s.games.heard(s.touched) && s.pinned(srcFX) {
+	if (s.games.heard(s.touched) || s.slow.mode != nil) && s.pinned(srcFX) {
 		return true
 	}
 	if s.loop.sounding() {
@@ -650,10 +652,11 @@ func (s *sound) render(left, right []float32) {
 	s.loopRender(n)
 	busOn, modOn := s.rack.on(), s.mod.on()
 	own, passes := s.captured(n, busOn && s.rack.capOn() || modOn && s.mod.capOn() || s.observedCapture())
-	fxOn := s.games.sounding()
+	fxOn := s.games.sounding() || s.slow.sounding()
 	if fxOn {
 		s.fx = grown(s.fx, n)
 		s.games.render(s.fx, n)
+		s.slow.render(s.fx)
 	}
 	observing := s.observed.on
 	if observing {

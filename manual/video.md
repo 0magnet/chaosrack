@@ -206,6 +206,64 @@ The Video scopes' TURN turns only their trace, and the Picture module's COLOR co
 <!-- key: air-color -->
 Color — how strong the receiver makes the colors. At 0 the picture is black and white, and at 2 the vectorscope's dots are twice as far out, where the screen has colors that strong. It is right at 1
 
+## Slow scan
+
+<!-- key: slow-scan -->
+Slow scan — sends the picture as sound, and draws it again from the sound. Radio amateurs have sent pictures to each other like this since 1958, and the space station now and then does too. It is off as the rack opens.
+SEND takes one picture of what the Video bay has on, with its effects, and sends it line by line. A bright spot is a high tone and a dark one a low tone, with a short lower tone to mark each line. After the picture there is a short pause and then the next one, of what is on by then. With nothing on it sends the test picture.
+The sound is on the Mixer's SOUNDS column, so it is heard, and the scopes, the embeddings and the spectrogram draw it.
+The receiver hears only the sound of the rack, not the picture that was sent. So whatever happens to the sound on the way is seen: noise is snow, an echo leaves streaks, the crusher a grain, the tape's wobble makes the edges zigzag and the frequency shifter changes all the colors. Turn SOURCE of the Effects to all for that.
+It finds pictures of others too, played on this machine or into the microphone. Each begins with a header that says its mode, and one that is joined halfway is known by its line pulses.
+The model Slow-scan TV shows the received picture large. The receiver works while something is sent, while that model is on, or while RECEIVE is not at auto; otherwise nothing is worked out.
+The times and the tones are those of JL Barber's Proposal for SSTV Mode Specifications of 2000. PD 50 to PD 180, Robot 12 and Robot 24 are as its tables and real transmissions have them.
+
+### Received picture
+
+<!-- key: slow-screen -->
+The picture as it comes in, line by line, over the one before it. Under it is the mode and how much of the picture is there, and how far the signal is off its right place, in Hz, where it is. On standby nothing is listened to
+
+### Send
+
+<!-- key: slow-send -->
+Send — sends the picture as sound, in the mode the knob stands at, over and over. The fastest mode is the first and the slowest the last. The faster it is the smaller the picture, or the easier it is spoiled
+
+- <!-- key: slow-send=off --> off — nothing is sent
+- <!-- key: slow-mode=robot8 --> robot8 — Robot 8: black and white, 160 by 120, 9 seconds
+- <!-- key: slow-mode=robot12 --> robot12 — Robot 12: black and white, 160 by 120, 13 seconds
+- <!-- key: slow-mode=robot24 --> robot24 — Robot 24: color, 160 by 120, 25 seconds
+- <!-- key: slow-mode=robot36 --> robot36 — Robot 36: color, 320 by 240, 37 seconds. The quickest of the large ones
+- <!-- key: slow-mode=pd50 --> pd50 — PD 50: color, 320 by 256, 51 seconds
+- <!-- key: slow-mode=martin2 --> martin2 — Martin 2: color, 320 by 256, 59 seconds
+- <!-- key: slow-mode=scottie2 --> scottie2 — Scottie 2: color, 320 by 256, 72 seconds
+- <!-- key: slow-mode=robot72 --> robot72 — Robot 72: color, 320 by 240, 73 seconds
+- <!-- key: slow-mode=pd90 --> pd90 — PD 90: color, 320 by 256, 91 seconds
+- <!-- key: slow-mode=scottie1 --> scottie1 — Scottie 1: color, 320 by 256, 111 seconds. The one most heard on short wave in America
+- <!-- key: slow-mode=martin1 --> martin1 — Martin 1: color, 320 by 256, 115 seconds. The one most heard on short wave in Europe
+- <!-- key: slow-mode=pd120 --> pd120 — PD 120: color, 640 by 496, 127 seconds. The one the space station sends in
+- <!-- key: slow-mode=pd160 --> pd160 — PD 160: color, 512 by 400, 162 seconds
+- <!-- key: slow-mode=pd180 --> pd180 — PD 180: color, 640 by 496, 188 seconds
+- <!-- key: slow-mode=scottiedx --> scottiedx — Scottie DX: color, 320 by 256, 270 seconds. The slowest, for a signal that is hardly there
+
+### Level
+
+<!-- key: slow-level -->
+Level — how loud the picture is sent, in percent. The receiver does not mind: only how loud it is beside everything else in the sound counts
+
+### Receive
+
+<!-- key: slow-receive -->
+Receive — how the receiver knows what it hears
+
+- <!-- key: slow-receive=auto --> auto — by the header, or without one by the line pulses. Each line begins where its pulse is, so a sound that is a little too fast still gives a straight picture
+- <!-- key: slow-receive=free --> free — by the header too, but then it goes by its own clock and not by the pulses. A sound that is a little fast or slow leans to one side, as on the machines of the time
+
+At any mode it takes all it hears for a picture in that mode, so music, a voice or noise is drawn as one as well
+
+### Tune
+
+<!-- key: slow-tune -->
+Tune — how much higher the receiver takes the sound to be than it is, in Hz, as when a radio is not quite on the station. Away from 0 the picture gets too bright or too dark and its colors go wrong, and far away it is lost
+
 ## Picture
 
 <!-- key: picture -->

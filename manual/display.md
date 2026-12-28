@@ -890,7 +890,7 @@ MODEL turned with a cell chosen gives that cell a model of its own, with all of 
 Each model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.
 Every cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.
 Some models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,
-and Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Rutt-Etra, RTA and Transfer Function.
+and Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Slow-scan TV, Rutt-Etra, RTA and Transfer Function.
 Two or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.
 What is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.
 The blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.

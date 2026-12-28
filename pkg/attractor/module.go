@@ -194,6 +194,7 @@ var rackModules = []RackModule{
 	{Title: "Radio", Section: secVideo, Page: "play", InAudioRack: true},
 	modulePicture,
 	moduleBroadcast,
+	moduleSlowScan,
 	moduleVideoScope,
 }
 

@@ -286,6 +286,8 @@ func (r *Rack) hear(key string, w int) (h heard) {
 			h.quad = r.analyzers.spect.opened(w)
 			h.wide = true
 		}
+	case key == attractor.SlowScanModel:
+		r.slowScanHear(&h)
 	case isPicture(key):
 		r.videoPlaneHear(&h)
 	case key == "termanim":

@@ -261,3 +261,8 @@ Curlicues
 link | https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-steps=5000
 what | A path whose turns grow by the same angle at every step, which winds into spirals within spirals
 like | [Curlicue](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html): a web page that draws one at random each time it is opened. It has no settings.
+
+Slow scan
+link | https://chaosrack.magnetosphere.net/#slowscan&svs=robot36
+what | A picture sent as sound, as radio amateurs send one, and drawn again from what the rack's effects leave of the sound
+like | [Robot36](https://github.com/xdsopl/robot36) draws such pictures from what a phone hears, and [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends them as well. They are made for radio and have no effects between the two.

@@ -139,6 +139,33 @@ monitor shows it without sound and says so, and the models have no camera. TV
 streams are HLS, which Chromium, Brave, Edge and Safari play by themselves and
 Firefox does not. On an https page only https stations are there.
 
+## Slow scan
+
+The module Slow scan sends the picture as sound, as radio amateurs send one to each
+other, and draws it again from the sound (`pkg/sstv`). SEND is off as the rack opens;
+at a mode it takes the picture that is on, with the effects on it, sends it line by
+line, and then takes the next. The sound is on the Mixer's SOUNDS column, where the
+scopes, the embeddings and the analyzers have it as they have any other.
+
+The receiver has nothing but the rack's signal. It hears its own sender after the
+effects (SOURCE at all), so noise is snow, an echo leaves streaks, and the
+tape's wobble makes the edges zigzag. Whatever else is in the mix is a fault too. It also
+draws the pictures of others: play a recording on this machine, or put a radio beside
+the microphone and turn MIC on.
+
+- **RECEIVE** at auto knows the mode by the header each picture begins with (its VIS
+  code), or by the line pulses when it joins halfway. `free` goes by its own clock, so
+  a sound that is a little fast gives a picture that leans. At a mode it draws all
+  that it hears in that mode, music as well.
+- **TUNE** has it take the sound for higher or lower than it is, as a radio beside
+  the station does.
+
+The modes are Robot 8 to 72, Martin 1 and 2, Scottie 1, 2 and DX, and PD 50 to 180,
+with the timings of [Barber's paper](prior-art.md) of 2000. The model **Slow-scan TV**
+shows the received picture on a plane. Nothing is worked out while SEND is off,
+RECEIVE is at auto and the model is not on. A page in a tab that is not looked at
+draws nothing, so it misses what is sent meanwhile.
+
 ## What reads it
 
 The panel calls the picture "video", whichever band it comes from. In links and

@@ -49,6 +49,7 @@ var moduleScreens = map[string]func(r *Rack, w, h int) *image.RGBA{
 	attractor.VideoWaveformScreen: (*Rack).videoWaveformFrame,
 	attractor.VideoVectorScreen:   (*Rack).videoVectorFrame,
 	attractor.VideoPictureScreen:  (*Rack).videoLineFrame,
+	attractor.SlowScanScreen:      (*Rack).slowScanFrame,
 }
 
 // canvasesOf is what each canvas of the picture is, by its item: each is

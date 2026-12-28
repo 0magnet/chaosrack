@@ -386,6 +386,7 @@ var rackPortraits = map[string]rackPortrait{
 	"stlfile":    {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
 	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"ruttetra":   {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
+	"slowscan":   {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"videomusic": {link: "lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8", sound: bandSound, warm: 1, seconds: 8, still: 3.1, aspect: 1.3},
 	"colorcloud": {link: "z=-60&rot=18,30,0", turn: wholeTurn, seconds: 6},
 	"waveform3d": {link: "rot=22,32,0", turn: [3]float64{0.15, 0.6, 0}, rock: true, seconds: 5, aspect: 1.4},
@@ -514,7 +515,7 @@ var turnOnly = map[string]string{
 // they show is a whole screen.
 var fullFrame = map[string]bool{
 	"spectrogram": true, "recurrence": true, "shader": true, "rta": true, "xfer": true,
-	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true, "video": true,
+	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true, "video": true, "slowscan": true,
 }
 
 // openingStills are the flows whose still is their opening view: at the render's

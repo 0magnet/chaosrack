@@ -398,6 +398,10 @@ scope4-vpos	11.5	mini knob: ring LEDs and letter
 sect-sw	8.0	switch thumb drop shadow
 show-info	11.1	
 skin-visual	3.0	
+slow-level	4.0	
+slow-receive	4.0	
+slow-send	4.0	
+slow-tune	4.0	
 spect-fill	4.0	
 swarm-sw	4.3	switch thumb drop shadow
 sweep-hi	3.0	

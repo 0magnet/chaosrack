@@ -3750,6 +3750,14 @@ It is of what the Video bay has on, or the camera, with the picture's effects on
 MATRIX is how brightness is worked out from red, green and blue.
 It is loose points, so it has no STL: PNG and GIF take it as it looks.
 
+### Slow-scan TV
+
+<!-- key: model.slowscan -->
+Slow-scan TV — a picture drawn from sound, line by line, as radio amateurs send them. The module Slow scan, beside the Broadcast, sends what the Video bay has on and has the receiver's knobs.
+Turn its SEND to robot36 and the picture comes in 37 seconds. A recording of a real transmission played on this machine is drawn as well.
+What the rack does to the sound is done to the picture: with SOURCE of the Effects at all, try the tape, the crusher or the frequency shifter. Until a signal comes the screen is dark, and then the last picture stays.
+It is a picture on a plane, which X, Y and Z turn and ZOOM brings nearer. It has no STL.
+
 ### Transfer Function
 
 <!-- key: model.xfer -->

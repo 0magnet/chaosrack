@@ -37,6 +37,7 @@ var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThre
 func ruttModelRegister() {
 	registerGenerate("ruttetra", rutt.generate)
 	registerGenerate(modelVideo.Key, videoPlane.generate)
+	registerGenerate(modelSlowScan.Key, slowScan.generate)
 	cloudModelsRegister()
 }
 

@@ -88,6 +88,9 @@ What the rack can do, how it does it, and where the methods come from.
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.
+- **Slow scan**: the picture sent as sound, as radio amateurs send one, and drawn again
+  from the sound alone, line by line. Effects on the sound are faults of the picture,
+  and real transmissions are drawn too ([how](camera.md#slow-scan)).
 - **Atari Video Music**: the box of 1977 that showed a stereo's two channels as
   colored diamonds on a television, as a model drawn after its patent, its
   schematic and a recording of a real one ([how](models/video.md#atari-video-music)).
