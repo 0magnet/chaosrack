@@ -826,6 +826,18 @@ dy/dt = z
 dz/dt = −az − y + b sin x
 ```
 
+### Diode Jerk
+
+<!-- key: model.diodejerk -->
+Diode Jerk — J. C. Sprott, 2011.
+One ordinary diode makes the bend in this circuit, and its exponential law is the only one in the equations that isn't a straight line. b is the voltage over which the diode's current grows by e.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −z − x − a exp(y/b − 20.72)
+```
+
 ### Sprott HJ2
 
 <!-- key: model.hj2 -->
@@ -957,6 +969,33 @@ The drive's phase runs round the big ring the figure is wound on, and Model Out 
 ```text
 dx/dt = y
 dy/dt = −γy − x − β sin 2πx + dc + ac cos ωt
+```
+
+### Anishchenko-Astakhov
+
+<!-- key: model.anishchenko -->
+Anishchenko-Astakhov — The noise generator that V. S. Anishchenko and V. V. Astakhov built from an amplifier and a rectifier.
+The rectifier lets only the positive half of x through, so each swing winds outward until the last equation holds it back.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = mx + y − xz
+dy/dt = −x
+dz/dt = −gz + gmax(x,0)x
+```
+
+### Cellular Neural Network
+
+<!-- key: model.cellneural -->
+Cellular Neural Network — Three cells of a network, each joined to the others, by P. Arena, R. Caponetto, L. Fortuna and D. Porto, 1998.
+Each cell's output follows its state between −1 and 1 and stays there beyond.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = −x + d f(x) − b(f(y) + f(z))
+dy/dt = −y − b f(x) + c f(y) − a f(z)
+dz/dt = −z − b f(x) + a f(y) + f(z)
+f(v) = (|v + 1| − |v − 1|)/2
 ```
 
 ### Liu Xing-Yun Attractor
@@ -1213,6 +1252,241 @@ A wide spiral winds down into a small tube beside it.
 dx/dt = −y + x² − y²
 dy/dt = −xz
 dz/dt = ax² + xy
+```
+
+### Tigan
+
+<!-- key: model.tigan -->
+Tigan — The Tigan system, or T system, which G. Tigan made from Lorenz's by leaving one term out, and studied with D. Opris in 2008.
+It has the two wings, and a wide seam where they cross.
+
+```text
+dx/dt = a(y − x)
+dy/dt = (c − a)x − axz
+dz/dt = −bz + xy
+```
+
+### Liu
+
+<!-- key: model.liu -->
+Liu — A flow of 2004 by C. Liu, T. Liu, L. Liu and K. Liu, in which the square of x stands where Lorenz has the product of x and y.
+Two tall wings share one foot.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = bx − kxz
+dz/dt = −cz + hx²
+```
+
+### Zhou-Chen
+
+<!-- key: model.zhouchen -->
+Zhou-Chen — A flow of 2004 by T. Zhou and G. Chen, whose attractor lies in three layers, one over the other.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = ax + by + yz
+dy/dt = cy − xz + dyz
+dz/dt = kz − xy
+```
+
+### Arneodo-Coullet-Tresser
+
+<!-- key: model.act -->
+Arneodo-Coullet-Tresser — A flow of 1981 by A. Arneodo, P. Coullet and C. Tresser, a possible way for turbulence to begin.
+Its two wings are long and narrow, and one is often far taller than the other.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(x − y)
+dy/dt = −4ay + xz + mx³
+dz/dt = −daz + xy + bz²
+```
+
+### Yu-Wang
+
+<!-- key: model.yuwang -->
+Yu-Wang — F. Yu and C. Wang put an exponential of x times y into Lorenz's last equation in 2012.
+The path is thrown high whenever x and y grow together, so the figure is very tall and thin.
+
+```text
+dx/dt = a(y − x)
+dy/dt = bx − cxz
+dz/dt = exp(xy) − dz
+```
+
+### Yu-Wang Cosh
+
+<!-- key: model.yuwang2 -->
+Yu-Wang Cosh — Yu and Wang's second system, of 2013, with a hyperbolic cosine where the first has the exponential.
+
+```text
+dx/dt = a(y − x)
+dy/dt = bx − cxz
+dz/dt = cosh(xy) − dz
+```
+
+### Thin Butterfly
+
+<!-- key: model.thinbutterfly -->
+Thin Butterfly — A butterfly with one constant and one damping, by C. Li and J. C. Sprott, 2013.
+For some settings of its two knobs, points of rest and small loops lie beside the butterfly, and where the path starts decides which of them it finds.
+
+```text
+dx/dt = y + yz
+dy/dt = −xz + yz
+dz/dt = −az − xy + b
+```
+
+### Four Wings
+
+<!-- key: model.fourwings -->
+Four Wings — Four wings from four products, by C. Li, I. Pehlivan, J. C. Sprott and A. Akgul, 2015.
+Two of the wings are large and two are small, which are built another way.
+
+```text
+dx/dt = ax + y + yz
+dy/dt = −xz + yz
+dz/dt = −z − mxy + b
+```
+
+### Sprott VB5
+
+<!-- key: model.vb5 -->
+Sprott VB5 — C. Li and J. C. Sprott listed in 2016 the simplest flows in which one variable, here x, stands alone in one equation only.
+A constant added there moves the whole figure along x and changes nothing else.
+This one has two scrolls round a common stem.
+
+```text
+dx/dt = ayz
+dy/dt = 1 − z²
+dz/dt = x + yz
+```
+
+### Sprott VB6
+
+<!-- key: model.vb6 -->
+Sprott VB6 — Another of Li and Sprott's movable flows of 2016, a disc with a fin that stands on its edge.
+
+```text
+dx/dt = 1 − yz
+dy/dt = az² − yz
+dz/dt = x
+```
+
+### Sprott VB14
+
+<!-- key: model.vb14 -->
+Sprott VB14 — Another of Li and Sprott's movable flows of 2016.
+The path climbs in a stack of loose loops and falls back to a small one.
+
+```text
+dx/dt = 1 − ayz
+dy/dt = z² − z
+dz/dt = x − bz
+```
+
+### Sprott VB16
+
+<!-- key: model.vb16 -->
+Sprott VB16 — Another of Li and Sprott's movable flows of 2016, one band that is folded along a straight edge.
+
+```text
+dx/dt = y
+dy/dt = −az − yz
+dz/dt = x + y² − bz
+```
+
+### Sprott VB17
+
+<!-- key: model.vb17 -->
+Sprott VB17 — Another of Li and Sprott's movable flows of 2016, a wide shell with a small curl at its top.
+
+```text
+dx/dt = yz
+dy/dt = az − y − z²
+dz/dt = x − bz
+```
+
+### Sprott VB18
+
+<!-- key: model.vb18 -->
+Sprott VB18 — Another of Li and Sprott's movable flows of 2016.
+The path never crosses the plane where y is 0, so the shell stands on a flat foot.
+
+```text
+dx/dt = az + y² − 1
+dy/dt = byz
+dz/dt = −x − z
+```
+
+### Sprott VB19
+
+<!-- key: model.vb19 -->
+Sprott VB19 — Another of Li and Sprott's movable flows of 2016, a cone from which the path makes a few wide turns now and then.
+
+```text
+dx/dt = z² − ay − yz
+dy/dt = z
+dz/dt = x − bz
+```
+
+### Sprott VB20
+
+<!-- key: model.vb20 -->
+Sprott VB20 — Another of Li and Sprott's movable flows of 2016.
+The path runs round a ring, and on one side of it shakes in a comb of quick loops.
+
+```text
+dx/dt = z − 1
+dy/dt = az² − byz
+dz/dt = y² − x
+```
+
+### Sprott VB21
+
+<!-- key: model.vb21 -->
+Sprott VB21 — Another of Li and Sprott's movable flows of 2016, a flat spiral with a lip.
+
+```text
+dx/dt = ayz − y²
+dy/dt = z − by − z²
+dz/dt = x
+```
+
+### Sprott VB22
+
+<!-- key: model.vb22 -->
+Sprott VB22 — Another of Li and Sprott's movable flows of 2016, a ring with one side bent up.
+
+```text
+dx/dt = y − ay² − yz
+dy/dt = bz² − y
+dz/dt = x
+```
+
+### Sprott VB23
+
+<!-- key: model.vb23 -->
+Sprott VB23 — Another of Li and Sprott's movable flows of 2016, a spiral disc under a tall sail.
+
+```text
+dx/dt = z² − 1
+dy/dt = az² + byz
+dz/dt = x − y²
+```
+
+### Sprott VB24
+
+<!-- key: model.vb24 -->
+Sprott VB24 — The last of Li and Sprott's movable flows of 2016.
+The path winds up through a tower of flat loops and comes down outside it.
+
+```text
+dx/dt = az² − yz
+dy/dt = z² − b
+dz/dt = x − z²
 ```
 
 ### Sprott NE3
@@ -1939,6 +2213,167 @@ dy/dt = z
 dz/dt = ax² + bxy − cy² + xz
 ```
 
+### Faghani IE5
+
+<!-- key: model.ie5 -->
+Faghani IE5 — Z. Faghani, F. Nazarimehr, S. Jafari and J. C. Sprott looked in 2020 for chaotic flows whose equilibrium has three equal eigenvalues, here all of them 0.
+This one draws a long, thin blade.
+
+```text
+dx/dt = z
+dy/dt = z − y
+dz/dt = −y + z + ax² − bxy + cxz
+```
+
+### Faghani IE7
+
+<!-- key: model.ie7 -->
+Faghani IE7 — Another of the flows of 2020 with three equal eigenvalues.
+Two rings lie across each other, and the path goes from one to the other.
+
+```text
+dx/dt = −z
+dy/dt = −x + z
+dz/dt = −ax² + by² + cyz
+```
+
+### Rössler Prototype 4
+
+<!-- key: model.rossler4 -->
+Rössler Prototype 4 — O. E. Rössler is known for one attractor, but he gave four prototypes in 1979, and this is the last.
+Its only bend is y², and the path makes one spiral with a fold.
+
+```text
+dx/dt = −y − z
+dy/dt = x
+dz/dt = a(y − y²) − bz
+```
+
+### Wang-Chen
+
+<!-- key: model.wangchen -->
+Wang-Chen — X. Wang and G. Chen, 2011.
+Its one point of rest is stable, so a path that starts near it comes to rest, and yet from other places the path is chaotic.
+No look at the point of rest alone would tell.
+
+```text
+dx/dt = yz + a
+dy/dt = x² − y
+dz/dt = 1 − bx
+```
+
+### San-Um-Srisuchinwong
+
+<!-- key: model.sanum -->
+San-Um-Srisuchinwong — W. San-um and B. Srisuchinwong, 2012.
+It is built from a tanh, a product and a corner, with one knob, and gives two wings.
+
+```text
+dx/dt = y − x
+dy/dt = −z tanh(x)
+dz/dt = −a + xy + |y|
+```
+
+### Sprott 2020
+
+<!-- key: model.sprottmore -->
+Sprott 2020 — From J. C. Sprott's note of 2020, which asks whether more examples of chaos are needed.
+One term only ever has the sign of z, so the path turns a sharp corner each time it crosses the plane where z is 0.
+The sign is a steep tanh, whose steepness is the knob.
+
+```text
+dx/dt = y
+dy/dt = −x − y tanh(kz)
+dz/dt = y² − exp(−x²)
+```
+
+### Circle of Rest
+
+<!-- key: model.circlerest -->
+Circle of Rest — T. Gotthans, J. C. Sprott and J. Petržela, 2016.
+All its points of rest lie on a circle, so it has endlessly many.
+The path goes round without coming to rest on any of them.
+
+```text
+dx/dt = z
+dy/dt = −z(ay + by² + xz)
+dz/dt = x² + y² − 1
+```
+
+### Square of Rest
+
+<!-- key: model.squarerest -->
+Square of Rest — The second flow of Gotthans, Sprott and Petržela, 2016, whose points of rest make a square.
+It has corners where the other has curves, which made it easier to build as a circuit.
+
+```text
+dx/dt = z
+dy/dt = −z(ay + b|y|) − x|z|
+dz/dt = |x| + |y| − 1
+```
+
+### Crossed Lines
+
+<!-- key: model.crossedlines -->
+Crossed Lines — A flow of J. C. Sprott's of 2015 which runs the same backwards in time when it is seen in a mirror.
+So it has an attractor on one side of the plane z = 0 and, on the other, its mirror image, which drives paths away.
+
+```text
+dx/dt = −yz
+dy/dt = (ax + y + z²)z
+dz/dt = x − x³
+```
+
+### Kissing Pair
+
+<!-- key: model.kisses -->
+Kissing Pair — J. C. Sprott, 2014.
+The plane where x is 0 can't be crossed, so there are two attractors, one on each side, which come as close to each other as you like and never touch.
+This is the one on the right.
+
+```text
+dx/dt = x − xy
+dy/dt = z
+dz/dt = −y − az + x²
+```
+
+### One Point of Rest
+
+<!-- key: model.perpetual -->
+One Point of Rest — F. Nazarimehr, S. Jafari, S. M. R. H. Golpayegani and J. C. Sprott, 2017.
+It has one point of rest and no perpetual point, which is a place where the acceleration is zero and the speed is not.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −x − ax²y − x²z
+```
+
+### Hidden Symmetry
+
+<!-- key: model.cs4 -->
+Hidden Symmetry — C. Li, J. C. Sprott and H. Xing, 2017, a flow made to be doubled.
+When x in its last line is replaced by |x| − 3, a second attractor appears that is its mirror image.
+Here is the one it starts from.
+
+```text
+dx/dt = y² − az²
+dy/dt = −z² − by + c
+dz/dt = yz + x
+```
+
+### Adjustable Dimension
+
+<!-- key: model.abslabyrinth -->
+Adjustable Dimension — B. Munmuangsaen, J. C. Sprott and others, 2015.
+The knob b sets how much is lost on the way round, and with it the dimension of the attractor, which goes smoothly from 2 at one end to 3 at b = 0, where nothing is lost.
+
+```text
+dx/dt = y − bx
+dy/dt = yz − x
+dz/dt = a − |y|
+```
+
 ### Stokes Drop
 
 <!-- key: model.stokesdrop -->
@@ -2005,6 +2440,67 @@ dy/dt = −δx − z + γz(x cos c + y sin c) − y/T2
 dz/dt = y − γ sin c (x² + y²) − (z − 1)/T1
 ```
 
+### Ueda Oscillator
+
+<!-- key: model.ueda -->
+Ueda Oscillator — The oscillator in which Y. Ueda saw a strange attractor in 1961, on an analog computer, and was not believed for years.
+It is a stiff spring with a little friction, pushed back and forth.
+The drive's phase runs round the big ring the figure is wound on, and Model Out plays x itself.
+
+```text
+dx/dt = y
+dy/dt = −x³ − ky + b cos t
+```
+
+### Driven Seventh Power
+
+<!-- key: model.drivenseventh -->
+Driven Seventh Power — H. P. W. Gottlieb and J. C. Sprott, 2001.
+A spring that pulls back with the seventh power of its length, which is close to a ball between two walls, pushed by a pure tone and with no friction.
+It has no attractor, and the path fills a region.
+The drive's phase runs round the big ring the figure is wound on.
+
+```text
+dx/dt = y
+dy/dt = −x⁷ + a sin ωt
+```
+
+### Ice Ages
+
+<!-- key: model.iceages -->
+Ice Ages — I. Daruka and P. D. Ditlevsen's model of the ice ages, 2016. x is the climate's hidden state and y its temperature, and the drive is the slow change of the Earth's tilt, every 41,000 years.
+The climate does not answer every turn of the drive in the same way.
+The drive's phase runs round the big ring the figure is wound on.
+
+```text
+dx/dt = ly
+dy/dt = −(a − x + x³) − ky − gx sin ωt
+```
+
+### Driven Neurons
+
+<!-- key: model.pulsedneurons -->
+Driven Neurons — Endlessly many neurons that all hear one another, reduced to two numbers by E. Montbrió, D. Pazó and A. Roxin in 2015. x is how often they fire and y their mean voltage.
+A slow wave from outside makes them fire in bursts that never repeat.
+The drive's phase runs round the big ring the figure is wound on.
+
+```text
+dx/dt = d/π + 2xy
+dy/dt = y² − h + jx + g sin ωt − (πx)²
+```
+
+### Wilson-Cowan
+
+<!-- key: model.wilsoncowan -->
+Wilson-Cowan — H. R. Wilson and J. D. Cowan's pair of 1972, neurons that excite and neurons that hold back, with a drive on the first.
+The constants are those of M. Yoshikawa, K. Ono and T. Ueta, 2023.
+The drive's phase runs round the big ring the figure is wound on.
+
+```text
+dx/dt = −x + 1/(1 + exp(1 − ax + ay − g cos ωt))
+dy/dt = −y + 1/(1 + exp(b − ax − dy))
+```
+
 ### Injected Laser
 
 <!-- key: model.injectedlaser -->
@@ -2055,6 +2551,53 @@ I is what comes in, J how strongly they drive one another and T how long they st
 dx/dt = D/(π(1 + β)) + 2xy
 dy/dt = y² − π²x² + I + Jx − z
 dz/dt = (−(1 + β)z + β(I + Jx)) / T
+```
+
+### Tumor and Immunity
+
+<!-- key: model.tumor -->
+Tumor and Immunity — M. Itik and S. P. Banks, 2010. x is a tumor's cells, y the healthy ones and z the immune system's, which eat one another as animals do in a food chain.
+The tumor shrinks almost to nothing and comes back, at times nobody can tell long before.
+
+```text
+dx/dt = x(1 − x) − axy − bxz
+dy/dt = ry(1 − y) − cxy
+dz/dt = sxz/(x + 1) − dxz − kz
+```
+
+### Three Genes
+
+<!-- key: model.genemotif -->
+Three Genes — Three genes that switch one another on and off, one of the smallest networks with chaos that Z. Zhang and others found in 2012.
+The knob h sets how much of a protein it takes to switch a gene.
+
+```text
+dx/dt = h/(y³ + h) − x
+dy/dt = x³h/((x³ + h)(z³ + h)) − y
+dz/dt = z³h/((z³ + h)(x³ + h)) − z
+```
+
+### Canard Spikes
+
+<!-- key: model.canard -->
+Canard Spikes — A nerve cell with inertia, by M. Ciszak, S. Balle, O. Piro and F. Marino, 2022.
+Small swings grow slowly until one of them turns into a full spike, and how many it takes is never the same.
+
+```text
+dx/dt = z
+dy/dt = −f(x − a)
+dz/dt = (y + x − x³/3 − z)/k
+```
+
+### Willamowski-Rössler
+
+<!-- key: model.willamowski -->
+Willamowski-Rössler — K.-D. Willamowski and O. E. Rössler, 1980, a chemical reaction with chaos in which every step is one that molecules could really take, two at most at a time. x, y and z are amounts, which can't go below zero.
+
+```text
+dx/dt = ax − bx² − xy − xz
+dy/dt = xy − cy
+dz/dt = −xz + dz − kz²
 ```
 
 ### Hyper-Xu
@@ -2139,6 +2682,320 @@ dx/dt = z
 dy/dt = w
 dz/dt = −x − 2λxy
 dw/dt = −y − λ(x² − y²)
+```
+
+### Hyperjerk 7 (4D)
+
+<!-- key: model.hyperjerk7 -->
+Hyperjerk 7 (4D) — K. E. Chlouverakis and J. C. Sprott's equations of 2006 have a fourth derivative on their left, one beyond the jerk.
+This is their equation 7, with a square for its bend.
+The plot is x, its speed and its acceleration.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − by + c(x² − 1)
+```
+
+### Hyperjerk 10a (4D)
+
+<!-- key: model.hyperjerk10a -->
+Hyperjerk 10a (4D) — Equation 10a of Chlouverakis and Sprott's hyperjerks, 2006.
+The acceleration is multiplied by x squared, and the path fills a round drum.
+The paper prints the terms with x and with x²x″ on the right with plus signs.
+With minus signs, as in its next equation, the path stays and has the exponent it gives.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − by − cx − x²z
+```
+
+### Hyperjerk 12 (4D)
+
+<!-- key: model.hyperjerk12 -->
+Hyperjerk 12 (4D) — Equation 12 of Chlouverakis and Sprott's hyperjerks, 2006, with four bends and very little damping.
+Paths part in two directions at once, which is what hyperchaos means.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −aw + (bx − cz)z² − y³ − dx³
+```
+
+### Hyperjerk 13 (4D)
+
+<!-- key: model.hyperjerk13 -->
+Hyperjerk 13 (4D) — Equation 13 of Chlouverakis and Sprott's hyperjerks, 2006, with one knob and seven terms.
+They took it for the simplest hyperchaotic flow there is.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −x⁴w − az − y − x
+```
+
+### Hyperjerk 15 (4D)
+
+<!-- key: model.hyperjerk15 -->
+Hyperjerk 15 (4D) — Equation 15 of Chlouverakis and Sprott's hyperjerks, 2006, with one knob, in which the speed is squared.
+It is one of the two they took for the simplest chaotic hyperjerks.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −w − az − y² − x
+```
+
+### Hyper-Li-Chen (4D)
+
+<!-- key: model.hyperlichen -->
+Hyper-Li-Chen (4D) — Y. Li, W. K. S. Tang and G. Chen, 2005.
+A fourth variable is fed back into Chen's system, and paths then part in two directions at once.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x) + w
+dy/dt = dx + cy − xz
+dz/dt = xy − bz
+dw/dt = yz + rw
+```
+
+### Hyper-Gao (4D)
+
+<!-- key: model.hypergao -->
+Hyper-Gao (4D) — T. Gao, Z. Chen, Z. Yuan and G. Chen, 2006, another way to feed a fourth variable back into Chen's system.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = dx − xz + cy − w
+dz/dt = xy − bz
+dw/dt = x + k
+```
+
+### Hyper-Wang-Liu (4D)
+
+<!-- key: model.hyperwangliu -->
+Hyper-Wang-Liu (4D) — F.-Q. Wang and C.-X. Liu's fourth variable of 2006 for Liu's system, whose two tall wings it keeps.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = bx − kxz + w
+dz/dt = −cz + hx²
+dw/dt = −dx
+```
+
+### Hyper-Lorenz (4D)
+
+<!-- key: model.hyperjia -->
+Hyper-Lorenz (4D) — Q. Jia, 2007.
+Lorenz's own equations with a fourth variable, whose knob r feeds it back.
+The butterfly keeps its two wings and grows a second skin.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x) + w
+dy/dt = cx − y − xz
+dz/dt = xy − bz
+dw/dt = −xz + rw
+```
+
+### Hyper-Gao 2 (4D)
+
+<!-- key: model.hypergao2 -->
+Hyper-Gao 2 (4D) — T. Gao, G. Chen, Z. Chen and S. Cang, 2007, another fourth variable for Lorenz's system, which they also built as a circuit.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = cx + y − xz − w
+dz/dt = xy − bz
+dw/dt = kyz
+```
+
+### Hyper-Niu (4D)
+
+<!-- key: model.hyperniu -->
+Hyper-Niu (4D) — Y. Niu, X. Wang, M. Wang and H. Zhang, 2010, a fourth variable for a system with three products.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x) + yz
+dy/dt = cx − y − xz + w
+dz/dt = xy − bz
+dw/dt = −xz + rw
+```
+
+### Hyper-Dadras (4D)
+
+<!-- key: model.hyperdadras -->
+Hyper-Dadras (4D) — S. Dadras, H. R. Momeni, G. Qi and Z. Wang, 2012.
+It has four wings and one point of rest.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = ax − yz + w
+dy/dt = xz − by
+dz/dt = xy − cz + xw
+dw/dt = −y
+```
+
+### Hyper-Li (4D)
+
+<!-- key: model.hyperli -->
+Hyper-Li (4D) — Y. Li, X. Liu, G. Chen and X. Liao, 2011, Lorenz's equations with a simple feedback through a fourth variable.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = −xz + bx − cy + w
+dz/dt = xy − dz
+dw/dt = −ky − rw
+```
+
+### Hyper-Wan (4D)
+
+<!-- key: model.hyperwan -->
+Hyper-Wan (4D) — Z. Wan and others, 2014.
+It draws more wings or fewer, as its constants are set.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = −ax + yz + y
+dy/dt = cy − xz + dz − w
+dz/dt = bxy − hz + yw
+dw/dt = y
+```
+
+### Hyper-Li-Xiong (4D)
+
+<!-- key: model.hyperli14 -->
+Hyper-Li-Xiong (4D) — C. Li, J. Xiong and W. Li, 2014, a hyperchaotic flow with two plain wings.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x) + yz
+dy/dt = cx − xz + kw
+dz/dt = −bz + xy + hw
+dw/dt = −dy
+```
+
+### Hyper-Pang (4D)
+
+<!-- key: model.hyperpang -->
+Hyper-Pang (4D) — S. Pang and Y. Liu, 2011, a fourth variable for Lü's system, which is fed by x and y together.
+The plot is its x, y and z.
+The equations are as the survey of A. Lassoued and O. Boubaker prints them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = cy − xz + w
+dz/dt = xy − bz
+dw/dt = −kx − hy
+```
+
+### Hyper-Bao (4D)
+
+<!-- key: model.hyperbao -->
+Hyper-Bao (4D) — B. Bao and Z. Liu, 2008, another fourth variable for Lü's system.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x) + w
+dy/dt = cy − xz
+dz/dt = xy − bz
+dw/dt = kx + dyz
+```
+
+### Hyper-Cai (4D)
+
+<!-- key: model.hypercai -->
+Hyper-Cai (4D) — G. Cai and J. Huang, 2007, a chaotic model of a money market, in which the square of y takes the place of a product.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = bx + cy − xz + w
+dz/dt = −dz + y²
+dw/dt = −kx
+```
+
+### Hyper-Qi (4D)
+
+<!-- key: model.hyperqi -->
+Hyper-Qi (4D) — G. Qi, M. A. van Wyk, B. J. van Wyk and G. Chen, 2008.
+Its paths part faster than those of any other flow here, and it draws a tangle of rings.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x) + yz
+dy/dt = b(x + y) − xz
+dz/dt = −cz − kw + xy
+dw/dt = −dw + hz + xy
+```
+
+### Qi (4D)
+
+<!-- key: model.qi4 -->
+Qi (4D) — G. Qi, S. Du, G. Chen and others, 2005.
+Each of its four equations holds the product of the three other variables.
+The plot is its x, y and z.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x) + yzw
+dy/dt = b(x + y) − xzw
+dz/dt = −cz + xyw
+dw/dt = −dw + xyz
+```
+
+### Lorenz-Stenflo (4D)
+
+<!-- key: model.lorenzstenflo -->
+Lorenz-Stenflo (4D) — L. Stenflo, 1996.
+Waves in the air that the Earth's turning takes part in, which gives Lorenz's equations a fourth.
+The knob d is that turning, and without it Lorenz's own three are left.
+The plot is its x, y and z.
+
+```text
+dx/dt = a(y − x) + dw
+dy/dt = cx − xz − y
+dz/dt = xy − bz
+dw/dt = −x − aw
+```
+
+### Nuclear Quadrupole (4D)
+
+<!-- key: model.quadrupole -->
+Nuclear Quadrupole (4D) — V. Baran and A. A. Raduta, 1998, the shaking of an atomic nucleus that is no longer round. x and y are two ways of being out of round, z and w their speeds.
+Nothing is lost, so there is no attractor, and three walls hold the path in a triangle.
+The equations are as the library DynamicalSystems.jl prints them.
+
+```text
+dx/dt = az
+dy/dt = aw
+dz/dt = −ax + b(x² − y²) − dx(x² + y²)
+dw/dt = −ay − 2bxy − dy(x² + y²)
 ```
 
 ### Takens Delay Embedding

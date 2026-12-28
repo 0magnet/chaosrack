@@ -66,6 +66,16 @@ var namedFlowsJerk = []*NamedFlow{
 		Source: "Sprott, Phys. Lett. A 266 (2000) 19", Check: FlowCheckRead,
 	},
 	{
+		Key: "diodejerk", Label: "Diode Jerk", Family: FamilyJerk, Set: "circuit", Ring: "diode",
+		Constants: []FlowConstant{{"a", "a", 1, 0.7, 1.3, 0.002}, {"b", "b", 0.026, 0.018, 0.034, 0.0001}},
+		Equations: [4]string{"y", "z", "-z - x - a*exp(y/b - 20.72)", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return y, z, -z - x - float64(k[0])*math.Exp(y/float64(k[1])-20.72), 0
+		},
+		Start: [4]float32{-0.0592, -0.744, -0.308}, Step: 0.01, Pose: [3]float64{-29, 34, 0},
+		Source: "Sprott, IEEE Trans. Circuits Syst. II 58 (2011) 240", Check: FlowCheckRead,
+	},
+	{
 		Key: "hj2", Label: "Sprott HJ2", Family: FamilyJerk, Set: "hj", Ring: "2",
 		Constants: []FlowConstant{{"a", "a", 1.25, 0.99, 1.6, 0.002}, {"b", "b", 0.6, 0.42, 0.78, 0.002}, {"c", "c", 1, 0.7, 1.3, 0.002}},
 		Equations: [4]string{"y", "z", "-a*tanh(100*x) - y - b*z - c", ""},

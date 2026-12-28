@@ -78,6 +78,14 @@ var FlowSets = []FlowSet{
 	{"ce", "Sprott CE2–CE4"},
 	{"es", "Sprott ES2–ES12"},
 	{"nh", "Sprott NHA–NHI"},
+	{"near", "Lorenz's Relatives"},
+	{"vb", "Sprott VB5–VB24"},
+	{"ie", "Faghani IE5, IE7"},
+	{"short", "Short Equations"},
+	{"driven", "Driven Oscillators"},
+	{"life", "Living Things"},
+	{"hyperjerks", "Hyperjerks (4D)"},
+	{"hyper", "Flows of Four Variables"},
 }
 
 // FlowCheck is how a flow's equations were checked.
@@ -110,11 +118,19 @@ var FlowPublished = map[string]float64{
 	"es2": 0.0644, "es3": 0.0661, "es4": 0.056, "es5": 0.1242, "es6": 0.0294, "es9": 0.0388,
 	"es12": 0.0068, "nha": 0.1127, "nhb": 0.1476, "nhc": 0.1028, "nhf": 0.1629, "nhg": 0.0389,
 	"nhh": 0.1503, "nhi": 0.1575, "circuitabs": 0.0362, "se19": 0.0241, "se23": 0.0159, "ne5": 0.0168,
-	"sl5": 0.0748,
+	"sl5":           0.0748,
+	"thinbutterfly": 0.1528, "fourwings": 0.409, "vb5": 0.1271, "vb6": 0.0717, "vb14": 0.151, "vb16": 0.0454,
+	"vb17": 0.0947, "vb18": 0.1155, "vb19": 0.1183, "vb20": 0.2033, "vb21": 0.1107, "vb22": 0.0689,
+	"vb23": 0.1223, "vb24": 0.1144, "ie5": 0.0887, "ie7": 0.0369, "cs4": 0.1191, "abslabyrinth": 0.2086,
+	"ueda": 0.1034, "drivenseventh": 0.198, "hyperjerk7": 0.185, "hyperjerk10a": 0.37, "hyperjerk12": 0.141, "hyperjerk13": 0.132,
+	"hyperjerk15": 0.031, "hyperniu": 1.4164, "hyperdadras": 1.844, "hyperwan": 2.108, "hyperli14": 1.2306, "hyperpang": 1.4106,
 }
 
 // NamedFlows are the flows, those of a family together and in it those of a set.
-var NamedFlows = namedFlowsSorted(namedFlowsAlone, namedFlowsJerk, namedFlowsQuadratic, namedFlowsRest)
+var NamedFlows = namedFlowsSorted(
+	namedFlowsAlone, namedFlowsCircuits, namedFlowsJerk, namedFlowsNear, namedFlowsQuadratic,
+	namedFlowsRest, namedFlowsShort, namedFlowsDriven, namedFlowsFour,
+)
 
 // namedFlowsAlone are the ones in no set.
 var namedFlowsAlone = []*NamedFlow{
