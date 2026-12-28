@@ -111,6 +111,31 @@ link | https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&p.mandelbrot-bulb=5&
 what | The way one point takes under z² + c, with the set's outline
 like | [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explorer): click in the set to see and hear a point's path. For Windows.
 
+Fractal Curve
+link | https://chaosrack.magnetosphere.net/#fractalcurve
+what | Sixteen curves that are made of smaller copies of themselves, from Koch's snowflake to the dragons, folded up from a plain line and played as a sound
+like | [lindsvg](https://amphiluke.github.io/lindsvg/): draws such curves from rules that you can change, with many ready made. Silent.
+
+Rough Wave
+link | https://chaosrack.magnetosphere.net/#roughwave
+what | Waves on waves on waves, such as Weierstrass's line without a direction anywhere, drawn and heard
+like | [A script on Dittytoy](https://dittytoy.net/ditty/15993f4a4b) plays Weierstrass's in the browser, from its code. It has no picture of it.
+
+Fractal Tree and Circle Packing
+link | https://chaosrack.magnetosphere.net/#fractaltree
+what | Branches on branches, the Pythagoras tree, and circles in every gap between circles, which light up for the notes played
+like | [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/): a workshop for trees and other fractals made of copies, for Windows. Silent.
+
+Chaos Game
+link | https://chaosrack.magnetosphere.net/#pointfractal
+what | 23 figures drawn by a point that jumps by chance, among them a fern, a sponge to turn in 3-D and tiles that curl up
+like | [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/): lets you make the copies yourself, by hand or in numbers.
+
+Escape Map
+link | https://chaosrack.magnetosphere.net/#escape
+what | The Mandelbrot set and eleven relatives, each with its Julia sets and everything between the two, and the way of any point to see and hear
+like | [XaoS](https://xaos-project.github.io/): zooms smoothly and far deeper into many fractals, on computers and in the browser. [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explorer) plays the way of a point too, for Windows.
+
 Hopf Rings
 link | https://chaosrack.magnetosphere.net/#hopf&lw=2&rot=30,25,0&p.hopf-ring=0
 what | Circles in space, any two of them linked

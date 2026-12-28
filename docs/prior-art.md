@@ -35,6 +35,24 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Meier's pages on attractors](http://www.3d-meier.de/tut19/Seite0.html) — in German,
   over 100 flows and over 100 maps with formulas, constants and pictures, made with
   plugins for Cinema 4D. The second source of many of chaosrack's flows
+- [Meier's pages on curves and IFS](http://www.3d-meier.de/tut24/Seite1.html) — in German,
+  the tiles, the maple leaf and the labyrinth of the Chaos Game, and more of both
+- [Larry Riddle's Classic Iterated Function Systems](https://larryriddle.agnesscott.org/ifs/ifs.htm)
+  — each with its construction, its dimension and its history: the source of most of the
+  Fractal Curve's and the Chaos Game's figures. His
+  [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/) draws your own, on Windows
+- [Wikipedia's list of fractals by dimension](https://en.wikipedia.org/wiki/List_of_fractals_by_Hausdorff_dimension)
+  — the dimensions that chaosrack's curves are tested against
+- [Paul Bourke's pages on fractals](http://paulbourke.net/fractals/) — formulas and pictures
+  of maps such as [Svensson's](https://paulbourke.net/fractals/peterdejong/), of ferns and of
+  most rules of the Escape Map
+- [Fractint](https://fractint.net/) — the fractal program of the 1990s, whose documentation
+  has the formulas of the Popcorn, Martin's and Pickover's 3-D map, and
+  [XaoS](https://xaos-project.github.io/), which zooms into such sets without a stop
+- [Zeraoulia and Sprott's rational map](https://doi.org/10.1142/S0218127411028325) of 2011,
+  [quasiperiodically forced maps](https://arxiv.org/abs/nlin/0506047) by Jalnine, Kuznetsov
+  and Osbaldestin, and [maps that are zero far out](https://arxiv.org/abs/1310.5417) by Joshi
+  and Blackmore — papers behind three of the maps
 - [New chaotic and hyperchaotic systems: a literature survey](https://doi.org/10.15388/NA.2016.6.3)
   — A. Lassoued and O. Boubaker's list of 2016, with equations and constants, and the
   second source of most of chaosrack's hyperchaotic flows
