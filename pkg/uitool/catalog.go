@@ -348,7 +348,7 @@ const (
 	// bankRecheck is how long a bank is watched after its picture, for one built
 	// more slowly, and bankSettleMax how long at most.
 	bankRecheck   = 300 * time.Millisecond
-	bankSettleMax = 6 * time.Second
+	bankSettleMax = 20 * time.Second
 )
 
 // bankRoom is how far over and under the bank as it opened a model's may reach,
@@ -408,7 +408,7 @@ func (r *catalogRecorder) bankSettled(model string) (*rackpic.Picture, [][]manua
 			return q, man, nil
 		}
 		if waited >= bankSettleMax {
-			return nil, nil, fmt.Errorf("the bank of %q did not come to rest in %s", model, bankSettleMax)
+			return nil, nil, fmt.Errorf("the bank of %q did not come to rest in %s: %s", model, bankSettleMax, r.unsettled(model, p, q))
 		}
 		p = q
 	}
@@ -420,6 +420,20 @@ func (r *catalogRecorder) bankSettled(model string) (*rackpic.Picture, [][]manua
 func (r *catalogRecorder) picturesSame(model string, p, q *rackpic.Picture) bool {
 	return reflect.DeepEqual(p.Ctls, q.Ctls) &&
 		reflect.DeepEqual(itemsStill(p.Items, model, r.name), itemsStill(q.Items, model, r.name))
+}
+
+// unsettled is the first display that is not alike in two pictures of model's bank.
+func (r *catalogRecorder) unsettled(model string, p, q *rackpic.Picture) string {
+	was, is := itemsStill(p.Items, model, r.name), itemsStill(q.Items, model, r.name)
+	if len(was) != len(is) {
+		return fmt.Sprintf("it has %d parts and then %d", len(was), len(is))
+	}
+	for i, it := range is {
+		if !reflect.DeepEqual(was[i], it) && it != nil && was[i] != nil {
+			return fmt.Sprintf("%q showed %q and then %q", it.Title, was[i].Text, it.Text)
+		}
+	}
+	return "a control moved"
 }
 
 // manual is every bay's page of the manual as the panel stands. It asks for all at
