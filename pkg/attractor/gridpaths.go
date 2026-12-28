@@ -41,7 +41,7 @@ func GridPathBoxOf(model string) GridPathBox {
 		box.Far = box.Size
 		return box
 	}
-	o := dynamics.DefaultTrajectory()
+	o := dynamics.DefaultTrajectoryFor(model)
 	o.Free = true // held on a loop, it keeps the size of the flow
 	if sys, ok := dynamics.FlowFor4(model); ok && sys.Settle > 0 {
 		o.Transient, o.Duration = sys.Settle, sys.Settle/2
@@ -313,7 +313,7 @@ func GridCloudFew(places *map[[3]float32]struct{}, newest func(k int) ([3]float3
 // does. A render fits the settled figure round its own middle. It is 0 for a
 // model with no settled figure.
 func FlowFit(model string, zoom float64) float64 {
-	o := dynamics.DefaultTrajectory()
+	o := dynamics.DefaultTrajectoryFor(model)
 	o.Free = true
 	if sys, ok := dynamics.FlowFor4(model); ok && sys.Settle > 0 {
 		o.Transient, o.Duration = sys.Settle, sys.Settle/2

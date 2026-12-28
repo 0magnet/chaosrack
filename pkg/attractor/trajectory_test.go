@@ -15,7 +15,7 @@ func TestEveryFlowTraces(t *testing.T) {
 		t.Fatal("no flows registered")
 	}
 	for _, k := range keys {
-		path := dynamics.Trajectory(k, dynamics.DefaultTrajectory())
+		path := dynamics.Trajectory(k, dynamics.DefaultTrajectoryFor(k))
 		if len(path) < 1000 {
 			t.Errorf("%s: %d points, want a full trace", k, len(path))
 			continue
@@ -53,7 +53,7 @@ func TestTrajectoryOfANonFlowIsNil(t *testing.T) {
 func TestTrajectoryRespectsMaxPoints(t *testing.T) {
 	for _, k := range dynamics.Keys() {
 		for _, limit := range []int{100, 999, 4000} {
-			o := dynamics.DefaultTrajectory()
+			o := dynamics.DefaultTrajectoryFor(k)
 			o.MaxPoints = limit
 			if got := len(dynamics.Trajectory(k, o)); got > limit {
 				t.Errorf("%s: %d points for a cap of %d", k, got, limit)

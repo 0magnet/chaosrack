@@ -23,7 +23,7 @@ import (
 var greekNames = map[string]string{
 	"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon",
 	"κ": "kappa", "λ": "lambda", "μ": "mu", "ν": "nu", "ρ": "rho",
-	"σ": "sigma", "ω": "omega",
+	"σ": "sigma", "ω": "omega", "θ": "theta",
 }
 
 var derivNames = [4]string{"dx/dt", "dy/dt", "dz/dt", "dw/dt"}

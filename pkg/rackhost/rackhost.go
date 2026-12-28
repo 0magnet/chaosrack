@@ -1628,7 +1628,7 @@ func figureFor(params *dynamics.ParamSet, key string, knob func(id string) float
 	params.Use(func() {
 		switch {
 		case dynamics.HasFlow(key):
-			o := dynamics.DefaultTrajectory()
+			o := dynamics.DefaultTrajectoryFor(key)
 			o.Pause, o.Free = params.Yield, true // the live trail is the held one
 			var pts [][3]float64
 			if sys, ok := dynamics.FlowFor4(key); ok && sys.Settle > 0 {

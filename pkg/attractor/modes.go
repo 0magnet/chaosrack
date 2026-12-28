@@ -1,5 +1,7 @@
 package attractor
 
+import "slices"
+
 // The mode registry: the selector's groups and what is asked of a mode. A
 // model is described once, by its Model (model.go); modelGroups below is where
 // it stands in the selector, and everything else derives. Untagged so the
@@ -30,7 +32,7 @@ type ModeInfo struct {
 // ordered models, which the nested category/model selector knobs derive from
 // too. A model is registered by standing in this list.
 var modelGroups = []modelGroup{
-	{"Attractors", modelFlows},
+	{"Attractors", slices.Concat(modelFlows, namedFlowModels())},
 	{"Maps", modelMaps},
 	// Nor is the STL mode a shape. It is a model browser: a loader for a file
 	// off disk plus a catalog of built-in solids — the rack, the geometry and

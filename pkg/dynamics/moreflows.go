@@ -111,12 +111,18 @@ func SignalsFor(mode string) (func(x, y, z float64) [3]float64, bool) {
 	if mode == "duffing" {
 		return duffingSignals, true
 	}
+	if f := NamedFlowFor(mode); f != nil && f.RingRadius != 0 {
+		return f.ringSignals, true
+	}
 	return nil, false
 }
 
 // SectionThroughOrigin reports whether a flow's natural Poincaré section is
 // through the origin, as the Duffing ring's θ = 0 is the plane z = 0.
-func SectionThroughOrigin(mode string) bool { return mode == "duffing" }
+func SectionThroughOrigin(mode string) bool {
+	f := NamedFlowFor(mode)
+	return mode == "duffing" || f != nil && f.RingRadius != 0
+}
 
 // MoreFlows are the systems, in the order the MODEL knob turns through them.
 var MoreFlows = []MoreFlow{
@@ -247,6 +253,7 @@ var MoreFlows = []MoreFlow{
 }
 
 func init() {
+	namedFlowsRegister()
 	for _, f := range MoreFlows {
 		InitCond[f.Key] = f.IC
 		registerFlow64(f.Key, f.DT, f.Deriv)

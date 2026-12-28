@@ -199,7 +199,7 @@ const ViewerSeg = 6
 // seg × 2, so a coarse tube is allowed proportionally more of the trajectory
 // and both ends of the range land near the same total.
 func flowTube(mode string, seg int) meshstl.Mesh {
-	o := dynamics.DefaultTrajectory()
+	o := dynamics.DefaultTrajectoryFor(mode)
 	if seg <= ViewerSeg {
 		o.MaxPoints = MaxTris / (seg * 2)
 	}

@@ -36,6 +36,7 @@ func init() {
 	for _, f := range dynamics.MoreFlows {
 		registerGenerate(f.Key, func() { integrate3D(float64(*f.DT), f.Deriv) })
 	}
+	registerNamedFlows()
 	registerGenerate("sprotta", generateSprottA)
 	registerGenerate("newtonleipnik", generateNewtonLeipnik)
 	registerGenerate("rabinovich", generateRabinovich)

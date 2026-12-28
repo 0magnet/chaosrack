@@ -107,7 +107,7 @@ func TryoutOf(mode string) Tryout {
 	if steps := (o.Transient + o.Duration) / dt; steps > tryoutSteps {
 		o.Transient, o.Duration = o.Transient*tryoutSteps/steps, o.Duration*tryoutSteps/steps
 	}
-	run := Trajectory(mode, o)
+	run := Trajectory(mode, o.pacedFor(mode))
 	if len(run) < tryoutPoints/4 {
 		return Tryout{}
 	}

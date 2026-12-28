@@ -126,6 +126,13 @@ func TestBuiltinEquationSeedsMatchNativeDerivs(t *testing.T) {
 				return [4]float64{dx, dy, dz, 0}, true
 			}
 			tol = 1e-9 // pure float64 both sides
+		case mode != dynamics.CustomKey && dynamics.Registered4(mode):
+			s, _ := dynamics.FlowFor4(mode)
+			native = func(p [4]float64) ([4]float64, bool) {
+				dx, dy, dz, dw := s.F(p[0], p[1], p[2], p[3])
+				return [4]float64{dx, dy, dz, dw}, true
+			}
+			tol = 1e-5 // its constants are float32
 		default:
 			_, ff, ok := dynamics.FlowFor(mode)
 			if !ok {

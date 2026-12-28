@@ -97,9 +97,30 @@ func DefaultTrajectory() TrajectoryOptions {
 	return TrajectoryOptions{Transient: 20, Duration: 220, MaxPoints: 4000}
 }
 
+// DefaultTrajectoryFor is DefaultTrajectory at the pace of flow mode.
+func DefaultTrajectoryFor(mode string) TrajectoryOptions {
+	return DefaultTrajectory().pacedFor(mode)
+}
+
+// trajectoryStride is the most steps from one point of a paced run to the next.
+const trajectoryStride = 6
+
+// pacedFor gives a run of one of NamedFlows, slow or fast, as many turns as its
+// points can show.
+func (o TrajectoryOptions) pacedFor(mode string) TrajectoryOptions {
+	f := NamedFlowFor(mode)
+	if f == nil || o.Duration <= 0 {
+		return o
+	}
+	full := float64(o.MaxPoints) * f.StepNow()
+	pace := min(max(o.Duration, full), trajectoryStride*full) / o.Duration
+	o.Transient, o.Duration = o.Transient*pace, o.Duration*pace
+	return o
+}
+
 // trajectoryDefaulted is the default trace, paused as o is.
-func trajectoryDefaulted(o TrajectoryOptions) TrajectoryOptions {
-	d := DefaultTrajectory()
+func trajectoryDefaulted(mode string, o TrajectoryOptions) TrajectoryOptions {
+	d := DefaultTrajectoryFor(mode)
 	d.Pause = o.Pause
 	d.Free = o.Free
 	return d
@@ -128,7 +149,7 @@ func Trajectory(mode string, o TrajectoryOptions) [][3]float64 {
 		return nil
 	}
 	if o.Duration <= 0 {
-		o = trajectoryDefaulted(o)
+		o = trajectoryDefaulted(mode, o)
 	}
 	if o.MaxPoints < 2 {
 		o.MaxPoints = 2
@@ -214,7 +235,7 @@ func trajectory4(s FlowSys4, mode string, o TrajectoryOptions) [][3]float64 {
 		return nil
 	}
 	if o.Duration <= 0 {
-		o = trajectoryDefaulted(o)
+		o = trajectoryDefaulted(mode, o)
 	}
 	if o.MaxPoints < 2 {
 		o.MaxPoints = 2

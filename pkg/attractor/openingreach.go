@@ -20,7 +20,7 @@ func OpeningRun(mode string, pause func()) [][3]float64 {
 	if !dynamics.HasFlow(mode) {
 		return nil
 	}
-	o := dynamics.DefaultTrajectory()
+	o := dynamics.DefaultTrajectoryFor(mode)
 	o.Free, o.Pause = true, pause
 	sys, ok := dynamics.FlowFor4(mode)
 	if ok && sys.Settle > 0 {

@@ -11,8 +11,11 @@ import (
 const longRunFloor = 0.005
 
 // conservative flows have no attractor to contract onto: Sprott A, the
-// Nosé–Hoover oscillator, fills a volume rather than collapsing onto a set.
-var conservative = map[string]bool{"sprotta": true}
+// Nosé–Hoover oscillator, fills a volume rather than collapsing onto a set, and
+// so do the two steady flows of a fluid and the star of Hénon–Heiles.
+var conservative = map[string]bool{
+	"sprotta": true, "stokesdrop": true, "stretchtwistfold": true, "henonheiles": true,
+}
 
 // Every flow, at its defaults, is chaotic as the equations are, not as one
 // integrator makes it: under RK4, late in a long run as well as early, at

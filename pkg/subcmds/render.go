@@ -429,7 +429,7 @@ exits with an error if any fail.`,
 // there is no way for it not to — but it now says so, because a quietly
 // coarser picture is the kind of difference that gets blamed on the renderer.
 func trajectoryFor(model string) [][3]float64 {
-	o := dynamics.DefaultTrajectory()
+	o := dynamics.DefaultTrajectoryFor(model)
 	// The library's 20 units of run-in is too short for a slow settler:
 	// Sprott E spirals in for longer than that, and as the whole run frames
 	// an animation, its approach was the picture and the attractor a speck.

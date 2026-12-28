@@ -53,7 +53,11 @@ func holdAt(mode string) [4]float64 {
 	if mode == "hyperrossler" { // its trail is kept in single precision, with a fourth state
 		return [4]float64{float64(sim.x), float64(sim.y), float64(sim.z), float64(dynamics.HyperW)}
 	}
-	return [4]float64{sim.x64, sim.y64, sim.z64}
+	v := [4]float64{sim.x64, sim.y64, sim.z64}
+	if sys, ok := dynamics.FlowFor4(mode); ok {
+		v[3] = sys.W()
+	}
+	return v
 }
 
 // markRefusedHold disables cell when it is the HOLD or LOOP of a flow that

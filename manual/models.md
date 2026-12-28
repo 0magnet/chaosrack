@@ -728,6 +728,479 @@ dz/dt = b + xz
 dw/dt = −cz + dw
 ```
 
+### Malasoma Attractor
+
+<!-- key: model.malasoma -->
+Malasoma Attractor — J.-M. Malasoma's answer, in 2000, to what the simplest jerk equation is that looks the same turned inside out.
+Its two mirrored bands share one middle and barely part.
+It is chaotic only in a narrow range of a, from 2.028 to 2.084.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az + xy² − x
+```
+
+### Sine Jerk
+
+<!-- key: model.circuitsine -->
+Sine Jerk — One of the chaotic circuits J. C. Sprott found in 2000, a jerk equation whose only bend is a sine.
+The sine repeats, so the path can wander from one of its wells to the next.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b sin x
+```
+
+### WINDMI
+
+<!-- key: model.windmi -->
+WINDMI — The solar wind blows on the Earth's magnetic field, which stores its energy and lets it go in substorms.
+W. Horton, R. S. Weigel and J. C. Sprott boiled their model of it down to this jerk equation in 2001: a slow climb, and an exponential that cuts it off.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b − eˣ
+```
+
+### Sprott HJ8
+
+<!-- key: model.hj8 -->
+Sprott HJ8 — From C. Li, J. C. Sprott and H. Xing's 2016 search for jerk systems that know of x only its sign.
+The path is sent back and forth by two switches rather than pulled by a force.
+The switches are steep tanh curves here, not the paper's jumps, so that a fixed step can follow them.
+
+```text
+dx/dt = tanh 100y
+dy/dt = z
+dz/dt = −by − az² + yz + tanh 100x
+```
+
+### Colpitts Oscillator
+
+<!-- key: model.colpitts -->
+Colpitts Oscillator — One transistor, one coil and two capacitors: the oscillator in a great many radios, meant to give a clean sine.
+G. M. Maggio, O. De Feo and M. P. Kennedy mapped in 1999 where it does not. x and y are the voltages of the capacitors and z the current in the coil; g is the gain of the loop and Q how freely the coil rings.
+
+```text
+dx/dt = g(1 − e⁻ʸ + z) / Q(1 − k)
+dy/dt = gz / Qk
+dz/dt = −Qk(1 − k)(x + y)/g − z/Q
+```
+
+### Muthuswamy–Chua Circuit
+
+<!-- key: model.muthuswamychua -->
+Muthuswamy–Chua Circuit — The simplest chaotic circuit, built by B. Muthuswamy and L. O. Chua in 2010 of three parts in one loop: a coil, a capacitor and a memristor, whose resistance depends on what has passed through it. x is the voltage, y the current and z the memristor's memory.
+
+```text
+dx/dt = y
+dy/dt = −(x + β(z² − 1)y) / L
+dz/dt = y − αz − yz
+```
+
+### Noise Generator
+
+<!-- key: model.pikovskyrabinovich -->
+Noise Generator — A tunnel diode in an oscillator like Van der Pol's makes noise by itself.
+A. S. Pikovsky and M. I. Rabinovich published it in 1978, one of the first circuits made to be chaotic: slow turns on two sheets, and quick jumps between them.
+At the values they print, from an analog computer, these equations settle to a loop, so γ and α here are chaotic ones near them.
+
+```text
+dx/dt = y − δz
+dy/dt = −x + 2γy + αz + β
+dz/dt = (x − z³ + z) / μ
+```
+
+### RF SQUID
+
+<!-- key: model.squid -->
+RF SQUID — A superconducting ring with one weak spot, the most sensitive meter of magnetic fields there is, here shaken by a radio wave.
+J. Hizanidis, N. Lazarides and G. P. Tsironis showed in 2018 that a steady field, dc, switches its chaos on and off. x is the magnetic flux in the ring.
+The drive's phase runs round the big ring the figure is wound on, and Model Out plays x itself.
+
+```text
+dx/dt = y
+dy/dt = −γy − x − β sin 2πx + dc + ac cos ωt
+```
+
+### Liu Xing-Yun Attractor
+
+<!-- key: model.xingyun -->
+Liu Xing-Yun Attractor — A flow of 2009 with cubic terms in all three of its lines, and the same turned inside out.
+Its path winds round one wing, then the other, and fast.
+
+```text
+dx/dt = a(y − x) + yz²
+dy/dt = b(x + y) − xz²
+dz/dt = −cz + dy + xyz
+```
+
+### Casas-García M7
+
+<!-- key: model.m7 -->
+Casas-García M7 — One of a set of chaotic flows that K. Casas-García and others published in 2016.
+A big lopsided wing folds back through a small one.
+
+```text
+dx/dt = x² + x − ay − z − yz
+dy/dt = bx − z − xz + yz + x² + z²
+dz/dt = z − cx + xy
+```
+
+### Sprott SL1
+
+<!-- key: model.sl1 -->
+Sprott SL1 — From C. Li and J. C. Sprott's 2014 search for chaotic flows with one linear term and no more.
+With all the rest squares and products, making the figure larger only makes it run faster.
+
+```text
+dx/dt = −x + ay² − xy
+dy/dt = xz
+dz/dt = z² − xy
+```
+
+### Sprott SL4
+
+<!-- key: model.sl4 -->
+Sprott SL4 — Another of Li and Sprott's flows with one linear term.
+Its loops lie beside one another like the leaves of a book.
+
+```text
+dx/dt = −x + y² + xz
+dy/dt = xz
+dz/dt = −axy + yz
+```
+
+### Sprott SL10
+
+<!-- key: model.sl10 -->
+Sprott SL10 — Another of Li and Sprott's flows with one linear term, and a weakly chaotic one.
+
+```text
+dx/dt = y + axz
+dy/dt = xy − xz
+dz/dt = x² + bxy
+```
+
+### Sprott NE16
+
+<!-- key: model.ne16 -->
+Sprott NE16 — A flow with no equilibrium at all: there is no point where it could rest, and so none beside which a search would find it.
+S. Jafari, J. C. Sprott and S. Golpayegani listed seventeen in 2013.
+In this one the three lines are the same line with its letters moved round, so the figure is the same from three sides.
+
+```text
+dx/dt = −ax − by² + xz + c
+dy/dt = −ay − bz² + yx + c
+dz/dt = −az − bx² + zy + c
+```
+
+### Sprott NE17
+
+<!-- key: model.ne17 -->
+Sprott NE17 — The last of the seventeen flows of 2013 without an equilibrium, and like the one before it the same from three sides.
+
+```text
+dx/dt = −y − z² + axy + b
+dy/dt = −z − x² + ayz + b
+dz/dt = −x − y² + azx + b
+```
+
+### Sprott SE15
+
+<!-- key: model.se15 -->
+Sprott SE15 — A chaotic flow whose one equilibrium is stable: started near it, it comes to rest there, and started here, never.
+M. Molaie, S. Jafari, J. C. Sprott and S. Golpayegani found twenty-three of them in 2013.
+Such an attractor is called hidden.
+
+```text
+dx/dt = −z
+dy/dt = x − z
+dz/dt = ay + bx² + xz + yz + c
+```
+
+### Sprott SE18
+
+<!-- key: model.se18 -->
+Sprott SE18 — Another flow whose one equilibrium is stable and whose chaos is elsewhere.
+Its loops lie close together at one end and swing out long at the other.
+
+```text
+dx/dt = z
+dy/dt = −y + z
+dz/dt = −ax − bz − y² + cxz + dyz
+```
+
+### Sprott LE1
+
+<!-- key: model.le1 -->
+Sprott LE1 — The first of nine chaotic flows that S. Jafari and J. C. Sprott published in 2013 with a whole line of equilibria: anywhere on the z axis the flow rests.
+Everywhere else it is off.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −x − axy − bxz
+```
+
+### Sprott CE2
+
+<!-- key: model.ce2 -->
+Sprott CE2 — A flow that could rest anywhere on a curve, here a hyperbola in the plane z = 0.
+K. Barati, S. Jafari, J. C. Sprott and V.-T. Pham found four such in 2016.
+The path crosses that plane again and again and never on the curve.
+
+```text
+dx/dt = −z
+dy/dt = z(z² − 1)
+dz/dt = x² − y² − a + z(y² − z²)
+```
+
+### Sprott ES8
+
+<!-- key: model.es8 -->
+Sprott ES8 — A flow with a whole surface it could rest on, here a sphere.
+Each line is multiplied by how far inside the sphere the path is, so it slows near the surface and cannot pass it.
+From S. Jafari, J. C. Sprott, V.-T. Pham, C. Volos and C. Li, 2016.
+
+```text
+dx/dt = f(z + y²)
+dy/dt = f(−y + ax²)
+dz/dt = −fxy
+f = 1 − x² − y² − z²
+```
+
+### Sprott ES10
+
+<!-- key: model.es10 -->
+Sprott ES10 — Another of the twelve flows of 2016 with a surface of equilibria, here a hyperbolic cylinder.
+The path keeps between its two halves.
+
+```text
+dx/dt = f(a − z²)
+dy/dt = fxz
+dz/dt = f(y + xz)
+f = 1 + x² − y²
+```
+
+### Sprott ES11
+
+<!-- key: model.es11 -->
+Sprott ES11 — Another of the twelve flows of 2016 with a surface of equilibria, here a bowl standing upside down.
+The path keeps above it.
+
+```text
+dx/dt = fyz
+dy/dt = f(x − xz)
+dz/dt = f(x − az²)
+f = z + x² + y²
+```
+
+### Stokes Drop
+
+<!-- key: model.stokesdrop -->
+Stokes Drop — A drop of oil in slowly sheared water: what way does a speck inside it go?
+The flow is steady and as smooth as flows are, and still H. A. Stone, A. Nadim and S. H. Strogatz showed in 1991 that the speck wanders without end.
+The drop is the ball that the path fills.
+θ is how far the turning of the water, ω, leans from its stretching.
+
+```text
+dx/dt = ½(5r² − 3)x/(1 + α) − xE − ½ω cos θ y
+dy/dt = ½(5r² − 3)αy/(1 + α) − yE + ½ω(cos θ x − sin θ z)
+dz/dt = −½(5r² − 3)z − zE + ½ω sin θ y
+r² = x² + y² + z², E = (x² + αy²)/(1 + α) − z²
+```
+
+### Stretch-Twist-Fold
+
+<!-- key: model.stretchtwistfold -->
+Stretch-Twist-Fold — How a star keeps its magnetic field up: the moving gas stretches a loop of the field, twists it and folds it onto itself.
+K. Bajer and H. K. Moffatt gave the steady flow in a ball that does all three in 1990.
+α is the twist and β the fold.
+Nothing in it is lost, so it fills its ball and is no attractor.
+
+```text
+dx/dt = αz − 8xy
+dy/dt = 11x² + 3y² + z² + βxz − 3
+dz/dt = −αx + 2yz − βxy
+```
+
+### Field Reversals
+
+<!-- key: model.gissinger -->
+Field Reversals — The Earth's magnetic north has turned south hundreds of times, at no regular times.
+C. Gissinger's model of 2012 does it with three numbers: x and y are two shapes of the field, and z the flow that turns one into the other.
+The two halves of the figure are the field one way up and the other.
+
+```text
+dx/dt = μx − zy
+dy/dt = −νy + zx
+dz/dt = g − z + xy
+```
+
+### Symmetric Gyro
+
+<!-- key: model.gyro -->
+Symmetric Gyro — A spinning top on a base that shakes up and down, after H.-K. Chen, 2002. x is how far it leans.
+The shaking's phase runs round the big ring the figure is wound on, and Model Out plays the lean itself. c1 and c2 are the friction.
+
+```text
+dx/dt = y
+dy/dt = −a(1 − cos x)²/sin³x − c1 y − c2 y³ + (β + f sin ωt) sin x
+```
+
+### Spin Feedback
+
+<!-- key: model.blochfeedback -->
+Spin Feedback — The magnetism of a sample in a strong magnet, as in a hospital scanner, with its own signal fed back to it.
+D. Abergel showed in 2002 that it then need not die away as it should, but can go on chaotically.
+T1 and T2 are the times it takes to recover.
+
+```text
+dx/dt = δy + γz(x sin c − y cos c) − x/T2
+dy/dt = −δx − z + γz(x cos c + y sin c) − y/T2
+dz/dt = y − γ sin c (x² + y²) − (z − 1)/T1
+```
+
+### Injected Laser
+
+<!-- key: model.injectedlaser -->
+Injected Laser — A small laser with the light of another shone into it.
+It may lock to that light, or pulse, or be chaotic.
+From B. Krauskopf, S. Wieczorek and D. Lenstra, 2000. x and y are the light's wave, z how many electrons are ready to shine, K the light shone in and ω how far off its color is.
+
+```text
+dx/dt = K + ½xz − (½αz − ω)y
+dy/dt = ½yz + (½αz − ω)x
+dz/dt = −2gz − (1 + 2Bz)(x² + y² − 1)
+```
+
+### Laser with Feedback
+
+<!-- key: model.laserfeedback -->
+Laser with Feedback — A gas laser whose own brightness sets how much of its light is let out.
+It fires a spike, waits, winds up slowly and fires again, never at the same time.
+R. Meucci, S. Euzzor, F. T. Arecchi and J.-M. Ginoux wrote it in this small form in 2021. x is the light, and z five times what it is in their paper, or the figure would be flat.
+
+```text
+dx/dt = −r1 x(1 + k1 z²/25 − p0 y)
+dy/dt = −y − xy + 1
+dz/dt = −r2(z − 5 B0 + 5 B1 x)
+```
+
+### Calcium Waves
+
+<!-- key: model.calcium -->
+Calcium Waves — Cells talk by letting calcium out of a store inside them and pumping it back.
+P. Shen and R. Larter's model of 1995, with the constants of M. Perc and M. Marhl, goes from regular waves to chaotic ones as a hormone's signal, r, rises. x is the calcium in the cell, y in the store, and z the messenger that opens it.
+
+```text
+dx/dt = C + y − P + 4r + 1 − ko x
+dy/dt = P − C − y
+dz/dt = 4rx/(x + 1) − 2z
+C = kc y (0.69x/(x + 0.69)²)³ z⁴/(z⁴ + 0.2⁴), P = kp x²/(x² + 0.2²)
+```
+
+### Adapting Neurons
+
+<!-- key: model.neuronsadapting -->
+Adapting Neurons — Not one nerve cell but a great crowd, each a little tired after it fires.
+Its average obeys three equations, found by B. Pietras, P. Clusella and E. Montbrió in 2025: x is how often the cells fire, y their voltage and z their tiredness.
+I is what comes in, J how strongly they drive one another and T how long they stay tired.
+
+```text
+dx/dt = D/(π(1 + β)) + 2xy
+dy/dt = y² − π²x² + I + Jx − z
+dz/dt = (−(1 + β)z + β(I + Jx)) / T
+```
+
+### Hyper-Xu
+
+<!-- key: model.hyperxu -->
+Hyper-Xu — A flow of four variables with two ways of parting at once, which is what hyperchaos means.
+The plot is its x, y and z.
+It is known as the hyperchaotic Xu system, and its equations are here as S. Vaidyanathan prints them.
+
+```text
+dx/dt = a(y − x) + w
+dy/dt = bx + rxz
+dz/dt = −cz − xy
+dw/dt = xz − dy
+```
+
+### Hyper-Lü
+
+<!-- key: model.hyperlu -->
+Hyper-Lü — The Lü attractor with a fourth variable that pushes its first and is fed by the products of its others.
+A. Chen, J. Lu, J. Lü and S. Yu published it in 2006.
+The plot is its x, y and z.
+Past d = 1.2 it flies off, and it starts again.
+
+```text
+dx/dt = a(y − x) + w
+dy/dt = −xz + cy
+dz/dt = xy − bz
+dw/dt = xz + dw
+```
+
+### Exponential Hyperjerk
+
+<!-- key: model.hyperjerk -->
+Exponential Hyperjerk — A jerk is how fast an acceleration changes; this is an equation for how fast the jerk does.
+F. Y. Dalkıran and J. C. Sprott built it in 2016 with one exponential for its bend.
+The plot is its x, y and z.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = w
+dw/dt = −aw − eᶻ − by − cx
+```
+
+### Hyperchaos Circuit
+
+<!-- key: model.matsumoto -->
+Hyperchaos Circuit — The first hyperchaos seen in a real circuit, by T. Matsumoto, L. O. Chua and K. Kobayashi in 1986: two coils, two capacitors and one part with a bent line for its resistance, g.
+The plot is its x, y and z.
+
+```text
+dx/dt = a(g − z)
+dy/dt = −b(g + w)
+dz/dt = c(x + z)
+dw/dt = dy
+g = 3v − 1.6(|v + 1| − |v − 1|), v = y − x
+```
+
+### Lorenz-96
+
+<!-- key: model.lorenz96 -->
+Lorenz-96 — E. N. Lorenz's second famous weather, of 1996: numbers round a circle of latitude, each pushed by its neighbors, slowed by itself and driven by F. It is usually run with forty of them, and this is the least there can be, four.
+The plot is the first three.
+
+```text
+dx/dt = (y − z)w − x + F
+dy/dt = (z − w)x − y + F
+dz/dt = (w − x)y − z + F
+dw/dt = (x − y)z − w + F
+```
+
+### Hénon–Heiles
+
+<!-- key: model.henonheiles -->
+Hénon–Heiles — A star going round in a galaxy, seen turning with it, by M. Hénon and C. Heiles in 1964.
+They asked whether something besides its energy stays the same, and found that at low energy it does and at this one it does not.
+Nothing is lost here either, so it is a sea and no attractor. x and y are the star's place, and z and w its speed.
+
+```text
+dx/dt = z
+dy/dt = w
+dz/dt = −x − 2λxy
+dw/dt = −y − λ(x² − y²)
+```
+
 ### Takens Delay Embedding
 
 <!-- key: model.takens -->

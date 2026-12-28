@@ -54,7 +54,8 @@ func TestHoldOffChangesNothing(t *testing.T) {
 			for range 500 {
 				a, b = free.StepAt(a, 0, free.Dt()), sys.StepAt(b, 0, sys.Dt())
 			}
-			if a != b {
+			gone := math.IsNaN(a[0]) && math.IsNaN(b[0]) // forward Euler throws some off
+			if a != b && !gone {
 				t.Errorf("%s: %v held off, %v free", mode, b, a)
 			}
 			*k = was

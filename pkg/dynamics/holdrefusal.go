@@ -1,12 +1,17 @@
 package dynamics
 
 // holdRefusals are the flows with no loop to hold, and why, as their HOLD's
-// tooltip says it. The first three were followed for 12,000 turns and none of
+// tooltip says it. The Dequan Li, Sprott and Three-Scroll were followed for 12,000 turns and none of
 // the 200 nearest returns of each length closed (TestLoopSeeds finds the
 // rest's in 1,600).
 var holdRefusals = map[string]string{
-	"bouali":      "this flow crawls, then dashes. In the dash it is thrown off its loops harder than a small nudge can pull",
-	"dequanli":    "no path that closes on itself was found in this flow, up to twelve turns long",
-	"sprott":      "no path that closes on itself was found in this flow, up to twelve turns long",
-	"threescroll": "no path that closes on itself was found in this flow, up to twelve turns long",
+	"bouali":          "this flow crawls, then dashes. In the dash it is thrown off its loops harder than a small nudge can pull",
+	"gissinger":       "no loop was found in this flow, up to twelve turns long, that a small nudge can hold it on",
+	"henonheiles":     "no loop was found in this flow, up to twelve turns long, that a small nudge can hold it on",
+	"laserfeedback":   "no loop was found in this flow, up to twelve turns long, that a small nudge can hold it on",
+	"neuronsadapting": "no loop was found in this flow, up to twelve turns long, that a small nudge can hold it on",
+	"se15":            "no loop was found in this flow, up to twelve turns long, that a small nudge can hold it on",
+	"dequanli":        "no path that closes on itself was found in this flow, up to twelve turns long",
+	"sprott":          "no path that closes on itself was found in this flow, up to twelve turns long",
+	"threescroll":     "no path that closes on itself was found in this flow, up to twelve turns long",
 }
