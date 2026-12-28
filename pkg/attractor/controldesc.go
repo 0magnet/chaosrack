@@ -44,6 +44,7 @@ type ControlDesc struct {
 	Def       float64         // default: reset target, and "omit if equal" for the permalink
 	Signed    bool            // LED shows an explicit sign
 	PermaKey  string          // short permalink key (e.g. "z"); "" ⇒ not serialized
+	Unlinked  bool            // no link carries it, and has no PermaKey to say so
 	ModTarget bool            // exposed as an audio-mod routing target
 	Apply     func(v float64) // the control-specific effect to run when the value changes
 

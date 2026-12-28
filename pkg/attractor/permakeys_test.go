@@ -20,10 +20,6 @@ import (
 // table, Model Out's, the synth's, the keys the restore reads itself — so they are
 // gathered from the source, as written, and compared.
 func TestEveryLinkKeyIsOneControls(t *testing.T) {
-	files, err := filepath.Glob("*.go")
-	if err != nil {
-		t.Fatal(err)
-	}
 	// Keys applyStateFrom and applyControl read before any control does.
 	seen := map[string]string{}
 	for _, k := range []string{"rot", "drag", "q", "pl", "am", "bk", "eq", "fr", "mx", LinkBifSweep, LinkRackBay} {
@@ -35,6 +31,28 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 			return
 		}
 		seen[key] = where
+	}
+	linkKeysWritten(t, add)
+	if len(seen) < 90 {
+		t.Fatalf("found only %d link keys: the scan has stopped seeing where they are declared", len(seen))
+	}
+	// And none of the written ones lands in a family made at run time: the
+	// generators' g1f…, the scopes' inputs si1a… and settings s2v…, the routes
+	// and parameters, where the wobbulator's knobs kept their places.
+	made := regexp.MustCompile(`^(g[1-4][a-z]|si[1-4][ab]|s[1-4][a-z]|p\.|m\.|vm\.|cp\.)`)
+	for k, where := range seen {
+		if made.MatchString(k) && moduleWobbulator.control(strings.TrimPrefix(k, "p.")) == nil {
+			t.Errorf("link key %q (%s) is one a family of keys made at run time can take", k, where)
+		}
+	}
+}
+
+// linkKeysWritten calls add for every link key that the source declares, with where.
+func linkKeysWritten(t *testing.T, add func(key, where string)) {
+	t.Helper()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
 	}
 	fset := token.NewFileSet()
 	for _, f := range files {
@@ -48,19 +66,10 @@ func TestEveryLinkKeyIsOneControls(t *testing.T) {
 		scanLinkKeys(fset, file, add)
 	}
 	for _, k := range moduleLinkKeys() {
-		add(k[0], "module control "+k[1]+"'s")
-	}
-	if len(seen) < 90 {
-		t.Fatalf("found only %d link keys: the scan has stopped seeing where they are declared", len(seen))
-	}
-	// And none of the written ones lands in a family made at run time: the
-	// generators' g1f…, the scopes' inputs si1a… and settings s2v…, the routes
-	// and parameters, where the wobbulator's knobs kept their places.
-	made := regexp.MustCompile(`^(g[1-4][a-z]|si[1-4][ab]|s[1-4][a-z]|p\.|m\.|vm\.|cp\.)`)
-	for k, where := range seen {
-		if made.MatchString(k) && moduleWobbulator.control(strings.TrimPrefix(k, "p.")) == nil {
-			t.Errorf("link key %q (%s) is one a family of keys made at run time can take", k, where)
+		if k[0] == "" {
+			continue // no link carries it (ControlDesc.Unlinked, or a tap)
 		}
+		add(k[0], "module control "+k[1]+"'s")
 	}
 }
 

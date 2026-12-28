@@ -69,7 +69,7 @@ occupies two slots and is 1.1, so the bank beside it begins at 1.3.
 
 Where two or more controls share a cell (a knob and its readout, a column
 of switches), each is given a letter, top to bottom and then left to right:
-3.2.1.a, 3.2.1.b. A part spanning several cells (a monitor screen, a scope
+4.2.1.a, 4.2.1.b. A part spanning several cells (a monitor screen, a scope
 tube, a pin matrix, the keybed) takes the address of its top-left cell.
 
 Modules are repositioned when the rack is fitted to a window, so addresses

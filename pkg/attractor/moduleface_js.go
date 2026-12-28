@@ -183,9 +183,11 @@ func (p modulePage) row(mod js.Value, m *RackModule) {
 // under its screens, and out of sight the switches that are only names.
 func (p modulePage) standard(m *RackModule, mod js.Value) {
 	grid := moduleAppend(mod, "punit-grid modgrid")
-	for i, s := range m.Screens {
+	at := 1
+	for _, s := range m.Screens {
 		place := moduleAppend(grid, "screen-place")
-		place.Get("style").Set("gridColumn", strconv.Itoa(1+screenCells*i)+" / span "+strconv.Itoa(screenCells))
+		place.Get("style").Set("gridColumn", strconv.Itoa(at)+" / span "+strconv.Itoa(s.wide()))
+		at += s.wide()
 		screen := moduleEl("canvas", "screen-face", doc(s.ID))
 		screen.Set("id", s.ID)
 		place.Call("appendChild", screen)

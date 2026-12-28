@@ -50,6 +50,8 @@ type sceneTransitionPass struct {
 	// and playlist says it is a playlist's crossfade.
 	playlist bool
 	startAt  float64
+	// over is that newTex has the frame the canvas has the transition over.
+	over bool
 }
 
 var sceneTransition sceneTransitionPass
@@ -142,17 +144,8 @@ func (p *sceneTransitionPass) draw(now float64) {
 		p.stop()
 		return
 	}
-	gl := glctx.GL
-	viewport := gl.Call("getParameter", glctx.Types.Viewport)
-	blending := gl.Call("isEnabled", glctx.Types.Blend).Bool()
-	gl.Call("disable", glctx.Types.DepthTest)
-	gl.Call("disable", glctx.Types.Blend)
-	gl.Call("viewport", 0, 0, gpu.width, gpu.height)
 	p.copyCanvas(sceneTransitionNewUnit, p.newTex)
-	bindTexture(sceneTransitionOldUnit, p.oldTex)
-	sceneFX.use(p.prog)
-	gl.Call("uniform1i", p.prog.u["uOld"], sceneTransitionOldUnit)
-	gl.Call("uniform1i", p.prog.u["uNew"], sceneTransitionNewUnit)
+	p.over = true
 	step := p.step
 	step.Progress = f
 	if step.Kind == scenekit.TransitionCut {
@@ -162,6 +155,27 @@ func (p *sceneTransitionPass) draw(now float64) {
 			step.Progress = 1
 		}
 	}
+	p.lay(step)
+}
+
+// newShow has the canvas be as it was before the last draw.
+func (p *sceneTransitionPass) newShow() {
+	p.lay(scene.TransitionStep{Kind: scenekit.TransitionCut, Progress: 1})
+}
+
+// lay draws step between oldTex and newTex over the whole canvas.
+func (p *sceneTransitionPass) lay(step scene.TransitionStep) {
+	gl := glctx.GL
+	viewport := gl.Call("getParameter", glctx.Types.Viewport)
+	blending := gl.Call("isEnabled", glctx.Types.Blend).Bool()
+	gl.Call("disable", glctx.Types.DepthTest)
+	gl.Call("disable", glctx.Types.Blend)
+	gl.Call("viewport", 0, 0, gpu.width, gpu.height)
+	bindTexture(sceneTransitionNewUnit, p.newTex)
+	bindTexture(sceneTransitionOldUnit, p.oldTex)
+	sceneFX.use(p.prog)
+	gl.Call("uniform1i", p.prog.u["uOld"], sceneTransitionOldUnit)
+	gl.Call("uniform1i", p.prog.u["uNew"], sceneTransitionNewUnit)
 	w, h := gpu.width, gpu.height
 	u := scene.TransitionUniforms(step, w, h)
 	gl.Call("uniform1i", p.prog.u["uKind"], u.Kind)

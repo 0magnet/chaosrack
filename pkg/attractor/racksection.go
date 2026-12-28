@@ -33,6 +33,7 @@ const (
 	secMod     = "mod"     // routing: the Mixer, and the modulation matrix and its EQ
 	secModel   = "model"   // the instrument proper and its per-mode panels
 	secDisplay = "display" // how the picture is drawn: pose, color, grid, style
+	secLooks   = "looks"   // whole looks on pads, and the picture a projector gets
 	secGen     = "gen"     // the signal sources: oscillators, keys, sequencers
 	secUtility = "utility" // where a module nobody has placed lands, to be noticed
 
@@ -65,16 +66,19 @@ const (
 // ROUTING, so the Mixer and the Mod matrix stay side by side, whatever the bay
 // before them has room for.
 //
+// LOOKS, one module as wide as the bay, right under what it keeps.
+//
 // EFFECTS, at the head of the auditory half.
 //
 // VIDEO, the Video and the Radio as one receiver, at the foot of the visual half.
-var bayOpeningSections = map[string]bool{secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true}
+var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
 //
 //	the model rows, then the running model's own panels: the instrument first
 //	DISPLAY: the capture monitor and what places and colors the picture
+//	LOOKS, which take the place of all of those at once
 //	the console
 //	VIDEO, the receiver: the Video, whose picture is the camera's, the Radio
 //	beside it, and what is done to the picture
@@ -91,7 +95,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secConsole, secVideo, secEffects, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -116,6 +120,7 @@ var sectionTitle = map[string]string{
 	secMod:     "ROUTING",
 	secModel:   "MODEL",
 	secDisplay: "DISPLAY",
+	secLooks:   "LOOKS",
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
 

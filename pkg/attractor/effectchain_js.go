@@ -137,6 +137,9 @@ func (e *effectsRack) knobValue(id string) *float32 {
 	if k := videoScopes.routed(id); k != nil {
 		return k
 	}
+	if id == LooksDim {
+		return &looks.out.dim
+	}
 	return fvf.knob(id)
 }
 
@@ -172,7 +175,12 @@ func (r EffectRoutes) up() bool {
 		return broadcasts.on
 	}
 	if r.On != "" {
-		return r.UpWith(func(string) string { return video.band })
+		return r.UpWith(func(id string) string {
+			if id == LooksOutput {
+				return looks.choices[id]
+			}
+			return video.band
+		})
 	}
 	if k := chainKnob(r.Switch); k >= 0 {
 		return effects.chainKnobs[k] > 0.5

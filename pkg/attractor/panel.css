@@ -1768,6 +1768,11 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* The Video scopes: a row of screens over one row of cells (moduleface_js.go). */
 .modgrid .screen-place{grid-row:1 / span 2;justify-self:stretch;display:flex;flex-direction:column;height:calc(2*var(--krow));padding:calc(6px*var(--kscale,1)) 0;box-sizing:border-box;}
 .modgrid .screen-place .screen-face{width:100%;margin-top:0;}
+/* Looks: the pads are one picture, with a button over each (looks_js.go). */
+.look-place{position:relative;}
+.look-pads{position:absolute;inset:calc(6px*var(--kscale,1)) 0;display:grid;grid-template:repeat(2,1fr)/repeat(8,1fr);}
+.look-pad{appearance:none;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;cursor:pointer;}
+.look-pad:focus-visible{outline:2px solid #8fe3b0;outline-offset:-4px;border-radius:6px;}
 /* Voice: a square screen, with the feedback switch under it (voice_js.go). */
 .voice-body{justify-content:center;gap:calc(14px*var(--kscale,1));}
 .voice-body .screen-face{flex:none;margin-top:0;width:calc(3*var(--krow) - 212px*var(--kscale,1));height:calc(3*var(--krow) - 212px*var(--kscale,1));}

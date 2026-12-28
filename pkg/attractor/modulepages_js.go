@@ -30,6 +30,7 @@ func modulePages() map[string]modulePage {
 		moduleSlowScan.ID:   slowScan.page(),
 		modulePicture.ID:    pictures.page(),
 		moduleVideoScope.ID: videoScopes.page(),
+		moduleLooks.ID:      looks.page(),
 	}
 }
 
@@ -39,5 +40,6 @@ func buildInstruments() {
 	matrix := dom.Doc.Call("getElementById", "tm-module")
 	if matrix.Truthy() {
 		modulesBuild("matrix", "", matrix.Get("parentNode"), matrix.Get("nextSibling"))
+		modulesBuild("console", "record", matrix.Get("parentNode"), matrix.Get("nextSibling"))
 	}
 }

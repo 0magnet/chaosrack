@@ -559,6 +559,7 @@ func onResetAll(js.Value, []js.Value) any {
 }
 
 func resetAll() {
+	looks.forget()
 	defer effects.sourceHold()()
 	// The rings go back to following the models: the reset below returns them
 	// to the running model's colors, and the next model brings its own.

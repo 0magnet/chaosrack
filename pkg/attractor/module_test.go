@@ -39,7 +39,7 @@ func TestModulesAreWhole(t *testing.T) {
 		if m.Screen.After > len(m.Cells) {
 			t.Errorf("%s's screen comes after %d cells of its %d", m.Key(), m.Screen.After, len(m.Cells))
 		}
-		if n := len(m.Screens); n > 0 && len(m.Cells) != screenCells*n {
+		if n := len(m.Screens); n > 0 && len(m.Cells) != m.screensWide() {
 			t.Errorf("%s has %d cells under %d screens", m.Key(), len(m.Cells), n)
 		}
 		for _, s := range m.Screens {
@@ -49,7 +49,7 @@ func TestModulesAreWhole(t *testing.T) {
 		for d := range m.Controls {
 			once(d.ID)
 			told(d.ID, entry(d.Doc, d.ID))
-			if d.PermaKey == "" && d.ID != EffectsTape { // its three switches' keys do
+			if d.PermaKey == "" && !d.Unlinked && d.ID != EffectsTape { // its three switches' keys do
 				t.Errorf("no link carries %s", d.ID)
 			}
 			if d.IsSelect && !slices.ContainsFunc(d.Options, func(o ControlOption) bool { return o.Value == d.SelectDef }) {

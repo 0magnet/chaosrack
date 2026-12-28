@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"sync"
@@ -51,6 +52,7 @@ type ModuleScreen struct {
 	ID    string
 	After int    // how many of the module's cells come before it
 	Class string // what the stylesheet sizes its column by, beside screen-body
+	Cells int    // how many cells it is wide over a row of them, 0 for screenCells
 }
 
 // ModuleSwitch is a switch on a module.
@@ -74,17 +76,33 @@ type ModulePress struct{ ID, Label string }
 // Key is what the rack names the module by.
 func (m *RackModule) Key() string { return strings.ToLower(m.Title) }
 
-// screenCells is how many cells wide one of a row of screens is.
+// screenCells is how many cells wide one of a row of screens is, if it does not say.
 const screenCells = 4
+
+// wide is how many cells s is wide in a row of screens.
+func (s ModuleScreen) wide() int { return cmp.Or(s.Cells, screenCells) }
+
+// screensWide is how many cells wide the module's row of screens is.
+func (m *RackModule) screensWide() (wide int) {
+	for _, s := range m.Screens {
+		wide += s.wide()
+	}
+	return wide
+}
 
 // ScreenFeet yields the controls right under the module's screens, each with its
 // screen's id, which is how a native rack tells one screen of the panel's picture from
 // another.
 func (m *RackModule) ScreenFeet(yield func(foot, screen string) bool) {
-	for i := range min(len(m.Cells), screenCells*len(m.Screens)) {
-		if !yield(m.Cells[i].ID, m.Screens[i/screenCells].ID) {
-			return
+	cells := m.Cells
+	for _, s := range m.Screens {
+		under := min(s.wide(), len(cells))
+		for i := range cells[:under] {
+			if !yield(cells[i].ID, s.ID) {
+				return
+			}
 		}
+		cells = cells[under:]
 	}
 	switch {
 	case m.Screen.ID == "":
@@ -140,6 +158,7 @@ var rackModules = []RackModule{
 
 	// The capture monitor leads its bay, as it carries a screen. Then the rack
 	// itself, and the meters, with Timing, the rack's own, last.
+	moduleLooks,
 	{Title: "Record", Section: secConsole, Page: "record-and-measure", Heads: true, Screen: ModuleScreen{ID: "rec-preview"}, InAudioRack: true},
 	{Title: "Style", Section: secConsole, Page: "record-and-measure"},
 	{Title: "Presets", Section: secConsole, Page: "record-and-measure", InAudioRack: true},

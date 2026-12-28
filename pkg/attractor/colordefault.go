@@ -82,6 +82,9 @@ type ColorFollow struct{ chosen bool }
 // Choose records that a knob in the Colors module was turned.
 func (f *ColorFollow) Choose() { f.chosen = true }
 
+// Chosen reports whether the rings are the operator's.
+func (f *ColorFollow) Chosen() bool { return f.chosen }
+
 // Forget hands the rings back to the models: Reset All.
 func (f *ColorFollow) Forget() { f.chosen = false }
 

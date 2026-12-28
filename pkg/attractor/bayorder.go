@@ -28,7 +28,8 @@ func bayKeys(sections []string) []string {
 
 // arrangeBays is the order to show the bays named factory in: the order saved,
 // for the bays it names, and any bay it does not name — a bay that is new, or
-// was never moved — after the bay before it of its section, or for a section's first at
+// was never moved — after the bay before it of its section, as the Looks after the
+// Display that it was made to follow, or for a section's first at
 // its place in the factory order.
 func arrangeBays(factory, saved []string) []string {
 	var out []string
@@ -40,7 +41,7 @@ func arrangeBays(factory, saved []string) []string {
 	for i, k := range factory {
 		if !slices.Contains(out, k) {
 			at := i
-			if before := factory[max(i-1, 0)]; baySection(k) == baySection(before) {
+			if before := factory[max(i-1, 0)]; baySection(k) == baySection(before) || k == secLooks+"#0" {
 				at = slices.Index(out, before) + 1
 			}
 			out = slices.Insert(out, min(at, len(out)), k)

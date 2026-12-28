@@ -332,3 +332,15 @@ func skinSomewhere(s geom.Skin) []uint16 {
 	}
 	return kept
 }
+
+// isCustomLinkKey is whether a link key is the Custom model's own: its
+// flavor, its surface's extent, its dt, its integrator and its parameters
+// (the equations themselves are eq, applied last, after the flavor that says
+// what they mean).
+func isCustomLinkKey(key string) bool {
+	switch key {
+	case "cit", "csf", "csh", "cex", "cdt", "crk":
+		return true
+	}
+	return strings.HasPrefix(key, "cp.") || slices.ContainsFunc(ShapeKnobs, func(k ShapeKnob) bool { return k.LinkKey == key })
+}

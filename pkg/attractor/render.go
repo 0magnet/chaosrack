@@ -694,7 +694,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 		if !aud.modeActive {
 			aud.activateAudioMode()
 		}
+		looks.under()
 		renderAudioFrame(run.selectedMode)
+		looks.overlay()
 		js.Global().Call("requestAnimationFrame", renderFrame)
 		return nil
 	}
@@ -721,6 +723,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	}
 	fstats.lastStart = now
 
+	looks.under()
 	glctx.GL.Call("enable", glctx.Types.DepthTest)
 	bgOn := bgVisualActive()
 	if phos.active() {
@@ -784,6 +787,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		// pointer handlers; rebuild+upload so it shows).
 		view.rebuildModelMatrix()
 		view.updateModelMatrix()
+		looks.overlay()
 		js.Global().Call("requestAnimationFrame", renderFrame)
 		return nil
 	}
@@ -852,6 +856,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// Its transition goes over that, as a render lays it over the effects
 	// (scenetransition_js.go).
 	scenePlaying.drawTransition()
+	looks.overlay() // and a look's on its way in (looks_js.go)
 
 	beamDrawn := gpu.lastDrawn // what was drawn, which is not always all of `steps`
 	sim.steps = realSteps

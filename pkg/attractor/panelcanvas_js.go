@@ -115,10 +115,3 @@ func panelCanvasStart() bool {
 	wirePanelLists()
 	return true
 }
-
-// imageDataOf is pix, rows of width pixels, as the page's ImageData.
-func imageDataOf(pix []byte, width int) js.Value {
-	bytes := js.Global().Get("Uint8ClampedArray").New(len(pix))
-	js.CopyBytesToJS(bytes, pix)
-	return js.Global().Get("ImageData").New(bytes, width)
-}

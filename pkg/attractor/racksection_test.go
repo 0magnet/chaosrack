@@ -106,7 +106,8 @@ func TestAnUnplacedModuleGoesToTheEnd(t *testing.T) {
 }
 
 // The rack reads top to bottom from the instrument out: the model rows and
-// the running model's panels first, then how the picture is drawn (DISPLAY)
+// the running model's panels first, then how the picture is drawn (DISPLAY),
+// the LOOKS that hold a whole rack,
 // the console and the Video: the visual half. Then the auditory half, headed by
 // the Effects, on a sound as the generators (the scope's bay) under them make it,
 // and what routes them. This is the factory order; the screws move bays from it
@@ -118,7 +119,7 @@ func TestTheBaysAreStackedFromTheInstrumentOut(t *testing.T) {
 			fixed = append(fixed, s)
 		}
 	}
-	want := []string{secModel, secDisplay, secConsole, secVideo, secEffects, secGen, secMod, secUtility}
+	want := []string{secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secUtility}
 	if !slices.Equal(fixed, want) {
 		t.Fatalf("fixed bays are %v, want %v", fixed, want)
 	}

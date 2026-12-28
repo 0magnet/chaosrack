@@ -22,6 +22,7 @@ type modulePage struct {
 var modulePageList = []modulePage{
 	{"model.md", "Model", "What is drawn, and the knobs of its own."},
 	{"display.md", "Display", "How the picture is turned, drawn and colored."},
+	{"looks.md", "Looks", "Pads that each hold a whole look, a crossfade from one to the next on the beat, and the picture for a projector."},
 	{"record-and-measure.md", "Record and measure", "Recording, presets, the look of the panel, and the meters."},
 	{"scopes-and-generators.md", "Scopes and generators", "Four oscilloscopes, and four generators to feed them or anything else."},
 	{"synth.md", "Synth", "The sound of the Keys and the Matrix, layer by layer."},

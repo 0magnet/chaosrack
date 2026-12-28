@@ -4,7 +4,7 @@ package attractor
 
 // The Monitor at the head of bay 2: the picture on a screen of its own,
 // beside the knobs that turn, move and zoom it (View, Grid, Display), as the
-// Record monitor opens bay 3 and the model's monitor bay 1. It is the same
+// Record monitor opens bay 4 and the model's monitor bay 1. It is the same
 // screen as Record's without what Record burns into its picture: a copy of
 // the whole canvas, fitted, every tick, and nothing while it is switched off
 // or out of sight (screenPower).

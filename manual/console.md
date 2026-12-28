@@ -10,7 +10,7 @@ The model is chosen with the MODEL knob in bay 1.
 Model — Reset All, which puts the whole rack back as it starts. Normalizing the view is on the View module's X, Y and Z knobs.
 
 <!-- key: reset-all-btn -->
-Reset parameters, colors, view pose, trail, gradient, effect switches (Fill, backdrops, the section and the Turtle's weight), display style, and the signal generator to their defaults (keeps your dock layout + interface size)
+Reset parameters, colors, view pose, trail, gradient, effect switches (Fill, backdrops, the section and the Turtle's weight), display style, and the signal generator to their defaults (keeps your dock layout, interface size and stored looks, and the picture that a projector gets)
 
 ### Audio
 

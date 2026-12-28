@@ -126,3 +126,13 @@ func TestASavedBayOrderTakesTheVideoScopesIn(t *testing.T) {
 		}
 	}
 }
+
+// The Looks bay is new: an order from before has it under the Display's.
+func TestASavedBayOrderTakesTheLooksIn(t *testing.T) {
+	factory := []string{"cat-visual#0", "display#0", "looks#0", "console#0", "video#0", "gen#0"}
+	saved := []string{bayOrderMark, "gen#0", "cat-visual#0", "display#0", "console#0", "video#0"}
+	want := []string{"gen#0", "cat-visual#0", "display#0", "looks#0", "console#0", "video#0"}
+	if got := arrangeBays(factory, bayOrderOwn(factory, saved)); !slices.Equal(got, want) {
+		t.Errorf("%v, want %v", got, want)
+	}
+}

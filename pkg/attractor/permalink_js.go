@@ -5,7 +5,6 @@ package attractor
 import (
 	"math"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -786,18 +785,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		case key == "am":
 			// The Audio mod switch, which is gone: modulation runs when a
 			// route needs it (syncAudioMod, below). Old links still carry it.
-		case key == "station":
-			if id, err := url.QueryUnescape(val); err == nil {
-				radio.tuneLinked(id)
-			}
-		case key == LinkRadio:
-			if a, err := url.QueryUnescape(val); err == nil {
-				radio.addressLinked(a)
-			}
-		case key == LinkMIDI:
-			player.loadLinked(val)
-		case key == LinkLoop:
-			loops.linkSet(val)
+		case soundLinked(key, val):
+			// A station, an address, a tune or the Looper's layers.
 		case key == "tx":
 			if s, err := url.QueryUnescape(val); err == nil {
 				ftext.textSet(s)
@@ -844,6 +833,27 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	// still-view link is faithfully restored (save→restore fidelity).
 	pe.hashPinnedPose = poseVal != "" || dragVal != ""
 	syncKnobs() // move fixed-knob pointers to the restored values
+}
+
+// soundLinked plays what a link has the rack play, and reports whether key is of that.
+func soundLinked(key, val string) bool {
+	switch key {
+	case "station":
+		if id, err := url.QueryUnescape(val); err == nil {
+			radio.tuneLinked(id)
+		}
+	case LinkRadio:
+		if a, err := url.QueryUnescape(val); err == nil {
+			radio.addressLinked(a)
+		}
+	case LinkMIDI:
+		player.loadLinked(val)
+	case LinkLoop:
+		loops.linkSet(val)
+	default:
+		return false
+	}
+	return true
 }
 
 // applyLinkedCustom compiles what a link said of the Custom model, once all
@@ -902,18 +912,6 @@ func migrateLocationHash() {
 	if m := migrateHash(h); m != h {
 		js.Global().Get("history").Call("replaceState", js.Null(), "", m)
 	}
-}
-
-// isCustomLinkKey is whether a link key is the Custom model's own: its
-// flavor, its surface's extent, its dt, its integrator and its parameters
-// (the equations themselves are eq, applied last, after the flavor that says
-// what they mean).
-func isCustomLinkKey(key string) bool {
-	switch key {
-	case "cit", "csf", "csh", "cex", "cdt", "crk":
-		return true
-	}
-	return strings.HasPrefix(key, "cp.") || slices.ContainsFunc(ShapeKnobs, func(k ShapeKnob) bool { return k.LinkKey == key })
 }
 
 // applyLinkKey applies one of the Custom model's link keys, and reports
