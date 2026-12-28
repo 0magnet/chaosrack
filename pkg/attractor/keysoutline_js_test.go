@@ -43,6 +43,9 @@ ctx.createGain = () => Object.assign(gain(), { disconnect() {} });`
 	if at := first.Get("stopAt"); !at.Truthy() || at.Float() < 1.05 || at.Float() > 1.5 {
 		t.Errorf("the first set stops at %v, want once it is silent", at)
 	}
+	if first.Get("onended").Truthy() || !v.srcs[3].Get("onended").Truthy() {
+		t.Error("the note is taken off when its first outline's oscillators stop, and not when its new ones do")
+	}
 	v.release(1.02, false)
 	for _, s := range v.srcs[3:] {
 		if got := s.Get("stopAt").Float(); got != v.end {

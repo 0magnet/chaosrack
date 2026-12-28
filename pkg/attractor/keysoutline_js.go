@@ -145,6 +145,9 @@ func (o *keysOutline) move(now float64) {
 		n.leave()
 		n.was = n.now
 		n.play(o.ctx, s, now+keysOutlineLead)
+		if slices.ContainsFunc(n.was.oscs, n.voice.watched.Equal) {
+			n.voice.endWatch(n.now.oscs[0]) // the note goes on past the ones that stop
+		}
 		n.follow(o.ctx)
 		for _, osc := range n.was.oscs {
 			osc.Call("stop", min(now+keysOutlineQuiet, n.voice.end))

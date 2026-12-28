@@ -50,6 +50,8 @@ type keyVoice struct {
 	// on the audio clock: what admit steals by.
 	released bool
 	end      float64
+	// watched is the source whose end is the note's (endWatch).
+	watched js.Value
 	// start is when its oscillators start on the audio clock, and midi its
 	// note.
 	start float64
@@ -396,9 +398,19 @@ func (k *voicePool) startVoice(ctx js.Value, midi int, t0, level float64) *keyVo
 	k.hammerStrike(ctx, v, t0)
 	v.g.Get("gain").Call("setValueAtTime", level, t0)
 	if len(v.srcs) > 0 {
-		voiceEndCut().Invoke(v.srcs[0], lp, v.g)
+		v.endWatch(v.srcs[0])
 	}
 	return v
+}
+
+// endWatch has the end of src, one of v's sources, be the note's own, and no
+// longer that of the source before it.
+func (v *keyVoice) endWatch(src js.Value) {
+	if v.watched.Truthy() {
+		v.watched.Set("onended", js.Null())
+	}
+	v.watched = src
+	voiceEndCut().Invoke(src, v.lp, v.g)
 }
 
 // voiceEndCut takes a note's filter and its output off once the source given
