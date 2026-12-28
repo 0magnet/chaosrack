@@ -102,21 +102,29 @@ func Load() (*Catalog, error) {
 
 // Decode reads a catalog written by Encode.
 func Decode(r io.Reader) (*Catalog, error) {
-	var c Catalog
-	if err := json.NewDecoder(brotli.NewReader(r)).Decode(&c); err != nil {
+	var file catalogFile
+	if err := json.NewDecoder(brotli.NewReader(r)).Decode(&file); err != nil {
+		return nil, err
+	}
+	c, err := banksUnpool(&file)
+	if err != nil {
 		return nil, err
 	}
 	if c.Picture == nil || len(c.Controls) == 0 || len(c.Modules) == 0 {
 		return nil, errors.New("the rack catalog is empty: capture one with `chaosrack uitool catalog`")
 	}
-	return &c, nil
+	return c, nil
 }
 
-// Encode writes the catalog compressed. The banks repeat one another megabytes
-// apart, which brotli's window spans and gzip's 32 kB do not: a tenth the size.
+// Encode writes the catalog compressed, each different item of the banks once.
+// What still repeats does so megabytes apart, which brotli's window spans.
 func (c *Catalog) Encode(w io.Writer) error {
+	file, err := banksPool(c)
+	if err != nil {
+		return err
+	}
 	z := brotli.NewWriterOptions(w, brotli.WriterOptions{Quality: 9, LGWin: 24})
-	if err := json.NewEncoder(z).Encode(c); err != nil {
+	if err := json.NewEncoder(z).Encode(file); err != nil {
 		return err
 	}
 	return z.Close()
