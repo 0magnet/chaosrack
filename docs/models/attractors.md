@@ -98,6 +98,7 @@ dz/dt = c + az − z³/3 − (x² + y²)(1 + ez) + fzx³
 
 Sprott Attractor — One of many simple chaotic systems cataloged by Julien Clinton Sprott.
 These systems were discovered through systematic computer searches for chaotic flows with minimal terms, demonstrating that chaos can arise from remarkably simple equations.
+This one holds a strange attractor and, nested inside it, quiet tori (https://sprott.physics.wisc.edu/pubs/paper423.htm): where a path starts decides which it follows, and the rack starts on the attractor.
 
 ```
 dx/dt = y + Axy + xz
@@ -303,7 +304,7 @@ dz/dt = cz + xy/d
 
 | Dequan Li | moving |
 | --- | --- |
-| [![Dequan Li](../img/model/dequanli.jpg)](https://chaosrack.magnetosphere.net/#dequanli&lw=2&gs=1&gc=4&rot=20,0,0) | [![Dequan Li, moving](https://chaosrack.magnetosphere.net/docs/img/model/dequanli.gif)](https://chaosrack.magnetosphere.net/#dequanli&lw=2&gs=1&gc=4&rot=20,0,0) |
+| [![Dequan Li](../img/model/dequanli.jpg)](https://chaosrack.magnetosphere.net/#dequanli&p.dequan-e=65&lw=2&gs=1&gc=4&rot=20,0,0) | [![Dequan Li, moving](https://chaosrack.magnetosphere.net/docs/img/model/dequanli.gif)](https://chaosrack.magnetosphere.net/#dequanli&p.dequan-e=65&lw=2&gs=1&gc=4&rot=20,0,0) |
 
 Dequan Li Attractor — Li (2008): a three-scroll attractor, the scrolls joined through the z axis.
 Stiff: its default step is small, and larger steps of dt make the trajectory leave the attractor.
