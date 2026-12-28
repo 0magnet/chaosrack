@@ -5070,7 +5070,7 @@ Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite160.html
 ### Modified Mira Map
 
 <!-- key: model.modifiedmira -->
-Modified Mira Map — Gumowski and Mira's idea with another bend. Foam: circles of islands of every size, and other foams for other a, 0.04 to 0.15.
+Modified Mira Map — Gumowski and Mira's idea with another bend. Foam: circles of islands of every size about a hole. The smaller a, down to 0.04, the wider the foam. Nothing holds the dots in, and in a long run a few get far out.
 
 ```text
 x' = b·y + f(x)

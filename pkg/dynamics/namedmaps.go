@@ -837,7 +837,7 @@ var NamedMaps = []*NamedMap{
 	},
 	{
 		Key: "modifiedmira", Label: "Modified Mira Map", Set: "keep", Ring: "mira",
-		Constants: []FlowConstant{{"a", "a", 0.08, -0.1, 0.3, 0.001}, {"b", "b", 1, 0.9, 1, 0.001}},
+		Constants: []FlowConstant{{"a", "a", 0.15, -0.1, 0.3, 0.001}, {"b", "b", 1, 0.9, 1, 0.001}},
 		Equations: [3]string{"b*y + a*x - (3 - a)/(a + exp(b*x))", "a*(b*y + a*x - (3 - a)/(a + exp(b*x))) - (3 - a)/(a + exp(b*(b*y + a*x - (3 - a)/(a + exp(b*x))))) - x"},
 		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
 			a, b := float64(k[0]), float64(k[1])
@@ -845,7 +845,7 @@ var NamedMaps = []*NamedMap{
 			next := b*y + f(x)
 			return next, f(next) - x, 0
 		},
-		Start: [3]float64{-1, 8}, Orbits: 24, Spread: around(-1, 1, -1, 11),
+		Start: [3]float64{-1, 8}, Orbits: 24, Spread: around(-1, 1, -1, 11), Wanders: true,
 		Source: meierPage("tut19", 176), Check: FlowCheckPage,
 	},
 }
