@@ -3,7 +3,7 @@
 package attractor
 
 // A playing scene's transition in the page (scene.TransitionTracker), as
-// pkg/scene's TransitionBlend draws it in a render.
+// pkg/transition's Blend draws it in a render.
 //
 // When the shown model changes, the canvas still holds the last finished
 // frame, as the context preserves its drawing buffer, so that frame is

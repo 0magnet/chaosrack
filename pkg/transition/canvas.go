@@ -1,4 +1,4 @@
-package scene
+package transition
 
 import (
 	"math"
@@ -9,19 +9,19 @@ import (
 	"github.com/0magnet/chaosrack/pkg/scenemask"
 )
 
-// TransitionBlend draws step over px, a w by h RGB frame: the new
+// Blend draws step over px, a w by h RGB frame: the new
 // picture, with old, the picture held from before, given up over it. It
 // keeps nothing between frames, so a slit scan has only this frame's
-// columns and a mask names no image; TransitionCanvas keeps both.
-func TransitionBlend(px, old []byte, w, h int, step TransitionStep) {
-	var tc TransitionCanvas
+// columns and a mask names no image; Canvas keeps both.
+func Blend(px, old []byte, w, h int, step Step) {
+	var tc Canvas
 	tc.Blend(px, old, w, h, step)
 }
 
-// TransitionCanvas draws transitions on the CPU, as the page's pass draws
-// them from the same TransitionUniforms, and keeps what they need between
+// Canvas draws transitions on the CPU, as the page's pass draws
+// them from the same UniformsOf, and keeps what they need between
 // frames: the slit scan's frozen columns and the mask's levels.
-type TransitionCanvas struct {
+type Canvas struct {
 	// Images are the scene's mask images, nil for none.
 	Images *MaskImages
 	scan   []byte
@@ -34,11 +34,11 @@ type TransitionCanvas struct {
 
 // Blend draws step over px, a w by h RGB frame, with old the picture
 // held from before the switch.
-func (tc *TransitionCanvas) Blend(px, old []byte, w, h int, step TransitionStep) {
+func (tc *Canvas) Blend(px, old []byte, w, h int, step Step) {
 	if step.Kind == "" || step.Kind == scenekit.TransitionMorph || len(old) != len(px) || len(px) < w*h*3 {
 		return
 	}
-	u := TransitionUniforms(step, w, h)
+	u := UniformsOf(step, w, h)
 	f := float64(u.Mix)
 	switch u.Kind {
 	case linedraw.TransitionKindFade:
@@ -51,7 +51,7 @@ func (tc *TransitionCanvas) Blend(px, old []byte, w, h int, step TransitionStep)
 			}
 		}
 	case linedraw.TransitionKindZoom:
-		grown := warpFrame(nil, old, w, h, float64(u.Zoom), 0)
+		grown := FrameWarp(nil, old, w, h, float64(u.Zoom), 0)
 		for i, n := range px {
 			px[i] = max(n, byte((1-f)*float64(grown[i])+0.5))
 		}
@@ -216,7 +216,7 @@ func glitch(px, old, newer []byte, w, h int, u linedraw.TransitionUniforms) {
 // slitscan freezes each column of the new picture as the slit passes it
 // and shows the old picture ahead of the slit, then dissolves the frozen
 // columns into the live picture, as GLSL's slit scan.
-func (tc *TransitionCanvas) slitscan(px, old []byte, w, h int, u linedraw.TransitionUniforms, progress float64) {
+func (tc *Canvas) slitscan(px, old []byte, w, h int, u linedraw.TransitionUniforms, progress float64) {
 	if len(tc.scan) != len(px) || progress < tc.scanProgress {
 		tc.scan = make([]byte, len(px))
 		tc.scanned = 0

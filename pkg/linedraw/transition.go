@@ -7,7 +7,7 @@ import (
 )
 
 // A playing scene's transition (scenekit.Transition) as one GPU pass, as
-// pkg/scene's TransitionBlend draws it in a render, from the same
+// pkg/transition's Blend draws it in a render, from the same
 // TransitionUniforms. It is drawn with EffectsQuadVertex over the finished
 // frame, after the effects.
 

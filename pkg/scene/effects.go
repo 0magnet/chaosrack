@@ -3,10 +3,9 @@ package scene
 import (
 	"fmt"
 	"math"
-	"runtime"
-	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/transition"
 )
 
 // frameEffects applies a scene's Effects to its RGB frames and keeps the
@@ -23,7 +22,7 @@ func (e *frameEffects) apply(px []byte, w, h int, fx *scenekit.Effects) error {
 		return nil
 	}
 	if fx.Feedback > 0 && len(e.last) == len(px) {
-		e.warp = warpFrame(e.warp, e.last, w, h, fx.Zoom, fx.Turn)
+		e.warp = transition.FrameWarp(e.warp, e.last, w, h, fx.Zoom, fx.Turn)
 		k := min(fx.Feedback, 1)
 		// Lighten, not add: the last frame decays under the new one and a
 		// background never brightens by being kept.
@@ -52,70 +51,6 @@ func (e *frameEffects) apply(px []byte, w, h int, fx *scenekit.Effects) error {
 		bloom(px, w, h, fx.Bloom)
 	}
 	return nil
-}
-
-// warpFrame is src grown by zoom about the center and turned by turn
-// radians, sampled bilinearly into dst, black outside src.
-func warpFrame(dst, src []byte, w, h int, zoom, turn float64) []byte {
-	if cap(dst) < len(src) {
-		dst = make([]byte, len(src))
-	}
-	dst = dst[:len(src)]
-	if zoom <= 0 {
-		zoom = 1
-	}
-	// Each pixel reads from where it was: turned back and shrunk toward the
-	// center.
-	c, s := math.Cos(-turn)/zoom, math.Sin(-turn)/zoom
-	cx, cy := float64(w-1)/2, float64(h-1)/2
-	at := func(x, y, ch int) float64 {
-		if x < 0 || y < 0 || x >= w || y >= h {
-			return 0
-		}
-		return float64(src[(y*w+x)*3+ch])
-	}
-	rowsInParallel(h, func(ya, yb int) {
-		for y := ya; y < yb; y++ {
-			dy := float64(y) - cy
-			for x := range w {
-				dx := float64(x) - cx
-				sx, sy := cx+c*dx-s*dy, cy+s*dx+c*dy
-				x0, y0 := int(math.Floor(sx)), int(math.Floor(sy))
-				fx, fy := sx-float64(x0), sy-float64(y0)
-				o := (y*w + x) * 3
-				if x0 >= 0 && y0 >= 0 && x0+1 < w && y0+1 < h {
-					// All four neighbors are inside: no bounds to check.
-					w00, w01 := (1-fx)*(1-fy), fx*(1-fy)
-					w10, w11 := (1-fx)*fy, fx*fy
-					p := (y0*w + x0) * 3
-					q := p + w*3
-					for ch := range 3 {
-						v := w00*float64(src[p+ch]) + w01*float64(src[p+3+ch]) + w10*float64(src[q+ch]) + w11*float64(src[q+3+ch])
-						dst[o+ch] = byte(v + 0.5)
-					}
-					continue
-				}
-				for ch := range 3 {
-					top := at(x0, y0, ch)*(1-fx) + at(x0+1, y0, ch)*fx
-					bot := at(x0, y0+1, ch)*(1-fx) + at(x0+1, y0+1, ch)*fx
-					dst[o+ch] = byte(top*(1-fy) + bot*fy + 0.5)
-				}
-			}
-		}
-	})
-	return dst
-}
-
-// rowsInParallel splits rows 0 to h among the CPUs, each calling f with
-// its half-open range.
-func rowsInParallel(h int, f func(ya, yb int)) {
-	n := min(runtime.GOMAXPROCS(0), max(h/16, 1))
-	var wg sync.WaitGroup
-	for i := range n {
-		ya, yb := h*i/n, h*(i+1)/n
-		wg.Go(func() { f(ya, yb) })
-	}
-	wg.Wait()
 }
 
 // mirrorX puts the left half's reflection on the right half.
@@ -147,7 +82,7 @@ func bloom(px []byte, w, h int, strength float64) {
 	glow := make([]float32, bw*bh*3)
 	// The bright part of each pixel, averaged into a smaller frame. Each
 	// worker owns whole rows of it.
-	rowsInParallel(bh, func(ga, gb int) {
+	transition.RowsInParallel(bh, func(ga, gb int) {
 		for y := ga * bloomScale; y < min(gb*bloomScale, h); y++ {
 			for x := range w {
 				o := (y*w + x) * 3
@@ -178,7 +113,7 @@ func bloom(px []byte, w, h int, strength float64) {
 		xf[x] = float32(min(max(gx-float64(xs0[x]), 0), 1))
 	}
 	k := float32(strength)
-	rowsInParallel(h, func(ya, yb int) {
+	transition.RowsInParallel(h, func(ya, yb int) {
 		for y := ya; y < yb; y++ {
 			gy := (float64(y)+0.5)/bloomScale - 0.5
 			y0 := min(max(int(math.Floor(gy)), 0), bh-1)

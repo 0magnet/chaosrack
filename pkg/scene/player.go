@@ -15,6 +15,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/scenekit"
 	"github.com/0magnet/chaosrack/pkg/scenemask"
+	"github.com/0magnet/chaosrack/pkg/transition"
 )
 
 // Player draws a scene: its Conductor asks the scene for each frame's
@@ -72,7 +73,7 @@ func NewPlayer(ctx context.Context, mod *Module, opt Options) (*Player, error) {
 	}
 	p.images = MaskImagesNew(func(name string) ([]byte, error) { return mod.Asset(ctx, name) })
 	p.canvas.Images = p.images
-	if p.back, err = parseColor(p.plan.Background); err != nil {
+	if p.back, err = transition.ColorParse(p.plan.Background); err != nil {
 		return nil, fmt.Errorf("scene %s: background: %w", mod.source, err)
 	}
 	if p.plan.LoopSeconds > 0 {

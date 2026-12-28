@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/scenekit"
+	"github.com/0magnet/chaosrack/pkg/transition"
 )
 
 func rgbFrame(w, h int, fill byte) []byte {
@@ -71,7 +72,7 @@ func TestEffectsWarpZoomsAboutTheCenter(t *testing.T) {
 	const w, h = 21, 21
 	src := rgbFrame(w, h, 0)
 	setPixel(src, w, 15, 10, 255)
-	dst := warpFrame(nil, src, w, h, 2, 0)
+	dst := transition.FrameWarp(nil, src, w, h, 2, 0)
 	// At zoom 2 the dot 5 right of the center lands 10 right of it.
 	if v := pixelAt(dst, w, 20, 10); v != 255 {
 		t.Errorf("the zoomed dot is %d at x=20", v)
