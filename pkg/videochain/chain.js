@@ -77,7 +77,7 @@ void main() {
 	if (s[5].x > 0.) mixed(x, texture(was, uv), s[5].x, s[5].yz, o, most);
 }`;
 const plain = head + "void main() { o = texelFetch(pic, ivec2(gl_FragCoord.xy), 0); }";
-let programs, source, shaped, kept, sink, w = 0, h = 0;
+let programs, source, shaped, kept, sink, w = 0, h = 0, air, received;
 const texture = () => {
 	const t = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, t);
@@ -89,6 +89,7 @@ const start = () => {
 	const fine = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
 	sink = fine ? 0 : 1 / 255;
 	w = h = 0;
+	air = received = null;
 	source = texture();
 	programs = [shape, memory, plain].map(text => {
 		const p = gl.createProgram();
@@ -126,7 +127,7 @@ const pass = (n, from, step, to) => {
 canvas.addEventListener("webglcontextlost", e => e.preventDefault());
 canvas.addEventListener("webglcontextrestored", start);
 try { start(); } catch (e) { console.error(e); return null; }
-return (picture, wide, high, step, goes) => {
+return (picture, wide, high, step, goes, sent) => {
 	if (gl.isContextLost()) return true;
 	bind(0, source);
 	if (picture) {
@@ -141,8 +142,16 @@ return (picture, wide, high, step, goes) => {
 		kept = [0, 1].map(() => layer(sink ? gl.RGBA8 : gl.RGBA16F));
 	}
 	if (goes) kept.reverse();
+	if (!sent) {
+		if (received) air.forget();
+		received = null;
+	} else if (goes || !received) {
+		try { air ||= broadcast(gl); } catch (e) { console.error(e); air = {next: t => t, forget() {}}; }
+		received = air.next(source, w, h, sent);
+		gl.viewport(0, 0, w, h);
+	}
 	bind(1, kept[1].t);
-	pass(0, source, step, shaped.f);
+	pass(0, received || source, step, shaped.f);
 	pass(1, shaped.t, step, kept[0].f);
 	pass(2, kept[0].t, step, null);
 	return true;

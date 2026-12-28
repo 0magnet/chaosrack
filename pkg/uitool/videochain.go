@@ -1,8 +1,8 @@
 // Subcommand videochain: the page's effects on a picture against a native rack's.
 //
-// The page runs the shaders of pkg/videochain and this program the same package's
-// Go, on one moving test picture, each effect by itself and all at once. Then the
-// page is timed with all of them on, at 1280 by 720.
+// The page runs the shaders of pkg/videochain and pkg/ntsc and this program the same
+// packages' Go, on one moving test picture, each effect by itself and all at once, and
+// each fault of a broadcast. Then the page is timed with them on, at 1280 by 720.
 //
 // Usage:
 //
@@ -11,10 +11,12 @@
 package uitool
 
 import (
+	"cmp"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 
+	"github.com/0magnet/chaosrack/pkg/ntsc"
 	"github.com/0magnet/chaosrack/pkg/videochain"
 )
 
@@ -43,38 +45,70 @@ func chainPicture(at int) []byte {
 }
 
 // chainOpen makes the page's effects, with the test pictures ready.
-const chainOpen = `(function(script, pictures, w, h){
-const canvas = document.createElement("canvas"), run = new Function("canvas", script)(canvas);
+const chainOpen = `(function(script, broadcast, pictures, w, h){
+const canvas = document.createElement("canvas"), run = new Function("canvas", "broadcast", script)(canvas, new Function("gl", broadcast));
 if (!run) return "no WebGL 2";
 const read = b => new ImageData(Uint8ClampedArray.from(atob(b), c => c.charCodeAt(0)), w, h);
 window.chainTest = {canvas, run, pictures: pictures.map(read)};
 return "";
-})(%s, %s, %d, %d)`
+})(%s, %s, %s, %d, %d)`
 
-// chainRun has it make every picture by step, and answers the last.
-const chainRun = `(function(step, w, h){
-const t = window.chainTest, gl = t.canvas.getContext("webgl2");
+// chainRun has it make every picture by step and by its own of the broadcast's steps,
+// if there are any, and answers the last.
+const chainRun = `(function(step, sent, w, h, most){
+const t = window.chainTest, gl = t.canvas.getContext("webgl2"), of = i => sent ? new Float32Array(sent[i]) : null;
+t.run(t.pictures[0], w, h, new Float32Array(step), true, null);
 t.canvas.width = 1;
-for (const p of t.pictures) if (!t.run(p, w, h, new Float32Array(step), true)) return "unread";
+if (!t.pictures.slice(0, most).every((p, i) => t.run(p, w, h, new Float32Array(step), true, of(i)))) return "unread";
 const out = new Uint8Array(4 * w * h);
 gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, out);
 let s = "";
 for (let i = 0; i < out.length; i += 8192) s += String.fromCharCode(...out.subarray(i, i + 8192));
 return btoa(s);
-})(%s, %d, %d)`
+})(%s, %s, %d, %d, %d)`
 
-// chainTime is how long a picture of 1280 by 720 takes by step, in milliseconds,
-// each waited for.
-const chainTime = `(function(step){
+// chainTime is how long a picture of 1280 by 720 takes by step and the broadcast's, in
+// milliseconds, each waited for: the median of 200.
+const chainTime = `(function(step, sent){
 const t = window.chainTest, gl = t.canvas.getContext("webgl2"), big = document.createElement("canvas"), px = new Uint8Array(4);
 big.width = 1280; big.height = 720;
 big.getContext("2d").putImageData(t.pictures[0], 0, 0);
-const s = new Float32Array(step), once = () => { t.run(big, 1280, 720, s, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
-for (let i = 0; i < 30; i++) once();
-const from = performance.now();
-for (let i = 0; i < 200; i++) once();
-return (performance.now() - from) / 200;
-})(%s)`
+const s = new Float32Array(step), a = sent && new Float32Array(sent), took = [];
+for (let i = 0; i < 230; i++) {
+	const from = performance.now();
+	t.run(big, 1280, 720, s, true, a);
+	gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+	if (i >= 30) took.push(performance.now() - from);
+}
+return took.sort((a, b) => a - b)[100];
+})(%s, %s)`
+
+// chainGroup is one thing to compare: knobs of the effects, and a broadcast's.
+type chainGroup struct {
+	name  string
+	knobs map[int]float64
+	sent  func(s *ntsc.Settings) // nil for none
+	// most is how many pictures to make, 0 for all. A line oscillator that runs free
+	// goes by the last places of its numbers, and after some pictures no two are alike.
+	most int
+}
+
+// step is the group's Step, and one of the broadcast's for each picture.
+func (g *chainGroup) step(w, h int) (step videochain.Step, sent []ntsc.Step) {
+	s := videochain.Settings{}
+	for k, v := range g.knobs {
+		s.Knobs[k] = v
+	}
+	if g.sent != nil {
+		b := ntsc.Rest()
+		b.Decoder = ntsc.DecodeTrap
+		g.sent(&b)
+		for i := range uint64(chainPictures) {
+			sent = append(sent, b.Step(i))
+		}
+	}
+	return s.Step(1.0/30, w, h), sent
+}
 
 func runVideoChain() {
 	c, err := dial()
@@ -95,20 +129,17 @@ func runVideoChain() {
 	for i := range chainPictures {
 		pictures = append(pictures, chainPicture(i))
 	}
-	if why := str(c.Eval(fmt.Sprintf(chainOpen, asJSON(videochain.Script), asJSON(pictures), chainWide, chainHigh))); why != "" {
+	if why := str(c.Eval(fmt.Sprintf(chainOpen, asJSON(videochain.Script), asJSON(ntsc.Script), asJSON(pictures), chainWide, chainHigh))); why != "" {
 		fmt.Println("videochain: the page has", why)
 		exit(1)
 	}
-	groups := []struct {
-		name  string
-		knobs map[int]float64
-	}{
-		{"mirror", map[int]float64{videochain.MirrorOn: 1, videochain.MirrorFold: 5, videochain.MirrorAngle: 20}},
-		{"key", map[int]float64{videochain.KeyOn: 1, videochain.KeyHue: 60, videochain.KeyWide: 0.4}},
-		{"color", map[int]float64{videochain.ColorOn: 1, videochain.ColorHue: 100, videochain.ColorSplit: 0.3}},
-		{"edges", map[int]float64{videochain.EdgesOn: 1, videochain.EdgesGain: 3, videochain.EdgesMix: 0.3}},
-		{"feedback", map[int]float64{videochain.FeedbackOn: 1, videochain.FeedbackGain: 0.9, videochain.FeedbackZoom: 1, videochain.FeedbackTurn: 40, videochain.FeedbackHue: 90, videochain.FeedbackSide: 0.1}},
-		{"trails", map[int]float64{videochain.TrailsOn: 1, videochain.TrailsTime: 0.5, videochain.TrailsHue: 180}},
+	groups := []chainGroup{
+		{name: "mirror", knobs: map[int]float64{videochain.MirrorOn: 1, videochain.MirrorFold: 5, videochain.MirrorAngle: 20}},
+		{name: "key", knobs: map[int]float64{videochain.KeyOn: 1, videochain.KeyHue: 60, videochain.KeyWide: 0.4}},
+		{name: "color", knobs: map[int]float64{videochain.ColorOn: 1, videochain.ColorHue: 100, videochain.ColorSplit: 0.3}},
+		{name: "edges", knobs: map[int]float64{videochain.EdgesOn: 1, videochain.EdgesGain: 3, videochain.EdgesMix: 0.3}},
+		{name: "feedback", knobs: map[int]float64{videochain.FeedbackOn: 1, videochain.FeedbackGain: 0.9, videochain.FeedbackZoom: 1, videochain.FeedbackTurn: 40, videochain.FeedbackHue: 90, videochain.FeedbackSide: 0.1}},
+		{name: "trails", knobs: map[int]float64{videochain.TrailsOn: 1, videochain.TrailsTime: 0.5, videochain.TrailsHue: 180}},
 	}
 	all := map[int]float64{}
 	for _, g := range groups {
@@ -116,26 +147,38 @@ func runVideoChain() {
 			all[k] = v
 		}
 	}
-	groups = append(groups, struct {
-		name  string
-		knobs map[int]float64
-	}{"all", all})
+	everything := func(s *ntsc.Settings) {
+		s.Decoder, s.Snow, s.Ghost, s.HorizontalHold, s.VerticalHold, s.Tint = ntsc.DecodeComb, 20, 0.3, 200, 2, 30
+	}
+	groups = append(groups,
+		chainGroup{name: "all", knobs: all},
+		chainGroup{name: "trap", sent: func(*ntsc.Settings) {}},
+		chainGroup{name: "comb", sent: func(s *ntsc.Settings) { s.Decoder = ntsc.DecodeComb }},
+		chainGroup{name: "snow", sent: func(s *ntsc.Settings) { s.Snow = 15 }},
+		chainGroup{name: "ghost", sent: func(s *ntsc.Settings) { s.Ghost, s.Delay = 0.5, 4.3 }},
+		chainGroup{name: "h hold", most: 2, sent: func(s *ntsc.Settings) { s.HorizontalHold = 700 }},
+		chainGroup{name: "v hold", sent: func(s *ntsc.Settings) { s.VerticalHold = 6 }},
+		chainGroup{name: "tint", sent: func(s *ntsc.Settings) { s.Tint, s.Color = -50, 1.3 }},
+		chainGroup{name: "cutoff", sent: func(s *ntsc.Settings) { s.Cutoff = 2.9 }},
+		chainGroup{name: "faults", sent: everything},
+	)
 	fails := 0
 	for _, g := range groups {
-		s := videochain.Settings{}
-		for k, v := range g.knobs {
-			s.Knobs[k] = v
-		}
-		step := s.Step(1.0/30, chainWide, chainHigh)
-		page, err := base64.StdEncoding.DecodeString(str(c.Eval(fmt.Sprintf(chainRun, asJSON(step), chainWide, chainHigh))))
+		step, sent := g.step(chainWide, chainHigh)
+		most := cmp.Or(g.most, chainPictures)
+		page, err := base64.StdEncoding.DecodeString(str(c.Eval(fmt.Sprintf(chainRun, asJSON(step), asJSON(sent), chainWide, chainHigh, most))))
 		if err != nil || len(page) != 4*chainWide*chainHigh {
 			fmt.Printf("  !! %s: the page gave no picture\n", g.name)
 			fails++
 			continue
 		}
 		var chain videochain.Chain
+		var broadcast ntsc.Broadcast
 		var native []byte
-		for _, p := range pictures {
+		for i, p := range pictures[:most] {
+			if sent != nil {
+				p = broadcast.Next(p, chainWide, chainHigh, sent[i])
+			}
 			native = chain.Next(p, chainWide, chainHigh, step, true)
 		}
 		mean, far := chainApart(page, native)
@@ -144,12 +187,16 @@ func runVideoChain() {
 			fails++
 		}
 	}
-	s := videochain.Settings{}
-	for k, v := range all {
-		s.Knobs[k] = v
+	fmt.Printf("videochain: %d of %d differ\n", fails, len(groups))
+	for _, g := range []chainGroup{{name: "none"}, {name: "the effects", knobs: all}, {name: "the broadcast", sent: everything}, {name: "both", knobs: all, sent: everything}} {
+		step, sent := g.step(1280, 720)
+		one := "null"
+		if sent != nil {
+			one = asJSON(sent[1])
+		}
+		took, _ := c.Eval(fmt.Sprintf(chainTime, asJSON(step), one)).(float64)
+		fmt.Printf("  %-14s %.2f ms a picture of 1280 by 720\n", g.name, took)
 	}
-	took, _ := c.Eval(fmt.Sprintf(chainTime, asJSON(s.Step(1.0/60, 1280, 720)))).(float64)
-	fmt.Printf("videochain: %d of %d differ, all on take %.2f ms a picture of 1280 by 720\n", fails, len(groups), took)
 	if fails > 0 {
 		exit(1)
 	}
