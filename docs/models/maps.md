@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame)
+[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Chaos Game](#chaos-game) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame)
 
 ## Henon
 
@@ -164,6 +164,672 @@ p' = p + K·sin θ
 ```
 
 `#standardmap` · discrete map
+
+## Logistic Map
+
+[![Logistic Map parameters](../img/model/logisticmap-params.jpg)](https://chaosrack.magnetosphere.net/#logisticmap)
+
+| Logistic Map | moving |
+| --- | --- |
+| [![Logistic Map](../img/model/logisticmap.jpg)](https://chaosrack.magnetosphere.net/#logisticmap) | [![Logistic Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/logisticmap.gif)](https://chaosrack.magnetosphere.net/#logisticmap) |
+
+Logistic Map — the simplest path to chaos: next year's population from this year's, when there is room for only so many. Robert May made it famous in 1976.
+A map of one number is a dull picture alone, so this one is drawn at many values of its constant side by side: r in the middle, up to SPAN less on the left and SPAN more on the right. Each column is where one of them settles. One line doubles into two, four, eight and so on, then comes chaos, with calm windows in it.
+
+```
+x' = x
+y' = (r + span·x)·y·(1 − y)
+```
+
+Source: R. M. May, Simple mathematical models with very complicated dynamics, Nature 261 (1976), pages 459 to 467.
+
+`#logisticmap` · discrete map
+
+## Tent Map
+
+[![Tent Map parameters](../img/model/tentmap-params.jpg)](https://chaosrack.magnetosphere.net/#tentmap)
+
+| Tent Map | moving |
+| --- | --- |
+| [![Tent Map](../img/model/tentmap.jpg)](https://chaosrack.magnetosphere.net/#tentmap) | [![Tent Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/tentmap.gif)](https://chaosrack.magnetosphere.net/#tentmap) |
+
+Tent Map — stretch a line to μ times its length and fold it over in the middle. It is chaotic as soon as μ is over 1, with none of the calm windows of the logistic map.
+It is drawn as the Logistic Map is, from μ less SPAN on the left to μ and SPAN on the right.
+
+```
+x' = x
+y' = (μ + span·x)·min(y, 1 − y)
+```
+
+Source: Wikipedia, Tent map.
+
+`#tentmap` · discrete map
+
+## Ricker Map
+
+[![Ricker Map parameters](../img/model/rickermap-params.jpg)](https://chaosrack.magnetosphere.net/#rickermap)
+
+| Ricker Map | moving |
+| --- | --- |
+| [![Ricker Map](../img/model/rickermap.jpg)](https://chaosrack.magnetosphere.net/#rickermap) | [![Ricker Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/rickermap.gif)](https://chaosrack.magnetosphere.net/#rickermap) |
+
+Ricker Map — how many fish come back, given how many spawned, by W. E. Ricker in 1954. Too many spawning at once leave few young, so the numbers can swing and turn chaotic.
+It is drawn as the Logistic Map is, from r less SPAN on the left to r and SPAN on the right.
+
+```
+x' = x
+y' = y·exp(r + span·x/3 − y)
+```
+
+Source: W. E. Ricker, Stock and Recruitment, Journal of the Fisheries Research Board of Canada 11 (1954), pages 559 to 623.
+
+`#rickermap` · discrete map
+
+## Mouse Map
+
+[![Mouse Map parameters](../img/model/mousemap-params.jpg)](https://chaosrack.magnetosphere.net/#mousemap)
+
+| Mouse Map | moving |
+| --- | --- |
+| [![Mouse Map](../img/model/mousemap.jpg)](https://chaosrack.magnetosphere.net/#mousemap) | [![Mouse Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/mousemap.gif)](https://chaosrack.magnetosphere.net/#mousemap) |
+
+Mouse Map — a bell curve used over and over, also called the Gauss map. Drawn at many β side by side it can look like a mouse. Its doublings undo themselves again on the right.
+It is drawn as the Logistic Map is, from β less SPAN on the left to β and SPAN on the right.
+
+```
+x' = x
+y' = exp(−α·y²) + β + span·x
+```
+
+Source: Wikipedia, Gauss iterated map.
+
+`#mousemap` · discrete map
+
+## Chebyshev Map
+
+[![Chebyshev Map parameters](../img/model/chebyshevmap-params.jpg)](https://chaosrack.magnetosphere.net/#chebyshevmap)
+
+| Chebyshev Map | moving |
+| --- | --- |
+| [![Chebyshev Map](../img/model/chebyshevmap.jpg)](https://chaosrack.magnetosphere.net/#chebyshevmap) | [![Chebyshev Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/chebyshevmap.gif)](https://chaosrack.magnetosphere.net/#chebyshevmap) |
+
+Chebyshev Map — an angle multiplied by a, seen as its cosine. For a whole number a it is Chebyshev's polynomial, and over 1 it is chaotic at once, the more the larger a is.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```
+x' = x
+y' = cos((a + span·x)·arccos y)
+```
+
+Source: T. Geisel and V. Fairen, Statistical properties of chaos in Chebyshev maps, Physics Letters A 105 (1984), pages 263 to 266.
+
+`#chebyshevmap` · discrete map
+
+## Circle Map
+
+[![Circle Map parameters](../img/model/circlemap-params.jpg)](https://chaosrack.magnetosphere.net/#circlemap)
+
+| Circle Map | moving |
+| --- | --- |
+| [![Circle Map](../img/model/circlemap.jpg)](https://chaosrack.magnetosphere.net/#circlemap) | [![Circle Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/circlemap.gif)](https://chaosrack.magnetosphere.net/#circlemap) |
+
+Circle Map — a pointer that goes on by Ω of a turn at each step, and is pushed by K depending on where it is. V. I. Arnold studied it. It locks onto simple fractions of a turn, and pushed harder it is chaotic.
+It is drawn as the Logistic Map is, from K less SPAN on the left to K and SPAN on the right.
+
+```
+x' = x
+y' = y + Ω + (K + span·x)/2π·sin(2π·y)   mod 1
+```
+
+Source: Wikipedia, Arnold tongue.
+
+`#circlemap` · discrete map
+
+## Cubic Map
+
+[![Cubic Map parameters](../img/model/cubicmap-params.jpg)](https://chaosrack.magnetosphere.net/#cubicmap)
+
+| Cubic Map | moving |
+| --- | --- |
+| [![Cubic Map](../img/model/cubicmap.jpg)](https://chaosrack.magnetosphere.net/#cubicmap) | [![Cubic Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/cubicmap.gif)](https://chaosrack.magnetosphere.net/#cubicmap) |
+
+Cubic Map — alike above and below 0. At first a start stays on its own side, and at a certain a the two halves join.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right. Every other column starts below 0.
+
+```
+x' = x
+y' = (a + span·x)·y·(1 − y²)
+```
+
+Source: T. D. Rogers and D. C. Whitley, Chaos in the cubic mapping, Mathematical Modelling 4 (1983), pages 9 to 25.
+
+`#cubicmap` · discrete map
+
+## Pinchers Map
+
+[![Pinchers Map parameters](../img/model/pinchersmap-params.jpg)](https://chaosrack.magnetosphere.net/#pinchersmap)
+
+| Pinchers Map | moving |
+| --- | --- |
+| [![Pinchers Map](../img/model/pinchersmap.jpg)](https://chaosrack.magnetosphere.net/#pinchersmap) | [![Pinchers Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/pinchersmap.gif)](https://chaosrack.magnetosphere.net/#pinchersmap) |
+
+Pinchers Map — from a study of chaos in networks of artificial neurons that no small change can break. Its figure over s has two claws.
+It is drawn as the Logistic Map is, from s less SPAN on the left to s and SPAN on the right.
+
+```
+x' = x
+y' = |tanh((s + span·x)·(y − c))|
+```
+
+Source: A. B. Potapov and M. K. Ali, Robust chaos in neural networks, Physics Letters A 277 (2000), pages 310 to 322.
+
+`#pinchersmap` · discrete map
+
+## Rational Map (1D)
+
+[![Rational Map (1D) parameters](../img/model/rationalline-params.jpg)](https://chaosrack.magnetosphere.net/#rationalline)
+
+| Rational Map (1D) | moving |
+| --- | --- |
+| [![Rational Map (1D)](../img/model/rationalline.jpg)](https://chaosrack.magnetosphere.net/#rationalline) | [![Rational Map (1D), moving](https://chaosrack.magnetosphere.net/docs/img/model/rationalline.gif)](https://chaosrack.magnetosphere.net/#rationalline) |
+
+Rational Map (1D) — found in 2004 by a program that let equations evolve. One hump that goes far out and is thrown back.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```
+x' = x
+y' = 1/(0.1 + y²) − (a + span·x/8)·y
+```
+
+Source: J. Lu and others, 2004, as quoted by E. Zeraoulia and J. C. Sprott, International Journal of Bifurcation and Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325.
+
+`#rationalline` · discrete map
+
+## Lozi Map
+
+[![Lozi Map parameters](../img/model/lozi-params.jpg)](https://chaosrack.magnetosphere.net/#lozi)
+
+| Lozi Map | moving |
+| --- | --- |
+| [![Lozi Map](../img/model/lozi.jpg)](https://chaosrack.magnetosphere.net/#lozi) | [![Lozi Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/lozi.gif)](https://chaosrack.magnetosphere.net/#lozi) |
+
+Lozi Map — Hénon's map with the bend made a fold: |x| stands where x² was. R. Lozi gave it in 1978, and its strange attractor of straight pieces was the first of the kind to be proved.
+
+```
+x' = 1 − a·|x| + y
+y' = b·x
+```
+
+Source: R. Lozi, Un attracteur étrange (?) du type attracteur de Hénon, Journal de Physique Colloques 39 (1978), C5, pages 9 and 10.
+
+`#lozi` · discrete map
+
+## Multifold Hénon Map
+
+[![Multifold Hénon Map parameters](../img/model/multifold-params.jpg)](https://chaosrack.magnetosphere.net/#multifold)
+
+| Multifold Hénon Map | moving |
+| --- | --- |
+| [![Multifold Hénon Map](../img/model/multifold.jpg)](https://chaosrack.magnetosphere.net/#multifold) | [![Multifold Hénon Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/multifold.gif)](https://chaosrack.magnetosphere.net/#multifold) |
+
+Multifold Hénon Map — Hénon's map with a sine for the bend, so that it folds again and again. The larger a is, the more folds.
+
+```
+x' = 1 − a·sin x + b·y
+y' = x
+```
+
+Source: E. Zeraoulia and J. C. Sprott, A Two-dimensional Discrete Mapping with C∞ Multifold Chaotic Attractors, Electronic Journal of Theoretical Physics 5, number 17 (2008), pages 111 to 124.
+
+`#multifold` · discrete map
+
+## Minimal Quadratic Map
+
+[![Minimal Quadratic Map parameters](../img/model/minimalmap-params.jpg)](https://chaosrack.magnetosphere.net/#minimalmap)
+
+| Minimal Quadratic Map | moving |
+| --- | --- |
+| [![Minimal Quadratic Map](../img/model/minimalmap.jpg)](https://chaosrack.magnetosphere.net/#minimalmap) | [![Minimal Quadratic Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/minimalmap.gif)](https://chaosrack.magnetosphere.net/#minimalmap) |
+
+Minimal Quadratic Map — as few terms as Hénon's map, but the bend acts on the value before last. It goes to chaos by way of loops that fray, and not by doubling.
+
+```
+x' = 1 − a·y² + b·x
+y' = x
+```
+
+Source: E. Zeraoulia and J. C. Sprott, A minimal 2-D quadratic map with quasi-periodic route to chaos, International Journal of Bifurcation and Chaos 18 (2008), pages 1567 to 1577.
+
+`#minimalmap` · discrete map
+
+## Duffing Map
+
+[![Duffing Map parameters](../img/model/duffingmap-params.jpg)](https://chaosrack.magnetosphere.net/#duffingmap)
+
+| Duffing Map | moving |
+| --- | --- |
+| [![Duffing Map](../img/model/duffingmap.jpg)](https://chaosrack.magnetosphere.net/#duffingmap&gs=0&gc=4&rot=0,0,0&lw=2) | [![Duffing Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/duffingmap.gif)](https://chaosrack.magnetosphere.net/#duffingmap&gs=0&gc=4&rot=0,0,0&lw=2) |
+
+Duffing Map — a map that behaves as the driven Duffing oscillator does, seen once in each round of its drive. It is also called the Holmes map.
+
+```
+x' = y
+y' = −b·x + a·y − y³
+```
+
+Source: P. Holmes, A nonlinear oscillator with a strange attractor, Philosophical Transactions of the Royal Society A 292 (1979), pages 419 to 448.
+
+`#duffingmap` · discrete map
+
+## Maynard Smith Map
+
+[![Maynard Smith Map parameters](../img/model/maynardsmith-params.jpg)](https://chaosrack.magnetosphere.net/#maynardsmith)
+
+| Maynard Smith Map | moving |
+| --- | --- |
+| [![Maynard Smith Map](../img/model/maynardsmith.jpg)](https://chaosrack.magnetosphere.net/#maynardsmith) | [![Maynard Smith Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/maynardsmith.gif)](https://chaosrack.magnetosphere.net/#maynardsmith) |
+
+Maynard Smith Map — a population held back by how many there were a generation ago, from J. Maynard Smith's book of 1968.
+
+```
+x' = y
+y' = a·y + b − x²
+```
+
+Source: J. Maynard Smith, Mathematical Ideas in Biology (1968).
+
+`#maynardsmith` · discrete map
+
+## Forced Hénon Map
+
+[![Forced Hénon Map parameters](../img/model/forcedhenon-params.jpg)](https://chaosrack.magnetosphere.net/#forcedhenon)
+
+| Forced Hénon Map | moving |
+| --- | --- |
+| [![Forced Hénon Map](../img/model/forcedhenon.jpg)](https://chaosrack.magnetosphere.net/#forcedhenon) | [![Forced Hénon Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/forcedhenon.gif)](https://chaosrack.magnetosphere.net/#forcedhenon) |
+
+Forced Hénon Map — Hénon's map pushed in a rhythm that never fits its own: the push goes on by the golden ratio of a turn at each step. That phase is Y, so the figure is seen unrolled along it.
+
+```
+x' = a − x² + z + ε·cos(2π·y)
+y' = y + (√5 − 1)/2   mod 1
+z' = b·x
+```
+
+Source: A. Yu. Jalnine, S. P. Kuznetsov and A. H. Osbaldestin, Dynamics of small perturbations of orbits on a torus in a quasiperiodically forced 2D dissipative map, arXiv:nlin/0506047.
+
+`#forcedhenon` · discrete map
+
+## Svensson
+
+[![Svensson parameters](../img/model/svensson-params.jpg)](https://chaosrack.magnetosphere.net/#svensson)
+
+| Svensson | moving |
+| --- | --- |
+| [![Svensson](../img/model/svensson.jpg)](https://chaosrack.magnetosphere.net/#svensson) | [![Svensson, moving](https://chaosrack.magnetosphere.net/docs/img/model/svensson.gif)](https://chaosrack.magnetosphere.net/#svensson) |
+
+Svensson — Johnny Svensson's variation of Peter de Jong's map: bands of silk folded over each other.
+
+```
+x' = d·sin(a·x) − sin(b·y)
+y' = c·cos(a·x) + cos(b·y)
+```
+
+Source: Paul Bourke, Peter de Jong Attractors, https://paulbourke.net/fractals/peterdejong/.
+
+`#svensson` · discrete map
+
+## Bedhead
+
+[![Bedhead parameters](../img/model/bedhead-params.jpg)](https://chaosrack.magnetosphere.net/#bedhead)
+
+| Bedhead | moving |
+| --- | --- |
+| [![Bedhead](../img/model/bedhead.jpg)](https://chaosrack.magnetosphere.net/#bedhead) | [![Bedhead, moving](https://chaosrack.magnetosphere.net/docs/img/model/bedhead.gif)](https://chaosrack.magnetosphere.net/#bedhead) |
+
+Bedhead — Ivan Emrich's map, hair that has been slept on. Small turns of a and b comb it quite differently.
+
+```
+x' = y·sin(x·y/b) + cos(a·x − y)
+y' = x + sin(y)/b
+```
+
+Source: the source code of JWildfire, and of dysts.
+
+`#bedhead` · discrete map
+
+## Popcorn
+
+[![Popcorn parameters](../img/model/popcorn-params.jpg)](https://chaosrack.magnetosphere.net/#popcorn)
+
+| Popcorn | moving |
+| --- | --- |
+| [![Popcorn](../img/model/popcorn.jpg)](https://chaosrack.magnetosphere.net/#popcorn) | [![Popcorn, moving](https://chaosrack.magnetosphere.net/docs/img/model/popcorn.gif)](https://chaosrack.magnetosphere.net/#popcorn) |
+
+Popcorn — Clifford Pickover's map. A point creeps along by small steps h, and the tangents throw it about, so that it draws rows of curls.
+It wanders for as long as it runs. What is drawn is its first TRAIL points, so that the figure stands still.
+
+```
+x' = x − h·sin(y + tan(c·y))
+y' = y − h·sin(x + tan(c·x))
+```
+
+Source: C. A. Pickover's formula in the documentation of Fractint.
+
+`#popcorn` · discrete map
+
+## Martin's Sine Map
+
+[![Martin's Sine Map parameters](../img/model/martinmap-params.jpg)](https://chaosrack.magnetosphere.net/#martinmap)
+
+| Martin's Sine Map | moving |
+| --- | --- |
+| [![Martin's Sine Map](../img/model/martinmap.jpg)](https://chaosrack.magnetosphere.net/#martinmap) | [![Martin's Sine Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/martinmap.gif)](https://chaosrack.magnetosphere.net/#martinmap) |
+
+Martin's Sine Map — Barry Martin's other map, beside Hopalong. Close to a = π it lays out a carpet of small rings that grows for as long as it runs.
+What is drawn is its first TRAIL points, so that the figure stands still.
+
+```
+x' = y − sin x
+y' = a − x
+```
+
+Source: Barry Martin's formula in the documentation of Fractint.
+
+`#martinmap` · discrete map
+
+## Pickover (3D)
+
+[![Pickover (3D) parameters](../img/model/pickoverspace-params.jpg)](https://chaosrack.magnetosphere.net/#pickoverspace)
+
+| Pickover (3D) | moving |
+| --- | --- |
+| [![Pickover (3D)](../img/model/pickoverspace.jpg)](https://chaosrack.magnetosphere.net/#pickoverspace) | [![Pickover (3D), moving](https://chaosrack.magnetosphere.net/docs/img/model/pickoverspace.gif)](https://chaosrack.magnetosphere.net/#pickoverspace) |
+
+Pickover (3D) — Clifford Pickover's map of three numbers, from his book of 1990. Turn the view: it is a body of folded sheets.
+
+```
+x' = sin(a·y) − z·cos(b·x)
+y' = z·sin(c·x) − cos(d·y)
+z' = sin x
+```
+
+Source: C. A. Pickover, Computers, Pattern, Chaos and Beauty (1990), as in the documentation of Fractint.
+
+`#pickoverspace` · discrete map
+
+## Burgers Map
+
+[![Burgers Map parameters](../img/model/burgersmap-params.jpg)](https://chaosrack.magnetosphere.net/#burgersmap)
+
+| Burgers Map | moving |
+| --- | --- |
+| [![Burgers Map](../img/model/burgersmap.jpg)](https://chaosrack.magnetosphere.net/#burgersmap) | [![Burgers Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/burgersmap.gif)](https://chaosrack.magnetosphere.net/#burgersmap) |
+
+Burgers Map — made from J. M. Burgers's simple model of a swirling fluid. Its picture has a ring, a line and the way back between them.
+
+```
+x' = a·x − y²
+y' = b·y + x·y
+```
+
+Source: R. R. Whitehead and N. Macdonald, A chaotic mapping that displays its own homoclinic structure, Physica D 13 (1984), pages 401 to 407.
+
+`#burgersmap` · discrete map
+
+## Rational Map (2D)
+
+[![Rational Map (2D) parameters](../img/model/rationalplane-params.jpg)](https://chaosrack.magnetosphere.net/#rationalplane)
+
+| Rational Map (2D) | moving |
+| --- | --- |
+| [![Rational Map (2D)](../img/model/rationalplane.jpg)](https://chaosrack.magnetosphere.net/#rationalplane) | [![Rational Map (2D), moving](https://chaosrack.magnetosphere.net/docs/img/model/rationalplane.gif)](https://chaosrack.magnetosphere.net/#rationalplane) |
+
+Rational Map (2D) — two loops that the point changes between. It is one of the simplest maps with a fraction in it that are chaotic, for a from about 3 to 4.
+
+```
+x' = −a·x/(1 + y²)
+y' = x + b·y
+```
+
+Source: E. Zeraoulia and J. C. Sprott, On the dynamics of a new simple 2-D rational discrete mapping, International Journal of Bifurcation and Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325.
+
+`#rationalplane` · discrete map
+
+## Sinai Map
+
+[![Sinai Map parameters](../img/model/sinaimap-params.jpg)](https://chaosrack.magnetosphere.net/#sinaimap)
+
+| Sinai Map | moving |
+| --- | --- |
+| [![Sinai Map](../img/model/sinaimap.jpg)](https://chaosrack.magnetosphere.net/#sinaimap) | [![Sinai Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/sinaimap.gif)](https://chaosrack.magnetosphere.net/#sinaimap) |
+
+Sinai Map — a square stretched, cut and laid on itself again, and a little bent. With δ at 0 the point is spread evenly over the square, and with more it gathers in threads.
+
+```
+x' = x + y + δ·cos(2π·y)   mod 1
+y' = x + 2·y   mod 1
+```
+
+Source: Ya. G. Sinai, Gibbs measures in ergodic theory, Russian Mathematical Surveys 27 (1972), pages 21 to 69.
+
+`#sinaimap` · discrete map
+
+## Joshi-Blackmore Map
+
+[![Joshi-Blackmore Map parameters](../img/model/joshiblackmore-params.jpg)](https://chaosrack.magnetosphere.net/#joshiblackmore)
+
+| Joshi-Blackmore Map | moving |
+| --- | --- |
+| [![Joshi-Blackmore Map](../img/model/joshiblackmore.jpg)](https://chaosrack.magnetosphere.net/#joshiblackmore) | [![Joshi-Blackmore Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/joshiblackmore.gif)](https://chaosrack.magnetosphere.net/#joshiblackmore) |
+
+Joshi-Blackmore Map — each step turns the point round the middle and moves it out or in, less and less the farther it is. With a turn that never closes, the rings it is chaotic on are filled all round.
+TURN is the part of a full turn, as it opens the golden ratio's.
+
+```
+x' = a·exp(−x² − y²)·(x·cos(2π·turn) − y·sin(2π·turn))
+y' = a·exp(−x² − y²)·(x·sin(2π·turn) + y·cos(2π·turn))
+```
+
+Source: Y. Joshi and D. Blackmore, Strange Attractors for Asymptotically Zero Maps, arXiv:1310.5417. The paper's line for y repeats the signs of its line for x, which would be no turn. Here it is the turn its text describes.
+
+`#joshiblackmore` · discrete map
+
+## Kaplan-Yorke Map
+
+[![Kaplan-Yorke Map parameters](../img/model/kaplanyorke-params.jpg)](https://chaosrack.magnetosphere.net/#kaplanyorke)
+
+| Kaplan-Yorke Map | moving |
+| --- | --- |
+| [![Kaplan-Yorke Map](../img/model/kaplanyorke.jpg)](https://chaosrack.magnetosphere.net/#kaplanyorke) | [![Kaplan-Yorke Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/kaplanyorke.gif)](https://chaosrack.magnetosphere.net/#kaplanyorke) |
+
+Kaplan-Yorke Map — x doubles and forgets, and y remembers a part α of itself and adds a wave. J. Kaplan and J. Yorke used it to show how the dimension of an attractor follows from its exponents.
+A computer doubles a number exactly, and after some fifty times has no digits left, so here it is 1.99999999.
+
+```
+x' = 2·x   mod 1
+y' = α·y + cos(4π·x)
+```
+
+Source: J. L. Kaplan and J. A. Yorke, Chaotic behavior of multidimensional difference equations, Lecture Notes in Mathematics 730 (1979), pages 204 to 227.
+
+`#kaplanyorke` · discrete map
+
+## Baker's Map
+
+[![Baker's Map parameters](../img/model/bakermap-params.jpg)](https://chaosrack.magnetosphere.net/#bakermap)
+
+| Baker's Map | moving |
+| --- | --- |
+| [![Baker's Map](../img/model/bakermap.jpg)](https://chaosrack.magnetosphere.net/#bakermap) | [![Baker's Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/bakermap.gif)](https://chaosrack.magnetosphere.net/#bakermap) |
+
+Baker's Map — dough rolled out to twice its length, cut, and laid one half on the other. With a below 1 it gets thinner too, and becomes layers of layers. With a at 1 it fills the square.
+A computer doubles a number exactly, and after some fifty times has no digits left, so here it is 1.99999999.
+
+```
+x' = 2·x   mod 1
+y' = (a·y + ⌊2·x⌋)/2
+```
+
+Source: Wikipedia, Baker's map.
+
+`#bakermap` · discrete map
+
+## Zaslavskii Map
+
+[![Zaslavskii Map parameters](../img/model/zaslavskii-params.jpg)](https://chaosrack.magnetosphere.net/#zaslavskii)
+
+| Zaslavskii Map | moving |
+| --- | --- |
+| [![Zaslavskii Map](../img/model/zaslavskii.jpg)](https://chaosrack.magnetosphere.net/#zaslavskii) | [![Zaslavskii Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/zaslavskii.gif)](https://chaosrack.magnetosphere.net/#zaslavskii) |
+
+Zaslavskii Map — something that turns, is slowed by r and gets a kick ε once in each step. G. M. Zaslavskii gave it in 1978 as the simplest case of a strange attractor. X is the angle, eight to a turn so that the figure is not too narrow, and Y how much faster it turns.
+The published r is 2. At 0.6, as it opens, more of its layers are apart.
+
+```
+x' = x + 8·ν·(1 + μ·(y + ε·cos(2π·x/8)))   mod 8,   μ = (1 − exp(−r))/r
+y' = exp(−r)·(y + ε·cos(2π·x/8))
+```
+
+Source: G. M. Zaslavskii, The simplest case of a strange attractor, Physics Letters A 69 (1978), pages 145 to 147, as in Wikipedia.
+
+`#zaslavskii` · discrete map
+
+## Forced Logistic Map
+
+[![Forced Logistic Map parameters](../img/model/forcedlogistic-params.jpg)](https://chaosrack.magnetosphere.net/#forcedlogistic)
+
+| Forced Logistic Map | moving |
+| --- | --- |
+| [![Forced Logistic Map](../img/model/forcedlogistic.jpg)](https://chaosrack.magnetosphere.net/#forcedlogistic) | [![Forced Logistic Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/forcedlogistic.gif)](https://chaosrack.magnetosphere.net/#forcedlogistic) |
+
+Forced Logistic Map — the logistic map whose constant is moved in a rhythm that never fits its own. As it opens it is something in between: its figure is a fractal, and yet two starts close together stay together. Such an attractor is called strange and not chaotic.
+Y is the rhythm's phase. With more ε or α it turns chaotic.
+
+```
+x' = α·(1 − ε·cos(2π·y))·x·(1 − x)
+y' = y + (√5 − 1)/2   mod 1
+```
+
+Source: J. F. Heagy and S. M. Hammel, The birth of strange nonchaotic attractors, Physica D 70 (1994), pages 140 to 153, as in arXiv:nlin/0208028.
+
+`#forcedlogistic` · discrete map
+
+## Coupled Logistic Maps
+
+[![Coupled Logistic Maps parameters](../img/model/coupledlogistic-params.jpg)](https://chaosrack.magnetosphere.net/#coupledlogistic)
+
+| Coupled Logistic Maps | moving |
+| --- | --- |
+| [![Coupled Logistic Maps](../img/model/coupledlogistic.jpg)](https://chaosrack.magnetosphere.net/#coupledlogistic) | [![Coupled Logistic Maps, moving](https://chaosrack.magnetosphere.net/docs/img/model/coupledlogistic.gif)](https://chaosrack.magnetosphere.net/#coupledlogistic) |
+
+Coupled Logistic Maps — two populations of the logistic map, one on X and one on Y, with a part ε of each going over to the other. With enough of it they fall into step, and the figure is a line.
+
+```
+x' = (1 − ε)·r·x·(1 − x) + ε·r·y·(1 − y)
+y' = (1 − ε)·r·y·(1 − y) + ε·r·x·(1 − x)
+```
+
+Source: K. Kaneko, Progress of Theoretical Physics 69 (1983), pages 1427 to 1442, as in arXiv:1512.08947.
+
+`#coupledlogistic` · discrete map
+
+## Gingerbreadman
+
+[![Gingerbreadman parameters](../img/model/gingerbread-params.jpg)](https://chaosrack.magnetosphere.net/#gingerbread)
+
+| Gingerbreadman | moving |
+| --- | --- |
+| [![Gingerbreadman](../img/model/gingerbread.jpg)](https://chaosrack.magnetosphere.net/#gingerbread) | [![Gingerbreadman, moving](https://chaosrack.magnetosphere.net/docs/img/model/gingerbread.gif)](https://chaosrack.magnetosphere.net/#gingerbread) |
+
+Gingerbreadman — a simple fold that keeps area, by R. L. Devaney. One orbit fills the figure and leaves out islands with six sides, where others go round for ever.
+At a = 1 it is the published map.
+
+```
+x' = 1 − y + a·|x|
+y' = x
+```
+
+Source: R. L. Devaney, A piecewise linear model for the zones of instability of an area-preserving map, Physica D 10 (1984), pages 387 to 393.
+
+`#gingerbread` · discrete map
+
+## Hénon's Area-Preserving Map
+
+[![Hénon's Area-Preserving Map parameters](../img/model/henonarea-params.jpg)](https://chaosrack.magnetosphere.net/#henonarea)
+
+| Hénon's Area-Preserving Map | moving |
+| --- | --- |
+| [![Hénon's Area-Preserving Map](../img/model/henonarea.jpg)](https://chaosrack.magnetosphere.net/#henonarea) | [![Hénon's Area-Preserving Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/henonarea.gif)](https://chaosrack.magnetosphere.net/#henonarea) |
+
+Hénon's Area-Preserving Map — M. Hénon's map of 1969, seven years before his strange attractor: bend, then turn by a. It keeps area, so nothing settles. Many starts are drawn at once, round the middle on closed rings, then on chains of islands, with a little chaos between them.
+Fractint calls it kamtorus.
+
+```
+x' = x·cos a − (y − x²)·sin a
+y' = x·sin a + (y − x²)·cos a
+```
+
+Source: M. Hénon, Numerical study of quadratic area-preserving mappings, Quarterly of Applied Mathematics 27 (1969), pages 291 to 312.
+
+`#henonarea` · discrete map
+
+## McMillan Map
+
+[![McMillan Map parameters](../img/model/mcmillan-params.jpg)](https://chaosrack.magnetosphere.net/#mcmillan)
+
+| McMillan Map | moving |
+| --- | --- |
+| [![McMillan Map](../img/model/mcmillan.jpg)](https://chaosrack.magnetosphere.net/#mcmillan) | [![McMillan Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/mcmillan.gif)](https://chaosrack.magnetosphere.net/#mcmillan) |
+
+McMillan Map — with ε at 0 every start stays on a smooth curve for ever, which E. McMillan looked for so that particles would stay in their ring. A little ε breaks the curve that crosses itself, and chaos comes in there. Many starts are drawn at once.
+
+```
+x' = y
+y' = −x + 2·μ·y/(1 + y²) + ε·y
+```
+
+Source: the source code of JWildfire, and Meier's page.
+
+`#mcmillan` · discrete map
+
+## Bogdanov Map
+
+[![Bogdanov Map parameters](../img/model/bogdanov-params.jpg)](https://chaosrack.magnetosphere.net/#bogdanov)
+
+| Bogdanov Map | moving |
+| --- | --- |
+| [![Bogdanov Map](../img/model/bogdanov.jpg)](https://chaosrack.magnetosphere.net/#bogdanov) | [![Bogdanov Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/bogdanov.gif)](https://chaosrack.magnetosphere.net/#bogdanov) |
+
+Bogdanov Map — a map that goes on as a flow does near the point where a swing is born and dies at once, by R. I. Bogdanov. With ε and μ at 0 it keeps area, and many starts are drawn at once: rings round the middle and islands further out.
+
+```
+x' = x + y'
+y' = (1 + ε)·y + k·x·(x − 1) + μ·x·y
+```
+
+Source: R. I. Bogdanov, Bifurcations of a limit cycle for a family of vector fields on the plane, Selecta Mathematica Sovietica (1981), as in Wikipedia.
+
+`#bogdanov` · discrete map
+
+## Chaos Game
+
+[![Chaos Game parameters](../img/model/pointfractal-params.jpg)](https://chaosrack.magnetosphere.net/#pointfractal)
+
+| Chaos Game | moving |
+| --- | --- |
+| [![Chaos Game](../img/model/pointfractal.jpg)](https://chaosrack.magnetosphere.net/#pointfractal&gc=4&rot=0,0,0) | [![Chaos Game, moving](https://chaosrack.magnetosphere.net/docs/img/model/pointfractal.gif)](https://chaosrack.magnetosphere.net/#pointfractal&gc=4&rot=0,0,0) |
+
+Chaos Game — a figure made of smaller copies of itself, drawn by dice: a point jumps to its place in one of the copies, taken by chance, over and over. M. F. Barnsley showed how much can be drawn so.
+TYPE has 23 of them: Sierpiński's triangle, pentagon and carpet, Dürer's pentagon and Vicsek's cross; a pyramid and Menger's sponge, which are solid, so turn the view; Barnsley's fern and a maple leaf; Hata's tree; and tiles that fit together or curl up, such as the fudgeflake, the quintet and the tame twindragon.
+
+SIZE makes the copies smaller, and the figure falls to dust, or larger, and they overlap. TURN turns every copy about the one place it leaves alone. At 1 and 0 it is the figure of its source.
+
+The dice are the last digits of where the point is, so the same settings always draw the same dots. It has no Lyapunov exponent: which way it goes is chance, not chaos.
+
+Sources: M. F. Barnsley, Fractals Everywhere (1988), and Wikipedia, Barnsley fern. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. The tiles, the maple leaf and the labyrinth are on Meier's pages of curves and IFS, http://www.3d-meier.de/tut24/Seite1.html.
+
+`#pointfractal` · discrete map
 
 ## Bifurcation
 

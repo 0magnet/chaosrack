@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Billiard Room](#billiard-room) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Mandelbrot Loop](#mandelbrot-loop) · [Basins of Attraction](#basins-of-attraction) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Coupled Pair](#coupled-pair)
+[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Billiard Room](#billiard-room) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Mandelbrot Loop](#mandelbrot-loop) · [Basins of Attraction](#basins-of-attraction) · [Escape Map](#escape-map) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Fractal Curve](#fractal-curve) · [Rough Wave](#rough-wave) · [Fractal Tree](#fractal-tree) · [Circle Packing](#circle-packing) · [Coupled Pair](#coupled-pair)
 
 ## Number Tree
 
@@ -406,6 +406,7 @@ The cross is one start, and the bright line its way. X and Y move it, or press o
 SYSTEM chooses what is mapped, A and B its constants, and SLICE which cut through the starts you see:
 Magnets: a pendulum hangs over three magnets and stops at one of them. A is how high it hangs, 0.1 to 0.6, B the drag, 0.08 to 0.6. The map is where you let go, and SLICE a push around the middle, up to 2 either way.
 Newton's method: guess a solution of z to the power A = 1, from 2 to 8, and let each step improve the guess. B is how much of the step is taken, 0.3 to 1.9, 1 being Newton's own. The map is the first guess.
+Halley's method and Chebyshev's solve the same, and also use how the slope changes. Near a root both are faster than Newton's, and Halley's has less of a border.
 Duffing: a weight between two wells, shaken. A is the shaking, 0 to 0.4, B the drag, 0.03 to 0.4. The map is where it starts across and how fast up, and SLICE where in its round the shaking begins. Four different swings are possible as it opens.
 Hénon: x becomes 1 - A x² + y and y becomes -B x. A is 0.2 to 1.5, B 0.3 to 0.98. As it opens it can end in one place, go round three or round nine, or fly away.
 Newton-Leipnik: a turning rigid body with two strange attractors at once. A is 0.3 to 0.8, B 0.1 to 0.2. The map is x and y, and SLICE is z, -1 to 1.
@@ -428,6 +429,34 @@ A. Wagemakers, Basins of Attraction: A Dynamical Zoo, arXiv:2504.01580, for the 
 R. Leipnik and T. Newton, Physics Letters A 86 (1981), page 63. J. Kaplan and J. Yorke, Communications in Mathematical Physics 67 (1979), page 93, for Lorenz between r = 24.06 and 24.74.
 
 `#basins` · parametric
+
+## Escape Map
+
+[![Escape Map parameters](../img/model/escape-params.jpg)](https://chaosrack.magnetosphere.net/#escape)
+
+| Escape Map | moving |
+| --- | --- |
+| [![Escape Map](../img/model/escape.jpg)](https://chaosrack.magnetosphere.net/#escape&lw=2) | [![Escape Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/escape.gif)](https://chaosrack.magnetosphere.net/#escape&lw=2) |
+
+Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays. What flies away is colored by how soon, and what never does is nearly black.
+TYPE is the rule for z, with a constant c:
+Mandelbrot is z² + c, and cubic z³ + c. Burning Ship takes the size of both parts of z first, and stands on its masts here. Celtic takes the size of z²'s first part, and Tricorn mirrors z. Spider changes c too, to half of it and the new z.
+Magnet is ((z² + c − 1)/(2z + c − 2))², from the theory of magnets near the heat where they stop being any. Lambda is c z (1 − z), the logistic map with complex numbers, and sine c sin z.
+McMullen's rings are z² + c/z², a carpet with a hole for every place that falls on 0. Glynn is z to the power 1.5, + c, a tree. Phoenix is z² + a + b times the z before.
+
+JULIA goes between the two maps such a rule has, which are two slices through the same four dimensions. In the first each place is its own c, and z starts at the same number everywhere: that is the Mandelbrot set. In the other each place is a start for z, and c is the same everywhere, A and B: that is a Julia set.
+At 0 a TYPE stands at the more beautiful of its two: the last four at a Julia set, the others at a Mandelbrot set, whose Julia sets are at JULIA 1. Phoenix has only the one.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the places that stay long stand high.
+The cross is one place, and the bright line the way z takes from there. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.
+
+The sound: Model Out plays the way over and over, across on X and up on Y. A place where z goes round a loop of three plays a note of three steps, and one that flies away a short burst. The Keys play it with SHP on outline.
+
+What to be careful with: a place gets 300 steps, so close to the edge some would still leave. The page's graphics card counts in fewer digits than the native rack, and far in, past ZOOM 7 or so, its picture gets coarse.
+What is only our picture: the colors, the slices between the two maps, and the sound's speed.
+
+Sources: Paul Bourke, https://paulbourke.net/fractals/, and Meier's pages, http://www.3d-meier.de/. M. Michelitsch and O. E. Rössler, The "burning ship" and its quasi-Julia sets, Computers & Graphics 16 (1992), pages 435 to 438. S. Ushiki, Phoenix, IEEE Transactions on Circuits and Systems 35 (1988), pages 788 and 789.
+
+`#escape` · parametric
 
 ## Hopf Rings
 
@@ -484,6 +513,102 @@ Sources: D. Hilbert, Mathematische Annalen 38 (1891), pages 459 and 460. K. Baum
 J. Skilling, Programming the Hilbert curve, AIP Conference Proceedings 707 (2004), pages 381 to 387.
 
 `#hilbert` · parametric
+
+## Fractal Curve
+
+[![Fractal Curve parameters](../img/model/fractalcurve-params.jpg)](https://chaosrack.magnetosphere.net/#fractalcurve)
+
+| Fractal Curve | moving |
+| --- | --- |
+| [![Fractal Curve](../img/model/fractalcurve.jpg)](https://chaosrack.magnetosphere.net/#fractalcurve&lw=2) | [![Fractal Curve, moving](https://chaosrack.magnetosphere.net/docs/img/model/fractalcurve.gif)](https://chaosrack.magnetosphere.net/#fractalcurve&lw=2) |
+
+Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.
+TYPE has sixteen patterns. Koch's of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro's has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
+Lévy's C and Heighway's dragon replace a line by the two short sides of a right triangle, always on one side or on both in turn.
+Heighway's is what a strip of paper folded in half many times looks like when each fold is opened to a right angle. Two of them make the twindragon, and with sides in the golden ratio it is the golden dragon. The terdragon has three lines in a zigzag.
+Gosper's flowsnake and Peano's curve of 1890 go through all of a piece of the plane, and Sierpiński's arrowhead through all of his triangle. The pentadentrite and McWorter's pentigree have five-sided patterns.
+
+BEND goes from the plain line at 0 to the curve at 1, and between them you see it fold up.
+The colors go along the line, and so do the notes: C lights the first twelfth of it, and each semitone the next.
+
+The sound: Model Out goes along the line and back, or once round where it closes, across on X and up on Y, 55 Hz at the default SPD. Unbent it is a plain tone, and each order adds finer overtones, spread as evenly as the figure is alike at every size. The Keys play it with SHP on outline.
+
+What is known: how rough such a curve is, as a dimension between 1, a smooth line, and 2, all of the plane. If a pattern has parts of the same size, it is the logarithm of how many over that of how much smaller they are: 1.26 for Koch's, 1.5 for the Minkowski sausage, 2 for the dragons. We check that every pattern here has the published one.
+What is only our picture: BEND, the notes and the sound. There is room for about 12000 lines, so a TYPE with many parts stops at a lower ORDER than 7.
+
+Sources: Wikipedia, List of fractals by Hausdorff dimension. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. H. von Koch, Arkiv för Matematik, Astronomi och Fysik 1 (1904), pages 681 to 702.
+
+`#fractalcurve` · parametric
+
+## Rough Wave
+
+[![Rough Wave parameters](../img/model/roughwave-params.jpg)](https://chaosrack.magnetosphere.net/#roughwave)
+
+| Rough Wave | moving |
+| --- | --- |
+| [![Rough Wave](../img/model/roughwave.jpg)](https://chaosrack.magnetosphere.net/#roughwave&lw=2) | [![Rough Wave, moving](https://chaosrack.magnetosphere.net/docs/img/model/roughwave.gif)](https://chaosrack.magnetosphere.net/#roughwave&lw=2) |
+
+Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on. TIMES is how many times faster each is, ROUGH how high against the last, and TERMS how many there are.
+Weierstrass adds up cosines. In 1872 he showed with them that a line can be unbroken and still have no direction anywhere, which nobody had believed. Takagi's of 1901 adds up zigzags, and is called the blancmange, after the pudding, at TIMES 2 and ROUGH 0.5.
+The random walk adds up zigzags to heights that were taken by dice, always the same ones, and looks like mountains or a share price. ROUGH is how wild: under 0.5 it is gentle hills.
+Cantor's staircase climbs in TIMES short pieces with level ones between, and each piece is a staircase again. ROUGH is how much of it is level. At TIMES 2 and ROUGH 0.333 it is his, which is level nearly everywhere and still gets to the top.
+
+A note lights its twelfth of the wave, C on the left.
+
+The sound: this is a waveform, and Model Out plays it as it is: up on Y, with an even sweep on X, 55 Hz at the default SPD. At TIMES 2 each term is an octave over the last, at 3 an octave and a fifth, and ROUGH is how bright it is. The Keys play it with SHP on outline.
+
+What is proved: Weierstrass's line has no direction anywhere if ROUGH times TIMES is at least 1 (G. H. Hardy, 1916). For less it is smooth. Takagi's at 0.5 is 2/3 high.
+What to be careful with: the picture has 4096 lines, so terms faster than a quarter of that are left out, and a real one never gets smooth however far you zoom in.
+
+Sources: Wikipedia, Weierstrass function, Blancmange curve and Cantor function. G. H. Hardy, Weierstrass's non-differentiable function, Transactions of the American Mathematical Society 17 (1916), pages 301 to 325.
+
+`#roughwave` · parametric
+
+## Fractal Tree
+
+[![Fractal Tree parameters](../img/model/fractaltree-params.jpg)](https://chaosrack.magnetosphere.net/#fractaltree)
+
+| Fractal Tree | moving |
+| --- | --- |
+| [![Fractal Tree](../img/model/fractaltree.jpg)](https://chaosrack.magnetosphere.net/#fractaltree&lw=2) | [![Fractal Tree, moving](https://chaosrack.magnetosphere.net/docs/img/model/fractaltree.gif)](https://chaosrack.magnetosphere.net/#fractaltree&lw=2) |
+
+Fractal Tree — each branch grows smaller ones at its end, and those do the same. ORDER is how often, ANGLE how far they lean out, and RATIO how long they are against the branch they grow from.
+TYPE has two branches from each, or three with one straight on, or the Pythagoras tree, made of squares: on top of each stands a triangle, with a square on both of its other sides. A. E. Bosman drew it in 1942. ANGLE and RATIO are where the triangle's tip is, and at 45 and 0.707 it is a right one.
+With two branches, 90 and 0.707 it is the H tree, whose tips come to every place of a rectangle.
+
+The colors go from the trunk to the tips. A note lights its twelfth of the tree across, C on the left.
+
+The sound: Model Out goes from end to end of the branches and back, across on X and up on Y, 55 Hz at the default SPD. The Keys play it with SHP on outline.
+
+What is known: where the tips just touch without crossing. For two branches at an angle of 60 that is at RATIO 0.618, the golden ratio (B. Mandelbrot and M. Frame, 1999).
+
+Sources: Wikipedia, Pythagoras tree and H tree. Larry Riddle, Symmetric Binary Trees, https://larryriddle.agnesscott.org/ifs/pythagorean/symbinarytree.htm. B. B. Mandelbrot and M. Frame, The canopy and shortest path in a self-contacting fractal tree, The Mathematical Intelligencer 21 (1999), pages 18 to 27.
+
+`#fractaltree` · parametric
+
+## Circle Packing
+
+[![Circle Packing parameters](../img/model/circlepacking-params.jpg)](https://chaosrack.magnetosphere.net/#circlepacking)
+
+| Circle Packing | moving |
+| --- | --- |
+| [![Circle Packing](../img/model/circlepacking.jpg)](https://chaosrack.magnetosphere.net/#circlepacking&lw=2) | [![Circle Packing, moving](https://chaosrack.magnetosphere.net/docs/img/model/circlepacking.gif)](https://chaosrack.magnetosphere.net/#circlepacking&lw=2) |
+
+Circle Packing — two circles in a third, all touching, and then in every gap the one circle that touches the three round it. SIZE is the first circle's against the outer one, and COUNT how many are drawn, the largest first.
+TYPE at the Apollonian gasket fills every gap. The Pappus chain fills only those between the first circle and the outer one, a row of ever smaller circles both ways.
+
+A small circle is high and a large one low: each is taken as a pitch, an octave up for half the size, and a note lights those that are nearest to it, in any octave. The outer one is C.
+
+The sound: Model Out goes round the circles one after another, across on X and up on Y, 55 times a second for all of them at the default SPD. The Keys play it with SHP on outline.
+
+What is known: R. Descartes wrote in 1643 how the sizes of four circles that touch are bound together, so that three give the fourth. One over the radius is the circle's curvature.
+At SIZE 0.5 the curvatures are all whole numbers: 2, 2, 3, 3, 6, 11, 14 and so on.
+The chain has a rule of its own: the middle of circle n is n times its width off the line through the middles of the first ones, as Pappus knew.
+We check that no two circles overlap and that they begin as they should.
+
+Sources: Wikipedia, Apollonian gasket and Pappus chain. Meier's page on the gasket, http://www.3d-meier.de/tut24/Apollonian/Seite1.html.
+
+`#circlepacking` · parametric
 
 ## Coupled Pair
 

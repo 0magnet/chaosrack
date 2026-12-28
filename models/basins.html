@@ -76,6 +76,7 @@ The cross is one start, and the bright line its way. X and Y move it, or press o
 <p>SYSTEM chooses what is mapped, A and B its constants, and SLICE which cut through the starts you see:
 Magnets: a pendulum hangs over three magnets and stops at one of them. A is how high it hangs, 0.1 to 0.6, B the drag, 0.08 to 0.6. The map is where you let go, and SLICE a push around the middle, up to 2 either way.
 Newton&#39;s method: guess a solution of z to the power A = 1, from 2 to 8, and let each step improve the guess. B is how much of the step is taken, 0.3 to 1.9, 1 being Newton&#39;s own. The map is the first guess.
+Halley&#39;s method and Chebyshev&#39;s solve the same, and also use how the slope changes. Near a root both are faster than Newton&#39;s, and Halley&#39;s has less of a border.
 Duffing: a weight between two wells, shaken. A is the shaking, 0 to 0.4, B the drag, 0.03 to 0.4. The map is where it starts across and how fast up, and SLICE where in its round the shaking begins. Four different swings are possible as it opens.
 Hénon: x becomes 1 - A x² &#43; y and y becomes -B x. A is 0.2 to 1.5, B 0.3 to 0.98. As it opens it can end in one place, go round three or round nine, or fly away.
 Newton-Leipnik: a turning rigid body with two strange attractors at once. A is 0.3 to 0.8, B 0.1 to 0.2. The map is x and y, and SLICE is z, -1 to 1.
@@ -101,7 +102,7 @@ zoom with the wheel, and turn the parameters to see what the figure does when th
 <div class="pager">
 <span>← <a href="mandelbrot.html">Mandelbrot Loop</a></span>
 <span><a href="./">all models</a></span>
-<span><a href="hopf.html">Hopf Rings</a> →</span>
+<span><a href="escape.html">Escape Map</a> →</span>
 </div>
 </div>
 </body>

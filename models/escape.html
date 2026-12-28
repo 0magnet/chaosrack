@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Map — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/escape.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Escape Map — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/escape.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/escape.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Escape Map — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/escape.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Escape Map — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/escape.html",
+"description":"Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/escape.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Escape Map</h1>
+<div class="class">parametric · <code>#escape</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#escape&amp;lw=2"><img src="../docs/img/model/escape.jpg" alt="Escape Map drawn by chaosrack" loading="lazy"></a><figcaption>Escape Map</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#escape&amp;lw=2"><img src="../docs/img/model/escape.gif" alt="Escape Map, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/escape-params.jpg" alt="The parameter knobs for Escape Map" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays. What flies away is colored by how soon, and what never does is nearly black.
+TYPE is the rule for z, with a constant c:
+Mandelbrot is z² &#43; c, and cubic z³ &#43; c. Burning Ship takes the size of both parts of z first, and stands on its masts here. Celtic takes the size of z²&#39;s first part, and Tricorn mirrors z. Spider changes c too, to half of it and the new z.
+Magnet is ((z² &#43; c − 1)/(2z &#43; c − 2))², from the theory of magnets near the heat where they stop being any. Lambda is c z (1 − z), the logistic map with complex numbers, and sine c sin z.
+McMullen&#39;s rings are z² &#43; c/z², a carpet with a hole for every place that falls on 0. Glynn is z to the power 1.5, &#43; c, a tree. Phoenix is z² &#43; a &#43; b times the z before.</p>
+<p>JULIA goes between the two maps such a rule has, which are two slices through the same four dimensions. In the first each place is its own c, and z starts at the same number everywhere: that is the Mandelbrot set. In the other each place is a start for z, and c is the same everywhere, A and B: that is a Julia set.
+At 0 a TYPE stands at the more beautiful of its two: the last four at a Julia set, the others at a Mandelbrot set, whose Julia sets are at JULIA 1. Phoenix has only the one.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the places that stay long stand high.
+The cross is one place, and the bright line the way z takes from there. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.</p>
+<p>The sound: Model Out plays the way over and over, across on X and up on Y. A place where z goes round a loop of three plays a note of three steps, and one that flies away a short burst. The Keys play it with SHP on outline.</p>
+<p>What to be careful with: a place gets 300 steps, so close to the edge some would still leave. The page&#39;s graphics card counts in fewer digits than the native rack, and far in, past ZOOM 7 or so, its picture gets coarse.
+What is only our picture: the colors, the slices between the two maps, and the sound&#39;s speed.</p>
+<p>Sources: Paul Bourke, https://paulbourke.net/fractals/, and Meier&#39;s pages, http://www.3d-meier.de/. M. Michelitsch and O. E. Rössler, The &#34;burning ship&#34; and its quasi-Julia sets, Computers &amp; Graphics 16 (1992), pages 435 to 438. S. Ushiki, Phoenix, IEEE Transactions on Circuits and Systems 35 (1988), pages 788 and 789.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#escape">Open Escape Map in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="basins.html">Basins of Attraction</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="hopf.html">Hopf Rings</a> →</span>
+</div>
+</div>
+</body>
+</html>

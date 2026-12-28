@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Video](#video) · [Rutt-Etra](#rutt-etra) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv)
+[Video](#video) · [Rutt-Etra](#rutt-etra) · [Scanimate](#scanimate) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv)
 
 ## Video
 
@@ -50,6 +50,33 @@ In silence the lines lie flat.
 docs/camera.md has more on the picture.
 
 `#ruttetra` · geometry
+
+## Scanimate
+
+[![Scanimate parameters](../img/model/scanimate-params.jpg)](https://chaosrack.magnetosphere.net/#scanimate)
+
+| Scanimate | moving |
+| --- | --- |
+| [![Scanimate](../img/model/scanimate.jpg)](https://chaosrack.magnetosphere.net/#scanimate&tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35) | [![Scanimate, moving](https://chaosrack.magnetosphere.net/docs/img/model/scanimate.gif)](https://chaosrack.magnetosphere.net/#scanimate&tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35) |
+
+Scanimate — a text or a picture on a television tube whose beam is bent on its way, so that the letters wave, swell and fly. It is after the machine of that name, which made the moving logos of the 1970s.
+Three oscillators do it: X moves the lines sideways, Y moves them up and down, and SIZE makes them wider and narrower. Each has a knob for how far, and one for how many waves.
+To the right of the middle the waves go down the picture, from its first line to its last. To the left they go along each line. In the middle there is no wave, and the whole picture is moved.
+ART is the text of the TEXT field, which Fourier Text writes too, or the Video bay's picture. SECT cuts the picture into up to five sections, each a part of a wave further on. Each word of the text has a line of its own, so with as many sections as words every word moves by itself.
+Nothing moves until you turn RATE. The oscillators then run a little faster or slower than the picture, and the waves travel through it. Back at 0 they are held again.
+
+WAVE on sound makes it a Wobbulator, the television that Nam June Paik and Shuya Abe bent with sound: the left channel moves the lines sideways and the right one up and down. Turn X and Y well up, set their waves to 1 or more, and play. A note of 60 Hz is one wave down the picture, and in silence the picture stands straight.
+Its neighbor Rutt-Etra lifts each line where the picture is bright. Here what is on the picture bends nothing.
+
+The machine's picture was black and white, and a second one, the colorizer, gave each gray a color. Here that is the Colors module. SRC on TRAIL colors by the brightness on the tube, as the colorizer did, X and Y color by the place on the screen, and VIDEO leaves the picture its own colors.
+
+Where it comes from: Lee Harrison III and his Computer Image Corporation built the Scanimate from 1969 on, and eight were made. US patent 3,700,792 has the three oscillators, sideways, up and down and for the size, and the sections.
+Dave Sieg, who kept two of them running, tells on scanimate.com how its oscillators were held to the line or to the picture, and that a raster could be cut into as many as five sections, so that five words could move apart.
+The Wobbulator is as the Experimental Television Center's manual of 1980 describes it: a television with more coils round its tube, driven by audio amplifiers.
+Our own are the letters, the triangle and square waves' names on one knob, and that sound bends the size as well. The real machine had some 250 knobs and patch cords, and ramps that carried a logo from one place to another. Here the Mod matrix and a scene do that.
+It is a beam's path, so PNG and GIF take it as it looks.
+
+`#scanimate` · geometry
 
 ## Atari Video Music
 

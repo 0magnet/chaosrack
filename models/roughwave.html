@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rough Wave — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/roughwave.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Rough Wave — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/roughwave.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/roughwave.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rough Wave — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/roughwave.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Rough Wave — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/roughwave.html",
+"description":"Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/roughwave.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Rough Wave</h1>
+<div class="class">parametric · <code>#roughwave</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#roughwave&amp;lw=2"><img src="../docs/img/model/roughwave.jpg" alt="Rough Wave drawn by chaosrack" loading="lazy"></a><figcaption>Rough Wave</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#roughwave&amp;lw=2"><img src="../docs/img/model/roughwave.gif" alt="Rough Wave, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/roughwave-params.jpg" alt="The parameter knobs for Rough Wave" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on. TIMES is how many times faster each is, ROUGH how high against the last, and TERMS how many there are.
+Weierstrass adds up cosines. In 1872 he showed with them that a line can be unbroken and still have no direction anywhere, which nobody had believed. Takagi&#39;s of 1901 adds up zigzags, and is called the blancmange, after the pudding, at TIMES 2 and ROUGH 0.5.
+The random walk adds up zigzags to heights that were taken by dice, always the same ones, and looks like mountains or a share price. ROUGH is how wild: under 0.5 it is gentle hills.
+Cantor&#39;s staircase climbs in TIMES short pieces with level ones between, and each piece is a staircase again. ROUGH is how much of it is level. At TIMES 2 and ROUGH 0.333 it is his, which is level nearly everywhere and still gets to the top.</p>
+<p>A note lights its twelfth of the wave, C on the left.</p>
+<p>The sound: this is a waveform, and Model Out plays it as it is: up on Y, with an even sweep on X, 55 Hz at the default SPD. At TIMES 2 each term is an octave over the last, at 3 an octave and a fifth, and ROUGH is how bright it is. The Keys play it with SHP on outline.</p>
+<p>What is proved: Weierstrass&#39;s line has no direction anywhere if ROUGH times TIMES is at least 1 (G. H. Hardy, 1916). For less it is smooth. Takagi&#39;s at 0.5 is 2/3 high.
+What to be careful with: the picture has 4096 lines, so terms faster than a quarter of that are left out, and a real one never gets smooth however far you zoom in.</p>
+<p>Sources: Wikipedia, Weierstrass function, Blancmange curve and Cantor function. G. H. Hardy, Weierstrass&#39;s non-differentiable function, Transactions of the American Mathematical Society 17 (1916), pages 301 to 325.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#roughwave">Open Rough Wave in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="fractalcurve.html">Fractal Curve</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="fractaltree.html">Fractal Tree</a> →</span>
+</div>
+</div>
+</body>
+</html>

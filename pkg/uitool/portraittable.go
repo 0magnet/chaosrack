@@ -366,6 +366,7 @@ var rackPortraits = map[string]rackPortrait{
 	"custom":       {link: "lw=2&gs=0&gc=4&rot=20,0,0", seconds: 6, warm: 6, turn: wholeTurn, move: swingKnob("custom-sigma", 10, 6)},
 	"standardmap":  {link: "gs=1&gc=4&rot=0,0,0", seconds: 6, still: 3, move: swingKnob("standardmap-k", 0.4, 1.4)},
 	"henon":        {link: "gs=0&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("henon-b", 0.3, 0.12)},
+	"duffingmap":   {link: "gs=0&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("duffingmap-b", 0.2, 0.05)},
 	"ikeda":        {link: "gs=0&gc=4&rot=0,0,0&lw=2", seconds: 6, still: 3, move: swingKnob("ikeda-u", 0.7, 0.9)},
 	"clifford":     {link: "gs=1&gc=4&rot=0,0,0&tr=60000", seconds: 6, move: swingKnob("clifford-a", -1.4, -1.8)},
 	"dejong":       {link: "gs=1&gc=4&rot=0,0,0&tr=60000", seconds: 6, move: swingKnob("dejong-c", 0.32, 0.6)},

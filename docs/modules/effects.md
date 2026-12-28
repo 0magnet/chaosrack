@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Effects module](../img/module/effects.jpg)
 
-7.1 · Effects — changes the sound the rack is making while it plays: the radio, your songs, the instruments, the other programs of the machine, or all of it. This bay is for sound. The effects for the video are on Picture, in the Video bay. What you hear is the changed sound in place of the plain one, and the models and meters draw it. All of it is off as the panel opens. There are no switches. SOURCE says which sound goes through, and each effect has one knob that turns it on: the first of its knobs, with the effect's name on it. At the end of its travel, or in the middle where it goes both ways, the readout says off, and then the effect costs nothing. The middle button beside it turns it off, and on again where it was. Lines show which knobs are of one effect. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWEL, then ECHO and REVERB, and then through Sweep, Crush, Blend and Freeze. SOURCE, WET and LEVEL here are for all of them. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
+8.1 · Effects — changes the sound the rack is making while it plays: the radio, your songs, the instruments, the other programs of the machine, or all of it. This bay is for sound. The effects for the video are on Picture, in the Video bay. What you hear is the changed sound in place of the plain one, and the models and meters draw it. All of it is off as the panel opens. There are no switches. SOURCE says which sound goes through, and each effect has one knob that turns it on: the first of its knobs, with the effect's name on it. At the end of its travel, or in the middle where it goes both ways, the readout says off, and then the effect costs nothing. The middle button beside it turns it off, and on again where it was. Lines show which knobs are of one effect. The sound goes through the Wobbulator beside it first, then DRIVE, FOLD and VOWEL, then ECHO and REVERB, and then through Sweep, Crush, Blend and Freeze. SOURCE, WET and LEVEL here are for all of them. These knobs are apart from the ones of the same names in the Synth bay and the Voice module, which work on the notes alone. With both up, a note goes through both.
 
 <details><summary>Controls</summary>
 
@@ -38,7 +38,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/wobbulator.jpg" alt="The Wobbulator module" width="419" height="498" align="left">
 
-7.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects, on the sound of SOURCE beside it. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
+8.5 · Wobbulator — makes the sound metallic, glitchy and very strange. It hears how high the sound is, makes a new tone from that, and combines the two. It is a software analog of the Frequency→Voltage→Frequency converter with balanced modulator designed at bunkerofdoom.com (hardware built 1984). Left and right go through one each. The first of the effects, on the sound of SOURCE beside it. To see what it does, choose the Spectrogram. While it is on, its knobs are on the Mod matrix as well.
 
 <details><summary>Controls</summary>
 
@@ -60,7 +60,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Sweep module](../img/module/sweep.jpg)
 
-7.8 · Sweep — three effects that a slow wave moves by itself, a row each: a filter, a phaser and a flanger. The first knob of a row turns its effect on. They come after the Effects module and the Wobbulator, on the same SOURCE and with the same WET, and need neither of them on. The sound goes through the modules of the bays in this order: Sweep, Crush, Blend, Freeze, and through each effect by effect. While an effect is on, its knobs are on the Mod matrix, by its first letters: FLT, PHS and FLG here. A route never turns on an effect that is off.
+8.8 · Sweep — three effects that a slow wave moves by itself, a row each: a filter, a phaser and a flanger. The first knob of a row turns its effect on. They come after the Effects module and the Wobbulator, on the same SOURCE and with the same WET, and need neither of them on. The sound goes through the modules of the bays in this order: Sweep, Crush, Blend, Freeze, and through each effect by effect. While an effect is on, its knobs are on the Mod matrix, by its first letters: FLT, PHS and FLG here. A route never turns on an effect that is off.
 
 <details><summary>Controls</summary>
 
@@ -86,7 +86,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/crush.jpg" alt="The Crush module" width="282" height="498" align="right">
 
-8.1 · Crush — three effects that take the sound to pieces, a row each: a bit crusher, a frequency shifter and a stutter. The first knob of a row turns its effect on. They come after Sweep, on the bay's SOURCE and with its WET. On the Mod matrix they are CRU, SHF and STU.
+9.1 · Crush — three effects that take the sound to pieces, a row each: a bit crusher, a frequency shifter and a stutter. The first knob of a row turns its effect on. They come after Sweep, on the bay's SOURCE and with its WET. On the Mod matrix they are CRU, SHF and STU.
 
 <details><summary>Controls</summary>
 
@@ -105,7 +105,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/blend.jpg" alt="The Blend module" width="419" height="498" align="left">
 
-8.3 · Blend — four effects that mix something else into the sound: the Keys, the running model, tuned strings, and another pitch of the sound itself. The vocoder has the first column. The others have a row each. They come after Crush, on the bay's SOURCE and with its WET. On the Mod matrix they are VOC, MDL, STR and PIT.
+9.3 · Blend — four effects that mix something else into the sound: the Keys, the running model, tuned strings, and another pitch of the sound itself. The vocoder has the first column. The others have a row each. They come after Crush, on the bay's SOURCE and with its WET. On the Mod matrix they are VOC, MDL, STR and PIT.
 
 <details><summary>Controls</summary>
 
@@ -127,7 +127,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Freeze module](../img/module/freeze.jpg)
 
-8.6 · Freeze — three effects that remember the sound: one holds a moment of it, one scatters it in grains, and one plays it off a tape. FREEZE, GRAINS and TAPE turn them on. The tape's other knobs are the rest of the bottom row. They come last in the bays, after Blend, on the SOURCE and with the WET of the Effects module. On the Mod matrix they are FRZ, GRN and TAP.
+9.6 · Freeze — three effects that remember the sound: one holds a moment of it, one scatters it in grains, and one plays it off a tape. FREEZE, GRAINS and TAPE turn them on. The tape's other knobs are the rest of the bottom row. They come last in the bays, after Blend, on the SOURCE and with the WET of the Effects module. On the Mod matrix they are FRZ, GRN and TAP.
 
 <details><summary>Controls</summary>
 
