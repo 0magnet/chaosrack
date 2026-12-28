@@ -36,6 +36,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Analog TV faults (snow, hold, ghosts) ✓ | [manual/video.md](../../manual/video.md) | "sends the video as television was sent, and receives it again" |
 | Video scopes (waveform, vectorscope) ✓ | [manual/video.md](../../manual/video.md) | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it |
 | Video as a 3D shape (Rutt-Etra) ✓ | [docs/models/video.md](../models/video.md) | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead" |
+| Video as a 3D shape (Rutt-Etra) ✓ | [manual/models.md](../../manual/models.md) | "Three oscillators do it: X moves the lines sideways, Y moves them up and down, and SIZE makes them wider and narrower" |
 | Many models side by side ✓ | [manual/display.md](../../manual/display.md) | the Grid module |
 | Recording (video/GIF) ✓<br>Very large offline renders ◐ | [docs/recording.md](../recording.md) | WebM and GIF, and rendering to a file |
 | Video to a pipe / virtual camera ✓ | [docs/video-out.md](../video-out.md) | a pipe, or "straight to a V4L2 output device" |

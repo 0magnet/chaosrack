@@ -272,6 +272,11 @@ link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0
 what | A video, or the sound itself, as lines in space that rise where it is bright or loud, after a machine of the 1970s
 like | [ImWeb](https://github.com/imweb-project/ImWeb): a video instrument in the browser. Its Rutt-Etra has more settings.
 
+Scanimate
+link | https://chaosrack.magnetosphere.net/#scanimate&tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35
+what | A text or a video bent by three oscillators, as the logos of 1970s television were, or by sound, as on Nam June Paik's Wobbulator
+like | [rust-scanimation](https://github.com/3d-web-dev/rust-scanimation): the same machine on a web page, with more waves, its own colorizer and GIF files in and out. Sound does not bend its picture.
+
 Atari Video Music
 link | https://chaosrack.magnetosphere.net/#videomusic
 what | The left and right channels as colored diamonds, after Atari's box of the 1970s

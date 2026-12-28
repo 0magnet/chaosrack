@@ -22,7 +22,7 @@ patch p: A fixed rack of modules with mixer pins and routing, not free cable pat
 presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, a video, a photo or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
-video3d y: The Rutt-Etra, which can draw the sound the same way. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness.
+video3d y: The Rutt-Etra, which can draw the sound the same way. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness. The Scanimate bends a video or a text with three oscillators or with sound, on a plane.
 radio y: On the page only.
 songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds. It plays no addresses.
 clip y: Your own videos and still pictures, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg for videos.
@@ -72,6 +72,7 @@ e videofx | manual/video.md | the Picture module and the effects after it
 e analogtv | manual/video.md | "sends the video as television was sent, and receives it again"
 e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it
 e video3d | docs/models/video.md | "each line drawn in depth, pushed toward you as far as the picture is bright under it"; "SRC on sound draws what the rack hears instead"
+e video3d | manual/models.md | "Three oscillators do it: X moves the lines sideways, Y moves them up and down, and SIZE makes them wider and narrower"
 e grid | manual/display.md | the Grid module
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"

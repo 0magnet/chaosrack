@@ -126,7 +126,7 @@ Analog oscillographics and scan processors:
   at a studio that ran them; his [article](http://scanimate.com/article.html)
   says how oscillators and ramps bent the picture's scan. He
   [still runs two](https://hackaday.com/2021/03/31/scanimate-analog-video-synths-produced-oceans-of-motion-graphics),
-  with a film of one at work. Bending a picture this way is planned for chaosrack
+  with a film of one at work. chaosrack's Scanimate model bends a text or a video this way
 - Nam June Paik's Wobbulator — a television whose picture sound bends through
   extra coils: [how to build one](https://www.videohistoryproject.org/raster-manipulation-unit-operation-and-construction)
   (1980), and [the one at the Smithsonian](https://americanart.si.edu/blog/nam-june-paik-wobbulator)
