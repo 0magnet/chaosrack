@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // Every model of the page is on the native rack, and every one of them can be
@@ -39,14 +40,17 @@ func TestEveryPageModelIsOnTheNativeRack(t *testing.T) {
 }
 
 // A model that moves on the page with its turning off moves here: every flow,
-// every map but Hopalong, whose cloud is the start of its orbit, and the
+// every map but those that wander, whose cloud is the start of their orbit, and the
 // figures drawn in time.
 func TestAModelThatMovesOnThePageMoves(t *testing.T) {
 	moving := attractor.ModeKeys(attractor.ClassFlow3D, attractor.ClassFlow4D, attractor.ClassMap)
 	r, c := idleRack(t, "globe") // one for all: a rack each took longer than the frames
 	for _, key := range append(moving, "turtle", "lissajou", "graphicartist", "bounceball", "pong", "scopeclock") {
-		if key == "bifurcation" || key == "poincare" || key == "hopalong" {
+		if key == "bifurcation" || key == "poincare" {
 			// Built up a frame at a time, and then finished.
+			continue
+		}
+		if m, ok := dynamics.MapFor(key); ok && m.Wanders {
 			continue
 		}
 		t.Run(key, func(t *testing.T) {
