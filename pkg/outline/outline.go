@@ -166,13 +166,7 @@ type Mix [2][3]float64
 // Mix is the curve turned by turn, its rows across, up and towards the
 // viewer: leveled, so that it is as loud whatever the curve and the turn.
 func (l *Loudness) Mix(turn [3][3]float64) Mix {
-	whole, seen := 0.0, 0.0
-	for a := range l {
-		whole += l[a][a]
-		for b := range l {
-			seen += l[a][b] * (turn[0][a]*turn[0][b] + turn[1][a]*turn[1][b])
-		}
-	}
+	whole, seen := l.whole(), l.seen(&turn)
 	if !(whole > 0) {
 		return Mix{}
 	}

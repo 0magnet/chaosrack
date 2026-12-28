@@ -18,6 +18,7 @@ type Sound struct {
 	played     bool // something has been run, so a change must be gradual
 	turnGlide  float64
 	fadeStride float64
+	morph      []float64
 }
 
 // soundWave is a wave and its mix, which goes after where it should be through
@@ -25,12 +26,17 @@ type Sound struct {
 type soundWave struct {
 	wave     *Wave
 	mid, mix Mix
+	// seen is PairLoudness.Seen for a wave that is two, followed as mix is, and
+	// way how much there is of each.
+	midSeen, seen [3]float64
+	way           [2]float64
 }
 
 // soundStep is one sample of the stretch.
 type soundStep struct {
-	now, was Mix
-	fade     float64
+	now, was       Mix
+	nowWay, wasWay [2]float64
+	fade           float64
 }
 
 // SoundTurnSeconds is the time constant, in seconds, of each of the two steps
@@ -66,12 +72,30 @@ func (s *Sound) TurnSet(turn [3][3]float64) {
 }
 
 func (w *soundWave) settle(turn *[3][3]float64) {
-	w.mix = Mix{}
-	if w.wave != nil {
-		w.mix = w.wave.loud.Mix(*turn)
-	}
-	w.mid = w.mix
+	w.mix, w.seen = w.aim(turn)
+	w.mid, w.midSeen = w.mix, w.seen
 }
+
+// aim is where turn has the mix, and what is seen of a wave that is two.
+func (w *soundWave) aim(turn *[3][3]float64) (m Mix, seen [3]float64) {
+	switch {
+	case w.wave == nil:
+	case w.wave.to != nil:
+		return w.wave.pair.Turned(*turn), w.wave.pair.Seen(*turn)
+	default:
+		m = w.wave.loud.Mix(*turn)
+	}
+	return m, seen
+}
+
+// Paired reports whether MorphSet is heard.
+func (s *Sound) Paired() bool {
+	return s.now.wave.paired() || s.fade < 1 && s.was.wave.paired() || s.waiting && s.next.paired()
+}
+
+// MorphSet is where between a wave's two outlines the next stretch is at each
+// of its samples, 0 to 1. The slice is only read.
+func (s *Sound) MorphSet(at []float64) { s.morph = at }
 
 // take starts the change to the outline that waits.
 func (s *Sound) take() {
@@ -97,25 +121,38 @@ func (s *Sound) Run(n int) {
 	if s.waiting && s.fade >= 1 {
 		s.take()
 	}
-	var now, was Mix
-	if s.now.wave != nil {
-		now = s.now.wave.loud.Mix(s.turn)
-	}
-	if s.was.wave != nil {
-		was = s.was.wave.loud.Mix(s.turn)
-	}
+	now, nowSeen := s.now.aim(&s.turn)
+	was, wasSeen := s.was.aim(&s.turn)
 	if cap(s.steps) < n {
 		s.steps = make([]soundStep, n)
 	}
 	s.steps = s.steps[:n]
 	for i := range s.steps {
+		morph := 0.0
+		if i < len(s.morph) {
+			morph = s.morph[i]
+		}
 		s.now.follow(&now, s.turnGlide)
+		s.now.morph(&nowSeen, s.turnGlide, morph)
 		if s.fade < 1 {
 			s.was.follow(&was, s.turnGlide)
+			s.was.morph(&wasSeen, s.turnGlide, morph)
 			s.fade = min(s.fade+s.fadeStride, 1)
 		}
-		s.steps[i] = soundStep{s.now.mix, s.was.mix, s.fade}
+		s.steps[i] = soundStep{s.now.mix, s.was.mix, s.now.way, s.was.way, s.fade}
 	}
+}
+
+// morph follows what is seen of a wave that is two, and has it at morph.
+func (w *soundWave) morph(to *[3]float64, glide, morph float64) {
+	if !w.wave.paired() {
+		return
+	}
+	for i := range w.seen {
+		w.midSeen[i] += (to[i] - w.midSeen[i]) * glide
+		w.seen[i] += (w.midSeen[i] - w.seen[i]) * glide
+	}
+	w.way = pairWay(&w.seen, morph)
 }
 
 func (w *soundWave) follow(to *Mix, glide float64) {
@@ -129,7 +166,8 @@ func (w *soundWave) follow(to *Mix, glide float64) {
 
 // Reader is a note's place in the outline.
 type Reader struct {
-	now, was waveReach
+	now, was     waveReach
+	nowTo, wasTo waveReach // the second outline of a wave that is two
 }
 
 // Aim has the reader read for a note at hz until it is next aimed, which a
@@ -137,10 +175,10 @@ type Reader struct {
 func (s *Sound) Aim(r *Reader, hz float64) {
 	*r = Reader{}
 	if s.now.wave != nil {
-		r.now = s.now.wave.reach(hz, s.rate)
+		r.now, r.nowTo = s.now.wave.reaches(hz, s.rate)
 	}
 	if s.was.wave != nil {
-		r.was = s.was.wave.reach(hz, s.rate)
+		r.was, r.wasTo = s.was.wave.reaches(hz, s.rate)
 	}
 }
 
@@ -149,14 +187,12 @@ func (s *Sound) Aim(r *Reader, hz float64) {
 func (s *Sound) Read(r *Reader, i int, turns float64) (left, right float64) {
 	at := &s.steps[i]
 	if s.now.wave != nil {
-		x := turns / s.now.wave.note
-		left, right = r.now.read(&at.now, x-math.Floor(x))
+		left, right = s.now.wave.read(&r.now, &r.nowTo, &at.now, &at.nowWay, turns)
 	}
 	if at.fade < 1 {
 		l, r2 := 0.0, 0.0
 		if s.was.wave != nil {
-			x := turns / s.was.wave.note
-			l, r2 = r.was.read(&at.was, x-math.Floor(x))
+			l, r2 = s.was.wave.read(&r.was, &r.wasTo, &at.was, &at.wasWay, turns)
 		}
 		left, right = l+(left-l)*at.fade, r2+(right-r2)*at.fade
 	}

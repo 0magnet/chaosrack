@@ -14,6 +14,10 @@ type Wave struct {
 	loud  Loudness
 	note  float64
 	bands []waveBand
+	// to is what MORPH goes to, nil for one outline alone, and pair the loudness
+	// on the way.
+	to   *Wave
+	pair *PairLoudness
 }
 
 // waveBand is the cycle with its first harmonics, that many of them.
@@ -41,6 +45,37 @@ func NewWave(c *Cycle) *Wave {
 		}
 		w.bands = append(w.bands, waveBandOf(c, n))
 	}
+}
+
+// NewWavePair is from's wave with to's, as Toward has it, for MORPH to go to.
+func NewWavePair(from, to *Cycle) *Wave {
+	w := NewWave(from)
+	w.to, w.pair = NewWave(to), NewPairLoudness(from, to)
+	return w
+}
+
+func (w *Wave) paired() bool { return w != nil && w.to != nil }
+
+// reaches is where a note at hz reads w, and the outline MORPH goes to.
+func (w *Wave) reaches(hz, rate float64) (from, to waveReach) {
+	from = w.reach(hz, rate)
+	if w.to != nil {
+		to = w.to.reach(hz, rate)
+	}
+	return from, to
+}
+
+// read is the wave where the note's own pitch has gone round turns times, way
+// being how much there is of each of a wave that is two.
+func (w *Wave) read(from, to *waveReach, m *Mix, way *[2]float64, turns float64) (l, r float64) {
+	x := turns / w.note
+	l, r = from.read(m, x-math.Floor(x))
+	if w.to == nil {
+		return l, r
+	}
+	x = turns / w.to.note
+	l1, r1 := to.read(m, x-math.Floor(x))
+	return l*way[0] + l1*way[1], r*way[0] + r1*way[1]
 }
 
 func waveBandOf(c *Cycle, harmonics int) waveBand {

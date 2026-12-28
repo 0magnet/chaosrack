@@ -119,6 +119,27 @@ func (c *Cycle) Encode() string {
 	return string(b)
 }
 
+// codeBetween is between two frozen outlines in one text, the one MORPH starts
+// from and the one it goes to. Either may be empty.
+const codeBetween = "~"
+
+// CodeTextMost is how long the two are together.
+const CodeTextMost = 2*CodeLettersMost + len(codeBetween)
+
+// CodeSplit is the two frozen outlines that text s has.
+func CodeSplit(s string) (from, to string) {
+	from, to, _ = strings.Cut(s, codeBetween)
+	return from, to
+}
+
+// CodeJoin is from and to as one text.
+func CodeJoin(from, to string) string {
+	if to == "" {
+		return from
+	}
+	return from + codeBetween + to
+}
+
 func codePair(b []byte, x int) []byte { return append(b, codeLetters[x>>6&63], codeLetters[x&63]) }
 
 // errCode is a frozen outline that does not read.
