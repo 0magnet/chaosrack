@@ -709,10 +709,37 @@
     return JSON.stringify({ gen: R.gen, w: round1(fr.width / k), h: round1(fr.height / k), items: items, ctls: PAINT ? undefined : ctls(fr, k) });
   };
 
+  // within is picture's items with their middle in the box, and the readouts that go
+  // with a model wherever they are (rackcatalog.InBank). changes does not see it.
+  R.within = function (x, y, w, h) {
+    var f = frameEl();
+    if (!f) return JSON.stringify({ err: "the page has no rack panel" });
+    var fr = f.getBoundingClientRect(), k = kscale(f), items = [], put = function (e) { var it = item(e, fr, k); if (it) items.push(it); };
+    R.fades = new Map();
+    (function walk(p) {
+      for (var e = p.firstElementChild; e; e = e.nextElementSibling) {
+        var b = box(e, fr, k), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+        // Nothing in a part that is not laid out shows, as the banks not up.
+        if (!b[2] && !b[3] && getComputedStyle(e).display === "none") continue;
+        if (cx >= x && cx <= x + w && cy >= y && cy <= y + h || /^(mro$|led |btn )/.test(mark(e))) put(e);
+        if (e.classList.contains("sect") && (b[1] > y + h || b[1] + b[3] < y)) Array.prototype.forEach.call(e.querySelectorAll(READOUTS), put);
+        else walk(e);
+      }
+    })(f);
+    return JSON.stringify({ gen: R.gen, w: round1(fr.width / k), h: round1(fr.height / k), items: items, ctls: ctls(fr, k) });
+  };
+  // READOUTS are the parts mark calls "mro", "led" or "btn".
+  var READOUTS = ".mro,.mro *,.mrodmd[id],[data-meter][id],[data-press][id]";
+
   // ctls is where each control's part is: the addressed cell it sits in, or
   // the control itself where it has no address.
   function ctls(fr, k) {
     var out = {};
+    // The buttons that set each control, by what they say it with, in order.
+    var faces = { drives: Object.create(null), param: Object.create(null) };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-drives],[data-param]"), function (e) {
+      for (var a in faces) { var to = e.dataset[a]; if (to !== undefined) (faces[a][to] = faces[a][to] || []).push(e); }
+    });
     var l = window.rackctl && window.rackctl.list ? window.rackctl.list() : [];
     if (typeof l === "string") l = JSON.parse(l);
     l = Array.from(l || []);
@@ -728,10 +755,9 @@
       // The first one on show: a switch two buttons set (LINE's S and the
       // section's ON in the bank) is where the one the panel shows is.
       if (!b) {
-        var sels = ['[data-drives="' + id + '"]', '[data-param="' + id + '"]'];
-        for (var s = 0; s < sels.length && !b; s++) {
-          var faces = document.querySelectorAll(sels[s]);
-          for (var j = 0; j < faces.length && !b; j++) b = hit(faces[j], fr, k);
+        for (var a in faces) {
+          var on = faces[a][id] || [];
+          for (var j = 0; j < on.length && !b; j++) b = hit(on[j], fr, k);
         }
       }
       if (b) out[id] = b.map(round1);

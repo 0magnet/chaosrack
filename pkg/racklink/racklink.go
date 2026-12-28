@@ -51,6 +51,8 @@ const (
 	OpControls = "controls"
 	OpSet      = "set"
 	OpPicture  = "picture"
+	// OpWithin is the picture of a box of the panel (args: within).
+	OpWithin   = "picturewithin"
 	OpChanges  = "changes"
 	OpAct      = "act"
 	OpScene    = "scene"

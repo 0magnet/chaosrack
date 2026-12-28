@@ -1,6 +1,7 @@
 package racklink
 
 import (
+	"fmt"
 	"net"
 	"strconv"
 	"strings"
@@ -46,6 +47,10 @@ func (f *fakePage) Set(id, v string) error {
 
 func (f *fakePage) PictureJSON() string {
 	return `{"gen":7,"w":10,"h":5,"items":[{"x":1,"y":1,"w":2,"h":2,"t":"` + f.name + `","f":1}],"ctls":{}}`
+}
+
+func (f *fakePage) WithinJSON(box [4]float64) string {
+	return fmt.Sprintf(`{"items":[{"x":%g,"w":%g}]}`, box[0], box[2])
 }
 
 func (f *fakePage) ChangesJSON(gen int) string { return `{"gen":7}` }
@@ -117,6 +122,9 @@ func TestATerminalDrivesThePageThroughTheHub(t *testing.T) {
 	p, err := cl.Picture()
 	if err != nil || p.Gen != 7 || len(p.Items) != 1 || p.Items[0].Text != "first" {
 		t.Fatalf("picture %+v, %v", p, err)
+	}
+	if p, err := cl.PictureWithin([4]float64{3, 4, 5, 6}); err != nil || len(p.Items) != 1 || p.Items[0].X != 3 || p.Items[0].W != 5 {
+		t.Fatalf("picture in a box %+v, %v", p, err)
 	}
 	if _, err := cl.PictureChanges(7); err != nil {
 		t.Fatal(err)

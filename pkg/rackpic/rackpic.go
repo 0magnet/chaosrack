@@ -63,8 +63,12 @@ func version(s string) string {
 const (
 	CallPicture = "window.__rackpic.picture()"
 	callChanges = "window.__rackpic.changes(%d)"
+	callWithin  = "window.__rackpic.within(%g, %g, %g, %g)"
 	callAct     = "window.__rackpic.act(%d, %g, %g, %q, %g)"
 )
+
+// WithinCall is the expression asking for the picture's items in a box (x, y, w, h).
+func WithinCall(b [4]float64) string { return fmt.Sprintf(callWithin, b[0], b[1], b[2], b[3]) }
 
 // ChangesCall is the expression asking what changed since gen.
 func ChangesCall(gen int) string { return fmt.Sprintf(callChanges, gen) }

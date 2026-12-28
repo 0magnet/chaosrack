@@ -211,6 +211,23 @@ func (cl *Client) Picture() (*rackpic.Picture, error) {
 	return &p, nil
 }
 
+type withinArgs struct {
+	Box [4]float64 `json:"box"`
+}
+
+// PictureWithin is the picture's items in a box of the panel (x, y, w, h), and
+// a model's readouts wherever they are. PictureChanges does not follow it.
+func (cl *Client) PictureWithin(box [4]float64) (*rackpic.Picture, error) {
+	var p rackpic.Picture
+	if err := cl.call(OpWithin, withinArgs{Box: box}, &p); err != nil {
+		return nil, err
+	}
+	if p.Err != "" {
+		return nil, errors.New(p.Err)
+	}
+	return &p, nil
+}
+
 type changesArgs struct {
 	Gen int `json:"gen"`
 }
@@ -258,6 +275,7 @@ type PageRack interface {
 	racktui.Source
 	racktui.Manualed
 	PictureJSON() string
+	WithinJSON(box [4]float64) string
 	ChangesJSON(gen int) string
 	ActJSON(gen int, x, y float64, kind string, delta float64) string
 	SceneJSON(w, h int, shape float64) string
@@ -330,6 +348,12 @@ func answer(rack PageRack, r Request) (json.RawMessage, error) {
 		return nil, rack.Set(a.ID, a.Value)
 	case OpPicture:
 		return raw(rack.PictureJSON())
+	case OpWithin:
+		var a withinArgs
+		if err := json.Unmarshal(r.Args, &a); err != nil {
+			return nil, err
+		}
+		return raw(rack.WithinJSON(a.Box))
 	case OpChanges:
 		var a changesArgs
 		if err := json.Unmarshal(r.Args, &a); err != nil {

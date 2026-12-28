@@ -48,8 +48,9 @@ func startRackLink() {
 
 // The picture as the script writes it, for the link to pass on as it is.
 
-func (inPageRack) PictureJSON() string        { return picCall(rackpic.CallPicture) }
-func (inPageRack) ChangesJSON(gen int) string { return picCall(rackpic.ChangesCall(gen)) }
+func (inPageRack) PictureJSON() string              { return picCall(rackpic.CallPicture) }
+func (inPageRack) WithinJSON(box [4]float64) string { return picCall(rackpic.WithinCall(box)) }
+func (inPageRack) ChangesJSON(gen int) string       { return picCall(rackpic.ChangesCall(gen)) }
 func (inPageRack) ActJSON(gen int, x, y float64, kind string, delta float64) string {
 	return picCall(rackpic.ActCall(gen, x, y, kind, delta))
 }

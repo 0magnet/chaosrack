@@ -56,6 +56,7 @@ func (f *oldPage) Set(id, v string) error {
 
 func (f *oldPage) Manual(int) (racktui.ManualPage, error)                { return racktui.ManualPage{}, nil }
 func (f *oldPage) PictureJSON() string                                   { return `{}` }
+func (f *oldPage) WithinJSON([4]float64) string                          { return `{}` }
 func (f *oldPage) ChangesJSON(int) string                                { return `{}` }
 func (f *oldPage) ActJSON(int, float64, float64, string, float64) string { return `{}` }
 func (f *oldPage) SceneActJSON(int, int, float64, float64, float64, string, float64) string {
