@@ -741,6 +741,79 @@ dy/dt = z
 dz/dt = −az + xy² − x
 ```
 
+### WINDMI
+
+<!-- key: model.windmi -->
+WINDMI — The solar wind blows on the Earth's magnetic field, which stores its energy and lets it go in substorms.
+W. Horton, R. S. Weigel and J. C. Sprott boiled their model of it down to this jerk equation in 2001: a slow climb, and an exponential that cuts it off.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b − eˣ
+```
+
+### Absolute Jerk
+
+<!-- key: model.circuitabs -->
+Absolute Jerk — The simplest of the chaotic jerk equations with a corner in place of a curve, from S. J. Linz and J. C. Sprott, 1999.
+The only bend in it is |x|, which two diodes make in a circuit.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − |x| + b
+```
+
+### Ramp Jerk
+
+<!-- key: model.circuitmax -->
+Ramp Jerk — One of the chaotic circuits J. C. Sprott found in 2000.
+Its bend is a ramp: nothing while x is below zero, and a straight slope above it, as one diode does it.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − b(x + |x|) + 1
+```
+
+### Square Jerk
+
+<!-- key: model.circuitsquare -->
+Square Jerk — Another of Sprott's circuits of 2000, with a square for its bend.
+The band goes round once and folds over itself where the curve turns back.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y + b(x² − 1)
+```
+
+### Sign Jerk
+
+<!-- key: model.circuitsignminus -->
+Sign Jerk — Another of Sprott's circuits of 2000, whose bend is no more than the sign of x, as a comparator gives it.
+The path winds out of one spiral, is caught by the other and winds out of that.
+The sign is a steep tanh here, not the paper's jump, so that a fixed step can follow it.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − bx + c tanh(100x)
+```
+
+### Tanh Jerk
+
+<!-- key: model.circuittanh -->
+Tanh Jerk — Another of Sprott's circuits of 2000, with a tanh for its bend, the curve of an amplifier driven too far.
+Two wells lie in one broad band.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −az − y − b(x − c tanh(x))
+```
+
 ### Sine Jerk
 
 <!-- key: model.circuitsine -->
@@ -753,16 +826,76 @@ dy/dt = z
 dz/dt = −az − y + b sin x
 ```
 
-### WINDMI
+### Sprott HJ2
 
-<!-- key: model.windmi -->
-WINDMI — The solar wind blows on the Earth's magnetic field, which stores its energy and lets it go in substorms.
-W. Horton, R. S. Weigel and J. C. Sprott boiled their model of it down to this jerk equation in 2001: a slow climb, and an exponential that cuts it off.
+<!-- key: model.hj2 -->
+Sprott HJ2 — From C. Li, J. C. Sprott and H. Xing's 2016 search for jerk systems with a number of points of rest that a switch decides.
+Only the sign of x is in it, so x pushes the path one way or the other and never harder.
+The sign is a steep tanh here, not the paper's jump, so that a fixed step can follow it.
 
 ```text
 dx/dt = y
 dy/dt = z
-dz/dt = −az − y + b − eˣ
+dz/dt = −a tanh(100x) − y − bz − c
+```
+
+### Sprott HJ3
+
+<!-- key: model.hj3 -->
+Sprott HJ3 — Another of Li, Sprott and Xing's jerk systems of 2016, with the corner of |y| in its first line and no other bend.
+
+```text
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = x − y − bz
+```
+
+### Sprott HJ4
+
+<!-- key: model.hj4 -->
+Sprott HJ4 — Another of Li, Sprott and Xing's jerk systems of 2016. x is driven only by the sign of y, and the path falls into small loops at the foot of one large one.
+The sign is a steep tanh here, not the paper's jump.
+
+```text
+dx/dt = tanh(100y)
+dy/dt = z
+dz/dt = −ay − x − bxy − xz
+```
+
+### Sprott HJ5
+
+<!-- key: model.hj5 -->
+Sprott HJ5 — Another of Li, Sprott and Xing's jerk systems of 2016, with two corners, |x| and |y|, and straight lines between them.
+
+```text
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = |x| − y − bz − c
+```
+
+### Sprott HJ6
+
+<!-- key: model.hj6 -->
+Sprott HJ6 — Another of Li, Sprott and Xing's jerk systems of 2016, with the corner of |y| and the sign of x.
+The sign is a steep tanh here, not the paper's jump.
+
+```text
+dx/dt = |y| − a
+dy/dt = z
+dz/dt = b tanh(100x) − y − cz − d
+```
+
+### Sprott HJ7
+
+<!-- key: model.hj7 -->
+Sprott HJ7 — Another of Li, Sprott and Xing's jerk systems of 2016.
+Its loops hang below one another from a small ring.
+The sign of y is a steep tanh here, not the paper's jump.
+
+```text
+dx/dt = tanh(100y)
+dy/dt = z
+dz/dt = −z + ay² − z² − b|x| + c
 ```
 
 ### Sprott HJ8
@@ -838,6 +971,65 @@ dy/dt = b(x + y) − xz²
 dz/dt = −cz + dy + xyz
 ```
 
+### Casas-García M1
+
+<!-- key: model.m1 -->
+Casas-García M1 — The first of ten flows that K. Casas-García and others found by trying random numbers and published in 2016.
+A stable point of rest lies outside the figure, and a path that starts near it never gets here.
+
+```text
+dx/dt = xy − ay − bz − x − xz + y²
+dy/dt = x² + cx + y − dz − yz
+dz/dt = y² + ky − gx − z
+```
+
+### Casas-García M2
+
+<!-- key: model.m2 -->
+Casas-García M2 — Another of Casas-García's ten flows of 2016.
+The loops grow in one sheet, which is folded over along an edge.
+
+```text
+dx/dt = az − x − xy − x²
+dy/dt = −x² − xy − bx − y² + yz − cy + z²
+dz/dt = x² − dx − y² + kz
+```
+
+### Casas-García M3
+
+<!-- key: model.m3 -->
+Casas-García M3 — Another of Casas-García's ten flows of 2016.
+One wide loop, and a smaller one at its corner.
+
+```text
+dx/dt = ay − bx + cz − xz + y² − z²
+dy/dt = dx − ky + gz
+dz/dt = −y² − 50y − 55x
+```
+
+### Casas-García M4
+
+<!-- key: model.m4 -->
+Casas-García M4 — Another of Casas-García's ten flows of 2016.
+Its bands go round one after the other with gaps between them.
+
+```text
+dx/dt = ay − bx + cz
+dy/dt = xz − dy − z − kx + yz − x²
+dz/dt = gz − y − hx − xy
+```
+
+### Casas-García M6
+
+<!-- key: model.m6 -->
+Casas-García M6 — Another of Casas-García's ten flows of 2016, a long flat drop with a hole near its thick end.
+
+```text
+dx/dt = ay − bz
+dy/dt = cz − dx + xz
+dz/dt = −y² + x + xz
+```
+
 ### Casas-García M7
 
 <!-- key: model.m7 -->
@@ -848,6 +1040,41 @@ A big lopsided wing folds back through a small one.
 dx/dt = x² + x − ay − z − yz
 dy/dt = bx − z − xz + yz + x² + z²
 dz/dt = z − cx + xy
+```
+
+### Casas-García M8
+
+<!-- key: model.m8 -->
+Casas-García M8 — Another of Casas-García's ten flows of 2016.
+Two flat bands turn round one opening.
+
+```text
+dx/dt = x + ay + z + yz − y²
+dy/dt = bx − y − cz − xz − x²
+dz/dt = y² + dy + kx − gz
+```
+
+### Casas-García M9
+
+<!-- key: model.m9 -->
+Casas-García M9 — Another of Casas-García's ten flows of 2016 and the fastest of them.
+Everything here is ten times the size and the speed of the others.
+
+```text
+dx/dt = −ax − by − z − yz − y²
+dy/dt = cz − dx
+dz/dt = yz − ky
+```
+
+### Casas-García M10
+
+<!-- key: model.m10 -->
+Casas-García M10 — Another of Casas-García's ten flows of 2016 and the calmest of them, one flat sheet like a leaf.
+
+```text
+dx/dt = z − ay − bx − xy + yz + z²
+dy/dt = −z
+dz/dt = cy − dx + xz − x² + y²
 ```
 
 ### Sprott SL1
@@ -862,6 +1089,30 @@ dy/dt = xz
 dz/dt = z² − xy
 ```
 
+### Sprott SL2
+
+<!-- key: model.sl2 -->
+Sprott SL2 — Another of Li and Sprott's flows with one linear term.
+The path winds inward in a wide disc and is thrown out again.
+
+```text
+dx/dt = −ax + xy
+dy/dt = z² + xz
+dz/dt = y² − yz
+```
+
+### Sprott SL3
+
+<!-- key: model.sl3 -->
+Sprott SL3 — Another of Li and Sprott's flows with one linear term.
+One long loop runs round a tangle of small ones.
+
+```text
+dx/dt = x + ay² − z²
+dy/dt = x² − y²
+dz/dt = xz
+```
+
 ### Sprott SL4
 
 <!-- key: model.sl4 -->
@@ -874,6 +1125,62 @@ dy/dt = xz
 dz/dt = −axy + yz
 ```
 
+### Sprott SL5
+
+<!-- key: model.sl5 -->
+Sprott SL5 — Another of Li and Sprott's flows with one linear term, a wide funnel that a few stray loops leave.
+
+```text
+dx/dt = −x + z²
+dy/dt = z² − axz
+dz/dt = xy − yz
+```
+
+### Sprott SL6
+
+<!-- key: model.sl6 -->
+Sprott SL6 — Another of Li and Sprott's flows with one linear term.
+Its strands cross from side to side one above the other like the rungs of a ladder.
+
+```text
+dx/dt = y − z²
+dy/dt = −axz
+dz/dt = x² − yz
+```
+
+### Sprott SL7
+
+<!-- key: model.sl7 -->
+Sprott SL7 — Another of Li and Sprott's flows with one linear term, and an upright disc with a second small one before it.
+
+```text
+dx/dt = −y − yz
+dy/dt = x² + axz
+dz/dt = z² + yz
+```
+
+### Sprott SL8
+
+<!-- key: model.sl8 -->
+Sprott SL8 — Another of Li and Sprott's flows with one linear term, a ring that is twisted once, and weakly chaotic.
+
+```text
+dx/dt = y − y²
+dy/dt = az² + xy
+dz/dt = −x² − xy
+```
+
+### Sprott SL9
+
+<!-- key: model.sl9 -->
+Sprott SL9 — Another of Li and Sprott's flows with one linear term, a bent band, broad on one side and drawn thin on the other.
+
+```text
+dx/dt = y
+dy/dt = ay² − xz
+dz/dt = x² + xy − xz
+```
+
 ### Sprott SL10
 
 <!-- key: model.sl10 -->
@@ -883,6 +1190,178 @@ Sprott SL10 — Another of Li and Sprott's flows with one linear term, and a wea
 dx/dt = y + axz
 dy/dt = xy − xz
 dz/dt = x² + bxy
+```
+
+### Sprott SL11
+
+<!-- key: model.sl11 -->
+Sprott SL11 — Another of Li and Sprott's flows with one linear term, a shell of close arcs.
+
+```text
+dx/dt = y + y² − ayz
+dy/dt = −z² + yz
+dz/dt = xy
+```
+
+### Sprott SL12
+
+<!-- key: model.sl12 -->
+Sprott SL12 — Another of Li and Sprott's flows with one linear term and the weakest chaos of them.
+A wide spiral winds down into a small tube beside it.
+
+```text
+dx/dt = −y + x² − y²
+dy/dt = −xz
+dz/dt = ax² + xy
+```
+
+### Sprott NE3
+
+<!-- key: model.ne3 -->
+Sprott NE3 — A flow with no equilibrium at all: there is no point where it could rest.
+S. Jafari, J. C. Sprott and S. Golpayegani listed seventeen in 2013, and this is the third.
+The path goes round a hole, folding once on the way.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −y + ax² + bxz + c
+```
+
+### Sprott NE4
+
+<!-- key: model.ne4 -->
+Sprott NE4 — Another of the flows of 2013 without a point of rest.
+A long jump out and back ends each time in a knot of small loops.
+
+```text
+dx/dt = −ay + b
+dy/dt = x + z
+dz/dt = xz − cy
+```
+
+### Sprott NE5
+
+<!-- key: model.ne5 -->
+Sprott NE5 — Another of the flows of 2013 without a point of rest.
+It loses nothing, so it is no attractor: started elsewhere it draws another figure.
+
+```text
+dx/dt = ay
+dy/dt = −bx − z
+dz/dt = −y² + z² + c
+```
+
+### Sprott NE6
+
+<!-- key: model.ne6 -->
+Sprott NE6 — Another of the flows of 2013 without a point of rest, a band that is drawn out long and thin at one end.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −y − xz − yz − a
+```
+
+### Sprott NE7
+
+<!-- key: model.ne7 -->
+Sprott NE7 — Another of the flows of 2013 without a point of rest, a flat fan of loops with one side bent up.
+
+```text
+dx/dt = y
+dy/dt = −x + z
+dz/dt = −ax² + z² + b
+```
+
+### Sprott NE8
+
+<!-- key: model.ne8 -->
+Sprott NE8 — Another of the flows of 2013 without a point of rest.
+It winds about near z = 0 and shoots up in tall narrow loops.
+
+```text
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = xy + ax² − b
+```
+
+### Sprott NE9
+
+<!-- key: model.ne9 -->
+Sprott NE9 — Another of the flows of 2013 without a point of rest, a tall loop on a wide foot.
+
+```text
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = −xz + ax² − b
+```
+
+### Sprott NE10
+
+<!-- key: model.ne10 -->
+Sprott NE10 — Another of the flows of 2013 without a point of rest, and the weakest chaos of the ones here: three bands that hardly mix.
+
+```text
+dx/dt = z
+dy/dt = z − y
+dz/dt = −ay − xy + xz + b
+```
+
+### Sprott NE11
+
+<!-- key: model.ne11 -->
+Sprott NE11 — Another of the flows of 2013 without a point of rest, two bands that cross in one turn.
+
+```text
+dx/dt = y
+dy/dt = −x + z
+dz/dt = z − axy − bxz − c
+```
+
+### Sprott NE12
+
+<!-- key: model.ne12 -->
+Sprott NE12 — Another of the flows of 2013 without a point of rest, a sheet on two legs.
+
+```text
+dx/dt = z
+dy/dt = x − y
+dz/dt = −ax² + bxy + yz + c
+```
+
+### Sprott NE13
+
+<!-- key: model.ne13 -->
+Sprott NE13 — Another of the flows of 2013 without a point of rest, a broad band round a three-cornered hole.
+
+```text
+dx/dt = −y
+dy/dt = x + z
+dz/dt = xy + xz + ayz − b
+```
+
+### Sprott NE14
+
+<!-- key: model.ne14 -->
+Sprott NE14 — Another of the flows of 2013 without a point of rest.
+Wide rings run together into a small crooked knot.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = x² − y² + axz + yz + b
+```
+
+### Sprott NE15
+
+<!-- key: model.ne15 -->
+Sprott NE15 — Another of the flows of 2013 without a point of rest, a flat sheet with a dent in one side.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = x² − y² + xy + axz + b
 ```
 
 ### Sprott NE16
@@ -909,6 +1388,134 @@ dy/dt = −z − x² + ayz + b
 dz/dt = −x − y² + azx + b
 ```
 
+### Sprott SE1
+
+<!-- key: model.se1 -->
+Sprott SE1 — A chaotic flow whose one equilibrium is stable: started near it, it comes to rest there, and started here, never.
+M. Molaie, S. Jafari, J. C. Sprott and S. Golpayegani found twenty-three of them in 2013.
+Such an attractor is called hidden.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −x − ay − bz + z² − cxy
+```
+
+### Sprott SE2
+
+<!-- key: model.se2 -->
+Sprott SE2 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a round band with a sharp edge.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −ax − y − bz − cz² − xz − yz
+```
+
+### Sprott SE3
+
+<!-- key: model.se3 -->
+Sprott SE3 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Its band is twisted once.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −ax − y − bz + y² + xy
+```
+
+### Sprott SE4
+
+<!-- key: model.se4 -->
+Sprott SE4 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a twisted band with one broad side.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −x − az + y² + bxy − c
+```
+
+### Sprott SE6
+
+<!-- key: model.se6 -->
+Sprott SE6 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+It narrows to a strip on one side and opens into a fan on the other.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −x − az² + xy + bxz − c
+```
+
+### Sprott SE8
+
+<!-- key: model.se8 -->
+Sprott SE8 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Its two sides are the same, turned about.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −z − ax² + y² − b
+```
+
+### Sprott SE9
+
+<!-- key: model.se9 -->
+Sprott SE9 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a weakly chaotic one in two thin bands.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = ax − bz + y² − c
+```
+
+### Sprott SE10
+
+<!-- key: model.se10 -->
+Sprott SE10 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Spirals grow to more than ten times their size before they are pulled back.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = x − ay − bz + xz − c
+```
+
+### Sprott SE11
+
+<!-- key: model.se11 -->
+Sprott SE11 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a round hoop bent at one place.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −y − az + x² + bxz − c
+```
+
+### Sprott SE13
+
+<!-- key: model.se13 -->
+Sprott SE13 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Two curved ends are joined by two thin straight bundles.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −az + by² + xy − c
+```
+
+### Sprott SE14
+
+<!-- key: model.se14 -->
+Sprott SE14 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a sail with one straight edge.
+
+```text
+dx/dt = z
+dy/dt = x + z
+dz/dt = −y − az² + xy + yz − b
+```
+
 ### Sprott SE15
 
 <!-- key: model.se15 -->
@@ -920,6 +1527,28 @@ Such an attractor is called hidden.
 dx/dt = −z
 dy/dt = x − z
 dz/dt = ay + bx² + xz + yz + c
+```
+
+### Sprott SE16
+
+<!-- key: model.se16 -->
+Sprott SE16 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a tall three-cornered loop.
+
+```text
+dx/dt = −z
+dy/dt = −x + z
+dz/dt = −ay − bz + x² + xz − yz
+```
+
+### Sprott SE17
+
+<!-- key: model.se17 -->
+Sprott SE17 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a tall smooth loop.
+
+```text
+dx/dt = z
+dy/dt = x − y
+dz/dt = −ax − bxz + cyz + d
 ```
 
 ### Sprott SE18
@@ -934,6 +1563,62 @@ dy/dt = −y + z
 dz/dt = −ax − bz − y² + cxz + dyz
 ```
 
+### Sprott SE19
+
+<!-- key: model.se19 -->
+Sprott SE19 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere.
+Two flat fans stand at a right angle.
+
+```text
+dx/dt = z
+dy/dt = −y + z
+dz/dt = −x − axy + bxz − c
+```
+
+### Sprott SE20
+
+<!-- key: model.se20 -->
+Sprott SE20 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, and the liveliest of them all, one broad band.
+
+```text
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax + by − cy² − z² − yz
+```
+
+### Sprott SE21
+
+<!-- key: model.se21 -->
+Sprott SE21 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, a long loop with two square corners.
+
+```text
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax + y − by² + xz − yz
+```
+
+### Sprott SE22
+
+<!-- key: model.se22 -->
+Sprott SE22 — Another of the flows of 2013 whose one point of rest is stable and whose chaos is elsewhere, much like the one before it, with other terms.
+
+```text
+dx/dt = z
+dy/dt = −y − z
+dz/dt = −ax − by² + xz − yz − c
+```
+
+### Sprott SE23
+
+<!-- key: model.se23 -->
+Sprott SE23 — The last of the flows of 2013 whose one point of rest is stable, and a weakly chaotic one.
+
+```text
+dx/dt = −z
+dy/dt = −y − z
+dz/dt = ax − bz² + xy − c
+```
+
 ### Sprott LE1
 
 <!-- key: model.le1 -->
@@ -944,6 +1629,69 @@ Everywhere else it is off.
 dx/dt = y
 dy/dt = −x + yz
 dz/dt = −x − axy − bxz
+```
+
+### Sprott LE2
+
+<!-- key: model.le2 -->
+Sprott LE2 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+A band bent into an arch.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −y − axy − bxz
+```
+
+### Sprott LE3
+
+<!-- key: model.le3 -->
+Sprott LE3 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+The last line is squares and products only.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = x² − axy − bxz
+```
+
+### Sprott LE4
+
+<!-- key: model.le4 -->
+Sprott LE4 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the z axis.
+The paper prints the term xy twice.
+The second is xz here, which gives the exponent it prints.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = −axy − bxz − yz
+```
+
+### Sprott LE8
+
+<!-- key: model.le8 -->
+Sprott LE8 — Another of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the y axis.
+The paper's signs in the last line are others, and with those the path flies off.
+These give the exponent it prints.
+
+```text
+dx/dt = z
+dy/dt = −x − yz
+dz/dt = −ax² − xy + bxz
+```
+
+### Sprott LE9
+
+<!-- key: model.le9 -->
+Sprott LE9 — The last of Jafari and Sprott's flows of 2013 with a whole line of equilibria, the x axis.
+Wide rings close in on a small knot.
+The sign of xy here is the one that gives the exponent the paper prints.
+
+```text
+dx/dt = z
+dy/dt = −ay + xz
+dz/dt = z − bz² − xy
 ```
 
 ### Sprott CE2
@@ -959,6 +1707,92 @@ dy/dt = z(z² − 1)
 dz/dt = x² − y² − a + z(y² − z²)
 ```
 
+### Sprott CE3
+
+<!-- key: model.ce3 -->
+Sprott CE3 — Another of the four flows of 2016 with a curve of equilibria, here two straight lines, y = 1 and y = −1 where z is 0.
+
+```text
+dx/dt = az
+dy/dt = z(by² + cxz)
+dz/dt = y² − 1 − xyz
+```
+
+### Sprott CE4
+
+<!-- key: model.ce4 -->
+Sprott CE4 — Another of the four flows of 2016 with a curve of equilibria, here a parabola.
+A thin upright sheet.
+
+```text
+dx/dt = −az
+dy/dt = −z³
+dz/dt = x² + y + z(z − xy)
+```
+
+### Sprott ES2
+
+<!-- key: model.es2 -->
+Sprott ES2 — A flow with a whole surface it could rest on, here the plane x = 0.
+Every line is multiplied by x, so the path slows as it comes near the plane and cannot pass it.
+From S. Jafari, J. C. Sprott, V.-T. Pham, C. Volos and C. Li, 2016.
+
+```text
+dx/dt = xy
+dy/dt = x(−x + z)
+dz/dt = x(ay² − xz)
+```
+
+### Sprott ES3
+
+<!-- key: model.es3 -->
+Sprott ES3 — Another of the twelve flows of 2016 with a surface of equilibria, here the plane x = 0.
+Two sheets of loops stand at an angle.
+
+```text
+dx/dt = x(y² + axy)
+dy/dt = −xz
+dz/dt = x(b + xy)
+```
+
+### Sprott ES4
+
+<!-- key: model.es4 -->
+Sprott ES4 — Another of the twelve flows of 2016 with a surface of equilibria, here the plane z = 0.
+The path keeps above it.
+
+```text
+dx/dt = −zy
+dy/dt = z(x + z)
+dz/dt = z(ay² + xz − b)
+```
+
+### Sprott ES5
+
+<!-- key: model.es5 -->
+Sprott ES5 — Another of the twelve flows of 2016 with a surface of equilibria, here two crossed planes, x = 0 and y = 0.
+The path keeps between them.
+
+```text
+dx/dt = −afz
+dy/dt = f(b + z² − xy)
+dz/dt = f(x² − xy)
+f = xy
+```
+
+### Sprott ES6
+
+<!-- key: model.es6 -->
+Sprott ES6 — Another of the twelve flows of 2016 with a surface of equilibria, here three crossed planes, x = 0, y = 0 and z = 0.
+The path keeps in one corner.
+
+```text
+dx/dt = f(y + ayz)
+dy/dt = f(bz + y² + cz²)
+dz/dt = f(x² − y²)
+f = xyz
+```
+
 ### Sprott ES8
 
 <!-- key: model.es8 -->
@@ -971,6 +1805,18 @@ dx/dt = f(z + y²)
 dy/dt = f(−y + ax²)
 dz/dt = −fxy
 f = 1 − x² − y² − z²
+```
+
+### Sprott ES9
+
+<!-- key: model.es9 -->
+Sprott ES9 — Another of the twelve flows of 2016 with a surface of equilibria, here an upright round pipe, which the path stays inside of.
+
+```text
+dx/dt = f(y² − axy)
+dy/dt = fxz
+dz/dt = f(1 − by²)
+f = 1 − x² − y²
 ```
 
 ### Sprott ES10
@@ -997,6 +1843,100 @@ dx/dt = fyz
 dy/dt = f(x − xz)
 dz/dt = f(x − az²)
 f = z + x² + y²
+```
+
+### Sprott ES12
+
+<!-- key: model.es12 -->
+Sprott ES12 — The last of the twelve flows of 2016 with a surface of equilibria, here a saddle, and the weakest chaos of them.
+Now and then the path makes one high loop.
+
+```text
+dx/dt = fyz
+dy/dt = −afx
+dz/dt = f(−z + by² + xz)
+f = z + x² − y²
+```
+
+### Sprott NHA
+
+<!-- key: model.nha -->
+Sprott NHA — A flow whose one equilibrium is neither stable nor not, as far as its straight-line part can say.
+Z. Wei, J. C. Sprott and H. Chen listed nine such jerk equations in 2015, and this is their first.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −ay + bz + x² + cxz
+```
+
+### Sprott NHB
+
+<!-- key: model.nhb -->
+Sprott NHB — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a flat sheet with a notch.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −y − z − ax² + by² − xz
+```
+
+### Sprott NHC
+
+<!-- key: model.nhc -->
+Sprott NHC — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a sheet folded nearly in half.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −y + x² − ay² + xz
+```
+
+### Sprott NHF
+
+<!-- key: model.nhf -->
+Sprott NHF — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable, a flat oval with a hole.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = y + az − x² − bxy − xz
+```
+
+### Sprott NHG
+
+<!-- key: model.nhg -->
+Sprott NHG — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+Two bands lie one in the other.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = −z + x² − y² + axz
+```
+
+### Sprott NHH
+
+<!-- key: model.nhh -->
+Sprott NHH — Another of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+It has no y term by itself, only z.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = az + bx² + cxy − dy² + xz
+```
+
+### Sprott NHI
+
+<!-- key: model.nhi -->
+Sprott NHI — The last of Wei, Sprott and Chen's jerk equations of 2015 with an equilibrium on the edge of being stable.
+No term of its last line is linear.
+
+```text
+dx/dt = y
+dy/dt = z
+dz/dt = ax² + bxy − cy² + xz
 ```
 
 ### Stokes Drop

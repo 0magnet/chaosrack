@@ -10,6 +10,9 @@ type NamedFlow struct {
 	Label string
 	// Family is what kind of flow it is, which the table is sorted by.
 	Family FlowFamily
+	// Set is the key of the FlowSet it was published in, whose members share a
+	// position of the MODEL knob, and Ring its name on that set's own dial.
+	Set, Ring string
 	// Constants are its knobs after the step's, and what Field reads as k.
 	Constants []FlowConstant
 	// Equations are Field as text, in the names of Constants. A fourth is a
@@ -60,6 +63,23 @@ const (
 	FamilyFour      FlowFamily = "four"
 )
 
+// FlowSet is a set of flows published together: one position of the MODEL knob.
+type FlowSet struct{ Key, Label string }
+
+// FlowSets are the sets, in the order of the table.
+var FlowSets = []FlowSet{
+	{"circuit", "Sprott's Jerk Circuits"},
+	{"hj", "Sprott HJ2–HJ8"},
+	{"m", "Casas-García M1–M10"},
+	{"sl", "Sprott SL1–SL12"},
+	{"ne", "Sprott NE3–NE17"},
+	{"se", "Sprott SE1–SE23"},
+	{"le", "Sprott LE1–LE9"},
+	{"ce", "Sprott CE2–CE4"},
+	{"es", "Sprott ES2–ES12"},
+	{"nh", "Sprott NHA–NHI"},
+}
+
 // FlowCheck is how a flow's equations were checked.
 type FlowCheck string
 
@@ -76,11 +96,28 @@ var FlowPublished = map[string]float64{
 	"le1": 0.0717, "ce2": 0.125, "es8": 0.0323, "es10": 0.042, "es11": 0.0283,
 	"ne16": 0.0607, "ne17": 0.2257, "se15": 0.0414, "se18": 0.1469,
 	"sl1": 0.1889, "sl4": 0.239, "sl10": 0.028, "hj8": 0.0926,
-	"circuitsine": 0.069, "hyperjerk": 0.157, "malasoma": 0.0769, "hyperxu": 1.0088,
+	"circuitsine": 0.069, "hyperjerk": 0.157, "malasoma": 0.0769, "hyperxu": 1.0088, "m7": 4.28,
+	"circuitmax": 0.093, "circuitsignminus": 0.162, "circuitsquare": 0.073, "circuittanh": 0.221, "hj2": 0.0605, "hj3": 0.0305,
+	"hj4": 0.0429, "hj5": 0.0534, "hj6": 0.0419, "hj7": 0.0299, "m2": 5, "m3": 1.71,
+	"m4": 2.39, "m6": 3.13, "m8": 1.06, "m9": 10.15, "m10": 0.44, "sl2": 0.2191,
+	"sl3": 0.0734, "sl6": 0.1304, "sl7": 0.134, "sl8": 0.0337, "sl9": 0.0749, "sl11": 0.1401,
+	"sl12": 0.0096, "ne3": 0.0522, "ne4": 0.0235, "ne6": 0.028, "ne7": 0.0252, "ne8": 0.0314,
+	"ne9": 0.0504, "ne10": 0.0061, "ne11": 0.0706, "ne12": 0.0654, "ne13": 0.1028, "ne14": 0.0532,
+	"ne15": 0.1101, "se1": 0.0377, "se2": 0.0804, "se3": 0.0711, "se4": 0.0434, "se6": 0.0638,
+	"se8": 0.1412, "se9": 0.0203, "se10": 0.0963, "se11": 0.0801, "se13": 0.054, "se14": 0.0657,
+	"se16": 0.0775, "se17": 0.0832, "se20": 0.2125, "se21": 0.0484, "se22": 0.0557, "le2": 0.0564,
+	"le3": 0.0556, "le4": 0.0539, "le8": 0.0521, "le9": 0.0642, "ce3": 0.0345, "ce4": 0.1433,
+	"es2": 0.0644, "es3": 0.0661, "es4": 0.056, "es5": 0.1242, "es6": 0.0294, "es9": 0.0388,
+	"es12": 0.0068, "nha": 0.1127, "nhb": 0.1476, "nhc": 0.1028, "nhf": 0.1629, "nhg": 0.0389,
+	"nhh": 0.1503, "nhi": 0.1575, "circuitabs": 0.0362, "se19": 0.0241, "se23": 0.0159, "ne5": 0.0168,
+	"sl5": 0.0748,
 }
 
-// NamedFlows are the flows, those of a family together.
-var NamedFlows = []*NamedFlow{
+// NamedFlows are the flows, those of a family together and in it those of a set.
+var NamedFlows = namedFlowsSorted(namedFlowsAlone, namedFlowsJerk, namedFlowsQuadratic, namedFlowsRest)
+
+// namedFlowsAlone are the ones in no set.
+var namedFlowsAlone = []*NamedFlow{
 	{
 		Key: "malasoma", Label: "Malasoma", Family: FamilyJerk,
 		Constants: []FlowConstant{{"a", "a", 2.03, 2.028, 2.084, 0.001}},
@@ -92,16 +129,6 @@ var NamedFlows = []*NamedFlow{
 		Source: "Malasoma, Phys. Lett. A 264 (2000) 383; as in Sprott, IJBC 24 (2014) 1450009", Check: FlowCheckSecond,
 	},
 	{
-		Key: "circuitsine", Label: "Sine Jerk", Family: FamilyJerk,
-		Constants: []FlowConstant{{"a", "a", 0.6, 0.4, 0.8, 0.005}, {"b", "b", 2.7, 1.5, 4, 0.01}},
-		Equations: [4]string{"y", "z", "-a*z - y + b*sin(x)", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return y, z, -float64(k[0])*z - y + float64(k[1])*math.Sin(x), 0
-		},
-		Start: [4]float32{0.1, 0, 0}, Step: 0.05, Pose: [3]float64{0, 0, 0},
-		Source: "Sprott, Phys. Lett. A 266 (2000) 19", Check: FlowCheckRead,
-	},
-	{
 		Key: "windmi", Label: "WINDMI", Family: FamilyJerk,
 		Constants: []FlowConstant{{"a", "a", 0.7, 0.4, 1, 0.005}, {"b", "b", 2.5, 1, 8, 0.05}},
 		Equations: [4]string{"y", "z", "-a*z - y + b - exp(x)", ""},
@@ -110,17 +137,6 @@ var NamedFlows = []*NamedFlow{
 		},
 		Start: [4]float32{0, 0.8, 0}, Step: 0.05, Pose: [3]float64{0, 0, 0},
 		Source: "Horton, Weigel, Sprott, Chaos 11 (2001) 507; as in Cevher, Tehnicki vjesnik 29 (2022) 504", Check: FlowCheckSecond,
-	},
-	{
-		Key: "hj8", Label: "Sprott HJ8", Family: FamilyJerk,
-		Constants: []FlowConstant{{"a", "a", 0.4, 0.2, 0.6, 0.005}, {"b", "b", 3, 2, 4, 0.01}},
-		Equations: [4]string{"tanh(100*y)", "z", "-b*y - a*z^2 + y*z + tanh(100*x)", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return math.Tanh(100 * y), z, -float64(k[1])*y - float64(k[0])*z*z + y*z + math.Tanh(100*x), 0
-		},
-		Start: [4]float32{1, -2, -1}, Step: 0.01, Pose: [3]float64{-29, 34, 0},
-		Source: "Li, Sprott, Xing, Phys. Lett. A 380 (2016) 1172", Check: FlowCheckRead,
-		Corrected: "The paper's two sign functions are steep tanh curves here, which a fixed step can follow.",
 	},
 
 	{
@@ -175,142 +191,6 @@ var NamedFlows = []*NamedFlow{
 		},
 		Start: [4]float32{0.1, 0.2, 0.3}, Step: 0.0005, Pose: [3]float64{0, 69, 0},
 		Source: "Liu Xing-Yun, Chin. Phys. Lett. 26 (2009) 090504; as at analyticphysics.com and in Meier", Check: FlowCheckSecond,
-	},
-	{
-		Key: "m7", Label: "Casas-García M7", Family: FamilyQuadratic,
-		Constants: []FlowConstant{{"a", "a", 95, 85, 105, 0.1}, {"b", "b", 87.5, 78, 97, 0.1}, {"c", "c", 15, 12, 18, 0.05}},
-		Equations: [4]string{"x^2 + x - a*y - z - y*z", "b*x - z - x*z + y*z + x^2 + z^2", "z - c*x + x*y", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return x*x + x - float64(k[0])*y - z - y*z, float64(k[1])*x - z - x*z + y*z + x*x + z*z, z - float64(k[2])*x + x*y, 0
-		},
-		Start: [4]float32{1, 1, 1}, Step: 0.0005, Pose: [3]float64{-29, 34, 0},
-		Source: "Casas-Garcia and others, Nova Scientia 8 (2016) 41; as in Meier", Check: FlowCheckSecond,
-	},
-	{
-		Key: "sl1", Label: "Sprott SL1", Family: FamilyQuadratic,
-		Constants: []FlowConstant{{"a", "a", 2, 1.5, 2.5, 0.01}},
-		Equations: [4]string{"-x + a*y^2 - x*y", "x*z", "z^2 - x*y", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return -x + float64(k[0])*y*y - x*y, x * z, z*z - x*y, 0
-		},
-		Start: [4]float32{3.4, 3, 0}, Step: 0.015, Pose: [3]float64{0, 0, 0},
-		Source: "Li, Sprott, Phys. Lett. A 378 (2014) 178", Check: FlowCheckRead,
-	},
-	{
-		Key: "sl4", Label: "Sprott SL4", Family: FamilyQuadratic,
-		Constants: []FlowConstant{{"a", "a", 0.1, 0.05, 0.2, 0.001}},
-		Equations: [4]string{"-x + y^2 + x*z", "x*z", "-a*x*y + y*z", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return -x + y*y + x*z, x * z, -float64(k[0])*x*y + y*z, 0
-		},
-		Start: [4]float32{8, 0, 0.7}, Step: 0.01, Pose: [3]float64{0, 0, 0},
-		Source: "Li, Sprott, Phys. Lett. A 378 (2014) 178", Check: FlowCheckRead,
-	},
-	{
-		Key: "sl10", Label: "Sprott SL10", Family: FamilyQuadratic,
-		Constants: []FlowConstant{{"a", "a", 0.2, 0.1, 0.3, 0.001}, {"b", "b", 3, 2.5, 3.5, 0.005}},
-		Equations: [4]string{"y + a*x*z", "x*y - x*z", "x^2 + b*x*y", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return y + float64(k[0])*x*z, x*y - x*z, x*x + float64(k[1])*x*y, 0
-		},
-		Start: [4]float32{0.35, -0.12, 0.42}, Step: 0.02, Pose: [3]float64{0, 69, 0},
-		Source: "Li, Sprott, Phys. Lett. A 378 (2014) 178", Check: FlowCheckRead,
-	},
-
-	{
-		Key: "ne16", Label: "Sprott NE16", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 0.8, 0.6, 1, 0.002}, {"b", "b", 0.5, 0.4, 0.6, 0.002}, {"c", "c", 1, 0.5, 1.5, 0.01}},
-		Equations: [4]string{"-a*x - b*y^2 + x*z + c", "-a*y - b*z^2 + y*x + c", "-a*z - b*x^2 + z*y + c", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			a, b, c := float64(k[0]), float64(k[1]), float64(k[2])
-			return -a*x - b*y*y + x*z + c, -a*y - b*z*z + y*x + c, -a*z - b*x*x + z*y + c, 0
-		},
-		Start: [4]float32{0, 1, -1}, Step: 0.03, Pose: [3]float64{-29, 34, 0},
-		Source: "Jafari, Sprott, Golpayegani, Phys. Lett. A 377 (2013) 699", Check: FlowCheckRead,
-	},
-	{
-		Key: "ne17", Label: "Sprott NE17", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 2.3, 2, 2.6, 0.005}, {"b", "b", 2, 1.5, 2.5, 0.01}},
-		Equations: [4]string{"-y - z^2 + a*x*y + b", "-z - x^2 + a*y*z + b", "-x - y^2 + a*z*x + b", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			a, b := float64(k[0]), float64(k[1])
-			return -y - z*z + a*x*y + b, -z - x*x + a*y*z + b, -x - y*y + a*z*x + b, 0
-		},
-		Start: [4]float32{1, -1, 0}, Step: 0.02, Pose: [3]float64{0, 0, 0},
-		Source: "Jafari, Sprott, Golpayegani, Phys. Lett. A 377 (2013) 699", Check: FlowCheckRead,
-	},
-	{
-		Key: "se15", Label: "Sprott SE15", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 0.9, 0.7, 1.1, 0.002}, {"b", "b", 0.2, 0.1, 0.3, 0.001}, {"c", "c", 1, 0.7, 1.3, 0.005}},
-		Equations: [4]string{"-z", "x - z", "a*y + b*x^2 + x*z + y*z + c", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return -z, x - z, float64(k[0])*y + float64(k[1])*x*x + x*z + y*z + float64(k[2]), 0
-		},
-		Start: [4]float32{3, 2, 0}, Step: 0.02, Pose: [3]float64{0, 69, 0},
-		Source: "Molaie, Jafari, Sprott, Golpayegani, IJBC 23 (2013) 1350188", Check: FlowCheckRead,
-	},
-	{
-		Key: "se18", Label: "Sprott SE18", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 2.1, 1.8, 2.4, 0.005}, {"b", "b", 0.1, 0, 0.2, 0.001}, {"c", "c", 0.11, 0.08, 0.14, 0.0005}, {"d", "d", 0.5, 0.4, 0.6, 0.001}},
-		Equations: [4]string{"z", "-y + z", "-a*x - b*z - y^2 + c*x*z + d*y*z", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return z, -y + z, -float64(k[0])*x - float64(k[1])*z - y*y + float64(k[2])*x*z + float64(k[3])*y*z, 0
-		},
-		Start: [4]float32{-28, 0, 0}, Step: 0.015, Pose: [3]float64{-69, 0, 0},
-		Source: "Molaie, Jafari, Sprott, Golpayegani, IJBC 23 (2013) 1350188", Check: FlowCheckRead,
-	},
-	{
-		Key: "le1", Label: "Sprott LE1", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 15, 13, 17, 0.05}, {"b", "b", 1, 0.8, 1.2, 0.005}},
-		Equations: [4]string{"y", "-x + y*z", "-x - a*x*y - b*x*z", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return y, -x + y*z, -x - float64(k[0])*x*y - float64(k[1])*x*z, 0
-		},
-		Start: [4]float32{0, 0.5, 0.5}, Step: 0.035, Pose: [3]float64{-29, 34, 0},
-		Source: "Jafari, Sprott, Chaos Solitons Fractals 57 (2013) 79", Check: FlowCheckRead,
-	},
-	{
-		Key: "ce2", Label: "Sprott CE2", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 1, 0.9, 1.1, 0.001}},
-		Equations: [4]string{"-z", "z*(z^2 - 1)", "x^2 - y^2 - a + z*(y^2 - z^2)", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			return -z, z * (z*z - 1), x*x - y*y - float64(k[0]) + z*(y*y-z*z), 0
-		},
-		Start: [4]float32{0.75, -0.9, 0}, Step: 0.035, Pose: [3]float64{-69, 0, 0},
-		Source: "Barati, Jafari, Sprott, Pham, IJBC 26 (2016) 1630034", Check: FlowCheckRead,
-	},
-	{
-		Key: "es8", Label: "Sprott ES8", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 5, 4, 6, 0.01}},
-		Equations: [4]string{"(1 - x^2 - y^2 - z^2)*(z + y^2)", "(1 - x^2 - y^2 - z^2)*(-y + a*x^2)", "-(1 - x^2 - y^2 - z^2)*x*y", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			f := 1 - x*x - y*y - z*z
-			return f * (z + y*y), f * (-y + float64(k[0])*x*x), -f * x * y, 0
-		},
-		Start: [4]float32{0.24, 0.2, 0}, Step: 0.12, Pose: [3]float64{-29, 34, 0},
-		Source: "Jafari, Sprott, Pham, Volos, Li, Nonlinear Dyn. 86 (2016) 1349", Check: FlowCheckRead,
-	},
-	{
-		Key: "es10", Label: "Sprott ES10", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 0.1, 0.05, 0.15, 0.0005}},
-		Equations: [4]string{"(1 + x^2 - y^2)*(a - z^2)", "(1 + x^2 - y^2)*x*z", "(1 + x^2 - y^2)*(y + x*z)", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			f := 1 + x*x - y*y
-			return f * (float64(k[0]) - z*z), f * x * z, f * (y + x*z), 0
-		},
-		Start: [4]float32{0, -0.08, 0}, Step: 0.08, Pose: [3]float64{-69, 0, 0},
-		Source: "Jafari, Sprott, Pham, Volos, Li, Nonlinear Dyn. 86 (2016) 1349", Check: FlowCheckRead,
-	},
-	{
-		Key: "es11", Label: "Sprott ES11", Family: FamilyRest,
-		Constants: []FlowConstant{{"a", "a", 0.6, 0.5, 0.7, 0.001}},
-		Equations: [4]string{"(z + x^2 + y^2)*y*z", "(z + x^2 + y^2)*(x - x*z)", "(z + x^2 + y^2)*(x - a*z^2)", ""},
-		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
-			f := z + x*x + y*y
-			return f * y * z, f * (x - x*z), f * (x - float64(k[0])*z*z), 0
-		},
-		Start: [4]float32{0.46, 0, 0.8}, Step: 0.04, Pose: [3]float64{0, 0, 0},
-		Source: "Jafari, Sprott, Pham, Volos, Li, Nonlinear Dyn. 86 (2016) 1349", Check: FlowCheckRead,
 	},
 
 	{

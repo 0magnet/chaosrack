@@ -2,6 +2,7 @@ package dynamics
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -131,4 +132,14 @@ func namesReplace(eq string, names map[string]string) string {
 		i = j
 	}
 	return out.String()
+}
+
+// namedFlowsSorted is lists as one, by family and each family in its order.
+func namedFlowsSorted(lists ...[]*NamedFlow) []*NamedFlow {
+	order := []FlowFamily{FamilyJerk, FamilyCircuit, FamilyQuadratic, FamilyRest, FamilyPhysics, FamilyLaser, FamilyLife, FamilyFour}
+	all := slices.Concat(lists...)
+	slices.SortStableFunc(all, func(a, b *NamedFlow) int {
+		return slices.Index(order, a.Family) - slices.Index(order, b.Family)
+	})
+	return all
 }

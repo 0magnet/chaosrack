@@ -219,3 +219,31 @@ func TestNamedFlowKnobEndsArePrintable(t *testing.T) {
 		}
 	}
 }
+
+// Every set has members, side by side in the table, each with its own name on
+// the set's dial.
+func TestFlowSetsStandTogether(t *testing.T) {
+	for _, set := range FlowSets {
+		rings, last := map[string]bool{}, -1
+		for i, f := range NamedFlows {
+			if f.Set != set.Key {
+				continue
+			}
+			if last >= 0 && i != last+1 {
+				t.Errorf("%s stands apart from the rest of %s", f.Key, set.Label)
+			}
+			if f.Ring == "" || rings[f.Ring] {
+				t.Errorf("%s: its name on the dial, %q, is missing or taken", f.Key, f.Ring)
+			}
+			rings[f.Ring], last = true, i
+		}
+		if len(rings) < 2 {
+			t.Errorf("%s has %d members", set.Label, len(rings))
+		}
+	}
+	for _, f := range NamedFlows {
+		if f.Set != "" && !slices.ContainsFunc(FlowSets, func(s FlowSet) bool { return s.Key == f.Set }) {
+			t.Errorf("%s is of the set %s, which there is none of", f.Key, f.Set)
+		}
+	}
+}

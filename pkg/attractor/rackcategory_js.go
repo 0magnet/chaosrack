@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -241,10 +242,9 @@ func buildCategoryRow(label string, claimed map[string]bool) []js.Value {
 // ── Families ────────────────────────────────────────────────────────────
 //
 // A family is a run of models that differ only in which member of a
-// catalog they are: J. C. Sprott's nineteen simple systems, A to S. On the
-// bay's MODEL knob they were nineteen positions of twenty-four, so reaching
-// Chen meant turning past all of them. Now they are ONE position, and a
-// lettered dial of their own picks which system that position plays.
+// catalog they are, as J. C. Sprott's nineteen simple systems, A to S. On the
+// bay's MODEL knob they are ONE position, and a lettered dial of their own
+// picks which system that position plays.
 
 // modelFamily is one such run.
 type modelFamily struct {
@@ -258,8 +258,8 @@ type modelFamily struct {
 	chosen  string     // the member the dial is set to
 }
 
-// modelFamilies is every family; Sprott's is derived from the catalog so a
-// system added there joins the dial without being listed twice.
+// modelFamilies is every family: Sprott's A to S, derived from the catalog, and
+// the published sets of dynamics.FlowSets.
 var modelFamilies = func() []*modelFamily {
 	f := &modelFamily{Key: "sprott", Label: "Sprott A–S"}
 	for _, g := range modeGroups {
@@ -270,7 +270,18 @@ var modelFamilies = func() []*modelFamily {
 			}
 		}
 	}
-	return []*modelFamily{f}
+	families := []*modelFamily{f}
+	for _, set := range dynamics.FlowSets {
+		published := &modelFamily{Key: set.Key, Label: set.Label}
+		for _, flow := range dynamics.NamedFlows {
+			if flow.Set == set.Key {
+				published.Members = append(published.Members, flow.Key)
+				published.Letters = append(published.Letters, flow.Ring)
+			}
+		}
+		families = append(families, published)
+	}
+	return families
 }()
 
 // familyOf is the family a model belongs to, or nil.
@@ -300,7 +311,7 @@ func (f *modelFamily) choose(mode string) {
 	f.chosen = mode
 	// The MODEL position reads which member it plays: that window is a
 	// readout, so it may say "Sprott C" where the ring says nothing.
-	text := strings.Fields(f.Label)[0] + " " + f.Letters[slices.Index(f.Members, mode)]
+	text := modeLabel(mode)
 	for _, o := range f.options {
 		o.Set("value", mode)
 		o.Set("textContent", text)
