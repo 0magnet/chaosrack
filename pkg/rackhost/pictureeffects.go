@@ -70,7 +70,7 @@ func (r *Rack) pictureSync() {
 		b.last, b.looked = now-1./videoin.FPS, now
 	}
 	if aired != (b.broadcast != nil) {
-		b.resting, first = videochain.StillSeconds, true
+		first = true
 		if !aired {
 			b.broadcast = nil
 		}
