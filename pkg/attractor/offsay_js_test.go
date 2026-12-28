@@ -25,7 +25,8 @@ func TestTheHintForAPictureIsNotWrittenEachFrame(t *testing.T) {
 		c.offSay("SRC")
 	}
 	frameNowMs += 2 * offAskedLong
-	if c.offSay("Rutt-Etra"); aud.msgLast == told {
+	c.offSay("Rutt-Etra")
+	if aud.msgLast == told {
 		t.Error("one that asks again later is not told")
 	}
 }
