@@ -272,7 +272,7 @@ Drawn sound — plays the picture. Left to right is time, low to high is pitch, 
 This is how the ANS works, the synthesizer that Evgeny Murzin finished in Moscow in the 1950s: its score is scratched in a coated glass plate, and light through the scratches lets its 720 pure tones through, 72 to the octave. Its composers played it by moving the plate by hand, as POSITION does here.
 The picture is what the Video bay has on, with the bay's effects: a picture or a video of your own, a station, the camera or the test bars. A video is played as it moves. With nothing on it plays the test picture. The place that is played is a line on the PICTURE screen of the Video scopes.
 It is the Spectrogram the other way round. Play a picture with ROWS at hertz and the model Spectrogram draws the picture again from the sound.
-The sound is on the Mixer's SOUNDS column. The Mod matrix has rows for TIME, POSITION, LOW, HIGH, FLOOR and LEVEL while it plays.
+The sound is on the Mixer's SOUNDS column, and that column's speaker pins are how loud it is heard: with them out it is only drawn. The Mod matrix has rows for TIME, POSITION, LOW, HIGH, FLOOR and LEVEL while it plays.
 
 ### Play
 
