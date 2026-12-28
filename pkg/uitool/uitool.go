@@ -66,6 +66,8 @@ func runSub(sub string) {
 	switch sub {
 	case "portraits", "modules", "shots":
 		picturesPrepare()
+	case "catalog":
+		catalogPrepare()
 	case "parity":
 		parityPrepare()
 	case "layout":

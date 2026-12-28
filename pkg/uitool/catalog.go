@@ -3,18 +3,25 @@
 package uitool
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/racksurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -22,7 +29,16 @@ var (
 	catalogServer = fs.String("catalog-server", "http://127.0.0.1:8080", "catalog: the chaosrack server whose page to capture")
 	catalogOut    = fs.String("catalog-out", "pkg/rackcatalog/catalog.json.br", "catalog: where to write the capture")
 	catalogWait   = fs.Duration("catalog-call-timeout", 2*time.Minute, "catalog: how long one call waits for the page, which builds a heavy model's bank slowly")
+	catalogModels = fs.String("catalog-models", "", "catalog: the models that were changed, added or removed, separated by commas; only what they change is recorded again, on top of --catalog-from")
+	catalogFrom   = fs.String("catalog-from", "", "catalog: with --catalog-models, the catalog to start from (default --catalog-out)")
 )
+
+// catalogPrepare is the window a catalog is recorded in, for --headless.
+func catalogPrepare() {
+	picturesPrepare()
+	serveFlags = nil // --audio has the effects offer the machine's own sound
+	browserLook.query = "?panelgl=off"
+}
 
 // runCatalog captures the rack from a page — its modules, its controls and
 // the picture of its panel — into the catalog the native rack serves.
@@ -32,72 +48,97 @@ var (
 // what the page opens with becomes every control's default, and a page
 // carries its last session's settings in its origin's storage. Open it with
 // ?panelgl=off: a panel drawn in WebGL leaves the page's knobs transparent,
-// and the capture finds no knob bodies.
+// and the capture finds no knob bodies. --headless with --serve does all that.
 func runCatalog() {
-	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
 	defer cancel()
+	if *headless {
+		*catalogServer = "http://" + *target
+	}
+	var old *rackcatalog.Catalog
+	if *catalogModels != "" {
+		var err error
+		if old, err = catalogRead(cmp.Or(*catalogFrom, *catalogOut)); err != nil {
+			fail("catalog: %v", err)
+		}
+	}
 	c, err := racklink.Dial(ctx, *catalogServer, racklink.ViaAuto)
 	if err != nil {
 		fail("catalog: reaching the rack at %s: %v (is its page open?)", *catalogServer, err)
 	}
 	defer c.Close() //nolint:errcheck // on the way out
 	c.CallTimeout = *catalogWait
-	mods, perRow, err := c.Modules()
+	if err := catalogPageWait(c); err != nil {
+		fail("catalog: %v", err)
+	}
+	r := &catalogRecorder{page: c, sleep: time.Sleep, tell: func(format string, a ...any) { fmt.Printf(format, a...) }, spent: map[string]time.Duration{}}
+	began := time.Now()
+	var cat *rackcatalog.Catalog
+	if old != nil {
+		cat, err = r.part(old, strings.Split(*catalogModels, ","))
+	} else {
+		cat, err = r.whole()
+	}
+	fmt.Println()
 	if err != nil {
-		fail("catalog: modules: %v", err)
+		fail("catalog: %v", err)
 	}
-	ctls, err := c.Controls()
-	if err != nil {
-		fail("catalog: controls: %v", err)
+	cat.From = *catalogServer + " at " + time.Now().UTC().Format(time.RFC3339)
+	if err := catalogWrite(cat, *catalogOut); err != nil {
+		fail("catalog: %v", err)
 	}
-	pic, err := c.Picture()
-	if err != nil {
-		fail("catalog: picture: %v", err)
+	fmt.Printf("catalog: %d modules, %d controls, %d picture items, %d banks (%d recorded now) in %.0f s -> %s\n", len(cat.Modules), len(cat.Controls), len(cat.Picture.Items), len(cat.Banks), r.recorded, time.Since(began).Seconds(), *catalogOut)
+	for _, on := range slices.Sorted(maps.Keys(r.spent)) {
+		fmt.Printf("catalog: %.1f s %s\n", r.spent[on].Seconds(), on)
 	}
-	cat := &rackcatalog.Catalog{
-		From:        *catalogServer + " at " + time.Now().UTC().Format(time.RFC3339),
-		Modules:     mods,
-		SlotsPerRow: perRow,
-		Picture:     pic,
-	}
-	// The manual as the panel opens, each bay's page: a bank keeps only the
-	// pages its model changes (captureBanks).
-	cat.Manual = captureManual(c)
-	// Every model's bank, and then the controls: the page builds a model's
-	// knobs the first time it is chosen, so only after all of them have been
-	// is every knob in the registry.
-	cat.Banks, cat.BankRegion = captureBanks(c, ctls, cat.Manual)
-	// Each control keeps the value the page opened with: going through the
-	// models moves some (a flat scope turns Auto-rot off), and a rack opens
-	// as the page does.
-	opened := make(map[string]string, len(ctls))
-	for _, ctl := range ctls {
-		opened[ctl.ID] = ctl.Value
-	}
-	if ctls, err = c.Controls(); err != nil {
-		fail("catalog: controls: %v", err)
-	}
-	for i := range ctls {
-		if v, ok := opened[ctls[i].ID]; ok {
-			ctls[i].Value = v
+}
+
+// catalogPageWait waits until a page answers for the rack.
+func catalogPageWait(c *racklink.Client) error {
+	for until := time.Now().Add(catalogPageMax); ; time.Sleep(time.Second) {
+		_, _, err := c.Modules()
+		if err == nil || time.Now().After(until) {
+			return err
 		}
 	}
-	cat.Controls = ctls
-	if err := os.MkdirAll(filepath.Dir(*catalogOut), 0o750); err != nil {
-		fail("catalog: %v", err)
-	}
-	f, err := os.Create(*catalogOut)
+}
+
+const catalogPageMax = 90 * time.Second
+
+func catalogRead(path string) (*rackcatalog.Catalog, error) {
+	f, err := os.Open(path) //nolint:gosec // the catalog the caller names
 	if err != nil {
-		fail("catalog: %v", err)
+		return nil, err
 	}
+	defer f.Close() //nolint:errcheck // only read
+	cat, err := rackcatalog.Decode(f)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return cat, nil
+}
+
+// catalogWrite puts cat at path whole, or leaves what is there.
+func catalogWrite(cat *rackcatalog.Catalog, path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".catalog-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name()) //nolint:errcheck // renamed when all went well
 	if err := cat.Encode(f); err != nil {
 		f.Close() //nolint:errcheck,gosec // the encode error is the one to report
-		fail("catalog: writing %s: %v", *catalogOut, err)
+		return fmt.Errorf("writing %s: %w", path, err)
 	}
 	if err := f.Close(); err != nil {
-		fail("catalog: %v", err)
+		return err
 	}
-	fmt.Printf("catalog: %d modules, %d controls, %d picture items, %d banks -> %s\n", len(mods), len(ctls), len(pic.Items), len(cat.Banks), *catalogOut)
+	if err := os.Chmod(f.Name(), 0o644); err != nil { //nolint:gosec // a file of the repository
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }
 
 // fail reports and stops.
@@ -109,193 +150,396 @@ func fail(format string, a ...any) {
 // bankModule is the model bank's module, which a model reprograms.
 const bankModule = "visual · model"
 
-// bankSettle is how long a page takes to reprogram its bank for a model: it
-// builds the model's knobs the first time, and lays the bank out again.
-const bankSettle = 800 * time.Millisecond
-
-// settledPicture is the picture once the page has finished building it: a
-// model's bank is built the first time it is chosen, and some take longer
-// than bankSettle, which caught them half built — a bank with no knobs in
-// it. It reads again until two reads in a row place the same controls, for
-// at most bankSettleMax.
-func settledPicture(c *racklink.Client) (*rackpic.Picture, error) {
-	time.Sleep(bankSettle)
-	p, err := c.Picture()
-	for waited := bankSettle; err == nil && waited < bankSettleMax; waited += bankRecheck {
-		time.Sleep(bankRecheck)
-		q, qerr := c.Picture()
-		if qerr != nil {
-			return p, qerr
-		}
-		if sameCtls(p, q) {
-			return q, nil
-		}
-		p = q
-	}
-	return p, err
+// catalogPage is the page a catalog is recorded from (racklink.Client).
+type catalogPage interface {
+	Modules() ([]racksurface.Item, int, error)
+	Controls() ([]racktui.Control, error)
+	Set(id, value string) error
+	Picture() (*rackpic.Picture, error)
+	PictureWithin(box [4]float64) (*rackpic.Picture, error)
+	Manual(bay int) (racktui.ManualPage, error)
 }
 
-// How long settledPicture reads again after, and how long at most it waits.
-const (
-	bankRecheck   = 300 * time.Millisecond
-	bankSettleMax = 6 * time.Second
-)
-
-// sameCtls reports whether two pictures place the same controls.
-func sameCtls(p, q *rackpic.Picture) bool {
-	if len(p.Ctls) != len(q.Ctls) {
-		return false
-	}
-	for id := range p.Ctls {
-		if _, ok := q.Ctls[id]; !ok {
-			return false
-		}
-	}
-	return true
+// catalogRecorder records a page's rack: all of it (whole), or what some models
+// change of a catalog (part, catalogpart.go).
+type catalogRecorder struct {
+	page  catalogPage
+	sleep func(time.Duration)
+	// tell says how far along it is.
+	tell func(format string, a ...any)
+	// spent is the time that went on each kind of call and on waiting, and
+	// recorded how many banks were.
+	spent    map[string]time.Duration
+	recorded int
+	// bays is how many bays the manual had when it was read last.
+	bays int
+	// bank is the box a model's bank is in, with room round it, and name the MODEL
+	// knob's, whose display shows the model's name.
+	bank, name [4]float64
 }
 
-// captureBanks chooses every model on the page in turn and keeps the bank as
-// the page draws it for each, and the region they all share: the union of
-// every bank control's box. It leaves the page on the model it found.
-func captureBanks(c *racklink.Client, ctls []racktui.Control, man [][]manual.Module) (map[string]*rackcatalog.Bank, [4]float64) {
-	var sel racktui.Control
+// timed adds what f takes to what was spent on something.
+func (r *catalogRecorder) timed(on string, f func() error) error {
+	at := time.Now()
+	err := f()
+	r.spent[on] += time.Since(at)
+	return err
+}
+
+func (r *catalogRecorder) wait(d time.Duration) {
+	_ = r.timed("waiting for the page to settle", func() error { r.sleep(d); return nil }) //nolint:errcheck // a sleep has none
+}
+
+func (r *catalogRecorder) set(id, value string) error {
+	if err := r.timed("choosing models", func() error { return r.page.Set(id, value) }); err != nil {
+		return fmt.Errorf("%s to %q: %w", id, value, err)
+	}
+	return nil
+}
+
+// whole is the page's catalog.
+func (r *catalogRecorder) whole() (*rackcatalog.Catalog, error) {
+	o, err := r.open()
+	if err != nil {
+		return nil, err
+	}
+	b, err := r.banks(o, r.record)
+	if err != nil {
+		return nil, err
+	}
+	return o.catalog(b)
+}
+
+// record keeps the picture and the manual of the model on show in b.
+func (r *catalogRecorder) record(b *catalogBanks, model string) (err error) {
+	b.pics[model], b.mans[model], err = r.bankSettled(model)
+	r.recorded++
+	return err
+}
+
+// catalogOpened is the rack as the page opened it.
+type catalogOpened struct {
+	mods   []racksurface.Item
+	perRow int
+	ctls   []racktui.Control
+	pic    *rackpic.Picture
+	// man is the manual as the panel opens, each bay's page: a bank keeps only
+	// the pages its model changes.
+	man [][]manual.Module
+	// sel is the model selector.
+	sel racktui.Control
+}
+
+func (r *catalogRecorder) open() (*catalogOpened, error) {
+	o := &catalogOpened{}
+	var err error
+	if o.mods, o.perRow, err = r.page.Modules(); err != nil {
+		return nil, fmt.Errorf("modules: %w", err)
+	}
+	if o.ctls, err = r.page.Controls(); err != nil {
+		return nil, fmt.Errorf("controls: %w", err)
+	}
+	if o.sel = catalogSelector(o.ctls); o.sel.ID == "" {
+		return nil, errors.New("the page has no model selector in its registry")
+	}
+	if o.pic, err = r.panelPicture(o.ctls); err != nil {
+		return nil, fmt.Errorf("picture: %w", err)
+	}
+	if o.man, err = r.manual(); err != nil {
+		return nil, err
+	}
+	return o, nil
+}
+
+// catalogSelector is the model selector among ctls.
+func catalogSelector(ctls []racktui.Control) (sel racktui.Control) {
 	for _, ct := range ctls {
 		if ct.IsSelect && strings.HasPrefix(ct.ID, "bay-") && strings.HasSuffix(ct.ID, "-sel-all") {
 			sel = ct
 		}
 	}
-	if sel.ID == "" {
-		fail("catalog: the page has no model selector in its registry")
-	}
-	pics := map[string]*rackpic.Picture{}
-	mans := map[string]map[int][]manual.Module{}
-	for i, model := range sel.Options {
-		if err := c.Set(sel.ID, model); err != nil {
-			fail("catalog: choosing %q: %v", model, err)
-		}
-		p, err := settledPicture(c)
-		if err != nil {
-			fail("catalog: the picture with %q: %v", model, err)
-		}
-		pics[model] = p
-		mans[model] = manualDiff(man, captureManual(c))
-		fmt.Printf("\rcatalog: bank %d of %d (%s)          ", i+1, len(sel.Options), model)
-	}
-	fmt.Println()
-	if err := c.Set(sel.ID, sel.Value); err != nil {
-		fail("catalog: back to %q: %v", sel.Value, err)
-	}
+	return sel
+}
 
-	after, err := c.Controls()
-	if err != nil {
-		fail("catalog: controls: %v", err)
+// catalogBanks is what going through the models gives.
+type catalogBanks struct {
+	pics map[string]*rackpic.Picture
+	mans map[string][][]manual.Module
+	// ctls is every control, the models' too: the page builds a model's knobs
+	// the first time it is chosen.
+	ctls []racktui.Control
+}
+
+// banks has visit look at every model, and at every member of a family (a fam-* dial,
+// one position of the MODEL knob). It leaves the page on the model it found.
+func (r *catalogRecorder) banks(o *catalogOpened, visit func(b *catalogBanks, model string) error) (*catalogBanks, error) {
+	b := &catalogBanks{pics: map[string]*rackpic.Picture{}, mans: map[string][][]manual.Module{}}
+	for i, model := range o.sel.Options {
+		if err := r.set(o.sel.ID, model); err != nil {
+			return nil, err
+		}
+		if err := visit(b, model); err != nil {
+			return nil, err
+		}
+		r.tell("\rcatalog: model %d of %d (%s)          ", i+1, len(o.sel.Options), model)
+	}
+	if err := r.set(o.sel.ID, o.sel.Value); err != nil {
+		return nil, err
 	}
 	// The families' dials are built with their banks, so they are in this
 	// registry, after every bank has been up, and may not be in the first.
-	captureFamilies(c, after, sel, pics, mans, man)
-	if err := c.Set(sel.ID, sel.Value); err != nil {
-		fail("catalog: back to %q: %v", sel.Value, err)
+	ctls, err := r.page.Controls()
+	if err != nil {
+		return nil, fmt.Errorf("controls: %w", err)
 	}
-	inBank := map[string]bool{}
-	for _, ct := range after {
+	for _, fam := range ctls {
+		if !fam.IsSelect || !strings.HasPrefix(fam.ID, "fam-") || len(fam.Options) == 0 {
+			continue
+		}
+		// The MODEL knob onto the family's position: it plays the first member.
+		if err := r.set(o.sel.ID, fam.Options[0]); err != nil {
+			return nil, err
+		}
+		for i, m := range fam.Options {
+			if slices.Contains(o.sel.Options, m) {
+				continue
+			}
+			if err := r.set(fam.ID, m); err != nil {
+				return nil, err
+			}
+			if err := visit(b, m); err != nil {
+				return nil, err
+			}
+			r.tell("\rcatalog: %s %d of %d (%s)          ", fam.ID, i+1, len(fam.Options), m)
+		}
+		if err := r.set(fam.ID, fam.Options[0]); err != nil {
+			return nil, err
+		}
+	}
+	if err := r.set(o.sel.ID, o.sel.Value); err != nil {
+		return nil, err
+	}
+	if b.ctls, err = r.page.Controls(); err != nil {
+		return nil, fmt.Errorf("controls: %w", err)
+	}
+	return b, nil
+}
+
+const (
+	// bankSettle is how long a page takes to build and lay out a model's bank and, once
+	// it is idle, to number every control anew.
+	bankSettle = 800 * time.Millisecond
+	// bankRecheck is how long a bank is watched after its picture, for one built
+	// more slowly, and bankSettleMax how long at most.
+	bankRecheck   = 300 * time.Millisecond
+	bankSettleMax = 6 * time.Second
+)
+
+// bankRoom is how far over and under the bank as it opened a model's may reach,
+// in the panel's pixels.
+const bankRoom = 100
+
+// panelPicture is the picture of the whole panel as it opened.
+func (r *catalogRecorder) panelPicture(ctls []racktui.Control) (*rackpic.Picture, error) {
+	sel := catalogSelector(ctls)
+	r.wait(bankSettle)
+	p, err := r.picture(r.page.Picture)
+	if err != nil {
+		return nil, err
+	}
+	u := &boxUnion{}
+	u.addControls(p.Ctls, bankControls(ctls))
+	if !u.found {
+		return nil, errors.New("no bank control has a box in it")
+	}
+	r.bank = [4]float64{0, u.edges[1] - bankRoom, p.W, u.edges[3] - u.edges[1] + 2*bankRoom}
+	r.name = p.Ctls[sel.ID]
+	// The bank is settled once, and the rest with it.
+	if _, _, err := r.bankSettled(sel.Value); err != nil {
+		return nil, err
+	}
+	return r.picture(r.page.Picture)
+}
+
+func (r *catalogRecorder) picture(take func() (*rackpic.Picture, error)) (p *rackpic.Picture, err error) {
+	err = r.timed("pictures", func() error { p, err = take(); return err })
+	return p, err
+}
+
+func (r *catalogRecorder) bankPicture() (*rackpic.Picture, error) {
+	return r.picture(func() (*rackpic.Picture, error) { return r.page.PictureWithin(r.bank) })
+}
+
+// bankSettled is the picture of model's bank, and the manual with it, once a second
+// picture differs in live displays only: slow banks were caught with no knobs in them.
+func (r *catalogRecorder) bankSettled(model string) (*rackpic.Picture, [][]manual.Module, error) {
+	r.wait(bankSettle)
+	p, err := r.bankPicture()
+	for waited := bankSettle; err == nil; waited += bankRecheck {
+		at := time.Now()
+		man, err := r.manual()
+		if err != nil {
+			return nil, nil, err
+		}
+		if rest := bankRecheck - time.Since(at); rest > 0 {
+			r.wait(rest)
+		}
+		q, err := r.bankPicture()
+		if err != nil {
+			return nil, nil, err
+		}
+		if r.picturesSame(model, p, q) {
+			return q, man, nil
+		}
+		if waited >= bankSettleMax {
+			return nil, nil, fmt.Errorf("the bank of %q did not come to rest in %s", model, bankSettleMax)
+		}
+		p = q
+	}
+	return nil, nil, err
+}
+
+// picturesSame reports whether two pictures of model's bank differ in live
+// displays only.
+func (r *catalogRecorder) picturesSame(model string, p, q *rackpic.Picture) bool {
+	return reflect.DeepEqual(p.Ctls, q.Ctls) &&
+		reflect.DeepEqual(itemsStill(p.Items, model, r.name), itemsStill(q.Items, model, r.name))
+}
+
+// manual is every bay's page of the manual as the panel stands. It asks for all at
+// once: a page that is drawing answers one call a frame.
+func (r *catalogRecorder) manual() (pages [][]manual.Module, err error) {
+	const most = 64
+	err = r.timed("manual pages", func() error {
+		for from := 1; from <= most; {
+			n := max(r.bays+1-len(pages), 1)
+			got, errs := make([][]manual.Module, n), make([]error, n)
+			var all sync.WaitGroup
+			for i := range n {
+				all.Go(func() {
+					pg, err := r.page.Manual(from + i)
+					got[i], errs[i] = pg.Mods, err
+				})
+			}
+			all.Wait()
+			if err := errors.Join(errs...); err != nil {
+				return fmt.Errorf("the manual: %w", err)
+			}
+			for _, pg := range got {
+				if len(pg) == 0 {
+					r.bays = len(pages)
+					return nil
+				}
+				pages = append(pages, pg)
+			}
+			from += n
+		}
+		return nil
+	})
+	return pages, err
+}
+
+// catalog puts together what was recorded.
+func (o *catalogOpened) catalog(b *catalogBanks) (*rackcatalog.Catalog, error) {
+	// The region the banks share: the union of every bank control's box.
+	in, union := bankControls(b.ctls), &boxUnion{}
+	for _, p := range b.pics {
+		union.addControls(p.Ctls, in)
+	}
+	if !union.found {
+		return nil, errors.New("no bank control has a box in any picture")
+	}
+	region := union.box()
+	cat := &rackcatalog.Catalog{
+		Modules: o.mods, SlotsPerRow: o.perRow, Picture: o.pic, Manual: o.man,
+		Controls: controlsOpened(b.ctls, o.ctls), Banks: map[string]*rackcatalog.Bank{}, BankRegion: region,
+	}
+	for model, p := range b.pics {
+		cat.Banks[model] = bankOf(p, manualDiff(o.man, b.mans[model]), region)
+	}
+	catalogStill(cat)
+	return cat, nil
+}
+
+// controlsOpened is ctls, each with the value the page opened with: going through the
+// models moves some (a flat scope turns Auto-rot off).
+func controlsOpened(ctls, opened []racktui.Control) []racktui.Control {
+	values := make(map[string]string, len(opened))
+	for _, ctl := range opened {
+		values[ctl.ID] = ctl.Value
+	}
+	out := slices.Clone(ctls)
+	for i := range out {
+		if v, ok := values[out[i].ID]; ok {
+			out[i].Value = v
+		}
+	}
+	return out
+}
+
+// boxUnion is the union of boxes: its left, top, right and bottom edge.
+type boxUnion struct {
+	edges [4]float64
+	found bool
+}
+
+func (u *boxUnion) add(b [4]float64) {
+	e := [4]float64{b[0], b[1], b[0] + b[2], b[1] + b[3]}
+	if u.found {
+		e = [4]float64{min(e[0], u.edges[0]), min(e[1], u.edges[1]), max(e[2], u.edges[2]), max(e[3], u.edges[3])}
+	}
+	u.edges, u.found = e, true
+}
+
+// addControls adds the boxes of the controls in.
+func (u *boxUnion) addControls(boxes map[string][4]float64, in map[string]bool) {
+	for id, b := range boxes {
+		if in[id] {
+			u.add(b)
+		}
+	}
+}
+
+// box is the union as x, y, w, h, to the tenth of a pixel boxes are given in.
+func (u *boxUnion) box() [4]float64 {
+	tenth := func(v float64) float64 { return math.Round(v*10) / 10 }
+	e := u.edges
+	return [4]float64{tenth(e[0]), tenth(e[1]), tenth(e[2] - e[0]), tenth(e[3] - e[1])}
+}
+
+// bankControls is the ids of the controls in the bank's module.
+func bankControls(ctls []racktui.Control) map[string]bool {
+	in := map[string]bool{}
+	for _, ct := range ctls {
 		if ct.Module == bankModule {
-			inBank[ct.ID] = true
+			in[ct.ID] = true
 		}
 	}
-	var region [4]float64
-	first := true
-	for _, p := range pics {
-		for id, b := range p.Ctls {
-			if !inBank[id] {
-				continue
-			}
-			if first {
-				region, first = b, false
-				continue
-			}
-			x0, y0 := min(region[0], b[0]), min(region[1], b[1])
-			x1, y1 := max(region[0]+region[2], b[0]+b[2]), max(region[1]+region[3], b[1]+b[3])
-			region = [4]float64{x0, y0, x1 - x0, y1 - y0}
+	return in
+}
+
+// bankOf is the bank a picture shows in region.
+func bankOf(p *rackpic.Picture, man map[int][]manual.Module, region [4]float64) *rackcatalog.Bank {
+	b := &rackcatalog.Bank{Ctls: map[string][4]float64{}, Manual: man}
+	for _, it := range p.Items {
+		if rackcatalog.InBank(it, region) {
+			b.Items = append(b.Items, it)
 		}
 	}
-	if first {
-		fail("catalog: no bank control has a box in any picture")
-	}
-	banks := map[string]*rackcatalog.Bank{}
-	for model, p := range pics {
-		b := &rackcatalog.Bank{Ctls: map[string][4]float64{}, Manual: mans[model]}
-		for _, it := range p.Items {
-			if rackcatalog.InBank(it, region) {
-				b.Items = append(b.Items, it)
-			}
+	// Every control drawn in the region, the bank's and the bay's: the
+	// model selector's window, which names the model, is there too.
+	for id, box := range p.Ctls {
+		if inBox(box, region) {
+			b.Ctls[id] = box
 		}
-		// Every control drawn in the region, the bank's and the bay's: the
-		// model selector's window, which names the model, is there too.
-		for id, box := range p.Ctls {
-			if inBox(box, region) {
-				b.Ctls[id] = box
-			}
-		}
-		banks[model] = b
 	}
-	return banks, region
+	return b
 }
 
 // inBox reports whether a box's middle is in the region r.
 func inBox(b, r [4]float64) bool {
 	x, y := b[0]+b[2]/2, b[1]+b[3]/2
 	return x >= r[0] && x <= r[0]+r[2] && y >= r[1] && y <= r[1]+r[3]
-}
-
-// captureFamilies keeps the bank of every member of a model family (a
-// fam-* dial: Sprott's A–S), which the MODEL knob offers as one position: on
-// that position, each member the dial lands on is played and its bank put up.
-func captureFamilies(c *racklink.Client, ctls []racktui.Control, sel racktui.Control, pics map[string]*rackpic.Picture, mans map[string]map[int][]manual.Module, man [][]manual.Module) {
-	for _, fam := range ctls {
-		if !fam.IsSelect || !strings.HasPrefix(fam.ID, "fam-") || len(fam.Options) == 0 {
-			continue
-		}
-		// The MODEL knob onto the family's position: it plays the first member.
-		if err := c.Set(sel.ID, fam.Options[0]); err != nil {
-			fail("catalog: choosing %q: %v", fam.Options[0], err)
-		}
-		for i, m := range fam.Options {
-			if _, have := pics[m]; have {
-				continue
-			}
-			if err := c.Set(fam.ID, m); err != nil {
-				fail("catalog: %s to %q: %v", fam.ID, m, err)
-			}
-			p, err := settledPicture(c)
-			if err != nil {
-				fail("catalog: the picture with %q: %v", m, err)
-			}
-			pics[m] = p
-			mans[m] = manualDiff(man, captureManual(c))
-			fmt.Printf("\rcatalog: %s %d of %d (%s)          ", fam.ID, i+1, len(fam.Options), m)
-		}
-		if err := c.Set(fam.ID, fam.Options[0]); err != nil {
-			fail("catalog: %s back to %q: %v", fam.ID, fam.Options[0], err)
-		}
-	}
-	fmt.Println()
-}
-
-// captureManual is every bay's page of the manual as the page reads it off
-// the panel now, bay 1 first, to the last bay with anything on it.
-func captureManual(c *racklink.Client) [][]manual.Module {
-	var pages [][]manual.Module
-	for n := 1; n <= 64; n++ {
-		pg, err := c.Manual(n)
-		if err != nil {
-			fail("catalog: bay %d's manual: %v", n, err)
-		}
-		if len(pg.Mods) == 0 {
-			break
-		}
-		pages = append(pages, pg.Mods)
-	}
-	return pages
 }
 
 // manualDiff is the bays of pages that read otherwise than in base, by bay
