@@ -2,6 +2,15 @@
 # uitool parity. A control's limit is the mean difference of its pixels
 # (0 to 255) allowed, written by --parity-update from a run on CI. "live"
 # leaves a control out. A note says why a difference is accepted.
+air-color	3.7	
+air-cutoff	3.8	
+air-decoder	3.4	
+air-delay	3.8	
+air-ghost	4.0	
+air-hhold	3.4	
+air-snow	3.5	
+air-tint	3.0	
+air-vhold	3.7	
 auto-rotate	20.1	switch thumb drop shadow
 bay-visual-0-mon-on	7.3	switch thumb drop shadow
 bay-visual-0-sel-all	4.8	
