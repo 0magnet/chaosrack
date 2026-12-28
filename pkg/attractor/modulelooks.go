@@ -182,22 +182,25 @@ var looksStills []byte
 // generators a fifth apart on the rack's signal, and none of them on the speakers.
 const looksSilent = "&g1w=0&g2w=0&g1f=45&g2f=52&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2"
 
+// looksSilentLow is the same two an octave and more down, where the Video Music hears best.
+const looksSilentLow = "&g1w=0&g2w=0&g1f=12&g2f=19&mx=rl.cl:0,rr.cr:0,rl.g1,rr.g2"
+
 // looksFactory are the looks the rack comes with, on the first pads of bank A.
 var looksFactory = []lookdeck.Look{
-	{Name: "aizawa", State: "aizawa&lw=2"},
-	{Name: "butterfly", State: "thinbutterfly&lw=2"},
-	{Name: "takens", State: "takens&lw=3&gs=0&gc=4&z=70&p.tau=55&p.win=70&p.smooth=1&p.gain=25" + looksSilent},
+	{Name: "aizawa", State: "aizawa&lw=2&gs=3&gc=4"},
+	{Name: "butterfly", State: "thinbutterfly&lw=2&gs=5"},
+	{Name: "takens", State: "takens&lw=3&gs=0&gc=4&z=20&p.tau=55&p.win=70&p.smooth=1&p.gain=12" + looksSilent},
 	{Name: "gyroid", State: "gyroid&lw=2&gc=4"},
 	{Name: "rutt-etra", State: "ruttetra&lw=2&gc=8&ar=0&rot=-40,15,0"},
-	{Name: "tigan", State: "tigan&lw=2"},
-	{Name: "kisses", State: "kisses&lw=2"},
+	{Name: "tigan", State: "tigan&lw=2&gs=3&gc=4"},
+	{Name: "kisses", State: "kisses&lw=2&gs=3&gc=4"},
 	{Name: "circle", State: "remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200"},
-	{Name: "diamonds", State: "videomusic&lw=4&gs=3&gc=4&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8" + looksSilent},
+	{Name: "diamonds", State: "videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.2&p.contr=0.2" + looksSilentLow},
 	{Name: "tube", State: "soundtube&lw=2&gs=3&gc=4&p.look=0" + looksSilent},
 	{Name: "cube", State: "polyhedron&lw=3&gc=4&p.p=4&p.q=3"},
 	{Name: "qi", State: "hyperqi&lw=2"},
 	{Name: "curlicue", State: "curlicue&lw=2&z=20&p.curlicue-steps=5000&p.curlicue-fine=0.25"},
-	{Name: "ueda", State: "ueda&lw=2"},
+	{Name: "ueda", State: "ueda&lw=2&gs=3&gc=4"},
 }
 
 // LooksFactory are the looks the rack comes with, with their stills.
