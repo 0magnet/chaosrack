@@ -197,7 +197,8 @@ func (r *Rack) showLyapunov(key string, nowMs float64, put func(label, s string)
 			lp.keeps = key != "custom" && key != "sprottmorph"
 		}
 	}
-	if lp.run != nil && lp.run.Over() {
+	// A render waits for it: its frames are the same every time.
+	if lp.run != nil && (r.grid.offline || lp.run.Over()) {
 		res, _ := lp.run.Wait()
 		lp.run = nil
 		t := [2]string{}
