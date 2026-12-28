@@ -3,7 +3,7 @@
 #   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
 #   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack | 89 | 8 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
+P | chaosrack | 169 | 8 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
 P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover.
 P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, and Dequan Li and Three-Scroll are his TSUCS 2, one system.
 P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
@@ -73,27 +73,107 @@ Sprott R | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Sprott S | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl; dysts; Meier
 Malasoma | chaosrack; dysts
-Sine Jerk | chaosrack
 WINDMI | chaosrack
+Absolute Jerk | chaosrack
+Ramp Jerk | chaosrack
+Square Jerk | chaosrack
+Sign Jerk | chaosrack
+Tanh Jerk | chaosrack
+Sine Jerk | chaosrack
+Sprott HJ2 | chaosrack
+Sprott HJ3 | chaosrack
+Sprott HJ4 | chaosrack
+Sprott HJ5 | chaosrack
+Sprott HJ6 | chaosrack
+Sprott HJ7 | chaosrack
 Sprott HJ8 | chaosrack
 Colpitts Oscillator | chaosrack; dysts
 Muthuswamy-Chua | chaosrack; Meier; Gallery of Strange Attractors
 Noise Generator | chaosrack; dysts
 RF SQUID | chaosrack; dysts
 Liu Xing-Yun | chaosrack; Meier; Gallery of Strange Attractors
+Casas-García M1 | chaosrack; Meier
+Casas-García M2 | chaosrack; Meier
+Casas-García M3 | chaosrack; Meier
+Casas-García M4 | chaosrack; Meier
+Casas-García M6 | chaosrack; Meier
 Casas-García M7 | chaosrack; Meier
+Casas-García M8 | chaosrack; Meier
+Casas-García M9 | chaosrack; Meier
+Casas-García M10 | chaosrack; Meier
 Sprott SL1 | chaosrack
+Sprott SL2 | chaosrack
+Sprott SL3 | chaosrack
 Sprott SL4 | chaosrack
+Sprott SL5 | chaosrack
+Sprott SL6 | chaosrack
+Sprott SL7 | chaosrack
+Sprott SL8 | chaosrack
+Sprott SL9 | chaosrack
 Sprott SL10 | chaosrack
+Sprott SL11 | chaosrack
+Sprott SL12 | chaosrack
+Sprott NE3 | chaosrack
+Sprott NE4 | chaosrack
+Sprott NE5 | chaosrack
+Sprott NE6 | chaosrack
+Sprott NE7 | chaosrack
+Sprott NE8 | chaosrack
+Sprott NE9 | chaosrack
+Sprott NE10 | chaosrack
+Sprott NE11 | chaosrack
+Sprott NE12 | chaosrack
+Sprott NE13 | chaosrack
+Sprott NE14 | chaosrack
+Sprott NE15 | chaosrack
 Sprott NE16 | chaosrack
 Sprott NE17 | chaosrack
+Sprott SE1 | chaosrack
+Sprott SE2 | chaosrack
+Sprott SE3 | chaosrack
+Sprott SE4 | chaosrack
+Sprott SE6 | chaosrack
+Sprott SE8 | chaosrack
+Sprott SE9 | chaosrack
+Sprott SE10 | chaosrack
+Sprott SE11 | chaosrack
+Sprott SE13 | chaosrack
+Sprott SE14 | chaosrack
 Sprott SE15 | chaosrack
+Sprott SE16 | chaosrack
+Sprott SE17 | chaosrack
 Sprott SE18 | chaosrack
+Sprott SE19 | chaosrack
+Sprott SE20 | chaosrack
+Sprott SE21 | chaosrack
+Sprott SE22 | chaosrack
+Sprott SE23 | chaosrack
 Sprott LE1 | chaosrack
+Sprott LE2 | chaosrack
+Sprott LE3 | chaosrack
+Sprott LE4 | chaosrack
+Sprott LE8 | chaosrack
+Sprott LE9 | chaosrack
 Sprott CE2 | chaosrack
+Sprott CE3 | chaosrack
+Sprott CE4 | chaosrack
+Sprott ES2 | chaosrack
+Sprott ES3 | chaosrack
+Sprott ES4 | chaosrack
+Sprott ES5 | chaosrack
+Sprott ES6 | chaosrack
 Sprott ES8 | chaosrack
+Sprott ES9 | chaosrack
 Sprott ES10 | chaosrack
 Sprott ES11 | chaosrack
+Sprott ES12 | chaosrack
+Sprott NHA | chaosrack
+Sprott NHB | chaosrack
+Sprott NHC | chaosrack
+Sprott NHF | chaosrack
+Sprott NHG | chaosrack
+Sprott NHH | chaosrack
+Sprott NHI | chaosrack
 Stokes Drop | chaosrack; dysts
 Stretch-Twist-Fold | chaosrack; dysts
 Field Reversals | chaosrack; DynamicalSystems.jl; dysts

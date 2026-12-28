@@ -169,7 +169,7 @@ const compareNoteLetters = "abcdefghijklmnopqrstuvwxyz"
 
 // writeSystems is the table of the attractors and maps each program ships.
 func (c *comparison) writeSystems(b *strings.Builder) {
-	b.WriteString(`<h2 id="s2">2. Attractors and maps built in</h2><p class="small">Only programs that ship named attractors. TouchDesigner, Max and the shader tools can show any attractor you build or code, but include none by name. VCV Rack has them through add-ons; Cardinal, which has those add-ons built in, stands for it here. The list holds what chaosrack and the live programs have, and the number behind a program counts those only. The first two rows say how many each has in all: chaosrack does not have the most. <a href="https://github.com/williamgilpin/dysts">dysts</a> has two and a half times as many flows, and <a href="http://www.3d-meier.de/tut19/Seite0.html">Meier's pages</a> a few more. A question mark means that nobody has counted.</p>` +
+	b.WriteString(`<h2 id="s2">2. Attractors and maps built in</h2><p class="small">Only programs that ship named attractors. TouchDesigner, Max and the shader tools can show any attractor you build or code, but include none by name. VCV Rack has them through add-ons; Cardinal, which has those add-ons built in, stands for it here. The list holds what chaosrack and the live programs have, and the number behind a program counts those only. The first two rows say how many each has in all: chaosrack does not have the most. <a href="https://github.com/williamgilpin/dysts">dysts</a> has about a third more flows. A question mark means that nobody has counted.</p>` +
 		"\n" + `<div class="wrap"><table class="att"><thead><tr><th class="sw">System</th>`)
 	var notes []string
 	for _, p := range c.systemPrograms {
