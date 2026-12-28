@@ -130,6 +130,9 @@ func TestControlsAreFelt(t *testing.T) {
 	for _, f := range dynamics.NamedFlows {
 		named[f.Key] = true
 	}
+	for _, m := range dynamics.NamedMaps {
+		named[m.Key] = true
+	}
 	var ctls []racktui.Control
 	for i, c := range r.ctls {
 		share := controlShare
@@ -189,7 +192,7 @@ var unfelt = []struct{ ids, why string }{
 	{"fvf-rout", "asks a server, and the native rack has none"},
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
-	{"measure-mode water-touch grid-back basins-hand", "waits for the mouse on the picture"},
+	{"measure-mode water-touch grid-back basins-hand escape-hand", "waits for the mouse on the picture"},
 	{"xy-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
@@ -435,6 +438,7 @@ var trialRules = []trialRule{
 	{"elliptic-prime", trial{mute: true, sets: []string{"elliptic-over", "1"}, size: 40}},
 	{"mandelbrot-edge mandelbrot-round", trial{mute: true, sets: []string{"mandelbrot-bulb", "3"}, size: 40}},
 	{"basins-", trial{model: "basins", mute: true, size: 40}},
+	{"escape-", trial{model: "escape", mute: true, size: 40}},
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
 	{"hilbert-show hilbert-names", trial{keys: true, mute: true, sets: chordHeard, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},

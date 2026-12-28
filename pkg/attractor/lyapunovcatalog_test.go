@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/analysis"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
 // Every model that IS a dynamical system must be measurable, and at its
@@ -21,7 +22,7 @@ func TestEveryDynamicalModeMeasuresChaotic(t *testing.T) {
 			t.Errorf("%s: could not be measured (%s)", k, r.Verdict)
 			continue
 		}
-		if r.Verdict != "chaotic" {
+		if m := dynamics.NamedMapFor(k); r.Verdict != "chaotic" && (m == nil || m.Regular == "") {
 			t.Errorf("%s: λ=%.4f reads %q at its defaults", k, r.Lambda, r.Verdict)
 		}
 	}

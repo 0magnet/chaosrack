@@ -3501,6 +3501,7 @@ The cross is one start, and the bright line its way. X and Y move it, or press o
 SYSTEM chooses what is mapped, A and B its constants, and SLICE which cut through the starts you see:
 Magnets: a pendulum hangs over three magnets and stops at one of them. A is how high it hangs, 0.1 to 0.6, B the drag, 0.08 to 0.6. The map is where you let go, and SLICE a push around the middle, up to 2 either way.
 Newton's method: guess a solution of z to the power A = 1, from 2 to 8, and let each step improve the guess. B is how much of the step is taken, 0.3 to 1.9, 1 being Newton's own. The map is the first guess.
+Halley's method and Chebyshev's solve the same, and also use how the slope changes. Near a root both are faster than Newton's, and Halley's has less of a border.
 Duffing: a weight between two wells, shaken. A is the shaking, 0 to 0.4, B the drag, 0.03 to 0.4. The map is where it starts across and how fast up, and SLICE where in its round the shaking begins. Four different swings are possible as it opens.
 Hénon: x becomes 1 - A x² + y and y becomes -B x. A is 0.2 to 1.5, B 0.3 to 0.98. As it opens it can end in one place, go round three or round nine, or fly away.
 Newton-Leipnik: a turning rigid body with two strange attractors at once. A is 0.3 to 0.8, B 0.1 to 0.2. The map is x and y, and SLICE is z, -1 to 1.
@@ -3521,6 +3522,27 @@ What is only our picture: the colors, the notes, the speed of the sound and that
 Sources: A. Motter, M. Gruiz, G. Károlyi and T. Tél, Physical Review Letters 111, 194101 (2013), arXiv:1310.4209, for the magnets. A. Cayley, American Journal of Mathematics 2 (1879), page 97, asked which guess leads where.
 A. Wagemakers, Basins of Attraction: A Dynamical Zoo, arXiv:2504.01580, for the Duffing and Hénon constants. M. Hénon, Communications in Mathematical Physics 50 (1976), page 69.
 R. Leipnik and T. Newton, Physics Letters A 86 (1981), page 63. J. Kaplan and J. Yorke, Communications in Mathematical Physics 67 (1979), page 93, for Lorenz between r = 24.06 and 24.74.
+
+### Escape Map
+
+<!-- key: model.escape -->
+Escape Map — take a number of the plane, put it through the same small rule again and again, and see how long it stays. What flies away is colored by how soon, and what never does is nearly black.
+TYPE is the rule for z, with a constant c:
+Mandelbrot is z² + c, and cubic z³ + c. Burning Ship takes the size of both parts of z first, and stands on its masts here. Celtic takes the size of z²'s first part, and Tricorn mirrors z. Spider changes c too, to half of it and the new z.
+Magnet is ((z² + c − 1)/(2z + c − 2))², from the theory of magnets near the heat where they stop being any. Lambda is c z (1 − z), the logistic map with complex numbers, and sine c sin z.
+McMullen's rings are z² + c/z², a carpet with a hole for every place that falls on 0. Glynn is z to the power 1.5, + c, a tree. Phoenix is z² + a + b times the z before.
+
+JULIA goes between the two maps such a rule has, which are two slices through the same four dimensions. In the first each place is its own c, and z starts at the same number everywhere: that is the Mandelbrot set. In the other each place is a start for z, and c is the same everywhere, A and B: that is a Julia set.
+At 0 a TYPE stands at the more beautiful of its two: the last four at a Julia set, the others at a Mandelbrot set, whose Julia sets are at JULIA 1. Phoenix has only the one.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. DIM at 3-D has the places that stay long stand high.
+The cross is one place, and the bright line the way z takes from there. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.
+
+The sound: Model Out plays the way over and over, across on X and up on Y. A place where z goes round a loop of three plays a note of three steps, and one that flies away a short burst. The Keys play it with SHP on outline.
+
+What to be careful with: a place gets 300 steps, so close to the edge some would still leave. The page's graphics card counts in fewer digits than the native rack, and far in, past ZOOM 7 or so, its picture gets coarse.
+What is only our picture: the colors, the slices between the two maps, and the sound's speed.
+
+Sources: Paul Bourke, https://paulbourke.net/fractals/, and Meier's pages, http://www.3d-meier.de/. M. Michelitsch and O. E. Rössler, The "burning ship" and its quasi-Julia sets, Computers & Graphics 16 (1992), pages 435 to 438. S. Ushiki, Phoenix, IEEE Transactions on Circuits and Systems 35 (1988), pages 788 and 789.
 
 ### Hopf Rings
 
@@ -3565,6 +3587,74 @@ We found no news of 2026 about it.
 
 Sources: D. Hilbert, Mathematische Annalen 38 (1891), pages 459 and 460. K. Bauman, The dilation factor of the Peano-Hilbert curve, Mathematical Notes 80 (2006), pages 609 to 620, https://doi.org/10.1007/s11006-006-0182-8.
 J. Skilling, Programming the Hilbert curve, AIP Conference Proceedings 707 (2004), pages 381 to 387.
+
+### Fractal Curve
+
+<!-- key: model.fractalcurve -->
+Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.
+TYPE has sixteen patterns. Koch's of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro's has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
+Lévy's C and Heighway's dragon replace a line by the two short sides of a right triangle, always on one side or on both in turn.
+Heighway's is what a strip of paper folded in half many times looks like when each fold is opened to a right angle. Two of them make the twindragon, and with sides in the golden ratio it is the golden dragon. The terdragon has three lines in a zigzag.
+Gosper's flowsnake and Peano's curve of 1890 go through all of a piece of the plane, and Sierpiński's arrowhead through all of his triangle. The pentadentrite and McWorter's pentigree have five-sided patterns.
+
+BEND goes from the plain line at 0 to the curve at 1, and between them you see it fold up.
+The colors go along the line, and so do the notes: C lights the first twelfth of it, and each semitone the next.
+
+The sound: Model Out goes along the line and back, or once round where it closes, across on X and up on Y, 55 Hz at the default SPD. Unbent it is a plain tone, and each order adds finer overtones, spread as evenly as the figure is alike at every size. The Keys play it with SHP on outline.
+
+What is known: how rough such a curve is, as a dimension between 1, a smooth line, and 2, all of the plane. If a pattern has parts of the same size, it is the logarithm of how many over that of how much smaller they are: 1.26 for Koch's, 1.5 for the Minkowski sausage, 2 for the dragons. We check that every pattern here has the published one.
+What is only our picture: BEND, the notes and the sound. There is room for about 12000 lines, so a TYPE with many parts stops at a lower ORDER than 7.
+
+Sources: Wikipedia, List of fractals by Hausdorff dimension. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. H. von Koch, Arkiv för Matematik, Astronomi och Fysik 1 (1904), pages 681 to 702.
+
+### Rough Wave
+
+<!-- key: model.roughwave -->
+Rough Wave — a wave with a smaller, faster one on it, and a smaller, faster one on that, and so on. TIMES is how many times faster each is, ROUGH how high against the last, and TERMS how many there are.
+Weierstrass adds up cosines. In 1872 he showed with them that a line can be unbroken and still have no direction anywhere, which nobody had believed. Takagi's of 1901 adds up zigzags, and is called the blancmange, after the pudding, at TIMES 2 and ROUGH 0.5.
+The random walk adds up zigzags to heights that were taken by dice, always the same ones, and looks like mountains or a share price. ROUGH is how wild: under 0.5 it is gentle hills.
+Cantor's staircase climbs in TIMES short pieces with level ones between, and each piece is a staircase again. ROUGH is how much of it is level. At TIMES 2 and ROUGH 0.333 it is his, which is level nearly everywhere and still gets to the top.
+
+A note lights its twelfth of the wave, C on the left.
+
+The sound: this is a waveform, and Model Out plays it as it is: up on Y, with an even sweep on X, 55 Hz at the default SPD. At TIMES 2 each term is an octave over the last, at 3 an octave and a fifth, and ROUGH is how bright it is. The Keys play it with SHP on outline.
+
+What is proved: Weierstrass's line has no direction anywhere if ROUGH times TIMES is at least 1 (G. H. Hardy, 1916). For less it is smooth. Takagi's at 0.5 is 2/3 high.
+What to be careful with: the picture has 4096 lines, so terms faster than a quarter of that are left out, and a real one never gets smooth however far you zoom in.
+
+Sources: Wikipedia, Weierstrass function, Blancmange curve and Cantor function. G. H. Hardy, Weierstrass's non-differentiable function, Transactions of the American Mathematical Society 17 (1916), pages 301 to 325.
+
+### Fractal Tree
+
+<!-- key: model.fractaltree -->
+Fractal Tree — each branch grows smaller ones at its end, and those do the same. ORDER is how often, ANGLE how far they lean out, and RATIO how long they are against the branch they grow from.
+TYPE has two branches from each, or three with one straight on, or the Pythagoras tree, made of squares: on top of each stands a triangle, with a square on both of its other sides. A. E. Bosman drew it in 1942. ANGLE and RATIO are where the triangle's tip is, and at 45 and 0.707 it is a right one.
+With two branches, 90 and 0.707 it is the H tree, whose tips come to every place of a rectangle.
+
+The colors go from the trunk to the tips. A note lights its twelfth of the tree across, C on the left.
+
+The sound: Model Out goes from end to end of the branches and back, across on X and up on Y, 55 Hz at the default SPD. The Keys play it with SHP on outline.
+
+What is known: where the tips just touch without crossing. For two branches at an angle of 60 that is at RATIO 0.618, the golden ratio (B. Mandelbrot and M. Frame, 1999).
+
+Sources: Wikipedia, Pythagoras tree and H tree. Larry Riddle, Symmetric Binary Trees, https://larryriddle.agnesscott.org/ifs/pythagorean/symbinarytree.htm. B. B. Mandelbrot and M. Frame, The canopy and shortest path in a self-contacting fractal tree, The Mathematical Intelligencer 21 (1999), pages 18 to 27.
+
+### Circle Packing
+
+<!-- key: model.circlepacking -->
+Circle Packing — two circles in a third, all touching, and then in every gap the one circle that touches the three round it. SIZE is the first circle's against the outer one, and COUNT how many are drawn, the largest first.
+TYPE at the Apollonian gasket fills every gap. The Pappus chain fills only those between the first circle and the outer one, a row of ever smaller circles both ways.
+
+A small circle is high and a large one low: each is taken as a pitch, an octave up for half the size, and a note lights those that are nearest to it, in any octave. The outer one is C.
+
+The sound: Model Out goes round the circles one after another, across on X and up on Y, 55 times a second for all of them at the default SPD. The Keys play it with SHP on outline.
+
+What is known: R. Descartes wrote in 1643 how the sizes of four circles that touch are bound together, so that three give the fourth. One over the radius is the circle's curvature.
+At SIZE 0.5 the curvatures are all whole numbers: 2, 2, 3, 3, 6, 11, 14 and so on.
+The chain has a rule of its own: the middle of circle n is n times its width off the line through the middles of the first ones, as Pappus knew.
+We check that no two circles overlap and that they begin as they should.
+
+Sources: Wikipedia, Apollonian gasket and Pappus chain. Meier's page on the gasket, http://www.3d-meier.de/tut24/Apollonian/Seite1.html.
 
 ### Sound Tube
 
@@ -3985,6 +4075,434 @@ near K ≈ 0.9716 the last curve spanning the phase space goes, and orbits can w
 p' = p + K·sin θ
 θ' = θ + p'   (both mod 2π)
 ```
+
+### Logistic Map
+
+<!-- key: model.logisticmap -->
+Logistic Map — the simplest path to chaos: next year's population from this year's, when there is room for only so many. Robert May made it famous in 1976.
+A map of one number is a dull picture alone, so this one is drawn at many values of its constant side by side: r in the middle, up to SPAN less on the left and SPAN more on the right. Each column is where one of them settles. One line doubles into two, four, eight and so on, then comes chaos, with calm windows in it.
+
+```text
+x' = x
+y' = (r + span·x)·y·(1 − y)
+```
+
+Source: R. M. May, Simple mathematical models with very complicated dynamics, Nature 261 (1976), pages 459 to 467.
+
+### Tent Map
+
+<!-- key: model.tentmap -->
+Tent Map — stretch a line to μ times its length and fold it over in the middle. It is chaotic as soon as μ is over 1, with none of the calm windows of the logistic map.
+It is drawn as the Logistic Map is, from μ less SPAN on the left to μ and SPAN on the right.
+
+```text
+x' = x
+y' = (μ + span·x)·min(y, 1 − y)
+```
+
+Source: Wikipedia, Tent map.
+
+### Ricker Map
+
+<!-- key: model.rickermap -->
+Ricker Map — how many fish come back, given how many spawned, by W. E. Ricker in 1954. Too many spawning at once leave few young, so the numbers can swing and turn chaotic.
+It is drawn as the Logistic Map is, from r less SPAN on the left to r and SPAN on the right.
+
+```text
+x' = x
+y' = y·exp(r + span·x/3 − y)
+```
+
+Source: W. E. Ricker, Stock and Recruitment, Journal of the Fisheries Research Board of Canada 11 (1954), pages 559 to 623.
+
+### Mouse Map
+
+<!-- key: model.mousemap -->
+Mouse Map — a bell curve used over and over, also called the Gauss map. Drawn at many β side by side it can look like a mouse. Its doublings undo themselves again on the right.
+It is drawn as the Logistic Map is, from β less SPAN on the left to β and SPAN on the right.
+
+```text
+x' = x
+y' = exp(−α·y²) + β + span·x
+```
+
+Source: Wikipedia, Gauss iterated map.
+
+### Chebyshev Map
+
+<!-- key: model.chebyshevmap -->
+Chebyshev Map — an angle multiplied by a, seen as its cosine. For a whole number a it is Chebyshev's polynomial, and over 1 it is chaotic at once, the more the larger a is.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = cos((a + span·x)·arccos y)
+```
+
+Source: T. Geisel and V. Fairen, Statistical properties of chaos in Chebyshev maps, Physics Letters A 105 (1984), pages 263 to 266.
+
+### Circle Map
+
+<!-- key: model.circlemap -->
+Circle Map — a pointer that goes on by Ω of a turn at each step, and is pushed by K depending on where it is. V. I. Arnold studied it. It locks onto simple fractions of a turn, and pushed harder it is chaotic.
+It is drawn as the Logistic Map is, from K less SPAN on the left to K and SPAN on the right.
+
+```text
+x' = x
+y' = y + Ω + (K + span·x)/2π·sin(2π·y)   mod 1
+```
+
+Source: Wikipedia, Arnold tongue.
+
+### Cubic Map
+
+<!-- key: model.cubicmap -->
+Cubic Map — alike above and below 0. At first a start stays on its own side, and at a certain a the two halves join.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right. Every other column starts below 0.
+
+```text
+x' = x
+y' = (a + span·x)·y·(1 − y²)
+```
+
+Source: T. D. Rogers and D. C. Whitley, Chaos in the cubic mapping, Mathematical Modelling 4 (1983), pages 9 to 25.
+
+### Pinchers Map
+
+<!-- key: model.pinchersmap -->
+Pinchers Map — from a study of chaos in networks of artificial neurons that no small change can break. Its figure over s has two claws.
+It is drawn as the Logistic Map is, from s less SPAN on the left to s and SPAN on the right.
+
+```text
+x' = x
+y' = |tanh((s + span·x)·(y − c))|
+```
+
+Source: A. B. Potapov and M. K. Ali, Robust chaos in neural networks, Physics Letters A 277 (2000), pages 310 to 322.
+
+### Rational Map (1D)
+
+<!-- key: model.rationalline -->
+Rational Map (1D) — found in 2004 by a program that let equations evolve. One hump that goes far out and is thrown back.
+It is drawn as the Logistic Map is, from a less SPAN on the left to a and SPAN on the right.
+
+```text
+x' = x
+y' = 1/(0.1 + y²) − (a + span·x/8)·y
+```
+
+Source: J. Lu and others, 2004, as quoted by E. Zeraoulia and J. C. Sprott, International Journal of Bifurcation and Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325.
+
+### Lozi Map
+
+<!-- key: model.lozi -->
+Lozi Map — Hénon's map with the bend made a fold: |x| stands where x² was. R. Lozi gave it in 1978, and its strange attractor of straight pieces was the first of the kind to be proved.
+
+```text
+x' = 1 − a·|x| + y
+y' = b·x
+```
+
+Source: R. Lozi, Un attracteur étrange (?) du type attracteur de Hénon, Journal de Physique Colloques 39 (1978), C5, pages 9 and 10.
+
+### Multifold Hénon Map
+
+<!-- key: model.multifold -->
+Multifold Hénon Map — Hénon's map with a sine for the bend, so that it folds again and again. The larger a is, the more folds.
+
+```text
+x' = 1 − a·sin x + b·y
+y' = x
+```
+
+Source: E. Zeraoulia and J. C. Sprott, A Two-dimensional Discrete Mapping with C∞ Multifold Chaotic Attractors, Electronic Journal of Theoretical Physics 5, number 17 (2008), pages 111 to 124.
+
+### Minimal Quadratic Map
+
+<!-- key: model.minimalmap -->
+Minimal Quadratic Map — as few terms as Hénon's map, but the bend acts on the value before last. It goes to chaos by way of loops that fray, and not by doubling.
+
+```text
+x' = 1 − a·y² + b·x
+y' = x
+```
+
+Source: E. Zeraoulia and J. C. Sprott, A minimal 2-D quadratic map with quasi-periodic route to chaos, International Journal of Bifurcation and Chaos 18 (2008), pages 1567 to 1577.
+
+### Duffing Map
+
+<!-- key: model.duffingmap -->
+Duffing Map — a map that behaves as the driven Duffing oscillator does, seen once in each round of its drive. It is also called the Holmes map.
+
+```text
+x' = y
+y' = −b·x + a·y − y³
+```
+
+Source: P. Holmes, A nonlinear oscillator with a strange attractor, Philosophical Transactions of the Royal Society A 292 (1979), pages 419 to 448.
+
+### Maynard Smith Map
+
+<!-- key: model.maynardsmith -->
+Maynard Smith Map — a population held back by how many there were a generation ago, from J. Maynard Smith's book of 1968.
+
+```text
+x' = y
+y' = a·y + b − x²
+```
+
+Source: J. Maynard Smith, Mathematical Ideas in Biology (1968).
+
+### Forced Hénon Map
+
+<!-- key: model.forcedhenon -->
+Forced Hénon Map — Hénon's map pushed in a rhythm that never fits its own: the push goes on by the golden ratio of a turn at each step. That phase is Y, so the figure is seen unrolled along it.
+
+```text
+x' = a − x² + z + ε·cos(2π·y)
+y' = y + (√5 − 1)/2   mod 1
+z' = b·x
+```
+
+Source: A. Yu. Jalnine, S. P. Kuznetsov and A. H. Osbaldestin, Dynamics of small perturbations of orbits on a torus in a quasiperiodically forced 2D dissipative map, arXiv:nlin/0506047.
+
+### Svensson
+
+<!-- key: model.svensson -->
+Svensson — Johnny Svensson's variation of Peter de Jong's map: bands of silk folded over each other.
+
+```text
+x' = d·sin(a·x) − sin(b·y)
+y' = c·cos(a·x) + cos(b·y)
+```
+
+Source: Paul Bourke, Peter de Jong Attractors, https://paulbourke.net/fractals/peterdejong/.
+
+### Bedhead
+
+<!-- key: model.bedhead -->
+Bedhead — Ivan Emrich's map, hair that has been slept on. Small turns of a and b comb it quite differently.
+
+```text
+x' = y·sin(x·y/b) + cos(a·x − y)
+y' = x + sin(y)/b
+```
+
+Source: the source code of JWildfire, and of dysts.
+
+### Popcorn
+
+<!-- key: model.popcorn -->
+Popcorn — Clifford Pickover's map. A point creeps along by small steps h, and the tangents throw it about, so that it draws rows of curls.
+It wanders for as long as it runs. What is drawn is its first TRAIL points, so that the figure stands still.
+
+```text
+x' = x − h·sin(y + tan(c·y))
+y' = y − h·sin(x + tan(c·x))
+```
+
+Source: C. A. Pickover's formula in the documentation of Fractint.
+
+### Martin's Sine Map
+
+<!-- key: model.martinmap -->
+Martin's Sine Map — Barry Martin's other map, beside Hopalong. Close to a = π it lays out a carpet of small rings that grows for as long as it runs.
+What is drawn is its first TRAIL points, so that the figure stands still.
+
+```text
+x' = y − sin x
+y' = a − x
+```
+
+Source: Barry Martin's formula in the documentation of Fractint.
+
+### Pickover (3D)
+
+<!-- key: model.pickoverspace -->
+Pickover (3D) — Clifford Pickover's map of three numbers, from his book of 1990. Turn the view: it is a body of folded sheets.
+
+```text
+x' = sin(a·y) − z·cos(b·x)
+y' = z·sin(c·x) − cos(d·y)
+z' = sin x
+```
+
+Source: C. A. Pickover, Computers, Pattern, Chaos and Beauty (1990), as in the documentation of Fractint.
+
+### Burgers Map
+
+<!-- key: model.burgersmap -->
+Burgers Map — made from J. M. Burgers's simple model of a swirling fluid. Its picture has a ring, a line and the way back between them.
+
+```text
+x' = a·x − y²
+y' = b·y + x·y
+```
+
+Source: R. R. Whitehead and N. Macdonald, A chaotic mapping that displays its own homoclinic structure, Physica D 13 (1984), pages 401 to 407.
+
+### Rational Map (2D)
+
+<!-- key: model.rationalplane -->
+Rational Map (2D) — two loops that the point changes between. It is one of the simplest maps with a fraction in it that are chaotic, for a from about 3 to 4.
+
+```text
+x' = −a·x/(1 + y²)
+y' = x + b·y
+```
+
+Source: E. Zeraoulia and J. C. Sprott, On the dynamics of a new simple 2-D rational discrete mapping, International Journal of Bifurcation and Chaos 21 (2011), https://doi.org/10.1142/S0218127411028325.
+
+### Sinai Map
+
+<!-- key: model.sinaimap -->
+Sinai Map — a square stretched, cut and laid on itself again, and a little bent. With δ at 0 the point is spread evenly over the square, and with more it gathers in threads.
+
+```text
+x' = x + y + δ·cos(2π·y)   mod 1
+y' = x + 2·y   mod 1
+```
+
+Source: Ya. G. Sinai, Gibbs measures in ergodic theory, Russian Mathematical Surveys 27 (1972), pages 21 to 69.
+
+### Joshi-Blackmore Map
+
+<!-- key: model.joshiblackmore -->
+Joshi-Blackmore Map — each step turns the point round the middle and moves it out or in, less and less the farther it is. With a turn that never closes, the rings it is chaotic on are filled all round.
+TURN is the part of a full turn, as it opens the golden ratio's.
+
+```text
+x' = a·exp(−x² − y²)·(x·cos(2π·turn) − y·sin(2π·turn))
+y' = a·exp(−x² − y²)·(x·sin(2π·turn) + y·cos(2π·turn))
+```
+
+Source: Y. Joshi and D. Blackmore, Strange Attractors for Asymptotically Zero Maps, arXiv:1310.5417. The paper's line for y repeats the signs of its line for x, which would be no turn. Here it is the turn its text describes.
+
+### Kaplan-Yorke Map
+
+<!-- key: model.kaplanyorke -->
+Kaplan-Yorke Map — x doubles and forgets, and y remembers a part α of itself and adds a wave. J. Kaplan and J. Yorke used it to show how the dimension of an attractor follows from its exponents.
+A computer doubles a number exactly, and after some fifty times has no digits left, so here it is 1.99999999.
+
+```text
+x' = 2·x   mod 1
+y' = α·y + cos(4π·x)
+```
+
+Source: J. L. Kaplan and J. A. Yorke, Chaotic behavior of multidimensional difference equations, Lecture Notes in Mathematics 730 (1979), pages 204 to 227.
+
+### Baker's Map
+
+<!-- key: model.bakermap -->
+Baker's Map — dough rolled out to twice its length, cut, and laid one half on the other. With a below 1 it gets thinner too, and becomes layers of layers. With a at 1 it fills the square.
+A computer doubles a number exactly, and after some fifty times has no digits left, so here it is 1.99999999.
+
+```text
+x' = 2·x   mod 1
+y' = (a·y + ⌊2·x⌋)/2
+```
+
+Source: Wikipedia, Baker's map.
+
+### Zaslavskii Map
+
+<!-- key: model.zaslavskii -->
+Zaslavskii Map — something that turns, is slowed by r and gets a kick ε once in each step. G. M. Zaslavskii gave it in 1978 as the simplest case of a strange attractor. X is the angle, eight to a turn so that the figure is not too narrow, and Y how much faster it turns.
+The published r is 2. At 0.6, as it opens, more of its layers are apart.
+
+```text
+x' = x + 8·ν·(1 + μ·(y + ε·cos(2π·x/8)))   mod 8,   μ = (1 − exp(−r))/r
+y' = exp(−r)·(y + ε·cos(2π·x/8))
+```
+
+Source: G. M. Zaslavskii, The simplest case of a strange attractor, Physics Letters A 69 (1978), pages 145 to 147, as in Wikipedia.
+
+### Forced Logistic Map
+
+<!-- key: model.forcedlogistic -->
+Forced Logistic Map — the logistic map whose constant is moved in a rhythm that never fits its own. As it opens it is something in between: its figure is a fractal, and yet two starts close together stay together. Such an attractor is called strange and not chaotic.
+Y is the rhythm's phase. With more ε or α it turns chaotic.
+
+```text
+x' = α·(1 − ε·cos(2π·y))·x·(1 − x)
+y' = y + (√5 − 1)/2   mod 1
+```
+
+Source: J. F. Heagy and S. M. Hammel, The birth of strange nonchaotic attractors, Physica D 70 (1994), pages 140 to 153, as in arXiv:nlin/0208028.
+
+### Coupled Logistic Maps
+
+<!-- key: model.coupledlogistic -->
+Coupled Logistic Maps — two populations of the logistic map, one on X and one on Y, with a part ε of each going over to the other. With enough of it they fall into step, and the figure is a line.
+
+```text
+x' = (1 − ε)·r·x·(1 − x) + ε·r·y·(1 − y)
+y' = (1 − ε)·r·y·(1 − y) + ε·r·x·(1 − x)
+```
+
+Source: K. Kaneko, Progress of Theoretical Physics 69 (1983), pages 1427 to 1442, as in arXiv:1512.08947.
+
+### Gingerbreadman
+
+<!-- key: model.gingerbread -->
+Gingerbreadman — a simple fold that keeps area, by R. L. Devaney. One orbit fills the figure and leaves out islands with six sides, where others go round for ever.
+At a = 1 it is the published map.
+
+```text
+x' = 1 − y + a·|x|
+y' = x
+```
+
+Source: R. L. Devaney, A piecewise linear model for the zones of instability of an area-preserving map, Physica D 10 (1984), pages 387 to 393.
+
+### Hénon's Area-Preserving Map
+
+<!-- key: model.henonarea -->
+Hénon's Area-Preserving Map — M. Hénon's map of 1969, seven years before his strange attractor: bend, then turn by a. It keeps area, so nothing settles. Many starts are drawn at once, round the middle on closed rings, then on chains of islands, with a little chaos between them.
+Fractint calls it kamtorus.
+
+```text
+x' = x·cos a − (y − x²)·sin a
+y' = x·sin a + (y − x²)·cos a
+```
+
+Source: M. Hénon, Numerical study of quadratic area-preserving mappings, Quarterly of Applied Mathematics 27 (1969), pages 291 to 312.
+
+### McMillan Map
+
+<!-- key: model.mcmillan -->
+McMillan Map — with ε at 0 every start stays on a smooth curve for ever, which E. McMillan looked for so that particles would stay in their ring. A little ε breaks the curve that crosses itself, and chaos comes in there. Many starts are drawn at once.
+
+```text
+x' = y
+y' = −x + 2·μ·y/(1 + y²) + ε·y
+```
+
+Source: the source code of JWildfire, and Meier's page.
+
+### Bogdanov Map
+
+<!-- key: model.bogdanov -->
+Bogdanov Map — a map that goes on as a flow does near the point where a swing is born and dies at once, by R. I. Bogdanov. With ε and μ at 0 it keeps area, and many starts are drawn at once: rings round the middle and islands further out.
+
+```text
+x' = x + y'
+y' = (1 + ε)·y + k·x·(x − 1) + μ·x·y
+```
+
+Source: R. I. Bogdanov, Bifurcations of a limit cycle for a family of vector fields on the plane, Selecta Mathematica Sovietica (1981), as in Wikipedia.
+
+### Chaos Game
+
+<!-- key: model.pointfractal -->
+Chaos Game — a figure made of smaller copies of itself, drawn by dice: a point jumps to its place in one of the copies, taken by chance, over and over. M. F. Barnsley showed how much can be drawn so.
+TYPE has 23 of them: Sierpiński's triangle, pentagon and carpet, Dürer's pentagon and Vicsek's cross; a pyramid and Menger's sponge, which are solid, so turn the view; Barnsley's fern and a maple leaf; Hata's tree; and tiles that fit together or curl up, such as the fudgeflake, the quintet and the tame twindragon.
+
+SIZE makes the copies smaller, and the figure falls to dust, or larger, and they overlap. TURN turns every copy about the one place it leaves alone. At 1 and 0 it is the figure of its source.
+
+The dice are the last digits of where the point is, so the same settings always draw the same dots. It has no Lyapunov exponent: which way it goes is chance, not chaos.
+
+Sources: M. F. Barnsley, Fractals Everywhere (1988), and Wikipedia, Barnsley fern. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. The tiles, the maple leaf and the labyrinth are on Meier's pages of curves and IFS, http://www.3d-meier.de/tut24/Seite1.html.
 
 ### Terminal
 

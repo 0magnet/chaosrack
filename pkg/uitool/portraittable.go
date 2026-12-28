@@ -316,6 +316,18 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("basins-x", 0.7*cos, "basins-y", 0.7*sin)
 		},
 	},
+	"escape": {
+		link: "lw=2", seconds: 12, still: 3, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // the place goes round inside the edge
+			sin, cos := math.Sincos(2 * math.Pi * s)
+			return knobs("escape-x", 0.4+0.25*cos, "escape-y", 0.3*sin)
+		},
+	},
+	"fractalcurve":  {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractalcurve-bend", 1, 0)},
+	"roughwave":     {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
+	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},
+	"circlepacking": {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("circlepacking-size", 0.5, 0.25)},
+	"pointfractal":  {link: "gc=4&rot=0,0,0", seconds: 12, still: 0, loopPx: 360, move: swingKnob("pointfractal-turn", 0, 30)},
 	"flame": {
 		link: "gs=3&gc=4", seconds: 6, still: 0.05, loopPx: 360, whole: true, aspect: 16.0 / 9,
 		move: func(s float64) [][2]string { // its maps turn a little there and back

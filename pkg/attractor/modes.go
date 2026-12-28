@@ -33,7 +33,7 @@ type ModeInfo struct {
 // too. A model is registered by standing in this list.
 var modelGroups = []modelGroup{
 	{"Attractors", slices.Concat(modelFlows, namedFlowModels())},
-	{"Maps", modelMaps},
+	{"Maps", slices.Concat(modelMaps[:8], namedMapModels(), []Model{modelPointFractal}, modelMaps[8:])},
 	// Nor is the STL mode a shape. It is a model browser: a loader for a file
 	// off disk plus a catalog of built-in solids — the rack, the geometry and
 	// every attractor swept as a tube — generated in the browser.
@@ -92,7 +92,7 @@ var modelGroups = []modelGroup{
 	}},
 	// Ideas from mathematics, drawn. The notes light all but the last
 	// (mathfigures.go, coupledpair.go).
-	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelMandelbrotLoop, modelBasins, modelHopfRings, modelHilbertCurve, modelCoupledPair}},
+	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelMandelbrotLoop, modelBasins, modelEscape, modelHopfRings, modelHilbertCurve, modelFractalCurve, modelRoughWave, modelFractalTree, modelCirclePacking, modelCoupledPair}},
 	// What the Video bay or the camera shows (docs/camera.md).
 	{"Video", []Model{modelVideo, modelRuttEtra, modelVideoMusic, modelColorCloud, modelWaveform3D, modelSlowScan}},
 }

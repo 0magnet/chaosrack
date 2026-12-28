@@ -3,6 +3,7 @@ package attractor
 import (
 	"math"
 	"strconv"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/basin"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
@@ -12,29 +13,52 @@ import (
 // each place it can start, and one start picked on it.
 
 var modelBasins = mathModel("basins", "Basins of Attraction", soundFigureOf(newBasinMap), modelColors(3, 8), ModelOpening{Pose: [3]float64{35, 25, 0}, Flat: "basins-dim"},
-	modelDial("basins-system", "system", 0, basinNames, []string{"magn", "newt", "duff", "henon", "leip", "lorz"}),
-	modelKnob("basins-x", "x", -0.62, -1, 1, 0.002),
-	modelKnob("basins-y", "y", 0.55, -1, 1, 0.002),
-	modelKnob("basins-a", "a", 0, -1, 1, 0.005),
-	modelKnob("basins-b", "b", 0, -1, 1, 0.005),
-	modelKnob("basins-slice", "slice", 0, -1, 1, 0.005),
-	modelKnob("basins-midx", "mid x", 0, -1, 1, 0.001),
-	modelKnob("basins-midy", "mid y", 0, -1, 1, 0.001),
-	modelKnob("basins-zoom", "zoom", 0, basin.ZoomMin, basin.ZoomMax, 0.05),
-	modelKnob("basins-shade", "shade", 0.7, 0, 1, 0.05),
-	modelDial("basins-dim", "dim", 0, flatOrSolid, nil),
-	modelDial("basins-hear", "hear", 0, []string{"way", "end"}, nil),
-	unswept(modelDial("basins-hand", "hand", 0, []string{"pick", "turn"}, nil)),
+	basinKnobs(modelBasinsOwn, modelDial("basins-system", "system", 0, basinNames, []string{"magn", "newt", "duff", "henon", "leip", "lorz", "hall", "cheb"}), -0.62, 0.55, "slice")...,
 ).reads("a", "b", "n")
 
+// The Escape Map is the same map of rules for one complex number (pkg/basin's
+// escape.go), whose points settle in nothing.
+var modelEscape = mathModel("escape", "Escape Map", soundFigureOf(newEscapeMap), modelColors(3, 8), ModelOpening{Pose: [3]float64{35, 25, 0}, Flat: "escape-dim"},
+	basinKnobs("escape-", modelDial("escape-type", "type", 0, escapeNames, []string{"mand", "cube", "ship", "celt", "tric", "spid", "magn", "lamb", "sine", "ring", "glyn", "phnx"}), 0.38, 0.4, "julia")...,
+).reads("a", "b")
+
+// modelBasinsOwn begins the ids of the Basins of Attraction.
+const modelBasinsOwn = "basins-"
+
+// basinKnobs are the knobs of either, with ids that begin with own: which, the
+// point as it opens at x and y, and what its slice is called.
+func basinKnobs(own string, which ModelKnob, x, y float32, slice string) []ModelKnob {
+	knobs := []ModelKnob{
+		which,
+		modelKnob(own+"x", "x", x, -1, 1, 0.002),
+		modelKnob(own+"y", "y", y, -1, 1, 0.002),
+		modelKnob(own+"a", "a", 0, -1, 1, 0.005),
+		modelKnob(own+"b", "b", 0, -1, 1, 0.005),
+		modelKnob(own+"slice", slice, 0, -1, 1, 0.005),
+		modelKnob(own+"midx", "mid x", 0, -1, 1, 0.001),
+		modelKnob(own+"midy", "mid y", 0, -1, 1, 0.001),
+		modelKnob(own+"zoom", "zoom", 0, basin.ZoomMin, basin.ZoomMax, 0.05),
+		modelKnob(own+"shade", "shade", 0.7, 0, 1, 0.05),
+		modelDial(own+"dim", "dim", 0, flatOrSolid, nil),
+	}
+	if own == modelBasinsOwn {
+		knobs = append(knobs, modelDial(own+"hear", "hear", 0, []string{"way", "end"}, nil))
+	}
+	return append(knobs, unswept(modelDial(own+"hand", "hand", 0, []string{"pick", "turn"}, nil)))
+}
+
 // basinNames are the systems of the Basins of Attraction.
-var basinNames = []string{"magnets", "Newton's method", "Duffing", "Hénon", "Newton-Leipnik", "Lorenz"}
+var basinNames = []string{"magnets", "Newton's method", "Duffing", "Hénon", "Newton-Leipnik", "Lorenz", "Halley's method", "Chebyshev's method"}
+
+// escapeNames are the rules of the Escape Map.
+var escapeNames = []string{"Mandelbrot z² + c", "cubic z³ + c", "Burning Ship", "Celtic", "Tricorn", "Spider", "Magnet", "Lambda", "sine", "McMullen's rings", "Glynn", "Phoenix"}
 
 // basinMap is the Basins of Attraction at a panel's knobs.
 type basinMap struct {
 	*basin.Explorer
 	*beamOnly
 	hand *basinHand
+	id   string // what its knobs' ids begin with
 }
 
 // basinHand is a hand on the map, and the point it has picked.
@@ -45,8 +69,14 @@ type basinHand struct {
 }
 
 func newBasinMap() basinMap {
-	m := basinMap{basin.NewExplorer(), &beamOnly{}, &basinHand{}}
+	m := basinMap{basin.NewExplorer(), &beamOnly{}, &basinHand{}, modelBasinsOwn}
 	m.Prepare = basinPrepare
+	return m
+}
+
+func newEscapeMap() basinMap {
+	m := newBasinMap()
+	m.id, m.View.System = "escape-", basin.EscapeFirst
 	return m
 }
 
@@ -55,32 +85,38 @@ func (m basinMap) Settle() { m.Budget = math.MaxInt64 }
 
 func (m basinMap) Set(id string, v float32) bool {
 	x := knobSteps(v)
-	switch id {
-	case "basins-system":
+	name, own := strings.CutPrefix(id, m.id)
+	if !own {
+		return false
+	}
+	switch name {
+	case "system":
 		m.View.System = knobInt(float64(v))
-	case "basins-x":
+	case "type":
+		m.View.System = basin.EscapeFirst + knobInt(float64(v))
+	case "x":
 		m.X = x
-	case "basins-y":
+	case "y":
 		m.Y = x
-	case "basins-a":
+	case "a":
 		m.View.A = x
-	case "basins-b":
+	case "b":
 		m.View.B = x
-	case "basins-slice":
+	case "slice":
 		m.View.Slice = x
-	case "basins-midx":
+	case "midx":
 		m.View.MidX = x
-	case "basins-midy":
+	case "midy":
 		m.View.MidY = x
-	case "basins-zoom":
+	case "zoom":
 		m.View.Zoom = x
-	case "basins-shade":
+	case "shade":
 		m.Shade = x
-	case "basins-dim":
+	case "dim":
 		m.Solid = v > 0.5
-	case "basins-hear":
+	case "hear":
 		m.Last = v > 0.5
-	case "basins-hand":
+	case "hand":
 		m.hand.turns = v > 0.5
 	default:
 		return false
@@ -133,7 +169,7 @@ func (m basinMap) KnobsTouched() []KnobTouched {
 	if !m.hand.held {
 		return nil
 	}
-	return []KnobTouched{{"basins-x", m.hand.x}, {"basins-y", m.hand.y}}
+	return []KnobTouched{{m.id + "x", m.hand.x}, {m.id + "y", m.hand.y}}
 }
 
 // ReadoutTexts are the constants and how many ends are known, with a + where more
@@ -145,7 +181,11 @@ func (m basinMap) ReadoutTexts() []string {
 	if open > 0.01 {
 		text += "+"
 	}
-	return []string{basinConstantText(system.A, m.View.A), basinConstantText(system.B, m.View.B), text}
+	texts := []string{basinConstantText(system.A, m.View.A), basinConstantText(system.B, m.View.B), text}
+	if system.Escapes {
+		return texts[:2]
+	}
+	return texts
 }
 
 func basinConstantText(c basin.Constant, knob float64) string {

@@ -28,6 +28,9 @@ func customOf(s ShapeEquation) *CustomSystem {
 // its constants on the knobs of the same names.
 func TestMapEquationsAreTheMaps(t *testing.T) {
 	for _, key := range dynamics.MapKeys() {
+		if key == dynamics.PointFractalKey {
+			continue // goes by dice
+		}
 		is, ok := builtinEquations[key]
 		if !ok || is.kind(key) != CustomMap {
 			t.Errorf("%s has no equations", key)

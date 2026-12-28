@@ -22,3 +22,34 @@ func namedFlowModels() []Model {
 	}
 	return out
 }
+
+// namedMapModels are the models of dynamics.NamedMaps, in its order.
+func namedMapModels() []Model {
+	var out []Model
+	for i, m := range dynamics.NamedMaps {
+		constants := make(map[string]float32, len(m.Constants))
+		for _, c := range m.Constants {
+			constants[c.Name] = c.Value
+		}
+		eq := [4]string{m.Equations[0], m.Equations[1], m.Equations[2], ""}
+		if eq[2] == "" {
+			eq[2] = "0"
+		}
+		out = append(out, Model{
+			Key: m.Key, Label: m.Label, Class: ClassMap,
+			Opens:     opens(0, 0, 0, i%2, 8),
+			Equations: builtinEq{eq, constants, false, 0.005},
+		})
+	}
+	return out
+}
+
+// modelPointFractal is the Chaos Game, which has no equations to type: its next
+// step is taken by dice.
+var modelPointFractal = Model{Key: dynamics.PointFractalKey, Label: "Chaos Game", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)}
+
+// solidMap is whether key is a map whose figure has a depth.
+func solidMap(key string) bool {
+	m := dynamics.NamedMapFor(key)
+	return m != nil && m.Equations[2] != ""
+}

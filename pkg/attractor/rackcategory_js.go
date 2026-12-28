@@ -261,7 +261,7 @@ type modelFamily struct {
 }
 
 // modelFamilies is every family: Sprott's A to S, derived from the catalog, and
-// the published sets of dynamics.FlowSets.
+// the published sets of dynamics.FlowSets and MapSets.
 var modelFamilies = func() []*modelFamily {
 	f := &modelFamily{Key: "sprott", Label: "Sprott A–S"}
 	for _, g := range modeGroups {
@@ -273,12 +273,18 @@ var modelFamilies = func() []*modelFamily {
 		}
 	}
 	families := []*modelFamily{f}
-	for _, set := range dynamics.FlowSets {
+	for _, set := range slices.Concat(dynamics.FlowSets, dynamics.MapSets) {
 		published := &modelFamily{Key: set.Key, Label: set.Label}
 		for _, flow := range dynamics.NamedFlows {
 			if flow.Set == set.Key {
 				published.Members = append(published.Members, flow.Key)
 				published.Letters = append(published.Letters, flow.Ring)
+			}
+		}
+		for _, m := range dynamics.NamedMaps {
+			if m.Set == set.Key {
+				published.Members = append(published.Members, m.Key)
+				published.Letters = append(published.Letters, m.Ring)
 			}
 		}
 		families = append(families, published)

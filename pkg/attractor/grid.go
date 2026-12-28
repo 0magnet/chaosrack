@@ -263,6 +263,8 @@ func SweepColorSources(model string) []int {
 	switch {
 	case m.Class == ClassGeometry:
 		return []int{x, y, z, audio, level} // a solid has no trail
+	case solidMap(model):
+		return []int{x, y, z, trail, audio, level}
 	case m.Class == ClassMap || m.FaceOn || model == "poincare":
 		return []int{x, y, trail, audio, level} // drawn in the plane
 	}

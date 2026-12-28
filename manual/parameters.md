@@ -1300,7 +1300,7 @@ dim — the steps in the plane, or drawn upward one after another.
 ### Basins system
 
 <!-- key: p.basins-system -->
-system — what the map is of: a pendulum over three magnets, Newton's method, the driven Duffing oscillator, the Hénon map, the Newton-Leipnik system or the Lorenz system.
+system — what the map is of: a pendulum over three magnets, Newton's method, the driven Duffing oscillator, the Hénon map, the Newton-Leipnik system, the Lorenz system, or two more ways to find roots, Halley's and Chebyshev's.
 
 ### Basins point across
 
@@ -1325,7 +1325,7 @@ b — the system's second constant, with the published value at 0: the drag of t
 ### Basins slice
 
 <!-- key: p.basins-slice -->
-slice — which slice through all the starts the map is: the push the pendulum gets around the middle, where in its round the Duffing drive begins, or the third coordinate of Newton-Leipnik and Lorenz. Newton's method and the Hénon map have only the one map, and it does nothing there.
+slice — which slice through all the starts the map is: the push the pendulum gets around the middle, where in its round the Duffing drive begins, or the third coordinate of Newton-Leipnik and Lorenz. The methods for roots and the Hénon map have only the one map, and it does nothing there.
 
 ### Basins middle across
 
@@ -1411,6 +1411,151 @@ show — what a sound lights: all its pitches, overtones too, or only its notes.
 
 <!-- key: p.hilbert-names -->
 name — writes the names of the eight Cs beside the line.
+
+### Escape Map type
+
+<!-- key: p.escape-type -->
+type — the rule z goes through again and again: Mandelbrot's, the cubic, Burning Ship, Celtic, Tricorn, Spider, Magnet, Lambda, sine, McMullen's rings, Glynn or Phoenix.
+
+### Escape Map x
+
+<!-- key: p.escape-x -->
+x — where the picked place is across the map, from the left edge, -1, to the right one, 1.
+
+### Escape Map y
+
+<!-- key: p.escape-y -->
+y — where the picked place is up the map, from the bottom, -1, to the top, 1.
+
+### Escape Map a
+
+<!-- key: p.escape-a -->
+a — the real part of c for the Julia set, with a well-known one at 0 and up to 2 either way. It does nothing where JULIA has the plain Mandelbrot set. Phoenix has it as its first constant.
+
+### Escape Map b
+
+<!-- key: p.escape-b -->
+b — the imaginary part of c for the Julia set, as A is the real one. In Phoenix it is how much of the z before is added.
+
+### Escape Map julia
+
+<!-- key: p.escape-slice -->
+julia — goes between a rule's Mandelbrot set and its Julia set, one step apart. The first eight types have the Mandelbrot set at 0 and the Julia set at 1, the others the Julia set at 0. Phoenix has only the one, and it does nothing there.
+
+### Escape Map middle across
+
+<!-- key: p.escape-midx -->
+mid x — the middle of the map across, in halves of the map as it opens.
+
+### Escape Map middle up
+
+<!-- key: p.escape-midy -->
+mid y — the middle of the map up, in halves of the map as it opens.
+
+### Escape Map zoom
+
+<!-- key: p.escape-zoom -->
+zoom — how far the map is magnified: each 1 doubles it, and at -1 it takes in twice as much.
+
+### Escape Map shade
+
+<!-- key: p.escape-shade -->
+shade — how much darker a place is the longer it takes to fly away. At 0 only the color says it.
+
+### Escape Map dimensions
+
+<!-- key: p.escape-dim -->
+dim — the map flat, or as hills: the longer a place stays, the higher.
+
+### Escape Map hand
+
+<!-- key: p.escape-hand -->
+hand — what a hand on the map does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the map a hand always turns.
+
+### Fractal Curve type
+
+<!-- key: p.fractalcurve-type -->
+type — the pattern each line is replaced by: Koch's curve, snowflake or anti-snowflake, Cesàro's, the quadratic one, the Minkowski sausage, Lévy's C, Heighway's dragon, the twindragon, the golden dragon, the terdragon, Gosper's flowsnake, Sierpiński's arrowhead, Peano's curve, the pentadentrite or McWorter's pentigree.
+
+### Fractal Curve order
+
+<!-- key: p.fractalcurve-order -->
+order — how often every line is replaced. The types of two lines go two rounds for each. It stops at about 12000 lines.
+
+### Fractal Curve bend
+
+<!-- key: p.fractalcurve-bend -->
+bend — folds the line up, from straight at 0 to the curve at 1.
+
+### Rough Wave type
+
+<!-- key: p.roughwave-type -->
+type — what is added up: Weierstrass's cosines, Takagi's zigzags or the dice of a random walk. The fourth is Cantor's staircase.
+
+### Rough Wave rough
+
+<!-- key: p.roughwave-rough -->
+rough — how high each wave is against the last, and so how rough the line and how bright the sound. In the staircase it is how much of it is level.
+
+### Rough Wave times
+
+<!-- key: p.roughwave-times -->
+times — how many times faster each wave is than the last. In the staircase it is how many pieces climb.
+
+### Rough Wave terms
+
+<!-- key: p.roughwave-terms -->
+terms — how many waves are added up, or how often the staircase is cut. What is too fast for the picture is left out.
+
+### Fractal Tree type
+
+<!-- key: p.fractaltree-type -->
+type — two branches from each, three, or the squares of the Pythagoras tree.
+
+### Fractal Tree angle
+
+<!-- key: p.fractaltree-angle -->
+angle — how far a branch leans off the way of the one it grows from, in degrees. In the Pythagoras tree it is how steep the triangle's left side is.
+
+### Fractal Tree ratio
+
+<!-- key: p.fractaltree-ratio -->
+ratio — how long a branch is against the one it grows from. In the Pythagoras tree it is the length of the triangle's left side.
+
+### Fractal Tree order
+
+<!-- key: p.fractaltree-order -->
+order — how often branches grow. With three from each it stops at about 12000 lines.
+
+### Circle Packing type
+
+<!-- key: p.circlepacking-type -->
+type — the Apollonian gasket, which fills every gap, or the Pappus chain, which fills those between two circles.
+
+### Circle Packing size
+
+<!-- key: p.circlepacking-size -->
+size — how large the first circle is against the outer one. The second fills the rest of the way across.
+
+### Circle Packing count
+
+<!-- key: p.circlepacking-count -->
+count — how many circles are drawn, the largest first.
+
+### Chaos Game type
+
+<!-- key: p.pointfractal-type -->
+type — the figure whose smaller copies the point jumps between: Sierpiński's triangle, his pentagon, Dürer's pentagon, Vicsek's cross, Sierpiński's carpet and pyramid, Menger's sponge, Barnsley's fern, a maple leaf, Hata's tree, or one of the tiles from the fudgeflake to Cantor's labyrinth.
+
+### Chaos Game size
+
+<!-- key: p.pointfractal-size -->
+size — how large the copies are against those of the figure's source, each drawn in to the one place it leaves alone. Under 1 the figure falls apart, and over 1 the copies overlap.
+
+### Chaos Game turn
+
+<!-- key: p.pointfractal-turn -->
+turn — turns every copy about the one place it leaves alone, in degrees.
 
 ### Remainder Circle modulus
 
@@ -2322,7 +2467,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Hopf Rings, the Hilbert Curve, the Remainder Circle and the Curlicues have a waveform of their own, which plays
+the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
