@@ -26,7 +26,7 @@ func (f *NamedFlow) register() {
 		longest = 2 * f.Step
 	}
 	f.values = make([]float32, len(f.Constants))
-	knobs := []Param{{f.Key + "-dt", "dt", &f.step, f.Step, f.Step / 5, longest, f.Step / 20}}
+	knobs := []Param{{f.Key + "-dt", "dt", &f.step, f.Step, stepPart(f.Step, 5), longest, stepPart(f.Step, 20)}}
 	for i, c := range f.Constants {
 		f.values[i] = c.Value
 		knobs = append(knobs, Param{f.Key + "-" + c.Name, c.Label, &f.values[i], c.Value, c.Least, c.Most, c.Per})
@@ -45,6 +45,16 @@ func (f *NamedFlow) register() {
 		SetW: func(w float64) { f.hidden = float32(w) },
 		W0:   float64(f.Start[3]),
 	})
+}
+
+// stepPart is step/parts as it is printed: divided as a float32 it can come out
+// a bit above that, and then the knob refuses its own lowest value.
+func stepPart(step float32, parts float64) float32 {
+	printed, err := strconv.ParseFloat(strconv.FormatFloat(float64(step)/parts, 'g', 5, 64), 32)
+	if err != nil {
+		return step / float32(parts)
+	}
+	return float32(printed)
 }
 
 // StepNow is its step as its knob stands.

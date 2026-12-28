@@ -4,6 +4,7 @@ import (
 	"math"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -202,5 +203,19 @@ func TestNamedFlowsAreDifferentFlows(t *testing.T) {
 			t.Errorf("%s has the terms of %s", f.Key, other)
 		}
 		seen[terms] = f.Key
+	}
+}
+
+// A knob's ends are the numbers printed for them, so that they can be set.
+func TestNamedFlowKnobEndsArePrintable(t *testing.T) {
+	for _, f := range NamedFlows {
+		for _, p := range params[f.Key] {
+			for _, end := range []float32{p.Min, p.Max, p.Step} {
+				printed, err := strconv.ParseFloat(strconv.FormatFloat(float64(end), 'g', 5, 32), 32)
+				if err != nil || float32(printed) != end {
+					t.Errorf("%s: %v prints as %v", p.ID, end, printed)
+				}
+			}
+		}
 	}
 }
