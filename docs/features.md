@@ -88,6 +88,9 @@ What the rack can do, how it does it, and where the methods come from.
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.
+- **Atari Video Music**: the box of 1977 that showed a stereo's two channels as
+  colored diamonds on a television, as a model drawn after its patent, its
+  schematic and a recording of a real one ([how](models/video.md#atari-video-music)).
 - **Looper**: play, press LOOP, and it repeats while you play over it, in up
   to four layers. Each keeps its own sound, has its own Mixer column and can be
   drawn as a figure of its own ([how](modules/play.md#looper)).

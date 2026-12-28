@@ -78,7 +78,7 @@ func TestSoundFiguresHoldTogether(t *testing.T) {
 			o.r.mu.Lock()
 			fig, fit := o.r.soundFigure(key)
 			o.r.mu.Unlock()
-			blanked := notes == nil && (key == "quad" || key == "soundtube")
+			blanked := notes == nil && (key == "quad" || key == "soundtube" || key == "videomusic")
 			if len(fig.Points) == 0 != blanked || len(fit) == 0 {
 				t.Errorf("%s of %v draws %d points", key, notes, len(fig.Points))
 			}

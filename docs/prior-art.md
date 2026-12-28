@@ -148,13 +148,16 @@ Television as a signal (the Broadcast module; slow-scan television is planned fo
   [colaclanth/sstv](https://github.com/colaclanth/sstv) (sound files) — free
   decoders; [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends as well
 
-Sound as a picture, and a picture as sound (planned for chaosrack):
+Sound as a picture, and a picture as sound (the Atari Video Music model draws its
+diamonds; playing a picture is planned for chaosrack):
 
 - Atari Video Music (model C240, 1976–77) — a box between the stereo and the
   television that drew the two channels as colored diamonds:
   [Robert J. Brown's patent](https://patents.google.com/patent/US4081829A/en),
   [the one at the Computer History Museum](https://www.computerhistory.org/collections/catalog/102667151),
-  [its history and a restoration](https://ctrl-alt-rees.com/2022-01-30-atari-video-music-history-s-video-mod-uk-230v-power-mod-restoration.html)
+  [its history and a restoration](https://ctrl-alt-rees.com/2022-01-30-atari-video-music-history-s-video-mod-uk-230v-power-mod-restoration.html),
+  [Atari's schematics and a page of the manual](https://atarimuseum.ctrl-alt-rees.com/videogames/dedicated/videomusic/videomusic.html),
+  [a recording of its picture](https://commons.wikimedia.org/wiki/File:Atari_Video_Music.webm), which the colors here are measured in,
   and [a film of one running](https://www.youtube.com/watch?v=wle0eqBwtL8)
 - [Pixelmusic 3000](https://ctrl-alt-rees.com/2020-11-26-pixelmusic-3000-modern-atari-video-music-clone-parallax.html)
   — an open source copy of the Atari box on a microcontroller

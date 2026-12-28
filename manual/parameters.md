@@ -1904,6 +1904,56 @@ win — with SRC on sound, how many milliseconds of the wave a line holds: fewer
 <!-- key: p.rutt-step -->
 step — with SRC on sound, the milliseconds from one line to the next: LINE times this is how much of the past is on show. Does nothing with the camera.
 
+### Video Music left gain
+
+<!-- key: p.videomusic-gainl -->
+gainL — how large the left channel's diamond is for a sound as loud as this one. At 0 the channel is not drawn.
+
+### Video Music right gain
+
+<!-- key: p.videomusic-gainr -->
+gainR — how large the right channel's diamond is. It starts lower than gainL, so that the right one lies inside the left one.
+
+### Video Music left contour
+
+<!-- key: p.videomusic-contl -->
+contL — how long the left channel's loudness is held as it falls. At 0 the outline follows the wave and breaks up into bands, at 1 it is smooth and dies away slowly.
+
+### Video Music right contour
+
+<!-- key: p.videomusic-contr -->
+contR — the same for the right channel.
+
+### Video Music shape
+
+<!-- key: p.videomusic-shape -->
+shape — how the two channels are drawn together, or auto, which has the box choose. The first four buttons of the box, and off.
+
+### Video Music horizontal
+
+<!-- key: p.videomusic-horiz -->
+horiz — how many pictures stand side by side, the box's HORIZONTAL buttons. With SHAPE on auto the box chooses it.
+
+### Video Music vertical
+
+<!-- key: p.videomusic-vert -->
+vert — how many pictures stand one above another, the box's VERTICAL buttons. With SHAPE on auto the box chooses it.
+
+### Video Music auto rate
+
+<!-- key: p.videomusic-rate -->
+rate — with SHAPE on auto, how long a picture stays, on average. On the box the HORIZONTAL buttons have this second use.
+
+### Video Music auto scan
+
+<!-- key: p.videomusic-scan -->
+scan — with SHAPE on auto, the shape it keeps to, or all, which has it choose the shape too. On the box the VERTICAL buttons have this second use, and all is AUTO ALL.
+
+### Video Music depth
+
+<!-- key: p.videomusic-depth -->
+depth — how far the diamonds stand out toward you, most where they are loudest. This is ours, not the box's: 0 is Atari's flat picture. Turn the model to see it.
+
 ### Color Cloud gain
 
 <!-- key: p.ccloud-gain -->
@@ -2655,6 +2705,42 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-src=0 --> video — what the Video bay has on, or the camera, or a test picture with neither
 - <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
+
+### Video Music SHAPE positions
+
+- <!-- key: p.videomusic-shape=0 --> off — nothing, a dark screen
+- <!-- key: p.videomusic-shape=1 --> solid — both channels filled, the quieter one over the louder one
+- <!-- key: p.videomusic-shape=2 --> hole — the louder channel with a hole where the quieter one would be
+- <!-- key: p.videomusic-shape=3 --> ring — an outline for each channel, always as wide
+- <!-- key: p.videomusic-shape=4 --> auto — the box chooses how many, and with SCAN on all the shape too
+
+### Video Music HORIZ positions
+
+- <!-- key: p.videomusic-horiz=0 --> 1 across
+- <!-- key: p.videomusic-horiz=1 --> 2 across
+- <!-- key: p.videomusic-horiz=2 --> 3 across
+- <!-- key: p.videomusic-horiz=3 --> 5 across
+
+### Video Music VERT positions
+
+- <!-- key: p.videomusic-vert=0 --> 1 down
+- <!-- key: p.videomusic-vert=1 --> 2 down
+- <!-- key: p.videomusic-vert=2 --> 4 down
+- <!-- key: p.videomusic-vert=3 --> 8 down, the first and the last cut in half by the screen
+
+### Video Music RATE positions
+
+- <!-- key: p.videomusic-rate=0 --> about a second, the box's button 1
+- <!-- key: p.videomusic-rate=1 --> about 2 seconds, button 2
+- <!-- key: p.videomusic-rate=2 --> about 4 seconds, button 3
+- <!-- key: p.videomusic-rate=3 --> about 8 seconds, button 5
+
+### Video Music SCAN positions
+
+- <!-- key: p.videomusic-scan=0 --> solid — auto keeps to filled diamonds
+- <!-- key: p.videomusic-scan=1 --> hole — auto keeps to holes
+- <!-- key: p.videomusic-scan=2 --> ring — auto keeps to outlines
+- <!-- key: p.videomusic-scan=3 --> all — auto chooses the shape too, the box's AUTO ALL
 
 ### Color Cloud CAGE positions
 

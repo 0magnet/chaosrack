@@ -105,8 +105,8 @@ func TestBeamFiguresShowTaps(t *testing.T) {
 				picture = append(picture, float32(p[0]), float32(p[1]), float32(p[2]))
 			}
 			// Two notes may have the same direction nearest to theirs, the tube is
-			// the sound alone, and a plate hears notes only with FOLLOW on.
-			if key != "unitdist" && key != "soundtube" && key != "vibration" && slices.ContainsFunc(seen, func(other []float32) bool { return slices.Equal(other, picture) }) {
+			// the sound alone, as the Video Music is, and a plate hears notes only with FOLLOW on.
+			if key != "unitdist" && key != "soundtube" && key != "videomusic" && key != "vibration" && slices.ContainsFunc(seen, func(other []float32) bool { return slices.Equal(other, picture) }) {
 				t.Errorf("%s: a tap of key %d looks like another", key, note)
 			}
 			seen = append(seen, picture)

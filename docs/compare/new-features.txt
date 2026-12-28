@@ -242,6 +242,11 @@ link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0
 what | A video, or the sound itself, as lines in space that rise where it is bright or loud, after a machine of the 1970s
 like | [ImWeb](https://github.com/imweb-project/ImWeb): a video instrument in the browser. Its Rutt-Etra has more settings.
 
+Atari Video Music
+link | https://chaosrack.magnetosphere.net/#videomusic
+what | The left and right channels as colored diamonds, after Atari's box of the 1970s
+like | [Pixelmusic 3000](https://ctrl-alt-rees.com/2020-11-26-pixelmusic-3000-modern-atari-video-music-clone-parallax.html): an open source copy of the same box, to build around a microcontroller. No program that does it was found.
+
 Color Cloud and Waveform 3-D
 link | https://chaosrack.magnetosphere.net/#colorcloud&z=-60&rot=18,30,0
 what | The two video scopes with a depth: every color of a moving picture at its own place in space, and its brightness line by line

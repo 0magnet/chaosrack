@@ -243,6 +243,8 @@ built-in test signal instead, 2 seconds of it unless --audio says otherwise.
 - string is a string at rest: it is for a hand to play.
 ` + renderSilentHelp() + `
 - ruttetra draws the sound rather than the camera with --set rutt-src=1.
+- videomusic is the left and right channels as the Atari Video Music draws them.
+  --colors 4 --gradient trail has its colors.
 - spectrogram, rta, xfer and recurrence are drawn as .png plots of the whole
   signal. The transfer function runs from the left channel (reference) to
   the right (measurement).

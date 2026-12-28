@@ -427,6 +427,8 @@ var trialRules = []trialRule{
 	{"flatchord-pick", trial{mute: true, sets: []string{"flatchord-beside", "2"}, size: 40}},
 	{"hilbert-show hilbert-names", trial{keys: true, mute: true, sets: chordHeard, size: 40}},
 	{"rutt-win rutt-step", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
+	{"videomusic-rate videomusic-scan", trial{model: "videomusic", sets: []string{"videomusic-shape", "4"}, size: 60}},
+	{"videomusic-", trial{model: "videomusic", size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},
 	{"lattice-", trial{model: "lattice", sets: []string{"lattice-src", "solid:cube"}, size: 30}},
