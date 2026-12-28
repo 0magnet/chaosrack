@@ -164,7 +164,8 @@ The modes are Robot 8 to 72, Martin 1 and 2, Scottie 1, 2 and DX, and PD 50 to 1
 with the timings of [Barber's paper](prior-art.md) of 2000. The model **Slow-scan TV**
 shows the received picture on a plane. Nothing is worked out while SEND is off,
 RECEIVE is at auto and the model is not on. A page in a tab that is not looked at
-draws nothing, so it misses what is sent meanwhile.
+draws nothing, so it misses what is sent meanwhile. One that stands still for about
+half a second loses some of the sound too, and lines of the picture tear.
 
 ## What reads it
 
