@@ -1,87 +1,88 @@
 # The second table: which attractors and maps each program ships by name.
-# P | program | note, for each column in its order (the numbers are counted from the rows)
+# P | program | flows | maps | note, for each column in its order
+#   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
+#   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack |
-P | SoundVisualizer | Read from its source code on 2026-12-25. Its “four wing” has the same equations as Wang-Sun, and its Nosé-Hoover is Sprott A when its knob is at 1.
-P | strange_attractor_visualizer |
-P | Shashank Tomar's post | The post's demo has fourteen systems. These are the ones named in its text and in chaosrack's credit to it; the other five weren't identified.
-P | ibiblio e-notes |
-P | KinnyTools |
-P | Fosfora |
-P | Cardinal | Read from its list of modules and from the modules' pages in VCV's library.
-P | SuperCollider |
-P | TISEAN |
-P | DynamicalSystems.jl | Read from PredefinedDynamicalSystems.jl, a package that belongs to it. It has about 60 systems.
-P | JWildfire | Its own formulas, used to bend a flame. Some are a step of the flow, not the whole path. Its Duffing is a map, so it isn't marked.
+P | chaosrack | 52 | 8 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
+P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover.
+P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, and Dequan Li and Three-Scroll are his TSUCS 2, one system.
+P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
+P | DynamicalSystems.jl | about 40 | | Read from PredefinedDynamicalSystems.jl, a package that belongs to it. It has about 60 systems, and about 40 of them are chaotic flows.
+P | SoundVisualizer | 17 | 10 | Read from its source code on 2026-12-25. Its “four wing” has the same equations as Wang-Sun, and its Nosé-Hoover is Sprott A when its knob is at 1.
+P | Shashank Tomar's post | 14 | 0 | The post's demo has fourteen systems. These are the ones named in its text and in chaosrack's credit to it; the other five weren't identified.
+P | strange_attractor_visualizer | 9 | 0 |
+P | ibiblio e-notes | | |
+P | KinnyTools | 1 | 0 |
+P | Fosfora | | |
+P | Cardinal | | | Read from its list of modules and from the modules' pages in VCV's library.
+P | SuperCollider | | |
+P | TISEAN | | |
+P | JWildfire | | | Its own formulas, used to bend a flame. Some are a step of the flow, not the whole path. Its Duffing is a map, so it isn't marked.
 
 G | Flows (differential equations)
-Rossler | chaosrack; SoundVisualizer; strange_attractor_visualizer; ibiblio e-notes; Fosfora; Cardinal; DynamicalSystems.jl
-Lorenz | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; ibiblio e-notes; KinnyTools; Fosfora; Cardinal; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire
-Chua | chaosrack; SoundVisualizer; strange_attractor_visualizer; DynamicalSystems.jl
-Aizawa | chaosrack; SoundVisualizer; strange_attractor_visualizer; Cardinal
-Sprott | chaosrack
-Thomas | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; Fosfora; DynamicalSystems.jl
-Halvorsen | chaosrack; SoundVisualizer; Fosfora; DynamicalSystems.jl
-Chen | chaosrack; SoundVisualizer; Fosfora
-Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer
-Rabinovich-Fabrikant | chaosrack; SoundVisualizer
-Burke-Shaw | chaosrack
-Lü | chaosrack
-Newton-Leipnik | chaosrack; strange_attractor_visualizer
-Arneodo | chaosrack; Shashank Tomar's post
-Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post
-Dequan Li | chaosrack; Shashank Tomar's post; Cardinal
-Three-Scroll | chaosrack; strange_attractor_visualizer; Shashank Tomar's post
-Wang-Sun | chaosrack; SoundVisualizer; Shashank Tomar's post
-Lorenz Mod 2 | chaosrack; Shashank Tomar's post
+Rossler | chaosrack; SoundVisualizer; strange_attractor_visualizer; ibiblio e-notes; Fosfora; Cardinal; DynamicalSystems.jl; dysts; Meier
+Lorenz | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; ibiblio e-notes; KinnyTools; Fosfora; Cardinal; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier; Gallery of Strange Attractors
+Chua | chaosrack; SoundVisualizer; strange_attractor_visualizer; DynamicalSystems.jl; dysts; Meier
+Aizawa | chaosrack; SoundVisualizer; strange_attractor_visualizer; Cardinal; Meier; Gallery of Strange Attractors
+Sprott | chaosrack; dysts
+Thomas | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Halvorsen | chaosrack; SoundVisualizer; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Chen | chaosrack; SoundVisualizer; Fosfora; dysts; Meier
+Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
+Rabinovich-Fabrikant | chaosrack; SoundVisualizer; dysts; Meier
+Burke-Shaw | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Lü | chaosrack; dysts
+Newton-Leipnik | chaosrack; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
+Arneodo | chaosrack; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
+Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
+Dequan Li | chaosrack; Shashank Tomar's post; Cardinal; dysts; Meier; Gallery of Strange Attractors
+Three-Scroll | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
+Wang-Sun | chaosrack; SoundVisualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
+Lorenz Mod 2 | chaosrack; Shashank Tomar's post; Meier; Gallery of Strange Attractors
 Simone | chaosrack; Shashank Tomar's post
-Rucklidge | chaosrack; Cardinal
-Genesio-Tesi | chaosrack
-Shimizu-Morioka | chaosrack
-Rikitake Dynamo | chaosrack; SoundVisualizer; DynamicalSystems.jl
-Moore-Spiegel | chaosrack
-Bouali | chaosrack
-Lorenz-84 | chaosrack; SoundVisualizer
-Finance | chaosrack
-Hindmarsh-Rose | chaosrack; DynamicalSystems.jl
-Wei (no equilibrium) | chaosrack
-Sprott Jerk | chaosrack
-Hyper-Rössler (4D) | chaosrack; DynamicalSystems.jl
-Sprott Morph | chaosrack
-Sprott A | chaosrack; SoundVisualizer
-Sprott B | chaosrack; SoundVisualizer
-Sprott C | chaosrack
-Sprott D | chaosrack
-Sprott E | chaosrack
-Sprott F | chaosrack
-Sprott G | chaosrack
-Sprott H | chaosrack
-Sprott I | chaosrack
-Sprott J | chaosrack
-Sprott K | chaosrack
-Sprott L | chaosrack
-Sprott M | chaosrack
-Sprott N | chaosrack
-Sprott O | chaosrack
-Sprott P | chaosrack
-Sprott Q | chaosrack
-Sprott R | chaosrack
-Sprott S | chaosrack
-Custom equation | chaosrack; DynamicalSystems.jl; JWildfire
-Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl
-Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl
-Langford | SoundVisualizer
+Rucklidge | chaosrack; Cardinal; dysts; Meier; Gallery of Strange Attractors
+Genesio-Tesi | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Shimizu-Morioka | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Rikitake Dynamo | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier
+Moore-Spiegel | chaosrack; dysts; Meier
+Bouali | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Lorenz-84 | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Finance | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Hindmarsh-Rose | chaosrack; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Wei (no equilibrium) | chaosrack; dysts
+Sprott Jerk | chaosrack; dysts
+Hyper-Rössler (4D) | chaosrack; DynamicalSystems.jl; dysts
+Sprott A | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors
+Sprott B | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors
+Sprott C | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott D | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott E | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott F | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott G | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott H | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott I | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott J | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott K | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott L | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott M | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott N | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott O | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott P | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott Q | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott R | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Sprott S | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl; dysts; Meier
+Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Langford | SoundVisualizer; dysts
 
 G | Maps
-Henon | chaosrack; SoundVisualizer; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire
-Ikeda | chaosrack; SoundVisualizer; TISEAN; DynamicalSystems.jl; JWildfire
-Clifford | chaosrack; SoundVisualizer; Cardinal; JWildfire
-Peter de Jong | chaosrack; SoundVisualizer; Cardinal; JWildfire
-Gumowski-Mira | chaosrack; SoundVisualizer; JWildfire
-Tinkerbell | chaosrack; SoundVisualizer; Cardinal; JWildfire
-Hopalong | chaosrack; SoundVisualizer; JWildfire
-Chirikov Standard Map | chaosrack; SoundVisualizer; SuperCollider; DynamicalSystems.jl
-Bifurcation | chaosrack
-Poincaré Section | chaosrack
-Bedhead | SoundVisualizer; JWildfire
-Svensson | SoundVisualizer; JWildfire
+Henon | chaosrack; SoundVisualizer; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier
+Ikeda | chaosrack; SoundVisualizer; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier
+Clifford | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
+Peter de Jong | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
+Gumowski-Mira | chaosrack; SoundVisualizer; JWildfire; dysts; Meier
+Tinkerbell | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
+Hopalong | chaosrack; SoundVisualizer; JWildfire; dysts; Meier
+Chirikov Standard Map | chaosrack; SoundVisualizer; SuperCollider; DynamicalSystems.jl; dysts; Meier
+Bedhead | SoundVisualizer; JWildfire; dysts
+Svensson | SoundVisualizer; JWildfire; dysts; Meier

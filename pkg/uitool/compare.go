@@ -68,7 +68,8 @@ type compareSystem struct {
 	programs    []string
 }
 
-type compareSystemProgram struct{ name, note string }
+// compareSystemProgram has as flows and maps how many it has in all, or nothing.
+type compareSystemProgram struct{ name, flows, maps, note string }
 
 type compareNovelty struct{ name, url, what, like string }
 
@@ -319,7 +320,8 @@ func (c *comparison) readSystems(lines []string) error {
 		f := compareFields(line, 3)
 		switch f[0] {
 		case "P":
-			c.systemPrograms = append(c.systemPrograms, compareSystemProgram{name: f[1], note: f[2]})
+			f = compareFields(line, 5)
+			c.systemPrograms = append(c.systemPrograms, compareSystemProgram{name: f[1], flows: f[2], maps: f[3], note: f[4]})
 			continue
 		case "G":
 			group = f[1]
